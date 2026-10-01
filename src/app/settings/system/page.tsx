@@ -15,6 +15,7 @@ import { SettingsGroup } from "@/components/tsi/settings-group";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow, TableRowHead } from "@/components/ui/table";
 import { policy } from "@/config/policy";
 import { MODEL_CATALOG, defaultModelFor, getTiers } from "@/lib/ai-gateway/settings";
+import { judgeAdapter } from "@/lib/ai-gateway/judge";
 import { getDb } from "@/lib/domain/db";
 import { AI_PROVIDER, MODEL_TIER, type AiProvider, type ModelTier } from "@/lib/domain/enums";
 import { JEV_FEATURE_LABEL, settingsView } from "@/lib/settings/settings-view";
@@ -403,6 +404,11 @@ export default async function SystemSettingsPage() {
                     {view.jev.by_feature.length > 0 ? `Most: ${view.jev.by_feature.slice(0, 3).map((f) => `${JEV_FEATURE_LABEL[f.feature] ?? f.feature} ${f.calls.toLocaleString()}`).join(", ")}. ` : ""}
                     Library work stops at {view.jev.batch_limit.toLocaleString()}, so live RFPs keep the rest.
                   </p>
+                  {judgeAdapter() !== "typesafe" && (
+                    <p className="mt-1 text-meta font-semibold text-attention">
+                      {judgeAdapter() === null ? "Jev has no key on this site, so checks read “not checked” until one is added." : "Jev has no key here, so checks come from a stand-in model and aren’t calibrated."}
+                    </p>
+                  )}
                 </TableCell>
                 <TableCell hide="xl" numeric>
                   {view.jev.calls >= view.jev.limit ? (

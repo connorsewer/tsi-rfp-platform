@@ -1090,3 +1090,26 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **What.** `ensureSpendAllowed` counts spend from Monday 00:00 in America/New York (`weekStart`, `spendWindowStart` in `src/lib/ai-gateway/spend.ts`). A stored window start later in the week still wins, so a restored pack starts the count from when it was packed. The ceiling's value and where it comes from (the variable, else `policy.spend.ceilings_usd`) are unchanged; it now means a weekly allowance. Jev reads stay out of the sum and keep their own 24-hour cap.
 - **Where it shows.** Settings › System › Spend counts the same week and says it starts again on Monday. The limit-reached message says the same.
 - No schema or policy change.
+
+## D-159 · 2026-10-01 · No Jev key on a hosted copy reads "not checked", never a stand-in verdict
+- **Why.** The architecture map's review (Atlas item 4) found that a missing `TYPESAFE_API_KEY` silently swapped in an uncalibrated model as the judge. That breaks the rule that a Jev failure reads "not checked". Connor asked for the fix on 2026-10-01.
+- **Rule** (`judgeAdapter` in `ai-gateway/judge.ts`). With the key, Jev. Without it, the fast-tier stand-in runs only off Railway (local work and tests) or when `JUDGE_FALLBACK=on`; on any Railway copy the read throws `JudgeUnavailableError`, which every caller already treats like the daily limit: the check is left as not checked. Settings › System says so under Jev checks when the key is missing.
+- No migration, no event type, no policy change.
+
+## D-160 · 2026-10-01 · Deleting an RFP: a guard over every column that points at its rows without naming it
+- **Why.** Atlas item 3: about 31 id columns aren't foreign keys, so the admin delete (D-145) has to find an RFP's rows itself. It already clears every table with an `rfp_id`; the gap is a row that hangs off an RFP's rows without one.
+- **Guard** (`rfp/delete.test.ts`). The test lists every column outside the RFP's tables named like a key of an RFP's rows, or ending `object_id`, `target_id` or `owner_id`, with how the delete handles it. A new one fails the build until the delete covers it and the list says how. A second test deletes a populated RFP and scans every `_id` column for a row still pointing at one it removed.
+- Foreign keys are not retrofitted: in SQLite that means rebuilding live tables, for little more than the test gives.
+
+## D-161 · 2026-10-01 · The CRM link: the RFP's field counts, and a disagreement holds the write
+- **Why.** Atlas item 6: the link is stored twice, `rfp_opportunities.zoho_rfp_record_id` and `zoho_rfp_records.rfp_id`, kept in step by hand (close as duplicate, the CRM import).
+- **Rule.** The RFP's own field is the one that counts. Write-back (D-139) checks both before planning a record; when they disagree it writes nothing to that record and lists it as held in Settings › CRM ("CRM link"), for a person to relink. No migration.
+
+## D-162 · 2026-10-01 · A background task that keeps failing becomes one act on Today
+- **Why.** Atlas item 5: the CRM sync, portal watch, email reminders and library sweep run on timers, not as jobs, so a failure reached only the server log.
+- **How** (`shell/background-health.ts`). Each run records whether it worked in `settings` (`background_health`). A task that fails `stallAfter` times in a row (CRM sync and email reminders 3, the daily portal watch and weekly sweep 1) becomes one `background_stalled` act on the keeper's Today, linking to where it's fixed and giving the reason in words (no keys, hosts or status codes). A portal that couldn't be read counts as a failed morning even when the others came in. The act clears itself on the next run that works.
+- One act kind (`background_stalled`). No migration, no event type, no policy change.
+
+## D-163 · 2026-10-01 · The app runs as one copy, on purpose
+- **Why.** Atlas item 8: the timers, the request and lockout counters and the arrival read's in-memory guard all assume one process.
+- **Rule.** The service stays at one replica. Railway doesn't run replicas of a service with a volume attached, and stops the old deployment before starting the new one when a volume is mounted, so two copies don't overlap today. Anything that moves the database off the volume (a hosted database, replicas) first moves the timers behind a lease row and the counters into the database. In-memory counters reset on each deploy; sign-in hardening is the security audit's (D-157).

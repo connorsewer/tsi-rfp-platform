@@ -240,3 +240,72 @@ describe("duplicates stay out of the counts (D-145)", () => {
     expect(a.rfp_id).toBeTruthy();
   });
 });
+
+describe("nothing left behind (D-160)", () => {
+  /**
+   * The delete clears every table with an rfp_id. A row that hangs off an RFP's rows without one
+   * is the gap: each such column is listed here with how the delete handles it. A new table or
+   * column that points at an RFP's rows without an rfp_id fails this test until the delete covers
+   * it and the list says how.
+   */
+  const INDIRECT: Record<string, string> = {
+    "source_references.source_object_id": "deleted with the RFP's files and the rows that cite them",
+    "document_import_changes.document_import_id": "deleted with the RFP's uploads",
+    "document_import_changes.target_id": "deleted with the RFP's uploads",
+    "intake_events.ai_run_id": "the spend ledger stays on purpose",
+    "content_item_versions.related_object_id": "a library entry filed from an answer is the library's now",
+    "content_embeddings.owner_id": "library entries and their passages only",
+    "content_items.owner_id": "a person",
+    "fact_stewardship.owner_id": "a person",
+    "intake_events.recommended_owner_id": "a person",
+    "domain_owners.domain_owner_id": "its own key",
+  };
+  const KEPT = new Set(["ai_runs", "shipped_answers"]);
+
+  it("knows every column that can point at an RFP's rows without naming the RFP", () => {
+    const db = openDb(":memory:");
+    const client = (db as unknown as { $client: import("better-sqlite3").Database }).$client;
+    const tables = (
+      client.prepare(`select name from sqlite_master where type='table' and name not like 'sqlite_%' and name not like '%fts%' and name not like '__drizzle%'`).all() as Array<{ name: string }>
+    ).map((t) => t.name);
+    const cols = (t: string) => client.prepare(`select name, pk from pragma_table_info(?)`).all(t) as Array<{ name: string; pk: number }>;
+    const hasRfp = (t: string) => cols(t).some((c) => c.name === "rfp_id");
+    // The keys of every row the delete removes: an id column elsewhere with one of these names points at an RFP's rows.
+    const owned = new Set<string>();
+    for (const t of tables) {
+      if (KEPT.has(t) || !(t === "rfp_opportunities" || hasRfp(t))) continue;
+      const pk = cols(t).filter((c) => c.pk);
+      if (pk.length === 1) owned.add(pk[0].name);
+    }
+    owned.add("ai_run_id");
+    const found: string[] = [];
+    for (const t of tables) {
+      if (hasRfp(t)) continue;
+      for (const c of cols(t)) if ((owned.has(c.name) && !c.pk) || /(object_id|target_id|owner_id)$/.test(c.name)) found.push(`${t}.${c.name}`);
+    }
+    expect(found.sort()).toEqual(Object.keys(INDIRECT).sort());
+  });
+
+  it("leaves no row pointing at a row it removed", () => {
+    const db = openDb(":memory:");
+    const client = (db as unknown as { $client: import("better-sqlite3").Database }).$client;
+    const { rfp, item, q, a } = addRfp(db, "Test junk", { zoho_rfp_record_id: "Z-1" });
+    db.insert(S.zoho_rfp_records).values({ zoho_record_id: "Z-1", rfp_id: rfp.rfp_id, row: {} }).run();
+    addRfp(db, "Harbor County");
+    const gone = [rfp.rfp_id, item.package_item_id, q.requirement_id, a.response_item_id];
+    expect(deleteRfp(db, { rfp_id: rfp.rfp_id, confirm: "delete", actor_id: NIKKI }, null).ok).toBe(true);
+    const tables = (
+      client.prepare(`select name from sqlite_master where type='table' and name not like 'sqlite_%' and name not like '%fts%' and name not like '__drizzle%'`).all() as Array<{ name: string }>
+    ).map((t) => t.name);
+    for (const t of tables) {
+      if (KEPT.has(t)) continue;
+      for (const { name } of client.prepare(`select name from pragma_table_info(?)`).all(t) as Array<{ name: string }>) {
+        if (!name.endsWith("_id")) continue;
+        // The one rfp.deleted event says what went, by id.
+        const only = t === "workflow_events" ? ` and event_type != 'rfp.deleted'` : "";
+        const n = (client.prepare(`select count(*) as n from "${t}" where "${name}" in (${gone.map(() => "?").join(",")})${only}`).get(...gone) as { n: number }).n;
+        expect(n, `${t}.${name}`).toBe(0);
+      }
+    }
+  });
+});

@@ -146,6 +146,20 @@ describe("CRM write-back (D-139)", () => {
     expect(byId.get("900001")?.held).toEqual([expect.objectContaining({ from: "Won", to: "Lost", reason: expect.stringMatching(/different outcome/) })]);
   });
 
+  it("holds a record whose two copies of the link disagree, and writes nothing to it (D-161)", async () => {
+    const db = openDb(":memory:");
+    const crm = fakeCrm([LIVE]);
+    await runCrmSync(db, crm.adapter, "connor");
+    const rfp = rfpOf(db, "900002");
+    work(db, rfp.rfp_id);
+    db.update(rfp_opportunities).set({ lifecycle_state: "drafting", zoho_rfp_record_id: "900777" }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
+    const plan = planCrmWriteBack(db, (await crm.adapter.readRfps()).rows);
+    expect(plan.counts).toEqual({ records: 0, fields: 0, held: 1 });
+    expect(plan.rows[0].held[0]).toMatchObject({ label: "CRM link", from: "The RFP names record 900777", to: "record 900002" });
+    await applyCrmWriteBack(db, crm.adapter, plan, "connor");
+    expect(crm.sent.flat()).toEqual([]);
+  });
+
   it("the Zoho adapter sends one update per hundred records and reads each record's answer", async () => {
     const bodies: unknown[] = [];
     const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Db } from "@/lib/domain/db";
 import { openDb } from "@/lib/domain/db";
-import { fromTypesafeScore, jevCalibrated, judge, scoreCriteria } from "./judge";
+import { JudgeUnavailableError, fromTypesafeScore, jevCalibrated, judge, judgeAdapter, scoreCriteria } from "./judge";
 
 vi.mock("./providers", () => ({
   resolveModel: vi.fn(() => ({ modelId: "mock-model" })),
@@ -70,5 +70,28 @@ describe("jevCalibrated (backlog M11)", () => {
     expect(jevCalibrated(qs, [noul, { ...pick, choice: "pricing" }, fit])).toBe(false);
     expect(jevCalibrated(qs, [noul, pick, { ...fit, score: 7 }])).toBe(false);
     expect(jevCalibrated(qs, whole.slice(0, 2))).toBe(false);
+  });
+});
+
+describe("judgeAdapter (D-159)", () => {
+  it("uses Jev whenever its key is set", () => {
+    expect(judgeAdapter({ TYPESAFE_API_KEY: "k", RAILWAY_ENVIRONMENT_NAME: "production" })).toBe("typesafe");
+  });
+  it("never swaps in the stand-in on a hosted copy without a key", () => {
+    expect(judgeAdapter({ RAILWAY_ENVIRONMENT_NAME: "production" })).toBeNull();
+    expect(judgeAdapter({ RAILWAY_ENVIRONMENT_NAME: "staging" })).toBeNull();
+  });
+  it("keeps the stand-in for local work, or when a hosted copy turns it on", () => {
+    expect(judgeAdapter({})).toBe("llm-fallback");
+    expect(judgeAdapter({ RAILWAY_ENVIRONMENT_NAME: "production", JUDGE_FALLBACK: "on" })).toBe("llm-fallback");
+  });
+  it("refuses the read instead of judging when no judge is available", async () => {
+    vi.stubEnv("TYPESAFE_API_KEY", "");
+    vi.stubEnv("RAILWAY_ENVIRONMENT_NAME", "production");
+    try {
+      await expect(judge({ a: 1 }, [], { rfp_id: null, correlation_id: "t" }, {} as never)).rejects.toBeInstanceOf(JudgeUnavailableError);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });

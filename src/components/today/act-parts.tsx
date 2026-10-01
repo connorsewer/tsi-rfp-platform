@@ -25,6 +25,7 @@ import {
   UserRound,
   UsersRound,
   Link2,
+  TimerOff,
   type LucideIcon,
 } from "lucide-react";
 import { Avatar } from "@/components/tsi/avatar";
@@ -64,6 +65,7 @@ export const ACT_ICON: Record<ActKind, LucideIcon> = {
   waiting_buyer: MessagesSquare,
   agent_request: Bot,
   crm_match: Link2,
+  background_stalled: TimerOff,
 };
 
 /**

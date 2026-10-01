@@ -13,6 +13,7 @@ import { samSource } from "./sources/sam";
 import { seaoSource } from "./sources/seao";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import type { PortalMatch, PortalNotice, PortalPackage, PortalSource, PortalSourceId } from "./types";
+import { recordBackgroundRun } from "@/lib/shell/background-health";
 
 /**
  * D-143. The portal watch: once a day, read each public portal, keep the notices that match a
@@ -227,9 +228,13 @@ export async function tickPortalWatch(db: Db, gateway: AiGateway, now = new Date
     const ids = applyPortalWatch(db, plan, { id: PORTAL_WATCH_ACTOR, type: "system" }, now);
     if (ids.length) (await import("@/lib/intake/auto-classify")).classifyInBackground(db, gateway, ids);
     console.log(`[portals] ${watchSummary(plan.sources, ids.length)}`);
+    // D-162. A portal that couldn't be read is a failed morning for that portal, though the others came in.
+    const failed = plan.sources.filter((s) => s.error);
+    recordBackgroundRun(db, "portal_watch", failed.length === 0, failed.length ? failed.map((s) => `${s.name}: ${s.error}`).join("; ") : null, now);
     return ids;
   } catch (err) {
     console.error("[portals]", err);
+    recordBackgroundRun(db, "portal_watch", false, err, now);
     return null;
   } finally {
     ticking = false;
