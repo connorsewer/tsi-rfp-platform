@@ -2,13 +2,14 @@ import { and, desc, eq, gt, inArray, isNull, or } from "drizzle-orm";
 import { z } from "zod";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
-import type { AGENT_LANE } from "@/lib/domain/enums";
+import { ENTITY, LINE_OF_BUSINESS, type AGENT_LANE } from "@/lib/domain/enums";
 import { agent_keys, content_items, jobs, response_items, workflow_events } from "@/lib/domain/schema";
 import { stripPlanted } from "@/lib/ai-gateway/trust-boundary";
 import { requirementsView } from "@/lib/extract/requirements-view";
 import { withExpiry } from "@/lib/extract/jobs";
 import { searchContent } from "@/lib/retrieve/search";
 import { RETIRED_TRUST } from "@/lib/library/cleanup";
+import { countPastBids, toldBuyer } from "@/lib/library/past-bids";
 import { portfolioRows } from "@/lib/rfp/portfolio";
 import { rfpFrame } from "@/lib/rfp/frame";
 import { openActs } from "@/lib/today/acts";
@@ -306,6 +307,47 @@ export const READ_OPS: Op[] = [
         usage_count: c.usage_count,
         last_used_at: c.last_used_at,
         origin: c.origin,
+      };
+    },
+  }),
+  define({
+    name: "count_past_bids",
+    title: "Count past bids",
+    description:
+      "Counting and portfolio questions over every proposal TSI shipped (D-154): which bids asked about a subject, for a buyer, entity, line of business or date range. Reads every shipped piece, not a search's top hits, so the count is complete. Words must all appear in the buyer's question or TSI's answer. Outcomes come from the CRM when the bid is matched to its record.",
+    kind: "read",
+    input: {
+      words: z.string().optional(),
+      buyer: z.string().optional(),
+      entity: z.enum(ENTITY).optional(),
+      line_of_business: z.enum(LINE_OF_BUSINESS).optional(),
+      since: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+      until: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+      limit: z.number().int().min(1).max(200).optional(),
+    },
+    run: ({ db }, { limit = 50, ...filters }) => {
+      const r = countPastBids(db, filters, limit);
+      return {
+        bids: r.bids,
+        matching_pieces: r.pieces,
+        by_outcome: r.by_outcome,
+        list: r.list.map((b) => ({ ...b, buyer: untrusted(b.buyer), questions: b.questions.map((q) => untrusted(clip(q, 300))) })),
+        note: "Bid dates are the files' save dates unless the bid is matched to its CRM record.",
+      };
+    },
+  }),
+  define({
+    name: "what_we_told_buyer",
+    title: "What we told a buyer",
+    description: "Everything TSI sent one buyer in shipped proposals, newest first, optionally narrowed to pieces containing all the given words (D-154). Each piece is the buyer's question and TSI's answer.",
+    kind: "read",
+    input: { buyer: z.string().min(2), words: z.string().optional(), limit: z.number().int().min(1).max(200).optional() },
+    run: ({ db }, { buyer, words, limit = 50 }) => {
+      const r = toldBuyer(db, buyer, words, limit);
+      return {
+        pieces: r.pieces,
+        bids: r.bids,
+        list: r.list.map((p) => ({ bid_key: p.bid_key, shipped_on: p.shipped_on, outcome: p.outcome, question: untrusted(p.question), answer: untrusted(clip(p.answer_text, 2000), "record") })),
       };
     },
   }),
