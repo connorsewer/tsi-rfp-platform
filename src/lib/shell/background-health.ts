@@ -9,7 +9,7 @@ import { clipAtWord } from "@/lib/text/clip";
  * act on the keeper's Today (background_stalled), which clears itself on the next run that works.
  */
 
-export const BACKGROUND_TASKS = ["crm_sync", "portal_watch", "email_reminders", "library_sweep"] as const;
+export const BACKGROUND_TASKS = ["crm_sync", "portal_watch", "email_reminders", "library_sweep", "backup"] as const;
 export type BackgroundTask = (typeof BACKGROUND_TASKS)[number];
 
 const KEY = "background_health";
@@ -21,6 +21,8 @@ export const TASK_INFO: Record<BackgroundTask, { label: string; /** Mid-sentence
   portal_watch: { label: "Buyer portal watch", noun: "buyer portal watch", service: "A buyer portal", href: "/settings/system#portals", stallAfter: 1 },
   email_reminders: { label: "Email reminders", noun: "email reminders", service: "The email relay", href: "/settings/system#email", stallAfter: 3 },
   library_sweep: { label: "Weekly library sweep", noun: "weekly library sweep", service: "The library sweep", href: "/settings/system#library-search", stallAfter: 1 },
+  // Once a night (D-165): one failed night is a day with no copy off the volume.
+  backup: { label: "Nightly backup", noun: "nightly backup", service: "The backup bucket", href: "/settings/system#backups", stallAfter: 1 },
 };
 
 export interface TaskHealth {
