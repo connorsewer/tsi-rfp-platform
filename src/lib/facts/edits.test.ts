@@ -50,7 +50,7 @@ describe("a fact change proposes the edits (D-123)", () => {
     expect(factEditSummary(g)).toBe("2 answers say 4,900 employees. The registry says 10,000+.");
 
     const r = decideFactEdits(db, { ids: g.edits.map((e) => e.id), decision: { as: "accept" }, actor_id: "nikki.parker" });
-    expect(r).toMatchObject({ ok: true, message: "Updated 2 answers. 1 goes back to review." });
+    expect(r).toMatchObject({ ok: true, message: "Updated 2 answers. 1 goes back to To review.", demoted: true });
     const row = db.select().from(content_items).where(eq(content_items.content_item_id, a.content_item_id)).get()!;
     expect(row.content_text_or_reference).toBe("TSI has 10,000+ employees in the US.");
     expect(row.trust_status).toBe("review_needed");
