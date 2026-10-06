@@ -41,7 +41,7 @@ export async function sortFormsAction(rfp_id: string): Promise<DecideActionResul
   return { ok: r.status !== "failed", message: r.message };
 }
 
-/** D-167: a writer moves one between Forms and Appendices; no later read moves it back. */
+/** D-167: a writer moves one between Forms and Exhibits; no later read moves it back. */
 export async function moveFormAction(rfp_id: string, required_artifact_id: string, kind: string): Promise<DecideActionResult> {
   const gate = await writer();
   if (!gate.ok) return gate;

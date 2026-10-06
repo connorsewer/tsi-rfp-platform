@@ -11,9 +11,10 @@ import { systemPrompt, userPrompt } from "./shared";
  * each came from, and says for each what it is, when it is due, and which earlier one it
  * repeats. The app applies it; a failed read leaves the list unsorted.
  *
- * 1.1.0 (D-167): Nikki's rule for form against appendix. A form is a part of the RFP the bidder
- * completes; a requirement answered by sending a document of the bidder's own is an appendix
- * (kind "document").
+ * 1.1.0 (D-167): Nikki's rule for form against exhibit. A form is a document the RFP issues that
+ * the bidder completes in the format provided, usually signed; information the bidder provides
+ * of its own to meet a requirement (a separate document or narrative) is an exhibit (kind
+ * "document").
  */
 export interface RequiredFormsReaderInput {
   /** The forms not sorted yet, in list order, as "F1", "F2"… with their names. */
@@ -37,8 +38,8 @@ export const requiredFormsReaderTask: AiTask<RequiredFormsReaderInput, RequiredF
         purpose: "Sort the forms and attachments an RFP asks bidders for, so a bid team knows what goes in the submission, what is due later, and what isn't a file at all.",
         required: [
           "Return one entry per form in the input, with its id exactly as given.",
-          "kind is form when it is a document or section of the RFP itself that the bidder completes, fills in or signs and returns (a pricing page or exhibit, an affidavit, an acknowledgment form, a questionnaire, a certification page the RFP provides).",
-          "kind is document when the RFP asks the bidder to show it meets a requirement by sending a separate document of its own, which goes in as an appendix (proof of a compliance program, staff credentials or certifications, a plan such as a breach response or transition plan, a license, insurance evidence, financial statements, resumes, references). The RFP doesn't provide it; the bidder writes or supplies it.",
+          "kind is form when the RFP itself issues it for the bidder to complete in the format provided, almost always with a signature, and return as is (a pricing page or exhibit, an affidavit, an acknowledgment form, a certification page, a questionnaire the RFP supplies). The test: the bidder fills in the buyer's own document rather than writing its own.",
+          "kind is document when the RFP asks the bidder to provide information of its own to show it meets a requirement (its compliance program, staff credentials, a breach response or transition plan, licenses, insurance evidence, financial statements, resumes, references). The bidder writes or supplies it, as a separate exhibit or as narrative in the response; the RFP gives no document to fill in. Decide by who supplies the content, not by the RFP's label: an \"Appendix B Pricing Form\" the RFP provides is form; \"Attachment 3: proof of insurance\" is document.",
           "kind is requirement when it is not a file the bidder submits at all: an obligation, a promise, or a performance term.",
           "timing is with_bid when it goes in with the response; on_award when the buyer asks for it only from the winning bidder, before or after the contract starts; only_if when it is needed only in some case.",
           "condition is a few plain words saying the case when timing is only_if (\"if bidding an alternate brand\", \"if acknowledging addenda\"); otherwise null.",

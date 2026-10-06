@@ -10,7 +10,7 @@ import { staleKindForms } from "./required-forms";
  * only if (with the case), and not sorted yet. What was read as a requirement rather than a
  * form is counted apart, and a row merged into another never shows.
  *
- * D-167. Two lists, each grouped as above: Forms (parts of the RFP to complete) and Appendices
+ * D-167. Two lists, each grouped as above: Forms (parts of the RFP to complete) and Exhibits
  * (documents of TSI's own sent to meet a requirement). Rows not sorted yet sit after both.
  */
 
@@ -42,16 +42,16 @@ export interface FormList {
 }
 
 export interface RequiredFormsView {
-  /** Forms, then Appendices; a list with nothing in it is left out. */
+  /** Forms, then Exhibits; a list with nothing in it is left out. */
   lists: FormList[];
-  /** Not sorted yet: neither a form nor an appendix until the read. */
+  /** Not sorted yet: neither a form nor an exhibit until the read. */
   unsortedForms: FormLine[];
   /** Read as requirements, not forms: shown apart, never counted. */
   requirements: FormLine[];
   /** Forms that count, across every group. */
   count: number;
   unsorted: number;
-  /** Sorted before D-167: the next "Sort" reads their form-or-appendix call again. */
+  /** Sorted before D-167: the next "Sort" reads their form-or-exhibit call again. */
   stale: number;
 }
 
@@ -59,7 +59,7 @@ const TITLES: Record<FormGroupKey, string> = { with_bid: "With the bid", on_awar
 const ORDER: RequiredFormTiming[] = ["with_bid", "on_award", "only_if"];
 const LISTS: Array<{ key: FormListKey; title: string }> = [
   { key: "form", title: "Forms" },
-  { key: "document", title: "Appendices" },
+  { key: "document", title: "Exhibits" },
 ];
 
 export function requiredFormsView(db: Db, rfp_id: string): RequiredFormsView {

@@ -18,8 +18,8 @@ import type { RequiredFormKind, RequiredFormTiming } from "./listed-forms";
  * A failed read leaves the rows unsorted, and an unsorted row counts as due with the bid.
  *
  * D-167. Nikki: a form is a part of the RFP the bidder completes; anything that asks for a
- * document of the bidder's own is an appendix. Kind "form" is a form and "document" an
- * appendix. A row read before that rule (AI-TASK-033 before 1.1.0) has its form-or-appendix
+ * document of the bidder's own is an exhibit. Kind "form" is a form and "document" an
+ * exhibit. A row read before that rule (AI-TASK-033 before 1.1.0) has its form-or-exhibit
  * call read again on the next sort, and a person can move one by hand, which a later read
  * never undoes.
  */
@@ -130,7 +130,7 @@ export interface FormSort {
 /**
  * Applies one read to the rows it was given (`refs` maps "F1" to a row id). Only rows not
  * sorted yet take a kind and timing; a row in `rekind` (read before D-167) takes only its
- * form-or-appendix call, never "requirement" and never a new timing. A same_as pointing
+ * form-or-exhibit call, never "requirement" and never a new timing. A same_as pointing
  * forward, at itself or at nothing is ignored. Returns what changed.
  */
 export function applyFormSort(db: Db, refs: Map<string, string>, sorts: FormSort[], ai_run_id: string, rekind: ReadonlySet<string> = new Set()): { sorted: number; moved: number; merged: Merge[] } {
@@ -217,7 +217,7 @@ export interface SortResult {
   status: "ok" | "skipped" | "failed";
   /** Rows given a kind and timing by the read. */
   sorted: number;
-  /** Rows read before D-167 that moved between forms and appendices. */
+  /** Rows read before D-167 that moved between forms and exhibits. */
   moved: number;
   /** Rows folded into another, by name or by the read. */
   merged: number;
@@ -235,7 +235,7 @@ export function unsortedForms(db: Db, rfp_id: string): Row[] {
     .filter((a) => !a.merged_into && a.timing === null);
 }
 
-/** The AI-TASK-033 version that reads a form apart from an appendix (D-167). */
+/** The AI-TASK-033 version that reads a form apart from an exhibit (D-167). */
 export const KIND_RULE_VERSION = "1.1.0";
 
 /** "1.0.0" is before "1.1.0". Pure. */
@@ -250,7 +250,7 @@ export function versionBefore(a: string, b: string): boolean {
 }
 
 /**
- * Live forms and appendices whose call came from a read before D-167. A row a person moved
+ * Live forms and exhibits whose call came from a read before D-167. A row a person moved
  * has no sorted_ai_run_id, so it is never here.
  */
 export function staleKindForms(db: Db, rfp_id: string): Row[] {
@@ -272,7 +272,7 @@ export function staleKindForms(db: Db, rfp_id: string): Row[] {
 export const MOVE_EVENT = "required_artifact.kind_changed";
 
 /**
- * D-167. A person moves one between Forms and Appendices (or a requirement into either). The
+ * D-167. A person moves one between Forms and Exhibits (or a requirement into either). The
  * row loses its sorted_ai_run_id, so no later read moves it back. A row not sorted yet takes
  * "with the bid", the same as it counts until it is.
  */
@@ -280,7 +280,7 @@ export function setFormKind(db: Db, input: { rfp_id: string; required_artifact_i
   if (!input.actor_id) return { ok: false, message: "Moving a form needs a named person." };
   const a = db.select().from(required_artifacts).where(eq(required_artifacts.required_artifact_id, input.required_artifact_id)).get();
   if (!a || a.rfp_id !== input.rfp_id || a.merged_into) return { ok: false, message: "That one is gone. Reload to see the list." };
-  const where = input.kind === "form" ? "Forms" : "Appendices";
+  const where = input.kind === "form" ? "Forms" : "Exhibits";
   if (a.kind === input.kind) return { ok: true, message: `${a.name} is already under ${where}.` };
   db.update(required_artifacts)
     .set({ kind: input.kind, timing: a.timing ?? "with_bid", sorted_ai_run_id: null })
@@ -332,7 +332,7 @@ export async function sortRequiredForms(db: Db, gateway: Pick<AiGateway, "genera
     const left = unsortedForms(db, rfp_id).length;
     const message = [
       r.sorted || !rekind.size ? `${r.sorted} ${r.sorted === 1 ? "form" : "forms"} sorted` : "",
-      rekind.size ? `${r.moved} moved between forms and appendices` : "",
+      rekind.size ? `${r.moved} moved between forms and exhibits` : "",
       merged ? `${merged} ${merged === 1 ? "repeat" : "repeats"} merged` : "",
       left ? `${left} still not sorted` : "",
     ]

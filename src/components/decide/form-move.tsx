@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import type { DecideActionResult } from "@/app/rfps/[rfp_id]/decision/actions";
 
-/** D-167. One quiet button that moves a required form between Forms and Appendices. */
+/** D-167. One quiet button that moves a required form between Forms and Exhibits. */
 export function FormMove({ label, move }: { label: string; move: () => Promise<DecideActionResult> }) {
   const router = useRouter();
   const [pending, start] = useTransition();

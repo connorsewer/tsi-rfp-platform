@@ -298,21 +298,21 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
           </section>
 
           <section aria-labelledby="forms-h" className="flex max-w-measure flex-col gap-3">
-            <SectionHeading id="forms-h" title="Forms and appendices" meta={forms.count || undefined} />
+            <SectionHeading id="forms-h" title="Forms and exhibits" meta={forms.count || undefined} />
             {forms.count === 0 && !forms.requirements.length ? (
               <p className="text-table text-pretty text-muted-foreground">Extraction found no named forms. The kick-off call is where signature, copy count and seal requirements get written down.</p>
             ) : (
               <>
-                {/* D-167: rows read before forms and appendices were told apart get read again on request. */}
+                {/* D-167: rows read before forms and exhibits were told apart get read again on request. */}
                 {forms.stale > 0 && canEdit && (
                   <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
                     <p className="text-table text-pretty text-muted-foreground">
-                      {forms.stale === 1 ? "1 was" : `${forms.stale} were`} sorted before forms and appendices were told apart. Move one by hand, or sort again.
+                      {forms.stale === 1 ? "1 was" : `${forms.stale} were`} sorted before forms and exhibits were told apart. Move one by hand, or sort again.
                     </p>
                     <ActionButton rfpId={rfp_id} run={sortFormsAction} label="Sort again" busyLabel="Reading where each one is asked for" failure="They weren't sorted" />
                   </div>
                 )}
-                {/* D-150, D-167: forms to complete, then appendices to attach, each grouped by when it is due. */}
+                {/* D-150, D-167: forms to complete, then exhibits to attach, each grouped by when it is due. */}
                 {forms.lists.map((l) => (
                   <div key={l.key} className="flex flex-col gap-2">
                     <div className="flex flex-col gap-0.5">
@@ -320,7 +320,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                         {l.title} <span className="font-normal text-muted-foreground tabular-nums">{l.count}</span>
                       </h3>
                       <p className="text-meta text-muted-foreground">
-                        {l.key === "form" ? "Parts of the RFP to fill in, sign and return." : "TSI's own documents, sent to show a requirement is met."}
+                        {l.key === "form" ? "The RFP's own documents to complete as provided, usually signed, and return." : "Information TSI provides to meet a requirement, as a separate document or in the response."}
                       </p>
                     </div>
                     {l.groups.map((g) => (
@@ -330,7 +330,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                         </h4>
                         <FormList
                           forms={g.forms}
-                          move={canEdit ? { label: l.key === "form" ? "Move to appendices" : "Move to forms", to: l.key === "form" ? "document" : "form" } : null}
+                          move={canEdit ? { label: l.key === "form" ? "Move to exhibits" : "Move to forms", to: l.key === "form" ? "document" : "form" } : null}
                           rfp_id={rfp_id}
                         />
                       </div>
@@ -360,13 +360,13 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                             <span className="text-pretty text-foreground">{a.name}</span>
                             <FormSource refs={a.citations} />
                           </span>
-                          {canEdit && <FormMove label="Move to appendices" move={moveFormAction.bind(null, rfp_id, a.id, "document")} />}
+                          {canEdit && <FormMove label="Move to exhibits" move={moveFormAction.bind(null, rfp_id, a.id, "document")} />}
                         </li>
                       ))}
                     </ul>
                     <p className="mt-1.5">
                       Nothing to send for these. They stay under{" "}
-                      <TextLink href={`/rfps/${rfp_id}/requirements?filter=artifacts`}>Forms and attachments</TextLink>, where you can take one off the list.
+                      <TextLink href={`/rfps/${rfp_id}/requirements?filter=artifacts`}>Forms and exhibits</TextLink>, where you can take one off the list.
                     </p>
                   </details>
                 )}

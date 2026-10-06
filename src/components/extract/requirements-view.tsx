@@ -205,7 +205,7 @@ export function RequirementsView({
             label="Show"
             value={p.filter}
             onValueChange={(v) => void setP({ filter: v === "all" ? null : v })}
-            options={VIEWS.map((v) => ({ value: v, label: v === "artifacts" ? "Forms and attachments" : label(v), count: counts[v] }))}
+            options={VIEWS.map((v) => ({ value: v, label: v === "artifacts" ? "Forms and exhibits" : label(v), count: counts[v] }))}
           />
           {p.filter !== "artifacts" && (
             <>

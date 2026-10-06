@@ -184,7 +184,7 @@ describe("required forms: a run", () => {
     expect(db.select().from(workflow_events).where(eq(workflow_events.event_type, "required_artifact.sorted")).all()).toHaveLength(1);
 
     const view = requiredFormsView(db, rfp_id);
-    // D-167: forms to complete, then appendices, each grouped by when it is due.
+    // D-167: forms to complete, then exhibits, each grouped by when it is due.
     expect(view.lists.map((l) => [l.key, l.groups.map((g) => [g.key, g.forms.length])])).toEqual([
       [
         "form",
@@ -201,7 +201,7 @@ describe("required forms: a run", () => {
         ],
       ],
     ]);
-    expect(view.lists.map((l) => l.title)).toEqual(["Forms", "Appendices"]);
+    expect(view.lists.map((l) => l.title)).toEqual(["Forms", "Exhibits"]);
     expect(view.requirements.map((f) => f.name)).toEqual([WV[2]]);
     expect(view.count).toBe(5);
     expect(view.stale).toBe(0);
@@ -304,14 +304,14 @@ describe("required forms: the submission checklist", () => {
 describe("required forms: words", () => {
   it("says when each is due", () => {
     expect(whenDue({ kind: "form", timing: "only_if", condition: "If bidding an alternate brand" })).toBe("Form · Only if bidding an alternate brand");
-    expect(whenDue({ kind: "document", timing: "only_if", condition: "the contract value exceeds $100,000" })).toBe("Appendix · Only if the contract value exceeds $100,000");
-    expect(whenDue({ kind: "document", timing: "with_bid", condition: null })).toBe("Appendix · With the bid");
+    expect(whenDue({ kind: "document", timing: "only_if", condition: "the contract value exceeds $100,000" })).toBe("Exhibit · Only if the contract value exceeds $100,000");
+    expect(whenDue({ kind: "document", timing: "with_bid", condition: null })).toBe("Exhibit · With the bid");
     expect(whenDue({ kind: "requirement", timing: "on_award", condition: null })).toBe("A requirement, not a form");
     expect(whenDue({ kind: null, timing: null, condition: null })).toBeNull();
   });
 });
 
-describe("required forms: forms and appendices (D-167)", () => {
+describe("required forms: forms and exhibits (D-167)", () => {
   const oldRun = (db: Db, rfp_id: string) =>
     db
       .insert(ai_runs)
@@ -319,7 +319,7 @@ describe("required forms: forms and appendices (D-167)", () => {
       .returning()
       .get().ai_run_id;
 
-  it("reads again only the forms sorted before the rule, and only their form-or-appendix call", async () => {
+  it("reads again only the forms sorted before the rule, and only their form-or-exhibit call", async () => {
     const { db, rfp_id, add, row } = setup();
     const run = oldRun(db, rfp_id);
     const oig = add("Proof of formal corporate compliance program aligned with OIG guidelines", { kind: "form", timing: "with_bid", sorted_ai_run_id: run });
@@ -351,7 +351,7 @@ describe("required forms: forms and appendices (D-167)", () => {
     });
     const r = await sortRequiredForms(db, gateway, rfp_id, "c-1");
     expect(r).toMatchObject({ status: "ok", sorted: 0, moved: 1 });
-    expect(r.message).toBe("1 moved between forms and appendices.");
+    expect(r.message).toBe("1 moved between forms and exhibits.");
     // The kind moves; the timing stays.
     expect(row(oig)).toMatchObject({ kind: "document", timing: "with_bid", sorted_ai_run_id: r.ai_run_id });
     expect(row(pricing)).toMatchObject({ kind: "form", sorted_ai_run_id: r.ai_run_id });
@@ -370,20 +370,20 @@ describe("required forms: forms and appendices (D-167)", () => {
     const run = oldRun(db, rfp_id);
     const id = add("Formal breach response plan", { kind: "form", timing: "with_bid", sorted_ai_run_id: run });
     const req = add("Performance improvement plan", { kind: "requirement", timing: "on_award" });
-    expect(setFormKind(db, { rfp_id, required_artifact_id: id, kind: "document", actor_id: "nikki.parker" })).toEqual({ ok: true, message: "Formal breach response plan moved to Appendices." });
+    expect(setFormKind(db, { rfp_id, required_artifact_id: id, kind: "document", actor_id: "nikki.parker" })).toEqual({ ok: true, message: "Formal breach response plan moved to Exhibits." });
     expect(row(id)).toMatchObject({ kind: "document", timing: "with_bid", sorted_ai_run_id: null });
     expect(staleKindForms(db, rfp_id)).toEqual([]);
     const e = db.select().from(workflow_events).where(eq(workflow_events.event_type, "required_artifact.kind_changed")).get();
     expect(e).toMatchObject({ actor_id: "nikki.parker", previous_state: "form", new_state: "document", related_object_id: id });
 
-    // A requirement can become an appendix and then shows in the list.
+    // A requirement can become an exhibit and then shows in the list.
     setFormKind(db, { rfp_id, required_artifact_id: req, kind: "document", actor_id: "nikki.parker" });
     const view = requiredFormsView(db, rfp_id);
     expect(view.requirements).toEqual([]);
     expect(view.lists.map((l) => l.key)).toEqual(["document"]);
     expect(view.lists[0].count).toBe(2);
 
-    expect(setFormKind(db, { rfp_id, required_artifact_id: id, kind: "document", actor_id: "x" }).message).toContain("already under Appendices");
+    expect(setFormKind(db, { rfp_id, required_artifact_id: id, kind: "document", actor_id: "x" }).message).toContain("already under Exhibits");
     expect(setFormKind(db, { rfp_id: "other", required_artifact_id: id, kind: "form", actor_id: "x" }).ok).toBe(false);
     expect(setFormKind(db, { rfp_id, required_artifact_id: id, kind: "form", actor_id: "" }).ok).toBe(false);
   });
