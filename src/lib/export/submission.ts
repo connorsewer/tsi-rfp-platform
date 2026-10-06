@@ -151,7 +151,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
     },
     {
       key: "required_artifacts",
-      label: "Required artifacts are provided",
+      label: "Forms and exhibits are provided",
       ok: artifacts.length === 0 ? noneConfirmed !== undefined : missingArtifacts.length === 0 && outdatedArtifacts.length === 0 && staleTeam.length === 0,
       blocking: true,
       unchecked: artifacts.length === 0 && !noneConfirmed,
@@ -160,7 +160,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
         artifacts.length === 0
           ? noneConfirmed
             ? `${noneConfirmed.actor_id} checked the solicitation: none are required.${noneConfirmed.reason ? ` ${noneConfirmed.reason}` : ""}`
-            : "Extraction found no required artifacts, which may mean it missed them. Check the solicitation and confirm none are required."
+            : "Extraction found no forms or exhibits, which may mean it missed them. Check the solicitation and confirm none are required."
           : [
               missingArtifacts.length ? `Still missing: ${missingArtifacts.map((a) => a.name).join(", ")}.` : "",
               outdatedArtifacts.length

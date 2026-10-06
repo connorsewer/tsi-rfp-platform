@@ -150,9 +150,9 @@ export async function readInboxWithJev(): Promise<{ ok: boolean; message: string
   try {
     const r = await readInboxMatches(db, (state, questions, opts) => judge(state, questions, opts, db), `inbox-read-${randomUUID()}`);
     revalidatePath("/content/inbox");
-    if (!r.read && r.failed) return { ok: false, message: "Jev couldn't read them just now. Try again in a minute." };
-    return { ok: true, message: `Jev read ${r.read} close ${r.read === 1 ? "match" : "matches"}.${r.left ? ` ${r.left} left; read again to continue.` : ""}` };
+    if (!r.read && r.failed) return { ok: false, message: "The fact checker couldn't read them just now. Try again in a minute." };
+    return { ok: true, message: `Read ${r.read} close ${r.read === 1 ? "match" : "matches"}.${r.left ? ` ${r.left} left; read again to continue.` : ""}` };
   } catch {
-    return { ok: false, message: "Jev couldn't read them just now. Try again in a minute." };
+    return { ok: false, message: "The fact checker couldn't read them just now. Try again in a minute." };
   }
 }

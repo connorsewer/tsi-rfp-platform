@@ -68,7 +68,7 @@ export function CleanupLine({ status: s, run }: { status: CleanupStatus; run: ()
         <div className="mt-1 flex basis-full flex-wrap items-center gap-x-3 gap-y-2 rounded-sm border border-border bg-surface px-3 py-2 text-table text-foreground">
           <p className="min-w-0 flex-1 text-pretty">
             {s.next.entries ? `Tags ${countGrouped(s.next.entries, "entry", "entries")}${waiting > s.next.entries ? ` of ${fmt(waiting)}` : ""}, ${s.next.usd === null ? "at an unpriced model" : `about $${Math.max(s.next.usd, 0.01).toFixed(2)}`} of OpenAI, capped at $1. ` : ""}
-            Jev also checks for duplicates{s.reread ? " and reads the flagged dates again" : ""}. Nothing changes trust status.
+            The fact checker also looks for duplicates{s.reread ? " and reads the flagged dates again" : ""}. Nothing changes trust status.
           </p>
           <Button
             size="sm"

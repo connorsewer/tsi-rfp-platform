@@ -219,10 +219,13 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
             title="Files"
             meta={items.length}
             actions={
-              <>
-                <AddFilesDialog rfpId={rfp_id} actorId={signed.actorId} submit={addFiles} />
-                <RunExtraction rfpId={rfp_id} start={inventory} running={isJobLive(latestStepJob(db, rfp_id, "inventory"))} label={items.length ? "Run inventory again" : "Run inventory"} />
-              </>
+              // A5-26: a viewer can't add files or start the inventory, so neither is offered.
+              canEdit && (
+                <>
+                  <AddFilesDialog rfpId={rfp_id} actorId={signed.actorId} submit={addFiles} />
+                  <RunExtraction rfpId={rfp_id} start={inventory} running={isJobLive(latestStepJob(db, rfp_id, "inventory"))} label={items.length ? "Run inventory again" : "Run inventory"} />
+                </>
+              )
             }
           />
           {(changes.since_inventory.length > 0 || (changes.since_attestation.length > 0 && attestedBy)) && (

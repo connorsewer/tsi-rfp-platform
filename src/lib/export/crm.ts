@@ -17,7 +17,7 @@ import { exportDir, exportKey, recordEvent, reusableExport, stamp } from "./path
  * the field names below are Zoho's; a Salesforce map would replace TEMPLATE only.
  */
 export const CRM_PREVIEW_NOTE = "Preview only. Nothing is written to the CRM.";
-export const CRM_VALUE_UNKNOWN = "unknown (the CRM isn't connected)";
+export const CRM_VALUE_UNKNOWN = "unknown here (see the CRM record)";
 
 /**
  * Zoho's side of the map, transcribed from `vault-v1.0.0/04_Data/reference/zoho_field_map.template.csv`. API names

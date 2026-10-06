@@ -33,7 +33,8 @@ export default async function FieldsPage({ params }: PageProps<"/rfps/[rfp_id]/e
       {locked && !running ? (
         said && <span className="text-table text-muted-foreground">{said}</span>
       ) : (
-        <RunExtraction rfpId={rfp_id} start={startExtraction} running={running} label={fields.length ? "Run extraction again" : "Run extraction"} />
+        // A5-26: a viewer can't start extraction, so it isn't offered.
+        signed.role !== "viewer" && <RunExtraction rfpId={rfp_id} start={startExtraction} running={running} label={fields.length ? "Run extraction again" : "Run extraction"} />
       )}
     </div>
   );

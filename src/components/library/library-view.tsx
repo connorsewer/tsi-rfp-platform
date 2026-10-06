@@ -47,14 +47,14 @@ const PARAMS = {
 };
 
 const QUEUE_WORDS: Record<Queue, string> = { review: "in review", unreviewed: "never reviewed", expiring: "review due in 30 days" };
-const IN_APP = new Set(["manual", "rfp_answer", "sme_answer"]);
+const IN_APP = new Set(["manual", "rfp_answer", "sme_answer", "document_library"]);
 
 const ORIGIN_WORDS: Record<string, string> = {
   responsive_export: "Responsive",
-  kb_wiki: "the KB",
+  kb_wiki: "the knowledge base",
   library_doc: "the library document",
   facts_registry: "the facts registry",
-  document_library: "SharePoint",
+  document_library: "files added in the app",
   manual: "hand-written entries",
 };
 

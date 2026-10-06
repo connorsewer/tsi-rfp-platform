@@ -97,7 +97,7 @@ const EMPTY_FILTER: Record<AnswerFilter, string> = {
   approved: "No approved answers yet",
 };
 
-export const metadata = { title: "Write · TSI RFX" };
+export const metadata = { title: "Answers · TSI RFX" };
 export const dynamic = "force-dynamic";
 
 /**

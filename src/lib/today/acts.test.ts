@@ -204,6 +204,18 @@ describe("openActs", () => {
     }
   });
 
+  it("shows each role only the acts it can complete (A5-26)", () => {
+    const { db, sgi } = seed();
+    db.update(S.rfp_opportunities).set({ submission_deadline: at(-1) }).where(eq(S.rfp_opportunities.rfp_id, sgi.rfp_id)).run();
+    const kinds = (role: "super_admin" | "writer" | "viewer") => new Set(openActs(db, { ids: [NIKKI], keeper: role === "super_admin", role }, NOW).map((a) => a.kind));
+    // "Did this go out?" is settled by a super admin only.
+    expect(kinds("super_admin")).toContain("confirm_sent");
+    expect(kinds("writer")).not.toContain("confirm_sent");
+    expect(kinds("writer").size).toBeGreaterThan(0);
+    // A viewer changes nothing, so only what waits on others shows.
+    expect([...kinds("viewer")].every((k) => k === "waiting_sme" || k === "waiting_buyer")).toBe(true);
+  });
+
   it("writes titles and object lines in plain words", () => {
     const { db } = seed();
     const acts = openActs(db, NIKKI, NOW);

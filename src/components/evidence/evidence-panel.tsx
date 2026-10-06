@@ -144,7 +144,7 @@ function EvidenceBody({ data, onSelect }: { data: Evidence; onSelect: (ev: strin
           {data.evidence_text && (
             <blockquote className="border-l-2 border-activity pl-3 text-table text-foreground">&ldquo;{data.evidence_text}&rdquo;</blockquote>
           )}
-          {data.chunks.length === 0 && <p className="text-body text-muted-foreground">No extracted text sits at this locator. Open the file in Package to check it.</p>}
+          {data.chunks.length === 0 && <p className="text-body text-muted-foreground">No extracted text sits at this locator. Open the file in Files to check it.</p>}
           <ol className="flex flex-col gap-2">
             {data.chunks.map((c) => (
               <li key={c.chunk_id} className={cn("rounded-sm border p-3 text-table leading-5", c.match ? "border-activity bg-surface-selected" : "border-border text-muted-foreground")}>

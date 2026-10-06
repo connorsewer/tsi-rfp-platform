@@ -103,7 +103,7 @@ function Candidate({ c, decide, onDone }: { c: InboxCandidate; decide: Decide; o
           <Link href={`/content/${c.match.content_item_id}`} className="text-foreground hover:underline focus-visible:focus-ring">
             {c.match.title}
           </Link>
-          , but Jev reads it as a different answer, so it goes in as new.
+          , but the fact checker reads it as a different answer, so it goes in as new.
         </p>
       )}
 
@@ -337,7 +337,7 @@ export function InboxRead({ unread, read }: { unread: number; read: () => Promis
           })
         }
       >
-        Ask Jev which are the same answer
+        Check which are the same answer
       </Button>
     </p>
   );

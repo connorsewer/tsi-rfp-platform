@@ -20,7 +20,7 @@ import { myZoneChoice } from "@/lib/shell/viewer-zone";
 import { teamZone } from "@/lib/time/zone";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
-export const metadata = { title: "Settings · TSI RFX" };
+export const metadata = { title: "Team · Settings · TSI RFX" };
 export const dynamic = "force-dynamic";
 
 const SIGN_IN_ACTS = { invite: inviteAction, setRole: setRoleAction, signOutEverywhere: signOutEverywhereAction, turnOff: turnOffAction };
@@ -69,7 +69,7 @@ export default async function SettingsPage() {
   return (
     <PageFrame width="split">
       <SectionKeys acts={[]} />
-      <PageHeader title="Settings" nav={<SettingsNav />} meta={signedIn ? `Signed in as ${viewer.name} · ${ROLE_LABEL[viewer.role]}` : "Sign-in is off"} />
+      <PageHeader title="Team" nav={<SettingsNav />} meta={signedIn ? `Signed in as ${viewer.name} · ${ROLE_LABEL[viewer.role]}` : "Sign-in is off"} />
 
       <div className="flex flex-col">
         <SettingsGroup

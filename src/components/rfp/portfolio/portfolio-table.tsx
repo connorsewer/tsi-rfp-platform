@@ -65,7 +65,8 @@ const Second = ({ children, title }: { children: React.ReactNode; title?: string
 
 export interface RowActs {
   onHandoff: (id: string) => void;
-  onOwner: (id: string) => void;
+  /** Unset for a viewer (A5-26). */
+  onOwner?: (id: string) => void;
   onCopyLink: (id: string) => void;
 }
 
@@ -83,9 +84,11 @@ function RowMenu({ row, acts }: { row: PortfolioRow; acts: RowActs }) {
         <DropdownMenuItem onClick={() => acts.onHandoff(row.rfp_id)}>
           Open handoff card <DropdownMenuShortcut>H</DropdownMenuShortcut>
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => acts.onOwner(row.rfp_id)}>
-          Assign owner <DropdownMenuShortcut>O</DropdownMenuShortcut>
-        </DropdownMenuItem>
+        {acts.onOwner && (
+          <DropdownMenuItem onClick={() => acts.onOwner?.(row.rfp_id)}>
+            Assign owner <DropdownMenuShortcut>A</DropdownMenuShortcut>
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem onClick={() => acts.onCopyLink(row.rfp_id)}>Copy link</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

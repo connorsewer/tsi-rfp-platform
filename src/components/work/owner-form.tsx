@@ -122,7 +122,7 @@ export function OwnerForm({ rfp_id, actor_id, owner_id, lead_id, writer_id, rost
           {writer_id !== undefined && field("writer_id", "Writer")}
           {roster.length === 0 && (
             <p className="text-meta text-muted-foreground">
-              No people have been imported yet, so type a name as first.last. Import the SME list from Settings to pick from the roster.
+              No people have been imported yet, so type a name as first.last. Import the expert list from Settings to pick from the roster.
             </p>
           )}
           {error && (

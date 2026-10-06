@@ -39,10 +39,12 @@ export interface PortfolioViewProps {
   nowIso: string;
   /** Outcomes and library health, drawn on the server at the end of the facts line (audit P-03). */
   facts: React.ReactNode;
+  /** A5-26: false for a viewer, whose role can't add an RFP or assign an owner, so neither is offered. */
+  canWrite?: boolean;
 }
 
 /** rfps-portfolio.md. View, filter and columns live in the URL; selection is J/K on the page. */
-export function PortfolioView({ rows, roster, actorId, nowIso, facts }: PortfolioViewProps) {
+export function PortfolioView({ rows, roster, actorId, nowIso, facts, canWrite = true }: PortfolioViewProps) {
   const router = useRouter();
   const now = useMemo(() => new Date(nowIso), [nowIso]);
   const [p, setP] = useQueryStates(PARAMS, { history: "replace" });
@@ -68,7 +70,7 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts }: Portfoli
   const acts: RowActs = useMemo(
     () => ({
       onHandoff: (id) => setHandoffId(id),
-      onOwner: (id) => setOwnerId(id),
+      onOwner: canWrite ? (id) => setOwnerId(id) : undefined,
       onCopyLink: (id) => {
         navigator.clipboard
           .writeText(`${window.location.origin}/rfps/${id}`)
@@ -76,7 +78,7 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts }: Portfoli
           .catch(() => toast.error("The browser blocked the copy."));
       },
     }),
-    [],
+    [canWrite],
   );
 
   const exportCsv = useCallback(() => {
@@ -90,12 +92,12 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts }: Portfoli
   }, [shown, nowIso]);
 
   usePaletteActs([
-    { id: "add-rfp", label: "Add RFP", shortcut: "N", run: () => setAdding(true) },
+    ...(canWrite ? [{ id: "add-rfp", label: "Add RFP", shortcut: "N", run: () => setAdding(true) }] : []),
     { id: "export-csv", label: "Export RFPs as CSV", run: exportCsv },
     ...(selected
       ? [
           { id: "handoff", label: `Open handoff card for ${selected.short_name}`, shortcut: "H", run: () => setHandoffId(selected.rfp_id) },
-          { id: "owner", label: `Assign owner for ${selected.short_name}`, shortcut: "O", run: () => setOwnerId(selected.rfp_id) },
+          ...(canWrite ? [{ id: "owner", label: `Assign owner for ${selected.short_name}`, shortcut: "A", run: () => setOwnerId(selected.rfp_id) }] : []),
         ]
       : []),
   ]);
@@ -121,9 +123,11 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts }: Portfoli
           open(selected.rfp_id);
         },
       },
+      // A5-29: O opens, as it does on Today; assigning an owner is A.
+      { keys: "o", label: "Open the selected RFP", enabled: !!selected, run: () => void (selected && open(selected.rfp_id)) },
       { keys: "h", label: "Open the handoff card", enabled: !!selected, run: () => void (selected && setHandoffId(selected.rfp_id)) },
-      { keys: "o", label: "Assign an owner", enabled: !!selected, run: () => void (selected && setOwnerId(selected.rfp_id)) },
-      { keys: "n", label: "New RFP", run: () => setAdding(true) },
+      { keys: "a", label: "Assign an owner", enabled: !!selected && canWrite, run: () => void (selected && setOwnerId(selected.rfp_id)) },
+      { keys: "n", label: "New RFP", enabled: canWrite, run: () => setAdding(true) },
       { keys: "/", label: "Filter", run: () => void filterRef.current?.focus() },
       ...viewKeys.map((v, i) => ({
         keys: String(i + 1),
@@ -149,11 +153,13 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts }: Portfoli
           </>
         }
         actions={
-          <Button onClick={() => setAdding(true)}>
-            <Plus aria-hidden />
-            Add RFP
-            <KbdHint onDark>N</KbdHint>
-          </Button>
+          canWrite && (
+            <Button onClick={() => setAdding(true)}>
+              <Plus aria-hidden />
+              Add RFP
+              <KbdHint onDark>N</KbdHint>
+            </Button>
+          )
         }
       />
 

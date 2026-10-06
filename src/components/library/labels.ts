@@ -19,7 +19,7 @@ const ORIGIN: Record<string, string> = {
   library_doc: "Library document",
   kb_wiki: "Knowledge base",
   facts_registry: "Facts registry",
-  document_library: "SharePoint documents",
+  document_library: "Added in the app",
   manual: "Written in the app",
   rfp_answer: "Approved RFP answer",
   sme_answer: "Expert answer",

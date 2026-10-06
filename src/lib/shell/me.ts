@@ -38,12 +38,12 @@ export async function me(): Promise<Me> {
 /**
  * Whose Today this is (D-089). With sign-in off, the team queue exactly as before. Signed in: the
  * person's own ids, their People row first (library owners are People rows), and whether they keep
- * the library and directory (a super admin).
+ * the library and directory (a super admin), and their role, so acts they can't complete don't show (A5-26).
  */
 export async function myViewer(): Promise<string | Viewer> {
   if (!signInOn()) return TEAM_QUEUE;
   const m = await me();
-  return { ids: [m.personId, m.actorId], keeper: m.role === "super_admin" };
+  return { ids: [m.personId, m.actorId], keeper: m.role === "super_admin", role: m.role };
 }
 
 /** Audit T-07. One Today computation per request: the layout's rail count and the Today page share it. */

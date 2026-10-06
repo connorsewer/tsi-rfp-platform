@@ -12,6 +12,7 @@ import { configuredMailboxSource } from "@/lib/intake/mailbox/sources";
 import { seedIntakeQueue } from "@/lib/intake/seed";
 import { checkMailbox, importEmailFiles } from "./actions";
 import { isDemoMode } from "@/lib/shell/demo";
+import { me } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const metadata = { title: "Intake · TSI RFX" };
@@ -33,6 +34,8 @@ export default async function IntakePage() {
   const failed = open.filter((r) => r.failed).length;
   const mailbox = configuredMailboxSource().status();
   const perItemUsd = unread + failed > 0 ? await estimatedClassifyCostUsd(db) : null;
+  // A5-26: a viewer can't record or import intake, so neither is offered.
+  const canWrite = (await me()).role !== "viewer";
 
   return (
     <div data-bleed className="flex h-full min-h-0 flex-col">
@@ -46,13 +49,15 @@ export default async function IntakePage() {
           </>
         }
         actions={
-          <>
-            <MailboxActions source={{ ready: mailbox.ready, detail: mailbox.detail, env: mailbox.env }} importEmails={importEmailFiles} checkMailbox={checkMailbox}
-              unread={unread + failed}
-              perItemUsd={perItemUsd}
-            />
-            <NewIntakeDialog />
-          </>
+          canWrite && (
+            <>
+              <MailboxActions source={{ ready: mailbox.ready, detail: mailbox.detail, env: mailbox.env }} importEmails={importEmailFiles} checkMailbox={checkMailbox}
+                unread={unread + failed}
+                perItemUsd={perItemUsd}
+              />
+              <NewIntakeDialog />
+            </>
+          )
         }
       />
       {failed > 0 && (
@@ -64,7 +69,7 @@ export default async function IntakePage() {
         </p>
       )}
       {rows.length === 0 ? (
-        <EmptyState variant="panel" className="px-4 @xl:px-6" icon={<Inbox aria-hidden />} title="Nothing in the queue" body="Mail to the shared RFP mailbox lands here as it arrives. Record anything else with New intake." />
+        <EmptyState variant="panel" className="px-4 @xl:px-6" icon={<Inbox aria-hidden />} title="Nothing in the queue" body={`Mail to the shared RFP mailbox lands here as it arrives.${canWrite ? " Record anything else with New intake." : ""}`} />
       ) : (
         <IntakeList rows={rows} />
       )}

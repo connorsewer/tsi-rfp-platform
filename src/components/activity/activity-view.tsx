@@ -131,7 +131,7 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
         className="px-4 @xl:px-6"
         title="No activity yet"
         body="Every act on this RFP lands here, in order, and nothing is ever edited or removed. Load a package or record a decision to start the trail."
-        action={<TextLink href={`/rfps/${rfpId}/package`}>Go to Package</TextLink>}
+        action={<TextLink href={`/rfps/${rfpId}/package`}>Go to Files</TextLink>}
       />
     );
   }

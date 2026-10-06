@@ -46,7 +46,7 @@ export default async function CrmSettingsPage() {
   return (
     <PageFrame width="split">
       <PageHeader
-        title="Settings"
+        title="CRM"
         nav={<SettingsNav />}
         meta={linked > 0 ? `${linked.toLocaleString()} RFPs linked to the CRM${last ? ` · last import ${monthDayTime(last.event_at)}` : ""}` : "No CRM records yet"}
       />

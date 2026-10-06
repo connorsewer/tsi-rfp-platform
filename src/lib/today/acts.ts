@@ -24,6 +24,7 @@ import {
   triage_decision_packages,
   workflow_events,
 } from "@/lib/domain/schema";
+import type { Role } from "@/lib/auth/accounts";
 import { TEAM_QUEUE } from "@/lib/shell/actor";
 import { hiddenPractice } from "@/lib/tour/practice-scope";
 import { actorName } from "@/lib/shell/people";
@@ -265,7 +266,15 @@ type Draft = Omit<Act, "group" | "dueText" | "dueNow"> & { group?: ActGroup };
 export interface Viewer {
   ids: string[];
   keeper: boolean;
+  /** A5-26: the person's role, signed in. Acts the role can't complete don't show; none when unset. */
+  role?: Role;
 }
+
+/** A5-26: what each role can complete. A viewer only sees what waits on others; settling a past deadline is a super admin's. */
+const VIEWER_ACTS = new Set<ActKind>(["waiting_sme", "waiting_buyer"]);
+const SUPER_ADMIN_ACTS = new Set<ActKind>(["confirm_sent"]);
+const roleCanDo = (kind: ActKind, role: Role | undefined): boolean =>
+  !role || role === "super_admin" ? true : role === "viewer" ? VIEWER_ACTS.has(kind) : !SUPER_ADMIN_ACTS.has(kind);
 export const asViewer = (v: string | Viewer): Viewer => (typeof v === "string" ? { ids: [v], keeper: v === TEAM_QUEUE } : v);
 
 export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): Act[] {
@@ -965,7 +974,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
   const leads = new Map(rfps.map((r) => [r.rfp_id, isMe(r.rfp_lead_id) || isMe(r.opportunity_owner_id)] as const));
   const personal = new Set<ActKind>(["draft_assigned", "agent_request"]);
   return drafts
-    .filter((d) => !d.rfpId || !hidden.has(d.rfpId))
+    .filter((d) => (!d.rfpId || !hidden.has(d.rfpId)) && roleCanDo(d.kind, viewer.role))
     .map((d): Act => ({
       ...d,
       mine: d.mine ?? (personal.has(d.kind) || (d.rfpId ? (leads.get(d.rfpId) ?? false) : viewer.keeper || d.id.endsWith(`:${viewer.ids[0]}`))),
@@ -1128,7 +1137,7 @@ function recheckLibrary(db: Db, viewer: Viewer, now: Date): Draft | null {
     group: "anytime",
     evidenceSummary: `Approved answers come round for a recheck on their subject area's cadence, so a price, control or count that changed doesn't keep going out.${flagged ? ` ${flagged === 1 ? "One comes" : `${flagged} come`} round early: marked for rework after a bid, or read as out of date.` : ""} Approve again if it still holds, which sets the next date; return it to review if something changed.`,
     href: "/content?queue=expiring",
-    stage: "Library › Expiring",
+    stage: "Library › Entries",
     formKind: "library_review",
     priority: "content",
   };
@@ -1225,7 +1234,7 @@ function renewDocuments(db: Db, viewer: Viewer, now: Date): Draft | null {
     dueLabel: null,
     evidenceSummary: `${counts[0].toUpperCase()}${counts.slice(1)}. An expired file can't be attached to an RFP. Ask the issuer for the renewal and load it into the library; the older file is then marked replaced.`,
     href: "/content?queue=expiring",
-    stage: "Library › Expiring",
+    stage: "Library › Entries",
     formKind: "link",
     priority: expired ? "package_blocker" : "content",
   };
@@ -1254,15 +1263,15 @@ function directoryGapsAct(db: Db): Draft | null {
   return {
     id: "directory_gaps:sme",
     kind: "directory_gaps",
-    title: `Fill ${count(total, "gap")} in the SME directory`,
-    objectLabel: `SME directory · ${parts.join(", ")}`,
+    title: `Fill ${count(total, "gap")} in the expert directory`,
+    objectLabel: `People · ${parts.join(", ")}`,
     rfpId: null,
     rfpName: null,
     dueAt: null,
     dueLabel: null,
     evidenceSummary: `Questions route to a subject area's owner, and to the backup while the owner is away. An area with nobody on file stays unassigned.${leaverLine}`,
-    href: "",
-    stage: "SME directory",
+    href: "/people",
+    stage: "People",
     formKind: "directory_gaps",
     priority: leavers.length ? "milestone_delay" : owners ? "content" : "informational",
   };
@@ -1294,7 +1303,7 @@ const DONE_TITLES: Partial<Record<string, string>> = {
   "content.rechecked": "Rechecked a library answer",
   "requirement.owner_assigned": "Assigned a question owner",
   "person.away_set": "Marked someone away or back",
-  "domain_owner.named": "Named an owner or backup in the SME directory",
+  "domain_owner.named": "Named an owner or backup in the expert directory",
   "package_item.addendum_checked": "Checked what an addendum changes",
   "buyer_question.sent": "Sent questions to the buyer",
   "buyer_question.answered": "Recorded the buyer's answer",
@@ -1338,7 +1347,7 @@ export function doneToday(db: Db, actorId: string, now: Date = new Date()): Done
     return {
       id: ev.event_id,
       title,
-      objectLabel: rfp ? rfpShortName(rfp) : ev.intake_event_id ? "Intake" : ev.event_type.startsWith("content.") ? "Library" : ev.event_type === "person.away_set" || ev.event_type === "domain_owner.named" ? "SME directory" : "",
+      objectLabel: rfp ? rfpShortName(rfp) : ev.intake_event_id ? "Intake" : ev.event_type.startsWith("content.") ? "Library" : ev.event_type === "person.away_set" || ev.event_type === "domain_owner.named" ? "People" : "",
       rfpId: ev.rfp_id,
       at: ev.event_at,
       href: rfp ? `/rfps/${rfp.rfp_id}/timeline` : null,

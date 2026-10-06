@@ -541,7 +541,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
   const [entries, peopleCount, rfpCount] = [n(content_items), n(people), shortNames.size];
   const setup: SetupStep[] = [
     { key: "library", label: "Bring in the answer library", detail: entries ? `${entries.toLocaleString("en-US")} entries` : "Upload from Word", done: entries > 0, href: "/content" },
-    { key: "people", label: "Add experts and their backups", detail: peopleCount ? `${peopleCount} people` : "SME list", done: peopleCount > 0, href: "/people" },
+    { key: "people", label: "Add experts and their backups", detail: peopleCount ? `${peopleCount} people` : "Expert list", done: peopleCount > 0, href: "/people" },
     { key: "rfp", label: "Bring in the first RFP", detail: rfpCount ? `${rfpCount} RFPs` : "Add one or forward the email", done: rfpCount > 0, href: "/rfps" },
   ];
   const setupLeft = signed.role === "super_admin" && setup.some((x) => !x.done);

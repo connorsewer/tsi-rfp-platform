@@ -1,18 +1,36 @@
 "use client";
 
-import { Compass, LogOut } from "lucide-react";
+import { CircleHelp, Compass, LogOut, Map as MapIcon, RotateCcw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { resetOnboardingAction } from "@/app/onboarding-actions";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Avatar } from "@/components/tsi/avatar";
+import { TOUR_START } from "@/lib/tour/steps";
 import { cn } from "@/lib/utils";
+import { usePalette } from "./palette-context";
 
 /**
- * D-089. Rail footer when each person signs in: who they are, their role, and Sign out. With
- * sign-in off the rail shows the name alone, as before.
+ * D-089. Rail footer: who the person is, their role, and Sign out when each person signs in.
+ * A5-32: help, the tour, the welcome and (for a super admin) a fresh practice RFP live here too,
+ * so they aren't found only through ⌘K. With sign-in off it shows the same, without a role or Sign out.
  */
-export function PersonMenu({ name, role, narrow, signOut }: { name: string; role: string; narrow: boolean; signOut: () => Promise<void> }) {
+export function PersonMenu({
+  name,
+  role,
+  narrow,
+  signOut,
+  superAdmin = false,
+}: {
+  name: string;
+  /** The role in words; null with sign-in off. */
+  role: string | null;
+  narrow: boolean;
+  signOut: (() => Promise<void>) | null;
+  /** Offers "Start the practice over". */
+  superAdmin?: boolean;
+}) {
   const router = useRouter();
+  const palette = usePalette();
   // D-131: the welcome, the tour and the page notes, from the start, for this person only.
   const startOver = async () => {
     await resetOnboardingAction();
@@ -22,7 +40,8 @@ export function PersonMenu({ name, role, narrow, signOut }: { name: string; role
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label={`Signed in as ${name}. Account menu`}
+        aria-label={signOut ? `Signed in as ${name}. Account menu` : `${name}. Help and account menu`}
+        title="Every act you record names you"
         className={cn(
           "flex min-w-0 items-center gap-2 rounded-sm text-left hover:text-foreground focus-visible:focus-ring data-popup-open:text-foreground",
           narrow ? "justify-center" : "-ml-1 flex-1 px-1 py-0.5 hover:bg-surface-hover data-popup-open:bg-surface-hover",
@@ -31,21 +50,43 @@ export function PersonMenu({ name, role, narrow, signOut }: { name: string; role
         <Avatar name={name} size="md" decorative />
         {!narrow && <span className="min-w-0 flex-1 truncate">{name}</span>}
       </DropdownMenuTrigger>
-      <DropdownMenuContent side="top" align="start" className="w-56">
+      <DropdownMenuContent side="top" align="start" className="w-60">
         <DropdownMenuGroup>
           <DropdownMenuLabel className="flex flex-col gap-0.5">
             <span className="truncate text-foreground">{name}</span>
-            <span className="font-normal">{role}</span>
+            {role && <span className="font-normal">{role}</span>}
           </DropdownMenuLabel>
+          <DropdownMenuItem onClick={() => palette.setOpen(true)}>
+            <CircleHelp aria-hidden className="text-muted-foreground" />
+            Help
+            <DropdownMenuShortcut>⌘K</DropdownMenuShortcut>
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => router.push(TOUR_START)}>
+            <MapIcon aria-hidden className="text-muted-foreground" />
+            Take the tour
+          </DropdownMenuItem>
+          {superAdmin && (
+            <DropdownMenuItem onClick={() => router.push("/today?practice=new")}>
+              <RotateCcw aria-hidden className="text-muted-foreground" />
+              Start the practice over
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem onClick={() => void startOver()}>
             <Compass aria-hidden className="text-muted-foreground" />
             Show the welcome again
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => void signOut()}>
-            <LogOut aria-hidden className="text-muted-foreground" />
-            Sign out
-          </DropdownMenuItem>
         </DropdownMenuGroup>
+        {signOut && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <DropdownMenuItem onClick={() => void signOut()}>
+                <LogOut aria-hidden className="text-muted-foreground" />
+                Sign out
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );

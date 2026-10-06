@@ -371,7 +371,7 @@ export function PersonDialog({
                 <Input type="tel" {...text("phone")} autoComplete="off" />
               </FormField>
             </div>
-            <FormField label="Answers for" hint="Free text from the SME list. Subject areas are set on the table.">
+            <FormField label="Answers for" hint="Free text from the expert list. Subject areas are set on the table.">
               <Input {...text("rfp_responsibility")} autoComplete="off" />
             </FormField>
             {p.person_id && addFile && !p.left && (

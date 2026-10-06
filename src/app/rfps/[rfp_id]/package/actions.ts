@@ -120,6 +120,9 @@ export async function correctFile(rfp_id: string, formData: FormData): Promise<P
 
 /** AI-TASK-002 over the files already stored, as a background job (D-067). */
 export async function inventory(rfp_id: string): Promise<PackageActionResult> {
+  // A5-26: the inventory starts paid AI work and the chain after it, so only a writer may start it.
+  const gate = await writer();
+  if (!gate.ok) return gate;
   const r = startStep(getDb(), gateway, rfp_id, "inventory");
   refresh(rfp_id);
   return { ok: r.ok, message: r.message };

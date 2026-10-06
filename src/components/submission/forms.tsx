@@ -430,7 +430,7 @@ export function SignOffFinalQaForm({ rfpId, actorName = "Nikki Parker", submit }
 }
 
 /**
- * S-01. "Required artifacts" reads Not checked when extraction found none. A person checks the
+ * S-01. "Forms and exhibits" reads Not checked when extraction found none. A person checks the
  * solicitation and says so, with a note of what they read; nothing is assumed from absence.
  */
 export function NoArtifactsForm({ rfpId, actorName = "Nikki Parker", submit }: { rfpId: string; actorName?: string; submit: Submit }) {

@@ -131,7 +131,7 @@ export default async function SystemSettingsPage() {
     <PageFrame width="split">
       <SectionKeys acts={[]} />
       <PageHeader
-        title="Settings"
+        title="System"
         nav={<SettingsNav />}
         meta={
           <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -365,7 +365,7 @@ export default async function SystemSettingsPage() {
           </Advanced>
         </SettingsGroup>
 
-        <SettingsGroup id="keys" title="Keys" summary={summary.keys} description="Whether each provider has a key. Keys stay on the server and are never shown.">
+        <SettingsGroup id="keys" title="AI provider keys" summary={summary.keys} description="Whether each provider has a key. Keys stay on the server and are never shown.">
           <ul className="grid gap-x-8 @xl:grid-cols-2">
             {AI_PROVIDER.map((provider) => {
               const present = Boolean(process.env[KEY_ENV_VAR[provider]]);

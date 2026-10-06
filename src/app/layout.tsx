@@ -80,7 +80,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   // Audit N3: the rail's Today count comes from its once-a-minute memo, so a page that shows no acts doesn't work them all out.
   const shell = shellState(getDb(), path, await myViewer(), undefined, who);
   const name = who.name;
-  const account = signInOn() ? { role: ROLE_LABEL[who.role], signOut: signOutAction } : undefined;
+  // A5-32: the person menu (help, the tour, the welcome) shows with sign-in off too, without a role or Sign out.
+  const account = { role: signInOn() ? ROLE_LABEL[who.role] : null, signOut: signInOn() ? signOutAction : null, superAdmin: who.role === "super_admin" };
 
   return (
     <html lang="en" data-density={density} className={`${geist.variable} ${geistMono.variable} h-full antialiased`} suppressHydrationWarning>

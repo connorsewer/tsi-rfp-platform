@@ -100,7 +100,7 @@ const EVENT_LABEL: Record<string, string> = {
   "content.owner_assigned": "Library owner assigned",
   "content.restricted_set": "Library entry restricted or lifted",
   "content.deleted": "Library entry deleted",
-  "required_artifact.none_confirmed": "Confirmed no required artifacts",
+  "required_artifact.none_confirmed": "Confirmed no forms or exhibits are required",
   "submission.authorized": "Submission authorized",
   "submission.receipt_recorded": "Submission receipt recorded",
   "outcome.recorded": "Outcome recorded",

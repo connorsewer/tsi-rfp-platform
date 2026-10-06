@@ -31,7 +31,7 @@ export default async function SearchAndAskPage({ searchParams }: PageProps<"/con
     <PageFrame width="split">
       <PageHeader
         title="Draft an answer from the library"
-        meta="Ask in the buyer's words. Jev finds and ranks the closest entries by meaning, not only by shared words. A suggested answer written from them is one more click, with its cost shown first."
+        meta="Ask in the buyer's words. The app finds and ranks the closest entries by meaning, not only by shared words. A suggested answer written from them is one more click, with its cost shown first."
       />
       <AskForm initial={q} />
       {q ? (
@@ -82,8 +82,8 @@ async function Answers({ q }: { q: string }) {
     <section aria-label="Closest entries" className="flex flex-col gap-4">
       <p className="text-meta text-muted-foreground">
         {result.ranked_by === "jev"
-          ? `The ${result.hits.length} best of ${result.matched} close entries, ranked by Jev.`
-          : `Ranked by search only: Jev couldn't read them just now.`}
+          ? `The ${result.hits.length} best of ${result.matched} close entries, ranked by meaning.`
+          : `Ranked by shared words only: the meaning check couldn't run just now.`}
       </p>
       <ol className="flex flex-col divide-y divide-border border-y border-border">
         {result.hits.map((h, i) => (

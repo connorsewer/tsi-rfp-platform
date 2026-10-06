@@ -63,6 +63,10 @@ export default async function PeoplePage() {
   // D-089. Who can sign in, and as what: shown once sign-in is on, to super admins.
   const signed = await me();
   const accounts = signInOn() && signed.role === "super_admin" ? accountsByPerson(db) : null;
+  // A5-26: People and areas are a super admin's to change (with sign-in off, the admin password asks
+  // on save). Anyone else reads the page; a writer can still mark someone away.
+  const edits = !signInOn() || signed.role === "super_admin";
+  const canAway = signed.role !== "viewer";
   // D-133: how far each signed-in person has got with getting started, so a nudge goes to the right person.
   const started = accounts ? onboardingProgress(db) : null;
   const today = todayIso();
@@ -83,8 +87,8 @@ export default async function PeoplePage() {
           variant="panel"
           icon={<Users aria-hidden />}
           title="Nobody on the list yet"
-          body="Add people here, or import the SME list. Each subject area then shows its owner and backup."
-          action={<PersonDialog trigger="add" save={savePerson} />}
+          body={edits ? "Add people here, or import the expert list. Each subject area then shows its owner and backup." : "A super admin adds people here. Each subject area then shows its owner and backup."}
+          action={edits ? <PersonDialog trigger="add" save={savePerson} /> : undefined}
         />
       </PageFrame>
     );
@@ -115,12 +119,12 @@ export default async function PeoplePage() {
           id="areas-h"
           title="Subject areas"
           meta={areas.length}
-          actions={<AddAreaButton domains={order} uncovered={bare} lines={lines} people={picks} act={createSubjectArea} />}
+          actions={edits && <AddAreaButton domains={order} uncovered={bare} lines={lines} people={picks} act={createSubjectArea} />}
         />
         {/* Beauty pass P8: the gap named once; the add form lists the uncovered topics first. */}
         {bare.length > 0 && (
           <p className="text-table text-muted-foreground">
-            {bare.length === 1 ? "1 library topic has" : `${bare.length} library topics have`} nobody covering {bare.length === 1 ? "it" : "them"} yet. Add subject area lists {bare.length === 1 ? "it" : "them"} first.
+            {bare.length === 1 ? "1 library topic has" : `${bare.length} library topics have`} nobody covering {bare.length === 1 ? "it" : "them"} yet.{edits && ` Add subject area lists ${bare.length === 1 ? "it" : "them"} first.`}
           </p>
         )}
         {areas.length > 0 && (
@@ -149,7 +153,7 @@ export default async function PeoplePage() {
                         <span>
                           {label(domain)} <span className="font-normal text-tertiary tabular-nums">{rows.length}</span>
                         </span>
-                        <AddAreaButton domain={domain} domains={order} lines={lines} people={picks} act={createSubjectArea} />
+                        {edits && <AddAreaButton domain={domain} domains={order} lines={lines} people={picks} act={createSubjectArea} />}
                       </span>
                     </th>
                   </TableRow>
@@ -166,19 +170,26 @@ export default async function PeoplePage() {
                         const c = role === "primary" ? a.owner : a.backup;
                         return (
                           <TableCell key={role} className="max-w-0 py-1">
-                            <CoverCell
-                              area={a}
-                              role={role}
-                              current={c && { id: c.person_id, name: c.name, title: [c.title, c.phone, c.email].filter(Boolean).join(" · ") || null }}
-                              away={!!c && isAway(c, today)}
-                              people={picks}
-                              act={setAreaCover}
-                            />
+                            {edits ? (
+                              <CoverCell
+                                area={a}
+                                role={role}
+                                current={c && { id: c.person_id, name: c.name, title: [c.title, c.phone, c.email].filter(Boolean).join(" · ") || null }}
+                                away={!!c && isAway(c, today)}
+                                people={picks}
+                                act={setAreaCover}
+                              />
+                            ) : (
+                              <span className="block truncate" title={c ? [c.title, c.phone, c.email].filter(Boolean).join(" · ") || undefined : undefined}>
+                                {c ? c.name : <span className="text-tertiary">Nobody</span>}
+                                {c && isAway(c, today) && <span className="text-muted-foreground"> · away</span>}
+                              </span>
+                            )}
                           </TableCell>
                         );
                       })}
                       <TableCell className="py-1 text-right">
-                        <AreaMenu area={a} rename={renameArea} remove={removeArea} />
+                        {edits && <AreaMenu area={a} rename={renameArea} remove={removeArea} />}
                       </TableCell>
                     </TableRow>
                   ))}
@@ -194,8 +205,8 @@ export default async function PeoplePage() {
         <SectionHeading
           id="people-h"
           title="Everyone"
-          meta="Click a name to edit it. Marking someone away sends their questions to the backup until they’re back."
-          actions={<PersonDialog trigger="add" save={savePerson} />}
+          meta={`${edits ? "Click a name to edit it. " : ""}Marking someone away sends their questions to the backup until they’re back.`}
+          actions={edits && <PersonDialog trigger="add" save={savePerson} />}
         />
         {/* A narrow pane keeps the name and the away control; the counts are on the subject areas above. */}
         <Table fixed frameClassName="border-t border-border">
@@ -232,7 +243,11 @@ export default async function PeoplePage() {
                 <TableCell className="max-w-0">
                   <span className="flex min-w-0 items-center gap-2" title={[p.title, p.phone, p.email].filter(Boolean).join(" · ") || undefined}>
                     <Avatar name={p.name} size="sm" />
-                    <PersonDialog trigger="name" person={{ ...p, covers: p.owns + p.backs, files: files.get(p.person_id) }} save={savePerson} setLeft={setPersonLeft} addFile={addPersonFile} />
+                    {edits ? (
+                      <PersonDialog trigger="name" person={{ ...p, covers: p.owns + p.backs, files: files.get(p.person_id) }} save={savePerson} setLeft={setPersonLeft} addFile={addPersonFile} />
+                    ) : (
+                      <span className="truncate">{p.name}</span>
+                    )}
                   </span>
                 </TableCell>
                 <TableCell hide="3xl" className="max-w-0">
@@ -253,6 +268,8 @@ export default async function PeoplePage() {
                 <TableCell className="py-1 text-right">
                   {p.left ? (
                     <span className="pr-2.5 text-muted-foreground">Left</span>
+                  ) : !canAway ? (
+                    isAway(p, today) && <span className="pr-2.5 text-muted-foreground">Away</span>
                   ) : (
                     <AwayControl personId={p.person_id} name={p.name} awayUntil={p.away_until} today={today} setAway={setPersonAway} />
                   )}

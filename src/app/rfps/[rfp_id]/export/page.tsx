@@ -123,7 +123,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
             Download the Word document
           </a>
         )}
-        <p className="text-meta text-pretty text-muted-foreground">Every export is a new file, kept on the RFP&rsquo;s Activity. The buyer&rsquo;s originals are never edited, and nothing is sent anywhere.</p>
+        <p className="text-meta text-pretty text-muted-foreground">Every export is a new file, kept on the RFP&rsquo;s Activity. The buyer&rsquo;s originals are never edited, and the app never sends these files; a person does.</p>
       </div>
     </>
   );
@@ -225,7 +225,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
             </a>
           }
         />
-        <Quiet>What this RFP would send to its CRM record. {preview.note} The CRM isn&rsquo;t connected, so its current values aren&rsquo;t shown.</Quiet>
+        <Quiet>The fields this app keeps on the RFP&rsquo;s CRM record. {preview.note} Once write-back is started on Settings › CRM, the sync writes them to the record itself; this CSV is for updating it by hand.</Quiet>
         <details className="group">
           <summary className="w-fit cursor-default rounded-xs text-table text-muted-foreground hover:text-foreground focus-visible:focus-ring">Show the {preview.rows.length} fields</summary>
           <Table frameClassName="border-t border-border" aria-label="CRM field preview">
