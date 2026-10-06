@@ -30,7 +30,7 @@ export interface ChainJob {
 
 export interface ChainStatus {
   running: ChainJob | null;
-  /** "Drafting 12 answers · 3 of 12 drafted", while a drafting run goes. */
+  /** "Drafting 12 answers, 3 done", while a drafting run goes. */
   drafting: string | null;
   /** Answers whose checks are waiting or running. */
   checking: number;
@@ -68,13 +68,14 @@ export function chainStatus(db: Db, rfp_id: string, actor_id: string | Viewer, n
   return { running, drafting, checking, failed, waiting: act ? { title: act.title, href: act.href } : null, jobs };
 }
 
-/** "Drafting 12 answers · 3 of 12 drafted", from the drafting run's own row; null when none is live. */
+/** "Drafting 12 answers, 3 done", from the drafting run's own row; null when none is live. */
 function draftingLine(db: Db, rfp_id: string): string | null {
   const job = latestDraftingJob(db, rfp_id);
   if (!job || !isJobLive(job)) return null;
   const queued = Number((job.payload as { queued?: number }).queued) || 0;
-  const head = queued ? `Drafting ${count(queued, "answer")}` : "Drafting answers";
-  return job.progress > 0 && job.progress_message ? `${head} · ${job.progress_message}` : head;
+  if (!queued) return "Drafting answers";
+  const done = Math.round(job.progress * queued);
+  return `Drafting ${count(queued, "answer")}${done ? `, ${done} done` : ""}`;
 }
 
 /** Answers on this RFP whose checks are waiting or running. */

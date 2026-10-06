@@ -82,8 +82,8 @@ export function ChainLine({
     body = (
       <>
         <Spinner className="size-3.5 shrink-0 text-activity" />
-        <span className="min-w-0 truncate">
-          <span className="text-muted-foreground">Working on it: </span>
+        <span className="min-w-0 truncate" title={working}>
+          <span className="sr-only">Working on it: </span>
           {working}
         </span>
         {failed && (
@@ -116,7 +116,7 @@ export function ChainLine({
   }
   if (!body) return null;
   return (
-    <p role="status" aria-live="polite" className="mb-2.5 flex max-w-[60ch] min-w-0 items-center gap-1.5 text-meta">
+    <p role="status" aria-live="polite" className="mb-2.5 flex max-w-[80ch] min-w-0 items-center gap-1.5 text-meta">
       {body}
     </p>
   );

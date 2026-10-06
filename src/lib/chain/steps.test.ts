@@ -157,9 +157,9 @@ describe("the AI chain (D-067)", () => {
     db.insert(jobs).values({ kind: "drafting", rfp_id, correlation_id: "d", status: "running", progress: 0.25, progress_message: "3 of 12 drafted", payload: { queued: 12 }, started_at: at, heartbeat_at: at }).run();
     for (const id of ["a", "b"]) db.insert(jobs).values({ kind: "checks", rfp_id, correlation_id: id, status: "queued", payload: { response_item_id: id } }).run();
     const status = chainStatus(db, rfp_id, "nikki.parker");
-    expect(status.drafting).toBe("Drafting 12 answers · 3 of 12 drafted");
+    expect(status.drafting).toBe("Drafting 12 answers, 3 done");
     expect(status.checking).toBe(2);
-    expect(workingWords(status)).toBe("Drafting 12 answers · 3 of 12 drafted · Checking 2 answers");
+    expect(workingWords(status)).toBe("Drafting 12 answers, 3 done · Checking 2 answers");
     // While the AI works, the line doesn't also point at an act.
     expect(status.waiting).toBeNull();
   });
