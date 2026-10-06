@@ -58,6 +58,15 @@ describe("filterRows and facetCounts", () => {
     expect(filterRows(rows, { topic: [NONE] }, NOW).map((r) => r.title)).toEqual(["Pricing model"]);
   });
 
+  it("filters by owner, with No owner for the rest (audit A5-20)", () => {
+    expect(filterRows(rows, { owner: ["joanna.budish"] }, NOW).map((r) => r.title)).toEqual(["Pricing model"]);
+    expect(facetCounts(rows, {}, NOW).owner).toEqual([
+      { value: NONE, count: 4 },
+      { value: "joanna.budish", count: 1 },
+    ]);
+    expect(parseLibraryParams({ owner: "joanna.budish" }).filters.owner).toEqual(["joanna.budish"]);
+  });
+
   it("counts a facet over the rows matching the other facets, so sibling options keep their counts", () => {
     const f = facetCounts(rows, { lob: ["ARM"], topic: ["information_security"] }, NOW);
     // LOB counts ignore the LOB filter but respect topic: MFA (ARM), RBAC (ARM, HCRCM).

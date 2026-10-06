@@ -19,8 +19,10 @@ function FacetGroup({
   onToggle,
   onClear,
   roomy,
+  names,
 }: {
   roomy?: boolean;
+  names?: Record<string, string>;
   facet: FacetKey;
   options: FacetOption[];
   selected: string[];
@@ -48,7 +50,7 @@ function FacetGroup({
       <ul className="clear-both">
         {shown.map((o) => {
           const on = selected.includes(o.value);
-          const text = facetLabel(facet, o.value);
+          const text = facetLabel(facet, o.value, names);
           return (
             <li key={o.value}>
               <label
@@ -87,10 +89,12 @@ type FacetProps = {
   selected: Partial<Record<FacetKey, string[]>>;
   onToggle: (facet: FacetKey, value: string) => void;
   onClear: (facet: FacetKey) => void;
+  /** Person id to name, for the Owner facet. */
+  names?: Record<string, string>;
 };
 
-function FacetGroups({ counts, selected, onToggle, onClear, roomy }: FacetProps & { roomy?: boolean }) {
-  return FACET_KEYS.map((k) => <FacetGroup key={k} roomy={roomy} facet={k} options={counts[k]} selected={selected[k] ?? []} onToggle={(v) => onToggle(k, v)} onClear={() => onClear(k)} />);
+function FacetGroups({ counts, selected, onToggle, onClear, roomy, names }: FacetProps & { roomy?: boolean }) {
+  return FACET_KEYS.map((k) => <FacetGroup key={k} roomy={roomy} names={names} facet={k} options={counts[k]} selected={selected[k] ?? []} onToggle={(v) => onToggle(k, v)} onClear={() => onClear(k)} />);
 }
 
 /** content-home.md FacetFilter column: checkbox lists with counts, top 8 then "Show all N". State lives in the URL. */

@@ -10,7 +10,7 @@
 
 import { RETIRED_TRUST } from "./cleanup";
 
-export const FACET_KEYS = ["shelf", "trust", "cleanup", "lob", "topic", "type", "origin"] as const;
+export const FACET_KEYS = ["shelf", "trust", "cleanup", "lob", "topic", "owner", "type", "origin"] as const;
 export type FacetKey = (typeof FACET_KEYS)[number];
 
 /** The value a row carries for a facet when it has no tags there ("No topic", "No LOB"). */
@@ -71,6 +71,9 @@ export function facetValues(row: LibraryRow, key: FacetKey): string[] {
       return row.lob.length ? row.lob : [NONE];
     case "topic":
       return row.topic.length ? row.topic : [NONE];
+    case "owner":
+      // Audit A5-20: the entry owner's person id, or "No owner".
+      return [row.owner ?? NONE];
     case "type":
       return [row.type];
     case "origin":

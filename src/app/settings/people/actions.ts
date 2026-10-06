@@ -5,6 +5,8 @@ import { getDb } from "@/lib/domain/db";
 import { addPerson, addSubjectArea, markLeft, markRejoined, removeSubjectArea, renameSubjectArea, setAreaPerson, updatePerson, type AreaKey } from "@/lib/people/directory";
 import { addLibraryDocument } from "@/lib/library/document-upload";
 import { turnOff } from "@/lib/auth/accounts";
+import { bulkAssignOwner } from "@/lib/library/bulk";
+import { areaEntries } from "@/lib/library/owner";
 import { superAdmin } from "@/lib/shell/me";
 
 /**
@@ -57,7 +59,16 @@ export async function setAreaCover(fd: FormData): Promise<PeopleActionResult> {
   if (!gate.ok) return gate;
   const role = field(fd, "role");
   if (role !== "primary" && role !== "backup") return { ok: false, message: "Choose owner or backup." };
-  return refresh(setAreaPerson(getDb(), { ...area(fd), role, person_id: field(fd, "person_id") || null, actor_id: gate.me.actorId }));
+  const db = getDb();
+  const a = area(fd);
+  const person_id = field(fd, "person_id") || null;
+  const r = setAreaPerson(db, { ...a, role, person_id, actor_id: gate.me.actorId });
+  // Audit A5-20: a new owner can take over the topic's entries the old owner held, or nobody did.
+  if (!r.ok || role !== "primary" || !person_id || field(fd, "move_entries") !== "1") return refresh(r);
+  const ids = areaEntries(db).of(a.domain, field(fd, "move_from") || null);
+  if (!ids.length) return refresh(r);
+  const moved = bulkAssignOwner(db, { ids, owner_id: person_id, actor_id: gate.me.actorId, reason: `New owner of ${a.subject ?? a.domain.replace(/_/g, " ")} on People.` });
+  return refresh({ ok: true, message: moved.ok ? `${r.message} ${moved.message}` : r.message });
 }
 
 export async function createSubjectArea(fd: FormData): Promise<PeopleActionResult> {

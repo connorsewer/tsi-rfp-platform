@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { assignContentOwner } from "./owner";
+import { areaEntries, assignContentOwner } from "./owner";
 
 function seed() {
   const db = openDb(":memory:");
@@ -47,6 +47,21 @@ describe("assignContentOwner", () => {
     expect(result.ok).toBe(false);
     expect(!result.ok && result.message).toMatch(message);
     expect(events(db, id)).toHaveLength(0);
+  });
+
+  it("finds the topic's entries a new area owner can take over: the old owner's and nobody's, not retired (audit A5-20)", () => {
+    const { db, id, dani } = seed();
+    const neil = db.insert(S.people).values({ name: "Neil Carter" }).returning().get().person_id;
+    const add = (title: string, extra: Partial<typeof S.content_items.$inferInsert>) =>
+      db.insert(S.content_items).values({ title, content_type: "atomic_answer", content_text_or_reference: title, content_hash: title, origin: "responsive_export", domain_tags: ["information_security"], ...extra }).returning().get().content_item_id;
+    const danis = add("Encryption", { owner_id: dani });
+    const nobodys = add("Backups", {});
+    add("Neil's", { owner_id: neil });
+    add("Retired", { owner_id: dani, trust_status: "archived" });
+    add("Other topic", { owner_id: dani, domain_tags: ["pricing"] });
+    expect(areaEntries(db).of("information_security", dani).sort()).toEqual([danis, nobodys].sort());
+    // The seeded entry has no topic, so it isn't in the area.
+    expect(areaEntries(db).of("information_security", null)).not.toContain(id);
   });
 
   it("refuses a no-op so the log stays meaningful", () => {
