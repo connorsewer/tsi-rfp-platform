@@ -6,7 +6,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import { document_chunks, package_items, portal_checklists, required_artifacts, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { makeXlsxFixture } from "@/lib/ingest/__fixtures__/make";
-import { decomposeRequirements, isNoise, sameKey, withoutLabel } from "./requirements";
+import { decomposeRequirements, isNoise, listItemKeys, sameKey, withoutLabel } from "./requirements";
 import { createExtractStubGateway } from "./stub-gateway";
 
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "extract-req-"));
@@ -238,5 +238,15 @@ describe("sameKey and withoutLabel", () => {
     expect(withoutLabel("1.1.2 Describe QA.", "1.1")).toBe("1.1.2 Describe QA.");
     expect(withoutLabel("Describe QA.", "1.1")).toBe("Describe QA.");
     expect(withoutLabel(null, "1.1")).toBe(null);
+  });
+});
+
+describe("listItemKeys", () => {
+  it("collects the list items the Word reader writes, so a short one isn't dropped as noise", () => {
+    const keys = listItemKeys("[paragraph 40] - Proposed platform\n  - Migration approach\n12. Proposals should specify any expiration, if applicable.\nA plain line");
+    expect(isNoise("Migration approach")).toBe(true);
+    expect(keys.has(sameKey("Migration approach"))).toBe(true);
+    expect(keys.has(sameKey("Proposals should specify any expiration, if applicable."))).toBe(true);
+    expect(keys.has(sameKey("A plain line"))).toBe(false);
   });
 });

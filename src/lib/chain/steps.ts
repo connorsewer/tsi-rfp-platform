@@ -6,6 +6,7 @@ import { jobs, project_milestones, requirements, rfp_opportunities } from "@/lib
 import { failJobIfOpen, isJobLive, withExpiry, type JobRow } from "@/lib/extract/jobs";
 import { defineJobKind, enqueue, type JobContext } from "./queue";
 import { extractionRefusal, markPackageReady, runExtraction } from "@/lib/extract/run";
+import { rereadRefusal, rereadRequirements, rereadSentence } from "@/lib/extract/reread";
 import { runInventory } from "@/lib/ingest/inventory";
 import { generateDecisionPackage } from "@/lib/decide/package";
 import { latestPackage } from "@/lib/decide/context";
@@ -32,13 +33,14 @@ import { addendaLog } from "@/lib/rfp/buyer-questions";
  * drafting, which has its own cost estimate and a person's start.
  */
 
-export const STEP_KINDS = ["inventory", "extraction", "coverage", "decision_package", "tier_recommendation", "plan", "owner_fill"] as const;
+export const STEP_KINDS = ["inventory", "extraction", "reread", "coverage", "decision_package", "tier_recommendation", "plan", "owner_fill"] as const;
 export type StepKind = (typeof STEP_KINDS)[number];
 
 /** What the status line says while a step runs. */
 export const STEP_WORKING: Record<StepKind, string> = {
   inventory: "Classifying the package files",
   extraction: "Extracting fields, questions and gates",
+  reread: "Reading the requirements again",
   coverage: "Reading the library against each question",
   decision_package: "Writing the decision package",
   tier_recommendation: "Suggesting a support tier",
@@ -50,6 +52,7 @@ export const STEP_WORKING: Record<StepKind, string> = {
 export const STEP_NAME: Record<StepKind, string> = {
   inventory: "The inventory",
   extraction: "Extraction",
+  reread: "The requirements read",
   coverage: "The library read",
   decision_package: "The decision package",
   tier_recommendation: "The tier suggestion",
@@ -61,6 +64,7 @@ export const STEP_NAME: Record<StepKind, string> = {
 export const STEP_PATH: Record<StepKind, string> = {
   inventory: "package",
   extraction: "extraction",
+  reread: "requirements",
   coverage: "requirements",
   decision_package: "decision",
   tier_recommendation: "decision",
@@ -88,7 +92,7 @@ export function stepJobs(db: Db, rfp_id: string): JobRow[] {
 
 type Work = (db: Db, gateway: AiGateway, rfp_id: string, correlation_id: string) => Promise<string>;
 
-const WORK: Record<Exclude<StepKind, "extraction">, Work> = {
+const WORK: Record<Exclude<StepKind, "extraction" | "reread">, Work> = {
   inventory: async (db, gateway, rfp_id, correlation_id) => {
     const r = await runInventory(gateway, db, rfp_id, correlation_id);
     // AI plan phase 3: a file added after the questions were read is read for questions it changes without naming them.
@@ -142,15 +146,16 @@ export type StartResult = { ok: true; job_id: string; message: string } | { ok: 
  * Starts one step as a background job and returns at once. A step already running is not
  * started twice. `after` names the step or act that started it, for the record.
  */
-export function startStep(db: Db, gateway: AiGateway, rfp_id: string, kind: StepKind, opts: { after?: string } = {}): StartResult {
-  if (kind === "extraction") {
-    const refusal = extractionRefusal(db, rfp_id);
-    if (refusal) return { ok: false, message: refusal };
-  }
+export function startStep(db: Db, gateway: AiGateway, rfp_id: string, kind: StepKind, opts: { after?: string; actor_id?: string } = {}): StartResult {
+  const refusal = kind === "extraction" ? extractionRefusal(db, rfp_id) : kind === "reread" ? rereadRefusal(db, rfp_id) : null;
+  if (refusal) return { ok: false, message: refusal };
+  // A re-read replaces requirements, so it waits for an extraction still writing them.
+  if (kind === "reread" && isJobLive(latestStepJob(db, rfp_id, "extraction"))) return { ok: false, message: "Extraction is still running. Read again once it finishes." };
   if (isJobLive(latestStepJob(db, rfp_id, kind))) return { ok: false, message: `${STEP_NAME[kind]} is already running.` };
 
   const correlation_id = `${kind}-${rfp_id}-${Date.now()}`;
-  const job = enqueue(db, { kind, rfp_id, correlation_id, progress_message: STEP_WORKING[kind], payload: opts.after ? { after: opts.after } : {} }, { gateway });
+  const payload = { ...(opts.after ? { after: opts.after } : {}), ...(opts.actor_id ? { actor_id: opts.actor_id } : {}) };
+  const job = enqueue(db, { kind, rfp_id, correlation_id, progress_message: STEP_WORKING[kind], payload }, { gateway });
   return { ok: true, job_id: job.job_id, message: `${STEP_WORKING[kind]}. You can leave this page; the result stays.` };
 }
 
@@ -162,7 +167,10 @@ async function runStep({ db, gateway, job }: JobContext): Promise<void> {
     await runExtraction(db, gateway, rfp_id, job.correlation_id, { job_id: job.job_id });
   } else {
     try {
-      const message = await WORK[kind](db, gateway, rfp_id, job.correlation_id);
+      const message =
+        kind === "reread"
+          ? rereadSentence(await rereadRequirements(db, gateway, rfp_id, job.correlation_id, String(job.payload.actor_id ?? "chain.reread")))
+          : await WORK[kind](db, gateway, rfp_id, job.correlation_id);
       db.update(jobs)
         .set({ status: "succeeded", progress: 1, progress_message: message, result: { message }, finished_at: new Date().toISOString() })
         .where(eq(jobs.job_id, job.job_id))
@@ -193,6 +201,9 @@ export function readyToStart(db: Db, rfp_id: string, kind: StepKind): boolean {
   switch (kind) {
     case "inventory":
       return true;
+    case "reread":
+      // Only ever a person's act, and never run twice on its own: it replaces rows.
+      return false;
     case "extraction":
       return extractionRefusal(db, rfp_id) === null && !db.select({ id: requirements.requirement_id }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).get();
     case "coverage":

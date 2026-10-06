@@ -39,6 +39,7 @@ const EVENT_LABEL: Record<string, string> = {
   "package_item.addendum_answers_read": "Addendum read for the buyer's answers",
   "requirement.edited": "Question corrected",
   "requirement.removed": "Question removed",
+  "requirements.reread": "Requirements read again",
   "requirement.reworded_unlinked": "Questions marked as not the same",
   "required_artifact.added": "Required form or attachment added",
   "required_artifact.removed": "Required form or attachment removed",

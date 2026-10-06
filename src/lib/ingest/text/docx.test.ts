@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { makeDocxFixture } from "../__fixtures__/make";
-import { extractDocxText } from "./docx";
+import { extractDocxText, listHtmlToText } from "./docx";
 
 const fixturePath = path.join(__dirname, "..", "__fixtures__", "sample-docx.docx");
 
@@ -34,5 +34,26 @@ describe("extractDocxText", () => {
     const tableOrdinal = tables[0].ordinal;
     const closing = paragraphs.find((p) => p.text.includes("closing paragraph"))!;
     expect(closing.ordinal).toBeGreaterThan(tableOrdinal);
+  });
+});
+
+describe("listHtmlToText", () => {
+  it("puts each list item on its own line, numbered or bulleted, nested items indented", () => {
+    const html =
+      "<ul><li>Collections System Requirements:<ul><li>Automation<ul><li>Ability to automate dunning letters and payment reminders</li><li>Workflow automation for collections queues</li></ul></li></ul></li></ul>";
+    expect(listHtmlToText(html)).toBe(
+      ["- Collections System Requirements:", "  - Automation", "    - Ability to automate dunning letters and payment reminders", "    - Workflow automation for collections queues"].join("\n"),
+    );
+  });
+
+  it("numbers an ordered list the way Word shows it", () => {
+    const html = "<ol><li><p>Bidder shall inform Berkley of any Sub-Contractors.</p></li><li>Proposals must be submitted electronically.</li></ol>";
+    expect(listHtmlToText(html)).toBe("1. Bidder shall inform Berkley of any Sub-Contractors.\n2. Proposals must be submitted electronically.");
+  });
+
+  it("keeps the words of an item exactly, entities decoded", () => {
+    expect(listHtmlToText("<ul><li>Proposed platform</li><li>Functional capabilities mapped to Berkley&#39;s requirements &amp; more</li></ul>")).toBe(
+      "- Proposed platform\n- Functional capabilities mapped to Berkley's requirements & more",
+    );
   });
 });

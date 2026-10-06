@@ -152,6 +152,55 @@ export function editRequirement(db: Db, input: RequirementInput & { rfp_id: stri
   return { ok: true, message: `${label ?? "Question"} saved.`, requirement_id: r.requirement_id };
 }
 
+const KIND_WORDS: Record<RequirementKind, string> = { question: "Question to answer", instruction: "Instruction", boilerplate: "Boilerplate" };
+
+/**
+ * Several requirements' kind at once (WR Berkley, 6 Oct: a capability list read as 50-odd
+ * Instructions, one Edit each). Each change is its own `requirement.edited` event, as one Edit
+ * would make, so a re-read keeps them. A question with a draft or an expert question stays a
+ * question, and the message says how many.
+ */
+export function changeRequirementKinds(db: Db, input: { rfp_id: string; requirement_ids: string[]; kind: string; actor_id: string }): EditResult {
+  if (!input.actor_id) return { ok: false, message: "Changing the kind needs a named person." };
+  if (!(KINDS as readonly string[]).includes(input.kind)) return { ok: false, message: "Pick what kind of item they are." };
+  const kind = input.kind as RequirementKind;
+  const ids = [...new Set(input.requirement_ids.filter(Boolean))];
+  if (ids.length === 0) return { ok: false, message: "Pick at least one requirement." };
+  const correlation_id = randomUUID();
+  let changed = 0;
+  let held = 0;
+  let gone = 0;
+  for (const id of ids) {
+    const r = requirementFor(db, input.rfp_id, id);
+    if (!r) {
+      gone++;
+      continue;
+    }
+    if (r.kind === kind) continue;
+    if (r.kind === "question" && hangsOff(requirementDependents(db, r.requirement_id))) {
+      held++;
+      continue;
+    }
+    db.update(requirements).set({ kind }).where(eq(requirements.requirement_id, r.requirement_id)).run();
+    const before = { requirement_text: r.requirement_text, source_label: r.source_label, mandatory_level: r.mandatory_level, kind: r.kind };
+    recordEvent(db, {
+      rfp_id: input.rfp_id,
+      event_type: "requirement.edited",
+      actor_type: "user",
+      actor_id: input.actor_id,
+      correlation_id,
+      related_object_type: "requirement",
+      related_object_id: r.requirement_id,
+      metadata: { changed: ["kind"], before: { ...before, normalized_requirement: r.normalized_requirement }, after: { ...before, kind } },
+    });
+    changed++;
+  }
+  const parts = [changed ? `${changed} marked ${KIND_WORDS[kind]}.` : `Nothing changed.`];
+  if (held) parts.push(`${held === 1 ? "1 stays a question: it has" : `${held} stay questions: they have`} a draft or an expert question.`);
+  if (gone) parts.push(`${gone} ${gone === 1 ? "was" : "were"} removed by someone else.`);
+  return { ok: changed > 0 || held === 0, message: parts.join(" ") };
+}
+
 export function removeRequirement(db: Db, input: { rfp_id: string; requirement_id: string; actor_id: string; reason?: string }): EditResult {
   if (!input.actor_id) return { ok: false, message: "Removing a question needs a named person." };
   const r = requirementFor(db, input.rfp_id, input.requirement_id);
