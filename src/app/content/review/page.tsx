@@ -94,12 +94,6 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
               ) : (
                 <>
                   {queue.counts.all ? `${fmt(queue.counts.all)} waiting` : "Nothing waiting"}
-                  {queue.counts.sent > 0 && (
-                    <>
-                      {" · "}
-                      <TextLink href={`/content/review?${scope("sent")}`}>{fmt(queue.counts.sent)} sent in bids</TextLink>
-                    </>
-                  )}
                 </>
               )}
               {owner && (
@@ -113,8 +107,8 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
           nav={
             <SubNav
               label="Views"
-              // D-155: "Sent in bids" is reached from the count above, so the tabs still fit the column.
-              items={REVIEW_VIEWS.filter((v) => v !== "sent").map((v) => ({
+              // Audit A5-22: "Sent in bids" is a view like the others, not only a count link.
+              items={REVIEW_VIEWS.map((v) => ({
                 href: `/content/review${scope(v) ? `?${scope(v)}` : ""}`,
                 label: REVIEW_VIEW_LABELS[v],
                 count: queue.counts[v],
