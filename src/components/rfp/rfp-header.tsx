@@ -5,6 +5,7 @@ import { ENTITY } from "@/lib/domain/enums";
 import { wallInput } from "@/lib/rfp/details";
 import { entityForLine, RFP_LINES } from "@/lib/rfp/entity";
 import { RfpDetailsDialog } from "./details-dialog";
+import { RfpMoreMenu, type RfpRemoval } from "./rfp-more-menu";
 import { Tag } from "@/components/tsi/state-pill";
 import { LifecyclePill } from "./lifecycle-pill";
 import { actorName } from "@/lib/shell/people";
@@ -46,16 +47,19 @@ export function RfpHeader({
   closeState = "open",
   duplicates,
   remove,
+  canEdit = false,
 }: {
   frame: RfpFrame;
   actorId: string;
   theRfp?: React.ReactNode;
+  /** Audit A5-15: the pencil, Close and Reopen show only to someone whose save works (a super admin, D-111). */
+  canEdit?: boolean;
   /** Whether the header offers Close, Reopen (closed by hand) or neither (closed by an outcome). */
   closeState?: "open" | "by_hand" | "outcome";
   /** D-144. What Close as a duplicate offers to keep. */
   duplicates?: Array<{ rfp_id: string; name: string; crm: boolean }>;
-  /** D-145: a super admin's Delete, shown in the details dialog. */
-  remove?: React.ReactNode;
+  /** D-145: a super admin's Delete, in the header's More menu. */
+  remove?: RfpRemoval | null;
 }) {
   const { rfp, decision, tier, roster } = frame;
   const names = new Map(roster.map((p) => [p.person_id, p.name] as const));
@@ -69,36 +73,35 @@ export function RfpHeader({
         <h1 className="min-w-0 truncate text-title font-semibold @max-xl:line-clamp-2 @max-xl:basis-full @max-xl:whitespace-normal" title={rfp.rfp_name}>
           {rfp.rfp_name}
         </h1>
-        <RfpDetailsDialog
-          values={{
-            rfp_id: rfp.rfp_id,
-            rfp_name: rfp.rfp_name,
-            issuer_name: rfp.issuer_name ?? "",
-            solicitation_number: rfp.solicitation_number ?? "",
-            line_of_business: rfp.line_of_business ?? "",
-            entity: rfp.entity ?? entityForLine(rfp.line_of_business),
-            submission_deadline: wallInput(rfp.submission_deadline, rfp.submission_timezone),
-            submission_timezone: rfp.submission_timezone ?? "",
-            questions_deadline: wallInput(rfp.questions_deadline, rfp.submission_timezone),
-            rfx_type: rfp.rfx_type ?? "",
-            account_type: rfp.account_type,
-            estimated_annual_value: rfp.estimated_annual_value_usd === null ? "" : String(rfp.estimated_annual_value_usd),
-            estimated_total_value: rfp.estimated_total_value_usd === null ? "" : String(rfp.estimated_total_value_usd),
-            strategic_value: rfp.strategic_value,
-            complexity: rfp.complexity_candidate,
-            service_scope: rfp.service_scope.join(", "),
-            proposal_writer_ids: rfp.proposal_writer_ids,
-            submission_method: rfp.submission_method,
-          }}
-          roster={roster}
-          lines={rfp.line_of_business === "TSI_CANADA" ? [...RFP_LINES, "TSI_CANADA"] : RFP_LINES}
-          entities={ENTITY}
-          save={saveRfpDetails}
-          close={setRfpClosed}
-          closeState={closeState}
-          duplicates={duplicates}
-          remove={remove}
-        />
+        {canEdit && (
+          <RfpDetailsDialog
+            values={{
+              rfp_id: rfp.rfp_id,
+              rfp_name: rfp.rfp_name,
+              issuer_name: rfp.issuer_name ?? "",
+              solicitation_number: rfp.solicitation_number ?? "",
+              line_of_business: rfp.line_of_business ?? "",
+              entity: rfp.entity ?? entityForLine(rfp.line_of_business),
+              submission_deadline: wallInput(rfp.submission_deadline, rfp.submission_timezone),
+              submission_timezone: rfp.submission_timezone ?? "",
+              questions_deadline: wallInput(rfp.questions_deadline, rfp.submission_timezone),
+              rfx_type: rfp.rfx_type ?? "",
+              account_type: rfp.account_type,
+              estimated_annual_value: rfp.estimated_annual_value_usd === null ? "" : String(rfp.estimated_annual_value_usd),
+              estimated_total_value: rfp.estimated_total_value_usd === null ? "" : String(rfp.estimated_total_value_usd),
+              strategic_value: rfp.strategic_value,
+              complexity: rfp.complexity_candidate,
+              service_scope: rfp.service_scope.join(", "),
+              proposal_writer_ids: rfp.proposal_writer_ids,
+              submission_method: rfp.submission_method,
+            }}
+            roster={roster}
+            lines={rfp.line_of_business === "TSI_CANADA" ? [...RFP_LINES, "TSI_CANADA"] : RFP_LINES}
+            entities={ENTITY}
+            save={saveRfpDetails}
+          />
+        )}
+        <RfpMoreMenu rfpId={rfp.rfp_id} rfpName={rfp.rfp_name} close={canEdit ? setRfpClosed : null} closeState={closeState} duplicates={duplicates} remove={remove} />
         {/* U3-18: the stage bar's dot already names the stage, so the pill shows only a closed RFP's outcome. Audit C-01: neutral. */}
         {rfp.lifecycle_state?.endsWith("_closed") && <LifecyclePill state={rfp.lifecycle_state} className="shrink-0" />}
         {rfp.support_tier ? (

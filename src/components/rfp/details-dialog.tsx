@@ -8,15 +8,12 @@ import { withAdmin } from "@/components/shell/admin-prompt";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { FormField } from "@/components/tsi/form-field";
 import { Button } from "@/components/ui/button";
-import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { label } from "./labels";
 import { TIMEZONES } from "./timezones";
 import { RFX_TYPE_OPTIONS } from "@/lib/rfp/rfx-type";
-import { SubmitButton } from "@/components/tsi/submit-button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ACCOUNT_TYPE, COMPLEXITY, STRATEGIC_VALUE, SUBMISSION_METHOD } from "@/lib/domain/enums";
 import { usdCompact } from "@/lib/format/money";
@@ -80,22 +77,12 @@ export interface RfpDetailsValues {
  */
 type Act = (fd: FormData) => Promise<{ ok: boolean; message: string }>;
 
-const REASONS = [
-  { value: "withdrawn", label: "We withdrew" },
-  { value: "cancelled", label: "The issuer cancelled it" },
-  { value: "duplicate", label: "It's a duplicate", hint: "It won't count as a bid." },
-] as const;
-
 export function RfpDetailsDialog({
   values,
   lines,
   entities,
   roster,
   save,
-  close,
-  closeState,
-  duplicates = [],
-  remove,
 }: {
   values: RfpDetailsValues;
   lines: readonly string[];
@@ -103,29 +90,14 @@ export function RfpDetailsDialog({
   /** Who can be a proposal writer. */
   roster: Array<{ person_id: string; name: string }>;
   save: Act;
-  close: Act;
-  /** "open" offers Close; "by_hand" offers Reopen; "outcome" (closed by an outcome) offers neither. */
-  closeState: "open" | "by_hand" | "outcome";
-  /** D-144. RFPs this one may copy: the same buyer or number. `crm` marks one linked to the CRM. */
-  duplicates?: Array<{ rfp_id: string; name: string; crm: boolean }>;
-  /** D-145: a super admin's Delete, when the page offers one. */
-  remove?: React.ReactNode;
 }) {
-  const [closing, setClosing] = useState(false);
-  const [keep, setKeep] = useState("");
-  const [why, setWhy] = useState<string>("withdrawn");
-  const [note, setNote] = useState("");
   const [open, setOpen] = useState(false);
   const [v, setV] = useState(values);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
-  // Which act is running, so its button alone shows the Spinner.
-  const [acting, setActing] = useState<"save" | "reopen" | "close" | null>(null);
-  const busy = (k: typeof acting) => pending && acting === k;
-  const act = (k: NonNullable<typeof acting>, fn: Act, fd: FormData, done: () => void) => {
+  const act = (fn: Act, fd: FormData, done: () => void) => {
     setError(null);
-    setActing(k);
     start(async () => {
       const r = await withAdmin(fn)(fd);
       if (!r.ok) return setError(r.message);
@@ -167,7 +139,7 @@ export function RfpDetailsDialog({
               e.preventDefault();
               const fd = new FormData();
               for (const [k, x] of Object.entries(v)) fd.set(k, Array.isArray(x) ? x.join(",") : x);
-              act("save", save, fd, () => setOpen(false));
+              act(save, fd, () => setOpen(false));
             }}
           >
             <DialogHeader>
@@ -240,98 +212,16 @@ export function RfpDetailsDialog({
               </p>
             )}
             <DialogFooter>
-              {closeState !== "outcome" && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  className={remove ? "text-muted-foreground" : "text-muted-foreground sm:mr-auto"}
-                  disabled={pending && !busy("reopen")}
-                  pending={busy("reopen")}
-                  onClick={() => {
-                    if (closeState === "open") {
-                      setWhy("withdrawn");
-                      setNote("");
-                      return setClosing(true);
-                    }
-                    const fd = new FormData();
-                    fd.set("rfp_id", values.rfp_id);
-                    fd.set("reopen", "1");
-                    act("reopen", close, fd, () => setOpen(false));
-                  }}
-                >
-                  {closeState === "open" ? "Close this RFP" : "Reopen"}
-                </Button>
-              )}
-              {remove}
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={pending && !busy("save")} pending={busy("save")}>
+              <Button type="submit" pending={pending}>
                 Save
               </Button>
             </DialogFooter>
           </form>
         </DialogContent>
       </Dialog>
-      <AlertDialog open={closing} onOpenChange={setClosing}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Close {values.rfp_name}?</AlertDialogTitle>
-            <AlertDialogDescription>It leaves the live list and Today. Nothing is deleted, and you can reopen it from here.</AlertDialogDescription>
-          </AlertDialogHeader>
-          <form
-            className="contents"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (pending) return;
-              const fd = new FormData();
-              fd.set("rfp_id", values.rfp_id);
-              fd.set("reason", why);
-              fd.set("note", note);
-              if (why === "duplicate" && keep) fd.set("keep_rfp_id", keep);
-              act("close", close, fd, () => {
-                setClosing(false);
-                setOpen(false);
-              });
-            }}
-          >
-            <RadioGroup value={why} onValueChange={(x) => setWhy(String(x))} className="gap-2">
-              {REASONS.map((r) => (
-                <Label key={r.value} className="flex items-center gap-2 font-normal">
-                  <RadioGroupItem value={r.value} />
-                  {r.label}
-                  {"hint" in r && <span className="text-muted-foreground">· {r.hint}</span>}
-                </Label>
-              ))}
-            </RadioGroup>
-            {why === "duplicate" && duplicates.length > 0 ? (
-              <FormField label="Keep this one instead" hint="Its CRM link moves over when this copy has one and the kept RFP doesn't.">
-                <ChoiceSelect
-                  value={keep}
-                  onValueChange={setKeep}
-                  placeholder="Choose the RFP to keep"
-                  options={duplicates.map((d) => ({ value: d.rfp_id, label: d.crm ? `${d.name} · in the CRM` : d.name }))}
-                />
-              </FormField>
-            ) : (
-              <FormField label={why === "duplicate" ? "Duplicate of" : "Why, for the record"} optional={why === "duplicate"}>
-                <Input value={note} onChange={(e) => setNote(e.target.value)} autoComplete="off" />
-              </FormField>
-            )}
-            {error && closing && (
-              <p role="alert" className="text-table text-gov-contradicts">
-                {error}
-              </p>
-            )}
-            <AlertDialogFooter>
-              <AlertDialogCancel>Keep it open</AlertDialogCancel>
-              <SubmitButton missing={why !== "duplicate" && !note.trim() ? "Say why, for the record." : why === "duplicate" && duplicates.length > 0 && !keep ? "Choose the RFP to keep." : null} pending={busy("close")} keys={null} primary={false} variant="destructive" hintClassName="self-center sm:order-first sm:mr-auto">
-                Close RFP
-              </SubmitButton>
-            </AlertDialogFooter>
-          </form>
-        </AlertDialogContent>
-      </AlertDialog>
     </>
   );
 }
