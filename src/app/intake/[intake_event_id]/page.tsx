@@ -16,7 +16,7 @@ import { eventLabel } from "@/lib/activity/events";
 import { getDb } from "@/lib/domain/db";
 import { intake_events, people, workflow_events } from "@/lib/domain/schema";
 import type { SourceLocator } from "@/lib/domain/source-reference";
-import { classificationFailures, convertedRfpName, duplicateCandidates, intakeDetail, routedOwners } from "@/lib/intake/intake";
+import { classificationFailures, convertedRfpName, duplicateCandidates, intakeDetail, portalDocuments, routedOwners } from "@/lib/intake/intake";
 import { CLASSIFIER_FAILED, decisionItem, intakeList, outcomeLabel, routeChoices } from "@/lib/intake/intake-view";
 import { openRfps } from "@/lib/intake/addenda";
 import { isClassifying } from "@/lib/intake/auto-classify";
@@ -31,7 +31,6 @@ export const dynamic = "force-dynamic";
 const H2 = "text-title-sm font-semibold";
 const TABS = [
   { key: "source", label: "Source" },
-  { key: "files", label: "Files" },
   { key: "duplicates", label: "Duplicates" },
   { key: "activity", label: "Activity" },
 ] as const;
@@ -80,6 +79,10 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
   const routeTo = routeChoices(db);
   const routedTo = row.review_outcome === "routed" ? routedOwners(db, [intake_event_id]).get(intake_event_id) : undefined;
   const decided = row.converted_rfp_id || row.review_outcome;
+  const documents = portalDocuments(detail.portal);
+  const fileCount = detail.files.length + documents.length;
+  const portalName = detail.portal?.source_name ?? row.portal_name ?? "the portal";
+  const noticeUrl = detail.portal?.url ?? row.portal_url;
 
   return (
     <div data-bleed className="flex h-full min-h-0">
@@ -147,6 +150,70 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
               {detail.portal.watch.length > 0 && (
                 <Facts rows={[["Check first", <ul key="watch" className="flex flex-col gap-1">{detail.portal.watch.map((w) => <li key={w}>{w}</li>)}</ul>]]} />
               )}
+            </section>
+          )}
+
+          {(fileCount > 0 || detail.portal || row.portal_url) && (
+            <section aria-labelledby="files-h" className="flex flex-col gap-2 border-t border-border pt-4">
+              <h2 id="files-h" className={H2}>
+                Files
+              </h2>
+              <div className="flex flex-col gap-4">
+                {detail.files.length > 0 && (
+                  <ul className="flex flex-col gap-2 text-table">
+                    {detail.files.map((f) => {
+                      const href = `/intake/${intake_event_id}/file/${f.checksum}`;
+                      return (
+                        <li key={f.checksum}>
+                          <a href={href} target="_blank" rel="noreferrer" className="rounded-xs break-all text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+                            {f.original_filename}
+                          </a>
+                          <span className="block text-meta text-muted-foreground tabular-nums">
+                            {(f.size_bytes / 1024).toFixed(1)} KB ·{" "}
+                            <a href={`${href}?download`} className="rounded-xs underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+                              Download
+                            </a>
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+                {documents.length > 0 && (
+                  <div className="flex flex-col gap-2">
+                    <p className="text-meta text-muted-foreground">Posted on {portalName}. They open there.</p>
+                    <ul className="flex flex-col gap-2 text-table">
+                      {documents.map((d) => (
+                        <li key={d.url}>
+                          <a href={d.url} target="_blank" rel="noreferrer" className="rounded-xs break-all text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+                            {d.label}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {fileCount === 0 && (
+                  <p className="text-table text-pretty text-muted-foreground">
+                    {detail.portal || row.portal_url ? (
+                      <>
+                        {portalName} didn&rsquo;t list any files with this notice.
+                        {noticeUrl && (
+                          <>
+                            {" "}
+                            <a href={noticeUrl} target="_blank" rel="noreferrer" className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+                              Open the notice
+                            </a>{" "}
+                            to see what it has.
+                          </>
+                        )}
+                      </>
+                    ) : (
+                      "No files came with this item."
+                    )}
+                  </p>
+                )}
+              </div>
             </section>
           )}
 
@@ -233,7 +300,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
                 href: `/intake/${intake_event_id}${t.key === "source" ? "" : `?tab=${t.key}`}`,
                 label: t.label,
                 active: tab === t.key,
-                count: t.key === "files" && detail.files.length > 0 ? detail.files.length : t.key === "duplicates" && duplicates.length > 0 ? duplicates.length : null,
+                count: t.key === "duplicates" && duplicates.length > 0 ? duplicates.length : null,
               }))}
             />
             {tab === "source" && (
@@ -259,21 +326,6 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
                 ]}
               />
             )}
-            {tab === "files" &&
-              (detail.files.length === 0 ? (
-                <p className="text-table text-muted-foreground">No files yet. They move into a package when a person converts this to an RFP or adds it to one.</p>
-              ) : (
-                <ul className="flex flex-col gap-2 text-table">
-                  {detail.files.map((f) => (
-                    <li key={f.checksum}>
-                      <span className="break-all">{f.original_filename}</span>
-                      <span className="block text-meta text-muted-foreground tabular-nums">
-                        {(f.size_bytes / 1024).toFixed(1)} KB · sha256 <span className="font-mono">{f.checksum.slice(0, 12)}</span>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              ))}
             {tab === "duplicates" && (
               <>
                 <p className="text-meta text-muted-foreground">Matched on subject, issuer inside 30 days and file checksum. No model involved.</p>

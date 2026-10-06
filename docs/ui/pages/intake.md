@@ -34,7 +34,7 @@ List at `/intake`, list-detail at `/intake/[id]` (the list stays on the left so 
 +--------+---------------------------+-------------------------------------------+--------------------+
 ```
 - List pane: `DataTable` compact variant at `/intake/[id]`; full-width `DataTable` at `/intake`.
-- Detail: reading column (68ch) with the system's reading, the outcome form, then a `Tabs` strip: Source, Files, Duplicates, Activity.
+- Detail: reading column (68ch) with why it came in, its files (open or download before converting; a watched notice's documents link to the portal), the system's reading, the outcome form, then a `Tabs` strip: Source, Duplicates, Activity.
 - Evidence panel opens a citation from the classifier (`?ev=chunk:<intake_event_id>:<locator>`); the message itself is the source.
 
 ## Elements
@@ -59,7 +59,7 @@ List at `/intake`, list-detail at `/intake/[id]` (the list stays on the left so 
 | Detail | Record an outcome | `HumanActForm` inline, `RadioGroup` | `ReviewForm` | `review`: review_outcome, reason, reviewed_by | No default outcome (today preselects "Deleted untracked"). Reason required for the two closing outcomes (`CLOSING`), optional otherwise |
 | Detail | Convert to RFP | `Button` secondary → `Sheet` with `HumanActForm` | `ConvertDialog` | `convert`: rfp_name, issuer_name, solicitation_number, line_of_business, reason, converted_by | Prefilled from the system's reading and marked "suggested"; reason required |
 | Tabs | Source | definition list | detail page | `sender_*`, `source_*`, `portal_*`, `intakeDetail().notes` | |
-| Tabs | Files | list, mono checksum | detail page | `intakeDetail().files` | Size and sha256 prefix |
+| Section | Files | link list | detail page | `intakeDetail().files` via `/intake/[id]/file/[checksum]`; `portalDocuments(intakeDetail().portal)` | Above the outcome so a person reads them before deciding. Staged files open in a tab (PDF, text, images) or download; portal documents open on the portal |
 | Tabs | Duplicates | `Item` list | detail page | `duplicateCandidates()` | "Matched on subject, issuer inside 30 days and file checksum. No model involved." |
 | Tabs | Activity | event list | detail page | `workflow_events` by `intake_event_id` | Event types as words, not `intake_event.classified` |
 
@@ -70,7 +70,7 @@ List at `/intake`, list-detail at `/intake/[id]` (the list stays on the left so 
 | Loading | List skeleton rows; detail skeleton for the reading block only |
 | AI job running | `JobStatus` "Classifying" beside Run classifier; the outcome form stays usable |
 | Error | Classifier refused: banner plus "Not scored" in the row. Action errors: form error text under the button |
-| Partial data | No rationale: "Not classified yet. Run the classifier, or route it by hand." No files: "No files yet." |
+| Partial data | No rationale: "Not classified yet. Run the classifier, or route it by hand." No files on a watched notice: "<portal> didn't list any files with this notice. Open the notice to see what it has." Other items with no files show no Files section. |
 | Already reviewed | Outcome shows as a solid chip with name and time; the form reopens behind "Change outcome" |
 | Converted | Detail header shows a link to the RFP; form replaced by "Converted by Nikki Parker on Sep 22" |
 | Permission-limited | Read-only: no form; line "Nikki Parker routes intake items" |
