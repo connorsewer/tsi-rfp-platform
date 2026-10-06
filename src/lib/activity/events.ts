@@ -43,6 +43,7 @@ const EVENT_LABEL: Record<string, string> = {
   "required_artifact.added": "Required form or attachment added",
   "required_artifact.removed": "Required form or attachment removed",
   "required_artifact.sorted": "Required forms sorted",
+  "required_artifact.kind_changed": "Moved between forms and appendices",
   "package_item.corrected": "Package file details corrected",
   "decision_package.generated": "Decision package generated",
   "bid_decision.recorded": "Bid decision recorded",

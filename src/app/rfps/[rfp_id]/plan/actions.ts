@@ -15,7 +15,7 @@ import { addTask, editMilestone, editTask, removeTask, setMilestoneStatus } from
 import { acting, superAdmin, writer } from "@/lib/shell/me";
 import type { DecideActionResult } from "../decision/actions";
 import { plainError } from "@/lib/ai-gateway/plain-error";
-import { sortRequiredForms } from "@/lib/extract/required-forms";
+import { setFormKind, sortRequiredForms } from "@/lib/extract/required-forms";
 
 const correlation = (rfp_id: string) => `decide-${rfp_id}-${Date.now()}`;
 
@@ -39,6 +39,15 @@ export async function sortFormsAction(rfp_id: string): Promise<DecideActionResul
   const r = await sortRequiredForms(getDb(), gateway, rfp_id, `forms-${rfp_id}-${Date.now()}`, { type: "user", id: gate.me.actorId });
   refresh(rfp_id);
   return { ok: r.status !== "failed", message: r.message };
+}
+
+/** D-167: a writer moves one between Forms and Appendices; no later read moves it back. */
+export async function moveFormAction(rfp_id: string, required_artifact_id: string, kind: string): Promise<DecideActionResult> {
+  const gate = await writer();
+  if (!gate.ok) return gate;
+  const r = setFormKind(getDb(), { rfp_id, required_artifact_id, kind: kind === "form" ? "form" : "document", actor_id: gate.me.actorId });
+  if (r.ok) refresh(rfp_id);
+  return r;
 }
 
 /**
