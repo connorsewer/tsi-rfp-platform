@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import type { BeforeApprove } from "@/lib/library/before-approve";
-import { TRUST_CHOICES, TRUST_CHOICE_SPEC, type TrustChoice } from "@/lib/library/trust-decision";
+import { ENTRY_CHOICES, TRUST_CHOICE_SPEC, entryChoiceSpec, type EntryChoice, type TrustChoice } from "@/lib/library/trust-decision";
 import { BeforeApproveBlock } from "../before-approve";
 import { cn } from "@/lib/utils";
 import { useKeys } from "@/components/shell/keymap";
@@ -42,7 +42,7 @@ export interface TrustDecisionSheetProps {
   suggested?: { choice: TrustChoice; note: string; conditions: string | null; from: string } | null;
 }
 
-type Choice = TrustChoice | "replace";
+type Choice = EntryChoice | "replace";
 const REPLACE_SPEC = { label: "Replaced by a newer entry", hint: "Retires this one and links the newer entry, so drafting uses that.", act: "Mark replaced", needs: "none" as const };
 
 
@@ -101,8 +101,9 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
     [note, conditions, setDecide, ask],
   );
 
-  const spec = choice === "replace" ? REPLACE_SPEC : choice ? TRUST_CHOICE_SPEC[choice] : null;
-  const choices: Choice[] = replace && find ? [...TRUST_CHOICES, "replace"] : [...TRUST_CHOICES];
+  const spec = choice === "replace" ? REPLACE_SPEC : choice ? entryChoiceSpec(choice) : null;
+  // Audit A5-19: Retire sits with the other choices, so the Delete dialog's "retire it instead" has a way.
+  const choices: Choice[] = replace && find ? [...ENTRY_CHOICES, "replace"] : [...ENTRY_CHOICES];
   // Approving over a blocked claim or a contradicted figure needs a reason (A-02).
   const noteNeeded = spec?.needs === "note" || (!!checks?.blocking && (choice === "approve_trusted" || choice === "approve_conditions"));
   const missing = !spec
@@ -138,14 +139,15 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
   return (
     <>
       {dialog}
+      {/* Audit A5-19: the button says what the sheet holds. */}
       <Button size="sm" onClick={() => setOpen(true)}>
-        Record decision <KbdHint onDark>T</KbdHint>
+        Approve, retire or replace <KbdHint onDark>T</KbdHint>
       </Button>
       <Sheet open={sheetOpen} onOpenChange={onOpenChange}>
         <SheetContent side="right" className="gap-0 p-0">
           <form ref={formRef} onSubmit={submit} onKeyDown={(e) => submitOnModEnter(e)} className="flex h-full flex-col">
             <div className="border-b border-border px-5 pt-4 pb-3.5 pr-12">
-              <SheetTitle className="text-title-sm font-semibold">Trust decision</SheetTitle>
+              <SheetTitle className="text-title-sm font-semibold">Approve, retire or replace</SheetTitle>
               <SheetDescription className="mt-1 line-clamp-2 text-table text-muted-foreground" title={title}>
                 {title}
               </SheetDescription>
@@ -175,7 +177,7 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
               </div>
               <RadioGroup aria-labelledby={`${id}-choice`} value={choice} onValueChange={(v) => setChoice(v as Choice)} className="flex flex-col gap-1">
                 {choices.map((c) => {
-                  const s = c === "replace" ? REPLACE_SPEC : TRUST_CHOICE_SPEC[c];
+                  const s = c === "replace" ? REPLACE_SPEC : entryChoiceSpec(c);
                   return (
                     <label
                       key={c}

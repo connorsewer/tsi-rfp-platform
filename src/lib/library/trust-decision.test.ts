@@ -48,6 +48,13 @@ describe("recordTrustDecisionCore", () => {
     expect(after.events[0]).toMatchObject({ event_type: "content.trust_status_changed", previous_state: "imported_unreviewed", new_state: to, actor_type: "user", actor_id: "nikki.parker" });
   });
 
+  it("retires an entry from its own page with a note, as bulk does (audit A5-19)", () => {
+    const { db, id } = seed();
+    expect(recordTrustDecisionCore(db, { content_item_id: id, choice: "archive", actor_id: "nikki.parker" })).toMatchObject({ ok: false, message: expect.stringMatching(/^Retire needs a note/) });
+    expect(recordTrustDecisionCore(db, { content_item_id: id, choice: "archive", actor_id: "nikki.parker", note: "Product retired" })).toMatchObject({ ok: true, message: "Retired", to: "archived" });
+    expect(counts(db, id).item.trust_status).toBe("archived");
+  });
+
   it("keeps the conditions in the ledger note and the item page reads them back", () => {
     const { db, id } = seed();
     recordTrustDecisionCore(db, { content_item_id: id, choice: "approve_conditions", actor_id: "nikki.parker", note: "Checked with Neil", conditions: "Canada only" });
