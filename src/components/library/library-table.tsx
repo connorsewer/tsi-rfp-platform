@@ -367,16 +367,13 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
                       <Link
                         href={`/content/${row.id}`}
                         title={row.original.title}
-                        className={cn("block truncate text-foreground outline-none @max-xl:line-clamp-2 @max-xl:whitespace-normal", stacked && "line-clamp-2 whitespace-normal")}
+                        className={cn("block w-fit max-w-full truncate text-foreground outline-none hover:underline @max-xl:line-clamp-2 @max-xl:whitespace-normal", stacked && "line-clamp-2 whitespace-normal")}
                         // L-21: Tab reaches each row through its title, and focus selects it like a click does.
                         onFocus={() => {
                           if (!selected) onSelect(row.id);
                         }}
-                        onClick={(e) => {
-                          // A mouse click selects (the preview follows); a keyboard Enter or a modified click opens the item.
-                          if (e.metaKey || e.ctrlKey || e.shiftKey || e.detail === 0) return;
-                          e.preventDefault();
-                        }}
+                        // A5-18: a click on the title opens the entry, like any link. A click elsewhere on the row selects it and previews.
+                        onClick={(e) => e.stopPropagation()}
                       >
                         {row.original.title}
                       </Link>

@@ -31,6 +31,7 @@ import { useEmailOn } from "@/components/shell/email-provider";
 import { ReviewLinkForm } from "./review-link-form";
 import { Spinner } from "@/components/ui/spinner";
 import { Segmented } from "@/components/tsi/sub-nav";
+import { Recorder } from "@/components/shell/signed-in";
 
 /**
  * Audit A-10. A single letter that spends money asks once: the first press says what the second
@@ -256,7 +257,7 @@ export interface ActionBarProps {
 
 /**
  * WO-UI-08. The sticky bar under the answer: every act on it is a named human act
- * recorded as Nikki Parker. Nothing approves from the list, and nothing is rejected
+ * recorded as the signed-in person. Nothing approves from the list, and nothing is rejected
  * for the person: flags inform, the override reason says why it ships anyway.
  */
 /** Key hints give way before the buttons do: below 768 px the bar keeps one row of labels (audit IX-42). */
@@ -351,6 +352,27 @@ export function ActionBar(props: ActionBarProps) {
     act.run(props.approve, { response_item_id: responseItemId, override_reason: reason.trim() }, (m) => /blocked/i.test(m) && setMode("idle"));
   }, [canApprove, blocked.length, blockedLine, contradicted.length, mode, reason, act, props.approve, props.label, props.requirementId, responseItemId, setMode, nextHref, router, hold, idle]);
 
+  // A5-04: Approve needs the checks on these exact words. Until they have read this version, the
+  // one button is "Check and approve": it starts the checks (or waits on the ones running) and
+  // approves when they land. Flags they find stop it there, as a press of Approve would.
+  const needsChecks = canApprove && !props.checked;
+  const versionKey = `${responseItemId}:${latestVersion}`;
+  // The version waiting to be approved: a ref fires the approval once; the state shows the wait.
+  const approveAfter = useRef<string | null>(null);
+  const [waitingOn, setWaitingOn] = useState<string | null>(null);
+  const checkAndApprove = useCallback(() => {
+    approveAfter.current = versionKey;
+    setWaitingOn(versionKey);
+    if (!checking) runChecks();
+  }, [versionKey, checking, runChecks]);
+  useEffect(() => {
+    const key = approveAfter.current;
+    if (!key || checking || !props.checked) return;
+    approveAfter.current = null;
+    if (key === versionKey && mode === "idle") approve();
+  }, [checking, props.checked, versionKey, mode, approve]);
+  const primary = needsChecks ? checkAndApprove : approve;
+
   const save = useCallback(() => {
     if (!dirty) return idle();
     act.run(props.save, { response_item_id: responseItemId, response_text: text });
@@ -379,12 +401,13 @@ export function ActionBar(props: ActionBarProps) {
     [
       {
         keys: "mod+enter",
-        label: mode === "edit" ? "Save the new version" : mode === "sendback" ? "Send back" : "Approve the answer",
+        label: mode === "edit" ? "Save the new version" : mode === "sendback" ? "Send back" : needsChecks ? "Check and approve the answer" : "Approve the answer",
         enabled: mode !== "idle" || canApprove,
         run: (e) => {
           if (typingElsewhere(e, barRef.current)) return false;
           if (mode === "edit") save();
           else if (mode === "sendback") act.run(props.sendBack, { response_item_id: responseItemId, reason });
+          else if (mode === "idle") primary();
           else approve();
         },
       },
@@ -407,7 +430,7 @@ export function ActionBar(props: ActionBarProps) {
     mode !== "idle"
       ? []
       : [
-          ...(canApprove && !mustEdit ? [{ id: "approve", label: overrideCount > 0 ? `Approve answer over ${overrideCount} ${overrideCount === 1 ? "flag" : "flags"}` : "Approve answer", shortcut: "⌘↵", run: approve }] : []),
+          ...(canApprove && !mustEdit ? [{ id: "approve", label: needsChecks ? "Check and approve answer" : overrideCount > 0 ? `Approve answer over ${overrideCount} ${overrideCount === 1 ? "flag" : "flags"}` : "Approve answer", shortcut: "⌘↵", run: primary }] : []),
           ...(isLatest ? [{ id: "edit", label: "Edit answer", shortcut: "E", run: () => setMode("edit") }] : []),
           ...(canRestore ? [{ id: "restore", label: `Restore version ${version}`, run: restore }] : []),
           ...(!checking && !props.checked ? [{ id: "checks", label: "Run checks", shortcut: "C", run: runChecks }] : []),
@@ -519,8 +542,12 @@ export function ActionBar(props: ActionBarProps) {
               </Button>
             )}
             {canApprove && !mustEdit && (
-              <Button onClick={approve} pending={act.pending}>
-                {overrideCount > 0 ? `Approve over ${overrideCount} ${overrideCount === 1 ? "flag" : "flags"}` : "Approve answer"}
+              <Button
+                onClick={primary}
+                pending={act.pending || (needsChecks && waitingOn === versionKey && checking)}
+                title={needsChecks ? (checking ? "The checks are reading this version. It is approved when they finish." : "Runs the checks on this version, then approves it.") : undefined}
+              >
+                {needsChecks ? "Check and approve" : overrideCount > 0 ? `Approve over ${overrideCount} ${overrideCount === 1 ? "flag" : "flags"}` : "Approve answer"}
                 <KbdHint className={HINT} onDark>⌘↵</KbdHint>
               </Button>
             )}
@@ -558,7 +585,7 @@ export function ActionBar(props: ActionBarProps) {
         )}
         {mode === "approve" && (
           <>
-            <p className="min-w-0 flex-1 text-table text-muted-foreground">Recorded as Nikki Parker, with the reason.</p>
+            <p className="min-w-0 flex-1 text-table text-muted-foreground">Recorded as <Recorder fallback="Nikki Parker" />, with the reason.</p>
             <Button variant="ghost" onClick={leave}>
               Cancel
             </Button>

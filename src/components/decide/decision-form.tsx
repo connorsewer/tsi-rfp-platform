@@ -21,6 +21,15 @@ export const LANES = [
   { value: "executive_override", label: "Executive override", help: "An executive decides over the lane." },
 ] as const;
 
+/** A5-07: the submit button names the outcome picked. */
+const ACT_WORDS: Record<string, string> = {
+  pursue: "Record pursue",
+  conditional_pursue: "Record pursue with conditions",
+  no_pursue: "Record no pursue",
+  needs_diligence: "Record needs more diligence",
+  park_pending_information: "Record park",
+};
+
 /** The CRM's "Reason for Pass" values (Zoho's RFP module, Connor's export 2026-09-23). */
 const PASS_REASONS = ["Financially Inviable", "Services Not Offered", "RFP Requirement - TSI Can't Meet"] as const;
 
@@ -49,12 +58,14 @@ export function DecisionForm({
   nextActions = {},
   submit,
   actLabel,
+  decisions = PURSUIT_DECISION,
 }: {
   rfpId: string;
   actorId: string;
   actorName?: string;
-  systemRecommendation: string;
-  decisionPackageId: string;
+  /** Null with no decision package (a no-pursue recorded before one, A5-07). */
+  systemRecommendation: string | null;
+  decisionPackageId: string | null;
   /** Who can make an executive override. */
   executives?: PersonOption[];
   /** Sections 3 to 8, offered as "Evidence considered". */
@@ -64,6 +75,8 @@ export function DecisionForm({
   submit: (rfp_id: string, formData: FormData) => Promise<DecideActionResult>;
   /** D-091: "Record revised decision" when a super admin revises one. */
   actLabel?: string;
+  /** The decisions offered; only no-pursue before a package exists (A5-07). */
+  decisions?: readonly string[];
 }) {
   const [lane, setLane] = useState("");
   const [decision, setDecision] = useState("");
@@ -98,7 +111,7 @@ export function DecisionForm({
   };
 
   const exec = lane === "executive_override";
-  const differs = decision !== "" && decision !== systemRecommendation;
+  const differs = decision !== "" && systemRecommendation !== null && decision !== systemRecommendation;
   const missing = !decision
     ? "Choose a decision."
     : !lane
@@ -127,8 +140,10 @@ export function DecisionForm({
           }
           return;
         }
+        const d = decisions[Number(n) - 1];
+        if (!d) return;
         e.preventDefault();
-        choose(PURSUIT_DECISION[Number(n) - 1]);
+        choose(d);
       }}
       onSubmit={(e) => {
         e.preventDefault();
@@ -145,13 +160,13 @@ export function DecisionForm({
         run(fd, setError);
       }}
     >
-      <input type="hidden" name="decision_package_id" value={decisionPackageId} />
+      <input type="hidden" name="decision_package_id" value={decisionPackageId ?? ""} />
 
       {/* P3 (beauty pass): the decision first, then who made it. */}
       <fieldset>
         <legend className={LEGEND}>Decision</legend>
         <div className="grid gap-1.5 @md:grid-cols-2">
-          {PURSUIT_DECISION.map((d, i) => (
+          {decisions.map((d, i) => (
             <label key={d} className={choiceClass(decision === d)}>
               <input type="radio" name="decision_choice" value={d} checked={decision === d} onChange={() => choose(d)} className={RADIO} />
               <span className="flex min-w-0 flex-1 items-center gap-1.5">
@@ -219,7 +234,7 @@ export function DecisionForm({
         </label>
         {differs && (
           <p className={HELP}>
-            The package suggests {label(systemRecommendation).toLowerCase()}. You&rsquo;re recording {label(decision).toLowerCase()}. Both stay on the record.
+            The package suggests {label(systemRecommendation ?? "").toLowerCase()}. You&rsquo;re recording {label(decision).toLowerCase()}. Both stay on the record.
           </p>
         )}
         <Textarea
@@ -284,7 +299,13 @@ export function DecisionForm({
         </div>
       </details>
 
-      <ActFooter act={actLabel ?? (exec ? "Record executive override" : "Record pursue decision")} actorName={actorName} pending={pending} missing={missing} error={error} />
+      <ActFooter
+        act={actLabel ?? (exec ? (decision ? `${ACT_WORDS[decision]} as an executive override` : "Record executive override") : (ACT_WORDS[decision] ?? "Record decision"))}
+        actorName={actorName}
+        pending={pending}
+        missing={missing}
+        error={error}
+      />
     </form>
   );
 }

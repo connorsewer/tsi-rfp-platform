@@ -23,7 +23,7 @@ import { TextLink } from "@/components/tsi/text-link";
 import { cn } from "@/lib/utils";
 import { policy } from "@/config/policy";
 import { getDb } from "@/lib/domain/db";
-import { canRevise, NEXT_ACTION } from "@/lib/decide/decision";
+import { canPassWithoutPackage, canRevise, NEXT_ACTION } from "@/lib/decide/decision";
 import { decisionView, factorLines, slaConsequence } from "@/lib/decide/decision-view";
 import type { DimensionName } from "@/lib/decide/rank";
 import { TIER_DELIVERABLES } from "@/lib/decide/tier";
@@ -118,14 +118,44 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
   );
 
   if (!pkg) {
+    // A5-07: passing on a bid doesn't wait on a package. A no-pursue recorded without one shows here as the decision.
+    const passed = decisions[0] ?? null;
+    const canPass = !passed && canPassWithoutPackage(rfp.lifecycle_state) && signed.role !== "viewer";
     return (
       <PageFrame width="split">
-        <EmptyState
-          variant="panel"
-          title="No decision package yet"
-          body="The package reads the extraction: gates, attractiveness, feasibility, risk and the tier. Generate it once extraction has run."
-          action={generate}
-        />
+        {passed ? (
+          <section aria-labelledby="verdict-h" className="flex flex-col gap-1.5">
+            <h2 id="verdict-h" className="text-title-sm font-semibold">{label(passed.decision)}</h2>
+            <p className="text-meta text-muted-foreground">
+              {who(passed.decision_owner_id)} · {formatDateTime(passed.decided_at)} · recorded without a decision package
+            </p>
+            <p className="text-table text-pretty">{passed.rationale}</p>
+          </section>
+        ) : (
+          <EmptyState
+            variant="panel"
+            title="No decision package yet"
+            body="The package reads the extraction: gates, attractiveness, feasibility, risk and the tier. Generate it once extraction has run. Passing on the bid doesn't need one."
+            action={signed.role === "viewer" ? undefined : generate}
+          />
+        )}
+        {canPass && (
+          <details className="group/pass border-t border-border pt-5">
+            <summary className="w-fit cursor-pointer rounded-xs text-table font-semibold outline-none select-none focus-visible:focus-ring">Record no pursue now</summary>
+            <div className="mt-3">
+              <DecisionForm
+                rfpId={rfp_id}
+                actorId={signed.actorId}
+                systemRecommendation={null}
+                decisionPackageId={null}
+                decisions={["no_pursue"]}
+                executives={v.roster.map((p) => ({ id: p.id, name: p.name, title: p.title }))}
+                nextActions={NEXT_ACTION}
+                submit={submitBidDecision}
+              />
+            </div>
+          </details>
+        )}
         <section aria-labelledby="track-record-h" className="flex flex-col gap-3">
           <SectionHeading id="track-record-h" title="Similar past bids" />
           <TrackRecordList record={record} lineOfBusiness={lob} lessons={lessons} lossThemes={themesByBid} lastBid={last} />
