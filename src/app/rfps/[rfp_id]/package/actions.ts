@@ -169,7 +169,7 @@ export async function addFiles(rfp_id: string, formData: FormData): Promise<AddF
     return {
       ok: true,
       inventory_started: !!typing,
-      message: `Added ${n} ${n === 1 ? "file" : "files"}${replaced ? `, ${replaced} replacing an earlier copy` : ""}.${typing ? ` The inventory is running again so ${n === 1 ? "it's" : "they're"} typed.` : ` Run inventory again so ${n === 1 ? "it's" : "they're"} typed.`}`,
+      message: `Added ${n} ${n === 1 ? "file" : "files"}${replaced ? `, ${replaced} replacing an earlier copy` : ""}.${typing ? ` The inventory is running again so ${n === 1 ? "it's" : "they're"} typed.` : ` Read the files so ${n === 1 ? "it's" : "they're"} typed.`}`,
       added: result.added.map((a) => ({
         name: a.original_filename,
         replaces: a.supersedes?.captured_at ?? null,

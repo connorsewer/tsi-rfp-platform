@@ -89,7 +89,7 @@ describe("changeRequirementKinds", () => {
 describe("rereadRequirements", () => {
   it("replaces the rows nobody touched with the new reading, keeps a person's, and records it", async () => {
     const { db, rfp_id } = setup();
-    expect(rereadRefusal(db, rfp_id)).toBe("Nothing has been read yet. Run extraction on Fields first.");
+    expect(rereadRefusal(db, rfp_id)).toBe("Nothing has been read yet. Read the files on Files first.");
     await decomposeRequirements(db, reads([["Areas to Cover", "boilerplate"], ["Proposed platform Functional capabilities mapped", "instruction"], ["Migration", "instruction"]]), rfp_id, "c1");
     const [, merged, migration] = db.select().from(requirements).orderBy(asc(requirements.ordinal)).all();
     changeRequirementKinds(db, { rfp_id, requirement_ids: [migration.requirement_id], kind: "question", actor_id: "nikki.parker" });

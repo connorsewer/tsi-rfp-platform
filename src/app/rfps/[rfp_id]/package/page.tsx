@@ -1,6 +1,7 @@
 import { asc, eq } from "drizzle-orm";
 import { CircleDashed, Info } from "lucide-react";
 import { RunExtraction } from "@/components/extract/run-extraction";
+import { ReadTheRfpAgain } from "@/components/extract/read-the-rfp-again";
 import { AddFilesDialog } from "@/components/package/add-files-dialog";
 import { AddendumCheck } from "@/components/package/addendum-check";
 import { FileCorrection } from "@/components/package/file-correction";
@@ -13,9 +14,10 @@ import { EmptyState } from "@/components/tsi/empty-state";
 import { SectionHeading } from "@/components/tsi/page-header";
 import { StatePill } from "@/components/tsi/state-pill";
 import { TextLink } from "@/components/tsi/text-link";
+import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getDb } from "@/lib/domain/db";
-import { document_chunks, package_items, people, rfp_opportunities } from "@/lib/domain/schema";
+import { document_chunks, package_items, people, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { packageChanges } from "@/lib/ingest/add-files";
 import { corrections } from "@/lib/ingest/corrections";
 import { addendaToCheck } from "@/lib/ingest/addendum-impact";
@@ -28,6 +30,7 @@ import { isJobLive } from "@/lib/extract/jobs";
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
 import { addFiles, attest, checkAddendumAction, correctFile, handleMissingAction, inventory, reopenMissingAction } from "./actions";
+import { rereadAction } from "../requirements/actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const metadata = { title: "Files · TSI RFX" };
@@ -85,6 +88,9 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
   // AE-2: what a person corrected on a file, which the inventory leaves alone when it runs again.
   const corrected = corrections(db, rfp_id);
   const canEdit = signed.role !== "viewer";
+  // A5-05: until requirements are read, or while files wait to be typed, the act is the first read.
+  const unread = !db.select({ id: requirements.requirement_id }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).limit(1).get();
+  const firstRead = unread || changes.since_inventory.length > 0;
 
   const state = rfp?.state ?? "not_started";
   // Audit D-04: one status line that agrees with the record. The stored state can say attested
@@ -141,30 +147,42 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                 Not confirmed yet. Record what {defaults.portal ? "the portal held" : "the buyer sent"} when the files were pulled; a pursue decision waits on it.
               </p>
             )}
-            <div>
-              <AttestSheet
-                key={gap ?? "attest"}
-                rfpId={rfp_id}
-                actorId={signed.actorId}
-                defaults={defaults}
-                gap={gap}
-                submit={attest}
-                defaultOpen={attestOpen}
-                primary={!attestedBy || filesSinceAttest > 0}
-                title={attestedBy ? "Confirm Triage checks again" : "Confirm Triage checks"}
-                description={
-                  !attestedBy
-                    ? defaults.portal
-                      ? "The portal, its downloadable files, and any gaps or blockers."
-                      : "The downloadable files, and any gaps or blockers."
-                    : gap
-                      ? `Adds "${gap}" to the known gaps. The earlier record is kept.`
-                      : filesSinceAttest > 0
-                        ? "Files arrived after the last attestation. Starts from the last record; the earlier ones are kept."
-                        : "Starts from the last record. A new attestation is a new row; the earlier ones are kept."
-                }
-              />
-            </div>
+            {items.length === 0 ? (
+              // A5-14: nothing to check until the files are in.
+              <div className="flex flex-col items-start gap-1.5">
+                <Button type="button" size="sm" disabled aria-describedby="attest-wait">
+                  Confirm Triage checks
+                </Button>
+                <p id="attest-wait" className="text-meta text-muted-foreground">
+                  Add the RFP&rsquo;s files first.
+                </p>
+              </div>
+            ) : (
+              <div>
+                <AttestSheet
+                  key={gap ?? "attest"}
+                  rfpId={rfp_id}
+                  actorId={signed.actorId}
+                  defaults={defaults}
+                  gap={gap}
+                  submit={attest}
+                  defaultOpen={attestOpen}
+                  primary={!attestedBy || filesSinceAttest > 0}
+                  title={attestedBy ? "Confirm Triage checks again" : "Confirm Triage checks"}
+                  description={
+                    !attestedBy
+                      ? defaults.portal
+                        ? "The portal, its downloadable files, and any gaps or blockers."
+                        : "The downloadable files, and any gaps or blockers."
+                      : gap
+                        ? `Adds "${gap}" to the known gaps. The earlier record is kept.`
+                        : filesSinceAttest > 0
+                          ? "Files arrived after the last attestation. Starts from the last record; the earlier ones are kept."
+                          : "Starts from the last record. A new attestation is a new row; the earlier ones are kept."
+                  }
+                />
+              </div>
+            )}
           </section>
 
           {(missing.open.length > 0 || missing.handled.length > 0) && (
@@ -219,15 +237,20 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
             title="Files"
             meta={items.length}
             actions={
-              // A5-26: a viewer can't add files or start the inventory, so neither is offered.
-              canEdit && (
-                <>
-                  <AddFilesDialog rfpId={rfp_id} actorId={signed.actorId} submit={addFiles} />
-                  <RunExtraction rfpId={rfp_id} start={inventory} running={isJobLive(latestStepJob(db, rfp_id, "inventory"))} label={items.length ? "Run inventory again" : "Run inventory"} />
-                </>
-              )
+              <>
+                {canEdit && <AddFilesDialog rfpId={rfp_id} actorId={signed.actorId} submit={addFiles} />}
+                {/* A5-26: a viewer gets neither. A5-05, A5-14: the first read says what follows it; after it, the one "Read the RFP again". With no files, neither. */}
+                {canEdit &&
+                  items.length > 0 &&
+                  (firstRead ? (
+                    <RunExtraction rfpId={rfp_id} start={inventory} running={isJobLive(latestStepJob(db, rfp_id, "inventory"))} label="Read the files" />
+                  ) : (
+                    <ReadTheRfpAgain rfpId={rfp_id} reread={rereadAction} />
+                  ))}
+              </>
             }
           />
+          {canEdit && items.length > 0 && unread && <p className="-mt-1 text-meta text-muted-foreground">After the files, it reads the fields and requirements and writes the decision package.</p>}
           {(changes.since_inventory.length > 0 || (changes.since_attestation.length > 0 && attestedBy)) && (
             <div role="status" className="flex items-start gap-2 rounded-sm bg-surface-subtle px-3 py-2 text-table">
               <Info aria-hidden className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
@@ -238,7 +261,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                       {changes.since_inventory.length === 1 ? "One file arrived" : `${changes.since_inventory.length} files arrived`}{" "}
                       {changes.inventory_ran ? "after the last inventory" : "after the RFP was created"}
                     </b>{" "}
-                    and {changes.since_inventory.length === 1 ? "isn't" : "aren't"} typed yet: {fileList(changes.since_inventory)}. Run inventory again.
+                    and {changes.since_inventory.length === 1 ? "isn't" : "aren't"} typed yet: {fileList(changes.since_inventory)}. Read the files.
                   </p>
                 )}
                 {changes.since_attestation.length > 0 && attestedBy && (
