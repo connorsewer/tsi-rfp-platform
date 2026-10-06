@@ -7,13 +7,14 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { CrmWritePlan } from "@/lib/crm/write-back";
-import { previewCrmWrite, runCrmWrite } from "./actions";
+import { withAdmin } from "@/components/shell/admin-prompt";
+import { previewCrmWrite, runCrmWrite, setCrmWriteAction } from "./actions";
 
 /**
  * D-139. See what the app would write to the CRM, field by field, then write it. The first
  * write is a person's choice after seeing it; after that the five-minute sync writes on its own.
  */
-export function CrmWriteForm({ started }: { started: boolean }) {
+export function CrmWriteForm({ started, canWrite, off }: { started: boolean; /** Audit A5-23: a super admin starts it. */ canWrite: boolean; /** Switched off, in the app or on the server. */ off: boolean }) {
   const router = useRouter();
   const [plan, setPlan] = useState<CrmWritePlan | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -32,7 +33,7 @@ export function CrmWriteForm({ started }: { started: boolean }) {
 
   const write = () => {
     startWrite(async () => {
-      const r = await runCrmWrite();
+      const r = await withAdmin(runCrmWrite)();
       if (!r.ok) return setError(r.message);
       toast(r.message);
       setPlan(null);
@@ -98,9 +99,13 @@ export function CrmWriteForm({ started }: { started: boolean }) {
             </div>
           )}
           <span className="inline-flex flex-wrap items-center gap-3">
-            <Button type="button" disabled={plan.counts.fields === 0} pending={writing} onClick={write}>
-              {plan.counts.fields > 0 ? `Write ${countLocale(plan.counts.fields, "field")}` : "Nothing to write"}
-            </Button>
+            {canWrite && !off ? (
+              <Button type="button" disabled={plan.counts.fields === 0} pending={writing} onClick={write}>
+                {plan.counts.fields > 0 ? `Write ${countLocale(plan.counts.fields, "field")}` : "Nothing to write"}
+              </Button>
+            ) : (
+              <span className="text-table text-muted-foreground">{off ? "Writing to the CRM is off, so nothing is written." : "A super admin starts writing to the CRM."}</span>
+            )}
             <Button type="button" variant="ghost" disabled={writing} onClick={() => setPlan(null)}>
               Cancel
             </Button>
@@ -108,5 +113,30 @@ export function CrmWriteForm({ started }: { started: boolean }) {
         </div>
       )}
     </div>
+  );
+}
+
+/** Audit A5-23. A super admin's off switch for write-back; the sync keeps reading the CRM either way. */
+export function CrmWriteSwitch({ off }: { off: boolean }) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  return (
+    <span>
+      <Button
+        type="button"
+        variant={off ? "default" : "outline"}
+        pending={pending}
+        onClick={() =>
+          start(async () => {
+            const r = await withAdmin(() => setCrmWriteAction(!off))();
+            if (!r.ok) return void toast.error(r.message);
+            toast(r.message);
+            router.refresh();
+          })
+        }
+      >
+        {off ? "Turn on writing to the CRM" : "Turn off writing to the CRM"}
+      </Button>
+    </span>
   );
 }
