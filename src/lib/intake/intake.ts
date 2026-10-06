@@ -140,6 +140,46 @@ export function intakeDetail(db: Db, intake_event_id: string): { notes: string |
   return { notes: meta.notes ?? null, files: meta.files ?? [], demo: meta.demo === true, portal: meta.portal ?? null };
 }
 
+/**
+ * One staged file, found by its checksum, for reading before anyone converts the item. Only a
+ * path the stage directory holds is returned, never one built from the request; null when the
+ * item has no such file or it is gone from disk.
+ */
+export function stagedFile(db: Db, intake_event_id: string, checksum: string): (StagedFile & { abs: string }) | null {
+  const file = intakeDetail(db, intake_event_id).files.find((f) => f.checksum === checksum);
+  if (!file) return null;
+  const root = path.resolve(stageDir(), intake_event_id);
+  const abs = path.resolve(file.path);
+  if (!abs.startsWith(root + path.sep) || !fs.existsSync(abs)) return null;
+  return { ...file, abs };
+}
+
+/**
+ * The documents a watched portal lists with its notice, as links a person can open. The watch
+ * never downloads them (D-143), so they stay on the portal. A link's own file name labels it when
+ * it has one; SAM.gov's end in "/download", so those read "Document 1", "Document 2".
+ */
+export function portalDocuments(portal: PortalPackage | null): Array<{ url: string; label: string }> {
+  return (portal?.documents ?? []).flatMap((raw, i) => {
+    let url: URL;
+    try {
+      url = new URL(raw);
+    } catch {
+      return [];
+    }
+    if (url.protocol !== "https:" && url.protocol !== "http:") return [];
+    url.searchParams.delete("api_key"); // a portal key never rides along in a link we show
+    const last = url.pathname.split("/").filter(Boolean).pop() ?? "";
+    let name = "";
+    try {
+      name = decodeURIComponent(last);
+    } catch {
+      name = last;
+    }
+    return [{ url: url.toString(), label: /\.[a-z0-9]{2,5}$/i.test(name) ? name : `Document ${i + 1}` }];
+  });
+}
+
 // ------------------------------------------------------------- classify
 
 export type ClassifyIntakeResult =

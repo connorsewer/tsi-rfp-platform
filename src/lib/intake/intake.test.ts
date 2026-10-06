@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -14,8 +15,10 @@ import {
   createIntakeEvent,
   findDuplicateCandidates,
   normalizeSubject,
+  portalDocuments,
   reviewIntake,
   routedOwners,
+  stagedFile,
 } from "./intake";
 import { seedIntakeQueue } from "./seed";
 import { addendumTarget, addIntakeToRfp, noticeTarget, noticeText } from "./addenda";
@@ -484,5 +487,43 @@ describe("issuerFromSender", () => {
     expect(issuerFromSender("City of Winnipeg")).toBe("City of Winnipeg");
     expect(issuerFromSender("Smith, Jane")).toBe("Smith, Jane");
     expect(issuerFromSender("")).toBe("");
+  });
+});
+
+describe("files before converting (Nikki, 2026-10-06)", () => {
+  it("finds a staged file by checksum and nothing else", () => {
+    const row = notice("RFP 41 collections", "Regina", "2026-10-01T12:00:00Z", [{ original_filename: "RFP-41.pdf", buffer: Buffer.from("%PDF-1.4 hello") }]);
+    const sum = crypto.createHash("sha256").update("%PDF-1.4 hello").digest("hex");
+    const file = stagedFile(db, row.intake_event_id, sum);
+    expect(file?.original_filename).toBe("RFP-41.pdf");
+    expect(fs.readFileSync(file!.abs, "utf8")).toBe("%PDF-1.4 hello");
+    expect(stagedFile(db, row.intake_event_id, "0".repeat(64))).toBeNull();
+    // Another item's id never reaches this item's file.
+    const other = notice("Something else", "Denver", "2026-10-01T12:00:00Z");
+    expect(stagedFile(db, other.intake_event_id, sum)).toBeNull();
+  });
+
+  it("refuses a recorded path outside the stage directory", () => {
+    const row = notice("RFP 42", "Regina", "2026-10-01T12:00:00Z", [{ original_filename: "a.txt", buffer: Buffer.from("a") }]);
+    const ev = db.select().from(workflow_events).where(and(eq(workflow_events.intake_event_id, row.intake_event_id), eq(workflow_events.event_type, "intake_event.created"))).get()!;
+    const meta = ev.metadata as { files: Array<{ path: string; checksum: string }> };
+    meta.files[0].path = path.join(os.tmpdir(), "elsewhere.txt");
+    fs.writeFileSync(meta.files[0].path, "x");
+    db.update(workflow_events).set({ metadata: meta }).where(eq(workflow_events.sequence, ev.sequence)).run();
+    expect(stagedFile(db, row.intake_event_id, meta.files[0].checksum)).toBeNull();
+  });
+
+  it("labels a portal's documents by file name, else by number, and drops keys and bad links", () => {
+    const docs = portalDocuments({
+      documents: [
+        "https://canadabuys.canada.ca/sites/default/files/webform/tender_notice/1/Statement%20of%20Work.pdf",
+        "https://sam.gov/api/prod/opps/v3/opportunities/resources/files/abc/download?api_key=SECRET&token=",
+        "javascript:alert(1)",
+        "not a url",
+      ],
+    } as never);
+    expect(docs.map((d) => d.label)).toEqual(["Statement of Work.pdf", "Document 2"]);
+    expect(docs[1].url).not.toContain("SECRET");
+    expect(portalDocuments(null)).toEqual([]);
   });
 });
