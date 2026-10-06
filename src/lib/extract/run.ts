@@ -1,6 +1,7 @@
 import { and, desc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { document_chunks, jobs, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { document_chunks, extracted_fields, jobs, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { isClosed, isLive } from "@/lib/rfp/lifecycle";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { extractMetadata, type ExtractMetadataResult } from "./metadata";
 import { decomposeRequirements, type DecomposeResult } from "./requirements";
@@ -48,7 +49,20 @@ export function extractionRefusal(db: Db, rfp_id: string): string | null {
   if (RUNNABLE_STATES.includes(rfp.lifecycle_state)) return null;
   // D-151: the package is read as soon as its files are in; no attestation first.
   if (rfp.lifecycle_state === "package_acquisition") return hasReadFiles(db, rfp_id) ? null : "Extraction starts once the package files are in and read.";
-  return rfp.lifecycle_state.endsWith("_closed") ? "This RFP is closed." : "Extraction already ran for this RFP.";
+  if (isClosed(rfp.lifecycle_state)) return "This RFP is closed.";
+  // A CRM record lands at the stage the CRM shows (Triage is decision_pending) with no files, so it
+  // never passed through extraction. Once files are added there, it reads them the first time.
+  if (isLive(rfp.lifecycle_state) && !extractionRan(db, rfp_id)) return hasReadFiles(db, rfp_id) ? null : "Extraction starts once the package files are in and read.";
+  return "Extraction already ran for this RFP.";
+}
+
+/** Whether this RFP's package was ever read: a finished run, or fields or requirements it left. */
+export function extractionRan(db: Db, rfp_id: string): boolean {
+  return (
+    !!db.select({ id: jobs.job_id }).from(jobs).where(and(eq(jobs.rfp_id, rfp_id), eq(jobs.kind, "extraction"), eq(jobs.status, "succeeded"))).limit(1).get() ||
+    !!db.select({ id: extracted_fields.extracted_field_id }).from(extracted_fields).where(eq(extracted_fields.rfp_id, rfp_id)).limit(1).get() ||
+    !!db.select({ id: requirements.requirement_id }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).limit(1).get()
+  );
 }
 
 /**
