@@ -42,7 +42,7 @@ export interface SignInActs {
   turnOff: Act;
 }
 
-const ROLES: Array<{ value: Role; label: string; hint: string }> = [
+export const ROLES: Array<{ value: Role; label: string; hint: string }> = [
   { value: "writer", label: "Writer", hint: "RFP and Library work" },
   { value: "viewer", label: "Viewer", hint: "Sees everything, changes nothing" },
   { value: "super_admin", label: "Super admin", hint: "Everything, plus people, roles, policy and RFP details" },
@@ -197,7 +197,7 @@ export function SignInCell({ personId, name, email, account, isSelf, acts }: { p
   );
 }
 
-function LinkReady({ name, link, onDone }: { name: string; link: string; onDone: () => void }) {
+export function LinkReady({ name, link, onDone }: { name: string; link: string; onDone: () => void }) {
   const [copied, setCopied] = useState(false);
   const copy = () =>
     void navigator.clipboard.writeText(link).then(

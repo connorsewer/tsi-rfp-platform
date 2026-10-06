@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { acceptInvite, accountsByPerson, actorIdFor, firstSuperAdmin, invite, inviteFor, passwordOk, hashPassword, safeNext, sessionPerson, setRole, signIn, signOut, signOutEverywhere, superAdminCount, turnOff } from "./accounts";
+import { acceptInvite, accountsByPerson, actorIdFor, firstSuperAdmin, invite, inviteFor, passwordOk, hashPassword, safeNext, sessionPerson, setRole, signIn, signOut, signOutEverywhere, superAdminCount, teamAccounts, turnOff } from "./accounts";
 
 const NOW = new Date("2026-09-26T15:00:00Z");
 const PASSWORD = "a long enough sentence";
@@ -128,5 +128,23 @@ describe("actorIdFor", () => {
     expect(actorIdFor(db, "José Núñez")).toBe("jose.nunez");
     expect(actorIdFor(db, "Nikki Parker")).toBe("nikki.parker2");
     expect(actorIdFor(db, "Danielle (Dani) Smathers")).toBe("danielle.smathers");
+  });
+});
+
+describe("Settings › Team list (D-166)", () => {
+  it("lists every account with name and state, the ones who can sign in first", () => {
+    const { db, maya } = seed();
+    const zed = db.insert(S.people).values({ name: "Zed Adams", email: "zed@tsico.com" }).returning().get();
+    invite(db, { person_id: maya.person_id, role: "viewer", actor_id: "nikki.parker" }, NOW);
+    invite(db, { person_id: zed.person_id, role: "writer", actor_id: "nikki.parker" }, NOW);
+    turnOff(db, { person_id: zed.person_id, actor_id: "nikki.parker" }, NOW);
+    const rows = teamAccounts(db, NOW);
+    expect(rows.map((r) => [r.name, r.state, r.role])).toEqual([
+      ["Nikki Parker", "active", "super_admin"],
+      ["Maya Chen", "invited", "viewer"],
+      ["Zed Adams", "off", "writer"],
+    ]);
+    expect(rows[0]).toMatchObject({ email: "nikki.parker@tsico.com", lastSignIn: NOW.toISOString() });
+    expect(rows[1].lastSignIn).toBeNull();
   });
 });

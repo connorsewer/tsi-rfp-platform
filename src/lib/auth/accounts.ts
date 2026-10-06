@@ -114,6 +114,24 @@ export function accountsByPerson(db: Db, now: Date = new Date()): Map<string, Ac
   );
 }
 
+export interface TeamAccount extends AccountRow {
+  name: string;
+  email: string | null;
+}
+
+/** Settings › Team: everyone with an account, the ones who can sign in first, then by name. */
+export function teamAccounts(db: Db, now: Date = new Date()): TeamAccount[] {
+  const byPerson = accountsByPerson(db, now);
+  const order = { active: 0, invited: 1, expired: 2, off: 3 } as const;
+  return db
+    .select({ personId: people.person_id, name: people.name, email: people.email })
+    .from(accounts)
+    .innerJoin(people, eq(people.person_id, accounts.person_id))
+    .all()
+    .map((p) => ({ ...byPerson.get(p.personId)!, name: p.name, email: p.email }))
+    .sort((a, b) => order[a.state] - order[b.state] || a.name.localeCompare(b.name));
+}
+
 export const superAdminCount = (db: Db) =>
   db
     .select({ n: sql<number>`count(*)` })
