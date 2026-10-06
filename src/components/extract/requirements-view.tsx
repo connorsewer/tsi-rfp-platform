@@ -27,10 +27,12 @@ import { ArtifactRow } from "./artifact-row";
 import { LibraryCoverage, LibraryMark, LibraryDetail } from "./library-coverage";
 import { COVERAGE_LEVELS, COVERAGE_WORDS } from "@/lib/library/coverage-words";
 import { GateForm } from "./gate-form";
-import { AddArtifact, RemoveRequirement, RequirementDialog } from "./requirement-edit";
+import { AddArtifact, MarkPickedAs, ReadRequirementsAgain, RemoveRequirement, RequirementDialog } from "./requirement-edit";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useZone } from "@/components/shell/zone";
 
 const VIEWS = ["all", "gates", "artifacts"] as const;
+const BOX = "size-3.5 cursor-pointer after:hidden focus-visible:opacity-100 [&_svg]:size-3";
 
 type Act = (rfp_id: string, formData: FormData) => Promise<GateActionResult>;
 export interface EditActs {
@@ -38,6 +40,10 @@ export interface EditActs {
   save: Act;
   remove: Act;
   addArtifact: Act;
+  /** Several rows' kind at once. */
+  kinds: Act;
+  /** Read the requirements again, replacing the rows nobody has worked on. */
+  reread: (rfp_id: string) => Promise<GateActionResult>;
 }
 const KINDS = ["question", "instruction", "boilerplate"] as const;
 
@@ -110,6 +116,8 @@ export function RequirementsView({
   const [p, setP] = useQueryStates(PARAMS, { history: "replace" });
   const findRef = useRef<HTMLInputElement>(null);
   const [cursor, setCursor] = useState<string | null>(p.req);
+  // Rows picked for "Mark as". Only a writer sees the boxes.
+  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
 
   const matches = useMemo(() => {
     const words = p.q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -122,6 +130,14 @@ export function RequirementsView({
         words.every((w) => `${r.label} ${r.text} ${r.category}`.toLowerCase().includes(w)),
     );
   }, [data.rows, p.filter, p.kind, p.mandatory, p.library, p.q]);
+
+  const pickedShown = matches.reduce((n, r) => n + (picked.has(r.id) ? 1 : 0), 0);
+  const togglePick = (id: string) =>
+    setPicked((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
 
   const open = data.rows.find((r) => r.id === p.req) ?? null;
   // Audit D-09: the suggested passes still open, settled together on the Gates filter as on Today.
@@ -230,6 +246,7 @@ export function RequirementsView({
                   />
                   <KbdHint>/</KbdHint>
                 </label>
+                {edit && <ReadRequirementsAgain rfpId={rfpId} reread={edit.reread} />}
                 {edit && <RequirementDialog rfpId={rfpId} save={edit.add} />}
               </span>
             </>
@@ -239,6 +256,20 @@ export function RequirementsView({
 
       {p.filter === "gates" && passes.length > 1 && (
         <SuggestedPassesDisclosure className="shrink-0 border-t border-border px-4 py-2.5 @xl:px-6" rfpId={rfpId} actorId={actorId} actorName={actorName} passes={passes} recordPasses={recordPasses} />
+      )}
+
+      {edit && picked.size > 0 && p.filter !== "artifacts" && (
+        <div role="toolbar" aria-label="Change the picked requirements" className="flex h-11 shrink-0 items-center gap-2 border-t border-border bg-selection/40 px-4 text-table @xl:px-6">
+          <span aria-live="polite" className="truncate font-semibold">
+            {picked.size} picked
+          </span>
+          <button type="button" onClick={() => setPicked(new Set())} className="shrink-0 rounded-sm px-1 text-link hover:underline focus-visible:focus-ring">
+            Clear
+          </button>
+          <span className="ml-auto">
+            <MarkPickedAs rfpId={rfpId} ids={[...picked]} change={edit.kinds} onDone={() => setPicked(new Set())} />
+          </span>
+        </div>
       )}
 
       {p.filter === "artifacts" ? (
@@ -254,7 +285,18 @@ export function RequirementsView({
       ) : (
         <Table scroll="pane" fixed inset="page" frameClassName="border-t border-border" aria-label="Requirements">
           <TableHeader sticky>
-            <TableRow>
+            <TableRow className="group/head">
+              {edit && (
+                <TableHead className="w-8 pl-3">
+                  <Checkbox
+                    aria-label={pickedShown === matches.length ? "Unpick every requirement shown" : `Pick all ${matches.length} requirements shown`}
+                    checked={pickedShown === matches.length}
+                    indeterminate={pickedShown > 0 && pickedShown < matches.length}
+                    onCheckedChange={() => setPicked(pickedShown === matches.length ? new Set() : new Set(matches.map((r) => r.id)))}
+                    className={cn(BOX, picked.size === 0 && "opacity-0 group-hover/head:opacity-100")}
+                  />
+                </TableHead>
+              )}
               <TableHead className="w-[68px] @2xl:w-[76px]">Label</TableHead>
               <TableHead className="w-auto">Requirement</TableHead>
               {varies.kind && (
@@ -278,6 +320,7 @@ export function RequirementsView({
           <TableBody>
             {matches.map((r) => {
               const on = r.id === active;
+              const isPicked = picked.has(r.id);
               return (
                 <TableRow
                   key={r.id}
@@ -289,14 +332,34 @@ export function RequirementsView({
                   // CS-13: a row is a tab stop and opens on Enter or Space; the page's J/K cursor follows focus.
                   onFocus={() => setCursor(r.id)}
                   onKeyDown={(e) => {
+                    // Space on a row's box picks it; it doesn't open the row.
+                    if ((e.target as HTMLElement).closest("[role=checkbox]")) return;
                     if (e.key === "Enter" || e.key === " ") {
                       e.preventDefault();
                       e.stopPropagation();
                       openRow(r.id);
                     }
                   }}
-                  className="outline-none focus-visible:focus-ring focus-visible:-outline-offset-2"
+                  className={cn("group outline-none focus-visible:focus-ring focus-visible:-outline-offset-2", !on && isPicked && "bg-selection hover:bg-selection")}
                 >
+                  {edit && (
+                    <TableCell
+                      className="w-8 cursor-pointer pl-3"
+                      // The whole cell picks, not just the 14 px box, and never opens the row.
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (e.target === e.currentTarget) togglePick(r.id);
+                      }}
+                    >
+                      <Checkbox
+                        aria-label={`Pick ${r.label}`}
+                        checked={isPicked}
+                        onClick={(e) => e.stopPropagation()}
+                        onCheckedChange={() => togglePick(r.id)}
+                        className={cn(BOX, picked.size === 0 && "opacity-0 group-hover:opacity-100 focus-visible:opacity-100")}
+                      />
+                    </TableCell>
+                  )}
                   <TableCell className="max-w-0 truncate font-mono text-meta whitespace-nowrap tabular-nums">
                     <RowLink param="req" id={r.id} onOpen={() => openRow(r.id)}>
                       {r.label}

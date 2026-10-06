@@ -62,7 +62,7 @@ async function extractWithMammoth(filePath: string): Promise<ExtractedChunk[]> {
       if (text) chunks.push({ ordinal: chunks.length, locator_type: "table", locator_value: `table ${tableN}`, text, char_count: text.length });
     } else {
       paragraphN++;
-      const text = stripHtml(block.inner).trim();
+      const text = (block.tag === "ul" || block.tag === "ol" ? listHtmlToText(block.inner) : stripHtml(block.inner)).trim();
       if (text) chunks.push({ ordinal: chunks.length, locator_type: "paragraph", locator_value: `paragraph ${paragraphN}`, text, char_count: text.length });
     }
   }
@@ -102,6 +102,31 @@ function topLevelBlocks(html: string, tagPattern: RegExp): { tag: string; inner:
     }
   }
   return blocks;
+}
+
+/**
+ * A Word list, one item to a line: "1." for a numbered item, "-" for a bullet, two spaces of
+ * indent per level. Flattened to one run of words, the items ran together ("Proposed platform
+ * Functional capabilities mapped to ...") and extraction had to guess where each one ended, so
+ * it split, merged and reworded them (WR Berkley, 6 Oct). `listHtml` is the whole list element.
+ */
+export function listHtmlToText(listHtml: string, depth = 0): string {
+  const open = /^<(ul|ol)\b[^>]*>/i.exec(listHtml);
+  const ordered = open?.[1].toLowerCase() === "ol";
+  const inner = listHtml.slice(open ? open[0].length : 0).replace(/<\/(ul|ol)>\s*$/i, "");
+  const lines: string[] = [];
+  topLevelBlocks(inner, /^li$/).forEach((li, i) => {
+    const body = li.inner.replace(/^<li\b[^>]*>/i, "").replace(/<\/li>\s*$/i, "");
+    const nested = topLevelBlocks(body, /^(ul|ol)$/);
+    const own = nested.reduce((rest, n) => rest.replace(n.inner, " "), body);
+    const text = stripHtml(own).replace(/\s+/g, " ").trim();
+    if (text) lines.push(`${"  ".repeat(depth)}${ordered ? `${i + 1}.` : "-"} ${text}`);
+    for (const n of nested) {
+      const sub = listHtmlToText(n.inner, depth + 1);
+      if (sub) lines.push(sub);
+    }
+  });
+  return lines.join("\n");
 }
 
 function htmlTableToText(tableHtml: string): string {

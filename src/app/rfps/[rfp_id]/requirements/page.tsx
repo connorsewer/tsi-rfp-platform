@@ -2,7 +2,7 @@ import { RequirementsView } from "@/components/extract/requirements-view";
 import { getDb } from "@/lib/domain/db";
 import { requirementsView } from "@/lib/extract/requirements-view";
 import { me } from "@/lib/shell/me";
-import { addArtifactAction, addRequirementAction, editRequirementAction, readLibraryCoverage, recordGateDisposition, recordSuggestedPasses, removeRequirementAction } from "./actions";
+import { addArtifactAction, addRequirementAction, changeKindsAction, editRequirementAction, readLibraryCoverage, recordGateDisposition, recordSuggestedPasses, removeRequirementAction, rereadAction } from "./actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const metadata = { title: "Requirements · TSI RFX" };
@@ -23,7 +23,7 @@ export default async function RequirementsPage({ params }: PageProps<"/rfps/[rfp
       recordPasses={recordSuggestedPasses}
       readCoverage={readLibraryCoverage}
       // AE-2: a viewer sees the list without the edit acts (the acts refuse a viewer anyway).
-      edit={signed.role === "viewer" ? undefined : { add: addRequirementAction, save: editRequirementAction, remove: removeRequirementAction, addArtifact: addArtifactAction }}
+      edit={signed.role === "viewer" ? undefined : { add: addRequirementAction, save: editRequirementAction, remove: removeRequirementAction, addArtifact: addArtifactAction, kinds: changeKindsAction, reread: rereadAction }}
     />
   );
 }

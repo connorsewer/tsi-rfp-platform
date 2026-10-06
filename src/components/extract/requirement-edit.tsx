@@ -1,6 +1,6 @@
 "use client";
 
-import { Pencil, Plus } from "lucide-react";
+import { ChevronDown, Pencil, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -9,7 +9,8 @@ import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { FormField } from "@/components/tsi/form-field";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -210,5 +211,99 @@ export function AddArtifact({ rfpId, add }: { rfpId: string; add: Act }) {
         </span>
       )}
     </form>
+  );
+}
+
+/**
+ * The picked rows' kind, in one go: "Mark as" Question to answer, Instruction or Boilerplate.
+ * A refusal or a partial change comes back as a toast in a sentence.
+ */
+export function MarkPickedAs({ rfpId, ids, change, onDone }: { rfpId: string; ids: string[]; change: Act; onDone: () => void }) {
+  const [pending, start] = useTransition();
+  const router = useRouter();
+  const mark = (kind: string) => {
+    const fd = new FormData();
+    fd.set("requirement_ids", ids.join(","));
+    fd.set("kind", kind);
+    start(async () => {
+      const r = await change(rfpId, fd);
+      toast(r.message);
+      if (r.ok) onDone();
+      router.refresh();
+    });
+  };
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger disabled={pending} className={buttonVariants({ size: "sm" })}>
+        Mark as
+        <ChevronDown aria-hidden />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-auto min-w-48">
+        {KIND_OPTIONS.map((o) => (
+          <DropdownMenuItem key={o.value} onClick={() => mark(o.value)}>
+            {o.label}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+/**
+ * Read the RFP's requirements again with the current reader. It replaces only the rows nobody
+ * has worked on, so the confirmation says what stays.
+ */
+export function ReadRequirementsAgain({ rfpId, reread }: { rfpId: string; reread: (rfp_id: string) => Promise<{ ok: boolean; message: string }> }) {
+  const [open, setOpen] = useState(false);
+  const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
+  return (
+    <>
+      <Button
+        type="button"
+        size="sm"
+        variant="ghost"
+        className="text-muted-foreground"
+        onClick={() => {
+          setError(null);
+          setOpen(true);
+        }}
+      >
+        Read the RFP again
+      </Button>
+      <AlertDialog open={open} onOpenChange={setOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Read the requirements again?</AlertDialogTitle>
+            <AlertDialogDescription>
+              The files are read again and the requirements nobody has worked on are replaced, in the RFP&rsquo;s own words. Rows someone added or changed, and any with an owner, a draft, an expert question or a decided gate, stay as they are. Open gates are suggested again.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          {error && (
+            <p role="alert" className="text-table text-gov-contradicts">
+              {error}
+            </p>
+          )}
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <Button
+              pending={pending}
+              onClick={() =>
+                start(async () => {
+                  const r = await reread(rfpId);
+                  if (!r.ok) return setError(r.message);
+                  toast(r.message);
+                  setOpen(false);
+                  router.refresh();
+                })
+              }
+            >
+              Read again
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }

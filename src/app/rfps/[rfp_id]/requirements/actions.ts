@@ -11,7 +11,7 @@ import { attachLibraryDocument, clearArtifact, markArtifactProvided } from "@/li
 import { attachKeyPersonnel } from "@/lib/library/key-personnel";
 import { gateway } from "@/lib/ai-gateway/index";
 import { startStep } from "@/lib/chain/steps";
-import { addRequiredArtifact, addRequirement, editRequirement, removeRequiredArtifact, removeRequirement } from "@/lib/extract/edit";
+import { addRequiredArtifact, addRequirement, changeRequirementKinds, editRequirement, removeRequiredArtifact, removeRequirement } from "@/lib/extract/edit";
 
 export interface GateActionResult {
   ok: boolean;
@@ -137,6 +137,23 @@ export async function editRequirementAction(rfp_id: string, formData: FormData):
   const result = editRequirement(getDb(), { rfp_id, requirement_id: String(formData.get("requirement_id") ?? ""), actor_id: await acting(), ...requirementFields(formData) });
   if (result.ok) refreshQuestions(rfp_id);
   return result;
+}
+
+/** Several requirements' kind at once: the ids come comma-separated in `requirement_ids`. */
+export async function changeKindsAction(rfp_id: string, formData: FormData): Promise<GateActionResult> {
+  const requirement_ids = String(formData.get("requirement_ids") ?? "").split(",").filter(Boolean);
+  const result = changeRequirementKinds(getDb(), { rfp_id, requirement_ids, kind: String(formData.get("kind") ?? ""), actor_id: await acting() });
+  refreshQuestions(rfp_id);
+  return result;
+}
+
+/** Read the requirements again with the current reader, replacing only rows nobody has worked on. */
+export async function rereadAction(rfp_id: string): Promise<GateActionResult> {
+  const gate = await writer();
+  if (!gate.ok) return gate;
+  const r = startStep(getDb(), gateway, rfp_id, "reread", { after: "person", actor_id: gate.me.actorId });
+  revalidatePath(`/rfps/${rfp_id}`, "layout");
+  return { ok: r.ok, message: r.message };
 }
 
 /** AE-2: a soft remove, refused while a draft, an expert question or a gate depends on it. */

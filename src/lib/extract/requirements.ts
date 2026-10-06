@@ -42,7 +42,8 @@ export async function decomposeRequirements(
   gateway: AiGateway,
   rfp_id: string,
   correlation_id: string,
-  opts: { maxChars?: number; pageWindow?: number; overlap?: number } = {},
+  /** `replacing`: rows a re-read is about to replace, so their wording doesn't count as already seen. */
+  opts: { maxChars?: number; pageWindow?: number; overlap?: number; replacing?: ReadonlySet<string> } = {},
 ): Promise<DecomposeResult> {
   const empty = { requirements_written: 0, by_kind: {}, duplicates_dropped: 0, noise_dropped: 0, artifacts_written: 0, answer_slots_set: 0, windows: 0, ai_run_ids: [], cost_usd: 0 };
   if (!canStartExtraction(db, rfp_id)) {
@@ -71,7 +72,8 @@ export async function decomposeRequirements(
         .select({ requirement_id: requirements.requirement_id, requirement_text: requirements.requirement_text, normalized_requirement: requirements.normalized_requirement })
         .from(requirements)
         .where(eq(requirements.rfp_id, rfp_id))
-        .all(),
+        .all()
+        .filter((r) => !opts.replacing?.has(r.requirement_id)),
     ].flatMap((r) => keys(r).map((k) => [k, r.requirement_id] as const)),
   );
   const removedArtifacts = removedArtifactNames(db, rfp_id);
@@ -102,8 +104,10 @@ export async function decomposeRequirements(
       // Pass 1: mint an id per temp_id in this window, dropping duplicates by normalized text.
       const minted = new Map<string, string>();
       const kept: Array<{ req: Decomposed; requirement_id: string }> = [];
+      const listed = listItemKeys(window.untrusted.text);
       for (const req of run.output.result.requirements) {
-        if (isNoise(req.requirement_text)) {
+        // A short list item ("Migration approach") is a requirement, not a stray header.
+        if (isNoise(req.requirement_text) && !listed.has(sameKey(withoutLabel(req.requirement_text, req.source_label)))) {
           noise_dropped++;
           continue;
         }
@@ -202,6 +206,16 @@ export function isNoise(text: string): boolean {
   if (words.length >= 8) return false;
   // A short line that is a sentence (ends in . or !) or asks or directs is kept.
   return !/[.!?]$/.test(t) && !DIRECTIVE.test(t);
+}
+
+/** The items of the lists in a window, one per line as the Word reader writes them ("- x", "3. x"). */
+export function listItemKeys(text: string): Set<string> {
+  const keys = new Set<string>();
+  for (const line of text.split("\n")) {
+    const m = /^\s*(?:-|\d+[.)]|[a-z][.)])\s+(.+)$/i.exec(line);
+    if (m) keys.add(sameKey(m[1]));
+  }
+  return keys;
 }
 
 function nextOrdinal(db: Db, rfp_id: string): number {
