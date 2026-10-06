@@ -6,6 +6,8 @@ import { toast } from "sonner";
 import { withAdmin } from "@/components/shell/admin-prompt";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { Button } from "@/components/ui/button";
+import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { monthDay } from "@/lib/format/date";
@@ -16,6 +18,8 @@ import { useZone } from "@/components/shell/zone";
 /**
  * D-090. Under an open policy row, for a super admin: approve the value as it is, or change it
  * (which approves the new value), or put the code's proposal back. Lists change in code.
+ * Audit A5-33: Approve takes an optional note and names who approves for whom; going back to the
+ * proposal asks first. The named approver isn't enforced: any super admin may approve.
  */
 type Result = { ok: boolean; message: string; admin?: true };
 export interface PolicyActs {
@@ -23,6 +27,8 @@ export interface PolicyActs {
   approve: (path: string, note: string | null) => Promise<Result>;
   change: (path: string, value: unknown, note: string | null) => Promise<Result>;
   reset: (path: string) => Promise<Result>;
+  /** The viewer's name, for "Approving as … for …". */
+  me: string;
 }
 
 const label = (k: string) => {
@@ -39,6 +45,8 @@ export function PolicyDecision({ row, acts }: { row: PolicyViewRow; acts: Policy
   const editor = acts.editors[row.path] ?? null;
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [note, setNote] = useState("");
+  const [approving, setApproving] = useState(false);
+  const [resetting, setResetting] = useState(false);
 
   const run = (act: () => Promise<Result>, after?: () => void) =>
     start(async () => {
@@ -133,10 +141,49 @@ export function PolicyDecision({ row, acts }: { row: PolicyViewRow; acts: Policy
           {row.approved.at && `, ${monthDay(row.approved.at, zone)}`}.{row.approved.note && ` ${row.approved.note}`}
         </p>
       ) : (
-        <Button size="xs" variant="outline" disabled={pending} onClick={() => run(() => acts.approve(row.path, null))}>
-          {pending && <Spinner />}
-          Approve {row.value}
-        </Button>
+        <Popover
+          open={approving}
+          onOpenChange={(o) => {
+            setApproving(o);
+            if (o) setNote("");
+          }}
+        >
+          <PopoverTrigger render={<Button size="xs" variant="outline" disabled={pending} />}>
+            Approve {row.value}
+          </PopoverTrigger>
+          <PopoverContent align="start" className="w-80">
+            <form
+              className="flex flex-col gap-2.5 text-table"
+              onSubmit={(e) => {
+                e.preventDefault();
+                run(() => acts.approve(row.path, note.trim() || null), () => setApproving(false));
+              }}
+            >
+              <p className="text-meta text-muted-foreground">
+                Approving as <span className="text-foreground">{acts.me}</span>
+                {row.approver && row.approver !== acts.me ? (
+                  <>
+                    {" "}
+                    for <span className="text-foreground">{row.approver}</span>
+                  </>
+                ) : null}
+                .
+              </p>
+              <label className="flex flex-col gap-1">
+                <span>Note</span>
+                <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Optional" maxLength={500} className="h-7" autoFocus />
+              </label>
+              <span className="flex justify-end gap-2">
+                <Button type="button" size="sm" variant="ghost" onClick={() => setApproving(false)}>
+                  Cancel
+                </Button>
+                <Button type="submit" size="sm" pending={pending}>
+                  Approve {row.value}
+                </Button>
+              </span>
+            </form>
+          </PopoverContent>
+        </Popover>
       )}
       {editor && (
         <Button size="xs" variant="ghost" disabled={pending} onClick={openEditor}>
@@ -144,10 +191,26 @@ export function PolicyDecision({ row, acts }: { row: PolicyViewRow; acts: Policy
         </Button>
       )}
       {row.approved && (
-        <Button size="xs" variant="ghost" disabled={pending} onClick={() => run(() => acts.reset(row.path))}>
+        <Button size="xs" variant="ghost" disabled={pending} onClick={() => setResetting(true)}>
           Back to proposal
         </Button>
       )}
+      <AlertDialog open={resetting} onOpenChange={setResetting}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Back to the proposal for {row.setting}?</AlertDialogTitle>
+            <AlertDialogDescription>
+              The approval{row.approved ? ` by ${row.approved.by}` : ""} is withdrawn, and the code&rsquo;s proposed value applies again, pending approval.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep the approval</AlertDialogCancel>
+            <Button variant="destructive" pending={pending} onClick={() => run(() => acts.reset(row.path), () => setResetting(false))}>
+              Back to proposal
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       {!editor && <span className="text-meta text-tertiary">Lists change in code.</span>}
     </div>
   );

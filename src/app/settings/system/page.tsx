@@ -118,12 +118,19 @@ export default async function SystemSettingsPage() {
       : [labels.total ? `${labels.labeled} of ${labels.total} labeled` : "No pairs sampled yet", measured ? `${pct(measured.score.agreement)} agree on ${monthDay(measured.at)}` : null, cases.left ? `${cases.left} Jev reads to label` : null].filter(Boolean).join(" · "),
     portals: !watching ? "Not started" : watched ? `Last read ${monthDay(watched.at)}, ${watched.added === 0 ? "nothing new" : `${watched.added} added`}` : "Not read yet",
     email: `${mailState === "on" ? "On" : mailState === "off" ? "Off" : "On, no relay yet"} · ${email.owner ? `${email.owner.name} owns it` : "no owner yet"}`,
-    backups: !bucketSet ? "No bucket set up" : !backingUp ? "Off on this copy" : backup.last ? `Last ${monthDay(backup.last.at)}${backup.check ? (backup.check.ok ? ` · tested ${monthDay(backup.check.at)}` : " · last test failed") : " · not tested yet"}` : "Not run yet",
+    backups: !bucketSet ? "Off · set up in Railway (see DEPLOY.md)" : !backingUp ? "Off on this copy" : backup.last ? `Last ${monthDay(backup.last.at)}${backup.check ? (backup.check.ok ? ` · tested ${monthDay(backup.check.at)}` : " · last test failed") : " · not tested yet"}` : "Not run yet",
     keys: keysPresent.length ? `${keysPresent.map((p) => label(p)).join(", ")} ${keysPresent.length === 1 ? "has a key" : "have keys"}` : "No keys",
     spend: [
       ...view.spend.filter((x) => x.spent_usd > 0 || x.reached).map((x) => `${label(x.provider)} ${usd(x.spent_usd)}${x.ceiling_usd > 0 ? ` of ${usd(x.ceiling_usd)}` : ""}${x.reached ? ", ceiling reached" : ""}`),
       `Jev ${view.jev.calls.toLocaleString()} of ${view.jev.limit.toLocaleString()} today`,
     ].join(" · "),
+  };
+  // Audit A5-24: a group that needs someone to act opens on its own.
+  const needs = {
+    accuracy: cases.left > 0,
+    email: email.on && (!email.owner || !email.owner.email || mailState === "not_set_up"),
+    backups: bucketSet && backingUp && !!backup.check && !backup.check.ok,
+    spend: view.spend.some((s) => s.reached) || view.jev.calls >= view.jev.limit,
   };
   const roster = isSuperAdmin ? db.select({ id: people.person_id, name: people.name }).from(people).orderBy(people.name).all() : [];
 
@@ -201,7 +208,7 @@ export default async function SystemSettingsPage() {
           <Advanced>Meaning uses {EMBEDDING.model_id}.</Advanced>
         </SettingsGroup>
 
-        <SettingsGroup id="check-accuracy" title="Check accuracy" summary={summary.accuracy} description="How often Jev agrees with a person, line by line. Label real pairs and sampled reads; a policy line moves only on these numbers.">
+        <SettingsGroup id="check-accuracy" title="Check accuracy" summary={summary.accuracy} open={needs.accuracy} description="How often Jev agrees with a person, line by line. Label real pairs and sampled reads; a policy line moves only on these numbers.">
           <ul className="grid gap-x-8 @xl:grid-cols-2">
             <li className="flex h-(--row-h) items-center justify-between gap-3 border-b border-border text-table">
               <span>Labeled</span>
@@ -237,7 +244,11 @@ export default async function SystemSettingsPage() {
             <ul className="mt-3 flex flex-col">
               {caseRows.map((r) => (
                 <li key={r.key} className="flex min-h-(--row-h) flex-wrap items-center justify-between gap-x-3 border-b border-border py-1 text-table">
-                  <span>{settingName(r.line.path)}{r.line.view ? ` (${r.line.view})` : ""}</span>
+                  {/* Audit A5-24: measured here, set on Policy. */}
+                  <Link href={`/policy#${r.line.path}`} className="rounded-xs underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+                    {settingName(r.line.path)}
+                    {r.line.view ? ` (${r.line.view})` : ""}
+                  </Link>
                   <span className="min-w-0 text-muted-foreground tabular-nums">
                     {r.reads ? `${r.reads} labelled` : `${r.open} to label`}
                     {r.at_current ? ` · ${r.current} today: ${pctOr(r.at_current.wrong_act)} wrong` : ""}
@@ -313,6 +324,7 @@ export default async function SystemSettingsPage() {
           id="email"
           title="Email"
           summary={summary.email}
+          open={needs.email}
           description={`Whether the app emails people the links it makes for them: expert questions, reviews, rechecks, and a reminder when one is overdue. ${email.owner ? `${email.owner.name} owns this` : "It has no owner yet"}; a super admin can change it too.`}
         >
           <ul className="grid gap-x-8 @xl:grid-cols-2">
@@ -338,6 +350,7 @@ export default async function SystemSettingsPage() {
           id="backups"
           title="Backups"
           summary={summary.backups}
+          open={needs.backups}
           description={`Each night after 3 a.m., a copy of the database and every file people added goes to a storage bucket off the volume. Two weeks of nights are kept, then one a week for two months. ${!bucketSet ? "Nothing is backed up until the bucket's variables are on the web service." : !backingUp ? "Backups are off on this copy (BACKUP=off, or a staging copy)." : "Runs on its own each night."}`}
         >
           <ul className="grid gap-x-8 @xl:grid-cols-2">
@@ -390,7 +403,16 @@ export default async function SystemSettingsPage() {
           id="spend"
           title="Spend"
           summary={summary.spend}
-          description={<>The gateway refuses a call that would cross a ceiling. Each ceiling is a weekly allowance{view.window_start ? `, counted since ${monthDay(view.window_start)}` : ""}; it starts again on Monday.</>}
+          open={needs.spend}
+          description={
+            <>
+              The gateway refuses a call that would cross a ceiling. Each ceiling is a weekly allowance{view.window_start ? `, counted since ${monthDay(view.window_start)}` : ""}; it starts again on Monday. Ceilings and the Jev limit are set on{" "}
+              <Link href="/policy#spend.ceilings_usd" className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+                Policy
+              </Link>
+              .
+            </>
+          }
           aside={ceilings.status === "pending_approval" ? <PendingApproval approver={ceilings.approver} href="/policy#spend.ceilings_usd" title={ceilings.note} /> : undefined}
         >
           <Table aria-label="Spend against each provider's ceiling">
@@ -435,7 +457,9 @@ export default async function SystemSettingsPage() {
               ))}
               <TableRow>
                 <TableRowHead>
-                  Jev checks
+                  <Link href="/policy#spend.jev_daily_calls" className="rounded-xs underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+                    Jev checks
+                  </Link>
                   <span className="ml-1.5 text-meta text-muted-foreground">last 24 hours</span>
                 </TableRowHead>
                 <TableCell>
