@@ -5,9 +5,16 @@ import { headers } from "next/headers";
 import { ACCOUNT_ROLE } from "@/lib/domain/enums";
 import { getDb } from "@/lib/domain/db";
 import { invite, setRole, signOutEverywhere, turnOff, type Role } from "@/lib/auth/accounts";
+import { sql } from "drizzle-orm";
+import { people } from "@/lib/domain/schema";
+import { addPerson } from "@/lib/people/directory";
 import { superAdmin } from "@/lib/shell/me";
 
-/** D-089. People › Sign-in: invite someone, change their role, sign them out, or turn it off. Super admins only. */
+/**
+ * D-089. Sign-in, on People and on Settings › Team: invite someone, change their role, sign them
+ * out, or turn it off. Super admins only. From Team, someone not yet on the roster is added and
+ * invited in one step (D-166).
+ */
 export interface AccountActionResult {
   ok: boolean;
   message: string;
@@ -26,8 +33,13 @@ async function origin(): Promise<string> {
   return `${proto}://${host}`;
 }
 
+function refresh() {
+  revalidatePath("/people");
+  revalidatePath("/settings");
+}
+
 function done<T extends { ok: boolean; message: string }>(r: T): AccountActionResult {
-  if (r.ok) revalidatePath("/people");
+  if (r.ok) refresh();
   return { ok: r.ok, message: r.message };
 }
 
@@ -35,9 +47,23 @@ export async function inviteAction(fd: FormData): Promise<AccountActionResult> {
   const gate = await superAdmin();
   if (!gate.ok) return gate;
   if (!ACCOUNT_ROLE.includes(role(fd))) return { ok: false, message: "Pick a role." };
-  const r = invite(getDb(), { person_id: field(fd, "person_id"), role: role(fd), actor_id: gate.me.actorId, email: field(fd, "email") || null });
+  const db = getDb();
+  let person_id = field(fd, "person_id");
+  if (!person_id) {
+    // Someone new: they go on the roster with the email they'll sign in with.
+    const email = field(fd, "email");
+    if (!email) return { ok: false, message: "Add the email they'll sign in with." };
+    const known = db.select({ id: people.person_id }).from(people).where(sql`lower(${people.email}) = ${email.toLowerCase()}`).get();
+    if (known) person_id = known.id;
+    else {
+      const added = addPerson(db, { name: field(fd, "name"), email, actor_id: gate.me.actorId });
+      if (!added.ok || !added.person_id) return { ok: false, message: added.message };
+      person_id = added.person_id;
+    }
+  }
+  const r = invite(db, { person_id, role: role(fd), actor_id: gate.me.actorId, email: field(fd, "email") || null });
   if (!r.ok || !r.token) return { ok: false, message: r.message };
-  revalidatePath("/people");
+  refresh();
   return { ok: true, message: r.message, link: `${await origin()}/welcome/${r.token}` };
 }
 

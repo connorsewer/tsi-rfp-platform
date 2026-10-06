@@ -1128,3 +1128,8 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Settings › System › Backups.** The last backup and the last restore test; a super admin can **Back up now** and **Test the latest backup** (downloads it, opens the database read-only to the side, counts RFPs, entries and files against live). A real restore is `scripts/restore-backup.ts` plus a restart (docs/DEPLOY.md).
 - **Guards.** Off until the bucket's variables are set. Only the live site backs up, so a staging copy duplicated with the same variables can't overwrite the live backups (`BACKUP=on` overrides; `BACKUP=off` stops it). Errors name the bucket's refusal code, never a key.
 - No migration, no event type, no policy change.
+
+## D-166 · 2026-10-06 · Super admins manage sign-in on Settings › Team
+- **Why.** Nikki couldn't sign in and Connor had no obvious place to manage users: Settings › Team showed only counts, and the controls sat in People's Sign-in column, which a narrow window hides. The live request log showed no invite link had ever been opened since sign-in went on.
+- **How.** For a super admin, Team › Sign-in lists every account (name, email, last signed in in the viewer's zone, ones who can sign in first) with the same menu as People's column: role, New link (resets a password), Sign out everywhere, Turn off. **Invite someone** picks anyone on People without a working account, or adds someone new by name and email and invites them in one step (an email already on People reuses that person). Everyone else still sees the counts. People's column stays.
+- No migration, no new event type (person.added and account.invited as before), no policy change.

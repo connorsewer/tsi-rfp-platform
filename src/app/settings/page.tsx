@@ -3,7 +3,13 @@ import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { SectionKeys } from "@/components/tsi/section-keys";
 import { SettingsGroup } from "@/components/tsi/settings-group";
 import { TextLink } from "@/components/tsi/text-link";
-import { accountsByPerson, ROLE_HINT, ROLE_LABEL, type Role } from "@/lib/auth/accounts";
+import { TeamSignIn, type TeamRow } from "@/components/people/team-sign-in";
+import { accountsByPerson, ROLE_HINT, ROLE_LABEL, teamAccounts, type Role } from "@/lib/auth/accounts";
+import { people } from "@/lib/domain/schema";
+import { peopleWhoLeft } from "@/lib/people/directory";
+import { dayInZone } from "@/lib/time/zone";
+import { shownZone } from "@/lib/time/request-zone";
+import { inviteAction, setRoleAction, signOutEverywhereAction, turnOffAction } from "./people/account-actions";
 import { getDb } from "@/lib/domain/db";
 import { ACCOUNT_ROLE } from "@/lib/domain/enums";
 import { adminGateOn } from "@/lib/shell/admin-gate";
@@ -17,11 +23,24 @@ import { showViewerTimes } from "@/lib/shell/viewer-zone";
 export const metadata = { title: "Settings · TSI RFX" };
 export const dynamic = "force-dynamic";
 
+const SIGN_IN_ACTS = { invite: inviteAction, setRole: setRoleAction, signOutEverywhere: signOutEverywhereAction, turnOff: turnOffAction };
+
+/** "Last signed in today", "… yesterday", "… Oct 5", in the viewer's zone. */
+function seen(at: string | null, now: Date = new Date()): string {
+  if (!at) return "Never signed in";
+  const zone = shownZone();
+  const day = dayInZone(new Date(at), zone);
+  if (day === dayInZone(now, zone)) return "Last signed in today";
+  if (day === dayInZone(new Date(now.getTime() - 86_400_000), zone)) return "Last signed in yesterday";
+  return `Last signed in ${new Date(at).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: zone })}`;
+}
+
 const ROW = "flex min-h-(--row-h) items-center justify-between gap-3 border-b border-border py-1.5 text-table";
 
 /**
  * Settings › Team (audit C-05, D-112). Settings opens on what an admin decides about people:
  * who can sign in, what each role can change, and whether edits need the admin password.
+ * A super admin manages sign-in right here (D-166): everyone with an account, and Invite.
  * People themselves are edited on People; the models, keys and spend that keep the app
  * running sit in System, the last view.
  */
@@ -33,6 +52,19 @@ export default async function SettingsPage() {
   const live = accounts.filter((a) => a.state === "active");
   const byRole = (r: Role) => live.filter((a) => a.role === r).length;
   const invited = accounts.filter((a) => a.state === "invited").length;
+  // D-166. A super admin sees each account and manages it here; everyone else sees the counts.
+  const manages = signedIn && viewer.role === "super_admin";
+  const team: TeamRow[] = manages ? teamAccounts(getDb()).map((a) => ({ personId: a.personId, name: a.name, email: a.email, account: { role: a.role, state: a.state }, seen: seen(a.lastSignIn) })) : [];
+  const left = new Set(manages ? peopleWhoLeft(getDb()).values() : []);
+  const withAccount = new Set(team.filter((t) => t.account.state !== "off").map((t) => t.personId));
+  const roster = manages
+    ? getDb()
+        .select({ id: people.person_id, name: people.name, email: people.email })
+        .from(people)
+        .all()
+        .filter((p) => !withAccount.has(p.id) && !left.has(p.id))
+        .sort((a, b) => a.name.localeCompare(b.name))
+    : [];
 
   return (
     <PageFrame width="split">
@@ -45,7 +77,9 @@ export default async function SettingsPage() {
           title="Sign-in"
           description={signedIn ? "Each person signs in as themselves, and what they can change follows their role." : `Everyone opens the site with the one site password, and every change is recorded as ${viewer.name}.`}
         >
-          {signedIn ? (
+          {manages ? (
+            <TeamSignIn rows={team} roster={roster} selfId={viewer.personId} acts={SIGN_IN_ACTS} />
+          ) : signedIn ? (
             <ul>
               {ACCOUNT_ROLE.map((r) => (
                 <li key={r} className={ROW}>
