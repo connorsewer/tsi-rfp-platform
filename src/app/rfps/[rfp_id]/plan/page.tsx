@@ -29,7 +29,8 @@ import { latestPackage } from "@/lib/decide/context";
 import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
 import { formatDateTime } from "@/components/rfp/dates";
 import { people, rfp_opportunities } from "@/lib/domain/schema";
-import { requiredFormsView } from "@/lib/extract/required-forms-view";
+import { requiredFormsView, type FormLine } from "@/lib/extract/required-forms-view";
+import { FormMove } from "@/components/decide/form-move";
 import type { CitationRef } from "@/lib/extract/requirements-view";
 import { Citation } from "@/components/rfp/citation";
 import { rfpFrameForPage } from "@/lib/rfp/frame";
@@ -43,6 +44,7 @@ import { monthDay, plannedDay } from "@/lib/format/date";
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
 import {
+  moveFormAction,
   runPlanGeneration,
   sortFormsAction,
   submitKickoffAnswers,
@@ -296,36 +298,56 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
           </section>
 
           <section aria-labelledby="forms-h" className="flex max-w-measure flex-col gap-3">
-            <SectionHeading id="forms-h" title="Required forms" meta={forms.count || undefined} />
+            <SectionHeading id="forms-h" title="Forms and exhibits" meta={forms.count || undefined} />
             {forms.count === 0 && !forms.requirements.length ? (
               <p className="text-table text-pretty text-muted-foreground">Extraction found no named forms. The kick-off call is where signature, copy count and seal requirements get written down.</p>
             ) : (
               <>
-                {/* D-150: grouped by when each is due, each with the file and page it came from. */}
-                {forms.groups.map((g) => (
-                  <div key={g.key} className="flex flex-col gap-1">
-                    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-                      <h3 className="text-meta font-semibold text-muted-foreground">
-                        {g.title} <span className="font-normal tabular-nums">{g.forms.length}</span>
+                {/* D-167: rows read before forms and exhibits were told apart get read again on request. */}
+                {forms.stale > 0 && canEdit && (
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+                    <p className="text-table text-pretty text-muted-foreground">
+                      {forms.stale === 1 ? "1 was" : `${forms.stale} were`} sorted before forms and exhibits were told apart. Move one by hand, or sort again.
+                    </p>
+                    <ActionButton rfpId={rfp_id} run={sortFormsAction} label="Sort again" busyLabel="Reading where each one is asked for" failure="They weren't sorted" />
+                  </div>
+                )}
+                {/* D-150, D-167: forms to complete, then exhibits to attach, each grouped by when it is due. */}
+                {forms.lists.map((l) => (
+                  <div key={l.key} className="flex flex-col gap-2">
+                    <div className="flex flex-col gap-0.5">
+                      <h3 className="text-table font-semibold">
+                        {l.title} <span className="font-normal text-muted-foreground tabular-nums">{l.count}</span>
                       </h3>
-                      {g.key === "unsorted" && canEdit && (
-                        <ActionButton rfpId={rfp_id} run={sortFormsAction} label="Sort these forms" busyLabel="Reading where each form is asked for" failure="The forms weren't sorted" />
-                      )}
+                      <p className="text-meta text-muted-foreground">
+                        {l.key === "form" ? "The RFP's own documents to complete as provided, usually signed, and return." : "Information TSI provides to meet a requirement, as a separate document or in the response."}
+                      </p>
                     </div>
-                    <ul className="flex flex-col text-table">
-                      {g.forms.map((a) => (
-                        <li key={a.id} className="flex items-start justify-between gap-3 border-b border-border py-1.5 last:border-0">
-                          <span className="flex min-w-0 flex-col gap-0.5">
-                            <span className="text-pretty">{a.name}</span>
-                            {a.condition && <span className="text-meta text-muted-foreground">{a.condition.charAt(0).toUpperCase() + a.condition.slice(1)}</span>}
-                            <FormSource refs={a.citations} />
-                          </span>
-                          <StatePill done={a.provided}>{a.provided ? "In the package" : "Not provided"}</StatePill>
-                        </li>
-                      ))}
-                    </ul>
+                    {l.groups.map((g) => (
+                      <div key={g.key} className="flex flex-col gap-1">
+                        <h4 className="text-meta font-semibold text-muted-foreground">
+                          {g.title} <span className="font-normal tabular-nums">{g.forms.length}</span>
+                        </h4>
+                        <FormList
+                          forms={g.forms}
+                          move={canEdit ? { label: l.key === "form" ? "Move to exhibits" : "Move to forms", to: l.key === "form" ? "document" : "form" } : null}
+                          rfp_id={rfp_id}
+                        />
+                      </div>
+                    ))}
                   </div>
                 ))}
+                {forms.unsortedForms.length > 0 && (
+                  <div className="flex flex-col gap-1">
+                    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+                      <h3 className="text-meta font-semibold text-muted-foreground">
+                        Not sorted yet <span className="font-normal tabular-nums">{forms.unsortedForms.length}</span>
+                      </h3>
+                      {canEdit && <ActionButton rfpId={rfp_id} run={sortFormsAction} label="Sort these forms" busyLabel="Reading where each form is asked for" failure="The forms weren't sorted" />}
+                    </div>
+                    <FormList forms={forms.unsortedForms} move={null} rfp_id={rfp_id} />
+                  </div>
+                )}
                 {forms.requirements.length > 0 && (
                   <details className="text-meta text-muted-foreground">
                     <summary className="w-fit cursor-pointer rounded-xs outline-none select-none focus-visible:focus-ring">
@@ -333,15 +355,18 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                     </summary>
                     <ul className="mt-1.5 flex flex-col gap-1.5 text-table">
                       {forms.requirements.map((a) => (
-                        <li key={a.id} className="flex min-w-0 flex-col gap-0.5">
-                          <span className="text-pretty text-foreground">{a.name}</span>
-                          <FormSource refs={a.citations} />
+                        <li key={a.id} className="flex items-start justify-between gap-3">
+                          <span className="flex min-w-0 flex-col gap-0.5">
+                            <span className="text-pretty text-foreground">{a.name}</span>
+                            <FormSource refs={a.citations} />
+                          </span>
+                          {canEdit && <FormMove label="Move to exhibits" move={moveFormAction.bind(null, rfp_id, a.id, "document")} />}
                         </li>
                       ))}
                     </ul>
                     <p className="mt-1.5">
                       Nothing to send for these. They stay under{" "}
-                      <TextLink href={`/rfps/${rfp_id}/requirements?filter=artifacts`}>Forms and attachments</TextLink>, where you can take one off the list.
+                      <TextLink href={`/rfps/${rfp_id}/requirements?filter=artifacts`}>Forms and exhibits</TextLink>, where you can take one off the list.
                     </p>
                   </details>
                 )}
@@ -427,6 +452,27 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
 }
 
 /** D-150: where a form is asked for, "From Solicitation.pdf · page 7", each opening in the evidence panel. */
+/** One group's rows: the name, the case when only if, where it was asked for, and whether it is in the package. */
+function FormList({ forms, move, rfp_id }: { forms: FormLine[]; move: { label: string; to: "form" | "document" } | null; rfp_id: string }) {
+  return (
+    <ul className="flex flex-col text-table">
+      {forms.map((a) => (
+        <li key={a.id} className="flex items-start justify-between gap-3 border-b border-border py-1.5 last:border-0">
+          <span className="flex min-w-0 flex-col gap-0.5">
+            <span className="text-pretty">{a.name}</span>
+            {a.condition && <span className="text-meta text-muted-foreground">{a.condition.charAt(0).toUpperCase() + a.condition.slice(1)}</span>}
+            <FormSource refs={a.citations} />
+          </span>
+          <span className="flex shrink-0 flex-col items-end gap-1">
+            <StatePill done={a.provided}>{a.provided ? "In the package" : "Not provided"}</StatePill>
+            {move && <FormMove label={move.label} move={moveFormAction.bind(null, rfp_id, a.id, move.to)} />}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function FormSource({ refs }: { refs: CitationRef[] }) {
   const seen = new Set<string>();
   const shown = refs.filter((r) => !seen.has(r.label) && seen.add(r.label)).slice(0, 3);

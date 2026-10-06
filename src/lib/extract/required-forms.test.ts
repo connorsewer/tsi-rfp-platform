@@ -1,10 +1,10 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
-import { document_chunks, package_items, portal_checklists, required_artifacts, rfp_opportunities, source_references, workflow_events } from "@/lib/domain/schema";
+import { ai_runs, document_chunks, package_items, portal_checklists, required_artifacts, rfp_opportunities, source_references, workflow_events } from "@/lib/domain/schema";
 import { submissionChecklist } from "@/lib/export/submission";
 import { runExtraction } from "./run";
-import { around, applyFormSort, formWords, mergeOrder, preMerges, sameFormByName, sortRequiredForms } from "./required-forms";
+import { around, applyFormSort, formWords, mergeOrder, preMerges, sameFormByName, setFormKind, sortRequiredForms, staleKindForms, versionBefore } from "./required-forms";
 import { requiredFormsView } from "./required-forms-view";
 import { whenDue } from "./listed-forms";
 import { createExtractStubGateway } from "./stub-gateway";
@@ -184,15 +184,29 @@ describe("required forms: a run", () => {
     expect(db.select().from(workflow_events).where(eq(workflow_events.event_type, "required_artifact.sorted")).all()).toHaveLength(1);
 
     const view = requiredFormsView(db, rfp_id);
-    expect(view.groups.map((g) => [g.key, g.forms.length])).toEqual([
-      ["with_bid", 2],
-      ["on_award", 1],
-      ["only_if", 2],
+    // D-167: forms to complete, then exhibits, each grouped by when it is due.
+    expect(view.lists.map((l) => [l.key, l.groups.map((g) => [g.key, g.forms.length])])).toEqual([
+      [
+        "form",
+        [
+          ["with_bid", 2],
+          ["only_if", 1],
+        ],
+      ],
+      [
+        "document",
+        [
+          ["on_award", 1],
+          ["only_if", 1],
+        ],
+      ],
     ]);
+    expect(view.lists.map((l) => l.title)).toEqual(["Forms", "Exhibits"]);
     expect(view.requirements.map((f) => f.name)).toEqual([WV[2]]);
     expect(view.count).toBe(5);
-    expect(view.groups[2].forms[1].condition).toBe("only if bidding an alternate brand");
-    expect(view.groups[0].forms[0].citations[0].label).toBe("Solicitation.pdf · page 7");
+    expect(view.stale).toBe(0);
+    expect(view.lists[1].groups[1].forms[0].condition).toBe("only if bidding an alternate brand");
+    expect(view.lists[0].groups[0].forms[0].citations[0].label).toBe("Solicitation.pdf · page 7");
 
     // Nothing left to sort: a second run spends nothing.
     const again = await sortRequiredForms(db, gateway, rfp_id, "c-2");
@@ -213,7 +227,9 @@ describe("required forms: a run", () => {
     const r = await sortRequiredForms(db, gateway, rfp_id, "c-1");
     expect(r.status).toBe("failed");
     expect(row(id).timing).toBeNull();
-    expect(requiredFormsView(db, rfp_id).groups.map((g) => g.key)).toEqual(["unsorted"]);
+    const view = requiredFormsView(db, rfp_id);
+    expect(view.lists).toEqual([]);
+    expect(view.unsortedForms.map((f) => f.id)).toEqual([id]);
     const e = db.select().from(workflow_events).where(eq(workflow_events.event_type, "required_artifact.sorted")).get();
     expect(e?.metadata.failed).toBeTruthy();
   });
@@ -287,9 +303,94 @@ describe("required forms: the submission checklist", () => {
 
 describe("required forms: words", () => {
   it("says when each is due", () => {
-    expect(whenDue({ kind: "form", timing: "only_if", condition: "If bidding an alternate brand" })).toBe("Only if bidding an alternate brand");
-    expect(whenDue({ kind: "form", timing: "only_if", condition: "the contract value exceeds $100,000" })).toBe("Only if the contract value exceeds $100,000");
+    expect(whenDue({ kind: "form", timing: "only_if", condition: "If bidding an alternate brand" })).toBe("Form · Only if bidding an alternate brand");
+    expect(whenDue({ kind: "document", timing: "only_if", condition: "the contract value exceeds $100,000" })).toBe("Exhibit · Only if the contract value exceeds $100,000");
+    expect(whenDue({ kind: "document", timing: "with_bid", condition: null })).toBe("Exhibit · With the bid");
     expect(whenDue({ kind: "requirement", timing: "on_award", condition: null })).toBe("A requirement, not a form");
     expect(whenDue({ kind: null, timing: null, condition: null })).toBeNull();
+  });
+});
+
+describe("required forms: forms and exhibits (D-167)", () => {
+  const oldRun = (db: Db, rfp_id: string) =>
+    db
+      .insert(ai_runs)
+      .values({ rfp_id, correlation_id: "old", task_id: "AI-TASK-033", task_version: "1.0.0", kind: "generate", provider: "openai", model_id: "m", prompt_hash: "h", schema_version: "1.0.0", status: "ok" })
+      .returning()
+      .get().ai_run_id;
+
+  it("reads again only the forms sorted before the rule, and only their form-or-exhibit call", async () => {
+    const { db, rfp_id, add, row } = setup();
+    const run = oldRun(db, rfp_id);
+    const oig = add("Proof of formal corporate compliance program aligned with OIG guidelines", { kind: "form", timing: "with_bid", sorted_ai_run_id: run });
+    const pricing = add("Completed Exhibit A Pricing Page", { kind: "form", timing: "with_bid", sorted_ai_run_id: run });
+    const plan = add("Performance improvement plan", { kind: "requirement", timing: "on_award", sorted_ai_run_id: run });
+    const moved = add("Coder credentials (AHIMA/AAPC)", { kind: "form", timing: "with_bid", sorted_ai_run_id: null });
+    expect(staleKindForms(db, rfp_id).map((a) => a.required_artifact_id)).toEqual([oig, pricing]);
+    expect(requiredFormsView(db, rfp_id).stale).toBe(2);
+
+    const gateway = createExtractStubGateway({
+      outputs: {
+        "AI-TASK-033": (input: unknown) => {
+          const { forms } = input as { forms: Array<{ id: string; name: string }> };
+          return {
+            status: "ok",
+            failure: null,
+            result: {
+              forms: forms.map((f) => ({
+                id: f.id,
+                kind: /pricing/i.test(f.name) ? ("form" as const) : /improvement/i.test(f.name) ? ("requirement" as const) : ("document" as const),
+                timing: "on_award" as const,
+                condition: null,
+                same_as: null,
+              })),
+            },
+          };
+        },
+      },
+    });
+    const r = await sortRequiredForms(db, gateway, rfp_id, "c-1");
+    expect(r).toMatchObject({ status: "ok", sorted: 0, moved: 1 });
+    expect(r.message).toBe("1 moved between forms and exhibits.");
+    // The kind moves; the timing stays.
+    expect(row(oig)).toMatchObject({ kind: "document", timing: "with_bid", sorted_ai_run_id: r.ai_run_id });
+    expect(row(pricing)).toMatchObject({ kind: "form", sorted_ai_run_id: r.ai_run_id });
+    // A requirement and a row a person placed are left alone.
+    expect(row(plan).kind).toBe("requirement");
+    expect(row(moved).kind).toBe("form");
+    expect(staleKindForms(db, rfp_id)).toEqual([]);
+
+    // Nothing left to read again.
+    expect((await sortRequiredForms(db, gateway, rfp_id, "c-2")).status).toBe("skipped");
+    expect(gateway.calls).toHaveLength(1);
+  });
+
+  it("lets a person move one, and no later read moves it back", async () => {
+    const { db, rfp_id, add, row } = setup();
+    const run = oldRun(db, rfp_id);
+    const id = add("Formal breach response plan", { kind: "form", timing: "with_bid", sorted_ai_run_id: run });
+    const req = add("Performance improvement plan", { kind: "requirement", timing: "on_award" });
+    expect(setFormKind(db, { rfp_id, required_artifact_id: id, kind: "document", actor_id: "nikki.parker" })).toEqual({ ok: true, message: "Formal breach response plan moved to Exhibits." });
+    expect(row(id)).toMatchObject({ kind: "document", timing: "with_bid", sorted_ai_run_id: null });
+    expect(staleKindForms(db, rfp_id)).toEqual([]);
+    const e = db.select().from(workflow_events).where(eq(workflow_events.event_type, "required_artifact.kind_changed")).get();
+    expect(e).toMatchObject({ actor_id: "nikki.parker", previous_state: "form", new_state: "document", related_object_id: id });
+
+    // A requirement can become an exhibit and then shows in the list.
+    setFormKind(db, { rfp_id, required_artifact_id: req, kind: "document", actor_id: "nikki.parker" });
+    const view = requiredFormsView(db, rfp_id);
+    expect(view.requirements).toEqual([]);
+    expect(view.lists.map((l) => l.key)).toEqual(["document"]);
+    expect(view.lists[0].count).toBe(2);
+
+    expect(setFormKind(db, { rfp_id, required_artifact_id: id, kind: "document", actor_id: "x" }).message).toContain("already under Exhibits");
+    expect(setFormKind(db, { rfp_id: "other", required_artifact_id: id, kind: "form", actor_id: "x" }).ok).toBe(false);
+    expect(setFormKind(db, { rfp_id, required_artifact_id: id, kind: "form", actor_id: "" }).ok).toBe(false);
+  });
+
+  it("compares task versions", () => {
+    expect(versionBefore("1.0.0", "1.1.0")).toBe(true);
+    expect(versionBefore("1.1.0", "1.1.0")).toBe(false);
+    expect(versionBefore("1.10.0", "1.9.0")).toBe(false);
   });
 });

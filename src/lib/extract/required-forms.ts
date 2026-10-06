@@ -4,7 +4,7 @@ import { plainError } from "@/lib/ai-gateway/plain-error";
 import { requiredFormsReaderTask } from "@/lib/ai-gateway/tasks/required-forms-reader";
 import { emit } from "@/lib/decide/context";
 import type { Db } from "@/lib/domain/db";
-import { document_chunks, package_items, required_artifacts, source_references } from "@/lib/domain/schema";
+import { ai_runs, document_chunks, package_items, required_artifacts, source_references } from "@/lib/domain/schema";
 import type { RequiredFormKind, RequiredFormTiming } from "./listed-forms";
 
 /**
@@ -16,6 +16,12 @@ import type { RequiredFormKind, RequiredFormTiming } from "./listed-forms";
  * reads the rest with the passages they came from. A merged row keeps its id and its history
  * and never shows or counts again; a row that is provided is never merged into another.
  * A failed read leaves the rows unsorted, and an unsorted row counts as due with the bid.
+ *
+ * D-167. Nikki: a form is a part of the RFP the bidder completes; anything that asks for a
+ * document of the bidder's own is an exhibit. Kind "form" is a form and "document" an
+ * exhibit. A row read before that rule (AI-TASK-033 before 1.1.0) has its form-or-exhibit
+ * call read again on the next sort, and a person can move one by hand, which a later read
+ * never undoes.
  */
 
 type Row = typeof required_artifacts.$inferSelect;
@@ -123,17 +129,27 @@ export interface FormSort {
 
 /**
  * Applies one read to the rows it was given (`refs` maps "F1" to a row id). Only rows not
- * sorted yet take a kind and timing; a same_as pointing forward, at itself or at nothing is
- * ignored. Returns what changed.
+ * sorted yet take a kind and timing; a row in `rekind` (read before D-167) takes only its
+ * form-or-exhibit call, never "requirement" and never a new timing. A same_as pointing
+ * forward, at itself or at nothing is ignored. Returns what changed.
  */
-export function applyFormSort(db: Db, refs: Map<string, string>, sorts: FormSort[], ai_run_id: string): { sorted: number; merged: Merge[] } {
+export function applyFormSort(db: Db, refs: Map<string, string>, sorts: FormSort[], ai_run_id: string, rekind: ReadonlySet<string> = new Set()): { sorted: number; moved: number; merged: Merge[] } {
   const order = [...refs.keys()];
   let sorted = 0;
+  let moved = 0;
   for (const s of sorts) {
     const id = refs.get(s.id.trim());
     if (!id) continue;
     const row = db.select().from(required_artifacts).where(eq(required_artifacts.required_artifact_id, id)).get();
-    if (!row || row.timing !== null) continue;
+    if (!row) continue;
+    if (row.timing !== null) {
+      if (!rekind.has(id) || (row.kind !== "form" && row.kind !== "document")) continue;
+      const kind = s.kind === "form" || s.kind === "document" ? s.kind : row.kind;
+      if (kind !== row.kind) moved++;
+      // Stamped either way, so the row isn't read again.
+      db.update(required_artifacts).set({ kind, sorted_ai_run_id: ai_run_id }).where(eq(required_artifacts.required_artifact_id, id)).run();
+      continue;
+    }
     const condition = s.timing === "only_if" ? s.condition?.trim().replace(/\.$/, "") || null : null;
     db.update(required_artifacts).set({ kind: s.kind, timing: s.timing, condition, sorted_ai_run_id: ai_run_id }).where(eq(required_artifacts.required_artifact_id, id)).run();
     sorted++;
@@ -153,7 +169,7 @@ export function applyFormSort(db: Db, refs: Map<string, string>, sorts: FormSort
     const m = mergeOrder(earlier, later);
     if (m && mergeRows(db, m)) merged.push(m);
   }
-  return { sorted, merged };
+  return { sorted, moved, merged };
 }
 
 /** The passage each form was cited from, a little wider than the quote, so "upon award" is in view. */
@@ -201,6 +217,8 @@ export interface SortResult {
   status: "ok" | "skipped" | "failed";
   /** Rows given a kind and timing by the read. */
   sorted: number;
+  /** Rows read before D-167 that moved between forms and exhibits. */
+  moved: number;
   /** Rows folded into another, by name or by the read. */
   merged: number;
   message: string;
@@ -217,6 +235,72 @@ export function unsortedForms(db: Db, rfp_id: string): Row[] {
     .filter((a) => !a.merged_into && a.timing === null);
 }
 
+/** The AI-TASK-033 version that reads a form apart from an exhibit (D-167). */
+export const KIND_RULE_VERSION = "1.1.0";
+
+/** "1.0.0" is before "1.1.0". Pure. */
+export function versionBefore(a: string, b: string): boolean {
+  const x = a.split(".").map(Number);
+  const y = b.split(".").map(Number);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) {
+    const d = (x[i] || 0) - (y[i] || 0);
+    if (d) return d < 0;
+  }
+  return false;
+}
+
+/**
+ * Live forms and exhibits whose call came from a read before D-167. A row a person moved
+ * has no sorted_ai_run_id, so it is never here.
+ */
+export function staleKindForms(db: Db, rfp_id: string): Row[] {
+  const rows = db
+    .select()
+    .from(required_artifacts)
+    .where(eq(required_artifacts.rfp_id, rfp_id))
+    .all()
+    .filter((a) => !a.merged_into && a.timing !== null && (a.kind === "form" || a.kind === "document") && a.sorted_ai_run_id);
+  const runIds = [...new Set(rows.map((a) => a.sorted_ai_run_id!))];
+  if (!runIds.length) return [];
+  const version = new Map(db.select({ id: ai_runs.ai_run_id, v: ai_runs.task_version }).from(ai_runs).where(inArray(ai_runs.ai_run_id, runIds)).all().map((r) => [r.id, r.v] as const));
+  return rows.filter((a) => {
+    const v = version.get(a.sorted_ai_run_id!);
+    return v !== undefined && versionBefore(v, KIND_RULE_VERSION);
+  });
+}
+
+export const MOVE_EVENT = "required_artifact.kind_changed";
+
+/**
+ * D-167. A person moves one between Forms and Exhibits (or a requirement into either). The
+ * row loses its sorted_ai_run_id, so no later read moves it back. A row not sorted yet takes
+ * "with the bid", the same as it counts until it is.
+ */
+export function setFormKind(db: Db, input: { rfp_id: string; required_artifact_id: string; kind: "form" | "document"; actor_id: string }): { ok: boolean; message: string } {
+  if (!input.actor_id) return { ok: false, message: "Moving a form needs a named person." };
+  const a = db.select().from(required_artifacts).where(eq(required_artifacts.required_artifact_id, input.required_artifact_id)).get();
+  if (!a || a.rfp_id !== input.rfp_id || a.merged_into) return { ok: false, message: "That one is gone. Reload to see the list." };
+  const where = input.kind === "form" ? "Forms" : "Exhibits";
+  if (a.kind === input.kind) return { ok: true, message: `${a.name} is already under ${where}.` };
+  db.update(required_artifacts)
+    .set({ kind: input.kind, timing: a.timing ?? "with_bid", sorted_ai_run_id: null })
+    .where(eq(required_artifacts.required_artifact_id, a.required_artifact_id))
+    .run();
+  emit(db, {
+    rfp_id: input.rfp_id,
+    correlation_id: `forms-${input.rfp_id}-${Date.now()}`,
+    event_type: MOVE_EVENT,
+    actor_type: "user",
+    actor_id: input.actor_id,
+    previous_state: a.kind,
+    new_state: input.kind,
+    related_object_type: "required_artifact",
+    related_object_id: a.required_artifact_id,
+    metadata: { artifact: a.name },
+  });
+  return { ok: true, message: `${a.name} moved to ${where}.` };
+}
+
 /**
  * Sorts this RFP's forms that aren't sorted yet: the name pass, then one fast read of what's
  * left with the passages they came from. Never throws: a failed read is recorded and leaves
@@ -228,9 +312,10 @@ export async function sortRequiredForms(db: Db, gateway: Pick<AiGateway, "genera
   for (const m of preMerges(all())) if (mergeRows(db, m)) merged++;
 
   const live = all().filter((a) => !a.merged_into);
-  if (!live.some((a) => a.timing === null)) {
+  const rekind = new Set(staleKindForms(db, rfp_id).map((a) => a.required_artifact_id));
+  if (!live.some((a) => a.timing === null) && !rekind.size) {
     if (merged) record(db, rfp_id, correlation_id, actor, { sorted: 0, merged, ai_run_id: null });
-    return { status: "skipped", sorted: 0, merged, message: merged ? `${merged} repeated ${merged === 1 ? "form" : "forms"} merged.` : "Every form is already sorted.", ai_run_id: null };
+    return { status: "skipped", sorted: 0, moved: 0, merged, message: merged ? `${merged} repeated ${merged === 1 ? "form" : "forms"} merged.` : "Every form is already sorted.", ai_run_id: null };
   }
 
   // Sorted rows go in too, so a new row can be read as a repeat of one already there.
@@ -241,27 +326,34 @@ export async function sortRequiredForms(db: Db, gateway: Pick<AiGateway, "genera
     const run = await gateway.generate(requiredFormsReaderTask, { forms: forms.map((f) => ({ id: f.ref, name: f.row.name })), excerpts: excerptsFor(db, forms) }, { rfp_id, correlation_id });
     ai_run_id = run.ai_run_id;
     if (run.output.status !== "ok" || !run.output.result) throw new Error(`The AI declined to sort them${run.output.failure?.summary ? ` (${run.output.failure.summary.trim().replace(/\.$/, "")})` : ""}.`);
-    const r = applyFormSort(db, refs, run.output.result.forms, run.ai_run_id);
+    const r = applyFormSort(db, refs, run.output.result.forms, run.ai_run_id, rekind);
     merged += r.merged.length;
-    record(db, rfp_id, correlation_id, actor, { sorted: r.sorted, merged, ai_run_id });
+    record(db, rfp_id, correlation_id, actor, { sorted: r.sorted, merged, moved: r.moved, ai_run_id });
     const left = unsortedForms(db, rfp_id).length;
-    const message = [`${r.sorted} ${r.sorted === 1 ? "form" : "forms"} sorted`, merged ? `${merged} ${merged === 1 ? "repeat" : "repeats"} merged` : "", left ? `${left} still not sorted` : ""].filter(Boolean).join(", ");
-    return { status: "ok", sorted: r.sorted, merged, message: `${message}.`, ai_run_id };
+    const message = [
+      r.sorted || !rekind.size ? `${r.sorted} ${r.sorted === 1 ? "form" : "forms"} sorted` : "",
+      rekind.size ? `${r.moved} moved between forms and exhibits` : "",
+      merged ? `${merged} ${merged === 1 ? "repeat" : "repeats"} merged` : "",
+      left ? `${left} still not sorted` : "",
+    ]
+      .filter(Boolean)
+      .join(", ");
+    return { status: "ok", sorted: r.sorted, moved: r.moved, merged, message: `${message.charAt(0).toUpperCase()}${message.slice(1)}.`, ai_run_id };
   } catch (err) {
     const reason = plainError(err);
     record(db, rfp_id, correlation_id, actor, { sorted: 0, merged, ai_run_id, failed: reason });
-    return { status: "failed", sorted: 0, merged, message: `The forms weren't sorted. ${reason}`, ai_run_id };
+    return { status: "failed", sorted: 0, moved: 0, merged, message: `The forms weren't sorted. ${reason}`, ai_run_id };
   }
 }
 
-function record(db: Db, rfp_id: string, correlation_id: string, actor: { type: "system" | "user"; id: string }, m: { sorted: number; merged: number; ai_run_id: string | null; failed?: string }) {
+function record(db: Db, rfp_id: string, correlation_id: string, actor: { type: "system" | "user"; id: string }, m: { sorted: number; merged: number; moved?: number; ai_run_id: string | null; failed?: string }) {
   emit(db, {
     rfp_id,
     correlation_id,
     event_type: SORT_EVENT,
     actor_type: actor.type,
     actor_id: actor.id,
-    reason: m.failed ? `Not sorted: ${m.failed}` : `${m.sorted} sorted, ${m.merged} merged`,
-    metadata: { sorted: m.sorted, merged: m.merged, ai_run_id: m.ai_run_id, ...(m.failed ? { failed: m.failed } : {}) },
+    reason: m.failed ? `Not sorted: ${m.failed}` : `${m.sorted} sorted, ${m.merged} merged${m.moved ? `, ${m.moved} moved` : ""}`,
+    metadata: { sorted: m.sorted, merged: m.merged, ...(m.moved ? { moved: m.moved } : {}), ai_run_id: m.ai_run_id, ...(m.failed ? { failed: m.failed } : {}) },
   });
 }

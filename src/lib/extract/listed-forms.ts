@@ -22,11 +22,14 @@ export const onlyWhen = (condition: string | null) => {
   return /^(if|when|where|for|unless|once|after|before|upon|on)\b/.test(lower) ? `only ${lower}` : `only if ${lower}`;
 };
 
-/** When it is due, in a few words: "With the bid", "On award", "Only if bidding an alternate brand". Null while not sorted. Pure. */
+/** D-167: what a sorted row is called. Kind "document" is an exhibit. Pure. */
+export const kindWord = (kind: RequiredFormKind | null) => (kind === "document" ? "Exhibit" : kind === "form" ? "Form" : null);
+
+/** What it is and when it is due: "Form · With the bid", "Exhibit · Only if bidding an alternate brand". Null while not sorted. Pure. */
 export function whenDue(a: { kind: RequiredFormKind | null; timing: RequiredFormTiming | null; condition: string | null }): string | null {
   if (a.kind === "requirement") return "A requirement, not a form";
-  if (a.timing === "with_bid") return "With the bid";
-  if (a.timing === "on_award") return "On award";
-  if (a.timing === "only_if") return `O${onlyWhen(a.condition).slice(1)}`;
-  return null;
+  const due = a.timing === "with_bid" ? "With the bid" : a.timing === "on_award" ? "On award" : a.timing === "only_if" ? `O${onlyWhen(a.condition).slice(1)}` : null;
+  if (!due) return null;
+  const what = kindWord(a.kind);
+  return what ? `${what} · ${due}` : due;
 }

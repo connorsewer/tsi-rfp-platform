@@ -3,11 +3,15 @@ import type { Db } from "@/lib/domain/db";
 import { required_artifacts } from "@/lib/domain/schema";
 import { citer, type CitationRef } from "./requirements-view";
 import { onlyWhen, type RequiredFormTiming } from "./listed-forms";
+import { staleKindForms } from "./required-forms";
 
 /**
  * D-150. The Plan page's "Required forms", grouped by when each is due: with the bid, on award,
  * only if (with the case), and not sorted yet. What was read as a requirement rather than a
  * form is counted apart, and a row merged into another never shows.
+ *
+ * D-167. Two lists, each grouped as above: Forms (parts of the RFP to complete) and Exhibits
+ * (documents of TSI's own sent to meet a requirement). Rows not sorted yet sit after both.
  */
 
 export interface FormLine {
@@ -21,6 +25,7 @@ export interface FormLine {
 }
 
 export type FormGroupKey = RequiredFormTiming | "unsorted";
+export type FormListKey = "form" | "document";
 
 export interface FormGroup {
   key: FormGroupKey;
@@ -28,18 +33,34 @@ export interface FormGroup {
   forms: FormLine[];
 }
 
-export interface RequiredFormsView {
-  /** Non-empty groups in reading order: with the bid, on award, only if, not sorted yet. */
+export interface FormList {
+  key: FormListKey;
+  title: string;
+  /** Non-empty groups in reading order: with the bid, on award, only if. */
   groups: FormGroup[];
+  count: number;
+}
+
+export interface RequiredFormsView {
+  /** Forms, then Exhibits; a list with nothing in it is left out. */
+  lists: FormList[];
+  /** Not sorted yet: neither a form nor an exhibit until the read. */
+  unsortedForms: FormLine[];
   /** Read as requirements, not forms: shown apart, never counted. */
   requirements: FormLine[];
   /** Forms that count, across every group. */
   count: number;
   unsorted: number;
+  /** Sorted before D-167: the next "Sort" reads their form-or-exhibit call again. */
+  stale: number;
 }
 
 const TITLES: Record<FormGroupKey, string> = { with_bid: "With the bid", on_award: "On award", only_if: "Only if…", unsorted: "Not sorted yet" };
-const ORDER: FormGroupKey[] = ["with_bid", "on_award", "only_if", "unsorted"];
+const ORDER: RequiredFormTiming[] = ["with_bid", "on_award", "only_if"];
+const LISTS: Array<{ key: FormListKey; title: string }> = [
+  { key: "form", title: "Forms" },
+  { key: "document", title: "Exhibits" },
+];
 
 export function requiredFormsView(db: Db, rfp_id: string): RequiredFormsView {
   const rows = db.select().from(required_artifacts).where(eq(required_artifacts.rfp_id, rfp_id)).all().filter((a) => !a.merged_into);
@@ -53,6 +74,13 @@ export function requiredFormsView(db: Db, rfp_id: string): RequiredFormsView {
   });
   const requirements = rows.filter((a) => a.kind === "requirement").map(line);
   const forms = rows.filter((a) => a.kind !== "requirement");
-  const groups = ORDER.map((key) => ({ key, title: TITLES[key], forms: forms.filter((a) => (a.timing ?? "unsorted") === key).map(line) })).filter((g) => g.forms.length);
-  return { groups, requirements, count: forms.length, unsorted: forms.filter((a) => a.timing === null).length };
+  const sorted = forms.filter((a) => a.timing !== null);
+  const lists = LISTS.map(({ key, title }) => {
+    // A sorted row with no kind (never expected) reads as a form, the safer place to look.
+    const mine = sorted.filter((a) => (a.kind === "document" ? "document" : "form") === key);
+    const groups = ORDER.map((t) => ({ key: t as FormGroupKey, title: TITLES[t], forms: mine.filter((a) => a.timing === t).map(line) })).filter((g) => g.forms.length);
+    return { key, title, groups, count: mine.length };
+  }).filter((l) => l.count);
+  const unsortedForms = forms.filter((a) => a.timing === null).map(line);
+  return { lists, unsortedForms, requirements, count: forms.length, unsorted: unsortedForms.length, stale: staleKindForms(db, rfp_id).length };
 }
