@@ -50,7 +50,7 @@ export function LibraryCoverage({
         <span>Library coverage for these questions hasn&apos;t been checked yet.</span>
         {read && (
           <button type="button" disabled={pending} onClick={run} className={LINK}>
-            Check coverage
+            Check library coverage
           </button>
         )}
       </p>
@@ -75,7 +75,7 @@ export function LibraryCoverage({
       ))}
       {read && (
         <button type="button" disabled={pending} onClick={run} className="text-tertiary underline-offset-2 hover:text-foreground hover:underline outline-none focus-visible:focus-ring disabled:opacity-60">
-          Read again
+          Check library coverage
         </button>
       )}
     </div>

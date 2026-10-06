@@ -2,21 +2,39 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useTransition } from "react";
 import { toast } from "sonner";
 import type { ChainStatus } from "@/lib/chain/status";
+import { workingWords } from "@/lib/chain/status-words";
 import { Spinner } from "@/components/ui/spinner";
+import { cn } from "@/lib/utils";
 
 /**
  * D-067 (audit D-01, D-03). One quiet line in the stage bar: what the AI is working on, a
  * step that stopped, or the act the RFP waits on you for. While a step runs the page
  * re-reads itself; when a step it watched lands, a toast says what came back.
  */
-export function ChainLine({ status }: { status: ChainStatus }) {
+export function ChainLine({
+  status,
+  act,
+}: {
+  status: ChainStatus;
+  /** Retry and Dismiss for a stopped step; left out for a viewer. */
+  act?: { retry: () => Promise<{ ok: boolean; message: string }>; dismiss: () => Promise<{ ok: boolean; message: string }> };
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const seen = useRef<Map<string, string> | null>(null);
-  const live = !!status.running;
+  const [pending, start] = useTransition();
+  // A5-08: background steps, drafting runs and answer checks, on one line.
+  const working = workingWords(status);
+  const live = !!working;
+  const press = (run: () => Promise<{ ok: boolean; message: string }>) =>
+    start(async () => {
+      const r = await run();
+      if (!r.ok) toast.error(r.message);
+      router.refresh();
+    });
 
   useEffect(() => {
     const before = seen.current;
@@ -38,31 +56,53 @@ export function ChainLine({ status }: { status: ChainStatus }) {
   }, [live, router]);
 
   const link = "text-link underline-offset-2 hover:underline focus-visible:focus-ring";
+  const failed = status.failed;
+  // A5-08: a stopped step stays until a person retries or dismisses it.
+  const fix = failed && (
+    <span className="flex shrink-0 items-center gap-2">
+      {pathname !== failed.href && (
+        <Link href={failed.href} className={link}>
+          Open
+        </Link>
+      )}
+      {act && (
+        <>
+          <button type="button" disabled={pending} className={cn(link, "disabled:opacity-60")} onClick={() => press(act.retry)}>
+            Retry
+          </button>
+          <button type="button" disabled={pending} className={cn(link, "disabled:opacity-60")} onClick={() => press(act.dismiss)}>
+            Dismiss
+          </button>
+        </>
+      )}
+    </span>
+  );
   let body: React.ReactNode = null;
-  if (status.running) {
+  if (working) {
     body = (
       <>
         <Spinner className="size-3.5 shrink-0 text-activity" />
-        <span className="truncate">
+        <span className="min-w-0 truncate">
           <span className="text-muted-foreground">Working on it: </span>
-          {status.running.message}
+          {working}
         </span>
-      </>
-    );
-  } else if (status.failed) {
-    body = (
-      <span className="truncate">
-        <span className="text-gov-contradicts">{status.failed.name} stopped: </span>
-        {status.failed.message}
-        {pathname !== status.failed.href && (
+        {failed && (
           <>
-            {" "}
-            <Link href={status.failed.href} className={link}>
-              Open
-            </Link>
+            <span className="shrink-0 text-gov-contradicts">· {failed.name} stopped</span>
+            {fix}
           </>
         )}
-      </span>
+      </>
+    );
+  } else if (failed) {
+    body = (
+      <>
+        <span className="min-w-0 truncate" title={failed.message}>
+          <span className="text-gov-contradicts">{failed.name} stopped: </span>
+          {failed.message}
+        </span>
+        {fix}
+      </>
     );
   } else if (status.waiting) {
     body = (
@@ -76,7 +116,7 @@ export function ChainLine({ status }: { status: ChainStatus }) {
   }
   if (!body) return null;
   return (
-    <p role="status" aria-live="polite" className="mb-2.5 flex max-w-[48ch] min-w-0 items-center gap-1.5 text-meta">
+    <p role="status" aria-live="polite" className="mb-2.5 flex max-w-[60ch] min-w-0 items-center gap-1.5 text-meta">
       {body}
     </p>
   );

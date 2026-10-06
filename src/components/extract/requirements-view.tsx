@@ -27,7 +27,8 @@ import { ArtifactRow } from "./artifact-row";
 import { LibraryCoverage, LibraryMark, LibraryDetail } from "./library-coverage";
 import { COVERAGE_LEVELS, COVERAGE_WORDS } from "@/lib/library/coverage-words";
 import { GateForm } from "./gate-form";
-import { AddArtifact, MarkPickedAs, ReadRequirementsAgain, RemoveRequirement, RequirementDialog } from "./requirement-edit";
+import { AddArtifact, MarkPickedAs, RemoveRequirement, RequirementDialog } from "./requirement-edit";
+import { ReadTheRfpAgain } from "./read-the-rfp-again";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useZone } from "@/components/shell/zone";
 
@@ -246,7 +247,7 @@ export function RequirementsView({
                   />
                   <KbdHint>/</KbdHint>
                 </label>
-                {edit && <ReadRequirementsAgain rfpId={rfpId} reread={edit.reread} />}
+                {edit && <ReadTheRfpAgain rfpId={rfpId} reread={edit.reread} />}
                 {edit && <RequirementDialog rfpId={rfpId} save={edit.add} />}
               </span>
             </>
@@ -279,7 +280,7 @@ export function RequirementsView({
           <EmptyState
             className="px-4 @2xl:px-6"
             title={data.rows.length === 0 ? "No requirements yet" : "Nothing matches these filters"}
-            body={data.rows.length === 0 ? (edit ? "Run extraction on Fields, or add a question by hand." : "Run extraction on Fields.") : undefined}
+            body={data.rows.length === 0 ? (edit ? "The requirements are read with the RFP’s files, from Files. You can also add a question by hand." : "The requirements are read with the RFP’s files, from Files.") : undefined}
           />
         </div>
       ) : (

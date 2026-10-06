@@ -1,12 +1,19 @@
+import { and, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { isJobLive } from "@/lib/extract/jobs";
+import { jobs as jobRows } from "@/lib/domain/schema";
+import { isJobLive, withExpiry } from "@/lib/extract/jobs";
+import { latestDraftingJob } from "@/lib/draft/batch";
+import { CHECKS_KIND } from "@/lib/draft/check-answer";
+import { count } from "@/lib/format/count";
 import { compareActs, openActs, type Act, type Viewer } from "@/lib/today/acts";
 import { STEP_NAME, STEP_PATH, STEP_WORKING, stepJobs, type StepKind } from "./steps";
 
 /**
  * D-067. What the stage bar's status line reads: the step running now, a step that stopped,
  * and the act the RFP waits on a person for. Plain data, so the line is a client component
- * that can toast when a step it watched lands.
+ * that can toast when a step it watched lands. A5-08: it is the one place that says the AI is
+ * working on this RFP, so drafting runs and answer checks are on it too, and Fields and The RFP
+ * drawer read their extraction status from it.
  */
 export interface ChainJob {
   job_id: string;
@@ -23,15 +30,17 @@ export interface ChainJob {
 
 export interface ChainStatus {
   running: ChainJob | null;
-  /** The newest step that stopped, when nothing newer of its kind succeeded and it's recent. */
+  /** "Drafting 12 answers · 3 of 12 drafted", while a drafting run goes. */
+  drafting: string | null;
+  /** Answers whose checks are waiting or running. */
+  checking: number;
+  /** The newest step that stopped, until it runs again or a person dismisses it (A5-08). */
   failed: ChainJob | null;
   /** The act this RFP waits on a person for. */
   waiting: { title: string; href: string } | null;
   /** Every step job, so the line can tell which one just landed. */
   jobs: ChainJob[];
 }
-
-const RECENT_MS = 30 * 60_000;
 
 /** `acts`: this RFP's open acts when the caller already read them (the RFP layout does, for The RFP drawer). */
 export function chainStatus(db: Db, rfp_id: string, actor_id: string | Viewer, now: Date = new Date(), acts?: Act[]): ChainStatus {
@@ -50,12 +59,30 @@ export function chainStatus(db: Db, rfp_id: string, actor_id: string | Viewer, n
   });
   const raw = new Map(stepJobs(db, rfp_id).map((j) => [j.job_id, j] as const));
   const running = jobs.find((j) => j.status === "running") ?? null;
-  const failed =
-    jobs.find((j) => {
-      if (j.status !== "failed") return false;
-      const at = raw.get(j.job_id)?.finished_at ?? raw.get(j.job_id)?.created_at;
-      return !!at && now.getTime() - Date.parse(at) < RECENT_MS;
-    }) ?? null;
-  const act = running ? null : (acts ?? openActs(db, actor_id, now)).filter((a) => a.rfpId === rfp_id).sort(compareActs)[0];
-  return { running, failed, waiting: act ? { title: act.title, href: act.href } : null, jobs };
+  // A failure stays until the step runs again (a newer job of its kind) or a person dismisses it.
+  const failed = jobs.find((j) => j.status === "failed" && raw.get(j.job_id)?.status !== "cancelled" && !raw.get(j.job_id)?.payload.dismissed_at) ?? null;
+  const drafting = draftingLine(db, rfp_id);
+  const checking = checkingCount(db, rfp_id);
+  const busy = !!running || !!drafting || checking > 0;
+  const act = busy ? null : (acts ?? openActs(db, actor_id, now)).filter((a) => a.rfpId === rfp_id).sort(compareActs)[0];
+  return { running, drafting, checking, failed, waiting: act ? { title: act.title, href: act.href } : null, jobs };
+}
+
+/** "Drafting 12 answers · 3 of 12 drafted", from the drafting run's own row; null when none is live. */
+function draftingLine(db: Db, rfp_id: string): string | null {
+  const job = latestDraftingJob(db, rfp_id);
+  if (!job || !isJobLive(job)) return null;
+  const queued = Number((job.payload as { queued?: number }).queued) || 0;
+  const head = queued ? `Drafting ${count(queued, "answer")}` : "Drafting answers";
+  return job.progress > 0 && job.progress_message ? `${head} · ${job.progress_message}` : head;
+}
+
+/** Answers on this RFP whose checks are waiting or running. */
+function checkingCount(db: Db, rfp_id: string): number {
+  return db
+    .select()
+    .from(jobRows)
+    .where(and(eq(jobRows.rfp_id, rfp_id), eq(jobRows.kind, CHECKS_KIND), inArray(jobRows.status, ["queued", "running"])))
+    .all()
+    .filter((j) => withExpiry(j)?.status !== "failed").length;
 }

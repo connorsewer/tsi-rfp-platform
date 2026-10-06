@@ -10,6 +10,7 @@ import { useRef } from "react";
 import { label } from "@/components/rfp/labels";
 import { RFP_VIEWS } from "@/components/rfp/stages";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import type { ChainJob } from "@/lib/chain/status";
 import type { RfpBrief } from "@/lib/rfp/brief";
 import { SPRING } from "@/lib/shell/motion";
 import { cn } from "@/lib/utils";
@@ -37,7 +38,7 @@ function Section({ title, href, more, children }: { title: string; href?: string
  * from the header on any stage. What needs a person comes first; the rest is a glance, with the
  * full views one click away. `?rfp=1` opens it, so any page can link here.
  */
-export function RfpDrawer({ rfpId, brief }: { rfpId: string; brief: RfpBrief }) {
+export function RfpDrawer({ rfpId, brief, read }: { rfpId: string; brief: RfpBrief; read?: ChainJob | null }) {
   const zone = useZone();
   const [param, setParam] = useQueryState("rfp");
   const open = param === "1";
@@ -111,8 +112,14 @@ export function RfpDrawer({ rfpId, brief }: { rfpId: string; brief: RfpBrief }) 
           </section>
 
           <Section title="Key facts" href={`${root}/extraction`} more={brief.fieldsOpen ? `All fields · ${brief.fieldsOpen} open` : "All fields"}>
+            {/* A5-08: the read's status comes from the stage bar's line, so the two can't disagree. */}
+            {read && (
+              <p role="status" className={cn("text-table", read.status === "failed" ? "text-gov-contradicts" : "text-activity")}>
+                {read.status === "failed" ? `${read.name} stopped: ${read.message}` : read.message.replace(/\.?$/, ".")}
+              </p>
+            )}
             {brief.fields.length === 0 ? (
-              <p className="text-table text-muted-foreground">Not read yet. The files are read as soon as they are in.</p>
+              !read && <p className="text-table text-muted-foreground">{brief.files.length ? "Not read yet." : "Not read yet. Add the RFP’s files first."}</p>
             ) : (
               <dl className="grid grid-cols-[minmax(0,9rem)_1fr] gap-x-3 gap-y-1.5 text-table max-sm:grid-cols-1 max-sm:gap-y-0">
                 {brief.fields.map((f) => (

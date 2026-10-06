@@ -6,6 +6,8 @@ import { ChainLine } from "@/components/rfp/chain-line";
 import { StageBar } from "@/components/rfp/stage-bar";
 import { RfpDrawer } from "@/components/rfp/rfp-drawer";
 import { chainStatus } from "@/lib/chain/status";
+import { packageRead } from "@/lib/chain/status-words";
+import { dismissStepAction, retryStepAction } from "./chain-actions";
 import { getDb } from "@/lib/domain/db";
 import { rfpBrief } from "@/lib/rfp/brief";
 import { rfpFrameForPage } from "@/lib/rfp/frame";
@@ -29,6 +31,8 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
   if (!frame) notFound();
   const acts = (await myActs()).filter((a) => a.rfpId === rfp_id);
   const status = chainStatus(db, rfp_id, await myViewer(), new Date(), acts);
+  // A5-08: Retry and Dismiss on a stopped step, for anyone who can change the RFP.
+  const stopAct = status.failed && signed.role !== "viewer" ? { retry: retryStepAction.bind(null, rfp_id, status.failed.job_id), dismiss: dismissStepAction.bind(null, rfp_id, status.failed.job_id) } : undefined;
   // D-145: only a super admin is offered Delete.
   const deletable = (await seesSuperAdminEdits()) ? rfpDeletePreview(db, rfp_id) : null;
   const remove = deletable && (
@@ -51,10 +55,10 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
     // Split-pane pages (data-page-bleed) keep their own scrolling, header fixed, as on wider screens.
     <div data-bleed className="flex h-full min-h-0 flex-col @max-xl:not-has-[[data-page-bleed]]:overflow-y-auto">
       <div className="shrink-0 bg-surface">
-        <RfpHeader frame={frame} actorId={signed.actorId} remove={remove} closeState={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? (handClose(db, rfp_id) ? "by_hand" : "outcome") : "open"} duplicates={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? [] : duplicateCandidates(db, rfp_id)} theRfp={<RfpDrawer rfpId={rfp_id} brief={rfpBrief(db, rfp_id, acts)} />} />
+        <RfpHeader frame={frame} actorId={signed.actorId} remove={remove} closeState={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? (handClose(db, rfp_id) ? "by_hand" : "outcome") : "open"} duplicates={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? [] : duplicateCandidates(db, rfp_id)} theRfp={<RfpDrawer rfpId={rfp_id} brief={rfpBrief(db, rfp_id, acts)} read={packageRead(status)} />} />
       </div>
       <div className="sticky top-0 z-20 shrink-0 bg-surface">
-        <StageBar rfpId={rfp_id} facts={frame.facts} counts={frame.counts} status={<ChainLine status={status} />} />
+        <StageBar rfpId={rfp_id} facts={frame.facts} counts={frame.counts} status={<ChainLine status={status} act={stopAct} />} />
       </div>
       <div className="relative min-h-0 flex-1 overflow-y-auto px-4 pt-5 pb-10 @xl:px-rfp @max-xl:not-has-[[data-page-bleed]]:flex-none @max-xl:not-has-[[data-page-bleed]]:overflow-visible has-[[data-page-bleed]]:overflow-hidden has-[[data-page-bleed]]:p-0">
         {children}
