@@ -13,6 +13,10 @@ import { me, myActs, myViewer, seesSuperAdminEdits } from "@/lib/shell/me";
 import { DeleteRecord } from "@/components/shell/delete-record";
 import { deleteRfpAction } from "@/app/work/delete-actions";
 import { rfpDeletePreview } from "@/lib/rfp/delete";
+import { CrmMatchLine } from "@/components/rfp/crm-match-line";
+import { formatDeadlineTime } from "@/components/rfp/dates";
+import { openMatchSuggestions } from "@/lib/crm/match";
+import { decideCrmMatchAction } from "@/app/work/actions";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +33,8 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
   if (!frame) notFound();
   const acts = (await myActs()).filter((a) => a.rfpId === rfp_id);
   const status = chainStatus(db, rfp_id, await myViewer(), new Date(), acts);
+  // Audit A5-06: "Same RFP?" is asked here too, so the act's link opens the question it names.
+  const match = CLOSED_STATES.has(frame.rfp.lifecycle_state) ? undefined : openMatchSuggestions(db).find((m) => m.rfp_id === rfp_id);
   // D-145: only a super admin is offered Delete.
   const deletable = (await seesSuperAdminEdits()) ? rfpDeletePreview(db, rfp_id) : null;
   const remove = deletable && (
@@ -52,6 +58,15 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
     <div data-bleed className="flex h-full min-h-0 flex-col @max-xl:not-has-[[data-page-bleed]]:overflow-y-auto">
       <div className="shrink-0 bg-surface">
         <RfpHeader frame={frame} actorId={signed.actorId} remove={remove} closeState={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? (handClose(db, rfp_id) ? "by_hand" : "outcome") : "open"} duplicates={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? [] : duplicateCandidates(db, rfp_id)} theRfp={<RfpDrawer rfpId={rfp_id} brief={rfpBrief(db, rfp_id, acts)} />} />
+        {match && (
+          <CrmMatchLine
+            rfpId={rfp_id}
+            recordId={match.zoho_record_id}
+            crm={[match.crm_number, `“${match.crm_name}”`, match.crm_issuer, match.crm_due && `due ${formatDeadlineTime(match.crm_due, null)}`].filter(Boolean).join(" · ")}
+            canAnswer={signed.role !== "viewer"}
+            decide={decideCrmMatchAction}
+          />
+        )}
       </div>
       <div className="sticky top-0 z-20 shrink-0 bg-surface">
         <StageBar rfpId={rfp_id} facts={frame.facts} counts={frame.counts} status={<ChainLine status={status} />} />
