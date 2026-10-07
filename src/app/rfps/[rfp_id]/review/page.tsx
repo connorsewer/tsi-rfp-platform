@@ -9,7 +9,8 @@ import { getDb } from "@/lib/domain/db";
 import { people, requirements, response_items } from "@/lib/domain/schema";
 import { reviewerPacket, reviewersWithPackets } from "@/lib/review/packets";
 import { reviewRequestsFor } from "@/lib/review/review-links";
-import { ownedDomains } from "@/lib/review/sme";
+import { ownedDomains, routeToOwner } from "@/lib/review/sme";
+import { rfpLob } from "@/lib/people/directory";
 import { smeView } from "@/lib/review/sme-view";
 import { cn } from "@/lib/utils";
 import { withdrawReviewLink } from "../drafting/review-link-actions";
@@ -49,6 +50,14 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
       .map((r) => ({ id: r.id, label: `${fix(r.label) ?? `Requirement ${r.ordinal + 1}`}: ${r.text.slice(0, 70)}${r.text.length > 70 ? "…" : ""}` }));
     // AE-2: a viewer reads the due date; the act would refuse them anyway.
     const canEdit = (await me()).role !== "viewer";
+    // Audit A5-10: the same Ask an expert sheet as Answers, saying who each subject area goes to.
+    const domains = ownedDomains(db);
+    const lob = rfpLob(db, rfp_id);
+    const askTo: Record<string, string> = {};
+    for (const d of domains) {
+      const to = routeToOwner(db, d, { lob });
+      if (to.person_id) askTo[d] = to.name;
+    }
     const roster = Object.fromEntries(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name]));
     return (
       <SmeQuestions
@@ -61,7 +70,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
         setDue={canEdit ? changeQuestionDue : undefined}
         toolbar={
           // P5 (beauty pass): the act sits at the end of the stage's sub-nav row.
-          <DraftSmeSheet rfpId={rfp_id} requirements={reqs} domains={ownedDomains(db)} draft={draftQuestion} />
+          <DraftSmeSheet rfpId={rfp_id} requirements={reqs} domains={domains} askTo={askTo} draft={draftQuestion.bind(null, rfp_id)} link={approveQuestionDispatch.bind(null, rfp_id)} />
         }
       />
     );

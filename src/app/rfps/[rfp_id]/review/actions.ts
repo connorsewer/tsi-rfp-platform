@@ -112,7 +112,7 @@ export async function draftQuestion(rfp_id: string, formData: FormData): Promise
   if (!gate.ok) return gate;
   const domain = field(formData, "domain");
   const open_question = field(formData, "open_question");
-  if (!domain) return { ok: false, message: "Pick the domain that owns this question." };
+  if (!domain) return { ok: false, message: "Pick a subject area first." };
   if (!open_question) return { ok: false, message: "Nothing to ask." };
 
   let result: Awaited<ReturnType<typeof draftSmeQuestion>>;
