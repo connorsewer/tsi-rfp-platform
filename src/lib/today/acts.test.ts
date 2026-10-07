@@ -216,6 +216,13 @@ describe("openActs", () => {
     expect([...kinds("viewer")].every((k) => k === "waiting_sme" || k === "waiting_buyer")).toBe(true);
   });
 
+  it("drops undecided gates from Today once the RFP is pursued (audit A5-02)", () => {
+    const { db } = seed();
+    const gate = openActs(db, NIKKI, NOW).find((a) => a.kind === "decide_gates")!;
+    db.insert(S.bid_decisions).values({ rfp_id: gate.rfpId!, decision: "pursue", decision_source: "standard_owner_decision", decision_owner_id: NIKKI, rationale: "r", system_recommendation: "pursue", next_action: "n" }).run();
+    expect(openActs(db, NIKKI, NOW).some((a) => a.kind === "decide_gates" && a.rfpId === gate.rfpId)).toBe(false);
+  });
+
   it("writes titles and object lines in plain words", () => {
     const { db } = seed();
     const acts = openActs(db, NIKKI, NOW);
@@ -362,7 +369,7 @@ describe("owners and final QA", () => {
     expect(acts.filter((a) => a.kind === "start_final_qa").map((a) => a.rfpId)).toEqual([qaReady.rfp_id]);
     const signOff = acts.find((a) => a.kind === "sign_off_final_qa")!;
     expect(signOff).toMatchObject({ rfpId: inQa.rfp_id, title: "Sign off final QA", objectLabel: "In QA · started by you" });
-    expect(signOff.href).toMatch(/\/submission#s-final-qa$/);
+    expect(signOff.href).toMatch(/\/review\/final-qa$/);
   });
 
   it("shows one Done today line per batch of owner changes", () => {
@@ -377,7 +384,7 @@ describe("owners and final QA", () => {
     const mine = () => openActs(db, NIKKI, NOW).filter((a) => a.rfpId === checksDue.rfp_id);
     const act = mine().find((a) => a.kind === "stage_checks")!;
     expect(act).toMatchObject({ title: "Confirm the Draft checks", objectLabel: "Checks due · 2 checks before starting final QA", formKind: "stage_checks" });
-    expect(act.href).toMatch(/\/submission#s-final-qa$/);
+    expect(act.href).toMatch(/\/review\/final-qa$/);
     expect(mine().some((a) => a.kind === "start_final_qa")).toBe(false);
 
     confirmStageChecks(db, { rfp_id: checksDue.rfp_id, stage: "draft", keys: ["questionnaire_sections_checked", "upload_sections_checked"], actor_id: NIKKI });
@@ -393,6 +400,9 @@ describe("owners and final QA", () => {
   it("asks for the Triage checks before the decision only, and says when there is no portal (D-151)", () => {
     const { db } = seed();
     const fresh = db.insert(S.rfp_opportunities).values({ rfp_name: "By email", issuer_name: "Issuer", lifecycle_state: "decision_pending", submission_method: ["email"] }).returning().get();
+    // Audit A5-14: with no files the act asks for them first.
+    expect(openActs(db, NIKKI, NOW).find((a) => a.kind === "attest_package" && a.rfpId === fresh.rfp_id)!.title).toBe("Add the RFP's files");
+    db.insert(S.package_items).values({ rfp_id: fresh.rfp_id, source_type: "manual_upload", normalized_display_name: "RFP.pdf", captured_by: "t", storage_reference: "x" }).run();
     const act = openActs(db, NIKKI, NOW).find((a) => a.kind === "attest_package" && a.rfpId === fresh.rfp_id)!;
     expect(act).toMatchObject({ title: "Confirm the Triage checks", objectLabel: "By email · downloadable files" });
     expect(act.evidenceSummary).toMatch(/submitted by email, so there are no portal checks/);

@@ -52,7 +52,7 @@ describe("compliance matrix", () => {
     expect(m.rows.map((r) => [r.ref, r.type, r.where, r.state, r.note, r.limit])).toEqual([
       ["1.01", "Question", "Appendix E, cell F12", "met", "Approved by Nikki Parker", null],
       ["1.02", "Question", "Answer 1.02", "issue", "12 characters over the limit", "10 characters"],
-      ["2.01", "Instruction", "The RFP › Requirements", "met", "gate passed, Nikki Parker", null],
+      ["2.01", "Instruction", "Triage › Requirements", "met", "gate passed, Nikki Parker", null],
       ["2.02", "Instruction", "Not yet shown", "open", "Nobody has confirmed how the response meets it", null],
       ["Doc", "Document", "Not provided", "open", "Not provided", null],
     ]);

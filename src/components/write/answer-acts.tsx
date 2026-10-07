@@ -651,6 +651,7 @@ export function AskExpertSheet({
   action,
   link,
   reviewLink,
+  requirements,
 }: {
   rfpId: string;
   /** Null while closed; opening fills what the page already knows. */
@@ -663,11 +664,14 @@ export function AskExpertSheet({
   /** Audit E-01: approves the drafted question and makes the expert's link. */
   link: Act;
   reviewLink?: React.ReactNode;
+  /** Audit A5-10: asked from Expert questions, not from an answer, the sheet asks which question it is about. */
+  requirements?: Array<{ id: string; label: string }>;
 }) {
   const router = useRouter();
   const open = prefill !== null;
   const [question, setQuestion] = useState("");
   const [domain, setDomain] = useState("");
+  const [requirement, setRequirement] = useState("");
   const [drafted, setDrafted] = useState<NonNullable<ReviewActionResult["question"]> | null>(null);
   const [made, setMade] = useState<{ path: string; expires_at?: string; emailed_to?: string | null } | null>(null);
   const [shown, setShown] = useState<AskPrefill | null>(null);
@@ -686,6 +690,7 @@ export function AskExpertSheet({
     if (drafted) {
       setQuestion("");
       setDomain("");
+      setRequirement("");
       setDrafted(null);
       setMade(null);
     }
@@ -695,6 +700,8 @@ export function AskExpertSheet({
   const emailOn = useEmailOn();
   const qid = useId();
   const did = useId();
+  const rid = useId();
+  const missing = requirements && !requirement ? "Choose the question first." : !question.trim() ? "Write the question first." : !domain ? "Pick a subject area first." : null;
   const who = drafted?.to ? (/\(([^)]+)\)/.exec(drafted.to)?.[1].trim().split(/\s+/)[0] ?? drafted.to.split(/\s+/)[0]) : null;
   return (
     <Sheet open={open} onOpenChange={(o) => !o && close()}>
@@ -779,8 +786,8 @@ export function AskExpertSheet({
             className="flex flex-col gap-4 px-5 py-4"
             onSubmit={(e) => {
               e.preventDefault();
-              if (!question.trim() || !domain || act.pending) return;
-              act.run(action, { ...fields, open_question: question, domain }, undefined, (r) => {
+              if (missing || act.pending) return;
+              act.run(action, { ...fields, ...(requirements ? { requirement_id: requirement } : {}), open_question: question, domain }, undefined, (r) => {
                 if (r.question) setDrafted(r.question);
                 else close();
                 router.refresh();
@@ -793,6 +800,14 @@ export function AskExpertSheet({
               }
             }}
           >
+            {requirements && (
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor={rid} className="text-table">
+                  Question
+                </label>
+                <ChoiceSelect id={rid} value={requirement} onValueChange={setRequirement} placeholder="Choose the question" options={requirements.map((r) => ({ value: r.id, label: r.label }))} />
+              </div>
+            )}
             <div className="flex flex-col gap-1.5">
               <label htmlFor={qid} className="text-table">
                 What do you need to know?
@@ -833,7 +848,7 @@ export function AskExpertSheet({
               </p>
             )}
             <div className="flex items-center gap-3">
-              <SubmitButton missing={!question.trim() ? "Write the question first." : !domain ? "Pick a subject area first." : null} pending={act.pending} keys={null} primary={false}>
+              <SubmitButton missing={missing} pending={act.pending} keys={null} primary={false}>
                 Draft question
               </SubmitButton>
             </div>

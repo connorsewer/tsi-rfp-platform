@@ -40,7 +40,7 @@ export function AskBuyer({
         <form className="flex flex-col gap-2.5" onKeyDown={submitOnModEnter} action={(fd) => run(fd, setError)}>
           <input type="hidden" name="requirement_id" value={requirementId} />
           <p className="text-meta text-muted-foreground">
-            A question for the buyer{label ? ` about ${label}` : ""}. It joins the list on The RFP › Q&amp;A{due ? `, due ${due}` : ""}.
+            A question for the buyer{label ? ` about ${label}` : ""}. It joins the list on Review › Q&amp;A{due ? `, due ${due}` : ""}.
           </p>
           <Textarea name="question" aria-label="Question for the buyer" value={text} onChange={(e) => setText(e.target.value)} autoFocus className="min-h-24" placeholder="What does the RFP leave open?" />
           {error && (

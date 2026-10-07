@@ -10,10 +10,10 @@ import { TextLink } from "@/components/tsi/text-link";
 import { getDb } from "@/lib/domain/db";
 import { people, rfp_opportunities } from "@/lib/domain/schema";
 import { lastEvent } from "@/lib/export/paths";
-import { latestOutcome, latestReceipt } from "@/lib/export/submission";
-import { OutcomeForm } from "@/components/submission/forms";
+import { latestOutcome, latestReceipt, mismatchResolution } from "@/lib/export/submission";
+import { OutcomeForm, ResolveMismatchForm } from "@/components/submission/forms";
 import * as E from "@/lib/domain/enums";
-import { submitOutcome } from "../actions";
+import { submitMismatchResolution, submitOutcome } from "../actions";
 import { debriefAnswers, listDebriefs } from "@/lib/outcomes/outcomes";
 import { me as signedIn } from "@/lib/shell/me";
 import { actorName } from "@/lib/shell/people";
@@ -62,6 +62,8 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
   const me = who(signed.actorId);
 
   const outcome = latestOutcome(db, rfp_id);
+  // Audit A5-13: the outcome is recorded only here, so the CRM's disposition and the mismatch fix sit here too.
+  const resolution = outcome?.reconciliation_status === "mismatch" ? mismatchResolution(db, outcome.outcome_record_id) : undefined;
   const all = listDebriefs(db, rfp_id);
   const debrief = all[0];
   const canEdit = signed.role !== "viewer";
@@ -106,14 +108,36 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
           aside={outcome?.final_outcome ? <GovernanceChip family={outcome.final_outcome === "won" ? "supports" : outcome.final_outcome === "lost" ? "contradicts" : "neutral"} label={label(outcome.final_outcome)} /> : null}
         >
           {outcome ? (
-            <Facts
-              rows={[
-                // The outcome itself is the chip beside the heading; the facts are who and why.
-                ["Confirmed by", outcome.confirmed_by ? `${who(outcome.confirmed_by)}${outcome.confirmed_at ? `, ${formatDateTime(outcome.confirmed_at)}` : ""}` : "Nobody yet"],
-                ...(outcome.outcome_reason ? ([["Why", outcome.outcome_reason]] as Array<[string, string]>) : []),
-                ...(outcome.client_feedback ? ([["Client feedback", outcome.client_feedback]] as Array<[string, string]>) : []),
-              ]}
-            />
+            <>
+              <Facts
+                rows={[
+                  // The outcome itself is the chip beside the heading; the facts are who and why.
+                  ["Confirmed by", outcome.confirmed_by ? `${who(outcome.confirmed_by)}${outcome.confirmed_at ? `, ${formatDateTime(outcome.confirmed_at)}` : ""}` : "Nobody yet"],
+                  ...(outcome.outcome_reason ? ([["Why", outcome.outcome_reason]] as Array<[string, string]>) : []),
+                  ...(outcome.client_feedback ? ([["Client feedback", outcome.client_feedback]] as Array<[string, string]>) : []),
+                  [
+                    "In the CRM",
+                    outcome.reconciliation_status === "aligned"
+                      ? `${outcome.deal_status ?? "Recorded"}. The CRM and this record agree.`
+                      : outcome.reconciliation_status === "mismatch"
+                        ? `${outcome.deal_status ?? "Not recorded"}. The CRM and this record disagree.`
+                        : "Waiting on the CRM’s disposition",
+                  ],
+                ]}
+              />
+              {resolution && <Quiet>Mismatch resolved by {who(resolution.actor_id)}. Both sources stay on the record.</Quiet>}
+              {canEdit && outcome.reconciliation_status === "mismatch" && !resolution && (
+                <ResolveMismatchForm rfpId={rfp_id} actorName={me} dealStatus={outcome.deal_status} disposition={outcome.rfp_disposition ?? label(outcome.final_outcome)} outcomes={E.FINAL_OUTCOME} submit={submitMismatchResolution} />
+              )}
+              {canEdit && (
+                <details>
+                  <summary className={OPENER}>Record outcome again</summary>
+                  <div className="pt-3">
+                    <OutcomeForm rfpId={rfp_id} actorName={me} outcomes={E.FINAL_OUTCOME} submit={submitOutcome} />
+                  </div>
+                </details>
+              )}
+            </>
           ) : (
             // Flow review Phase 2: the outcome is recorded here, where the post-mortem starts, once a receipt exists.
             receipt ? (

@@ -8,7 +8,7 @@ import { SubNav } from "@/components/tsi/sub-nav";
 import { STAGE_ACTIONS_ID } from "./stage-actions";
 import { SPRING } from "@/lib/shell/motion";
 import { cn } from "@/lib/utils";
-import { ACTIVITY_PATH, locate, RFP_VIEWS, stageProgress, STAGES, type StageFacts } from "./stages";
+import { ACTIVITY_PATH, currentStage, locate, stageProgress, STAGES, type StageFacts } from "./stages";
 
 export interface SubCounts {
   answers: number;
@@ -41,7 +41,8 @@ export function StageBar({ rfpId, facts, counts, status }: { rfpId: string; fact
   const rest = pathname.split("/").slice(3).filter(Boolean);
   const { stage: active, sub: activeSub } = locate(rest, search);
   const progress = STAGES.map((s) => stageProgress(s.key, facts));
-  const here = progress.findIndex((p) => !p.done);
+  // Audit A5-11: the dot sits on the stage the lifecycle says, the one the RFPs list and Today name too.
+  const here = STAGES.findIndex((s) => s.key === currentStage(facts));
   const onActivity = rest[0] === ACTIVITY_PATH;
   // Audit RF-28: on a phone the tabs scroll sideways; the stage on screen is scrolled into view.
   const navRef = useRef<HTMLElement>(null);
@@ -66,8 +67,7 @@ export function StageBar({ rfpId, facts, counts, status }: { rfpId: string; fact
     ro.observe(nav);
     return () => ro.disconnect();
   }, [pathname, search]);
-  // The RFP's full views (Files, Fields, Requirements) sit under no stage; their tabs stand in.
-  const views = active ? (active.sub.length > 1 ? { label: `${active.label} views`, items: active.sub } : null) : activeSub ? { label: "The RFP", items: RFP_VIEWS } : null;
+  const views = active && active.sub.length > 1 ? { label: `${active.label} views`, items: active.sub } : null;
   return (
     <>
       <div className="flex min-w-0 flex-wrap items-end gap-x-4 border-b border-border px-4 @xl:px-rfp">
@@ -128,6 +128,8 @@ export function StageBar({ rfpId, facts, counts, status }: { rfpId: string; fact
             items={views.items.map((v) => {
               const key = SUB_COUNT[v.path];
               const show = key && (key !== "fieldsMissing" || counts[key] > 0);
+              // To approve counts what the Review tab counts: drafts still waiting on approval.
+              const toApprove = v.path === "review/approve" ? facts.drafted - facts.approved : 0;
               return {
                 href: `/rfps/${rfpId}/${v.path}`,
                 active: activeSub?.path === v.path,
@@ -140,6 +142,7 @@ export function StageBar({ rfpId, facts, counts, status }: { rfpId: string; fact
                         {key === "fieldsMissing" && " missing"}
                       </span>
                     )}
+                    {toApprove > 0 && <span className="text-meta font-normal text-tertiary tabular-nums">{toApprove}</span>}
                   </>
                 ),
               };

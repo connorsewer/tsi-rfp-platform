@@ -5,6 +5,7 @@ import { useHeldKeys, useRestore, useUndo } from "@/components/shell/undo";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { bandFor } from "@/lib/draft/confidence";
 import { monthDayTime } from "@/lib/format/date";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -146,7 +147,10 @@ export function IntakeInlineForm({
               {label(item.channel)}
               {item.sender ? ` · ${item.sender}` : ""}
               {item.senderEmail ? ` <${item.senderEmail}>` : ""}
-              {item.portal ? ` · ${item.portal}` : ""} · received {monthDayTime(item.received, zone)}
+              {item.portal ? ` · ${item.portal}` : ""} · received {monthDayTime(item.received, zone)} ·{" "}
+              <Link href={`/intake/${item.id}`} className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+                Open in Intake
+              </Link>
             </p>
             {item.duplicateOf && <p className="text-table text-gov-unverified">Looks like a duplicate of an earlier item. Check before converting.</p>}
           </div>
@@ -164,7 +168,21 @@ export function IntakeInlineForm({
               )}
             </dd>
             <dt className="text-meta text-muted-foreground">Files</dt>
-            <dd className="min-w-0 break-words">{item.files.length ? item.files.join(", ") : <span className="text-muted-foreground">None attached</span>}</dd>
+            <dd className="min-w-0 break-words">
+              {/* Audit A5-16: each file opens, as it does on the Intake item. */}
+              {item.files.length ? (
+                item.files.map((f, i) => (
+                  <span key={f.checksum}>
+                    {i > 0 && ", "}
+                    <a href={`/intake/${item.id}/file/${f.checksum}`} target="_blank" rel="noreferrer" className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+                      {f.name}
+                    </a>
+                  </span>
+                ))
+              ) : (
+                <span className="text-muted-foreground">None attached</span>
+              )}
+            </dd>
             {item.notes && (
               <>
                 <dt className="text-meta text-muted-foreground">Notes</dt>

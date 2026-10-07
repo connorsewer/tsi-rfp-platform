@@ -19,7 +19,7 @@ const NO_PAGE = new Set(["changes", "compare"]);
 
 /**
  * Audit RF-10: inside an RFP the crumb names the stage as the stage bar does, then the view when
- * the stage has more than one ("Draft › Library used", "The RFP › Fields").
+ * the stage has more than one ("Draft › Library used", "Triage › Requirements").
  */
 function rfpPlace(rfpHref: string, rest: string[], search: string): Crumb[] {
   const { stage, sub } = locate(rest, search);

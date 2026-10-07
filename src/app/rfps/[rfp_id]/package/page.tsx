@@ -33,7 +33,7 @@ import { addFiles, attest, checkAddendumAction, correctFile, handleMissingAction
 import { rereadAction } from "../requirements/actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
-export const metadata = { title: "Files · TSI RFX" };
+export const metadata = { title: "Files and checks · TSI RFX" };
 export const dynamic = "force-dynamic";
 
 function fileSize(bytes: number | null): string {

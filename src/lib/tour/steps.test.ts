@@ -5,7 +5,7 @@ describe("tour", () => {
   it("carries the chapter, the step and the RFP from page to page, keeping a step's own query", () => {
     expect(tourHref({ chapter: "flow", step: 0, rfpId: "abc" })).toBe("/today?tour=flow.0.abc");
     const review = TOUR_STEPS.findIndex((s) => s.title === "Review");
-    expect(tourHref({ chapter: "flow", step: review, rfpId: "abc" })).toBe(`/rfps/abc/drafting?filter=review&tour=flow.${review}.abc`);
+    expect(tourHref({ chapter: "flow", step: review, rfpId: "abc" })).toBe(`/rfps/abc/review/approve?tour=flow.${review}.abc`);
     expect(parseTour(`flow.${review}.abc`)).toEqual({ chapter: "flow", step: review, rfpId: "abc" });
     expect(tourHref({ chapter: "library", step: 1, rfpId: null })).toBe("/content/review?tour=library.1");
   });

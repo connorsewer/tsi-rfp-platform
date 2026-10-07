@@ -57,7 +57,20 @@ export function ClassifyButton({ intake_event_id, retry = false }: { intake_even
  * intake.md "Record an outcome", HumanActForm shape, with the shared decision fields (I-02):
  * the same six outcomes and fields as Today. No outcome is preselected; 1 to 6 pick one.
  */
-export function IntakeDecisionForm({ item, rfps, people, actorName = "Nikki Parker" }: { item: IntakeDecisionItem; rfps: RfpChoice[]; people: PersonChoice[]; actorName?: string }) {
+export function IntakeDecisionForm({
+  item,
+  rfps,
+  people,
+  actorName = "Nikki Parker",
+  nextHref,
+}: {
+  item: IntakeDecisionItem;
+  rfps: RfpChoice[];
+  people: PersonChoice[];
+  actorName?: string;
+  /** Audit A5-17: where a recorded outcome moves on to, the next waiting item or the list, as Today does. */
+  nextHref?: string;
+}) {
   const ids = useId();
   const d = useIntakeDecision(item);
   const [error, setError] = useState<string | null>(null);
@@ -98,6 +111,10 @@ export function IntakeDecisionForm({ item, rfps, people, actorName = "Nikki Park
             return;
           }
           toast(d.adding ? "Added. The files are in that RFP's package." : d.routing ? `Routed to ${people.find((p) => p.person_id === d.owner)?.name ?? "them"}.` : `Recorded: ${d.outcomeLabel.toLowerCase()}.`);
+          if (nextHref) {
+            router.push(nextHref);
+            return;
+          }
           d.reset(item);
           router.refresh();
         });

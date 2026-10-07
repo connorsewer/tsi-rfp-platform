@@ -19,7 +19,7 @@ export const PAGE_HINTS: PageHint[] = [
   { id: "triage", match: /^\/rfps\/([^/]+)\/decision$/, text: "Triage: the AI suggests pursue or pass and a tier. You make the call.", chapter: "flow", step: 3 },
   { id: "plan", match: /^\/rfps\/([^/]+)\/plan$/, text: "Plan & assign: who owns the bid and who writes each answer.", chapter: "flow", step: 4 },
   { id: "draft", match: /^\/rfps\/([^/]+)\/drafting$/, text: "Draft: every answer is written from the library and cites its sources.", chapter: "flow", step: 5 },
-  { id: "submit", match: /^\/rfps\/([^/]+)\/submission$/, text: "Submit: final checks, the export and sign-off in one checklist.", chapter: "flow", step: 7 },
+  { id: "submit", match: /^\/rfps\/([^/]+)\/submission$/, text: "Submit: the export, authorization and receipt in one checklist.", chapter: "flow", step: 7 },
   { id: "debrief", match: /^\/rfps\/([^/]+)\/submission\/debrief$/, text: "Debrief: record the outcome, and the library learns what won.", chapter: "flow", step: 8 },
   { id: "library", match: /^\/content$/, text: "The library: every approved answer, and where each one came from.", chapter: "library", step: 0 },
   { id: "library-review", match: /^\/content\/review$/, text: "Answers due a recheck. Keep, edit or retire each one.", chapter: "library", step: 1 },
