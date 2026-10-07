@@ -265,6 +265,7 @@
   --tour-dim: oklch(0.2 0.03 257 / 0.28);
 
   /* Motion */
+  --dur-0: 90ms;
   --dur-1: 120ms;
   --dur-2: 180ms;
   --dur-3: 240ms;
@@ -392,6 +393,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   :root {
+    --dur-0: 0ms;
     --dur-1: 0ms;
     --dur-2: 0ms;
     --dur-3: 0ms;

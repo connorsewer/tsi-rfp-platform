@@ -16,7 +16,7 @@ export function useChanged(value: unknown): boolean {
 
 /** Classes for a mark that just appeared: a small fade and scale into place. Durations are 0 under reduced motion. */
 export const POP = cn(
-  "animate-in fade-in zoom-in-50 duration-(--dur-3)",
+  "animate-in fade-in zoom-in-95 duration-(--dur-3)",
   SPRING,
 );
 
