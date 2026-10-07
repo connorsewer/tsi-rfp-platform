@@ -25,6 +25,7 @@ export default async function RfpsPage() {
       actorId={signed.actorId}
       nowIso={now.toISOString()}
       facts={<LeadershipFacts outcomes={winRate(db)} />}
+      canWrite={signed.role !== "viewer"}
     />
   );
 }

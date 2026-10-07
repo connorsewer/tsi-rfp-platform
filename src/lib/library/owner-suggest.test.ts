@@ -85,7 +85,7 @@ describe("owner suggestions (D-042)", () => {
     expect(db.select().from(content_items).where(eq(content_items.content_item_id, s.audited.content_item_id)).get()!.owner_id).toBeNull();
     const events = db.select().from(workflow_events).where(eq(workflow_events.event_type, "content.owner_assigned")).all();
     expect(events).toHaveLength(2);
-    expect(events.every((e) => e.actor_id === "nikki.parker" && e.reason === "Suggested from the SME map: Information security: policies")).toBe(true);
+    expect(events.every((e) => e.actor_id === "nikki.parker" && e.reason === "Suggested from the expert map: Information security: policies")).toBe(true);
     expect(acceptOwnerSuggestions(db, { person_id: s.dani.person_id, actor_id: "nikki.parker" }).ok).toBe(false);
   });
 

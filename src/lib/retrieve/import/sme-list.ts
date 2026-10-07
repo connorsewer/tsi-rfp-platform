@@ -243,7 +243,7 @@ export async function readSmeRoster(file: string): Promise<SmeRoster> {
     }
 
     if (!name) {
-      if (subject) warnings.push(`Row ${rowNumber}: "${subject}" has no SME.`);
+      if (subject) warnings.push(`Row ${rowNumber}: "${subject}" has no expert.`);
       return;
     }
     const responsibility = at("responsibility");

@@ -183,7 +183,7 @@ export function acceptOwnerSuggestions(
     if (only && !only.has(item.id)) continue;
     const s = suggestFor(item, cover, subjects);
     if (s?.person_id !== input.person_id) continue;
-    const r = assignContentOwner(db, { content_item_id: item.id, owner_id: s.person_id, actor_id: input.actor_id, reason: `Suggested from the SME map: ${s.subject}` });
+    const r = assignContentOwner(db, { content_item_id: item.id, owner_id: s.person_id, actor_id: input.actor_id, reason: `Suggested from the expert map: ${s.subject}` });
     if (r.ok) assigned++;
   }
   return assigned ? { ok: true, assigned } : { ok: false, message: "Nothing left to assign to them." };

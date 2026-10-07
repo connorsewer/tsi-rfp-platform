@@ -60,7 +60,7 @@ export function LibraryView({ data: d }: { data: LibraryInsights }) {
           label="No owner"
           value={unowned}
           href={h.suggestedOwners ? "/content/owners" : undefined}
-          sub={h.suggestedOwners ? `${fmt(h.suggestedOwners)} suggested from the SME map` : unowned ? "Entries nobody keeps current" : h.total ? "Every entry has an owner" : "Owners are set on each item"}
+          sub={h.suggestedOwners ? `${fmt(h.suggestedOwners)} suggested from the expert map` : unowned ? "Entries nobody keeps current" : h.total ? "Every entry has an owner" : "Owners are set on each item"}
         />
       </Tiles>
 

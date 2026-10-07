@@ -84,27 +84,27 @@ export async function decideInboxCandidate(input: {
   title?: string;
   /** Why it was dismissed (audit L-19). */
   note?: string;
-}): Promise<{ ok: boolean; message: string; id?: string }> {
+}): Promise<{ ok: boolean; message: string; id?: string; demoted?: boolean }> {
   const decision = input.as === "dismiss" ? ({ as: "dismiss", note: input.note } as const) : input.as === "update" ? ({ as: "update" } as const) : ({ as: "new" } as const);
   const r = decideCandidate(getDb(), { candidate_id: input.candidate_id, decision, actor_id: (await acting()), text: input.text, title: input.title });
   revalidatePath("/content", "layout");
-  return r.ok ? { ok: true, message: r.message, id: r.content_item_id } : { ok: false, message: r.message };
+  return r.ok ? { ok: true, message: r.message, id: r.content_item_id, demoted: r.demoted } : { ok: false, message: r.message };
 }
 
 /** AI plan 4.3: a repeated edit offered to its library entry. Accepting writes the entry's next version. */
-export async function decideRepeatedEdit(input: { proposal_id: string; as: "accept" | "dismiss"; note?: string }): Promise<{ ok: boolean; message: string; id?: string }> {
+export async function decideRepeatedEdit(input: { proposal_id: string; as: "accept" | "dismiss"; note?: string }): Promise<{ ok: boolean; message: string; id?: string; demoted?: boolean }> {
   const decision = input.as === "dismiss" ? ({ as: "dismiss", note: input.note } as const) : ({ as: "accept" } as const);
   const r = decideEditProposal(getDb(), { proposal_id: input.proposal_id, decision, actor_id: await acting() });
   revalidatePath("/content", "layout");
-  return r.ok ? { ok: true, message: r.message, id: r.content_item_id } : { ok: false, message: r.message };
+  return r.ok ? { ok: true, message: r.message, id: r.content_item_id, demoted: r.demoted } : { ok: false, message: r.message };
 }
 
 /** D-123: answers that state a registry fact differently, updated to the registry's value or dismissed. */
-export async function decideFactEditsAction(input: { ids: string[]; as: "accept" | "dismiss"; note?: string }): Promise<{ ok: boolean; message: string; id?: string }> {
+export async function decideFactEditsAction(input: { ids: string[]; as: "accept" | "dismiss"; note?: string }): Promise<{ ok: boolean; message: string; id?: string; demoted?: boolean }> {
   const decision = input.as === "dismiss" ? ({ as: "dismiss", note: input.note } as const) : ({ as: "accept" } as const);
   const r = decideFactEdits(getDb(), { ids: input.ids, decision, actor_id: await acting() });
   revalidatePath("/content", "layout");
-  return { ok: r.ok, message: r.message, id: r.content_item_id };
+  return { ok: r.ok, message: r.message, id: r.content_item_id, demoted: r.demoted };
 }
 
 /** AI plan 4.3: compare drafted answers with the words people left, now (free, no model). */
@@ -150,9 +150,9 @@ export async function readInboxWithJev(): Promise<{ ok: boolean; message: string
   try {
     const r = await readInboxMatches(db, (state, questions, opts) => judge(state, questions, opts, db), `inbox-read-${randomUUID()}`);
     revalidatePath("/content/inbox");
-    if (!r.read && r.failed) return { ok: false, message: "Jev couldn't read them just now. Try again in a minute." };
-    return { ok: true, message: `Jev read ${r.read} close ${r.read === 1 ? "match" : "matches"}.${r.left ? ` ${r.left} left; read again to continue.` : ""}` };
+    if (!r.read && r.failed) return { ok: false, message: "The fact checker couldn't read them just now. Try again in a minute." };
+    return { ok: true, message: `Read ${r.read} close ${r.read === 1 ? "match" : "matches"}.${r.left ? ` ${r.left} left; read again to continue.` : ""}` };
   } catch {
-    return { ok: false, message: "Jev couldn't read them just now. Try again in a minute." };
+    return { ok: false, message: "The fact checker couldn't read them just now. Try again in a minute." };
   }
 }

@@ -27,7 +27,8 @@ import { ArtifactRow } from "./artifact-row";
 import { LibraryCoverage, LibraryMark, LibraryDetail } from "./library-coverage";
 import { COVERAGE_LEVELS, COVERAGE_WORDS } from "@/lib/library/coverage-words";
 import { GateForm } from "./gate-form";
-import { AddArtifact, MarkPickedAs, ReadRequirementsAgain, RemoveRequirement, RequirementDialog } from "./requirement-edit";
+import { AddArtifact, MarkPickedAs, RemoveRequirement, RequirementDialog } from "./requirement-edit";
+import { ReadTheRfpAgain } from "./read-the-rfp-again";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useZone } from "@/components/shell/zone";
 
@@ -225,12 +226,13 @@ export function RequirementsView({
           />
           {p.filter !== "artifacts" && (
             <>
-              {/* Audit U3-24: no Kind filter when every requirement is the same kind. */}
-              {(varies.kind || p.kind) && <FacetMenu name="Kind" value={p.kind} options={KINDS} onChange={(v) => void setP({ kind: v })} />}
+              {/* A5-03: Kind decides what reaches Draft, so its filter always shows, with the rule beside it. */}
+              <FacetMenu name="Kind" value={p.kind} options={KINDS} onChange={(v) => void setP({ kind: v })} />
               <FacetMenu name="How required" value={p.mandatory} options={MANDATORY_LEVEL} onChange={(v) => void setP({ mandatory: v })} />
               {data.coverage?.at && (
                 <FacetMenu name="Library" value={p.library} options={COVERAGE_LEVELS} labelFor={(v) => COVERAGE_WORDS[v as keyof typeof COVERAGE_WORDS]} onChange={(v) => void setP({ library: v as (typeof COVERAGE_LEVELS)[number] | null })} />
               )}
+              <span className="text-meta text-muted-foreground">Only Questions go to Draft.</span>
               {/* Find and Add question travel together, so a narrow page wraps them as one, still at the right. */}
               <span className="ml-auto flex min-w-0 items-center gap-2">
                 <label className="flex h-(--control-h) w-[280px] min-w-0 shrink items-center gap-2 rounded-sm border border-input bg-surface px-2 transition-colors duration-(--dur-1) ease-out-ui focus-within:border-focus">
@@ -246,7 +248,7 @@ export function RequirementsView({
                   />
                   <KbdHint>/</KbdHint>
                 </label>
-                {edit && <ReadRequirementsAgain rfpId={rfpId} reread={edit.reread} />}
+                {edit && <ReadTheRfpAgain rfpId={rfpId} reread={edit.reread} />}
                 {edit && <RequirementDialog rfpId={rfpId} save={edit.add} />}
               </span>
             </>
@@ -279,7 +281,7 @@ export function RequirementsView({
           <EmptyState
             className="px-4 @2xl:px-6"
             title={data.rows.length === 0 ? "No requirements yet" : "Nothing matches these filters"}
-            body={data.rows.length === 0 ? (edit ? "Run extraction on Fields, or add a question by hand." : "Run extraction on Fields.") : undefined}
+            body={data.rows.length === 0 ? (edit ? "The requirements are read with the RFP’s files, from Files. You can also add a question by hand." : "The requirements are read with the RFP’s files, from Files.") : undefined}
           />
         </div>
       ) : (
@@ -293,17 +295,15 @@ export function RequirementsView({
                     checked={pickedShown === matches.length}
                     indeterminate={pickedShown > 0 && pickedShown < matches.length}
                     onCheckedChange={() => setPicked(pickedShown === matches.length ? new Set() : new Set(matches.map((r) => r.id)))}
-                    className={cn(BOX, picked.size === 0 && "opacity-0 group-hover/head:opacity-100")}
+                    className={BOX}
                   />
                 </TableHead>
               )}
               <TableHead className="w-[68px] @2xl:w-[76px]">Label</TableHead>
               <TableHead className="w-auto">Requirement</TableHead>
-              {varies.kind && (
-                <TableHead hide="2xl" className="w-[92px]">
-                  Kind
-                </TableHead>
-              )}
+              <TableHead hide="2xl" className="w-[92px]">
+                Kind
+              </TableHead>
               {varies.mandatory && (
                 <TableHead hide="2xl" className="w-[104px]">
                   How required
@@ -356,7 +356,7 @@ export function RequirementsView({
                         checked={isPicked}
                         onClick={(e) => e.stopPropagation()}
                         onCheckedChange={() => togglePick(r.id)}
-                        className={cn(BOX, picked.size === 0 && "opacity-0 group-hover:opacity-100 focus-visible:opacity-100")}
+                        className={BOX}
                       />
                     </TableCell>
                   )}
@@ -372,11 +372,9 @@ export function RequirementsView({
                       <LibraryMark library={r.library} />
                     </span>
                   </TableCell>
-                  {varies.kind && (
-                    <TableCell hide="2xl" className={cn("max-w-0 truncate whitespace-nowrap", r.kind === usual.kind && "text-tertiary")}>
-                      {label(r.kind)}
-                    </TableCell>
-                  )}
+                  <TableCell hide="2xl" className={cn("max-w-0 truncate whitespace-nowrap", varies.kind && r.kind === usual.kind && "text-tertiary")}>
+                    {label(r.kind)}
+                  </TableCell>
                   {varies.mandatory && (
                     <TableCell hide="2xl" className={cn("max-w-0 truncate whitespace-nowrap", r.mandatory === usual.mandatory && "text-tertiary")}>
                       {label(r.mandatory)}
@@ -483,7 +481,7 @@ function Artifacts({ artifacts, rfpId, actorId, addArtifact }: { artifacts: Arti
     return (
       <div className="min-h-0 flex-1 overflow-auto border-t border-border">
         {add}
-        <EmptyState className="px-4 @xl:px-6" title="No forms or attachments named yet" body="Signed forms and pricing sheets appear here once the instructions name them." />
+        <EmptyState className="px-4 @xl:px-6" title="No forms or exhibits named yet" body="Signed forms and pricing sheets appear here once the instructions name them." />
       </div>
     );
   }

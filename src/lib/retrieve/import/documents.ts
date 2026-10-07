@@ -318,7 +318,7 @@ export async function importDocuments(db: Db, opts: DocumentImportOptions): Prom
         const r = await importSmeRoster(db, abs, now);
         report.sme_lists.push({ file: rel, people_added: r.people_added, owners_added: r.owners_added, owners_ended: r.owners_ended, warnings: r.roster.warnings });
       } catch (err) {
-        report.unreadable.push({ file: rel, reason: `The SME list couldn't be read (${(err as Error).message.slice(0, 120)}).` });
+        report.unreadable.push({ file: rel, reason: `The expert list couldn't be read (${(err as Error).message.slice(0, 120)}).` });
       }
     }
     if (report.files_seen % 25 === 0) say(`documents: ${report.files_seen} files`);

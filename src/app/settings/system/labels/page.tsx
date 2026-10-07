@@ -26,7 +26,7 @@ export default async function LabelPairsPage() {
   return (
     <PageFrame width="split">
       <PageHeader
-        title="Settings"
+        title="System"
         nav={<SettingsNav />}
         meta={
           <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">

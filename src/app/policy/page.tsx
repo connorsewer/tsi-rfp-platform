@@ -4,7 +4,7 @@ import { getDb } from "@/lib/domain/db";
 import { accounts, people } from "@/lib/domain/schema";
 import { editorFor, proposedValue } from "@/lib/policy/values";
 import { policyView } from "@/lib/policy/policy-view";
-import { seesSuperAdminEdits } from "@/lib/shell/me";
+import { me, seesSuperAdminEdits } from "@/lib/shell/me";
 import { actorName } from "@/lib/shell/people";
 import { eq } from "drizzle-orm";
 import { approvePolicyAction, changePolicyAction, resetPolicyAction } from "./actions";
@@ -31,7 +31,7 @@ export default async function PolicyPage() {
   );
   const rows = policyView(policyEntries(), { nameOf: (id) => actorName(id, roster), proposedOf: proposedValue });
   const edit = (await seesSuperAdminEdits())
-    ? { editors: Object.fromEntries(rows.map((r) => [r.path, editorFor(r.path)])), approve: approvePolicyAction, change: changePolicyAction, reset: resetPolicyAction }
+    ? { editors: Object.fromEntries(rows.map((r) => [r.path, editorFor(r.path)])), approve: approvePolicyAction, change: changePolicyAction, reset: resetPolicyAction, me: (await me()).name }
     : null;
   return <PolicyView rows={rows} edit={edit} />;
 }

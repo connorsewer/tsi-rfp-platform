@@ -185,11 +185,15 @@ export function KeyHints() {
         <KbdHint announce>J</KbdHint>
         <KbdHint announce>K</KbdHint> move
       </span>
+      {/* A5-29: each hint says what its key does. ↵ goes to the form; O opens the act in its stage. */}
       <span className="inline-flex items-center gap-1">
-        <KbdHint announce>↵</KbdHint> open
+        <KbdHint announce>↵</KbdHint> form
       </span>
       <span className="inline-flex items-center gap-1">
         <KbdHint announce>⌘↵</KbdHint> record
+      </span>
+      <span className="inline-flex items-center gap-1">
+        <KbdHint announce>O</KbdHint> open
       </span>
       <span className="inline-flex items-center gap-1">
         <KbdHint announce>?</KbdHint> all keys

@@ -7,6 +7,8 @@ import { failJobIfOpen, isJobLive, withExpiry, type JobRow } from "@/lib/extract
 import { defineJobKind, enqueue, type JobContext } from "./queue";
 import { extractionRefusal, markPackageReady, runExtraction } from "@/lib/extract/run";
 import { rereadRefusal, rereadRequirements, rereadSentence } from "@/lib/extract/reread";
+import { extractMetadata } from "@/lib/extract/metadata";
+import { sortRequiredForms, unsortedForms } from "@/lib/extract/required-forms";
 import { runInventory } from "@/lib/ingest/inventory";
 import { generateDecisionPackage } from "@/lib/decide/package";
 import { latestPackage } from "@/lib/decide/context";
@@ -38,9 +40,9 @@ export type StepKind = (typeof STEP_KINDS)[number];
 
 /** What the status line says while a step runs. */
 export const STEP_WORKING: Record<StepKind, string> = {
-  inventory: "Classifying the package files",
-  extraction: "Extracting fields, questions and gates",
-  reread: "Reading the requirements again",
+  inventory: "Reading the files",
+  extraction: "Reading fields, requirements and gates",
+  reread: "Reading the RFP again",
   coverage: "Reading the library against each question",
   decision_package: "Writing the decision package",
   tier_recommendation: "Suggesting a support tier",
@@ -52,7 +54,7 @@ export const STEP_WORKING: Record<StepKind, string> = {
 export const STEP_NAME: Record<StepKind, string> = {
   inventory: "The inventory",
   extraction: "Extraction",
-  reread: "The requirements read",
+  reread: "The read of the RFP",
   coverage: "The library read",
   decision_package: "The decision package",
   tier_recommendation: "The tier suggestion",
@@ -149,8 +151,9 @@ export type StartResult = { ok: true; job_id: string; message: string } | { ok: 
 export function startStep(db: Db, gateway: AiGateway, rfp_id: string, kind: StepKind, opts: { after?: string; actor_id?: string } = {}): StartResult {
   const refusal = kind === "extraction" ? extractionRefusal(db, rfp_id) : kind === "reread" ? rereadRefusal(db, rfp_id) : null;
   if (refusal) return { ok: false, message: refusal };
-  // A re-read replaces requirements, so it waits for an extraction still writing them.
-  if (kind === "reread" && isJobLive(latestStepJob(db, rfp_id, "extraction"))) return { ok: false, message: "Extraction is still running. Read again once it finishes." };
+  // A re-read replaces requirements, so it waits for a first read still writing them.
+  if (kind === "reread" && (isJobLive(latestStepJob(db, rfp_id, "extraction")) || isJobLive(latestStepJob(db, rfp_id, "inventory"))))
+    return { ok: false, message: "The files are still being read. Read again once that finishes." };
   if (isJobLive(latestStepJob(db, rfp_id, kind))) return { ok: false, message: `${STEP_NAME[kind]} is already running.` };
 
   const correlation_id = `${kind}-${rfp_id}-${Date.now()}`;
@@ -167,10 +170,7 @@ async function runStep({ db, gateway, job }: JobContext): Promise<void> {
     await runExtraction(db, gateway, rfp_id, job.correlation_id, { job_id: job.job_id });
   } else {
     try {
-      const message =
-        kind === "reread"
-          ? rereadSentence(await rereadRequirements(db, gateway, rfp_id, job.correlation_id, String(job.payload.actor_id ?? "chain.reread")))
-          : await WORK[kind](db, gateway, rfp_id, job.correlation_id);
+      const message = kind === "reread" ? await readAgain(db, gateway, rfp_id, job) : await WORK[kind](db, gateway, rfp_id, job.correlation_id);
       db.update(jobs)
         .set({ status: "succeeded", progress: 1, progress_message: message, result: { message }, finished_at: new Date().toISOString() })
         .where(eq(jobs.job_id, job.job_id))
@@ -181,8 +181,32 @@ async function runStep({ db, gateway, job }: JobContext): Promise<void> {
     }
   }
   const done = db.select({ status: jobs.status }).from(jobs).where(eq(jobs.job_id, job.job_id)).get();
+  // A5-05: questions read again carry new ids, so a library read already on file is read again with them.
+  if (kind === "reread" && done?.status === "succeeded" && latestCoverage(db, rfp_id)) startStep(db, gateway, rfp_id, "coverage", { after: "reread" });
   // D-069: the library read only informs the package, so the package starts either way.
   if (done?.status === "succeeded" || kind === "coverage") continueChain(db, gateway, rfp_id, kind);
+}
+
+/**
+ * A5-05: "Read the RFP again", one act for the whole package. The files are typed again, then the
+ * fields, the requirements and the forms are read, each keeping what a person confirmed: a corrected
+ * file type, a confirmed field (extractMetadata), a requirement someone worked on (D-168) and a
+ * sorted form stay as they are. The decision package and anything later are left alone.
+ */
+async function readAgain(db: Db, gateway: AiGateway, rfp_id: string, job: JobContext["job"]): Promise<string> {
+  const say = (progress: number, progress_message: string) =>
+    db.update(jobs).set({ progress, progress_message, heartbeat_at: new Date().toISOString() }).where(eq(jobs.job_id, job.job_id)).run();
+  say(0, "Reading the files again");
+  await WORK.inventory(db, gateway, rfp_id, job.correlation_id);
+  say(0.25, "Reading the fields again");
+  const fields = await extractMetadata(db, gateway, rfp_id, job.correlation_id);
+  say(0.5, "Reading the requirements again");
+  const r = await rereadRequirements(db, gateway, rfp_id, job.correlation_id, String(job.payload.actor_id ?? "chain.reread"));
+  if (unsortedForms(db, rfp_id).length) {
+    say(0.9, "Sorting the required forms");
+    await sortRequiredForms(db, gateway, rfp_id, job.correlation_id);
+  }
+  return `${fields.status === "ok" ? `${count(fields.fields_written, "field")} read. ` : ""}${rereadSentence(r)}`;
 }
 
 // AI plan 2.6: a step runs again, after a restart or a passing failure, only while its result still isn't there.
@@ -246,4 +270,32 @@ export function continueChain(db: Db, gateway: AiGateway, rfp_id: string, after:
   const next = NEXT_STEP[after];
   if (!next || !readyToStart(db, rfp_id, next)) return null;
   return startStep(db, gateway, rfp_id, next, { after }).ok ? next : null;
+}
+
+/** A5-08: the step a failure on the status line names, while that failure is still the latest of its kind. */
+function failedStep(db: Db, rfp_id: string, job_id: string): JobRow | null {
+  const job = withExpiry(db.select().from(jobs).where(and(eq(jobs.job_id, job_id), eq(jobs.rfp_id, rfp_id))).get());
+  if (!job || !(STEP_KINDS as readonly string[]).includes(job.kind) || job.status !== "failed") return null;
+  return latestStepJob(db, rfp_id, job.kind as StepKind)?.job_id === job_id ? job : null;
+}
+
+/** Retry on the status line: the stopped step runs again, as the person who pressed it. */
+export function retryStep(db: Db, gateway: AiGateway, rfp_id: string, job_id: string, actor_id: string): StartResult {
+  const job = failedStep(db, rfp_id, job_id);
+  if (!job) return { ok: false, message: "That step isn't stopped any more." };
+  return startStep(db, gateway, rfp_id, job.kind as StepKind, { after: "retry", actor_id });
+}
+
+/**
+ * Dismiss on the status line: the failure leaves the line, and the job row keeps who dismissed it
+ * and when. The job row is the run's own record, so no workflow event is needed.
+ */
+export function dismissStep(db: Db, rfp_id: string, job_id: string, actor_id: string): { ok: boolean; message: string } {
+  const job = failedStep(db, rfp_id, job_id);
+  if (!job) return { ok: false, message: "That step isn't stopped any more." };
+  db.update(jobs)
+    .set({ payload: { ...job.payload, dismissed_by: actor_id, dismissed_at: new Date().toISOString() } })
+    .where(eq(jobs.job_id, job_id))
+    .run();
+  return { ok: true, message: `${STEP_NAME[job.kind as StepKind]} is off the status line.` };
 }

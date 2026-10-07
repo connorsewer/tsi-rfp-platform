@@ -7,6 +7,7 @@ import type { CrmAdapter, CrmUpdate } from "./adapter";
 import { autoCrmSync, resetCrmSyncState, runCrmSync } from "./sync";
 import { applyCrmWriteBack, crmStatusOf, crmWriteStarted, planCrmWriteBack } from "./write-back";
 import { zohoAdapter } from "./zoho";
+import { crmWriteSwitch, setCrmWriteOff } from "./write-switch";
 
 const HEADERS = ["Record Id", "RFP Name", "Client / Prospect Name", "Status", "Disposition (Won / Lost)", "Due Date"];
 
@@ -89,6 +90,29 @@ describe("CRM write-back (D-139)", () => {
     expect(run?.message).toMatch(/1 field on 1 record written/);
     expect(crm.sent[1]).toEqual([{ id: "900002", fields: { Status_Determining_In_Progress: "In Progress - Final Review" } }]);
     expect(db.select().from(workflow_events).where(eq(workflow_events.event_type, "crm.fields_written")).all().at(-1)).toMatchObject({ actor_type: "integration", actor_id: "crm.sync" });
+  });
+
+  it("stops writing while a super admin has it switched off in the app, and starts again when it's on (audit A5-23)", async () => {
+    const db = openDb(":memory:");
+    const crm = fakeCrm([LIVE]);
+    await runCrmSync(db, crm.adapter, "connor");
+    const rfp = rfpOf(db, "900002");
+    work(db, rfp.rfp_id);
+    db.update(rfp_opportunities).set({ lifecycle_state: "drafting" }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
+    await applyCrmWriteBack(db, crm.adapter, planCrmWriteBack(db, (await crm.adapter.readRfps()).rows), "connor");
+    expect(crm.sent).toHaveLength(1);
+
+    expect(setCrmWriteOff(db, { off: true, actor_id: "connor.laughlin" })).toMatchObject({ ok: true });
+    expect(crmWriteSwitch(db, {})).toMatchObject({ off: true, env_off: false, changed_by: "connor.laughlin" });
+    expect(crmWriteSwitch(db, { CRM_WRITE: "off" }).env_off).toBe(true);
+    db.update(rfp_opportunities).set({ lifecycle_state: "final_qa" }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
+    await autoCrmSync(db, crm.adapter);
+    expect(crm.sent).toHaveLength(1);
+
+    setCrmWriteOff(db, { off: false, actor_id: "connor.laughlin" });
+    await autoCrmSync(db, crm.adapter, { write: true });
+    expect(crm.sent).toHaveLength(2);
+    expect(db.select().from(workflow_events).where(eq(workflow_events.event_type, "crm.write_switched")).all().map((e) => e.new_state)).toEqual(["off", "on"]);
   });
 
   it("never moves the CRM's status back, and holds a field someone changed in the CRM since the app wrote it", async () => {

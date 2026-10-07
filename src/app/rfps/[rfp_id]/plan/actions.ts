@@ -77,7 +77,7 @@ export async function submitTierAndPlan(rfp_id: string, formData: FormData): Pro
       refresh(rfp_id);
       return { ok: true, message: `${recorded}. ${redraw.ok ? "The plan is being redrawn for it; confirm it here when it's back." : redraw.message}` };
     }
-    const next = continueChain(db, gateway, rfp_id, "plan_approved") ? " Question owners are being filled from the SME map." : "";
+    const next = continueChain(db, gateway, rfp_id, "plan_approved") ? " Question owners are being filled from the expert map." : "";
     // AI plan phase 3: first drafts of what the library covers start now, checked as they land.
     const auto = await startAutopilot(db, gateway, rfp_id).catch(() => null);
     const drafts = auto?.started ? ` First drafts are underway for ${auto.plan.fits} ${auto.plan.fits === 1 ? "question" : "questions"} the library covers${auto.plan.gaps.length ? `; ${auto.plan.gaps.length} need an expert` : ""}.` : "";

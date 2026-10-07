@@ -8,11 +8,11 @@ import { Diff } from "@/components/export/changes-review";
 import { Button } from "@/components/ui/button";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
-import { DismissWhy } from "./inbox-review";
+import { DismissWhy, decidedToast } from "./inbox-review";
 import { shortDate } from "./labels";
 import type { EditProposal } from "@/lib/library/edit-proposals";
 
-type Decide = (input: { proposal_id: string; as: "accept" | "dismiss"; note?: string }) => Promise<{ ok: boolean; message: string; id?: string }>;
+type Decide = (input: { proposal_id: string; as: "accept" | "dismiss"; note?: string }) => Promise<{ ok: boolean; message: string; id?: string; demoted?: boolean }>;
 
 function TrustChip({ status }: { status: string }) {
   const e = encode("trust", status);
@@ -36,7 +36,7 @@ function Proposal({ p, decide, onDone }: { p: EditProposal; decide: Decide; onDo
     start(async () => {
       const r = await decide({ proposal_id: p.id, as, ...(note ? { note } : {}) });
       if (r.ok) {
-        toast(r.message, r.id ? { action: { label: "Open", onClick: () => router.push(`/content/${r.id}`) } } : undefined);
+        decidedToast(r, (href) => router.push(href));
         onDone(p.id);
       } else toast.error(r.message);
       router.refresh();
@@ -74,11 +74,11 @@ function Proposal({ p, decide, onDone }: { p: EditProposal; decide: Decide; onDo
 
       <div className="flex flex-wrap items-center gap-2">
         <Button size="sm" variant="outline" disabled={pending && !on("accept")} pending={on("accept")} onClick={() => act("accept")}>
-          Update the entry
+          Approve the edit
         </Button>
         {!dismissing && (
           <Button size="sm" variant="ghost" disabled={pending} onClick={() => setDismissing(true)}>
-            Dismiss
+            Reject
           </Button>
         )}
       </div>

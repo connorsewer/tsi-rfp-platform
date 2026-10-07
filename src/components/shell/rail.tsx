@@ -16,8 +16,11 @@ import { ThemeMenu } from "./theme-menu";
 export interface RailProps {
   counts: Record<RailCountKey, number>;
   actorName: string;
-  /** D-089. Present when each person signs in: their role, and the act that signs them out. */
-  account?: { role: string; signOut: () => Promise<void> };
+  /**
+   * D-089. The person menu: their role and the act that signs them out (both null with sign-in
+   * off), and whether they may start the practice over (A5-32). Without it the rail shows the name alone.
+   */
+  account?: { role: string | null; signOut: (() => Promise<void>) | null; superAdmin?: boolean };
   collapsed: boolean;
   density: Density;
   onToggleCollapsed?: () => void;
@@ -66,7 +69,7 @@ export function Rail({ counts, actorName, account, collapsed, density, onToggleC
               {group.items.map((item) => {
                 const active = isActive(item, pathname, search);
                 const count = item.count ? counts[item.count] : undefined;
-                const showCount = count !== undefined && (count > 0 || item.count === "review" || item.count === "inbox");
+                const showCount = count !== undefined && (count > 0 || item.count === "review");
                 const Icon = item.icon;
                 const link = (
                   <Link
@@ -110,7 +113,7 @@ export function Rail({ counts, actorName, account, collapsed, density, onToggleC
 
       <div className={cn("mt-auto flex items-center gap-2 border-t border-border px-1 pt-2 text-meta text-muted-foreground", narrow && "flex-col px-0")}>
         {account ? (
-          <PersonMenu name={actorName} role={account.role} narrow={narrow} signOut={account.signOut} />
+          <PersonMenu name={actorName} role={account.role} narrow={narrow} signOut={account.signOut} superAdmin={account.superAdmin} />
         ) : (
           <>
             <Avatar name={actorName} size="md" decorative />

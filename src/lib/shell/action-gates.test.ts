@@ -23,7 +23,6 @@ const OPEN: Record<string, string> = {
   "app/content/bulk-actions.ts replacePreview": "read-only preview",
   "app/content/search/actions.ts composeLibraryAnswer": "Search and ask: a read viewers may use",
   "app/settings/crm/actions.ts previewCrmImport": "read-only preview",
-  "app/rfps/[rfp_id]/package/actions.ts inventory": "read-only",
   "lib/shell/palette-action.ts searchPaletteAction": "read-only search",
   "app/settings/zone-actions.ts saveMyZoneAction": "a person's own time zone, for them alone (D-164)",
 };

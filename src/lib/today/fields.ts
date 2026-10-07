@@ -17,7 +17,7 @@ export const FIELD_LABEL: Record<string, string> = {
   contract_term: "Contract term",
   page_limit: "Page limit",
   format_constraints: "Format constraints",
-  required_artifacts: "Required artifacts",
+  required_artifacts: "Forms and exhibits",
   line_of_business: "Line of business",
   service_scope: "Service scope",
   estimated_value: "Estimated value",

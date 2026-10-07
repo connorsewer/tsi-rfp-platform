@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, people, workflow_events } from "@/lib/domain/schema";
+import { isRetired } from "@/lib/domain/trust-sets";
 
 export type AssignOwnerResult = { ok: true; owner_id: string | null } | { ok: false; message: string };
 
@@ -39,4 +40,18 @@ export function assignContentOwner(
       .run();
     return { ok: true, owner_id: ownerId } as const;
   });
+}
+
+/**
+ * Audit A5-20. The entries a subject area's new owner can take over: those in the area's library
+ * topic that the old owner holds, or that nobody holds. Retired entries stay where they are.
+ * Read once per page; `of(topic, owner)` answers each area from the same rows.
+ */
+export function areaEntries(db: Db): { of: (domain: string, owner_id: string | null) => string[] } {
+  const rows = db
+    .select({ id: content_items.content_item_id, owner: content_items.owner_id, trust: content_items.trust_status, topics: content_items.domain_tags })
+    .from(content_items)
+    .all()
+    .filter((r) => !isRetired(r.trust));
+  return { of: (domain, owner_id) => rows.filter((r) => (r.topics ?? []).includes(domain) && (r.owner === null || r.owner === owner_id)).map((r) => r.id) };
 }

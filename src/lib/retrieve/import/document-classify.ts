@@ -30,7 +30,7 @@ export const DOC_TYPES = [
 export type DocType = (typeof DOC_TYPES)[number];
 
 export const DOC_TYPE_LABELS: Record<DocType, string> = {
-  sme_list: "SME list",
+  sme_list: "Expert list",
   w9: "W-9",
   insurance_certificate: "Insurance certificate",
   resume: "Resume",

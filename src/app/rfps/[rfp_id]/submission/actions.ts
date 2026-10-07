@@ -159,5 +159,5 @@ export async function confirmInstructionAction(rfp_id: string, requirement_id: s
 
 /** S-01. A person says the solicitation asks for no separate artifacts, and what they checked. */
 export async function submitNoArtifacts(rfp_id: string, formData: FormData): Promise<SubmissionActionResult> {
-  return finish(rfp_id, confirmNoArtifacts(getDb(), { rfp_id, actor_id: (await acting()), note: text(formData, "note") }), () => "Recorded: no required artifacts.");
+  return finish(rfp_id, confirmNoArtifacts(getDb(), { rfp_id, actor_id: (await acting()), note: text(formData, "note") }), () => "Recorded: no forms or exhibits are required.");
 }

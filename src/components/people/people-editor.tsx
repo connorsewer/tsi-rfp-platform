@@ -13,6 +13,8 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { SubmitButton } from "@/components/tsi/submit-button";
@@ -89,6 +91,7 @@ export function CoverCell({
   away,
   people,
   act,
+  entries = 0,
 }: {
   area: AreaRef;
   role: "primary" | "backup";
@@ -96,18 +99,26 @@ export function CoverCell({
   away: boolean;
   people: PersonChoice[];
   act: Act;
+  /** Audit A5-20: Library entries in the area's topic the current owner holds, or nobody does. */
+  entries?: number;
 }) {
   const [open, setOpen] = useState(false);
   const [person, setPerson] = useState(current?.id ?? "");
+  const [move, setMove] = useState(true);
   const { pending, busy, run } = useAct();
   const what = role === "primary" ? "owner" : "backup";
-  const send = (id: string | null) => run(act, form({ ...areaFields(area), role, person_id: id }), () => setOpen(false), id ? "save" : "clear");
+  const offerMove = role === "primary" && entries > 0 && !!person && person !== current?.id;
+  const send = (id: string | null) =>
+    run(act, form({ ...areaFields(area), role, person_id: id, ...(offerMove && move ? { move_entries: "1", move_from: current?.id ?? "" } : {}) }), () => setOpen(false), id ? "save" : "clear");
   return (
     <Popover
       open={open}
       onOpenChange={(o) => {
         setOpen(o);
-        if (o) setPerson(current?.id ?? "");
+        if (o) {
+          setPerson(current?.id ?? "");
+          setMove(true);
+        }
       }}
     >
       <PopoverTrigger
@@ -142,6 +153,15 @@ export function CoverCell({
             {role === "primary" ? "Owner" : "Backup"} for <span className="text-foreground">{areaTitle(area)}</span>
           </p>
           <ChoiceSelect aria-label={`${role === "primary" ? "Owner" : "Backup"} for ${areaTitle(area)}`} value={person} onValueChange={setPerson} placeholder="Choose a person" options={people.map((p) => ({ value: p.id, label: p.name }))} />
+          {offerMove && (
+            <Label className="flex items-start gap-2 text-table font-normal">
+              <Checkbox checked={move} onCheckedChange={(on) => setMove(on === true)} className="mt-0.5" />
+              <span className="text-pretty">
+                Also make them owner of {entries} {label(area.domain)} {entries === 1 ? "entry" : "entries"}
+                <span className="block text-meta text-muted-foreground">{current ? `${current.name}'s, and those with no owner` : "Those with no owner"}</span>
+              </span>
+            </Label>
+          )}
           <div className="flex flex-wrap items-center justify-end gap-1.5">
             {role === "backup" && current && (
               <Button type="button" size="sm" variant="ghost" className="mr-auto text-muted-foreground" disabled={pending && !busy("clear")} pending={busy("clear")} onClick={() => send(null)}>
@@ -371,7 +391,7 @@ export function PersonDialog({
                 <Input type="tel" {...text("phone")} autoComplete="off" />
               </FormField>
             </div>
-            <FormField label="Answers for" hint="Free text from the SME list. Subject areas are set on the table.">
+            <FormField label="Answers for" hint="Free text from the expert list. Subject areas are set on the table.">
               <Input {...text("rfp_responsibility")} autoComplete="off" />
             </FormField>
             {p.person_id && addFile && !p.left && (

@@ -37,7 +37,8 @@ describe("DecisionForm", () => {
 
   it("names the act and the actor, and keeps submit disabled with the reason", () => {
     expect(submitButton(html)).toMatch(/disabled/);
-    expect(submitButton(html)).toContain("Record pursue decision");
+    // A5-07: the button names the outcome once one is picked; before that, the decision.
+    expect(submitButton(html)).toContain("Record decision");
     expect(html).toContain("Records as <b");
     expect(html).toContain("Choose a decision.");
   });

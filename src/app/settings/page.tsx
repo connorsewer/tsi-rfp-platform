@@ -2,7 +2,6 @@ import { SettingsNav } from "@/components/shell/settings-nav";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { SectionKeys } from "@/components/tsi/section-keys";
 import { SettingsGroup } from "@/components/tsi/settings-group";
-import { TextLink } from "@/components/tsi/text-link";
 import { TeamSignIn, type TeamRow } from "@/components/people/team-sign-in";
 import { accountsByPerson, ROLE_HINT, ROLE_LABEL, teamAccounts, type Role } from "@/lib/auth/accounts";
 import { people } from "@/lib/domain/schema";
@@ -20,7 +19,7 @@ import { myZoneChoice } from "@/lib/shell/viewer-zone";
 import { teamZone } from "@/lib/time/zone";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
-export const metadata = { title: "Settings · TSI RFX" };
+export const metadata = { title: "Team · Settings · TSI RFX" };
 export const dynamic = "force-dynamic";
 
 const SIGN_IN_ACTS = { invite: inviteAction, setRole: setRoleAction, signOutEverywhere: signOutEverywhereAction, turnOff: turnOffAction };
@@ -69,7 +68,7 @@ export default async function SettingsPage() {
   return (
     <PageFrame width="split">
       <SectionKeys acts={[]} />
-      <PageHeader title="Settings" nav={<SettingsNav />} meta={signedIn ? `Signed in as ${viewer.name} · ${ROLE_LABEL[viewer.role]}` : "Sign-in is off"} />
+      <PageHeader title="Team" nav={<SettingsNav />} meta={signedIn ? `Signed in as ${viewer.name} · ${ROLE_LABEL[viewer.role]}` : "Sign-in is off"} />
 
       <div className="flex flex-col">
         <SettingsGroup
@@ -93,9 +92,8 @@ export default async function SettingsPage() {
                   <span className="text-muted-foreground tabular-nums">{invited}</span>
                 </li>
               )}
-              <li className="pt-3 text-table">
-                <TextLink href="/people#people-h">Invite people and set roles on People</TextLink>
-              </li>
+              {/* Audit A5-25: sign-in is managed here only, by a super admin. */}
+              <li className="pt-3 text-table text-muted-foreground">A super admin invites people and sets roles here.</li>
             </ul>
           ) : (
             <p className="text-table text-pretty text-muted-foreground">
@@ -104,7 +102,7 @@ export default async function SettingsPage() {
               <span title="Railway variable SIGN_IN=on" className="underline decoration-border decoration-dotted underline-offset-2">
                 Connor turns this on
               </span>
-              . The first person to sign in with the admin password becomes the super admin and invites the rest from People.
+              . The first person to sign in with the admin password becomes the super admin and invites the rest here.
             </p>
           )}
         </SettingsGroup>

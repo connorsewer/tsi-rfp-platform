@@ -112,7 +112,7 @@ export function DocumentCard({ item, now = new Date(), replace }: { item: Item; 
     ["Shelf", shelfLabel(m.shelf ?? "documents")],
     m.uploaded
       ? ["Added", `${actorName(m.uploaded.by)}, ${dayMonthYear(m.uploaded.at)}`]
-      : ["SharePoint path", <span key="p" className="font-mono text-meta">{m.file.relative_path}</span>],
+      : ["Folder path", <span key="p" className="font-mono text-meta">{m.file.relative_path}</span>],
     ["File", `${fileSize(m.file.size_bytes)}${m.page_count ? `, ${countGrouped(m.page_count, "page")}` : ""}`],
   ];
   return (
@@ -397,7 +397,7 @@ function EnrichmentFacts({ e, stale }: { e?: EnrichmentMeta; stale: Staleness | 
   return (
     <section aria-labelledby="ai-h">
       <h2 id="ai-h" className="mb-1.5 text-meta font-semibold text-muted-foreground">
-        {e ? "Read by the tagging pass" : "Read by Jev"}, {shortDate(e?.at ?? stale?.at)}
+        {e ? "Read by the tagging pass" : "Read by the fact checker"}, {shortDate(e?.at ?? stale?.at)}
       </h2>
       <dl className="grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 gap-y-1.5">
         {e?.summary && <Fact k="Summary">{e.summary}</Fact>}

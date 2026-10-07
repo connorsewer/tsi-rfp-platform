@@ -32,7 +32,7 @@ export function rereadRefusal(db: Db, rfp_id: string): string | null {
   const rfp = db.select({ s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) return "No such RFP.";
   if (isClosed(rfp.s)) return "This RFP is closed, so its package isn't read again.";
-  if (!db.select({ id: requirements.requirement_id }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).limit(1).get()) return "Nothing has been read yet. Run extraction on Fields first.";
+  if (!db.select({ id: requirements.requirement_id }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).limit(1).get()) return "Nothing has been read yet. Read the files on Files first.";
   return null;
 }
 

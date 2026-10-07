@@ -8,7 +8,8 @@ import { OpenOnHash } from "./open-on-hash";
  * J and K move between groups (SectionKeys).
  *
  * Beauty pass P6: with a `summary`, the group reads as one line (its name and its state) and
- * opens in place. A link to the group's id opens it.
+ * opens in place. A link to the group's id opens it. Audit A5-24: `open` starts it open, for a
+ * group that needs someone to act.
  */
 export function SettingsGroup({
   id,
@@ -16,6 +17,7 @@ export function SettingsGroup({
   description,
   aside,
   summary,
+  open,
   children,
   className,
 }: {
@@ -26,12 +28,14 @@ export function SettingsGroup({
   aside?: React.ReactNode;
   /** The group's state in a few words; the group then starts folded to this one line. */
   summary?: React.ReactNode;
+  /** With a summary: start open, because something in the group needs action. */
+  open?: boolean;
   children: React.ReactNode;
   className?: string;
 }) {
   if (summary !== undefined) {
     return (
-      <details id={id} data-section tabIndex={-1} className={cn("group/sg scroll-mt-4 border-t border-border outline-none first:border-t-0 focus-visible:focus-ring", className)}>
+      <details id={id} open={open} data-section tabIndex={-1} className={cn("group/sg scroll-mt-4 border-t border-border outline-none first:border-t-0 focus-visible:focus-ring", className)}>
         <OpenOnHash id={id} />
         <summary className="flex cursor-pointer list-none items-center gap-x-3 rounded-xs py-3.5 outline-none select-none focus-visible:focus-ring @2xl:grid @2xl:grid-cols-[13rem_minmax(0,1fr)] @2xl:gap-x-10 [&::-webkit-details-marker]:hidden">
           <span className="flex shrink-0 items-center gap-1.5">

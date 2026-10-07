@@ -21,6 +21,13 @@ export type BidDecisionRow = typeof bid_decisions.$inferSelect;
 const DECIDABLE_STATES = ["decision_pending", "work_started_decision_pending"] as const;
 
 /**
+ * A5-07. Passing on a bid needs no decision package: a no-pursue can be recorded from any state
+ * before the decision, package or not. Pursuing still rests on the package (and the Triage checks).
+ */
+export const PASSABLE_STATES = ["package_acquisition", "package_ready", "analysis_in_progress", "decision_package_ready", ...DECIDABLE_STATES] as const satisfies readonly E.RfpLifecycleState[];
+export const canPassWithoutPackage = (state: string) => (PASSABLE_STATES as readonly string[]).includes(state);
+
+/**
  * D-091. A super admin may revise a recorded decision until the plan starts. Later, closing and
  * reopening the RFP is the way back. A revision is a new row; the one it replaces stays.
  */
@@ -102,6 +109,8 @@ export function recordBidDecision(db: Db, input: RecordBidDecisionInput): Record
   if (input.revises) {
     if (!revised) throw new Error("There's no decision to revise yet. Record one first.");
     if (!canRevise(rfp.lifecycle_state)) throw new Error("The plan has started, so the decision can't be revised here. Close the RFP, or reopen it, from its details.");
+  } else if (input.decision === "no_pursue" && !latestPackage(db, input.rfp_id)) {
+    requireState(rfp, PASSABLE_STATES, "A no-pursue decision");
   } else {
     requireState(rfp, DECIDABLE_STATES, "A bid decision");
   }
@@ -112,9 +121,11 @@ export function recordBidDecision(db: Db, input: RecordBidDecisionInput): Record
   }
 
   const pkg = input.decision_package_id ? packageById(db, input.decision_package_id) : latestPackage(db, input.rfp_id);
-  if (!pkg) throw new Error("Generate the decision package before recording a decision.");
+  if (!pkg && input.decision !== "no_pursue") throw new Error("Generate the decision package before recording a decision.");
 
-  const system_recommendation = pkg.recommended_decision;
+  // With no package there is no suggestion to override: the row carries the decision itself as
+  // the recommendation (the column is required) and the event says no package was read (A5-07).
+  const system_recommendation = pkg?.recommended_decision ?? input.decision;
   const override_flag = input.decision !== system_recommendation;
   const override_reason = input.override_reason?.trim() ?? "";
   if (override_flag && !override_reason) {
@@ -135,7 +146,7 @@ export function recordBidDecision(db: Db, input: RecordBidDecisionInput): Record
       rationale,
       conditions: input.conditions ?? [],
       system_recommendation,
-      decision_package_id: pkg.decision_package_id,
+      decision_package_id: pkg?.decision_package_id ?? null,
       override_flag,
       override_reason: override_flag ? override_reason : null,
       evidence_reference_ids: input.evidence_reference_ids ?? [],
@@ -163,8 +174,9 @@ export function recordBidDecision(db: Db, input: RecordBidDecisionInput): Record
       override_flag,
       override_reason: row.override_reason,
       conditions: row.conditions,
-      decision_package_id: pkg.decision_package_id,
-      decision_package_version: pkg.version,
+      decision_package_id: pkg?.decision_package_id ?? null,
+      decision_package_version: pkg?.version ?? null,
+      ...(pkg ? {} : { without_package: true }),
       lifecycle_state_at_decision: rfp.lifecycle_state,
       ...(revised ? { revises_bid_decision_id: revised.bid_decision_id, revised_decision: revised.decision } : {}),
     },

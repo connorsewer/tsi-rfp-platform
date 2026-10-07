@@ -37,7 +37,7 @@ export default async function LibraryInboxPage() {
   return (
     <PageFrame width="pane">
       <PageHeader
-        title="Answers from RFPs"
+        title="From RFPs"
         meta={
           waiting || in_library ? (
             <>
@@ -57,7 +57,13 @@ export default async function LibraryInboxPage() {
               <InboxReview candidates={open} decide={decideInboxCandidate} />
             </>
           )}
-          <p className="text-meta text-tertiary">Adding an answer starts it unreviewed. Updating an approved entry sends it back to review.</p>
+          <p className="text-meta text-tertiary">
+            Adding an answer starts it unreviewed. Updating an approved entry sends it back to{" "}
+            <TextLink href="/content/review" className="text-meta">
+              To review
+            </TextLink>
+            , where someone approves the new words.
+          </p>
         </>
       ) : (
         <EmptyState

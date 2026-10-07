@@ -69,7 +69,7 @@ export function OwnerPicker({
             <button
               type="button"
               disabled={pending}
-              onClick={() => submit(suggestion.person_id, `Suggested from the SME map: ${suggestion.subject}`)}
+              onClick={() => submit(suggestion.person_id, `Suggested from the expert map: ${suggestion.subject}`)}
               className="relative after:absolute after:-inset-x-1 after:-inset-y-1.5 after:content-[''] text-link underline-offset-2 hover:underline outline-none focus-visible:focus-ring disabled:opacity-60"
             >
               Make owner

@@ -24,7 +24,7 @@ import { Input } from "@/components/ui/input";
 import { SubmitButton } from "@/components/tsi/submit-button";
 
 /**
- * D-089. People › Sign-in, one cell per person. Nobody signs in until a super admin makes them a
+ * D-089. Settings › Team (audit A5-25: only there), one cell per person. Nobody signs in until a super admin makes them a
  * link here; the cell then says their role, and its menu changes it, signs them out, or turns
  * sign-in off for them. Nothing is emailed: the link is copied and sent by hand, once.
  */
@@ -60,6 +60,8 @@ export function SignInCell({ personId, name, email, account, isSelf, acts }: { p
   const [pending, start] = useTransition();
   const [inviting, setInviting] = useState(false);
   const [confirmOff, setConfirmOff] = useState(false);
+  // Audit A5-33: a picked role waits for a confirm before it applies.
+  const [nextRole, setNextRole] = useState<Role | null>(null);
   const [role, setRoleChoice] = useState<Role>(account?.role ?? "writer");
   const [link, setLink] = useState<string | null>(null);
   const [newEmail, setNewEmail] = useState("");
@@ -107,7 +109,7 @@ export function SignInCell({ personId, name, email, account, isSelf, acts }: { p
           <DropdownMenuContent align="end" className="w-60">
             <DropdownMenuGroup>
               <DropdownMenuLabel>Role</DropdownMenuLabel>
-              <DropdownMenuRadioGroup value={account.role} onValueChange={(v) => v !== account.role && run(acts.setRole, { role: String(v) })}>
+              <DropdownMenuRadioGroup value={account.role} onValueChange={(v) => v !== account.role && setNextRole(v as Role)}>
                 {ROLES.map((r) => (
                   <DropdownMenuRadioItem key={r.value} value={r.value} closeOnClick disabled={pending}>
                     <span className="flex flex-col">
@@ -178,6 +180,26 @@ export function SignInCell({ personId, name, email, account, isSelf, acts }: { p
           )}
         </DialogContent>
       </Dialog>
+
+      <AlertDialog open={nextRole !== null} onOpenChange={(o) => !o && setNextRole(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              Make {name} {nextRole ? (nextRole === "super_admin" ? "a super admin" : `a ${labelOf(nextRole).toLowerCase()}`) : ""}?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {account ? `They're ${account.role === "super_admin" ? "a super admin" : `a ${labelOf(account.role).toLowerCase()}`} now. ` : ""}
+              {nextRole ? `${ROLES.find((r) => r.value === nextRole)?.hint}. ` : ""}It applies on their next page.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep the role</AlertDialogCancel>
+            <Button pending={pending} onClick={() => nextRole && run(acts.setRole, { role: nextRole }, () => setNextRole(null))}>
+              Change role
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <AlertDialog open={confirmOff} onOpenChange={setConfirmOff}>
         <AlertDialogContent>

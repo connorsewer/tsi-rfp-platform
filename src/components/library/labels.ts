@@ -19,7 +19,7 @@ const ORIGIN: Record<string, string> = {
   library_doc: "Library document",
   kb_wiki: "Knowledge base",
   facts_registry: "Facts registry",
-  document_library: "SharePoint documents",
+  document_library: "Added in the app",
   manual: "Written in the app",
   rfp_answer: "Approved RFP answer",
   sme_answer: "Expert answer",
@@ -55,11 +55,13 @@ export const FACET_TITLES: Record<FacetKey, string> = {
   cleanup: "Cleanup",
   lob: "Line of business",
   topic: "Topic",
+  owner: "Owner",
   type: "Type",
   origin: "Origin",
 };
 
-export function facetLabel(key: FacetKey, value: string): string {
+/** `names` reads an owner's person id as their name. */
+export function facetLabel(key: FacetKey, value: string, names?: Record<string, string>): string {
   switch (key) {
     case "shelf":
       return shelfLabel(value);
@@ -71,6 +73,8 @@ export function facetLabel(key: FacetKey, value: string): string {
       return lobLabel(value);
     case "topic":
       return topicLabel(value);
+    case "owner":
+      return value === NONE ? "No owner" : (names?.[value] ?? value);
     case "type":
       return typeLabel(value);
     case "origin":

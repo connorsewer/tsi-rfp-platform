@@ -24,7 +24,7 @@ function jumpToForm(): boolean {
 export function DecideKeys({ hasForm }: { hasForm: boolean }) {
   const [, setEv] = useQueryState("ev");
 
-  usePaletteActs(hasForm ? [{ id: "decide.form", label: "Record pursue decision", shortcut: "D", run: () => void jumpToForm() }] : []);
+  usePaletteActs(hasForm ? [{ id: "decide.form", label: "Record the bid decision", shortcut: "D", run: () => void jumpToForm() }] : []);
 
   const move = (step: 1 | -1) => {
     const list = sections();

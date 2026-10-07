@@ -7,7 +7,9 @@ import { recordBidDecision } from "@/lib/decide/decision";
 import { assignTier } from "@/lib/decide/tier";
 import { createDecideStubGateway, stubPackage } from "@/lib/decide/stub-gateway";
 import { chainStatus } from "./status";
-import { continueChain, latestStepJob, readyToStart, startStep } from "./steps";
+import { continueChain, dismissStep, latestStepJob, readyToStart, retryStep, startStep } from "./steps";
+import { workingWords } from "./status-words";
+import { createExtractStubGateway } from "@/lib/extract/stub-gateway";
 import { markPackageReady } from "@/lib/extract/run";
 
 const DEADLINE = "2026-11-20T17:00:00.000Z";
@@ -125,5 +127,70 @@ describe("the AI chain (D-067)", () => {
     const status = chainStatus(db, rfp_id, "nikki.parker");
     expect(status.failed?.kind).toBe("tier_recommendation");
     expect(status.failed?.message).toMatch(/tier recommendation/i);
+  });
+
+  it("a failure stays on the line until a person retries or dismisses it (A5-08)", async () => {
+    const { db, rfp_id, gateway } = setup();
+    await generateDecisionPackage(db, gateway, rfp_id, "c1");
+    startStep(db, gateway, rfp_id, "tier_recommendation");
+    await settle(db, rfp_id);
+    const failed = latestStepJob(db, rfp_id, "tier_recommendation")!;
+    // A day later it is still there.
+    expect(chainStatus(db, rfp_id, "nikki.parker", new Date(Date.now() + 86_400_000)).failed?.job_id).toBe(failed.job_id);
+
+    // Retry runs it again; it fails again, so the newer failure is the one on the line.
+    expect(retryStep(db, gateway, rfp_id, failed.job_id, "nikki.parker").ok).toBe(true);
+    await settle(db, rfp_id);
+    const again = latestStepJob(db, rfp_id, "tier_recommendation")!;
+    expect(again.job_id).not.toBe(failed.job_id);
+    expect(again.payload).toMatchObject({ actor_id: "nikki.parker", after: "retry" });
+    expect(retryStep(db, gateway, rfp_id, failed.job_id, "nikki.parker").ok).toBe(false);
+
+    expect(dismissStep(db, rfp_id, again.job_id, "nikki.parker").ok).toBe(true);
+    expect(chainStatus(db, rfp_id, "nikki.parker").failed).toBeNull();
+    expect(latestStepJob(db, rfp_id, "tier_recommendation")!.payload).toMatchObject({ dismissed_by: "nikki.parker" });
+  });
+
+  it("drafting runs and answer checks are on the same line (A5-08)", () => {
+    const { db, rfp_id } = setup();
+    const at = new Date().toISOString();
+    db.insert(jobs).values({ kind: "drafting", rfp_id, correlation_id: "d", status: "running", progress: 0.25, progress_message: "3 of 12 drafted", payload: { queued: 12 }, started_at: at, heartbeat_at: at }).run();
+    for (const id of ["a", "b"]) db.insert(jobs).values({ kind: "checks", rfp_id, correlation_id: id, status: "queued", payload: { response_item_id: id } }).run();
+    const status = chainStatus(db, rfp_id, "nikki.parker");
+    expect(status.drafting).toBe("Drafting 12 answers, 3 done");
+    expect(status.checking).toBe(2);
+    expect(workingWords(status)).toBe("Drafting 12 answers, 3 done · Checking 2 answers");
+    // While the AI works, the line doesn't also point at an act.
+    expect(status.waiting).toBeNull();
+  });
+});
+
+describe("Read the RFP again (A5-05)", () => {
+  it("reads the files, fields, requirements and forms again, keeping what a person confirmed", async () => {
+    const { db, rfp_id } = setup();
+    db.update(rfp_opportunities).set({ lifecycle_state: "drafting" }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
+    const item = db
+      .insert(package_items)
+      .values({ rfp_id, source_type: "portal_download", original_filename: "RFP.pdf", normalized_display_name: "RFP", captured_by: "tester", storage_reference: "unused", document_type: "solicitation" })
+      .returning()
+      .get();
+    const text = "[page 1] RFP-2026-77 Describe your platform.\n[page 2] Describe your migration approach.";
+    db.insert(document_chunks).values({ package_item_id: item.package_item_id, rfp_id, ordinal: 0, locator_type: "page", locator_value: "page 1", text, char_count: text.length }).run();
+    // The deadline a person confirmed stays as they confirmed it.
+    db.update(extracted_fields).set({ status: "human_confirmed", human_value: DEADLINE }).where(eq(extracted_fields.rfp_id, rfp_id)).run();
+    const gateway = createExtractStubGateway({ outputs: { "AI-TASK-002": { status: "cannot_complete_safely", failure: { reason_code: "stub", message: "stub" }, result: null } } });
+
+    expect(startStep(db, gateway, rfp_id, "reread", { after: "person", actor_id: "nikki.parker" }).ok).toBe(true);
+    await settle(db, rfp_id);
+    const job = latestStepJob(db, rfp_id, "reread")!;
+    expect(job.status).toBe("succeeded");
+    expect(job.progress_message).toMatch(/^1 field read\. Read again: /);
+    const fields = db.select().from(extracted_fields).where(eq(extracted_fields.rfp_id, rfp_id)).all();
+    expect(fields.find((f) => f.field_name === "submission_deadline")).toMatchObject({ status: "human_confirmed", human_value: DEADLINE });
+    expect(fields.some((f) => f.field_name === "solicitation_number")).toBe(true);
+    const texts = db.select({ t: requirements.requirement_text }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all().map((r) => r.t);
+    expect(texts).toContain("Describe your migration approach.");
+    const [event] = db.select().from(workflow_events).all().filter((e) => e.event_type === "requirements.reread");
+    expect(event).toMatchObject({ actor_id: "nikki.parker" });
   });
 });

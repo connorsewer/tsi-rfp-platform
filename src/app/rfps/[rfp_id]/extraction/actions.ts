@@ -1,28 +1,13 @@
 "use server";
 
-import { acting, writer } from "@/lib/shell/me";
+import { acting } from "@/lib/shell/me";
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
-import { gateway } from "@/lib/ai-gateway/index";
 import { confirmField } from "@/lib/extract/confirm";
-import { startStep } from "@/lib/chain/steps";
 
 export interface ExtractActionResult {
   ok: boolean;
   message: string;
-}
-
-/**
- * Starts metadata -> requirements -> gates and returns at once. The run takes
- * minutes, so it goes on without the request; the `jobs` row carries progress
- * and the page re-reads it every few seconds.
- */
-export async function startExtraction(rfp_id: string): Promise<ExtractActionResult> {
-  const gate = await writer();
-  if (!gate.ok) return gate;
-  const r = startStep(getDb(), gateway, rfp_id, "extraction");
-  revalidatePath(`/rfps/${rfp_id}`, "layout");
-  return { ok: r.ok, message: r.ok ? "Extraction started. It takes about five minutes; the decision package follows on its own." : r.message };
 }
 
 export async function confirmExtractedField(rfp_id: string, formData: FormData): Promise<ExtractActionResult> {

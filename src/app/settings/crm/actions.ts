@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 import { getDb } from "@/lib/domain/db";
-import { acting, writer } from "@/lib/shell/me";
+import { acting, superAdmin, writer } from "@/lib/shell/me";
+import { crmWriteSwitch, setCrmWriteOff } from "@/lib/crm/write-switch";
 import { applyZohoImport, planZohoImport, readZohoExport, type CrmImportPlan } from "@/lib/rfp/zoho-import";
 import { crm } from "@/lib/crm/zoho";
 import { previewCrmSync as planSync, runCrmSync as applySync, summary } from "@/lib/crm/sync";
@@ -105,17 +106,31 @@ export async function previewCrmWrite(): Promise<{ ok: true; plan: CrmWritePlan 
   }
 }
 
-/** D-139. Only from the preview's Write button. Reads the CRM again, so it writes against what the CRM holds now. */
-export async function runCrmWrite(): Promise<{ ok: boolean; message: string }> {
-  const gate = await writer();
+/**
+ * D-139. Only from the preview's Write button. Reads the CRM again, so it writes against what the CRM holds now.
+ * Audit A5-23: starting write-back is a super admin's call, and nothing is written while it is switched off.
+ */
+export async function runCrmWrite(): Promise<{ ok: boolean; message: string; admin?: true }> {
+  const gate = await superAdmin();
   if (!gate.ok) return gate;
   try {
     const db = getDb();
+    const off = crmWriteSwitch(db);
+    if (off.env_off || off.off) return { ok: false, message: "Writing to the CRM is off. Turn it on first." };
     const { rows } = await crm().readRfps();
-    const r = await applyCrmWriteBack(db, crm(), planCrmWriteBack(db, rows), await acting());
+    const r = await applyCrmWriteBack(db, crm(), planCrmWriteBack(db, rows), gate.me.actorId);
     revalidatePath("/settings/crm");
     return { ok: r.failed.length === 0, message: writeSummary(r) };
   } catch (error) {
     return { ok: false, message: plainError(error, "The CRM") };
   }
+}
+
+/** Audit A5-23. A super admin turns CRM write-back off, or back on, in the app. Reading the CRM goes on either way. */
+export async function setCrmWriteAction(off: boolean): Promise<{ ok: boolean; message: string; admin?: true }> {
+  const gate = await superAdmin();
+  if (!gate.ok) return gate;
+  const r = setCrmWriteOff(getDb(), { off, actor_id: gate.me.actorId });
+  if (r.ok) revalidatePath("/settings/crm");
+  return r;
 }

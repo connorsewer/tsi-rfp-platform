@@ -53,7 +53,7 @@ export function FieldsView({
   fields: FieldView[];
   actorId: string;
   confirm: (rfp_id: string, formData: FormData) => Promise<ExtractActionResult>;
-  /** Run extraction and its status, drawn on the server. */
+  /** The read's status, drawn on the server from the stage bar's line (A5-08). */
   toolbar: React.ReactNode;
 }) {
   const zone = useZone();
@@ -122,7 +122,7 @@ export function FieldsView({
       </div>
       {fields.length === 0 ? (
         <div className="min-h-0 flex-1 overflow-auto border-t border-border">
-          <EmptyState variant="panel" className="px-4 @2xl:px-6" title="Nothing extracted yet" body="Extraction runs once the package files are in and read." />
+          <EmptyState variant="panel" className="px-4 @2xl:px-6" title="Nothing read yet" body="The fields are read with the RFP&rsquo;s files, from Files." />
         </div>
       ) : (
         <Table scroll="pane" fixed inset="page" frameClassName="border-t border-border" className="tabular-nums" aria-label="Extracted fields">

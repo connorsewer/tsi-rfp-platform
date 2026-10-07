@@ -147,7 +147,10 @@ export async function changeKindsAction(rfp_id: string, formData: FormData): Pro
   return result;
 }
 
-/** Read the requirements again with the current reader, replacing only rows nobody has worked on. */
+/**
+ * A5-05: "Read the RFP again", on Files and Requirements. The files, fields, requirements and forms are
+ * read again with the current reader, keeping what a person confirmed (requirements as D-168).
+ */
 export async function rereadAction(rfp_id: string): Promise<GateActionResult> {
   const gate = await writer();
   if (!gate.ok) return gate;

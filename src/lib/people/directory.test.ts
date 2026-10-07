@@ -95,7 +95,7 @@ describe("gaps and leavers", () => {
 
     const acts = openActs(db, DEMO_ACTOR_ID, NOW).filter((a) => a.kind === "directory_gaps");
     expect(acts).toHaveLength(1);
-    expect(acts[0]).toMatchObject({ title: "Fill 1 gap in the SME directory", objectLabel: "SME directory · 1 person left", priority: "milestone_delay", formKind: "directory_gaps" });
+    expect(acts[0]).toMatchObject({ title: "Fill 1 gap in the expert directory", objectLabel: "People · 1 person left", priority: "milestone_delay", formKind: "directory_gaps" });
     expect(openActs(db, "someone.else", NOW).some((a) => a.kind === "directory_gaps")).toBe(false);
   });
 });

@@ -157,6 +157,15 @@ describe("recordBidDecision", () => {
     expect(no.new_state).toBe("no_pursue_closed");
   });
 
+  it("records a no-pursue with no decision package; a pursue still needs one (A5-07)", () => {
+    const { db, rfp_id } = setup("analysis_in_progress");
+    expect(() => recordBidDecision(db, { rfp_id, decision: "pursue", decision_source: "standard_owner_decision", decision_owner_id: "nikki.parker", rationale: "Strong fit." })).toThrow(/runs from decision pending/);
+    const no = recordBidDecision(db, { rfp_id, decision: "no_pursue", decision_source: "standard_owner_decision", decision_owner_id: "nikki.parker", rationale: "Services not offered." });
+    expect(no).toMatchObject({ previous_state: "analysis_in_progress", new_state: "no_pursue_closed", override_flag: false });
+    expect(no.bid_decision).toMatchObject({ decision_package_id: null, system_recommendation: "no_pursue" });
+    expect(events(db, rfp_id).find((e) => e.event_type === "bid_decision.recorded")?.metadata).toMatchObject({ without_package: true });
+  });
+
   it("keeps the system recommendation, flags the override, and demands a reason for it", async () => {
     const { db, rfp_id } = await decidable();
     expect(() =>

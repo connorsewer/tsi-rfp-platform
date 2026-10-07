@@ -106,7 +106,7 @@ export default async function AgentsPage() {
   return (
     <PageFrame width="pane">
       <PageHeader
-        title="Settings"
+        title="Agents"
         nav={<SettingsNav />}
         meta={
           <>
@@ -197,7 +197,7 @@ export default async function AgentsPage() {
           <NewKeyForm />
         </SettingsGroup>
 
-        <SettingsGroup id="keys" title="Keys" description="Revoking works at once, even mid-task.">
+        <SettingsGroup id="keys" title="Agent keys" description="Revoking works at once, even mid-task.">
           {keys.length === 0 ? (
             <EmptyState variant="inline" icon={<Bot aria-hidden />} title="No keys yet" body="Make one above for each agent you connect." />
           ) : (

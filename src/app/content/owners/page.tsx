@@ -29,7 +29,7 @@ export default async function SuggestedOwnersPage() {
       {s.groups.length ? (
         <>
           <OwnerSuggestionList groups={s.groups} accept={acceptSuggestedOwners} load={suggestedEntriesFor} />
-          <p className="text-meta text-tertiary">Each match comes from the entry&rsquo;s subject area or its first topic on the SME map, so check a group before you assign it. The owner rechecks each entry and gets its review links. Assigning goes on each entry&rsquo;s record under your name.</p>
+          <p className="text-meta text-tertiary">Each match comes from the entry&rsquo;s subject area or its first topic on the expert map, so check a group before you assign it. The owner rechecks each entry and gets its review links. Assigning goes on each entry&rsquo;s record under your name.</p>
         </>
       ) : (
         // Audit 2 LI-14: with an empty SME map "every entry has an owner" was true only because the map covered nothing.
@@ -38,15 +38,15 @@ export default async function SuggestedOwnersPage() {
           title="No suggestions right now"
           body={
             uncovered.length > 0
-              ? "No topic below has an expert on the list yet, so there is nobody to suggest. Add people to the SME list, or assign an entry on its own page."
-              : "Every entry the SME map covers has an owner. An entry can also be assigned on its own page."
+              ? "No topic below has an expert on the list yet, so there is nobody to suggest. Add people to the expert list, or assign an entry on its own page."
+              : "Every entry the expert map covers has an owner. An entry can also be assigned on its own page."
           }
-          action={uncovered.length > 0 ? <TextLink href="/settings/people">Open the SME list</TextLink> : <TextLink href="/content">Open the Library</TextLink>}
+          action={uncovered.length > 0 ? <TextLink href="/settings/people">Open the expert list</TextLink> : <TextLink href="/content">Open the Library</TextLink>}
         />
       )}
       {(uncovered.length > 0 || s.no_topic > 0) && (
         <section className="flex flex-col gap-2">
-          <SectionHeading as="h2" title="Not on the SME map" meta={s.no_topic > 0 ? `${countGrouped(s.no_topic, "entry", "entries")} with no topic yet` : undefined} />
+          <SectionHeading as="h2" title="Not on the expert map" meta={s.no_topic > 0 ? `${countGrouped(s.no_topic, "entry", "entries")} with no topic yet` : undefined} />
           {uncovered.length > 0 && (
             <>
               <ul className="flex flex-wrap gap-x-4 gap-y-1 text-table">
@@ -59,7 +59,7 @@ export default async function SuggestedOwnersPage() {
                   </li>
                 ))}
               </ul>
-              <p className="text-meta text-tertiary">Add someone for these topics to the SME list to get suggestions for them.</p>
+              <p className="text-meta text-tertiary">Add someone for these topics to the expert list to get suggestions for them.</p>
             </>
           )}
         </section>
