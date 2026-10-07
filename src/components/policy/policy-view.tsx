@@ -175,6 +175,8 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
                           <TableCell top className="tabular-nums">
                             {r.value}
                             {r.proposed && <span className="block text-meta text-muted-foreground">Proposed {r.proposed}</span>}
+                            {/* Audit A5-24: a value waiting on approval shows Approve and Change without opening the row. */}
+                            {edit && !r.approved && <PolicyDecision row={r} acts={edit} />}
                           </TableCell>
                           <TableCell top hide="2xl">
                             {allPending ? (
@@ -206,7 +208,7 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
                                     {r.path}
                                   </span>
                                 </p>
-                                {edit && <PolicyDecision row={r} acts={edit} />}
+                                {edit && r.approved && <PolicyDecision row={r} acts={edit} />}
                               </div>
                           </TableFullRow>
                         )}

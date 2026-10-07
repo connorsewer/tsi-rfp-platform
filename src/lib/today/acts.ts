@@ -40,6 +40,7 @@ import { documentsToRenew } from "@/lib/library/artifact-match";
 import { directoryGaps, leaversWithWork } from "@/lib/people/directory";
 import { rechecksDue } from "@/lib/library/review-cadence";
 import { sourceChanges } from "@/lib/library/source-changes";
+import { inboxCount } from "@/lib/library/inbox";
 import { VERDICT_WORDS, verdictsToConfirm } from "@/lib/library/expert-verdicts";
 import { policy } from "@/config/policy";
 import { GATE_BATCH_PREFIX } from "@/lib/extract/gates";
@@ -863,6 +864,27 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
   // library_review: the custodian gets the top-100 target; anyone else, the items they own.
   const libraryAct = libraryReview(db, viewer);
   if (libraryAct) drafts.push(libraryAct);
+
+  // Audit A5-21: the library's keeper gets one act while Library › From RFPs holds suggestions.
+  const fromRfps = viewer.keeper ? inboxCount(db, now) : 0;
+  if (fromRfps > 0) {
+    drafts.push({
+      id: "library_review:from_rfps",
+      kind: "library_review",
+      title: `Review ${count(fromRfps, "library suggestion")} from RFPs`,
+      objectLabel: "Library · From RFPs",
+      rfpId: null,
+      rfpName: null,
+      dueAt: null,
+      dueLabel: null,
+      group: "anytime",
+      evidenceSummary: "Approved answers, expert replies and repeated edits from RFPs, offered to the library. Approve or reject each one; nothing enters the library on its own.",
+      href: "/content/inbox",
+      stage: "Library › From RFPs",
+      formKind: "link",
+      priority: "content",
+    });
+  }
 
   // recheck_library (D-023): approved answers due for their periodic recheck, in one act.
   const recheck = recheckLibrary(db, viewer, now);

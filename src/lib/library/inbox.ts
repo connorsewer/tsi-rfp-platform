@@ -458,7 +458,7 @@ export type InboxDecision = { as: "new" } | { as: "update" } | { as: "dismiss"; 
 export function decideCandidate(
   db: Db,
   input: { candidate_id: string; decision: InboxDecision; actor_id: string; text?: string; title?: string },
-): { ok: true; message: string; content_item_id?: string } | { ok: false; message: string } {
+): { ok: true; message: string; content_item_id?: string; demoted?: boolean } | { ok: false; message: string } {
   const c = libraryInbox(db).open.find((x) => x.id === input.candidate_id);
   if (!c) return { ok: false, message: "That answer was already decided, or it is no longer approved." };
   const [type, source_id] = c.id.split(":");
@@ -483,7 +483,7 @@ export function decideCandidate(
         metadata: { candidate: c.id, kind: c.kind, match: c.match?.content_item_id ?? null },
       })
       .run();
-    return { ok: true, message: "Dismissed. The library is unchanged." };
+    return { ok: true, message: "Rejected. The library is unchanged." };
   }
 
   const body = (input.text ?? c.text).trim();
@@ -507,8 +507,9 @@ export function decideCandidate(
     if (!r.ok) return r;
     return {
       ok: true,
-      message: `Saved as version ${r.version} of "${r.item.title}".${r.demoted ? " It goes back to review, since nobody has approved these words in the library yet." : ""}`,
+      message: `Saved as version ${r.version} of "${r.item.title}".${r.demoted ? " It's back in To review until someone approves these words." : ""}`,
       content_item_id: r.item.content_item_id,
+      demoted: r.demoted,
     };
   }
 

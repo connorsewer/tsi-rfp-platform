@@ -7,7 +7,10 @@ import { getDb } from "@/lib/domain/db";
 import { rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { CrmImportForm } from "./crm-import-form";
 import { CrmSyncForm } from "./crm-sync-form";
-import { CrmWriteForm } from "./crm-write-form";
+import { CrmWriteForm, CrmWriteSwitch } from "./crm-write-form";
+import { crmWriteSwitch } from "@/lib/crm/write-switch";
+import { signInOn } from "@/lib/shell/actor";
+import { me } from "@/lib/shell/me";
 import { crm } from "@/lib/crm/zoho";
 import { crmSyncStarted, lastCrmSync } from "@/lib/crm/sync";
 import { crmWriteStarted } from "@/lib/crm/write-back";
@@ -41,6 +44,11 @@ export default async function CrmSettingsPage() {
   const started = connected && crmSyncStarted(db);
   const writing = started && crmWriteStarted(db);
   const auto = lastCrmSync();
+  // Audit A5-23: write-back has an off switch here, a super admin's; the page says plainly whether it is on.
+  const sw = crmWriteSwitch(db);
+  const off = sw.env_off || sw.off;
+  const admin = !signInOn() || (await me()).role === "super_admin";
+  const writeState = sw.env_off ? "Writing to the CRM is off on this server" : !writing ? "Writing to the CRM hasn't started" : sw.off ? "Writing to the CRM is off" : "Writing to the CRM is on";
   const run = last?.metadata as { created?: number; updated?: number; unchanged?: number; skipped?: number; people_added?: number; rows?: number } | null | undefined;
 
   return (
@@ -48,7 +56,7 @@ export default async function CrmSettingsPage() {
       <PageHeader
         title="CRM"
         nav={<SettingsNav />}
-        meta={linked > 0 ? `${linked.toLocaleString()} RFPs linked to the CRM${last ? ` · last import ${monthDayTime(last.event_at)}` : ""}` : "No CRM records yet"}
+        meta={`${linked > 0 ? `${linked.toLocaleString()} RFPs linked to the CRM${last ? ` · last import ${monthDayTime(last.event_at)}` : ""}` : "No CRM records yet"} · ${writeState}`}
       />
       <div>
         {connected && (
@@ -76,13 +84,18 @@ export default async function CrmSettingsPage() {
             id="write"
             title="Write to the CRM"
             description={
-              writing
-                ? "Each sync also writes what the app owns: the stage, the outcome a person recorded, the submission date and the bid's dates. A field changed in the CRM since the app wrote it is held."
-                : "The app can write what it owns to the CRM: the stage, the outcome a person recorded, the submission date and the bid's dates. See it field by field first; after the first write each sync keeps them in step."
+              sw.env_off
+                ? "Off on this server: the Railway variable CRM_WRITE=off stops every write, whatever this page says. The sync still reads the CRM."
+                : writing && sw.off
+                  ? "Off. The sync still reads the CRM every five minutes but writes nothing until a super admin turns writing back on."
+                  : writing
+                    ? "On. Each sync also writes what the app owns: the stage, the outcome a person recorded, the submission date and the bid's dates. A field changed in the CRM since the app wrote it is held."
+                    : "The app can write what it owns to the CRM: the stage, the outcome a person recorded, the submission date and the bid's dates. See it field by field first; a super admin's first write starts it, and after that each sync keeps them in step."
             }
           >
             <div className="grid max-w-2xl gap-3">
-              <CrmWriteForm started={writing} />
+              {writing && admin && !sw.env_off && <CrmWriteSwitch off={sw.off} />}
+              <CrmWriteForm started={writing} canWrite={admin} off={off} />
             </div>
           </SettingsGroup>
         )}

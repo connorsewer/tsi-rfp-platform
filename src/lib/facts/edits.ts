@@ -177,6 +177,8 @@ export interface FactEditResult {
   ok: boolean;
   message: string;
   content_item_id?: string;
+  /** Some approved answer went back to To review (audit A5-21). */
+  demoted?: boolean;
 }
 
 /** A person's decision on the edits in `ids`: each accepted edit writes its entry's next version. */
@@ -202,7 +204,7 @@ export function decideFactEdits(db: Db, input: { ids: string[]; decision: FactEd
         })
         .run();
     }
-    return { ok: true, message: picked.length === 1 ? "Dismissed. The answer is unchanged." : `Dismissed ${picked.length}. The answers are unchanged.` };
+    return { ok: true, message: picked.length === 1 ? "Rejected. The answer is unchanged." : `Rejected ${picked.length}. The answers are unchanged.` };
   }
 
   let saved = 0;
@@ -231,7 +233,7 @@ export function decideFactEdits(db: Db, input: { ids: string[]; decision: FactEd
   }
   if (!saved) return { ok: false, message: failed.length ? `Nothing saved. "${failed[0]}" changed since this was read; reload and try again.` : "Nothing saved." };
   const what = saved === 1 ? "Updated 1 answer" : `Updated ${saved} answers`;
-  const back = !demoted ? "" : demoted === saved ? ` ${saved === 1 ? "It goes" : "They go"} back to review.` : ` ${demoted} ${demoted === 1 ? "goes" : "go"} back to review.`;
+  const back = !demoted ? "" : demoted === saved ? ` ${saved === 1 ? "It goes" : "They go"} back to To review.` : ` ${demoted} ${demoted === 1 ? "goes" : "go"} back to To review.`;
   const skipped = failed.length ? ` ${failed.length} changed since this was read and ${failed.length === 1 ? "was" : "were"} left alone.` : "";
-  return { ok: true, message: `${what}.${back}${skipped}`, content_item_id: saved === 1 ? last : undefined };
+  return { ok: true, message: `${what}.${back}${skipped}`, content_item_id: saved === 1 ? last : undefined, demoted: demoted > 0 };
 }

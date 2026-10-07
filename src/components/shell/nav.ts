@@ -25,7 +25,8 @@ export const NAV_GROUPS: Array<{ label: string | null; items: NavItem[] }> = [
       { href: "/today", label: "Today", icon: ListChecks, count: "today", mine: true },
       { href: "/rfps", label: "RFPs", icon: Layers, count: "rfps" },
       { href: "/intake", label: "Intake", icon: Inbox, count: "intake" },
-      { href: "/content", label: "Library", icon: BookOpen, match: (p) => p.startsWith("/content") },
+      // Audit A5-21: the count is what waits under Library › From RFPs, as Intake counts its own.
+      { href: "/content", label: "Library", icon: BookOpen, count: "inbox", match: (p) => p.startsWith("/content") },
       { href: "/people", label: "People", icon: Users },
       { href: "/insights", label: "Insights", icon: ChartColumn },
       {
@@ -42,7 +43,7 @@ export const NAV_GROUPS: Array<{ label: string | null; items: NavItem[] }> = [
 /** Library pages the palette can open by name, now that they are tabs rather than rail items. */
 export const LIBRARY_PAGES: Array<{ href: string; label: string }> = [
   { href: "/content/review", label: "Library review queue" },
-  { href: "/content/inbox", label: "Library answers from RFPs" },
+  { href: "/content/inbox", label: "Library › From RFPs" },
   { href: "/content/search", label: "Draft an answer from the library" },
 ];
 

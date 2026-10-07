@@ -9,9 +9,9 @@ import { Button } from "@/components/ui/button";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
 import type { FactEdit, FactEditGroup } from "@/lib/facts/edits";
-import { DismissWhy } from "./inbox-review";
+import { DismissWhy, decidedToast } from "./inbox-review";
 
-type Decide = (input: { ids: string[]; as: "accept" | "dismiss"; note?: string }) => Promise<{ ok: boolean; message: string; id?: string }>;
+type Decide = (input: { ids: string[]; as: "accept" | "dismiss"; note?: string }) => Promise<{ ok: boolean; message: string; id?: string; demoted?: boolean }>;
 
 const DISMISS_REASONS = ["It's about a client, not TSI", "The answer is right as it is"] as const;
 
@@ -35,11 +35,11 @@ function Row({ e, pending, busy, act }: { e: FactEdit; pending: boolean; busy: s
       <Diff parts={e.parts} />
       <div className="flex flex-wrap items-center gap-2">
         <Button size="sm" variant="outline" disabled={pending && !on(`accept:${e.id}`)} pending={on(`accept:${e.id}`)} onClick={() => act([e.id], "accept", `accept:${e.id}`)}>
-          Update
+          Approve
         </Button>
         {!dismissing && (
           <Button size="sm" variant="ghost" disabled={pending} onClick={() => setDismissing(true)}>
-            Dismiss
+            Reject
           </Button>
         )}
       </div>
@@ -65,7 +65,7 @@ function Group({ g, decide, onDone }: { g: FactEditGroup; decide: Decide; onDone
     start(async () => {
       const r = await decide({ ids, as, ...(note ? { note } : {}) });
       if (r.ok) {
-        toast(r.message, r.id ? { action: { label: "Open", onClick: () => router.push(`/content/${r.id}`) } } : undefined);
+        decidedToast(r, (href) => router.push(href));
         onDone(ids);
       } else toast.error(r.message);
       router.refresh();
@@ -87,7 +87,7 @@ function Group({ g, decide, onDone }: { g: FactEditGroup; decide: Decide; onDone
         </p>
         {n > 1 && (
           <Button size="sm" variant="outline" disabled={pending && busy !== "all"} pending={pending && busy === "all"} onClick={() => act(g.edits.map((e) => e.id), "accept", "all")}>
-            Update all {n}
+            Approve all {n}
           </Button>
         )}
       </div>

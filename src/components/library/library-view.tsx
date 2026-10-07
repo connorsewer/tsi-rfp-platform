@@ -38,6 +38,7 @@ const PARAMS = {
   cleanup: list,
   lob: list,
   topic: list,
+  owner: list,
   type: list,
   origin: list,
   queue: parseAsStringLiteral(QUEUES),
@@ -137,8 +138,8 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
 
   // ---------------------------------------------------------------- filter, count, sort
   const filters: LibraryFilters = useMemo(
-    () => ({ shelf: p.shelf, trust: p.trust, cleanup: p.cleanup, lob: p.lob, topic: p.topic, type: p.type, origin: p.origin, queue: p.queue, all: p.all === "1" }),
-    [p.shelf, p.trust, p.cleanup, p.lob, p.topic, p.type, p.origin, p.queue, p.all],
+    () => ({ shelf: p.shelf, trust: p.trust, cleanup: p.cleanup, lob: p.lob, topic: p.topic, owner: p.owner, type: p.type, origin: p.origin, queue: p.queue, all: p.all === "1" }),
+    [p.shelf, p.trust, p.cleanup, p.lob, p.topic, p.owner, p.type, p.origin, p.queue, p.all],
   );
   const hitMap = useMemo(() => (search && p.q ? new Map(search.hits.map((h) => [h.id, h])) : null), [search, p.q]);
   const [more, setMore] = useState<{ q: string; map: Record<string, string> }>({ q: "", map: {} });
@@ -178,7 +179,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
   const words = useMemo(() => (p.q ? p.q.split(/\s+/).filter((w) => w.length > 1) : []), [p.q]);
 
   const anyFilter = FACET_KEYS.some((k) => filters[k]?.length) || !!p.queue;
-  const clearFilters = () => void setP({ shelf: null, trust: null, cleanup: null, lob: null, topic: null, type: null, origin: null, queue: null });
+  const clearFilters = () => void setP({ shelf: null, trust: null, cleanup: null, lob: null, topic: null, owner: null, type: null, origin: null, queue: null });
   const toggleFacet = (k: FacetKey, v: string) => {
     const cur = p[k];
     void setP({ [k]: cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v] });
@@ -389,7 +390,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
         </div>
       ) : (
         <div className="grid flex-1 border-t border-border @2xl/library:grid-cols-[184px_minmax(0,1fr)]">
-          <FacetColumn counts={counts} selected={filters} onToggle={toggleFacet} onClear={(k) => void setP({ [k]: null })} />
+          <FacetColumn counts={counts} names={roster} selected={filters} onToggle={toggleFacet} onClear={(k) => void setP({ [k]: null })} />
           <div className="@container min-w-0 @2xl/library:border-l @2xl/library:border-border">
             {picked.size > 0 ? (
               <div role="toolbar" aria-label="Change the picked entries" className="flex h-11 items-center gap-2 border-b border-border bg-selection/40 px-3 text-table">
@@ -477,7 +478,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
                 </button>
               )}
               <span className="ml-auto" />
-              <FacetSheet counts={counts} selected={filters} onToggle={toggleFacet} onClear={(k) => void setP({ [k]: null })} shown={view.length} />
+              <FacetSheet counts={counts} names={roster} selected={filters} onToggle={toggleFacet} onClear={(k) => void setP({ [k]: null })} shown={view.length} />
               <SortMenu value={sort} searching={!!hitMap} onChange={(v) => void setP({ sort: v === (hitMap ? "match" : baseSort) ? null : v })} />
               <ColumnsMenu shown={p.cols} onToggle={toggleColumn} />
               <Button variant="ghost" size="sm" onClick={() => setReplacing(true)} disabled={view.length === 0} aria-label="Find and replace" className="@max-xl:px-1.5">

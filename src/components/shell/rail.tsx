@@ -69,7 +69,7 @@ export function Rail({ counts, actorName, account, collapsed, density, onToggleC
               {group.items.map((item) => {
                 const active = isActive(item, pathname, search);
                 const count = item.count ? counts[item.count] : undefined;
-                const showCount = count !== undefined && (count > 0 || item.count === "review" || item.count === "inbox");
+                const showCount = count !== undefined && (count > 0 || item.count === "review");
                 const Icon = item.icon;
                 const link = (
                   <Link

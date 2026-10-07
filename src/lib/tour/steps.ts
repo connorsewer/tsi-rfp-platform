@@ -164,7 +164,7 @@ const ADMIN: TourStep[] = [
   {
     path: "/settings",
     title: "The team",
-    body: "Whether each person signs in as themselves, and what each role can change. With sign-in on, you invite people from People and see how far each has got with getting started.",
+    body: "Whether each person signs in as themselves, and what each role can change. With sign-in on, you invite people right here and set their roles; People shows how far each has got with getting started.",
     anchor: "main h1",
   },
   {

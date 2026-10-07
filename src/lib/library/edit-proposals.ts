@@ -382,7 +382,7 @@ export type EditProposalDecision = { as: "accept" } | { as: "dismiss"; note?: st
 export function decideEditProposal(
   db: Db,
   input: { proposal_id: string; decision: EditProposalDecision; actor_id: string; now?: Date },
-): { ok: true; message: string; content_item_id?: string } | { ok: false; message: string } {
+): { ok: true; message: string; content_item_id?: string; demoted?: boolean } | { ok: false; message: string } {
   const p = editProposals(db, input.now).proposals.find((x) => x.id === input.proposal_id);
   if (!p) return { ok: false, message: "That edit was already decided, or the entry no longer reads that way." };
   const summary = proposalSummary(p).replace(/^C/, "c");
@@ -401,7 +401,7 @@ export function decideEditProposal(
         metadata: { candidate: p.id, kind: "edit_group", from: p.from, to: p.to, answers: p.answers, rfps: p.rfps },
       })
       .run();
-    return { ok: true, message: "Dismissed. The entry is unchanged." };
+    return { ok: true, message: "Rejected. The entry is unchanged." };
   }
 
   const item = db.select().from(content_items).where(eq(content_items.content_item_id, p.content_item_id)).get();
@@ -418,7 +418,8 @@ export function decideEditProposal(
   if (!r.ok) return r;
   return {
     ok: true,
-    message: `Saved as version ${r.version} of "${r.item.title}".${r.demoted ? " It goes back to review, since nobody has approved these words in the library yet." : ""}`,
+    message: `Saved as version ${r.version} of "${r.item.title}".${r.demoted ? " It's back in To review until someone approves these words." : ""}`,
+    demoted: r.demoted,
     content_item_id: r.item.content_item_id,
   };
 }

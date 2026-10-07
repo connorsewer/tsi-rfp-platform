@@ -12,8 +12,7 @@ import { getDb } from "@/lib/domain/db";
 import { rfpBrief } from "@/lib/rfp/brief";
 import { rfpFrameForPage } from "@/lib/rfp/frame";
 import { me, myActs, myViewer, seesSuperAdminEdits } from "@/lib/shell/me";
-import { DeleteRecord } from "@/components/shell/delete-record";
-import { deleteRfpAction } from "@/app/work/delete-actions";
+import { signInOn } from "@/lib/shell/actor";
 import { rfpDeletePreview } from "@/lib/rfp/delete";
 
 export const dynamic = "force-dynamic";
@@ -35,27 +34,21 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
   const stopAct = status.failed && signed.role !== "viewer" ? { retry: retryStepAction.bind(null, rfp_id, status.failed.job_id), dismiss: dismissStepAction.bind(null, rfp_id, status.failed.job_id) } : undefined;
   // D-145: only a super admin is offered Delete.
   const deletable = (await seesSuperAdminEdits()) ? rfpDeletePreview(db, rfp_id) : null;
-  const remove = deletable && (
-    <DeleteRecord
-      what="RFP"
-      name={deletable.rfp_name}
-      goes={deletable.goes.map((g) => (g.label.startsWith("link") ? "Its link to the CRM record (the record stays in the CRM)" : `${g.count.toLocaleString()} ${g.label}`))}
-      stays="Kept: the AI spend it used, any library entries filed from its answers, and the Intake notice it came from. Nothing is sent to the CRM."
-      id={rfp_id}
-      idField="rfp_id"
-      act={deleteRfpAction}
-      after="/rfps"
-      blocked={deletable.blocked}
-      className="text-muted-foreground sm:mr-auto"
-    />
-  );
+  const remove = deletable && {
+    name: deletable.rfp_name,
+    goes: deletable.goes.map((g) => (g.label.startsWith("link") ? "Its link to the CRM record (the record stays in the CRM)" : `${g.count.toLocaleString()} ${g.label}`)),
+    stays: "Kept: the AI spend it used, any library entries filed from its answers, and the Intake notice it came from. Nothing is sent to the CRM.",
+    blocked: deletable.blocked ?? null,
+  };
+  // Audit A5-15: RFP details, Close and Reopen are super-admin acts (D-111); with sign-in off the admin password covers them.
+  const canEdit = !signInOn() || signed.role === "super_admin";
 
   return (
     // P5 (audit U3-07): on phones the whole frame scrolls, so the header scrolls away and the stage bar sticks.
     // Split-pane pages (data-page-bleed) keep their own scrolling, header fixed, as on wider screens.
     <div data-bleed className="flex h-full min-h-0 flex-col @max-xl:not-has-[[data-page-bleed]]:overflow-y-auto">
       <div className="shrink-0 bg-surface">
-        <RfpHeader frame={frame} actorId={signed.actorId} remove={remove} closeState={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? (handClose(db, rfp_id) ? "by_hand" : "outcome") : "open"} duplicates={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? [] : duplicateCandidates(db, rfp_id)} theRfp={<RfpDrawer rfpId={rfp_id} brief={rfpBrief(db, rfp_id, acts)} read={packageRead(status)} />} />
+        <RfpHeader frame={frame} actorId={signed.actorId} remove={remove} canEdit={canEdit} closeState={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? (handClose(db, rfp_id) ? "by_hand" : "outcome") : "open"} duplicates={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? [] : duplicateCandidates(db, rfp_id)} theRfp={<RfpDrawer rfpId={rfp_id} brief={rfpBrief(db, rfp_id, acts)} read={packageRead(status)} />} />
       </div>
       <div className="sticky top-0 z-20 shrink-0 bg-surface">
         <StageBar rfpId={rfp_id} facts={frame.facts} counts={frame.counts} status={<ChainLine status={status} act={stopAct} />} />

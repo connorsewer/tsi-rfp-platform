@@ -12,17 +12,14 @@ import { getDb } from "@/lib/domain/db";
 import { directoryView, isAway } from "@/lib/people/directory";
 import { setPersonAway } from "@/app/today/directory-actions";
 import { teamZone } from "@/lib/time/zone";
-import { SignInCell } from "@/components/people/sign-in-cell";
-import { accountsByPerson } from "@/lib/auth/accounts";
+import { ROLE_LABEL, accountsByPerson } from "@/lib/auth/accounts";
 import { signInOn } from "@/lib/shell/actor";
 import { me } from "@/lib/shell/me";
-import { inviteAction, setRoleAction, signOutEverywhereAction, turnOffAction } from "./account-actions";
 import { addPersonFile, createSubjectArea, removeArea, renameArea, savePerson, setAreaCover, setPersonLeft } from "./actions";
 import { filesByPerson } from "@/lib/people/files";
+import { areaEntries } from "@/lib/library/owner";
 import { onboardingProgress } from "@/lib/tour/checklist";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
-
-const SIGN_IN_ACTS = { invite: inviteAction, setRole: setRoleAction, signOutEverywhere: signOutEverywhereAction, turnOff: turnOffAction };
 
 export const metadata = { title: "People · Settings · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -47,6 +44,14 @@ function StartedCell({ progress }: { progress: { done: number; of: number; left:
   );
 }
 
+/** What People's Sign-in column says: the role and state, or that they can be invited on Team. */
+function signInText(a: { role: keyof typeof ROLE_LABEL; state: string } | undefined): string {
+  if (!a || a.state === "off") return "Not invited";
+  if (a.state === "invited") return `${ROLE_LABEL[a.role]} · invited`;
+  if (a.state === "expired") return `${ROLE_LABEL[a.role]} · link ran out`;
+  return ROLE_LABEL[a.role];
+}
+
 const todayIso = () => new Date().toLocaleDateString("en-CA", { timeZone: teamZone() });
 
 /**
@@ -60,6 +65,8 @@ export default async function PeoplePage() {
   const db = getDb();
   const { areas, people, domains } = directoryView(db);
   const files = filesByPerson(db, people);
+  // Audit A5-20: what a new owner of each area could take over in the Library.
+  const entriesOf = areaEntries(db);
   // D-089. Who can sign in, and as what: shown once sign-in is on, to super admins.
   const signed = await me();
   const accounts = signInOn() && signed.role === "super_admin" ? accountsByPerson(db) : null;
@@ -178,6 +185,7 @@ export default async function PeoplePage() {
                                 away={!!c && isAway(c, today)}
                                 people={picks}
                                 act={setAreaCover}
+                                entries={role === "primary" ? entriesOf.of(a.domain, c?.person_id ?? null).length : 0}
                               />
                             ) : (
                               <span className="block truncate" title={c ? [c.title, c.phone, c.email].filter(Boolean).join(" · ") || undefined : undefined}>
@@ -257,10 +265,13 @@ export default async function PeoplePage() {
                 <TableCell hide="2xl" numeric>{p.backs || <span className="text-tertiary">0</span>}</TableCell>
                 {accounts && (
                   <TableCell hide="2xl" className="max-w-0 py-1 text-right">
+                    {/* Audit A5-25: sign-in is managed on Settings › Team only; this says where each person stands and goes there. */}
                     {p.left && !accounts.get(p.person_id) ? (
                       <span className="text-tertiary">—</span>
                     ) : (
-                      <SignInCell personId={p.person_id} name={p.name} email={p.email} account={accounts.get(p.person_id) ?? null} isSelf={p.person_id === signed.personId} acts={SIGN_IN_ACTS} />
+                      <TextLink href="/settings#sign-in" className="text-muted-foreground">
+                        {signInText(accounts.get(p.person_id))}
+                      </TextLink>
                     )}
                   </TableCell>
                 )}

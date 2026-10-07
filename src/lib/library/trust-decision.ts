@@ -34,6 +34,15 @@ export const TRUST_CHOICE_SPEC: Record<TrustChoice, TrustChoiceSpec> = {
   reject: { to: "rejected", label: "Reject", act: "Reject entry", past: "Rejected", needs: "note", hint: "Say why it can't be used." },
 };
 
+/** Retiring keeps an entry on the record and out of search and drafting. Bulk and the entry's own page offer it (audit A5-19). */
+export const RETIRE_SPEC: TrustChoiceSpec = { to: "archived", label: "Retire", act: "Retire entry", past: "Retired", needs: "note", hint: "Kept on the record, never searched or drafted from." };
+
+/** The entry page's choices: the five above, with Retire before Reject. */
+export const ENTRY_CHOICES = ["approve_trusted", "approve_conditions", "return_review", "reference_only", "archive", "reject"] as const;
+export type EntryChoice = (typeof ENTRY_CHOICES)[number];
+export const entryChoiceSpec = (c: EntryChoice): TrustChoiceSpec => (c === "archive" ? RETIRE_SPEC : TRUST_CHOICE_SPEC[c]);
+export const isEntryChoice = (value: string): value is EntryChoice => (ENTRY_CHOICES as readonly string[]).includes(value);
+
 export const APPROVALS = new Set<string>(["approve_trusted", "approve_conditions"]);
 /** The refusal when an approval over flags has no note; the forms show the same words. */
 export const APPROVE_OVER_FLAGS = "This entry makes a claim that is blocked or a figure the facts list disagrees with. Say why you're approving it anyway.";

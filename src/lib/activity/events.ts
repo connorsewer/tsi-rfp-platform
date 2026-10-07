@@ -95,6 +95,7 @@ const EVENT_LABEL: Record<string, string> = {
   "crm.record_linked": "Linked to a CRM record",
   "crm.match_suggested": "Asked whether a CRM record is this RFP",
   "crm.match_decided": "Said whether a CRM record is this RFP",
+  "crm.write_switched": "Writing to the CRM turned on or off",
   "content.import_completed": "Library imported",
   "content.trust_status_changed": "Library trust changed",
   "content.owner_assigned": "Library owner assigned",

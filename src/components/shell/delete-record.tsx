@@ -28,6 +28,8 @@ export function DeleteRecord({
   after,
   blocked,
   className,
+  open: shown,
+  onOpenChange,
 }: {
   /** "RFP" or "library entry". */
   what: string;
@@ -43,27 +45,42 @@ export function DeleteRecord({
   after: string;
   blocked?: string | null;
   className?: string;
+  /** Opened from elsewhere, such as a More menu (audit A5-15): no button of its own. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const [own, setOwn] = useState(false);
+  const controlled = shown !== undefined;
+  const open = controlled ? shown : own;
   const [typed, setTyped] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
   const ready = typed.trim().toLowerCase() === "delete";
+  const setOpen = (next: boolean) => {
+    if (!next) {
+      setTyped("");
+      setError(null);
+    }
+    if (controlled) onOpenChange?.(next);
+    else setOwn(next);
+  };
   return (
     <>
-      <Button
-        type="button"
-        variant="ghost"
-        className={className ?? "text-muted-foreground"}
-        onClick={() => {
-          setTyped("");
-          setError(null);
-          setOpen(true);
-        }}
-      >
-        Delete {what}
-      </Button>
+      {!controlled && (
+        <Button
+          type="button"
+          variant="ghost"
+          className={className ?? "text-muted-foreground"}
+          onClick={() => {
+            setTyped("");
+            setError(null);
+            setOpen(true);
+          }}
+        >
+          Delete {what}
+        </Button>
+      )}
       <AlertDialog open={open} onOpenChange={setOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>

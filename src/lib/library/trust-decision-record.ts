@@ -3,7 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { content_items } from "@/lib/domain/schema";
 import { promoteContentItem } from "@/lib/domain/trust";
 import { beforeApprove } from "./before-approve";
-import { APPROVALS, APPROVE_OVER_FLAGS, CONDITIONS_PREFIX, TRUST_CHOICE_SPEC, isTrustChoice, type TrustStatus } from "./trust-decision";
+import { APPROVALS, APPROVE_OVER_FLAGS, CONDITIONS_PREFIX, entryChoiceSpec, isEntryChoice, type TrustStatus } from "./trust-decision";
 
 export interface TrustDecisionInput {
   content_item_id: string;
@@ -24,8 +24,8 @@ export type TrustDecisionResult =
 export function recordTrustDecisionCore(db: Db, input: TrustDecisionInput): TrustDecisionResult {
   const actor = input.actor_id?.trim() ?? "";
   if (!actor) return { ok: false, message: "A named person records trust decisions. No actor was given." };
-  if (!isTrustChoice(input.choice)) return { ok: false, message: "Pick a decision." };
-  const spec = TRUST_CHOICE_SPEC[input.choice];
+  if (!isEntryChoice(input.choice)) return { ok: false, message: "Pick a decision." };
+  const spec = entryChoiceSpec(input.choice);
   const note = input.note?.trim() ?? "";
   const conditions = input.conditions?.trim() ?? "";
   if (spec.needs === "note" && !note) return { ok: false, message: `${spec.label} needs a note. ${spec.hint}` };

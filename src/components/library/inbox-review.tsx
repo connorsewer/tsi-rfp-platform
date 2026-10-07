@@ -15,7 +15,16 @@ import { RichTextEditor } from "@/components/tsi/rich-text-editor";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import type { InboxCandidate } from "@/lib/library/inbox";
 
-type Decide = (input: { candidate_id: string; as: "new" | "update" | "dismiss"; text?: string; title?: string; note?: string }) => Promise<{ ok: boolean; message: string; id?: string }>;
+type Decide = (input: { candidate_id: string; as: "new" | "update" | "dismiss"; text?: string; title?: string; note?: string }) => Promise<{ ok: boolean; message: string; id?: string; demoted?: boolean }>;
+
+/**
+ * The toast after a From RFPs decision. Audit A5-21: when an approved entry went back to review,
+ * it says so and opens that entry in To review, the next step; otherwise it opens the entry.
+ */
+export function decidedToast(r: { message: string; id?: string; demoted?: boolean }, push: (href: string) => void) {
+  if (r.demoted && r.id) return void toast(r.message, { action: { label: "Open in To review", onClick: () => push(`/content/review?id=${r.id}`) } });
+  toast(r.message, r.id ? { action: { label: "Open", onClick: () => push(`/content/${r.id}`) } } : undefined);
+}
 
 /** Audit L-19: why an answer stays out, in one click. The reason is kept with the dismissal. */
 const DISMISS_REASONS = ["Written for this client only", "Already in the library", "Not worth reusing"] as const;
@@ -48,7 +57,7 @@ function Candidate({ c, decide, onDone }: { c: InboxCandidate; decide: Decide; o
       const edited = editing ? { text, title: as === "new" ? title : undefined } : {};
       const r = await decide({ candidate_id: c.id, as, ...edited, ...(note ? { note } : {}) });
       if (r.ok) {
-        toast(r.message, r.id ? { action: { label: "Open", onClick: () => router.push(`/content/${r.id}`) } } : undefined);
+        decidedToast(r, (href) => router.push(href));
         // The card leaves with the toast, not a beat later when the refreshed list lands.
         onDone(c.id);
       } else toast.error(r.message);
@@ -179,7 +188,7 @@ function Candidate({ c, decide, onDone }: { c: InboxCandidate; decide: Decide; o
         )}
         {!dismissing && (
           <Button size="sm" variant="ghost" disabled={pending} onClick={() => setDismissing(true)}>
-            Dismiss
+            Reject
           </Button>
         )}
       </div>
@@ -213,7 +222,7 @@ export function DismissWhy({
 }) {
   const [other, setOther] = useState<string | null>(null);
   return (
-    <div role="group" aria-label="Why dismiss it" className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-meta text-muted-foreground">
+    <div role="group" aria-label="Why reject it" className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-meta text-muted-foreground">
       <span>Why?</span>
       {reasons.map((r) => (
         <Button key={r} size="sm" variant="outline" disabled={pending && !pendingOn(r)} pending={pendingOn(r)} onClick={() => onDismiss(r)}>
@@ -233,14 +242,14 @@ export function DismissWhy({
           }}
         >
           <input
-            aria-label="Why dismiss it"
+            aria-label="Why reject it"
             autoFocus
             value={other}
             onChange={(e) => setOther(e.target.value)}
             className="h-control w-56 rounded-sm border border-border-strong bg-surface px-2 text-table text-foreground focus-visible:focus-ring"
           />
           <Button size="sm" type="submit" variant="outline" disabled={!other.trim() || (pending && !pendingOn(other.trim()))} pending={pendingOn(other.trim())}>
-            Dismiss
+            Reject
           </Button>
         </form>
       )}
