@@ -400,6 +400,9 @@ describe("owners and final QA", () => {
   it("asks for the Triage checks before the decision only, and says when there is no portal (D-151)", () => {
     const { db } = seed();
     const fresh = db.insert(S.rfp_opportunities).values({ rfp_name: "By email", issuer_name: "Issuer", lifecycle_state: "decision_pending", submission_method: ["email"] }).returning().get();
+    // Audit A5-14: with no files the act asks for them first.
+    expect(openActs(db, NIKKI, NOW).find((a) => a.kind === "attest_package" && a.rfpId === fresh.rfp_id)!.title).toBe("Add the RFP's files");
+    db.insert(S.package_items).values({ rfp_id: fresh.rfp_id, source_type: "manual_upload", normalized_display_name: "RFP.pdf", captured_by: "t", storage_reference: "x" }).run();
     const act = openActs(db, NIKKI, NOW).find((a) => a.kind === "attest_package" && a.rfpId === fresh.rfp_id)!;
     expect(act).toMatchObject({ title: "Confirm the Triage checks", objectLabel: "By email · downloadable files" });
     expect(act.evidenceSummary).toMatch(/submitted by email, so there are no portal checks/);

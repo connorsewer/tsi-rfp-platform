@@ -10,6 +10,7 @@ import {
   extracted_fields,
   intake_events,
   jobs,
+  package_items,
   people,
   project_milestones,
   requirement_gates,
@@ -605,17 +606,21 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
     if (TRIAGE_STATES.has(rfp.lifecycle_state) && !triageAttested(db, rfp.rfp_id)) {
       const triage = stageStatus(db, rfp.rfp_id, "triage");
       const how = triage.methods.map((m) => label(m).toLowerCase()).join(" and ");
+      // Audit A5-14: with no files there is nothing to confirm yet, so the act asks for the files.
+      const noFiles = !db.select({ id: package_items.package_item_id }).from(package_items).where(eq(package_items.rfp_id, rfp.rfp_id)).limit(1).get();
       drafts.push({
         ...base,
         id: `attest_package:${rfp.rfp_id}`,
         kind: "attest_package",
-        title: "Confirm the Triage checks",
+        title: noFiles ? "Add the RFP's files" : "Confirm the Triage checks",
         objectLabel: `${short} · ${triage.portal ? "portal and downloadable files" : "downloadable files"}`,
         dueAt: blockerDue,
         dueLabel: null,
-        evidenceSummary: triage.portal
-          ? "Record what the portal held when the files were pulled: its name and link, and that every downloadable file is here. A pursue decision waits on it."
-          : `The files say this is submitted by ${how}, so there are no portal checks. Record that every file the buyer sent is here. A pursue decision waits on it.`,
+        evidenceSummary: noFiles
+          ? "No files are in yet. Add the RFP's files, or convert the Intake item that carries them; the Triage checks come after."
+          : triage.portal
+            ? "Record what the portal held when the files were pulled: its name and link, and that every downloadable file is here. A pursue decision waits on it."
+            : `The files say this is submitted by ${how}, so there are no portal checks. Record that every file the buyer sent is here. A pursue decision waits on it.`,
         href: `${root}/package`,
         stage: "Triage › Files and checks",
         formKind: "attest_package",
