@@ -5,7 +5,6 @@ import { ChevronDown } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import type { ActResult } from "@/components/tsi/human-act";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -17,7 +16,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { OwnerSheet, type OwnerPerson } from "./owner-sheet";
 import { Spinner } from "@/components/ui/spinner";
 
 type Run = (rfp_id: string) => Promise<{ ok: boolean; message: string }>;
@@ -40,7 +38,6 @@ export function ListActs({
   startFromLastTime,
   clean,
   approveClean,
-  owners,
 }: {
   rfpId: string;
   actorId: string;
@@ -57,19 +54,9 @@ export function ListActs({
   /** Audit W-10: answers nothing asks a person about. */
   clean: number;
   approveClean: Run;
-  owners: {
-    actorName: string;
-    total: number;
-    unassigned: number;
-    sections: Array<{ section: string; count: number }>;
-    people: OwnerPerson[];
-    assignGroup: (rfp_id: string, formData: FormData) => Promise<ActResult>;
-    fill: (rfp_id: string) => Promise<ActResult>;
-  };
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
-  const [ownersOpen, setOwnersOpen] = useState(false);
   const [confirmClean, setConfirmClean] = useState(false);
   // Audit M24: Draft all spends money, so it asks with the estimate before it starts.
   const [askingAll, setAskingAll] = useState(false);
@@ -100,6 +87,8 @@ export function ListActs({
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center gap-2">
         {primary}
+        {/* Audit A5-09: Assign owners moved to Plan & assign; More shows only when it holds something. */}
+        {((remaining > 0 && !running) || !!lastTime || (clean > 0 && running)) && (
         <DropdownMenu>
           <DropdownMenuTrigger render={<Button size="sm" variant="ghost" className="text-muted-foreground" />}>
             More
@@ -121,14 +110,13 @@ export function ListActs({
                 Approve {count(clean, "clean answer")}
               </DropdownMenuItem>
             )}
-            <DropdownMenuItem onClick={() => setOwnersOpen(true)}>Assign owners</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+        )}
       </div>
       <p className="text-pretty text-meta text-tertiary">
         {status}
       </p>
-      <OwnerSheet rfpId={rfpId} {...owners} open={ownersOpen} onOpenChange={setOwnersOpen} />
       <AlertDialog open={askingAll} onOpenChange={setAskingAll}>
         <AlertDialogContent>
           <AlertDialogHeader>

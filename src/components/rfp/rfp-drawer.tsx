@@ -4,11 +4,9 @@ import { count } from "@/lib/format/count";
 import { weekdayMonthDay } from "@/lib/format/date";
 import { ArrowRight, CircleCheck, FileText } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useQueryState } from "nuqs";
 import { useRef } from "react";
 import { label } from "@/components/rfp/labels";
-import { RFP_VIEWS } from "@/components/rfp/stages";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import type { ChainJob } from "@/lib/chain/status";
 import type { RfpBrief } from "@/lib/rfp/brief";
@@ -43,9 +41,6 @@ export function RfpDrawer({ rfpId, brief, read }: { rfpId: string; brief: RfpBri
   const [param, setParam] = useQueryState("rfp");
   const open = param === "1";
   const root = `/rfps/${rfpId}`;
-  // Audit U3-21: on Files, Fields, Requirements or Q&A no stage tab is lit, so "The RFP" marks where you are.
-  const pathname = usePathname();
-  const here = RFP_VIEWS.some((v) => pathname === `${root}/${v.path}`);
   const close = () => void setParam(null);
   // Audit 2 RF-26: open on the title, not the first link (its ring read as a selection), and
   // hand focus back to "The RFP" on close so Esc doesn't drop it on the page.
@@ -65,7 +60,7 @@ export function RfpDrawer({ rfpId, brief, read }: { rfpId: string; brief: RfpBri
         title="The package, its fields, its requirements and the buyer’s Q&A"
       >
         <FileText aria-hidden className="size-3.5 text-muted-foreground" />
-        <span className={cn("font-medium text-link", here && "underline decoration-2 underline-offset-4")}>The RFP</span>
+        <span className="font-medium text-link">The RFP</span>
         <span className="text-muted-foreground max-sm:hidden">{summary}</span>
         {brief.confirm.length > 0 && (
           <span className="inline-flex items-center gap-1 text-muted-foreground">
@@ -154,7 +149,7 @@ export function RfpDrawer({ rfpId, brief, read }: { rfpId: string; brief: RfpBri
             })()}
           </Section>
 
-          <Section title="Files" href={`${root}/package`} more={brief.attested ? "All files" : "Files and Triage checks"}>
+          <Section title="Files" href={`${root}/package`} more={brief.attested ? "All files" : "Files and checks"}>
             {brief.files.length === 0 ? (
               <p className="text-table text-muted-foreground">No files yet.</p>
             ) : (

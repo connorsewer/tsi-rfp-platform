@@ -87,7 +87,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
   const open = questions.filter((q) => !approved(q.id));
   const undrafted = open.filter((q) => !latest.get(q.id) || latest.get(q.id)!.status === "not_started").length;
   const emptySlots = questionnaires.length > 0 ? reqs.filter((r) => r.slot && !approved(r.id)).length : 0;
-  const openHref = `/rfps/${rfp_id}/drafting${open.length > undrafted ? "?filter=review" : undrafted > 0 ? "?filter=todraft" : ""}`;
+  const openHref = open.length > undrafted ? `/rfps/${rfp_id}/review/approve` : `/rfps/${rfp_id}/drafting${undrafted > 0 ? "?filter=todraft" : ""}`;
 
   const docx = lastEvent(db, rfp_id, "export.docx_created");
   const filled = new Map(questionnaires.map((q) => [q.package_item_id, lastFill(db, rfp_id, q.package_item_id)] as const));
@@ -179,7 +179,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
             </ul>
             {questionnaires.length === 0 && (
               <Quiet>
-                No questionnaire in the package. If the buyer sent a response workbook, add it on <TextLink href={`/rfps/${rfp_id}/package`}>The RFP › Files</TextLink>.
+                No questionnaire in the package. If the buyer sent a response workbook, add it on <TextLink href={`/rfps/${rfp_id}/package`}>Triage › Files and checks</TextLink>.
               </Quiet>
             )}
           </Section>

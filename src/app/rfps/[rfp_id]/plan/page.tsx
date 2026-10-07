@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import Link from "next/link";
 import { Fragment } from "react";
 import { notFound } from "next/navigation";
@@ -28,7 +28,10 @@ import { TIER_DELIVERABLES, latestTierRecommendation, tierHistory } from "@/lib/
 import { latestPackage } from "@/lib/decide/context";
 import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
 import { formatDateTime } from "@/components/rfp/dates";
-import { people, rfp_opportunities } from "@/lib/domain/schema";
+import { people, requirements, rfp_opportunities } from "@/lib/domain/schema";
+import { sectionOf } from "@/lib/write/answers";
+import { AssignOwnersButton } from "@/components/rfp/assign-owners-button";
+import { assignOwnerGroup, fillOwnersFromDomains } from "../drafting/owner-actions";
 import { requiredFormsView, type FormLine } from "@/lib/extract/required-forms-view";
 import { FormMove } from "@/components/decide/form-move";
 import type { CitationRef } from "@/lib/extract/requirements-view";
@@ -77,7 +80,7 @@ const APPROVED_STATES = ["planning", "drafting", "owner_review", "domain_review"
  * person, and the header reads found extraction values when the RFP's own columns are empty.
  * The template's approvals table is not shown: nothing in the build records those sign-offs.
  * AI plan 3.5: the plan is drafted for the suggested tier once the RFP is pursued, and one act
- * at the foot of the page confirms the tier and the plan together.
+ * at the top of the page confirms the tier and the plan together (audit A5-09).
  */
 export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/plan">) {
   await showViewerTimes();
@@ -111,7 +114,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
   const questions = kickoffQuestions(db);
   const kickoff = kickoffAnswers(db, rfp_id, questions);
   const canEditQuestions = await seesSuperAdminEdits();
-  const roster = db.select({ id: people.person_id, name: people.name }).from(people).orderBy(people.name).all();
+  const roster = db.select({ id: people.person_id, name: people.name, department: people.department }).from(people).orderBy(people.name).all();
   const rosterNames = new Map(roster.map((p) => [p.id, p.name] as const));
   const owners = [{ id: signed.actorId, name: `${signed.name} (you)` }, ...roster];
   // Found in the package but not yet on the RFP: read as a suggestion, not as fact.
@@ -120,10 +123,71 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
   const questionsFoundAt = questionsFound ? isoOrNull(questionsFound, rfp.submission_timezone) : null;
 
   const load = rfpAssignments(db, rfp_id);
+  // Audit A5-09: the bulk owner sheet groups questions by section, as the Answers list does.
+  const sections = [
+    ...db
+      .select({ label: requirements.source_label })
+      .from(requirements)
+      .where(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "question")))
+      .orderBy(asc(requirements.ordinal))
+      .all()
+      .reduce((m, q) => m.set(sectionOf(q.label), (m.get(sectionOf(q.label)) ?? 0) + 1), new Map<string, number>()),
+  ].map(([section, count]) => ({ section, count }));
   const names = new Map([[signed.actorId, signed.name], ...rosterNames]);
 
   return (
     <PageFrame>
+      {/* Audit A5-09: the page's main act sits at the top, where the page opens, not under the timeline. */}
+      {milestones.length > 0 && (
+        <section aria-labelledby="confirm-h" className="flex max-w-measure scroll-mt-4 flex-col gap-3">
+          <SectionHeading id="confirm-h" title="Confirm tier and plan" />
+          {canConfirm && planRunning ? (
+            <p className="text-table text-pretty text-muted-foreground">The plan is being redrawn for the {label(tier ?? suggested).toLowerCase()} tier. Confirm it here when it&rsquo;s back.</p>
+          ) : canConfirm ? (
+            <>
+              <div className="flex flex-col gap-1 text-table">
+                <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <span>
+                    Suggested: <span className="font-semibold">{label(suggested)}</span>
+                  </span>
+                  {tierRec && <ConfidenceMeter value={tierRec.recommendation.confidence} />}
+                  {tierRec && (
+                    <TextLink href={`?ev=run:${tierRec.ai_run_id}`} scroll={false} className="text-meta">
+                      Show the run
+                    </TextLink>
+                  )}
+                </p>
+                {tierRec?.recommendation.rationale && <p className="text-pretty text-muted-foreground">{tierRec.recommendation.rationale}</p>}
+                {history[0] && (
+                  <p className="text-muted-foreground">
+                    Recorded: {label(history[0].assigned_tier)}, {actorName(history[0].assigned_by, rosterNames)}, {formatDateTime(history[0].assigned_at)}
+                    {history[0].override_flag && ` · over the suggestion: ${history[0].override_reason}`}
+                  </p>
+                )}
+              </div>
+              <ConfirmTierPlanForm
+                rfpId={rfp_id}
+                actorName={signed.name}
+                recommendedTier={suggested!}
+                plannedTier={planned}
+                assignedTier={rfp.lifecycle_state === "tier_assigned" ? tier : null}
+                held={!!kickoff}
+                submit={submitTierAndPlan}
+                firstDrafts={<FirstDraftsNote db={db} rfpId={rfp_id} />}
+              />
+            </>
+          ) : (
+            <p className="text-table text-muted-foreground">
+              {approved && history[0]
+                ? `Confirmed: ${label(history[0].assigned_tier).toLowerCase()} tier, recorded by ${actorName(history[0].assigned_by, rosterNames)}. The plan is the plan of record.`
+                : approved
+                  ? "Confirmed. The plan is the plan of record."
+                  : "The tier and plan are confirmed once the RFP is pursued."}
+            </p>
+          )}
+        </section>
+      )}
+
       <WhoIsOnIt
         rfpId={rfp_id}
         ownerId={rfp.opportunity_owner_id}
@@ -131,6 +195,20 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
         writerIds={rfp.proposal_writer_ids}
         names={names}
         load={load}
+        assign={
+          canEdit ? (
+            <AssignOwnersButton
+              rfpId={rfp_id}
+              actorName={signed.name}
+              total={load.questions}
+              unassigned={load.unowned}
+              sections={sections}
+              people={[{ id: signed.actorId, name: `${signed.name} (you)`, department: null }, ...roster]}
+              assignGroup={assignOwnerGroup}
+              fill={fillOwnersFromDomains}
+            />
+          ) : undefined
+        }
       />
 
       <SectionHeading
@@ -398,53 +476,6 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
             </ol>
           </section>
 
-          <section aria-labelledby="confirm-h" className="flex max-w-measure scroll-mt-4 flex-col gap-3 border-t border-border pt-5">
-            <SectionHeading id="confirm-h" title="Confirm tier and plan" />
-            {canConfirm && planRunning ? (
-              <p className="text-table text-pretty text-muted-foreground">The plan is being redrawn for the {label(tier ?? suggested).toLowerCase()} tier. Confirm it here when it&rsquo;s back.</p>
-            ) : canConfirm ? (
-              <>
-                <div className="flex flex-col gap-1 text-table">
-                  <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <span>
-                      Suggested: <span className="font-semibold">{label(suggested)}</span>
-                    </span>
-                    {tierRec && <ConfidenceMeter value={tierRec.recommendation.confidence} />}
-                    {tierRec && (
-                      <TextLink href={`?ev=run:${tierRec.ai_run_id}`} scroll={false} className="text-meta">
-                        Show the run
-                      </TextLink>
-                    )}
-                  </p>
-                  {tierRec?.recommendation.rationale && <p className="text-pretty text-muted-foreground">{tierRec.recommendation.rationale}</p>}
-                  {history[0] && (
-                    <p className="text-muted-foreground">
-                      Recorded: {label(history[0].assigned_tier)}, {actorName(history[0].assigned_by, rosterNames)}, {formatDateTime(history[0].assigned_at)}
-                      {history[0].override_flag && ` · over the suggestion: ${history[0].override_reason}`}
-                    </p>
-                  )}
-                </div>
-                <ConfirmTierPlanForm
-                  rfpId={rfp_id}
-                  actorName={signed.name}
-                  recommendedTier={suggested!}
-                  plannedTier={planned}
-                  assignedTier={rfp.lifecycle_state === "tier_assigned" ? tier : null}
-                  held={!!kickoff}
-                  submit={submitTierAndPlan}
-                  firstDrafts={<FirstDraftsNote db={db} rfpId={rfp_id} />}
-                />
-              </>
-            ) : (
-              <p className="text-table text-muted-foreground">
-                {approved && history[0]
-                  ? `Confirmed: ${label(history[0].assigned_tier).toLowerCase()} tier, recorded by ${actorName(history[0].assigned_by, rosterNames)}. The plan is the plan of record.`
-                  : approved
-                    ? "Confirmed. The plan is the plan of record."
-                    : "The tier and plan are confirmed once the RFP is pursued."}
-              </p>
-            )}
-          </section>
         </>
       )}
     </PageFrame>

@@ -190,7 +190,7 @@ export function confirmStageChecks(
   const actor_id = input.actor_id.trim();
   if (!actor_id) return { ok: false, error: "Name the person confirming these checks." };
   if (!CHECK_STAGES.includes(input.stage)) return { ok: false, error: "Pick a stage." };
-  if (input.stage === "triage") return { ok: false, error: "The Triage checks are recorded with the attestation on The RFP › Files." };
+  if (input.stage === "triage") return { ok: false, error: "The Triage checks are recorded with the attestation on Triage › Files and checks." };
   const defs = STAGE_CHECKS[input.stage];
   const keys = [...new Set(input.keys)].filter((k): k is BoolCheck => defs.some((d) => d.key === k) && (BOOL_CHECKS as readonly string[]).includes(k));
   if (keys.length === 0) return { ok: false, error: `Pick a ${STAGE_NAME[input.stage]} check to confirm.` };

@@ -53,6 +53,7 @@ import { freshnessChecks } from "@/lib/freshness/checks";
 import { openMatchSuggestions } from "@/lib/crm/match";
 import { emailOn } from "@/lib/email/setting";
 import { stalledTasks } from "@/lib/shell/background-health";
+import { pursued } from "@/lib/rfp/pursued";
 
 /**
  * WO-UI-06. Every act waiting for a person, derived from current rows on each
@@ -127,7 +128,7 @@ export interface Act {
   formKind: ActFormKind;
   /** Verdict counts for the queue row, when the act has them. `suggested` marks system suggestions. */
   counts?: { blocked?: number; contradicts?: number; unverified?: number; supports?: number; suggested?: boolean };
-  /** Where the act lives, for "Open <stage>" ("The RFP › Fields"). */
+  /** Where the act lives, for "Open <stage>" ("Triage › Fields"). */
   stage: string;
   priority: Priority;
   /** The due column as printed: "Today", "Overdue", "Fri, Sep 25", "Before export", "No deadline". */
@@ -356,7 +357,8 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         evidenceSummary: next
           ? `Nobody owns ${short} yet. The ${lowerFirst(next.title)} milestone is planned for ${shortDate(next.planned_at)} and needs a person accountable for the pursuit and a lead who runs the response.`
           : `Nobody owns ${short} yet. Name the person accountable for the pursuit and the lead who runs the response.`,
-        href: root,
+        // Audit A5-16: the link opens the Assign dialog it names.
+        href: `${root}?assign=1`,
         stage: "RFP",
         formKind: "assign_owner",
         priority: "deadline_risk",
@@ -387,7 +389,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
           (critical.length ? ` ${critical.map((f, i) => (i ? lowerFirst(fieldLabel(f.field_name)) : fieldLabel(f.field_name))).join(" and ")} ${critical.length === 1 ? "is a date" : "are dates"} the plan depends on.` : "") +
           " Leave a field empty to keep it open.",
         href: `${root}/extraction`,
-        stage: "The RFP › Fields",
+        stage: "Triage › Fields",
         formKind: "confirm_fields",
         counts: { unverified: missing + ambiguous, contradicts: conflicting },
         priority: critical.length ? "deadline_risk" : "milestone_delay",
@@ -395,9 +397,10 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
       });
     }
 
-    // decide_gates
+    // decide_gates. Audit A5-02: a recorded pursue settles the gates as an act; any still open wait on the
+    // Submit checklist as conditions to confirm, with no due date of their own.
     const gates = db.select().from(requirement_gates).where(and(eq(requirement_gates.rfp_id, rfp.rfp_id), eq(requirement_gates.final_disposition, "unresolved"))).all();
-    if (gates.length > 0) {
+    if (gates.length > 0 && !pursued(db, rfp.rfp_id)) {
       const byClass = new Map<string, number>();
       for (const g of gates) byClass.set(g.system_classification, (byClass.get(g.system_classification) ?? 0) + 1);
       const suggestion = [...byClass.entries()]
@@ -415,7 +418,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         dueLabel: null,
         evidenceSummary: `${count(gates.length, "requirement")} could rule TSI out if they aren't met. The system suggests ${suggestion}. None counts as decided until a person records a disposition with a reason.`,
         href: `${root}/requirements`,
-        stage: "The RFP › Requirements",
+        stage: "Triage › Requirements",
         formKind: "decide_gates",
         counts: { unverified: gates.length, suggested: true },
         priority: "critical_gate",
@@ -614,7 +617,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
           ? "Record what the portal held when the files were pulled: its name and link, and that every downloadable file is here. A pursue decision waits on it."
           : `The files say this is submitted by ${how}, so there are no portal checks. Record that every file the buyer sent is here. A pursue decision waits on it.`,
         href: `${root}/package`,
-        stage: "The RFP › Files",
+        stage: "Triage › Files and checks",
         formKind: "attest_package",
         priority: "package_blocker",
       });
@@ -645,7 +648,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
           (drafted ? ` ${count(drafted, "answer")} already drafted may need another look.` : "") +
           " Read it on Files, apply what holds and mark it checked.",
         href: `${root}/package`,
-        stage: "The RFP › Files",
+        stage: "Triage › Files and checks",
         formKind: "link",
         priority: moves.length ? "deadline_risk" : "package_blocker",
       });
@@ -676,9 +679,9 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
           (n ? `${count(n, "question")} for the buyer ${n === 1 ? "is" : "are"} written and not sent. ` : "") +
           (suggested ? `${count(suggested, "question")} ${suggested === 1 ? "was" : "were"} suggested from what the RFP leaves unclear: add the ones worth asking. ` : "") +
           (passed ? "The questions deadline has passed: send them if the buyer still takes questions, or drop them. " : "") +
-          "Copy them on The RFP › Q&A, send them the way the RFP asks, and mark them sent. Nothing sends from this app.",
+          "Copy them on Review › Q&A, send them the way the RFP asks, and mark them sent. Nothing sends from this app.",
         href: `${root}/qa`,
-        stage: "The RFP › Q&A",
+        stage: "Review › Q&A",
         formKind: "link",
         priority: due && !passed && new Date(due).getTime() - now.getTime() < 3 * DAY ? "deadline_risk" : "content",
       });
@@ -693,9 +696,9 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         objectLabel: `${short} · sent${oldest.sent_at ? ` ${monthDay(oldest.sent_at)}` : ""}`,
         dueAt: null,
         dueLabel: null,
-        evidenceSummary: `${count(buyer.sent.length, "question")} went to the buyer and no answer is recorded yet. When the answers come, in an addendum or an email, record them on The RFP › Q&A.`,
+        evidenceSummary: `${count(buyer.sent.length, "question")} went to the buyer and no answer is recorded yet. When the answers come, in an addendum or an email, record them on Review › Q&A.`,
         href: `${root}/qa`,
-        stage: "The RFP › Q&A",
+        stage: "Review › Q&A",
         formKind: "link",
         priority: "informational",
         group: "waiting",
@@ -720,8 +723,8 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         dueAt: rfp.submission_deadline,
         dueLabel: null,
         evidenceSummary: `Before ${STAGE_GATE[checks.stage]}, confirm each of these with what you found: ${checks.open.map((c) => c.label.split(":")[0].toLowerCase()).join(", ")}.${checks.checks.some((c) => c.not_applicable) ? " The portal checks don't apply: this isn't submitted through a portal." : ""}`,
-        href: `${root}/submission#${checks.stage === "submit" ? "s-ready" : "s-final-qa"}`,
-        stage: "Submit › Checklist",
+        href: checks.stage === "submit" ? `${root}/submission#s-ready` : `${root}/review/final-qa`,
+        stage: checks.stage === "submit" ? "Submit › Checklist" : "Review › Final QA",
         formKind: "stage_checks",
         priority: "authorization",
       });
@@ -736,8 +739,8 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         dueAt: rfp.submission_deadline,
         dueLabel: null,
         evidenceSummary: `Every one of the ${count(qa.questions, "question")} on ${short} has an approved answer. Final QA is a person reading the whole package before anyone authorizes it.`,
-        href: `${root}/submission#s-final-qa`,
-        stage: "Submit › Checklist",
+        href: `${root}/review/final-qa`,
+        stage: "Review › Final QA",
         formKind: "stage_form",
         priority: "authorization",
       });
@@ -752,8 +755,8 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         dueAt: rfp.submission_deadline,
         dueLabel: null,
         evidenceSummary: `${short} is in final QA${qa.started_by ? `, started by ${isMe(qa.started_by) ? "you" : actorName(qa.started_by, roster)}${qa.started_at ? ` on ${shortDate(qa.started_at)}` : ""}` : ""}. The submission can't be authorized without a written condition until someone signs final QA off with a note on what they checked.`,
-        href: `${root}/submission#s-final-qa`,
-        stage: "Submit › Checklist",
+        href: `${root}/review/final-qa`,
+        stage: "Review › Final QA",
         formKind: "stage_form",
         priority: "authorization",
       });
@@ -854,7 +857,8 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
       dueAt: new Date(new Date(oldest.received_datetime).getTime() + 2 * DAY).toISOString(),
       dueLabel: null,
       evidenceSummary: `${count(received.length, "item")} arrived and ${received.length === 1 ? "is" : "are"} waiting on a decision. The oldest came in on ${shortDate(oldest.received_datetime)}${oldest.sender_name ? ` from ${oldest.sender_name}` : ""}. Each one needs a person to confirm what it is and what happens next.`,
-      href: "/intake",
+      // Audit A5-16: Open Intake opens the item the form starts on.
+      href: `/intake/${oldest.intake_event_id}`,
       stage: "Intake",
       formKind: "classify_intake",
       priority: "milestone_delay",
@@ -966,7 +970,8 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
       dueAt: matchDue(m.suggested_at, rfp.submission_deadline, m.crm_due),
       dueLabel: null,
       evidenceSummary: "Someone added this bid to the CRM under another name. Until a person says whether it's the same RFP, the CRM sync holds it back rather than adding a second copy.",
-      href: `/rfps/${rfp.rfp_id}`,
+      // Audit A5-06: the RFP page asks the same question, in a line under its header.
+      href: `/rfps/${rfp.rfp_id}#crm-match`,
       stage: "RFP",
       formKind: "crm_match",
       priority: "package_blocker",

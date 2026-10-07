@@ -49,7 +49,7 @@ export async function submitStartFinalQa(rfp_id: string, formData: FormData): Pr
 /** D-119: read the whole response again, after edits or when the last read didn't finish. */
 export async function readResponseAgain(rfp_id: string): Promise<SubmissionActionResult> {
   startResponseRead(getDb(), gateway, rfp_id, await acting());
-  revalidatePath(`/rfps/${rfp_id}/submission`);
+  revalidatePath(`/rfps/${rfp_id}`, "layout");
   return { ok: true, message: "Reading the whole response." };
 }
 

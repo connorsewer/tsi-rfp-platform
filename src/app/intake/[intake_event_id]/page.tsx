@@ -1,4 +1,4 @@
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, isNull } from "drizzle-orm";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ClassificationChip, DuplicateFlag } from "@/components/intake/chips";
@@ -31,7 +31,6 @@ export const dynamic = "force-dynamic";
 const H2 = "text-title-sm font-semibold";
 const TABS = [
   { key: "source", label: "Source" },
-  { key: "duplicates", label: "Duplicates" },
   { key: "activity", label: "Activity" },
 ] as const;
 
@@ -78,6 +77,11 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
   const rfps = openRfps(db);
   const routeTo = routeChoices(db);
   const routedTo = row.review_outcome === "routed" ? routedOwners(db, [intake_event_id]).get(intake_event_id) : undefined;
+  // Audit A5-17: an outcome moves on to the next item still waiting, oldest first after this one, or back to the list.
+  const waiting = db.select({ id: intake_events.intake_event_id }).from(intake_events).where(isNull(intake_events.review_outcome)).orderBy(asc(intake_events.received_datetime)).all().map((w) => w.id);
+  const at = waiting.indexOf(intake_event_id);
+  const nextId = [...waiting.slice(at + 1), ...waiting.slice(0, Math.max(at, 0))].find((id) => id !== intake_event_id);
+  const nextHref = nextId ? `/intake/${nextId}` : "/intake";
   const decided = row.converted_rfp_id || row.review_outcome;
   const documents = portalDocuments(detail.portal);
   const fileCount = detail.files.length + documents.length;
@@ -261,6 +265,26 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
             )}
           </section>
 
+          {/* Audit A5-17: possible duplicates are read before the outcome, not in a tab under it. */}
+          {duplicates.length > 0 && (
+            <section aria-labelledby="duplicates-h" className="flex flex-col gap-2 border-t border-border pt-4">
+              <h2 id="duplicates-h" className={H2}>
+                Possible duplicates
+              </h2>
+              <ul className="flex flex-col gap-2 text-table">
+                {duplicates.map((d) => (
+                  <li key={d.intake_event_id}>
+                    <TextLink href={`/intake/${d.intake_event_id}`}>{d.subject_line ?? "No subject"}</TextLink>
+                    <span className="block text-meta text-muted-foreground">
+                      {label(d.reason)} · received {formatDateTime(d.received_datetime)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="text-meta text-muted-foreground">Matched on subject, issuer inside 30 days and file checksum. No model involved.</p>
+            </section>
+          )}
+
           <section aria-labelledby="outcome-h" className="flex flex-col gap-3 border-t border-border pt-4">
             {/* Audit SH-18: an open form already reads "Outcome"; the heading shows only over a recorded one. */}
             <h2 id="outcome-h" className={row.converted_rfp_id || row.review_outcome ? H2 : "sr-only"}>
@@ -289,7 +313,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
                 </details>
               </>
             ) : (
-              <IntakeDecisionForm item={item} rfps={rfps} people={routeTo} actorName={who(signed.actorId)} />
+              <IntakeDecisionForm item={item} rfps={rfps} people={routeTo} actorName={who(signed.actorId)} nextHref={nextHref} />
             )}
           </section>
 
@@ -300,7 +324,6 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
                 href: `/intake/${intake_event_id}${t.key === "source" ? "" : `?tab=${t.key}`}`,
                 label: t.label,
                 active: tab === t.key,
-                count: t.key === "duplicates" && duplicates.length > 0 ? duplicates.length : null,
               }))}
             />
             {tab === "source" && (
@@ -325,25 +348,6 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
                   ["Notes", <span key="notes" className="whitespace-pre-line">{detail.notes ?? "None"}</span>],
                 ]}
               />
-            )}
-            {tab === "duplicates" && (
-              <>
-                <p className="text-meta text-muted-foreground">Matched on subject, issuer inside 30 days and file checksum. No model involved.</p>
-                {duplicates.length === 0 ? (
-                  <p className="text-table text-muted-foreground">No duplicate candidates.</p>
-                ) : (
-                  <ul className="flex flex-col gap-2 text-table">
-                    {duplicates.map((d) => (
-                      <li key={d.intake_event_id}>
-                        <TextLink href={`/intake/${d.intake_event_id}`}>{d.subject_line ?? "No subject"}</TextLink>
-                        <span className="block text-meta text-muted-foreground">
-                          {label(d.reason)} · received {formatDateTime(d.received_datetime)}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </>
             )}
             {tab === "activity" && (
               <ol className="flex flex-col gap-2.5 text-table">

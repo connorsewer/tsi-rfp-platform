@@ -88,7 +88,7 @@ export function complianceMatrix(db: Db, rfp_id: string, now: Date = new Date())
     const c = confirmed.get(r.requirement_id);
     if (g && g.final_disposition !== "unresolved") {
       const met = GATE_MET.has(g.final_disposition);
-      return { ...base, type: "Instruction", where: "The RFP › Requirements", state: met ? "met" : "issue", note: `${GATE_LABEL[g.final_disposition] ?? g.final_disposition}${g.decided_by ? `, ${actorName(g.decided_by, roster)}` : ""}` };
+      return { ...base, type: "Instruction", where: "Triage › Requirements", state: met ? "met" : "issue", note: `${GATE_LABEL[g.final_disposition] ?? g.final_disposition}${g.decided_by ? `, ${actorName(g.decided_by, roster)}` : ""}` };
     }
     if (c && "how" in c) return { ...base, type: "Instruction", where: c.how, state: "met", note: `Confirmed by ${actorName(c.by, roster)}` };
     if (c) return { ...base, type: "Instruction", where: "Not yet shown", state: "open", note: c.reopened };

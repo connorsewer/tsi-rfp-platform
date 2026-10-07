@@ -59,7 +59,8 @@ export interface IntakeQueueItem extends IntakeDecisionItem {
   sender: string | null;
   senderEmail: string | null;
   portal: string | null;
-  files: string[];
+  /** Each file with its checksum, so it opens at /intake/[id]/file/[checksum] (audit A5-16). */
+  files: Array<{ name: string; checksum: string }>;
   notes: string | null;
   /** The classifier's reading, when it ran and the provider answered. */
   classification: string | null;
@@ -87,7 +88,7 @@ export function intakeQueue(db: Db): IntakeQueueItem[] {
       sender: r.sender_name,
       senderEmail: r.sender_email,
       portal: r.portal_name,
-      files: detail.files.map((f) => f.original_filename),
+      files: detail.files.map((f) => ({ name: f.original_filename, checksum: f.checksum })),
       notes: detail.notes,
       classification: read ? r.classification : null,
       rationale: read ? r.recommendation_rationale : null,

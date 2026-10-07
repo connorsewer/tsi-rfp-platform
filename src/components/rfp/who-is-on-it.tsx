@@ -17,6 +17,7 @@ export function WhoIsOnIt({
   writerIds,
   names,
   load,
+  assign,
 }: {
   rfpId: string;
   ownerId: string | null;
@@ -25,6 +26,8 @@ export function WhoIsOnIt({
   writerIds: string[];
   names: Map<string, string>;
   load: { people: PersonLoad[]; unowned: number; questions: number };
+  /** Audit A5-09: the bulk "Assign owners" act, here where assigning happens. */
+  assign?: React.ReactNode;
 }) {
   const name = (id: string | null) => (id ? (names.get(id) ?? id) : null);
   return (
@@ -33,6 +36,7 @@ export function WhoIsOnIt({
         id="who-h"
         title="Who's on it"
         meta={load.questions ? `${load.questions - load.unowned} of ${load.questions} questions have a writer` : undefined}
+        actions={load.questions ? assign : undefined}
       />
       <dl className="grid gap-x-8 gap-y-3 text-table @md:grid-cols-2 @2xl:grid-cols-4">
         <div>
@@ -67,7 +71,7 @@ export function WhoIsOnIt({
           <dt className="text-meta text-muted-foreground">Questions with no writer</dt>
           <dd>
             {load.unowned ? (
-              <TextLink href={`/rfps/${rfpId}/drafting`}>{load.unowned} to assign in Answers</TextLink>
+              <span className="font-semibold tabular-nums">{load.unowned}</span>
             ) : (
               <span className="text-muted-foreground">{load.questions ? "None" : "No questions yet"}</span>
             )}

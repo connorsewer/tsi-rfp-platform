@@ -1,4 +1,4 @@
-import { RFP_VIEWS, STAGES } from "@/components/rfp/stages";
+import { locate, RFP_VIEWS, STAGES } from "@/components/rfp/stages";
 import { LIBRARY_PAGES, NAV_GROUPS, SEGMENT_LABELS } from "@/components/shell/nav";
 import { TOUR_CHAPTERS, TOUR_START } from "@/lib/tour/steps";
 
@@ -28,7 +28,7 @@ export function goToEntries(pathname: string): PaletteEntry[] {
     ? [
         ...STAGES.map((s) => ({ id: `go:stage:${s.key}`, label: s.label, detail: "This RFP", href: `/rfps/${rfpId}/${s.sub[0].path}` })),
         { id: "go:stage:rfp", label: "The RFP", detail: "This RFP · files, fields, requirements", href: `/rfps/${rfpId}/decision?rfp=1` },
-        ...RFP_VIEWS.map((v) => ({ id: `go:rfp:${v.path}`, label: v.label, detail: "The RFP", href: `/rfps/${rfpId}/${v.path}` })),
+        ...RFP_VIEWS.map((v) => ({ id: `go:rfp:${v.path}`, label: v.label, detail: `This RFP · ${locate(v.path.split("/")).stage?.label}`, href: `/rfps/${rfpId}/${v.path}` })),
         { id: "go:stage:timeline", label: SEGMENT_LABELS.timeline, detail: "This RFP", href: `/rfps/${rfpId}/timeline` },
         { id: "go:stage:review", label: SEGMENT_LABELS.review, detail: "This RFP", href: `/rfps/${rfpId}/review` },
         { id: "go:stage:registry", label: SEGMENT_LABELS.registry, detail: "This RFP", href: `/rfps/${rfpId}/drafting/registry` },

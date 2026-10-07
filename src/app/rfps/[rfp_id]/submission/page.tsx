@@ -1,35 +1,33 @@
 import { eq } from "drizzle-orm";
+import Link from "next/link";
 import { Check, Minus, X } from "lucide-react";
 import { notFound } from "next/navigation";
 import { Quiet, Section } from "@/components/decide/section";
 import { formatDateTime } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
-import { AuthorizationForm, NoArtifactsForm, OutcomeForm, ReceiptForm, ResolveMismatchForm, SignOffFinalQaForm, StartFinalQaForm } from "@/components/submission/forms";
+import { AuthorizationForm, NoArtifactsForm, ReceiptForm } from "@/components/submission/forms";
 import { Meter } from "@/components/tsi/meter";
 import { PageFrame } from "@/components/tsi/page-header";
 import { TextLink } from "@/components/tsi/text-link";
 import { buttonVariants } from "@/components/ui/button";
 import { RailBlock, StageColumns } from "@/components/rfp/stage-columns";
 import { SectionKeys } from "@/components/tsi/section-keys";
-import { StatePill } from "@/components/tsi/state-pill";
 import { getDb } from "@/lib/domain/db";
 import * as E from "@/lib/domain/enums";
 import { people, rfp_opportunities } from "@/lib/domain/schema";
 import { finalQaStatus } from "@/lib/export/final-qa";
-import { responseRead } from "@/lib/export/response-read";
-import { ResponseReadPanel } from "@/components/submission/response-read";
 import { complianceMatrix } from "@/lib/export/compliance-matrix";
 import { placementState } from "@/lib/export/compliance-suggest";
 import { ComplianceMatrix } from "@/components/submission/compliance-matrix";
 import { lastEvent } from "@/lib/export/paths";
 import { cn } from "@/lib/utils";
-import { latestAuthorization, latestOutcome, latestReceipt, mismatchResolution, packageChecksum, submissionChecklist } from "@/lib/export/submission";
+import { latestAuthorization, latestOutcome, latestReceipt, packageChecksum, submissionChecklist } from "@/lib/export/submission";
 import { actorName } from "@/lib/shell/people";
 import { me as signedIn } from "@/lib/shell/me";
 import { confirmChecks } from "../package/actions";
 import { StageChecks } from "@/components/package/stage-checks";
 import { stageCard } from "@/lib/ingest/stage-checks";
-import { confirmInstructionAction, readResponseAgain, suggestPlacementsAction, submitAuthorization, submitMismatchResolution, submitNoArtifacts, submitOutcome, submitReceipt, submitSignOffFinalQa, submitStartFinalQa } from "./actions";
+import { confirmInstructionAction, suggestPlacementsAction, submitAuthorization, submitNoArtifacts, submitReceipt } from "./actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const metadata = { title: "Checklist · TSI RFX" };
@@ -61,9 +59,10 @@ function Later({ open, summary, children }: { open: boolean; summary: string; ch
 }
 
 /**
- * docs/ui/pages/submit.md (WO-UI-26). Submit › Checklist: readiness, then the three human
- * acts around submission in order, with a rail that holds the verdict, what is on the
- * record and the next act. Stays at /submission until the Wave 2 route move.
+ * docs/ui/pages/submit.md (WO-UI-26). Submit › Checklist: readiness, then the human acts around
+ * submission in order, with a rail that holds the verdict, what is on the record and the next act.
+ * Audit A5-13: final QA is done on Review › Final QA and the outcome on Debrief; this page links
+ * to them. Stays at /submission until the Wave 2 route move.
  * This app never submits (rule 8).
  */
 export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id]/submission">) {
@@ -82,16 +81,14 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
   const matrix = complianceMatrix(db, rfp_id);
   const placements = placementState(db, rfp_id);
   const qa = finalQaStatus(db, rfp_id);
-  // D-151: each stage's portal checks sit where its act is: Draft before starting final QA, Review before the sign-off, Submit under Readiness.
-  const draftCard = qa.state === "ready" ? stageCard(db, rfp_id, "draft") : null;
-  const reviewCard = qa.state === "in_qa" ? stageCard(db, rfp_id, "review") : null;
+  // D-151: each stage's portal checks sit where its act is; the Submit ones under Readiness.
   const submitCard = stageCard(db, rfp_id, "submit");
-  const whole = responseRead(db, rfp_id);
+  const finalQaHref = `/rfps/${rfp_id}/review/final-qa`;
+  const debriefHref = `/rfps/${rfp_id}/submission/debrief`;
   const unmet = checklist.filter((i) => i.blocking && !i.ok);
   const authorization = latestAuthorization(db, rfp_id);
   const receipt = latestReceipt(db, rfp_id);
   const outcome = latestOutcome(db, rfp_id);
-  const resolution = outcome?.reconciliation_status === "mismatch" ? mismatchResolution(db, outcome.outcome_record_id) : undefined;
   const { checksum, files } = packageChecksum(db, rfp_id);
   const ev = (type: E.WorkflowEventType) => {
     const e = lastEvent(db, rfp_id, type);
@@ -104,9 +101,9 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
   const met = counted.filter((i) => i.ok).length;
   const next: { label: string; href: string } | null =
     qa.state === "ready"
-      ? { label: draftCard ? "Confirm the Draft checks" : "Start final QA", href: "#s-final-qa" }
+      ? { label: "Start final QA", href: finalQaHref }
       : qa.state === "in_qa"
-        ? { label: reviewCard ? "Confirm the Review checks" : "Sign off final QA", href: "#s-final-qa" }
+        ? { label: "Sign off final QA", href: finalQaHref }
         : !authorization && unmet.length > 0
           ? { label: `Clear ${unmet.length} blocking ${unmet.length === 1 ? "item" : "items"}`, href: "#s-ready" }
           : !authorization
@@ -114,7 +111,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
           : !receipt
             ? { label: "Record receipt", href: "#s-receipt" }
             : !outcome
-              ? { label: "Record outcome", href: "#s-outcome" }
+              ? { label: "Record outcome", href: debriefHref }
               : null;
   const records: Array<[string, string | null]> = [
     ["Final QA", qa.state === "signed_off" ? `Signed off by ${who(qa.signed_off_by)}` : qa.state === "in_qa" ? "In final QA" : null],
@@ -143,9 +140,9 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
       </RailBlock>
       <div className="flex flex-col items-start gap-2 border-t border-border pt-5">
         {next && (
-          <a href={next.href} className={buttonVariants({ variant: "default" })}>
+          <Link href={next.href} className={buttonVariants({ variant: "default" })}>
             {next.label}
-          </a>
+          </Link>
         )}
         {next?.href === "#s-ready" && (
           <a href="#s-authorize" className={buttonVariants({ variant: "secondary" })}>
@@ -161,7 +158,6 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
     <PageFrame width="wide">
       <SectionKeys
         acts={[
-          ...((qa.state === "ready" && !draftCard) || (qa.state === "in_qa" && !reviewCard) ? [{ key: "q", label: qa.state === "ready" ? "Start final QA" : "Sign off final QA", target: "#final-qa-form" }] : []),
           { key: "a", label: "Authorize the submission", target: "#authorize-form" },
         ]}
       />
@@ -198,6 +194,16 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
                                 ? `${who(item.confirmed.by)} checked the solicitation on ${formatDateTime(item.confirmed.at)}: none are required.${item.confirmed.note ? ` “${item.confirmed.note}”` : ""}`
                                 : item.detail}
                     </span>
+                    {item.key === "final_qa" && !item.ok && (
+                      <span className="mt-1 block">
+                        <TextLink href={finalQaHref}>Review › Final QA</TextLink>
+                      </span>
+                    )}
+                    {item.key === "open_gates" && !item.ok && (
+                      <span className="mt-1 block">
+                        <TextLink href={`/rfps/${rfp_id}/requirements?filter=gates`}>Decide them on Triage › Requirements</TextLink>
+                      </span>
+                    )}
                     {item.key === "required_artifacts" && item.unchecked && <NoArtifactsForm rfpId={rfp_id} actorName={me} submit={submitNoArtifacts} />}
                     {item.key === "submit_checks" && submitCard && !authorization && (
                       <span className="mt-2 block">
@@ -217,49 +223,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
           )}
         </Section>
 
-        <Section
-          n={2}
-          id="s-final-qa"
-          title="Final QA"
-          ev={ev(qa.state === "signed_off" ? "final_qa.signed_off" : "final_qa.started")}
-          aside={qa.state === "signed_off" ? <span className="text-meta text-muted-foreground">Signed off</span> : qa.state === "in_qa" ? <StatePill mine>In final QA</StatePill> : null}
-        >
-          {qa.state === "not_ready" && (
-            <Quiet>
-              {qa.reason}
-              {qa.unapproved > 0 && (
-                <>
-                  {" "}
-                  Final QA starts when every question is approved on{" "}
-                  <TextLink href={`/rfps/${rfp_id}/drafting?filter=review`}>Review › To approve</TextLink>
-                  .
-                </>
-              )}
-            </Quiet>
-          )}
-          {draftCard && <StageChecks rfpId={rfp_id} {...draftCard} confirm={confirmChecks} />}
-          {qa.state === "ready" && !draftCard && <StartFinalQaForm rfpId={rfp_id} actorName={me} questions={qa.questions} submit={submitStartFinalQa} />}
-          {(qa.state === "in_qa" || qa.state === "signed_off") && (
-            <Facts
-              rows={[
-                ["Started by", qa.started_by ? `${who(qa.started_by)}${qa.started_at ? `, ${formatDateTime(qa.started_at)}` : ""}` : "Not recorded"],
-                ...(qa.state === "signed_off"
-                  ? ([
-                      ["Signed off by", `${who(qa.signed_off_by)}, ${formatDateTime(qa.signed_off_at)}`],
-                      ...(qa.note ? ([["What was checked", qa.note]] as Array<[string, string]>) : []),
-                    ] as Array<[string, string]>)
-                  : []),
-              ]}
-            />
-          )}
-          {(qa.state === "in_qa" || qa.state === "signed_off") && (
-            <ResponseReadPanel rfpId={rfp_id} read={whole} when={whole.read ? formatDateTime(whole.read.at) : null} readAgain={readResponseAgain} />
-          )}
-          {reviewCard && <StageChecks rfpId={rfp_id} {...reviewCard} confirm={confirmChecks} />}
-          {qa.state === "in_qa" && !reviewCard && <SignOffFinalQaForm rfpId={rfp_id} actorName={me} submit={submitSignOffFinalQa} />}
-        </Section>
-
-        <Section n={3} id="s-authorize" title="Authorize the submission" ev={ev("submission.authorized")} aside={authorization ? <span className="text-meta text-muted-foreground">Authorized</span> : null}>
+        <Section n={2} id="s-authorize" title="Authorize the submission" ev={ev("submission.authorized")} aside={authorization ? <span className="text-meta text-muted-foreground">Authorized</span> : null}>
           {authorization && (
             <Facts
               rows={[
@@ -280,7 +244,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
           )}
         </Section>
 
-        <Section n={4} id="s-receipt" title="Receipt" ev={ev("submission.receipt_recorded")} aside={receipt ? <span className="text-meta text-muted-foreground">{label(receipt.delivery_status)}</span> : null}>
+        <Section n={3} id="s-receipt" title="Receipt" ev={ev("submission.receipt_recorded")} aside={receipt ? <span className="text-meta text-muted-foreground">{label(receipt.delivery_status)}</span> : null}>
           {receipt && (
             <Facts
               rows={[
@@ -297,43 +261,12 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
           </Later>
         </Section>
 
-        <Section
-          n={5}
-          id="s-outcome"
-          title="Outcome"
-          ev={ev("outcome.recorded")}
-          aside={
-            outcome ? (
-              outcome.reconciliation_status === "aligned" ? (
-                <span className="text-meta text-gov-supports">The CRM and this record agree</span>
-              ) : outcome.reconciliation_status === "mismatch" ? (
-                <span className="text-meta text-gov-contradicts">The CRM and this record disagree</span>
-              ) : (
-                <span className="text-meta text-muted-foreground">Waiting on the CRM&rsquo;s disposition</span>
-              )
-            ) : null
-          }
-        >
-          {outcome && (
-            <Facts
-              rows={[
-                ["Final outcome", label(outcome.final_outcome)],
-                ["CRM disposition", outcome.deal_status ?? "Not recorded"],
-                ...(outcome.rfp_disposition ? ([["RFP disposition", outcome.rfp_disposition]] as Array<[string, string]>) : []),
-                ["Confirmed by", outcome.confirmed_by ? `${who(outcome.confirmed_by)}${outcome.confirmed_at ? `, ${formatDateTime(outcome.confirmed_at)}` : ""}` : "Nobody yet"],
-                ...(outcome.outcome_reason ? ([["Why", outcome.outcome_reason]] as Array<[string, string]>) : []),
-              ]}
-            />
-          )}
-          {resolution && <Quiet>Mismatch resolved by {who(resolution.actor_id)}. Both sources stay on the record.</Quiet>}
-          {outcome?.reconciliation_status === "mismatch" && !resolution && (
-            <ResolveMismatchForm rfpId={rfp_id} actorName={me} dealStatus={outcome.deal_status} disposition={outcome.rfp_disposition ?? label(outcome.final_outcome)} outcomes={E.FINAL_OUTCOME} submit={submitMismatchResolution} />
-          )}
-          {!receipt && !outcome && <Quiet>Opens once a receipt is on the record. Record it at award.</Quiet>}
-          <Later open={!!receipt && !outcome} summary={outcome ? "Record outcome again" : "Record outcome"}>
-            <OutcomeForm rfpId={rfp_id} actorName={me} outcomes={E.FINAL_OUTCOME} submit={submitOutcome} />
-          </Later>
-        </Section>
+        {receipt && (
+          <Quiet>
+            {outcome ? `Outcome: ${label(outcome.final_outcome).toLowerCase()}. ` : ""}The outcome is recorded on <TextLink href={debriefHref}>Debrief</TextLink>
+            {outcome ? ", with the CRM's disposition beside it." : "."}
+          </Quiet>
+        )}
         </div>
       </StageColumns>
     </PageFrame>

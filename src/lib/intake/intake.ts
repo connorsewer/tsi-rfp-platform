@@ -16,6 +16,7 @@ import { extractText } from "@/lib/ingest/extract-text";
 import { pathInside, safeFileName } from "@/lib/ingest/file-name";
 import { endOfDayOrNull } from "@/lib/time/zone";
 import type { PortalPackage } from "@/lib/portals/types";
+import { gateRfpNotPursued } from "@/lib/rfp/pursued";
 
 /**
  * WO-command-center item 1. Intake is the stage before an RFP exists: something
@@ -719,7 +720,8 @@ export function rfpSignalCounts(db: Db): Map<string, RfpSignalCounts> {
   };
 
   for (const r of db.all<{ rfp_id: string; n: number }>(
-    sql`select rfp_id, count(*) as n from requirement_gates where final_disposition = 'unresolved' group by rfp_id`,
+    // Audit A5-02: after a pursue, an undecided gate is a condition on the Submit checklist, not an open gate.
+    sql`select g.rfp_id as rfp_id, count(*) as n from requirement_gates g where g.final_disposition = 'unresolved' and ${gateRfpNotPursued} group by g.rfp_id`,
   )) {
     at(r.rfp_id).open_gate_count = Number(r.n);
   }

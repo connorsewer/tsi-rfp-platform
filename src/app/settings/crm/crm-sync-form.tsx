@@ -1,6 +1,7 @@
 "use client";
 
 import { countLocale } from "@/lib/format/count";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -96,7 +97,14 @@ export function CrmSyncForm({ started }: { started: boolean }) {
                 {lookalikes.map((r) => (
                   <li key={r.record_id}>
                     {r.crm_number ?? r.record_id} &ldquo;{r.name}&rdquo; looks like &ldquo;{r.maybe_same!.rfp_name}&rdquo;, started in the app.{" "}
-                    <span className="text-muted-foreground">{r.maybe_same!.ask ? "Syncing asks in Today." : "Asked in Today."}</span>
+                    {/* Audit A5-06: an open question opens on the RFP, where it is asked. */}
+                    {r.maybe_same!.ask ? (
+                      <span className="text-muted-foreground">Syncing asks in Today and on the RFP.</span>
+                    ) : (
+                      <Link href={`/rfps/${r.maybe_same!.rfp_id}#crm-match`} className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+                        Answer it on the RFP
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>

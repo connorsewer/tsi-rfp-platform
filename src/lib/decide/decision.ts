@@ -117,7 +117,7 @@ export function recordBidDecision(db: Db, input: RecordBidDecisionInput): Record
 
   // D-151: pursuing rests on a record of what the portal held. A no-pursue or a wait doesn't.
   if ((input.decision === "pursue" || input.decision === "conditional_pursue") && !triageAttested(db, input.rfp_id)) {
-    throw new Error(`${stageRefusal(stageStatus(db, input.rfp_id, "triage")) ?? "Confirm the Triage checks before recording a pursue decision."} They're on The RFP › Files.`);
+    throw new Error(`${stageRefusal(stageStatus(db, input.rfp_id, "triage")) ?? "Confirm the Triage checks before recording a pursue decision."} They're on Triage › Files and checks.`);
   }
 
   const pkg = input.decision_package_id ? packageById(db, input.decision_package_id) : latestPackage(db, input.rfp_id);
