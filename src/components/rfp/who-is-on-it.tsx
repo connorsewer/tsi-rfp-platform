@@ -36,35 +36,33 @@ export function WhoIsOnIt({
         id="who-h"
         title="Who's on it"
         meta={load.questions ? `${load.questions - load.unowned} of ${load.questions} questions have a writer` : undefined}
-        actions={load.questions ? assign : undefined}
+        actions={
+          <>
+            {/* Audit 6 P5: one way to set the three roles, the header's Assign dialog; the cells only say who. */}
+            <Link href="?assign=1" scroll={false} className="rounded-xs text-table text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+              {ownerId && leadId && writerIds.length ? "Change owner, lead or writer" : "Set owner, lead and writer"}
+            </Link>
+            {load.questions ? assign : null}
+          </>
+        }
       />
       <dl className="grid gap-x-8 gap-y-3 text-table @md:grid-cols-2 @2xl:grid-cols-4">
         <div>
           <dt className="text-meta text-muted-foreground">Opportunity owner</dt>
           <dd className="flex items-baseline gap-2">
             <span className={ownerId ? "font-semibold" : "text-muted-foreground"}>{name(ownerId) ?? "Unassigned"}</span>
-            {/* Opens the header's Assign dialog, so there is one form for owner and lead. */}
-            <Link href="?assign=1" scroll={false} className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
-              {ownerId ? "Change" : "Assign"}
-            </Link>
           </dd>
         </div>
         <div>
           <dt className="text-meta text-muted-foreground">RFP lead</dt>
           <dd className="flex items-baseline gap-2">
             <span className={leadId ? "font-semibold" : "text-muted-foreground"}>{name(leadId) ?? "Unassigned"}</span>
-            <Link href="?assign=1" scroll={false} className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
-              {leadId ? "Change" : "Assign"}
-            </Link>
           </dd>
         </div>
         <div>
           <dt className="text-meta text-muted-foreground">Writer</dt>
           <dd className="flex items-baseline gap-2">
             <span className={writerIds.length ? "font-semibold" : "text-muted-foreground"}>{writerIds.length ? writerIds.map((id) => name(id)).join(", ") : "Unassigned"}</span>
-            <Link href="?assign=1" scroll={false} className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
-              {writerIds.length ? "Change" : "Assign"}
-            </Link>
           </dd>
         </div>
         <div>

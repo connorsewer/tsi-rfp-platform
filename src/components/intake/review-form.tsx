@@ -14,6 +14,7 @@ import { INTAKE_DECISIONS } from "@/lib/intake/outcomes";
 import { addToRfp, classify, convert, review } from "@/app/intake/actions";
 import { IntakeDecisionFields, useIntakeDecision } from "./intake-decision";
 import { Recorder } from "@/components/shell/signed-in";
+import { Morph } from "@/components/tsi/morph";
 
 /**
  * AI-TASK-001 again. New mail is read on arrival (I-01), so this shows only for an item with
@@ -136,7 +137,7 @@ export function IntakeDecisionForm({
         </span>
         <span className="ml-auto flex flex-wrap items-center gap-2">
           <SubmitButton hintBefore missing={d.missing && `${d.missing}.`} pending={pending}>
-            {d.converting ? "Create the RFP" : d.adding ? "Add to the RFP" : "Record outcome"}
+            <Morph>{d.converting ? "Create the RFP" : d.adding ? "Add to the RFP" : "Record outcome"}</Morph>
           </SubmitButton>
         </span>
       </div>

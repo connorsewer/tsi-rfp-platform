@@ -67,7 +67,7 @@ export function RfpHeader({
   const due = countdown(rfp.submission_deadline, rfp.submission_timezone);
   const tsiAt = tsiDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, frame.deadlineSource);
   return (
-    <div className="flex flex-col gap-1 px-4 pt-4 pb-3 @xl:px-rfp">
+    <div className="flex flex-col px-4 pt-4 pb-3 transition-[padding] duration-(--dur-2) ease-out-ui @xl:px-rfp @xl:group-data-condensed/head:py-2.5">
       <div className="flex min-w-0 items-center gap-x-3 @max-xl:flex-wrap @max-xl:gap-y-1.5">
         {/* Phones: the name takes two lines and the state wraps under it, rather than a clipped name. */}
         <h1 className="min-w-0 truncate text-title font-semibold @max-xl:line-clamp-2 @max-xl:basis-full @max-xl:whitespace-normal" title={rfp.rfp_name}>
@@ -104,6 +104,8 @@ export function RfpHeader({
         <RfpMoreMenu rfpId={rfp.rfp_id} rfpName={rfp.rfp_name} close={canEdit ? setRfpClosed : null} closeState={closeState} duplicates={duplicates} remove={remove} />
         {/* U3-18: the stage bar's dot already names the stage, so the pill shows only a closed RFP's outcome. Audit C-01: neutral. */}
         {rfp.lifecycle_state?.endsWith("_closed") && <LifecyclePill state={rfp.lifecycle_state} className="shrink-0" />}
+        {/* Audit 6 P1: folded, the name row keeps the days left. */}
+        {due && <span className="hidden shrink-0 text-table text-muted-foreground tabular-nums @xl:group-data-condensed/head:inline">{due}</span>}
         {rfp.support_tier ? (
           <span className="shrink-0" title={tier?.override_flag ? `Assigned by ${actorName(tier.assigned_by, names)}; suggested ${label(tier.recommended_tier).toLowerCase()}` : undefined}>
             <Tag>{label(rfp.support_tier)}</Tag>
@@ -112,8 +114,10 @@ export function RfpHeader({
           <span className="text-meta text-muted-foreground">Tier not assigned</span>
         )}
       </div>
+      {/* Audit 6 P1: the facts fold away while the work scrolls; hidden, they leave the tab order too. */}
+      <div className="grid grid-rows-[1fr] pt-1 transition-[grid-template-rows,opacity,padding,visibility] duration-(--dur-2) ease-out-ui @xl:group-data-condensed/head:invisible @xl:group-data-condensed/head:grid-rows-[0fr] @xl:group-data-condensed/head:pt-0 @xl:group-data-condensed/head:opacity-0">
       {/* Audit RF-27: the facts wrap rather than clip, and `overflow-clip` (unlike hidden) can't be scrolled sideways by focus. */}
-      <div className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-1 overflow-clip [overflow-clip-margin:4px] text-table @max-xl:gap-x-4 [&>*]:shrink-0 [&>*:nth-child(3)]:min-w-28 [&>*:nth-child(3)]:shrink">
+      <div className="flex min-h-0 min-w-0 flex-wrap items-center gap-x-6 gap-y-1 overflow-clip [overflow-clip-margin:4px] text-table @max-xl:gap-x-4 [&>*]:shrink-0 [&>*:nth-child(3)]:min-w-28 [&>*:nth-child(3)]:shrink">
         <Fact term="Due">
           {rfp.submission_deadline ? (
             <span className="tabular-nums">
@@ -150,6 +154,7 @@ export function RfpHeader({
         </Fact>
         {/* P1 (beauty pass): the CRM record's number and status live in The RFP's "From the CRM", so the facts fit one line. */}
         {theRfp}
+      </div>
       </div>
     </div>
   );

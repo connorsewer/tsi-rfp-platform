@@ -57,7 +57,7 @@ const PARAMS = {
   req: parseAsString,
 };
 
-/** A settled gate carries its verdict hue; an open one reads neutral with weight, the suggestion beside it in words. */
+/** A settled gate carries its verdict hue. Audit 6 P8: an open one is the column's normal, so it reads quiet and the suggestion carries the row. */
 function GateCell({ gate }: { gate: RequirementView["gate"] }) {
   if (!gate) return null;
   if (gate.disposition !== "unresolved" || gate.decided_by) {
@@ -66,8 +66,8 @@ function GateCell({ gate }: { gate: RequirementView["gate"] }) {
   }
   return (
     <span className="flex min-w-0 items-baseline gap-1.5">
-      <span className="font-semibold">Open</span>
-      <span className="truncate text-meta text-muted-foreground @max-2xl:hidden">suggests {encode("gate_classification", gate.classification).label.toLowerCase()}</span>
+      <span className="text-muted-foreground">Open</span>
+      <span className="truncate text-meta text-tertiary @max-2xl:hidden">suggests {encode("gate_classification", gate.classification).label.toLowerCase()}</span>
     </span>
   );
 }

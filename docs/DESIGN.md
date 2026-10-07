@@ -348,7 +348,8 @@ Motion explains a change of state and stops. Tokens: `dur-1` 120 ms (hover, pres
 - **Approval lands:** the chip crossfades from dashed to solid and the row's background pulses `surface-selected` once (180 ms).
 - **AI job running:** a spinning `loader-circle` in `activity` blue with a count ("Checking claims 4 of 6"). Long jobs also show in the job tray. No shimmer on content that exists.
 - **Panels:** the evidence panel and sheets slide 8 px and fade; they never bounce.
-- **Reduced motion:** every duration becomes 0 and the spinner stops; progress text still updates.
+- **Reduced motion (audit 6 P10):** fades, colour and blur keep their durations; anything that slides, scales or resizes lands at once. The spinner keeps turning, since it is the only sign of work, and progress text still updates.
+- **Label morph (audit 6 P9):** a button whose label changes with state wraps it in `Morph`, so the new words blur in over `--dur-2`.
 
 Decorative motion (Magic UI, Aceternity effects) is allowed only on empty states, the sign-in page and one "AI is working" illustration on a first-run job. Never on a table, form or review screen.
 

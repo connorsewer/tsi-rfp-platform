@@ -32,6 +32,7 @@ import { ReviewLinkForm } from "./review-link-form";
 import { Spinner } from "@/components/ui/spinner";
 import { Segmented } from "@/components/tsi/sub-nav";
 import { Recorder } from "@/components/shell/signed-in";
+import { Morph } from "@/components/tsi/morph";
 
 /**
  * Audit A-10. A single letter that spends money asks once: the first press says what the second
@@ -547,7 +548,7 @@ export function ActionBar(props: ActionBarProps) {
                 pending={act.pending || (needsChecks && waitingOn === versionKey && checking)}
                 title={needsChecks ? (checking ? "The checks are reading this version. It is approved when they finish." : "Runs the checks on this version, then approves it.") : undefined}
               >
-                {needsChecks ? "Check and approve" : overrideCount > 0 ? `Approve over ${overrideCount} ${overrideCount === 1 ? "flag" : "flags"}` : "Approve answer"}
+                <Morph>{needsChecks ? "Check and approve" : overrideCount > 0 ? `Approve over ${overrideCount} ${overrideCount === 1 ? "flag" : "flags"}` : "Approve answer"}</Morph>
                 <KbdHint className={HINT} onDark>⌘↵</KbdHint>
               </Button>
             )}

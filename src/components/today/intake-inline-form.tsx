@@ -18,6 +18,7 @@ import type { IntakeQueueItem } from "@/lib/today/detail";
 import { cn } from "@/lib/utils";
 import { ActBar, DetailScroll } from "./act-parts";
 import { useZone } from "@/components/shell/zone";
+import { Morph } from "@/components/tsi/morph";
 
 /**
  * classify_intake inline. Today walks the whole queue in place, oldest first, with the same
@@ -206,7 +207,7 @@ export function IntakeInlineForm({
           </Button>
         )}
         <SubmitButton hintBefore missing={d.missing && `${d.missing}.`} pending={pending}>
-          {d.converting ? "Create the RFP" : d.adding ? "Add to the RFP" : "Record outcome"}
+          <Morph>{d.converting ? "Create the RFP" : d.adding ? "Add to the RFP" : "Record outcome"}</Morph>
           {items.length > 1 && <span className="font-normal opacity-70 tabular-nums">{index + 1} of {items.length}</span>}
         </SubmitButton>
       </ActBar>
