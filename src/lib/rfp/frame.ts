@@ -11,7 +11,7 @@ import {
   rfp_opportunities,
   support_tier_assignments,
 } from "@/lib/domain/schema";
-import { stageOfState, STAGES, type StageFacts } from "@/components/rfp/stages";
+import type { StageFacts } from "@/components/rfp/stages";
 import { factUsage } from "@/lib/governance/registry";
 import { REMOVED_STATUS } from "@/lib/extract/edit";
 
@@ -43,8 +43,9 @@ export function rfpFrame(db: Db, rfpId: string) {
     select count(*) as n from requirements r
     where r.rfp_id = ${rfpId} and r.kind = 'question'
       and exists (select 1 from response_items x where x.requirement_id = r.requirement_id)`);
-  const stageIndex = STAGES.findIndex((s) => s.key === stageOfState(rfp.lifecycle_state));
   const facts: StageFacts = {
+    // Audit A5-11: the lifecycle state says which stage the RFP is in.
+    state: rfp.lifecycle_state,
     // D-151: the Triage checks are on the record (gaps or not); that, not extraction, is what the attestation means now.
     attested: triageAttested(db, rfpId),
     extracted,
@@ -53,8 +54,6 @@ export function rfpFrame(db: Db, rfpId: string) {
     questions,
     drafted,
     approved,
-    // approvePlan moves the RFP from planning to drafting; anything past Plan & assign had a plan approved or waived.
-    planApproved: rfp.lifecycle_state !== "no_pursue_closed" && stageIndex > STAGES.findIndex((s) => s.key === "plan"),
     submitted: n(sql`select count(*) as n from submission_receipts where rfp_id = ${rfpId}`) > 0,
     hasOutcome: n(sql`select count(*) as n from outcome_records where rfp_id = ${rfpId}`) > 0,
   };

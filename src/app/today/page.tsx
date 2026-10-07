@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { formatDeadlineTime, tsiDeadlineTime } from "@/components/rfp/dates";
-import { nextStage, STAGES } from "@/components/rfp/stages";
+import { currentStage, STAGES } from "@/components/rfp/stages";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { StatePill } from "@/components/tsi/state-pill";
 import { ActBar, DetailScroll } from "@/components/today/act-parts";
@@ -86,7 +86,8 @@ function countdown(iso: string, now: Date, timezone: string | null): string | nu
 
 /** Title, RFP, submission deadline, stage and the way out to the act's own page. */
 function DetailHead({ act, frame, now }: { act: Act; frame: RfpFrame | null; now: Date }) {
-  const stageKey = frame ? nextStage(frame.facts) : null;
+  // Audit A5-11: the same stage the RFPs list and the stage bar name, from the lifecycle state.
+  const stageKey = frame ? currentStage(frame.facts) : null;
   const stage = stageKey ? STAGES.find((s) => s.key === stageKey) : null;
   const rfp = frame?.rfp;
   const tsiAt = rfp ? tsiDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, frame?.deadlineSource) : null;

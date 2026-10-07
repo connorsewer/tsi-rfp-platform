@@ -5,7 +5,7 @@ import { and, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import * as E from "@/lib/domain/enums";
 import {
-  outcome_records, package_items, requirements, rfp_opportunities, submission_authorizations, submission_receipts,
+  outcome_records, package_items, requirement_gates, requirements, rfp_opportunities, submission_authorizations, submission_receipts,
   workflow_events,
 } from "@/lib/domain/schema";
 import { artifactLibraryStates } from "@/lib/library/artifact-match";
@@ -88,6 +88,15 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
     const r = reqs.get(id);
     return [r ? (fix(r.source_label) ?? `#${r.ordinal + 1}`) : "an answer"];
   });
+  const openGates = db
+    .select({ requirement_id: requirement_gates.requirement_id })
+    .from(requirement_gates)
+    .where(and(eq(requirement_gates.rfp_id, rfp_id), eq(requirement_gates.final_disposition, "unresolved")))
+    .all()
+    .map((g) => {
+      const r = reqs.get(g.requirement_id);
+      return r ? (fix(r.source_label) ?? `#${r.ordinal + 1}`) : "a requirement";
+    });
   // S-01: nothing extracted is not the same as nothing required. A person has to say so.
   const noneConfirmed = artifacts.length === 0 ? noArtifactsConfirmation(db, rfp_id) : undefined;
 
@@ -184,6 +193,17 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
         matrix.blocking.length === 0
           ? `All ${matrix.rows.filter((r) => r.type !== "Document").length} mandatory requirements show where the response meets them.`
           : `${matrix.blocking.length} open in the compliance matrix: ${refList(matrix.blocking.map((r) => r.ref))}.`,
+    },
+    {
+      // Audit A5-02: a pursue settles the gates as Triage work; any left undecided are conditions to confirm here.
+      key: "open_gates",
+      label: "Every gate is decided",
+      ok: openGates.length === 0,
+      blocking: true,
+      detail:
+        openGates.length === 0
+          ? "No requirement that could rule TSI out is left undecided."
+          : `${openGates.length === 1 ? "1 requirement" : `${openGates.length} requirements`} that could rule TSI out ${openGates.length === 1 ? "is" : "are"} still undecided: ${refList(openGates)}. Confirm TSI meets each one, or say why not.`,
     },
     {
       key: "pricing_form",

@@ -71,15 +71,15 @@ const FLOW: TourStep[] = [
     anchor: "[data-stage='draft']",
   },
   {
-    path: "/rfps/{rfp}/drafting?filter=review",
+    path: "/rfps/{rfp}/review/approve",
     title: "Review",
-    body: "Drafts wait here for approval. Checks flag any claim its sources don't support. Expert questions and their replies sit next door. The sign-off waits on the Review checks: Q&A, addenda, and what the portal shows that the files don't.",
+    body: "Drafts wait here for approval, with checks on any claim its sources don't support. Expert questions, the buyer's Q&A and final QA sit beside them. Final QA signs off once Q&A, addenda and the portal are checked.",
     anchor: "[data-stage='review']",
   },
   {
     path: "/rfps/{rfp}/submission",
     title: "Submit",
-    body: "Final checks, the export in the buyer's own format, sign-off and the receipt, in one checklist. The Submit checks, the buyer's instructions and a complete package, come before authorizing.",
+    body: "The export in the buyer's own format, the authorization and the receipt, in one checklist. The Submit checks, the buyer's instructions and a complete package, come before authorizing.",
     anchor: "[data-stage='submit']",
   },
   {
@@ -122,7 +122,7 @@ const PRACTICE: TourStep[] = [
   {
     path: "/rfps/{rfp}/submission",
     title: "That's the loop",
-    body: "Submit gathers the final checks, the export and sign-off. You've done what a real bid asks of you. Start the practice over from ⌘K whenever you like.",
+    body: "Submit gathers the export, authorization and receipt. You've done what a real bid asks of you. Start the practice over from ⌘K whenever you like.",
     anchor: "[data-stage='submit']",
   },
 ];

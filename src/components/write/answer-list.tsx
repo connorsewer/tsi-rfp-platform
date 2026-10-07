@@ -21,9 +21,9 @@ import { useKeys } from "@/components/shell/keymap";
 import { useHeldKeys } from "@/components/shell/undo";
 import { useSetMoving } from "./write-split";
 
-const FILTER_LABEL: Record<AnswerFilter, string> = { all: "All", mine: "Needs me", todraft: "To draft", review: "To review", flagged: "Flagged", approved: "Approved" };
+const FILTER_LABEL: Record<AnswerFilter, string> = { all: "All", mine: "Needs me", todraft: "To draft", review: "To approve", flagged: "Flagged", approved: "Approved" };
 /** A narrow list (the evidence panel open) sets the filters in two rows of three, with shorter words. */
-const FILTER_SHORT: Partial<Record<AnswerFilter, string>> = { mine: "Mine", todraft: "Draft", review: "Review" };
+const FILTER_SHORT: Partial<Record<AnswerFilter, string>> = { mine: "Mine", todraft: "Draft", review: "Approve" };
 const VIRTUAL_AFTER = 200;
 
 type Entry = { kind: "section"; title: string } | { kind: "row"; row: AnswerRow };
@@ -49,7 +49,9 @@ export function AnswerList({ rows: loaded, selectedId: shownId, basePath, header
     setTarget(id);
     startMove(() => router.push(href(id), { scroll: false }));
   };
-  const [filter, setFilter] = useQueryState("filter", parseAsStringLiteral(ANSWER_FILTERS).withDefault("all"));
+  // Audit A5-12: Review › To approve opens on the answers waiting for approval.
+  const defaultFilter: AnswerFilter = basePath.endsWith("/review/approve") ? "review" : "all";
+  const [filter, setFilter] = useQueryState("filter", parseAsStringLiteral(ANSWER_FILTERS).withDefault(defaultFilter));
   const [q, setQ] = useQueryState("q", { defaultValue: "" });
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -84,7 +86,7 @@ export function AnswerList({ rows: loaded, selectedId: shownId, basePath, header
 
   const href = (id: string) => {
     const p = new URLSearchParams({ requirement: id });
-    if (filter !== "all") p.set("filter", filter);
+    if (filter !== defaultFilter) p.set("filter", filter);
     if (q) p.set("q", q);
     return `${basePath}?${p}`;
   };
@@ -208,7 +210,7 @@ export function AnswerList({ rows: loaded, selectedId: shownId, basePath, header
               aria-label={`${FILTER_LABEL[f]}, ${counts[f]}`}
               title={FILTER_LABEL[f]}
               tabIndex={filter === f ? 0 : -1}
-              onClick={() => void setFilter(f === "all" ? null : f)}
+              onClick={() => void setFilter(f === defaultFilter ? null : f)}
               className={cn(
                 "flex h-8 flex-auto items-center justify-center gap-1 rounded-xs px-1.5 text-meta whitespace-nowrap text-muted-foreground outline-none transition-colors duration-(--dur-1) ease-out-ui hover:text-foreground focus-visible:focus-ring",
                 filter === f && "bg-surface font-medium text-foreground shadow-raised",

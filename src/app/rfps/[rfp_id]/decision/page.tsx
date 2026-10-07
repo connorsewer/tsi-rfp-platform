@@ -250,7 +250,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
           </h2>
           {!triageAttested(db, rfp_id) && (
             <Quiet>
-              A pursue waits on the Triage checks. Confirm them on <TextLink href={`/rfps/${rfp_id}/package`}>The RFP › Files</TextLink>; a no-pursue doesn&rsquo;t.
+              A pursue waits on the Triage checks. Confirm them on <TextLink href={`/rfps/${rfp_id}/package`}>Triage › Files and checks</TextLink>; a no-pursue doesn&rsquo;t.
             </Quiet>
           )}
           <DecisionForm

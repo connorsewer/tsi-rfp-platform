@@ -6,7 +6,7 @@ import ExcelJS from "exceljs";
 import { eq } from "drizzle-orm";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
-import { content_items, package_items, portal_checklists, required_artifacts, requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { content_items, package_items, portal_checklists, required_artifacts, requirement_gates, requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { exportApprovedDocx } from "./docx";
 import { fillQuestionnaire } from "./xlsx-fill";
@@ -284,6 +284,7 @@ describe("submission", () => {
       submit_checks: true,
       required_artifacts: false,
       compliance_matrix: true,
+      open_gates: true,
       pricing_form: true,
       signed_forms: false,
       package_files: false,
@@ -292,6 +293,15 @@ describe("submission", () => {
     });
     expect(checklist.find((i) => i.key === "questions_approved")!.detail).toBe("1 of 2 questions have no approved answer.");
     expect(checklist.find((i) => i.key === "required_artifacts")!.detail).toContain("Certificate of insurance");
+  });
+
+  it("lists a gate left undecided after a pursue as a blocking condition (audit A5-02)", () => {
+    const { db, rfp } = seed([{ text: "Approved." }]);
+    const req = db.select().from(requirements).where(eq(requirements.rfp_id, rfp.rfp_id)).get()!;
+    db.insert(requirement_gates).values({ rfp_id: rfp.rfp_id, requirement_id: req.requirement_id, gate_category: "implementation", system_classification: "unresolved", system_rationale: "r", confidence: 0.5 }).run();
+    const item = submissionChecklist(db, rfp.rfp_id).find((i) => i.key === "open_gates")!;
+    expect(item).toMatchObject({ ok: false, blocking: true });
+    expect(item.detail).toContain("still undecided");
   });
 
   it("holds the Submit checks as a blocking item that no condition writes around (D-151)", () => {

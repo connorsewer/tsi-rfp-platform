@@ -1,15 +1,16 @@
 import { notFound, redirect } from "next/navigation";
-import { nextStagePath } from "@/components/rfp/stages";
-import { chainStatus } from "@/lib/chain/status";
+import { currentStage, locate, nextStagePath } from "@/components/rfp/stages";
 import { getDb } from "@/lib/domain/db";
 import { rfpFrameForPage } from "@/lib/rfp/frame";
-import { myActs, myViewer } from "@/lib/shell/me";
+import { compareActs } from "@/lib/today/acts";
+import { myActs } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 /**
- * WO-UI-04: lands on the stage that holds the next act. When an act waits on you in a
- * stage, that act decides (the "Waiting on you" line and the landing agree); otherwise the
- * stage facts do. The query string carries over, so `?assign=1` still opens Assign.
+ * WO-UI-04, audit A5-02: lands on the stage the RFP is in (its lifecycle state). When an act in
+ * that stage waits on you, that act decides where in the stage; an act left over from an earlier
+ * stage stays on the "Waiting on you" line and never takes the landing. The query string carries
+ * over, so `?assign=1` still opens Assign.
  */
 export default async function RfpIndex({ params, searchParams }: PageProps<"/rfps/[rfp_id]">) {
   await showViewerTimes();
@@ -20,12 +21,18 @@ export default async function RfpIndex({ params, searchParams }: PageProps<"/rfp
   const query = new URLSearchParams();
   for (const [k, v] of Object.entries(await searchParams)) for (const one of [v].flat()) if (one !== undefined) query.append(k, one);
   const qs = query.size ? `?${query}` : "";
-  // The layout already read this request's acts (myActs is once per request), so the landing reuses them.
-  const acts = (await myActs()).filter((a) => a.rfpId === rfp_id);
-  const waiting = chainStatus(db, rfp_id, await myViewer(), new Date(), acts).waiting?.href;
   const root = `/rfps/${rfp_id}/`;
-  if (waiting?.startsWith(root) && waiting.length > root.length) {
-    const [path, hash = ""] = waiting.split("#");
+  const stage = currentStage(frame.facts);
+  // The layout already read this request's acts (myActs is once per request), so the landing reuses them.
+  const act = (await myActs())
+    .filter((a) => a.rfpId === rfp_id && !a.running && a.group !== "waiting" && a.href.startsWith(root) && a.href.length > root.length)
+    .sort(compareActs)
+    .find((a) => {
+      const [path, search = ""] = a.href.slice(root.length).split("#")[0].split("?");
+      return locate(path.split("/"), search).stage?.key === stage;
+    });
+  if (act) {
+    const [path, hash = ""] = act.href.split("#");
     const [stagePath, actQuery] = path.split("?");
     // The act's own query (a filter, a question) wins; anything else the link carried rides along.
     redirect(`${stagePath}${actQuery ? `?${actQuery}` : qs}${hash ? `#${hash}` : ""}`);

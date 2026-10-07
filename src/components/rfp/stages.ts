@@ -9,7 +9,7 @@ import type { RfpLifecycleState } from "@/lib/domain/enums";
 export type StageKey = "triage" | "plan" | "draft" | "review" | "submit" | "debrief";
 
 export interface SubView {
-  /** Path under /rfps/[id]/, optionally with a query that tells it apart ("drafting?filter=review"). */
+  /** Path under /rfps/[id]/, optionally with a query that tells it apart ("review?view=packets"). */
   path: string;
   label: string;
 }
@@ -26,8 +26,14 @@ export const STAGES: Stage[] = [
   {
     key: "triage",
     label: "Triage",
-    about: "Decide whether to pursue and at what tier",
-    sub: [{ path: "decision", label: "Decision" }],
+    about: "Read the files, check the requirements and gates, and decide whether to pursue",
+    // Audit A5-01: Triage's own work, in the order Nikki does it. The routes are unchanged.
+    sub: [
+      { path: "package", label: "Files and checks" },
+      { path: "requirements", label: "Requirements" },
+      { path: "extraction", label: "Fields" },
+      { path: "decision", label: "Decision" },
+    ],
   },
   { key: "plan", label: "Plan & assign", about: "Kick-off, the plan, and who owns what", sub: [{ path: "plan", label: "Plan" }] },
   {
@@ -43,18 +49,23 @@ export const STAGES: Stage[] = [
   {
     key: "review",
     label: "Review",
-    about: "Approve answers and get experts' confirmations",
+    about: "Approve answers, get experts' confirmations, check the buyer's Q&A and addenda, and sign off final QA",
     sub: [
-      { path: "drafting?filter=review", label: "To approve" },
+      // Audit A5-12: its own view of the answers waiting for approval, so a filter change keeps Review lit.
+      { path: "review/approve", label: "To approve" },
       // P1 (audit U3-20): one row for Review; the questions/packets switch used to be a second sub-nav on the page.
       { path: "review", label: "Expert questions" },
       { path: "review?view=packets", label: "Reviewer packets" },
+      // D-102: what TSI asked the buyer and what came back, beside the addenda, checked at Review (audit A5-01).
+      { path: "qa", label: "Q&A" },
+      // Audit A5-13: final QA is the last read of the whole response, so it closes Review.
+      { path: "review/final-qa", label: "Final QA" },
     ],
   },
   {
     key: "submit",
     label: "Submit",
-    about: "Final QA, export, authorize and record the receipt",
+    about: "Export, authorize and record the receipt",
     sub: [
       { path: "submission", label: "Checklist" },
       { path: "export", label: "Export" },
@@ -67,29 +78,19 @@ export const STAGES: Stage[] = [
 export const ACTIVITY_PATH = "timeline";
 
 /**
- * Phase 3 (FX-06): the package, its fields, its requirements and the buyer's Q&A are "The RFP", reference the AI
- * reads unasked, not a step. The header opens them as a drawer; these are their full views.
+ * Phase 3 (FX-06): the header's "The RFP" drawer is a quick look at the package, its fields, its requirements and
+ * the buyer's Q&A. Audit A5-01: their full views are stage views now (Triage, and Q&A under Review).
  */
-export const RFP_VIEWS: SubView[] = [
-  { path: "package", label: "Files" },
-  { path: "extraction", label: "Fields" },
-  { path: "requirements", label: "Requirements" },
-  // D-102: what TSI asked the buyer and what came back, beside the addenda.
-  { path: "qa", label: "Q&A" },
-];
-
-const pathOf = (p: string) => p.split("?")[0];
+export const RFP_VIEWS: SubView[] = ["package", "extraction", "requirements", "qa"].map((path) => STAGES.flatMap((s) => s.sub).find((v) => v.path === path)!);
 
 /**
  * Segments after `/rfps/[id]/` (and the query) to the stage and sub-view on screen. The longest
- * matching path wins, so drafting/registry beats drafting and submission/debrief beats submission;
- * Write's "Needs review" filter reads as Review's "To approve".
+ * matching path wins, so drafting/registry beats drafting, review/approve beats review and
+ * submission/debrief beats submission. Every view sits under a stage; only Activity sits apart.
  */
 export function locate(rest: string[], search = ""): { stage: Stage | null; sub: SubView | null } {
   const joined = rest.length ? rest.join("/") : "decision";
   if (joined === ACTIVITY_PATH || joined.startsWith(`${ACTIVITY_PATH}/`)) return { stage: null, sub: null };
-  const view = RFP_VIEWS.find((v) => joined === v.path || joined.startsWith(`${v.path}/`));
-  if (view) return { stage: null, sub: view };
   const q = new URLSearchParams(search);
   let best: { stage: Stage; sub: SubView; score: number } | null = null;
   for (const stage of STAGES) {
@@ -104,9 +105,15 @@ export function locate(rest: string[], search = ""): { stage: Stage | null; sub:
   return best ? { stage: best.stage, sub: best.sub } : { stage: STAGES[0], sub: null };
 }
 
-/** The stage the RFP's lifecycle says it is in; closed RFPs sit at Debrief. */
+/**
+ * Audit A5-11: the one idea of "the stage an RFP is in". The lifecycle state decides it everywhere: the RFPs
+ * list pill, Today, the landing and the stage bar's dot. A recorded pursue moves the RFP to Plan & assign, where
+ * the tier and plan are confirmed. A no-pursue ends at Triage; any other closed RFP sits at Debrief.
+ */
 export function stageOfState(state: RfpLifecycleState | string | null | undefined): StageKey {
   switch (state) {
+    case "pursue_approved":
+    case "tier_assigned":
     case "kickoff_pending":
     case "planning":
       return "plan";
@@ -124,7 +131,6 @@ export function stageOfState(state: RfpLifecycleState | string | null | undefine
     case "lost_closed":
     case "cancelled_closed":
     case "withdrawn_closed":
-    case "no_pursue_closed":
       return "debrief";
     default:
       return "triage";
@@ -136,6 +142,8 @@ export function stageLabel(key: StageKey): string {
 }
 
 export interface StageFacts {
+  /** The RFP's lifecycle state: what says which stage it is in. */
+  state: RfpLifecycleState | string;
   attested: boolean;
   extracted: boolean;
   hasDecision: boolean;
@@ -144,47 +152,55 @@ export interface StageFacts {
   /** Questions with any draft, latest version not withdrawn. */
   drafted: number;
   approved: number;
-  /** A person approved the plan. */
-  planApproved: boolean;
   /** A receipt is on the record. */
   submitted: boolean;
   /** An outcome is on the record. */
   hasOutcome: boolean;
 }
 
-/** Done mark and progress text on each stage label (shell.md StageBar). Stages never lock. */
+/** The stage the RFP is in, from its lifecycle state: the dot, the landing and Today all read this. */
+export function currentStage(f: StageFacts): StageKey {
+  return stageOfState(f.state);
+}
+
+const indexOf = (key: StageKey) => STAGES.findIndex((s) => s.key === key);
+
+/**
+ * Done mark and progress text on each stage label (shell.md StageBar). Stages never lock. A stage before the one
+ * the RFP is in is done, and Debrief is done once an outcome is on the record. The text counts what is left.
+ */
 export function stageProgress(key: StageKey, f: StageFacts): { done: boolean; text: string | null } {
+  const done = indexOf(key) < indexOf(currentStage(f)) || (key === "debrief" && f.hasOutcome);
   switch (key) {
-    case "triage":
-      return { done: f.extracted && f.hasDecision && f.hasTier, text: null };
-    case "plan":
-      return { done: f.planApproved, text: null };
     case "draft":
-      return f.questions > 0 ? { done: f.drafted >= f.questions, text: f.drafted < f.questions ? `${f.drafted} of ${f.questions}` : null } : { done: false, text: null };
+      return { done, text: f.questions > 0 && f.drafted < f.questions ? `${f.drafted} of ${f.questions}` : null };
     case "review":
-      // The count is what the Review list shows: drafts still waiting on approval (audit 2).
-      return f.questions > 0 && f.drafted > 0 ? { done: f.approved >= f.questions, text: f.drafted > f.approved ? `${f.drafted - f.approved} to approve` : null } : { done: false, text: null };
-    case "submit":
-      return { done: f.submitted, text: null };
-    case "debrief":
-      return { done: f.hasOutcome, text: null };
+      // The count is what To approve shows: drafts still waiting on approval (audit 2).
+      return { done, text: f.drafted > f.approved ? `${f.drafted - f.approved} to approve` : null };
+    default:
+      return { done, text: null };
   }
 }
 
-/** Where `/rfps/[id]` lands when no act waits on you: the first stage still open. */
+/**
+ * Where `/rfps/[id]` lands (audit A5-02): the first useful view of the stage the RFP is in, never an earlier
+ * stage's leftover. The landing page may follow an act instead, when that act belongs to this same stage.
+ */
 export function nextStagePath(f: StageFacts): string {
-  // D-151: the files are read before anyone attests; the Triage checks wait on Files until a decision.
-  if (!f.extracted || (!f.attested && !f.hasDecision)) return "package";
-  if (!f.hasDecision || !f.hasTier) return "decision";
-  if (f.questions === 0 || f.drafted < f.questions) return "drafting";
-  if (f.approved < f.questions) return "drafting?filter=review";
-  if (!f.submitted) return "submission";
-  return "submission/debrief";
+  switch (currentStage(f)) {
+    case "triage":
+      if (f.state === "no_pursue_closed") return "decision";
+      // D-151: the files are read before anyone attests; the Triage checks wait on Files until a decision.
+      return !f.extracted || (!f.attested && !f.hasDecision) ? "package" : "decision";
+    case "plan":
+      return "plan";
+    case "draft":
+      return "drafting";
+    case "review":
+      return f.approved < f.questions ? "review/approve" : "review/final-qa";
+    case "submit":
+      return "submission";
+    case "debrief":
+      return "submission/debrief";
+  }
 }
-
-/** The stage `nextStagePath` lands on, for "you are here" marks; The RFP's views count as Triage. */
-export function nextStage(f: StageFacts): StageKey {
-  const p = nextStagePath(f);
-  return locate(pathOf(p).split("/"), p.split("?")[1] ?? "").stage?.key ?? "triage";
-}
-

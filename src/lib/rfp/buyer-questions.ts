@@ -83,7 +83,7 @@ export function askBuyer(db: Db, input: { rfp_id: string; requirement_id?: strin
   const row = db.insert(buyer_questions).values({ rfp_id: input.rfp_id, requirement_id, question_text: text, asked_by: actor_id }).returning().get();
   // D-120: a kept suggestion names itself, so it leaves the suggested list.
   event(db, row, "drafted", actor_id, null, `buyer-q-${row.buyer_question_id}`, { ...(input.suggestion ? { suggestion: input.suggestion } : {}), ...(input.addendum_answer ? { addendum_answer: input.addendum_answer } : {}) });
-  return { ok: true, message: "Question saved to The RFP › Q&A, ready to send with the others.", id: row.buyer_question_id };
+  return { ok: true, message: "Question saved to Review › Q&A, ready to send with the others.", id: row.buyer_question_id };
 }
 
 /** Change the wording while it is still a draft. Once sent, the buyer has what was sent. */

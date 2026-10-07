@@ -73,7 +73,7 @@ import { sourceChanges } from "@/lib/library/source-changes";
 import { contractTermFor } from "@/lib/write/contract-positions";
 import { setPersonAway } from "@/app/today/directory-actions";
 import { approveCleanAnswersAction, copySameAnswerAction, draftOneAnswer, draftRemainingAnswers, reviseAnswer, startFromLastTimeAction, stopDraftingRun, undoRevision, unlinkSameQuestionAction } from "./actions";
-import { assignOwnerGroup, assignQuestionOwner, fillOwnersFromDomains } from "./owner-actions";
+import { assignQuestionOwner } from "./owner-actions";
 import { runGovernanceChecks } from "./governance-actions";
 import { checkedVersions } from "@/lib/governance/run";
 import { createReviewLink } from "./review-link-actions";
@@ -92,7 +92,7 @@ const EMPTY_FILTER: Record<AnswerFilter, string> = {
   all: "No questions yet",
   mine: "Nothing waiting on you",
   todraft: "Every question has a draft",
-  review: "Nothing waiting for review",
+  review: "Nothing waiting for approval",
   flagged: "No flagged answers",
   approved: "No approved answers yet",
 };
@@ -113,7 +113,10 @@ export default async function WriteAnswersPage({
   const { rfp_id } = await params;
   const query = (await searchParams) as Record<string, string | undefined>;
   const db = getDb();
-  const basePath = `/rfps/${rfp_id}/drafting`;
+  // Audit A5-12: Review › To approve renders this page at its own path, opening on the answers waiting for approval.
+  const approveView = query.view === "approve";
+  const basePath = `/rfps/${rfp_id}/${approveView ? "review/approve" : "drafting"}`;
+  const defaultFilter: AnswerFilter = approveView ? "review" : "all";
 
   const rows = answerRows(db, rfp_id, signed.actorId, reviewRanks(db, rfp_id));
   if (rows.length === 0) {
@@ -136,7 +139,7 @@ export default async function WriteAnswersPage({
     );
   }
 
-  const filter = (ANSWER_FILTERS as readonly string[]).includes(query.filter ?? "") ? (query.filter as AnswerFilter) : "all";
+  const filter = (ANSWER_FILTERS as readonly string[]).includes(query.filter ?? "") ? (query.filter as AnswerFilter) : defaultFilter;
   const selectedId = rows.find((r) => r.requirement_id === query.requirement)?.requirement_id ?? landingRow(rows, filter, query.q)!.requirement_id;
   // Audit 2 RF-07: a filter with nothing in it says so instead of showing an answer from outside it.
   const emptyFilter = filter !== "all" && !query.requirement && !rows.some((r) => matchesFilter(r, filter, query.q));
@@ -144,7 +147,7 @@ export default async function WriteAnswersPage({
   // Audit W-09: approving moves on to the next answer in the filter that still needs a read.
   const next = nextOpenRow(rows, selectedId, filter, query.q);
   const nextHref = next
-    ? `${basePath}?${new URLSearchParams({ requirement: next.requirement_id, ...(filter !== "all" ? { filter } : {}), ...(query.q ? { q: query.q } : {}) })}`
+    ? `${basePath}?${new URLSearchParams({ requirement: next.requirement_id, ...(filter !== defaultFilter ? { filter } : {}), ...(query.q ? { q: query.q } : {}) })}`
     : null;
   const detail = answerDetail(db, rfp_id, selectedId, query.version)!;
   const item = detail.item;
@@ -175,7 +178,6 @@ export default async function WriteAnswersPage({
   const owners: OwnerPerson[] = [{ id: signed.actorId, name: `${me} (you)`, department: null }, ...roster];
   const rosterNames = new Map(roster.map((p) => [p.id, p.name] as const));
   const unassigned = rows.filter((row) => !row.owner_id).length;
-  const sections = [...rows.reduce((m, row) => m.set(row.section, (m.get(row.section) ?? 0) + 1), new Map<string, number>())].map(([section, count]) => ({ section, count }));
 
   // AI plan 3.1: expert questions first drafts wrote where the library covers a question only in part.
   const waiting = drafting ? 0 : asksWaiting(db, job);
@@ -254,7 +256,7 @@ export default async function WriteAnswersPage({
   maybeLinkReworded(db, gateway, rfp_id);
   const same = sameQuestionNote(db, rfp_id, r.requirement_id);
   const labelOf = new Map(rows.map((row) => [row.requirement_id, row.label] as const));
-  const sameHref = (id: string) => `${basePath}?requirement=${id}${filter !== "all" ? `&filter=${filter}` : ""}`;
+  const sameHref = (id: string) => `${basePath}?requirement=${id}${filter !== defaultFilter ? `&filter=${filter}` : ""}`;
   // Audit W-12: the notes about this question, shown whole when there's one and folded when there are more.
   const approvedNow = item?.status === "approved" || item?.status === "final";
   // D-127: an executive summary or cover letter is drafted from the rest of the bid.
@@ -444,7 +446,6 @@ export default async function WriteAnswersPage({
               startFromLastTime={startFromLastTimeAction}
               clean={clean}
               approveClean={approveCleanAnswersAction}
-              owners={{ actorName: me, total: rows.length, unassigned, sections, people: owners, assignGroup: assignOwnerGroup, fill: fillOwnersFromDomains }}
             />
           }
         />
