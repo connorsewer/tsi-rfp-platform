@@ -7,7 +7,6 @@ import { label } from "@/components/rfp/labels";
 import { rfpShortName } from "@/components/rfp/short-name";
 import { PendingApproval } from "@/components/tsi/pending-approval";
 import { Meter } from "@/components/tsi/meter";
-import { SettingsNav } from "@/components/shell/settings-nav";
 import { PageFrame, PageHeader, SectionHeading } from "@/components/tsi/page-header";
 import { SectionKeys } from "@/components/tsi/section-keys";
 import { Advanced } from "@/components/tsi/advanced";
@@ -139,7 +138,6 @@ export default async function SystemSettingsPage() {
       <SectionKeys acts={[]} />
       <PageHeader
         title="System"
-        nav={<SettingsNav />}
         meta={
           <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
             <span>{label(working)} is the working provider</span>

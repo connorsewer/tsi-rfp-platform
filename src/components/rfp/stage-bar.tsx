@@ -121,10 +121,11 @@ export function StageBar({ rfpId, facts, counts, status }: { rfpId: string; fact
       </div>
       {/* Audit 2 RF-12: a stage's views always sit in one place, on their own row under the stages. */}
       {views && (
-        <div className="flex min-w-0 border-b border-border px-4 py-1.5 @xl:px-rfp">
+        <div className="flex min-w-0 items-center border-b border-border px-4 @xl:px-rfp">
           <SubNav
             label={views.label}
-            className="h-7"
+            rule={false}
+            className="w-auto"
             items={views.items.map((v) => {
               const key = SUB_COUNT[v.path];
               const show = key && (key !== "fieldsMissing" || counts[key] > 0);

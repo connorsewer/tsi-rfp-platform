@@ -107,6 +107,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
           nav={
             <SubNav
               label="Views"
+              variant="segmented"
               // Audit A5-22: "Sent in bids" is a view like the others, not only a count link.
               // Four views don't fit the queue column on one line, so the track wraps.
               className="h-auto flex-wrap [&>a]:h-[calc(var(--control-h)-4px)]"

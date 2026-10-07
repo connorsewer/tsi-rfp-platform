@@ -19,6 +19,7 @@ import { ShortcutsDialog } from "./shortcuts-dialog";
 import { TourCard } from "./tour-card";
 import { PageHint } from "./page-hint";
 import type { ShellState } from "@/lib/shell/state";
+import { SectionTabs } from "./section-tabs";
 
 /** Nikki's six stages in key order (shell.md Keyboard: 1 to 6 inside an RFP), each at its first view. */
 const STAGE_SEGMENTS = STAGES.map((s) => s.sub[0].path);
@@ -178,6 +179,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
           </button>
           {topBar}
         </div>
+        <SectionTabs />
         <Suspense>
           <PageHint />
         </Suspense>

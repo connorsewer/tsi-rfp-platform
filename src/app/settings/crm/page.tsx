@@ -1,6 +1,5 @@
 import { monthDayTime } from "@/lib/format/date";
 import { desc, eq, isNotNull, sql } from "drizzle-orm";
-import { SettingsNav } from "@/components/shell/settings-nav";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { SettingsGroup } from "@/components/tsi/settings-group";
 import { getDb } from "@/lib/domain/db";
@@ -55,7 +54,6 @@ export default async function CrmSettingsPage() {
     <PageFrame width="split">
       <PageHeader
         title="CRM"
-        nav={<SettingsNav />}
         meta={`${linked > 0 ? `${linked.toLocaleString()} RFPs linked to the CRM${last ? ` · last import ${monthDayTime(last.event_at)}` : ""}` : "No CRM records yet"} · ${writeState}`}
       />
       <div>
