@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import Link from "next/link";
-import { Check, Minus, X } from "lucide-react";
+import { Check, Circle, Minus } from "lucide-react";
 import { notFound } from "next/navigation";
 import { Quiet, Section } from "@/components/decide/section";
 import { formatDateTime } from "@/components/rfp/dates";
@@ -171,7 +171,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
               return (
                 <li key={item.key} className="grid grid-cols-[1.25rem_minmax(0,1fr)] items-baseline gap-x-2 border-t border-border py-2 text-table first:border-t-0">
                   <span aria-hidden className={cn("self-start pt-0.5", !open ? "text-tertiary" : "text-foreground")}>
-                    {!open ? <Check className="size-3.5" /> : blocking ? <X className="size-3.5" /> : <Minus className="size-3.5" />}
+                    {!open ? <Check className="size-3.5" /> : blocking ? <Circle className="size-3.5" strokeWidth={2.5} /> : <Minus className="size-3.5" />}
                   </span>
                   <span className="min-w-0">
                     <span className={cn(open && "font-semibold")}>{item.label}</span>
