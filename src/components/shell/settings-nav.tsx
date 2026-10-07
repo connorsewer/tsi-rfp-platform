@@ -18,5 +18,5 @@ export const SETTINGS_VIEWS = [
 
 export function SettingsNav() {
   const pathname = usePathname();
-  return <SubNav label="Settings views" items={SETTINGS_VIEWS.map((v) => ({ href: v.href, label: v.label, active: pathname === v.href || (v.href !== "/settings" && pathname.startsWith(`${v.href}/`)) }))} />;
+  return <SubNav label="Settings views" rule={false} items={SETTINGS_VIEWS.map((v) => ({ href: v.href, label: v.label, active: pathname === v.href || (v.href !== "/settings" && pathname.startsWith(`${v.href}/`)) }))} />;
 }

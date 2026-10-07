@@ -1,4 +1,3 @@
-import { SettingsNav } from "@/components/shell/settings-nav";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { SectionKeys } from "@/components/tsi/section-keys";
 import { SettingsGroup } from "@/components/tsi/settings-group";
@@ -68,7 +67,7 @@ export default async function SettingsPage() {
   return (
     <PageFrame width="split">
       <SectionKeys acts={[]} />
-      <PageHeader title="Team" nav={<SettingsNav />} meta={signedIn ? `Signed in as ${viewer.name} · ${ROLE_LABEL[viewer.role]}` : "Sign-in is off"} />
+      <PageHeader title="Team" meta={signedIn ? `Signed in as ${viewer.name} · ${ROLE_LABEL[viewer.role]}` : "Sign-in is off"} />
 
       <div className="flex flex-col">
         <SettingsGroup

@@ -7,7 +7,6 @@ import { useKeys } from "@/components/shell/keymap";
 import { FacetMenu } from "@/components/tsi/facet-menu";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { PageHeader } from "@/components/tsi/page-header";
-import { SettingsNav } from "@/components/shell/settings-nav";
 import { PendingApproval } from "@/components/tsi/pending-approval";
 import { PolicyDecision, type PolicyActs } from "./policy-decision";
 import { Input } from "@/components/ui/input";
@@ -95,7 +94,6 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
       <div className="flex shrink-0 flex-col gap-4 px-4 pt-5 pb-3 @2xl:px-6">
         <PageHeader
           title="Policy"
-          nav={<SettingsNav />}
           meta={
             <>
               {rows.length} values · {approvers.length} approvers ·{" "}

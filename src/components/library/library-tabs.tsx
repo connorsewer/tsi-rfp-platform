@@ -17,17 +17,17 @@ const TABS = [
   { href: "/content/owners", label: "Owners", count: null },
 ] as const;
 
-/** In the top bar on the Library's views, in place of the breadcrumb; anywhere else the breadcrumb shows. */
-export function LibraryTabs({ fallback }: { fallback: React.ReactNode }) {
+/** The Library's views, in the section tab row (shell/section-tabs.tsx) on those views only. */
+export function LibraryTabs() {
   const pathname = usePathname();
   const { counts } = useShellState();
   // Only the views carry the tabs; an entry, a compare or the Word changes page keeps its own header.
   const current = TABS.find((t) => pathname === t.href);
-  if (!current) return fallback;
+  if (!current) return null;
   return (
     <SubNav
       label="Library views"
-      className="h-8 min-w-0 shrink"
+      rule={false}
       items={TABS.map((t) => ({ href: t.href, label: t.label, count: t.count && counts[t.count] > 0 ? counts[t.count] : null, active: t === current }))}
     />
   );
