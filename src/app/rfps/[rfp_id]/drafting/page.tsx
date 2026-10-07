@@ -593,6 +593,8 @@ export default async function WriteAnswersPage({
                           </span>
                         )}
                         <span className="flex-1" />
+                        {/* Audit 6 P7: the answer's own acts read as one quiet toolbar; blue is kept for links that go somewhere. */}
+                        <span role="group" aria-label="Answer actions" className="flex flex-wrap items-center gap-x-3 gap-y-1 [&_.text-link]:text-muted-foreground [&_.text-link:hover]:text-foreground">
                         {revision && <RevisedLine rfpId={rfp_id} responseItemId={item.response_item_id} fromVersion={revision.from_version} what={kindsPhrase(revision.kinds)} undo={undoRevision} />}
                         {isLatest && asksForChange.length === 0 && <ReviseButton rfpId={rfp_id} requirementId={r.requirement_id} cost={perDraft ? `about ${usd(perDraft)}` : null} revise={reviseAnswer} />}
                         {item.version === detail.latestVersion && (
@@ -611,6 +613,7 @@ export default async function WriteAnswersPage({
                           versions={detail.versions}
                           current={item.version}
                         />
+                        </span>
                       </div>
                       {detail.sourceSet === null && item.ai_run_id && (
                         <p className="mb-3 text-meta text-tertiary">

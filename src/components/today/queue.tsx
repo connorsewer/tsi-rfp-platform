@@ -179,23 +179,17 @@ export function OrderRule() {
 }
 
 export function KeyHints() {
+  // Audit 6 P11: one line. The three keys used most, then ? for the rest (↵ form and O open live there).
   return (
-    <div className="hidden shrink-0 flex-wrap gap-3 border-t border-border px-4 py-2 text-meta text-muted-foreground @3xl/today:flex">
+    <div className="hidden shrink-0 flex-nowrap gap-3 overflow-hidden border-t border-border px-4 py-2 text-meta whitespace-nowrap text-muted-foreground @3xl/today:flex">
       <span className="inline-flex items-center gap-1">
         <KbdHint announce>J</KbdHint>
         <KbdHint announce>K</KbdHint> move
       </span>
-      {/* A5-29: each hint says what its key does. ↵ goes to the form; O opens the act in its stage. */}
-      <span className="inline-flex items-center gap-1">
-        <KbdHint announce>↵</KbdHint> form
-      </span>
       <span className="inline-flex items-center gap-1">
         <KbdHint announce>⌘↵</KbdHint> record
       </span>
-      <span className="inline-flex items-center gap-1">
-        <KbdHint announce>O</KbdHint> open
-      </span>
-      <span className="inline-flex items-center gap-1">
+      <span className="ml-auto inline-flex items-center gap-1">
         <KbdHint announce>?</KbdHint> all keys
       </span>
     </div>

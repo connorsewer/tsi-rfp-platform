@@ -45,6 +45,14 @@ export async function hintSeenAction(id: string): Promise<void> {
   if (actor && PAGE_HINTS.some((h) => h.id === id)) markHintSeen(getDb(), actor, id);
 }
 
+/** Audit 6 P4: closing one page's line closes them all; the tours stay on Today's welcome card. */
+export async function hintsOffAction(): Promise<void> {
+  const actor = await who();
+  if (!actor) return;
+  const db = getDb();
+  for (const h of PAGE_HINTS) markHintSeen(db, actor, h.id);
+}
+
 export async function welcomedAction(): Promise<void> {
   const actor = await who();
   if (actor) markWelcomed(getDb(), actor);
