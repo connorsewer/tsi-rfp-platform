@@ -108,6 +108,8 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
             <SubNav
               label="Views"
               // Audit A5-22: "Sent in bids" is a view like the others, not only a count link.
+              // Four views don't fit the queue column on one line, so the track wraps.
+              className="h-auto flex-wrap [&>a]:h-[calc(var(--control-h)-4px)]"
               items={REVIEW_VIEWS.map((v) => ({
                 href: `/content/review${scope(v) ? `?${scope(v)}` : ""}`,
                 label: REVIEW_VIEW_LABELS[v],
