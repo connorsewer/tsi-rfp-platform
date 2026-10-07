@@ -86,11 +86,17 @@ export function StageBar({ rfpId, facts, counts, status }: { rfpId: string; fact
                     title={`${s.about}${p.done ? " · done" : isHere ? " · the RFP is here" : ""}`}
                     className={cn(TAB, on ? cn("text-foreground", line ? "border-transparent" : "border-foreground") : "border-transparent text-muted-foreground hover:text-foreground")}
                   >
-                    {p.done ? (
-                      <CircleCheck aria-hidden className="size-3.5 text-muted-foreground" />
-                    ) : isHere ? (
-                      <span aria-label="current stage" role="img" className="size-1.5 rounded-full bg-activity" />
-                    ) : null}
+                    {/* Audit 6 P6: every stage has a marker in the same slot, so the row reads as a track:
+                        a check for done, a filled dot where the RFP is, a faint ring for what's ahead. */}
+                    <span className="grid size-3.5 shrink-0 place-items-center">
+                      {p.done ? (
+                        <CircleCheck aria-hidden className="size-3.5 text-muted-foreground" />
+                      ) : isHere ? (
+                        <span aria-label="current stage" role="img" className="size-2 rounded-full bg-activity ring-3 ring-activity/20" />
+                      ) : (
+                        <span aria-hidden className="size-2 rounded-full border border-border-strong" />
+                      )}
+                    </span>
                     {s.label}
                     {p.done && <span className="sr-only">, done</span>}
                     {p.text && <span className="text-meta font-normal text-tertiary tabular-nums">{p.text}</span>}

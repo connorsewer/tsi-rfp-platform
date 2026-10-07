@@ -4,6 +4,7 @@ import { CLOSED_STATES } from "@/lib/rfp/lifecycle";
 import { RfpHeader } from "@/components/rfp/rfp-header";
 import { ChainLine } from "@/components/rfp/chain-line";
 import { StageBar } from "@/components/rfp/stage-bar";
+import { CondenseOnScroll } from "@/components/rfp/condense-on-scroll";
 import { RfpDrawer } from "@/components/rfp/rfp-drawer";
 import { chainStatus } from "@/lib/chain/status";
 import { packageRead } from "@/lib/chain/status-words";
@@ -53,7 +54,7 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
     // P5 (audit U3-07): on phones the whole frame scrolls, so the header scrolls away and the stage bar sticks.
     // Split-pane pages (data-page-bleed) keep their own scrolling, header fixed, as on wider screens.
     <div data-bleed className="flex h-full min-h-0 flex-col @max-xl:not-has-[[data-page-bleed]]:overflow-y-auto">
-      <div className="shrink-0 bg-surface">
+      <CondenseOnScroll className="shrink-0 bg-surface">
         <RfpHeader frame={frame} actorId={signed.actorId} remove={remove} canEdit={canEdit} closeState={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? (handClose(db, rfp_id) ? "by_hand" : "outcome") : "open"} duplicates={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? [] : duplicateCandidates(db, rfp_id)} theRfp={<RfpDrawer rfpId={rfp_id} brief={rfpBrief(db, rfp_id, acts)} read={packageRead(status)} />} />
         {match && (
           <CrmMatchLine
@@ -64,7 +65,7 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
             decide={decideCrmMatchAction}
           />
         )}
-      </div>
+      </CondenseOnScroll>
       <div className="sticky top-0 z-20 shrink-0 bg-surface">
         <StageBar rfpId={rfp_id} facts={frame.facts} counts={frame.counts} status={<ChainLine status={status} act={stopAct} />} />
       </div>
