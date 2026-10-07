@@ -19,7 +19,8 @@ export function VerdictRollup({ className, suggested, ...counts }: VerdictCounts
           aria-hidden
           className={cn(
             "inline-flex h-5 items-center gap-1 rounded-xs border pr-1.5 pl-1 text-meta leading-none font-semibold tabular-nums",
-            FAMILY_CLASS[family],
+            // Audit 6 P8: counts side by side share one tinted style; only a lone blocked chip is filled.
+            family === "blocked" ? "border-gov-blocked/30 bg-gov-blocked/10 text-gov-blocked" : FAMILY_CLASS[family],
             suggested && family !== "blocked" && "border-dashed bg-surface",
           )}
         >
