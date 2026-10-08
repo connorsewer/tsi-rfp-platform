@@ -1,3 +1,4 @@
+import { CHANGE_HOME_ACTIONS } from "@/lib/library/change-home";
 import { PLAN_ACTIONS } from "@/lib/decide/plan-actions";
 import { SUBMISSION_ACTIONS } from "@/lib/export/submission-actions";
 import { SECTION_ACTIONS } from "@/lib/write/section-actions";
@@ -14,6 +15,7 @@ export const REGISTRY = {
   ...PLAN_ACTIONS,
   ...SUBMISSION_ACTIONS,
   ...SECTION_ACTIONS,
+  ...CHANGE_HOME_ACTIONS,
 };
 
 export type Registry = typeof REGISTRY;

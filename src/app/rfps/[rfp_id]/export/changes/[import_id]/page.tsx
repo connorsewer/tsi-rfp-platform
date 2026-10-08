@@ -5,7 +5,7 @@ import { formatDateTime } from "@/components/rfp/dates";
 import { SectionHeading } from "@/components/tsi/page-header";
 import { getDb } from "@/lib/domain/db";
 import { changesView } from "@/lib/export/changes-view";
-import { decideRfpChange } from "../../../drafting/actions";
+import { decideRfpChange, placeChangeAction } from "../../../drafting/actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const metadata = { title: "Changes from Word · TSI RFX" };
@@ -29,7 +29,7 @@ export default async function RfpChangesPage({ params }: PageProps<"/rfps/[rfp_i
           </Link>
         </p>
       </div>
-      <ChangesReview rows={view.rows} decide={decideRfpChange.bind(null, rfp_id)} />
+      <ChangesReview rows={view.rows} decide={decideRfpChange.bind(null, rfp_id)} place={placeChangeAction.bind(null, rfp_id)} />
     </div>
   );
 }
