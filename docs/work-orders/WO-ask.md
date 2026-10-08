@@ -16,7 +16,7 @@ Use these words in code, events, tests and copy. `docs/GLOSSARY.md` defines the 
 | action definition | (none) | One `defineAction({...})`: name, class, who may run it, the RFP it touches, its undo kind, its input, a preview and the run. The button, MCP and Ask all serve it. |
 | class | (none) | `do`, `show`, `confirm` or `line` (D-181). It is fixed in the definition. |
 | the line | (none) | Acts with no tool. Ask prepares everything up to them and takes the person to the page. |
-| card | proposal, or the act's own name | A server-minted record of a show or confirm action waiting for a press: action, input, preview, the versions read, and a signature. The model never draws one. |
+| card | proposal, or the act's own name | A server-minted record of a show or confirm action waiting for a press: action, input, preview, the versions read, and a seal (a digest of what was made, so a changed card is stale). The model never draws one. |
 | press | the button's verb | A person accepting a card. Every press goes through one endpoint, which re-runs the gate and the preview first. |
 | typed change | proposed change | A `proposed_changes` row that can hold any action, not only text. Text changes keep today's shape. |
 | undo kind | Undo, or "Can't be undone" | `reversed` or `none`, declared per definition. Anything run on the server, as every Ask, task and routine act is, can only be reversed or not. D-100's six-second hold is a button's own behaviour on the device, not an undo kind. |
@@ -112,7 +112,7 @@ One migration, owned by Ask.
 3. **Typed changes (H1).** `proposed_changes` can hold any action: its name, its input, the preview it drew and the versions it read. Accepting runs the action through `runAction`, and text changes keep today's shape.
    - Writer W2 adds the library entry and fact ids an accepted change touched to `decideProposed`'s result. Whichever of W2 and this step merges second carries the field over.
 4. **Cards and presses (H2):**
-   - `mintCard(def, principal, input)` stores the card with its preview, the versions it read and a signature.
+   - `mintCard(def, principal, input)` stores the card with its preview, the versions it read and a seal. Only `show` acts get cards until step 3, when the confirm card arrives as the always-human form.
    - `POST /api/ask/press` takes every press. It re-runs the gate and the preview, refuses a version that moved (`moved_on`), applies the person's edits, and runs the action for the person.
    - The AI SDK's `toolApproval` is not used.
    - Each tool call carries an idempotency key, made from the turn and the call number, so a Retry never writes twice.

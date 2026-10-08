@@ -225,6 +225,13 @@
       "when": 1791494519632,
       "tag": "0031_spend_owner",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "6",
+      "when": 1791497364534,
+      "tag": "0032_card_typed_changes",
+      "breakpoints": true
     }
   ]
 }

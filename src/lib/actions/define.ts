@@ -5,6 +5,7 @@ import { getDb, type Db } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import type { Principal } from "./principal";
+import { once } from "./calls";
 import { refuse, type ActionRefusal } from "./refusal";
 
 /**
@@ -27,6 +28,19 @@ export interface ActionContext {
   principal: Principal;
 }
 
+/**
+ * What an act's card shows before anyone presses it (WO-ask step 0b, H2), and what it read to
+ * show it. A press draws the preview again and refuses `moved_on` when any version has moved.
+ */
+export interface ActionPreview {
+  /** One plain sentence: what pressing does ("Assign 3.2 to Neil Brooks"). */
+  says: string;
+  /** The before and after, in the act's own shape, for the card to draw. */
+  shows?: unknown;
+  /** Each record read, as "table:id", at its version (or updated_at when it has none). */
+  versions: Record<string, number | string>;
+}
+
 export interface ActionDef<S extends z.ZodType = z.ZodType, R = unknown> {
   /** The registry key, and the tool's name later: letters, digits and underscores. */
   readonly name: string;
@@ -42,7 +56,10 @@ export interface ActionDef<S extends z.ZodType = z.ZodType, R = unknown> {
   rfp?(input: z.output<S>): string;
   /** The pages the act changes, refreshed after it runs. Defaults to the RFP's pages. */
   refresh?(input: z.output<S>): string[];
-  preview?(input: z.output<S>, ctx: ActionContext): unknown;
+  /** A `show` act's card: what it says and the versions it read. A card can't be made without one. */
+  preview?(input: z.output<S>, ctx: ActionContext): ActionPreview;
+  /** The input fields a person may change on the card before pressing; every other field is fixed. */
+  readonly editable?: readonly (keyof z.output<S> & string)[];
   run(input: z.output<S>, ctx: ActionContext): R | Promise<R>;
 }
 
@@ -78,9 +95,32 @@ const ROLE_REFUSAL: Record<Who, string> = {
 const CLOSED_AS: Record<string, string> = { won_closed: "won", lost_closed: "lost", no_pursue_closed: "not pursued", cancelled_closed: "cancelled", withdrawn_closed: "withdrawn" };
 
 /**
+ * The first three of `runAction`'s steps, which a card also takes before it is made: the input is
+ * parsed, `who` is checked, and a closed RFP is refused unless the definition says `closedOk`.
+ */
+export function checkAction<S extends z.ZodType>(def: ActionDef<S, unknown>, principal: Principal, raw: unknown, db: Db): { ok: true; input: z.output<S> } | ActionRefusal {
+  const parsed = def.input.safeParse(raw, { error: withField });
+  if (!parsed.success) return refuse("invalid_input", parsed.error.issues[0]?.message || "That input doesn't fit this act.");
+  const input = parsed.data;
+
+  const allowed = def.who === "super_admin" ? principal.role === "super_admin" : principal.role === "super_admin" || principal.role === "writer";
+  if (!allowed) return refuse("not_allowed", ROLE_REFUSAL[def.who]);
+
+  const rfp_id = def.rfp?.(input);
+  if (rfp_id && !def.closedOk) {
+    const state = db.select({ s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()?.s;
+    if (isClosed(state)) return refuse("rfp_closed", `This RFP is closed (${CLOSED_AS[state!] ?? "closed"}), so nothing on it changes. A super admin can reopen one that was closed by hand.`);
+  }
+  return { ok: true, input };
+}
+
+/**
  * Runs one action for a principal, in four steps: the input is parsed, `who` is checked, a closed
  * RFP is refused unless the definition says `closedOk`, then the act runs. Every refusal has the one
  * shape (`./refusal`). `ran` is told once the act has run, with the parsed input.
+ *
+ * With an `idempotency_key` (a tool call's turn and number), the same call replayed gets the first
+ * call's result back and runs nothing (`./calls`).
  *
  * The act runs charged to its person (D-182, `@/lib/domain/charge`): its model calls count against
  * their week, and the events it writes carry how it arrived. A background run it starts is the
@@ -90,23 +130,15 @@ export async function runAction<S extends z.ZodType, R>(
   def: ActionDef<S, R>,
   principal: Principal,
   raw: unknown,
-  opts: { db?: Db; ran?: (input: z.output<S>) => void } = {},
+  opts: { db?: Db; ran?: (input: z.output<S>) => void; idempotency_key?: string } = {},
 ): Promise<R | ActionRefusal> {
-  const parsed = def.input.safeParse(raw, { error: withField });
-  if (!parsed.success) return refuse("invalid_input", parsed.error.issues[0]?.message || "That input doesn't fit this act.");
-  const input = parsed.data;
-
-  const allowed = def.who === "super_admin" ? principal.role === "super_admin" : principal.role === "super_admin" || principal.role === "writer";
-  if (!allowed) return refuse("not_allowed", ROLE_REFUSAL[def.who]);
-
   const db = opts.db ?? getDb();
-  const rfp_id = def.rfp?.(input);
-  if (rfp_id && !def.closedOk) {
-    const state = db.select({ s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()?.s;
-    if (isClosed(state)) return refuse("rfp_closed", `This RFP is closed (${CLOSED_AS[state!] ?? "closed"}), so nothing on it changes. A super admin can reopen one that was closed by hand.`);
-  }
-
-  const result = await chargeTo({ owner: principal.actor_id, via: principal.via }, () => def.run(input, { db, principal }));
-  opts.ran?.(input);
-  return result;
+  const go = async (): Promise<R | ActionRefusal> => {
+    const checked = checkAction(def, principal, raw, db);
+    if (!checked.ok) return checked;
+    const result = await chargeTo({ owner: principal.actor_id, via: principal.via }, () => def.run(checked.input, { db, principal }));
+    opts.ran?.(checked.input);
+    return result;
+  };
+  return opts.idempotency_key ? once(db, { key: opts.idempotency_key, action: def.name, principal }, go) : go();
 }

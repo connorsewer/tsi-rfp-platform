@@ -1001,6 +1001,10 @@ export interface ProposalProvenance {
  * upload), the drafting notes, the consistency pass or chat. Accepting writes the next version
  * from `edited_text` when the person changed the proposal, else `proposed_text`. Supersedes
  * document_import_changes, whose rows 0029 copies here.
+ *
+ * WO-ask step 0b (H1): a row can instead hold an act, a typed change, minted as a card by
+ * `lib/actions/cards.ts`. Its target_type is `action`, its target_id the act's name, its
+ * proposed_text what pressing does, and `action` names the definition a press runs.
  */
 export const proposed_changes = sqliteTable(
   "proposed_changes",
@@ -1010,8 +1014,8 @@ export const proposed_changes = sqliteTable(
     source: text({ enum: E.PROPOSED_CHANGE_SOURCE }).notNull(),
     /** The changes proposed together: a document_import_id for Word, else a uuid per run. */
     batch_id: text().notNull(),
-    target_type: text({ enum: E.REVIEW_TARGET_TYPE }).notNull(),
-    /** response_item: the requirement_id. content_item: the content_item_id. */
+    target_type: text({ enum: E.PROPOSED_CHANGE_TARGET }).notNull(),
+    /** response_item: the requirement_id. content_item: the content_item_id. action: the act's name. */
     target_id: text().notNull(),
     /** The version the proposal was made from, and its text. */
     base_version: integer().notNull(),
@@ -1037,6 +1041,15 @@ export const proposed_changes = sqliteTable(
      * claims they back. Accepting writes them onto the new version, so a proposed answer keeps its trail.
      */
     provenance: json<ProposalProvenance>(),
+    /** A typed change: the definition a press runs, and the input it was minted with. Null on a text change. */
+    action: text(),
+    action_input: json<Record<string, unknown>>(),
+    /** What the card showed: one sentence, and the before and after in the act's own shape. */
+    preview: json<{ says: string; shows: unknown }>(),
+    /** Each record the preview read ("table:id") at the version it read; a press refuses when one has moved. */
+    versions_read: json<Record<string, number | string>>(),
+    /** sha256 of the card as minted. A row that no longer matches it is a stale card, so nothing but mintCard makes a card a press can run. */
+    seal: text(),
     created_by: text().notNull(),
     created_at: now().notNull(),
   },
@@ -1249,6 +1262,19 @@ export const jobs = sqliteTable(
   },
   (t) => [index("jobs_status_idx").on(t.status, t.created_at), index("jobs_rfp_kind_idx").on(t.rfp_id, t.kind)],
 );
+
+/**
+ * WO-ask step 0b (H2). A tool call's result, by its idempotency key (the turn and the call
+ * number), so a Retry or an agent's resend gets the first result back instead of writing twice.
+ */
+export const action_calls = sqliteTable("action_calls", {
+  idempotency_key: text().primaryKey(),
+  action: text().notNull(),
+  actor_id: text().notNull(),
+  correlation_id: text().notNull(),
+  result: json<unknown>(),
+  created_at: now().notNull(),
+});
 
 /** Key-value settings: provider per tier, model ids, price table. Keys never store secrets. */
 export const settings = sqliteTable("settings", {

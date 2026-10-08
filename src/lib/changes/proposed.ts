@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
+import type { ActionRefusalCode } from "@/lib/actions/refusal";
 import type { Db } from "@/lib/domain/db";
 import type { PROPOSED_CHANGE_SOURCE } from "@/lib/domain/enums";
 import { content_items, proposed_changes, requirements, response_items, rfp_opportunities, source_references, type ProposalProvenance } from "@/lib/domain/schema";
@@ -15,10 +16,18 @@ import { recordEvent } from "@/lib/domain/events";
  * for a person: a Word copy back, the RFP's drafting notes, the consistency pass, and later chat.
  * Nothing changes until a person accepts it, and they can edit the proposal first. Accepting
  * writes the next version on top of whatever is latest then, so nothing written meanwhile is lost.
+ *
+ * A row can also hold an act (a typed change, WO-ask step 0b): Ask's cards, made and pressed in
+ * `lib/actions/cards.ts`. Everything here reads and decides text changes only, so a card never
+ * shows up as an answer's redline and is never accepted as words.
  */
 
 export type ChangeSource = (typeof PROPOSED_CHANGE_SOURCE)[number];
 export type ProposedChange = typeof proposed_changes.$inferSelect;
+/** A change to an answer's or an entry's words. */
+export type TextChange = ProposedChange & { target_type: "response_item" | "content_item"; action: null };
+
+const textOnly = isNull(proposed_changes.action);
 
 export interface Proposal {
   target_type: "response_item" | "content_item";
@@ -79,24 +88,29 @@ export function pendingTargets(db: Db, target_ids: string[]): Set<string> {
     db
       .select({ id: proposed_changes.target_id })
       .from(proposed_changes)
-      .where(and(inArray(proposed_changes.target_id, target_ids), eq(proposed_changes.decision, "pending")))
+      .where(and(inArray(proposed_changes.target_id, target_ids), eq(proposed_changes.decision, "pending"), textOnly))
       .all()
       .map((r) => r.id),
   );
 }
 
-export function batch(db: Db, batch_id: string): ProposedChange[] {
-  return db.select().from(proposed_changes).where(eq(proposed_changes.batch_id, batch_id)).orderBy(asc(proposed_changes.created_at), asc(proposed_changes.proposed_change_id)).all();
-}
-
-/** What still waits on an RFP, from every source, oldest batch first so a run reads in its own order. */
-export function pendingFor(db: Db, rfp_id: string): ProposedChange[] {
+export function batch(db: Db, batch_id: string): TextChange[] {
   return db
     .select()
     .from(proposed_changes)
-    .where(and(eq(proposed_changes.rfp_id, rfp_id), eq(proposed_changes.decision, "pending")))
+    .where(and(eq(proposed_changes.batch_id, batch_id), textOnly))
     .orderBy(asc(proposed_changes.created_at), asc(proposed_changes.proposed_change_id))
-    .all();
+    .all() as TextChange[];
+}
+
+/** What still waits on an RFP, from every source, oldest batch first so a run reads in its own order. */
+export function pendingFor(db: Db, rfp_id: string): TextChange[] {
+  return db
+    .select()
+    .from(proposed_changes)
+    .where(and(eq(proposed_changes.rfp_id, rfp_id), eq(proposed_changes.decision, "pending"), textOnly))
+    .orderBy(asc(proposed_changes.created_at), asc(proposed_changes.proposed_change_id))
+    .all() as TextChange[];
 }
 
 /** An RFP's batches from one source, newest first, with how many still wait. */
@@ -104,7 +118,7 @@ export function batchesFor(db: Db, rfp_id: string, source: ChangeSource) {
   const rows = db
     .select({ batch_id: proposed_changes.batch_id, decision: proposed_changes.decision, created_at: proposed_changes.created_at, created_by: proposed_changes.created_by })
     .from(proposed_changes)
-    .where(and(eq(proposed_changes.rfp_id, rfp_id), eq(proposed_changes.source, source)))
+    .where(and(eq(proposed_changes.rfp_id, rfp_id), eq(proposed_changes.source, source), textOnly))
     .orderBy(desc(proposed_changes.created_at))
     .all();
   const out = new Map<string, { batch_id: string; created_at: string; created_by: string; total: number; pending: number }>();
@@ -118,9 +132,19 @@ export function batchesFor(db: Db, rfp_id: string, source: ChangeSource) {
 }
 
 /** A refusal inside the decide transaction: thrown so everything it wrote rolls back, then returned. */
-class Refusal extends Error {}
+class Refusal extends Error {
+  constructor(
+    message: string,
+    readonly code?: "moved_on" | "stale_card",
+  ) {
+    super(message);
+  }
+}
 
-export type DecideResult = { ok: true; message: string; version: number | null; target: Pick<ProposedChange, "target_type" | "target_id"> } | { ok: false; message: string };
+/** A refusal's `code` says why for a caller that reads it (Ask's press); the message says it for a person. */
+export type DecideResult =
+  | { ok: true; message: string; version: number | null; target: Pick<TextChange, "target_type" | "target_id"> }
+  | { ok: false; message: string; code?: Extract<ActionRefusalCode, "moved_on" | "rfp_closed" | "stale_card"> };
 
 /**
  * Accept or reject one change. `edited_text` is the person's own version of the proposal from
@@ -142,12 +166,14 @@ export function decideProposed(
 ): DecideResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to decide." };
   const change = db.select().from(proposed_changes).where(eq(proposed_changes.proposed_change_id, input.change_id)).get();
-  if (!change || (input.rfp_id !== undefined && change.rfp_id !== input.rfp_id)) return { ok: false, message: "No such change." };
-  if (change.decision !== "pending") return { ok: false, message: `This change was already ${change.decision}.` };
+  if (!change || (input.rfp_id !== undefined && change.rfp_id !== input.rfp_id)) return { ok: false, message: "No such change.", code: "stale_card" };
+  if (change.action !== null || change.target_type === "action") return { ok: false, message: "This change runs an act, so it is accepted from its card, not as words." };
+  if (change.decision !== "pending") return { ok: false, message: `This change was already ${change.decision}.`, code: "stale_card" };
   if (change.rfp_id) {
     const rfp = db.select({ s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, change.rfp_id)).get();
-    if (rfp && isClosed(rfp.s)) return { ok: false, message: "This RFP is closed." };
+    if (rfp && isClosed(rfp.s)) return { ok: false, message: "This RFP is closed.", code: "rfp_closed" };
   }
+  const target_type = change.target_type;
   // The preview shows citations as [S1]; the edit goes back to the ids they stand for.
   const typed = input.edited_text?.trim() ? unnumberedMarkers(input.edited_text.trim(), changeOrder(change.base_text, change.proposed_text)) : null;
   const edited = typed && typed !== change.proposed_text.trim() ? typed : null;
@@ -167,14 +193,14 @@ export function decideProposed(
           change.target_type === "response_item"
             ? (t.select({ v: response_items.version }).from(response_items).where(eq(response_items.requirement_id, change.target_id)).orderBy(desc(response_items.version)).get()?.v ?? 0)
             : (t.select({ v: content_items.version }).from(content_items).where(eq(content_items.content_item_id, change.target_id)).get()?.v ?? 0);
-        if (latest > input.seen_version) throw new Refusal(`The ${change.target_type === "content_item" ? "entry" : "answer"} changed since you opened this. Read it again before accepting.`);
+        if (latest > input.seen_version) throw new Refusal(`The ${change.target_type === "content_item" ? "entry" : "answer"} changed since you opened this. Read it again before accepting.`, "moved_on");
       }
       const claimed = t
         .update(proposed_changes)
         .set({ decision: input.decision, decided_by: input.actor_id, decided_at: new Date().toISOString(), edited_text: edited, note: input.note?.trim() || null })
         .where(and(eq(proposed_changes.proposed_change_id, change.proposed_change_id), eq(proposed_changes.decision, "pending")))
         .run();
-      if (claimed.changes === 0) throw new Refusal("This change was already decided.");
+      if (claimed.changes === 0) throw new Refusal("This change was already decided.", "stale_card");
 
       let version: number | null = null;
       let already = false;
@@ -233,7 +259,7 @@ export function decideProposed(
       return { version, already };
     });
   } catch (err) {
-    if (err instanceof Refusal) return { ok: false, message: err.message };
+    if (err instanceof Refusal) return { ok: false, message: err.message, ...(err.code ? { code: err.code } : {}) };
     throw err;
   }
   const { version, already } = outcome;
@@ -243,7 +269,7 @@ export function decideProposed(
     message:
       input.decision === "rejected" ? `Rejected. The ${what} stays as it was.` : already ? `The ${what} already reads this way, so nothing was saved.` : `Saved as version ${version}${edited ? " with your edits" : ""}.`,
     version,
-    target: { target_type: change.target_type, target_id: change.target_id },
+    target: { target_type, target_id: change.target_id },
   };
 }
 
