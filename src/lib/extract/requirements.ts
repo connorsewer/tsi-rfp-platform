@@ -107,7 +107,9 @@ export async function decomposeRequirements(
       const listed = listItemKeys(window.untrusted.text);
       for (const req of run.output.result.requirements) {
         // A short list item ("Migration approach") is a requirement, not a stray header.
-        if (isNoise(req.requirement_text) && !listed.has(sameKey(withoutLabel(req.requirement_text, req.source_label)))) {
+        // D-173: a section heading is short by nature, so only the page furniture test applies to it.
+        const noise = req.kind === "heading" ? isPageFurniture(req.requirement_text) : isNoise(req.requirement_text) && !listed.has(sameKey(withoutLabel(req.requirement_text, req.source_label)));
+        if (noise) {
           noise_dropped++;
           continue;
         }
@@ -131,6 +133,7 @@ export async function decomposeRequirements(
         if (answer_slot) answer_slots_set++;
         // A questionnaire row with a response cell needs an answer, however it is phrased.
         const kind = answer_slot ? "question" : req.kind;
+        const heading_level = kind === "heading" ? Math.min(Math.max(req.heading_level ?? 1, 1), 3) : null;
         db.insert(requirements)
           .values({
             requirement_id,
@@ -141,6 +144,7 @@ export async function decomposeRequirements(
             normalized_requirement: withoutLabel(req.normalized_requirement, req.source_label),
             category: req.category,
             kind,
+            heading_level,
             mandatory_level: req.mandatory_level,
             response_type: req.response_type,
             character_limit: req.character_limit,
@@ -201,11 +205,17 @@ const DIRECTIVE = /\b(shall|must|should|will|provide|describe|confirm|submit|inc
  */
 export function isNoise(text: string): boolean {
   const t = text.trim();
-  if (/P\s?a\s?g\s?e\b|^proprietary and confidential\b|\bpage \d+ of \d+\b/i.test(t)) return true;
+  if (isPageFurniture(t)) return true;
   const words = t.split(/\s+/).filter((w) => /[a-z0-9]/i.test(w));
   if (words.length >= 8) return false;
   // A short line that is a sentence (ends in . or !) or asks or directs is kept.
   return !/[.!?]$/.test(t) && !DIRECTIVE.test(t);
+}
+
+/** A page number, a "Page" line or a confidentiality banner: never a requirement or a heading. Pure. */
+export function isPageFurniture(text: string): boolean {
+  const t = text.trim();
+  return !t || /P\s?a\s?g\s?e\b|^proprietary and confidential\b|\bpage \d+ of \d+\b/i.test(t) || /^\d+$/.test(t);
 }
 
 /** The items of the lists in a window, one per line as the Word reader writes them ("- x", "3. x"). */

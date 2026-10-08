@@ -7,7 +7,8 @@ import { bandFor, weakestCheck } from "@/lib/draft/confidence";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { content_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { exportDir, exportKey, recordEvent, reusableExport, stamp } from "./paths";
-import { DARK, GREY, brandedDocx, heading, para, taggedBody, text } from "./word";
+import { DARK, GREY, brandedDocx, heading, para, sectionHeading, taggedBody, text } from "./word";
+import { headingPaths, headingsToWrite, inDocumentOrder, levelOf, questionLevel } from "@/lib/extract/outline";
 import { labelFixer } from "@/lib/rfp/source-label";
 
 /**
@@ -25,12 +26,10 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
   if (!rfp) throw new Error(`exportApprovedDocx: no RFP ${rfp_id}`);
 
   const approved = latestResponses(db, rfp_id, { approvedOnly: true });
-  const rows = db
-    .select()
-    .from(requirements)
-    .where(eq(requirements.rfp_id, rfp_id))
-    .orderBy(asc(requirements.ordinal))
-    .all()
+  // D-173: in the RFP's own order, so each answer can sit under the RFP's heading for it.
+  const ordered = inDocumentOrder(db, rfp_id);
+  const paths = headingPaths(ordered);
+  const rows = ordered
     .filter((requirement) => approved.has(requirement.requirement_id))
     .map((requirement) => ({ requirement, answer: approved.get(requirement.requirement_id)! }));
 
@@ -50,7 +49,8 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
       .map((c) => [c.content_item_id, c] as const),
   );
 
-  const key = exportKey([rfp.rfp_name, rfp.issuer_name ?? "", ...rows.map((r) => `${r.requirement.requirement_id}:${r.answer.version}`), "open", ...open.map((r) => r.requirement_id), "sources", ...[...sources.values()].map((c) => `${c.content_item_id}:${c.title}:${c.trust_status}`)]);
+  const headingKey = ordered.filter((r) => r.kind === "heading").map((h) => `${h.requirement_id}:${h.heading_level}:${h.requirement_text}`);
+  const key = exportKey([rfp.rfp_name, rfp.issuer_name ?? "", ...headingKey, ...rows.map((r) => `${r.requirement.requirement_id}:${r.answer.version}`), "open", ...open.map((r) => r.requirement_id), "sources", ...[...sources.values()].map((c) => `${c.content_item_id}:${c.title}:${c.trust_status}`)]);
   if (opts.reuse) {
     const last = reusableExport(db, rfp_id, "export.docx_created", key);
     if (last) return last.file;
@@ -58,9 +58,13 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
 
   const children: Paragraph[] = [];
   const fix = labelFixer(db, rfp_id);
+  // A heading is written once, above the first approved answer under it; one with nothing approved under it waits.
+  const written = new Set<string>();
   for (const { requirement, answer } of rows) {
     const label = fix(requirement.source_label) ?? `#${requirement.ordinal + 1}`;
-    children.push(heading([fix(requirement.source_label), requirement.requirement_text].filter(Boolean).join(" · ")));
+    const path = paths.get(requirement.requirement_id) ?? [];
+    for (const h of headingsToWrite(path, written)) children.push(sectionHeading(h.requirement_text, levelOf(h)));
+    children.push(heading([fix(requirement.source_label), requirement.requirement_text].filter(Boolean).join(" · "), questionLevel(path)));
     children.push(...taggedBody({ target_type: "response_item", target_id: requirement.requirement_id, version: answer.version, mode: "s" }, `Answer ${label}`, answer.response_text));
 
     const cited = answer.source_content_item_ids

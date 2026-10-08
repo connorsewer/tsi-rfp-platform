@@ -47,6 +47,7 @@ export async function assessGates(db: Db, gateway: AiGateway, rfp_id: string, co
     (r) =>
       !gated.has(r.requirement_id) &&
       r.kind !== "boilerplate" &&
+      r.kind !== "heading" &&
       r.requirement_text.trim().length >= 40 && // a header or a title is never a gate
       r.mandatory_level === "mandatory" && // ponytail: "unknown" made every row a gate on the fast tier; a person can still add one
       GATE_CATEGORIES.includes(r.category.toLowerCase()),

@@ -5,6 +5,7 @@ import { MANDATORY_LEVEL } from "@/lib/domain/enums";
 import { required_artifacts, requirement_gates, requirements, response_items, sme_questions } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/export/paths";
 import { normalize } from "./requirements";
+import { HEADING_LEVELS, REMOVED_STATUS, type HeadingLevel } from "./outline";
 
 /**
  * Admin-editing gap 5 (audit AE-2). A person adds the question extraction missed, corrects
@@ -21,12 +22,11 @@ import { normalize } from "./requirements";
  * already seen, so the model's original wording isn't added back as a new question.
  */
 
-export const KINDS = ["question", "instruction", "boilerplate"] as const;
+export const KINDS = ["question", "instruction", "boilerplate", "heading"] as const;
 export type RequirementKind = (typeof KINDS)[number];
 export type MandatoryLevel = (typeof MANDATORY_LEVEL)[number];
 
-/** The status a removed question carries. Nothing else sets it on a requirement. */
-export const REMOVED_STATUS = "not_applicable";
+export { REMOVED_STATUS };
 
 export interface EditResult {
   ok: boolean;
@@ -40,15 +40,30 @@ export interface RequirementInput {
   label?: string | null;
   mandatory_level: string;
   kind: string;
+  /** D-173: "1", "2" or "3" when kind is heading; ignored otherwise. */
+  heading_level?: string | number | null;
+}
+
+/** The level to store: 1-3 for a heading, null for anything else; undefined when a heading's level is missing. */
+function levelFor(kind: string, level: RequirementInput["heading_level"]): HeadingLevel | null | undefined {
+  if (kind !== "heading") return null;
+  const n = Number(level);
+  return (HEADING_LEVELS as readonly number[]).includes(n) ? (n as HeadingLevel) : undefined;
 }
 
 function checkInput(input: RequirementInput): string | null {
-  if (!input.text.trim()) return "Write the question first.";
+  const heading = input.kind === "heading";
+  if (!input.text.trim()) return heading ? "Write the heading first." : "Write the question first.";
   if (input.text.trim().length > 8000) return "That's too long for one question. Split it into parts.";
+  if (heading && input.text.trim().length > 300) return "That's long for a heading. Keep it to the heading's own words.";
   if (!(MANDATORY_LEVEL as readonly string[]).includes(input.mandatory_level)) return "Pick how required it is.";
   if (!(KINDS as readonly string[]).includes(input.kind)) return "Pick what kind of item it is.";
+  if (levelFor(input.kind, input.heading_level) === undefined) return "Pick the heading's level: 1, 2 or 3.";
   return null;
 }
+
+/** "Heading 2", "Question" and so on, for a message. */
+const itemWord = (kind: string, level: number | null) => (kind === "heading" ? `Heading ${level ?? 1}` : kind === "question" ? "Question" : KIND_WORDS[kind as RequirementKind] ?? "Item");
 
 const cleanLabel = (label: string | null | undefined) => label?.trim().slice(0, 80) || null;
 
@@ -57,17 +72,30 @@ function requirementFor(db: Db, rfp_id: string, requirement_id: string) {
   return r && r.rfp_id === rfp_id && r.status !== REMOVED_STATUS ? r : null;
 }
 
-export function addRequirement(db: Db, input: RequirementInput & { rfp_id: string; actor_id: string }): EditResult {
+/**
+ * A row a person adds. At the end, or with `after`, just below that row (D-173: a heading the
+ * extraction missed, between #69 and #70). An inserted row shares the ordinal of the row above
+ * it and reads after it, so no other row's number changes.
+ */
+export function addRequirement(db: Db, input: RequirementInput & { rfp_id: string; actor_id: string; after?: string | null }): EditResult {
   if (!input.actor_id) return { ok: false, message: "Adding a question needs a named person." };
   const bad = checkInput(input);
   if (bad) return { ok: false, message: bad };
   const text = input.text.trim();
-  const ordinal = db
-    .select({ ordinal: requirements.ordinal })
-    .from(requirements)
-    .where(eq(requirements.rfp_id, input.rfp_id))
-    .all()
-    .reduce((max, r) => Math.max(max, r.ordinal + 1), 0);
+  let ordinal: number;
+  if (input.after) {
+    const above = requirementFor(db, input.rfp_id, input.after);
+    if (!above) return { ok: false, message: "The row to add it under is gone. Reload and try again." };
+    ordinal = above.ordinal;
+  } else {
+    ordinal = db
+      .select({ ordinal: requirements.ordinal })
+      .from(requirements)
+      .where(eq(requirements.rfp_id, input.rfp_id))
+      .all()
+      .reduce((max, r) => Math.max(max, r.ordinal + 1), 0);
+  }
+  const heading_level = levelFor(input.kind, input.heading_level) ?? null;
   const row = db
     .insert(requirements)
     .values({
@@ -77,6 +105,7 @@ export function addRequirement(db: Db, input: RequirementInput & { rfp_id: strin
       normalized_requirement: text,
       category: "general",
       kind: input.kind as RequirementKind,
+      heading_level,
       mandatory_level: input.mandatory_level as MandatoryLevel,
       source_label: cleanLabel(input.label),
       // A person wrote it, so it starts confirmed rather than waiting on review.
@@ -93,9 +122,9 @@ export function addRequirement(db: Db, input: RequirementInput & { rfp_id: strin
     new_state: row.kind,
     related_object_type: "requirement",
     related_object_id: row.requirement_id,
-    metadata: { text, label: row.source_label, mandatory_level: row.mandatory_level, kind: row.kind },
+    metadata: { text, label: row.source_label, mandatory_level: row.mandatory_level, kind: row.kind, heading_level, after: input.after ?? null },
   });
-  return { ok: true, message: row.source_label ? `${row.source_label} added.` : "Question added.", requirement_id: row.requirement_id };
+  return { ok: true, message: row.source_label ? `${row.source_label} added.` : `${itemWord(row.kind, heading_level)} added.`, requirement_id: row.requirement_id };
 }
 
 /** What still hangs off a question: drafts and expert questions. Plain words for a refusal. */
@@ -126,8 +155,8 @@ export function editRequirement(db: Db, input: RequirementInput & { rfp_id: stri
   if (bad) return { ok: false, message: bad };
   const text = input.text.trim();
   const label = cleanLabel(input.label);
-  const next = { requirement_text: text, source_label: label, mandatory_level: input.mandatory_level as MandatoryLevel, kind: input.kind as RequirementKind };
-  const before = { requirement_text: r.requirement_text, source_label: r.source_label, mandatory_level: r.mandatory_level, kind: r.kind };
+  const next = { requirement_text: text, source_label: label, mandatory_level: input.mandatory_level as MandatoryLevel, kind: input.kind as RequirementKind, heading_level: levelFor(input.kind, input.heading_level) ?? null };
+  const before = { requirement_text: r.requirement_text, source_label: r.source_label, mandatory_level: r.mandatory_level, kind: r.kind, heading_level: r.heading_level };
   const changed = (Object.keys(next) as Array<keyof typeof next>).filter((k) => next[k] !== before[k]);
   if (changed.length === 0) return { ok: true, message: "Nothing changed." };
   if (r.kind === "question" && next.kind !== "question") {
@@ -149,10 +178,10 @@ export function editRequirement(db: Db, input: RequirementInput & { rfp_id: stri
     // The earlier wording stays on the record, and a re-run of extraction reads it as already seen.
     metadata: { changed, before: { ...before, normalized_requirement: r.normalized_requirement }, after: next },
   });
-  return { ok: true, message: `${label ?? "Question"} saved.`, requirement_id: r.requirement_id };
+  return { ok: true, message: `${label ?? itemWord(next.kind, next.heading_level)} saved.`, requirement_id: r.requirement_id };
 }
 
-const KIND_WORDS: Record<RequirementKind, string> = { question: "Question to answer", instruction: "Instruction", boilerplate: "Boilerplate" };
+const KIND_WORDS: Record<RequirementKind, string> = { question: "Question to answer", instruction: "Instruction", boilerplate: "Boilerplate", heading: "Heading" };
 
 /**
  * Several requirements' kind at once (WR Berkley, 6 Oct: a capability list read as 50-odd
@@ -160,10 +189,12 @@ const KIND_WORDS: Record<RequirementKind, string> = { question: "Question to ans
  * would make, so a re-read keeps them. A question with a draft or an expert question stays a
  * question, and the message says how many.
  */
-export function changeRequirementKinds(db: Db, input: { rfp_id: string; requirement_ids: string[]; kind: string; actor_id: string }): EditResult {
+export function changeRequirementKinds(db: Db, input: { rfp_id: string; requirement_ids: string[]; kind: string; heading_level?: string | number | null; actor_id: string }): EditResult {
   if (!input.actor_id) return { ok: false, message: "Changing the kind needs a named person." };
   if (!(KINDS as readonly string[]).includes(input.kind)) return { ok: false, message: "Pick what kind of item they are." };
   const kind = input.kind as RequirementKind;
+  const heading_level = levelFor(kind, input.heading_level);
+  if (heading_level === undefined) return { ok: false, message: "Pick the heading's level: 1, 2 or 3." };
   const ids = [...new Set(input.requirement_ids.filter(Boolean))];
   if (ids.length === 0) return { ok: false, message: "Pick at least one requirement." };
   const correlation_id = randomUUID();
@@ -176,13 +207,13 @@ export function changeRequirementKinds(db: Db, input: { rfp_id: string; requirem
       gone++;
       continue;
     }
-    if (r.kind === kind) continue;
-    if (r.kind === "question" && hangsOff(requirementDependents(db, r.requirement_id))) {
+    if (r.kind === kind && r.heading_level === heading_level) continue;
+    if (r.kind === "question" && kind !== "question" && hangsOff(requirementDependents(db, r.requirement_id))) {
       held++;
       continue;
     }
-    db.update(requirements).set({ kind }).where(eq(requirements.requirement_id, r.requirement_id)).run();
-    const before = { requirement_text: r.requirement_text, source_label: r.source_label, mandatory_level: r.mandatory_level, kind: r.kind };
+    db.update(requirements).set({ kind, heading_level }).where(eq(requirements.requirement_id, r.requirement_id)).run();
+    const before = { requirement_text: r.requirement_text, source_label: r.source_label, mandatory_level: r.mandatory_level, kind: r.kind, heading_level: r.heading_level };
     recordEvent(db, {
       rfp_id: input.rfp_id,
       event_type: "requirement.edited",
@@ -191,11 +222,11 @@ export function changeRequirementKinds(db: Db, input: { rfp_id: string; requirem
       correlation_id,
       related_object_type: "requirement",
       related_object_id: r.requirement_id,
-      metadata: { changed: ["kind"], before: { ...before, normalized_requirement: r.normalized_requirement }, after: { ...before, kind } },
+      metadata: { changed: ["kind"], before: { ...before, normalized_requirement: r.normalized_requirement }, after: { ...before, kind, heading_level } },
     });
     changed++;
   }
-  const parts = [changed ? `${changed} marked ${KIND_WORDS[kind]}.` : `Nothing changed.`];
+  const parts = [changed ? `${changed} marked ${kind === "heading" ? `Heading ${heading_level}` : KIND_WORDS[kind]}.` : `Nothing changed.`];
   if (held) parts.push(`${held === 1 ? "1 stays a question: it has" : `${held} stay questions: they have`} a draft or an expert question.`);
   if (gone) parts.push(`${gone} ${gone === 1 ? "was" : "were"} removed by someone else.`);
   return { ok: changed > 0 || held === 0, message: parts.join(" ") };
@@ -209,7 +240,7 @@ export function removeRequirement(db: Db, input: { rfp_id: string; requirement_i
   const why = hangsOff(d);
   if (why) return { ok: false, message: `${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it, so it can't be removed.` };
   if (d.gate) return { ok: false, message: "It has a gate. Record the gate as not a gate first, then remove the question." };
-  db.update(requirements).set({ kind: "boilerplate", status: REMOVED_STATUS }).where(eq(requirements.requirement_id, r.requirement_id)).run();
+  db.update(requirements).set({ kind: "boilerplate", heading_level: null, status: REMOVED_STATUS }).where(eq(requirements.requirement_id, r.requirement_id)).run();
   recordEvent(db, {
     rfp_id: input.rfp_id,
     event_type: "requirement.removed",
@@ -224,6 +255,61 @@ export function removeRequirement(db: Db, input: { rfp_id: string; requirement_i
     metadata: { text: r.requirement_text, label: r.source_label, kind: r.kind, status: r.status },
   });
   return { ok: true, message: `${r.source_label ?? "Question"} removed.` };
+}
+
+/**
+ * D-173. One question the extraction split in two (WR Berkley #63 and #64): the row below's
+ * words go on the end of this one and that row is removed, as Edit then Remove would do, under
+ * one correlation id. `next_id` is the row the person sees below, so the join is exactly what
+ * they confirmed. Refused for a heading, or when a draft, an expert question or a gate hangs
+ * off the row below.
+ */
+export function joinWithNext(db: Db, input: { rfp_id: string; requirement_id: string; next_id: string; actor_id: string }): EditResult {
+  if (!input.actor_id) return { ok: false, message: "Joining needs a named person." };
+  const r = requirementFor(db, input.rfp_id, input.requirement_id);
+  const next = input.next_id && input.next_id !== input.requirement_id ? requirementFor(db, input.rfp_id, input.next_id) : null;
+  if (!r || !next) return { ok: false, message: "One of those rows is gone. Reload and try again." };
+  const name = (x: typeof r) => x.source_label ?? `#${x.ordinal + 1}`;
+  if (r.kind === "heading" || next.kind === "heading") return { ok: false, message: "Headings aren't joined. Edit the heading's words instead." };
+  const d = requirementDependents(db, next.requirement_id);
+  const why = hangsOff(d);
+  if (why) return { ok: false, message: `${name(next)} can't be joined in. ${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it.` };
+  if (d.gate) return { ok: false, message: `${name(next)} has a gate. Record it as not a gate first, then join.` };
+  const text = `${r.requirement_text.trimEnd()} ${next.requirement_text.trim()}`;
+  if (text.length > 8000) return { ok: false, message: "Together they're too long for one question." };
+  const correlation_id = randomUUID();
+  const before = { requirement_text: r.requirement_text, source_label: r.source_label, mandatory_level: r.mandatory_level, kind: r.kind, heading_level: r.heading_level };
+  db.transaction((tx) => {
+    tx.update(requirements)
+      .set({ requirement_text: text, normalized_requirement: text, source_reference_ids: [...new Set([...r.source_reference_ids, ...next.source_reference_ids])] })
+      .where(eq(requirements.requirement_id, r.requirement_id))
+      .run();
+    tx.update(requirements).set({ kind: "boilerplate", heading_level: null, status: REMOVED_STATUS }).where(eq(requirements.requirement_id, next.requirement_id)).run();
+  });
+  recordEvent(db, {
+    rfp_id: input.rfp_id,
+    event_type: "requirement.edited",
+    actor_type: "user",
+    actor_id: input.actor_id,
+    correlation_id,
+    related_object_type: "requirement",
+    related_object_id: r.requirement_id,
+    metadata: { changed: ["requirement_text"], joined: next.requirement_id, before: { ...before, normalized_requirement: r.normalized_requirement }, after: { ...before, requirement_text: text } },
+  });
+  recordEvent(db, {
+    rfp_id: input.rfp_id,
+    event_type: "requirement.removed",
+    actor_type: "user",
+    actor_id: input.actor_id,
+    correlation_id,
+    previous_state: next.kind,
+    new_state: REMOVED_STATUS,
+    reason: `Joined into ${name(r)}`,
+    related_object_type: "requirement",
+    related_object_id: next.requirement_id,
+    metadata: { text: next.requirement_text, label: next.source_label, kind: next.kind, status: next.status, joined_into: r.requirement_id },
+  });
+  return { ok: true, message: `${name(next)} joined into ${name(r)}.`, requirement_id: r.requirement_id };
 }
 
 /**

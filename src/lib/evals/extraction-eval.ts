@@ -141,7 +141,7 @@ export function scoreExtraction(labels: ExtractionLabel[], items: ExtractedItem[
   const mandatory = counted.filter((l) => l.mandatory);
   const forms = counted.filter((l) => l.form);
 
-  const rows = items.filter((i) => !i.artifact && i.kind !== "boilerplate");
+  const rows = items.filter((i) => !i.artifact && i.kind !== "boilerplate" && i.kind !== "heading");
   const anyMatch = new Set(pairs.map((p) => p.item.ref));
   const repeats = rows.filter((r) => !used.has(r.ref) && anyMatch.has(r.ref));
   const matchedRefs = new Set(rows.filter((r) => anyMatch.has(r.ref)).map((r) => r.ref));

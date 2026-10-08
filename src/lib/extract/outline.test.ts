@@ -1,0 +1,151 @@
+import { eq } from "drizzle-orm";
+import JSZip from "jszip";
+import { describe, expect, it } from "vitest";
+import { openDb, type Db } from "@/lib/domain/db";
+import { document_chunks, package_items, portal_checklists, requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { answersWorkingCopy } from "@/lib/export/word";
+import { answerRows } from "@/lib/write/answers";
+import { addRequirement, changeRequirementKinds, joinWithNext } from "./edit";
+import { headingPaths, headingsToWrite, inDocumentOrder, questionLevel, type OutlineRow } from "./outline";
+import { decomposeRequirements } from "./requirements";
+import { requirementsView } from "./requirements-view";
+import { createExtractStubGateway } from "./stub-gateway";
+
+function setup() {
+  const db = openDb(":memory:");
+  const rfp = db
+    .insert(rfp_opportunities)
+    .values({ rfp_name: "WR Berkley", issuer_name: "WR Berkley", package_completeness_state: "complete_attested", lifecycle_state: "package_ready" })
+    .returning()
+    .get();
+  db.insert(portal_checklists).values({ rfp_id: rfp.rfp_id, package_complete: true, attested_by: "nikki.parker" }).run();
+  return { db, rfp_id: rfp.rfp_id };
+}
+
+/** Rows as extraction writes them: no labels, so each shows "#n". */
+function rows(db: Db, rfp_id: string, items: Array<[string, string?]>) {
+  return items.map(([text, kind = "question"], ordinal) =>
+    db
+      .insert(requirements)
+      .values({ rfp_id, ordinal, requirement_text: text, normalized_requirement: text, category: "other", kind: kind as never })
+      .returning()
+      .get(),
+  );
+}
+
+const row = (id: string, kind: string, level: number | null = null): OutlineRow => ({ requirement_id: id, kind, heading_level: level, requirement_text: id });
+
+describe("headingPaths", () => {
+  it("nests each row under the headings above it, a heading closing its level and deeper", () => {
+    const paths = headingPaths([row("A", "heading", 1), row("q1", "question"), row("B", "heading", 2), row("q2", "question"), row("C", "heading", 1), row("q3", "question")]);
+    expect(paths.get("q1")!.map((h) => h.requirement_id)).toEqual(["A"]);
+    expect(paths.get("q2")!.map((h) => h.requirement_id)).toEqual(["A", "B"]);
+    expect(paths.get("q3")!.map((h) => h.requirement_id)).toEqual(["C"]);
+    expect(questionLevel(paths.get("q2")!)).toBe(3);
+    expect(questionLevel([])).toBe(2);
+  });
+
+  it("writes each heading once, the first time a row under it is written", () => {
+    const paths = headingPaths([row("A", "heading", 1), row("q1", "question"), row("q2", "question")]);
+    const written = new Set<string>();
+    expect(headingsToWrite(paths.get("q1")!, written).map((h) => h.requirement_id)).toEqual(["A"]);
+    expect(headingsToWrite(paths.get("q2")!, written)).toEqual([]);
+  });
+});
+
+describe("structure a writer fixes in the app", () => {
+  it("marks rows as headings at a level and adds one between two rows without renumbering", () => {
+    const { db, rfp_id } = setup();
+    const [scope, , q2, q3] = rows(db, rfp_id, [["Scope of Engagement", "boilerplate"], ["Describe your firm."], ["Describe your reporting."], ["Describe your security."]]);
+    expect(changeRequirementKinds(db, { rfp_id, requirement_ids: [scope.requirement_id], kind: "heading", heading_level: "1", actor_id: "nikki.parker" })).toMatchObject({ ok: true, message: "1 marked Heading 1." });
+    expect(changeRequirementKinds(db, { rfp_id, requirement_ids: [q2.requirement_id], kind: "heading", heading_level: "4", actor_id: "nikki.parker" }).ok).toBe(false);
+
+    const added = addRequirement(db, { rfp_id, actor_id: "nikki.parker", text: "Data Protection", mandatory_level: "mandatory", kind: "heading", heading_level: "1", after: q2.requirement_id });
+    expect(added).toMatchObject({ ok: true, message: "Heading 1 added." });
+
+    const view = requirementsView(db, rfp_id);
+    expect(view.rows.map((r) => [r.label, r.text, r.kind, r.heading_level])).toEqual([
+      ["H1", "Scope of Engagement", "heading", 1],
+      ["#2", "Describe your firm.", "question", null],
+      ["#3", "Describe your reporting.", "question", null],
+      ["H1", "Data Protection", "heading", 1],
+      ["#4", "Describe your security.", "question", null],
+    ]);
+    expect(view.facts.requirements).toBe(3);
+    expect(inDocumentOrder(db, rfp_id).at(-1)!.requirement_id).toBe(q3.requirement_id);
+  });
+
+  it("joins one question read as two, and won't join a heading or a row with a draft", () => {
+    const { db, rfp_id } = setup();
+    const [h, a, b, c] = rows(db, rfp_id, [["Areas to Cover", "heading"], ["Describe your dispute process."], ["Include timelines."], ["Describe your staffing."]]);
+    expect(joinWithNext(db, { rfp_id, requirement_id: h.requirement_id, next_id: a.requirement_id, actor_id: "nikki.parker" }).ok).toBe(false);
+    db.insert(response_items).values({ rfp_id, requirement_id: c.requirement_id, response_text: "Draft." }).run();
+    expect(joinWithNext(db, { rfp_id, requirement_id: b.requirement_id, next_id: c.requirement_id, actor_id: "nikki.parker" }).ok).toBe(false);
+
+    expect(joinWithNext(db, { rfp_id, requirement_id: a.requirement_id, next_id: b.requirement_id, actor_id: "nikki.parker" })).toMatchObject({ ok: true, message: "#3 joined into #2." });
+    const kept = db.select().from(requirements).where(eq(requirements.requirement_id, a.requirement_id)).get()!;
+    expect(kept.requirement_text).toBe("Describe your dispute process. Include timelines.");
+    expect(db.select().from(requirements).where(eq(requirements.requirement_id, b.requirement_id)).get()!.status).toBe("not_applicable");
+    const types = db.select().from(workflow_events).all().map((e) => e.event_type);
+    expect(types.filter((t) => t === "requirement.edited" || t === "requirement.removed")).toEqual(["requirement.edited", "requirement.removed"]);
+  });
+});
+
+describe("headings in the response", () => {
+  it("groups Draft by the top heading and writes the headings into the Word copy as Heading 1 and 2", async () => {
+    const { db, rfp_id } = setup();
+    const [h1, , h2] = rows(db, rfp_id, [["Scope of Engagement", "heading"], ["Describe your firm."], ["Reporting", "heading"], ["Describe your reports."]]);
+    db.update(requirements).set({ heading_level: 1 }).where(eq(requirements.requirement_id, h1.requirement_id)).run();
+    db.update(requirements).set({ heading_level: 2 }).where(eq(requirements.requirement_id, h2.requirement_id)).run();
+
+    expect(answerRows(db, rfp_id, "nikki.parker").map((r) => [r.label, r.section])).toEqual([
+      ["#2", "Scope of Engagement"],
+      ["#4", "Scope of Engagement"],
+    ]);
+
+    const { buffer } = await answersWorkingCopy(db, rfp_id);
+    const xml = await (await JSZip.loadAsync(buffer)).file("word/document.xml")!.async("string");
+    const styled = [...xml.matchAll(/<w:pStyle w:val="(Heading\d)"\/>.*?<w:t[^>]*>([^<]*)<\/w:t>/g)].map((m) => [m[1], m[2]]);
+    expect(styled).toEqual([
+      ["Heading1", "Scope of Engagement"],
+      ["Heading2", "#2 · Describe your firm."],
+      ["Heading2", "Reporting"],
+      ["Heading3", "#4 · Describe your reports."],
+    ]);
+  });
+});
+
+describe("extraction", () => {
+  it("keeps a short section heading at its level, and still drops a page number", async () => {
+    const { db, rfp_id } = setup();
+    const item = db
+      .insert(package_items)
+      .values({ rfp_id, source_type: "portal_download", original_filename: "RFP.docx", normalized_display_name: "RFP", captured_by: "tester", storage_reference: "unused", document_type: "solicitation" })
+      .returning()
+      .get();
+    db.insert(document_chunks).values({ package_item_id: item.package_item_id, rfp_id, ordinal: 0, locator_type: "page", locator_value: "page 1", text: "Data Protection\nDescribe your controls.", char_count: 38 }).run();
+    const base = { parent_temp_id: null, category: "security", mandatory_level: "mandatory", response_type: "narrative", character_limit: null, page_limit: null, evaluation_weight: null, source_label: null, citations: [] };
+    const gateway = createExtractStubGateway({
+      outputs: {
+        "AI-TASK-004": {
+          status: "ok",
+          failure: null,
+          result: {
+            requirements: [
+              { ...base, temp_id: "R-1", requirement_text: "Data Protection", normalized_requirement: "data protection", kind: "heading", heading_level: 1 },
+              { ...base, temp_id: "R-2", requirement_text: "7", normalized_requirement: "7", kind: "heading", heading_level: 2 },
+              { ...base, temp_id: "R-3", requirement_text: "Describe your controls.", normalized_requirement: "describe controls", kind: "question", heading_level: null },
+            ],
+            required_artifacts: [],
+          },
+        },
+      },
+    });
+    const r = await decomposeRequirements(db, gateway, rfp_id, "c1");
+    expect(r).toMatchObject({ requirements_written: 2, noise_dropped: 1 });
+    expect(inDocumentOrder(db, rfp_id).map((x) => [x.requirement_text, x.kind, x.heading_level])).toEqual([
+      ["Data Protection", "heading", 1],
+      ["Describe your controls.", "question", null],
+    ]);
+  });
+});

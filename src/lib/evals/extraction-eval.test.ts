@@ -111,6 +111,7 @@ describe("extraction replay (AI plan 2.1)", () => {
         normalized_requirement: t.toLowerCase(),
         category: "licensing",
         kind: "question",
+        heading_level: null,
         mandatory_level: "mandatory",
         response_type: "narrative",
         character_limit: null,

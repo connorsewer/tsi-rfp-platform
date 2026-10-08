@@ -27,7 +27,7 @@ import { ArtifactRow } from "./artifact-row";
 import { LibraryCoverage, LibraryMark, LibraryDetail } from "./library-coverage";
 import { COVERAGE_LEVELS, COVERAGE_WORDS } from "@/lib/library/coverage-words";
 import { GateForm } from "./gate-form";
-import { AddArtifact, MarkPickedAs, RemoveRequirement, RequirementDialog } from "./requirement-edit";
+import { AddArtifact, JoinWithNext, MarkPickedAs, RemoveRequirement, RequirementDialog } from "./requirement-edit";
 import { ReadTheRfpAgain } from "./read-the-rfp-again";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useZone } from "@/components/shell/zone";
@@ -43,10 +43,15 @@ export interface EditActs {
   addArtifact: Act;
   /** Several rows' kind at once. */
   kinds: Act;
+  /** D-173: the row below joined into this one. */
+  join: Act;
   /** Read the requirements again, replacing the rows nobody has worked on. */
   reread: (rfp_id: string) => Promise<GateActionResult>;
 }
-const KINDS = ["question", "instruction", "boilerplate"] as const;
+const KINDS = ["question", "instruction", "boilerplate", "heading"] as const;
+
+/** "Heading 2" for a heading, the kind's own word otherwise. */
+const kindLabel = (r: Pick<RequirementView, "kind" | "heading_level">) => (r.kind === "heading" ? `Heading ${r.heading_level ?? 1}` : label(r.kind));
 
 const PARAMS = {
   filter: parseAsStringLiteral(VIEWS).withDefault("all"),
@@ -360,7 +365,7 @@ export function RequirementsView({
                       />
                     </TableCell>
                   )}
-                  <TableCell className="max-w-0 truncate font-mono text-meta whitespace-nowrap tabular-nums">
+                  <TableCell className={cn("max-w-0 truncate font-mono text-meta whitespace-nowrap tabular-nums", r.kind === "heading" && !r.source_label && "text-tertiary")}>
                     <RowLink param="req" id={r.id} onOpen={() => openRow(r.id)}>
                       {r.label}
                     </RowLink>
@@ -368,21 +373,22 @@ export function RequirementsView({
                   {/* Audit U3-25: narrow panes clamp the requirement to two lines instead of cutting it to a few words. */}
                   <TableCell className="max-w-0 @2xl:whitespace-nowrap" title={r.text}>
                     <span className="flex min-w-0 items-baseline gap-2">
-                      <span className="line-clamp-2 min-w-0 flex-1 @2xl:line-clamp-none @2xl:truncate">{r.text}</span>
+                      {/* D-173: a heading reads as one, and boilerplate steps back, so the questions stand out. */}
+                      <span className={cn("line-clamp-2 min-w-0 flex-1 @2xl:line-clamp-none @2xl:truncate", r.kind === "heading" && "font-semibold", r.kind === "boilerplate" && "text-muted-foreground")}>{r.text}</span>
                       <LibraryMark library={r.library} />
                     </span>
                   </TableCell>
                   <TableCell hide="2xl" className={cn("max-w-0 truncate whitespace-nowrap", varies.kind && r.kind === usual.kind && "text-tertiary")}>
-                    {label(r.kind)}
+                    {kindLabel(r)}
                   </TableCell>
                   {varies.mandatory && (
                     <TableCell hide="2xl" className={cn("max-w-0 truncate whitespace-nowrap", r.mandatory === usual.mandatory && "text-tertiary")}>
-                      {label(r.mandatory)}
+                      {r.kind === "heading" ? null : label(r.mandatory)}
                     </TableCell>
                   )}
                   {varies.response && (
                     <TableCell hide="3xl" className={cn("max-w-0 truncate whitespace-nowrap", r.response === usual.response && "text-tertiary")}>
-                      {label(r.response)}
+                      {r.kind === "heading" ? null : label(r.response)}
                     </TableCell>
                   )}
                   <TableCell className="max-w-0 overflow-hidden whitespace-nowrap">
@@ -395,13 +401,16 @@ export function RequirementsView({
         </Table>
       )}
 
-      {open && p.filter !== "artifacts" && <Detail key={open.id} row={open} rfpId={rfpId} actorId={actorId} record={record} edit={edit} onClose={() => void setP({ req: null })} />}
+      {open && p.filter !== "artifacts" && (
+        <Detail key={open.id} row={open} below={data.rows[data.rows.findIndex((r) => r.id === open.id) + 1] ?? null} rfpId={rfpId} actorId={actorId} record={record} edit={edit} onClose={() => void setP({ req: null })} />
+      )}
     </div>
   );
 }
 
 function Detail({
   row,
+  below,
   rfpId,
   actorId,
   record,
@@ -409,6 +418,8 @@ function Detail({
   onClose,
 }: {
   row: RequirementView;
+  /** The row under this one in the list, for Join. */
+  below: RequirementView | null;
   rfpId: string;
   actorId: string;
   record: (rfp_id: string, formData: FormData) => Promise<GateActionResult>;
@@ -417,7 +428,8 @@ function Detail({
 }) {
   const zone = useZone();
   const g = row.gate;
-  const meta = [label(row.kind), label(row.mandatory), label(row.response), row.character_limit ? `${row.character_limit.toLocaleString()} character limit` : null, row.slot ? `Answer slot ${row.slot}` : null, row.parent_label ? `Part of ${row.parent_label}` : null].filter(Boolean);
+  const heading = row.kind === "heading";
+  const meta = [kindLabel(row), heading ? null : label(row.mandatory), heading ? null : label(row.response), row.character_limit ? `${row.character_limit.toLocaleString()} character limit` : null, row.slot ? `Answer slot ${row.slot}` : null, row.parent_label ? `Part of ${row.parent_label}` : null].filter(Boolean);
   return (
     <Dock
       label={`${row.label} detail`}
@@ -425,7 +437,7 @@ function Detail({
       onClose={onClose}
       title={
         <>
-          <span className="font-mono">{row.label}</span>
+          <span className={cn(!(heading && !row.source_label) && "font-mono")}>{heading && !row.source_label ? kindLabel(row) : row.label}</span>
           {g && <span className="font-normal text-muted-foreground"> · {label(g.category)} gate</span>}
         </>
       }
@@ -436,7 +448,9 @@ function Detail({
           <p className="text-meta text-muted-foreground">{meta.join(" · ")}</p>
           {edit && (
             <div className="-ml-2 flex items-center gap-1">
-              <RequirementDialog rfpId={rfpId} save={edit.save} requirementId={row.id} values={{ text: row.text, label: row.source_label ?? "", mandatory_level: row.mandatory, kind: row.kind }} />
+              <RequirementDialog rfpId={rfpId} save={edit.save} requirementId={row.id} values={{ text: row.text, label: row.source_label ?? "", mandatory_level: row.mandatory, kind: row.kind, heading_level: String(row.heading_level ?? 1) }} />
+              <RequirementDialog rfpId={rfpId} save={edit.add} below={{ id: row.id, name: row.label }} />
+              {row.kind !== "heading" && below && below.kind !== "heading" && <JoinWithNext rfpId={rfpId} requirementId={row.id} name={row.label} next={{ id: below.id, name: below.label, text: below.text }} join={edit.join} />}
               <RemoveRequirement rfpId={rfpId} requirementId={row.id} name={row.label} remove={edit.remove} onRemoved={onClose} />
             </div>
           )}
