@@ -9,6 +9,7 @@ import {
   Bot,
   ClipboardCheck,
   ClipboardList,
+  FileCheck,
   FileSearch,
   FileText,
   FolderOpen,
@@ -26,6 +27,7 @@ import {
   UsersRound,
   Link2,
   TimerOff,
+  Undo2,
   type LucideIcon,
 } from "lucide-react";
 import { Avatar } from "@/components/tsi/avatar";
@@ -40,7 +42,9 @@ export const ACT_ICON: Record<ActKind, LucideIcon> = {
   record_decision: Scale,
   assign_tier: CalendarCheck,
   approve_plan: CalendarCheck,
+  review_section: FileCheck,
   review_answers: FileText,
+  section_returned: Undo2,
   draft_assigned: PenLine,
   recheck_override: OctagonX,
   approve_dispatch: MessageCircleQuestion,

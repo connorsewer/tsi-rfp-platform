@@ -7,6 +7,7 @@ import { labelFixer } from "@/lib/rfp/source-label";
 import { actorName } from "@/lib/shell/people";
 import { flagPhrase, unbackedSentences } from "@/lib/write/citations";
 import { passagesFor } from "./answers";
+import { sectionStates } from "./sections";
 
 export type NoteTone = "blocked" | "contradicts" | "unbacked";
 
@@ -46,12 +47,27 @@ export interface DocumentHeading {
 export interface DocumentSection {
   /** The top heading's row, or null for questions that come before any heading. */
   requirement_id: string | null;
+  /** The heading's number as the RFP prints it ("3.3"), when it has one. */
+  label: string | null;
   title: string | null;
+  /** Where its hand-off stands: marked ready, or reopened since. Null until someone marks it. */
+  review: SectionReview | null;
   blocks: Array<DocumentHeading | DocumentAnswer>;
   total: number;
   drafted: number;
   /** The person owns at least one question in it. */
   mine: boolean;
+}
+
+export interface SectionReview {
+  state: "ready" | "reopened";
+  by_name: string;
+  at: string;
+  reason: string | null;
+  /** Reopened by someone other than the writer who marked it: it came back to them. */
+  returned: boolean;
+  /** While ready: answers with a newer version than the one marked ready. */
+  edited: number;
 }
 
 const TONE_ORDER: Record<NoteTone, number> = { blocked: 0, contradicts: 1, unbacked: 2 };
@@ -83,6 +99,7 @@ export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sec
   }
   const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
   const fix = labelFixer(db, rfpId);
+  const states = sectionStates(db, rfpId);
   const sections: DocumentSection[] = [];
   const written = new Set<string>();
 
@@ -92,7 +109,26 @@ export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sec
     const top = path[0] ?? null;
     let section = sections.at(-1);
     if (!section || section.requirement_id !== (top?.requirement_id ?? null)) {
-      section = { requirement_id: top?.requirement_id ?? null, title: top?.requirement_text ?? null, blocks: [], total: 0, drafted: 0, mine: false };
+      const state = top ? states.get(top.requirement_id) : undefined;
+      section = {
+        requirement_id: top?.requirement_id ?? null,
+        label: top ? (fix(top.source_label) ?? null) : null,
+        title: top?.requirement_text ?? null,
+        review: state
+          ? {
+              state: state.state,
+              by_name: actorName(state.by, roster),
+              at: state.at,
+              reason: state.reason,
+              returned: state.state === "reopened" && !!state.marked_by && state.by !== state.marked_by,
+              edited: Object.entries(state.versions).filter(([id, v]) => (latest.get(id)?.version ?? v) > v).length,
+            }
+          : null,
+        blocks: [],
+        total: 0,
+        drafted: 0,
+        mine: false,
+      };
       sections.push(section);
     }
     for (const h of headingsToWrite(path, written)) {

@@ -10,6 +10,7 @@ import { handClose } from "@/lib/rfp/close";
 import { settlePastDeadline } from "@/lib/rfp/past-deadline";
 import { confirmStageChecks } from "@/lib/ingest/stage-checks";
 import { recordBackgroundRun } from "@/lib/shell/background-health";
+import { markSectionReady, reopenSection } from "@/lib/write/sections";
 
 const NIKKI = "nikki.parker";
 // Noon UTC keeps "today" the same calendar day in every zone from UTC-11 to UTC+11.
@@ -144,6 +145,14 @@ describe("openActs", () => {
     const feeQ = db.insert(S.requirements).values({ rfp_id: live.rfp_id, requirement_text: "Fees?", normalized_requirement: "fees", category: "pricing", kind: "question", ordinal: 99 }).returning().get();
     db.insert(S.response_items).values({ rfp_id: live.rfp_id, requirement_id: feeQ.requirement_id, response_text: "f", status: "drafted", source_content_item_ids: [fee.content_item_id], created_at: "2026-09-01T00:00:00.000Z" }).run();
     db.insert(S.content_item_versions).values({ content_item_id: fee.content_item_id, version: 2, title: "Fee schedule", body: "g", content_hash: "g", actor_id: NIKKI, via: "app", created_at: "2026-09-10T00:00:00.000Z" }).run();
+    // review_section and section_returned need a section marked ready, and one reopened by someone else (writer view W1).
+    for (const [i, title] of ["Scope", "Pricing"].entries()) {
+      const heading = db.insert(S.requirements).values({ rfp_id: live.rfp_id, requirement_text: title, normalized_requirement: title, category: "other", kind: "heading", heading_level: 1, ordinal: 100 + i * 2 }).returning().get();
+      const q = db.insert(S.requirements).values({ rfp_id: live.rfp_id, requirement_text: `${title}?`, normalized_requirement: title, category: "other", kind: "question", ordinal: 101 + i * 2 }).returning().get();
+      db.insert(S.response_items).values({ rfp_id: live.rfp_id, requirement_id: q.requirement_id, response_text: "Words.", status: "drafted" }).run();
+      markSectionReady(db, { rfp_id: live.rfp_id, section_id: heading.requirement_id, actor_id: "neil.carter" });
+      if (i === 1) reopenSection(db, { rfp_id: live.rfp_id, section_id: heading.requirement_id, actor_id: NIKKI, reason: "Add the fee table." });
+    }
     // expert_verdicts needs a review link an expert completed on a library entry (D-071).
     db.insert(S.review_requests).values({ token_hash: "verdict", target_type: "content_item", target_id: fee.content_item_id, version: 2, reviewer_person_id: neil.person_id, requested_by: NIKKI, expires_at: "2026-12-01T00:00:00Z", status: "completed", completed_at: "2026-09-12T00:00:00.000Z", action: "approve_accurate" }).run();
     // addendum_review needs a file added after the questions were read (D-032).
@@ -370,7 +379,7 @@ describe("owners and final QA", () => {
     const act = openActs(db, NIKKI, NOW).find((a) => a.kind === "draft_assigned")!;
     expect(act.title).toBe("Draft 1 question assigned to you");
     expect(act.objectLabel).toBe("SGI RFP 26-26 · 4.03");
-    expect(act.href).toMatch(/\/drafting\?filter=mine$/);
+    expect(act.href).toMatch(/\/drafting\/document#q-[0-9a-f-]+$/);
     expect(openActs(db, "writer.two", NOW).some((a) => a.kind === "draft_assigned")).toBe(false);
   });
 
