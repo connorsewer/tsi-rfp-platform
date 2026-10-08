@@ -158,7 +158,7 @@ One migration, owned by Ask.
    - Practice RFPs are allowed for Ask alone (D-132's exception). Ask's tools skip `practiceRefusal`. MCP agents keep it, and cross-RFP numbers keep `notPractice`.
    - A super admin's trace view shows tools, cost and outcome, never words unless the conversation was shared.
 7. **The dock:**
-   - `components/ask/` mounts in `app-shell.tsx`, in one right dock with two tabs, Ask and Evidence. It never takes the evidence panel's place, because Ask's citations open evidence there.
+   - `components/ask/` mounts in `app-shell.tsx` beside Evidence, as a second tab of the same dock. It never takes the evidence panel's place, because Ask's citations open evidence there. The dock's full behaviour is in the interface page's "One dock, two tabs".
    - Every `?ev=` link across the app keeps working and opens the Evidence tab. A citation in Ask opens Evidence in the same dock, and Ask stays one tab away.
    - Ask's state is in the URL (`?ask=`, `?askv=full`). How the dock looks and moves is the Ask UI and feel thread's call, agreed with Writer view.
    - ⌘J and ⌘⇧J register on `window` in the capture phase. The other keys go through `useKeys` in a new `ask` layer.
