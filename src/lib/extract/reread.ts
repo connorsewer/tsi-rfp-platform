@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, isNotNull } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { answer_outcome_marks, buyer_questions, package_items, requirement_gates, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
@@ -6,7 +6,7 @@ import { extractText } from "@/lib/ingest/extract-text";
 import { recordEvent } from "@/lib/export/paths";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { count } from "@/lib/format/count";
-import { decomposeRequirements } from "./requirements";
+import { decomposeRequirements, sameKey } from "./requirements";
 import { assessGates } from "./gates";
 
 /**
@@ -82,12 +82,17 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
   for (const f of files) await extractText(db, f.id, { correlation_id, actor_type: "system" });
 
   const touched = touchedRequirementIds(db, rfp_id);
-  const before = db.select({ id: requirements.requirement_id }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all().map((r) => r.id);
+  // Every row, removed ones too, in the order the RFP read before.
+  const old = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).orderBy(asc(requirements.ordinal), sql`rowid`).all();
+  const before = old.map((r) => r.requirement_id);
   const replacing = new Set(before.filter((id) => !touched.has(id)));
 
   let written: number;
+  let seenAgain: Map<string, number>;
   try {
-    written = (await decomposeRequirements(db, gateway, rfp_id, correlation_id, { replacing })).requirements_written;
+    const read = await decomposeRequirements(db, gateway, rfp_id, correlation_id, { replacing });
+    written = read.requirements_written;
+    seenAgain = read.seen_again ?? new Map();
   } catch (err) {
     // Take back what this read wrote, so the old list stands whole.
     const had = new Set(before);
@@ -104,8 +109,11 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
     db.delete(requirements).where(inArray(requirements.requirement_id, gone)).run();
   }
 
-  // Kept rows first, then the new ones in reading order; a kept row whose parent went loses the link.
-  const rows = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).orderBy(asc(requirements.ordinal)).all();
+  // Nikki, 8 Oct: Read again keeps hand edits where they stood. Every row takes its place in the
+  // new reading; a kept row the reader didn't meet again follows the row it followed before.
+  const fresh = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).all();
+  const order = keptRowOrder(old, fresh, seenAgain, new Set(gone));
+  const rows = fresh.sort((a, b) => order.get(a.requirement_id)! - order.get(b.requirement_id)!);
   const left = new Set(rows.map((r) => r.requirement_id));
   rows.forEach((r, i) => {
     const parent = r.parent_requirement_id && left.has(r.parent_requirement_id) ? r.parent_requirement_id : null;
@@ -127,6 +135,38 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
     metadata: { ...result },
   });
   return result;
+}
+
+type Row = { requirement_id: string; ordinal: number; requirement_text: string; normalized_requirement: string | null };
+
+/**
+ * Where each row stands after a re-read, as a sort key. A new row is where the reader wrote it; a
+ * kept row the reader met again is where it met it; any other kept row (one a person added, or
+ * whose wording the reader no longer produces) goes just after the nearest row above it that has
+ * a place, matching a replaced row to the new row with the same words. Pure.
+ */
+export function keptRowOrder(old: Row[], now: Row[], seenAgain: ReadonlyMap<string, number>, gone: ReadonlySet<string>): Map<string, number> {
+  const startOfNew = Math.min(...now.filter((r) => !old.some((o) => o.requirement_id === r.requirement_id)).map((r) => r.ordinal), Infinity);
+  const place = new Map<string, number>();
+  for (const r of now) if (r.ordinal >= startOfNew) place.set(r.requirement_id, r.ordinal);
+  for (const [id, at] of seenAgain) if (at >= 0) place.set(id, at);
+  const newByWords = new Map<string, number>();
+  for (const r of now) if (r.ordinal >= startOfNew) for (const k of [sameKey(r.requirement_text), r.normalized_requirement ? sameKey(r.normalized_requirement) : ""]) if (k && !newByWords.has(k)) newByWords.set(k, r.ordinal);
+  const replacedAt = (r: Row) => newByWords.get(sameKey(r.requirement_text)) ?? (r.normalized_requirement ? newByWords.get(sameKey(r.normalized_requirement)) : undefined);
+
+  let anchor = -1;
+  let step = 0;
+  for (const r of old) {
+    const at = place.get(r.requirement_id) ?? (gone.has(r.requirement_id) ? replacedAt(r) : undefined);
+    if (at !== undefined) {
+      anchor = at;
+      step = 0;
+    } else if (!gone.has(r.requirement_id)) {
+      // Fractions keep several unplaced rows in their old order, between whole-numbered slots.
+      place.set(r.requirement_id, anchor + (++step) / 1_000);
+    }
+  }
+  return place;
 }
 
 /** What the job line says when the read is done. */

@@ -49,8 +49,8 @@ export const text = (t: string, o: { size?: number; color?: string; bold?: boole
 export const para = (t: string, o: Parameters<typeof text>[1] & { after?: number; before?: number } = {}) =>
   new Paragraph({ spacing: { before: o.before ?? 0, after: o.after ?? 120 }, children: [text(t, o)] });
 
-const WORD_LEVELS = [HeadingLevel.HEADING_1, HeadingLevel.HEADING_2, HeadingLevel.HEADING_3, HeadingLevel.HEADING_4] as const;
-const wordLevel = (level: number) => WORD_LEVELS[Math.min(Math.max(level, 1), 4) - 1];
+const WORD_LEVELS = [HeadingLevel.HEADING_1, HeadingLevel.HEADING_2, HeadingLevel.HEADING_3, HeadingLevel.HEADING_4, HeadingLevel.HEADING_5] as const;
+const wordLevel = (level: number) => WORD_LEVELS[Math.min(Math.max(level, 1), WORD_LEVELS.length) - 1];
 
 /**
  * A question's line. It always looks the same; its Word style is one level under the RFP
@@ -60,12 +60,12 @@ const wordLevel = (level: number) => WORD_LEVELS[Math.min(Math.max(level, 1), 4)
 export const heading = (t: string, level = 2) =>
   new Paragraph({ heading: wordLevel(level), spacing: { before: 360, after: 120 }, children: [text(t, { size: 24, bold: true, color: DARK })] });
 
-/** D-174: one of the RFP's own headings, carried into the response as Word's Heading 1, 2 or 3. */
+/** D-174: one of the RFP's own headings, carried into the response as Word's Heading 1 to 4. */
 export const sectionHeading = (t: string, level: number) =>
   new Paragraph({
     heading: wordLevel(level),
     spacing: { before: level === 1 ? 480 : 360, after: 120 },
-    children: [text(t, { size: level === 1 ? 32 : level === 2 ? 28 : 24, bold: true, color: level === 3 ? BRIGHT : DARK })],
+    children: [text(t, { size: level === 1 ? 32 : level === 2 ? 28 : 24, bold: true, color: level >= 3 ? BRIGHT : DARK })],
   });
 
 /**

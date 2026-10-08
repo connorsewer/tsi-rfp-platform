@@ -106,10 +106,11 @@ describe("rereadRequirements", () => {
     // "Migration" is the kept row's wording, so it isn't added twice.
     expect(r).toEqual({ replaced: 2, kept: 1, written: 3, questions: 3 });
     expect(rows(db)).toEqual([
-      { text: "Migration", kind: "question", ordinal: 0 },
-      { text: "Areas to Cover in Your Proposal", kind: "boilerplate", ordinal: 1 },
-      { text: "Proposed platform", kind: "question", ordinal: 2 },
-      { text: "Functional capabilities mapped to Berkley requirements", kind: "question", ordinal: 3 },
+      { text: "Areas to Cover in Your Proposal", kind: "boilerplate", ordinal: 0 },
+      { text: "Proposed platform", kind: "question", ordinal: 1 },
+      { text: "Functional capabilities mapped to Berkley requirements", kind: "question", ordinal: 2 },
+      // The kept row stands where the new reading has it, not first.
+      { text: "Migration", kind: "question", ordinal: 3 },
     ]);
     expect(db.select().from(requirement_gates).all()).toHaveLength(0);
     expect(db.select({ q: buyer_questions.question_text, r: buyer_questions.requirement_id }).from(buyer_questions).all()).toEqual([{ q: "Which platforms?", r: null }]);
@@ -133,5 +134,26 @@ describe("rereadRequirements", () => {
     await decomposeRequirements(db, reads([["Proposed platform", "instruction"]]), rfp_id, "c1");
     db.update(rfp_opportunities).set({ lifecycle_state: "no_pursue_closed" }).run();
     expect(rereadRefusal(db, rfp_id)).toMatch(/closed/);
+  });
+});
+
+describe("Read again keeps hand edits where they stood (Nikki, 8 Oct)", () => {
+  it("keeps a heading added by hand between the rows it sat between, and an edited row in reading order", async () => {
+    const { db, rfp_id } = setup();
+    await decomposeRequirements(db, reads([["Areas to Cover", "boilerplate"], ["Proposed platform", "instruction"], ["Migration approach", "instruction"], ["Q one", "question"]]), rfp_id, "c1");
+    const id = (text: string) => db.select().from(requirements).all().find((r) => r.requirement_text === text)!.requirement_id;
+    // A heading the reader missed, just under "Proposed platform", and a kind change on "Migration approach".
+    addRequirement(db, { rfp_id, actor_id: "nikki.parker", text: "Partner Expectations", mandatory_level: "mandatory", kind: "heading", heading_level: "2", after: id("Proposed platform") });
+    changeRequirementKinds(db, { rfp_id, requirement_ids: [id("Migration approach")], kind: "question", actor_id: "nikki.parker" });
+
+    await rereadRequirements(db, reads([["Areas to Cover", "boilerplate"], ["Proposed platform", "question"], ["Migration approach", "instruction"], ["Q one", "question"]]), rfp_id, "c2", "nikki.parker");
+
+    expect(rows(db).map((r) => [r.text, r.kind])).toEqual([
+      ["Areas to Cover", "boilerplate"],
+      ["Proposed platform", "question"],
+      ["Partner Expectations", "heading"],
+      ["Migration approach", "question"],
+      ["Q one", "question"],
+    ]);
   });
 });

@@ -35,6 +35,11 @@ export interface DecomposeResult {
   windows: number;
   ai_run_ids: string[];
   cost_usd: number;
+  /**
+   * A re-read only: rows from before that the reader read again, and the place in its reading
+   * order where it found each, so a kept row stands where the RFP has it (reread.ts).
+   */
+  seen_again?: Map<string, number>;
 }
 
 export async function decomposeRequirements(
@@ -87,6 +92,8 @@ export async function decomposeRequirements(
   let windows = 0;
   let cost_usd = 0;
   let ordinal = nextOrdinal(db, rfp_id);
+  const seen_again = new Map<string, number>();
+  const writtenNow = new Set<string>();
 
   for (const item of items) {
     const layouts = await layoutsFor(db, item);
@@ -103,7 +110,7 @@ export async function decomposeRequirements(
 
       // Pass 1: mint an id per temp_id in this window, dropping duplicates by normalized text.
       const minted = new Map<string, string>();
-      const kept: Array<{ req: Decomposed; requirement_id: string }> = [];
+      const kept: Array<{ req: Decomposed; requirement_id: string; again?: true }> = [];
       const listed = listItemKeys(window.untrusted.text);
       for (const req of run.output.result.requirements) {
         // A short list item ("Migration approach") is a requirement, not a stray header.
@@ -117,23 +124,33 @@ export async function decomposeRequirements(
         const existing = reqKeys.map((k) => seen.get(k)).find(Boolean);
         if (existing) {
           duplicates_dropped++;
+          // A row from before, met again: it takes this place in the reading order (pass 2).
+          if (opts.replacing && !writtenNow.has(existing) && !seen_again.has(existing)) {
+            seen_again.set(existing, -1);
+            kept.push({ req, requirement_id: existing, again: true });
+          }
           minted.set(req.temp_id, existing); // a child of a duplicate still hangs off the kept row
           continue;
         }
         const requirement_id = crypto.randomUUID();
         minted.set(req.temp_id, requirement_id);
+        writtenNow.add(requirement_id);
         for (const k of reqKeys) seen.set(k, requirement_id);
         kept.push({ req, requirement_id }); // the id travels with the row: a model may reuse a temp_id
       }
 
       // Pass 2: write, with parents remapped inside this window.
-      for (const { req, requirement_id } of kept) {
+      for (const { req, requirement_id, again } of kept) {
+        if (again) {
+          seen_again.set(requirement_id, ordinal++);
+          continue;
+        }
         const source_reference_ids = writeSourceReferences(db, req.citations, CAPTURED_BY);
         const answer_slot = answerSlotFor(req, layouts);
         if (answer_slot) answer_slots_set++;
         // A questionnaire row with a response cell needs an answer, however it is phrased.
         const kind = answer_slot ? "question" : req.kind;
-        const heading_level = kind === "heading" ? Math.min(Math.max(req.heading_level ?? 1, 1), 3) : null;
+        const heading_level = kind === "heading" ? Math.min(Math.max(req.heading_level ?? 1, 1), 4) : null;
         db.insert(requirements)
           .values({
             requirement_id,
@@ -193,6 +210,7 @@ export async function decomposeRequirements(
     windows,
     ai_run_ids,
     cost_usd,
+    ...(opts.replacing ? { seen_again } : {}),
   };
 }
 

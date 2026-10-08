@@ -124,7 +124,7 @@ const FLOW: TourStep[] = [
   {
     path: "/rfps/{rfp}/requirements",
     title: "Requirements",
-    body: "Every line the AI pulled from the RFP: a question, an instruction, boilerplate or a heading at one of three levels. Only questions go to Draft, under their headings. Edit, Add below or Join a split question, or tick several and use Mark as.",
+    body: "Every line the AI pulled from the RFP: a question, an instruction, boilerplate or a heading at one of four levels. Only questions go to Draft, under their headings. Edit, Add below or Join a split question, or tick several and use Mark as.",
     anchor: "main table, main [role='table']",
   },
   {

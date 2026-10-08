@@ -3,7 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { requirements } from "@/lib/domain/schema";
 
 /**
- * D-174. The RFP's own outline: headings at three levels, in the order the RFP reads, so the
+ * D-174. The RFP's own outline: headings at four levels (three in D-174; Nikki asked for a fourth, 8 Oct), in the order the RFP reads, so the
  * response can be organized the way the buyer wrote it (Nikki, WR Berkley, 7 Oct).
  *
  * Document order is `ordinal`, then the order rows were written. A heading a person inserts
@@ -11,7 +11,7 @@ import { requirements } from "@/lib/domain/schema";
  * anything: "#70" stays "#70".
  */
 
-export const HEADING_LEVELS = [1, 2, 3] as const;
+export const HEADING_LEVELS = [1, 2, 3, 4] as const;
 export type HeadingLevel = (typeof HEADING_LEVELS)[number];
 
 /** The status a removed requirement carries (src/lib/extract/edit.ts). Nothing else sets it. */
@@ -26,8 +26,8 @@ export interface OutlineRow {
 
 export const isHeading = (r: { kind: string }) => r.kind === "heading";
 
-/** A stored level, kept to 1-3; a heading with none reads as level 1. */
-export const levelOf = (r: { heading_level: number | null }): HeadingLevel => (r.heading_level === 2 || r.heading_level === 3 ? r.heading_level : 1);
+/** A stored level, kept to 1-4; a heading with none reads as level 1. */
+export const levelOf = (r: { heading_level: number | null }): HeadingLevel => ((HEADING_LEVELS as readonly number[]).includes(r.heading_level ?? 0) ? (r.heading_level as HeadingLevel) : 1);
 
 /** Every live row of one RFP, in the order the RFP reads. */
 export function inDocumentOrder(db: Db, rfp_id: string) {
@@ -58,12 +58,12 @@ export function headingPaths<T extends OutlineRow>(rows: T[]): Map<string, T[]> 
 }
 
 /**
- * The Word heading level a question takes: one below the heading it sits under, at most 4.
+ * The Word heading level a question takes: one below the heading it sits under, at most 5.
  * With no heading above it, level 2, as every question was before headings existed. Pure.
  */
 export function questionLevel<T extends OutlineRow>(path: T[]): number {
   const under = path.at(-1);
-  return Math.min((under ? levelOf(under) : 1) + 1, 4);
+  return Math.min((under ? levelOf(under) : 1) + 1, 5);
 }
 
 /**
@@ -74,4 +74,51 @@ export function headingsToWrite<T extends OutlineRow>(path: T[], written: Set<st
   const out = path.filter((h) => !written.has(h.requirement_id));
   for (const h of out) written.add(h.requirement_id);
   return out;
+}
+
+/** "3.2.1", "#70" or "Q 12" as numbers to compare, or null when it holds none. Pure. */
+export function labelNumbers(label: string | null | undefined): number[] | null {
+  const parts = (label ?? "").match(/\d+/g);
+  return parts ? parts.map(Number) : null;
+}
+
+const compareNumbers = (a: number[], b: number[]) => {
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    const d = (a[i] ?? -1) - (b[i] ?? -1);
+    if (d) return d;
+  }
+  return 0;
+};
+
+/**
+ * Where a row added with a number goes (Nikki, 8 Oct: "#70" added by hand dropped to the bottom):
+ * after the last numbered row whose number comes before it, so "70" lands between #69 and today's
+ * #70. `{ first: true }` when every numbered row comes after it; null when the label has no number
+ * or no row has one, and the row goes at the end. Rows in document order. Pure.
+ */
+export function placeForLabel<T extends { requirement_id: string; source_label: string | null }>(rows: T[], label: string | null | undefined): { after: string } | { first: true } | null {
+  const mine = labelNumbers(label);
+  if (!mine) return null;
+  const numbered = rows.filter((r) => labelNumbers(r.source_label));
+  if (!numbered.length) return null;
+  let after: string | null = null;
+  for (const r of rows) {
+    const theirs = labelNumbers(r.source_label);
+    if (theirs && compareNumbers(theirs, mine) >= 0) break;
+    after = r.requirement_id;
+  }
+  return after ? { after } : { first: true };
+}
+
+/**
+ * When the RFP numbers none of its rows, "#70" or "70" means the row that reads #70 now (#n is
+ * ordinal + 1): its index in `rows`, for a new row to go in front of it, or rows.length past the
+ * last. Null when a question carries the RFP's own number or the label is not a bare number. Rows in document order. Pure.
+ */
+export function positionFor<T extends { source_label: string | null; ordinal: number; kind: string }>(rows: T[], label: string | null | undefined): number | null {
+  if (rows.some((r) => r.source_label && !isHeading(r))) return null;
+  const m = /^\s*#?\s*(\d+)\s*$/.exec(label ?? "");
+  if (!m) return null;
+  const i = rows.findIndex((r) => !isHeading(r) && r.ordinal + 1 >= Number(m[1]));
+  return i < 0 ? rows.length : i;
 }
