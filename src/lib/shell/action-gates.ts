@@ -1,0 +1,316 @@
+import type { GateSet } from "./action-scan";
+
+/**
+ * Every server action and the gate it reaches, kept by hand so a change of gate is a change in
+ * this file that review sees (foundation pass, review decision 3). `action-gates.test.ts` holds
+ * the tree to it: an action the scan finds with other gates, or missing here, fails. An open
+ * action (`[]`) needs its reason in `OPEN` below. Ask's parity guard (WO-ask step 0a) adds the
+ * action class and undo kind beside the gate; this table is where they go.
+ *
+ * `acting` throws for a viewer; `writer` and `superAdmin` return a `Refusal` (`lib/shell/me`).
+ */
+export const ACTION_GATES: Record<string, GateSet> = {
+  // app/admin-actions.ts
+  "app/admin-actions.ts unlockAdmin": [],
+  // app/content/[id]/actions.ts
+  "app/content/[id]/actions.ts acceptSuggestionsAction": ["acting"],
+  "app/content/[id]/actions.ts assignOwner": ["acting"],
+  "app/content/[id]/actions.ts createItemReviewLink": ["acting"],
+  "app/content/[id]/actions.ts findEntries": [],
+  "app/content/[id]/actions.ts keepSeparateEntry": ["acting"],
+  "app/content/[id]/actions.ts recordTrustDecision": ["acting"],
+  "app/content/[id]/actions.ts replaceWith": ["acting"],
+  "app/content/[id]/actions.ts resolvePairAction": ["acting"],
+  "app/content/[id]/actions.ts saveAndApprove": ["acting"],
+  "app/content/[id]/actions.ts saveContentEdit": ["acting"],
+  "app/content/[id]/actions.ts setEntryRecheckAction": ["acting"],
+  "app/content/[id]/actions.ts setEntryTagsAction": ["acting"],
+  "app/content/[id]/actions.ts setEntryTypeAction": ["acting"],
+  "app/content/[id]/actions.ts setRestrictedAction": ["acting"],
+  // app/content/actions.ts
+  "app/content/actions.ts acceptSuggestedOwners": ["acting"],
+  "app/content/actions.ts addDocument": ["writer"],
+  "app/content/actions.ts compareEdits": ["writer"],
+  "app/content/actions.ts createEntry": ["acting"],
+  "app/content/actions.ts decideFactEditsAction": ["acting"],
+  "app/content/actions.ts decideInboxCandidate": ["acting"],
+  "app/content/actions.ts decideLibraryChange": ["acting"],
+  "app/content/actions.ts decideRepeatedEdit": ["acting"],
+  "app/content/actions.ts readInboxWithJev": ["writer"],
+  "app/content/actions.ts runLibraryCleanup": ["writer"],
+  "app/content/actions.ts suggestedEntriesFor": [],
+  "app/content/actions.ts uploadLibraryCopy": ["acting"],
+  // app/content/bulk-actions.ts
+  "app/content/bulk-actions.ts bulkDecision": ["acting"],
+  "app/content/bulk-actions.ts bulkOwner": ["acting"],
+  "app/content/bulk-actions.ts bulkReviewDate": ["acting"],
+  "app/content/bulk-actions.ts bulkSendForReview": ["acting"],
+  "app/content/bulk-actions.ts bulkTags": ["acting"],
+  "app/content/bulk-actions.ts replaceApply": ["acting"],
+  "app/content/bulk-actions.ts replacePreview": [],
+  "app/content/bulk-actions.ts undoBulk": ["acting"],
+  // app/content/review/actions.ts
+  "app/content/review/actions.ts recordReview": ["acting"],
+  // app/content/search/actions.ts
+  "app/content/search/actions.ts composeLibraryAnswer": [],
+  // app/intake/actions.ts
+  "app/intake/actions.ts addToRfp": ["acting"],
+  "app/intake/actions.ts checkMailbox": ["writer"],
+  "app/intake/actions.ts classify": ["writer"],
+  "app/intake/actions.ts classifyWaiting": ["writer"],
+  "app/intake/actions.ts convert": ["acting"],
+  "app/intake/actions.ts createIntake": ["acting"],
+  "app/intake/actions.ts importEmailFiles": ["acting"],
+  "app/intake/actions.ts review": ["acting","superAdmin"],
+  "app/intake/actions.ts routeLinkAgain": ["writer"],
+  // app/onboarding-actions.ts
+  "app/onboarding-actions.ts answerHowAction": [],
+  "app/onboarding-actions.ts forgetTourAction": [],
+  "app/onboarding-actions.ts hideChecklistAction": [],
+  "app/onboarding-actions.ts hintSeenAction": [],
+  "app/onboarding-actions.ts hintsOffAction": [],
+  "app/onboarding-actions.ts practiceProgressAction": [],
+  "app/onboarding-actions.ts resetOnboardingAction": [],
+  "app/onboarding-actions.ts startPracticeAction": ["acting"],
+  "app/onboarding-actions.ts tourEndedAction": [],
+  "app/onboarding-actions.ts tourSeenAction": [],
+  "app/onboarding-actions.ts welcomedAction": [],
+  // app/policy/actions.ts
+  "app/policy/actions.ts approvePolicyAction": ["superAdmin"],
+  "app/policy/actions.ts changePolicyAction": ["superAdmin"],
+  "app/policy/actions.ts resetPolicyAction": ["superAdmin"],
+  // app/r/[token]/actions.ts
+  "app/r/[token]/actions.ts recordExpertAnswerAction": [],
+  "app/r/[token]/actions.ts recordReviewAction": [],
+  "app/r/[token]/actions.ts recordRouteAnswerAction": [],
+  // app/rfps/[rfp_id]/chain-actions.ts
+  "app/rfps/[rfp_id]/chain-actions.ts dismissStepAction": ["writer"],
+  "app/rfps/[rfp_id]/chain-actions.ts retryStepAction": ["writer"],
+  // app/rfps/[rfp_id]/crm-actions.ts
+  "app/rfps/[rfp_id]/crm-actions.ts createCrmRecordAction": ["writer"],
+  "app/rfps/[rfp_id]/crm-actions.ts crmAccountContactsAction": ["writer"],
+  "app/rfps/[rfp_id]/crm-actions.ts previewCrmCreateAction": ["writer"],
+  // app/rfps/[rfp_id]/decision/actions.ts
+  "app/rfps/[rfp_id]/decision/actions.ts reviseBidDecision": ["acting","superAdmin"],
+  "app/rfps/[rfp_id]/decision/actions.ts runDecisionPackage": ["writer"],
+  "app/rfps/[rfp_id]/decision/actions.ts runTierRecommendation": ["writer"],
+  "app/rfps/[rfp_id]/decision/actions.ts submitBidDecision": ["acting"],
+  "app/rfps/[rfp_id]/decision/actions.ts submitPreDecisionAuthorization": ["acting"],
+  // app/rfps/[rfp_id]/drafting/actions.ts
+  "app/rfps/[rfp_id]/drafting/actions.ts applyDraftingNotesAction": ["acting","writer"],
+  "app/rfps/[rfp_id]/drafting/actions.ts approveCleanAnswersAction": ["acting"],
+  "app/rfps/[rfp_id]/drafting/actions.ts checkConsistencyAction": ["acting","writer"],
+  "app/rfps/[rfp_id]/drafting/actions.ts copySameAnswerAction": ["acting"],
+  "app/rfps/[rfp_id]/drafting/actions.ts decideRfpChange": ["acting"],
+  "app/rfps/[rfp_id]/drafting/actions.ts draftOneAnswer": ["writer"],
+  "app/rfps/[rfp_id]/drafting/actions.ts draftRemainingAnswers": ["writer"],
+  "app/rfps/[rfp_id]/drafting/actions.ts reviseAnswer": ["acting"],
+  "app/rfps/[rfp_id]/drafting/actions.ts saveDraftingNotes": ["acting","writer"],
+  "app/rfps/[rfp_id]/drafting/actions.ts startFromLastTimeAction": ["acting"],
+  "app/rfps/[rfp_id]/drafting/actions.ts stopDraftingRun": ["writer"],
+  "app/rfps/[rfp_id]/drafting/actions.ts undoRevision": ["acting"],
+  "app/rfps/[rfp_id]/drafting/actions.ts unlinkSameQuestionAction": ["acting"],
+  // app/rfps/[rfp_id]/drafting/governance-actions.ts
+  "app/rfps/[rfp_id]/drafting/governance-actions.ts runGovernanceChecks": ["writer"],
+  // app/rfps/[rfp_id]/drafting/library/actions.ts
+  "app/rfps/[rfp_id]/drafting/library/actions.ts sendForReview": ["acting"],
+  "app/rfps/[rfp_id]/drafting/library/actions.ts sendToOwners": ["acting"],
+  // app/rfps/[rfp_id]/drafting/owner-actions.ts
+  "app/rfps/[rfp_id]/drafting/owner-actions.ts assignOwnerGroup": ["acting"],
+  "app/rfps/[rfp_id]/drafting/owner-actions.ts assignQuestionOwner": ["acting"],
+  "app/rfps/[rfp_id]/drafting/owner-actions.ts fillOwnersFromDomains": ["writer"],
+  "app/rfps/[rfp_id]/drafting/owner-actions.ts undoOwnerGroup": ["acting","writer"],
+  // app/rfps/[rfp_id]/drafting/proposal/actions.ts
+  "app/rfps/[rfp_id]/drafting/proposal/actions.ts saveProposalAct": ["writer"],
+  // app/rfps/[rfp_id]/drafting/registry/actions.ts
+  "app/rfps/[rfp_id]/drafting/registry/actions.ts adoptProposalAct": ["superAdmin"],
+  "app/rfps/[rfp_id]/drafting/registry/actions.ts changeFactValueAct": ["superAdmin"],
+  "app/rfps/[rfp_id]/drafting/registry/actions.ts confirmFactAct": ["superAdmin"],
+  "app/rfps/[rfp_id]/drafting/registry/actions.ts dismissProposalAct": ["superAdmin"],
+  "app/rfps/[rfp_id]/drafting/registry/actions.ts setFactOwnerAct": ["superAdmin"],
+  // app/rfps/[rfp_id]/drafting/review-link-actions.ts
+  "app/rfps/[rfp_id]/drafting/review-link-actions.ts createReviewLink": ["acting"],
+  "app/rfps/[rfp_id]/drafting/review-link-actions.ts withdrawReviewLink": ["acting"],
+  // app/rfps/[rfp_id]/export/actions.ts
+  "app/rfps/[rfp_id]/export/actions.ts uploadEditedCopy": ["acting"],
+  // app/rfps/[rfp_id]/extraction/actions.ts
+  "app/rfps/[rfp_id]/extraction/actions.ts confirmExtractedField": ["acting"],
+  // app/rfps/[rfp_id]/package/actions.ts
+  "app/rfps/[rfp_id]/package/actions.ts addFiles": ["acting"],
+  "app/rfps/[rfp_id]/package/actions.ts attest": ["acting"],
+  "app/rfps/[rfp_id]/package/actions.ts checkAddendumAction": ["acting"],
+  "app/rfps/[rfp_id]/package/actions.ts confirmChecks": ["writer"],
+  "app/rfps/[rfp_id]/package/actions.ts correctFile": ["acting"],
+  "app/rfps/[rfp_id]/package/actions.ts handleMissingAction": ["acting"],
+  "app/rfps/[rfp_id]/package/actions.ts inventory": ["writer"],
+  "app/rfps/[rfp_id]/package/actions.ts reopenMissingAction": ["acting"],
+  "app/rfps/[rfp_id]/package/actions.ts setMethodAction": ["writer"],
+  // app/rfps/[rfp_id]/plan/actions.ts
+  "app/rfps/[rfp_id]/plan/actions.ts moveFormAction": ["writer"],
+  "app/rfps/[rfp_id]/plan/actions.ts runPlanGeneration": ["writer"],
+  "app/rfps/[rfp_id]/plan/actions.ts sortFormsAction": ["writer"],
+  "app/rfps/[rfp_id]/plan/actions.ts submitKickoffAnswers": ["acting"],
+  "app/rfps/[rfp_id]/plan/actions.ts submitKickoffQuestions": ["superAdmin"],
+  "app/rfps/[rfp_id]/plan/actions.ts submitMilestoneEdit": ["acting"],
+  "app/rfps/[rfp_id]/plan/actions.ts submitMilestoneStatus": ["acting"],
+  "app/rfps/[rfp_id]/plan/actions.ts submitNewTask": ["acting"],
+  "app/rfps/[rfp_id]/plan/actions.ts submitTaskEdit": ["acting"],
+  "app/rfps/[rfp_id]/plan/actions.ts submitTaskOwner": ["acting"],
+  "app/rfps/[rfp_id]/plan/actions.ts submitTaskRemoval": ["acting"],
+  "app/rfps/[rfp_id]/plan/actions.ts submitTaskStatus": ["acting"],
+  "app/rfps/[rfp_id]/plan/actions.ts submitTierAndPlan": ["acting"],
+  // app/rfps/[rfp_id]/qa/actions.ts
+  "app/rfps/[rfp_id]/qa/actions.ts askBuyerAction": ["writer"],
+  "app/rfps/[rfp_id]/qa/actions.ts dropAddendumAnswerAction": ["writer"],
+  "app/rfps/[rfp_id]/qa/actions.ts dropSuggestionAction": ["writer"],
+  "app/rfps/[rfp_id]/qa/actions.ts editBuyerQuestionAction": ["writer"],
+  "app/rfps/[rfp_id]/qa/actions.ts keepSuggestionAction": ["writer"],
+  "app/rfps/[rfp_id]/qa/actions.ts markSentAction": ["writer"],
+  "app/rfps/[rfp_id]/qa/actions.ts recordAddendumAnswerAction": ["writer"],
+  "app/rfps/[rfp_id]/qa/actions.ts recordAnswerAction": ["writer"],
+  "app/rfps/[rfp_id]/qa/actions.ts suggestAction": ["writer"],
+  "app/rfps/[rfp_id]/qa/actions.ts withdrawAction": ["writer"],
+  // app/rfps/[rfp_id]/requirements/actions.ts
+  "app/rfps/[rfp_id]/requirements/actions.ts addArtifactAction": ["acting"],
+  "app/rfps/[rfp_id]/requirements/actions.ts addRequirementAction": ["acting"],
+  "app/rfps/[rfp_id]/requirements/actions.ts attachArtifactFile": ["acting"],
+  "app/rfps/[rfp_id]/requirements/actions.ts attachKeyPersonnelAction": ["acting"],
+  "app/rfps/[rfp_id]/requirements/actions.ts changeKindsAction": ["acting"],
+  "app/rfps/[rfp_id]/requirements/actions.ts clearArtifactAction": ["acting"],
+  "app/rfps/[rfp_id]/requirements/actions.ts editRequirementAction": ["acting"],
+  "app/rfps/[rfp_id]/requirements/actions.ts joinWithNextAction": ["acting"],
+  "app/rfps/[rfp_id]/requirements/actions.ts markArtifactProvidedAction": ["acting"],
+  "app/rfps/[rfp_id]/requirements/actions.ts readLibraryCoverage": ["writer"],
+  "app/rfps/[rfp_id]/requirements/actions.ts recordGateDisposition": ["acting"],
+  "app/rfps/[rfp_id]/requirements/actions.ts recordSuggestedPasses": ["acting"],
+  "app/rfps/[rfp_id]/requirements/actions.ts removeArtifactAction": ["acting"],
+  "app/rfps/[rfp_id]/requirements/actions.ts removeRequirementAction": ["acting"],
+  "app/rfps/[rfp_id]/requirements/actions.ts rereadAction": ["writer"],
+  // app/rfps/[rfp_id]/review/actions.ts
+  "app/rfps/[rfp_id]/review/actions.ts approveAnswer": ["acting"],
+  "app/rfps/[rfp_id]/review/actions.ts approveQuestionDispatch": ["acting"],
+  "app/rfps/[rfp_id]/review/actions.ts changeQuestionDue": ["acting"],
+  "app/rfps/[rfp_id]/review/actions.ts draftQuestion": ["writer"],
+  "app/rfps/[rfp_id]/review/actions.ts recordQuestionAnswer": ["acting"],
+  "app/rfps/[rfp_id]/review/actions.ts restoreAnswer": ["acting"],
+  "app/rfps/[rfp_id]/review/actions.ts saveEdit": ["acting"],
+  "app/rfps/[rfp_id]/review/actions.ts sendAnswerBack": ["acting"],
+  "app/rfps/[rfp_id]/review/actions.ts writeAnswer": ["acting"],
+  // app/rfps/[rfp_id]/submission/actions.ts
+  "app/rfps/[rfp_id]/submission/actions.ts confirmInstructionAction": ["acting"],
+  "app/rfps/[rfp_id]/submission/actions.ts readResponseAgain": ["acting"],
+  "app/rfps/[rfp_id]/submission/actions.ts submitAuthorization": ["acting"],
+  "app/rfps/[rfp_id]/submission/actions.ts submitMismatchResolution": ["acting"],
+  "app/rfps/[rfp_id]/submission/actions.ts submitNoArtifacts": ["acting"],
+  "app/rfps/[rfp_id]/submission/actions.ts submitOutcome": ["acting"],
+  "app/rfps/[rfp_id]/submission/actions.ts submitReceipt": ["acting"],
+  "app/rfps/[rfp_id]/submission/actions.ts submitSignOffFinalQa": ["acting"],
+  "app/rfps/[rfp_id]/submission/actions.ts submitStartFinalQa": ["acting"],
+  "app/rfps/[rfp_id]/submission/actions.ts suggestPlacementsAction": ["acting"],
+  // app/rfps/[rfp_id]/submission/debrief/actions.ts
+  "app/rfps/[rfp_id]/submission/debrief/actions.ts editDebriefAction": ["acting"],
+  "app/rfps/[rfp_id]/submission/debrief/actions.ts readNotesAction": ["acting"],
+  "app/rfps/[rfp_id]/submission/debrief/actions.ts submitAnswerMark": ["acting"],
+  "app/rfps/[rfp_id]/submission/debrief/actions.ts submitDebrief": ["acting"],
+  // app/settings/actions.ts
+  "app/settings/actions.ts loadDemoPackages": ["writer"],
+  "app/settings/actions.ts saveTiers": ["superAdmin"],
+  // app/settings/agents/actions.ts
+  "app/settings/agents/actions.ts createKeyAction": ["acting"],
+  "app/settings/agents/actions.ts decideRequestAction": ["acting"],
+  "app/settings/agents/actions.ts removeHookAction": ["superAdmin"],
+  "app/settings/agents/actions.ts revokeKeyAction": ["acting"],
+  "app/settings/agents/actions.ts setHookAction": ["superAdmin"],
+  "app/settings/agents/actions.ts setRoutineAction": ["superAdmin"],
+  "app/settings/agents/actions.ts testHookAction": ["superAdmin"],
+  "app/settings/agents/actions.ts updateKeyAction": ["superAdmin"],
+  // app/settings/crm/actions.ts
+  "app/settings/crm/actions.ts checkCrmConnection": ["writer"],
+  "app/settings/crm/actions.ts previewCrmImport": [],
+  "app/settings/crm/actions.ts previewCrmSync": ["writer"],
+  "app/settings/crm/actions.ts previewCrmWrite": ["writer"],
+  "app/settings/crm/actions.ts runCrmImport": ["acting"],
+  "app/settings/crm/actions.ts runCrmSync": ["acting"],
+  "app/settings/crm/actions.ts runCrmWrite": ["superAdmin"],
+  "app/settings/crm/actions.ts setCrmWriteAction": ["superAdmin"],
+  // app/settings/people/account-actions.ts
+  "app/settings/people/account-actions.ts inviteAction": ["superAdmin"],
+  "app/settings/people/account-actions.ts setRoleAction": ["superAdmin"],
+  "app/settings/people/account-actions.ts signOutEverywhereAction": ["superAdmin"],
+  "app/settings/people/account-actions.ts turnOffAction": ["superAdmin"],
+  // app/settings/people/actions.ts
+  "app/settings/people/actions.ts addPersonFile": ["superAdmin"],
+  "app/settings/people/actions.ts addPersonFromPicker": ["superAdmin"],
+  "app/settings/people/actions.ts createSubjectArea": ["superAdmin"],
+  "app/settings/people/actions.ts removeArea": ["superAdmin"],
+  "app/settings/people/actions.ts renameArea": ["superAdmin"],
+  "app/settings/people/actions.ts savePerson": ["superAdmin"],
+  "app/settings/people/actions.ts setAreaCover": ["superAdmin"],
+  "app/settings/people/actions.ts setPersonLeft": ["superAdmin"],
+  // app/settings/system/backup-actions.ts
+  "app/settings/system/backup-actions.ts backupNowAction": ["superAdmin"],
+  "app/settings/system/backup-actions.ts checkBackupAction": ["superAdmin"],
+  // app/settings/system/cases/actions.ts
+  "app/settings/system/cases/actions.ts labelCaseAction": ["writer"],
+  "app/settings/system/cases/actions.ts undoCaseAction": ["writer"],
+  // app/settings/system/email-actions.ts
+  "app/settings/system/email-actions.ts sendTestEmailAction": ["superAdmin"],
+  "app/settings/system/email-actions.ts setEmailOnAction": ["superAdmin"],
+  "app/settings/system/email-actions.ts setEmailOwnerAction": ["superAdmin"],
+  // app/settings/system/labels/actions.ts
+  "app/settings/system/labels/actions.ts labelPairAction": ["writer"],
+  "app/settings/system/labels/actions.ts measureAction": ["writer"],
+  "app/settings/system/labels/actions.ts samplePairsAction": ["writer"],
+  "app/settings/system/labels/actions.ts undoLabelAction": ["writer"],
+  // app/settings/system/portals/actions.ts
+  "app/settings/system/portals/actions.ts previewPortalWatch": ["writer"],
+  "app/settings/system/portals/actions.ts runPortalWatch": ["acting","writer"],
+  // app/settings/zone-actions.ts
+  "app/settings/zone-actions.ts saveMyZoneAction": [],
+  "app/settings/zone-actions.ts saveTeamZoneAction": ["superAdmin"],
+  // app/sign-in/actions.ts
+  "app/sign-in/actions.ts acceptInviteAction": [],
+  "app/sign-in/actions.ts firstAdminAction": [],
+  "app/sign-in/actions.ts signInAction": [],
+  "app/sign-in/actions.ts signOutAction": [],
+  // app/today/directory-actions.ts
+  "app/today/directory-actions.ts moveLeaverWork": ["acting"],
+  "app/today/directory-actions.ts nameDirectoryPerson": ["acting"],
+  "app/today/directory-actions.ts setPersonAway": ["acting"],
+  // app/today/recheck-actions.ts
+  "app/today/recheck-actions.ts makeRecheckPacket": ["acting"],
+  // app/work/actions.ts
+  "app/work/actions.ts assignOwner": ["acting"],
+  "app/work/actions.ts createRfp": ["acting"],
+  "app/work/actions.ts decideCrmMatchAction": ["writer"],
+  "app/work/actions.ts saveRfpDetails": ["superAdmin"],
+  "app/work/actions.ts setRfpClosed": ["superAdmin"],
+  "app/work/actions.ts settlePastDeadlineAction": ["superAdmin"],
+  // app/work/delete-actions.ts
+  "app/work/delete-actions.ts deleteContentAction": ["superAdmin"],
+  "app/work/delete-actions.ts deleteRfpAction": ["superAdmin"],
+  // lib/shell/palette-action.ts
+  "lib/shell/palette-action.ts searchPaletteAction": [],
+};
+
+/** The actions that are deliberately open, with the reason. */
+export const OPEN: Record<string, string> = {
+  "app/admin-actions.ts unlockAdmin": "checks the admin password itself",
+  "app/sign-in/actions.ts signInAction": "signing in",
+  "app/sign-in/actions.ts firstAdminAction": "first super admin; refuses once one exists",
+  "app/sign-in/actions.ts acceptInviteAction": "authenticated by the invite token",
+  "app/sign-in/actions.ts signOutAction": "signing out",
+  "app/r/[token]/actions.ts recordReviewAction": "authenticated by the review link's token (D-046)",
+  "app/r/[token]/actions.ts recordExpertAnswerAction": "authenticated by the review link's token (D-046)",
+  "app/r/[token]/actions.ts recordRouteAnswerAction": "authenticated by the review link's token (D-046, D-176)",
+  "app/content/[id]/actions.ts findEntries": "read-only search",
+  "app/content/actions.ts suggestedEntriesFor": "read-only",
+  "app/content/bulk-actions.ts replacePreview": "read-only preview",
+  "app/content/search/actions.ts composeLibraryAnswer": "Search and ask: a read viewers may use",
+  "app/settings/crm/actions.ts previewCrmImport": "read-only preview",
+  "lib/shell/palette-action.ts searchPaletteAction": "read-only search",
+  "app/settings/zone-actions.ts saveMyZoneAction": "a person's own time zone, for them alone (D-164)",
+};
+
+/** Files whose every action is open, with the reason. D-131: getting started records only where each person is in it (who() checks site access). */
+export const OPEN_FILES: Record<string, string> = { "app/onboarding-actions.ts": "per-person onboarding state (D-131)" };
