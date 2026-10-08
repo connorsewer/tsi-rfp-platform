@@ -4,7 +4,7 @@ import { getDb } from "@/lib/domain/db";
 import { people } from "@/lib/domain/schema";
 import { winRate } from "@/lib/outcomes/outcomes";
 import { portfolioRows } from "@/lib/rfp/portfolio";
-import { me, myActs } from "@/lib/shell/me";
+import { me, myActs, seesSuperAdminEdits } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const metadata = { title: "RFPs · TSI RFX" };
@@ -26,6 +26,7 @@ export default async function RfpsPage() {
       nowIso={now.toISOString()}
       facts={<LeadershipFacts outcomes={winRate(db)} />}
       canWrite={signed.role !== "viewer"}
+      canAddPeople={await seesSuperAdminEdits()}
     />
   );
 }
