@@ -4,7 +4,8 @@ import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { railCounts } from "@/lib/shell/counts";
 import { ACT_KINDS, compareActs, doneToday, openActs, type Act } from "./acts";
-import { confirmFieldsDetail } from "./detail";
+import { confirmFieldsDetail, intakeQueue } from "./detail";
+import { reviewIntake } from "@/lib/intake/intake";
 import { handClose } from "@/lib/rfp/close";
 import { settlePastDeadline } from "@/lib/rfp/past-deadline";
 import { confirmStageChecks } from "@/lib/ingest/stage-checks";
@@ -168,6 +169,10 @@ describe("openActs", () => {
     db.insert(S.workflow_events).values({ correlation_id: overdue.rfp_id, rfp_id: overdue.rfp_id, event_type: "crm.match_suggested", actor_type: "system", actor_id: "crm.sync", metadata: { zoho_record_id: "z9", crm_name: "Overdue bid", crm_issuer: "Issuer" } }).run();
     // background_stalled needs a timer that keeps failing (D-162).
     recordBackgroundRun(db, "portal_watch", false, new Error("SAM.gov: request failed with status code 401"));
+    // routed_intake needs an intake item someone routed to Nikki (D-175).
+    db.insert(S.people).values({ person_id: NIKKI, name: "Nikki Parker" }).run();
+    const routed = db.insert(S.intake_events).values({ source_channel: "shared_mailbox", received_datetime: at(-1) }).returning().get();
+    reviewIntake(db, { intake_event_id: routed.intake_event_id, review_outcome: "routed", reviewed_by: "joana.neal", routed_to: NIKKI });
     const kinds = new Set(openActs(db, NIKKI, NOW).map((a) => a.kind));
     for (const k of ACT_KINDS) expect(kinds, k).toContain(k);
   });
@@ -475,6 +480,31 @@ describe("doneToday", () => {
     expect(acts.some((a) => a.kind === "directory_gaps")).toBe(false);
     // The team queue reads as before.
     expect(openActs(db, NIKKI, NOW).map((a) => a.id)).toEqual(openActs(db, { ids: [NIKKI], keeper: true }, NOW).map((a) => a.id));
+  });
+
+  it("puts an intake item routed to someone on their Today alone, until they decide it (D-175)", () => {
+    const { db } = seed();
+    const lucien = db.insert(S.people).values({ name: "Lucien Shnayderman" }).returning().get();
+    const viewer = { ids: [lucien.person_id, "lucien.shnayderman"], keeper: false };
+    const item = db.select().from(S.intake_events).all()[0];
+    reviewIntake(db, { intake_event_id: item.intake_event_id, review_outcome: "routed", reviewed_by: NIKKI, routed_to: lucien.person_id });
+    const routed = openActs(db, viewer, NOW).find((a) => a.kind === "routed_intake");
+    expect(routed?.id).toBe(`routed_intake:${item.intake_event_id}`);
+    expect(routed?.mine).toBe(true);
+    expect(routed?.formKind).toBe("classify_intake");
+    expect(routed?.evidenceSummary).toContain("routed this to you");
+    // Not on the router's Today, and it left the shared queue.
+    expect(openActs(db, NIKKI, NOW).some((a) => a.kind === "routed_intake")).toBe(false);
+    expect(openActs(db, NIKKI, NOW).find((a) => a.kind === "classify_intake")?.title).toBe("Decide 2 intake items");
+    // The person it went to walks just that item, with no suggestion carried over.
+    const [only] = intakeQueue(db, [item.intake_event_id]);
+    expect(only.id).toBe(item.intake_event_id);
+    expect(only.suggestedOutcome).toBeNull();
+    // A viewer can't decide it, so it doesn't show for one.
+    expect(openActs(db, { ...viewer, role: "viewer" as const }, NOW).some((a) => a.kind === "routed_intake")).toBe(false);
+    // Once Lucien decides, it's gone.
+    reviewIntake(db, { intake_event_id: item.intake_event_id, review_outcome: "parked", reviewed_by: "lucien.shnayderman" });
+    expect(openActs(db, viewer, NOW).some((a) => a.kind === "routed_intake")).toBe(false);
   });
 
 });

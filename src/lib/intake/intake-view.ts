@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { RFX_TYPE, type RfxType } from "@/lib/domain/enums";
-import { intake_events, people, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { accounts, intake_events, people, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { peopleWhoLeft } from "@/lib/people/directory";
 import type { FitHistory, FitText } from "@/lib/radar/fit";
 import { intakeFit, loadFitHistory } from "@/lib/radar/history";
@@ -117,18 +117,32 @@ export interface PersonChoice {
   name: string;
   /** Department or title, so two people with close names are told apart. */
   hint: string | null;
+  /**
+   * D-175: whether a routed item reaches them. "decides": it lands on their Today; "invited": it will,
+   * once they accept their invite; "views": they sign in as a viewer and can't decide it; "none": no sign-in.
+   */
+  reach: "decides" | "invited" | "views" | "none";
 }
 
 /** Everyone on the People list who hasn't left, by name. */
 export function routeChoices(db: Db): PersonChoice[] {
   const left = new Set(peopleWhoLeft(db).values());
+  const signIns = new Map(
+    db.select({ id: accounts.person_id, role: accounts.role, off: accounts.turned_off_at, password: accounts.password_hash }).from(accounts).all().map((a) => [a.id, a] as const),
+  );
+  const reach = (id: string): PersonChoice["reach"] => {
+    const a = signIns.get(id);
+    if (!a || a.off) return "none";
+    if (a.role === "viewer") return "views";
+    return a.password ? "decides" : "invited";
+  };
   return db
     .select({ person_id: people.person_id, name: people.name, department: people.department, title: people.title })
     .from(people)
     .all()
     .filter((p) => !left.has(p.person_id))
     .sort((a, b) => a.name.localeCompare(b.name))
-    .map((p) => ({ person_id: p.person_id, name: p.name, hint: p.department || p.title || null }));
+    .map((p) => ({ person_id: p.person_id, name: p.name, hint: p.department || p.title || null, reach: reach(p.person_id) }));
 }
 
 /** What the shared decision form needs about one item (I-02): the same on Today and on Intake. */

@@ -55,6 +55,7 @@ import { openMatchSuggestions } from "@/lib/crm/match";
 import { emailOn } from "@/lib/email/setting";
 import { stalledTasks } from "@/lib/shell/background-health";
 import { pursued } from "@/lib/rfp/pursued";
+import { routedOwners } from "@/lib/intake/intake";
 
 /**
  * WO-UI-06. Every act waiting for a person, derived from current rows on each
@@ -65,7 +66,7 @@ import { pursued } from "@/lib/rfp/pursued";
 
 export const ACT_KINDS = [
   "assign_owner", "confirm_fields", "decide_gates", "record_decision", "assign_tier", "approve_plan", "review_answers",
-  "draft_assigned", "recheck_override", "approve_dispatch", "attest_package", "stage_checks", "addendum_review", "send_buyer_questions", "classify_intake", "start_final_qa",
+  "draft_assigned", "recheck_override", "approve_dispatch", "attest_package", "stage_checks", "addendum_review", "send_buyer_questions", "classify_intake", "routed_intake", "start_final_qa",
   "sign_off_final_qa", "authorize_submission", "record_receipt", "confirm_sent", "library_review", "recheck_library", "source_changed", "expert_verdicts", "renew_documents", "directory_gaps", "check_freshness", "waiting_sme", "waiting_buyer",
   "agent_request", "crm_match", "background_stalled",
 ] as const;
@@ -870,6 +871,29 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
     });
   }
 
+  // routed_intake (D-175): an item someone routed to this person, on their Today alone, until they decide it.
+  const routedRows = db.select().from(intake_events).where(eq(intake_events.review_outcome, "routed")).orderBy(asc(intake_events.reviewed_at)).all();
+  const routedTo = routedRows.length ? routedOwners(db, routedRows.map((r) => r.intake_event_id)) : new Map<string, { person_id: string; name: string }>();
+  for (const r of routedRows) {
+    if (!isMe(routedTo.get(r.intake_event_id)?.person_id)) continue;
+    const from = r.reviewed_by ? actorName(r.reviewed_by) : null;
+    drafts.push({
+      id: `routed_intake:${r.intake_event_id}`,
+      kind: "routed_intake",
+      title: "Decide an intake item routed to you",
+      objectLabel: `Intake · ${r.subject_line ?? "No subject"}`,
+      rfpId: null,
+      rfpName: null,
+      dueAt: r.reviewed_at ? new Date(new Date(r.reviewed_at).getTime() + 2 * DAY).toISOString() : null,
+      dueLabel: null,
+      evidenceSummary: `${from ?? "Someone"} routed this to you${r.reviewed_at ? ` on ${shortDate(r.reviewed_at)}` : ""}. Decide what happens next: convert it, add it to an RFP on file, park it, or close it.`,
+      href: `/intake/${r.intake_event_id}`,
+      stage: "Intake",
+      formKind: "classify_intake",
+      priority: "milestone_delay",
+    });
+  }
+
   // library_review: the custodian gets the top-100 target; anyone else, the items they own.
   const libraryAct = libraryReview(db, viewer);
   if (libraryAct) drafts.push(libraryAct);
@@ -1004,7 +1028,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
 
   // "Mine": the RFP's lead or owner, the person's own acts (marked where they're made), or the keeper's upkeep.
   const leads = new Map(rfps.map((r) => [r.rfp_id, isMe(r.rfp_lead_id) || isMe(r.opportunity_owner_id)] as const));
-  const personal = new Set<ActKind>(["draft_assigned", "agent_request"]);
+  const personal = new Set<ActKind>(["draft_assigned", "agent_request", "routed_intake"]);
   return drafts
     .filter((d) => (!d.rfpId || !hidden.has(d.rfpId)) && roleCanDo(d.kind, viewer.role))
     .map((d): Act => ({

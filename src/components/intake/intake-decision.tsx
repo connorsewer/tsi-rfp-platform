@@ -18,6 +18,7 @@ import { ADD_TO_RFP_OUTCOME, CLOSING_HELP, CLOSING_OUTCOMES, CONVERT_OUTCOME, IN
 import { RFP_LINES, splitSuggestedLine } from "@/lib/rfp/entity";
 import { RFX_TYPE_OPTIONS } from "@/lib/rfp/rfx-type";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
+import { firstName } from "@/lib/text/first-name";
 
 
 export interface IntakeDecisionActions {
@@ -208,7 +209,7 @@ export function IntakeDecisionFields({
               ),
             }))}
           />
-          <span className={HELP}>Their name goes on the record, so the queue shows who has it.</span>
+          <span className={HELP}>{routeHelp(people.find((p) => p.person_id === d.owner))}</span>
         </label>
       )}
 
@@ -266,4 +267,20 @@ export function IntakeDecisionFields({
       </div>
     </>
   );
+}
+
+/** D-175: where a routed item goes, said before it goes. The person finds it on Today; nothing is emailed. */
+function routeHelp(p: PersonChoice | undefined): string {
+  if (!p) return "It goes on their Today, and their name goes on the record.";
+  const first = firstName(p.name);
+  switch (p.reach) {
+    case "decides":
+      return `It goes on ${first}’s Today to decide.`;
+    case "invited":
+      return `${first} hasn’t accepted their invite yet. It shows on their Today once they sign in.`;
+    case "views":
+      return `${first} signs in as a viewer, so it won’t land on their Today. Make them a writer in Settings › Team, or tell them yourself.`;
+    case "none":
+      return `${first} has no sign-in, so they won’t see it. Invite them from Settings › Team, or tell them yourself.`;
+  }
 }

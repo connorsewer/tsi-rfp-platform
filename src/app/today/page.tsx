@@ -298,7 +298,7 @@ function ActDetail({ act, now, actor, actorId, nextHref }: { act: Act; now: Date
     return <DirectoryGapsForm gaps={directoryGaps(db)} leavers={leaversWithWork(db)} people={roster} actorName={actor} head={head} name={nameDirectoryPerson} move={moveLeaverWork} />;
   }
   if (act.formKind === "classify_intake") {
-    return <IntakeInlineForm items={intakeQueue(db)} rfps={openRfps(db)} people={routeChoices(db)} actorName={actor} nextHref={nextHref} head={head} actions={{ review, convert, addToRfp }} />;
+    return <IntakeInlineForm items={act.kind === "routed_intake" ? intakeQueue(db, [act.id.slice("routed_intake:".length)]) : intakeQueue(db)} rfps={openRfps(db)} people={routeChoices(db)} actorName={actor} nextHref={nextHref} head={head} actions={{ review, convert, addToRfp }} />;
   }
   if (act.formKind === "stage_form") {
     const form = StageActDetail({ db, act, actor, actorId, nextHref, head });
