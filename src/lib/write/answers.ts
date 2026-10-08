@@ -71,10 +71,10 @@ export function outlineFor(db: Db, rfpId: string): { headed: boolean; section: (
 }
 
 /**
- * `ranks`: each answer waiting on review's place in the risk order (`reviewRanks` in
- * review/triage.ts, AI plan 3.6), passed in so this file stays safe for the list to import.
+ * `ids`: the person's People row and sign-in id, the way Today's viewer carries them, so Needs me
+ * and Today's "mine" agree. `ranks`: each answer waiting on review's place in the risk order
+ * (`reviewRanks` in review/triage.ts, AI plan 3.6), passed in so this file stays safe for the list to import.
  */
-/** `ids`: the person's People row and sign-in id, the way Today's viewer carries them, so Needs me and Today's "mine" agree. */
 export function answerRows(db: Db, rfpId: string, ids: readonly string[], ranks: ReadonlyMap<string, number> = new Map()): AnswerRow[] {
   const isMe = (id: string | null | undefined) => !!id && ids.includes(id);
   const questions = db
@@ -194,7 +194,7 @@ export type AnswerDetail = NonNullable<ReturnType<typeof answerDetail>>;
 
 const CITED = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g;
 
-function passagesFor(db: Db, text: string): Record<string, string> {
+export function passagesFor(db: Db, text: string): Record<string, string> {
   const ids = [...new Set(text.match(CITED) ?? [])];
   if (!ids.length) return {};
   const rows = db.select({ id: content_items.content_item_id, text: content_items.content_text_or_reference }).from(content_items).where(inArray(content_items.content_item_id, ids)).all();

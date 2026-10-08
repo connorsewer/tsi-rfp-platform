@@ -73,6 +73,8 @@ export interface BodyProps {
   flagged: Array<{ phrase: string; tone: MarkTone; detail?: string }>;
   /** Per cited source, the passage backing the sentences that cite it (answerDetail). */
   passages?: Record<string, string>;
+  /** One of many on the page (Draft › Document): no evidence opened on its own and no 1 to 9 keys. */
+  quiet?: boolean;
 }
 
 /**
@@ -80,14 +82,14 @@ export interface BodyProps {
  * phrases carry a mark when the claim appears verbatim. Opens the first cited source
  * in the evidence panel when nothing is open yet, and owns 1 to 9.
  */
-export function AnswerBody({ text, responseItemId, sourceSet, flagged, passages }: BodyProps) {
+export function AnswerBody({ text, responseItemId, sourceSet, flagged, passages, quiet = false }: BodyProps) {
   const [ev, setEv] = useQueryState("ev");
   const order = useMemo(() => citationOrder(mapCitationMarkers(text, sourceSet)), [text, sourceSet]);
   const opened = useRef<string | null>(null);
 
   // Evidence panel open by default on this page when it docks: the first cited source, once per answer.
   useEffect(() => {
-    if (opened.current === responseItemId) return;
+    if (quiet || opened.current === responseItemId) return;
     opened.current = responseItemId;
     // Below 1280 px the panel overlays the page, so it waits for a citation click (design audit UI-03).
     if (!window.matchMedia("(min-width: 1280px)").matches) return;
@@ -97,11 +99,11 @@ export function AnswerBody({ text, responseItemId, sourceSet, flagged, passages 
       citePassage(first.content_item_id, passages?.[first.content_item_id]);
       void setEv(itemRef(first.content_item_id, responseItemId), { history: "replace" });
     }
-  }, [responseItemId, order, text, ev, setEv, passages]);
+  }, [quiet, responseItemId, order, text, ev, setEv, passages]);
 
   // 1 to 9 open citation N. They shadow the stage digits while an answer is open, even past the last citation.
   useKeys(
-    Array.from({ length: 9 }, (_, i) => ({
+    Array.from({ length: quiet ? 0 : 9 }, (_, i) => ({
       keys: String(i + 1),
       label: i === 0 ? "Open a citation (1 to 9)" : undefined,
       run: () => {

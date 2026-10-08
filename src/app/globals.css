@@ -452,6 +452,19 @@
     background: var(--surface);
     white-space: nowrap;
   }
+  /* Draft › Document "As it prints": the page as the brand template sets it, on paper in either theme. */
+  .paper {
+    --paper-ink: oklch(0.24 0.08 258);
+    background: oklch(1 0 0);
+    color: oklch(0.21 0.04 257);
+    font-family: var(--font-print), var(--font-sans);
+  }
+  /* Template Normal: 10 pt, single spaced. */
+  .paper .reading {
+    font-family: inherit;
+    font-size: 13.5px;
+    line-height: 20px;
+  }
   .reading {
     font-family: var(--font-reading);
     font-size: 15px;

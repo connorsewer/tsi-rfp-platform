@@ -1,0 +1,77 @@
+import { describe, expect, it } from "vitest";
+import { openDb, type Db } from "@/lib/domain/db";
+import * as S from "@/lib/domain/schema";
+import { documentOf, notesFor } from "./document";
+
+function setup() {
+  const db = openDb(":memory:");
+  const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "WR Berkley", issuer_name: "WR Berkley" }).returning().get();
+  const maya = db.insert(S.people).values({ name: "Maya Chen" }).returning().get();
+  return { db, rfp_id: rfp.rfp_id, maya };
+}
+
+function outline(db: Db, rfp_id: string, items: Array<[string, ("question" | "heading" | "instruction")?, number?, string?]>) {
+  return items.map(([text, kind = "question", level, owner], ordinal) =>
+    db
+      .insert(S.requirements)
+      .values({ rfp_id, ordinal, requirement_text: text, normalized_requirement: text, category: "other", kind, heading_level: level ?? null, proposed_domain_owner_id: owner ?? null })
+      .returning()
+      .get(),
+  );
+}
+
+describe("documentOf", () => {
+  it("reads the proposal in document order: each top heading a section, subheadings and questions inside it, instructions left out", () => {
+    const { db, rfp_id, maya } = setup();
+    const [, firm, , , reports] = outline(db, rfp_id, [
+      ["Scope of Engagement", "heading", 1],
+      ["Describe your firm.", "question", undefined, maya.person_id],
+      ["Use 11pt type.", "instruction"],
+      ["Reporting", "heading", 2],
+      ["Describe your reports."],
+      ["Pricing", "heading", 1],
+    ]);
+    db.insert(S.response_items).values([
+      { rfp_id, requirement_id: firm.requirement_id, response_text: "Old words.", version: 1, status: "drafted" },
+      { rfp_id, requirement_id: firm.requirement_id, response_text: "TSI has served carriers since 1970.", version: 2, status: "drafted" },
+    ]).run();
+
+    const doc = documentOf(db, rfp_id, [maya.person_id, "maya.chen"]);
+    expect(doc.sections.map((s) => s.title)).toEqual(["Scope of Engagement"]);
+    const [scope] = doc.sections;
+    expect(scope.blocks.map((b) => (b.kind === "heading" ? `H${b.level} ${b.text}` : `${b.label} ${b.question}`))).toEqual([
+      "#2 Describe your firm.",
+      "H2 Reporting",
+      "#5 Describe your reports.",
+    ]);
+    const answers = scope.blocks.filter((b) => b.kind === "answer");
+    expect(answers.map((a) => a.item?.text ?? null)).toEqual(["TSI has served carriers since 1970.", null]);
+    expect(answers.map((a) => a.mine)).toEqual([true, false]);
+    expect(scope).toMatchObject({ total: 2, drafted: 1, mine: true });
+    expect(reports.requirement_id).toBe(answers[1].requirement_id);
+  });
+
+  it("puts questions before any heading in one untitled section", () => {
+    const { db, rfp_id } = setup();
+    outline(db, rfp_id, [["Describe your firm."], ["Describe your staffing."]]);
+    const doc = documentOf(db, rfp_id, []);
+    expect(doc.sections.map((s) => [s.title, s.total])).toEqual([[null, 2]]);
+  });
+});
+
+describe("notesFor", () => {
+  it("lists a blocked claim first, then a contradicted number, then each sentence nothing backs", () => {
+    const flag = (kind: string, verdict: string, claim_text: string, detail: string) => ({ kind, verdict, claim_text, detail });
+    const notes = notesFor([
+      flag("citation_check", "amber", "We answer every call within 30 seconds.", "New text since the draft."),
+      flag("number_check", "red", "10,000+ employees", "\"10,000+\" contradicts the registry's 9,500."),
+      flag("d3_certification", "blocked", "We are ISO 27001 certified.", "TSI does not hold ISO 27001."),
+      flag("trust_status", "green", "x", "fine"),
+    ]);
+    expect(notes.map((n) => [n.tone, n.phrase])).toEqual([
+      ["blocked", "We are ISO 27001 certified."],
+      ["contradicts", "10,000+"],
+      ["unbacked", "We answer every call within 30 seconds"],
+    ]);
+  });
+});
