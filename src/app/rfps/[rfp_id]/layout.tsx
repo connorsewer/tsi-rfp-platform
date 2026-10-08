@@ -19,6 +19,10 @@ import { CrmMatchLine } from "@/components/rfp/crm-match-line";
 import { formatDeadlineTime } from "@/components/rfp/dates";
 import { openMatchSuggestions } from "@/lib/crm/match";
 import { decideCrmMatchAction } from "@/app/work/actions";
+import { CrmAddLine } from "@/components/rfp/crm-add-line";
+import { canAddToCrm } from "@/lib/crm/create";
+import { crm } from "@/lib/crm/zoho";
+import { createCrmRecordAction, crmAccountContactsAction, previewCrmCreateAction } from "./crm-actions";
 
 export const dynamic = "force-dynamic";
 
@@ -39,6 +43,8 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
   const stopAct = status.failed && signed.role !== "viewer" ? { retry: retryStepAction.bind(null, rfp_id, status.failed.job_id), dismiss: dismissStepAction.bind(null, rfp_id, status.failed.job_id) } : undefined;
   // Audit A5-06: "Same RFP?" is asked here too, so the act's link opens the question it names.
   const match = CLOSED_STATES.has(frame.rfp.lifecycle_state) ? undefined : openMatchSuggestions(db).find((m) => m.rfp_id === rfp_id);
+  // D-180: an RFP converted from Intake with no CRM record says so, and offers to add it.
+  const addToCrm = !match && crm().configured() && canAddToCrm(db, rfp_id);
   // D-145: only a super admin is offered Delete.
   const deletable = (await seesSuperAdminEdits()) ? rfpDeletePreview(db, rfp_id) : null;
   const remove = deletable && {
@@ -65,6 +71,7 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
             decide={decideCrmMatchAction}
           />
         )}
+        {addToCrm && <CrmAddLine rfpId={rfp_id} canAdd={signed.role !== "viewer"} preview={previewCrmCreateAction} contacts={crmAccountContactsAction} create={createCrmRecordAction} />}
       </CondenseOnScroll>
       <div className="sticky top-0 z-20 shrink-0 bg-surface">
         <StageBar rfpId={rfp_id} facts={frame.facts} counts={frame.counts} status={<ChainLine status={status} act={stopAct} />} />

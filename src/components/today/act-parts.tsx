@@ -66,6 +66,7 @@ export const ACT_ICON: Record<ActKind, LucideIcon> = {
   waiting_buyer: MessagesSquare,
   agent_request: Bot,
   crm_match: Link2,
+  crm_create: Link2,
   background_stalled: TimerOff,
 };
 

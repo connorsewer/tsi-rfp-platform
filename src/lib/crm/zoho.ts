@@ -1,5 +1,5 @@
 import type { ZohoRow } from "@/lib/rfp/zoho-import";
-import type { CrmAdapter, CrmCheck, CrmUpdate, CrmUpdateAnswer } from "./adapter";
+import type { CrmAdapter, CrmCheck, CrmModule, CrmPick, CrmUpdate, CrmUpdateAnswer, CrmUser } from "./adapter";
 
 /**
  * D-136 phase 1: the Zoho CRM adapter. A server-side Self Client connection that reads the RFP
@@ -9,8 +9,9 @@ import type { CrmAdapter, CrmCheck, CrmUpdate, CrmUpdateAnswer } from "./adapter
  * Keys live in Railway variables and nowhere else: CRM_CLIENT_ID, CRM_CLIENT_SECRET and
  * CRM_REFRESH_TOKEN. CRM_ACCOUNTS_URL is for an org outside Zoho's US data center.
  *
- * Reads with GETs. D-139: the one write is `updateRfps`, which sets the fields the app owns on
- * records that already exist (AGENTS.md rule 8).
+ * Reads with GETs. D-139: `updateRfps` sets the fields the app owns on records that already exist
+ * (AGENTS.md rule 8). D-180: `create` adds a record, only when a person pressed Create after
+ * seeing exactly what it holds.
  */
 
 export const RFP_MODULE = "RFPS_Details";
@@ -126,6 +127,13 @@ export function zohoAdapter(opts: { env?: Env; fetch?: Fetch; now?: () => number
   }
   const get = <T,>(path: string) => call<T>("GET", path);
 
+  type Raw = Record<string, unknown> & { id?: string };
+  const pick = (r: Raw, name: unknown, detail?: unknown): CrmPick => ({ id: String(r.id), name: zohoText(name) || "(no name)", detail: zohoText(detail) || null });
+  async function list(path: string): Promise<Raw[]> {
+    const json = await get<{ data?: Raw[] }>(path);
+    return (json?.data ?? []).filter((r) => r.id);
+  }
+
   /**
    * D-138. The deal each RFP links to: its stage and why it closed or was passed. Loss and win
    * reasons live on the deal, not the RFP record, so the sync reads them here instead of asking
@@ -180,6 +188,33 @@ export function zohoAdapter(opts: { env?: Env; fetch?: Fetch; now?: () => number
         });
       }
       return answers;
+    },
+    async findAccounts(words: string) {
+      // The CRM's word search refuses brackets and commas; a buyer's name can carry them.
+      const w = words.replace(/[(),:"\\]/g, " ").replace(/\s+/g, " ").trim();
+      if (w.length < 2) return [];
+      const q = new URLSearchParams({ word: w, fields: "Account_Name,Billing_City,Billing_State", per_page: "8" });
+      return (await list(`/Accounts/search?${q}`)).map((r) => pick(r, r.Account_Name, [zohoText(r.Billing_City), zohoText(r.Billing_State)].filter(Boolean).join(", ")));
+    },
+    async accountContacts(account_id: string) {
+      const q = new URLSearchParams({ fields: "Full_Name,Email", per_page: "50" });
+      return (await list(`/Accounts/${encodeURIComponent(account_id)}/Contacts?${q}`)).map((r) => pick(r, r.Full_Name, r.Email));
+    },
+    async findContacts(email: string) {
+      const e = email.trim();
+      if (!e.includes("@")) return [];
+      const q = new URLSearchParams({ email: e, fields: "Full_Name,Email,Account_Name" });
+      return (await list(`/Contacts/search?${q}`)).map((r) => pick(r, r.Full_Name, r.Account_Name));
+    },
+    async users(): Promise<CrmUser[]> {
+      const json = await get<{ users?: Array<{ id?: string; full_name?: string; email?: string }> }>("/users?type=ActiveUsers&per_page=200");
+      return (json?.users ?? []).filter((u) => u.id).map((u) => ({ id: String(u.id), name: u.full_name ?? u.email ?? "", email: u.email?.toLowerCase() ?? null }));
+    },
+    async create(module: CrmModule, fields: Record<string, unknown>) {
+      const json = await call<{ data?: Array<{ code?: string; message?: string; details?: { id?: string; api_name?: string } }> }>("POST", `/${module}`, { data: [fields] });
+      const a = json?.data?.[0];
+      if (a?.code === "SUCCESS" && a.details?.id) return { ok: true as const, id: String(a.details.id) };
+      return { ok: false as const, message: a ? `${a.code ?? "error"}${a.details?.api_name ? ` on ${a.details.api_name}` : ""}` : "no answer" };
     },
     async readRfps() {
       const f = await rfpFields();

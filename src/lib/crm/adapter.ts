@@ -39,6 +39,32 @@ export interface CrmAdapter {
   readRfps(): Promise<{ rows: ZohoRow[]; headers: string[] }>;
   /** D-139. Sets fields on existing RFP records. One answer per record; a refused record doesn't stop the rest. */
   updateRfps(updates: readonly CrmUpdate[]): Promise<CrmUpdateAnswer[]>;
+  /** D-180. Accounts whose name or fields carry these words, best first. */
+  findAccounts?(words: string): Promise<CrmPick[]>;
+  /** D-180. The contacts on one account. */
+  accountContacts?(account_id: string): Promise<CrmPick[]>;
+  /** D-180. Contacts with this email, on any account. */
+  findContacts?(email: string): Promise<CrmPick[]>;
+  /** D-180. The CRM's active users, for an owner or a proposal lead. */
+  users?(): Promise<CrmUser[]>;
+  /** D-180. Adds one record to a module (Accounts, Contacts, or the RFP module). */
+  create?(module: CrmModule, fields: Record<string, unknown>): Promise<{ ok: true; id: string } | { ok: false; message: string }>;
+}
+
+export type CrmModule = "Accounts" | "Contacts" | "RFPS_Details";
+
+/** One CRM record offered as a choice: its id and what a person reads. */
+export interface CrmPick {
+  id: string;
+  name: string;
+  /** "jane@buyer.gov", or the account a contact belongs to. */
+  detail?: string | null;
+}
+
+export interface CrmUser {
+  id: string;
+  name: string;
+  email: string | null;
 }
 
 export interface CrmCheck {

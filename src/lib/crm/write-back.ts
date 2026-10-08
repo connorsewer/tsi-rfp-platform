@@ -183,6 +183,14 @@ function appDates(l: DateFields): Array<[Field, string | null]> {
   ];
 }
 
+/** D-180. The app's dates as a new CRM record takes them: the field, the value sent, and how it reads. */
+export function crmDates(l: DateFields): Array<{ api: string; label: string; value: string; shown: string }> {
+  const zone = l.submission_timezone || DEFAULT_ZONE;
+  return appDates(l)
+    .filter((x): x is [Field, string] => Boolean(x[1]))
+    .map(([f, v]) => ({ api: f.api, label: f.label, value: f.kind === "datetime" ? zohoDatetime(v) : v, shown: shown(f.kind, v, zone) ?? v }));
+}
+
 /**
  * D-148. The dates an RFP and a CRM record disagree on, both set, at the moment they're tied
  * together: field api name -> the app's value then. Write-back holds these for a person while the
