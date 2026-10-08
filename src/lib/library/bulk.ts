@@ -10,6 +10,7 @@ import { BULK_TRUST_CHOICES, BULK_TRUST_SPEC, TAG_FIELDS, TAG_VALUES, isApproval
 import { approvalHoldFrom, cleanupFlags, type CleanupSource } from "./cleanup";
 import { beforeApproveMany } from "./before-approve";
 import { APPROVE_OVER_FLAGS, CONDITIONS_PREFIX } from "./trust-decision";
+import { recordEvent } from "@/lib/domain/events";
 
 export { BULK_TRUST_CHOICES, BULK_TRUST_SPEC, TAG_FIELDS, isApproval, type BulkTrustChoice, type TagField };
 
@@ -96,20 +97,18 @@ export function bulkRetag(db: Db, input: { ids: string[]; field: TagField; add?:
       const set_in_app = { ...((item.metadata.set_in_app as Record<string, SetInApp> | undefined) ?? {}), [column]: { at, by: input.actor_id } };
       const metadata = { ...item.metadata, set_in_app };
       tx.update(content_items).set({ [column]: after, metadata }).where(eq(content_items.content_item_id, item.content_item_id)).run();
-      tx.insert(workflow_events)
-        .values({
-          correlation_id: batch_id,
-          event_type: "content.retagged",
-          previous_state: before.join(",") || null,
-          new_state: after.join(",") || null,
-          actor_type: "user",
-          actor_id: input.actor_id,
-          reason: input.reason?.trim() || null,
-          related_object_type: "content_item",
-          related_object_id: item.content_item_id,
-          metadata: { batch_id, field: column, before, after },
-        })
-        .run();
+      recordEvent(tx, {
+        correlation_id: batch_id,
+        event_type: "content.retagged",
+        previous_state: before.join(",") || null,
+        new_state: after.join(",") || null,
+        actor_type: "user",
+        actor_id: input.actor_id,
+        reason: input.reason?.trim() || null,
+        related_object_type: "content_item",
+        related_object_id: item.content_item_id,
+        metadata: { batch_id, field: column, before, after },
+      });
       reindex.push({ ...item, [column]: after, metadata });
     }
   });
@@ -145,20 +144,18 @@ export function bulkSetReviewDate(db: Db, input: { ids: string[]; date: string |
       if ((item.next_review_due_at ?? null) === next) continue;
       const set_in_app = { ...((item.metadata.set_in_app as Record<string, SetInApp> | undefined) ?? {}), next_review_due_at: { at, by: input.actor_id } };
       tx.update(content_items).set({ next_review_due_at: next, metadata: { ...item.metadata, set_in_app } }).where(eq(content_items.content_item_id, item.content_item_id)).run();
-      tx.insert(workflow_events)
-        .values({
-          correlation_id: batch_id,
-          event_type: "content.review_date_set",
-          previous_state: item.next_review_due_at ?? null,
-          new_state: next,
-          actor_type: "user",
-          actor_id: input.actor_id,
-          reason: input.reason?.trim() || null,
-          related_object_type: "content_item",
-          related_object_id: item.content_item_id,
-          metadata: { batch_id },
-        })
-        .run();
+      recordEvent(tx, {
+        correlation_id: batch_id,
+        event_type: "content.review_date_set",
+        previous_state: item.next_review_due_at ?? null,
+        new_state: next,
+        actor_type: "user",
+        actor_id: input.actor_id,
+        reason: input.reason?.trim() || null,
+        related_object_type: "content_item",
+        related_object_id: item.content_item_id,
+        metadata: { batch_id },
+      });
       changed += 1;
     }
   });
@@ -259,9 +256,7 @@ export function undoBulkChange(db: Db, input: { batch_id: string; actor_id: stri
       if (!item) continue;
       const write = (set: Partial<typeof content_items.$inferInsert>, previous_state: string | null, new_state: string | null, metadata: Record<string, unknown>) => {
         tx.update(content_items).set(set).where(eq(content_items.content_item_id, item.content_item_id)).run();
-        tx.insert(workflow_events)
-          .values({ correlation_id: batch_id, event_type: e.event_type, previous_state, new_state, actor_type: "user", actor_id: input.actor_id, reason: "Undid a change just made", related_object_type: "content_item", related_object_id: item.content_item_id, metadata: { ...metadata, undo_of: input.batch_id } })
-          .run();
+        recordEvent(tx, { correlation_id: batch_id, event_type: e.event_type, previous_state, new_state, actor_type: "user", actor_id: input.actor_id, reason: "Undid a change just made", related_object_type: "content_item", related_object_id: item.content_item_id, metadata: { ...metadata, undo_of: input.batch_id } });
         changed += 1;
       };
       if (e.event_type === "content.trust_status_changed") {

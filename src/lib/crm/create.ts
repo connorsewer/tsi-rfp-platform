@@ -1,6 +1,6 @@
 import { and, eq, isNull } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { intake_events, people, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { intake_events, people, rfp_opportunities } from "@/lib/domain/schema";
 import { isLive } from "@/lib/rfp/lifecycle";
 import { recordCrmLink } from "@/lib/rfp/zoho-import";
 import { notPractice } from "@/lib/tour/practice-scope";
@@ -9,6 +9,7 @@ import { matchDecisions, openMatchSuggestions } from "./match";
 import { RFP_MODULE } from "./zoho";
 import { crmDates, crmStatusOf } from "./write-back";
 import { crmWriteSwitch } from "./write-switch";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * D-180. An RFP converted from Intake gets its CRM record from the app, so nobody types it in
@@ -333,17 +334,15 @@ async function createFor(db: Db, adapter: CrmAdapter, input: CrmCreateInput, rfp
       return { ok: false, message: `This RFP was tied to another CRM record meanwhile. The CRM now also has record ${r.id}; delete one of the two in the CRM.` };
     }
     recordCrmLink(db, rfp, r.id, {}, input.actor_id, "user");
-    db.insert(workflow_events)
-      .values({
-        correlation_id: rfp.rfp_id,
-        rfp_id: rfp.rfp_id,
-        event_type: CRM_CREATE_EVENT,
-        actor_type: "user",
-        actor_id: input.actor_id,
-        reason: already ? `Tied to "${name}", already in the CRM` : `Added to the CRM as "${name}"`,
-        metadata: { zoho_record_id: r.id, account_id, contact_id, made, existing: Boolean(already), fields: Object.keys(fields) },
-      })
-      .run();
+    recordEvent(db, {
+      correlation_id: rfp.rfp_id,
+      rfp_id: rfp.rfp_id,
+      event_type: CRM_CREATE_EVENT,
+      actor_type: "user",
+      actor_id: input.actor_id,
+      reason: already ? `Tied to "${name}", already in the CRM` : `Added to the CRM as "${name}"`,
+      metadata: { zoho_record_id: r.id, account_id, contact_id, made, existing: Boolean(already), fields: Object.keys(fields) },
+    });
     return { ok: true, value: { record_id: r.id, account_id, contact_id, made, existing: Boolean(already) } };
   } catch (err) {
     const msg = sentence(err);

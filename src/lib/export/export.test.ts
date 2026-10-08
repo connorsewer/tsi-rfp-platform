@@ -16,6 +16,7 @@ import { exportDir, lastEvent } from "./paths";
 import { signOffFinalQa } from "./final-qa";
 import { csvCell } from "./csv";
 import { confirmStageChecks } from "@/lib/ingest/stage-checks";
+import { recordEvent } from "@/lib/domain/events";
 
 /** D-151: every stage's portal checks confirmed, so the gates under test are the only ones in the way. */
 const ALL_CHECKS = {
@@ -81,9 +82,7 @@ interface SeedAnswer {
 
 /** The checks ran on this version (AI plan phase 1: the checklist wants every approved answer checked). */
 function markChecked(db: Db, rfp_id: string, response_item_id: string) {
-  db.insert(workflow_events)
-    .values({ correlation_id: "test", rfp_id, event_type: "response_item.governance_checked", actor_type: "system", actor_id: "test", related_object_type: "response_item", related_object_id: response_item_id })
-    .run();
+  recordEvent(db, { correlation_id: "test", rfp_id, event_type: "response_item.governance_checked", actor_type: "system", actor_id: "test", related_object_type: "response_item", related_object_id: response_item_id });
 }
 
 function seed(answers: SeedAnswer[], extra: { pricing?: boolean; signed?: boolean; artifacts?: Array<{ name: string; provided: boolean }>; checks?: boolean } = {}) {

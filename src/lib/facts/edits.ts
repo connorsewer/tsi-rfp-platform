@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { content_items, facts_registry, workflow_events } from "@/lib/domain/schema";
+import { content_items, facts_registry } from "@/lib/domain/schema";
 import { countGrouped } from "@/lib/format/count";
 import { effectiveFacts, extractNumbers, normalizeUnit, type FactRow } from "@/lib/governance/numbers";
 import { editContentItem } from "@/lib/library/edit";
@@ -9,6 +9,7 @@ import { decidedIds } from "@/lib/library/inbox";
 import { rawClient } from "@/lib/retrieve/fts";
 import { UNUSABLE_TRUST } from "@/lib/retrieve/search";
 import type { DiffPart } from "@/lib/export/changes-view";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * D-123 (AI plan 4.1, review item 13). A registry fact that a library answer states differently
@@ -190,19 +191,17 @@ export function decideFactEdits(db: Db, input: { ids: string[]; decision: FactEd
 
   if (input.decision.as === "dismiss") {
     for (const { e, g } of picked) {
-      db.insert(workflow_events)
-        .values({
-          correlation_id: `library-fact-edit-${e.id.slice(CANDIDATE_PREFIX.length)}`,
-          rfp_id: null,
-          event_type: "content.candidate_dismissed",
-          actor_type: "user",
-          actor_id: input.actor_id,
-          reason: input.decision.note?.trim() || null,
-          related_object_type: "content_item",
-          related_object_id: e.content_item_id,
-          metadata: { candidate: e.id, kind: "fact_edit", fact_id: g.fact_id, from: e.from, to: e.to },
-        })
-        .run();
+      recordEvent(db, {
+        correlation_id: `library-fact-edit-${e.id.slice(CANDIDATE_PREFIX.length)}`,
+        rfp_id: null,
+        event_type: "content.candidate_dismissed",
+        actor_type: "user",
+        actor_id: input.actor_id,
+        reason: input.decision.note?.trim() || null,
+        related_object_type: "content_item",
+        related_object_id: e.content_item_id,
+        metadata: { candidate: e.id, kind: "fact_edit", fact_id: g.fact_id, from: e.from, to: e.to },
+      });
     }
     return { ok: true, message: picked.length === 1 ? "Rejected. The answer is unchanged." : `Rejected ${picked.length}. The answers are unchanged.` };
   }

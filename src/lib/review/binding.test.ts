@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
-import { ai_runs, requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { ai_runs, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import type { AiGateway, JudgeResult } from "@/lib/ai-gateway/contracts";
 import { checkCitations } from "@/lib/draft/citation-check";
 import { answersInReview } from "@/lib/today/detail";
 import { cleanAnswerIds } from "@/lib/write/clean-approve";
 import { bindingCheck, bindingPromptHash, draftCheck, draftReadHash, storedBinding } from "./binding";
 import { editResponse, writeResponse } from "./states";
+import { recordEvent } from "@/lib/domain/events";
 
 const FEE = "State your contingency fee.";
 const HISTORY = "Provide a brief history of your company.";
@@ -102,9 +103,7 @@ describe("commits-TSI read (D-044)", () => {
         })
         .returning()
         .get();
-      db.insert(workflow_events)
-        .values({ correlation_id: "t", rfp_id: rfp.rfp_id, event_type: "response_item.governance_checked", actor_type: "system", actor_id: "governance.runGovernance", related_object_type: "response_item", related_object_id: row.response_item_id })
-        .run();
+      recordEvent(db, { correlation_id: "t", rfp_id: rfp.rfp_id, event_type: "response_item.governance_checked", actor_type: "system", actor_id: "governance.runGovernance", related_object_type: "response_item", related_object_id: row.response_item_id });
       return row;
     };
     const first = version(1, "Founded in 1981.");
@@ -136,9 +135,7 @@ describe("commits-TSI read (D-044)", () => {
         .get();
       // Only a version Run checks has read can be clean (D-050).
       if (checked)
-        db.insert(workflow_events)
-          .values({ correlation_id: "t", rfp_id: rfp.rfp_id, event_type: "response_item.governance_checked", actor_type: "system", actor_id: "governance.runGovernance", related_object_type: "response_item", related_object_id: row.response_item_id })
-          .run();
+        recordEvent(db, { correlation_id: "t", rfp_id: rfp.rfp_id, event_type: "response_item.governance_checked", actor_type: "system", actor_id: "governance.runGovernance", related_object_type: "response_item", related_object_id: row.response_item_id });
     };
     add(0, HISTORY, "Founded in 1981.");
     add(1, FEE, "14.5% of amounts collected.");
@@ -159,9 +156,7 @@ describe("commits-TSI read (D-044)", () => {
       db.insert(requirements).values({ rfp_id: rfp.rfp_id, ordinal, requirement_text: `q${ordinal}`, normalized_requirement: `q${ordinal}`, category: "general", source_label: `Q${ordinal + 1}` }).returning().get();
     const edited = db.insert(response_items).values({ rfp_id: rfp.rfp_id, requirement_id: req(0).requirement_id, response_text: "TSI is HIPAA certified.", status: "needs_domain_review", governance_flags: [], required_domain_reviews: [], source_reference_ids: [] }).returning().get();
     const checked = db.insert(response_items).values({ rfp_id: rfp.rfp_id, requirement_id: req(1).requirement_id, response_text: "Founded in 1981.", status: "drafted", governance_flags: [], required_domain_reviews: [], source_reference_ids: [] }).returning().get();
-    db.insert(workflow_events)
-      .values({ correlation_id: "t", rfp_id: rfp.rfp_id, event_type: "response_item.governance_checked", actor_type: "system", actor_id: "governance.runGovernance", related_object_type: "response_item", related_object_id: checked.response_item_id })
-      .run();
+    recordEvent(db, { correlation_id: "t", rfp_id: rfp.rfp_id, event_type: "response_item.governance_checked", actor_type: "system", actor_id: "governance.runGovernance", related_object_type: "response_item", related_object_id: checked.response_item_id });
     const order = answersInReview(db, rfp.rfp_id);
     // AI plan 3.6: nobody knows yet what an unchecked answer says, so it sits ahead of a checked clean one.
     expect(order.map((a) => [a.id, a.checked])).toEqual([

@@ -6,6 +6,7 @@ import { firstUrlIn } from "@/lib/extract/submission-method";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { monthDay } from "@/lib/format/date";
 import { SUBMISSION_METHOD } from "@/lib/domain/enums";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * D-151. The portal checks, by the stage whose work they belong to (Nikki, 29 Sep): what was in the
@@ -224,25 +225,23 @@ export function confirmStageChecks(
     .get();
 
   const labels = keys.map((k) => defs.find((d) => d.key === k)!.label);
-  db.insert(workflow_events)
-    .values({
-      correlation_id: input.correlation_id ?? `checks-${input.rfp_id}-${input.stage}`,
-      rfp_id: input.rfp_id,
-      event_type: "portal_checklist.attested",
-      actor_type: "user",
-      actor_id,
-      related_object_type: "portal_checklist",
-      related_object_id: row.portal_checklist_id,
-      reason: `${STAGE_NAME[input.stage]} checks: ${labels.join(", ")}${Object.keys(notes).length ? `. ${Object.values(notes).join(" ")}` : ""}`,
-      metadata: {
-        stage: input.stage,
-        confirmed: keys,
-        notes,
-        not_applicable: before.checks.filter((c) => c.not_applicable).map((c) => c.key),
-        state: rfp.package_completeness_state,
-      },
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id: input.correlation_id ?? `checks-${input.rfp_id}-${input.stage}`,
+    rfp_id: input.rfp_id,
+    event_type: "portal_checklist.attested",
+    actor_type: "user",
+    actor_id,
+    related_object_type: "portal_checklist",
+    related_object_id: row.portal_checklist_id,
+    reason: `${STAGE_NAME[input.stage]} checks: ${labels.join(", ")}${Object.keys(notes).length ? `. ${Object.values(notes).join(" ")}` : ""}`,
+    metadata: {
+      stage: input.stage,
+      confirmed: keys,
+      notes,
+      not_applicable: before.checks.filter((c) => c.not_applicable).map((c) => c.key),
+      state: rfp.package_completeness_state,
+    },
+  });
 
   return { ok: true, status: stageStatus(db, input.rfp_id, input.stage), portal_checklist_id: row.portal_checklist_id };
 }
@@ -270,19 +269,17 @@ export function setSubmissionMethod(db: Db, input: { rfp_id: string; method: str
   if (!rfp) return { ok: false, message: "That RFP doesn't exist." };
   const after = [input.method];
   db.update(rfp_opportunities).set({ submission_method: after, updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).run();
-  db.insert(workflow_events)
-    .values({
-      correlation_id: input.rfp_id,
-      rfp_id: input.rfp_id,
-      event_type: "rfp.details_edited",
-      actor_type: "user",
-      actor_id: input.actor_id,
-      reason: "Submission method said where the checks asked.",
-      related_object_type: "rfp_opportunity",
-      related_object_id: input.rfp_id,
-      metadata: { before: { submission_method: rfp.methods }, after: { submission_method: after } },
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id: input.rfp_id,
+    rfp_id: input.rfp_id,
+    event_type: "rfp.details_edited",
+    actor_type: "user",
+    actor_id: input.actor_id,
+    reason: "Submission method said where the checks asked.",
+    related_object_type: "rfp_opportunity",
+    related_object_id: input.rfp_id,
+    metadata: { before: { submission_method: rfp.methods }, after: { submission_method: after } },
+  });
   return { ok: true, message: portalExpected(after) ? "Recorded: submitted through a portal." : "Recorded. The portal checks don't apply." };
 }
 

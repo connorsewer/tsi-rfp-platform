@@ -5,6 +5,7 @@ import type { Db } from "@/lib/domain/db";
 import { intake_events, jobs, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { rawClient } from "@/lib/retrieve/fts";
 import { txDb } from "@/lib/domain/tx";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * D-145. A super admin erases an RFP record that should never have been one: a test, a mistake,
@@ -128,27 +129,25 @@ export function deleteRfp(
     tx.update(intake_events).set({ converted_rfp_id: null }).where(eq(intake_events.converted_rfp_id, id)).run();
     t.run(sql`update shipped_answers set rfp_id = null where rfp_id = ${id}`);
     tx.delete(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, id)).run();
-    tx.insert(workflow_events)
-      .values({
-        correlation_id: id,
-        rfp_id: null,
-        event_type: "rfp.deleted",
-        previous_state: rfp.lifecycle_state,
-        actor_type: "user",
-        actor_id: input.actor_id,
-        reason: `Deleted "${rfp.rfp_name}".`,
-        related_object_type: "rfp_opportunity",
-        related_object_id: id,
-        metadata: {
-          rfp_name: rfp.rfp_name,
-          issuer_name: rfp.issuer_name,
-          solicitation_number: rfp.solicitation_number,
-          crm_record_ids,
-          practice: preview.practice,
-          removed: Object.fromEntries(preview.goes.map((g) => [g.label, g.count])),
-        },
-      })
-      .run();
+    recordEvent(tx, {
+      correlation_id: id,
+      rfp_id: null,
+      event_type: "rfp.deleted",
+      previous_state: rfp.lifecycle_state,
+      actor_type: "user",
+      actor_id: input.actor_id,
+      reason: `Deleted "${rfp.rfp_name}".`,
+      related_object_type: "rfp_opportunity",
+      related_object_id: id,
+      metadata: {
+        rfp_name: rfp.rfp_name,
+        issuer_name: rfp.issuer_name,
+        solicitation_number: rfp.solicitation_number,
+        crm_record_ids,
+        practice: preview.practice,
+        removed: Object.fromEntries(preview.goes.map((g) => [g.label, g.count])),
+      },
+    });
   });
 
   if (dataDir) for (const dir of ["packages", "exports", "uploads"]) fs.rmSync(path.join(dataDir, dir, id), { recursive: true, force: true });

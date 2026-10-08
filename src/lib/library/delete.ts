@@ -5,6 +5,7 @@ import type { Db } from "@/lib/domain/db";
 import { content_items, workflow_events } from "@/lib/domain/schema";
 import { rawClient } from "@/lib/retrieve/fts";
 import { txDb } from "@/lib/domain/tx";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * D-145. A super admin erases a library entry that is junk: an import artefact, a test, a copy
@@ -141,25 +142,23 @@ export function deleteContentItem(
   const rows = db.select().from(content_items).where(inArray(content_items.content_item_id, ids)).all();
   const files = erase(db, ids);
   for (const r of rows) {
-    db.insert(workflow_events)
-      .values({
-        correlation_id: `content-delete-${preview.content_item_id}`,
-        event_type: "content.deleted",
-        previous_state: r.trust_status,
-        actor_type: "user",
-        actor_id: input.actor_id,
-        reason: r.content_item_id === preview.content_item_id ? `Deleted "${r.title}".` : `Deleted with "${preview.title}", which it was folded into.`,
-        related_object_type: "content_item",
-        related_object_id: r.content_item_id,
-        metadata: {
-          title: r.title,
-          origin: r.origin,
-          origin_ref: r.origin_ref,
-          content_hash: r.content_hash,
-          ...(r.content_item_id === preview.content_item_id ? {} : { folded_into: preview.content_item_id }),
-        },
-      })
-      .run();
+    recordEvent(db, {
+      correlation_id: `content-delete-${preview.content_item_id}`,
+      event_type: "content.deleted",
+      previous_state: r.trust_status,
+      actor_type: "user",
+      actor_id: input.actor_id,
+      reason: r.content_item_id === preview.content_item_id ? `Deleted "${r.title}".` : `Deleted with "${preview.title}", which it was folded into.`,
+      related_object_type: "content_item",
+      related_object_id: r.content_item_id,
+      metadata: {
+        title: r.title,
+        origin: r.origin,
+        origin_ref: r.origin_ref,
+        content_hash: r.content_hash,
+        ...(r.content_item_id === preview.content_item_id ? {} : { folded_into: preview.content_item_id }),
+      },
+    });
   }
   removeFiles(files, libraryDir);
   const also = preview.folded.length ? ` and ${preview.folded.length} folded ${preview.folded.length === 1 ? "copy" : "copies"}` : "";

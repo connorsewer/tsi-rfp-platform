@@ -1,7 +1,8 @@
 import { eq, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { people, settings, workflow_events } from "@/lib/domain/schema";
+import { people, settings } from "@/lib/domain/schema";
 import { mailer, siteUrl, type Env, type Mailer } from "./mailer";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * D-142. Whether the app emails people. One setting with an owner: Joana by default, changed by a
@@ -66,20 +67,18 @@ function save(db: Db, next: Stored, actor_id: string, previous: Stored, what: st
     .values({ key: KEY, value: next, updated_at: now.toISOString() })
     .onConflictDoUpdate({ target: settings.key, set: { value: next, updated_at: now.toISOString() } })
     .run();
-  db.insert(workflow_events)
-    .values({
-      correlation_id: `email-${crypto.randomUUID()}`,
-      actor_type: "user",
-      actor_id,
-      event_type: "email.setting_changed",
-      previous_state: previous.on ? "on" : "off",
-      new_state: next.on ? "on" : "off",
-      reason: what,
-      related_object_type: "setting",
-      related_object_id: KEY,
-      metadata: { owner_person_id: next.owner_person_id },
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id: `email-${crypto.randomUUID()}`,
+    actor_type: "user",
+    actor_id,
+    event_type: "email.setting_changed",
+    previous_state: previous.on ? "on" : "off",
+    new_state: next.on ? "on" : "off",
+    reason: what,
+    related_object_type: "setting",
+    related_object_id: KEY,
+    metadata: { owner_person_id: next.owner_person_id },
+  });
 }
 
 export function setEmailOn(db: Db, input: { on: boolean; actor_id: string }, now: Date = new Date()): { ok: boolean; message: string } {

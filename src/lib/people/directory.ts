@@ -6,6 +6,7 @@ import { accounts, domain_owners, people, requirements, rfp_opportunities, sme_q
 import { DONE_STATES, states } from "@/lib/rfp/lifecycle";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { dayInZone, teamZone } from "@/lib/time/zone";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * D-022. The SME directory as the subject-area-first list reads it: subject area, then
@@ -245,9 +246,7 @@ function logEvent(
   db: Db,
   e: { event_type: WorkflowEventType; actor_id: string; previous_state: string | null; new_state: string | null; related_object_type: string; related_object_id: string; metadata: Record<string, unknown> },
 ) {
-  db.insert(workflow_events)
-    .values({ correlation_id: `directory-${crypto.randomUUID()}`, rfp_id: null, actor_type: "user", ...e })
-    .run();
+  recordEvent(db, { correlation_id: `directory-${crypto.randomUUID()}`, rfp_id: null, actor_type: "user", ...e });
 }
 
 /** A person is away through a date, or back (`until: null`). One event under the actor's name. */

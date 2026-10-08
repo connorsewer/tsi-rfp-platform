@@ -2,6 +2,7 @@ import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { isClosed } from "@/lib/rfp/lifecycle";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * D-151. The inventory's "Suspected missing" list, and a person clearing an item once it is handled
@@ -103,17 +104,15 @@ function record(db: Db, input: { rfp_id: string; item: string; actor_id: string;
   if (!actor_id) return { ok: false, message: "A named person clears an item." };
   const item = input.item.trim().slice(0, 300);
   if (!item) return { ok: false, message: "No item named." };
-  db.insert(workflow_events)
-    .values({
-      correlation_id: `missing-${input.rfp_id}`,
-      rfp_id: input.rfp_id,
-      event_type,
-      actor_type: "user",
-      actor_id,
-      reason: input.note?.trim().slice(0, 300) || null,
-      metadata: { item, key: missingKey(item) },
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id: `missing-${input.rfp_id}`,
+    rfp_id: input.rfp_id,
+    event_type,
+    actor_type: "user",
+    actor_id,
+    reason: input.note?.trim().slice(0, 300) || null,
+    metadata: { item, key: missingKey(item) },
+  });
   return { ok: true, message: event_type === "package.missing_handled" ? `"${item}" is handled.` : `"${item}" is back on the list.` };
 }
 

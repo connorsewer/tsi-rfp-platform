@@ -8,6 +8,7 @@ import { autoCrmSync, resetCrmSyncState, runCrmSync } from "./sync";
 import { applyCrmWriteBack, crmStatusOf, crmWriteStarted, planCrmWriteBack } from "./write-back";
 import { zohoAdapter } from "./zoho";
 import { crmWriteSwitch, setCrmWriteOff } from "./write-switch";
+import { recordEvent } from "@/lib/domain/events";
 
 const HEADERS = ["Record Id", "RFP Name", "Client / Prospect Name", "Status", "Disposition (Won / Lost)", "Due Date"];
 
@@ -38,7 +39,7 @@ const WON = { "Record Id": "900001", "RFP Name": "Harbor County Collections", "C
 
 /** Someone works the RFP in the app, which makes its stage and dates the app's. */
 const work = (db: ReturnType<typeof openDb>, rfp_id: string) =>
-  db.insert(workflow_events).values({ correlation_id: rfp_id, rfp_id, event_type: "rfp.details_edited", actor_type: "user", actor_id: "nikki.parker" }).run();
+  recordEvent(db, { correlation_id: rfp_id, rfp_id, event_type: "rfp.details_edited", actor_type: "user", actor_id: "nikki.parker" });
 
 const rfpOf = (db: ReturnType<typeof openDb>, record: string) => db.select().from(rfp_opportunities).where(eq(rfp_opportunities.zoho_rfp_record_id, record)).get()!;
 

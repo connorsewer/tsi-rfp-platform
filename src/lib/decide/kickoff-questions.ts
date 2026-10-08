@@ -1,7 +1,8 @@
 import { randomBytes } from "node:crypto";
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { policy_values, workflow_events } from "@/lib/domain/schema";
+import { policy_values } from "@/lib/domain/schema";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * D-113 (audit AE-5, gap 13). The kick-off questions every plan asks. The template's thirteen
@@ -97,21 +98,19 @@ export function setKickoffQuestions(db: Db, input: { questions: { id: string | n
   if (isDefault) db.delete(policy_values).where(eq(policy_values.path, KICKOFF_QUESTIONS_PATH)).run();
   else db.insert(policy_values).values(row).onConflictDoUpdate({ target: policy_values.path, set: row }).run();
 
-  db.insert(workflow_events)
-    .values({
-      correlation_id: `kickoff-questions-${now.getTime()}`,
-      rfp_id: null,
-      event_type: "kickoff.questions_changed",
-      actor_type: "user",
-      actor_id,
-      previous_state: JSON.stringify(before.map((q) => q.text)),
-      new_state: JSON.stringify(next.map((q) => q.text)),
-      reason: said,
-      related_object_type: "kickoff_questions",
-      related_object_id: KICKOFF_QUESTIONS_PATH,
-      metadata: { added, renamed, removed, reordered, questions: next },
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id: `kickoff-questions-${now.getTime()}`,
+    rfp_id: null,
+    event_type: "kickoff.questions_changed",
+    actor_type: "user",
+    actor_id,
+    previous_state: JSON.stringify(before.map((q) => q.text)),
+    new_state: JSON.stringify(next.map((q) => q.text)),
+    reason: said,
+    related_object_type: "kickoff_questions",
+    related_object_id: KICKOFF_QUESTIONS_PATH,
+    metadata: { added, renamed, removed, reordered, questions: next },
+  });
   return { ok: true, changed: true, questions: next, summary: said };
 }
 

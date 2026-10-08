@@ -1,12 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { content_items, workflow_events } from "@/lib/domain/schema";
+import { content_items } from "@/lib/domain/schema";
 import { refineLibrary } from "@/lib/retrieve/refine";
 import { plainText } from "@/lib/text/rich";
 import { editContentItem } from "./edit";
 import { replaceEntry, type ActResult } from "./entry-acts";
 import { isRetired } from "@/lib/domain/trust-sets";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * D-072 (audit L-04). Two library entries side by side, the words that differ marked, and the
@@ -168,18 +169,16 @@ export async function resolvePair(db: Db, input: { a: string; b: string; act: Pa
     }
     case "keep_both": {
       keptApart(db, c.a.id, c.b.id);
-      db.insert(workflow_events)
-        .values({
-          correlation_id: randomUUID(),
-          event_type: "content.edited",
-          actor_type: "user",
-          actor_id: input.actor_id,
-          related_object_type: "content_item",
-          related_object_id: c.a.id,
-          reason: "Compared side by side: both answers stay, and they are no longer paired as duplicates or conflicts.",
-          metadata: { kept_separate_from: [c.b.id] },
-        })
-        .run();
+      recordEvent(db, {
+        correlation_id: randomUUID(),
+        event_type: "content.edited",
+        actor_type: "user",
+        actor_id: input.actor_id,
+        related_object_type: "content_item",
+        related_object_id: c.a.id,
+        reason: "Compared side by side: both answers stay, and they are no longer paired as duplicates or conflicts.",
+        metadata: { kept_separate_from: [c.b.id] },
+      });
       result = { ok: true, message: "Kept both. The cleanup pass won't pair them again." };
       break;
     }

@@ -2,9 +2,10 @@ import { contentHash } from "@/lib/text/hash";
 import { asc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { CONTENT_TYPE, CONTENT_VERSION_VIA } from "@/lib/domain/enums";
-import { content_item_versions, content_items, verification_ledger, workflow_events } from "@/lib/domain/schema";
+import { content_item_versions, content_items, verification_ledger } from "@/lib/domain/schema";
 import { ensureFts, indexContentItem, metadataTagText, tagText } from "@/lib/retrieve/fts";
 import { APPROVED_TRUST } from "@/lib/retrieve/trust";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * Hand-written library text. The only writers of a library item's words after import: an
@@ -118,20 +119,18 @@ export function editContentItem(
       .get();
 
     const correlation_id = `content-edit-${item.content_item_id}`;
-    tx.insert(workflow_events)
-      .values({
-        correlation_id,
-        event_type: "content.edited",
-        previous_state: String(item.version),
-        new_state: String(version),
-        actor_type: "user",
-        actor_id: actor,
-        reason: input.note?.trim() || null,
-        related_object_type: "content_item",
-        related_object_id: item.content_item_id,
-        metadata: { from_version: item.version, version, via: input.via ?? "app", title_changed: title !== item.title, characters: body.length, related_object_id: input.related_object_id ?? null, ...(input.candidate ? { candidate: input.candidate } : {}), ...(input.batch_id ? { batch_id: input.batch_id } : {}) },
-      })
-      .run();
+    recordEvent(tx, {
+      correlation_id,
+      event_type: "content.edited",
+      previous_state: String(item.version),
+      new_state: String(version),
+      actor_type: "user",
+      actor_id: actor,
+      reason: input.note?.trim() || null,
+      related_object_type: "content_item",
+      related_object_id: item.content_item_id,
+      metadata: { from_version: item.version, version, via: input.via ?? "app", title_changed: title !== item.title, characters: body.length, related_object_id: input.related_object_id ?? null, ...(input.candidate ? { candidate: input.candidate } : {}), ...(input.batch_id ? { batch_id: input.batch_id } : {}) },
+    });
 
     if (demoted) {
       const note = `Version ${version} changed the words, so the approval of version ${item.version} no longer covers them.`;
@@ -140,20 +139,18 @@ export function editContentItem(
         .values({ content_item_id: item.content_item_id, from_trust_status: item.trust_status, to_trust_status: "review_needed", actor_id: actor, note })
         .returning()
         .get();
-      tx.insert(workflow_events)
-        .values({
-          correlation_id,
-          event_type: "content.trust_status_changed",
-          previous_state: item.trust_status,
-          new_state: "review_needed",
-          actor_type: "user",
-          actor_id: actor,
-          reason: note,
-          related_object_type: "content_item",
-          related_object_id: item.content_item_id,
-          metadata: { ledger_id: ledger.ledger_id, cause: "edited" },
-        })
-        .run();
+      recordEvent(tx, {
+        correlation_id,
+        event_type: "content.trust_status_changed",
+        previous_state: item.trust_status,
+        new_state: "review_needed",
+        actor_type: "user",
+        actor_id: actor,
+        reason: note,
+        related_object_type: "content_item",
+        related_object_id: item.content_item_id,
+        metadata: { ledger_id: ledger.ledger_id, cause: "edited" },
+      });
     }
 
     return { ok: true, item: updated, version, demoted } as const;
@@ -217,18 +214,16 @@ export function createContentItem(
     tx.insert(content_item_versions)
       .values({ content_item_id: item.content_item_id, version: 1, title, body, content_hash: hash, actor_id: actor, via: "app", note: input.note?.trim() || null, created_at: at })
       .run();
-    tx.insert(workflow_events)
-      .values({
-        correlation_id: `content-edit-${item.content_item_id}`,
-        event_type: "content.created",
-        new_state: item.trust_status,
-        actor_type: "user",
-        actor_id: actor,
-        related_object_type: "content_item",
-        related_object_id: item.content_item_id,
-        metadata: { version: 1, content_type: item.content_type, characters: body.length, ...(input.candidate ? { candidate: input.candidate } : {}) },
-      })
-      .run();
+    recordEvent(tx, {
+      correlation_id: `content-edit-${item.content_item_id}`,
+      event_type: "content.created",
+      new_state: item.trust_status,
+      actor_type: "user",
+      actor_id: actor,
+      related_object_type: "content_item",
+      related_object_id: item.content_item_id,
+      metadata: { version: 1, content_type: item.content_type, characters: body.length, ...(input.candidate ? { candidate: input.candidate } : {}) },
+    });
     return { ok: true, item } as const;
   });
   reindex(db, result.item);

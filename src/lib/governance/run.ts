@@ -7,6 +7,7 @@ import { numberCheck } from "./numbers";
 import { promiseCheck, type PromiseSource } from "./promises";
 import { trustFlags } from "./trust";
 import { proseText } from "@/lib/text/rich";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * WO-governance item 5. The four checks in one pass over one drafted answer.
@@ -98,26 +99,24 @@ export async function runGovernance(
     .where(eq(response_items.response_item_id, response_item_id))
     .run();
 
-  db.insert(workflow_events)
-    .values({
-      correlation_id,
-      rfp_id: item.rfp_id,
-      event_type: "response_item.governance_checked",
-      actor_type: "system",
-      actor_id: "governance.runGovernance",
-      previous_state: item.status,
-      new_state: status,
-      related_object_type: "response_item",
-      related_object_id: response_item_id,
-      metadata: {
-        ...counts,
-        risk_score,
-        promise_risk: promises.promise_risk,
-        judge_calls: numbers.calls + promises.calls,
-        number_check_fallback: numbers.fallback,
-      },
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id,
+    rfp_id: item.rfp_id,
+    event_type: "response_item.governance_checked",
+    actor_type: "system",
+    actor_id: "governance.runGovernance",
+    previous_state: item.status,
+    new_state: status,
+    related_object_type: "response_item",
+    related_object_id: response_item_id,
+    metadata: {
+      ...counts,
+      risk_score,
+      promise_risk: promises.promise_risk,
+      judge_calls: numbers.calls + promises.calls,
+      number_check_fallback: numbers.fallback,
+    },
+  });
 
   return {
     flags,
