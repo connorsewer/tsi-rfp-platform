@@ -24,7 +24,7 @@ import { cn } from "@/lib/utils";
 import { latestAuthorization, latestOutcome, latestReceipt, packageChecksum, submissionChecklist } from "@/lib/export/submission";
 import { actorName } from "@/lib/shell/people";
 import { me as signedIn } from "@/lib/shell/me";
-import { confirmChecks } from "../package/actions";
+import { confirmChecks, setMethodAction } from "../package/actions";
 import { StageChecks } from "@/components/package/stage-checks";
 import { stageCard } from "@/lib/ingest/stage-checks";
 import { confirmInstructionAction, suggestPlacementsAction, submitAuthorization, submitNoArtifacts, submitReceipt } from "./actions";
@@ -207,7 +207,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
                     {item.key === "required_artifacts" && item.unchecked && <NoArtifactsForm rfpId={rfp_id} actorName={me} submit={submitNoArtifacts} />}
                     {item.key === "submit_checks" && submitCard && !authorization && (
                       <span className="mt-2 block">
-                        <StageChecks rfpId={rfp_id} {...submitCard} confirm={confirmChecks} />
+                        <StageChecks rfpId={rfp_id} {...submitCard} confirm={confirmChecks} setMethod={setMethodAction} />
                       </span>
                     )}
                   </span>

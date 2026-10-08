@@ -18,7 +18,7 @@ import { stageCard } from "@/lib/ingest/stage-checks";
 import { me as signedIn } from "@/lib/shell/me";
 import { actorName } from "@/lib/shell/people";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
-import { confirmChecks } from "../../package/actions";
+import { confirmChecks, setMethodAction } from "../../package/actions";
 import { readResponseAgain, submitSignOffFinalQa, submitStartFinalQa } from "../../submission/actions";
 
 export const metadata = { title: "Final QA · TSI RFX" };
@@ -66,7 +66,7 @@ export default async function FinalQaPage({ params }: PageProps<"/rfps/[rfp_id]/
             )}
           </Quiet>
         )}
-        {draftCard && <StageChecks rfpId={rfp_id} {...draftCard} confirm={confirmChecks} />}
+        {draftCard && <StageChecks rfpId={rfp_id} {...draftCard} confirm={confirmChecks} setMethod={setMethodAction} />}
         {qa.state === "ready" && !draftCard && <StartFinalQaForm rfpId={rfp_id} actorName={me} questions={qa.questions} submit={submitStartFinalQa} />}
         {(qa.state === "in_qa" || qa.state === "signed_off") && (
           <dl className="grid grid-cols-[9rem_minmax(0,1fr)] gap-x-3 gap-y-1 text-table">
@@ -87,7 +87,7 @@ export default async function FinalQaPage({ params }: PageProps<"/rfps/[rfp_id]/
           </dl>
         )}
         {(qa.state === "in_qa" || qa.state === "signed_off") && <ResponseReadPanel rfpId={rfp_id} read={whole} when={whole.read ? formatDateTime(whole.read.at) : null} readAgain={readResponseAgain} />}
-        {reviewCard && <StageChecks rfpId={rfp_id} {...reviewCard} confirm={confirmChecks} />}
+        {reviewCard && <StageChecks rfpId={rfp_id} {...reviewCard} confirm={confirmChecks} setMethod={setMethodAction} />}
         {qa.state === "in_qa" && !reviewCard && <SignOffFinalQaForm rfpId={rfp_id} actorName={me} submit={submitSignOffFinalQa} />}
         {qa.state === "signed_off" && (
           <Quiet>

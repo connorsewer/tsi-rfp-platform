@@ -5,6 +5,7 @@ import { actorName } from "@/lib/shell/people";
 import { firstUrlIn } from "@/lib/extract/submission-method";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { monthDay } from "@/lib/format/date";
+import { SUBMISSION_METHOD } from "@/lib/domain/enums";
 
 /**
  * D-151. The portal checks, by the stage whose work they belong to (Nikki, 29 Sep): what was in the
@@ -258,6 +259,33 @@ export function stageCheckViews(status: StageStatus, name: (actorId: string | nu
   }));
 }
 
+/**
+ * How the RFP is submitted, said once where the checks ask (Nikki, 8 Oct: an email submission
+ * still showed the portal checks, because the files hadn't said). Email or hard copy turns the
+ * portal checks off; the RFP header's details can change it later.
+ */
+export function setSubmissionMethod(db: Db, input: { rfp_id: string; method: string; actor_id: string }): { ok: true; message: string } | { ok: false; message: string } {
+  if (!(SUBMISSION_METHOD as readonly string[]).includes(input.method)) return { ok: false, message: "Pick how this is submitted." };
+  const rfp = db.select({ methods: rfp_opportunities.submission_method }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get();
+  if (!rfp) return { ok: false, message: "That RFP doesn't exist." };
+  const after = [input.method];
+  db.update(rfp_opportunities).set({ submission_method: after, updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).run();
+  db.insert(workflow_events)
+    .values({
+      correlation_id: input.rfp_id,
+      rfp_id: input.rfp_id,
+      event_type: "rfp.details_edited",
+      actor_type: "user",
+      actor_id: input.actor_id,
+      reason: "Submission method said where the checks asked.",
+      related_object_type: "rfp_opportunity",
+      related_object_id: input.rfp_id,
+      metadata: { before: { submission_method: rfp.methods }, after: { submission_method: after } },
+    })
+    .run();
+  return { ok: true, message: portalExpected(after) ? "Recorded: submitted through a portal." : "Recorded. The portal checks don't apply." };
+}
+
 /** What the StageChecks card shows for a Draft, Review or Submit stage, or null once its checks are met. */
 export function stageCard(db: Db, rfp_id: string, stage: Exclude<CheckStage, "triage">) {
   const status = stageStatus(db, rfp_id, stage);
@@ -268,6 +296,8 @@ export function stageCard(db: Db, rfp_id: string, stage: Exclude<CheckStage, "tr
     title: `${STAGE_NAME[stage]} checks`,
     note: `Needed before ${STAGE_GATE[stage]}. Each is recorded with your name${status.portal ? "" : "; the portal ones don't apply"}.`,
     checks: stageCheckViews(status, (id) => actorName(id, roster)),
+    /** The files never said how it's submitted, and a portal check is still open: ask once, first. */
+    ask_method: status.methods.length === 0 && status.open.some((c) => c.portal_only),
   };
 }
 

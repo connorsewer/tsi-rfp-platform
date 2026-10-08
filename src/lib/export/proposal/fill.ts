@@ -73,7 +73,7 @@ export interface ProposalFields {
 }
 
 export type BodyItem =
-  | { kind: "heading"; level: 1 | 2 | 3; text: string }
+  | { kind: "heading"; level: 1 | 2 | 3 | 4; text: string }
   | { kind: "question"; label: string | null; text: string; answer: { tag: string; alias: string; text: string } };
 
 export interface ProposalInput {

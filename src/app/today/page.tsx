@@ -41,7 +41,7 @@ import { LinkPreview, StageActDetail } from "@/components/today/stage-acts";
 import { ActQueue, DoneQueue, KeyHints, MINE, OrderRule, QueueHead, todayHref, type TodayView } from "@/components/today/queue";
 import { TodayKeys } from "@/components/today/today-keys";
 import { confirmExtractedField } from "@/app/rfps/[rfp_id]/extraction/actions";
-import { attest, confirmChecks } from "@/app/rfps/[rfp_id]/package/actions";
+import { attest, confirmChecks, setMethodAction } from "@/app/rfps/[rfp_id]/package/actions";
 import { recordTrustDecision } from "@/app/content/[id]/actions";
 import { addToRfp, convert, review, routeLinkAgain } from "@/app/intake/actions";
 import { seesSuperAdminEdits } from "@/lib/shell/me";
@@ -229,7 +229,7 @@ function ActDetail({ act, now, actor, actorId, nextHref, canAddPeople = false }:
           {head}
           {card && (
             <div className="mt-4 px-4">
-              <StageChecks rfpId={act.rfpId} {...card} confirm={confirmChecks} />
+              <StageChecks rfpId={act.rfpId} {...card} confirm={confirmChecks} setMethod={setMethodAction} />
             </div>
           )}
         </DetailScroll>
