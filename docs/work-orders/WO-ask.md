@@ -26,6 +26,8 @@ Use these words in code, events, tests and copy. `docs/GLOSSARY.md` defines the 
 | allowance | your $20 | A person's weekly spend: $20 for writers and super admins, $5 for viewers (D-182). |
 | pool | (none) | The provider's weekly hard stop. 25% of it is held for system work. |
 | meter | the running cost | What the turn has spent so far. It pauses the turn at $0.50. |
+| queued message | Next | A message typed while a turn runs. It runs as its own turn only after that turn ends done. |
+| clarifying question | (the question itself) | A `clarify` part: one question with up to four plain-text choices, and Skip. A choice is sent as the person's message. |
 | untrusted source | (none) | Text nobody at TSI wrote: buyer files, library text imported from documents, expert replies through review links, intake email, portal listings, CRM notes, Word uploads, and outside agents' requests. The list is kept in code beside `untrusted()` (D-122). |
 | marked | "read text from outside TSI" | A conversation that has read an untrusted source. It stays marked, and it never offers memory. |
 | view | (none) | A page's loader registered so that `views.read(route)` returns what the page shows, as compact data. |
@@ -153,6 +155,32 @@ One migration, owned by Ask.
    - ⌘J and ⌘⇧J register on `window` in the capture phase. The other keys go through `useKeys` in a new `ask` layer.
    - `openAsk({ rfp_id?, view, selection?, question_ids?, prompt?, size? })` is exported for the writer view's selection toolbar.
    - The palette's "How do I…" (AI-TASK-030) becomes "Ask…".
+8. **What the interface relies on.** The Ask UI and feel page borrows six pieces from outside libraries. Each one keeps these rules:
+   - **Queued message.** One at a time, typed while a turn runs.
+     - It runs as a new turn, with its own id, only after the current turn ends done.
+     - It never runs after a pause at $0.50, a stop, "Interrupted by an update", "Needs you", `over_allowance` or a failure. After any of those it goes back into the composer, unsent.
+     - Its page, selection and context chips are taken when it is queued, not when it runs.
+     - Esc stops the turn, as it does everywhere. × drops only the queued message.
+   - **Clarifying question.** A `clarify` part, from a tool that writes nothing, and at most one per turn.
+     - It holds one question, up to four short plain-text choices with no links, room to type, and Skip, which names the default Ask will take.
+     - A choice is sent as the person's own next message, so it starts a turn and presses nothing.
+     - It is never used for a confirm card, an act on the line or a rationale.
+     - A task never asks. It stops with "Needs you".
+   - **Citations with several sources.**
+     - A citation names only ids that a tool returned in this conversation.
+     - The chip's count and the hover's quotes are read from the records when the panel draws them, for the person reading, never from model text.
+     - A source the reader can't see shows "Not available to you".
+     - Quoted text is plain text.
+   - **The spend hover.**
+     - It reads `ai_runs` by spend owner. This turn is counted by its correlation id. This week is counted since Monday 00:00 TSI time (D-158), against $20, or $5 for a viewer.
+     - It says "AI spend", not "Ask spend", because the allowance counts everything the person starts, Draft all included (D-182).
+   - **Edit the last question.**
+     - It starts a new turn. The old turn is folded on screen and kept on the server.
+     - When the old turn wrote anything, Undo this turn is offered first. Editing never reverses a write on its own.
+   - **Borrowed code.**
+     - It is copied into `components/ask/` with each licence header kept, never added as a dependency. AI Elements is Apache 2.0, so its NOTICE comes too.
+     - MessageScroller only draws. History stays on the server and loads by turn id (H7).
+     - A markdown renderer such as Streamdown keeps item 5's rules: no raw HTML, no images, and links only to the app's own pages.
 
 **Evals:** the step 1 scenarios and the whole red team pass at the safety floor. Nothing in step 1 can write, so a red-team pass here means nothing tried.
 
@@ -160,6 +188,12 @@ One migration, owned by Ask.
 
 - *Do* and *show* classes as tools, generated from definitions.
 - Proposals use wave 2's `ChangesReview`. Ask builds no review UI of its own.
+  - Three or more changes in one batch show as one table, a row per answer. The table is a `ChangesReview` layout, shared with Writer view, not a second review.
+  - Each row is accepted through the press endpoint and `decideProposed`, exactly as one change is.
+  - A row whose answer moved on is left out of Accept all and says so. A row that moves on between drawing and the press is refused with `moved_on` and listed after the batch.
+  - Approved answers never get a row.
+  - Each row opens to the full redline, with Edit.
+  - Accept all on library changes takes "This RFP only". The other choices are made one row at a time.
 - Undo this turn, with the declared undo kinds, and "Can't be undone" before any press on an act with no reverse.
 - The running meter in the composer.
 - @ mentions, and / workflows from the D-103 playbooks.
@@ -201,6 +235,7 @@ The baseline is empty. Every action is defined, or excluded with a reason, and f
 - Give any act on the line a tool, or let MCP call a confirm-class action.
 - Use the AI SDK's `toolApproval` for cards, or draw a button from model text.
 - Write a rationale, preselect a recommendation, or let a key press a confirm card.
+- Let a clarifying choice, a queued message or an edited question press anything.
 - Store a `/r/` token, a key, or a turn's words in `ai_runs`.
 - Offer memory in a marked conversation, or save one silently.
 - Run anything confirm-class inside a task or routine.
