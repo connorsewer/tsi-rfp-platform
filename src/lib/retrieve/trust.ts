@@ -1,7 +1,8 @@
 import { and, eq, inArray, notExists } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { content_items, verification_ledger, workflow_events } from "@/lib/domain/schema";
+import { content_items, verification_ledger } from "@/lib/domain/schema";
 import { APPROVED_TRUST } from "@/lib/domain/trust-sets";
+import { recordEvent } from "@/lib/domain/events";
 
 export { APPROVED_TRUST };
 
@@ -20,20 +21,18 @@ export function demoteToReview(db: Db, input: { content_item_id: string; actor_i
       .returning()
       .get();
     tx.update(content_items).set({ trust_status: "review_needed" }).where(eq(content_items.content_item_id, item.content_item_id)).run();
-    tx.insert(workflow_events)
-      .values({
-        correlation_id: input.correlation_id,
-        event_type: "content.trust_status_changed",
-        previous_state: item.trust_status,
-        new_state: "review_needed",
-        actor_type: "system",
-        actor_id: input.actor_id,
-        reason: input.note,
-        related_object_type: "content_item",
-        related_object_id: item.content_item_id,
-        metadata: { ledger_id: ledger.ledger_id },
-      })
-      .run();
+    recordEvent(tx, {
+      correlation_id: input.correlation_id,
+      event_type: "content.trust_status_changed",
+      previous_state: item.trust_status,
+      new_state: "review_needed",
+      actor_type: "system",
+      actor_id: input.actor_id,
+      reason: input.note,
+      related_object_type: "content_item",
+      related_object_id: item.content_item_id,
+      metadata: { ledger_id: ledger.ledger_id },
+    });
     return true;
   });
 }

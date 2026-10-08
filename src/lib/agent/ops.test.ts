@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
-import { content_items, practice_rfps, requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { content_items, practice_rfps, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { openReadOnly } from "./open";
 import { untrusted } from "./ops";
 import { OPS, localAgent, opsFor, runOp } from "./registry";
 import { AgentCapError, ensureAgentBudget } from "./spend";
+import { recordEvent } from "@/lib/domain/events";
 
 const noGateway = {} as AiGateway;
 
@@ -49,7 +50,7 @@ describe("agent ops", () => {
     db.insert(practice_rfps).values({ rfp_id: rfp.rfp_id, actor_id: "nikki.parker" }).run();
     const req = db.insert(requirements).values({ rfp_id: rfp.rfp_id, ordinal: 0, requirement_text: "Describe your hours.", normalized_requirement: "describe your hours.", category: "service" }).returning().get();
     const answer = db.insert(response_items).values({ rfp_id: rfp.rfp_id, requirement_id: req.requirement_id, response_text: "Eight to eight.", status: "drafted" }).returning().get();
-    for (const id of [real.rfp_id, rfp.rfp_id]) db.insert(workflow_events).values({ correlation_id: id, rfp_id: id, event_type: "rfp.created", actor_type: "user", actor_id: "nikki.parker" }).run();
+    for (const id of [real.rfp_id, rfp.rfp_id]) recordEvent(db, { correlation_id: id, rfp_id: id, event_type: "rfp.created", actor_type: "user", actor_id: "nikki.parker" });
     const ctx = { db, gateway: noGateway, agent: localAgent({ write: true, env: {} }) };
 
     expect(((await runOp(ctx, "list_rfps", {})) as Array<{ rfp_id: string }>).map((r) => r.rfp_id)).toEqual([real.rfp_id]);

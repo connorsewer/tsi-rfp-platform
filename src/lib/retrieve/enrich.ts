@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { and, desc, eq, isNotNull, notInArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { LINE_OF_BUSINESS } from "@/lib/domain/enums";
-import { ai_runs, content_items, domain_owners, workflow_events } from "@/lib/domain/schema";
+import { ai_runs, content_items, domain_owners } from "@/lib/domain/schema";
 import type { AiGateway, AiRunResult, JudgeFeature, JudgeQuestion, JudgeResult } from "@/lib/ai-gateway/contracts";
 import { readChoice, readNoul } from "@/lib/ai-gateway/judge-read";
 import { policy } from "@/config/policy";
@@ -16,6 +16,7 @@ import { DOC_TYPES, DOC_TYPE_LABELS } from "./import/document-classify";
 import { contentHash } from "./import";
 import { plainText } from "@/lib/text/rich";
 import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * The library tagging pass (D-020). Per item, one TypeSafe Jev judge call proposes a topic, a
@@ -385,14 +386,12 @@ export async function enrichLibrary(db: Db, deps: EnrichDeps, opts: EnrichOption
   await Promise.all(Array.from({ length: Math.max(1, opts.concurrency ?? 8) }, worker));
   report.spend_usd = await runSpend(db, correlation_id);
 
-  db.insert(workflow_events)
-    .values({
-      correlation_id,
-      event_type: "content.import_completed",
-      actor_type: "system",
-      actor_id: "retrieve.enrichLibrary",
-      metadata: { source: "enrichment", ...report, failed: report.failed.length },
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id,
+    event_type: "content.import_completed",
+    actor_type: "system",
+    actor_id: "retrieve.enrichLibrary",
+    metadata: { source: "enrichment", ...report, failed: report.failed.length },
+  });
   return report;
 }

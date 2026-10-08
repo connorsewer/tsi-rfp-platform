@@ -2,7 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { diffWords } from "diff";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { content_items, jobs, people, requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { content_items, jobs, people, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import type { DiffPart } from "@/lib/export/changes-view";
 import { citedOrder, stripMarkers } from "@/lib/export/word-tags";
 import { countGrouped } from "@/lib/format/count";
@@ -11,6 +11,7 @@ import { RETIRED_TRUST } from "./cleanup";
 import { editContentItem } from "./edit";
 import { decidedIds, issuerNamedIn } from "./inbox";
 import { notPractice } from "@/lib/tour/practice-scope";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * AI plan 4.3: learn from edits, as proposals only. When people keep making the same change to
@@ -388,19 +389,17 @@ export function decideEditProposal(
   const summary = proposalSummary(p).replace(/^C/, "c");
 
   if (input.decision.as === "dismiss") {
-    db.insert(workflow_events)
-      .values({
-        correlation_id: `library-edit-proposal-${p.id.slice(CANDIDATE_PREFIX.length)}`,
-        rfp_id: null,
-        event_type: "content.candidate_dismissed",
-        actor_type: "user",
-        actor_id: input.actor_id,
-        reason: input.decision.note?.trim() || null,
-        related_object_type: "content_item",
-        related_object_id: p.content_item_id,
-        metadata: { candidate: p.id, kind: "edit_group", from: p.from, to: p.to, answers: p.answers, rfps: p.rfps },
-      })
-      .run();
+    recordEvent(db, {
+      correlation_id: `library-edit-proposal-${p.id.slice(CANDIDATE_PREFIX.length)}`,
+      rfp_id: null,
+      event_type: "content.candidate_dismissed",
+      actor_type: "user",
+      actor_id: input.actor_id,
+      reason: input.decision.note?.trim() || null,
+      related_object_type: "content_item",
+      related_object_id: p.content_item_id,
+      metadata: { candidate: p.id, kind: "edit_group", from: p.from, to: p.to, answers: p.answers, rfps: p.rfps },
+    });
     return { ok: true, message: "Rejected. The entry is unchanged." };
   }
 

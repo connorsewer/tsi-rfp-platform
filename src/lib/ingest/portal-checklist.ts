@@ -1,10 +1,11 @@
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { portal_checklists, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { portal_checklists, rfp_opportunities } from "@/lib/domain/schema";
 import { SUBMISSION_METHOD, type PACKAGE_COMPLETENESS_STATE } from "@/lib/domain/enums";
 import type { SubmissionMethod } from "@/lib/extract/submission-method";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { BOOL_CHECKS, latestChecklist, portalExpected, type BoolCheck, type StageCheckKey } from "./stage-checks";
+import { recordEvent } from "@/lib/domain/events";
 
 type PackageCompletenessState = (typeof PACKAGE_COMPLETENESS_STATE)[number];
 
@@ -74,19 +75,17 @@ export async function attestPackage(
   let methods = rfpRow.submission_method;
   if (corrected && corrected.length > 0 && [...corrected].sort().join() !== [...methods].sort().join()) {
     db.update(rfp_opportunities).set({ submission_method: corrected, updated_at: now }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
-    db.insert(workflow_events)
-      .values({
-        correlation_id: opts.correlation_id,
-        rfp_id,
-        event_type: "rfp.details_edited",
-        actor_type: "user",
-        actor_id: attested_by,
-        reason: "Submission method corrected at the Triage checks.",
-        related_object_type: "rfp_opportunity",
-        related_object_id: rfp_id,
-        metadata: { before: { submission_method: methods }, after: { submission_method: corrected } },
-      })
-      .run();
+    recordEvent(db, {
+      correlation_id: opts.correlation_id,
+      rfp_id,
+      event_type: "rfp.details_edited",
+      actor_type: "user",
+      actor_id: attested_by,
+      reason: "Submission method corrected at the Triage checks.",
+      related_object_type: "rfp_opportunity",
+      related_object_id: rfp_id,
+      metadata: { before: { submission_method: methods }, after: { submission_method: corrected } },
+    });
     methods = corrected;
   }
   const portal = portalExpected(methods);
@@ -112,32 +111,28 @@ export async function attestPackage(
   const notes = Object.fromEntries(
     Object.entries(checklist.notes ?? {}).flatMap(([k, v]) => (v?.trim() && confirmed.includes(k as StageCheckKey) ? [[k, v.trim().slice(0, 300)]] : [])),
   );
-  db.insert(workflow_events)
-    .values({
-      correlation_id: opts.correlation_id,
-      rfp_id,
-      event_type: "portal_checklist.attested",
-      actor_type: "user",
-      actor_id: attested_by,
-      related_object_type: "portal_checklist",
-      related_object_id: row.portal_checklist_id,
-      metadata: { state, stage: "triage", confirmed, notes, not_applicable: portal ? [] : ["portal_named"] },
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id: opts.correlation_id,
+    rfp_id,
+    event_type: "portal_checklist.attested",
+    actor_type: "user",
+    actor_id: attested_by,
+    related_object_type: "portal_checklist",
+    related_object_id: row.portal_checklist_id,
+    metadata: { state, stage: "triage", confirmed, notes, not_applicable: portal ? [] : ["portal_named"] },
+  });
 
   db.update(rfp_opportunities).set({ package_completeness_state: state, updated_at: now }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
-  db.insert(workflow_events)
-    .values({
-      correlation_id: opts.correlation_id,
-      rfp_id,
-      event_type: "package.completeness_changed",
-      actor_type: "system",
-      actor_id: "ingest.attestPackage",
-      previous_state: rfpRow.package_completeness_state,
-      new_state: state,
-      metadata: {},
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id: opts.correlation_id,
+    rfp_id,
+    event_type: "package.completeness_changed",
+    actor_type: "system",
+    actor_id: "ingest.attestPackage",
+    previous_state: rfpRow.package_completeness_state,
+    new_state: state,
+    metadata: {},
+  });
 
   return { portal_checklist_id: row.portal_checklist_id, state };
 }

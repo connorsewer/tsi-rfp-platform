@@ -1,12 +1,13 @@
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { facts_registry, requirement_gates, requirements, workflow_events } from "@/lib/domain/schema";
+import { facts_registry, requirement_gates, requirements } from "@/lib/domain/schema";
 import type { AiGateway, UntrustedText } from "@/lib/ai-gateway/contracts";
 import { GATE_FINAL_DISPOSITION } from "@/lib/domain/enums";
 import { gateAssessorTask } from "@/lib/ai-gateway/tasks/gate-assessor";
 import { policy } from "@/config/policy";
 import { writeSourceReferences } from "./context";
 import { applyGateRead, judgeGates } from "./gate-judge";
+import { recordEvent } from "@/lib/domain/events";
 
 export type GateFinalDisposition = (typeof GATE_FINAL_DISPOSITION)[number];
 
@@ -176,21 +177,19 @@ export function decideGate(db: Db, input: DecideGateInput): DecideGateResult {
     .where(eq(requirement_gates.gate_id, gate.gate_id))
     .run();
 
-  db.insert(workflow_events)
-    .values({
-      correlation_id: input.correlation_id ?? gate.rfp_id,
-      rfp_id: gate.rfp_id,
-      event_type: "requirement_gate.disposition_recorded",
-      actor_type: "user",
-      actor_id: decided_by,
-      related_object_type: "requirement_gate",
-      related_object_id: gate.gate_id,
-      previous_state: gate.final_disposition,
-      new_state: input.final_disposition,
-      reason: input.notes?.trim() || null,
-      metadata: { gate_category: gate.gate_category, system_classification: gate.system_classification },
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id: input.correlation_id ?? gate.rfp_id,
+    rfp_id: gate.rfp_id,
+    event_type: "requirement_gate.disposition_recorded",
+    actor_type: "user",
+    actor_id: decided_by,
+    related_object_type: "requirement_gate",
+    related_object_id: gate.gate_id,
+    previous_state: gate.final_disposition,
+    new_state: input.final_disposition,
+    reason: input.notes?.trim() || null,
+    metadata: { gate_category: gate.gate_category, system_classification: gate.system_classification },
+  });
 
   return { ok: true, previous: gate.final_disposition };
 }

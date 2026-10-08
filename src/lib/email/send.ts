@@ -7,6 +7,7 @@ import { actorName } from "@/lib/shell/people";
 import { firstName } from "@/lib/text/first-name";
 import { mailer, siteUrl, type Env, type Mailer } from "./mailer";
 import { emailOn } from "./setting";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * D-142. The app emails a person the link it just made for them: an expert question, an answer
@@ -104,20 +105,18 @@ export function composeLinkEmail(input: LinkEmail & { url: string; to_name: stri
 }
 
 function record(db: Db, actor: { type: "user" | "system"; id: string }, sent: boolean, input: { kind: LinkKind | "reminder"; person_id: string; review_ids: string[]; rfp_id?: string | null; reminder_of?: string; message?: string }) {
-  db.insert(workflow_events)
-    .values({
-      correlation_id: input.review_ids[0] ?? `email-${crypto.randomUUID()}`,
-      rfp_id: input.rfp_id ?? null,
-      actor_type: actor.type,
-      actor_id: actor.id,
-      event_type: sent ? "email.sent" : "email.failed",
-      new_state: sent ? "sent" : "failed",
-      reason: sent ? null : (input.message ?? null),
-      related_object_type: "person",
-      related_object_id: input.person_id,
-      metadata: { kind: input.kind, review_ids: input.review_ids, ...(input.reminder_of ? { reminder_of: input.reminder_of } : {}) },
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id: input.review_ids[0] ?? `email-${crypto.randomUUID()}`,
+    rfp_id: input.rfp_id ?? null,
+    actor_type: actor.type,
+    actor_id: actor.id,
+    event_type: sent ? "email.sent" : "email.failed",
+    new_state: sent ? "sent" : "failed",
+    reason: sent ? null : (input.message ?? null),
+    related_object_type: "person",
+    related_object_id: input.person_id,
+    metadata: { kind: input.kind, review_ids: input.review_ids, ...(input.reminder_of ? { reminder_of: input.reminder_of } : {}) },
+  });
 }
 
 /** Emails one person the link just made for them, when email is on. Never throws. */

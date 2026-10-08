@@ -15,6 +15,7 @@ import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import type { PortalMatch, PortalNotice, PortalPackage, PortalSource, PortalSourceId } from "./types";
 import { recordBackgroundRun } from "@/lib/shell/background-health";
 import { dayInZone, teamZone, zonedWallToUtc } from "@/lib/time/zone";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * D-143. The portal watch: once a day, read each public portal, keep the notices that match a
@@ -193,17 +194,15 @@ export function applyPortalWatch(db: Db, plan: WatchPlan, actor: { id: string; t
       });
       out.push(row.intake_event_id);
     }
-    db.insert(workflow_events)
-      .values({
-        correlation_id,
-        event_type: "portal_watch.ran",
-        actor_type: actor.type,
-        actor_id: actor.type === "user" ? actor.id : PORTAL_WATCH_ACTOR,
-        event_at: now.toISOString(),
-        reason: `${out.length} added to Intake`,
-        metadata: { since: plan.since, sources: plan.sources, skipped: plan.skipped, added: out },
-      })
-      .run();
+    recordEvent(db, {
+      correlation_id,
+      event_type: "portal_watch.ran",
+      actor_type: actor.type,
+      actor_id: actor.type === "user" ? actor.id : PORTAL_WATCH_ACTOR,
+      event_at: now.toISOString(),
+      reason: `${out.length} added to Intake`,
+      metadata: { since: plan.since, sources: plan.sources, skipped: plan.skipped, added: out },
+    });
     return out;
   });
   return ids;

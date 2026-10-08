@@ -4,6 +4,7 @@ import type { Db } from "@/lib/domain/db";
 import { VERSION_STATUS } from "@/lib/domain/enums";
 import { package_items, workflow_events } from "@/lib/domain/schema";
 import { DOCUMENT_TYPES } from "./document-types";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * Admin-editing gap 6 (audit AE-2). The inventory (AI-TASK-002) types each package file:
@@ -51,24 +52,22 @@ export function correctPackageItem(db: Db, input: CorrectionInput): CorrectionRe
   if (changed.length === 0) return { ok: true, message: "Nothing changed." };
 
   db.update(package_items).set(next).where(eq(package_items.package_item_id, item.package_item_id)).run();
-  db.insert(workflow_events)
-    .values({
-      correlation_id: randomUUID(),
-      rfp_id: input.rfp_id,
-      event_type: "package_item.corrected",
-      actor_type: "user",
-      actor_id: input.actor_id,
-      related_object_type: "package_item",
-      related_object_id: item.package_item_id,
-      metadata: {
-        original_filename: name,
-        changed,
-        before: Object.fromEntries(changed.map((k) => [k, before[k]])),
-        after: Object.fromEntries(changed.map((k) => [k, next[k]])),
-        ai_run_id: item.ai_run_id,
-      },
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id: randomUUID(),
+    rfp_id: input.rfp_id,
+    event_type: "package_item.corrected",
+    actor_type: "user",
+    actor_id: input.actor_id,
+    related_object_type: "package_item",
+    related_object_id: item.package_item_id,
+    metadata: {
+      original_filename: name,
+      changed,
+      before: Object.fromEntries(changed.map((k) => [k, before[k]])),
+      after: Object.fromEntries(changed.map((k) => [k, next[k]])),
+      ai_run_id: item.ai_run_id,
+    },
+  });
   return { ok: true, message: `${name} corrected.` };
 }
 

@@ -1,11 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { fact_stewardship, facts_registry, people, workflow_events } from "@/lib/domain/schema";
+import { fact_stewardship, facts_registry, people } from "@/lib/domain/schema";
 import { extractNumbers, type FactRow } from "@/lib/governance/numbers";
 import { fanOutFactChanges } from "@/lib/library/fact-links";
 import { factEdits } from "./edits";
 import { APP_SOURCE, DEFAULT_REVIEW_DAYS } from "./terms";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * D-101. Every registry fact has a person who keeps it true and a date they last said it still
@@ -86,9 +87,7 @@ export function stewardCounts(db: Db, now = Date.now()): StewardCounts {
 }
 
 function event(db: Db, event_type: "fact.added" | "fact.value_changed" | "fact.confirmed" | "fact.owner_set", actor_id: string, fact_id: string, metadata: Record<string, unknown>, reason?: string) {
-  db.insert(workflow_events)
-    .values({ correlation_id: randomUUID(), event_type, actor_type: "user", actor_id, related_object_type: "fact", related_object_id: fact_id, metadata, reason })
-    .run();
+  recordEvent(db, { correlation_id: randomUUID(), event_type, actor_type: "user", actor_id, related_object_type: "fact", related_object_id: fact_id, metadata, reason });
 }
 
 const factRow = (db: Db, fact_id: string) => db.select().from(facts_registry).where(eq(facts_registry.fact_id, fact_id)).get();

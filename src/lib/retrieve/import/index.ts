@@ -3,7 +3,7 @@ import { contentHash } from "@/lib/text/hash";
 import type { Db } from "@/lib/domain/db";
 import { LINE_OF_BUSINESS, type LineOfBusiness } from "@/lib/domain/enums";
 import { and, eq, isNull } from "drizzle-orm";
-import { domain_owners, facts_registry, people, workflow_events } from "@/lib/domain/schema";
+import { domain_owners, facts_registry, people } from "@/lib/domain/schema";
 import { ensureFts, indexContentItem, metadataTagText, rawClient, tagText } from "../fts";
 import { APPROVED_TRUST, demoteToReview } from "../trust";
 import { existsSync } from "node:fs";
@@ -21,6 +21,7 @@ import { domainTagsFor, splitCollections } from "../domains";
 import { fanOutFactChanges } from "@/lib/library/fact-links";
 import { reapplyLibraryDeletes } from "@/lib/library/delete";
 import { libraryHealth, type LibraryHealth } from "../health";
+import { recordEvent } from "@/lib/domain/events";
 
 export { CONTENT_DOMAIN_KEYWORDS, domainTagsFor } from "../domains";
 
@@ -671,15 +672,13 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
 
   // Audit R2: the derived copies checked against the entries, recorded with the import.
   counts.health = libraryHealth(db);
-  db.insert(workflow_events)
-    .values({
-      correlation_id,
-      event_type: "content.import_completed",
-      actor_type: "system",
-      actor_id: "retrieve.importAll",
-      metadata: counts as unknown as Record<string, unknown>,
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id,
+    event_type: "content.import_completed",
+    actor_type: "system",
+    actor_id: "retrieve.importAll",
+    metadata: counts as unknown as Record<string, unknown>,
+  });
   say("import complete");
   return counts;
 }

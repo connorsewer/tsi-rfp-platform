@@ -2,13 +2,14 @@ import { randomUUID } from "node:crypto";
 import { and, desc, eq, inArray, isNotNull, ne, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { Entity, LineOfBusiness } from "@/lib/domain/enums";
-import { content_item_versions, content_items, outcome_records, response_items, rfp_opportunities, shipped_answers, workflow_events, zoho_rfp_records } from "@/lib/domain/schema";
+import { content_item_versions, content_items, outcome_records, response_items, rfp_opportunities, shipped_answers, zoho_rfp_records } from "@/lib/domain/schema";
 import { isRetired } from "@/lib/domain/trust-sets";
 import { states, WENT_OUT_STATES } from "@/lib/rfp/lifecycle";
 import { sha256Hex } from "@/lib/text/hash";
 import { plainText } from "@/lib/text/rich";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { clientKey } from "@/lib/write/last-time";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * D-152. What TSI sent, and what it says about the Library (library-intake/standard.md, KB plan
@@ -276,9 +277,7 @@ export function importShipped(db: Db, pieces: readonly ShippedPiece[], actor_id 
     report.bids = bidRfp.size;
     report.bids_matched = [...bidRfp.values()].filter(Boolean).length;
     report.entries_with_newer = newer.size;
-    tx.insert(workflow_events)
-      .values({ correlation_id: randomUUID(), event_type: "content.shipped_imported", actor_type: "system", actor_id, metadata: { ...report } })
-      .run();
+    recordEvent(tx, { correlation_id: randomUUID(), event_type: "content.shipped_imported", actor_type: "system", actor_id, metadata: { ...report } });
   });
   return report;
 }

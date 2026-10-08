@@ -2,7 +2,6 @@ import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import type { Db } from "@/lib/domain/db";
-import { workflow_events } from "@/lib/domain/schema";
 import { extractPdfText } from "@/lib/ingest/text/pdf";
 import { extractDocxText } from "@/lib/ingest/text/docx";
 import { extractXlsxText } from "@/lib/ingest/text/xlsx";
@@ -11,6 +10,7 @@ import { domainTagsFor } from "../domains";
 import { ensureFts, rawClient } from "../fts";
 import { DOC_TYPE_LABELS, classifyDocument, extensionOf, topicsForDocType, versionDate, type DocumentFacts } from "./document-classify";
 import { importSmeRoster, statements, writeRow } from "./index";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * The document shelf: every file in a synced SharePoint folder (Joana's cleanup of the N drive)
@@ -329,27 +329,25 @@ export async function importDocuments(db: Db, opts: DocumentImportOptions): Prom
   // Files added in the app were never in the folder, so they aren't missing from it.
   report.missing = all.filter((r) => !seenIds.has(r.content_item_id) && !r.origin_ref?.startsWith("uploaded/")).map((r) => r.origin_ref);
 
-  db.insert(workflow_events)
-    .values({
-      correlation_id,
-      event_type: "content.import_completed",
-      actor_type: "system",
-      actor_id: "retrieve.importDocuments",
-      metadata: {
-        source: DOCUMENT_ORIGIN,
-        files_seen: report.files_seen,
-        added: report.added,
-        updated: report.updated,
-        by_shelf: report.by_shelf,
-        archived: report.archived,
-        expired: report.expired.length,
-        superseded: report.superseded.length,
-        no_text: report.no_text.length,
-        unreadable: report.unreadable.length,
-        missing: report.missing.length,
-      },
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id,
+    event_type: "content.import_completed",
+    actor_type: "system",
+    actor_id: "retrieve.importDocuments",
+    metadata: {
+      source: DOCUMENT_ORIGIN,
+      files_seen: report.files_seen,
+      added: report.added,
+      updated: report.updated,
+      by_shelf: report.by_shelf,
+      archived: report.archived,
+      expired: report.expired.length,
+      superseded: report.superseded.length,
+      no_text: report.no_text.length,
+      unreadable: report.unreadable.length,
+      missing: report.missing.length,
+    },
+  });
   say("documents: done");
   return report;
 }

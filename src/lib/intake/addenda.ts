@@ -8,6 +8,7 @@ import { intakeDetail, reviewIntake, stagedText, type IntakeEventRow } from "./i
 import { notPractice } from "@/lib/tour/practice-scope";
 import { policy } from "@/config/policy";
 import type { NoticeKind, TriageRead } from "./triage-judge";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * Audit I-02. An addendum, amendment or Q&A sheet for an RFP already on file is not a new
@@ -190,21 +191,19 @@ export async function addIntakeToRfp(db: Db, input: AddIntakeToRfpInput): Promis
 
   const now = new Date().toISOString();
   db.update(intake_events).set({ state: "added_to_rfp", converted_rfp_id: rfp.rfp_id, updated_at: now }).where(eq(intake_events.intake_event_id, input.intake_event_id)).run();
-  db.insert(workflow_events)
-    .values({
-      correlation_id,
-      intake_event_id: input.intake_event_id,
-      rfp_id: rfp.rfp_id,
-      event_type: "intake_event.added_to_rfp",
-      previous_state: row.state,
-      new_state: "added_to_rfp",
-      actor_type: "user",
-      actor_id: input.added_by,
-      reason: `Added to ${rfp.rfp_name}.`,
-      related_object_type: "rfp_opportunity",
-      related_object_id: rfp.rfp_id,
-      metadata: { package_item_ids: added?.added.map((a) => a.package_item_id) ?? [] },
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id,
+    intake_event_id: input.intake_event_id,
+    rfp_id: rfp.rfp_id,
+    event_type: "intake_event.added_to_rfp",
+    previous_state: row.state,
+    new_state: "added_to_rfp",
+    actor_type: "user",
+    actor_id: input.added_by,
+    reason: `Added to ${rfp.rfp_name}.`,
+    related_object_type: "rfp_opportunity",
+    related_object_id: rfp.rfp_id,
+    metadata: { package_item_ids: added?.added.map((a) => a.package_item_id) ?? [] },
+  });
   return { rfp_id: rfp.rfp_id, files: added?.added.length ?? 0 };
 }

@@ -4,6 +4,7 @@ import { workflow_events, rfp_opportunities } from "./schema";
 import { TASK_OUTPUT_SCHEMAS } from "@/lib/ai-gateway/task-schemas";
 import { ProvenanceEnvelopeSchema } from "@/lib/ai-gateway/contracts";
 import { policyEntries } from "@/config/policy";
+import { recordEvents } from "@/lib/domain/events";
 
 describe("shared contracts", () => {
   it("migrates an in-memory db and appends ordered workflow events", () => {
@@ -13,12 +14,10 @@ describe("shared contracts", () => {
       .values({ rfp_name: "Saskatchewan RFP 26-26", issuer_name: "SGI", line_of_business: "TSI_CANADA" })
       .returning()
       .get();
-    db.insert(workflow_events)
-      .values([
-        { correlation_id: "c1", rfp_id: rfp.rfp_id, event_type: "rfp.created", actor_type: "system", actor_id: "test" },
-        { correlation_id: "c1", rfp_id: rfp.rfp_id, event_type: "rfp.state_changed", actor_type: "user", actor_id: "nikki" },
-      ])
-      .run();
+    recordEvents(db, [
+      { correlation_id: "c1", rfp_id: rfp.rfp_id, event_type: "rfp.created", actor_type: "system", actor_id: "test" },
+      { correlation_id: "c1", rfp_id: rfp.rfp_id, event_type: "rfp.state_changed", actor_type: "user", actor_id: "nikki" },
+    ]);
     const rows = db.select().from(workflow_events).all();
     expect(rows.map((r) => r.sequence)).toEqual([1, 2]);
     expect(rows[0].event_id).toMatch(/^[0-9a-f-]{36}$/);

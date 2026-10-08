@@ -10,6 +10,7 @@ import {
   workflow_events,
 } from "@/lib/domain/schema";
 import * as E from "@/lib/domain/enums";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * Shared plumbing for the decide module: read the RFP, guard its state, move it,
@@ -53,21 +54,19 @@ export interface EmitInput {
 
 /** Append-only (AGENTS.md rule 7). Nothing in this module updates or deletes one. */
 export function emit(db: Db, input: EmitInput): void {
-  db.insert(workflow_events)
-    .values({
-      correlation_id: input.correlation_id,
-      rfp_id: input.rfp_id,
-      event_type: input.event_type,
-      previous_state: input.previous_state ?? null,
-      new_state: input.new_state ?? null,
-      actor_type: input.actor_type ?? "system",
-      actor_id: input.actor_id,
-      reason: input.reason ?? null,
-      related_object_type: input.related_object_type ?? null,
-      related_object_id: input.related_object_id ?? null,
-      metadata: input.metadata ?? {},
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id: input.correlation_id,
+    rfp_id: input.rfp_id,
+    event_type: input.event_type,
+    previous_state: input.previous_state ?? null,
+    new_state: input.new_state ?? null,
+    actor_type: input.actor_type ?? "system",
+    actor_id: input.actor_id,
+    reason: input.reason ?? null,
+    related_object_type: input.related_object_type ?? null,
+    related_object_id: input.related_object_id ?? null,
+    metadata: input.metadata ?? {},
+  });
 }
 
 export interface TransitionInput {

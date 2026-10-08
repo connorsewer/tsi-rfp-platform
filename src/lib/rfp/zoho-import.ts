@@ -2,7 +2,7 @@ import ExcelJS from "exceljs";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { Entity, LineOfBusiness, RfpLifecycleState, RfxType } from "@/lib/domain/enums";
-import { bid_decisions, outcome_records, people, rfp_opportunities, workflow_events, zoho_rfp_records } from "@/lib/domain/schema";
+import { bid_decisions, outcome_records, people, rfp_opportunities, zoho_rfp_records } from "@/lib/domain/schema";
 import { cellText } from "@/lib/ingest/text/xlsx";
 import { validZone } from "@/lib/time/zone";
 import { readRfxType } from "./rfx-type";
@@ -12,6 +12,7 @@ import { notPractice } from "@/lib/tour/practice-scope";
 import { txDb } from "@/lib/domain/tx";
 import { sameBidScore, matchDecisions, suggestedPairs } from "@/lib/crm/match";
 import { linkDisagreements } from "@/lib/crm/write-back";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * Settings › CRM, the Zoho side (D-135). The app says "CRM" everywhere a person reads it; this
@@ -388,17 +389,15 @@ export function blanksFrom(current: RfpRow, fields: Partial<Record<keyof RfpRow,
  * the CRM's (an extension typed into the CRM would otherwise lose to the app's older date).
  */
 export function recordCrmLink(db: Db, rfp: RfpRow, zoho_record_id: string, cells: Record<string, string>, actor_id: string, actor_type: "user" | "integration") {
-  db.insert(workflow_events)
-    .values({
-      correlation_id: rfp.rfp_id,
-      rfp_id: rfp.rfp_id,
-      event_type: "crm.record_linked",
-      actor_type,
-      actor_id,
-      reason: "Tied to its CRM record",
-      metadata: { zoho_record_id, disagreed: linkDisagreements(rfp, cells) },
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id: rfp.rfp_id,
+    rfp_id: rfp.rfp_id,
+    event_type: "crm.record_linked",
+    actor_type,
+    actor_id,
+    reason: "Tied to its CRM record",
+    metadata: { zoho_record_id, disagreed: linkDisagreements(rfp, cells) },
+  });
 }
 
 /** Words too common in buyer names to tie two records together. */
@@ -612,24 +611,22 @@ export function applyZohoImport(
     for (const row of plan.rows) {
       if (row.maybe_same?.ask && row.record) {
         const r = row.record;
-        tx.insert(workflow_events)
-          .values({
-            correlation_id: row.maybe_same.rfp_id,
-            rfp_id: row.maybe_same.rfp_id,
-            event_type: "crm.match_suggested",
-            actor_type: opts.actor_type ?? "user",
-            actor_id,
-            reason: `The CRM record "${r.rfp_name}" looks like this RFP`,
-            metadata: {
-              zoho_record_id: r.record_id,
-              crm_name: r.rfp_name,
-              crm_issuer: r.issuer_name,
-              crm_due: r.submission_deadline,
-              crm_number: r.zoho_number,
-              copy_rfp_id: row.maybe_same.copy_rfp_id,
-            },
-          })
-          .run();
+        recordEvent(tx, {
+          correlation_id: row.maybe_same.rfp_id,
+          rfp_id: row.maybe_same.rfp_id,
+          event_type: "crm.match_suggested",
+          actor_type: opts.actor_type ?? "user",
+          actor_id,
+          reason: `The CRM record "${r.rfp_name}" looks like this RFP`,
+          metadata: {
+            zoho_record_id: r.record_id,
+            crm_name: r.rfp_name,
+            crm_issuer: r.issuer_name,
+            crm_due: r.submission_deadline,
+            crm_number: r.zoho_number,
+            copy_rfp_id: row.maybe_same.copy_rfp_id,
+          },
+        });
       }
       if ((row.action !== "new" && row.action !== "update") || !row.record || !row.placement) continue;
       const r = row.record;
@@ -665,19 +662,17 @@ export function applyZohoImport(
         if (row.duplicate_rfp_id) closeDuplicate(txDb(tx), row.duplicate_rfp_id, rfp_id, actor_id, at, opts.actor_type ?? "user");
         tx.update(rfp_opportunities).set(patch).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
         if (row.moves_forward) {
-          tx.insert(workflow_events)
-            .values({
-              correlation_id: rfp_id,
-              rfp_id,
-              event_type: "rfp.state_changed",
-              actor_type: opts.actor_type ?? "user",
-              actor_id,
-              previous_state: current.lifecycle_state,
-              new_state: p.lifecycle_state,
-              reason: `The CRM says ${row.crm_status}`,
-              metadata: { via: "zoho_import", zoho_record_id: r.record_id },
-            })
-            .run();
+          recordEvent(tx, {
+            correlation_id: rfp_id,
+            rfp_id,
+            event_type: "rfp.state_changed",
+            actor_type: opts.actor_type ?? "user",
+            actor_id,
+            previous_state: current.lifecycle_state,
+            new_state: p.lifecycle_state,
+            reason: `The CRM says ${row.crm_status}`,
+            metadata: { via: "zoho_import", zoho_record_id: r.record_id },
+          });
         }
         updated++;
       }
@@ -707,16 +702,14 @@ export function applyZohoImport(
 
     const result = { created, updated, unchanged: plan.counts.unchanged, skipped: plan.counts.skip, people_added };
     // One event for the run: 196 rows of "imported" would bury the activity feed.
-    tx.insert(workflow_events)
-      .values({
-        correlation_id: `zoho-import-${at}`,
-        rfp_id: null,
-        event_type: "zoho.rfps_imported",
-        actor_type: opts.actor_type ?? "user",
-        actor_id,
-        metadata: { ...result, rows: rows.length, source: opts.source ?? "export" },
-      })
-      .run();
+    recordEvent(tx, {
+      correlation_id: `zoho-import-${at}`,
+      rfp_id: null,
+      event_type: "zoho.rfps_imported",
+      actor_type: opts.actor_type ?? "user",
+      actor_id,
+      metadata: { ...result, rows: rows.length, source: opts.source ?? "export" },
+    });
     return result;
   });
 }
@@ -734,19 +727,17 @@ function closeDuplicate(db: Db, dup_id: string, kept_id: string, actor_id: strin
     .set({ lifecycle_state: "cancelled_closed", zoho_rfp_record_id: null, next_action: null, blocker: null, updated_at: at })
     .where(eq(rfp_opportunities.rfp_id, dup_id))
     .run();
-  db.insert(workflow_events)
-    .values({
-      correlation_id: dup_id,
-      rfp_id: dup_id,
-      event_type: "rfp.state_changed",
-      actor_type,
-      actor_id,
-      previous_state: dup.lifecycle_state,
-      new_state: "cancelled_closed",
-      reason: "It's a duplicate: the CRM record belongs to the RFP worked in the app",
-      metadata: { via: "zoho_import", close_reason: "duplicate", duplicate_of: kept_id },
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id: dup_id,
+    rfp_id: dup_id,
+    event_type: "rfp.state_changed",
+    actor_type,
+    actor_id,
+    previous_state: dup.lifecycle_state,
+    new_state: "cancelled_closed",
+    reason: "It's a duplicate: the CRM record belongs to the RFP worked in the app",
+    metadata: { via: "zoho_import", close_reason: "duplicate", duplicate_of: kept_id },
+  });
 }
 
 /**

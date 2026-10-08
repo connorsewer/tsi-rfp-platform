@@ -1,10 +1,11 @@
 import { and, eq, inArray } from "drizzle-orm";
 import { createHmac, randomBytes } from "node:crypto";
 import type { Db } from "@/lib/domain/db";
-import { content_items, people, review_requests, workflow_events } from "@/lib/domain/schema";
+import { content_items, people, review_requests } from "@/lib/domain/schema";
 import { createReviewRequest, hashToken, resolveReviewLink, reviewPath, type LinkState, type ReviewRequestRow } from "@/lib/review/review-links";
 import { REVIEW_LINK_MAX } from "./bulk-choices";
 import { nextRecheckAfter, rechecksDue, type RecheckItem } from "./review-cadence";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * D-029. Recheck packets. Instead of the library holder rechecking every answer that comes
@@ -173,19 +174,17 @@ export function afterRecheckReview(db: Db, request: ReviewRequestRow, now: Date 
     .set({ next_review_due_at: next, ...(request.action === "approve_accurate" ? { last_reviewed_at: now.toISOString() } : {}) })
     .where(eq(content_items.content_item_id, item.content_item_id))
     .run();
-  db.insert(workflow_events)
-    .values({
-      correlation_id: request.review_id,
-      rfp_id: null,
-      event_type: "content.rechecked",
-      actor_type: "user",
-      actor_id: request.reviewer_person_id,
-      previous_state: item.next_review_due_at,
-      new_state: next,
-      reason: "Rechecked through a review link",
-      related_object_type: "content_item",
-      related_object_id: item.content_item_id,
-      metadata: { review_id: request.review_id, via: "review_link", action: request.action },
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id: request.review_id,
+    rfp_id: null,
+    event_type: "content.rechecked",
+    actor_type: "user",
+    actor_id: request.reviewer_person_id,
+    previous_state: item.next_review_due_at,
+    new_state: next,
+    reason: "Rechecked through a review link",
+    related_object_type: "content_item",
+    related_object_id: item.content_item_id,
+    metadata: { review_id: request.review_id, via: "review_link", action: request.action },
+  });
 }

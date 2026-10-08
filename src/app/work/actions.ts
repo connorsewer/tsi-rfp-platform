@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
 import { LINE_OF_BUSINESS, type LineOfBusiness } from "@/lib/domain/enums";
 import { eq } from "drizzle-orm";
-import { rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { rfp_opportunities } from "@/lib/domain/schema";
 import { DEMO_ACTOR_TYPE } from "@/lib/shell/actor";
 import { acting, superAdmin, writer } from "@/lib/shell/me";
 import { entityForLine, isEntity } from "@/lib/rfp/entity";
@@ -14,6 +14,7 @@ import { settlePastDeadline } from "@/lib/rfp/past-deadline";
 import { updateRfpDetails } from "@/lib/rfp/details";
 import { cleanLine } from "@/lib/shell/clean-text";
 import { instantOrNull } from "@/lib/time/zone";
+import { recordEvent } from "@/lib/domain/events";
 
 export interface CreateRfpResult {
   ok: boolean;
@@ -47,7 +48,7 @@ export async function createRfp(formData: FormData): Promise<CreateRfpResult> {
     submission_timezone: timezone || null,
     next_action: "Acquire the package",
   });
-  await db.insert(workflow_events).values({
+  recordEvent(db, {
     event_id: crypto.randomUUID(),
     correlation_id: rfp_id,
     rfp_id,
@@ -111,7 +112,7 @@ export async function assignOwner(formData: FormData): Promise<AssignOwnerResult
     })
     .where(eq(rfp_opportunities.rfp_id, rfp_id));
 
-  await db.insert(workflow_events).values({
+  recordEvent(db, {
     event_id: crypto.randomUUID(),
     correlation_id: rfp_id,
     rfp_id,

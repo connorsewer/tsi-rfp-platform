@@ -1,7 +1,8 @@
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { content_items, people, workflow_events } from "@/lib/domain/schema";
+import { content_items, people } from "@/lib/domain/schema";
 import { isRetired } from "@/lib/domain/trust-sets";
+import { recordEvent } from "@/lib/domain/events";
 
 export type AssignOwnerResult = { ok: true; owner_id: string | null } | { ok: false; message: string };
 
@@ -24,20 +25,18 @@ export function assignContentOwner(
     }
     if ((item.owner_id ?? null) === ownerId) return { ok: false, message: "That's already the owner." } as const;
     tx.update(content_items).set({ owner_id: ownerId }).where(eq(content_items.content_item_id, item.content_item_id)).run();
-    tx.insert(workflow_events)
-      .values({
-        correlation_id: input.batch_id ?? item.content_item_id,
-        event_type: "content.owner_assigned",
-        previous_state: item.owner_id ?? null,
-        new_state: ownerId,
-        actor_type: "user",
-        actor_id: input.actor_id,
-        reason: input.reason?.trim() || null,
-        related_object_type: "content_item",
-        related_object_id: item.content_item_id,
-        metadata: { previous_owner_id: item.owner_id ?? null, owner_id: ownerId, ...(input.batch_id ? { batch_id: input.batch_id } : {}) },
-      })
-      .run();
+    recordEvent(tx, {
+      correlation_id: input.batch_id ?? item.content_item_id,
+      event_type: "content.owner_assigned",
+      previous_state: item.owner_id ?? null,
+      new_state: ownerId,
+      actor_type: "user",
+      actor_id: input.actor_id,
+      reason: input.reason?.trim() || null,
+      related_object_type: "content_item",
+      related_object_id: item.content_item_id,
+      metadata: { previous_owner_id: item.owner_id ?? null, owner_id: ownerId, ...(input.batch_id ? { batch_id: input.batch_id } : {}) },
+    });
     return { ok: true, owner_id: ownerId } as const;
   });
 }

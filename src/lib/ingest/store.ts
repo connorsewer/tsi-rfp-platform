@@ -3,9 +3,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { and, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { package_items, workflow_events } from "@/lib/domain/schema";
+import { package_items } from "@/lib/domain/schema";
 import * as E from "@/lib/domain/enums";
 import { pathInside, safeFileName } from "./file-name";
+import { recordEvent } from "@/lib/domain/events";
 
 export interface AddPackageItemFile {
   /** Provide one of `path` or `buffer`. */
@@ -119,18 +120,16 @@ export async function addPackageItems(
       .returning()
       .get();
 
-    db.insert(workflow_events)
-      .values({
-        correlation_id: opts.correlation_id,
-        rfp_id,
-        event_type: "package_item.captured",
-        actor_type,
-        actor_id: file.captured_by,
-        related_object_type: "package_item",
-        related_object_id: package_item_id,
-        metadata: { ...opts.metadata, original_filename: file.original_filename, checksum, size_bytes },
-      })
-      .run();
+    recordEvent(db, {
+      correlation_id: opts.correlation_id,
+      rfp_id,
+      event_type: "package_item.captured",
+      actor_type,
+      actor_id: file.captured_by,
+      related_object_type: "package_item",
+      related_object_id: package_item_id,
+      metadata: { ...opts.metadata, original_filename: file.original_filename, checksum, size_bytes },
+    });
 
     // The head of the chain: the one no later file of that name already supersedes. Capture
     // times can tie inside a millisecond, so the chain decides and the clock only breaks ties.
@@ -145,22 +144,20 @@ export async function addPackageItems(
         .where(eq(package_items.package_item_id, package_item_id))
         .run();
       row.supersedes_package_item_id = sameNameMatch.package_item_id;
-      db.insert(workflow_events)
-        .values({
-          correlation_id: opts.correlation_id,
-          rfp_id,
-          event_type: "package_item.superseded",
-          actor_type,
-          actor_id: file.captured_by,
-          related_object_type: "package_item",
-          related_object_id: package_item_id,
-          metadata: {
-            supersedes_package_item_id: sameNameMatch.package_item_id,
-            original_filename: file.original_filename,
-            identical_bytes: sameNameMatch.checksum === checksum,
-          },
-        })
-        .run();
+      recordEvent(db, {
+        correlation_id: opts.correlation_id,
+        rfp_id,
+        event_type: "package_item.superseded",
+        actor_type,
+        actor_id: file.captured_by,
+        related_object_type: "package_item",
+        related_object_id: package_item_id,
+        metadata: {
+          supersedes_package_item_id: sameNameMatch.package_item_id,
+          original_filename: file.original_filename,
+          identical_bytes: sameNameMatch.checksum === checksum,
+        },
+      });
     }
 
     inserted.push(row);

@@ -1,11 +1,12 @@
 import { asc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { document_chunks, package_items, source_references, workflow_events } from "@/lib/domain/schema";
+import { document_chunks, package_items, source_references } from "@/lib/domain/schema";
 import type { AiGateway, JudgeQuestion } from "@/lib/ai-gateway/contracts";
 import { advisory, readNoul } from "@/lib/ai-gateway/judge-read";
 import { policy } from "@/config/policy";
 import { packageInventoryAnalyzerTask, type PackageInventoryInput } from "@/lib/ai-gateway/tasks/package-inventory-analyzer";
 import { corrections } from "./corrections";
+import { recordEvent } from "@/lib/domain/events";
 
 function firstChars(db: Db, package_item_id: string, n: number): string {
   const chunks = db
@@ -75,16 +76,14 @@ export async function runInventory(gateway: AiGateway, db: Db, rfp_id: string, c
   const { output } = run;
 
   if (output.status !== "ok" || !output.result) {
-    db.insert(workflow_events)
-      .values({
-        correlation_id,
-        rfp_id,
-        event_type: "package.inventory_recorded",
-        actor_type: "system",
-        actor_id: "ingest.runInventory",
-        metadata: { status: output.status, reason_code: output.failure?.reason_code ?? null, ai_run_id: run.ai_run_id },
-      })
-      .run();
+    recordEvent(db, {
+      correlation_id,
+      rfp_id,
+      event_type: "package.inventory_recorded",
+      actor_type: "system",
+      actor_id: "ingest.runInventory",
+      metadata: { status: output.status, reason_code: output.failure?.reason_code ?? null, ai_run_id: run.ai_run_id },
+    });
     return { updated: 0, ignored_filenames: [], suspected_missing: [] };
   }
 
@@ -138,16 +137,14 @@ export async function runInventory(gateway: AiGateway, db: Db, rfp_id: string, c
     console.warn(`[ingest] inventory output referenced unknown filenames, ignored: ${ignored_filenames.join(", ")}`);
   }
 
-  db.insert(workflow_events)
-    .values({
-      correlation_id,
-      rfp_id,
-      event_type: "package.inventory_recorded",
-      actor_type: "system",
-      actor_id: "ingest.runInventory",
-      metadata: { updated, ignored_filenames, suspected_missing: output.result.suspected_missing, ai_run_id: run.ai_run_id },
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id,
+    rfp_id,
+    event_type: "package.inventory_recorded",
+    actor_type: "system",
+    actor_id: "ingest.runInventory",
+    metadata: { updated, ignored_filenames, suspected_missing: output.result.suspected_missing, ai_run_id: run.ai_run_id },
+  });
 
   return { updated, ignored_filenames, suspected_missing: output.result.suspected_missing };
 }

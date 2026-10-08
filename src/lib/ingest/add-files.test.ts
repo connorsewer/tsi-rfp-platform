@@ -9,6 +9,7 @@ import { makeDocxFixture } from "./__fixtures__/make";
 import { AddFilesError, addFilesToRfp, packageChanges, safeFilename } from "./add-files";
 import { attestPackage } from "./portal-checklist";
 import { addPackageItems } from "./store";
+import { recordEvent } from "@/lib/domain/events";
 
 const ALL_CHECKS = {
   downloadable_files_checked: true,
@@ -111,9 +112,7 @@ describe("addFilesToRfp", () => {
       correlation_id: "load",
     });
     expect(packageChanges(db, rfp_id).since_inventory).toEqual([]);
-    db.insert(workflow_events)
-      .values({ correlation_id: "inv", rfp_id, event_type: "package.inventory_recorded", actor_type: "system", actor_id: "ingest.runInventory", metadata: {} })
-      .run();
+    recordEvent(db, { correlation_id: "inv", rfp_id, event_type: "package.inventory_recorded", actor_type: "system", actor_id: "ingest.runInventory", metadata: {} });
     await addFilesToRfp(db, rfp_id, { files: [file("Addendum 2.txt", "new")], note: "Addendum 2", added_by: "nikki.parker" });
 
     const changes = packageChanges(db, rfp_id);

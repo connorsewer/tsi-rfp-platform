@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { content_items, workflow_events } from "@/lib/domain/schema";
+import { content_items } from "@/lib/domain/schema";
 import { checkZip, DOCX_LIMITS, XLSX_LIMITS } from "@/lib/ingest/zip-guard";
 import { safeFileName } from "@/lib/ingest/file-name";
 import { DOC_TYPES, SHELF_FOR_TYPE, classifyDocument, extensionOf, type DocType, type DocumentFacts, type Entity } from "@/lib/retrieve/import/document-classify";
@@ -11,6 +11,7 @@ import { DOCUMENT_ORIGIN, LIBRARY_FILE_DIR, documentRow, extractDocumentText, ma
 import { ensureFts } from "@/lib/retrieve/fts";
 import { UPLOAD_MAX_BYTES, UPLOAD_MAX_MB, UPLOAD_TYPES } from "./upload-types";
 import { statements, writeRow } from "@/lib/retrieve/import/index";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * D-097. A document added in the app: a certificate, an insurance form, a resume or bio. It lands
@@ -134,17 +135,15 @@ export async function addLibraryDocument(db: Db, input: DocumentUploadInput, now
     null,
     correlation_id,
   );
-  db.insert(workflow_events)
-    .values({
-      correlation_id,
-      event_type: "content.created",
-      actor_type: "user",
-      actor_id: actor,
-      related_object_type: "content_item",
-      related_object_id: id,
-      metadata: { via: "document_upload", file_name: name, doc_type: facts.doc_type, shelf: facts.shelf, text_status: text.status, replaces: replaced?.content_item_id ?? null },
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id,
+    event_type: "content.created",
+    actor_type: "user",
+    actor_id: actor,
+    related_object_type: "content_item",
+    related_object_id: id,
+    metadata: { via: "document_upload", file_name: name, doc_type: facts.doc_type, shelf: facts.shelf, text_status: text.status, replaces: replaced?.content_item_id ?? null },
+  });
 
   if (replaced) retireReplaced(db, { old: replaced, by: id, actor_id: actor, correlation_id });
   markSuperseded(db);
@@ -182,19 +181,17 @@ function retireReplaced(db: Db, input: { old: typeof content_items.$inferSelect;
     .where(eq(content_items.content_item_id, input.old.content_item_id))
     .run();
   if (retire) {
-    db.insert(workflow_events)
-      .values({
-        correlation_id: input.correlation_id,
-        event_type: "content.trust_status_changed",
-        actor_type: "user",
-        actor_id: input.actor_id,
-        previous_state: input.old.trust_status,
-        new_state: "superseded",
-        reason: "Replaced by a newer copy added in the app.",
-        related_object_type: "content_item",
-        related_object_id: input.old.content_item_id,
-        metadata: { superseded_by: input.by, before: { trust_status: input.old.trust_status } },
-      })
-      .run();
+    recordEvent(db, {
+      correlation_id: input.correlation_id,
+      event_type: "content.trust_status_changed",
+      actor_type: "user",
+      actor_id: input.actor_id,
+      previous_state: input.old.trust_status,
+      new_state: "superseded",
+      reason: "Replaced by a newer copy added in the app.",
+      related_object_type: "content_item",
+      related_object_id: input.old.content_item_id,
+      metadata: { superseded_by: input.by, before: { trust_status: input.old.trust_status } },
+    });
   }
 }

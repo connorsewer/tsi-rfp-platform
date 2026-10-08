@@ -4,6 +4,7 @@ import { openDb } from "@/lib/domain/db";
 import { debriefs, extracted_fields, outcome_records, people, policy_values, requirements, rfp_opportunities, tasks, workflow_events } from "@/lib/domain/schema";
 import { assignTaskOwner, setTaskStatus, foundField, kickoffAnswers, kickoffPrefill, recordKickoffAnswers } from "./kickoff";
 import { DEFAULT_KICKOFF_QUESTIONS as KICKOFF_QUESTIONS, kickoffQuestions, setKickoffQuestions } from "./kickoff-questions";
+import { recordEvent } from "@/lib/domain/events";
 
 function setup() {
   const db = openDb(":memory:");
@@ -114,9 +115,7 @@ describe("kick-off questions a super admin changes (D-113)", () => {
   it("keeps every recorded answer on its own question through a rename, a reorder, an add and a removal", () => {
     const { db, rfp_id } = setup();
     // An answer saved before D-113, by position in the template's list.
-    db.insert(workflow_events)
-      .values({ rfp_id, correlation_id: "old", event_type: "kickoff.answers_recorded", actor_type: "user", actor_id: "nikki.parker", related_object_type: "rfp_opportunity", related_object_id: rfp_id, metadata: { answers: ["Transit operations", "New business", "", "", "", "Acme"], answered: 3 } })
-      .run();
+    recordEvent(db, { rfp_id, correlation_id: "old", event_type: "kickoff.answers_recorded", actor_type: "user", actor_id: "nikki.parker", related_object_type: "rfp_opportunity", related_object_id: rfp_id, metadata: { answers: ["Transit operations", "New business", "", "", "", "Acme"], answered: 3 } });
     expect(kickoffAnswers(db, rfp_id)!.answers.slice(0, 6)).toEqual(["Transit operations", "New business", "", "", "", "Acme"]);
 
     // Competitors moves to the top and is renamed, incumbent comes off, a new question goes last.

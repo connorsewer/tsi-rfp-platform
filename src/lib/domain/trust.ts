@@ -1,8 +1,9 @@
 import { eq } from "drizzle-orm";
 import type { Db } from "./db";
 import type { TRUST_STATUS } from "./enums";
-import { content_items, verification_ledger, workflow_events } from "./schema";
+import { content_items, verification_ledger } from "./schema";
 import { nextRecheckAfter } from "@/lib/library/review-cadence";
+import { recordEvent } from "@/lib/domain/events";
 
 type TrustStatus = (typeof TRUST_STATUS)[number];
 
@@ -36,21 +37,19 @@ export function promoteContentItem(
       .set({ trust_status: input.to, last_reviewed_at: ledger.at, approver_id: input.actor_id, next_review_due_at, ...(hold ? { metadata } : {}) })
       .where(eq(content_items.content_item_id, item.content_item_id))
       .run();
-    tx.insert(workflow_events)
-      .values({
-        correlation_id: input.correlation_id ?? ledger.ledger_id,
-        event_type: "content.trust_status_changed",
-        previous_state: item.trust_status,
-        new_state: input.to,
-        actor_type: "user",
-        actor_id: input.actor_id,
-        reason: input.note ?? null,
-        related_object_type: "content_item",
-        related_object_id: item.content_item_id,
-        // What the act replaced, so a person can undo it straight after (D-049).
-        metadata: { ledger_id: ledger.ledger_id, before: { last_reviewed_at: item.last_reviewed_at, approver_id: item.approver_id, next_review_due_at: item.next_review_due_at, ...(hold ? { expert_hold: hold } : {}) } },
-      })
-      .run();
+    recordEvent(tx, {
+      correlation_id: input.correlation_id ?? ledger.ledger_id,
+      event_type: "content.trust_status_changed",
+      previous_state: item.trust_status,
+      new_state: input.to,
+      actor_type: "user",
+      actor_id: input.actor_id,
+      reason: input.note ?? null,
+      related_object_type: "content_item",
+      related_object_id: item.content_item_id,
+      // What the act replaced, so a person can undo it straight after (D-049).
+      metadata: { ledger_id: ledger.ledger_id, before: { last_reviewed_at: item.last_reviewed_at, approver_id: item.approver_id, next_review_due_at: item.next_review_due_at, ...(hold ? { expert_hold: hold } : {}) } },
+    });
     return ledger;
   });
 }

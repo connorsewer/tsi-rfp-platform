@@ -8,6 +8,7 @@ import { requirementDecomposerTask } from "@/lib/ai-gateway/tasks/requirement-de
 import { canStartExtraction } from "@/lib/ingest/portal-checklist";
 import { questionnaireLayout, type QuestionnaireLayout } from "@/lib/ingest/text/xlsx";
 import { buildDocumentContext, contextWindows, isSpreadsheet, writeSourceReferences, type ContextItem } from "./context";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * WO-extract item 4. AI-TASK-004 per questionnaire or solicitation item, in
@@ -188,16 +189,14 @@ export async function decomposeRequirements(
     }
   }
 
-  db.insert(workflow_events)
-    .values({
-      correlation_id,
-      rfp_id,
-      event_type: "extraction.requirements_recorded",
-      actor_type: "system",
-      actor_id: "extract.decomposeRequirements",
-      metadata: { requirements_written, by_kind, duplicates_dropped, noise_dropped, artifacts_written, answer_slots_set, windows, ai_run_ids, trimmed: context.trimmed },
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id,
+    rfp_id,
+    event_type: "extraction.requirements_recorded",
+    actor_type: "system",
+    actor_id: "extract.decomposeRequirements",
+    metadata: { requirements_written, by_kind, duplicates_dropped, noise_dropped, artifacts_written, answer_slots_set, windows, ai_run_ids, trimmed: context.trimmed },
+  });
 
   return {
     status: "ok",
