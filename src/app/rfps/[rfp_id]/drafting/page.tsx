@@ -31,7 +31,8 @@ import { ExpertThread, type AnswerReview, type ExpertAsk } from "@/components/wr
 import { ContractLine } from "@/components/write/contract-line";
 import { SameQuestionLine } from "@/components/write/same-question-line";
 import { SUMMARY_MIN_ANSWERS, answeredElsewhere, summaryKind } from "@/lib/draft/summary";
-import { maybeLinkReworded, sameQuestionNote } from "@/lib/write/reworded";
+import { maybeLinkReworded } from "@/lib/write/reworded";
+import { answerNotes, notesContext, type AnswerNote } from "@/lib/write/answer-notes";
 import { gateway } from "@/lib/ai-gateway/index";
 import { VersionSelect } from "@/components/write/version-select";
 import {
@@ -43,8 +44,6 @@ import {
 } from "@/components/write/answer-sections";
 import { getDb } from "@/lib/domain/db";
 import { hasReadFiles } from "@/lib/extract/run";
-import { addendumMentionsFor } from "@/lib/ingest/addendum-impact";
-import { buyerQuestionsFor } from "@/lib/rfp/buyer-questions";
 import { AskBuyer } from "@/components/write/ask-buyer";
 import { askBuyerAction } from "../qa/actions";
 import { people, rfp_opportunities } from "@/lib/domain/schema";
@@ -69,7 +68,6 @@ import { ANSWER_FILTERS, answerDetail, answerRows, filterOf, landingRow, matches
 import { lastTime, reusedFrom } from "@/lib/write/last-time";
 import { questionCover } from "@/lib/write/owners";
 import { VERDICT_WORDS } from "@/lib/library/expert-verdict-words";
-import { sourceChanges } from "@/lib/library/source-changes";
 import { contractTermFor } from "@/lib/write/contract-positions";
 import { setPersonAway } from "@/app/today/directory-actions";
 import { applyDraftingNotesAction, approveCleanAnswersAction, checkConsistencyAction, copySameAnswerAction, saveDraftingNotes, draftOneAnswer, draftRemainingAnswers, reviseAnswer, startFromLastTimeAction, stopDraftingRun, undoRevision, unlinkSameQuestionAction } from "./actions";
@@ -199,8 +197,6 @@ export default async function WriteAnswersPage({
   const reused = item ? reusedFrom(db, item.response_item_id) : null;
 
   const r = detail.requirement;
-  // D-029: library text this answer cites changed after it was written or approved.
-  const changed = item ? sourceChanges(db, { rfp_id }).find((c) => c.response_item_id === item.response_item_id) : undefined;
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
   const cover = questionCover(db, { rfp_id, category: r.category, requirement_text: r.text }, now);
@@ -251,139 +247,104 @@ export default async function WriteAnswersPage({
     older: item && q.version != null && q.version < item.version ? `version ${q.version}` : null,
     href: `/rfps/${rfp_id}/review?view=packets`,
   }));
-  const addendumNotes = addendumMentionsFor(db, rfp_id, r.requirement_id);
-  // D-102: what TSI asked the buyer about this question, and what came back.
-  const buyerQs = buyerQuestionsFor(db, rfp_id, r.requirement_id);
   const questionsDue = db.select({ d: rfp_opportunities.questions_deadline }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()?.d ?? null;
   const canAskBuyer = !questionsDue || new Date(questionsDue).getTime() > now.getTime();
-  const qaHref = `/rfps/${rfp_id}/qa`;
   const term = contractTermFor(db, rfp_id, r.requirement_id);
   // D-124: reworded repeats are found in the background; the note reads what was found.
   maybeLinkReworded(db, gateway, rfp_id);
-  const same = sameQuestionNote(db, rfp_id, r.requirement_id);
   const labelOf = new Map(rows.map((row) => [row.requirement_id, row.label] as const));
   const sameHref = (id: string) => `${basePath}?requirement=${id}${filter !== defaultFilter ? `&filter=${filter}` : ""}`;
+  const link = "font-semibold text-foreground underline-offset-2 hover:underline focus-visible:focus-ring";
+  // The notes read lib/write/answer-notes.ts, as the Document's margin does; Answers shows them whole, with their links.
+  const noteNode = (n: AnswerNote): React.ReactNode => {
+    switch (n.type) {
+      case "changed": {
+        const c = n.change;
+        return c.kind === "retired" ? (
+          <p key={n.key} className="mt-1 text-table text-pretty text-gov-unverified">
+            {c.retired === 1 ? "A library entry this cites has" : `${c.retired} library entries this cites have`} been archived or replaced since it was written, including {c.title.replace(/[.\s]+$/, "")}. Redraft it from current sources before it goes out.
+          </p>
+        ) : (
+          <p key={n.key} className="mt-1 text-table text-pretty text-gov-unverified">
+            The library text this cites changed after it was {n.approved ? "approved" : "written"}: {c.title.replace(/[.\s]+$/, "")}, version {c.version}
+            {c.changed_by ? ` by ${c.changed_by}` : ""}.{" "}
+            {n.approved ? "If it still holds, send it back and approve it again; if not, redraft it." : "Read it against the new version before you approve it."}
+          </p>
+        );
+      }
+      case "addendum":
+        return (
+          <p key={n.key} className="mt-1 text-table text-pretty text-muted-foreground">
+            <Link href={n.href} className={link}>
+              {n.name}
+            </Link>{" "}
+            mentions this question and nobody has checked it yet: &ldquo;{n.excerpt}&rdquo;
+          </p>
+        );
+      case "buyer": {
+        const q = n.question;
+        return (
+          <p key={n.key} className="mt-1 text-table text-pretty text-muted-foreground">
+            {q.status === "answered" ? (
+              <>
+                <Link href={n.href} className={link}>
+                  The buyer answered
+                </Link>
+                {q.source_name ? ` in ${q.source_name}` : ""}: <span className="text-foreground">&ldquo;{q.answer_text}&rdquo;</span>
+              </>
+            ) : (
+              <>
+                <Link href={n.href} className={link}>
+                  {q.status === "sent" ? `Asked the buyer${q.sent_at ? ` ${day(q.sent_at)}` : ""}` : "A question for the buyer, not sent yet"}
+                </Link>
+                : &ldquo;{q.question_text}&rdquo;
+              </>
+            )}
+          </p>
+        );
+      }
+      case "restricted":
+        return (
+          <p key={n.key} className="mt-1 text-table text-pretty text-gov-unverified">
+            Cites {n.entries.length === 1 ? "a restricted library entry" : "restricted library entries"}:{" "}
+            {n.entries.map((x, i) => (
+              <span key={x.id}>
+                {i > 0 && (i === n.entries.length - 1 ? " and " : ", ")}
+                <Link href={`/content/${x.id}`} className={link}>
+                  {x.title.replace(/[.\s]+$/, "")}
+                </Link>{" "}
+                ({x.words})
+              </span>
+            ))}
+            . Check it belongs in this bid, and that anyone named agreed to be, before it goes out.
+          </p>
+        );
+      case "same": {
+        const same = n.same;
+        return (
+          <SameQuestionLine
+            key={n.key}
+            rfpId={rfp_id}
+            requirementId={r.requirement_id}
+            others={same.others.map((id) => ({ id, label: labelOf.get(id) ?? "another question", href: sameHref(id) }))}
+            from={same.primary_id ? (labelOf.get(same.primary_id) ?? "the first") : null}
+            canUse={!!same.source && (!item || same.behind || same.drift)}
+            drift={same.drift}
+            behind={same.behind}
+            open={detail.latestVersion ?? undefined}
+            copy={copySameAnswerAction}
+            unlink={unlinkSameQuestionAction}
+          />
+        );
+      }
+    }
+  };
   // Audit W-12: the notes about this question, shown whole when there's one and folded when there are more.
-  const approvedNow = item?.status === "approved" || item?.status === "final";
   // D-127: an executive summary or cover letter is drafted from the rest of the bid.
   const summaryAsk = summaryKind({ requirement_text: r.text, source_label: r.label });
   const summary = summaryAsk ? { kind: summaryAsk, answers: answeredElsewhere(db, rfp_id, r.requirement_id) } : null;
   const notes: Array<{ key: string; kind: string; urgent: boolean; node: React.ReactNode }> = [
-    ...(changed?.kind === "retired"
-      ? [
-          {
-            key: "changed",
-            kind: "a cited entry was retired",
-            urgent: true,
-            node: (
-              <p key="changed" className="mt-1 text-table text-pretty text-gov-unverified">
-                {changed.retired === 1 ? "A library entry this cites has" : `${changed.retired} library entries this cites have`} been archived or replaced since it was written, including {changed.title.replace(/[.\s]+$/, "")}. Redraft it from current sources before it goes out.
-              </p>
-            ),
-          },
-        ]
-      : changed?.kind === "text"
-        ? [
-            {
-              key: "changed",
-              kind: "a cited entry changed",
-              urgent: true,
-              node: (
-                <p key="changed" className="mt-1 text-table text-pretty text-gov-unverified">
-                  The library text this cites changed after it was {approvedNow ? "approved" : "written"}: {changed.title.replace(/[.\s]+$/, "")}, version {changed.version}
-                  {changed.changed_by ? ` by ${changed.changed_by}` : ""}.{" "}
-                  {approvedNow ? "If it still holds, send it back and approve it again; if not, redraft it." : "Read it against the new version before you approve it."}
-                </p>
-              ),
-            },
-          ]
-        : []),
-    ...addendumNotes.map((n) => ({
-      key: `addendum-${n.name}`,
-      kind: `${n.name} mentions it`,
-      urgent: false,
-      node: (
-        <p key={`addendum-${n.name}`} className="mt-1 text-table text-pretty text-muted-foreground">
-          <Link href={`/rfps/${rfp_id}/package`} className="font-semibold text-foreground underline-offset-2 hover:underline focus-visible:focus-ring">
-            {n.name}
-          </Link>{" "}
-          mentions this question and nobody has checked it yet: &ldquo;{n.excerpt}&rdquo;
-        </p>
-      ),
-    })),
-    ...buyerQs.map((q) => ({
-      key: `buyer-${q.buyer_question_id}`,
-      kind: q.status === "answered" ? "the buyer answered" : q.status === "sent" ? "asked the buyer" : "a question for the buyer",
-      urgent: false,
-      node: (
-        <p key={`buyer-${q.buyer_question_id}`} className="mt-1 text-table text-pretty text-muted-foreground">
-          {q.status === "answered" ? (
-            <>
-              <Link href={qaHref} className="font-semibold text-foreground underline-offset-2 hover:underline focus-visible:focus-ring">
-                The buyer answered
-              </Link>
-              {q.source_name ? ` in ${q.source_name}` : ""}: <span className="text-foreground">&ldquo;{q.answer_text}&rdquo;</span>
-            </>
-          ) : (
-            <>
-              <Link href={qaHref} className="font-semibold text-foreground underline-offset-2 hover:underline focus-visible:focus-ring">
-                {q.status === "sent" ? `Asked the buyer${q.sent_at ? ` ${day(q.sent_at)}` : ""}` : "A question for the buyer, not sent yet"}
-              </Link>
-              : &ldquo;{q.question_text}&rdquo;
-            </>
-          )}
-        </p>
-      ),
-    })),
-    // D-141: a restricted library entry may be cited; the reviewer is always told which and why.
-    ...(item?.restricted.length
-      ? [
-          {
-            key: "restricted",
-            kind: item.restricted.length === 1 ? "cites a restricted entry" : `cites ${item.restricted.length} restricted entries`,
-            urgent: true,
-            node: (
-              <p key="restricted" className="mt-1 text-table text-pretty text-gov-unverified">
-                Cites {item.restricted.length === 1 ? "a restricted library entry" : "restricted library entries"}:{" "}
-                {item.restricted.map((x, i) => (
-                  <span key={x.id}>
-                    {i > 0 && (i === item.restricted.length - 1 ? " and " : ", ")}
-                    <Link href={`/content/${x.id}`} className="font-semibold text-foreground underline-offset-2 hover:underline focus-visible:focus-ring">
-                      {x.title.replace(/[.\s]+$/, "")}
-                    </Link>{" "}
-                    ({x.words})
-                  </span>
-                ))}
-                . Check it belongs in this bid, and that anyone named agreed to be, before it goes out.
-              </p>
-            ),
-          },
-        ]
-      : []),
-    ...(same
-      ? [
-          {
-            key: "same",
-            kind: same.primary_id ? `the same question as ${labelOf.get(same.primary_id) ?? "another"}` : "asked again in other words",
-            urgent: same.drift || same.behind,
-            node: (
-              <SameQuestionLine
-                key="same"
-                rfpId={rfp_id}
-                requirementId={r.requirement_id}
-                others={same.others.map((id) => ({ id, label: labelOf.get(id) ?? "another question", href: sameHref(id) }))}
-                from={same.primary_id ? (labelOf.get(same.primary_id) ?? "the first") : null}
-                canUse={!!same.source && (!item || same.behind || same.drift)}
-                drift={same.drift}
-                behind={same.behind}
-                open={detail.latestVersion ?? undefined}
-                copy={copySameAnswerAction}
-                unlink={unlinkSameQuestionAction}
-              />
-            ),
-          },
-        ]
-      : []),
+    ...answerNotes(db, notesContext(db, rfp_id, labelOf), { requirement_id: r.requirement_id, item }).map((n) => ({ key: n.key, kind: n.kind, urgent: n.urgent, node: noteNode(n) })),
     ...(summary
       ? [
           {

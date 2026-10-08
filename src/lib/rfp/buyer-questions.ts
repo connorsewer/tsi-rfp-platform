@@ -243,6 +243,16 @@ export function buyerQuestionsFor(db: Db, rfp_id: string, requirement_id: string
   return rows(db, rfp_id, and(eq(buyer_questions.rfp_id, rfp_id), eq(buyer_questions.requirement_id, requirement_id))!).filter((q) => q.status !== "withdrawn");
 }
 
+/** The same, for every RFP question at once: the Document's margin reads them all. */
+export function buyerQuestionsByRequirement(db: Db, rfp_id: string): Map<string, BuyerQuestionRow[]> {
+  const by = new Map<string, BuyerQuestionRow[]>();
+  for (const q of rows(db, rfp_id)) {
+    if (!q.requirement_id || q.status === "withdrawn") continue;
+    by.set(q.requirement_id, [...(by.get(q.requirement_id) ?? []), q]);
+  }
+  return by;
+}
+
 /** Open counts for one RFP, for the drawer and Today. */
 export function buyerQaCounts(db: Db, rfp_id: string): { drafts: number; sent: number; answered: number } {
   const all = db.select({ status: buyer_questions.status }).from(buyer_questions).where(eq(buyer_questions.rfp_id, rfp_id)).all();

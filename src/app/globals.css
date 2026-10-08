@@ -471,6 +471,12 @@
     line-height: 24px;
     max-width: 68ch;
   }
+  /* Writer view W1: pointing at a citation lights the sentence it backs. */
+  .cite-pair:has([data-cite]:hover, [data-cite]:focus-visible) > .cite-backed {
+    background: var(--selection);
+    border-radius: 2px;
+    box-decoration-break: clone;
+  }
 }
 
 @keyframes tsi-spin {
