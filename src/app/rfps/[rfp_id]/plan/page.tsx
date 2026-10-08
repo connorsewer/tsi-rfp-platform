@@ -23,7 +23,7 @@ import { dayInZone, readInstant, zoneOr } from "@/lib/time/zone";
 import { getDb } from "@/lib/domain/db";
 import { planFor, planTier } from "@/lib/decide/plan";
 import { kickoffQuestions } from "@/lib/decide/kickoff-questions";
-import { answeredCount, foundField, kickoffAnswers, kickoffPrefill } from "@/lib/decide/kickoff";
+import { answeredCount, foundField, kickoffAnswers, kickoffPrefill, kickoffWaiver } from "@/lib/decide/kickoff";
 import { TIER_DELIVERABLES, latestTierRecommendation, tierHistory } from "@/lib/decide/tier";
 import { latestPackage } from "@/lib/decide/context";
 import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
@@ -113,6 +113,8 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
   // D-113: the questions every plan asks; a super admin changes them here.
   const questions = kickoffQuestions(db);
   const kickoff = kickoffAnswers(db, rfp_id, questions);
+  // Nikki 8 Oct: a waived kick-off folds to one line; the questions stay one click away.
+  const waived = kickoff ? null : kickoffWaiver(db, rfp_id);
   const canEditQuestions = await seesSuperAdminEdits();
   const roster = db.select({ id: people.person_id, name: people.name, department: people.department }).from(people).orderBy(people.name).all();
   const rosterNames = new Map(roster.map((p) => [p.id, p.name] as const));
@@ -137,6 +139,25 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
   ].map(([section, count]) => ({ section, count }));
   const names = new Map([[signed.actorId, signed.name], ...rosterNames]);
 
+  const kickoffForm = (
+    <KickoffAnswers
+      rfpId={rfp_id}
+      actorName={signed.name}
+      questions={questions}
+      recorded={
+        kickoff
+          ? {
+              answers: kickoff.answers,
+              retired: kickoff.retired,
+              line: `${answeredCount(kickoff.answers)} of ${questions.length} answered. Recorded by ${actorName(kickoff.recorded_by, rosterNames)}, ${monthDay(kickoff.recorded_at)}.`,
+            }
+          : null
+      }
+      suggestions={kickoff ? [] : kickoffPrefill(db, rfp_id, questions)}
+      submit={submitKickoffAnswers}
+      editQuestions={canEditQuestions ? { save: submitKickoffQuestions.bind(null, rfp_id) } : null}
+    />
+  );
   return (
     <PageFrame>
       {/* Audit A5-09: the page's main act sits at the top, where the page opens, not under the timeline. */}
@@ -294,26 +315,22 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
         />
       ) : (
         <>
-          <section aria-labelledby="kickoff-h" className="flex flex-col gap-3">
-            <SectionHeading id="kickoff-h" title="Kick-off questions" />
-            <KickoffAnswers
-              rfpId={rfp_id}
-              actorName={signed.name}
-              questions={questions}
-              recorded={
-                kickoff
-                  ? {
-                      answers: kickoff.answers,
-                      retired: kickoff.retired,
-                      line: `${answeredCount(kickoff.answers)} of ${questions.length} answered. Recorded by ${actorName(kickoff.recorded_by, rosterNames)}, ${monthDay(kickoff.recorded_at)}.`,
-                    }
-                  : null
-              }
-              suggestions={kickoff ? [] : kickoffPrefill(db, rfp_id, questions)}
-              submit={submitKickoffAnswers}
-              editQuestions={canEditQuestions ? { save: submitKickoffQuestions.bind(null, rfp_id) } : null}
-            />
-          </section>
+          {waived === null ? (
+            <section aria-labelledby="kickoff-h" className="flex flex-col gap-3">
+              <SectionHeading id="kickoff-h" title="Kick-off questions" />
+              {kickoffForm}
+            </section>
+          ) : (
+            <details className="group/kickoff">
+              <summary className="flex w-fit cursor-pointer list-none items-baseline gap-2 rounded-xs outline-none select-none focus-visible:focus-ring [&::-webkit-details-marker]:hidden">
+                <h2 className="text-title-sm font-semibold">Kick-off questions</h2>
+                <span className="text-meta text-muted-foreground">
+                  Waived{waived ? `: ${waived}` : ""} <span className="text-link group-open/kickoff:hidden">Show</span>
+                </span>
+              </summary>
+              <div className="mt-3">{kickoffForm}</div>
+            </details>
+          )}
 
           <section aria-labelledby="tasks-h" className="flex flex-col gap-3">
             <SectionHeading id="tasks-h" title="Proposal gaps and assignments" meta={tasksDone ? `${tasksDone} of ${tasks.length} done` : tasks.length} />

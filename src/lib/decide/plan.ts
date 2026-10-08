@@ -263,6 +263,9 @@ export interface ApprovePlanResult {
   kickoff_waived: boolean;
 }
 
+/** The waiver's reason when the person gave none. */
+export const NO_WAIVER_REASON = "Approved without a kick-off. No reason given.";
+
 /**
  * tier_assigned -> kickoff_pending -> planning -> drafting, in one approval.
  * D-066: with kick-off answers on the record, kickoff_pending -> planning says the kick-off
@@ -286,7 +289,7 @@ export function approvePlan(db: Db, input: ApprovePlanInput): ApprovePlanResult 
     .from(workflow_events)
     .where(and(eq(workflow_events.rfp_id, input.rfp_id), eq(workflow_events.event_type, "kickoff.answers_recorded")))
     .get();
-  const waiver = held ? null : input.kickoff_waiver_reason?.trim() || "Approved without a kick-off. No reason given.";
+  const waiver = held ? null : input.kickoff_waiver_reason?.trim() || NO_WAIVER_REASON;
 
   transition(db, {
     rfp_id: input.rfp_id,
