@@ -26,7 +26,7 @@ const KIND_OPTIONS = [
 ];
 const LEVEL_OPTIONS = MANDATORY_LEVEL.map((v) => ({ value: v, label: label(v) }));
 /** D-174: the outline levels, as Word names them. */
-const HEADING_OPTIONS = ["1", "2", "3"].map((v) => ({ value: v, label: `Heading ${v}` }));
+const HEADING_OPTIONS = ["1", "2", "3", "4"].map((v) => ({ value: v, label: `Heading ${v}` }));
 
 /** Runs one act: toast on success, the refusal inline, a refresh so the table reads the record. */
 function useAct(rfpId: string) {
@@ -53,7 +53,7 @@ export interface RequirementDraft {
   label: string;
   mandatory_level: string;
   kind: string;
-  /** "1" to "3" for a heading; ignored for any other kind. */
+  /** "1" to "4" for a heading; ignored for any other kind. */
   heading_level: string;
 }
 
@@ -108,7 +108,7 @@ export function RequirementDialog({ rfpId, save, requirementId, values, below }:
                   ? "Recorded under your name. Running extraction again won't undo it."
                   : below
                     ? "It goes just under that row, and no other row's number changes. Recorded under your name."
-                    : "For one the extraction missed. Recorded under your name."}
+                    : "For one the extraction missed. Give it a number and it goes where that number falls. Recorded under your name."}
               </DialogDescription>
             </DialogHeader>
             <FormField label={heading ? "The heading, as the RFP words it" : "What the RFP asks"}>
@@ -284,12 +284,12 @@ export function AddArtifact({ rfpId, add }: { rfpId: string; add: Act }) {
   );
 }
 
-/** "Mark as" choices: the kinds, with a heading at each of its three levels (D-174). */
+/** "Mark as" choices: the kinds, with a heading at each of its levels (D-174). */
 const MARK_OPTIONS = [...KIND_OPTIONS.filter((o) => o.value !== "heading").map((o) => ({ ...o, level: "" })), ...HEADING_OPTIONS.map((o) => ({ value: "heading", label: o.label, level: o.value }))];
 
 /**
  * The picked rows' kind, in one go: "Mark as" Question to answer, Instruction, Boilerplate or
- * Heading 1 to 3. A refusal or a partial change comes back as a toast in a sentence.
+ * Heading 1 to 4. A refusal or a partial change comes back as a toast in a sentence.
  */
 export function MarkPickedAs({ rfpId, ids, change, onDone }: { rfpId: string; ids: string[]; change: Act; onDone: () => void }) {
   const [pending, start] = useTransition();

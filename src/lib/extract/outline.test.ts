@@ -58,7 +58,7 @@ describe("structure a writer fixes in the app", () => {
     const { db, rfp_id } = setup();
     const [scope, , q2, q3] = rows(db, rfp_id, [["Scope of Engagement", "boilerplate"], ["Describe your firm."], ["Describe your reporting."], ["Describe your security."]]);
     expect(changeRequirementKinds(db, { rfp_id, requirement_ids: [scope.requirement_id], kind: "heading", heading_level: "1", actor_id: "nikki.parker" })).toMatchObject({ ok: true, message: "1 marked Heading 1." });
-    expect(changeRequirementKinds(db, { rfp_id, requirement_ids: [q2.requirement_id], kind: "heading", heading_level: "4", actor_id: "nikki.parker" }).ok).toBe(false);
+    expect(changeRequirementKinds(db, { rfp_id, requirement_ids: [q2.requirement_id], kind: "heading", heading_level: "5", actor_id: "nikki.parker" }).ok).toBe(false);
 
     const added = addRequirement(db, { rfp_id, actor_id: "nikki.parker", text: "Data Protection", mandatory_level: "mandatory", kind: "heading", heading_level: "1", after: q2.requirement_id });
     expect(added).toMatchObject({ ok: true, message: "Heading 1 added." });
@@ -147,5 +147,33 @@ describe("extraction", () => {
       ["Data Protection", "heading", 1],
       ["Describe your controls.", "question", null],
     ]);
+  });
+});
+
+describe("adding a row by its number (Nikki, 8 Oct)", () => {
+  const view = (db: Db, rfp_id: string) => inDocumentOrder(db, rfp_id).map((r) => `${r.source_label ?? (r.kind === "heading" ? "H" : `#${r.ordinal + 1}`)} ${r.requirement_text}`);
+
+  it("puts a question typed as #3 at #3 and moves today's #3 down when the RFP numbers nothing", () => {
+    const { db, rfp_id } = setup();
+    rows(db, rfp_id, [["One"], ["Two"], ["Three"]]);
+    expect(addRequirement(db, { rfp_id, actor_id: "nikki.parker", text: "Missed", label: "#3", mandatory_level: "mandatory", kind: "question" }).ok).toBe(true);
+    expect(view(db, rfp_id)).toEqual(["#1 One", "#2 Two", "#3 Missed", "#4 Three"]);
+  });
+
+  it("slots a heading typed as #3 in front of #3 without renumbering", () => {
+    const { db, rfp_id } = setup();
+    rows(db, rfp_id, [["One"], ["Two"], ["Three"]]);
+    addRequirement(db, { rfp_id, actor_id: "nikki.parker", text: "Partner Expectations", label: "70", mandatory_level: "mandatory", kind: "heading", heading_level: "2" });
+    addRequirement(db, { rfp_id, actor_id: "nikki.parker", text: "Scope", label: "3", mandatory_level: "mandatory", kind: "heading", heading_level: "1" });
+    expect(view(db, rfp_id)).toEqual(["#1 One", "#2 Two", "H Scope", "#3 Three", "H Partner Expectations"]);
+  });
+
+  it("follows the RFP's own numbers when it has them", () => {
+    const { db, rfp_id } = setup();
+    const [a, b, c] = rows(db, rfp_id, [["One"], ["Two"], ["Three"]]);
+    for (const [r, l] of [[a, "3.1"], [b, "3.2"], [c, "3.10"]] as const) db.update(requirements).set({ source_label: l }).where(eq(requirements.requirement_id, r.requirement_id)).run();
+    addRequirement(db, { rfp_id, actor_id: "nikki.parker", text: "Missed", label: "3.3", mandatory_level: "mandatory", kind: "question" });
+    addRequirement(db, { rfp_id, actor_id: "nikki.parker", text: "Before all", label: "2.9", mandatory_level: "mandatory", kind: "question" });
+    expect(view(db, rfp_id)).toEqual(["2.9 Before all", "3.1 One", "3.2 Two", "3.3 Missed", "3.10 Three"]);
   });
 });

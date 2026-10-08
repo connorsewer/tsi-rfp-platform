@@ -5,7 +5,7 @@ import { routeToOwner } from "@/lib/review/sme";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { openActs } from "@/lib/today/acts";
 import { questionCover } from "@/lib/write/owners";
-import { addPerson, addSubjectArea, coverFor, directoryGaps, directoryView, leaversWithWork, markLeft, markRejoined, nameSubjectPerson, removeSubjectArea, renameSubjectArea, setAreaPerson, setAway, updatePerson } from "./directory";
+import { addPerson, addSubjectArea, coverFor, pickerRoster, directoryGaps, directoryView, leaversWithWork, markLeft, markRejoined, nameSubjectPerson, removeSubjectArea, renameSubjectArea, setAreaPerson, setAway, updatePerson } from "./directory";
 
 const NOW = new Date("2026-09-23T15:00:00Z");
 const NIKKI = "nikki.parker";
@@ -200,5 +200,25 @@ describe("People page acts", () => {
     setAreaPerson(db, { ...area, role: "primary", person_id: jo.person_id, actor_id: NIKKI });
     markRejoined(db, { person_id: shivam.person_id, actor_id: NIKKI });
     expect(coverFor(db, "pricing", { now: NOW }).owner?.name).toBe(jo.name);
+  });
+});
+
+describe("pickerRoster", () => {
+  it("lists everyone by name and marks who has a working writer or super admin sign-in", () => {
+    const db = openDb(":memory:");
+    const [zed, amy, vic, off] = ["Zed Writer", "amy Admin", "Vic Viewer", "Otto Off", "Bo Bare"].map((n) => person(db, n));
+    const account = (p: { person_id: string }, role: "super_admin" | "writer" | "viewer", turned_off_at: string | null = null) =>
+      db.insert(S.accounts).values({ person_id: p.person_id, actor_id: p.person_id, role, turned_off_at }).run();
+    account(zed, "writer");
+    account(amy, "super_admin");
+    account(vic, "viewer");
+    account(off, "writer", "2026-10-01T00:00:00Z");
+    expect(pickerRoster(db).map((p) => [p.name, p.writes])).toEqual([
+      ["amy Admin", true],
+      ["Bo Bare", false],
+      ["Otto Off", false],
+      ["Vic Viewer", false],
+      ["Zed Writer", true],
+    ]);
   });
 });

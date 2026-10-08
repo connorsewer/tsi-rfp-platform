@@ -1,6 +1,7 @@
 import { and, desc, eq, gte, sql } from "drizzle-orm";
+import { policy } from "@/config/policy";
 import { getSpendWindowStart } from "@/lib/ai-gateway/settings";
-import { ceilingFor, ceilingSource, jevBatchLimit, jevCallsToday, jevDailyLimit, spendWindowStart } from "@/lib/ai-gateway/spend";
+import { aiSeats, ceilingFor, ceilingSource, jevBatchLimit, jevCallsToday, jevDailyLimit, spendWindowStart } from "@/lib/ai-gateway/spend";
 import type { Db } from "@/lib/domain/db";
 import { AI_PROVIDER, type AiProvider } from "@/lib/domain/enums";
 import { ai_runs, rfp_opportunities } from "@/lib/domain/schema";
@@ -8,7 +9,9 @@ import { ai_runs, rfp_opportunities } from "@/lib/domain/schema";
 export interface SpendRow {
   provider: AiProvider;
   ceiling_usd: number;
-  ceiling_source: "env" | "policy";
+  ceiling_source: "env" | "per_user" | "policy";
+  /** D-178: the allowance per person and how many people it counts, when the ceiling is per person. */
+  per_user?: { usd: number; seats: number };
   /** What the gateway counts against the ceiling: this window, TypeSafe judge runs excluded. */
   spent_usd: number;
   reached: boolean;
@@ -106,9 +109,12 @@ export async function settingsView(db: Db): Promise<SettingsView> {
   const spentBy = Object.fromEntries(counted.map((r) => [r.provider, r.total]));
 
   const spend = AI_PROVIDER.map((provider) => {
-    const ceiling_usd = ceilingFor(provider);
+    const ceiling_usd = ceilingFor(provider, db);
     const spent_usd = spentBy[provider] ?? 0;
-    return { provider, ceiling_usd, ceiling_source: ceilingSource(provider), spent_usd, reached: spent_usd >= ceiling_usd && (ceiling_usd > 0 || spent_usd > 0) };
+    const ceiling_source = ceilingSource(provider);
+    const each = policy.spend.per_user_usd.value[provider];
+    const per_user = ceiling_source === "per_user" && each !== undefined ? { usd: each, seats: aiSeats(db) } : undefined;
+    return { provider, ceiling_usd, ceiling_source, per_user, spent_usd, reached: spent_usd >= ceiling_usd && (ceiling_usd > 0 || spent_usd > 0) };
   });
 
   const total = db.select({ total: sql<number>`coalesce(sum(${ai_runs.cost_usd}), 0)` }).from(ai_runs).get();

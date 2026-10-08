@@ -4,6 +4,7 @@ import type { Db } from "@/lib/domain/db";
 import { extracted_fields, people, requirements, rfp_opportunities, tasks, workflow_events } from "@/lib/domain/schema";
 import { lastBid, lastBidPhrase } from "@/lib/write/last-time";
 import { emit } from "./context";
+import { NO_WAIVER_REASON } from "./plan";
 import { DEFAULT_KICKOFF_QUESTIONS, kickoffQuestions, type KickoffQuestion } from "./kickoff-questions";
 import { TASK_STATUS_CHOICES, type TaskStatusChoice } from "./task-status";
 import { EVALUATION, latestWinThemes, winThemesAnswer } from "./win-themes";
@@ -73,6 +74,18 @@ function latestSave(db: Db, rfp_id: string) {
     .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "kickoff.answers_recorded")))
     .orderBy(desc(workflow_events.sequence))
     .get();
+}
+
+/** Why the plan went ahead without a kick-off, when it did (approvePlan's `kickoff.waived`); "" when nobody said. */
+export function kickoffWaiver(db: Db, rfp_id: string): string | null {
+  const e = db
+    .select({ reason: workflow_events.reason })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "kickoff.waived")))
+    .orderBy(desc(workflow_events.sequence))
+    .get();
+  if (!e) return null;
+  return !e.reason || e.reason === NO_WAIVER_REASON ? "" : e.reason;
 }
 
 /** The latest saved answers, or null when the kick-off has none on the record. */

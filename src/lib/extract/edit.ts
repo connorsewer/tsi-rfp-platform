@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
-import { and, eq, ne } from "drizzle-orm";
+import { and, eq, gte, ne, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { MANDATORY_LEVEL } from "@/lib/domain/enums";
 import { required_artifacts, requirement_gates, requirements, response_items, sme_questions } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/export/paths";
 import { normalize } from "./requirements";
-import { HEADING_LEVELS, REMOVED_STATUS, type HeadingLevel } from "./outline";
+import { HEADING_LEVELS, REMOVED_STATUS, inDocumentOrder, placeForLabel, positionFor, type HeadingLevel } from "./outline";
 
 /**
  * Admin-editing gap 5 (audit AE-2). A person adds the question extraction missed, corrects
@@ -58,7 +58,7 @@ function checkInput(input: RequirementInput): string | null {
   if (heading && input.text.trim().length > 300) return "That's long for a heading. Keep it to the heading's own words.";
   if (!(MANDATORY_LEVEL as readonly string[]).includes(input.mandatory_level)) return "Pick how required it is.";
   if (!(KINDS as readonly string[]).includes(input.kind)) return "Pick what kind of item it is.";
-  if (levelFor(input.kind, input.heading_level) === undefined) return "Pick the heading's level: 1, 2 or 3.";
+  if (levelFor(input.kind, input.heading_level) === undefined) return "Pick the heading's level: 1 to 4.";
   return null;
 }
 
@@ -73,8 +73,8 @@ function requirementFor(db: Db, rfp_id: string, requirement_id: string) {
 }
 
 /**
- * A row a person adds. At the end, or with `after`, just below that row (D-174: a heading the
- * extraction missed, between #69 and #70). An inserted row shares the ordinal of the row above
+ * A row a person adds. With `after`, just below that row (D-174: a heading the extraction missed,
+ * between #69 and #70); with a number, where that number falls; otherwise at the end. An inserted row shares the ordinal of the row above
  * it and reads after it, so no other row's number changes.
  */
 export function addRequirement(db: Db, input: RequirementInput & { rfp_id: string; actor_id: string; after?: string | null }): EditResult {
@@ -83,10 +83,26 @@ export function addRequirement(db: Db, input: RequirementInput & { rfp_id: strin
   if (bad) return { ok: false, message: bad };
   const text = input.text.trim();
   let ordinal: number;
-  if (input.after) {
-    const above = requirementFor(db, input.rfp_id, input.after);
+  let label = cleanLabel(input.label);
+  const rows = input.after ? [] : inDocumentOrder(db, input.rfp_id);
+  // With no row picked, the number places it (Nikki, 8 Oct: "#70" added by hand dropped to the bottom).
+  const at = input.after ? null : positionFor(rows, input.label);
+  const heading = input.kind === "heading";
+  const place = input.after ? { after: input.after } : at === null ? placeForLabel(rows, input.label) : heading || at === rows.length ? (at > 0 ? { after: rows[at - 1].requirement_id } : { first: true as const }) : null;
+  if (at !== null) label = null;
+  if (at !== null && !heading && at < rows.length) {
+    // The RFP numbers nothing, so "#70" is a place in the list: the new question reads #70 and today's #70 reads #71.
+    ordinal = rows[at].ordinal;
+    db.update(requirements)
+      .set({ ordinal: sql`${requirements.ordinal} + 1` })
+      .where(and(eq(requirements.rfp_id, input.rfp_id), gte(requirements.ordinal, ordinal)))
+      .run();
+  } else if (place && "after" in place) {
+    const above = requirementFor(db, input.rfp_id, place.after);
     if (!above) return { ok: false, message: "The row to add it under is gone. Reload and try again." };
     ordinal = above.ordinal;
+  } else if (place) {
+    ordinal = rows[0].ordinal - 1;
   } else {
     ordinal = db
       .select({ ordinal: requirements.ordinal })
@@ -107,7 +123,7 @@ export function addRequirement(db: Db, input: RequirementInput & { rfp_id: strin
       kind: input.kind as RequirementKind,
       heading_level,
       mandatory_level: input.mandatory_level as MandatoryLevel,
-      source_label: cleanLabel(input.label),
+      source_label: label,
       // A person wrote it, so it starts confirmed rather than waiting on review.
       status: "confirmed",
     })
@@ -194,7 +210,7 @@ export function changeRequirementKinds(db: Db, input: { rfp_id: string; requirem
   if (!(KINDS as readonly string[]).includes(input.kind)) return { ok: false, message: "Pick what kind of item they are." };
   const kind = input.kind as RequirementKind;
   const heading_level = levelFor(kind, input.heading_level);
-  if (heading_level === undefined) return { ok: false, message: "Pick the heading's level: 1, 2 or 3." };
+  if (heading_level === undefined) return { ok: false, message: "Pick the heading's level: 1 to 4." };
   const ids = [...new Set(input.requirement_ids.filter(Boolean))];
   if (ids.length === 0) return { ok: false, message: "Pick at least one requirement." };
   const correlation_id = randomUUID();

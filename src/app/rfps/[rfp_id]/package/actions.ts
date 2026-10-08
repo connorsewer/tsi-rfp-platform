@@ -16,7 +16,7 @@ import { latestPackage } from "@/lib/decide/context";
 import { decisionHistory } from "@/lib/decide/decision";
 import { isJobLive } from "@/lib/extract/jobs";
 import { handleMissing, reopenMissing } from "@/lib/ingest/missing";
-import { confirmStageChecks, STAGE_CHECKS, STAGE_NAME, type CheckStage } from "@/lib/ingest/stage-checks";
+import { confirmStageChecks, setSubmissionMethod, STAGE_CHECKS, STAGE_NAME, type CheckStage } from "@/lib/ingest/stage-checks";
 
 export interface PackageActionResult {
   ok: boolean;
@@ -82,6 +82,20 @@ export async function confirmChecks(rfp_id: string, formData: FormData): Promise
   revalidatePath("/today");
   const what = STAGE_CHECKS[stage]?.find((c) => c.key === key)?.label.split(":")[0] ?? "Check";
   return { ok: true, message: r.status.met ? `${what} recorded. The ${STAGE_NAME[stage]} checks are done.` : `${what} recorded.` };
+}
+
+/** Says how the RFP is submitted, from the stage checks card; email or hard copy turns the portal checks off. */
+export async function setMethodAction(rfp_id: string, formData: FormData): Promise<PackageActionResult> {
+  const gate = await writer();
+  if (!gate.ok) return gate;
+  const r = setSubmissionMethod(getDb(), { rfp_id, method: String(formData.get("method") ?? ""), actor_id: gate.me.actorId });
+  if (r.ok) {
+    refresh(rfp_id);
+    revalidatePath(`/rfps/${rfp_id}/submission`);
+    revalidatePath(`/rfps/${rfp_id}/review/final-qa`);
+    revalidatePath("/today");
+  }
+  return r;
 }
 
 /** D-151. A suspected-missing item is handled: off the list, kept on the record. */

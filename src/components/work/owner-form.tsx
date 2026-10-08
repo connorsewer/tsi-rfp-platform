@@ -18,8 +18,8 @@ export interface OwnerFormProps {
   lead_id: string | null;
   /** D-149: who drafts the answers (the RFP's first proposal writer; the CRM's analyst when it came from there). */
   writer_id?: string | null;
-  /** From `people`. Empty until the SME list has been imported, so the form falls back to typing a name. */
-  roster: Array<{ person_id: string; name: string }>;
+  /** From `people` (pickerRoster). Empty until the SME list has been imported, so the form falls back to typing a name. */
+  roster: Array<{ person_id: string; name: string; writes?: boolean }>;
   /** Renders the trigger as a small link ("Assign", "Change") for one-line headers. */
   compact?: boolean;
   /** Controlled, with no trigger of its own (the portfolio's row menu and O key open it). */
@@ -36,6 +36,9 @@ type Role = "opportunity_owner_id" | "rfp_lead_id" | "writer_id";
 /** The picker's "Someone not on People yet". */
 const NEW = "__new__";
 const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
+
+/** Who a writer picker offers: people with a writer or super admin sign-in, or everyone while nobody has one yet. */
+export const writersIn = <P extends { writes?: boolean }>(roster: P[]): P[] => (roster.some((p) => p.writes) ? roster.filter((p) => p.writes) : roster);
 
 /**
  * WO item 5. Sits on the handoff header, because "who owns it" is one of the four
@@ -125,7 +128,7 @@ export function OwnerForm({ rfp_id, actor_id, owner_id, lead_id, writer_id, rost
       );
     }
     // Nikki 10-07: in name order, whatever order the roster was read in.
-    const options = [...roster].sort(byName).map((person) => ({ value: person.person_id, label: person.name }));
+    const options = [...(id === "writer_id" ? writersIn(roster) : roster)].sort(byName).map((person) => ({ value: person.person_id, label: person.name }));
     if (held && !options.some((o) => o.value === held)) options.unshift({ value: held, label: held });
     if (held) options.push({ value: "none", label: "Nobody" });
     if (addPerson) options.push({ value: NEW, label: "Someone not on People yet" });

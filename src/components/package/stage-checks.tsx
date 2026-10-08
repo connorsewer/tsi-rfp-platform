@@ -29,27 +29,33 @@ export function StageChecks({
   title,
   note,
   checks,
+  ask_method,
   confirm,
+  setMethod,
 }: {
   rfpId: string;
   stage: "draft" | "review" | "submit";
   title: string;
   note: string;
   checks: StageCheckView[];
+  /** The files never said how it's submitted: one question first, so the portal checks can go. */
+  ask_method?: boolean;
   confirm: (rfp_id: string, formData: FormData) => Promise<PackageActionResult>;
+  setMethod: (rfp_id: string, formData: FormData) => Promise<PackageActionResult>;
 }) {
+  const method = ask_method ? [{ key: "submission_method", label: "How is this submitted?", done: false, detail: "The portal checks only apply to a portal.", act: <MethodPick rfpId={rfpId} setMethod={setMethod} /> }] : [];
   return (
     <div className="-mx-4 @container">
       <ChecklistCard
         title={title}
         note={note}
-        steps={checks.map((c) => ({
+        steps={[...method, ...checks.map((c) => ({
           key: c.key,
           label: c.label,
           done: c.done || c.not_applicable,
           detail: c.not_applicable ? "Not applicable: no portal" : c.done ? [c.who, c.note].filter(Boolean).join(" · ") || undefined : undefined,
           act: <CheckDone rfpId={rfpId} stage={stage} check={c} confirm={confirm} />,
-        }))}
+        }))]}
       />
     </div>
   );
@@ -90,5 +96,36 @@ function CheckDone({ rfpId, stage, check, confirm }: { rfpId: string; stage: str
         Done
       </Button>
     </form>
+  );
+}
+
+const METHODS = [
+  { value: "portal", label: "Portal" },
+  { value: "email", label: "Email" },
+  { value: "hard_copy", label: "Hard copy" },
+] as const;
+
+function MethodPick({ rfpId, setMethod }: { rfpId: string; setMethod: (rfp_id: string, formData: FormData) => Promise<PackageActionResult> }) {
+  const [picked, setPicked] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  const router = useRouter();
+  const pick = (method: string) => {
+    const fd = new FormData();
+    fd.set("method", method);
+    setPicked(method);
+    start(async () => {
+      const r = await setMethod(rfpId, fd);
+      toast(r.message);
+      if (r.ok) router.refresh();
+    });
+  };
+  return (
+    <div className="flex flex-wrap items-center gap-2" role="group" aria-label="How is this submitted?">
+      {METHODS.map((m) => (
+        <Button key={m.value} type="button" size="sm" variant="outline" pending={pending && picked === m.value} onClick={() => !pending && pick(m.value)}>
+          {m.label}
+        </Button>
+      ))}
+    </div>
   );
 }

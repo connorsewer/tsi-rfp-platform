@@ -1,9 +1,9 @@
-import { and, eq, gte, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { getDb } from "@/lib/domain/db";
 import type { AiProvider, ModelTier } from "@/lib/domain/enums";
 import { JUDGE_ADAPTER } from "@/lib/domain/enums";
-import { ai_runs } from "@/lib/domain/schema";
+import { accounts, ai_runs } from "@/lib/domain/schema";
 import { policy } from "@/config/policy";
 import { SpendCeilingError } from "./contracts";
 import { getSpendWindowStart } from "./settings";
@@ -22,18 +22,35 @@ const ENV_CEILING_VAR: Partial<Record<AiProvider, string>> = {
   anthropic: "ANTHROPIC_SPEND_CEILING_USD",
 };
 
-export function ceilingFor(provider: AiProvider): number {
+const envCeiling = (provider: AiProvider): number | null => {
   const envVar = ENV_CEILING_VAR[provider];
   const envVal = envVar ? process.env[envVar] : undefined;
-  if (envVal !== undefined && envVal !== "") return Number(envVal);
+  return envVal !== undefined && envVal !== "" ? Number(envVal) : null;
+};
+
+/** People the per-person allowance counts: a working writer or super admin sign-in. At least one. */
+export function aiSeats(db: Db): number {
+  const row = db
+    .select({ n: sql<number>`count(*)` })
+    .from(accounts)
+    .where(and(inArray(accounts.role, ["writer", "super_admin"]), isNull(accounts.turned_off_at)))
+    .get();
+  return Math.max(1, row?.n ?? 0);
+}
+
+/** The week's ceiling: the env override, else the per-person allowance times the seats (D-178), else the policy's flat number. */
+export function ceilingFor(provider: AiProvider, db: Db = getDb()): number {
+  const env = envCeiling(provider);
+  if (env !== null) return env;
+  const each = policy.spend.per_user_usd.value[provider];
+  if (each !== undefined) return each * aiSeats(db);
   return policy.spend.ceilings_usd.value[provider] ?? 0;
 }
 
-/** Where `ceilingFor` got its number: an .env override or the policy default. */
-export function ceilingSource(provider: AiProvider): "env" | "policy" {
-  const envVar = ENV_CEILING_VAR[provider];
-  const envVal = envVar ? process.env[envVar] : undefined;
-  return envVal !== undefined && envVal !== "" ? "env" : "policy";
+/** Where `ceilingFor` got its number. */
+export function ceilingSource(provider: AiProvider): "env" | "per_user" | "policy" {
+  if (envCeiling(provider) !== null) return "env";
+  return policy.spend.per_user_usd.value[provider] !== undefined ? "per_user" : "policy";
 }
 
 /** Rough estimate: input chars / 4, plus a flat rough max-output-token allowance. */
@@ -135,7 +152,7 @@ export async function ensureSpendAllowed(
   ctx: SpendCheckContext,
   db: Db = getDb(),
 ): Promise<void> {
-  const ceiling = ceilingFor(provider);
+  const ceiling = ceilingFor(provider, db);
   const since = await windowStart(db);
   const spent = await spentSince(db, provider, since);
   if (spent + estimateUsd <= ceiling) return;

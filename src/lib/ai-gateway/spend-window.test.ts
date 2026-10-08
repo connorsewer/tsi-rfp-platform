@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Db } from "@/lib/domain/db";
 import { openDb } from "@/lib/domain/db";
+import * as S from "@/lib/domain/schema";
 import { ai_runs } from "@/lib/domain/schema";
 import { SpendCeilingError } from "./contracts";
 import { setSpendWindowStart } from "./settings";
-import { ensureSpendAllowed, spendWindowStart, weekStart } from "./spend";
+import { aiSeats, ceilingFor, ceilingSource, ensureSpendAllowed, spendWindowStart, weekStart } from "./spend";
 
 describe("weekStart (D-158)", () => {
   it("is Monday 00:00 on TSI's clock", () => {
@@ -55,5 +56,34 @@ describe("ensureSpendAllowed counts this week only", () => {
     run("2026-09-28T12:00:00.000Z", 9.5);
     await setSpendWindowStart("2026-09-29T00:00:00.000Z", db);
     await expect(ensureSpendAllowed("openai", 1, ctx, db)).resolves.toBeUndefined();
+  });
+});
+
+describe("per-person ceiling (D-178)", () => {
+  it("gives OpenAI $20 a week for each working writer or super admin, and the env ceiling still wins", () => {
+    const db = openDb(":memory:");
+    const prior = process.env.OPENAI_SPEND_CEILING_USD;
+    delete process.env.OPENAI_SPEND_CEILING_USD;
+    try {
+      expect(ceilingFor("openai", db)).toBe(20);
+      const add = (name: string, role: "super_admin" | "writer" | "viewer", turned_off_at: string | null = null) => {
+        const p = db.insert(S.people).values({ name }).returning().get();
+        db.insert(S.accounts).values({ person_id: p.person_id, actor_id: p.person_id, role, turned_off_at }).run();
+      };
+      add("Nikki", "super_admin");
+      add("Neil", "writer");
+      add("Joanna", "writer");
+      add("Vic", "viewer");
+      add("Gone", "writer", "2026-10-01T00:00:00Z");
+      expect(aiSeats(db)).toBe(3);
+      expect(ceilingFor("openai", db)).toBe(60);
+      expect(ceilingSource("openai")).toBe("per_user");
+      process.env.OPENAI_SPEND_CEILING_USD = "15";
+      expect(ceilingFor("openai", db)).toBe(15);
+      expect(ceilingSource("openai")).toBe("env");
+    } finally {
+      if (prior === undefined) delete process.env.OPENAI_SPEND_CEILING_USD;
+      else process.env.OPENAI_SPEND_CEILING_USD = prior;
+    }
   });
 });

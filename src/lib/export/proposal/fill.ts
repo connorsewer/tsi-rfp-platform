@@ -34,7 +34,7 @@ import { TEMPLATES, type Cover, type Lockup, type TemplateId } from "./templates
  * - Letter: the template's own signer, or another for the same brand (name and title lines).
  * - Table of contents: the field is kept and marked to rebuild when Word opens the file.
  * - Executive summary: the summary and lead sentence, when written.
- * - Proposal response: the RFP's headings one level under "Proposal response" (Heading 2 to 4),
+ * - Proposal response: the RFP's headings one level under "Proposal response" (Heading 2 to 5),
  *   each question in TSI Question, each answer in TSI Body Text and the TSI bullet styles, inside
  *   a tagged control so an edited copy can come back (word-tags.ts).
  * - Appendices: one per exhibit, or the section left out when there are none.
@@ -73,7 +73,7 @@ export interface ProposalFields {
 }
 
 export type BodyItem =
-  | { kind: "heading"; level: 1 | 2 | 3; text: string }
+  | { kind: "heading"; level: 1 | 2 | 3 | 4; text: string }
   | { kind: "question"; label: string | null; text: string; answer: { tag: string; alias: string; text: string } };
 
 export interface ProposalInput {
@@ -285,7 +285,7 @@ function responseBlocks(body: BodyItem[], client: string, protos: Protos): Block
   const blocks: Block[] = [];
   for (const item of body) {
     if (item.kind === "heading") {
-      // The RFP's top level takes the template's section heading; deeper ones Heading 3 and 4.
+      // The RFP's top level takes the template's section heading; deeper ones Heading 3 to 5.
       const look = item.level === 1 ? protos.heading : styleProto(`Heading${item.level + 1}`);
       blocks.push({ kind: "p", xml: protoParagraph(look, [{ text: xmlChars(item.text) }]) });
     } else {

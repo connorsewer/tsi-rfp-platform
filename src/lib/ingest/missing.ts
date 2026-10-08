@@ -12,6 +12,42 @@ import { isClosed } from "@/lib/rfp/lifecycle";
 /** The same item in other spacing or case is the same item. */
 export const missingKey = (item: string) => item.trim().toLowerCase().replace(/\s+/g, " ");
 
+/** A suspected-missing item in fixed words: what's missing and where to look. */
+export interface PlainMissing {
+  line: string;
+  look: string;
+}
+
+const PLAIN: Array<{ when: RegExp } & PlainMissing> = [
+  {
+    when: /captur|partial|incomplete|truncat|unreadable|scanned|\bocr\b|not (?:fully )?(?:read|extracted)|cut off/i,
+    line: "Some files may not have been read in full.",
+    look: "Open each file under Files and check every page came through. Upload a clean copy where one didn't.",
+  },
+  {
+    when: /pric|cost (?:proposal|form|sheet)|rate (?:sheet|card|schedule)|fee schedule/i,
+    line: "No pricing form came with the RFP.",
+    look: "Check the buyer's portal for a pricing or cost form, or ask the buyer whether one is coming.",
+  },
+  { when: /addend|amendment/i, line: "An addendum may exist that isn't in the files.", look: "Check the portal for addenda issued since the RFP was posted." },
+  {
+    when: /\bq\s*&\s*a\b|questions and answers|clarification/i,
+    line: "The buyer's answers to questions aren't in the files.",
+    look: "Check the portal after the question deadline and add them under Files.",
+  },
+  { when: /contract|terms and conditions|\bmsa\b/i, line: "The contract or its terms aren't in the files.", look: "Check the RFP's list of attachments and the portal." },
+];
+
+/**
+ * Nikki, 8 Oct: "Capture completeness is partial for all listed files" meant nothing to her. The
+ * reader's item in fixed words when it is one of the usual kinds; null keeps its own words (a
+ * document the RFP names reads plainly as it is).
+ */
+export function plainMissing(item: string): PlainMissing | null {
+  const hit = PLAIN.find((p) => p.when.test(item));
+  return hit ? { line: hit.line, look: hit.look } : null;
+}
+
 export interface HandledMissing {
   item: string;
   by: string;
