@@ -52,6 +52,8 @@ import { AWAITING_STATES, CLOSED_STATES, isAwaiting } from "@/lib/rfp/lifecycle"
 import { pastDeadline } from "@/lib/rfp/past-deadline";
 import { freshnessChecks } from "@/lib/freshness/checks";
 import { openMatchSuggestions } from "@/lib/crm/match";
+import { rfpsToAddToCrm } from "@/lib/crm/create";
+import { crm } from "@/lib/crm/zoho";
 import { emailOn } from "@/lib/email/setting";
 import { stalledTasks } from "@/lib/shell/background-health";
 import { pursued } from "@/lib/rfp/pursued";
@@ -69,7 +71,7 @@ export const ACT_KINDS = [
   "assign_owner", "confirm_fields", "decide_gates", "record_decision", "assign_tier", "approve_plan", "review_answers",
   "draft_assigned", "recheck_override", "approve_dispatch", "attest_package", "stage_checks", "addendum_review", "send_buyer_questions", "classify_intake", "routed_intake", "start_final_qa",
   "sign_off_final_qa", "authorize_submission", "record_receipt", "confirm_sent", "library_review", "recheck_library", "source_changed", "expert_verdicts", "renew_documents", "directory_gaps", "check_freshness", "waiting_sme", "waiting_buyer",
-  "agent_request", "crm_match", "background_stalled",
+  "agent_request", "crm_match", "crm_create", "background_stalled",
 ] as const;
 export type ActKind = (typeof ACT_KINDS)[number];
 
@@ -1048,6 +1050,29 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
       formKind: "crm_match",
       priority: "package_blocker",
     });
+  }
+
+  // crm_create (D-180): an RFP converted from Intake that isn't in the CRM yet, for whoever converted it and its lead.
+  if (crm().configured()) {
+    for (const { rfp, converted_by, converted_at } of rfpsToAddToCrm(db)) {
+      if (!isMe(converted_by) && !isMe(rfp.rfp_lead_id)) continue;
+      drafts.push({
+        id: `crm_create:${rfp.rfp_id}`,
+        kind: "crm_create",
+        title: "Add this RFP to the CRM",
+        objectLabel: rfpShortName(rfp),
+        rfpId: rfp.rfp_id,
+        rfpName: rfp.rfp_name,
+        dueAt: converted_at ? new Date(new Date(converted_at).getTime() + DAY).toISOString() : null,
+        dueLabel: null,
+        evidenceSummary: "It came in through Intake, so the CRM has no record of it. You see the record before anything is sent, and the CRM sync keeps it current after.",
+        href: `/rfps/${rfp.rfp_id}#crm-add`,
+        stage: "RFP",
+        formKind: "link",
+        priority: "milestone_delay",
+        mine: true,
+      });
+    }
   }
 
   // agent_request (D-079): each ask an agent filed for this person, for an act only a person may do.

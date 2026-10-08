@@ -173,7 +173,13 @@ describe("openActs", () => {
     db.insert(S.people).values({ person_id: NIKKI, name: "Nikki Parker" }).run();
     const routed = db.insert(S.intake_events).values({ source_channel: "shared_mailbox", received_datetime: at(-1) }).returning().get();
     reviewIntake(db, { intake_event_id: routed.intake_event_id, review_outcome: "routed", reviewed_by: "joana.neal", routed_to: NIKKI });
+    // crm_create needs an RFP Nikki converted from Intake with no CRM record, and a CRM connection (D-180).
+    const conv = db.insert(S.rfp_opportunities).values({ rfp_name: "Converted bid", issuer_name: "Buyer", lifecycle_state: "decision_pending" }).returning().get();
+    db.insert(S.intake_events).values({ source_channel: "shared_mailbox", received_datetime: at(-1), review_outcome: "converted_to_rfp_opportunity", reviewed_by: NIKKI, converted_rfp_id: conv.rfp_id }).run();
+    const keys = ["CRM_CLIENT_ID", "CRM_CLIENT_SECRET", "CRM_REFRESH_TOKEN"] as const;
+    for (const k of keys) process.env[k] = "x";
     const kinds = new Set(openActs(db, NIKKI, NOW).map((a) => a.kind));
+    for (const k of keys) delete process.env[k];
     for (const k of ACT_KINDS) expect(kinds, k).toContain(k);
   });
 

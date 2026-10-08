@@ -237,3 +237,37 @@ describe("CRM sync (D-136)", () => {
     expect(r).toMatchObject({ ok: false, message: expect.stringMatching(/CRM_CLIENT_ID/) });
   });
 });
+
+describe("finding and creating records (D-180)", () => {
+  function fetcher(answer: (url: URL, init?: RequestInit) => { status: number; body?: unknown }) {
+    const calls: Array<{ url: URL; init?: RequestInit }> = [];
+    const f = (async (input: string | URL | Request, init?: RequestInit) => {
+      const url = new URL(String(input));
+      calls.push({ url, init });
+      if (url.pathname.endsWith("/oauth/v2/token")) return new Response(JSON.stringify({ access_token: "t", api_domain: "https://api.example", expires_in: 3600 }), { status: 200 });
+      const a = answer(url, init);
+      return new Response(a.body === undefined ? null : JSON.stringify(a.body), { status: a.status });
+    }) as typeof fetch;
+    return { f, calls };
+  }
+
+  it("searches accounts with a clean word, reads none as an empty list, and creates with a POST", async () => {
+    const { f, calls } = fetcher((url, init) => {
+      if (url.pathname.endsWith("/Accounts/search")) return url.searchParams.get("word") === "City of Harbor" ? { status: 200, body: { data: [{ id: "500", Account_Name: "City of Harbor", Billing_State: "WA" }] } } : { status: 204 };
+      if (init?.method === "POST") return { status: 201, body: { data: [{ code: "SUCCESS", details: { id: "777" } }] } };
+      return { status: 404, body: { code: "INVALID_URL_PATTERN" } };
+    });
+    const a = zohoAdapter({ env: ENV, fetch: f });
+    expect(await a.findAccounts!("City of (Harbor)")).toEqual([{ id: "500", name: "City of Harbor", detail: "WA" }]);
+    expect(await a.findAccounts!("Nowhere")).toEqual([]);
+    expect(await a.create!("RFPS_Details", { RFP_Name: "x" })).toEqual({ ok: true, id: "777" });
+    const post = calls.find((c) => c.init?.method === "POST" && c.url.pathname.startsWith("/crm/"))!;
+    expect(post.url.pathname).toBe("/crm/v8/RFPS_Details");
+    expect(JSON.parse(String(post.init?.body))).toEqual({ data: [{ RFP_Name: "x" }] });
+  });
+
+  it("says which field the CRM refused on a create", async () => {
+    const { f } = fetcher(() => ({ status: 400, body: { data: [{ code: "MANDATORY_NOT_FOUND", details: { api_name: "RFP_Contact" } }] } }));
+    expect(await zohoAdapter({ env: ENV, fetch: f }).create!("RFPS_Details", {})).toEqual({ ok: false, message: "MANDATORY_NOT_FOUND on RFP_Contact" });
+  });
+});
