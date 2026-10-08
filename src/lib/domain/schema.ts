@@ -738,6 +738,51 @@ export const fact_links = sqliteTable(
   (t) => [primaryKey({ columns: [t.content_item_id, t.fact_id, t.mention] }), index("fact_links_fact_idx").on(t.fact_id)],
 );
 
+/**
+ * Writer view W2, "Keep for this RFP" and "Add a scoped fact". A fact's value for one RFP or one
+ * line of business, where it differs from the registry's. The number check reads an RFP's
+ * answers against the RFP's value first, then its line of business's, then the registry's.
+ * The registry row is never touched, so the KB import can't undo one.
+ */
+export const fact_values = sqliteTable(
+  "fact_values",
+  {
+    fact_id: text().notNull(),
+    scope: text({ enum: E.FACT_VALUE_SCOPE }).notNull(),
+    /** The RFP's id, or the line of business. */
+    scope_id: text().notNull(),
+    value_text: text().notNull(),
+    value_number: real(),
+    /** Why it differs, e.g. "From an answer edit on WR Berkley RFP, 3.3". */
+    reason: text(),
+    set_by: text().notNull(),
+    set_at: now().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.fact_id, t.scope, t.scope_id] })],
+);
+
+/**
+ * Writer view W2, "Update the fact" by someone who doesn't keep it: a request to the fact's
+ * steward, who applies it (a fact added in the app) or changes the KB (a registry fact).
+ */
+export const fact_requests = sqliteTable(
+  "fact_requests",
+  {
+    request_id: uuid().primaryKey(),
+    fact_id: text().notNull(),
+    value_text: text().notNull(),
+    reason: text(),
+    rfp_id: text(),
+    proposed_change_id: text(),
+    requested_by: text().notNull(),
+    requested_at: now().notNull(),
+    status: text({ enum: E.FACT_REQUEST_STATUS }).notNull().default("open"),
+    decided_by: text(),
+    decided_at: text(),
+  },
+  (t) => [index("fact_requests_open_idx").on(t.status, t.fact_id)],
+);
+
 // -------------------------------------------------------------- response
 
 export type GovernanceFlag = {

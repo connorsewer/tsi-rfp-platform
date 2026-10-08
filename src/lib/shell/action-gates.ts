@@ -107,6 +107,7 @@ export const ACTION_GATES: Record<string, GateSet> = {
   "app/rfps/[rfp_id]/drafting/actions.ts copySameAnswerAction": ["acting"],
   "app/rfps/[rfp_id]/drafting/actions.ts decideRfpChange": ["acting"],
   "app/rfps/[rfp_id]/drafting/actions.ts placeChangeAction": ["writer"],
+  "app/rfps/[rfp_id]/drafting/actions.ts placeFactAction": ["writer"],
   "app/rfps/[rfp_id]/drafting/actions.ts draftOneAnswer": ["writer"],
   "app/rfps/[rfp_id]/drafting/actions.ts draftRemainingAnswers": ["writer"],
   "app/rfps/[rfp_id]/drafting/actions.ts reviseAnswer": ["acting"],
@@ -128,6 +129,8 @@ export const ACTION_GATES: Record<string, GateSet> = {
   // app/rfps/[rfp_id]/drafting/proposal/actions.ts
   "app/rfps/[rfp_id]/drafting/proposal/actions.ts saveProposalAct": ["writer"],
   // app/rfps/[rfp_id]/drafting/registry/actions.ts
+  "app/rfps/[rfp_id]/drafting/registry/actions.ts decideFactRequestAct": ["writer"],
+  "app/rfps/[rfp_id]/drafting/registry/actions.ts removeFactValueAct": ["writer"],
   "app/rfps/[rfp_id]/drafting/registry/actions.ts adoptProposalAct": ["superAdmin"],
   "app/rfps/[rfp_id]/drafting/registry/actions.ts changeFactValueAct": ["superAdmin"],
   "app/rfps/[rfp_id]/drafting/registry/actions.ts confirmFactAct": ["superAdmin"],

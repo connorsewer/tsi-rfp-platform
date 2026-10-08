@@ -24,6 +24,7 @@ import { currentResponse } from "@/lib/domain/latest-version";
 import { chargedToStarter } from "@/lib/domain/charge";
 import { serverAction } from "@/lib/actions/server";
 import { touchedEntries, type TouchedEntry } from "@/lib/library/change-home";
+import { touchedFacts, type TouchedFact } from "@/lib/facts/fact-home";
 
 export interface DraftActionResult {
   ok: boolean;
@@ -205,20 +206,26 @@ export async function applyDraftingNotesAction(rfp_id: string): Promise<DraftAct
  * Accept or reject one proposed change on this RFP, from Word, the drafting notes or the consistency pass. Accepting writes the next version.
  * Writer view W2: an accepted answer change also names the library entries whose words it changed, for "Where should the change live?".
  */
-export async function decideRfpChange(rfp_id: string, input: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string; seen_version?: number }): Promise<DraftActionResult & { touched?: TouchedEntry[] }> {
+export async function decideRfpChange(rfp_id: string, input: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string; seen_version?: number }): Promise<DraftActionResult & { touched?: TouchedEntry[]; facts?: TouchedFact[] }> {
   const db = getDb();
   const result = decideProposed(db, { ...input, rfp_id, actor_id: await acting() });
   let touched: TouchedEntry[] | undefined;
+  let facts: TouchedFact[] | undefined;
   // An accepted answer is a new version: the checks read it, as after any edit.
   if (result.ok && result.version && result.target.target_type === "response_item") {
     const latest = currentResponse(db, result.target.target_id);
     if (latest) checkInBackground(db, gateway, latest.response_item_id);
     const person = await me();
-    touched = touchedEntries(db, input.change_id, { ids: [person.personId, person.actorId], role: person.role });
+    const who = { ids: [person.personId, person.actorId], role: person.role };
+    touched = touchedEntries(db, input.change_id, who);
+    facts = touchedFacts(db, input.change_id, who);
   }
   revalidatePath(`/rfps/${rfp_id}`, "layout");
-  return { ok: result.ok, message: result.message, ...(touched?.length ? { touched } : {}) };
+  return { ok: result.ok, message: result.message, ...(touched?.length ? { touched } : {}), ...(facts?.length ? { facts } : {}) };
 }
 
 /** Writer view W2: a new variant of the entry, or the entry's next version (sent to its owner when the person doesn't own it). */
 export const placeChangeAction = serverAction("library_place_change", (rfp_id: string, change_id: string, content_item_id: string, home: "variant" | "update") => ({ rfp_id, change_id, content_item_id, home }));
+
+/** Writer view W2: Keep for this RFP, Add a scoped fact, or Update the fact (sent to its steward when the person doesn't keep it). */
+export const placeFactAction = serverAction("fact_place_change", (rfp_id: string, change_id: string, fact_id: string, home: "keep" | "scoped" | "update") => ({ rfp_id, change_id, fact_id, home }));

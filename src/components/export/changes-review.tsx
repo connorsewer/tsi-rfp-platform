@@ -8,12 +8,17 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import type { ChangeRow, DiffPart } from "@/lib/export/changes-view";
 import type { ChangeHome, TouchedEntry } from "@/lib/library/change-home";
+import type { FactHome, TouchedFact } from "@/lib/facts/fact-home";
+import { lobLabel } from "@/lib/library/labels";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import { Textarea } from "@/components/ui/textarea";
 
-type Decide = (input: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string; seen_version?: number }) => Promise<{ ok: boolean; message: string; touched?: TouchedEntry[] }>;
+type Decide = (input: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string; seen_version?: number }) => Promise<{ ok: boolean; message: string; touched?: TouchedEntry[]; facts?: TouchedFact[] }>;
 /** Writer view W2: where an accepted answer change lives in the library. */
 type Place = (change_id: string, content_item_id: string, home: ChangeHome) => Promise<{ ok: boolean; message: string }>;
+type PlaceFact = (change_id: string, fact_id: string, home: FactHome) => Promise<{ ok: boolean; message: string }>;
+/** What an accepted change touched: library entries, and registry facts it gave a new figure. */
+type Placed = { entries: TouchedEntry[]; facts: TouchedFact[] };
 
 /** The document's words against the exported version: added words green, removed words struck. */
 export function Diff({ parts }: { parts: DiffPart[] }) {
@@ -49,59 +54,111 @@ function Outcome({ row }: { row: ChangeRow }) {
   return <span className="text-table text-muted-foreground">Rejected{row.decided ? ` by ${row.decided}` : ""}; the {noun(row)} kept its words</span>;
 }
 
+/** One thing a change touched, and the ways it can go. A choice without `run` records nothing. */
+interface Home {
+  key: string;
+  name: ReactNode;
+  note?: string;
+  choices: Array<{ label: string; run?: () => Promise<{ ok: boolean; message: string }>; done?: string }>;
+}
+
 /**
- * Writer view W2, "Where should the change live?" The answer keeps its words whatever is chosen;
- * This RFP only is the default and records nothing. Shown once, right after the accept.
+ * Writer view W2, "Where should the change live?" The answer keeps its words whatever is chosen.
+ * The first choice is the default and records nothing for an entry ("This RFP only"); for a fact it
+ * keeps the new figure on this RFP. Shown once, right after the accept.
  */
-function ChangeHomes({ changeId, entries, place }: { changeId: string; entries: TouchedEntry[]; place: Place }) {
+function ChangeHomes({ homes, lead }: { homes: Home[]; lead: string }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [busy, setBusy] = useState<string | null>(null);
   const [done, setDone] = useState<Record<string, string>>({});
-  const choose = (e: TouchedEntry, home: ChangeHome) => {
-    setBusy(`${e.content_item_id}:${home}`);
+  const choose = (h: Home, c: Home["choices"][number]) => {
+    const run = c.run;
+    if (!run) return setDone((d) => ({ ...d, [h.key]: c.done ?? "" }));
+    setBusy(`${h.key}:${c.label}`);
     start(async () => {
-      const r = await place(changeId, e.content_item_id, home);
+      const r = await run();
       if (r.ok) {
-        setDone((d) => ({ ...d, [e.content_item_id]: r.message }));
+        setDone((d) => ({ ...d, [h.key]: r.message }));
         router.refresh();
       } else toast.error(r.message);
       setBusy(null);
     });
   };
-  const on = (e: TouchedEntry, home: ChangeHome) => pending && busy === `${e.content_item_id}:${home}`;
+  const on = (h: Home, label: string) => pending && busy === `${h.key}:${label}`;
   return (
     <div className="flex flex-col gap-2 rounded-sm border border-border bg-muted px-3 py-2">
       <p className="text-table font-semibold">Where should the change live?</p>
-      <p className="text-table text-pretty text-muted-foreground">
-        The words you changed came from the library. The answer keeps them either way; the {entries.length === 1 ? "entry stays" : "entries stay"} as {entries.length === 1 ? "it is" : "they are"} unless you choose otherwise.
-      </p>
+      <p className="text-table text-pretty text-muted-foreground">{lead}</p>
       <ul className="flex flex-col gap-2">
-        {entries.map((e) => (
-          <li key={e.content_item_id} className="flex flex-col gap-1">
-            <Link href={`/content/${e.content_item_id}`} className="w-fit rounded-xs text-table hover:underline focus-visible:focus-ring">
-              {e.title}
-            </Link>
-            {done[e.content_item_id] ? (
-              <span className="text-table text-gov-supports">{done[e.content_item_id]}</span>
+        {homes.map((h) => (
+          <li key={h.key} className="flex flex-col gap-1">
+            {h.name}
+            {done[h.key] ? (
+              <span className="text-table text-gov-supports">{done[h.key]}</span>
             ) : (
-              <div className="flex flex-wrap items-center gap-2">
-                <Button size="sm" variant="ghost" disabled={pending} onClick={() => setDone((d) => ({ ...d, [e.content_item_id]: "Kept for this RFP only." }))}>
-                  This RFP only
-                </Button>
-                <Button size="sm" variant="outline" disabled={pending && !on(e, "variant")} pending={on(e, "variant")} onClick={() => choose(e, "variant")}>
-                  New variant
-                </Button>
-                <Button size="sm" variant="outline" disabled={pending && !on(e, "update")} pending={on(e, "update")} onClick={() => choose(e, "update")}>
-                  {e.can_update ? "Update the entry" : `Send to ${e.owner_name ?? "the owner"} to update`}
-                </Button>
-              </div>
+              <>
+                <div className="flex flex-wrap items-center gap-2">
+                  {h.choices.map((c, i) => (
+                    <Button key={c.label} size="sm" variant={i === 0 ? "ghost" : "outline"} disabled={pending && !on(h, c.label)} pending={on(h, c.label)} onClick={() => choose(h, c)}>
+                      {c.label}
+                    </Button>
+                  ))}
+                </div>
+                {h.note && <span className="text-meta text-muted-foreground">{h.note}</span>}
+              </>
             )}
           </li>
         ))}
       </ul>
     </div>
   );
+}
+
+const entryLink = (id: string, title: string) => (
+  <Link href={`/content/${id}`} className="w-fit rounded-xs text-table hover:underline focus-visible:focus-ring">
+    {title}
+  </Link>
+);
+
+/** The touched entries and facts as choices, run through the page's two acts. */
+function homesFor(changeId: string, placed: Placed, place: Place | undefined, placeFact: PlaceFact | undefined): Home[] {
+  const entries: Home[] = place
+    ? placed.entries.map((e) => ({
+        key: `entry:${e.content_item_id}`,
+        name: entryLink(e.content_item_id, e.title),
+        choices: [
+          { label: "This RFP only", done: "Kept for this RFP only." },
+          { label: "New variant", run: () => place(changeId, e.content_item_id, "variant") },
+          { label: e.can_update ? "Update the entry" : `Send to ${e.owner_name ?? "the owner"} to update`, run: () => place(changeId, e.content_item_id, "update") },
+        ],
+      }))
+    : [];
+  const facts: Home[] = placeFact
+    ? placed.facts.map((f) => ({
+        key: `fact:${f.fact_id}`,
+        name: (
+          <span className="text-table">
+            {f.label}: <span className="text-muted-foreground line-through decoration-foreground/40">{f.was}</span> {f.now}
+          </span>
+        ),
+        note: f.update === "kb" ? "This fact comes from the KB registry file, so a new value goes in there." : undefined,
+        choices: [
+          { label: "Keep for this RFP", run: () => placeFact(changeId, f.fact_id, "keep") },
+          ...(f.line_of_business ? [{ label: `Add a scoped fact for ${lobLabel(f.line_of_business)}`, run: () => placeFact(changeId, f.fact_id, "scoped") }] : []),
+          ...(f.update === "kb" ? [] : [{ label: f.update === "direct" ? "Update the fact" : `Send to ${f.steward_name ?? "a super admin"} to update`, run: () => placeFact(changeId, f.fact_id, "update") }]),
+        ],
+      }))
+    : [];
+  return [...entries, ...facts];
+}
+
+function leadFor(placed: Placed): string {
+  const e = placed.entries.length > 0;
+  const f = placed.facts.length > 0;
+  const said = e && f ? "The words you changed came from the library and state a fact the registry holds." : e ? "The words you changed came from the library." : "The figure you changed is one the facts registry holds.";
+  const kept = e && f ? "the library and the registry stay" : e ? `the ${placed.entries.length === 1 ? "entry stays" : "entries stay"}` : "the registry stays";
+  return `${said} The answer keeps your words either way; ${kept} as ${e && !f && placed.entries.length === 1 ? "it is" : f && !e ? "it is" : "they are"} unless you choose otherwise.`;
 }
 
 function ChangeCard({
@@ -117,7 +174,7 @@ function ChangeCard({
 }: {
   row: ChangeRow;
   decide: Decide;
-  onPlaced: (entries: TouchedEntry[]) => void;
+  onPlaced: (placed: Placed) => void;
   busy: boolean;
   locked: boolean;
   onDecide: (id: string, run: () => Promise<void>) => void;
@@ -136,7 +193,7 @@ function ChangeCard({
       const r = await decide({ change_id: row.change_id, decision, seen_version: row.current_version, ...(decision === "accepted" && editing ? { edited_text: text } : {}) });
       if (r.ok) {
         setEditing(false);
-        if (r.touched?.length) onPlaced(r.touched);
+        if (r.touched?.length || r.facts?.length) onPlaced({ entries: r.touched ?? [], facts: r.facts ?? [] });
         toast(r.message);
       } else toast.error(r.message);
     });
@@ -214,7 +271,7 @@ function ChangeCard({
  * drafting notes, the consistency pass, chat. One per answer or entry, each accepted, edited
  * first, or rejected on its own; accepting saves the next version under the person who accepted.
  */
-export function ChangesReview({ rows, decide, place }: { rows: ChangeRow[]; decide: Decide; place?: Place }) {
+export function ChangesReview({ rows, decide, place, placeFact }: { rows: ChangeRow[]; decide: Decide; place?: Place; placeFact?: PlaceFact }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [busy, setBusy] = useState<string | null>(null);
@@ -229,10 +286,14 @@ export function ChangesReview({ rows, decide, place }: { rows: ChangeRow[]; deci
     });
   // Writer view W2: the choice under each accepted change that touched the library. Held here, not on the
   // card, because a list of waiting changes drops the card once it is accepted.
-  const [homes, setHomes] = useState<Array<{ change_id: string; title: string; entries: TouchedEntry[] }>>([]);
+  const [homes, setHomes] = useState<Array<{ change_id: string; title: string; placed: Placed }>>([]);
   const homesOf = (id: string) => homes.find((h) => h.change_id === id);
   const shown = new Set(rows.map((r) => r.change_id));
   const gone = homes.filter((h) => !shown.has(h.change_id));
+  const choice = (change_id: string, placed: Placed) => {
+    const list = homesFor(change_id, placed, place, placeFact);
+    return list.length ? <ChangeHomes homes={list} lead={leadFor(placed)} /> : null;
+  };
   const open = rows.filter((r) => r.decision === "pending");
   // A change whose answer moved on since is read on its own: Accept all leaves it.
   const ready = open.filter((r) => r.current_text === null);
@@ -274,13 +335,12 @@ export function ChangesReview({ rows, decide, place }: { rows: ChangeRow[]; deci
           {rows.length === 0 ? "Nothing is waiting." : open.length === 0 ? "Every change has been decided." : `${open.length} of ${rows.length} still to decide. Nothing changes until it is accepted.${open.length > ready.length ? ` Accept all leaves the ${open.length - ready.length} whose answer moved on since; read ${open.length - ready.length === 1 ? "it" : "each"} first.` : ""}`}
         </span>
       </div>
-      {place &&
-        gone.map((h) => (
-          <div key={h.change_id} className="flex flex-col gap-1">
-            <p className="text-table text-muted-foreground">Accepted: {h.title}</p>
-            <ChangeHomes changeId={h.change_id} entries={h.entries} place={place} />
-          </div>
-        ))}
+      {gone.map((h) => (
+        <div key={h.change_id} className="flex flex-col gap-1">
+          <p className="text-table text-muted-foreground">Accepted: {h.title}</p>
+          {choice(h.change_id, h.placed)}
+        </div>
+      ))}
       {rows.length > 0 && (
         <ul className="rounded-md border border-border bg-surface px-4">
           {rows.map((row) => (
@@ -288,14 +348,14 @@ export function ChangesReview({ rows, decide, place }: { rows: ChangeRow[]; deci
               key={row.change_id}
               row={row}
               decide={decide}
-              onPlaced={(entries) => setHomes((prev) => [...prev.filter((h) => h.change_id !== row.change_id), { change_id: row.change_id, title: `${row.target_type === "response_item" ? `${row.label} · ` : ""}${row.question}`, entries }])}
+              onPlaced={(placed) => setHomes((prev) => [...prev.filter((h) => h.change_id !== row.change_id), { change_id: row.change_id, title: `${row.target_type === "response_item" ? `${row.label} · ` : ""}${row.question}`, placed }])}
               busy={pending && busy === row.change_id}
               locked={pending && busy === "all"}
               onDecide={onDecide}
               editing={editing.has(row.change_id)}
               setEditing={edit(row.change_id)}
             >
-              {place && homesOf(row.change_id) && <ChangeHomes changeId={row.change_id} entries={homesOf(row.change_id)!.entries} place={place} />}
+              {homesOf(row.change_id) && choice(row.change_id, homesOf(row.change_id)!.placed)}
             </ChangeCard>
           ))}
         </ul>

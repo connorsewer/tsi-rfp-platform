@@ -8,7 +8,7 @@ import { rfp_opportunities } from "@/lib/domain/schema";
 import { changeRows } from "@/lib/export/changes-view";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { eq } from "drizzle-orm";
-import { decideRfpChange, placeChangeAction } from "../actions";
+import { decideRfpChange, placeChangeAction, placeFactAction } from "../actions";
 
 export const metadata = { title: "Proposed changes · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -31,7 +31,7 @@ export default async function ProposedChangesPage({ params }: PageProps<"/rfps/[
           </Link>
         </p>
       </div>
-      <ChangesReview rows={rows} decide={decideRfpChange.bind(null, rfp_id)} place={placeChangeAction.bind(null, rfp_id)} />
+      <ChangesReview rows={rows} decide={decideRfpChange.bind(null, rfp_id)} place={placeChangeAction.bind(null, rfp_id)} placeFact={placeFactAction.bind(null, rfp_id)} />
     </div>
   );
 }

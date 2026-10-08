@@ -4,6 +4,8 @@ import { getDb } from "@/lib/domain/db";
 import { people } from "@/lib/domain/schema";
 import { factProposals } from "@/lib/facts/proposals";
 import { factStewardship } from "@/lib/facts/stewardship";
+import { factValues, openFactRequests } from "@/lib/facts/fact-home";
+import { FactAsks } from "@/components/write/fact-asks";
 import { proofOf, registryOverlayView } from "@/lib/governance/registry";
 import { factLinkCounts, maybeRefreshFactLinks } from "@/lib/library/fact-links";
 import { peopleWhoLeft } from "@/lib/people/directory";
@@ -29,7 +31,7 @@ export default async function LibraryFactsPage() {
   return (
     <PageFrame width="wide" className="gap-0">
       <PageHeader title="Facts" className="px-6" />
-      <FactsRegistryView rfpId={null} rows={rows} proposals={factProposals(db)} people={roster} />
+      <FactsRegistryView rfpId={null} rows={rows} proposals={factProposals(db)} people={roster} asks={<FactAsks key="asks" requests={openFactRequests(db)} values={factValues(db, null)} />} />
     </PageFrame>
   );
 }
