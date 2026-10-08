@@ -46,3 +46,6 @@ export function suggestedOutcome(recommended_action: string | null): string | nu
           ? "deleted_untracked"
           : null;
 }
+
+/** D-176: the "Someone not listed" choice in Who it goes to. */
+export const NEW_PERSON = "__new_person";

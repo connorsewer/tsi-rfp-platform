@@ -4,7 +4,7 @@ import { policy } from "@/config/policy";
 import type { Db } from "@/lib/domain/db";
 import { REVIEWER_ACTION } from "@/lib/domain/enums";
 import { holdForVerdict } from "@/lib/library/expert-verdicts";
-import { content_items, people, response_items, review_requests, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { content_items, intake_events, people, response_items, review_requests, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { editContentItem } from "@/lib/library/edit";
 import { afterRecheckReview } from "@/lib/library/recheck-packets";
 import { recordAnswer } from "./sme";
@@ -69,7 +69,7 @@ export type CreateResult = { ok: true; request: ReviewRequestRow; token: string;
 export function createReviewRequest(
   db: Db,
   input: {
-    target_type: "response_item" | "content_item" | "sme_question";
+    target_type: "response_item" | "content_item" | "sme_question" | "intake_event";
     target_id: string;
     reviewer_person_id: string;
     requested_by: string;
@@ -88,6 +88,11 @@ export function createReviewRequest(
     const item = db.select().from(response_items).where(eq(response_items.response_item_id, input.target_id)).get();
     if (!item) return { ok: false, message: "No such answer." };
     frame = { rfp_id: item.rfp_id, version: item.version, retrieval_snapshot_id: item.retrieval_snapshot_id };
+  } else if (input.target_type === "intake_event") {
+    // D-176: a routed intake item. No RFP yet and no version: the person is asked about the item as it is.
+    const item = db.select({ id: intake_events.intake_event_id }).from(intake_events).where(eq(intake_events.intake_event_id, input.target_id)).get();
+    if (!item) return { ok: false, message: "No such intake item." };
+    frame = { rfp_id: null, version: null, retrieval_snapshot_id: null };
   } else if (input.target_type === "sme_question") {
     const q = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, input.target_id)).get();
     if (!q) return { ok: false, message: "No such question." };
@@ -177,6 +182,7 @@ export function recordReview(
   if (link.state === "completed") return { ok: false, message: "This review is already recorded. A new review needs a new link." };
   if (link.superseded) return { ok: false, message: `The answer changed after this link was made. Version ${link.superseded.latest_version} needs a new link.` };
 
+  if (link.request.target_type === "intake_event") return { ok: false, message: "This link asks whether to pursue an opportunity. Answer it on its page." };
   const action = input.action as ReviewerAction;
   if (!REVIEWER_ACTION.includes(action)) return { ok: false, message: "Choose one of the six actions." };
   const reason = input.reason?.trim() ?? "";

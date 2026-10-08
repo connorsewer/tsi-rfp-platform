@@ -43,7 +43,8 @@ import { TodayKeys } from "@/components/today/today-keys";
 import { confirmExtractedField } from "@/app/rfps/[rfp_id]/extraction/actions";
 import { attest, confirmChecks } from "@/app/rfps/[rfp_id]/package/actions";
 import { recordTrustDecision } from "@/app/content/[id]/actions";
-import { addToRfp, convert, review } from "@/app/intake/actions";
+import { addToRfp, convert, review, routeLinkAgain } from "@/app/intake/actions";
+import { seesSuperAdminEdits } from "@/lib/shell/me";
 import { openRfps } from "@/lib/intake/addenda";
 import { routeChoices } from "@/lib/intake/intake-view";
 import { approveAnswer, sendAnswerBack } from "@/app/rfps/[rfp_id]/review/actions";
@@ -131,7 +132,7 @@ function DetailHead({ act, frame, now }: { act: Act; frame: RfpFrame | null; now
   );
 }
 
-function ActDetail({ act, now, actor, actorId, nextHref }: { act: Act; now: Date; actor: string; actorId: string; nextHref: string }) {
+function ActDetail({ act, now, actor, actorId, nextHref, canAddPeople = false }: { act: Act; now: Date; actor: string; actorId: string; nextHref: string; canAddPeople?: boolean }) {
   const db = getDb();
   const frame = act.rfpId ? rfpFrame(db, act.rfpId) : null;
   const head = <DetailHead act={act} frame={frame} now={now} />;
@@ -298,7 +299,7 @@ function ActDetail({ act, now, actor, actorId, nextHref }: { act: Act; now: Date
     return <DirectoryGapsForm gaps={directoryGaps(db)} leavers={leaversWithWork(db)} people={roster} actorName={actor} head={head} name={nameDirectoryPerson} move={moveLeaverWork} />;
   }
   if (act.formKind === "classify_intake") {
-    return <IntakeInlineForm items={act.kind === "routed_intake" ? intakeQueue(db, [act.id.slice("routed_intake:".length)]) : intakeQueue(db)} rfps={openRfps(db)} people={routeChoices(db)} actorName={actor} nextHref={nextHref} head={head} actions={{ review, convert, addToRfp }} />;
+    return <IntakeInlineForm items={act.kind === "routed_intake" ? intakeQueue(db, [act.id.slice("routed_intake:".length)]) : intakeQueue(db)} rfps={openRfps(db)} people={routeChoices(db)} actorName={actor} nextHref={nextHref} head={head} actions={{ review, convert, addToRfp }} canAddPeople={canAddPeople} routeAgain={routeLinkAgain} />;
   }
   if (act.formKind === "stage_form") {
     const form = StageActDetail({ db, act, actor, actorId, nextHref, head });
@@ -586,7 +587,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
           <ActSettle key={selectedAct.id}>
             {/* D-100: a record here moves on at once and waits for Undo; each form names what it recorded. */}
             <AfterAct href={nextHref} actId={selectedAct.id} object={selectedAct.rfpName ?? (selectedAct.objectLabel.split(" · ")[0] || undefined)}>
-              <ActDetail act={selectedAct} now={now} actor={actor} actorId={signed.actorId} nextHref={nextHref} />
+              <ActDetail act={selectedAct} now={now} actor={actor} actorId={signed.actorId} nextHref={nextHref} canAddPeople={await seesSuperAdminEdits()} />
             </AfterAct>
           </ActSettle>
         ) : selectedDone ? (

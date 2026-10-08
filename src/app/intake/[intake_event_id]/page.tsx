@@ -4,6 +4,10 @@ import { notFound } from "next/navigation";
 import { ClassificationChip, DuplicateFlag } from "@/components/intake/chips";
 import { IntakeList } from "@/components/intake/intake-list";
 import { ClassifyButton, IntakeDecisionForm } from "@/components/intake/review-form";
+import { RouteStatusLine } from "@/components/intake/route-status";
+import { routeStatus } from "@/lib/intake/route-link";
+import { routeLinkAgain } from "@/app/intake/actions";
+import { seesSuperAdminEdits } from "@/lib/shell/me";
 import { formatDateTime } from "@/components/rfp/dates";
 import { monthDayYear } from "@/lib/format/date";
 import { label } from "@/components/rfp/labels";
@@ -77,6 +81,8 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
   const rfps = openRfps(db);
   const routeTo = routeChoices(db);
   const routedTo = row.review_outcome === "routed" ? routedOwners(db, [intake_event_id]).get(intake_event_id) : undefined;
+  const route = row.review_outcome === "routed" ? routeStatus(db, intake_event_id) : null;
+  const canAddPeople = await seesSuperAdminEdits();
   // Audit A5-17: an outcome moves on to the next item still waiting, oldest first after this one, or back to the list.
   const waiting = db.select({ id: intake_events.intake_event_id }).from(intake_events).where(isNull(intake_events.review_outcome)).orderBy(asc(intake_events.received_datetime)).all().map((w) => w.id);
   const at = waiting.indexOf(intake_event_id);
@@ -305,15 +311,17 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
                     {row.reviewed_at ? `, ${formatDateTime(row.reviewed_at)}` : ""}
                   </span>
                 </p>
+                {/* D-176: where the routed item stands with its person, and a fresh link and note. */}
+                {route && <RouteStatusLine route={route} routeAgain={routeLinkAgain} />}
                 <details>
                   <summary className="w-fit cursor-pointer rounded-xs text-table text-link underline-offset-2 outline-none select-none hover:underline focus-visible:focus-ring">Change outcome</summary>
                   <div className="pt-3">
-                    <IntakeDecisionForm item={item} rfps={rfps} people={routeTo} actorName={who(signed.actorId)} />
+                    <IntakeDecisionForm item={item} rfps={rfps} people={routeTo} actorName={who(signed.actorId)} canAddPeople={canAddPeople} />
                   </div>
                 </details>
               </>
             ) : (
-              <IntakeDecisionForm item={item} rfps={rfps} people={routeTo} actorName={who(signed.actorId)} nextHref={nextHref} />
+              <IntakeDecisionForm item={item} rfps={rfps} people={routeTo} actorName={who(signed.actorId)} nextHref={nextHref} canAddPeople={canAddPeople} />
             )}
           </section>
 

@@ -4,7 +4,13 @@ import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
 import { INTAKE_REVIEW_OUTCOME, INTAKE_SOURCE_CHANNEL, LINE_OF_BUSINESS, type LineOfBusiness } from "@/lib/domain/enums";
 import { gateway } from "@/lib/ai-gateway/index";
-import { acting, writer } from "@/lib/shell/me";
+import { acting, superAdmin, writer } from "@/lib/shell/me";
+import { headers } from "next/headers";
+import { addPerson } from "@/lib/people/directory";
+import { createRouteLink, routeNote } from "@/lib/intake/route-link";
+import { NEW_PERSON } from "@/lib/intake/outcomes";
+import { emailLink } from "@/lib/email/send";
+import { siteUrl } from "@/lib/email/mailer";
 import { entityForLine, isEntity } from "@/lib/rfp/entity";
 import { readRfxType } from "@/lib/rfp/rfx-type";
 import { cleanLine } from "@/lib/shell/clean-text";
@@ -25,6 +31,20 @@ export interface ActionResult {
   notice?: string;
   intake_event_id?: string;
   rfp_id?: string;
+  /** D-176: a routed item's link and note, shown once for the router to send. */
+  share?: RouteShare;
+}
+
+/** D-176. What the router sends: the note to paste, the link alone, and whether email already took it. */
+export interface RouteShare {
+  to: string;
+  subject: string;
+  note: string;
+  path: string;
+  expires_at: string;
+  emailed_to: string | null;
+  /** Why email didn't take it, when email is on. */
+  email_note: string | null;
 }
 
 /** I-01: new mail is read as it arrives. The page shows the suggestion on its next load. */
@@ -102,17 +122,73 @@ export async function review(formData: FormData): Promise<ActionResult> {
   const reviewed_by = (await acting());
   const reason = String(formData.get("reason") ?? "").trim();
   // Set-aside M17: a routed item goes to someone by name.
-  const routed_to = String(formData.get("routed_to") ?? "").trim();
+  let routed_to = String(formData.get("routed_to") ?? "").trim();
+  const db = getDb();
+  if (outcome === "routed" && routed_to === NEW_PERSON) {
+    // D-176: someone not on the list yet goes on it with a name and an email, and no sign-in.
+    const gate = await superAdmin();
+    if (!gate.ok) return { ok: false, error: "Only a super admin can add someone new. Pick someone on the list, or ask a super admin to add them." };
+    const added = addPerson(db, { name: String(formData.get("new_name") ?? ""), email: String(formData.get("new_email") ?? ""), actor_id: reviewed_by });
+    if (!added.ok || !added.person_id) return { ok: false, error: added.message };
+    routed_to = added.person_id;
+  }
   if (outcome === "routed" && !routed_to) return { ok: false, error: "Pick who it goes to." };
 
   try {
-    reviewIntake(getDb(), { intake_event_id, review_outcome: outcome as (typeof INTAKE_REVIEW_OUTCOME)[number], reviewed_by, reason, routed_to });
+    reviewIntake(db, { intake_event_id, review_outcome: outcome as (typeof INTAKE_REVIEW_OUTCOME)[number], reviewed_by, reason, routed_to });
   } catch (error) {
     const message = (error as Error).message;
     return { ok: false, error: message.startsWith("close_reason_present") ? "Closing an intake event needs a reason. Say why it is not a fit." : message };
   }
+  const share = outcome === "routed" ? await shareRoute(intake_event_id, reviewed_by) : undefined;
   refresh(intake_event_id);
-  return { ok: true, intake_event_id };
+  if (share && "error" in share) return { ok: true, intake_event_id, notice: `Routed. ${share.error}` };
+  return { ok: true, intake_event_id, share };
+}
+
+/** D-176: the link and note for a routed item, emailed too when email is on. */
+async function shareRoute(intake_event_id: string, actor_id: string): Promise<RouteShare | { error: string }> {
+  const db = getDb();
+  const made = createRouteLink(db, { intake_event_id, requested_by: actor_id });
+  if (!made.ok) return { error: made.message };
+  const sent = await emailLink(db, {
+    kind: "intake_route",
+    person_id: made.request.reviewer_person_id,
+    path: made.path,
+    requested_by: actor_id,
+    review_ids: [made.request.review_id],
+    due_at: made.request.due_at,
+    expires_at: made.expires_at,
+    topic: made.subject.replace(/^For your review: /, ""),
+    body: made.note_body,
+  });
+  const url = `${siteUrl(process.env) || (await origin())}${made.path}`;
+  return {
+    to: made.to_name,
+    subject: made.subject,
+    note: routeNote(made.note_body, { url, expires_at: made.expires_at, from_name: made.from_name }),
+    path: made.path,
+    expires_at: made.expires_at,
+    emailed_to: sent.sent ? sent.to : null,
+    email_note: sent.sent || sent.why === "off" ? null : sent.why === "no_address" ? `${made.to_name} has no email address on People, so nothing was emailed.` : `The email didn't go (${sent.message}).`,
+  };
+}
+
+/** The site's own address from the request, when APP_URL isn't set. */
+async function origin(): Promise<string> {
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  return host ? `${h.get("x-forwarded-proto") ?? "https"}://${host}` : "";
+}
+
+/** D-176: a fresh link and note for an item already routed. The old link stops working. */
+export async function routeLinkAgain(intake_event_id: string): Promise<ActionResult> {
+  const gate = await writer();
+  if (!gate.ok) return { ok: false, error: gate.message };
+  const share = await shareRoute(intake_event_id, gate.me.actorId);
+  refresh(intake_event_id);
+  if ("error" in share) return { ok: false, error: share.error };
+  return { ok: true, intake_event_id, share };
 }
 
 /** I-01: every item still waiting on a first read, in the background. */

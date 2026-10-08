@@ -11,7 +11,8 @@ import { Button } from "@/components/ui/button";
 import type { RfpChoice } from "@/lib/intake/addenda";
 import type { IntakeDecisionItem, PersonChoice } from "@/lib/intake/intake-view";
 import { INTAKE_DECISIONS } from "@/lib/intake/outcomes";
-import { addToRfp, classify, convert, review } from "@/app/intake/actions";
+import { addToRfp, classify, convert, review, type RouteShare as RouteShareData } from "@/app/intake/actions";
+import { RouteShare } from "./route-share";
 import { IntakeDecisionFields, useIntakeDecision } from "./intake-decision";
 import { Recorder } from "@/components/shell/signed-in";
 import { Morph } from "@/components/tsi/morph";
@@ -64,11 +65,13 @@ export function IntakeDecisionForm({
   people,
   actorName = "Nikki Parker",
   nextHref,
+  canAddPeople = false,
 }: {
   item: IntakeDecisionItem;
   rfps: RfpChoice[];
   people: PersonChoice[];
   actorName?: string;
+  canAddPeople?: boolean;
   /** Audit A5-17: where a recorded outcome moves on to, the next waiting item or the list, as Today does. */
   nextHref?: string;
 }) {
@@ -78,6 +81,7 @@ export function IntakeDecisionForm({
   const [pending, start] = useTransition();
   const router = useRouter();
   const setOutcome = d.setOutcome;
+  const [share, setShare] = useState<RouteShareData | null>(null);
 
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -89,6 +93,27 @@ export function IntakeDecisionForm({
     })),
     { layer: "page", within: formRef, group: "Intake" },
   );
+
+  if (share) {
+    return (
+      <RouteShare share={share}>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => {
+            setShare(null);
+            if (nextHref) router.push(nextHref);
+            else {
+              d.reset(item);
+              router.refresh();
+            }
+          }}
+        >
+          {nextHref ? "Next item" : "Done"}
+        </Button>
+      </RouteShare>
+    );
+  }
 
   return (
     <form
@@ -111,7 +136,12 @@ export function IntakeDecisionForm({
             router.push(`/rfps/${r.rfp_id}`);
             return;
           }
-          toast(d.adding ? "Added. The files are in that RFP's package." : d.routing ? `Routed to ${people.find((p) => p.person_id === d.owner)?.name ?? "them"}.` : `Recorded: ${d.outcomeLabel.toLowerCase()}.`);
+          // D-176: a routing hands back the note to send; it stays on screen until the person moves on.
+          if (r.share) {
+            setShare(r.share);
+            return;
+          }
+          toast(r.notice ?? (d.adding ? "Added. The files are in that RFP's package." : d.routing ? "Routed." : `Recorded: ${d.outcomeLabel.toLowerCase()}.`));
           if (nextHref) {
             router.push(nextHref);
             return;
@@ -121,7 +151,7 @@ export function IntakeDecisionForm({
         });
       }}
     >
-      <IntakeDecisionFields id={ids} state={d} item={item} rfps={rfps} people={people} keys />
+      <IntakeDecisionFields id={ids} state={d} item={item} rfps={rfps} people={people} keys canAddPeople={canAddPeople} />
       {error && (
         <p role="alert" className="text-table text-pretty text-gov-contradicts">
           {error}

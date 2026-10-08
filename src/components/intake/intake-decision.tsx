@@ -14,7 +14,7 @@ import type { ActionResult } from "@/app/intake/actions";
 import { ENTITY } from "@/lib/domain/enums";
 import type { RfpChoice } from "@/lib/intake/addenda";
 import type { IntakeDecisionItem, PersonChoice } from "@/lib/intake/intake-view";
-import { ADD_TO_RFP_OUTCOME, CLOSING_HELP, CLOSING_OUTCOMES, CONVERT_OUTCOME, INTAKE_DECISIONS, ROUTED_OUTCOME } from "@/lib/intake/outcomes";
+import { ADD_TO_RFP_OUTCOME, CLOSING_HELP, CLOSING_OUTCOMES, CONVERT_OUTCOME, INTAKE_DECISIONS, NEW_PERSON, ROUTED_OUTCOME } from "@/lib/intake/outcomes";
 import { RFP_LINES, splitSuggestedLine } from "@/lib/rfp/entity";
 import { RFX_TYPE_OPTIONS } from "@/lib/rfp/rfx-type";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
@@ -46,6 +46,8 @@ export function useIntakeDecision(item: IntakeDecisionItem | null) {
   const [entity, setEntity] = useState<string>(splitSuggestedLine(item?.suggestedLob).entity);
   const [rfp, setRfp] = useState(item?.addendumFor?.rfp_id ?? item?.noticeFor?.rfp_id ?? "");
   const [owner, setOwner] = useState("");
+  const [newName, setNewName] = useState("");
+  const [newEmail, setNewEmail] = useState("");
 
   const converting = outcome === CONVERT_OUTCOME;
   const adding = outcome === ADD_TO_RFP_OUTCOME;
@@ -67,6 +69,8 @@ export function useIntakeDecision(item: IntakeDecisionItem | null) {
           : null
         : routing && !owner
           ? "Pick who it goes to"
+          : routing && owner === NEW_PERSON && !newName.trim()
+            ? "Name the person"
           : closing && !reason.trim()
             ? "Say why it's closed"
             : null;
@@ -85,6 +89,8 @@ export function useIntakeDecision(item: IntakeDecisionItem | null) {
     setEntity(split.entity);
     setRfp(next?.addendumFor?.rfp_id ?? next?.noticeFor?.rfp_id ?? "");
     setOwner("");
+    setNewName("");
+    setNewEmail("");
   }
 
   /** Posts to the action the outcome needs, under the field names each action reads. */
@@ -113,10 +119,14 @@ export function useIntakeDecision(item: IntakeDecisionItem | null) {
     }
     fd.set("review_outcome", outcome);
     if (routing) fd.set("routed_to", owner);
+    if (routing && owner === NEW_PERSON) {
+      fd.set("new_name", newName.trim());
+      fd.set("new_email", newEmail.trim());
+    }
     return () => actions.review(fd);
   }
 
-  const snapshot = () => ({ outcome, reason, name, issuer, solicitation, rfxType, due, lob, entity, rfp, owner });
+  const snapshot = () => ({ outcome, reason, name, issuer, solicitation, rfxType, due, lob, entity, rfp, owner, newName, newEmail });
   function restore(v: ReturnType<typeof snapshot>) {
     setOutcome(v.outcome);
     setReason(v.reason);
@@ -129,10 +139,12 @@ export function useIntakeDecision(item: IntakeDecisionItem | null) {
     setEntity(v.entity);
     setRfp(v.rfp);
     setOwner(v.owner);
+    setNewName(v.newName);
+    setNewEmail(v.newEmail);
   }
 
   const outcomeLabel = INTAKE_DECISIONS.find((o) => o.value === outcome)?.label ?? "";
-  return { outcome, setOutcome, reason, setReason, name, setName, issuer, setIssuer, solicitation, setSolicitation, rfxType, setRfxType, due, setDue, lob, setLob, entity, setEntity, rfp, setRfp, owner, setOwner, converting, adding, closing, routing, missing, reset, submit, prepare, snapshot, restore, outcomeLabel };
+  return { outcome, setOutcome, reason, setReason, name, setName, issuer, setIssuer, solicitation, setSolicitation, rfxType, setRfxType, due, setDue, lob, setLob, entity, setEntity, rfp, setRfp, owner, setOwner, newName, setNewName, newEmail, setNewEmail, converting, adding, closing, routing, missing, reset, submit, prepare, snapshot, restore, outcomeLabel };
 }
 
 export type IntakeDecisionState = ReturnType<typeof useIntakeDecision>;
@@ -144,6 +156,7 @@ export function IntakeDecisionFields({
   rfps,
   people,
   keys = false,
+  canAddPeople = false,
 }: {
   id: string;
   state: IntakeDecisionState;
@@ -151,6 +164,8 @@ export function IntakeDecisionFields({
   rfps: RfpChoice[];
   people: PersonChoice[];
   keys?: boolean;
+  /** D-176: a super admin can route to someone not on People yet. */
+  canAddPeople?: boolean;
 }) {
   const tag = (on: boolean) => on && <SuggestedTag />;
   return (
@@ -199,18 +214,35 @@ export function IntakeDecisionFields({
             value={d.owner}
             onValueChange={d.setOwner}
             placeholder="Choose a person"
-            options={people.map((p) => ({
-              value: p.person_id,
-              label: (
-                <span className="flex min-w-0 items-baseline gap-2">
-                  <span className="truncate">{p.name}</span>
-                  {p.hint && <span className="truncate text-meta text-muted-foreground">{p.hint}</span>}
-                </span>
-              ),
-            }))}
+            options={[
+              ...people.map((p) => ({
+                value: p.person_id,
+                label: (
+                  <span className="flex min-w-0 items-baseline gap-2">
+                    <span className="truncate">{p.name}</span>
+                    {p.hint && <span className="truncate text-meta text-muted-foreground">{p.hint}</span>}
+                  </span>
+                ),
+              })),
+              ...(canAddPeople ? [{ value: NEW_PERSON, label: <span className="text-muted-foreground">Someone not listed</span> }] : []),
+            ]}
           />
-          <span className={HELP}>{routeHelp(people.find((p) => p.person_id === d.owner))}</span>
+          <span className={HELP}>{d.owner === NEW_PERSON ? "They go on People with this name and email, with no sign-in. You get a link and a note to send them." : routeHelp(people.find((p) => p.person_id === d.owner))}</span>
         </label>
+      )}
+      {d.routing && d.owner === NEW_PERSON && (
+        <div className="grid gap-3 @md:grid-cols-2">
+          <label className="flex flex-col gap-1.5">
+            <span className={FIELD_LABEL}>Name</span>
+            <Input value={d.newName} onChange={(e) => d.setNewName(e.target.value)} autoComplete="off" />
+          </label>
+          <label className="flex flex-col gap-1.5">
+            <span className={`${FIELD_LABEL} flex items-center gap-1`}>
+              Email <Optional />
+            </span>
+            <Input type="email" value={d.newEmail} onChange={(e) => d.setNewEmail(e.target.value)} autoComplete="off" />
+          </label>
+        </div>
       )}
 
       {d.converting && (
@@ -269,18 +301,18 @@ export function IntakeDecisionFields({
   );
 }
 
-/** D-175: where a routed item goes, said before it goes. The person finds it on Today; nothing is emailed. */
+/** D-175/D-176: where a routed item goes, said before it goes. Everyone gets a link and a note; a sign-in adds Today. */
 function routeHelp(p: PersonChoice | undefined): string {
-  if (!p) return "It goes on their Today, and their name goes on the record.";
+  if (!p) return "You get a link and a note to send them. Their answer comes back to your Today.";
   const first = firstName(p.name);
+  const send = `You get a link and a note to send ${first}`;
   switch (p.reach) {
     case "decides":
-      return `It goes on ${first}’s Today to decide.`;
+      return `${send}, and it goes on ${first}\u2019s Today.`;
     case "invited":
-      return `${first} hasn’t accepted their invite yet. It shows on their Today once they sign in.`;
+      return `${send}. It shows on their Today too once they accept their invite.`;
     case "views":
-      return `${first} signs in as a viewer, so it won’t land on their Today. Make them a writer in Settings › Team, or tell them yourself.`;
     case "none":
-      return `${first} has no sign-in, so they won’t see it. Invite them from Settings › Team, or tell them yourself.`;
+      return `${send}. They answer from the link, with no sign-in.`;
   }
 }
