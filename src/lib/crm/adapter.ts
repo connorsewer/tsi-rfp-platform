@@ -47,6 +47,8 @@ export interface CrmAdapter {
   findContacts?(email: string): Promise<CrmPick[]>;
   /** D-180. The CRM's active users, for an owner or a proposal lead. */
   users?(): Promise<CrmUser[]>;
+  /** D-180. RFP records named exactly this; `detail` is the record's account id. */
+  findRfps?(name: string): Promise<CrmPick[]>;
   /** D-180. Adds one record to a module (Accounts, Contacts, or the RFP module). */
   create?(module: CrmModule, fields: Record<string, unknown>): Promise<{ ok: true; id: string } | { ok: false; message: string }>;
 }

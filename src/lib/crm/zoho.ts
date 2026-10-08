@@ -206,6 +206,13 @@ export function zohoAdapter(opts: { env?: Env; fetch?: Fetch; now?: () => number
       const q = new URLSearchParams({ email: e, fields: "Full_Name,Email,Account_Name" });
       return (await list(`/Contacts/search?${q}`)).map((r) => pick(r, r.Full_Name, r.Account_Name));
     },
+    async findRfps(name: string) {
+      // Criteria values escape brackets and commas with a backslash.
+      const value = name.trim().replace(/([(),\\])/g, "\\$1");
+      if (!value) return [];
+      const q = new URLSearchParams({ criteria: `(RFP_Name:equals:${value})`, fields: "RFP_Name,Client_Prospect_Name" });
+      return (await list(`/${RFP_MODULE}/search?${q}`)).map((r) => ({ id: String(r.id), name: zohoText(r.RFP_Name), detail: (r.Client_Prospect_Name as { id?: string } | null)?.id ?? null }));
+    },
     async users(): Promise<CrmUser[]> {
       const json = await get<{ users?: Array<{ id?: string; full_name?: string; email?: string }> }>("/users?type=ActiveUsers&per_page=200");
       return (json?.users ?? []).filter((u) => u.id).map((u) => ({ id: String(u.id), name: u.full_name ?? u.email ?? "", email: u.email?.toLowerCase() ?? null }));
