@@ -330,6 +330,8 @@ export const REVIEW_LINK_TARGET_TYPE = [...REVIEW_TARGET_TYPE, "sme_question", "
 export const CONTENT_VERSION_VIA = ["import", "app", "review_link", "document_import"] as const;
 /** A change read from an uploaded document waits for a person to accept or reject it. */
 export const DOCUMENT_CHANGE_DECISION = ["pending", "accepted", "rejected"] as const;
+/** D-178. Where a proposed change came from: a Word copy back, the RFP's drafting notes, the consistency pass, or chat. */
+export const PROPOSED_CHANGE_SOURCE = ["word", "notes", "consistency", "chat"] as const;
 export const REVIEW_REQUEST_STATUS = ["open", "completed", "revoked", "expired"] as const;
 export const REVIEWER_ACTION = [
   "approve_accurate",
@@ -416,6 +418,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "content.retagged", "content.review_date_set", "content.review_cadence_set", "content.restricted_set", "content.deleted", "content.shipped_imported", "library.coverage_read", "library.facts_changed", "library.swept",
   "fact.added", "fact.value_changed", "fact.confirmed", "fact.owner_set", "fact.proposal_dismissed",
   "document_import.uploaded", "document_import.change_accepted", "document_import.change_rejected",
+  "proposed_change.proposed", "proposed_change.accepted", "proposed_change.rejected", "drafting.notes_saved",
   "submission.authorized", "submission.receipt_recorded", "outcome.recorded",
   "outcome.debrief_recorded", "outcome.debrief_edited", "response_item.outcome_marked", "outcome.notes_read",
   "ai_run.completed", "rfp.state_changed", "rfp.owner_assigned", "rfp.details_edited", "rfp.deleted",

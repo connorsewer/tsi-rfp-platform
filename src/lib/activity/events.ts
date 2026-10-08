@@ -92,6 +92,10 @@ const EVENT_LABEL: Record<string, string> = {
   "export.word_downloaded": "Word copy downloaded",
   "proposal.settings_saved": "Branded proposal details saved",
   "proposal.downloaded": "Branded proposal downloaded",
+  "proposed_change.proposed": "Changes proposed",
+  "proposed_change.accepted": "Proposed change accepted",
+  "proposed_change.rejected": "Proposed change rejected",
+  "drafting.notes_saved": "Drafting notes saved",
   "export.xlsx_filled": "Questionnaire filled",
   "export.zoho_csv_created": "CRM CSV written",
   "crm.fields_written": "Written to the CRM",
@@ -150,6 +154,8 @@ const FAMILY_LABEL: Record<string, string> = {
   person: "People",
   domain_owner: "Subject owner",
   document_import: "Word round-trip",
+  proposed_change: "Proposed change",
+  drafting: "Drafting",
   agent_key: "Agent key",
 };
 

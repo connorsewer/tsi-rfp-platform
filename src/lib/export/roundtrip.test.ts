@@ -5,7 +5,8 @@ import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { contentHash, contentVersions } from "@/lib/library/edit";
 import { currentVersion } from "@/lib/review/states";
-import { decideChange, documentImport, importEditedDocument, readTaggedDocx } from "./upload";
+import { decideProposed as decideChange } from "@/lib/changes/proposed";
+import { documentImport, importEditedDocument, readTaggedDocx } from "./upload";
 import { answersWorkingCopy, libraryWorkingCopy } from "./word";
 import { PLACEHOLDER, citedOrder, formatTag, parseTag, restoreMarkers, shortenMarkers, withoutMarkers } from "./word-tags";
 
@@ -106,24 +107,25 @@ describe("Word round trip", () => {
     expect(r).toMatchObject({ found: 3, unchanged: 0, changed: 3 });
     const { changes } = documentImport(db, r.document_import_id)!;
     const byReq = new Map(changes.map((c) => [c.target_id, c]));
-    expect(byReq.get(q1.requirement_id)!.uploaded_text).toBe(`We use role-based access control. [${A}; ${B}]\n\nAccess is reviewed quarterly. [${B}]`);
-    expect(byReq.get(q2.requirement_id)).toMatchObject({ uploaded_text: "MFA for every account. Hardware keys too.", authors: ["Shivam Raykhere"], base_version: 2 });
-    expect(byReq.get(q3.requirement_id)).toMatchObject({ uploaded_text: "Sessions time out after 15 minutes.", base_version: 0, current_version: 0 });
+    expect(byReq.get(q1.requirement_id)!.proposed_text).toBe(`We use role-based access control. [${A}; ${B}]\n\nAccess is reviewed quarterly. [${B}]`);
+    expect(byReq.get(q2.requirement_id)).toMatchObject({ proposed_text: "MFA for every account. Hardware keys too.", authors: ["Shivam Raykhere"], base_version: 2 });
+    expect(byReq.get(q3.requirement_id)).toMatchObject({ proposed_text: "Sessions time out after 15 minutes.", base_version: 0, current_version: 0 });
 
     // Nothing changed yet.
     expect(currentVersion(db, q1.requirement_id)!.version).toBe(1);
 
-    expect(decideChange(db, { change_id: byReq.get(q1.requirement_id)!.document_import_change_id, decision: "accepted", actor_id: "nikki.parker" })).toMatchObject({ ok: true, version: 2 });
+    expect(decideChange(db, { change_id: byReq.get(q1.requirement_id)!.proposed_change_id, decision: "accepted", actor_id: "nikki.parker" })).toMatchObject({ ok: true, version: 2 });
     expect(currentVersion(db, q1.requirement_id)!.response_text).toContain(`role-based access control. [${A}; ${B}]`);
     // The approved answer's edit clears the approval, like any edit.
-    expect(decideChange(db, { change_id: byReq.get(q2.requirement_id)!.document_import_change_id, decision: "accepted", actor_id: "nikki.parker" })).toMatchObject({ ok: true, version: 3 });
+    expect(decideChange(db, { change_id: byReq.get(q2.requirement_id)!.proposed_change_id, decision: "accepted", actor_id: "nikki.parker" })).toMatchObject({ ok: true, version: 3 });
     expect(currentVersion(db, q2.requirement_id)!.status).toBe("needs_domain_review");
-    expect(decideChange(db, { change_id: byReq.get(q3.requirement_id)!.document_import_change_id, decision: "rejected", actor_id: "nikki.parker" })).toMatchObject({ ok: true, version: null });
+    expect(decideChange(db, { change_id: byReq.get(q3.requirement_id)!.proposed_change_id, decision: "rejected", actor_id: "nikki.parker" })).toMatchObject({ ok: true, version: null });
     expect(currentVersion(db, q3.requirement_id)).toBeUndefined();
-    expect(decideChange(db, { change_id: byReq.get(q3.requirement_id)!.document_import_change_id, decision: "accepted", actor_id: "nikki.parker" }).ok).toBe(false);
+    expect(decideChange(db, { change_id: byReq.get(q3.requirement_id)!.proposed_change_id, decision: "accepted", actor_id: "nikki.parker" }).ok).toBe(false);
 
     const events = db.select().from(S.workflow_events).where(eq(S.workflow_events.correlation_id, `import-${r.document_import_id}`)).all();
-    expect(events.map((e) => e.event_type)).toEqual(["document_import.uploaded", "document_import.change_accepted", "document_import.change_accepted", "document_import.change_rejected"]);
+    // The new version shares the upload's correlation, so the timeline reads each accept as one act.
+    expect(events.map((e) => e.event_type)).toEqual(["document_import.uploaded", "response_item.edited", "proposed_change.accepted", "response_item.edited", "proposed_change.accepted", "proposed_change.rejected"]);
  
     // DT-5: the same file again lists nothing it already listed.
     const again = await importEditedDocument(db, { rfp_id, file_name: "SGI edits.docx", buffer: file, actor_id: "nikki.parker" });
@@ -139,7 +141,7 @@ describe("Word round trip", () => {
     if (!r.ok) throw new Error(r.message);
     const [change] = documentImport(db, r.document_import_id)!.changes;
     expect(change).toMatchObject({ base_version: 2, current_version: 3 });
-    expect(decideChange(db, { change_id: change.document_import_change_id, decision: "accepted", actor_id: "nikki.parker" })).toMatchObject({ ok: true, version: 4 });
+    expect(decideChange(db, { change_id: change.proposed_change_id, decision: "accepted", actor_id: "nikki.parker" })).toMatchObject({ ok: true, version: 4 });
   });
 
   it("gives an empty box placeholder words that read back as empty", async () => {
@@ -183,7 +185,7 @@ describe("Word round trip", () => {
     const r = await importEditedDocument(db, { rfp_id: null, file_name: "entry.docx", buffer: await editInWord(buffer, [["Mail, phone and online.", "Mail, phone, online and ACH."]]), actor_id: "nikki.parker" });
     if (!r.ok) throw new Error(r.message);
     const [change] = documentImport(db, r.document_import_id)!.changes;
-    expect(decideChange(db, { change_id: change.document_import_change_id, decision: "accepted", actor_id: "nikki.parker" })).toMatchObject({ ok: true, version: 2 });
+    expect(decideChange(db, { change_id: change.proposed_change_id, decision: "accepted", actor_id: "nikki.parker" })).toMatchObject({ ok: true, version: 2 });
     expect(contentVersions(db, entry.content_item_id).at(-1)).toMatchObject({ via: "document_import", body: "Mail, phone, online and ACH.", related_object_id: r.document_import_id });
   });
 

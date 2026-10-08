@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
-import { decideChange, importEditedDocument } from "@/lib/export/upload";
+import { decideProposed } from "@/lib/changes/proposed";
+import { importEditedDocument } from "@/lib/export/upload";
 import { acting } from "@/lib/shell/me";
 
 export interface ExportActionResult {
@@ -36,9 +37,9 @@ export async function uploadEditedCopy(rfp_id: string, formData: FormData): Prom
   return { ok: true, message: `${summaryLine(result)}.`, href: result.changed ? `/rfps/${rfp_id}/export/changes/${result.document_import_id}` : undefined };
 }
 
-/** Accept or reject one change from an uploaded document. Accepting writes the next version. */
-export async function decideDocumentChange(rfp_id: string, input: { change_id: string; decision: "accepted" | "rejected" }): Promise<ExportActionResult> {
-  const result = decideChange(getDb(), { change_id: input.change_id, decision: input.decision, actor_id: (await acting()) });
+/** Accept or reject one proposed change on this RFP, from Word, the drafting notes or the consistency pass. Accepting writes the next version. */
+export async function decideRfpChange(rfp_id: string, input: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string }): Promise<ExportActionResult> {
+  const result = decideProposed(getDb(), { ...input, rfp_id, actor_id: await acting() });
   revalidatePath(`/rfps/${rfp_id}`, "layout");
   return { ok: result.ok, message: result.message };
 }
