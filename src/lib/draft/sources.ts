@@ -8,6 +8,7 @@ import { plainText } from "@/lib/text/rich";
 import { relevantSlice } from "@/lib/retrieve/passages";
 import { retrieval_snapshots } from "@/lib/domain/schema";
 import { eq } from "drizzle-orm";
+import { otherCompanyNamed } from "@/lib/rfp/entity";
 import type { SourceNote } from "./source-notes";
 
 /**
@@ -65,12 +66,14 @@ export function frozenSourcesFor(db: Db, retrieval_snapshot_id: string): FrozenS
 
 /** D-077. Each source's standing (as the snapshot froze it, when drafting), for the drafter's JSON half. */
 export function sourceStanding(
-  used: Array<{ content_item_id: string; trust_status: string }>,
+  used: Array<{ content_item_id: string; trust_status: string; title?: string; body?: string }>,
   own: Set<string>,
   notes: Map<string, SourceNote> = new Map(),
+  bidder?: { entity: string | null; lob: string | null },
 ): NonNullable<ContentRetrievalAndResponseDraftInput["source_standing"]> {
   return used.map((s) => {
     const note = notes.get(s.content_item_id);
+    const other = bidder ? otherCompanyNamed(`${s.title ?? ""}\n${s.body ?? ""}`, bidder.entity, bidder.lob) : null;
     return {
       id: s.content_item_id,
       standing: s.trust_status === "approved_trusted" ? "approved" : s.trust_status === "approved_with_conditions" ? "approved_with_conditions" : "unreviewed",
@@ -78,6 +81,7 @@ export function sourceStanding(
       ...(note?.conditions ? { conditions: note.conditions } : {}),
       ...(note?.one_client ? { written_for_one_client: true as const } : {}),
       ...(note?.restricted ? { restricted: note.restricted } : {}),
+      ...(other ? { names_other_company: other } : {}),
     };
   });
 }

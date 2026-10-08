@@ -21,11 +21,13 @@ import {
 } from "@/lib/domain/schema";
 import type { CitedClaim } from "@/lib/domain/source-reference";
 import { retrieveForRequirement } from "@/lib/retrieve/retrieve";
+import { COMPANY, otherCompanyTags } from "@/lib/rfp/entity";
 import { ownAnswerIds } from "@/lib/retrieve/own-answers";
 import { expertReplyId, isExpertReplyId, smeIdOf } from "@/lib/retrieve/expert-replies";
 import { policy } from "@/config/policy";
 import { sourceNotes } from "./source-notes";
 import { frozenSourcesFor, sourceStanding } from "./sources";
+import { metaTalkIn } from "./voice";
 import { routingFor } from "./confidence";
 import { blanksIn, fillClientField } from "@/lib/retrieve/import/tidy";
 
@@ -233,6 +235,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
         requirement_id: input.requirement_id,
         requirement_text: requirement.requirement_text,
         lob: lobFilter(rfp.line_of_business, rfp.entity),
+        excludeLob: otherCompanyTags(rfp.entity, rfp.line_of_business),
         correlation_id: input.correlation_id,
       })
     ).snapshot;
@@ -266,7 +269,8 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
       parent_context: parent?.requirement_text ?? null,
       retrieved_sources: frozen.sources,
       format_constraints: formatConstraints(requirement),
-      source_standing: sourceStanding(frozen.used, ownAnswerIds(db, requirement.requirement_id), sourceNotes(db, frozen.ids)),
+      source_standing: sourceStanding(frozen.used, ownAnswerIds(db, requirement.requirement_id), sourceNotes(db, frozen.ids), { entity: rfp.entity, lob: rfp.line_of_business }),
+      bidder: rfp.entity ? COMPANY[rfp.entity] : COMPANY.TSI,
       ...(hasBidContext(context) ? { bid_context: context } : {}),
       ...(basis ? { summary: { kind: basis.kind, answers_so_far: basis.answers } } : {}),
       ...(revising && input.revise ? { revision: revisionInput(revising, input.revise.notes) } : {}),
@@ -301,6 +305,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
   // The draft gets the buyer's name; a blank that survives is listed for the reviewer.
   const response_text = fillClientField(withYesNoSupport(bracketMarkers(result.response_text), claims, requirement.response_type), rfp.issuer_name);
   const blanks = blanksIn(response_text).map((b) => `The draft still has a blank to fill before it goes out: ${b}`);
+  const asides = metaTalkIn(response_text).map((m) => `The draft talks about its sources instead of to the buyer: "${m}"`);
   const cited = [...new Set(claims.flatMap((c) => c.source_ids))];
 
   const captured_at = new Date().toISOString();
@@ -349,7 +354,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
         source_reference_ids: refIds,
         claims,
         confidence_profile: profile,
-        unsupported_inferences: [...result.unsupported_inferences, ...unsupported, ...blanks],
+        unsupported_inferences: [...result.unsupported_inferences, ...unsupported, ...blanks, ...asides],
         required_domain_reviews: [...new Set([...result.required_domain_reviews, ...routing.required_reviews])],
         retrieval_snapshot_id: snapshot.retrieval_snapshot_id,
         ai_run_id: run.ai_run_id,
