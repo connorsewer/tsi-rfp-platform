@@ -16,6 +16,7 @@ import { unlinkSameQuestion, copySameAnswer } from "@/lib/write/reworded";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 import { approveCleanAnswers, cleanAnswerIds } from "@/lib/write/clean-approve";
 import { acting, writer } from "@/lib/shell/me";
+import { actorName } from "@/lib/shell/people";
 import { applyDraftingNotes, setDraftingNotes } from "@/lib/draft/notes";
 import { startConsistency } from "@/lib/draft/consistency";
 import { decideProposed } from "@/lib/changes/proposed";
@@ -100,10 +101,11 @@ export async function approveCleanAnswersAction(rfp_id: string): Promise<DraftAc
   const db = getDb();
   const ids = cleanAnswerIds(db, rfp_id);
   if (!ids.length) return { ok: false, message: "No answer is clean right now. Each needs a read." };
-  const { approved } = approveCleanAnswers(db, rfp_id, (await acting()), ids);
+  const actor = await acting();
+  const { approved } = approveCleanAnswers(db, rfp_id, actor, ids);
   revalidatePath(`/rfps/${rfp_id}`, "layout");
   return approved
-    ? { ok: true, message: `Approved ${approved} clean ${approved === 1 ? "answer" : "answers"} as Nikki Parker, each on its own record.` }
+    ? { ok: true, message: `Approved ${approved} clean ${approved === 1 ? "answer" : "answers"} as ${actorName(actor)}, each on its own record.` }
     : { ok: false, message: "None could be approved. Open them one at a time." };
 }
 

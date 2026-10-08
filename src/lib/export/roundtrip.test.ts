@@ -6,6 +6,7 @@ import * as S from "@/lib/domain/schema";
 import { contentHash, contentVersions } from "@/lib/library/edit";
 import { currentVersion } from "@/lib/review/states";
 import { decideProposed as decideChange } from "@/lib/changes/proposed";
+import { changeRows } from "./changes-view";
 import { documentImport, importEditedDocument, readTaggedDocx } from "./upload";
 import { answersWorkingCopy, libraryWorkingCopy } from "./word";
 import { PLACEHOLDER, citedOrder, formatTag, parseTag, restoreMarkers, shortenMarkers, withoutMarkers } from "./word-tags";
@@ -141,7 +142,10 @@ describe("Word round trip", () => {
     if (!r.ok) throw new Error(r.message);
     const [change] = documentImport(db, r.document_import_id)!.changes;
     expect(change).toMatchObject({ base_version: 2, current_version: 3 });
-    expect(decideChange(db, { change_id: change.proposed_change_id, decision: "accepted", actor_id: "nikki.parker" })).toMatchObject({ ok: true, version: 4 });
+    // Another app edit while the change waits: the row names the version there now, not the one at upload.
+    db.insert(S.response_items).values({ ...latest, response_item_id: crypto.randomUUID(), version: 4, response_text: "MFA for all accounts, edited again." }).run();
+    expect(changeRows(db, [change])[0]).toMatchObject({ current_version: 4, current_text: "MFA for all accounts, edited again." });
+    expect(decideChange(db, { change_id: change.proposed_change_id, decision: "accepted", actor_id: "nikki.parker" })).toMatchObject({ ok: true, version: 5 });
   });
 
   it("gives an empty box placeholder words that read back as empty", async () => {
