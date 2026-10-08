@@ -4,7 +4,7 @@ import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { answerRows } from "./answers";
 import type { AiGateway, JudgeResult } from "@/lib/ai-gateway/contracts";
-import { assignQuestionOwners, defaultOwnerFor, fillDefaultOwners, ownerEvents, questionDomains, questionsInScope } from "./owners";
+import { assignQuestionOwners, defaultOwnerFor, fillDefaultOwners, ownerEvents, questionDomains, questionsInScope, undoOwnerBatch } from "./owners";
 import { judgeSubjects } from "./subject-judge";
 
 const NIKKI = "nikki.parker";
@@ -87,6 +87,24 @@ describe("assignQuestionOwners", () => {
     expect(ownerOf(db, exp.requirement_id)).toBe(lee.person_id);
     expect(ownerOf(db, instruction.requirement_id)).toBeNull();
     expect(assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: { kind: "unassigned" }, owner_id: neil.person_id, actor_id: NIKKI })).toEqual({ ok: false, error: "Every question already has an owner." });
+  });
+
+  it("gives every question to one person, and Undo puts back only what nobody changed since", () => {
+    const { db, rfp, exp, legal, rbac, instruction, neil, lee, dani } = seed();
+    assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: { kind: "questions", requirement_ids: [exp.requirement_id] }, owner_id: lee.person_id, actor_id: NIKKI });
+    assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: { kind: "questions", requirement_ids: [rbac.requirement_id] }, owner_id: neil.person_id, actor_id: NIKKI });
+    const r = assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: { kind: "all" }, owner_id: neil.person_id, actor_id: NIKKI });
+    expect(r).toMatchObject({ ok: true, changed: 4, unchanged: 1 });
+    expect(ownerOf(db, exp.requirement_id)).toBe(neil.person_id);
+    expect(ownerOf(db, instruction.requirement_id)).toBeNull();
+    // Someone moves one question on before the Undo.
+    assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: { kind: "questions", requirement_ids: [legal.requirement_id] }, owner_id: dani.person_id, actor_id: NIKKI });
+    const u = undoOwnerBatch(db, { rfp_id: rfp.rfp_id, correlation_id: r.ok ? r.correlation_id : "", actor_id: NIKKI });
+    expect(u).toMatchObject({ ok: true, changed: 3, unchanged: 1 });
+    expect(ownerOf(db, exp.requirement_id)).toBe(lee.person_id);
+    expect(ownerOf(db, rbac.requirement_id)).toBe(neil.person_id);
+    expect(ownerOf(db, legal.requirement_id)).toBe(dani.person_id);
+    expect(undoOwnerBatch(db, { rfp_id: rfp.rfp_id, correlation_id: "owners-none", actor_id: NIKKI })).toEqual({ ok: false, error: "There's nothing to undo." });
   });
 
   it("lets the actor take questions themself, and the Mine filter finds them", () => {

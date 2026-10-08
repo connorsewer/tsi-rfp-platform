@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
-import { ActFooter, FIELD_LABEL, HELP, submitOnModEnter, useActSubmit, type ActResult } from "@/components/tsi/human-act";
+import { ActFooter, FIELD_LABEL, HELP, submitOnModEnter, type ActResult } from "@/components/tsi/human-act";
+import { useUndo } from "@/components/shell/undo";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
@@ -31,6 +32,7 @@ export function OwnerSheet({
   sections,
   people,
   assignGroup,
+  undoGroup,
   fill,
   open: openProp,
   onOpenChange,
@@ -43,7 +45,9 @@ export function OwnerSheet({
   sections: Array<{ section: string; count: number }>;
   /** The roster, with the actor first. */
   people: OwnerPerson[];
-  assignGroup: (rfp_id: string, formData: FormData) => Promise<ActResult>;
+  assignGroup: (rfp_id: string, formData: FormData) => Promise<ActResult & { batch?: string }>;
+  /** Puts a group assign back; the toast offers it as Undo. */
+  undoGroup: (rfp_id: string, batch: string) => Promise<ActResult>;
   fill: (rfp_id: string) => Promise<ActResult>;
   /** Audit W-12: opened from the list's menu, the sheet has no row of its own. */
   open?: boolean;
@@ -66,12 +70,21 @@ export function OwnerSheet({
     setReason("");
     setError(null);
   };
-  const { pending, run } = useActSubmit(rfpId, assignGroup, () => {
-    reset();
-    setOpen(false);
-  });
+  const [pending, startAssign] = useTransition();
+  const { offer } = useUndo();
+  const run = (fd: FormData) =>
+    startAssign(async () => {
+      const r = await assignGroup(rfpId, fd);
+      if (!r.ok) return setError(r.message);
+      const batch = r.batch;
+      if (batch) offer({ message: r.message, undo: () => undoGroup(rfpId, batch) });
+      else toast(r.message);
+      reset();
+      setOpen(false);
+      router.refresh();
+    });
 
-  const size = group === "unassigned" ? unassigned : (sections.find((s) => `section:${s.section}` === group)?.count ?? 0);
+  const size = group === "all" ? total : group === "unassigned" ? unassigned : (sections.find((s) => `section:${s.section}` === group)?.count ?? 0);
   const missing = !group ? "Choose which questions." : !owner ? "Choose a person." : null;
   const assignedCount = total - unassigned;
 
@@ -139,7 +152,7 @@ export function OwnerSheet({
               fd.set("group", group);
               fd.set("owner_id", owner);
               fd.set("reason", reason.trim());
-              run(fd, setError);
+              run(fd);
             }}
           >
             <h3 id={`${ids}-group-h`} className="text-table font-semibold">
@@ -155,11 +168,14 @@ export function OwnerSheet({
                 onValueChange={setGroup}
                 placeholder="Choose which questions"
                 options={[
-                  ...(unassigned > 0 ? [{ value: "unassigned", label: `Every question without an owner (${unassigned})` }] : []),
+                  { value: "all", label: `Every question (${total})` },
+                  ...(unassigned > 0 && unassigned < total ? [{ value: "unassigned", label: `Every question without an owner (${unassigned})` }] : []),
                   ...sections.map((s) => ({ value: `section:${s.section}`, label: `${s.section} (${count(s.count, "question")})` })),
                 ]}
               />
-              {group.startsWith("section:") && <p className={HELP}>Every question in the section, including ones that already have an owner.</p>}
+              {(group === "all" || group.startsWith("section:")) && (
+                <p className={HELP}>{group === "all" ? "Includes questions that already have an owner, suggested or chosen." : "Every question in the section, including ones that already have an owner."}</p>
+              )}
             </div>
             <div className="flex flex-col gap-1.5">
               <label htmlFor={`${ids}-owner`} className={FIELD_LABEL}>

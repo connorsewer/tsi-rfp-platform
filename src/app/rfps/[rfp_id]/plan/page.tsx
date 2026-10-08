@@ -31,7 +31,7 @@ import { formatDateTime } from "@/components/rfp/dates";
 import { people, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { outlineFor } from "@/lib/write/answers";
 import { AssignOwnersButton } from "@/components/rfp/assign-owners-button";
-import { assignOwnerGroup, fillOwnersFromDomains } from "../drafting/owner-actions";
+import { assignOwnerGroup, fillOwnersFromDomains, undoOwnerGroup } from "../drafting/owner-actions";
 import { requiredFormsView, type FormLine } from "@/lib/extract/required-forms-view";
 import { FormMove } from "@/components/decide/form-move";
 import type { CitationRef } from "@/lib/extract/requirements-view";
@@ -207,6 +207,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
               sections={sections}
               people={[{ id: signed.actorId, name: `${signed.name} (you)`, department: null }, ...roster]}
               assignGroup={assignOwnerGroup}
+              undoGroup={undoOwnerGroup}
               fill={fillOwnersFromDomains}
             />
           ) : undefined

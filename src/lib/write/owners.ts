@@ -21,7 +21,9 @@ export type OwnerScope =
   | { kind: "questions"; requirement_ids: string[] }
   /** A section as the Answers list groups it ("Section 4"). */
   | { kind: "section"; section: string }
-  | { kind: "unassigned" };
+  | { kind: "unassigned" }
+  /** Every question, owned or not: one writer takes the whole RFP (Nikki, 8 Oct). */
+  | { kind: "all" };
 
 export type AssignOwnersResult =
   | { ok: true; changed: number; unchanged: number; correlation_id: string }
@@ -62,6 +64,7 @@ export function questionsInScope(db: Db, rfp_id: string, scope: OwnerScope): Que
     return all.filter((q) => section(q) === scope.section);
   }
   if (scope.kind === "unassigned") return all.filter((q) => !q.proposed_domain_owner_id);
+  if (scope.kind === "all") return all;
   const wanted = new Set(scope.requirement_ids);
   return all.filter((q) => wanted.has(q.requirement_id));
 }
@@ -97,6 +100,31 @@ function writeChange(
       },
     })
     .run();
+}
+
+/**
+ * Undo for one assign: each question the batch changed goes back to its previous owner, unless
+ * someone has changed it again since. The reversal is its own batch on the record.
+ */
+export function undoOwnerBatch(db: Db, input: { rfp_id: string; correlation_id: string; actor_id: string }): AssignOwnersResult {
+  const done = db
+    .select()
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, input.rfp_id), eq(workflow_events.correlation_id, input.correlation_id), eq(workflow_events.event_type, "requirement.owner_assigned")))
+    .all();
+  if (done.length === 0) return { ok: false, error: "There's nothing to undo." };
+  const now = new Map(questionsOf(db, input.rfp_id).map((q) => [q.requirement_id, q] as const));
+  const back = done.flatMap((e) => {
+    const q = e.related_object_id ? now.get(e.related_object_id) : undefined;
+    return q && (q.proposed_domain_owner_id ?? null) === (e.new_state ?? null) ? [{ q, owner_id: e.previous_state ?? null }] : [];
+  });
+  if (back.length === 0) return { ok: false, error: "Those questions have changed since, so there's nothing to undo." };
+  const correlation_id = correlationId();
+  db.transaction((tx) => {
+    for (const { q, owner_id } of back)
+      writeChange(tx, q, owner_id, { actor_id: input.actor_id, reason: null, correlation_id, batch_size: back.length, metadata: { rule: "undo", undoes: input.correlation_id } });
+  });
+  return { ok: true, changed: back.length, unchanged: done.length - back.length, correlation_id };
 }
 
 /**

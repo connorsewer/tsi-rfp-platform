@@ -8,12 +8,14 @@ import type { Me } from "@/lib/auth/accounts";
 import { acting, me, writer } from "@/lib/shell/me";
 import { actorName } from "@/lib/shell/people";
 import { gateway } from "@/lib/ai-gateway/index";
-import { assignQuestionOwners, type OwnerScope } from "@/lib/write/owners";
+import { assignQuestionOwners, undoOwnerBatch, type OwnerScope } from "@/lib/write/owners";
 import { startStep } from "@/lib/chain/steps";
 
 export interface OwnerActionResult {
   ok: boolean;
   message: string;
+  /** The batch, for Undo. */
+  batch?: string;
 }
 
 // "Mine" counts, the Today queue and the rail all read the owner, so the whole RFP refreshes.
@@ -34,7 +36,7 @@ async function assign(rfp_id: string, scope: OwnerScope, owner_id: string | null
   refresh(rfp_id);
   const what = scope.kind === "questions" && result.changed === 1 ? "this question" : count(result.changed, "question");
   const kept = result.unchanged ? ` ${count(result.unchanged, "question")} already had that owner.` : "";
-  return { ok: true, message: owner_id ? `Assigned ${what} to ${nameOf(owner_id, await me())}.${kept}` : `Cleared the owner of ${what}.` };
+  return { ok: true, message: owner_id ? `Assigned ${what} to ${nameOf(owner_id, await me())}.${kept}` : `Cleared the owner of ${what}.`, batch: result.correlation_id };
 }
 
 /** The owner picker on the selected answer. */
@@ -47,9 +49,19 @@ export async function assignOwnerGroup(rfp_id: string, formData: FormData): Prom
   const group = String(formData.get("group") ?? "");
   const owner_id = String(formData.get("owner_id") ?? "").trim();
   if (!owner_id) return { ok: false, message: "Choose a person." };
-  const scope: OwnerScope | null = group === "unassigned" ? { kind: "unassigned" } : group.startsWith("section:") ? { kind: "section", section: group.slice(8) } : null;
+  const scope: OwnerScope | null = group === "unassigned" ? { kind: "unassigned" } : group === "all" ? { kind: "all" } : group.startsWith("section:") ? { kind: "section", section: group.slice(8) } : null;
   if (!scope) return { ok: false, message: "Choose which questions." };
   return assign(rfp_id, scope, owner_id, String(formData.get("reason") ?? ""));
+}
+
+/** Undo for a bulk assign: the questions go back to who had them. */
+export async function undoOwnerGroup(rfp_id: string, batch: string): Promise<OwnerActionResult> {
+  const gate = await writer();
+  if (!gate.ok) return gate;
+  const result = undoOwnerBatch(getDb(), { rfp_id, correlation_id: batch, actor_id: await acting() });
+  if (!result.ok) return { ok: false, message: result.error };
+  refresh(rfp_id);
+  return { ok: true, message: `Put ${count(result.changed, "question")} back with ${result.changed === 1 ? "its" : "their"} previous owner.` };
 }
 
 /** "Fill from domain owners". Never overwrites an owner a person chose. A background job (D-067). */

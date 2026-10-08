@@ -16,7 +16,8 @@ export function AssignOwnersButton(props: {
   unassigned: number;
   sections: Array<{ section: string; count: number }>;
   people: OwnerPerson[];
-  assignGroup: (rfp_id: string, formData: FormData) => Promise<ActResult>;
+  assignGroup: (rfp_id: string, formData: FormData) => Promise<ActResult & { batch?: string }>;
+  undoGroup: (rfp_id: string, batch: string) => Promise<ActResult>;
   fill: (rfp_id: string) => Promise<ActResult>;
 }) {
   const [open, setOpen] = useState(false);
