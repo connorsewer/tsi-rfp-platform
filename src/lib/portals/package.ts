@@ -1,4 +1,4 @@
-import { label } from "@/components/rfp/labels";
+import { label } from "@/lib/rfp/labels";
 import type { Entity } from "@/lib/domain/enums";
 import { monthDay } from "@/lib/format/date";
 import { fitText, readFit, type FitHistory } from "@/lib/radar/fit";

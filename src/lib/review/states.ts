@@ -2,8 +2,9 @@ import type { ACTOR_TYPE, WorkflowEventType } from "@/lib/domain/enums";
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { currentResponse, savedMeanwhile, writeVersion } from "@/lib/domain/latest-version";
-import { requirements, response_items, workflow_events } from "@/lib/domain/schema";
+import { requirements, response_items } from "@/lib/domain/schema";
 import { certificationCheck } from "@/lib/governance/certifications";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * WO-review item 1. The only writers of `response_items.status` after drafting.
@@ -37,21 +38,19 @@ function writeEvent(
   metadata: Record<string, unknown>,
   by: EventActor = {},
 ) {
-  db.insert(workflow_events)
-    .values({
-      correlation_id: by.correlation_id ?? correlationFor(item.response_item_id),
-      rfp_id: item.rfp_id,
-      event_type,
-      actor_type: by.actor_type ?? "user",
-      actor_id,
-      previous_state,
-      new_state,
-      reason,
-      related_object_type: "response_item",
-      related_object_id: item.response_item_id,
-      metadata,
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id: by.correlation_id ?? correlationFor(item.response_item_id),
+    rfp_id: item.rfp_id,
+    event_type,
+    actor_type: by.actor_type ?? "user",
+    actor_id,
+    previous_state,
+    new_state,
+    reason,
+    related_object_type: "response_item",
+    related_object_id: item.response_item_id,
+    metadata,
+  });
 }
 
 /** The row a reviewer is looking at: highest version for that requirement. */

@@ -17,6 +17,7 @@ import { pathInside, safeFileName } from "@/lib/ingest/file-name";
 import { endOfDayOrNull } from "@/lib/time/zone";
 import type { PortalPackage } from "@/lib/portals/types";
 import { gateRfpNotPursued } from "@/lib/rfp/pursued";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * WO-command-center item 1. Intake is the stage before an RFP exists: something
@@ -113,19 +114,17 @@ export function createIntakeEvent(db: Db, input: CreateIntakeEventInput): Intake
     .returning()
     .get();
 
-  db.insert(workflow_events)
-    .values({
-      correlation_id,
-      intake_event_id,
-      event_type: "intake_event.created",
-      new_state: "received",
-      actor_type: input.actor_type ?? "user",
-      actor_id: input.actor_id ?? "intake.createIntakeEvent",
-      related_object_type: "intake_event",
-      related_object_id: intake_event_id,
-      metadata: { notes: input.notes ?? null, files: staged, demo: input.demo === true, ...(input.portal_package ? { portal: input.portal_package } : {}) },
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id,
+    intake_event_id,
+    event_type: "intake_event.created",
+    new_state: "received",
+    actor_type: input.actor_type ?? "user",
+    actor_id: input.actor_id ?? "intake.createIntakeEvent",
+    related_object_type: "intake_event",
+    related_object_id: intake_event_id,
+    metadata: { notes: input.notes ?? null, files: staged, demo: input.demo === true, ...(input.portal_package ? { portal: input.portal_package } : {}) },
+  });
 
   return row;
 }
@@ -246,19 +245,17 @@ export async function classifyIntake(db: Db, gateway: AiGateway, intake_event_id
     run = await gateway.generate(intakeClassifierTask, input, { rfp_id: null, correlation_id });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    db.insert(workflow_events)
-      .values({
-        correlation_id,
-        intake_event_id,
-        event_type: "intake_event.classified",
-        actor_type: "system",
-        actor_id: "intake.classifyIntake",
-        reason: CLASSIFICATION_UNAVAILABLE,
-        related_object_type: "intake_event",
-        related_object_id: intake_event_id,
-        metadata: { status: "provider_unavailable", error: message },
-      })
-      .run();
+    recordEvent(db, {
+      correlation_id,
+      intake_event_id,
+      event_type: "intake_event.classified",
+      actor_type: "system",
+      actor_id: "intake.classifyIntake",
+      reason: CLASSIFICATION_UNAVAILABLE,
+      related_object_type: "intake_event",
+      related_object_id: intake_event_id,
+      metadata: { status: "provider_unavailable", error: message },
+    });
     return { status: "unavailable", row, message };
   }
 
@@ -271,19 +268,17 @@ export async function classifyIntake(db: Db, gateway: AiGateway, intake_event_id
       .where(eq(intake_events.intake_event_id, intake_event_id))
       .returning()
       .get();
-    db.insert(workflow_events)
-      .values({
-        correlation_id,
-        intake_event_id,
-        event_type: "intake_event.classified",
-        actor_type: "system",
-        actor_id: "intake.classifyIntake",
-        reason: message,
-        related_object_type: "ai_run",
-        related_object_id: run.ai_run_id,
-        metadata: { status: output.status, reason_code: output.failure?.reason_code ?? null },
-      })
-      .run();
+    recordEvent(db, {
+      correlation_id,
+      intake_event_id,
+      event_type: "intake_event.classified",
+      actor_type: "system",
+      actor_id: "intake.classifyIntake",
+      reason: message,
+      related_object_type: "ai_run",
+      related_object_id: run.ai_run_id,
+      metadata: { status: output.status, reason_code: output.failure?.reason_code ?? null },
+    });
     return { status: "cannot_complete_safely", row: updated, message, ai_run_id: run.ai_run_id };
   }
 
@@ -308,32 +303,30 @@ export async function classifyIntake(db: Db, gateway: AiGateway, intake_event_id
     .returning()
     .get();
 
-  db.insert(workflow_events)
-    .values({
-      correlation_id,
-      intake_event_id,
-      event_type: "intake_event.classified",
-      previous_state: row.state,
-      new_state: "classified",
-      actor_type: "system",
-      actor_id: "intake.classifyIntake",
-      reason: rationale,
-      related_object_type: "ai_run",
-      related_object_id: run.ai_run_id,
-      metadata: {
-        classification: labels.classification,
-        recommended_action: labels.recommended_action,
-        rfx_type: labels.rfx_type,
-        urgency: labels.urgency,
-        // What each read said, so a disagreement can be looked at later.
-        written_read: { classification: r.classification, recommended_line_of_business: r.recommended_line_of_business, recommendation_confidence: r.recommendation_confidence },
-        jev_read: read,
-        citations: groundCitations(body, r.citations, intake_event_id),
-        duplicate_candidate_note: r.duplicate_candidate_note,
-        rfp_title: r.rfp_title?.trim() || null,
-      },
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id,
+    intake_event_id,
+    event_type: "intake_event.classified",
+    previous_state: row.state,
+    new_state: "classified",
+    actor_type: "system",
+    actor_id: "intake.classifyIntake",
+    reason: rationale,
+    related_object_type: "ai_run",
+    related_object_id: run.ai_run_id,
+    metadata: {
+      classification: labels.classification,
+      recommended_action: labels.recommended_action,
+      rfx_type: labels.rfx_type,
+      urgency: labels.urgency,
+      // What each read said, so a disagreement can be looked at later.
+      written_read: { classification: r.classification, recommended_line_of_business: r.recommended_line_of_business, recommendation_confidence: r.recommendation_confidence },
+      jev_read: read,
+      citations: groundCitations(body, r.citations, intake_event_id),
+      duplicate_candidate_note: r.duplicate_candidate_note,
+      rfp_title: r.rfp_title?.trim() || null,
+    },
+  });
 
   return { status: "ok", row: updated, ai_run_id: run.ai_run_id };
 }
@@ -522,26 +515,24 @@ export function reviewIntake(db: Db, input: ReviewIntakeInput): IntakeEventRow {
     .returning()
     .get();
 
-  db.insert(workflow_events)
-    .values({
-      correlation_id: input.correlation_id ?? `intake-${input.intake_event_id}`,
-      intake_event_id: input.intake_event_id,
-      event_type: "intake_event.reviewed",
-      previous_state: row.state,
-      new_state: updated.state,
-      actor_type: "user",
-      actor_id: input.reviewed_by,
-      reason,
-      related_object_type: "intake_event",
-      related_object_id: input.intake_event_id,
-      metadata: {
-        review_outcome: input.review_outcome,
-        system_classification: row.classification,
-        system_recommended_action: row.recommended_action,
-        ...(routed_to ? { routed_to } : {}),
-      },
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id: input.correlation_id ?? `intake-${input.intake_event_id}`,
+    intake_event_id: input.intake_event_id,
+    event_type: "intake_event.reviewed",
+    previous_state: row.state,
+    new_state: updated.state,
+    actor_type: "user",
+    actor_id: input.reviewed_by,
+    reason,
+    related_object_type: "intake_event",
+    related_object_id: input.intake_event_id,
+    metadata: {
+      review_outcome: input.review_outcome,
+      system_classification: row.classification,
+      system_recommended_action: row.recommended_action,
+      ...(routed_to ? { routed_to } : {}),
+    },
+  });
 
   return updated;
 }
@@ -664,38 +655,34 @@ export async function convertToRfp(db: Db, input: ConvertToRfpInput): Promise<Co
     .where(eq(intake_events.intake_event_id, input.intake_event_id))
     .run();
 
-  db.insert(workflow_events)
-    .values({
-      correlation_id,
-      intake_event_id: input.intake_event_id,
-      rfp_id: rfp.rfp_id,
-      event_type: "intake_event.converted",
-      previous_state: row.state,
-      new_state: "converted_to_rfp",
-      actor_type: "user",
-      actor_id: input.converted_by,
-      reason: `Converted to ${input.rfp_name}.`,
-      related_object_type: "rfp_opportunity",
-      related_object_id: rfp.rfp_id,
-      metadata: { package_item_count: items.length },
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id,
+    intake_event_id: input.intake_event_id,
+    rfp_id: rfp.rfp_id,
+    event_type: "intake_event.converted",
+    previous_state: row.state,
+    new_state: "converted_to_rfp",
+    actor_type: "user",
+    actor_id: input.converted_by,
+    reason: `Converted to ${input.rfp_name}.`,
+    related_object_type: "rfp_opportunity",
+    related_object_id: rfp.rfp_id,
+    metadata: { package_item_count: items.length },
+  });
 
-  db.insert(workflow_events)
-    .values({
-      correlation_id,
-      rfp_id: rfp.rfp_id,
-      intake_event_id: input.intake_event_id,
-      event_type: "rfp.created",
-      new_state: "package_acquisition",
-      actor_type: "user",
-      actor_id: input.converted_by,
-      reason: "Created from an intake event.",
-      related_object_type: "rfp_opportunity",
-      related_object_id: rfp.rfp_id,
-      metadata: { intake_event_id: input.intake_event_id },
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id,
+    rfp_id: rfp.rfp_id,
+    intake_event_id: input.intake_event_id,
+    event_type: "rfp.created",
+    new_state: "package_acquisition",
+    actor_type: "user",
+    actor_id: input.converted_by,
+    reason: "Created from an intake event.",
+    related_object_type: "rfp_opportunity",
+    related_object_id: rfp.rfp_id,
+    metadata: { intake_event_id: input.intake_event_id },
+  });
 
   return { rfp_id: rfp.rfp_id, package_item_ids: items.map((i) => i.package_item_id) };
 }

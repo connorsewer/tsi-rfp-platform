@@ -3,6 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { isLive } from "@/lib/rfp/lifecycle";
 import { closeRfp } from "@/lib/rfp/close";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * D-148. An RFP someone started in the app (from Intake, or Add RFP) and the record someone typed
@@ -248,17 +249,15 @@ export function decideMatch(db: Db, input: { zoho_record_id: string; rfp_id: str
     const closed = closeRfp(db, { rfp_id: copy.rfp_id, reason: "duplicate", note: "", actor_id: input.actor_id, keep_rfp_id: input.rfp_id });
     if (!closed.ok) return closed;
   }
-  db.insert(workflow_events)
-    .values({
-      correlation_id: input.rfp_id,
-      rfp_id: input.rfp_id,
-      event_type: "crm.match_decided",
-      actor_type: "user",
-      actor_id: input.actor_id,
-      reason: input.same ? `Same RFP as the CRM record "${open.crm_name}"` : `Not the same RFP as the CRM record "${open.crm_name}"`,
-      metadata: { zoho_record_id: input.zoho_record_id, same: input.same, copy_rfp_id: copy?.rfp_id ?? null },
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id: input.rfp_id,
+    rfp_id: input.rfp_id,
+    event_type: "crm.match_decided",
+    actor_type: "user",
+    actor_id: input.actor_id,
+    reason: input.same ? `Same RFP as the CRM record "${open.crm_name}"` : `Not the same RFP as the CRM record "${open.crm_name}"`,
+    metadata: { zoho_record_id: input.zoho_record_id, same: input.same, copy_rfp_id: copy?.rfp_id ?? null },
+  });
   if (!input.same) return { ok: true, message: "Kept apart. The next CRM sync adds that record as its own RFP." };
   return {
     ok: true,

@@ -68,16 +68,25 @@ export async function acting(): Promise<string> {
 }
 
 /**
+ * Why an act refused, for code that reads the refusal (Ask's confirm cards, the agent surface,
+ * tests) rather than a person: `signed_out` asks for a sign-in, `read_only` is a viewer's role,
+ * `super_admin` wants the super admin (or the admin password with sign-in off, D-075).
+ */
+export type RefusalCode = "signed_out" | "read_only" | "super_admin";
+
+/**
  * What an act returns when the person may not do it. It carries `error` and `message` both, so
- * it fits every act's result shape as is; `admin` asks the client for the admin password (D-075).
+ * it fits every act's result shape as is; `code` says why for code that reads it; `admin` asks
+ * the client for the admin password (D-075).
  */
 export interface Refusal {
   ok: false;
+  code: RefusalCode;
   error: string;
   message: string;
   admin?: true;
 }
-const refuse = (message: string, admin?: true): Refusal => ({ ok: false, error: message, message, ...(admin ? { admin } : {}) });
+const refuse = (code: RefusalCode, message: string, admin?: true): Refusal => ({ ok: false, code, error: message, message, ...(admin ? { admin } : {}) });
 
 export type Gate = { ok: true; me: Me } | Refusal;
 
@@ -86,17 +95,17 @@ const CAN_WRITE: Role[] = ["super_admin", "writer"];
 /** Every act that changes something: the person, if their role lets them. */
 export async function writer(): Promise<Gate> {
   const m = await currentMe();
-  if (!m) return refuse("Sign in again to make this change.");
-  if (!CAN_WRITE.includes(m.role)) return refuse("Your role can see this but not change it. Ask a super admin if you need to.");
+  if (!m) return refuse("signed_out", "Sign in again to make this change.");
+  if (!CAN_WRITE.includes(m.role)) return refuse("read_only", READ_ONLY);
   return { ok: true, me: m };
 }
 
 /** Super-admin edits (People, roles, RFP details, closing, policy values, bid revisions). */
 export async function superAdmin(): Promise<Gate> {
   const m = await currentMe();
-  if (!m) return refuse("Sign in again to make this change.");
-  if (!signInOn()) return (await isAdmin()) ? { ok: true, me: m } : refuse("Only a super admin can make this change.", true);
-  if (m.role !== "super_admin") return refuse("Only a super admin can make this change.");
+  if (!m) return refuse("signed_out", "Sign in again to make this change.");
+  if (!signInOn()) return (await isAdmin()) ? { ok: true, me: m } : refuse("super_admin", "Only a super admin can make this change.", true);
+  if (m.role !== "super_admin") return refuse("super_admin", "Only a super admin can make this change.");
   return { ok: true, me: m };
 }
 

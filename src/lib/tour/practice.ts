@@ -1,21 +1,10 @@
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import {
-  bid_decisions,
-  extracted_fields,
-  portal_checklists,
-  practice_rfps,
-  requirement_gates,
-  requirements,
-  response_items,
-  rfp_opportunities,
-  sme_questions,
-  triage_decision_packages,
-  workflow_events,
-} from "@/lib/domain/schema";
+import { bid_decisions, extracted_fields, portal_checklists, practice_rfps, requirement_gates, requirements, response_items, rfp_opportunities, sme_questions, triage_decision_packages } from "@/lib/domain/schema";
 import { createRetrievalSnapshot } from "@/lib/retrieve/snapshot";
 import { searchContent } from "@/lib/retrieve/search";
 import { txDb } from "@/lib/domain/tx";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * D-132. A practice RFP: made from the app for one person when they ask for it, so the tour can
@@ -176,19 +165,17 @@ export function startPractice(db: Db, actorId: string, now: Date = new Date()): 
         .run();
     });
 
-    tx.insert(workflow_events)
-      .values({
-        correlation_id: rfp_id,
-        rfp_id,
-        event_type: "rfp.created",
-        new_state: "decision_pending",
-        actor_type: "system",
-        actor_id: PRACTICE_ACTOR,
-        reason: `A practice RFP for ${actorId}, made from the tour.`,
-        related_object_type: "rfp_opportunity",
-        related_object_id: rfp_id,
-      })
-      .run();
+    recordEvent(tx, {
+      correlation_id: rfp_id,
+      rfp_id,
+      event_type: "rfp.created",
+      new_state: "decision_pending",
+      actor_type: "system",
+      actor_id: PRACTICE_ACTOR,
+      reason: `A practice RFP for ${actorId}, made from the tour.`,
+      related_object_type: "rfp_opportunity",
+      related_object_id: rfp_id,
+    });
     return rfp_id;
   });
 }

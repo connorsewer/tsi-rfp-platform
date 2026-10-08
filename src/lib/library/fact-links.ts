@@ -1,12 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { textHash32 } from "@/lib/text/hash";
 import type { Db } from "@/lib/domain/db";
-import { facts_registry, workflow_events, type GovernanceFlag } from "@/lib/domain/schema";
+import { facts_registry, type GovernanceFlag } from "@/lib/domain/schema";
 import { certificationCheck } from "@/lib/governance/certifications";
 import { effectiveFacts, extractNumbers, flagFor, type FactRow, type NumberMention } from "@/lib/governance/numbers";
 import { rawClient } from "@/lib/retrieve/fts";
 import { keptFlags } from "./facts-flags";
 import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * D-085. The registry as the single source of a fact. The facts check (facts-check.ts) already
@@ -254,18 +255,16 @@ function fanOutFact(db: Db, rows: FactRow[], label: string, old: FactRow, opts: 
     else report.now_agree++;
   }
 
-  db.insert(workflow_events)
-    .values({
-      correlation_id: opts.correlation_id ?? randomUUID(),
-      rfp_id: null,
-      event_type: "library.facts_changed",
-      actor_type: "system",
-      actor_id: opts.actor_id,
-      related_object_type: "fact",
-      related_object_id: fact.fact_id,
-      metadata: { ...report },
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id: opts.correlation_id ?? randomUUID(),
+    rfp_id: null,
+    event_type: "library.facts_changed",
+    actor_type: "system",
+    actor_id: opts.actor_id,
+    related_object_type: "fact",
+    related_object_id: fact.fact_id,
+    metadata: { ...report },
+  });
   return report;
 }
 

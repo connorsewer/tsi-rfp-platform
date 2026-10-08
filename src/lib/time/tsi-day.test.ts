@@ -1,12 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { openDb } from "@/lib/domain/db";
-import { people, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
-import { dueInLabel } from "@/components/rfp/dates";
+import { people, rfp_opportunities, sme_questions } from "@/lib/domain/schema";
+import { dueInLabel } from "@/lib/rfp/dates";
 import { monthDay } from "@/lib/format/date";
 import { setQuestionDue } from "@/lib/review/sme";
 import { isOverdue, smeView } from "@/lib/review/sme-view";
 import { doneToday } from "@/lib/today/acts";
 import { daysLeft, startOfDayIn } from "./zone";
+import { recordEvents } from "@/lib/domain/events";
 
 /**
  * N4. Every day the app reasons about is the team's (Central by default, D-164), so the answers can't
@@ -60,7 +61,7 @@ describe("TSI's day, whatever the server's zone (N4)", () => {
   it("keeps Today's done list to TSI's day", () => {
     const db = openDb(":memory:");
     const event = (event_at: string, id: string) => ({ correlation_id: id, event_type: "sme_question.answered" as const, actor_type: "user" as const, actor_id: "nikki.parker", event_at, related_object_type: "sme_question", related_object_id: id });
-    db.insert(workflow_events).values([event("2026-09-24T14:00:00.000Z", "morning"), event("2026-09-24T03:00:00.000Z", "night-before")]).run();
+    recordEvents(db, [event("2026-09-24T14:00:00.000Z", "morning"), event("2026-09-24T03:00:00.000Z", "night-before")]);
     for (const r of inEveryZone(() => doneToday(db, "nikki.parker", LATE).length)) expect(r).toBe(1);
   });
 

@@ -1,6 +1,6 @@
 import { and, eq, inArray, ne } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { extracted_fields, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { extracted_fields, rfp_opportunities } from "@/lib/domain/schema";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { metadataExtractorTask } from "@/lib/ai-gateway/tasks/metadata-extractor";
 import type { z } from "zod";
@@ -11,6 +11,7 @@ import { policy } from "@/config/policy";
 import { buildDocumentContext, writeSourceReferences, type DocumentContext } from "./context";
 import { checkFields, type FieldRead } from "./field-check";
 import { instantOrNull, placeZone, validZone } from "@/lib/time/zone";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * WO-extract item 2. AI-TASK-003 over the package, one `extracted_fields` row
@@ -53,22 +54,20 @@ export async function extractMetadata(
     return { status: "skipped", reason: "No package text to read. Run ingest first.", ...empty };
   }
 
-  db.insert(workflow_events)
-    .values({
-      correlation_id,
-      rfp_id,
-      event_type: "extraction.run_started",
-      actor_type: "system",
-      actor_id: "extract.extractMetadata",
-      metadata: {
-        items: context.items.length,
-        total_chars: context.total_chars,
-        trimmed: context.trimmed,
-        excluded_reference: context.excluded_reference,
-        excluded_superseded: context.excluded_superseded,
-      },
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id,
+    rfp_id,
+    event_type: "extraction.run_started",
+    actor_type: "system",
+    actor_id: "extract.extractMetadata",
+    metadata: {
+      items: context.items.length,
+      total_chars: context.total_chars,
+      trimmed: context.trimmed,
+      excluded_reference: context.excluded_reference,
+      excluded_superseded: context.excluded_superseded,
+    },
+  });
 
   const run = await gateway.generate(
     metadataExtractorTask,
@@ -161,16 +160,14 @@ export async function extractMetadata(
     }
   }
 
-  db.insert(workflow_events)
-    .values({
-      correlation_id,
-      rfp_id,
-      event_type: "extraction.field_recorded",
-      actor_type: "system",
-      actor_id: "extract.extractMetadata",
-      metadata: { fields_written, conflicting, copied_to_rfp, ai_run_id: run.ai_run_id },
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id,
+    rfp_id,
+    event_type: "extraction.field_recorded",
+    actor_type: "system",
+    actor_id: "extract.extractMetadata",
+    metadata: { fields_written, conflicting, copied_to_rfp, ai_run_id: run.ai_run_id },
+  });
 
   return { status: "ok", ai_run_id: run.ai_run_id, fields_written, conflicting, copied_to_rfp, context, cost_usd: run.usage.cost_usd };
 }

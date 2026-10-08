@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Db } from "@/lib/domain/db";
-import { facts_registry, workflow_events } from "@/lib/domain/schema";
+import { facts_registry } from "@/lib/domain/schema";
 import { eq } from "drizzle-orm";
 import { candidatesFor, effectiveFacts, extractNumbers, normalizeUnit, type FactCandidate, type NumberMention } from "@/lib/governance/numbers";
 import { linkNewFact } from "@/lib/library/fact-links";
@@ -8,6 +8,7 @@ import { rawClient } from "@/lib/retrieve/fts";
 import { UNUSABLE_TRUST } from "@/lib/retrieve/search";
 import { proseText } from "@/lib/text/rich";
 import { addFact, type FactActResult } from "./stewardship";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * D-101. The registry grows from what the library already says. Model-free: every figure an
@@ -189,9 +190,7 @@ export function forgetProposals(db: Db): void {
 export function dismissProposal(db: Db, input: { key: string; actor_id: string; reason?: string }): { ok: boolean; message: string } {
   if (!input.actor_id.trim()) return { ok: false, message: "A named person dismisses a proposal." };
   if (!input.key.trim()) return { ok: false, message: "No proposal named." };
-  db.insert(workflow_events)
-    .values({ correlation_id: randomUUID(), event_type: "fact.proposal_dismissed", actor_type: "user", actor_id: input.actor_id, related_object_type: "fact_proposal", related_object_id: input.key, reason: input.reason, metadata: { key: input.key } })
-    .run();
+  recordEvent(db, { correlation_id: randomUUID(), event_type: "fact.proposal_dismissed", actor_type: "user", actor_id: input.actor_id, related_object_type: "fact_proposal", related_object_id: input.key, reason: input.reason, metadata: { key: input.key } });
   forgetProposals(db);
   return { ok: true, message: `Dismissed ${proposalLabel(input.key)}. It won't be proposed again.` };
 }

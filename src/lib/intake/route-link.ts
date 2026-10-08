@@ -3,13 +3,14 @@ import type { Db } from "@/lib/domain/db";
 import { ROUTE_ANSWER } from "@/lib/domain/enums";
 import { intake_events, people, review_requests, workflow_events } from "@/lib/domain/schema";
 import { monthDay, weekdayMonthDay } from "@/lib/format/date";
-import { label } from "@/components/rfp/labels";
+import { label } from "@/lib/rfp/labels";
 import { bandFor } from "@/lib/draft/confidence";
 import { actorName } from "@/lib/shell/people";
 import { firstName } from "@/lib/text/first-name";
 import { createReviewRequest, resolveReviewLink, revokeReviewRequest, type ReviewRequestRow } from "@/lib/review/review-links";
 import { classificationFailures, intakeDetail, portalDocuments } from "./intake";
 import { decisionItem } from "./intake-view";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * D-176. Routing an intake item reaches the person it goes to, whoever they are. The router gets
@@ -246,21 +247,19 @@ export function recordRouteAnswer(db: Db, input: { token: string; answer: string
     .returning()
     .get();
   if (!done) return { ok: false, message: "Your answer is already recorded." };
-  db.insert(workflow_events)
-    .values({
-      correlation_id: done.review_id,
-      intake_event_id: done.target_id,
-      event_type: "review_request.recorded",
-      actor_type: "user",
-      actor_id: done.reviewer_person_id,
-      previous_state: "open",
-      new_state: "completed",
-      reason: note || null,
-      related_object_type: "intake_event",
-      related_object_id: done.target_id,
-      metadata: { review_id: done.review_id, via: "review_link", route_answer: answer },
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id: done.review_id,
+    intake_event_id: done.target_id,
+    event_type: "review_request.recorded",
+    actor_type: "user",
+    actor_id: done.reviewer_person_id,
+    previous_state: "open",
+    new_state: "completed",
+    reason: note || null,
+    related_object_type: "intake_event",
+    related_object_id: done.target_id,
+    metadata: { review_id: done.review_id, via: "review_link", route_answer: answer },
+  });
   const name = db.select({ name: people.name }).from(people).where(eq(people.person_id, done.reviewer_person_id)).get()?.name ?? "you";
   const from = actorName(done.requested_by);
   return { ok: true, request: done, message: `Thanks, ${firstName(name)}. ${firstName(from)} has your answer.` };

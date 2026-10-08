@@ -1,12 +1,13 @@
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { document_chunks, package_items, workflow_events } from "@/lib/domain/schema";
+import { document_chunks, package_items } from "@/lib/domain/schema";
 import * as E from "@/lib/domain/enums";
 import { extractPdfText } from "./text/pdf";
 import { extractDocxText } from "./text/docx";
 import { extractXlsxText } from "./text/xlsx";
 import { extractPlainText } from "./text/plain";
 import type { ExtractedChunk } from "./text/types";
+import { recordEvent } from "@/lib/domain/events";
 
 export interface ExtractTextResult {
   chunk_count: number;
@@ -72,22 +73,20 @@ export async function extractText(
     .where(eq(package_items.package_item_id, package_item_id))
     .run();
 
-  db.insert(workflow_events)
-    .values({
-      correlation_id: opts.correlation_id,
-      rfp_id: item.rfp_id,
-      event_type: "package_item.text_extracted",
-      actor_type: opts.actor_type ?? "system",
-      actor_id: "ingest.extractText",
-      related_object_type: "package_item",
-      related_object_id: package_item_id,
-      metadata: {
-        chunk_count: chunks.length,
-        ...(method ? { method } : {}),
-        ...(capped ? { capped: true } : {}),
-      },
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id: opts.correlation_id,
+    rfp_id: item.rfp_id,
+    event_type: "package_item.text_extracted",
+    actor_type: opts.actor_type ?? "system",
+    actor_id: "ingest.extractText",
+    related_object_type: "package_item",
+    related_object_id: package_item_id,
+    metadata: {
+      chunk_count: chunks.length,
+      ...(method ? { method } : {}),
+      ...(capped ? { capped: true } : {}),
+    },
+  });
 
   return { chunk_count: chunks.length, method, page_count, capped };
 }

@@ -3,12 +3,13 @@ import { randomUUID } from "node:crypto";
 import { textHash32 } from "@/lib/text/hash";
 import { inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { content_items, workflow_events } from "@/lib/domain/schema";
+import { content_items } from "@/lib/domain/schema";
 import type { JudgeFeature, JudgeQuestion, JudgeResult } from "@/lib/ai-gateway/contracts";
 import { ensureFts, indexContentItem, metadataTagText, rawClient, tagText } from "./fts";
 import { readNoul } from "@/lib/ai-gateway/judge-read";
 import { plainText } from "@/lib/text/rich";
 import { isRetired } from "@/lib/domain/trust-sets";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * D-047. A person says a folded answer is not a duplicate. It is kept apart from every answer in
@@ -32,18 +33,16 @@ export async function keepSeparate(db: Db, input: { content_item_id: string; act
   };
   mark(item.content_item_id, fold);
   for (const id of fold) mark(id, [item.content_item_id]);
-  db.insert(workflow_events)
-    .values({
-      correlation_id: randomUUID(),
-      event_type: "content.edited",
-      actor_type: "user",
-      actor_id: input.actor_id,
-      related_object_type: "content_item",
-      related_object_id: item.content_item_id,
-      reason: "Not a duplicate: kept separate from the answer it was folded into.",
-      metadata: { kept_separate_from: fold },
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id: randomUUID(),
+    event_type: "content.edited",
+    actor_type: "user",
+    actor_id: input.actor_id,
+    related_object_type: "content_item",
+    related_object_id: item.content_item_id,
+    reason: "Not a duplicate: kept separate from the answer it was folded into.",
+    metadata: { kept_separate_from: fold },
+  });
   await refineLibrary(db, null);
   return { ok: true, separated: fold.length };
 }
@@ -577,14 +576,12 @@ export async function refineLibrary(db: Db, deps: RefineDeps | null, opts: Refin
   });
   write();
 
-  db.insert(workflow_events)
-    .values({
-      correlation_id,
-      event_type: "content.import_completed",
-      actor_type: "system",
-      actor_id: "retrieve.refineLibrary",
-      metadata: { source: "refine", ...report, examples: undefined },
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id,
+    event_type: "content.import_completed",
+    actor_type: "system",
+    actor_id: "retrieve.refineLibrary",
+    metadata: { source: "refine", ...report, examples: undefined },
+  });
   return report;
 }

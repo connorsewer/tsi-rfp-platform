@@ -1,6 +1,6 @@
 import { and, desc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { document_chunks, extracted_fields, jobs, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { document_chunks, extracted_fields, jobs, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { isClosed, isLive } from "@/lib/rfp/lifecycle";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { extractMetadata, type ExtractMetadataResult } from "./metadata";
@@ -9,6 +9,7 @@ import { assessGates, type AssessGatesResult } from "./gates";
 import { sortRequiredForms, unsortedForms, type SortResult } from "./required-forms";
 import { failJobIfOpen, startJob, withExpiry } from "./jobs";
 import { plainError } from "@/lib/ai-gateway/plain-error";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * WO-extract item 6. metadata -> requirements -> gates, with a `jobs` row the
@@ -74,19 +75,17 @@ export function markPackageReady(db: Db, rfp_id: string, correlation_id: string,
   const rfp = db.select({ s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (rfp?.s !== "package_acquisition" || !hasReadFiles(db, rfp_id)) return false;
   db.update(rfp_opportunities).set({ lifecycle_state: "package_ready", next_action: "Read the package", updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
-  db.insert(workflow_events)
-    .values({
-      correlation_id,
-      rfp_id,
-      event_type: "rfp.state_changed",
-      actor_type: "system",
-      actor_id,
-      previous_state: "package_acquisition",
-      new_state: "package_ready",
-      reason: "The package files are in and read",
-      metadata: {},
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id,
+    rfp_id,
+    event_type: "rfp.state_changed",
+    actor_type: "system",
+    actor_id,
+    previous_state: "package_acquisition",
+    new_state: "package_ready",
+    reason: "The package files are in and read",
+    metadata: {},
+  });
   return true;
 }
 
@@ -143,19 +142,17 @@ export async function runExtraction(
         .set({ lifecycle_state: "analysis_in_progress", updated_at: now })
         .where(eq(rfp_opportunities.rfp_id, rfp_id))
         .run();
-      db.insert(workflow_events)
-        .values({
-          correlation_id,
-          rfp_id,
-          event_type: "rfp.state_changed",
-          actor_type: "system",
-          actor_id: "extract.runExtraction",
-          previous_state: "package_ready",
-          new_state: "analysis_in_progress",
-          reason: "Extraction started",
-          metadata: {},
-        })
-        .run();
+      recordEvent(db, {
+        correlation_id,
+        rfp_id,
+        event_type: "rfp.state_changed",
+        actor_type: "system",
+        actor_id: "extract.runExtraction",
+        previous_state: "package_ready",
+        new_state: "analysis_in_progress",
+        reason: "Extraction started",
+        metadata: {},
+      });
     }
 
     const cost_usd = (metadata.cost_usd ?? 0) + requirementsResult.cost_usd + (gates.cost_usd ?? 0);

@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { and, eq, inArray } from "drizzle-orm";
-import { stageOfState } from "@/components/rfp/stages";
+import { stageOfState } from "@/lib/rfp/stages";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { people, required_artifacts, rfp_opportunities } from "@/lib/domain/schema";

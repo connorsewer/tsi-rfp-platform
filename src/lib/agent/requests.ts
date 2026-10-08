@@ -1,10 +1,11 @@
 import { and, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { AGENT_REQUEST_KIND } from "@/lib/domain/enums";
-import { agent_requests, content_items, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { agent_requests, content_items, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import { checkedVersions } from "@/lib/governance/run";
 import { approveResponse } from "@/lib/review/states";
 import { notPractice } from "@/lib/tour/practice-scope";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * D-079. An agent's ask for an act on the always-human list (AGENTS.md rule 12). The agent files
@@ -58,19 +59,17 @@ export const REQUEST_STAGE: Record<AgentRequestKind, string> = {
 };
 
 function event(db: Db, row: AgentRequestRow, event_type: "agent_request.created" | "agent_request.decided", actor_type: "user" | "integration", actor_id: string, metadata: Record<string, unknown>) {
-  db.insert(workflow_events)
-    .values({
-      correlation_id: `agent-request-${row.request_id}`,
-      rfp_id: row.rfp_id,
-      event_type,
-      actor_type,
-      actor_id,
-      new_state: row.status,
-      related_object_type: "agent_request",
-      related_object_id: row.request_id,
-      metadata,
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id: `agent-request-${row.request_id}`,
+    rfp_id: row.rfp_id,
+    event_type,
+    actor_type,
+    actor_id,
+    new_state: row.status,
+    related_object_type: "agent_request",
+    related_object_id: row.request_id,
+    metadata,
+  });
 }
 
 export interface FileRequestInput {

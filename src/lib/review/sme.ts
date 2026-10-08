@@ -4,12 +4,13 @@ import { and, eq, isNull, lt } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { smeQuestionDrafterTask } from "@/lib/ai-gateway/tasks/sme-question-drafter";
-import { domain_owners, people, requirements, response_items, review_requests, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { domain_owners, people, requirements, response_items, review_requests, sme_questions } from "@/lib/domain/schema";
 import { policy } from "@/config/policy";
 import { coverFor, rfpLob } from "@/lib/people/directory";
 import type { SmeReplyRead } from "./sme-check";
 import { plainText } from "@/lib/text/rich";
 import { teamZone, dayInZone, endOfDayOrNull } from "@/lib/time/zone";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * WO-review item 3. AI-TASK-011 writes a body; a person approves the dispatch;
@@ -73,20 +74,18 @@ function writeEvent(
   metadata: Record<string, unknown>,
   correlation_id = `sme-${question.sme_question_id}`,
 ) {
-  db.insert(workflow_events)
-    .values({
-      correlation_id,
-      rfp_id: question.rfp_id,
-      event_type,
-      actor_type,
-      actor_id,
-      previous_state,
-      new_state,
-      related_object_type: "sme_question",
-      related_object_id: question.sme_question_id,
-      metadata,
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id,
+    rfp_id: question.rfp_id,
+    event_type,
+    actor_type,
+    actor_id,
+    previous_state,
+    new_state,
+    related_object_type: "sme_question",
+    related_object_id: question.sme_question_id,
+    metadata,
+  });
 }
 
 /**

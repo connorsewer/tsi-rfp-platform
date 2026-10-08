@@ -38,6 +38,18 @@ const ownerOf = (db: ReturnType<typeof openDb>, id: string) =>
   db.select().from(S.requirements).where(eq(S.requirements.requirement_id, id)).get()!.proposed_domain_owner_id;
 
 describe("assignQuestionOwners", () => {
+  it("refuses a closed RFP, and so does Undo", () => {
+    const { db, rfp, exp, dani } = seed();
+    const r = assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: { kind: "questions", requirement_ids: [exp.requirement_id] }, owner_id: dani.person_id, actor_id: NIKKI });
+    expect(r.ok).toBe(true);
+    db.update(S.rfp_opportunities).set({ lifecycle_state: "won_closed" }).where(eq(S.rfp_opportunities.rfp_id, rfp.rfp_id)).run();
+    const again = assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: { kind: "all" }, owner_id: NIKKI, actor_id: NIKKI });
+    expect(again).toMatchObject({ ok: false, error: expect.stringContaining("won closed") });
+    const undo = undoOwnerBatch(db, { rfp_id: rfp.rfp_id, correlation_id: r.ok ? r.correlation_id : "", actor_id: NIKKI });
+    expect(undo).toMatchObject({ ok: false, error: expect.stringContaining("won closed") });
+    expect(ownerOf(db, exp.requirement_id)).toBe(dani.person_id);
+  });
+
   it("assigns one question and records actor, both owners and the reason", () => {
     const { db, rfp, rbac, neil } = seed();
     const r = assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: { kind: "questions", requirement_ids: [rbac.requirement_id] }, owner_id: neil.person_id, actor_id: NIKKI, reason: "Owns access control" });

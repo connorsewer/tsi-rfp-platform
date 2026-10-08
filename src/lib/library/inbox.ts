@@ -24,6 +24,7 @@ import { notPractice } from "@/lib/tour/practice-scope";
 import { notDuplicate } from "@/lib/rfp/duplicates";
 import { isRetired } from "@/lib/domain/trust-sets";
 import { lastAppEdits, trueAsOf } from "./shipped";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * The library's way back in (D-028). An answer a person approved on an RFP, or an answer an expert
@@ -470,19 +471,17 @@ export function decideCandidate(
         : `${c.by ?? "an expert"}'s answer for ${c.rfp_name}`;
 
   if (input.decision.as === "dismiss") {
-    db.insert(workflow_events)
-      .values({
-        correlation_id: `library-inbox-${source_id}`,
-        rfp_id: c.rfp_id,
-        event_type: "content.candidate_dismissed",
-        actor_type: "user",
-        actor_id: input.actor_id,
-        reason: input.decision.note?.trim() || null,
-        related_object_type: type,
-        related_object_id: source_id,
-        metadata: { candidate: c.id, kind: c.kind, match: c.match?.content_item_id ?? null },
-      })
-      .run();
+    recordEvent(db, {
+      correlation_id: `library-inbox-${source_id}`,
+      rfp_id: c.rfp_id,
+      event_type: "content.candidate_dismissed",
+      actor_type: "user",
+      actor_id: input.actor_id,
+      reason: input.decision.note?.trim() || null,
+      related_object_type: type,
+      related_object_id: source_id,
+      metadata: { candidate: c.id, kind: c.kind, match: c.match?.content_item_id ?? null },
+    });
     return { ok: true, message: "Rejected. The library is unchanged." };
   }
 

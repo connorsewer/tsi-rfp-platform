@@ -104,7 +104,7 @@ export async function proposeConsistency(db: Db, gateway: AiGateway, input: { rf
     editable.delete(edit.label.trim().toLowerCase());
     const changed = applyReplacements(shortenMarkers(a.text), edit.replacements);
     if (!changed) continue;
-    proposals.push({ target_type: "response_item", target_id: a.requirement_id, base_version: a.version, base_text: a.text, current_version: a.version, proposed_text: restoreMarkers(changed, a.text), reason: edit.reason });
+    proposals.push({ target_type: "response_item", target_id: a.requirement_id, base_version: a.version, base_text: a.text, current_version: a.version, proposed_text: restoreMarkers(changed, a.text), reason: edit.reason, ai_run_id: run.ai_run_id });
   }
   if (proposals.length) propose(db, { rfp_id: input.rfp_id, source: "consistency", actor_id: input.actor_id, batch_id: input.batch_id, proposals });
   return proposals.length;

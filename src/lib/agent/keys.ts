@@ -5,6 +5,7 @@ import { AGENT_LANE } from "@/lib/domain/enums";
 import { agent_keys, agent_requests, workflow_events } from "@/lib/domain/schema";
 import { MAX_KEY_CAP_USD, MAX_KEY_DAYS } from "./key-limits";
 import type { AgentIdentity, OpKind } from "./ops";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * D-079. Keys for agents reaching /api/mcp. A key is 32 random bytes, stored only as its sha256,
@@ -21,9 +22,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const hashKey = (key: string) => createHash("sha256").update(key).digest("hex");
 
 function event(db: Db, row: AgentKeyRow, event_type: "agent_key.created" | "agent_key.revoked" | "agent_key.changed", actor_id: string, metadata: Record<string, unknown>) {
-  db.insert(workflow_events)
-    .values({ correlation_id: `agent-key-${row.key_id}`, event_type, actor_type: "user", actor_id, related_object_type: "agent_key", related_object_id: row.key_id, metadata })
-    .run();
+  recordEvent(db, { correlation_id: `agent-key-${row.key_id}`, event_type, actor_type: "user", actor_id, related_object_type: "agent_key", related_object_id: row.key_id, metadata });
 }
 
 /** A key's name as it is kept: lower case, words joined by hyphens. */

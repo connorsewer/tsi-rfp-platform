@@ -9,6 +9,7 @@ import type { CrmAdapter } from "./adapter";
 import { decideMatch, looksLikeSameBid, openMatchSuggestions } from "./match";
 import { autoCrmSync, resetCrmSyncState, runCrmSync } from "./sync";
 import { applyCrmWriteBack, planCrmWriteBack } from "./write-back";
+import { recordEvent } from "@/lib/domain/events";
 
 const HEADERS = ["Record Id", "RFP Name", "Client / Prospect Name", "Status", "Due Date", "RFP Analyst", "RFP Record Owner"];
 
@@ -52,7 +53,7 @@ function startedHere(db: Db) {
     })
     .returning()
     .get();
-  db.insert(workflow_events).values({ correlation_id: rfp.rfp_id, rfp_id: rfp.rfp_id, event_type: "rfp.created", actor_type: "user", actor_id: "nikki.parker" }).run();
+  recordEvent(db, { correlation_id: rfp.rfp_id, rfp_id: rfp.rfp_id, event_type: "rfp.created", actor_type: "user", actor_id: "nikki.parker" });
   db.insert(package_items).values({ rfp_id: rfp.rfp_id, source_type: "manual_upload", normalized_display_name: "RFP.pdf", captured_by: "nikki.parker", storage_reference: "x" }).run();
   return rfp;
 }

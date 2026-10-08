@@ -5,12 +5,13 @@ import { DOMParser } from "@xmldom/xmldom";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import JSZip from "jszip";
 import type { Db } from "@/lib/domain/db";
-import { content_item_versions, content_items, document_imports, proposed_changes, requirements, response_items, workflow_events } from "@/lib/domain/schema";
+import { content_item_versions, content_items, document_imports, proposed_changes, requirements, response_items } from "@/lib/domain/schema";
 import { batch, propose, proposedBefore, type Proposal } from "@/lib/changes/proposed";
 import { txDb } from "@/lib/domain/tx";
 import { parseBlocks, spansToMd, type Span } from "@/lib/text/rich";
 import { normalizeText, parseTag, restoreMarkers, textForMode, type Tag } from "./word-tags";
 import { checkZip, ROUND_TRIP_LIMITS } from "@/lib/ingest/zip-guard";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * An edited Word document coming back. Each tagged content control is read as it would
@@ -304,19 +305,17 @@ export async function importEditedDocument(
       .values({ rfp_id: input.rfp_id, file_name: path.basename(input.file_name), file_path: path.relative(process.cwd(), file), checksum, uploaded_by: input.actor_id, uploaded_at: now.toISOString(), summary })
       .returning()
       .get();
+    recordEvent(tx, {
+      correlation_id: `import-${imp.document_import_id}`,
+      rfp_id: input.rfp_id,
+      event_type: "document_import.uploaded",
+      actor_type: "user",
+      actor_id: input.actor_id,
+      related_object_type: "document_import",
+      related_object_id: imp.document_import_id,
+      metadata: { file_name: imp.file_name, checksum, ...summary },
+    });
     propose(txDb(tx), { rfp_id: input.rfp_id, source: "word", actor_id: input.actor_id, proposals, batch_id: imp.document_import_id, now });
-    tx.insert(workflow_events)
-      .values({
-        correlation_id: `import-${imp.document_import_id}`,
-        rfp_id: input.rfp_id,
-        event_type: "document_import.uploaded",
-        actor_type: "user",
-        actor_id: input.actor_id,
-        related_object_type: "document_import",
-        related_object_id: imp.document_import_id,
-        metadata: { file_name: imp.file_name, checksum, ...summary },
-      })
-      .run();
     return imp;
   });
   return { ok: true, document_import_id: row.document_import_id, ...summary };

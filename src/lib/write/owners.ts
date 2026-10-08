@@ -9,6 +9,8 @@ import { routeToOwner, type SmeRecipient } from "@/lib/review/sme";
 import { policy } from "@/config/policy";
 import { outlineFor } from "./answers";
 import type { Tx } from "@/lib/domain/tx";
+import { recordEvent } from "@/lib/domain/events";
+import { closedRefusal } from "@/lib/draft/draft";
 
 /**
  * Question owners in Write (Nikki's assignment stage). `requirements.proposed_domain_owner_id`
@@ -78,28 +80,26 @@ function writeChange(
   ctx: { actor_id: string; actor_type?: EventActor["actor_type"]; reason: string | null; correlation_id: string; batch_size: number; metadata?: Record<string, unknown> },
 ) {
   db.update(requirements).set({ proposed_domain_owner_id: owner_id }).where(eq(requirements.requirement_id, q.requirement_id)).run();
-  db.insert(workflow_events)
-    .values({
-      correlation_id: ctx.correlation_id,
-      rfp_id: q.rfp_id,
-      event_type: "requirement.owner_assigned",
-      actor_type: ctx.actor_type ?? "user",
-      actor_id: ctx.actor_id,
-      previous_state: q.proposed_domain_owner_id ?? null,
-      new_state: owner_id,
-      reason: ctx.reason,
-      related_object_type: "requirement",
-      related_object_id: q.requirement_id,
-      metadata: {
-        previous_owner_id: q.proposed_domain_owner_id ?? null,
-        owner_id,
-        source_label: q.source_label,
-        batch_size: ctx.batch_size,
-        rule: "manual",
-        ...ctx.metadata,
-      },
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id: ctx.correlation_id,
+    rfp_id: q.rfp_id,
+    event_type: "requirement.owner_assigned",
+    actor_type: ctx.actor_type ?? "user",
+    actor_id: ctx.actor_id,
+    previous_state: q.proposed_domain_owner_id ?? null,
+    new_state: owner_id,
+    reason: ctx.reason,
+    related_object_type: "requirement",
+    related_object_id: q.requirement_id,
+    metadata: {
+      previous_owner_id: q.proposed_domain_owner_id ?? null,
+      owner_id,
+      source_label: q.source_label,
+      batch_size: ctx.batch_size,
+      rule: "manual",
+      ...ctx.metadata,
+    },
+  });
 }
 
 /**
@@ -107,6 +107,8 @@ function writeChange(
  * someone has changed it again since. The reversal is its own batch on the record.
  */
 export function undoOwnerBatch(db: Db, input: { rfp_id: string; correlation_id: string; actor_id: string }): AssignOwnersResult {
+  const closed = closedRefusal(db, input.rfp_id, "changed");
+  if (closed) return { ok: false, error: closed };
   const done = db
     .select()
     .from(workflow_events)
@@ -143,6 +145,9 @@ export function assignQuestionOwners(
     return { ok: false, error: "That person isn't in the roster." };
   }
   if (input.scope.kind === "questions" && input.scope.requirement_ids.length === 0) return { ok: false, error: "Pick at least one question." };
+  // A closed RFP takes no more work (agents refuse it already; the buttons did not, review C3).
+  const closed = closedRefusal(db, input.rfp_id, "changed");
+  if (closed) return { ok: false, error: closed };
 
   const questions = questionsInScope(db, input.rfp_id, input.scope);
   if (input.scope.kind === "questions" && questions.length !== new Set(input.scope.requirement_ids).size) {
