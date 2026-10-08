@@ -9,7 +9,7 @@ import { frozenSourcesFor } from "@/lib/draft/sources";
 import { routingFor } from "@/lib/draft/confidence";
 import { policy } from "@/config/policy";
 import { actorName } from "@/lib/shell/people";
-import { encodeFlag } from "@/components/tsi/governance-map";
+import { encodeFlag } from "@/lib/tsi/governance-map";
 import { byLabel, labelFixer } from "@/lib/rfp/source-label";
 import { headingPaths, inDocumentOrder, isHeading } from "@/lib/extract/outline";
 import { filterOf, matchesFilter, type AnswerFilter, type AnswerRow } from "./answer-filters";

@@ -1,5 +1,5 @@
 import { and, inArray, notInArray, sql } from "drizzle-orm";
-import { rfpShortName } from "@/components/rfp/short-name";
+import { rfpShortName } from "@/lib/rfp/short-name";
 import type { Db } from "@/lib/domain/db";
 import { jobs, people, rfp_opportunities } from "@/lib/domain/schema";
 import { rfpSignalCounts } from "@/lib/intake/intake";

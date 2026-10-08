@@ -1,5 +1,5 @@
-import { locate, RFP_VIEWS, STAGES } from "@/components/rfp/stages";
-import { LIBRARY_PAGES, NAV_GROUPS, SEGMENT_LABELS } from "@/components/shell/nav";
+import { locate, RFP_VIEWS, STAGES } from "@/lib/rfp/stages";
+import { LIBRARY_PAGES, NAV_PLACES, SEGMENT_LABELS } from "@/lib/shell/nav";
 import { TOUR_CHAPTERS, TOUR_START } from "@/lib/tour/steps";
 import { withGuide } from "@/lib/tour/guide";
 
@@ -16,7 +16,7 @@ export interface PaletteEntry {
 
 /** Rail pages, plus the current RFP's stages when the path is inside one. */
 export function goToEntries(pathname: string): PaletteEntry[] {
-  const pages = [...NAV_GROUPS.flatMap((g) => g.items), ...LIBRARY_PAGES].map((i): PaletteEntry => ({ id: `go:${i.href}`, label: i.label, href: i.href }));
+  const pages = [...NAV_PLACES, ...LIBRARY_PAGES].map((i): PaletteEntry => ({ id: `go:${i.href}`, label: i.label, href: i.href }));
   // The Settings views besides Team (settings-nav.tsx SETTINGS_VIEWS), so "crm" and "agents" find a page (audit 2 SH-21).
   const settings = [
     { href: "/policy", label: "Policy" },

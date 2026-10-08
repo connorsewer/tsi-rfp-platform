@@ -10,7 +10,7 @@ import {
   rfp_opportunities,
   support_tier_assignments,
 } from "@/lib/domain/schema";
-import type { StageFacts } from "@/components/rfp/stages";
+import type { StageFacts } from "@/lib/rfp/stages";
 import { factUsage } from "@/lib/governance/registry";
 import { REMOVED_STATUS } from "@/lib/extract/edit";
 import { pickerRoster } from "@/lib/people/directory";
