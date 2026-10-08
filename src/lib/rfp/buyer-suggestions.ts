@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { and, asc, desc, eq, inArray, ne } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, ne, notInArray } from "drizzle-orm";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { buyerQuestionProposerTask } from "@/lib/ai-gateway/tasks/buyer-question-proposer";
 import { defineJobKind, enqueue } from "@/lib/chain/queue";
@@ -97,7 +97,7 @@ export async function suggestBuyerQuestions(db: Db, gateway: Pick<AiGateway, "ge
   const reqs = db
     .select()
     .from(requirements)
-    .where(and(eq(requirements.rfp_id, rfp_id), ne(requirements.kind, "boilerplate")))
+    .where(and(eq(requirements.rfp_id, rfp_id), notInArray(requirements.kind, ["boilerplate", "heading"])))
     .orderBy(asc(requirements.ordinal))
     .limit(MAX_REQUIREMENTS)
     .all()

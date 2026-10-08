@@ -1,14 +1,14 @@
 import { readableLocator } from "@/lib/decide/decision-view";
-import { asc, eq, inArray } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { package_items, people, required_artifacts, requirement_gates, requirements, source_references } from "@/lib/domain/schema";
+import { package_items, people, required_artifacts, requirement_gates, source_references } from "@/lib/domain/schema";
 import { artifactLibraryStates, type AttachedDoc } from "@/lib/library/artifact-match";
 import { personnelStates, type PersonnelState } from "@/lib/library/key-personnel";
 import { actorName } from "@/lib/shell/people";
 import { latestCoverage, type CoverageLevel } from "@/lib/library/coverage";
 import { isJobLive } from "@/lib/extract/jobs";
 import { latestStepJob } from "@/lib/chain/steps";
-import { REMOVED_STATUS } from "./edit";
+import { inDocumentOrder, isHeading, levelOf } from "./outline";
 import type { RequiredFormKind, RequiredFormTiming } from "./listed-forms";
 
 /**
@@ -45,6 +45,8 @@ export interface RequirementView {
   source_label: string | null;
   text: string;
   kind: string;
+  /** D-174: 1-3 on a heading, null on anything else. */
+  heading_level: number | null;
   mandatory: string;
   response: string;
   category: string;
@@ -128,7 +130,7 @@ export function citer(db: Db, ids: string[]): (ids: string[]) => CitationRef[] {
 
 export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   // A question a person removed (src/lib/extract/edit.ts) leaves the list, and its gate with it.
-  const reqs = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).orderBy(asc(requirements.ordinal)).all().filter((r) => r.status !== REMOVED_STATUS);
+  const reqs = inDocumentOrder(db, rfp_id);
   const live = new Set(reqs.map((r) => r.requirement_id));
   const gates = db.select().from(requirement_gates).where(eq(requirement_gates.rfp_id, rfp_id)).all().filter((g) => live.has(g.requirement_id));
   // D-150: a row merged into another never shows.
@@ -144,7 +146,19 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   const libraryByReq = new Map((read?.rows ?? []).map((r) => [r.requirement_id, r] as const));
   const coverageJob = latestStepJob(db, rfp_id, "coverage");
   const restored = restoreLabels(reqs.map((r) => r.source_label ?? ""));
-  const labelOf = (r: (typeof reqs)[number]) => (r.source_label ? (restored.get(r.source_label) ?? r.source_label) : `#${r.ordinal + 1}`);
+  // D-174: a heading carries no number of its own, so an inserted one doesn't repeat the row above's.
+  // A row a person adds below another shares its ordinal, so it reads "#69a" rather than a second "#69".
+  const repeats = new Map<number, number>();
+  const unlabeled = new Map(
+    reqs
+      .filter((r) => !r.source_label && !isHeading(r))
+      .map((r) => {
+        const n = repeats.get(r.ordinal) ?? 0;
+        repeats.set(r.ordinal, n + 1);
+        return [r.requirement_id, `#${r.ordinal + 1}${n ? String.fromCharCode(96 + Math.min(n, 26)) : ""}`] as const;
+      }),
+  );
+  const labelOf = (r: (typeof reqs)[number]) => (r.source_label ? (restored.get(r.source_label) ?? r.source_label) : isHeading(r) ? `H${levelOf(r)}` : (unlabeled.get(r.requirement_id) ?? `#${r.ordinal + 1}`));
   const labelById = new Map(reqs.map((r) => [r.requirement_id, labelOf(r)] as const));
 
   const rows: RequirementView[] = reqs.map((r) => {
@@ -155,6 +169,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
       source_label: r.source_label,
       text: r.requirement_text,
       kind: r.kind,
+      heading_level: isHeading(r) ? levelOf(r) : null,
       mandatory: r.mandatory_level,
       response: r.response_type,
       category: r.category,
@@ -184,7 +199,8 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   });
 
   // Design plan: labels in natural order, so 1.2 comes before 1.10. Extraction order breaks ties.
-  rows.sort((a, b) => NATURAL.compare(a.label, b.label));
+  // D-174: once the RFP has headings, the list reads in the RFP's own order so each row sits under its heading.
+  if (!reqs.some(isHeading)) rows.sort((a, b) => NATURAL.compare(a.label, b.label));
 
   return {
     rows,
@@ -206,7 +222,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
       };
     }),
     facts: {
-      requirements: reqs.length,
+      requirements: reqs.filter((r) => !isHeading(r)).length,
       questions: reqs.filter((r) => r.kind === "question").length,
       slots: reqs.filter((r) => r.answer_slot).length,
       gates: gates.length,

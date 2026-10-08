@@ -1,4 +1,4 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import Link from "next/link";
 import { Fragment } from "react";
 import { notFound } from "next/navigation";
@@ -29,7 +29,7 @@ import { latestPackage } from "@/lib/decide/context";
 import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
 import { formatDateTime } from "@/components/rfp/dates";
 import { people, requirements, rfp_opportunities } from "@/lib/domain/schema";
-import { sectionOf } from "@/lib/write/answers";
+import { outlineFor } from "@/lib/write/answers";
 import { AssignOwnersButton } from "@/components/rfp/assign-owners-button";
 import { assignOwnerGroup, fillOwnersFromDomains } from "../drafting/owner-actions";
 import { requiredFormsView, type FormLine } from "@/lib/extract/required-forms-view";
@@ -124,14 +124,16 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
 
   const load = rfpAssignments(db, rfp_id);
   // Audit A5-09: the bulk owner sheet groups questions by section, as the Answers list does.
+  // D-174: by the RFP's own headings once it has them.
+  const outline = outlineFor(db, rfp_id);
   const sections = [
     ...db
-      .select({ label: requirements.source_label })
+      .select({ requirement_id: requirements.requirement_id, source_label: requirements.source_label })
       .from(requirements)
       .where(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "question")))
-      .orderBy(asc(requirements.ordinal))
+      .orderBy(asc(requirements.ordinal), sql`rowid`)
       .all()
-      .reduce((m, q) => m.set(sectionOf(q.label), (m.get(sectionOf(q.label)) ?? 0) + 1), new Map<string, number>()),
+      .reduce((m, q) => m.set(outline.section(q), (m.get(outline.section(q)) ?? 0) + 1), new Map<string, number>()),
   ].map(([section, count]) => ({ section, count }));
   const names = new Map([[signed.actorId, signed.name], ...rosterNames]);
 

@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { AlignmentType, BorderStyle, Document, Footer, HeadingLevel, ImageRun, Packer, PageNumber, Paragraph, ShadingType, TextRun } from "docx";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
@@ -8,6 +8,7 @@ import { content_items, requirements, rfp_opportunities } from "@/lib/domain/sch
 import { parseInline } from "@/lib/text/rich";
 import { END, START, formatTag, textForMode, wrapControls, type TagMode } from "./word-tags";
 import { labelFixer } from "@/lib/rfp/source-label";
+import { headingPaths, headingsToWrite, inDocumentOrder, isHeading, levelOf, questionLevel } from "@/lib/extract/outline";
 
 /**
  * Branded Word documents whose answers can come back. Brand tokens and the logo rule come
@@ -48,8 +49,24 @@ export const text = (t: string, o: { size?: number; color?: string; bold?: boole
 export const para = (t: string, o: Parameters<typeof text>[1] & { after?: number; before?: number } = {}) =>
   new Paragraph({ spacing: { before: o.before ?? 0, after: o.after ?? 120 }, children: [text(t, o)] });
 
-export const heading = (t: string) =>
-  new Paragraph({ heading: HeadingLevel.HEADING_2, spacing: { before: 360, after: 120 }, children: [text(t, { size: 24, bold: true, color: DARK })] });
+const WORD_LEVELS = [HeadingLevel.HEADING_1, HeadingLevel.HEADING_2, HeadingLevel.HEADING_3, HeadingLevel.HEADING_4] as const;
+const wordLevel = (level: number) => WORD_LEVELS[Math.min(Math.max(level, 1), 4) - 1];
+
+/**
+ * A question's line. It always looks the same; its Word style is one level under the RFP
+ * heading it sits under (D-174), Heading 2 when there is none, so the navigation pane and a
+ * table of contents nest it there.
+ */
+export const heading = (t: string, level = 2) =>
+  new Paragraph({ heading: wordLevel(level), spacing: { before: 360, after: 120 }, children: [text(t, { size: 24, bold: true, color: DARK })] });
+
+/** D-174: one of the RFP's own headings, carried into the response as Word's Heading 1, 2 or 3. */
+export const sectionHeading = (t: string, level: number) =>
+  new Paragraph({
+    heading: wordLevel(level),
+    spacing: { before: level === 1 ? 480 : 360, after: 120 },
+    children: [text(t, { size: level === 1 ? 32 : level === 2 ? 28 : 24, bold: true, color: level === 3 ? BRIGHT : DARK })],
+  });
 
 /**
  * One paragraph per blank-line block; a single newline inside a block is a line break.
@@ -142,15 +159,20 @@ export async function answersWorkingCopy(db: Db, rfp_id: string, opts: { require
   const where = opts.requirement_ids?.length
     ? and(eq(requirements.rfp_id, rfp_id), inArray(requirements.requirement_id, opts.requirement_ids))
     : and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "question"));
-  const questions = db.select().from(requirements).where(where).orderBy(asc(requirements.ordinal)).all();
+  const questions = db.select().from(requirements).where(where).orderBy(asc(requirements.ordinal), sql`rowid`).all().filter((r) => !isHeading(r));
   if (!questions.length) throw new Error("No questions to export.");
 
   const body: Paragraph[] = [];
   const fix = labelFixer(db, rfp_id);
+  // D-174: the RFP's own headings go above the questions under them, each once.
+  const paths = headingPaths(inDocumentOrder(db, rfp_id));
+  const written = new Set<string>();
   for (const q of questions) {
     const answer = latest.get(q.requirement_id);
     const label = fix(q.source_label) ?? `#${q.ordinal + 1}`;
-    body.push(heading(`${label} · ${q.requirement_text}`));
+    const path = paths.get(q.requirement_id) ?? [];
+    for (const h of headingsToWrite(path, written)) body.push(sectionHeading(h.requirement_text, levelOf(h)));
+    body.push(heading(`${label} · ${q.requirement_text}`, questionLevel(path)));
     const facts = [answer ? `Version ${answer.version}, ${STATUS_WORDS[answer.status] ?? answer.status}` : "No answer yet: write it in the box below", q.character_limit ? `${q.character_limit.toLocaleString()} character limit` : null].filter(Boolean);
     body.push(para(facts.join(" · "), { size: 17, color: GREY, italics: true, after: 80 }));
     body.push(...taggedBody({ target_type: "response_item", target_id: q.requirement_id, version: answer?.version ?? 0, mode: "w" as TagMode }, `Answer ${label}`, answer?.response_text ?? ""));

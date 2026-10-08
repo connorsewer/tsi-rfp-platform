@@ -11,7 +11,7 @@ import { attachLibraryDocument, clearArtifact, markArtifactProvided } from "@/li
 import { attachKeyPersonnel } from "@/lib/library/key-personnel";
 import { gateway } from "@/lib/ai-gateway/index";
 import { startStep } from "@/lib/chain/steps";
-import { addRequiredArtifact, addRequirement, changeRequirementKinds, editRequirement, removeRequiredArtifact, removeRequirement } from "@/lib/extract/edit";
+import { addRequiredArtifact, addRequirement, changeRequirementKinds, editRequirement, joinWithNext, removeRequiredArtifact, removeRequirement } from "@/lib/extract/edit";
 
 export interface GateActionResult {
   ok: boolean;
@@ -118,6 +118,7 @@ const requirementFields = (formData: FormData) => ({
   label: String(formData.get("label") ?? ""),
   mandatory_level: String(formData.get("mandatory_level") ?? ""),
   kind: String(formData.get("kind") ?? ""),
+  heading_level: String(formData.get("heading_level") ?? ""),
 });
 
 function refreshQuestions(rfp_id: string): void {
@@ -127,7 +128,7 @@ function refreshQuestions(rfp_id: string): void {
 
 /** AE-2: a question extraction missed, added by a person. */
 export async function addRequirementAction(rfp_id: string, formData: FormData): Promise<GateActionResult> {
-  const result = addRequirement(getDb(), { rfp_id, actor_id: await acting(), ...requirementFields(formData) });
+  const result = addRequirement(getDb(), { rfp_id, actor_id: await acting(), after: String(formData.get("after") ?? "") || null, ...requirementFields(formData) });
   if (result.ok) refreshQuestions(rfp_id);
   return result;
 }
@@ -142,7 +143,7 @@ export async function editRequirementAction(rfp_id: string, formData: FormData):
 /** Several requirements' kind at once: the ids come comma-separated in `requirement_ids`. */
 export async function changeKindsAction(rfp_id: string, formData: FormData): Promise<GateActionResult> {
   const requirement_ids = String(formData.get("requirement_ids") ?? "").split(",").filter(Boolean);
-  const result = changeRequirementKinds(getDb(), { rfp_id, requirement_ids, kind: String(formData.get("kind") ?? ""), actor_id: await acting() });
+  const result = changeRequirementKinds(getDb(), { rfp_id, requirement_ids, kind: String(formData.get("kind") ?? ""), heading_level: String(formData.get("heading_level") ?? ""), actor_id: await acting() });
   refreshQuestions(rfp_id);
   return result;
 }
@@ -162,6 +163,13 @@ export async function rereadAction(rfp_id: string): Promise<GateActionResult> {
 /** AE-2: a soft remove, refused while a draft, an expert question or a gate depends on it. */
 export async function removeRequirementAction(rfp_id: string, formData: FormData): Promise<GateActionResult> {
   const result = removeRequirement(getDb(), { rfp_id, requirement_id: String(formData.get("requirement_id") ?? ""), actor_id: await acting() });
+  if (result.ok) refreshQuestions(rfp_id);
+  return result;
+}
+
+/** D-174: one question the extraction split in two, joined back into the row above. */
+export async function joinWithNextAction(rfp_id: string, formData: FormData): Promise<GateActionResult> {
+  const result = joinWithNext(getDb(), { rfp_id, requirement_id: String(formData.get("requirement_id") ?? ""), next_id: String(formData.get("next_id") ?? ""), actor_id: await acting() });
   if (result.ok) refreshQuestions(rfp_id);
   return result;
 }

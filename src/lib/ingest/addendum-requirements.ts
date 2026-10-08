@@ -73,7 +73,7 @@ export async function readAddendumRequirements(db: Db, gateway: Pick<AiGateway, 
         continue;
       }
       for (const r of run.output.result.requirements) {
-        if (r.kind === "boilerplate" || isNoise(r.requirement_text)) continue;
+        if (r.kind === "boilerplate" || r.kind === "heading" || isNoise(r.requirement_text)) continue;
         const label = r.source_label?.trim() || null;
         const text = withoutLabel(r.requirement_text, label).trim();
         const key = sameKey(text);

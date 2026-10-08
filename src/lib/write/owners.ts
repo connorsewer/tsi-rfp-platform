@@ -7,7 +7,7 @@ import { coverFor, rfpLob, type SubjectCover } from "@/lib/people/directory";
 import { domainTagsFor } from "@/lib/retrieve/domains";
 import { routeToOwner, type SmeRecipient } from "@/lib/review/sme";
 import { policy } from "@/config/policy";
-import { sectionOf } from "./answers";
+import { outlineFor } from "./answers";
 import type { Tx } from "@/lib/domain/tx";
 
 /**
@@ -57,7 +57,10 @@ function questionsOf(db: Db, rfp_id: string): Question[] {
 /** The questions a scope names, in the order the RFP asks them. */
 export function questionsInScope(db: Db, rfp_id: string, scope: OwnerScope): Question[] {
   const all = questionsOf(db, rfp_id);
-  if (scope.kind === "section") return all.filter((q) => sectionOf(q.source_label) === scope.section);
+  if (scope.kind === "section") {
+    const { section } = outlineFor(db, rfp_id);
+    return all.filter((q) => section(q) === scope.section);
+  }
   if (scope.kind === "unassigned") return all.filter((q) => !q.proposed_domain_owner_id);
   const wanted = new Set(scope.requirement_ids);
   return all.filter((q) => wanted.has(q.requirement_id));

@@ -11,6 +11,7 @@ import { policy } from "@/config/policy";
 import { actorName } from "@/lib/shell/people";
 import { encodeFlag } from "@/components/tsi/governance-map";
 import { byLabel, labelFixer } from "@/lib/rfp/source-label";
+import { headingPaths, inDocumentOrder, isHeading } from "@/lib/extract/outline";
 import { filterOf, matchesFilter, type AnswerFilter, type AnswerRow } from "./answer-filters";
 
 /**
@@ -54,6 +55,22 @@ export function sectionOf(label: string | null): string {
 }
 
 /**
+ * D-174. Each question's section and place, one read per RFP. Once the RFP has headings, a
+ * question's section is the top heading it sits under, in the RFP's own words, and the RFP's own
+ * order wins; until then, sections come from labels as before (`sectionOf`, `byLabel`).
+ */
+export function outlineFor(db: Db, rfpId: string): { headed: boolean; section: (q: { requirement_id: string; source_label: string | null }) => string; place: Map<string, number> } {
+  const rows = inDocumentOrder(db, rfpId);
+  const headed = rows.some(isHeading);
+  const paths = headed ? headingPaths(rows) : new Map<string, typeof rows>();
+  return {
+    headed,
+    section: (q) => (headed ? (paths.get(q.requirement_id)?.[0]?.requirement_text ?? "Before the first heading") : sectionOf(q.source_label)),
+    place: new Map(rows.map((r, i) => [r.requirement_id, i] as const)),
+  };
+}
+
+/**
  * `ranks`: each answer waiting on review's place in the risk order (`reviewRanks` in
  * review/triage.ts, AI plan 3.6), passed in so this file stays safe for the list to import.
  */
@@ -70,13 +87,15 @@ export function answerRows(db: Db, rfpId: string, actorId: string, ranks: Readon
   }
   const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
   const fix = labelFixer(db, rfpId);
-  return byLabel(questions, (q) => fix(q.source_label), (q) => q.ordinal).map((q) => {
+  const outline = outlineFor(db, rfpId);
+  const ordered = outline.headed ? [...questions].sort((a, b) => (outline.place.get(a.requirement_id) ?? 0) - (outline.place.get(b.requirement_id) ?? 0)) : byLabel(questions, (q) => fix(q.source_label), (q) => q.ordinal);
+  return ordered.map((q) => {
     const d = latest.get(q.requirement_id);
     return {
       requirement_id: q.requirement_id,
       label: fix(q.source_label) ?? `#${q.ordinal + 1}`,
       text: q.requirement_text,
-      section: sectionOf(q.source_label),
+      section: outline.section(q),
       status: d?.status ?? null,
       version: d?.version ?? null,
       flags: (d?.governance_flags ?? []).map((f) => ({ kind: f.kind, verdict: f.verdict })),
