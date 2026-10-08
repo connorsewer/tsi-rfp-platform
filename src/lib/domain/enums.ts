@@ -272,6 +272,15 @@ export const ACTOR_TYPE = ["user", "system", "integration"] as const;
  */
 export const VIA = ["button", "ask", "task", "routine", "mcp"] as const;
 export type Via = (typeof VIA)[number];
+/** WO-ask step 0b (H4). Where an Ask conversation is filed: under one RFP, Across RFPs, or the Library. */
+export const ASK_SCOPE = ["rfp", "across", "library"] as const;
+/**
+ * WO-ask step 0b (H4). How an Ask turn ended, or `running` while it runs. `interrupted` is a turn
+ * whose process went away mid-step (an update): it shows what finished, and Continue starts a new turn.
+ */
+export const ASK_TURN_STATUS = ["running", "done", "paused", "stopped", "interrupted", "needs_you", "over_allowance", "failed"] as const;
+/** WO-ask step 0b (H4). Whose words a saved part is: the person's message, or Ask's answer. */
+export const ASK_ROLE = ["user", "assistant"] as const;
 export const DOMAIN_OWNER_ROLE = ["primary", "backup", "approver", "contributor"] as const;
 
 // Content

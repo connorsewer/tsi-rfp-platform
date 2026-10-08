@@ -1,0 +1,326 @@
+import { randomUUID } from "node:crypto";
+import { and, asc, eq, inArray, isNull, lt, max, notExists, sql } from "drizzle-orm";
+import type { UIMessage } from "ai";
+import type { Principal } from "@/lib/actions/principal";
+import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
+import type { Db } from "@/lib/domain/db";
+import type { ASK_SCOPE, ASK_TURN_STATUS, ModelTier } from "@/lib/domain/enums";
+import { action_calls, ask_conversations, ask_parts, ask_turns, rfp_opportunities } from "@/lib/domain/schema";
+
+/**
+ * WO-ask step 0b (H4, H7). Where Ask keeps what was said. A conversation belongs to one person and
+ * only they read it. Each turn is saved at every step boundary, whole or not at all, in order and
+ * once, so a restart in the middle of a step leaves the steps that finished and none of the one
+ * that didn't. A running turn whose heartbeat goes quiet (an update replaced the process) is
+ * closed as "Interrupted by an update" the next time its conversation is opened: it never resumes
+ * on its own, and Continue is a new turn from the person. The model's history is built here, from
+ * the saved turns, never from what a browser sends. Review links, invites and keys are taken out
+ * of every part before it is saved, and turns are kept 90 days unless the conversation is pinned
+ * or shared.
+ */
+
+export type Part = UIMessage["parts"][number];
+export type Conversation = typeof ask_conversations.$inferSelect;
+export type Turn = typeof ask_turns.$inferSelect;
+export type SavedPart = typeof ask_parts.$inferSelect;
+export type Ended = Exclude<(typeof ASK_TURN_STATUS)[number], "running">;
+export type Busy = { ok: false; code: "busy"; message: string };
+
+/** The route beats every minute while a turn runs; three quiet minutes means its process is gone. */
+export const TURN_STALE_MS = 3 * 60_000;
+export const INTERRUPTED = "Interrupted by an update";
+export const KEEP_DAYS = 90;
+const DAY_MS = 24 * 60 * 60_000;
+
+/** The turns this process is running, which it never interrupts however late a beat is. */
+const live = new WeakMap<Db, Set<string>>();
+const liveIn = (db: Db) => {
+  let set = live.get(db);
+  if (!set) live.set(db, (set = new Set()));
+  return set;
+};
+
+const iso = (d: Date = new Date()) => d.toISOString();
+
+// ------------------------------------------------------------------ scrub
+
+const SECRETS: ReadonlyArray<readonly [RegExp, string]> = [
+  // A review link (`/r/`) or an invite (`/welcome/`) is a password in a URL.
+  [/(\/(?:r|welcome)\/)[A-Za-z0-9_-]{16,}/g, "$1[link removed]"],
+  // An agent key (`rfx_`, keys.ts), a hook's signing secret (`whsec_`, routines.ts), a provider key (`sk-`).
+  [/\b(?:rfx_|whsec_|sk-)[A-Za-z0-9_-]{16,}/g, "[key removed]"],
+];
+
+/** A copy with every review link token, invite token and key in its strings taken out. */
+export function scrub<T>(value: T): T {
+  if (typeof value === "string") return SECRETS.reduce((s, [re, to]) => s.replace(re, to), value as string) as T;
+  if (Array.isArray(value)) return value.map(scrub) as T;
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, scrub(v)])) as T;
+  return value;
+}
+
+// ------------------------------------------------------------ conversations
+
+export function openConversation(
+  db: Db,
+  principal: Principal,
+  input: { scope: (typeof ASK_SCOPE)[number]; rfp_id?: string | null; title?: string | null },
+): { ok: true; conversation: Conversation } | ActionRefusal {
+  const rfp_id = input.rfp_id ?? null;
+  if (input.scope === "rfp") {
+    if (!rfp_id) return refuse("invalid_input", "A conversation about an RFP names the RFP.");
+    if (!db.select({ id: rfp_opportunities.rfp_id }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()) return refuse("invalid_input", "That RFP can't be found.");
+  } else if (rfp_id) return refuse("invalid_input", "Only a conversation about one RFP is filed under it.");
+  const conversation = db
+    .insert(ask_conversations)
+    .values({ person_id: principal.person_id, actor_id: principal.actor_id, scope: input.scope, rfp_id, title: input.title?.trim() || null })
+    .returning()
+    .get();
+  return { ok: true, conversation };
+}
+
+/** The conversation, when it is this person's. Anyone else, a super admin included, gets nothing (they see the trace, never the words). */
+function owned(db: Db, principal: Principal, conversation_id: string): Conversation | null {
+  const c = db.select().from(ask_conversations).where(eq(ask_conversations.conversation_id, conversation_id)).get();
+  return c && c.actor_id === principal.actor_id ? c : null;
+}
+
+const notYours = () => refuse("not_allowed", "That conversation can't be found.");
+
+// ------------------------------------------------------------------ turns
+
+/**
+ * Starts a turn with the person's message, as step 0. One turn runs per conversation at a time;
+ * the database holds that across processes too. The turn's id is the correlation id of everything
+ * it does.
+ */
+export function startTurn(
+  db: Db,
+  principal: Principal,
+  input: { conversation_id: string; message: Part[]; tier: ModelTier; context?: Record<string, unknown>; replaces_turn_id?: string | null; now?: Date },
+): { ok: true; turn_id: string; ordinal: number } | ActionRefusal | Busy {
+  const conversation = owned(db, principal, input.conversation_id);
+  if (!conversation) return notYours();
+  if (!input.message.length) return refuse("invalid_input", "A turn starts with a message.");
+  const now = input.now ?? new Date();
+  interruptStale(db, { now, conversation_id: conversation.conversation_id });
+  if (input.replaces_turn_id) {
+    const replaced = db.select().from(ask_turns).where(eq(ask_turns.turn_id, input.replaces_turn_id)).get();
+    if (!replaced || replaced.conversation_id !== conversation.conversation_id || replaced.status === "running")
+      return refuse("invalid_input", "Only a finished question in this conversation can be edited.");
+  }
+  maybePrune(db);
+
+  const turn_id = `ask.${principal.actor_id}.${randomUUID()}`;
+  const busy: Busy = { ok: false, code: "busy", message: "Ask is still answering in this conversation. Wait for it, or stop it." };
+  try {
+    const ordinal = db.transaction((tx) => {
+      if (tx.select({ id: ask_turns.turn_id }).from(ask_turns).where(and(eq(ask_turns.conversation_id, conversation.conversation_id), eq(ask_turns.status, "running"))).get()) return null;
+      const last = tx.select({ n: max(ask_turns.ordinal) }).from(ask_turns).where(eq(ask_turns.conversation_id, conversation.conversation_id)).get()?.n;
+      const ordinal = last == null ? 0 : last + 1;
+      tx.insert(ask_turns)
+        .values({
+          turn_id,
+          conversation_id: conversation.conversation_id,
+          ordinal,
+          actor_id: principal.actor_id,
+          tier: input.tier,
+          context: scrub(input.context ?? {}),
+          replaces_turn_id: input.replaces_turn_id ?? null,
+          started_at: iso(now),
+          heartbeat_at: iso(now),
+        })
+        .run();
+      tx.insert(ask_parts)
+        .values(input.message.map((part, i) => ({ turn_id, role: "user" as const, step: 0, ordinal: i, part: scrub(part) as Record<string, unknown>, created_at: iso(now) })))
+        .run();
+      tx.update(ask_conversations).set({ updated_at: iso(now) }).where(eq(ask_conversations.conversation_id, conversation.conversation_id)).run();
+      return ordinal;
+    });
+    if (ordinal === null) return busy;
+    liveIn(db).add(turn_id);
+    return { ok: true, turn_id, ordinal };
+  } catch (err) {
+    // Another process started a turn between the check and the write.
+    if (/UNIQUE constraint failed: ask_turns\.conversation_id/.test(String(err))) return busy;
+    throw err;
+  }
+}
+
+/**
+ * Saves step `step` of Ask's answer, whole: every part or none. A step already saved is not saved
+ * again ("already"), a step can't skip one before it, and a turn that has ended takes no more
+ * ("closed"), so a process that lost its turn to an update writes nothing into it. A saved step
+ * counts as a beat.
+ */
+export function saveStep(db: Db, turn_id: string, step: number, parts: Part[], now: Date = new Date()): "saved" | "already" | "closed" {
+  if (!Number.isInteger(step) || step < 1) throw new Error(`Step ${step} isn't a step of an answer.`);
+  return db.transaction((tx) => {
+    const claimed = tx
+      .update(ask_turns)
+      .set({ steps: step, heartbeat_at: iso(now) })
+      .where(and(eq(ask_turns.turn_id, turn_id), eq(ask_turns.status, "running"), eq(ask_turns.steps, step - 1)))
+      .run().changes;
+    if (claimed === 1) {
+      const last = tx.select({ n: max(ask_parts.ordinal) }).from(ask_parts).where(eq(ask_parts.turn_id, turn_id)).get()?.n ?? -1;
+      if (parts.length)
+        tx.insert(ask_parts)
+          .values(parts.map((part, i) => ({ turn_id, role: "assistant" as const, step, ordinal: last + 1 + i, part: scrub(part) as Record<string, unknown>, created_at: iso(now) })))
+          .run();
+      return "saved";
+    }
+    const turn = tx.select().from(ask_turns).where(eq(ask_turns.turn_id, turn_id)).get();
+    if (!turn) throw new Error(`No turn ${turn_id}.`);
+    if (turn.steps >= step) return "already";
+    if (turn.status !== "running") return "closed";
+    throw new Error(`Step ${step} of ${turn_id} can't be saved before step ${turn.steps + 1}.`);
+  });
+}
+
+/** The running turn is alive. False once it has ended (stopped, or interrupted by an update): the route stops then. */
+export function beat(db: Db, turn_id: string, now: Date = new Date()): boolean {
+  return (
+    db
+      .update(ask_turns)
+      .set({ heartbeat_at: iso(now) })
+      .where(and(eq(ask_turns.turn_id, turn_id), eq(ask_turns.status, "running")))
+      .run().changes === 1
+  );
+}
+
+/** Ends a running turn. False when it had already ended, which leaves it as it was. */
+export function endTurn(db: Db, turn_id: string, status: Ended, note: string | null = null, now: Date = new Date()): boolean {
+  liveIn(db).delete(turn_id);
+  const ended = db
+    .update(ask_turns)
+    .set({ status, note, finished_at: iso(now) })
+    .where(and(eq(ask_turns.turn_id, turn_id), eq(ask_turns.status, "running")))
+    .returning({ conversation_id: ask_turns.conversation_id })
+    .get();
+  if (ended) db.update(ask_conversations).set({ updated_at: iso(now) }).where(eq(ask_conversations.conversation_id, ended.conversation_id)).run();
+  return !!ended;
+}
+
+/**
+ * Running turns nobody has beaten for since `TURN_STALE_MS` ago, and that this process isn't
+ * running, end as "Interrupted by an update". Run when a conversation opens or a turn starts, so
+ * nothing needs to run at boot. Returns how many it closed.
+ */
+export function interruptStale(db: Db, opts: { now?: Date; conversation_id?: string; exclude?: ReadonlySet<string> } = {}): number {
+  const now = opts.now ?? new Date();
+  const exclude = opts.exclude ?? liveIn(db);
+  const seen = sql<string>`coalesce(${ask_turns.heartbeat_at}, ${ask_turns.started_at})`;
+  const stale = db
+    .select({ turn_id: ask_turns.turn_id })
+    .from(ask_turns)
+    .where(and(eq(ask_turns.status, "running"), lt(seen, iso(new Date(now.getTime() - TURN_STALE_MS))), opts.conversation_id ? eq(ask_turns.conversation_id, opts.conversation_id) : undefined))
+    .all()
+    .map((t) => t.turn_id)
+    .filter((id) => !exclude.has(id));
+  if (!stale.length) return 0;
+  return db
+    .update(ask_turns)
+    .set({ status: "interrupted", note: INTERRUPTED, finished_at: iso(now) })
+    .where(and(inArray(ask_turns.turn_id, stale), eq(ask_turns.status, "running"), lt(seen, iso(new Date(now.getTime() - TURN_STALE_MS)))))
+    .run().changes;
+}
+
+// ----------------------------------------------------------------- reading
+
+/** A conversation with its turns and their parts, in order, for its owner only. */
+export function loadConversation(
+  db: Db,
+  principal: Principal,
+  conversation_id: string,
+  opts: { now?: Date } = {},
+): { conversation: Conversation; turns: Array<Turn & { parts: SavedPart[] }> } | null {
+  const conversation = owned(db, principal, conversation_id);
+  if (!conversation) return null;
+  interruptStale(db, { now: opts.now, conversation_id });
+  const turns = db.select().from(ask_turns).where(eq(ask_turns.conversation_id, conversation_id)).orderBy(asc(ask_turns.ordinal)).all();
+  const parts = turns.length
+    ? db
+        .select()
+        .from(ask_parts)
+        .where(
+          inArray(
+            ask_parts.turn_id,
+            turns.map((t) => t.turn_id),
+          ),
+        )
+        .orderBy(asc(ask_parts.turn_id), asc(ask_parts.ordinal))
+        .all()
+    : [];
+  return { conversation, turns: turns.map((t) => ({ ...t, parts: parts.filter((p) => p.turn_id === t.turn_id) })) };
+}
+
+/** A tool call's part is history once it has an outcome; one cut off mid-call is left out, so the model never sees a call without its result. */
+function settled(part: Part): boolean {
+  if (part.type !== "dynamic-tool" && !part.type.startsWith("tool-")) return true;
+  const state = (part as { state?: string }).state;
+  return state === "output-available" || state === "output-error" || state === "output-denied";
+}
+
+/**
+ * The model's messages for a conversation, built from what was saved: each turn's question and
+ * the steps of its answer that finished. A question that was edited gives way to its new turn.
+ */
+export function historyFor(db: Db, principal: Principal, conversation_id: string): UIMessage[] | null {
+  const loaded = loadConversation(db, principal, conversation_id);
+  if (!loaded) return null;
+  const replaced = new Set(loaded.turns.map((t) => t.replaces_turn_id).filter((id): id is string => !!id));
+  const messages: UIMessage[] = [];
+  for (const turn of loaded.turns) {
+    if (replaced.has(turn.turn_id)) continue;
+    const said = (role: "user" | "assistant") => turn.parts.filter((p) => p.role === role).map((p) => p.part as Part);
+    messages.push({ id: `${turn.turn_id}:user`, role: "user", parts: said("user") });
+    const answer = said("assistant").filter(settled);
+    if (answer.length) messages.push({ id: `${turn.turn_id}:assistant`, role: "assistant", parts: answer });
+  }
+  return messages;
+}
+
+// --------------------------------------------------------------- retention
+
+/**
+ * Turns older than 90 days go, with their parts, unless their conversation is pinned or shared; a
+ * running turn never does. A conversation left with no turns after 90 days goes too, and so do
+ * tool-call results (`action_calls`) older than 90 days.
+ */
+export function prune(db: Db, now: Date = new Date()): { turns: number; conversations: number; calls: number } {
+  const cutoff = iso(new Date(now.getTime() - KEEP_DAYS * DAY_MS));
+  const prunable = db
+    .select({ id: ask_conversations.conversation_id })
+    .from(ask_conversations)
+    .where(and(isNull(ask_conversations.pinned_at), isNull(ask_conversations.shared_at)));
+  return db.transaction((tx) => {
+    const turns = tx
+      .delete(ask_turns)
+      .where(and(lt(ask_turns.started_at, cutoff), sql`${ask_turns.status} != 'running'`, inArray(ask_turns.conversation_id, prunable)))
+      .run().changes;
+    const conversations = tx
+      .delete(ask_conversations)
+      .where(
+        and(
+          lt(ask_conversations.created_at, cutoff),
+          isNull(ask_conversations.pinned_at),
+          isNull(ask_conversations.shared_at),
+          notExists(tx.select({ one: sql`1` }).from(ask_turns).where(eq(ask_turns.conversation_id, ask_conversations.conversation_id))),
+        ),
+      )
+      .run().changes;
+    const calls = tx.delete(action_calls).where(lt(action_calls.created_at, cutoff)).run().changes;
+    return { turns, conversations, calls };
+  });
+}
+
+const PRUNE_EVERY_MS = 60 * 60_000;
+const prunedAt = new WeakMap<Db, number>();
+
+/** Prunes at most once an hour per process, when a turn starts, so nothing runs on a timer. */
+function maybePrune(db: Db) {
+  const at = Date.now();
+  if (at - (prunedAt.get(db) ?? 0) < PRUNE_EVERY_MS) return;
+  prunedAt.set(db, at);
+  prune(db, new Date(at));
+}
