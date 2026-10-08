@@ -78,7 +78,7 @@ typography:
     lineHeight: 20px
     fontWeight: 400
   reading:
-    fontFamily: Geist
+    fontFamily: Literata
     fontSize: 15px
     lineHeight: 24px
     fontWeight: 400
@@ -265,7 +265,7 @@ In dark, the primary button inverts to near-white with dark text, and the blocke
 
 Geist for everything, Geist Mono for identifiers. Both load through `next/font/google` with `variable: "--font-sans"` and `"--font-mono"`, subsets `latin`, display `swap`.
 
-- **Base size is 14 px** (`body`). Tables and lists use `table` (13/18). Long answer bodies, library content and SME packets use `reading` (15/24) with a 68ch measure.
+- **Base size is 14 px** (`body`). Tables and lists use `table` (13/18). Long answer bodies, library content and SME packets use `reading` (15/24) with a 68ch measure. **The reading face (Literata, `font-reading`) marks the words the buyer will read**: an answer body and its editor, a library entry's text, an expert's review packet and any redline, Ask's included. Everything else (labels, questions, tables, buttons, the app around the words) stays Geist. Literata was picked against Newsreader, Source Serif 4 and Spectral for the largest x-height at 15px (0.505em, closest to Geist's 0.527), so the two sit together without a size jump.
 - **Two weights on a screen:** 400 for content, 600 for titles and the one emphasized value in a row. 500 is allowed for button and tab labels only. The current app's 500-everywhere body goes away.
 - **Page titles are 18 px.** There's no larger heading on a work screen. KPI numbers use `figure` (22) and, on the library health strip only, `figure-lg` (28).
 - **Tabular figures only where numbers align:** numeric table cells, counts, money, scores and dates in columns. Don't set `tnum` on body text: it widens Geist's and Inter's hyphens.

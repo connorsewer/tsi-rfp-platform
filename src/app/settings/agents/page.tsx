@@ -31,7 +31,7 @@ const day = (iso: string | null) => (iso ? monthDay(iso) : "Never");
 const STATE_WORD = { active: "Live", expired: "Expired", revoked: "Revoked" } as const;
 
 
-const LANE_WORD = { work: "Work", propose: "Propose", ask: "Ask a person" } as const;
+const LANE_WORD = { work: "Work", propose: "Propose", ask: "Request a decision" } as const;
 
 /** What a Claude routine's own prompt says, so it acts on the wake-up and nothing else. */
 const ROUTINE_PROMPT =

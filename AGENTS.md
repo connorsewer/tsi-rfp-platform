@@ -33,6 +33,7 @@ The build runs as a Claude project: one coordinator session and one thread sessi
 
 ```
 src/lib/
+  domain/        schema, enums, db, transactions, and the one writer for the record: `events.ts` (`recordEvent`), the only place a workflow_events row is inserted
   ai-gateway/    generate (Vercel AI SDK, generateObject), judge (TypeSafe "Jev" + LLM fallback), spend ceilings, cost telemetry
   chain/         the background job queue (claims, retries, recovery after a restart), the extraction chain
   intake/        mailbox import, AI-TASK-001 classification, triage, review outcomes, convert or add to an RFP
@@ -40,25 +41,42 @@ src/lib/
   extract/       AI tasks 003, 004, 005 (metadata, requirements, gates) -> rows with source_references
   decide/        AI tasks 006, 007, 008; bid decision, tier assignment, pre-decision auth, plan
   retrieve/      FTS5 + embeddings over content_items, passages, facts registry; two-phase retrieval -> retrieval_snapshots
-  draft/         AI task 009 from a frozen snapshot; confidence profile; sources
-  write/         the Write panel: batch drafting, checks on every version, clean approve
+  draft/         AI task 009 from a frozen snapshot; confidence profile; sources; notes; the closed-RFP refusal
+  write/         the Write panel: batch drafting, checks on every version, clean approve, question owners, citations
+  changes/       proposed changes (D-178): one store and one redline for Word, notes, the consistency pass and Ask
   governance/    pure TS: number check (flag mode), D3 language, trust status, promise expansion; judge consumers
   review/        response states, SME questions (011), dispatch approval, review links, risk triage
-  library/       library browse, trust decisions, Inbox, rechecks, cleanup, bulk changes
-  export/        DOCX writer, XLSX fill-in-place, CRM CSV preview
-  outcomes/      submission, outcome, CRM pipeline import (D-082, D-087)
-  crm/           the CRM connection: adapter, Zoho reader, five-minute sync (D-136), write-back of app-owned fields (D-139)
-  rfp/           RFP details, close and reopen, stages, lifecycle
+  library/       library browse, trust decisions, Inbox, rechecks, cleanup, bulk changes, labels
+  facts/         the facts registry: stewardship, edits, proposals from drafts, terms
+  export/        DOCX writer, XLSX fill-in-place, branded proposal templates, CRM CSV preview, Word round-trip tags
+  outcomes/      submission, outcome, lessons and loss themes, similar past bids, CRM pipeline import (D-082, D-087)
+  crm/           the CRM connection: adapter, Zoho reader, five-minute sync (D-136), write-back (D-139), create (D-180), the write switch
+  rfp/           RFP details, close and reopen, stages, lifecycle, labels, short names, deadline words
   today/         the Today queue: one act per thing waiting on a person
   people/        SME directory: owners, backups, away, leavers
   insights/      Leadership, Library and Team rollups (read-only)
   radar/         opportunity radar: the fit read at triage (past bids like this, library share), deterministic
   portals/       the portal watch: public buyer portals read each morning into Intake, each notice with why it came in (D-143)
+  freshness/     the staleness checks behind Today's "look again" acts
   actions/       every act defined once (`defineAction`): principal, role, closed check, registry. A button exports `serverAction("name", …)`; a new server action without a definition fails the parity guard (WO-ask)
-  agent/         MCP tools (hosted /api/mcp and stdio), agent keys, work and propose lanes, caps
-  shell/         nav, counts, actor, site and admin gates
-  domain/        schema, enums, db, workflow events
+  agent/         MCP tools (hosted /api/mcp and stdio), agent keys, work, propose and request lanes, caps, routines
+  activity/      words and views for the record (event labels, families, the activity page, an AI run's trace)
+  evidence/      what the evidence panel loads for a citation or an event
+  auth/          accounts, sessions, invites, roles (D-089)
+  shell/         nav data, counts, the actor, site and admin gates, `me.ts` (who is acting, the typed Refusal), the server-action gate table (`action-gates.ts`)
+  policy/        policy values laid over `src/config/policy.ts` (D-090), the Policy page's view
+  settings/      the Settings › System view
+  email/         the mailer and the Email switch (D-142); nothing else sends
+  backup/        backups to a Railway bucket (off until the bucket exists)
+  evals/         extraction and judge evals, the CI gate (`docs/evals/`)
+  tour/          onboarding: tours, hints, the practice RFP, How the app works (D-131, D-173)
+  time/          zones: the viewer's, the team's, the request's (D-052, D-053, D-164)
+  text/          small text helpers: clipping, first names, hashes, rich text, stop words
+  format/        counts, dates and money as words
+  keys/          keyboard chords (D-100)
+  tsi/           the governance encodings (flags, verdict rollups) components draw
 src/app/         routes: today, rfps/[rfp_id]/*, intake, content (Library), insights, people, settings, policy, r/[token] (review links), api/mcp
+src/components/  what pages draw; pure helpers live in src/lib and are re-exported here, never the other way (`lib/import-boundary.test.ts`)
 ```
 
 ## Rules the code must follow (plan §5b; not negotiable)
@@ -94,6 +112,9 @@ Only in `.env` (git-ignored) on a laptop and in Railway variables when hosted. N
 
 ## Conventions
 
+- Every workflow event is written by `recordEvent` in `src/lib/domain/events.ts` (one writer, rule 7); nothing else inserts a row. A module may keep a narrower helper that calls it. "Via Ask" is the writer's `via` input, stored in the metadata, never a prefix on the correlation id.
+- Every server action reaches `acting()`, `writer()` or `superAdmin()` (`src/lib/shell/me.ts`), and `src/lib/shell/action-gates.ts` records which; the guard test holds the tree to that table, so a change of gate is a change there. `writer()` and `superAdmin()` return a `Refusal` with a `code` for code that reads it.
+- `src/lib` imports nothing from `src/components`. A pure helper a component and a lib module both need lives in lib and is re-exported from the component module.
 - `workflow_events.actor_id`: humans are `first.last` (the signed-in person from `acting()` in `src/lib/shell/me.ts`; the demo constant when sign-in is off); system actors are `<module>.<function>` (e.g. `ingest.extractText`). `event_type` values come from `WORKFLOW_EVENT_TYPES` in `enums.ts`; add there first.
 - Run `npm test` before and after every change.
 - Conventional commits (coordinator only).

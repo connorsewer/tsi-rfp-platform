@@ -122,7 +122,7 @@ export default async function WriteAnswersPage({
   const basePath = `/rfps/${rfp_id}/${approveView ? "review/approve" : "drafting"}`;
   const defaultFilter: AnswerFilter = approveView ? "review" : "all";
 
-  const rows = answerRows(db, rfp_id, signed.actorId, reviewRanks(db, rfp_id));
+  const rows = answerRows(db, rfp_id, [signed.personId, signed.actorId], reviewRanks(db, rfp_id));
   if (rows.length === 0) {
     // Audit RF-16: the link goes where the next step is. Questions come from Requirements, read from the package's files (D-151).
     const attested = hasReadFiles(db, rfp_id);

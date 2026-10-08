@@ -94,7 +94,7 @@ describe("start from last time", () => {
     expect(item).toMatchObject({ requirement_id: exp.requirement_id, version: 1, status: "drafted", response_text: "TSI has collected for 40 cities since 1990.", source_content_item_ids: ["lib-1"], governance_flags: [], edited_by: NIKKI });
     expect(reusedFrom(db, item.response_item_id)).toMatchObject({ year: "2023", rfp_name: "Springfield collections 2023" });
 
-    const rows = answerRows(db, now.rfp_id, NIKKI);
+    const rows = answerRows(db, now.rfp_id, [NIKKI]);
     expect(rows.find((x) => x.requirement_id === exp.requirement_id)?.status).toBe("drafted");
     expect(rows.find((x) => x.requirement_id === rates.requirement_id)?.status).toBeNull();
 
