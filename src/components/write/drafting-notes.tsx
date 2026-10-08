@@ -21,14 +21,16 @@ export interface DraftingNotesView {
   /** Changes still waiting on this RFP, from any source. */
   waiting: number;
   running: boolean;
+  /** The consistency pass: answers it may edit, whether it is reading now. */
+  consistency: { editable: number; running: boolean };
 }
 
 const LINK = "rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring";
 
 /**
- * D-178 (Nikki, 8 Oct). One place to say how every answer on this RFP should read. Under the
- * answer list: the notes' first words and how many changes wait. The sheet saves the notes, and
- * "Apply" brings the drafted answers in line, each change waiting on Proposed changes.
+ * D-178 (Nikki, 8 Oct). The whole-RFP line under the answer list: the drafting notes' first words,
+ * "Make answers agree" (the consistency pass), and how many proposed changes wait. The sheet saves
+ * the notes, and "Apply" brings the drafted answers in line; every change waits on Proposed changes.
  */
 export function DraftingNotes({
   rfpId,
@@ -37,6 +39,7 @@ export function DraftingNotes({
   maxChars,
   save,
   apply,
+  checkConsistency,
 }: {
   rfpId: string;
   view: DraftingNotesView;
@@ -45,11 +48,13 @@ export function DraftingNotes({
   maxChars: number;
   save: (rfp_id: string, fd: FormData) => Promise<Act>;
   apply: (rfp_id: string) => Promise<Act>;
+  checkConsistency: (rfp_id: string) => Promise<Act>;
 }) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState(view.notes);
   const [pending, start] = useTransition();
   const [applying, startApply] = useTransition();
+  const [checking, startCheck] = useTransition();
   const router = useRouter();
   const ids = useId();
   const dirty = text.trim() !== view.notes.trim();
@@ -75,10 +80,16 @@ export function DraftingNotes({
         <button type="button" className={LINK} onClick={() => setOpen(true)}>
           {view.notes ? "Edit" : "Add"}
         </button>
-        {view.running && (
+        {view.consistency.running || view.running ? (
           <span className="inline-flex items-center gap-1">
-            <Spinner className="size-3" /> Applying
+            <Spinner className="size-3" /> {view.running ? "Applying the notes" : "Reading for consistency"}
           </span>
+        ) : (
+          view.consistency.editable > 1 && (
+            <button type="button" className={LINK} disabled={checking} title="Reads every drafted answer together and proposes the edits that make them agree" onClick={() => run(() => checkConsistency(rfpId))(startCheck)}>
+              Make answers agree
+            </button>
+          )
         )}
         {view.waiting > 0 && (
           <Link href={`/rfps/${rfpId}/drafting/changes`} className={LINK}>

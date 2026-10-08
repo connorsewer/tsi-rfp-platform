@@ -17,6 +17,7 @@ import { plainError } from "@/lib/ai-gateway/plain-error";
 import { approveCleanAnswers, cleanAnswerIds } from "@/lib/write/clean-approve";
 import { acting, writer } from "@/lib/shell/me";
 import { applyDraftingNotes, setDraftingNotes } from "@/lib/draft/notes";
+import { startConsistency } from "@/lib/draft/consistency";
 import { decideProposed } from "@/lib/changes/proposed";
 import { currentResponse } from "@/lib/domain/latest-version";
 
@@ -172,6 +173,15 @@ export async function saveDraftingNotes(rfp_id: string, fd: FormData): Promise<D
   const gate = await writer();
   if (!gate.ok) return gate;
   const r = setDraftingNotes(getDb(), { rfp_id, notes: String(fd.get("notes") ?? ""), actor_id: await acting() });
+  revalidatePath(`/rfps/${rfp_id}/drafting`);
+  return r;
+}
+
+/** D-178. The consistency pass: every drafted answer read together, edits proposed. Approved answers are read, never edited. */
+export async function checkConsistencyAction(rfp_id: string): Promise<DraftActionResult> {
+  const gate = await writer();
+  if (!gate.ok) return gate;
+  const r = startConsistency(getDb(), gateway, { rfp_id, actor_id: await acting() });
   revalidatePath(`/rfps/${rfp_id}/drafting`);
   return r;
 }
