@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { blob, index, integer, primaryKey, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 import * as E from "./enums";
 
@@ -1399,4 +1400,89 @@ export const agent_deliveries = sqliteTable(
     sent_at: text(),
   },
   (t) => [index("agent_deliveries_due_idx").on(t.status, t.next_attempt_at)],
+);
+
+// ------------------------------------------------------------------- ask
+
+/**
+ * WO-ask step 0b (H4, H7). The turns between one person and Ask, filed under an RFP, Across RFPs
+ * or the Library. Only its owner (`actor_id`) reads it. `marked_at` is set the first time it reads
+ * text from outside TSI and is never cleared (C2). A pinned or shared conversation keeps its turns
+ * past the 90 days the rest are kept.
+ */
+export const ask_conversations = sqliteTable(
+  "ask_conversations",
+  {
+    conversation_id: uuid().primaryKey(),
+    person_id: text().notNull(),
+    actor_id: text().notNull(),
+    scope: text({ enum: E.ASK_SCOPE }).notNull(),
+    /** Set when scope is `rfp`. Deleting the RFP (D-145) deletes its conversations. */
+    rfp_id: text().references(() => rfp_opportunities.rfp_id),
+    title: text(),
+    marked_at: text(),
+    pinned_at: text(),
+    shared_at: text(),
+    created_at: now().notNull(),
+    updated_at: now().notNull(),
+  },
+  (t) => [index("ask_conversations_actor_idx").on(t.actor_id, t.updated_at)],
+);
+
+/**
+ * WO-ask step 0b (H4). One message from a person and everything Ask did until it answered. Its id,
+ * `ask.<person>.<id>`, is the correlation id of every event and run in it. `steps` counts the steps
+ * saved; a running turn whose heartbeat goes quiet comes back as `interrupted` with what finished.
+ * An edited question is a new turn that `replaces_turn_id` the old one, which is kept.
+ */
+export const ask_turns = sqliteTable(
+  "ask_turns",
+  {
+    turn_id: text().primaryKey(),
+    conversation_id: text()
+      .notNull()
+      .references(() => ask_conversations.conversation_id, { onDelete: "cascade" }),
+    ordinal: integer().notNull(),
+    actor_id: text().notNull(),
+    status: text({ enum: E.ASK_TURN_STATUS }).notNull().default("running"),
+    tier: text({ enum: E.MODEL_TIER }).notNull(),
+    /** What the page showed when the message was sent: route, RFP, selection. Ids only, never words. */
+    context: json<Record<string, unknown>>().notNull().default({}),
+    steps: integer().notNull().default(0),
+    replaces_turn_id: text(),
+    /** The sentence shown with a turn that didn't end done ("Interrupted by an update"). */
+    note: text(),
+    started_at: now().notNull(),
+    heartbeat_at: text(),
+    finished_at: text(),
+  },
+  (t) => [
+    uniqueIndex("ask_turns_conversation_ordinal_idx").on(t.conversation_id, t.ordinal),
+    // One running turn per conversation, held by the database across processes.
+    uniqueIndex("ask_turns_one_running_idx")
+      .on(t.conversation_id)
+      .where(sql`${t.status} = 'running'`),
+    index("ask_turns_status_idx").on(t.status, t.heartbeat_at),
+  ],
+);
+
+/**
+ * WO-ask step 0b (H4, H7). A turn's words and tool calls, as AI SDK message parts, saved whole at
+ * each step boundary: step 0 is the person's message, step n the nth step of Ask's answer. Review
+ * link tokens and keys are taken out before a part is saved.
+ */
+export const ask_parts = sqliteTable(
+  "ask_parts",
+  {
+    part_id: uuid().primaryKey(),
+    turn_id: text()
+      .notNull()
+      .references(() => ask_turns.turn_id, { onDelete: "cascade" }),
+    role: text({ enum: E.ASK_ROLE }).notNull(),
+    step: integer().notNull(),
+    ordinal: integer().notNull(),
+    part: json<Record<string, unknown>>().notNull(),
+    created_at: now().notNull(),
+  },
+  (t) => [uniqueIndex("ask_parts_turn_ordinal_idx").on(t.turn_id, t.ordinal)],
 );
