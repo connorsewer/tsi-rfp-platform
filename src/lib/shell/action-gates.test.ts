@@ -18,6 +18,7 @@ const OPEN: Record<string, string> = {
   "app/sign-in/actions.ts signOutAction": "signing out",
   "app/r/[token]/actions.ts recordReviewAction": "authenticated by the review link's token (D-046)",
   "app/r/[token]/actions.ts recordExpertAnswerAction": "authenticated by the review link's token (D-046)",
+  "app/r/[token]/actions.ts recordRouteAnswerAction": "authenticated by the review link's token (D-046, D-176)",
   "app/content/[id]/actions.ts findEntries": "read-only search",
   "app/content/actions.ts suggestedEntriesFor": "read-only",
   "app/content/bulk-actions.ts replacePreview": "read-only preview",

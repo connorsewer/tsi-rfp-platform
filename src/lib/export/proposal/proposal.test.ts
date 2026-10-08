@@ -56,7 +56,7 @@ const docOf = async (buffer: Buffer) => {
   return { zip, xml: await zip.file("word/document.xml")!.async("string") };
 };
 
-describe("filling Nikki's templates (D-176)", () => {
+describe("filling Nikki's templates (D-177)", () => {
   for (const id of TEMPLATE_IDS) {
     it(`fills ${id} with nothing left but what nobody said`, async () => {
       const template = fs.readFileSync(templatePath(id));

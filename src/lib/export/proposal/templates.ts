@@ -2,7 +2,7 @@ import path from "node:path";
 import type { Entity, LineOfBusiness } from "@/lib/domain/enums";
 
 /**
- * D-176. Nikki's proposal templates (RFP Templates pack, 23 Jul 2026; UAS 4 Aug 2026), named by the
+ * D-177. Nikki's proposal templates (RFP Templates pack, 23 Jul 2026; UAS 4 Aug 2026), named by the
  * line of business each one is for. Every template shares the TSI Style Template's styles and the
  * same seven parts: cover (a light editorial one and a dark full-bleed one), letter of transmittal,
  * table of contents, executive summary, proposal response, appendices and a closing page.

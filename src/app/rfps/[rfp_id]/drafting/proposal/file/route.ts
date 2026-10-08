@@ -7,7 +7,7 @@ import { actorId } from "@/lib/shell/me";
 
 export const dynamic = "force-dynamic";
 
-/** D-176. The branded proposal as it stands: Nikki's template, filled from the RFP and Draft › Proposal. */
+/** D-177. The branded proposal as it stands: Nikki's template, filled from the RFP and Draft › Proposal. */
 export async function GET(_request: Request, ctx: RouteContext<"/rfps/[rfp_id]/drafting/proposal/file">) {
   const { rfp_id } = await ctx.params;
   const db = getDb();

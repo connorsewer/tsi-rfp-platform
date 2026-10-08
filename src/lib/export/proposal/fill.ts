@@ -24,7 +24,7 @@ import {
 import { TEMPLATES, type Cover, type Lockup, type TemplateId } from "./templates";
 
 /**
- * D-176. Fills one of Nikki's proposal templates with an RFP's response. Pure: template bytes and
+ * D-177. Fills one of Nikki's proposal templates with an RFP's response. Pure: template bytes and
  * the words in, a .docx out. What it does, part by part:
  *
  * - Cover: keeps the cover she picked (the light editorial one unless told otherwise) and drops

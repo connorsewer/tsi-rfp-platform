@@ -76,7 +76,7 @@ function paragraphs(n: XNode, acc: XNode[] = []): XNode[] {
 }
 
 /**
- * D-176: a paragraph Word shows as a list line. The branded proposal writes bullets in the
+ * D-177: a paragraph Word shows as a list line. The branded proposal writes bullets in the
  * template's bullet styles (no typed "• ") and numbered lines as typed "1. " with a hanging
  * indent; a person may also turn lines into Word's own bullets. Each comes back as the app's
  * list line, two spaces of indent per level, so the answer reads as it was written.
@@ -120,7 +120,7 @@ function controlText(content: XNode, authors: Set<string>): string {
   return out;
 }
 
-/** D-176: the same answer whether lists sit after a blank line or a single one, "- " or "• ". */
+/** D-177: the same answer whether lists sit after a blank line or a single one, "- " or "• ". */
 export function sameAnswer(uploaded: string, base: string): boolean {
   const a = normalizeText(uploaded);
   if (a === base) return true;

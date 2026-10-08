@@ -1,5 +1,5 @@
 /**
- * D-176. Small, pure helpers for editing a Word package's XML as text: the top-level blocks of a
+ * D-177. Small, pure helpers for editing a Word package's XML as text: the top-level blocks of a
  * body, a paragraph's style and words, and replacing words that Word has split across runs.
  * The proposal templates are Nikki's files; nothing here rebuilds them, it only fills them.
  */

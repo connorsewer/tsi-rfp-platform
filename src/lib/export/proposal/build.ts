@@ -14,7 +14,7 @@ import { fillProposal, type BodyItem, type ProposalFields, type ProposalInput } 
 import { COVERS, LOCKUPS, TEMPLATE_IDS, TEMPLATES, defaultLockup, defaultTemplate, lockupPath, signersFor, templatePath, type Cover, type Lockup, type TemplateId } from "./templates";
 
 /**
- * D-176. An RFP's branded proposal: what goes into Nikki's template, from where, and what a
+ * D-177. An RFP's branded proposal: what goes into Nikki's template, from where, and what a
  * person changed. Everything the app already knows fills itself (client, RFP number and title,
  * the due date, the RFP lead as TSI's contact, the brand's usual signer, the answers in the
  * RFP's own order and headings, one appendix per exhibit). What only a person can say (the
