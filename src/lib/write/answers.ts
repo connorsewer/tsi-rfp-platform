@@ -74,7 +74,9 @@ export function outlineFor(db: Db, rfpId: string): { headed: boolean; section: (
  * `ranks`: each answer waiting on review's place in the risk order (`reviewRanks` in
  * review/triage.ts, AI plan 3.6), passed in so this file stays safe for the list to import.
  */
-export function answerRows(db: Db, rfpId: string, actorId: string, ranks: ReadonlyMap<string, number> = new Map()): AnswerRow[] {
+/** `ids`: the person's People row and sign-in id, the way Today's viewer carries them, so Needs me and Today's "mine" agree. */
+export function answerRows(db: Db, rfpId: string, ids: readonly string[], ranks: ReadonlyMap<string, number> = new Map()): AnswerRow[] {
+  const isMe = (id: string | null | undefined) => !!id && ids.includes(id);
   const questions = db
     .select()
     .from(requirements)
@@ -101,7 +103,7 @@ export function answerRows(db: Db, rfpId: string, actorId: string, ranks: Readon
       flags: (d?.governance_flags ?? []).map((f) => ({ kind: f.kind, verdict: f.verdict })),
       owner_id: q.proposed_domain_owner_id ?? null,
       owner_name: q.proposed_domain_owner_id ? actorName(q.proposed_domain_owner_id, roster) : null,
-      mine: q.proposed_domain_owner_id === actorId || d?.edited_by === actorId || d?.owner_approved_by === actorId,
+      mine: isMe(q.proposed_domain_owner_id) || isMe(d?.edited_by) || isMe(d?.owner_approved_by),
       flagged: (d?.governance_flags ?? []).some((f) => {
         const family = encodeFlag(f).family;
         return family === "blocked" || family === "contradicts";

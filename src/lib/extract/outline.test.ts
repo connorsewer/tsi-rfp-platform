@@ -98,7 +98,7 @@ describe("headings in the response", () => {
     db.update(requirements).set({ heading_level: 1 }).where(eq(requirements.requirement_id, h1.requirement_id)).run();
     db.update(requirements).set({ heading_level: 2 }).where(eq(requirements.requirement_id, h2.requirement_id)).run();
 
-    expect(answerRows(db, rfp_id, "nikki.parker").map((r) => [r.label, r.section])).toEqual([
+    expect(answerRows(db, rfp_id, ["nikki.parker"]).map((r) => [r.label, r.section])).toEqual([
       ["#2", "Scope of Engagement"],
       ["#4", "Scope of Engagement"],
     ]);

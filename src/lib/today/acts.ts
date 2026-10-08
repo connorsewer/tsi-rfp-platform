@@ -1094,8 +1094,8 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
     });
   }
 
-  // "Mine": the RFP's lead or owner, the person's own acts (marked where they're made), or the keeper's upkeep.
-  const leads = new Map(rfps.map((r) => [r.rfp_id, isMe(r.rfp_lead_id) || isMe(r.opportunity_owner_id)] as const));
+  // "Mine": the RFP's lead, owner or a writer on it, the person's own acts (marked where they're made), or the keeper's upkeep.
+  const leads = new Map(rfps.map((r) => [r.rfp_id, isMe(r.rfp_lead_id) || isMe(r.opportunity_owner_id) || r.proposal_writer_ids.some(isMe)] as const));
   const personal = new Set<ActKind>(["draft_assigned", "agent_request", "routed_intake"]);
   return drafts
     .filter((d) => (!d.rfpId || !hidden.has(d.rfpId)) && roleCanDo(d.kind, viewer.role))

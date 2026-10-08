@@ -110,7 +110,7 @@ describe("assignQuestionOwners", () => {
   it("lets the actor take questions themself, and the Mine filter finds them", () => {
     const { db, rfp, legal } = seed();
     expect(assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: { kind: "questions", requirement_ids: [legal.requirement_id] }, owner_id: NIKKI, actor_id: NIKKI }).ok).toBe(true);
-    const rows = answerRows(db, rfp.rfp_id, NIKKI);
+    const rows = answerRows(db, rfp.rfp_id, [NIKKI]);
     expect(rows.filter((r) => r.mine).map((r) => r.label)).toEqual(["1.02"]);
     expect(rows.find((r) => r.label === "1.02")).toMatchObject({ owner_id: NIKKI, owner_name: "Nikki Parker" });
   });
