@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { Principal } from "@/lib/actions/principal";
 import { openDb } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
+import { recordOutcome } from "@/lib/export/submission";
 import { createIntakeEvent } from "@/lib/intake/intake";
 import * as S from "@/lib/domain/schema";
 import { sourcesIn } from "./untrusted";
@@ -52,7 +53,6 @@ const NOT_YET = [
   "/rfps/[rfp_id]/review",
   "/rfps/[rfp_id]/review/approve",
   "/rfps/[rfp_id]/review/final-qa",
-  "/rfps/[rfp_id]/submission/debrief",
   "/rfps/[rfp_id]/timeline",
   "/settings",
   "/settings/agents",
@@ -263,5 +263,31 @@ describe("the people view", () => {
     expect(data.people).toMatchObject([{ name: "Shivam Rao", owns: 1, backs_up: 0, left: false }]);
     expect(data.people[0]).not.toHaveProperty("sign_in");
     expect(sourcesIn(read.data)).toEqual([]);
+  });
+});
+
+describe("the debrief's view", () => {
+  it("waits on a receipt before an outcome, and marks the questions as the buyer's", async () => {
+    const db = openDb(":memory:");
+    const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Harbor County", issuer_name: "Harbor County", lifecycle_state: "submitted" }).returning().get();
+
+    const read = await readView(db, nikki, `/rfps/${rfp.rfp_id}/submission/debrief`);
+    if (!read.ok) throw new Error(read.message);
+    expect(read.title).toBe("Debrief");
+    expect(read.data).toMatchObject({ outcome: null, outcome_can_be_recorded: false, debriefs: [], answers: [], notes_proposal_waiting: null });
+    expect(await readView(db, { ...nikki, role: "viewer" }, `/rfps/${rfp.rfp_id}/submission/debrief`)).toMatchObject({ ok: true, data: { notes_proposal_waiting: null } });
+    expect(await readView(db, nikki, "/rfps/nope/submission/debrief")).toMatchObject({ ok: false, code: "invalid_input" });
+
+    const q = db.insert(S.requirements).values({ rfp_id: rfp.rfp_id, ordinal: 1, source_label: "4.01", requirement_text: "Describe your call recording.", normalized_requirement: "4.01", category: "security" }).returning().get();
+    const profile = { source_support: 0.9, requirement_coverage: 0.9, freshness: 0.9, promise_risk: 0.9, overall: 0.9 };
+    db.insert(S.response_items).values({ rfp_id: rfp.rfp_id, requirement_id: q.requirement_id, response_text: "Every call is recorded.", status: "approved", source_content_item_ids: [], confidence_profile: profile }).run();
+    expect(recordOutcome(db, { rfp_id: rfp.rfp_id, deal_status: "Lost", final_outcome: "lost", outcome_reason: "Price.", confirmed_by: "nikki.parker" })).toMatchObject({ ok: true });
+    const after = await readView(db, nikki, `/rfps/${rfp.rfp_id}/submission/debrief`);
+    if (!after.ok) throw new Error(after.message);
+    expect(after.data).toMatchObject({
+      outcome: { outcome: "lost", why: "Price.", confirmed_by: "Nikki Parker" },
+      answers: [{ label: "4.01", question: { untrusted: true, source: "buyer_file", text: "Describe your call recording." }, excerpt: "Every call is recorded.", mark: null }],
+      marked: 0,
+    });
   });
 });

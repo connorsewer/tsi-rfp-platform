@@ -1,4 +1,3 @@
-import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { Quiet, Section } from "@/components/decide/section";
 import { formatDateTime } from "@/components/rfp/dates";
@@ -8,19 +7,16 @@ import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { SectionHeading } from "@/components/tsi/page-header";
 import { TextLink } from "@/components/tsi/text-link";
 import { getDb } from "@/lib/domain/db";
-import { people, rfp_opportunities } from "@/lib/domain/schema";
 import { lastEvent } from "@/lib/export/paths";
-import { latestOutcome, latestReceipt, mismatchResolution } from "@/lib/export/submission";
 import { OutcomeForm, ResolveMismatchForm } from "@/components/submission/forms";
 import * as E from "@/lib/domain/enums";
 import { submitMismatchResolution, submitOutcome } from "../actions";
-import { debriefAnswers, listDebriefs } from "@/lib/outcomes/outcomes";
+import { debriefPage } from "@/lib/outcomes/debrief-page";
 import { me as signedIn } from "@/lib/shell/me";
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
 import { editDebriefAction, readNotesAction, submitAnswerMark, submitDebrief } from "./actions";
 import { ReadNotes } from "@/components/submission/read-notes";
-import { pendingNotes } from "@/lib/outcomes/notes-reader";
 import { noticeText } from "@/lib/intake/addenda";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
@@ -54,36 +50,21 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
   const { rfp_id } = await params;
   const { notice } = await searchParams;
   const db = getDb();
-  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
-  if (!rfp) notFound();
-
-  const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const canEdit = signed.role !== "viewer";
+  const page = debriefPage(db, rfp_id, canEdit);
+  if (!page) notFound();
+  const { roster, outcome, resolution, all, debrief, answers, marked, receipt, notes, leftToFill, outcomeOnly } = page;
   const who = (id: string | null | undefined) => actorName(id, roster);
   const me = who(signed.actorId);
-
-  const outcome = latestOutcome(db, rfp_id);
-  // Audit A5-13: the outcome is recorded only here, so the CRM's disposition and the mismatch fix sit here too.
-  const resolution = outcome?.reconciliation_status === "mismatch" ? mismatchResolution(db, outcome.outcome_record_id) : undefined;
-  const all = listDebriefs(db, rfp_id);
-  const debrief = all[0];
-  const canEdit = signed.role !== "viewer";
-  const answers = debriefAnswers(db, rfp_id);
-  const marked = answers.filter((a) => a.mark).length;
-  const receipt = latestReceipt(db, rfp_id);
-  // D-118: what the last pasted notice or notes proposed, for the forms nobody has recorded since.
-  const notes = canEdit ? pendingNotes(db, rfp_id) : null;
   const p = notes?.proposal;
   const readKey = p?.read_at ?? "none";
   // D-126: "Read it in Debrief" from an intake notice opens the paste box with the notice in it.
   const noticeWords = canEdit && typeof notice === "string" ? noticeText(db, notice, rfp_id) : null;
-  const leftToFill = !outcome || !debrief || answers.some((a) => !a.mark);
   const ev = (type: Parameters<typeof lastEvent>[2]) => {
     const e = lastEvent(db, rfp_id, type);
     return e ? `event:${e.sequence}` : undefined;
   };
 
-  // Audit RF-40: before an outcome the rest of the debrief has nothing to hold.
-  const outcomeOnly = !outcome && !debrief && marked === 0;
   return (
     <div className="@container flex w-full max-w-split flex-col gap-4">
       {/* No intro paragraph: where each part goes is said beside it (the form's help, the answers' aside). */}

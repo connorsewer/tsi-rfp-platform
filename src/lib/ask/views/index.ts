@@ -2,6 +2,7 @@ import type { Principal } from "@/lib/actions/principal";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import type { Db } from "@/lib/domain/db";
 import { matchRoute, type View } from "../view";
+import { debriefView } from "./debrief";
 import { decisionPageView } from "./decision";
 import { intakeItemView } from "./intake-item";
 import { packageView } from "./package";
@@ -13,7 +14,7 @@ import { submissionView } from "./submission";
  * WO-ask step 0b item 6. Every page's view, by route. `views.test.ts` holds every page under
  * src/app to this list, or to its reason for having none.
  */
-export const VIEWS: readonly View[] = [decisionPageView, intakeItemView, packageView, peopleView, planView, submissionView];
+export const VIEWS: readonly View[] = [debriefView, decisionPageView, intakeItemView, packageView, peopleView, planView, submissionView];
 
 export type ViewRead = { ok: true; route: string; title: string; path: string; data: unknown };
 
