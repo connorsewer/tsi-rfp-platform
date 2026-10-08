@@ -1,7 +1,9 @@
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway, JudgeFeature, JudgeQuestion } from "@/lib/ai-gateway/contracts";
-import { facts_registry, type GovernanceFlag } from "@/lib/domain/schema";
+import { and, eq, inArray, or } from "drizzle-orm";
+import { fact_values, facts_registry, rfp_opportunities, type GovernanceFlag } from "@/lib/domain/schema";
 import { policy } from "@/config/policy";
+import { lobLabel } from "@/lib/library/labels";
 
 /**
  * WO-governance item 1. Every number in a draft is read against the canonical-facts
@@ -119,6 +121,35 @@ export function effectiveFacts(rows: FactRow[]): FactCandidate[] {
   return [...byLabel.values()];
 }
 
+/** The `source` an RFP's own value carries in place of the registry's, and a line of business's. */
+export const RFP_VALUE = "rfp_value";
+const LOB_VALUE = "line_of_business:";
+
+/**
+ * Writer view W2: the facts an RFP's answers are read against. Its own value ("Keep for this
+ * RFP") comes first, then its line of business's ("Add a scoped fact"), then the registry's,
+ * which the flag still names as the row it replaced.
+ */
+export function factsForRfp(db: Db, rfp_id: string | null): FactCandidate[] {
+  const facts = effectiveFacts(db.select().from(facts_registry).all());
+  if (!rfp_id) return facts;
+  const lob = db.select({ lob: rfp_opportunities.line_of_business }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()?.lob ?? null;
+  const scopes = [and(eq(fact_values.scope, "rfp"), eq(fact_values.scope_id, rfp_id)), ...(lob ? [and(eq(fact_values.scope, "line_of_business"), eq(fact_values.scope_id, lob))] : [])];
+  const values = db
+    .select()
+    .from(fact_values)
+    .where(and(inArray(fact_values.fact_id, facts.map((f) => f.fact.fact_id)), or(...scopes)))
+    .all();
+  if (!values.length) return facts;
+  return facts.map((c) => {
+    const mine = values.filter((v) => v.fact_id === c.fact.fact_id);
+    const v = mine.find((x) => x.scope === "rfp") ?? mine[0];
+    if (!v) return c;
+    const source = v.scope === "rfp" ? RFP_VALUE : `${LOB_VALUE}${v.scope_id}`;
+    return { label: c.label, fact: { ...c.fact, value_text: v.value_text, value_number: v.value_number, source }, superseded: c.fact };
+  });
+}
+
 /** Same unit (or one of them unitless) and within 10x. */
 export function candidatesFor(mention: NumberMention, facts: FactCandidate[]): FactCandidate[] {
   const unit = normalizeUnit(mention.unit);
@@ -151,6 +182,8 @@ export function matchesFact(mention: NumberMention, fact: FactRow): boolean {
 
 /** "D1 overlay", "D1 overlay, pending sign-off" or "registry". What the flag detail calls the row. */
 export function sourceLabel(fact: Pick<FactRow, "source" | "fact_id" | "governance">): string {
+  if (fact.source === RFP_VALUE) return "kept for this RFP";
+  if (fact.source.startsWith(LOB_VALUE)) return `the ${lobLabel(fact.source.slice(LOB_VALUE.length))} value`;
   if (fact.source !== "demo_overlay") return "registry";
   const tag = /-(d\d+)-/i.exec(fact.fact_id)?.[1];
   return `${tag ? tag.toUpperCase() : "demo"} overlay${/pending/i.test(fact.governance ?? "") ? ", pending sign-off" : ""}`;
@@ -216,7 +249,7 @@ export async function numberCheck(
   feature: JudgeFeature = "number_check",
 ): Promise<NumberCheckResult> {
   assertFlagMode();
-  const facts = effectiveFacts(db.select().from(facts_registry).all());
+  const facts = factsForRfp(db, rfp_id);
   const result: NumberCheckResult = { flags: [], calls: 0, fallback: false, cost_usd: 0, input_tokens: 0, output_tokens: 0 };
 
   for (const mention of extractNumbers(text)) {

@@ -348,6 +348,9 @@ export const DOCUMENT_CHANGE_DECISION = ["pending", "accepted", "rejected"] as c
 /** D-178. Where a proposed change came from: a Word copy back, the RFP's drafting notes, the consistency pass, or chat. */
 export const PROPOSED_CHANGE_SOURCE = ["word", "notes", "consistency", "chat", "writer"] as const;
 /** WO-ask step 0b (H1). What a proposed change changes: an answer's or entry's words, or an act a person presses (a typed change). */
+/** Writer view W2: where a fact holds a value other than the registry's. A line of business's value outranks the registry; an RFP's outranks both. */
+export const FACT_VALUE_SCOPE = ["rfp", "line_of_business"] as const;
+export const FACT_REQUEST_STATUS = ["open", "applied", "dismissed"] as const;
 export const PROPOSED_CHANGE_TARGET = [...REVIEW_TARGET_TYPE, "action"] as const;
 export const REVIEW_REQUEST_STATUS = ["open", "completed", "revoked", "expired"] as const;
 export const REVIEWER_ACTION = [
@@ -434,7 +437,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "proposal.settings_saved", "proposal.downloaded",
   "content.import_completed", "content.trust_status_changed", "content.owner_assigned", "content.created", "content.edited", "content.candidate_dismissed", "content.rechecked",
   "content.retagged", "content.review_date_set", "content.review_cadence_set", "content.restricted_set", "content.deleted", "content.shipped_imported", "library.coverage_read", "library.facts_changed", "library.swept",
-  "fact.added", "fact.value_changed", "fact.confirmed", "fact.owner_set", "fact.proposal_dismissed",
+  "fact.added", "fact.value_changed", "fact.confirmed", "fact.owner_set", "fact.proposal_dismissed", "fact.value_kept", "fact.update_requested", "fact.request_decided",
   "document_import.uploaded", "document_import.change_accepted", "document_import.change_rejected",
   "proposed_change.proposed", "proposed_change.accepted", "proposed_change.rejected", "drafting.notes_saved",
   "submission.authorized", "submission.receipt_recorded", "outcome.recorded",

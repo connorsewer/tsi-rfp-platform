@@ -67,7 +67,7 @@ function ProofCell({ row }: { row: RegistryRow }) {
  * source and proof, so a writer can see why a number check came back amber or red.
  * Read-only: the registry is rebuilt from the KB, and sign-off happens outside the app.
  */
-export function FactsRegistryView({ rfpId, rows, proposals, people }: { rfpId: string | null; rows: RegistryRow[]; proposals: FactProposal[]; people: Array<{ person_id: string; name: string }> }) {
+export function FactsRegistryView({ rfpId, rows, proposals, people, asks }: { rfpId: string | null; rows: RegistryRow[]; proposals: FactProposal[]; people: Array<{ person_id: string; name: string }>; asks?: React.ReactNode }) {
   const [p, setP] = useQueryStates({ proof: parseAsString, check: parseAsString, q: parseAsString, used: parseAsString, view: parseAsString, ev: parseAsString }, { history: "replace" });
   const proposed = p.view === "proposed";
   const [cursor, setCursor] = useState<string | null>(null);
@@ -182,6 +182,7 @@ export function FactsRegistryView({ rfpId, rows, proposals, people }: { rfpId: s
           </button>
           )}
         </div>
+        {asks}
       </div>
       {proposed ? (
         <FactProposals proposals={proposals} people={people} />
