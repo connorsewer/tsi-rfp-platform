@@ -45,6 +45,7 @@ export function changeRows(db: Db, changes: ProposedChange[]): ChangeRow[] {
     const diff = diffWords(numberedMarkers(base, order), numberedMarkers(shown, order));
     const parts: DiffPart[] = diff.map((d) => ({ kind: d.added ? "add" : d.removed ? "del" : "same", text: d.value }));
     let label = "", question = "", href = "", current_text: string | null = null;
+    let current_version = c.current_version;
     if (c.target_type === "response_item") {
       const r = reqs.get(c.target_id);
       label = r?.source_label ?? "Answer";
@@ -52,13 +53,17 @@ export function changeRows(db: Db, changes: ProposedChange[]): ChangeRow[] {
       href = r ? `/rfps/${r.rfp_id}/drafting?requirement=${r.requirement_id}` : "#";
       if (c.decision === "pending") {
         const now = db.select().from(response_items).where(eq(response_items.requirement_id, c.target_id)).all().sort((a, b) => b.version - a.version)[0];
-        if (now && now.version > c.base_version) current_text = displayMarkers(now.response_text, base);
+        if (now && now.version > c.base_version) {
+          current_text = displayMarkers(now.response_text, base);
+          current_version = now.version;
+        }
       }
     } else {
       const it = items.get(c.target_id);
       label = "Entry";
       question = it?.title ?? "";
       href = `/content/${c.target_id}`;
+      if (it) current_version = it.version;
       if (c.decision === "pending" && it && it.version > c.base_version) current_text = it.content_text_or_reference;
     }
     return {
@@ -71,7 +76,7 @@ export function changeRows(db: Db, changes: ProposedChange[]): ChangeRow[] {
       question,
       href,
       base_version: c.base_version,
-      current_version: c.target_type === "content_item" ? (items.get(c.target_id)?.version ?? c.current_version) : c.current_version,
+      current_version,
       authors: c.authors,
       decision: c.decision,
       decided: c.decided_by ? actorName(c.decided_by) : null,

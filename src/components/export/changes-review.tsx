@@ -138,6 +138,8 @@ export function ChangesReview({ rows, decide }: { rows: ChangeRow[]; decide: Dec
   const [pending, start] = useTransition();
   const [busy, setBusy] = useState<string | null>(null);
   const open = rows.filter((r) => r.decision === "pending");
+  // A change whose answer moved on since is read on its own: Accept all leaves it.
+  const ready = open.filter((r) => r.current_text === null);
 
   const onDecide = (id: string, run: () => Promise<void>) => {
     setBusy(id);
@@ -152,7 +154,7 @@ export function ChangesReview({ rows, decide }: { rows: ChangeRow[]; decide: Dec
     setBusy("all");
     start(async () => {
       let saved = 0;
-      for (const r of open) {
+      for (const r of ready) {
         const res = await decide({ change_id: r.change_id, decision: "accepted" });
         if (res.ok) saved++;
         else toast.error(res.message);
@@ -166,13 +168,13 @@ export function ChangesReview({ rows, decide }: { rows: ChangeRow[]; decide: Dec
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">
-        {open.length > 1 && (
+        {ready.length > 1 && (
           <Button disabled={pending && busy !== "all"} pending={pending && busy === "all"} onClick={acceptAll}>
-            Accept all {open.length}
+            Accept all {ready.length}
           </Button>
         )}
         <span className="text-table text-muted-foreground">
-          {open.length === 0 ? "Every change has been decided." : `${open.length} of ${rows.length} still to decide. Nothing changes until it is accepted.`}
+          {open.length === 0 ? "Every change has been decided." : `${open.length} of ${rows.length} still to decide. Nothing changes until it is accepted.${open.length > ready.length ? ` Accept all leaves the ${open.length - ready.length} whose answer moved on since; read ${open.length - ready.length === 1 ? "it" : "each"} first.` : ""}`}
         </span>
       </div>
       <ul className="rounded-md border border-border bg-surface px-4">
