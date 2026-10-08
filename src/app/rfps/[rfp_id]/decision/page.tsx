@@ -29,13 +29,8 @@ import type { DimensionName } from "@/lib/decide/rank";
 import { TIER_DELIVERABLES } from "@/lib/decide/tier";
 import { planFor } from "@/lib/decide/plan";
 import { buttonVariants } from "@/components/ui/button";
-import { lossText, lossThemes, themesOfLoss, winningMaterial } from "@/lib/outcomes/lessons";
-import { readLossThemes } from "@/lib/outcomes/loss-judge";
-import { gateway } from "@/lib/ai-gateway/index";
-import { trackRecord } from "@/lib/outcomes/outcomes";
-import { contractTerms } from "@/lib/write/contract-positions";
-import { lastBid } from "@/lib/write/last-time";
 import { ContractTermsList } from "@/components/decide/contract-terms";
+import { decisionRecord } from "@/lib/decide/decision-record";
 import { me, seesSuperAdminEdits } from "@/lib/shell/me";
 import { latestStepJob } from "@/lib/chain/steps";
 import { isJobLive } from "@/lib/extract/jobs";
@@ -82,18 +77,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
   const db = getDb();
   const v = decisionView(db, rfp_id);
   if (!v) notFound();
-  // Themes read every similar loss, not only the lines listed. One read of the track record (audit D-06).
-  // D-109: this list is also the opportunity radar's read here; the fit line stays on Intake, so Decide says it once.
-  const all = trackRecord(db, rfp_id, Infinity);
-  const record = { ...all, lines: all.lines.slice(0, 6) };
-  const losses = all.lines.filter((l) => l.final_outcome === "lost");
-  // D-040: Jev's themes, read when the loss was recorded (readLossOnRecord). The page only reads stored themes, so opening it spends nothing.
-  const jev = await readLossThemes(db, gateway, losses.map(lossText), { rfp_id, correlation_id: `loss-themes-${rfp_id}`, read_new: false });
-  const lessons = { lost: losses.length, themes: lossThemes(all, jev), material: winningMaterial(db, rfp_id) };
-  // AI plan 6.1: each listed loss says what it was lost on, by the same rules as the summary.
-  const themesByBid = Object.fromEntries(record.lines.filter((l) => l.final_outcome === "lost").map((l) => [l.rfp_id, themesOfLoss(l, jev)]));
-  const terms = contractTerms(db, rfp_id);
-  const last = lastBid(db, rfp_id);
+  const { record, lessons, themesByBid, terms, last } = await decisionRecord(db, rfp_id);
   const lob = label(v.rfp.line_of_business);
   const { rfp, pkg, decisions, auth, tiers, tierRec, runs, events, gateCount } = v;
   const roster = new Map(v.roster.map((p) => [p.id, p.name] as const));

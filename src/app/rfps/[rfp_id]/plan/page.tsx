@@ -1,4 +1,3 @@
-import { and, asc, eq, sql } from "drizzle-orm";
 import Link from "next/link";
 import { Fragment } from "react";
 import { notFound } from "next/navigation";
@@ -19,30 +18,21 @@ import { StatePill, Tag } from "@/components/tsi/state-pill";
 import { buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, type TableHide } from "@/components/ui/table";
 import { canRemoveTask } from "@/lib/decide/task-status";
-import { dayInZone, readInstant, zoneOr } from "@/lib/time/zone";
 import { getDb } from "@/lib/domain/db";
-import { planFor, planTier } from "@/lib/decide/plan";
-import { kickoffQuestions } from "@/lib/decide/kickoff-questions";
-import { answeredCount, foundField, kickoffAnswers, kickoffPrefill, kickoffWaiver } from "@/lib/decide/kickoff";
-import { TIER_DELIVERABLES, latestTierRecommendation, tierHistory } from "@/lib/decide/tier";
-import { latestPackage } from "@/lib/decide/context";
+import { answeredCount, kickoffPrefill } from "@/lib/decide/kickoff";
+import { TIER_DELIVERABLES } from "@/lib/decide/tier";
 import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
 import { formatDateTime } from "@/components/rfp/dates";
-import { people, requirements, rfp_opportunities } from "@/lib/domain/schema";
-import { outlineFor } from "@/lib/write/answers";
 import { AssignOwnersButton } from "@/components/rfp/assign-owners-button";
 import { assignOwnerGroup, fillOwnersFromDomains, undoOwnerGroup } from "../drafting/owner-actions";
-import { requiredFormsView, type FormLine } from "@/lib/extract/required-forms-view";
+import type { FormLine } from "@/lib/extract/required-forms-view";
 import { FormMove } from "@/components/decide/form-move";
 import type { CitationRef } from "@/lib/extract/requirements-view";
 import { Citation } from "@/components/rfp/citation";
 import { rfpFrameForPage } from "@/lib/rfp/frame";
-import { rfpAssignments } from "@/lib/rfp/assignments";
+import { planPage } from "@/lib/decide/plan-page";
 import { WhoIsOnIt } from "@/components/rfp/who-is-on-it";
 import { me, seesSuperAdminEdits } from "@/lib/shell/me";
-import { latestStepJob } from "@/lib/chain/steps";
-import { isJobLive } from "@/lib/extract/jobs";
-import { isoOrNull } from "@/lib/extract/metadata";
 import { monthDay, plannedDay } from "@/lib/format/date";
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
@@ -71,8 +61,6 @@ export const dynamic = "force-dynamic";
 // A narrow pane drops these first (IX-47), so Task, Owner, Due and Status keep their room.
 const DROP: Record<string, TableHide> = { Type: "3xl", Starts: "2xl", Effort: "4xl" };
 
-const APPROVED_STATES = ["planning", "drafting", "owner_review", "domain_review", "final_qa", "submission_ready", "submitted", "awaiting_outcome"];
-
 /**
  * docs/ui/pages/decide.md Plan (WO-UI-24). Sections follow `Project Plan for Kick-off
  * Call.dotx`: header facts, kick-off questions, tasks, forms, the timeline, then the
@@ -87,57 +75,43 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
   const signed = await me();
   const { rfp_id } = await params;
   const db = getDb();
-  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
-  if (!rfp) notFound();
-  const { milestones, tasks } = planFor(db, rfp_id);
-  const tasksDone = tasks.filter((t) => t.status === "complete").length;
-  const forms = requiredFormsView(db, rfp_id);
-  const history = tierHistory(db, rfp_id);
-  const tier = rfp.support_tier ?? history[0]?.assigned_tier ?? null;
-  const tierRec = latestTierRecommendation(db, rfp_id);
-  const suggested = tierRec?.recommendation.recommended_tier ?? latestPackage(db, rfp_id)?.recommended_support_tier ?? null;
-  const planned = planTier(db, rfp_id) ?? tier;
-  const shownTier = tier ?? planned ?? suggested;
-  // The header's reading of the deadline, offset included, so the two never disagree.
-  const deadlineSource = rfpFrameForPage(db, rfp_id)?.deadlineSource ?? null;
-  const deadlineMs = rfp.submission_deadline ? Date.parse(rfp.submission_deadline) : null;
-  // AE-2: the deadline day on the RFP's clock is the latest day a plan date picker offers.
-  const deadlineAt = readInstant(rfp.submission_deadline, rfp.submission_timezone);
-  const lastDay = deadlineAt ? dayInZone(deadlineAt, zoneOr(rfp.submission_timezone)) : null;
-  // A viewer sees the plan without the row menus; the acts refuse them anyway.
-  const canEdit = signed.role !== "viewer";
-  const pursued = rfp.lifecycle_state === "pursue_approved" || rfp.lifecycle_state === "tier_assigned";
-  const approved = APPROVED_STATES.includes(rfp.lifecycle_state);
-  const planRunning = isJobLive(latestStepJob(db, rfp_id, "plan"));
-  const canConfirm = pursued && milestones.length > 0 && !!suggested;
-  // D-113: the questions every plan asks; a super admin changes them here.
-  const questions = kickoffQuestions(db);
-  const kickoff = kickoffAnswers(db, rfp_id, questions);
-  // Nikki 8 Oct: a waived kick-off folds to one line; the questions stay one click away.
-  const waived = kickoff ? null : kickoffWaiver(db, rfp_id);
+  const page = planPage(db, rfp_id, signed, rfpFrameForPage);
+  if (!page) notFound();
+  const {
+    rfp,
+    milestones,
+    tasks,
+    tasksDone,
+    forms,
+    history,
+    tier,
+    tierRec,
+    suggested,
+    planned,
+    shownTier,
+    deadlineSource,
+    deadlineMs,
+    lastDay,
+    canEdit,
+    pursued,
+    approved,
+    planRunning,
+    canConfirm,
+    questions,
+    kickoff,
+    waived,
+    roster,
+    rosterNames,
+    owners,
+    methodFound,
+    questionsFound,
+    questionsFoundAt,
+    load,
+    sections,
+    names,
+  } = page;
+  // D-113: a super admin changes the kick-off questions here.
   const canEditQuestions = await seesSuperAdminEdits();
-  const roster = db.select({ id: people.person_id, name: people.name, department: people.department }).from(people).orderBy(people.name).all();
-  const rosterNames = new Map(roster.map((p) => [p.id, p.name] as const));
-  const owners = [{ id: signed.actorId, name: `${signed.name} (you)` }, ...roster];
-  // Found in the package but not yet on the RFP: read as a suggestion, not as fact.
-  const methodFound = rfp.submission_method.length ? null : foundField(db, rfp_id, "submission_method");
-  const questionsFound = rfp.questions_deadline ? null : foundField(db, rfp_id, "questions_deadline");
-  const questionsFoundAt = questionsFound ? isoOrNull(questionsFound, rfp.submission_timezone) : null;
-
-  const load = rfpAssignments(db, rfp_id);
-  // Audit A5-09: the bulk owner sheet groups questions by section, as the Answers list does.
-  // D-174: by the RFP's own headings once it has them.
-  const outline = outlineFor(db, rfp_id);
-  const sections = [
-    ...db
-      .select({ requirement_id: requirements.requirement_id, source_label: requirements.source_label })
-      .from(requirements)
-      .where(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "question")))
-      .orderBy(asc(requirements.ordinal), sql`rowid`)
-      .all()
-      .reduce((m, q) => m.set(outline.section(q), (m.get(outline.section(q)) ?? 0) + 1), new Map<string, number>()),
-  ].map(([section, count]) => ({ section, count }));
-  const names = new Map([[signed.actorId, signed.name], ...rosterNames]);
 
   const kickoffForm = (
     <KickoffAnswers
