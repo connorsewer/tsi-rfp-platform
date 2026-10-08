@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import ExcelJS from "exceljs";
-import { rfpShortName } from "@/components/rfp/short-name";
+import { rfpShortName } from "@/lib/rfp/short-name";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { requirements, rfp_opportunities } from "@/lib/domain/schema";

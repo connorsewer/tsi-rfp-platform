@@ -1,0 +1,104 @@
+import { label } from "@/lib/rfp/labels";
+import { encode } from "@/lib/tsi/governance-map";
+import { NONE, type FacetKey } from "@/lib/library/facets";
+import { CLEANUP_LABELS, type CleanupFlag } from "@/lib/library/cleanup";
+import { SHELF_LABELS, isShelf } from "@/lib/library/shelves";
+
+/** Words for library enum values (content-home.md prototype). Short topic names fit a 118 px column. */
+const TOPIC: Record<string, string> = {
+  service_and_solution: "Service and solution",
+  company_information: "Company info",
+  information_security: "Info security",
+  reporting_and_analytics: "Reporting",
+  attachments_and_certifications: "Certifications",
+  human_resources: "HR",
+};
+
+const ORIGIN: Record<string, string> = {
+  responsive_export: "Responsive export",
+  library_doc: "Library document",
+  kb_wiki: "Knowledge base",
+  facts_registry: "Facts registry",
+  document_library: "Added in the app",
+  manual: "Written in the app",
+  rfp_answer: "Approved RFP answer",
+  sme_answer: "Expert answer",
+};
+
+export function shelfLabel(value: string): string {
+  return isShelf(value) ? SHELF_LABELS[value] : label(value);
+}
+
+export function topicLabel(value: string): string {
+  return value === NONE ? "No topic" : (TOPIC[value] ?? label(value));
+}
+
+export function lobLabel(value: string): string {
+  return value === NONE ? "No LOB" : label(value);
+}
+
+export function originLabel(value: string): string {
+  return ORIGIN[value] ?? label(value);
+}
+
+export function typeLabel(value: string): string {
+  return label(value);
+}
+
+export function trustLabel(value: string): string {
+  return encode("trust", value).label;
+}
+
+export const FACET_TITLES: Record<FacetKey, string> = {
+  shelf: "Shelf",
+  trust: "Trust",
+  cleanup: "Cleanup",
+  lob: "Line of business",
+  topic: "Topic",
+  owner: "Owner",
+  type: "Type",
+  origin: "Origin",
+};
+
+/** `names` reads an owner's person id as their name. */
+export function facetLabel(key: FacetKey, value: string, names?: Record<string, string>): string {
+  switch (key) {
+    case "shelf":
+      return shelfLabel(value);
+    case "trust":
+      return trustLabel(value);
+    case "cleanup":
+      return CLEANUP_LABELS[value as CleanupFlag] ?? label(value);
+    case "lob":
+      return lobLabel(value);
+    case "topic":
+      return topicLabel(value);
+    case "owner":
+      return value === NONE ? "No owner" : (names?.[value] ?? value);
+    case "type":
+      return typeLabel(value);
+    case "origin":
+      return originLabel(value);
+  }
+}
+
+/** "All LOBs" past three, per content-home.md. */
+export function lobText(lobs: string[]): string {
+  if (lobs.length === 0) return "No LOB";
+  if (lobs.length > 3) return "All LOBs";
+  return lobs.map(lobLabel).join(", ");
+}
+
+const SHORT_DATE: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", timeZone: "UTC" };
+const LONG_DATE: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" };
+
+/** "Sep 21" this year, "Sep 21, 2025" otherwise. Null stays null so callers say what's missing. */
+export function shortDate(iso: string | null | undefined, now = new Date()): string | null {
+  if (!iso) return null;
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleDateString("en-US", d.getUTCFullYear() === now.getUTCFullYear() ? SHORT_DATE : LONG_DATE);
+}
+
+/** 12450 reads "12,450" (en-US). */
+export { groupedNumber as fmt } from "@/lib/format/count";

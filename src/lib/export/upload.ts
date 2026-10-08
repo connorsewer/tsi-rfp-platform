@@ -304,7 +304,6 @@ export async function importEditedDocument(
       .values({ rfp_id: input.rfp_id, file_name: path.basename(input.file_name), file_path: path.relative(process.cwd(), file), checksum, uploaded_by: input.actor_id, uploaded_at: now.toISOString(), summary })
       .returning()
       .get();
-    propose(txDb(tx), { rfp_id: input.rfp_id, source: "word", actor_id: input.actor_id, proposals, batch_id: imp.document_import_id, now });
     tx.insert(workflow_events)
       .values({
         correlation_id: `import-${imp.document_import_id}`,
@@ -317,6 +316,7 @@ export async function importEditedDocument(
         metadata: { file_name: imp.file_name, checksum, ...summary },
       })
       .run();
+    propose(txDb(tx), { rfp_id: input.rfp_id, source: "word", actor_id: input.actor_id, proposals, batch_id: imp.document_import_id, now });
     return imp;
   });
   return { ok: true, document_import_id: row.document_import_id, ...summary };

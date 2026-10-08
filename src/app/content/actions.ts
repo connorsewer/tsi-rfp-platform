@@ -71,7 +71,7 @@ export async function uploadLibraryCopy(formData: FormData): Promise<{ ok: boole
   return { ok: true, message: `${line}.`, href: r.changed ? `/content/changes/${r.document_import_id}` : undefined };
 }
 
-export async function decideLibraryChange(input: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string }): Promise<{ ok: boolean; message: string }> {
+export async function decideLibraryChange(input: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string; seen_version?: number }): Promise<{ ok: boolean; message: string }> {
   const r = decideProposed(getDb(), { ...input, rfp_id: null, actor_id: await acting() });
   revalidatePath("/content", "layout");
   return { ok: r.ok, message: r.message };

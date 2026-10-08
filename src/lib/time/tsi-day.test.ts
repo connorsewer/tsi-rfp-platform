@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import { people, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
-import { dueInLabel } from "@/components/rfp/dates";
+import { dueInLabel } from "@/lib/rfp/dates";
 import { monthDay } from "@/lib/format/date";
 import { setQuestionDue } from "@/lib/review/sme";
 import { isOverdue, smeView } from "@/lib/review/sme-view";
