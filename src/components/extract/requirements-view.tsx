@@ -43,7 +43,7 @@ export interface EditActs {
   addArtifact: Act;
   /** Several rows' kind at once. */
   kinds: Act;
-  /** D-173: the row below joined into this one. */
+  /** D-174: the row below joined into this one. */
   join: Act;
   /** Read the requirements again, replacing the rows nobody has worked on. */
   reread: (rfp_id: string) => Promise<GateActionResult>;
@@ -373,7 +373,7 @@ export function RequirementsView({
                   {/* Audit U3-25: narrow panes clamp the requirement to two lines instead of cutting it to a few words. */}
                   <TableCell className="max-w-0 @2xl:whitespace-nowrap" title={r.text}>
                     <span className="flex min-w-0 items-baseline gap-2">
-                      {/* D-173: a heading reads as one, and boilerplate steps back, so the questions stand out. */}
+                      {/* D-174: a heading reads as one, and boilerplate steps back, so the questions stand out. */}
                       <span className={cn("line-clamp-2 min-w-0 flex-1 @2xl:line-clamp-none @2xl:truncate", r.kind === "heading" && "font-semibold", r.kind === "boilerplate" && "text-muted-foreground")}>{r.text}</span>
                       <LibraryMark library={r.library} />
                     </span>

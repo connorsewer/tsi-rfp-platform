@@ -3,7 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { requirements } from "@/lib/domain/schema";
 
 /**
- * D-173. The RFP's own outline: headings at three levels, in the order the RFP reads, so the
+ * D-174. The RFP's own outline: headings at three levels, in the order the RFP reads, so the
  * response can be organized the way the buyer wrote it (Nikki, WR Berkley, 7 Oct).
  *
  * Document order is `ordinal`, then the order rows were written. A heading a person inserts

@@ -124,7 +124,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
 
   const load = rfpAssignments(db, rfp_id);
   // Audit A5-09: the bulk owner sheet groups questions by section, as the Answers list does.
-  // D-173: by the RFP's own headings once it has them.
+  // D-174: by the RFP's own headings once it has them.
   const outline = outlineFor(db, rfp_id);
   const sections = [
     ...db

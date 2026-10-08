@@ -388,7 +388,7 @@ export const requirements = sqliteTable(
     normalized_requirement: text().notNull(),
     category: text().notNull(),
     kind: text({ enum: ["question", "instruction", "boilerplate", "heading"] }).notNull().default("question"),
-    /** D-173: for kind "heading", its level in the RFP's outline, 1 to 3. Null on every other kind. */
+    /** D-174: for kind "heading", its level in the RFP's outline, 1 to 3. Null on every other kind. */
     heading_level: integer(),
     mandatory_level: text({ enum: E.MANDATORY_LEVEL }).notNull().default("unknown"),
     response_type: text({ enum: E.RESPONSE_TYPE }).notNull().default("narrative"),

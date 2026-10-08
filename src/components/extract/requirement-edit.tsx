@@ -25,7 +25,7 @@ const KIND_OPTIONS = [
   { value: "heading", label: "Heading" },
 ];
 const LEVEL_OPTIONS = MANDATORY_LEVEL.map((v) => ({ value: v, label: label(v) }));
-/** D-173: the outline levels, as Word names them. */
+/** D-174: the outline levels, as Word names them. */
 const HEADING_OPTIONS = ["1", "2", "3"].map((v) => ({ value: v, label: `Heading ${v}` }));
 
 /** Runs one act: toast on success, the refusal inline, a refresh so the table reads the record. */
@@ -58,13 +58,13 @@ export interface RequirementDraft {
 }
 
 const BLANK: RequirementDraft = { text: "", label: "", mandatory_level: "mandatory", kind: "question", heading_level: "1" };
-/** D-173: what "Add below" starts from, since a missing heading is the usual reason. */
+/** D-174: what "Add below" starts from, since a missing heading is the usual reason. */
 const BLANK_HEADING: RequirementDraft = { ...BLANK, kind: "heading" };
 
 /**
  * AE-2. Add the question extraction missed, or correct one it got wrong, in a small dialog.
  * With `requirementId` it edits that row; with `below`, it adds one just under that row
- * (D-173: a heading the extraction missed); with neither, it adds one at the end.
+ * (D-174: a heading the extraction missed); with neither, it adds one at the end.
  */
 export function RequirementDialog({ rfpId, save, requirementId, values, below }: { rfpId: string; save: Act; requirementId?: string; values?: RequirementDraft; below?: { id: string; name: string } }) {
   const editing = !!requirementId;
@@ -205,7 +205,7 @@ export function RemoveRequirement({ rfpId, requirementId, name, remove, onRemove
 }
 
 /**
- * D-173. One question the extraction split in two: the row below joins this one. The
+ * D-174. One question the extraction split in two: the row below joins this one. The
  * confirmation shows the words that move; the server refuses, in a sentence, when something
  * hangs off the row below.
  */
@@ -284,7 +284,7 @@ export function AddArtifact({ rfpId, add }: { rfpId: string; add: Act }) {
   );
 }
 
-/** "Mark as" choices: the kinds, with a heading at each of its three levels (D-173). */
+/** "Mark as" choices: the kinds, with a heading at each of its three levels (D-174). */
 const MARK_OPTIONS = [...KIND_OPTIONS.filter((o) => o.value !== "heading").map((o) => ({ ...o, level: "" })), ...HEADING_OPTIONS.map((o) => ({ value: "heading", label: o.label, level: o.value }))];
 
 /**

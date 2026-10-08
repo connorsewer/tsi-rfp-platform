@@ -45,7 +45,7 @@ export interface RequirementView {
   source_label: string | null;
   text: string;
   kind: string;
-  /** D-173: 1-3 on a heading, null on anything else. */
+  /** D-174: 1-3 on a heading, null on anything else. */
   heading_level: number | null;
   mandatory: string;
   response: string;
@@ -146,7 +146,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   const libraryByReq = new Map((read?.rows ?? []).map((r) => [r.requirement_id, r] as const));
   const coverageJob = latestStepJob(db, rfp_id, "coverage");
   const restored = restoreLabels(reqs.map((r) => r.source_label ?? ""));
-  // D-173: a heading carries no number of its own, so an inserted one doesn't repeat the row above's.
+  // D-174: a heading carries no number of its own, so an inserted one doesn't repeat the row above's.
   // A row a person adds below another shares its ordinal, so it reads "#69a" rather than a second "#69".
   const repeats = new Map<number, number>();
   const unlabeled = new Map(
@@ -199,7 +199,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   });
 
   // Design plan: labels in natural order, so 1.2 comes before 1.10. Extraction order breaks ties.
-  // D-173: once the RFP has headings, the list reads in the RFP's own order so each row sits under its heading.
+  // D-174: once the RFP has headings, the list reads in the RFP's own order so each row sits under its heading.
   if (!reqs.some(isHeading)) rows.sort((a, b) => NATURAL.compare(a.label, b.label));
 
   return {

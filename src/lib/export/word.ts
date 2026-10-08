@@ -54,13 +54,13 @@ const wordLevel = (level: number) => WORD_LEVELS[Math.min(Math.max(level, 1), 4)
 
 /**
  * A question's line. It always looks the same; its Word style is one level under the RFP
- * heading it sits under (D-173), Heading 2 when there is none, so the navigation pane and a
+ * heading it sits under (D-174), Heading 2 when there is none, so the navigation pane and a
  * table of contents nest it there.
  */
 export const heading = (t: string, level = 2) =>
   new Paragraph({ heading: wordLevel(level), spacing: { before: 360, after: 120 }, children: [text(t, { size: 24, bold: true, color: DARK })] });
 
-/** D-173: one of the RFP's own headings, carried into the response as Word's Heading 1, 2 or 3. */
+/** D-174: one of the RFP's own headings, carried into the response as Word's Heading 1, 2 or 3. */
 export const sectionHeading = (t: string, level: number) =>
   new Paragraph({
     heading: wordLevel(level),
@@ -164,7 +164,7 @@ export async function answersWorkingCopy(db: Db, rfp_id: string, opts: { require
 
   const body: Paragraph[] = [];
   const fix = labelFixer(db, rfp_id);
-  // D-173: the RFP's own headings go above the questions under them, each once.
+  // D-174: the RFP's own headings go above the questions under them, each once.
   const paths = headingPaths(inDocumentOrder(db, rfp_id));
   const written = new Set<string>();
   for (const q of questions) {

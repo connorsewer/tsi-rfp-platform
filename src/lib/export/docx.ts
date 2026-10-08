@@ -26,7 +26,7 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
   if (!rfp) throw new Error(`exportApprovedDocx: no RFP ${rfp_id}`);
 
   const approved = latestResponses(db, rfp_id, { approvedOnly: true });
-  // D-173: in the RFP's own order, so each answer can sit under the RFP's heading for it.
+  // D-174: in the RFP's own order, so each answer can sit under the RFP's heading for it.
   const ordered = inDocumentOrder(db, rfp_id);
   const paths = headingPaths(ordered);
   const rows = ordered

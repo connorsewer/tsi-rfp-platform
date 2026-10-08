@@ -167,7 +167,7 @@ export async function removeRequirementAction(rfp_id: string, formData: FormData
   return result;
 }
 
-/** D-173: one question the extraction split in two, joined back into the row above. */
+/** D-174: one question the extraction split in two, joined back into the row above. */
 export async function joinWithNextAction(rfp_id: string, formData: FormData): Promise<GateActionResult> {
   const result = joinWithNext(getDb(), { rfp_id, requirement_id: String(formData.get("requirement_id") ?? ""), next_id: String(formData.get("next_id") ?? ""), actor_id: await acting() });
   if (result.ok) refreshQuestions(rfp_id);

@@ -155,7 +155,7 @@ export const DecomposedRequirementSchema = z.object({
   normalized_requirement: z.string().min(1),
   /** e.g. security, compliance, experience, pricing, implementation, reporting, legal, instructions. */
   category: z.string(),
-  /** question = needs an answer; instruction = how to respond; boilerplate = no action; heading = a section title in the RFP's outline (D-173). */
+  /** question = needs an answer; instruction = how to respond; boilerplate = no action; heading = a section title in the RFP's outline (D-174). */
   kind: z.enum(["question", "instruction", "boilerplate", "heading"]),
   /** For kind heading: 1 for a top-level section, 2 under it, 3 under that. Null for every other kind. */
   heading_level: z.number().int().min(1).max(3).nullable(),

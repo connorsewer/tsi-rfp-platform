@@ -107,7 +107,7 @@ export async function decomposeRequirements(
       const listed = listItemKeys(window.untrusted.text);
       for (const req of run.output.result.requirements) {
         // A short list item ("Migration approach") is a requirement, not a stray header.
-        // D-173: a section heading is short by nature, so only the page furniture test applies to it.
+        // D-174: a section heading is short by nature, so only the page furniture test applies to it.
         const noise = req.kind === "heading" ? isPageFurniture(req.requirement_text) : isNoise(req.requirement_text) && !listed.has(sameKey(withoutLabel(req.requirement_text, req.source_label)));
         if (noise) {
           noise_dropped++;

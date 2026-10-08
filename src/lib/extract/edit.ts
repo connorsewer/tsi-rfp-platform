@@ -40,7 +40,7 @@ export interface RequirementInput {
   label?: string | null;
   mandatory_level: string;
   kind: string;
-  /** D-173: "1", "2" or "3" when kind is heading; ignored otherwise. */
+  /** D-174: "1", "2" or "3" when kind is heading; ignored otherwise. */
   heading_level?: string | number | null;
 }
 
@@ -73,7 +73,7 @@ function requirementFor(db: Db, rfp_id: string, requirement_id: string) {
 }
 
 /**
- * A row a person adds. At the end, or with `after`, just below that row (D-173: a heading the
+ * A row a person adds. At the end, or with `after`, just below that row (D-174: a heading the
  * extraction missed, between #69 and #70). An inserted row shares the ordinal of the row above
  * it and reads after it, so no other row's number changes.
  */
@@ -258,7 +258,7 @@ export function removeRequirement(db: Db, input: { rfp_id: string; requirement_i
 }
 
 /**
- * D-173. One question the extraction split in two (WR Berkley #63 and #64): the row below's
+ * D-174. One question the extraction split in two (WR Berkley #63 and #64): the row below's
  * words go on the end of this one and that row is removed, as Edit then Remove would do, under
  * one correlation id. `next_id` is the row the person sees below, so the join is exactly what
  * they confirmed. Refused for a heading, or when a draft, an expert question or a gate hangs
