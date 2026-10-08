@@ -11,6 +11,7 @@ import { isJobLive, withExpiry } from "@/lib/extract/jobs";
 import { count } from "@/lib/format/count";
 import { COMPANY, TSI_COMPANIES } from "@/lib/rfp/entity";
 import { isClosed } from "@/lib/rfp/lifecycle";
+import { chargedToStarter } from "@/lib/domain/charge";
 import { labelFixer } from "@/lib/rfp/source-label";
 
 /**
@@ -120,7 +121,7 @@ export function startConsistency(db: Db, gateway: AiGateway, input: { rfp_id: st
   if (plan.running) return { ok: false, message: "The answers are already being read." };
   if (plan.editable < 2) return { ok: false, message: "It needs at least two drafted answers without a change waiting." };
   const batch_id = `consistency-${input.rfp_id}-${Date.now()}`;
-  enqueue(db, { kind: CONSISTENCY_KIND, rfp_id: input.rfp_id, correlation_id: batch_id, progress_message: `Reading ${count(plan.editable, "answer")} together`, payload: { actor_id: input.actor_id } }, { gateway });
+  enqueue(db, { kind: CONSISTENCY_KIND, rfp_id: input.rfp_id, correlation_id: batch_id, progress_message: `Reading ${count(plan.editable, "answer")} together`, payload: { actor_id: input.actor_id, ...chargedToStarter(input.actor_id) } }, { gateway });
   return { ok: true, message: "Reading the answers together. Any edits wait for you to review." };
 }
 

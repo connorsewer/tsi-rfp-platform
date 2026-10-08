@@ -1,13 +1,17 @@
-import { and, eq, gte, like, or, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { agent_keys, ai_runs, workflow_events } from "@/lib/domain/schema";
 
 /**
- * An agent's own daily cap, on top of the site's provider ceiling (spend.ts in the gateway).
- * Every model call an agent causes carries a correlation id starting `agent.<name>:`, so its
- * spend is the sum of those runs since midnight UTC.
+ * An agent's own daily cap, on top of the site's limits (spend.ts in the gateway). Every model
+ * call an agent causes is charged to `agent.<name>` (D-182: `ai_runs.spend_owner`), so its spend
+ * is the sum of its runs since midnight UTC. Its correlation ids still start `agent.<name>:`, for
+ * the record, but nothing counts by them.
  */
 export const correlationPrefix = (name: string) => `agent.${name}:`;
+
+/** Who an agent's model calls are charged to. */
+export const agentOwner = (name: string) => `agent.${name}`;
 
 /**
  * D-113. Every name a key has gone by, its current one first. A renamed key keeps its day's
@@ -31,7 +35,7 @@ export function agentSpendToday(db: Db, name: string, now = new Date()): number 
   const row = db
     .select({ usd: sql<number>`coalesce(sum(${ai_runs.cost_usd}), 0)` })
     .from(ai_runs)
-    .where(and(or(...names.map((n) => like(ai_runs.correlation_id, `${correlationPrefix(n)}%`))), gte(ai_runs.generated_at, midnight)))
+    .where(and(inArray(ai_runs.spend_owner, names.map(agentOwner)), gte(ai_runs.generated_at, midnight)))
     .get();
   return Number(row?.usd ?? 0);
 }

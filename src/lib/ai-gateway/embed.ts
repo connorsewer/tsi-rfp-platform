@@ -6,12 +6,13 @@ import { getDb } from "@/lib/domain/db";
 import { EMBEDDING, MAX_EMBED_CHARS, type EmbedContext, type Embedder } from "./embedding-model";
 import { ai_runs } from "@/lib/domain/schema";
 import { ProviderNotConfiguredError } from "./providers";
-import { ensureSpendAllowed, estimateInputTokens } from "./spend";
+import { chargeOf, ensureSpendAllowed, estimateInputTokens } from "./spend";
 import { callLimits } from "./gateway";
 
 /**
- * D-083. Meaning vectors through the Vercel AI SDK (`embedMany`), with the same spend ceiling and
- * `ai_runs` row as every other call (kind `embed`, task AI-TASK-014). OpenAI is the only provider
+ * D-083. Meaning vectors through the Vercel AI SDK (`embedMany`), with the same spend check and
+ * `ai_runs` row as every other call (kind `embed`, task AI-TASK-014): an embedding call has no
+ * steps, so it calls the check itself before each batch (D-182). OpenAI is the only provider
  * with an embedding model here (Anthropic has none), so embeddings stay on OpenAI whatever the
  * drafting tiers use. Every vector records its model and size, so a change of model means a
  * re-embed, never a mix. Text sent is library text drafting already sends to the same provider.
@@ -30,11 +31,12 @@ export async function embedTexts(texts: string[], ctx: EmbedContext, db: Db = ge
   if (!apiKey) throw new ProviderNotConfiguredError("openai", "OPENAI_API_KEY");
   const model = createOpenAI({ apiKey }).embedding(EMBEDDING.model_id);
   const out: Float32Array[] = [];
+  const charge = chargeOf({});
   for (let i = 0; i < texts.length; i += BATCH) {
     const values = texts.slice(i, i + BATCH).map((t) => t.slice(0, MAX_EMBED_CHARS) || " ");
     const promptHash = sha256(values.join("\u0000"));
     const estimate = (estimateInputTokens(values.join(" ")) / 1_000_000) * EMBEDDING.input_per_million_usd;
-    const base = { rfp_id: ctx.rfp_id, correlation_id: ctx.correlation_id, task_id: "AI-TASK-014", task_version: "1.0.0", kind: "embed" as const, model_id: EMBEDDING.model_id, prompt_hash: promptHash, schema_version: `dims-${EMBEDDING.dimensions}` };
+    const base = { rfp_id: ctx.rfp_id, correlation_id: ctx.correlation_id, task_id: "AI-TASK-014", task_version: "1.0.0", kind: "embed" as const, model_id: EMBEDDING.model_id, prompt_hash: promptHash, schema_version: `dims-${EMBEDDING.dimensions}`, ...charge };
     await ensureSpendAllowed(EMBEDDING.provider, estimate, base, db);
     const t0 = performance.now();
     let status: "ok" | "error" = "ok";

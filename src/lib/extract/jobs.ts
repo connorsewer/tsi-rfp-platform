@@ -29,7 +29,7 @@ export const isJobLive = (job: JobRow | undefined): boolean => job?.status === "
  * Opens a running row for work the caller runs itself or hands to `runDetached`. The app's own
  * background runs go through `enqueue` (src/lib/chain/queue.ts) instead.
  */
-export function startJob(db: Db, values: { kind: string; rfp_id: string | null; correlation_id: string; progress_message: string }): JobRow {
+export function startJob(db: Db, values: { kind: string; rfp_id: string | null; correlation_id: string; progress_message: string; payload?: Record<string, unknown> }): JobRow {
   const at = new Date().toISOString();
   return db
     .insert(jobs)

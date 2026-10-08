@@ -21,6 +21,7 @@ import { applyDraftingNotes, setDraftingNotes } from "@/lib/draft/notes";
 import { startConsistency } from "@/lib/draft/consistency";
 import { decideProposed } from "@/lib/changes/proposed";
 import { currentResponse } from "@/lib/domain/latest-version";
+import { chargedToStarter } from "@/lib/domain/charge";
 
 export interface DraftActionResult {
   ok: boolean;
@@ -66,7 +67,8 @@ export async function draftRemainingAnswers(rfp_id: string): Promise<DraftAction
     if (count === 0) return { ok: false, message: "Every question the library can answer has a draft." };
 
     const correlation_id = `draft-all-${rfp_id}-${Date.now()}`;
-    enqueueDrafting(db, gateway, rfp_id, correlation_id, `${count} to draft`);
+    // D-182: Draft all is charged to the person who pressed it.
+    enqueueDrafting(db, gateway, rfp_id, correlation_id, `${count} to draft`, chargedToStarter(gate.me.actorId));
     return { ok: true, message: `Drafting ${count} in the background. This page updates as each one lands, and Stop ends the run after the current draft.` };
   } catch (err) {
     return { ok: false, message: plainError(err) };

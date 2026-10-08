@@ -218,6 +218,13 @@
       "when": 1791489029302,
       "tag": "0030_proposal_provenance",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "6",
+      "when": 1791494519632,
+      "tag": "0031_spend_owner",
+      "breakpoints": true
     }
   ]
 }

@@ -15,6 +15,9 @@ export function plainError(err: unknown, service = "The AI service"): string {
   const log = () => console.error("[ai]", err);
   if (err instanceof SpendCeilingError) {
     log();
+    // D-182: whose limit it was decides what the person can do about it.
+    if (err.scope === "person") return "You've used this week's AI allowance, so nothing was run. It starts again on Monday, or a super admin can raise it on Policy. You can still write this yourself.";
+    if (err.scope === "people") return "This week's AI spend for work people start has reached its share of the site's limit, so nothing was run. The app's own work goes on. It starts again on Monday, or an admin can raise it in Settings. You can still write this yourself.";
     return "This week's AI spend limit for this site has been reached, so nothing was run. It starts again on Monday, or an admin can raise it in Settings. You can still write this yourself.";
   }
   if (err instanceof JudgeCallLimitError) {

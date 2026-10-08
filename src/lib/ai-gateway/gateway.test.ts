@@ -11,14 +11,36 @@ import { actualCostUsd } from "./spend";
 import { metadataExtractorTask } from "./tasks/metadata-extractor";
 import { TASK_SCHEMA_VERSION } from "./task-schemas";
 
-vi.mock("./providers", () => ({
-  resolveModel: vi.fn(() => ({ modelId: "mock-model" })),
-}));
+// The provider's model. Its doGenerate is the call that would leave the building.
+const providerCalls = vi.fn();
+vi.mock("./providers", async () => {
+  const { MockLanguageModelV4 } = await import("ai/test");
+  return {
+    resolveModel: vi.fn(
+      () =>
+        new MockLanguageModelV4({
+          modelId: "mock-model",
+          doGenerate: async () => {
+            providerCalls();
+            return { content: [], finishReason: { unified: "stop", raw: undefined }, usage: { inputTokens: { total: 0, noCache: 0, cacheRead: 0, cacheWrite: 0 }, outputTokens: { total: 0, text: 0, reasoning: 0 } }, warnings: [] };
+          },
+        }),
+    ),
+  };
+});
 
+// The canned answer stands in for the model's; like the real generateObject, each attempt still goes
+// through the model first, so the spend check (model middleware, D-182) runs where it does in production.
 const generateObjectMock = vi.fn();
 vi.mock("ai", async (importOriginal) => {
   const actual = await importOriginal<typeof import("ai")>();
-  return { ...actual, generateObject: (...args: unknown[]) => generateObjectMock(...args) };
+  return {
+    ...actual,
+    generateObject: async (args: { model: { doGenerate: (o: unknown) => Promise<unknown> } }) => {
+      await args.model.doGenerate({ prompt: [] });
+      return generateObjectMock(args);
+    },
+  };
 });
 
 let db: Db;
@@ -26,6 +48,7 @@ let db: Db;
 beforeEach(() => {
   db = openDb(":memory:");
   generateObjectMock.mockReset();
+  providerCalls.mockReset();
   delete process.env.ANTHROPIC_SPEND_CEILING_USD;
   // The cloud environment sets these; the tests run against the default provider and its ceiling.
   vi.stubEnv("AI_DEFAULT_PROVIDER", undefined);
@@ -44,6 +67,7 @@ describe("gateway.generate", () => {
 
     await expect(generate(metadataExtractorTask, input, { rfp_id: null, correlation_id: "c1" }, db)).rejects.toBeInstanceOf(SpendCeilingError);
 
+    expect(providerCalls).not.toHaveBeenCalled();
     expect(generateObjectMock).not.toHaveBeenCalled();
     const rows = db.select().from(ai_runs).all();
     expect(rows).toHaveLength(1);

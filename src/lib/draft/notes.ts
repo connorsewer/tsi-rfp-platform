@@ -11,6 +11,7 @@ import { count } from "@/lib/format/count";
 import { draftResponse } from "./draft";
 import { NOTE_CHARS, type RevisionNote } from "./revise";
 import { recordEvent } from "@/lib/domain/events";
+import { chargedToStarter } from "@/lib/domain/charge";
 
 /**
  * D-178 (Nikki, 8 Oct). Drafting notes: one place to say how every answer on an RFP should read.
@@ -86,7 +87,7 @@ export function applyDraftingNotes(db: Db, gateway: AiGateway, input: { rfp_id: 
   const batch_id = `notes-${input.rfp_id}-${Date.now()}`;
   enqueue(
     db,
-    { kind: NOTES_KIND, rfp_id: input.rfp_id, correlation_id: batch_id, progress_message: `Applying the drafting notes to ${count(plan.targets.length, "answer")}`, payload: { actor_id: input.actor_id, only: plan.targets } },
+    { kind: NOTES_KIND, rfp_id: input.rfp_id, correlation_id: batch_id, progress_message: `Applying the drafting notes to ${count(plan.targets.length, "answer")}`, payload: { actor_id: input.actor_id, only: plan.targets, ...chargedToStarter(input.actor_id) } },
     { gateway },
   );
   return { ok: true, message: `Applying the notes to ${count(plan.targets.length, "drafted answer")}. Each change waits for you to review.` };

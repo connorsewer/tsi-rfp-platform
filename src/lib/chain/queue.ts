@@ -1,6 +1,7 @@
 import { and, asc, eq, gte, inArray, isNull, lt, lte, or, sql } from "drizzle-orm";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { plainError } from "@/lib/ai-gateway/plain-error";
+import { chargeOfPayload, chargeTo } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
 import { jobs } from "@/lib/domain/schema";
 import { failJobIfOpen, type JobRow } from "@/lib/extract/jobs";
@@ -213,7 +214,10 @@ function safeTick(w: Worker): void {
 }
 
 function launch(w: Worker, job_id: string, work: () => Promise<unknown>): void {
-  const done = (async () => {
+  // D-182: a run is charged to whoever its row names, else the system, never to whatever act
+  // happened to start the worker's tick.
+  const charge = chargeOfPayload(get(w.db, job_id)?.payload);
+  const done = chargeTo(charge, async () => {
     let failure: string | null = null;
     try {
       await work();
@@ -225,7 +229,7 @@ function launch(w: Worker, job_id: string, work: () => Promise<unknown>): void {
     } catch (err) {
       console.error("[queue]", job_id, err);
     }
-  })().finally(() => {
+  }).finally(() => {
     w.active.delete(job_id);
     // The next queued run starts as soon as there's room.
     setImmediate(() => safeTick(w));

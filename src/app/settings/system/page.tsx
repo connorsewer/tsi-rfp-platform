@@ -14,6 +14,7 @@ import { SettingsGroup } from "@/components/tsi/settings-group";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow, TableRowHead } from "@/components/ui/table";
 import { policy } from "@/config/policy";
 import { MODEL_CATALOG, defaultModelFor, getTiers } from "@/lib/ai-gateway/settings";
+import { systemReserve } from "@/lib/ai-gateway/spend";
 import { judgeAdapter } from "@/lib/ai-gateway/judge";
 import { getDb } from "@/lib/domain/db";
 import { AI_PROVIDER, MODEL_TIER, type AiProvider, type ModelTier } from "@/lib/domain/enums";
@@ -129,7 +130,7 @@ export default async function SystemSettingsPage() {
     accuracy: cases.left > 0,
     email: email.on && (!email.owner || !email.owner.email || mailState === "not_set_up"),
     backups: bucketSet && backingUp && !!backup.check && !backup.check.ok,
-    spend: view.spend.some((s) => s.reached) || view.jev.calls >= view.jev.limit,
+    spend: view.spend.some((s) => s.reached) || view.by_owner.some((o) => o.reached) || view.jev.calls >= view.jev.limit,
   };
   const roster = isSuperAdmin ? db.select({ id: people.person_id, name: people.name }).from(people).orderBy(people.name).all() : [];
 
@@ -404,7 +405,7 @@ export default async function SystemSettingsPage() {
           open={needs.spend}
           description={
             <>
-              The gateway refuses a call that would cross a ceiling. Each ceiling is a weekly allowance{view.window_start ? `, counted since ${monthDay(view.window_start)}` : ""}; it starts again on Monday. Ceilings and the Jev limit are set on{" "}
+              The gateway refuses a call that would cross a ceiling. Each ceiling is a weekly allowance{view.window_start ? `, counted since ${monthDay(view.window_start)}` : ""}; it starts again on Monday. Work people start stops at {pct(1 - systemReserve())} of a ceiling and at each person&rsquo;s own allowance, so the app&rsquo;s own work keeps the rest. Ceilings, allowances and the Jev limit are set on{" "}
               <Link href="/policy#spend.ceilings_usd" className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
                 Policy
               </Link>
@@ -437,7 +438,15 @@ export default async function SystemSettingsPage() {
                   </TableRowHead>
                   <TableCell>
                     {s.ceiling_usd > 0 ? (
-                      <Meter value={s.spent_usd} max={s.ceiling_usd} label={`${label(s.provider)} spend against its ceiling`} valueText={`${usd(s.spent_usd)} of ${usd(s.ceiling_usd)}`} />
+                      <>
+                        <Meter value={s.spent_usd} max={s.ceiling_usd} label={`${label(s.provider)} spend against its ceiling`} valueText={`${usd(s.spent_usd)} of ${usd(s.ceiling_usd)}`} />
+                        {s.people_usd > 0 && (
+                          <p className="mt-1.5 text-meta text-muted-foreground">
+                            Work people started: {usd(s.people_usd)} of {usd(s.people_limit_usd)}
+                            {s.people_usd >= s.people_limit_usd ? ", so only the app’s own work runs now" : ""}.
+                          </p>
+                        )}
+                      </>
                     ) : (
                       <span className="text-muted-foreground">
                         {usd(s.spent_usd)} · no ceiling, so calls are off
@@ -502,6 +511,49 @@ export default async function SystemSettingsPage() {
           {view.spend.some((s) => s.reached) && (
             <p className="text-meta text-muted-foreground">A provider at its ceiling refuses new calls until its ceiling is raised.</p>
           )}
+
+          <SectionHeading as="h3" title="This week by person" className="mt-2" />
+          <Table aria-label="This week's spend by person">
+            <TableHeader>
+              <TableRow>
+                <TableHead>Person</TableHead>
+                <TableHead>Spent of allowance</TableHead>
+                <TableHead hide="xl" numeric>
+                  Left
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {view.by_owner.map((o) => (
+                <TableRow key={o.owner}>
+                  <TableRowHead>
+                    {o.name}
+                    {o.kind === "agent" && <span className="ml-1.5 text-meta text-muted-foreground">agent, capped by the day</span>}
+                    {o.role === "viewer" && <span className="ml-1.5 text-meta text-muted-foreground">viewer, reads with Ask</span>}
+                  </TableRowHead>
+                  <TableCell>
+                    {o.allowance_usd !== null && o.allowance_usd > 0 ? (
+                      <Meter value={o.usd} max={o.allowance_usd} label={`${o.name}'s spend this week against their allowance`} valueText={`${usd(o.usd)} of ${usd(o.allowance_usd)}`} />
+                    ) : (
+                      <span className={o.usd > 0 ? undefined : "text-muted-foreground"}>{usd(o.usd)}</span>
+                    )}
+                  </TableCell>
+                  <TableCell hide="xl" numeric>
+                    {o.reached ? (
+                      <span className="inline-flex items-center gap-1.5 text-meta font-semibold text-attention">
+                        <Gauge aria-hidden className="size-3.5" />
+                        Allowance used
+                      </span>
+                    ) : o.allowance_usd === null ? (
+                      <span className="text-muted-foreground">–</span>
+                    ) : (
+                      usd(Math.max(0, o.allowance_usd - o.usd))
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
 
           <SectionHeading as="h3" title="By RFP" meta={view.by_rfp.length > 0 ? view.by_rfp.length : undefined} className="mt-2" />
           {view.by_rfp.length === 0 ? (
