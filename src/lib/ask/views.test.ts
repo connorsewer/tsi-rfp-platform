@@ -3,6 +3,7 @@ import { join, relative, sep } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { Principal } from "@/lib/actions/principal";
 import { openDb } from "@/lib/domain/db";
+import { recordEvent } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
 import { sourcesIn } from "./untrusted";
 import { defineView, matchRoute } from "./view";
@@ -47,13 +48,11 @@ const NOT_YET = [
   "/rfps/[rfp_id]/export",
   "/rfps/[rfp_id]/export/changes/[import_id]",
   "/rfps/[rfp_id]/extraction",
-  "/rfps/[rfp_id]/package",
   "/rfps/[rfp_id]/qa",
   "/rfps/[rfp_id]/requirements",
   "/rfps/[rfp_id]/review",
   "/rfps/[rfp_id]/review/approve",
   "/rfps/[rfp_id]/review/final-qa",
-  "/rfps/[rfp_id]/submission",
   "/rfps/[rfp_id]/submission/debrief",
   "/rfps/[rfp_id]/timeline",
   "/settings",
@@ -183,5 +182,46 @@ describe("the decision's view", () => {
     if (!read.ok) throw new Error(read.message);
     expect(read.data).toMatchObject({ open: { decide: false, assign_tier: true }, decisions: [{ decision: "pursue", by: "Nikki Parker", rationale: "Strong fit.", over_suggestion: null }] });
     expect(await readView(db, nikki, "/rfps/nope/decision")).toMatchObject({ ok: false });
+  });
+});
+
+describe("the package's view", () => {
+  it("shows the files and what may be missing, with the buyer's file names and the reader's notes marked", async () => {
+    const db = openDb(":memory:");
+    const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Harbor County", issuer_name: "Harbor County", lifecycle_state: "package_ready" }).returning().get();
+    db.insert(S.package_items)
+      .values({ rfp_id: rfp.rfp_id, source_type: "portal_download", original_filename: "RFP 2026-14.pdf", normalized_display_name: "RFP 2026-14", captured_by: "nikki.parker", storage_reference: "x/rfp.pdf", document_type: "rfp_main", page_count: 42 })
+      .run();
+    recordEvent(db, { correlation_id: "inv", rfp_id: rfp.rfp_id, event_type: "package.inventory_recorded", actor_type: "system", actor_id: "ingest.runInventory", metadata: { suspected_missing: ["Pricing form", "Appendix K insurance certificate"] } });
+
+    const read = await readView(db, nikki, `/rfps/${rfp.rfp_id}/package`);
+    if (!read.ok) throw new Error(read.message);
+    const data = read.data as { attested: unknown; files: Array<{ name: { text: string }; pages: number }>; suspected_missing: unknown[] };
+    expect(read.title).toBe("Files and checks");
+    expect(data.attested).toBeNull();
+    expect(data.files).toMatchObject([{ name: { untrusted: true, source: "buyer_file", text: "RFP 2026-14.pdf" }, type: "rfp_main", pages: 42 }]);
+    // The usual kinds read in fixed words; anything else keeps the reader's note, marked.
+    expect(data.suspected_missing).toEqual(["No pricing form came with the RFP.", expect.objectContaining({ untrusted: true, text: "Appendix K insurance certificate" })]);
+    expect(await readView(db, nikki, "/rfps/nope/package")).toMatchObject({ ok: false, code: "invalid_input" });
+  });
+});
+
+describe("the submission's view", () => {
+  it("shows readiness, the matrix with the buyer's wording marked, and the next act", async () => {
+    const db = openDb(":memory:");
+    const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Harbor County", issuer_name: "Harbor County", lifecycle_state: "drafting" }).returning().get();
+    db.insert(S.requirements)
+      .values({ rfp_id: rfp.rfp_id, ordinal: 1, source_label: "4.1", requirement_text: "Submit one signed original by courier.", normalized_requirement: "4.1", category: "general", mandatory_level: "mandatory", kind: "instruction" })
+      .run();
+
+    const read = await readView(db, nikki, `/rfps/${rfp.rfp_id}/submission`);
+    if (!read.ok) throw new Error(read.message);
+    const data = read.data as { readiness: { checks: Array<{ key: string; status: string }> }; compliance_matrix: { rows: unknown[] }; authorization: unknown; next: string };
+    expect(read.title).toBe("Checklist");
+    expect(data.authorization).toBeNull();
+    expect(data.readiness.checks.find((c) => c.key === "questions_approved")).toMatchObject({ status: "not_met", blocking: true });
+    expect(data.compliance_matrix.rows).toMatchObject([{ ref: "4.1", requirement: { untrusted: true, source: "buyer_file", text: "Submit one signed original by courier." }, type: "Instruction" }]);
+    expect(data.next).toBe("clear_blocking");
+    expect(await readView(db, nikki, "/rfps/nope/submission")).toMatchObject({ ok: false, code: "invalid_input" });
   });
 });

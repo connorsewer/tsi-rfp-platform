@@ -1,4 +1,3 @@
-import { eq } from "drizzle-orm";
 import Link from "next/link";
 import { Check, Circle, Minus } from "lucide-react";
 import { notFound } from "next/navigation";
@@ -14,19 +13,14 @@ import { RailBlock, StageColumns } from "@/components/rfp/stage-columns";
 import { SectionKeys } from "@/components/tsi/section-keys";
 import { getDb } from "@/lib/domain/db";
 import * as E from "@/lib/domain/enums";
-import { people, rfp_opportunities } from "@/lib/domain/schema";
-import { finalQaStatus } from "@/lib/export/final-qa";
-import { complianceMatrix } from "@/lib/export/compliance-matrix";
-import { placementState } from "@/lib/export/compliance-suggest";
 import { ComplianceMatrix } from "@/components/submission/compliance-matrix";
 import { lastEvent } from "@/lib/export/paths";
+import { submissionPage } from "@/lib/export/submission-page";
 import { cn } from "@/lib/utils";
-import { latestAuthorization, latestOutcome, latestReceipt, packageChecksum, submissionChecklist } from "@/lib/export/submission";
 import { actorName } from "@/lib/shell/people";
 import { me as signedIn } from "@/lib/shell/me";
 import { confirmChecks, setMethodAction } from "../package/actions";
 import { StageChecks } from "@/components/package/stage-checks";
-import { stageCard } from "@/lib/ingest/stage-checks";
 import { confirmInstructionAction, suggestPlacementsAction, submitAuthorization, submitNoArtifacts, submitReceipt } from "./actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
@@ -70,49 +64,31 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
   const signed = await signedIn();
   const { rfp_id } = await params;
   const db = getDb();
-  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
-  if (!rfp) notFound();
-
-  const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const page = submissionPage(db, rfp_id);
+  if (!page) notFound();
+  const { rfp, roster, checklist, matrix, placements, qa, submitCard, unmet, authorization, receipt, outcome, checksum, files, counted, met } = page;
   const who = (id: string | null | undefined) => actorName(id, roster);
   const me = who(signed.actorId);
 
-  const checklist = submissionChecklist(db, rfp_id);
-  const matrix = complianceMatrix(db, rfp_id);
-  const placements = placementState(db, rfp_id);
-  const qa = finalQaStatus(db, rfp_id);
-  // D-151: each stage's portal checks sit where its act is; the Submit ones under Readiness.
-  const submitCard = stageCard(db, rfp_id, "submit");
   const finalQaHref = `/rfps/${rfp_id}/review/final-qa`;
   const debriefHref = `/rfps/${rfp_id}/submission/debrief`;
-  const unmet = checklist.filter((i) => i.blocking && !i.ok);
-  const authorization = latestAuthorization(db, rfp_id);
-  const receipt = latestReceipt(db, rfp_id);
-  const outcome = latestOutcome(db, rfp_id);
-  const { checksum, files } = packageChecksum(db, rfp_id);
   const ev = (type: E.WorkflowEventType) => {
     const e = lastEvent(db, rfp_id, type);
     return e ? `event:${e.sequence}` : undefined;
   };
   const fileNames = files.map((f) => f.split("/").pop()!);
 
-  // Audit 2 RF-13: a check with nothing to check yet reads "Not yet" and stays out of the count.
-  const counted = checklist.filter((i) => !i.vacuous);
-  const met = counted.filter((i) => i.ok).length;
-  const next: { label: string; href: string } | null =
-    qa.state === "ready"
-      ? { label: "Start final QA", href: finalQaHref }
-      : qa.state === "in_qa"
-        ? { label: "Sign off final QA", href: finalQaHref }
-        : !authorization && unmet.length > 0
-          ? { label: `Clear ${unmet.length} blocking ${unmet.length === 1 ? "item" : "items"}`, href: "#s-ready" }
-          : !authorization
-          ? { label: "Authorize the submission", href: "#s-authorize" }
-          : !receipt
-            ? { label: "Record receipt", href: "#s-receipt" }
-            : !outcome
-              ? { label: "Record outcome", href: debriefHref }
-              : null;
+  const next: { label: string; href: string } | null = !page.next
+    ? null
+    : {
+        start_final_qa: { label: "Start final QA", href: finalQaHref },
+        sign_off_final_qa: { label: "Sign off final QA", href: finalQaHref },
+        clear_blocking: { label: `Clear ${unmet.length} blocking ${unmet.length === 1 ? "item" : "items"}`, href: "#s-ready" },
+        authorize: { label: "Authorize the submission", href: "#s-authorize" },
+        record_receipt: { label: "Record receipt", href: "#s-receipt" },
+        record_outcome: { label: "Record outcome", href: debriefHref },
+      }[page.next];
+
   const records: Array<[string, string | null]> = [
     ["Final QA", qa.state === "signed_off" ? `Signed off by ${who(qa.signed_off_by)}` : qa.state === "in_qa" ? "In final QA" : null],
     ["Authorized", authorization ? `${who(authorization.authorized_by)}, ${formatDateTime(authorization.authorized_at)}` : null],

@@ -1,0 +1,48 @@
+import type { ChecklistItem } from "@/lib/export/submission";
+import { submissionPage } from "@/lib/export/submission-page";
+import { actorName } from "@/lib/shell/people";
+import { outside } from "../untrusted";
+import { defineView } from "../view";
+
+/** Readiness lines that name the buyer's forms and files. */
+const NAMES_BUYER_FILES = new Set(["required_artifacts", "pricing_form", "signed_forms"]);
+
+/** Submit › Checklist: readiness, the compliance matrix, the authorization and the receipt. This app never submits. */
+export const submissionView = defineView({
+  route: "/rfps/[rfp_id]/submission",
+  title: "Checklist",
+  read: ({ db, params }) => {
+    const p = submissionPage(db, params.rfp_id);
+    if (!p) return null;
+    const name = (id: string | null | undefined) => (id ? actorName(id, p.roster) : null);
+    const check = (i: ChecklistItem) => ({
+      key: i.key,
+      label: i.label,
+      // Audit 2 RF-13: met only because there is nothing to check yet reads "not yet".
+      status: i.vacuous ? "not_yet" : i.ok ? "met" : i.unchecked ? "not_checked" : "not_met",
+      blocking: i.blocking,
+      detail: NAMES_BUYER_FILES.has(i.key) ? outside("buyer_file", i.detail) : i.detail,
+      confirmed: i.confirmed ? { by: name(i.confirmed.by), at: i.confirmed.at, note: i.confirmed.note } : null,
+    });
+    const { qa, authorization: a, receipt: r, outcome } = p;
+    return {
+      readiness: { met: p.met, of: p.counted.length, blocking_unmet: p.unmet.length, checks: p.checklist.map(check) },
+      compliance_matrix: {
+        met: p.matrix.met,
+        rows: p.matrix.rows.map((m) => ({ id: m.id, ref: m.ref, requirement: outside("buyer_file", m.requirement), type: m.type, where: m.where, limit: m.limit, state: m.state, note: m.note })),
+        placements_suggested: Object.values(p.placements.suggested).map((s) => ({ requirement_id: s.requirement_id, where: s.where, probability: s.probability ?? null })),
+        placements_running: p.placements.running,
+      },
+      final_qa: { state: qa.state, signed_off_by: qa.state === "signed_off" ? name(qa.signed_off_by) : null, signed_off_at: qa.state === "signed_off" ? qa.signed_off_at : null },
+      authorization: a
+        ? { by: name(a.authorized_by), at: a.authorized_at, method: a.submission_method, package_version: a.package_version, checksum: a.package_checksum, conditions: a.conditions }
+        : null,
+      receipt: r
+        ? { by: name(r.submitted_by), at: r.submitted_at, method: r.submission_method, confirmation: r.confirmation_type, confirmation_id: r.confirmation_identifier, delivery: r.delivery_status, evidence: r.evidence_references }
+        : null,
+      outcome: outcome ? outcome.final_outcome : null,
+      exported_files: p.files.map((f) => f.split("/").pop()!),
+      next: p.next,
+    };
+  },
+});

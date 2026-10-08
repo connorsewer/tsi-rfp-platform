@@ -1,0 +1,52 @@
+import { eq } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import { people, rfp_opportunities } from "@/lib/domain/schema";
+import { complianceMatrix } from "@/lib/export/compliance-matrix";
+import { placementState } from "@/lib/export/compliance-suggest";
+import { finalQaStatus } from "@/lib/export/final-qa";
+import { latestAuthorization, latestOutcome, latestReceipt, packageChecksum, submissionChecklist } from "@/lib/export/submission";
+import { stageCard } from "@/lib/ingest/stage-checks";
+
+/** The next act around submission, in order; null once the outcome is on the record. */
+export type SubmissionNext = "start_final_qa" | "sign_off_final_qa" | "clear_blocking" | "authorize" | "record_receipt" | "record_outcome";
+
+/**
+ * What Submit › Checklist shows (WO-ask step 0b item 6): the page renders it, and Ask reads it
+ * through the submission's view. Null when the RFP doesn't exist.
+ */
+export function submissionPage(db: Db, rfp_id: string) {
+  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  if (!rfp) return null;
+  const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const checklist = submissionChecklist(db, rfp_id);
+  const matrix = complianceMatrix(db, rfp_id);
+  const placements = placementState(db, rfp_id);
+  const qa = finalQaStatus(db, rfp_id);
+  // D-151: each stage's portal checks sit where its act is; the Submit ones under Readiness.
+  const submitCard = stageCard(db, rfp_id, "submit");
+  const unmet = checklist.filter((i) => i.blocking && !i.ok);
+  const authorization = latestAuthorization(db, rfp_id);
+  const receipt = latestReceipt(db, rfp_id);
+  const outcome = latestOutcome(db, rfp_id);
+  const { checksum, files } = packageChecksum(db, rfp_id);
+  // Audit 2 RF-13: a check with nothing to check yet reads "Not yet" and stays out of the count.
+  const counted = checklist.filter((i) => !i.vacuous);
+  const met = counted.filter((i) => i.ok).length;
+  const next: SubmissionNext | null =
+    qa.state === "ready"
+      ? "start_final_qa"
+      : qa.state === "in_qa"
+        ? "sign_off_final_qa"
+        : !authorization && unmet.length > 0
+          ? "clear_blocking"
+          : !authorization
+            ? "authorize"
+            : !receipt
+              ? "record_receipt"
+              : !outcome
+                ? "record_outcome"
+                : null;
+  return { rfp, roster, checklist, matrix, placements, qa, submitCard, unmet, authorization, receipt, outcome, checksum, files, counted, met, next };
+}
+
+export type SubmissionPage = NonNullable<ReturnType<typeof submissionPage>>;
