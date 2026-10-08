@@ -411,6 +411,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "person.added", "person.updated", "person.left", "person.rejoined", "domain_owner.changed", "subject_area.renamed", "subject_area.removed",
   "review_request.created", "review_request.revoked", "review_request.recorded",
   "export.docx_created", "export.word_downloaded", "export.xlsx_filled", "export.zoho_csv_created",
+  "proposal.settings_saved", "proposal.downloaded",
   "content.import_completed", "content.trust_status_changed", "content.owner_assigned", "content.created", "content.edited", "content.candidate_dismissed", "content.rechecked",
   "content.retagged", "content.review_date_set", "content.review_cadence_set", "content.restricted_set", "content.deleted", "content.shipped_imported", "library.coverage_read", "library.facts_changed", "library.swept",
   "fact.added", "fact.value_changed", "fact.confirmed", "fact.owner_set", "fact.proposal_dismissed",

@@ -1,0 +1,361 @@
+import fs from "node:fs";
+import { and, eq, inArray } from "drizzle-orm";
+import { stageOfState } from "@/components/rfp/stages";
+import type { Db } from "@/lib/domain/db";
+import { latestResponses } from "@/lib/domain/latest-version";
+import { people, required_artifacts, rfp_opportunities } from "@/lib/domain/schema";
+import { summaryKind } from "@/lib/draft/summary";
+import { headingPaths, headingsToWrite, inDocumentOrder, isHeading, levelOf } from "@/lib/extract/outline";
+import { labelFixer } from "@/lib/rfp/source-label";
+import { zoneOr } from "@/lib/time/zone";
+import { exportKey, lastEvent, recordEvent } from "../paths";
+import { formatTag, textForMode } from "../word-tags";
+import { fillProposal, type BodyItem, type ProposalFields, type ProposalInput } from "./fill";
+import { COVERS, LOCKUPS, TEMPLATE_IDS, TEMPLATES, defaultLockup, defaultTemplate, lockupPath, signersFor, templatePath, type Cover, type Lockup, type TemplateId } from "./templates";
+
+/**
+ * D-177. An RFP's branded proposal: what goes into Nikki's template, from where, and what a
+ * person changed. Everything the app already knows fills itself (client, RFP number and title,
+ * the due date, the RFP lead as TSI's contact, the brand's usual signer, the answers in the
+ * RFP's own order and headings, one appendix per exhibit). What only a person can say (the
+ * buyer's contact, the lead sentence) is typed on Draft › Proposal and kept as an event, so
+ * there is no new table. Only what differs from the defaults is kept, so a default that
+ * changes later (a new RFP lead, a new due date) still flows through.
+ */
+
+export const ANSWER_SOURCES = ["latest", "approved"] as const;
+export type AnswerSource = (typeof ANSWER_SOURCES)[number];
+
+export const FIELD_KEYS = [
+  "response_title",
+  "client",
+  "rfp_number",
+  "rfp_title",
+  "submitted_on",
+  "buyer_name",
+  "buyer_title",
+  "buyer_org",
+  "buyer_address",
+  "buyer_city",
+  "salutation",
+  "outcome",
+  "goal",
+  "contact_name",
+  "contact_title",
+  "contact_email",
+  "contact_phone",
+  "lead",
+  "summary",
+  "closing_line",
+  "closing_headline",
+  "signer_name",
+  "signer_title",
+] as const satisfies ReadonlyArray<keyof ProposalFields>;
+export type FieldKey = (typeof FIELD_KEYS)[number];
+
+export interface ProposalSettings {
+  template: TemplateId;
+  cover: Cover;
+  lockup: Lockup;
+  answers: AnswerSource;
+  fields: ProposalFields;
+}
+
+/** What a person changed, as kept on the event. */
+export interface SavedChoices {
+  template?: TemplateId;
+  cover?: Cover;
+  lockup?: Lockup;
+  answers?: AnswerSource;
+  fields?: Partial<Record<FieldKey, string>>;
+}
+
+/** Field limits: long enough for a summary, short enough that a form can't fill the volume. */
+export const FIELD_LIMIT = (k: FieldKey) => (k === "summary" ? 20_000 : 1_000);
+
+type Rfp = typeof rfp_opportunities.$inferSelect;
+
+/** The proposal opens once Plan & assign is done: from Draft on (Connor, 8 Oct). Pure. */
+export function proposalOpen(state: string): boolean {
+  return !["triage", "plan"].includes(stageOfState(state));
+}
+
+/** Approved answers are the default once the RFP is ready to submit; before that, the latest. Pure. */
+export const defaultAnswers = (state: string): AnswerSource => (["submit", "debrief"].includes(stageOfState(state)) ? "approved" : "latest");
+
+/** "RFP 26-26" reads "RFP No. RFP 26-26" in the template; the number alone reads right. Pure. */
+export function rfpNumber(solicitation: string | null): string {
+  const s = (solicitation ?? "").trim();
+  const bare = s.replace(/^(?:RFP|RFQ|RFI|RFX|ITB|IFB|Solicitation)\s*(?:No\.?|Number|#)?\s*[:#-]?\s*/i, "");
+  return /\d/.test(bare) ? bare : s;
+}
+
+/** "October 19, 2026", the date in the RFP's own zone. Pure. */
+export function proposalDate(deadline: string | null, zone: string | null): string {
+  if (!deadline) return "";
+  const at = new Date(deadline);
+  if (Number.isNaN(at.getTime())) return "";
+  return new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: zoneOr(zone) }).format(at);
+}
+
+function rfpOf(db: Db, rfp_id: string): Rfp {
+  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  if (!rfp) throw new Error("No such RFP.");
+  return rfp;
+}
+
+/** The answer the RFP's own executive summary question holds, when it asks for one. */
+function summaryAnswer(db: Db, rfp_id: string): string {
+  const latest = latestResponses(db, rfp_id);
+  for (const r of inDocumentOrder(db, rfp_id)) {
+    if (r.kind !== "question" || summaryKind(r) !== "executive_summary") continue;
+    const answer = latest.get(r.requirement_id)?.response_text;
+    if (answer?.trim()) return textForMode(answer, "s");
+  }
+  return "";
+}
+
+/** The fields as the app would fill them, for one template. */
+export function defaultFields(db: Db, rfp: Rfp, template: TemplateId): ProposalFields {
+  const lead = rfp.rfp_lead_id ? db.select().from(people).where(eq(people.person_id, rfp.rfp_lead_id)).get() : undefined;
+  const t = TEMPLATES[template];
+  return {
+    response_title: "",
+    client: rfp.issuer_name,
+    rfp_number: rfpNumber(rfp.solicitation_number),
+    rfp_title: rfp.rfp_name,
+    submitted_on: proposalDate(rfp.submission_deadline, rfp.submission_timezone),
+    buyer_name: "",
+    buyer_title: "",
+    buyer_org: rfp.issuer_name,
+    buyer_address: "",
+    buyer_city: "",
+    salutation: "",
+    outcome: "",
+    goal: "",
+    contact_name: lead?.name ?? "",
+    contact_title: lead?.title ?? "",
+    contact_email: lead?.email ?? "",
+    contact_phone: lead?.phone ?? "",
+    lead: "",
+    summary: summaryAnswer(db, rfp.rfp_id),
+    closing_line: "",
+    closing_headline: "",
+    signer_name: t.signer.name,
+    signer_title: t.signer.title,
+  };
+}
+
+const oneOf = <T extends string>(list: readonly T[], v: unknown): T | undefined => (list as readonly unknown[]).includes(v) ? (v as T) : undefined;
+
+/** A saved event's choices, kept to what is allowed. Pure. */
+export function cleanChoices(raw: unknown): SavedChoices {
+  const m = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const f = (m.fields && typeof m.fields === "object" ? m.fields : {}) as Record<string, unknown>;
+  const fields: Partial<Record<FieldKey, string>> = {};
+  for (const k of FIELD_KEYS) if (typeof f[k] === "string") fields[k] = (f[k] as string).slice(0, FIELD_LIMIT(k));
+  return {
+    template: oneOf(TEMPLATE_IDS, m.template),
+    cover: oneOf(COVERS, m.cover),
+    lockup: oneOf(LOCKUPS, m.lockup),
+    answers: oneOf(ANSWER_SOURCES, m.answers),
+    fields,
+  };
+}
+
+const savedChoices = (db: Db, rfp_id: string): SavedChoices => cleanChoices(lastEvent(db, rfp_id, "proposal.settings_saved")?.metadata.choices);
+
+/** Defaults, then what a person changed. */
+export function proposalSettings(db: Db, rfp_id: string): { settings: ProposalSettings; defaults: ProposalSettings } {
+  const rfp = rfpOf(db, rfp_id);
+  const saved = savedChoices(db, rfp_id);
+  const template = saved.template ?? defaultTemplate(rfp);
+  const defaults: ProposalSettings = {
+    template,
+    cover: "editorial",
+    lockup: TEMPLATES[template].lockups ? defaultLockup(rfp.line_of_business) : "tsi",
+    answers: defaultAnswers(rfp.lifecycle_state),
+    fields: defaultFields(db, rfp, template),
+  };
+  const fields = { ...defaults.fields, ...saved.fields };
+  // A signer from another brand's template doesn't sign this one.
+  if (!signersFor(template).some((s) => s.name === fields.signer_name)) {
+    fields.signer_name = defaults.fields.signer_name;
+    fields.signer_title = defaults.fields.signer_title;
+  }
+  return {
+    defaults,
+    settings: {
+      template,
+      cover: saved.cover ?? defaults.cover,
+      lockup: TEMPLATES[template].lockups ? (saved.lockup ?? defaults.lockup) : "tsi",
+      answers: saved.answers ?? defaults.answers,
+      fields,
+    },
+  };
+}
+
+/** Keeps a person's choices: only those that differ from the defaults. */
+export function saveProposalSettings(db: Db, input: { rfp_id: string; actor_id: string; choices: SavedChoices }): { ok: boolean; message: string } {
+  const rfp = rfpOf(db, input.rfp_id);
+  if (!proposalOpen(rfp.lifecycle_state)) return { ok: false, message: "The proposal opens once Plan & assign is done." };
+  const choices = cleanChoices(input.choices);
+  const template = choices.template ?? defaultTemplate(rfp);
+  const base: ProposalSettings = {
+    template: defaultTemplate(rfp),
+    cover: "editorial",
+    lockup: TEMPLATES[template].lockups ? defaultLockup(rfp.line_of_business) : "tsi",
+    answers: defaultAnswers(rfp.lifecycle_state),
+    fields: defaultFields(db, rfp, template),
+  };
+  const fields: Partial<Record<FieldKey, string>> = {};
+  for (const k of FIELD_KEYS) {
+    const v = choices.fields?.[k];
+    if (v !== undefined && v.trim() !== base.fields[k].trim()) fields[k] = v.trim();
+  }
+  const kept: SavedChoices = {
+    ...(choices.template && choices.template !== base.template ? { template: choices.template } : {}),
+    ...(choices.cover && choices.cover !== base.cover ? { cover: choices.cover } : {}),
+    ...(choices.lockup && choices.lockup !== base.lockup ? { lockup: choices.lockup } : {}),
+    ...(choices.answers && choices.answers !== base.answers ? { answers: choices.answers } : {}),
+    fields,
+  };
+  const before = savedChoices(db, input.rfp_id);
+  if (JSON.stringify(cleanChoices(kept)) === JSON.stringify(before)) return { ok: true, message: "Nothing changed." };
+  recordEvent(db, {
+    rfp_id: input.rfp_id,
+    event_type: "proposal.settings_saved",
+    actor_id: input.actor_id,
+    actor_type: "user",
+    correlation_id: `proposal-${input.rfp_id}`,
+    related_object_type: "proposal",
+    metadata: { choices: kept, changed: Object.keys(fields) },
+  });
+  return { ok: true, message: "Saved." };
+}
+
+/** The response in the RFP's order: its headings, each once, above the questions under them. */
+export function proposalBody(db: Db, rfp_id: string, answers: AnswerSource): BodyItem[] {
+  const rows = inDocumentOrder(db, rfp_id);
+  const latest = latestResponses(db, rfp_id);
+  const fix = labelFixer(db, rfp_id);
+  const paths = headingPaths(rows);
+  const written = new Set<string>();
+  const body: BodyItem[] = [];
+  for (const q of rows) {
+    if (isHeading(q) || q.kind !== "question") continue;
+    for (const h of headingsToWrite(paths.get(q.requirement_id) ?? [], written)) body.push({ kind: "heading", level: levelOf(h), text: h.requirement_text });
+    const found = latest.get(q.requirement_id);
+    const answer = found && (answers === "latest" || found.status === "approved" || found.status === "final") ? found : undefined;
+    const label = fix(q.source_label);
+    body.push({
+      kind: "question",
+      label,
+      text: q.requirement_text,
+      answer: {
+        tag: formatTag({ target_type: "response_item", target_id: q.requirement_id, version: answer?.version ?? 0, mode: "s" }),
+        alias: `Answer ${label ?? `#${q.ordinal + 1}`}`,
+        text: answer ? textForMode(answer.response_text, "s") : "",
+      },
+    });
+  }
+  return body;
+}
+
+/** Exhibits TSI provides with the bid (D-150), one appendix each, in the order they were found. */
+export function proposalAppendices(db: Db, rfp_id: string): string[] {
+  return db
+    .select()
+    .from(required_artifacts)
+    .where(and(eq(required_artifacts.rfp_id, rfp_id), inArray(required_artifacts.kind, ["document"])))
+    .all()
+    .filter((a) => !a.merged_into && (a.timing === null || a.timing === "with_bid"))
+    .map((a) => a.name.trim())
+    .filter(Boolean);
+}
+
+export function proposalInput(db: Db, rfp_id: string, settings: ProposalSettings): ProposalInput {
+  const lockup = TEMPLATES[settings.template].lockups ? settings.lockup : "tsi";
+  return {
+    template: settings.template,
+    cover: settings.cover,
+    lockup,
+    lockupPng: lockup === "tsi" ? undefined : fs.readFileSync(lockupPath(lockup)),
+    fields: settings.fields,
+    body: proposalBody(db, rfp_id, settings.answers),
+    appendices: proposalAppendices(db, rfp_id),
+  };
+}
+
+const safeName = (s: string) => s.replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+
+export interface BuiltProposal {
+  buffer: Buffer;
+  file_name: string;
+  unfilled: string[];
+  questions: number;
+  answered: number;
+  appendices: number;
+}
+
+/** The filled template for one RFP, as it stands. */
+export async function buildProposal(db: Db, rfp_id: string): Promise<BuiltProposal> {
+  const rfp = rfpOf(db, rfp_id);
+  const { settings } = proposalSettings(db, rfp_id);
+  const input = proposalInput(db, rfp_id, settings);
+  const { buffer, unfilled } = await fillProposal(fs.readFileSync(templatePath(settings.template)), input);
+  const questions = input.body.filter((b) => b.kind === "question");
+  const name = rfp.solicitation_number ? `RFP ${rfpNumber(rfp.solicitation_number)}` : rfp.rfp_name;
+  return {
+    buffer,
+    file_name: `${safeName(settings.fields.client || rfp.issuer_name)} - ${safeName(name)} - proposal.docx`,
+    unfilled,
+    questions: questions.length,
+    answered: questions.filter((q) => q.kind === "question" && q.answer.text.trim()).length,
+    appendices: input.appendices.length,
+  };
+}
+
+/** Records a download once per distinct file (S-04): the same choices and answers again record nothing. */
+export function recordProposalDownload(db: Db, rfp_id: string, actor_id: string, built: BuiltProposal): void {
+  const key = exportKey([built.buffer.length.toString(), built.file_name, ...[...latestResponses(db, rfp_id)].map(([id, r]) => `${id}:${r.version}`).sort(), JSON.stringify(savedChoices(db, rfp_id))]);
+  if (lastEvent(db, rfp_id, "proposal.downloaded")?.metadata.key === key) return;
+  recordEvent(db, {
+    rfp_id,
+    event_type: "proposal.downloaded",
+    actor_id,
+    actor_type: "user",
+    correlation_id: `proposal-${rfp_id}`,
+    related_object_type: "proposal",
+    metadata: { file_name: built.file_name, questions: built.questions, answered: built.answered, appendices: built.appendices, unfilled: built.unfilled, key },
+  });
+}
+
+/**
+ * Words a person reads for each placeholder still in the document. The keys are the template's
+ * own brackets; the field is where on the page it is filled.
+ */
+export function placeholderField(placeholder: string): { field: FieldKey | null; label: string } {
+  const p = placeholder.toLowerCase();
+  const table: Array<[RegExp, FieldKey | null, string]> = [
+    [/^\[response title\]$/, "response_title", "Cover title"],
+    [/^\[client( \/ prospect)? name\]$/, "client", "Client name"],
+    [/^\[rfp( \/ solicitation)? title\]$/, "rfp_title", "RFP title"],
+    [/^\[00000\]$/, "rfp_number", "RFP number"],
+    [/^\[month dd, yyyy\]$/, "submitted_on", "Date on the cover and letter"],
+    [/^\[contact name\]$/, "buyer_name", "Buyer's contact name (letter)"],
+    [/^\[organization name\]$/, "buyer_org", "Buyer's organization (letter)"],
+    [/^\[mr\.\/ms\. last name\]$/, "salutation", "Dear … (letter)"],
+    [/^\[state the core outcome/, "outcome", "What the client is buying (letter)"],
+    [/^\[reference the client/, "goal", "The client's goal (letter)"],
+    [/^\[(authorized contact name|title)\]$/, "contact_name", "TSI contact (letter and closing page)"],
+    [/^\[(email|phone|email \| phone)\]$/, "contact_email", "TSI contact email and phone"],
+    [/^\[one or two sentences/, "lead", "Lead sentence (executive summary)"],
+    [/^\[one closing line/, "closing_line", "Closing line"],
+    [/^\[closing headline\]$/, "closing_headline", "Closing headline"],
+    [/^\[(metric|add a uas proof point)\]$/, null, "UAS third proof point (in the template itself)"],
+    [/^\[appendix content/, null, "Each appendix's content: add the exhibit in Word"],
+  ];
+  const hit = table.find(([re]) => re.test(p));
+  return hit ? { field: hit[1], label: hit[2] } : { field: null, label: placeholder };
+}

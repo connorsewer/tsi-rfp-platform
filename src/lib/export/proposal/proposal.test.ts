@@ -1,0 +1,260 @@
+import fs from "node:fs";
+import { eq } from "drizzle-orm";
+import JSZip from "jszip";
+import { describe, expect, it } from "vitest";
+import { openDb, type Db } from "@/lib/domain/db";
+import * as S from "@/lib/domain/schema";
+import { importEditedDocument, readTaggedDocx } from "../upload";
+import { PLACEHOLDER, parseTag } from "../word-tags";
+import { buildProposal, cleanChoices, defaultAnswers, placeholderField, proposalBody, proposalDate, proposalOpen, proposalSettings, rfpNumber, saveProposalSettings, FIELD_KEYS } from "./build";
+import { answerParagraphs, fillProposal, type ProposalFields, type ProposalInput } from "./fill";
+import { TEMPLATE_IDS, defaultLockup, defaultTemplate, lockupPath, templatePath } from "./templates";
+
+const A = "9281c018-9216-40bc-92c6-03d41211f61d";
+const empty = Object.fromEntries(FIELD_KEYS.map((k) => [k, ""])) as unknown as ProposalFields;
+const full: ProposalFields = {
+  response_title: "Revenue recovery for Acme Health",
+  client: "Acme Health System",
+  rfp_number: "2026-117",
+  rfp_title: "Early-Out and Bad Debt Recovery Services",
+  submitted_on: "October 19, 2026",
+  buyer_name: "Jordan Rivera",
+  buyer_title: "Director of Procurement",
+  buyer_org: "Acme Health System",
+  buyer_address: "100 Main Street",
+  buyer_city: "Chicago, IL 60601",
+  salutation: "Ms. Rivera",
+  outcome: "lift recoveries while protecting the patient relationship",
+  goal: "reduce aged A/R without harming patient satisfaction",
+  contact_name: "Nikki Parker",
+  contact_title: "Director, Proposal Management",
+  contact_email: "nikki@example.com",
+  contact_phone: "215.555.0100",
+  lead: "TSI recovers more of Acme's aged balances.",
+  summary: "Acme needs a partner that can **recover more**.\n\n• Proven program\n• Compliance first",
+  closing_line: "We'd welcome a conversation.",
+  closing_headline: "Let's talk",
+  signer_name: "",
+  signer_title: "",
+};
+
+const input = (template: (typeof TEMPLATE_IDS)[number], o: Partial<ProposalInput> = {}): ProposalInput => ({
+  template,
+  cover: "editorial",
+  lockup: "tsi",
+  fields: full,
+  body: [
+    { kind: "heading", level: 1, text: "Company background" },
+    { kind: "question", label: "3.1", text: "Describe your history.", answer: { tag: `tsi:r:${A}:2:s`, alias: "Answer 3.1", text: "Since 1971 we have served [ClientName].\n\n• One\n• Two\n  • Nested\n\n1. First\n2. Second" } },
+  ],
+  appendices: ["Certificate of Insurance"],
+  ...o,
+});
+
+const docOf = async (buffer: Buffer) => {
+  const zip = await JSZip.loadAsync(buffer);
+  return { zip, xml: await zip.file("word/document.xml")!.async("string") };
+};
+
+describe("filling Nikki's templates (D-177)", () => {
+  for (const id of TEMPLATE_IDS) {
+    it(`fills ${id} with nothing left but what nobody said`, async () => {
+      const template = fs.readFileSync(templatePath(id));
+      const { buffer, unfilled } = await fillProposal(template, input(id));
+      // UAS ships a third proof point still to be written; the template's own words, not ours.
+      // Each appendix's body is the exhibit itself, added in Word.
+      expect(unfilled.filter((u) => !["[Metric]", "[Add a UAS proof point]"].includes(u) && !u.startsWith("[Appendix content"))).toEqual([]);
+      const { zip, xml } = await docOf(buffer);
+      const types = await zip.file("[Content_Types].xml")!.async("string");
+      expect(types).toContain("wordprocessingml.document.main+xml");
+      expect(types).not.toContain("wordprocessingml.template.main+xml");
+      const settings = await zip.file("word/settings.xml")!.async("string");
+      expect(settings).toContain('<w:updateFields w:val="true"/>');
+      expect(settings).not.toContain("attachedTemplate");
+      // One cover kept: a section break fewer than the template.
+      const before = (await docOf(template)).xml.match(/<w:sectPr\b/g)!.length;
+      expect(xml.match(/<w:sectPr\b/g)!.length).toBe(before - 1);
+      expect(xml).toContain("Acme Health System");
+      expect(xml).toContain("Since 1971 we have served Acme Health System.");
+      expect(xml).toContain(`<w:tag w:val="tsi:r:${A}:2:s"/>`);
+      expect(xml).toContain("Appendix A: Certificate of Insurance");
+      expect(xml).toContain('w:dirty="true"');
+      // The grey guidance is gone wherever its part was filled.
+      expect(xml).not.toContain("Paste the RFP question here");
+    });
+  }
+
+  it("leaves a placeholder it has no value for, and reports it", async () => {
+    const { unfilled } = await fillProposal(fs.readFileSync(templatePath("tsi")), input("tsi", { fields: { ...full, salutation: "", goal: "" } }));
+    expect(unfilled).toContain("[Mr./Ms. Last name]");
+    expect(unfilled.some((u) => u.startsWith("[reference the client"))).toBe(true);
+  });
+
+  it("drops the appendices when there are no exhibits, and shows an empty answer as a box to write in", async () => {
+    const body: ProposalInput["body"] = [{ kind: "question", label: null, text: "Staffing?", answer: { tag: `tsi:r:${A}:0:s`, alias: "Answer", text: "" } }];
+    const { xml } = await docOf((await fillProposal(fs.readFileSync(templatePath("debtnext")), input("debtnext", { body, appendices: [] }))).buffer);
+    expect(xml).not.toMatch(/Appendix A:/);
+    expect(xml).toContain(PLACEHOLDER);
+    expect(xml).toContain("<w:showingPlcHdr/>");
+  });
+
+  it("puts a sub-brand lockup on the TSI light cover, its height from the image", async () => {
+    const { zip } = await docOf((await fillProposal(fs.readFileSync(templatePath("tsi")), input("tsi", { lockup: "hcrcm", lockupPng: fs.readFileSync(lockupPath("hcrcm")) }))).buffer);
+    expect(Object.keys(zip.files).some((n) => /media\/lockup-hcrcm\.png$/.test(n))).toBe(true);
+    expect(await zip.file("word/_rels/document.xml.rels")!.async("string")).toContain('Id="rIdTsiLockup"');
+  });
+
+  it("keeps a signer's name and title lines to the one chosen", async () => {
+    const { xml } = await docOf((await fillProposal(fs.readFileSync(templatePath("tsi")), input("tsi", { fields: { ...full, signer_name: "Jeff Mersmann", signer_title: "President, ARM" } }))).buffer);
+    expect(xml).toContain("Jeff Mersmann");
+    expect(xml).toContain("President, ARM");
+    expect(xml).not.toContain("Joel Petersen");
+  });
+
+  it("writes bullets in the template's styles, the last one in its final-bullet look", () => {
+    const xml = answerParagraphs("• One\n• Two\n  • Nested").join("");
+    expect(xml).toContain("TSIBulletList1");
+    expect(xml).toContain("TSIBulletList2-FinalBullet");
+    expect(xml).not.toContain("• ");
+  });
+
+  it("names every placeholder the templates can leave for a person in words", async () => {
+    for (const id of TEMPLATE_IDS) {
+      const { unfilled } = await fillProposal(fs.readFileSync(templatePath(id)), input(id, { fields: empty }));
+      for (const u of unfilled) expect(placeholderField(u).label, u).not.toBe(u);
+    }
+  });
+});
+
+describe("the template an RFP starts on", () => {
+  it("goes by entity, then line of business; UAS is loan servicing", () => {
+    expect(defaultTemplate({ entity: "DEBTNEXT", line_of_business: "ARM" })).toBe("debtnext");
+    expect(defaultTemplate({ entity: null, line_of_business: "LOAN_SERVICING" })).toBe("uas");
+    expect(defaultTemplate({ entity: "TSI_CANADA", line_of_business: "OTHER" })).toBe("tsi_canada");
+    expect(defaultTemplate({ entity: "TSI", line_of_business: "HCRCM" })).toBe("tsi");
+    expect(defaultLockup("HCRCM")).toBe("hcrcm");
+    expect(defaultLockup("OTHER")).toBe("tsi");
+  });
+
+  it("reads the number and the date the way the template wants them", () => {
+    expect(rfpNumber("RFP 26-26")).toBe("26-26");
+    expect(rfpNumber("RFP No. 2026-117")).toBe("2026-117");
+    expect(rfpNumber("BID-77")).toBe("BID-77");
+    expect(rfpNumber(null)).toBe("");
+    expect(proposalDate("2026-10-20T03:00:00.000Z", "America/Chicago")).toBe("October 19, 2026");
+    expect(proposalDate(null, null)).toBe("");
+  });
+
+  it("opens from Draft on, and defaults to approved answers at Submit", () => {
+    expect(proposalOpen("planning")).toBe(false);
+    expect(proposalOpen("pursue_approved")).toBe(false);
+    expect(proposalOpen("drafting")).toBe(true);
+    expect(proposalOpen("won_closed")).toBe(true);
+    expect(defaultAnswers("drafting")).toBe("latest");
+    expect(defaultAnswers("submission_ready")).toBe("approved");
+  });
+
+  it("keeps only allowed choices from a saved event", () => {
+    expect(cleanChoices({ template: "nope", cover: "full_bleed", fields: { lead: "x", junk: "y" } })).toEqual({ template: undefined, cover: "full_bleed", lockup: undefined, answers: undefined, fields: { lead: "x" } });
+  });
+});
+
+function seed(o: { state?: string } = {}) {
+  const db: Db = openDb(":memory:");
+  const lead = db.insert(S.people).values({ name: "Nikki Parker", title: "Director, Proposals", email: "nikki@example.com", phone: "215.555.0100" }).returning().get();
+  const rfp = db
+    .insert(S.rfp_opportunities)
+    .values({ rfp_name: "Collections Services", issuer_name: "Saskatchewan Government Insurance", solicitation_number: "RFP 26-26", line_of_business: "HCRCM", rfp_lead_id: lead.person_id, lifecycle_state: (o.state ?? "drafting") as never, submission_deadline: "2026-10-19T21:00:00.000Z", submission_timezone: "America/Regina" })
+    .returning()
+    .get();
+  const row = (ordinal: number, values: Partial<typeof S.requirements.$inferInsert>) =>
+    db.insert(S.requirements).values({ rfp_id: rfp.rfp_id, ordinal, requirement_text: "", normalized_requirement: "", category: "general", ...values }).returning().get();
+  row(0, { kind: "heading", heading_level: 1, requirement_text: "Company" });
+  const q1 = row(1, { requirement_text: "Provide an executive summary.", source_label: "4.01" });
+  const q2 = row(2, { requirement_text: "Describe your staffing.", source_label: "4.02" });
+  row(3, { kind: "heading", heading_level: 1, requirement_text: "Pricing" });
+  row(4, { kind: "instruction", requirement_text: "Use the price form." });
+  const q3 = row(5, { requirement_text: "Describe security.", source_label: "4.03" });
+  db.insert(S.response_items).values({ rfp_id: rfp.rfp_id, requirement_id: q1.requirement_id, version: 1, response_text: `We **recover more**. [${A}]` }).run();
+  db.insert(S.response_items).values({ rfp_id: rfp.rfp_id, requirement_id: q2.requirement_id, version: 2, status: "approved", response_text: "Our team:\n\n• Collectors\n• Supervisors\n  • Quality leads\n\n1. Hire\n2. Train" }).run();
+  db.insert(S.required_artifacts).values({ rfp_id: rfp.rfp_id, name: "Certificate of Insurance", kind: "document", timing: "with_bid" }).run();
+  db.insert(S.required_artifacts).values({ rfp_id: rfp.rfp_id, name: "Price form", kind: "form", timing: "with_bid" }).run();
+  db.insert(S.required_artifacts).values({ rfp_id: rfp.rfp_id, name: "Bond", kind: "document", timing: "on_award" }).run();
+  return { db, rfp_id: rfp.rfp_id, q1, q2, q3, lead };
+}
+
+describe("an RFP's proposal", () => {
+  it("fills from what the app knows", () => {
+    const { db, rfp_id } = seed();
+    const { settings } = proposalSettings(db, rfp_id);
+    expect(settings.template).toBe("tsi");
+    expect(settings.lockup).toBe("hcrcm");
+    expect(settings.cover).toBe("editorial");
+    expect(settings.answers).toBe("latest");
+    expect(settings.fields).toMatchObject({
+      client: "Saskatchewan Government Insurance",
+      buyer_org: "Saskatchewan Government Insurance",
+      rfp_number: "26-26",
+      rfp_title: "Collections Services",
+      submitted_on: "October 19, 2026",
+      contact_name: "Nikki Parker",
+      contact_title: "Director, Proposals",
+      contact_email: "nikki@example.com",
+      signer_name: "Joel Petersen",
+      // The RFP's own executive summary answer, without its citation marker.
+      summary: "We **recover more**.",
+    });
+  });
+
+  it("lays the response out in the RFP's order with its headings, questions only, exhibits sent with the bid", async () => {
+    const { db, rfp_id } = seed();
+    const body = proposalBody(db, rfp_id, "latest");
+    expect(body.map((b) => (b.kind === "heading" ? `H${b.level} ${b.text}` : b.label))).toEqual(["H1 Company", "4.01", "4.02", "H1 Pricing", "4.03"]);
+    const approved = proposalBody(db, rfp_id, "approved").filter((b) => b.kind === "question");
+    expect(approved.map((b) => b.kind === "question" && parseTag(b.answer.tag)?.version)).toEqual([0, 2, 0]);
+    const built = await buildProposal(db, rfp_id);
+    expect(built).toMatchObject({ questions: 3, answered: 2, appendices: 1, file_name: "Saskatchewan Government Insurance - RFP 26-26 - proposal.docx" });
+  });
+
+  it("comes back from Word unchanged, lists and all, and an edit comes back as a change", async () => {
+    const { db, rfp_id, q2 } = seed();
+    const { buffer } = await buildProposal(db, rfp_id);
+    const { items } = await readTaggedDocx(buffer);
+    expect(items.find((i) => i.tag.target_id === q2.requirement_id)?.text).toBe("Our team:\n\n• Collectors\n• Supervisors\n  • Quality leads\n\n1. Hire\n2. Train");
+    const same = await importEditedDocument(db, { rfp_id, file_name: "p.docx", buffer, actor_id: "nikki" });
+    expect(same).toMatchObject({ ok: true, found: 3, changed: 0 });
+
+    const zip = await JSZip.loadAsync(buffer);
+    const xml = await zip.file("word/document.xml")!.async("string");
+    zip.file("word/document.xml", xml.replace(">Supervisors<", ">Team supervisors<"));
+    const edited = await importEditedDocument(db, { rfp_id, file_name: "p2.docx", buffer: await zip.generateAsync({ type: "nodebuffer" }), actor_id: "nikki" });
+    expect(edited).toMatchObject({ ok: true, changed: 1 });
+  });
+
+  it("keeps only what a person changed, so the app's own values keep flowing", () => {
+    const { db, rfp_id, lead } = seed();
+    const { settings } = proposalSettings(db, rfp_id);
+    const r = saveProposalSettings(db, { rfp_id, actor_id: "nikki", choices: { ...settings, cover: "full_bleed", fields: { ...settings.fields, buyer_name: "Jordan Rivera", signer_name: "Thad Rooney", signer_title: "" } } });
+    expect(r.ok).toBe(true);
+    db.update(S.people).set({ email: "nikki.parker@example.com" }).where(eq(S.people.person_id, lead.person_id)).run();
+    const after = proposalSettings(db, rfp_id).settings;
+    expect(after.cover).toBe("full_bleed");
+    expect(after.fields.buyer_name).toBe("Jordan Rivera");
+    expect(after.fields.signer_name).toBe("Thad Rooney");
+    expect(saveProposalSettings(db, { rfp_id, actor_id: "nikki", choices: after }).message).toBe("Nothing changed.");
+  });
+
+  it("doesn't let a signer from another brand sign", () => {
+    const { db, rfp_id } = seed();
+    saveProposalSettings(db, { rfp_id, actor_id: "nikki", choices: { template: "debtnext", fields: { signer_name: "Joel Petersen" } } });
+    const { settings } = proposalSettings(db, rfp_id);
+    expect(settings.template).toBe("debtnext");
+    expect(settings.lockup).toBe("tsi");
+    expect(settings.fields.signer_name).toBe("Paul Goske");
+  });
+
+  it("refuses before Plan & assign is done", () => {
+    const { db, rfp_id } = seed({ state: "planning" });
+    expect(saveProposalSettings(db, { rfp_id, actor_id: "nikki", choices: {} }).ok).toBe(false);
+  });
+});

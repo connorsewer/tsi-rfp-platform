@@ -1,0 +1,285 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useId, useState, useTransition } from "react";
+import { Section } from "@/components/decide/section";
+import { RailBlock, StageColumns } from "@/components/rfp/stage-columns";
+import { ChoiceSelect } from "@/components/tsi/choice-select";
+import { Segmented } from "@/components/tsi/sub-nav";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
+
+/**
+ * D-177. Draft › Proposal: the whole package in Nikki's branded template. What the app knows is
+ * already filled; a person adds what only they can say, and the rail lists what the document
+ * would still show as [brackets]. Download saves first, so the file is always what is on screen.
+ */
+
+type Fields = Record<string, string>;
+
+export interface ProposalFormSettings {
+  template: string;
+  cover: string;
+  lockup: string;
+  answers: string;
+  fields: Fields;
+}
+
+export interface ProposalFormProps {
+  rfpId: string;
+  settings: ProposalFormSettings;
+  templates: Array<{ id: string; label: string; brand: string; lockups: boolean; closingHeadline: boolean; signers: Array<{ name: string; title: string; note?: string }> }>;
+  lockups: Array<{ id: string; label: string }>;
+  unfilled: Array<{ field: string | null; label: string }>;
+  counts: { questions: number; answered: number; appendices: number };
+  fileName: string;
+  save: (choices: ProposalFormSettings) => Promise<{ ok: boolean; message: string }>;
+}
+
+const FIELD_ID = (k: string) => `proposal-${k.replace(/_/g, "-")}`;
+
+function Text({ k, label, hint, fields, set, missing, area, rows }: { k: string; label: string; hint?: string; fields: Fields; set: (k: string, v: string) => void; missing: Set<string>; area?: boolean; rows?: number }) {
+  const hintId = useId();
+  const common = {
+    id: FIELD_ID(k),
+    value: fields[k] ?? "",
+    "aria-describedby": hint ? hintId : undefined,
+    "data-missing": missing.has(k) || undefined,
+    className: cn("data-missing:border-gov-unverified", area && "min-h-16"),
+  };
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={common.id} className="text-table">
+        {label}
+      </label>
+      {area ? <Textarea {...common} rows={rows} onChange={(e) => set(k, e.target.value)} /> : <Input {...common} onChange={(e) => set(k, e.target.value)} />}
+      {hint && (
+        <p id={hintId} className="text-meta text-pretty text-muted-foreground">
+          {hint}
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, counts, fileName, save }: ProposalFormProps) {
+  const router = useRouter();
+  const [s, setS] = useState(settings);
+  const [dirty, setDirty] = useState(false);
+  const [message, setMessage] = useState<{ ok: boolean; message: string } | null>(null);
+  const [saving, startSave] = useTransition();
+  const [downloading, startDownload] = useTransition();
+  const ids = { template: useId(), signer: useId() };
+  const tpl = templates.find((t) => t.id === s.template) ?? templates[0];
+  const missing = new Set(dirty ? [] : unfilled.map((u) => u.field).filter((f): f is string => !!f));
+
+  const change = (next: ProposalFormSettings) => (setS(next), setDirty(true), setMessage(null));
+  const set = (k: string, v: string) => change({ ...s, fields: { ...s.fields, [k]: v } });
+  const field = { fields: s.fields, set, missing };
+
+  const persist = async () => {
+    const r = await save(s);
+    setMessage(r);
+    if (r.ok) {
+      setDirty(false);
+      router.refresh();
+    }
+    return r.ok;
+  };
+
+  const rail = (
+    <>
+      <RailBlock id="proposal-what" label="In the proposal">
+        <p className="text-title-sm font-semibold tabular-nums">
+          {counts.answered.toLocaleString()} of {counts.questions.toLocaleString()} answers written
+        </p>
+        <p className="text-table text-pretty text-muted-foreground">
+          {s.answers === "approved" ? "Approved answers only; the rest show an empty box to write in." : "Each answer as it stands now."} {counts.appendices > 0 ? `${counts.appendices.toLocaleString()} ${counts.appendices === 1 ? "appendix" : "appendices"}, one per exhibit.` : "No exhibits, so no appendices."}
+        </p>
+      </RailBlock>
+      <RailBlock id="proposal-fill" label="Still to fill">
+        {dirty ? (
+          <p className="text-table text-muted-foreground">Save to check again.</p>
+        ) : unfilled.length === 0 ? (
+          <p className="text-table">Every placeholder is filled.</p>
+        ) : (
+          <ul className="flex flex-col gap-1">
+            {unfilled.map((u) => (
+              <li key={u.label} className="text-table text-pretty">
+                {u.field ? (
+                  <a href={`#${FIELD_ID(u.field)}`} className="underline-offset-2 hover:underline focus-visible:focus-ring">
+                    {u.label}
+                  </a>
+                ) : (
+                  <span className="text-muted-foreground">{u.label}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="text-meta text-pretty text-muted-foreground">Anything left shows in the file as its [bracket], exactly as the template wrote it, so nothing is guessed.</p>
+      </RailBlock>
+      <div className="flex flex-col items-start gap-2 border-t border-border pt-5">
+        <Button
+          type="button"
+          pending={downloading}
+          onClick={() =>
+            startDownload(async () => {
+              if (dirty && !(await persist())) return;
+              // A file, not a page: the browser saves it and the page stays.
+              const a = document.createElement("a");
+              a.href = `/rfps/${rfpId}/drafting/proposal/file`;
+              a.download = "";
+              a.click();
+            })
+          }
+        >
+          Download the proposal
+        </Button>
+        <p className="text-meta text-pretty text-muted-foreground">
+          {fileName}. Word asks to update the table of contents when it opens; say yes. Edit the answers in their boxes and upload the file on Submit › Export to bring the changes back.
+        </p>
+      </div>
+    </>
+  );
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        startSave(async () => void (await persist()));
+      }}
+    >
+      <StageColumns rail={rail} railLabel="What the proposal holds and the download">
+        <div className="border-t border-border">
+          <Section n={1} id="proposal-look" title="Template and look">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor={ids.template} className="text-table">
+                Template
+              </label>
+              <ChoiceSelect
+                id={ids.template}
+                value={s.template}
+                onValueChange={(v) => {
+                  const next = templates.find((t) => t.id === v);
+                  if (!next) return;
+                  change({ ...s, template: v, lockup: next.lockups ? s.lockup : "tsi", fields: { ...s.fields, signer_name: next.signers[0].name, signer_title: next.signers[0].title } });
+                }}
+                options={templates.map((t) => ({ value: t.id, label: t.label }))}
+              />
+            </div>
+            <fieldset className="flex flex-col gap-1.5">
+              <legend className="mb-1.5 text-table">Cover</legend>
+              <Segmented
+                label="Cover"
+                value={s.cover}
+                onValueChange={(v) => change({ ...s, cover: v })}
+                options={[
+                  { value: "editorial", label: "Light editorial" },
+                  { value: "full_bleed", label: "Dark full-bleed" },
+                ]}
+              />
+            </fieldset>
+            {tpl.lockups && (
+              <fieldset className="flex flex-col gap-1.5">
+                <legend className="mb-1.5 text-table">Cover logo</legend>
+                <Segmented label="Cover logo" value={s.lockup} onValueChange={(v) => change({ ...s, lockup: v })} options={lockups.map((l) => ({ value: l.id, label: l.label }))} />
+                <p className="text-meta text-muted-foreground">The line of business lockup on the light cover, from the TSI brand guidelines.</p>
+              </fieldset>
+            )}
+            <fieldset className="flex flex-col gap-1.5">
+              <legend className="mb-1.5 text-table">Answers</legend>
+              <Segmented
+                label="Answers"
+                value={s.answers}
+                onValueChange={(v) => change({ ...s, answers: v })}
+                options={[
+                  { value: "latest", label: "Latest" },
+                  { value: "approved", label: "Approved only" },
+                ]}
+              />
+            </fieldset>
+          </Section>
+
+          <Section n={2} id="proposal-cover" title="Cover">
+            <Text k="response_title" label="Cover title" hint="The large line on the cover, in the client's terms: “Revenue recovery for Acme Health”." {...field} />
+            <Text k="client" label="Client name" {...field} />
+            <div className="grid gap-3 @lg:grid-cols-2">
+              <Text k="rfp_number" label="RFP number" hint="Without “RFP No.”: the template writes that." {...field} />
+              <Text k="submitted_on" label="Date" hint="As it should read: October 19, 2026." {...field} />
+            </div>
+            <Text k="rfp_title" label="RFP title" {...field} />
+          </Section>
+
+          <Section n={3} id="proposal-letter" title="Letter">
+            <div className="grid gap-3 @lg:grid-cols-2">
+              <Text k="buyer_name" label="To" hint="The buyer's contact." {...field} />
+              <Text k="buyer_title" label="Their title" hint="Left out when blank." {...field} />
+            </div>
+            <Text k="buyer_org" label="Organization" {...field} />
+            <div className="grid gap-3 @lg:grid-cols-2">
+              <Text k="buyer_address" label="Street address" hint="Left out when blank." {...field} />
+              <Text k="buyer_city" label="City, state and ZIP" hint="Left out when blank." {...field} />
+            </div>
+            <Text k="salutation" label="Dear" hint="“Ms. Rivera”." {...field} />
+            <Text k="outcome" label="What the client is buying" hint={`Finishes “The pages that follow lay out how ${tpl.brand} will …”, in one plain sentence.`} area rows={2} {...field} />
+            <Text k="goal" label="The client's goal or pressure point" hint="Finishes “[Client] is working to …”." area rows={2} {...field} />
+            <div className="grid gap-3 @lg:grid-cols-2">
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor={ids.signer} className="text-table">
+                  Signed by
+                </label>
+                <ChoiceSelect
+                  id={ids.signer}
+                  value={s.fields.signer_name}
+                  onValueChange={(v) => {
+                    const who = tpl.signers.find((p) => p.name === v);
+                    if (who) change({ ...s, fields: { ...s.fields, signer_name: who.name, signer_title: who.title } });
+                  }}
+                  options={tpl.signers.map((p) => ({ value: p.name, label: p.note ? `${p.name}, ${p.note}` : p.name }))}
+                />
+              </div>
+              <Text k="signer_title" label="Signer's title" {...field} />
+            </div>
+          </Section>
+
+          <Section n={4} id="proposal-contact" title="TSI contact">
+            <p className="text-table text-pretty text-muted-foreground">On the letter and the closing page. The RFP lead, unless you change it.</p>
+            <div className="grid gap-3 @lg:grid-cols-2">
+              <Text k="contact_name" label="Name" {...field} />
+              <Text k="contact_title" label="Title" {...field} />
+              <Text k="contact_email" label="Email" {...field} />
+              <Text k="contact_phone" label="Phone" {...field} />
+            </div>
+          </Section>
+
+          <Section n={5} id="proposal-summary" title="Executive summary and close">
+            <Text k="lead" label="Lead sentence" hint="The single most important reason this team is the right partner. It opens the executive summary." area rows={2} {...field} />
+            <Text
+              k="summary"
+              label="Executive summary"
+              hint="From the RFP's own executive summary answer when it has one. **Bold**, *italic*, and lines starting “• ” or “1. ” keep their look. Left blank, the template's guidance stays for you to replace in Word."
+              area
+              rows={10}
+              {...field}
+            />
+            {tpl.closingHeadline && <Text k="closing_headline" label="Closing headline" {...field} />}
+            <Text k="closing_line" label="Closing line" hint="One line that points to the next step." area rows={2} {...field} />
+          </Section>
+        </div>
+        <div className="flex flex-wrap items-center gap-3 border-t border-border pt-5">
+          <Button type="submit" variant="outline" pending={saving}>
+            Save
+          </Button>
+          {message && (
+            <p role={message.ok ? "status" : "alert"} className={cn("text-table", !message.ok && "text-gov-contradicts")}>
+              {message.message}
+            </p>
+          )}
+        </div>
+      </StageColumns>
+    </form>
+  );
+}

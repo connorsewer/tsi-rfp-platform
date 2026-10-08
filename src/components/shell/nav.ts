@@ -68,6 +68,7 @@ export const SEGMENT_LABELS: Record<string, string> = {
   drafting: "Answers",
   library: "Library used",
   registry: "Facts registry",
+  proposal: "Proposal",
   review: "Expert questions",
   export: "Submit",
   submission: "Checklist",

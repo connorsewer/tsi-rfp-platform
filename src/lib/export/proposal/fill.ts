@@ -1,0 +1,487 @@
+import JSZip from "jszip";
+import { parseBlocks, parseInline, type ListBlock } from "@/lib/text/rich";
+import { PLACEHOLDER } from "../word-tags";
+import {
+  blanked,
+  esc,
+  hasField,
+  hasSectionBreak,
+  joinBody,
+  protoFrom,
+  protoParagraph,
+  replaceInParagraph,
+  restyled,
+  styleProto,
+  splitBody,
+  styleOf,
+  textOf,
+  withStyle,
+  xmlChars,
+  type Block,
+  type Proto,
+  type Run,
+} from "./ooxml";
+import { TEMPLATES, type Cover, type Lockup, type TemplateId } from "./templates";
+
+/**
+ * D-177. Fills one of Nikki's proposal templates with an RFP's response. Pure: template bytes and
+ * the words in, a .docx out. What it does, part by part:
+ *
+ * - Cover: keeps the cover she picked (the light editorial one unless told otherwise) and drops
+ *   the other; on the TSI template the light cover's logo can be a sub-brand lockup.
+ * - Every [bracketed] placeholder it has a value for is filled, in the body and in the headers;
+ *   one it has no value for is left exactly as written and reported back, so nothing is guessed.
+ * - Letter: the template's own signer, or another for the same brand (name and title lines).
+ * - Table of contents: the field is kept and marked to rebuild when Word opens the file.
+ * - Executive summary: the summary and lead sentence, when written.
+ * - Proposal response: the RFP's headings one level under "Proposal response" (Heading 2 to 4),
+ *   each question in TSI Question, each answer in TSI Body Text and the TSI bullet styles, inside
+ *   a tagged control so an edited copy can come back (word-tags.ts).
+ * - Appendices: one per exhibit, or the section left out when there are none.
+ * - The grey instruction lines go once their part is filled; proof points and the closing page stay.
+ */
+
+export interface ProposalFields {
+  response_title: string;
+  client: string;
+  rfp_number: string;
+  rfp_title: string;
+  /** As it should read: "October 19, 2026". */
+  submitted_on: string;
+  buyer_name: string;
+  buyer_title: string;
+  buyer_org: string;
+  buyer_address: string;
+  buyer_city: string;
+  /** What follows "Dear": "Ms. Rivera". */
+  salutation: string;
+  /** Finishes "The pages that follow lay out how TSI will …". */
+  outcome: string;
+  /** Finishes "[Client] is working to …". */
+  goal: string;
+  contact_name: string;
+  contact_title: string;
+  contact_email: string;
+  contact_phone: string;
+  lead: string;
+  /** The executive summary, in the app's light marks (rich.ts). */
+  summary: string;
+  closing_line: string;
+  closing_headline: string;
+  signer_name: string;
+  signer_title: string;
+}
+
+export type BodyItem =
+  | { kind: "heading"; level: 1 | 2 | 3; text: string }
+  | { kind: "question"; label: string | null; text: string; answer: { tag: string; alias: string; text: string } };
+
+export interface ProposalInput {
+  template: TemplateId;
+  cover: Cover;
+  lockup: Lockup;
+  /** The lockup's PNG, when `lockup` isn't "tsi". */
+  lockupPng?: Buffer;
+  fields: ProposalFields;
+  body: BodyItem[];
+  /** Exhibit names, in order: Appendix A, B, … */
+  appendices: string[];
+}
+
+export interface ProposalResult {
+  buffer: Buffer;
+  /** Placeholders still in the document, outside the answers, in the order they appear. */
+  unfilled: string[];
+}
+
+const STYLE = {
+  question: "TSIQuestionwithoutNumber",
+  body: "TSIBodyText",
+  bullet: ["TSIBulletList1", "TSIBulletList2"],
+  finalBullet: ["TSIBulletList1-FinalBullet", "TSIBulletList2-FinalBullet"],
+  instruction: "TSIInstruction",
+} as const;
+
+/** Every client-name placeholder answers carry from the library ([ClientName], [Client Name]). */
+const CLIENT_TOKEN = /\[\s*client[\s_]*name\s*\]/gi;
+
+const SEP: Array<[string, string]> = [
+  ["[email] | [phone]", " | "],
+  ["[email] · [phone]", " · "],
+  ["[email | phone]", " | "],
+];
+
+/** The optional letter lines dropped, not left as brackets, when nobody gave them. */
+const OPTIONAL_LINES = new Set(["[Title]", "[Address]", "[City, State ZIP]"]);
+
+const joined = (parts: string[], sep: string) => parts.map((p) => p.trim()).filter(Boolean).join(sep);
+const letter = (i: number) => (i < 26 ? String.fromCharCode(65 + i) : `${String.fromCharCode(64 + Math.floor(i / 26))}${String.fromCharCode(65 + (i % 26))}`);
+
+/** The placeholder fills, longest and most specific first. A blank value leaves the placeholder. */
+function fills(f: ProposalFields): Array<[string | RegExp, string]> {
+  const contact = f.contact_name.trim() ? joined([f.contact_name, f.contact_title], ", ") : "";
+  return [
+    ["[Authorized contact name], [Title]", contact],
+    ["[Contact name], [Title]", contact],
+    ...SEP.map(([k, sep]): [string, string] => [k, joined([f.contact_email, f.contact_phone], sep)]),
+    ["[email]", f.contact_email],
+    ["[phone]", f.contact_phone],
+    ["[Response title]", f.response_title],
+    ["[Client / prospect name]", f.client],
+    ["[RFP / solicitation title]", f.rfp_title],
+    ["[RFP title]", f.rfp_title],
+    ["[Client name]", f.client],
+    ["[00000]", f.rfp_number],
+    ["[Month DD, YYYY]", f.submitted_on],
+    ["[Contact name]", f.buyer_name],
+    ["[Title]", f.buyer_title],
+    ["[Organization name]", f.buyer_org],
+    ["[Address]", f.buyer_address],
+    ["[City, State ZIP]", f.buyer_city],
+    ["[Mr./Ms. Last name]", f.salutation],
+    [/\[state the core outcome[^\]]*\]/, f.outcome],
+    [/\[reference the client[^\]]*\]/, f.goal],
+    [/\[One or two sentences[^\]]*\]/, f.lead],
+    [/\[One closing line[^\]]*\]/, f.closing_line],
+    ["[Closing headline]", f.closing_headline],
+  ];
+}
+
+function fillParagraph(xml: string, f: ProposalFields): string {
+  // No RFP number: "RFP No. [00000] | " goes from the running header rather than reading "RFP No. [00000]".
+  if (!f.rfp_number.trim()) xml = replaceInParagraph(xml, /RFP No\. \[00000\]\s*\|\s*/, () => "");
+  for (const [find, value] of fills(f)) {
+    if (!value.trim()) continue;
+    xml = replaceInParagraph(xml, find, () => xmlChars(value.trim()));
+  }
+  return xml;
+}
+
+// ------------------------------------------------------------------ answers
+
+function runsOf(text: string): Run[] {
+  return text.split("\n").flatMap((line, i) => {
+    const spans = parseInline(line);
+    const runs: Run[] = (spans.length ? spans : [{ text: "" }]).map((s) => ({ text: s.text, bold: s.bold, italic: s.italic }));
+    if (i > 0) runs[0] = { ...runs[0], br: true };
+    return runs;
+  });
+}
+
+interface Line {
+  depth: number;
+  ordered: boolean;
+  n: number;
+  text: string;
+}
+
+function listLines(list: ListBlock, depth: number, out: Line[] = []): Line[] {
+  list.items.forEach((item, i) => {
+    out.push({ depth, ordered: list.ordered, n: list.start + i, text: item.text });
+    for (const child of item.children) listLines(child, depth + 1, out);
+  });
+  return out;
+}
+
+/** The looks a filled response needs, each taken from the template's own sample paragraph. */
+export interface Protos {
+  heading: Proto;
+  question: Proto;
+  body: Proto;
+  bullet: [Proto, Proto];
+  finalBullet: [Proto, Proto];
+  appendixHeading: Proto;
+  appendixBody: Proto;
+}
+
+const DEFAULT_PROTOS: Protos = {
+  heading: styleProto("Heading2"),
+  question: styleProto(STYLE.question),
+  body: styleProto(STYLE.body),
+  bullet: [styleProto(STYLE.bullet[0]), styleProto(STYLE.bullet[1])],
+  finalBullet: [styleProto(STYLE.finalBullet[0]), styleProto(STYLE.finalBullet[1])],
+  appendixHeading: styleProto("Heading2"),
+  appendixBody: styleProto(STYLE.body),
+};
+
+/** The second-level list style for a first-level one, when the template has it. */
+const LEVEL_TWO: Record<string, string> = { TSIBulletList1: "TSIBulletList2", "TSIBulletList1-FinalBullet": "TSIBulletList2-FinalBullet", ListBullet: "ListBullet2" };
+
+/**
+ * Reads the template's samples: "1. [Section name]", "[Paste the RFP question here…]", "[Answer in
+ * plain…]", the "[Supporting point…]" bullets (the last one's style is the list's final line when it
+ * differs) and "Appendix A: [Name]". A sample a template lacks falls back to the TSI style. Pure.
+ */
+export function protosOf(blocks: Block[], styles: string): Protos {
+  const paras = blocks.filter((b) => b.kind === "p");
+  const find = (test: (t: string) => boolean) => paras.find((b) => test(textOf(b.xml)));
+  const proto = (test: (t: string) => boolean, fallback: Proto) => {
+    const b = find(test);
+    return b ? protoFrom(b.xml) : fallback;
+  };
+  const has = (style: string) => styles.includes(`w:styleId="${style}"`);
+  const bulletParas = paras.filter((b) => textOf(b.xml).includes("[Supporting point"));
+  const bullet = bulletParas.length ? protoFrom(bulletParas[0].xml) : DEFAULT_PROTOS.bullet[0];
+  const lastBullet = bulletParas.length ? protoFrom(bulletParas[bulletParas.length - 1].xml) : DEFAULT_PROTOS.finalBullet[0];
+  const styleIn = (p: Proto) => /<w:pStyle w:val="([^"]+)"/.exec(p.pPr)?.[1] ?? "";
+  const second = (p: Proto) => {
+    const two = LEVEL_TWO[styleIn(p)];
+    return two && has(two) ? restyled(p, two) : p;
+  };
+  return {
+    heading: proto((t) => t.includes("[Section name]"), DEFAULT_PROTOS.heading),
+    question: proto((t) => t.includes("Paste the RFP question here"), DEFAULT_PROTOS.question),
+    body: proto((t) => t.startsWith("[Answer in plain"), DEFAULT_PROTOS.body),
+    bullet: [bullet, second(bullet)],
+    finalBullet: [lastBullet, second(lastBullet)],
+    appendixHeading: proto((t) => /^Appendix A:/.test(t), DEFAULT_PROTOS.appendixHeading),
+    appendixBody: proto((t) => t.startsWith("[Appendix content"), DEFAULT_PROTOS.appendixBody),
+  };
+}
+
+/**
+ * An answer's paragraphs in the template's looks. Bullets take the template's bullet sample (and
+ * its second level), the last line of a list the sample's last line; a numbered line keeps its
+ * typed number with a hanging indent, so numbering never runs on from one answer to the next.
+ */
+export function answerParagraphs(md: string, protos: Protos = DEFAULT_PROTOS): string[] {
+  const out: string[] = [];
+  for (const block of parseBlocks(xmlChars(md))) {
+    if (block.type === "p") {
+      out.push(protoParagraph(protos.body, runsOf(block.text)));
+      continue;
+    }
+    const lines = listLines(block, 0);
+    lines.forEach((l, i) => {
+      const depth = Math.min(l.depth, 1);
+      const last = i === lines.length - 1;
+      if (l.ordered) {
+        const left = 360 * (l.depth + 1);
+        out.push(protoParagraph(protos.body, [{ text: `${l.n}. ` }, ...runsOf(l.text)], { ind: { left, hanging: 360 } }));
+      } else {
+        out.push(protoParagraph(last ? protos.finalBullet[depth] : protos.bullet[depth], runsOf(l.text)));
+      }
+    });
+  }
+  return out;
+}
+
+let controlId = 7100;
+
+/** One answer in a tagged control (word-tags.ts): its paragraphs, or grey words to type over when it is empty. */
+function answerControl(a: { tag: string; alias: string; text: string }, client: string, protos: Protos): string {
+  const words = client.trim() ? a.text.replace(CLIENT_TOKEN, client.trim()) : a.text;
+  const paras = words.trim() ? answerParagraphs(words, protos) : [];
+  const pr = `<w:alias w:val="${esc(a.alias)}"/><w:tag w:val="${esc(a.tag)}"/><w:id w:val="${controlId++}"/><w:lock w:val="sdtLocked"/>`;
+  if (!paras.length) {
+    const grey = protoParagraph({ ...protos.body, rPr: '<w:rPr><w:color w:val="8A94A3"/></w:rPr>' }, [{ text: PLACEHOLDER }]);
+    return `<w:sdt><w:sdtPr>${pr}<w:showingPlcHdr/></w:sdtPr><w:sdtContent>${grey}</w:sdtContent></w:sdt>`;
+  }
+  return `<w:sdt><w:sdtPr>${pr}</w:sdtPr><w:sdtContent>${paras.join("")}</w:sdtContent></w:sdt>`;
+}
+
+/** The response: the RFP's headings under "Proposal response" (so one level down), questions and answers. */
+function responseBlocks(body: BodyItem[], client: string, protos: Protos): Block[] {
+  const blocks: Block[] = [];
+  for (const item of body) {
+    if (item.kind === "heading") {
+      // The RFP's top level takes the template's section heading; deeper ones Heading 3 and 4.
+      const look = item.level === 1 ? protos.heading : styleProto(`Heading${item.level + 1}`);
+      blocks.push({ kind: "p", xml: protoParagraph(look, [{ text: xmlChars(item.text) }]) });
+    } else {
+      // As the UAS sample writes it: the RFP's number, two spaces, the question verbatim.
+      const words = xmlChars([item.label, item.text].filter(Boolean).join("  "));
+      blocks.push({ kind: "p", xml: protoParagraph(protos.question, [{ text: words }]) });
+      blocks.push({ kind: "sdt", xml: answerControl(item.answer, client, protos) });
+    }
+  }
+  return blocks;
+}
+
+// ------------------------------------------------------------------ parts
+
+const isHeading1 = (b: Block, text: string) => b.kind === "p" && styleOf(b.xml) === "Heading1" && textOf(b.xml).trim().toLowerCase() === text;
+const isInstruction = (b: Block) => b.kind === "p" && styleOf(b.xml) === STYLE.instruction;
+
+function indexOrThrow(blocks: Block[], test: (b: Block) => boolean, what: string, from = 0): number {
+  const i = blocks.findIndex((b, j) => j >= from && test(b));
+  if (i < 0) throw new Error(`This template has no ${what}, so it can't be filled. Check it still follows the TSI template layout.`);
+  return i;
+}
+
+/** The table of contents: its field kept, its "[Right-click…]" words gone, marked to rebuild on open. */
+function tocParagraph(xml: string, hasToc1: boolean): string {
+  let out = xml.replace(/<w:r\b(?:(?!<\/w:r>)[\s\S])*?<\/w:r>/g, (run) => {
+    if (run.includes("<w:fldChar") || run.includes("<w:instrText")) return run;
+    return "";
+  });
+  out = out.replace('w:fldCharType="begin"/>', 'w:fldCharType="begin" w:dirty="true"/>');
+  return withStyle(out, hasToc1 ? "TOC1" : null);
+}
+
+/** Puts a sub-brand lockup in place of the light cover's logo: width kept, height from the PNG. */
+function swapLogo(xml: string, rId: string, png: Buffer): string {
+  const w = png.readUInt32BE(16);
+  const h = png.readUInt32BE(20);
+  let done = false;
+  return xml.replace(/<w:drawing>(?:(?!<\/w:drawing>)[\s\S])*?<\/w:drawing>/g, (d) => {
+    // The cover's background picture is anchored behind the page; the logo is the first inline one.
+    if (done || !d.includes("<wp:inline")) return d;
+    done = true;
+    const cx = Number(/<wp:extent cx="(\d+)"/.exec(d)?.[1] ?? 0);
+    if (!cx) return d;
+    const cy = Math.round(cx * (h / w));
+    return d
+      .replace(/r:embed="[^"]+"/, `r:embed="${rId}"`)
+      .replace(/<wp:extent cx="\d+" cy="\d+"\/>/, `<wp:extent cx="${cx}" cy="${cy}"/>`)
+      .replace(/<a:ext cx="\d+" cy="\d+"\/>/, `<a:ext cx="${cx}" cy="${cy}"/>`);
+  });
+}
+
+/** Word's settings: rebuild fields (the table of contents) when the file opens. Order matters to Word. */
+function withUpdateFields(settings: string): string {
+  if (settings.includes("<w:updateFields")) return settings;
+  const before = ["<w:hdrShapeDefaults", "<w:footnotePr", "<w:endnotePr", "<w:compat", "<w:docVars", "<w:rsids", "<m:mathPr", "<w:attachedSchema", "<w:themeFontLang", "<w:clrSchemeMapping", "<w:decimalSymbol", "<w:listSeparator", "</w:settings>"];
+  for (const tag of before) {
+    const at = settings.indexOf(tag);
+    if (at >= 0) return settings.slice(0, at) + '<w:updateFields w:val="true"/>' + settings.slice(at);
+  }
+  return settings;
+}
+
+const PLACEHOLDER_RE = /\[[^\][]{1,160}\]/g;
+
+function leftovers(xml: string): string[] {
+  const outside = xml.replace(/<w:sdt>(?:(?!<\/w:sdt>)[\s\S])*?<\/w:sdt>/g, "");
+  const out: string[] = [];
+  for (const p of outside.match(/<w:p\b(?:(?!<\/w:p>)[\s\S])*?<\/w:p>/g) ?? []) {
+    if (styleOf(p) === STYLE.instruction) continue;
+    for (const m of textOf(p).matchAll(PLACEHOLDER_RE)) out.push(m[0]);
+  }
+  return out;
+}
+
+export async function fillProposal(template: Buffer, input: ProposalInput): Promise<ProposalResult> {
+  const zip = await JSZip.loadAsync(template);
+  const docFile = zip.file("word/document.xml");
+  if (!docFile) throw new Error("That template has no document part.");
+  const f = input.fields;
+  const tpl = TEMPLATES[input.template];
+  const styles = (await zip.file("word/styles.xml")?.async("string")) ?? "";
+  const parts = splitBody(await docFile.async("string"));
+  let blocks = parts.blocks;
+  const protos = protosOf(blocks, styles);
+
+  // 1. Cover: the first section is the light editorial cover, the second the full-bleed one.
+  const breaks = blocks.map((b, i) => (hasSectionBreak(b) && b.kind === "p" ? i : -1)).filter((i) => i >= 0);
+  if (breaks.length < 4) throw new Error("This template's sections aren't the TSI layout (two covers, letter, body, closing page).");
+  const [endCover1, endCover2] = breaks;
+  if (input.cover === "editorial") {
+    blocks = [...blocks.slice(0, endCover1 + 1), ...blocks.slice(endCover2 + 1)];
+  } else {
+    blocks = blocks.slice(endCover1 + 1);
+  }
+
+  // 2. Logo: a sub-brand lockup on the TSI template's light cover.
+  if (input.cover === "editorial" && tpl.lockups && input.lockup !== "tsi" && input.lockupPng) {
+    const relsFile = "word/_rels/document.xml.rels";
+    let rels = (await zip.file(relsFile)?.async("string")) ?? "";
+    const rId = "rIdTsiLockup";
+    const media = `media/lockup-${input.lockup}.png`;
+    zip.file(`word/${media}`, input.lockupPng);
+    rels = rels.replace("</Relationships>", `<Relationship Id="${rId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="${media}"/></Relationships>`);
+    zip.file(relsFile, rels);
+    const coverEnd = blocks.findIndex((b) => hasSectionBreak(b));
+    const at = blocks.findIndex((b, i) => i <= coverEnd && b.xml.includes("<wp:inline"));
+    if (at >= 0) blocks[at] = { ...blocks[at], xml: swapLogo(blocks[at].xml, rId, input.lockupPng) };
+  }
+
+  // 3. Executive summary, response and appendices, found by their Heading 1s.
+  const exec = indexOrThrow(blocks, (b) => isHeading1(b, "executive summary"), "Executive summary heading");
+  const summary = f.summary.trim();
+  if (summary) {
+    const instr = blocks.findIndex((b, i) => i > exec && isInstruction(b));
+    const firstHeadingAfter = blocks.findIndex((b, i) => i > exec && b.kind === "p" && styleOf(b.xml) === "Heading1");
+    if (instr > exec && (firstHeadingAfter < 0 || instr < firstHeadingAfter)) {
+      blocks.splice(instr, 1, ...answerParagraphs(summary, protos).map((xml): Block => ({ kind: "p", xml })));
+    }
+  }
+
+  const response = indexOrThrow(blocks, (b) => isHeading1(b, "proposal response"), "Proposal response heading");
+  const appendices = indexOrThrow(blocks, (b) => isHeading1(b, "appendices"), "Appendices heading", response + 1);
+  if (blocks.slice(response + 1, appendices).some(hasSectionBreak)) throw new Error("This template's response section isn't where it's expected.");
+  controlId = 7100;
+  blocks.splice(response + 1, appendices - response - 1, ...responseBlocks(input.body, f.client, protos));
+
+  const appStart = blocks.findIndex((b) => isHeading1(b, "appendices"));
+  const appEnd = blocks.findIndex((b, i) => i > appStart && hasSectionBreak(b));
+  const pageBreak = blocks.slice(appStart, appEnd).find((b) => b.xml.includes('w:type="page"'))?.xml ?? '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+  if (input.appendices.length) {
+    const made: Block[] = [];
+    input.appendices.forEach((name, i) => {
+      if (i > 0) made.push({ kind: "p", xml: pageBreak });
+      made.push({ kind: "p", xml: protoParagraph(protos.appendixHeading, [{ text: xmlChars(`Appendix ${letter(i)}: ${name}`) }]) });
+      made.push({ kind: "p", xml: protoParagraph(protos.appendixBody, [{ text: "[Appendix content or a pointer to an attached file.]" }]) });
+    });
+    blocks.splice(appStart + 1, appEnd - appStart - 1, ...made);
+  } else {
+    blocks.splice(appStart, appEnd - appStart);
+  }
+
+  // 4. Every other paragraph: placeholders, the signer, instructions, the contents field.
+  const hasToc1 = styles.includes('w:styleId="TOC1"');
+  const swapSigner = f.signer_name.trim() && f.signer_name.trim() !== tpl.signer.name;
+  const out: Block[] = [];
+  let signerAt = -1;
+  for (const b of blocks) {
+    if (b.kind !== "p") {
+      out.push(b.kind === "tbl" ? { ...b, xml: b.xml.replace(/<w:p\b(?:(?!<\/w:p>)[\s\S])*?<\/w:p>/g, (p) => fillParagraph(p, f)) } : b);
+      continue;
+    }
+    const words = textOf(b.xml).trim();
+    if (isInstruction(b)) {
+      if (hasField(b.xml)) out.push({ ...b, xml: tocParagraph(b.xml, hasToc1) });
+      else if (/^\[Replace this section/.test(words) && !summary) out.push(b);
+      else if (b.xml.includes("<w:drawing") || b.xml.includes("<w:sectPr") || /client logo/i.test(words)) out.push({ ...b, xml: blanked(b.xml) });
+      continue;
+    }
+    // The cover's "RFP No." line when the RFP has no number.
+    if (!f.rfp_number.trim() && words === "RFP No. [00000]") continue;
+    if (OPTIONAL_LINES.has(words) && !(words === "[Title]" ? f.buyer_title : words === "[Address]" ? f.buyer_address : f.buyer_city).trim()) {
+      // The block's last line keeps the space after it.
+      const prev = out.at(-1);
+      if (styleOf(b.xml) === "TSIBodyTextNoSpaceBefore" && prev && styleOf(prev.xml) === "TSIBodyTextNoSpaceBeforeAfter") out[out.length - 1] = { ...prev, xml: withStyle(prev.xml, "TSIBodyTextNoSpaceBefore") };
+      continue;
+    }
+    if (swapSigner && words === tpl.signer.name) {
+      signerAt = out.length;
+      out.push({ ...b, xml: replaceInParagraph(b.xml, tpl.signer.name, () => xmlChars(f.signer_name.trim())) });
+      continue;
+    }
+    if (swapSigner && signerAt === out.length - 1 && words === tpl.signer.title) {
+      out.push({ ...b, xml: replaceInParagraph(b.xml, tpl.signer.title, () => xmlChars(f.signer_title.trim() || "[Title]")) });
+      continue;
+    }
+    out.push({ ...b, xml: fillParagraph(b.xml, f) });
+  }
+
+  const documentXml = joinBody({ ...parts, blocks: out });
+  zip.file("word/document.xml", documentXml);
+
+  // 5. Headers and footers carry the client, RFP number and title on every page.
+  const unfilled = leftovers(documentXml);
+  for (const name of Object.keys(zip.files).filter((n) => /^word\/(header|footer)\d+\.xml$/.test(n))) {
+    const xml = (await zip.file(name)!.async("string")).replace(/<w:p\b(?:(?!<\/w:p>)[\s\S])*?<\/w:p>/g, (p) => fillParagraph(p, f));
+    zip.file(name, xml);
+    unfilled.push(...leftovers(xml));
+  }
+
+  // 6. A document, not a template, that rebuilds its contents when it opens.
+  const types = (await zip.file("[Content_Types].xml")?.async("string")) ?? "";
+  zip.file("[Content_Types].xml", types.replace("wordprocessingml.template.main+xml", "wordprocessingml.document.main+xml"));
+  const settings = await zip.file("word/settings.xml")?.async("string");
+  if (settings) zip.file("word/settings.xml", withUpdateFields(settings).replace(/<w:attachedTemplate [^>]*\/>/, ""));
+
+  const buffer = await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" });
+  return { buffer, unfilled: [...new Set(unfilled)] };
+}

@@ -33,6 +33,7 @@ export function goToEntries(pathname: string): PaletteEntry[] {
         { id: "go:stage:timeline", label: SEGMENT_LABELS.timeline, detail: "This RFP", href: `/rfps/${rfpId}/timeline` },
         { id: "go:stage:review", label: SEGMENT_LABELS.review, detail: "This RFP", href: `/rfps/${rfpId}/review` },
         { id: "go:stage:registry", label: SEGMENT_LABELS.registry, detail: "This RFP", href: `/rfps/${rfpId}/drafting/registry` },
+        { id: "go:stage:proposal", label: "Branded proposal", detail: "This RFP · Draft", href: `/rfps/${rfpId}/drafting/proposal` },
       ]
     : [];
   // D-131: the tour picks up where the person left it; each chapter can be opened by name too.

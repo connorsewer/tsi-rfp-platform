@@ -52,9 +52,9 @@ export const GUIDE_STAGES: GuideStage[] = [
   {
     key: "draft",
     label: "Draft",
-    what: "Every question gets an answer drafted from TSI's approved library, citing its sources. Writers edit and approve; what the library can't answer goes to an expert.",
+    what: "Every question gets an answer drafted from TSI's approved library, citing its sources. Writers edit and approve; what the library can't answer goes to an expert. Proposal puts the whole package in the brand's Word template as you go.",
     who: "Writers, with experts",
-    where: ["Answers", "Library used", "Facts registry"],
+    where: ["Answers", "Library used", "Facts registry", "Proposal"],
     next: "Approve answer",
     show: { chapter: "flow", step: 8 },
   },

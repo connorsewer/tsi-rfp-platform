@@ -8,7 +8,7 @@ import type { Db } from "@/lib/domain/db";
 import { content_item_versions, content_items, document_import_changes, document_imports, requirements, response_items, workflow_events } from "@/lib/domain/schema";
 import { editContentItem } from "@/lib/library/edit";
 import { editResponse, writeResponse } from "@/lib/review/states";
-import { spansToMd, type Span } from "@/lib/text/rich";
+import { parseBlocks, spansToMd, type Span } from "@/lib/text/rich";
 import { normalizeText, parseTag, restoreMarkers, textForMode, type Tag } from "./word-tags";
 import { checkZip, ROUND_TRIP_LIMITS } from "@/lib/ingest/zip-guard";
 
@@ -76,6 +76,59 @@ function paragraphs(n: XNode, acc: XNode[] = []): XNode[] {
 }
 
 /**
+ * D-177: a paragraph Word shows as a list line. The branded proposal writes bullets in the
+ * template's bullet styles (no typed "• ") and numbered lines as typed "1. " with a hanging
+ * indent; a person may also turn lines into Word's own bullets. Each comes back as the app's
+ * list line, two spaces of indent per level, so the answer reads as it was written.
+ */
+function listLine(p: XNode, text: string): { line: string; depth: number; ordered: boolean } | null {
+  const pPr = children(p).find((c) => isW(c, "pPr"));
+  const props = pPr ? children(pPr) : [];
+  const style = attr(props.find((c) => isW(c, "pStyle")) ?? p, "val");
+  const numPr = props.find((c) => isW(c, "numPr"));
+  const ind = props.find((c) => isW(c, "ind"));
+  const left = Number(attr(ind ?? p, "left") || attr(ind ?? p, "start") || 0);
+  const hanging = Number(attr(ind ?? p, "hanging") || 0);
+  const typed = /^\d{1,3}[.)][ \t]/.test(text);
+  if (typed && hanging > 0) {
+    const depth = Math.max(0, Math.round(left / 360) - 1);
+    return { line: `${"  ".repeat(depth)}${text}`, depth, ordered: true };
+  }
+  const bulletStyle = /bullet/i.test(style);
+  if (!bulletStyle && !numPr) return null;
+  const ilvl = numPr ? Number(attr(children(numPr).find((c) => isW(c, "ilvl")) ?? p, "val") || 0) : 0;
+  const styleDepth = Number(/(\d)(?:\D*)$/.exec(style)?.[1] ?? 1) - 1;
+  const depth = Math.max(ilvl, bulletStyle ? styleDepth : 0, 0);
+  return { line: `${"  ".repeat(depth)}${typed || /^[•-][ \t]/.test(text) ? text : `• ${text}`}`, depth, ordered: typed };
+}
+
+/**
+ * The words of a control's paragraphs: a blank line between paragraphs, one line break inside a
+ * list. A top-level line of the other kind (numbers after bullets) starts a new list.
+ */
+function controlText(content: XNode, authors: Set<string>): string {
+  let out = "";
+  let run: boolean | null = null;
+  for (const p of paragraphs(content)) {
+    const words = paragraphText(p, authors);
+    const list = words.trim() ? listLine(p, words) : null;
+    const joins = list !== null && run !== null && (list.depth > 0 || list.ordered === run);
+    if (out) out += joins ? "\n" : "\n\n";
+    out += list?.line ?? words;
+    run = list === null ? null : list.depth === 0 ? list.ordered : run;
+  }
+  return out;
+}
+
+/** D-177: the same answer whether lists sit after a blank line or a single one, "- " or "• ". */
+export function sameAnswer(uploaded: string, base: string): boolean {
+  const a = normalizeText(uploaded);
+  if (a === base) return true;
+  const shape = (t: string) => JSON.stringify(parseBlocks(t.replace(/^( *)-([ \t])/gm, "$1•$2")));
+  return shape(a) === shape(base);
+}
+
+/**
  * DT-5: Word can collapse an empty box into a zero-width control inside a paragraph, and
  * what a person then types lands right after it. When the box itself is empty, the words
  * that follow it in the same paragraph, up to any next box, are its answer.
@@ -125,7 +178,7 @@ export async function readTaggedDocx(buffer: Buffer): Promise<{ items: ReadItem[
         ? ""
         : isW(sdt.parentNode ?? sdt, "p")
           ? paragraphText(content, authors) || typedBeside(sdt, authors)
-          : paragraphs(content).map((p) => paragraphText(p, authors)).join("\n\n");
+          : controlText(content, authors);
     items.push({ tag, text: normalizeText(text), authors: [...authors] });
   }
   return { items, unknownTags };
@@ -195,7 +248,7 @@ export async function importEditedDocument(
         continue;
       }
       const baseWords = base?.response_text ?? "";
-      if (normalizeText(item.text) === textForMode(baseWords, item.tag.mode)) {
+      if (sameAnswer(item.text, textForMode(baseWords, item.tag.mode))) {
         unchanged++;
         continue;
       }
@@ -221,7 +274,7 @@ export async function importEditedDocument(
         unknown++;
         continue;
       }
-      if (normalizeText(item.text) === textForMode(baseWords, item.tag.mode)) {
+      if (sameAnswer(item.text, textForMode(baseWords, item.tag.mode))) {
         unchanged++;
         continue;
       }
