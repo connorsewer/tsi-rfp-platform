@@ -1,6 +1,6 @@
 # Work order: `ask`
 
-Owner: the Ask thread in the Claude project. It owns behaviour, safety and architecture. The Ask UI and feel thread owns the look, motion and interaction of every surface named here, and designs against this file. Decisions: D-181 (the agency line and the design) and D-182 (spend). Design: https://claude.ai/artifact/Ut2crHodVwZ8Jc5Djue5GF. Review: https://claude.ai/artifact/FLG4g47rwjj1yGMs7NtwiF. Evals: `docs/evals/ask.md`.
+Owner: the Ask thread in the Claude project. It owns behaviour, safety and architecture. The Ask UI and feel thread owns the look, motion and interaction of every surface named here, and designs against this file. Decisions: D-181 (the agency line and the design) and D-182 (spend). Design: https://claude.ai/artifact/Ut2crHodVwZ8Jc5Djue5GF. Review: https://claude.ai/artifact/FLG4g47rwjj1yGMs7NtwiF. Interface (look, motion, every state): https://claude.ai/artifact/1HfGLPcd9QL7A4sSGjmz6o. Evals: `docs/evals/ask.md`.
 
 Ask is one conversation, on every page, that can do anything a person can do in the app except the acts on the line. It acts through the same code the buttons run, under the same permissions. Everything it touches is marked "via Ask", and every turn can be undone as one.
 
