@@ -5,7 +5,7 @@ import { headingPaths, headingsToWrite, inDocumentOrder, isHeading, levelOf } fr
 import { frozenSourcesFor } from "@/lib/draft/sources";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { actorName } from "@/lib/shell/people";
-import { flagPhrase, unbackedSentences } from "@/components/write/citations";
+import { flagPhrase, unbackedSentences } from "@/lib/write/citations";
 import { passagesFor } from "./answers";
 
 export type NoteTone = "blocked" | "contradicts" | "unbacked";

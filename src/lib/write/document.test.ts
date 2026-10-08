@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { documentOf, notesFor } from "./document";
+import { documentOf, notesFor, type DocumentSection } from "./document";
+import { firstOpen } from "./document-start";
 
 function setup() {
   const db = openDb(":memory:");
@@ -73,5 +74,21 @@ describe("notesFor", () => {
       ["contradicts", "10,000+"],
       ["unbacked", "We answer every call within 30 seconds"],
     ]);
+  });
+});
+
+describe("firstOpen", () => {
+  const answer = (requirement_id: string, mine: boolean, item: "none" | "clean" | "noted") => ({
+    kind: "answer" as const, requirement_id, label: requirement_id, question: "", owner_name: null, mine,
+    item: item === "none" ? null : { response_item_id: `r-${requirement_id}`, version: 1, text: "Words.", sourceSet: null, passages: {}, notes: item === "noted" ? [{ tone: "unbacked" as const, phrase: "Words.", detail: "" }] : [] },
+  });
+  const doc = (...blocks: ReturnType<typeof answer>[]) => [{ requirement_id: null, title: null, blocks, total: blocks.length, drafted: 0, mine: false }] as unknown as DocumentSection[];
+
+  it("starts a writer at their own answer that is undrafted or still noted, before anyone else's", () => {
+    expect(firstOpen(doc(answer("a", false, "none"), answer("b", true, "clean"), answer("c", true, "noted")))).toBe("c");
+  });
+  it("falls back to the first undrafted answer, and to the top when everything is drafted", () => {
+    expect(firstOpen(doc(answer("a", false, "clean"), answer("b", false, "none")))).toBe("b");
+    expect(firstOpen(doc(answer("a", false, "clean")))).toBeNull();
   });
 });

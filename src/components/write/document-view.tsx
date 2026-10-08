@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useQueryState } from "nuqs";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Segmented } from "@/components/tsi/sub-nav";
 import { AnswerBody, itemRef } from "@/components/write/answer-body";
-import { citedIds, stripMarkers } from "@/components/write/citations";
 import { cn } from "@/lib/utils";
+import { citedIds, stripMarkers } from "@/lib/write/citations";
 import type { DocumentAnswer, DocumentNote, DocumentSection, NoteTone } from "@/lib/write/document";
+import { firstOpen } from "@/lib/write/document-start";
 
 type Mode = "writing" | "print";
 
@@ -22,7 +23,9 @@ const TONE_WORD: Record<NoteTone, string> = {
   unbacked: "No source backs this",
 };
 
-const anchor = (s: DocumentSection) => `section-${s.requirement_id ?? "start"}`;
+const anchor = (s: DocumentSection) => `section-${s.requirement_id ?? "opening"}`;
+const answerAnchor = (requirementId: string) => `q-${requirementId}`;
+
 
 /**
  * Draft › Document. Writing shows the answers in the reading face with their notes in the
@@ -38,6 +41,13 @@ export function DocumentView({ rfpId, sections, template }: { rfpId: string; sec
   const outline = sections.length > 1;
   const total = sections.reduce((n, s) => n + s.total, 0);
   const drafted = sections.reduce((n, s) => n + s.drafted, 0);
+  useEffect(() => {
+    if (window.location.hash !== "#start") return;
+    const id = firstOpen(sections);
+    const target = id ? document.getElementById(answerAnchor(id)) : null;
+    history.replaceState(null, "", target ? `#${target.id}` : window.location.pathname + window.location.search);
+    target?.scrollIntoView({ block: "start" });
+  }, [sections]);
   const answersHref = (requirementId: string) => `/rfps/${rfpId}/drafting?requirement=${encodeURIComponent(requirementId)}`;
 
   if (total === 0) {
@@ -113,7 +123,7 @@ function Answer({ a, print, folded, edit, openSources }: { a: DocumentAnswer; pr
   const showMargin = !print && !folded && notes.length > 0;
   const firstSource = a.item ? (a.item.sourceSet?.[0]?.content_item_id ?? citedIds(a.item.text)[0] ?? null) : null;
   return (
-    <div className={cn("grid gap-x-8 gap-y-2", !print && "@5xl:grid-cols-[minmax(0,68ch)_minmax(0,1fr)]")}>
+    <div id={answerAnchor(a.requirement_id)} className={cn("scroll-mt-4 grid gap-x-8 gap-y-2", !print && "@5xl:grid-cols-[minmax(0,68ch)_minmax(0,1fr)]")}>
       <div className="flex min-w-0 flex-col gap-1.5">
         <p className={cn("flex items-baseline gap-2", print ? "text-table font-semibold text-[color:var(--paper-ink)]" : "text-meta text-tertiary")}>
           {!print && <span className="font-mono tabular-nums">{a.label}</span>}
