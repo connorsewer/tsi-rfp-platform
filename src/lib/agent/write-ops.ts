@@ -279,7 +279,7 @@ export const PROPOSE_OPS: Op[] = [
 export const ASK_OPS: Op[] = [
   define({
     name: "ask_person",
-    title: "Ask a person to do something",
+    title: "Request a decision from a person",
     description:
       "Files a request in the person's Today for an act only a person may do: approve answers, record the pursue decision, set the tier, promote library entries, send a review link or authorize the submission. The person does it; you can't. For approve_answers pass the response_item_ids; the person can approve them all from the card.",
     kind: "ask",

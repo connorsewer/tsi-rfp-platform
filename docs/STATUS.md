@@ -1,8 +1,19 @@
-# Build board — TSI RFX Platform demo
+# Build board — TSI RFX Platform
 
-Demo: Friday 2026-09-25 for Nikki Parker (done). This file is the board and the recovery point. The work runs as a Claude project (a coordinator plus one thread per piece of work, see `AGENTS.md`); project memory carries the day-to-day, and this file carries what a fresh session needs.
+The board and the recovery point. The work runs as a Claude project (a coordinator plus one thread per piece of work, see `AGENTS.md`); project memory carries the day-to-day, and this file carries what a fresh session needs. The demo for Nikki Parker ran on 2026-09-25; the app has been in daily use since.
 
-## State right now (2026-09-25, after the demo)
+## State right now (2026-10-08)
+
+- **Live** on Railway at `https://tsi-rfp-platform-production.up.railway.app`, deployed from `main` on every merge (no staging copy until Connor finishes D-104, `docs/DEPLOY.md`; treat each merge as a release). Data and files live on the `rfx-data` volume (1 GB, about half used).
+- **Merged:** PRs #1 to #328. CI typechecks, lints, tests and builds every PR (about five minutes; evals run as warnings). About 1,750 tests. Migrations run through 0029 (`proposed_changes`); the next number is handed out by the coordinator in merge order. Decisions run through D-182; D-179 is free.
+- **Live switches:** `SIGN_IN=on` (super admin, writer, viewer; D-089), `/api/mcp` on with hashed keys, CSP report-only, CRM sync and write-back every five minutes (D-136, D-139), the portal watch, Jev pinned. Email is off until `SMTP_URL` and `EMAIL_FROM` are set (D-142); backups are off until the Railway bucket exists; the AI spend ceiling is one weekly pool computed from the number of people (D-178; D-182's personal allowances are decided, not built).
+- **What the app does now:** an RFP walks Triage (files and checks, requirements, fields, decision), Plan & assign, Draft (answers, library used, facts registry, proposal), Review, Submit and Debrief. Intake takes the mailbox, the portal watch and uploads. The Library holds about 3,200 answers with trust status, a facts registry and proposed changes from Word, notes and the consistency pass (D-178). Branded proposal templates export from Draft on (D-177, #315 to #321). CRM records can be created for a converted RFP (D-180). Onboarding tours and How the app works (D-131, D-173). An agent endpoint with read, work, propose and request lanes (D-079).
+- **In flight:** the foundation pass before Ask and the Writer view (review doc, 2026-10-08): helpers out of components with a lint boundary, typed refusals and a server-action gate table, one writer for workflow events, this board. Then Writer W1 (Draft › Document) and Ask step 0a in parallel windows, then W2, Ask 2, W3, Ask 3 to 5 (`docs/work-orders/WO-ask.md`, project memory for the Writer view).
+- **Waiting on Connor:** staging (D-104), the first live CRM Create test, the Railway bucket for backups, SMTP, CSP enforce, the product name, and the items in project memory.
+- **Waiting on TSI IT:** Entra sign-in, the live intake mailbox, experts in Outlook and Teams, and SharePoint sync. `docs/work-orders/WO-entra.md` has the design and the exact ask.
+- **Facts the code must respect:** TSI holds neither ISO 27001 nor HITRUST (not even "aligned"); AI never approves or submits (rule 12, D-181); every finding from past audits is tracked in the audit-of-audits matrix (project file `audit-of-audits/audit-of-audits.md`).
+
+## History: state after the demo (2026-09-25)
 
 - **Live** on Railway at `https://tsi-rfp-platform-production.up.railway.app`, deployed from `main` on every merge. `/api/health` opens the database before Railway sends traffic (D-107). A staging copy and "Promote to live" are in the repo (D-104) and wait on Connor's one-time Railway setup (DEPLOY.md).
 - **Merged:** PRs #1 to #217. CI typechecks, lints, tests and builds every PR. Migrations run through 0020, and decisions through D-113. Migration numbers aren't reserved: a thread regenerates its migration on the latest `main` at merge time.
