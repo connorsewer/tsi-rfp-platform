@@ -61,9 +61,8 @@ describe("filling Nikki's templates (D-177)", () => {
     it(`fills ${id} with nothing left but what nobody said`, async () => {
       const template = fs.readFileSync(templatePath(id));
       const { buffer, unfilled } = await fillProposal(template, input(id));
-      // UAS ships a third proof point still to be written; the template's own words, not ours.
       // Each appendix's body is the exhibit itself, added in Word.
-      expect(unfilled.filter((u) => !["[Metric]", "[Add a UAS proof point]"].includes(u) && !u.startsWith("[Appendix content"))).toEqual([]);
+      expect(unfilled.filter((u) => !u.startsWith("[Appendix content"))).toEqual([]);
       const { zip, xml } = await docOf(buffer);
       const types = await zip.file("[Content_Types].xml")!.async("string");
       expect(types).toContain("wordprocessingml.document.main+xml");
@@ -117,6 +116,9 @@ describe("filling Nikki's templates (D-177)", () => {
     expect(xml).toContain("Patty Peterson");
     expect(xml).toContain("Executive Vice President, UAS");
     expect(xml).not.toContain("President, UAS (a TSI company)");
+    // The third proof point Connor picked on 8 Oct.
+    expect(xml).toContain("<w:t>55+</w:t>");
+    expect(xml).toContain("years in higher education loan servicing");
     expect(signersFor("tsi").find((p) => p.name === "Thad Rooney")?.title).toBe("Executive Vice President, TSI CXBPO");
   });
 
