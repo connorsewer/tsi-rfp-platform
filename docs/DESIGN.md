@@ -305,7 +305,7 @@ Hue, icon shape and words each carry the verdict alone, so the chip reads in gra
 | Blocked | `octagon-x`, filled slab | d3_certification blocked; a refused always-human precondition |
 | Out of circulation | `book-open`, `lock`, `arrow-right`, `archive`, `circle-slash`, `circle-minus` | trust reference_only, opportunity_specific, superseded, archived, rejected; gate not_a_gate; extracted not_applicable |
 
-- **Suggested vs decided.** A system suggestion (gate `system_classification`, a recommendation) renders with a dashed edge and white fill plus the word "suggested". A person's decision renders solid with their name. This is how the UI makes "AI proposes, a person disposes" visible without reading.
+- **Suggested vs decided.** A system suggestion (gate `system_classification`, a recommendation) renders with a dashed edge and white fill plus the word "suggested". A person's decision renders solid with their name. This is how the UI makes "AI proposes, a person disposes" visible without reading. The same rule covers anything an agent proposes outside a chip: Ask's proposals, plans and evidence, and an MCP agent's proposals, carry the dashed edge until a person decides, then turn solid with that person's name.
 - **Roll-up** on a row shows counts in fixed order (blocked, contradicts, unverified, supports), omits zeros, and spells the counts out in its accessible name.
 - Labels are words a person says: "Unreviewed", not `imported_unreviewed`; "Not in registry", not `amber`.
 
@@ -343,13 +343,15 @@ Where a row opens (D-105): a page when the row is a workspace (an RFP, an intake
 
 ## Motion
 
-Motion explains a change of state and stops. Tokens: `dur-1` 120 ms (hover, press, chip swap), `dur-2` 180 ms (panel open, row insert, approval landing), `dur-3` 240 ms (drawer and dialog enter). Easing: `ease-out` cubic-bezier(0.2, 0, 0, 1) for enter, `ease-in` cubic-bezier(0.4, 0, 1, 1) for exit (exit runs at 0.75 of enter). Uses:
+Motion explains a change of state and stops. Tokens: `dur-1` 120 ms (hover, press, chip swap), `dur-2` 180 ms (panel open, row insert, approval landing), `dur-3` 240 ms (drawer and dialog enter). Easing: `ease-out` cubic-bezier(0.2, 0, 0, 1) for enter and, in new work, for exit too, at 0.75 of the enter time; ease-in starts slowly at the moment the person is watching, so the same duration feels slower. Existing `ease-in` cubic-bezier(0.4, 0, 1, 1) exits move over as their components are touched. Uses:
 
 - **Approval lands:** the chip crossfades from dashed to solid and the row's background pulses `surface-selected` once (180 ms).
 - **AI job running:** a spinning `loader-circle` in `activity` blue with a count ("Checking claims 4 of 6"). Long jobs also show in the job tray. No shimmer on content that exists.
 - **Panels:** the evidence panel and sheets slide 8 px and fade; they never bounce.
 - **Reduced motion (audit 6 P10):** fades, colour and blur keep their durations; anything that slides, scales or resizes lands at once. The spinner keeps turning, since it is the only sign of work, and progress text still updates.
 - **Label morph (audit 6 P9):** a button whose label changes with state wraps it in `Morph`, so the new words blur in over `--dur-2`.
+- **Opened by a key, no motion.** A surface the person opens with a shortcut (Ask on `⌘J` and `⌘⇧J`, the palette on `⌘K`) appears at once, because it's opened dozens of times a day. Opened by a click, it fades in from 8 px over `dur-2`.
+- **Streamed text settles by the sentence.** Model text that streams (Ask, Draft all, edits in the Document) shows each sentence only once it's whole, fading in from a 3 px blur with the `tsi-morph` keyframes over `dur-2`. No caret, no per-token typing, so a paragraph never reflows while someone reads it.
 
 Decorative motion (Magic UI, Aceternity effects) is allowed only on empty states, the sign-in page and one "AI is working" illustration on a first-run job. Never on a table, form or review screen.
 
