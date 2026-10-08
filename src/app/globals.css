@@ -88,6 +88,7 @@
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
   --font-heading: var(--font-sans);
+  --font-reading: var(--font-literata), "Iowan Old Style", Charter, Georgia, serif;
 
   --radius-xs: 3px;
   --radius-sm: 5px;
@@ -452,6 +453,7 @@
     white-space: nowrap;
   }
   .reading {
+    font-family: var(--font-reading);
     font-size: 15px;
     line-height: 24px;
     max-width: 68ch;

@@ -153,7 +153,7 @@ export function EditableBody({
   const count = stripMarkers(plainText(text)).length;
   return (
     <div data-answer-editor className="flex flex-col gap-1.5" onKeyDown={(e) => onEditorEscape(e, editorEscapeRef.current)}>
-      <RichTextEditor ariaLabel="Answer text" autoFocus value={text} onChange={setText} atoms={atoms} />
+      <RichTextEditor ariaLabel="Answer text" autoFocus value={text} onChange={setText} atoms={atoms} contentClassName="min-h-80 font-reading text-reading" />
       <p className={cn("text-meta tabular-nums", characterLimit !== null && count > characterLimit ? "text-gov-contradicts" : "text-tertiary")}>
         {count.toLocaleString()} characters
         {characterLimit ? ` of ${characterLimit.toLocaleString()}` : ""}. Citations move and delete as one piece.

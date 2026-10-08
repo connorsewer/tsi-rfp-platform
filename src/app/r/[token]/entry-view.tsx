@@ -154,7 +154,7 @@ export function ReviewEntry({ db, token, link, nav }: { db: Db; token: string; l
           <h2 id="a-h" className="text-title-sm font-semibold">
             {request.target_type === "response_item" ? "Our proposed answer" : "The library answer"}
           </h2>
-          <div className="flex flex-col gap-4 rounded-md border border-border bg-surface p-4 text-reading text-pretty sm:p-5">
+          <div className="flex flex-col gap-4 rounded-md border border-border bg-surface p-4 font-reading text-reading text-pretty sm:p-5">
             {/* D-060: bold, italic and lists read as formatting; markers inside each run of words. */}
             <RichBlocks
               text={answer.text}

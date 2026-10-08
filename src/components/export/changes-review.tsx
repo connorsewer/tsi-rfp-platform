@@ -15,7 +15,7 @@ type Decide = (input: { change_id: string; decision: "accepted" | "rejected"; ed
 /** The document's words against the exported version: added words green, removed words struck. */
 export function Diff({ parts }: { parts: DiffPart[] }) {
   return (
-    <p className="text-reading leading-6 whitespace-pre-wrap text-pretty">
+    <p className="font-reading text-reading leading-6 whitespace-pre-wrap text-pretty">
       {parts.map((p, i) =>
         p.kind === "add" ? (
           <ins key={i} className="rounded-bar bg-diff-add text-foreground no-underline">
@@ -79,7 +79,7 @@ function ChangeCard({ row, decide, busy, locked, onDecide }: { row: ChangeRow; d
       </div>
       {row.reason && <p className="text-table text-pretty text-muted-foreground">{row.reason}</p>}
       {editing ? (
-        <Textarea aria-label={`Your version of ${row.label}`} value={text} onChange={(e) => setText(e.target.value)} rows={Math.min(14, Math.max(4, text.split("\n").length + 2))} className="text-reading leading-6" autoFocus />
+        <Textarea aria-label={`Your version of ${row.label}`} value={text} onChange={(e) => setText(e.target.value)} rows={Math.min(14, Math.max(4, text.split("\n").length + 2))} className="font-reading text-reading leading-6" autoFocus />
       ) : (
         <Diff parts={row.parts} />
       )}
