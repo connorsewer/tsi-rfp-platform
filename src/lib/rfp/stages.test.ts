@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { currentStage, locate, RFP_VIEWS, nextStagePath, stageOfState, stageProgress, STAGES, type StageFacts } from "./stages";
+import { currentStage, lensFor, locate, RFP_VIEWS, nextStagePath, stageOfState, stageProgress, STAGES, type StageFacts } from "./stages";
 
-const ALL_TABS = ["package", "extraction", "requirements", "qa", "decision", "plan", "drafting", "drafting/registry", "drafting/library", "drafting/proposal", "review", "review/approve", "review/final-qa", "export", "submission", "submission/debrief", "timeline"];
+const ALL_TABS = ["package", "extraction", "requirements", "qa", "decision", "plan", "drafting", "drafting/document", "drafting/registry", "drafting/library", "drafting/proposal", "review", "review/approve", "review/final-qa", "export", "submission", "submission/debrief", "timeline"];
 
 const F: StageFacts = { state: "final_qa", attested: true, extracted: true, hasDecision: true, hasTier: true, questions: 83, drafted: 83, approved: 1, submitted: false, hasOutcome: false };
 
@@ -9,7 +9,7 @@ describe("stages", () => {
   it("maps every existing tab route onto Nikki's stages, Activity apart", () => {
     const expected: Record<string, string | null> = {
       package: "triage", extraction: "triage", requirements: "triage", qa: "review", decision: "triage", plan: "plan",
-      drafting: "draft", "drafting/registry": "draft", "drafting/library": "draft", "drafting/proposal": "draft", review: "review", "review/approve": "review", "review/final-qa": "review",
+      drafting: "draft", "drafting/document": "draft", "drafting/registry": "draft", "drafting/library": "draft", "drafting/proposal": "draft", review: "review", "review/approve": "review", "review/final-qa": "review",
       export: "submit", submission: "submit", "submission/debrief": "debrief", timeline: null,
     };
     for (const tab of ALL_TABS) expect(locate(tab.split("/")).stage?.key ?? null).toBe(expected[tab]);
@@ -73,5 +73,16 @@ describe("stages", () => {
     expect(stageOfState("submission_ready")).toBe("submit");
     expect(stageOfState("won_closed")).toBe("debrief");
     expect(stageOfState("no_pursue_closed")).toBe("triage");
+  });
+
+  it("lands a writer on the Document once there are questions in Draft or Review; everyone else on the stage", () => {
+    const f = (state: string, questions = 4) => ({ state, attested: true, extracted: true, hasDecision: true, hasTier: true, questions, drafted: 1, approved: 0, submitted: false, hasOutcome: false });
+    expect(lensFor("writer", f("drafting"))).toEqual({ landing: "drafting/document#start", background: ["triage", "plan"] });
+    expect(lensFor("writer", f("owner_review")).landing).toBe("drafting/document#start");
+    expect(lensFor("writer", f("drafting", 0)).landing).toBeNull();
+    expect(lensFor("writer", f("planning")).landing).toBeNull();
+    expect(lensFor("writer", f("submission_ready")).landing).toBeNull();
+    expect(lensFor("super_admin", f("drafting")).landing).toBeNull();
+    expect(lensFor("viewer", f("drafting")).landing).toBeNull();
   });
 });

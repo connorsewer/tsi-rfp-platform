@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Literata } from "next/font/google";
 import { cookies, headers } from "next/headers";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { Suspense } from "react";
@@ -35,6 +35,8 @@ import "./globals.css";
 
 const geist = Geist({ variable: "--font-sans", subsets: ["latin"], display: "swap" });
 const geistMono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"], display: "swap" });
+/** The reading face (DESIGN.md Typography): the words the buyer will read. Optical size follows the text size. */
+const literata = Literata({ variable: "--font-literata", subsets: ["latin"], display: "swap", axes: ["opsz"] });
 
 /** Sets data-theme on <html> before first paint (DESIGN.md Themes), so no wrong-theme flash. It carries the page's nonce (D-110). */
 const themeHead = (nonce: string | undefined) => (
@@ -62,7 +64,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   if (review || isSignInPath(path)) {
     getDb(); // the team's zone is read when the database opens (D-164)
     return (
-      <html lang="en" className={`${geist.variable} ${geistMono.variable} antialiased`} suppressHydrationWarning>
+      <html lang="en" className={`${geist.variable} ${geistMono.variable} ${literata.variable} antialiased`} suppressHydrationWarning>
         {theme}
         <body className="min-h-full bg-background">
           <KeymapProvider>
@@ -84,7 +86,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const account = { role: signInOn() ? ROLE_LABEL[who.role] : null, signOut: signInOn() ? signOutAction : null, superAdmin: who.role === "super_admin" };
 
   return (
-    <html lang="en" data-density={density} className={`${geist.variable} ${geistMono.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang="en" data-density={density} className={`${geist.variable} ${geistMono.variable} ${literata.variable} h-full antialiased`} suppressHydrationWarning>
       {theme}
       <body className="h-full overflow-hidden" data-role={signInOn() ? who.role : undefined}>
         <a

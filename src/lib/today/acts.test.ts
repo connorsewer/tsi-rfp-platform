@@ -488,6 +488,17 @@ describe("doneToday", () => {
     expect(openActs(db, NIKKI, NOW).map((a) => a.id)).toEqual(openActs(db, { ids: [NIKKI], keeper: true }, NOW).map((a) => a.id));
   });
 
+  it("counts an RFP's writers as theirs on Today, like its lead and owner", () => {
+    const { db, sgi } = seed();
+    const joanna = db.insert(S.people).values({ name: "Joanna Neal" }).returning().get();
+    const viewer = { ids: [joanna.person_id, "joanna.neal"], keeper: false };
+    expect(openActs(db, viewer, NOW).some((a) => a.mine)).toBe(false);
+    db.update(S.rfp_opportunities).set({ proposal_writer_ids: [joanna.person_id] }).where(eq(S.rfp_opportunities.rfp_id, sgi.rfp_id)).run();
+    const mine = openActs(db, viewer, NOW).filter((a) => a.mine);
+    expect(mine.length).toBeGreaterThan(0);
+    expect(mine.every((a) => a.rfpId === sgi.rfp_id)).toBe(true);
+  });
+
   it("puts an intake item routed to someone on their Today alone, until they decide it (D-175)", () => {
     const { db } = seed();
     const lucien = db.insert(S.people).values({ name: "Lucien Shnayderman" }).returning().get();

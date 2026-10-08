@@ -1,0 +1,129 @@
+import { eq } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import { people, response_items } from "@/lib/domain/schema";
+import { headingPaths, headingsToWrite, inDocumentOrder, isHeading, levelOf } from "@/lib/extract/outline";
+import { frozenSourcesFor } from "@/lib/draft/sources";
+import { labelFixer } from "@/lib/rfp/source-label";
+import { actorName } from "@/lib/shell/people";
+import { flagPhrase, unbackedSentences } from "@/lib/write/citations";
+import { passagesFor } from "./answers";
+
+export type NoteTone = "blocked" | "contradicts" | "unbacked";
+
+/** One thing to know about an answer's words, shown in the Document's margin and marked in the text. */
+export interface DocumentNote {
+  tone: NoteTone;
+  phrase: string;
+  detail: string;
+}
+
+export interface DocumentAnswer {
+  kind: "answer";
+  requirement_id: string;
+  label: string;
+  question: string;
+  owner_name: string | null;
+  mine: boolean;
+  status: string | null;
+  item: {
+    response_item_id: string;
+    version: number;
+    text: string;
+    sourceSet: Array<{ content_item_id: string; rank: number }> | null;
+    passages: Record<string, string>;
+    notes: DocumentNote[];
+  } | null;
+}
+
+export interface DocumentHeading {
+  kind: "heading";
+  requirement_id: string;
+  level: number;
+  text: string;
+}
+
+/** A top heading and everything under it: the unit a writer hands off ("Mark 3.3 ready"). */
+export interface DocumentSection {
+  /** The top heading's row, or null for questions that come before any heading. */
+  requirement_id: string | null;
+  title: string | null;
+  blocks: Array<DocumentHeading | DocumentAnswer>;
+  total: number;
+  drafted: number;
+  /** The person owns at least one question in it. */
+  mine: boolean;
+}
+
+const TONE_ORDER: Record<NoteTone, number> = { blocked: 0, contradicts: 1, unbacked: 2 };
+
+/**
+ * The margin notes for an answer's latest version: blocked claims, then contradicted numbers,
+ * then the sentences no source backs. Green and unverified checks say nothing about the words. Pure.
+ */
+export function notesFor(flags: ReadonlyArray<{ kind: string; verdict: string; claim_text: string; detail: string }>): DocumentNote[] {
+  const marked: DocumentNote[] = flags
+    .filter((f) => f.verdict === "blocked" || f.verdict === "red")
+    .map((f) => ({ tone: f.verdict === "blocked" ? ("blocked" as const) : ("contradicts" as const), phrase: flagPhrase(f), detail: f.detail }));
+  const unbacked = unbackedSentences(flags).map((f) => ({ tone: "unbacked" as const, ...f }));
+  return [...marked, ...unbacked].sort((a, b) => TONE_ORDER[a.tone] - TONE_ORDER[b.tone]);
+}
+
+/**
+ * Draft › Document: the proposal as one page, in the order the buyer reads it. Questions sit
+ * under the headings set in Requirements; instructions and boilerplate stay off the page, and a
+ * heading shows only when something is under it. `ids`: the person's People row and sign-in id.
+ */
+export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sections: DocumentSection[] } {
+  const isMe = (id: string | null | undefined) => !!id && ids.includes(id);
+  const rows = inDocumentOrder(db, rfpId).filter((r) => isHeading(r) || r.kind === "question");
+  const paths = headingPaths(rows);
+  const latest = new Map<string, typeof response_items.$inferSelect>();
+  for (const d of db.select().from(response_items).where(eq(response_items.rfp_id, rfpId)).all()) {
+    if ((latest.get(d.requirement_id)?.version ?? 0) < d.version) latest.set(d.requirement_id, d);
+  }
+  const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const fix = labelFixer(db, rfpId);
+  const sections: DocumentSection[] = [];
+  const written = new Set<string>();
+
+  for (const q of rows) {
+    if (isHeading(q)) continue;
+    const path = paths.get(q.requirement_id) ?? [];
+    const top = path[0] ?? null;
+    let section = sections.at(-1);
+    if (!section || section.requirement_id !== (top?.requirement_id ?? null)) {
+      section = { requirement_id: top?.requirement_id ?? null, title: top?.requirement_text ?? null, blocks: [], total: 0, drafted: 0, mine: false };
+      sections.push(section);
+    }
+    for (const h of headingsToWrite(path, written)) {
+      if (h !== top) section.blocks.push({ kind: "heading", requirement_id: h.requirement_id, level: levelOf(h), text: h.requirement_text });
+    }
+    const d = latest.get(q.requirement_id);
+    const mine = isMe(q.proposed_domain_owner_id) || isMe(d?.edited_by);
+    const hasText = !!d && d.status !== "not_started" && d.response_text.trim() !== "";
+    const frozen = hasText && d.retrieval_snapshot_id ? frozenSourcesFor(db, d.retrieval_snapshot_id) : null;
+    section.blocks.push({
+      kind: "answer",
+      requirement_id: q.requirement_id,
+      label: fix(q.source_label) ?? `#${q.ordinal + 1}`,
+      question: q.requirement_text,
+      owner_name: q.proposed_domain_owner_id ? actorName(q.proposed_domain_owner_id, roster) : null,
+      mine,
+      status: d?.status ?? null,
+      item: hasText
+        ? {
+            response_item_id: d.response_item_id,
+            version: d.version,
+            text: d.response_text,
+            sourceSet: frozen ? frozen.used.map((s) => ({ content_item_id: s.content_item_id, rank: s.rank })) : null,
+            passages: passagesFor(db, d.response_text),
+            notes: notesFor(d.governance_flags),
+          }
+        : null,
+    });
+    section.total += 1;
+    if (hasText) section.drafted += 1;
+    if (mine) section.mine = true;
+  }
+  return { sections };
+}

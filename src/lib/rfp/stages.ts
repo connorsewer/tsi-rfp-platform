@@ -42,6 +42,8 @@ export const STAGES: Stage[] = [
     about: "Write every answer from the library and shape the branded proposal",
     sub: [
       { path: "drafting", label: "Answers" },
+      // Writer view W1: the whole proposal as one page in the buyer's reading order (Connor, 8 Oct).
+      { path: "drafting/document", label: "Document" },
       { path: "drafting/library", label: "Library used" },
       { path: "drafting/registry", label: "Facts registry" },
       // D-177: the whole package in Nikki's branded template, from the day drafting starts (Connor, 8 Oct).
@@ -205,4 +207,25 @@ export function nextStagePath(f: StageFacts): string {
     case "debrief":
       return "submission/debrief";
   }
+}
+
+/** Where a writer opens an RFP: the Document, at their first open answer (`#start`, see DocumentView). */
+export const DOCUMENT_START = "drafting/document#start";
+
+export interface Lens {
+  /** Path under /rfps/[id]/ to land on, or null to land on the stage the RFP is in (acts first, as today). */
+  landing: string | null;
+  /** Stages that read as background for this role: done work, one click away. */
+  background: StageKey[];
+}
+
+/**
+ * Writer view (Connor, 8 Oct): role decides where you land and what reads as background. It never hides a view.
+ * A writer lands on the Document once the RFP has questions and is in Draft or Review; before then, and for
+ * super admins and viewers, the landing is the stage the RFP is in.
+ */
+export function lensFor(role: string, f: StageFacts): Lens {
+  const stage = currentStage(f);
+  if (role !== "writer" || f.questions === 0 || (stage !== "draft" && stage !== "review")) return { landing: null, background: [] };
+  return { landing: DOCUMENT_START, background: ["triage", "plan"] };
 }
