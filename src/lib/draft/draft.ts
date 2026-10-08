@@ -314,6 +314,16 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
   const blanks = blanksIn(response_text).map((b) => `The draft still has a blank to fill before it goes out: ${b}`);
   const asides = metaTalkIn(response_text).map((m) => `The draft talks about its sources instead of to the buyer: "${m}"`);
   const cited = [...new Set(claims.flatMap((c) => c.source_ids))];
+  // One source_references row per cited item; the whole library answer is the locator.
+  const byId = new Map(frozen.used.map((s) => [s.content_item_id, s] as const));
+  const sources = cited.map((content_item_id) => ({
+    ...(isExpertReplyId(content_item_id)
+      ? { source_object_type: "sme_question" as const, source_object_id: smeIdOf(content_item_id) }
+      : { source_object_type: "content_item" as const, source_object_id: content_item_id }),
+    locator_value: byId.get(content_item_id)?.title ?? content_item_id,
+    checksum: byId.get(content_item_id)?.content_hash ?? null,
+  }));
+  const unsupported_inferences = [...result.unsupported_inferences, ...unsupported, ...blanks, ...asides];
 
   const proposing = revising && input.revise?.propose;
   if (proposing) {
@@ -323,7 +333,19 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
       source: "notes",
       actor_id: proposing.actor_id,
       batch_id: proposing.batch_id,
-      proposals: [{ target_type: "response_item", target_id: input.requirement_id, base_version: revising.version, base_text: revising.response_text, current_version: revising.version, proposed_text: response_text, reason: proposing.reason }],
+      proposals: [
+        {
+          target_type: "response_item",
+          target_id: input.requirement_id,
+          base_version: revising.version,
+          base_text: revising.response_text,
+          current_version: revising.version,
+          proposed_text: response_text,
+          reason: proposing.reason,
+          ai_run_id: run.ai_run_id,
+          provenance: { retrieval_snapshot_id: snapshot.retrieval_snapshot_id, source_content_item_ids: cited, sources, claims, unsupported_inferences },
+        },
+      ],
     });
     return { status: "ok", proposed: true, ...empty, retrieval_snapshot_id: snapshot.retrieval_snapshot_id, ai_run_id: run.ai_run_id, rejected_source_ids: rejected, stale_source_ids, ...usage };
   }
@@ -341,26 +363,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
 
   // The sources, the answer and its event land together, or not at all when a save beat this one to the number.
   const written = writeVersion(db, { requirement_id: input.requirement_id, open: previous?.version }, () => {
-    // One source_references row per cited item; the whole library answer is the locator.
-    const byId = new Map(frozen.used.map((s) => [s.content_item_id, s] as const));
-    const refIds = cited.map((content_item_id) => {
-      const source = byId.get(content_item_id);
-      return db
-        .insert(source_references)
-        .values({
-          ...(isExpertReplyId(content_item_id)
-            ? { source_object_type: "sme_question" as const, source_object_id: smeIdOf(content_item_id) }
-            : { source_object_type: "content_item" as const, source_object_id: content_item_id }),
-          locator_type: "whole_document",
-          locator_value: source?.title ?? content_item_id,
-          evidence_text: null,
-          checksum: source?.content_hash ?? null,
-          captured_at,
-          captured_by: "draft.draftResponse",
-        })
-        .returning()
-        .get().source_reference_id;
-    });
+    const refIds = sources.map((source) => db.insert(source_references).values({ ...source, locator_type: "whole_document", evidence_text: null, captured_at, captured_by: "draft.draftResponse" }).returning().get().source_reference_id);
 
     const row = db
       .insert(response_items)
@@ -374,7 +377,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
         source_reference_ids: refIds,
         claims,
         confidence_profile: profile,
-        unsupported_inferences: [...result.unsupported_inferences, ...unsupported, ...blanks, ...asides],
+        unsupported_inferences,
         required_domain_reviews: [...new Set([...result.required_domain_reviews, ...routing.required_reviews])],
         retrieval_snapshot_id: snapshot.retrieval_snapshot_id,
         ai_run_id: run.ai_run_id,
