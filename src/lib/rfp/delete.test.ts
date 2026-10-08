@@ -259,6 +259,7 @@ describe("nothing left behind (D-160)", () => {
     "fact_stewardship.owner_id": "a person",
     "intake_events.recommended_owner_id": "a person",
     "domain_owners.domain_owner_id": "its own key",
+    "ask_turns.conversation_id": "deleted with its conversation (on delete cascade), and its parts with it",
   };
   const KEPT = new Set(["ai_runs", "shipped_answers"]);
 
