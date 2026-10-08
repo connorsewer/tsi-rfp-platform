@@ -8,6 +8,8 @@ import { TEMPLATES } from "@/lib/export/proposal/templates";
 import { me as signedIn } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { documentOf } from "@/lib/write/document";
+import { estimatedDraftCostUsd } from "@/lib/draft/batch";
+import { usd } from "@/lib/format/money";
 
 /** The brand templates' face (assets/proposal-templates, all Poppins), for "As it prints". */
 const poppins = Poppins({ variable: "--font-print", subsets: ["latin"], weight: ["400", "600", "900"], display: "swap" });
@@ -29,10 +31,11 @@ export default async function DocumentPage({ params }: PageProps<"/rfps/[rfp_id]
   if (!rfp) return null;
   const signed = await signedIn();
   const { sections } = documentOf(db, rfp_id, [signed.personId, signed.actorId]);
+  const perDraft = await estimatedDraftCostUsd(db, rfp_id);
   const template = TEMPLATES[proposalSettings(db, rfp_id).settings.template];
   return (
     <div className={poppins.variable}>
-      <DocumentView rfpId={rfp_id} sections={sections} template={template.brand} canWrite={signed.role !== "viewer"} />
+      <DocumentView rfpId={rfp_id} sections={sections} template={template.brand} canWrite={signed.role !== "viewer"} draftCost={perDraft ? `about ${usd(perDraft)}` : null} />
     </div>
   );
 }

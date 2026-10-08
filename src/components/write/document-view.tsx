@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Segmented } from "@/components/tsi/sub-nav";
 import { AnswerBody, itemRef } from "@/components/write/answer-body";
 import { useDockOpen } from "@/components/shell/right-dock";
+import { AnswerStart } from "@/components/write/answer-start";
 import { SectionHandOff } from "@/components/write/section-hand-off";
 import { cn } from "@/lib/utils";
 import { citedIds, stripMarkers } from "@/lib/write/citations";
@@ -35,7 +36,7 @@ const answerAnchor = (requirementId: string) => `q-${requirementId}`;
  * or notes, so the writer sees what the buyer will. While the right dock is open the notes
  * fold into a dot beside the answer; the dot opens the answer's sources in Evidence.
  */
-export function DocumentView({ rfpId, sections, template, canWrite }: { rfpId: string; sections: DocumentSection[]; template: string; canWrite: boolean }) {
+export function DocumentView({ rfpId, sections, template, canWrite, draftCost }: { rfpId: string; sections: DocumentSection[]; template: string; canWrite: boolean; draftCost: string | null }) {
   const [mode, setMode] = useState<Mode>("writing");
   const [, setEv] = useQueryState("ev");
   const folded = useDockOpen();
@@ -116,7 +117,15 @@ export function DocumentView({ rfpId, sections, template, canWrite }: { rfpId: s
                       {b.text}
                     </h3>
                   ) : (
-                    <Answer key={b.requirement_id} a={b} print={print} folded={folded} edit={answersHref(b.requirement_id)} openSources={(id) => void setEv(id)} />
+                    <Answer
+                      key={b.requirement_id}
+                      a={b}
+                      print={print}
+                      folded={folded}
+                      edit={answersHref(b.requirement_id)}
+                      openSources={(id) => void setEv(id)}
+                      start={canWrite && !print ? <AnswerStart rfpId={rfpId} requirementId={b.requirement_id} cost={draftCost} declined={b.declined} answersHref={answersHref(b.requirement_id)} /> : null}
+                    />
                   ),
                 )}
               </div>
@@ -128,7 +137,7 @@ export function DocumentView({ rfpId, sections, template, canWrite }: { rfpId: s
   );
 }
 
-function Answer({ a, print, folded, edit, openSources }: { a: DocumentAnswer; print: boolean; folded: boolean; edit: string; openSources: (ev: string) => void }) {
+function Answer({ a, print, folded, edit, openSources, start }: { a: DocumentAnswer; print: boolean; folded: boolean; edit: string; openSources: (ev: string) => void; start: React.ReactNode }) {
   const notes = a.item?.notes ?? [];
   const count = notes.length + a.about.length;
   const showMargin = !print && !folded && count > 0;
@@ -162,9 +171,11 @@ function Answer({ a, print, folded, edit, openSources }: { a: DocumentAnswer; pr
                     <span className={cn("size-1.5 rounded-full", dotTone)} aria-hidden />
                   </Link>
                 ))}
-              <Link href={edit} className="text-link hover:underline focus-visible:focus-ring">
-                {a.item ? "Edit" : "Draft"}
-              </Link>
+              {(a.item || !start) && (
+                <Link href={edit} className="text-link hover:underline focus-visible:focus-ring">
+                  {a.item ? "Edit" : "Draft"}
+                </Link>
+              )}
             </span>
           )}
         </p>
@@ -178,7 +189,7 @@ function Answer({ a, print, folded, edit, openSources }: { a: DocumentAnswer; pr
             flagged={print ? [] : notes}
           />
         ) : (
-          <p className={cn("text-table italic", print ? "text-[color:var(--paper-ink)] opacity-50" : "text-tertiary")}>Not drafted yet</p>
+          (start ?? <p className={cn("text-table italic", print ? "text-[color:var(--paper-ink)] opacity-50" : "text-tertiary")}>Not drafted yet</p>)
         )}
       </div>
       {showMargin && <Margin notes={notes} about={a.about} />}

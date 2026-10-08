@@ -33,6 +33,7 @@ import { SameQuestionLine } from "@/components/write/same-question-line";
 import { SUMMARY_MIN_ANSWERS, answeredElsewhere, summaryKind } from "@/lib/draft/summary";
 import { maybeLinkReworded } from "@/lib/write/reworded";
 import { answerNotes, notesContext, type AnswerNote } from "@/lib/write/answer-notes";
+import { declineWords } from "@/lib/write/starts";
 import { gateway } from "@/lib/ai-gateway/index";
 import { VersionSelect } from "@/components/write/version-select";
 import {
@@ -203,9 +204,7 @@ export default async function WriteAnswersPage({
   const day = (iso: string | null) => (iso ? weekdayMonthDay(iso) : "");
   // Audit W-05: a question drafting already declined says so, with the saved reason.
   const decline = item ? undefined : declines.get(r.requirement_id);
-  const declinedLine = decline
-    ? `${decline.reason_code === "no_relevant_source" ? "Drafting found no library entry that matches this question, so nothing was written." : `The drafter read the closest library entries and stopped: “${decline.reason.replace(/[.\s]+$/, "")}.”`} Last tried ${day(decline.at)}.`
-    : null;
+  const declinedLine = decline ? declineWords(decline) : null;
   const sentBack = item?.status === "needs_source" ? sentBackNote(db, item.response_item_id) : null;
   // D-115: what asks the latest version to change, and whether it is itself a revision.
   const isLatest = !!item && item.version === detail.latestVersion;
