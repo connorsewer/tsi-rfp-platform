@@ -3,6 +3,7 @@ import { openDb, type Db } from "@/lib/domain/db";
 import * as latest from "@/lib/domain/latest-version";
 import { requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { editResponse, writeResponse } from "./states";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * Adversarial H8: two saves of one answer in the same instant both pass the stale-version
@@ -75,7 +76,7 @@ describe("two saves racing for one version number (adversarial H8)", () => {
     const { db, rfp_id, requirement_id } = seed();
     db.insert(response_items).values({ rfp_id, requirement_id, version: 1, response_text: "One." }).run();
     const r = latest.writeVersion(db, { requirement_id, open: 0 }, () => {
-      db.insert(workflow_events).values({ correlation_id: "c", rfp_id, event_type: "response_item.drafted", actor_type: "system", actor_id: "test" }).run();
+      recordEvent(db, { correlation_id: "c", rfp_id, event_type: "response_item.drafted", actor_type: "system", actor_id: "test" });
       db.insert(response_items).values({ rfp_id, requirement_id, version: 1, response_text: "Also one." }).run();
     });
     expect(r).toEqual({ ok: false, error: "Version 1 was saved after the one you have open (version 0). Reload to see it, then try again." });

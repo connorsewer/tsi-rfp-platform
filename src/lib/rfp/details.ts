@@ -1,8 +1,9 @@
 import { eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { ACCOUNT_TYPE, COMPLEXITY, ENTITY, LINE_OF_BUSINESS, RFX_TYPE, STRATEGIC_VALUE, SUBMISSION_METHOD, type Entity, type LineOfBusiness, type RfxType } from "@/lib/domain/enums";
-import { people, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { people, rfp_opportunities } from "@/lib/domain/schema";
 import { dayInZone, instantOrNull, readInstant, timeInZone, validZone, zoneOr } from "@/lib/time/zone";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * The RFP's own details, edited by a person from the header: name, issuer, solicitation
@@ -147,18 +148,16 @@ export function updateRfpDetails(db: Db, input: RfpDetailsInput, now: Date = new
   const changed = Object.keys(after);
   if (!changed.length) return { ok: true, message: "Nothing changed.", changed };
   db.update(rfp_opportunities).set({ ...after, updated_at: now.toISOString() }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
-  db.insert(workflow_events)
-    .values({
-      correlation_id: rfp.rfp_id,
-      rfp_id: rfp.rfp_id,
-      event_type: "rfp.details_edited",
-      actor_type: "user",
-      actor_id: input.actor_id,
-      reason: "Details edited from the RFP header.",
-      related_object_type: "rfp_opportunity",
-      related_object_id: rfp.rfp_id,
-      metadata: { before, after },
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id: rfp.rfp_id,
+    rfp_id: rfp.rfp_id,
+    event_type: "rfp.details_edited",
+    actor_type: "user",
+    actor_id: input.actor_id,
+    reason: "Details edited from the RFP header.",
+    related_object_type: "rfp_opportunity",
+    related_object_id: rfp.rfp_id,
+    metadata: { before, after },
+  });
   return { ok: true, message: "Saved the RFP details.", changed };
 }

@@ -2,12 +2,13 @@ import { randomUUID } from "node:crypto";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { PROPOSED_CHANGE_SOURCE } from "@/lib/domain/enums";
-import { content_items, proposed_changes, requirements, response_items, rfp_opportunities, source_references, workflow_events, type ProposalProvenance } from "@/lib/domain/schema";
+import { content_items, proposed_changes, requirements, response_items, rfp_opportunities, source_references, type ProposalProvenance } from "@/lib/domain/schema";
 import { txDb } from "@/lib/domain/tx";
 import { editContentItem } from "@/lib/library/edit";
 import { editResponse, writeResponse } from "@/lib/review/states";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { changeOrder, unnumberedMarkers } from "@/lib/export/word-tags";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * D-178. Every change a machine or a file proposes to an answer or a library entry waits here
@@ -47,19 +48,17 @@ export function propose(
         .values({ ...p, reason: p.reason ?? null, authors: p.authors ?? [], ai_run_id: p.ai_run_id ?? null, provenance: p.provenance ?? null, rfp_id: input.rfp_id, source: input.source, batch_id, created_by: input.actor_id, created_at })
         .run();
     // One event per call: a notes run proposes answer by answer, a Word upload or consistency pass all at once.
-    tx.insert(workflow_events)
-      .values({
-        correlation_id: input.source === "word" ? `import-${batch_id}` : batch_id,
-        rfp_id: input.rfp_id,
-        event_type: "proposed_change.proposed",
-        actor_type: input.source === "word" ? "user" : "system",
-        actor_id: input.actor_id,
-        new_state: "pending",
-        related_object_type: input.proposals.length === 1 ? input.proposals[0].target_type : null,
-        related_object_id: input.proposals.length === 1 ? input.proposals[0].target_id : null,
-        metadata: { source: input.source, batch_id, count: input.proposals.length, targets: input.proposals.map((p) => p.target_id) },
-      })
-      .run();
+    recordEvent(tx, {
+      correlation_id: input.source === "word" ? `import-${batch_id}` : batch_id,
+      rfp_id: input.rfp_id,
+      event_type: "proposed_change.proposed",
+      actor_type: input.source === "word" ? "user" : "system",
+      actor_id: input.actor_id,
+      new_state: "pending",
+      related_object_type: input.proposals.length === 1 ? input.proposals[0].target_type : null,
+      related_object_id: input.proposals.length === 1 ? input.proposals[0].target_id : null,
+      metadata: { source: input.source, batch_id, count: input.proposals.length, targets: input.proposals.map((p) => p.target_id) },
+    });
   });
   return batch_id;
 }
@@ -218,21 +217,19 @@ export function decideProposed(
         }
         t.update(proposed_changes).set({ result_version: version }).where(eq(proposed_changes.proposed_change_id, change.proposed_change_id)).run();
       }
-      t.insert(workflow_events)
-        .values({
-          correlation_id,
-          rfp_id: change.rfp_id,
-          event_type: input.decision === "accepted" ? "proposed_change.accepted" : "proposed_change.rejected",
-          actor_type: "user",
-          actor_id: input.actor_id,
-          previous_state: "pending",
-          new_state: input.decision,
-          reason: input.note?.trim() || change.reason,
-          related_object_type: change.target_type,
-          related_object_id: change.target_id,
-          metadata: { source: change.source, batch_id: change.batch_id, base_version: change.base_version, result_version: version, edited: !!edited, authors: change.authors, ...(already ? { already: true } : {}) },
-        })
-        .run();
+      recordEvent(t, {
+        correlation_id,
+        rfp_id: change.rfp_id,
+        event_type: input.decision === "accepted" ? "proposed_change.accepted" : "proposed_change.rejected",
+        actor_type: "user",
+        actor_id: input.actor_id,
+        previous_state: "pending",
+        new_state: input.decision,
+        reason: input.note?.trim() || change.reason,
+        related_object_type: change.target_type,
+        related_object_id: change.target_id,
+        metadata: { source: change.source, batch_id: change.batch_id, base_version: change.base_version, result_version: version, edited: !!edited, authors: change.authors, ...(already ? { already: true } : {}) },
+      });
       return { version, already };
     });
   } catch (err) {

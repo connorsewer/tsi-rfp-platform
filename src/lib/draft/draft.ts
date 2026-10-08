@@ -31,6 +31,7 @@ import { frozenSourcesFor, sourceStanding } from "./sources";
 import { metaTalkIn } from "./voice";
 import { routingFor } from "./confidence";
 import { blanksIn, fillClientField } from "@/lib/retrieve/import/tidy";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * WO-draft item 2. Two phases, in order (plan §5b rule 2):
@@ -173,19 +174,17 @@ export function enforceFrozenCitations(
  * its queue until a person drafts it by hand or writes it, and Write can say why (W-05).
  */
 function recordDecline(db: Db, input: DraftInput, d: { reason_code: string; reason: string; retrieval_snapshot_id: string; ai_run_id: string | null }): void {
-  db.insert(workflow_events)
-    .values({
-      correlation_id: input.correlation_id,
-      rfp_id: input.rfp_id,
-      event_type: "response_item.draft_declined",
-      actor_type: "system",
-      actor_id: "draft.draftResponse",
-      reason: d.reason,
-      related_object_type: "requirement",
-      related_object_id: input.requirement_id,
-      metadata: { reason_code: d.reason_code, retrieval_snapshot_id: d.retrieval_snapshot_id, ai_run_id: d.ai_run_id },
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id: input.correlation_id,
+    rfp_id: input.rfp_id,
+    event_type: "response_item.draft_declined",
+    actor_type: "system",
+    actor_id: "draft.draftResponse",
+    reason: d.reason,
+    related_object_type: "requirement",
+    related_object_id: input.requirement_id,
+    metadata: { reason_code: d.reason_code, retrieval_snapshot_id: d.retrieval_snapshot_id, ai_run_id: d.ai_run_id },
+  });
 }
 
 export interface DraftDecline {
@@ -386,27 +385,25 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
       .returning()
       .get();
 
-    db.insert(workflow_events)
-      .values({
-        correlation_id: input.correlation_id,
-        rfp_id: input.rfp_id,
-        event_type: "response_item.drafted",
-        actor_type: "system",
-        actor_id: "draft.draftResponse",
-        new_state: routing.status,
-        related_object_type: "response_item",
-        related_object_id: row.response_item_id,
-        metadata: {
-          requirement_id: input.requirement_id,
-          version: row.version,
-          cited_source_count: cited.length,
-          rejected_source_ids: rejected,
-          stale_source_ids,
-          required_reviews: routing.required_reviews,
-          ...(revising && input.revise ? { revised_from: revising.version, notes: input.revise.notes.map(noteRecord) } : {}),
-        },
-      })
-      .run();
+    recordEvent(db, {
+      correlation_id: input.correlation_id,
+      rfp_id: input.rfp_id,
+      event_type: "response_item.drafted",
+      actor_type: "system",
+      actor_id: "draft.draftResponse",
+      new_state: routing.status,
+      related_object_type: "response_item",
+      related_object_id: row.response_item_id,
+      metadata: {
+        requirement_id: input.requirement_id,
+        version: row.version,
+        cited_source_count: cited.length,
+        rejected_source_ids: rejected,
+        stale_source_ids,
+        required_reviews: routing.required_reviews,
+        ...(revising && input.revise ? { revised_from: revising.version, notes: input.revise.notes.map(noteRecord) } : {}),
+      },
+    });
 
     db.update(requirements).set({ status: "drafted" }).where(eq(requirements.requirement_id, input.requirement_id)).run();
     return row;

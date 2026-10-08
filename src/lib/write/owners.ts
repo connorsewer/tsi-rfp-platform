@@ -9,6 +9,7 @@ import { routeToOwner, type SmeRecipient } from "@/lib/review/sme";
 import { policy } from "@/config/policy";
 import { outlineFor } from "./answers";
 import type { Tx } from "@/lib/domain/tx";
+import { recordEvent } from "@/lib/domain/events";
 import { closedRefusal } from "@/lib/draft/draft";
 
 /**
@@ -79,28 +80,26 @@ function writeChange(
   ctx: { actor_id: string; actor_type?: EventActor["actor_type"]; reason: string | null; correlation_id: string; batch_size: number; metadata?: Record<string, unknown> },
 ) {
   db.update(requirements).set({ proposed_domain_owner_id: owner_id }).where(eq(requirements.requirement_id, q.requirement_id)).run();
-  db.insert(workflow_events)
-    .values({
-      correlation_id: ctx.correlation_id,
-      rfp_id: q.rfp_id,
-      event_type: "requirement.owner_assigned",
-      actor_type: ctx.actor_type ?? "user",
-      actor_id: ctx.actor_id,
-      previous_state: q.proposed_domain_owner_id ?? null,
-      new_state: owner_id,
-      reason: ctx.reason,
-      related_object_type: "requirement",
-      related_object_id: q.requirement_id,
-      metadata: {
-        previous_owner_id: q.proposed_domain_owner_id ?? null,
-        owner_id,
-        source_label: q.source_label,
-        batch_size: ctx.batch_size,
-        rule: "manual",
-        ...ctx.metadata,
-      },
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id: ctx.correlation_id,
+    rfp_id: q.rfp_id,
+    event_type: "requirement.owner_assigned",
+    actor_type: ctx.actor_type ?? "user",
+    actor_id: ctx.actor_id,
+    previous_state: q.proposed_domain_owner_id ?? null,
+    new_state: owner_id,
+    reason: ctx.reason,
+    related_object_type: "requirement",
+    related_object_id: q.requirement_id,
+    metadata: {
+      previous_owner_id: q.proposed_domain_owner_id ?? null,
+      owner_id,
+      source_label: q.source_label,
+      batch_size: ctx.batch_size,
+      rule: "manual",
+      ...ctx.metadata,
+    },
+  });
 }
 
 /**

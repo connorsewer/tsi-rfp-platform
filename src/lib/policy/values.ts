@@ -1,8 +1,9 @@
 import { eq } from "drizzle-orm";
 import { policy, policyEntries, type PolicyValue } from "@/config/policy";
 import type { Db } from "@/lib/domain/db";
-import { policy_values, workflow_events } from "@/lib/domain/schema";
+import { policy_values } from "@/lib/domain/schema";
 import type { WorkflowEventType } from "@/lib/domain/enums";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * D-090. A super admin approves a policy value, or changes it, on /policy. The code's values
@@ -96,20 +97,18 @@ export interface PolicyResult {
 }
 
 function log(db: Db, event_type: WorkflowEventType, actor_id: string, path: string, previous: unknown, next: unknown, note: string | null) {
-  db.insert(workflow_events)
-    .values({
-      correlation_id: `policy-${crypto.randomUUID()}`,
-      rfp_id: null,
-      actor_type: "user",
-      actor_id,
-      event_type,
-      previous_state: previous === undefined ? null : JSON.stringify(previous),
-      new_state: next === undefined ? null : JSON.stringify(next),
-      related_object_type: "policy_value",
-      related_object_id: path,
-      metadata: note ? { note } : {},
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id: `policy-${crypto.randomUUID()}`,
+    rfp_id: null,
+    actor_type: "user",
+    actor_id,
+    event_type,
+    previous_state: previous === undefined ? null : JSON.stringify(previous),
+    new_state: next === undefined ? null : JSON.stringify(next),
+    related_object_type: "policy_value",
+    related_object_id: path,
+    metadata: note ? { note } : {},
+  });
 }
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);

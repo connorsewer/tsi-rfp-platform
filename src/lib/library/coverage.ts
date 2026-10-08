@@ -7,6 +7,7 @@ import { POOL_SIZE, findCandidates, type MeaningSearch } from "@/lib/retrieve/ca
 import type { RetrieveGateway } from "@/lib/retrieve/retrieve";
 import { outcomeSignals } from "@/lib/outcomes/signals";
 import { COVERAGE_LEVELS, type CoverageLevel } from "./coverage-words";
+import { recordEvent } from "@/lib/domain/events";
 
 export { COVERAGE_LEVELS, COVERAGE_WORDS, type CoverageLevel } from "./coverage-words";
 
@@ -99,18 +100,16 @@ export async function readCoverage(db: Db, gateway: RetrieveGateway | undefined,
     throw new Error("Jev couldn't read the library against these questions. Try again later.");
   }
   const result: CoverageRead = { at: new Date().toISOString(), rows, counts: countOf(rows), unread: read.length - rows.length };
-  db.insert(workflow_events)
-    .values({
-      correlation_id,
-      rfp_id,
-      event_type: "library.coverage_read",
-      actor_type: "system",
-      actor_id: "library.coverage",
-      related_object_type: "rfp_opportunity",
-      related_object_id: rfp_id,
-      metadata: { counts: result.counts, unread: result.unread, rows: rows.map((r): Stored => ({ r: r.requirement_id, l: r.level, c: r.best?.content_item_id ?? null, s: r.best?.score ?? null })) },
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id,
+    rfp_id,
+    event_type: "library.coverage_read",
+    actor_type: "system",
+    actor_id: "library.coverage",
+    related_object_type: "rfp_opportunity",
+    related_object_id: rfp_id,
+    metadata: { counts: result.counts, unread: result.unread, rows: rows.map((r): Stored => ({ r: r.requirement_id, l: r.level, c: r.best?.content_item_id ?? null, s: r.best?.score ?? null })) },
+  });
   return result;
 }
 

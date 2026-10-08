@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { openDb, type Db } from "@/lib/domain/db";
 import { rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { handleMissing, missingState, plainMissing, reopenMissing } from "./missing";
+import { recordEvent } from "@/lib/domain/events";
 
 function setup() {
   const db = openDb(":memory:");
@@ -11,7 +12,7 @@ function setup() {
 }
 
 const inventory = (db: Db, rfp_id: string, suspected_missing: string[]) =>
-  db.insert(workflow_events).values({ correlation_id: "inv", rfp_id, event_type: "package.inventory_recorded", actor_type: "system", actor_id: "ingest.runInventory", metadata: { suspected_missing } }).run();
+  recordEvent(db, { correlation_id: "inv", rfp_id, event_type: "package.inventory_recorded", actor_type: "system", actor_id: "ingest.runInventory", metadata: { suspected_missing } });
 
 describe("suspected missing: Handled (D-151)", () => {
   it("takes a handled item off the list, keeps who, when and the note, and Undo brings it back", () => {

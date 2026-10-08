@@ -1,10 +1,11 @@
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { EventActor } from "@/lib/review/states";
-import { extracted_fields, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { extracted_fields, rfp_opportunities } from "@/lib/domain/schema";
 import { validZone } from "@/lib/time/zone";
 import { isoOrNull } from "./metadata";
 import { submissionMethodsIn } from "./submission-method";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * WO-extract item 3. The human gate on an extracted field. This is the only
@@ -87,21 +88,19 @@ export function confirmField(db: Db, input: ConfirmFieldInput): ConfirmFieldResu
     applied_column = "submission_method";
   }
 
-  db.insert(workflow_events)
-    .values({
-      correlation_id: input.correlation_id ?? row.rfp_id,
-      rfp_id: row.rfp_id,
-      event_type: "extraction.field_confirmed",
-      actor_type: input.actor_type ?? "user",
-      actor_id: confirmed_by,
-      related_object_type: "extracted_field",
-      related_object_id: row.extracted_field_id,
-      previous_state: row.status,
-      new_state: "human_confirmed",
-      reason: `Confirmed ${row.field_name}`,
-      metadata: { field_name: row.field_name, human_value, applied_column },
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id: input.correlation_id ?? row.rfp_id,
+    rfp_id: row.rfp_id,
+    event_type: "extraction.field_confirmed",
+    actor_type: input.actor_type ?? "user",
+    actor_id: confirmed_by,
+    related_object_type: "extracted_field",
+    related_object_id: row.extracted_field_id,
+    previous_state: row.status,
+    new_state: "human_confirmed",
+    reason: `Confirmed ${row.field_name}`,
+    metadata: { field_name: row.field_name, human_value, applied_column },
+  });
 
   return { ok: true, field_name: row.field_name, applied_column };
 }

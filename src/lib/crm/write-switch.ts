@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { settings, workflow_events } from "@/lib/domain/schema";
+import { settings } from "@/lib/domain/schema";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * Audit A5-23. CRM write-back's off switch in the app, beside the CRM_WRITE=off variable. A super
@@ -41,19 +42,17 @@ export function setCrmWriteOff(db: Db, input: { off: boolean; actor_id: string }
       .values({ key: KEY, value: next, updated_at: now.toISOString() })
       .onConflictDoUpdate({ target: settings.key, set: { value: next, updated_at: now.toISOString() } })
       .run();
-    tx.insert(workflow_events)
-      .values({
-        correlation_id: `crm-write-${crypto.randomUUID()}`,
-        actor_type: "user",
-        actor_id: input.actor_id,
-        event_type: "crm.write_switched",
-        previous_state: was.off ? "off" : "on",
-        new_state: input.off ? "off" : "on",
-        related_object_type: "setting",
-        related_object_id: KEY,
-        event_at: now.toISOString(),
-      })
-      .run();
+    recordEvent(tx, {
+      correlation_id: `crm-write-${crypto.randomUUID()}`,
+      actor_type: "user",
+      actor_id: input.actor_id,
+      event_type: "crm.write_switched",
+      previous_state: was.off ? "off" : "on",
+      new_state: input.off ? "off" : "on",
+      related_object_type: "setting",
+      related_object_id: KEY,
+      event_at: now.toISOString(),
+    });
   });
   return { ok: true, message: input.off ? "Writing to the CRM is off. The sync still reads it." : "Writing to the CRM is on. The next sync writes what changed." };
 }

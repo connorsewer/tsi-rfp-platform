@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import type { Db } from "@/lib/domain/db";
-import { workflow_events } from "@/lib/domain/schema";
 import { factProposals, forgetProposals } from "@/lib/facts/proposals";
 import { stewardCounts } from "@/lib/facts/stewardship";
 import { runEditProposalSweep } from "@/lib/library/edit-proposals";
@@ -8,6 +7,7 @@ import { refreshFactLinks } from "@/lib/library/fact-links";
 import { invalidateIndex } from "./embeddings";
 import { reindexAll, rawClient } from "./fts";
 import { libraryHealth, type LibraryHealth } from "./health";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * D-101 (AI plan 4.4). The weekly library sweep. Model-free: it puts back in step what drifts
@@ -83,15 +83,13 @@ export async function runLibrarySweep(db: Db, opts: { actor_id?: string; correla
     edits,
     facts: { total: steward.facts, due: steward.due, unowned: steward.unowned, proposed: factProposals(db).length },
   };
-  db.insert(workflow_events)
-    .values({
-      correlation_id: opts.correlation_id ?? randomUUID(),
-      event_type: "library.swept",
-      actor_type: "system",
-      actor_id: opts.actor_id ?? "retrieve.runLibrarySweep",
-      metadata: { ...report },
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id: opts.correlation_id ?? randomUUID(),
+    event_type: "library.swept",
+    actor_type: "system",
+    actor_id: opts.actor_id ?? "retrieve.runLibrarySweep",
+    metadata: { ...report },
+  });
   return report;
 }
 

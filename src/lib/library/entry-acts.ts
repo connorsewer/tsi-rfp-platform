@@ -1,7 +1,7 @@
 import { and, desc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { CONTENT_TYPE } from "@/lib/domain/enums";
-import { content_items, verification_ledger, workflow_events } from "@/lib/domain/schema";
+import { content_items, verification_ledger } from "@/lib/domain/schema";
 import { promoteContentItem } from "@/lib/domain/trust";
 import { bulkRetag, bulkSetReviewDate, reviewDateIso, type SetInApp } from "./bulk";
 import { isEntryCadence, type EntryCadence } from "./review-cadence";
@@ -11,6 +11,7 @@ import { editContentItem } from "./edit";
 import { conditionsFromNote } from "./trust-decision";
 import { recordTrustDecisionCore } from "./trust-decision-record";
 import { isRetired } from "@/lib/domain/trust-sets";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * D-068 (audit L-12 to L-15, L-17). One entry's own acts beside its words: correct its topics, line of
@@ -54,19 +55,17 @@ export function setEntryType(db: Db, input: { content_item_id: string; content_t
       .set({ content_type: input.content_type as (typeof CONTENT_TYPE)[number], metadata: { ...item.metadata, set_in_app } })
       .where(eq(content_items.content_item_id, item.content_item_id))
       .run();
-    tx.insert(workflow_events)
-      .values({
-        correlation_id: `content-retag-${item.content_item_id}`,
-        event_type: "content.retagged",
-        previous_state: item.content_type,
-        new_state: input.content_type,
-        actor_type: "user",
-        actor_id: input.actor_id,
-        related_object_type: "content_item",
-        related_object_id: item.content_item_id,
-        metadata: { field: "content_type", before: [item.content_type], after: [input.content_type] },
-      })
-      .run();
+    recordEvent(tx, {
+      correlation_id: `content-retag-${item.content_item_id}`,
+      event_type: "content.retagged",
+      previous_state: item.content_type,
+      new_state: input.content_type,
+      actor_type: "user",
+      actor_id: input.actor_id,
+      related_object_type: "content_item",
+      related_object_id: item.content_item_id,
+      metadata: { field: "content_type", before: [item.content_type], after: [input.content_type] },
+    });
   });
   return { ok: true, message: "Type saved." };
 }
@@ -100,19 +99,17 @@ export function setEntryRecheck(db: Db, input: { content_item_id: string; date?:
         .set({ review_cadence: cadence as EntryCadence | null, metadata: { ...fresh.metadata, set_in_app } })
         .where(eq(content_items.content_item_id, item.content_item_id))
         .run();
-      db.insert(workflow_events)
-        .values({
-          correlation_id: `content-recheck-${item.content_item_id}`,
-          event_type: "content.review_cadence_set",
-          previous_state: item.review_cadence ?? null,
-          new_state: cadence,
-          actor_type: "user",
-          actor_id: input.actor_id,
-          related_object_type: "content_item",
-          related_object_id: item.content_item_id,
-          metadata: { before: item.review_cadence ?? null, after: cadence },
-        })
-        .run();
+      recordEvent(db, {
+        correlation_id: `content-recheck-${item.content_item_id}`,
+        event_type: "content.review_cadence_set",
+        previous_state: item.review_cadence ?? null,
+        new_state: cadence,
+        actor_type: "user",
+        actor_id: input.actor_id,
+        related_object_type: "content_item",
+        related_object_id: item.content_item_id,
+        metadata: { before: item.review_cadence ?? null, after: cadence },
+      });
     }
   });
   const said = [dateChanges ? (next ? "Next recheck date saved." : "Next recheck date cleared.") : null, cadenceChanges ? (cadence ? "Cadence saved." : "Cadence back to the policy's.") : null];

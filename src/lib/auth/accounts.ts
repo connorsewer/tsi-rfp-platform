@@ -3,7 +3,8 @@ import { and, eq, gt, isNull, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventType } from "@/lib/domain/enums";
 import { ACCOUNT_ROLE } from "@/lib/domain/enums";
-import { accounts, people, sessions, workflow_events } from "@/lib/domain/schema";
+import { accounts, people, sessions } from "@/lib/domain/schema";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * D-089. Per-person sign-in. A super admin invites someone from People; the one-time link lets
@@ -86,9 +87,7 @@ export function actorIdFor(db: Db, name: string): string {
 }
 
 function log(db: Db, event_type: WorkflowEventType, actor_id: string, person_id: string, previous_state: string | null, new_state: string | null, metadata: Record<string, unknown> = {}) {
-  db.insert(workflow_events)
-    .values({ correlation_id: `account-${crypto.randomUUID()}`, rfp_id: null, actor_type: "user", actor_id, event_type, previous_state, new_state, related_object_type: "person", related_object_id: person_id, metadata })
-    .run();
+  recordEvent(db, { correlation_id: `account-${crypto.randomUUID()}`, rfp_id: null, actor_type: "user", actor_id, event_type, previous_state, new_state, related_object_type: "person", related_object_id: person_id, metadata });
 }
 
 export interface AccountRow {
@@ -153,9 +152,7 @@ export function invite(db: Db, input: { person_id: string; role: Role; actor_id:
     if (!EMAIL.test(given)) return { ok: false, message: "That email doesn't look right." };
     if (emailOwner(db, given)) return { ok: false, message: `Someone else signs in with ${given}.` };
     p = db.update(people).set({ email: given }).where(eq(people.person_id, p.person_id)).returning().get();
-    db.insert(workflow_events)
-      .values({ correlation_id: `account-${crypto.randomUUID()}`, rfp_id: null, actor_type: "user", actor_id: input.actor_id, event_type: "person.updated", previous_state: p.name, new_state: p.name, related_object_type: "person", related_object_id: p.person_id, metadata: { before: { email: null }, after: { email: given } } })
-      .run();
+    recordEvent(db, { correlation_id: `account-${crypto.randomUUID()}`, rfp_id: null, actor_type: "user", actor_id: input.actor_id, event_type: "person.updated", previous_state: p.name, new_state: p.name, related_object_type: "person", related_object_id: p.person_id, metadata: { before: { email: null }, after: { email: given } } });
   }
   if (!p.email) return { ok: false, message: `Add ${p.name}'s email first. It's what they sign in with.` };
   const clash = emailOwner(db, p.email);

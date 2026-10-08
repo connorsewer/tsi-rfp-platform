@@ -4,12 +4,13 @@ import { pendingTargets } from "@/lib/changes/proposed";
 import { defineJobKind, enqueue } from "@/lib/chain/queue";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
-import { jobs, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { jobs, rfp_opportunities } from "@/lib/domain/schema";
 import { isJobLive, withExpiry } from "@/lib/extract/jobs";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { count } from "@/lib/format/count";
 import { draftResponse } from "./draft";
 import { NOTE_CHARS, type RevisionNote } from "./revise";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * D-178 (Nikki, 8 Oct). Drafting notes: one place to say how every answer on an RFP should read.
@@ -34,19 +35,17 @@ export function setDraftingNotes(db: Db, input: { rfp_id: string; notes: string;
   if (notes === (rfp.drafting_notes ?? "")) return { ok: false, message: "Nothing changed." };
   db.transaction((tx) => {
     tx.update(rfp_opportunities).set({ drafting_notes: notes || null, updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).run();
-    tx.insert(workflow_events)
-      .values({
-        correlation_id: `drafting-notes-${input.rfp_id}`,
-        rfp_id: input.rfp_id,
-        event_type: "drafting.notes_saved",
-        actor_type: "user",
-        actor_id: input.actor_id,
-        previous_state: rfp.drafting_notes ?? null,
-        new_state: notes || null,
-        related_object_type: "rfp_opportunity",
-        related_object_id: input.rfp_id,
-      })
-      .run();
+    recordEvent(tx, {
+      correlation_id: `drafting-notes-${input.rfp_id}`,
+      rfp_id: input.rfp_id,
+      event_type: "drafting.notes_saved",
+      actor_type: "user",
+      actor_id: input.actor_id,
+      previous_state: rfp.drafting_notes ?? null,
+      new_state: notes || null,
+      related_object_type: "rfp_opportunity",
+      related_object_id: input.rfp_id,
+    });
   });
   return { ok: true, message: notes ? "Saved. New drafts follow the notes." : "Notes cleared." };
 }

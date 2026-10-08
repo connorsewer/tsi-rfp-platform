@@ -5,6 +5,7 @@ import { and, desc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { workflow_events } from "@/lib/domain/schema";
 import type { WorkflowEventType } from "@/lib/domain/enums";
+import { recordEvent as appendEvent } from "@/lib/domain/events";
 
 /**
  * WO-export. Every export is a new file under `data/exports/<rfp_id>/`. The
@@ -28,7 +29,7 @@ export const shortPath = (absolute: string) => path.relative(process.cwd(), abso
 
 export type ExportEventRow = typeof workflow_events.$inferSelect;
 
-/** Append-only (AGENTS.md rule 7). Nothing in this module updates or deletes one. */
+/** The export modules' narrower spelling of `lib/domain/events`'s writer: system actor by default, optional fields nulled. */
 export function recordEvent(
   db: Db,
   event: {
@@ -45,9 +46,7 @@ export function recordEvent(
     metadata: Record<string, unknown>;
   },
 ): ExportEventRow {
-  return db
-    .insert(workflow_events)
-    .values({
+  return appendEvent(db, {
       correlation_id: event.correlation_id,
       rfp_id: event.rfp_id,
       event_type: event.event_type,
@@ -59,9 +58,7 @@ export function recordEvent(
       related_object_type: event.related_object_type ?? null,
       related_object_id: event.related_object_id ?? null,
       metadata: event.metadata,
-    })
-    .returning()
-    .get();
+    });
 }
 
 /** The last time this export ran. The counts live on the event, so the page reads them here. */

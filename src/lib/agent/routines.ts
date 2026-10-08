@@ -9,6 +9,7 @@ import { dayInZone, teamZone, zonedWallToUtc } from "@/lib/time/zone";
 import { keyState, type AgentKeyRow } from "./keys";
 import { playbookSpec, type Playbook, type WakeEvent } from "./playbooks";
 import { practiceIds } from "@/lib/tour/practice-scope";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * D-103. Routines wake an agent; the agent does the work. A person gives a key one wake address
@@ -53,17 +54,15 @@ function event(
   object_id: string,
   metadata: Record<string, unknown>,
 ) {
-  db.insert(workflow_events)
-    .values({
-      correlation_id: `agent-routine-${object_id}`,
-      event_type,
-      actor_type: "user",
-      actor_id,
-      related_object_type: event_type.startsWith("agent_hook") ? "agent_hook" : "agent_routine",
-      related_object_id: object_id,
-      metadata,
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id: `agent-routine-${object_id}`,
+    event_type,
+    actor_type: "user",
+    actor_id,
+    related_object_type: event_type.startsWith("agent_hook") ? "agent_hook" : "agent_routine",
+    related_object_id: object_id,
+    metadata,
+  });
 }
 
 function liveKey(db: Db, key_id: string, now = new Date()): AgentKeyRow | null {

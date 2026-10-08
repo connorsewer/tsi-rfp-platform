@@ -4,12 +4,13 @@ import { policy } from "@/config/policy";
 import type { Db } from "@/lib/domain/db";
 import { REVIEWER_ACTION } from "@/lib/domain/enums";
 import { holdForVerdict } from "@/lib/library/expert-verdicts";
-import { content_items, intake_events, people, response_items, review_requests, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { content_items, intake_events, people, response_items, review_requests, sme_questions } from "@/lib/domain/schema";
 import { editContentItem } from "@/lib/library/edit";
 import { afterRecheckReview } from "@/lib/library/recheck-packets";
 import { recordAnswer } from "./sme";
 import { editResponse } from "./states";
 import { firstName } from "@/lib/text/first-name";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * D-018 review links. Until Entra, a link is the credential for one review: 32 random
@@ -45,22 +46,20 @@ function event(
   reason: string | null,
   metadata: Record<string, unknown>,
 ) {
-  db.insert(workflow_events)
-    .values({
-      correlation_id: row.review_id,
-      rfp_id: row.rfp_id,
-      event_type,
-      actor_type: "user",
-      actor_id,
-      previous_state,
-      new_state: row.status,
-      reason,
-      related_object_type: row.target_type,
-      related_object_id: row.target_id,
-      // Never the token: the event log is readable by anyone who can see the RFP.
-      metadata: { review_id: row.review_id, version: row.version, retrieval_snapshot_id: row.retrieval_snapshot_id, ...metadata },
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id: row.review_id,
+    rfp_id: row.rfp_id,
+    event_type,
+    actor_type: "user",
+    actor_id,
+    previous_state,
+    new_state: row.status,
+    reason,
+    related_object_type: row.target_type,
+    related_object_id: row.target_id,
+    // Never the token: the event log is readable by anyone who can see the RFP.
+    metadata: { review_id: row.review_id, version: row.version, retrieval_snapshot_id: row.retrieval_snapshot_id, ...metadata },
+  });
 }
 
 export type CreateResult = { ok: true; request: ReviewRequestRow; token: string; path: string } | { ok: false; message: string };

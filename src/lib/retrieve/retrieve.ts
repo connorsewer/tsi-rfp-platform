@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import type { LineOfBusiness } from "@/lib/domain/enums";
-import { content_items, workflow_events } from "@/lib/domain/schema";
+import { content_items } from "@/lib/domain/schema";
 import { inArray } from "drizzle-orm";
 import { UNUSABLE_TRUST, type SearchHit, type TrustStatus } from "./search";
 import { POOL_SIZE, findCandidates, type MeaningSearch, type PoolHit } from "./candidates";
@@ -10,6 +10,7 @@ import { ownAnswerIds } from "./own-answers";
 import { expertReplySources } from "./expert-replies";
 import { rerankWithJudge } from "./rerank";
 import { createRetrievalSnapshot, loadSnapshotSources, type SnapshotRow, type SnapshotSource } from "./snapshot";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * Phase 1 end to end (WO-retrieve item 11): search, rerank, freeze.
@@ -102,25 +103,23 @@ export async function retrieveForRequirement(
     // Gaps item 1: the expert's replies about this question, not yet in the library, come first.
     hits: [...expertReplySources(db, { rfp_id: input.rfp_id, requirement_id: input.requirement_id }), ...ranked],
   });
-  db.insert(workflow_events)
-    .values({
-      correlation_id,
-      rfp_id: input.rfp_id,
-      event_type: "retrieval.snapshot_created",
-      actor_type: "system",
-      actor_id: "retrieve.retrieveForRequirement",
-      related_object_type: "retrieval_snapshot",
-      related_object_id: snapshot.retrieval_snapshot_id,
-      metadata: {
-        requirement_id: input.requirement_id,
-        hit_count: ranked.length,
-        reranked: ranked.some((h) => h.score !== null),
-        filters,
-        // D-080: how many candidates each way of finding contributed that the others missed.
-        found_only_by: foundOnlyBy(hits),
-      },
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id,
+    rfp_id: input.rfp_id,
+    event_type: "retrieval.snapshot_created",
+    actor_type: "system",
+    actor_id: "retrieve.retrieveForRequirement",
+    related_object_type: "retrieval_snapshot",
+    related_object_id: snapshot.retrieval_snapshot_id,
+    metadata: {
+      requirement_id: input.requirement_id,
+      hit_count: ranked.length,
+      reranked: ranked.some((h) => h.score !== null),
+      filters,
+      // D-080: how many candidates each way of finding contributed that the others missed.
+      found_only_by: foundOnlyBy(hits),
+    },
+  });
   return { snapshot, sources: loadSnapshotSources(db, snapshot.retrieval_snapshot_id) };
 }
 

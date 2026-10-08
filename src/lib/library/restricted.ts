@@ -1,7 +1,8 @@
 import { eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { content_items, workflow_events } from "@/lib/domain/schema";
+import { content_items } from "@/lib/domain/schema";
 import { plainText } from "@/lib/text/rich";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * D-141 (CE-1). A library answer can be marked restricted: a client reference with named
@@ -86,19 +87,17 @@ export function setRestricted(
   const metadata = input.restricted ? { ...rest, restricted: { reasons, by: input.actor_id, at } satisfies Restricted } : { ...rest, restricted_lifted: { by: input.actor_id, at } };
   db.transaction((tx) => {
     tx.update(content_items).set({ metadata }).where(eq(content_items.content_item_id, item.content_item_id)).run();
-    tx.insert(workflow_events)
-      .values({
-        correlation_id: input.correlation_id ?? `content-restricted-${item.content_item_id}`,
-        event_type: "content.restricted_set",
-        previous_state: before ? "restricted" : "open",
-        new_state: input.restricted ? "restricted" : "open",
-        actor_type: "user",
-        actor_id: input.actor_id,
-        related_object_type: "content_item",
-        related_object_id: item.content_item_id,
-        metadata: { before: before?.reasons ?? [], after: input.restricted ? reasons : [] },
-      })
-      .run();
+    recordEvent(tx, {
+      correlation_id: input.correlation_id ?? `content-restricted-${item.content_item_id}`,
+      event_type: "content.restricted_set",
+      previous_state: before ? "restricted" : "open",
+      new_state: input.restricted ? "restricted" : "open",
+      actor_type: "user",
+      actor_id: input.actor_id,
+      related_object_type: "content_item",
+      related_object_id: item.content_item_id,
+      metadata: { before: before?.reasons ?? [], after: input.restricted ? reasons : [] },
+    });
   });
   return { ok: true, message: input.restricted ? "Marked restricted. Drafts that cite it will say so." : "Restriction lifted." };
 }

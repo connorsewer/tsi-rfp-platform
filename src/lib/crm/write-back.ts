@@ -4,6 +4,7 @@ import type { RfpLifecycleState } from "@/lib/domain/enums";
 import { bid_decisions, outcome_records, rfp_opportunities, submission_receipts, workflow_events, zoho_rfp_records } from "@/lib/domain/schema";
 import { IMPORTED_DECISIONS, workedRfpIds, ZOHO_IMPORT_ACTOR, zohoInstant, type ZohoRow } from "@/lib/rfp/zoho-import";
 import { CRM_SYNC_ACTOR, type CrmAdapter, type CrmUpdate } from "./adapter";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * D-139 phase 2: the app writes its own fields back to the CRM, so nobody copies a stage, a date
@@ -429,17 +430,15 @@ export async function applyCrmWriteBack(
     }
     result.records++;
     result.fields += r.changes.length;
-    db.insert(workflow_events)
-      .values({
-        correlation_id: `crm-write-${r.record_id}`,
-        rfp_id: r.rfp_id,
-        event_type: CRM_WRITE_EVENT,
-        actor_type,
-        actor_id,
-        reason: `Wrote ${r.changes.map((c) => c.label).join(", ")} to the CRM`,
-        metadata: { zoho_record_id: r.record_id, fields: Object.fromEntries(r.changes.map((c) => [c.api, c.value])) },
-      })
-      .run();
+    recordEvent(db, {
+      correlation_id: `crm-write-${r.record_id}`,
+      rfp_id: r.rfp_id,
+      event_type: CRM_WRITE_EVENT,
+      actor_type,
+      actor_id,
+      reason: `Wrote ${r.changes.map((c) => c.label).join(", ")} to the CRM`,
+      metadata: { zoho_record_id: r.record_id, fields: Object.fromEntries(r.changes.map((c) => [c.api, c.value])) },
+    });
   }
   return result;
 }

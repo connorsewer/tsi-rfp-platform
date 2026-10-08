@@ -4,13 +4,14 @@ import { NoObjectGeneratedError, generateObject } from "ai";
 import type { Db } from "@/lib/domain/db";
 import type { ModelTier } from "@/lib/domain/enums";
 import { getDb } from "@/lib/domain/db";
-import { ai_runs, workflow_events } from "@/lib/domain/schema";
+import { ai_runs } from "@/lib/domain/schema";
 import type { AiRunResult, AiTask, GenerateOptions, ProvenanceEnvelope } from "./contracts";
 import { TASK_SCHEMA_VERSION } from "./task-schemas";
 import { resolveModel } from "./providers";
 import { getPrices, getTiers, priceFor } from "./settings";
 import { detectInjectionHints } from "./trust-boundary";
 import { ROUGH_MAX_OUTPUT_TOKENS, actualCostUsd, ensureSpendAllowed, estimateCostUsd, estimateInputTokens } from "./spend";
+import { recordEvent } from "@/lib/domain/events";
 
 const PROVIDER_NAME: Record<string, string> = { anthropic: "Anthropic", openai: "OpenAI", azure: "Azure", google: "Google" };
 
@@ -189,7 +190,7 @@ export async function generate<TInput, TOutput>(
     error: errorMessage ?? null,
   });
 
-  await db.insert(workflow_events).values({
+  recordEvent(db, {
     correlation_id: opts.correlation_id,
     rfp_id: opts.rfp_id,
     event_type: "ai_run.completed",
