@@ -1,11 +1,12 @@
 "use client";
 
-import { CircleHelp, Compass, LogOut, Map as MapIcon, RotateCcw } from "lucide-react";
+import { BookOpenText, CircleHelp, Compass, LogOut, Map as MapIcon, RotateCcw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { resetOnboardingAction } from "@/app/onboarding-actions";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Avatar } from "@/components/tsi/avatar";
 import { TOUR_START } from "@/lib/tour/steps";
+import { withGuide } from "@/lib/tour/guide";
 import { cn } from "@/lib/utils";
 import { usePalette } from "./palette-context";
 
@@ -60,6 +61,11 @@ export function PersonMenu({
             <CircleHelp aria-hidden className="text-muted-foreground" />
             Help
             <DropdownMenuShortcut>⌘K</DropdownMenuShortcut>
+          </DropdownMenuItem>
+          {/* D-173: the map of the whole process, over whatever page is open. */}
+          <DropdownMenuItem onClick={() => router.push(withGuide(window.location.pathname, window.location.search, true), { scroll: false })}>
+            <BookOpenText aria-hidden className="text-muted-foreground" />
+            How the app works
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => router.push(TOUR_START)}>
             <MapIcon aria-hidden className="text-muted-foreground" />

@@ -32,7 +32,7 @@ import { gettingStarted, type ChecklistItem } from "@/lib/tour/checklist";
 import { GettingStartedCard } from "@/components/today/getting-started";
 import { tourSampleRfp } from "@/lib/tour/sample";
 import { onboardingFor } from "@/lib/tour/onboarding";
-import { chapter, chapterStart, chaptersFor, parseTour, tourResume, walksSample, type ChapterKey } from "@/lib/tour/steps";
+import { chapter, chapterStart, chaptersFor, parseTour, stepStart, tourResume, walksSample, type ChapterKey } from "@/lib/tour/steps";
 import type { Me } from "@/lib/auth/accounts";
 import { count, eq } from "drizzle-orm";
 import { rfpShortName } from "@/components/rfp/short-name";
@@ -445,7 +445,8 @@ function GettingStarted({
   const minutes = chapter("practice")!.minutes;
   if (offerPractice) return <PracticeOffer again={offerPractice === "again" && !!practiceRfp} minutes={minutes} />;
   if (!started.welcomed) {
-    const chapters = chaptersFor(who.role).filter(walksSample).flatMap((c) => {
+    // D-173: the welcome offers the two tours everyone starts with; the guide holds the rest.
+    const chapters = chaptersFor(who.role).filter(walksSample).slice(0, 2).flatMap((c) => {
       const href = chapterStart(c.key, sample);
       return href ? [{ key: c.key, title: c.title, minutes: c.minutes, href }] : [];
     });
@@ -488,7 +489,9 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
       if (practiceRfp) redirect(chapterStart("practice", practiceRfp)!);
       offerPractice = canPractice ? "start" : null;
     } else {
-      const to = named ? chapterStart(named.key, sample) : tourResume({ role: signed.role, tourAt: started.tourAt, done: started.chaptersDone, sampleRfp: sample });
+      // D-173: the guide and the help can open one step of a chapter.
+      const step = Number(one(query.step) ?? 0);
+      const to = named ? (stepStart(named.key, Number.isInteger(step) ? step : 0, sample) ?? chapterStart(named.key, sample)) : tourResume({ role: signed.role, tourAt: started.tourAt, done: started.chaptersDone, sampleRfp: sample });
       redirect(to ?? "/today");
     }
   }

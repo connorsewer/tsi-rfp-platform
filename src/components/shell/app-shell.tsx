@@ -17,6 +17,7 @@ import { PaletteProvider, usePalette } from "./palette-context";
 import { ShellStateProvider, useShellState } from "./shell-state";
 import { ShortcutsDialog } from "./shortcuts-dialog";
 import { TourCard } from "./tour-card";
+import { GuideDialog } from "./guide-dialog";
 import { PageHint } from "./page-hint";
 import type { ShellState } from "@/lib/shell/state";
 import { SectionTabs } from "./section-tabs";
@@ -226,6 +227,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
       )}
       <Suspense>
         <TourCard />
+        <GuideDialog />
       </Suspense>
       <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
       <CommandPalette />
