@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { EXTRACTED_FIELD_STATUS, GATE_FINAL_DISPOSITION, GATE_SYSTEM_CLASSIFICATION, NUMBER_CHECK_VERDICT, TRUST_STATUS } from "@/lib/domain/enums";
 import { ConfidenceMeter } from "./confidence-meter";
-import { countVerdicts, encode, encodeFlag, plainDetail, rollupName, type GovDomain } from "./governance-map";
+import { countVerdicts, encode, encodeFlag, plainDetail, rollupName, type GovDomain } from "@/lib/tsi/governance-map";
 import { VerdictRollup } from "./verdict-rollup";
 
 const FAMILIES = ["supports", "unverified", "contradicts", "blocked", "neutral"];

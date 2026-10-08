@@ -1,7 +1,7 @@
 import { and, desc, eq, inArray, notInArray, or, sql } from "drizzle-orm";
 import { notPractice } from "@/lib/tour/practice-scope";
-import { rfpShortName } from "@/components/rfp/short-name";
-import { encode } from "@/components/tsi/governance-map";
+import { rfpShortName } from "@/lib/rfp/short-name";
+import { encode } from "@/lib/tsi/governance-map";
 import type { Db } from "@/lib/domain/db";
 import { content_items, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import { searchLibrary } from "@/lib/library/search";

@@ -4,7 +4,7 @@ import { latestResponses } from "@/lib/domain/latest-version";
 import { people, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { latestOutcomes } from "@/lib/outcomes/signals";
 import { notPractice } from "@/lib/tour/practice-scope";
-import { rfpShortName } from "@/components/rfp/short-name";
+import { rfpShortName } from "@/lib/rfp/short-name";
 import { proseText } from "@/lib/text/rich";
 import { byLabel, labelFixer } from "@/lib/rfp/source-label";
 import type { AiGateway, JudgeQuestion } from "@/lib/ai-gateway/contracts";

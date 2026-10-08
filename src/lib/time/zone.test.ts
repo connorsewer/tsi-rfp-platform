@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dueInLabel, formatDateTime, formatDeadline, formatDeadlineTime } from "@/components/rfp/dates";
+import { dueInLabel, formatDateTime, formatDeadline, formatDeadlineTime } from "@/lib/rfp/dates";
 import { calendarDaysBetween, dayInZone, daysLeft, endOfDayOrNull, instantOrNull, readInstant, validZone, zonedWallToUtc } from "./zone";
 
 describe("zones (D-052)", () => {
