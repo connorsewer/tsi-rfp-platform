@@ -3,7 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { ROUTE_ANSWER } from "@/lib/domain/enums";
 import { intake_events, people, review_requests, workflow_events } from "@/lib/domain/schema";
 import { monthDay, weekdayMonthDay } from "@/lib/format/date";
-import { label } from "@/components/rfp/labels";
+import { label } from "@/lib/rfp/labels";
 import { bandFor } from "@/lib/draft/confidence";
 import { actorName } from "@/lib/shell/people";
 import { firstName } from "@/lib/text/first-name";

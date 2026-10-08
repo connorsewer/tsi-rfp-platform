@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { requirements, response_items } from "@/lib/domain/schema";
-import { countVerdicts } from "@/components/tsi/governance-map";
+import { countVerdicts } from "@/lib/tsi/governance-map";
 import { policy } from "@/config/policy";
 import { routingFor } from "@/lib/draft/confidence";
 import { openQuestionsFor } from "@/lib/draft/draft";

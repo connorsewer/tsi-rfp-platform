@@ -10,6 +10,7 @@ import { policy } from "@/config/policy";
 import { outlineFor } from "./answers";
 import type { Tx } from "@/lib/domain/tx";
 import { recordEvent } from "@/lib/domain/events";
+import { closedRefusal } from "@/lib/draft/draft";
 
 /**
  * Question owners in Write (Nikki's assignment stage). `requirements.proposed_domain_owner_id`
@@ -106,6 +107,8 @@ function writeChange(
  * someone has changed it again since. The reversal is its own batch on the record.
  */
 export function undoOwnerBatch(db: Db, input: { rfp_id: string; correlation_id: string; actor_id: string }): AssignOwnersResult {
+  const closed = closedRefusal(db, input.rfp_id, "changed");
+  if (closed) return { ok: false, error: closed };
   const done = db
     .select()
     .from(workflow_events)
@@ -142,6 +145,9 @@ export function assignQuestionOwners(
     return { ok: false, error: "That person isn't in the roster." };
   }
   if (input.scope.kind === "questions" && input.scope.requirement_ids.length === 0) return { ok: false, error: "Pick at least one question." };
+  // A closed RFP takes no more work (agents refuse it already; the buttons did not, review C3).
+  const closed = closedRefusal(db, input.rfp_id, "changed");
+  if (closed) return { ok: false, error: closed };
 
   const questions = questionsInScope(db, input.rfp_id, input.scope);
   if (input.scope.kind === "questions" && questions.length !== new Set(input.scope.requirement_ids).size) {

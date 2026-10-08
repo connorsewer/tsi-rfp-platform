@@ -1,10 +1,10 @@
 import { sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { rfpShortName } from "@/components/rfp/short-name";
+import { rfpShortName } from "@/lib/rfp/short-name";
 import { rfp_opportunities } from "@/lib/domain/schema";
 import { isLive } from "@/lib/rfp/lifecycle";
 import { toRecord } from "@/lib/rfp/zoho-import";
-import { formatDeadline } from "@/components/rfp/dates";
+import { formatDeadline } from "@/lib/rfp/dates";
 import { notPractice } from "@/lib/tour/practice-scope";
 
 /**

@@ -1,5 +1,5 @@
-import { label } from "@/components/rfp/labels";
-import { STAGES, stageOfState } from "@/components/rfp/stages";
+import { label } from "@/lib/rfp/labels";
+import { STAGES, stageOfState } from "@/lib/rfp/stages";
 import type { HandoffCard, PriorityLevel, RiskLevel } from "@/lib/shell/prioritize";
 import { hoursUntil } from "@/lib/shell/prioritize";
 import { AWAITING_STATES, CLOSED_STATES, isLive as isLiveState } from "./lifecycle";
