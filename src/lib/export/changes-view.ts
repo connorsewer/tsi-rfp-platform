@@ -3,13 +3,19 @@ import { eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, requirements, response_items } from "@/lib/domain/schema";
 import { actorName } from "@/lib/shell/people";
+import { batch, type ProposedChange } from "@/lib/changes/proposed";
 import { documentImport } from "./upload";
-import { displayMarkers } from "./word-tags";
+import { changeOrder, displayMarkers, numberedMarkers } from "./word-tags";
 
 export type DiffPart = { kind: "same" | "add" | "del"; text: string };
 
 export interface ChangeRow {
   change_id: string;
+  source: ProposedChange["source"];
+  /** Why it is proposed, when a pass proposed it. */
+  reason: string | null;
+  /** The proposal as the preview edits it: citations as [S1], numbered as the diff shows them. */
+  editable: string;
   target_type: "response_item" | "content_item";
   label: string;
   question: string;
@@ -25,19 +31,18 @@ export interface ChangeRow {
   current_text: string | null;
 }
 
-/** An upload and its changes, ready to read: word-level diffs from the exported version to the document's words. */
-export function changesView(db: Db, document_import_id: string) {
-  const found = documentImport(db, document_import_id);
-  if (!found) return null;
-  const { import: imp, changes } = found;
+/** A batch of proposed changes, ready to read: word-level diffs from the base version to the proposal. */
+export function changeRows(db: Db, changes: ProposedChange[]): ChangeRow[] {
   const reqIds = changes.filter((c) => c.target_type === "response_item").map((c) => c.target_id);
   const itemIds = changes.filter((c) => c.target_type === "content_item").map((c) => c.target_id);
   const reqs = new Map((reqIds.length ? db.select().from(requirements).where(inArray(requirements.requirement_id, reqIds)).all() : []).map((r) => [r.requirement_id, r]));
   const items = new Map((itemIds.length ? db.select().from(content_items).where(inArray(content_items.content_item_id, itemIds)).all() : []).map((c) => [c.content_item_id, c]));
 
-  const rows: ChangeRow[] = changes.map((c) => {
+  return changes.map((c) => {
     const base = c.base_text;
-    const diff = diffWords(displayMarkers(base, base), displayMarkers(c.uploaded_text, base));
+    const shown = c.edited_text ?? c.proposed_text;
+    const order = changeOrder(base, shown);
+    const diff = diffWords(numberedMarkers(base, order), numberedMarkers(shown, order));
     const parts: DiffPart[] = diff.map((d) => ({ kind: d.added ? "add" : d.removed ? "del" : "same", text: d.value }));
     let label = "", question = "", href = "", current_text: string | null = null;
     if (c.target_type === "response_item") {
@@ -45,9 +50,9 @@ export function changesView(db: Db, document_import_id: string) {
       label = r?.source_label ?? "Answer";
       question = r?.requirement_text ?? "";
       href = r ? `/rfps/${r.rfp_id}/drafting?requirement=${r.requirement_id}` : "#";
-      if (c.decision === "pending" && c.current_version > c.base_version) {
+      if (c.decision === "pending") {
         const now = db.select().from(response_items).where(eq(response_items.requirement_id, c.target_id)).all().sort((a, b) => b.version - a.version)[0];
-        current_text = now ? displayMarkers(now.response_text, base) : null;
+        if (now && now.version > c.base_version) current_text = displayMarkers(now.response_text, base);
       }
     } else {
       const it = items.get(c.target_id);
@@ -57,7 +62,10 @@ export function changesView(db: Db, document_import_id: string) {
       if (c.decision === "pending" && it && it.version > c.base_version) current_text = it.content_text_or_reference;
     }
     return {
-      change_id: c.document_import_change_id,
+      change_id: c.proposed_change_id,
+      source: c.source,
+      reason: c.reason,
+      editable: numberedMarkers(c.proposed_text, changeOrder(base, c.proposed_text)),
       target_type: c.target_type,
       label,
       question,
@@ -72,7 +80,16 @@ export function changesView(db: Db, document_import_id: string) {
       current_text,
     };
   });
-  return { import: { ...imp, uploaded_by_name: actorName(imp.uploaded_by) }, rows };
 }
+
+/** An upload and its changes. */
+export function changesView(db: Db, document_import_id: string) {
+  const found = documentImport(db, document_import_id);
+  if (!found) return null;
+  return { import: { ...found.import, uploaded_by_name: actorName(found.import.uploaded_by) }, rows: changeRows(db, found.changes) };
+}
+
+/** Any batch: the drafting notes' or the consistency pass's. */
+export const batchRows = (db: Db, batch_id: string) => changeRows(db, batch(db, batch_id));
 
 export type ChangesView = NonNullable<ReturnType<typeof changesView>>;

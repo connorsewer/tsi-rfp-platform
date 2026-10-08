@@ -6,6 +6,7 @@ import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { contentRetrievalAndResponseDraftTask } from "@/lib/ai-gateway/tasks/content-retrieval-and-response-draft";
 import { bidContext, hasBidContext } from "./bid-context";
 import { summaryBasis, summaryKind, summarySnapshot, summaryTooSoon } from "./summary";
+import { propose } from "@/lib/changes/proposed";
 import { noteRecord, revisionInput, type RevisionNote } from "./revise";
 import type { ConfidenceProfile } from "@/lib/ai-gateway/task-schemas";
 import { RFP_LIFECYCLE_STATE, type LineOfBusiness } from "@/lib/domain/enums";
@@ -47,14 +48,19 @@ export interface DraftInput {
   rfp_id: string;
   requirement_id: string;
   correlation_id: string;
-  /** D-115: write the next version of the latest one, changing what these notes ask. */
-  revise?: { notes: RevisionNote[] };
+  /**
+   * D-115: write the next version of the latest one, changing what these notes ask. D-178: with
+   * `propose`, the new words wait in proposed_changes for a person instead of becoming a version.
+   */
+  revise?: { notes: RevisionNote[]; propose?: { batch_id: string; actor_id: string; reason: string } };
 }
 
 export interface DraftResult {
   /** `cannot_complete_safely`: nothing relevant in the library. The answer needs an expert, not a model. */
   status: "ok" | "skipped" | "cannot_complete_safely";
   reason?: string;
+  /** D-178: the words went to proposed_changes; no version was written. */
+  proposed?: true;
   response_item: ResponseItemRow | null;
   retrieval_snapshot_id: string | null;
   ai_run_id: string | null;
@@ -271,6 +277,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
       format_constraints: formatConstraints(requirement),
       source_standing: sourceStanding(frozen.used, ownAnswerIds(db, requirement.requirement_id), sourceNotes(db, frozen.ids), { entity: rfp.entity, lob: rfp.line_of_business }),
       bidder: rfp.entity ? COMPANY[rfp.entity] : COMPANY.TSI,
+      ...(rfp.drafting_notes?.trim() ? { drafting_notes: { source_object_type: "drafting_notes", source_object_id: rfp.rfp_id, text: rfp.drafting_notes.trim() } } : {}),
       ...(hasBidContext(context) ? { bid_context: context } : {}),
       ...(basis ? { summary: { kind: basis.kind, answers_so_far: basis.answers } } : {}),
       ...(revising && input.revise ? { revision: revisionInput(revising, input.revise.notes) } : {}),
@@ -307,6 +314,19 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
   const blanks = blanksIn(response_text).map((b) => `The draft still has a blank to fill before it goes out: ${b}`);
   const asides = metaTalkIn(response_text).map((m) => `The draft talks about its sources instead of to the buyer: "${m}"`);
   const cited = [...new Set(claims.flatMap((c) => c.source_ids))];
+
+  const proposing = revising && input.revise?.propose;
+  if (proposing) {
+    if (response_text.trim() === revising.response_text.trim()) return { status: "skipped", reason: "The answer already reads that way.", ...empty, retrieval_snapshot_id: snapshot.retrieval_snapshot_id, ai_run_id: run.ai_run_id, stale_source_ids, ...usage };
+    propose(db, {
+      rfp_id: input.rfp_id,
+      source: "notes",
+      actor_id: proposing.actor_id,
+      batch_id: proposing.batch_id,
+      proposals: [{ target_type: "response_item", target_id: input.requirement_id, base_version: revising.version, base_text: revising.response_text, current_version: revising.version, proposed_text: response_text, reason: proposing.reason }],
+    });
+    return { status: "ok", proposed: true, ...empty, retrieval_snapshot_id: snapshot.retrieval_snapshot_id, ai_run_id: run.ai_run_id, rejected_source_ids: rejected, stale_source_ids, ...usage };
+  }
 
   const captured_at = new Date().toISOString();
   // The next number is always one past the highest, so a redraft never reuses one (Adversarial H8).

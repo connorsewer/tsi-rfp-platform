@@ -6,6 +6,7 @@ import { ENTITY } from "@/lib/domain/enums";
 import { wallInput } from "@/lib/rfp/details";
 import { entityForLine, RFP_LINES } from "@/lib/rfp/entity";
 import { RfpDetailsDialog } from "./details-dialog";
+import { ExportMenu } from "./export-menu";
 import { RfpMoreMenu, type RfpRemoval } from "./rfp-more-menu";
 import { Tag } from "@/components/tsi/state-pill";
 import { LifecyclePill } from "./lifecycle-pill";
@@ -114,6 +115,8 @@ export function RfpHeader({
         ) : (
           <span className="text-meta text-muted-foreground">Tier not assigned</span>
         )}
+        {/* D-178: one Export from the first draft on, whatever page is open. */}
+        {frame.facts.drafted > 0 && <ExportMenu rfpId={rfp.rfp_id} approved={frame.facts.approved} />}
       </div>
       {/* Audit 6 P1: the facts fold away while the work scrolls; hidden, they leave the tab order too. */}
       <div className="grid grid-rows-[1fr] pt-1 transition-[grid-template-rows,opacity,padding,visibility] duration-(--dur-2) ease-out-ui @xl:group-data-condensed/head:invisible @xl:group-data-condensed/head:grid-rows-[0fr] @xl:group-data-condensed/head:pt-0 @xl:group-data-condensed/head:opacity-0">

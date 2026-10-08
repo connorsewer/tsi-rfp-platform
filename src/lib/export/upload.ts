@@ -2,12 +2,12 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { DOMParser } from "@xmldom/xmldom";
-import { and, desc, eq, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, isNull } from "drizzle-orm";
 import JSZip from "jszip";
 import type { Db } from "@/lib/domain/db";
-import { content_item_versions, content_items, document_import_changes, document_imports, requirements, response_items, workflow_events } from "@/lib/domain/schema";
-import { editContentItem } from "@/lib/library/edit";
-import { editResponse, writeResponse } from "@/lib/review/states";
+import { content_item_versions, content_items, document_imports, proposed_changes, requirements, response_items, workflow_events } from "@/lib/domain/schema";
+import { batch, propose, proposedBefore, type Proposal } from "@/lib/changes/proposed";
+import { txDb } from "@/lib/domain/tx";
 import { parseBlocks, spansToMd, type Span } from "@/lib/text/rich";
 import { normalizeText, parseTag, restoreMarkers, textForMode, type Tag } from "./word-tags";
 import { checkZip, ROUND_TRIP_LIMITS } from "@/lib/ingest/zip-guard";
@@ -223,16 +223,10 @@ export async function importEditedDocument(
 
   let unknown = read.unknownTags;
   let unchanged = 0;
-  const proposals: Array<typeof document_import_changes.$inferInsert> = [];
+  const proposals: Proposal[] = [];
   // DT-5: the same file uploaded twice, or a second copy with the same edit, listed every change
   // again. Words an earlier upload already proposed for the same item count as unchanged.
-  const seen = (target_id: string, uploaded: string) =>
-    db
-      .select({ id: document_import_changes.document_import_change_id })
-      .from(document_import_changes)
-      .where(and(eq(document_import_changes.target_id, target_id), eq(document_import_changes.uploaded_text, uploaded)))
-      .limit(1)
-      .all().length > 0;
+  const seen = (target_id: string, uploaded: string) => proposedBefore(db, target_id, uploaded);
   for (const item of read.items) {
     if (item.tag.target_type === "response_item") {
       const req = db.select().from(requirements).where(eq(requirements.requirement_id, item.tag.target_id)).get();
@@ -258,13 +252,12 @@ export async function importEditedDocument(
         continue;
       }
       proposals.push({
-        document_import_id: "",
         target_type: "response_item",
         target_id: req.requirement_id,
         base_version: item.tag.version,
         base_text: baseWords,
         current_version: latestAnswer(db, req.requirement_id)?.version ?? 0,
-        uploaded_text: uploaded,
+        proposed_text: uploaded,
         authors: item.authors,
       });
     } else {
@@ -284,13 +277,12 @@ export async function importEditedDocument(
         continue;
       }
       proposals.push({
-        document_import_id: "",
         target_type: "content_item",
         target_id: item_.content_item_id,
         base_version: item.tag.version,
         base_text: baseWords,
         current_version: item_.version,
-        uploaded_text: uploaded,
+        proposed_text: uploaded,
         authors: item.authors,
       });
     }
@@ -312,7 +304,7 @@ export async function importEditedDocument(
       .values({ rfp_id: input.rfp_id, file_name: path.basename(input.file_name), file_path: path.relative(process.cwd(), file), checksum, uploaded_by: input.actor_id, uploaded_at: now.toISOString(), summary })
       .returning()
       .get();
-    for (const p of proposals) tx.insert(document_import_changes).values({ ...p, document_import_id: imp.document_import_id }).run();
+    propose(txDb(tx), { rfp_id: input.rfp_id, source: "word", actor_id: input.actor_id, proposals, batch_id: imp.document_import_id, now });
     tx.insert(workflow_events)
       .values({
         correlation_id: `import-${imp.document_import_id}`,
@@ -330,73 +322,11 @@ export async function importEditedDocument(
   return { ok: true, document_import_id: row.document_import_id, ...summary };
 }
 
-export type DecideResult = { ok: true; message: string; version: number | null } | { ok: false; message: string };
-
-/**
- * Accept or reject one proposed change. Accepting writes the next version on top of
- * whatever is latest now, so an edit made in the app since the export is kept in the
- * history rather than lost; the review page shows both before anyone accepts.
- */
-export function decideChange(db: Db, input: { change_id: string; decision: "accepted" | "rejected"; actor_id: string; note?: string }): DecideResult {
-  if (!input.actor_id.trim()) return { ok: false, message: "A person has to decide." };
-  const change = db.select().from(document_import_changes).where(eq(document_import_changes.document_import_change_id, input.change_id)).get();
-  if (!change) return { ok: false, message: "No such change." };
-  if (change.decision !== "pending") return { ok: false, message: `This change was already ${change.decision}.` };
-  const imp = db.select().from(document_imports).where(eq(document_imports.document_import_id, change.document_import_id)).get()!;
-
-  let version: number | null = null;
-  if (input.decision === "accepted") {
-    if (change.target_type === "response_item") {
-      const latest = latestAnswer(db, change.target_id);
-      const req = db.select({ rfp_id: requirements.rfp_id }).from(requirements).where(eq(requirements.requirement_id, change.target_id)).get();
-      const r = latest
-        ? editResponse(db, { response_item_id: latest.response_item_id, response_text: change.uploaded_text, actor_id: input.actor_id })
-        : writeResponse(db, { rfp_id: req?.rfp_id ?? "", requirement_id: change.target_id, response_text: change.uploaded_text, actor_id: input.actor_id });
-      if (!r.ok) return { ok: false, message: r.error };
-      version = r.response_item.version;
-    } else {
-      const r = editContentItem(db, {
-        content_item_id: change.target_id,
-        body: change.uploaded_text,
-        actor_id: input.actor_id,
-        via: "document_import",
-        note: [`From ${imp.file_name}`, change.authors.length ? `tracked by ${change.authors.join(", ")}` : null].filter(Boolean).join(", "),
-        related_object_id: imp.document_import_id,
-      });
-      if (!r.ok) return { ok: false, message: r.message };
-      version = r.version;
-    }
-  }
-
-  const at = new Date().toISOString();
-  db.update(document_import_changes)
-    .set({ decision: input.decision, decided_by: input.actor_id, decided_at: at, result_version: version, note: input.note?.trim() || null })
-    .where(eq(document_import_changes.document_import_change_id, change.document_import_change_id))
-    .run();
-  db.insert(workflow_events)
-    .values({
-      correlation_id: `import-${imp.document_import_id}`,
-      rfp_id: imp.rfp_id,
-      event_type: input.decision === "accepted" ? "document_import.change_accepted" : "document_import.change_rejected",
-      actor_type: "user",
-      actor_id: input.actor_id,
-      previous_state: "pending",
-      new_state: input.decision,
-      reason: input.note?.trim() || null,
-      related_object_type: change.target_type,
-      related_object_id: change.target_id,
-      metadata: { document_import_id: imp.document_import_id, file_name: imp.file_name, base_version: change.base_version, result_version: version, authors: change.authors },
-    })
-    .run();
-  return { ok: true, message: input.decision === "accepted" ? `Accepted as version ${version}.` : "Rejected. The answer stays as it was.", version };
-}
-
 /** One upload with its proposed changes, for the review page. */
 export function documentImport(db: Db, document_import_id: string) {
   const imp = db.select().from(document_imports).where(eq(document_imports.document_import_id, document_import_id)).get();
   if (!imp) return null;
-  const changes = db.select().from(document_import_changes).where(eq(document_import_changes.document_import_id, document_import_id)).orderBy(sql`rowid`).all();
-  return { import: imp, changes };
+  return { import: imp, changes: batch(db, document_import_id) };
 }
 
 /** Uploads for an RFP (or the library, with null), newest first, with how many changes still wait. */
@@ -408,7 +338,7 @@ export function documentImportsFor(db: Db, rfp_id: string | null) {
     .orderBy(desc(document_imports.uploaded_at))
     .all();
   return imports.map((imp) => {
-    const changes = db.select({ decision: document_import_changes.decision }).from(document_import_changes).where(eq(document_import_changes.document_import_id, imp.document_import_id)).all();
+    const changes = db.select({ decision: proposed_changes.decision }).from(proposed_changes).where(eq(proposed_changes.batch_id, imp.document_import_id)).all();
     return { ...imp, pending: changes.filter((c) => c.decision === "pending").length, accepted: changes.filter((c) => c.decision === "accepted").length };
   });
 }

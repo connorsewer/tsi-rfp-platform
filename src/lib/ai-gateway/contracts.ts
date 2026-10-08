@@ -32,6 +32,7 @@ export const AI_TASK_IDS = [
   "AI-TASK-030", // help_answerer (D-134: "How do I…" in ⌘K, from the app's own help topics only)
   "AI-TASK-032", // addendum_answer_reader (D-130 follow-on: the buyer's answers in a Q&A addendum, for the Q&A log)
   "AI-TASK-033", // required_forms_reader (D-150: each required form's kind, when it is due, and its duplicates)
+  "AI-TASK-034", // drafting_consistency_editor (D-178: drafted answers made to agree, as proposed changes)
 ] as const;
 export type AiTaskId = (typeof AI_TASK_IDS)[number];
 

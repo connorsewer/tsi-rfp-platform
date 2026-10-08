@@ -72,7 +72,7 @@ import { VERDICT_WORDS } from "@/lib/library/expert-verdict-words";
 import { sourceChanges } from "@/lib/library/source-changes";
 import { contractTermFor } from "@/lib/write/contract-positions";
 import { setPersonAway } from "@/app/today/directory-actions";
-import { approveCleanAnswersAction, copySameAnswerAction, draftOneAnswer, draftRemainingAnswers, reviseAnswer, startFromLastTimeAction, stopDraftingRun, undoRevision, unlinkSameQuestionAction } from "./actions";
+import { applyDraftingNotesAction, approveCleanAnswersAction, checkConsistencyAction, copySameAnswerAction, saveDraftingNotes, draftOneAnswer, draftRemainingAnswers, reviseAnswer, startFromLastTimeAction, stopDraftingRun, undoRevision, unlinkSameQuestionAction } from "./actions";
 import { assignQuestionOwner } from "./owner-actions";
 import { runGovernanceChecks } from "./governance-actions";
 import { checkedVersions } from "@/lib/governance/run";
@@ -87,6 +87,10 @@ import {
   writeAnswer,
 } from "../review/actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
+import { DraftingNotes } from "@/components/write/drafting-notes";
+import { NOTES_CHARS, notesPlan } from "@/lib/draft/notes";
+import { consistencyPlan } from "@/lib/draft/consistency";
+import { pendingFor } from "@/lib/changes/proposed";
 
 const EMPTY_FILTER: Record<AnswerFilter, string> = {
   all: "No questions yet",
@@ -160,6 +164,8 @@ export default async function WriteAnswersPage({
   const declines = draftDeclines(db, rfp_id);
   const declined = declines.size;
   const perDraft = await estimatedDraftCostUsd(db, rfp_id);
+  const draftingNotes = notesPlan(db, rfp_id);
+  const consistency = consistencyPlan(db, rfp_id);
   const job = latestDraftingJob(db, rfp_id);
   const drafting = isJobLive(job);
   // Audit D-03: checks after a draft, an edit or Run checks go on in the background; re-read until they land.
@@ -423,7 +429,7 @@ export default async function WriteAnswersPage({
 
   return (
     <div data-page-bleed className="@container h-full min-h-0">
-      <AutoRefresh active={drafting || checkingNow} />
+      <AutoRefresh active={drafting || checkingNow || draftingNotes.running || consistency.running} />
       <WriteSplit
         current={selectedId}
         list={
@@ -432,6 +438,7 @@ export default async function WriteAnswersPage({
           selectedId={selectedId}
           basePath={basePath}
           header={
+            <div className="flex flex-col gap-1.5">
             <ListActs
               key="acts"
               rfpId={rfp_id}
@@ -447,6 +454,16 @@ export default async function WriteAnswersPage({
               clean={clean}
               approveClean={approveCleanAnswersAction}
             />
+            <DraftingNotes
+              rfpId={rfp_id}
+              view={{ notes: draftingNotes.notes, targets: draftingNotes.targets.length, approved: draftingNotes.approved, waiting: pendingFor(db, rfp_id).length, running: draftingNotes.running, consistency }}
+              costEach={perDraft || null}
+              maxChars={NOTES_CHARS}
+              save={saveDraftingNotes}
+              apply={applyDraftingNotesAction}
+              checkConsistency={checkConsistencyAction}
+            />
+            </div>
           }
         />
         }

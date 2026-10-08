@@ -5,6 +5,8 @@
 import "./steps";
 import "@/lib/draft/batch";
 import "@/lib/draft/check-answer";
+import "@/lib/draft/notes";
+import "@/lib/draft/consistency";
 import "@/lib/library/cleanup-run";
 import "@/lib/export/response-read";
 import "@/lib/rfp/buyer-suggestions";

@@ -197,6 +197,8 @@ export const rfp_opportunities = sqliteTable("rfp_opportunities", {
   support_tier: text({ enum: E.SUPPORT_TIER }),
   work_started_before_decision: integer({ mode: "boolean" }).notNull().default(false),
   risk_summary: text(),
+  /** D-178. How every answer on this RFP should read (Nikki, 8 Oct): drafting and revising follow it. */
+  drafting_notes: text(),
   /** Command center fields (BR-020). */
   next_action: text(),
   next_action_due_at: text(),
@@ -948,6 +950,7 @@ export const document_imports = sqliteTable(
   (t) => [index("document_imports_rfp_idx").on(t.rfp_id, t.uploaded_at)],
 );
 
+/** Retired by proposed_changes (D-178): 0029 copied its rows there and nothing writes it now. */
 export const document_import_changes = sqliteTable(
   "document_import_changes",
   {
@@ -972,6 +975,46 @@ export const document_import_changes = sqliteTable(
     note: text(),
   },
   (t) => [index("document_import_changes_import_idx").on(t.document_import_id)],
+);
+
+/**
+ * D-178. One change waiting on a person, whatever proposed it: a Word copy back (batch = the
+ * upload), the drafting notes, the consistency pass or chat. Accepting writes the next version
+ * from `edited_text` when the person changed the proposal, else `proposed_text`. Supersedes
+ * document_import_changes, whose rows 0029 copies here.
+ */
+export const proposed_changes = sqliteTable(
+  "proposed_changes",
+  {
+    proposed_change_id: uuid().primaryKey(),
+    rfp_id: text().references(() => rfp_opportunities.rfp_id),
+    source: text({ enum: E.PROPOSED_CHANGE_SOURCE }).notNull(),
+    /** The changes proposed together: a document_import_id for Word, else a uuid per run. */
+    batch_id: text().notNull(),
+    target_type: text({ enum: E.REVIEW_TARGET_TYPE }).notNull(),
+    /** response_item: the requirement_id. content_item: the content_item_id. */
+    target_id: text().notNull(),
+    /** The version the proposal was made from, and its text. */
+    base_version: integer().notNull(),
+    base_text: text().notNull(),
+    /** The latest version when it was proposed. Above base_version means both sides changed. */
+    current_version: integer().notNull(),
+    proposed_text: text().notNull(),
+    /** The person's own edit of the proposal, in the preview before accepting. */
+    edited_text: text(),
+    /** Why it is proposed, in a sentence: the note it follows, the inconsistency it fixes. */
+    reason: text(),
+    /** Authors of Word tracked changes inside this item. */
+    authors: json<string[]>().notNull().default([]),
+    decision: text({ enum: E.DOCUMENT_CHANGE_DECISION }).notNull().default("pending"),
+    decided_by: text(),
+    decided_at: text(),
+    result_version: integer(),
+    note: text(),
+    created_by: text().notNull(),
+    created_at: now().notNull(),
+  },
+  (t) => [index("proposed_changes_batch_idx").on(t.batch_id), index("proposed_changes_target_idx").on(t.target_id, t.decision)],
 );
 
 // ------------------------------------------------------------ submission

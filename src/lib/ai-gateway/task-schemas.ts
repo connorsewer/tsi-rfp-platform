@@ -371,6 +371,25 @@ export const ResponseReadSchema = z.object({
 });
 export const ResponseReadOutput = taskOutput(ResponseReadSchema);
 
+// ------------------------------------------ AI-TASK-034 drafting_consistency_editor (D-178)
+export const CONSISTENCY_KIND = ["conflict", "terms", "voice", "other_company"] as const;
+export const ConsistencyEditSchema = z.object({
+  edits: z
+    .array(
+      z.object({
+        /** The question label, as given in the input. */
+        label: z.string().max(40),
+        kind: z.enum(CONSISTENCY_KIND),
+        /** One sentence for the TSI team: what is inconsistent and what the edit makes it agree with. */
+        reason: z.string().max(300),
+        /** Exact words from that answer, copied character for character, and what replaces them. */
+        replacements: z.array(z.object({ find: z.string().min(1).max(600), replace: z.string().max(800) })).min(1).max(6),
+      }),
+    )
+    .max(40),
+});
+export const ConsistencyEditOutput = taskOutput(ConsistencyEditSchema);
+
 // ------------------------------------------ AI-TASK-017 buyer_question_proposer (D-120)
 export const BUYER_QUESTION_BASIS = ["unclear_requirement", "conflicting_terms", "missing_information", "open_gate", "open_field"] as const;
 export const BuyerQuestionSuggestionSchema = z.object({
@@ -479,4 +498,5 @@ export const TASK_OUTPUT_SCHEMAS = {
   "AI-TASK-030": HelpAnswerOutput,
   "AI-TASK-032": AddendumAnswersOutput,
   "AI-TASK-033": RequiredFormsSortOutput,
+  "AI-TASK-034": ConsistencyEditOutput,
 } as const;

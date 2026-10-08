@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, X } from "lucide-react";
+import { Check, Pencil, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -8,8 +8,9 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import type { ChangeRow, DiffPart } from "@/lib/export/changes-view";
 import { RichBlocks } from "@/components/tsi/rich-text";
+import { Textarea } from "@/components/ui/textarea";
 
-type Decide = (input: { change_id: string; decision: "accepted" | "rejected" }) => Promise<{ ok: boolean; message: string }>;
+type Decide = (input: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string }) => Promise<{ ok: boolean; message: string }>;
 
 /** The document's words against the exported version: added words green, removed words struck. */
 export function Diff({ parts }: { parts: DiffPart[] }) {
@@ -48,44 +49,73 @@ function Outcome({ row }: { row: ChangeRow }) {
 function ChangeCard({ row, decide, busy, locked, onDecide }: { row: ChangeRow; decide: Decide; busy: boolean; locked: boolean; onDecide: (id: string, run: () => Promise<void>) => void }) {
   // The decision pressed, so its button alone shows the Spinner (Accept all shows its own).
   const [chose, setChose] = useState<"accepted" | "rejected" | null>(null);
+  // Connor, 8 Oct: the person can change the proposal in the preview before it is saved.
+  const [editing, setEditing] = useState(false);
+  const [text, setText] = useState(row.editable);
   const on = (d: "accepted" | "rejected") => busy && chose === d;
   const act = (decision: "accepted" | "rejected") => {
     setChose(decision);
     onDecide(row.change_id, async () => {
-      const r = await decide({ change_id: row.change_id, decision });
+      const r = await decide({ change_id: row.change_id, decision, ...(decision === "accepted" && editing ? { edited_text: text } : {}) });
       if (r.ok) toast(r.message);
       else toast.error(r.message);
     });
   };
   const from = row.base_version ? `version ${row.base_version}` : "a blank answer";
+  const meta =
+    row.source === "word"
+      ? `Edited from ${from}${row.authors.length > 0 ? ` · tracked by ${row.authors.join(", ")}` : ""}`
+      : row.base_version
+        ? `Proposed on ${from}`
+        : null;
   return (
     <li className="flex flex-col gap-2 border-t border-border py-4 first:border-t-0">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <Link href={row.href} className="min-w-0 text-table font-semibold hover:underline focus-visible:focus-ring">
+        <Link href={row.href} className="min-w-0 rounded-xs text-table font-semibold hover:underline focus-visible:focus-ring">
           {row.target_type === "response_item" ? `${row.label} · ` : ""}
           {row.question}
         </Link>
-        <span className="text-meta text-muted-foreground">
-          Edited from {from}
-          {row.authors.length > 0 && ` · tracked by ${row.authors.join(", ")}`}
-        </span>
+        {meta && <span className="text-meta text-muted-foreground">{meta}</span>}
       </div>
-      <Diff parts={row.parts} />
+      {row.reason && <p className="text-table text-pretty text-muted-foreground">{row.reason}</p>}
+      {editing ? (
+        <Textarea aria-label={`Your version of ${row.label}`} value={text} onChange={(e) => setText(e.target.value)} rows={Math.min(14, Math.max(4, text.split("\n").length + 2))} className="text-reading leading-6" autoFocus />
+      ) : (
+        <Diff parts={row.parts} />
+      )}
       {row.current_text !== null && (
         <div className="rounded-sm border border-gov-unverified-border bg-gov-unverified-bg px-3 py-2 text-table text-pretty">
-          <p className="font-semibold">The app moved on to version {row.current_version} after this copy was downloaded.</p>
-          <p className="text-muted-foreground">Accepting saves the document&rsquo;s words on top as the next version; version {row.current_version} stays in the history. Its words now:</p>
+          <p className="font-semibold">The {noun(row)} moved on to version {row.current_version} after this was proposed.</p>
+          <p className="text-muted-foreground">Accepting saves these words on top as the next version; version {row.current_version} stays in the history. Its words now:</p>
           <div className="mt-1">
             <RichBlocks text={row.current_text} blockClassName="mb-2 last:mb-0" />
           </div>
         </div>
       )}
       {row.decision === "pending" ? (
-        <div className="flex items-center gap-2">
-          <Button size="sm" variant="outline" disabled={locked || (busy && !on("accepted"))} pending={on("accepted")} onClick={() => act("accepted")}>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" variant="outline" disabled={locked || (busy && !on("accepted")) || (editing && !text.trim())} pending={on("accepted")} onClick={() => act("accepted")}>
             {!on("accepted") && <Check aria-hidden className="size-3.5" />}
-            Accept
+            {editing ? "Accept with my edits" : "Accept"}
           </Button>
+          {editing ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={busy}
+              onClick={() => {
+                setEditing(false);
+                setText(row.editable);
+              }}
+            >
+              Discard edits
+            </Button>
+          ) : (
+            <Button size="sm" variant="ghost" disabled={locked || busy} onClick={() => setEditing(true)}>
+              <Pencil aria-hidden className="size-3.5" />
+              Edit
+            </Button>
+          )}
           <Button size="sm" variant="ghost" disabled={locked || (busy && !on("rejected"))} pending={on("rejected")} onClick={() => act("rejected")}>
             {!on("rejected") && <X aria-hidden className="size-3.5" />}
             Reject
@@ -99,9 +129,9 @@ function ChangeCard({ row, decide, busy, locked, onDecide }: { row: ChangeRow; d
 }
 
 /**
- * The changes an uploaded document proposes, one per answer or entry. Each is accepted
- * or rejected on its own; accepting saves the next version under the person who accepted,
- * noting who tracked the edits in Word.
+ * D-178. The one review for proposed changes, whatever proposed them: an uploaded document, the
+ * drafting notes, the consistency pass, chat. One per answer or entry, each accepted, edited
+ * first, or rejected on its own; accepting saves the next version under the person who accepted.
  */
 export function ChangesReview({ rows, decide }: { rows: ChangeRow[]; decide: Decide }) {
   const router = useRouter();

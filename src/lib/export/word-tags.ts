@@ -154,3 +154,26 @@ export function displayMarkers(text: string, base: string): string {
       .join("; ")}]`;
   });
 }
+
+/** The preview's numbering: the base's sources first, then any the proposal adds. Both sides of a change and its edit read the same way. */
+export function changeOrder(base: string, proposed: string): string[] {
+  const order = citedOrder(base);
+  for (const id of citedOrder(proposed)) if (!order.includes(id)) order.push(id);
+  return order;
+}
+
+/** `[<uuid>]` as `[S1]` by a given order, for a change a person reads and edits. */
+export function numberedMarkers(text: string, order: string[]): string {
+  return text.replace(MARKER, (whole, ids: string) => {
+    const lead = whole.startsWith(" ") ? " " : "";
+    return `${lead}[${ids.split(/[;,]/).map((id) => `S${order.indexOf(id.trim()) + 1}`).join("; ")}]`;
+  });
+}
+
+/** Back from the preview: `[S1]` becomes the id it stood for. A number with no source stays as typed. */
+export function unnumberedMarkers(text: string, order: string[]): string {
+  return text.replace(SHORT, (whole, refs: string) => {
+    const ids = refs.split(/[;,]/).map((r) => order[Number(r.trim().slice(1)) - 1]);
+    return ids.every(Boolean) ? `[${ids.join("; ")}]` : whole;
+  });
+}

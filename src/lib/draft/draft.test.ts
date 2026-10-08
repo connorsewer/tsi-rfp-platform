@@ -845,3 +845,31 @@ describe("executive summary and cover letter (D-127)", () => {
     expect(order.at(-1)).toBe(summary);
   });
 });
+
+describe("drafting notes (D-178)", () => {
+  it("go to the drafter, and applied to a drafted answer they wait as a change a person can edit before accepting", async () => {
+    const { db, rfp_id, requirement_id } = seed();
+    const { setDraftingNotes, notesPlan } = await import("./notes");
+    const { decideProposed } = await import("@/lib/changes/proposed");
+    const v1 = (await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c1" })).response_item!;
+    editResponse(db, { response_item_id: v1.response_item_id, response_text: "Remote staff sign in with Entrust.", actor_id: "nikki.parker" });
+    expect(setDraftingNotes(db, { rfp_id, notes: "Say DebtNext, never TSI Canada.", actor_id: "nikki.parker" }).ok).toBe(true);
+    expect(notesPlan(db, rfp_id)).toMatchObject({ targets: [requirement_id], approved: 0, waiting: 0 });
+
+    const gw = stubGateway();
+    const note = { kind: "drafting_notes" as const, id: "drafting_notes", text: "Say DebtNext.", by: "nikki.parker", quote: "Say DebtNext." };
+    const r = await draftResponse(db, gw, { rfp_id, requirement_id, correlation_id: "batch-1", revise: { notes: [note], propose: { batch_id: "batch-1", actor_id: "nikki.parker", reason: "Brought in line with the drafting notes." } } });
+    expect(r).toMatchObject({ status: "ok", proposed: true, response_item: null });
+    expect((gw.inputs.at(-1) as { drafting_notes?: { text: string } }).drafting_notes?.text).toBe("Say DebtNext, never TSI Canada.");
+    // No version was written; the change waits, and the answer is not offered again until it is decided.
+    expect(db.select().from(response_items).where(eq(response_items.requirement_id, requirement_id)).all()).toHaveLength(2);
+    expect(notesPlan(db, rfp_id)).toMatchObject({ targets: [], waiting: 1 });
+
+    const change = db.select().from((await import("@/lib/domain/schema")).proposed_changes).get()!;
+    expect(change).toMatchObject({ source: "notes", batch_id: "batch-1", base_version: 2, base_text: "Remote staff sign in with Entrust." });
+    const saved = decideProposed(db, { change_id: change.proposed_change_id, decision: "accepted", actor_id: "nikki.parker", edited_text: "DebtNext staff sign in with Entrust.", rfp_id });
+    expect(saved).toMatchObject({ ok: true, version: 3 });
+    expect(db.select().from(response_items).where(eq(response_items.requirement_id, requirement_id)).all().find((x) => x.version === 3)?.response_text).toBe("DebtNext staff sign in with Entrust.");
+    expect(decideProposed(db, { change_id: change.proposed_change_id, decision: "accepted", actor_id: "nikki.parker", rfp_id }).ok).toBe(false);
+  });
+});

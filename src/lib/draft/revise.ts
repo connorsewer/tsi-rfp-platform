@@ -17,7 +17,7 @@ import { clip as clipTo } from "@/lib/text/clip";
  * stays, the review is the Accept, and Undo puts the previous words back as a new version.
  */
 
-export type RevisionNoteKind = "sent_back" | "expert_reply" | "buyer_answer" | "over_limit" | "person";
+export type RevisionNoteKind = "sent_back" | "expert_reply" | "buyer_answer" | "over_limit" | "person" | "drafting_notes";
 
 export interface RevisionNote {
   kind: RevisionNoteKind;
@@ -118,6 +118,7 @@ const KIND_WORDS: Record<RevisionNoteKind, string> = {
   buyer_answer: "the buyer's answer",
   over_limit: "the character limit",
   person: "your note",
+  drafting_notes: "the drafting notes",
 };
 
 /** "the send-back note and the character limit". */
