@@ -6,6 +6,7 @@ import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import type { Db } from "@/lib/domain/db";
 import type { ASK_SCOPE, ASK_TURN_STATUS, ModelTier } from "@/lib/domain/enums";
 import { action_calls, ask_conversations, ask_parts, ask_turns, rfp_opportunities } from "@/lib/domain/schema";
+import { sourcesIn, type UntrustedSource } from "./untrusted";
 
 /**
  * WO-ask step 0b (H4, H7). Where Ask keeps what was said. A conversation belongs to one person and
@@ -151,7 +152,7 @@ export function startTurn(
  * Saves step `step` of Ask's answer, whole: every part or none. A step already saved is not saved
  * again ("already"), a step can't skip one before it, and a turn that has ended takes no more
  * ("closed"), so a process that lost its turn to an update writes nothing into it. A saved step
- * counts as a beat.
+ * counts as a beat, and one that carries untrusted text (`outside()`) marks the conversation.
  */
 export function saveStep(db: Db, turn_id: string, step: number, parts: Part[], now: Date = new Date()): "saved" | "already" | "closed" {
   if (!Number.isInteger(step) || step < 1) throw new Error(`Step ${step} isn't a step of an answer.`);
@@ -160,12 +161,19 @@ export function saveStep(db: Db, turn_id: string, step: number, parts: Part[], n
       .update(ask_turns)
       .set({ steps: step, heartbeat_at: iso(now) })
       .where(and(eq(ask_turns.turn_id, turn_id), eq(ask_turns.status, "running"), eq(ask_turns.steps, step - 1)))
-      .run().changes;
-    if (claimed === 1) {
+      .returning({ conversation_id: ask_turns.conversation_id })
+      .get();
+    if (claimed) {
       const last = tx.select({ n: max(ask_parts.ordinal) }).from(ask_parts).where(eq(ask_parts.turn_id, turn_id)).get()?.n ?? -1;
       if (parts.length)
         tx.insert(ask_parts)
           .values(parts.map((part, i) => ({ turn_id, role: "assistant" as const, step, ordinal: last + 1 + i, part: scrub(part) as Record<string, unknown>, created_at: iso(now) })))
+          .run();
+      // C2: a step that read text from outside TSI marks its conversation, for good, before the next step runs.
+      if (sourcesIn(parts).length)
+        tx.update(ask_conversations)
+          .set({ marked_at: iso(now) })
+          .where(and(eq(ask_conversations.conversation_id, claimed.conversation_id), isNull(ask_conversations.marked_at)))
           .run();
       return "saved";
     }
@@ -278,6 +286,25 @@ export function historyFor(db: Db, principal: Principal, conversation_id: string
     if (answer.length) messages.push({ id: `${turn.turn_id}:assistant`, role: "assistant", parts: answer });
   }
   return messages;
+}
+
+/**
+ * What text from outside TSI a conversation has read, each source once, for the line a marked
+ * conversation's cards carry. Empty for a conversation that isn't marked, or isn't this person's.
+ */
+export function readFromOutside(db: Db, principal: Principal, conversation_id: string): Array<UntrustedSource | "unlabelled"> {
+  const conversation = owned(db, principal, conversation_id);
+  if (!conversation?.marked_at) return [];
+  const parts = db
+    .select({ part: ask_parts.part })
+    .from(ask_parts)
+    .innerJoin(ask_turns, eq(ask_turns.turn_id, ask_parts.turn_id))
+    .where(and(eq(ask_turns.conversation_id, conversation_id), eq(ask_parts.role, "assistant")))
+    .orderBy(asc(ask_turns.ordinal), asc(ask_parts.ordinal))
+    .all();
+  const sources = sourcesIn(parts.map((p) => p.part));
+  // Turns pruned since it was marked took their parts with them; the mark stays.
+  return sources.length ? sources : ["unlabelled"];
 }
 
 // --------------------------------------------------------------- retention

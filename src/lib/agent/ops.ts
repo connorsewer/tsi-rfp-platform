@@ -83,7 +83,8 @@ export const define = <S extends z.ZodRawShape>(op: Op<S>) => op as unknown as O
 /**
  * Text the agent must read as data, fenced. `buyer` also removes a buyer's line claiming TSI
  * already meets a requirement; TSI's own text (library answers, expert replies, notes) says that
- * legitimately, so it passes "record".
+ * legitimately, so it passes "record". Ask labels the same text by source with `outside()`
+ * (`lib/ask/untrusted.ts`, the list of untrusted sources).
  */
 export function untrusted(text: string | null | undefined, from: "buyer" | "record" = "buyer") {
   if (!text) return null;
