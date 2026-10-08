@@ -4,7 +4,7 @@ import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { responseConsistencyReaderTask } from "@/lib/ai-gateway/tasks/response-consistency-reader";
 import { defineJobKind, enqueue } from "@/lib/chain/queue";
 import type { Db } from "@/lib/domain/db";
-import type { Entity } from "@/lib/domain/enums";
+import { COMPANY, TSI_COMPANIES } from "@/lib/rfp/entity";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { jobs, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { isJobLive, withExpiry } from "@/lib/extract/jobs";
@@ -138,9 +138,6 @@ export function responseRead(db: Db, rfp_id: string): ResponseRead {
     failed,
   };
 }
-
-const COMPANY: Record<Entity, string> = { TSI: "TSI (Transworld Systems Inc.)", TSI_CANADA: "TSI Canada", DEBTNEXT: "DebtNext", UAS: "UAS", VETVANTAGE: "VetVantage" };
-const TSI_COMPANIES = Object.values(COMPANY);
 
 /** One AI read of every approved answer, kept as a `final_qa.read` event. Throws what the gateway throws. */
 export async function readWholeResponse(db: Db, gateway: Pick<AiGateway, "generate">, rfp_id: string, actor_id: string, correlation_id: string): Promise<ReadRecord> {

@@ -67,6 +67,8 @@ export interface SearchHit {
 export interface SearchOptions {
   query: string;
   lob?: LineOfBusiness[];
+  /** Entries carrying any of these tags are left out: another TSI company's own material (rfp/entity.ts). */
+  excludeLob?: LineOfBusiness[];
   domains?: string[];
   trust?: TrustStatus[];
   /**
@@ -115,16 +117,23 @@ function jsonArray(text: string | null): string[] {
 
 const placeholders = (n: number) => Array.from({ length: n }, () => "?").join(", ");
 
+/** What narrows a search to the entries drafting may use. */
+export type SearchFilters = Pick<SearchOptions, "lob" | "excludeLob" | "domains" | "trust" | "usableOnly">;
+
 /**
  * The WHERE clauses for a search's filters, over `content_items` aliased `c`. Shared with the
  * meaning search (D-083), so both find only what drafting may use.
  */
-export function filterClauses(opts: Pick<SearchOptions, "lob" | "domains" | "trust" | "usableOnly">): { where: string[]; params: unknown[] } {
+export function filterClauses(opts: SearchFilters): { where: string[]; params: unknown[] } {
   const where: string[] = [];
   const params: unknown[] = [];
   if (opts.lob?.length) {
     where.push(`EXISTS (SELECT 1 FROM json_each(c.line_of_business_tags) WHERE value IN (${placeholders(opts.lob.length)}))`);
     params.push(...opts.lob);
+  }
+  if (opts.excludeLob?.length) {
+    where.push(`NOT EXISTS (SELECT 1 FROM json_each(c.line_of_business_tags) WHERE value IN (${placeholders(opts.excludeLob.length)}))`);
+    params.push(...opts.excludeLob);
   }
   if (opts.domains?.length) {
     where.push(`EXISTS (SELECT 1 FROM json_each(c.domain_tags) WHERE value IN (${placeholders(opts.domains.length)}))`);
@@ -147,7 +156,7 @@ export function filterClauses(opts: Pick<SearchOptions, "lob" | "domains" | "tru
 }
 
 /** Ids of the entries that pass the filters. */
-export function allowedIds(db: Db, opts: Pick<SearchOptions, "lob" | "domains" | "trust" | "usableOnly">): Set<string> {
+export function allowedIds(db: Db, opts: SearchFilters): Set<string> {
   const { where, params } = filterClauses(opts);
   const rows = rawClient(db)
     .prepare(`SELECT c.content_item_id AS id FROM content_items c ${where.length ? `WHERE ${where.join(" AND ")}` : ""}`)

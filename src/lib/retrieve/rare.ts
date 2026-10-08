@@ -1,6 +1,6 @@
 import type { Db } from "@/lib/domain/db";
 import { rawClient } from "./fts";
-import { allowedIds, type SearchOptions } from "./search";
+import { allowedIds, type SearchFilters } from "./search";
 
 /**
  * D-153 (knowledge base plan step 7, after deep-recall's rare-term leg). Buyers name things the
@@ -55,7 +55,7 @@ function phrase(term: string): string | null {
  * Ids of usable entries that carry the question's rare terms, best first: an entry scores 1/n for
  * each term n entries carry, and a pair of common terms that are rare together scores half that.
  */
-export function rareSearch(db: Db, question: string, filters: Pick<SearchOptions, "lob" | "domains" | "trust" | "usableOnly">, limit = 20): string[] {
+export function rareSearch(db: Db, question: string, filters: SearchFilters, limit = 20): string[] {
   const terms = rareTerms(question);
   if (!terms.length) return [];
   const allowed = allowedIds(db, filters);
