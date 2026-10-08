@@ -175,6 +175,7 @@ export function answerDetail(db: Db, rfpId: string, requirementId: string, versi
       risk_score: item.risk_score,
       // Backlog M7: the version whose words a restore brought back, for the answer's header.
       restored_from: made?.action === "restored" ? (made.from_version ?? null) : null,
+      source_content_item_ids: item.source_content_item_ids,
       // D-141: the restricted library entries this version cites, read live so a later mark shows too.
       restricted: [...restrictedIds(db, item.source_content_item_ids)].map(([id, r]) => ({ id, title: r.title, words: restrictedWords(r) })),
     },

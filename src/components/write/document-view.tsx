@@ -5,10 +5,11 @@ import { useQueryState } from "nuqs";
 import { useEffect, useState } from "react";
 import { Segmented } from "@/components/tsi/sub-nav";
 import { AnswerBody, itemRef } from "@/components/write/answer-body";
+import { useDockOpen } from "@/components/shell/right-dock";
 import { SectionHandOff } from "@/components/write/section-hand-off";
 import { cn } from "@/lib/utils";
 import { citedIds, stripMarkers } from "@/lib/write/citations";
-import type { DocumentAnswer, DocumentNote, DocumentSection, NoteTone } from "@/lib/write/document";
+import type { AboutNote, DocumentAnswer, DocumentNote, DocumentSection, NoteTone } from "@/lib/write/document";
 import { firstOpen } from "@/lib/write/document-start";
 
 type Mode = "writing" | "print";
@@ -31,13 +32,13 @@ const answerAnchor = (requirementId: string) => `q-${requirementId}`;
 /**
  * Draft › Document. Writing shows the answers in the reading face with their notes in the
  * margin. As it prints shows the same page in the brand template's face, without citations
- * or notes, so the writer sees what the buyer will. While the evidence panel is open the
- * notes fold into a dot beside the answer; the dot opens the answer's sources.
+ * or notes, so the writer sees what the buyer will. While the right dock is open the notes
+ * fold into a dot beside the answer; the dot opens the answer's sources in Evidence.
  */
 export function DocumentView({ rfpId, sections, template, canWrite }: { rfpId: string; sections: DocumentSection[]; template: string; canWrite: boolean }) {
   const [mode, setMode] = useState<Mode>("writing");
-  const [ev, setEv] = useQueryState("ev");
-  const folded = !!ev;
+  const [, setEv] = useQueryState("ev");
+  const folded = useDockOpen();
   const print = mode === "print";
   const outline = sections.length > 1;
   const total = sections.reduce((n, s) => n + s.total, 0);
@@ -129,7 +130,11 @@ export function DocumentView({ rfpId, sections, template, canWrite }: { rfpId: s
 
 function Answer({ a, print, folded, edit, openSources }: { a: DocumentAnswer; print: boolean; folded: boolean; edit: string; openSources: (ev: string) => void }) {
   const notes = a.item?.notes ?? [];
-  const showMargin = !print && !folded && notes.length > 0;
+  const count = notes.length + a.about.length;
+  const showMargin = !print && !folded && count > 0;
+  const titles = [...notes.map((n) => `${TONE_WORD[n.tone]}: ${n.phrase}`), ...a.about.map((n) => capital(n.kind))].join("\n");
+  const dotTone = notes[0] ? TONE_DOT[notes[0].tone] : a.about.some((n) => n.urgent) ? TONE_DOT.unbacked : "bg-tertiary";
+  const dotLabel = `${count} ${count === 1 ? "note" : "notes"} on ${a.label}`;
   const firstSource = a.item ? (a.item.sourceSet?.[0]?.content_item_id ?? citedIds(a.item.text)[0] ?? null) : null;
   return (
     <div id={answerAnchor(a.requirement_id)} className={cn("scroll-mt-4 grid gap-x-8 gap-y-2", !print && "@5xl:grid-cols-[minmax(0,68ch)_minmax(0,1fr)]")}>
@@ -140,17 +145,23 @@ function Answer({ a, print, folded, edit, openSources }: { a: DocumentAnswer; pr
           {!print && (
             <span className="ml-auto flex shrink-0 items-baseline gap-2">
               {a.owner_name && <span className={a.mine ? "text-activity" : undefined}>{a.mine ? "You" : a.owner_name}</span>}
-              {folded && notes.length > 0 && firstSource && a.item && (
-                <button
-                  type="button"
-                  onClick={() => openSources(itemRef(firstSource, a.item!.response_item_id))}
-                  title={notes.map((n) => `${TONE_WORD[n.tone]}: ${n.phrase}`).join("\n")}
-                  aria-label={`${notes.length} ${notes.length === 1 ? "note" : "notes"} on ${a.label}. Open its sources`}
-                  className="grid size-4 place-items-center rounded-full focus-visible:focus-ring"
-                >
-                  <span className={cn("size-1.5 rounded-full", TONE_DOT[notes[0].tone])} aria-hidden />
-                </button>
-              )}
+              {folded &&
+                count > 0 &&
+                (firstSource && a.item ? (
+                  <button
+                    type="button"
+                    onClick={() => openSources(itemRef(firstSource, a.item!.response_item_id))}
+                    title={titles}
+                    aria-label={`${dotLabel}. Open its sources`}
+                    className="grid size-4 place-items-center rounded-full focus-visible:focus-ring"
+                  >
+                    <span className={cn("size-1.5 rounded-full", dotTone)} aria-hidden />
+                  </button>
+                ) : (
+                  <Link href={a.about[0].href} title={titles} aria-label={`${dotLabel}. ${capital(a.about[0].kind)}`} className="grid size-4 place-items-center rounded-full focus-visible:focus-ring">
+                    <span className={cn("size-1.5 rounded-full", dotTone)} aria-hidden />
+                  </Link>
+                ))}
               <Link href={edit} className="text-link hover:underline focus-visible:focus-ring">
                 {a.item ? "Edit" : "Draft"}
               </Link>
@@ -170,12 +181,15 @@ function Answer({ a, print, folded, edit, openSources }: { a: DocumentAnswer; pr
           <p className={cn("text-table italic", print ? "text-[color:var(--paper-ink)] opacity-50" : "text-tertiary")}>Not drafted yet</p>
         )}
       </div>
-      {showMargin && <Margin notes={notes} />}
+      {showMargin && <Margin notes={notes} about={a.about} />}
     </div>
   );
 }
 
-function Margin({ notes }: { notes: DocumentNote[] }) {
+const capital = (s: string) => `${s.charAt(0).toUpperCase()}${s.slice(1)}`;
+
+/** The words' notes first (they are marked in the text), then what to know about the question: the same notes Answers shows. */
+function Margin({ notes, about }: { notes: DocumentNote[]; about: AboutNote[] }) {
   return (
     <aside aria-label="Notes" className="flex flex-col gap-2 border-l border-border pl-3 text-meta @5xl:mt-6">
       {notes.map((n, i) => (
@@ -185,6 +199,17 @@ function Margin({ notes }: { notes: DocumentNote[] }) {
             {TONE_WORD[n.tone]}
           </span>
           <span className="text-pretty text-tertiary">{n.detail}</span>
+        </div>
+      ))}
+      {about.map((n) => (
+        <div key={n.key} className="flex flex-col gap-0.5">
+          <span className="flex items-center gap-1.5">
+            <span className={cn("size-1.5 shrink-0 rounded-full", n.urgent ? TONE_DOT.unbacked : "bg-tertiary")} aria-hidden />
+            <Link href={n.href} className="text-secondary-text underline-offset-2 hover:underline focus-visible:focus-ring">
+              {capital(n.kind)}
+            </Link>
+          </span>
+          <span className="line-clamp-4 text-pretty text-tertiary">{n.text}</span>
         </div>
       ))}
     </aside>

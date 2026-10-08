@@ -7,7 +7,7 @@ import { RichBlocks, type Leaf } from "@/components/tsi/rich-text";
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useKeys } from "@/components/shell/keymap";
-import { byRank, citationOrder, citedIds, mapCitationMarkers, markPhrases, type CitationTarget, type MarkTone } from "./citations";
+import { byRank, citationOrder, citedIds, mapCitationMarkers, markPhrases, splitLastSentence, type CitationTarget, type MarkTone } from "./citations";
 import { citePassage } from "@/components/evidence/cited-passage";
 
 export const itemRef = (contentItemId: string, responseItemId: string) => `item:${contentItemId}:${responseItemId}`;
@@ -31,6 +31,7 @@ export function CitationRef({ target, responseItemId, className, passage }: { ta
       aria-label={`${name}. Open in the evidence panel`}
       aria-describedby={quote ? tip : undefined}
       aria-pressed={active}
+      data-cite=""
       className={cn(
         "relative mx-px inline-flex h-5 min-w-5 -translate-y-px items-center justify-center rounded-xs border px-1 align-middle font-sans text-label-xs leading-none font-medium tabular-nums after:absolute after:-inset-1 after:content-['']",
         "border-border-strong bg-surface text-muted-foreground hover:border-link hover:text-link focus-visible:focus-ring",
@@ -116,21 +117,31 @@ export function AnswerBody({ text, responseItemId, sourceSet, flagged, passages,
     { group: "Draft › Answers" },
   );
 
-  // D-060: bold, italic and lists read as formatting; markers and flagged phrases inside each run of words.
-  const leaf: Leaf = (words, key) =>
-    mapCitationMarkers(words, sourceSet).map((s, j) =>
-      s.kind === "text" ? (
-        markPhrases(s.text, flagged).map((piece, k) =>
-          piece.mark ? (
-            <FlagMark key={`${key}-${j}-${k}`} tone={piece.mark} detail={piece.detail}>
-              {piece.text}
-            </FlagMark>
-          ) : (
-            <span key={`${key}-${j}-${k}`}>{piece.text}</span>
-          ),
-        )
+  const marked = (text: string, key: string) =>
+    markPhrases(text, flagged).map((piece, k) =>
+      piece.mark ? (
+        <FlagMark key={`${key}-${k}`} tone={piece.mark} detail={piece.detail}>
+          {piece.text}
+        </FlagMark>
       ) : (
-        <span key={`${key}-${j}`} className="whitespace-nowrap">
+        <span key={`${key}-${k}`}>{piece.text}</span>
+      ),
+    );
+
+  // D-060: bold, italic and lists read as formatting; markers and flagged phrases inside each run of words.
+  // The sentence right before a citation pairs with it, so pointing at the pill lights what it backs.
+  const leaf: Leaf = (words, key) => {
+    const segments = mapCitationMarkers(words, sourceSet);
+    return segments.map((s, j) => {
+      if (s.kind === "text") {
+        if (segments[j + 1]?.kind !== "cite") return marked(s.text, `${key}-${j}`);
+        const [head] = splitLastSentence(s.text);
+        return <span key={`${key}-${j}`}>{marked(head, `${key}-${j}-h`)}</span>;
+      }
+      const before = segments[j - 1];
+      const backed = before?.kind === "text" ? splitLastSentence(before.text)[1] : "";
+      const pills = (
+        <span className="whitespace-nowrap">
           {byRank(s.targets).map((t, n) => (
             <span key={t.content_item_id}>
               {/* Design audit RF-23: "Source 1, Source 3" to a screen reader, not "13". */}
@@ -139,8 +150,15 @@ export function AnswerBody({ text, responseItemId, sourceSet, flagged, passages,
             </span>
           ))}
         </span>
-      ),
-    );
+      );
+      return (
+        <span key={`${key}-${j}`} className="cite-pair">
+          {backed && <span className="cite-backed">{marked(backed, `${key}-${j}-t`)}</span>}
+          {pills}
+        </span>
+      );
+    });
+  };
 
   return (
     <div className="reading flex flex-col gap-4 text-reading text-pretty">
