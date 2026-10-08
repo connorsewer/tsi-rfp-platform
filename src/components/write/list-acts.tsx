@@ -21,9 +21,9 @@ import { Spinner } from "@/components/ui/spinner";
 type Run = (rfp_id: string) => Promise<{ ok: boolean; message: string }>;
 
 /**
- * Audit W-12. The list's whole-RFP acts in one place: the next act as a button (Stop, or Approve
- * the clean answers), the rest in More (Draft all is an override there, AG-S4), and one line that
- * says where the list stands. Replaces three stacked rows.
+ * Audit W-12. The list's whole-RFP acts in one place: the next acts as buttons (Stop while a run
+ * goes, else Draft all and Approve the clean answers), the rest in More, and one line that says
+ * where the list stands. Replaces three stacked rows.
  */
 export function ListActs({
   rfpId,
@@ -69,37 +69,41 @@ export function ListActs({
       router.refresh();
     });
 
-  // Connor 2026-09-25 (AG-S4): first drafts start by themselves once the plan is approved, so
-  // Draft all is an override in More. The button is Stop while a run is going, or Approve clean.
+  // Connor 2026-10-08 (Nikki's call): Draft all is a button again, not an override in More (AG-S4).
+  // While a run goes the button is Stop; otherwise Draft all and Approve clean, whichever apply.
   const primary = running ? (
     <Button size="sm" variant="outline" pending={pending} onClick={() => call(() => stop(rfpId))}>
       {/* The drafting run's own Spinner; while Stop is pending, the button's takes its place. */}
       {!pending && <Spinner />}
       Stop drafting
     </Button>
-  ) : clean > 0 ? (
-    <Button size="sm" variant="outline" disabled={pending} onClick={() => setConfirmClean(true)}>
-      Approve {clean} clean
-    </Button>
-  ) : null;
+  ) : (
+    <>
+      {remaining > 0 && (
+        <Button size="sm" disabled={pending} onClick={() => setAskingAll(true)}>
+          Draft all {remaining}
+        </Button>
+      )}
+      {clean > 0 && (
+        <Button size="sm" variant="outline" disabled={pending} onClick={() => setConfirmClean(true)}>
+          Approve {clean} clean
+        </Button>
+      )}
+    </>
+  );
 
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center gap-2">
         {primary}
         {/* Audit A5-09: Assign owners moved to Plan & assign; More shows only when it holds something. */}
-        {((remaining > 0 && !running) || !!lastTime || (clean > 0 && running)) && (
+        {(!!lastTime || (clean > 0 && running)) && (
         <DropdownMenu>
           <DropdownMenuTrigger render={<Button size="sm" variant="ghost" className="text-muted-foreground" />}>
             More
             <ChevronDown aria-hidden />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="min-w-56">
-            {remaining > 0 && !running && (
-              <DropdownMenuItem disabled={pending} onClick={() => setAskingAll(true)}>
-                Draft all {remaining}
-              </DropdownMenuItem>
-            )}
             {lastTime && (
               <DropdownMenuItem disabled={pending} onClick={() => call(() => startFromLastTime(rfpId, actorId))}>
                 Start {count(lastTime.ready, "question")} from the {lastTime.year} submission

@@ -6,9 +6,9 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 /**
- * D-178 (Nikki, 8 Oct: "where do I export?"). One Export in the RFP header once there is a draft,
- * whatever page is open: the whole draft or the approved answers in Word, the branded proposal,
- * and the Export page for everything else.
+ * D-178 (Nikki, 8 Oct: "export the entire draft"). One Export in the RFP header from Draft on,
+ * whatever page is open: every question with its answer as it stands (blank ones included) or the
+ * approved answers in Word, the branded proposal, and the Export page for everything else.
  */
 export function ExportMenu({ rfpId, approved }: { rfpId: string; approved: number }) {
   const base = `/rfps/${rfpId}`;
@@ -20,7 +20,7 @@ export function ExportMenu({ rfpId, approved }: { rfpId: string; approved: numbe
         <ChevronDown aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-auto min-w-56">
-        <DropdownMenuItem render={<a href={`${base}/export/word`} download />}>Whole draft in Word</DropdownMenuItem>
+        <DropdownMenuItem render={<a href={`${base}/export/word`} download />}>Entire draft in Word, as it stands</DropdownMenuItem>
         {approved > 0 && <DropdownMenuItem render={<a href={`${base}/export/word?copy=approved`} download />}>Approved answers in Word</DropdownMenuItem>}
         <DropdownMenuItem render={<Link href={`${base}/drafting/proposal`} />}>Branded proposal</DropdownMenuItem>
         <DropdownMenuSeparator />
