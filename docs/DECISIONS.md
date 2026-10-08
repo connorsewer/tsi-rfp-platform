@@ -1242,3 +1242,61 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Gate.** Nothing is created until the person presses **Create in the CRM**; nothing creates on a timer. On success the RFP is tied to the record (`zoho_rfp_record_id`, `crm.record_linked`, `crm.record_created`), so the sync updates it rather than adding a copy, and write-back (D-139) keeps its status and dates current. If the record fails after an account or contact was added, the message names them so they're picked next time.
 - **Not here.** Creating on route, deals, and files (D-140).
 - No migration, no policy change. Any writer may create; viewers see the line without the button.
+
+## D-181 · 2026-10-08 · Ask: one conversation that can do what a person can, with always-human acts on a card the person presses
+- **Why.** Connor asked for a conversation in the app that acts across the whole bid, short of submitting. On 8 Oct he chose all eleven recommendations of the round-2 design, and later that day the six from its adversarial review. Design: https://claude.ai/artifact/Ut2crHodVwZ8Jc5Djue5GF. Review: https://claude.ai/artifact/FLG4g47rwjj1yGMs7NtwiF. The build is `docs/work-orders/WO-ask.md`. Nothing is built yet, and each part below takes effect with the step that builds it.
+- **Four classes.** Every action is defined once (`defineAction`) and declares one of four classes:
+  - *do* runs, with Undo;
+  - *show* is a typed proposal the person accepts;
+  - *confirm* is an always-human act on a card the person presses;
+  - *line* has no tool, and Ask takes the person to the page.
+
+  A definition's class is fixed in code. Nothing a conversation says or reads can change it.
+- **Rule 12.** An always-human act may be done from a confirm card in a conversation. The card is DESIGN.md's always-human form:
+  - Ask's evidence is labelled as Ask's, and its recommendation is never preselected.
+  - The rationale is the person's own, typed or picked from a short list in code, and the record says which.
+  - The person's name sits above a button that names the act.
+
+  Ask never writes the rationale. "AI never approves or submits" becomes "AI never approves or submits on its own". AGENTS.md rule 12 gains that sentence in step 3, when confirm cards ship. No key presses a confirm card, and a background task stops before one.
+- **The line.** These acts have no tool:
+  - authorizing or recording a submission;
+  - anything sent to a buyer;
+  - people's access, roles, sign-in and agent keys;
+  - webhooks and outside-agent routines, and deciding an outside agent's request;
+  - the email, backup, CRM-write and portal switches;
+  - policy values and AI spend settings;
+  - permanent deletes.
+
+  An export sent to anyone else is confirm-class.
+- **Batches.** A batch comes only from the app's clean list (`approveCleanAnswers`), which re-checks every item at the press. Each item is listed and can be unchecked. "Accept changes like this today" is cut.
+- **Parity is a build rule.** A guard fails the build when an exported server action has no definition and no stated reason for leaving it out. Every new button ships with its Ask door.
+- **Closed RFPs.** Every definition that takes an RFP refuses a closed one before the preview and before the run. Reopen, debrief and outcome are the exceptions, and each says so with a flag. The buttons get this refusal too.
+- **Rule 1.** The conversation gets one exception to `generateObject`, for streamed text with tools (AI-TASK-035, `gateway.converse`). It stays on the AI SDK and provider-neutral. AGENTS.md rule 1 gains the exception in step 1.
+- **Shape.** Ask is one conversation in three sizes: closed, a panel (⌘J) and full size (⌘⇧J). There is no new top-level page. It is called "Ask" and has no persona.
+- **Artifacts** are typed (brief, matrix, chart, checklist, draft) and drawn by the app.
+- **Tasks** show a plan with its cost first. They hold their proposals for one review and stop at anything confirm-class.
+- **Memory** has three scopes. It is offered, never saved silently, and stays visible and editable, with an off switch. A conversation that has read anything nobody at TSI wrote never offers memory.
+- **Conversations** are private until shared with the RFP team, and are kept 90 days unless pinned or shared. A super admin can open a turn's trace (tools, cost, outcome) but not its words unless it was shared.
+- **Viewers** get read-only Ask with $5 a week (D-182).
+- **Spend inside a turn.** A running meter pauses the turn at $0.50 and asks to go on. This replaces round 1's "up to $0.10 runs on its own".
+- **Practice RFPs.** Ask works on practice RFPs, where new people learn the app. This is an exception to D-132 for Ask alone. Other agents and cross-RFP numbers still leave them out.
+
+## D-182 · 2026-10-08 · A personal $20 a week, with a quarter of the pool kept for system work
+- **Why.** The Ask review found two problems with D-178's one weekly pool. One person's heavy week, or one runaway task, stops extraction, the portal watch and intake for everyone. And nothing records who asked, so "your $20" can't be shown. Connor chose this fix on 8 Oct. It replaces D-178's "one weekly pool … not a separate allowance per person".
+- **Spend owner.** Every `ai_runs` row records who it is charged to: a person, the system, or `agent.<name>`. Agent caps count by owner, not by an id prefix.
+- **Allowances.**
+  - Each writer and super admin has $20 a week across every provider (`policy.spend.per_user_usd`).
+  - Each viewer has $5 a week, for read-only Ask.
+  - The week counts from Monday 00:00 TSI time (D-158).
+  - The allowance is checked before every model step, not once per turn or task.
+- **What counts as whose.**
+  - Work a person starts is charged to them: Ask turns, tasks, routines, Draft all, Apply on the drafting notes, and Make answers agree.
+  - Work the app runs on its own is system work, even when a person's upload set it off: extraction, the portal watch, intake, CRM sync and its own checks.
+- **The pool stays the hard stop.** The size is unchanged:
+  - OpenAI: $20 times the working writer and super admin sign-ins;
+  - Anthropic: a flat $100.
+
+  25% of each pool is held for system work. When people's spending reaches the other 75%, personal work stops and system work runs on until the whole pool is used.
+- **Where it shows.** Settings › System shows each person's week. Ask's composer shows "$3.40 of your $20 this week".
+- **Values.** The new values go in `src/config/policy.ts` at Connor's numbers, for a super admin to approve on /policy (D-090): the viewer allowance ($5), the system share (25%) and the turn pause ($0.50).
+- **Takes effect** with Ask step 0 (`docs/work-orders/WO-ask.md`). Until then, D-178's pool applies.

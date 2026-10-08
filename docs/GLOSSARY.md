@@ -1,0 +1,125 @@
+# TSI RFX
+
+The words the app, its people and its agents use for a bid's life, from a notice in Intake to the debrief. Use them in code, tests, tickets and copy. The `domain-modeling` skill keeps this file current. Decisions live in `docs/DECISIONS.md`.
+
+## Bids
+
+**RFP**:
+One request a buyer issued, with its files, questions and dates. The app uses the word for RFIs and RFQs too.
+_Avoid_: opportunity, bid (for the record itself)
+
+**Intake**:
+Where notices land before anyone decides they are an RFP: the mailbox, the portal watch and uploads.
+_Avoid_: inbox, triage queue
+
+**Stage**:
+One of Triage, Plan & assign, Draft, Review, Submit and Debrief. An RFP is in exactly one.
+_Avoid_: phase, status
+
+**Closed RFP**:
+An RFP that was submitted and settled, or passed on. Its work can be read but not changed, except to reopen it, debrief it or record its outcome.
+
+**Practice RFP**:
+An RFP for learning the app. Numbers across RFPs and outside agents leave it out (D-132). Ask works on it (D-181).
+
+**Forms**:
+The RFP's own documents, returned as they are.
+
+**Exhibits**:
+Information TSI provides with the response.
+_Avoid_: attachments, appendices (for what TSI provides)
+
+**Requirement**:
+Something the RFP says the response must do or include, in the RFP's own words.
+
+**Question**:
+One thing the RFP asks TSI to answer. It has one answer.
+
+## People
+
+**Super admin**, **writer**, **viewer**:
+The three roles. A viewer reads; a writer works on RFPs; a super admin also runs the team and the settings.
+
+**Expert**:
+A person at TSI who answers a question in their area, often through a review link.
+_Avoid_: SME (on screen)
+
+**Owner**:
+The person a question, section or library entry belongs to.
+
+## Work
+
+**Today**:
+Each person's list of acts waiting on them. It holds acts, not alerts.
+
+**Act**:
+One thing a person does that the record keeps: who, what and why.
+
+**Always-human act**:
+An act only a person may take, on DESIGN.md's form with their rationale. The list is AGENTS.md rule 12: pursue decisions, overrides, pre-decision work, pricing and legal exceptions, compliance claims, promotion to trusted, submission authorization, outcome mismatches.
+
+**Library**:
+TSI's reusable answers and passages, shared across RFPs, each with a trust status.
+_Avoid_: content library, knowledge base
+
+**Fact**:
+One checked statement about TSI in the facts registry, such as a headcount. Answers cite facts. A librarian approves them.
+
+**Proposed change**:
+A change that waits for a person to accept it, shown as a redline. It can come from Word, the drafting notes, the consistency pass or Ask.
+_Avoid_: suggestion, edit request
+
+**CRM**:
+TSI's sales system. The app reads it, and writes only its own fields after a person's first write.
+_Avoid_: Zoho (on screen)
+
+## Ask
+
+**Ask**:
+The conversation in the app that can do what the person can, except the acts on the line (D-181).
+_Avoid_: assistant, copilot, chatbot, agent (for Ask itself)
+
+**Turn**:
+One message from a person and everything Ask does until it answers.
+
+**Conversation**:
+One person's turns with Ask about one RFP, Across RFPs or the Library. It stays private until shared.
+_Avoid_: chat, thread (a thread is a conversation branched from another)
+
+**Class**:
+What an act needs before it happens: *do* (it just happens, with Undo), *show* (a proposed change to accept), *confirm* (an always-human act on a card the person presses), *line* (only on the page).
+
+**The line**:
+The acts Ask never takes: submitting, anything sent to a buyer, access and keys, ways out of the app, policy and AI spend, permanent deletes.
+
+**Confirm card**:
+The always-human form, drawn in a conversation. It holds Ask's evidence, the person's own rationale and a button with their name above it.
+
+**Press**:
+A person taking the act on a card. Only a press makes a show or confirm act happen.
+
+**Via Ask**:
+How the record marks an act a person took through Ask.
+
+**Marked conversation**:
+A conversation that has read text nobody at TSI wrote. It stays marked and never offers memory.
+
+**Allowance**:
+What one person may spend on AI in a week: $20 for writers and super admins, $5 for viewers (D-182).
+_Avoid_: budget, quota
+
+**Pool**:
+The provider's weekly hard stop for everyone, with a quarter held for the app's own work (D-182).
+_Avoid_: ceiling (for a person's share)
+
+**Artifact**:
+A typed thing Ask made for an RFP (a brief, matrix, chart, checklist or draft), cited and kept current.
+
+**Task**:
+Work Ask keeps doing after the person leaves, from a plan they started.
+
+**Routine**:
+A task that runs on a schedule, from one of the approved playbooks.
+
+**Memory**:
+What Ask keeps between conversations, in three scopes: yours, this RFP's notes for every answer, and TSI's facts. It is offered, never saved silently.

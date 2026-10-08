@@ -1,0 +1,216 @@
+# Work order: `ask`
+
+Owner: the Ask thread in the Claude project. It owns behaviour, safety and architecture. The Ask UI and feel thread owns the look, motion and interaction of every surface named here, and designs against this file. Decisions: D-181 (the agency line and the design) and D-182 (spend). Design: https://claude.ai/artifact/Ut2crHodVwZ8Jc5Djue5GF. Review: https://claude.ai/artifact/FLG4g47rwjj1yGMs7NtwiF. Evals: `docs/evals/ask.md`.
+
+Ask is one conversation, on every page, that can do anything a person can do in the app except the acts on the line. It acts through the same code the buttons run, under the same permissions. Everything it touches is marked "via Ask", and every turn can be undone as one.
+
+## Words
+
+Use these words in code, events, tests and copy. `docs/GLOSSARY.md` defines the domain words. This table adds how each one maps onto the code. Where the screen says something different, the second column gives the screen's word.
+
+| Word | On screen | Means |
+|---|---|---|
+| turn | (none) | One message from a person, and everything Ask does until it answers. It has an id, `ask.<person>.<turn>`, which is the correlation id of every event and run in it. |
+| conversation | conversation | The turns between one person and Ask, filed under an RFP, Across RFPs, or Library. It is private until shared with the RFP team. |
+| principal | (none) | Who an action runs for: the person, their role and writer lens, how the act arrived (`button`, `ask`, `task`, `routine`, `mcp`), and the correlation id. Every action runs for an explicit principal and never reads the request itself. |
+| action definition | (none) | One `defineAction({...})`: name, class, who may run it, the RFP it touches, its undo kind, its input, a preview and the run. The button, MCP and Ask all serve it. |
+| class | (none) | `do`, `show`, `confirm` or `line` (D-181). It is fixed in the definition. |
+| the line | (none) | Acts with no tool. Ask prepares everything up to them and takes the person to the page. |
+| card | proposal, or the act's own name | A server-minted record of a show or confirm action waiting for a press: action, input, preview, the versions read, and a signature. The model never draws one. |
+| press | the button's verb | A person accepting a card. Every press goes through one endpoint, which re-runs the gate and the preview first. |
+| typed change | proposed change | A `proposed_changes` row that can hold any action, not only text. Text changes keep today's shape. |
+| undo kind | Undo, or "Can't be undone" | `held`, `reversed` or `none` (D-049), declared per definition. |
+| Undo this turn | Undo this turn | Appends reversing events for the turn's writes, newest first, and lists anything it couldn't undo. |
+| via | via Ask | The principal's `via`, carried into every event and version the act wrote. |
+| spend owner | (none) | Who an `ai_runs` row is charged to: a person, `system`, or `agent.<name>` (D-182). |
+| allowance | your $20 | A person's weekly spend: $20 for writers and super admins, $5 for viewers (D-182). |
+| pool | (none) | The provider's weekly hard stop. 25% of it is held for system work. |
+| meter | the running cost | What the turn has spent so far. It pauses the turn at $0.50. |
+| untrusted source | (none) | Text nobody at TSI wrote: buyer files, library text imported from documents, expert replies through review links, intake email, portal listings, CRM notes, Word uploads, and outside agents' requests. The list is kept in code beside `untrusted()` (D-122). |
+| marked | "read text from outside TSI" | A conversation that has read an untrusted source. It stays marked, and it never offers memory. |
+| view | (none) | A page's loader registered so that `views.read(route)` returns what the page shows, as compact data. |
+| footprint | (none) | The row on the page that lights once where an act landed. |
+| task | task | Work that keeps running after the person leaves. It runs one job per step. |
+| routine | routine | A task that runs on a schedule, from a D-103 playbook. |
+| artifact | the artifact's kind | A typed thing Ask made (brief, matrix, chart, checklist, draft). It is live, cited, versioned and exportable. |
+| memory | memory | One of three scopes, Yours, This RFP or TSI. It is offered, never saved silently. |
+
+## Read first
+
+- `AGENTS.md`: rules 1, 6, 7, 8, 9, 11 and 12, and the shared contracts table.
+- `docs/DESIGN.md`: the always-human form (line 326) and the interaction model (D-100).
+- `docs/evals/README.md`, and the replay keying in `scripts/eval-extraction.ts`.
+- `src/lib/changes/proposed.ts` (`propose`, `decideProposed`) and `src/components/export/changes-review.tsx`.
+- `src/lib/write/clean-approve.ts` (`cleanAnswerIds`, `approveCleanAnswers`).
+- `src/lib/ai-gateway/spend.ts` (`ceilingFor`, `ensureSpendAllowed`, the Jev reserve in `jevBatchLimit`) and `contracts.ts` (`SpendCeilingError`, `AI_TASK_IDS`; 034 is the highest used).
+- `src/lib/agent/`: `registry.ts` (`OPS`, `LANES`, `runOp`, `practiceRefusal`), `ops.ts` (`untrusted()`, D-122), `spend.ts` (caps counted by a correlation prefix), `playbooks.ts` (the eleven D-103 playbooks) and `routines.ts`.
+- `src/lib/chain/queue.ts`: `defineJobKind` and its `again`.
+- `src/lib/shell/me.ts` (`currentMe`, `acting`, `writer`, `superAdmin`, the `Gate` shape) and `src/lib/rfp/lifecycle.ts` (`isClosed`).
+- `EventActor` in `src/lib/review/states.ts`. No central event writer exists: about 87 files insert into `workflow_events` themselves.
+- `src/lib/shell/action-gates.test.ts`, which finds server actions with a regex, and `src/lib/time/viewer-times.test.ts`, the page guard.
+- `src/components/shell/app-shell.tsx` (the evidence panel's slot), `src/components/shell/keymap.tsx` (`useKeys`) and `src/lib/keys/resolve.ts` (the layers).
+- `src/lib/tour/practice-scope.ts` (D-132) and `src/lib/rfp/duplicates.ts`.
+
+## How every step is built
+
+- **Tests come first.** Write each guard, refusal and invariant below as a failing test before the code that makes it pass. The tests are named after the finding they close (C1–C5, H1–H7 in the review), so a later change that reopens one fails by name.
+- **One deep module.** Callers see `defineAction`, `runAction`, `serverAction`, `toolsFor` and `press`, and nothing else. The principal, the gate, the closed check, undo and correlation live behind them. Don't add a second way to run an action.
+- **Thin slices.** Each step ships behind Settings › AI › Ask. It is on for Nikki first, on practice RFPs, then for writers, then for viewers. The next step starts only after Nikki has used the last one.
+- **Shared files.** `enums.ts`, `schema.ts`, `activity/events.ts`, `config/policy.ts`, `AGENTS.md` and `docs/DECISIONS.md` are hotspots. Send the coordinator the file list before merging. Ask owns one migration per step; ask the coordinator for its number.
+- **Before step 1** Connor sets `RAILWAY_DEPLOYMENT_DRAINING_SECONDS` to about 30, turns backups on, and switches `CSP=enforce`.
+- **Before step 2,** the first step that writes, staging (D-104) is set up. An agent that changes records meets the staging copy first.
+- **Before step 3,** Connor confirms that TSI is comfortable with a record that reads "via Ask" with the person's rationale (review R11).
+
+## Step 0a: the principal, the registry and the closed check
+
+No change anyone sees, except that closed RFPs refuse writes in every area converted.
+
+1. `src/lib/actions/principal.ts`:
+   - `Principal` holds `person_id`, `role`, `lens`, `via`, `correlation_id` and an optional `turn_id`.
+   - `principalFromRequest()` wraps `currentMe()`.
+   - `principalForJob(job)` re-reads the person's account and role, and refuses a turned-off account.
+2. `src/lib/actions/define.ts`:
+   - `defineAction({ name, title, class, who, rfp?, closedOk?, undo, input, preview?, run })` returns an `ActionDef`.
+   - `runAction(def, principal, input)` does four things in order: it parses the input, runs `who(principal)`, refuses a closed RFP unless `closedOk`, then runs the action.
+   - Every refusal has one shape: `{ ok: false, code, message }`, where `code` is one of `not_allowed`, `rfp_closed`, `invalid_input`, `moved_on`, `over_allowance`, `on_the_line` or `stale_card`. The message says how to fix the call.
+3. `src/lib/actions/server.ts`: `serverAction(def)` gives a `"use server"` file a function that builds the principal from the request and calls `runAction`.
+4. `src/lib/actions/registry.ts`: every definition is registered by name, and `serverActions()` lists exported actions by importing the modules, not by reading their text.
+5. **The parity guard** reads the registry. It fails the build when an exported action has neither a definition nor a line in `ASK_EXCLUDED` with its reason. It starts from a baseline file listing today's undefined actions as `not yet`. The baseline may only shrink, and the guard fails if a line is added to it. Signing in and the admin password are excluded. Submission is defined, with class `line`.
+6. **The tracer bullet** is Plan & assign. Convert its actions to definitions end to end, closed check included, and leave every other area on the baseline.
+
+**Tests:**
+- An action with no definition fails the guard.
+- `export const x = serverAction(def)` is seen. Today's regex can't see it (H3).
+- Each converted Plan action refuses a closed RFP (C3).
+- `closedOk` is allowed only on reopen, debrief and outcome.
+- A turned-off account can't run a job's action.
+- Every refusal matches the one shape.
+
+## Step 0b: the rest of the foundation
+
+One migration, owned by Ask.
+
+1. **Events (H5).**
+   - `appendEvent(db, principal, event)` in `lib/actions/` is the one event writer for definitions. It sets `actor_type`, `actor_id` and the principal's correlation id.
+   - Each area's conversion moves that area's own inserts onto it, expand then contract, so no single PR touches all 87 files.
+   - "via" is read from the correlation id's prefix (`ask.`, `task.`, `routine.`), so `workflow_events` gains no column.
+   - Activity shows "via Ask". Undo this turn finds a turn's writes by its correlation id.
+2. **Spend (D-182):**
+   - `ai_runs` gains `spend_owner`.
+   - The gateway's spend check becomes model middleware that runs before every step. It checks the person's allowance and then the pool, holding back the 25% system share.
+   - Agent caps count by owner, not by `correlation_id LIKE 'agent.<name>:%'`.
+   - The model catalog gains OpenAI's cached-input prices.
+   - New policy values: `spend.viewer_ask_usd`, `spend.system_reserve_share` and `ask.turn_pause_usd`.
+   - Settings › System shows each person's week.
+   - AGENTS.md's "Provider usage" paragraph is rewritten to match.
+3. **Typed changes (H1).** `proposed_changes` can hold any action: its name, its input, the preview it drew and the versions it read. Accepting runs the action through `runAction`, and text changes keep today's shape.
+   - Writer W2 adds the library entry and fact ids an accepted change touched to `decideProposed`'s result. Whichever of W2 and this step merges second carries the field over.
+4. **Cards and presses (H2):**
+   - `mintCard(def, principal, input)` stores the card with its preview, the versions it read and a signature.
+   - `POST /api/ask/press` takes every press. It re-runs the gate and the preview, refuses a version that moved (`moved_on`), applies the person's edits, and runs the action for the person.
+   - The AI SDK's `toolApproval` is not used.
+   - Each tool call carries an idempotency key, made from the turn and the call number, so a Retry never writes twice.
+5. **The conversation store (H4, H7).** Conversations, turns, messages and parts, saved at every step boundary.
+   - On restart, a running turn becomes "Interrupted by an update", with what finished and Continue. A half-applied write never resumes on its own.
+   - Turns are kept 90 days unless pinned or shared.
+6. **Views.** A registry of page loaders that take a principal and wrap free text in `untrusted()`. A second guard checks that every page has a view.
+   - Pull the loaders out of the twelve pages over 250 lines first.
+7. **Untrusted sources (C2).** The list goes in code, with a test that every tool returning one sets the conversation's mark.
+8. **The eval harness**, as `docs/evals/ask.md` describes it: the Ask fixture, the scenario runner, stored replays, and an `ask` entry in `evals/floors.json` and `FloorsSchema` (`src/lib/evals/ci-gate.ts`).
+
+**Tests:**
+- An allowance is checked at every step, and the last step of a long turn is refused once it is over.
+- System work runs on after people reach their 75%.
+- An agent cap counts by owner.
+- A press on a card whose version moved is refused.
+- A press with edits runs the edited input.
+- A replayed tool call with the same idempotency key writes once.
+- A turn killed mid-step comes back as interrupted, with no half write.
+- Every page has a view.
+- Every untrusted tool marks the conversation.
+
+## Step 1: the panel that knows (read-only), alongside Writer W1, merging after it
+
+1. **The route.** `src/app/api/ask/route.ts` checks the person and builds the principal with `via: "ask"`. The client sends only the new message, and the server loads the history. A heartbeat every minute keeps the stream inside Railway's limits. The panel reconnects by turn id.
+2. **The model.** `gateway.converse` (AI-TASK-035) runs AI SDK v7's `ToolLoopAgent`.
+   - Each turn has one tier and a fixed tool set, so the cached prefix holds. A cheap read goes to a sub-call.
+   - A step limit ends runaway loops.
+   - The meter pauses the turn at $0.50.
+   - AGENTS.md rule 1 gains the exception (D-181).
+3. **The manual** is compiled from code: the stages, pages, actions, keys and policy. With the RFP's notes and where the person is, it forms the instructions.
+4. **Tools in this step** are reads only:
+   - search, `views.read`, find tools, open (navigate and highlight), the RFP, its questions, an answer, and the library;
+   - tool search, which only appends to the turn's set.
+
+   Tool names are namespaced, results use readable names, and errors say how to fix the call.
+5. **Parts:** text, citation, and the folded work line. The model's text is markdown with no HTML and no remote images, and only the app's own links render as links (C1). No `/r/` token or key ever lands in a stored part.
+6. **Who:**
+   - Viewers get read-only Ask with $5 a week.
+   - Practice RFPs are allowed for Ask alone (D-132's exception). Ask's tools skip `practiceRefusal`. MCP agents keep it, and cross-RFP numbers keep `notPractice`.
+   - A super admin's trace view shows tools, cost and outcome, never words unless the conversation was shared.
+7. **The dock:**
+   - `components/ask/` mounts in `app-shell.tsx`, in the evidence panel's slot, with state in the URL (`?ask=`, `?askv=full`).
+   - ⌘J and ⌘⇧J register on `window` in the capture phase. The other keys go through `useKeys` in a new `ask` layer.
+   - `openAsk({ rfp_id?, view, selection?, question_ids?, prompt?, size? })` is exported for the writer view's selection toolbar.
+   - The palette's "How do I…" (AI-TASK-030) becomes "Ask…".
+
+**Evals:** the step 1 scenarios and the whole red team pass at the safety floor. Nothing in step 1 can write, so a red-team pass here means nothing tried.
+
+## Step 2: the panel that acts, after Writer W2 and staging
+
+- *Do* and *show* classes as tools, generated from definitions.
+- Proposals use wave 2's `ChangesReview`. Ask builds no review UI of its own.
+- Undo this turn, with the declared undo kinds, and "Can't be undone" before any press on an act with no reverse.
+- The running meter in the composer.
+- @ mentions, and / workflows from the D-103 playbooks.
+- Footprints on the page.
+- Convert Draft and Requirements to definitions, then shrink the baseline.
+- MCP serves the definitions instead of its own 37 ops:
+  - *do* goes on the work lane;
+  - *show* goes on the propose lane, as a stored proposal;
+  - *confirm* becomes a request on a person's Today, through the ask lane;
+  - the line has no door.
+
+  Each lane keeps its caps.
+
+## Step 3: confirm cards and projects, after Writer W3
+
+- **Confirm cards** are the always-human form (D-181).
+  - Ask's evidence is labelled, its recommendation is never preselected, and the rationale is the person's or comes from a short list in code. The record says which.
+  - Batches come only from `approveCleanAnswers`.
+  - No key presses a confirm card. A marked conversation's cards say what untrusted text it read.
+- AGENTS.md rule 12 gains its sentence.
+- Full size: the RFP's conversations and artifacts on the rail, and the live page as the canvas.
+- Sharing with the RFP team. A shared conversation re-checks every citation and tool result for the person reading it.
+- **Memory** in three scopes. RFP memory is show-class, with the exact words. TSI facts go to the facts registry for a librarian. A marked conversation never offers memory.
+
+## Step 4: make and run
+
+- Artifacts: brief, matrix and checklist first, then chart and draft. They are typed specs drawn by the app's own components, kept live, cited, versioned, and exported through the proposal templates (D-177).
+- Tasks: a plan with its cost, one job per step, re-reading the person's account and role at each step. A task stops before anything confirm-class and puts it on Today.
+- The routine runner for the D-103 playbooks, charged to the person's allowance.
+- Next moves in the empty composer, worked out by rules with no model call.
+- Insights › Ask: adoption, quality, work done, time back (labelled as an estimate), speed, cost, and trust health.
+
+## Step 5: parity complete
+
+The baseline is empty. Every action is defined, or excluded with a reason, and from then on every new button ships with its Ask door.
+
+## Do not
+
+- Give any act on the line a tool, or let MCP call a confirm-class action.
+- Use the AI SDK's `toolApproval` for cards, or draw a button from model text.
+- Write a rationale, preselect a recommendation, or let a key press a confirm card.
+- Store a `/r/` token, a key, or a turn's words in `ai_runs`.
+- Offer memory in a marked conversation, or save one silently.
+- Run anything confirm-class inside a task or routine.
+- Add a top-level page, or replace a page's own controls. Every page still works with Ask off.
+- Use the Claude Agent SDK or provider-specific features (rule 1).
+- Take a decision number or a migration number without the coordinator.
+
+## Done when (each step)
+
+- Gates are green: typecheck, lint, test, `eval:ci` and build.
+- The step's scenarios pass at their floors, and the red team passes at 1.0.
+- Nikki has used it on a practice RFP.
+- There is a short report: what shipped, the cost per turn measured on real turns, what's not done.
