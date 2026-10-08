@@ -23,7 +23,7 @@ export async function crmAccountContactsAction(account_id: string): Promise<Resu
 }
 
 /** D-180. Creates the record the person saw. Any writer: whoever converted the item knows its buyer. */
-export async function createCrmRecordAction(input: Omit<CrmCreateInput, "actor_id">): Promise<Result<{ record_id: string; made: string[] }>> {
+export async function createCrmRecordAction(input: Omit<CrmCreateInput, "actor_id">): Promise<Result<{ record_id: string; made: string[]; existing: boolean }>> {
   const gate = await writer();
   if (!gate.ok) return { ok: false, message: gate.message };
   const id = (v: string | null) => v === null || /^\d{5,25}$/.test(v);
@@ -33,5 +33,5 @@ export async function createCrmRecordAction(input: Omit<CrmCreateInput, "actor_i
   const r = await createCrmRecord(getDb(), crm(), { ...input, actor_id: gate.me.actorId });
   if (!r.ok) return r;
   revalidatePath("/", "layout");
-  return { ok: true, value: { record_id: r.value.record_id, made: r.value.made } };
+  return { ok: true, value: { record_id: r.value.record_id, made: r.value.made, existing: r.value.existing } };
 }

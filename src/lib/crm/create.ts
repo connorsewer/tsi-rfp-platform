@@ -8,6 +8,7 @@ import type { CrmAdapter, CrmPick, CrmUser } from "./adapter";
 import { matchDecisions, openMatchSuggestions } from "./match";
 import { RFP_MODULE } from "./zoho";
 import { crmDates, crmStatusOf } from "./write-back";
+import { crmWriteSwitch } from "./write-switch";
 
 /**
  * D-180. An RFP converted from Intake gets its CRM record from the app, so nobody types it in
@@ -24,6 +25,17 @@ import { crmDates, crmStatusOf } from "./write-back";
 
 export const CRM_CREATE_EVENT = "crm.record_created" as const;
 const STARTING_STATUS = "Determining Whether to Respond";
+
+/** Why nothing may be created right now, or null. The CRM write switch (A5-23) stops creating as it stops write-back. */
+export function crmCreateBlocked(db: Db, env: Record<string, string | undefined> = process.env): string | null {
+  const sw = crmWriteSwitch(db, env);
+  if (sw.env_off) return "Writing to the CRM is off on this server (CRM_WRITE=off), so nothing is added to it.";
+  if (sw.off) return "Writing to the CRM is off in Settings › CRM, so nothing is added to it.";
+  return null;
+}
+
+/** RFPs a Create is running for in this process, so a second press can't make a second record. */
+const creating = new Set<string>();
 
 type Rfp = typeof rfp_opportunities.$inferSelect;
 
@@ -120,7 +132,7 @@ export function rfpsToAddToCrm(db: Db): Array<{ rfp: Rfp; converted_by: string |
 }
 
 export function canAddToCrm(db: Db, rfp_id: string): boolean {
-  return rfpsToAddToCrm(db).some((r) => r.rfp.rfp_id === rfp_id);
+  return !crmCreateBlocked(db) && rfpsToAddToCrm(db).some((r) => r.rfp.rfp_id === rfp_id);
 }
 
 export interface CrmCreatePreview {
@@ -176,6 +188,8 @@ async function accountsFor(adapter: CrmAdapter, issuer: string): Promise<{ accou
 /** What Create would make: the fields, and the account, contact and people to hang it on. Reads the CRM; writes nothing. */
 export async function previewCrmCreate(db: Db, adapter: CrmAdapter, input: { rfp_id: string; me_email: string | null }): Promise<Result<CrmCreatePreview>> {
   if (!adapter.configured()) return { ok: false, message: "The CRM connection isn't set up." };
+  const blocked = crmCreateBlocked(db);
+  if (blocked) return { ok: false, message: blocked };
   const target = rfpsToAddToCrm(db).find((r) => r.rfp.rfp_id === input.rfp_id);
   if (!target) return { ok: false, message: "This RFP already has a CRM record, or isn't one converted from Intake." };
   const rfp = target.rfp;
@@ -237,6 +251,8 @@ export interface CrmCreated {
   account_id: string;
   contact_id: string;
   made: string[];
+  /** The CRM already had this RFP's record on that account (an earlier Create that timed out), so it was tied instead. */
+  existing: boolean;
 }
 
 /**
@@ -247,9 +263,21 @@ export interface CrmCreated {
 export async function createCrmRecord(db: Db, adapter: CrmAdapter, input: CrmCreateInput): Promise<Result<CrmCreated>> {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to create this." };
   if (!adapter.configured() || !adapter.create) return { ok: false, message: "The CRM connection isn't set up." };
+  const blocked = crmCreateBlocked(db);
+  if (blocked) return { ok: false, message: blocked };
+  if (creating.has(input.rfp_id)) return { ok: false, message: "This RFP's CRM record is being added right now. Wait a moment and reload." };
   const target = rfpsToAddToCrm(db).find((r) => r.rfp.rfp_id === input.rfp_id);
   if (!target) return { ok: false, message: "This RFP already has a CRM record, or isn't one converted from Intake." };
-  const rfp = target.rfp;
+  creating.add(input.rfp_id);
+  try {
+    return await createFor(db, adapter, input, target.rfp);
+  } finally {
+    creating.delete(input.rfp_id);
+  }
+}
+
+async function createFor(db: Db, adapter: CrmAdapter, input: CrmCreateInput, rfp: Rfp): Promise<Result<CrmCreated>> {
+  const create = adapter.create!;
   const made: string[] = [];
   const failed = (what: string, message: string) => ({
     ok: false as const,
@@ -261,7 +289,7 @@ export async function createCrmRecord(db: Db, adapter: CrmAdapter, input: CrmCre
     else {
       const name = input.account.new.trim();
       if (!name) return { ok: false, message: "Name the new account." };
-      const a = await adapter.create("Accounts", { Account_Name: name });
+      const a = await create("Accounts", { Account_Name: name });
       if (!a.ok) return failed("account", a.message);
       account_id = a.id;
       made.push(`the account "${name}"`);
@@ -271,7 +299,7 @@ export async function createCrmRecord(db: Db, adapter: CrmAdapter, input: CrmCre
     else {
       const c = input.contact.new;
       if (!c.last_name.trim()) return { ok: false, message: "Give the new contact a last name." };
-      const r = await adapter.create("Contacts", {
+      const r = await create("Contacts", {
         Last_Name: c.last_name.trim(),
         ...(c.first_name?.trim() ? { First_Name: c.first_name.trim() } : {}),
         ...(c.email?.trim() ? { Email: c.email.trim() } : {}),
@@ -286,12 +314,24 @@ export async function createCrmRecord(db: Db, adapter: CrmAdapter, input: CrmCre
     fields.RFP_Contact = { id: contact_id };
     if (input.owner_id) fields.Owner = { id: input.owner_id };
     if (input.lead_id) fields.Proposal_Lead = { id: input.lead_id };
-    const r = await adapter.create(RFP_MODULE, fields);
+    // An earlier Create can land in the CRM and still time out here: the record it made is on the
+    // same account under the same name. Tie that one rather than add a second.
+    const name = String(fields.RFP_Name);
+    const already = "id" in input.account && adapter.findRfps ? (await adapter.findRfps(name)).find((x) => x.detail === account_id && x.name === name) : undefined;
+    const r = already ? { ok: true as const, id: already.id } : await create(RFP_MODULE, fields);
     if (!r.ok) return failed("RFP record", r.message);
 
     // Tie it here before anything else can read the CRM, so the sync updates this RFP instead of adding a copy.
+    // Only while it has no record: a second request that got this far finds it taken.
     const now = new Date().toISOString();
-    db.update(rfp_opportunities).set({ zoho_rfp_record_id: r.id, updated_at: now }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
+    const tied = db
+      .update(rfp_opportunities)
+      .set({ zoho_rfp_record_id: r.id, updated_at: now })
+      .where(and(eq(rfp_opportunities.rfp_id, rfp.rfp_id), isNull(rfp_opportunities.zoho_rfp_record_id)))
+      .run();
+    if (tied.changes === 0) {
+      return { ok: false, message: `This RFP was tied to another CRM record meanwhile. The CRM now also has record ${r.id}; delete one of the two in the CRM.` };
+    }
     recordCrmLink(db, rfp, r.id, {}, input.actor_id, "user");
     db.insert(workflow_events)
       .values({
@@ -300,11 +340,11 @@ export async function createCrmRecord(db: Db, adapter: CrmAdapter, input: CrmCre
         event_type: CRM_CREATE_EVENT,
         actor_type: "user",
         actor_id: input.actor_id,
-        reason: `Added to the CRM as "${crmRecordName(rfp)}"`,
-        metadata: { zoho_record_id: r.id, account_id, contact_id, made, fields: Object.keys(fields) },
+        reason: already ? `Tied to "${name}", already in the CRM` : `Added to the CRM as "${name}"`,
+        metadata: { zoho_record_id: r.id, account_id, contact_id, made, existing: Boolean(already), fields: Object.keys(fields) },
       })
       .run();
-    return { ok: true, value: { record_id: r.id, account_id, contact_id, made } };
+    return { ok: true, value: { record_id: r.id, account_id, contact_id, made, existing: Boolean(already) } };
   } catch (err) {
     const msg = sentence(err);
     return { ok: false, message: made.length ? `${msg} It did add ${made.join(" and ")}, so pick ${made.length > 1 ? "them" : "it"} next time.` : msg };

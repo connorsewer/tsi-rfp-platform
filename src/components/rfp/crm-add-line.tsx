@@ -12,7 +12,7 @@ import type { CrmCreateInput, CrmCreatePreview, Result } from "@/lib/crm/create"
 
 type Preview = (rfp_id: string) => Promise<Result<CrmCreatePreview>>;
 type Contacts = (account_id: string) => Promise<Result<CrmPick[]>>;
-type Create = (input: Omit<CrmCreateInput, "actor_id">) => Promise<Result<{ record_id: string; made: string[] }>>;
+type Create = (input: Omit<CrmCreateInput, "actor_id">) => Promise<Result<{ record_id: string; made: string[]; existing: boolean }>>;
 
 const NEW = "__new";
 
@@ -125,7 +125,7 @@ function CrmAddDialog({ rfpId, onClose, preview, contacts, create }: { rfpId: st
         setError(r.message);
         return;
       }
-      toast(r.value.made.length ? `Added to the CRM, with ${r.value.made.join(" and ")}` : "Added to the CRM");
+      toast(r.value.existing ? "The CRM already had this record, so the RFP is tied to it" : r.value.made.length ? `Added to the CRM, with ${r.value.made.join(" and ")}` : "Added to the CRM");
       onClose();
       router.refresh();
     });
