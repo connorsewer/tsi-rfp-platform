@@ -17,6 +17,7 @@ import { PaletteProvider, usePalette } from "./palette-context";
 import { ShellStateProvider, useShellState } from "./shell-state";
 import { ShortcutsDialog } from "./shortcuts-dialog";
 import { TourCard } from "./tour-card";
+import { DockOpenProvider, RightDock, type DockTab, type DockTabId } from "./right-dock";
 import { GuideDialog } from "./guide-dialog";
 import { PageHint } from "./page-hint";
 import type { ShellState } from "@/lib/shell/state";
@@ -49,9 +50,9 @@ export interface AppShellProps {
 }
 
 /**
- * docs/ui/pages/shell.md. Rail, top bar, page slot and the global evidence panel.
- * The panel exists only while `?ev=` is set, so Back closes it and a link to
- * evidence can be pasted into a message. Registers ⌘K, `[`, ⌘\, ⌘⇧D, G then T/R/L/I, 1 to 6 and ? with the keymap (docs/ui/interaction.md).
+ * docs/ui/pages/shell.md. Rail, top bar, page slot and the right dock (right-dock.tsx).
+ * The dock exists only while one of its tabs is open (`?ev=` for Evidence), so Back closes
+ * it and a link to evidence can be pasted into a message. Registers ⌘K, `[`, ⌘\, ⌘⇧D, G then T/R/L/I, 1 to 6 and ? with the keymap (docs/ui/interaction.md).
  */
 export function AppShell({ initialState, ...props }: AppShellProps) {
   return (
@@ -155,7 +156,11 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
     </main>
   );
 
-  const panel = <EvidencePanel ev={ev} onClose={closePanel} onSelect={(next) => void setEv(next)} />;
+  // Ask step 1 adds its tab here, open while `?ask=` is set.
+  const tabs: DockTab[] = ev ? [{ id: "evidence", label: "Evidence", content: <EvidencePanel ev={ev} onClose={closePanel} onSelect={(next) => void setEv(next)} /> }] : [];
+  const [activeTab, setActiveTab] = useState<DockTabId | null>(null);
+  const docked = tabs.length > 0;
+  const panel = <RightDock tabs={tabs} active={activeTab} onActivate={setActiveTab} />;
 
   return (
     <div className="flex h-dvh overflow-hidden">
@@ -188,9 +193,9 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
           {/* The page panel stays mounted when the evidence panel opens, so form state survives a citation click. */}
           <Group orientation="horizontal" className="h-full">
             <Panel id="page" minSize="480px">
-              {page}
+              <DockOpenProvider open={docked}>{page}</DockOpenProvider>
             </Panel>
-            {ev && roomy && (
+            {docked && roomy && (
               <>
                 <Separator className="relative w-px bg-border outline-none after:absolute after:inset-y-0 after:-left-1 after:w-2 hover:bg-activity focus-visible:bg-focus data-[separator=active]:bg-activity" />
                 <Panel
@@ -214,7 +219,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
         </div>
       </div>
       {!roomy && (
-        <Sheet open={!!ev} onOpenChange={(open) => !open && closePanel()}>
+        <Sheet open={docked} onOpenChange={(open) => !open && closePanel()}>
           <SheetContent
             side={wide ? "right" : "bottom"}
             showCloseButton={false}

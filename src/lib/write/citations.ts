@@ -177,3 +177,11 @@ export function unbackedSentences(flags: ReadonlyArray<{ kind: string; verdict: 
 export function byRank<T extends { rank: number | null }>(targets: T[]): T[] {
   return [...targets].sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity));
 }
+
+/** A run of words and the sentence that ends it ("…since 1970." before a citation). The split keeps every character. */
+export function splitLastSentence(text: string): [string, string] {
+  const trimmed = text.replace(/\s+$/, "");
+  const m = /^([\s\S]*[.!?]["”’)]*\s+)(\S[\s\S]*)$/.exec(trimmed);
+  const cut = m ? m[1].length : 0;
+  return [text.slice(0, cut), text.slice(cut)];
+}
