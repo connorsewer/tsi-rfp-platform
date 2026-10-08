@@ -16,7 +16,7 @@ export async function FirstDraftsNote({ db, rfpId }: { db: Db; rfpId: string }) 
   return (
     <>
       First drafts start on {qs(p.fits)}, about {usd(p.estimated_usd)} of the {usd(p.cap_usd)} budget
-      {rest > 0 ? `; ${rest} more the library covers wait for Draft all, in More on Write` : ""}.{p.gaps > 0 ? ` ${qs(p.gaps).replace(/^./, (c) => c.toUpperCase())} the library has nothing for go to experts.` : ""}
+      {rest > 0 ? `; ${rest} more the library covers wait for Draft all, on Draft › Answers` : ""}.{p.gaps > 0 ? ` ${qs(p.gaps).replace(/^./, (c) => c.toUpperCase())} the library has nothing for go to experts.` : ""}
     </>
   );
 }
