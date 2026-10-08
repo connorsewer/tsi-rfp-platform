@@ -13,6 +13,9 @@ import { getDb } from "@/lib/domain/db";
 import { loadContentDetail, mustAlsoReview } from "@/lib/library/detail";
 import { beforeApprove } from "@/lib/library/before-approve";
 import { me, seesSuperAdminEdits } from "@/lib/shell/me";
+import { waitingOnEntry } from "@/lib/library/change-home";
+import { changeRows } from "@/lib/export/changes-view";
+import { ChangesReview } from "@/components/export/changes-review";
 import { DeleteRecord } from "@/components/shell/delete-record";
 import { deleteContentAction } from "@/app/work/delete-actions";
 import { contentDeletePreview } from "@/lib/library/delete";
@@ -45,7 +48,7 @@ import { eq } from "drizzle-orm";
 import { outcomeSignals, type OutcomeSignal } from "@/lib/outcomes/outcomes";
 import { shippedEvidence, type ShippedEvidence } from "@/lib/library/shipped";
 import { AddDocument } from "@/components/library/add-document";
-import { addDocument } from "../actions";
+import { addDocument, decideLibraryChange } from "../actions";
 import { DOC_TYPES, type DocType } from "@/lib/retrieve/import/document-classify";
 import { isRetired } from "@/lib/domain/trust-sets";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
@@ -112,6 +115,8 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
     ? (db.select({ id: content_items.content_item_id, title: content_items.title }).from(content_items).where(eq(content_items.content_item_id, replacedById)).get() ?? null)
     : null;
   const verdicts = verdictsFor(db, id);
+  // Writer view W2: changes sent from an answer, or an edited copy from Word, wait here for the owner.
+  const waiting = retired ? [] : changeRows(db, waitingOnEntry(db, id));
   const verdict = retired ? null : openVerdict(verdicts);
   const due = recheckDue(item);
   const cadence = { months: cadenceMonths(item.domain_tags, item.review_cadence), due: approved ? due : null, overdue: approved && !!due && due < new Date().toISOString() };
@@ -182,6 +187,7 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
             </ContentEditor>
         }
         sections={[
+          waiting.length ? { id: "changes", title: "Proposed changes", count: waiting.length, body: <ChangesReview rows={waiting} decide={decideLibraryChange} /> } : null,
           sources.length ? { id: "evidence", title: "Evidence", count: sources.length, body: <EvidenceList sources={sources} /> } : null,
           usage.length ? { id: "usage", title: "Used in this tool", count: usage.length, body: <UsagePanel usage={usage} /> } : null,
           ledger.length || verdicts.length ? { id: "reviews", title: "Reviews", count: ledger.length + verdicts.length, body: <ReviewsPanel ledger={ledger} roster={roster} verdicts={verdicts} /> } : null,

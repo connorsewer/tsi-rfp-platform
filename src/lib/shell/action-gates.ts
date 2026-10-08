@@ -106,6 +106,7 @@ export const ACTION_GATES: Record<string, GateSet> = {
   "app/rfps/[rfp_id]/drafting/actions.ts checkConsistencyAction": ["acting","writer"],
   "app/rfps/[rfp_id]/drafting/actions.ts copySameAnswerAction": ["acting"],
   "app/rfps/[rfp_id]/drafting/actions.ts decideRfpChange": ["acting"],
+  "app/rfps/[rfp_id]/drafting/actions.ts placeChangeAction": ["writer"],
   "app/rfps/[rfp_id]/drafting/actions.ts draftOneAnswer": ["writer"],
   "app/rfps/[rfp_id]/drafting/actions.ts draftRemainingAnswers": ["writer"],
   "app/rfps/[rfp_id]/drafting/actions.ts reviseAnswer": ["acting"],

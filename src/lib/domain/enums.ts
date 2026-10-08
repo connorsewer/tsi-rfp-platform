@@ -346,7 +346,7 @@ export const CONTENT_VERSION_VIA = ["import", "app", "review_link", "document_im
 /** A change read from an uploaded document waits for a person to accept or reject it. */
 export const DOCUMENT_CHANGE_DECISION = ["pending", "accepted", "rejected"] as const;
 /** D-178. Where a proposed change came from: a Word copy back, the RFP's drafting notes, the consistency pass, or chat. */
-export const PROPOSED_CHANGE_SOURCE = ["word", "notes", "consistency", "chat"] as const;
+export const PROPOSED_CHANGE_SOURCE = ["word", "notes", "consistency", "chat", "writer"] as const;
 /** WO-ask step 0b (H1). What a proposed change changes: an answer's or entry's words, or an act a person presses (a typed change). */
 export const PROPOSED_CHANGE_TARGET = [...REVIEW_TARGET_TYPE, "action"] as const;
 export const REVIEW_REQUEST_STATUS = ["open", "completed", "revoked", "expired"] as const;
