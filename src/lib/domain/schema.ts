@@ -977,6 +977,16 @@ export const document_import_changes = sqliteTable(
   (t) => [index("document_import_changes_import_idx").on(t.document_import_id)],
 );
 
+/** D-178: the trail a model-drafted proposal brings with it (proposed_changes.provenance). */
+export interface ProposalProvenance {
+  retrieval_snapshot_id: string | null;
+  source_content_item_ids: string[];
+  /** The source_references rows to write when it is accepted. */
+  sources: Array<{ source_object_type: "content_item" | "sme_question"; source_object_id: string; locator_value: string; checksum: string | null }>;
+  claims: Array<{ claim_text: string; source_ids: string[]; support_class: string }>;
+  unsupported_inferences: string[];
+}
+
 /**
  * D-178. One change waiting on a person, whatever proposed it: a Word copy back (batch = the
  * upload), the drafting notes, the consistency pass or chat. Accepting writes the next version
@@ -1011,6 +1021,13 @@ export const proposed_changes = sqliteTable(
     decided_at: text(),
     result_version: integer(),
     note: text(),
+    /** The model run that proposed it (notes, consistency). Accepting carries it onto the new version. */
+    ai_run_id: text(),
+    /**
+     * What the drafter's own version would have carried: its frozen set, the sources it cited and the
+     * claims they back. Accepting writes them onto the new version, so a proposed answer keeps its trail.
+     */
+    provenance: json<ProposalProvenance>(),
     created_by: text().notNull(),
     created_at: now().notNull(),
   },

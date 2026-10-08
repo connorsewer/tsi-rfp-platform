@@ -198,7 +198,7 @@ export async function applyDraftingNotesAction(rfp_id: string): Promise<DraftAct
 }
 
 /** Accept or reject one proposed change on this RFP, from Word, the drafting notes or the consistency pass. Accepting writes the next version. */
-export async function decideRfpChange(rfp_id: string, input: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string }): Promise<DraftActionResult> {
+export async function decideRfpChange(rfp_id: string, input: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string; seen_version?: number }): Promise<DraftActionResult> {
   const db = getDb();
   const result = decideProposed(db, { ...input, rfp_id, actor_id: await acting() });
   // An accepted answer is a new version: the checks read it, as after any edit.

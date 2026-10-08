@@ -10,7 +10,7 @@ import type { ChangeRow, DiffPart } from "@/lib/export/changes-view";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import { Textarea } from "@/components/ui/textarea";
 
-type Decide = (input: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string }) => Promise<{ ok: boolean; message: string }>;
+type Decide = (input: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string; seen_version?: number }) => Promise<{ ok: boolean; message: string }>;
 
 /** The document's words against the exported version: added words green, removed words struck. */
 export function Diff({ parts }: { parts: DiffPart[] }) {
@@ -46,19 +46,36 @@ function Outcome({ row }: { row: ChangeRow }) {
   return <span className="text-table text-muted-foreground">Rejected{row.decided ? ` by ${row.decided}` : ""}; the {noun(row)} kept its words</span>;
 }
 
-function ChangeCard({ row, decide, busy, locked, onDecide }: { row: ChangeRow; decide: Decide; busy: boolean; locked: boolean; onDecide: (id: string, run: () => Promise<void>) => void }) {
+function ChangeCard({
+  row,
+  decide,
+  busy,
+  locked,
+  onDecide,
+  editing,
+  setEditing,
+}: {
+  row: ChangeRow;
+  decide: Decide;
+  busy: boolean;
+  locked: boolean;
+  onDecide: (id: string, run: () => Promise<void>) => void;
+  editing: boolean;
+  setEditing: (on: boolean) => void;
+}) {
   // The decision pressed, so its button alone shows the Spinner (Accept all shows its own).
   const [chose, setChose] = useState<"accepted" | "rejected" | null>(null);
   // Connor, 8 Oct: the person can change the proposal in the preview before it is saved.
-  const [editing, setEditing] = useState(false);
   const [text, setText] = useState(row.editable);
   const on = (d: "accepted" | "rejected") => busy && chose === d;
   const act = (decision: "accepted" | "rejected") => {
     setChose(decision);
     onDecide(row.change_id, async () => {
-      const r = await decide({ change_id: row.change_id, decision, ...(decision === "accepted" && editing ? { edited_text: text } : {}) });
-      if (r.ok) toast(r.message);
-      else toast.error(r.message);
+      const r = await decide({ change_id: row.change_id, decision, seen_version: row.current_version, ...(decision === "accepted" && editing ? { edited_text: text } : {}) });
+      if (r.ok) {
+        setEditing(false);
+        toast(r.message);
+      } else toast.error(r.message);
     });
   };
   const from = row.base_version ? `version ${row.base_version}` : "a blank answer";
@@ -137,6 +154,15 @@ export function ChangesReview({ rows, decide }: { rows: ChangeRow[]; decide: Dec
   const router = useRouter();
   const [pending, start] = useTransition();
   const [busy, setBusy] = useState<string | null>(null);
+  // Cards mid-edit: Accept all would save the proposal over words the person is still changing.
+  const [editing, setEditing] = useState<ReadonlySet<string>>(new Set());
+  const edit = (id: string) => (on: boolean) =>
+    setEditing((prev) => {
+      const next = new Set(prev);
+      if (on) next.add(id);
+      else next.delete(id);
+      return next;
+    });
   const open = rows.filter((r) => r.decision === "pending");
   // A change whose answer moved on since is read on its own: Accept all leaves it.
   const ready = open.filter((r) => r.current_text === null);
@@ -155,7 +181,7 @@ export function ChangesReview({ rows, decide }: { rows: ChangeRow[]; decide: Dec
     start(async () => {
       let saved = 0;
       for (const r of ready) {
-        const res = await decide({ change_id: r.change_id, decision: "accepted" });
+        const res = await decide({ change_id: r.change_id, decision: "accepted", seen_version: r.current_version });
         if (res.ok) saved++;
         else toast.error(res.message);
       }
@@ -169,17 +195,18 @@ export function ChangesReview({ rows, decide }: { rows: ChangeRow[]; decide: Dec
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">
         {ready.length > 1 && (
-          <Button disabled={pending && busy !== "all"} pending={pending && busy === "all"} onClick={acceptAll}>
+          <Button disabled={(pending && busy !== "all") || editing.size > 0} pending={pending && busy === "all"} onClick={acceptAll}>
             Accept all {ready.length}
           </Button>
         )}
+        {ready.length > 1 && editing.size > 0 && <span className="text-table text-muted-foreground">Finish or discard your edit first.</span>}
         <span className="text-table text-muted-foreground">
           {open.length === 0 ? "Every change has been decided." : `${open.length} of ${rows.length} still to decide. Nothing changes until it is accepted.${open.length > ready.length ? ` Accept all leaves the ${open.length - ready.length} whose answer moved on since; read ${open.length - ready.length === 1 ? "it" : "each"} first.` : ""}`}
         </span>
       </div>
       <ul className="rounded-md border border-border bg-surface px-4">
         {rows.map((row) => (
-          <ChangeCard key={row.change_id} row={row} decide={decide} busy={pending && busy === row.change_id} locked={pending && busy === "all"} onDecide={onDecide} />
+          <ChangeCard key={row.change_id} row={row} decide={decide} busy={pending && busy === row.change_id} locked={pending && busy === "all"} onDecide={onDecide} editing={editing.has(row.change_id)} setEditing={edit(row.change_id)} />
         ))}
       </ul>
     </div>
