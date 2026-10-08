@@ -7,7 +7,9 @@ import { labelFixer } from "@/lib/rfp/source-label";
 import { actorName } from "@/lib/shell/people";
 import { flagPhrase, unbackedSentences } from "@/lib/write/citations";
 import { passagesFor } from "./answers";
+import { draftDeclines } from "@/lib/draft/draft";
 import { answerNotes, notesContext } from "./answer-notes";
+import { declineWords } from "./starts";
 import { sectionStates } from "./sections";
 
 export type NoteTone = "blocked" | "contradicts" | "unbacked";
@@ -36,6 +38,8 @@ export interface DocumentAnswer {
   owner_name: string | null;
   mine: boolean;
   status: string | null;
+  /** Why drafting stopped on it, when it tried and found nothing to draft from. */
+  declined: string | null;
   /** The same notes Answers shows under the answer: changed sources, addenda, the buyer, restricted entries, repeats. */
   about: AboutNote[];
   item: {
@@ -112,6 +116,7 @@ export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sec
   const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
   const fix = labelFixer(db, rfpId);
   const states = sectionStates(db, rfpId);
+  const declines = draftDeclines(db, rfpId);
   const notes = notesContext(db, rfpId, new Map(rows.filter((r) => !isHeading(r)).map((r) => [r.requirement_id, fix(r.source_label) ?? `#${r.ordinal + 1}`] as const)));
   const sections: DocumentSection[] = [];
   const written = new Set<string>();
@@ -159,6 +164,7 @@ export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sec
       owner_name: q.proposed_domain_owner_id ? actorName(q.proposed_domain_owner_id, roster) : null,
       mine,
       status: d?.status ?? null,
+      declined: !hasText && declines.has(q.requirement_id) ? declineWords(declines.get(q.requirement_id)!) : null,
       about: answerNotes(db, notes, { requirement_id: q.requirement_id, item: hasText ? d : null }).map(({ key, kind, urgent, text, href }) => ({ key, kind, urgent, text, href })),
       item: hasText
         ? {
