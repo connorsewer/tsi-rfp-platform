@@ -22,6 +22,8 @@ export interface RetrieveInput {
   requirement_id: string;
   requirement_text: string;
   lob?: LineOfBusiness[];
+  /** Tags whose entries stay out: another TSI company's own material. */
+  excludeLob?: LineOfBusiness[];
   domains?: string[];
   trust?: TrustStatus[];
   /** Defaults to true: drafting never reads rejected, replaced, expired or folded items (D-027). */
@@ -47,14 +49,14 @@ export async function retrieveForRequirement(
 ): Promise<RetrieveResult> {
   const limit = input.limit ?? POOL_SIZE;
   const usableOnly = input.usableOnly ?? true;
-  const filters = { lob: input.lob ?? null, domains: input.domains ?? null, trust: input.trust ?? null, usable_only: usableOnly };
+  const filters = { lob: input.lob ?? null, exclude_lob: input.excludeLob ?? null, domains: input.domains ?? null, trust: input.trust ?? null, usable_only: usableOnly };
   const correlation_id = input.correlation_id ?? randomUUID();
   const hits: PoolHit[] = await findCandidates(
     db,
     { gateway, meaning: deps.meaning },
     {
       question: input.requirement_text,
-      filters: { lob: input.lob, domains: input.domains, trust: input.trust, usableOnly },
+      filters: { lob: input.lob, excludeLob: input.excludeLob, domains: input.domains, trust: input.trust, usableOnly },
       rfp_id: input.rfp_id,
       correlation_id,
       pool: limit,

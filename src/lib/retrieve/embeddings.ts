@@ -199,7 +199,7 @@ export function libraryMeaningSearch(db: Db, embed: Embedder): MeaningSearch {
       if (queryCache.size >= QUERY_CACHE_MAX) queryCache.delete(queryCache.keys().next().value as string);
       queryCache.set(key, q);
     }
-    const hasFilter = !!(filters.lob?.length || filters.domains?.length || filters.trust?.length || filters.usableOnly);
+    const hasFilter = !!(filters.lob?.length || filters.excludeLob?.length || filters.domains?.length || filters.trust?.length || filters.usableOnly);
     return nearest(db, q, hasFilter ? allowedIds(db, filters) : null, limit).map((n) => n.id);
   };
 }

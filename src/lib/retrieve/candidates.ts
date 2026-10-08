@@ -4,7 +4,7 @@ import type { OutcomeSignal } from "@/lib/outcomes/signals";
 import { outcomeSignals } from "@/lib/outcomes/signals";
 import { expandQuery, expansionText } from "./expand";
 import { appMeaningSearch } from "./embeddings";
-import { searchContent, type SearchHit, type SearchOptions } from "./search";
+import { searchContent, type SearchHit, type SearchFilters } from "./search";
 import { rawClient } from "./fts";
 import { rareSearch } from "./rare";
 
@@ -33,7 +33,7 @@ export interface PoolHit extends SearchHit {
   found_by: Partial<Record<CandidateArm, number>>;
 }
 
-export type CandidateFilters = Pick<SearchOptions, "lob" | "domains" | "trust" | "usableOnly">;
+export type CandidateFilters = SearchFilters;
 
 /** A meaning search: the ids of the closest usable entries, best first. Supplied by embeddings.ts once it exists. */
 export type MeaningSearch = (question: string, filters: CandidateFilters, limit: number) => Promise<string[]>;
