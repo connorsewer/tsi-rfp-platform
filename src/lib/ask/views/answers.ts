@@ -131,10 +131,19 @@ async function readAnswers({ db, principal, params, search }: ViewContext, defau
             completed_at: q.completed_at,
             open_until: q.status === "completed" ? null : q.expires_at,
           })),
-          notes: p.notes.map((n) => ({ kind: n.kind, urgent: n.urgent, says: n.type === "addendum" || n.type === "buyer" ? outside("buyer_file", n.text) : n.text })),
+          notes: p.notes.map(aboutNote),
           next_to_read: p.next ? { requirement_id: p.next.requirement_id, label: p.next.label } : null,
         },
   };
+}
+
+/**
+ * A note about a question (lib/write/answer-notes.ts), as Answers and the Document show it. An
+ * addendum's mention and the buyer's answer quote the buyer, the addendum's name included; their
+ * keys start `addendum-` and `buyer-`.
+ */
+export function aboutNote(n: { key: string; kind: string; urgent: boolean; text: string }) {
+  return /^(addendum|buyer)-/.test(n.key) ? { urgent: n.urgent, says: outside("buyer_file", `${n.kind}: ${n.text}`) } : { kind: n.kind, urgent: n.urgent, says: n.text };
 }
 
 export const answersView = defineView({ route: "/rfps/[rfp_id]/drafting", title: "Answers", read: (ctx) => readAnswers(ctx, "all") });

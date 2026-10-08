@@ -3,6 +3,7 @@ import { join, relative, sep } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { Principal } from "@/lib/actions/principal";
 import { openDb } from "@/lib/domain/db";
+import { propose } from "@/lib/changes/proposed";
 import { recordEvent } from "@/lib/domain/events";
 import { recordOutcome } from "@/lib/export/submission";
 import { createIntakeEvent } from "@/lib/intake/intake";
@@ -38,11 +39,6 @@ const NOT_YET = [
   "/policy",
   "/rfps",
   "/rfps/[rfp_id]",
-  "/rfps/[rfp_id]/drafting/changes",
-  "/rfps/[rfp_id]/drafting/document",
-  "/rfps/[rfp_id]/drafting/library",
-  "/rfps/[rfp_id]/drafting/proposal",
-  "/rfps/[rfp_id]/drafting/registry",
   "/rfps/[rfp_id]/export/changes/[import_id]",
   "/rfps/[rfp_id]/extraction",
   "/rfps/[rfp_id]/qa",
@@ -370,5 +366,42 @@ describe("the answers view", () => {
     const bare = db.insert(S.rfp_opportunities).values({ rfp_name: "Bare", issuer_name: "Bare", lifecycle_state: "drafting" }).returning().get();
     expect(await readView(db, nikki, `/rfps/${bare.rfp_id}/drafting`)).toMatchObject({ ok: true, data: { questions: 0, files_read: false } });
     expect(await readView(db, nikki, "/rfps/nope/drafting")).toMatchObject({ ok: false, code: "invalid_input" });
+  });
+});
+
+describe("the drafting pages' views", () => {
+  it("read the Document, Library used, Proposal, Facts registry and Proposed changes, marking the buyer's and Word's words", async () => {
+    const db = openDb(":memory:");
+    const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Harbor County", issuer_name: "Harbor County", lifecycle_state: "drafting" }).returning().get();
+    db.insert(S.requirements).values({ rfp_id: rfp.rfp_id, ordinal: 1, source_label: "3", requirement_text: "Technical approach", normalized_requirement: "3", category: "general", kind: "heading", heading_level: 1 }).run();
+    const q = db.insert(S.requirements).values({ rfp_id: rfp.rfp_id, ordinal: 2, source_label: "3.1", requirement_text: "Describe your call recording.", normalized_requirement: "3.1", category: "security" }).returning().get();
+    const base = "Every call is recorded and kept for 31 days.";
+    db.insert(S.response_items).values({ rfp_id: rfp.rfp_id, requirement_id: q.requirement_id, version: 1, response_text: base, status: "drafted", source_content_item_ids: [] }).run();
+    const page = async (path: string) => {
+      const read = await readView(db, nikki, `/rfps/${rfp.rfp_id}/drafting/${path}`);
+      if (!read.ok) throw new Error(read.message);
+      return read;
+    };
+
+    const outline = await page("document");
+    expect(outline.data).toMatchObject({ sections: [{ section: "3", title: { untrusted: true, source: "buyer_file", text: "Technical approach" }, questions: 1, drafted: 1, answers: [{ label: "3.1", characters: base.length }] }] });
+    const section = await page("document?section=3");
+    expect(section.data).toMatchObject({ section: "3", blocks: [{ label: "3.1", question: { untrusted: true, text: "Describe your call recording." }, answer: { version: 1, text: base } }] });
+
+    expect((await page("library")).data).toEqual({ answers_citing: 0, entries: [] });
+    expect((await page("proposal")).data).toMatchObject({ open: true, questions: 1, answered: 1 });
+    expect((await page("registry")).data).toMatchObject({ values_here: [], requests: [] });
+
+    propose(db, {
+      rfp_id: rfp.rfp_id,
+      source: "word",
+      actor_id: "neil.joseph",
+      proposals: [{ target_type: "response_item", target_id: q.requirement_id, base_version: 1, base_text: base, current_version: 1, proposed_text: base.replace("31", "90"), reason: null, authors: ["Neil Joseph"] }],
+    });
+    const changes = await page("changes");
+    expect(changes.data).toMatchObject({ changes: [{ from: "word", on: { answer: "3.1", question: { source: "buyer_file" } }, proposal: { untrusted: true, source: "word_upload" }, authors: { source: "word_upload", text: "Neil Joseph" }, moved_on: false }] });
+    expect(sourcesIn(changes.data)).toEqual(["buyer_file", "word_upload"]);
+
+    for (const path of ["document", "library", "proposal", "registry", "changes"]) expect(await readView(db, nikki, `/rfps/nope/drafting/${path}`)).toMatchObject({ ok: false, code: "invalid_input" });
   });
 });
