@@ -1,4 +1,4 @@
-import { label } from "@/components/rfp/labels";
+import { label } from "@/lib/rfp/labels";
 import type { Entity, LineOfBusiness, RfxType } from "@/lib/domain/enums";
 import { RFX_TYPE_CRM } from "@/lib/domain/enums";
 import { lossThemes, type LossTheme } from "@/lib/outcomes/lessons";

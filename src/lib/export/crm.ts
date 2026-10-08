@@ -4,8 +4,8 @@ import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { people, rfp_opportunities, zoho_rfp_records } from "@/lib/domain/schema";
 import { readRfxType, rfxTypeLabel } from "@/lib/rfp/rfx-type";
-import { formatDeadlineTime } from "@/components/rfp/dates";
-import { label } from "@/components/rfp/labels";
+import { formatDeadlineTime } from "@/lib/rfp/dates";
+import { label } from "@/lib/rfp/labels";
 import { csvCell } from "./csv";
 import { exportDir, exportKey, recordEvent, reusableExport, stamp } from "./paths";
 

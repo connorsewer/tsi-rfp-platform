@@ -1,5 +1,5 @@
 import { and, eq, gt, inArray, lt } from "drizzle-orm";
-import { rfpShortName } from "@/components/rfp/short-name";
+import { rfpShortName } from "@/lib/rfp/short-name";
 import type { Db } from "@/lib/domain/db";
 import { accounts, people, review_requests, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { monthDay, weekdayMonthDay } from "@/lib/format/date";

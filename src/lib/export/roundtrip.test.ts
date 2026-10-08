@@ -126,7 +126,7 @@ describe("Word round trip", () => {
 
     const events = db.select().from(S.workflow_events).where(eq(S.workflow_events.correlation_id, `import-${r.document_import_id}`)).all();
     // The new version shares the upload's correlation, so the timeline reads each accept as one act.
-    expect(events.map((e) => e.event_type)).toEqual(["document_import.uploaded", "response_item.edited", "proposed_change.accepted", "response_item.edited", "proposed_change.accepted", "proposed_change.rejected"]);
+    expect(events.map((e) => e.event_type)).toEqual(["document_import.uploaded", "proposed_change.proposed", "response_item.edited", "proposed_change.accepted", "response_item.edited", "proposed_change.accepted", "proposed_change.rejected"]);
  
     // DT-5: the same file again lists nothing it already listed.
     const again = await importEditedDocument(db, { rfp_id, file_name: "SGI edits.docx", buffer: file, actor_id: "nikki.parker" });

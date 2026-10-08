@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { cache } from "react";
-import { PREF_COOKIES } from "@/components/shell/prefs";
+import { PREF_COOKIES } from "@/lib/shell/prefs";
 import { getDb } from "@/lib/domain/db";
 import { people } from "@/lib/domain/schema";
 import { pickableZone, teamZone } from "@/lib/time/zone";

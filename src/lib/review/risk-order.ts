@@ -1,5 +1,5 @@
-import { encodeFlag } from "@/components/tsi/governance-map";
-import { unbackedSentences } from "@/components/write/citations";
+import { encodeFlag } from "@/lib/tsi/governance-map";
+import { unbackedSentences } from "@/lib/write/citations";
 
 /**
  * AI plan 3.6: the review queue by risk. One order for every list of answers waiting on a

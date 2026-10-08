@@ -29,9 +29,9 @@ import type { Role } from "@/lib/auth/accounts";
 import { TEAM_QUEUE } from "@/lib/shell/actor";
 import { hiddenPractice } from "@/lib/tour/practice-scope";
 import { actorName } from "@/lib/shell/people";
-import { rfpShortName } from "@/components/rfp/short-name";
-import { label } from "@/components/rfp/labels";
-import { countVerdicts, encode, encodeFlag } from "@/components/tsi/governance-map";
+import { rfpShortName } from "@/lib/rfp/short-name";
+import { label } from "@/lib/rfp/labels";
+import { countVerdicts, encode, encodeFlag } from "@/lib/tsi/governance-map";
 import { finalQaStatus } from "@/lib/export/final-qa";
 import { addendaToCheck } from "@/lib/ingest/addendum-impact";
 import { STAGE_GATE, STAGE_NAME, stageStatus, triageAttested, type CheckStage } from "@/lib/ingest/stage-checks";
@@ -52,7 +52,7 @@ import { AWAITING_STATES, CLOSED_STATES, isAwaiting } from "@/lib/rfp/lifecycle"
 import { pastDeadline } from "@/lib/rfp/past-deadline";
 import { freshnessChecks } from "@/lib/freshness/checks";
 import { openMatchSuggestions } from "@/lib/crm/match";
-import { rfpsToAddToCrm } from "@/lib/crm/create";
+import { crmCreateBlocked, rfpsToAddToCrm } from "@/lib/crm/create";
 import { crm } from "@/lib/crm/zoho";
 import { emailOn } from "@/lib/email/setting";
 import { stalledTasks } from "@/lib/shell/background-health";
@@ -1053,7 +1053,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
   }
 
   // crm_create (D-180): an RFP converted from Intake that isn't in the CRM yet, for whoever converted it and its lead.
-  if (crm().configured()) {
+  if (crm().configured() && !crmCreateBlocked(db)) {
     for (const { rfp, converted_by, converted_at } of rfpsToAddToCrm(db)) {
       if (!isMe(converted_by) && !isMe(rfp.rfp_lead_id)) continue;
       drafts.push({
