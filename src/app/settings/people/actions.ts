@@ -43,6 +43,20 @@ export async function savePerson(fd: FormData): Promise<PeopleActionResult> {
   return refresh(id ? updatePerson(getDb(), { ...person(fd), person_id: id, actor_id: gate.me.actorId }) : addPerson(getDb(), { ...person(fd), actor_id: gate.me.actorId }));
 }
 
+/**
+ * Someone new, named from a picker (the RFP's owner, lead and writer): they go on the roster with
+ * just a name, and their title and email can be added on People later. Hands back their id so
+ * the picker can assign them in the same save.
+ */
+export async function addPersonFromPicker(fd: FormData): Promise<PeopleActionResult & { person_id?: string }> {
+  const gate = await superAdmin();
+  if (!gate.ok) return gate;
+  const r = addPerson(getDb(), { name: field(fd, "name"), actor_id: gate.me.actorId });
+  if (!r.ok) return r;
+  revalidatePath("/", "layout");
+  return { ok: true, message: r.message, person_id: r.person_id };
+}
+
 export async function setPersonLeft(fd: FormData): Promise<PeopleActionResult> {
   const gate = await superAdmin();
   if (!gate.ok) return gate;

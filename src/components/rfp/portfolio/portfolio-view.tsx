@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { OwnerForm } from "@/components/work/owner-form";
+import { addPersonFromPicker } from "@/app/settings/people/actions";
 import { PORTFOLIO_VIEWS, PORTFOLIO_VIEW_KEYS, inView, lifecycleFacts, matchesFilter, orderForView, portfolioCsv, type PortfolioRow } from "@/lib/rfp/portfolio-views";
 import { STAGES, stageOfState } from "@/components/rfp/stages";
 import { AddRfpDialog } from "./add-rfp-dialog";
@@ -41,10 +42,12 @@ export interface PortfolioViewProps {
   facts: React.ReactNode;
   /** A5-26: false for a viewer, whose role can't add an RFP or assign an owner, so neither is offered. */
   canWrite?: boolean;
+  /** A super admin can name someone new from the owner picker. */
+  canAddPeople?: boolean;
 }
 
 /** rfps-portfolio.md. View, filter and columns live in the URL; selection is J/K on the page. */
-export function PortfolioView({ rows, roster, actorId, nowIso, facts, canWrite = true }: PortfolioViewProps) {
+export function PortfolioView({ rows, roster, actorId, nowIso, facts, canWrite = true, canAddPeople = false }: PortfolioViewProps) {
   const router = useRouter();
   const now = useMemo(() => new Date(nowIso), [nowIso]);
   const [p, setP] = useQueryStates(PARAMS, { history: "replace" });
@@ -261,6 +264,7 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts, canWrite =
           owner_id={owner.owner_id}
           lead_id={owner.lead_id}
           roster={roster}
+          addPerson={canAddPeople ? addPersonFromPicker : undefined}
           open
           onOpenChange={(o) => !o && setOwnerId(null)}
         />
