@@ -1,7 +1,7 @@
 import { PortfolioView } from "@/components/rfp/portfolio/portfolio-view";
 import { LeadershipFacts } from "@/components/rfp/portfolio/leadership-facts";
 import { getDb } from "@/lib/domain/db";
-import { people } from "@/lib/domain/schema";
+import { pickerRoster } from "@/lib/people/directory";
 import { winRate } from "@/lib/outcomes/outcomes";
 import { portfolioRows } from "@/lib/rfp/portfolio";
 import { me, myActs, seesSuperAdminEdits } from "@/lib/shell/me";
@@ -17,7 +17,7 @@ export default async function RfpsPage() {
   const db = getDb();
   const now = new Date();
   const rows = portfolioRows(db, now, await myActs(), [signed.actorId]);
-  const roster = db.select({ person_id: people.person_id, name: people.name }).from(people).orderBy(people.name).all();
+  const roster = pickerRoster(db);
   return (
     <PortfolioView
       rows={rows}

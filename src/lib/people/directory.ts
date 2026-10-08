@@ -1,8 +1,8 @@
-import { and, desc, eq, inArray, isNull, notInArray } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, notInArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { CONTENT_DOMAIN_KEYWORDS } from "@/lib/retrieve/domains";
 import type { RfpLifecycleState, WorkflowEventType } from "@/lib/domain/enums";
-import { domain_owners, people, requirements, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { accounts, domain_owners, people, requirements, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { DONE_STATES, states } from "@/lib/rfp/lifecycle";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { dayInZone, teamZone } from "@/lib/time/zone";
@@ -43,6 +43,28 @@ type PersonRow = typeof people.$inferSelect;
 const isoDay = (d: Date) => dayInZone(d, teamZone());
 
 /** Away through `away_until`, inclusive. */
+/** A person as the owner, lead and writer pickers list them. */
+export interface PickPerson {
+  person_id: string;
+  name: string;
+  /** Has a working writer or super admin sign-in: who the writer pickers offer (Nikki, 8 Oct). */
+  writes: boolean;
+}
+
+/** Everyone on People, in name order (Nikki, 10-07), marked with who can write. */
+export function pickerRoster(db: Db): PickPerson[] {
+  return db
+    .select({
+      person_id: people.person_id,
+      name: people.name,
+      writes: sql<number>`coalesce(${accounts.role} in ('writer', 'super_admin') and ${accounts.turned_off_at} is null, 0)`.mapWith(Boolean),
+    })
+    .from(people)
+    .leftJoin(accounts, eq(accounts.person_id, people.person_id))
+    .all()
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
+}
+
 export const isAway = (p: Pick<Contact, "away_until">, today: string) => !!p.away_until && p.away_until >= today;
 
 const contact = (p: PersonRow): Contact => ({

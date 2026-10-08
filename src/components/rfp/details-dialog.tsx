@@ -17,6 +17,7 @@ import { RFX_TYPE_OPTIONS } from "@/lib/rfp/rfx-type";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ACCOUNT_TYPE, COMPLEXITY, STRATEGIC_VALUE, SUBMISSION_METHOD } from "@/lib/domain/enums";
 import { usdCompact } from "@/lib/format/money";
+import { writersIn } from "@/components/work/owner-form";
 
 /** What a typed dollar amount reads as, for the hint under the field. Null when it doesn't read. */
 function valueHint(s: string): string | null {
@@ -88,7 +89,7 @@ export function RfpDetailsDialog({
   lines: readonly string[];
   entities: readonly string[];
   /** Who can be a proposal writer. */
-  roster: Array<{ person_id: string; name: string }>;
+  roster: Array<{ person_id: string; name: string; writes?: boolean }>;
   save: Act;
 }) {
   const [open, setOpen] = useState(false);
@@ -110,8 +111,8 @@ export function RfpDetailsDialog({
   const set = (k: keyof RfpDetailsValues) => (x: string) => setV((s) => ({ ...s, [k]: x }));
   const zones: Array<{ value: string; label: string }> = TIMEZONES.map(([z, t]) => ({ value: z, label: t }));
   if (v.submission_timezone && !zones.some((z) => z.value === v.submission_timezone)) zones.unshift({ value: v.submission_timezone, label: v.submission_timezone });
-  const writers = roster.map((p) => ({ value: p.person_id, label: p.name })).sort((a, b) => a.label.localeCompare(b.label));
-  // A writer already on the RFP shows, even one the roster no longer lists.
+  const writers = writersIn(roster).map((p) => ({ value: p.person_id, label: p.name }));
+  // A writer already on the RFP shows, even one the list leaves out.
   for (const id of values.proposal_writer_ids) if (!writers.some((w) => w.value === id)) writers.unshift({ value: id, label: id });
 
   return (
