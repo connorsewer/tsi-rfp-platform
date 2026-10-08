@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Check, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CornerDownRight, X } from "lucide-react";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -190,13 +190,17 @@ export function TourCard() {
           isn't live, so its buttons and the task line changing don't re-read it. Empty until placed, so
           the first step is announced as it appears. */}
       <p role="status" aria-atomic className="sr-only">
-        {placed ? `${ch.title}, ${tour.step + 1} of ${ch.steps.length}. ${step.title}. ${step.body}` : ""}
+        {placed ? `${ch.title}, ${tour.step + 1} of ${ch.steps.length}. ${step.title}. ${step.body}${step.next ? ` To move on: ${step.next}.` : ""}` : ""}
       </p>
       <aside
         ref={cardRef}
         aria-label="Tour"
         style={pos ? { top: pos.top, left: pos.left } : { visibility: "hidden", top: 0, left: 0 }}
-        className="fixed z-40 flex w-[340px] max-w-[calc(100vw-2rem)] flex-col gap-2 rounded-lg border border-border bg-popover p-4 text-popover-foreground shadow-overlay transition-[top,left] duration-(--dur-3) ease-(--ease-out-ui) max-sm:gap-1.5 max-sm:p-3"
+        className={cn(
+          "fixed z-40 flex w-[340px] max-w-[calc(100vw-2rem)] flex-col gap-2 rounded-lg border border-border bg-popover p-4 text-popover-foreground shadow-overlay transition-[top,left] duration-(--dur-3) ease-(--ease-out-ui) max-sm:gap-1.5 max-sm:p-3",
+          // D-173: the card settles in once it has a place; later steps glide there instead.
+          placed && "animate-in fade-in-0 zoom-in-[0.97] motion-reduce:zoom-in-100",
+        )}
       >
         <div className="flex items-center justify-between gap-2">
           <span className="min-w-0 truncate text-meta text-muted-foreground tabular-nums">
@@ -206,8 +210,18 @@ export function TourCard() {
             <X aria-hidden className="size-3.5" />
           </button>
         </div>
-        <h2 className="text-body font-semibold">{step.title}</h2>
+        <h2 key={`t${value}`} className="text-body font-semibold animate-in fade-in-0 duration-(--dur-2)">{step.title}</h2>
         <p className="text-table text-pretty text-muted-foreground">{step.body}</p>
+        {/* D-173: what moves the work on from here, in the button's own words. */}
+        {step.next && (
+          <p className="flex items-start gap-1.5 text-table">
+            <CornerDownRight aria-hidden className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
+            <span>
+              <span className="text-muted-foreground">To move on: </span>
+              {step.next}
+            </span>
+          </p>
+        )}
         {task && (
           <p role="status" className="flex items-center gap-2 rounded-sm bg-surface-subtle px-2 py-1.5 text-table">
             <span

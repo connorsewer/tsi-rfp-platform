@@ -24,7 +24,7 @@ export function gettingStarted(db: Db, who: { actorId: string; role: Role }, sta
   const practised = !!db.get(sql`select 1 from practice_rfps where actor_id = ${who.actorId} limit 1`);
   const practice = opts.practiceHref ?? `${TOUR_START}&chapter=practice`;
   const items: ChecklistItem[] = [
-    { key: "tour", label: "Take the two-minute tour", done: state.chaptersDone.includes("flow"), href: `${TOUR_START}&chapter=flow` },
+    { key: "tour", label: "Take the two-minute tour", done: state.chaptersDone.includes("basics") || state.chaptersDone.includes("flow"), href: `${TOUR_START}&chapter=basics` },
     { key: "practice", label: "Practice on a sample RFP", done: practised, href: practice },
     { key: "act", label: "Clear an item on Today", done: acted, href: "/today" },
     { key: "approve", label: "Approve an answer", done: did(["response_item.approved"]), href: practised ? practice : "/today" },

@@ -1,12 +1,13 @@
 "use client";
 
-import { ArrowRight, Compass, FlaskConical, X } from "lucide-react";
+import { ArrowRight, BookOpenText, Compass, FlaskConical, X } from "lucide-react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
 import { forgetTourAction, startPracticeAction, welcomedAction } from "@/app/onboarding-actions";
 import { Spinner } from "@/components/ui/spinner";
 import { TOUR_SEEN_KEY } from "@/components/shell/tour-card";
+import { withGuide } from "@/lib/tour/guide";
 
 export interface WelcomeChapter {
   key: string;
@@ -45,7 +46,9 @@ export function Welcome({
 }) {
   const [closed, setClosed] = useState(false);
   // A chapter just started from here: the tour card has the screen.
-  const touring = useSearchParams().has("tour");
+  const params = useSearchParams();
+  const pathname = usePathname();
+  const touring = params.has("tour");
   const close = () => {
     setClosed(true);
     void welcomedAction();
@@ -91,6 +94,14 @@ export function Welcome({
             <PracticeRow href={practice.href} minutes={practice.minutes} />
           </li>
         )}
+        <li>
+          {/* D-173: the whole process on one screen, with every other tour. The welcome stays until it's closed. */}
+          <Link href={withGuide(pathname, params.toString(), true)} scroll={false} className="-mx-2 flex items-center gap-2.5 rounded-sm px-2 py-1.5 text-table outline-none hover:bg-surface-hover focus-visible:focus-ring">
+            <BookOpenText aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+            <span className="min-w-0 flex-1">How the app works</span>
+            <span className="shrink-0 text-meta text-muted-foreground">Every stage and tour</span>
+          </Link>
+        </li>
         {extra && (
           <li>
             <Link href={extra.href} onClick={close} className="-mx-2 flex items-center gap-2.5 rounded-sm px-2 py-1.5 text-table outline-none hover:bg-surface-hover focus-visible:focus-ring">

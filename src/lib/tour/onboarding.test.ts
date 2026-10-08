@@ -18,9 +18,9 @@ describe("getting started, per person", () => {
     const d = db();
     markTourEnded(d, "a", "flow.3.abc", true);
     expect(onboardingFor(d, "a")).toMatchObject({ tourAt: "flow.3.abc", chaptersDone: [] });
-    markTourEnded(d, "a", "flow.8.abc", true);
+    markTourEnded(d, "a", "flow.12.abc", true);
     expect(onboardingFor(d, "a")).toMatchObject({ tourAt: null, chaptersDone: ["flow"] });
-    markTourEnded(d, "a", "flow.8.abc", true);
+    markTourEnded(d, "a", "flow.12.abc", true);
     expect(onboardingFor(d, "a").chaptersDone).toEqual(["flow"]);
   });
 
