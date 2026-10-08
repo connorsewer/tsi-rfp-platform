@@ -59,6 +59,7 @@ import { stalledTasks } from "@/lib/shell/background-health";
 import { pursued } from "@/lib/rfp/pursued";
 import { ROUTE_ANSWER_LABEL, ROUTE_ANSWER_SAYS, routeStatus } from "@/lib/intake/route-link";
 import { firstName } from "@/lib/text/first-name";
+import { outlineSections, sectionName, sectionStates } from "@/lib/write/sections";
 
 /**
  * WO-UI-06. Every act waiting for a person, derived from current rows on each
@@ -68,8 +69,8 @@ import { firstName } from "@/lib/text/first-name";
  */
 
 export const ACT_KINDS = [
-  "assign_owner", "confirm_fields", "decide_gates", "record_decision", "assign_tier", "approve_plan", "review_answers",
-  "draft_assigned", "recheck_override", "approve_dispatch", "attest_package", "stage_checks", "addendum_review", "send_buyer_questions", "classify_intake", "routed_intake", "start_final_qa",
+  "assign_owner", "confirm_fields", "decide_gates", "record_decision", "assign_tier", "approve_plan", "review_section", "review_answers",
+  "section_returned", "draft_assigned", "recheck_override", "approve_dispatch", "attest_package", "stage_checks", "addendum_review", "send_buyer_questions", "classify_intake", "routed_intake", "start_final_qa",
   "sign_off_final_qa", "authorize_submission", "record_receipt", "confirm_sent", "library_review", "recheck_library", "source_changed", "expert_verdicts", "renew_documents", "directory_gaps", "check_freshness", "waiting_sme", "waiting_buyer",
   "agent_request", "crm_match", "crm_create", "background_stalled",
 ] as const;
@@ -501,7 +502,61 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
     // review_answers and recheck_override read the latest version per requirement.
     const versions = db.select().from(response_items).where(eq(response_items.rfp_id, rfp.rfp_id)).orderBy(asc(response_items.version)).all();
     const latestAnswer = new Map(versions.map((v) => [v.requirement_id, v] as const));
-    const inReview = [...latestAnswer.values()].filter((v) => v.status === "drafted" || v.status === "needs_domain_review" || v.status === "owner_review");
+    const waitingApproval = (v: (typeof versions)[number] | undefined): v is (typeof versions)[number] =>
+      !!v && (v.status === "drafted" || v.status === "needs_domain_review" || v.status === "owner_review");
+
+    // Writer view W1: a section marked ready is one review, read in document order from its first answer.
+    const states = sectionStates(db, rfp.rfp_id);
+    const outline = states.size ? outlineSections(db, rfp.rfp_id) : [];
+    const inReadySection = new Set<string>();
+    for (const section of outline) {
+      const state = states.get(section.section_id);
+      if (!state) continue;
+      const name = sectionName(section);
+      const title = section.label ? `${section.label} ${section.title}` : section.title;
+      if (state.state === "ready") {
+        for (const id of section.question_ids) inReadySection.add(id);
+        const waiting = section.question_ids.map((id) => latestAnswer.get(id)).filter(waitingApproval);
+        if (!waiting.length) continue;
+        const totals = countVerdicts(waiting.flatMap((v) => v.governance_flags));
+        const by = firstName(actorName(state.by, roster));
+        drafts.push({
+          ...base,
+          id: `review_section:${rfp.rfp_id}:${section.section_id}`,
+          kind: "review_section",
+          title: `Review ${title}`,
+          objectLabel: `${short} · ${count(waiting.length, "answer")}, marked ready by ${by}`,
+          dueAt: blockerDue,
+          dueLabel: null,
+          evidenceSummary: `${by} marked ${name} ready for review. ${count(waiting.length, "answer")} ${waiting.length === 1 ? "waits" : "wait"} for approval, from the first in document order.`,
+          href: `${root}/review/approve?requirement=${encodeURIComponent(waiting[0].requirement_id)}`,
+          stage: "Review › To approve",
+          formKind: "link",
+          counts: { blocked: totals.blocked, contradicts: totals.contradicts, unverified: totals.unverified },
+          priority: "milestone_delay",
+        });
+      } else if (state.marked_by && state.by !== state.marked_by) {
+        // Reopened by someone else: it came back to the writer who marked it, until they mark it ready again.
+        const by = firstName(actorName(state.by, roster));
+        drafts.push({
+          ...base,
+          id: `section_returned:${rfp.rfp_id}:${section.section_id}`,
+          kind: "section_returned",
+          title: `${by} reopened ${title}`,
+          objectLabel: `${short} · ${state.reason ?? "no reason given"}`,
+          dueAt: blockerDue,
+          dueLabel: null,
+          evidenceSummary: `${by} sent ${name} back${state.reason ? `: “${state.reason}”` : ""}. Mark it ready again when it's done.`,
+          href: `${root}/drafting/document#section-${section.section_id}`,
+          stage: "Draft › Document",
+          formKind: "link",
+          priority: "milestone_delay",
+          mine: isMe(state.marked_by),
+        });
+      }
+    }
+
+    const inReview = [...latestAnswer.values()].filter((v) => waitingApproval(v) && !inReadySection.has(v.requirement_id));
     if (inReview.length > 0) {
       const flagged = inReview.filter((v) => v.governance_flags.some((f) => f.verdict !== "green")).length;
       // An edit leaves a version with no flags and no checks: it is not clean until Run checks reads it (D-050).
@@ -552,9 +607,9 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
           objectLabel: `${short} · ${shown}`,
           dueAt: draftMilestone?.planned_at ?? null,
           dueLabel: null,
-          evidenceSummary: `You own ${count(mine.length, "question")} on ${short} with no draft yet: ${shown}. Draft › Answers shows them under Needs me.`,
-          href: `${root}/drafting?filter=mine`,
-          stage: "Draft › Answers",
+          evidenceSummary: `You own ${count(mine.length, "question")} on ${short} with no draft yet: ${shown}. The Document opens at the first.`,
+          href: `${root}/drafting/document#q-${mine[0].id}`,
+          stage: "Draft › Document",
           formKind: "link",
           priority: "milestone_delay",
           running: jobFor(rfp.rfp_id, "drafting"),
@@ -1419,6 +1474,8 @@ const DONE_TITLES: Partial<Record<string, string>> = {
   "response_item.edited": "Edited an answer",
   "response_item.approved": "Approved an answer",
   "response_item.sent_back": "Sent an answer back",
+  "section.marked_ready": "Marked a section ready",
+  "section.reopened": "Reopened a section",
   "sme_question.dispatch_approved": "Approved an expert question for dispatch",
   "intake_event.reviewed": "Reviewed an intake item",
   "intake_event.converted": "Converted an intake item to an RFP",

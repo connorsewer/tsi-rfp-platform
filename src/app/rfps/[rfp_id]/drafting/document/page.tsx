@@ -18,7 +18,8 @@ export const dynamic = "force-dynamic";
 /**
  * Draft › Document. The proposal as one page in the order the buyer reads it: each answer
  * under its heading, in the reading face, with what to know about its words in the margin.
- * Writing it happens on Answers; this is where a writer reads flow, repetition and voice.
+ * Writing it happens on Answers; this is where a writer reads flow, repetition and voice, and
+ * hands a section to review ("Mark 3.3 ready").
  */
 export default async function DocumentPage({ params }: PageProps<"/rfps/[rfp_id]/drafting/document">) {
   await showViewerTimes();
@@ -31,7 +32,7 @@ export default async function DocumentPage({ params }: PageProps<"/rfps/[rfp_id]
   const template = TEMPLATES[proposalSettings(db, rfp_id).settings.template];
   return (
     <div className={poppins.variable}>
-      <DocumentView rfpId={rfp_id} sections={sections} template={template.brand} />
+      <DocumentView rfpId={rfp_id} sections={sections} template={template.brand} canWrite={signed.role !== "viewer"} />
     </div>
   );
 }

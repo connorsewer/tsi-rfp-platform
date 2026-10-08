@@ -1,0 +1,157 @@
+import { and, asc, eq, inArray } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import { recordEvent } from "@/lib/domain/events";
+import { response_items, workflow_events } from "@/lib/domain/schema";
+import { headingPaths, inDocumentOrder, isHeading } from "@/lib/extract/outline";
+import { labelFixer } from "@/lib/rfp/source-label";
+import { sectionName } from "./section-name";
+
+export { sectionName };
+
+/**
+ * Writer view W1 (Connor, 8 Oct): the hand-off is a section. A writer marks a top heading and
+ * everything under it ready ("Mark 3.3 ready"), and Nikki reviews it once. Readiness is the
+ * record's own: the latest `section.marked_ready` or `section.reopened` on the heading decides
+ * it, and no answer's status changes. The event carries the answer versions it was marked on.
+ */
+
+export interface OutlineSection {
+  /** The top heading's row. Questions before any heading have no section to mark. */
+  section_id: string;
+  /** The heading's number as the RFP prints it ("3.3"), when it has one. */
+  label: string | null;
+  title: string;
+  question_ids: string[];
+}
+
+export interface SectionState {
+  section_id: string;
+  state: "ready" | "reopened";
+  /** Who took the latest act on it, and when. */
+  by: string;
+  at: string;
+  /** Why it was reopened, when someone said. */
+  reason: string | null;
+  /** Who last marked it ready: on a reopened section, the writer it went back to. */
+  marked_by: string | null;
+  /** While ready: requirement_id → the version it was marked on. */
+  versions: Record<string, number>;
+}
+
+export type SectionResult = { ok: true; message: string } | { ok: false; message: string };
+
+/** Each top heading with the questions under it, in document order. Questions under no heading are left out. */
+export function outlineSections(db: Db, rfp_id: string): OutlineSection[] {
+  const rows = inDocumentOrder(db, rfp_id).filter((r) => isHeading(r) || r.kind === "question");
+  const paths = headingPaths(rows);
+  const fix = labelFixer(db, rfp_id);
+  const sections = new Map<string, OutlineSection>();
+  for (const q of rows) {
+    if (isHeading(q)) continue;
+    const top = paths.get(q.requirement_id)?.[0];
+    if (!top) continue;
+    let s = sections.get(top.requirement_id);
+    if (!s) sections.set(top.requirement_id, (s = { section_id: top.requirement_id, label: fix(top.source_label), title: top.requirement_text, question_ids: [] }));
+    s.question_ids.push(q.requirement_id);
+  }
+  return [...sections.values()];
+}
+
+
+/** Where each marked section stands: its latest `section.*` event, by heading. A section never marked has none. */
+export function sectionStates(db: Db, rfp_id: string): Map<string, SectionState> {
+  const events = db
+    .select()
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, rfp_id), inArray(workflow_events.event_type, ["section.marked_ready", "section.reopened"])))
+    .orderBy(asc(workflow_events.sequence))
+    .all();
+  const states = new Map<string, SectionState>();
+  for (const e of events) {
+    if (!e.related_object_id) continue;
+    const marked = e.event_type === "section.marked_ready";
+    const before = states.get(e.related_object_id);
+    states.set(e.related_object_id, {
+      section_id: e.related_object_id,
+      state: marked ? "ready" : "reopened",
+      by: e.actor_id,
+      at: e.event_at,
+      reason: e.reason,
+      marked_by: marked ? e.actor_id : (before?.marked_by ?? null),
+      versions: marked ? ((e.metadata.versions as Record<string, number>) ?? {}) : {},
+    });
+  }
+  return states;
+}
+
+/** The sections marked ready and not reopened since, by heading. */
+export function readySections(db: Db, rfp_id: string): Map<string, SectionState> {
+  return new Map([...sectionStates(db, rfp_id)].filter(([, s]) => s.state === "ready"));
+}
+
+function latestVersions(db: Db, rfp_id: string, question_ids: string[]) {
+  const latest = new Map<string, typeof response_items.$inferSelect>();
+  if (!question_ids.length) return latest;
+  for (const d of db.select().from(response_items).where(and(eq(response_items.rfp_id, rfp_id), inArray(response_items.requirement_id, question_ids))).all()) {
+    if ((latest.get(d.requirement_id)?.version ?? 0) < d.version) latest.set(d.requirement_id, d);
+  }
+  return latest;
+}
+
+type Answer = typeof response_items.$inferSelect;
+const drafted = (d: Answer | undefined): d is Answer => !!d && d.status !== "not_started" && d.response_text.trim() !== "";
+
+/** The writer hands a section to review. It needs at least one drafted answer; the rest can still be open. */
+export function markSectionReady(db: Db, input: { rfp_id: string; section_id: string; actor_id: string; via?: "ask" }): SectionResult {
+  const section = outlineSections(db, input.rfp_id).find((s) => s.section_id === input.section_id);
+  if (!section) return { ok: false, message: "That section isn't in this RFP's outline any more." };
+  const name = sectionName(section);
+  if (readySections(db, input.rfp_id).has(section.section_id)) return { ok: false, message: `${name.charAt(0).toUpperCase()}${name.slice(1)} is already marked ready.` };
+  const latest = latestVersions(db, input.rfp_id, section.question_ids);
+  const answers = section.question_ids.map((id) => latest.get(id)).filter(drafted);
+  if (!answers.length) return { ok: false, message: `Nothing in ${name} is drafted yet, so there is nothing to review.` };
+  recordEvent(db, {
+    correlation_id: `section-${section.section_id}`,
+    rfp_id: input.rfp_id,
+    event_type: "section.marked_ready",
+    actor_type: "user",
+    actor_id: input.actor_id,
+    previous_state: "open",
+    new_state: "ready",
+    related_object_type: "section",
+    related_object_id: section.section_id,
+    via: input.via,
+    metadata: {
+      label: section.label,
+      title: section.title,
+      versions: Object.fromEntries(answers.map((d) => [d.requirement_id, d.version])),
+      response_item_ids: answers.map((d) => d.response_item_id),
+      drafted: answers.length,
+      total: section.question_ids.length,
+    },
+  });
+  const open = section.question_ids.length - answers.length;
+  return { ok: true, message: `Marked ${name} ready for review${open ? `, with ${open} still to draft` : ""}.` };
+}
+
+/** Back to the writer: the section is open again, until someone marks it ready. */
+export function reopenSection(db: Db, input: { rfp_id: string; section_id: string; actor_id: string; reason?: string; via?: "ask" }): SectionResult {
+  const section = outlineSections(db, input.rfp_id).find((s) => s.section_id === input.section_id);
+  const name = section ? sectionName(section) : "this section";
+  if (!readySections(db, input.rfp_id).has(input.section_id)) return { ok: false, message: `${name.charAt(0).toUpperCase()}${name.slice(1)} isn't marked ready.` };
+  recordEvent(db, {
+    correlation_id: `section-${input.section_id}`,
+    rfp_id: input.rfp_id,
+    event_type: "section.reopened",
+    actor_type: "user",
+    actor_id: input.actor_id,
+    previous_state: "ready",
+    new_state: "open",
+    reason: input.reason?.trim() || null,
+    related_object_type: "section",
+    related_object_id: input.section_id,
+    via: input.via,
+    metadata: { label: section?.label ?? null, title: section?.title ?? null },
+  });
+  return { ok: true, message: `Reopened ${name}.` };
+}

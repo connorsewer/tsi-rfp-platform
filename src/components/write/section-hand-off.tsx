@@ -1,0 +1,90 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useId, useState, useTransition } from "react";
+import { toast } from "sonner";
+import { markSectionReadyAction, reopenSectionAction } from "@/app/rfps/[rfp_id]/drafting/document/actions";
+import { useHeld, useUndo } from "@/components/shell/undo";
+import { Button } from "@/components/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Textarea } from "@/components/ui/textarea";
+import { count } from "@/lib/format/count";
+import type { DocumentSection } from "@/lib/write/document";
+import { sectionName } from "@/lib/write/section-name";
+
+/**
+ * Writer view W1: the section's hand-off, beside its heading. "Mark 3.3 ready" is held for Undo
+ * like Approve (D-100): the section reads as ready at once and is written after six seconds.
+ * Reopen takes an optional reason, which the writer reads on Today.
+ */
+export function SectionHandOff({ rfpId, section, canWrite }: { rfpId: string; section: DocumentSection; canWrite: boolean }) {
+  const { hold } = useUndo();
+  const id = section.requirement_id!;
+  const key = `section:${id}`;
+  const held = useHeld(key);
+  const name = sectionName(section);
+  const review = section.review;
+  const ready = held || review?.state === "ready";
+
+  const mark = () =>
+    hold({
+      key,
+      message: `Marked ${name} ready for review`,
+      back: `${window.location.pathname}${window.location.search}#section-${id}`,
+      commit: () => markSectionReadyAction(rfpId, id),
+    });
+
+  return (
+    <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1 text-meta">
+      {ready ? (
+        <>
+          <span className="text-secondary-text">
+            {held || !review ? "Ready for review" : `Ready for review · marked by ${review.by_name}`}
+            {!held && review?.edited ? ` · ${count(review.edited, "answer")} edited since` : ""}
+          </span>
+          {canWrite && !held && <Reopen rfpId={rfpId} sectionId={id} name={name} />}
+        </>
+      ) : (
+        canWrite &&
+        section.drafted > 0 && (
+          <Button variant="outline" size="sm" onClick={mark}>
+            {section.label ? `Mark ${name} ready` : "Mark ready"}
+          </Button>
+        )
+      )}
+    </div>
+  );
+}
+
+function Reopen({ rfpId, sectionId, name }: { rfpId: string; sectionId: string; name: string }) {
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState("");
+  const [pending, start] = useTransition();
+  const router = useRouter();
+  const ids = useId();
+  const submit = () =>
+    start(async () => {
+      const r = await reopenSectionAction(rfpId, sectionId, reason);
+      toast(r.message);
+      if (!r.ok) return;
+      setOpen(false);
+      setReason("");
+      router.refresh();
+    });
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger render={<Button variant="link" size="xs" className="px-0" />}>Reopen</PopoverTrigger>
+      <PopoverContent align="end">
+        <label htmlFor={`${ids}-reason`} className="text-secondary-text">
+          What should change in {name}? The writer reads this on Today.
+        </label>
+        <Textarea id={`${ids}-reason`} rows={2} value={reason} onChange={(e) => setReason(e.target.value)} className="min-h-14" />
+        <div className="flex justify-end">
+          <Button size="sm" onClick={submit} disabled={pending}>
+            Reopen {name}
+          </Button>
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+}

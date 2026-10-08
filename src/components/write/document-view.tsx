@@ -5,6 +5,7 @@ import { useQueryState } from "nuqs";
 import { useEffect, useState } from "react";
 import { Segmented } from "@/components/tsi/sub-nav";
 import { AnswerBody, itemRef } from "@/components/write/answer-body";
+import { SectionHandOff } from "@/components/write/section-hand-off";
 import { cn } from "@/lib/utils";
 import { citedIds, stripMarkers } from "@/lib/write/citations";
 import type { DocumentAnswer, DocumentNote, DocumentSection, NoteTone } from "@/lib/write/document";
@@ -33,7 +34,7 @@ const answerAnchor = (requirementId: string) => `q-${requirementId}`;
  * or notes, so the writer sees what the buyer will. While the evidence panel is open the
  * notes fold into a dot beside the answer; the dot opens the answer's sources.
  */
-export function DocumentView({ rfpId, sections, template }: { rfpId: string; sections: DocumentSection[]; template: string }) {
+export function DocumentView({ rfpId, sections, template, canWrite }: { rfpId: string; sections: DocumentSection[]; template: string; canWrite: boolean }) {
   const [mode, setMode] = useState<Mode>("writing");
   const [ev, setEv] = useQueryState("ev");
   const folded = !!ev;
@@ -84,9 +85,7 @@ export function DocumentView({ rfpId, sections, template }: { rfpId: string; sec
                   <a href={`#${anchor(s)}`} className="flex items-baseline gap-2 rounded-xs px-2 py-1 text-table hover:bg-surface-hover focus-visible:focus-ring">
                     <span className={cn("size-1.5 shrink-0 translate-y-[-1px] rounded-full", s.mine ? "bg-activity" : "bg-transparent")} aria-hidden />
                     <span className="min-w-0 flex-1 truncate">{s.title ?? "Opening questions"}</span>
-                    <span className="text-meta text-tertiary tabular-nums">
-                      {s.drafted}/{s.total}
-                    </span>
+                    <span className="text-meta text-tertiary tabular-nums">{s.review?.state === "ready" ? "Ready" : `${s.drafted}/${s.total}`}</span>
                   </a>
                 </li>
               ))}
@@ -98,7 +97,17 @@ export function DocumentView({ rfpId, sections, template }: { rfpId: string; sec
         <article className={cn("mx-auto w-full min-w-0 rounded-md border border-border py-10", print ? "paper max-w-[51rem] px-6 shadow-raised @3xl:px-18" : "max-w-[72rem] bg-surface px-6 @2xl:px-12")}>
           {sections.map((s) => (
             <section key={anchor(s)} id={anchor(s)} aria-label={s.title ?? "Opening questions"} className="scroll-mt-4 [&+&]:mt-10">
-              {s.title && <h2 className={cn(print ? "text-title-sm font-black text-[color:var(--paper-ink)]" : "font-reading text-figure font-semibold")}>{s.title}</h2>}
+              {s.title && (
+                <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+                  <h2 className={cn("min-w-0 text-pretty", print ? "text-title-sm font-black text-[color:var(--paper-ink)]" : "font-reading text-figure font-semibold")}>{s.title}</h2>
+                  {!print && s.requirement_id && <SectionHandOff rfpId={rfpId} section={s} canWrite={canWrite} />}
+                </div>
+              )}
+              {!print && s.review?.returned && (
+                <p className="mt-2 max-w-[68ch] border-l-2 border-activity pl-3 text-table text-pretty text-secondary-text">
+                  {s.review.by_name} reopened this{s.review.reason ? `: “${s.review.reason}”` : "."} Mark it ready again when it&rsquo;s done.
+                </p>
+              )}
               <div className="mt-4 flex flex-col gap-6">
                 {s.blocks.map((b) =>
                   b.kind === "heading" ? (

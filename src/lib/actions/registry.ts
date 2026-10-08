@@ -1,5 +1,6 @@
 import { PLAN_ACTIONS } from "@/lib/decide/plan-actions";
 import { SUBMISSION_ACTIONS } from "@/lib/export/submission-actions";
+import { SECTION_ACTIONS } from "@/lib/write/section-actions";
 import type { GateSet } from "@/lib/shell/action-scan";
 import type { ActionDef } from "./define";
 
@@ -12,6 +13,7 @@ import type { ActionDef } from "./define";
 export const REGISTRY = {
   ...PLAN_ACTIONS,
   ...SUBMISSION_ACTIONS,
+  ...SECTION_ACTIONS,
 };
 
 export type Registry = typeof REGISTRY;
