@@ -3,7 +3,7 @@ import { eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, requirements, response_items } from "@/lib/domain/schema";
 import { actorName } from "@/lib/shell/people";
-import { batch, type ProposedChange } from "@/lib/changes/proposed";
+import { batch, type ProposedChange, type TextChange } from "@/lib/changes/proposed";
 import { documentImport } from "./upload";
 import { changeOrder, displayMarkers, numberedMarkers } from "./word-tags";
 
@@ -32,7 +32,7 @@ export interface ChangeRow {
 }
 
 /** A batch of proposed changes, ready to read: word-level diffs from the base version to the proposal. */
-export function changeRows(db: Db, changes: ProposedChange[]): ChangeRow[] {
+export function changeRows(db: Db, changes: TextChange[]): ChangeRow[] {
   const reqIds = changes.filter((c) => c.target_type === "response_item").map((c) => c.target_id);
   const itemIds = changes.filter((c) => c.target_type === "content_item").map((c) => c.target_id);
   const reqs = new Map((reqIds.length ? db.select().from(requirements).where(inArray(requirements.requirement_id, reqIds)).all() : []).map((r) => [r.requirement_id, r]));

@@ -58,7 +58,7 @@ src/lib/
   radar/         opportunity radar: the fit read at triage (past bids like this, library share), deterministic
   portals/       the portal watch: public buyer portals read each morning into Intake, each notice with why it came in (D-143)
   freshness/     the staleness checks behind Today's "look again" acts
-  actions/       every act defined once (`defineAction`): principal, role, closed check, registry. A button exports `serverAction("name", …)`; a new server action without a definition fails the parity guard (WO-ask)
+  actions/       every act defined once (`defineAction`): principal, role, closed check, registry. A button exports `serverAction("name", …)`; a new server action without a definition fails the parity guard (WO-ask). Ask's cards (`cards.ts`: `mintCard`, and `press`, the one way a card runs) and one write per tool call (`calls.ts`)
   agent/         MCP tools (hosted /api/mcp and stdio), agent keys, work, propose and request lanes, caps, routines
   activity/      words and views for the record (event labels, families, the activity page, an AI run's trace)
   evidence/      what the evidence panel loads for a citation or an event

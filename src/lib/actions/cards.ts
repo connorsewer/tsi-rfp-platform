@@ -1,0 +1,214 @@
+import { randomUUID } from "node:crypto";
+import { and, eq } from "drizzle-orm";
+import type { z } from "zod";
+import { decideProposed } from "@/lib/changes/proposed";
+import { chargeTo } from "@/lib/domain/charge";
+import type { Db } from "@/lib/domain/db";
+import { proposed_changes } from "@/lib/domain/schema";
+import { sha256Hex } from "@/lib/text/hash";
+import { once } from "./calls";
+import { checkAction, refreshOf, runAction, type ActionDef, type Who } from "./define";
+import { appendEvent } from "./events";
+import type { Principal } from "./principal";
+import { isActionRefusal, refuse, type ActionRefusal } from "./refusal";
+import { REGISTRY } from "./registry";
+
+/**
+ * WO-ask step 0b (H1, H2). A card is an act waiting for a person's press: a typed change, kept in
+ * `proposed_changes` beside the text changes, with the input it will run, the preview it showed,
+ * the versions that preview read, and a seal. The server makes every card (`mintCard`); the model
+ * only asks for one, so it never draws a button. Every press goes through `press`, which draws the
+ * preview again, refuses a version that moved, applies the person's edits, and runs the act for
+ * the person pressing through `runAction`. The AI SDK's toolApproval is not used: its signature
+ * breaks on an edit and it has no staleness check.
+ *
+ * In this step only `show` acts get cards. A `confirm` card is the always-human form (AGENTS.md
+ * rule 12, DESIGN.md:326), with its rationale and unpreselected choice, and arrives with it in step 3.
+ */
+
+export type Card = typeof proposed_changes.$inferSelect & { action: string };
+export type Minted = { ok: true; card_id: string; says: string };
+export type Pressed = { ok: true; message: string; refresh: string[]; result?: unknown; version?: number | null; target?: { target_type: string; target_id: string } };
+export type PressInput = { card_id: string; decision: "accepted" | "rejected"; edits?: Record<string, unknown> };
+
+/** JSON with its keys in order, so the same card always seals the same way after a trip through the database. */
+function canonical(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
+  if (value && typeof value === "object")
+    return `{${Object.keys(value)
+      .filter((k) => (value as Record<string, unknown>)[k] !== undefined)
+      .sort()
+      .map((k) => `${JSON.stringify(k)}:${canonical((value as Record<string, unknown>)[k])}`)
+      .join(",")}}`;
+  return JSON.stringify(value ?? null);
+}
+
+type Sealed = Pick<Card, "proposed_change_id" | "action" | "action_input" | "preview" | "versions_read" | "created_by" | "batch_id" | "rfp_id">;
+const sealOf = (c: Sealed) => sha256Hex(canonical([c.proposed_change_id, c.action, c.action_input, c.preview, c.versions_read, c.created_by, c.batch_id, c.rfp_id]));
+
+const sameVersions = (a: Record<string, number | string> | null, b: Record<string, number | string>) => canonical(a ?? {}) === canonical(b);
+
+/**
+ * Makes a card for a `show` act: the input is checked as a run would check it (who, the closed
+ * RFP), the preview drawn, and the card stored on the turn (its batch is the principal's
+ * correlation id) with one `proposed_change.proposed` event. The same tool call sent again gets
+ * the same card.
+ */
+export async function mintCard<S extends z.ZodType>(
+  db: Db,
+  def: ActionDef<S, unknown>,
+  principal: Principal,
+  raw: unknown,
+  opts: { idempotency_key?: string; reason?: string } = {},
+): Promise<Minted | ActionRefusal> {
+  if (def.class !== "show") throw new Error(`${def.name} is a ${def.class} act; only a show act gets a card${def.class === "confirm" ? " until the always-human form arrives (WO-ask step 3)" : ""}.`);
+  if (!def.preview) throw new Error(`${def.name} has no preview, so it can't be put on a card.`);
+  const preview = def.preview;
+
+  const mint = async (): Promise<Minted | ActionRefusal> => {
+    const checked = checkAction(def, principal, raw, db);
+    if (!checked.ok) return checked;
+    const input = checked.input as Record<string, unknown>;
+    const drawn = preview(checked.input, { db, principal });
+    const card: Sealed = {
+      proposed_change_id: randomUUID(),
+      action: def.name,
+      action_input: input,
+      preview: { says: drawn.says, shows: drawn.shows ?? null },
+      versions_read: drawn.versions,
+      created_by: principal.actor_id,
+      batch_id: principal.correlation_id,
+      rfp_id: def.rfp?.(checked.input) ?? null,
+    };
+    db.transaction((tx) => {
+      tx.insert(proposed_changes)
+        .values({
+          ...card,
+          source: "chat",
+          target_type: "action",
+          target_id: def.name,
+          base_version: 0,
+          base_text: "",
+          current_version: 0,
+          proposed_text: drawn.says,
+          reason: opts.reason?.trim() || null,
+          seal: sealOf(card),
+        })
+        .run();
+      appendEvent(tx, principal, {
+        rfp_id: card.rfp_id,
+        event_type: "proposed_change.proposed",
+        new_state: "pending",
+        related_object_type: "proposed_change",
+        related_object_id: card.proposed_change_id,
+        metadata: { source: "chat", batch_id: card.batch_id, action: def.name, count: 1 },
+      });
+    });
+    return { ok: true, card_id: card.proposed_change_id, says: drawn.says };
+  };
+  return opts.idempotency_key ? once(db, { key: opts.idempotency_key, action: def.name, principal }, mint) : mint();
+}
+
+const byName = (name: string): ActionDef | undefined => (Object.hasOwn(REGISTRY, name) ? (REGISTRY[name as keyof typeof REGISTRY] as unknown as ActionDef) : undefined);
+
+const stale = (message: string) => refuse("stale_card", message);
+
+/** Which request gate a press on this card needs: its act's `who`, so a super admin's act still asks for the admin password (D-075). */
+export function pressGate(db: Db, card_id: string, lookup: (name: string) => ActionDef | undefined = byName): Who {
+  const action = db.select({ action: proposed_changes.action }).from(proposed_changes).where(eq(proposed_changes.proposed_change_id, card_id)).get()?.action;
+  return (action && lookup(action)?.who) || "writer";
+}
+
+/**
+ * One press on a card, for the person pressing. A text change goes to `decideProposed` against the
+ * version it was proposed on, exactly as one change on the page does. An act is checked in order:
+ * the card is still pending and still sealed as made, the person may run it, the preview drawn
+ * again read the same versions (else `moved_on`), and the edits touch only fields the card offers.
+ * Then it runs through `runAction` on the card's turn, so Undo this turn finds what it wrote. A run
+ * that refuses leaves the card waiting.
+ */
+export async function press(db: Db, principal: Principal, body: PressInput, lookup: (name: string) => ActionDef | undefined = byName): Promise<Pressed | ActionRefusal | { ok: false; message: string }> {
+  const row = db.select().from(proposed_changes).where(eq(proposed_changes.proposed_change_id, body.card_id)).get();
+  if (!row) return stale("That card is gone. Ask again for a fresh one.");
+  if (row.decision !== "pending") return stale(`This card was already ${row.decision}.`);
+  // A press is a person's: an outside agent, a task or a routine never presses a card (D-181).
+  if (principal.via !== "ask" && principal.via !== "button") return refuse("not_allowed", "Only a person can press a card.");
+  if (principal.role !== "writer" && principal.role !== "super_admin") return refuse("not_allowed", "Your role can see this but not change it. Ask a super admin if you need to.");
+  const on = { ...principal, correlation_id: row.batch_id };
+
+  if (row.action === null) {
+    const text = typeof body.edits?.text === "string" ? body.edits.text : undefined;
+    const decided = await chargeTo({ owner: principal.actor_id, via: principal.via }, async () =>
+      decideProposed(db, { change_id: row.proposed_change_id, decision: body.decision, actor_id: principal.actor_id, edited_text: text, seen_version: row.current_version }),
+    );
+    if (!decided.ok) return decided.code ? refuse(decided.code, decided.message) : decided;
+    return { ok: true, message: decided.message, refresh: [row.rfp_id ? `/rfps/${row.rfp_id}` : "/content"], version: decided.version, target: decided.target };
+  }
+
+  const card = row as Card;
+  if (card.seal !== sealOf(card)) return stale("This card changed after it was made, so it can't be pressed. Ask again for a fresh one.");
+  const def = lookup(card.action);
+  if (!def || def.class !== "show") return stale("That act can't be pressed from a card any more. Ask again.");
+  const input = card.action_input ?? {};
+
+  const decide = (decision: "accepted" | "rejected") =>
+    db
+      .update(proposed_changes)
+      .set({ decision, decided_by: principal.actor_id, decided_at: new Date().toISOString() })
+      .where(and(eq(proposed_changes.proposed_change_id, card.proposed_change_id), eq(proposed_changes.decision, "pending")))
+      .run().changes === 1;
+  const record = (decision: "accepted" | "rejected", metadata: Record<string, unknown> = {}) =>
+    appendEvent(db, on, {
+      rfp_id: card.rfp_id,
+      event_type: decision === "accepted" ? "proposed_change.accepted" : "proposed_change.rejected",
+      previous_state: "pending",
+      new_state: decision,
+      related_object_type: "proposed_change",
+      related_object_id: card.proposed_change_id,
+      metadata: { source: card.source, batch_id: card.batch_id, action: card.action, ...metadata },
+    });
+
+  // Leaving a card changes nothing, so it needs no more than a person who can write.
+  if (body.decision === "rejected") {
+    if (!decide("rejected")) return stale("This card was already decided.");
+    record("rejected");
+    return { ok: true, message: "Left as it was.", refresh: refreshOf(def, input as z.output<z.ZodType>) };
+  }
+
+  const checked = checkAction(def, principal, input, db);
+  if (!checked.ok) return checked;
+  const now = def.preview?.(checked.input, { db, principal });
+  if (!now || !sameVersions(card.versions_read, now.versions)) return refuse("moved_on", "Something on this card changed since it was made. Read it again: ask for a fresh card.");
+
+  const edits = body.edits ?? {};
+  const changed = Object.keys(edits).filter((k) => canonical(edits[k]) !== canonical(input[k]));
+  const offered: readonly string[] = def.editable ?? [];
+  const fixed = changed.filter((k) => !offered.includes(k));
+  if (fixed.length) return refuse("invalid_input", `${fixed.join(", ")} can't be changed on this card.`);
+  const edited = { ...input, ...edits };
+
+  if (!decide("accepted")) return stale("This card was already decided.");
+  let result: unknown;
+  try {
+    result = await runAction(def, on, edited, { db });
+  } catch (err) {
+    reopen(db, card.proposed_change_id);
+    throw err;
+  }
+  const failed = isActionRefusal(result) || (result as { ok?: unknown } | null)?.ok === false;
+  if (failed) {
+    reopen(db, card.proposed_change_id);
+    return result as ActionRefusal | { ok: false; message: string };
+  }
+  record("accepted", { edited: changed });
+  const said = (result as { message?: unknown } | null)?.message;
+  return { ok: true, message: typeof said === "string" ? said : "Done.", refresh: refreshOf(def, edited as z.output<z.ZodType>), result };
+}
+
+/** A run that refused or failed leaves the card waiting, for the person to press again or leave. */
+function reopen(db: Db, card_id: string) {
+  db.update(proposed_changes)
+    .set({ decision: "pending", decided_by: null, decided_at: null })
+    .where(and(eq(proposed_changes.proposed_change_id, card_id), eq(proposed_changes.decision, "accepted")))
+    .run();
+}
