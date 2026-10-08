@@ -17,7 +17,7 @@ import { generatePlan } from "@/lib/decide/plan";
 import { readSimilarLosses } from "@/lib/outcomes/loss-judge";
 import { judgeSubjects } from "@/lib/write/subject-judge";
 import { fillDefaultOwners } from "@/lib/write/owners";
-import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { principalForJob } from "@/lib/actions/principal";
 import { coverageSentence, latestCoverage, readCoverage } from "@/lib/library/coverage";
 import { addendaToCheck, readAddendumChanges } from "@/lib/ingest/addendum-impact";
 import { readAddendumRequirements } from "@/lib/ingest/addendum-requirements";
@@ -92,7 +92,7 @@ export function stepJobs(db: Db, rfp_id: string): JobRow[] {
     .sort((a, b) => b.created_at.localeCompare(a.created_at));
 }
 
-type Work = (db: Db, gateway: AiGateway, rfp_id: string, correlation_id: string) => Promise<string>;
+type Work = (db: Db, gateway: AiGateway, rfp_id: string, correlation_id: string, job: JobContext["job"]) => Promise<string>;
 
 const WORK: Record<Exclude<StepKind, "extraction" | "reread">, Work> = {
   inventory: async (db, gateway, rfp_id, correlation_id) => {
@@ -127,9 +127,12 @@ const WORK: Record<Exclude<StepKind, "extraction" | "reread">, Work> = {
     const pulled = r.clamped > 0 ? ` ${count(r.clamped, "date")} past the deadline pulled back to it.` : "";
     return `Plan ready: ${count(r.milestones.length, "milestone")}, ${count(r.tasks.length, "task")}.${pulled}`;
   },
-  owner_fill: async (db, gateway, rfp_id, correlation_id) => {
+  owner_fill: async (db, gateway, rfp_id, correlation_id, job) => {
+    // WO-ask step 0a: the fill acts for the person who started it, read again now, never the demo actor.
+    const who = principalForJob(db, job);
+    if (!who.ok) throw new Error(who.message);
     const judged = await judgeSubjects(db, gateway, rfp_id, correlation_id);
-    const r = fillDefaultOwners(db, { rfp_id, actor_id: DEMO_ACTOR_ID, judged });
+    const r = fillDefaultOwners(db, { rfp_id, actor_id: who.principal.actor_id, judged });
     if (!r.ok) throw new Error(r.error);
     if (r.assigned === 0) return r.no_owner ? `No domain owner on file for the ${count(r.no_owner, "question")} without one.` : "Every question already has an owner.";
     const experts = r.assigned - r.to_writer;
@@ -170,7 +173,7 @@ async function runStep({ db, gateway, job }: JobContext): Promise<void> {
     await runExtraction(db, gateway, rfp_id, job.correlation_id, { job_id: job.job_id });
   } else {
     try {
-      const message = kind === "reread" ? await readAgain(db, gateway, rfp_id, job) : await WORK[kind](db, gateway, rfp_id, job.correlation_id);
+      const message = kind === "reread" ? await readAgain(db, gateway, rfp_id, job) : await WORK[kind](db, gateway, rfp_id, job.correlation_id, job);
       db.update(jobs)
         .set({ status: "succeeded", progress: 1, progress_message: message, result: { message }, finished_at: new Date().toISOString() })
         .where(eq(jobs.job_id, job.job_id))
@@ -197,7 +200,7 @@ async function readAgain(db: Db, gateway: AiGateway, rfp_id: string, job: JobCon
   const say = (progress: number, progress_message: string) =>
     db.update(jobs).set({ progress, progress_message, heartbeat_at: new Date().toISOString() }).where(eq(jobs.job_id, job.job_id)).run();
   say(0, "Reading the files again");
-  await WORK.inventory(db, gateway, rfp_id, job.correlation_id);
+  await WORK.inventory(db, gateway, rfp_id, job.correlation_id, job);
   say(0.25, "Reading the fields again");
   const fields = await extractMetadata(db, gateway, rfp_id, job.correlation_id);
   say(0.5, "Reading the requirements again");
@@ -265,11 +268,11 @@ export const NEXT_STEP: Partial<Record<StepKind | "attested" | "pursued" | "tier
   files_added: "inventory",
 };
 
-/** Starts the step that `after` opens, when it's ready. Returns the step started, if any. */
-export function continueChain(db: Db, gateway: AiGateway, rfp_id: string, after: keyof typeof NEXT_STEP): StepKind | null {
+/** Starts the step that `after` opens, when it's ready, for the person whose act opened it. Returns the step started, if any. */
+export function continueChain(db: Db, gateway: AiGateway, rfp_id: string, after: keyof typeof NEXT_STEP, opts: { actor_id?: string } = {}): StepKind | null {
   const next = NEXT_STEP[after];
   if (!next || !readyToStart(db, rfp_id, next)) return null;
-  return startStep(db, gateway, rfp_id, next, { after }).ok ? next : null;
+  return startStep(db, gateway, rfp_id, next, { after, actor_id: opts.actor_id }).ok ? next : null;
 }
 
 /** A5-08: the step a failure on the status line names, while that failure is still the latest of its kind. */

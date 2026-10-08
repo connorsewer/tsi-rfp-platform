@@ -1,0 +1,107 @@
+import { eq } from "drizzle-orm";
+import { z } from "zod";
+import { getDb, type Db } from "@/lib/domain/db";
+import { rfp_opportunities } from "@/lib/domain/schema";
+import { isClosed } from "@/lib/rfp/lifecycle";
+import type { Principal } from "./principal";
+import { refuse, type ActionRefusal } from "./refusal";
+
+/**
+ * WO-ask step 0a. Every act in the app is defined once, here, and the page's button, Ask and an
+ * outside agent all run that one definition through `runAction`. Callers see `defineAction`,
+ * `runAction` and `serverAction` (`./server`); the gate and the closed check live behind them.
+ */
+
+/** D-181: `do` runs; `show` is a proposal the person accepts; `confirm` is an always-human act on a card the person presses; `line` has no tool. */
+export type ActionClass = "do" | "show" | "confirm" | "line";
+
+/** Whether an act run on the server can be reversed by an appended event. D-100's hold is the button's own, on the device. */
+export type UndoKind = "reversed" | "none";
+
+/** Who may run it: anyone who can write (a writer or super admin), or a super admin alone. */
+export type Who = "writer" | "super_admin";
+
+export interface ActionContext {
+  db: Db;
+  principal: Principal;
+}
+
+export interface ActionDef<S extends z.ZodType = z.ZodType, R = unknown> {
+  /** The registry key, and the tool's name later: letters, digits and underscores. */
+  readonly name: string;
+  /** What the act is called, for cards and the record. */
+  readonly title: string;
+  readonly class: ActionClass;
+  readonly who: Who;
+  /** Only reopen, debrief and outcome work on a closed RFP (D-181). */
+  readonly closedOk?: true;
+  readonly undo: UndoKind;
+  readonly input: S;
+  /** The RFP the act changes, for the closed check. Left out for an act that belongs to no one RFP. */
+  rfp?(input: z.output<S>): string;
+  /** The pages the act changes, refreshed after it runs. Defaults to the RFP's pages. */
+  refresh?(input: z.output<S>): string[];
+  preview?(input: z.output<S>, ctx: ActionContext): unknown;
+  run(input: z.output<S>, ctx: ActionContext): R | Promise<R>;
+}
+
+/** D-181: Reopen, debrief and outcome are the only acts that work on a closed RFP, and each says so with `closedOk`. */
+export const closedOkAllowed = (name: string) => name === "rfp_reopen" || name.startsWith("debrief_") || name.startsWith("outcome_");
+
+export function defineAction<S extends z.ZodType, R>(def: ActionDef<S, R>): ActionDef<S, R> {
+  if (!/^[a-z][a-z0-9_]*$/.test(def.name)) throw new Error(`An action's name is lower case, digits and underscores: "${def.name}".`);
+  if (def.closedOk && !closedOkAllowed(def.name)) throw new Error(`${def.name} can't set closedOk: only reopen, debrief and outcome work on a closed RFP (D-181).`);
+  return Object.freeze(def);
+}
+
+/** The pages an act refreshes when it has run: its own list, or the RFP's pages. */
+export function refreshOf<S extends z.ZodType>(def: ActionDef<S, unknown>, input: z.output<S>): string[] {
+  if (def.refresh) return def.refresh(input);
+  const rfp_id = def.rfp?.(input);
+  return rfp_id ? [`/rfps/${rfp_id}`] : [];
+}
+
+/** A default zod message gains the field it is about, so the caller knows what to fix. A definition's own message stands as written. */
+const withField: z.core.$ZodErrorMap = (iss) => {
+  const path = (iss.path ?? []).map(String).join(".");
+  const fallback = z.config().localeError?.(iss);
+  const message = typeof fallback === "string" ? fallback : fallback?.message;
+  return path && message ? `${path}: ${message}` : undefined;
+};
+
+const ROLE_REFUSAL: Record<Who, string> = {
+  writer: "Your role can see this but not change it. Ask a super admin if you need to.",
+  super_admin: "Only a super admin can make this change.",
+};
+
+const CLOSED_AS: Record<string, string> = { won_closed: "won", lost_closed: "lost", no_pursue_closed: "not pursued", cancelled_closed: "cancelled", withdrawn_closed: "withdrawn" };
+
+/**
+ * Runs one action for a principal, in four steps: the input is parsed, `who` is checked, a closed
+ * RFP is refused unless the definition says `closedOk`, then the act runs. Every refusal has the one
+ * shape (`./refusal`). `ran` is told once the act has run, with the parsed input.
+ */
+export async function runAction<S extends z.ZodType, R>(
+  def: ActionDef<S, R>,
+  principal: Principal,
+  raw: unknown,
+  opts: { db?: Db; ran?: (input: z.output<S>) => void } = {},
+): Promise<R | ActionRefusal> {
+  const parsed = def.input.safeParse(raw, { error: withField });
+  if (!parsed.success) return refuse("invalid_input", parsed.error.issues[0]?.message || "That input doesn't fit this act.");
+  const input = parsed.data;
+
+  const allowed = def.who === "super_admin" ? principal.role === "super_admin" : principal.role === "super_admin" || principal.role === "writer";
+  if (!allowed) return refuse("not_allowed", ROLE_REFUSAL[def.who]);
+
+  const db = opts.db ?? getDb();
+  const rfp_id = def.rfp?.(input);
+  if (rfp_id && !def.closedOk) {
+    const state = db.select({ s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()?.s;
+    if (isClosed(state)) return refuse("rfp_closed", `This RFP is closed (${CLOSED_AS[state!] ?? "closed"}), so nothing on it changes. A super admin can reopen one that was closed by hand.`);
+  }
+
+  const result = await def.run(input, { db, principal });
+  opts.ran?.(input);
+  return result;
+}

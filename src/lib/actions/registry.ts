@@ -1,0 +1,28 @@
+import { PLAN_ACTIONS } from "@/lib/decide/plan-actions";
+import { SUBMISSION_ACTIONS } from "@/lib/export/submission-actions";
+import type { GateSet } from "@/lib/shell/action-scan";
+import type { ActionDef } from "./define";
+
+/**
+ * Every action definition, by name (WO-ask step 0a). Definitions live in `lib/`, beside the code
+ * they run. The registry never imports a `"use server"` file: 45 of the 46 import `next/headers`
+ * or `next/cache`, and some modules they load register job kinds as they load. Which exported
+ * actions serve which definition is read from those files' text (`shell/action-scan.ts`).
+ */
+export const REGISTRY = {
+  ...PLAN_ACTIONS,
+  ...SUBMISSION_ACTIONS,
+};
+
+export type Registry = typeof REGISTRY;
+export type ActionName = keyof Registry;
+
+export const definitions = (): ActionDef[] => Object.values(REGISTRY) as ActionDef[];
+
+const isName = (name: string): name is ActionName => Object.hasOwn(REGISTRY, name);
+
+/** For the gate table: a definition's `who` is the gate its button reaches (`serverAction` checks it on the request). */
+export function definitionGates(name: string): GateSet | undefined {
+  if (!isName(name)) return undefined;
+  return [REGISTRY[name].who === "super_admin" ? "superAdmin" : "writer"];
+}

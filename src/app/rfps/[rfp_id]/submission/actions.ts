@@ -3,10 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
 import * as E from "@/lib/domain/enums";
-import { authorizeSubmission, confirmNoArtifacts, recordOutcome, recordReceipt, resolveOutcomeMismatch, type Result } from "@/lib/export/submission";
+import { confirmNoArtifacts, recordOutcome, resolveOutcomeMismatch, type Result } from "@/lib/export/submission";
 import { signOffFinalQa, startFinalQa, type FinalQaResult } from "@/lib/export/final-qa";
 import { confirmInstruction } from "@/lib/export/compliance-matrix";
 import { acting } from "@/lib/shell/me";
+import { serverAction } from "@/lib/actions/server";
 import { gateway } from "@/lib/ai-gateway/index";
 import { readLossOnRecord } from "@/lib/outcomes/loss-judge";
 import { startResponseRead } from "@/lib/export/response-read";
@@ -67,46 +68,23 @@ export async function submitSignOffFinalQa(rfp_id: string, formData: FormData): 
   return finish(rfp_id, fromQa(signOffFinalQa(getDb(), { rfp_id, signed_off_by: (await acting()), note })), () => "Final QA signed off. Authorizing the submission is next.");
 }
 
-/** submit.md "Authorize the submission". Records who said go, for this exact package. Nothing is sent. */
-export async function submitAuthorization(rfp_id: string, formData: FormData): Promise<SubmissionActionResult> {
-  const submission_method = text(formData, "submission_method");
-  if (!oneOf(E.SUBMISSION_METHOD, submission_method)) return { ok: false, message: "Pick how this is being submitted." };
-  const rationale = text(formData, "rationale");
-  if (!rationale) return { ok: false, message: "Say why this package is ready to go." };
+/** submit.md "Authorize the submission". On the line (D-181), defined in `lib/export/submission-actions.ts`. */
+export const submitAuthorization = serverAction("submission_authorize", (rfp_id: string, formData: FormData) => ({
+  rfp_id,
+  submission_method: text(formData, "submission_method"),
+  rationale: text(formData, "rationale"),
+  conditions: lines(formData.get("conditions")),
+  package_version: text(formData, "package_version"),
+}));
 
-  return finish(
-    rfp_id,
-    authorizeSubmission(getDb(), {
-      rfp_id,
-      authorized_by: (await acting()),
-      submission_method,
-      conditions: lines(formData.get("conditions")),
-      package_version: text(formData, "package_version") || "v1",
-      rationale,
-    }),
-    (row) => `Submission authorized for package ${row.package_version}, checksum ${row.package_checksum.slice(0, 12)}. Nothing was sent.`,
-  );
-}
-
-export async function submitReceipt(rfp_id: string, formData: FormData): Promise<SubmissionActionResult> {
-  const submission_method = text(formData, "submission_method");
-  const confirmation_type = text(formData, "confirmation_type");
-  if (!oneOf(E.SUBMISSION_METHOD, submission_method)) return { ok: false, message: "Pick how it was submitted." };
-  if (!oneOf(E.CONFIRMATION_TYPE, confirmation_type)) return { ok: false, message: "Pick what kind of confirmation you have." };
-
-  return finish(
-    rfp_id,
-    recordReceipt(getDb(), {
-      rfp_id,
-      submitted_by: (await acting()),
-      submission_method,
-      confirmation_type,
-      confirmation_identifier: text(formData, "confirmation_identifier"),
-      evidence_references: lines(formData.get("evidence_references")),
-    }),
-    (row) => (row.confirmation_identifier ? `Receipt recorded: ${row.confirmation_identifier}.` : "Receipt recorded. Delivery reads unknown until there's a confirmation number."),
-  );
-}
+/** Evidence of a submission a person made elsewhere. On the line (D-181). */
+export const submitReceipt = serverAction("submission_record_receipt", (rfp_id: string, formData: FormData) => ({
+  rfp_id,
+  submission_method: text(formData, "submission_method"),
+  confirmation_type: text(formData, "confirmation_type"),
+  confirmation_identifier: text(formData, "confirmation_identifier"),
+  evidence_references: lines(formData.get("evidence_references")),
+}));
 
 export async function submitOutcome(rfp_id: string, formData: FormData): Promise<SubmissionActionResult> {
   const final_outcome = text(formData, "final_outcome");

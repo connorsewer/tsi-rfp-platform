@@ -1,0 +1,102 @@
+import { describe, expect, it } from "vitest";
+import { z } from "zod";
+import { openDb } from "@/lib/domain/db";
+import { rfp_opportunities } from "@/lib/domain/schema";
+import { closedOkAllowed, defineAction, runAction } from "./define";
+import type { Principal } from "./principal";
+import { definitions } from "./registry";
+import { isActionRefusal } from "./refusal";
+
+// WO-ask step 0a: one way to run an action. Parse, then who, then the closed check, then the run.
+
+const as = (role: Principal["role"]): Principal => ({ person_id: "p-1", actor_id: "joanna.neal", role, via: "button", correlation_id: "c-1" });
+
+function setup(state: "drafting" | "won_closed" = "drafting") {
+  const db = openDb(":memory:");
+  const rfp = db.insert(rfp_opportunities).values({ rfp_name: "Define test", issuer_name: "Issuer", lifecycle_state: state }).returning().get();
+  return { db, rfp_id: rfp.rfp_id };
+}
+
+const noteDef = defineAction({
+  name: "test_note",
+  title: "Add a note",
+  class: "do",
+  who: "writer",
+  undo: "none",
+  input: z.object({ rfp_id: z.string().min(1), text: z.string().min(1, { error: "Say what the note is." }) }),
+  rfp: (i) => i.rfp_id,
+  run: (i, { principal }) => ({ ok: true, message: `${principal.actor_id}: ${i.text}` }),
+});
+
+describe("runAction", () => {
+  it("runs with the parsed input and the principal", async () => {
+    const { db, rfp_id } = setup();
+    expect(await runAction(noteDef, as("writer"), { rfp_id, text: "Call the buyer", extra: 1 }, { db })).toEqual({ ok: true, message: "joanna.neal: Call the buyer" });
+  });
+
+  it("refuses input that doesn't parse, naming the field, before anything else", async () => {
+    const { db, rfp_id } = setup("won_closed");
+    const r = await runAction(noteDef, as("viewer"), { rfp_id, text: "" }, { db });
+    expect(r).toMatchObject({ ok: false, code: "invalid_input", message: "Say what the note is." });
+    const typed = await runAction(noteDef, as("writer"), { rfp_id: 3, text: "x" }, { db });
+    expect(typed).toMatchObject({ code: "invalid_input" });
+    expect((typed as { message: string }).message).toMatch(/^rfp_id: /);
+  });
+
+  it("refuses a role the definition doesn't allow", async () => {
+    const { db, rfp_id } = setup();
+    expect(await runAction(noteDef, as("viewer"), { rfp_id, text: "x" }, { db })).toMatchObject({ ok: false, code: "not_allowed" });
+    const admin = defineAction({ ...noteDef, name: "test_admin_note", who: "super_admin" });
+    expect(await runAction(admin, as("writer"), { rfp_id, text: "x" }, { db })).toMatchObject({ ok: false, code: "not_allowed", message: "Only a super admin can make this change." });
+    expect(await runAction(admin, as("super_admin"), { rfp_id, text: "x" }, { db })).toMatchObject({ ok: true });
+  });
+
+  it("refuses a closed RFP before the run (C3)", async () => {
+    const { db, rfp_id } = setup("won_closed");
+    let ran = false;
+    const def = defineAction({ ...noteDef, run: () => ((ran = true), { ok: true, message: "ran" }) });
+    const r = await runAction(def, as("writer"), { rfp_id, text: "x" }, { db });
+    expect(r).toMatchObject({ ok: false, code: "rfp_closed" });
+    expect((r as { message: string }).message).toContain("closed (won)");
+    expect(ran).toBe(false);
+  });
+
+  it("tells the caller when the run happened, so the page can refresh", async () => {
+    const { db, rfp_id } = setup();
+    const seen: unknown[] = [];
+    await runAction(noteDef, as("writer"), { rfp_id, text: "x" }, { db, ran: (i) => seen.push(i) });
+    await runAction(noteDef, as("viewer"), { rfp_id, text: "x" }, { db, ran: (i) => seen.push(i) });
+    expect(seen).toEqual([{ rfp_id, text: "x" }]);
+  });
+
+  it("gives every refusal the one shape", async () => {
+    const { db, rfp_id } = setup("won_closed");
+    const refusals = [
+      await runAction(noteDef, as("writer"), { rfp_id, text: "" }, { db }),
+      await runAction(noteDef, as("viewer"), { rfp_id, text: "x" }, { db }),
+      await runAction(noteDef, as("writer"), { rfp_id, text: "x" }, { db }),
+    ];
+    expect(refusals.map((r) => ("code" in r ? r.code : null))).toEqual(["invalid_input", "not_allowed", "rfp_closed"]);
+    for (const r of refusals) expect(isActionRefusal(r)).toBe(true);
+  });
+});
+
+describe("closedOk", () => {
+  it("is allowed only on reopen, debrief and outcome", () => {
+    expect(closedOkAllowed("rfp_reopen")).toBe(true);
+    expect(closedOkAllowed("debrief_record")).toBe(true);
+    expect(closedOkAllowed("outcome_record")).toBe(true);
+    expect(closedOkAllowed("plan_add_task")).toBe(false);
+    expect(() => defineAction({ ...noteDef, name: "plan_sneak", closedOk: true })).toThrow(/closedOk/);
+  });
+
+  it("lets a reopen through on a closed RFP", async () => {
+    const { db, rfp_id } = setup("won_closed");
+    const reopen = defineAction({ ...noteDef, name: "rfp_reopen", closedOk: true });
+    expect(await runAction(reopen, as("writer"), { rfp_id, text: "x" }, { db })).toMatchObject({ ok: true });
+  });
+
+  it("no registered definition sets it outside those three", () => {
+    expect(definitions().filter((d) => d.closedOk && !closedOkAllowed(d.name)).map((d) => d.name)).toEqual([]);
+  });
+});

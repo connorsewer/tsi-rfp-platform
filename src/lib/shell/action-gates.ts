@@ -4,8 +4,9 @@ import type { GateSet } from "./action-scan";
  * Every server action and the gate it reaches, kept by hand so a change of gate is a change in
  * this file that review sees (foundation pass, review decision 3). `action-gates.test.ts` holds
  * the tree to it: an action the scan finds with other gates, or missing here, fails. An open
- * action (`[]`) needs its reason in `OPEN` below. Ask's parity guard (WO-ask step 0a) adds the
- * action class and undo kind beside the gate; this table is where they go.
+ * action (`[]`) needs its reason in `OPEN` below. An action that serves a definition
+ * (`serverAction("name", …)`, WO-ask step 0a) reaches the gate its definition's `who` names; its class
+ * and undo kind are in the definition, and Ask's parity guard (`lib/actions/parity.test.ts`) reads them there.
  *
  * `acting` throws for a viewer; `writer` and `superAdmin` return a `Refusal` (`lib/shell/me`).
  */
@@ -149,16 +150,16 @@ export const ACTION_GATES: Record<string, GateSet> = {
   "app/rfps/[rfp_id]/plan/actions.ts moveFormAction": ["writer"],
   "app/rfps/[rfp_id]/plan/actions.ts runPlanGeneration": ["writer"],
   "app/rfps/[rfp_id]/plan/actions.ts sortFormsAction": ["writer"],
-  "app/rfps/[rfp_id]/plan/actions.ts submitKickoffAnswers": ["acting"],
+  "app/rfps/[rfp_id]/plan/actions.ts submitKickoffAnswers": ["writer"],
   "app/rfps/[rfp_id]/plan/actions.ts submitKickoffQuestions": ["superAdmin"],
-  "app/rfps/[rfp_id]/plan/actions.ts submitMilestoneEdit": ["acting"],
-  "app/rfps/[rfp_id]/plan/actions.ts submitMilestoneStatus": ["acting"],
-  "app/rfps/[rfp_id]/plan/actions.ts submitNewTask": ["acting"],
-  "app/rfps/[rfp_id]/plan/actions.ts submitTaskEdit": ["acting"],
-  "app/rfps/[rfp_id]/plan/actions.ts submitTaskOwner": ["acting"],
-  "app/rfps/[rfp_id]/plan/actions.ts submitTaskRemoval": ["acting"],
-  "app/rfps/[rfp_id]/plan/actions.ts submitTaskStatus": ["acting"],
-  "app/rfps/[rfp_id]/plan/actions.ts submitTierAndPlan": ["acting"],
+  "app/rfps/[rfp_id]/plan/actions.ts submitMilestoneEdit": ["writer"],
+  "app/rfps/[rfp_id]/plan/actions.ts submitMilestoneStatus": ["writer"],
+  "app/rfps/[rfp_id]/plan/actions.ts submitNewTask": ["writer"],
+  "app/rfps/[rfp_id]/plan/actions.ts submitTaskEdit": ["writer"],
+  "app/rfps/[rfp_id]/plan/actions.ts submitTaskOwner": ["writer"],
+  "app/rfps/[rfp_id]/plan/actions.ts submitTaskRemoval": ["writer"],
+  "app/rfps/[rfp_id]/plan/actions.ts submitTaskStatus": ["writer"],
+  "app/rfps/[rfp_id]/plan/actions.ts submitTierAndPlan": ["writer"],
   // app/rfps/[rfp_id]/qa/actions.ts
   "app/rfps/[rfp_id]/qa/actions.ts askBuyerAction": ["writer"],
   "app/rfps/[rfp_id]/qa/actions.ts dropAddendumAnswerAction": ["writer"],
@@ -199,11 +200,11 @@ export const ACTION_GATES: Record<string, GateSet> = {
   // app/rfps/[rfp_id]/submission/actions.ts
   "app/rfps/[rfp_id]/submission/actions.ts confirmInstructionAction": ["acting"],
   "app/rfps/[rfp_id]/submission/actions.ts readResponseAgain": ["acting"],
-  "app/rfps/[rfp_id]/submission/actions.ts submitAuthorization": ["acting"],
+  "app/rfps/[rfp_id]/submission/actions.ts submitAuthorization": ["writer"],
   "app/rfps/[rfp_id]/submission/actions.ts submitMismatchResolution": ["acting"],
   "app/rfps/[rfp_id]/submission/actions.ts submitNoArtifacts": ["acting"],
   "app/rfps/[rfp_id]/submission/actions.ts submitOutcome": ["acting"],
-  "app/rfps/[rfp_id]/submission/actions.ts submitReceipt": ["acting"],
+  "app/rfps/[rfp_id]/submission/actions.ts submitReceipt": ["writer"],
   "app/rfps/[rfp_id]/submission/actions.ts submitSignOffFinalQa": ["acting"],
   "app/rfps/[rfp_id]/submission/actions.ts submitStartFinalQa": ["acting"],
   "app/rfps/[rfp_id]/submission/actions.ts suggestPlacementsAction": ["acting"],
