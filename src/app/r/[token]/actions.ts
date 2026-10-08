@@ -5,6 +5,7 @@ import { getDb } from "@/lib/domain/db";
 import { recordExpertAnswer, recordReview } from "@/lib/review/review-links";
 import { gateway } from "@/lib/ai-gateway/index";
 import { checkInBackground } from "@/lib/draft/check-answer";
+import { recordRouteAnswer } from "@/lib/intake/route-link";
 
 export interface RecordReviewResult {
   ok: boolean;
@@ -37,5 +38,14 @@ export async function recordExpertAnswerAction(token: string, answer: string): P
   if (result.request.rfp_id) {
     revalidatePath(`/rfps/${result.request.rfp_id}`, "layout");
   }
+  return { ok: true, message: result.message };
+}
+
+/** D-176. A routed person's answer: pursue, pass, or someone else, recorded under their name. */
+export async function recordRouteAnswerAction(token: string, answer: string, note: string): Promise<RecordReviewResult> {
+  const result = recordRouteAnswer(getDb(), { token, answer, note });
+  if (!result.ok) return { ok: false, message: result.message };
+  revalidatePath(`/r/${token}`);
+  revalidatePath("/", "layout");
   return { ok: true, message: result.message };
 }

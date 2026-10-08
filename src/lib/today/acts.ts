@@ -55,7 +55,8 @@ import { openMatchSuggestions } from "@/lib/crm/match";
 import { emailOn } from "@/lib/email/setting";
 import { stalledTasks } from "@/lib/shell/background-health";
 import { pursued } from "@/lib/rfp/pursued";
-import { routedOwners } from "@/lib/intake/intake";
+import { ROUTE_ANSWER_LABEL, ROUTE_ANSWER_SAYS, routeStatus } from "@/lib/intake/route-link";
+import { firstName } from "@/lib/text/first-name";
 
 /**
  * WO-UI-06. Every act waiting for a person, derived from current rows on each
@@ -871,27 +872,69 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
     });
   }
 
-  // routed_intake (D-175): an item someone routed to this person, on their Today alone, until they decide it.
+  // routed_intake. D-175: an item routed to this person sits on their Today until they decide it.
+  // D-176: it also stays on the router's Today: waiting while the link is out, back to them once
+  // the person answers, or when the link lapses unanswered, so a routed item never goes quiet.
   const routedRows = db.select().from(intake_events).where(eq(intake_events.review_outcome, "routed")).orderBy(asc(intake_events.reviewed_at)).all();
-  const routedTo = routedRows.length ? routedOwners(db, routedRows.map((r) => r.intake_event_id)) : new Map<string, { person_id: string; name: string }>();
   for (const r of routedRows) {
-    if (!isMe(routedTo.get(r.intake_event_id)?.person_id)) continue;
+    const route = routeStatus(db, r.intake_event_id, now);
+    if (!route) continue;
+    const subject = r.subject_line ?? "No subject";
+    const base = { id: `routed_intake:${r.intake_event_id}`, kind: "routed_intake" as const, rfpId: null, rfpName: null, dueLabel: null, href: `/intake/${r.intake_event_id}`, stage: "Intake", formKind: "classify_intake" as const };
     const from = r.reviewed_by ? actorName(r.reviewed_by) : null;
-    drafts.push({
-      id: `routed_intake:${r.intake_event_id}`,
-      kind: "routed_intake",
-      title: "Decide an intake item routed to you",
-      objectLabel: `Intake · ${r.subject_line ?? "No subject"}`,
-      rfpId: null,
-      rfpName: null,
-      dueAt: r.reviewed_at ? new Date(new Date(r.reviewed_at).getTime() + 2 * DAY).toISOString() : null,
-      dueLabel: null,
-      evidenceSummary: `${from ?? "Someone"} routed this to you${r.reviewed_at ? ` on ${shortDate(r.reviewed_at)}` : ""}. Decide what happens next: convert it, add it to an RFP on file, park it, or close it.`,
-      href: `/intake/${r.intake_event_id}`,
-      stage: "Intake",
-      formKind: "classify_intake",
-      priority: "milestone_delay",
-    });
+    if (isMe(route.person_id) && !isMe(r.reviewed_by)) {
+      // Once they've answered through the link, the item is back with the router.
+      if (route.answer) continue;
+      drafts.push({
+        ...base,
+        title: "Decide an intake item routed to you",
+        objectLabel: `Intake · ${subject}`,
+        dueAt: route.link?.due_at ?? (r.reviewed_at ? new Date(new Date(r.reviewed_at).getTime() + 2 * DAY).toISOString() : null),
+        evidenceSummary: `${from ?? "Someone"} routed this to you${r.reviewed_at ? ` on ${shortDate(r.reviewed_at)}` : ""}. Decide what happens next: convert it, add it to an RFP on file, park it, or close it.`,
+        priority: "milestone_delay",
+        mine: true,
+      });
+      continue;
+    }
+    if (!isMe(r.reviewed_by) || isMe(route.person_id)) continue;
+    const who = firstName(route.person);
+    const link = route.link;
+    if (route.answer) {
+      drafts.push({
+        ...base,
+        title: `${who} ${ROUTE_ANSWER_SAYS[route.answer.value]}: ${subject}`,
+        objectLabel: `Intake · answered ${shortDate(route.answer.at)}`,
+        dueAt: route.answer.at,
+        evidenceSummary: `${route.person} answered through the link: ${ROUTE_ANSWER_LABEL[route.answer.value].toLowerCase()}.${route.answer.note ? ` "${route.answer.note}"` : ""} Record what happens next.`,
+        priority: "overdue_decision",
+        mine: true,
+      });
+    } else if (link?.state === "open" && (!link.due_at || new Date(link.due_at).getTime() > now.getTime())) {
+      drafts.push({
+        ...base,
+        title: `${route.person}: ${subject}`,
+        objectLabel: `Intake · routed, ${link.emailed ? "emailed" : "link made"} ${shortDate(link.created_at)}`,
+        dueAt: link.due_at,
+        evidenceSummary: `Routed to ${route.person}${r.reviewed_at ? ` on ${shortDate(r.reviewed_at)}` : ""}. Their answer through the link comes back here. You can decide it yourself at any time.`,
+        priority: "informational",
+        group: "waiting",
+        waitingOn: { name: route.person, status: "Awaiting answer" },
+        mine: true,
+      });
+    } else {
+      // No link yet (routed before links), or it lapsed unanswered: the router's move.
+      drafts.push({
+        ...base,
+        title: link ? `No answer from ${who}: ${subject}` : `Send ${who} the link: ${subject}`,
+        objectLabel: `Intake · routed ${r.reviewed_at ? shortDate(r.reviewed_at) : ""}`.trim(),
+        dueAt: link?.due_at ?? r.reviewed_at,
+        evidenceSummary: link
+          ? `${route.person} hasn't answered${link.state === "expired" ? " and the link has expired" : " by the date asked"}. Send a new link, ask them directly, or decide it yourself.`
+          : `Routed to ${route.person}, but no link went to them. Make a link and note to send, or decide it yourself.`,
+        priority: "milestone_delay",
+        mine: true,
+      });
+    }
   }
 
   // library_review: the custodian gets the top-100 target; anyone else, the items they own.

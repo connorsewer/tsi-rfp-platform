@@ -16,7 +16,7 @@ import { emailOn } from "./setting";
  * or the person has no address, the maker gets the link to paste, as before.
  */
 
-export type LinkKind = "expert_question" | "answer_review" | "library_review" | "recheck";
+export type LinkKind = "expert_question" | "answer_review" | "library_review" | "recheck" | "intake_route";
 
 export interface LinkEmail {
   kind: LinkKind;
@@ -79,6 +79,12 @@ export function composeLinkEmail(input: LinkEmail & { url: string; to_name: stri
         text: `${greeted ? "" : `${hi}\n\n`}${ask}\n\nAnswer here, on any device: ${input.url}\n\n${close}`,
       };
     }
+    case "intake_route":
+      // D-176: the routing note itself, already greeted and signed by its body; the link goes under it.
+      return {
+        subject: topic ? `For your review: ${topic}` : `${input.from_name} routed an opportunity to you`,
+        text: `${input.body?.trim() ?? `${hi}\n\n${input.from_name} routed an opportunity to you.`}\n\nSay pursue, pass, or that someone else should look, on any device: ${input.url}\n\n${close}`,
+      };
     case "answer_review":
       return {
         subject: `Review an answer${input.rfp ? ` for ${input.rfp}` : ""}`,
@@ -166,7 +172,7 @@ export async function sendReminders(db: Db, deps: EmailDeps = {}): Promise<numbe
     const person = db.select().from(people).where(eq(people.person_id, e.related_object_id)).get();
     if (!person?.email?.includes("@")) continue;
     const from = requester(db, e.actor_id);
-    const what = meta.kind === "expert_question" ? "question" : meta.kind === "recheck" ? "recheck" : "review";
+    const what = meta.kind === "expert_question" ? "question" : meta.kind === "recheck" ? "recheck" : meta.kind === "intake_route" ? "opportunity" : "review";
     const r = await m.send({
       to: person.email,
       subject: `Reminder: the ${what} from ${from.name} was due ${monthDay(open[0].due_at!)}`,

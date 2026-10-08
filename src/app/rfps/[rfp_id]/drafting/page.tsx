@@ -238,7 +238,7 @@ export default async function WriteAnswersPage({
   const reviews: AnswerReview[] = answerReviewsFor(db, r.requirement_id, now).map(({ request: q, reviewer }) => ({
     id: q.review_id,
     person: reviewer,
-    state: q.status === "completed" && q.action ? `${VERDICT_WORDS[q.action]}, ${day(q.completed_at)}` : `link open until ${day(q.expires_at)}`,
+    state: q.status === "completed" && q.action ? `${VERDICT_WORDS[q.action as keyof typeof VERDICT_WORDS] ?? "Answered"}, ${day(q.completed_at)}` : `link open until ${day(q.expires_at)}`,
     attention: q.status === "completed" && q.action !== "approve_accurate" && q.action !== "approve_with_conditions",
     reason: q.reason,
     conditions: q.conditions,

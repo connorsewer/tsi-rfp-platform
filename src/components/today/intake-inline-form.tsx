@@ -19,6 +19,9 @@ import { cn } from "@/lib/utils";
 import { ActBar, DetailScroll } from "./act-parts";
 import { useZone } from "@/components/shell/zone";
 import { Morph } from "@/components/tsi/morph";
+import { RouteShare } from "@/components/intake/route-share";
+import { RouteStatusLine } from "@/components/intake/route-status";
+import type { RouteShare as RouteShareData } from "@/app/intake/actions";
 
 /**
  * classify_intake inline. Today walks the whole queue in place, oldest first, with the same
@@ -33,6 +36,8 @@ export function IntakeInlineForm({
   nextHref,
   head,
   actions,
+  canAddPeople = false,
+  routeAgain,
 }: {
   items: IntakeQueueItem[];
   rfps: RfpChoice[];
@@ -41,12 +46,17 @@ export function IntakeInlineForm({
   nextHref: string;
   head: React.ReactNode;
   actions: IntakeDecisionActions;
+  canAddPeople?: boolean;
+  /** D-176: a fresh link and note for an item already routed. */
+  routeAgain?: (id: string) => Promise<{ ok: boolean; error?: string; share?: RouteShareData }>;
 }) {
   const zone = useZone();
   const ids = useId();
   const [currentId, setCurrentId] = useState(all[0]?.id ?? "");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  // D-176: after routing, the note to send stays in place of the form until the person moves on.
+  const [shared, setShare] = useState<{ share: RouteShareData; last: boolean } | null>(null);
   const router = useRouter();
   const { hold } = useUndo();
   // D-100: a recorded item leaves the queue at once and waits for Undo; the next one down takes its place.
@@ -69,6 +79,34 @@ export function IntakeInlineForm({
     setError(null);
   }
 
+  if (shared) {
+    const next = () => {
+      setShare(null);
+      if (shared.last) {
+        markRecorded();
+        router.replace(nextHref, { scroll: false });
+        return;
+      }
+      const rest = items.filter((i) => i.id !== item?.id);
+      pick(rest[Math.min(index, rest.length - 1)] ?? null);
+      router.refresh();
+    };
+    return (
+      <div className="flex min-h-0 flex-1 flex-col">
+        <DetailScroll>
+          {head}
+          <div className="mt-5">
+            <RouteShare share={shared.share}>
+              <Button type="button" variant="outline" onClick={next}>
+                {shared.last ? "Done" : "Next item"}
+              </Button>
+            </RouteShare>
+          </div>
+        </DetailScroll>
+      </div>
+    );
+  }
+
   if (!item) return null;
 
   return (
@@ -80,8 +118,8 @@ export function IntakeInlineForm({
         if (d.missing || pending) return;
         setError(null);
         const rest = items.filter((i) => i.id !== item.id);
-        // A review or a routing is held for Undo. Creating an RFP or adding files to one is written now, since it hands back a place to open.
-        if (!d.converting && !d.adding) {
+        // A review is held for Undo. Creating an RFP, adding files to one, or routing (D-176: it hands back a note to send) is written now.
+        if (!d.converting && !d.adding && !d.routing) {
           const commit = d.prepare(actions, item.id);
           const what = d.routing ? `Routed to ${people.find((p) => p.person_id === d.owner)?.name ?? "them"}` : `${d.outcomeLabel}: ${item.subject}`;
           const data = { id: item.id, state: d.snapshot() };
@@ -101,6 +139,17 @@ export function IntakeInlineForm({
           const r = await d.submit(actions, item.id);
           if (!r.ok) {
             setError(r.error ?? "The outcome wasn't recorded.");
+            return;
+          }
+          if (d.routing) {
+            if (r.share) setShare({ share: r.share, last: rest.length === 0 });
+            else toast(r.notice ?? "Routed.");
+            if (!r.share) {
+              if (rest.length === 0) {
+                markRecorded();
+                router.replace(nextHref, { scroll: false });
+              } else pick(rest[Math.min(index, rest.length - 1)]);
+            }
             return;
           }
           toast(d.converting ? `Created ${d.name.trim()} as ${actorName}` : `Added to ${rfps.find((x) => x.rfp_id === d.rfp)?.rfp_name ?? "the RFP"} as ${actorName}`, {
@@ -192,7 +241,8 @@ export function IntakeInlineForm({
             )}
           </dl>
 
-          <IntakeDecisionFields id={ids} state={d} item={item} rfps={rfps} people={people} />
+          {item.route && <RouteStatusLine route={item.route} routeAgain={routeAgain} />}
+          <IntakeDecisionFields id={ids} state={d} item={item} rfps={rfps} people={people} canAddPeople={canAddPeople} />
           {error && (
             <p role="alert" className="text-table text-pretty text-gov-contradicts">
               {error}

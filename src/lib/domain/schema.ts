@@ -910,7 +910,7 @@ export const review_requests = sqliteTable(
     status: text({ enum: E.REVIEW_REQUEST_STATUS }).notNull().default("open"),
     created_at: now().notNull(),
     completed_at: text(),
-    action: text({ enum: E.REVIEWER_ACTION }),
+    action: text({ enum: E.REVIEW_LINK_RESULT }),
     reason: text(),
     conditions: text(),
     edited_text: text(),

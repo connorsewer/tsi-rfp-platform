@@ -7,6 +7,7 @@ import { lobText, originLabel, topicLabel, typeLabel } from "@/components/librar
 import { requirementsView, type RequirementView } from "@/lib/extract/requirements-view";
 import { classificationFailures, intakeDetail } from "@/lib/intake/intake";
 import { decisionItem, type IntakeDecisionItem } from "@/lib/intake/intake-view";
+import { ROUTE_ANSWER_OUTCOME, routeStatus, type RouteStatus } from "@/lib/intake/route-link";
 import { loadFitHistory } from "@/lib/radar/history";
 import { actorName } from "@/lib/shell/people";
 import { rechecksDue } from "@/lib/library/review-cadence";
@@ -54,6 +55,8 @@ export function confirmFieldsDetail(db: Db, rfpId: string): FieldsDetail {
 }
 
 export interface IntakeQueueItem extends IntakeDecisionItem {
+  /** D-176: a routed item's standing with the person it went to. */
+  route?: RouteStatus | null;
   received: string;
   channel: string;
   sender: string | null;
@@ -88,10 +91,12 @@ export function intakeQueue(db: Db, only?: string[]): IntakeQueueItem[] {
     const failed = failures.has(r.intake_event_id);
     const read = r.classification !== "unclassified" && !failed;
     const item = decisionItem(db, r, failed, history);
+    const route = r.review_outcome === "routed" ? routeStatus(db, r.intake_event_id) : null;
     return {
       ...item,
-      // Someone already chose to route it; the person it went to decides afresh.
-      suggestedOutcome: r.review_outcome === "routed" ? null : item.suggestedOutcome,
+      route,
+      // Someone already chose to route it: the answer, when there is one, is the suggestion; otherwise none.
+      suggestedOutcome: r.review_outcome === "routed" ? (route?.answer ? ROUTE_ANSWER_OUTCOME[route.answer.value] : null) : item.suggestedOutcome,
       received: r.received_datetime,
       channel: r.source_channel,
       sender: r.sender_name,

@@ -1199,3 +1199,13 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Picker.** Under **Who it goes to**, the form says where the item will go before it's sent: on their Today; once they accept their invite; not on a viewer's Today; or, with no sign-in, that they won't see it, with Settings › Team to fix it.
 - **Not yet.** No email: the app's email (D-142) carries review links that work without sign-in, and an intake item needs one. It's a small add once SMTP is set.
 - No migration, no event type, no policy change.
+
+## D-176 · 2026-10-08 · Route an intake item to anyone, with a link and a full note, and keep it on the router's Today
+- **Why.** Connor (8 Oct): routing still reaches nobody outside the app, and Nikki needs to send the item to people who may never have a sign-in, with everything they need to decide, without it falling off her own Today.
+- **Link.** Routing makes a D-018 review link for the intake item (`review_requests.target_type = 'intake_event'`, rfp_id null). Same rules: only the hash is kept, it expires per policy, a new link withdraws the last. The open page `/r/<token>` shows the notice, what we read, fit, notes, the files (served under `/r/<token>/file/<checksum>` while the link works) and portal documents, and asks for pursue, pass, or someone else should look, with a note. No sign-in needed.
+- **Note.** Right after routing, the form shows a full note ready to paste into email or Teams: what it is, buyer, where, solicitation, due, files, Nikki's reason, and the link. "Copy note" and "Copy link only". "New link and note" on the item makes another.
+- **Anyone.** Under **Who it goes to**, "Someone not listed" takes a name and optional email; super admins only, per #309, since it adds a person.
+- **Router's Today.** The item stays with whoever routed it: "Send <first> the link" until a link is made, then Waiting while it's out, "No answer from <first>" once it's two days old, and "<first> says pass" when the answer comes back, with the matching outcome suggested. Recording an outcome clears it. The routed person still gets D-175's act when they have a sign-in.
+- **Switch.** With email on (D-142: SMTP_URL and EMAIL_FROM), routing also emails the same note to the person's address, and the usual reminders apply. Nothing else changes.
+- **Not yet.** Creating the CRM record on route or on convert. That writes live CRM data, so it waits on Connor's go and goes through the preview-and-Write gate.
+- No migration (`action` enum widened in TypeScript only), no new event type, no policy change.

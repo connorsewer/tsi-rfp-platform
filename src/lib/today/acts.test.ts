@@ -493,8 +493,8 @@ describe("doneToday", () => {
     expect(routed?.mine).toBe(true);
     expect(routed?.formKind).toBe("classify_intake");
     expect(routed?.evidenceSummary).toContain("routed this to you");
-    // Not on the router's Today, and it left the shared queue.
-    expect(openActs(db, NIKKI, NOW).some((a) => a.kind === "routed_intake")).toBe(false);
+    // The router keeps it too (D-176), as theirs to send on, and it left the shared queue.
+    expect(openActs(db, NIKKI, NOW).find((a) => a.kind === "routed_intake")?.title).toMatch(/^Send Lucien the link/);
     expect(openActs(db, NIKKI, NOW).find((a) => a.kind === "classify_intake")?.title).toBe("Decide 2 intake items");
     // The person it went to walks just that item, with no suggestion carried over.
     const [only] = intakeQueue(db, [item.intake_event_id]);
