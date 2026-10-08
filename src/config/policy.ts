@@ -171,12 +171,17 @@ export const policy = {
     facts_red_min: pending(0.85, "Nikki Parker", "Set with the facts check (D-051); no labelled reads yet."),
   },
   spend: {
-    /** USD per provider for the week. Enforced by the gateway; only Connor edits (plan §8b). */
+    /** USD per provider for the week, where per_user_usd sets none. Enforced by the gateway; only Connor edits (plan §8b). */
     ceilings_usd: pending(
       { openai: 10, anthropic: 100, azure: 0, google: 0 },
       "Connor Laughlin",
       "OpenAI restricted until IT approval. Env vars OPENAI_SPEND_CEILING_USD / ANTHROPIC_SPEND_CEILING_USD override.",
     ),
+    /**
+     * D-178 (Connor, 8 Oct). OpenAI's week grows with the team: this much per person with a working
+     * writer or super admin sign-in. The env ceiling, when set, still overrides it.
+     */
+    per_user_usd: approved<Partial<Record<"openai" | "anthropic" | "azure" | "google", number>>>({ openai: 20 }, "Connor Laughlin", "2026-10-08T15:12:00Z", "Raised from a flat $10 a week to $20 a person a week."),
     /** AI plan phase 1: Jev had no meter and no cap. Reads past this in 24 hours are refused and show as "not checked". */
     jev_daily_calls: approved(20000, "Connor Laughlin", "2026-09-25T17:45:00Z", "About five 150-question RFPs of drafting and checks a day. Connor approved it on 25 Sep (audit H13, S4). Env TYPESAFE_DAILY_CALL_LIMIT overrides."),
     /** Jev audit. Share of the daily Jev reads kept for live RFP work: library cleanup and scripts stop when only this share is left. */

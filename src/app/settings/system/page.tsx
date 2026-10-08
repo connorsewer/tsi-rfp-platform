@@ -429,6 +429,11 @@ export default async function SystemSettingsPage() {
                   <TableRowHead>
                     {label(s.provider)}
                     {s.ceiling_source === "env" && <span className="ml-1.5 text-meta text-muted-foreground">ceiling set on the server</span>}
+                    {s.per_user && (
+                      <span className="ml-1.5 text-meta text-muted-foreground">
+                        {usd(s.per_user.usd)} a person, {s.per_user.seats} {s.per_user.seats === 1 ? "person" : "people"}
+                      </span>
+                    )}
                   </TableRowHead>
                   <TableCell>
                     {s.ceiling_usd > 0 ? (

@@ -58,7 +58,7 @@ The demo database currently holds the end state of rehearsal 2 (RFP id `5b693d30
 
 ## History: blockers and open inputs on 2026-09-22
 
-- Anthropic credit on hold (Connor, 2026-09-22). OpenAI is the working provider (D-011); the $10 ceiling in `.env` is the live limit. Watch spend on the settings page; Connor raises `OPENAI_SPEND_CEILING_USD` if the reasoning tier needs it.
+- Anthropic credit on hold (Connor, 2026-09-22). OpenAI is the working provider (D-011). Its weekly ceiling is $20 for each writer or super admin (D-178); `OPENAI_SPEND_CEILING_USD`, when set, overrides it. Watch spend on the settings page.
 - OpenAI key is in `.env` but restricted until IT approval (plan §8b). Ceiling $10. Live two-provider test used $0.0013.
 - Connor's Anthropic key was not in the shell env; using the "TSI Marketing Machine" key file (DECISIONS.md D-003). Connor can swap the `.env` line.
 - No original solicitation PDF from Nikki. Belleville `PreviewMyBid.pdf` covers the portal moment if needed.

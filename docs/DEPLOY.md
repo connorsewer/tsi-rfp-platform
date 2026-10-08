@@ -45,7 +45,7 @@ The spend ceiling works the same as on the laptop: the gateway refuses OpenAI ca
    | `CSP` | `enforce` once a week of reports shows nothing blocked (D-110); leave unset until then |
    | `OPENAI_API_KEY` | the OpenAI key (a separate key for the hosted copy makes its spend easy to see) |
    | `AI_DEFAULT_PROVIDER` | `openai` |
-   | `OPENAI_SPEND_CEILING_USD` | `10` |
+   | `OPENAI_SPEND_CEILING_USD` | leave unset: the ceiling is $20 a week for each writer or super admin (D-178). A number here overrides it |
    | `TYPESAFE_API_KEY` | optional; the judge falls back to the LLM without it |
    | `SEED_FIXTURE_ON_EMPTY` | `1` only if starting from the fixture (below) |
    | `CRM_CLIENT_ID`, `CRM_CLIENT_SECRET`, `CRM_REFRESH_TOKEN` | the CRM connection (D-136): a Zoho Self Client and a refresh token (read scopes for D-136, `ZohoCRM.modules.ALL` to write back, D-139). Without them Settings › CRM offers only the Excel import |
