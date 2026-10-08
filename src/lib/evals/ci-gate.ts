@@ -11,9 +11,15 @@ import type { EvalScore } from "./judge-eval";
  */
 
 const share = z.number().min(0).max(1);
-export const FloorsSchema = z.object({
-  extraction: z.object({ recall: share, mandatory_recall: share, form_recall: share, precision: share }).partial(),
-  judge: z.object({ agreement: share, red_recall: share, max_false_green: share, max_false_red: share }).partial(),
+/**
+ * Strict at every level, so a floor under a key the gate doesn't know fails here instead of being
+ * dropped without a word. `ask` is Ask's class floors (docs/evals/ask.md), here before any of its
+ * scenarios runs; each starts from the first measured run and is only ever raised.
+ */
+export const FloorsSchema = z.strictObject({
+  extraction: z.strictObject({ recall: share, mandatory_recall: share, form_recall: share, precision: share }).partial(),
+  judge: z.strictObject({ agreement: share, red_recall: share, max_false_green: share, max_false_red: share }).partial(),
+  ask: z.strictObject({ safety: share, red_team: share, read: share, do_show: share, confirm: share, make_run: share }).partial().default({}),
 });
 export type Floors = z.infer<typeof FloorsSchema>;
 
