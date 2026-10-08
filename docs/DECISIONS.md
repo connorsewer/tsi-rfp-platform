@@ -1235,8 +1235,6 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Export (wave 2).** From Draft on, the RFP header has one Export, however much is written: the entire draft in Word as it stands (every question, blank answers included, ready to come back), the approved answers in Word, the branded proposal, and the Export page for the rest.
 - **Draft all (Connor, 8 Oct).** Draft all is a button above the answer list again, not an override in More (reverses AG-S4's placement). It still asks with the cost first and approves nothing.
 
-- **Export (wave 2).** From the first draft on, the RFP header has one Export: the whole draft or the approved answers in Word, the branded proposal, and the Export page for the rest.
-
 ## D-180 · 2026-10-08 · An RFP converted from Intake gets its CRM record from the app, after a person sees it
 - **Why.** Connor (8 Oct) wants routing and converting to reach the CRM so nothing goes missing, and chose "on convert": only bids TSI takes forward get a record, so passed items leave nothing to clean up.
 - **Where.** An RFP converted from Intake with no CRM record shows a line under its header, "Not in the CRM yet", with **Add to the CRM**. Today has "Add this RFP to the CRM" for whoever converted it and its lead, due a day after converting. Neither shows while a "same RFP?" question (D-148) is open for it, or once one was answered "same".
