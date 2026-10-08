@@ -21,7 +21,7 @@ import { document_chunks, package_items, people, requirements, rfp_opportunities
 import { packageChanges } from "@/lib/ingest/add-files";
 import { corrections } from "@/lib/ingest/corrections";
 import { addendaToCheck } from "@/lib/ingest/addendum-impact";
-import { missingState } from "@/lib/ingest/missing";
+import { missingState, plainMissing } from "@/lib/ingest/missing";
 import { lastTriageEvent, latestChecklist, triageDefaults } from "@/lib/ingest/stage-checks";
 import { formatBytes } from "@/lib/ingest/upload-limits";
 import { me } from "@/lib/shell/me";
@@ -191,15 +191,26 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
               {missing.open.length === 0 && <p className="text-table text-muted-foreground">Every item is handled.</p>}
               <ul className="flex flex-col gap-1.5 text-table">
                 {missing.open.map((name) => {
-                  const noted = !!checklist?.known_gaps.some((g) => g.toLowerCase().includes(name.toLowerCase()));
+                  const plain = plainMissing(name);
+                  const said = plain?.line ?? name;
+                  const noted = !!checklist?.known_gaps.some((g) => [name, said].some((n) => g.toLowerCase().includes(n.toLowerCase())));
                   return (
                     <li key={name} className="flex items-start gap-2 text-pretty">
                       <CircleDashed aria-hidden className="mt-0.5 size-3.5 shrink-0 text-gov-unverified" />
                       <span className="min-w-0 flex-1">
-                        {name}
+                        {said}
+                        {plain && (
+                          <span className="block text-meta text-muted-foreground">
+                            {plain.look}{" "}
+                            <details className="inline">
+                              <summary className="inline cursor-pointer list-none rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring [&::-webkit-details-marker]:hidden">Details</summary>
+                              <span className="block">The reader noted: {name}</span>
+                            </details>
+                          </span>
+                        )}
                         <span className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-meta">
-                          <AddFilesDialog rfpId={rfp_id} actorId={signed.actorId} submit={addFiles} defaultNote={name} asLink />
-                          {noted ? <span className="text-muted-foreground">Noted as a gap</span> : <TextLink href={`?gap=${encodeURIComponent(name)}`}>Note as a gap</TextLink>}
+                          <AddFilesDialog rfpId={rfp_id} actorId={signed.actorId} submit={addFiles} defaultNote={said} asLink />
+                          {noted ? <span className="text-muted-foreground">Noted as a gap</span> : <TextLink href={`?gap=${encodeURIComponent(said)}`}>Note as a gap</TextLink>}
                           {canEdit && <MissingHandled rfpId={rfp_id} item={name} handle={handleMissingAction} />}
                         </span>
                       </span>
@@ -216,7 +227,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                   <ul className="mt-2 flex flex-col gap-1.5">
                     {missing.handled.map((h) => (
                       <li key={h.item} className="text-pretty text-muted-foreground">
-                        <span className="text-table">{h.item}</span>
+                        <span className="text-table">{plainMissing(h.item)?.line ?? h.item}</span>
                         <span className="block">
                           Handled by {actorName(h.by, roster)}, {formatDateTime(h.at)}
                           {h.note ? `: ${h.note}` : "."}{" "}

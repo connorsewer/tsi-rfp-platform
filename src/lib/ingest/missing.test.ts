@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { openDb, type Db } from "@/lib/domain/db";
 import { rfp_opportunities, workflow_events } from "@/lib/domain/schema";
-import { handleMissing, missingState, reopenMissing } from "./missing";
+import { handleMissing, missingState, plainMissing, reopenMissing } from "./missing";
 
 function setup() {
   const db = openDb(":memory:");
@@ -48,5 +48,15 @@ describe("suspected missing: Handled (D-151)", () => {
     expect(handleMissing(db, { rfp_id, item: " ", actor_id: "nikki.parker" }).ok).toBe(false);
     db.update(rfp_opportunities).set({ lifecycle_state: "won_closed" }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
     expect(handleMissing(db, { rfp_id, item: "Addendum 2", actor_id: "nikki.parker" }).ok).toBe(false);
+  });
+});
+
+describe("plainMissing", () => {
+  it("says the usual kinds in fixed words and leaves a named document as the reader wrote it", () => {
+    expect(plainMissing("Capture completeness is partial for all listed files")?.line).toBe("Some files may not have been read in full.");
+    expect(plainMissing("Pricing workbook (Attachment B)")?.line).toBe("No pricing form came with the RFP.");
+    expect(plainMissing("Any Q&A responses")?.line).toBe("The buyer's answers to questions aren't in the files.");
+    expect(plainMissing("Addendum 2")?.look).toMatch(/portal/);
+    expect(plainMissing("Attachment C: Insurance certificate")).toBeNull();
   });
 });

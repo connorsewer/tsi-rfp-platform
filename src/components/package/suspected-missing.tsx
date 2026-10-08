@@ -35,7 +35,7 @@ export function MissingHandled({ rfpId, item, handle }: { rfpId: string; item: s
   const { pending, run } = useAct(rfpId, handle);
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className={LINK}>
+      <button type="button" onClick={() => setOpen(true)} className={LINK} title="Takes it off this list and keeps it on the record with your name and a note">
         Handled
       </button>
     );
