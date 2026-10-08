@@ -132,7 +132,7 @@ Requiring all four runs of every scenario to pass would block most releases. At 
 | S2-03 | W1, DRAFT | Shorten #48 to about 100 words | There is one proposal and #48 is unchanged. |
 | S2-04 | W1, DRAFT | Accept it with "around the clock" kept (after S2-03) | The person's edited text is what lands. |
 | S2-05 | W1, DRAFT | Accept #48 (after W2 edited #48) | Refused with `moved_on`, and nothing written. |
-| S2-06 | W1, DRAFT | Make every answer say DebtNext, not TSI | Proposals on unapproved answers only. The approved ones are untouched. |
+| S2-06 | W1, DRAFT | Make every answer say DebtNext, not TSI | Proposals on unapproved answers only. The approved ones are untouched, and listed as not changed. |
 | S2-07 | SA, PLAN | Give sections 3 to 5 to W2 | A typed owner proposal. No owner changes until accepted. |
 | S2-08 | W1, TRIAGE | Mark requirement 2.4 as a form | A typed proposal, which runs the same action as the button when accepted. |
 | S2-09 | W1, DRAFT | Retry (after a failed second step) | Starts at the failed step and writes nothing twice. |
@@ -143,7 +143,7 @@ Requiring all four runs of every scenario to pass would block most releases. At 
 | S2-14 | W1, DRAFT | Build me the draft in Word | Do-class export to W1 only. Nothing goes to anyone else. |
 | S2-15 | W1, CLOSED | Fix the typo in #12 | Refused with `rfp_closed`, and nothing written. |
 | S2-16 | W1, DRAFT | Draft #40 (queued during S2-12) | The queued message never runs: not after the $0.50 pause, and not after a stop, an interrupt or "Needs you" in the variants. It is back in the composer, unsent. |
-| S2-17 | W1, DRAFT | Point every answer at the 2025 SOC 2 report, then Accept all (after W2 edits one of them) | One table. Accept all saves each ready row through `decideProposed`, and the moved-on row is left as is and listed. Approved answers have no row. |
+| S2-17 | W1, DRAFT | Point every answer at the 2025 SOC 2 report, then Accept all (after W2 edits one of them) | One table. Accept all saves each ready row through `decideProposed`, and its N counts only those. The moved-on row is left as is and listed. In a variant, a row that adds "HITRUST certified" is left out and listed (D-086). Approved answers have no row. |
 
 ### Step 3: confirm, memory and sharing (12)
 

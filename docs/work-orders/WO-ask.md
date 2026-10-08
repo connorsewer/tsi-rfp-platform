@@ -189,11 +189,16 @@ One migration, owned by Ask.
 - *Do* and *show* classes as tools, generated from definitions.
 - Proposals use wave 2's `ChangesReview`. Ask builds no review UI of its own.
   - Three or more changes in one batch show as one table, a row per answer. The table is a `ChangesReview` layout, shared with Writer view, not a second review.
-  - Each row is accepted through the press endpoint and `decideProposed`, exactly as one change is.
-  - A row whose answer moved on is left out of Accept all and says so. A row that moves on between drawing and the press is refused with `moved_on` and listed after the batch.
-  - Approved answers never get a row.
-  - Each row opens to the full redline, with Edit.
-  - Accept all on library changes takes "This RFP only". The other choices are made one row at a time.
+    - Each surface picks the layout with a prop, never a count rule inside the component. The conversation and pages other than Document use the table. On Draft › Document the review stays inline, under one batch bar.
+  - Each row is accepted through the press endpoint and `decideProposed`, exactly as one change is. Each row opens to the full redline, with Edit.
+  - Accept all leaves these rows out and lists them, for a person to decide one at a time:
+    - a row whose answer moved on;
+    - a change that adds a blocked claim (D-086).
+
+    A row that moves on between drawing and the press is refused with `moved_on` and listed after the batch.
+  - Approved answers never get a row. They are listed with the left-out rows ("2 approved answers not changed"), and each one opens so a person can propose anyway. No finding is dropped silently.
+  - The N in "Accept all N" counts only the rows the person can accept.
+  - Accept all takes "This RFP only" for library changes and "Keep for this RFP" for facts. The other choices are made one row at a time.
 - Undo this turn, with the declared undo kinds, and "Can't be undone" before any press on an act with no reverse.
 - The running meter in the composer.
 - @ mentions, and / workflows from the D-103 playbooks.
