@@ -71,6 +71,16 @@ export function batch(db: Db, batch_id: string): ProposedChange[] {
   return db.select().from(proposed_changes).where(eq(proposed_changes.batch_id, batch_id)).orderBy(asc(proposed_changes.created_at), asc(proposed_changes.proposed_change_id)).all();
 }
 
+/** What still waits on an RFP, from every source, oldest batch first so a run reads in its own order. */
+export function pendingFor(db: Db, rfp_id: string): ProposedChange[] {
+  return db
+    .select()
+    .from(proposed_changes)
+    .where(and(eq(proposed_changes.rfp_id, rfp_id), eq(proposed_changes.decision, "pending")))
+    .orderBy(asc(proposed_changes.created_at), asc(proposed_changes.proposed_change_id))
+    .all();
+}
+
 /** An RFP's batches from one source, newest first, with how many still wait. */
 export function batchesFor(db: Db, rfp_id: string, source: ChangeSource) {
   const rows = db
@@ -89,7 +99,7 @@ export function batchesFor(db: Db, rfp_id: string, source: ChangeSource) {
   return [...out.values()];
 }
 
-export type DecideResult = { ok: true; message: string; version: number | null } | { ok: false; message: string };
+export type DecideResult = { ok: true; message: string; version: number | null; target: Pick<ProposedChange, "target_type" | "target_id"> } | { ok: false; message: string };
 
 /**
  * Accept or reject one change. `edited_text` is the person's own version of the proposal from
@@ -161,5 +171,10 @@ export function decideProposed(
     })
     .run();
   const what = change.target_type === "content_item" ? "entry" : "answer";
-  return { ok: true, message: input.decision === "accepted" ? `Saved as version ${version}${edited ? " with your edits" : ""}.` : `Rejected. The ${what} stays as it was.`, version };
+  return {
+    ok: true,
+    message: input.decision === "accepted" ? `Saved as version ${version}${edited ? " with your edits" : ""}.` : `Rejected. The ${what} stays as it was.`,
+    version,
+    target: { target_type: change.target_type, target_id: change.target_id },
+  };
 }

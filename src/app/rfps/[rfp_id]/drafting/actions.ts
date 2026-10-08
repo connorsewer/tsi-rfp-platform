@@ -16,6 +16,9 @@ import { unlinkSameQuestion, copySameAnswer } from "@/lib/write/reworded";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 import { approveCleanAnswers, cleanAnswerIds } from "@/lib/write/clean-approve";
 import { acting, writer } from "@/lib/shell/me";
+import { applyDraftingNotes, setDraftingNotes } from "@/lib/draft/notes";
+import { decideProposed } from "@/lib/changes/proposed";
+import { currentResponse } from "@/lib/domain/latest-version";
 
 export interface DraftActionResult {
   ok: boolean;
@@ -162,4 +165,35 @@ export async function unlinkSameQuestionAction(input: { rfp_id: string; requirem
   const r = unlinkSameQuestion(getDb(), { ...input, actor_id: await acting() });
   revalidatePath(`/rfps/${input.rfp_id}/drafting`);
   return r;
+}
+
+/** D-178. The RFP's drafting notes: new drafts and revisions follow them. */
+export async function saveDraftingNotes(rfp_id: string, fd: FormData): Promise<DraftActionResult> {
+  const gate = await writer();
+  if (!gate.ok) return gate;
+  const r = setDraftingNotes(getDb(), { rfp_id, notes: String(fd.get("notes") ?? ""), actor_id: await acting() });
+  revalidatePath(`/rfps/${rfp_id}/drafting`);
+  return r;
+}
+
+/** D-178. Brings the drafted answers in line with the notes, each as a change to review. Approved answers are left alone. */
+export async function applyDraftingNotesAction(rfp_id: string): Promise<DraftActionResult> {
+  const gate = await writer();
+  if (!gate.ok) return gate;
+  const r = applyDraftingNotes(getDb(), gateway, { rfp_id, actor_id: await acting() });
+  revalidatePath(`/rfps/${rfp_id}/drafting`);
+  return r;
+}
+
+/** Accept or reject one proposed change on this RFP, from Word, the drafting notes or the consistency pass. Accepting writes the next version. */
+export async function decideRfpChange(rfp_id: string, input: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string }): Promise<DraftActionResult> {
+  const db = getDb();
+  const result = decideProposed(db, { ...input, rfp_id, actor_id: await acting() });
+  // An accepted answer is a new version: the checks read it, as after any edit.
+  if (result.ok && result.version && result.target.target_type === "response_item") {
+    const latest = currentResponse(db, result.target.target_id);
+    if (latest) checkInBackground(db, gateway, latest.response_item_id);
+  }
+  revalidatePath(`/rfps/${rfp_id}`, "layout");
+  return { ok: result.ok, message: result.message };
 }

@@ -1,0 +1,132 @@
+import { and, desc, eq } from "drizzle-orm";
+import type { AiGateway } from "@/lib/ai-gateway/contracts";
+import { pendingTargets } from "@/lib/changes/proposed";
+import { defineJobKind, enqueue } from "@/lib/chain/queue";
+import type { Db } from "@/lib/domain/db";
+import { latestResponses } from "@/lib/domain/latest-version";
+import { jobs, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { isJobLive, withExpiry } from "@/lib/extract/jobs";
+import { isClosed } from "@/lib/rfp/lifecycle";
+import { count } from "@/lib/format/count";
+import { draftResponse } from "./draft";
+import { NOTE_CHARS, type RevisionNote } from "./revise";
+
+/**
+ * D-178 (Nikki, 8 Oct). Drafting notes: one place to say how every answer on an RFP should read.
+ * New drafts and revisions follow them as they are written. "Apply to drafted answers" asks the
+ * drafter to bring the answers already there in line, and each new version waits as a proposed
+ * change a person reads, edits if they like, and accepts. Approved answers are never rewritten:
+ * they are counted, and a person sends one back to have it brought in line.
+ */
+
+export const NOTES_KIND = "drafting-notes";
+/** The notes are direction, not an essay: twice a revision note. */
+export const NOTES_CHARS = NOTE_CHARS * 2;
+
+export type NotesResult = { ok: true; message: string } | { ok: false; message: string };
+
+export function setDraftingNotes(db: Db, input: { rfp_id: string; notes: string; actor_id: string }): NotesResult {
+  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get();
+  if (!rfp) return { ok: false, message: "That RFP doesn't exist." };
+  if (isClosed(rfp.lifecycle_state)) return { ok: false, message: "This RFP is closed." };
+  const notes = input.notes.replace(/\r\n/g, "\n").trim();
+  if (notes.length > NOTES_CHARS) return { ok: false, message: `Keep the notes under ${NOTES_CHARS.toLocaleString("en-US")} characters.` };
+  if (notes === (rfp.drafting_notes ?? "")) return { ok: false, message: "Nothing changed." };
+  db.transaction((tx) => {
+    tx.update(rfp_opportunities).set({ drafting_notes: notes || null, updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).run();
+    tx.insert(workflow_events)
+      .values({
+        correlation_id: `drafting-notes-${input.rfp_id}`,
+        rfp_id: input.rfp_id,
+        event_type: "drafting.notes_saved",
+        actor_type: "user",
+        actor_id: input.actor_id,
+        previous_state: rfp.drafting_notes ?? null,
+        new_state: notes || null,
+        related_object_type: "rfp_opportunity",
+        related_object_id: input.rfp_id,
+      })
+      .run();
+  });
+  return { ok: true, message: notes ? "Saved. New drafts follow the notes." : "Notes cleared." };
+}
+
+export interface NotesPlan {
+  notes: string;
+  /** Drafted answers the notes can be applied to: not approved, no change already waiting. */
+  targets: string[];
+  /** Approved or final answers, left as they are. */
+  approved: number;
+  /** Answers with a proposed change still to decide. */
+  waiting: number;
+  running: boolean;
+}
+
+const latestJob = (db: Db, rfp_id: string) => withExpiry(db.select().from(jobs).where(and(eq(jobs.rfp_id, rfp_id), eq(jobs.kind, NOTES_KIND))).orderBy(desc(jobs.created_at)).get());
+
+export function notesPlan(db: Db, rfp_id: string): NotesPlan {
+  const rfp = db.select({ notes: rfp_opportunities.drafting_notes }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  const latest = [...latestResponses(db, rfp_id).values()].filter((r) => r.response_text.trim());
+  const settled = latest.filter((r) => r.status === "approved" || r.status === "final");
+  const open = latest.filter((r) => !settled.includes(r));
+  const waiting = pendingTargets(db, open.map((r) => r.requirement_id));
+  return {
+    notes: rfp?.notes ?? "",
+    targets: open.filter((r) => !waiting.has(r.requirement_id)).map((r) => r.requirement_id),
+    approved: settled.length,
+    waiting: waiting.size,
+    running: isJobLive(latestJob(db, rfp_id)),
+  };
+}
+
+export function applyDraftingNotes(db: Db, gateway: AiGateway, input: { rfp_id: string; actor_id: string }): NotesResult {
+  const plan = notesPlan(db, input.rfp_id);
+  if (!plan.notes.trim()) return { ok: false, message: "Write the notes first." };
+  if (plan.running) return { ok: false, message: "The notes are already being applied." };
+  if (plan.targets.length === 0) return { ok: false, message: plan.waiting ? "Every drafted answer already has a change to review." : "No drafted answer to apply them to." };
+  const batch_id = `notes-${input.rfp_id}-${Date.now()}`;
+  enqueue(
+    db,
+    { kind: NOTES_KIND, rfp_id: input.rfp_id, correlation_id: batch_id, progress_message: `Applying the drafting notes to ${count(plan.targets.length, "answer")}`, payload: { actor_id: input.actor_id, only: plan.targets } },
+    { gateway },
+  );
+  return { ok: true, message: `Applying the notes to ${count(plan.targets.length, "drafted answer")}. Each change waits for you to review.` };
+}
+
+defineJobKind(NOTES_KIND, {
+  run: async ({ db, gateway, job }) => {
+    const rfp_id = job.rfp_id!;
+    const { actor_id, only } = job.payload as { actor_id: string; only: string[] };
+    const notes = db.select({ n: rfp_opportunities.drafting_notes }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()?.n?.trim();
+    if (!notes) throw new Error("The drafting notes were cleared.");
+    const note: RevisionNote = { kind: "drafting_notes", id: "drafting_notes", text: `The team's drafting notes for every answer on this RFP: ${notes}`, by: actor_id, quote: notes };
+    // Picked up again after a restart: an answer already proposed, or approved meanwhile, is left alone.
+    const plan = new Set(notesPlan(db, rfp_id).targets);
+    const todo = only.filter((id) => plan.has(id));
+    let proposed = 0;
+    for (const [i, requirement_id] of todo.entries()) {
+      const r = await draftResponse(db, gateway, { rfp_id, requirement_id, correlation_id: job.correlation_id, revise: { notes: [note], propose: { batch_id: job.correlation_id, actor_id, reason: "Brought in line with the drafting notes." } } });
+      if (r.proposed) proposed++;
+      db.update(jobs)
+        .set({ progress: (i + 1) / todo.length, progress_message: `${i + 1} of ${todo.length} read, ${count(proposed, "change")} to review` })
+        .where(eq(jobs.job_id, job.job_id))
+        .run();
+    }
+    db.update(jobs)
+      .set({ status: "succeeded", progress: 1, progress_message: proposed ? `${count(proposed, "change")} to review` : "Every answer already follows the notes", finished_at: new Date().toISOString() })
+      .where(eq(jobs.job_id, job.job_id))
+      .run();
+  },
+  // What it had left: notesPlan leaves out the answers it already proposed.
+  again: (db, job) => {
+    if (!job.rfp_id) return null;
+    const plan = new Set(notesPlan(db, job.rfp_id).targets);
+    const left = ((job.payload as { only?: string[] }).only ?? []).filter((id) => plan.has(id));
+    return left.length ? { ...job.payload, only: left } : null;
+  },
+});
+
+/** The latest apply run's batch, for "Review N changes". */
+export function latestNotesBatch(db: Db, rfp_id: string): string | null {
+  return latestJob(db, rfp_id)?.correlation_id ?? null;
+}

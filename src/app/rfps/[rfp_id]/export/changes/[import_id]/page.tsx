@@ -5,7 +5,7 @@ import { formatDateTime } from "@/components/rfp/dates";
 import { SectionHeading } from "@/components/tsi/page-header";
 import { getDb } from "@/lib/domain/db";
 import { changesView } from "@/lib/export/changes-view";
-import { decideRfpChange } from "../../actions";
+import { decideRfpChange } from "../../../drafting/actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const metadata = { title: "Changes from Word · TSI RFX" };
