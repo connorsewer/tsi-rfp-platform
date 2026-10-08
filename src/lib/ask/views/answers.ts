@@ -1,0 +1,143 @@
+import { clipAtWord } from "@/lib/text/clip";
+import { encodeFlag } from "@/lib/tsi/governance-map";
+import { ANSWER_FILTERS, filterOf, matchesFilter, type AnswerFilter, type AnswerRow } from "@/lib/write/answers";
+import { answersPage } from "@/lib/write/answers-page";
+import { stripMarkers } from "@/lib/write/citations";
+import { declineWords } from "@/lib/write/starts";
+import { actorName } from "@/lib/shell/people";
+import { outside } from "../untrusted";
+import { defineView, type ViewContext } from "../view";
+
+/**
+ * Draft › Answers, opened on `?filter=` and `?requirement=` as the page is: the list in its
+ * sections, the run's state, and the open question with its answer and everything said about it.
+ * The questions are the buyer's, and so is anything that quotes them: an addendum's mention, the
+ * buyer's answer, a send-back's reason (which can carry either). An expert's reply and a review
+ * link's verdict are the expert's. All of it comes back marked.
+ */
+async function readAnswers({ db, principal, params, search }: ViewContext, defaultFilter: AnswerFilter) {
+  const query = { filter: search.get("filter") ?? undefined, requirement: search.get("requirement") ?? undefined, q: search.get("q") ?? undefined, version: search.get("version") ?? undefined };
+  const p = await answersPage(db, params.rfp_id, { personId: principal.person_id, actorId: principal.actor_id }, query, defaultFilter);
+  if (!p) return null;
+  // The questions come from Requirements once the package's files are read.
+  if (p.empty) return { questions: 0, files_read: p.hasReadFiles };
+  const roster = new Map(p.roster.map((x) => [x.id, x.name] as const));
+  const name = (id: string | null | undefined) => (id ? actorName(id, roster) : null);
+  const { detail, filter } = p;
+  const r = detail.requirement;
+  const item = detail.item;
+
+  const sections = new Map<string, AnswerRow[]>();
+  for (const row of p.rows.filter((x) => matchesFilter(x, filter, query.q))) sections.set(row.section, [...(sections.get(row.section) ?? []), row]);
+
+  return {
+    filter,
+    search: query.q ?? null,
+    counts: Object.fromEntries(ANSWER_FILTERS.map((f) => [f, p.rows.filter((x) => matchesFilter(x, f)).length])),
+    run: {
+      drafting: p.drafting && p.job ? { autopilot: !!(p.job.payload as { autopilot?: boolean }).autopilot, progress: p.job.progress, message: p.job.progress_message } : null,
+      without_a_draft: p.remaining,
+      draft_cost_each_usd: p.perDraft || null,
+      library_could_not_answer: p.declines.size,
+      expert_questions_first_drafts_wrote: p.waiting,
+      clean_to_approve: p.clean,
+      without_an_owner: p.unassigned,
+      last_submission: p.last && p.last.ready > 0 ? { year: p.last.bid.year, ready: p.last.ready } : null,
+      drafting_notes: { notes: p.draftingNotes.notes || null, answers_to_apply_to: p.draftingNotes.targets.length, approved: p.draftingNotes.approved, applying: p.draftingNotes.running, changes_waiting: p.pendingChanges },
+      consistency: p.consistency,
+    },
+    sections: [...sections].map(([section, rows]) => ({
+      section: outside("buyer_file", section),
+      questions: rows.map((x) => ({
+        requirement_id: x.requirement_id,
+        label: x.label,
+        question: outside("buyer_file", clipAtWord(x.text, 160)),
+        state: filterOf(x),
+        status: x.status,
+        version: x.version,
+        owner: x.owner_name,
+        flagged: x.flagged,
+        review_order: x.risk_rank,
+      })),
+    })),
+    // Audit 2 RF-07: a filter with nothing in it opens no answer.
+    open: p.emptyFilter
+      ? null
+      : {
+          question: {
+            requirement_id: r.requirement_id,
+            label: r.label,
+            text: outside("buyer_file", r.text),
+            response_type: r.response_type,
+            category: r.category,
+            mandatory: r.mandatory_level,
+            fills: r.answer_slot ? { sheet: r.answer_slot.sheet, cell: r.answer_slot.cell } : null,
+            character_limit: r.character_limit,
+            owner: name(r.owner_id),
+            expert: p.cover ? { domain: p.cover.domain, subject: p.cover.subject, asks: p.cover.ask?.name ?? null, why: p.cover.why } : null,
+            can_ask_buyer: p.canAskBuyer,
+            buyer_questions_due: p.questionsDue,
+            summary_of: p.summary,
+            contract_term: p.term ? { clause: p.term.clause.label, last: p.term.last ? { rfp: p.term.last.rfp_label, position: p.term.last.position, excerpt: p.term.last.excerpt, outcome: p.term.last.outcome } : null, earlier: p.term.earlier, exceptions: p.term.exceptions } : null,
+          },
+          declined: p.decline ? declineWords(p.decline) : null,
+          answer: item
+            ? {
+                version: item.version,
+                latest_version: detail.latestVersion,
+                versions: detail.versions,
+                status: item.status,
+                text: stripMarkers(item.response_text),
+                characters: item.response_text.length,
+                by: item.edited_by ? name(item.edited_by) : item.ai_run_id ? "first draft" : null,
+                restored_from: item.restored_from,
+                reused_from: p.reused,
+                revised_from: p.revision,
+                risk_score: item.risk_score,
+                checked: p.checked,
+                checking_now: p.checkingNow,
+                flags: item.flags.map((f) => ({ flag: encodeFlag(f).label, verdict: f.verdict, claim: stripMarkers(f.claim_text) })),
+                claims: item.claims.map((c) => ({ claim: c.claim_text, support: c.support_class, sources: c.source_ids.length })),
+                unsupported_inferences: item.unsupported_inferences,
+                open_questions: detail.openQuestions,
+                sources: detail.sourceSet?.map((s) => ({ id: s.content_item_id, title: s.title, trust: s.trust_status })) ?? null,
+                restricted_sources: item.restricted,
+                approval: detail.approval ? { by: name(detail.approval.actor_id), at: detail.approval.at, override_reason: detail.approval.override_reason, overridden_flags: detail.approval.overridden_flags } : null,
+              }
+            : null,
+          // A send-back's reason can quote the buyer: an answer recorded, an addendum read.
+          sent_back: p.sentBack ? { by: name(p.sentBack.actor_id), at: p.sentBack.at, reason: outside("buyer_file", p.sentBack.reason) } : null,
+          asks_for_change: p.revisionAsks.map((n) => ({
+            kind: n.kind,
+            by: name(n.by),
+            says: n.kind === "over_limit" ? n.quote : outside(n.kind === "expert_reply" ? "expert_reply" : "buyer_file", n.quote),
+          })),
+          expert_questions: p.asks.map((q) => ({
+            id: q.id,
+            subject: q.subject,
+            to: q.person?.name ?? null,
+            status: q.status,
+            overdue: q.overdue,
+            due: q.due_at,
+            answer: q.answer ? { text: outside("expert_reply", q.answer.text), at: q.answer.at, by: name(q.answer.by), jev: q.answer.note?.text ?? null } : null,
+          })),
+          review_links: p.reviews.map(({ request: q, reviewer }) => ({
+            reviewer,
+            status: q.status,
+            verdict: q.action,
+            reason: outside("expert_reply", q.reason),
+            conditions: outside("expert_reply", q.conditions),
+            version: q.version,
+            completed_at: q.completed_at,
+            open_until: q.status === "completed" ? null : q.expires_at,
+          })),
+          notes: p.notes.map((n) => ({ kind: n.kind, urgent: n.urgent, says: n.type === "addendum" || n.type === "buyer" ? outside("buyer_file", n.text) : n.text })),
+          next_to_read: p.next ? { requirement_id: p.next.requirement_id, label: p.next.label } : null,
+        },
+  };
+}
+
+export const answersView = defineView({ route: "/rfps/[rfp_id]/drafting", title: "Answers", read: (ctx) => readAnswers(ctx, "all") });
+
+/** Review › To approve: Answers, opened on the answers waiting for approval. */
+export const toApproveView = defineView({ route: "/rfps/[rfp_id]/review/approve", title: "To approve", read: (ctx) => readAnswers(ctx, "review") });
