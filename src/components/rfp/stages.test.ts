@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { currentStage, locate, RFP_VIEWS, nextStagePath, stageOfState, stageProgress, STAGES, type StageFacts } from "./stages";
 
-const ALL_TABS = ["package", "extraction", "requirements", "qa", "decision", "plan", "drafting", "drafting/registry", "drafting/library", "review", "review/approve", "review/final-qa", "export", "submission", "submission/debrief", "timeline"];
+const ALL_TABS = ["package", "extraction", "requirements", "qa", "decision", "plan", "drafting", "drafting/registry", "drafting/library", "drafting/proposal", "review", "review/approve", "review/final-qa", "export", "submission", "submission/debrief", "timeline"];
 
 const F: StageFacts = { state: "final_qa", attested: true, extracted: true, hasDecision: true, hasTier: true, questions: 83, drafted: 83, approved: 1, submitted: false, hasOutcome: false };
 
@@ -9,7 +9,7 @@ describe("stages", () => {
   it("maps every existing tab route onto Nikki's stages, Activity apart", () => {
     const expected: Record<string, string | null> = {
       package: "triage", extraction: "triage", requirements: "triage", qa: "review", decision: "triage", plan: "plan",
-      drafting: "draft", "drafting/registry": "draft", "drafting/library": "draft", review: "review", "review/approve": "review", "review/final-qa": "review",
+      drafting: "draft", "drafting/registry": "draft", "drafting/library": "draft", "drafting/proposal": "draft", review: "review", "review/approve": "review", "review/final-qa": "review",
       export: "submit", submission: "submit", "submission/debrief": "debrief", timeline: null,
     };
     for (const tab of ALL_TABS) expect(locate(tab.split("/")).stage?.key ?? null).toBe(expected[tab]);

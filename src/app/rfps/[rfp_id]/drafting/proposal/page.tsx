@@ -1,0 +1,53 @@
+import { eq } from "drizzle-orm";
+import { Quiet } from "@/components/decide/section";
+import { PageFrame } from "@/components/tsi/page-header";
+import { ProposalForm } from "@/components/write/proposal-form";
+import { getDb } from "@/lib/domain/db";
+import { rfp_opportunities } from "@/lib/domain/schema";
+import { buildProposal, placeholderField, proposalOpen, proposalSettings } from "@/lib/export/proposal/build";
+import { LOCKUP_LABEL, LOCKUPS, TEMPLATE_IDS, TEMPLATES, signersFor } from "@/lib/export/proposal/templates";
+import { showViewerTimes } from "@/lib/shell/viewer-zone";
+import { saveProposalAct } from "./actions";
+
+export const metadata = { title: "Proposal · TSI RFX" };
+export const dynamic = "force-dynamic";
+
+/**
+ * D-176. Draft › Proposal: the full package in Nikki's branded template, open from the moment Plan
+ * & assign is done so the team works on the real document while they write (Connor, 8 Oct). The
+ * still-to-fill list is read from a real fill of the template, so it lists exactly what the file
+ * would still show as a [bracket].
+ */
+export default async function ProposalPage({ params }: PageProps<"/rfps/[rfp_id]/drafting/proposal">) {
+  await showViewerTimes();
+  const { rfp_id } = await params;
+  const db = getDb();
+  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  if (!rfp) return null;
+  if (!proposalOpen(rfp.lifecycle_state)) {
+    return (
+      <PageFrame width="wide">
+        <Quiet className="max-w-prose">
+          The branded proposal opens here once Plan & assign is done. It puts this RFP&rsquo;s answers, headings and exhibits into the brand&rsquo;s own Word template, with the cover, letter and executive summary filled from what the app knows.
+        </Quiet>
+      </PageFrame>
+    );
+  }
+  const { settings } = proposalSettings(db, rfp_id);
+  const built = await buildProposal(db, rfp_id);
+  const unfilled = [...new Map(built.unfilled.map((p) => placeholderField(p)).map((u) => [u.label, u] as const)).values()];
+  return (
+    <PageFrame width="wide">
+      <ProposalForm
+        rfpId={rfp_id}
+        settings={settings as never}
+        templates={TEMPLATE_IDS.map((id) => ({ id, label: TEMPLATES[id].label, brand: TEMPLATES[id].brand, lockups: TEMPLATES[id].lockups, closingHeadline: id === "debtnext", signers: signersFor(id) }))}
+        lockups={LOCKUPS.map((id) => ({ id, label: LOCKUP_LABEL[id] }))}
+        unfilled={unfilled}
+        counts={{ questions: built.questions, answered: built.answered, appendices: built.appendices }}
+        fileName={built.file_name}
+        save={saveProposalAct.bind(null, rfp_id) as never}
+      />
+    </PageFrame>
+  );
+}

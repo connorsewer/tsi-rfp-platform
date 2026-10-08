@@ -39,11 +39,13 @@ export const STAGES: Stage[] = [
   {
     key: "draft",
     label: "Draft",
-    about: "Write every answer from the library",
+    about: "Write every answer from the library and shape the branded proposal",
     sub: [
       { path: "drafting", label: "Answers" },
       { path: "drafting/library", label: "Library used" },
       { path: "drafting/registry", label: "Facts registry" },
+      // D-176: the whole package in Nikki's branded template, from the day drafting starts (Connor, 8 Oct).
+      { path: "drafting/proposal", label: "Proposal" },
     ],
   },
   {
