@@ -1,0 +1,46 @@
+import { randomUUID } from "node:crypto";
+import { revalidatePath } from "next/cache";
+import type { z } from "zod";
+import { superAdmin, writer } from "@/lib/shell/me";
+import { refreshOf, runAction, type ActionDef, type Who } from "./define";
+import type { PrincipalResult } from "./principal";
+import type { ActionRefusal } from "./refusal";
+import { REGISTRY, type ActionName, type Registry } from "./registry";
+
+/**
+ * The page's side of an action (WO-ask step 0a). A `"use server"` file exports
+ * `export const x = serverAction("name", (…the button's arguments) => input)`: the button keeps
+ * its arguments, and the definition runs for the person at the button through `runAction`.
+ * The parity guard and the gate table read that line's text (`shell/action-scan.ts`).
+ */
+
+/**
+ * The person at the button. It lives here, not in `./principal`, because it reads the request:
+ * `writer()` and `superAdmin()` wrap `currentMe()`, so a viewer, a signed-out request and the admin
+ * password (D-075, `admin: true`) refuse exactly as the buttons always have.
+ */
+export async function principalFromRequest(who: Who, name: string): Promise<PrincipalResult> {
+  const gate = who === "super_admin" ? await superAdmin() : await writer();
+  if (!gate.ok) return gate;
+  const { personId, actorId, role } = gate.me;
+  return { ok: true, principal: { person_id: personId, actor_id: actorId, role, via: "button", correlation_id: `${name}-${randomUUID()}` } };
+}
+
+type InputOf<N extends ActionName> = Registry[N] extends ActionDef<infer S, unknown> ? z.input<S> : never;
+type ResultOf<N extends ActionName> = Registry[N] extends ActionDef<z.ZodType, infer R> ? Awaited<R> : never;
+/** The button hands over every field of the input; the definition's schema checks the values. */
+type Fields<T> = { [K in keyof T]: unknown };
+
+export function serverAction<N extends ActionName, A extends unknown[]>(name: N, toInput: (...args: A) => Fields<InputOf<N>>) {
+  const def = REGISTRY[name] as unknown as ActionDef;
+  return async (...args: A): Promise<ResultOf<N> | ActionRefusal> => {
+    const who = await principalFromRequest(def.who, def.name);
+    if (!who.ok) return who;
+    const result = await runAction(def, who.principal, toInput(...args), {
+      ran: (input) => {
+        for (const path of refreshOf(def, input)) revalidatePath(path, "layout");
+      },
+    });
+    return result as ResultOf<N> | ActionRefusal;
+  };
+}

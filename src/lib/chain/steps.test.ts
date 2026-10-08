@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
-import { document_chunks, extracted_fields, jobs, package_items, portal_checklists, project_milestones, requirement_gates, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { accounts, document_chunks, domain_owners, extracted_fields, jobs, package_items, people, portal_checklists, project_milestones, requirement_gates, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { generateDecisionPackage } from "@/lib/decide/package";
 import { recordBidDecision } from "@/lib/decide/decision";
 import { assignTier } from "@/lib/decide/tier";
@@ -192,5 +192,52 @@ describe("Read the RFP again (A5-05)", () => {
     expect(texts).toContain("Describe your migration approach.");
     const [event] = db.select().from(workflow_events).all().filter((e) => e.event_type === "requirements.reread");
     expect(event).toMatchObject({ actor_id: "nikki.parker" });
+  });
+});
+
+// WO-ask step 0a: the owner fill acts for the person who approved the plan, read again when it runs.
+describe("the owner fill runs as a person", () => {
+  function drafting() {
+    const { db, rfp_id, gateway } = setup();
+    db.update(rfp_opportunities).set({ lifecycle_state: "drafting" }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
+    db.update(requirements).set({ kind: "question", category: "legal" }).where(eq(requirements.rfp_id, rfp_id)).run();
+    const lee = db.insert(people).values({ name: "Lee Counsel" }).returning().get();
+    db.insert(domain_owners).values({ person_id: lee.person_id, domain: "legal", role_type: "primary" }).run();
+    const joanna = db.insert(people).values({ name: "Joanna Neal" }).returning().get();
+    const off = db.insert(people).values({ name: "Pat Gone" }).returning().get();
+    db.insert(accounts)
+      .values([
+        { person_id: joanna.person_id, actor_id: "joanna.neal", role: "writer" },
+        { person_id: off.person_id, actor_id: "pat.gone", role: "writer", turned_off_at: "2026-10-01T00:00:00.000Z" },
+      ])
+      .run();
+    return { db, rfp_id, gateway };
+  }
+  const ownerEventsOf = (db: Db) => db.select().from(workflow_events).all().filter((e) => e.event_type === "requirement.owner_assigned");
+
+  it("records the person in the job's payload, never the demo actor", async () => {
+    const { db, rfp_id, gateway } = drafting();
+    expect(startStep(db, gateway, rfp_id, "owner_fill", { actor_id: "joanna.neal" }).ok).toBe(true);
+    await settle(db, rfp_id);
+    expect(latestStepJob(db, rfp_id, "owner_fill")!.status).toBe("succeeded");
+    const events = ownerEventsOf(db);
+    expect(events.length).toBeGreaterThan(0);
+    expect(events.every((e) => e.actor_id === "joanna.neal")).toBe(true);
+  });
+
+  it("stops for a turned-off account, and for a job with nobody on it, writing nothing", async () => {
+    for (const payload of [{ actor_id: "pat.gone" }, {}]) {
+      const { db, rfp_id, gateway } = drafting();
+      expect(startStep(db, gateway, rfp_id, "owner_fill", payload).ok).toBe(true);
+      await settle(db, rfp_id);
+      expect(latestStepJob(db, rfp_id, "owner_fill")!.status).toBe("failed");
+      expect(ownerEventsOf(db)).toEqual([]);
+    }
+  });
+
+  it("approving the plan hands the approver to the fill", () => {
+    const { db, rfp_id, gateway } = drafting();
+    expect(continueChain(db, gateway, rfp_id, "plan_approved", { actor_id: "joanna.neal" })).toBe("owner_fill");
+    expect(latestStepJob(db, rfp_id, "owner_fill")!.payload).toMatchObject({ after: "plan_approved", actor_id: "joanna.neal" });
   });
 });

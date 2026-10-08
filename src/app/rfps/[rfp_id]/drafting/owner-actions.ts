@@ -68,7 +68,8 @@ export async function undoOwnerGroup(rfp_id: string, batch: string): Promise<Own
 export async function fillOwnersFromDomains(rfp_id: string): Promise<OwnerActionResult> {
   const gate = await writer();
   if (!gate.ok) return gate;
-  const r = startStep(getDb(), gateway, rfp_id, "owner_fill");
+  // The fill acts for whoever pressed it (WO-ask step 0a).
+  const r = startStep(getDb(), gateway, rfp_id, "owner_fill", { actor_id: gate.me.actorId });
   refresh(rfp_id);
   return { ok: r.ok, message: r.message };
 }

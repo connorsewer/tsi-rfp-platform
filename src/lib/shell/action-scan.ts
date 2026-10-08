@@ -5,7 +5,7 @@ import { join, relative } from "node:path";
  * Reads the server actions out of the source tree, by text, and says which gate each one reaches:
  * `acting()`, `writer()` or `superAdmin()`, called in the action itself or in a helper in the same
  * file that the action calls. `action-gates.test.ts` holds the tree to the table in
- * `action-gates.ts`; Ask's parity guard (WO-ask step 0a) reads the same scan. Text, not imports:
+ * `action-gates.ts`; Ask's parity guard (`lib/actions/parity.test.ts`) reads the same scan. Text, not imports:
  * 45 of the 46 action files import `next/cache` or `next/headers`, so importing them in a test or
  * a build step is a risk the scan avoids.
  */
@@ -28,8 +28,8 @@ export const isServerActionFile = (src: string) => /^\s*["']use server["']/.test
 
 /**
  * Top-level functions in a file, by name, with their bodies (up to the next top-level declaration).
- * An action can be `export async function x`, `export const x = async (` or, once the Ask registry
- * lands, `export const x = serverAction(` (or any wrapper call).
+ * An action can be `export async function x`, `export const x = async (` or
+ * `export const x = serverAction(` (or any wrapper call).
  */
 export function functions(src: string): Array<{ name: string; exported: boolean; body: string }> {
   const starts = [...src.matchAll(/^(export )?(?:async )?function (\w+)|^(export )?const (\w+) = (?:async )?(?:\(|\w+\()/gm)];
@@ -40,10 +40,28 @@ export function functions(src: string): Array<{ name: string; exported: boolean;
   }));
 }
 
-/** Each exported function of a "use server" file with the gates it reaches, directly or through local helpers. */
-export function gatesIn(src: string): Map<string, GateSet> {
+/**
+ * WO-ask step 0a: `export const x = serverAction("name", …)` serves the definition called `name`.
+ * The action's gate is that definition's `who`, which `serverAction` checks on the request.
+ */
+export function servedDefinitions(src: string): Map<string, string> {
+  return new Map([...src.matchAll(/^export const (\w+) = serverAction\(\s*"(\w+)"/gm)].map((m) => [m[1], m[2]] as const));
+}
+
+/**
+ * Each exported function of a "use server" file with the gates it reaches, directly or through
+ * local helpers. `definitionGates` says the gate of a served definition (`lib/actions/registry`);
+ * the scan is text only, so the caller hands it in.
+ */
+export function gatesIn(src: string, definitionGates?: (name: string) => GateSet | undefined): Map<string, GateSet> {
   const fns = functions(src);
-  const own = new Map(fns.map((f) => [f.name, new Set([...f.body.matchAll(GATE)].map((m) => m[1] as GateKind))] as const));
+  const served = servedDefinitions(src);
+  const own = new Map(
+    fns.map((f) => {
+      const defined = served.has(f.name) ? (definitionGates?.(served.get(f.name)!) ?? []) : [];
+      return [f.name, new Set([...[...f.body.matchAll(GATE)].map((m) => m[1] as GateKind), ...defined])] as const;
+    }),
+  );
   // A helper's gates flow to every function that calls it, until nothing changes.
   for (let grew = true; grew; ) {
     grew = false;
@@ -60,14 +78,28 @@ export function gatesIn(src: string): Map<string, GateSet> {
   return new Map(fns.filter((f) => f.exported).map((f) => [f.name, [...own.get(f.name)!].sort() as GateSet]));
 }
 
+/** Every "use server" file under `src`, with its path relative to `src` and its text. */
+function actionFiles(src: string): Array<{ rel: string; text: string }> {
+  return sourceFiles(src)
+    .map((file) => ({ rel: relative(src, file), text: readFileSync(file, "utf8") }))
+    .filter((f) => isServerActionFile(f.text));
+}
+
+const sorted = <T>(out: Record<string, T>) => Object.fromEntries(Object.entries(out).sort(([a], [b]) => a.localeCompare(b)));
+
 /** Every server action under `src`, keyed "app/x/actions.ts name", with its gates. */
-export function scanActionGates(src: string): Record<string, GateSet> {
+export function scanActionGates(src: string, definitionGates?: (name: string) => GateSet | undefined): Record<string, GateSet> {
   const out: Record<string, GateSet> = {};
-  for (const file of sourceFiles(src)) {
-    const text = readFileSync(file, "utf8");
-    if (!isServerActionFile(text)) continue;
-    const rel = relative(src, file);
-    for (const [name, gates] of gatesIn(text)) out[`${rel} ${name}`] = gates;
+  for (const { rel, text } of actionFiles(src)) for (const [name, gates] of gatesIn(text, definitionGates)) out[`${rel} ${name}`] = gates;
+  return sorted(out);
+}
+
+/** Every server action under `src`, keyed as above, with the definition it serves, or null (the parity guard's input). */
+export function scanServerActions(src: string): Record<string, string | null> {
+  const out: Record<string, string | null> = {};
+  for (const { rel, text } of actionFiles(src)) {
+    const served = servedDefinitions(text);
+    for (const f of functions(text)) if (f.exported) out[`${rel} ${f.name}`] = served.get(f.name) ?? null;
   }
-  return Object.fromEntries(Object.entries(out).sort(([a], [b]) => a.localeCompare(b)));
+  return sorted(out);
 }

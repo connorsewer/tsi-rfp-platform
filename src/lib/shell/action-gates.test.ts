@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ACTION_GATES, OPEN, OPEN_FILES } from "./action-gates";
 import { functions, gatesIn, scanActionGates } from "./action-scan";
+import { definitionGates } from "@/lib/actions/registry";
 
 /**
  * Every server action checks who is acting: `acting()`, `writer()` or `superAdmin()`, called in
@@ -15,7 +16,7 @@ import { functions, gatesIn, scanActionGates } from "./action-scan";
 const isOpen = (key: string) => Boolean(OPEN[key]) || Boolean(OPEN_FILES[key.split(" ")[0]]);
 
 describe("server action gates", () => {
-  const scanned = scanActionGates(join(process.cwd(), "src"));
+  const scanned = scanActionGates(join(process.cwd(), "src"), definitionGates);
 
   it("finds the server actions", () => {
     expect(Object.keys(scanned).length).toBeGreaterThan(200);
@@ -56,6 +57,15 @@ describe("server action gates", () => {
     expect([...gatesIn(code)]).toEqual([
       ["a", ["superAdmin"]],
       ["b", ["acting"]],
+    ]);
+  });
+
+  it("reads the gate of `serverAction(\"name\", …)` from the definition it serves (WO-ask 0a, H3)", () => {
+    const code = `"use server";\nexport const a = serverAction(\n  "plan_add_task",\n  (rfp_id: string) => ({ rfp_id }),\n);\nexport const b = serverAction("plan_set_kickoff_questions", () => ({ questions: [] }));\nexport const c = serverAction("no_such_action", () => ({}));\n`;
+    expect([...gatesIn(code, definitionGates)]).toEqual([
+      ["a", ["writer"]],
+      ["b", ["superAdmin"]],
+      ["c", []],
     ]);
   });
 });

@@ -54,6 +54,7 @@ src/lib/
   insights/      Leadership, Library and Team rollups (read-only)
   radar/         opportunity radar: the fit read at triage (past bids like this, library share), deterministic
   portals/       the portal watch: public buyer portals read each morning into Intake, each notice with why it came in (D-143)
+  actions/       every act defined once (`defineAction`): principal, role, closed check, registry. A button exports `serverAction("name", …)`; a new server action without a definition fails the parity guard (WO-ask)
   agent/         MCP tools (hosted /api/mcp and stdio), agent keys, work and propose lanes, caps
   shell/         nav, counts, actor, site and admin gates
   domain/        schema, enums, db, workflow events

@@ -1,0 +1,36 @@
+import type { Refusal, RefusalCode } from "@/lib/shell/me";
+
+/**
+ * Why an action refused (WO-ask step 0a). The request gates' codes come from `shell/me`
+ * (`signed_out`, `read_only`, `super_admin`); these are the ones `runAction` and Ask add:
+ * - `not_allowed`: the principal's role, or a job whose person can't act any more;
+ * - `rfp_closed`: the RFP is closed and the action isn't one of the few that work on a closed one;
+ * - `invalid_input`: the input doesn't parse; the message names the field;
+ * - `moved_on`, `over_allowance`, `on_the_line`, `stale_card`: for cards, spend and the line (step 0b on).
+ */
+export const ACTION_REFUSAL_CODES = ["not_allowed", "rfp_closed", "invalid_input", "moved_on", "over_allowance", "on_the_line", "stale_card"] as const;
+export type ActionRefusalCode = (typeof ACTION_REFUSAL_CODES)[number];
+
+/** The one refusal shape: today's `Refusal`, with the wider set of codes. Nothing a caller reads is removed. */
+export interface ActionRefusal extends Omit<Refusal, "code"> {
+  code: RefusalCode | ActionRefusalCode;
+}
+
+export const refuse = (code: ActionRefusalCode, message: string): ActionRefusal => ({ ok: false, code, error: message, message });
+
+const GATE_CODES: readonly string[] = ["signed_out", "read_only", "super_admin"];
+
+/** Whether a result is a refusal in the one shape, as opposed to an action's own `{ ok: false }`. */
+export function isActionRefusal(r: unknown): r is ActionRefusal {
+  if (!r || typeof r !== "object") return false;
+  const x = r as Record<string, unknown>;
+  return (
+    x.ok === false &&
+    typeof x.code === "string" &&
+    ((ACTION_REFUSAL_CODES as readonly string[]).includes(x.code) || GATE_CODES.includes(x.code)) &&
+    typeof x.message === "string" &&
+    x.message.length > 0 &&
+    x.error === x.message &&
+    (x.admin === undefined || x.admin === true)
+  );
+}
