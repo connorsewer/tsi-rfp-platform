@@ -1,12 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { inArray } from "drizzle-orm";
 import { z } from "zod";
+import { chargeTo } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
 import { AGENT_LANE } from "@/lib/domain/enums";
 import { extracted_fields, requirements, response_items, sme_questions } from "@/lib/domain/schema";
 import { practiceIds } from "@/lib/tour/practice-scope";
 import { READ_OPS, type AgentIdentity, type Op, type OpContext, type OpKind } from "./ops";
-import { correlationPrefix, ensureAgentBudget } from "./spend";
+import { agentOwner, correlationPrefix, ensureAgentBudget } from "./spend";
 import { STAGE_READ_OPS } from "./stage-ops";
 import { ASK_OPS, PROPOSE_OPS, WORK_OPS } from "./write-ops";
 
@@ -52,7 +53,7 @@ export function practiceRefusal(db: Db, args: Record<string, unknown>): { error:
   return null;
 }
 
-/** Validates the arguments, checks the lane and the daily cap, then runs the op. */
+/** Validates the arguments, checks the lane and the daily cap, then runs the op, charged to the agent (D-182). */
 export async function runOp(ctx: Omit<OpContext, "correlation_id">, name: string, args: unknown): Promise<unknown> {
   const op = findOp(name);
   if (!op) throw new Error(`No operation named ${name}. Known: ${OPS.map((o) => o.name).join(", ")}.`);
@@ -63,7 +64,7 @@ export async function runOp(ctx: Omit<OpContext, "correlation_id">, name: string
   const dry = (parsed as { dry_run?: boolean }).dry_run === true;
   if (op.kind === "work" && !dry) ensureAgentBudget(ctx.db, ctx.agent.name, ctx.agent.daily_cap_usd);
   const correlation_id = `${correlationPrefix(ctx.agent.name)}${name}:${randomUUID().slice(0, 8)}`;
-  return op.run({ ...ctx, correlation_id }, parsed);
+  return chargeTo({ owner: agentOwner(ctx.agent.name), via: "mcp" }, () => op.run({ ...ctx, correlation_id }, parsed));
 }
 
 /** The local agent: whoever runs the MCP server or CLI on this computer. */

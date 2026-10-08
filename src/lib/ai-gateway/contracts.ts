@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { AI_PROVIDER, JUDGE_ADAPTER, MODEL_TIER } from "@/lib/domain/enums";
+import { AI_PROVIDER, JUDGE_ADAPTER, MODEL_TIER, type Via } from "@/lib/domain/enums";
 import type { Embedder } from "./embedding-model";
 
 /**
@@ -33,6 +33,7 @@ export const AI_TASK_IDS = [
   "AI-TASK-032", // addendum_answer_reader (D-130 follow-on: the buyer's answers in a Q&A addendum, for the Q&A log)
   "AI-TASK-033", // required_forms_reader (D-150: each required form's kind, when it is due, and its duplicates)
   "AI-TASK-034", // drafting_consistency_editor (D-178: drafted answers made to agree, as proposed changes)
+  "AI-TASK-035", // conversation (D-181: Ask's turns, gateway.converse; WO-ask step 1)
 ] as const;
 export type AiTaskId = (typeof AI_TASK_IDS)[number];
 
@@ -106,16 +107,30 @@ export interface GenerateOptions {
   /** Override the tier's configured provider. Used by the settings switch demo. */
   provider?: (typeof AI_PROVIDER)[number];
   model_id?: string;
+  /**
+   * D-182. Who the run is charged to: a person's `actor_id`, `agent.<name>` or `system`. Left out,
+   * it is whoever the work in progress runs for (`@/lib/domain/charge`), else the system.
+   */
+  spend_owner?: string;
+  /** How the act that asked arrived (WO-ask step 0b). Left out, the work in progress's own. */
+  via?: Via | null;
 }
 
-/** Thrown when a provider's spend ceiling (plan §8b) would be exceeded. Logged, never retried. */
+/**
+ * D-182. Which limit refused: the person's own week, people's 75% of a provider's pool (the rest is
+ * kept for system work), or the whole pool.
+ */
+export type SpendScope = "person" | "people" | "pool";
+
+/** Thrown when a call would cross a spend limit (plan §8b, D-182). Logged, never retried. */
 export class SpendCeilingError extends Error {
   constructor(
     public provider: (typeof AI_PROVIDER)[number],
     public spent_usd: number,
     public ceiling_usd: number,
+    public scope: SpendScope = "pool",
   ) {
-    super(`Spend ceiling for ${provider}: ${spent_usd.toFixed(4)} of ${ceiling_usd} USD`);
+    super(`Spend ${scope === "person" ? "allowance" : scope === "people" ? "share for people" : "ceiling"} for ${provider}: ${spent_usd.toFixed(4)} of ${ceiling_usd} USD`);
     this.name = "SpendCeilingError";
   }
 }
@@ -235,6 +250,9 @@ export interface JudgeOptions {
   feature?: JudgeFeature;
   /** Force an adapter (tests, the spike). Default: typesafe when a key exists. */
   adapter?: (typeof JUDGE_ADAPTER)[number];
+  /** D-182. As on `GenerateOptions`. */
+  spend_owner?: string;
+  via?: Via | null;
   /**
    * Audit A-07. Reuse a stored TypeSafe read of the same state and questions (its `prompt_hash`)
    * instead of calling again. For reads that only change when the text does. The stored run's

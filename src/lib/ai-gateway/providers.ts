@@ -20,8 +20,11 @@ export class ProviderNotConfiguredError extends Error {
   }
 }
 
-/** Given (provider, model_id), returns a Vercel AI SDK language model. */
-export function resolveModel(provider: AiProvider, modelId: string): LanguageModel {
+/**
+ * Given (provider, model_id), returns a Vercel AI SDK language model. Only `checkedModel` calls
+ * this, so every call meets the spend check first (D-182, `spend-guard.test.ts`).
+ */
+export function resolveModel(provider: AiProvider, modelId: string): Exclude<LanguageModel, string> {
   switch (provider) {
     case "anthropic": {
       const apiKey = process.env.ANTHROPIC_API_KEY;

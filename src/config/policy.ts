@@ -178,16 +178,25 @@ export const policy = {
       "OpenAI restricted until IT approval. Env vars OPENAI_SPEND_CEILING_USD / ANTHROPIC_SPEND_CEILING_USD override.",
     ),
     /**
-     * D-178 (Connor, 8 Oct). OpenAI's week grows with the team: this much per person with a working
-     * writer or super admin sign-in. The env ceiling, when set, still overrides it.
+     * D-178 and D-182 (Connor, 8 Oct). Each working writer and super admin sign-in has this much a
+     * week, the providers added together, for work they start. OpenAI's pool grows with it: this
+     * much times the sign-ins. The env ceiling, when set, still overrides the pool.
      */
     per_user_usd: approved<Partial<Record<"openai" | "anthropic" | "azure" | "google", number>>>({ openai: 20 }, "Connor Laughlin", "2026-10-08T15:12:00Z", "Raised from a flat $10 a week to $20 a person a week."),
+    /** D-182. A viewer's week, for read-only Ask. */
+    viewer_ask_usd: pending(5, "Connor Laughlin", "Connor's number in D-182 (8 Oct). Viewers read with Ask and change nothing."),
+    /** D-182. The share of each provider's pool kept for system work: people's own work stops at the rest. */
+    system_reserve_share: pending(0.25, "Connor Laughlin", "Connor's number in D-182 (8 Oct). Extraction, the portal watch, intake and CRM sync run on when people's 75% is used."),
     /** AI plan phase 1: Jev had no meter and no cap. Reads past this in 24 hours are refused and show as "not checked". */
     jev_daily_calls: approved(20000, "Connor Laughlin", "2026-09-25T17:45:00Z", "About five 150-question RFPs of drafting and checks a day. Connor approved it on 25 Sep (audit H13, S4). Env TYPESAFE_DAILY_CALL_LIMIT overrides."),
     /** Jev audit. Share of the daily Jev reads kept for live RFP work: library cleanup and scripts stop when only this share is left. */
     jev_live_reserve: pending(0.25, "Connor Laughlin", "So a library run can never leave drafting and RFP checks unchecked for the day."),
     /** Jev audit. The Jev version every read asks for. Pinned so a TypeSafe release can't move the lines above without anyone deciding to. Env TYPESAFE_MODEL overrides. */
     jev_model: pending("jev-1.13.0", "Connor Laughlin", "Every line was set on jev-1.13. Change it in code after re-running the labelled reads on the new version."),
+  },
+  ask: {
+    /** D-181. A running Ask turn pauses when it has cost this much and asks whether to go on. */
+    turn_pause_usd: pending(0.5, "Connor Laughlin", "Connor's number in D-181 (8 Oct), replacing round 1's \"up to $0.10 runs on its own\"."),
   },
 } as const;
 

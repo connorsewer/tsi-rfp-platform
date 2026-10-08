@@ -321,11 +321,20 @@ export const ai_runs = sqliteTable(
     /** Validated output, or the failure object. Kept for the audit trail. */
     output: json<unknown>(),
     error: text(),
+    /**
+     * D-182. Who the run is charged to: a person's `actor_id`, `agent.<name>`, or `system`. Rows from
+     * before it was recorded read as the system's.
+     */
+    spend_owner: text().notNull().default("system"),
+    /** How the act that made the call arrived (WO-ask step 0b). Null for system work. */
+    via: text({ enum: E.VIA }),
     generated_at: now().notNull(),
   },
   (t) => [
     index("ai_runs_rfp_idx").on(t.rfp_id),
     index("ai_runs_provider_idx").on(t.provider),
+    // D-182: a person's week, and an agent's day.
+    index("ai_runs_owner_idx").on(t.spend_owner, t.generated_at),
     // The drafting page's cache key and the judge's stored-read lookup.
     index("ai_runs_prompt_idx").on(t.prompt_hash, t.status, t.generated_at),
     index("ai_runs_task_idx").on(t.task_id, t.status),

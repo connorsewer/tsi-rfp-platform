@@ -34,6 +34,7 @@ export const GROUP_LABEL: Record<string, string> = {
   sme: "Experts",
   library: "Library",
   spend: "Spend",
+  ask: "Ask",
 };
 
 const SETTING: Record<string, string> = {
@@ -89,6 +90,10 @@ const SETTING: Record<string, string> = {
   "library.facts_red_min": "Wrong figure line",
   "spend.jev_live_reserve": "Jev reads kept for live RFPs",
   "spend.jev_model": "Jev version",
+  "spend.per_user_usd": "AI allowance a person a week",
+  "spend.viewer_ask_usd": "Viewer Ask allowance a week",
+  "spend.system_reserve_share": "Pool kept for system work",
+  "ask.turn_pause_usd": "Ask turn pause",
 };
 
 /** Which stages read the value, so an approver can see the effect. From the code's readers. */
@@ -142,6 +147,10 @@ const USED_ON: Record<string, string[]> = {
   "library.facts_red_min": ["Library"],
   "spend.jev_live_reserve": ["Settings"],
   "spend.jev_model": ["Settings"],
+  "spend.per_user_usd": ["Settings"],
+  "spend.viewer_ask_usd": ["Settings"],
+  "spend.system_reserve_share": ["Settings"],
+  "ask.turn_pause_usd": ["Ask"],
 };
 
 const PROVIDER: Record<string, string> = { openai: "OpenAI", anthropic: "Anthropic", azure: "Azure", google: "Google" };

@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import { z } from "zod";
+import { chargeTo } from "@/lib/domain/charge";
 import { getDb, type Db } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
 import { isClosed } from "@/lib/rfp/lifecycle";
@@ -80,6 +81,10 @@ const CLOSED_AS: Record<string, string> = { won_closed: "won", lost_closed: "los
  * Runs one action for a principal, in four steps: the input is parsed, `who` is checked, a closed
  * RFP is refused unless the definition says `closedOk`, then the act runs. Every refusal has the one
  * shape (`./refusal`). `ran` is told once the act has run, with the parsed input.
+ *
+ * The act runs charged to its person (D-182, `@/lib/domain/charge`): its model calls count against
+ * their week, and the events it writes carry how it arrived. A background run it starts is the
+ * system's unless that run says otherwise.
  */
 export async function runAction<S extends z.ZodType, R>(
   def: ActionDef<S, R>,
@@ -101,7 +106,7 @@ export async function runAction<S extends z.ZodType, R>(
     if (isClosed(state)) return refuse("rfp_closed", `This RFP is closed (${CLOSED_AS[state!] ?? "closed"}), so nothing on it changes. A super admin can reopen one that was closed by hand.`);
   }
 
-  const result = await def.run(input, { db, principal });
+  const result = await chargeTo({ owner: principal.actor_id, via: principal.via }, () => def.run(input, { db, principal }));
   opts.ran?.(input);
   return result;
 }

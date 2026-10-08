@@ -5,12 +5,12 @@ import type { Db } from "@/lib/domain/db";
 import type { ModelTier } from "@/lib/domain/enums";
 import { getDb } from "@/lib/domain/db";
 import { ai_runs } from "@/lib/domain/schema";
-import type { AiRunResult, AiTask, GenerateOptions, ProvenanceEnvelope } from "./contracts";
+import { SpendCeilingError, type AiRunResult, type AiTask, type GenerateOptions, type ProvenanceEnvelope } from "./contracts";
 import { TASK_SCHEMA_VERSION } from "./task-schemas";
-import { resolveModel } from "./providers";
+import { checkedModel } from "./checked-model";
 import { getPrices, getTiers, priceFor } from "./settings";
 import { detectInjectionHints } from "./trust-boundary";
-import { ROUGH_MAX_OUTPUT_TOKENS, actualCostUsd, ensureSpendAllowed, estimateCostUsd, estimateInputTokens } from "./spend";
+import { actualCostUsd, chargeOf } from "./spend";
 import { recordEvent } from "@/lib/domain/events";
 
 const PROVIDER_NAME: Record<string, string> = { anthropic: "Anthropic", openai: "OpenAI", azure: "Azure", google: "Google" };
@@ -69,9 +69,10 @@ function reportedCannotComplete(object: unknown): boolean {
 
 /**
  * `AiGateway.generate` (work order item 5). Steps: resolve tier -> provider/model,
- * build the prompt, hash it, check the spend ceiling, call `generateObject` with no
- * tools, validate (one retry on schema failure), persist the `ai_runs` row and a
- * `workflow_events` row, and return the provenance envelope.
+ * build the prompt, hash it, call `generateObject` with no tools on a model whose every
+ * step meets the spend check first (`./checked-model`, D-182), validate (one retry on
+ * schema failure), persist the `ai_runs` row and a `workflow_events` row, and return the
+ * provenance envelope.
  */
 export async function generate<TInput, TOutput>(
   task: AiTask<TInput, TOutput>,
@@ -88,13 +89,12 @@ export async function generate<TInput, TOutput>(
   const promptHash = sha256(`${system}\n\n${user}`);
   const injectionHints = detectInjectionHints(user);
 
-  const prices = await getPrices(db);
-  const price = priceFor(prices, modelId);
-  const estimateUsd = estimateCostUsd(estimateInputTokens(system + user), ROUGH_MAX_OUTPUT_TOKENS, price);
-
-  await ensureSpendAllowed(
+  const price = priceFor(await getPrices(db), modelId);
+  // D-182: who the run is charged to, decided once so the check and the row agree.
+  const charge = chargeOf(opts);
+  const model = checkedModel(
     provider,
-    estimateUsd,
+    modelId,
     {
       rfp_id: opts.rfp_id,
       correlation_id: opts.correlation_id,
@@ -105,16 +105,17 @@ export async function generate<TInput, TOutput>(
       tier: task.tier,
       prompt_hash: promptHash,
       schema_version: TASK_SCHEMA_VERSION,
+      ...charge,
     },
     db,
   );
-
-  const model = resolveModel(provider, modelId);
 
   let object: TOutput | undefined;
   let usage = { input: 0, output: 0, cache_read: 0, cache_write: 0 };
   let status: "ok" | "cannot_complete_safely" | "schema_invalid" | "error" = "ok";
   let errorMessage: string | undefined;
+  // A retry the spend check refused: its refused row is written; the billed first attempt still is.
+  let refusedRetry: SpendCeilingError | undefined;
 
   // A failed schema attempt was still billed; its tokens count toward cost and the ceiling (audit A16).
   const addUsage = (u: { inputTokens?: number; outputTokens?: number; inputTokenDetails?: { cacheReadTokens?: number; cacheWriteTokens?: number } } | undefined) => {
@@ -139,6 +140,8 @@ export async function generate<TInput, TOutput>(
     object = result.object;
     addUsage(result.usage);
   } catch (err) {
+    // The check refused before anything was sent: it wrote its own row, and nothing was billed.
+    if (err instanceof SpendCeilingError) throw err;
     if (NoObjectGeneratedError.isInstance(err)) {
       addUsage(err.usage);
       const validationMessage = err.cause instanceof Error ? err.cause.message : String(err.cause ?? err.message);
@@ -149,8 +152,9 @@ export async function generate<TInput, TOutput>(
         addUsage(result.usage);
       } catch (err2) {
         if (NoObjectGeneratedError.isInstance(err2)) addUsage(err2.usage);
-        status = NoObjectGeneratedError.isInstance(err2) ? "schema_invalid" : "error";
-        errorMessage = describe(err2);
+        if (err2 instanceof SpendCeilingError) refusedRetry = err2;
+        status = NoObjectGeneratedError.isInstance(err2) || refusedRetry ? "schema_invalid" : "error";
+        errorMessage = refusedRetry ? `${validationMessage} (the retry was refused: ${refusedRetry.message})` : describe(err2);
       }
     } else {
       status = "error";
@@ -188,6 +192,8 @@ export async function generate<TInput, TOutput>(
     // D-128: what the prompt cache saved, beside the output (no column: it is telemetry, not a record).
     output: { result: object ?? null, injection_hints: injectionHints, ...(usage.cache_read || usage.cache_write ? { cache: { read: usage.cache_read, write: usage.cache_write } } : {}) },
     error: errorMessage ?? null,
+    spend_owner: charge.spend_owner,
+    via: charge.via,
   });
 
   recordEvent(db, {
@@ -201,6 +207,7 @@ export async function generate<TInput, TOutput>(
     metadata: { task_id: task.id, status },
   });
 
+  if (refusedRetry) throw refusedRetry;
   if (status === "schema_invalid" || status === "error") {
     throw new GenerateError(ai_run_id, status, errorMessage, provider);
   }

@@ -1,10 +1,13 @@
-import { and, desc, eq, gte, sql } from "drizzle-orm";
+import { and, desc, eq, gte, isNull, ne, sql } from "drizzle-orm";
 import { policy } from "@/config/policy";
 import { getSpendWindowStart } from "@/lib/ai-gateway/settings";
-import { aiSeats, ceilingFor, ceilingSource, jevBatchLimit, jevCallsToday, jevDailyLimit, spendWindowStart } from "@/lib/ai-gateway/spend";
+import { aiSeats, allowanceFor, ceilingFor, ceilingSource, jevBatchLimit, jevCallsToday, jevDailyLimit, spendByOwner, spendWindowStart, systemReserve } from "@/lib/ai-gateway/spend";
+import type { Role } from "@/lib/auth/accounts";
+import { SYSTEM_OWNER } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
 import { AI_PROVIDER, type AiProvider } from "@/lib/domain/enums";
-import { ai_runs, rfp_opportunities } from "@/lib/domain/schema";
+import { accounts, ai_runs, people, rfp_opportunities } from "@/lib/domain/schema";
+import { actorName } from "@/lib/shell/people";
 
 export interface SpendRow {
   provider: AiProvider;
@@ -14,6 +17,22 @@ export interface SpendRow {
   per_user?: { usd: number; seats: number };
   /** What the gateway counts against the ceiling: this window, TypeSafe judge runs excluded. */
   spent_usd: number;
+  reached: boolean;
+  /** D-182: what work people and agents started has spent, against their share of the ceiling. */
+  people_usd: number;
+  people_limit_usd: number;
+}
+
+/** D-182: one owner's week, the providers added together. */
+export interface OwnerWeek {
+  owner: string;
+  /** A person's name, "System work" or the agent's name. */
+  name: string;
+  kind: "person" | "agent" | "system";
+  role: Role | null;
+  usd: number;
+  /** A person's allowance. The system and agents have none: the pool and an agent's daily cap hold them. */
+  allowance_usd: number | null;
   reached: boolean;
 }
 
@@ -31,6 +50,8 @@ export interface SettingsView {
   total_usd: number;
   window_start: string | null;
   by_rfp: RfpSpendRow[];
+  /** D-182: each person's week, then agents and system work. */
+  by_owner: OwnerWeek[];
   /** AI plan phase 1: Jev reads in the last 24 hours against the daily limit. */
   jev: JevView;
 }
@@ -107,6 +128,13 @@ export async function settingsView(db: Db): Promise<SettingsView> {
     .groupBy(ai_runs.provider)
     .all();
   const spentBy = Object.fromEntries(counted.map((r) => [r.provider, r.total]));
+  const started = db
+    .select({ provider: ai_runs.provider, total: sql<number>`coalesce(sum(${ai_runs.cost_usd}), 0)` })
+    .from(ai_runs)
+    .where(and(since, ne(ai_runs.spend_owner, SYSTEM_OWNER), sql`coalesce(${ai_runs.judge_adapter}, '') != 'typesafe'`))
+    .groupBy(ai_runs.provider)
+    .all();
+  const startedBy = Object.fromEntries(started.map((r) => [r.provider, r.total]));
 
   const spend = AI_PROVIDER.map((provider) => {
     const ceiling_usd = ceilingFor(provider, db);
@@ -114,7 +142,9 @@ export async function settingsView(db: Db): Promise<SettingsView> {
     const ceiling_source = ceilingSource(provider);
     const each = policy.spend.per_user_usd.value[provider];
     const per_user = ceiling_source === "per_user" && each !== undefined ? { usd: each, seats: aiSeats(db) } : undefined;
-    return { provider, ceiling_usd, ceiling_source, per_user, spent_usd, reached: spent_usd >= ceiling_usd && (ceiling_usd > 0 || spent_usd > 0) };
+    const people_usd = startedBy[provider] ?? 0;
+    const people_limit_usd = ceiling_usd * (1 - systemReserve());
+    return { provider, ceiling_usd, ceiling_source, per_user, spent_usd, reached: spent_usd >= ceiling_usd && (ceiling_usd > 0 || spent_usd > 0), people_usd, people_limit_usd };
   });
 
   const total = db.select({ total: sql<number>`coalesce(sum(${ai_runs.cost_usd}), 0)` }).from(ai_runs).get();
@@ -134,5 +164,29 @@ export async function settingsView(db: Db): Promise<SettingsView> {
     .orderBy(desc(sql`sum(${ai_runs.cost_usd})`))
     .all();
 
-  return { spend, total_usd: total?.total ?? 0, window_start, by_rfp, jev: jevView(db) };
+  return { spend, total_usd: total?.total ?? 0, window_start, by_rfp, by_owner: weekByOwner(db, window_start), jev: jevView(db) };
+}
+
+/**
+ * D-182. Each person's week against their allowance: everyone who can sign in, spent or not, then
+ * anyone else charged this week (an agent, the demo actor with sign-in off) and system work last.
+ */
+export function weekByOwner(db: Db, since: string): OwnerWeek[] {
+  const spent = new Map(spendByOwner(db, since).map((r) => [r.owner, r.usd]));
+  const signIns = db
+    .select({ actor_id: accounts.actor_id, role: accounts.role, name: people.name })
+    .from(accounts)
+    .innerJoin(people, eq(people.person_id, accounts.person_id))
+    .where(isNull(accounts.turned_off_at))
+    .all();
+  const row = (owner: string, name: string, role: Role | null): OwnerWeek => {
+    const kind = owner === SYSTEM_OWNER ? "system" : owner.startsWith("agent.") ? "agent" : "person";
+    const usd = spent.get(owner) ?? 0;
+    const allowance_usd = kind === "person" ? allowanceFor(db, owner) : null;
+    return { owner, name, kind, role, usd, allowance_usd, reached: allowance_usd !== null && usd >= allowance_usd };
+  };
+  const listed = new Set(signIns.map((a) => a.actor_id));
+  const people_ = signIns.map((a) => row(a.actor_id, a.name, a.role)).sort((a, b) => b.usd - a.usd || a.name.localeCompare(b.name));
+  const others = [...spent.keys()].filter((o) => !listed.has(o) && o !== SYSTEM_OWNER).map((o) => row(o, o.startsWith("agent.") ? o.slice("agent.".length) : actorName(o), null));
+  return [...people_, ...others, row(SYSTEM_OWNER, "System work", null)];
 }

@@ -89,11 +89,21 @@ describe("agent keys (D-079)", () => {
     expect(updateAgentKey(db, { key_id: id, days: 5, actor_id: "nikki.parker" }, new Date("2026-09-27T00:00:00.000Z"))).toMatchObject({ ok: false });
   });
 
+  it("counts an agent's cap by who its runs are charged to, never by a correlation prefix (D-182)", () => {
+    const db = openDb(":memory:");
+    db.insert(S.ai_runs).values({ ...aiRun, correlation_id: "agent.helper:draft_rfp:1", spend_owner: "agent.helper", cost_usd: 0.3 }).run();
+    // Its prefix, but charged to the system: work the agent's act only set off.
+    db.insert(S.ai_runs).values({ ...aiRun, correlation_id: "agent.helper:check:2", spend_owner: "system", cost_usd: 5 }).run();
+    // Charged to the agent under another id: a drafting run it started.
+    db.insert(S.ai_runs).values({ ...aiRun, correlation_id: "draft-all-r1", spend_owner: "agent.helper", cost_usd: 0.2 }).run();
+    expect(agentSpendToday(db, "helper")).toBeCloseTo(0.5);
+  });
+
   it("keeps a renamed key's spend and requests with it (D-113)", () => {
     const db = openDb(":memory:");
     const made = createAgentKey(db, base);
     if (!made.ok) throw new Error(made.error);
-    db.insert(S.ai_runs).values({ ...aiRun, correlation_id: "agent.connor-claude:draft_rfp:1", cost_usd: 0.4 }).run();
+    db.insert(S.ai_runs).values({ ...aiRun, correlation_id: "agent.connor-claude:draft_rfp:1", spend_owner: "agent.connor-claude", cost_usd: 0.4 }).run();
     const filed = fileRequest(db, { agent_name: "connor-claude", on_behalf_of: "nikki.parker", kind: "other", summary: "Call the buyer" });
     if (!filed.ok) throw new Error(filed.error);
     const r = updateAgentKey(db, { key_id: made.row.key_id, name: "connor-code", actor_id: "nikki.parker" });

@@ -1,21 +1,24 @@
-import { and, eq, gte, inArray, isNull, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, isNull, ne, sql, type SQL } from "drizzle-orm";
+import { SYSTEM_OWNER, currentCharge, isPerson } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
 import { getDb } from "@/lib/domain/db";
-import type { AiProvider, ModelTier } from "@/lib/domain/enums";
+import type { AiProvider, ModelTier, Via } from "@/lib/domain/enums";
 import { JUDGE_ADAPTER } from "@/lib/domain/enums";
 import { accounts, ai_runs } from "@/lib/domain/schema";
 import { policy } from "@/config/policy";
-import { SpendCeilingError } from "./contracts";
+import { SpendCeilingError, type SpendScope } from "./contracts";
 import { getSpendWindowStart } from "./settings";
 import { dayInZone, startOfDayIn, TSI_ZONE } from "@/lib/time/zone";
 
 type JudgeAdapter = (typeof JUDGE_ADAPTER)[number];
 
 /**
- * Per-provider spend ceiling (work order item 3). Ceilings from env, falling back to
- * `policy.spend.ceilings_usd`. Checked before every real provider call (generate.ts and
- * judge.ts's llm-fallback adapter — the top-level build note: "a spend check happens
- * before any provider call").
+ * Spend limits (work order item 3, D-178, D-182). One check, `ensureSpendAllowed`, runs before
+ * every provider call: as model middleware before each step of a language-model call
+ * (`./checked-model`) and directly before each embedding batch (`./embed`). It holds three limits:
+ * - the pool: each provider's weekly ceiling, from env or the per-person amount times the seats;
+ * - people's share: work anyone starts stops at 75% of the pool, so system work keeps the rest;
+ * - a person's own week: $20 for a writer or super admin, $5 for a viewer.
  */
 const ENV_CEILING_VAR: Partial<Record<AiProvider, string>> = {
   openai: "OPENAI_SPEND_CEILING_USD",
@@ -120,13 +123,42 @@ async function windowStart(db: Db): Promise<string> {
   return spendWindowStart(await getSpendWindowStart(db));
 }
 
-async function spentSince(db: Db, provider: AiProvider, since: string): Promise<number> {
+/** Jev reads have their own daily limit and never count against a ceiling or an allowance. */
+const COUNTED = sql`coalesce(${ai_runs.judge_adapter}, '') != 'typesafe'`;
+
+async function spentSince(db: Db, since: string, which: SQL | undefined): Promise<number> {
   const row = await db
     .select({ total: sql<number>`coalesce(sum(${ai_runs.cost_usd}), 0)` })
     .from(ai_runs)
-    .where(and(eq(ai_runs.provider, provider), gte(ai_runs.generated_at, since), sql`coalesce(${ai_runs.judge_adapter}, '') != 'typesafe'`))
+    .where(and(which, gte(ai_runs.generated_at, since), COUNTED))
     .get();
   return row?.total ?? 0;
+}
+
+/**
+ * D-182. A person's week, the providers added together: a viewer's Ask allowance, or the
+ * per-person amount for a writer or super admin. Someone with no account is the demo super admin
+ * (sign-in off); a turned-off account has nothing.
+ */
+export function allowanceFor(db: Db, owner: string): number {
+  const account = db.select({ role: accounts.role, off: accounts.turned_off_at }).from(accounts).where(eq(accounts.actor_id, owner)).get();
+  if (account?.off) return 0;
+  if (account?.role === "viewer") return policy.spend.viewer_ask_usd.value;
+  return Object.values(policy.spend.per_user_usd.value).reduce<number>((sum, usd) => sum + (usd ?? 0), 0);
+}
+
+/** D-182. The share of each pool kept for system work, between 0 and 1. */
+export const systemReserve = () => Math.min(Math.max(policy.spend.system_reserve_share.value, 0), 1);
+
+/** What each owner has spent since `since`, the providers added together, most first. For Settings › System. */
+export function spendByOwner(db: Db, since: string): Array<{ owner: string; usd: number; runs: number }> {
+  return db
+    .select({ owner: ai_runs.spend_owner, usd: sql<number>`coalesce(sum(${ai_runs.cost_usd}), 0)`, runs: sql<number>`count(*)` })
+    .from(ai_runs)
+    .where(and(gte(ai_runs.generated_at, since), COUNTED, ne(ai_runs.status, "refused_ceiling")))
+    .groupBy(ai_runs.spend_owner)
+    .all()
+    .sort((a, b) => b.usd - a.usd || a.owner.localeCompare(b.owner));
 }
 
 export interface SpendCheckContext {
@@ -140,11 +172,34 @@ export interface SpendCheckContext {
   judge_adapter?: JudgeAdapter | null;
   prompt_hash: string;
   schema_version: string;
+  /** D-182. Who the call is charged to, and how its act arrived. Left out, the work in progress's own (`@/lib/domain/charge`). */
+  spend_owner?: string;
+  via?: Via | null;
 }
 
+/** Who a call is charged to: what its caller names, else whoever the work in progress runs for. */
+export function chargeOf(ctx: { spend_owner?: string; via?: Via | null }): { spend_owner: string; via: Via | null } {
+  const ambient = currentCharge();
+  return { spend_owner: ctx.spend_owner ?? ambient.owner, via: ctx.via !== undefined ? ctx.via : ambient.via };
+}
+
+interface Refusal {
+  scope: SpendScope;
+  spent: number;
+  limit: number;
+}
+
+const REFUSED: Record<SpendScope, (provider: AiProvider, owner: string) => string> = {
+  pool: (provider) => `Spend ceiling for ${provider}`,
+  people: (provider) => `People's share of the ${provider} pool (the rest is kept for system work)`,
+  person: (_provider, owner) => `${owner}'s allowance this week, all providers`,
+};
+
 /**
- * Throws `SpendCeilingError` (and records a `refused_ceiling` ai_runs row) when
- * `spent + estimate > ceiling`. No retry — the caller must not call the provider.
+ * The one spend check (D-182). Throws `SpendCeilingError` (and records a `refused_ceiling` ai_runs
+ * row) when the call would cross the pool, or, for work anyone starts, people's share of the pool
+ * or the person's own week. No retry: the caller must not call the provider. An unpriced model
+ * estimates as Infinity, so the pool refuses it.
  */
 export async function ensureSpendAllowed(
   provider: AiProvider,
@@ -152,10 +207,26 @@ export async function ensureSpendAllowed(
   ctx: SpendCheckContext,
   db: Db = getDb(),
 ): Promise<void> {
-  const ceiling = ceilingFor(provider, db);
+  const charge = chargeOf(ctx);
+  const owner = charge.spend_owner;
   const since = await windowStart(db);
-  const spent = await spentSince(db, provider, since);
-  if (spent + estimateUsd <= ceiling) return;
+  const pool = ceilingFor(provider, db);
+  const over = (spent: number, limit: number) => spent + estimateUsd > limit;
+
+  let refusal: Refusal | null = null;
+  const all = await spentSince(db, since, eq(ai_runs.provider, provider));
+  if (over(all, pool)) refusal = { scope: "pool", spent: all, limit: pool };
+  if (!refusal && owner !== SYSTEM_OWNER) {
+    const share = pool * (1 - systemReserve());
+    const started = await spentSince(db, since, and(eq(ai_runs.provider, provider), ne(ai_runs.spend_owner, SYSTEM_OWNER)));
+    if (over(started, share)) refusal = { scope: "people", spent: started, limit: share };
+  }
+  if (!refusal && isPerson(owner)) {
+    const allowance = allowanceFor(db, owner);
+    const mine = await spentSince(db, since, eq(ai_runs.spend_owner, owner));
+    if (over(mine, allowance)) refusal = { scope: "person", spent: mine, limit: allowance };
+  }
+  if (!refusal) return;
 
   await db.insert(ai_runs).values({
     rfp_id: ctx.rfp_id,
@@ -177,10 +248,12 @@ export async function ensureSpendAllowed(
     latency_ms: 0,
     status: "refused_ceiling",
     output: null,
-    error: `Spend ceiling for ${provider}: ${spent.toFixed(4)} + est ${estimateUsd.toFixed(4)} > ${ceiling} USD`,
+    error: `${REFUSED[refusal.scope](provider, owner)}: ${refusal.spent.toFixed(4)} + est ${estimateUsd.toFixed(4)} > ${refusal.limit.toFixed(4)} USD`,
+    spend_owner: owner,
+    via: charge.via,
   });
 
-  throw new SpendCeilingError(provider, spent, ceiling);
+  throw new SpendCeilingError(provider, refusal.spent, refusal.limit, refusal.scope);
 }
 
 // ------------------------------------------------------------ Jev (TypeSafe) meter

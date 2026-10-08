@@ -19,7 +19,7 @@ export interface PriceEntry {
   output_per_million_usd: number;
   /** D-128: what a prompt-cache read costs. Unset bills cached reads at the input price. */
   cache_read_per_million_usd?: number;
-  /** D-128: what writing the prompt cache costs (Anthropic, 5 minutes). Unset bills it at the input price. */
+  /** D-128: what writing the prompt cache costs (Anthropic, 5 minutes; OpenAI lists one too). Unset bills it at the input price. */
   cache_write_per_million_usd?: number;
 }
 /** Keyed by model_id. */
@@ -58,10 +58,11 @@ export const MODEL_CATALOG: Record<AiProvider, CatalogModel[]> = {
     { model_id: "claude-opus-5-5", label: "Claude Opus 5.5", input_per_million_usd: 4, output_per_million_usd: 20, cache_read_per_million_usd: 0.2, cache_write_per_million_usd: 5 },
     { model_id: "claude-fable-5-1", label: "Claude Fable 5.1", input_per_million_usd: 10, output_per_million_usd: 50, cache_read_per_million_usd: 0.25, cache_write_per_million_usd: 12.5 },
   ],
+  // WO-ask step 0b: cached input and cache writes from developers.openai.com/api/docs/pricing (Standard, short context), read 8 Oct 2026.
   openai: [
-    { model_id: "gpt-6-luna", label: "GPT-6 Luna", input_per_million_usd: 0.1, output_per_million_usd: 0.5 },
-    { model_id: "gpt-6-sol", label: "GPT-6 Sol", input_per_million_usd: 2, output_per_million_usd: 10 },
-    { model_id: "gpt-6.1-sol", label: "GPT-6.1 Sol", input_per_million_usd: 2, output_per_million_usd: 10 },
+    { model_id: "gpt-6-luna", label: "GPT-6 Luna", input_per_million_usd: 0.1, output_per_million_usd: 0.5, cache_read_per_million_usd: 0.01, cache_write_per_million_usd: 0.125 },
+    { model_id: "gpt-6-sol", label: "GPT-6 Sol", input_per_million_usd: 2, output_per_million_usd: 10, cache_read_per_million_usd: 0.2, cache_write_per_million_usd: 2.5 },
+    { model_id: "gpt-6.1-sol", label: "GPT-6.1 Sol", input_per_million_usd: 2, output_per_million_usd: 10, cache_read_per_million_usd: 0.1, cache_write_per_million_usd: 2.5 },
     { model_id: "gpt-5-nano", label: "GPT-5 nano", input_per_million_usd: 0.05, output_per_million_usd: 0.4 },
   ],
   azure: [],

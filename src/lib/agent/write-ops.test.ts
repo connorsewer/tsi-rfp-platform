@@ -66,10 +66,10 @@ function observedDraftCost(db: Db, rfp_id: string, cost_usd: number) {
     .run();
 }
 
-/** What the agent itself has spent today: a run carrying its correlation prefix. */
+/** What the agent itself has spent today: a run charged to it (D-182). */
 function agentSpent(db: Db, name: string, cost_usd: number) {
   db.insert(S.ai_runs)
-    .values({ correlation_id: `agent.${name}:earlier`, task_id: "AI-TASK-009", task_version: "1", kind: "generate", provider: "openai", model_id: "m", prompt_hash: "h", schema_version: "1", status: "ok", cost_usd })
+    .values({ correlation_id: `agent.${name}:earlier`, spend_owner: `agent.${name}`, task_id: "AI-TASK-009", task_version: "1", kind: "generate", provider: "openai", model_id: "m", prompt_hash: "h", schema_version: "1", status: "ok", cost_usd })
     .run();
 }
 
@@ -111,6 +111,8 @@ describe("draft_all: spends money, so it queues a job and calls no model", () =>
     const job = db.select().from(S.jobs).where(eq(S.jobs.job_id, r.job_id as string)).get()!;
     expect(job).toMatchObject({ kind: "drafting", rfp_id: rfp.rfp_id, status: "running", progress: 0, progress_message: "2 to draft" });
     expect(job.correlation_id).toMatch(/^agent\.local:draft_all:/);
+    // D-182: the run is charged to the agent, so its daily cap counts it.
+    expect(job.payload).toMatchObject({ spend_owner: "agent.local", via: "mcp" });
 
     expect(detached).toHaveBeenCalledTimes(1);
     expect(detached).toHaveBeenCalledWith(db, job.job_id, expect.any(Function));

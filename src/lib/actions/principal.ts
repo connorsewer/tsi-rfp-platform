@@ -1,13 +1,10 @@
 import { eq } from "drizzle-orm";
 import type { Role } from "@/lib/auth/accounts";
 import type { Db } from "@/lib/domain/db";
+import { VIA, type Via } from "@/lib/domain/enums";
 import { accounts } from "@/lib/domain/schema";
 import { signInOn } from "@/lib/shell/actor";
 import { refuse, type ActionRefusal } from "./refusal";
-
-/** How an act arrived: a page's button, Ask, an Ask task or routine, or an outside agent. */
-export const VIA = ["button", "ask", "task", "routine", "mcp"] as const;
-export type Via = (typeof VIA)[number];
 
 /**
  * Who an action runs for (WO-ask step 0a). Every action runs for an explicit principal and never

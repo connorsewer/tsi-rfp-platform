@@ -15,6 +15,7 @@ import { define, untrusted, type Op } from "./ops";
 import { agentSpendToday } from "./spend";
 import { fileRequest, requestsFor } from "./requests";
 import { AGENT_REQUEST_KIND, type SME_QUESTION_STATUS } from "@/lib/domain/enums";
+import { chargeFields, currentCharge } from "@/lib/domain/charge";
 
 /**
  * Work and propose ops (agent phase 1). Each wraps the same library function the app's own
@@ -127,7 +128,8 @@ export const WORK_OPS: Op[] = [
       const plan = { questions_open: count, will_draft: planned, estimated_usd: Number((per * planned).toFixed(2)), budget_left_usd: Number(remaining.toFixed(2)) };
       if (dry_run) return { would: "draft", ...plan };
       if (planned === 0) return { error: `The agent's daily budget has $${remaining.toFixed(2)} left, not enough for one draft. It resets at midnight UTC.` };
-      const job = startJob(db, { kind: "drafting", rfp_id, correlation_id, progress_message: `${planned} to draft` });
+      // D-182: the run is charged to the agent, so its daily cap counts it.
+      const job = startJob(db, { kind: "drafting", rfp_id, correlation_id, progress_message: `${planned} to draft`, payload: chargeFields(currentCharge()) });
       runDetached(db, job.job_id, () => draftAll(db, gateway, rfp_id, correlation_id, { job_id: job.job_id, limit: planned }));
       return { started: true, job_id: job.job_id, ...plan };
     },

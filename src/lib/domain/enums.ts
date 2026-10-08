@@ -266,6 +266,12 @@ export const ESCALATION_STATUS = ["none", "warning", "escalated", "resolved"] as
 
 // Events and people
 export const ACTOR_TYPE = ["user", "system", "integration"] as const;
+/**
+ * WO-ask step 0b. How an act arrived: a page's button, Ask, an Ask task or routine, or an outside
+ * agent. Stored in an event's metadata and on `ai_runs`, never read from an id's prefix.
+ */
+export const VIA = ["button", "ask", "task", "routine", "mcp"] as const;
+export type Via = (typeof VIA)[number];
 export const DOMAIN_OWNER_ROLE = ["primary", "backup", "approver", "contributor"] as const;
 
 // Content

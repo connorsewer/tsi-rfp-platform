@@ -11,11 +11,11 @@ import { ai_runs } from "@/lib/domain/schema";
 import { BATCH_JUDGE_FEATURES, JudgeAnswerSchema, SpendCeilingError, type JudgeAnswer, type JudgeOptions, type JudgeQuestion, type JudgeResult } from "./contracts";
 import type { JUDGE_ADAPTER } from "@/lib/domain/enums";
 import { TASK_SCHEMA_VERSION } from "./task-schemas";
-import { resolveModel } from "./providers";
+import { checkedModel } from "./checked-model";
 import { getPrices, getTiers, priceFor } from "./settings";
 import { guardJudgeState, wrapUntrusted } from "./trust-boundary";
 import { cachedCall, callLimits } from "./gateway";
-import { JudgeCallLimitError, ROUGH_MAX_OUTPUT_TOKENS, actualCostUsd, ensureJevAllowed, ensureSpendAllowed, estimateCostUsd, estimateInputTokens, jevCostUsd } from "./spend";
+import { JudgeCallLimitError, actualCostUsd, chargeOf, ensureJevAllowed, jevCostUsd } from "./spend";
 import { policy } from "@/config/policy";
 import { captureCases } from "@/lib/evals/jev-cases";
 
@@ -93,6 +93,7 @@ async function logJevRefusal(db: Db, state: Record<string, unknown>, questions: 
     status: "refused_ceiling",
     output: { feature: opts.feature ?? null },
     error: err.message.slice(0, 500),
+    ...chargeOf(opts),
   });
 }
 
@@ -122,6 +123,7 @@ async function logJudgeError(db: Db, adapter: JudgeAdapter, state: Record<string
     status: "error",
     output: { feature: opts.feature ?? null },
     error: String(err instanceof Error ? `${err.name}: ${err.message}` : err).slice(0, 500),
+    ...chargeOf(opts),
   });
 }
 
@@ -323,6 +325,7 @@ async function judgeTypesafe(
     status: "ok",
     output: { answers, calibrated, typesafe_model: res.model, feature: opts.feature ?? null, ...(guard.removed.length ? { planted_removed: guard.removed.map((l) => l.slice(0, 300)) } : {}) },
     error: null,
+    ...chargeOf(opts),
   });
 
   // Jev audit step 4: a few reads near each line are kept for a person to label. Never costs a call or fails the read.
@@ -362,14 +365,14 @@ async function judgeFallback(state: Record<string, unknown>, questions: JudgeQue
     wrapUntrusted([{ source_object_type: "other", source_object_id: "judge_state", text: JSON.stringify(state) }]),
   ].join("\n\n");
 
-  const prices = await getPrices(db);
-  const price = priceFor(prices, modelId);
+  const price = priceFor(await getPrices(db), modelId);
   const promptHash = sha256(`${system}\n\n${user}`);
-  const estimateUsd = estimateCostUsd(estimateInputTokens(system + user), ROUGH_MAX_OUTPUT_TOKENS, price);
+  const charge = chargeOf(opts);
 
-  await ensureSpendAllowed(
+  // D-182: the step meets the spend check first, as model middleware (./checked-model).
+  const model = checkedModel(
     provider,
-    estimateUsd,
+    modelId,
     {
       rfp_id: opts.rfp_id,
       correlation_id: opts.correlation_id,
@@ -381,11 +384,10 @@ async function judgeFallback(state: Record<string, unknown>, questions: JudgeQue
       judge_adapter: "llm-fallback",
       prompt_hash: promptHash,
       schema_version: TASK_SCHEMA_VERSION,
+      ...charge,
     },
     db,
   );
-
-  const model = resolveModel(provider, modelId);
   const t0 = performance.now();
   const result = await generateObject({ model, schema: JudgeAnswersSchema, ...cachedCall(provider, "JUDGE", system), prompt: user, temperature: 0, ...callLimits() });
   const latencyMs = Math.round(performance.now() - t0);
@@ -418,6 +420,7 @@ async function judgeFallback(state: Record<string, unknown>, questions: JudgeQue
     status: "ok",
     output: { answers, calibrated: false, feature: opts.feature ?? null },
     error: null,
+    ...charge,
   });
 
   return {
