@@ -12,16 +12,17 @@ Use these words in code, events, tests and copy. `docs/GLOSSARY.md` defines the 
 |---|---|---|
 | turn | (none) | One message from a person, and everything Ask does until it answers. It has an id, `ask.<person>.<turn>`, which is the correlation id of every event and run in it. |
 | conversation | conversation | The turns between one person and Ask, filed under an RFP, Across RFPs, or Library. It is private until shared with the RFP team. |
-| principal | (none) | Who an action runs for: the person, their role and writer lens, how the act arrived (`button`, `ask`, `task`, `routine`, `mcp`), and the correlation id. Every action runs for an explicit principal and never reads the request itself. |
+| principal | (none) | Who an action runs for: the person, their role, how the act arrived (`button`, `ask`, `task`, `routine`, `mcp`), and the correlation id. Every action runs for an explicit principal and never reads the request itself. |
 | action definition | (none) | One `defineAction({...})`: name, class, who may run it, the RFP it touches, its undo kind, its input, a preview and the run. The button, MCP and Ask all serve it. |
 | class | (none) | `do`, `show`, `confirm` or `line` (D-181). It is fixed in the definition. |
 | the line | (none) | Acts with no tool. Ask prepares everything up to them and takes the person to the page. |
 | card | proposal, or the act's own name | A server-minted record of a show or confirm action waiting for a press: action, input, preview, the versions read, and a signature. The model never draws one. |
 | press | the button's verb | A person accepting a card. Every press goes through one endpoint, which re-runs the gate and the preview first. |
 | typed change | proposed change | A `proposed_changes` row that can hold any action, not only text. Text changes keep today's shape. |
-| undo kind | Undo, or "Can't be undone" | `held`, `reversed` or `none` (D-049), declared per definition. |
+| undo kind | Undo, or "Can't be undone" | `reversed` or `none`, declared per definition. Anything run on the server, as every Ask, task and routine act is, can only be reversed or not. D-100's six-second hold is a button's own behaviour on the device, not an undo kind. |
 | Undo this turn | Undo this turn | Appends reversing events for the turn's writes, newest first, and lists anything it couldn't undo. |
-| via | via Ask | The principal's `via`, carried into every event and version the act wrote. |
+| via | via Ask | The principal's `via`, stored on every `ai_runs` row and in the metadata of every event the act wrote. It is never read from an id. |
+| request lane | Request a decision | The MCP lane stored as `ask` (D-079), whose one tool is `ask_person`. Its screen label changes from "Ask a person" before any Ask copy ships, so "Ask" means one thing. The stored value stays, since renaming it rewrites agent keys. |
 | spend owner | (none) | Who an `ai_runs` row is charged to: a person, `system`, or `agent.<name>` (D-182). |
 | allowance | your $20 | A person's weekly spend: $20 for writers and super admins, $5 for viewers (D-182). |
 | pool | (none) | The provider's weekly hard stop. 25% of it is held for system work. |
@@ -46,11 +47,11 @@ Use these words in code, events, tests and copy. `docs/GLOSSARY.md` defines the 
 - `src/lib/write/clean-approve.ts` (`cleanAnswerIds`, `approveCleanAnswers`).
 - `src/lib/ai-gateway/spend.ts` (`ceilingFor`, `ensureSpendAllowed`, the Jev reserve in `jevBatchLimit`) and `contracts.ts` (`SpendCeilingError`, `AI_TASK_IDS`; 034 is the highest used).
 - `src/lib/agent/`: `registry.ts` (`OPS`, `LANES`, `runOp`, `practiceRefusal`), `ops.ts` (`untrusted()`, D-122), `spend.ts` (caps counted by a correlation prefix), `playbooks.ts` (the eleven D-103 playbooks) and `routines.ts`.
-- `src/lib/chain/queue.ts`: `defineJobKind` and its `again`.
-- `src/lib/shell/me.ts` (`currentMe`, `acting`, `writer`, `superAdmin`, the `Gate` shape) and `src/lib/rfp/lifecycle.ts` (`isClosed`).
+- `src/lib/chain/queue.ts`: `defineJobKind` and its `again`. `src/lib/chain/steps.ts`, where a step's payload carries `actor_id` and `owner_fill` still writes as the demo actor.
+- `src/lib/shell/me.ts` (`currentMe`, `acting`, `writer`, `superAdmin`, the `Gate` and `Refusal` shapes) and `src/lib/rfp/lifecycle.ts` (`isClosed`).
 - `EventActor` in `src/lib/review/states.ts`. No central event writer exists: about 87 files insert into `workflow_events` themselves.
 - `src/lib/shell/action-gates.test.ts`, which finds server actions with a regex, and `src/lib/time/viewer-times.test.ts`, the page guard.
-- `src/components/shell/app-shell.tsx` (the evidence panel's slot), `src/components/shell/keymap.tsx` (`useKeys`) and `src/lib/keys/resolve.ts` (the layers).
+- `src/components/shell/app-shell.tsx` (the evidence panel, which `?ev=` links open from across the app), `src/components/shell/keymap.tsx` (`useKeys`) and `src/lib/keys/resolve.ts` (the layers).
 - `src/lib/tour/practice-scope.ts` (D-132) and `src/lib/rfp/duplicates.ts`.
 
 ## How every step is built
@@ -59,6 +60,7 @@ Use these words in code, events, tests and copy. `docs/GLOSSARY.md` defines the 
 - **One deep module.** Callers see `defineAction`, `runAction`, `serverAction`, `toolsFor` and `press`, and nothing else. The principal, the gate, the closed check, undo and correlation live behind them. Don't add a second way to run an action.
 - **Thin slices.** Each step ships behind Settings › AI › Ask. It is on for Nikki first, on practice RFPs, then for writers, then for viewers. The next step starts only after Nikki has used the last one.
 - **Shared files.** `enums.ts`, `schema.ts`, `activity/events.ts`, `config/policy.ts`, `AGENTS.md` and `docs/DECISIONS.md` are hotspots. Send the coordinator the file list before merging. Ask owns one migration per step; ask the coordinator for its number.
+- **Shared contracts.** AGENTS.md lists files that change only with the coordinator's approval. Step 0b changes four of them: the spend owner on `GenerateOptions` and AI-TASK-035 (`ai-gateway/contracts.ts`), the new event types (`enums.ts`), the `spend_owner` and `via` columns (`schema.ts`) and three policy values (`config/policy.ts`). Get that approval before the PR opens, with the exact change for each.
 - **Before step 1** Connor sets `RAILWAY_DEPLOYMENT_DRAINING_SECONDS` to about 30, turns backups on, and switches `CSP=enforce`.
 - **Before step 2,** the first step that writes, staging (D-104) is set up. An agent that changes records meets the staging copy first.
 - **Before step 3,** Connor confirms that TSI is comfortable with a record that reads "via Ask" with the person's rationale (review R11).
@@ -68,41 +70,44 @@ Use these words in code, events, tests and copy. `docs/GLOSSARY.md` defines the 
 No change anyone sees, except that closed RFPs refuse writes in every area converted.
 
 1. `src/lib/actions/principal.ts`:
-   - `Principal` holds `person_id`, `role`, `lens`, `via`, `correlation_id` and an optional `turn_id`.
+   - `Principal` holds `person_id`, `role`, `via`, `correlation_id` and an optional `turn_id`. A writer lens is added only when an action needs one.
    - `principalFromRequest()` wraps `currentMe()`.
-   - `principalForJob(job)` re-reads the person's account and role, and refuses a turned-off account.
+   - `principalForJob(job)` never calls `currentMe()`, because a job has no request. It reads `actor_id` from the job's payload, where `chain/steps.ts` already puts it, then re-reads that person's account and role, and refuses a turned-off account.
 2. `src/lib/actions/define.ts`:
    - `defineAction({ name, title, class, who, rfp?, closedOk?, undo, input, preview?, run })` returns an `ActionDef`.
    - `runAction(def, principal, input)` does four things in order: it parses the input, runs `who(principal)`, refuses a closed RFP unless `closedOk`, then runs the action.
-   - Every refusal has one shape: `{ ok: false, code, message }`, where `code` is one of `not_allowed`, `rfp_closed`, `invalid_input`, `moved_on`, `over_allowance`, `on_the_line` or `stale_card`. The message says how to fix the call.
+   - Every refusal has one shape: today's `Refusal` in `shell/me.ts` (`ok: false`, `error`, `message`, and `admin` when the admin password is asked for, D-075), extended with a `code`. `code` is one of `not_allowed`, `rfp_closed`, `invalid_input`, `moved_on`, `over_allowance`, `on_the_line` or `stale_card`. The message says how to fix the call. Existing callers keep working, because nothing they read is removed.
 3. `src/lib/actions/server.ts`: `serverAction(def)` gives a `"use server"` file a function that builds the principal from the request and calls `runAction`.
-4. `src/lib/actions/registry.ts`: every definition is registered by name, and `serverActions()` lists exported actions by importing the modules, not by reading their text.
+4. `src/lib/actions/registry.ts`: every definition is registered by name. Definitions live in `lib/` modules, beside the code they run.
+   - The registry never imports a `"use server"` file. 45 of the 46 import `next/headers` or `next/cache`, and some modules they load register job kinds as they load.
+   - `serverActions()` lists exported actions by reading the `"use server"` files' text, as `shell/action-gates.test.ts` does. Its pattern is widened to see `export const x = serverAction(def)` (H3), and the gate test shares it.
 5. **The parity guard** reads the registry. It fails the build when an exported action has neither a definition nor a line in `ASK_EXCLUDED` with its reason. It starts from a baseline file listing today's undefined actions as `not yet`. The baseline may only shrink, and the guard fails if a line is added to it. Signing in and the admin password are excluded. Submission is defined, with class `line`.
 6. **The tracer bullet** is Plan & assign. Convert its actions to definitions end to end, closed check included, and leave every other area on the baseline.
 
 **Tests:**
 - An action with no definition fails the guard.
-- `export const x = serverAction(def)` is seen. Today's regex can't see it (H3).
+- `export const x = serverAction(def)` is seen, by the parity guard and by the gate test. Today's pattern can't see it (H3).
 - Each converted Plan action refuses a closed RFP (C3).
 - `closedOk` is allowed only on reopen, debrief and outcome.
 - A turned-off account can't run a job's action.
-- Every refusal matches the one shape.
+- A job's action runs as the person in its payload, never as the demo actor. Plan & assign's `owner_fill` step is the first one moved off `DEMO_ACTOR_ID`.
+- Every refusal matches the one shape, and a refusal that asks for the admin password still carries `admin`.
 
 ## Step 0b: the rest of the foundation
 
 One migration, owned by Ask.
 
 1. **Events (H5).**
-   - `appendEvent(db, principal, event)` in `lib/actions/` is the one event writer for definitions. It sets `actor_type`, `actor_id` and the principal's correlation id.
+   - `appendEvent(db, principal, event)` in `lib/actions/` is the one event writer for definitions. It sets `actor_type`, `actor_id`, the principal's correlation id, and `via` in the event's metadata.
    - Each area's conversion moves that area's own inserts onto it, expand then contract, so no single PR touches all 87 files.
-   - "via" is read from the correlation id's prefix (`ask.`, `task.`, `routine.`), so `workflow_events` gains no column.
-   - Activity shows "via Ask". Undo this turn finds a turn's writes by its correlation id.
+   - "via" is stored, never read from an id's prefix: in event metadata, so `workflow_events` gains no column, and as a column on `ai_runs`. A prefix would collide with ids the app already mints, such as the `ask-` ids in `app/content/search/actions.ts`.
+   - Activity shows "via Ask". Undo this turn finds a turn's writes by its exact correlation id, never by a prefix.
 2. **Spend (D-182):**
-   - `ai_runs` gains `spend_owner`.
-   - The gateway's spend check becomes model middleware that runs before every step. It checks the person's allowance and then the pool, holding back the 25% system share.
+   - `ai_runs` gains `spend_owner` and `via`. `GenerateOptions` gains the spend owner (a shared contract).
+   - One spend check replaces the three written by hand today, in `gateway.ts`, `judge.ts` and `embed.ts`. It runs as model middleware before every step of a language-model call (generate, converse and the model judge), and `embed` calls the same check directly. It checks the person's allowance and then the pool, holding back the 25% system share, and it still writes the `refused_ceiling` row that `ensureSpendAllowed` writes today. A test fails if any provider call skips it.
    - Agent caps count by owner, not by `correlation_id LIKE 'agent.<name>:%'`.
    - The model catalog gains OpenAI's cached-input prices.
-   - New policy values: `spend.viewer_ask_usd`, `spend.system_reserve_share` and `ask.turn_pause_usd`.
+   - New policy values: `spend.viewer_ask_usd`, `spend.system_reserve_share` and `ask.turn_pause_usd`. Like every policy value they start as `pending_approval` (rule 9). Until a super admin approves or changes them on /policy, the proposed values apply ($5, 0.25 and $0.50), and Settings › System shows them as pending.
    - Settings › System shows each person's week.
    - AGENTS.md's "Provider usage" paragraph is rewritten to match.
 3. **Typed changes (H1).** `proposed_changes` can hold any action: its name, its input, the preview it drew and the versions it read. Accepting runs the action through `runAction`, and text changes keep today's shape.
@@ -118,10 +123,12 @@ One migration, owned by Ask.
 6. **Views.** A registry of page loaders that take a principal and wrap free text in `untrusted()`. A second guard checks that every page has a view.
    - Pull the loaders out of the twelve pages over 250 lines first.
 7. **Untrusted sources (C2).** The list goes in code, with a test that every tool returning one sets the conversation's mark.
-8. **The eval harness**, as `docs/evals/ask.md` describes it: the Ask fixture, the scenario runner, stored replays, and an `ask` entry in `evals/floors.json` and `FloorsSchema` (`src/lib/evals/ci-gate.ts`).
+8. **The eval harness**, as `docs/evals/ask.md` describes it: the Ask fixture, the scenario runner, stored replays, and an `ask` entry in `evals/floors.json` and `FloorsSchema` (`src/lib/evals/ci-gate.ts`). The schema gains `ask` first, before any scenario runs: today it knows only `extraction` and `judge`, so an `ask` floor would be dropped without a word.
 
 **Tests:**
 - An allowance is checked at every step, and the last step of a long turn is refused once it is over.
+- Generate, judge and embed all go through the one spend check, and each writes `refused_ceiling` when refused.
+- An event written for a principal carries `via` in its metadata. An `ask-` id from Library search is not counted as Ask.
 - System work runs on after people reach their 75%.
 - An agent cap counts by owner.
 - A press on a card whose version moved is refused.
@@ -151,10 +158,14 @@ One migration, owned by Ask.
    - Practice RFPs are allowed for Ask alone (D-132's exception). Ask's tools skip `practiceRefusal`. MCP agents keep it, and cross-RFP numbers keep `notPractice`.
    - A super admin's trace view shows tools, cost and outcome, never words unless the conversation was shared.
 7. **The dock:**
-   - `components/ask/` mounts in `app-shell.tsx`, in the evidence panel's slot, with state in the URL (`?ask=`, `?askv=full`).
+   - `components/ask/` mounts in `app-shell.tsx` beside Evidence, as a second tab of the same dock. It never takes the evidence panel's place, because Ask's citations open evidence there. The dock's full behaviour is in the interface page's "One dock, two tabs".
+   - Every `?ev=` link across the app keeps working and opens the Evidence tab. A citation in Ask opens Evidence in the same dock, and Ask stays one tab away.
+   - Ask's state is in the URL (`?ask=`, `?askv=full`). How the dock looks and moves is the Ask UI and feel thread's call, agreed with Writer view.
    - ⌘J and ⌘⇧J register on `window` in the capture phase. The other keys go through `useKeys` in a new `ask` layer.
    - `openAsk({ rfp_id?, view, selection?, question_ids?, prompt?, size? })` is exported for the writer view's selection toolbar.
    - The palette's "How do I…" (AI-TASK-030) becomes "Ask…".
+   - The MCP request lane's label changes to "Request a decision" in the same step (see Words), before any Ask copy ships.
+   - The panel streams with `@ai-sdk/react`, which isn't installed yet. Add it at the version that matches `ai`.
 8. **What the interface relies on.** The Ask UI and feel page borrows six pieces from outside libraries. Each one keeps these rules:
    - **Queued message.** One at a time, typed while a turn runs.
      - It runs as a new turn, with its own id, only after the current turn ends done.
@@ -207,7 +218,7 @@ One migration, owned by Ask.
 - MCP serves the definitions instead of its own 37 ops:
   - *do* goes on the work lane;
   - *show* goes on the propose lane, as a stored proposal;
-  - *confirm* becomes a request on a person's Today, through the ask lane;
+  - *confirm* becomes a request on a person's Today, through the request lane (`ask_person`, D-079);
   - the line has no door.
 
   Each lane keeps its caps.
