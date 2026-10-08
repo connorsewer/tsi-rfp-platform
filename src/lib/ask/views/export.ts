@@ -1,0 +1,39 @@
+import { exportPage } from "@/lib/export/export-page";
+import type { ExportEventRow } from "@/lib/export/paths";
+import { outside } from "../untrusted";
+import { defineView } from "../view";
+
+const n = (v: unknown) => Number(v ?? 0);
+/** When a file was last written, and its name (S-03: never a server path). */
+const written = (e: ExportEventRow | undefined) => (e ? { at: e.event_at, file: String(e.metadata.path ?? "").split("/").pop() || null, event: `event:${e.sequence}` } : null);
+
+/** Submit › Export: the pre-flight, the buyer's files and the Word document, the working copies back from Word, the CRM fields. Nothing here is sent; a person sends it. */
+export const exportView = defineView({
+  route: "/rfps/[rfp_id]/export",
+  title: "Export",
+  read: ({ db, params }) => {
+    const p = exportPage(db, params.rfp_id);
+    if (!p) return null;
+    return {
+      preflight: { questions: p.questions, approved: p.approvedCount, still_to_approve: p.open, not_drafted: p.undrafted, questionnaire_cells_empty: p.emptySlots },
+      word_document: { last_written: written(p.docx), approved: p.docx ? n(p.docx.metadata.approved_count) : null, not_yet_approved: p.docx ? n(p.docx.metadata.not_yet_approved_count) : null },
+      questionnaires: p.questionnaires.map((q) => {
+        const f = p.filled.get(q.package_item_id);
+        return {
+          id: q.package_item_id,
+          // The buyer's file, filled in place.
+          name: outside("buyer_file", q.original_filename ?? q.normalized_display_name),
+          last_written: written(f),
+          cells_filled: f ? n(f.metadata.cells_written) : null,
+          approved_without_a_cell: f && Array.isArray(f.metadata.unslotted) ? f.metadata.unslotted.length : null,
+        };
+      }),
+      working_copies_back: p.uploads.slice(0, 5).map((u) => ({ id: u.document_import_id, file: u.file_name, at: u.uploaded_at, changed: u.summary.changed, to_review: u.pending, accepted: u.accepted })),
+      crm: {
+        last_csv: written(p.csv),
+        note: p.preview.note,
+        fields: p.preview.rows.map((r) => ({ field: r.field, value: r.app_value, crm: r.crm_module === "unmapped" ? null : `${r.crm_module} · ${r.crm_field}`, on_conflict: r.conflict_policy })),
+      },
+    };
+  },
+});

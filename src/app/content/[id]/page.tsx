@@ -10,18 +10,15 @@ import { ContentEditor, SendEntryForReview } from "@/components/library/detail/c
 import { isEditable, versionLines } from "@/components/library/detail/version-lines";
 import { lobLabel, shortDate, topicLabel, typeLabel } from "@/components/library/labels";
 import { getDb } from "@/lib/domain/db";
-import { loadContentDetail, mustAlsoReview } from "@/lib/library/detail";
+import { entryPage } from "@/lib/library/entry-page";
 import { beforeApprove } from "@/lib/library/before-approve";
 import { me, seesSuperAdminEdits } from "@/lib/shell/me";
-import { waitingOnEntry } from "@/lib/library/change-home";
-import { changeRows } from "@/lib/export/changes-view";
 import { ChangesReview } from "@/components/export/changes-review";
 import { DeleteRecord } from "@/components/shell/delete-record";
 import { deleteContentAction } from "@/app/work/delete-actions";
 import { contentDeletePreview } from "@/lib/library/delete";
 import { actorName } from "@/lib/shell/people";
 import { suggestOwner } from "@/lib/library/owner-suggest";
-import { openVerdict, verdictsFor } from "@/lib/library/expert-verdicts";
 import {
   acceptSuggestionsAction,
   assignOwner,
@@ -38,15 +35,15 @@ import {
   setEntryTypeAction,
 } from "./actions";
 import { TAG_VALUES } from "@/lib/library/bulk-choices";
-import { openSuggestions, SETTABLE_TYPES } from "@/lib/library/entry-acts";
-import { cadenceMonths, cadenceWords, ENTRY_CADENCE_MONTHS, ENTRY_CADENCES, isEntryCadence, recheckDue } from "@/lib/library/review-cadence";
+import { SETTABLE_TYPES } from "@/lib/library/entry-acts";
+import { cadenceMonths, cadenceWords, ENTRY_CADENCE_MONTHS, ENTRY_CADENCES, isEntryCadence } from "@/lib/library/review-cadence";
 import { RecheckEditor } from "@/components/library/detail/recheck-editor";
 import { RestrictedEditor } from "@/components/library/detail/restricted-editor";
 import { RESTRICTED_OPTIONS, restrictedOf } from "@/lib/library/restricted";
 import { content_items } from "@/lib/domain/schema";
 import { eq } from "drizzle-orm";
-import { outcomeSignals, type OutcomeSignal } from "@/lib/outcomes/outcomes";
-import { shippedEvidence, type ShippedEvidence } from "@/lib/library/shipped";
+import type { OutcomeSignal } from "@/lib/outcomes/outcomes";
+import type { ShippedEvidence } from "@/lib/library/shipped";
 import { AddDocument } from "@/components/library/add-document";
 import { addDocument, decideLibraryChange } from "../actions";
 import { DOC_TYPES, type DocType } from "@/lib/retrieve/import/document-classify";
@@ -100,35 +97,19 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
   const signed = await me();
   const { id } = await params;
   const db = getDb();
-  const detail = loadContentDetail(db, id);
-  if (!detail) notFound();
-  const outcomes = outcomeSignals(db).get(id);
-  const shipped = shippedEvidence(db).get(id);
+  const page = entryPage(db, id);
+  if (!page) notFound();
+  const { detail, outcomes, shipped, decided, approved, retired, replacedBy, verdicts, waiting, verdict, cadence, open, alsoReview } = page;
   const { item, ledger, sources, usage, roster } = detail;
-  const decided = item.trust_status !== "imported_unreviewed" && item.approver_id;
   const history = versionLines(db, item, roster);
   const editable = isEditable(item);
-  const approved = item.trust_status === "approved_trusted" || item.trust_status === "approved_with_conditions";
-  const retired = isRetired(item.trust_status);
-  const replacedById = (item.metadata as { replaced_by?: { id?: string } } | null)?.replaced_by?.id;
-  const replacedBy = replacedById
-    ? (db.select({ id: content_items.content_item_id, title: content_items.title }).from(content_items).where(eq(content_items.content_item_id, replacedById)).get() ?? null)
-    : null;
-  const verdicts = verdictsFor(db, id);
-  // Writer view W2: changes sent from an answer, or an edited copy from Word, wait here for the owner.
-  const waiting = retired ? [] : changeRows(db, waitingOnEntry(db, id));
-  const verdict = retired ? null : openVerdict(verdicts);
-  const due = recheckDue(item);
-  const cadence = { months: cadenceMonths(item.domain_tags, item.review_cadence), due: approved ? due : null, overdue: approved && !!due && due < new Date().toISOString() };
-  const open = openSuggestions(item);
   const suggestion = [open.topic ? `topic ${topicLabel(open.topic)}` : null, open.lob ? `line of business ${lobLabel(open.lob)}` : null].filter(Boolean).join(", ") || null;
   const typeOptions = (SETTABLE_TYPES as readonly string[]).includes(item.content_type) ? SETTABLE_TYPES.map((t) => ({ value: t, label: typeLabel(t) })) : null;
+  // D-145: only a super admin is offered Delete.
+  const deletable = (await seesSuperAdminEdits()) ? contentDeletePreview(db, id) : null;
   // Audit IX-40 and the design plan: one line of facts, each only when it says something.
   // Audit U3-33: type, topics, line of business, use and "also review" live in the side column, so the
   // line keeps what the side column doesn't lead with: who keeps it, how it did and when it was checked.
-  const alsoReview = mustAlsoReview(item.domain_tags);
-  // D-145: only a super admin is offered Delete.
-  const deletable = (await seesSuperAdminEdits()) ? contentDeletePreview(db, id) : null;
   const facts = [
     item.owner_id ? `Owned by ${actorName(item.owner_id, roster)}` : "No owner yet",
     outcomes ? outcomeFact(outcomes) : null,

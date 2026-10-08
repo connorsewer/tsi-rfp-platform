@@ -26,7 +26,6 @@ const NO_VIEW: Record<string, string> = {
 /** Pages whose view is still to come in step 0b, a page or two a PR. The list only shrinks. */
 const NOT_YET = [
   "/content",
-  "/content/[id]",
   "/content/[id]/compare/[other]",
   "/content/changes/[import_id]",
   "/content/facts",
@@ -45,7 +44,6 @@ const NOT_YET = [
   "/rfps/[rfp_id]/drafting/library",
   "/rfps/[rfp_id]/drafting/proposal",
   "/rfps/[rfp_id]/drafting/registry",
-  "/rfps/[rfp_id]/export",
   "/rfps/[rfp_id]/export/changes/[import_id]",
   "/rfps/[rfp_id]/extraction",
   "/rfps/[rfp_id]/qa",
@@ -289,5 +287,53 @@ describe("the debrief's view", () => {
       answers: [{ label: "4.01", question: { untrusted: true, source: "buyer_file", text: "Describe your call recording." }, excerpt: "Every call is recorded.", mark: null }],
       marked: 0,
     });
+  });
+});
+
+describe("the export's view", () => {
+  it("shows the pre-flight, the buyer's questionnaire marked, and the CRM fields", async () => {
+    const db = openDb(":memory:");
+    const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Harbor County", issuer_name: "Harbor County", lifecycle_state: "drafting" }).returning().get();
+    db.insert(S.requirements).values({ rfp_id: rfp.rfp_id, ordinal: 1, source_label: "4.01", requirement_text: "Describe your call recording.", normalized_requirement: "4.01", category: "security" }).run();
+    db.insert(S.package_items)
+      .values({ rfp_id: rfp.rfp_id, source_type: "portal_download", original_filename: "Appendix E Questionnaire.xlsx", normalized_display_name: "Appendix E", captured_by: "nikki.parker", storage_reference: "x/e.xlsx", document_type: "questionnaire" })
+      .run();
+
+    const read = await readView(db, nikki, `/rfps/${rfp.rfp_id}/export`);
+    if (!read.ok) throw new Error(read.message);
+    const data = read.data as { crm: { fields: unknown[] } };
+    expect(read.title).toBe("Export");
+    expect(read.data).toMatchObject({
+      preflight: { questions: 1, approved: 0, still_to_approve: 1, not_drafted: 1 },
+      word_document: { last_written: null },
+      questionnaires: [{ name: { untrusted: true, source: "buyer_file", text: "Appendix E Questionnaire.xlsx" }, last_written: null }],
+    });
+    expect(data.crm.fields.length).toBeGreaterThan(5);
+    expect(await readView(db, nikki, "/rfps/nope/export")).toMatchObject({ ok: false, code: "invalid_input" });
+  });
+});
+
+describe("the library entry's view", () => {
+  it("marks an unreviewed import's words, and reads an approved entry's as TSI's", async () => {
+    const db = openDb(":memory:");
+    const entry = (title: string, trust_status: "imported_unreviewed" | "approved_trusted") =>
+      db
+        .insert(S.content_items)
+        .values({ title, content_type: "narrative", content_text_or_reference: `${title} text.`, content_hash: title, trust_status, origin: "library_doc" })
+        .returning()
+        .get();
+    const imported = entry("Call recording", "imported_unreviewed");
+    const approved = entry("Data retention", "approved_trusted");
+
+    const read = await readView(db, nikki, `/content/${imported.content_item_id}`);
+    if (!read.ok) throw new Error(read.message);
+    expect(read.title).toBe("Library entry");
+    expect(read.data).toMatchObject({ title: "Call recording", trust: { status: "imported_unreviewed", decided_by: null }, text: { untrusted: true, source: "library_import", text: "Call recording text." }, proposed_changes: [], verdicts: [] });
+
+    const ok = await readView(db, nikki, `/content/${approved.content_item_id}`);
+    if (!ok.ok) throw new Error(ok.message);
+    expect(ok.data).toMatchObject({ text: "Data retention text." });
+    expect(sourcesIn(ok.data)).toEqual([]);
+    expect(await readView(db, nikki, "/content/nope")).toMatchObject({ ok: false, code: "invalid_input" });
   });
 });
