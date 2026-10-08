@@ -8,7 +8,7 @@ import { importEditedDocument, readTaggedDocx } from "../upload";
 import { PLACEHOLDER, parseTag } from "../word-tags";
 import { buildProposal, cleanChoices, defaultAnswers, placeholderField, proposalBody, proposalDate, proposalOpen, proposalSettings, rfpNumber, saveProposalSettings, FIELD_KEYS } from "./build";
 import { answerParagraphs, fillProposal, type ProposalFields, type ProposalInput } from "./fill";
-import { TEMPLATE_IDS, defaultLockup, defaultTemplate, lockupPath, templatePath } from "./templates";
+import { TEMPLATES, TEMPLATE_IDS, defaultLockup, signersFor, defaultTemplate, lockupPath, templatePath } from "./templates";
 
 const A = "9281c018-9216-40bc-92c6-03d41211f61d";
 const empty = Object.fromEntries(FIELD_KEYS.map((k) => [k, ""])) as unknown as ProposalFields;
@@ -109,6 +109,15 @@ describe("filling Nikki's templates (D-177)", () => {
     expect(xml).toContain("Jeff Mersmann");
     expect(xml).toContain("President, ARM");
     expect(xml).not.toContain("Joel Petersen");
+  });
+
+  it("signs with the title as it should read, even where the template prints another", async () => {
+    const uas = TEMPLATES.uas.signer;
+    const { xml } = await docOf((await fillProposal(fs.readFileSync(templatePath("uas")), input("uas", { fields: { ...full, signer_name: uas.name, signer_title: uas.title } }))).buffer);
+    expect(xml).toContain("Patty Peterson");
+    expect(xml).toContain("Executive Vice President, UAS");
+    expect(xml).not.toContain("President, UAS (a TSI company)");
+    expect(signersFor("tsi").find((p) => p.name === "Thad Rooney")?.title).toBe("Executive Vice President, TSI CXBPO");
   });
 
   it("writes bullets in the template's styles, the last one in its final-bullet look", () => {
