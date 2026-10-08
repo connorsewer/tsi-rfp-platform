@@ -73,16 +73,25 @@ export interface IntakeQueueItem extends IntakeDecisionItem {
  * Every intake item still waiting on a person, oldest first: the classify_intake act's queue.
  * Read or not (I-01 reads on arrival), an item stays here until someone records its outcome.
  */
-export function intakeQueue(db: Db): IntakeQueueItem[] {
-  const rows = db.select().from(intake_events).where(isNull(intake_events.review_outcome)).orderBy(asc(intake_events.received_datetime)).all();
+export function intakeQueue(db: Db, only?: string[]): IntakeQueueItem[] {
+  // D-175: a routed_intake act walks just its own item, which already has an outcome.
+  const rows = db
+    .select()
+    .from(intake_events)
+    .where(only ? inArray(intake_events.intake_event_id, only.length ? only : [""]) : isNull(intake_events.review_outcome))
+    .orderBy(asc(intake_events.received_datetime))
+    .all();
   const failures = classificationFailures(db);
   const history = rows.length ? loadFitHistory(db) : undefined;
   return rows.map((r) => {
     const detail = intakeDetail(db, r.intake_event_id);
     const failed = failures.has(r.intake_event_id);
     const read = r.classification !== "unclassified" && !failed;
+    const item = decisionItem(db, r, failed, history);
     return {
-      ...decisionItem(db, r, failed, history),
+      ...item,
+      // Someone already chose to route it; the person it went to decides afresh.
+      suggestedOutcome: r.review_outcome === "routed" ? null : item.suggestedOutcome,
       received: r.received_datetime,
       channel: r.source_channel,
       sender: r.sender_name,

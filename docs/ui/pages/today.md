@@ -47,6 +47,7 @@ No new table. A pure function `openActs(db, actorId)` in `src/lib/today/acts.ts`
 | `approve_dispatch` | `sme_questions.status = 'pending_dispatch_approval'` | Approve SME question to <name> | `due_at` | Link to Write › SME questions |
 | `attest_package` | `package_completeness_state` not `complete_attested` | Attest the package | none | `components/package/attest-form.tsx` |
 | `classify_intake` | `intake_events.state = 'received'` | Classify N intake items | oldest `received_datetime` + 2 days | Link to `/intake` |
+| `routed_intake` | `review_outcome = 'routed'` and the latest review routed it to the viewer (D-175) | Decide an intake item routed to you | `reviewed_at` + 2 days | The intake decision form, for that one item |
 | `authorize_submission` | lifecycle in (final_qa, submission_ready), no active `submission_authorizations` | Authorize submission | `submission_deadline` | Link to Submit › Checklist |
 | `record_receipt` | submitted, no `submission_receipts` | Record the submission receipt | deadline + 1 day | Link to Submit › Checklist |
 | `library_review` | `content_items.trust_status = 'review_needed'` owned by the actor, or the top-100 target for a custodian | Review N library items / Start the top-100 review | Friday target from settings | Link to `/content?queue=review` |

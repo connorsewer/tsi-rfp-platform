@@ -49,6 +49,7 @@ export const ACT_ICON: Record<ActKind, LucideIcon> = {
   addendum_review: FileSearch,
   send_buyer_questions: MessageSquareShare,
   classify_intake: Inbox,
+  routed_intake: Inbox,
   start_final_qa: ClipboardList,
   sign_off_final_qa: ClipboardCheck,
   authorize_submission: Stamp,
