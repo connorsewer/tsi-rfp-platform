@@ -98,6 +98,13 @@ Only in `.env` (git-ignored) on a laptop and in Railway variables when hosted. N
 - Conventional commits (coordinator only).
 - Directory names in the Cowork workspace contain spaces. Quote paths.
 - UI work uses `impeccable` + `tsi-design-system` (brand) and the repo skills in `.claude/skills/`: `interface-design` (product-UI craft), `baseline-ui` (deslop pass), `web-design-guidelines` and `fixing-accessibility` (review). See DECISIONS.md D-008.
+- Engineering work uses four repo skills in `.claude/skills/`, adapted from Matt Pocock's (MIT; Connor's go on 8 Oct):
+  - `tdd`: red, then green, at agreed seams;
+  - `codebase-design`: deep modules;
+  - `domain-modeling`: keeps `docs/GLOSSARY.md` and the decisions current;
+  - `to-tickets`: splits a work order into tracer-bullet tickets.
+
+  The app's words are in `docs/GLOSSARY.md`.
 - User-facing copy follows VoiceDNA (`knowledge/brand/voice/VoiceDNA.md` in the TSI Marketing workspace). TSI, never "Transworld Systems Inc." except once in a footer.
 - Long commands run in the background.
 - **Migrations** (`drizzle/`): Drizzle skips a migration whose journal `when` is older than the last one applied on Railway. Number them in order, give each a fresh `when`, and merge them in number order. Check `drizzle/meta/_journal.json` on `main` for the next number.
