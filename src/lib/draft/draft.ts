@@ -31,6 +31,7 @@ import { frozenSourcesFor, sourceStanding } from "./sources";
 import { metaTalkIn } from "./voice";
 import { routingFor } from "./confidence";
 import { blanksIn, fillClientField } from "@/lib/retrieve/import/tidy";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * WO-draft item 2. Two phases, in order (plan §5b rule 2):
@@ -173,19 +174,17 @@ export function enforceFrozenCitations(
  * its queue until a person drafts it by hand or writes it, and Write can say why (W-05).
  */
 function recordDecline(db: Db, input: DraftInput, d: { reason_code: string; reason: string; retrieval_snapshot_id: string; ai_run_id: string | null }): void {
-  db.insert(workflow_events)
-    .values({
-      correlation_id: input.correlation_id,
-      rfp_id: input.rfp_id,
-      event_type: "response_item.draft_declined",
-      actor_type: "system",
-      actor_id: "draft.draftResponse",
-      reason: d.reason,
-      related_object_type: "requirement",
-      related_object_id: input.requirement_id,
-      metadata: { reason_code: d.reason_code, retrieval_snapshot_id: d.retrieval_snapshot_id, ai_run_id: d.ai_run_id },
-    })
-    .run();
+  recordEvent(db, {
+    correlation_id: input.correlation_id,
+    rfp_id: input.rfp_id,
+    event_type: "response_item.draft_declined",
+    actor_type: "system",
+    actor_id: "draft.draftResponse",
+    reason: d.reason,
+    related_object_type: "requirement",
+    related_object_id: input.requirement_id,
+    metadata: { reason_code: d.reason_code, retrieval_snapshot_id: d.retrieval_snapshot_id, ai_run_id: d.ai_run_id },
+  });
 }
 
 export interface DraftDecline {
@@ -314,6 +313,16 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
   const blanks = blanksIn(response_text).map((b) => `The draft still has a blank to fill before it goes out: ${b}`);
   const asides = metaTalkIn(response_text).map((m) => `The draft talks about its sources instead of to the buyer: "${m}"`);
   const cited = [...new Set(claims.flatMap((c) => c.source_ids))];
+  // One source_references row per cited item; the whole library answer is the locator.
+  const byId = new Map(frozen.used.map((s) => [s.content_item_id, s] as const));
+  const sources = cited.map((content_item_id) => ({
+    ...(isExpertReplyId(content_item_id)
+      ? { source_object_type: "sme_question" as const, source_object_id: smeIdOf(content_item_id) }
+      : { source_object_type: "content_item" as const, source_object_id: content_item_id }),
+    locator_value: byId.get(content_item_id)?.title ?? content_item_id,
+    checksum: byId.get(content_item_id)?.content_hash ?? null,
+  }));
+  const unsupported_inferences = [...result.unsupported_inferences, ...unsupported, ...blanks, ...asides];
 
   const proposing = revising && input.revise?.propose;
   if (proposing) {
@@ -323,7 +332,19 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
       source: "notes",
       actor_id: proposing.actor_id,
       batch_id: proposing.batch_id,
-      proposals: [{ target_type: "response_item", target_id: input.requirement_id, base_version: revising.version, base_text: revising.response_text, current_version: revising.version, proposed_text: response_text, reason: proposing.reason }],
+      proposals: [
+        {
+          target_type: "response_item",
+          target_id: input.requirement_id,
+          base_version: revising.version,
+          base_text: revising.response_text,
+          current_version: revising.version,
+          proposed_text: response_text,
+          reason: proposing.reason,
+          ai_run_id: run.ai_run_id,
+          provenance: { retrieval_snapshot_id: snapshot.retrieval_snapshot_id, source_content_item_ids: cited, sources, claims, unsupported_inferences },
+        },
+      ],
     });
     return { status: "ok", proposed: true, ...empty, retrieval_snapshot_id: snapshot.retrieval_snapshot_id, ai_run_id: run.ai_run_id, rejected_source_ids: rejected, stale_source_ids, ...usage };
   }
@@ -341,26 +362,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
 
   // The sources, the answer and its event land together, or not at all when a save beat this one to the number.
   const written = writeVersion(db, { requirement_id: input.requirement_id, open: previous?.version }, () => {
-    // One source_references row per cited item; the whole library answer is the locator.
-    const byId = new Map(frozen.used.map((s) => [s.content_item_id, s] as const));
-    const refIds = cited.map((content_item_id) => {
-      const source = byId.get(content_item_id);
-      return db
-        .insert(source_references)
-        .values({
-          ...(isExpertReplyId(content_item_id)
-            ? { source_object_type: "sme_question" as const, source_object_id: smeIdOf(content_item_id) }
-            : { source_object_type: "content_item" as const, source_object_id: content_item_id }),
-          locator_type: "whole_document",
-          locator_value: source?.title ?? content_item_id,
-          evidence_text: null,
-          checksum: source?.content_hash ?? null,
-          captured_at,
-          captured_by: "draft.draftResponse",
-        })
-        .returning()
-        .get().source_reference_id;
-    });
+    const refIds = sources.map((source) => db.insert(source_references).values({ ...source, locator_type: "whole_document", evidence_text: null, captured_at, captured_by: "draft.draftResponse" }).returning().get().source_reference_id);
 
     const row = db
       .insert(response_items)
@@ -374,7 +376,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
         source_reference_ids: refIds,
         claims,
         confidence_profile: profile,
-        unsupported_inferences: [...result.unsupported_inferences, ...unsupported, ...blanks, ...asides],
+        unsupported_inferences,
         required_domain_reviews: [...new Set([...result.required_domain_reviews, ...routing.required_reviews])],
         retrieval_snapshot_id: snapshot.retrieval_snapshot_id,
         ai_run_id: run.ai_run_id,
@@ -383,27 +385,25 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
       .returning()
       .get();
 
-    db.insert(workflow_events)
-      .values({
-        correlation_id: input.correlation_id,
-        rfp_id: input.rfp_id,
-        event_type: "response_item.drafted",
-        actor_type: "system",
-        actor_id: "draft.draftResponse",
-        new_state: routing.status,
-        related_object_type: "response_item",
-        related_object_id: row.response_item_id,
-        metadata: {
-          requirement_id: input.requirement_id,
-          version: row.version,
-          cited_source_count: cited.length,
-          rejected_source_ids: rejected,
-          stale_source_ids,
-          required_reviews: routing.required_reviews,
-          ...(revising && input.revise ? { revised_from: revising.version, notes: input.revise.notes.map(noteRecord) } : {}),
-        },
-      })
-      .run();
+    recordEvent(db, {
+      correlation_id: input.correlation_id,
+      rfp_id: input.rfp_id,
+      event_type: "response_item.drafted",
+      actor_type: "system",
+      actor_id: "draft.draftResponse",
+      new_state: routing.status,
+      related_object_type: "response_item",
+      related_object_id: row.response_item_id,
+      metadata: {
+        requirement_id: input.requirement_id,
+        version: row.version,
+        cited_source_count: cited.length,
+        rejected_source_ids: rejected,
+        stale_source_ids,
+        required_reviews: routing.required_reviews,
+        ...(revising && input.revise ? { revised_from: revising.version, notes: input.revise.notes.map(noteRecord) } : {}),
+      },
+    });
 
     db.update(requirements).set({ status: "drafted" }).where(eq(requirements.requirement_id, input.requirement_id)).run();
     return row;

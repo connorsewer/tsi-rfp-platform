@@ -2,11 +2,13 @@ import { randomUUID } from "node:crypto";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { PROPOSED_CHANGE_SOURCE } from "@/lib/domain/enums";
-import { content_items, proposed_changes, requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { content_items, proposed_changes, requirements, response_items, rfp_opportunities, source_references, type ProposalProvenance } from "@/lib/domain/schema";
+import { txDb } from "@/lib/domain/tx";
 import { editContentItem } from "@/lib/library/edit";
 import { editResponse, writeResponse } from "@/lib/review/states";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { changeOrder, unnumberedMarkers } from "@/lib/export/word-tags";
+import { recordEvent } from "@/lib/domain/events";
 
 /**
  * D-178. Every change a machine or a file proposes to an answer or a library entry waits here
@@ -27,6 +29,9 @@ export interface Proposal {
   proposed_text: string;
   reason?: string | null;
   authors?: string[];
+  /** The model run that proposed it, and what its own version would have carried (notes). */
+  ai_run_id?: string | null;
+  provenance?: ProposalProvenance | null;
 }
 
 /** Records one batch of proposals. Returns its id; callers name the batch (a Word upload's id) or get a fresh one. */
@@ -36,11 +41,24 @@ export function propose(
 ): string {
   const batch_id = input.batch_id ?? `changes-${randomUUID()}`;
   const created_at = (input.now ?? new Date()).toISOString();
+  if (input.proposals.length === 0) return batch_id;
   db.transaction((tx) => {
     for (const p of input.proposals)
       tx.insert(proposed_changes)
-        .values({ ...p, reason: p.reason ?? null, authors: p.authors ?? [], rfp_id: input.rfp_id, source: input.source, batch_id, created_by: input.actor_id, created_at })
+        .values({ ...p, reason: p.reason ?? null, authors: p.authors ?? [], ai_run_id: p.ai_run_id ?? null, provenance: p.provenance ?? null, rfp_id: input.rfp_id, source: input.source, batch_id, created_by: input.actor_id, created_at })
         .run();
+    // One event per call: a notes run proposes answer by answer, a Word upload or consistency pass all at once.
+    recordEvent(tx, {
+      correlation_id: input.source === "word" ? `import-${batch_id}` : batch_id,
+      rfp_id: input.rfp_id,
+      event_type: "proposed_change.proposed",
+      actor_type: input.source === "word" ? "user" : "system",
+      actor_id: input.actor_id,
+      new_state: "pending",
+      related_object_type: input.proposals.length === 1 ? input.proposals[0].target_type : null,
+      related_object_id: input.proposals.length === 1 ? input.proposals[0].target_id : null,
+      metadata: { source: input.source, batch_id, count: input.proposals.length, targets: input.proposals.map((p) => p.target_id) },
+    });
   });
   return batch_id;
 }
@@ -99,6 +117,9 @@ export function batchesFor(db: Db, rfp_id: string, source: ChangeSource) {
   return [...out.values()];
 }
 
+/** A refusal inside the decide transaction: thrown so everything it wrote rolls back, then returned. */
+class Refusal extends Error {}
+
 export type DecideResult = { ok: true; message: string; version: number | null; target: Pick<ProposedChange, "target_type" | "target_id"> } | { ok: false; message: string };
 
 /**
@@ -107,7 +128,17 @@ export type DecideResult = { ok: true; message: string; version: number | null; 
  */
 export function decideProposed(
   db: Db,
-  input: { change_id: string; decision: "accepted" | "rejected"; actor_id: string; edited_text?: string | null; note?: string; /** The RFP the page is on; null for the library. */ rfp_id?: string | null },
+  input: {
+    change_id: string;
+    decision: "accepted" | "rejected";
+    actor_id: string;
+    edited_text?: string | null;
+    note?: string;
+    /** The RFP the page is on; null for the library. */
+    rfp_id?: string | null;
+    /** The version the person read it against; accepting refuses when the answer has moved past it. */
+    seen_version?: number;
+  },
 ): DecideResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to decide." };
   const change = db.select().from(proposed_changes).where(eq(proposed_changes.proposed_change_id, input.change_id)).get();
@@ -124,57 +155,123 @@ export function decideProposed(
   // A Word batch reads on the timeline with its upload.
   const correlation_id = change.source === "word" ? `import-${change.batch_id}` : change.batch_id;
 
-  let version: number | null = null;
-  if (input.decision === "accepted") {
-    if (change.target_type === "response_item") {
-      const latest = db.select().from(response_items).where(eq(response_items.requirement_id, change.target_id)).orderBy(desc(response_items.version)).get();
-      const req = db.select({ rfp_id: requirements.rfp_id }).from(requirements).where(eq(requirements.requirement_id, change.target_id)).get();
-      if (latest?.response_text === words) return { ok: false, message: "The answer already reads this way." };
-      const r = latest
-        ? editResponse(db, { response_item_id: latest.response_item_id, response_text: words, actor_id: input.actor_id, correlation_id })
-        : writeResponse(db, { rfp_id: req?.rfp_id ?? "", requirement_id: change.target_id, response_text: words, actor_id: input.actor_id });
-      if (!r.ok) return { ok: false, message: r.error };
-      version = r.response_item.version;
-    } else {
-      const item = db.select({ id: content_items.content_item_id }).from(content_items).where(eq(content_items.content_item_id, change.target_id)).get();
-      if (!item) return { ok: false, message: "That library entry is gone." };
-      const r = editContentItem(db, {
-        content_item_id: change.target_id,
-        body: words,
-        actor_id: input.actor_id,
-        via: change.source === "word" ? "document_import" : "app",
-        note: [change.source === "word" ? "From an uploaded copy" : change.reason, change.authors.length ? `tracked by ${change.authors.join(", ")}` : null].filter(Boolean).join(", ") || undefined,
-        related_object_id: change.batch_id,
-      });
-      if (!r.ok) return { ok: false, message: r.message };
-      version = r.version;
-    }
-  }
+  // The version, the decision and its event land together; a second press finds it decided and changes nothing.
+  let outcome: { version: number | null; already: boolean };
+  try {
+    outcome = db.transaction((tx) => {
+      const t = txDb(tx);
+      // `seen_version` is the version the person read the change against. Anything newer means
+      // someone saved meanwhile: they read it again first (a moved-on card sends the newer one).
+      if (input.decision === "accepted" && input.seen_version !== undefined) {
+        const latest =
+          change.target_type === "response_item"
+            ? (t.select({ v: response_items.version }).from(response_items).where(eq(response_items.requirement_id, change.target_id)).orderBy(desc(response_items.version)).get()?.v ?? 0)
+            : (t.select({ v: content_items.version }).from(content_items).where(eq(content_items.content_item_id, change.target_id)).get()?.v ?? 0);
+        if (latest > input.seen_version) throw new Refusal(`The ${change.target_type === "content_item" ? "entry" : "answer"} changed since you opened this. Read it again before accepting.`);
+      }
+      const claimed = t
+        .update(proposed_changes)
+        .set({ decision: input.decision, decided_by: input.actor_id, decided_at: new Date().toISOString(), edited_text: edited, note: input.note?.trim() || null })
+        .where(and(eq(proposed_changes.proposed_change_id, change.proposed_change_id), eq(proposed_changes.decision, "pending")))
+        .run();
+      if (claimed.changes === 0) throw new Refusal("This change was already decided.");
 
-  db.update(proposed_changes)
-    .set({ decision: input.decision, decided_by: input.actor_id, decided_at: new Date().toISOString(), result_version: version, edited_text: edited, note: input.note?.trim() || null })
-    .where(eq(proposed_changes.proposed_change_id, change.proposed_change_id))
-    .run();
-  db.insert(workflow_events)
-    .values({
-      correlation_id,
-      rfp_id: change.rfp_id,
-      event_type: input.decision === "accepted" ? "proposed_change.accepted" : "proposed_change.rejected",
-      actor_type: "user",
-      actor_id: input.actor_id,
-      previous_state: "pending",
-      new_state: input.decision,
-      reason: input.note?.trim() || change.reason,
-      related_object_type: change.target_type,
-      related_object_id: change.target_id,
-      metadata: { source: change.source, batch_id: change.batch_id, base_version: change.base_version, result_version: version, edited: !!edited, authors: change.authors },
-    })
-    .run();
+      let version: number | null = null;
+      let already = false;
+      if (input.decision === "accepted") {
+        if (change.target_type === "response_item") {
+          const latest = t.select().from(response_items).where(eq(response_items.requirement_id, change.target_id)).orderBy(desc(response_items.version)).get();
+          if (latest?.response_text === words) {
+            // Nothing to write, and nothing left to decide: it no longer holds up the next pass.
+            version = latest.version;
+            already = true;
+          } else {
+            const req = t.select({ rfp_id: requirements.rfp_id }).from(requirements).where(eq(requirements.requirement_id, change.target_id)).get();
+            const r = latest
+              ? editResponse(t, { response_item_id: latest.response_item_id, response_text: words, actor_id: input.actor_id, correlation_id })
+              : writeResponse(t, { rfp_id: req?.rfp_id ?? "", requirement_id: change.target_id, response_text: words, actor_id: input.actor_id });
+            if (!r.ok) throw new Refusal(r.error);
+            version = r.response_item.version;
+            carryProvenance(t, change, r.response_item.response_item_id, !!edited);
+          }
+        } else {
+          const item = t.select({ body: content_items.content_text_or_reference, version: content_items.version }).from(content_items).where(eq(content_items.content_item_id, change.target_id)).get();
+          if (!item) throw new Refusal("That library entry is gone.");
+          if (item.body === words) {
+            version = item.version;
+            already = true;
+          } else {
+            // `db`, not `t`: the edit reindexes search through the raw client. One connection, so it
+            // still lands inside this transaction (its own becomes a savepoint).
+            const r = editContentItem(db, {
+              content_item_id: change.target_id,
+              body: words,
+              actor_id: input.actor_id,
+              via: change.source === "word" ? "document_import" : "app",
+              note: [change.source === "word" ? "From an uploaded copy" : change.reason, change.authors.length ? `tracked by ${change.authors.join(", ")}` : null].filter(Boolean).join(", ") || undefined,
+              related_object_id: change.batch_id,
+            });
+            if (!r.ok) throw new Refusal(r.message);
+            version = r.version;
+          }
+        }
+        t.update(proposed_changes).set({ result_version: version }).where(eq(proposed_changes.proposed_change_id, change.proposed_change_id)).run();
+      }
+      recordEvent(t, {
+        correlation_id,
+        rfp_id: change.rfp_id,
+        event_type: input.decision === "accepted" ? "proposed_change.accepted" : "proposed_change.rejected",
+        actor_type: "user",
+        actor_id: input.actor_id,
+        previous_state: "pending",
+        new_state: input.decision,
+        reason: input.note?.trim() || change.reason,
+        related_object_type: change.target_type,
+        related_object_id: change.target_id,
+        metadata: { source: change.source, batch_id: change.batch_id, base_version: change.base_version, result_version: version, edited: !!edited, authors: change.authors, ...(already ? { already: true } : {}) },
+      });
+      return { version, already };
+    });
+  } catch (err) {
+    if (err instanceof Refusal) return { ok: false, message: err.message };
+    throw err;
+  }
+  const { version, already } = outcome;
   const what = change.target_type === "content_item" ? "entry" : "answer";
   return {
     ok: true,
-    message: input.decision === "accepted" ? `Saved as version ${version}${edited ? " with your edits" : ""}.` : `Rejected. The ${what} stays as it was.`,
+    message:
+      input.decision === "rejected" ? `Rejected. The ${what} stays as it was.` : already ? `The ${what} already reads this way, so nothing was saved.` : `Saved as version ${version}${edited ? " with your edits" : ""}.`,
     version,
     target: { target_type: change.target_type, target_id: change.target_id },
   };
+}
+
+/**
+ * The proposing run's trail onto the version just written: the run, its frozen set and the
+ * sources it cited, so provenance and the citation checks read it like the drafter's own. The
+ * claims graded the proposed words; an edit changes them, so the sentence check reads it fresh.
+ */
+function carryProvenance(db: Db, change: ProposedChange, response_item_id: string, edited: boolean) {
+  const p = change.provenance;
+  if (!change.ai_run_id && !p) return;
+  const captured_at = new Date().toISOString();
+  const refIds = (p?.sources ?? []).map(
+    (source) => db.insert(source_references).values({ ...source, locator_type: "whole_document", evidence_text: null, captured_at, captured_by: "changes.decideProposed" }).returning().get().source_reference_id,
+  );
+  db.update(response_items)
+    .set({
+      ai_run_id: change.ai_run_id,
+      ...(p
+        ? {
+            retrieval_snapshot_id: p.retrieval_snapshot_id,
+            source_content_item_ids: p.source_content_item_ids,
+            source_reference_ids: refIds,
+            unsupported_inferences: p.unsupported_inferences,
+            ...(edited ? {} : { claims: p.claims }),
+          }
+        : {}),
+    })
+    .where(eq(response_items.response_item_id, response_item_id))
+    .run();
 }
