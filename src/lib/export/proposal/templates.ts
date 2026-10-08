@@ -38,8 +38,10 @@ export interface ProposalTemplate {
   /** The company the proposal speaks for, as the template's own words name it. */
   brand: string;
   file: string;
-  /** The signature the template ships with. The letter is left exactly as written while it signs. */
+  /** Who signs by default, with their title as it should read (Connor, 8 Oct). */
   signer: Signer;
+  /** The signature as the template's file prints it, so the fill can find and swap its lines. */
+  written: { name: string; title: string };
   /** Others who may sign instead. Picking one swaps the name and title lines; the address stays. */
   otherSigners: Signer[];
   lockups: boolean;
@@ -52,17 +54,18 @@ export const TEMPLATES: Record<TemplateId, ProposalTemplate> = {
     brand: "TSI",
     file: "tsi-master.dotx",
     signer: { name: "Joel Petersen", title: "President, Transworld Systems Inc." },
+    written: { name: "Joel Petersen", title: "President, Transworld Systems Inc." },
     otherSigners: [
-      { name: "Jeff Mersmann", title: "", note: "ARM" },
-      { name: "Angela Armstrong", title: "", note: "Healthcare RCM" },
-      { name: "Thad Rooney", title: "", note: "CX BPO" },
+      { name: "Jeff Mersmann", title: "President, TSI", note: "ARM" },
+      { name: "Angela Armstrong", title: "Executive Vice President, TSI Healthcare", note: "Healthcare RCM" },
+      { name: "Thad Rooney", title: "Executive Vice President, TSI CXBPO", note: "CX BPO" },
     ],
     lockups: true,
   },
-  debtnext: { id: "debtnext", label: "DebtNext", brand: "DebtNext", file: "debtnext.dotx", signer: { name: "Paul Goske", title: "President, DebtNext Software" }, otherSigners: [], lockups: false },
-  tsi_canada: { id: "tsi_canada", label: "TSI Canada", brand: "TSI Canada", file: "tsi-canada.dotx", signer: { name: "Wayne Shapley", title: "President" }, otherSigners: [], lockups: false },
-  vetvantage: { id: "vetvantage", label: "VetVantage", brand: "VetVantage", file: "vetvantage.dotx", signer: { name: "Corey Gabler", title: "Managing Member" }, otherSigners: [], lockups: false },
-  uas: { id: "uas", label: "UAS · Loan servicing", brand: "UAS", file: "uas.dotx", signer: { name: "Patty Peterson", title: "President, UAS (a TSI company)" }, otherSigners: [], lockups: false },
+  debtnext: { id: "debtnext", label: "DebtNext", brand: "DebtNext", file: "debtnext.dotx", signer: { name: "Paul Goske", title: "President, DebtNext Software" }, written: { name: "Paul Goske", title: "President, DebtNext Software" }, otherSigners: [], lockups: false },
+  tsi_canada: { id: "tsi_canada", label: "TSI Canada", brand: "TSI Canada", file: "tsi-canada.dotx", signer: { name: "Wayne Shapley", title: "President" }, written: { name: "Wayne Shapley", title: "President" }, otherSigners: [], lockups: false },
+  vetvantage: { id: "vetvantage", label: "VetVantage", brand: "VetVantage", file: "vetvantage.dotx", signer: { name: "Corey Gabler", title: "Managing Member" }, written: { name: "Corey Gabler", title: "Managing Member" }, otherSigners: [], lockups: false },
+  uas: { id: "uas", label: "UAS · Loan servicing", brand: "UAS", file: "uas.dotx", signer: { name: "Patty Peterson", title: "Executive Vice President, UAS" }, written: { name: "Patty Peterson", title: "President, UAS (a TSI company)" }, otherSigners: [], lockups: false },
 };
 
 export const templatePath = (id: TemplateId) => path.join(process.cwd(), "assets", "proposal-templates", TEMPLATES[id].file);

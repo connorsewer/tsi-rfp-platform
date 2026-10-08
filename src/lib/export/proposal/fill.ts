@@ -430,7 +430,8 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
 
   // 4. Every other paragraph: placeholders, the signer, instructions, the contents field.
   const hasToc1 = styles.includes('w:styleId="TOC1"');
-  const swapSigner = f.signer_name.trim() && f.signer_name.trim() !== tpl.signer.name;
+  // The template prints its own signer; a different name or title swaps both lines.
+  const swapSigner = !!f.signer_name.trim() && (f.signer_name.trim() !== tpl.written.name || f.signer_title.trim() !== tpl.written.title);
   const out: Block[] = [];
   let signerAt = -1;
   for (const b of blocks) {
@@ -453,13 +454,13 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
       if (styleOf(b.xml) === "TSIBodyTextNoSpaceBefore" && prev && styleOf(prev.xml) === "TSIBodyTextNoSpaceBeforeAfter") out[out.length - 1] = { ...prev, xml: withStyle(prev.xml, "TSIBodyTextNoSpaceBefore") };
       continue;
     }
-    if (swapSigner && words === tpl.signer.name) {
+    if (swapSigner && words === tpl.written.name) {
       signerAt = out.length;
-      out.push({ ...b, xml: replaceInParagraph(b.xml, tpl.signer.name, () => xmlChars(f.signer_name.trim())) });
+      out.push({ ...b, xml: replaceInParagraph(b.xml, tpl.written.name, () => xmlChars(f.signer_name.trim())) });
       continue;
     }
-    if (swapSigner && signerAt === out.length - 1 && words === tpl.signer.title) {
-      out.push({ ...b, xml: replaceInParagraph(b.xml, tpl.signer.title, () => xmlChars(f.signer_title.trim() || "[Title]")) });
+    if (swapSigner && signerAt === out.length - 1 && words === tpl.written.title) {
+      out.push({ ...b, xml: replaceInParagraph(b.xml, tpl.written.title, () => xmlChars(f.signer_title.trim() || "[Title]")) });
       continue;
     }
     out.push({ ...b, xml: fillParagraph(b.xml, f) });
