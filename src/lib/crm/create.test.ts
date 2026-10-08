@@ -8,13 +8,14 @@ import { people, rfp_opportunities, workflow_events } from "@/lib/domain/schema"
 import { convertToRfp, createIntakeEvent, reviewIntake } from "@/lib/intake/intake";
 import { openActs } from "@/lib/today/acts";
 import type { CrmAdapter, CrmModule } from "./adapter";
-import { createCrmRecord, crmCreateFields, crmRecordName, crmTimeZone, previewCrmCreate, rfpsToAddToCrm } from "./create";
+import { setCrmWriteOff } from "./write-switch";
+import { canAddToCrm, createCrmRecord, crmCreateFields, crmRecordName, crmTimeZone, previewCrmCreate, rfpsToAddToCrm } from "./create";
 
 const NIKKI = "nikki.parker";
 let db: Db;
 const KEYS = ["CRM_CLIENT_ID", "CRM_CLIENT_SECRET", "CRM_REFRESH_TOKEN"] as const;
 
-function fakeCrm(opts: { failOn?: CrmModule } = {}) {
+function fakeCrm(opts: { failOn?: CrmModule; existing?: Array<{ id: string; name: string; detail: string }>; slow?: boolean } = {}) {
   const created: Array<{ module: CrmModule; fields: Record<string, unknown> }> = [];
   let next = 1000000;
   const adapter: CrmAdapter = {
@@ -30,7 +31,9 @@ function fakeCrm(opts: { failOn?: CrmModule } = {}) {
       { id: "7171038000000000101", name: "Nikki Parker", email: "nikki@tsi.example.com" },
       { id: "7171038000000000102", name: "Lucien Shnayderman", email: "lucien@tsi.example.com" },
     ],
+    findRfps: async (name) => (opts.existing ?? []).filter((r) => r.name === name),
     create: async (module, fields) => {
+      if (opts.slow) await new Promise((r) => setTimeout(r, 20));
       if (opts.failOn === module) return { ok: false, message: "MANDATORY_NOT_FOUND on RFP_Contact" };
       created.push({ module, fields });
       return { ok: true, id: `7171038000${next++}` };
@@ -61,6 +64,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   for (const k of KEYS) delete process.env[k];
+  delete process.env.CRM_WRITE;
 });
 
 describe("adding an RFP converted from Intake to the CRM (D-180)", () => {
@@ -136,5 +140,44 @@ describe("adding an RFP converted from Intake to the CRM (D-180)", () => {
     const act = openActs(db, NIKKI, new Date()).find((a) => a.kind === "crm_create");
     expect(act).toMatchObject({ id: `crm_create:${rfp_id}`, href: `/rfps/${rfp_id}#crm-add`, formKind: "link" });
     expect(openActs(db, "someone.else", new Date()).some((a) => a.kind === "crm_create")).toBe(false);
+  });
+
+  it("creates nothing while writing to the CRM is off, in the app or on the server", async () => {
+    const rfp_id = await converted();
+    const { adapter, created } = fakeCrm();
+    const input = { rfp_id, account: { id: "7171038000000500001" }, contact: { id: "7171038000000600001" }, owner_id: null, lead_id: null, actor_id: NIKKI };
+    setCrmWriteOff(db, { off: true, actor_id: NIKKI });
+    const off = await createCrmRecord(db, adapter, input);
+    expect(off).toMatchObject({ ok: false, message: expect.stringContaining("Settings › CRM") });
+    expect((await previewCrmCreate(db, adapter, { rfp_id, me_email: null })).ok).toBe(false);
+    expect(canAddToCrm(db, rfp_id)).toBe(false);
+    for (const k of KEYS) process.env[k] = "x";
+    expect(openActs(db, NIKKI, new Date()).some((a) => a.kind === "crm_create")).toBe(false);
+    setCrmWriteOff(db, { off: false, actor_id: NIKKI });
+    process.env.CRM_WRITE = "off";
+    expect((await createCrmRecord(db, adapter, input)).ok).toBe(false);
+    delete process.env.CRM_WRITE;
+    expect(created).toEqual([]);
+    expect(canAddToCrm(db, rfp_id)).toBe(true);
+  });
+
+  it("makes one record when Create is pressed twice at once", async () => {
+    const rfp_id = await converted();
+    const { adapter, created } = fakeCrm({ slow: true });
+    const input = { rfp_id, account: { id: "7171038000000500001" }, contact: { id: "7171038000000600001" }, owner_id: null, lead_id: null, actor_id: NIKKI };
+    const [a, b] = await Promise.all([createCrmRecord(db, adapter, input), createCrmRecord(db, adapter, input)]);
+    expect([a.ok, b.ok].sort()).toEqual([false, true]);
+    expect(created.filter((c) => c.module === "RFPS_Details")).toHaveLength(1);
+  });
+
+  it("ties the record an earlier Create left in the CRM instead of adding another", async () => {
+    const rfp_id = await converted();
+    const name = "Université Concordia - Collection services";
+    const { adapter, created } = fakeCrm({ existing: [{ id: "7171038000000900001", name, detail: "7171038000000500001" }, { id: "7171038000000900002", name, detail: "elsewhere" }] });
+    const r = await createCrmRecord(db, adapter, { rfp_id, account: { id: "7171038000000500001" }, contact: { id: "7171038000000600001" }, owner_id: null, lead_id: null, actor_id: NIKKI });
+    if (!r.ok) throw new Error(r.message);
+    expect(r.value).toMatchObject({ record_id: "7171038000000900001", existing: true });
+    expect(created).toEqual([]);
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()?.zoho_rfp_record_id).toBe("7171038000000900001");
   });
 });

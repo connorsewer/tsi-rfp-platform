@@ -271,3 +271,17 @@ describe("finding and creating records (D-180)", () => {
     expect(await zohoAdapter({ env: ENV, fetch: f }).create!("RFPS_Details", {})).toEqual({ ok: false, message: "MANDATORY_NOT_FOUND on RFP_Contact" });
   });
 });
+
+describe("finding an RFP record by name (D-180)", () => {
+  it("escapes the name for the CRM's criteria and gives each record's account", async () => {
+    let seen = "";
+    const f = (async (input: string | URL | Request) => {
+      const url = new URL(String(input));
+      if (url.pathname.endsWith("/oauth/v2/token")) return new Response(JSON.stringify({ access_token: "t", api_domain: "https://api.example", expires_in: 3600 }), { status: 200 });
+      seen = url.searchParams.get("criteria") ?? "";
+      return new Response(JSON.stringify({ data: [{ id: "900", RFP_Name: "City (North), RFP", Client_Prospect_Name: { id: "500", name: "City" } }] }), { status: 200 });
+    }) as typeof fetch;
+    expect(await zohoAdapter({ env: ENV, fetch: f }).findRfps!("City (North), RFP")).toEqual([{ id: "900", name: "City (North), RFP", detail: "500" }]);
+    expect(seen).toBe("(RFP_Name:equals:City \\(North\\)\\, RFP)");
+  });
+});
