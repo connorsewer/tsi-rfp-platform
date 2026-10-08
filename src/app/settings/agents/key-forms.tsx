@@ -30,7 +30,7 @@ import { createKeyAction, revokeKeyAction, updateKeyAction } from "./actions";
 
 const LANE_CHOICES = [
   { lane: "propose", label: "Propose", hint: "Edit and write answers as new versions, record expert replies, set owners, confirm fields." },
-  { lane: "ask", label: "Ask a person", hint: "File requests in Today for approvals and decisions." },
+  { lane: "ask", label: "Request a decision", hint: "File requests in Today for approvals and decisions a person makes." },
   { lane: "work", label: "Work", hint: "Draft, run checks and ask the library. Spends AI money within the daily cap." },
 ] as const;
 
