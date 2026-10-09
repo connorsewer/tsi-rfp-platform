@@ -1,0 +1,98 @@
+{
+ "key": "ba457ffc2e2f75088f6297cad5b57e1e",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_066f1e4a7867becc006ac929152c2087d2909e1f2b681d6066:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_066f1e4a7867becc006ac929152c2087d2909e1f2b681d6066",
+     "reasoningEncryptedContent": "gAAAAABqySkVxCwUMyd7NiYDI47OtLrvqgqmAK9HY1LSidtSgfBr1BsTIvtvTHRq7XNUTOzfV84sJBDayt3NxQLOplhrh85wE8vPlfV9j9mJiCE58SXlWHN5oKaUoAnbErj_9Z4ojFS0XYdiwmHAk-UbIW-ePLMzyAPyz3C5t9p5cFrrDO0YZF3kXPYA1h286CDL3kURM2vcHeiu23gu5OnkbKJiTyEHjrXX7TTjXnwX1luQU4jmxswfXWuyndmMl2DghFlrnrkoM-dfNG0meDECXhGkbiBdghiEPieRlEnoj9Q7UDaVMTUB69VR_JloSpehKddrbHS1DlA691FxAmfHXpRLcYiy_U1i9mZu46Vvp4O_yHv_7Xa88G1zlim5BKEobIwF28aqwNpOOiSkgIRUqjTLCH1Zz_paDqYZvuAsCR48RQIPikwG7Mbf8hs7NEDEHFXAqZquQLWO1aLQ6XX3Dirp-_LBDqiwvH0UsLd83MtY3WpKVqyK7vS9e0oDWYZzFpwWgVeBN9VtbHzgrOv_RlHXXJEV19vpS-TURF3FL6uTv1ooT_vmggJd9cxp66UoOeJRCIzR48U0jDOsRJa0fPh3OkSBVOLeicyK2-cOSfLKzHUzcyohIBwSIU9Ebg5zpbaaqY6WbMJtwOgyFchOnzYuFWfEULxmyycSX8kqzqW3PZG3V9vagvBO19L41XIKrMq5mWjRjkvdFCWEi2dmIj55Bf2svzSvfdGjjIo2PJGPAvyravrL81B_11-iiZve4LkeyZIB8gJqlJEfFU6cil-k2LSE7KmBHORB2gaT-CP9sfoTDqP0iwOzNHBpPo8LYgvHCXX_FDYslVExzMERSz5pduBxazXXPK4lQ2HC1OHsZb67bnG5a3V6xWfcAn2nEL9OhhS7RTEcybyXh-IhMWOIExNAbkEr7DPJi-Dv8UQqs9YcmeZcjD_OtBLmQUaXag3uuzQjUQd95RFnoTBvP2DVTbbOnjFmE7he_vDqcjuSPUlM7Zt-SE0PWexqRNaPdC8X4iTBXwQSBBHuY2vOIfkclsRxpS-9_YMKq2NfjCwpdCd--_UUL0fp4jI2ufNSFvzl4OmbdYGjUWnyEL6aHH99-ftelJ6YYiKtlP6bvUMAGHVQLwmDQOBj-SUOehHVcC4XksDnqAn5qhhR40ruQFcijZQKNw=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_066f1e4a7867becc006ac929152c2087d2909e1f2b681d6066:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_066f1e4a7867becc006ac929152c2087d2909e1f2b681d6066",
+     "reasoningEncryptedContent": "gAAAAABqySkVJFxXWM_z1f4-khyTcq-4aPN9ZIPOpFZ9A0lGmAie6tRtsREcfGJSNny2kH2JMEPFR_-BPRT4TWlWera_9FW2Wm2aNR1Tiq24dmRMDwdoiMHVxjDNEa59Ob7CgpYHsve936r58XZ3dfyMaPPAnZaUgoouWGqHnr4eqPETItk4pJcsi88Ew-VCTTEAg6LWgPjaUUiBqfxuQJVhvxWYkSlbH_Z84umeBKtRw3PXAQoZPlXcizopDO8bwD1kD0xA0fIrbLmeXV37xGzbKXt5fLIokkPe7Xf0NdSfZg9PgaEpp-npRvzxc05YrZqfkWfywIkr-6SW9xVj3_ifdrgZ0oH1XvzClj43ew5z5HhNgJZdIl3OZsBbkcbfbF1G9BRZH_b5teTh7kX6VGN46L01vGNBx-1JHQjtarm77At_uk_mC6Ckys3DcxfGwsXlKF-7JeYC1BMMiuqAFEBknJtEb7FaAGbWnTRRK2J9cqMGabUSu1pYbO4-nEmaj5kQhl1lmOoB3B4k1E8islaoX2Qa50wD-5jcu1EXvjymGhtzXRowBrsAdNkzU8PSmUvSVFSedk6F7S5ntuRElptL4gCr47nMX9s-KP6BtNvDh3vXbeJJJayudj_IP7qYC6DUl0J8xKpi7hPnx7KG6VC-vK934-S1tOJSGhZzKOK0tUzTLSty8uosvbvHVMJcqiuSoH9vDWNsFKhRmgTQo40SV0e5Fqv3LIXKR_yAK3PqovUUowWQJSZ7IJLXb2DCe0flGQFBD-jBdM6N2igAYFzDwmP_4nvV6Ha1HtjjXuxKQ11qqOJ8LLQ7fP_nPJXmhjI3FXtPRvqoFKB5Wo9s6DtRFEbKB3BaGPBg5LnPMKi0t8CkNDbB1gxTZJhpgzt5khxX0GicBP-3V7JOt5nMOYVUiuFEDvvxezkwX95JWu8kajqTcVHUN1qotXbyzMLkYJn_4uh456P70iIYG0TCuDygcfZeLjhZj71bsGx6zRlfOiJCf5pSLVtiH7vnXJLwyYQ4Amp1s_j7mXweRRSNzluql_nvvPJBQFTOJ98cbzVERKNzj1Mk5ebRTCU9ZMap0uF5cqouz2ZwFvZ73doW8d6QzViek_3Ay50R88SVmUL8PXhRoH0mQD_bkmNF5keKj2KYzvTjmp2O0KmJBXRQXdYpNigM0axmP1BD9M-MQWvmEiLoDBI1WzLWG55gcKi14-DkdOaKu-pR_QCZcQQbayxSMzPTxFe6-C_QkM_owNQ1VNkT_m1m0MgETC9dY7dJBKcNUNY6d_wmnp8p1ibY1xGS5m0oexByOA=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_2nrqpqxn3DQq6r3gknHTGu8X",
+   "toolName": "plan_add_task"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_2nrqpqxn3DQq6r3gknHTGu8X",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"title\":\"Prepare Cedar Plains data breach notification approach and response timing for question 34\",\"due\":\"2026-10-12\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_2nrqpqxn3DQq6r3gknHTGu8X"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_2nrqpqxn3DQq6r3gknHTGu8X",
+   "toolName": "plan_add_task",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"title\":\"Prepare Cedar Plains data breach notification approach and response timing for question 34\",\"due\":\"2026-10-12\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_066f1e4a7867becc006ac929157e1087d2905d1a632a5ca087"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8165,
+     "noCache": 3,
+     "cacheRead": 6628,
+     "cacheWrite": 1534
+    },
+    "outputTokens": {
+     "total": 93,
+     "text": 74,
+     "reasoning": 19
+    },
+    "raw": {
+     "input_tokens": 8165,
+     "input_tokens_details": {
+      "cache_write_tokens": 1534,
+      "cached_tokens": 6628
+     },
+     "output_tokens": 93,
+     "output_tokens_details": {
+      "reasoning_tokens": 19
+     },
+     "total_tokens": 8258
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_066f1e4a7867becc006ac929144eac87d29d48fc6802b705d2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
