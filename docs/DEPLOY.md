@@ -140,7 +140,7 @@ CI's `security` job scans the files on each push with gitleaks (pinned, checksum
 
 ### Adding a dependency (G-06)
 
-Each new runtime package lands in its own PR. `package.json` takes a caret range, and the lockfile's `integrity` is the pin: `npm ci` refuses a tarball that doesn't match. Before the package goes in:
+Each new runtime package lands in its own PR. `package.json` takes a caret range (a dev dependency pins the exact version), and the lockfile's `integrity` is the pin: `npm ci` refuses a tarball that doesn't match. Before the package goes in:
 - check the registry's `dist.integrity` against a hash of the packed tarball;
 - read what the tarball imports;
 - confirm it has no install scripts.
@@ -155,6 +155,7 @@ None of these reads the new code. Whoever reviews the bump reads the changelog a
 | Package | Licence | Added for | Notes |
 |---|---|---|---|
 | `@shadcn/react` | MIT (Copyright (c) 2023 shadcn) | Ask's transcript scrolling (R6, `./message-scroller`) | No dependencies; imports only `react`; no install scripts |
+| `autocannon` (dev only) | MIT | The load run (G-30, `scripts/load/run.mjs`) | Pinned to 8.0.0; nothing in `src` imports it, so it is never in the app bundle (the image copies `node_modules` whole); no install scripts |
 
 ## Later: Vercel
 
