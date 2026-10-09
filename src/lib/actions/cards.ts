@@ -139,7 +139,14 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
   if (row.action === null) {
     const text = typeof body.edits?.text === "string" ? body.edits.text : undefined;
     const decided = await chargeTo({ owner: principal.actor_id, via: principal.via }, async () =>
-      decideProposed(db, { change_id: row.proposed_change_id, decision: body.decision, actor_id: principal.actor_id, edited_text: text, seen_version: row.current_version }),
+      decideProposed(db, {
+        change_id: row.proposed_change_id,
+        decision: body.decision,
+        actor_id: principal.actor_id,
+        edited_text: text,
+        seen_version: row.current_version,
+        who: { ids: [principal.person_id, principal.actor_id], role: principal.role },
+      }),
     );
     if (!decided.ok) return decided.code ? refuse(decided.code, decided.message) : decided;
     return { ok: true, message: decided.message, refresh: [row.rfp_id ? `/rfps/${row.rfp_id}` : "/content"], version: decided.version, target: decided.target };

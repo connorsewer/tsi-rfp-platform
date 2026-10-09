@@ -208,15 +208,15 @@ export async function applyDraftingNotesAction(rfp_id: string): Promise<DraftAct
  */
 export async function decideRfpChange(rfp_id: string, input: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string; seen_version?: number }): Promise<DraftActionResult & { touched?: TouchedEntry[]; facts?: TouchedFact[] }> {
   const db = getDb();
-  const result = decideProposed(db, { ...input, rfp_id, actor_id: await acting() });
+  const person = await me();
+  const who = { ids: [person.personId, person.actorId], role: person.role };
+  const result = decideProposed(db, { ...input, rfp_id, actor_id: await acting(), who });
   let touched: TouchedEntry[] | undefined;
   let facts: TouchedFact[] | undefined;
   // An accepted answer is a new version: the checks read it, as after any edit.
   if (result.ok && result.version && result.target.target_type === "response_item") {
     const latest = currentResponse(db, result.target.target_id);
     if (latest) checkInBackground(db, gateway, latest.response_item_id);
-    const person = await me();
-    const who = { ids: [person.personId, person.actorId], role: person.role };
     touched = touchedEntries(db, input.change_id, who);
     facts = touchedFacts(db, input.change_id, who);
   }

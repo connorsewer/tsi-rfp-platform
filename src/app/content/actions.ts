@@ -13,7 +13,6 @@ import { randomUUID } from "node:crypto";
 import { acceptOwnerSuggestions, suggestedEntries, type SuggestedEntry } from "@/lib/library/owner-suggest";
 import { domainTagsFor } from "@/lib/retrieve/domains";
 import { acting, me, writer } from "@/lib/shell/me";
-import { mayDecide } from "@/lib/library/change-home";
 import { startCleanup } from "@/lib/library/cleanup-run";
 import { addLibraryDocument } from "@/lib/library/document-upload";
 
@@ -75,8 +74,7 @@ export async function uploadLibraryCopy(formData: FormData): Promise<{ ok: boole
 export async function decideLibraryChange(input: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string; seen_version?: number }): Promise<{ ok: boolean; message: string }> {
   const db = getDb();
   const person = await me();
-  if (!mayDecide(db, input.change_id, { ids: [person.personId, person.actorId], role: person.role })) return { ok: false, message: "This change was sent to the entry's owner. They, or a super admin, accept it." };
-  const r = decideProposed(db, { ...input, rfp_id: null, actor_id: await acting() });
+  const r = decideProposed(db, { ...input, rfp_id: null, actor_id: await acting(), who: { ids: [person.personId, person.actorId], role: person.role } });
   revalidatePath("/content", "layout");
   return { ok: r.ok, message: r.message };
 }
