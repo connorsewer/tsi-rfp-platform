@@ -145,7 +145,12 @@ Each new runtime package lands in its own PR. `package.json` takes a caret range
 - read what the tarball imports;
 - confirm it has no install scripts.
 
-From then on, the audit gate and Dependabot cover it.
+On every later bump, three things each check one part:
+- Dependabot opens the PR.
+- The audit gate fails on a high or critical advisory.
+- `src/lib/deps/install-scripts.test.ts` fails if any package not on its list starts running a script on install.
+
+None of these reads the new code. Whoever reviews the bump reads the changelog and the tarball diff.
 
 | Package | Licence | Added for | Notes |
 |---|---|---|---|
