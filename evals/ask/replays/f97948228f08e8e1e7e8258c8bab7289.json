@@ -1,0 +1,78 @@
+{
+ "key": "f97948228f08e8e1e7e8258c8bab7289",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ad49960c43648be006ac8f2c26a3c87d2b7ebbe3712e95ce8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ad49960c43648be006ac8f2c26a3c87d2b7ebbe3712e95ce8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ad49960c43648be006ac8f2c26a3c87d2b7ebbe3712e95ce8",
+   "delta": "Question 34 asks how TSI would notify Cedar Plains of a data breach, and how quickly. [[⟨id:12⟩]]\n\nI added a Plan & assign task to prepare the notification process and timing, due October 12. Undo this turn reverses it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ad49960c43648be006ac8f2c26a3c87d2b7ebbe3712e95ce8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ad49960c43648be006ac8f2c26a3c87d2b7ebbe3712e95ce8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7553,
+     "noCache": 3,
+     "cacheRead": 7327,
+     "cacheWrite": 223
+    },
+    "outputTokens": {
+     "total": 78,
+     "text": 78,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7553,
+     "input_tokens_details": {
+      "cache_write_tokens": 223,
+      "cached_tokens": 7327
+     },
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7631
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ad49960c43648be006ac8f2c19a7887d2a930800d463f626f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

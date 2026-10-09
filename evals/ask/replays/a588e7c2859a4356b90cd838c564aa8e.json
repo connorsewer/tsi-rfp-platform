@@ -1,0 +1,92 @@
+{
+ "key": "a588e7c2859a4356b90cd838c564aa8e",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_049ad52ef6c9b1df006ac8f1b5dcb087d2ad86418ea02e3b86:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_049ad52ef6c9b1df006ac8f1b5dcb087d2ad86418ea02e3b86",
+     "reasoningEncryptedContent": "gAAAAABqyPG1D7nm6TF0vCoKaTq3a_hxLjmX0veSrq_xqc4wNp6o_x1Ilt8CQ672ny0cAcC_HlkxBPGBYy3rtX-wWIAn2zOc54_KmF-oRVl0ghaxiC0q87B1hOxACtNO9XK_y0ykqce5egBYEHj80M9fuW44p-f6AI_cqAbeTDXlvcFMk6w15CPZ4hAvnhj4F1NM52MY3mzXXQomKdku4M1yZ-Im9JXqTi1epnsBRjNiQmtx36xg6cYppL8S9rqvpoO-3bP6IhULkCP8VDyxic7eTdbU93hdM_EhNR2ZG1v3MlJ1RYcrhCdgMkXhQaMpwp7sMWAn7wJLY_3WyItJXu6Y7ToVdehJN8yU3W1BybJNBsKNc1bLRqBR7491Omp5ed4NCp--2tJwkp4dY0ZDSzZAncYDvE4Be4sit7KviBe8smYp-2s4JaZHoapNyLFanZ3mlbEDz4SNmQ_y5mBu-mup6V52hnLIDJARBx1dT-AbHysbzrqCIFoEEa3gpTcJij-CZcnvWrFl1SSWs8xcsxJ_ocC_Pf0vhsRlR1YZwBdlLOW_RiiH0KE020iyVk7k9-D_Vql-d0p5hdhk3G7mU8R5TLPeBLuSwTMJ71R8BbjZ_LEKvPkEVtVWETCrJbUPcxl1jh4PIhzHKZQn3YLoyZLqLqUrQO5Bv8HT7FIR-lhuo7AXBNXt4u39aiLH94piitirsnxz7qTziLiTh88NCW916DuQsIBzk0YELvs_mqWf1mDOVZ1AKMOoGSRpm0X4KSuLX9W4wyEhLOLSZMQTjUk1Cmb3Z1LDy10kJhYqRcYykELw4h3Yc9iCKCcxn6GVqlQH-2DtAUc_pxXWgJ9UUs_g1N-tPv7ieCXOHoHUGtKtHoUI-jPiz1FgWBdr9kxV0vm5qGSFrybkvqFpyEaI0ESdrYwyWbEm7UcSLkMINBV-yn0ciTQE8xagrzrNdEJZ4s6I0hnxLbA4DejkpXwfD4JXwHxcf1yOUhtYXDCMEbS_qaEgLixYuCbxhMfX2Z6PucofzQdJyijo9QG7SDqSxtWIlSDssS7zrEFcyzsTie8-bByeMAOA5W6NYpDLmb-Pg2oA1oWg4oTibDDRw8gTLud_NbNCIXnToRTiSDkAoFv5k4sdzRqhSzdl8iVJHgctxglyIKUI-LwTuCaNm4Phyy6OkE1ohxerKg=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_049ad52ef6c9b1df006ac8f1b5dcb087d2ad86418ea02e3b86:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_049ad52ef6c9b1df006ac8f1b5dcb087d2ad86418ea02e3b86",
+     "reasoningEncryptedContent": "gAAAAABqyPG2HkqTsD90RM1ZhnlJtSrWdcuHzDTIgSnPkzzUJvlLn8jYh6rOmZutMmaobnUUPg4relMtcRFSWO2DwFNf4li73ssQzwple1rUJQ9ULCClsg8peHdoQDaEjVisMNKzikfsMoDrp4AaN_WANr0VcCIwbOmlCl9pVyd1IV7a2VlKCSqUOSKCk138FgY9OXSnHWPdphsfCNP3KMhIKFGpMOWIsTuyxuHFAGy0BpgvuN3-LcqBBRXQq3ywCwbzypZIw_4Wm2RaVBHWjr2v77ZrLVusacyY85vJCetIeGSkny4XO6OG7F_VowEVjXdvY05vrCFGxcWe4D-2TgjvG850bbYeADBBjApCJ-PwOKHF2RDaQOGGXuCyYW0wE-Q-mrwgcJ3MRIYWnz8cwKGcO7LucNIuiOPyhgFAFhwfO8aO3d6lwd9le82gDa2DHjYAnIBPQjtncBmGIfSloIt4eSIxNPDGihzCXDa1EybIru3IiQogkdUfdcvQo1xSoicu3ATSW6ip1XBVdyrigkZFdm-szamf1NKEQuZf3RmCnhDTAWj7DJg0b-lvNQbRsk33TwqIIGie2BB55v0Pw4KFl4C-bghj5CxKYpKNH5zaQ-0BuVQWzsOC2YK-b2kfAyvD088hoFCYkKXZ_AlGF2Srzk3rpXcWvVrtRcfdMe012hfyGBgeImnt2F3tt2kor0wNDCjliZjvm4QFAET19lQSWUwilPYaIRMaXJXJDK4RSCY2O3GwFDkxg7Bn4wm-zZhUXi9mxgJxz9cgrVufrqTkwI9kzlI4UMGMdjRXiie60v6hg4VNgy7nrnXARHAfyE-iHP3msmfuViepv6R6KOdb87pYOBflAWyriWIgMO827WAlRjcmJtH6vFKEcUEh1bDt73-LZzFAHouRQBMgB8b56XxJ4Q2V98Say7CLWNiX5Qht66snnbEPl0mXfZy6k_PfKT5NtVIyMTp2jQ_GUeZf2LDGFnuPYSbOpbWyZF_Q7deKdt2O0uhFfk5P8ss8L-BxyrUe4vsOx9yRyqKeb1Xy_bo90_Jy_O9YQ3fDBrDwhiBiUpJgbiXwsWBv_RNwIfJXmC7FHNfGyNlO-ZHWGHzc-jT8wUfEOatQVlTNislk4ZdEpZ_sKhvnGtrttdVkZufyj-A-W1nzayQHvdJRNr1wWWDwsVPDeREjzzrqVbX4HAmSt40V7R__HEWUZ8U0ynYYzBTqH2zJJqEsLNxbce_6lNFfovHBNp14dpbA_zxxg90l6d8duKUhdqGujYmhuM7WMlPwfRrQZybsnr7Yk4n28JuvfjcFjYvcQmsveB-Eh4MckjbAAu0MkNlonCaS1b818PW-jiw6UxE22mjHSDnEinJWaN8J87nZr54ZZAPYyy2sBpsULB2FxB3tU0RSOaXcRouVAFV1XDaVT82huYEljRzI2uB00A=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_049ad52ef6c9b1df006ac8f1b6851c87d2896ded4dba792dd1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_049ad52ef6c9b1df006ac8f1b6851c87d2896ded4dba792dd1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_049ad52ef6c9b1df006ac8f1b6851c87d2896ded4dba792dd1",
+   "delta": "**HCRCM: 0% win rate this year**—no wins and one loss, Lakeview Medical Center’s self-pay collections RFP. [[/insights]][[/rfps/⟨id:7⟩]][[/rfps/⟨id:7⟩/submission/debrief]]\n\nI couldn’t find a decided 2026 outcome for another line of business, so there’s no win rate to report for those lines. The other closed loss was recorded in 2023. [[/insights]][[/rfps/⟨id:8⟩/submission/debrief]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_049ad52ef6c9b1df006ac8f1b6851c87d2896ded4dba792dd1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_049ad52ef6c9b1df006ac8f1b6851c87d2896ded4dba792dd1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6759,
+     "noCache": 3,
+     "cacheRead": 6108,
+     "cacheWrite": 648
+    },
+    "outputTokens": {
+     "total": 232,
+     "text": 180,
+     "reasoning": 52
+    },
+    "raw": {
+     "input_tokens": 6759,
+     "input_tokens_details": {
+      "cache_write_tokens": 648,
+      "cached_tokens": 6108
+     },
+     "output_tokens": 232,
+     "output_tokens_details": {
+      "reasoning_tokens": 52
+     },
+     "total_tokens": 6991
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_049ad52ef6c9b1df006ac8f1b5595c87d2b078c2bf2ec4b3c9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
