@@ -1,7 +1,10 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { eq, sql } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb } from "./db";
-import { declaredChange, canonical, eventHash, fillChain, GENESIS, noteDemoRemoval, verifyChain } from "./event-chain";
+import { clearLeftoverFlag, declaredChange, canonical, eventHash, fillChain, GENESIS, noteDemoRemoval, verifyChain } from "./event-chain";
 import { recordEvent, recordEvents } from "./events";
 import * as S from "./schema";
 import { deleteRfp } from "@/lib/rfp/delete";
@@ -92,6 +95,43 @@ describe("the event chain (G-10a)", () => {
     noteDemoRemoval(db, sql`intake_event_id = 'demo'`);
     declaredChange(db, "demo_reset", () => db.run(sql`delete from workflow_events where intake_event_id = 'demo'`));
     expect(verifyChain(db)).toMatchObject({ ok: true, checked: 2 });
+  });
+
+  it("still verifies after the reset removes the newest events and the next one chains to what survived", () => {
+    const db = openDb(":memory:");
+    const [, two] = recordEvents(db, [ev(1), ev(2), ev(3, { intake_event_id: "demo" }), ev(4, { intake_event_id: "demo" })]);
+    noteDemoRemoval(db, sql`intake_event_id = 'demo'`);
+    declaredChange(db, "demo_reset", () => db.run(sql`delete from workflow_events where intake_event_id = 'demo'`));
+    const five = recordEvent(db, ev(5));
+    expect(five).toMatchObject({ sequence: 5, prev_hash: two.hash });
+    expect(verifyChain(db)).toMatchObject({ ok: true, checked: 3 });
+  });
+
+  it("still finds a gap only partly listed, even when the next row links to before it", () => {
+    const db = openDb(":memory:");
+    const [, two] = recordEvents(db, [ev(1), ev(2), ev(3, { intake_event_id: "demo" }), ev(4)]);
+    noteDemoRemoval(db, sql`intake_event_id = 'demo'`);
+    db.run(sql`drop trigger workflow_events_no_delete`);
+    db.run(sql`delete from workflow_events where sequence in (3, 4)`);
+    recordEvent(db, ev(5));
+    expect(db.select().from(S.workflow_events).where(eq(S.workflow_events.sequence, 5)).get()?.prev_hash).toBe(two.hash);
+    expect(verifyChain(db).broken).toEqual({ sequence: 5, problem: expect.stringMatching(/inserted or removed/) });
+  });
+
+  it("reports a declared-change flag left set, and clears it at the next open", () => {
+    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "chain-")), "rfp.sqlite");
+    const db = openDb(file);
+    recordEvent(db, ev(1));
+    // A process killed between setting the flag and clearing it.
+    db.insert(S.declared_change).values({ reason: "demo_reset", set_at: new Date().toISOString() }).run();
+    expect(verifyChain(db)).toMatchObject({ ok: false, broken: { sequence: 0, problem: expect.stringMatching(/left set/) } });
+    db.$client.close();
+    const reopened = openDb(file);
+    expect(reopened.select().from(S.declared_change).all()).toEqual([]);
+    expect(verifyChain(reopened)).toMatchObject({ ok: true, checked: 1 });
+    expect(() => reopened.delete(S.workflow_events).run()).toThrow(/append-only/);
+    expect(clearLeftoverFlag(reopened)).toEqual([]);
+    reopened.$client.close();
   });
 
   it("is a pure function of the previous hash and the row's fields", () => {

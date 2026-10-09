@@ -23,6 +23,10 @@ import type { Tx } from "./tx";
  * - The demo reset, which only runs on demo copies, lists what it removes in the settings row
  *   `event_chain_removed`.
  *
+ * A future migration that updates or deletes workflow_events rows must insert a declared_change
+ * row first, delete it after, and list what it changed the same way, or the triggers refuse it and
+ * the chain check reports it.
+ *
  * The chain proves the record wasn't edited by someone who couldn't also recompute every hash
  * after the edit. The weekly check logs the newest hash, which puts it outside the database (in
  * the platform's logs and the error tracker) where rewriting the whole file can't reach it.
@@ -125,6 +129,10 @@ export interface ChainCheck {
  */
 export function verifyChain(db: Db): ChainCheck {
   const client = db.$client;
+  // No declared change outlives its own synchronous write, so a flag still set here was left behind
+  // (a process killed mid-change), and while it stands the triggers refuse nothing.
+  const flag = client.prepare(`select reason from declared_change limit 1`).get() as { reason: string } | undefined;
+  if (flag) return { ok: false, checked: 0, head: null, broken: { sequence: 0, problem: `The declared-change flag (${flag.reason}) was left set, so the record isn't guarded against edits.` } };
   // What D-145 deletes took out, by sequence: their hashes stand in for the rows.
   const removed = new Map<number, string>();
   const lists = (client.prepare(`select metadata from workflow_events where event_type = 'rfp.deleted'`).all() as Array<{ metadata: string }>).map(
@@ -151,12 +159,18 @@ export function verifyChain(db: Db): ChainCheck {
     const rows = (page.all(after) as Array<Record<string, unknown>>).map(fromRaw);
     if (!rows.length) break;
     for (const r of rows) {
-      // Bridge a gap with what an RFP delete listed; anything else missing is a break.
+      // Bridge a gap with what an RFP delete or the demo reset listed; anything else missing is a
+      // break. When every missing row was listed, the next row may also link to the row before the
+      // gap: a removal at the tail leaves nothing after it, so the next event chains to what survived.
+      const beforeGap = prev;
+      let listed = r.sequence > prevSeq + 1;
       for (let s = prevSeq + 1; s < r.sequence; s++) {
         const h = removed.get(s);
         if (h) prev = h;
+        else listed = false;
       }
       if (!r.hash) return fail(r.sequence, "This event has no hash.");
+      if (listed && r.prev_hash === beforeGap) prev = beforeGap;
       if (r.prev_hash !== prev) return fail(r.sequence, "This event doesn't follow the one before it: an event was inserted or removed here.");
       if (eventHash(prev, r) !== r.hash && !((rewritten.get(`${r.sequence}:${r.hash}`) ?? 0) > r.sequence))
         return fail(r.sequence, "This event's fields don't match its hash: it was changed after it was written.");
@@ -178,12 +192,24 @@ export function verifyChain(db: Db): ChainCheck {
  * runs only on a demo copy. Either way the flag is gone when `fn` returns or throws.
  */
 export function declaredChange<T>(tx: Db | Tx, reason: "rfp_delete" | "person_erase" | "demo_reset" | "eval_plant", fn: () => T): T {
+  // Not reentrant: the reason is the key, so a nested change with the same reason would fail the
+  // insert here rather than drop the outer one's flag early.
   tx.insert(declared_change).values({ reason }).run();
   try {
     return fn();
   } finally {
     tx.delete(declared_change).where(eq(declared_change.reason, reason)).run();
   }
+}
+
+/**
+ * At open: drops a declared-change flag a killed process left behind. No declared change spans a
+ * process (the live paths hold it only inside one synchronous transaction), so any row here is a
+ * leftover; clearing it re-arms the triggers. Returns what was cleared, for the log.
+ */
+export function clearLeftoverFlag(db: Db): string[] {
+  const rows = db.$client.prepare(`delete from declared_change returning reason`).all() as Array<{ reason: string }>;
+  return rows.map((r) => r.reason);
 }
 
 /** Each listed row's stored hash, for the person.erased event that accounts for rewriting them. */
