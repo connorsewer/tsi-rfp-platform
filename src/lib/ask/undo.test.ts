@@ -14,7 +14,7 @@ import { doneToday } from "@/lib/today/acts";
 import { readySections, sectionStates } from "@/lib/write/sections";
 import { diff, snapshot } from "./eval/run";
 import { endTurn, openConversation, startTurn } from "./store";
-import { REVERSERS, undoTurn, undoViews } from "./undo";
+import { failedWrote, REVERSERS, undoTurn, undoViews } from "./undo";
 import { readView } from "./views";
 
 // WO-ask step 2 (S2c): Undo this turn. Ask acts here (ASK_ACTS on top of ASK and CSP=enforce); each undo runs with the switch off.
@@ -454,5 +454,37 @@ describe("what reads an undone change (oversight on S2c)", () => {
     expect(sectionStates(s.db, s.rfp_id).size).toBe(0);
     await run(s.db, "section_mark_ready", { person_id: "p-neil", actor_id: "neil.brooks", role: "writer", via: "button", correlation_id: "b-2" }, { rfp_id: s.rfp_id, section_id: s.scope.requirement_id });
     expect(sectionStates(s.db, s.rfp_id).get(s.scope.requirement_id)).toMatchObject({ state: "ready", by: "neil.brooks" });
+  });
+});
+
+// WO-ask step 2 (S2d, oversight 1f): a failed turn's note says only what is true of what it left.
+describe("what a failed turn left behind", () => {
+  it("says nothing was changed only when it wrote nothing, and names what Undo can still take back", async () => {
+    const s = setup();
+    const quiet = turnOf(s.db, s.rfp_id);
+    const acted = turnOf(s.db, s.rfp_id);
+    await run(s.db, "plan_add_task", acted.asAsk, { rfp_id: s.rfp_id, title: "Send the questions", due: "2026-10-20" });
+    expect(failedWrote(s.db, JOANNA, [quiet.turn_id, acted.turn_id])).toEqual({ [quiet.turn_id]: "nothing", [acted.turn_id]: "undo" });
+    // Once undone, what it did is still on the record, and nothing is left to take back.
+    expect(undoTurn(s.db, atButton(), acted.turn_id)).toMatchObject({ ok: true });
+    expect(failedWrote(s.db, JOANNA, [acted.turn_id])).toEqual({ [acted.turn_id]: "stays" });
+    expect(failedWrote(s.db, JOANNA, [])).toEqual({});
+  });
+
+  it("says its cards wait when all it left is cards, and what it did once one is pressed", async () => {
+    const s = setup();
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    const card = await mintCard(s.db, REGISTRY.plan_draw as unknown as ActionDef, asAsk, { rfp_id: s.rfp_id });
+    if (!card.ok) throw new Error(card.message);
+    // A marked conversation under ASK_ACTS_MARKED=cards cards an act Undo reverses too: nothing of it has run either.
+    const assign = await mintCard(s.db, REGISTRY.plan_assign_task as unknown as ActionDef, asAsk, { rfp_id: s.rfp_id, task_id: s.planned.task_id, owner_id: "p-neil" });
+    if (!assign.ok) throw new Error(assign.message);
+    expect(failedWrote(s.db, JOANNA, [turn_id])).toEqual({ [turn_id]: "cards" });
+
+    expect(await press(s.db, { ...JOANNA, via: "ask", correlation_id: "press-1" }, { card_id: assign.card_id, decision: "accepted" })).toMatchObject({ ok: true });
+    expect(failedWrote(s.db, JOANNA, [turn_id])).toEqual({ [turn_id]: "undo" });
+    expect(await press(s.db, { ...JOANNA, via: "ask", correlation_id: "press-2" }, { card_id: card.card_id, decision: "rejected" })).toMatchObject({ ok: true });
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: true });
+    expect(failedWrote(s.db, JOANNA, [turn_id])).toEqual({ [turn_id]: "stays" });
   });
 });

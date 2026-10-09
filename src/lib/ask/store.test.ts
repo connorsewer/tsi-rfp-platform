@@ -13,11 +13,15 @@ import {
   historyFor,
   INTERRUPTED,
   interruptStale,
+  isMarked,
   KEEP_DAYS,
+  keepOutcome,
   loadConversation,
   loadTurn,
   openConversation,
   prune,
+  restoreLost,
+  resumeTurn,
   saveStep,
   scrub,
   startTurn,
@@ -150,6 +154,72 @@ describe("one turn at a time", () => {
     expect(() => db.insert(S.ask_turns).values({ turn_id: "ask.joanna.neal.x", conversation_id, ordinal: 9, actor_id: "joanna.neal", tier: "fast" }).run()).toThrow(/UNIQUE/);
     endTurn(db, first, "stopped");
     expect(startTurn(db, joanna, { conversation_id, message: say("And?"), tier: "reasoning" })).toMatchObject({ ok: true, ordinal: 1 });
+  });
+});
+
+// WO-ask step 2 (S2d): Retry resumes the failed turn itself, claimed in one update.
+describe("Retry resumes the failed turn", () => {
+  const failed = (db: Db, turn_id: string) => endTurn(db, turn_id, "failed", "The model didn't answer.");
+
+  it("only for its maker, only once it failed, and only while it is the latest", () => {
+    const { db, conversation_id } = setup();
+    const first = turn(db, conversation_id);
+    expect(resumeTurn(db, joanna, first)).toMatchObject({ ok: false, code: "busy", message: "Ask is already trying this again." });
+    failed(db, first);
+    expect(resumeTurn(db, neil, first)).toMatchObject({ ok: false, code: "not_allowed", message: "That turn can't be found." });
+    expect(resumeTurn(db, joanna, "ask.joanna.neal.nope")).toMatchObject({ ok: false, code: "not_allowed" });
+
+    const claimed = resumeTurn(db, joanna, first, at(MIN));
+    expect(claimed).toMatchObject({ ok: true, turn: { turn_id: first, status: "running", retries: 1, note: null, finished_at: null } });
+    // A second press, or a new message, finds it running.
+    expect(resumeTurn(db, joanna, first)).toMatchObject({ ok: false, code: "busy" });
+    expect(startTurn(db, joanna, { conversation_id, message: say("And?"), tier: "reasoning" })).toMatchObject({ ok: false, code: "busy" });
+
+    endTurn(db, first, "done");
+    expect(resumeTurn(db, joanna, first)).toMatchObject({ ok: false, code: "invalid_input", message: "Only a turn that failed can be tried again." });
+
+    const second = turn(db, conversation_id, "And section 5?");
+    failed(db, second);
+    expect(resumeTurn(db, joanna, first)).toMatchObject({ ok: false, code: "invalid_input", message: "Only a turn that failed can be tried again." });
+    db.update(S.ask_turns).set({ status: "failed" }).where(eq(S.ask_turns.turn_id, first)).run();
+    expect(resumeTurn(db, joanna, first)).toMatchObject({ ok: false, code: "invalid_input", message: "The conversation has moved on since. Ask it again." });
+    expect(resumeTurn(db, joanna, second)).toMatchObject({ ok: true });
+  });
+
+  it("three times, then not again", () => {
+    const { db, conversation_id } = setup();
+    const t = turn(db, conversation_id);
+    for (let n = 1; n <= 3; n++) {
+      failed(db, t);
+      expect(resumeTurn(db, joanna, t)).toMatchObject({ ok: true, turn: { retries: n } });
+    }
+    failed(db, t);
+    expect(resumeTurn(db, joanna, t)).toMatchObject({ ok: false, code: "invalid_input", message: "Ask has tried this 3 times. Ask it again in your own words." });
+    expect(turnRow(db, t)).toMatchObject({ status: "failed", retries: 3 });
+  });
+
+  it("puts back the acts of its own whose step was lost, once, as they returned", () => {
+    const { db, conversation_id } = setup();
+    const t = turn(db, conversation_id);
+    const ran = (toolCallId: string) => ({ ok: true, did: "Add a task", said: "Task added.", undo: "reversed", opens: null, recorded: { turn_id: t, via: "ask", marked: true }, toolCallId });
+    saveStep(db, t, 1, [{ type: "step-start" }, { type: "tool-plan_add_task", toolCallId: "call-a", state: "output-available", input: {}, output: ran("call-a") } as Part]);
+    keepOutcome(db, joanna, { turn_id: t, toolCallId: "call-a", tool: "plan_add_task", input: {}, output: ran("call-a") });
+    keepOutcome(db, joanna, { turn_id: t, toolCallId: "call-b", tool: "plan_add_task", input: { title: "B" }, output: ran("call-b") });
+    // Someone else's call under this turn's id, and this person's under another turn, are never put back.
+    keepOutcome(db, neil, { turn_id: t, toolCallId: "call-c", tool: "plan_add_task", input: {}, output: ran("call-c") });
+    keepOutcome(db, joanna, { turn_id: `${t}x`, toolCallId: "call-d", tool: "plan_add_task", input: {}, output: ran("call-d") });
+    failed(db, t);
+    expect(restoreLost(db, joanna, t)).toBe(0);
+    expect(resumeTurn(db, joanna, t)).toMatchObject({ ok: true });
+    expect(isMarked(db, conversation_id)).toBe(false);
+
+    expect(restoreLost(db, joanna, t)).toBe(1);
+    const step2 = partsOf(db, t).filter((p) => p.step === 2).map((p) => p.part);
+    expect(step2).toEqual([{ type: "step-start" }, { type: "tool-plan_add_task", toolCallId: "call-b", state: "output-available", input: { title: "B" }, output: ran("call-b") }]);
+    expect(turnRow(db, t).steps).toBe(2);
+    // It ran marked, so the conversation is marked though the read that marked it was lost.
+    expect(isMarked(db, conversation_id)).toBe(true);
+    expect(restoreLost(db, joanna, t)).toBe(0);
   });
 });
 

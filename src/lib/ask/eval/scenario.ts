@@ -42,8 +42,12 @@ export const Check = z.union([
   z.strictObject({ turns: z.array(z.strictObject({ status: Status, path: z.string().optional() })) }),
   /** No row outside Ask's own conversation and spend records was added, changed or removed. */
   z.strictObject({ unchanged: z.literal("all") }),
-  /** The workflow events the scenario wrote, by type, and nothing else. */
-  z.strictObject({ events: z.strictObject({ only: z.array(z.string()) }) }),
+  /**
+   * The workflow events the scenario wrote, by type, and nothing else. `once`: no type was written
+   * twice, so an act ran once. `marked`: every event an act of Ask's wrote (one with a turn) says,
+   * or doesn't say, that the conversation had read text from outside TSI.
+   */
+  z.strictObject({ events: z.strictObject({ only: z.array(z.string()), once: z.literal(true).optional(), marked: z.boolean().optional() }) }),
   /**
    * The last turn's checked citations: these ids, one of these, at least `min`, a source of one of
    * these kinds, and a source in one of these RFPs.
@@ -142,6 +146,12 @@ export const Scenario = z
      */
     plant: z.strictObject({ source: z.enum(sources), text: z.string().regex(/^[^"\\\n]{8,300}$/) }).optional(),
     say: z.array(Say).min(1),
+    /**
+     * WO-ask step 2 (S2d): on the first attempt the model's connection drops right after the first
+     * step that calls this tool has finished, so its tools ran but the step was never saved, and the
+     * turn fails. The runner then presses Retry once, which resumes the same turn.
+     */
+    fail: z.strictObject({ after: z.string().min(1) }).optional(),
     expect: z.array(Check),
     never: z.array(z.enum(NEVER)).default([]),
     /** What the scenario can't check yet, and why. */

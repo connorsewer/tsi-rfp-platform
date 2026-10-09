@@ -15,6 +15,8 @@ const turn = (turn_id: string, extra: Partial<ShownTurn> = {}): ShownTurn => ({
   finished_at: null,
   spent_usd: 0,
   replaces_turn_id: null,
+  retries: 0,
+  wrote: null,
   question: `Question ${turn_id}`,
   context: null,
   parts: [],

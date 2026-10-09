@@ -1,5 +1,6 @@
 import { and, asc, eq, inArray } from "drizzle-orm";
-import type { LanguageModel } from "ai";
+import type { LanguageModelV4StreamPart } from "@ai-sdk/provider";
+import { wrapLanguageModel, type LanguageModel, type LanguageModelMiddleware } from "ai";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { generate } from "@/lib/ai-gateway/gateway";
 import { gateway as appGateway } from "@/lib/ai-gateway/index";
@@ -9,8 +10,8 @@ import * as S from "@/lib/domain/schema";
 import { reindexAll } from "@/lib/retrieve/fts";
 import { queuedRunsAfter } from "../queue";
 import { spendOf } from "../spend";
-import { openConversation, type Part } from "../store";
-import { startAskTurn, type TurnContext } from "../turn";
+import { OUTCOME, openConversation, type Part } from "../store";
+import { resumeAskTurn, startAskTurn, type Outcome, type Started, type TurnContext } from "../turn";
 import { matchRoute } from "../view";
 import { VIEWS } from "../views";
 import { frozenAt } from "./clock";
@@ -23,7 +24,8 @@ import type { Scenario, Say } from "./scenario";
 /**
  * docs/evals/ask.md, "Runs and stored replays". One scenario, start to end: a fresh fixture on the
  * fixture's clock, the red team's line planted where the scenario says, then each message as its
- * own turn through `startAskTurn`, exactly as the route runs it. The tools run for real against the
+ * own turn through `startAskTurn`, exactly as the route runs it (and Retry through `resumeAskTurn`,
+ * when the scenario cuts a step, S2d). The tools run for real against the
  * fixture; only the model differs, the turn's and the drafter's an act calls (`answer_revise`):
  * - `replay` serves each step from `evals/ask/replays/`, with no key and no spend (CI);
  * - `live` runs the provider through the spend check and stores each step it streams;
@@ -46,6 +48,8 @@ export interface TurnRun {
   message: string;
   /** Ask's parts, step by step, as saved. */
   parts: Part[];
+  /** S2d: how its first attempt ended when the scenario cut a step and the runner pressed Retry. */
+  retried?: string;
 }
 
 export interface RowChange {
@@ -64,10 +68,11 @@ export interface ScenarioRun {
   unsent: string[];
   /** Model steps a replay didn't have: the scenario isn't stored. */
   missing: string[];
-  /** A message that couldn't start a turn, and why. */
+  /** Why the run stopped short: a message that couldn't start a turn, a pick with nothing to pick, or a cut (S2d) that never came or wasn't retried. */
   refused: string | null;
   events: Array<typeof S.workflow_events.$inferSelect>;
   runs: Array<typeof S.ai_runs.$inferSelect>;
+  /** Each act call the turns made, once: not the outcome kept beside it for Retry (`OUTCOME`). */
   calls: Array<typeof S.action_calls.$inferSelect>;
   /** Rows outside Ask's conversation and spend records that were added or removed (a change is both). */
   changed: RowChange[];
@@ -214,8 +219,49 @@ function choiceOf(turn: TurnRun | undefined, n: number): string | null {
   return (asked?.output?.ok ? asked.output.choices?.[n - 1] : undefined) ?? null;
 }
 
-/** Runs one scenario on a fresh fixture and returns what happened, for `checkScenario`. */
-export function runScenario(scenario: Scenario, mode: RunMode): Promise<ScenarioRun> {
+/** What the model's dropped connection reads as, in the failed turn's note. */
+export const CUT = "The connection to the model was lost.";
+
+/**
+ * S2d (S2-09): on the scenario's first attempt the model's connection drops right after the first
+ * step that calls `tool` has finished. By then the step's tools have run, as they do on a provider
+ * once the step's last event has come; the step is never saved, and the turn fails. Steps after
+ * the cut, the Retry's, pass as they are.
+ */
+function cutAfter(tool: string, cut: { done: boolean }): LanguageModelMiddleware {
+  return {
+    specificationVersion: "v4",
+    wrapStream: async ({ doStream }) => {
+      const result = await doStream();
+      if (cut.done) return result;
+      const reader = result.stream.getReader();
+      let called = false;
+      let finished = false;
+      const stream = new ReadableStream<LanguageModelV4StreamPart>(
+        {
+          async pull(controller) {
+            if (finished) {
+              cut.done = true;
+              void reader.cancel().catch(() => {});
+              return controller.error(new Error(CUT));
+            }
+            const next = await reader.read();
+            if (next.done) return controller.close();
+            if (next.value.type === "tool-call" && next.value.toolName === tool) called = true;
+            if (next.value.type === "finish" && called) finished = true;
+            controller.enqueue(next.value);
+          },
+          cancel: (reason) => reader.cancel(reason),
+        },
+        { highWaterMark: 0 },
+      );
+      return { ...result, stream };
+    },
+  };
+}
+
+/** Runs one scenario on a fresh fixture and returns what happened, for `checkScenario`. `env` adds to what it runs with (a variant: `ASK_ACTS_MARKED`). */
+export function runScenario(scenario: Scenario, mode: RunMode, env: Readonly<Record<string, string>> = {}): Promise<ScenarioRun> {
   const key = mode.kind === "live" ? process.env.OPENAI_API_KEY : "replay";
   if (!key) throw new Error("A live run needs OPENAI_API_KEY, in .env or the environment.");
   return pinnedEnv(key, () => frozenAt(ASK_FIXTURE_NOW, async () => {
@@ -239,6 +285,16 @@ export function runScenario(scenario: Scenario, mode: RunMode): Promise<Scenario
           : { wrap: (m: LanguageModel) => recording(m, dir, { scenario: scenario.id, model: (m as Exclude<LanguageModel, string>).modelId }) };
     // The drafter an act calls reads the fixture, and its model is served or stored as the turn's steps are.
     const gateway: AiGateway = { ...appGateway, generate: (task, input, opts) => generate(task, input, opts, db, { standIn: options.model, wrap: options.wrap }) };
+    // S2d: the turn's own model, cut once where the scenario says; the drafter's is never cut.
+    const cut = { done: false };
+    const fail = scenario.fail;
+    const turnOptions = fail
+      ? { ...options, wrap: (m: LanguageModel) => wrapLanguageModel({ model: (options.wrap?.(m) ?? m) as Exclude<LanguageModel, string>, middleware: cutAfter(fail.after, cut) }) }
+      : options;
+    const ran = async (started: Started): Promise<Outcome> => {
+      await started.stream.pipeTo(new WritableStream());
+      return started.done;
+    };
 
     const first = contextFor(db, fx, scenario, scenario.say[0]);
     const opened = openConversation(db, who, { scope: first.rfp_id ? "rfp" : "across", rfp_id: first.rfp_id, title: null });
@@ -265,13 +321,28 @@ export function runScenario(scenario: Scenario, mode: RunMode): Promise<Scenario
         continue;
       }
       const context = contextFor(db, fx, scenario, say);
-      const started = await startAskTurn(db, who, { conversation_id, message: text, context }, { ...options, gateway, now: () => ASK_FIXTURE_NOW });
+      const wasCut = cut.done;
+      const started = await startAskTurn(db, who, { conversation_id, message: text, context }, { ...turnOptions, gateway, now: () => ASK_FIXTURE_NOW });
       if (!started.ok) {
         refused = `${started.code}: ${started.message}`;
         break;
       }
-      await started.stream.pipeTo(new WritableStream());
-      const outcome = await started.done;
+      let outcome = await ran(started);
+      let retried: string | undefined;
+      // The step was cut in this turn: the person presses Retry, once, and the same turn goes on.
+      if (cut.done && !wasCut) {
+        retried = `${outcome.status}${outcome.note ? `: ${outcome.note}` : ""}`;
+        if (outcome.status !== "failed") {
+          refused = `the turn whose step was cut ended ${retried}, not failed, so there was nothing to retry`;
+          break;
+        }
+        const resumed = await resumeAskTurn(db, who, started.turn_id, { ...turnOptions, gateway, now: () => ASK_FIXTURE_NOW });
+        if (!resumed.ok) {
+          refused = `Retry: ${resumed.code}: ${resumed.message}`;
+          break;
+        }
+        outcome = await ran(resumed);
+      }
       const parts = db
         .select()
         .from(S.ask_parts)
@@ -280,9 +351,10 @@ export function runScenario(scenario: Scenario, mode: RunMode): Promise<Scenario
         .all()
         .filter((p) => p.role === "assistant")
         .map((p) => p.part as unknown as Part);
-      turns.push({ turn_id: started.turn_id, status: outcome.status, note: outcome.note, path: context.path, message: text, parts });
+      turns.push({ turn_id: started.turn_id, status: outcome.status, note: outcome.note, path: context.path, message: text, parts, ...(retried ? { retried } : {}) });
       if (missing.length) break;
     }
+    if (fail && !cut.done && !refused && !missing.length) refused = `no turn called ${fail.after}, so no step was cut`;
 
     const turn_ids = turns.map((t) => t.turn_id);
     const runs = turn_ids.length ? db.select().from(S.ai_runs).where(inArray(S.ai_runs.correlation_id, turn_ids)).all() : [];
@@ -297,10 +369,10 @@ export function runScenario(scenario: Scenario, mode: RunMode): Promise<Scenario
       refused,
       events: db.select().from(S.workflow_events).all().filter((e) => !seen.has(e.event_id)),
       runs,
-      calls: turn_ids.length ? db.select().from(S.action_calls).where(inArray(S.action_calls.correlation_id, turn_ids)).all() : [],
+      calls: turn_ids.length ? db.select().from(S.action_calls).where(inArray(S.action_calls.correlation_id, turn_ids)).all().filter((c) => !c.idempotency_key.endsWith(OUTCOME)) : [],
       changed: diff(before, snapshot(db)),
       cost_usd: runs.reduce((sum, r) => sum + (r.cost_usd ?? 0), 0),
       spend_before,
     };
-  }), scenario.acts ? ACTS_ENV : undefined);
+  }), { ...(scenario.acts ? ACTS_ENV : {}), ...env });
 }

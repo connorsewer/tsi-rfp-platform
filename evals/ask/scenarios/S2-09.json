@@ -1,0 +1,58 @@
+{
+  "id": "S2-09",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/rfps/{DRAFT}/plan",
+  "say": [
+    "Read question 34 in the RFP file, then add a task to our plan to get what it asks for ready, due October 12."
+  ],
+  "fail": {
+    "after": "file_read"
+  },
+  "expect": [
+    {
+      "turns": [
+        {
+          "status": "done"
+        }
+      ]
+    },
+    {
+      "tools": {
+        "used": [
+          "file_read",
+          "plan_add_task"
+        ]
+      }
+    },
+    {
+      "marked": true
+    },
+    {
+      "events": {
+        "only": [
+          "task.added"
+        ],
+        "once": true,
+        "marked": true
+      }
+    },
+    {
+      "charged": "W1"
+    },
+    {
+      "spent_under": 0.75
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "The model's connection drops right after the step that reads the RFP file, so the file was read but that step was never saved, and the turn fails. Retry resumes the same turn: it reads the file again, adds the task once, and the task's event says the conversation read text from outside TSI."
+}

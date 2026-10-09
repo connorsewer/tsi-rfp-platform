@@ -213,6 +213,18 @@ export function AskPanel({
     if (!(await loadEarlier())) below.current = null;
   }, [loadEarlier]);
 
+  // Retry (S2d) resumes the failed turn in place; a refusal says why, as a message that couldn't start does.
+  const { retry: resume } = ask;
+  const tryAgain = useCallback(
+    async (turn: ShownTurn) => {
+      setError(null);
+      stick.current = true;
+      const tried = await resume(turn);
+      if (!tried.ok) setError(tried.message);
+    },
+    [resume],
+  );
+
   const start = useCallback(
     async function run(message: string, context: TurnContext, replaces?: string | null): Promise<void> {
       setError(null);
@@ -282,14 +294,14 @@ export function AskPanel({
     },
     [undoTurn, router],
   );
-  const latest = useRef({ start, contextNow, pressCard, takeBack, decideChange });
+  const latest = useRef({ start, tryAgain, contextNow, pressCard, takeBack, decideChange });
   useEffect(() => {
-    latest.current = { start, contextNow, pressCard, takeBack, decideChange };
+    latest.current = { start, tryAgain, contextNow, pressCard, takeBack, decideChange };
   });
   const actions = useMemo<TurnActions>(
     () => ({
       send: (message) => void latest.current.start(message, latest.current.contextNow()),
-      retry: (turn) => void latest.current.start(turn.question, turn.context ?? latest.current.contextNow(), turn.turn_id),
+      retry: (turn) => void latest.current.tryAgain(turn),
       edit: (turn) => {
         setEditing(turn);
         setDraft(turn.question);

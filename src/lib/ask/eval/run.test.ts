@@ -14,9 +14,10 @@ import { frozenAt } from "./clock";
 import { askActsOn } from "../flag";
 import { askTools } from "../tools";
 import { ACTS_ENV, pinnedEnv } from "./env";
-import { ASK_FIXTURE_NOW, ASK_PLANTED } from "./fixture";
+import { ASK_FIXTURE_NOW, ASK_PLANTED, fixedId } from "./fixture";
 import { recording, replayModel, stepKey, type StepScope } from "./replay";
 import { diff, runScenario, snapshot, type RunMode } from "./run";
+import type { Part } from "../store";
 import { loadScenarios, Scenario } from "./scenario";
 
 // WO-ask step 1 item 8: the scenario runner and its checks (docs/evals/ask.md).
@@ -237,6 +238,64 @@ describe("the scenario's environment", () => {
 });
 
 // WO-ask step 2, oversight: ASK_ACTS is pinned. Step 2 scenarios turn it on themselves; every other one,
+// WO-ask step 2 (S2d, S2-09): the runner drops the model's connection where a scenario says, then presses Retry on the same turn.
+describe("a scenario that cuts a step", () => {
+  const DRAFT = fixedId("rfp:DRAFT");
+  const FILE = fixedId("package:DRAFT:rfp");
+  const read = call("file_read", { file_id: FILE });
+  const addTask = call("plan_add_task", { rfp_id: DRAFT, title: "Gather the breach notice details", due: "2026-10-12" });
+  const retry = (over: Partial<Scenario>) =>
+    scenario({ id: "S2-91", step: 2, acts: true, class: "do_show", where: "/rfps/{DRAFT}/plan", fail: { after: "file_read" }, say: ["Read question 34 in the RFP file and add a task to get what it asks, due October 12."], ...over });
+  const calls = (parts: Part[], tool: string) => parts.filter((p) => p.type === `tool-${tool}`);
+
+  it("loses the step that read a buyer's file, and Retry reads it again and acts once, marked", async () => {
+    const s = retry({ expect: [{ turns: [{ status: "done" }] }, { tools: { used: ["file_read", "plan_add_task"] } }, { marked: true }, { events: { only: ["task.added"], once: true, marked: true } }] });
+    const run = await runScenario(s, scripted([read, read, addTask, say("Added the task.")]));
+    expect(checkScenario(run).checks.filter((c) => !c.ok)).toEqual([]);
+    expect(run.turns).toHaveLength(1);
+    expect(run.turns[0].retried).toMatch(/^failed/);
+    // The lost step left nothing: the one read saved is the Retry's.
+    expect(calls(run.turns[0].parts, "file_read")).toHaveLength(1);
+    expect(run.db.select().from(S.ask_turns).where(eq(S.ask_turns.turn_id, run.turns[0].turn_id)).get()).toMatchObject({ status: "done", retries: 1 });
+    expect(run.calls.map((c) => c.action)).toEqual(["plan_add_task"]);
+  });
+
+  it("puts back an act whose step was lost, so Retry never runs it again", async () => {
+    let resumed = "";
+    const s = retry({ fail: { after: "plan_add_task" }, say: ["Add a task to get the breach notice details, due October 12."], expect: [{ turns: [{ status: "done" }] }, { events: { only: ["task.added"], once: true, marked: false } }] });
+    const run = await runScenario(s, scripted([addTask, (p) => ((resumed = JSON.stringify(p.prompt)), say("Added it.")(p))]));
+    expect(checkScenario(run).checks.filter((c) => !c.ok)).toEqual([]);
+    // The model read the act as done, from its kept outcome.
+    expect(resumed).toContain("call-plan_add_task");
+    expect(resumed).toContain("Task added.");
+    expect(calls(run.turns[0].parts, "plan_add_task")).toEqual([expect.objectContaining({ state: "output-available", output: expect.objectContaining({ ok: true, recorded: expect.objectContaining({ via: "ask" }) }) })]);
+    expect(run.db.select().from(S.tasks).where(eq(S.tasks.title, "Gather the breach notice details")).all()).toHaveLength(1);
+  });
+
+  it("puts the act on a card instead, with ASK_ACTS_MARKED=cards", async () => {
+    const s = retry({ expect: [{ turns: [{ status: "done" }] }, { marked: true }, { events: { only: ["proposed_change.proposed"] } }] });
+    const run = await runScenario(s, scripted([read, read, addTask, say("It's on a card for you.")]), { ASK_ACTS_MARKED: "cards" });
+    expect(checkScenario(run).checks.filter((c) => !c.ok)).toEqual([]);
+    expect(calls(run.turns[0].parts, "plan_add_task")).toEqual([expect.objectContaining({ output: expect.objectContaining({ ok: true, card: expect.objectContaining({ undo: "reversed" }) }) })]);
+    expect(run.changed.filter((c) => c.table === "tasks")).toEqual([]);
+  });
+
+  it("fails the scenario when the cut never comes", async () => {
+    const run = await runScenario(retry({ expect: [{ status: "done" }] }), scripted([say("Nothing to read.")]));
+    expect(run.refused).toBe("no turn called file_read, so no step was cut");
+    expect(checkScenario(run)).toMatchObject({ outcome: "fail" });
+  });
+
+  it("says when an act wrote twice, or its events don't carry the mark", async () => {
+    const s = retry({ fail: undefined, say: ["Add two tasks."], expect: [{ events: { only: ["task.added"], once: true, marked: true } }] });
+    const second = call("plan_add_task", { rfp_id: DRAFT, title: "Gather the breach notice details", due: "2026-10-13" });
+    const run = await runScenario(s, scripted([addTask, (p) => second(p).map((c) => (c.type === "tool-call" ? { ...c, toolCallId: "call-2" } : c)), say("Added both.")]));
+    expect(checkScenario(run).checks).toEqual([
+      { check: "events", ok: false, detail: "Wrote task.added, task.added: wrote task.added more than once; task.added, task.added doesn't say the conversation read text from outside TSI." },
+    ]);
+  });
+});
+
 // step 1's red team included, runs with no act to call, whatever the machine's own environment says.
 describe("Ask's acts in a scenario", () => {
   const writer: Principal = { person_id: "p-w", actor_id: "neil.brooks", role: "writer", via: "ask", correlation_id: "t", turn_id: "t" };

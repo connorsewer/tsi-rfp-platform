@@ -12,7 +12,7 @@ import { citedIds, sourcesFor } from "@/lib/ask/sources";
 import { spendOf, turnSpend } from "@/lib/ask/spend";
 import { conversationsFor, isMarked, loadConversation, loadTurn, openConversation, readFromOutside, scrub } from "@/lib/ask/store";
 import { startAskTurn, stopTurn } from "@/lib/ask/turn";
-import { undoViews, type TurnUndo } from "@/lib/ask/undo";
+import { failedWrote, undoViews, type TurnUndo } from "@/lib/ask/undo";
 import { readWords } from "@/lib/ask/untrusted";
 import { getDb, type Db } from "@/lib/domain/db";
 import type { ChangeRow } from "@/lib/export/changes-view";
@@ -78,6 +78,12 @@ function actsOf(
   return { cards, changes: turnChanges(db, turn_ids), read_from, undo: undoViews(db, principal, turn_ids) };
 }
 
+/** What each failed turn left behind (S2d), so the sentence under it says what is true. */
+function wroteOf(db: Db, principal: Principal, turns: ReadonlyArray<{ turn_id: string; status: string }>): Record<string, { wrote: ReturnType<typeof failedWrote>[string] }> {
+  const failed = turns.filter((t) => t.status === "failed").map((t) => t.turn_id);
+  return Object.fromEntries(Object.entries(failedWrote(db, principal, failed)).map(([turn, wrote]) => [turn, { wrote }]));
+}
+
 const off = () => NextResponse.json(refuse("not_allowed", "Ask isn't on here."), { status: 404 });
 const signedOut = () => NextResponse.json(refuse("not_allowed", "Sign in again to use Ask."), { status: 401 });
 
@@ -122,7 +128,7 @@ export async function GET(request: NextRequest) {
       ok: true,
       role: principal.role,
       spend,
-      turn: { ...turn, spent_usd: turnSpend(db, [turn.turn_id]).get(turn.turn_id) ?? 0 },
+      turn: { ...turn, spent_usd: turnSpend(db, [turn.turn_id]).get(turn.turn_id) ?? 0, ...wroteOf(db, principal, [turn])[turn.turn_id] },
       sources: sourcesFor(db, citedIds([turn])),
       ...actsOf(db, principal, turn.conversation_id, [turn.turn_id]),
     });
@@ -138,13 +144,14 @@ export async function GET(request: NextRequest) {
     db,
     loaded.turns.map((t) => t.turn_id),
   );
+  const wrote = wroteOf(db, principal, loaded.turns);
   return NextResponse.json({
     ok: true,
     role: principal.role,
     acts,
     spend,
     conversation: loaded.conversation,
-    turns: loaded.turns.map((t) => ({ ...t, spent_usd: spent.get(t.turn_id) ?? 0 })),
+    turns: loaded.turns.map((t) => ({ ...t, spent_usd: spent.get(t.turn_id) ?? 0, ...wrote[t.turn_id] })),
     earlier: loaded.earlier,
     sources: sourcesFor(db, citedIds(loaded.turns)),
     ...actsOf(

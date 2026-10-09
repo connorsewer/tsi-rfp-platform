@@ -115,7 +115,7 @@ One migration, owned by Ask.
    - `mintCard(def, principal, input)` stores the card with its preview, the versions it read and a seal. Only `show` acts get cards until step 3, when the confirm card arrives as the always-human form.
    - `POST /api/ask/press` takes every press. It re-runs the gate and the preview, refuses a version that moved (`moved_on`), applies the person's edits, and runs the action for the person.
    - The AI SDK's `toolApproval` is not used.
-   - Each tool call carries an idempotency key, made from the turn and the call number, so a Retry never writes twice.
+   - Each tool call carries an idempotency key, made from the turn and the call number. Retry resumes the same turn (S2d, below), so a call that ran is never made again.
 5. **The conversation store (H4, H7).** Conversations, turns, messages and parts, saved at every step boundary.
    - On restart, a running turn becomes "Interrupted by an update", with what finished and Continue. A half-applied write never resumes on its own.
    - Turns are kept 90 days unless pinned or shared.
@@ -243,6 +243,14 @@ One migration, owned by Ask.
     - Undo this turn withdraws the turn's waiting proposals (a rejection noted "Withdrawn when its turn was undone.") and lists accepted ones as staying; their earlier words are in the answer's history. The Needs-you dot counts a waiting proposal from a conversation's latest turn.
     - Evals: S2-03 and S2-06 (the `proposed` check), and R-41 and R-42 for the red team.
 - Undo this turn, with the declared undo kinds, and "Can't be undone" before any press on an act with no reverse. Built in S2c, above.
+- Retry resumes a failed turn. Built, S2d-1:
+  - Retry resumes the turn itself, from the last step it saved (`resumeTurn`, `resumeAskTurn`, `POST /api/ask/retry`). The request names the turn and nothing else; the page, selection and questions are the turn's own. A step that failed was never saved, so it runs again; one that was saved never does.
+  - Only its maker may, only on a turn that failed and is still its conversation's latest, and at most three times (`ask_turns.retries`, migration 0037). The claim is one update, so two presses, or a Retry racing a new message, can't both resume it. Past three, Retry is gone and the note says to ask again.
+  - An act whose step was lost (the act ran, then saving its step failed) is put back as that step's result before the model runs (`keepOutcome`, `restoreLost`): the model reads it as done, so it never runs twice. One that ran marked marks the conversation.
+  - One turn: one charge, one meter (the $0.50 pause counts what the turn spent before it failed), one step count, and one Undo for both attempts.
+  - The failed note says what is true (`failedWrote`): "Nothing was changed." only when the turn wrote no event and made no card or proposal; "Undo this turn takes it back" only while Undo has something to take back; "Its cards wait for you" when all it left is cards; otherwise "What it did before it stopped stays."
+  - `replaces_turn_id` stays for Edit, which sends a new turn in place of the one edited; Retry no longer sets it.
+  - Eval: S2-09 (the runner's `fail`).
 - The running meter in the composer.
 - @ mentions, and / workflows from the D-103 playbooks.
 - Footprints on the page.

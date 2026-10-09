@@ -7,6 +7,7 @@ import type { Db } from "@/lib/domain/db";
 import type { ASK_SCOPE, ASK_TURN_STATUS, ModelTier } from "@/lib/domain/enums";
 import { action_calls, ask_conversations, ask_parts, ask_turns, rfp_opportunities } from "@/lib/domain/schema";
 import { sourcesIn, type UntrustedSource } from "./untrusted";
+import { MAX_RETRIES } from "./retry";
 
 /**
  * WO-ask step 0b (H4, H7). Where Ask keeps what was said. A conversation belongs to one person and
@@ -146,6 +147,100 @@ export function startTurn(
     if (/UNIQUE constraint failed: ask_turns\.conversation_id/.test(String(err))) return busy;
     throw err;
   }
+}
+
+/**
+ * WO-ask step 2 (S2d). Retry resumes a failed turn rather than starting it again: the same turn,
+ * from the last step it saved, so what it already did stays its history and nothing it did runs
+ * twice. Only its maker may, only on a turn that failed and is still the latest in its
+ * conversation, and at most `MAX_RETRIES` times. The claim is one update, so two presses, or a
+ * Retry racing a new message, can't both resume it; the database's one-running-turn rule holds too.
+ * The turn's page, selection and questions are its own, as saved; a Retry carries nothing else.
+ */
+export function resumeTurn(db: Db, principal: Principal, turn_id: string, now: Date = new Date()): { ok: true; turn: Turn } | ActionRefusal | Busy {
+  const row = db.select().from(ask_turns).where(eq(ask_turns.turn_id, turn_id)).get();
+  if (!row || row.actor_id !== principal.actor_id || !owned(db, principal, row.conversation_id)) return refuse("not_allowed", "That turn can't be found.");
+  interruptStale(db, { now, conversation_id: row.conversation_id });
+  const latest = sql`${ask_turns.ordinal} = (select max(t.ordinal) from ask_turns t where t.conversation_id = ${row.conversation_id})`;
+  let claimed: Turn | undefined;
+  try {
+    claimed = db
+      .update(ask_turns)
+      .set({ status: "running", retries: sql`${ask_turns.retries} + 1`, note: null, finished_at: null, heartbeat_at: iso(now) })
+      .where(and(eq(ask_turns.turn_id, turn_id), eq(ask_turns.actor_id, principal.actor_id), eq(ask_turns.status, "failed"), lt(ask_turns.retries, MAX_RETRIES), latest))
+      .returning()
+      .get();
+  } catch (err) {
+    if (/UNIQUE constraint failed: ask_turns\.conversation_id/.test(String(err))) return { ok: false, code: "busy", message: "Ask is still answering in this conversation. Wait for it, or stop it." };
+    throw err;
+  }
+  if (!claimed) {
+    const after = db.select().from(ask_turns).where(eq(ask_turns.turn_id, turn_id)).get()!;
+    if (after.status === "running") return { ok: false, code: "busy", message: "Ask is already trying this again." };
+    if (after.status !== "failed") return refuse("invalid_input", "Only a turn that failed can be tried again.");
+    if (after.retries >= MAX_RETRIES) return refuse("invalid_input", `Ask has tried this ${MAX_RETRIES} times. Ask it again in your own words.`);
+    return refuse("invalid_input", "The conversation has moved on since. Ask it again.");
+  }
+  liveIn(db).add(turn_id);
+  db.update(ask_conversations).set({ updated_at: iso(now) }).where(eq(ask_conversations.conversation_id, claimed.conversation_id)).run();
+  return { ok: true, turn: claimed };
+}
+
+/**
+ * What an Ask tool call that ran an act returned, kept beside the act's own call record so a
+ * resumed turn can put it back in the turn's history (S2d): `<turn>:<call>` plus this.
+ */
+export const OUTCOME = "#outcome";
+
+/**
+ * Keeps what one act tool call returned to Ask, as the tool returned it, under the turn and call
+ * that made it. A step that dies after its act ran but before the step is saved (a provider's
+ * stream cut mid-step) leaves this, and `restoreLost` puts the call back in the turn's history on
+ * Retry, so the act never runs a second time.
+ */
+export function keepOutcome(db: Db, principal: Principal, call: { turn_id: string; toolCallId: string; tool: string; input: unknown; output: unknown }): void {
+  db.insert(action_calls)
+    .values({ idempotency_key: `${call.turn_id}:${call.toolCallId}${OUTCOME}`, action: call.tool, actor_id: principal.actor_id, correlation_id: call.turn_id, result: { input: call.input, output: call.output } })
+    .onConflictDoNothing()
+    .run();
+}
+
+/**
+ * Before a resumed turn runs again, the act calls of its own that ran but never reached a saved
+ * step are saved as the next step, each with the outcome the tool returned (`keepOutcome`), so the
+ * model reads them as done and the panel shows them. Only this turn's calls, and only its
+ * maker's. One that ran marked marks the conversation. Returns how many it put back.
+ */
+export function restoreLost(db: Db, principal: Principal, turn_id: string, now: Date = new Date()): number {
+  const turn = db.select().from(ask_turns).where(eq(ask_turns.turn_id, turn_id)).get();
+  if (!turn || turn.actor_id !== principal.actor_id || turn.status !== "running") return 0;
+  const prefix = `${turn_id}:`;
+  const kept = db
+    .select()
+    .from(action_calls)
+    .where(and(eq(action_calls.actor_id, principal.actor_id), sql`substr(${action_calls.idempotency_key}, 1, ${prefix.length}) = ${prefix}`, sql`substr(${action_calls.idempotency_key}, -${OUTCOME.length}) = ${OUTCOME}`))
+    .orderBy(asc(action_calls.created_at))
+    .all();
+  if (!kept.length) return 0;
+  const saved = new Set(
+    db
+      .select({ part: ask_parts.part })
+      .from(ask_parts)
+      .where(and(eq(ask_parts.turn_id, turn_id), eq(ask_parts.role, "assistant")))
+      .all()
+      .map((p) => (p.part as { toolCallId?: unknown }).toolCallId)
+      .filter((id): id is string => typeof id === "string"),
+  );
+  const lost = kept
+    .map((k) => ({ toolCallId: k.idempotency_key.slice(prefix.length, -OUTCOME.length), tool: k.action, ...((k.result ?? {}) as { input?: unknown; output?: unknown }) }))
+    .filter((k) => k.toolCallId && !saved.has(k.toolCallId));
+  if (!lost.length) return 0;
+  const parts = [{ type: "step-start" } as Part, ...lost.map((k) => ({ type: `tool-${k.tool}`, toolCallId: k.toolCallId, state: "output-available", input: k.input ?? {}, output: k.output ?? null }) as Part)];
+  if (saveStep(db, turn_id, turn.steps + 1, parts, now) !== "saved") return 0;
+  // An act that ran marked had read text from outside TSI in its lost step; the read itself was lost with it, so the mark is kept here.
+  if (lost.some((k) => (k.output as { recorded?: { marked?: unknown } } | null)?.recorded?.marked === true))
+    db.update(ask_conversations).set({ marked_at: iso(now) }).where(and(eq(ask_conversations.conversation_id, turn.conversation_id), isNull(ask_conversations.marked_at))).run();
+  return lost.length;
 }
 
 /**

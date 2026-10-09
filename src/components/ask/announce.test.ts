@@ -17,6 +17,8 @@ const turn = (over: Partial<ShownTurn> = {}): ShownTurn => ({
   finished_at: null,
   spent_usd: 0,
   replaces_turn_id: null,
+  retries: 0,
+  wrote: null,
   question: "Where does SGI stand?",
   context: { path: "/rfps/r-1/plan", title: "Plan & assign", rfp_id: "r-1" },
   parts: [],
@@ -56,8 +58,22 @@ describe("the live region's words", () => {
     expect(words({ status: "paused", note: "Step limit" })).toEqual({ says: "Ask has taken as many steps as one turn allows. Keep going?" });
     expect(words({ status: "over_allowance" })).toEqual({ says: "You've used your $20 for this week.", more: "Ask can take new work again Monday at 12:00 AM CT." });
     expect(words({ status: "interrupted" })).toEqual({ says: "Interrupted by an update." });
-    expect(words({ status: "failed", note: "The model didn't answer" })).toEqual({ says: "The model didn't answer. Nothing was changed." });
+    expect(words({ status: "failed", note: "The model didn't answer", wrote: "nothing" })).toEqual({ says: "The model didn't answer. Nothing was changed." });
     expect(words({ status: "needs_you", note: "Pick who owns section 3" })).toEqual({ says: "Pick who owns section 3.", more: "It's on Plan & assign." });
+  });
+
+  // WO-ask step 2 (S2d): a failed turn says only what is true of what it left, as the server read it.
+  it("says what a failed turn left behind, and nothing until that is known", () => {
+    const failed = (over: Partial<ShownTurn>) => endingWords(turn({ live: false, status: "failed", note: "The model didn't answer", ...over }), spend, "America/Chicago");
+    expect(failed({ wrote: null })).toEqual({ says: "The model didn't answer." });
+    expect(failed({ wrote: "undo" })).toEqual({ says: "The model didn't answer. What it did before it stopped stays; Undo this turn takes it back." });
+    expect(failed({ wrote: "cards" })).toEqual({ says: "The model didn't answer. Its cards wait for you." });
+    expect(failed({ wrote: "stays" })).toEqual({ says: "The model didn't answer. What it did before it stopped stays." });
+    expect(failed({ wrote: "nothing", retries: 2 })).toEqual({ says: "The model didn't answer. Nothing was changed." });
+    expect(failed({ wrote: "nothing", retries: 3 })).toEqual({ says: "The model didn't answer. Nothing was changed.", more: "Ask has tried this 3 times. Ask it again in your own words." });
+    expect(heard(turn({ live: false, status: "failed", note: "Ask lost its connection", wrote: "undo", retries: 3 }), spend, "America/Chicago")).toEqual([
+      "Ask lost its connection. What it did before it stopped stays; Undo this turn takes it back. Ask has tried this 3 times. Ask it again in your own words.",
+    ]);
   });
 });
 

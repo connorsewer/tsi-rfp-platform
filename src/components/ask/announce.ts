@@ -1,5 +1,7 @@
 import { appHref, parseAnswer, type Block, type Inline } from "@/lib/ask/markdown";
+import { MAX_RETRIES } from "@/lib/ask/retry";
 import type { MySpend } from "@/lib/ask/spend";
+import type { FailedWrote } from "@/lib/ask/undo";
 import { usdGrouped } from "@/lib/format/money";
 import type { Part, ShownTurn } from "./use-ask";
 import { isTool, toolName, type ToolPart } from "./work-line";
@@ -82,6 +84,14 @@ export function needsYou(turn: ShownTurn): { says: string; href: string | null; 
   return { says: `${(turn.note?.trim() || "Ask needs you before it can go on").replace(/\.$/, "")}.`, href: href ? appHref(href) : null, place: place ?? "the page" };
 }
 
+/** The sentence after a failed turn's note, by what it wrote before it stopped (WO-ask step 2, S2d). */
+const FAILED_LEFT: Record<FailedWrote, string> = {
+  nothing: "Nothing was changed.",
+  undo: "What it did before it stopped stays; Undo this turn takes it back.",
+  cards: "Its cards wait for you.",
+  stays: "What it did before it stopped stays.",
+};
+
 /**
  * How a turn ended, in the words the panel shows under it: the sentence, and a quieter second
  * line when there is one. Null while it runs and for an answer that simply ended.
@@ -98,8 +108,12 @@ export function endingWords(turn: ShownTurn, spend: MySpend | null, zone: string
       return { says: `You've used your ${spend ? usdGrouped(spend.allowance_usd) : "AI allowance"} for this week.`, more: spend ? `Ask can take new work again ${resetWords(spend.resets_at, zone)}.` : undefined };
     case "interrupted":
       return { says: "Interrupted by an update." };
-    case "failed":
-      return { says: `${(turn.note ?? "Ask couldn't finish this").replace(/\.?$/, ".")} Nothing was changed.` };
+    case "failed": {
+      // What the turn left behind, as the server read it (`failedWrote`); said only once it is known.
+      const said = (turn.note ?? "Ask couldn't finish this").replace(/\.?$/, ".");
+      const left = turn.wrote ? FAILED_LEFT[turn.wrote] : null;
+      return { says: left ? `${said} ${left}` : said, ...(turn.retries >= MAX_RETRIES ? { more: `Ask has tried this ${MAX_RETRIES} times. Ask it again in your own words.` } : {}) };
+    }
     case "needs_you": {
       const go = needsYou(turn);
       return { says: go.says, more: go.href ? `It's on ${go.place}.` : undefined };

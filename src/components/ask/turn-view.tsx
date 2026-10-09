@@ -7,6 +7,7 @@ import { memo, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useZone } from "@/components/shell/zone";
 import type { CardView } from "@/lib/actions/cards";
+import { MAX_RETRIES } from "@/lib/ask/retry";
 import type { Source } from "@/lib/ask/sources";
 import type { MySpend } from "@/lib/ask/spend";
 import type { TurnUndo } from "@/lib/ask/undo";
@@ -235,17 +236,20 @@ function Ending({ turn, can, spend, zone, actions }: { turn: ShownTurn; can: boo
         </Note>
       );
     case "failed":
+      // Retry resumes this same turn (S2d), up to the count the store allows; past it, the second line says to ask again.
       return (
         <Note
           action={
-            can && (
+            can &&
+            turn.retries < MAX_RETRIES && (
               <Button size="sm" variant="outline" onClick={() => actions.retry(turn)}>
                 Retry
               </Button>
             )
           }
         >
-          {words.says}
+          <p>{words.says}</p>
+          {words.more && <p className="text-meta text-tertiary">{words.more}</p>}
         </Note>
       );
     case "needs_you": {

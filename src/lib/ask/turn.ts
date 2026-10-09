@@ -19,9 +19,9 @@ import { stripPlanted } from "@/lib/ai-gateway/trust-boundary";
 import { citable, citations } from "./cite";
 import { manual } from "./manual";
 import { METER_PART, type Meter } from "./meter";
-import { beat, endTurn, historyFor, saveStep, startTurn, type Busy, type Ended, type Part } from "./store";
+import { beat, endTurn, historyFor, restoreLost, resumeTurn, saveStep, startTurn, type Busy, type Ended, type Part } from "./store";
 import { mayAct } from "./acts";
-import { actSpend } from "./spend";
+import { actSpend, turnSpend } from "./spend";
 import { CLARIFY, askTools } from "./tools";
 import type { View } from "./view";
 
@@ -83,7 +83,7 @@ export interface Outcome {
   cost_usd: number;
 }
 
-export type Started = { ok: true; turn_id: string; stream: ReadableStream<UIMessageChunk>; done: Promise<Outcome> };
+export type Started = { ok: true; turn_id: string; conversation_id: string; stream: ReadableStream<UIMessageChunk>; done: Promise<Outcome> };
 
 /** Turns running in this process, so Stop reaches one at once rather than at its next beat. */
 const running = new Map<string, AbortController>();
@@ -168,11 +168,11 @@ const costOf = (step: Pick<StepResult<ToolSet>, "usage">, price: PriceEntry | nu
     write: step.usage.inputTokenDetails?.cacheWriteTokens ?? 0,
   }) ?? 0;
 
-/** The meter: the turn stops taking steps once what it has spent, its steps and its acts' own model calls, reaches the pause. */
+/** The meter: the turn stops taking steps once what it has spent, its steps and its acts' own model calls, reaches the pause. `before` is what a resumed turn spent before it failed. */
 const meterAt =
-  (usd: number, price: PriceEntry | null, acts: () => number): StopCondition<ToolSet> =>
+  (usd: number, price: PriceEntry | null, before: () => number): StopCondition<ToolSet> =>
   ({ steps }) =>
-    steps.reduce((sum, s) => sum + costOf(s, price), 0) + acts() >= usd;
+    steps.reduce((sum, s) => sum + costOf(s, price), 0) + before() >= usd;
 
 /**
  * Starts a turn for `principal` and returns its stream for the panel and a promise of how it
@@ -198,7 +198,42 @@ export async function startAskTurn(db: Db, who: Principal, req: TurnRequest, opt
     now: now(),
   });
   if (!started.ok) return started;
-  const { turn_id } = started;
+  return runTurn(db, person, { turn_id: started.turn_id, conversation_id: req.conversation_id, context: req.context, tier, provider, model_id, price, saved: 0 }, opts);
+}
+
+/**
+ * WO-ask step 2 (S2d). Retry: resumes a failed turn of the person's own, the same turn, from the
+ * last step it saved (`resumeTurn`), so what it did before it failed is its history and nothing
+ * runs twice. An act whose step was lost is put back first (`restoreLost`). It runs on the turn's
+ * own page, selection and tier, and its meter counts what the turn spent before it failed. The
+ * request names the turn and nothing else.
+ */
+export async function resumeAskTurn(db: Db, who: Principal, turn_id: string, opts: TurnOptions = {}): Promise<Started | ActionRefusal | Busy> {
+  const person: Principal = { ...who, via: "ask" };
+  const now = opts.now ?? (() => new Date());
+  const row = db.select({ tier: ask_turns.tier }).from(ask_turns).where(eq(ask_turns.turn_id, turn_id)).get();
+  if (!row) return refuse("not_allowed", "That turn can't be found.");
+  const { provider, model_id } = (await getTiers(db))[row.tier];
+  const price = priceFor(await getPrices(db), model_id);
+
+  const resumed = resumeTurn(db, person, turn_id, now());
+  if (!resumed.ok) return resumed;
+  restoreLost(db, { ...person, correlation_id: turn_id, turn_id }, turn_id, now());
+  const turn = db.select().from(ask_turns).where(eq(ask_turns.turn_id, turn_id)).get()!;
+  const context = turn.context as unknown as TurnContext;
+  return runTurn(db, person, { turn_id, conversation_id: turn.conversation_id, context, tier: turn.tier, provider, model_id, price, saved: turn.steps }, opts);
+}
+
+/** One run of a turn's steps: a new turn's from its message, or a resumed one's from the step after its last saved. */
+async function runTurn(
+  db: Db,
+  person: Principal,
+  t: { turn_id: string; conversation_id: string; context: TurnContext; tier: ModelTier; provider: AiProvider; model_id: string; price: PriceEntry | null; saved: number },
+  opts: TurnOptions,
+): Promise<Started> {
+  const { turn_id, provider, model_id, price, tier } = t;
+  const req = { conversation_id: t.conversation_id, context: t.context };
+  const now = opts.now ?? (() => new Date());
   // Everything the turn does carries its id (WO-ask, Words: turn).
   const principal: Principal = { ...person, correlation_id: turn_id, turn_id };
 
@@ -222,12 +257,14 @@ export async function startAskTurn(db: Db, who: Principal, req: TurnRequest, opt
   const instructions = cachedCall(provider, ASK_TASK.id, manual(db, principal, { now: now(), views: opts.views, acts: mayAct(principal) }));
   const pause = policy.ask.turn_pause_usd.value;
   const acted = () => actSpend(db, turn_id, ASK_TASK.id);
+  // A resumed turn's steps before it failed: the meter and the step limit count them too.
+  const stepsBefore = t.saved ? Math.max(0, (turnSpend(db, [turn_id]).get(turn_id) ?? 0) - acted()) : 0;
   const agent = new ToolLoopAgent({
     model,
     instructions: instructions.instructions,
     providerOptions: "providerOptions" in instructions ? instructions.providerOptions : undefined,
     tools: askTools({ db, principal, turn_id, conversation_id: req.conversation_id, now, views: opts.views, gateway: opts.gateway }),
-    stopWhen: [stepCountIs(MAX_STEPS), hasToolCall(CLARIFY), meterAt(pause, price, acted)],
+    stopWhen: [stepCountIs(Math.max(1, MAX_STEPS - t.saved)), hasToolCall(CLARIFY), meterAt(pause, price, () => stepsBefore + acted())],
     maxOutputTokens: OUTPUT_TOKENS,
     maxRetries: 1,
   });
@@ -237,14 +274,14 @@ export async function startAskTurn(db: Db, who: Principal, req: TurnRequest, opt
   const beating = setInterval(() => beat(db, turn_id, now()) || controller.abort(), BEAT_MS);
   beating.unref?.();
 
-  let steps = 0;
-  let stepped = 0;
+  let steps = t.saved;
+  let stepped = stepsBefore;
   let spent = 0;
   let last: StepResult<ToolSet> | null = null;
   // The live meter: the turn's cost so far after each step, on the stream only (meter.ts).
   let meter: ((m: Meter) => void) | null = null;
   const onStepEnd = (step: StepResult<ToolSet>) => {
-    steps = step.stepNumber + 1;
+    steps = t.saved + step.stepNumber + 1;
     last = step;
     const cost = costOf(step, price);
     stepped += cost;
@@ -309,7 +346,7 @@ export async function startAskTurn(db: Db, who: Principal, req: TurnRequest, opt
     return { turn_id, ...end, steps, cost_usd: spent };
   })();
 
-  return { ok: true, turn_id, stream, done };
+  return { ok: true, turn_id, conversation_id: req.conversation_id, stream, done };
 }
 
 /** How a turn ended, from what its last step did. */
