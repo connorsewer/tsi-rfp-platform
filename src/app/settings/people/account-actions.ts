@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { ACCOUNT_ROLE } from "@/lib/domain/enums";
 import { getDb } from "@/lib/domain/db";
-import { invite, setRole, signOutEverywhere, turnOff, type Role } from "@/lib/auth/accounts";
+import { invite, setRole, signOutEverywhere, turnOff, unlockAccount, type Role } from "@/lib/auth/accounts";
 import { sql } from "drizzle-orm";
 import { people } from "@/lib/domain/schema";
 import { addPerson } from "@/lib/people/directory";
@@ -103,6 +103,15 @@ export async function turnOffAction(fd: FormData): Promise<AccountActionResult> 
   const refused = await guardOperator({ person_id: field(fd, "person_id") });
   if (refused) return refused;
   return done(turnOff(getDb(), { person_id: field(fd, "person_id"), actor_id: gate.me.actorId }));
+}
+
+/** G-07a. Lift a sign-in lock before it runs out, from the super admin's Today. */
+export async function unlockAccountAction(fd: FormData): Promise<AccountActionResult> {
+  const gate = await superAdmin();
+  if (!gate.ok) return gate;
+  const r = done(unlockAccount(getDb(), { person_id: field(fd, "person_id"), actor_id: gate.me.actorId }));
+  if (r.ok) revalidatePath("/today");
+  return r;
 }
 
 /** G-11b. Erase a person who asked to be forgotten. The typed name is the confirmation; never an Ask act. */

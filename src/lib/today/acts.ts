@@ -57,7 +57,8 @@ import { crm } from "@/lib/crm/zoho";
 import { emailOn } from "@/lib/email/setting";
 import { stalledTasks } from "@/lib/shell/background-health";
 import { backupsNotRunning } from "@/lib/backup/backup";
-import { lockedAccounts } from "@/lib/auth/accounts";
+import { ACCOUNT_LOCK, lockedAccounts } from "@/lib/auth/accounts";
+import { whoCan } from "@/lib/shell/who-can-words";
 import { pursued } from "@/lib/rfp/pursued";
 import { ROUTE_ANSWER_LABEL, ROUTE_ANSWER_SAYS, routeStatus } from "@/lib/intake/route-link";
 import { firstName } from "@/lib/text/first-name";
@@ -117,7 +118,7 @@ export const PRIORITY_LABEL: Record<Priority, string> = {
  * Which form the Today detail pane renders. `stage_form` is the act's own form from its
  * stage page, rendered in place; `link` opens the act in its stage.
  */
-export type ActFormKind = "past_deadline" | "freshness" | "assign_owner" | "confirm_fields" | "attest_package" | "stage_checks" | "classify_intake" | "decide_gates" | "stage_form" | "library_review" | "review_answers" | "directory_gaps" | "agent_request" | "crm_match" | "link" | "readonly";
+export type ActFormKind = "past_deadline" | "freshness" | "assign_owner" | "confirm_fields" | "attest_package" | "stage_checks" | "classify_intake" | "decide_gates" | "stage_form" | "library_review" | "review_answers" | "directory_gaps" | "agent_request" | "crm_match" | "unlock_account" | "link" | "readonly";
 
 export interface Act {
   /** Stable across requests: kind plus the object id. */
@@ -243,6 +244,14 @@ function subjectTail(subject: string): string {
 
 const FRESHNESS_WORDS = { deadline_disagrees: "deadline differs from the CRM", summary_before_files: "decision summary predates files" } as const;
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+
+/** G-07a L2: the lock's opening line, with the wrong passwords that kept coming after it. */
+export function lockedTries(tries: number): string {
+  const after = tries - ACCOUNT_LOCK.tries;
+  const lead = "Ten wrong passwords in 15 minutes locked this account.";
+  if (after <= 0) return lead;
+  return `${lead} Since then, ${after} more ${after === 1 ? "has" : "have"} come in.`;
+}
 
 // ------------------------------------------------------------------ order
 
@@ -1086,7 +1095,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
   }
 
   // G-07a: an account locked by ten wrong passwords, for the super admin, until the lock runs out.
-  // It may be someone who forgot, or someone guessing; a new sign-in link clears it.
+  // It may be someone who forgot, or someone guessing; a super admin can unlock it here.
   for (const l of viewer.keeper ? lockedAccounts(db, now) : []) {
     drafts.push({
       id: `sign_in_locked:${l.personId}`,
@@ -1098,10 +1107,10 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
       dueAt: null,
       dueLabel: null,
       group: "anytime",
-      evidenceSummary: "Ten wrong passwords in 15 minutes locked this account until the window ends. If it was them, send a new sign-in link from Team; if not, someone was guessing, and the lock held. This clears itself when the lock runs out.",
+      evidenceSummary: `${lockedTries(l.tries)} If it was them, unlock it here; only ${whoCan("app/settings/people/account-actions.ts unlockAccountAction")} can. If not, someone is guessing, and the lock is holding. This clears itself when the lock runs out.`,
       href: "/settings#sign-in",
       stage: "Settings",
-      formKind: "link",
+      formKind: "unlock_account",
       priority: "package_blocker",
     });
   }

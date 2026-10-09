@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { keepCountersIn } from "@/lib/shell/request-guard";
-import { openActs } from "@/lib/today/acts";
+import { lockedTries, openActs } from "@/lib/today/acts";
 import { eq } from "drizzle-orm";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { ACCOUNT_LOCK, LOCKED, changePassword, lockedAccounts, passwordProblem, acceptInvite, accountsByPerson, actorIdFor, firstSuperAdmin, invite, inviteFor, passwordOk, hashPassword, safeNext, sessionPerson, setRole, SIGN_IN_FAILED_CAP, signIn, signOut, signOutEverywhere, superAdminCount, teamAccounts, turnOff } from "./accounts";
+import { ACCOUNT_LOCK, LOCKED, changePassword, lockedAccounts, passwordProblem, acceptInvite, accountsByPerson, actorIdFor, firstSuperAdmin, invite, inviteFor, passwordOk, hashPassword, safeNext, sessionPerson, setRole, SIGN_IN_FAILED_CAP, signIn, signOut, signOutEverywhere, superAdminCount, teamAccounts, turnOff, unlockAccount } from "./accounts";
 
 const NOW = new Date("2026-09-26T15:00:00Z");
 const PASSWORD = "a long enough sentence";
@@ -217,6 +217,39 @@ describe("password accounts (G-07a)", () => {
     expect(signIn(db, { email: "nikki.parker@tsico.com", password: PASSWORD }, at(tenth + ACCOUNT_LOCK.lock_ms)).ok).toBe(true);
     expect(db.select().from(S.accounts).where(eq(S.accounts.person_id, nikki.person_id)).get()).toMatchObject({ failed_count: 0, locked_until: null });
     expect(lockedAccounts(db, at(tenth + ACCOUNT_LOCK.lock_ms))).toEqual([]);
+  });
+
+  it("counts wrong passwords that come in while locked, without moving the lock (G-07a L2)", () => {
+    const { db, nikki } = seed();
+    const email = "nikki.parker@tsico.com";
+    for (let i = 0; i < ACCOUNT_LOCK.tries; i++) signIn(db, { email, password: "wrong wrong wrong" }, at(i * 1000));
+    const before = db.select().from(S.accounts).where(eq(S.accounts.person_id, nikki.person_id)).get()!;
+    for (let i = 0; i < 3; i++) expect(signIn(db, { email, password: "still guessing" }, at(60_000 + i)).message).toBe(LOCKED);
+    // The right password while locked isn't a guess, so it isn't counted.
+    signIn(db, { email, password: PASSWORD }, at(70_000));
+    const after = db.select().from(S.accounts).where(eq(S.accounts.person_id, nikki.person_id)).get()!;
+    expect(after).toMatchObject({ failed_count: ACCOUNT_LOCK.tries + 3, failed_since: before.failed_since, locked_until: before.locked_until });
+    expect(lockedAccounts(db, at(70_000))).toEqual([expect.objectContaining({ tries: ACCOUNT_LOCK.tries + 3 })]);
+    const act = openActs(db, { ids: [nikki.person_id], keeper: true }, at(70_000)).find((a) => a.kind === "sign_in_locked")!;
+    expect(act.formKind).toBe("unlock_account");
+    expect(act.evidenceSummary).toContain("Since then, 3 more have come in.");
+    expect(act.evidenceSummary).toContain("only a super admin can");
+    expect(lockedTries(ACCOUNT_LOCK.tries)).toBe("Ten wrong passwords in 15 minutes locked this account.");
+    expect(lockedTries(ACCOUNT_LOCK.tries + 1)).toMatch(/1 more has come in\.$/);
+  });
+
+  it("lets a super admin unlock early, on the record, and says so when there's nothing to unlock", () => {
+    const { db, nikki } = seed();
+    const email = "nikki.parker@tsico.com";
+    expect(unlockAccount(db, { person_id: nikki.person_id, actor_id: "connor.laughlin" }, at(0))).toMatchObject({ ok: false, message: "Nikki Parker's sign-in isn't locked." });
+    for (let i = 0; i < ACCOUNT_LOCK.tries; i++) signIn(db, { email, password: "wrong wrong wrong" }, at(i * 1000));
+    expect(unlockAccount(db, { person_id: nikki.person_id, actor_id: "connor.laughlin" }, at(30_000))).toMatchObject({ ok: true, message: "Nikki Parker can sign in again." });
+    expect(db.select().from(S.accounts).where(eq(S.accounts.person_id, nikki.person_id)).get()).toMatchObject({ failed_count: 0, failed_since: null, locked_until: null });
+    const ev = db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "account.unlocked")).get();
+    expect(ev).toMatchObject({ actor_id: "connor.laughlin", related_object_id: nikki.person_id });
+    expect(ev!.metadata).toMatchObject({ name: "Nikki Parker", tries: ACCOUNT_LOCK.tries });
+    expect(lockedAccounts(db, at(30_000))).toEqual([]);
+    expect(signIn(db, { email, password: PASSWORD }, at(31_000)).ok).toBe(true);
   });
 
   it("still lets the person in from an address they signed in from lately, so guesses from elsewhere can't keep them out", () => {
