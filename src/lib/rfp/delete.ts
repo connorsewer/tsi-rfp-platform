@@ -1,23 +1,30 @@
 import fs from "node:fs";
 import path from "node:path";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { intake_events, jobs, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { ai_runs, ask_turns, intake_events, jobs, prompts, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { rawClient } from "@/lib/retrieve/fts";
 import { txDb } from "@/lib/domain/tx";
 import { declaredChange, removedEvents } from "@/lib/domain/event-chain";
 import { recordEvent } from "@/lib/domain/events";
+import { ENDED_BY_ERASURE, replaceWords } from "@/lib/ask/store";
+import { likeOf, swapJson, swapText, usable, type Swap } from "@/lib/people/words";
 
 /**
  * D-145. A super admin erases an RFP record that should never have been one: a test, a mistake,
  * junk from an import. Closing (close.ts) keeps the record and its history; deleting removes the
  * RFP and everything made for it (files, questions, drafts, expert questions, reviews, tasks,
  * decisions, the CRM link), so it leaves every list, Insights count, retrieval read and AI context
- * at once. What stays: the spend ledger (`ai_runs`, the money was spent), library entries a person
- * filed from its answers (each is the library's now, deleted on its own), and the Intake notice it
- * came from, unlinked. Nothing is sent to the CRM: a linked record stays as it is there, and the
- * sync leaves it out from then on. One `rfp.deleted` event, with no rfp_id, is what's left to say
- * who deleted what and when (rule 7's one exception, like reset-demo's).
+ * at once. What stays: the spend ledger (`ai_runs`, the money was spent, without the output it
+ * bought), library entries a person filed from its answers (each is the library's now, deleted on
+ * its own), and the Intake notice it came from, unlinked, without the files it handed over.
+ * Nothing is sent to the CRM: a linked record stays as it is there, and the sync leaves it out from
+ * then on. One `rfp.deleted` event, with no rfp_id, is what's left to say who deleted what and when
+ * (rule 7's one exception, like reset-demo's).
+ *
+ * G-11c. The copies too: the prompts kept for reading its runs back (G-27b) that no other run
+ * shares, and its name and id in Ask conversations about other things (across RFPs, Library,
+ * Today), which say "a deleted RFP" instead. Its own Ask conversations go with it.
  */
 
 /** The word a person types to confirm. */
@@ -56,6 +63,57 @@ function rfpTables(db: Db): string[] {
   return ordered;
 }
 
+/** What its name and id read as in Ask conversations kept elsewhere. */
+export const DELETED_RFP = "a deleted RFP";
+
+/** Its name, short or long, and id, as words to take out of Ask (G-11c). */
+function rfpSwaps(rfp: { rfp_id: string; rfp_name: string }): Swap[] {
+  return [
+    { from: rfp.rfp_name, to: DELETED_RFP, kind: "name" },
+    { from: rfp.rfp_id, to: DELETED_RFP, kind: "id" },
+  ];
+}
+
+/**
+ * The Ask conversations, other than its own, that name it: what `replaceWords` would change,
+ * found the same way (a LIKE first, then the exact match) without changing anything.
+ */
+function askMentions(db: Db, rfp_id: string, swaps: Swap[]): number {
+  const live = usable(swaps);
+  if (!live.length) return 0;
+  const found = new Set<string>();
+  const scan = (from: string, column: string, json: boolean, conversation: string) => {
+    const any = sql.join(
+      live.map((s) => sql`${sql.raw(column)} like ${likeOf(s)} escape '\\'`),
+      sql` or `,
+    );
+    const rows = db.all<{ c: string; v: string }>(sql`select ${sql.raw(conversation)} as c, ${sql.raw(column)} as v from ${sql.raw(from)} where c.rfp_id is not ${rfp_id} and ${sql.raw(column)} is not null and (${any})`);
+    for (const r of rows) if (json ? swapJson(r.v, live) !== null : swapText(r.v, live) !== r.v) found.add(r.c);
+  };
+  scan("ask_conversations c", "c.title", false, "c.conversation_id");
+  scan("ask_turns t join ask_conversations c using (conversation_id)", "t.context", true, "c.conversation_id");
+  scan("ask_turns t join ask_conversations c using (conversation_id)", "t.note", false, "c.conversation_id");
+  scan("ask_parts p join ask_turns t using (turn_id) join ask_conversations c using (conversation_id)", "p.part", true, "c.conversation_id");
+  return found.size;
+}
+
+/** A turn waiting on its person that the swap ended says why in these words, not erasure's. */
+const ENDED_BY_DELETE = "Ended when an RFP it named was deleted";
+
+/** The Intake notices this RFP came from: their staged files went into its package. */
+function noticesOf(db: Db, rfp: { rfp_id: string; intake_event_id: string | null }): string[] {
+  const linked = db.select({ id: intake_events.intake_event_id }).from(intake_events).where(eq(intake_events.converted_rfp_id, rfp.rfp_id)).all();
+  return [...new Set([rfp.intake_event_id, ...linked.map((r) => r.id)].filter((x): x is string => !!x))];
+}
+
+/** Prompts kept for its runs (G-27b) that no run outside it shares. */
+function promptsOnlyFor(db: Db, rfp_id: string) {
+  return and(
+    inArray(prompts.prompt_hash, db.select({ h: ai_runs.prompt_hash }).from(ai_runs).where(eq(ai_runs.rfp_id, rfp_id))),
+    sql`not exists (select 1 from ${ai_runs} where ${ai_runs.prompt_hash} = ${prompts.prompt_hash} and ${ai_runs.rfp_id} is not ${rfp_id})`,
+  );
+}
+
 /** Kept on purpose: the spend ledger, and what TSI sent (D-152), which came from a download, not the RFP; it is only unlinked. */
 const KEEP = ["ai_runs", "shipped_answers"];
 
@@ -79,6 +137,12 @@ export function rfpDeletePreview(db: Db, rfp_id: string): RfpDeletePreview | nul
   const goes = COUNTED.map(({ table, one, many }) => ({ n: count(table), one, many }))
     .filter((g) => g.n > 0)
     .map(({ n, one, many }) => ({ label: n === 1 ? one : many, count: n }));
+  const outputs = db.all<{ n: number }>(sql`select count(*) as n from ${ai_runs} where ${ai_runs.rfp_id} = ${rfp_id} and ${ai_runs.output} is not null`)[0]?.n ?? 0;
+  if (outputs) goes.push({ label: outputs === 1 ? "AI output (what the run cost stays)" : "AI outputs (what the runs cost stays)", count: outputs });
+  const kept = db.select({ n: sql<number>`count(*)` }).from(prompts).where(promptsOnlyFor(db, rfp_id)).get()?.n ?? 0;
+  if (kept) goes.push({ label: kept === 1 ? "kept prompt" : "kept prompts", count: kept });
+  const mentions = askMentions(db, rfp_id, rfpSwaps(rfp));
+  if (mentions) goes.push({ label: mentions === 1 ? `other Ask conversation will say "${DELETED_RFP}" instead` : `other Ask conversations will say "${DELETED_RFP}" instead`, count: mentions });
   const crm = count("zoho_rfp_records");
   if (rfp.zoho_rfp_record_id || crm) goes.push({ label: "link to its CRM record", count: 1 });
   const practice = count("practice_rfps") > 0;
@@ -115,6 +179,7 @@ export function deleteRfp(
   const crm_record_ids = [...new Set([rfp.zoho_rfp_record_id, ...crmRecords].filter((x): x is string => !!x))];
   const id = rfp.rfp_id;
   const tables = rfpTables(db);
+  const notices = noticesOf(db, rfp);
 
   db.transaction((tx) => {
     const t = txDb(tx);
@@ -156,9 +221,21 @@ export function deleteRfp(
       t.run(sql`update shipped_answers set rfp_id = null where rfp_id = ${id}`);
       tx.delete(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, id)).run();
     });
+    // G-11c. The spend ledger keeps what each run cost, not what it wrote; its prompts go unless another run shares them.
+    tx.delete(prompts).where(promptsOnlyFor(t, id)).run();
+    tx.update(ai_runs).set({ output: null }).where(and(eq(ai_runs.rfp_id, id), isNotNull(ai_runs.output))).run();
+    // Its own conversations went with its rows; the rest stop naming it.
+    const at = new Date();
+    replaceWords(tx, rfpSwaps(rfp), at);
+    tx.update(ask_turns).set({ note: ENDED_BY_DELETE }).where(and(eq(ask_turns.note, ENDED_BY_ERASURE), eq(ask_turns.finished_at, at.toISOString()))).run();
   });
 
-  if (dataDir) for (const dir of ["packages", "exports", "uploads"]) fs.rmSync(path.join(dataDir, dir, id), { recursive: true, force: true });
+  if (dataDir) {
+    for (const dir of ["packages", "exports", "uploads"]) fs.rmSync(path.join(dataDir, dir, id), { recursive: true, force: true });
+    // The Intake notice stays, unlinked; the files it handed to the package were copies of the package's own.
+    const stage = process.env.INTAKE_STAGE_DIR || path.join(dataDir, "intake");
+    for (const notice of notices) fs.rmSync(path.join(stage, notice), { recursive: true, force: true });
+  }
   return { ok: true, message: `Deleted "${rfp.rfp_name}".` };
 }
 
