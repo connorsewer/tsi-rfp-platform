@@ -270,9 +270,28 @@ function RunFacts({ run }: { run: NonNullable<ItemEvidence["answer"]>["run"] }) 
         ["Time", <span key="l" className="tabular-nums">{(run.latency_ms / 1000).toFixed(1)} s</span>],
         ["Status", label(run.status)],
         ["When", new Date(run.generated_at).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "long", timeZone: zone })],
-        ["Prompt", <span key="p" className="font-mono text-meta break-all">{run.prompt_hash.slice(0, 16)}</span>],
+        ["Prompt", <PromptRef key="p" hash={run.prompt_hash} />],
       ]}
     />
+  );
+}
+
+const noSubscribe = () => () => {};
+/** The page's role (set on <body> when sign-in is on); with sign-in off everyone is the super admin. */
+const bodyRole = () => document.body.dataset.role ?? "super_admin";
+
+/** G-27b. The prompt's hash, and for a super admin a link to the prompt as it was sent. */
+function PromptRef({ hash }: { hash: string }) {
+  const role = useSyncExternalStore(noSubscribe, bodyRole, () => null);
+  return (
+    <span className="flex flex-wrap items-baseline gap-x-2">
+      <span className="font-mono text-meta break-all">{hash.slice(0, 16)}</span>
+      {role === "super_admin" && (
+        <a href={`/api/prompts/${hash}`} target="_blank" rel="noopener" className={TEXT_LINK}>
+          Show prompt
+        </a>
+      )}
+    </span>
   );
 }
 
@@ -339,7 +358,7 @@ function RunCard({ data }: { data: RunEvidence }) {
               ["Task", `${run.task_id} v${run.task_version}`],
               ["Model", `${label(run.provider)} ${run.model_id}`],
               ["Tokens", <span key="t" className="tabular-nums">{run.input_tokens.toLocaleString()} in · {run.output_tokens.toLocaleString()} out</span>],
-              ["Prompt", <span key="p" className="font-mono text-meta break-all">{run.prompt_hash.slice(0, 16)}</span>],
+              ["Prompt", <PromptRef key="p" hash={run.prompt_hash} />],
               ["Run", <span key="r" className="font-mono text-meta break-all">{run.ai_run_id}</span>],
             ]}
           />

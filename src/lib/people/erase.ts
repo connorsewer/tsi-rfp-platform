@@ -116,6 +116,9 @@ const TEXT_COLUMNS: ReadonlyArray<{ table: string; key: string; column: string; 
   { table: "ai_runs", key: "ai_run_id", column: "output", json: true },
   { table: "ai_runs", key: "ai_run_id", column: "error", json: false },
   { table: "ai_runs", key: "ai_run_id", column: "correlation_id", json: false },
+  // The prompt kept behind a run (G-27b): the RFP's words and passages, and the task's instructions.
+  { table: "prompts", key: "prompt_hash", column: "user", json: false },
+  { table: "prompt_texts", key: "text_hash", column: "text", json: false },
   { table: "jobs", key: "job_id", column: "correlation_id", json: false },
   { table: "jobs", key: "job_id", column: "payload", json: true },
   { table: "proposed_changes", key: "proposed_change_id", column: "action_input", json: true },
