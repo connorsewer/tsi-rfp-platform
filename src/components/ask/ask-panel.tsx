@@ -23,6 +23,8 @@ import { Composer, type Attached } from "./composer";
 import { MessageScroller, MessageScrollerButton, MessageScrollerContent, MessageScrollerItem, MessageScrollerProvider, MessageScrollerViewport } from "./message-scroller";
 import { escapeDoes } from "./escape";
 import { useGhost } from "./ghost";
+import { mentionsIn, type Mention, type Person } from "./mentions";
+import { usePeople } from "./people";
 import { Marker, MarkerContent } from "./marker";
 import { markersBefore } from "./markers";
 import { askedBefore } from "./recall";
@@ -72,6 +74,7 @@ function usePageTitle(): string | null {
 interface Queued {
   message: string;
   context: TurnContext;
+  mentions?: Mention[];
 }
 
 /** The live region keeps its last few lines; older ones have been heard. */
@@ -111,6 +114,7 @@ export function AskPanel({
   // The suggestion last picked from the empty state: until its words change, it isn't the person's draft to keep.
   const [picked, setPicked] = useState<string | null>(null);
   const [queued, setQueued] = useState<Queued | null>(null);
+  const [mentioned, setMentioned] = useState<Person[]>([]);
   const next = useRef<Queued | null>(null);
   const queue = (q: Queued | null) => {
     next.current = q;
@@ -233,9 +237,9 @@ export function AskPanel({
   );
 
   const start = useCallback(
-    async function run(message: string, context: TurnContext, replaces?: string | null): Promise<void> {
+    async function run(message: string, context: TurnContext, replaces?: string | null, mentions?: Mention[]): Promise<void> {
       setError(null);
-      const sent = await send(message, context, replaces);
+      const sent = await send(message, context, replaces, mentions);
       if (!sent.ok) {
         setError(sent.message);
         setDraft((d) => d || message);
@@ -244,7 +248,7 @@ export function AskPanel({
       if (!waiting) return;
       next.current = null;
       setQueued(null);
-      if (sent.ok && queuedRunsAfter(sent.status)) return run(waiting.message, waiting.context);
+      if (sent.ok && queuedRunsAfter(sent.status)) return run(waiting.message, waiting.context, null, waiting.mentions);
       setDraft((d) => (d ? `${waiting.message}\n${d}` : waiting.message));
     },
     [send],
@@ -254,11 +258,13 @@ export function AskPanel({
     const message = draft.trim();
     if (!message) return;
     const context = contextNow();
+    // R5b: only the people picked from "@" whose names are still in the words (S2d-3 resolves them again).
+    const mentions = mentionsIn(message, mentioned);
     if (running) {
       // A turn this panel didn't start (the page reloaded mid-turn) has no stream here to queue behind.
       if (queued || ask.link === "reconnecting") return setError(queued ? null : BUSY);
-      queue({ message, context });
-    } else void start(message, context, editing?.turn_id ?? null);
+      queue({ message, context, mentions });
+    } else void start(message, context, editing?.turn_id ?? null, mentions);
     setDraft("");
     setAttached({});
     setEditing(null);
@@ -311,6 +317,7 @@ export function AskPanel({
   const newConversation = () => {
     void setAskId("new");
     setDraft("");
+    setMentioned([]);
     setEditing(null);
     queue(null);
     setError(null);
@@ -327,6 +334,7 @@ export function AskPanel({
   // At full size the conversation and the composer keep to a 620 px column in the middle.
   const column = full ? "px-[max(2rem,calc((100%-620px)/2))]" : "px-4";
   const rfpName = shell.rfpId && shell.rfpId === rfpIn(shell.path) ? shell.rfpName : null;
+  const people = usePeople();
   const ghost = useGhost(shell.rfpId && shell.rfpId === rfpIn(shell.path) ? shell.rfpId : null, running);
   const page = [rfpName, title].filter(Boolean).join(" · ");
 
@@ -469,6 +477,8 @@ export function AskPanel({
         onStop={() => void stop()}
         questions={questions}
         ghost={ghost}
+        people={people}
+        onMention={(person) => setMentioned((m) => (m.some((p) => p.person_id === person.person_id) ? m : [...m, person]))}
         onGhost={(text) => {
           setPicked(text);
           setDraft(text);

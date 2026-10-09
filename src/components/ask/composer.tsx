@@ -9,7 +9,9 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import type { MySpend } from "@/lib/ask/spend";
 import { usd, usdFine, usdGrouped } from "@/lib/format/money";
 import { cn } from "@/lib/utils";
+import { ComposerMenu } from "./composer-menu";
 import { SpendRing } from "./context-ring";
+import { insertName, peopleFor, typingAt, type Person } from "./mentions";
 import { QueueItem, QueueItemAction, QueueItemActions, QueueItemContent, QueueItemIndicator, QueueList } from "./queue";
 import { caretAtEdge, recall, type Recalled } from "./recall";
 import type { ShownTurn } from "./use-ask";
@@ -53,6 +55,8 @@ export function Composer({
   questions,
   ghost,
   onGhost,
+  people,
+  onMention,
 }: {
   full: boolean;
   /** The class that keeps the full-size composer to the conversation's column. */
@@ -84,11 +88,33 @@ export function Composer({
   /** R5b: the ghost next move, the app's own sentence; shown in an empty box, taken by Tab or a press, never sent by Enter. */
   ghost: string | null;
   onGhost: (text: string) => void;
+  /** R5b: everyone on People, for "@"; null until read. */
+  people: readonly Person[] | null;
+  /** A person picked from "@" into the words: only the person's own pick makes a mention. */
+  onMention: (person: Person) => void;
 }) {
   const [recalled, setRecalled] = useState<Recalled | null>(null);
   const stopping = running && !draft.trim();
   const shown = ghost && !draft && !running && !editing ? ghost : null;
   const ghostId = useId();
+  // R5b: the "@" menu, read from the words before the caret. Esc closes it until the words change.
+  const menuId = useId();
+  const [caret, setCaret] = useState(0);
+  const [active, setActive] = useState(0);
+  const [closedOn, setClosedOn] = useState<string | null>(null);
+  const typing = typingAt(draft, caret);
+  const menu = typing?.menu === "@" && people && closedOn !== draft ? typing : null;
+  const matches = menu && people ? peopleFor(people, menu.query) : [];
+  const at = Math.min(active, Math.max(0, matches.length - 1));
+  const pick = (field: HTMLTextAreaElement, person: Person) => {
+    if (!menu) return;
+    const put = insertName(draft, menu, caret, person.name);
+    onMention(person);
+    onDraft(put.text);
+    setCaret(put.caret);
+    setActive(0);
+    requestAnimationFrame(() => field.setSelectionRange(put.caret, put.caret));
+  };
   return (
     <form
       className={cn("flex shrink-0 flex-col gap-2 border-t border-border", full ? cn("pt-3 pb-5", column) : "p-3")}
@@ -131,14 +157,53 @@ export function Composer({
       </div>
       {editing && editKeepsChanges && <p className="text-meta text-tertiary">Its answer changed things. Editing keeps them; Undo this turn takes them back.</p>}
       <div className="relative">
+        {menu && (
+          <ComposerMenu
+            id={menuId}
+            label="People"
+            rows={matches.map((p) => ({ key: p.person_id, words: p.name }))}
+            active={at}
+            empty="No one on People by that name."
+            onPick={(i) => inputRef.current && pick(inputRef.current, matches[i])}
+            onActive={setActive}
+          />
+        )}
         <Textarea
           ref={inputRef}
           data-dock-focus
           aria-label="Your question"
           value={draft}
-          onChange={(e) => onDraft(e.target.value)}
+          onChange={(e) => {
+            onDraft(e.target.value);
+            setCaret(e.target.selectionStart);
+            setActive(0);
+          }}
+          onSelect={(e) => setCaret(e.currentTarget.selectionStart)}
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={!!menu}
+          aria-controls={menu ? menuId : undefined}
+          aria-activedescendant={menu && matches.length ? `${menuId}-${at}` : undefined}
           onKeyDown={(e) => {
             if (e.nativeEvent.isComposing || e.shiftKey || e.altKey || e.metaKey || e.ctrlKey) return;
+            // An open menu takes its keys first: Esc closes it (and only it), ↑ and ↓ move, Enter or Tab picks.
+            if (menu) {
+              if (e.key === "Escape") {
+                e.preventDefault();
+                setClosedOn(draft);
+                return;
+              }
+              if ((e.key === "ArrowUp" || e.key === "ArrowDown") && matches.length) {
+                e.preventDefault();
+                setActive((at + (e.key === "ArrowDown" ? 1 : matches.length - 1)) % matches.length);
+                return;
+              }
+              if ((e.key === "Enter" || e.key === "Tab") && matches.length) {
+                e.preventDefault();
+                pick(e.currentTarget, matches[at]);
+                return;
+              }
+            }
             if (e.key === "Tab" && shown) {
               e.preventDefault();
               onGhost(shown);
