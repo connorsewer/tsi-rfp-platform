@@ -1,6 +1,6 @@
 import { log } from "@/lib/log/logger";
 import type { ZohoRow } from "@/lib/rfp/zoho-import";
-import type { CrmAdapter, CrmCheck, CrmModule, CrmPick, CrmUpdate, CrmUpdateAnswer, CrmUser } from "./adapter";
+import type { CrmAdapter, CrmCheck, CrmModule, CrmNoteModule, CrmPick, CrmUpdate, CrmUpdateAnswer, CrmUser } from "./adapter";
 
 /**
  * D-136 phase 1: the Zoho CRM adapter. A server-side Self Client connection that reads the RFP
@@ -12,7 +12,7 @@ import type { CrmAdapter, CrmCheck, CrmModule, CrmPick, CrmUpdate, CrmUpdateAnsw
  *
  * Reads with GETs. D-139: `updateRfps` sets the fields the app owns on records that already exist
  * (AGENTS.md rule 8). D-180: `create` adds a record, only when a person pressed Create after
- * seeing exactly what it holds.
+ * seeing exactly what it holds. D-179: `addNote` adds a note to an existing record the same way.
  */
 
 export const RFP_MODULE = "RFPS_Details";
@@ -220,6 +220,14 @@ export function zohoAdapter(opts: { env?: Env; fetch?: Fetch; now?: () => number
     },
     async create(module: CrmModule, fields: Record<string, unknown>) {
       const json = await call<{ data?: Array<{ code?: string; message?: string; details?: { id?: string; api_name?: string } }> }>("POST", `/${module}`, { data: [fields] });
+      const a = json?.data?.[0];
+      if (a?.code === "SUCCESS" && a.details?.id) return { ok: true as const, id: String(a.details.id) };
+      return { ok: false as const, message: a ? `${a.code ?? "error"}${a.details?.api_name ? ` on ${a.details.api_name}` : ""}` : "no answer" };
+    },
+    async addNote(module: CrmNoteModule, record_id: string, note: { title: string; body: string }) {
+      const json = await call<{ data?: Array<{ code?: string; details?: { id?: string; api_name?: string } }> }>("POST", `/${module}/${encodeURIComponent(record_id)}/Notes`, {
+        data: [{ Note_Title: note.title, Note_Content: note.body }],
+      });
       const a = json?.data?.[0];
       if (a?.code === "SUCCESS" && a.details?.id) return { ok: true as const, id: String(a.details.id) };
       return { ok: false as const, message: a ? `${a.code ?? "error"}${a.details?.api_name ? ` on ${a.details.api_name}` : ""}` : "no answer" };

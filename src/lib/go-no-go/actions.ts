@@ -5,6 +5,8 @@ import { canMakeGoNoGo } from "@/lib/decide/go-no-go";
 import { refuse } from "@/lib/actions/refusal";
 import { eq } from "drizzle-orm";
 import { people, review_requests } from "@/lib/domain/schema";
+import { crm } from "@/lib/crm/zoho";
+import { addGoNoGoNote, previewGoNoGoNote } from "./crm-note";
 import { shareGoNoGo, unshareGoNoGo } from "./share";
 import { goNoGoVersion, latestGoNoGo, makeGoNoGo } from "./store";
 
@@ -102,5 +104,33 @@ export const GO_NO_GO_ACTIONS = {
       return { says: `Withdraw ${person ? `${person.name}'s` : "the"} link to the summary`, versions: { [`review_requests:${row.review_id}`]: row.status } };
     },
     run: (i, { db, principal }): Said => unshareGoNoGo(db, { rfp_id: i.rfp_id, review_id: i.review_id, actor_id: principal.actor_id }),
+  }),
+
+  /**
+   * D-179. Adds the summary to the RFP's CRM record as a note, and to its deal when ticked, after a
+   * person reads the exact text and presses. It leaves the app, so it is a confirm act; it never
+   * runs on a closed RFP, and every stop on CRM write-back stops it (`crm-note.ts`).
+   */
+  go_no_go_note: defineAction({
+    name: "go_no_go_note",
+    title: "Add the go/no-go summary to the CRM",
+    describe: "Adds the go/no-go summary as a note on the RFP's CRM record, and on its deal when asked; it changes no CRM field.",
+    class: "confirm",
+    who: "writer",
+    undo: "none",
+    input: z.object({ rfp_id, deal: z.boolean().describe("Also add it to the RFP's deal."), sequence: z.number().int().positive().optional().describe("The summary version; the newest when left out.") }),
+    rfp: onRfp,
+    refresh: (i) => [`/rfps/${i.rfp_id}/decision/summary`],
+    preview: (i, { db }) => {
+      const p = previewGoNoGoNote(db, { rfp_id: i.rfp_id, sequence: i.sequence });
+      if (!p.ok) return refuse("invalid_input", p.message);
+      const deal = i.deal && p.preview.targets.deal_id ? " and its deal" : "";
+      return {
+        says: `Add the go/no-go summary as a note on the RFP's CRM record${deal}`,
+        shows: { title: p.preview.title, body: p.preview.body, before: p.preview.before },
+        versions: { "go_no_go:noted": p.preview.version.sequence },
+      };
+    },
+    run: (i, { db, principal }) => addGoNoGoNote(db, crm(), { rfp_id: i.rfp_id, actor_id: principal.actor_id, deal: i.deal, sequence: i.sequence }),
   }),
 };

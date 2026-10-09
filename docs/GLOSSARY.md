@@ -17,7 +17,11 @@ One of Triage, Plan & assign, Draft, Review, Submit and Debrief. An RFP is in ex
 _Avoid_: phase, status
 
 **Closed RFP**:
-An RFP that was submitted and settled, or passed on. Its work can be read but not changed, except to reopen it, debrief it or record its outcome.
+An RFP that was submitted and settled, or passed on. Its work can be read but not changed, except to reopen it, debrief it, record its outcome, or make and share its go/no-go summary.
+
+**Go/no-go summary**:
+One page for sales and executives on whether to bid: the decision or the system's suggestion first, then fit, value, risks, effort and what's open, each line with its page. Each version is frozen when made; a link, a Word file or a CRM note carries one version.
+_Avoid_: brief, report, executive summary
 
 **Practice RFP**:
 An RFP for learning the app. Numbers across RFPs and outside agents leave it out (D-132). Ask works on it (D-181).
