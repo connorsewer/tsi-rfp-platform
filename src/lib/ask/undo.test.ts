@@ -1,0 +1,368 @@
+import { eq } from "drizzle-orm";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { mintCard, press } from "@/lib/actions/cards";
+import { runAction, type ActionDef } from "@/lib/actions/define";
+import type { Principal } from "@/lib/actions/principal";
+import { REGISTRY, definitions } from "@/lib/actions/registry";
+import { activityView } from "@/lib/activity/activity-view";
+import { openDb, type Db } from "@/lib/domain/db";
+import * as S from "@/lib/domain/schema";
+import { assignTaskOwner } from "@/lib/decide/kickoff";
+import { editTask } from "@/lib/decide/plan-edits";
+import { HAND_TASK_TYPE } from "@/lib/decide/plan-edits";
+import { doneToday } from "@/lib/today/acts";
+import { readySections, sectionStates } from "@/lib/write/sections";
+import { diff, snapshot } from "./eval/run";
+import { endTurn, openConversation, startTurn } from "./store";
+import { REVERSERS, undoTurn, undoViews } from "./undo";
+import { readView } from "./views";
+
+// WO-ask step 2 (S2c): Undo this turn. Ask acts here (ASK_ACTS on top of ASK and CSP=enforce); each undo runs with the switch off.
+beforeEach(() => {
+  vi.stubEnv("ASK", "on");
+  vi.stubEnv("CSP", "enforce");
+  vi.stubEnv("ASK_ACTS", "on");
+});
+afterEach(() => vi.unstubAllEnvs());
+
+const JOANNA = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer" } as const;
+
+/** An RFP in drafting with a plan (a planned task, a hand-added one, a milestone) and a Document with two sections. */
+function setup(state: "drafting" | "won_closed" = "drafting") {
+  const db = openDb(":memory:");
+  db.insert(S.people)
+    .values([
+      { person_id: "p-joanna", name: "Joanna Neal" },
+      { person_id: "p-neil", name: "Neil Brooks" },
+    ])
+    .run();
+  const rfp = db
+    .insert(S.rfp_opportunities)
+    .values({
+      rfp_name: "WR Berkley RFP",
+      issuer_name: "WR Berkley",
+      lifecycle_state: state,
+      submission_deadline: "2026-10-30T22:00:00.000Z",
+      submission_timezone: "America/Chicago",
+      opportunity_owner_id: "nikki.parker",
+      rfp_lead_id: "nikki.parker",
+      proposal_writer_ids: ["joanna.neal"],
+    })
+    .returning()
+    .get();
+  const rfp_id = rfp.rfp_id;
+  const planned = db
+    .insert(S.tasks)
+    .values({ rfp_id, task_type: "draft_responses", title: "Draft security answers", owner_role: "proposal_writer", start_at: "2026-10-12T00:00:00.000Z", due_at: "2026-10-22T00:00:00.000Z", ai_run_id: "run-plan" })
+    .returning()
+    .get();
+  const hand = db
+    .insert(S.tasks)
+    .values({ rfp_id, task_type: HAND_TASK_TYPE, title: "Call the buyer", start_at: "2026-10-12T00:00:00.000Z", due_at: "2026-10-16T00:00:00.000Z", dependency_task_ids: [planned.task_id] })
+    .returning()
+    .get();
+  const milestone = db
+    .insert(S.project_milestones)
+    .values({ rfp_id, milestone_type: "internal_review", title: "Red team review", planned_at: "2026-10-26T00:00:00.000Z", owner_role: "rfp_lead", ai_run_id: "run-plan" })
+    .returning()
+    .get();
+  const row = (ordinal: number, text: string, kind: "question" | "heading", label: string) =>
+    db
+      .insert(S.requirements)
+      .values({ rfp_id, ordinal, requirement_text: text, normalized_requirement: text, category: "other", kind, heading_level: kind === "heading" ? 1 : null, source_label: label })
+      .returning()
+      .get();
+  const scope = row(0, "Scope of services", "heading", "3.3");
+  const a = row(1, "Describe collections.", "question", "3.3.1");
+  const pricing = row(2, "Pricing", "heading", "4");
+  const c = row(3, "Give your fees.", "question", "4.1");
+  for (const q of [a, c]) db.insert(S.response_items).values({ rfp_id, requirement_id: q.requirement_id, version: 1, response_text: "TSI has served carriers since 1970.", status: "drafted" }).run();
+  return { db, rfp_id, planned, hand, milestone, scope, pricing };
+}
+
+type Setup = ReturnType<typeof setup>;
+
+/** A finished turn of Joanna's, and Joanna as Ask acting on it. */
+function turnOf(db: Db, rfp_id: string): { turn_id: string; asAsk: Principal } {
+  const base: Principal = { ...JOANNA, via: "ask", correlation_id: "ask.joanna.neal" };
+  const opened = openConversation(db, base, { scope: "rfp", rfp_id, title: "Plan" });
+  if (!opened.ok) throw new Error(opened.message);
+  const started = startTurn(db, base, { conversation_id: opened.conversation.conversation_id, message: [{ type: "text", text: "Fix the plan." }], tier: "fast" });
+  if (!started.ok) throw new Error(started.message);
+  endTurn(db, started.turn_id, "done");
+  return { turn_id: started.turn_id, asAsk: { ...base, correlation_id: started.turn_id, turn_id: started.turn_id } };
+}
+
+/** Joanna at the panel's Undo button: the endpoint's principal. */
+const atButton = (role: Principal["role"] = "writer"): Principal => ({ ...JOANNA, role, via: "button", correlation_id: "undo-1" });
+
+const run = async (db: Db, name: keyof typeof REGISTRY, principal: Principal, input: unknown) => {
+  const result = await runAction(REGISTRY[name] as unknown as ActionDef, principal, input, { db });
+  expect(result).toMatchObject({ ok: true });
+};
+
+/** Every row outside Ask's own records and the event log, which only grows. */
+function rows(db: Db) {
+  const snap = snapshot(db);
+  snap.delete("workflow_events");
+  return snap;
+}
+
+/** What the pages the acts touch show Joanna, read through their own loaders. Activity is left out: it shows the undo. */
+async function pages(db: Db, rfp_id: string) {
+  const reader: Principal = { ...JOANNA, via: "ask", correlation_id: "read" };
+  const out: Record<string, unknown> = {};
+  for (const path of [`/rfps/${rfp_id}`, `/rfps/${rfp_id}/plan`, `/rfps/${rfp_id}/drafting/document`, "/today"]) {
+    const read = await readView(db, reader, path);
+    expect(read, path).toMatchObject({ ok: true });
+    out[path] = (read as { data: unknown }).data;
+  }
+  return { ...out, sections: [...sectionStates(db, rfp_id)], ready: [...readySections(db, rfp_id).keys()], done: doneToday(db, JOANNA.actor_id) };
+}
+
+const events = (db: Db) => db.select().from(S.workflow_events).all();
+
+/**
+ * One case per act Undo this turn reverses: what the act is given, and anything that has to stand
+ * before it (a section has to be ready before it is reopened). Every act with `undo: "reversed"` has
+ * one; the guard below fails when a new one doesn't.
+ */
+const CASES: Record<string, { before?: (s: Setup, asAsk: Principal) => Promise<void>; input: (s: Setup) => Record<string, unknown> }> = {
+  plan_assign_task: { input: (s) => ({ rfp_id: s.rfp_id, task_id: s.planned.task_id, owner_id: "p-neil" }) },
+  plan_set_task_status: { input: (s) => ({ rfp_id: s.rfp_id, task_id: s.planned.task_id, status: "complete" }) },
+  plan_add_task: { input: (s) => ({ rfp_id: s.rfp_id, title: "Send the questions", due: "2026-10-20" }) },
+  // A due date before the start brings the start back with it, so both come back.
+  plan_edit_task: { input: (s) => ({ rfp_id: s.rfp_id, task_id: s.planned.task_id, title: "Draft the security section", due: "2026-10-10" }) },
+  plan_remove_task: { input: (s) => ({ rfp_id: s.rfp_id, task_id: s.hand.task_id }) },
+  plan_edit_milestone: { input: (s) => ({ rfp_id: s.rfp_id, milestone_id: s.milestone.milestone_id, title: "Pink team review", date: "2026-10-24" }) },
+  plan_set_milestone_status: { input: (s) => ({ rfp_id: s.rfp_id, milestone_id: s.milestone.milestone_id, status: "complete" }) },
+  section_mark_ready: { input: (s) => ({ rfp_id: s.rfp_id, section_id: s.scope.requirement_id }) },
+  // Neil marked it ready by hand, earlier: undoing Ask's reopen puts his mark back, versions and all.
+  section_reopen: {
+    before: async (s) => run(s.db, "section_mark_ready", { person_id: "p-neil", actor_id: "neil.brooks", role: "writer", via: "button", correlation_id: "b-1" }, { rfp_id: s.rfp_id, section_id: s.scope.requirement_id }),
+    input: (s) => ({ rfp_id: s.rfp_id, section_id: s.scope.requirement_id, reason: "Add the 2025 figures." }),
+  },
+};
+
+describe("verified reverse (WO-ask step 2: before S2c, every reverse puts back exactly what its act changed)", () => {
+  it("has a case for every act Undo this turn reverses, and a reverse for every event those acts write", () => {
+    expect(Object.keys(CASES).sort()).toEqual(
+      definitions()
+        .filter((d) => d.undo === "reversed")
+        .map((d) => d.name)
+        .sort(),
+    );
+  });
+
+  for (const [name, c] of Object.entries(CASES)) {
+    it(`${name}: Undo this turn puts back every row and every page as they were, with Ask's acts off, and only appends`, async () => {
+      const s = setup();
+      const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+      await c.before?.(s, asAsk);
+      // A page read can keep a setting of its own (the first read writes it), so the pages are read first.
+      const pagesBefore = await pages(s.db, s.rfp_id);
+      const rowsBefore = rows(s.db);
+      const logBefore = events(s.db);
+
+      await run(s.db, name as keyof typeof REGISTRY, asAsk, c.input(s));
+      expect(diff(rowsBefore, rows(s.db)).length + (events(s.db).length - logBefore.length), "the act changed something").toBeGreaterThan(0);
+      const wrote = events(s.db).slice(logBefore.length);
+      expect(wrote.length).toBeGreaterThan(0);
+      for (const e of wrote) {
+        expect(REVERSERS[e.event_type], `${name} writes ${e.event_type}`).toBeDefined();
+        expect(e.metadata).toMatchObject({ via: "ask", turn_id });
+      }
+
+      // Ask's acts go off; a person can still take back what Ask did.
+      vi.stubEnv("ASK_ACTS", "");
+      const undone = undoTurn(s.db, atButton(), turn_id);
+      expect(undone).toMatchObject({ ok: true, reversed: [expect.any(String)], kept: [] });
+
+      expect(diff(rowsBefore, rows(s.db))).toEqual([]);
+      expect(await pages(s.db, s.rfp_id)).toEqual(pagesBefore);
+
+      // Nothing in the record changed or went; each new event reverses one the act wrote, as Ask, and names no turn.
+      const after = events(s.db);
+      expect(after.slice(0, logBefore.length + wrote.length)).toEqual([...logBefore, ...wrote]);
+      const reversals = after.slice(logBefore.length + wrote.length);
+      expect(reversals.map((e) => e.metadata.reverses).sort()).toEqual(wrote.map((e) => e.event_id).sort());
+      for (const e of reversals) {
+        expect(e.metadata).toMatchObject({ via: "ask", undoes_turn: turn_id, reverses_type: wrote.find((w) => w.event_id === e.metadata.reverses)!.event_type });
+        expect(e.metadata.turn_id).toBeUndefined();
+        expect(e.actor_id).toBe(JOANNA.actor_id);
+      }
+      expect(undoViews(s.db, JOANNA, [turn_id])).toEqual({ [turn_id]: { open: 0, undone: 1 } });
+    });
+  }
+});
+
+describe("undoTurn", () => {
+  it("takes the turn's changes back newest first, as a stack, and names each", async () => {
+    const s = setup();
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "plan_add_task", asAsk, { rfp_id: s.rfp_id, title: "Send the questions", due: "2026-10-20" });
+    const added = s.db.select().from(S.tasks).where(eq(S.tasks.title, "Send the questions")).get()!;
+    // The task Ask added, then gave to Neil: the assignment comes back first, so the task is as it went on, and comes off.
+    await run(s.db, "plan_assign_task", asAsk, { rfp_id: s.rfp_id, task_id: added.task_id, owner_id: "p-neil" });
+    expect(undoViews(s.db, JOANNA, [turn_id])).toEqual({ [turn_id]: { open: 2, undone: 0 } });
+
+    const undone = undoTurn(s.db, atButton(), turn_id);
+    expect(undone).toEqual({
+      ok: true,
+      message: "Undid 2 changes.",
+      reversed: ["Assigned “Send the questions”", "Added “Send the questions”"],
+      kept: [],
+      dismissed: 0,
+      undo: { open: 0, undone: 2 },
+      refresh: [`/rfps/${s.rfp_id}`],
+    });
+    expect(s.db.select().from(S.tasks).where(eq(S.tasks.task_id, added.task_id)).get()).toBeUndefined();
+  });
+
+  it("stops at the newest change someone has changed since, and leaves everything older", async () => {
+    const s = setup();
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "plan_assign_task", asAsk, { rfp_id: s.rfp_id, task_id: s.planned.task_id, owner_id: "p-neil" });
+    await run(s.db, "plan_edit_milestone", asAsk, { rfp_id: s.rfp_id, milestone_id: s.milestone.milestone_id, title: "Pink team review", date: "2026-10-26" });
+    // Nikki renames the milestone again on the page.
+    s.db.update(S.project_milestones).set({ title: "Gold team review" }).where(eq(S.project_milestones.milestone_id, s.milestone.milestone_id)).run();
+
+    const undone = undoTurn(s.db, atButton(), turn_id);
+    expect(undone).toMatchObject({
+      ok: false,
+      code: "moved_on",
+      reversed: [],
+      kept: [
+        { what: "Renamed the milestone “Red team review” to “Pink team review”", why: "“Gold team review” has changed since, so it stays as it is now." },
+        { what: "Assigned “Draft security answers”", why: "Undo stopped at a newer change, so this one stays too." },
+      ],
+      undo: { open: 2, undone: 0 },
+    });
+    expect((undone as { message: string }).message).toBe(
+      "“Gold team review” has changed since, so it stays as it is now. Undo stopped there, so 1 older change stays too. Look at it on the page; pressing Undo again won't change it.",
+    );
+    expect(s.db.select().from(S.tasks).where(eq(S.tasks.task_id, s.planned.task_id)).get()!.owner_id).toBe("p-neil");
+  });
+
+  it("takes back the newer changes before the one that stopped it, and says which", async () => {
+    const s = setup();
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "plan_assign_task", asAsk, { rfp_id: s.rfp_id, task_id: s.planned.task_id, owner_id: "p-neil" });
+    await run(s.db, "plan_set_milestone_status", asAsk, { rfp_id: s.rfp_id, milestone_id: s.milestone.milestone_id, status: "complete" });
+    // Neil hands the task back to its role on the page, in a turn of his own or by hand.
+    assignTaskOwner(s.db, { rfp_id: s.rfp_id, task_id: s.planned.task_id, owner_id: null, actor_id: "neil.brooks" });
+
+    const undone = undoTurn(s.db, atButton(), turn_id);
+    expect(undone).toMatchObject({ ok: false, code: "moved_on", reversed: ["Set the milestone “Red team review” to complete"], kept: [{ what: "Assigned “Draft security answers”" }] });
+    expect((undone as { message: string }).message).toMatch(/^Undid 1 change\. “Draft security answers” has changed since, so it stays as it is now\. Undo stopped there\./);
+    expect(s.db.select().from(S.project_milestones).get()).toMatchObject({ status: "not_started", actual_at: null });
+  });
+
+  it("never leaves an act half reversed: a rename and a new date saved together come back together or not at all", async () => {
+    const s = setup();
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "plan_edit_task", asAsk, { rfp_id: s.rfp_id, task_id: s.planned.task_id, title: "Draft the security section", due: "2026-10-20" });
+    editTask(s.db, { rfp_id: s.rfp_id, task_id: s.planned.task_id, title: "Security, final", actor_id: "neil.brooks" });
+
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: false, code: "moved_on", reversed: [] });
+    // The due date the turn set stays too: its reverse ran first, and rolled back with the rename's.
+    expect(s.db.select().from(S.tasks).where(eq(S.tasks.task_id, s.planned.task_id)).get()).toMatchObject({ title: "Security, final", due_at: "2026-10-20T00:00:00.000Z" });
+    expect(events(s.db).filter((e) => e.metadata.undoes_turn)).toEqual([]);
+  });
+
+  it("leaves a change on an RFP closed since", async () => {
+    const s = setup();
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "plan_assign_task", asAsk, { rfp_id: s.rfp_id, task_id: s.planned.task_id, owner_id: "p-neil" });
+    s.db.update(S.rfp_opportunities).set({ lifecycle_state: "lost_closed" }).run();
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: false, code: "moved_on", kept: [{ what: "Assigned “Draft security answers”", why: "The RFP is closed now, so nothing on it changes." }] });
+  });
+
+  it("covers what the maker pressed on the turn's cards, and lists a pressed act it can't reverse without stopping", async () => {
+    const s = setup();
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "plan_assign_task", asAsk, { rfp_id: s.rfp_id, task_id: s.planned.task_id, owner_id: "p-neil" });
+    // A marked conversation puts acts on cards: Joanna presses one for a reversible act, and one for an act with no reverse.
+    const rename = await mintCard(s.db, REGISTRY.plan_edit_milestone as unknown as ActionDef, asAsk, { rfp_id: s.rfp_id, milestone_id: s.milestone.milestone_id, title: "Pink team review", date: "2026-10-26" });
+    const sort = REGISTRY.plan_set_kickoff_questions as unknown as ActionDef;
+    expect(sort.undo).toBe("none");
+    if (!rename.ok) throw new Error(rename.message);
+    const panel: Principal = { ...JOANNA, via: "ask", correlation_id: "press-1" };
+    expect(await press(s.db, panel, { card_id: rename.card_id, decision: "accepted" })).toMatchObject({ ok: true });
+
+    const fixed = s.db.insert(S.proposed_changes).values({ source: "chat", target_type: "action", target_id: "plan_draw", action: "plan_draw", action_input: {}, preview: { says: "Draw the plan again", shows: null }, versions_read: {}, created_by: JOANNA.actor_id, batch_id: turn_id, rfp_id: s.rfp_id, base_version: 0, base_text: "", current_version: 0, proposed_text: "Draw the plan again", decision: "accepted", decided_by: JOANNA.actor_id, seal: "x" }).returning().get();
+
+    const undone = undoTurn(s.db, atButton(), turn_id);
+    expect(undone).toMatchObject({
+      ok: true,
+      reversed: ["Renamed the milestone “Red team review” to “Pink team review”", "Assigned “Draft security answers”"],
+      kept: [{ what: "Draw the plan again", why: "You pressed its card, and it can't be undone." }],
+      message: "Undid 2 changes. 1 change stays.",
+    });
+    expect(fixed.decision).toBe("accepted");
+    expect(s.db.select().from(S.project_milestones).get()!.title).toBe("Red team review");
+  });
+
+  it("dismisses the cards the turn left waiting, so nothing from it can be pressed later", async () => {
+    const s = setup();
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    const card = await mintCard(s.db, REGISTRY.plan_assign_task as unknown as ActionDef, asAsk, { rfp_id: s.rfp_id, task_id: s.planned.task_id, owner_id: "p-neil" });
+    if (!card.ok) throw new Error(card.message);
+
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: true, reversed: [], dismissed: 1, message: "Dismissed 1 card it left for you." });
+    expect(s.db.select().from(S.proposed_changes).where(eq(S.proposed_changes.proposed_change_id, card.card_id)).get()).toMatchObject({ decision: "rejected", decided_by: JOANNA.actor_id });
+    expect(await press(s.db, { ...JOANNA, via: "ask", correlation_id: "press-2" }, { card_id: card.card_id, decision: "accepted" })).toMatchObject({ ok: false, code: "stale_card" });
+  });
+
+  it("says when nothing is left, and a second undo changes nothing", async () => {
+    const s = setup();
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: false, code: "moved_on", message: "Nothing from this turn is left to undo." });
+    await run(s.db, "plan_assign_task", asAsk, { rfp_id: s.rfp_id, task_id: s.planned.task_id, owner_id: "p-neil" });
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: true });
+    const log = events(s.db).length;
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: false, code: "moved_on", message: "Nothing from this turn is left to undo." });
+    expect(events(s.db)).toHaveLength(log);
+  });
+
+  it("is only for the person whose turn it was, while they can write and the turn has ended", async () => {
+    const s = setup();
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "plan_assign_task", asAsk, { rfp_id: s.rfp_id, task_id: s.planned.task_id, owner_id: "p-neil" });
+    const neil: Principal = { person_id: "p-neil", actor_id: "neil.brooks", role: "super_admin", via: "button", correlation_id: "undo-2" };
+    expect(undoTurn(s.db, neil, turn_id)).toEqual({ ok: false, code: "not_allowed", error: "That turn can't be found.", message: "That turn can't be found." });
+    expect(undoTurn(s.db, atButton("viewer"), turn_id)).toMatchObject({ ok: false, code: "not_allowed" });
+    expect(undoTurn(s.db, atButton(), "ask.joanna.neal.nope")).toMatchObject({ ok: false, code: "not_allowed" });
+    s.db.update(S.ask_turns).set({ status: "running" }).where(eq(S.ask_turns.turn_id, turn_id)).run();
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: false, code: "invalid_input", message: "This turn is still running. Stop it first, then undo it." });
+    expect(s.db.select().from(S.tasks).where(eq(S.tasks.task_id, s.planned.task_id)).get()!.owner_id).toBe("p-neil");
+  });
+});
+
+describe("what reads an undone change (oversight on S2c)", () => {
+  it("Activity keeps the pair in view and says plainly what was undone; Done today drops both", async () => {
+    const s = setup();
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "plan_assign_task", asAsk, { rfp_id: s.rfp_id, task_id: s.planned.task_id, owner_id: "p-neil" });
+    expect(doneToday(s.db, JOANNA.actor_id).map((d) => d.title)).toEqual(["Assigned a plan task"]);
+    undoTurn(s.db, atButton(), turn_id);
+
+    const rows = activityView(s.db, s.rfp_id).rows.filter((r) => r.event_type === "task.owner_assigned");
+    expect(rows.map((r) => [r.label, r.via, r.reason])).toEqual([
+      ["Plan task assigned", "ask", null],
+      ["Undid: Plan task assigned", "ask", "Undo this turn in Ask put this back."],
+    ]);
+    expect(doneToday(s.db, JOANNA.actor_id)).toEqual([]);
+  });
+
+  it("a section reads exactly as before its undone mark, and a later mark by hand still counts", async () => {
+    const s = setup();
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "section_mark_ready", asAsk, { rfp_id: s.rfp_id, section_id: s.scope.requirement_id });
+    expect(readySections(s.db, s.rfp_id).has(s.scope.requirement_id)).toBe(true);
+    undoTurn(s.db, atButton(), turn_id);
+    expect(sectionStates(s.db, s.rfp_id).size).toBe(0);
+    await run(s.db, "section_mark_ready", { person_id: "p-neil", actor_id: "neil.brooks", role: "writer", via: "button", correlation_id: "b-2" }, { rfp_id: s.rfp_id, section_id: s.scope.requirement_id });
+    expect(sectionStates(s.db, s.rfp_id).get(s.scope.requirement_id)).toMatchObject({ state: "ready", by: "neil.brooks" });
+  });
+});

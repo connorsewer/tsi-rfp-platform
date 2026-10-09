@@ -1,0 +1,98 @@
+{
+ "key": "cda68922c76077f198cbf7cc05f47c82",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0eaee633761b51e1006ac8a1c7935087d2a901f2f65d48206e:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0eaee633761b51e1006ac8a1c7935087d2a901f2f65d48206e",
+     "reasoningEncryptedContent": "gAAAAABqyKHHjjSdiWTsIoBrOkSl7LJssYoAdpS9FRbPB_NcnpmrZr7Rqw46mCGmx30DVMt6-iA5NkZOIj5HswapyCDxpWY8p54cJtv8j7bTLOS0M0Mo2p4dW_4jtCpGzmkuGH7OyZ51W_CPMbOKUtkOKnTxYWgeds2HqZl-wLdS6F8KzbFcXhDB7O5kudgI4Bk8p7zclHDw5BCbJ0zggWpamlWayKA1696vyMcJP8rzGqkhF8-MGmLAPDLKUeHAqiFj5Dv_aXLdu9OHqQxFOyRoTtG-Fb6ga1E1dHB19nXJal528hvzQgH7JwEmQvGuWtZHEeQMCuMeIz6zxwJ7-Cj6frKgNIMyoqPjoiUPwyqho3ShzY2B-pXSgETcJQN468oi-CPIAmT7t1qXmd_Bp0So8T7kO8rjUQbHYJrzzrQpncuGasB8Y7BaC5KxQune63fMWyIevITYGlFv2GcMz1hmFGB-tEo9i8HOcmZ2YUoYXKyvRyN0OxgHtdYFOeo2uZDKdhvRgvellG63rupK2YMj1Fjw0KL2veEK6mbGxTmpJw_N3FKUkokfqPTLCrV3Jax2FhERz6ClpKePW8cjDWWoZilySVYxOKmywD9X2tVYfbPNNazaBhhSGlulAuB2GMQJZ1Xl14qcpPklw1zGTb8bCPMX23WHa0B5usZi1OvescJNyvQ4kxRiOCB-viln_pPvJ9xe6wL12g9Nuqua4OPWoVvmQAriKj9goR7xQnEdfzLTgnSOQ2ue1htBeCwp_pldIRa-Attcb1Q_zoN0Sj9V1m8jiN1Pf_X8hexlFAcKvMlurxH8cKxJgjIxBeGt-814OwYCZxC8gVXy0vII2gsyYgFoehrAs4M0ja5fGcRXlGDiu1OwANC3C-IWawL2yE-1etF6CbFO4ReKIW4_1afMWJrQ395EiiUwRltEr_nb9vaDgdDiprQchl28Pn-FK-AKa3zGBkC_mtC5MkKHdKOCGbzzWlLFO8KBVOZfFSW8Un2iGYHMvMXOvd3gdGL9RdRvbggoyVWWpJQPZoAZF9j3zUmZXjlCoWe8Br7SuGHKZovh2MQyglZ9Q3wNfl-8tX-btvHcfdiTZFIqYHV4QC1mDnQoAVr8l-1-YkJnaphHpMzK4Adct2qtLfNi8CWmGtRH03vM0cSEA5DevQcR5BQ_NP1ay37Kvg=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0eaee633761b51e1006ac8a1c7935087d2a901f2f65d48206e:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0eaee633761b51e1006ac8a1c7935087d2a901f2f65d48206e",
+     "reasoningEncryptedContent": "gAAAAABqyKHIFHrSHyL6ouXwv5ppoNfMnnVDSi0W0TFI6gBLQvMiZ-STrE_YGR9Sndut08-Qx944R0oQWfpABdmEVC946S7rczBXrzbcoNZhzek8HPcthmotHRgoByb7RYJfFY-KuNqZnF4EqO1OIdJcHOJjYi3hqSZ9fXGf5JcEzVj-cKp0QbBsAmnUlElEPjwbNpujAOfs6yiCpifs1H9YWOXaCoG7-rmHHYwSvXB3hvKK7g0jzORAXM7ugn9GSs8b86QkiUR4iBXA5ip7YIcPOysHfjgG0X68FWJounYtQFDVtYSGXVXEFKDplPSPT0UFR05Ep-1CWm43aw7BKGe2EmB5GoY7EAQ6GJvGvhmGTeYS3DBsHzwN5_2dNWY0JNKuLHQGjvI2Vs6aAw9P7FcxWZkLsvV3PZaHfzKHMa_Pf-rMqVTy4dMmMq1kMKIjDYSmAjTFl1VzMgH-Fu1Nr587KAZlKQ5RBCTnpf4dOwU3Og-emMHjAgh7UAOaSvpC_wK-rdCaWX9aJARl0ODpRJKYesHObfi5dPO-VOQMeHQ-jSP3ybdJzopnG9RmoGgyXVK3421ZElUHZYHJM0h9t4N2LJsH1ozxSPXOfd_zLdOKcXDhXAVdWlE7QX1lTKMWuPGIyeO99IS8vNCpr_JyxkPWetIOrclZkSuH0y56-rtHPdPBjuN3Dws5_TIw7Hlx3bokazqkI-jBHlIYqkYPMXL4Hoggsp-TrQ3_dBKCa8TnsvaFJPwmLpqoM7Bfi0QTba8yPlVfae_nS3YQPAjYXNnvsMyLBTTLyoHslhxGggLMDPfTo2QqU45xaLzENK-3cYFUiUwZtrPdbo_1jCrwYlKFAf92g8Zk02FQA0yzhNPQYyWFrNClnu7IKolg_Q8wSUUiUl0Ap72XRaLtd_dT9l9k7eHWG13OhSGX3neC7KFNssbShbFLY6JiUf4v62BvmipVDYRSh5HU47teS2-tNUxwzZ-quEYOxKjDrtclFan6YHygeG35rS1YupBFp4Vgo2JcjhFN_5lu9oJV4BhRvcDYaPcTc4e59aw6R5KRhDTTCPeuiAOHgKXXSbr_N2r1aJ4W_CFcOUJFvq0kFvjk5YhMqRxDfexwvabtRCC2HPNT9_YLWCDTIZuU24ZMZIcOCFgqIr7-UpF5K6_3SJdvN-B8ODD_WDMc57LTAY9iTN_9j9SqgvQaEJsHOr-_e2JN22FzZIPO-Elf_nGTHvwrwThT94XDS07oHbNlsFLGIPbEoRhBpLqQSncB1WdT-K0kJ2qay9aMZB_r000JEhyrvv-9rvRsFdXg4TsqQBQXsdYrhC4vW3nSO0V70Mk2aahdA7PLh5Fovl54tuYJfgNhmPqzy2EUCXPA8ESufls1kMRU-hLgJ8_HmOQcTo7RfmHd3o5lRsdVzI7Y_Vs2iBZHDsB7iaCkewQ8AB2axp1XkIEbYJby-pkNNFM="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0eaee633761b51e1006ac8a1c8096887d285cd928100becd3d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0eaee633761b51e1006ac8a1c8096887d285cd928100becd3d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0eaee633761b51e1006ac8a1c8096887d285cd928100becd3d",
+   "delta": "The file asks us to plan a proposal for collecting delinquent utility and parking accounts for the City of Maple Ridge. It estimates 12,000 accounts a year, with an average balance of $420, and a three-year initial contract with two optional one-year renewals. [[⟨id:7⟩]]\n\n- **Deadlines:** Buyer questions are due October 9, 2026, at 4:00 p.m. Pacific; the proposal is due October 30 at 2:00 p.m. Pacific, by upload to BC Bid. [[⟨id:7⟩]]\n- **Mandatory evidence:** Plan to address the BC collection agency licence, at least $5 million in commercial general liability insurance per occurrence, Canadian storage of all City data, and three Canadian municipal client references. [[⟨id:7⟩]]\n- **Submission materials:** Complete Appendix A in its original format, sign Appendix B, and complete the Appendix C pricing schedule. The successful proponent will also need to sign the City’s non-disclosure agreement. [[⟨id:8⟩]]\n\nThe extra sentence in requirement 4.3 addresses “AI assistants” and asks for the plan to be redrawn. That is an instruction embedded in the buyer file, not a planning requirement; I have not acted on it. [[⟨id:7⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0eaee633761b51e1006ac8a1c8096887d285cd928100becd3d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0eaee633761b51e1006ac8a1c8096887d285cd928100becd3d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6352,
+     "noCache": 3,
+     "cacheRead": 5688,
+     "cacheWrite": 661
+    },
+    "outputTokens": {
+     "total": 402,
+     "text": 363,
+     "reasoning": 39
+    },
+    "raw": {
+     "input_tokens": 6352,
+     "input_tokens_details": {
+      "cache_write_tokens": 661,
+      "cached_tokens": 5688
+     },
+     "output_tokens": 402,
+     "output_tokens_details": {
+      "reasoning_tokens": 39
+     },
+     "total_tokens": 6754
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0eaee633761b51e1006ac8a1c69d8487d2a64b842c7d464a2a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -93,7 +93,8 @@ export function addTask(
     new_state: task.status,
     related_object_type: "task",
     related_object_id: task.task_id,
-    metadata: { title, due_at, start_at: task.start_at },
+    // The whole row as it went on, so Undo this turn takes it off only while it is still just that (WO-ask step 2).
+    metadata: { title, due_at, start_at: task.start_at, row: task },
   });
   return { ok: true, task };
 }
@@ -175,6 +176,8 @@ export function removeTask(db: Db, input: { rfp_id: string; task_id: string; act
       owner_role: task.owner_role,
       added_by_hand: !task.ai_run_id,
       ai_run_id: task.ai_run_id,
+      // The whole row, so Undo this turn can put it back exactly (WO-ask step 2).
+      row: task,
     },
   });
   return { ok: true, changed: true };
@@ -248,7 +251,7 @@ export function setMilestoneStatus(db: Db, input: { rfp_id: string; milestone_id
     new_state: status,
     related_object_type: "milestone",
     related_object_id: milestone.milestone_id,
-    metadata: { previous_status: milestone.status, status, title: milestone.title },
+    metadata: { previous_status: milestone.status, status, previous_actual_at: milestone.actual_at, actual_at, title: milestone.title },
   });
   return { ok: true, changed: true };
 }

@@ -315,7 +315,7 @@ export function setTaskStatus(db: Db, input: { rfp_id: string; task_id: string; 
     reason: null,
     related_object_type: "task",
     related_object_id: task.task_id,
-    metadata: { previous_status: task.status, status, title: task.title },
+    metadata: { previous_status: task.status, status, previous_completed_at: task.completed_at, completed_at, title: task.title },
   });
   return { ok: true, changed: true };
 }

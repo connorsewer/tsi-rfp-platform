@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { keepAsk, sentences } from "./answer";
 import { settled } from "./turn-view";
-import { mergeLatest, perFrame, withCards, withTurn } from "./use-ask";
+import { mergeLatest, perFrame, withActs, withTurn } from "./use-ask";
 import { liveVerb, verb, type ToolPart } from "./work-line";
 import type { Part, ShownTurn } from "./use-ask";
 
@@ -93,16 +93,21 @@ describe("the panel", () => {
     expect(verb(act({ ok: false, code: "not_allowed", error: "No." }), true)).toBe("Tried to make a change");
   });
 
-  it("keeps the same cards when a read changes none, so the turns don't draw again on each poll", () => {
-    const card = { id: "c1", title: "Add a task", says: "Add it", undo: "none" as const, lasting: "It stays.", decision: "pending" as const, held: null };
-    const shown = { cards: { c1: card }, read_from: null };
-    expect(withCards(shown, { cards: { c1: { ...card } } }).cards).toBe(shown.cards);
-    expect(withCards(shown, {}).cards).toBe(shown.cards);
-    const pressed = withCards(shown, { cards: { c1: { ...card, decision: "accepted" } } });
+  it("keeps the same cards and undo state when a read changes none, so the turns don't draw again on each poll", () => {
+    const card = { id: "c1", title: "Add a task", says: "Add it", undo: "none" as const, lasting: "It stays.", source: null, decision: "pending" as const, held: null };
+    const shown = { cards: { c1: card }, read_from: null, undo: { t1: { open: 1, undone: 0 } } };
+    expect(withActs(shown, { cards: { c1: { ...card } }, undo: { t1: { open: 1, undone: 0 } } })).toEqual(shown);
+    expect(withActs(shown, { cards: { c1: { ...card } } }).cards).toBe(shown.cards);
+    expect(withActs(shown, {}).cards).toBe(shown.cards);
+    expect(withActs(shown, { undo: { t1: { open: 1, undone: 0 } } }).undo).toBe(shown.undo);
+    const pressed = withActs(shown, { cards: { c1: { ...card, decision: "accepted" } } });
     expect(pressed.cards).not.toBe(shown.cards);
     expect(pressed.cards.c1.decision).toBe("accepted");
+    const undone = withActs(shown, { undo: { t1: { open: 0, undone: 1 } } });
+    expect(undone.undo).toEqual({ t1: { open: 0, undone: 1 } });
+    expect(undone.cards).toBe(shown.cards);
     // What the conversation read only grows: a read that names nothing keeps it.
-    expect(withCards({ ...shown, read_from: "an RFP's own files" }, { read_from: null }).read_from).toBe("an RFP's own files");
+    expect(withActs({ ...shown, read_from: "an RFP's own files" }, { read_from: null }).read_from).toBe("an RFP's own files");
   });
 
   // H7: a long conversation loads its latest turns, and earlier ones when the person asks.

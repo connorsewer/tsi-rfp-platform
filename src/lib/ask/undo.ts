@@ -1,0 +1,242 @@
+import { and, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
+import { leaveTurnCards } from "@/lib/actions/cards";
+import type { ActionDef } from "@/lib/actions/define";
+import type { Principal } from "@/lib/actions/principal";
+import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
+import { definitions } from "@/lib/actions/registry";
+import type { Reverser } from "@/lib/actions/reverse";
+import { PLAN_REVERSERS } from "@/lib/decide/plan-undo";
+import { chargeOf, chargeTo } from "@/lib/domain/charge";
+import type { Db } from "@/lib/domain/db";
+import type { WorkflowEventType } from "@/lib/domain/enums";
+import type { WorkflowEventRow } from "@/lib/domain/events";
+import { ask_turns, proposed_changes, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { txDb } from "@/lib/domain/tx";
+import { isClosed } from "@/lib/rfp/lifecycle";
+import { sectionName } from "@/lib/write/section-name";
+import { reverseSectionEvent } from "@/lib/write/sections";
+
+/**
+ * WO-ask step 2 (S2c): Undo this turn. Ask runs an act itself only when this can reverse it
+ * (D-181's press rule), so every act a turn ran, and every act its maker pressed on one of its
+ * cards, wrote events that name the turn (`turn_id`, from the charge). Undo finds them by that exact
+ * id, never a prefix, and takes the turn's changes back as a stack: newest first, each one whole
+ * (its events under one savepoint) or not at all. It stops at the first change that can't come
+ * back, a record someone changed since or an RFP closed since, and says which changes it took back
+ * and which stay, so nothing is left half done and nothing older is reversed under a newer change.
+ *
+ * Acts the person pressed on the turn's cards that can't be undone stay, and Undo lists them; they
+ * never stop it. A card the turn left waiting is dismissed, so nothing from an undone turn can be
+ * pressed later.
+ *
+ * The reverses are Undo's own, never a run through an act's door (`runAction`): they need Ask on and
+ * a person who can write, not Ask's acts (`askActsOn`), so a person can still take back what Ask did
+ * after the switch goes off. Only the person whose turn it was may undo it. Its events say
+ * `via: "ask"`, name what they reverse, and carry no turn, so they are never a turn's own writes.
+ */
+
+/** Every event Undo this turn can reverse, by type: what the acts with `undo: "reversed"` write. */
+export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
+  ...PLAN_REVERSERS,
+  "section.marked_ready": reverseSectionEvent,
+  "section.reopened": reverseSectionEvent,
+};
+
+/** Where a turn's changes stand, for the panel: how many Undo can still take back, and how many it has. */
+export interface TurnUndo {
+  open: number;
+  undone: number;
+}
+
+/** One change Undo left in place, and why. */
+export interface Kept {
+  what: string;
+  why: string;
+}
+
+/** What an undo did: the changes it took back, newest first, and the ones that stay. */
+export interface UndoReport {
+  reversed: string[];
+  kept: Kept[];
+  dismissed: number;
+  undo: TurnUndo;
+  refresh: string[];
+}
+
+/** Every change came back. When one couldn't, Undo refuses `moved_on` with the same report. */
+export type Undone = ({ ok: true; message: string } & UndoReport) | (ActionRefusal & Partial<UndoReport>);
+
+const quoted = (v: unknown) => `“${typeof v === "string" && v ? v : "an item"}”`;
+const words = (status: unknown) => String(status ?? "a new status").replace(/_/g, " ");
+
+/** What one change did, in a few words, for the list Undo shows. */
+function whatOf(e: WorkflowEventRow): string {
+  const m = (e.metadata ?? {}) as Record<string, unknown>;
+  const t = quoted(m.title);
+  switch (e.event_type) {
+    case "task.owner_assigned":
+      return m.owner_id ? `Assigned ${t}` : `Gave ${t} back to its role`;
+    case "task.status_changed":
+      return `Set ${t} to ${words(m.status)}`;
+    case "task.renamed":
+      return `Renamed ${quoted(m.previous_title)} to ${t}`;
+    case "task.due_changed":
+      return `Moved the due date of ${t}`;
+    case "task.added":
+      return `Added ${t}`;
+    case "task.removed":
+      return `Removed ${t}`;
+    case "milestone.renamed":
+      return `Renamed the milestone ${quoted(m.previous_title)} to ${t}`;
+    case "milestone.date_changed":
+      return `Moved the milestone ${t}`;
+    case "milestone.status_changed":
+      return `Set the milestone ${t} to ${words(m.status)}`;
+    case "section.marked_ready":
+      return `Marked ${sectionName({ label: (m.label as string | null) ?? null, title: (m.title as string | null) ?? null })} ready`;
+    case "section.reopened":
+      return `Reopened ${sectionName({ label: (m.label as string | null) ?? null, title: (m.title as string | null) ?? null })}`;
+    default:
+      return "A change";
+  }
+}
+
+/** One change is the events one act wrote on one record: a new name and a new due date saved together count once. */
+const changeOf = (e: Pick<WorkflowEventRow, "correlation_id" | "related_object_id">) => `${e.correlation_id}|${e.related_object_id ?? ""}`;
+
+const turnIdOf = sql`json_extract(${workflow_events.metadata}, '$.turn_id')`;
+const undoesOf = sql`json_extract(${workflow_events.metadata}, '$.undoes_turn')`;
+
+/** The events these turns wrote for this person, newest first. */
+function turnEvents(db: Db, actor_id: string, turn_ids: readonly string[]): WorkflowEventRow[] {
+  return db
+    .select()
+    .from(workflow_events)
+    .where(and(eq(workflow_events.actor_id, actor_id), inArray(turnIdOf, [...turn_ids])))
+    .orderBy(desc(workflow_events.sequence))
+    .all();
+}
+
+/** The events an undo of these turns has reversed already, by the id each reversing event names. */
+function reversedIds(db: Db, actor_id: string, turn_ids: readonly string[]): Set<string> {
+  const rows = db
+    .select({ metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.actor_id, actor_id), inArray(undoesOf, [...turn_ids])))
+    .all();
+  return new Set(rows.map((r) => r.metadata.reverses).filter((id): id is string => typeof id === "string"));
+}
+
+/** A turn's changes Undo can still take back, newest first, each with its events newest first. */
+function openChanges(db: Db, actor_id: string, turn_id: string): Map<string, WorkflowEventRow[]> {
+  const done = reversedIds(db, actor_id, [turn_id]);
+  const changes = new Map<string, WorkflowEventRow[]>();
+  for (const e of turnEvents(db, actor_id, [turn_id])) {
+    if (!REVERSERS[e.event_type] || done.has(e.event_id)) continue;
+    changes.set(changeOf(e), [...(changes.get(changeOf(e)) ?? []), e]);
+  }
+  return changes;
+}
+
+/** For each turn that changed something Undo can take back, where its changes stand. */
+export function undoViews(db: Db, principal: Pick<Principal, "actor_id">, turn_ids: readonly string[]): Record<string, TurnUndo> {
+  if (!turn_ids.length) return {};
+  const reversed = reversedIds(db, principal.actor_id, turn_ids);
+  const byTurn = new Map<string, Map<string, boolean>>();
+  for (const e of turnEvents(db, principal.actor_id, turn_ids)) {
+    if (!REVERSERS[e.event_type]) continue;
+    const turn = String(e.metadata.turn_id);
+    const changes = byTurn.get(turn) ?? new Map<string, boolean>();
+    byTurn.set(turn, changes);
+    // A change is undone once every event in it is.
+    changes.set(changeOf(e), (changes.get(changeOf(e)) ?? true) && reversed.has(e.event_id));
+  }
+  return Object.fromEntries(
+    [...byTurn].map(([turn, changes]) => {
+      const undone = [...changes.values()].filter(Boolean).length;
+      return [turn, { open: changes.size - undone, undone }];
+    }),
+  );
+}
+
+let byName: Map<string, ActionDef> | null = null;
+const defOf = (name: string) => (byName ??= new Map(definitions().map((d) => [d.name, d] as const))).get(name);
+
+/** A reverse that can't run: the savepoint rolls back whatever the change's other events did. */
+class Stays extends Error {
+  constructor(readonly why: string) {
+    super(why);
+  }
+}
+
+const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
+
+/** Takes back what one turn changed, as a stack, and reports what came back and what stays. */
+export function undoTurn(db: Db, principal: Principal, turn_id: string): Undone {
+  const turn = db.select().from(ask_turns).where(eq(ask_turns.turn_id, turn_id)).get();
+  if (!turn || turn.actor_id !== principal.actor_id) return refuse("not_allowed", "That turn can't be found.");
+  if (principal.role !== "writer" && principal.role !== "super_admin") return refuse("not_allowed", "Your role can see this but not change it.");
+  if (turn.status === "running") return refuse("invalid_input", "This turn is still running. Stop it first, then undo it.");
+
+  const { turn_id: _turn, marked: _marked, ...person } = principal;
+  const by: Principal = { ...person, via: "ask", correlation_id: `undo.${turn_id}` };
+
+  return chargeTo(chargeOf(by), () =>
+    db.transaction((tx): Undone => {
+      const t = txDb(tx);
+      const reversed: string[] = [];
+      const kept: Kept[] = [];
+      const refresh = new Set<string>();
+      let stop: Kept | null = null;
+      let older = 0;
+
+      for (const events of openChanges(t, principal.actor_id, turn_id).values()) {
+        const what = whatOf(events[0]);
+        const rfp_id = events[0].rfp_id;
+        if (stop) {
+          kept.push({ what, why: "Undo stopped at a newer change, so this one stays too." });
+          older++;
+          continue;
+        }
+        try {
+          if (rfp_id && isClosed(t.select({ s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()?.s)) {
+            throw new Stays("The RFP is closed now, so nothing on it changes.");
+          }
+          tx.transaction((sp) => {
+            for (const e of events) {
+              const done = REVERSERS[e.event_type]!(txDb(sp), e, { principal: by, undoes_turn: turn_id });
+              if (!done.ok) throw new Stays(done.why);
+            }
+          });
+          reversed.push(what);
+          if (rfp_id) refresh.add(`/rfps/${rfp_id}`);
+        } catch (err) {
+          if (!(err instanceof Stays)) throw err;
+          stop = { what, why: err.why };
+          kept.push(stop);
+        }
+      }
+
+      // Acts pressed on the turn's cards that can't be undone stay, and say so; they don't stop Undo.
+      const pressed = t
+        .select()
+        .from(proposed_changes)
+        .where(and(eq(proposed_changes.batch_id, turn_id), isNotNull(proposed_changes.action), eq(proposed_changes.decision, "accepted"), eq(proposed_changes.decided_by, principal.actor_id)))
+        .all();
+      for (const card of pressed) {
+        if (card.action && defOf(card.action)?.undo === "reversed") continue;
+        kept.push({ what: card.preview?.says ?? card.proposed_text, why: "You pressed its card, and it can't be undone." });
+      }
+
+      const dismissed = leaveTurnCards(t, by, turn_id);
+      const report: UndoReport = { reversed, kept, dismissed, undo: undoViews(t, principal, [turn_id])[turn_id] ?? { open: 0, undone: 0 }, refresh: [...refresh] };
+      const did = [reversed.length ? `Undid ${count(reversed.length, "change")}.` : null, dismissed ? `Dismissed ${count(dismissed, "card")} it left for you.` : null];
+      if (stop) {
+        const message = [...did, stop.why, older > 0 ? `Undo stopped there, so ${count(older, "older change")} ${older === 1 ? "stays" : "stay"} too.` : "Undo stopped there.", "Look at it on the page; pressing Undo again won't change it."];
+        return { ...refuse("moved_on", message.filter(Boolean).join(" ")), ...report };
+      }
+      if (!reversed.length && !dismissed) return { ...refuse("moved_on", kept.length ? "Nothing from this turn can be undone." : "Nothing from this turn is left to undo."), ...report };
+      return { ok: true, message: [...did, kept.length ? `${count(kept.length, "change")} ${kept.length === 1 ? "stays" : "stay"}.` : null].filter(Boolean).join(" "), ...report };
+    }),
+  );
+}

@@ -9,18 +9,20 @@ import { useZone } from "@/components/shell/zone";
 import type { CardView } from "@/lib/actions/cards";
 import type { Source } from "@/lib/ask/sources";
 import type { MySpend } from "@/lib/ask/spend";
+import type { TurnUndo } from "@/lib/ask/undo";
 import { ActCard } from "./act-card";
 import { AnswerText, keepAsk } from "./answer";
 import { cardSays, endingWords, needsYou } from "./announce";
-import type { Part, Pressed, ShownTurn } from "./use-ask";
+import { UndoTurn } from "./undo-turn";
+import type { Part, Pressed, ShownTurn, Undid } from "./use-ask";
 import { isTool, toolName, WorkLine, type ToolPart } from "./work-line";
 
 /**
  * WO-ask step 1. One turn in the conversation: the person's message (with what they pointed at),
  * Ask's work line, its answer, a clarifying question when it asked one, a card for each change it
- * put in front of the person (step 2), and how the turn ended, with one way forward. Ask's replies
- * are page text, not bubbles. A finished turn keeps its object while another streams, so it
- * doesn't render again (review finding 2).
+ * put in front of the person (step 2), how the turn ended, with one way forward, and Undo this turn
+ * when it changed something. Ask's replies are page text, not bubbles. A finished turn keeps its
+ * object while another streams, so it doesn't render again (review finding 2).
  */
 
 /** Live text shows whole sentences only; the one being written waits until it ends. */
@@ -71,6 +73,8 @@ export interface TurnActions {
   edit: (turn: ShownTurn) => void;
   /** Presses a card, or leaves it. */
   press: (card_id: string, decision: "accepted" | "rejected") => Promise<Pressed>;
+  /** Takes back what a turn changed (Undo this turn). */
+  undo: (turn_id: string) => Promise<Undid>;
 }
 
 export const TurnView = memo(function TurnView({
@@ -81,6 +85,7 @@ export const TurnView = memo(function TurnView({
   spend,
   cards,
   readFrom,
+  undo,
   actions,
 }: {
   turn: ShownTurn;
@@ -93,6 +98,8 @@ export const TurnView = memo(function TurnView({
   /** The cards the loaded turns made, by id. */
   cards: Record<string, CardView>;
   readFrom: string | null;
+  /** Where this turn's changes stand for Undo this turn; none when it changed nothing Undo takes back. */
+  undo: TurnUndo | undefined;
   actions: TurnActions;
 }) {
   const zone = useZone();
@@ -147,6 +154,8 @@ export const TurnView = memo(function TurnView({
       )}
 
       <Ending turn={turn} can={can} spend={spend} zone={zone} actions={actions} />
+
+      {!turn.live && turn.status !== "running" && <UndoTurn state={undo} idle={idle} undo={() => actions.undo(turn.turn_id)} />}
     </article>
   );
 });

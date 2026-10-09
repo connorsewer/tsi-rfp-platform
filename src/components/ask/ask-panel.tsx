@@ -23,6 +23,7 @@ import { keepAsk } from "./answer";
 import { heard, unsaid } from "./announce";
 import type { AskOpening } from "./open-ask";
 import { TurnView, type TurnActions } from "./turn-view";
+import { UndoTurn } from "./undo-turn";
 import { useAsk, type ShownTurn } from "./use-ask";
 import { isTool, toolName, type ToolPart } from "./work-line";
 
@@ -263,7 +264,7 @@ export function AskPanel({
 
   // Review finding 2: the same actions every render, so a finished turn doesn't draw again while another streams.
   // A press that ran changed the page under the panel, and the top bar's Needs you dot: the server's copy is read again.
-  const { press } = ask;
+  const { press, undoTurn } = ask;
   const pressCard = useCallback(
     async (card_id: string, decision: "accepted" | "rejected") => {
       const pressed = await press(card_id, decision);
@@ -272,9 +273,18 @@ export function AskPanel({
     },
     [press, router],
   );
-  const latest = useRef({ start, contextNow, pressCard });
+  // Undo this turn changes the page under the panel too, even when it stops part way.
+  const takeBack = useCallback(
+    async (turn_id: string) => {
+      const undid = await undoTurn(turn_id);
+      if (undid.reversed.length || undid.ok) router.refresh();
+      return undid;
+    },
+    [undoTurn, router],
+  );
+  const latest = useRef({ start, contextNow, pressCard, takeBack });
   useEffect(() => {
-    latest.current = { start, contextNow, pressCard };
+    latest.current = { start, contextNow, pressCard, takeBack };
   });
   const actions = useMemo<TurnActions>(
     () => ({
@@ -286,6 +296,7 @@ export function AskPanel({
         composer.current?.focus();
       },
       press: (card_id, decision) => latest.current.pressCard(card_id, decision),
+      undo: (turn_id) => latest.current.takeBack(turn_id),
     }),
     [],
   );
@@ -376,11 +387,24 @@ export function AskPanel({
         ) : (
           ask.turns.map((t) =>
             replaced.has(t.turn_id) ? (
-              <p key={t.turn_id} className="truncate text-meta text-tertiary">
-                Edited: {t.question}
-              </p>
+              // An edited question's turn keeps what it changed until it is undone (WO-ask: editing never reverses a write).
+              <div key={t.turn_id} className="flex flex-col gap-1">
+                <p className="truncate text-meta text-tertiary">Edited: {t.question}</p>
+                <UndoTurn state={ask.undo[t.turn_id]} idle={!running} undo={() => actions.undo(t.turn_id)} />
+              </div>
             ) : (
-              <TurnView key={t.turn_id} turn={t} latest={t === last} idle={!running} sources={ask.sources} spend={ask.spend} cards={ask.cards} readFrom={ask.read_from} actions={actions} />
+              <TurnView
+                key={t.turn_id}
+                turn={t}
+                latest={t === last}
+                idle={!running}
+                sources={ask.sources}
+                spend={ask.spend}
+                cards={ask.cards}
+                readFrom={ask.read_from}
+                undo={ask.undo[t.turn_id]}
+                actions={actions}
+              />
             ),
           )
         )}
@@ -427,6 +451,7 @@ export function AskPanel({
             </Chip>
           )}
         </div>
+        {editing && (ask.undo[editing.turn_id]?.open ?? 0) > 0 && <p className="text-meta text-tertiary">Its answer changed things. Editing keeps them; Undo this turn takes them back.</p>}
         <div className="relative">
           <Textarea
             ref={composer}
