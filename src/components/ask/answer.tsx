@@ -1,22 +1,27 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQueryState } from "nuqs";
-import { Fragment, memo, useMemo, useState } from "react";
+import { Fragment, memo, useMemo } from "react";
+import { CitePill } from "@/components/evidence/cite-pill";
 import { useShowEvidence } from "@/components/shell/right-dock";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { parseAnswer, type Block, type Inline } from "@/lib/ask/markdown";
+import { NOT_AVAILABLE, parseAnswer, type Block, type Inline } from "@/lib/ask/markdown";
 import type { Source } from "@/lib/ask/sources";
 import { cn } from "@/lib/utils";
+import { land, landAfter, rowOf } from "./land";
 
 /**
- * WO-ask step 1 items 5 and 8. Ask's answer as the panel draws it: plain React from parsed
- * markdown (never HTML), links only to the app's own pages, and a chip for each run of
- * citations. The chip counts its sources; hovering it pages through them, read from the records
- * for the person reading. Clicking opens the first in Evidence, or its page, and Ask stays open.
- * Evidence comes to the front of the dock even when it already shows that source (review finding 1).
+ * WO-ask step 1 items 5 and 8, audit B4. Ask's answer as the panel draws it: plain React from
+ * parsed markdown (never HTML), links only to the app's own pages, and a numbered pill for each
+ * source it cites, the page's own citation pill. A source keeps its number wherever the turn cites
+ * it again. Its words come from the records, read for the person reading, never from the model's;
+ * a source the citation check didn't keep reads "Not available to you". While the turn streams the
+ * pills hold their places and numbers, and press nothing until the turn is read back.
+ *
+ * A press, and only a press, moves anything, and Ask stays open: a source with words to show opens
+ * in Evidence (brought to the front even when it already shows that source, review finding 1); a
+ * source whose row is on this page lights there; any other goes to its page and its row lights there.
  */
 
 /** An app path with Ask kept open on it, so following a link never closes the conversation. */
@@ -26,80 +31,57 @@ export function keepAsk(href: string, ask: string | null): string {
   return `${url.pathname}${url.search}${url.hash}`;
 }
 
-function Cite({ ids, sources }: { ids: string[]; sources: Record<string, Source> }) {
+/** What an answer's pills read: the turn's sources, the ids its check kept (none yet while it streams), and each source's number. */
+export interface Cites {
+  sources: Record<string, Source>;
+  /** Null while the turn streams: no id is checked yet. */
+  cited: ReadonlySet<string> | null;
+  numbers: ReadonlyMap<string, number>;
+}
+
+function Cite({ id, cites }: { id: string; cites: Cites }) {
   const [ask] = useQueryState("ask");
-  const [, setEv] = useQueryState("ev");
+  const [ev, setEv] = useQueryState("ev");
   const showEvidence = useShowEvidence();
   const router = useRouter();
-  const [at, setAt] = useState(0);
-  // The card opens on hover only: a click opens the source, and the chip may go behind Evidence, so the card never hangs from a hidden chip.
-  const [open, setOpen] = useState(false);
-  const all = ids.map((id) => sources[id] ?? null);
-  const known = all.filter((s): s is Source => !!s);
-  const source = known[Math.min(at, known.length - 1)];
-  const go = (s: Source | undefined) => {
-    if (!s || s.kind === "missing") return;
-    setOpen(false);
-    if ("ev" in s && s.ev) {
-      if (showEvidence) showEvidence(s.ev);
-      else void setEv(s.ev);
-    } else if ("href" in s && s.href) router.push(keepAsk(s.href, ask));
+  const n = cites.numbers.get(id) ?? 0;
+  const name = `Source ${n}`;
+  // Streaming, or read back but its words not here yet: the pill holds its place.
+  const source = cites.cited?.has(id) ? cites.sources[id] : undefined;
+  if (!cites.cited || (cites.cited.has(id) && !source))
+    return (
+      <CitePill label={name} inert>
+        {n}
+      </CitePill>
+    );
+  if (!source || source.kind === "missing")
+    return (
+      <CitePill label={`${name}. ${NOT_AVAILABLE}`} tip={{ title: NOT_AVAILABLE }} align="start" muted>
+        {n}
+      </CitePill>
+    );
+  const opens = source.ev ? "Opens in the evidence panel" : source.href ? `Opens on ${source.on ?? source.label}` : null;
+  const go = () => {
+    if (source.ev) {
+      if (showEvidence) showEvidence(source.ev);
+      else void setEv(source.ev);
+      if (source.row && rowOf(source.row)) land(source.row);
+    } else if (source.row && rowOf(source.row)) land(source.row);
+    else if (source.href) {
+      if (source.row) landAfter(source.href, source.row);
+      router.push(keepAsk(source.href, ask));
+    }
   };
-  const chip = (
-    <button
-      type="button"
-      onClick={() => go(known[0])}
-      aria-label={ids.length === 1 ? "1 source" : `${ids.length} sources`}
-      className="relative mx-px inline-flex h-5 min-w-5 -translate-y-px items-center justify-center rounded-xs border border-border-strong bg-surface px-1 align-middle font-sans text-label-xs leading-none text-muted-foreground tabular-nums hover:border-link hover:text-link focus-visible:focus-ring active:scale-[0.97]"
-    >
-      {ids.length}
-    </button>
-  );
-  // Until the turn is read back, a chip has nothing to show yet.
-  if (!source) return chip;
   return (
-    <Popover
-      open={open}
-      onOpenChange={(next, details) => {
-        const from = details.event?.target;
-        setOpen(next && details.reason !== "trigger-press" && !(from instanceof Element && from.getClientRects().length === 0));
-      }}
+    <CitePill
+      label={[`${name}. ${source.label}`, source.detail, opens].filter(Boolean).join(". ")}
+      tip={{ title: source.label, detail: source.detail, quote: source.quote }}
+      align="start"
+      pressed={!!source.ev && ev === source.ev}
+      onPress={opens || source.row ? go : undefined}
     >
-      <PopoverTrigger openOnHover delay={150} render={chip} />
-      <PopoverContent side="bottom" align="start" className="w-80 gap-2">
-        <div className="flex items-baseline gap-2">
-          <p className={cn("min-w-0 flex-1 truncate", source.kind === "missing" ? "text-tertiary" : "font-semibold")}>{source.label}</p>
-          {known.length > 1 && (
-            <div className="flex shrink-0 items-center gap-0.5 text-meta text-tertiary tabular-nums">
-              <button type="button" aria-label="Previous source" disabled={at === 0} onClick={() => setAt((n) => Math.max(0, n - 1))} className="inline-grid size-5 place-items-center rounded-xs hover:bg-surface-hover focus-visible:focus-ring disabled:opacity-40">
-                <ChevronLeft aria-hidden className="size-3.5" />
-              </button>
-              {Math.min(at, known.length - 1) + 1} of {known.length}
-              <button
-                type="button"
-                aria-label="Next source"
-                disabled={at >= known.length - 1}
-                onClick={() => setAt((n) => Math.min(known.length - 1, n + 1))}
-                className="inline-grid size-5 place-items-center rounded-xs hover:bg-surface-hover focus-visible:focus-ring disabled:opacity-40"
-              >
-                <ChevronRight aria-hidden className="size-3.5" />
-              </button>
-            </div>
-          )}
-        </div>
-        {source.kind !== "missing" && (
-          <>
-            {source.detail && <p className="text-meta text-tertiary">{source.detail}</p>}
-            {source.quote && <p className="border-l-2 border-border pl-2 font-reading text-table text-pretty">&ldquo;{source.quote}&rdquo;</p>}
-            {(source.ev || source.href) && (
-              <button type="button" onClick={() => go(source)} className="self-start text-meta text-link hover:underline focus-visible:focus-ring">
-                {source.ev ? "Open in Evidence" : "Go to it"}
-              </button>
-            )}
-          </>
-        )}
-      </PopoverContent>
-    </Popover>
+      {n}
+    </CitePill>
   );
 }
 
@@ -121,7 +103,7 @@ function Sentences({ text }: { text: string }) {
   ));
 }
 
-function Pieces({ pieces, sources, settling }: { pieces: Inline[]; sources: Record<string, Source>; settling: boolean }) {
+function Pieces({ pieces, cites, settling }: { pieces: Inline[]; cites: Cites; settling: boolean }) {
   const [ask] = useQueryState("ask");
   return (
     <>
@@ -132,13 +114,13 @@ function Pieces({ pieces, sources, settling }: { pieces: Inline[]; sources: Reco
           case "strong":
             return (
               <strong key={i} className="font-semibold">
-                <Pieces pieces={p.c} sources={sources} settling={settling} />
+                <Pieces pieces={p.c} cites={cites} settling={settling} />
               </strong>
             );
           case "em":
             return (
               <em key={i}>
-                <Pieces pieces={p.c} sources={sources} settling={settling} />
+                <Pieces pieces={p.c} cites={cites} settling={settling} />
               </em>
             );
           case "code":
@@ -150,29 +132,35 @@ function Pieces({ pieces, sources, settling }: { pieces: Inline[]; sources: Reco
           case "link":
             return (
               <Link key={i} href={keepAsk(p.href, ask)} className="text-link underline-offset-2 hover:underline focus-visible:focus-ring">
-                <Pieces pieces={p.c} sources={sources} settling={settling} />
+                <Pieces pieces={p.c} cites={cites} settling={settling} />
               </Link>
             );
           case "cite":
-            return <Cite key={i} ids={p.ids} sources={sources} />;
+            return (
+              <Fragment key={i}>
+                {p.ids.map((id, k) => (
+                  <Cite key={`${id}-${k}`} id={id} cites={cites} />
+                ))}
+              </Fragment>
+            );
         }
       })}
     </>
   );
 }
 
-function BlockView({ block, sources, settling }: { block: Block; sources: Record<string, Source>; settling: boolean }) {
+function BlockView({ block, cites, settling }: { block: Block; cites: Cites; settling: boolean }) {
   switch (block.t) {
     case "p":
       return (
         <p className="text-pretty">
-          <Pieces pieces={block.c} sources={sources} settling={settling} />
+          <Pieces pieces={block.c} cites={cites} settling={settling} />
         </p>
       );
     case "h":
       return (
         <p className="font-semibold text-balance">
-          <Pieces pieces={block.c} sources={sources} settling={settling} />
+          <Pieces pieces={block.c} cites={cites} settling={settling} />
         </p>
       );
     case "ul":
@@ -182,7 +170,7 @@ function BlockView({ block, sources, settling }: { block: Block; sources: Record
         <List className={cn("flex flex-col gap-1 pl-5", block.t === "ul" ? "list-disc" : "list-decimal")}>
           {block.items.map((item, i) => (
             <li key={i} className="pl-0.5 text-pretty">
-              <Pieces pieces={item} sources={sources} settling={settling} />
+              <Pieces pieces={item} cites={cites} settling={settling} />
             </li>
           ))}
         </List>
@@ -194,16 +182,16 @@ function BlockView({ block, sources, settling }: { block: Block; sources: Record
 }
 
 /**
- * One text part of an answer. `cited` holds the ids its citation check kept; a live part has none
- * yet, so its markers draw nothing until the saved turn replaces it. `settling` while it streams:
- * each new sentence settles in. A part whose text hasn't changed is neither parsed nor drawn again.
+ * One text part of an answer. Every marker draws as a pill from the first sentence (`"all"`), so
+ * nothing reflows when the check comes back; `cites` says which ones it kept. `settling` while it
+ * streams: each new sentence settles in. A part whose text hasn't changed is parsed once.
  */
-export const AnswerText = memo(function AnswerText({ text, cited, sources, settling = false }: { text: string; cited: ReadonlySet<string>; sources: Record<string, Source>; settling?: boolean }) {
-  const blocks = useMemo(() => parseAnswer(text, cited), [text, cited]);
+export const AnswerText = memo(function AnswerText({ text, cites, settling = false }: { text: string; cites: Cites; settling?: boolean }) {
+  const blocks = useMemo(() => parseAnswer(text, "all"), [text]);
   return (
     <div className="flex flex-col gap-2 text-body">
       {blocks.map((b, i) => (
-        <BlockView key={i} block={b} sources={sources} settling={settling} />
+        <BlockView key={i} block={b} cites={cites} settling={settling} />
       ))}
     </div>
   );

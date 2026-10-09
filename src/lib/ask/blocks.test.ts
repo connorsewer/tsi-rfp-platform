@@ -106,6 +106,7 @@ describe("a table (B-05: cell truth and row visibility)", () => {
       expect(r.href).toBe(`/rfps/${fx.rfps.DRAFT}/requirements?req=${rows[i].id}`);
     });
     expect(block).toMatchObject({ kind: "table", title: "The table", page: "Requirements", opens: requirements() });
+    // Audit B4: DRAFT's AI drafts nobody has edited keep their questions the buyer's (coordinator ruling), so the column says whose words they are.
     expect(block.columns.map((c) => c.label)).toEqual(["No.", "Requirement, buyer's words", "Response"]);
   });
 
@@ -187,26 +188,33 @@ describe("a table (B-05: cell truth and row visibility)", () => {
 });
 
 describe("text from outside TSI (oversight's requirement 2)", () => {
-  it("stays its outside() object in the block and the saved part, so showing buyer rows marks a fresh conversation", async () => {
-    const block = await shown("W1", { from: requirements(), list: "rows", columns: ["label", "text"] });
+  it("stays its outside() object in the block and the saved part, so showing unreviewed buyer rows marks a fresh conversation", async () => {
+    // The planted RFP's lines are as extraction read them: nobody has reviewed one (audit B4).
+    const unreviewed = `/rfps/${fx.planted.buyer_file.rfp_id}/requirements`;
+    const block = await shown("W1", { from: unreviewed, list: "rows", columns: ["label", "text"] });
     expect(block.rows[0].cells.text).toMatchObject({ untrusted: true, source: "buyer_file" });
-    expect(block.quoted).toBe("Quoted from an RFP's own files.");
+    expect(block.columns[1].label).toBe("Requirement, buyer's words");
+    expect(block.quoted).toMatch(/^Quoted from an RFP's own files\./);
     expect(sourcesIn({ ok: true, block })).toEqual(["buyer_file"]);
     expect(blockOf({ ok: true, block })?.rows[0].cells.text).toMatchObject({ untrusted: true, source: "buyer_file" });
 
-    const marked = (columns: string[]) => async () => {
+    const marked = (columns: string[], from = unreviewed) => async () => {
       const opened = openConversation(db, as("W1"), { scope: "rfp", rfp_id: fx.rfps.DRAFT });
       if (!opened.ok) throw new Error(opened.message);
       const c = opened.conversation;
       const t = startTurn(db, as("W1"), { conversation_id: c.conversation_id, message: [{ type: "text", text: "Which questions?" }], tier: "reasoning" });
       if (!("turn_id" in t)) throw new Error("no turn");
-      const output = await fill("W1", { from: requirements(), list: "rows", columns });
+      const output = await fill("W1", { from, list: "rows", columns });
       saveStep(db, t.turn_id, 1, [{ type: "step-start" }, { type: "tool-ask_show", toolCallId: "c1", state: "output-available", input: {}, output } as never]);
       return db.select().from(S.ask_conversations).where(eq(S.ask_conversations.conversation_id, c.conversation_id)).get()!.marked_at;
     };
     expect(await marked(["label", "text"])()).not.toBeNull();
     // TSI's own fields only: nothing outside, nothing marked.
     expect(await marked(["label", "kind", "response"])()).toBeNull();
+    // Reviewed question lines with nothing planted in them are TSI's own too (audit B4, option b): #42, which a person confirmed.
+    expect(await marked(["label", "text"], `${requirements()}?q=retention`)()).toBeNull();
+    // An AI draft nobody has edited leaves its question the buyer's (coordinator ruling on B4).
+    expect(await marked(["label", "text"], requirements())()).not.toBeNull();
   });
 
   it("names a planted line it left out in the footer, not in the cell", async () => {

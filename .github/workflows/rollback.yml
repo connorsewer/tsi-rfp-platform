@@ -1,0 +1,70 @@
+# Roll back live: moves the `production` branch back to an earlier commit it already ran, when a
+# release goes wrong (G-02). The live site redeploys that commit; data on the volume stays as it is.
+# Promote to live moves it forward again once main is fixed (production stays an ancestor of main).
+# Only once staging is set up (D-104) does the live site deploy `production`; before that, use
+# Railway's own Redeploy on an earlier deployment.
+name: Roll back live
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: "Commit to go back to (one production has already run)"
+        required: true
+      past_migrations:
+        description: "Go back past database migrations? The database keeps their changes; older code must tolerate them"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: promote
+  cancel-in-progress: false
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Check the commit ran live before and passed CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_SHA: ${{ inputs.sha }}
+        run: |
+          git fetch origin production || { echo "There is no production branch yet: the live site deploys main. Use Railway's Redeploy." >&2; exit 1; }
+          sha=$(git rev-parse --verify "${INPUT_SHA}^{commit}") || { echo "No commit $INPUT_SHA." >&2; exit 1; }
+          [ "$sha" != "$(git rev-parse origin/production)" ] || { echo "Live already runs $sha." >&2; exit 1; }
+          git merge-base --is-ancestor "$sha" origin/production || { echo "$sha never ran live; roll back only to a commit production already had." >&2; exit 1; }
+          # The same jobs promote waits on. A job the target's CI didn't have yet (security came with
+          # G-06) may be missing there; one it had must be green.
+          for job in check security; do
+            state=$(gh api "repos/${GITHUB_REPOSITORY}/commits/$sha/check-runs?check_name=$job" --jq '[.check_runs[].conclusion] | if length == 0 then "none" elif all(. == "success") then "success" else "failed" end')
+            [ "$state" = success ] && continue
+            if [ "$state" = none ] && ! git show "$sha:.github/workflows/ci.yml" 2>/dev/null | grep -qE "^  $job:"; then
+              echo "$sha predates the $job job; skipping it."
+              continue
+            fi
+            echo "CI job '$job' on $sha is '$state', not green. Pick another commit." >&2
+            exit 1
+          done
+          echo "SHA=$sha" >> "$GITHUB_ENV"
+      - name: Check for migrations the rollback would step over
+        env:
+          PAST_MIGRATIONS: ${{ inputs.past_migrations }}
+        run: |
+          added=$(git diff --name-only --diff-filter=A "$SHA" origin/production -- drizzle/ | grep '\.sql$' || true)
+          if [ -n "$added" ]; then
+            echo "Live has migrations that $SHA doesn't:" >&2
+            echo "$added" >&2
+            [ "$PAST_MIGRATIONS" = true ] || { echo "The database keeps them. Run again with 'Go back past database migrations' ticked only if the older code tolerates the newer tables (additive migrations usually do)." >&2; exit 1; }
+            { echo "Stepped over these migrations; the database keeps them:"; echo "$added"; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Move production back
+        run: |
+          git push --force-with-lease=production:"$(git rev-parse origin/production)" origin "$SHA:refs/heads/production"
+          echo "Live site now deploys $(git log -1 --format='%h %s' "$SHA"). Promote to live moves it forward again." >> "$GITHUB_STEP_SUMMARY"

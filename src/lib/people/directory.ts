@@ -335,6 +335,16 @@ export function addPerson(db: Db, input: PersonInput & { actor_id: string }): Di
   return { ok: true, message: `${row.name} is on the list.`, person_id: row.person_id };
 }
 
+/** Whether someone other than `person_id` has an account under this email (sign-in's own match: case and spaces aside). */
+function signsInWith(db: Db, email: string, person_id: string): boolean {
+  return !!db
+    .select({ id: people.person_id })
+    .from(people)
+    .innerJoin(accounts, eq(accounts.person_id, people.person_id))
+    .where(and(sql`lower(trim(${people.email})) = ${email.trim().toLowerCase()}`, sql`${people.person_id} <> ${person_id}`))
+    .get();
+}
+
 /** A person's details change in place. The event keeps what each field was. */
 export function updatePerson(db: Db, input: PersonInput & { person_id: string; actor_id: string }): DirectoryActResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
@@ -350,6 +360,8 @@ export function updatePerson(db: Db, input: PersonInput & { person_id: string; a
     after[k] = c.value[k];
   }
   if (!Object.keys(after).length) return { ok: true, message: "Nothing changed." };
+  // G-07a: sign-in finds an account by its email, so no two accounts may share one.
+  if (after.email && signsInWith(db, after.email, p.person_id)) return { ok: false, message: `Someone else signs in with ${after.email}.` };
   db.update(people).set(after).where(eq(people.person_id, p.person_id)).run();
   logEvent(db, { event_type: "person.updated", actor_id: input.actor_id, previous_state: p.name, new_state: c.value.name, related_object_type: "person", related_object_id: p.person_id, metadata: { before, after } });
   return { ok: true, message: `Saved ${c.value.name}.` };

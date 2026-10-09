@@ -1,0 +1,46 @@
+# G-30. On demand (Actions › Nightly load › Run workflow): build the app, start it on a throwaway copy of the UI fixture,
+# and put 50 connections on Today, an RFP's Draft, the Library and Ask's read for 30 seconds each.
+# A p95 over its budget (scripts/load/budgets.json) or any failed request fails the run.
+# No model key and no secret is used: the server starts with every key empty and its background
+# timers off (scripts/load/fixture.sh names the one that stays), and its site password is a random
+# one made for the run.
+name: Nightly load
+
+# Dispatch only while the Actions budget is capped: one run is about ten minutes. To run it each
+# night again, add `schedule: [{ cron: "30 7 * * *" }]` (07:30 UTC) under `on:`.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-load
+  cancel-in-progress: false
+
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+      - name: Load run on the fixture
+        run: scripts/load/fixture.sh
+        env:
+          LOAD_JSON: ${{ runner.temp }}/load.json
+      - name: Keep the numbers
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: load-results
+          path: ${{ runner.temp }}/load.json
+          if-no-files-found: ignore
+          retention-days: 30

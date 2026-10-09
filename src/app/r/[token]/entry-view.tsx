@@ -258,6 +258,7 @@ export function ReviewEntry({ db, token, link, nav }: { db: Db; token: string; l
             unsupportedFirst={packet.sources.length === 0 && request.target_type === "response_item"}
             flagged={answer.flags.some((f) => f.verdict === "blocked" || f.verdict === "red")}
             isLibraryItem={library}
+            drafterWords={answer.untouched_ai}
             record={recordReviewAction.bind(null, token)}
           />
         </section>

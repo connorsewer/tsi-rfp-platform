@@ -121,7 +121,9 @@ PR ──merge──▶ main ──Railway──▶ staging  (own volume, fixtur
 ```
 
 - **Promote to live** (`.github/workflows/promote.yml`) fast-forwards `production` to the tip of `main`, or to a commit you name. It refuses a commit that isn't on `main` or whose CI isn't green: both the tests (`check`) and the audit gate and secret scan (`security`, G-06). The live site restarts for about a minute, so run it when no one is mid-task.
+- **Releases** (G-02b). Each promote tags the commit `live-YYYY.MM.DD` (`.2` for a second that day) and makes a GitHub release listing the merges since the last one: the repository's Releases page is the changelog. The tag is the version, in place of a `package.json` version and a CHANGELOG.md, so a promote needs no commit on `main`. Settings › System names the commit the site runs, so you can match it to its release. A rollback makes no release; the site then runs an older release's commit.
 - **Staging's data** is its own: a separate volume, database and spend ceiling. Uploading a pack to staging (`railway volume files --environment staging --volume <staging volume> upload …`) never touches the live data.
+- **Roll back live** (`.github/workflows/rollback.yml`, G-02) moves `production` back to a commit it already ran, when a release goes wrong. It refuses a commit production never had or whose CI isn't green (the same check and security jobs promote waits on; security only where that commit had it), and, unless you tick "Go back past database migrations", one that would step over a migration: the database keeps a migration's changes, so the older code must tolerate them (additive ones usually are). Promote to live moves forward again once `main` is fixed. Before staging is set up, use Railway's **Redeploy** on an earlier deployment instead.
 - **The marker.** Railway sets `RAILWAY_ENVIRONMENT_NAME`; any environment but `production` shows a Staging tag in the top bar (`src/lib/shell/site-env.ts`). A laptop shows nothing.
 
 ### One-time Railway setup (Connor)
@@ -140,7 +142,7 @@ CI's `security` job scans the files on each push with gitleaks (pinned, checksum
 
 ### Adding a dependency (G-06)
 
-Each new runtime package lands in its own PR. `package.json` takes a caret range, and the lockfile's `integrity` is the pin: `npm ci` refuses a tarball that doesn't match. Before the package goes in:
+Each new runtime package lands in its own PR. `package.json` takes a caret range (a dev dependency pins the exact version), and the lockfile's `integrity` is the pin: `npm ci` refuses a tarball that doesn't match. Before the package goes in:
 - check the registry's `dist.integrity` against a hash of the packed tarball;
 - read what the tarball imports;
 - confirm it has no install scripts.
@@ -155,6 +157,7 @@ None of these reads the new code. Whoever reviews the bump reads the changelog a
 | Package | Licence | Added for | Notes |
 |---|---|---|---|
 | `@shadcn/react` | MIT (Copyright (c) 2023 shadcn) | Ask's transcript scrolling (R6, `./message-scroller`) | No dependencies; imports only `react`; no install scripts |
+| `autocannon` (dev only) | MIT | The load run (G-30, `scripts/load/run.mjs`) | Pinned to 8.0.0; nothing in `src` imports it, so it is never in the app bundle (the image copies `node_modules` whole); no install scripts |
 
 ## Later: Vercel
 

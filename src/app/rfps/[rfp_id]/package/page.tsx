@@ -14,7 +14,6 @@ import { EmptyState } from "@/components/tsi/empty-state";
 import { SectionHeading } from "@/components/tsi/page-header";
 import { StatePill } from "@/components/tsi/state-pill";
 import { TextLink } from "@/components/tsi/text-link";
-import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getDb } from "@/lib/domain/db";
 import { plainMissing } from "@/lib/ingest/missing";
@@ -26,6 +25,7 @@ import { cn } from "@/lib/utils";
 import { addFiles, attest, checkAddendumAction, correctFile, handleMissingAction, inventory, reopenMissingAction } from "./actions";
 import { rereadAction } from "../requirements/actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
+import { WhoCan } from "@/components/shell/who-can";
 
 export const metadata = { title: "Files and checks · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -108,16 +108,11 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                 Not confirmed yet. Record what {defaults.portal ? "the portal held" : "the buyer sent"} when the files were pulled; a pursue decision waits on it.
               </p>
             )}
-            {items.length === 0 ? (
-              // A5-14: nothing to check until the files are in.
-              <div className="flex flex-col items-start gap-1.5">
-                <Button type="button" size="sm" disabled aria-describedby="attest-wait">
-                  Confirm Triage checks
-                </Button>
-                <p id="attest-wait" className="text-meta text-muted-foreground">
-                  Add the RFP&rsquo;s files first.
-                </p>
-              </div>
+            {!canEdit ? (
+              <WhoCan action="app/rfps/[rfp_id]/package/actions.ts confirmChecks" act="confirm the Triage checks" />
+            ) : items.length === 0 ? (
+              // A5-14, design C1: nothing to check until the files are in; a line, never a disabled button.
+              <p className="text-table text-muted-foreground">Add the RFP&rsquo;s files first, then confirm the Triage checks here.</p>
             ) : (
               <div>
                 <AttestSheet
@@ -210,7 +205,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
             meta={items.length}
             actions={
               <>
-                {canEdit && <AddFilesDialog rfpId={rfp_id} actorId={signed.actorId} submit={addFiles} />}
+                {canEdit && items.length > 0 && <AddFilesDialog rfpId={rfp_id} actorId={signed.actorId} submit={addFiles} />}
                 {/* A5-26: a viewer gets neither. A5-05, A5-14: the first read says what follows it; after it, the one "Read the RFP again". With no files, neither. */}
                 {canEdit &&
                   items.length > 0 &&
@@ -249,14 +244,11 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
           )}
           <AddendumCheck impacts={addenda} check={checkAddendumAction.bind(null, rfp_id)} />
           {items.length === 0 ? (
+            // DESIGN.md Empty states: one sentence and its act, inside the state rather than up in the heading.
             <EmptyState
               variant="panel"
-              title="No files yet"
-              body={
-                <>
-                  Use Add files, or convert an intake item that carries files.
-                </>
-              }
+              title={canEdit ? "No files yet. Add the RFP's files to start Triage." : "No files yet. A writer adds the RFP's files."}
+              action={canEdit ? <AddFilesDialog rfpId={rfp_id} actorId={signed.actorId} submit={addFiles} /> : undefined}
             />
           ) : (
             <Table className="border-t border-border" aria-label="Package files">

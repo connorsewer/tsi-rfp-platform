@@ -2,13 +2,14 @@
 
 import { Download, Pencil } from "lucide-react";
 import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useQueryState } from "nuqs";
 import { memo, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useZone } from "@/components/shell/zone";
 import type { CardView } from "@/lib/actions/cards";
 import { blockOf, blockSays, type TableBlock } from "@/lib/ask/block-shape";
-import { appHref } from "@/lib/ask/markdown";
+import { appHref, citesIn, parseAnswer } from "@/lib/ask/markdown";
 import { MAX_RETRIES } from "@/lib/ask/retry";
 import type { Source } from "@/lib/ask/sources";
 import type { MySpend } from "@/lib/ask/spend";
@@ -17,8 +18,9 @@ import { wordCopyOf, type WordCopy } from "@/lib/ask/word-link";
 import type { ChangeRow } from "@/lib/export/changes-view";
 import { ActCard } from "./act-card";
 import { BlockBoundary, BlockSays, TableBlockSkeleton, TableBlockView } from "./blocks/table-block";
-import { AnswerText, keepAsk } from "./answer";
+import { AnswerText, keepAsk, type Cites } from "./answer";
 import { cardSays, endingWords, needsYou } from "./announce";
+import { land, landAfter } from "./land";
 import { leftIn, TurnChanges } from "./turn-changes";
 import { UndoTurn } from "./undo-turn";
 import type { Decided, Part, Pressed, ShownTurn, Undid } from "./use-ask";
@@ -53,7 +55,7 @@ type Piece =
   | { kind: "block-says"; says: string }
   | { kind: "block-waiting" }
   | { kind: "refused"; says: string }
-  | { kind: "open"; href: string; page: string };
+  | { kind: "open"; href: string; page: string; row: string | null };
 
 /**
  * Audit B3: an act the app refused, as the app said it. The model reads the same sentence and says
@@ -65,11 +67,18 @@ function refusedOf(p: ToolPart): string | null {
   return p.state === "output-available" && o?.ok === false && o.code !== "invalid_input" && typeof o.error === "string" && o.error.trim() ? o.error : null;
 }
 
-/** C3: a page Ask points at is a link for the person to press, named by its title. Ask never moves the page itself. */
-function openOf(p: ToolPart): { href: string; page: string } | null {
-  const o = p.output as { ok?: unknown; path?: unknown; page?: unknown } | undefined;
+/** C3: a page Ask points at is a link for the person to press, named by its title, with the row it lights there (audit B4). Ask never moves the page itself. */
+function openOf(p: ToolPart): { href: string; page: string; row: string | null } | null {
+  const o = p.output as { ok?: unknown; path?: unknown; page?: unknown; row?: unknown } | undefined;
   const href = p.state === "output-available" && o?.ok && typeof o.path === "string" ? appHref(o.path) : null;
-  return href && typeof o?.page === "string" && o.page ? { href, page: o.page } : null;
+  return href && typeof o?.page === "string" && o.page ? { href, page: o.page, row: typeof o.row === "string" && o.row ? o.row : null } : null;
+}
+
+/** Audit B4: each source's number, by where the turn first cites it, so a source cited again keeps its number. */
+function numbered(shown: readonly Piece[]): Map<string, number> {
+  const numbers = new Map<string, number>();
+  for (const p of shown) if (p.kind === "text") for (const id of citesIn(parseAnswer(p.text, "all"))) if (!numbers.has(id)) numbers.set(id, numbers.size + 1);
+  return numbers;
 }
 
 /** A card an act tool made: its id, and the sentence Ask was given (labelled, when it quotes outside text). */
@@ -106,7 +115,7 @@ function pieces(parts: Part[], live: boolean): Piece[] {
       if (link) out.push({ kind: "download", ...link });
     } else if (isTool(p) && toolName(p as ToolPart) === "page_open") {
       const open = openOf(p as ToolPart);
-      if (open && !out.some((o) => o.kind === "open" && o.href === open.href)) out.push({ kind: "open", ...open });
+      if (open && !out.some((o) => o.kind === "open" && o.href === open.href && o.row === open.row)) out.push({ kind: "open", ...open });
     } else if (isTool(p) && isAct(p as ToolPart)) {
       const card = cardOf(p as ToolPart);
       const refused = refusedOf(p as ToolPart);
@@ -164,6 +173,11 @@ export const TurnView = memo(function TurnView({
 }) {
   const zone = useZone();
   const shown = useMemo(() => pieces(turn.parts, turn.live), [turn.parts, turn.live]);
+  // One object per text piece, made again only when the turn or its sources change, so a finished turn doesn't draw again (review finding 2).
+  const cites = useMemo(() => {
+    const numbers = numbered(shown);
+    return shown.map((p): Cites | null => (p.kind === "text" ? { sources, cited: turn.live ? null : p.cited, numbers } : null));
+  }, [shown, sources, turn.live]);
   const left = useMemo(() => (turn.live ? [] : leftIn(turn.parts)), [turn.parts, turn.live]);
   const can = latest && idle;
   return (
@@ -192,7 +206,7 @@ export const TurnView = memo(function TurnView({
 
       {shown.map((piece, i) =>
         piece.kind === "text" ? (
-          <AnswerText key={i} text={piece.text} cited={turn.live ? NONE : piece.cited} sources={sources} settling={turn.live} />
+          <AnswerText key={i} text={piece.text} cites={cites[i]!} settling={turn.live} />
         ) : piece.kind === "card" ? (
           <ActCard key={piece.id} says={piece.says} card={cards[piece.id]} readFrom={readFrom} idle={idle} press={actions.press} />
         ) : piece.kind === "download" ? (
@@ -210,7 +224,7 @@ export const TurnView = memo(function TurnView({
             {piece.says}
           </p>
         ) : piece.kind === "open" ? (
-          <OpenLink key={i} href={piece.href} page={piece.page} />
+          <OpenLink key={i} href={piece.href} page={piece.page} row={piece.row} />
         ) : (
           <div key={i} className="flex flex-col gap-2 rounded-md border border-dashed border-border-strong p-3">
             <p className="text-body text-pretty">{piece.q.asked}</p>
@@ -239,8 +253,6 @@ export const TurnView = memo(function TurnView({
   );
 });
 
-/** A live turn's citations aren't checked yet, so its markers draw nothing. */
-const NONE: ReadonlySet<string> = new Set();
 const NO_ROWS: ChangeRow[] = [];
 
 function Note({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
@@ -342,11 +354,40 @@ function Ending({ turn, can, spend, zone, actions }: { turn: ShownTurn; can: boo
   }
 }
 
-/** C3: the page Ask pointed at, for the person to press. The conversation stays open beside it. */
-function OpenLink({ href, page }: { href: string; page: string }) {
+/** The page's address without the dock's own state, to tell whether a link goes where the person already is. */
+function placeOf(pathname: string, search: string): string {
+  const params = new URLSearchParams(search);
+  for (const key of ["ask", "ev", "askv"]) params.delete(key);
+  params.sort();
+  const q = params.toString();
+  return `${pathname}${q ? `?${q}` : ""}`;
+}
+
+/**
+ * C3: the page Ask pointed at, for the person to press. The conversation stays open beside it.
+ * Audit B4: the press lights the row Ask named once the page is there. On that page already, it
+ * reads "Show on" and only brings the row into view and lights it.
+ */
+function OpenLink({ href, page, row }: { href: string; page: string; row: string | null }) {
   const [ask] = useQueryState("ask");
+  const pathname = usePathname();
+  const search = useSearchParams();
+  const url = new URL(href, "http://app.local");
+  const here = placeOf(pathname, search.toString()) === placeOf(url.pathname, url.search);
+  if (here && row)
+    return (
+      <Button size="sm" variant="outline" onClick={() => land(row)} className="self-start">
+        Show on {page}
+      </Button>
+    );
   return (
-    <Button size="sm" variant="outline" render={<Link href={keepAsk(href, ask)} />} nativeButton={false} className="self-start">
+    <Button
+      size="sm"
+      variant="outline"
+      render={<Link href={keepAsk(href, ask)} onClick={() => row && landAfter(href, row)} />}
+      nativeButton={false}
+      className="self-start"
+    >
       Open {page}
     </Button>
   );

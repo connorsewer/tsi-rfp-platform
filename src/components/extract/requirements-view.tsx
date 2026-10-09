@@ -31,6 +31,7 @@ import { AddArtifact, JoinWithNext, MarkPickedAs, RemoveRequirement, Requirement
 import { ReadTheRfpAgain } from "./read-the-rfp-again";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useZone } from "@/components/shell/zone";
+import { WhoCan } from "@/components/shell/who-can";
 
 const VIEWS = ["all", "gates", "artifacts"] as const;
 const BOX = "size-3.5 cursor-pointer after:hidden focus-visible:opacity-100 [&_svg]:size-3";
@@ -114,7 +115,7 @@ export function RequirementsView({
   actorId: string;
   actorName: string;
   record: (rfp_id: string, formData: FormData) => Promise<GateActionResult>;
-  recordPasses: (rfp_id: string, formData: FormData) => Promise<GateActionResult>;
+  recordPasses?: (rfp_id: string, formData: FormData) => Promise<GateActionResult>;
   readCoverage?: (rfp_id: string) => Promise<GateActionResult>;
   /** AE-2: add, correct and remove questions and required artifacts. Left out for a viewer. */
   edit?: EditActs;
@@ -261,7 +262,7 @@ export function RequirementsView({
         </div>
       </div>
 
-      {p.filter === "gates" && passes.length > 1 && (
+      {p.filter === "gates" && passes.length > 1 && recordPasses && (
         <SuggestedPassesDisclosure className="shrink-0 border-t border-border px-4 py-2.5 @xl:px-6" rfpId={rfpId} actorId={actorId} actorName={actorName} passes={passes} recordPasses={recordPasses} />
       )}
 
@@ -481,7 +482,11 @@ function Detail({
                 {g.notes && <span className="block text-muted-foreground">&ldquo;{g.notes}&rdquo;</span>}
               </p>
             )}
-            <GateForm rfpId={rfpId} gateId={g.gate_id} current={g.disposition} suggested={g.classification} actorId={actorId} record={record} keys />
+            {edit ? (
+              <GateForm rfpId={rfpId} gateId={g.gate_id} current={g.disposition} suggested={g.classification} actorId={actorId} record={record} keys />
+            ) : (
+              <WhoCan action="app/rfps/[rfp_id]/requirements/actions.ts recordGateDisposition" act="decide gates" />
+            )}
           </div>
         )}
       </div>

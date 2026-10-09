@@ -1,5 +1,5 @@
 import { count } from "@/lib/format/count";
-import { monthDay, weekdayMonthDay } from "@/lib/format/date";
+import { monthDay, timeOfDay, weekdayMonthDay } from "@/lib/format/date";
 import { daysLeft, startOfDayIn, teamZone } from "@/lib/time/zone";
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { openRequestViews, REQUEST_STAGE } from "@/lib/agent/requests";
@@ -57,6 +57,7 @@ import { crm } from "@/lib/crm/zoho";
 import { emailOn } from "@/lib/email/setting";
 import { stalledTasks } from "@/lib/shell/background-health";
 import { backupsNotRunning } from "@/lib/backup/backup";
+import { lockedAccounts } from "@/lib/auth/accounts";
 import { pursued } from "@/lib/rfp/pursued";
 import { ROUTE_ANSWER_LABEL, ROUTE_ANSWER_SAYS, routeStatus } from "@/lib/intake/route-link";
 import { firstName } from "@/lib/text/first-name";
@@ -73,7 +74,7 @@ export const ACT_KINDS = [
   "assign_owner", "confirm_fields", "decide_gates", "record_decision", "assign_tier", "approve_plan", "review_section", "review_answers",
   "section_returned", "draft_assigned", "recheck_override", "approve_dispatch", "attest_package", "stage_checks", "addendum_review", "send_buyer_questions", "classify_intake", "routed_intake", "start_final_qa",
   "sign_off_final_qa", "authorize_submission", "record_receipt", "confirm_sent", "library_review", "recheck_library", "source_changed", "expert_verdicts", "renew_documents", "directory_gaps", "check_freshness", "waiting_sme", "waiting_buyer",
-  "agent_request", "crm_match", "crm_create", "background_stalled",
+  "agent_request", "crm_match", "crm_create", "background_stalled", "sign_in_locked",
 ] as const;
 export type ActKind = (typeof ACT_KINDS)[number];
 
@@ -1078,6 +1079,27 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
       group: "anytime",
       evidenceSummary: `${noBackup.reason} The database and every file live on one volume; if it is lost, so is everything since the last copy. This clears itself after the next good backup.`,
       href: "/settings/system#backups",
+      stage: "Settings",
+      formKind: "link",
+      priority: "package_blocker",
+    });
+  }
+
+  // G-07a: an account locked by ten wrong passwords, for the super admin, until the lock runs out.
+  // It may be someone who forgot, or someone guessing; a new sign-in link clears it.
+  for (const l of viewer.keeper ? lockedAccounts(db, now) : []) {
+    drafts.push({
+      id: `sign_in_locked:${l.personId}`,
+      kind: "sign_in_locked",
+      title: `Sign-in locked for ${l.name}`,
+      objectLabel: `Until ${timeOfDay(l.until)}`,
+      rfpId: null,
+      rfpName: null,
+      dueAt: null,
+      dueLabel: null,
+      group: "anytime",
+      evidenceSummary: "Ten wrong passwords in 15 minutes locked this account until the window ends. If it was them, send a new sign-in link from Team; if not, someone was guessing, and the lock held. This clears itself when the lock runs out.",
+      href: "/settings#sign-in",
       stage: "Settings",
       formKind: "link",
       priority: "package_blocker",

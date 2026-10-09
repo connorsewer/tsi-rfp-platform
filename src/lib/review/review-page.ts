@@ -7,6 +7,7 @@ import { reviewerPacket, reviewersWithPackets } from "./packets";
 import { reviewRequestsFor } from "./review-links";
 import { ownedDomains, routeToOwner } from "./sme";
 import { smeView } from "./sme-view";
+import { untouchedAi } from "@/lib/draft/authorship";
 
 /** What the address asks Review for: `?view=packets`, and `?person=` for whose packet. */
 export interface ReviewQuery {
@@ -59,5 +60,7 @@ export function reviewPage(db: Db, rfp_id: string, query: ReviewQuery) {
       .map((r) => [r.id, fix(r.label) ?? "Answer"] as const),
   );
   const linkRows = reviewRequestsFor(db, rfp_id).map((r) => ({ ...r, answerLabel: r.target_type === "sme_question" ? "Question" : (answerLabels.get(r.target_id) ?? "Library entry") }));
-  return { packets: true as const, fix, reviewers, personId, packet, linkRows };
+  // G-28: answers whose current words are still the drafter's, for the line beside each one.
+  const untouched = packet ? untouchedAi(db, rfp_id) : new Set<string>();
+  return { packets: true as const, fix, reviewers, personId, packet, linkRows, untouched };
 }

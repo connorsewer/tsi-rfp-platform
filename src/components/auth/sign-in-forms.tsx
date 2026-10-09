@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import type { SignInState } from "@/app/sign-in/actions";
 import { FormField } from "@/components/tsi/form-field";
 import { Button } from "@/components/ui/button";
@@ -22,14 +22,21 @@ function Shell({
   children: (values: Record<string, string>) => React.ReactNode;
 }) {
   const [state, action, pending] = useActionState(act, EMPTY);
+  const [missing, setMissing] = useState<string | null>(null);
+  // Audit B12: the app says what's missing, in its own words and place, rather than the browser's bubble.
+  const check = (e: React.FormEvent<HTMLFormElement>) => {
+    const empty = [...e.currentTarget.querySelectorAll<HTMLInputElement>("input[required]")].filter((i) => !i.value.trim());
+    if (!empty.length) return setMissing(null);
+    e.preventDefault();
+    const names = empty.map((i) => (i.labels?.[0]?.textContent?.trim().toLowerCase() || "this field").replace(/^your /, "").replace(/^type it again$/, "password again"));
+    setMissing(`Enter your ${names.join(" and ")}.`);
+    empty[0].focus();
+  };
+  const message = missing ?? state.message;
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <form action={action} onSubmit={check} noValidate className="flex flex-col gap-4">
       {children(state.values ?? {})}
-      {state.message && (
-        <FormError>
-          {state.message}
-        </FormError>
-      )}
+      {message && <FormError>{message}</FormError>}
       <Button type="submit" className="mt-1 w-full" pending={pending}>
         {submit}
       </Button>

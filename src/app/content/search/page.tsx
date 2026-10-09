@@ -11,6 +11,9 @@ import { gateway } from "@/lib/ai-gateway";
 import { askLibrary, estimatedAskCostUsd } from "@/lib/library/ask";
 import { snippetText } from "@/lib/text/rich";
 import { composeLibraryAnswer } from "./actions";
+import { createEntry } from "../actions";
+import { NewEntry } from "@/components/library/new-entry";
+import { me } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const metadata = { title: "Draft an answer · Library · TSI RFX" };
@@ -29,10 +32,7 @@ export default async function SearchAndAskPage({ searchParams }: PageProps<"/con
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 1_000) : "";
   return (
     <PageFrame width="split">
-      <PageHeader
-        title="Draft an answer from the library"
-        meta="Ask in the buyer's words. The app finds and ranks the closest entries by meaning, not only by shared words. A suggested answer written from them is one more click, with its cost shown first."
-      />
+      <PageHeader title="Draft an answer from the library" />
       <AskForm initial={q} />
       {q ? (
         <>
@@ -75,7 +75,15 @@ async function Answers({ q }: { q: string }) {
   const db = getDb();
   const result = await askLibrary(db, gateway, q, `ask-${randomUUID()}`);
   if (!result.hits.length) {
-    return <EmptyState variant="panel" title="Nothing in the library answers this yet" body="No usable entry is close enough to the question. Try other words, or ask the topic's owner." action={<TextLink href="/content">Open the Library</TextLink>} />;
+    // DESIGN.md Empty states: one sentence and one act. A writer can start the entry; a viewer can browse.
+    const canWrite = (await me()).role !== "viewer";
+    return (
+      <EmptyState
+        variant="panel"
+        title="Nothing in the library answers this yet."
+        action={canWrite ? <NewEntry create={createEntry} /> : <TextLink href="/content">Open the Library</TextLink>}
+      />
+    );
   }
   const perAnswer = await estimatedAskCostUsd(db, q, result.hits.map((h) => h.content_item_id));
   return (

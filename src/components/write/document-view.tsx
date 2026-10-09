@@ -168,7 +168,7 @@ export function DocumentView({
           {sections.map((s) => (
             <section key={anchor(s)} id={anchor(s)} aria-label={s.title ?? "Opening questions"} className="scroll-mt-4 [&+&]:mt-10">
               {s.title && (
-                <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+                <div data-row={print ? undefined : (s.requirement_id ?? undefined)} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
                   <h2 className={cn("min-w-0 text-pretty", print ? "text-title-sm font-black text-[color:var(--paper-ink)]" : "font-reading text-figure font-semibold")}>{s.title}</h2>
                   {!print && s.requirement_id && <SectionHandOff rfpId={rfpId} section={s} canWrite={canWrite} />}
                 </div>
@@ -254,7 +254,7 @@ function Answer({
   const dotLabel = `${count} ${count === 1 ? "note" : "notes"} on ${a.label}`;
   const firstSource = a.item ? (a.item.sourceSet?.[0]?.content_item_id ?? citedIds(a.item.text)[0] ?? null) : null;
   return (
-    <div id={answerAnchor(a.requirement_id)} className={cn("scroll-mt-4 grid gap-x-8 gap-y-2", !print && "@5xl:grid-cols-[minmax(0,68ch)_minmax(0,1fr)]")}>
+    <div id={answerAnchor(a.requirement_id)} data-row={print ? undefined : a.requirement_id} className={cn("scroll-mt-4 grid gap-x-8 gap-y-2", !print && "@5xl:grid-cols-[minmax(0,68ch)_minmax(0,1fr)]")}>
       {/* The answer keeps the reading measure when the notes drop beneath it on a narrower page. */}
       <div className={cn("flex min-w-0 flex-col gap-1.5", !print && "max-w-[68ch]")}>
         <p className={cn("flex items-baseline gap-2", print ? "text-table font-semibold text-[color:var(--paper-ink)]" : "text-meta text-tertiary")}>

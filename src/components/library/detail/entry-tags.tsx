@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { useCanWrite } from "@/components/shell/who-can";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 
 type Result = { ok: boolean; message: string };
@@ -37,6 +38,8 @@ export function EntryTags({
   setType: (content_type: string) => Promise<Result>;
   accept: () => Promise<Result>;
 }) {
+  // Design C1: a viewer reads the tags; Change and the suggestion's Add are a writer's.
+  const canWrite = useCanWrite();
   const [editing, setEditing] = useState<Field | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
@@ -78,7 +81,7 @@ export function EntryTags({
               ) : (
                 <span className="flex flex-wrap items-baseline gap-x-2">
                   <span>{r.shown}</span>
-                  {(r.field !== "type" || options.type) && (
+                  {canWrite && (r.field !== "type" || options.type) && (
                     <button type="button" onClick={() => setEditing(r.field)} className={LINK} aria-label={`Change ${r.k.toLowerCase()}`}>
                       Change
                     </button>
@@ -89,7 +92,7 @@ export function EntryTags({
           </div>
         ))}
       </dl>
-      {suggestion && !editing && (
+      {suggestion && canWrite && !editing && (
         <p className="flex flex-wrap items-baseline gap-x-2 text-meta text-muted-foreground">
           <span>Suggested by the tagging pass: {suggestion}</span>
           <button type="button" disabled={pending} onClick={() => run(accept)} className={LINK}>

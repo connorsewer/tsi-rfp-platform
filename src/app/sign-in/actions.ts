@@ -2,7 +2,8 @@
 
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { acceptInvite, firstSuperAdmin, safeNext, SESSION_DAYS, signIn, signOut } from "@/lib/auth/accounts";
+import { acceptInvite, firstSuperAdmin, safeNext, signIn, signOut } from "@/lib/auth/accounts";
+import { setSessionCookie as setSession } from "@/lib/auth/session-cookie";
 import { getDb } from "@/lib/domain/db";
 import { passwordMatches } from "@/lib/shell/admin-gate";
 import { SESSION_COOKIE, signInOn } from "@/lib/shell/actor";
@@ -16,16 +17,6 @@ export interface SignInState {
 }
 
 const text = (fd: FormData, k: string) => String(fd.get(k) ?? "");
-
-async function setSession(token: string) {
-  (await cookies()).set(SESSION_COOKIE, token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: SESSION_DAYS * 86_400,
-  });
-}
 
 async function limited(): Promise<string | null> {
   const address = clientAddress(await headers());

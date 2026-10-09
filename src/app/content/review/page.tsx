@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils";
 import { saveContentEdit } from "../[id]/actions";
 import { recordReview } from "./actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
+import { WhoCan } from "@/components/shell/who-can";
 
 export const metadata = { title: "Review · Library · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -34,6 +35,8 @@ export const dynamic = "force-dynamic";
 export default async function ReviewPage({ searchParams }: PageProps<"/content/review">) {
   await showViewerTimes();
   const signed = await me();
+  // Design C1: a viewer reads the queue; editing and the decision are a writer's.
+  const canWrite = signed.role !== "viewer";
   const sp = await searchParams;
   const db = getDb();
   const { view, owner, queue, names, ids, at, currentId, detail, start, shown, next, prev, item, checks, flags, alsoReview } = reviewPage(db, sp);
@@ -126,9 +129,8 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
         {!detail || !item ? (
           <EmptyState
             variant="panel"
-            title={queue.counts.all ? "That entry isn't in this queue any more" : "The review queue is clear"}
-            body={queue.counts.all ? "Pick another entry from the queue." : "Entries land here when they're imported, sent back or marked stale."}
-            action={<TextLink href="/content">Open the Library</TextLink>}
+            title={queue.counts.all ? "That entry isn't in this queue any more." : "The review queue is clear. Imported, sent back and stale entries land here."}
+            action={ids.length ? <TextLink href={href(ids[0])}>Open the first in the queue</TextLink> : <TextLink href="/content">Open the Library</TextLink>}
           />
         ) : (
           <div className="flex max-w-[88ch] flex-col gap-4">
@@ -155,7 +157,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
                 body={item.content_text_or_reference}
                 version={item.version}
                 approved={item.trust_status === "approved_trusted" || item.trust_status === "approved_with_conditions"}
-                editable={isEditable(item)}
+                editable={canWrite && isEditable(item)}
                 history={versionLines(db, item, detail.roster)}
                 save={saveContentEdit.bind(null, item.content_item_id)}
                 wordHref={`/content/${item.content_item_id}/word`}
@@ -164,15 +166,19 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
               </ContentEditor>
             </div>
             {checks && <BeforeApproveBlock checks={checks} quiet />}
-            <ReviewCard
-              key={item.content_item_id}
-              blocking={!!checks?.blocking}
-              id={item.content_item_id}
-              title={item.title}
-              nextHref={next ? href(next) : null}
-              actorName={signed.name}
-              record={recordReview}
-            />
+            {canWrite ? (
+              <ReviewCard
+                key={item.content_item_id}
+                blocking={!!checks?.blocking}
+                id={item.content_item_id}
+                title={item.title}
+                nextHref={next ? href(next) : null}
+                actorName={signed.name}
+                record={recordReview}
+              />
+            ) : (
+              <WhoCan action="app/content/review/actions.ts recordReview" act="record a trust decision" />
+            )}
           </div>
         )}
       </section>

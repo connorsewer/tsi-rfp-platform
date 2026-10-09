@@ -19,6 +19,8 @@ import { ReadNotes } from "@/components/submission/read-notes";
 import { noticeText } from "@/lib/intake/addenda";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { StatePill, Tag } from "@/components/tsi/state-pill";
+import { EmptyState } from "@/components/tsi/empty-state";
+import { WhoCan } from "@/components/shell/who-can";
 
 export const metadata = { title: "Debrief · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -121,7 +123,9 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
             </>
           ) : (
             // Flow review Phase 2: the outcome is recorded here, where the post-mortem starts, once a receipt exists.
-            receipt ? (
+            receipt && !canEdit ? (
+              <WhoCan action="app/rfps/[rfp_id]/submission/actions.ts submitOutcome" act="record outcomes" />
+            ) : receipt ? (
               <OutcomeForm
                 key={readKey}
                 rfpId={rfp_id}
@@ -140,10 +144,11 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
                 }
               />
             ) : (
-              <Quiet>
-                No outcome yet. It can be recorded here once the receipt is on the{" "}
-                <TextLink href={`/rfps/${rfp_id}/submission#s-receipt`}>Checklist</TextLink>. The debrief notes and the reuse or rework marks follow it.
-              </Quiet>
+              // DESIGN.md Empty states: one sentence and the act that unblocks it.
+              <EmptyState
+                title="No outcome yet. It's recorded here once the receipt is in."
+                action={<TextLink href={`/rfps/${rfp_id}/submission#s-receipt`}>Record the receipt</TextLink>}
+              />
             )
           )}
         </Section>
@@ -181,7 +186,9 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
               )}
             </div>
           ))}
-          {outcome ? (
+          {outcome && !canEdit ? (
+            !debrief && <WhoCan action="app/rfps/[rfp_id]/submission/debrief/actions.ts submitDebrief" act="record the debrief" />
+          ) : outcome ? (
             <details key={readKey} open={!debrief || !!notes?.debrief} className="group/later">
               <summary className={cn(OPENER, "group-open/later:mb-3")}>
                 {debrief ? "Record a new debrief" : "Record the debrief"}
@@ -204,7 +211,7 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
           id="d-answers"
           title="Answers to reuse or rework"
           ev={ev("response_item.outcome_marked")}
-          aside={answers.length ? <span className="text-meta text-muted-foreground">A mark moves the answer&rsquo;s library sources up or down in search.</span> : null}
+          aside={answers.length ? <span className="text-meta text-muted-foreground">A mark moves the answer&rsquo;s library sources up or down in search.{canEdit ? "" : " Only writers mark answers."}</span> : null}
         >
           {answers.length === 0 ? (
             <Quiet>No approved answers on this RFP, so there is nothing to mark.</Quiet>
@@ -231,10 +238,12 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
                     <span className="text-meta text-tertiary tabular-nums">
                       Version {a.version} · {a.source_count} library {a.source_count === 1 ? "source" : "sources"}
                     </span>
-                    <details key={readKey} open={!!notes?.marks.get(a.requirement_id)} className="group/later">
-                      <summary className={cn(OPENER, "group-open/later:mb-3")}>{notes?.marks.get(a.requirement_id) ? "Mark suggested from the notes" : a.mark ? "Change the mark" : "Mark this answer"}</summary>
-                      <MarkAnswerForm rfpId={rfp_id} requirementId={a.requirement_id} actorName={me} submit={submitAnswerMark} suggested={notes?.marks.get(a.requirement_id)} />
-                    </details>
+                    {canEdit && (
+                      <details key={readKey} open={!!notes?.marks.get(a.requirement_id)} className="group/later">
+                        <summary className={cn(OPENER, "group-open/later:mb-3")}>{notes?.marks.get(a.requirement_id) ? "Mark suggested from the notes" : a.mark ? "Change the mark" : "Mark this answer"}</summary>
+                        <MarkAnswerForm rfpId={rfp_id} requirementId={a.requirement_id} actorName={me} submit={submitAnswerMark} suggested={notes?.marks.get(a.requirement_id)} />
+                      </details>
+                    )}
                   </div>
                 </li>
               ))}

@@ -15,6 +15,14 @@ export const metadata: Metadata = { title: "Welcome · TSI RFX", robots: { index
 export default async function WelcomePage({ params }: PageProps<"/welcome/[token]">) {
   await showViewerTimes();
   const { token } = await params;
+  // Audit B12: a link cut short when it was copied isn't an expired one, so it says which. Invite tokens are 32 random bytes, base64url.
+  if (!/^[A-Za-z0-9_-]{43}$/.test(token)) {
+    return (
+      <SignInFrame title="This link isn't complete" lede="Part of it was likely lost when it was copied. Open it again from the invite email.">
+        <TextLink href="/sign-in">Go to sign in</TextLink>
+      </SignInFrame>
+    );
+  }
   const who = inviteFor(getDb(), token);
   if (!who) {
     return (

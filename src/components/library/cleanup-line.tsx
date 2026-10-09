@@ -17,7 +17,8 @@ const LINK = "relative after:absolute after:-inset-x-1 after:-inset-y-1.5 after:
  * the current words and what changed since, with a capped Run that shows its estimate first. It
  * renders into the line's flex row; the last-run note and the confirm take their own rows.
  */
-export function CleanupLine({ status: s, run }: { status: CleanupStatus; run: () => Promise<{ ok: boolean; message: string }> }) {
+/** Design C1: a viewer sees the counts and the last run; `run` is passed only to someone whose press works. */
+export function CleanupLine({ status: s, run }: { status: CleanupStatus; run?: () => Promise<{ ok: boolean; message: string }> }) {
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
   const [pending, start] = useTransition();
@@ -52,6 +53,7 @@ export function CleanupLine({ status: s, run }: { status: CleanupStatus; run: ()
           </span>
         ) : (
           work &&
+          run &&
           !confirming && (
             <button type="button" onClick={() => setConfirming(true)} className={LINK}>
               Run cleanup
@@ -70,7 +72,7 @@ export function CleanupLine({ status: s, run }: { status: CleanupStatus; run: ()
           </p>
         )
       )}
-      {confirming && !running && (
+      {confirming && run && !running && (
         <div className="mt-1 flex basis-full flex-wrap items-center gap-x-3 gap-y-2 rounded-sm border border-border bg-surface px-3 py-2 text-table text-foreground">
           <p className="min-w-0 flex-1 text-pretty">
             {s.next.entries ? `Tags ${countGrouped(s.next.entries, "entry", "entries")}${waiting > s.next.entries ? ` of ${fmt(waiting)}` : ""}, ${s.next.usd === null ? "at an unpriced model" : `about $${Math.max(s.next.usd, 0.01).toFixed(2)}`} of OpenAI, capped at $1. ` : ""}

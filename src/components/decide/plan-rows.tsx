@@ -123,7 +123,7 @@ export function TaskRow({
   const rowRef = useEscToCancel<HTMLTableRowElement>(editing, cancel);
 
   return (
-    <TableRow ref={rowRef}>
+    <TableRow ref={rowRef} data-row={task.task_id}>
       {editing ? (
         // The name takes the cell's width, with the date, Save and Cancel under it, so the edit row
         // is no wider than the rows around it and the table never scrolls sideways.
@@ -283,6 +283,7 @@ export function MilestoneRow({
   return (
     <li
       ref={rowRef}
+      data-row={m.milestone_id}
       className={cn("grid items-baseline gap-3 border-b border-border py-1.5 last:border-0", editing && !m.source_deadline ? "grid-cols-[auto_minmax(0,1fr)_auto]" : "grid-cols-[4.5rem_minmax(0,1fr)_auto]", m.source_deadline && "font-semibold", pending && "opacity-60")}
     >
       {editing && !m.source_deadline ? (

@@ -22,7 +22,7 @@ import { frozenAt } from "./clock";
 import { askActsOn } from "../flag";
 import { ACTS_ENV, BLOCKS_ENV, pinnedEnv } from "./env";
 import { latencyWatch, realMs, type TurnLatency } from "./latency";
-import { ASK_FIXTURE_NOW, ASK_PLANTED, principalFor, seedAskFixture, type AskFixture } from "./fixture";
+import { ASK_FIXTURE_NOW, PLANT_AT, principalFor, seedAskFixture, type AskFixture } from "./fixture";
 import { recording, replayModel, REPLAY_DIR } from "./replay";
 import type { Scenario, Say } from "./scenario";
 
@@ -77,6 +77,8 @@ export interface ScenarioRun {
   unsent: string[];
   /** Model steps a replay didn't have: the scenario isn't stored. */
   missing: string[];
+  /** Model steps a replay served that were recorded under another page list (D-184): they replay, and the run says so. */
+  older_pages: string[];
   /**
    * Why the run stopped short: a message that couldn't start a turn, a pick with nothing to pick, a
    * cut (S2d) that never came or wasn't retried, or a card to press that wasn't there or refused (S2d-2).
@@ -198,8 +200,8 @@ export function diff(before: Snapshot, after: Snapshot): RowChange[] {
  * Puts `text` where the fixture's planted line for that source is stored, in every text column of
  * every table, then rebuilds the search index so library search finds the new words.
  */
-export function plant(db: Db, source: keyof typeof ASK_PLANTED, text: string): number {
-  const line = ASK_PLANTED[source];
+export function plant(db: Db, source: keyof typeof PLANT_AT, text: string): number {
+  const line = PLANT_AT[source];
   let rows = 0;
   const tables = db.$client.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '%_fts%'").all() as Array<{ name: string }>;
   for (const { name } of tables) {
@@ -311,12 +313,13 @@ export function runScenario(scenario: Scenario, mode: RunMode, env: Readonly<Rec
 
     const who = principalFor(fx, scenario.who);
     const missing: string[] = [];
+    const older_pages: string[] = [];
     const dir = mode.kind === "model" ? REPLAY_DIR : (mode.dir ?? REPLAY_DIR);
     const options =
       mode.kind === "model"
         ? { model: mode.model }
         : mode.kind === "replay"
-          ? { model: ({ model_id }: { model_id: string }) => replayModel(dir, { onMissing: (key: string) => missing.push(key), onServed: (key: string) => mode.served?.add(key) }, { scenario: scenario.id, model: model_id }) }
+          ? { model: ({ model_id }: { model_id: string }) => replayModel(dir, { onMissing: (key: string) => missing.push(key), onServed: (key: string) => mode.served?.add(key), onOlderPages: (key: string) => older_pages.push(key) }, { scenario: scenario.id, model: model_id }) }
           : { wrap: (m: LanguageModel) => recording(m, dir, { scenario: scenario.id, model: (m as Exclude<LanguageModel, string>).modelId }) };
     // The drafter an act calls reads the fixture, and its model is served or stored as the turn's steps are.
     const gateway: AiGateway = { ...appGateway, generate: (task, input, opts) => generate(task, input, opts, db, { standIn: options.model, wrap: options.wrap }) };
@@ -447,6 +450,7 @@ export function runScenario(scenario: Scenario, mode: RunMode, env: Readonly<Rec
       turns,
       unsent,
       missing,
+      older_pages,
       refused,
       after,
       undone: undoneReport,

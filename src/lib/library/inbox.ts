@@ -14,7 +14,6 @@ import { storedJudgeRead } from "@/lib/ai-gateway/judge";
 import type { JudgeFeature, JudgeResult } from "@/lib/ai-gateway/contracts";
 import { plainText } from "@/lib/text/rich";
 import { searchContent } from "@/lib/retrieve/search";
-import { rawClient } from "@/lib/retrieve/fts";
 import { outcomeSignals, type OutcomeSignal } from "@/lib/outcomes/signals";
 import { actorName } from "@/lib/shell/people";
 import { createContentItem, editContentItem } from "./edit";
@@ -24,6 +23,7 @@ import { notPractice } from "@/lib/tour/practice-scope";
 import { notDuplicate } from "@/lib/rfp/duplicates";
 import { isRetired } from "@/lib/domain/trust-sets";
 import { lastAppEdits, trueAsOf } from "./shipped";
+import { libraryStamp } from "./fingerprint";
 import { recordEvent } from "@/lib/domain/events";
 
 /**
@@ -300,22 +300,6 @@ function pairState(entry: Pick<InboxMatch, "title" | "body">, raw: Pick<Raw, "qu
     question_b: raw.question.slice(0, 500),
     answer_b: plainText(raw.text).slice(0, PAIR_CHARS),
   };
-}
-
-/**
- * Audit L-20. What the library looks like, cheaply: its entries, their versions and the trust
- * ledger, and the last library event (tags, folds, imports). Drafting and RFP events don't move it.
- */
-function libraryStamp(db: Db): string {
-  const r = rawClient(db)
-    .prepare(
-      `SELECT count(*) AS n, total(version) AS v,
-        (SELECT count(*) FROM verification_ledger) AS l,
-        (SELECT coalesce(max(sequence), 0) FROM workflow_events WHERE related_object_type = 'content_item' OR event_type LIKE 'content.%') AS e
-      FROM content_items`,
-    )
-    .get() as Record<string, number>;
-  return `${r.n}:${r.v}:${r.l}:${r.e}`;
 }
 
 const matches = new WeakMap<Db, { stamp: string; byKey: Map<string, InboxMatch | null> }>();

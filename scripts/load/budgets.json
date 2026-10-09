@@ -1,0 +1,11 @@
+{
+  "_note": "G-30. p95 budgets in ms for scripts/load/run.mjs at 50 connections on the UI fixture: about twice the slowest of the local runs (scripts/load/README.md). Any failed request (not 2xx, a socket error or a 60 s timeout) fails the run too.",
+  "max_errors": 0,
+  "targets": {
+    "today": { "p95_ms": 25000 },
+    "draft": { "p95_ms": 35000 },
+    "library": { "p95_ms": 9000 },
+    "library_search": { "p95_ms": 1000 },
+    "ask_read": { "p95_ms": 750 }
+  }
+}

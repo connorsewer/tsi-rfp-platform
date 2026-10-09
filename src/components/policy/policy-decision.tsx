@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Spinner } from "@/components/ui/spinner";
 import { monthDay } from "@/lib/format/date";
 import type { PolicyViewRow } from "@/lib/policy/policy-view";
@@ -71,9 +72,13 @@ export function PolicyDecision({ row, acts }: { row: PolicyViewRow; acts: Policy
   const valueOf = (): unknown => {
     if (!editor) return row.raw;
     if (editor.kind === "choice") return draft.value;
+    if (editor.kind === "text") return draft.value.trim();
     if (editor.kind === "number") return draft.value.trim() === "" ? NaN : Number(draft.value);
     return Object.fromEntries(editor.keys.map((k) => [k, (draft[k] ?? "").trim() === "" ? NaN : Number(draft[k])]));
   };
+
+  // A sentence is read in the row above; the button doesn't repeat it.
+  const approveLabel = editor?.kind === "text" ? "Approve" : `Approve ${row.value}`;
 
   if (editing && editor) {
     const number = (key: string, name: string) => (
@@ -82,9 +87,9 @@ export function PolicyDecision({ row, acts }: { row: PolicyViewRow; acts: Policy
         <Input
           type="number"
           inputMode="decimal"
-          min={editor.kind === "choice" ? undefined : editor.min}
-          max={editor.kind === "choice" ? undefined : editor.max}
-          step={editor.kind === "choice" ? undefined : editor.step}
+          min={editor.kind === "number" || editor.kind === "map" ? editor.min : undefined}
+          max={editor.kind === "number" || editor.kind === "map" ? editor.max : undefined}
+          step={editor.kind === "number" || editor.kind === "map" ? editor.step : undefined}
           value={draft[key] ?? ""}
           onChange={(e) => setDraft((d) => ({ ...d, [key]: e.target.value }))}
           className="h-7 w-32 tabular-nums"
@@ -110,6 +115,11 @@ export function PolicyDecision({ row, acts }: { row: PolicyViewRow; acts: Policy
           <label className="flex items-center gap-2">
             <span className="w-28 shrink-0 text-muted-foreground">Value</span>
             <ChoiceSelect value={draft.value} onValueChange={(v) => setDraft({ value: String(v) })} options={editor.options.map((o) => ({ value: o, label: CHOICE_LABEL[o] ?? label(o) }))} />
+          </label>
+        ) : editor.kind === "text" ? (
+          <label className="flex items-start gap-2">
+            <span className="w-28 shrink-0 pt-1 text-muted-foreground">Value</span>
+            <Textarea value={draft.value ?? ""} onChange={(e) => setDraft({ value: e.target.value })} maxLength={editor.max} rows={3} className="max-w-md" autoFocus />
           </label>
         ) : editor.kind === "number" ? (
           number("value", "Value")
@@ -149,7 +159,7 @@ export function PolicyDecision({ row, acts }: { row: PolicyViewRow; acts: Policy
           }}
         >
           <PopoverTrigger render={<Button size="xs" variant="outline" disabled={pending} />}>
-            Approve {row.value}
+            {approveLabel}
           </PopoverTrigger>
           <PopoverContent align="start" className="w-80">
             <form
@@ -178,7 +188,7 @@ export function PolicyDecision({ row, acts }: { row: PolicyViewRow; acts: Policy
                   Cancel
                 </Button>
                 <Button type="submit" size="sm" pending={pending}>
-                  Approve {row.value}
+                  {approveLabel}
                 </Button>
               </span>
             </form>
