@@ -36,8 +36,27 @@ const answerAnchor = (requirementId: string) => `q-${requirementId}`;
  * or notes, so the writer sees what the buyer will. While the right dock is open the notes
  * fold into a dot beside the answer; the dot opens the answer's sources in Evidence.
  */
-export function DocumentView({ rfpId, sections, template, canWrite, draftCost }: { rfpId: string; sections: DocumentSection[]; template: string; canWrite: boolean; draftCost: string | null }) {
+export function DocumentView({
+  rfpId,
+  sections,
+  template,
+  canWrite,
+  draftCost,
+  mineFirst,
+}: {
+  rfpId: string;
+  sections: DocumentSection[];
+  template: string;
+  canWrite: boolean;
+  draftCost: string | null;
+  /** A writer's outline starts on their own sections ("Only mine"); a super admin's shows every section. */
+  mineFirst: boolean;
+}) {
   const [mode, setMode] = useState<Mode>("writing");
+  // "Only mine" is offered when some sections are the person's and some aren't; it narrows the outline, never the page.
+  const someMine = sections.some((s) => s.mine) && sections.some((s) => !s.mine);
+  const [onlyMine, setOnlyMine] = useState(mineFirst);
+  const listed = someMine && onlyMine ? sections.filter((s) => s.mine) : sections;
   const [, setEv] = useQueryState("ev");
   const folded = useDockOpen();
   const print = mode === "print";
@@ -81,17 +100,30 @@ export function DocumentView({ rfpId, sections, template, canWrite, draftCost }:
       <div className={cn("grid grid-cols-1 gap-8", outline && "@4xl:grid-cols-[200px_minmax(0,1fr)]")}>
         {outline && (
           <nav aria-label="Sections" className="hidden @4xl:block">
-            <ol className="sticky top-4 flex flex-col gap-0.5">
-              {sections.map((s) => (
-                <li key={anchor(s)}>
-                  <a href={`#${anchor(s)}`} className="flex items-baseline gap-2 rounded-xs px-2 py-1 text-table hover:bg-surface-hover focus-visible:focus-ring">
-                    <span className={cn("size-1.5 shrink-0 translate-y-[-1px] rounded-full", s.mine ? "bg-activity" : "bg-transparent")} aria-hidden />
-                    <span className="min-w-0 flex-1 truncate">{s.title ?? "Opening questions"}</span>
-                    <span className="text-meta text-tertiary tabular-nums">{s.review?.state === "ready" ? "Ready" : `${s.drafted}/${s.total}`}</span>
-                  </a>
-                </li>
-              ))}
-            </ol>
+            <div className="sticky top-4 flex flex-col gap-3">
+              <ol className="flex flex-col gap-0.5">
+                {listed.map((s) => (
+                  <li key={anchor(s)}>
+                    <a href={`#${anchor(s)}`} className="flex items-baseline gap-2 rounded-xs px-2 py-1 text-table hover:bg-surface-hover focus-visible:focus-ring">
+                      <span className={cn("size-1.5 shrink-0 translate-y-[-1px] rounded-full", s.mine ? "bg-activity" : "bg-transparent")} aria-hidden />
+                      <span className="min-w-0 flex-1 truncate">{s.title ?? "Opening questions"}</span>
+                      <span className="text-meta text-tertiary tabular-nums">{s.review?.state === "ready" ? "Ready" : `${s.drafted}/${s.total}`}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+              {someMine && (
+                <button
+                  type="button"
+                  aria-pressed={onlyMine}
+                  onClick={() => setOnlyMine((on) => !on)}
+                  className="flex items-baseline justify-between gap-2 rounded-xs px-2 py-1 text-left text-table text-secondary-text hover:bg-surface-hover focus-visible:focus-ring"
+                >
+                  <span>Only mine</span>
+                  <span className="text-meta text-tertiary">{onlyMine ? "On" : "Off"}</span>
+                </button>
+              )}
+            </div>
           </nav>
         )}
 

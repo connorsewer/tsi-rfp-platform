@@ -44,7 +44,7 @@ export default async function DocumentPage({ params }: PageProps<"/rfps/[rfp_id]
   const cost = perDraft ? `about ${usd(perDraft)}` : null;
   return (
     <div className={poppins.variable}>
-      <DocumentView rfpId={rfp_id} sections={sections} template={template.brand} canWrite={canWrite} draftCost={cost} />
+      <DocumentView rfpId={rfp_id} sections={sections} template={template.brand} canWrite={canWrite} draftCost={cost} mineFirst={signed.role === "writer"} />
       {canWrite && <Bar rfpId={rfp_id} sections={sections} cost={cost} />}
     </div>
   );

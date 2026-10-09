@@ -33,9 +33,11 @@ const TAB =
 /**
  * Flow review Phase 2 (FX-01). Nikki's stages in order: a check on the stages that are done, a
  * dot on the one the RFP is in, the stage on screen underlined, and the stage's views on the
- * right. Activity sits apart at the end: it is the record, not a step.
+ * right. Activity sits apart at the end: it is the record, not a step. Writer view W1: a stage the
+ * writer's lens reads as background (lensFor: Triage and Plan once drafting starts) folds to its
+ * marker, named in its title, still one click away; on screen it opens out again.
  */
-export function StageBar({ rfpId, facts, counts, status }: { rfpId: string; facts: StageFacts; counts: SubCounts; status?: React.ReactNode }) {
+export function StageBar({ rfpId, facts, counts, status, background = [] }: { rfpId: string; facts: StageFacts; counts: SubCounts; status?: React.ReactNode; background?: readonly string[] }) {
   const pathname = usePathname();
   const search = useSearchParams().toString();
   const rest = pathname.split("/").slice(3).filter(Boolean);
@@ -77,6 +79,7 @@ export function StageBar({ rfpId, facts, counts, status }: { rfpId: string; fact
               const on = s.key === active?.key;
               const p = progress[i];
               const isHere = i === here;
+              const folded = !on && background.includes(s.key);
               return (
                 <li key={s.key}>
                   <Link
@@ -84,7 +87,8 @@ export function StageBar({ rfpId, facts, counts, status }: { rfpId: string; fact
                     aria-current={on ? "page" : undefined}
                     data-stage={s.key}
                     title={`${s.about}${p.done ? " · done" : isHere ? " · the RFP is here" : ""}`}
-                    className={cn(TAB, on ? cn("text-foreground", line ? "border-transparent" : "border-foreground") : "border-transparent text-muted-foreground hover:text-foreground")}
+                    aria-label={folded ? `${s.label}${p.done ? ", done" : ""}` : undefined}
+                    className={cn(TAB, folded && "px-1.5", on ? cn("text-foreground", line ? "border-transparent" : "border-foreground") : "border-transparent text-muted-foreground hover:text-foreground")}
                   >
                     {/* Audit 6 P6: every stage has a marker in the same slot, so the row reads as a track:
                         a check for done, a filled dot where the RFP is, a faint ring for what's ahead. */}
@@ -97,9 +101,13 @@ export function StageBar({ rfpId, facts, counts, status }: { rfpId: string; fact
                         <span aria-hidden className="size-2 rounded-full border border-border-strong" />
                       )}
                     </span>
-                    {s.label}
-                    {p.done && <span className="sr-only">, done</span>}
-                    {p.text && <span className="text-meta font-normal text-tertiary tabular-nums">{p.text}</span>}
+                    {!folded && (
+                      <>
+                        {s.label}
+                        {p.done && <span className="sr-only">, done</span>}
+                        {p.text && <span className="text-meta font-normal text-tertiary tabular-nums">{p.text}</span>}
+                      </>
+                    )}
                   </Link>
                 </li>
               );

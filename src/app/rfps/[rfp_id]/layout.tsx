@@ -3,6 +3,7 @@ import { duplicateCandidates, handClose } from "@/lib/rfp/close";
 import { CLOSED_STATES } from "@/lib/rfp/lifecycle";
 import { RfpHeader } from "@/components/rfp/rfp-header";
 import { ChainLine } from "@/components/rfp/chain-line";
+import { lensFor } from "@/lib/rfp/stages";
 import { StageBar } from "@/components/rfp/stage-bar";
 import { CondenseOnScroll } from "@/components/rfp/condense-on-scroll";
 import { RfpDrawer } from "@/components/rfp/rfp-drawer";
@@ -74,7 +75,7 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
         {addToCrm && <CrmAddLine rfpId={rfp_id} canAdd={signed.role !== "viewer"} preview={previewCrmCreateAction} contacts={crmAccountContactsAction} create={createCrmRecordAction} />}
       </CondenseOnScroll>
       <div className="sticky top-0 z-20 shrink-0 bg-surface">
-        <StageBar rfpId={rfp_id} facts={frame.facts} counts={frame.counts} status={<ChainLine status={status} act={stopAct} />} />
+        <StageBar rfpId={rfp_id} facts={frame.facts} counts={frame.counts} background={lensFor(signed.role, frame.facts).background} status={<ChainLine status={status} act={stopAct} />} />
       </div>
       <div className="relative min-h-0 flex-1 overflow-y-auto px-4 pt-5 pb-10 @xl:px-rfp @max-xl:not-has-[[data-page-bleed]]:flex-none @max-xl:not-has-[[data-page-bleed]]:overflow-visible has-[[data-page-bleed]]:overflow-hidden has-[[data-page-bleed]]:p-0">
         {children}
