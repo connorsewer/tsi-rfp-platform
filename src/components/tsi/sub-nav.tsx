@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
  */
 const TRACK = "inline-flex h-(--control-h) w-fit max-w-full items-center overflow-x-auto rounded-sm bg-track p-0.5";
 const SEGMENT =
-  "inline-flex h-full shrink-0 items-center gap-1.5 rounded-xs px-2.5 text-table font-medium whitespace-nowrap text-muted-foreground outline-none transition-colors duration-(--dur-1) hover:text-foreground focus-visible:focus-ring [&_svg]:size-3.5 [&_svg]:shrink-0";
+  "inline-flex h-full shrink-0 items-center gap-1.5 rounded-xs px-2.5 text-table font-medium whitespace-nowrap text-muted-foreground outline-none transition-colors duration-(--dur-1) hover:text-foreground focus-visible:focus-ring focus-visible:-outline-offset-2 [&_svg]:size-3.5 [&_svg]:shrink-0";
 const ON = "bg-surface text-foreground shadow-raised";
 const COUNT = "text-meta font-normal text-muted-foreground tabular-nums";
 

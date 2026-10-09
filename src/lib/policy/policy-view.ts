@@ -34,6 +34,7 @@ export const GROUP_LABEL: Record<string, string> = {
   sme: "Experts",
   library: "Library",
   spend: "Spend",
+  retention: "Retention",
   ask: "Ask",
   export: "Export",
 };
@@ -96,6 +97,12 @@ const SETTING: Record<string, string> = {
   "spend.system_reserve_share": "Pool kept for system work",
   "ask.turn_pause_usd": "Ask turn pause",
   "export.ai_unedited_line": "Unchanged AI answer line",
+  "retention.sessions_days": "Keep ended sessions",
+  "retention.review_links_days": "Keep unanswered review links",
+  "retention.jobs_days": "Keep finished background runs",
+  "retention.ai_output_days": "Keep AI output text",
+  "retention.export_files_days": "Keep export files",
+  "retention.closed_rfp_text_days": "Keep a closed RFP's file text",
 };
 
 /** Which stages read the value, so an approver can see the effect. From the code's readers. */
@@ -154,6 +161,12 @@ const USED_ON: Record<string, string[]> = {
   "spend.system_reserve_share": ["Settings"],
   "ask.turn_pause_usd": ["Ask"],
   "export.ai_unedited_line": ["Submit"],
+  "retention.sessions_days": ["Nightly purge"],
+  "retention.review_links_days": ["Nightly purge"],
+  "retention.jobs_days": ["Nightly purge"],
+  "retention.ai_output_days": ["Nightly purge"],
+  "retention.export_files_days": ["Nightly purge"],
+  "retention.closed_rfp_text_days": ["Nightly purge"],
 };
 
 const PROVIDER: Record<string, string> = { openai: "OpenAI", anthropic: "Anthropic", azure: "Azure", google: "Google" };
