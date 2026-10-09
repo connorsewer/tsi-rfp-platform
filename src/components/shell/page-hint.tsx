@@ -8,6 +8,7 @@ import { hintSeenAction, hintsOffAction } from "@/app/onboarding-actions";
 import { TOUR_PARAM } from "@/lib/tour/steps";
 import { cn } from "@/lib/utils";
 import { useOptionalShellState } from "./shell-state";
+import { Tip } from "@/components/tsi/tip";
 
 /**
  * D-131. The first time someone opens a page, one line says what it's for. "Show me" opens that
@@ -42,9 +43,9 @@ export function PageHint({ under = false, className }: { under?: boolean; classN
           Show me
         </Link>
       )}
-      <button type="button" onClick={closeAll} aria-label="Hide these notes on every page" title="Hide these notes on every page" className="inline-grid size-6 shrink-0 place-items-center rounded-sm outline-none hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring">
+      <Tip text={"Hide these notes on every page"}><button type="button" onClick={closeAll} aria-label="Hide these notes on every page" className="inline-grid size-6 shrink-0 place-items-center rounded-sm outline-none hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring">
         <X aria-hidden className="size-3.5" />
-      </button>
+      </button></Tip>
     </p>
   );
 }

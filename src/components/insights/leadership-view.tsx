@@ -13,6 +13,7 @@ import { QuarterChart, StageChart } from "./charts";
 import { FunnelChart, PassReasons } from "./funnel";
 import { RECEDE, SERIES } from "./format";
 import { Card, Key, Quiet, Tile, Tiles } from "./parts";
+import { Tip } from "@/components/tsi/tip";
 
 /**
  * Insights › Leadership. Four numbers, then three panels. Kept deliberately small: every panel
@@ -164,14 +165,14 @@ function DueTable({ rows }: { rows: DueRow[] }) {
               </TableCell>
               <TableCell>
                 {risky ? (
-                  <span className="inline-flex items-center gap-1 text-meta" title={late ? "The deadline has passed." : RISK_EXPLAIN[r.schedule]}>
+                  <Tip plain text={late ? "The deadline has passed." : RISK_EXPLAIN[r.schedule]}><span className="inline-flex items-center gap-1 text-meta">
                     <ClockAlert aria-hidden className="size-3 shrink-0" />
                     {late ? "Overdue" : SCHEDULE_WORD[r.schedule]}
-                  </span>
+                  </span></Tip>
                 ) : (
-                  <span className="text-meta text-muted-foreground" title={RISK_EXPLAIN[r.schedule]}>
+                  <Tip plain text={RISK_EXPLAIN[r.schedule]}><span className="text-meta text-muted-foreground">
                     {SCHEDULE_WORD[r.schedule]}
-                  </span>
+                  </span></Tip>
                 )}
               </TableCell>
             </TableRow>

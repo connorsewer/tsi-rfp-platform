@@ -16,6 +16,7 @@ import type { AboutNote, DocumentAnswer, DocumentNote, DocumentSection, NoteTone
 import { firstOpen } from "@/lib/write/document-start";
 import type { WriterBrief } from "@/lib/write/brief";
 import { WriterBriefCard } from "@/components/write/writer-brief";
+import { Tip } from "@/components/tsi/tip";
 
 type Mode = "writing" | "print";
 
@@ -266,20 +267,19 @@ function Answer({
               {folded &&
                 count > 0 &&
                 (firstSource && a.item ? (
-                  <button
+                  <Tip text={titles}><button
                     type="button"
                     onClick={() => openSources(itemRef(firstSource, a.item!.response_item_id))}
-                    title={titles}
                     aria-label={`${dotLabel}. Open its sources`}
                     className="grid size-4 place-items-center rounded-full focus-visible:focus-ring"
                   >
                     <span className={cn("size-1.5 rounded-full", dotTone)} aria-hidden />
-                  </button>
+                  </button></Tip>
                 ) : (
                   // An answer with notes but nothing to know about it, and no source to open: the dot opens the answer itself.
-                  <Link href={a.about[0]?.href ?? edit} title={titles} aria-label={`${dotLabel}. ${a.about[0] ? capital(a.about[0].kind) : "Open the answer"}`} className="grid size-4 place-items-center rounded-full focus-visible:focus-ring">
+                  <Tip text={titles}><Link href={a.about[0]?.href ?? edit} aria-label={`${dotLabel}. ${a.about[0] ? capital(a.about[0].kind) : "Open the answer"}`} className="grid size-4 place-items-center rounded-full focus-visible:focus-ring">
                     <span className={cn("size-1.5 rounded-full", dotTone)} aria-hidden />
-                  </Link>
+                  </Link></Tip>
                 ))}
               {a.item && onEdit && !editor ? (
                 <button type="button" onClick={onEdit} className="rounded-xs text-link hover:underline focus-visible:focus-ring">

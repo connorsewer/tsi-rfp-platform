@@ -8,6 +8,7 @@ import { SubNav } from "@/components/tsi/sub-nav";
 import { STAGE_ACTIONS_ID } from "./stage-actions";
 import { cn } from "@/lib/utils";
 import { ACTIVITY_PATH, currentStage, locate, stageProgress, STAGES, type StageFacts } from "./stages";
+import { Tip } from "@/components/tsi/tip";
 
 export interface SubCounts {
   answers: number;
@@ -81,11 +82,10 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
               const folded = !on && background.includes(s.key);
               return (
                 <li key={s.key}>
-                  <Link
+                  <Tip text={`${s.about}${p.done ? " · done" : isHere ? " · the RFP is here" : ""}`}><Link
                     href={`/rfps/${rfpId}/${s.sub[0].path}`}
                     aria-current={on ? "page" : undefined}
                     data-stage={s.key}
-                    title={`${s.about}${p.done ? " · done" : isHere ? " · the RFP is here" : ""}`}
                     aria-label={folded ? `${s.label}${p.done ? ", done" : ""}` : undefined}
                     className={cn(TAB, folded && "px-1.5", on ? cn("text-foreground", line ? "border-transparent" : "border-foreground") : "border-transparent text-muted-foreground hover:text-foreground")}
                   >
@@ -107,7 +107,7 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
                         {p.text && <span className="text-meta font-normal text-tertiary tabular-nums">{p.text}</span>}
                       </>
                     )}
-                  </Link>
+                  </Link></Tip>
                 </li>
               );
             })}

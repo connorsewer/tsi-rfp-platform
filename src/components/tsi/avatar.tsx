@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { Tip } from "@/components/tsi/tip";
 
 /**
  * One avatar for every site (design audit CS-06). `xs` 18 px for act bars and queue rows,
@@ -31,12 +32,11 @@ export function initials(name: string): string {
  */
 export function Avatar({ name, size = "md", decorative = false, className }: { name: string; size?: AvatarSize; decorative?: boolean; className?: string }) {
   return (
-    <span
+    <Tip plain text={name}><span
       {...(decorative ? { "aria-hidden": true } : { role: "img", "aria-label": name })}
-      title={name}
       className={cn("inline-flex shrink-0 items-center justify-center rounded-full bg-avatar font-semibold text-avatar-foreground select-none", SIZE[size], className)}
     >
       {initials(name)}
-    </span>
+    </span></Tip>
   );
 }

@@ -27,6 +27,7 @@ import { rereadAction } from "../requirements/actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { WhoCan } from "@/components/shell/who-can";
 import { seesRfpEdits } from "@/lib/shell/who-can";
+import { Tip } from "@/components/tsi/tip";
 
 export const metadata = { title: "Files and checks · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -308,18 +309,18 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                       <TableCell className="max-w-[12rem] truncate font-semibold @2xl:max-w-[320px]" title={item.checksum ? `${name}\nsha256 ${item.checksum}` : name}>
                         {name}
                       </TableCell>
-                      <TableCell hide="xl" className={cn("whitespace-nowrap", notInventoried.has(item.package_item_id) && !fix?.fields.has("document_type") && "text-tertiary")} title={fix?.fields.has("document_type") ? fixNote : undefined}>
+                      <Tip plain text={fix?.fields.has("document_type") ? fixNote : undefined}><TableCell hide="xl" className={cn("whitespace-nowrap", notInventoried.has(item.package_item_id) && !fix?.fields.has("document_type") && "text-tertiary")}>
                         {notInventoried.has(item.package_item_id) && !fix?.fields.has("document_type") ? "Not inventoried yet" : label(item.document_type)}
-                      </TableCell>
+                      </TableCell></Tip>
                       {showVersion && (
-                        <TableCell className="whitespace-nowrap" title={superseded ? "A later file with the same name replaces this one. Both are kept." : fix?.fields.has("version_status") ? fixNote : undefined}>
+                        <Tip plain text={superseded ? "A later file with the same name replaces this one. Both are kept." : fix?.fields.has("version_status") ? fixNote : undefined}><TableCell className="whitespace-nowrap">
                           {superseded ? "Superseded" : item.version_status === "unknown" ? <span className="text-tertiary">Unknown</span> : label(item.version_status)}
-                        </TableCell>
+                        </TableCell></Tip>
                       )}
                       {showRequired && (
-                        <TableCell className="whitespace-nowrap" title={fix?.fields.has("required_for_response") ? fixNote : undefined}>
+                        <Tip plain text={fix?.fields.has("required_for_response") ? fixNote : undefined}><TableCell className="whitespace-nowrap">
                           {item.required_for_response ? "Required" : ""}
-                        </TableCell>
+                        </TableCell></Tip>
                       )}
                       <TableCell className={cn("whitespace-nowrap", !readsRequirements.has(item.package_item_id) && "text-muted-foreground")}>
                         {readsRequirements.has(item.package_item_id) ? "Read" : "Not read"}

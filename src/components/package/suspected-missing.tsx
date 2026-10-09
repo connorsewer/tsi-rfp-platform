@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import type { PackageActionResult } from "@/app/rfps/[rfp_id]/package/actions";
+import { Tip } from "@/components/tsi/tip";
 
 type Act = (rfp_id: string, formData: FormData) => Promise<PackageActionResult>;
 
@@ -35,9 +36,9 @@ export function MissingHandled({ rfpId, item, handle }: { rfpId: string; item: s
   const { pending, run } = useAct(rfpId, handle);
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className={LINK} title="Takes it off this list and keeps it on the record with your name and a note">
+      <Tip text={"Takes it off this list and keeps it on the record with your name and a note"}><button type="button" onClick={() => setOpen(true)} className={LINK}>
         Handled
-      </button>
+      </button></Tip>
     );
   }
   return (

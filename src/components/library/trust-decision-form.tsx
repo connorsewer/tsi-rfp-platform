@@ -10,6 +10,7 @@ import { SubmitButton } from "@/components/tsi/submit-button";
 import { Textarea } from "@/components/ui/textarea";
 import type { TrustChoiceSpec } from "@/lib/library/trust-decision";
 import { cn } from "@/lib/utils";
+import { Tip } from "@/components/tsi/tip";
 
 /** What the list reads from a choice: its label, the line that says what it does, and what it needs written. */
 export type ChoiceWords = Pick<TrustChoiceSpec, "label" | "hint"> & { needs: TrustChoiceSpec["needs"] | "none" };
@@ -63,9 +64,7 @@ export function TrustDecisionFields<C extends string>({ choices, choice, onChoic
         </div>
         <RadioGroup aria-labelledby={`${id}-choice`} value={choice} onValueChange={(v) => onChoice(v as C)} className="flex flex-col gap-1">
           {choices.map((c, i) => (
-            <label
-              key={c.value}
-              title={keyHints ? `Key ${i + 1}` : undefined}
+            <Tip key={c.value} plain text={keyHints ? `Key ${i + 1}` : undefined}><label
               className={cn("flex cursor-pointer gap-2.5 rounded-sm border px-3 py-2 transition-colors duration-(--dur-1) hover:bg-surface-hover", choice === c.value ? "border-foreground bg-surface" : "border-border")}
             >
               <Radio.Root
@@ -83,7 +82,7 @@ export function TrustDecisionFields<C extends string>({ choices, choice, onChoic
                   {c.after ? ` ${c.after}` : ""}
                 </span>
               </span>
-            </label>
+            </label></Tip>
           ))}
         </RadioGroup>
       </div>

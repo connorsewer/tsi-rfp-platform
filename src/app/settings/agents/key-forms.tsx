@@ -28,6 +28,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { Input } from "@/components/ui/input";
 import { createKeyAction, revokeKeyAction, updateKeyAction } from "./actions";
 import { FormError } from "@/components/tsi/form-error";
+import { Tip } from "@/components/tsi/tip";
 
 const LANE_CHOICES = [
   { lane: "propose", label: "Propose", hint: "Edit and write answers as new versions, record expert replies, set owners, confirm fields." },
@@ -320,7 +321,7 @@ function KeyEditRow({ k, close }: { k: KeyRowView; close: () => void }) {
               Read
             </label>
             {LANE_CHOICES.map((c) => (
-              <label key={c.lane} className="flex items-center gap-2 text-table" title={c.hint}>
+              <Tip key={c.lane} plain text={c.hint}><label className="flex items-center gap-2 text-table">
                 <input
                   type="checkbox"
                   className={CHECKBOX}
@@ -328,7 +329,7 @@ function KeyEditRow({ k, close }: { k: KeyRowView; close: () => void }) {
                   onChange={(e) => setLanes((prev) => (e.target.checked ? [...prev, c.lane] : prev.filter((l) => l !== c.lane)))}
                 />
                 {c.label}
-              </label>
+              </label></Tip>
             ))}
           </div>
           <p id={`${ids}-lanes`} className="text-meta text-muted-foreground">

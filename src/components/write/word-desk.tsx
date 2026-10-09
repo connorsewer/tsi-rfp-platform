@@ -13,6 +13,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { count } from "@/lib/format/count";
 import { cn } from "@/lib/utils";
 import { FormError } from "@/components/tsi/form-error";
+import { Tip } from "@/components/tsi/tip";
 
 type Upload = (formData: FormData) => Promise<{ ok: boolean; message: string; href?: string }>;
 
@@ -195,10 +196,10 @@ export function WordDesk({ rfpId, mine, sections, all, notes, upload }: { rfpId:
             if (file) send(file);
           }}
         />
-        <Button type="button" variant="outline" size="sm" pending={pending} onClick={() => input.current?.click()} title="Or drop the file anywhere on the page">
+        <Tip text={"Or drop the file anywhere on the page"}><Button type="button" variant="outline" size="sm" pending={pending} onClick={() => input.current?.click()}>
           {!pending && <FileUp aria-hidden className="size-3.5" />}
           Bring back from Word
-        </Button>
+        </Button></Tip>
         {error && (
           <FormError inline className="max-w-md text-table">
             {error}

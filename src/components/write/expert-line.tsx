@@ -10,6 +10,7 @@ import type { Contact, SubjectCover } from "@/lib/people/directory";
 import { FormError } from "@/components/tsi/form-error";
 import { useCanWrite } from "@/components/shell/who-can";
 import { DatePicker } from "@/components/tsi/date-picker";
+import { Tip } from "@/components/tsi/tip";
 
 const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 
@@ -17,10 +18,10 @@ const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en
 function Who({ c, role }: { c: Contact; role?: string }) {
   const reach = [c.title, c.phone, c.email].filter(Boolean).join(" · ");
   return (
-    <span title={reach || undefined} className="text-foreground">
+    <Tip plain text={reach || undefined}><span className="text-foreground">
       {c.name}
       {role && <span className="text-muted-foreground"> ({role})</span>}
-    </span>
+    </span></Tip>
   );
 }
 
@@ -99,7 +100,7 @@ export function ExpertLine({
 
   return (
     <div className={inline ? "contents" : "flex flex-col gap-1 text-table"}>
-      <div className={inline ? "flex min-w-0 items-baseline gap-2" : "flex items-baseline gap-3"} title={inline ? area : undefined}>
+      <Tip plain text={inline ? area : undefined}><div className={inline ? "flex min-w-0 items-baseline gap-2" : "flex items-baseline gap-3"}>
         <span className="shrink-0 text-muted-foreground">Expert</span>
         <span className="min-w-0 flex-1 text-pretty text-muted-foreground">
           {!inline && <>{area} · </>}
@@ -118,7 +119,7 @@ export function ExpertLine({
             </>
           )}
         </span>
-      </div>
+      </div></Tip>
       {editing && owner && (
         <form
           className={`flex flex-wrap items-center gap-2 text-meta text-muted-foreground ${inline ? "basis-full" : "pl-[52px]"}`}

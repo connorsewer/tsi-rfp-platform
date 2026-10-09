@@ -10,6 +10,7 @@ import { withGuide } from "@/lib/tour/guide";
 import { cn } from "@/lib/utils";
 import { usePalette } from "./palette-context";
 import { PlatformKeys } from "@/components/tsi/kbd-hint";
+import { Tip } from "@/components/tsi/tip";
 
 /**
  * D-089. Rail footer: who the person is, their role, and Sign out when each person signs in.
@@ -41,9 +42,8 @@ export function PersonMenu({
   };
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
+      <Tip text={"Every act you record names you"}><DropdownMenuTrigger
         aria-label={signOut ? `Signed in as ${name}. Account menu` : `${name}. Help and account menu`}
-        title="Every act you record names you"
         className={cn(
           "flex min-w-0 items-center gap-2 rounded-sm text-left hover:text-foreground focus-visible:focus-ring data-popup-open:text-foreground",
           narrow ? "justify-center" : "-ml-1 flex-1 px-1 py-0.5 hover:bg-surface-hover data-popup-open:bg-surface-hover",
@@ -51,7 +51,7 @@ export function PersonMenu({
       >
         <Avatar name={name} size="md" decorative />
         {!narrow && <span className="min-w-0 flex-1 truncate">{name}</span>}
-      </DropdownMenuTrigger>
+      </DropdownMenuTrigger></Tip>
       <DropdownMenuContent side="top" align="start" className="w-60">
         <DropdownMenuGroup>
           <DropdownMenuLabel className="flex flex-col gap-0.5">

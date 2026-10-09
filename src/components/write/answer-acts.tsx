@@ -35,6 +35,7 @@ import { Recorder } from "@/components/shell/signed-in";
 import { Morph } from "@/components/tsi/morph";
 import { DRAFTER_WORDS_LINE } from "@/lib/draft/authorship-words";
 import { FormError } from "@/components/tsi/form-error";
+import { Tip } from "@/components/tsi/tip";
 
 /** "1,240 characters of 1,000": over the limit it is an error, so it carries the icon (DESIGN.md Color). */
 function Count({ count, limit }: { count: number; limit: number | null }) {
@@ -537,37 +538,34 @@ export function ActionBar(props: ActionBarProps) {
               <p className="max-w-md text-table text-pretty text-muted-foreground @max-xl/acts:order-first @max-xl/acts:w-full @max-xl/acts:max-w-none">{DRAFTER_WORDS_LINE}</p>
             )}
             {isLatest && (
-              <Button
+              <Tip text={approved ? `Saving writes version ${nextVersion} and clears this approval.` : `Saving writes version ${nextVersion}.`}><Button
                 ref={editRef}
                 variant={canApprove && !mustEdit ? "outline" : "default"}
                 onClick={() => setMode("edit")}
                 aria-describedby={mustEdit ? "blocked-line" : undefined}
-                title={approved ? `Saving writes version ${nextVersion} and clears this approval.` : `Saving writes version ${nextVersion}.`}
               >
                 <Pencil aria-hidden />
                 Edit answer
                 <KbdHint className={HINT} onDark={!canApprove || mustEdit}>E</KbdHint>
-              </Button>
+              </Button></Tip>
             )}
             {canRestore && (
-              <Button
+              <Tip text={`Saves these words as version ${nextVersion}${props.latestApproved ? " and clears the approval on the latest" : ""}. Every version stays.`}><Button
                 onClick={restore}
                 pending={act.pending}
-                title={`Saves these words as version ${nextVersion}${props.latestApproved ? " and clears the approval on the latest" : ""}. Every version stays.`}
               >
                 {!act.pending && <History aria-hidden />}
                 Restore this version
-              </Button>
+              </Button></Tip>
             )}
             {canApprove && !mustEdit && (
-              <Button
+              <Tip text={needsChecks ? (checking ? "The checks are reading this version. It is approved when they finish." : "Runs the checks on this version, then approves it.") : undefined}><Button
                 onClick={primary}
                 pending={act.pending || (needsChecks && waitingOn === versionKey && checking)}
-                title={needsChecks ? (checking ? "The checks are reading this version. It is approved when they finish." : "Runs the checks on this version, then approves it.") : undefined}
               >
                 <Morph>{needsChecks ? "Check and approve" : overrideCount > 0 ? `Approve over ${overrideCount} ${overrideCount === 1 ? "flag" : "flags"}` : "Approve answer"}</Morph>
                 <KbdHint className={HINT} onDark>⌘↵</KbdHint>
-              </Button>
+              </Button></Tip>
             )}
           </>
         )}
@@ -998,11 +996,13 @@ export function DraftThisAnswer({
               Write it yourself
               <KbdHint>W</KbdHint>
             </Button>
-            <Button variant="ghost" onClick={draft} title={costLine ?? undefined}>
+            <Button variant="ghost" onClick={draft}>
               Draft again
             </Button>
           </div>
         )}
+        {/* Design audit B17: what Draft again spends shows before the press, never only in a tooltip (B15). */}
+        {costLine && !pending && <p className="mt-2 text-meta text-tertiary">{costLine}</p>}
         {sheet}
       </div>
     );

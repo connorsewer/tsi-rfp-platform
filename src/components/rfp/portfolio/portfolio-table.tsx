@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 import { Spinner } from "@/components/ui/spinner";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, type TableHide } from "@/components/ui/table";
 import { useZone } from "@/components/shell/zone";
+import { Tip } from "@/components/tsi/tip";
 
 export const OPTIONAL_COLUMNS = ["package", "milestones", "spend"] as const;
 export type OptionalColumn = (typeof OPTIONAL_COLUMNS)[number];
@@ -163,17 +164,17 @@ function useColumns(nowIso: string, acts: RowActs) {
               <span className="flex items-center gap-1.5">
                 <LifecyclePill state={c.getValue()} />
                 {job && (
-                  <span title={job} className="text-activity">
+                  <Tip plain text={job}><span className="text-activity">
                     <Spinner className="size-3.5" />
                     <span className="sr-only">{job}</span>
-                  </span>
+                  </span></Tip>
                 )}
               </span>
               {/* Schedule reads in neutral text: it's timing, not a governance verdict. */}
-              <span className="mt-0.5 flex items-center gap-1 text-meta text-muted-foreground" title={RISK_EXPLAIN[schedule]}>
+              <Tip plain text={RISK_EXPLAIN[schedule]}><span className="mt-0.5 flex items-center gap-1 text-meta text-muted-foreground">
                 <Icon aria-hidden className="size-3 shrink-0" />
                 {SCHEDULE_WORD[schedule]}
-              </span>
+              </span></Tip>
             </>
           );
         },
@@ -323,9 +324,9 @@ export function PortfolioList({ rows, nowIso }: { rows: PortfolioRow[]; nowIso: 
             >
               <span className="flex items-baseline gap-2">
                 <span className="min-w-0 flex-1 truncate">{r.short_name}</span>
-                <span className="shrink-0 text-meta text-muted-foreground tabular-nums" title={meta ? `${meta.label}. ${meta.explain}` : undefined}>
+                <Tip plain text={meta ? `${meta.label}. ${meta.explain}` : undefined}><span className="shrink-0 text-meta text-muted-foreground tabular-nums">
                   <span className={r.priority === 8 ? undefined : "text-foreground"}>{meta?.short}</span>
-                </span>
+                </span></Tip>
               </span>
               <span className="truncate text-meta text-muted-foreground">
                 {r.issuer_name}

@@ -16,6 +16,7 @@ import { usd } from "@/lib/format/money";
 import { MAILBOX_CHANNELS, MAILBOX_CHANNEL_LABELS } from "@/lib/intake/mailbox/channels";
 import { classifyWaiting, type MailboxActionResult } from "@/app/intake/actions";
 import { FormError } from "@/components/tsi/form-error";
+import { Tip } from "@/components/tsi/tip";
 
 
 const STATUS_WORD = { imported: "Imported", duplicate: "Already imported", failed: "Not imported" } as const;
@@ -111,10 +112,10 @@ export function MailboxActions({
             <Mail aria-hidden />
             Import emails…
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={runCheck} title={source.ready ? source.detail : `${source.detail}. It will read ${source.env.join(", ")}.`}>
+          <Tip text={source.ready ? source.detail : `${source.detail}. It will read ${source.env.join(", ")}.`}><DropdownMenuItem onClick={runCheck}>
             <Inbox aria-hidden />
             Check mailbox
-          </DropdownMenuItem>
+          </DropdownMenuItem></Tip>
           {unread > 0 && (
             <>
               <DropdownMenuSeparator />

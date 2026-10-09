@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow, TableRowHead } from "@/components/ui/table";
 import type { FactProposal } from "@/lib/facts/proposals";
+import { Tip } from "@/components/tsi/tip";
 
 type Result = { ok: boolean; message: string; admin?: true };
 
@@ -40,9 +41,9 @@ export function FactProposals({ proposals, people }: { proposals: FactProposal[]
           <TableRow>
             <TableHead className="w-[220px] @max-2xl:w-2/5">Figure</TableHead>
             <TableHead className="w-auto">What the library says</TableHead>
-            <TableHead hide="2xl" numeric className="w-[96px]" title="Library answers that state a figure of this kind">
+            <Tip plain text={"Library answers that state a figure of this kind"}><TableHead hide="2xl" numeric className="w-[96px]">
               Answers
-            </TableHead>
+            </TableHead></Tip>
             <TableHead className="w-[232px]">
               <span className="sr-only">Acts</span>
             </TableHead>
@@ -58,10 +59,10 @@ export function FactProposals({ proposals, people }: { proposals: FactProposal[]
               <TableCell top className="max-w-0">
                 <span className="flex flex-wrap gap-x-3 gap-y-0.5 tabular-nums">
                   {p.values.slice(0, 5).map((v) => (
-                    <span key={v.value} title={`${v.answers} ${v.answers === 1 ? "answer states" : "answers state"} ${v.text}`}>
+                    <Tip key={v.value} plain text={`${v.answers} ${v.answers === 1 ? "answer states" : "answers state"} ${v.text}`}><span>
                       {v.text}
                       <span className="text-meta text-muted-foreground"> ×{v.answers}</span>
-                    </span>
+                    </span></Tip>
                   ))}
                   {p.values.length > 5 && <span className="text-meta text-muted-foreground">and {p.values.length - 5} more</span>}
                 </span>
@@ -79,9 +80,9 @@ export function FactProposals({ proposals, people }: { proposals: FactProposal[]
                   <Button size="sm" variant="outline" disabled={pending} onClick={() => setAdding(p)}>
                     Add as fact
                   </Button>
-                  <Button size="sm" variant="ghost" disabled={pending} onClick={() => run(() => dismissProposalAct(p.key))} title="Not a fact TSI keeps. It won't be proposed again.">
+                  <Tip text={"Not a fact TSI keeps. It won't be proposed again."}><Button size="sm" variant="ghost" disabled={pending} onClick={() => run(() => dismissProposalAct(p.key))}>
                     Dismiss
-                  </Button>
+                  </Button></Tip>
                 </span>
               </TableCell>
             </TableRow>

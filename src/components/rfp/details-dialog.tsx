@@ -19,6 +19,7 @@ import { ACCOUNT_TYPE, COMPLEXITY, STRATEGIC_VALUE, SUBMISSION_METHOD } from "@/
 import { usdCompact } from "@/lib/format/money";
 import { writersIn } from "@/components/work/owner-form";
 import { FormError } from "@/components/tsi/form-error";
+import { Tip } from "@/components/tsi/tip";
 
 /** What a typed dollar amount reads as, for the hint under the field. Null when it doesn't read. */
 function valueHint(s: string): string | null {
@@ -118,13 +119,12 @@ export function RfpDetailsDialog({
 
   return (
     <>
-      <Button
+      <Tip text={"Edit name, issuer, dates, line, entity and deal details"}><Button
         type="button"
         size="icon-sm"
         variant="ghost"
         className="shrink-0 text-muted-foreground"
         aria-label="Edit RFP details"
-        title="Edit name, issuer, dates, line, entity and deal details"
         onClick={() => {
           setV(values);
           setError(null);
@@ -132,7 +132,7 @@ export function RfpDetailsDialog({
         }}
       >
         <Pencil aria-hidden />
-      </Button>
+      </Button></Tip>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
           <form

@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { DEFAULT_ICON, type GovFamily, type GovIcon } from "./governance-map";
+import { Tip } from "@/components/tsi/tip";
 
 const ICONS: Record<GovIcon, LucideIcon> = {
   "circle-check": CircleCheck,
@@ -59,8 +60,7 @@ export interface GovernanceChipProps {
 /** DESIGN.md "Governance chip (one component, every page)". */
 export function GovernanceChip({ family, label, icon, suggested, by, className, title }: GovernanceChipProps) {
   return (
-    <span
-      title={title}
+    <Tip plain text={title}><span
       data-family={family}
       className={cn(
         "inline-flex h-5 max-w-full items-center gap-1 rounded-xs border pr-1.5 pl-1 text-meta leading-none whitespace-nowrap",
@@ -73,6 +73,6 @@ export function GovernanceChip({ family, label, icon, suggested, by, className, 
       <span className="truncate">{label}</span>
       {suggested && <span className="font-normal text-tertiary">suggested</span>}
       {by && <span className="font-normal text-tertiary">{by}</span>}
-    </span>
+    </span></Tip>
   );
 }

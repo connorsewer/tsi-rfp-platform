@@ -34,6 +34,7 @@ import { Recorder } from "@/components/shell/signed-in";
 import { useZone } from "@/components/shell/zone";
 import { FormError } from "@/components/tsi/form-error";
 import { DatePicker } from "@/components/tsi/date-picker";
+import { Tip } from "@/components/tsi/tip";
 
 const trustWord = (t: string) => encode("trust", t).label;
 
@@ -418,7 +419,7 @@ export function LibraryUsedView({
                   Send {chosen.length} for review <KbdHint onDark>S</KbdHint>
                 </Button>
               ) : (
-                <span className="text-meta text-tertiary" title="X picks the row, Shift+X picks every row that needs review">Select entries to send</span>
+                <Tip plain text={"X picks the row, Shift+X picks every row that needs review"}><span className="text-meta text-tertiary">Select entries to send</span></Tip>
               ))}
           </div>
         </div>
@@ -489,9 +490,9 @@ export function LibraryUsedView({
                     </span>
                   )}
                   {r.losses_only && (
-                    <span className="mt-0.5 block text-meta text-attention" title="Cited by the approved answers of lost bids, and never by a win or a reuse mark. Worth a rework.">
+                    <Tip plain text={"Cited by the approved answers of lost bids, and never by a win or a reuse mark. Worth a rework."}><span className="mt-0.5 block text-meta text-attention">
                       In {r.losses_only} lost bids, no wins
-                    </span>
+                    </span></Tip>
                   )}
                   {r.review && (
                     <span className="mt-0.5 block">

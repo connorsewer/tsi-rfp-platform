@@ -10,6 +10,7 @@ import type { ReviewActionResult } from "@/app/rfps/[rfp_id]/review/actions";
 import { cn } from "@/lib/utils";
 import { askExpertLabel, citePrompt, expertPrefill, PASSAGE_ACTS, passageNote, passageOf, type PassageAct } from "@/lib/write/selection";
 import { usePlatformKeys } from "@/components/tsi/kbd-hint";
+import { Tip } from "@/components/tsi/tip";
 
 type Result = { ok: boolean; message: string };
 type Act = (formData: FormData) => Promise<ReviewActionResult>;
@@ -184,10 +185,12 @@ export function SelectionBar({
           ) : (
             <>
               {(Object.keys(PASSAGE_ACTS) as PassageAct[]).map((act) => (
-                <BarButton key={act} title={`${PASSAGE_ACTS[act].title}${cost ? ` Costs ${cost}.` : ""}`} disabled={busy} onClick={() => runRevise(act, picked)}>
+                <BarButton key={act} title={PASSAGE_ACTS[act].title} disabled={busy} onClick={() => runRevise(act, picked)}>
                   {PASSAGE_ACTS[act].label}
                 </BarButton>
               ))}
+              {/* Design audit B17: the spend shows before the press, not only in a tooltip (B15). */}
+              {cost && <span className="px-1.5 tabular-nums opacity-70">{cost}</span>}
               {ask && (
                 <BarButton title="Ask finds a source that backs these words." onClick={() => openAsk({ rfp_id: rfpId, view, selection: picked.passage, prompt: citePrompt })}>
                   Cite it
@@ -232,9 +235,9 @@ export function SelectionBar({
 
 function BarButton({ children, title, disabled, onClick }: { children: React.ReactNode; title: string; disabled?: boolean; onClick: () => void }) {
   return (
-    <button type="button" title={title} disabled={disabled} onClick={onClick} className="flex items-center rounded-sm px-2.5 py-1 hover:bg-background/15 focus-visible:focus-ring disabled:opacity-50">
+    <Tip text={title}><button type="button" disabled={disabled} onClick={onClick} className="flex items-center rounded-sm px-2.5 py-1 hover:bg-background/15 focus-visible:focus-ring disabled:opacity-50">
       {children}
-    </button>
+    </button></Tip>
   );
 }
 

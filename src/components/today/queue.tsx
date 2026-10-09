@@ -14,6 +14,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { HideWhileHeld } from "@/components/shell/undo";
 
 import { MINE, type TodayView } from "@/lib/today/queue";
+import { Tip } from "@/components/tsi/tip";
 
 export { MINE, type TodayView };
 
@@ -105,9 +106,9 @@ export function QueueItem({ act, href, selected }: { act: Act; href: string; sel
               Running
             </span>
           ) : (
-            <span className={cn(act.dueNow && "font-semibold text-foreground")} title={act.dueAt ? new Date(act.dueAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: shownZone() }) : undefined}>
+            <Tip plain text={act.dueAt ? new Date(act.dueAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: shownZone() }) : undefined}><span className={cn(act.dueNow && "font-semibold text-foreground")}>
               {act.dueText}
-            </span>
+            </span></Tip>
           )}
           {/* Verdicts only where something is wrong; a count of work is already in the title (design audit UI-02). */}
           {act.counts && (act.counts.blocked || act.counts.contradicts) ? <VerdictRollup blocked={act.counts.blocked} contradicts={act.counts.contradicts} /> : null}

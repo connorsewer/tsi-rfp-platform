@@ -17,6 +17,7 @@ import { monthDay } from "@/lib/format/date";
 import type { FactLinkCount } from "@/lib/library/fact-links";
 import { FactProposals } from "./fact-proposals";
 import { cn } from "@/lib/utils";
+import { Tip } from "@/components/tsi/tip";
 
 
 /**
@@ -143,9 +144,9 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks }: { rf
   return (
     <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
       <div className="flex shrink-0 flex-col gap-2 px-6 pt-4 pb-3">
-        <p className="text-table text-muted-foreground" title="The only place a reusable number comes from. A number that isn't here comes back amber: not wrong, not verified.">
+        <Tip plain text={"The only place a reusable number comes from. A number that isn't here comes back amber: not wrong, not verified."}><p className="text-table text-muted-foreground">
           {facts.join(" · ")}
-        </p>
+        </p></Tip>
         <div className="flex flex-wrap items-center gap-2">
           <FacetMenu name="Proof" value={p.proof} options={proofs} onChange={(v) => void setP({ proof: v, view: null })} labelFor={(k) => PROOF_WORD[k as ProofKind] ?? k} />
           <FacetMenu name="Check" value={p.check} options={checks} onChange={(v) => void setP({ check: v, view: null })} labelFor={(k) => CHECK_WORD[k as StewardState] ?? k} />
@@ -161,11 +162,10 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks }: { rf
             />
           </label>
           {rfpId && (
-          <button
+          <Tip text={"Used in this RFP (U)"}><button
             type="button"
             aria-pressed={usedHere}
             aria-keyshortcuts="U"
-            title="Used in this RFP (U)"
             onClick={() => void setP({ used: usedHere ? "all" : null, view: null })}
             className={cn(
               "inline-flex h-7 items-center gap-1.5 rounded-sm border px-2.5 text-table outline-none transition-colors duration-(--dur-1) ease-out-ui focus-visible:focus-ring",
@@ -173,13 +173,12 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks }: { rf
             )}
           >
             Used in this RFP <span className="text-muted-foreground tabular-nums">{usedCount}</span>
-          </button>
+          </button></Tip>
           )}
           {(proposals.length > 0 || proposed) && (
-          <button
+          <Tip text={"Figures the library states in three or more answers that the registry doesn't hold"}><button
             type="button"
             aria-pressed={proposed}
-            title="Figures the library states in three or more answers that the registry doesn't hold"
             onClick={() => void setP({ view: proposed ? null : "proposed" })}
             className={cn(
               "inline-flex h-7 items-center gap-1.5 rounded-sm border px-2.5 text-table outline-none transition-colors duration-(--dur-1) ease-out-ui focus-visible:focus-ring",
@@ -187,7 +186,7 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks }: { rf
             )}
           >
             Proposed from the library <span className="text-muted-foreground tabular-nums">{proposals.length}</span>
-          </button>
+          </button></Tip>
           )}
         </div>
         {asks}
@@ -211,13 +210,13 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks }: { rf
               <TableHead className="w-[180px] @max-2xl:w-32">
                 Proof
               </TableHead>
-              <TableHead hide="3xl" className="w-[200px]" title="Who keeps the fact true, and when they last said it holds">
+              <Tip plain text={"Who keeps the fact true, and when they last said it holds"}><TableHead hide="3xl" className="w-[200px]">
                 Owner
-              </TableHead>
+              </TableHead></Tip>
               {rfpId && (
-                <TableHead hide="3xl" className="w-[160px]" title="Answers on this RFP that state this fact">
+                <Tip plain text={"Answers on this RFP that state this fact"}><TableHead hide="3xl" className="w-[160px]">
                   Used in
-                </TableHead>
+                </TableHead></Tip>
               )}
           </TableRow>
         </TableHeader>
@@ -292,15 +291,13 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks }: { rf
                       {r.used.map((u) => {
                         const off = USE_WORD[u.verdict];
                         return (
-                          <Link
-                            key={u.requirement_id}
+                          <Tip key={u.requirement_id} text={USE_TITLE[u.verdict](u.label)}><Link
                             href={`/rfps/${rfpId}/drafting?requirement=${u.requirement_id}`}
-                            title={USE_TITLE[u.verdict](u.label)}
                             className={cn("rounded-xs underline underline-offset-2 outline-none focus-visible:focus-ring", u.verdict === "red" || u.verdict === "blocked" ? "text-gov-contradicts decoration-gov-contradicts/40" : u.verdict === "amber" ? "text-gov-unverified decoration-gov-unverified/40" : "text-link decoration-link/40")}
                           >
                             {u.label}
                             {off && <span className="text-meta"> {off}</span>}
-                          </Link>
+                          </Link></Tip>
                         );
                       })}
                     </span>
