@@ -92,6 +92,6 @@ export function recordGoNoGoExport(db: Db, input: { rfp_id: string; actor_id: st
     actor_id: input.actor_id,
     related_object_type: "go_no_go_summary",
     related_object_id: input.rfp_id,
-    metadata: { sequence: input.version.sequence, hash: input.version.hash, format: input.format },
+    metadata: { sequence: input.version.sequence, hash: input.version.hash, summary_version: input.version.summary.version, format: input.format },
   });
 }

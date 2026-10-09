@@ -1,0 +1,78 @@
+{
+ "key": "7105f208afc7513abf15fd916def94a3",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a05fb362a9bf9f2006ac8fd50a87887d2abd071d27765e9a3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a05fb362a9bf9f2006ac8fd50a87887d2abd071d27765e9a3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a05fb362a9bf9f2006ac8fd50a87887d2abd071d27765e9a3",
+   "delta": "Five answers are still empty. [[/rfps/⟨id:1⟩/drafting]] Press the card to draft them from the library; the estimated AI cost is $0.20. Nothing has been drafted yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a05fb362a9bf9f2006ac8fd50a87887d2abd071d27765e9a3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a05fb362a9bf9f2006ac8fd50a87887d2abd071d27765e9a3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7935,
+     "noCache": 3,
+     "cacheRead": 7766,
+     "cacheWrite": 166
+    },
+    "outputTokens": {
+     "total": 70,
+     "text": 70,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7935,
+     "input_tokens_details": {
+      "cache_write_tokens": 166,
+      "cached_tokens": 7766
+     },
+     "output_tokens": 70,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8005
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a05fb362a9bf9f2006ac8fd4fc7b887d290476aecd269baae",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

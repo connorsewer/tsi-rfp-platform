@@ -68,9 +68,13 @@ export function frontTab(before: DockState, after: DockState, active: DockTabId 
  * What ⌘\ does: closes Evidence while it is in front, brings it forward while it is behind Ask,
  * and opens the last source while it is closed. Null when there is nothing to open.
  */
-export function evidenceKey({ ev, shown, last }: { ev: string | null; shown: DockTabId | null; last: string | null }): { act: "close" } | { act: "front" } | { act: "open"; ev: string } | null {
-  if (ev) return shown === "evidence" ? { act: "close" } : { act: "front" };
-  return last ? { act: "open", ev: last } : null;
+/**
+ * ⌘\ on Evidence. Open (a source, or the empty panel): close it from the front, bring it forward from behind Ask.
+ * Closed: reopen the last source, or, with nothing cited yet, the empty panel that says how to fill it (DESIGN.md Ask › Keys).
+ */
+export function evidenceKey({ ev, open = false, shown, last }: { ev: string | null; open?: boolean; shown: DockTabId | null; last: string | null }): { act: "close" } | { act: "front" } | { act: "open"; ev: string } | { act: "open-empty" } {
+  if (ev || open) return shown === "evidence" ? { act: "close" } : { act: "front" };
+  return last ? { act: "open", ev: last } : { act: "open-empty" };
 }
 
 export function RightDock({ tabs, active, onActivate }: { tabs: DockTab[]; active: DockTabId | null; onActivate: (id: DockTabId) => void }) {

@@ -133,6 +133,7 @@ const EVENT_LABEL: Record<string, string> = {
   "account.sign_in_failed": "Sign-in refused",
   "backup.ran": "Backup ran",
   "backup.checked": "Backup checked",
+  "activity.exported": "Activity downloaded",
   "account.locked": "Sign-in locked",
   "account.password_changed": "Password changed",
   // Design audit S2-07: every event type has words, so no row reads as its type with the dots swapped out.
@@ -233,6 +234,7 @@ const FAMILY_LABEL: Record<string, string> = {
   settings: "Settings",
   account: "Sign-in",
   backup: "Backup",
+  activity: "Activity",
 };
 
 const sentence = (s: string) => {

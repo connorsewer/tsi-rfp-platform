@@ -54,7 +54,7 @@ export default async function proxy(request: NextRequest) {
 async function next(request: NextRequest, pathname: string, address: string, review: boolean) {
   const refusal =
     crossSiteRefusal(request.method, request.headers, isAgentPath(pathname) || review || pathname === CSP_REPORT_PATH, signedIn(request)) ??
-    rateRefusal(request.method, address, review) ??
+    rateRefusal(request.method, address, review, Date.now(), pathname === CSP_REPORT_PATH) ??
     sizeRefusal(request.method, pathname, request.headers, review) ?? (await formCheck(request));
   if (refusal) return refuse(refusal);
 

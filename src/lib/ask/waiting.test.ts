@@ -36,27 +36,41 @@ function setup() {
   return { db, convo, turn, card };
 }
 
+const conversationOf = (db: ReturnType<typeof openDb>, turn_id: string) => db.select({ c: S.ask_turns.conversation_id }).from(S.ask_turns).where(eq(S.ask_turns.turn_id, turn_id)).get()!.c;
+
 describe("whether Ask waits on the person", () => {
   it("doesn't, with nothing in Ask", () => {
-    expect(askWaiting(setup().db, "neil.brooks")).toBe(false);
+    expect(askWaiting(setup().db, "neil.brooks")).toBeNull();
   });
 
   it("does while a conversation's latest turn stopped with Needs you, and not once a later turn answers it", () => {
     const { db, convo, turn } = setup();
     const c = convo(neil);
     turn(neil, c, "needs_you");
-    expect(askWaiting(db, "neil.brooks")).toBe(true);
-    expect(askWaiting(db, "joanna.neal")).toBe(false);
+    expect(askWaiting(db, "neil.brooks")).toBe(c);
+    expect(askWaiting(db, "joanna.neal")).toBeNull();
     turn(neil, c, "done");
-    expect(askWaiting(db, "neil.brooks")).toBe(false);
+    expect(askWaiting(db, "neil.brooks")).toBeNull();
   });
 
   it("does while a card of theirs waits to be pressed, and not for someone else's or a decided one", () => {
     const { db, card } = setup();
-    card(joanna);
+    const theirs = card(joanna);
     card(neil, "accepted");
-    expect(askWaiting(db, "neil.brooks")).toBe(false);
-    expect(askWaiting(db, "joanna.neal")).toBe(true);
+    expect(askWaiting(db, "neil.brooks")).toBeNull();
+    expect(askWaiting(db, "joanna.neal")).toBe(conversationOf(db, theirs));
+  });
+
+  it("names the conversation whose turn started last, for the button to open (audit B1)", () => {
+    const { db, convo, turn, card } = setup();
+    const stopped = convo(neil);
+    turn(neil, stopped, "needs_you");
+    const made = card(neil);
+    db.update(S.ask_turns).set({ started_at: "2026-10-09T09:00:00.000Z" }).where(eq(S.ask_turns.conversation_id, stopped)).run();
+    db.update(S.ask_turns).set({ started_at: "2026-10-09T10:00:00.000Z" }).where(eq(S.ask_turns.turn_id, made)).run();
+    expect(askWaiting(db, "neil.brooks")).toBe(conversationOf(db, made));
+    db.update(S.ask_turns).set({ started_at: "2026-10-09T11:00:00.000Z" }).where(eq(S.ask_turns.conversation_id, stopped)).run();
+    expect(askWaiting(db, "neil.brooks")).toBe(stopped);
   });
 
   it("does while new answer words a turn proposed wait (S2b), and not for the Writer's own proposals", () => {
@@ -64,17 +78,17 @@ describe("whether Ask waits on the person", () => {
     db.insert(S.proposed_changes)
       .values({ source: "notes", batch_id: "drafting-batch-1", target_type: "response_item", target_id: "r-1", base_version: 1, base_text: "Old.", current_version: 1, proposed_text: "New.", decision: "pending", created_by: "neil.brooks" })
       .run();
-    expect(askWaiting(db, "neil.brooks")).toBe(false);
-    card(neil, "pending", null);
-    expect(askWaiting(db, "neil.brooks")).toBe(true);
+    expect(askWaiting(db, "neil.brooks")).toBeNull();
+    const made = card(neil, "pending", null);
+    expect(askWaiting(db, "neil.brooks")).toBe(conversationOf(db, made));
   });
 
   it("stops counting a card once the person asked something else in its conversation", () => {
     const { db, card, turn } = setup();
     const made = card(neil);
-    expect(askWaiting(db, "neil.brooks")).toBe(true);
-    const conversation_id = db.select({ c: S.ask_turns.conversation_id }).from(S.ask_turns).where(eq(S.ask_turns.turn_id, made)).get()!.c;
+    const conversation_id = conversationOf(db, made);
+    expect(askWaiting(db, "neil.brooks")).toBe(conversation_id);
     turn(neil, conversation_id, "done");
-    expect(askWaiting(db, "neil.brooks")).toBe(false);
+    expect(askWaiting(db, "neil.brooks")).toBeNull();
   });
 });

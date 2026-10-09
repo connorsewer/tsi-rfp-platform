@@ -9,7 +9,8 @@ import type { GateSet } from "./action-scan";
  * action that serves a definition (`serverAction("name", …)`, WO-ask step 0a) reaches the gate its definition's `who` names; its class
  * and undo kind are in the definition, and Ask's parity guard (`lib/actions/parity.test.ts`) reads them there.
  *
- * `acting` throws for a viewer; `writer`, `superAdmin` and `reader` return a `Refusal` (`lib/shell/me`).
+ * `acting` throws for a viewer; `writer`, `superAdmin`, `operator` and `reader` return a `Refusal` (`lib/shell/me`).
+ * `operator` is a super admin on OPERATOR_EMAILS, or any super admin while it is unset (G-08).
  */
 export const ACTION_GATES: Record<string, GateSet> = {
   // app/admin-actions.ts
@@ -63,7 +64,7 @@ export const ACTION_GATES: Record<string, GateSet> = {
   "app/intake/actions.ts convert": ["acting"],
   "app/intake/actions.ts createIntake": ["acting"],
   "app/intake/actions.ts importEmailFiles": ["acting"],
-  "app/intake/actions.ts review": ["acting","superAdmin"],
+  "app/intake/actions.ts review": ["acting", "operator", "superAdmin"],
   "app/intake/actions.ts routeLinkAgain": ["writer"],
   // app/onboarding-actions.ts
   "app/onboarding-actions.ts answerHowAction": [],
@@ -225,16 +226,16 @@ export const ACTION_GATES: Record<string, GateSet> = {
   "app/rfps/[rfp_id]/submission/debrief/actions.ts submitDebrief": ["acting"],
   // app/settings/actions.ts
   "app/settings/actions.ts loadDemoPackages": ["writer"],
-  "app/settings/actions.ts saveTiers": ["superAdmin"],
+  "app/settings/actions.ts saveTiers": ["operator"],
   // app/settings/agents/actions.ts
-  "app/settings/agents/actions.ts createKeyAction": ["superAdmin", "writer"],
+  "app/settings/agents/actions.ts createKeyAction": ["operator", "writer"],
   "app/settings/agents/actions.ts decideRequestAction": ["acting"],
-  "app/settings/agents/actions.ts removeHookAction": ["superAdmin"],
+  "app/settings/agents/actions.ts removeHookAction": ["operator"],
   "app/settings/agents/actions.ts revokeKeyAction": ["superAdmin", "writer"],
-  "app/settings/agents/actions.ts setHookAction": ["superAdmin"],
+  "app/settings/agents/actions.ts setHookAction": ["operator"],
   "app/settings/agents/actions.ts setRoutineAction": ["superAdmin"],
-  "app/settings/agents/actions.ts testHookAction": ["superAdmin"],
-  "app/settings/agents/actions.ts updateKeyAction": ["superAdmin"],
+  "app/settings/agents/actions.ts testHookAction": ["operator"],
+  "app/settings/agents/actions.ts updateKeyAction": ["operator"],
   // app/settings/crm/actions.ts
   "app/settings/crm/actions.ts checkCrmConnection": ["writer"],
   "app/settings/crm/actions.ts previewCrmImport": ["writer"],
@@ -242,27 +243,27 @@ export const ACTION_GATES: Record<string, GateSet> = {
   "app/settings/crm/actions.ts previewCrmWrite": ["writer"],
   "app/settings/crm/actions.ts runCrmImport": ["acting"],
   "app/settings/crm/actions.ts runCrmSync": ["acting"],
-  "app/settings/crm/actions.ts runCrmWrite": ["superAdmin"],
-  "app/settings/crm/actions.ts setCrmWriteAction": ["superAdmin"],
+  "app/settings/crm/actions.ts runCrmWrite": ["operator"],
+  "app/settings/crm/actions.ts setCrmWriteAction": ["operator"],
   // app/settings/password-actions.ts: a person's own password, any role (G-07a).
   "app/settings/password-actions.ts changePasswordAction": ["reader"],
   // app/settings/people/account-actions.ts
-  "app/settings/people/account-actions.ts inviteAction": ["superAdmin"],
-  "app/settings/people/account-actions.ts setRoleAction": ["superAdmin"],
+  "app/settings/people/account-actions.ts inviteAction": ["operator", "superAdmin"],
+  "app/settings/people/account-actions.ts setRoleAction": ["operator", "superAdmin"],
   "app/settings/people/account-actions.ts signOutEverywhereAction": ["superAdmin"],
-  "app/settings/people/account-actions.ts turnOffAction": ["superAdmin"],
+  "app/settings/people/account-actions.ts turnOffAction": ["operator", "superAdmin"],
   // app/settings/people/actions.ts
   "app/settings/people/actions.ts addPersonFile": ["superAdmin"],
   "app/settings/people/actions.ts addPersonFromPicker": ["superAdmin"],
   "app/settings/people/actions.ts createSubjectArea": ["superAdmin"],
   "app/settings/people/actions.ts removeArea": ["superAdmin"],
   "app/settings/people/actions.ts renameArea": ["superAdmin"],
-  "app/settings/people/actions.ts savePerson": ["superAdmin"],
+  "app/settings/people/actions.ts savePerson": ["operator", "superAdmin"],
   "app/settings/people/actions.ts setAreaCover": ["superAdmin"],
-  "app/settings/people/actions.ts setPersonLeft": ["superAdmin"],
+  "app/settings/people/actions.ts setPersonLeft": ["operator", "superAdmin"],
   // app/settings/system/backup-actions.ts
-  "app/settings/system/backup-actions.ts backupNowAction": ["superAdmin"],
-  "app/settings/system/backup-actions.ts checkBackupAction": ["superAdmin"],
+  "app/settings/system/backup-actions.ts backupNowAction": ["operator"],
+  "app/settings/system/backup-actions.ts checkBackupAction": ["operator"],
   // app/settings/system/cases/actions.ts
   "app/settings/system/cases/actions.ts labelCaseAction": ["writer"],
   "app/settings/system/cases/actions.ts undoCaseAction": ["writer"],

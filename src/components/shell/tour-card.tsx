@@ -11,6 +11,7 @@ import { useShellState } from "./shell-state";
 import { scrollBehavior } from "@/lib/shell/motion";
 import { useKeys } from "./keymap";
 import { cn } from "@/lib/utils";
+import { usePlatformKeys } from "@/components/tsi/kbd-hint";
 
 /** Before D-131 the browser kept whether the tour was done; the account keeps it now. Today reads the old flag once. */
 export const TOUR_SEEN_KEY = "tsi:tour-done";
@@ -99,6 +100,7 @@ export function TourCard() {
   const pathname = usePathname();
   const router = useRouter();
   const { onboarding } = useShellState();
+  const keys = usePlatformKeys();
   const tour = parseTour(params.get(TOUR_PARAM));
   const ch = tour ? chapter(tour.chapter)! : null;
   const step = tour && ch ? ch.steps[tour.step] : null;
@@ -190,7 +192,7 @@ export function TourCard() {
           isn't live, so its buttons and the task line changing don't re-read it. Empty until placed, so
           the first step is announced as it appears. */}
       <p role="status" aria-atomic className="sr-only">
-        {placed ? `${ch.title}, ${tour.step + 1} of ${ch.steps.length}. ${step.title}. ${step.body}${step.next ? ` To move on: ${step.next}.` : ""}` : ""}
+        {placed ? `${ch.title}, ${tour.step + 1} of ${ch.steps.length}. ${step.title}. ${keys(step.body)}${step.next ? ` To move on: ${step.next}.` : ""}` : ""}
       </p>
       <aside
         ref={cardRef}
@@ -211,7 +213,7 @@ export function TourCard() {
           </button>
         </div>
         <h2 key={`t${value}`} className="text-body font-semibold animate-in fade-in-0 duration-(--dur-2)">{step.title}</h2>
-        <p className="text-table text-pretty text-muted-foreground">{step.body}</p>
+        <p className="text-table text-pretty text-muted-foreground">{keys(step.body)}</p>
         {/* D-173: what moves the work on from here, in the button's own words. */}
         {step.next && (
           <p className="flex items-start gap-1.5 text-table">

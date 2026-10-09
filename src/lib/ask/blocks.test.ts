@@ -333,6 +333,9 @@ describe("what the panel draws", () => {
     }
     expect(blockOf(block({ columns: [{ key: "label", label: "No.", type: "html" as never }] }))).toBeNull();
     expect(blockOf({ ok: false, error: "x" })).toBeNull();
+    // A title or footer line longer than the server writes is not one it wrote (oversight on #406).
+    expect(blockOf(block({ title: "T".repeat(81) }))).toBeNull();
+    expect(blockOf(block({ quoted: "Quoted from the buyer's files.".padEnd(201, ".") }))).toBeNull();
   });
 
   it("stands in with its sentence for a kind this build can't draw", () => {

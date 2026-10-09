@@ -939,6 +939,13 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Not yet.** Creating CRM records and accounts for RFPs converted in Intake, and the Proposal Lead, Analyst and Reason for Pass fields (people need CRM user ids; D-140). Zoho workflows on the RFP module run on these writes as they would on a person's edit.
 - **Needs from Connor.** A refresh token with `ZohoCRM.modules.ALL`. Until then the preview reads, and Write says the token is missing a permission.
 
+## D-140 · 2026-09-25 · CRM phase 3 held back: creating records and the people fields
+- **Reconstructed.** The number was named in #249 (D-139, CRM write-back) as the home for what phase 2 left out, but no entry was written. This one is put together on 2026-10-09 from #249 and #253 and the D-136 and D-139 entries they changed.
+- **What it holds.** What write-back (D-139) does not do: creating CRM records and accounts for RFPs converted in Intake; writing the Proposal Lead, Analyst and Reason for Pass fields, which need each person's CRM user id; and the rest of D-136's phase 3 (attachments, review links, and account, contact and user ids).
+- **Why held.** #249 writes only to records that already exist and only fields the app owns, after a person's first write (rule 8 as amended that day). #253 narrowed it further: once the CRM shows a bid went out, the app writes no dates except a missing Submission Date. Creating records or naming people in the CRM went past that line and needed its own go.
+- **Since.** D-180 (8 Oct) built one part: an RFP converted from Intake gets its CRM record, account and contact from a preview a person presses, with Proposal Lead set only when the lead's email is a CRM user. Creating on route, deals and files stay here. The Analyst and Reason for Pass fields are still not written.
+- No migration.
+
 ## D-141 · 2026-09-25 · Restricted library answers can be cited, and every draft that cites one says so (CE-1)
 - **Why.** The cleaned-export review found 141 library answers that should not travel freely: 129 client references with named contacts, 12 with TSI's tax, licence, UEI or CAGE numbers, and 2 references that name a competitor. Connor (25 Sep): mark them, but drafts may still use them where the AI judges it fits, and every use is labeled in the draft.
 - **The mark.** `metadata.restricted = { reasons, by, at }` on the content item (no migration). Reasons: `client_contacts`, `registration_ids`, `competitor_reference`. `lib/library/restricted.ts` sets or lifts it and records one `content.restricted_set` event. A lifted mark is remembered (`restricted_lifted`), so a re-import doesn't mark the entry again.
@@ -1303,3 +1310,11 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Values.** The new values go in `src/config/policy.ts` at Connor's numbers, for a super admin to approve on /policy (D-090): the viewer allowance ($5), the system share (25%) and the turn pause ($0.50).
 - **Takes effect** with Ask step 0 (`docs/work-orders/WO-ask.md`). Until then, D-178's pool applies.
 - **Amended 9 Oct (G-03).** Search and ask's suggested answer is an AI read too: it is charged to the person who asks, and a viewer's $5 a week covers it alongside read-only Ask.
+
+## D-183 · 2026-10-09 · The operator keeps the platform, named on the server
+- **Why.** The enterprise readiness review (G-08) found that any super admin could change the platform itself: which models run, backups, CRM write-back, agent keys' lanes and wake addresses. Nikki runs TSI's work as a super admin. Connor keeps the platform. Those are different jobs.
+- **Who.** `OPERATOR_EMAILS` on the server, comma-separated, matched (trimmed, lowercased) against the signed-in super admin's People email. Nothing in the app or the agent surface can grant it. An address shared by two accounts names nobody. A People row without an account doesn't count, since it can't sign in. If two accounts ever do share a listed address, the fix is outside the app: correct the rows directly or change `OPERATOR_EMAILS`.
+- **Unset** means every super admin is an operator, as before. **Set with sign-in off** means nobody is.
+- **The operator's acts:** model tiers, backup now and restore test, CRM write-back and its switch, agent key lanes above read and key changes, wake addresses. They are also any change to an operator's own account, or any new row carrying an operator's address: their email, a sign-in link, their role, turning them off, marking them left, and adding someone (on People or from Intake routing) with a listed address. These acts are in `ASK_EXCLUDED`, so no Ask turn or agent key runs them. Revoking someone's key stays a super admin's, because revoking only takes power away.
+- **What others see.** Settings shows a person who isn't an operator who keeps those groups, by name from People, never by address.
+- **Later.** If TSI wants operators visible or managed in the app, the list becomes an `accounts.operator` column.

@@ -73,7 +73,10 @@ export function AppShell({ initialState, ...props }: AppShellProps) {
 }
 
 function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvidenceWidth, ask = false, topBar, children }: Omit<AppShellProps, "initialState">) {
-  const rail = { ...railProps, counts: useShellState().counts };
+  const shellState = useShellState();
+  const rail = { ...railProps, counts: shellState.counts };
+  // Audit B1: while something in Ask waits on the person, opening Ask (the button with its dot, or ⌘J) opens that conversation.
+  const waiting = shellState.askWaiting;
   const palette = usePalette();
   const setPaletteOpen = palette.setOpen;
   const paletteOpen = palette.open;
@@ -130,7 +133,13 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
     return () => window.removeEventListener("tsi:density", follow);
   }, []);
 
-  const closePanel = useCallback(() => void setEv(null), [setEv]);
+  // DESIGN.md Ask › Keys: ⌘\ opens Evidence even before anything is cited, with its empty line.
+  const [evEmpty, setEvEmpty] = useState(false);
+  const evShown = !!ev || evEmpty;
+  const closePanel = useCallback(() => {
+    setEvEmpty(false);
+    void setEv(null);
+  }, [setEv]);
   const closeAsk = useCallback(() => {
     void setAskId(null);
     void setAskv(null);
@@ -143,15 +152,17 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
     setHeld({ ev, ask: askId });
     setActiveTab(frontTab(held, { ev, ask: askId }, activeTab));
   }
-  const shown = shownTab([...(ev ? [{ id: "evidence" as const }] : []), ...(askOpen ? [{ id: "ask" as const }] : [])], activeTab);
+  const shown = shownTab([...(evShown ? [{ id: "evidence" as const }] : []), ...(askOpen ? [{ id: "ask" as const }] : [])], activeTab);
   // ⌘\: behind Ask, Evidence comes forward rather than closing.
   const evidenceToggle = useCallback(() => {
-    const key = evidenceKey({ ev, shown, last: lastEv.current });
-    if (!key) return false;
+    const key = evidenceKey({ ev, open: evEmpty, shown, last: lastEv.current });
     if (key.act === "close") closePanel();
     else if (key.act === "front") setActiveTab("evidence");
-    else void setEv(key.ev);
-  }, [ev, shown, closePanel, setEv]);
+    else if (key.act === "open-empty") {
+      setEvEmpty(true);
+      setActiveTab("evidence");
+    } else void setEv(key.ev);
+  }, [ev, evEmpty, shown, closePanel, setEv]);
   // A citation for the source Evidence already holds still brings it forward.
   const showEvidence = useCallback(
     (next: string) => {
@@ -185,7 +196,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
       {
         keys: "escape",
         run: () => {
-          if (!ev || !document.activeElement?.closest('[data-dock-tab="evidence"], aside[aria-label=Evidence]')) return false;
+          if (!evShown || !document.activeElement?.closest('[data-dock-tab="evidence"], aside[aria-label=Evidence]')) return false;
           closePanel();
         },
       },
@@ -219,7 +230,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
   );
 
   const tabs: DockTab[] = [
-    ...(ev ? [{ id: "evidence" as const, label: "Evidence", content: <EvidencePanel ev={ev} onClose={closePanel} onSelect={(next) => void setEv(next)} /> }] : []),
+    ...(evShown ? [{ id: "evidence" as const, label: "Evidence", content: <EvidencePanel ev={ev} onClose={closePanel} onSelect={(next) => void setEv(next)} /> }] : []),
     ...(askOpen ? [{ id: "ask" as const, label: "Ask", content: <AskPanel opening={opening} focusKey={focusAsk} full={full} onSize={sizeAsk} onClose={closeAsk} /> }] : []),
   ];
   const docked = tabs.length > 0;
@@ -238,11 +249,11 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
       }
       if (with_) setOpening(with_);
       else if (!askId) setOpening({ view: `${window.location.pathname}${window.location.search}` });
-      void setAskId((id) => id ?? "new");
+      void setAskId((id) => id ?? (with_ ? "new" : (waiting ?? "new")));
       setActiveTab("ask");
       setFocusAsk((n) => n + 1);
     },
-    [askId, setAskId],
+    [askId, setAskId, waiting],
   );
   // ⌘J opens Ask on this page, brings it forward when Evidence is in front, and closes it when it is in front.
   const toggleAsk = useCallback(() => {
@@ -400,7 +411,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
                 details.allowPropagation();
                 return;
               }
-              if (tab === "evidence" && ev) {
+              if (tab === "evidence" && evShown) {
                 details.cancel();
                 closePanel();
                 return;
