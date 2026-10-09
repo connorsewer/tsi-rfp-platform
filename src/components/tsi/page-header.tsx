@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { PageHint } from "@/components/shell/page-hint";
 import { cn } from "@/lib/utils";
 
 /**
@@ -18,8 +20,8 @@ export function PageFrame({ width = "wide", className, children }: { width?: Pag
 }
 
 /**
- * The page's name, one line of facts under it, its actions on the right and, when the
- * page has views, the view switcher under the title. No intro paragraph: a rule the
+ * The page's name, one line of facts under it, its actions on the right, the page hint the first
+ * time someone opens it and, when the page has views, the view switcher under the title. No intro paragraph: a rule the
  * reader needs sits beside the control it governs.
  */
 export function PageHeader({
@@ -46,6 +48,9 @@ export function PageHeader({
         </div>
         {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
       </div>
+      <Suspense fallback={null}>
+        <PageHint under />
+      </Suspense>
       {nav}
     </header>
   );

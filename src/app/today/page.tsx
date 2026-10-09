@@ -408,14 +408,19 @@ function DoneDetail({ done, actor }: { done: DoneAct; actor: string }) {
   );
 }
 
-/** Audit SH-19: with nothing selected the pane says so and offers the one useful move. */
+/** Audit SH-19: with nothing selected the pane says so and offers the one useful move (DESIGN.md Empty states). */
 function NothingOpen({ view, needs }: { view: TodayView; needs: number }) {
+  const link = "rounded-xs text-table text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring";
   return (
     <div className="flex flex-1 flex-col items-start justify-center gap-2 px-6 py-10">
-      <p className="text-table text-muted-foreground">{view === "done" ? "Acts you record today collect here, with who recorded them and why." : "Nothing to open here."}</p>
-      {view !== "needs" && needs > 0 && (
-        <Link href={todayHref("needs")} className="rounded-xs text-table text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+      <p className="text-table text-muted-foreground">{view === "done" ? "Acts you record today collect here." : needs > 0 ? "Nothing open." : "Nothing waits on you."}</p>
+      {view !== "needs" && needs > 0 ? (
+        <Link href={todayHref("needs")} className={link}>
           {needs === 1 ? "1 act needs you" : `${needs} acts need you`}
+        </Link>
+      ) : (
+        <Link href="/rfps" className={link}>
+          Open RFPs
         </Link>
       )}
     </div>
@@ -427,9 +432,10 @@ function Empty({ view, nextDue }: { view: TodayView; nextDue: string | null }) {
   return (
     <div className="px-4 py-8 text-table">
       <p className="text-foreground">{text}</p>
-      {view === "needs" && (
+      {/* DESIGN.md Empty states: every view's empty line ends in the one act. */}
+      {(
         <p className="mt-1 text-muted-foreground">
-          {nextDue ? `Next due across RFPs: ${weekdayMonthDay(nextDue)}. ` : "No RFP has a date coming up. "}
+          {view === "needs" ? (nextDue ? `Next due across RFPs: ${weekdayMonthDay(nextDue)}. ` : "No RFP has a date coming up. ") : null}
           <Link href="/rfps" className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
             Open RFPs
           </Link>

@@ -387,13 +387,9 @@ export function BuyerQaView({
 
   return (
     <div className="flex max-w-split flex-col gap-8">
-      <p className="text-table text-pretty text-muted-foreground">
-        {deadline
-          ? deadline.passed
-            ? `The questions deadline passed on ${deadline.text}.`
-            : `Questions to the buyer are due ${deadline.text}.`
-          : "The RFP states no questions deadline."}{" "}
-        Nothing sends from here: send them the way the RFP asks and mark them sent.
+      {/* DESIGN.md Page frame: one line of facts; how sending works is the page hint. */}
+      <p className="text-table text-muted-foreground tabular-nums">
+        {deadline ? (deadline.passed ? `Questions deadline passed ${deadline.text}` : `Questions due ${deadline.text}`) : "No questions deadline"}
       </p>
 
       {fromAddenda.length > 0 && (

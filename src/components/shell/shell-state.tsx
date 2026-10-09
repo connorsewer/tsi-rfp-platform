@@ -80,3 +80,8 @@ export function useShellState(): ShellState {
   if (!s) throw new Error("useShellState outside ShellStateProvider");
   return s;
 }
+
+/** For a part that also renders outside the shell (a page header in a test): null there. */
+export function useOptionalShellState(): ShellState | null {
+  return useContext(Ctx);
+}

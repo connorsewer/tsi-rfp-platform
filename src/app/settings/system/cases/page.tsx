@@ -1,3 +1,4 @@
+import { TextLink } from "@/components/tsi/text-link";
 import Link from "next/link";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { Meter } from "@/components/tsi/meter";
@@ -30,13 +31,13 @@ export default async function LabelCasesPage() {
   return (
     <PageFrame width="split">
       <PageHeader
-        title="System"
+        title="Label reads"
         meta={
           <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
             <Link href="/settings/system#check-accuracy" className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
               System › Check accuracy
             </Link>
-            {progress.total > 0 && <Meter value={done} max={progress.total} label="Reads labelled" valueText={`${done} of ${progress.total} done`} barClassName="w-24" />}
+            {progress.total > 0 && <Meter value={done} max={progress.total} label="Reads labeled" valueText={`${done} of ${progress.total} done`} barClassName="w-24" />}
           </span>
         }
       />
@@ -44,8 +45,9 @@ export default async function LabelCasesPage() {
         <LabelCase key={item.case_id} item={{ id: item.case_id, question: item.question, state: item.state }} line={actWords(item.line)} canUndo={!!lastLabeledCase(db)} label={labelCaseAction} undo={undoCaseAction} />
       ) : (
         <EmptyState
-          title={progress.total ? "Every read is labelled" : "No reads to label yet"}
-          body={progress.total ? "New reads are sampled as the app works. The lines show in System › Check accuracy." : "Reads are sampled as the app uses Jev. Come back once it has read some RFPs or library entries."}
+          variant="panel"
+          title={progress.total ? "Every read is labeled. New ones are sampled as the app works." : "No reads to label yet. They're sampled as the app reads RFPs and library entries."}
+          action={<TextLink href="/settings/system#check-accuracy">Open Check accuracy</TextLink>}
         />
       )}
     </PageFrame>

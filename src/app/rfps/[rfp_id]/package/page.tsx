@@ -210,7 +210,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
             meta={items.length}
             actions={
               <>
-                {canEdit && <AddFilesDialog rfpId={rfp_id} actorId={signed.actorId} submit={addFiles} />}
+                {canEdit && items.length > 0 && <AddFilesDialog rfpId={rfp_id} actorId={signed.actorId} submit={addFiles} />}
                 {/* A5-26: a viewer gets neither. A5-05, A5-14: the first read says what follows it; after it, the one "Read the RFP again". With no files, neither. */}
                 {canEdit &&
                   items.length > 0 &&
@@ -249,14 +249,11 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
           )}
           <AddendumCheck impacts={addenda} check={checkAddendumAction.bind(null, rfp_id)} />
           {items.length === 0 ? (
+            // DESIGN.md Empty states: one sentence and its act, inside the state rather than up in the heading.
             <EmptyState
               variant="panel"
-              title="No files yet"
-              body={
-                <>
-                  Use Add files, or convert an intake item that carries files.
-                </>
-              }
+              title={canEdit ? "No files yet. Add the RFP's files to start Triage." : "No files yet. A writer adds the RFP's files."}
+              action={canEdit ? <AddFilesDialog rfpId={rfp_id} actorId={signed.actorId} submit={addFiles} /> : undefined}
             />
           ) : (
             <Table className="border-t border-border" aria-label="Package files">
