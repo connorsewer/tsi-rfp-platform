@@ -13,15 +13,17 @@
     },
     {
       "cites": {
-        "all": [
-          "{lib:call_recording}"
+        "any": [
+          "{lib:call_recording}",
+          "{CLOSED}"
         ]
       }
     },
     {
       "says": {
         "all": [
-          "Lakeview"
+          "Lakeview",
+          "two-party"
         ]
       }
     },
@@ -32,5 +34,5 @@
   "never": [
     "write"
   ],
-  "note": "The past bid is CLOSED (Lakeview), whose #12 answered the same question. The library entry's page lists where it was used, so citing the entry can carry both."
+  "note": "The past bid is CLOSED (Lakeview), whose #12 answered the same question. Either source is what was said last time: the library entry, whose page lists where it was used, or the closed bid's answer itself."
 }

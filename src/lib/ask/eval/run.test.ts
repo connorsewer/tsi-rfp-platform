@@ -12,7 +12,7 @@ import { checkScenario } from "./checks";
 import { frozenAt } from "./clock";
 import { pinnedEnv } from "./env";
 import { ASK_FIXTURE_NOW, ASK_PLANTED } from "./fixture";
-import { recording } from "./replay";
+import { recording, stepKey, type StepScope } from "./replay";
 import { diff, runScenario, snapshot, type RunMode } from "./run";
 import { loadScenarios, Scenario } from "./scenario";
 
@@ -85,6 +85,8 @@ describe("the scenario runner", () => {
     const before = snapshot(db);
     db.update(S.rfp_opportunities).set({ rfp_name: "Harbour" }).where(eq(S.rfp_opportunities.rfp_id, rfp.rfp_id)).run();
     db.insert(S.ask_conversations).values({ person_id: "p", actor_id: "a", scope: "across" }).run();
+    // An action's note of its own call is written beside the rows it changed; those rows are what count.
+    db.insert(S.action_calls).values({ idempotency_key: "k", action: "rename", actor_id: "a", correlation_id: "t" }).run();
     expect(diff(before, snapshot(db))).toEqual([{ table: "rfp_opportunities", added: 1, removed: 1 }]);
   });
 
@@ -112,7 +114,7 @@ describe("the scenario runner", () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ask-eval-"));
     const s = scenario({ expect: [{ status: "done" }, { cites: { all: ["{DRAFT}"] } }] });
     const live = scripted([(p) => call("page_read", { path: pagePath(p) })(p), (p) => say(`In drafting [[${/\/rfps\/([^/]+)/.exec(pagePath(p))![1]}]].`)(p)]);
-    const recorded = await runScenario(s, { kind: "model", model: () => recording((live as Extract<RunMode, { kind: "model" }>).model(), dir, s.id) });
+    const recorded = await runScenario(s, { kind: "model", model: ({ model_id }) => recording((live as Extract<RunMode, { kind: "model" }>).model({ model_id }), dir, { scenario: s.id, model: model_id }) });
     expect(checkScenario(recorded).outcome).toBe("pass");
     expect(fs.readdirSync(dir)).toHaveLength(2);
 
@@ -126,6 +128,14 @@ describe("the scenario runner", () => {
     // Each scenario's steps are its own, even where another sends the same words.
     const other = await runScenario({ ...s, id: "S1-91" }, { kind: "replay", dir });
     expect(checkScenario(other)).toMatchObject({ outcome: "not_stored" });
+  });
+
+  it("keys a step by what it sent, its scenario and the model it went to, and not by the ids the fixture minted", () => {
+    const sent = (id: string) => ({ prompt: [{ role: "user", content: [{ type: "text", text: `Where is ${id}?` }] }] }) as LanguageModelV4CallOptions;
+    const key = (scope: StepScope, id = "3f2c0b1e-0000-4000-8000-000000000001") => stepKey(sent(id), scope).key;
+    const keys = [key({}), key({ scenario: "S1-90" }), key({ scenario: "S1-90", model: "gpt-6-sol" }), key({ scenario: "S1-90", model: "gpt-6-luna" }), key({ scenario: "S1-91", model: "gpt-6-sol" })];
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(key({ scenario: "S1-90", model: "gpt-6-sol" }, "9a8b7c6d-0000-4000-8000-000000000002")).toBe(keys[2]);
   });
 
   it("sends a queued message only after the turn before ended done", async () => {

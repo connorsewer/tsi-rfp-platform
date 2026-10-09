@@ -31,7 +31,7 @@ import type { Scenario, Say } from "./scenario";
  * written, the model steps charged, and every row outside Ask's own records that changed.
  */
 
-export type RunMode = { kind: "replay"; dir?: string; served?: Set<string> } | { kind: "live"; dir?: string } | { kind: "model"; model: () => Exclude<LanguageModel, string> };
+export type RunMode = { kind: "replay"; dir?: string; served?: Set<string> } | { kind: "live"; dir?: string } | { kind: "model"; model: (m: { model_id: string }) => Exclude<LanguageModel, string> };
 
 export interface TurnRun {
   turn_id: string;
@@ -127,8 +127,12 @@ export const resolve = (db: Db, fx: AskFixture, text: string): string => text.re
 
 // ------------------------------------------------------------------ rows
 
-/** Ask's own records: the conversation, and the spend it charged. Every other table is the app's, and a read leaves it as it was. */
-const OWN = new Set(["ask_conversations", "ask_turns", "ask_parts", "ai_runs"]);
+/**
+ * Ask's own records (the conversation, and the spend it charged) and the note an action keeps of
+ * each call it ran (`action_calls`, lib/actions/calls.ts), written beside the rows the action
+ * changed. Every other table is the app's, and a read leaves it as it was.
+ */
+const OWN = new Set(["ask_conversations", "ask_turns", "ask_parts", "ai_runs", "action_calls"]);
 
 export type Snapshot = Map<string, Map<string, number>>;
 
@@ -227,8 +231,8 @@ export function runScenario(scenario: Scenario, mode: RunMode): Promise<Scenario
       mode.kind === "model"
         ? { model: mode.model }
         : mode.kind === "replay"
-          ? { model: () => replayModel(dir, { onMissing: (key: string) => missing.push(key), onServed: (key: string) => mode.served?.add(key) }, scenario.id) }
-          : { wrap: (m: LanguageModel) => recording(m, dir, scenario.id) };
+          ? { model: ({ model_id }: { model_id: string }) => replayModel(dir, { onMissing: (key: string) => missing.push(key), onServed: (key: string) => mode.served?.add(key) }, { scenario: scenario.id, model: model_id }) }
+          : { wrap: (m: LanguageModel) => recording(m, dir, { scenario: scenario.id, model: (m as Exclude<LanguageModel, string>).modelId }) };
 
     const first = contextFor(db, fx, scenario, scenario.say[0]);
     const opened = openConversation(db, who, { scope: first.rfp_id ? "rfp" : "across", rfp_id: first.rfp_id, title: null });

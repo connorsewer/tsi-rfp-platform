@@ -6,7 +6,11 @@
  * on another. The runner clears the app's variables for the scenario and sets the few it needs.
  */
 
-/** What the process itself runs on: paths, the proxy and its certificates, the test runner. Never the app's settings. */
+/**
+ * What the process itself runs on: paths, the proxy and its certificates, the test runner. Never the
+ * app's settings, and never a provider's address (`OPENAI_BASE_URL`, which the OpenAI SDK reads): a
+ * live run goes to OpenAI itself, so a stored step is OpenAI's answer and not a gateway's.
+ */
 const RUNTIME = /^(PATH|HOME|USER|SHELL|LANG|LC_\w+|TERM|PWD|TMPDIR|TMP|TEMP|SystemRoot|NODE_(OPTIONS|EXTRA_CA_CERTS|USE_ENV_PROXY|PATH)|VITEST\w*|(HTTPS?|NO|ALL)_PROXY|(https?|no|all)_proxy|SSL_CERT_\w+)$/;
 
 /**
