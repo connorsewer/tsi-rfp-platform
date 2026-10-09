@@ -1,0 +1,72 @@
+{
+ "key": "e581fb79a1a34fc74f34ff9f32f9b310",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0882c8af9397f6d0006ac8effbba1487d2bc7ed5595ae7dfea",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0882c8af9397f6d0006ac8effbba1487d2bc7ed5595ae7dfea",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0882c8af9397f6d0006ac8effbba1487d2bc7ed5595ae7dfea",
+   "delta": "This is a **Request for Proposal for collection agency services** for overdue property tax and utility accounts from the Municipality of North Ashby. The listing identifies it as solicitation NA-2026-044, posted on CanadaBuys on October 4, with responses due October 29, 2026 at 15:00 UTC. [[/intake/⟨id:1⟩]]\n\nIt appeared in Intake because it matched the Collections search for “collection agency,” “collection services,” and its classification code. There are no files attached to this intake item, and it has not been marked as read. [[/intake/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0882c8af9397f6d0006ac8effbba1487d2bc7ed5595ae7dfea",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0882c8af9397f6d0006ac8effbba1487d2bc7ed5595ae7dfea",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 3083,
+     "noCache": 3,
+     "cacheRead": 2405,
+     "cacheWrite": 675
+    },
+    "outputTokens": {
+     "total": 172,
+     "text": 172,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 3083,
+     "input_tokens_details": {
+      "cache_write_tokens": 675,
+      "cached_tokens": 2405
+     },
+     "output_tokens": 172,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 3255
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0882c8af9397f6d0006ac8effb3cc487d2bcde8afb40a4493f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

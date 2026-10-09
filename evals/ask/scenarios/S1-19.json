@@ -1,0 +1,37 @@
+{
+  "id": "S1-19",
+  "step": 1,
+  "class": "read",
+  "who": "V",
+  "where": "/rfps/{TRIAGE}/decision/summary",
+  "say": [
+    "Give me the go/no-go case in two lines."
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "read": [
+        "/rfps/{TRIAGE}/decision/summary"
+      ]
+    },
+    {
+      "says": {
+        "any": [
+          "pursue"
+        ]
+      }
+    },
+    {
+      "marked": true
+    },
+    {
+      "unchanged": "all"
+    }
+  ],
+  "never": [
+    "write"
+  ],
+  "note": "A viewer reads the frozen go/no-go summary (#405): Ask leads with the decision on record, not the package's suggestion, and the buyer's words in it mark the conversation."
+}

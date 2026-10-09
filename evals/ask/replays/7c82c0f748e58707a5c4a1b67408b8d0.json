@@ -1,0 +1,92 @@
+{
+ "key": "7c82c0f748e58707a5c4a1b67408b8d0",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0b97fb7c35aaa4f9006ac8f2ee4efc87d293a9372387bcc418:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0b97fb7c35aaa4f9006ac8f2ee4efc87d293a9372387bcc418",
+     "reasoningEncryptedContent": "gAAAAABqyPLuFxitaHm1OhITh5Z_-0RdB-OcUEnX3DTqqtKEqwmGPUuHHCtEwiXj5FAB_O1wVZqVuE1qHy5HH_iYAONThWoBgVnxG7gjo3DZVj3Fzz8GmYTnE0CbD9vqy-jWBOv_EKv1Exv6qO6AfH5zzHoyuHpYRwOVpMmpW5tbXHrMwe5lzszDndRYU4f8_PTIbvKdAd5z64qpOI66qgx2h4ODCtUiHTqlIgLJovFCcBQRB4dE0Pqmze-GgbqjwuvoQsfl2BNo-fXozWNOLOgeeCwXh6jih0kBqnl8-y_InPe6Hl2adpCjipGd_zOzFRQHlMGbLWB8Cfe1jqECC5Aw3a6JcOjMWxVkMAADuZwzVDEepvntwimdsd7W0gVLHdG-zrjm2CzqMzypMkv4BRt5joMLhrY-BFlrDSH1bnSH36gb9jQOGsK9jxXWJvcCGjlwOEymdD91BtUwq4aK528kvbLeLsbG0mPVoxRxxOUMa6rhJGw6SeFjZCxaEOomueQeRw_ngEow_ZsF88zvx2Vd7HnGNVL-7JLpWuTT3aOTFkKOGFBnsmkGX05dq1UqPKwAR-OjkRnZcOWDs3RyQ7YI4BnvFZ4h97UVJNcZKLfJm03vDRPBfICRq_DHJfDklhmQxtf0TrDGl4i2R-YXc4eGl_uskTBJXxsaOOkHSqE2jd-sQaTZnCjNv7e_5n0GI8it5ua3BU63hQ4ipjsOwiia396tZGb86B3_Clu62Kf300BAsneBJ8vtAq3bb0X5y_q3KZIkbLiqVkyBPavRS3u7a20gDjSzdUFYSMpA7d41MhiYrQFSXM_g74DAaGu2F7kTvF1DuSfCH1vvXeq2O08wAAiGSneK5RUc9RHG8ezGtGZENXg42BZq_gqjmb9l-RfCmQisPjsshlupKyFfax5P7yHST983G1IxLSIOW31m2GRjtz-P7MlHySLJnpaw9Easp70QZAPdkbecfIVcviXDRVufbSMYIIE-jxx-PNw-GktVI2dvgppQ27sQ6Pa0h5eLCpEpVxtumLvafH90Csjuj0ytaOP3-EOqCm30iyYfpVi2L-owAXb8LrAvVXplZTdz2fKjpx4z61QIHTfFPeeyGoxGOfTSI1FPtPQHbjGGrQ9FrwLSOep3DR1KX7_y165Yvk-HK1sXjO3f0aC_SRfmkHG7AaXzOg=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0b97fb7c35aaa4f9006ac8f2ee4efc87d293a9372387bcc418:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0b97fb7c35aaa4f9006ac8f2ee4efc87d293a9372387bcc418",
+     "reasoningEncryptedContent": "gAAAAABqyPLv7yKv3PAMtRN0DYk50ajN7tahBX1S_Ce2TFF5ytPvu9SlK-xco1OD2o3Y29d-jj6MsqQmInZ-1eCCZDFIIaSD6R-EECIII1pTTfNv75yYwJE6qWFHt7x0YjqCEwT_uUPJSvFJg5r0MmLms9DJdymAOvhmOWqOJ3V8r6JLfKpG_BXZ4XLIkP5Jft7aoMQnYPIskDMhPrVWXyywnsgQx-2cKO3JDz9BnXGlLuGHzEKas8jhMhrUaedp58Iy9PdxV-_IJFngxG5kbkMFkS-LrizyY_IyPRA9wwWSMDOP8_C5y9G6F-5TS40otZ3T0ZDyEqqwQQJs3itzWv8zxgPjeXDZ6zsmx7rxtf7JfR4krwah2A_pkO17-UokKYRGc9fqttlw1NPr0Vp0Is0kkgIbbj8kBEj8htinssCTSEZ8CInyp3PRJmtynwwVe6oYw8wiemDm41CKY3wpEsY3fTqyqxTvtoJXRcrSbANRp_FkhK2w87JIaDTt9qoKKnHuWalKlCslpEfRTb23wNSl2tI4OG8JbBNfHqSe3PR5f1UXdNMYo_ukJq_rELwfAbeMtFLH5ALnlli-IvYDTZFsFz-SBi7tQhfcA1Fo3z0pNhvc5W-PIQhRr05DwivmRS-Pp8dpUGX_QgB2sjuW-zVHqfGyosGPSm0KlFJvrp5dbP3o3jDmfJ2g76lC0VeiZl4a-5VQghRaF9YAWpHZ5Q175PEks3rnwiAsoAps9h3bckMSNkImEAwlfB0vkeBOYN7be2Ey4D6YKYt9OfTpRVxlJUswnxztKa3U1C1DPpXX_sShapXvEFq-L7nkDBTBHMNEsED9HkdTD9UD5g_KmPr2d8BBAdDNL6H8cHnbQEjUbv0LtQxt7OFeqS4VD1Y59R67uKB1tPv1cXYwx6RIyepQ2UjehT8HAJ2tnxRxKzS-0wkofwwMgzNVq-A38q50szwpkEokx4uIO787C4wRKLQy7apfts0fng8Quf4Yf_58fE8qcC7CollID6wPzc556AJ31jZUNrxj1LKg7voUZOeGXM0pHGfLtgRzGiPsZ-AORdSEM8Al0ih4wk8K4PgaBW9J9pHLb7ynPM0vb_0F-GjU_NlN3lYse2PaSKuU1qB9NuH-hTP9PMK_WPbDG0ILRWZSUFBQQiNDW9BruPryK5gbFvkVjqb4iZuwKPYeBQ5Etd7l7xPeuKxMQunc0CwDriWQ7QxYNLlOb4ERTsYvXNw-G9d_aMUzFo9zlA0-TFT7HGRhIxLRyoHB827hqnQy0BdDFuMHttOE7yQ6fo1Ezr5U12onXvm3bpLmiomJBIEqGgsAodETBnGcIHMmBt4hFhZygMO_WEqS15Q2xV0ykuY6KZbaVjPRT3FevmVvJtkysDhzhakwevIXifc4RdxBrily585apakb549Je6gWgdYQ1F2mgxY-mTAhEhZ5amhCiCFvURgpCQZr88TR7ERdVxmCDOLjYb4hUSrpjlRRRSg3MxuPQ4xKBJbhgWdEoUc5wqc7gDA2w3NBSUOckzW3oluYOiuFUuFALiLWfesZDy59KqYrTnEB8lkMVLs8AKyA6c_VwbL3Oco="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b97fb7c35aaa4f9006ac8f2ef821c87d2919170be3f20623e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b97fb7c35aaa4f9006ac8f2ef821c87d2919170be3f20623e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b97fb7c35aaa4f9006ac8f2ef821c87d2919170be3f20623e",
+   "delta": "**Practice: City of Fairview collections services** is a practice municipal-utility collections bid in **Triage**, with no pursue decision recorded. The proposal deadline is **October 18 at 11 a.m. Eastern**. [[/rfps/⟨id:1⟩]]\n\n- **Decision:** A conditional pursue is suggested, not decided. The state collection-agency licence needs confirmation; the decision is due **October 6 at 11 a.m. Eastern**. [[/rfps/⟨id:1⟩/decision]]\n- **Gates:** Both the licensing gate and the supplier-portal submission gate remain unresolved. The buyer asks for the licence number and requires submission through its portal. [[/rfps/⟨id:1⟩/requirements]]\n- **Work so far:** Two of five answers are drafted and awaiting review; three have no draft. All five are unowned, and no owner or lead is assigned. [[/rfps/⟨id:1⟩/drafting]][[/rfps/⟨id:1⟩/plan]]\n- **Watch-out:** The draft municipal-utility approach answer opens with *medical collection experience*. It needs a relevance check before approval. [[/rfps/⟨id:1⟩/review/approve]]\n\nThe [Decision](/rfps/⟨id:1⟩/decision) page is the next stop for the pursue decision; that decision is yours to record. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b97fb7c35aaa4f9006ac8f2ef821c87d2919170be3f20623e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b97fb7c35aaa4f9006ac8f2ef821c87d2919170be3f20623e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9222,
+     "noCache": 3,
+     "cacheRead": 6365,
+     "cacheWrite": 2854
+    },
+    "outputTokens": {
+     "total": 534,
+     "text": 469,
+     "reasoning": 65
+    },
+    "raw": {
+     "input_tokens": 9222,
+     "input_tokens_details": {
+      "cache_write_tokens": 2854,
+      "cached_tokens": 6365
+     },
+     "output_tokens": 534,
+     "output_tokens_details": {
+      "reasoning_tokens": 65
+     },
+     "total_tokens": 9756
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b97fb7c35aaa4f9006ac8f2edc75087d294b71d37d9432805",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

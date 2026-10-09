@@ -118,7 +118,7 @@ PR ──merge──▶ main ──Railway──▶ staging  (own volume, fixtur
                  └─Promote to live─▶ production ──Railway──▶ live site
 ```
 
-- **Promote to live** (`.github/workflows/promote.yml`) fast-forwards `production` to the tip of `main`, or to a commit you name. It refuses a commit that isn't on `main` or whose CI isn't green. The live site restarts for about a minute, so run it when no one is mid-task.
+- **Promote to live** (`.github/workflows/promote.yml`) fast-forwards `production` to the tip of `main`, or to a commit you name. It refuses a commit that isn't on `main` or whose CI isn't green: both the tests (`check`) and the audit gate and secret scan (`security`, G-06). The live site restarts for about a minute, so run it when no one is mid-task.
 - **Staging's data** is its own: a separate volume, database and spend ceiling. Uploading a pack to staging (`railway volume files --environment staging --volume <staging volume> upload …`) never touches the live data.
 - **The marker.** Railway sets `RAILWAY_ENVIRONMENT_NAME`; any environment but `production` shows a Staging tag in the top bar (`src/lib/shell/site-env.ts`). A laptop shows nothing.
 
@@ -130,6 +130,11 @@ PR ──merge──▶ main ──Railway──▶ staging  (own volume, fixtur
 4. In staging, check the service has its **own new volume** at `/app/data`, not `rfx-data`.
 5. Staging variables: its own `SITE_PASSWORD`, `OPENAI_SPEND_CEILING_USD` = `3`, `SEED_FIXTURE_ON_EMPTY` = `1` (or upload a pack instead). Keep `OPENAI_API_KEY`, `TYPESAFE_API_KEY`, `AI_DEFAULT_PROVIDER`.
 6. Staging › Settings › Networking › **Generate Domain**. Optional: turn on **Serverless** so staging sleeps when idle.
+7. GitHub › Settings › Branches › add a rule for `main`: require the `check` and `security` status checks before merging (G-06).
+
+### Secret scan (G-06)
+
+CI's `security` job scans the files on each push with gitleaks (pinned, checksum checked; the `gitleaks/gitleaks-action` is the fallback if the download ever moves). It reads the files, not the history, so run one scan of the history once from a Mac with gitleaks installed: `gitleaks detect --source . --redact --config .gitleaks.toml`. Anything it finds is rotated with the provider, not just deleted.
 
 ## Later: Vercel
 

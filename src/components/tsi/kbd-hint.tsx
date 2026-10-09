@@ -19,6 +19,17 @@ export function forPlatform(keys: string, apple: boolean): string {
   return keys.replace(/⌘⇧/g, "Ctrl+Shift+").replace(/⌘/g, "Ctrl+").replace(/⇧/g, "Shift+").replace(/⌥/g, "Alt+").replace(/\+↵/g, "+Enter");
 }
 
+/** Keys inside a sentence or a tooltip ("Press ⌘K on any page"), named as this computer names them. */
+export function usePlatformKeys(): (text: string) => string {
+  const apple = useModKeys();
+  return (text) => forPlatform(text, apple);
+}
+
+/** Text that names keys, as plain text: the server renders the Mac glyphs, Windows reads Ctrl. */
+export function PlatformKeys({ children }: { children: string }) {
+  return <>{usePlatformKeys()(children)}</>;
+}
+
 /**
  * A shortcut hint on a button or in a footer, hidden from screen readers so it stays out of the
  * button's name (audit IX-12); pass `announce` where the keys are the content, as in the shortcuts list. Pass the keys as a Mac user reads them ("⌘↵", "J").

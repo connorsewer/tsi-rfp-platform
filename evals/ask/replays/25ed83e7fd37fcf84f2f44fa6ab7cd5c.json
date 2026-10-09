@@ -1,0 +1,92 @@
+{
+ "key": "25ed83e7fd37fcf84f2f44fa6ab7cd5c",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_05f12047b25bb943006ac8f196ed3087d2971c2f014f02cd52:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_05f12047b25bb943006ac8f196ed3087d2971c2f014f02cd52",
+     "reasoningEncryptedContent": "gAAAAABqyPGWvgtFqYnQl6vUwU636EZXf5Fy-UWdBxJxotuXgNNdplCTAvCPl8rRFaIut7Flr0P0ImjFF8j3i9nJAXQMtfMabzWAeAuF_uy_JSeAAAJ9MSSuUFas0f5J7cFuT-PZyvBA3nsnG9Bwx9ayzjWTuiAALwSjM9O6jrjfkFBqr5HdE9CXRN_aOJyUJrykmTXtBg4reoVvZiyr1pIfcpUJwkiLcvHwpwX4B-tIxz_HX4U_jXSGSYBMP0nNiTIDLgBvAlm663EOibp8VO7W4jFUFSA57F4L7w2T5URFnWdG8eVa3CVu3ZwkwpssNzw3d4hDQ652Skgw-SOn3IgpugvxgE2CttDc7gEP50RBwuxQLINS91Mq5Qfcd4_gJPzwR8tMmqXCiUR_OQKhvQ4FgiomoAwM6fL1gUV4AE1lNq922haQaJ02uA23k-p87qnlN8FUJ0GUUYur4PuoF-JoTsRDnWPWaom0gE2qr8m_kgG2SFEOs89w0zsUWvGyMTnwCVERZeryTqylFAr9fhkfFl-Qu03IrEB000PKLYsTLPSd_HuGe2Z7YR4tTigA_qgEbv0L5ZyXJrRNnlr-76m-NhBS9t4SK6AGdqbHA1YnYsZNWwBtOuCg3Qj61PtD01TY8em1lb9yshA3YQc5mBLhqBUPUAYFQF7fX-uEYL1ZKjwmGmBXEuT8-re8WjTRi0SvB4F1NaWHlz7xMhTfQVopJgyMirxLLo4zBFO8DX6FqDWPlBNAt-NjfqOP8fW1BOxGCDNrPSXkhGiUnrA-trPnyqz3qYfHHw95RbSkkoE9se-5HCNrC1x9V5BztIx6aPZ8i1dVmVinYDteYKJ784X7Jes-Bgon_--B0BwsbXULGbETbwQNSaJwUKmLV1Ko-S1XHR27dhvTnQfnFQY8cjYIdIp2ppkKBOlLrEAYPha9TeXsvrTI66bmhLJeGlrrH040f77HHR2v8W_jIQ2h023UDBiVzgmKrxImzovjXvzJEnl8OxQnwtj3rW_Hm-7Cqt2ULYGGxrAFpx6mSVQOg6s90zPmJtOC_QFXsPdKt7fceiI9DYigbLHpm307zFZSPh9VsuXgdp8Dt8UH4sOky9hKHGE196pF69NVFU0RaoiZscQJJi9uKRSQO6L9PMGcynvJe9IeQEKEc_dnURUmf99GkcrJZW7iiA=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_05f12047b25bb943006ac8f196ed3087d2971c2f014f02cd52:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_05f12047b25bb943006ac8f196ed3087d2971c2f014f02cd52",
+     "reasoningEncryptedContent": "gAAAAABqyPGXUclFbGBppFq3_UcTw894JU6GqDfbaQszVQce9YRvggNJFUPQ-L4KsCsOQZI7VMsiAW2m1rq_wUoih_QbrYlSzApWFyJ2EiY5fZGUNt1udd8Ahy9Q3vm-hdFwylsPQV9_AsSr_3Zj7Eo8wRAWxxdz_3Po4SeeTgXiVuWLCYMWMMazYPgBeDMpkobzOOIMUyB5YZB5R8Ste36NemxQ2W3KOLPhdkM2ZJL3-jugOeEMKpz4FVFOq5Sqmyhym1aV6J39xprz0t0ULJuaGW297A0GzNAH3FH77t7L5bXQjK3rTMfJP3Lxe2w5SvQlB8rndhazVKU8QRFTXvfZOzY7ITVobcn6GFfXyZaV_65MhX444uYWmqH5fzqzhCPQ41fxO5a5FyfS5Nqpsjah-LF7G9MFkkrJk-RG-a__KZLVC8n3g0GA1UapySJnbN7OThOKCD82YiGbOeYcNaygQqwJ5fE1KN9hZerdC8Gr3mYIdrozjUHt8MrpXUc_LFR-H6KuhB-alAe97sXkRMutrQC0hfrXrlwOdGUx--FK5v86Nm9mmvvUOJrep6DADkVXw2KOm9vBbkLx8tJgQrtI1R-500DzxPkkiHH_MZIy7EIhUVd6tnV5mB3y0m_57OADWBF99gnogW7cQdNUFxYTiSYb5eC5FKu6dUDpsSsxHZ1-0TwVpAUAAWAoYaxFfXMmfOYjAIWYvoXMUhVK9joB9gdh9S9AohawjEhH50nFaPFPzsZ2tvm-UXhVB5-3ZKcWCfyHAT5NmIGFWu93LQUbuG87iOHixWzk6Mx7a-4cYwYVaq4DjM6lIqyAY_K_jC5hcrJmGWkod1C_ibuaEIl0Bg5LVBGclnlgYBWV0viZIyy5pGCHHhj3lpH-LT61NayoD47kqC6yWICi-1TtwIuFe7UpKxjPflpWXraOsPW2rkhmSEhLTMqWCoTUuPbZ7cxCBcmV_dJADcp5I80fPoRn6LlLWNmo9RSfS-uxzPgE_2-Zt1I8yXMRkzDUVjoT1sDTIabHRc6cNWY-3gMY8goJwy3ytE6Q9BSECyb6z7c_X8QoQTSdkYk3YoJo-maEmuU3Agwg-tzX5-P2pJJRv2uAINDTSsCKMUEHeuUM-9jNp2ZuARf-1c9YLRq0_yF0PwJ0wAgoxEDZlaOJFnsqLx7grsS4gD16oYeCIfIsd23dCvKnxeR7R7SJ4eiNbTbI8PhXBeMI3Hob-8yurvUMltKeRcztlQUOCKyUoD_gcTbzQQuOyJLBRDo1dHJ00HrXG8vr2OCvGOf__XFP3NLWTpLH2EEC11Da5G_bSC-x4lUK0IiPx11awNrEmZBAWTvCgTgt9G3rpK6W1s65e17d8n-abH8BhJIdHAxiln4ePqopq52a2cZ3Bl4="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05f12047b25bb943006ac8f1978b6887d2bade8b14bd4d8194",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05f12047b25bb943006ac8f1978b6887d2bade8b14bd4d8194",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05f12047b25bb943006ac8f1978b6887d2bade8b14bd4d8194",
+   "delta": "Last time, in the approved Lakeview Medical Center answer, we said TSI records every inbound and outbound call. Agents give a recording disclosure at the start; in two-party consent states, they do not continue without the patient’s consent, which they note on the account. [[/rfps/⟨id:12⟩/drafting]]\n\nThe approved **Call recording consent** library entry says the same about disclosure and not continuing without consent, but does not mention noting consent on the account. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05f12047b25bb943006ac8f1978b6887d2bade8b14bd4d8194",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05f12047b25bb943006ac8f1978b6887d2bade8b14bd4d8194",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7926,
+     "noCache": 3,
+     "cacheRead": 6934,
+     "cacheWrite": 989
+    },
+    "outputTokens": {
+     "total": 185,
+     "text": 151,
+     "reasoning": 34
+    },
+    "raw": {
+     "input_tokens": 7926,
+     "input_tokens_details": {
+      "cache_write_tokens": 989,
+      "cached_tokens": 6934
+     },
+     "output_tokens": 185,
+     "output_tokens_details": {
+      "reasoning_tokens": 34
+     },
+     "total_tokens": 8111
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05f12047b25bb943006ac8f1964bc087d2b3ecf42fd75d0a91",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

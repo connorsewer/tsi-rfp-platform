@@ -9,6 +9,7 @@ import { recordBidDecision, type DecisionSource, type PursuitDecision } from "@/
 import { authorizePreDecisionWork } from "@/lib/decide/predecision";
 import { startStep } from "@/lib/chain/steps";
 import { plainError } from "@/lib/ai-gateway/plain-error";
+import { rfpIs } from "@/lib/rfp/state-words";
 
 export interface DecideActionResult {
   ok: boolean;
@@ -81,7 +82,7 @@ async function decide(rfp_id: string, formData: FormData, revises: boolean): Pro
       correlation_id: correlation(rfp_id),
       revises,
     });
-    const moved = result.new_state === result.previous_state ? "The RFP stays where it is." : `The RFP moves to ${result.new_state.replace(/_/g, " ")}.`;
+    const moved = result.new_state === result.previous_state ? "The RFP stays where it is." : `The RFP is now ${rfpIs(result.new_state)}.`;
     // AI plan 3.5: a pursued RFP gets its tier suggestion and a plan drafted for it in one background step.
     const next = result.new_state === "pursue_approved" && startStep(getDb(), gateway, rfp_id, "plan", { after: "pursued" }).ok ? " A tier suggestion and a plan for it are on their way to Plan & assign." : "";
     return `Decision ${revises ? "revised" : "recorded"}${result.override_flag ? " as an override" : ""}. ${moved}${next}`;
