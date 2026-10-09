@@ -42,7 +42,7 @@ export default async function CrmSettingsPage() {
     <PageFrame width="split">
       <PageHeader
         title="CRM"
-        meta={`${linked > 0 ? `${linked.toLocaleString()} RFPs linked to the CRM${last ? ` · last import ${monthDayTime(last.event_at)}` : ""}` : "No CRM records yet"} · ${writeState}`}
+        meta={`${linked > 0 ? `${linked.toLocaleString()} ${linked === 1 ? "RFP" : "RFPs"} linked to the CRM${last ? ` · last import ${monthDayTime(last.event_at)}` : ""}` : "No CRM records yet"} · ${writeState}`}
       />
       <div>
         {connected && (

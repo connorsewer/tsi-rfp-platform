@@ -20,6 +20,7 @@ import { filesByPerson } from "@/lib/people/files";
 import { areaEntries } from "@/lib/library/owner";
 import { onboardingProgress } from "@/lib/tour/checklist";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
+import { count } from "@/lib/format/count";
 
 export const metadata = { title: "People · Settings · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -33,7 +34,7 @@ function subjectIn(domain: string, subject: string | null) {
 
 /** "3 of 5", with what's left on hover; "Done" once every act is ticked. */
 function StartedCell({ progress }: { progress: { done: number; of: number; left: string[] } | null }) {
-  if (!progress) return <TableCell hide="3xl" numeric><span className="text-tertiary">—</span></TableCell>;
+  if (!progress) return <TableCell hide="3xl" numeric><span className="text-tertiary">None</span></TableCell>;
   const finished = progress.done === progress.of;
   return (
     <TableCell hide="3xl" numeric>
@@ -107,7 +108,7 @@ export default async function PeoplePage() {
         title="People"
         meta={
           <>
-            {areas.length} subject areas · {current.length} people
+            {count(areas.length, "subject area")} · {count(current.length, "person", "people")}
             {away > 0 && ` · ${away} away`}
             {uncovered > 0 && (
               <>
@@ -267,7 +268,7 @@ export default async function PeoplePage() {
                   <TableCell hide="2xl" className="max-w-0 py-1 text-right">
                     {/* Audit A5-25: sign-in is managed on Settings › Team only; this says where each person stands and goes there. */}
                     {p.left && !accounts.get(p.person_id) ? (
-                      <span className="text-tertiary">—</span>
+                      <span className="text-tertiary">None</span>
                     ) : (
                       <TextLink href="/settings#sign-in" className="text-muted-foreground">
                         {signInText(accounts.get(p.person_id))}
