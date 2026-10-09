@@ -1,6 +1,7 @@
 import { Scale } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { Tip } from "@/components/tsi/tip";
 
 /**
  * A policy value from src/config/policy.ts that nobody has approved yet.
@@ -23,9 +24,8 @@ export function PendingApproval({
   const pending = subject ? `${subject} pending approval` : "Pending approval";
   const text = approver ? `${pending}: ${approver}` : pending;
   return (
-    <Link
+    <Tip text={title}><Link
       href={href}
-      title={title}
       className={cn(
         // Design audit B10: the shared ring, and a 24 px hit area (WCAG 2.5.8) around the one-line marker.
         "relative inline-flex items-center gap-1 border-b border-dotted border-border-strong text-meta whitespace-nowrap text-muted-foreground outline-none after:absolute after:-inset-x-1 after:-inset-y-1 after:content-[''] hover:text-foreground focus-visible:focus-ring",
@@ -34,6 +34,6 @@ export function PendingApproval({
     >
       <Scale aria-hidden className="size-3.5 shrink-0" />
       {text}
-    </Link>
+    </Link></Tip>
   );
 }

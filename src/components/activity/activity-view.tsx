@@ -24,6 +24,7 @@ import { cn } from "@/lib/utils";
 import { dayInZone } from "@/lib/time/zone";
 import { useZone } from "@/components/shell/zone";
 import { FormError } from "@/components/tsi/form-error";
+import { Tip } from "@/components/tsi/tip";
 
 const LINK = "rounded-xs text-link outline-none hover:underline focus-visible:focus-ring";
 
@@ -141,12 +142,12 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
   return (
     <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
       <div className="flex shrink-0 flex-col gap-3 px-4 pt-4 pb-3 @2xl:px-6">
-        <p className="text-table text-muted-foreground tabular-nums" title="Append-only: nothing here is edited or removed">
+        <Tip plain text={"Append-only: nothing here is edited or removed"}><p className="text-table text-muted-foreground tabular-nums">
           <span className="text-foreground">
             {rows.length} {rows.length === 1 ? "event" : "events"}
           </span>{" "}
           · {runs} AI {runs === 1 ? "run" : "runs"} · {usd(spend)} spent
-        </p>
+        </p></Tip>
         {work.length > 0 && <AiWork work={work} openRun={(id) => void setP({ ev: `run:${id}` })} openId={p.ev?.startsWith("run:") ? p.ev.slice(4) : null} />}
         <div className="flex flex-wrap items-center gap-2">
           <FacetMenu name="Actor" value={p.actor_type} options={actorKinds} onChange={(v) => void setP({ actor_type: v })} labelFor={(v) => ACTOR_KIND_LABEL[v] ?? label(v)} />
@@ -226,9 +227,9 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
                   <TableGroupRow colSpan={cols}>{dayLabel(r.event_at, zone)}</TableGroupRow>
                 )}
                 <TableRow data-row={r.sequence} selected={on} onOpen={() => open(r.sequence)}>
-                  <TableCell top className="whitespace-nowrap text-muted-foreground" title={whenFull(r.event_at, zone)}>
+                  <Tip plain text={whenFull(r.event_at, zone)}><TableCell top className="whitespace-nowrap text-muted-foreground">
                     {timeOfDay(r.event_at, zone)}
-                  </TableCell>
+                  </TableCell></Tip>
                   <TableCell top className="max-w-0">
                     {r.person ? (
                       <span className="flex min-w-0 items-center gap-2">

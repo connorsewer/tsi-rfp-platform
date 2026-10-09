@@ -19,6 +19,7 @@ import { DisplayForm, ZoneForm } from "./settings-forms";
 import { myZoneChoice } from "@/lib/shell/viewer-zone";
 import { teamZone } from "@/lib/time/zone";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
+import { Tip } from "@/components/tsi/tip";
 
 export const metadata = { title: "Team · Settings · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -100,9 +101,9 @@ export default async function SettingsPage() {
             <p className="text-table text-pretty text-muted-foreground">
               {/* Beauty pass C3: the variable is for whoever runs the server; it sits in the tooltip. */}
               Off.{" "}
-              <span title="Railway variable SIGN_IN=on" className="underline decoration-border decoration-dotted underline-offset-2">
+              <Tip plain text={"Railway variable SIGN_IN=on"}><span className="underline decoration-border decoration-dotted underline-offset-2">
                 Connor turns this on
-              </span>
+              </span></Tip>
               . The first person to sign in with the admin password becomes the super admin and invites the rest here.
             </p>
           )}
@@ -133,9 +134,9 @@ export default async function SettingsPage() {
                 : (
                   <>
                     Off. Anyone with the site password can make them.{" "}
-                    <span title="Railway variable ADMIN_PASSWORD" className="underline decoration-border decoration-dotted underline-offset-2">
+                    <Tip plain text={"Railway variable ADMIN_PASSWORD"}><span className="underline decoration-border decoration-dotted underline-offset-2">
                       Connor turns the check on
-                    </span>
+                    </span></Tip>
                     .
                   </>
                 )}

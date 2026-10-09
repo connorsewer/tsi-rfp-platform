@@ -12,6 +12,7 @@ import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { RichInline } from "@/components/tsi/rich-text";
 import { mapCitationMarkers } from "@/components/write/citations";
 import type { ComposedAnswer } from "@/lib/library/ask";
+import { Tip } from "@/components/tsi/tip";
 
 /** Audit A-01. The question box. A plain GET, so a search has a link and Back works. */
 export function AskForm({ initial }: { initial: string }) {
@@ -112,14 +113,12 @@ export function ComposeAnswer({
             <span key={i} className="mx-0.5 inline-flex gap-0.5 align-baseline">
               {s.targets.map((t) =>
                 rank.has(t.content_item_id) ? (
-                  <Link
-                    key={t.content_item_id}
+                  <Tip key={t.content_item_id} text={titles[rank.get(t.content_item_id)! - 1]}><Link
                     href={`/content/${t.content_item_id}`}
-                    title={titles[rank.get(t.content_item_id)! - 1]}
                     className="rounded-sm bg-muted px-1 text-meta text-muted-foreground tabular-nums hover:text-foreground"
                   >
                     {rank.get(t.content_item_id)}
-                  </Link>
+                  </Link></Tip>
                 ) : null,
               )}
             </span>

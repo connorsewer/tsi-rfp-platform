@@ -43,6 +43,7 @@ import { askTrace } from "@/lib/ask/trace";
 import { runningVersion, versionLine } from "@/lib/settings/version";
 import { cspMode } from "@/lib/shell/csp";
 import { cspReportCounts } from "@/lib/shell/csp-report";
+import { Tip } from "@/components/tsi/tip";
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const pctOr = (x: number | null) => (x === null ? "–" : pct(x));
@@ -349,13 +350,13 @@ export default async function SystemSettingsPage() {
             </li>
             <li className="flex h-(--row-h) items-center justify-between gap-3 border-b border-border text-table">
               <span>Restore test</span>
-              <span className={backup.check && !backup.check.ok ? "font-semibold text-attention" : "text-muted-foreground"} title={backup.check?.problem ?? undefined}>
+              <Tip plain text={backup.check?.problem ?? undefined}><span className={backup.check && !backup.check.ok ? "font-semibold text-attention" : "text-muted-foreground"}>
                 {!backup.check
                   ? "Not tested yet"
                   : backup.check.ok
                     ? `Opened ${monthDay(backup.check.at)}: ${backup.check.rfps.toLocaleString()} RFPs, ${backup.check.files.toLocaleString()} files`
                     : `Failed ${monthDay(backup.check.at)}`}
-              </span>
+              </span></Tip>
             </li>
           </ul>
           {kept ? backingUp && <KeptLine who={kept} can="back up now or test a restore" /> : isSuperAdmin && backingUp && <BackupForm hasBackup={Boolean(backup.last)} />}

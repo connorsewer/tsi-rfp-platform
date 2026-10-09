@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils";
 import { Spinner } from "@/components/ui/spinner";
 import { useZone } from "@/components/shell/zone";
 import { FormError } from "@/components/tsi/form-error";
+import { Tip } from "@/components/tsi/tip";
 
 const cache = new Map<string, Evidence>();
 // Bumped by clearEvidenceCache so an open panel refetches after a write.
@@ -212,9 +213,9 @@ function EvidenceBody({ data, onSelect }: { data: Evidence; onSelect: (ev: strin
       return (
         <div className="flex flex-col gap-3 p-4">
           <Tag>Event {data.event.sequence}</Tag>
-          <p className="text-body font-semibold" title={data.event.event_type}>
+          <Tip plain text={data.event.event_type}><p className="text-body font-semibold">
             {data.label}
-          </p>
+          </p></Tip>
           <Facts
             rows={[
               ["Actor", data.event.actor_type === "user" ? data.actor : <span key="a" className="font-mono text-meta">{data.actor}</span>],

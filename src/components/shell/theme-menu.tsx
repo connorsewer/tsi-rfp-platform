@@ -5,6 +5,7 @@ import { useSyncExternalStore } from "react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { applyThemeChoice, isThemeChoice, readThemeChoice, THEME_CHOICES, THEME_KEY, type ThemeChoice } from "./theme";
+import { Tip } from "@/components/tsi/tip";
 
 const LABEL: Record<ThemeChoice, string> = { system: "System", light: "Light", dark: "Dark" };
 const ICON = { system: Monitor, light: Sun, dark: Moon } as const;
@@ -33,13 +34,12 @@ export function ThemeMenu({ className }: { className?: string }) {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
+      <Tip text={"Theme"}><DropdownMenuTrigger
         aria-label={`Theme: ${LABEL[choice]}`}
-        title="Theme"
         className={cn("inline-grid size-7 place-items-center rounded-sm hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring data-popup-open:bg-surface-hover", className)}
       >
         <Icon aria-hidden className="size-4" />
-      </DropdownMenuTrigger>
+      </DropdownMenuTrigger></Tip>
       <DropdownMenuContent side="top" align="start" className="w-36">
         <DropdownMenuGroup>
           <DropdownMenuLabel>Theme</DropdownMenuLabel>

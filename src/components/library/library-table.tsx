@@ -12,6 +12,7 @@ import type { LibraryRow } from "@/lib/library/facets";
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
 import { fmt, lobText, originLabel, shortDate, topicLabel, typeLabel } from "./labels";
+import { Tip } from "@/components/tsi/tip";
 
 /** Past this many rows the body renders only what's on screen (components.md: virtualize past about 200). */
 export const VIRTUALIZE_AFTER = 200;
@@ -156,7 +157,7 @@ function useColumns(roster: Record<string, string>, words: string[]) {
         }),
         helper.accessor("trust", {
           header: "Trust",
-          cell: (c) => <TrustChip status={c.getValue()} title={encode("trust", c.getValue()).label} />,
+          cell: (c) => <TrustChip status={c.getValue()} />,
         }),
         helper.accessor("topic", {
           header: "Topic",
@@ -306,14 +307,13 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
           <TableRow key={group.id} className="group/head">
             {pickable && (
               <TableHead className="w-8 cursor-pointer pl-3" hide="xl" onClick={(e) => e.target === e.currentTarget && onPickAll?.()}>
-                <Checkbox
+                <Tip text={pickedHere === rowModel.length ? "Unpick all" : `Pick all ${fmt(rowModel.length)} shown (Shift X)`}><Checkbox
                   aria-label={pickedHere === rowModel.length ? "Unpick every entry shown" : `Pick all ${fmt(rowModel.length)} entries shown`}
-                  title={pickedHere === rowModel.length ? "Unpick all" : `Pick all ${fmt(rowModel.length)} shown (Shift X)`}
                   checked={rowModel.length > 0 && pickedHere === rowModel.length}
                   indeterminate={pickedHere > 0 && pickedHere < rowModel.length}
                   onCheckedChange={() => onPickAll?.()}
                   className={cn(BOX, quiet && "opacity-0 group-hover/head:opacity-100")}
-                />
+                /></Tip>
               </TableHead>
             )}
             {group.headers.map((header) => {

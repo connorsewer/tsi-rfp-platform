@@ -22,6 +22,7 @@ import { areaEntries } from "@/lib/library/owner";
 import { onboardingProgress } from "@/lib/tour/checklist";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { count } from "@/lib/format/count";
+import { Tip } from "@/components/tsi/tip";
 
 export const metadata = { title: "People · Settings · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -39,9 +40,9 @@ function StartedCell({ progress }: { progress: { done: number; of: number; left:
   const finished = progress.done === progress.of;
   return (
     <TableCell hide="3xl" numeric>
-      <span className={finished ? "text-muted-foreground" : undefined} title={finished ? undefined : `Still to do: ${progress.left.join(", ")}`}>
+      <Tip plain text={finished ? undefined : `Still to do: ${progress.left.join(", ")}`}><span className={finished ? "text-muted-foreground" : undefined}>
         {finished ? "Done" : `${progress.done} of ${progress.of}`}
-      </span>
+      </span></Tip>
     </TableCell>
   );
 }
@@ -170,7 +171,7 @@ export default async function PeoplePage() {
                     <TableRow key={`${a.subject}|${a.line_of_business}`}>
                       <TableCell className="max-w-0">
                         <span className="block truncate">
-                          <span title={a.subject ?? undefined}>{subjectIn(domain, a.subject)}</span>
+                          <Tip plain text={a.subject ?? undefined}><span>{subjectIn(domain, a.subject)}</span></Tip>
                           {a.line_of_business && <span className="text-muted-foreground"> · {label(a.line_of_business)}</span>}
                           {a.left.length > 0 && <span className="text-muted-foreground"> · {a.left.join(" and ")} left</span>}
                         </span>

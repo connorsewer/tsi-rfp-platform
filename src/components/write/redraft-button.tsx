@@ -5,6 +5,7 @@ import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { clearEvidenceCache } from "@/components/evidence/evidence-panel";
 import { Button } from "@/components/ui/button";
+import { Tip } from "@/components/tsi/tip";
 
 type Result = { ok: boolean; message: string };
 
@@ -42,16 +43,15 @@ export function RedraftButton({ rfpId, requirementId, cost, run }: { rfpId: stri
   };
 
   return (
-    <Button
+    <Tip text={"Draft a new version from the current library. This version stays."}><Button
       variant="link"
       size="xs"
       onClick={press}
       onBlur={() => setAsking(false)}
       pending={pending}
-      title="Draft a new version from the current library. This version stays."
       className="h-auto px-0 text-[length:inherit] font-normal"
     >
       {asking && !pending ? (cost ? `Redraft for ${cost}?` : "Redraft now?") : "Redraft"}
-    </Button>
+    </Button></Tip>
   );
 }

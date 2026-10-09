@@ -1,6 +1,7 @@
 import type { FitText } from "@/lib/radar/fit";
 import { COUNTED_OUTCOMES } from "@/lib/outcomes/loss-themes";
 import { cn } from "@/lib/utils";
+import { Tip } from "@/components/tsi/tip";
 
 /** What the counts include, for the tooltip: the same words the similar-bids list uses. */
 const FIT_SCOPE = `${COUNTED_OUTCOMES} Read from TSI's own records; no model.`;
@@ -13,9 +14,9 @@ const FIT_SCOPE = `${COUNTED_OUTCOMES} Read from TSI's own records; no model.`;
 export function FitLine({ fit, className }: { fit: FitText | null; className?: string }) {
   if (!fit) return null;
   return (
-    <p className={cn("text-meta text-pretty text-muted-foreground", className)} title={FIT_SCOPE}>
+    <Tip plain text={FIT_SCOPE}><p className={cn("text-meta text-pretty text-muted-foreground", className)}>
       <span className="text-foreground">Past bids like this:</span> {fit.full}.
-    </p>
+    </p></Tip>
   );
 }
 

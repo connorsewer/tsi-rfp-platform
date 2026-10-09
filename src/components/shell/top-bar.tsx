@@ -8,6 +8,7 @@ import { Breadcrumb } from "./breadcrumb";
 import { PaletteTrigger } from "./palette-trigger";
 import { useShellState } from "./shell-state";
 import { Spinner } from "@/components/ui/spinner";
+import { Tip } from "@/components/tsi/tip";
 
 /** docs/ui/pages/shell.md top bar: breadcrumb, palette trigger, Ask (while it is on), job tray, demo and staging markers. Live across client navigation (audit T-08). */
 export function TopBar({ staging = false }: { staging?: boolean }) {
@@ -33,7 +34,7 @@ export function TopBar({ staging = false }: { staging?: boolean }) {
         {/* Unlike demo data, the staging copy is marked on every page: work done there never reaches the live site (D-104). */}
         {staging && (
           <Tag className="bg-surface-selected text-link">
-            <span title="Staging copy. Changes here don't reach the live site.">Staging</span>
+            <Tip plain text={"Staging copy. Changes here don't reach the live site."}><span>Staging</span></Tip>
           </Tag>
         )}
       </div>

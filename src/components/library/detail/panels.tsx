@@ -19,6 +19,7 @@ import { countGrouped } from "@/lib/format/count";
 import { cadenceWords, isEntryCadence } from "@/lib/library/review-cadence";
 import { fmt, originLabel, shelfLabel, shortDate } from "../labels";
 import { shownZone } from "@/lib/time/request-zone";
+import { Tip } from "@/components/tsi/tip";
 
 type Item = ContentDetail["item"];
 
@@ -210,9 +211,9 @@ function markFillIns(text: string) {
     typeof p === "string" ? (
       p
     ) : (
-      <mark key={i} title="Fill this in before the answer goes out" className="rounded-xs bg-surface-subtle px-0.5 text-inherit underline decoration-dashed underline-offset-2">
+      <Tip key={i} plain text={"Fill this in before the answer goes out"}><mark className="rounded-xs bg-surface-subtle px-0.5 text-inherit underline decoration-dashed underline-offset-2">
         {p.fill}
-      </mark>
+      </mark></Tip>
     ),
   );
 }

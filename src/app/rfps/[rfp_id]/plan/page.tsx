@@ -56,6 +56,7 @@ import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { WhoCan } from "@/components/shell/who-can";
 import { seesRfpEdits } from "@/lib/shell/who-can";
 import { isClosed } from "@/lib/rfp/lifecycle";
+import { Tip } from "@/components/tsi/tip";
 
 export const metadata = { title: "Plan & assign · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -344,9 +345,9 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
         <div>
           <dt className="text-meta text-muted-foreground">Submission method and tier</dt>
           <dd className="flex flex-wrap items-center gap-1.5">
-            <span className={cn(!rfp.submission_method.length && !methodFound && "text-muted-foreground", methodFound && "underline decoration-dotted underline-offset-2")} title={methodFound ? "Found in the package, not yet confirmed" : undefined}>
+            <Tip plain text={methodFound ? "Found in the package, not yet confirmed" : undefined}><span className={cn(!rfp.submission_method.length && !methodFound && "text-muted-foreground", methodFound && "underline decoration-dotted underline-offset-2")}>
               {rfp.submission_method.length ? rfp.submission_method.map((m) => label(m)).join(", ") : (methodFound ?? "Not in the package")}
-            </span>
+            </span></Tip>
             {shownTier ? <Tag>{label(shownTier)}</Tag> : <span className="text-muted-foreground">· no tier</span>}
             {!tier && shownTier && <SuggestedTag />}
           </dd>

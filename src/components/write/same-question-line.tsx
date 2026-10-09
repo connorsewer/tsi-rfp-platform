@@ -6,6 +6,7 @@ import { useTransition, useState } from "react";
 import { toast } from "sonner";
 import { clearEvidenceCache } from "@/components/evidence/evidence-panel";
 import { Button } from "@/components/ui/button";
+import { Tip } from "@/components/tsi/tip";
 
 type Result = { ok: boolean; message: string };
 
@@ -83,17 +84,16 @@ export function SameQuestionLine({ rfpId, requirementId, others, from, canUse, d
             {behind ? "Use its new answer" : "Use its answer"}
           </Button>
         )}
-        <Button
+        <Tip text={`Unlink this question from ${list(others.map((o) => o.label))}. Each keeps its own answer.`}><Button
           variant="link"
           size="xs"
           className="h-auto px-0 text-[length:inherit] font-normal"
           pending={pending && busy === "unlink"}
           disabled={pending && busy !== "unlink"}
-          title={`Unlink this question from ${list(others.map((o) => o.label))}. Each keeps its own answer.`}
           onClick={() => act("unlink")}
         >
           Not the same
-        </Button>
+        </Button></Tip>
       </span>
     </p>
   );

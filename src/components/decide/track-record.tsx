@@ -6,6 +6,7 @@ import type { TrackRecord, TrackRecordLine } from "@/lib/outcomes/outcomes";
 import { COUNTED_OUTCOMES, LOSS_THEME_WORDS } from "@/lib/outcomes/loss-themes";
 import { SHARED_QUESTIONS_MIN } from "@/lib/outcomes/similar";
 import { lastBidPhrase, type LastBid } from "@/lib/write/last-time";
+import { Tip } from "@/components/tsi/tip";
 
 const LINK = "rounded-xs text-link underline decoration-link/40 underline-offset-2 outline-none hover:decoration-link focus-visible:focus-ring";
 
@@ -99,9 +100,9 @@ export function TrackRecordList({ record, lineOfBusiness, lessons, lossThemes, l
               {lessons.material.map((m, i) => (
                 <span key={m.content_item_id}>
                   {i > 0 ? (i === lessons.material.length - 1 ? " and " : ", ") : ""}
-                  <Link href={`/content/${m.content_item_id}`} title={m.title} className={LINK}>
+                  <Tip text={m.title}><Link href={`/content/${m.content_item_id}`} className={LINK}>
                     {shortTitle(m.title)}
-                  </Link>
+                  </Link></Tip>
                   {m.wins > 1 && <span className="text-muted-foreground tabular-nums"> ({m.wins} wins)</span>}
                 </span>
               ))}

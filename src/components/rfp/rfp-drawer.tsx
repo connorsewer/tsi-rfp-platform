@@ -13,6 +13,7 @@ import type { RfpBrief } from "@/lib/rfp/brief";
 import { cn } from "@/lib/utils";
 import { useZone } from "@/components/shell/zone";
 import { FormError } from "@/components/tsi/form-error";
+import { Tip } from "@/components/tsi/tip";
 
 function Section({ title, href, more, children }: { title: string; href?: string; more?: string; children: React.ReactNode }) {
   return (
@@ -51,13 +52,12 @@ export function RfpDrawer({ rfpId, brief, read }: { rfpId: string; brief: RfpBri
 
   return (
     <>
-      <button
+      <Tip text={"The package, its fields, its requirements and the buyer’s Q&A"}><button
         ref={trigger}
         type="button"
         onClick={() => void setParam("1")}
         data-tour="rfp"
         className="inline-flex items-center gap-1.5 rounded-xs text-table outline-none hover:text-foreground focus-visible:focus-ring"
-        title="The package, its fields, its requirements and the buyer’s Q&A"
       >
         <FileText aria-hidden className="size-3.5 text-muted-foreground" />
         <span className="font-medium text-link">The RFP</span>
@@ -68,7 +68,7 @@ export function RfpDrawer({ rfpId, brief, read }: { rfpId: string; brief: RfpBri
             {brief.confirm.length} need{brief.confirm.length === 1 ? "s" : ""} you
           </span>
         )}
-      </button>
+      </button></Tip>
       <Sheet open={open} onOpenChange={(o) => (o ? void setParam("1") : close())}>
         <SheetContent
           side="right"
@@ -124,9 +124,9 @@ export function RfpDrawer({ rfpId, brief, read }: { rfpId: string; brief: RfpBri
                 {brief.fields.map((f) => (
                   <div key={f.label} className="contents">
                     <dt className="text-muted-foreground max-sm:mt-1.5 max-sm:first:mt-0 max-sm:text-meta">{f.label}</dt>
-                    <dd className="min-w-0 break-words" title={f.confirmed ? "Confirmed by a person" : "As the package states it"}>
+                    <Tip plain text={f.confirmed ? "Confirmed by a person" : "As the package states it"}><dd className="min-w-0 break-words">
                       {f.value}
-                    </dd>
+                    </dd></Tip>
                   </div>
                 ))}
               </dl>
