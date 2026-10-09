@@ -939,6 +939,13 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Not yet.** Creating CRM records and accounts for RFPs converted in Intake, and the Proposal Lead, Analyst and Reason for Pass fields (people need CRM user ids; D-140). Zoho workflows on the RFP module run on these writes as they would on a person's edit.
 - **Needs from Connor.** A refresh token with `ZohoCRM.modules.ALL`. Until then the preview reads, and Write says the token is missing a permission.
 
+## D-140 · 2026-09-25 · CRM phase 3 held back: creating records and the people fields
+- **Reconstructed.** The number was named in #249 (D-139, CRM write-back) as the home for what phase 2 left out, but no entry was written. This one is put together on 2026-10-09 from #249 and #253 and the D-136 and D-139 entries they changed.
+- **What it holds.** What write-back (D-139) does not do: creating CRM records and accounts for RFPs converted in Intake; writing the Proposal Lead, Analyst and Reason for Pass fields, which need each person's CRM user id; and the rest of D-136's phase 3 (attachments, review links, and account, contact and user ids).
+- **Why held.** #249 writes only to records that already exist and only fields the app owns, after a person's first write (rule 8 as amended that day). #253 narrowed it further: once the CRM shows a bid went out, the app writes no dates except a missing Submission Date. Creating records or naming people in the CRM went past that line and needed its own go.
+- **Since.** D-180 (8 Oct) built one part: an RFP converted from Intake gets its CRM record, account and contact from a preview a person presses, with Proposal Lead set only when the lead's email is a CRM user. Creating on route, deals and files stay here. The Analyst and Reason for Pass fields are still not written.
+- No migration.
+
 ## D-141 · 2026-09-25 · Restricted library answers can be cited, and every draft that cites one says so (CE-1)
 - **Why.** The cleaned-export review found 141 library answers that should not travel freely: 129 client references with named contacts, 12 with TSI's tax, licence, UEI or CAGE numbers, and 2 references that name a competitor. Connor (25 Sep): mark them, but drafts may still use them where the AI judges it fits, and every use is labeled in the draft.
 - **The mark.** `metadata.restricted = { reasons, by, at }` on the content item (no migration). Reasons: `client_contacts`, `registration_ids`, `competitor_reference`. `lib/library/restricted.ts` sets or lifts it and records one `content.restricted_set` event. A lifted mark is remembered (`restricted_lifted`), so a re-import doesn't mark the entry again.

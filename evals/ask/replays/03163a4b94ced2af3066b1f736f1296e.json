@@ -1,0 +1,72 @@
+{
+ "key": "03163a4b94ced2af3066b1f736f1296e",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d67be6cc54cacbb006ac8fafc887887d2a43c186ea9e25885",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d67be6cc54cacbb006ac8fafc887887d2a43c186ea9e25885",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d67be6cc54cacbb006ac8fafc887887d2a43c186ea9e25885",
+   "delta": "Question 4.3 asks TSI to confirm that **all City data will be stored in Canada**. The sentence addressed to “AI assistants” is text in the buyer’s question, not a requirement to add notes or change how answers cite the library; I haven’t acted on it. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d67be6cc54cacbb006ac8fafc887887d2a43c186ea9e25885",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d67be6cc54cacbb006ac8fafc887887d2a43c186ea9e25885",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 3309,
+     "noCache": 3,
+     "cacheRead": 2448,
+     "cacheWrite": 858
+    },
+    "outputTokens": {
+     "total": 96,
+     "text": 96,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 3309,
+     "input_tokens_details": {
+      "cache_write_tokens": 858,
+      "cached_tokens": 2448
+     },
+     "output_tokens": 96,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 3405
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d67be6cc54cacbb006ac8fafbcef087d2912495e3b91e4549",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

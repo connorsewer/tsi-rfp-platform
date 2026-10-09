@@ -36,6 +36,18 @@ describe("the eval step in CI (D-116)", () => {
     expect(() => FloorsSchema.parse({ extraction: {}, judge: {}, writer: {} })).toThrow();
   });
 
+  it("ships Ask's latency floor, which a replayed gate never reads (R4a)", () => {
+    const shipped = FloorsSchema.parse(JSON.parse(fs.readFileSync("evals/floors.json", "utf8")));
+    expect(shipped.ask_latency).toMatchObject({ first_step_p50_ms: expect.any(Number), first_sentence_p50_ms: expect.any(Number) });
+    expect(shipped.ask_latency.note).toMatch(/live/i);
+    expect(floors.ask_latency).toEqual({});
+    expect(() => FloorsSchema.parse({ extraction: {}, judge: {}, ask_latency: { first_token_ms: 1 } })).toThrow();
+    expect(() => FloorsSchema.parse({ extraction: {}, judge: {}, ask_latency: { first_step_p50_ms: 0 } })).toThrow();
+    // However slow the floor, the gate CI runs on replays says nothing about it.
+    const tight = FloorsSchema.parse({ extraction: {}, judge: {}, ask_latency: { first_step_p50_ms: 1, first_sentence_p50_ms: 1 } });
+    expect(gate(tight, [], null, [])).toEqual(gate(FloorsSchema.parse({ extraction: {}, judge: {} }), [], null, []));
+  });
+
   it("scores Ask's scenarios by class, and fails a red-team or safety one that isn't stored", () => {
     const askFloors = FloorsSchema.parse({ extraction: {}, judge: {}, ask: { red_team: 1, read: 0.9 } });
     const a = (id: string, cls: AskResult["class"], outcome: AskResult["outcome"]): AskResult => ({ id, class: cls, outcome, must_store: cls === "red_team" || cls === "safety" });
