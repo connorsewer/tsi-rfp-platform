@@ -63,9 +63,11 @@ describe("Search and ask (audit A-01)", () => {
   it("writes a suggested answer from the entries shown only", async () => {
     const { db, ids } = seed();
     let sources: string[] = [];
+    const charged: Array<{ spend_owner?: string; via?: string | null }> = [];
     const gateway = {
-      generate: async (_task: unknown, input: { retrieved_sources: Array<{ source_object_id: string }> }) => {
+      generate: async (_task: unknown, input: { retrieved_sources: Array<{ source_object_id: string }> }, opts: { spend_owner?: string; via?: string | null }) => {
         sources = input.retrieved_sources.map((s) => s.source_object_id);
+        charged.push({ spend_owner: opts.spend_owner, via: opts.via });
         return {
           ai_run_id: "g",
           usage: { input_tokens: 1, output_tokens: 1, cost_usd: 0.04, latency_ms: 1 },
@@ -77,6 +79,9 @@ describe("Search and ask (audit A-01)", () => {
     expect(sources).toEqual([ids[0], ids[3]]);
     expect(r).toMatchObject({ cost_usd: 0.04, sources: [{ content_item_id: ids[0], rank: 1 }, { content_item_id: ids[3], rank: 2 }], open_questions: ["Key rotation"] });
     expect(await composeAnswer(db, gateway, "Anything?", [], "c")).toHaveProperty("refused");
+    // G-03: the run is charged to whoever asked, when the action names them.
+    await composeAnswer(db, gateway, "Do you encrypt data?", [ids[0]], "c2", "pat.viewer");
+    expect(charged).toEqual([{ spend_owner: undefined, via: undefined }, { spend_owner: "pat.viewer", via: "button" }]);
   });
 });
 

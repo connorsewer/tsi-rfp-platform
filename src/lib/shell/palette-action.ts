@@ -1,10 +1,8 @@
 "use server";
 
-import { headers } from "next/headers";
 import { getDb } from "@/lib/domain/db";
 import { openActs } from "@/lib/today/acts";
-import { canRead, myViewer } from "./me";
-import { hasSiteAccess } from "./site-gate";
+import { myViewer, reader } from "./me";
 import { searchPalette, type PaletteResults } from "./palette";
 
 /**
@@ -13,7 +11,7 @@ import { searchPalette, type PaletteResults } from "./palette";
  * checks the site password (or, with sign-in on, the session) itself (D-046).
  */
 export async function searchPaletteAction(query: string, rfpId: string | null): Promise<PaletteResults> {
-  if (!(await canRead(hasSiteAccess((await headers()).get("authorization"))))) return { rfps: [], requirements: [], library: [] };
+  if (!(await reader()).ok) return { rfps: [], requirements: [], library: [] };
   const db = getDb();
   return searchPalette(db, { query: query.slice(0, 200), rfpId, acts: openActs(db, await myViewer()) });
 }

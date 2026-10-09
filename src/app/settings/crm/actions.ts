@@ -27,6 +27,8 @@ async function read(formData: FormData) {
 
 /** Step one. The CRM is Zoho today, so the file is an export of its RFP module (D-135). Reads the file and says what importing it would do; writes nothing. */
 export async function previewCrmImport(formData: FormData): Promise<{ ok: true; preview: CrmImportPreview } | { ok: false; message: string }> {
+  const gate = await writer();
+  if (!gate.ok) return { ok: false, message: gate.message };
   try {
     const { rows, headers } = await read(formData);
     const plan = planZohoImport(getDb(), rows, headers);

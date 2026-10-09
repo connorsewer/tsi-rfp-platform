@@ -4,11 +4,12 @@ import type { GateSet } from "./action-scan";
  * Every server action and the gate it reaches, kept by hand so a change of gate is a change in
  * this file that review sees (foundation pass, review decision 3). `action-gates.test.ts` holds
  * the tree to it: an action the scan finds with other gates, or missing here, fails. An open
- * action (`[]`) needs its reason in `OPEN` below. An action that serves a definition
- * (`serverAction("name", …)`, WO-ask step 0a) reaches the gate its definition's `who` names; its class
+ * action (`[]`) needs its reason in `OPEN` below; `reader` is anyone with access, viewers included,
+ * so a read that returns record text or spends on a model still asks who is reading (G-03). An
+ * action that serves a definition (`serverAction("name", …)`, WO-ask step 0a) reaches the gate its definition's `who` names; its class
  * and undo kind are in the definition, and Ask's parity guard (`lib/actions/parity.test.ts`) reads them there.
  *
- * `acting` throws for a viewer; `writer` and `superAdmin` return a `Refusal` (`lib/shell/me`).
+ * `acting` throws for a viewer; `writer`, `superAdmin` and `reader` return a `Refusal` (`lib/shell/me`).
  */
 export const ACTION_GATES: Record<string, GateSet> = {
   // app/admin-actions.ts
@@ -17,7 +18,7 @@ export const ACTION_GATES: Record<string, GateSet> = {
   "app/content/[id]/actions.ts acceptSuggestionsAction": ["acting"],
   "app/content/[id]/actions.ts assignOwner": ["acting"],
   "app/content/[id]/actions.ts createItemReviewLink": ["acting"],
-  "app/content/[id]/actions.ts findEntries": [],
+  "app/content/[id]/actions.ts findEntries": ["reader"],
   "app/content/[id]/actions.ts keepSeparateEntry": ["acting"],
   "app/content/[id]/actions.ts recordTrustDecision": ["acting"],
   "app/content/[id]/actions.ts replaceWith": ["acting"],
@@ -39,7 +40,7 @@ export const ACTION_GATES: Record<string, GateSet> = {
   "app/content/actions.ts decideRepeatedEdit": ["acting"],
   "app/content/actions.ts readInboxWithJev": ["writer"],
   "app/content/actions.ts runLibraryCleanup": ["writer"],
-  "app/content/actions.ts suggestedEntriesFor": [],
+  "app/content/actions.ts suggestedEntriesFor": ["reader"],
   "app/content/actions.ts uploadLibraryCopy": ["acting"],
   // app/content/bulk-actions.ts
   "app/content/bulk-actions.ts bulkDecision": ["acting"],
@@ -48,12 +49,12 @@ export const ACTION_GATES: Record<string, GateSet> = {
   "app/content/bulk-actions.ts bulkSendForReview": ["acting"],
   "app/content/bulk-actions.ts bulkTags": ["acting"],
   "app/content/bulk-actions.ts replaceApply": ["acting"],
-  "app/content/bulk-actions.ts replacePreview": [],
+  "app/content/bulk-actions.ts replacePreview": ["reader"],
   "app/content/bulk-actions.ts undoBulk": ["acting"],
   // app/content/review/actions.ts
   "app/content/review/actions.ts recordReview": ["acting"],
   // app/content/search/actions.ts
-  "app/content/search/actions.ts composeLibraryAnswer": [],
+  "app/content/search/actions.ts composeLibraryAnswer": ["reader"],
   // app/intake/actions.ts
   "app/intake/actions.ts addToRfp": ["acting"],
   "app/intake/actions.ts checkMailbox": ["writer"],
@@ -234,7 +235,7 @@ export const ACTION_GATES: Record<string, GateSet> = {
   "app/settings/agents/actions.ts updateKeyAction": ["superAdmin"],
   // app/settings/crm/actions.ts
   "app/settings/crm/actions.ts checkCrmConnection": ["writer"],
-  "app/settings/crm/actions.ts previewCrmImport": [],
+  "app/settings/crm/actions.ts previewCrmImport": ["writer"],
   "app/settings/crm/actions.ts previewCrmSync": ["writer"],
   "app/settings/crm/actions.ts previewCrmWrite": ["writer"],
   "app/settings/crm/actions.ts runCrmImport": ["acting"],
@@ -298,7 +299,7 @@ export const ACTION_GATES: Record<string, GateSet> = {
   "app/work/delete-actions.ts deleteContentAction": ["superAdmin"],
   "app/work/delete-actions.ts deleteRfpAction": ["superAdmin"],
   // lib/shell/palette-action.ts
-  "lib/shell/palette-action.ts searchPaletteAction": [],
+  "lib/shell/palette-action.ts searchPaletteAction": ["reader"],
 };
 
 /** The actions that are deliberately open, with the reason. */
@@ -311,12 +312,6 @@ export const OPEN: Record<string, string> = {
   "app/r/[token]/actions.ts recordReviewAction": "authenticated by the review link's token (D-046)",
   "app/r/[token]/actions.ts recordExpertAnswerAction": "authenticated by the review link's token (D-046)",
   "app/r/[token]/actions.ts recordRouteAnswerAction": "authenticated by the review link's token (D-046, D-176)",
-  "app/content/[id]/actions.ts findEntries": "read-only search",
-  "app/content/actions.ts suggestedEntriesFor": "read-only",
-  "app/content/bulk-actions.ts replacePreview": "read-only preview",
-  "app/content/search/actions.ts composeLibraryAnswer": "Search and ask: a read viewers may use",
-  "app/settings/crm/actions.ts previewCrmImport": "read-only preview",
-  "lib/shell/palette-action.ts searchPaletteAction": "read-only search",
   "app/settings/zone-actions.ts saveMyZoneAction": "a person's own time zone, for them alone (D-164)",
 };
 

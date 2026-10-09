@@ -39,6 +39,23 @@ describe("server action gates", () => {
     expect(staleFiles).toEqual([]);
   });
 
+  // G-03. Open means nobody is asked who they are, so only the doors that carry their own proof
+  // stay open: signing in, a token in the link, the admin password, a person's own zone. A read
+  // of record text or a model call is never one of them; it asks `reader()`.
+  it("keeps open only the actions that carry their own proof", () => {
+    expect(Object.keys(OPEN).sort()).toEqual([
+      "app/admin-actions.ts unlockAdmin",
+      "app/r/[token]/actions.ts recordExpertAnswerAction",
+      "app/r/[token]/actions.ts recordReviewAction",
+      "app/r/[token]/actions.ts recordRouteAnswerAction",
+      "app/settings/zone-actions.ts saveMyZoneAction",
+      "app/sign-in/actions.ts acceptInviteAction",
+      "app/sign-in/actions.ts firstAdminAction",
+      "app/sign-in/actions.ts signInAction",
+      "app/sign-in/actions.ts signOutAction",
+    ]);
+  });
+
   it("records an open action only with a reason", () => {
     const silent = Object.entries(ACTION_GATES).filter(([key, gates]) => gates.length === 0 && !isOpen(key)).map(([key]) => key);
     expect(silent).toEqual([]);
