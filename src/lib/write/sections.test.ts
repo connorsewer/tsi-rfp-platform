@@ -6,7 +6,7 @@ import { runAction } from "@/lib/actions/define";
 import { openActs } from "@/lib/today/acts";
 import { SECTION_ACTIONS } from "./section-actions";
 import { documentOf } from "./document";
-import { markSectionReady, outlineSections, readySections, reopenSection } from "./sections";
+import { markReadyPreview, markSectionReady, outlineSections, readySections, reopenPreview, reopenSection } from "./sections";
 
 // Ask may act here (WO-ask step 2: ASK_ACTS on top of ASK and CSP=enforce); define.test.ts covers it off.
 beforeEach(() => {
@@ -118,5 +118,28 @@ describe("section hand-off", () => {
     expect(db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "section.marked_ready")).get()!.metadata).toMatchObject({ via: "ask" });
     db.update(S.rfp_opportunities).set({ lifecycle_state: "lost_closed" }).where(eq(S.rfp_opportunities.rfp_id, rfp_id)).run();
     expect(await runAction(SECTION_ACTIONS.section_reopen, principal("writer"), input, { db })).toMatchObject({ ok: false, code: "rfp_closed" });
+  });
+});
+
+// WO-ask step 2: a section's card, drawn only in a conversation that read outside text while ASK_ACTS_MARKED=cards.
+describe("a section's card", () => {
+  it("says what marking ready hands over, labels the section's words as the buyer's, and refuses a section with nothing drafted", () => {
+    const { db, rfp_id, scope, a, draft } = setup();
+    expect(markReadyPreview(db, { rfp_id, section_id: scope.requirement_id })).toMatchObject({ code: "invalid_input", message: "Nothing in 3.3 is drafted yet, so there is nothing to review." });
+    draft(a.requirement_id);
+    expect(markReadyPreview(db, { rfp_id, section_id: scope.requirement_id })).toMatchObject({ says: "Mark 3.3 ready for review, with 1 still to draft", from: "buyer_file" });
+    markSectionReady(db, { rfp_id, section_id: scope.requirement_id, actor_id: NEIL });
+    expect(markReadyPreview(db, { rfp_id, section_id: scope.requirement_id })).toMatchObject({ message: "3.3 is already marked ready." });
+  });
+
+  it("says what reopening asks for, and refuses once someone else has reopened it", () => {
+    const { db, rfp_id, scope, a, draft } = setup();
+    expect(reopenPreview(db, { rfp_id, section_id: scope.requirement_id })).toMatchObject({ message: "3.3 isn't marked ready." });
+    draft(a.requirement_id);
+    markSectionReady(db, { rfp_id, section_id: scope.requirement_id, actor_id: NEIL });
+    const drawn = reopenPreview(db, { rfp_id, section_id: scope.requirement_id, reason: "Cite the 2025 recovery rate." });
+    expect(drawn).toMatchObject({ says: "Reopen 3.3, asking for: Cite the 2025 recovery rate.", from: "buyer_file" });
+    reopenSection(db, { rfp_id, section_id: scope.requirement_id, actor_id: NIKKI });
+    expect(reopenPreview(db, { rfp_id, section_id: scope.requirement_id })).toMatchObject({ code: "invalid_input" });
   });
 });

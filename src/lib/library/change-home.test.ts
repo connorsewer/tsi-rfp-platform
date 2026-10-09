@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { decideProposed, propose } from "@/lib/changes/proposed";
-import { changedEntries, mayDecide, placeChange, touchedEntries, waitingOnEntry } from "./change-home";
+import { changedEntries, mayDecide, placeChange, placeChangePreview, touchedEntries, waitingOnEntry } from "./change-home";
 
 const NEIL = "neil.ortiz";
 
@@ -78,5 +78,29 @@ describe("where an answer's change lives", () => {
   it("refuses an entry the change never touched", () => {
     const { db, other, change_id } = setup();
     expect(placeChange(db, { change_id, content_item_id: other.content_item_id, home: "variant", actor_id: NEIL, ids: [NEIL], role: "writer" }).ok).toBe(false);
+  });
+});
+
+// WO-ask step 2: the card for placing an answer's change in the library.
+describe("a card for an answer's change in the library", () => {
+  it("says what each home does for this person, and labels an unreviewed import's title as a document's words", () => {
+    const { db, rfp, owner, entry, change_id } = setup();
+    const on = { rfp_id: rfp.rfp_id, change_id, content_item_id: entry.content_item_id };
+    const neil = { ids: [NEIL], role: "writer" as const };
+    db.update(S.content_items).set({ trust_status: "approved_trusted" }).where(eq(S.content_items.content_item_id, entry.content_item_id)).run();
+    expect(placeChangePreview(db, { ...on, home: "variant" }, neil)).toMatchObject({ says: 'Add a variant of "Recovery rates" with the answer\'s words, starting unreviewed', versions: { [`content_items:${entry.content_item_id}`]: 1 } });
+    expect(placeChangePreview(db, { ...on, home: "update" }, neil)).toMatchObject({ says: 'Send Joel Petersen the answer\'s words for "Recovery rates", to accept' });
+    expect(placeChangePreview(db, { ...on, home: "update" }, { ids: [owner.person_id], role: "writer" })).toMatchObject({ says: 'Save "Recovery rates" as version 2, with the answer\'s words' });
+    expect(placeChangePreview(db, { ...on, home: "update" }, neil)).not.toHaveProperty("from");
+
+    db.update(S.content_items).set({ trust_status: "imported_unreviewed" }).where(eq(S.content_items.content_item_id, entry.content_item_id)).run();
+    expect(placeChangePreview(db, { ...on, home: "variant" }, neil)).toMatchObject({ from: "library_import" });
+  });
+
+  it("refuses a change on another RFP, and an entry the change doesn't reach", () => {
+    const { db, rfp, other, change_id, entry } = setup();
+    const neil = { ids: [NEIL], role: "writer" as const };
+    expect(placeChangePreview(db, { rfp_id: "another-rfp", change_id, content_item_id: entry.content_item_id, home: "variant" }, neil)).toMatchObject({ code: "invalid_input", message: "That change isn't accepted on an answer on this RFP, so it has no entry to place." });
+    expect(placeChangePreview(db, { rfp_id: rfp.rfp_id, change_id, content_item_id: other.content_item_id, home: "variant" }, neil)).toMatchObject({ code: "invalid_input", message: "The entry doesn't read the words this change replaced." });
   });
 });

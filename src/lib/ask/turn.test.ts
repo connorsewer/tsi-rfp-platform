@@ -300,9 +300,10 @@ describe("an act in the same step as a read of a buyer's file", () => {
     script.push(both(seeded), () => say("That goes on a card."));
     const out = await ask("Read the addendum and mark 5 ready.");
 
-    // Marking a section ready has no card until its preview lands (the next slice), so it is refused, never run.
-    expect(result(out.turn_id, "tool-section_mark_ready")).toMatchObject({ ok: false, code: "not_allowed", error: expect.stringContaining("read text from outside TSI, so Ask puts its changes on cards") });
+    // The card's sentence names the section in the buyer's words, so Ask reads it labelled.
+    expect(result(out.turn_id, "tool-section_mark_ready")).toMatchObject({ ok: true, card: { says: { untrusted: true, source: "buyer_file", text: "Mark section 5 ready for review" }, undo: "reversed" } });
     expect(marked()).toEqual([]);
+    expect(db.select().from(S.proposed_changes).all()).toMatchObject([{ action: "section_mark_ready", decision: "pending", batch_id: out.turn_id, proposed_text: "Mark section 5 ready for review" }]);
   });
 });
 

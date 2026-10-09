@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
-import { defineAction } from "@/lib/actions/define";
+import { defineAction, type ActionPreview } from "@/lib/actions/define";
+import { digest } from "@/lib/actions/preview";
+import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import type { Role } from "@/lib/auth/accounts";
 import type { Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
@@ -299,6 +301,71 @@ export function removeFactValue(db: Db, input: { fact_id: string; scope: "rfp" |
   return { ok: true, message: "Back to the registry's value." };
 }
 
+/*
+ * WO-ask step 2: what each act's card says before anyone presses it, and what it read to say it.
+ * Each reads what its act reads and writes nothing; it refuses, in the one shape, when the act has
+ * nothing to do or would refuse for the person anyway.
+ */
+
+type Preview = ActionPreview | ActionRefusal;
+const nope = (message: string) => refuse("invalid_input", message);
+const registryVersion = (fact: typeof facts_registry.$inferSelect) => ({ [`facts_registry:${fact.fact_id}`]: digest(fact.value_text, fact.source) });
+
+/** A card for placing an answer's new figure: kept for this RFP, scoped to its line of business, or the fact's own value. */
+export function placeFactPreview(db: Db, input: { rfp_id: string; change_id: string; fact_id: string; home: FactHome }, who: { ids: readonly string[]; role: Role }): Preview {
+  const found = acceptedChange(db, input.change_id);
+  if (found?.rfp_id !== input.rfp_id) return nope("That change isn't accepted on an answer on this RFP, so it has no figure to place.");
+  const hit = found.facts.find((f) => f.fact.fact_id === input.fact_id);
+  if (!hit) return nope("The change doesn't give this fact a new figure.");
+  const { fact } = hit;
+  const value = valueWords(hit.now, fact.unit);
+  const versions = { [`proposed_changes:${input.change_id}`]: digest(found.change.decision, found.change.edited_text ?? found.change.proposed_text), ...registryVersion(fact) };
+  const shows = { fact: fact.label, registry: fact.value_text, figure: value, home: input.home };
+  if (input.home === "keep") return { says: `Keep ${value} for ${fact.label} on this RFP, while the registry still says ${fact.value_text}`, shows, versions };
+  if (input.home === "scoped") {
+    if (!found.lob) return nope("This RFP has no line of business to scope the fact to.");
+    return { says: `Read ${fact.label} as ${value} on every ${lobLabel(found.lob)} RFP`, shows, versions };
+  }
+  const kind = updateKind(db, fact, who);
+  if (kind === "kb") return nope(`${fact.label} comes from the KB registry file. Change it there, or the next import puts the old value back.`);
+  const steward = stewardOf(db, fact.fact_id);
+  const withSteward = { ...versions, [`fact_stewardship:${fact.fact_id}`]: digest(steward?.owner_id ?? null, steward?.backup_id ?? null) };
+  if (kind === "direct") return { says: `Change ${fact.label} from ${fact.value_text} to ${value} in the registry, for every RFP`, shows, versions: withSteward };
+  const to = steward?.owner_id ? actorName(steward.owner_id, roster(db)) : "a super admin";
+  return { says: `Ask ${to} to change ${fact.label} to ${value}`, shows, versions: withSteward };
+}
+
+/** A card for taking back a value kept for one RFP or one line of business. */
+export function removeValuePreview(db: Db, input: { fact_id: string; scope: "rfp" | "line_of_business"; scope_id: string }, who: { ids: readonly string[]; role: Role }): Preview {
+  const row = db.select().from(fact_values).where(and(eq(fact_values.fact_id, input.fact_id), eq(fact_values.scope, input.scope), eq(fact_values.scope_id, input.scope_id))).get();
+  if (!row) return nope("That value was already taken back.");
+  if (input.scope === "line_of_business" && !keeps(db, input.fact_id, who)) return nope("The person who keeps this fact, or a super admin, takes back a line of business's value.");
+  const fact = db.select().from(facts_registry).where(eq(facts_registry.fact_id, input.fact_id)).get();
+  if (!fact) return nope("No registry fact with this id.");
+  const where = input.scope === "rfp" ? (db.select({ name: rfp_opportunities.rfp_name }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.scope_id)).get()?.name ?? "this RFP") : `every ${lobLabel(input.scope_id)} RFP`;
+  return {
+    says: `Take back ${row.value_text} for ${fact.label} on ${where}, so it reads the registry's ${fact.value_text} again`,
+    shows: { fact: fact.label, kept: row.value_text, registry: fact.value_text, where },
+    versions: { [`fact_values:${input.fact_id}:${input.scope}:${input.scope_id}`]: digest(row.value_text, row.set_at), ...registryVersion(fact) },
+  };
+}
+
+/** A card for the steward's answer to a request: apply its value, or close it. */
+export function requestPreview(db: Db, input: { request_id: string; decision: "apply" | "dismiss" }, who: { ids: readonly string[]; role: Role }): Preview {
+  const r = db.select().from(fact_requests).where(eq(fact_requests.request_id, input.request_id)).get();
+  if (!r || r.status !== "open") return nope("That request was already answered.");
+  if (!keeps(db, r.fact_id, who)) return nope("The person who keeps this fact, or a super admin, answers it.");
+  const fact = db.select().from(facts_registry).where(eq(facts_registry.fact_id, r.fact_id)).get();
+  if (!fact) return nope("No registry fact with this id.");
+  if (input.decision === "apply" && fact.source !== APP_SOURCE) return nope(`${fact.label} comes from the KB registry file. Change it there, then close the request.`);
+  const asker = actorName(r.requested_by, roster(db));
+  return {
+    says: input.decision === "apply" ? `Change ${fact.label} from ${fact.value_text} to ${r.value_text} in the registry, as ${asker} asked` : `Close ${asker}'s request to change ${fact.label} to ${r.value_text}, keeping ${fact.value_text}`,
+    shows: { fact: fact.label, registry: fact.value_text, asked: r.value_text, asked_by: asker, why: r.reason },
+    versions: { [`fact_requests:${r.request_id}`]: digest(r.status, r.value_text), ...registryVersion(fact) },
+  };
+}
+
 const ids = (p: { person_id: string; actor_id: string }) => [p.person_id, p.actor_id];
 
 /** Defined once (WO-ask step 0a): the choice under an accepted change, and the steward's answer to a request. */
@@ -313,6 +380,8 @@ export const FACT_HOME_ACTIONS = {
     input: z.object({ rfp_id: z.string().min(1).describe("The RFP's id."), change_id: z.string().min(1).describe("The accepted change's id, from the RFP's Changes page."), fact_id: z.string().min(1).describe("The fact's id, from Facts."), home: z.enum(["keep", "scoped", "update"]).describe("keep for this RFP only, scoped to add a scoped fact, update to make it the fact's value.") }),
     rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}`, "/content/facts"],
+    preview: (i, { db, principal }) => placeFactPreview(db, i, { ids: ids(principal), role: principal.role }),
+    lasting: "Answers are read against the figure where it is placed, until someone changes it on Facts.",
     run: (i, { db, principal }): FactHomeResult => {
       const c = db.select({ rfp_id: proposed_changes.rfp_id }).from(proposed_changes).where(eq(proposed_changes.proposed_change_id, i.change_id)).get();
       if (c?.rfp_id !== i.rfp_id) return { ok: false, message: "That change isn't on this RFP." };
@@ -330,6 +399,8 @@ export const FACT_HOME_ACTIONS = {
     // A value kept for an RFP is that RFP's, so a closed one refuses the take-back like any other write on it.
     rfp: (i) => (i.scope === "rfp" ? i.scope_id : ""),
     refresh: (i) => ["/content/facts", ...(i.scope === "rfp" ? [`/rfps/${i.scope_id}`] : [])],
+    preview: (i, { db, principal }) => removeValuePreview(db, i, { ids: ids(principal), role: principal.role }),
+    lasting: "The kept value is gone; keeping it again starts from an answer's edit.",
     run: (i, { db, principal }) => removeFactValue(db, { ...i, actor_id: principal.actor_id, ids: ids(principal), role: principal.role }),
   }),
   fact_request_decide: defineAction({
@@ -341,6 +412,8 @@ export const FACT_HOME_ACTIONS = {
     undo: "none",
     input: z.object({ request_id: z.string().min(1).describe("The request's id, from Facts."), decision: z.enum(["apply", "dismiss"]) }),
     refresh: () => ["/content/facts"],
+    preview: (i, { db, principal }) => requestPreview(db, i, { ids: ids(principal), role: principal.role }),
+    lasting: "The request is answered for good, and an applied value reaches every RFP.",
     run: (i, { db, principal }) => decideFactRequest(db, { ...i, actor_id: principal.actor_id, ids: ids(principal), role: principal.role }),
   }),
 };

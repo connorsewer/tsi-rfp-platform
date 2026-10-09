@@ -1,32 +1,38 @@
 {
- "key": "5fc47d2b8addb671719e6f801ac6407b",
+ "key": "97d1045f76b8df0a08eb6bef4214cf90",
  "chunks": [
   {
    "type": "stream-start",
-   "warnings": []
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
   },
   {
    "type": "tool-input-start",
-   "id": "call_EEA7QqL9ixlKEHJXHso9R1RZ",
+   "id": "call_jhGsO4WuEJcSa7UBd4Zv1ICz",
    "toolName": "page_read"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_EEA7QqL9ixlKEHJXHso9R1RZ",
+   "id": "call_jhGsO4WuEJcSa7UBd4Zv1ICz",
    "delta": "{\"path\":\"/rfps/⟨id:1⟩/drafting?requirement=⟨id:2⟩\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_EEA7QqL9ixlKEHJXHso9R1RZ"
+   "id": "call_jhGsO4WuEJcSa7UBd4Zv1ICz"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_EEA7QqL9ixlKEHJXHso9R1RZ",
+   "toolCallId": "call_jhGsO4WuEJcSa7UBd4Zv1ICz",
    "toolName": "page_read",
    "input": "{\"path\":\"/rfps/⟨id:1⟩/drafting?requirement=⟨id:2⟩\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_084ec82f91c24dd7006ac884decf7087d2b98a6d870cd0ca5f"
+     "itemId": "fc_0aaea8f403e3db53006ac890becffc87d2aac49900995b5c47"
     }
    }
   },
@@ -37,10 +43,10 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 2575,
+     "total": 4631,
      "noCache": 3,
      "cacheRead": 0,
-     "cacheWrite": 2572
+     "cacheWrite": 4628
     },
     "outputTokens": {
      "total": 74,
@@ -48,21 +54,21 @@
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 2575,
+     "input_tokens": 4631,
      "input_tokens_details": {
-      "cache_write_tokens": 2572,
+      "cache_write_tokens": 4628,
       "cached_tokens": 0
      },
      "output_tokens": 74,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 2649
+     "total_tokens": 4705
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_084ec82f91c24dd7006ac884dd741487d2b6b0685203268075",
+     "responseId": "resp_0aaea8f403e3db53006ac890bdeae087d2a21630c612249a45",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

@@ -27,7 +27,7 @@ export const ACTOR_ID = "decide.generatePlan";
 export type MilestoneRow = typeof project_milestones.$inferSelect;
 export type TaskRow = typeof tasks.$inferSelect;
 
-const PLANNABLE_STATES = ["pursue_approved", "tier_assigned", "kickoff_pending", "planning", "drafting"] as const;
+export const PLANNABLE_STATES = ["pursue_approved", "tier_assigned", "kickoff_pending", "planning", "drafting"] as const;
 
 /** The submission milestone is the deadline itself and is never moved by a model. */
 export const SUBMISSION_MILESTONE_TYPE = "submission";

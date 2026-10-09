@@ -1,12 +1,13 @@
 import { eq } from "drizzle-orm";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { decideProposed, propose } from "@/lib/changes/proposed";
 import { extractNumbers, factsForRfp, flagFor } from "@/lib/governance/numbers";
-import { runAction } from "@/lib/actions/define";
-import { FACT_HOME_ACTIONS, decideFactRequest, factValues, openFactRequests, placeFact, removeFactValue, touchedFacts, valueWords } from "./fact-home";
-import { addFact } from "./stewardship";
+import { mintCard, press } from "@/lib/actions/cards";
+import { runAction, type ActionDef } from "@/lib/actions/define";
+import { FACT_HOME_ACTIONS, decideFactRequest, factValues, openFactRequests, placeFact, placeFactPreview, removeFactValue, removeValuePreview, requestPreview, touchedFacts, valueWords } from "./fact-home";
+import { addFact, changeFactValue } from "./stewardship";
 
 const NEIL = "neil.ortiz";
 
@@ -97,5 +98,57 @@ describe("where an answer's new figure holds", () => {
     const [m] = extractNumbers("We have 5,200 employees today.");
     expect(valueWords(m, "employees")).toBe("5,200");
     expect(valueWords(m, null)).toBe("5,200 employees");
+  });
+});
+
+// WO-ask step 2: each act's card says what pressing does, and refuses what the act would refuse for this person.
+describe("a card for a fact's new home", () => {
+  const says = (p: ReturnType<typeof placeFactPreview>) => ("says" in p ? p.says : `refused: ${p.message}`);
+
+  it("says where the figure would hold, and who it goes to when the person doesn't keep the fact", () => {
+    const { db, steward, fact_id, wr, change_id } = setup();
+    const on = { rfp_id: wr.rfp_id, change_id, fact_id };
+    expect(says(placeFactPreview(db, { ...on, home: "keep" }, writer))).toBe("Keep 5,200 for Company headcount on this RFP, while the registry still says 4,900");
+    expect(says(placeFactPreview(db, { ...on, home: "scoped" }, writer))).toBe("Read Company headcount as 5,200 on every ARM RFP");
+    expect(says(placeFactPreview(db, { ...on, home: "update" }, writer))).toBe("Ask Patty Peterson to change Company headcount to 5,200");
+    expect(says(placeFactPreview(db, { ...on, home: "update" }, { ids: [steward.person_id], role: "writer" }))).toBe("Change Company headcount from 4,900 to 5,200 in the registry, for every RFP");
+    expect(says(placeFactPreview(db, { ...on, rfp_id: "another-rfp", home: "keep" }, writer))).toBe("refused: That change isn't accepted on an answer on this RFP, so it has no figure to place.");
+  });
+
+  it("says what taking back a kept value leaves, and refuses a line of business's to anyone who doesn't keep the fact", () => {
+    const { db, fact_id, wr, change_id } = setup();
+    placeFact(db, { change_id, fact_id, home: "keep", actor_id: NEIL, ...writer });
+    placeFact(db, { change_id, fact_id, home: "scoped", actor_id: NEIL, ...writer });
+    expect(removeValuePreview(db, { fact_id, scope: "rfp", scope_id: wr.rfp_id }, writer)).toMatchObject({ says: "Take back 5,200 for Company headcount on WR Berkley RFP, so it reads the registry's 4,900 again" });
+    expect(removeValuePreview(db, { fact_id, scope: "line_of_business", scope_id: "ARM" }, writer)).toMatchObject({ code: "invalid_input", message: expect.stringContaining("takes back a line of business's value") });
+    expect(removeValuePreview(db, { fact_id, scope: "rfp", scope_id: "another-rfp" }, writer)).toMatchObject({ message: "That value was already taken back." });
+  });
+
+  it("says the steward's answer to a request, and refuses anyone else", () => {
+    const { db, steward, fact_id, change_id } = setup();
+    placeFact(db, { change_id, fact_id, home: "update", actor_id: NEIL, ...writer });
+    const [req] = openFactRequests(db);
+    const patty = { ids: [steward.person_id], role: "writer" as const };
+    expect(requestPreview(db, { request_id: req.request_id, decision: "apply" }, patty)).toMatchObject({ says: "Change Company headcount from 4,900 to 5,200 in the registry, as Neil Ortiz asked" });
+    expect(requestPreview(db, { request_id: req.request_id, decision: "dismiss" }, patty)).toMatchObject({ says: "Close Neil Ortiz's request to change Company headcount to 5,200, keeping 4,900" });
+    expect(requestPreview(db, { request_id: req.request_id, decision: "apply" }, writer)).toMatchObject({ code: "invalid_input", message: "The person who keeps this fact, or a super admin, answers it." });
+  });
+
+  it("moves on at the press when the registry's value changed after the card was drawn", async () => {
+    vi.stubEnv("ASK", "on");
+    vi.stubEnv("CSP", "enforce");
+    vi.stubEnv("ASK_ACTS", "on");
+    try {
+      const { db, steward, fact_id, wr, change_id, registry } = setup();
+      const asker = { person_id: NEIL, actor_id: NEIL, role: "writer" as const, via: "ask" as const, correlation_id: "turn-1", turn_id: "turn-1" };
+      const card = await mintCard(db, FACT_HOME_ACTIONS.fact_place_change as unknown as ActionDef, asker, { rfp_id: wr.rfp_id, change_id, fact_id, home: "keep" });
+      if (!card.ok) throw new Error(card.message);
+      changeFactValue(db, { fact_id, value_text: "5,000", where: "HR, 2026", actor_id: steward.person_id });
+      expect(await press(db, asker, { card_id: card.card_id, decision: "accepted" })).toMatchObject({ ok: false, code: "moved_on" });
+      expect(factValues(db, wr.rfp_id)).toEqual([]);
+      expect(registry()).toBe("5,000");
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });
