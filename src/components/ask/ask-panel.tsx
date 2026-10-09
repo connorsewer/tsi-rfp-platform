@@ -22,6 +22,7 @@ import { UndoTurn } from "./undo-turn";
 import { Composer, type Attached } from "./composer";
 import { MessageScroller, MessageScrollerButton, MessageScrollerContent, MessageScrollerItem, MessageScrollerProvider, MessageScrollerViewport } from "./message-scroller";
 import { escapeDoes } from "./escape";
+import { useGhost } from "./ghost";
 import { askedBefore } from "./recall";
 import { Suggestion, Suggestions } from "./suggestion";
 import { useAsk, type ShownTurn } from "./use-ask";
@@ -315,6 +316,7 @@ export function AskPanel({
   // At full size the conversation and the composer keep to a 620 px column in the middle.
   const column = full ? "px-[max(2rem,calc((100%-620px)/2))]" : "px-4";
   const rfpName = shell.rfpId && shell.rfpId === rfpIn(shell.path) ? shell.rfpName : null;
+  const ghost = useGhost(shell.rfpId && shell.rfpId === rfpIn(shell.path) ? shell.rfpId : null, running);
   const page = [rfpName, title].filter(Boolean).join(" · ");
 
   return (
@@ -451,6 +453,11 @@ export function AskPanel({
         onSubmit={submit}
         onStop={() => void stop()}
         questions={questions}
+        ghost={ghost}
+        onGhost={(text) => {
+          setPicked(text);
+          setDraft(text);
+        }}
       />
     </aside>
   );
