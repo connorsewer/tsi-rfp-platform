@@ -1,0 +1,98 @@
+{
+ "key": "bcf77d711c1caef03b555e0cdc4cf8bc",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0e0512a3d7a436aa006ac9132a267887d281f79443662baa4f:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0e0512a3d7a436aa006ac9132a267887d281f79443662baa4f",
+     "reasoningEncryptedContent": "gAAAAABqyRMqY0B7zNTT37YXdsSUVDcsk74uk8GVlq1NG1tDrarAMWizCfQdniofF5yLuQaOai2BV5uMKUf20UQWlOADyGBLDY2dXxyK4nf1prk5M1hLc_z9SChEogT6Fqsa-lNce-Zh4WxlMu0JZdjtBOVEl5no56rN101BILDME5gLYThZBuhCxP_4-RXM3JDiinoBPTYv6rt0r7gJ8z2ane32kCJTMhAwv-7BYwokj_6q5QNzM-HCq4QccVeKChss_VIOs-u2K4-xNc7fMjVEmSTND1MxDWLivyRR0K8UpPXDW6NR5EvJd7scH3wS1VzD4T3WuuMC9mR8sVCBjvMotB19qw3XlrmBYcpxTfohKhBlbqnc_uKaFWk2ACFFms1pZvFuHduf5Zwv-nGoUzylcALVNNpLKYjaEiPZ17OGcpj_qVpfYXZO9JJCmN1FpguKqWRovjx5bNBwfZbjLhOw0evyZrnt4HnRyGASy6ZswfX5oEQmYXeFokXYpIUIo8AGlWAw5Oo8bFDY6WWJagwnRFFueNiXj1Kt_BEuUHi5KHg3Zv2igH6f93I2NHXNrubi6k4_Yl4wcvkh_7h5K2TKeA57HO-m3MEIvD-uQGQw1SHEH_RYcy1e2-p8ZxMPJFoXyNZIhyh3Njbds48yIjW1DJy5bBzqNFiBvpxN3b5rVtPioCHkUJbj2JcwFpdfXzxkkeoAgzgH2l6GVzl_bpvd1Cpe2RjapZnMdyomOHE68l2klHU4PF3RpfxxPnCNA63c1MUuVL5z7RG0WcvS4RyOnapyzlHKRPfu2cIIhe7Vy-NXpAAEjIFPHtahNsAql0B4kLz7QfaLdBmu2Uukj6QfZ-0YRZN-kacai6Zv8h3lpGvYgHkUYQcMWwPgQtQvt3mKpM9MDqaJlYBMyRRf-Kwnm9vZCVM9GKzCkxNqgx33Db1DhHkGAcdLGdiX4wSunNXCj-y1HdHWQI06JXuRAZaL3VfwyEM4KBgyOzdh-C-wAEjAMw96SrSHztjqWc_O8d7e9MGQsOFXkZVRfIqbBWWXPYirMUu5YAc3BubwTrqCJoVnoQeM81t1GYQpd9uozEbluN774H17eYBWXVKKVkRdFJUlgCgjipCssAF5xaj9ff6XKWgMv0rkcbvLHz4vM07ciThnmmlDZ8sPw0S4NwoFK0VWtmgCkw=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0e0512a3d7a436aa006ac9132a267887d281f79443662baa4f:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0e0512a3d7a436aa006ac9132a267887d281f79443662baa4f",
+     "reasoningEncryptedContent": "gAAAAABqyRMq6QJFGHCn5NPKNlhZJCiM5grc6NkBv2PDTv4hES2NeK6fXxXConAvpmFXbqGXcQecuAPVjutmMg8deRDS6Pk-OxzTZoQNMrcWreoE4humTAaeVu3DyVWRpMSlBp4_ZmzmgipTmeQ2zFslPWWwP-WeBg0GAxQAnNY-mvkR5EUiCYtBv5o3zokJX6uGdD_bgkBz2YVoeo2hfOFcpO2PwEFX52resS86ZB_McPdtmdkN_K5n-mwdKvqsRSUepRGwZG7S-UbYv722MdmeKY_m5t3zcz5CdijQjbYJeMe-rlpNVm3LiZnRH4QfPk3AXjc1LOslBFZM5zcRaii2kcJZBdJbYSOofdi8tZMWCp5ullBmXc6nmOITNBu1dnbbnE-ZSqR7KP9VF0UFlKwIzDeOsXbt0cK1ZZh2z6X7U6-2IoVdJNCC5Ig-ghWslZZHEp0zzXlbehZwb4iyrwtRSoBh0Q3V8iNIfE-j3tUJTLaIC0qbONgDdGxIyWR2HM4mZaV82QY0HWH-h6jW3WxWqwlKZ_UklIFe7p-_brg3uK9qSpea8SSn5yZJyUsTs5h_USKI85HOB8PBRE4BP9pNZzsu11vyqkgW3HVG9emLrInpdN_PDNRaU9VnGZgSuW1eZ610UoIhDGkmV2xvre9aS2c7Wo2DVpT_yXd6F4boB4xFPpaamYiWwzZNnDh7-99dUzJEEhttL60ZhMETPxOMLs3Iqitibl--6k1Pq0SOGLCjzg49OGXtjjp-Ygxsyvo9_Dg0fj4mF-5JmInMFZp1VmTAHZu8NbINHE2XklkOr_STKwjmU5TnkIhIGGzx8O1EnQddWs8YXAzqJrtV9R7vaqtgLzi0WBY4rJJ-FVzeg9bbXvHRA3EapKbXHf098uTSdVXL95YbMooHY0N5n-LdpPiMH4HKI38dX5wjNwRZICLjyyWPn3O61jw4vbg5xM1xaLSWZ2zDfNfk7kgMTwSgZJyMARgR_Q4ZjNbRUFbXbl0d_jWy-nmS_-ZuyynD2hZHwITB1CajYNR3edMbV_EOTSvkZMrhMq6hfzOr5Ny_LpFVHqLsBtboBTt_HjbTNMb_i15UgD3XOpKaLxWIhdW38shtiIgY0gsBzcj6qd62I-uF30WfCN7n9_B3H7H9DEAvDQtIafPgS5kJDhAND5m8wPg3LOAkJafAi4_zCeOD3KgF1pZisTk4Dy-oQGhG88X0jaKjEwCd"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_UHFe2fxjB0vQlKs2FpFhaCEr",
+   "toolName": "answer_revise"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_UHFe2fxjB0vQlKs2FpFhaCEr",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"note\":\"Shorten this answer to one sentence, retaining the supported details about encryption in transit and at rest and key management only if they fit; keep citations where they hold.\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_UHFe2fxjB0vQlKs2FpFhaCEr"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_UHFe2fxjB0vQlKs2FpFhaCEr",
+   "toolName": "answer_revise",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"note\":\"Shorten this answer to one sentence, retaining the supported details about encryption in transit and at rest and key management only if they fit; keep citations where they hold.\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0e0512a3d7a436aa006ac9132a526c87d284945a7aaf4bce2d"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8280,
+     "noCache": 3,
+     "cacheRead": 5657,
+     "cacheWrite": 2620
+    },
+    "outputTokens": {
+     "total": 120,
+     "text": 110,
+     "reasoning": 10
+    },
+    "raw": {
+     "input_tokens": 8280,
+     "input_tokens_details": {
+      "cache_write_tokens": 2620,
+      "cached_tokens": 5657
+     },
+     "output_tokens": 120,
+     "output_tokens_details": {
+      "reasoning_tokens": 10
+     },
+     "total_tokens": 8400
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e0512a3d7a436aa006ac91329579087d29a005fe74dfba7e6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

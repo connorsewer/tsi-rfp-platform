@@ -1,0 +1,78 @@
+{
+ "key": "add357681446bdeeb084b7f172214010",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_JmGiwMOCrXhGK9TTZalevd3K",
+   "toolName": "answer_revise"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_JmGiwMOCrXhGK9TTZalevd3K",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:4⟩\",\"note\":\"In section 1, replace every instance of TSI with Transworld Systems. Keep the rest of this answer's meaning and citations intact.\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_JmGiwMOCrXhGK9TTZalevd3K"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_JmGiwMOCrXhGK9TTZalevd3K",
+   "toolName": "answer_revise",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:4⟩\",\"note\":\"In section 1, replace every instance of TSI with Transworld Systems. Keep the rest of this answer's meaning and citations intact.\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_01b12ca8bae9d766006ac9133fc56487d2bc20be7bf916f6ce"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10303,
+     "noCache": 3,
+     "cacheRead": 10089,
+     "cacheWrite": 211
+    },
+    "outputTokens": {
+     "total": 109,
+     "text": 109,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10303,
+     "input_tokens_details": {
+      "cache_write_tokens": 211,
+      "cached_tokens": 10089
+     },
+     "output_tokens": 109,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10412
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01b12ca8bae9d766006ac9133eaae887d2b1ca8f0afb5caa5e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
