@@ -83,6 +83,7 @@ export function AskPanel({
   full,
   onSize,
   onClose,
+  conversation,
 }: {
   opening: AskOpening | null;
   /** Changes each time Ask is opened or brought forward by a key or openAsk: focus goes to the composer. */
@@ -90,8 +91,11 @@ export function AskPanel({
   full: boolean;
   onSize: (size: "dock" | "full", via?: "key" | "click") => void;
   onClose: () => void;
+  /** R1: the conversation the shell holds, which stays put while a move to another page puts `?ask=` back; the URL's when not given. */
+  conversation?: string | null;
 }) {
-  const [askId, setAskId] = useQueryState("ask");
+  const [urlAsk, setAskId] = useQueryState("ask");
+  const askId = conversation === undefined ? urlAsk : conversation;
   const router = useRouter();
   const shell = useShellState();
   const zone = useZone();

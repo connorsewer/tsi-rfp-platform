@@ -1,13 +1,21 @@
 /**
  * R1, DESIGN.md Ask "Ask follows the person". While Ask is open, a move to another page of the app
- * keeps it open: the destination carries `ask` and `askv`. The URL stays the source of truth, so a
- * pasted link opens the same conversation, and Back and Forward follow history as they always have.
+ * keeps it open. The URL stays the source of truth: the page the person lands on gets `ask` and
+ * `askv` back by a replace (never a push), so Back goes to the page before, and a pasted link
+ * opens the same conversation. Back and Forward follow history as they always have, so Back to a
+ * page without Ask closes it. Esc, ⌘J and the close control close it on the page it's on.
  *
- * Never carried: links that leave the app, downloads, `/api` paths, the route handlers that answer
- * with a file (the Word, CSV and file routes), and the pages that stand outside the shell (sign-in,
- * a welcome link, a review link). Sign-out is a server action, not a link, so it carries nothing.
+ * It follows every move, however it was made (a link, a row, a breadcrumb, the palette, a key),
+ * without taking over a single click: Next's links navigate as they always do, with their own
+ * replace and scroll, and the unsaved-changes guard still asks first. For the moment between
+ * landing and the replace, the shell holds the conversation it had (`DockSeen.ask`), so the panel
+ * neither closes nor reloads.
  *
- * Pure, so it's tested without a browser; the shell wires it to clicks and to `router.push`.
+ * Never carried: the paths below (a file, a Word copy, an /api path, sign-in, a welcome or review
+ * link). Links that leave the app and downloads never change the app's URL, so there is nothing to
+ * carry; sign-out lands on sign-in.
+ *
+ * Pure, so it's tested without a browser; the shell feeds it each URL it renders.
  */
 
 /** The query keys the dock lives in. `ev` is Evidence's own and is never carried: a source belongs to the page it was opened on. */
@@ -30,6 +38,7 @@ export const NEVER_CARRY: readonly RegExp[] = [
   /^\/content\/export\/markdown$/,
   /^\/intake\/[^/]+\/file\//,
   /^\/rfps\/[^/]+\/decision\/exceptions$/,
+  /^\/rfps\/[^/]+\/decision\/summary\/file$/,
   /^\/rfps\/[^/]+\/drafting\/proposal\/file$/,
   /^\/rfps\/[^/]+\/export\/(word|crm)$/,
   /^\/rfps\/[^/]+\/export\/questionnaire\//,
@@ -39,60 +48,66 @@ export const NEVER_CARRY: readonly RegExp[] = [
 
 export const neverCarries = (pathname: string): boolean => NEVER_CARRY.some((r) => r.test(pathname));
 
-/** The dock's keys as they stand now; empty when Ask is closed. */
-export function dockParams(search: URLSearchParams): Array<[string, string]> {
-  if (!search.get("ask")) return [];
-  return DOCK_KEYS.flatMap((k) => {
-    const v = search.get(k);
-    return v ? [[k, v] as [string, string]] : [];
-  });
+/** Where the person is, without the dock's keys: a change here is a move to another page or view. */
+export function placeOf(pathname: string, search: URLSearchParams): string {
+  const rest = new URLSearchParams(search);
+  for (const k of DOCK_KEYS) rest.delete(k);
+  const q = rest.toString();
+  return q ? `${pathname}?${q}` : pathname;
+}
+
+/** What the shell last saw of the dock. */
+export interface DockSeen {
+  place: string;
+  /** The conversation the dock shows: the URL's, or the one held while a move's replace lands. */
+  ask: string | null;
+  askv: string | null;
+  /** The last Back or Forward already accounted for (`DockNow.traversal.n`). */
+  traversal: number;
+  /** A move left `ask` behind, and the shell is putting it back. */
+  carrying: boolean;
+}
+
+/** The latest Back or Forward: how many so far, and the place it went to. */
+export interface Traversal {
+  n: number;
+  place: string;
+}
+
+export interface DockNow {
+  pathname: string;
+  search: URLSearchParams;
+  /** Noted as the press happens, before the router renders where it went. */
+  traversal: Traversal;
+}
+
+export function firstDock(now: DockNow): DockSeen {
+  return { place: placeOf(now.pathname, now.search), ask: now.search.get("ask"), askv: now.search.get("askv"), traversal: now.traversal.n, carrying: false };
 }
 
 /**
- * `href` with Ask's keys carried over from `search`, when Ask is open and `href` is a page of this
- * app; otherwise `href` as it was. A destination that names its own `ask` keeps it (a "Go to it"
- * link to another conversation). Relative hrefs resolve against `from`.
+ * The dock after the URL becomes `now`; the same object when nothing changed, so the shell can
+ * compare by identity.
+ * - The URL names a conversation: that one, as it says.
+ * - The same place without `ask`: closed (Esc, ⌘J, the close control), unless a carry is still
+ *   landing.
+ * - Another place without `ask`, reached by Back or Forward: closed, as history says.
+ * - Another place without `ask`, reached any other way, while Ask was open, on a page in the
+ *   shell: carried, holding the conversation until the replace lands.
+ * Every move uses up the latest Back or Forward, so a later link to the same place still carries.
  */
-export function keepDock(href: string, search: URLSearchParams, from: string): string {
-  const carry = dockParams(search);
-  if (!carry.length) return href;
-  let to: URL;
-  try {
-    to = new URL(href, from);
-  } catch {
-    return href;
-  }
-  const here = new URL(from);
-  if (to.origin !== here.origin || neverCarries(to.pathname) || to.searchParams.has("ask")) return href;
-  for (const [k, v] of carry) to.searchParams.set(k, v);
-  return `${to.pathname}${to.search}${to.hash}`;
-}
-
-/** What a click needs to know to be a plain in-app navigation. */
-export interface Click {
-  button: number;
-  metaKey: boolean;
-  ctrlKey: boolean;
-  shiftKey: boolean;
-  altKey: boolean;
-  defaultPrevented: boolean;
-}
-
-/** What an anchor needs to say for its click to carry Ask. */
-export interface Anchor {
-  href: string;
-  target: string;
-  download: boolean;
-}
-
-/**
- * Where a click on `a` should go with Ask kept open, or null when the click is the browser's own (a
- * modifier, a middle click, a new tab, a download), someone else already handled it, or nothing
- * needs carrying.
- */
-export function carriedClick(e: Click, a: Anchor, search: URLSearchParams, from: string): string | null {
-  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return null;
-  if ((a.target && a.target !== "_self") || a.download) return null;
-  const to = keepDock(a.href, search, from);
-  return to === a.href || new URL(to, from).href === new URL(a.href, from).href ? null : to;
+export function nextDock(prev: DockSeen, now: DockNow): DockSeen {
+  const place = placeOf(now.pathname, now.search);
+  const ask = now.search.get("ask");
+  const askv = now.search.get("askv");
+  const moved = place !== prev.place;
+  const back = moved && now.traversal.n !== prev.traversal && now.traversal.place === place;
+  const traversal = moved ? now.traversal.n : prev.traversal;
+  let next: DockSeen;
+  if (ask) next = { place, ask, askv, traversal, carrying: false };
+  else if (!moved) next = prev.carrying ? prev : { place, ask: null, askv: null, traversal, carrying: false };
+  else if (prev.ask && !back && !neverCarries(now.pathname)) next = { place, ask: prev.ask, askv: prev.askv, traversal, carrying: true };
+  else next = { place, ask: null, askv: null, traversal, carrying: false };
+  const same = next.place === prev.place && next.ask === prev.ask && next.askv === prev.askv && next.traversal === prev.traversal && next.carrying === prev.carrying;
+  return same ? prev : next;
 }
