@@ -15,7 +15,6 @@ Every alert region was read in G-34 (92 regions in 69 files). All but one were e
 
 **Guard:** `src/lib/design/alert-roles.test.ts` fails when
 
-- a file gains or loses a `role="alert"` (the test holds a reviewed count per file; a new one is a decision, so read the rule above and update the count),
 - `aria-live="assertive"` appears anywhere in `src`,
 - a literal alert is not drawn in the error colour (`text-gov-contradicts` or `text-destructive`), outside the two page-level error screens and Ask's composer line.
 
