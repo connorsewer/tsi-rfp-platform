@@ -54,6 +54,8 @@ import {
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { WhoCan } from "@/components/shell/who-can";
+import { seesRfpEdits } from "@/lib/shell/who-can";
+import { isClosed } from "@/lib/rfp/lifecycle";
 
 export const metadata = { title: "Plan & assign · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -93,7 +95,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
     deadlineSource,
     deadlineMs,
     lastDay,
-    canEdit,
+    canEdit: roleEdits,
     pursued,
     approved,
     planRunning,
@@ -111,8 +113,11 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
     sections,
     names,
   } = page;
+  // Design audit B8: a closed RFP's plan is a record.
+  const closed = isClosed(rfp.lifecycle_state);
+  const canEdit = roleEdits && !closed && (await seesRfpEdits(db, rfp_id));
   // D-113: a super admin changes the kick-off questions here.
-  const canEditQuestions = await seesSuperAdminEdits();
+  const canEditQuestions = canEdit && (await seesSuperAdminEdits());
 
   const kickoffForm = (
     <KickoffAnswers
@@ -263,6 +268,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
         writerIds={rfp.proposal_writer_ids}
         names={names}
         load={load}
+        canChange={canEdit}
         assign={
           canEdit ? (
             <AssignOwnersButton
@@ -319,7 +325,8 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
         <div>
           <dt className="text-meta text-muted-foreground">Due date</dt>
           <dd className="font-semibold tabular-nums">{formatDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, deadlineSource)}</dd>
-          <dd className="text-meta text-muted-foreground">{dueInLabel(rfp.submission_deadline, undefined, rfp.submission_timezone)}</dd>
+          {/* Design audit B8: a closed RFP is past counting down. */}
+          {!closed && <dd className="text-meta text-muted-foreground">{dueInLabel(rfp.submission_deadline, undefined, rfp.submission_timezone)}</dd>}
         </div>
         <div>
           <dt className="text-meta text-muted-foreground">Clarifying question deadline</dt>
@@ -350,11 +357,13 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
       {milestones.length === 0 ? (
         <EmptyState
           variant="panel"
-          title={planRunning ? "The plan is being drafted" : "No plan yet"}
+          title={planRunning ? "The plan is being drafted" : closed ? "No plan was drafted" : "No plan yet"}
           body={
             planRunning
               ? "It's back-planned from the deadline for the suggested tier. You confirm the tier and the plan together when it's back."
-              : pursued
+              : closed
+                ? "This RFP closed before a plan was drafted."
+                : pursued
                 ? "Draft it for the suggested tier. The submission milestone is the deadline itself."
                 : "The plan is drafted for the suggested tier once the RFP is pursued."
           }

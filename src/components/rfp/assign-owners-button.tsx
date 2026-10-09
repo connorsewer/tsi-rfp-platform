@@ -24,7 +24,7 @@ export function AssignOwnersButton(props: {
   return (
     <>
       <Button variant={props.unassigned ? "default" : "outline"} onClick={() => setOpen(true)}>
-        Assign owners
+        Assign questions
       </Button>
       <OwnerSheet {...props} open={open} onOpenChange={setOpen} />
     </>

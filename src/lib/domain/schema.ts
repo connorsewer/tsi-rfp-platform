@@ -1280,6 +1280,10 @@ export const workflow_events = sqliteTable(
     related_object_type: text(),
     related_object_id: text(),
     metadata: json<Record<string, unknown>>().notNull().default({}),
+    // G-10a. Tamper evidence: each row's sha256 over the one before it and its own fields
+    // (src/lib/domain/event-chain.ts). Null only on rows from before the chain, until the open fills them.
+    prev_hash: text(),
+    hash: text(),
   },
   (t) => [
     index("workflow_events_rfp_idx").on(t.rfp_id, t.sequence),
@@ -1290,6 +1294,18 @@ export const workflow_events = sqliteTable(
     index("workflow_events_correlation_idx").on(t.correlation_id),
   ],
 );
+
+/**
+ * G-10a. The app.declared_change flag. Triggers refuse UPDATE and DELETE on workflow_events
+ * (drizzle/0040) unless a row is here. The paths that may change the record, the D-145 RFP delete,
+ * a person's erasure (G-11b) and the demo reset, hold a row inside their own transaction, so no
+ * other writer ever sees it, and each lists what it changed on its own event
+ * (src/lib/domain/event-chain.ts declaredChange).
+ */
+export const declared_change = sqliteTable("declared_change", {
+  reason: text().primaryKey(),
+  set_at: now().notNull(),
+});
 
 // ------------------------------------------------------------ jobs, settings
 

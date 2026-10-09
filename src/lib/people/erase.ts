@@ -6,6 +6,7 @@ import { erase as eraseEntries, refDigest, removeFiles } from "@/lib/library/del
 import { libraryDocuments } from "@/lib/library/artifact-match";
 import { sameName } from "@/lib/library/key-personnel";
 import { accounts, agent_keys, ask_turns, content_items, domain_owners, fact_stewardship, people, requirements, review_requests, rfp_opportunities, sessions, sme_questions, tasks, workflow_events } from "@/lib/domain/schema";
+import { declaredChange, storedHashes } from "@/lib/domain/event-chain";
 import { recordEvent } from "@/lib/domain/events";
 import { revokeKeysFor } from "@/lib/agent/keys";
 import { lastSuperAdmin } from "@/lib/auth/accounts";
@@ -327,11 +328,16 @@ export function erasePerson(
     }
 
     // Events: the words in each, then the actor on each. Every row changed is listed on the erasure.
+    // A declared change (G-10a): the append-only triggers allow it only while the flag is held.
     const touched = new Set<number>();
-    for (const c of EVENT_COLUMNS) for (const k of swapColumn(tx, { table: "workflow_events", key: "sequence", column: c.column, json: c.json }, swaps)) touched.add(Number(k));
+    declaredChange(tx, "person_erase", () => {
+      for (const c of EVENT_COLUMNS) for (const k of swapColumn(tx, { table: "workflow_events", key: "sequence", column: c.column, json: c.json }, swaps)) touched.add(Number(k));
+      if (account) {
+        for (const r of tx.select({ s: workflow_events.sequence }).from(workflow_events).where(eq(workflow_events.actor_id, account.actor_id)).all()) touched.add(r.s);
+        tx.update(workflow_events).set({ actor_id: former }).where(eq(workflow_events.actor_id, account.actor_id)).run();
+      }
+    });
     if (account) {
-      for (const r of tx.select({ s: workflow_events.sequence }).from(workflow_events).where(eq(workflow_events.actor_id, account.actor_id)).all()) touched.add(r.s);
-      tx.update(workflow_events).set({ actor_id: former }).where(eq(workflow_events.actor_id, account.actor_id)).run();
       for (const [table, column] of ACTOR_COLUMNS) tx.run(sql`update ${sql.identifier(table)} set ${sql.identifier(column)} = ${former} where ${sql.identifier(column)} = ${account.actor_id}`);
     }
 
@@ -357,8 +363,8 @@ export function erasePerson(
       related_object_id: p.person_id,
       metadata: {
         placeholder,
-        // G-10a: the hash chain check accepts a changed row only when an erasure lists it.
-        touched: [...touched].sort((a, b) => a - b).map((sequence) => ({ sequence })),
+        // G-10a: the chain check accepts a changed row only when an erasure lists it with the hash it keeps.
+        touched: storedHashes(tx, [...touched]),
         resumes_and_bios_removed: papers.length,
         library_deletes,
         replaced: { events: touched.size, text, ask_conversations_removed: forgotten, ask_titles: ask.titles, ask_parts: ask.parts, ask_turns: ask.turns, ask_calls: ask.calls, ask_ended: ask.ended },

@@ -49,7 +49,7 @@ interface Clarify {
 type Piece =
   | { kind: "text"; text: string; cited: Set<string> }
   | { kind: "clarify"; q: Clarify }
-  | { kind: "card"; id: string; says: string }
+  | { kind: "card"; id: string; says: string; read: Array<{ href: string; page: string }> }
   | ({ kind: "download" } & WordCopy)
   | { kind: "block"; block: TableBlock }
   | { kind: "block-says"; says: string }
@@ -81,6 +81,13 @@ function numbered(shown: readonly Piece[]): Map<string, number> {
   return numbers;
 }
 
+/** A page the turn read, by its title, as `page_read` answered (audit B5: the evidence a card names). */
+function readOf(p: ToolPart): { href: string; page: string } | null {
+  const o = p.output as { ok?: unknown; path?: unknown; page?: unknown } | undefined;
+  const href = p.state === "output-available" && o?.ok && typeof o.path === "string" ? appHref(o.path) : null;
+  return href && typeof o?.page === "string" && o.page ? { href, page: o.page } : null;
+}
+
 /** A card an act tool made: its id, and the sentence Ask was given (labelled, when it quotes outside text). */
 function cardOf(p: ToolPart): { id: string; says: string } | null {
   const id = (p.output as { card?: { id?: unknown } } | undefined)?.card?.id;
@@ -88,42 +95,70 @@ function cardOf(p: ToolPart): { id: string; says: string } | null {
   return typeof id === "string" && says ? { id, says } : null;
 }
 
-/** The answer's pieces in order: each text with the ids its citation check kept, a clarifying question, and each card. */
-function pieces(parts: Part[], live: boolean): Piece[] {
+/**
+ * The answer's pieces in order: each text with the ids its citation check kept, a clarifying
+ * question, and each card. A card draws after the text that follows its call, Ask's sentence
+ * introducing it, so it never reads before what it is (audit B5); with no text after it, it stays
+ * last. Each card names the pages the turn read before it.
+ */
+export function pieces(parts: Part[], live: boolean): Piece[] {
   const out: Piece[] = [];
+  const read: Array<{ href: string; page: string }> = [];
+  let cards: Piece[] = [];
+  const push = (piece: Piece) => {
+    out.push(piece);
+    if (piece.kind !== "text" || !cards.length) return;
+    out.push(...cards);
+    cards = [];
+  };
   parts.forEach((p, i) => {
     if (p.type === "text") {
       const next = parts[i + 1] as { type: string; data?: { ids?: string[] } } | undefined;
       const text = live && "state" in p && p.state === "streaming" ? settled(p.text) : p.text;
-      if (text.trim()) out.push({ kind: "text", text, cited: new Set(next?.type === "data-cite" ? (next.data?.ids ?? []) : []) });
+      if (text.trim()) push({ kind: "text", text, cited: new Set(next?.type === "data-cite" ? (next.data?.ids ?? []) : []) });
     } else if (isTool(p) && toolName(p as ToolPart) === "ask_clarify") {
       const o = (p as ToolPart).output as Partial<Clarify> & { ok?: boolean };
-      if (o?.ok && o.asked && Array.isArray(o.choices)) out.push({ kind: "clarify", q: { asked: o.asked, choices: o.choices, skip: o.skip ?? "" } });
+      if (o?.ok && o.asked && Array.isArray(o.choices)) push({ kind: "clarify", q: { asked: o.asked, choices: o.choices, skip: o.skip ?? "" } });
     } else if (isTool(p) && toolName(p as ToolPart) === "ask_show") {
       // Ask, Drawn: the table the server filled, whole; while it's filled, a skeleton its size; one this build can't draw, its sentence.
       const t = p as ToolPart;
       if (t.state === "input-streaming" || t.state === "input-available") {
-        if (live) out.push({ kind: "block-waiting" });
+        if (live) push({ kind: "block-waiting" });
       } else if (t.output?.ok) {
         const block = blockOf(t.output);
         const says = blockSays(t.output);
-        if (block) out.push({ kind: "block", block });
-        else if (says) out.push({ kind: "block-says", says });
+        if (block) push({ kind: "block", block });
+        else if (says) push({ kind: "block-says", says });
       }
     } else if (isTool(p) && toolName(p as ToolPart) === "word_copy") {
       const link = wordCopyOf((p as ToolPart).output);
-      if (link) out.push({ kind: "download", ...link });
+      if (link) push({ kind: "download", ...link });
     } else if (isTool(p) && toolName(p as ToolPart) === "page_open") {
       const open = openOf(p as ToolPart);
-      if (open && !out.some((o) => o.kind === "open" && o.href === open.href && o.row === open.row)) out.push({ kind: "open", ...open });
+      if (open && !out.some((o) => o.kind === "open" && o.href === open.href && o.row === open.row)) push({ kind: "open", ...open });
+    } else if (isTool(p) && toolName(p as ToolPart) === "page_read") {
+      const page = readOf(p as ToolPart);
+      if (page && !read.some((r) => r.href === page.href)) read.push(page);
     } else if (isTool(p) && isAct(p as ToolPart)) {
       const card = cardOf(p as ToolPart);
       const refused = refusedOf(p as ToolPart);
-      if (card) out.push({ kind: "card", ...card });
-      else if (refused) out.push({ kind: "refused", says: refused });
+      if (card) cards.push({ kind: "card", ...card, read: [...read] });
+      else if (refused) push({ kind: "refused", says: refused });
     }
   });
+  out.push(...cards);
   return out;
+}
+
+/** The card to draw where a turn made this one: the fresh card made in its place, if any, followed to the newest (audit B5). */
+export function currentCard(cards: Record<string, CardView>, id: string): CardView | undefined {
+  let card = cards[id];
+  const seen = new Set<string>();
+  while (card?.replaced_by && cards[card.replaced_by] && !seen.has(card.id)) {
+    seen.add(card.id);
+    card = cards[card.replaced_by];
+  }
+  return card;
 }
 
 export interface TurnActions {
@@ -132,8 +167,8 @@ export interface TurnActions {
   /** Starts this turn's question again, in its place. */
   retry: (turn: ShownTurn) => void;
   edit: (turn: ShownTurn) => void;
-  /** Presses a card, or leaves it. */
-  press: (card_id: string, decision: "accepted" | "rejected") => Promise<Pressed>;
+  /** Presses a card, leaves it, or makes a fresh one in its place. */
+  press: (card_id: string, decision: "accepted" | "rejected" | "fresh") => Promise<Pressed>;
   /** Accepts or rejects new words a turn proposed, with the person's edit when they made one. */
   decideChange: (input: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string; seen_version?: number }) => Promise<Decided>;
   /** Takes back what a turn changed (Undo this turn). */
@@ -208,7 +243,7 @@ export const TurnView = memo(function TurnView({
         piece.kind === "text" ? (
           <AnswerText key={i} text={piece.text} cites={cites[i]!} settling={turn.live} />
         ) : piece.kind === "card" ? (
-          <ActCard key={piece.id} says={piece.says} card={cards[piece.id]} readFrom={readFrom} idle={idle} press={actions.press} />
+          <ActCard key={piece.id} says={piece.says} card={currentCard(cards, piece.id)} read={piece.read} readFrom={readFrom} idle={idle} press={actions.press} />
         ) : piece.kind === "download" ? (
           <WordLink key={i} copy={piece} />
         ) : piece.kind === "block" ? (

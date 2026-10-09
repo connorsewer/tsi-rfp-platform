@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { policy } from "@/config/policy";
 import { runAction } from "@/lib/actions/define";
@@ -136,6 +136,8 @@ describe("the share acts", () => {
     const { db, rfp_id } = setup();
     const preview = await GO_NO_GO_ACTIONS.go_no_go_link.preview!({ rfp_id, person_id: BARB }, { db, principal: writer });
     expect(preview).toMatchObject({ says: "Share the go/no-go summary with Barb Lewis by a read-only link" });
+    // No summary made: the append-only trigger (G-10a) has to be dropped to take it out again.
+    db.run(sql`drop trigger workflow_events_no_delete`);
     db.delete(workflow_events).where(eq(workflow_events.event_type, MADE)).run();
     expect(await GO_NO_GO_ACTIONS.go_no_go_link.preview!({ rfp_id, person_id: BARB }, { db, principal: writer })).toMatchObject({ code: "invalid_input" });
   });

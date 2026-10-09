@@ -190,6 +190,14 @@ describe("/api/ask", () => {
       source: null,
       decision: "pending",
       held: null,
+      // Audit B5: where it lands, by the RFP's and the page's names, and who a press records as.
+      lands_on: { href: `/rfps/${rfp_id}/plan`, page: "Plan & assign", rfp: "Quarry" },
+      records_as: "Nikki Parker",
+      decided: null,
+      stale: null,
+      fresh: false,
+      dismiss: true,
+      replaced_by: null,
     });
     expect(read.read_from).toBeNull();
     // The card is the turn's own: read back by the turn's id, it comes too.

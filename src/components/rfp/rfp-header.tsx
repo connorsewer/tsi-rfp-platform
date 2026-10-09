@@ -12,13 +12,14 @@ import { ExportMenu } from "./export-menu";
 import { currentStage, STAGES } from "./stages";
 import { RfpMoreMenu, type RfpRemoval } from "./rfp-more-menu";
 import { Tag } from "@/components/tsi/state-pill";
-import { LifecyclePill } from "./lifecycle-pill";
+import { endedWord, LifecyclePill } from "./lifecycle-pill";
 import { actorName } from "@/lib/shell/people";
 import type { RfpFrame } from "@/lib/rfp/frame";
 import { daysLeft } from "@/lib/time/zone";
 import { formatDeadlineTime, isPast, tsiDeadlineTime } from "./dates";
 import { label } from "./labels";
 import { firstName } from "@/lib/text/first-name";
+import { monthDayYear } from "@/lib/format/date";
 
 function Fact({ term, children, className }: { term: string; children: React.ReactNode; className?: string }) {
   return (
@@ -75,7 +76,9 @@ export function RfpHeader({
   const { rfp, decision, tier, roster } = frame;
   const names = new Map(roster.map((p) => [p.person_id, p.name] as const));
   const owner = rfp.opportunity_owner_id ? actorName(rfp.opportunity_owner_id, names) : null;
-  const due = countdown(rfp.submission_deadline, rfp.submission_timezone);
+  // Design audit B8: a closed RFP is a record. No countdown; the Due fact reads how and when it ended.
+  const closed = !!rfp.lifecycle_state?.endsWith("_closed");
+  const due = closed ? null : countdown(rfp.submission_deadline, rfp.submission_timezone);
   const tsiAt = tsiDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, frame.deadlineSource);
   return (
     <div data-tour="rfp-header" className="flex flex-col px-4 pt-4 pb-3 transition-[padding] duration-(--dur-2) ease-out-ui @xl:px-rfp @xl:group-data-condensed/head:py-2.5">
@@ -114,7 +117,8 @@ export function RfpHeader({
         )}
         <RfpMoreMenu rfpId={rfp.rfp_id} rfpName={rfp.rfp_name} close={canEdit ? setRfpClosed : null} closeState={closeState} duplicates={duplicates} remove={remove} />
         {/* U3-18: the stage bar's dot already names the stage, so the pill shows only a closed RFP's outcome. Audit C-01: neutral. */}
-        {rfp.lifecycle_state?.endsWith("_closed") && <LifecyclePill state={rfp.lifecycle_state} className="shrink-0" />}
+        {/* Design audit B8: the facts line reads "Closed <date> · Lost"; folded, the pill keeps the outcome on the name row. */}
+        {closed && <LifecyclePill state={rfp.lifecycle_state} className="hidden shrink-0 @xl:group-data-condensed/head:inline-flex" />}
         {/* Audit 6 P1: folded, the name row keeps the days left. */}
         {due && <span className="hidden shrink-0 text-table text-muted-foreground tabular-nums @xl:group-data-condensed/head:inline">{due}</span>}
         {rfp.support_tier ? (
@@ -133,6 +137,14 @@ export function RfpHeader({
       <div className="grid grid-rows-[1fr] pt-1 transition-[grid-template-rows,opacity,padding,visibility] duration-(--dur-2) ease-out-ui @xl:group-data-condensed/head:invisible @xl:group-data-condensed/head:grid-rows-[0fr] @xl:group-data-condensed/head:pt-0 @xl:group-data-condensed/head:opacity-0">
       {/* Audit RF-27: the facts wrap rather than clip, and `overflow-clip` (unlike hidden) can't be scrolled sideways by focus. */}
       <div className="flex min-h-0 min-w-0 flex-wrap items-center gap-x-6 gap-y-1 overflow-clip [overflow-clip-margin:4px] text-table @max-xl:gap-x-4 [&>*]:shrink-0 [&>*:nth-child(3)]:min-w-28 [&>*:nth-child(3)]:shrink">
+        {closed ? (
+          <Fact term="Closed">
+            <span className="tabular-nums text-foreground">
+              {frame.closedAt ? `${monthDayYear(frame.closedAt)} · ` : ""}
+              {endedWord(rfp.lifecycle_state!)}
+            </span>
+          </Fact>
+        ) : (
         <Fact term="Due">
           {rfp.submission_deadline ? (
             <span className="tabular-nums">
@@ -146,6 +158,7 @@ export function RfpHeader({
             </a>
           )}
         </Fact>
+        )}
         {/* Audit RF-28: phones keep one fact line; Plan's Who's on it and "Waiting on you" carry the owner. */}
         <Fact term="Owner" className="@max-xl:hidden">
           <span className="text-foreground">{owner ?? "Unassigned"}</span>
@@ -172,9 +185,12 @@ export function RfpHeader({
       </div>
       </div>
       {/* DESIGN.md Page frame (audit C5): the page hint sits under the title row, not in a banner above it. */}
-      <Suspense fallback={null}>
-        <PageHint under className="pt-2 @xl:group-data-condensed/head:hidden" />
-      </Suspense>
+      {/* Design audit B8: a stage tip teaches the work; a closed RFP has none left. */}
+      {!closed && (
+        <Suspense fallback={null}>
+          <PageHint under className="pt-2 @xl:group-data-condensed/head:hidden" />
+        </Suspense>
+      )}
     </div>
   );
 }

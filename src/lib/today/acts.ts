@@ -1561,8 +1561,9 @@ export function doneToday(db: Db, actorId: string, now: Date = new Date()): Done
     .all();
   const rfps = new Map(db.select().from(rfp_opportunities).all().map((r) => [r.rfp_id, r] as const));
   // An act Undo this turn took back isn't done, and neither is the undo (WO-ask step 2): both leave the list.
+  // Nor is an Ask card closed for a fresh one in its place: it was made again, not dismissed (audit B5).
   const undone = new Set(recorded.flatMap((ev) => (typeof ev.metadata?.reverses === "string" ? [ev.metadata.reverses] : [])));
-  const events = recorded.filter((ev) => !undone.has(ev.event_id) && ev.metadata?.undoes_turn === undefined);
+  const events = recorded.filter((ev) => !undone.has(ev.event_id) && ev.metadata?.undoes_turn === undefined && !(ev.event_type === "proposed_change.rejected" && ev.metadata?.replaced_by !== undefined));
   // One owner assignment over many questions is one act, and so are gate passes recorded
   // together: one line per batch (correlation id).
   const batched = (ev: (typeof events)[number]) =>

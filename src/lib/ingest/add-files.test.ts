@@ -68,7 +68,7 @@ describe("addFilesToRfp", () => {
     // The chain moves on: the resend replaces the revision, not the first copy.
     expect(resent.supersedes).toEqual({ package_item_id: revised.package_item_id, identical_bytes: true, captured_at: expect.any(String) });
 
-    const superseded = db.select().from(workflow_events).where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "package_item.superseded"))).all();
+    const superseded = db.select().from(workflow_events).where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "package_item.superseded"))).orderBy(workflow_events.sequence).all();
     expect(superseded.map((e) => e.metadata.identical_bytes)).toEqual([false, true]);
 
     const changes = packageChanges(db, rfp_id);

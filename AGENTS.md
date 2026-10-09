@@ -149,6 +149,7 @@ Only in `.env` (git-ignored) on a laptop and in Railway variables when hosted. N
 - User-facing copy follows VoiceDNA, TSI's voice guide, which lives outside the repo; ask Connor for it. TSI, never "Transworld Systems Inc." except once in a footer.
 - Long commands run in the background.
 - **Migrations** (`drizzle/`): Drizzle skips a migration whose journal `when` is older than the last one applied on Railway. Number them in order, give each a fresh `when`, and merge them in number order. The coordinator hands out the number (Working in parallel).
+- **Event record** (G-10a): `workflow_events` is append-only and hash-chained. A migration or script that updates or deletes its rows must hold the flag (`declaredChange` in `src/lib/domain/event-chain.ts`) and list what it changed on the record, or the triggers refuse it and the weekly check reports a break.
 - **Decisions** go in `docs/DECISIONS.md` under the `D-NNN` the coordinator hands out; several threads add them.
 - **CI** (`.github/workflows/ci.yml`) runs typecheck, lint, test and build on every PR. Merge only on green.
 - **UI checks without Nikki's data:** `DATABASE_PATH=data/ui-fixture.sqlite npx tsx scripts/seed-ui-fixture.ts`, then run `next dev` against it.

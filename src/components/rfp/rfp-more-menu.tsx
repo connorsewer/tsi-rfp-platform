@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Ellipsis } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -82,7 +83,9 @@ export function RfpMoreMenu({
 
   const canClose = !!close && closeState === "open";
   const canReopen = !!close && closeState === "by_hand";
-  if (!canClose && !canReopen && !remove) return null;
+  // Design audit B8: an RFP closed by its outcome reopens where the outcome is changed, Debrief (rfp/close.ts says the same).
+  const changeOutcome = !!close && closeState === "outcome";
+  if (!canClose && !canReopen && !changeOutcome && !remove) return null;
 
   return (
     <>
@@ -117,6 +120,7 @@ export function RfpMoreMenu({
               Reopen
             </DropdownMenuItem>
           )}
+          {changeOutcome && <DropdownMenuItem render={<Link href={`/rfps/${rfpId}/submission/debrief`} />}>Reopen from Debrief</DropdownMenuItem>}
           {remove && (
             <DropdownMenuItem variant="destructive" onClick={() => setDeleting(true)}>
               Delete RFP…

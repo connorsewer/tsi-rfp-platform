@@ -22,6 +22,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { eq, inArray, sql } from "drizzle-orm";
 import { openDb, type Db } from "@/lib/domain/db";
+import { declaredChange, noteDemoRemoval } from "@/lib/domain/event-chain";
 import { intake_events, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { loadDemoPackage, type DemoPackageName } from "@/lib/ingest/demo-load";
 import { seedIntakeQueue } from "@/lib/intake/seed";
@@ -54,7 +55,11 @@ function wipe(db: Db, rfpIds: string[]): void {
   db.run(sql`delete from source_references where captured_by = 'draft.draftResponse' and source_reference_id in (select value from response_items, json_each(response_items.source_reference_ids) where response_items.rfp_id in (${list}))`);
   // An upload's proposed changes hang off the upload, which is the row with the rfp_id.
   db.run(sql`delete from document_import_changes where document_import_id in (select document_import_id from document_imports where rfp_id in (${list}))`);
-  for (const table of RFP_TABLES) db.run(sql`delete from ${sql.identifier(table)} where rfp_id in (${list})`);
+  // G-10a: events go only through the guard, and what goes is listed so the chain still verifies.
+  noteDemoRemoval(db, sql`rfp_id in (${list})`);
+  declaredChange(db, "demo_reset", () => {
+    for (const table of RFP_TABLES) db.run(sql`delete from ${sql.identifier(table)} where rfp_id in (${list})`);
+  });
   // intake_events.converted_rfp_id points at these rows (the Saskatchewan notice is linked below).
   db.update(intake_events).set({ converted_rfp_id: null }).where(inArray(intake_events.converted_rfp_id, rfpIds)).run();
   db.delete(rfp_opportunities).where(inArray(rfp_opportunities.rfp_id, rfpIds)).run();
@@ -91,7 +96,8 @@ async function main() {
   const demoIntake = db.select().from(intake_events).where(eq(intake_events.source_name, "Demo data")).all();
   const intakeIds = demoIntake.map((r) => r.intake_event_id);
   if (intakeIds.length > 0) {
-    db.delete(workflow_events).where(inArray(workflow_events.intake_event_id, intakeIds)).run();
+    noteDemoRemoval(db, sql`intake_event_id in (${sql.join(intakeIds.map((id) => sql`${id}`), sql`, `)})`);
+    declaredChange(db, "demo_reset", () => db.delete(workflow_events).where(inArray(workflow_events.intake_event_id, intakeIds)).run());
     db.delete(intake_events).where(inArray(intake_events.intake_event_id, intakeIds)).run();
   }
   console.log(`[reset] removed ${intakeIds.length} seeded intake events`);

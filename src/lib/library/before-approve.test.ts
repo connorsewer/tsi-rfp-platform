@@ -67,8 +67,10 @@ describe("approving over flags needs a note", () => {
     const single = bulkTrustDecision(db, { ids: [id], choice: "approve_trusted", actor_id: "nikki.parker", hold: false });
     expect(single.ok).toBe(false);
     const other = db.insert(S.content_items).values({ title: "MFA", content_type: "atomic_answer", content_text_or_reference: "We use MFA.", content_hash: "h2", origin: "responsive_export" }).returning().get();
-    const bulk = bulkTrustDecision(db, { ids: [id, other.content_item_id], choice: "approve_trusted", actor_id: "nikki.parker" });
+    const bulk = bulkTrustDecision(db, { ids: [id, other.content_item_id], choice: "approve_trusted", note: "Checked against the facts list", actor_id: "nikki.parker" });
     expect(bulk.ok && bulk.changed).toBe(1);
     expect(bulk.ok && bulk.held.map((h) => h.id)).toEqual([id]);
+    // B13: the batch's note is about the batch, so a flagged entry still waits for its own page.
+    expect(bulk.ok && bulk.held[0].why).toMatch(/checks flag/);
   });
 });

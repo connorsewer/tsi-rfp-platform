@@ -23,6 +23,7 @@ import { outWith, scopeIds, sectionKey, sectionsOut, wordDeskOn, wordNotes } fro
 import { sectionName } from "@/lib/write/section-name";
 import { monthDayTime } from "@/lib/format/date";
 import { approveQuestionDispatch, draftQuestion, saveEdit } from "../../review/actions";
+import { seesRfpEdits } from "@/lib/shell/who-can";
 
 /** The brand templates' face (assets/proposal-templates, all Poppins), for "As it prints". */
 const poppins = Poppins({ variable: "--font-print", subsets: ["latin"], weight: ["400", "600", "900"], display: "swap" });
@@ -41,13 +42,13 @@ export default async function DocumentPage({ params }: PageProps<"/rfps/[rfp_id]
   await showViewerTimes();
   const { rfp_id } = await params;
   const db = getDb();
+  const canWrite = await seesRfpEdits(db, rfp_id);
   const rfp = db.select({ id: rfp_opportunities.rfp_id }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) return null;
   const signed = await signedIn();
   const { sections } = documentOf(db, rfp_id, [signed.personId, signed.actorId]);
   const perDraft = await estimatedDraftCostUsd(db, rfp_id);
   const template = TEMPLATES[proposalSettings(db, rfp_id).settings.template];
-  const canWrite = signed.role !== "viewer";
   const cost = perDraft ? `about ${usd(perDraft)}` : null;
   return (
     <div className={poppins.variable}>

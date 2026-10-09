@@ -21,6 +21,7 @@ import type { ExportEventRow } from "@/lib/export/paths";
 import { uploadEditedCopy } from "./actions";
 import { me } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
+import { isClosed } from "@/lib/rfp/lifecycle";
 
 /** What happens when the app and the CRM disagree on a field, in words (DESIGN.md: a person never reads an enum). */
 const CONFLICT_WORDS: Record<string, string> = {
@@ -84,11 +85,13 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
   const { questionnaires, questions, open, undrafted, emptySlots, docx, filled, csv, preview, uploads, approvedCount } = page;
   // Oversight L1 on #390: the Word copies and the filled workbooks are a writer's or a super admin's to take; a viewer reads the answers on the page.
   const word = takesWord((await me()).role);
+  // Design audit B8: a closed RFP's export is a record to download from; nothing waits to be approved or uploaded.
+  const closed = !!frame && isClosed(frame.rfp.lifecycle_state);
   const openHref = open > undrafted ? `/rfps/${rfp_id}/review/approve` : `/rfps/${rfp_id}/drafting${undrafted > 0 ? "?filter=todraft" : ""}`;
 
   const rail = (
     <>
-      <RailBlock id="preflight-h" label="Before you export">
+      <RailBlock id="preflight-h" label={closed ? "When it closed" : "Before you export"}>
         {questions === 0 ? (
           <p className="text-title-sm font-semibold text-muted-foreground">No questions extracted yet</p>
         ) : (
@@ -96,14 +99,14 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
             <p className="text-title-sm font-semibold tabular-nums">
               {approvedCount.toLocaleString()} of {countLocale(questions, "question")} approved
             </p>
-            <Meter value={approvedCount} max={questions} label="Questions approved" barClassName="w-full max-w-48" />
-            {emptySlots > 0 && <p className="text-table text-muted-foreground">{countLocale(emptySlots, "questionnaire cell")} would go out empty.</p>}
+            {!closed && <Meter value={approvedCount} max={questions} label="Questions approved" barClassName="w-full max-w-48" />}
+            {!closed && emptySlots > 0 && <p className="text-table text-muted-foreground">{countLocale(emptySlots, "questionnaire cell")} would go out empty.</p>}
           </>
         )}
       </RailBlock>
       {/* Audit RF-17 (P3): while answers are open, the next act is approving them; once all are in, it is the buyer's file. */}
       <div className="flex flex-col items-start gap-2 border-t border-border pt-5">
-        {open > 0 ? (
+        {closed ? null : open > 0 ? (
           <Link href={openHref} className={buttonVariants({ variant: "default" })}>
             Open the {open.toLocaleString()} still to approve
           </Link>
@@ -176,7 +179,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
                 );
               })}
             </ul>
-            {questionnaires.length === 0 && (
+            {questionnaires.length === 0 && !closed && (
               <Quiet>
                 No questionnaire in the package. If the buyer sent a response workbook, add it on <TextLink href={`/rfps/${rfp_id}/package`}>Triage › Files and checks</TextLink>.
               </Quiet>
@@ -191,7 +194,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
                     <a id="export-working" href={`/rfps/${rfp_id}/export/word`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
                       Download .docx
                     </a>
-                    <UploadCopy size="sm" label="Upload edited copy" upload={uploadEditedCopy.bind(null, rfp_id)} />
+                    {!closed && <UploadCopy size="sm" label="Upload edited copy" upload={uploadEditedCopy.bind(null, rfp_id)} />}
                   </>
                 )}
               </FileRow>

@@ -18,7 +18,7 @@ import { AskAbout } from "./expert-thread";
 const H = "text-table font-semibold";
 
 /** "Approved version 2 over 1 blocked and 1 contradicted claim · Nikki Parker, Sep 21, 11:54 PM". */
-export function DecisionBanner({ approval, version, flags, nextVersion }: { approval: NonNullable<AnswerDetail["approval"]>; version: number; flags: GovernanceFlag[]; nextVersion: number }) {
+export function DecisionBanner({ approval, version, flags, nextVersion }: { approval: NonNullable<AnswerDetail["approval"]>; version: number; flags: GovernanceFlag[]; nextVersion: number | null }) {
   const name = actorName(approval.actor_id);
   // An edit clears stored flags; the approval event still names what it overrode.
   const blocked = Math.max(flags.filter((f) => f.verdict === "blocked").length, approval.overridden_flags.length);
@@ -39,7 +39,8 @@ export function DecisionBanner({ approval, version, flags, nextVersion }: { appr
           </span>
         </p>
         {approval.override_reason && <p className="mt-1 text-muted-foreground">Reason: &ldquo;{approval.override_reason}&rdquo;</p>}
-        <p className="mt-1 text-muted-foreground">Editing writes version {nextVersion} and clears this approval.</p>
+        {/* Null where no one can edit (a viewer, a closed RFP): the line is about an act. */}
+        {nextVersion !== null && <p className="mt-1 text-muted-foreground">Editing writes version {nextVersion} and clears this approval.</p>}
       </div>
       <VerdictRollup blocked={blocked} contradicts={red} className="self-start" />
     </section>

@@ -300,7 +300,7 @@ export function DecisionForm({
       </details>
 
       <ActFooter
-        act={actLabel ?? (exec ? (decision ? `${ACT_WORDS[decision]} as an executive override` : "Record executive override") : (ACT_WORDS[decision] ?? "Record decision"))}
+        act={actLabel ?? (exec ? (decision ? `${ACT_WORDS[decision]} as an executive override` : "Record executive override") : (ACT_WORDS[decision] ?? "Record pursue decision"))}
         actorName={actorName}
         pending={pending}
         missing={missing}

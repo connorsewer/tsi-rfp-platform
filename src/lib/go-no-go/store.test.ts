@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import JSZip from "jszip";
 import { describe, expect, it } from "vitest";
 import { runAction } from "@/lib/actions/define";
@@ -86,7 +86,9 @@ describe("go/no-go versions", () => {
     addPackage(db, rfp_id, item_id);
     const made = makeGoNoGo(db, { rfp_id, actor_id: "neil.brooks" });
     if (!made.ok) throw new Error("not made");
-    // Simulates a tampered row; the app itself never updates an event (rule 7).
+    // Simulates a tampered row; the app itself never updates an event (rule 7), and the
+    // append-only trigger (G-10a) has to be dropped to do it.
+    db.run(sql`drop trigger workflow_events_no_update`);
     const row = db.select().from(workflow_events).where(eq(workflow_events.sequence, made.version.sequence)).get()!;
     const m = row.metadata as { summary: GoNoGoSummary };
     db.update(workflow_events)
