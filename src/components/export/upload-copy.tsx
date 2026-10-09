@@ -6,6 +6,7 @@ import { useRef, useState, useTransition, type RefObject } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { FormError } from "@/components/tsi/form-error";
 
 type Upload = (formData: FormData) => Promise<{ ok: boolean; message: string; href?: string }>;
 
@@ -79,9 +80,9 @@ export function UploadCopy({
         </Button>
       )}
       {error && (
-        <span role="alert" className="max-w-md text-table text-pretty text-gov-contradicts">
+        <FormError inline className="max-w-md">
           {error}
-        </span>
+        </FormError>
       )}
     </span>
   );

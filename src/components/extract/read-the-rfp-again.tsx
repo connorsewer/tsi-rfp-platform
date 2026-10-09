@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { FormError } from "@/components/tsi/form-error";
 
 /**
  * A5-05. The one way to read an RFP again, on Files and on Requirements: the files, fields,
@@ -40,9 +41,9 @@ export function ReadTheRfpAgain({ rfpId, reread }: { rfpId: string; reread: (rfp
             </AlertDialogDescription>
           </AlertDialogHeader>
           {error && (
-            <p role="alert" className="text-table text-gov-contradicts">
+            <FormError>
               {error}
-            </p>
+            </FormError>
           )}
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>

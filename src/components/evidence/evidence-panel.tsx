@@ -20,6 +20,7 @@ import { usd } from "@/lib/format/money";
 import { cn } from "@/lib/utils";
 import { Spinner } from "@/components/ui/spinner";
 import { useZone } from "@/components/shell/zone";
+import { FormError } from "@/components/tsi/form-error";
 
 const cache = new Map<string, Evidence>();
 // Bumped by clearEvidenceCache so an open panel refetches after a write.
@@ -95,12 +96,12 @@ export function EvidencePanel({ ev, onClose, onSelect }: { ev: string | null; on
             </p>
           )}
           {error && (
-            <p className="p-4 text-body text-gov-contradicts">
+            <FormError quiet className="p-4 text-body">
               {error}{" "}
               <button type="button" onClick={retry} className="rounded-sm text-link hover:underline focus-visible:focus-ring">
                 Retry
               </button>
-            </p>
+            </FormError>
           )}
         </div>
         {data && <EvidenceBody data={data} onSelect={onSelect} />}

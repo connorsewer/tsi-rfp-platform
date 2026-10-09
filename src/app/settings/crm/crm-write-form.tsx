@@ -9,6 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import type { CrmWritePlan } from "@/lib/crm/write-back";
 import { withAdmin } from "@/components/shell/admin-prompt";
 import { previewCrmWrite, runCrmWrite, setCrmWriteAction } from "./actions";
+import { FormError } from "@/components/tsi/form-error";
 
 /**
  * D-139. See what the app would write to the CRM, field by field, then write it. The first
@@ -56,9 +57,9 @@ export function CrmWriteForm({ started, canWrite, off, whoCan }: { started: bool
         </span>
       )}
       {error && (
-        <p role="alert" className="max-w-md text-table text-pretty text-gov-contradicts">
+        <FormError className="max-w-md">
           {error}
-        </p>
+        </FormError>
       )}
 
       {plan && (
@@ -90,7 +91,7 @@ export function CrmWriteForm({ started, canWrite, off, whoCan }: { started: bool
                       <TableCell className="text-muted-foreground">{l.from ?? "Blank"}</TableCell>
                       <TableCell className="text-pretty">
                         {l.to}
-                        {l.held && <span className="block text-meta text-gov-contradicts">Held: {l.held}</span>}
+                        {l.held && <FormError quiet className="text-meta">Held: {l.held}</FormError>}
                       </TableCell>
                     </TableRow>
                   ))}

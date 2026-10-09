@@ -8,6 +8,7 @@ import { monthDay } from "@/lib/format/date";
 import { countLocale } from "@/lib/format/count";
 import { previewPortalWatch, runPortalWatch, type PortalPreview } from "./actions";
 import { useZone } from "@/components/shell/zone";
+import { FormError } from "@/components/tsi/form-error";
 
 /**
  * D-143. Read the portals and see what the watch would add, then add them. The first run is a
@@ -56,9 +57,9 @@ export function PortalWatchForm({ started }: { started: boolean }) {
         </span>
       )}
       {error && (
-        <p role="alert" className="max-w-md text-table text-pretty text-gov-contradicts">
+        <FormError className="max-w-md">
           {error}
-        </p>
+        </FormError>
       )}
       {preview && (
         <div className="flex flex-col gap-4" aria-live="polite">

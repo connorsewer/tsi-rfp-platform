@@ -14,6 +14,7 @@ import { RichTextEditor } from "@/components/tsi/rich-text-editor";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { DRAFTER_WORDS_LINE } from "@/lib/draft/authorship-words";
+import { FormError } from "@/components/tsi/form-error";
 
 const ACTIONS = [
   ["approve_accurate", "Approve as written"],
@@ -239,9 +240,9 @@ export function ReviewLinkForm({
         Records as <b className="font-semibold text-foreground">{reviewerName}</b>. Not you? Tell the person who sent the link.
       </p>
       {error && (
-        <p role="alert" className="text-table text-gov-contradicts">
+        <FormError>
           {error}
-        </p>
+        </FormError>
       )}
       {wrong && (
         <div className="flex flex-wrap items-center gap-3">

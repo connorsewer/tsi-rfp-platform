@@ -13,6 +13,7 @@ import { ENTITY } from "@/lib/domain/enums";
 import { RFP_LINES } from "@/lib/rfp/entity";
 import { createRfp } from "@/app/work/actions";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
+import { FormError } from "@/components/tsi/form-error";
 
 /** rfps-portfolio.md Add RFP. Controlled so the page's N key can open it. */
 export function AddRfpDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
@@ -86,9 +87,9 @@ export function AddRfpDialog({ open, onOpenChange }: { open: boolean; onOpenChan
             </div>
           </div>
           {error && (
-            <p id="add-rfp-error" role="alert" className="text-table text-gov-contradicts">
+            <FormError id="add-rfp-error">
               {error}
-            </p>
+            </FormError>
           )}
           <DialogFooter>
             <Button type="submit" pending={pending}>

@@ -6,6 +6,7 @@ import { createContext, useContext, useMemo, useTransition } from "react";
 import { useRestore, useUndo } from "@/components/shell/undo";
 import { toast } from "sonner";
 import { SubmitButton } from "@/components/tsi/submit-button";
+import { FormError } from "@/components/tsi/form-error";
 
 /** Every act server action returns this shape. */
 export interface ActResult {
@@ -173,9 +174,9 @@ export function ActFooter({
   return (
     <>
       {error && (
-        <p role="alert" className="text-table text-pretty text-gov-contradicts">
+        <FormError>
           {error}
-        </p>
+        </FormError>
       )}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <SubmitButton missing={missing} pending={pending}>

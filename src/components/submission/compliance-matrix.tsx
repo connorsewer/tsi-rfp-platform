@@ -10,6 +10,7 @@ import { Spinner } from "@/components/ui/spinner";
 import type { MatrixRow } from "@/lib/export/compliance-matrix";
 import type { Placement, PlacementState } from "@/lib/export/compliance-suggest";
 import { cn } from "@/lib/utils";
+import { FormError } from "@/components/tsi/form-error";
 
 /**
  * D-030. The compliance matrix under Readiness: open rows first, the rest behind "Show all".
@@ -105,7 +106,7 @@ function SuggestLine({ rfpId, state, suggest }: { rfpId: string; state: Placemen
         </span>
       ) : state.failed ? (
         <>
-          <span className="text-gov-contradicts">{state.failed}</span> {ask("Try again")}
+          <FormError inline quiet>{state.failed}</FormError> {ask("Try again")}
         </>
       ) : state.last_at ? (
         <>

@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Spinner } from "@/components/ui/spinner";
 import { count } from "@/lib/format/count";
 import type { FindingKind, ResponseRead } from "@/lib/export/response-read";
+import { FormError } from "@/components/tsi/form-error";
 
 const KIND: Record<FindingKind, string> = {
   conflict: "Answers disagree",
@@ -55,7 +56,7 @@ export function ResponseReadPanel({ rfpId, read, when, readAgain }: { rfpId: str
     </span>
   ) : read.failed ? (
     <>
-      <span className="text-gov-contradicts">{read.failed}</span> {again("Read again")}
+      <FormError inline quiet>{read.failed}</FormError> {again("Read again")}
     </>
   ) : read.read ? (
     <>

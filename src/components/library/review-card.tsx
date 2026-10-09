@@ -4,7 +4,6 @@ import { Recorder } from "@/components/shell/signed-in";
 import { Optional } from "@/components/tsi/form-field";
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
-import { CircleX } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -18,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { BULK_TRUST_CHOICES, BULK_TRUST_SPEC, isApproval, type BulkTrustChoice } from "@/lib/library/bulk-choices";
 import { cn } from "@/lib/utils";
+import { FormError } from "@/components/tsi/form-error";
 
 type RecordFn = (content_item_id: string, input: { choice: string; note?: string; conditions?: string }) => Promise<{ ok: boolean; message: string; batch_id?: string }>;
 
@@ -146,10 +146,9 @@ export function ReviewCard({ id, title, nextHref, actorName, record, blocking = 
       </label>
 
       {error && (
-        <p role="alert" className="flex items-start gap-1.5 text-table text-gov-contradicts">
-          <CircleX aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+        <FormError>
           {error}
-        </p>
+        </FormError>
       )}
 
       <div className="flex flex-wrap items-center gap-3">

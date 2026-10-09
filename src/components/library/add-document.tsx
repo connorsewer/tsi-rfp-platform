@@ -14,6 +14,7 @@ import { SHELF_LABELS } from "@/lib/library/shelves";
 import { UPLOAD_MAX_BYTES, UPLOAD_MAX_MB, UPLOAD_TYPES } from "@/lib/library/upload-types";
 import { DOC_TYPES, DOC_TYPE_LABELS, SHELF_FOR_TYPE, classifyDocument, type DocType } from "@/lib/retrieve/import/document-classify";
 import { cn } from "@/lib/utils";
+import { FormError } from "@/components/tsi/form-error";
 
 type Add = (fd: FormData) => Promise<{ ok: boolean; message: string; id?: string }>;
 
@@ -240,9 +241,9 @@ export function AddDocument({
             )}
 
             {error && (
-              <p role="alert" className="text-table text-gov-contradicts">
+              <FormError>
                 {error}
-              </p>
+              </FormError>
             )}
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={pending}>

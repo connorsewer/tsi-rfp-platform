@@ -1,0 +1,149 @@
+{
+ "key": "7714ae7bfff9a558f34175d0803b5d21",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_085ee6c66030dcd3006ac928ee457887d28324fd38501b7912:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_085ee6c66030dcd3006ac928ee457887d28324fd38501b7912",
+     "reasoningEncryptedContent": "gAAAAABqySjuP2nWlGePIpOlz08BvFUUTHaE1OEVAV_x3QTgtBqTC45F-JnNuKBTmDZjWCFjKwqIzmoMRvdl1ch8coGOsg-XD069kz304eFD387l7mJAK6tJrwlbobI-_kppTpQ3N6bdEBqbQh3DNhQk2zfecWImBEmtx5qX4TFo8k_U7oFtXvwNNZlrT0FoeBn_Ga5QXFb_eU5G38Pes1458vC0dyMC9ChEjCjqJR1WPzT9QlX-cIpB8q-bgWFbAOWK9dw9Pp_kpjCKCe2qqUMFQIjg5JzuXNOILvzRvnDcfwzOFBolXnnDvi2YoNHFKD1-HPojShu1mmc51121P-knNVI3Pud5CUALITEKU6qWNJQTtakvfLgq0oApi0w8dwj6lpYN5VvUb0K91l8Ib4dZqHI1Ud0zSmPJ-M4wjuPBVsbPWIEKYLbnCNkbHslgaG6y5lT3OIDz_4mxkxvbGlt8zuPOmiPV9MqLxocR6OHD48wpCLC9t7uwrcAfv_2raAIgWsu1INlDlINUFCoZxtyxvgPAChtS6oeLGZjiN7t73ZU_QXAwlT_REDO1m3jyFTHvLqqxBEGrCbPCfW7YHFlMVtCSRWdnCyH5iVmZHUu9R4CRPRK9XyOPSiOlWUQVKfdE6Uspj4lxTb0QP1nYKDYbaJt-XkQ88XDbUOC2InuIwxRK-nao3IUF3I-Q58stFyQcTm5AoJ0opLwyfd3OnUuez8HhOoSDPfTozQ6txHfyUewClWmsqoMbYgwomfhlq8Me8NKUd6Z2aqm8tgrii-qdrl2-mXRfQxJWKLrBuiTNumWo8T7729OKmqm9YCJgjIBu-KxjqU-z5byoE_9x1C0_NpNXPgN9baxHy0TkxeH1htUAZx6VXoDS63Q10b-G_6_MlT310QqkoHNIhOdSLtrVH2ZqqkfAB-lLCr38YHrExq7rL0TBCuUJT9Donebtx49sXx0nwAOhx95qO3HflFut0kTbLfEPi-MfENZ2sfFzNKJoZv8Dj4Y10cie2IzKbUEQIYtYMlijTFaqkZQbxGjlWICItm0R4Jto7hL2ZtKS4CtAM9UUT0iUROPvFGcOdOHohTVZNWjZt51__-fMvDjt9Cx5lgyiNNmJ2B-567-7xIU3KsNJtElxEPKqhV45DuWqHJwWXz2UHResRWR0wOQMnSKZxESRPQ=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_085ee6c66030dcd3006ac928ee457887d28324fd38501b7912:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_085ee6c66030dcd3006ac928ee457887d28324fd38501b7912",
+     "reasoningEncryptedContent": "gAAAAABqySjxWwB1yIGVRXg_wr7BWB5EgQU862IxTCT3Fm52R5fxFtRS0vKqRemdf2ko-JcRYKhAsXea0y0jYfmS_cIFz_SKbeBbdOvShrLtHbXiw0xVA4T907baTwlgu7SQINiyRGxY7cQhNTcdTRe_fw_h-i0LF8r7DxVhIj7JQg_6ReZoJNr7qWidy32ihaCgmfszw3z22xf_8qnorjXIey8iCaH0bS1_Y9K0N-aQn_Ud1-bwQH0bMJ5-dHwOUu2pRV_LEClUAzXud_6lql9x_zjwlSFxF-BCOEtRxER0NAnavIV2QQiSsWCLeDpML9lCzXFbv60LOrnl7DdnsHsUY_9VNiWz4uNViEOwjwiPysrnOKp-sNUKcPGJsfUTdHCMHUUbiISKwERAqf8hAJ2rWFaoLSeDpl7Ijfh-QUoQ_zNDJkr7cutIxZWbkE08pmeXHfVoQx_896CTmB9jhek9PNwReuFWOz2yVyV5PzjartaVFnKyH8j1ELUsJfeMMFi1nUcntMz5PpnIrJApo6o-F0gxsphidUfDfG9nO6RjoFv8rh84ddS9drPqS1eE9LnwFClYuXu91hqnu4-nGlYp9tjERxpPDQ_o1CVujIkDje9zj4PG9Ub3T6wjHbia322ynpAZDRtZUqd9o4inxMvh2RJHpELFQYBH7jVI0-ihc6cMEAD9ZacOO-DyQpMVC3YsEGltqryuM4YYVsepDDf52d-UIgstmwQiOxUFC1JDtvxuCAsfaRgNLll78K2K4OmBhu_FBOpuoxSR7lZpHwTHMSQdsZcn3T64ijruZY8rmiQEmPoRxWXyNPWAb6uiNcIcU0wGQ__ipmoq84MIaCNNWnm4jiQeIoCXSw6MAaFZhRPm1kqCdiuXfdjCK818CDwQ8EYLvy9wpSD3P9usTh5siBmGrvXRhNfdlEH9HzbROqIOLw5rZZjnLh9b5XGkZpIZqVTS6vc9RelnXwVjOdCdXSJe5kWrMzb3I7YI5XO8spcHU8u086WipG3duqcanF9nwHy0oTK7azvDNaeSr6bFOYF_jZ57KsydjpjldoWj--iH4DUHhlTCeVxOkJIiGu8Exhn4VgNcRGn1XaGPqYMp1Kf20R-8S-PL_J1XaRJtcMMyo6o-uS89hCLWeF4eE05lWZ469TRPw8OM8a8ygPdGvfwGmz3y5r0FrtxzNZm9UJWfrB9-ILmBiyy9g7PrhCFieVO503SWLnCN2VhsDTG_fLvILS7nG0NzxEHmkuRh5_EzoJV70NwWqhTjtkeT6YH8kZzSKOQiHJGzaoAXUmcTXpHoFI9i3KfCpWrCoQBhQGo1WFe68WSuC-A_PwidIwwlIIsYGQnLQiCy2IROPCAICZR9_VFrTxK2S2V4LZD5SW5KjBGOyxKXritSe2-FZsh6H6QBIrtH9Y8_7T87FWwn7FPzQjDHGX6yhyVlQ3UpCTySClkbYVW6BzANF5d_CBdRdBGfrmvu0i3X9RUCEJ2wA14OT8D15hq3mAXeVJfvnR5agYlTCmywh45AEMbot2qnD54F1C3Fx3XRZnkZ0--YGkTG00wO06u62c9TjdL19AbjkHVLYp6COgRkPxdJQqTzin7rG3NO2nw7V4m_H8SJdGI7rpbFavgPF60dWkjBMmrfJfN_DyYjqjt-3xUyHjEHk_bk8E9rckfbqR9tqk7AGN20JR4igOtCyzEUTZR7C5lSHivqgSjwGXO0G5apzeNzi8xr8TRXxXHczr_nGMxOyqpHyz3aYkAghHC8IZSKCXHTo9-4o_c5YItSskcA4NmL3Yt-Iq6u3UOX9LHmcifVy06YvZSfAcCg6B7smG8IiQVuVgO1cC_46zLwG0n12nFrLFK6FBN1I2-B6SwOHo7ZRTerp8y7UGO5gN0piDxmxYepgcUFrXxKu-MO7fQfs5vr0APmw2n5nZTLoiGunWh8YPOcSlhmmg=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_Xq1ajft8UcqGV4dzDrzFQOVL",
+   "toolName": "app_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_Xq1ajft8UcqGV4dzDrzFQOVL",
+   "delta": "{\"query\":\"Describe your company's history and ownership\",\"rfp_id\":\"⟨id:1⟩\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_Xq1ajft8UcqGV4dzDrzFQOVL"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_Xq1ajft8UcqGV4dzDrzFQOVL",
+   "toolName": "app_search",
+   "input": "{\"query\":\"Describe your company's history and ownership\",\"rfp_id\":\"⟨id:1⟩\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_085ee6c66030dcd3006ac928f1a21087d2bdba66e480f88056"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_52VzaHkKWiEcFGwN6GX4eydj",
+   "toolName": "app_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_52VzaHkKWiEcFGwN6GX4eydj",
+   "delta": "{\"query\":\"List the locations from which you would serve this account\",\"rfp_id\":\"⟨id:1⟩\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_52VzaHkKWiEcFGwN6GX4eydj"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_52VzaHkKWiEcFGwN6GX4eydj",
+   "toolName": "app_search",
+   "input": "{\"query\":\"List the locations from which you would serve this account\",\"rfp_id\":\"⟨id:1⟩\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_085ee6c66030dcd3006ac928f1a22887d28d9993140ee19c84"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_gpFYlIkO5Xwude4xDSFB4ZKp",
+   "toolName": "app_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_gpFYlIkO5Xwude4xDSFB4ZKp",
+   "delta": "{\"query\":\"Describe your experience with health system patient accounts\",\"rfp_id\":\"⟨id:1⟩\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_gpFYlIkO5Xwude4xDSFB4ZKp"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_gpFYlIkO5Xwude4xDSFB4ZKp",
+   "toolName": "app_search",
+   "input": "{\"query\":\"Describe your experience with health system patient accounts\",\"rfp_id\":\"⟨id:1⟩\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_085ee6c66030dcd3006ac928f1a23887d2afbec70577352779"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9923,
+     "noCache": 3,
+     "cacheRead": 8346,
+     "cacheWrite": 1574
+    },
+    "outputTokens": {
+     "total": 299,
+     "text": 178,
+     "reasoning": 121
+    },
+    "raw": {
+     "input_tokens": 9923,
+     "input_tokens_details": {
+      "cache_write_tokens": 1574,
+      "cached_tokens": 8346
+     },
+     "output_tokens": 299,
+     "output_tokens_details": {
+      "reasoning_tokens": 121
+     },
+     "total_tokens": 10222
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_085ee6c66030dcd3006ac928ece1a487d2ad226b93afe837ce",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

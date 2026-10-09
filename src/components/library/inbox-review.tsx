@@ -1,7 +1,7 @@
 "use client";
 
 import { focusNeighbour } from "@/components/shell/focus";
-import { CircleX } from "lucide-react";
+import { Building2, CircleX } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -156,7 +156,8 @@ function Candidate({ c, decide, onDone }: { c: InboxCandidate; decide: Decide; o
       )}
 
       {c.names_client && (
-        <p className="text-table text-gov-unverified">
+        <p className="flex items-start gap-1.5 text-table text-pretty text-muted-foreground">
+          <Building2 aria-hidden className="mt-[0.2em] size-[1em] shrink-0" />
           Names {c.names_client}. Take the client out{editing ? "" : " with Edit"} if the library should reuse it.
         </p>
       )}

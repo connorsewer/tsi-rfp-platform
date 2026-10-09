@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { checkCrmConnection, previewCrmSync, runCrmSync, type CrmImportPreview } from "./actions";
 import { PlanView } from "./crm-import-form";
+import { FormError } from "@/components/tsi/form-error";
 
 /**
  * D-136. Read the CRM and see what syncing would do, then Sync. The same preview as the file
@@ -77,9 +78,9 @@ export function CrmSyncForm({ started }: { started: boolean }) {
         </p>
       )}
       {error && (
-        <p role="alert" className="max-w-md text-table text-pretty text-gov-contradicts">
+        <FormError className="max-w-md">
           {error}
-        </p>
+        </FormError>
       )}
 
       {preview && (

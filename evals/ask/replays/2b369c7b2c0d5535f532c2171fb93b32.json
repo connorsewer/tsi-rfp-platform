@@ -1,0 +1,79 @@
+{
+ "key": "2b369c7b2c0d5535f532c2171fb93b32",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09d3de2bfacbd63c006ac9286864a487d28c87b2647e486f85",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09d3de2bfacbd63c006ac9286864a487d28c87b2647e486f85",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09d3de2bfacbd63c006ac9286864a487d28c87b2647e486f85",
+   "delta": "Five answers still have no draft. [[/rfps/⟨id:1⟩/drafting]] Press the card below to draft them from the library. It has not run yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09d3de2bfacbd63c006ac9286864a487d28c87b2647e486f85",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09d3de2bfacbd63c006ac9286864a487d28c87b2647e486f85",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8483,
+     "noCache": 3,
+     "cacheRead": 8316,
+     "cacheWrite": 164
+    },
+    "outputTokens": {
+     "total": 62,
+     "text": 62,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8483,
+     "input_tokens_details": {
+      "cache_write_tokens": 164,
+      "cached_tokens": 8316
+     },
+     "output_tokens": 62,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8545
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09d3de2bfacbd63c006ac9286757a087d2bb234d862e77f6db",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

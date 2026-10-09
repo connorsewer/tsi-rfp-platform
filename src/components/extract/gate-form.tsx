@@ -13,6 +13,7 @@ import { GATE_FINAL_DISPOSITION } from "@/lib/domain/enums";
 import { cn } from "@/lib/utils";
 import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions";
 import { SubmitButton } from "@/components/tsi/submit-button";
+import { FormError } from "@/components/tsi/form-error";
 
 /** The dispositions a suggestion points at. A different pick asks why it differs. */
 const SUGGESTED_DISPOSITION: Record<string, readonly string[]> = {
@@ -163,9 +164,9 @@ export function GateForm({
         <Textarea id={notesId} value={notes} onChange={(e) => setNotes(e.target.value)} className="min-h-16" placeholder="What settled it: a document, a person, a policy" />
       </div>
       {error && (
-        <p role="alert" className="text-table text-gov-contradicts">
+        <FormError>
           {error}
-        </p>
+        </FormError>
       )}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <SubmitButton missing={missing} pending={pending} keys={keys ? "⌘↵" : null}>

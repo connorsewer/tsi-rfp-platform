@@ -28,7 +28,8 @@ function StatusChip({ f }: { f: FieldView }) {
   if (f.status === "missing") return <span className="text-table text-muted-foreground">Not in the package</span>;
   // Found is most rows' state, so it reads as quiet text; the chips are kept for the rows that differ.
   if (f.status === "found") return <span className="text-table text-muted-foreground">Not confirmed</span>;
-  if (f.status === "human_confirmed") return <GovernanceChip {...e} by={f.confirmed_by ?? undefined} />;
+  // A person's confirmation is a named decision, not a verdict: the solid neutral chip with their name (DESIGN.md Color).
+  if (f.status === "human_confirmed") return <GovernanceChip family="neutral" label={e.label} icon={e.icon} by={f.confirmed_by ?? undefined} />;
   return <GovernanceChip {...e} />;
 }
 

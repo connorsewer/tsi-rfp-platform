@@ -422,7 +422,7 @@ export default async function WriteAnswersPage({
                     // Audit W-12: the lines that used to push the answer down, folded into one.
                     <details className="group mt-1 text-table" open={notes.some((n) => n.urgent) && notes.length <= 2}>
                       <summary
-                        className={`w-fit cursor-default list-none rounded-xs hover:underline focus-visible:focus-ring [&::-webkit-details-marker]:hidden ${notes.some((n) => n.urgent) ? "text-gov-unverified" : "text-muted-foreground"}`}
+                        className={`w-fit cursor-default list-none rounded-xs hover:underline focus-visible:focus-ring [&::-webkit-details-marker]:hidden ${notes.some((n) => n.urgent) ? "font-semibold text-foreground" : "text-muted-foreground"}`}
                       >
                         {notes.length} things to know: {notes.map((n) => n.kind).join(", ")}
                         <span aria-hidden className="ml-1 inline-block transition-transform duration-(--dur-1) ease-out-ui group-open:rotate-90">
