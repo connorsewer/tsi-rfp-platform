@@ -1,7 +1,7 @@
 # Load run (G-30)
 
 50 connections (virtual users) for 30 seconds on each of five reads, against `next start` on a
-throwaway copy of the UI fixture. Every night in CI (`.github/workflows/nightly.yml`) and by hand.
+throwaway copy of the UI fixture. In CI on demand (Actions › Nightly load › Run workflow, `.github/workflows/nightly.yml`) and by hand.
 
 ```sh
 npm run build
@@ -37,7 +37,7 @@ Every target is a GET that writes nothing and calls no model. Each gets 5 s of u
 ## Budgets
 
 `budgets.json`: a p95 over its budget, or any failed request (not 2xx, a socket error, or no answer in
-60 s), exits 1 and fails the nightly run. Each budget is about twice the slowest p95 of the eight local
+60 s), exits 1 and fails the CI run. Each budget is about twice the slowest p95 of the eight local
 runs below, rounded up, to allow for a slower CI runner and the noise of a saturated single process.
 
 | Target | p95 budget |

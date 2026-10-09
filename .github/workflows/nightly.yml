@@ -1,14 +1,13 @@
-# G-30. Each night, and on demand: build the app, start it on a throwaway copy of the UI fixture,
+# G-30. On demand (Actions › Nightly load › Run workflow): build the app, start it on a throwaway copy of the UI fixture,
 # and put 50 connections on Today, an RFP's Draft, the Library and Ask's read for 30 seconds each.
 # A p95 over its budget (scripts/load/budgets.json) or any failed request fails the run.
 # No model key and no secret is used: the server starts with every key empty and every background
 # timer off, and its site password is a random one made for the run (scripts/load/fixture.sh).
 name: Nightly load
 
+# Dispatch only while the Actions budget is capped: one run is about ten minutes. To run it each
+# night again, add `schedule: [{ cron: "30 7 * * *" }]` (07:30 UTC) under `on:`.
 on:
-  schedule:
-    # 07:30 UTC, the small hours on the team's clock.
-    - cron: "30 7 * * *"
   workflow_dispatch:
 
 permissions:
