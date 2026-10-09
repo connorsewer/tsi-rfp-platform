@@ -138,6 +138,19 @@ PR ──merge──▶ main ──Railway──▶ staging  (own volume, fixtur
 
 CI's `security` job scans the files on each push with gitleaks (pinned, checksum checked; the `gitleaks/gitleaks-action` is the fallback if the download ever moves). It reads the files, not the history, so run one scan of the history once from a Mac with gitleaks installed: `gitleaks detect --source . --redact --config .gitleaks.toml`. Anything it finds is rotated with the provider, not just deleted.
 
+### Adding a dependency (G-06)
+
+Each new runtime package lands in its own PR. `package.json` takes a caret range, and the lockfile's `integrity` is the pin: `npm ci` refuses a tarball that doesn't match. Before the package goes in:
+- check the registry's `dist.integrity` against a hash of the packed tarball;
+- read what the tarball imports;
+- confirm it has no install scripts.
+
+From then on, the audit gate and Dependabot cover it.
+
+| Package | Licence | Added for | Notes |
+|---|---|---|---|
+| `@shadcn/react` | MIT (Copyright (c) 2023 shadcn) | Ask's transcript scrolling (R6, `./message-scroller`) | No dependencies; imports only `react`; no install scripts |
+
 ## Later: Vercel
 
 Turso with the async Drizzle libSQL driver, Vercel Blob for files, Vercel Pro, `maxDuration` on the routes that run model calls. `SITE_PASSWORD` and the spend ceiling carry over unchanged.
