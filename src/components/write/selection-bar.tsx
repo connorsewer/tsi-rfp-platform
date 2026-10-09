@@ -9,6 +9,7 @@ import { AskExpertSheet, type AskPrefill } from "@/components/write/answer-acts"
 import type { ReviewActionResult } from "@/app/rfps/[rfp_id]/review/actions";
 import { cn } from "@/lib/utils";
 import { askExpertLabel, citePrompt, expertPrefill, PASSAGE_ACTS, passageNote, passageOf, type PassageAct } from "@/lib/write/selection";
+import { usePlatformKeys } from "@/components/tsi/kbd-hint";
 
 type Result = { ok: boolean; message: string };
 type Act = (formData: FormData) => Promise<ReviewActionResult>;
@@ -81,6 +82,7 @@ export function SelectionBar({
   draft: Act;
   link: Act;
 }) {
+  const keys = usePlatformKeys();
   const router = useRouter();
   const path = usePathname();
   const [picked, setPicked] = useState<Picked | null>(null);
@@ -204,9 +206,9 @@ export function SelectionBar({
               {ask && (
                 <>
                   <Sep />
-                  <BarButton title="Ask about these words (⌘J)" onClick={() => openAsk({ rfp_id: rfpId, view, selection: picked.passage })}>
+                  <BarButton title={keys("Ask about these words (⌘J)")} onClick={() => openAsk({ rfp_id: rfpId, view, selection: picked.passage })}>
                     Ask…
-                    <kbd className="ml-1.5 rounded-xs border border-current px-1 font-sans text-label-xs opacity-70">⌘J</kbd>
+                    <kbd className="ml-1.5 rounded-xs border border-current px-1 font-sans text-label-xs opacity-70">{keys("⌘J")}</kbd>
                   </BarButton>
                 </>
               )}
