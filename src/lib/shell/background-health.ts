@@ -1,3 +1,4 @@
+import { log } from "@/lib/log/logger";
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { settings } from "@/lib/domain/schema";
@@ -68,7 +69,7 @@ export function recordBackgroundRun(db: Db, task: BackgroundTask, ok: boolean, e
       .onConflictDoUpdate({ target: settings.key, set: { value: all, updated_at: at } })
       .run();
   } catch (err) {
-    console.error("[background]", err);
+    log.error("background", "health record failed", { err });
   }
 }
 

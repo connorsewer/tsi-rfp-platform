@@ -1,3 +1,4 @@
+import { log } from "@/lib/log/logger";
 import { sql } from "drizzle-orm";
 import { getDb } from "@/lib/domain/db";
 
@@ -14,7 +15,7 @@ export function GET() {
     getDb().get(sql`select 1`);
     return new Response("ok", { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    console.error("Healthcheck: the database did not open.", error);
+    log.error("health", "the database did not open", { err: error });
     return new Response("database unavailable", { status: 503, headers: { "Cache-Control": "no-store" } });
   }
 }
