@@ -8,6 +8,13 @@ import * as schema from "./schema";
 import { applyPolicyValues } from "../policy/values";
 import { loadTeamZone } from "../time/team-zone";
 import { keepCountersIn } from "../shell/request-guard";
+import { log } from "../log/logger";
+
+/** G-06b: the hosted app is the node user; a root process on its database can leave a -wal or -shm only root can write. */
+export const ROOT_ON_LIVE_DB =
+  "Running as root on the live database. A -wal or -shm file this creates belongs to root and locks the site out until the next deploy. Run it as node: railway ssh -- env HOME=/home/node setpriv --reuid=node --regid=node --init-groups npx tsx scripts/...";
+
+export const rootOnLiveDb = (file: string, uid: number | undefined) => uid === 0 && file !== ":memory:" && path.resolve(file).startsWith("/app/data/");
 
 /**
  * One SQLite file, WAL mode, migrations applied at open. Tests pass ":memory:".
@@ -16,6 +23,7 @@ import { keepCountersIn } from "../shell/request-guard";
 export function openDb(file = process.env.DATABASE_PATH ?? "./data/rfp.sqlite") {
   // A fresh clone has no data/ folder, and SQLite will not create one.
   if (file !== ":memory:") fs.mkdirSync(path.dirname(file), { recursive: true });
+  if (rootOnLiveDb(file, process.getuid?.())) log.warn("db", ROOT_ON_LIVE_DB, { file });
   const sqlite = new Database(file);
   sqlite.pragma("journal_mode = WAL");
   sqlite.pragma("foreign_keys = ON");

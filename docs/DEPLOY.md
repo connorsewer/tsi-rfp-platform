@@ -23,7 +23,7 @@ That is a large change to the code being demoed on Friday 2026-09-25. A host wit
 | `SIGN_IN` (D-089, `src/lib/auth/accounts.ts`, `src/proxy.ts`) | Off unless set to `on`. On, each person signs in with their People email and a password; the site password is no longer asked. The first visit sets up the first super admin with the admin password (or the site password). Super admins invite everyone else from People. Turn it off again and the site is back to the shared password. |
 | `OPERATOR_EMAILS` (G-08, D-183, `src/lib/shell/operator.ts`) | The operator keeps the platform: AI models and provider keys, backups, the page script policy and its reports, CRM write-back, agent key lanes and wake addresses. Comma-separated emails, matched against the signed-in super admin's People email. Unset, every super admin is an operator, as before; set with sign-in off, nobody is, because the demo actor has no email. Settings shows everyone else who keeps those groups, by name. Nothing in the app grants it, so only someone with Railway access can. |
 | `CSP` (D-110, `src/lib/shell/csp.ts`) | The page script policy: only scripts carrying the page's nonce run. Unset, browsers report what the policy would block and nothing breaks. `enforce` blocks it; `off` sends no policy. Check the browser console on a few pages before setting `enforce`. |
-| `Dockerfile` | Two stages on Node 22: `npm ci` and `next build` with the compiler toolchain, then a run image without the toolchain or the build cache. It keeps `node_modules` (tsx included), `src`, `scripts` and `drizzle`, so `railway ssh -- npx tsx scripts/...` still works. Data lives under `/app/data`; mount a volume there. |
+| `Dockerfile` | Two stages on Node 22: `npm ci` and `next build` with the compiler toolchain, then a run image without the toolchain or the build cache. It keeps `node_modules` (tsx included), `src`, `scripts` and `drizzle`, so `railway ssh` can run scripts (as node, below). Data lives under `/app/data`; mount a volume there. The app runs as the image's `node` user (uid 1000), not root: `scripts/start-hosted.sh` starts as root only to hand `/app/data` and `.next/cache` to node, then starts again as node, and refuses to start if it can't (G-06b). `PORT` must be 1024 or above. |
 | `scripts/start-hosted.sh` | Refuses to start without `SITE_PASSWORD`. Restores an uploaded snapshot, optionally seeds the UI fixture, then `next start`. |
 | `railway.json`, `/api/health` | Railway waits for `/api/health` (it opens the database, running migrations) before it sends traffic to a new deploy; a failing deploy is marked failed (D-107). |
 | `scripts/pack-hosted-data.ts` | On the laptop: packs a consistent copy of the db plus `data/packages` and `data/intake` into `data/hosted-data.tar.gz`. In the copy the spend window starts now, so laptop spend doesn't count against the hosted ceiling. |
@@ -102,14 +102,28 @@ Railway's Hobby plan has no volume backups, so the app makes its own. Each night
 From the Mac, in the repo, linked to the project (`railway link`):
 
 ```sh
-railway ssh -- npx tsx scripts/restore-backup.ts list              # what the bucket holds
-railway ssh -- npx tsx scripts/restore-backup.ts restore           # the newest, or: restore 2026-10-01
+railway ssh -- env HOME=/home/node setpriv --reuid=node --regid=node --init-groups npx tsx scripts/restore-backup.ts list     # what the bucket holds
+railway ssh -- env HOME=/home/node setpriv --reuid=node --regid=node --init-groups npx tsx scripts/restore-backup.ts restore  # the newest, or: restore 2026-10-01
 railway redeploy
 ```
 
 `restore` only downloads the backup to `data/hosted-data.tar.gz` and checks it reads whole; the site keeps its data until the restart. On boot `start-hosted.sh` sets the current database aside in `data/backups` (never deleted) and unpacks the backup, as for a laptop snapshot above. Files added since the backup stay on the volume. The volume needs room for the download: check the backup's size in `list` against the space left.
 
 If the volume itself is gone, attach a new one at `/app/data`, then run the same steps.
+
+## Scripts on the live copy run as node
+
+`railway ssh` opens a root shell, but the app runs as `node`. A script run as root while the app is up can create the database's `-wal` or `-shm` file as root, and the app then can't write its own database until the next deploy re-owns the volume. So every `railway ssh` command that touches the live database, or anything under `/app/data`, runs as node:
+
+```sh
+railway ssh -- env HOME=/home/node setpriv --reuid=node --regid=node --init-groups npx tsx scripts/<script>.ts
+```
+
+A script that opens the live database as root says so in one warning line. Files a root script leaves under `/app/data` (a restore download, an upload) are handed back to node on the next start.
+
+## HSTS preload (later, with a custom domain)
+
+`Strict-Transport-Security` carries `includeSubDomains` (`next.config.ts`). `preload` waits for a domain TSI owns: the preload list takes only a registrable domain whose every subdomain serves HTTPS, so it can't cover `*.up.railway.app`. When the custom domain is set up, add `preload` and submit the domain at hstspreload.org.
 
 ## Staging copy (D-104)
 
