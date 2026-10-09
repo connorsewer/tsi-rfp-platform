@@ -18,7 +18,8 @@
  *
  * Modified for TSI RFX (see NOTICE in this folder): the sweep runs through the Web Animations API
  * instead of `motion`, which the app doesn't depend on; it doesn't run under reduced motion; the
- * colours are the app's tokens; the band's width follows the words, as the original's does.
+ * band is a highlight in the foreground colour over the line's own, so the words never drop below
+ * their contrast and carry no verdict hue; the band's width follows the words, as the original's does.
  */
 "use client";
 
@@ -66,7 +67,7 @@ export function Shimmer({ children, className, duration = 2000 }: { children: st
       style={
         {
           "--spread": `${children.length * SPREAD}px`,
-          backgroundImage: "linear-gradient(90deg, #0000 calc(50% - var(--spread)), var(--color-background), #0000 calc(50% + var(--spread))), linear-gradient(var(--color-tertiary), var(--color-tertiary))",
+          backgroundImage: "linear-gradient(90deg, #0000 calc(50% - var(--spread)), var(--color-foreground), #0000 calc(50% + var(--spread))), linear-gradient(var(--color-tertiary), var(--color-tertiary))",
           backgroundPosition: "100% center",
         } as CSSProperties
       }

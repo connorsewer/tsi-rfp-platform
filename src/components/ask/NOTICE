@@ -7,4 +7,5 @@ Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/L
 The project ships no NOTICE file of its own; this file records what was taken and what changed.
 
 - shimmer.tsx, from packages/elements/src/shimmer.tsx: the sweep runs through the Web Animations
-  API instead of `motion`, stops under reduced motion, and uses the app's colour tokens.
+  API instead of `motion`, stops under reduced motion, and sweeps a foreground highlight over the
+  line's own colour (never dimmer than the words, no verdict hue).
