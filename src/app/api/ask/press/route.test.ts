@@ -74,7 +74,7 @@ describe("POST /api/ask/press", () => {
   it("refuses a request with nobody signed in, in the one shape", async () => {
     vi.stubEnv("SIGN_IN", "on");
     const r = await post({ card_id: change().card_id, decision: "accepted" });
-    expect(r.status).toBe(403);
+    expect(r.status).toBe(401);
     expect(await r.json()).toMatchObject({ ok: false, code: "signed_out" });
   });
 

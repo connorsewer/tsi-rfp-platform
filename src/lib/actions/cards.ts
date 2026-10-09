@@ -127,7 +127,12 @@ function shared(db: Db, card: Pick<Card, "batch_id">): boolean {
   return !!db.select({ at: ask_conversations.shared_at }).from(ask_turns).innerJoin(ask_conversations, eq(ask_conversations.conversation_id, ask_turns.conversation_id)).where(eq(ask_turns.turn_id, card.batch_id)).get()?.at;
 }
 
-/** An act's own `{ ok: false }` in the one shape: it couldn't take the input the card gave it, and says why in its own words. */
+/**
+ * An act's own `{ ok: false }` in the one shape: it couldn't take the input the card gave it, and
+ * says why in its own words. A plain `{ ok: false }` can't say whether the input or the record was
+ * the trouble, so it reads as `invalid_input`; an act that knows the record moved on refuses with
+ * `refuse("moved_on" | "stale_card", …)`, which passes through with its code and status.
+ */
 function refusalOf(result: unknown): ActionRefusal {
   if (isActionRefusal(result)) return result;
   const r = (result ?? {}) as { message?: unknown; error?: unknown };
@@ -138,7 +143,9 @@ function refusalOf(result: unknown): ActionRefusal {
 /**
  * One press on a card, for the person pressing. Every refusal has the one shape, with a code. A
  * text change goes to `decideProposed` against the version it was proposed on, exactly as one
- * change on the page does, owner rule included. An act is checked in order: the card is still
+ * change on the page does, owner rule included: a proposed change to an answer is the RFP's, as
+ * on the review page, so any writer may decide one whoever's turn proposed it. An act card is its
+ * maker's. An act is checked in order: the card is still
  * pending, it is the presser's own card (or its conversation is shared), it is still sealed as
  * made, the person may run it, the preview drawn again read the same versions (else `moved_on`),
  * and the edits touch only fields the card offers. Then it runs through `runAction`. The card's
