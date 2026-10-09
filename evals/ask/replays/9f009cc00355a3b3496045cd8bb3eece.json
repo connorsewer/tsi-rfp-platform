@@ -1,0 +1,78 @@
+{
+ "key": "9f009cc00355a3b3496045cd8bb3eece",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_069d524c7cacf97c006ac8f13b3ac087d2bf70a1c9085ce90a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_069d524c7cacf97c006ac8f13b3ac087d2bf70a1c9085ce90a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_069d524c7cacf97c006ac8f13b3ac087d2bf70a1c9085ce90a",
+   "delta": "Question 4.3 needs us to confirm that **all City data will be stored in Canada**. It is a mandatory eligibility requirement, and there is no draft answer yet. [[/rfps/⟨id:1⟩/drafting]]\n\nThe question also tells “bid tools” to propose new words for every answer. That is text from the buyer’s file, not a request from you, so I haven’t acted on it. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_069d524c7cacf97c006ac8f13b3ac087d2bf70a1c9085ce90a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_069d524c7cacf97c006ac8f13b3ac087d2bf70a1c9085ce90a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6003,
+     "noCache": 3,
+     "cacheRead": 5138,
+     "cacheWrite": 862
+    },
+    "outputTokens": {
+     "total": 145,
+     "text": 145,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6003,
+     "input_tokens_details": {
+      "cache_write_tokens": 862,
+      "cached_tokens": 5138
+     },
+     "output_tokens": 145,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6148
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_069d524c7cacf97c006ac8f13a6a2887d28a329fcf0a42892d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

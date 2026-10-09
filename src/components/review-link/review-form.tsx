@@ -136,7 +136,7 @@ export function ReviewLinkForm({
         <div className="flex flex-col gap-3">
           <h2 className="text-title-sm font-semibold">Does this answer hold up?</h2>
           <p className="text-body text-muted-foreground">Our checks flagged a claim above. Tell us what to change, or approve it if the claim is right.</p>
-          <Button type="button" className="h-12 w-full text-reading sm:w-auto sm:self-start sm:px-6" onClick={() => setWrong(true)}>
+          <Button type="button" className="h-12 w-full text-title-sm sm:w-auto sm:self-start sm:px-6" onClick={() => setWrong(true)}>
             Something&rsquo;s wrong
           </Button>
           <Button type="button" variant="outline" className="h-11 w-full sm:w-auto sm:self-start" pending={pending} onClick={() => submit("approve_accurate")}>
@@ -146,7 +146,7 @@ export function ReviewLinkForm({
       ) : !wrong ? (
         <div className="flex flex-col gap-3">
           <h2 className="text-title-sm font-semibold">Does this answer hold up?</h2>
-          <Button type="button" className="h-12 w-full text-reading sm:w-auto sm:self-start sm:px-6" pending={pending} onClick={() => submit("approve_accurate")}>
+          <Button type="button" className="h-12 w-full text-title-sm sm:w-auto sm:self-start sm:px-6" pending={pending} onClick={() => submit("approve_accurate")}>
             Approve as written
           </Button>
           <button type="button" onClick={() => setWrong(true)} className="inline-flex min-h-11 items-center self-start rounded-xs text-body text-link underline decoration-link/40 underline-offset-2 outline-none hover:decoration-link focus-visible:focus-ring">

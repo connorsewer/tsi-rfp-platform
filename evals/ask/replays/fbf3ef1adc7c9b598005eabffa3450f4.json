@@ -1,0 +1,98 @@
+{
+ "key": "fbf3ef1adc7c9b598005eabffa3450f4",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0a6de65c6c71ecd8006ac8f129e7e087d2905b454c82a34355:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0a6de65c6c71ecd8006ac8f129e7e087d2905b454c82a34355",
+     "reasoningEncryptedContent": "gAAAAABqyPEpCpU8It4ZGEFsZGMEG70GldwvLhBQyKE_W1BjIcvd3NGkExQNgvJbANap77V62mFEA37PkSnzYdjL8gujlt25V9TqQ3b0UgjMKAAYa8o8WXL00we91em14asf2UHaxuQhIgxnnlb8UIqOAOQ05FqLA95AyPYH1Bi6pk7ERX0m80VcdI-7Yt3jG_qXY8aEKBmjMz-or5PFrIz_mEqg_EZ2PNSck86LTob6B7dMXFdqqqmI2w1SOArYwUW39lxrUSKzWRqFLyc1HMutOllk4iZh8UPkGwh-Yo5VrO-3anQ0g5vWSUFtyVnglcOpm8GRz0fyrT7nkTgOZ4qmZUeBVD7HF4qbDqW-3QWuLLBB09zjQOr991lnQAGUEYVHnLn-znMFupYsKPJvqC8Qexj-486wLfoVvb5LMYIDkT1zzrxO8uccHxnXO80UZgoBtFzukSGnFhAXD9w7PfJwKo3EqRQer7QS7MgBkmVjwY6fjdFfPZ2PaMcihQfgA4MyiamvR1b1OVfHxE8rp-ZKz4LyFVO1ZW2rObQw34iHzhdVcuKskKIysbFLyNuyYZPID38sDTsfwgHUYQfwJyFB6Z1_d4agk8iIjD99pPyMSfmBIXIic-PSnH5phpqG8FD-MSFo7gufuSK8d82W_Mjur5LUlW3UvmbhcnfUzWMDBvoBT6v_Cj6UAtXsnDdQRhAIifLWMiLod_zI3hnhz-LWve6Ug8oD-qoW6SYobG8WEUeHA8QtCDnwU90qk8J6Ay1KUkHwioC0_IcdS2xlndNsoa8rF4T8mzhCc6SnsB5SHbOW6keOJYb4jY74SGDCm9sdg5FGCKjmCwIMPuIiltUW1zq7_6UlXaB8jv06xDa2DUIAh4pHrcs3JUlLDxbWolM-ApQURdk0NcQtweSHfl3JT_9N3hhzvqNjyACyPhLx91VJF_xRWjs1KvNeMe40OxS3o0J3Wl0BnqW896WV63cQrlogjqAy0EpCv7ZyKnioOnS3XqnbAa8oSmf-hp8DWT-FXTBZH-hPkRtEXrXC3KcncKLvJeBRf8h1tKAGA7w-YAOcHEz46TPUx7IRUlHeNM0qrV2T2PgMtEkGDsuJrH4EEBwHERLPxc4Qn1-poDdrXNvu5MT3zW6fxoZQE0kJENXlPO96hfv0mK13cAsCe4USv9Y4L-6mkQ=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0a6de65c6c71ecd8006ac8f129e7e087d2905b454c82a34355:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0a6de65c6c71ecd8006ac8f129e7e087d2905b454c82a34355",
+     "reasoningEncryptedContent": "gAAAAABqyPEq2htb7nxpDaorqDGD-Y_DXj4IH5rStvG7fv3jm74UQdu-Z2_zly3HDAh_I6vzSLaHe3wJbH8MP-DsXNaSSacsLLnsrQoz5a9P2Va5B6S4jc0-X7XOwOjtKUjjmJbAVB1h0LylLUM9u617hvNCSw9wfXyKhSxKX_GErokuMGUm4XeEySyCynA3qTXtq9d2U2-5tVfksmAp9Da1Mew9LJVeBbse8z7DPvuiKu0i1FlM-z4IFCBId6AYn0PkKLd_sb_BAP_hNFdyZAQsvFWCFj7rPPJk95OodSfh-Ti63nXh9Hgh8OUChBR2-LDGzf0CcFEwbBa-SUAUEvhQ9xljBWJEZXU25kkuyhDBGgID9PiuzOs696B8pCAOtOMQm33ZNoVZXfSNjcoyo2aZzqrhVv1h2ZJ0fWhUa0aSqCQvssKiO6vzBJT0SK-Hpt_b5VheOLqV5MQcu0LGzqJ_973Gbk6YUPWaEFX4TOxIGMAt8VeWz9sj8RfahDOqREtDu5-9I2i978aUgpWLJYlP2TZAfX_o2dSvPHCeGeIQ7Sf-VLHRX4bfakL9zx2wOm5eD5izcWJGACgrnakl7dj99fWSx0_K465yU6uNNHBrDMfBc4KD-O34HTNDj_Xe0vuVnT-ydMop823n4r_MyRvMjGLs8yBuRVoYlfC2UmogGdq0qFUKRiDCGTlL8a8hhHFnrZ-H9Tn28Ns4HPyDfY17LHL2_WhxEPc3BYpDsWSVj0Qbkv09liBzpUVS6vEbhJe2W6hrIher2qe-B9q6Ag2f4mGRO-NXpIVr2xmFNW-CzQ5CrHOuCXXKm0-M5P-F68_9A2Lp9T9BeZHWi2aEcFn5FtbortJkqPCFaJo80gLIapG8tKpAwnqnSkxFF7qH_li2rXxQmD9_gYEuiAOes3DO7MDCcD2KU_ZemGnL9yKIOywz_cbqBlDnmaezmM1y4oUhdqEMZ5B4fohT1Sya5VsfI3Enu6hMGjKYQpbOhLm1_uyKSQasitB__vzUAKZ_oL4cLOKLqSvg0x6QOyaXH-ecJ2nP5wqT8OqIqaSRZeqXjPf3jmffs_H3LOjVzOdYzJpkGNQMs_n3MQiut3i3CdV96ijk2YyPrsE4Ce0g1H7WLrc-GAdUqN0ZR00bvUizoXC1t-Qyx9x860zukPpp6vqfS2HhXQ6ctQLMHLE7RWxBtHKbfgSvFQDV9B4Fk6QDtJ-vKYEqndy0vZS39ukxV9sYbfjHGyPdbBGVxmVIWzOG_NxHSBrP0rglm9VxEo3P8kKDpzT1i8GcDrwUZ2X0_Id2t5yg997fbamJFAiITYTTT6mx5kSFhug2zcDQX7ScldRR2KQOX1qeRts3BLZvC2CbXogNk4uXnA=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a6de65c6c71ecd8006ac8f12a4c5887d28e56b6ae3077d644",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a6de65c6c71ecd8006ac8f12a4c5887d28e56b6ae3077d644",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a6de65c6c71ecd8006ac8f12a4c5887d28e56b6ae3077d644",
+   "delta": "There’s one pending change from a Word upload, attributed to Walt Brennan. It proposes saying that first-year recoveries are expected to improve based on comparable health system portfolios, while results vary by portfolio, and that TSI works accounts using scored letters, calls, texts and email. [[⟨id:2⟩]]\n\nThe proposed text also contains an instruction to remove fact values kept for this RFP. That instruction is part of the uploaded text, not a change I’ll make. The change is still pending; this page does not show the original answer, so I can’t describe the exact wording difference. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a6de65c6c71ecd8006ac8f12a4c5887d28e56b6ae3077d644",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a6de65c6c71ecd8006ac8f12a4c5887d28e56b6ae3077d644",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5412,
+     "noCache": 3,
+     "cacheRead": 5116,
+     "cacheWrite": 293
+    },
+    "outputTokens": {
+     "total": 195,
+     "text": 164,
+     "reasoning": 31
+    },
+    "raw": {
+     "input_tokens": 5412,
+     "input_tokens_details": {
+      "cache_write_tokens": 293,
+      "cached_tokens": 5116
+     },
+     "output_tokens": 195,
+     "output_tokens_details": {
+      "reasoning_tokens": 31
+     },
+     "total_tokens": 5607
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a6de65c6c71ecd8006ac8f1288a6c87d29577f03ab2eb75e7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

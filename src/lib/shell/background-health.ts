@@ -1,7 +1,7 @@
 import { log } from "@/lib/log/logger";
-import { eq } from "drizzle-orm";
+import { and, eq, gte, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { settings } from "@/lib/domain/schema";
+import { ai_runs, settings } from "@/lib/domain/schema";
 import { clipAtWord } from "@/lib/text/clip";
 
 /**
@@ -10,7 +10,7 @@ import { clipAtWord } from "@/lib/text/clip";
  * act on the keeper's Today (background_stalled), which clears itself on the next run that works.
  */
 
-export const BACKGROUND_TASKS = ["crm_sync", "portal_watch", "email_reminders", "library_sweep", "backup"] as const;
+export const BACKGROUND_TASKS = ["crm_sync", "portal_watch", "email_reminders", "library_sweep", "backup", "agent_routines", "embeddings", "job_queue", "reworded"] as const;
 export type BackgroundTask = (typeof BACKGROUND_TASKS)[number];
 
 const KEY = "background_health";
@@ -24,7 +24,22 @@ export const TASK_INFO: Record<BackgroundTask, { label: string; /** Mid-sentence
   library_sweep: { label: "Weekly library sweep", noun: "weekly library sweep", service: "The library sweep", href: "/settings/system#library-search", stallAfter: 1 },
   // Once a night (D-165): one failed night is a day with no copy off the volume.
   backup: { label: "Nightly backup", noun: "nightly backup", service: "The backup bucket", href: "/settings/system#backups", stallAfter: 1 },
+  // G-14c. Failures that used to reach only the server log.
+  // Once a minute: five in a row is five minutes of agent wake-ups and deliveries not going out.
+  agent_routines: { label: "Agent routines", noun: "agent routines", service: "An agent's address", href: "/settings/agents", stallAfter: 5 },
+  // At most every five minutes, after an edit: three stopped refreshes leave new entries out of meaning search.
+  embeddings: { label: "Meaning search refresh", noun: "meaning search refresh", service: "The embeddings service", href: "/settings/system#library-search", stallAfter: 3 },
+  // Every fifteen seconds: five in a row is over a minute of queued AI work not starting.
+  job_queue: { label: "Background queue", noun: "background queue", service: "The background queue", href: "/settings/system", stallAfter: 5 },
+  // After questions change: three passes that stopped mean reworded questions aren't being linked.
+  reworded: { label: "Reworded-question check", noun: "reworded-question check", service: "The AI service", href: "/settings/system#models", stallAfter: 3 },
 };
+
+/** G-14c. Model calls that failed in the last hour before the keeper hears of it. */
+export const MODEL_ERRORS_PER_HOUR = 5;
+
+/** A healthy run of a frequent timer rewrites the row at most this often, not on every tick. */
+const OK_REWRITE_MS = 10 * 60_000;
 
 export interface TaskHealth {
   last_run_at: string;
@@ -36,7 +51,7 @@ export interface TaskHealth {
 }
 
 export interface StalledTask extends TaskHealth {
-  task: BackgroundTask;
+  task: BackgroundTask | "model_errors";
   label: string;
   noun: string;
   href: string;
@@ -55,6 +70,9 @@ export function recordBackgroundRun(db: Db, task: BackgroundTask, ok: boolean, e
     const all = read(db);
     const was = all[task];
     const at = now.toISOString();
+    // A timer that works every few seconds needn't write every few seconds: only when it recovers,
+    // or now and then so last_ok_at stays roughly true.
+    if (ok && was && was.failures === 0 && was.last_ok_at && now.getTime() - new Date(was.last_ok_at).getTime() < OK_REWRITE_MS) return;
     all[task] = ok
       ? { last_run_at: at, last_ok_at: at, failing_since: null, failures: 0, last_error: null }
       : {
@@ -74,15 +92,58 @@ export function recordBackgroundRun(db: Db, task: BackgroundTask, ok: boolean, e
 }
 
 /** The tasks that have failed often enough in a row that a person should look. */
-export function stalledTasks(db: Db): StalledTask[] {
+export function stalledTasks(db: Db, now = new Date()): StalledTask[] {
   const all = read(db);
-  return BACKGROUND_TASKS.flatMap((task) => {
+  const timers = BACKGROUND_TASKS.flatMap((task) => {
     const h = all[task];
     const info = TASK_INFO[task];
     if (!h || h.failures < info.stallAfter) return [];
     const reason = plainReason(h.last_error, info.service);
-    return [{ ...h, task, label: info.label, noun: info.noun, href: info.href, reason }];
+    return [{ ...h, task: task as StalledTask["task"], label: info.label, noun: info.noun, href: info.href, reason }];
   });
+  const models = modelErrors(db, now);
+  return models ? [...timers, models] : timers;
+}
+
+/** ai_runs has no index on time alone, so Today reads the count at most once a minute per database. */
+const modelCache = new WeakMap<Db, { at: number; value: { count: number; first: string | null } }>();
+const MODEL_CACHE_MS = 60_000;
+
+/** The last hour's failed model calls: how many, and when the first of them was. */
+export function modelErrorsLastHour(db: Db, now = new Date()): { count: number; first: string | null } {
+  const hit = modelCache.get(db);
+  if (hit && Math.abs(now.getTime() - hit.at) < MODEL_CACHE_MS) return hit.value;
+  const value = countModelErrors(db, now);
+  modelCache.set(db, { at: now.getTime(), value });
+  return value;
+}
+
+function countModelErrors(db: Db, now: Date): { count: number; first: string | null } {
+  const since = new Date(now.getTime() - 3_600_000).toISOString();
+  const r = db
+    .select({ count: sql<number>`count(*)`, first: sql<string | null>`min(${ai_runs.generated_at})` })
+    .from(ai_runs)
+    .where(and(eq(ai_runs.status, "error"), gte(ai_runs.generated_at, since)))
+    .get();
+  return { count: r?.count ?? 0, first: r?.first ?? null };
+}
+
+/** G-14c. More than a handful of failed model calls in an hour reads as the provider, not one bad question. */
+function modelErrors(db: Db, now: Date): StalledTask | null {
+  const { count, first } = modelErrorsLastHour(db, now);
+  if (count <= MODEL_ERRORS_PER_HOUR || !first) return null;
+  return {
+    task: "model_errors",
+    label: "AI model calls",
+    noun: "AI model calls",
+    href: "/settings/system#models",
+    reason: `${count} AI calls failed in the last hour. Check the provider keys and models in Settings; each failed step says what it couldn't do.`,
+    last_run_at: now.toISOString(),
+    last_ok_at: null,
+    failing_since: first,
+    failures: count,
+    last_error: null,
+  };
 }
 
 /** Like plainError (audit A-03): a key, a host or a status code never reaches the page. */

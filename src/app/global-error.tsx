@@ -1,9 +1,12 @@
 "use client";
 
+import { useEffect } from "react";
+import { reportClientError } from "@/lib/log/client-report";
 import "./globals.css";
 
 /** The whole app failed to render. Same words as the page error, without the shell, so no shared components. */
 export default function GlobalError({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
+  useEffect(() => reportClientError(error), [error]);
   return (
     <html lang="en">
       <body className="min-h-full bg-background px-6 py-16 font-sans text-foreground antialiased">

@@ -1,0 +1,97 @@
+{
+ "key": "00b221eac7080ce534af537ae897bbb8",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_y0RCDXt30WUrulIVK6d9w0fU",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_y0RCDXt30WUrulIVK6d9w0fU",
+   "delta": "{\"path\":\"/today\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_y0RCDXt30WUrulIVK6d9w0fU"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_y0RCDXt30WUrulIVK6d9w0fU",
+   "toolName": "page_read",
+   "input": "{\"path\":\"/today\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_09d16f0e992e97b1006ac8f1cc15d087d2a5be568fb38f4c60"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_Ai5nd9dgAzEi1aJdD07EYpnt",
+   "toolName": "spend_mine"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_Ai5nd9dgAzEi1aJdD07EYpnt",
+   "delta": "{}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_Ai5nd9dgAzEi1aJdD07EYpnt"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_Ai5nd9dgAzEi1aJdD07EYpnt",
+   "toolName": "spend_mine",
+   "input": "{}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_09d16f0e992e97b1006ac8f1cc15e087d283d1a184a95148ef"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 2388,
+     "noCache": 3,
+     "cacheRead": 2365,
+     "cacheWrite": 20
+    },
+    "outputTokens": {
+     "total": 49,
+     "text": 49,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 2388,
+     "input_tokens_details": {
+      "cache_write_tokens": 20,
+      "cached_tokens": 2365
+     },
+     "output_tokens": 49,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 2437
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09d16f0e992e97b1006ac8f1cb20cc87d2b9b6123b4507c270",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
