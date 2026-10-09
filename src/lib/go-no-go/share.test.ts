@@ -69,14 +69,16 @@ describe("sharing the go/no-go summary", () => {
 
   it("withdraws the person's earlier link when a new one is made, and leaves other people's alone", () => {
     const { db, rfp_id } = setup();
-    const first = shareGoNoGo(db, { rfp_id, person_id: BARB, requested_by: "neil.brooks" });
-    const joel = shareGoNoGo(db, { rfp_id, person_id: JOEL, requested_by: "neil.brooks" });
-    const second = shareGoNoGo(db, { rfp_id, person_id: BARB, requested_by: "neil.brooks" });
+    // A second apart each, so newest-first is one order however fast the test runs.
+    const at = (s: number) => new Date(NOW.getTime() + s * 1000);
+    const first = shareGoNoGo(db, { rfp_id, person_id: BARB, requested_by: "neil.brooks", now: at(0) });
+    const joel = shareGoNoGo(db, { rfp_id, person_id: JOEL, requested_by: "neil.brooks", now: at(1) });
+    const second = shareGoNoGo(db, { rfp_id, person_id: BARB, requested_by: "neil.brooks", now: at(2) });
     if (!first.ok || !joel.ok || !second.ok) throw new Error("not shared");
-    expect(resolveReviewLink(db, tokenOf(first.path)).state).toBe("revoked");
-    expect(resolveReviewLink(db, tokenOf(second.path)).state).toBe("open");
-    expect(resolveReviewLink(db, tokenOf(joel.path)).state).toBe("open");
-    expect(goNoGoLinks(db, rfp_id).map((l) => [l.person, l.state])).toEqual([
+    expect(resolveReviewLink(db, tokenOf(first.path), at(3)).state).toBe("revoked");
+    expect(resolveReviewLink(db, tokenOf(second.path), at(3)).state).toBe("open");
+    expect(resolveReviewLink(db, tokenOf(joel.path), at(3)).state).toBe("open");
+    expect(goNoGoLinks(db, rfp_id, at(3)).map((l) => [l.person, l.state])).toEqual([
       ["Barb Lewis", "open"],
       ["Joel Petersen", "open"],
       ["Barb Lewis", "revoked"],
