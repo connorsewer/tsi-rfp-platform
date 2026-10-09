@@ -56,7 +56,7 @@ describe("the live region's words", () => {
     expect(words({ status: "done" })).toBe(null);
     expect(words({ status: "paused", note: "Paused at $0.50. Continue?" })).toEqual({ says: "This turn has used $0.50. Keep going?" });
     expect(words({ status: "paused", note: "Step limit" })).toEqual({ says: "Ask has taken as many steps as one turn allows. Keep going?" });
-    expect(words({ status: "over_allowance" })).toEqual({ says: "You've used your $20 for this week.", more: "Ask can take new work again Monday at 12:00 AM CT." });
+    expect(words({ status: "over_allowance" })).toEqual({ says: "Ask stopped: your AI allowance for this week is used up. It starts again Monday at 12:00 AM CT." });
     expect(words({ status: "interrupted" })).toEqual({ says: "Interrupted by an update." });
     expect(words({ status: "failed", note: "The model didn't answer", wrote: "nothing" })).toEqual({ says: "The model didn't answer. Nothing was changed." });
     expect(words({ status: "needs_you", note: "Pick who owns section 3" })).toEqual({ says: "Pick who owns section 3.", more: "It's on Plan & assign." });
@@ -108,11 +108,11 @@ describe("a turn that proposed new words", () => {
 });
 
 describe("a turn that needs the person", () => {
-  it("says what it needs and sends them to the last page the turn opened or read", () => {
+  it("says what it needs and sends them to the last page the turn linked or read", () => {
     const read = turn({ status: "needs_you", note: "Choose the owner.", parts: [tool("page_read", { ok: true, path: "/rfps/r-1/drafting", page: "Draft › Answers" })] });
     expect(needsYou(read)).toEqual({ says: "Choose the owner.", href: "/rfps/r-1/drafting", place: "Draft › Answers" });
-    const opened = turn({ status: "needs_you", parts: [tool("page_open", { ok: true, opened: "/rfps/r-1/review" }, { path: "/rfps/r-1/review" })] });
-    expect(needsYou(opened)).toEqual({ says: "Ask needs you before it can go on.", href: "/rfps/r-1/review", place: "the page" });
+    const opened = turn({ status: "needs_you", parts: [tool("page_open", { ok: true, path: "/rfps/r-1/review", page: "Review" }, { path: "/rfps/r-1/review" })] });
+    expect(needsYou(opened)).toEqual({ says: "Ask needs you before it can go on.", href: "/rfps/r-1/review", place: "Review" });
   });
 
   it("falls back to the page the question was asked on, and never links off the app", () => {

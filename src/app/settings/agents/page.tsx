@@ -9,7 +9,7 @@ import { Advanced } from "@/components/tsi/advanced";
 import { SettingsGroup } from "@/components/tsi/settings-group";
 import { Table, TableBody, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getDb } from "@/lib/domain/db";
-import { agentAccessOn, keyState, listAgentKeys, mayRevoke } from "@/lib/agent/keys";
+import { agentAccessOn, keyNotes, keyState, listAgentKeys, mayRevoke } from "@/lib/agent/keys";
 import { openRequestViews } from "@/lib/agent/requests";
 import { agentSpendToday } from "@/lib/agent/spend";
 import { usd } from "@/lib/format/money";
@@ -87,6 +87,8 @@ function routineRows(db: Db, key: AgentKeyRow): RoutineRowView[] {
  * D-079. Keys for agents that work the platform through MCP, and the requests they have filed.
  * The endpoint answers only while AGENT_ACCESS is "on" on the server.
  */
+const NO_ACCOUNT = "Acts for someone with no sign-in, so only its expiry or Revoke ends it.";
+
 export default async function AgentsPage() {
   await showViewerTimes();
   const db = getDb();
@@ -106,6 +108,8 @@ export default async function AgentsPage() {
   const myId = await actorId();
   // G-04: a viewer's key would act for someone who changes nothing, so they get no form.
   const canMake = (await writer()).ok;
+  // #395 L2, L3: what a super admin should know about a key that its row doesn't otherwise say.
+  const notes = canEdit ? keyNotes(db, keys) : new Map<string, { granted_by?: string; no_account?: true }>();
 
   return (
     <PageFrame width="pane">
@@ -229,6 +233,7 @@ export default async function AgentsPage() {
                 <TableBody>
                   {keys.map((k) => {
                     const state = keyState(k);
+                    const note = notes.get(k.key_id);
                     return (
                       <KeyRow
                         key={k.key_id}
@@ -245,6 +250,7 @@ export default async function AgentsPage() {
                           expires: state === "active" ? day(k.expires_at) : STATE_WORD[state],
                           last_used: day(k.last_used_at),
                           live: state === "active",
+                          note: note?.no_account ? NO_ACCOUNT : note?.granted_by ? `Lanes granted by ${note.granted_by}` : undefined,
                         }}
                       />
                     );

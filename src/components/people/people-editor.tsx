@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { AddDocument } from "@/components/library/add-document";
 import { TextLink } from "@/components/tsi/text-link";
+import { ErasePerson, type EraseAct } from "@/components/people/erase-person";
 
 /**
  * Settings › People, editable in place: who owns and backs up each subject area, the areas
@@ -322,13 +323,14 @@ const BLANK: PersonDraft = { person_id: "", name: "", title: null, department: n
 /**
  * Add a person, or edit one: name, title, department, email, phone and what they answer
  * for. Editing also offers "Mark as left", which ends the areas they cover today (and
- * "Back on the list" undoes it).
+ * "Back on the list" undoes it), and, for a super admin, erasing them (G-11b).
  */
 export function PersonDialog({
   person,
   save,
   setLeft,
   addFile,
+  erase,
   trigger,
 }: {
   person?: PersonDraft;
@@ -336,12 +338,16 @@ export function PersonDialog({
   setLeft?: Act;
   /** D-097: adds a resume or bio for this person to the library's People shelf. */
   addFile?: (fd: FormData) => Promise<{ ok: boolean; message: string; id?: string; admin?: true }>;
+  /** G-11b: erase someone who asked to be forgotten. Super admins only. */
+  erase?: EraseAct;
   trigger: "add" | "name";
 }) {
   const router = useRouter();
   const p = person ?? BLANK;
   const [open, setOpen] = useState(false);
   const [confirmLeft, setConfirmLeft] = useState(false);
+  const [confirmErase, setConfirmErase] = useState(false);
+  const erased = p.name.startsWith("Former colleague ") && !p.email;
   const [v, setV] = useState(p);
   const { pending, busy, run } = useAct();
   const text = (k: keyof PersonDraft) => ({ value: (v[k] as string | null) ?? "", onChange: (e: React.ChangeEvent<HTMLInputElement>) => setV((s) => ({ ...s, [k]: e.target.value })) });
@@ -416,6 +422,13 @@ export function PersonDialog({
                 )}
               </div>
             )}
+            {p.person_id && erase && !erased && (
+              <p className="text-table">
+                <button type="button" onClick={() => setConfirmErase(true)} className="rounded-xs text-muted-foreground underline-offset-2 outline-none hover:text-foreground hover:underline focus-visible:focus-ring">
+                  Erase this person…
+                </button>
+              </p>
+            )}
             <DialogFooter>
               {p.person_id && setLeft && (p.left || p.covers > 0) && (
                 <Button
@@ -439,6 +452,7 @@ export function PersonDialog({
           </form>
         </DialogContent>
       </Dialog>
+      {erase && p.person_id && <ErasePerson personId={p.person_id} name={p.name} act={erase} open={confirmErase} onOpenChange={setConfirmErase} onErased={() => setOpen(false)} />}
       {setLeft && (
         <AlertDialog open={confirmLeft} onOpenChange={setConfirmLeft}>
           <AlertDialogContent>

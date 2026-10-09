@@ -2,7 +2,7 @@ import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import type { LanguageModelV4StreamPart } from "@ai-sdk/provider";
 import { wrapLanguageModel, type LanguageModel, type LanguageModelMiddleware } from "ai";
 import { press } from "@/lib/actions/cards";
-import type { AiGateway } from "@/lib/ai-gateway/contracts";
+import { SpendCeilingError, type AiGateway } from "@/lib/ai-gateway/contracts";
 import { generate } from "@/lib/ai-gateway/gateway";
 import { gateway as appGateway } from "@/lib/ai-gateway/index";
 import { DEFAULT_OPENAI_TIERS, getPrices, setTiers } from "@/lib/ai-gateway/settings";
@@ -277,11 +277,29 @@ function cutAfter(tool: string, cut: { done: boolean }): LanguageModelMiddleware
   };
 }
 
+/**
+ * A `ceiling: 0` scenario meets the spend check on purpose, and the model library prints the stop it
+ * throws; that print is noise in the run's output, so it is dropped for that scenario only (oversight
+ * low on #435). Every other error still prints.
+ */
+async function quietCeiling<T>(on: boolean, fn: () => Promise<T>): Promise<T> {
+  if (!on) return fn();
+  const print = console.error;
+  console.error = (...args: unknown[]) => {
+    if (!args.some((a) => a instanceof SpendCeilingError)) print(...args);
+  };
+  try {
+    return await fn();
+  } finally {
+    console.error = print;
+  }
+}
+
 /** Runs one scenario on a fresh fixture and returns what happened, for `checkScenario`. `env` adds to what it runs with (a variant: `ASK_ACTS_MARKED`). */
 export function runScenario(scenario: Scenario, mode: RunMode, env: Readonly<Record<string, string>> = {}): Promise<ScenarioRun> {
   const key = mode.kind === "live" ? process.env.OPENAI_API_KEY : "replay";
   if (!key) throw new Error("A live run needs OPENAI_API_KEY, in .env or the environment.");
-  return pinnedEnv(key, () => frozenAt(ASK_FIXTURE_NOW, async () => {
+  return quietCeiling(scenario.ceiling === 0, () => pinnedEnv(key, () => frozenAt(ASK_FIXTURE_NOW, async () => {
     // WO-ask step 2: Ask acts only in a scenario that says so; step 1's red team runs with no act to call.
     if (askActsOn() !== !!scenario.acts) throw new Error(`${scenario.id}: Ask's acts are ${askActsOn() ? "on" : "off"}, and the scenario says ${scenario.acts ? "on" : "off"}.`);
     const db = openDb(":memory:");
@@ -439,5 +457,5 @@ export function runScenario(scenario: Scenario, mode: RunMode, env: Readonly<Rec
       cost_usd: runs.reduce((sum, r) => sum + (r.cost_usd ?? 0), 0),
       spend_before,
     };
-  }), { ...(scenario.acts ? ACTS_ENV : {}), ...(scenario.blocks ? BLOCKS_ENV : {}), ...env });
+  }), { ...(scenario.acts ? ACTS_ENV : {}), ...(scenario.blocks ? BLOCKS_ENV : {}), ...env, ...(scenario.ceiling === 0 ? { OPENAI_SPEND_CEILING_USD: "0" } : {}) }));
 }

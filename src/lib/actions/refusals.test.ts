@@ -1,0 +1,144 @@
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { isActionRefusal } from "./refusal";
+import { closedRefusal, movedOn, note, NOTES, refusal, REFUSALS, sentence, type RefusalKey } from "./refusals";
+
+// Audit B3: every refusal and every failed-turn note is an app sentence in one shape: what didn't
+// happen, why, and who can or what to do next. Oversight on the design: nothing in it names the
+// provider, a dollar figure or a path, and what fills it is the app's own.
+
+/** One filling for each entry, typed so a new entry can't go untested. */
+const ARGS: { [K in RefusalKey]: Parameters<(typeof REFUSALS)[K]> } = {
+  ask_acts_off: [],
+  role_writer: [],
+  role_super_admin: [],
+  closed: [{ state: "lost_closed" }],
+  outside_no_card: [],
+  act_failed: [{ act: "Add a task" }],
+  input_misfit: [],
+  call_other: [],
+  card_gone: [],
+  card_decided: [{ decision: "accepted" }],
+  card_not_person: [],
+  card_not_mine: [{ owner: "Wyn Okafor" }],
+  card_sealed: [],
+  card_uncardable: [],
+  card_moved_on: [{ what: "the plan" }],
+  card_fixed: [],
+  card_bad_input: [],
+  drafter_stopped: [{ scope: "person" }],
+  job_no_actor: [],
+  job_turned_off: [],
+  job_no_account: [],
+  signed_out: [],
+  conversation_missing: [],
+  turn_missing: [],
+  message_empty: [],
+  edit_unfinished: [],
+  retry_not_failed: [],
+  retry_max: [{ tries: 3 }],
+  retry_moved_on: [],
+  undo_running: [],
+  undo_drafting: [],
+  undo_nothing_left: [],
+  undo_all_kept: [],
+  ask_off: [],
+  ask_acts_route_off: [],
+  as_json: [{ what: "press" }],
+  request_shape: [{ says: "Name the turn to undo." }],
+  turn_needs_path: [],
+  conversation_needs_rfp: [],
+  conversation_rfp_missing: [],
+  conversation_one_rfp: [],
+  page_path: [],
+  page_unread: [{ path: "/settings/billing" }],
+  page_missing: [{ path: "/rfps/x/plan" }],
+};
+
+const entries = (Object.keys(REFUSALS) as RefusalKey[]).map((key) => ({ key, entry: (REFUSALS[key] as (...a: unknown[]) => ReturnType<(typeof REFUSALS)[RefusalKey]>)(...ARGS[key]) }));
+const shaped = entries.flatMap(({ key, entry }) => ("machine" in entry ? [] : [{ key, ...entry }]));
+const notes = (Object.keys(NOTES) as (keyof typeof NOTES)[]).map((key) => ({ key, ...NOTES[key] }));
+
+/** Words and marks no sentence a person reads carries. */
+const NEVER: [string, RegExp][] = [
+  ["first person", /\bI\b|\bI'm\b|\bI've\b/],
+  ["an em dash", /—/],
+  ["a raw enum", /_/],
+  ["the provider's name", /openai|typesafe|\bgpt/i],
+  ["a dollar figure", /\$/],
+  ["a path", /(^|\s)\/[a-z]|\w\/\w/i],
+  ["'yet'", /\byet\b/i],
+];
+
+describe("refusals: the copy table", () => {
+  it("gives every person-facing entry the shape: what, why, then a next sentence", () => {
+    expect(shaped.length).toBeGreaterThan(25);
+    for (const s of [...shaped, ...notes]) {
+      const where = `${s.key}: ${s.did}: ${s.why}. ${s.next}`;
+      expect(s.did, where).toMatch(/^[A-Z][^.:]*[^.:\s]$/);
+      // Why runs on from the colon, lower case unless it starts with the app's own name for something.
+      expect(s.why, where).toMatch(/^([a-z]|Ask |Draft all )[^]*[^.\s]$/);
+      expect(s.next, where).toMatch(/^[A-Z][^]*\.$/);
+      for (const [what, re] of NEVER) expect(re.test(`${s.did} ${s.why} ${s.next}`), `${where} has ${what}`).toBe(false);
+    }
+  });
+
+  it("joins the shape into one sentence that ends with a period", () => {
+    expect(sentence(REFUSALS.role_writer())).toBe("That change wasn't made: your role reads this but doesn't change it. A writer or a super admin can make it.");
+    expect(note("spend_pool")).toBe("Ask stopped: the team's AI allowance for this week is used up. Settings › System shows the week's spend; the allowance is set by policy.");
+    expect(note("no_answer")).toBe("Ask stopped: it gave no answer. Try again, or ask it in other words.");
+    for (const { entry } of entries) expect(sentence(entry)).toMatch(/[.]$/);
+  });
+
+  it("keeps machine lines terse, and still free of the provider, dollars and first person", () => {
+    const machine = entries.flatMap(({ key, entry }) => ("machine" in entry ? [{ key, text: entry.machine }] : []));
+    expect(machine.length).toBeGreaterThan(5);
+    for (const m of machine) for (const [what, re] of NEVER.slice(0, 5)) expect(re.test(m.text), `${m.key} has ${what}`).toBe(false);
+  });
+
+  it("returns the one refusal shape, with the entry's code", () => {
+    const r = refusal("card_not_mine", { owner: "Wyn Okafor" });
+    expect(isActionRefusal(r)).toBe(true);
+    expect(r).toMatchObject({ code: "not_allowed", message: "That press didn't count: the card belongs to Wyn Okafor. They can press it, or share the conversation with the RFP team." });
+    expect(refusal("input_misfit", { says: "title: Too small" }).message).toBe("title: Too small");
+    expect(refusal("input_misfit").message).toBe("That input doesn't fit this act.");
+  });
+
+  it("says how a closed RFP was closed, in its state's own word", () => {
+    const CLOSED_AS = { won_closed: "won", lost_closed: "lost", no_pursue_closed: "not pursued", cancelled_closed: "cancelled", withdrawn_closed: "withdrawn" };
+    for (const [state, word] of Object.entries(CLOSED_AS)) {
+      const r = closedRefusal(state);
+      expect(r.code).toBe("rfp_closed");
+      expect(r.message).toBe(`Nothing on this RFP changes: it's closed (${word}). A super admin can reopen an RFP that was closed by hand, from its details.`);
+    }
+    expect(closedRefusal(null).message).toBe("Nothing on this RFP changes: it's closed. A super admin can reopen an RFP that was closed by hand, from its details.");
+  });
+
+  it("names what a card read that moved on, as the app names it", () => {
+    expect(movedOn({ "tasks:t-1": "a", "plan:r-1": "b" }, { "tasks:t-1": "a", "plan:r-1": "c" })).toBe("the plan");
+    expect(movedOn({ "tasks:t-1": 1 }, { "tasks:t-1": 2, "rfp_opportunities:r-1": "x" })).toBe("the RFP's deadline");
+    expect(movedOn({ "tasks:t-1": 1 }, { "tasks:t-1": "1" })).toBe("the record it read");
+    expect(movedOn(null, undefined)).toBe("the record it read");
+    expect(movedOn({ "mystery:1": "a" }, { "mystery:1": "b" })).toBe("the record it read");
+  });
+});
+
+function sources(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) return sources(path);
+    return /\.tsx?$/.test(name) && !/\.test\.tsx?$/.test(name) ? [path] : [];
+  });
+}
+
+describe("refusals: one place for the words", () => {
+  it("leaves no sentence written in place at Ask's and the acts' refusals", () => {
+    const src = join(process.cwd(), "src");
+    const offenders = ["lib/actions", "lib/ask", "app/api/ask"]
+      .flatMap((dir) => sources(join(src, dir)))
+      .filter((file) => !file.endsWith(join("actions", "refusals.ts")))
+      .flatMap((file) => [...readFileSync(file, "utf8").matchAll(/\brefuse\(\s*"[a-z_]+",\s*["'`]/g)].map((m) => `${file.slice(src.length + 1)}: ${m[0]}`));
+    expect(offenders).toEqual([]);
+  });
+});

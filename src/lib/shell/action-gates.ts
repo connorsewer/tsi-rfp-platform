@@ -101,6 +101,8 @@ export const ACTION_GATES: Record<string, GateSet> = {
   "app/rfps/[rfp_id]/decision/actions.ts submitPreDecisionAuthorization": ["acting"],
   // app/rfps/[rfp_id]/decision/summary/actions.ts
   "app/rfps/[rfp_id]/decision/summary/actions.ts makeGoNoGoAct": ["writer"],
+  "app/rfps/[rfp_id]/decision/summary/actions.ts shareGoNoGoAct": ["writer"],
+  "app/rfps/[rfp_id]/decision/summary/actions.ts unshareGoNoGoAct": ["writer"],
   // app/rfps/[rfp_id]/drafting/document/actions.ts
   "app/rfps/[rfp_id]/drafting/document/actions.ts markSectionReadyAction": ["writer"],
   "app/rfps/[rfp_id]/drafting/document/actions.ts reopenSectionAction": ["writer"],
@@ -250,6 +252,7 @@ export const ACTION_GATES: Record<string, GateSet> = {
   "app/settings/people/account-actions.ts setRoleAction": ["operator", "superAdmin"],
   "app/settings/people/account-actions.ts signOutEverywhereAction": ["superAdmin"],
   "app/settings/people/account-actions.ts turnOffAction": ["operator", "superAdmin"],
+  "app/settings/people/account-actions.ts erasePersonAction": ["operator", "superAdmin"],
   // app/settings/people/actions.ts
   "app/settings/people/actions.ts addPersonFile": ["superAdmin"],
   "app/settings/people/actions.ts addPersonFromPicker": ["superAdmin"],
