@@ -5,8 +5,9 @@ import { latestResponses } from "@/lib/domain/latest-version";
 import { exportApprovedDocx } from "@/lib/export/docx";
 import { docxResponse } from "@/lib/export/download";
 import { exportKey, lastEvent, recordEvent } from "@/lib/export/paths";
+import { wordRefused } from "@/lib/export/takes-word";
 import { answersWorkingCopy } from "@/lib/export/word";
-import { actorId, me } from "@/lib/shell/me";
+import { writer } from "@/lib/shell/me";
 import { documentOf } from "@/lib/write/document";
 import { wordDeskOn, wordNotes } from "@/lib/write/word-out";
 
@@ -19,19 +20,23 @@ export const dynamic = "force-dynamic";
  * S-04: downloading the same answers again serves the same file and records no new event.
  * Writer view W3 (WORD_DESK=on): `?notes=1` puts the Document's margin notes in as Word comments,
  * and `?out=1` marks the answers as out with the person on the Document until a file comes back.
+ * Only a writer or a super admin takes one (`takes-word.ts`).
  */
 export async function GET(request: Request, ctx: RouteContext<"/rfps/[rfp_id]/export/word">) {
+  const gate = await writer();
+  if (!gate.ok) return wordRefused(gate);
+  const actor = gate.me.actorId;
   const { rfp_id } = await ctx.params;
   const url = new URL(request.url);
   const db = getDb();
   try {
     if (url.searchParams.get("copy") === "approved") {
-      const file = await exportApprovedDocx(db, rfp_id, (await actorId()), { reuse: true });
+      const file = await exportApprovedDocx(db, rfp_id, actor, { reuse: true });
       return docxResponse(fs.readFileSync(file), path.basename(file));
     }
     const requirement_ids = url.searchParams.getAll("requirement").filter(Boolean);
-    const signed = await me();
-    const desk = wordDeskOn() && signed.role !== "viewer";
+    const signed = gate.me;
+    const desk = wordDeskOn();
     const out = desk && url.searchParams.get("out") === "1";
     const notes = desk && url.searchParams.get("notes") === "1" ? wordNotes(documentOf(db, rfp_id, [signed.personId, signed.actorId]).sections) : undefined;
     const copy = await answersWorkingCopy(db, rfp_id, { requirement_ids, notes });
@@ -41,7 +46,7 @@ export async function GET(request: Request, ctx: RouteContext<"/rfps/[rfp_id]/ex
       recordEvent(db, {
         rfp_id,
         event_type: "export.word_downloaded",
-        actor_id: (await actorId()),
+        actor_id: actor,
         actor_type: "user",
         correlation_id: `export-${rfp_id}`,
         related_object_type: requirement_ids.length === 1 ? "requirement" : "export_file",

@@ -1,13 +1,15 @@
 import { tool, type ToolSet } from "ai";
-import { cardable, mintCard } from "@/lib/actions/cards";
+import { and, desc, eq, isNull } from "drizzle-orm";
+import { cardable, mintCard, type Minted } from "@/lib/actions/cards";
 import { refreshOf, runAction, type ActionDef, type ProposeResult, type Who } from "@/lib/actions/define";
-import type { Principal } from "@/lib/actions/principal";
+import type { Principal, ToolCall } from "@/lib/actions/principal";
 import { isActionRefusal, refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import { definitions } from "@/lib/actions/registry";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import type { Db } from "@/lib/domain/db";
+import { proposed_changes, requirements } from "@/lib/domain/schema";
 import { askActsOn, markedActsOnCards } from "./flag";
-import { isMarked, keepOutcome } from "./store";
+import { isMarked, type LostOutcome } from "./store";
 import { outside, sourcesIn, type Outside } from "./untrusted";
 import type { TurnMemo } from "./view";
 
@@ -30,6 +32,8 @@ import type { TurnMemo } from "./view";
  * (`marked: true`); with `ASK_ACTS_MARKED=cards` it puts every act on a card instead.
  *
  * Every call carries an idempotency key, the turn and its call id, so a retried step writes once.
+ * Its row keeps what the tool returned, and every event the act writes names the call, so a Retry
+ * after the step was lost puts the call back rather than running it again (S2d, `restoreLost`).
  * The turn's memo is cleared before and after each act, so a page read after it sees what it did.
  */
 
@@ -135,10 +139,7 @@ export function toolsFor(ctx: ActContext): ToolSet {
       execute: async (input, { toolCallId }) => {
         ctx.memo.clear();
         try {
-          const output = await act(ctx, def, way, input, `${ctx.turn_id}:${toolCallId}`);
-          // Kept as returned, so a Retry after this step is lost puts the call back rather than running it again (S2d).
-          keepOutcome(ctx.db, ctx.principal, { turn_id: ctx.turn_id, toolCallId, tool: def.name, input, output });
-          return output;
+          return await act(ctx, def, way, input, { id: `${ctx.turn_id}:${toolCallId}`, act: def.name });
         } finally {
           ctx.memo.clear();
         }
@@ -148,42 +149,89 @@ export function toolsFor(ctx: ActContext): ToolSet {
   return out;
 }
 
-async function act(ctx: ActContext, def: ActionDef, way: Exclude<ActWay, null>, input: unknown, idempotency_key: string): Promise<ActResult> {
+const WAITS_CARD = "The person presses the card to run it. Say what it will do; don't say it is done.";
+const WAITS_PROPOSED = "The person reads the proposed words in this conversation and accepts, edits or rejects them. Say what you proposed; don't say the answer changed.";
+
+async function act(ctx: ActContext, def: ActionDef, way: Exclude<ActWay, null>, input: unknown, call: ToolCall): Promise<ActResult> {
   // Read when the act is called: an earlier step may have read a buyer's file and marked the conversation,
   // and a read in this same step marks it only once the step is saved, so its own result counts too.
   const marked = (await ctx.outside?.seen()) || isMarked(ctx.db, ctx.conversation_id);
-  const principal: Principal = marked ? { ...ctx.principal, marked: true } : ctx.principal;
+  // The call rides on the principal, so every event the act writes names it (lib/domain/events.ts).
+  const principal: Principal = { ...ctx.principal, ...(marked ? { marked: true as const } : {}), call };
+  const idempotency_key = call.id;
+  // What the tool returns is kept in the act's own call row, as the model read it, for a Retry after this step is lost (S2d).
+  const keep = (output: ActResult) => ({ input, output });
   // A proposal already waits for the person, so a marked conversation's cards rule leaves it as it is.
   const carded = way === "card" || (way === "runs" && marked && markedActsOnCards());
   const failed = (r: ActionRefusal): ActResult => ({ ok: false, code: r.code, error: r.message, fix: FIX[r.code] ?? "Tell the person what stopped it." });
 
   if (carded) {
     if (!def.preview) return failed(refuse("not_allowed", "This conversation read text from outside TSI, so Ask puts its changes on cards, and this one has no card yet. Make this change on the page."));
-    const minted = await mintCard(ctx.db, def, principal, input, { idempotency_key });
-    if (isActionRefusal(minted)) return failed(minted);
-    // A card's sentence can carry a buyer's words (a form's name), which Ask reads labelled, as on the page.
-    const says = minted.from ? outside(minted.from, minted.says) : minted.says;
-    return { ok: true, card: { id: minted.card_id, says, undo: def.undo }, waits: "The person presses the card to run it. Say what it will do; don't say it is done." };
+    const shown = (minted: Minted): ActResult => {
+      // A card's sentence can carry a buyer's words (a form's name), which Ask reads labelled, as on the page.
+      const says = minted.from ? outside(minted.from, minted.says) : minted.says;
+      return { ok: true, card: { id: minted.card_id, says, undo: def.undo }, waits: WAITS_CARD };
+    };
+    const minted = await mintCard(ctx.db, def, principal, input, { idempotency_key, keep: (m) => keep(shown(m)) });
+    return isActionRefusal(minted) ? failed(minted) : shown(minted);
   }
 
   let ran: unknown = input;
-  const result = await runAction(def, principal, input, { db: ctx.db, idempotency_key, ran: (parsed) => (ran = parsed), ...(ctx.gateway ? { gateway: ctx.gateway } : {}) });
-  if (isActionRefusal(result)) return failed(result);
   const recorded = { turn_id: ctx.turn_id, via: "ask" as const, ...(marked ? { marked: true as const } : {}) };
-  if (way === "proposes") {
-    const r = result as ProposeResult;
-    if ("left" in r) return { ok: true, left: r.left };
-    return { ok: true, proposed: r.proposed, waits: "The person reads the proposed words in this conversation and accepts, edits or rejects them. Say what you proposed; don't say the answer changed.", recorded };
-  }
-  const said = result as { ok?: boolean; message?: string } | null;
-  if (said && said.ok === false) return failed(refuse("invalid_input", said.message ?? `${def.title} didn't run.`));
-  return {
-    ok: true,
-    did: def.title,
-    said: said?.message ?? null,
-    undo: def.undo,
-    opens: refreshOf(def, ran as never)[0] ?? null,
-    // Every event the act wrote carries the turn in its metadata, whatever its own correlation id (lib/domain/events.ts).
-    recorded,
+  const shown = (result: unknown): ActResult => {
+    if (way === "proposes") {
+      const r = result as ProposeResult;
+      if ("left" in r) return { ok: true, left: r.left };
+      return { ok: true, proposed: r.proposed, waits: WAITS_PROPOSED, recorded };
+    }
+    const said = result as { ok?: boolean; message?: string } | null;
+    if (said && said.ok === false) return failed(refuse("invalid_input", said.message ?? `${def.title} didn't run.`));
+    return {
+      ok: true,
+      did: def.title,
+      said: said?.message ?? null,
+      undo: def.undo,
+      opens: refreshOf(def, ran as never)[0] ?? null,
+      // Every event the act wrote carries the turn in its metadata, whatever its own correlation id (lib/domain/events.ts).
+      recorded,
+    };
+  };
+  const result = await runAction(def, principal, input, {
+    db: ctx.db,
+    idempotency_key,
+    ran: (parsed) => (ran = parsed),
+    keep: (r) => keep(shown(r)),
+    ...(ctx.gateway ? { gateway: ctx.gateway } : {}),
+  });
+  return isActionRefusal(result) ? failed(result) : shown(result);
+}
+
+/**
+ * What an act call did, told from the events it wrote, for a Retry that finds neither its step nor
+ * its kept row (`restoreLost`): it ran, as the person, and Undo this turn treats it as any act it
+ * ran. A proposal is named from its own row, as the tool named it. Null for an act Ask doesn't run,
+ * and for a call that only minted a card.
+ */
+export function lostOutcome(db: Db, turn_id: string, defs: readonly ActionDef[] = definitions()): LostOutcome {
+  return (name, events): ActResult | null => {
+    const def = defs.find((d) => d.name === name);
+    const way = def ? actWay(def) : null;
+    if (!def || (way !== "runs" && way !== "proposes")) return null;
+    // A card minted for an act runs nothing until it's pressed: a call whose events are only its card's says nothing ran (oversight on #393).
+    if (events.every((e) => e.event_type === "proposed_change.proposed" && e.related_object_type === "proposed_change" && typeof e.metadata.action === "string")) return null;
+    const recorded = { turn_id, via: "ask" as const, ...(events.some((e) => e.metadata.marked === true) ? { marked: true as const } : {}) };
+    if (way === "runs") return { ok: true, did: def.title, said: null, undo: def.undo, opens: null, recorded };
+    const target = events.find((e) => e.event_type === "proposed_change.proposed")?.related_object_id;
+    const row = target
+      ? db
+          .select()
+          .from(proposed_changes)
+          .where(and(eq(proposed_changes.batch_id, turn_id), eq(proposed_changes.target_id, target), isNull(proposed_changes.action)))
+          .orderBy(desc(proposed_changes.created_at))
+          .get()
+      : undefined;
+    if (!row) return null;
+    const label = db.select({ label: requirements.source_label }).from(requirements).where(eq(requirements.requirement_id, row.target_id)).get()?.label ?? "The answer";
+    return { ok: true, proposed: { change_id: row.proposed_change_id, label }, waits: WAITS_PROPOSED, recorded };
   };
 }
