@@ -96,27 +96,33 @@ export function placeChange(db: Db, input: { change_id: string; content_item_id:
   if (input.home === "variant") {
     const item = db.select().from(content_items).where(eq(content_items.content_item_id, entry.content_item_id)).get()!;
     const lob = change.rfp_id ? db.select({ lob: rfp_opportunities.line_of_business }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, change.rfp_id)).get()?.lob : null;
-    const r = createContentItem(db, {
-      title: item.title,
-      body: entry.next,
-      content_type: item.content_type,
-      domain_tags: item.domain_tags,
-      line_of_business_tags: [...new Set([...item.line_of_business_tags, ...(lob ? [lob] : [])])],
-      actor_id: input.actor_id,
-      note: why,
-      origin: "rfp_answer",
-      origin_ref: change.proposed_change_id,
+    // The new entry and its place in the family land together. `db` for the create: it reindexes
+    // search through the raw client on the same connection, so its own transaction is a savepoint here.
+    const r = db.transaction((tx) => {
+      const made = createContentItem(db, {
+        title: item.title,
+        body: entry.next,
+        content_type: item.content_type,
+        domain_tags: item.domain_tags,
+        line_of_business_tags: [...new Set([...item.line_of_business_tags, ...(lob ? [lob] : [])])],
+        actor_id: input.actor_id,
+        note: why,
+        origin: "rfp_answer",
+        origin_ref: change.proposed_change_id,
+      });
+      if (!made.ok) return made;
+      // D-051: the variant joins the entry's family, read against its main answer.
+      const family = (item.metadata.family as { main_id?: string; size?: number } | undefined) ?? null;
+      const main_id = family?.main_id ?? item.content_item_id;
+      const at = new Date().toISOString();
+      tx.update(content_items)
+        .set({ metadata: { ...made.item.metadata, family: { main_id, size: (family?.size ?? 1) + 1, at }, variant_of: item.content_item_id } })
+        .where(eq(content_items.content_item_id, made.item.content_item_id))
+        .run();
+      if (!family) tx.update(content_items).set({ metadata: { ...item.metadata, family: { main_id, size: 2, at } } }).where(eq(content_items.content_item_id, item.content_item_id)).run();
+      return made;
     });
     if (!r.ok) return r;
-    // D-051: the variant joins the entry's family, read against its main answer.
-    const family = (item.metadata.family as { main_id?: string; size?: number } | undefined) ?? null;
-    const main_id = family?.main_id ?? item.content_item_id;
-    const at = new Date().toISOString();
-    db.update(content_items)
-      .set({ metadata: { ...r.item.metadata, family: { main_id, size: (family?.size ?? 1) + 1, at }, variant_of: item.content_item_id } })
-      .where(eq(content_items.content_item_id, r.item.content_item_id))
-      .run();
-    if (!family) db.update(content_items).set({ metadata: { ...item.metadata, family: { main_id, size: 2, at } } }).where(eq(content_items.content_item_id, item.content_item_id)).run();
     return { ok: true, message: `Added a variant of "${item.title}". It starts unreviewed.`, content_item_id: r.item.content_item_id };
   }
 
