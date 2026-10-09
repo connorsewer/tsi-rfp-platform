@@ -28,3 +28,5 @@ Licensed under the MIT License; the full licence text is kept in each file's hea
   role but is not a live region (the panel's one polite region speaks); the jump back to the
   latest fades and rises on the app's motion tokens, ease-out both ways, with no rise under
   reduced motion, uses the button radius, and is named "Back to the latest".
+- marker.tsx, from apps/v4/registry/base-nova/ui/marker.tsx: the app's `cn`; only the separator
+  variant; the app's meta size and tertiary text; the words truncate on one line.

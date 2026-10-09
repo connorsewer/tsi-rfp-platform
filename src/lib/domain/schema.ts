@@ -230,6 +230,11 @@ export const package_items = sqliteTable(
     version_status: text({ enum: E.VERSION_STATUS }).notNull().default("unknown"),
     supersedes_package_item_id: text(),
     required_for_response: integer({ mode: "boolean" }).notNull().default(false),
+    /**
+     * Whether requirements are read from this file (Nikki, 9 Oct: FAU's Q&A was read as its questions).
+     * Null: the app decides from the file's type (`lib/extract/sources.ts`). True or false: a person chose.
+     */
+    requirements_source: integer({ mode: "boolean" }),
     document_type: text().notNull().default("unknown"),
     capture_completeness: text({ enum: E.CAPTURE_COMPLETENESS }).notNull().default("full"),
     /** Path under data/packages/<rfp_id>/. */

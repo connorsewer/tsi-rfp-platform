@@ -19,23 +19,44 @@ export interface FileValues {
   document_type: string;
   version_status: string;
   required_for_response: boolean;
+  /** What the person chose: read for requirements, not, or null when the app decides by type. */
+  requirements_source: boolean | null;
+  /** Whether requirements are read from it now, the app's choice included. */
+  reads_requirements: boolean;
 }
 
 const VERSION_OPTIONS = VERSION_STATUS.map((v) => ({ value: v, label: label(v) }));
+const READ_OPTIONS = [
+  { value: "read", label: "Read for requirements" },
+  { value: "not_read", label: "Not read for requirements" },
+];
 const REQUIRED_OPTIONS = [
   { value: "yes", label: "Required for the response" },
   { value: "no", label: "Not required" },
 ];
 
 /**
- * AE-2. The inventory's type, version and Required for one file, corrected in a small
+ * AE-2. The inventory's type, version and Required, and whether requirements are read from it (Nikki, 9 Oct), for one file, corrected in a small
  * dialog from the file's row. Running the inventory again keeps what a person set here.
  */
-export function FileCorrection({ rfpId, file, save }: { rfpId: string; file: FileValues; save: (rfp_id: string, formData: FormData) => Promise<{ ok: boolean; message: string }> }) {
+export function FileCorrection({
+  rfpId,
+  file,
+  save,
+  hasRequirements = false,
+}: {
+  rfpId: string;
+  file: FileValues;
+  save: (rfp_id: string, formData: FormData) => Promise<{ ok: boolean; message: string }>;
+  /** Requirements are already read, so a change waits for Read the RFP again. */
+  hasRequirements?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const [type, setType] = useState(file.document_type);
   const [version, setVersion] = useState(file.version_status);
   const [required, setRequired] = useState(file.required_for_response ? "yes" : "no");
+  const readNow = file.reads_requirements ? "read" : "not_read";
+  const [reads, setReads] = useState(readNow);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
@@ -49,12 +70,13 @@ export function FileCorrection({ rfpId, file, save }: { rfpId: string; file: Fil
         size="icon-xs"
         variant="ghost"
         className="text-muted-foreground"
-        aria-label={`Correct type, version or Required for ${file.name}`}
-        title="Correct type, version or Required"
+        aria-label={`Correct type, version, Required or Requirements for ${file.name}`}
+        title="Correct type, version, Required or Requirements"
         onClick={() => {
           setType(file.document_type);
           setVersion(file.version_status);
           setRequired(file.required_for_response ? "yes" : "no");
+          setReads(readNow);
           setError(null);
           setOpen(true);
         }}
@@ -73,6 +95,8 @@ export function FileCorrection({ rfpId, file, save }: { rfpId: string; file: Fil
               fd.set("document_type", type);
               fd.set("version_status", version);
               fd.set("required_for_response", required);
+              // The app's own choice stays the app's until a person changes it.
+              if (version !== "reference" && (file.requirements_source !== null || reads !== readNow)) fd.set("requirements_source", reads);
               setError(null);
               start(async () => {
                 const r = await save(rfpId, fd);
@@ -96,6 +120,13 @@ export function FileCorrection({ rfpId, file, save }: { rfpId: string; file: Fil
             <FormField label="Required">
               <ChoiceSelect value={required} onValueChange={setRequired} options={REQUIRED_OPTIONS} />
             </FormField>
+            {version === "reference" ? (
+              <p className="text-meta text-muted-foreground">A reference version isn&rsquo;t read for anything.</p>
+            ) : (
+              <FormField label="Requirements" hint={hasRequirements && reads !== readNow ? "Takes effect the next time you press Read the RFP again." : undefined}>
+                <ChoiceSelect value={reads} onValueChange={setReads} options={READ_OPTIONS} />
+              </FormField>
+            )}
             {error && (
               <FormError>
                 {error}

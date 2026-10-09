@@ -15,6 +15,8 @@ export interface AddPackageItemFile {
   original_filename: string;
   source_type: (typeof E.PACKAGE_SOURCE_TYPE)[number];
   captured_by: string;
+  /** Read for requirements (true) or not (false), as the person chose; unset lets the app decide by type. */
+  requirements_source?: boolean | null;
 }
 
 export type PackageItemRow = typeof package_items.$inferSelect;
@@ -103,10 +105,16 @@ export async function addPackageItems(
       .where(and(eq(package_items.rfp_id, rfp_id), eq(package_items.original_filename, file.original_filename)))
       .all();
 
+    // A revised copy keeps the choice a person made for the copy it replaces, unless this one says.
+    const replacedHere = new Set(sameName.map((m) => m.supersedes_package_item_id).filter(Boolean));
+    const head = sameName.filter((m) => !replacedHere.has(m.package_item_id)).sort((a, b) => (b.downloaded_or_captured_at ?? "").localeCompare(a.downloaded_or_captured_at ?? ""))[0];
+    const requirements_source = given.requirements_source ?? head?.requirements_source ?? null;
+
     const row = db
       .insert(package_items)
       .values({
         package_item_id,
+        requirements_source,
         rfp_id,
         source_type: file.source_type,
         original_filename: file.original_filename,
@@ -128,7 +136,7 @@ export async function addPackageItems(
       actor_id: file.captured_by,
       related_object_type: "package_item",
       related_object_id: package_item_id,
-      metadata: { ...opts.metadata, original_filename: file.original_filename, checksum, size_bytes },
+      metadata: { ...opts.metadata, original_filename: file.original_filename, checksum, size_bytes, ...(given.requirements_source != null ? { requirements_source: given.requirements_source } : {}) },
     });
 
     // The head of the chain: the one no later file of that name already supersedes. Capture

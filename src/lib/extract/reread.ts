@@ -8,6 +8,7 @@ import { isClosed } from "@/lib/rfp/lifecycle";
 import { count } from "@/lib/format/count";
 import { decomposeRequirements, sameKey } from "./requirements";
 import { assessGates } from "./gates";
+import { rowsFromUnreadFiles } from "./sources";
 
 /**
  * Read an RFP's requirements again with the current reader (WR Berkley, 6 Oct: its Word lists
@@ -25,6 +26,8 @@ export interface RereadResult {
   kept: number;
   written: number;
   questions: number;
+  /** Kept rows that came only from a file no longer read for requirements: someone worked on them. */
+  from_unread: number;
 }
 
 /** Why the requirements can't be read again now, or null. */
@@ -123,7 +126,8 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
   await assessGates(db, gateway, rfp_id, correlation_id);
 
   const questions = rows.filter((r) => r.kind === "question").length;
-  const result = { replaced: gone.length, kept: before.length - gone.length, written, questions };
+  const from_unread = [...rowsFromUnreadFiles(db, rfp_id).values()].reduce((n, c) => n + c, 0);
+  const result = { replaced: gone.length, kept: before.length - gone.length, written, questions, from_unread };
   recordEvent(db, {
     rfp_id,
     event_type: "requirements.reread",
@@ -172,5 +176,8 @@ export function keptRowOrder(old: Row[], now: Row[], seenAgain: ReadonlyMap<stri
 /** What the job line says when the read is done. */
 export function rereadSentence(r: RereadResult): string {
   const kept = r.kept ? ` ${count(r.kept, "requirement")} people had worked on stayed as they were.` : "";
-  return `Read again: ${count(r.written, "requirement")}, ${count(r.questions, "question")} to answer.${kept}`;
+  const unread = r.from_unread
+    ? ` ${r.from_unread === r.kept ? (r.kept === 1 ? "It comes" : "They come") : `${r.from_unread} of them come${r.from_unread === 1 ? "s" : ""}`} from files no longer read for requirements; Files lists them.`
+    : "";
+  return `Read again: ${count(r.written, "requirement")}, ${count(r.questions, "question")} to answer.${kept}${unread}`;
 }

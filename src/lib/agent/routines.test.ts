@@ -406,6 +406,65 @@ describe("delivery (D-103)", () => {
     });
   });
 
+  it("stores the secret and token sealed under SECRETS_KEY, and still signs with them (G-32c)", async () => {
+    const sealedEnv = { ...env, SECRETS_KEY: "k".repeat(44) };
+    const { db, key } = setup();
+    const hook = setHook(db, { key_id: key.key_id, url: "https://agent.example.com/wake", format: "signed_json", actor_id: "nikki.parker" }, sealedEnv);
+    if (!hook.ok) throw new Error(hook.error);
+    const row = db.select().from(S.agent_hooks).get()!;
+    expect(row.secret.startsWith("enc:v1:")).toBe(true);
+    expect(row.secret).not.toContain(hook.secret!);
+    sendTest(db, key.key_id, new Date(), sealedEnv);
+    const { calls, post } = recorder(204);
+    await deliverDue(db, new Date(), post, sealedEnv);
+    const { headers, body } = calls[0];
+    expect(headers["x-rfx-signature"]).toBe("v1=" + createHmac("sha256", hook.secret!).update(`${headers["x-rfx-timestamp"]}.${body}`).digest("hex"));
+
+    // A routine token kept on an edit is opened, checked and sealed again.
+    const routine = setHook(db, { key_id: key.key_id, url: ROUTINE_URL, format: "claude_routine", token: ROUTINE_TOKEN, actor_id: "nikki.parker" }, sealedEnv);
+    expect(routine.ok).toBe(true);
+    expect(db.select().from(S.agent_hooks).get()!.token!.startsWith("enc:v1:")).toBe(true);
+    expect(setHook(db, { key_id: key.key_id, url: ROUTINE_URL, format: "claude_routine", actor_id: "nikki.parker" }, sealedEnv).ok).toBe(true);
+    // Without the key, a kept token can't be read, so saving asks for it again.
+    const lost = setHook(db, { key_id: key.key_id, url: ROUTINE_URL, format: "claude_routine", actor_id: "nikki.parker" }, env);
+    expect(lost).toMatchObject({ ok: false, error: expect.stringMatching(/SECRETS_KEY isn't set.*Paste the routine's token again/) });
+  });
+
+  it("seals a secret stored before SECRETS_KEY on its first read, and turns the address off when the key is gone (G-32c)", async () => {
+    const sealedEnv = { ...env, SECRETS_KEY: "k".repeat(44) };
+    const { db, key } = setup();
+    const hook = setHook(db, { key_id: key.key_id, url: "https://agent.example.com/wake", format: "signed_json", actor_id: "nikki.parker" }, env);
+    if (!hook.ok) throw new Error(hook.error);
+    expect(db.select().from(S.agent_hooks).get()!.secret).toBe(hook.secret);
+    sendTest(db, key.key_id, new Date(), sealedEnv);
+    const first = recorder(204);
+    await deliverDue(db, new Date(), first.post, sealedEnv);
+    expect(first.calls).toHaveLength(1);
+    expect(db.select().from(S.agent_hooks).get()!.secret.startsWith("enc:v1:")).toBe(true);
+
+    // The key is unset again: nothing can sign, so nothing is posted and the address goes off with the reason.
+    sendTest(db, key.key_id, new Date(), env);
+    const second = recorder(204);
+    expect(await deliverDue(db, new Date(), second.post, env)).toEqual({ sent: 0, failed: 1 });
+    expect(second.calls).toHaveLength(0);
+    expect(db.select().from(S.agent_hooks).get()).toMatchObject({ disabled_reason: "Turned off: its secret can't be read", last_status: expect.stringMatching(/SECRETS_KEY isn't set/) });
+  });
+
+  it("saving a routine address again after SECRETS_KEY changed mints a new secret, and it fires (G-32c)", async () => {
+    const keyA = { ...env, SECRETS_KEY: "a".repeat(44) };
+    const keyB = { ...env, SECRETS_KEY: "b".repeat(44) };
+    const { db, key } = setup();
+    expect(setHook(db, { key_id: key.key_id, url: ROUTINE_URL, format: "claude_routine", token: ROUTINE_TOKEN, actor_id: "nikki.parker" }, keyA).ok).toBe(true);
+    const before = db.select().from(S.agent_hooks).get()!.secret;
+    // Under key B the old secret can't be opened, so the re-save (with the token pasted again) replaces it.
+    expect(setHook(db, { key_id: key.key_id, url: ROUTINE_URL, format: "claude_routine", token: ROUTINE_TOKEN, actor_id: "nikki.parker" }, keyB).ok).toBe(true);
+    expect(db.select().from(S.agent_hooks).get()!.secret).not.toBe(before);
+    sendTest(db, key.key_id, new Date(), keyB);
+    const { calls, post } = recorder(200);
+    expect(await deliverDue(db, new Date(), post, keyB)).toEqual({ sent: 1, failed: 0 });
+    expect(calls[0].headers.authorization).toBe(`Bearer ${ROUTINE_TOKEN}`);
+  });
+
   it("fires a Claude routine with its token and a short text", async () => {
     const { db, key } = setup();
     setHook(

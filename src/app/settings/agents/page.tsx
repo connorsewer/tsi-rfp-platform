@@ -18,7 +18,8 @@ import { AGENT_PATH } from "@/lib/shell/site-gate";
 import { CopyText, KeyRow, NewKeyForm } from "./key-forms";
 import { CopyBlock, RoutineList, WakeAddressForm, type RoutineRowView, type WakeAddressView } from "./routine-forms";
 import { PLAYBOOKS } from "@/lib/agent/playbooks";
-import { hookFor, routinesFor } from "@/lib/agent/routines";
+import { hookFor, hookSecrets, routinesFor } from "@/lib/agent/routines";
+import { secretsKeyState } from "@/lib/shell/secrets";
 import type { AgentKeyRow } from "@/lib/agent/keys";
 import type { Db } from "@/lib/domain/db";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
@@ -48,6 +49,22 @@ function outcome(status: string | null): string {
   return status;
 }
 
+/** The token's first characters, opened if it is sealed (G-32c); none when it can't be read, so saving asks for it again. */
+function tokenHint(db: Db, h: NonNullable<ReturnType<typeof hookFor>>): string | null {
+  try {
+    return hookSecrets(db, h, process.env, { seal: false }).token?.slice(0, 16) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** G-32c: what the operator should know about how wake-address secrets are stored. */
+const SECRETS_LINE = {
+  unset: "Signing secrets and routine tokens are stored unencrypted until SECRETS_KEY is set for the service in Railway.",
+  short: "SECRETS_KEY is shorter than 32 characters, so signing secrets and routine tokens are stored unencrypted. Use a longer random value.",
+  set: null,
+} as const;
+
 function wakeView(db: Db, key: AgentKeyRow): WakeAddressView | null {
   const h = hookFor(db, key.key_id);
   if (!h) return null;
@@ -56,7 +73,7 @@ function wakeView(db: Db, key: AgentKeyRow): WakeAddressView | null {
     format: h.format,
     url: h.url,
     host: new URL(h.url).host,
-    token_hint: h.token ? h.token.slice(0, 16) : null,
+    token_hint: tokenHint(db, h),
     status_line: h.failures ? `${last} · the last ${h.failures === 1 ? "try" : `${h.failures} tries`} failed: ${outcome(h.last_status)}` : last,
     off_reason: h.disabled_at ? `${h.disabled_reason ?? "Turned off"}: ${outcome(h.last_status)}. Save it again to turn it back on.` : null,
   };
@@ -183,6 +200,7 @@ export default async function AgentsPage() {
                   </section>
                 );
               })}
+              {operates && SECRETS_LINE[secretsKeyState()] && <Advanced>{SECRETS_LINE[secretsKeyState()]}</Advanced>}
               <details className="text-meta text-muted-foreground">
                 <summary className="w-fit cursor-pointer rounded-xs outline-none focus-visible:focus-ring">Setting up a Claude routine</summary>
                 <ol className="mt-2 flex list-decimal flex-col gap-2 pl-5 text-pretty">
