@@ -48,7 +48,7 @@ export function ComposerMenu({
           ))}
         </ul>
       ) : (
-        <p id={id} role="status" className="rounded-md bg-popover px-3 py-2 text-meta text-tertiary shadow-overlay ring-1 ring-border">
+        <p id={id} className="rounded-md bg-popover px-3 py-2 text-meta text-tertiary shadow-overlay ring-1 ring-border">
           {empty}
         </p>
       )}

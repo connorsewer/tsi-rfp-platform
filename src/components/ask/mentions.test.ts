@@ -52,6 +52,21 @@ describe("the cap the server holds (S2d-3)", () => {
   });
 });
 
+describe("the panel's side of a pick (review on #484)", () => {
+  const panel = readFileSync("src/components/ask/ask-panel.tsx", "utf8");
+  const menu = readFileSync("src/components/ask/composer-menu.tsx", "utf8");
+
+  it("forgets picks once the message is sent, and when an edit starts or stops", () => {
+    expect(panel).toMatch(/void start\(message, context, editing\?\.turn_id \?\? null, mentions\);\s*setDraft\(""\);\s*\/\/[^\n]*\n\s*setMentioned\(\[\]\);/);
+    expect(panel).toMatch(/setEditing\(turn\);\s*setDraft\(turn\.question\);\s*\/\/[^\n]*\n\s*setMentioned\(\[\]\);/);
+    expect(panel).toMatch(/setEditing\(null\);\s*setDraft\(""\);\s*setMentioned\(\[\]\);/);
+  });
+
+  it("adds no live region of its own: the panel has one", () => {
+    expect(menu).not.toMatch(/role="(status|alert|log)"|aria-live/);
+  });
+});
+
 describe("GET /api/ask/people", () => {
   const route = readFileSync("src/app/api/ask/people/route.ts", "utf8");
   it("answers Ask off before anything is read, then a signed-out person, and reads the roster last", () => {

@@ -266,6 +266,8 @@ export function AskPanel({
       queue({ message, context, mentions });
     } else void start(message, context, editing?.turn_id ?? null, mentions);
     setDraft("");
+    // A pick rides on the message it was made in; a later message that only types the name mentions no one.
+    setMentioned([]);
     setAttached({});
     setEditing(null);
   };
@@ -304,6 +306,8 @@ export function AskPanel({
       edit: (turn) => {
         setEditing(turn);
         setDraft(turn.question);
+        // An edited question is words only: a pick made for the first one doesn't carry into it.
+        setMentioned([]);
         composer.current?.focus();
       },
       press: (card_id, decision) => latest.current.pressCard(card_id, decision),
@@ -471,6 +475,7 @@ export function AskPanel({
         onStopEditing={() => {
           setEditing(null);
           setDraft("");
+          setMentioned([]);
         }}
         inputRef={composer}
         onSubmit={submit}
