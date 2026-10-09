@@ -91,7 +91,7 @@ function NothingCited() {
           <Link href="/content" className={link}>
             Library
           </Link>{" "}
-          to see the sources.
+          to see an entry&rsquo;s sources.
         </>
       )}
     </p>
