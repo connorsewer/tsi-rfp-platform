@@ -75,6 +75,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
   const rail = { ...railProps, counts: useShellState().counts };
   const palette = usePalette();
   const setPaletteOpen = palette.setOpen;
+  const paletteOpen = palette.open;
   const [collapsed, setCollapsed] = useState(initialCollapsed);
   const [density, setDensity] = useState<Density>(initialDensity);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -271,6 +272,8 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
       const act = matches(e, panelKey) ? toggleAsk : matches(e, fullKey) ? fullAsk : null;
       if (!act) return;
       e.preventDefault();
+      // ⌘K open: the palette takes the key and sends what was typed to Ask, rather than Ask opening behind it.
+      if (paletteOpen) return;
       e.stopPropagation();
       act();
     };
@@ -280,7 +283,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
       window.removeEventListener(OPEN_ASK, open);
       window.removeEventListener("keydown", key, true);
     };
-  }, [ask, askId, showAsk, sizeAsk, toggleAsk, fullAsk]);
+  }, [ask, askId, showAsk, sizeAsk, toggleAsk, fullAsk, paletteOpen]);
   useEffect(() => {
     if (!askOpen || !fadeIn.current) return;
     fadeIn.current = false;

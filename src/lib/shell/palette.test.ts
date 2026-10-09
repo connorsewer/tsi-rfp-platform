@@ -3,7 +3,7 @@ import { openDb } from "@/lib/domain/db";
 import { content_items, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import type { Act } from "@/lib/today/acts";
 import { goToEntries, matchesQuery, searchPalette } from "./palette";
-import { askRow } from "./palette-entries";
+import { askRow, helpOffer } from "./palette-entries";
 
 function seed() {
   const db = openDb(":memory:");
@@ -99,7 +99,7 @@ describe("command palette search", () => {
   });
 });
 
-// WO-ask step 1 item 7: with Ask on, "How do I…" and "Ask the app" are one row that opens Ask with the words typed.
+// WO-ask step 1 item 7: with Ask on, "Ask the app" becomes one row that opens Ask with the words typed.
 describe("the palette's Ask row", () => {
   it("opens Ask empty, or with what was typed waiting in the composer", () => {
     expect(askRow("")).toEqual({ label: "Ask\u2026", prompt: undefined, first: false });
@@ -111,5 +111,29 @@ describe("the palette's Ask row", () => {
     expect(askRow("how do I assign a writer").first).toBe(true);
     expect(askRow("which RFPs are due next?").first).toBe(true);
     expect(askRow("MFA").first).toBe(false);
+  });
+});
+
+// D-134 and WO-ask step 1 item 7: Ask takes over only the model's answer. The word-matched topics,
+// free and each with its Show me, stay in ⌘K with Ask on.
+describe("the palette's How do I", () => {
+  it("keeps the topics and their Show me with Ask on", () => {
+    const off = helpOffer("how do I ask an expert", false, false);
+    const on = helpOffer("how do I ask an expert", true, false);
+    expect(on.topics[0]?.id).toBe("expert");
+    expect(on.topics).toEqual(off.topics);
+    expect(on.topics.every((t) => t.href)).toBe(true);
+    expect(helpOffer("vacation", true, false).topics[0]?.id).toBe("away");
+  });
+
+  it("offers Ask the app only with Ask off, on a question of three words, until it has answered", () => {
+    expect(helpOffer("how do I ask an expert", false, false).askApp).toBe(true);
+    expect(helpOffer("how do I ask an expert", true, false).askApp).toBe(false);
+    expect(helpOffer("how do I ask an expert", false, true).askApp).toBe(false);
+    expect(helpOffer("how do", false, false).askApp).toBe(false);
+  });
+
+  it("shows nothing before anything is typed", () => {
+    expect(helpOffer("  ", true, false)).toEqual({ topics: [], askApp: false });
   });
 });

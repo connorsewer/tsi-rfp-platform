@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useRef, type ReactNode } from "react";
+import { createContext, useContext, useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
 import { Segmented } from "@/components/tsi/sub-nav";
 
 /**
@@ -82,7 +82,8 @@ export function RightDock({ tabs, active, onActivate }: { tabs: DockTab[]; activ
 
   // Focus never stays in a tab that went behind: it moves to the tab in front, to its composer when it has one.
   // A tab switched by a click settles from a 3 px blur over dur-1 (Ask UI, One dock); by a key it changes at once.
-  useEffect(() => {
+  // A layout effect, so focus is still on the tab that went behind when this reads it, before the browser drops it to the body.
+  useLayoutEffect(() => {
     const tab = root.current?.querySelector<HTMLElement>(`[data-dock-tab="${shown}"]`);
     if (!tab) return;
     const focus = document.activeElement;
