@@ -9,19 +9,19 @@ import { decideRequest } from "@/lib/agent/requests";
 import type { OpKind } from "@/lib/agent/ops";
 import type { Playbook } from "@/lib/agent/playbooks";
 import { removeHook, removeRoutine, sendTest, setHook, setRoutine } from "@/lib/agent/routines";
-import { acting, superAdmin, writer } from "@/lib/shell/me";
+import { acting, operator, superAdmin, writer } from "@/lib/shell/me";
 
 export type KeyActionResult = { ok: true; key: string; name: string } | { ok: false; error: string };
 
 /**
  * D-079. Makes an agent key for the person making it. The key is returned once and never stored.
- * G-04: lanes above read are a super admin's to grant; a writer makes a read-only key.
+ * G-04: lanes above read are a super admin's to grant (G-08: the operator's); a writer makes a read-only key.
  */
 export async function createKeyAction(formData: FormData): Promise<KeyActionResult> {
   const gate = await writer();
   if (!gate.ok) return { ok: false, error: gate.message };
   const lanes = formData.getAll("lanes").map(String) as OpKind[];
-  const refused = lanesProblem(lanes, (await superAdmin()).ok);
+  const refused = lanesProblem(lanes, (await operator()).ok);
   if (refused) return { ok: false, error: refused };
   const result = createAgentKey(getDb(), {
     name: String(formData.get("name") ?? ""),
@@ -53,10 +53,10 @@ const list = (words: string[]) => (words.length < 2 ? words.join("") : `${words.
 
 /**
  * D-113 (AE-4). A super admin changes a live key's name, lanes, daily cap or expiry. A key is a
- * credential, so this is a super admin's alone. The secret is never sent back.
+ * credential, so this is a super admin's alone (G-08: the operator's). The secret is never sent back.
  */
 export async function updateKeyAction(input: { key_id: string; name?: string; lanes?: string[]; daily_cap_usd?: number; days?: number }): Promise<{ ok: boolean; message: string; admin?: true }> {
-  const gate = await superAdmin();
+  const gate = await operator();
   if (!gate.ok) return gate;
   const result = updateAgentKey(getDb(), { key_id: input.key_id, name: input.name, lanes: input.lanes, daily_cap_usd: input.daily_cap_usd, days: input.days, actor_id: gate.me.actorId });
   revalidatePath("/settings/agents");
@@ -78,12 +78,13 @@ export async function decideRequestAction(input: { request_id: string; decision:
 }
 
 // ---------------------------------------------------------------- routines (D-103)
-// A wake address is credential-like, so routines and hooks are a super admin's.
+// A wake address is credential-like and posts off the site, so it is the operator's (G-08); routines,
+// which only pick a playbook for an address already set, stay a super admin's.
 
 type Result = { ok: boolean; message: string; secret?: string | null };
 
 export async function setHookAction(input: { key_id: string; url: string; format: "signed_json" | "claude_routine"; token?: string }): Promise<Result> {
-  const gate = await superAdmin();
+  const gate = await operator();
   if (!gate.ok) return gate;
   const res = setHook(getDb(), { ...input, actor_id: gate.me.actorId });
   revalidatePath("/settings/agents");
@@ -92,7 +93,7 @@ export async function setHookAction(input: { key_id: string; url: string; format
 }
 
 export async function removeHookAction(key_id: string): Promise<Result> {
-  const gate = await superAdmin();
+  const gate = await operator();
   if (!gate.ok) return gate;
   const done = removeHook(getDb(), key_id, gate.me.actorId);
   revalidatePath("/settings/agents");
@@ -100,7 +101,7 @@ export async function removeHookAction(key_id: string): Promise<Result> {
 }
 
 export async function testHookAction(key_id: string): Promise<Result> {
-  const gate = await superAdmin();
+  const gate = await operator();
   if (!gate.ok) return gate;
   const res = sendTest(getDb(), key_id);
   revalidatePath("/settings/agents");

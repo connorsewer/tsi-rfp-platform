@@ -33,7 +33,10 @@ export const definitions = (): ActionDef[] => Object.values(REGISTRY) as ActionD
 
 const isName = (name: string): name is ActionName => Object.hasOwn(REGISTRY, name);
 
-/** For the gate table: a definition's `who` is the gate its button reaches (`serverAction` checks it on the request). */
+/**
+ * For the gate table: a definition's `who` is the gate its button reaches (`serverAction` checks it on the request).
+ * Never `operator` (G-08): the platform's controls are ASK_EXCLUDED, and `action-gates.test.ts` fails on one that serves a definition.
+ */
 export function definitionGates(name: string): GateSet | undefined {
   if (!isName(name)) return undefined;
   return [REGISTRY[name].who === "super_admin" ? "superAdmin" : "writer"];

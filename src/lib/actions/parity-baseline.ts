@@ -189,16 +189,11 @@ export const NOT_YET: readonly string[] = [
   "app/rfps/[rfp_id]/submission/debrief/actions.ts submitDebrief",
   // app/settings/actions.ts
   "app/settings/actions.ts loadDemoPackages",
-  "app/settings/actions.ts saveTiers",
   // app/settings/agents/actions.ts
   "app/settings/agents/actions.ts createKeyAction",
   "app/settings/agents/actions.ts decideRequestAction",
-  "app/settings/agents/actions.ts removeHookAction",
   "app/settings/agents/actions.ts revokeKeyAction",
-  "app/settings/agents/actions.ts setHookAction",
   "app/settings/agents/actions.ts setRoutineAction",
-  "app/settings/agents/actions.ts testHookAction",
-  "app/settings/agents/actions.ts updateKeyAction",
   // app/settings/crm/actions.ts
   "app/settings/crm/actions.ts checkCrmConnection",
   "app/settings/crm/actions.ts previewCrmImport",
@@ -206,8 +201,6 @@ export const NOT_YET: readonly string[] = [
   "app/settings/crm/actions.ts previewCrmWrite",
   "app/settings/crm/actions.ts runCrmImport",
   "app/settings/crm/actions.ts runCrmSync",
-  "app/settings/crm/actions.ts runCrmWrite",
-  "app/settings/crm/actions.ts setCrmWriteAction",
   // app/settings/people/account-actions.ts
   "app/settings/people/account-actions.ts inviteAction",
   "app/settings/people/account-actions.ts setRoleAction",
@@ -222,9 +215,6 @@ export const NOT_YET: readonly string[] = [
   "app/settings/people/actions.ts savePerson",
   "app/settings/people/actions.ts setAreaCover",
   "app/settings/people/actions.ts setPersonLeft",
-  // app/settings/system/backup-actions.ts
-  "app/settings/system/backup-actions.ts backupNowAction",
-  "app/settings/system/backup-actions.ts checkBackupAction",
   // app/settings/system/cases/actions.ts
   "app/settings/system/cases/actions.ts labelCaseAction",
   "app/settings/system/cases/actions.ts undoCaseAction",

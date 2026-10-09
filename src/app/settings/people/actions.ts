@@ -7,7 +7,8 @@ import { addLibraryDocument } from "@/lib/library/document-upload";
 import { turnOff } from "@/lib/auth/accounts";
 import { bulkAssignOwner } from "@/lib/library/bulk";
 import { areaEntries } from "@/lib/library/owner";
-import { superAdmin } from "@/lib/shell/me";
+import { operator, superAdmin } from "@/lib/shell/me";
+import { emailTouchesList, operatorEmails, personEmail, personOnList } from "@/lib/shell/operator";
 
 /**
  * Settings › People: the roster and the subject-area map, edited in place. Routing reads the
@@ -40,7 +41,14 @@ export async function savePerson(fd: FormData): Promise<PeopleActionResult> {
   const gate = await superAdmin();
   if (!gate.ok) return gate;
   const id = field(fd, "person_id");
-  return refresh(id ? updatePerson(getDb(), { ...person(fd), person_id: id, actor_id: gate.me.actorId }) : addPerson(getDb(), { ...person(fd), actor_id: gate.me.actorId }));
+  const db = getDb();
+  const p = person(fd);
+  // G-08: giving someone an operator's address, or taking it away, would make or unmake an operator.
+  if (emailTouchesList(id ? personEmail(db, id) : null, p.email, operatorEmails())) {
+    const op = await operator();
+    if (!op.ok) return op;
+  }
+  return refresh(id ? updatePerson(db, { ...p, person_id: id, actor_id: gate.me.actorId }) : addPerson(db, { ...p, actor_id: gate.me.actorId }));
 }
 
 /**
@@ -61,6 +69,10 @@ export async function setPersonLeft(fd: FormData): Promise<PeopleActionResult> {
   const gate = await superAdmin();
   if (!gate.ok) return gate;
   const input = { person_id: field(fd, "person_id"), actor_id: gate.me.actorId };
+  if (personOnList(getDb(), input, operatorEmails())) {
+    const op = await operator();
+    if (!op.ok) return op;
+  }
   if (field(fd, "left") === "0") return refresh(markRejoined(getDb(), input));
   const r = markLeft(getDb(), input);
   // D-089: someone who has left can't sign in any more.

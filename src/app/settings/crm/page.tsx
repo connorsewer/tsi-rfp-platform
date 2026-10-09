@@ -7,7 +7,8 @@ import { CrmSyncForm } from "./crm-sync-form";
 import { CrmWriteForm, CrmWriteSwitch } from "./crm-write-form";
 import { crmPage } from "@/lib/crm/crm-page";
 import { signInOn } from "@/lib/shell/actor";
-import { me } from "@/lib/shell/me";
+import { me, operatorWhoCan, seesOperatorEdits } from "@/lib/shell/me";
+import { operatorEmails } from "@/lib/shell/operator";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const metadata = { title: "CRM · Settings · TSI RFX" };
@@ -32,7 +33,9 @@ export default async function CrmSettingsPage() {
   await showViewerTimes();
   const { linked, last, connected, started, writing, auto, sw, off, run } = crmPage(getDb());
   // Audit A5-23: write-back has an off switch here, a super admin's; the page says plainly whether it is on.
-  const admin = !signInOn() || (await me()).role === "super_admin";
+  // G-08: once OPERATOR_EMAILS names the operator, write-back is theirs.
+  const admin = operatorEmails() === null ? !signInOn() || (await me()).role === "super_admin" : await seesOperatorEdits();
+  const whoWrites = operatorWhoCan();
   const writeState = sw.env_off ? "Writing to the CRM is off on this server" : !writing ? "Writing to the CRM hasn't started" : sw.off ? "Writing to the CRM is off" : "Writing to the CRM is on";
 
   return (
@@ -70,15 +73,15 @@ export default async function CrmSettingsPage() {
               sw.env_off
                 ? "Off on this server: the Railway variable CRM_WRITE=off stops every write, whatever this page says. The sync still reads the CRM."
                 : writing && sw.off
-                  ? "Off. The sync still reads the CRM every five minutes but writes nothing until a super admin turns writing back on."
+                  ? `Off. The sync still reads the CRM every five minutes but writes nothing until ${whoWrites} turns writing back on.`
                   : writing
                     ? "On. Each sync also writes what the app owns: the stage, the outcome a person recorded, the submission date and the bid's dates. A field changed in the CRM since the app wrote it is held."
-                    : "The app can write what it owns to the CRM: the stage, the outcome a person recorded, the submission date and the bid's dates. See it field by field first; a super admin's first write starts it, and after that each sync keeps them in step."
+                    : `The app can write what it owns to the CRM: the stage, the outcome a person recorded, the submission date and the bid's dates. See it field by field first; the first write starts it (${whoWrites} makes it), and after that each sync keeps them in step.`
             }
           >
             <div className="grid max-w-2xl gap-3">
               {writing && admin && !sw.env_off && <CrmWriteSwitch off={sw.off} />}
-              <CrmWriteForm started={writing} canWrite={admin} off={off} />
+              <CrmWriteForm started={writing} canWrite={admin} off={off} whoCan={whoWrites} />
             </div>
           </SettingsGroup>
         )}
