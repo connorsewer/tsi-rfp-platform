@@ -25,7 +25,7 @@ export function HealthStrip({ health: h, tail }: { health: LibraryHealth; tail?:
         {h.suggestedOwners ? (
           <>
             {" ("}
-            <Link href="/content/owners" className="rounded-xs text-link underline-offset-2 hover:underline focus-visible:focus-ring">
+            <Link href="/content/owners" className="prose-link focus-visible:focus-ring">
               {fmt(h.suggestedOwners)} suggested
             </Link>
             {")"}

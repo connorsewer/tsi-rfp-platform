@@ -27,7 +27,8 @@ export function PendingApproval({
       href={href}
       title={title}
       className={cn(
-        "inline-flex items-center gap-1 border-b border-dotted border-border-strong text-meta whitespace-nowrap text-muted-foreground hover:text-foreground",
+        // Design audit B10: the shared ring, and a 24 px hit area (WCAG 2.5.8) around the one-line marker.
+        "relative inline-flex items-center gap-1 border-b border-dotted border-border-strong text-meta whitespace-nowrap text-muted-foreground outline-none after:absolute after:-inset-x-1 after:-inset-y-1 after:content-[''] hover:text-foreground focus-visible:focus-ring",
         className,
       )}
     >
