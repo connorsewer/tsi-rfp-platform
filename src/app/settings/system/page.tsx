@@ -40,6 +40,8 @@ import { TraceTable, traceSummary } from "@/components/ask/trace-table";
 import { askMode, askModeLine } from "@/lib/ask/flag";
 import { wordDeskLine, wordDeskOn } from "@/lib/write/word-out";
 import { askTrace } from "@/lib/ask/trace";
+import { cspMode } from "@/lib/shell/csp";
+import { cspReportCounts } from "@/lib/shell/csp-report";
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const pctOr = (x: number | null) => (x === null ? "–" : pct(x));
@@ -56,6 +58,8 @@ export const dynamic = "force-dynamic";
  * concern with its rule on the left and its controls on the right, spend as meters, and
  * only the exceptions called out (a ceiling from .env, a ceiling reached, no ceiling).
  */
+const CSP_MODE = { enforce: "Enforced", report: "Reports only", off: "Off" } as const;
+
 /** G-08: a platform group's one line for someone who isn't its operator. */
 const keptBy = (who: string) => `Kept by ${who}`;
 function KeptLine({ who, can = "see and change this" }: { who: string; can?: string }) {
@@ -80,6 +84,9 @@ export default async function SystemSettingsPage() {
   const trace = (await superAdmin()).ok ? await askTrace(db) : null;
   // WO-ask step 2: what Ask may do here, named with the switch for the next thing.
   const ask = askMode();
+  // G-32a: what the page script policy blocked this week, per rule.
+  const csp = { mode: cspMode(), reports: cspReportCounts(db) };
+  const cspTotal = csp.reports.reduce((n, r) => n + r.count, 0);
   const mayEmail = isSuperAdmin || (email.owner?.person_id === viewer.personId && viewer.role !== "viewer");
   // Beauty pass P6: each group folds to one line with its state, and opens in place.
   const summary = {
@@ -580,6 +587,31 @@ export default async function SystemSettingsPage() {
 
         <SettingsGroup id="word" title="Work in Word" summary={wordDeskOn() ? "On" : "Off"} description="Whether writers can take sections out to Word from the Document and bring the file back there.">
           <p className="text-table text-pretty text-muted-foreground">{wordDeskLine()}</p>
+        </SettingsGroup>
+
+        <SettingsGroup
+          id="csp"
+          title="Page script policy"
+          summary={kept ? keptBy(kept) : `${CSP_MODE[csp.mode]} · ${cspTotal === 0 ? "no reports this week" : `${cspTotal.toLocaleString()} ${cspTotal === 1 ? "report" : "reports"} this week`}`}
+          description="Which scripts a page may run (CSP). Browsers report anything it blocks, or would block when it only reports; each report keeps the rule, the kind of thing blocked and the page, never what the page held."
+        >
+          {kept ? (
+            <KeptLine who={kept} />
+          ) : csp.reports.length === 0 ? (
+            <p className="text-table text-pretty text-muted-foreground">Nothing reported this week.</p>
+          ) : (
+            <ul className="grid gap-x-8 @xl:grid-cols-2">
+              {csp.reports.map((r) => (
+                <li key={r.directive} className="flex h-(--row-h) items-center justify-between gap-3 border-b border-border text-table">
+                  <span>{r.directive}</span>
+                  <span className="text-muted-foreground tabular-nums">
+                    {r.count.toLocaleString()} since {monthDay(new Date(r.since).toISOString())}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <Advanced>The CSP variable sets it: enforce blocks, off sends no policy, anything else reports only. Each report is also one line in the Railway log, for the page and what was blocked.</Advanced>
         </SettingsGroup>
 
         {demo && (

@@ -267,6 +267,13 @@
       "when": 1791539878415,
       "tag": "0037_ask_turn_retries",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "6",
+      "when": 1791550281419,
+      "tag": "0038_request_counters",
+      "breakpoints": true
     }
   ]
 }
