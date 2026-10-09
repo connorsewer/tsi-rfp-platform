@@ -70,4 +70,6 @@ if [ "$SEED_FIXTURE_ON_EMPTY" = "1" ] && [ ! -f "$DATABASE_PATH" ]; then
   echo "Empty database at $DATABASE_PATH: seeding the UI fixture."
   npx tsx scripts/seed-ui-fixture.ts
 fi
-exec npx next start -H 0.0.0.0 -p "${PORT:-3000}"
+# Next itself is PID 1, with no npm or sh between it and Railway: a stop's SIGTERM goes straight
+# to the server, and the log doesn't end in npm's "command failed".
+exec node_modules/.bin/next start -H 0.0.0.0 -p "${PORT:-3000}"
