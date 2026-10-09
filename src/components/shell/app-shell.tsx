@@ -1,7 +1,7 @@
 "use client";
 
 import { Menu } from "lucide-react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useQueryState } from "nuqs";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Group, Panel, Separator } from "react-resizable-panels";
@@ -21,6 +21,7 @@ import { PaletteProvider, usePalette } from "./palette-context";
 import { ShellStateProvider, useShellReload, useShellState } from "./shell-state";
 import { ShortcutsDialog } from "./shortcuts-dialog";
 import { TourCard } from "./tour-card";
+import { firstDock, nextDock, placeOf, type DockSeen, type Traversal } from "./keep-dock";
 import { DockProvider, evidenceKey, frontTab, RightDock, shownTab, type DockState, type DockTab, type DockTabId } from "./right-dock";
 import { GuideDialog } from "./guide-dialog";
 import { PageHint } from "./page-hint";
@@ -29,6 +30,14 @@ import { SectionTabs } from "./section-tabs";
 
 /** Nikki's six stages in key order (shell.md Keyboard: 1 to 6 inside an RFP), each at its first view. */
 const STAGE_SEGMENTS = STAGES.map((s) => s.sub[0].path);
+
+// R1: the latest Back or Forward and the place it went to, noted as the press happens. A capture
+// listener on window runs ahead of the router's own, so the render that brings that URL can tell a
+// press of Back from a link (the router renders the new URL before any state set here would).
+let traversal: Traversal = { n: 0, place: "" };
+if (typeof window !== "undefined") {
+  window.addEventListener("popstate", () => (traversal = { n: traversal.n + 1, place: placeOf(window.location.pathname, new URLSearchParams(window.location.search)) }), { capture: true });
+}
 
 function useMediaQuery(query: string, initial: boolean) {
   const [matches, setMatches] = useState(initial);
@@ -87,8 +96,28 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
   const [ev, setEv] = useQueryState("ev");
   const lastEv = useRef<string | null>(ev);
   // WO-ask step 1: the conversation open in the Ask tab ("new" until its first turn), and what it was opened with.
-  const [askId, setAskId] = useQueryState("ask");
-  const [askv, setAskv] = useQueryState("askv");
+  const [, setAskId] = useQueryState("ask");
+  const [, setAskv] = useQueryState("askv");
+  // R1: Ask follows the person. A move to another page lands without `ask`; the shell holds the
+  // conversation and puts the keys back by a replace (keep-dock.ts), so the panel stays as it was.
+  const pathname = usePathname();
+  const search = useSearchParams();
+  const [seen, setSeen] = useState<DockSeen>(() => firstDock({ pathname, search, traversal }));
+  const dock = nextDock(seen, { pathname, search, traversal });
+  if (dock !== seen) setSeen(dock);
+  const askId = dock.ask;
+  const askv = dock.askv;
+  useEffect(() => {
+    if (!dock.carrying || !dock.ask) return;
+    // One replace with both keys, shallow: no new history entry, no server round trip, and the page
+    // keeps its scroll. State is null so Next folds in its own and tells useSearchParams (state
+    // carrying Next's own `__NA` mark is taken for Next's own call and not synced).
+    const url = new URL(window.location.href);
+    url.searchParams.set("ask", dock.ask);
+    if (dock.askv) url.searchParams.set("askv", dock.askv);
+    else url.searchParams.delete("askv");
+    if (url.href !== window.location.href) window.history.replaceState(null, "", url);
+  }, [dock]);
   const [opening, setOpening] = useState<AskOpening | null>(null);
   // Counts each time Ask is opened or brought forward by a key or openAsk: the panel puts focus in its composer (review finding 4).
   const [focusAsk, setFocusAsk] = useState(0);
@@ -101,7 +130,6 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
   const wide = useMediaQuery("(min-width: 1024px)", true);
   // Below 1280 px the evidence panel overlays the page instead of squeezing it (design audit UI-03).
   const roomy = useMediaQuery("(min-width: 1280px)", true);
-  const pathname = usePathname();
   const router = useRouter();
   // Audit RF-29: the rail keeps the person's choice on every page, so the header never jumps between stages.
   const railCollapsed = collapsed;
@@ -231,7 +259,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
 
   const tabs: DockTab[] = [
     ...(evShown ? [{ id: "evidence" as const, label: "Evidence", content: <EvidencePanel ev={ev} onClose={closePanel} onSelect={(next) => void setEv(next)} /> }] : []),
-    ...(askOpen ? [{ id: "ask" as const, label: "Ask", content: <AskPanel opening={opening} focusKey={focusAsk} full={full} onSize={sizeAsk} onClose={closeAsk} /> }] : []),
+    ...(askOpen ? [{ id: "ask" as const, label: "Ask", content: <AskPanel opening={opening} focusKey={focusAsk} full={full} onSize={sizeAsk} onClose={closeAsk} conversation={askId} /> }] : []),
   ];
   const docked = tabs.length > 0;
   const panel = (
