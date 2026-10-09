@@ -26,29 +26,6 @@ const NO_VIEW: Record<string, string> = {
 
 /** Pages whose view is still to come in step 0b, a page or two a PR. The list only shrinks. */
 const NOT_YET = [
-  "/content",
-  "/content/[id]/compare/[other]",
-  "/content/changes/[import_id]",
-  "/content/facts",
-  "/content/inbox",
-  "/content/owners",
-  "/content/review",
-  "/content/search",
-  "/insights",
-  "/intake",
-  "/policy",
-  "/rfps",
-  "/rfps/[rfp_id]",
-  "/rfps/[rfp_id]/export/changes/[import_id]",
-  "/rfps/[rfp_id]/extraction",
-  "/rfps/[rfp_id]/qa",
-  "/rfps/[rfp_id]/requirements",
-  "/rfps/[rfp_id]/review",
-  "/rfps/[rfp_id]/review/final-qa",
-  "/rfps/[rfp_id]/timeline",
-  "/settings",
-  "/settings/agents",
-  "/settings/crm",
   "/settings/system",
   "/settings/system/cases",
   "/settings/system/labels",
@@ -105,6 +82,23 @@ describe("readView", () => {
     for (const path of ["https://evil.example/rfps/x/echo", "//evil.example/rfps/x/echo", "rfps/x/echo"]) expect(await readView(db, nikki, path, [echo])).toMatchObject({ ok: false, code: "invalid_input" });
     expect(await readView(db, nikki, "/rfps/x/nope", [echo])).toMatchObject({ ok: false, code: "invalid_input" });
     expect(await readView(db, nikki, "/rfps/gone/echo", [echo])).toMatchObject({ ok: false, code: "invalid_input" });
+  });
+
+  it("reads a fixed segment's page before a dynamic one's, whichever is listed first", async () => {
+    const db = openDb(":memory:");
+    const entry = defineView({ route: "/content/[id]", title: "Entry", read: ({ params }) => params });
+    const inbox = defineView({ route: "/content/inbox", title: "Inbox", read: () => ({}) });
+    expect(await readView(db, nikki, "/content/inbox", [entry, inbox])).toMatchObject({ ok: true, title: "Inbox" });
+    expect(await readView(db, nikki, "/content/c1", [entry, inbox])).toMatchObject({ ok: true, title: "Entry", data: { id: "c1" } });
+  });
+
+  it("routes each view's own path to that view", () => {
+    const fixed = (route: string) => route.split("/").filter((s) => s && !s.startsWith("[")).length;
+    for (const view of VIEWS) {
+      const path = view.route.replace(/\[[^\]]+\]/g, "x1");
+      const best = VIEWS.filter((v) => matchRoute(v.route, path)).reduce((a, b) => (fixed(b.route) > fixed(a.route) ? b : a));
+      expect(best.route).toBe(view.route);
+    }
   });
 
   it("matches whole segments only", () => {
