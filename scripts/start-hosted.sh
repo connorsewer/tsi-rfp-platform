@@ -2,6 +2,32 @@
 # Entry point for the hosted copy (Dockerfile, docs/DEPLOY.md). Laptop runs don't use it.
 set -e
 mkdir -p data
+# G-06b: the app runs as the image's unprivileged `node` user (uid 1000), never as root. The
+# container starts as root only because Railway mounts the volume at /app/data owned by root:
+# root hands over whatever isn't node's yet (a new volume, files a `railway ssh` restore wrote),
+# then this script starts again as node. If the hand-over fails the start fails, loudly; it
+# never carries on as root.
+if [ "$(id -u)" = 0 ]; then
+  if ! command -v setpriv >/dev/null 2>&1 || ! id -u node >/dev/null 2>&1; then
+    echo "This image has no setpriv or no node user, so the site did not start rather than run as root." >&2
+    exit 1
+  fi
+  if [ "${PORT:-3000}" -lt 1024 ]; then
+    echo "PORT is ${PORT}, below 1024, which only root may use. The site runs as node, so set PORT to 1024 or above." >&2
+    exit 1
+  fi
+  mkdir -p .next/cache
+  # find lists data itself too: the mount point is root's on a new volume.
+  if ! find data .next/cache ! -user node -exec chown -h node:node {} +; then
+    echo "Could not hand /app/data to the node user, so the site did not start. Check the volume is mounted read-write." >&2
+    exit 1
+  fi
+  if ! HOME=/home/node setpriv --reuid=node --regid=node --init-groups --inh-caps=-all --no-new-privs test -w data -a -w "$(dirname "$DATABASE_PATH")"; then
+    echo "The node user cannot write /app/data after the hand-over, so the site did not start." >&2
+    exit 1
+  fi
+  exec env HOME=/home/node setpriv --reuid=node --regid=node --init-groups --inh-caps=-all --no-new-privs sh "$0" "$@"
+fi
 if [ -z "$SITE_PASSWORD" ]; then
   echo "SITE_PASSWORD is not set. Refusing to serve TSI content without the password gate." >&2
   exit 1

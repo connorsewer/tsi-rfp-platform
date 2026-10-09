@@ -7,6 +7,7 @@ import { locate } from "@/components/rfp/stages";
 import { CONTENT_SEGMENT_LABELS, SEGMENT_LABELS } from "./nav";
 import { cn } from "@/lib/utils";
 import { useShellState } from "./shell-state";
+import { useCrumbName } from "./crumb-name";
 
 /**
  * Ids are replaced by the RFP's short name or the library item's title; unknown ids are skipped.
@@ -32,18 +33,29 @@ function rfpPlace(rfpHref: string, rest: string[], search: string): Crumb[] {
 
 /**
  * Audit U3-38: every Settings view is titled "Settings" and its tabs say which one you're on, so the
- * tabs are the crumb. Policy lives at /policy but is one of those views. The system labels page sits
- * a level down, so it keeps Settings › System as its way back.
+ * tabs are the crumb. Policy lives at /policy but is one of those views.
  */
 function settingsPlace(segments: string[]): Crumb[] | null {
   const tab = segments[0] === "policy" || (segments[0] === "settings" && segments.length === 2 && ["crm", "agents", "system"].includes(segments[1]));
-  return tab ? [] : null;
+  if (tab) return [];
+  // Design audit B17 (A-S3): a page under System is "System › <page>", the one way back, so the page needs no line of its own.
+  const under = segments[0] === "settings" && segments[1] === "system" && segments.length === 3 ? SYSTEM_PAGES[segments[2]] : undefined;
+  if (!under) return null;
+  return [
+    { label: "Settings", href: "/settings", last: false },
+    { label: "System", href: "/settings/system#check-accuracy", last: false },
+    { label: under, href: `/${segments.join("/")}`, last: true },
+  ];
 }
+
+/** The labeling pages sit under System's Check accuracy section. */
+const SYSTEM_PAGES: Record<string, string> = { cases: "Label reads", labels: "Label claim checks" };
 
 export function Breadcrumb() {
   const pathname = usePathname();
   const search = useSearchParams().toString();
   const shell = useShellState();
+  const named = useCrumbName(pathname);
   const segments = pathname.split("/").filter(Boolean);
   const inRfp = segments[0] === "rfps" && segments.length > 2;
   const settings = settingsPlace(segments);
@@ -67,6 +79,8 @@ export function Breadcrumb() {
     return [{ label, href: `/${segments.slice(0, i + 1).join("/")}`, last: i === segments.length - 1 }];
   });
   if (inRfp && !settings) crumbs.push(...rfpPlace(`/rfps/${segments[1]}`, segments.slice(2), search));
+  // A page that names itself (an intake item) ends the crumb with its name.
+  if (named && !settings && crumbs.length && !crumbs[crumbs.length - 1].last) crumbs.push({ label: named, href: pathname, last: true });
   // Audit SH-29: a one-level page's crumb only repeats its title. A lone crumb above the page
   // (an intake item) stays as the way back.
   if (crumbs.length === 0 || (crumbs.length === 1 && crumbs[0].last)) return null;

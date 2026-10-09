@@ -5,7 +5,7 @@ import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/tsi/date-picker";
 
 const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 
@@ -56,7 +56,7 @@ export function AwayControl({
         <label htmlFor={id} className="sr-only">
           Last day {name} is away
         </label>
-        <Input id={id} type="date" min={today} value={until} onChange={(e) => setUntil(e.target.value)} autoFocus className="h-7 w-36 px-1.5" />
+        <DatePicker id={id} min={today} value={until} onChange={setUntil} autoFocus className="h-7 w-40 px-1.5" />
         <SubmitButton missing={until ? null : `Pick the last day ${name} is away.`} pending={pending} keys={null} primary={false} className="h-7 gap-1" hintClassName="order-last basis-full text-right">
           Save
         </SubmitButton>

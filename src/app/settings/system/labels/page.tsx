@@ -1,5 +1,4 @@
 import { TextLink } from "@/components/tsi/text-link";
-import Link from "next/link";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { Meter } from "@/components/tsi/meter";
 import { EmptyState } from "@/components/tsi/empty-state";
@@ -27,14 +26,7 @@ export default async function LabelPairsPage() {
     <PageFrame width="split">
       <PageHeader
         title="Label claim checks"
-        meta={
-          <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
-            <Link href="/settings/system#check-accuracy" className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
-              System › Check accuracy
-            </Link>
-            {progress.total > 0 && <Meter value={done} max={progress.total} label="Pairs labeled" valueText={`${done} of ${progress.total} done`} barClassName="w-24" />}
-          </span>
-        }
+        meta={progress.total > 0 ? <Meter value={done} max={progress.total} label="Pairs labeled" valueText={`${done} of ${progress.total} done`} barClassName="w-24" /> : undefined}
       />
       {pair ? (
         <LabelPair
