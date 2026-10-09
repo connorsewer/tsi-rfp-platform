@@ -51,7 +51,14 @@ export interface CrmAdapter {
   findRfps?(name: string): Promise<CrmPick[]>;
   /** D-180. Adds one record to a module (Accounts, Contacts, or the RFP module). */
   create?(module: CrmModule, fields: Record<string, unknown>): Promise<{ ok: true; id: string } | { ok: false; message: string }>;
+  /**
+   * D-179. Adds a note to one existing record (the RFP module's, or its deal). A note holds
+   * nothing and overwrites nothing; only a person's press after a preview adds one.
+   */
+  addNote?(module: CrmNoteModule, record_id: string, note: { title: string; body: string }): Promise<{ ok: true; id: string } | { ok: false; message: string }>;
 }
+
+export type CrmNoteModule = "RFPS_Details" | "Deals";
 
 export type CrmModule = "Accounts" | "Contacts" | "RFPS_Details";
 

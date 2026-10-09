@@ -1,0 +1,73 @@
+{
+ "key": "a918b6c7fcd8002f5aa835bf15bf831f",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b51f9fa851045b2006ac9433a31e087d2b00469df599c5876",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b51f9fa851045b2006ac9433a31e087d2b00469df599c5876",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b51f9fa851045b2006ac9433a31e087d2b00469df599c5876",
+   "delta": "**Next, decide whether to pursue this RFP.** It is still in triage with no pursue decision recorded. A writer or super admin records that decision on **Decision**. [[/rfps/⟨id:1⟩]][[/rfps/⟨id:1⟩/decision]]\n\nBefore committing to the bid, confirm TSI can meet the mandatory eligibility questions, especially Canadian storage of all City data, the BC collection agency licence, $5 million per-occurrence liability coverage, and three Canadian municipal references. No answers are drafted or owners assigned for the four questions. [[⟨id:2⟩]][[⟨id:3⟩]][[⟨id:4⟩]][[⟨id:5⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nIf the decision is to pursue, the next planning step is to assign an owner and lead on **Plan & assign**, then draft the answers using confirmed evidence. [[/rfps/⟨id:1⟩/plan]][[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b51f9fa851045b2006ac9433a31e087d2b00469df599c5876",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b51f9fa851045b2006ac9433a31e087d2b00469df599c5876",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9982,
+     "noCache": 3,
+     "cacheRead": 9699,
+     "cacheWrite": 280
+    },
+    "outputTokens": {
+     "total": 394,
+     "text": 394,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9982,
+     "input_tokens_details": {
+      "cache_write_tokens": 280,
+      "cached_tokens": 9699
+     },
+     "output_tokens": 394,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10376
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b51f9fa851045b2006ac9433986d487d29522b7cff4c1d7ee",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
