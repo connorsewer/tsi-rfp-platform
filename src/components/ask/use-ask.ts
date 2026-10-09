@@ -207,19 +207,25 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
     return body.turns?.at(-1)?.status ?? null;
   }, []);
 
-  /** Reads the turns before the first one shown, and puts them above it. */
-  const loadEarlier = useCallback(async (): Promise<void> => {
+  /** Reads the turns before the first one shown, and puts them above it. Says whether it put any there. */
+  const loadEarlier = useCallback(async (): Promise<boolean> => {
     const conversation_id = idRef.current;
     const first = snap.turns.find((t) => !t.live);
-    if (!conversation_id || conversation_id === "new" || !first) return;
+    if (!conversation_id || conversation_id === "new" || !first) return false;
     const res = await fetch(`${ENDPOINT}?conversation=${encodeURIComponent(conversation_id)}&limit=${PAGE_TURNS}&before=${encodeURIComponent(first.turn_id)}`, { cache: "no-store" }).catch(() => null);
-    if (!res?.ok) return;
+    if (!res?.ok) return false;
     const body = await readJson<{ turns?: SavedTurn[]; earlier?: boolean; sources?: Record<string, Source> }>(res);
-    if (!body || idRef.current !== conversation_id) return;
+    if (!body || idRef.current !== conversation_id) return false;
+    const fresh = (have: readonly ShownTurn[]) => {
+      const ids = new Set(have.map((t) => t.turn_id));
+      return (body.turns ?? []).map(shown).filter((t) => !ids.has(t.turn_id));
+    };
+    // Nothing new keeps the same turns, so the panel doesn't take it for a change to scroll to.
     setSnap((s) => {
-      const have = new Set(s.turns.map((t) => t.turn_id));
-      return { ...s, turns: [...(body.turns ?? []).map(shown).filter((t) => !have.has(t.turn_id)), ...s.turns], earlier: !!body.earlier, sources: { ...s.sources, ...body.sources } };
+      const above = fresh(s.turns);
+      return { ...s, turns: above.length ? [...above, ...s.turns] : s.turns, earlier: !!body.earlier, sources: { ...s.sources, ...body.sources } };
     });
+    return fresh(snap.turns).length > 0;
   }, [snap.turns]);
 
   /** Reads one running turn back by its id: what it saved at each step, and whether it has ended. */
