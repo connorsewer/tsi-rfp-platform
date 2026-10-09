@@ -183,6 +183,23 @@ export function CommandPalette({ ask = false }: { ask?: boolean }) {
   const nothing = !askLibrary && !howNow && values.length === 0;
   // Design audit B15: said even when the Ask row is there, so a search that found nothing reads as finished.
   const noMatch = !!query.trim() && !searching && !howNow && values.every((v) => askValues.includes(v)) && !nothing;
+  // The palette's one polite line (design audit B15). It also carries the help answer: a live region inside a listbox
+  // option is presentational to a screen reader, so the answer row and its spinner don't carry their own.
+  const said = nothing
+    ? searching
+      ? "Searching…"
+      : query
+        ? `Nothing matches “${query}”.`
+        : "Type to search."
+    : noMatch
+      ? `No RFP, answer, entry or act matches “${query.trim()}”.`
+      : howNow && !howNow.result
+        ? "Reading the app’s help…"
+        : howNow?.result
+          ? "error" in howNow.result
+            ? howNow.result.error
+            : howNow.result.answer
+          : "";
   // Design audit B15: one Ask row. The conversation leads; searching the library for the same words is its second line.
   const askItem = (toAsk || askLibrary) && (
     <Command.Group heading="Ask">
@@ -231,7 +248,7 @@ export function CommandPalette({ ask = false }: { ask?: boolean }) {
                   nothing ? "px-3 py-8 text-center text-table" : noMatch ? "px-2 pt-2 pb-1 text-meta" : "sr-only",
                 )}
               >
-                {nothing ? (searching ? "Searching…" : query ? `Nothing matches “${query}”.` : "Type to search.") : noMatch ? `No RFP, answer, entry or act matches “${query.trim()}”.` : ""}
+                {said}
               </p>
               {askFirst && askItem}
               {howNow && (
@@ -247,13 +264,13 @@ export function CommandPalette({ ask = false }: { ask?: boolean }) {
                       className={`${ITEM} items-start py-2`}
                     >
                       <Sparkles aria-hidden className="mt-0.5 size-4 shrink-0 text-tertiary" />
-                      <span role="status" className="min-w-0 flex-1 text-pretty whitespace-normal">
+                      <span className="min-w-0 flex-1 text-pretty whitespace-normal">
                         {"error" in howNow.result ? howNow.result.error : howNow.result.answer}
                         {"topic" in howNow.result && howNow.result.topic && <span className="mt-0.5 block text-meta text-link">Show me</span>}
                       </span>
                     </Command.Item>
                   ) : (
-                    <div role="status" className="flex items-center gap-2.5 px-2 py-2 text-table text-muted-foreground">
+                    <div aria-hidden className="flex items-center gap-2.5 px-2 py-2 text-table text-muted-foreground">
                       <Spinner className="size-4" />
                       Reading the app&rsquo;s help…
                     </div>
