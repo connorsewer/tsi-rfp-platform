@@ -19,6 +19,7 @@ import { RFP_LINES, splitSuggestedLine } from "@/lib/rfp/entity";
 import { RFX_TYPE_OPTIONS } from "@/lib/rfp/rfx-type";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
 import { firstName } from "@/lib/text/first-name";
+import { DatePicker } from "@/components/tsi/date-picker";
 
 
 export interface IntakeDecisionActions {
@@ -277,7 +278,7 @@ export function IntakeDecisionFields({
             <span className={`${FIELD_LABEL} flex items-center gap-2`}>
               Due date <Optional /> {tag(!!d.due && d.due === item.convert.due)}
             </span>
-            <Input type="date" value={d.due} onChange={(e) => d.setDue(e.target.value)} className="tabular-nums" />
+            <DatePicker value={d.due} onChange={d.setDue} className="w-full" />
             {item.convert.due_said && d.due === item.convert.due && <span className={HELP}>From &ldquo;{item.convert.due_said}&rdquo;. Extraction sets the exact time from the package.</span>}
           </label>
         </div>

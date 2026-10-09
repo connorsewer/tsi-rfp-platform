@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ADD_FILES_NOTE_MAX, UPLOAD_LIMIT_BYTES, UPLOAD_LIMIT_MB, formatBytes } from "@/lib/ingest/upload-limits";
+import { FilePicker } from "@/components/tsi/file-picker";
 import { actorName } from "@/lib/shell/people";
 import type { AddFilesActionResult } from "@/app/rfps/[rfp_id]/package/actions";
 import { Recorder } from "@/components/shell/signed-in";
@@ -44,18 +45,18 @@ export function AddFilesDialog({
 }) {
   const zone = useZone();
   const [open, setOpen] = useState(false);
-  const [picked, setPicked] = useState<{ count: number; bytes: number }>({ count: 0, bytes: 0 });
+  const [bytes, setBytes] = useState(0);
   const [result, setResult] = useState<AddFilesActionResult | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
-  const tooBig = picked.bytes > UPLOAD_LIMIT_BYTES;
+  const tooBig = bytes > UPLOAD_LIMIT_BYTES;
   const done = result?.ok === true;
 
   function onOpenChange(next: boolean) {
     setOpen(next);
     if (!next) {
       setResult(null);
-      setPicked({ count: 0, bytes: 0 });
+      setBytes(0);
     }
   }
 
@@ -130,29 +131,22 @@ export function AddFilesDialog({
           >
             <div className="grid gap-1.5">
               <Label htmlFor="add-files">Files</Label>
-              <Input
+              <FilePicker
                 id="add-files"
                 name="files"
-                type="file"
                 multiple
                 required
-                aria-describedby="add-files-help"
-                aria-invalid={tooBig || undefined}
-                onChange={(e) => {
-                  const list = Array.from(e.currentTarget.files ?? []);
-                  setPicked({ count: list.length, bytes: list.reduce((n, f) => n + f.size, 0) });
-                }}
-                className="h-auto py-1.5 file:mr-3 file:rounded-sm file:border-0 file:bg-muted file:px-2 file:py-1 file:text-body file:font-semibold"
+                describedBy="add-files-help"
+                invalid={tooBig}
+                onFiles={(list) => setBytes(list.reduce((n, f) => n + f.size, 0))}
               />
               {tooBig ? (
                 <FormError id="add-files-help" className="text-meta">
-                  {`${formatBytes(picked.bytes)} picked. Up to ${UPLOAD_LIMIT_MB} MB goes in one batch, so add these in smaller groups.`}
+                  {`${formatBytes(bytes)} picked. Up to ${UPLOAD_LIMIT_MB} MB goes in one batch, so add these in smaller groups.`}
                 </FormError>
               ) : (
               <p id="add-files-help" className="text-meta text-muted-foreground">
-                {picked.count > 0
-                    ? `${picked.count} ${picked.count === 1 ? "file" : "files"}, ${formatBytes(picked.bytes)}. Any type, up to ${UPLOAD_LIMIT_MB} MB together.`
-                    : `Any type, up to ${UPLOAD_LIMIT_MB} MB together. PDF, Word and Excel text is read so the inventory can see it.`}
+                {`Any type, up to ${UPLOAD_LIMIT_MB} MB together. PDF, Word and Excel text is read so the inventory can see it.`}
               </p>
               )}
             </div>

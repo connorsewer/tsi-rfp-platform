@@ -53,8 +53,8 @@ export function Rail({ counts, actorName, account, collapsed, density, onToggleC
           <Image src="/brand/tsi-symbol.png" alt="TSI RFX, Today" width={18} height={18} className="size-[18px] object-contain" />
         ) : (
           <>
-            <Image src="/brand/tsi-primary-black.png" alt="TSI" width={44} height={18} priority className="h-[18px] dark:hidden" style={{ width: "auto" }} />
-            <Image src="/brand/TSI_Primary_White.png" alt="TSI" width={44} height={18} priority className="hidden h-[18px] dark:block" style={{ width: "auto" }} />
+            <Image src="/brand/tsi-primary-black.png" alt="TSI" width={44} height={18} priority className="h-[18px] w-11 object-contain dark:hidden" />
+            <Image src="/brand/TSI_Primary_White.png" alt="TSI" width={44} height={18} priority className="hidden h-[18px] w-11 object-contain dark:block" />
             <span className="border-l border-border-strong pl-2 text-meta text-muted-foreground">RFX</span>
           </>
         )}
