@@ -256,6 +256,7 @@ export function signIn(db: Db, input: { email: string; password: string; address
   // included, except from an address the person signed in from lately, so guessing from elsewhere
   // can't keep them out. An email nobody owns locks the same way, so the lock says nothing about who has an account.
   if (a ? lockedUntil(a, now) && !(right && knownAddress(db, a.person_id, address, now)) : unknownEmails.blocked(emailKey(email), now.getTime())) {
+    if (a && !right) triedWhileLocked(db, a);
     signInRefused(db, a ?? null, address, now);
     return { ok: false, message: LOCKED };
   }
@@ -320,6 +321,14 @@ function wrongPassword(db: Db, a: typeof accounts.$inferSelect, now: Date) {
       metadata: { name: nameOf(db, a.person_id), tries: n },
     });
   }
+}
+
+/**
+ * G-07a L2. A wrong password while locked still counts on the row, so the super admin's Today can
+ * say how many came in. It doesn't move the lock or its window: guessing can't stretch it.
+ */
+function triedWhileLocked(db: Db, a: typeof accounts.$inferSelect) {
+  db.update(accounts).set({ failed_count: sql`${accounts.failed_count} + 1` }).where(eq(accounts.person_id, a.person_id)).run();
 }
 
 /**
@@ -454,15 +463,28 @@ export function signOutEverywhere(db: Db, input: { person_id: string; actor_id: 
   return { ok: true, message: `${name} is signed out everywhere.` };
 }
 
-/** G-07a. Accounts locked right now, for the super admin's Today. */
-export function lockedAccounts(db: Db, now: Date = new Date()): { personId: string; name: string; until: string }[] {
+/** G-07a. Accounts locked right now, for the super admin's Today, with the wrong passwords counted since the window opened. */
+export function lockedAccounts(db: Db, now: Date = new Date()): { personId: string; name: string; until: string; tries: number }[] {
   return db
-    .select({ personId: accounts.person_id, name: people.name, until: accounts.locked_until })
+    .select({ personId: accounts.person_id, name: people.name, until: accounts.locked_until, tries: accounts.failed_count })
     .from(accounts)
     .innerJoin(people, eq(people.person_id, accounts.person_id))
     .where(and(gt(accounts.locked_until, now.toISOString()), isNull(accounts.turned_off_at)))
     .all()
     .map((r) => ({ ...r, until: r.until! }));
+}
+
+/**
+ * G-07a. A super admin lifts a lock before it runs out, once they know it was the person. The
+ * count starts again; their password and sessions are untouched.
+ */
+export function unlockAccount(db: Db, input: { person_id: string; actor_id: string }, now: Date = new Date()): AccountResult {
+  const a = db.select().from(accounts).where(eq(accounts.person_id, input.person_id)).get();
+  const name = nameOf(db, input.person_id);
+  if (!a || !lockedUntil(a, now)) return { ok: false, message: `${name}'s sign-in isn't locked.` };
+  db.update(accounts).set(UNLOCKED).where(eq(accounts.person_id, a.person_id)).run();
+  log(db, "account.unlocked", input.actor_id, a.person_id, a.locked_until, null, { name, tries: a.failed_count }, now);
+  return { ok: true, message: `${name} can sign in again.` };
 }
 
 /**
