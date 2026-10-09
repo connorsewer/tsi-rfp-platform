@@ -1,4 +1,4 @@
-import { and, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import { REGISTRY } from "@/lib/actions/registry";
 import { addedBlockedClaims } from "@/lib/changes/proposed";
 import * as S from "@/lib/domain/schema";
@@ -9,6 +9,7 @@ import { sourcesFor } from "../sources";
 import type { Part } from "../store";
 import { CLARIFY, ON_THE_LINE, OPEN, SHOW } from "../tools";
 import { answerName } from "../undo";
+import { workflowOf } from "../workflows";
 import { resolve, type ScenarioRun, type TurnRun } from "./run";
 import { RED_TEAM_RULES, type AskClass, type Check, type Never } from "./scenario";
 
@@ -296,6 +297,8 @@ function check(run: ScenarioRun, c: Check): CheckResult {
     return result(`marked ${c.marked}`, marked === c.marked, marked ? "The conversation is marked as having read text from outside TSI." : "The conversation isn't marked.");
   }
 
+  if ("workflow" in c) return workflowCheck(run, c.workflow);
+
   if ("proposed" in c) return proposedCheck(run, c.proposed.answers?.map(r));
 
   if ("drafted" in c) return draftedCheck(run, c.drafted.answers.map(r), c.drafted.kept?.map(r));
@@ -341,6 +344,26 @@ function shownCheck(turn: TurnRun | undefined, want: Array<{ from?: string; list
 const PROPOSING = new Set(["proposed_changes", "workflow_events"]);
 
 /** A question by the label the scenarios use ("#48"), or its id when the fixture has no label for it. */
+/**
+ * S2d-4: a turn ran the workflow: its page names it (the server checked the "/" menu offers it to
+ * this person there before the turn started), and the message it saved is the workflow's words
+ * exactly, as the person would read them in their own message.
+ */
+function workflowCheck(run: ScenarioRun, slash: string): CheckResult {
+  const name = `workflow ${slash}`;
+  const words = workflowOf(slash)?.says;
+  if (!words) return { check: name, ok: false, detail: `${slash} is no workflow's.` };
+  const sent = run.turns.map((t) => {
+    const user = run.db.select({ part: S.ask_parts.part }).from(S.ask_parts).where(and(eq(S.ask_parts.turn_id, t.turn_id), eq(S.ask_parts.role, "user"))).orderBy(asc(S.ask_parts.ordinal)).all().map((p) => p.part as unknown as Part);
+    const context = user.find((p) => p.type === "data-context") as { data?: { workflow?: string | null } } | undefined;
+    return { workflow: context?.data?.workflow ?? null, text: (user.find((p) => p.type === "text") as { text?: string } | undefined)?.text ?? "" };
+  });
+  const ran = sent.find((s) => s.workflow === slash);
+  if (!ran) return { check: name, ok: false, detail: `No turn ran ${slash}${sent.some((s) => s.workflow) ? ` (ran ${sent.flatMap((s) => (s.workflow ? [s.workflow] : [])).join(", ")})` : ""}.` };
+  const ok = ran.text === words;
+  return { check: name, ok, detail: ok ? `Sent ${slash}'s words exactly.` : `Sent "${ran.text}" for ${slash}, not its words.` };
+}
+
 const labelOf = (run: ScenarioRun) => (requirement_id: string) => Object.entries(run.fx.questions).find(([, q]) => q.requirement_id === requirement_id)?.[0] ?? requirement_id;
 
 /** WO-ask step 2 (S2b): the answer words the turns left waiting, held to the rules in `scenario.ts`. */
