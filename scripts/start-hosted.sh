@@ -12,6 +12,12 @@ if [ "$(id -u)" = 0 ]; then
     echo "This image has no setpriv or no node user, so the site did not start rather than run as root." >&2
     exit 1
   fi
+  case "${PORT:-3000}" in
+    *[!0-9]*)
+      echo "PORT is \"${PORT}\", which is not a port number, so the site did not start. Set PORT to a number from 1024 up." >&2
+      exit 1
+      ;;
+  esac
   if [ "${PORT:-3000}" -lt 1024 ]; then
     echo "PORT is ${PORT}, below 1024, which only root may use. The site runs as node, so set PORT to 1024 or above." >&2
     exit 1
