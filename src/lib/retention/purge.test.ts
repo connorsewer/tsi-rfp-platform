@@ -9,6 +9,7 @@ import { recordEvent } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
 import { openActs } from "@/lib/today/acts";
 import { eq } from "drizzle-orm";
+import { intakeDetailPage } from "@/lib/intake/detail-page";
 import { createIntakeEvent, intakeDetail, reviewIntake, stagedFile } from "@/lib/intake/intake";
 import { maybeQueuePurge, noteFailedPurge, purge, purgeDue, state } from "./purge";
 import { retentionNotice } from "./notice";
@@ -55,6 +56,7 @@ function seed() {
 const values = Object.values(policy.retention);
 afterEach(() => {
   for (const v of values) (v as { status: string }).status = "pending_approval";
+  vi.unstubAllEnvs();
 });
 
 describe("the retention purge (G-11a)", () => {
@@ -135,21 +137,23 @@ describe("the retention purge (G-11a)", () => {
     const recent = notice("closed_pre_zoho", { updated_at: ago(10) });
     const open = notice("received");
     const unlinked = notice("package_acquisition", { review_outcome: "converted_to_rfp_opportunity" });
+    const addendum = notice("added_to_rfp", { review_outcome: "added_to_rfp" });
     const linked = notice("package_acquisition", { review_outcome: "converted_to_rfp_opportunity" });
     db.insert(S.rfp_opportunities).values({ rfp_name: "Kept", issuer_name: "I", intake_event_id: linked.id }).run();
 
-    expect(purge(db, { now: NOW, dataDir }).waiting).toMatchObject({ intake_files: 2 });
+    expect(purge(db, { now: NOW, dataDir }).waiting).toMatchObject({ intake_files: 3 });
     expect(fs.existsSync(closed.dir)).toBe(true);
     (policy.retention.intake_files_days as { status: string }).status = "approved";
-    expect(purge(db, { now: NOW, dataDir }).removed).toEqual({ intake_files: 2 });
-    expect([closed, unlinked].map((n) => fs.existsSync(n.dir))).toEqual([false, false]);
+    expect(purge(db, { now: NOW, dataDir }).removed).toEqual({ intake_files: 3 });
+    expect([closed, unlinked, addendum].map((n) => fs.existsSync(n.dir))).toEqual([false, false, false]);
     expect([recent, open, linked].map((n) => fs.existsSync(n.dir))).toEqual([true, true, true]);
-    expect(db.select().from(S.intake_events).all()).toHaveLength(5);
+    expect(db.select().from(S.intake_events).all()).toHaveLength(6);
 
-    // Reviewed again after the purge: the notice still opens, its file reads as gone, nothing throws.
+    // Reviewed again after the purge: the notice still opens, its file reads as cleared, nothing throws.
+    expect(intakeDetailPage(db, closed.id)?.filesCleared).toBe(true);
+    expect(intakeDetailPage(db, recent.id)?.filesCleared).toBe(false);
     expect(stagedFile(db, closed.id, closed.checksum)).toBeNull();
     expect(stagedFile(db, recent.id, recent.checksum)).not.toBeNull();
     expect(() => reviewIntake(db, { intake_event_id: closed.id, review_outcome: "pending", reviewed_by: "pat.one" })).not.toThrow();
-    vi.unstubAllEnvs();
   });
 });

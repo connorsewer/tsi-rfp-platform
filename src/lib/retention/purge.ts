@@ -46,7 +46,7 @@ const countOf = (db: Db, table: SQLiteTable, where: SQL | undefined): number => 
 const before = (now: Date, days: number) => iso(new Date(now.getTime() - days * DAY_MS));
 
 /** One category: how many rows (or files) are past keeping, and a way to remove them. */
-function category(db: Db, c: Category, cutoff: string, dirs: { exports: string; intake: string }): { count: () => number; remove: () => number } {
+function category(db: Db, c: Category, cutoff: string, dirs: { exports: string; intake: string; cleared: string[] }): { count: () => number; remove: () => number } {
   switch (c) {
     case "sessions": {
       const where = or(lt(sessions.expires_at, cutoff), and(isNotNull(sessions.revoked_at), lt(sessions.revoked_at, cutoff)));
@@ -103,7 +103,8 @@ function category(db: Db, c: Category, cutoff: string, dirs: { exports: string; 
     }
     case "intake_files": {
       // Closing never removes them: a closed notice can be reviewed and converted again, so they wait
-      // out the policy's days. Only notices no RFP links: closed ones, and ones whose RFP was deleted.
+      // out the policy's days. Only notices no RFP links: closed ones, and ones whose RFP was deleted
+      // (converted, or added to an RFP as an addendum).
       const folders = () =>
         db
           .select({ id: intake_events.intake_event_id })
@@ -112,18 +113,20 @@ function category(db: Db, c: Category, cutoff: string, dirs: { exports: string; 
             and(
               lt(intake_events.updated_at, cutoff),
               isNull(intake_events.converted_rfp_id),
-              or(eq(intake_events.state, "closed_pre_zoho"), eq(intake_events.review_outcome, "converted_to_rfp_opportunity")),
+              or(eq(intake_events.state, "closed_pre_zoho"), inArray(intake_events.review_outcome, ["converted_to_rfp_opportunity", "added_to_rfp"])),
               sql`not exists (select 1 from ${rfp_opportunities} where ${rfp_opportunities.intake_event_id} = ${intake_events.intake_event_id})`,
             ),
           )
           .all()
-          .map((r) => path.join(dirs.intake, r.id))
-          .filter((d) => fs.existsSync(d));
+          .map((r) => r.id)
+          .filter((id) => fs.existsSync(path.join(dirs.intake, id)));
       return {
         count: () => folders().length,
         remove: () => {
           const found = folders();
-          for (const d of found) fs.rmSync(d, { recursive: true, force: true });
+          for (const id of found) fs.rmSync(path.join(dirs.intake, id), { recursive: true, force: true });
+          // The notice's page reads these to say its files were cleared, not missing from this copy.
+          dirs.cleared.push(...found);
           return found.length;
         },
       };
@@ -145,7 +148,7 @@ export function purge(db: Db, opts: { now?: Date; dataDir?: string } = {}): Purg
   const now = opts.now ?? new Date();
   const dataDir = opts.dataDir ?? path.join(process.cwd(), "data");
   // Intake stages under INTAKE_STAGE_DIR when it is set (lib/intake/intake.ts), else data/intake.
-  const dirs = { exports: path.join(dataDir, "exports"), intake: process.env.INTAKE_STAGE_DIR || path.join(dataDir, "intake") };
+  const dirs = { exports: path.join(dataDir, "exports"), intake: process.env.INTAKE_STAGE_DIR || path.join(dataDir, "intake"), cleared: [] as string[] };
   const removed: PurgeReport["removed"] = {};
   const waiting: PurgeReport["waiting"] = {};
   for (const c of CATEGORIES) {
@@ -174,7 +177,7 @@ export function purge(db: Db, opts: { now?: Date; dataDir?: string } = {}): Purg
       actor_type: "system",
       actor_id: "retention",
       reason: summary(report),
-      metadata: { removed, waiting, ask },
+      metadata: { removed, waiting, ask, ...(dirs.cleared.length ? { intake_cleared: dirs.cleared } : {}) },
     });
   return report;
 }

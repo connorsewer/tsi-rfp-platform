@@ -212,7 +212,8 @@ export function deleteRfp(
       for (const table of tables) t.run(sql`delete from ${sql.identifier(table)} where rfp_id = ${id}`);
       // Writer view W2: a fact's value kept for this RFP is keyed by scope, not rfp_id.
       t.run(sql`delete from fact_values where scope = 'rfp' and scope_id = ${id}`);
-      tx.update(intake_events).set({ converted_rfp_id: null }).where(eq(intake_events.converted_rfp_id, id)).run();
+      // G-11c. The notice changed now: its files' keep-time (retention) runs from the deletion, not the conversion.
+      tx.update(intake_events).set({ converted_rfp_id: null, updated_at: new Date().toISOString() }).where(eq(intake_events.converted_rfp_id, id)).run();
       t.run(sql`update shipped_answers set rfp_id = null where rfp_id = ${id}`);
       tx.delete(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, id)).run();
     });
