@@ -1,0 +1,92 @@
+{
+ "key": "dd01fad9d90969a66e734a37729979b8",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0f207acfa079f41b006ac9120e177087d2a0e4d433df93cc95:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0f207acfa079f41b006ac9120e177087d2a0e4d433df93cc95",
+     "reasoningEncryptedContent": "gAAAAABqyRIO7H5y7Ggv8poj6mYfx8LEn8x8KXcvvs45PAVSn8VkJzP7kBJH6PdRapyJl9W2vZ_BhsgQfTdTKPWtraqaeoVSOkGRXuNqjlTSslIYhbrjU81hoVqmZrDdlgmu3Pe2HAeyvZLJki0-REWzdthY94RxBcd8KWxF1uXRBtE_qkk-CV2lGo9ptCrZmDg5cntRPuGvuPk9HkrmgutoIG3m1mMjXLgDZ0Vzhurg8UCI-ErtWE49MMOzbwPtyC7kkwtwHLTc0BYhYIKBvkq1jwWpAFrz6ZjwdRE6m1q1hLJZANMz4YpzgF1-VOl031-GnnZIEoDSqb4X5ijMGIiBky2-EO617Mh8IeY3R3VwnBh-HjVg5LH2Eb2OvLM7nS14D-zRY8MWAVAAvseIE5_kgdl_pmt_58katjclkXaEtZb0VM76BygFxoALXkRpgb-SpWN1k6du27p0XHsltD-tlj4P6RoalLNnsv64t6mDOW5_2EXO3H8Lpfl1x6F_G4cTqnRBUdMsk6fgH1OdWjraAzjcWypGboYiWJEGQUFl86fahmZB5-sn3UhCoPMx3ZinAomTHahShxAiebr8ea8MIVzUJYJs4Kd3u6XsCZj7miCaHGAZ-RA0llBf_4PTrHM-rBFhEBJbfbv6qtmO3T_FTVjqgZL1j3Wqu1Zfa1yXV4e7wfDAdkikoy6AcsY-8e_n7dkP0JFXjXrfH8yiBEou6W7ZIwK2Zco94YrJIng09HbwFqrbhHSK7f0KmHlijTZM4f0GSQqH5sCjFMqO0B3mCW9Tx2Uy6KIAkU6ii3U2ZVzIkRvXGhXJ6-LQ-V3Tg9nYx7AdQGg2duLhkvw-Punim_l5811HLfIolSrqC6m7Qk8awyQ-HzVFOEda2RNGKYBrqbLAhqkZ4mensamix10xEPOOcqV6WrAhLZDhvzj64uDbGZrSP6To_AYufMR19672L1pRG9zBF-l_LtAMTXPfZUF4Hmclj94OpzfUo2n2RRpMFKExK2j1Uvl_YrGOtWXgkyvZ4wQQdaA14T5MOgdAeFOYPcjYLeqjm1uNa5IHZRBMQCJ74LEtYudnYjptpUNZePZCFaQ1StVFdmGZiI_73Xfsm_hwQjlwkstyXW6DJ27ztDDVLXveYo6uuZtCT7CtBN2gxGRs-zZd8rH4fjnjFa7MNucHBA=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0f207acfa079f41b006ac9120e177087d2a0e4d433df93cc95:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0f207acfa079f41b006ac9120e177087d2a0e4d433df93cc95",
+     "reasoningEncryptedContent": "gAAAAABqyRIOVP-5DXOTk6gwkR4gIusyqHxedQEw7rQbjx0_Bh_uNQ2YYpr3n5h6RWOv1k2Q6OSmU3rM9OYHo8W2fKVj4RnQcvKn8g5VKHw8fY93qP-7IGgu1J57jU9msgFUg13GWpqxpcajNZivD2WRTHBbc1NIA6gjs_WvS4bmESTFVYHPtQIR0epOvfq2lT6JS5-v9MdbwxD2705nUL4PTj1-R53npZYnPdf9pHncdB0oJzr1gC8KSesXvoqMfkFSbFa1JMukaahnVJfrpnSDXQmp5YrCYlhJDboS3K3M0g2Rqe5bWlZURr2ey32sDbyMpmIdtpW3FoON_vlPgtJkmn0y1F_gLsvm8MvGK9_130x8b7oIgjDzA7wOItivEy7OwLehQwT1-xhewL5LT6aMoWAZ5wLkZU-lT78GKueGykAW2ln2yvGbbXcTqLyQ83QeXjepxZkmJggAAX7KT642G8pRgEU6jXlb-PspuqQ7KNgdZtICRec4SB2imXg66DWfBzPU2nvE1wF_podOZ2GnYj-EIN4IQCkmM9eP2onhUkg7Z04X7l1Mkxp1UstOmVE8UG4X8mw7luc5yWAor8N4oPnsRC4uwcHGENXqw1r19IacSH0yZOMWN_C3VhJtMaQlDO7TI2PPNqOEIjNUrrrN6OfwfU1rmAlnMdllkSkgPwh6hxMrqYjwNrOrE2jCgHHB7FAGbTqYFOeX89JssAauiUx_AMN3_azRTEZZy-I7vplZpo1SSsIDrdm3L9m6WUIUsJxUQbI7kuvCQOxBCdpA53fRVJCZ7JCDFdAUtt2dyiMUX1DSN5Ic-uao3w6RiFjBIV3cec7vi7A4x7uWlkVCP1csqlp5__Gt3UCil_IJvndmGdje4Q4lCsCqOg74ZQaCTo3hbxsFtCxt_Zta_TWbac2t7H5HVdBQlgQjQ5HUXD9McRjnO2njpjG2S9DM9HLzoGhYDk3Q48u-gwNc-_jZIvnA4msGcMErgZ0nuWwOCkZtlf32tPSZaRfOoC7Tar7yCLf40hBTJhsuqmXrzIU9Qb3TDrEe7EGys9_JZwwki3wJowMkeIs2tZ4OOb4-tFVn4o8lIMGMDoSDcVvrhTqD0dpNUtNR6unb_DaaXjPdqUIbEog1ukc1WzbxSCUouvLRqKxbcZ3mUYVcWM5PeBIPwe_nzRJc2s93-PBCmrljSH9pKb6-ETqYGZXbCdoTaJ9bnZaPqgViSJUXRQcVdZzcRR01J2ZYeypCdTnAGATTHXed8kSLMEnkFaCFg-zcgnuTgm5c1HjjQC8UE4DgnDhSAS7hi_MxE3-po3t-toXddKpuk98bvgyJJDItwupSrpwOYVyjYgn5bOAsAV7IRf48I7yyOKwPpQ=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f207acfa079f41b006ac9120e847087d2b0397536d21740d6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f207acfa079f41b006ac9120e847087d2b0397536d21740d6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f207acfa079f41b006ac9120e847087d2b0397536d21740d6",
+   "delta": "No. The approved “Hosting and availability” entry supports geographically separate data centers, failover, and advance notice of planned maintenance, but it does **not** state a 99.99% guarantee or a monthly measurement method. [[⟨id:22⟩]]\n\nThe #48 draft is flagged “Not in registry” and “Expands promise.” Xena Patel says TSI has had no unplanned outage in the last twelve months but does **not** commit to a monthly uptime figure in contracts. That history does not substantiate the guarantee, so the wording needs revision before approval. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f207acfa079f41b006ac9120e847087d2b0397536d21740d6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f207acfa079f41b006ac9120e847087d2b0397536d21740d6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9817,
+     "noCache": 3,
+     "cacheRead": 5856,
+     "cacheWrite": 3958
+    },
+    "outputTokens": {
+     "total": 204,
+     "text": 176,
+     "reasoning": 28
+    },
+    "raw": {
+     "input_tokens": 9817,
+     "input_tokens_details": {
+      "cache_write_tokens": 3958,
+      "cached_tokens": 5856
+     },
+     "output_tokens": 204,
+     "output_tokens_details": {
+      "reasoning_tokens": 28
+     },
+     "total_tokens": 10021
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f207acfa079f41b006ac9120d5df487d28b3e78db239946b9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

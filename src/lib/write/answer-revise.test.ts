@@ -122,7 +122,10 @@ describe("proposing new words for an answer", () => {
 
   it("refuses over the person's allowance, and says plainly when the drafter fails, in app words", async () => {
     const ceiling = await seed(["x"], { fail: new SpendCeilingError("openai", 20.5, 20, "person") });
-    expect(await ceiling.revise("Shorter.")).toEqual({ ok: false, code: "over_allowance", error: "You've reached this week's AI allowance, so the drafter didn't run.", message: "You've reached this week's AI allowance, so the drafter didn't run." });
+    const stopped = "The drafter didn't run: your AI allowance for this week is used up. It starts again on Monday.";
+    expect(await ceiling.revise("Shorter.")).toEqual({ ok: false, code: "over_allowance", error: stopped, message: stopped });
+    const pool = await seed(["x"], { fail: new SpendCeilingError("openai", 300.5, 300, "pool") });
+    expect(await pool.revise("Shorter.")).toMatchObject({ code: "over_allowance", message: "The drafter didn't run: the team's AI allowance for this week is used up. Settings › System shows the week's spend; the allowance is set by policy." });
     const broken = await seed(["x"], { fail: new Error("OpenAI said: 503 upstream {secret}") });
     expect(await broken.revise("Shorter.")).toEqual({ left: { label: "3.2", why: "The drafter didn't answer. Try again in a minute." } });
   });

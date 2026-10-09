@@ -11,6 +11,7 @@ import type { SmeReplyRead } from "./sme-check";
 import { plainText } from "@/lib/text/rich";
 import { teamZone, dayInZone, endOfDayOrNull } from "@/lib/time/zone";
 import { recordEvent } from "@/lib/domain/events";
+import { label } from "@/lib/rfp/labels";
 
 /**
  * WO-review item 3. AI-TASK-011 writes a body; a person approves the dispatch;
@@ -170,7 +171,7 @@ export function approveDispatch(db: Db, input: { sme_question_id: string; approv
   if (!input.approved_by?.trim()) return { ok: false, error: "Dispatch approval needs the person approving it." };
   const existing = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, input.sme_question_id)).get();
   if (!existing) return { ok: false, error: "No such question." };
-  if (existing.status !== "pending_dispatch_approval") return { ok: false, error: `This question is ${existing.status.replace(/_/g, " ")}, not waiting for approval.` };
+  if (existing.status !== "pending_dispatch_approval") return { ok: false, error: `This question is ${label(existing.status).toLowerCase()}, not waiting for approval.` };
   // Audit E-06: with nobody on file for the subject area, the approver names who to ask.
   const picked = !existing.sme_person_id && input.sme_person_id ? db.select().from(people).where(eq(people.person_id, input.sme_person_id)).get() : null;
   if (!existing.sme_person_id && !picked) return { ok: false, error: "Choose who to ask first." };

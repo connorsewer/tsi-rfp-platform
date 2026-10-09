@@ -2,7 +2,8 @@ import { revalidatePath } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { pressGate, press } from "@/lib/actions/cards";
-import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
+import type { ActionRefusal } from "@/lib/actions/refusal";
+import { refusal } from "@/lib/actions/refusals";
 import { principalFromRequest } from "@/lib/actions/server";
 import { gateway } from "@/lib/ai-gateway/index";
 import { askActsOn } from "@/lib/ask/flag";
@@ -31,10 +32,10 @@ const STATUS: Record<ActionRefusal["code"], number> = { invalid_input: 400, sign
  * before anything runs. Every refusal has the one shape and its status.
  */
 export async function POST(request: NextRequest) {
-  if (!askActsOn()) return NextResponse.json(refuse("not_allowed", "Ask can't act here."), { status: 404 });
-  if (!(request.headers.get("content-type") ?? "").toLowerCase().startsWith("application/json")) return NextResponse.json(refuse("invalid_input", "Send the press as JSON."), { status: 415 });
+  if (!askActsOn()) return NextResponse.json(refusal("ask_acts_route_off"), { status: 404 });
+  if (!(request.headers.get("content-type") ?? "").toLowerCase().startsWith("application/json")) return NextResponse.json(refusal("as_json", { what: "press" }), { status: 415 });
   const body = Press.safeParse(await request.json().catch(() => null));
-  if (!body.success) return NextResponse.json(refuse("invalid_input", "A press names its card and whether it was accepted or rejected."), { status: 400 });
+  if (!body.success) return NextResponse.json(refusal("request_shape", { says: "A press names its card and whether it was accepted or rejected." }), { status: 400 });
 
   const db = getDb();
   const who = await principalFromRequest(pressGate(db, body.data.card_id), "press");

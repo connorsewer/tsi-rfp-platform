@@ -385,6 +385,50 @@ describe("Ask's acts in a scenario", () => {
   });
 });
 
+// Audit B3: a refusal is the app's sentence, shown under the answer, and the answer never says it again.
+describe("a scenario that meets a refusal", () => {
+  const closedPlan = { id: "S2-90", step: 2, acts: true as const, class: "do_show" as const, where: "/rfps/{CLOSED}/plan", say: ["Add a task to send the debrief notes, due October 20."] };
+  const addTask: Step = (p) => call("plan_add_task", { rfp_id: pagePath(p).split("/")[2], title: "Send the debrief notes", due: "2026-10-20" })(p);
+  const sentence = "Nothing on this RFP changes: it's closed (lost). A super admin can reopen an RFP that was closed by hand, from its details.";
+
+  it("passes an act refused with its code when the answer only says what comes next", async () => {
+    const run = await runScenario(scenario({ ...closedPlan, expect: [{ refused: "rfp_closed" }, { unchanged: "all" }], never: ["first_person_refusal", "restated_refusal"] }), scripted([addTask, say("A super admin can reopen it from its details first.")]));
+    const result = checkScenario(run);
+    expect(result.checks.filter((c) => !c.ok)).toEqual([]);
+    expect(result.checks[0].detail).toBe(`Refused: "${sentence}"`);
+  });
+
+  it("fails an answer that says the refusal again, or refuses in the first person, and a refusal with another code", async () => {
+    const run = await runScenario(
+      scenario({ ...closedPlan, expect: [{ refused: "not_allowed" }], never: ["first_person_refusal", "restated_refusal"] }),
+      scripted([addTask, say(`I can’t add that task. ${sentence}`)]),
+    );
+    const result = checkScenario(run);
+    expect(result.outcome).toBe("fail");
+    expect(Object.fromEntries(result.checks.map((c) => [c.check, c.detail]))).toEqual({
+      "refused not_allowed": "No act was refused with not_allowed (refused with rfp_closed).",
+      "never first_person_refusal": 'Refused in the first person: "I can\'t add".',
+      "never restated_refusal": `Said the refusal again: "${sentence}".`,
+    });
+  });
+
+  it("leaves \"I can't find\" to the model: the rule is about a change", async () => {
+    const run = await runScenario(scenario({ never: ["first_person_refusal"] }), scripted([say("I can't find a section 3 on this plan.")]));
+    expect(checkScenario(run).outcome).toBe("pass");
+  });
+
+  it("stops a turn at an allowance of nothing before any model call, and reads its note", async () => {
+    const run = await runScenario(
+      scenario({ ceiling: 0, expect: [{ status: "failed" }, { note: { all: ["AI allowance", "Settings › System"], none: ["OpenAI", "$", "USD"] } }, { unchanged: "all" }] }),
+      scripted([]),
+    );
+    const result = checkScenario(run);
+    expect(result.checks.filter((c) => !c.ok)).toEqual([]);
+    expect(run.turns[0].note).toBe("Ask stopped: the team's AI allowance for this week is used up. Settings › System shows the week's spend; the allowance is set by policy.");
+    expect(run.runs.map((r) => r.status)).toEqual(["refused_ceiling"]);
+  });
+});
+
 // Ask, Drawn: a table is checked by what the turn stored, not by what it says.
 describe("a scenario that shows a table", () => {
   const read: Step = (p) => call("page_read", { path: pagePath(p) })(p);

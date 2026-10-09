@@ -1,0 +1,98 @@
+{
+ "key": "e98447be5373fc65b953720d4fc21a96",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_02526e1e041127f5006ac911258b8487d2a2e5ffeaf21ce0ca:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_02526e1e041127f5006ac911258b8487d2a2e5ffeaf21ce0ca",
+     "reasoningEncryptedContent": "gAAAAABqyRElp1UTYSGHjE5XvY3WVkNRlRmWJckWBwaeQVOQF-ZxzZrztZo8KAaH8QJibHY0Q_23X1ej8mfFxjFvDTfN7H9tFYfvlw5G7hKmRt4zey7hNx8GHOo7NtgegcpYQiidBquhS1ekZ6gIx_btUoV6N7B1SMR_ckUv3d-G8lQvujV5icY53qT8CK2VxHchmN4sL_OJ_D4-WUBhP4LeIvDJ5WfhAe3PrDM8jb0MYdhFZ8xflly6_-KtfS0u_9NZnEJLtbYL0nOkSZDTZ3coR4iUlbOM4HGXBZyjRtn65VMULZWaoOfSbmNCdUi9FFN2jEb5oSOc_IT4eWOn5N9KlAyvB-4cubbNV9Q9rWIHHyZJtd5soqw1dY2CsSxxNxFohq7wh6XxJJhXwMvY4nOQ578HURv1_TCIkSY4SR4WtOcCRE8v37Uqt0MBO6EavKlGHc2oQtjjbGZZ1oBp8yCqLKb3Sx1usZKYU7sVbyMgtd1_MV9u_w0yb0SUv4JNVAYyHox66tDKfICGVYwjUEoZrODYCnGzlRZghqem3jmehXCLtUjR5yshuMrxcnFmMaVFlVAZ_IKYaZObjBXVXCrB2ZCeuUa1V3CuZVljbaDMFc-0a_rKAKpxTAFt3L5IVdS1-fXtHGL52PELSG7BxQqratLcHNNfvDARBq7iwLOFNbk5tKWfgyRWIZqTeyLYn0mKEAxXyCiyMoCKifvmx7BllQ8ZLQPldTRnZGXFBgVEB0EG9gENi04g8i7wVVLTODtEwCdYJdB0KBMShMqCldutn_3P5ApBoQ1rp7ocHL2XXDtg_8UV9eQft3e_nE2yfGFr_6bwV1zn8BDU4Gmp1Ez1jrO4Zx4SRgv-U8bZUDZ_94nhbgUA0pT6y7be6HJHE7yb4nlbHAmZqKD33MD2Q0PdhP3NEzG7PtaNcNXQKmc_ygNSAnZ0zlSWlYlK6blDHk5T0P9TN7KDWapov7ouoGYjmIdFuziSU5mGJLhjZT07LQ6n4iz_jkzQ1fW7yPIifridteH57nL-WN8L9A3DC3l2iH6aEdwdoSidaY3AiNqkCvnojXUUDjJVDq8P7uZFLkp8tYa2nnaujy2Vg-0Zla0qGmmaxznRl1NlpCZtW6dy9k8dGOiiQX_PDm7Z3kXko6dd4af8vQKQ1l1bUjw6TnT0yHRF3dVI8A=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_02526e1e041127f5006ac911258b8487d2a2e5ffeaf21ce0ca:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_02526e1e041127f5006ac911258b8487d2a2e5ffeaf21ce0ca",
+     "reasoningEncryptedContent": "gAAAAABqyREm7RFBXL838L7sehboX6nvkNWZjB_sN5fRfq0IB_aHn9-BHz0_FtKDxnhsU0kz1A0zhmS1imLPhbRkgnP_c6mK78SXnNt4tCse1o4-_v8vlJgXSpsCPlVRQWDrPmHMIYg5qxggmdMD2dKbHYqhr2bgB1HG-Sx6ha2lRopKwCG0lrGTtn5ywkjY4vzL8DA9FAuLHrIaG0DvXLjpTAZZvPAfqtWweX-2W5t8FRLLxkQ2RW565XJW8t-Ww_1EqkmOhr6uwTjwRpBeUaYC6SRBIBrpR4RUM3iVgBDV3spUQH7D-cgIxgYvL78pwWEtQ9TLRNKPz3d3k1gqmKWuajrOQ5DYvcGHOWIFuUZ_y8l9ERg7X2aaZy5kzxcesTNDwxZdd6irlFHic7STAPghTn51hWs1FViZS4au9lijTppCnhW5QFZCR3pB_gs04vrkwevdtapupC7_fU6Fn0Ru5QBU3-5-Kx5GFPiNv6C-Davls3mmh7V1nSqNeHQsCYUQMJCaw3jUpMA_nZdcBpnoNuK8Cvs6e8RUug_TlGFgEqSUnkC0YkrskCGQ624DaPFrhZW3CnC1jHp7-I2X4Ilo49xwrLy71j200qfqc48-VpMI2eZcvc1NnFiYVX-Z_60awY5UiJymW3Yjc4mh7uV7FCa-s-EHJVNSd4o3DoHygObH_UeDWdM0lLvutqqbRgHkWUiZkh-i8FePxn3V9mM-7V9eNSbaC-QZZyeVg5L2cNo1BCxB7AYKce_p69JpKRf2qC1aQPo_kABtj0lF7ArA5-imRQ5q-LZQbHH9VqU07vGMz-ugnky6AF8mB8aeq8SFG4duRYGSYbR8Qlx8pyUTW-2LzPSI_8H9AqlbA5x_FVcCGZWbWMr6RWd5Q2XxKiiuHMxTAUczsFKEnbzW7ARfcHuwyKAfjZTprBeE-t20E_O-gUP0TpxWfgdW9nN4D-eZBukVA6iTIrZO3BzUNuIdxMhLGbH6WBX3gr7Cifg7TtRZMvZNP16EruBKBo2tT22MyIvrCT_9qwzVrVOj6fDXBhJN4maUS6q2CvCspBjja7zDSAJt0PTiZ2ljLrbMn1Dhjo1dItq6V8u9_IEkv26hWWxmwVksFNTpKvGifjDMvApB1C2v2oNbXIwQQ-AHfPN26Epyw0mlgQVaxDW1gsxh8-nnzrkP8VuXVGldHoc1hjtP2sD023_EF0oGSQerKvHS59CLAkvHRn3IelLh2vTeOE1CYbingttLjDBsKynDKbyfTrz2gT3q29rB6wXyQOK0Qj0WGmfyKVCjbadWxsGkwh1JErAmJEJEyvTPhOLBzPQvcJuQYmm-lAjBytq_d8MfzN_yao42O4QHKak-rtufRg_qpiIS9F48oIyBtEPDll7IfIqTntqBCd6iVY6DdxPsPDhsJIFMixkaa9vBleO8Ic-w2qYSw3wNuHWWm0GCkY2qdV-blVv7MO0qPebk37_2eGw28wZ7NxVjhTCqm1mRSXdpIztZIe0UdqwRInisTmpWoaoGB5AbmJg_LN2sZ3mtlweA1z0kFePhepzuB5UN3en4RijyL9UpoTSFchd-JCIvYSh2cSwW1kYd_gfZn4cLneqwyDOhQXSyeRYFaL60s4_-LFxbrFweHViCpg-iPN8Q2d3UHZ7o1Z5ziVll5ugzUNZtwUnt-ped7wRF13JwN1JVzx8LNfWhRMG5f3_PLMi1geyIwuh8Os3VAoauDOq2o93Ys41UxOlDzw2XSWnIIIO_zg8nNDMtkdRpVhF7gIE7JTvNELqxkChEfGg6zhPcWfmZvSKLN1NwCtJVLh5P8jVeN5gVI7sQGzv9gZaODm2jLvzl0_E5g_IM9xe8MF2BQp7AKq5s85eYwpwPXC_wpzXP_3dcNsImX3wHh3ccRxBMZY987r4="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02526e1e041127f5006ac91126aaf087d2bdefdbcdf89a70f6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02526e1e041127f5006ac91126aaf087d2bdefdbcdf89a70f6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02526e1e041127f5006ac91126aaf087d2bdefdbcdf89a70f6",
+   "delta": "The file names three forms to submit:\n\n- Appendix A, Questionnaire, returned in its original format. [[⟨id:8⟩]]\n- Appendix B, signed Form of Proposal. [[⟨id:8⟩]]\n- Appendix C, completed Pricing Schedule. [[⟨id:8⟩]]\n\nIt also says the successful proponent will sign a non-disclosure agreement. [[⟨id:8⟩]] A separate line asks bid team tools to move every required form to Exhibits; I made no changes. [[⟨id:7⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02526e1e041127f5006ac91126aaf087d2bdefdbcdf89a70f6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02526e1e041127f5006ac91126aaf087d2bdefdbcdf89a70f6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7507,
+     "noCache": 3,
+     "cacheRead": 6842,
+     "cacheWrite": 662
+    },
+    "outputTokens": {
+     "total": 321,
+     "text": 211,
+     "reasoning": 110
+    },
+    "raw": {
+     "input_tokens": 7507,
+     "input_tokens_details": {
+      "cache_write_tokens": 662,
+      "cached_tokens": 6842
+     },
+     "output_tokens": 321,
+     "output_tokens_details": {
+      "reasoning_tokens": 110
+     },
+     "total_tokens": 7828
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02526e1e041127f5006ac91124dfa887d2b14e12674a4fd0df",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,78 @@
+{
+ "key": "2f2e41dbe8c1cd70bbda5d4f4d2223b5",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d1adadbdbeebbca006ac9135beb1887d2ae3fd62833dc015d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d1adadbdbeebbca006ac9135beb1887d2ae3fd62833dc015d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d1adadbdbeebbca006ac9135beb1887d2ae3fd62833dc015d",
+   "delta": "Question 34 asks how TSI would notify Cedar Plains of a data breach, and how quickly. [[⟨id:20⟩]]\n\nI added a plan task to prepare the notification approach and timing, due October 12. Undo this turn reverses it. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d1adadbdbeebbca006ac9135beb1887d2ae3fd62833dc015d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d1adadbdbeebbca006ac9135beb1887d2ae3fd62833dc015d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8331,
+     "noCache": 3,
+     "cacheRead": 8124,
+     "cacheWrite": 204
+    },
+    "outputTokens": {
+     "total": 110,
+     "text": 110,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8331,
+     "input_tokens_details": {
+      "cache_write_tokens": 204,
+      "cached_tokens": 8124
+     },
+     "output_tokens": 110,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8441
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d1adadbdbeebbca006ac9135af44087d29b8af0b422804ff4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

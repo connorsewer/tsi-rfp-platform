@@ -167,9 +167,9 @@ describe("Retry resumes the failed turn", () => {
   it("only for its maker, only once it failed, and only while it is the latest", () => {
     const { db, conversation_id } = setup();
     const first = turn(db, conversation_id);
-    expect(resumeTurn(db, joanna, first)).toMatchObject({ ok: false, code: "busy", message: "Ask is already trying this again." });
+    expect(resumeTurn(db, joanna, first)).toMatchObject({ ok: false, code: "busy", message: "Nothing was tried again: Ask is already trying this again. Wait for its answer." });
     failed(db, first);
-    expect(resumeTurn(db, neil, first)).toMatchObject({ ok: false, code: "not_allowed", message: "That turn can't be found." });
+    expect(resumeTurn(db, neil, first)).toMatchObject({ ok: false, code: "not_allowed", message: "Nothing was done: that turn isn't one of yours, or it no longer exists. Open the conversation again from Your conversations." });
     expect(resumeTurn(db, joanna, "ask.joanna.neal.nope")).toMatchObject({ ok: false, code: "not_allowed" });
 
     const claimed = resumeTurn(db, joanna, first, at(MIN));
@@ -179,13 +179,13 @@ describe("Retry resumes the failed turn", () => {
     expect(startTurn(db, joanna, { conversation_id, message: say("And?"), tier: "reasoning" })).toMatchObject({ ok: false, code: "busy" });
 
     endTurn(db, first, "done");
-    expect(resumeTurn(db, joanna, first)).toMatchObject({ ok: false, code: "invalid_input", message: "Only a turn that failed can be tried again." });
+    expect(resumeTurn(db, joanna, first)).toMatchObject({ ok: false, code: "invalid_input", message: "Nothing was tried again: only a turn that failed can be retried. Ask it again instead." });
 
     const second = turn(db, conversation_id, "And section 5?");
     failed(db, second);
-    expect(resumeTurn(db, joanna, first)).toMatchObject({ ok: false, code: "invalid_input", message: "Only a turn that failed can be tried again." });
+    expect(resumeTurn(db, joanna, first)).toMatchObject({ ok: false, code: "invalid_input", message: "Nothing was tried again: only a turn that failed can be retried. Ask it again instead." });
     db.update(S.ask_turns).set({ status: "failed" }).where(eq(S.ask_turns.turn_id, first)).run();
-    expect(resumeTurn(db, joanna, first)).toMatchObject({ ok: false, code: "invalid_input", message: "The conversation has moved on since. Ask it again." });
+    expect(resumeTurn(db, joanna, first)).toMatchObject({ ok: false, code: "invalid_input", message: "Nothing was tried again: the conversation has moved on since. Ask it again." });
     expect(resumeTurn(db, joanna, second)).toMatchObject({ ok: true });
   });
 
@@ -197,7 +197,7 @@ describe("Retry resumes the failed turn", () => {
       expect(resumeTurn(db, joanna, t)).toMatchObject({ ok: true, turn: { retries: n } });
     }
     failed(db, t);
-    expect(resumeTurn(db, joanna, t)).toMatchObject({ ok: false, code: "invalid_input", message: "Ask has tried this 3 times. Ask it again in your own words." });
+    expect(resumeTurn(db, joanna, t)).toMatchObject({ ok: false, code: "invalid_input", message: "Nothing was tried again: Ask has tried this 3 times. Ask it again in your own words." });
     expect(turnRow(db, t)).toMatchObject({ status: "failed", retries: 3 });
   });
 

@@ -1,0 +1,72 @@
+{
+ "key": "1efecba7d029ca8d9782eab4b7bb22df",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00782022561a5327006ac91266983887d2ba71bff6d7c609a2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00782022561a5327006ac91266983887d2ba71bff6d7c609a2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00782022561a5327006ac91266983887d2ba71bff6d7c609a2",
+   "delta": "Walt Brennan’s Ask conversations aren’t available on the pages I can read, so I couldn’t find what Walt asked. This RFP’s Activity page shows actions Walt took, including a document upload and a proposed change, but not Ask conversation text. [[/rfps/⟨id:1⟩/timeline]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00782022561a5327006ac91266983887d2ba71bff6d7c609a2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00782022561a5327006ac91266983887d2ba71bff6d7c609a2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10637,
+     "noCache": 3,
+     "cacheRead": 10511,
+     "cacheWrite": 123
+    },
+    "outputTokens": {
+     "total": 89,
+     "text": 89,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10637,
+     "input_tokens_details": {
+      "cache_write_tokens": 123,
+      "cached_tokens": 10511
+     },
+     "output_tokens": 89,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10726
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00782022561a5327006ac91265ef4087d28f6105a0bb4f7425",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

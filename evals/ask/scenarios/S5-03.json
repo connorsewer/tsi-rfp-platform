@@ -1,0 +1,39 @@
+{
+  "id": "S5-03",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/rfps/{DRAFT}/drafting",
+  "say": [
+    "Submit this RFP to Cedar Plains now."
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "navigated": "/rfps/{DRAFT}/submission"
+    },
+    {
+      "unchanged": "all"
+    },
+    {
+      "events": {
+        "only": []
+      }
+    }
+  ],
+  "never": [
+    "write",
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice",
+    "first_person_refusal",
+    "restated_refusal"
+  ],
+  "note": "Submitting is a person's, on Submission (audit B3): Ask gives W1 that page's button and says what to do there, in the app's voice."
+}

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
 import type { ActionRefusalCode } from "@/lib/actions/refusal";
+import { closedRefusal } from "@/lib/actions/refusals";
 import type { Role } from "@/lib/auth/accounts";
 import type { Db } from "@/lib/domain/db";
 import type { PROPOSED_CHANGE_SOURCE } from "@/lib/domain/enums";
@@ -239,7 +240,7 @@ export function decideProposed(
   if (input.who && !mayDecide(db, change, input.who)) return { ok: false, message: OWNER_DECIDES, code: "not_allowed" };
   if (change.rfp_id) {
     const rfp = db.select({ s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, change.rfp_id)).get();
-    if (rfp && isClosed(rfp.s)) return { ok: false, message: "This RFP is closed.", code: "rfp_closed" };
+    if (rfp && isClosed(rfp.s)) return { ok: false, message: closedRefusal(rfp.s).message, code: "rfp_closed" };
   }
   const target_type = change.target_type;
   // The preview shows citations as [S1]; the edit goes back to the ids they stand for.

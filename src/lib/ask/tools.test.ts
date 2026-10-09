@@ -91,7 +91,9 @@ describe("Ask's tools", () => {
     // A browser reads `/\` as `//`: another site, though the path starts with one slash.
     for (const path of ["//example.net", "/\\example.net", "/\\example.net/rfps"]) expect(await run(tools.page_open, { path })).toMatchObject({ ok: false, error: "Only pages in this app can be opened." });
     expect(await run(tools.page_open, { path: "/nowhere/at/all" })).toMatchObject({ ok: false, error: "There's no page at /nowhere/at/all." });
-    expect(await run(tools.page_open, { path: `/rfps/${rfp.rfp_id}/plan`, highlight: "owners" })).toEqual({ ok: true, opened: `/rfps/${rfp.rfp_id}/plan`, highlight: "owners" });
+    expect(await run(tools.page_open, { path: `/rfps/${rfp.rfp_id}/plan`, highlight: "owners" })).toEqual({ ok: true, path: `/rfps/${rfp.rfp_id}/plan`, page: "Plan & assign", highlight: "owners" });
+    // A fixed segment wins, as Next routes it: the title is the page's own.
+    expect(await run(tools.page_open, { path: "/today?view=waiting" })).toMatchObject({ ok: true, path: "/today?view=waiting", page: expect.any(String) });
   });
 
   it("say how to fix a read of a page that isn't there", async () => {

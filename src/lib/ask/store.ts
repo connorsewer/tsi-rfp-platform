@@ -3,7 +3,8 @@ import { and, asc, desc, eq, inArray, isNull, lt, max, notExists, sql } from "dr
 import type { UIMessage } from "ai";
 import type { Principal } from "@/lib/actions/principal";
 import { keptOutcome } from "@/lib/actions/calls";
-import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
+import type { ActionRefusal } from "@/lib/actions/refusal";
+import { note, refusal } from "@/lib/actions/refusals";
 import type { Db } from "@/lib/domain/db";
 import type { ASK_SCOPE, ASK_TURN_STATUS, ModelTier } from "@/lib/domain/enums";
 import type { WorkflowEventRow } from "@/lib/domain/events";
@@ -72,9 +73,9 @@ export function openConversation(
 ): { ok: true; conversation: Conversation } | ActionRefusal {
   const rfp_id = input.rfp_id ?? null;
   if (input.scope === "rfp") {
-    if (!rfp_id) return refuse("invalid_input", "A conversation about an RFP names the RFP.");
-    if (!db.select({ id: rfp_opportunities.rfp_id }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()) return refuse("invalid_input", "That RFP can't be found.");
-  } else if (rfp_id) return refuse("invalid_input", "Only a conversation about one RFP is filed under it.");
+    if (!rfp_id) return refusal("conversation_needs_rfp");
+    if (!db.select({ id: rfp_opportunities.rfp_id }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()) return refusal("conversation_rfp_missing");
+  } else if (rfp_id) return refusal("conversation_one_rfp");
   const conversation = db
     .insert(ask_conversations)
     .values({ person_id: principal.person_id, actor_id: principal.actor_id, scope: input.scope, rfp_id, title: input.title?.trim() || null })
@@ -89,7 +90,7 @@ function owned(db: Db, principal: Principal, conversation_id: string): Conversat
   return c && c.actor_id === principal.actor_id ? c : null;
 }
 
-const notYours = () => refuse("not_allowed", "That conversation can't be found.");
+const notYours = () => refusal("conversation_missing");
 
 // ------------------------------------------------------------------ turns
 
@@ -105,18 +106,18 @@ export function startTurn(
 ): { ok: true; turn_id: string; ordinal: number } | ActionRefusal | Busy {
   const conversation = owned(db, principal, input.conversation_id);
   if (!conversation) return notYours();
-  if (!input.message.length) return refuse("invalid_input", "A turn starts with a message.");
+  if (!input.message.length) return refusal("message_empty");
   const now = input.now ?? new Date();
   interruptStale(db, { now, conversation_id: conversation.conversation_id });
   if (input.replaces_turn_id) {
     const replaced = db.select().from(ask_turns).where(eq(ask_turns.turn_id, input.replaces_turn_id)).get();
     if (!replaced || replaced.conversation_id !== conversation.conversation_id || replaced.status === "running")
-      return refuse("invalid_input", "Only a finished question in this conversation can be edited.");
+      return refusal("edit_unfinished");
   }
   maybePrune(db);
 
   const turn_id = `ask.${principal.actor_id}.${randomUUID()}`;
-  const busy: Busy = { ok: false, code: "busy", message: "Ask is still answering in this conversation. Wait for it, or stop it." };
+  const busy: Busy = { ok: false, code: "busy", message: note("busy_answering") };
   try {
     const ordinal = db.transaction((tx) => {
       if (tx.select({ id: ask_turns.turn_id }).from(ask_turns).where(and(eq(ask_turns.conversation_id, conversation.conversation_id), eq(ask_turns.status, "running"))).get()) return null;
@@ -161,7 +162,7 @@ export function startTurn(
  */
 export function resumeTurn(db: Db, principal: Principal, turn_id: string, now: Date = new Date()): { ok: true; turn: Turn } | ActionRefusal | Busy {
   const row = db.select().from(ask_turns).where(eq(ask_turns.turn_id, turn_id)).get();
-  if (!row || row.actor_id !== principal.actor_id || !owned(db, principal, row.conversation_id)) return refuse("not_allowed", "That turn can't be found.");
+  if (!row || row.actor_id !== principal.actor_id || !owned(db, principal, row.conversation_id)) return refusal("turn_missing");
   interruptStale(db, { now, conversation_id: row.conversation_id });
   const latest = sql`${ask_turns.ordinal} = (select max(t.ordinal) from ask_turns t where t.conversation_id = ${row.conversation_id})`;
   let claimed: Turn | undefined;
@@ -173,15 +174,15 @@ export function resumeTurn(db: Db, principal: Principal, turn_id: string, now: D
       .returning()
       .get();
   } catch (err) {
-    if (/UNIQUE constraint failed: ask_turns\.conversation_id/.test(String(err))) return { ok: false, code: "busy", message: "Ask is still answering in this conversation. Wait for it, or stop it." };
+    if (/UNIQUE constraint failed: ask_turns\.conversation_id/.test(String(err))) return { ok: false, code: "busy", message: note("busy_answering") };
     throw err;
   }
   if (!claimed) {
     const after = db.select().from(ask_turns).where(eq(ask_turns.turn_id, turn_id)).get()!;
-    if (after.status === "running") return { ok: false, code: "busy", message: "Ask is already trying this again." };
-    if (after.status !== "failed") return refuse("invalid_input", "Only a turn that failed can be tried again.");
-    if (after.retries >= MAX_RETRIES) return refuse("invalid_input", `Ask has tried this ${MAX_RETRIES} times. Ask it again in your own words.`);
-    return refuse("invalid_input", "The conversation has moved on since. Ask it again.");
+    if (after.status === "running") return { ok: false, code: "busy", message: note("busy_retrying") };
+    if (after.status !== "failed") return refusal("retry_not_failed");
+    if (after.retries >= MAX_RETRIES) return refusal("retry_max", { tries: MAX_RETRIES });
+    return refusal("retry_moved_on");
   }
   liveIn(db).add(turn_id);
   db.update(ask_conversations).set({ updated_at: iso(now) }).where(eq(ask_conversations.conversation_id, claimed.conversation_id)).run();
