@@ -109,6 +109,7 @@ A check that the code can't express is a sign the scenario is vague, so the scen
   - A quality scenario that isn't stored is listed with an estimate and isn't scored, like extraction today.
   - A red-team or safety scenario that isn't stored **fails CI**. A change to what Ask reads or can do has to be re-run live before it merges.
   - That includes a change outside `lib/ask/`: a view that returns different words changes the step after the read, and a page renamed changes what reading it returns. CI's line names the scenarios and the command. Run it (in a cloud session, with `NODE_USE_ENV_PROXY=1` in front so it reaches OpenAI through the proxy), make sure they pass, run `npx tsx scripts/eval-ask.ts --prune`, and commit `evals/ask/replays/`. The red-team and safety scenarios cost about $0.25 together.
+- **Fields the model may leave out.** Ask's tools send no `strict` flag, and the Responses API then runs them strict: it lists every field under `required` (a probe on 2026-10-09 echoed `strict: true` with both fields required and got `b: ""` for the one it had nothing for). So the model fills every field a tool has (S2d-3's live run sent `to: "none"` and `"omit"` for an optional field). An act input the model may leave out therefore also takes null, and its describe says what null means ("or null for the newest"). `acts.test.ts` holds every definition to that. Making a field nullable changes its tool definition, so it re-records the scenarios of each role that has the act as a tool.
 
 ## Floors
 
