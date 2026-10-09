@@ -476,7 +476,7 @@ export function BuyerQaView({
             <SuggestLine rfpId={rfpId} state={suggestions} suggest={acts.suggest} />
           </>
         ) : (
-          <WhoCan>Only writers ask the buyer questions and record the answers.</WhoCan>
+          <WhoCan action="app/rfps/[rfp_id]/qa/actions.ts askBuyerAction" act="ask the buyer questions and record the answers" />
         )}
       </section>
 

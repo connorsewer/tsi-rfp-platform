@@ -124,7 +124,7 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
           ) : (
             // Flow review Phase 2: the outcome is recorded here, where the post-mortem starts, once a receipt exists.
             receipt && !canEdit ? (
-              <WhoCan>Only writers record outcomes.</WhoCan>
+              <WhoCan action="app/rfps/[rfp_id]/submission/actions.ts submitOutcome" act="record outcomes" />
             ) : receipt ? (
               <OutcomeForm
                 key={readKey}
@@ -187,7 +187,7 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
             </div>
           ))}
           {outcome && !canEdit ? (
-            !debrief && <WhoCan>Only writers record the debrief.</WhoCan>
+            !debrief && <WhoCan action="app/rfps/[rfp_id]/submission/debrief/actions.ts submitDebrief" act="record the debrief" />
           ) : outcome ? (
             <details key={readKey} open={!debrief || !!notes?.debrief} className="group/later">
               <summary className={cn(OPENER, "group-open/later:mb-3")}>

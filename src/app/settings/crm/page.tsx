@@ -61,7 +61,7 @@ export default async function CrmSettingsPage() {
             }
           >
             <div className="grid max-w-2xl gap-3">
-              {canImport ? <CrmSyncForm started={started} /> : <WhoCan>Only writers sync with the CRM.</WhoCan>}
+              {canImport ? <CrmSyncForm started={started} /> : <WhoCan action="app/settings/crm/actions.ts runCrmSync" act="sync with the CRM" />}
               {auto && (
                 auto.ok ? (
                   <p className="text-meta text-pretty text-muted-foreground">
@@ -99,7 +99,7 @@ export default async function CrmSettingsPage() {
         <SettingsGroup id="import" title="Import from the CRM" description="Export the RFP module from the CRM as Excel and choose it here. You see what it would do before anything is written.">
           {/* Audit U3-39: the form, then what it does, in the group's one content column like every other group. */}
           <div className="grid max-w-2xl gap-5">
-            {canImport ? <CrmImportForm /> : <WhoCan>Only writers import from the CRM.</WhoCan>}
+            {canImport ? <CrmImportForm /> : <WhoCan action="app/settings/crm/actions.ts runCrmImport" act="import from the CRM" />}
             <dl className="grid content-start gap-x-4 text-table grid-cols-[auto_minmax(0,1fr)]">
               {WHAT_IT_DOES.map(([what, happens]) => (
                 <div key={what} className="contents">

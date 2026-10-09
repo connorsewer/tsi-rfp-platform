@@ -75,7 +75,7 @@ export function ListActs({
   if (!canWrite)
     return (
       <div className="flex flex-col gap-1">
-        <WhoCan className="text-meta">Only writers draft, edit and approve answers.</WhoCan>
+        <WhoCan className="text-meta" action="app/rfps/[rfp_id]/drafting/actions.ts draftOneAnswer" act="draft, edit and approve answers" />
         <p className="text-pretty text-meta text-tertiary">{status}</p>
       </div>
     );

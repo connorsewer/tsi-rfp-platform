@@ -32,7 +32,7 @@ export default async function SuggestedOwnersPage() {
       />
       {s.groups.length ? (
         <>
-          {canWrite ? <OwnerSuggestionList groups={s.groups} accept={acceptSuggestedOwners} load={suggestedEntriesFor} /> : <WhoCan>Only writers assign owners.</WhoCan>}
+          {canWrite ? <OwnerSuggestionList groups={s.groups} accept={acceptSuggestedOwners} load={suggestedEntriesFor} /> : <WhoCan action="app/content/actions.ts acceptSuggestedOwners" act="assign owners" />}
           <p className="text-meta text-tertiary">Each match comes from the entry&rsquo;s subject area or its first topic on the expert map, so check a group before you assign it. The owner rechecks each entry and gets its review links. Assigning goes on each entry&rsquo;s record under your name.</p>
         </>
       ) : (

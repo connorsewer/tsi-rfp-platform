@@ -490,7 +490,7 @@ export function SmeQuestions({
                       )}
                     </>
                   ) : open.status === "pending_dispatch_approval" && !canWrite ? (
-                    <WhoCan>Waiting for a writer to approve sending it.</WhoCan>
+                    <WhoCan action="app/rfps/[rfp_id]/review/actions.ts approveQuestionDispatch" lead="Waiting for approval to send." act="approve sending it" />
                   ) : open.status === "pending_dispatch_approval" ? (
                     <ApproveDispatch key={open.id} rfpId={rfpId} row={open} actorName={actor} approve={approve} focusRef={approveRef} onLink={setMade} />
                   ) : (
@@ -513,7 +513,7 @@ export function SmeQuestions({
                         )}
                       </>
                     ) : !canWrite ? (
-                      <WhoCan>No answer yet. Only writers record one.</WhoCan>
+                      <WhoCan action="app/rfps/[rfp_id]/review/actions.ts recordQuestionAnswer" lead="No answer yet." act="record one" />
                     ) : (
                       <RecordAnswer key={open.id} rfpId={rfpId} row={open} actorName={actor} record={record} focusRef={answerRef} />
                     )}

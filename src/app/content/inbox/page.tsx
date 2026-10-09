@@ -52,7 +52,7 @@ export default async function LibraryInboxPage() {
         }
       />
       {waiting && !canWrite ? (
-        <WhoCan>Only writers add these answers to the library, update entries with them or dismiss them.</WhoCan>
+        <WhoCan action="app/content/actions.ts decideInboxCandidate" act="add these answers to the library, update entries with them or dismiss them" />
       ) : waiting ? (
         <>
           <FactEdits groups={facts} decide={decideFactEditsAction} />

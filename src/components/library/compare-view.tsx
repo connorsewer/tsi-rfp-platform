@@ -71,7 +71,7 @@ export function CompareView({ c, resolve }: { c: Comparison; resolve: Resolve })
           </p>
         </div>
       )}
-      {!c.retired && !canWrite && <WhoCan>Only writers keep one, keep both or merge them.</WhoCan>}
+      {!c.retired && !canWrite && <WhoCan action="app/content/[id]/actions.ts resolvePairAction" act="keep one, keep both or merge them" />}
       {merging && (
         <section aria-labelledby="merge-h" className="flex flex-col gap-2 rounded-md border border-border bg-surface p-4">
           <h2 id="merge-h" className="text-table font-semibold">

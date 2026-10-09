@@ -485,7 +485,7 @@ function Detail({
             {edit ? (
               <GateForm rfpId={rfpId} gateId={g.gate_id} current={g.disposition} suggested={g.classification} actorId={actorId} record={record} keys />
             ) : (
-              <WhoCan>Only writers decide gates.</WhoCan>
+              <WhoCan action="app/rfps/[rfp_id]/requirements/actions.ts recordGateDisposition" act="decide gates" />
             )}
           </div>
         )}

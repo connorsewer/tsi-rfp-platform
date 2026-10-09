@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { whoCanLine } from "@/lib/shell/who-can-words";
 import { useOptionalShellState } from "./shell-state";
 
 /**
@@ -13,9 +14,10 @@ export function useCanWrite(): boolean {
 }
 
 /**
- * The one line that stands where a viewer's hidden control would be: who can take the act, in a
- * plain sentence ("Only writers record outcomes."). Neutral and quiet; never a disabled button.
+ * The one line that stands where a viewer's hidden control would be: who can take the act, read
+ * from the act's gate ("Only writers and super admins can record outcomes."), after an optional
+ * line of state ("No answer yet."). Neutral and quiet; never a disabled button.
  */
-export function WhoCan({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <p className={cn("text-table text-pretty text-muted-foreground", className)}>{children}</p>;
+export function WhoCan({ action, act, lead, className }: { action: string; act: string; lead?: string; className?: string }) {
+  return <p className={cn("text-table text-pretty text-muted-foreground", className)}>{lead ? `${lead} ${whoCanLine(action, act)}` : whoCanLine(action, act)}</p>;
 }

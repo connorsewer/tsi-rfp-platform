@@ -109,7 +109,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
               </p>
             )}
             {!canEdit ? (
-              <WhoCan>Only writers confirm the Triage checks.</WhoCan>
+              <WhoCan action="app/rfps/[rfp_id]/package/actions.ts confirmChecks" act="confirm the Triage checks" />
             ) : items.length === 0 ? (
               // A5-14, design C1: nothing to check until the files are in; a line, never a disabled button.
               <p className="text-table text-muted-foreground">Add the RFP&rsquo;s files first, then confirm the Triage checks here.</p>

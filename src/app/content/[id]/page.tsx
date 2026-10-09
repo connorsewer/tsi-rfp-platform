@@ -151,7 +151,7 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
               wordHref={`/content/${item.content_item_id}/word`}
               actions={
                 !canWrite ? (
-                  <WhoCan>Only writers edit, send for review or decide trust.</WhoCan>
+                  <WhoCan action="app/content/[id]/actions.ts saveContentEdit" act="edit, send for review or decide trust" />
                 ) : (
                 <>
                   <SendEntryForReview version={item.version} people={detail.people} create={createItemReviewLink.bind(null, item.content_item_id)} />

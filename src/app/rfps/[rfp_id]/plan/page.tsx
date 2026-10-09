@@ -241,7 +241,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                   firstDrafts={<FirstDraftsNote db={db} rfpId={rfp_id} />}
                 />
               ) : (
-                <WhoCan>Only writers confirm the tier and plan.</WhoCan>
+                <WhoCan action="app/rfps/[rfp_id]/plan/actions.ts submitTierAndPlan" act="confirm the tier and plan" />
               )}
             </>
           ) : (

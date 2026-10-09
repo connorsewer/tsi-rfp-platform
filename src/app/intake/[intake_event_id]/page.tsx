@@ -302,7 +302,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
             ) : canWrite ? (
               <IntakeDecisionForm item={item} rfps={rfps} people={routeTo} actorName={who(signed.actorId)} nextHref={nextHref} canAddPeople={canAddPeople} />
             ) : (
-              <WhoCan>Only writers decide what happens to an intake item.</WhoCan>
+              <WhoCan action="app/intake/actions.ts review" act="decide what happens to an intake item" />
             )}
           </section>
 

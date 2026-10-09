@@ -177,7 +177,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
                 record={recordReview}
               />
             ) : (
-              <WhoCan>Only writers record a trust decision.</WhoCan>
+              <WhoCan action="app/content/review/actions.ts recordReview" act="record a trust decision" />
             )}
           </div>
         )}

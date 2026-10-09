@@ -126,7 +126,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
             variant="panel"
             title="No decision package yet"
             body="The package reads the extraction: gates, attractiveness, feasibility, risk and the tier. Generate it once extraction has run. Passing on the bid doesn't need one."
-            action={canWrite ? generate : <WhoCan>Only writers generate the package.</WhoCan>}
+            action={canWrite ? generate : <WhoCan action="app/rfps/[rfp_id]/decision/actions.ts runDecisionPackage" act="generate the package" />}
           />
         )}
         {canPass && (
@@ -292,7 +292,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
               submit={submitBidDecision}
             />
           ) : (
-            <WhoCan>Only writers record the pursue decision.</WhoCan>
+            <WhoCan action="app/rfps/[rfp_id]/decision/actions.ts submitBidDecision" act="record the pursue decision" />
           )}
         </section>
       )}
@@ -336,7 +336,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
               {planDrafted ? "Confirm tier and plan" : "Open Plan & assign"}
             </Link>
           ) : (
-            <WhoCan>Only writers confirm the tier and plan.</WhoCan>
+            <WhoCan action="app/rfps/[rfp_id]/plan/actions.ts submitTierAndPlan" act="confirm the tier and plan" />
           )}
         </section>
       )}
