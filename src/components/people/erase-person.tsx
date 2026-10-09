@@ -37,7 +37,7 @@ export function ErasePerson({ personId, name, act, open, onOpenChange, onErased 
         <AlertDialogHeader>
           <AlertDialogTitle>Erase {name}?</AlertDialogTitle>
           <AlertDialogDescription>
-            Their name, email and phone leave the app, they can&apos;t sign in, and any agent key acting for them stops. What they did stays on the record as Former colleague; nothing on the record names them. Answers and library text they wrote stay, and backups made before today hold the old rows for up to ten weeks. It can&apos;t be undone.
+            Their name, email and phone leave the app, they can&apos;t sign in, and any agent key acting for them stops. Their resume and bio leave the library. What they did stays on the record as Former colleague; nothing on the record names them. Answers and library text they wrote stay, and backups made before today hold the old rows for up to ten weeks. It can&apos;t be undone.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <form
