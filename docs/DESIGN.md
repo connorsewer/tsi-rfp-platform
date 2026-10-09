@@ -294,6 +294,8 @@ Radii stay small because the product is rectangular data: `xs` 3 px for chips an
 
 ## Components
 
+Borrowed components (shadcn, AI Elements) are copied in with their licence header and made ours before they ship: the type scale, no `font-medium`, `focus-visible:focus-ring`, Base UI in place of Radix.
+
 ### Governance chip (one component, every page)
 
 Hue, icon shape and words each carry the verdict alone, so the chip reads in grayscale and for color-blind users. Render: `docs/ui/decisions/governance.png`.
@@ -331,7 +333,7 @@ Every act on the always-human list (AGENTS.md rule 12) uses one pattern: a side 
 Ask is the app talking, so it wears the app's shape and words; it is never a chat window beside them.
 
 - **Type.** Ask's own prose is Geist 14/20 at a 68ch measure. Words it quotes from the buyer or from an answer take the reading face. The empty-state headline is Geist at title size; Literata marks buyer words only.
-- **Working line.** One line in verbs ("Reading the checklist", "Searched the library twice"), a quiet dot, the cost so far; it folds to "Worked for 6s · read 2 pages · $0.01" with every step one click away. No spinner, no "Thinking…", no raw path or tool name.
+- **Working line.** One line in verbs ("Reading the checklist", "Searched the library twice"), a light shimmer across the running verb, the cost so far; it folds to "Worked for 6s · read 2 pages · $0.01" with every step one click away. No spinner, no "Thinking…", no raw path or tool name. The shimmer replaces the line's quiet dot and is the screen's one pulse; under reduced motion it stops and the dot returns.
 - **Footprint.** Ask is loud only where it acted. A citation lands on the row or passage, not the page, and uses the page's own citation pill, which opens the evidence panel beside the claim. When Ask changes something, the row lands once (`surface-selected`, 180 ms) and stays. Ask never moves the page without a press: it points with a link or a highlight, and the person goes.
 - **A card is the always-human act.** An act Ask may not run itself waits on a card with the same anatomy as the form on the page: the evidence it read, the sentence the preview drew, the dashed edge while it waits, a rationale when the act takes one, "Records as <name>", one button named by the act beside Dismiss. A decided card turns solid and carries the presser's name. A stale card says so in neutral text and offers "Make a fresh card"; it is never red and never still pressable.
 - **Names.** Ask names an act by the button a person would press on the page ("Draft", "Assign", "Reject"), and Activity rows it wrote say "<name> via Ask". The glossary wins over the model's wording.
@@ -343,6 +345,10 @@ Ask is the app talking, so it wears the app's shape and words; it is never a cha
 - **Acts say where they land.** A run line, a card and a proposal each name the RFP and page they change ("SGI RFP 26-26 · Plan & assign") with "Go to it". A row Ask changed on another page lands once when the person next opens it.
 - **Something true within half a second.** The first working step is the page the person is on, read before the model runs; the step names the page's title and counts the seconds. The first sentence is a target of under three seconds, measured on live recordings by the eval runner, not guessed.
 - **The new question stays in view.** A new turn pins its question near the top and the answer grows beneath it; the panel follows only while the person is at the bottom, and offers a way back to the latest when they aren't.
+- **Spend ring.** A 14 px ring sits only beside a dollar figure Ask already shows (the spend line), filling toward the person's own allowance (a viewer's too) and stopping at full. Its hover carries only what the spend line carries. No ring where no figure is. Refusals and failed-turn notes still carry no dollars.
+- **Ghost next move.** An empty composer may show one greyed next step, drawn from the app's next-moves rules for the page, never from outside text or a model. Tab fills it into the composer; Enter never sends it, and it never moves the page.
+- **Markers.** Thin centred rules between turns say what changed around the conversation: "Edited", a day ("Yesterday"), and "You moved to Plan & assign". Pages are named by their title, never a path.
+- **Copy is what's on screen.** Copy on an answer gives its plain text and source labels, nothing the turn didn't show. Copy on a table block gives exactly the drawn block as tab-separated text: the rows shown, the headers as drawn, the footer line last; never every row, never a fresh read, never a file. A whole table leaves through the Word desk.
 - **Full size is a workspace, not a page.** Conversations on the left, the answer column, the live page or an opened block as the canvas. Ask has no top-level page of its own.
 
 ### Refusals and failed notes
@@ -374,12 +380,13 @@ Where a row opens (D-105): a page when the row is a workspace (an RFP, an intake
 Motion explains a change of state and stops. Tokens: `dur-0` 90 ms (a focus ring, a press, a chip swap), `dur-1` 120 ms (hover, colour), `dur-2` 180 ms (panel open, row insert, approval landing), `dur-3` 240 ms (drawer and dialog enter). Easing: `ease-out` cubic-bezier(0.2, 0, 0, 1) for enter and, in new work, for exit too, at 0.75 of the enter time; no spring curves anywhere; ease-in starts slowly at the moment the person is watching, so the same duration feels slower. Existing `ease-in` cubic-bezier(0.4, 0, 1, 1) exits move over as their components are touched. Uses:
 
 - **Approval lands:** the chip crossfades from dashed to solid and the row's background pulses `surface-selected` once (180 ms).
-- **AI job running:** a spinning `loader-circle` in `activity` blue with a count ("Checking claims 4 of 6"). Long jobs also show in the job tray. No shimmer on content that exists.
-- **Panels:** the evidence panel, the dock and sheets slide 8 px and fade; they never bounce, and a drawer never travels its own width. One thing pulses on a screen at a time: while a turn runs, Ask's dot, and nothing else.
+- **AI job running:** a spinning `loader-circle` in `activity` blue with a count ("Checking claims 4 of 6"). Long jobs also show in the job tray. No shimmer on content that exists; a shimmer on a live status line only (Ask's working verb), counted as the screen's one pulse.
+- **Panels:** the evidence panel, the dock and sheets slide 8 px and fade; they never bounce, and a drawer never travels its own width. One thing pulses on a screen at a time: while a turn runs, Ask's working verb, and nothing else.
 - **Reduced motion (audit 6 P10):** fades, colour and blur keep their durations; anything that slides, scales or resizes lands at once. The spinner keeps turning, since it is the only sign of work, and progress text still updates.
 - **Label morph (audit 6 P9):** a button whose label changes with state wraps it in `Morph`, so the new words blur in over `--dur-2`.
 - **Opened by a key, no motion.** A surface the person opens with a shortcut (Ask on `⌘J` and `⌘⇧J`, the palette on `⌘K`) appears at once, because it's opened dozens of times a day. Opened by a click, it fades in from 8 px over `dur-2`.
-- **Streamed text settles by the sentence.** Model text that streams (Ask, Draft all, edits in the Document) shows each sentence only once it's whole, fading in from a 3 px blur with the `tsi-morph` keyframes over `dur-2`. No caret, no per-token typing, so a paragraph never reflows while someone reads it.
+- **Streamed text settles by the sentence.** Model text that streams (Ask, Draft all, edits in the Document) shows each sentence only once it's whole, fading in from a 3 px blur with the `tsi-morph` keyframes over `dur-2`. No caret, no per-token typing, so a paragraph never reflows while someone reads it. Inside the sentence that just settled, the words fade in 12 ms apart, capped at 240 ms, as opacity on text already laid out; earlier sentences never replay. Under reduced motion the sentence fades as one.
+- **A turn lands.** A new question or answer fades in and rises 4 px over `dur-2`; under reduced motion it keeps the fade and skips the rise.
 
 Decorative motion (Magic UI, Aceternity effects) is allowed only on empty states, the sign-in page and one "AI is working" illustration on a first-run job. Never on a table, form or review screen.
 
