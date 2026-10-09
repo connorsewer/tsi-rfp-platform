@@ -7,7 +7,7 @@ import type { WorkflowEventType } from "@/lib/domain/enums";
 import { recordEvent, type WorkflowEventInput } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
 import { reindexAll } from "@/lib/retrieve/fts";
-import { demoOverlayRows, parseFactsRegistry } from "@/lib/retrieve/import/facts-registry";
+import { fixtureRegistryRows } from "@/lib/retrieve/import/facts-registry";
 
 /**
  * The UI fixture (`scripts/seed-ui-fixture.ts`), as a function the Ask fixture builds on. It reads
@@ -94,13 +94,12 @@ export function seedUiFixture(db: Db): UiFixture {
     )
     .run();
   reindexAll(db);
-  // The registry as the recon doc copied it verbatim, plus the D1/D3 overlay, so the
-  // Facts registry page shows the real 25 rows without the KB on disk.
+  // The registry as the recon doc copied it verbatim, with the D1/D3 overlay in place of the two
+  // rows it replaces, so the Facts registry page shows the real rows without the KB on disk and
+  // no row says TSI holds HITRUST or ISO 27001.
   const recon = fs.readFileSync(path.join(process.cwd(), "docs/recon/library-structure-2026-09-22.md"), "utf8");
   const registryTable = recon.slice(recon.indexOf("**Full table, verbatim**"), recon.indexOf("## 5."));
-  db.insert(S.facts_registry)
-    .values([...parseFactsRegistry(registryTable), ...demoOverlayRows()])
-    .run();
+  db.insert(S.facts_registry).values(fixtureRegistryRows(registryTable)).run();
 
   // ------------------------------------------------------------------ intake and rfps
   const intakeIds = [0, 1, 2, 3].map(() => crypto.randomUUID());

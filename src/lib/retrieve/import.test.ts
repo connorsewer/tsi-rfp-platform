@@ -13,8 +13,9 @@ import { demoteUnledgeredTrust } from "./trust";
 import { cellLine, parseLibraryDocXml, readNumbering } from "./import/library-doc";
 import { attachedFilesOf, statusOf } from "./import/responsive-docs";
 import { mapHeader, toRecord, type ResponsiveRecord } from "./import/responsive";
-import { demoOverlayRows, parseFactsRegistry, readFactsRegistry } from "./import/facts-registry";
+import { demoOverlayRows, fixtureRegistryRows, parseFactsRegistry, readFactsRegistry } from "./import/facts-registry";
 import { importAll, kbContentType, kbTrustStatus, lobTagsFor } from "./import";
+import { effectiveFacts } from "@/lib/governance/numbers";
 
 // ------------------------------------------------------------- library doc
 
@@ -615,6 +616,26 @@ describe("demoteUnledgeredTrust (A7)", () => {
     expect(status(promoted.content_item_id)).toBe("approved_trusted");
     const events = db.select().from(workflow_events).where(eq(workflow_events.related_object_id, orphan.content_item_id)).all();
     expect(events.map((e) => `${e.previous_state}>${e.new_state}@${e.actor_id}`)).toEqual(["approved_with_conditions>review_needed@retrieve.demoteUnledgeredTrust"]);
+  });
+});
+
+describe("fixtureRegistryRows", () => {
+  it("seeds the recon table with the overlay in place of the rows it replaces, so no effective fact says TSI holds HITRUST or ISO 27001", () => {
+    const recon = fs.readFileSync(path.join(process.cwd(), "docs/recon/library-structure-2026-09-22.md"), "utf8");
+    const table = recon.slice(recon.indexOf("**Full table, verbatim**"), recon.indexOf("## 5."));
+    expect(parseFactsRegistry(table).map((r) => r.fact_id)).toEqual(expect.arrayContaining(["certifications", "company-headcount"]));
+    const rows = fixtureRegistryRows(table);
+    expect(rows.map((r) => r.fact_id)).not.toEqual(expect.arrayContaining(["certifications"]));
+    expect(rows.map((r) => r.fact_id)).not.toEqual(expect.arrayContaining(["company-headcount"]));
+    expect(rows.filter((r) => r.label === "Certifications")).toHaveLength(1);
+    expect(rows.filter((r) => r.label === "Company headcount")).toHaveLength(1);
+    const effective = effectiveFacts(rows);
+    expect(effective.every((c) => c.superseded === null)).toBe(true);
+    for (const { fact } of effective) {
+      expect(fact.value_text).not.toMatch(/\bHITRUST\b(?!\s+aligned)/);
+      expect(fact.value_text).not.toMatch(/\bISO\s*27001\b(?!\s+aligned)/);
+    }
+    expect(effective.find((c) => c.label === "Company headcount")?.fact.value_number).toBe(10000);
   });
 });
 

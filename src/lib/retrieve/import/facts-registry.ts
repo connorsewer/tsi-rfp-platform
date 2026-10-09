@@ -161,3 +161,14 @@ export function demoOverlayRows(): FactRow[] {
 export function readFactsRegistry(file: string): FactRow[] {
   return [...parseFactsRegistry(fs.readFileSync(file, "utf8")), ...demoOverlayRows()];
 }
+
+/**
+ * The registry as a fixture seeds it: the rows the overlay replaces (headcount, certifications)
+ * are left out, so the fixture carries each fact once, at its settled value. The live import above
+ * keeps them, next to the overlay row that replaces each one, until the KB file itself is corrected.
+ */
+export function fixtureRegistryRows(markdown: string): FactRow[] {
+  const overlay = demoOverlayRows();
+  const replaced = new Set(overlay.map((r) => r.label));
+  return [...parseFactsRegistry(markdown).filter((r) => !replaced.has(r.label)), ...overlay];
+}
