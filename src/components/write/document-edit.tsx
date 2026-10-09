@@ -1,0 +1,125 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useCallback, useId, useMemo, useRef, useState, useTransition } from "react";
+import { toast } from "sonner";
+import type { ReviewActionResult } from "@/app/rfps/[rfp_id]/review/actions";
+import { clearEvidenceCache } from "@/components/evidence/evidence-panel";
+import { useKeys } from "@/components/shell/keymap";
+import { useDiscardConfirm } from "@/components/tsi/discard-confirm";
+import { RichTextEditor } from "@/components/tsi/rich-text-editor";
+import { SubmitButton } from "@/components/tsi/submit-button";
+import { useUnsavedGuard } from "@/components/tsi/unsaved-guard";
+import { Button } from "@/components/ui/button";
+import { plainText } from "@/lib/text/rich";
+import { citationAtoms, stripMarkers } from "@/lib/write/citations";
+
+type Save = (formData: FormData) => Promise<ReviewActionResult>;
+
+/**
+ * Design audit B16: edit an answer where it sits on the Document, without leaving the page.
+ * The same editor and the same save as Answers (`saveEdit`): the words become the next version,
+ * an approved answer goes back to review, and the checks read the new words by themselves.
+ */
+export function DocumentEdit({
+  label,
+  responseItemId,
+  text,
+  version,
+  approved,
+  sourceSet,
+  save,
+  onDone,
+}: {
+  label: string;
+  responseItemId: string;
+  text: string;
+  version: number;
+  approved: boolean;
+  sourceSet: ReadonlyArray<{ content_item_id: string; rank: number }> | null;
+  save: Save;
+  onDone: () => void;
+}) {
+  const router = useRouter();
+  const id = useId();
+  const [words, setWords] = useState(text);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  const atoms = useMemo(() => citationAtoms(sourceSet), [sourceSet]);
+  const dirty = words !== text;
+  const next = version + 1;
+
+  const submit = useCallback(() => {
+    if (!dirty) return onDone();
+    if (pending) return;
+    setError(null);
+    const fd = new FormData();
+    fd.set("response_item_id", responseItemId);
+    fd.set("response_text", words);
+    start(async () => {
+      const r = await save(fd);
+      if (!r.ok) return setError(r.message);
+      toast(r.message);
+      clearEvidenceCache();
+      router.refresh();
+      onDone();
+    });
+  }, [dirty, pending, responseItemId, words, save, router, onDone]);
+
+  const discard = useDiscardConfirm();
+  const cancel = useCallback(async () => {
+    if (dirty && !(await discard.ask("Discard your changes to this answer?"))) return;
+    onDone();
+  }, [dirty, discard, onDone]);
+
+  const formRef = useRef<HTMLFormElement>(null);
+  useKeys(
+    [
+      { keys: "mod+enter", label: `Save as version ${next}`, run: () => formRef.current?.requestSubmit() },
+      { keys: "escape", label: "Stop editing", run: () => void cancel() },
+    ],
+    { layer: "page", within: formRef, group: "Draft › Document" },
+  );
+  useUnsavedGuard(dirty, "Discard your changes to this answer?");
+
+  const count = stripMarkers(plainText(words)).length;
+  return (
+    <form
+      ref={formRef}
+      aria-label={`Edit ${label}`}
+      className="flex flex-col gap-1.5"
+      onKeyDown={(e) => {
+        // The editor claims Esc for itself (audit RF-21); Esc typed in it still stops editing.
+        if (e.key === "Escape" && e.nativeEvent.defaultPrevented && (e.target as HTMLElement).isContentEditable) void cancel();
+      }}
+      onSubmit={(e) => {
+        e.preventDefault();
+        submit();
+      }}
+    >
+      {discard.dialog}
+      <span id={id} className="sr-only">
+        Answer {label}
+      </span>
+      <RichTextEditor ariaLabelledBy={id} autoFocus value={words} onChange={setWords} atoms={atoms} contentClassName="min-h-40" />
+      <p className="text-meta text-tertiary tabular-nums">{count.toLocaleString()} characters. Citations move and delete as one piece.</p>
+      {error && (
+        <p role="alert" className="text-table text-gov-contradicts">
+          {error}
+        </p>
+      )}
+      <div className="mt-1 flex flex-wrap items-center justify-end gap-2">
+        <p className="min-w-0 flex-1 text-table text-muted-foreground">
+          Saving writes version {next}
+          {approved ? " and clears the approval" : ""}. The old version stays.
+        </p>
+        <Button type="button" variant="ghost" onClick={() => void cancel()}>
+          Cancel
+        </Button>
+        <SubmitButton missing={dirty ? null : "Change the words first."} pending={pending} primary={false} hintClassName="order-first">
+          Save as version {next}
+        </SubmitButton>
+      </div>
+    </form>
+  );
+}

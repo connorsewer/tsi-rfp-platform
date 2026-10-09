@@ -13,7 +13,7 @@ import type { DocumentSection } from "@/lib/write/document";
 import { sectionName } from "@/lib/write/section-name";
 
 /**
- * Writer view W1: the section's hand-off, beside its heading. "Mark 3.3 ready" is held for Undo
+ * Writer view W1: the section's hand-off, beside its heading. "Mark Technology ready" is held for Undo
  * like Approve (D-100): the section reads as ready at once and is written after six seconds.
  * Reopen takes an optional reason, which the writer reads on Today.
  */
@@ -23,6 +23,9 @@ export function SectionHandOff({ rfpId, section, canWrite }: { rfpId: string; se
   const key = `section:${id}`;
   const held = useHeld(key);
   const name = sectionName(section);
+  // The button names the section as its heading does, beside it ("Mark Technology ready").
+  const short = section.title ? (section.title.length > 32 ? `${section.title.slice(0, 31).trimEnd()}…` : section.title) : name;
+  const undrafted = section.total - section.drafted;
   const review = section.review;
   const ready = held || review?.state === "ready";
 
@@ -46,11 +49,15 @@ export function SectionHandOff({ rfpId, section, canWrite }: { rfpId: string; se
         </>
       ) : (
         canWrite &&
-        section.drafted > 0 && (
+        section.drafted > 0 &&
+        // A section with an answer still to draft isn't ready to hand off: say what's left instead.
+        (undrafted > 0 ? (
+          <span className="text-tertiary">{undrafted === 1 ? "1 answer" : `${undrafted} answers`} to draft before it&rsquo;s ready</span>
+        ) : (
           <Button variant="outline" size="sm" onClick={mark}>
-            {section.label ? `Mark ${name} ready` : "Mark ready"}
+            Mark {short} ready
           </Button>
-        )
+        ))
       )}
     </div>
   );

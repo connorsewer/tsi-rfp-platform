@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useQueryState } from "nuqs";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Segmented } from "@/components/tsi/sub-nav";
 import { AnswerBody, itemRef } from "@/components/write/answer-body";
 import { useDockOpen } from "@/components/shell/right-dock";
 import { AnswerStart } from "@/components/write/answer-start";
+import { DocumentEdit } from "@/components/write/document-edit";
+import type { ReviewActionResult } from "@/app/rfps/[rfp_id]/review/actions";
 import { SectionHandOff } from "@/components/write/section-hand-off";
 import { cn } from "@/lib/utils";
 import { citedIds, stripMarkers } from "@/lib/write/citations";
@@ -21,11 +23,6 @@ const TONE_DOT: Record<NoteTone, string> = {
   blocked: "bg-gov-blocked",
   contradicts: "bg-gov-contradicts",
   unbacked: "bg-gov-unverified",
-};
-const TONE_WORD: Record<NoteTone, string> = {
-  blocked: "Can't be claimed",
-  contradicts: "Contradicts the registry",
-  unbacked: "No source backs this",
 };
 
 const anchor = (s: DocumentSection) => `section-${s.requirement_id ?? "opening"}`;
@@ -60,6 +57,7 @@ export function DocumentView({
   brief,
   desk,
   out = {},
+  save,
 }: {
   rfpId: string;
   sections: DocumentSection[];
@@ -74,6 +72,8 @@ export function DocumentView({
   desk?: React.ReactNode;
   /** Sections with answers out in Word, by section key: who has them and since when. */
   out?: Record<string, SectionOut>;
+  /** Design audit B16: an answer is edited where it sits, saved as its next version (`saveEdit`). */
+  save?: (formData: FormData) => Promise<ReviewActionResult>;
 }) {
   const [mode, setMode] = useState<Mode>("writing");
   // "Only mine" is offered when some sections are the person's and some aren't; it narrows the outline, never the page.
@@ -86,13 +86,17 @@ export function DocumentView({
   const outline = sections.length > 1;
   const total = sections.reduce((n, s) => n + s.total, 0);
   const drafted = sections.reduce((n, s) => n + s.drafted, 0);
+  const [editing, setEditing] = useState<string | null>(null);
+  const mineAnswers = sections.flatMap((s) => s.blocks).filter((b): b is DocumentAnswer => b.kind === "answer" && b.mine);
+  const yours = mineAnswers.length ? { count: mineAnswers.length, undrafted: mineAnswers.filter((a) => !a.item).length } : null;
+  const keepPlace = useReadingPlace();
   useEffect(() => {
     if (window.location.hash !== "#start") return;
-    const id = firstOpen(sections);
+    const id = firstOpen(sections, mineFirst);
     const target = id ? document.getElementById(answerAnchor(id)) : null;
     history.replaceState(null, "", target ? `#${target.id}` : window.location.pathname + window.location.search);
     target?.scrollIntoView({ block: "start" });
-  }, [sections]);
+  }, [sections, mineFirst]);
   const answersHref = (requirementId: string) => `/rfps/${rfpId}/drafting?requirement=${encodeURIComponent(requirementId)}`;
 
   if (total === 0) {
@@ -125,7 +129,7 @@ export function DocumentView({
         {outline && (
           <nav aria-label="Sections" className="hidden @4xl:block">
             <div className="sticky top-4 flex max-h-[calc(100vh-2rem)] flex-col gap-3 overflow-y-auto">
-              {brief && <WriterBriefCard brief={brief} className="border-b border-border px-2 pb-4" />}
+              {brief && <WriterBriefCard brief={brief} yours={yours} className="border-b border-border px-2 pb-4" />}
               <ol className="flex flex-col gap-0.5">
                 {listed.map((s) => (
                   <li key={anchor(s)}>
@@ -157,10 +161,10 @@ export function DocumentView({
 
         {brief && !print && (
           // Without an outline (or on a narrow page), the brief sits above the page instead.
-          <WriterBriefCard brief={brief} className={cn("rounded-md border border-border bg-surface p-4", outline && "@4xl:hidden")} />
+          <WriterBriefCard brief={brief} yours={yours} className={cn("rounded-md border border-border bg-surface p-4", outline && "@4xl:hidden")} />
         )}
         {/* As it prints is a letter page with an inch of margin; Writing leaves room for the notes. */}
-        <article className={cn("mx-auto w-full min-w-0 rounded-md border border-border py-10", print ? "paper max-w-[51rem] px-6 shadow-raised @3xl:px-18" : "max-w-[72rem] bg-surface px-6 @2xl:px-12")}>
+        <article ref={keepPlace} className={cn("mx-auto w-full min-w-0 rounded-md border border-border py-10", print ? "paper max-w-[51rem] px-6 shadow-raised @3xl:px-18" : "max-w-[72rem] bg-surface px-6 @2xl:px-12")}>
           {sections.map((s) => (
             <section key={anchor(s)} id={anchor(s)} aria-label={s.title ?? "Opening questions"} className="scroll-mt-4 [&+&]:mt-10">
               {s.title && (
@@ -191,6 +195,22 @@ export function DocumentView({
                       folded={folded}
                       edit={answersHref(b.requirement_id)}
                       openSources={(id) => void setEv(id)}
+                      canWrite={canWrite}
+                      editor={
+                        save && b.item && editing === b.requirement_id ? (
+                          <DocumentEdit
+                            label={b.label}
+                            responseItemId={b.item.response_item_id}
+                            text={b.item.text}
+                            version={b.item.version}
+                            approved={b.status === "approved"}
+                            sourceSet={b.item.sourceSet}
+                            save={save}
+                            onDone={() => setEditing(null)}
+                          />
+                        ) : null
+                      }
+                      onEdit={save && canWrite && !print ? () => setEditing(b.requirement_id) : undefined}
                       start={canWrite && !print ? <AnswerStart rfpId={rfpId} requirementId={b.requirement_id} cost={draftCost} declined={b.declined} answersHref={answersHref(b.requirement_id)} /> : null}
                     />
                   ),
@@ -204,17 +224,39 @@ export function DocumentView({
   );
 }
 
-function Answer({ a, print, folded, edit, openSources, start }: { a: DocumentAnswer; print: boolean; folded: boolean; edit: string; openSources: (ev: string) => void; start: React.ReactNode }) {
+function Answer({
+  a,
+  print,
+  folded,
+  edit,
+  openSources,
+  start,
+  canWrite,
+  editor,
+  onEdit,
+}: {
+  a: DocumentAnswer;
+  print: boolean;
+  folded: boolean;
+  edit: string;
+  openSources: (ev: string) => void;
+  start: React.ReactNode;
+  canWrite: boolean;
+  /** The editor, while this answer is being edited in place. */
+  editor: React.ReactNode;
+  onEdit?: () => void;
+}) {
   const notes = a.item?.notes ?? [];
   const count = notes.length + a.about.length;
-  const showMargin = !print && !folded && count > 0;
-  const titles = [...notes.map((n) => `${TONE_WORD[n.tone]}: ${n.phrase}`), ...a.about.map((n) => capital(n.kind))].join("\n");
+  const showMargin = !print && !folded && !editor && count > 0;
+  const titles = [...notes.map((n) => `${n.label}: ${n.phrase}`), ...a.about.map((n) => capital(n.kind))].join("\n");
   const dotTone = notes[0] ? TONE_DOT[notes[0].tone] : a.about.some((n) => n.urgent) ? TONE_DOT.unbacked : "bg-tertiary";
   const dotLabel = `${count} ${count === 1 ? "note" : "notes"} on ${a.label}`;
   const firstSource = a.item ? (a.item.sourceSet?.[0]?.content_item_id ?? citedIds(a.item.text)[0] ?? null) : null;
   return (
     <div id={answerAnchor(a.requirement_id)} className={cn("scroll-mt-4 grid gap-x-8 gap-y-2", !print && "@5xl:grid-cols-[minmax(0,68ch)_minmax(0,1fr)]")}>
-      <div className="flex min-w-0 flex-col gap-1.5">
+      {/* The answer keeps the reading measure when the notes drop beneath it on a narrower page. */}
+      <div className={cn("flex min-w-0 flex-col gap-1.5", !print && "max-w-[68ch]")}>
         <p className={cn("flex items-baseline gap-2", print ? "text-table font-semibold text-[color:var(--paper-ink)]" : "text-meta text-tertiary")}>
           {!print && <span className="font-mono tabular-nums">{a.label}</span>}
           <span className="min-w-0 text-pretty">{a.question}</span>
@@ -239,15 +281,24 @@ function Answer({ a, print, folded, edit, openSources, start }: { a: DocumentAns
                     <span className={cn("size-1.5 rounded-full", dotTone)} aria-hidden />
                   </Link>
                 ))}
-              {(a.item || !start) && (
-                <Link href={edit} className="text-link hover:underline focus-visible:focus-ring">
-                  {a.item ? "Edit" : "Draft"}
-                </Link>
+              {a.item && onEdit && !editor ? (
+                <button type="button" onClick={onEdit} className="rounded-xs text-link hover:underline focus-visible:focus-ring">
+                  Edit
+                </button>
+              ) : (
+                // A viewer reads the page; there is nothing for them to open.
+                canWrite &&
+                !editor &&
+                (a.item || !start) && (
+                  <Link href={edit} className="text-link hover:underline focus-visible:focus-ring">
+                    {a.item ? "Edit" : "Draft"}
+                  </Link>
+                )
               )}
             </span>
           )}
         </p>
-        {a.item ? (
+        {editor ?? (a.item ? (
           // The selection bar acts on one answer's words, and finds the answer by these marks.
           <div data-answer={print ? undefined : a.requirement_id} data-item={print ? undefined : a.item.response_item_id}>
             <AnswerBody
@@ -261,7 +312,7 @@ function Answer({ a, print, folded, edit, openSources, start }: { a: DocumentAns
           </div>
         ) : (
           (start ?? <p className={cn("text-table italic", print ? "text-[color:var(--paper-ink)] opacity-50" : "text-tertiary")}>Not drafted yet</p>)
-        )}
+        ))}
       </div>
       {showMargin && <Margin notes={notes} about={a.about} />}
     </div>
@@ -273,12 +324,12 @@ const capital = (s: string) => `${s.charAt(0).toUpperCase()}${s.slice(1)}`;
 /** The words' notes first (they are marked in the text), then what to know about the question: the same notes Answers shows. */
 function Margin({ notes, about }: { notes: DocumentNote[]; about: AboutNote[] }) {
   return (
-    <aside aria-label="Notes" className="flex flex-col gap-2 border-l border-border pl-3 text-meta @5xl:mt-6">
+    <aside aria-label="Notes" className="flex max-w-[68ch] flex-col gap-2 border-l border-border pl-3 text-meta @5xl:mt-6">
       {notes.map((n, i) => (
         <div key={i} className="flex flex-col gap-0.5">
           <span className="flex items-center gap-1.5 text-secondary-text">
             <span className={cn("size-1.5 shrink-0 rounded-full", TONE_DOT[n.tone])} aria-hidden />
-            {TONE_WORD[n.tone]}
+            {n.label}
           </span>
           <span className="text-pretty text-tertiary">{n.detail}</span>
         </div>
@@ -296,4 +347,40 @@ function Margin({ notes, about }: { notes: DocumentNote[]; about: AboutNote[] })
       ))}
     </aside>
   );
+}
+
+/**
+ * Design audit B16: opening the dock narrows the page and folds the margin notes, which reflows
+ * every answer. The answer at the top of the view stays where the reader had it: its offset is
+ * noted as they scroll, and put back whenever the page changes size.
+ */
+function useReadingPlace() {
+  const page = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const article = page.current;
+    if (!article) return;
+    let place: { id: string; top: number } | null = null;
+    const note = () => {
+      const top = [...article.querySelectorAll<HTMLElement>("[id^='q-']")].find((el) => el.getBoundingClientRect().bottom > 0);
+      place = top ? { id: top.id, top: top.getBoundingClientRect().top } : null;
+    };
+    const restore = () => {
+      const el = place && document.getElementById(place.id);
+      if (!place || !el) return;
+      const by = el.getBoundingClientRect().top - place.top;
+      if (Math.abs(by) < 1) return;
+      let box: HTMLElement | null = el.parentElement;
+      while (box && !(box.scrollHeight > box.clientHeight && /(auto|scroll)/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
+      (box ?? document.scrollingElement)?.scrollBy({ top: by, behavior: "instant" });
+    };
+    note();
+    const resized = new ResizeObserver(restore);
+    resized.observe(article);
+    window.addEventListener("scroll", note, { capture: true, passive: true });
+    return () => {
+      resized.disconnect();
+      window.removeEventListener("scroll", note, { capture: true });
+    };
+  }, []);
+  return page;
 }
