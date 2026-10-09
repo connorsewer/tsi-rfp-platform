@@ -133,6 +133,8 @@ export default async function WriteAnswersPage({
   const item = detail.item;
   const declined = declines.size;
   const me = signed.name;
+  // Design C1: a viewer reads the answers; every act on them is a writer's (ListActs says so once).
+  const canWrite = signed.role !== "viewer";
   // The actor can take questions themself; that is what the Mine filter matches.
   const owners: OwnerPerson[] = [{ id: signed.actorId, name: `${me} (you)`, department: null }, ...roster];
   const rosterNames = new Map(roster.map((p) => [p.id, p.name] as const));
@@ -342,6 +344,7 @@ export default async function WriteAnswersPage({
               clean={clean}
               approveClean={approveCleanAnswersAction}
             />
+            {canWrite && (
             <DraftingNotes
               rfpId={rfp_id}
               view={{ notes: draftingNotes.notes, targets: draftingNotes.targets.length, approved: draftingNotes.approved, waiting: pendingChanges, running: draftingNotes.running, consistency }}
@@ -351,6 +354,7 @@ export default async function WriteAnswersPage({
               apply={applyDraftingNotesAction}
               checkConsistency={checkConsistencyAction}
             />
+            )}
             </div>
           }
         />
@@ -412,7 +416,7 @@ export default async function WriteAnswersPage({
                       />
                     </div>
                     {cover && <ExpertLine key={`expert-${r.requirement_id}`} inline cover={cover} today={today} setAway={setPersonAway} />}
-                    {canAskBuyer && (
+                    {canAskBuyer && canWrite && (
                       <AskBuyer key={`buyer-${r.requirement_id}`} rfpId={rfp_id} requirementId={r.requirement_id} label={r.label} due={questionsDue ? weekdayMonthDay(questionsDue) : null} ask={askBuyerAction} />
                     )}
                   </div>
@@ -434,7 +438,9 @@ export default async function WriteAnswersPage({
                   )}
                 </header>
 
-                {!item ? (
+                {!item && !canWrite ? (
+                  <p className="text-table text-muted-foreground">No draft yet.</p>
+                ) : !item ? (
                   <DraftThisAnswer
                     rfpId={rfp_id}
                     requirementId={r.requirement_id}
@@ -467,7 +473,7 @@ export default async function WriteAnswersPage({
                         </Settle>
                       )}
 
-                    {asksForChange.length > 0 ? (
+                    {asksForChange.length > 0 && canWrite ? (
                       <RevisionNotes rfpId={rfp_id} requirementId={r.requirement_id} notes={asksForChange} cost={perDraft ? `about ${usd(perDraft)}` : null} revise={reviseAnswer} />
                     ) : sentBack && (
                       <p className="-mb-3 text-table text-pretty text-attention">
@@ -500,9 +506,9 @@ export default async function WriteAnswersPage({
                         <span className="flex-1" />
                         {/* Audit 6 P7: the answer's own acts read as one quiet toolbar; blue is kept for links that go somewhere. */}
                         <span role="group" aria-label="Answer actions" className="flex flex-wrap items-center gap-x-3 gap-y-1 [&_.text-link]:text-muted-foreground [&_.text-link:hover]:text-foreground">
-                        {revision && <RevisedLine rfpId={rfp_id} responseItemId={item.response_item_id} fromVersion={revision.from_version} what={kindsPhrase(revision.kinds)} undo={undoRevision} />}
-                        {isLatest && asksForChange.length === 0 && <ReviseButton rfpId={rfp_id} requirementId={r.requirement_id} cost={perDraft ? `about ${usd(perDraft)}` : null} revise={reviseAnswer} />}
-                        {item.version === detail.latestVersion && (
+                        {revision && canWrite && <RevisedLine rfpId={rfp_id} responseItemId={item.response_item_id} fromVersion={revision.from_version} what={kindsPhrase(revision.kinds)} undo={undoRevision} />}
+                        {canWrite && isLatest && asksForChange.length === 0 && <ReviseButton rfpId={rfp_id} requirementId={r.requirement_id} cost={perDraft ? `about ${usd(perDraft)}` : null} revise={reviseAnswer} />}
+                        {canWrite && item.version === detail.latestVersion && (
                           <RedraftButton rfpId={rfp_id} requirementId={r.requirement_id} cost={perDraft ? `about ${usd(perDraft)}` : null} run={draftOneAnswer} />
                         )}
                         {takesWord(signed.role) && (
@@ -587,7 +593,7 @@ export default async function WriteAnswersPage({
               </article>
             </div>
 
-            {item && (
+            {item && canWrite && (
               <ActionBar
                 rfpId={rfp_id}
                 responseItemId={item.response_item_id}

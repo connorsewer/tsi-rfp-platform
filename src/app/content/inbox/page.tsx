@@ -11,6 +11,8 @@ import { factEdits } from "@/lib/facts/edits";
 import { libraryInbox } from "@/lib/library/inbox";
 import { compareEdits, decideFactEditsAction, decideInboxCandidate, decideRepeatedEdit, readInboxWithJev } from "../actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
+import { seesWriterEdits } from "@/lib/shell/who-can";
+import { WhoCan } from "@/components/shell/who-can";
 
 export const metadata = { title: "From RFPs · Library · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -23,6 +25,8 @@ export const dynamic = "force-dynamic";
  */
 export default async function LibraryInboxPage() {
   await showViewerTimes();
+  // Design C1: a viewer sees what is waiting; deciding it is a writer's.
+  const canWrite = await seesWriterEdits();
   const db = getDb();
   const { open, unread, in_library } = libraryInbox(db);
   const { proposals, swept_at } = editProposals(db);
@@ -47,7 +51,9 @@ export default async function LibraryInboxPage() {
           ) : undefined
         }
       />
-      {waiting ? (
+      {waiting && !canWrite ? (
+        <WhoCan action="app/content/actions.ts decideInboxCandidate" act="add these answers to the library, update entries with them or dismiss them" />
+      ) : waiting ? (
         <>
           <FactEdits groups={facts} decide={decideFactEditsAction} />
           <RepeatedEdits proposals={proposals} decide={decideRepeatedEdit} />
@@ -73,7 +79,7 @@ export default async function LibraryInboxPage() {
           action={<TextLink href="/content">Open the Library</TextLink>}
         />
       )}
-      <CompareEditsLine at={swept_at} compare={compareEdits} />
+      {canWrite && <CompareEditsLine at={swept_at} compare={compareEdits} />}
     </PageFrame>
   );
 }

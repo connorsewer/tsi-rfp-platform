@@ -16,7 +16,8 @@ export default function Error({ error, retry }: { error: Error & { digest?: stri
     reportClientError(error);
   }, [error]);
 
-  // D-089. A viewer's change is refused on the server, and some acts land here when it is.
+  // D-089, and the DESIGN.md viewer rule: a viewer's pages hide what they can't change, and acts return a
+  // sentence when refused. One that still throws (a page opened before a role change) lands here.
   if (typeof document !== "undefined" && document.body.dataset.role === "viewer") {
     return (
       <PageFrame width="pane">

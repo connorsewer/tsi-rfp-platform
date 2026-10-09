@@ -13,6 +13,7 @@ import { lobLabel } from "@/lib/library/labels";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { useCanWrite } from "@/components/shell/who-can";
 
 type Decide = (input: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string; seen_version?: number }) => Promise<{ ok: boolean; message: string; touched?: TouchedEntry[]; facts?: TouchedFact[] }>;
 /** Writer view W2: where an accepted answer change lives in the library. */
@@ -197,6 +198,7 @@ function ChangeCard({
   compact?: boolean;
   children?: ReactNode;
 }) {
+  const canWrite = useCanWrite();
   // The decision pressed, so its button alone shows the Spinner (Accept all shows its own).
   const [chose, setChose] = useState<"accepted" | "rejected" | null>(null);
   const [open, setOpen] = useState(false);
@@ -265,7 +267,10 @@ function ChangeCard({
           <p className="text-muted-foreground">Edit {row.blocked.length === 1 ? "it" : "them"} out before accepting, or reject the change. Accept all leaves it.</p>
         </div>
       )}
-      {row.decision === "pending" ? (
+      {row.decision === "pending" && !canWrite ? (
+        // Design C1: a viewer reads the proposal; deciding it is a writer's.
+        <p className="text-table text-muted-foreground">Waiting for a writer to accept or reject it.</p>
+      ) : row.decision === "pending" ? (
         <div className="flex flex-wrap items-center gap-2">
           <Button size="sm" variant="outline" disabled={locked || (busy && !on("accepted")) || (editing && !text.trim()) || (!editing && row.blocked.length > 0)} pending={on("accepted")} onClick={() => act("accepted")}>
             {!on("accepted") && <Check aria-hidden className="size-3.5" />}
@@ -314,6 +319,7 @@ function ChangeCard({
  */
 export function ChangesReview({ rows, decide, place, placeFact, layout = "list" }: { rows: ChangeRow[]; decide: Decide; place?: Place; placeFact?: PlaceFact; layout?: "list" | "table" }) {
   const router = useRouter();
+  const canWrite = useCanWrite();
   const [pending, start] = useTransition();
   const [busy, setBusy] = useState<string | null>(null);
   // Cards mid-edit: Accept all would save the proposal over words the person is still changing.
@@ -388,12 +394,12 @@ export function ChangesReview({ rows, decide, place, placeFact, layout = "list" 
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">
-        {ready.length > 1 && (
+        {canWrite && ready.length > 1 && (
           <Button disabled={(pending && busy !== "all") || editing.size > 0} pending={pending && busy === "all"} onClick={acceptAll}>
             Accept all {ready.length}
           </Button>
         )}
-        {ready.length > 1 && editing.size > 0 && <span className="text-table text-muted-foreground">Finish or discard your edit first.</span>}
+        {canWrite && ready.length > 1 && editing.size > 0 && <span className="text-table text-muted-foreground">Finish or discard your edit first.</span>}
         <span className="text-table text-muted-foreground">
           {rows.length === 0 ? "Nothing is waiting." : open.length === 0 ? "Every change has been decided." : `${open.length} of ${rows.length} still to decide. Nothing changes until it is accepted.${left.length ? ` Accept all leaves ${left.join(", and ")}.` : ""}`}
         </span>

@@ -63,7 +63,7 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
     // Split-pane pages (data-page-bleed) keep their own scrolling, header fixed, as on wider screens.
     <div data-bleed className="flex h-full min-h-0 flex-col @max-xl:not-has-[[data-page-bleed]]:overflow-y-auto">
       <CondenseOnScroll className="shrink-0 bg-surface">
-        <RfpHeader frame={frame} actorId={signed.actorId} remove={remove} canEdit={canEdit} canTakeWord={takesWord(signed.role)} closeState={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? (handClose(db, rfp_id) ? "by_hand" : "outcome") : "open"} duplicates={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? [] : duplicateCandidates(db, rfp_id)} theRfp={<RfpDrawer rfpId={rfp_id} brief={rfpBrief(db, rfp_id, acts)} read={packageRead(status)} />} />
+        <RfpHeader frame={frame} actorId={signed.actorId} remove={remove} canEdit={canEdit} canWrite={signed.role !== "viewer"} canTakeWord={takesWord(signed.role)} closeState={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? (handClose(db, rfp_id) ? "by_hand" : "outcome") : "open"} duplicates={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? [] : duplicateCandidates(db, rfp_id)} theRfp={<RfpDrawer rfpId={rfp_id} brief={rfpBrief(db, rfp_id, acts)} read={packageRead(status)} />} />
         {match && (
           <CrmMatchLine
             rfpId={rfp_id}

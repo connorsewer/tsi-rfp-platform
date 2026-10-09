@@ -118,13 +118,14 @@ export default async function AgentsPage() {
         meta={
           <>
             {on ? "Agent access is on" : "Agent access is off"} · {count(live, "live key")}
-            {requests.length > 0 && ` · ${requests.length} waiting on you`}
+            {canMake && requests.length > 0 && ` · ${requests.length} waiting on you`}
           </>
         }
       />
 
       <div>
-        {requests.length > 0 && (
+        {/* Design C1: approving for an agent is a writer's. */}
+        {canMake && requests.length > 0 && (
           <SettingsGroup id="asks" title="Your agents ask" description="Things only a person may do. Approving answers here approves each one as you.">
             <div className="flex flex-col gap-3">
               {requests.map((r) => (

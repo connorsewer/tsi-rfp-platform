@@ -49,7 +49,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
         setDue={canEdit ? changeQuestionDue : undefined}
         toolbar={
           // P5 (beauty pass): the act sits at the end of the stage's sub-nav row.
-          <DraftSmeSheet rfpId={rfp_id} requirements={reqs} domains={domains} askTo={askTo} draft={draftQuestion.bind(null, rfp_id)} link={approveQuestionDispatch.bind(null, rfp_id)} />
+          canEdit && <DraftSmeSheet rfpId={rfp_id} requirements={reqs} domains={domains} askTo={askTo} draft={draftQuestion.bind(null, rfp_id)} link={approveQuestionDispatch.bind(null, rfp_id)} />
         }
       />
     );

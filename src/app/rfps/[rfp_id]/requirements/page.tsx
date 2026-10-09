@@ -13,6 +13,7 @@ export default async function RequirementsPage({ params }: PageProps<"/rfps/[rfp
   await showViewerTimes();
   const signed = await me();
   const { rfp_id } = await params;
+  const canWrite = signed.role !== "viewer";
   return (
     <RequirementsView
       rfpId={rfp_id}
@@ -20,10 +21,10 @@ export default async function RequirementsPage({ params }: PageProps<"/rfps/[rfp
       actorId={signed.actorId}
       actorName={signed.name}
       record={recordGateDisposition}
-      recordPasses={recordSuggestedPasses}
-      readCoverage={readLibraryCoverage}
-      // AE-2: a viewer sees the list without the edit acts (the acts refuse a viewer anyway).
-      edit={signed.role === "viewer" ? undefined : { add: addRequirementAction, save: editRequirementAction, remove: removeRequirementAction, addArtifact: addArtifactAction, kinds: changeKindsAction, join: joinWithNextAction, reread: rereadAction }}
+      recordPasses={canWrite ? recordSuggestedPasses : undefined}
+      readCoverage={canWrite ? readLibraryCoverage : undefined}
+      // AE-2, design C1: a viewer sees the list without the acts (the acts refuse a viewer anyway).
+      edit={!canWrite ? undefined : { add: addRequirementAction, save: editRequirementAction, remove: removeRequirementAction, addArtifact: addArtifactAction, kinds: changeKindsAction, join: joinWithNextAction, reread: rereadAction }}
     />
   );
 }

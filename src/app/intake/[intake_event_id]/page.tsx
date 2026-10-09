@@ -6,6 +6,8 @@ import { ClassifyButton, IntakeDecisionForm } from "@/components/intake/review-f
 import { RouteStatusLine } from "@/components/intake/route-status";
 import { routeLinkAgain } from "@/app/intake/actions";
 import { seesSuperAdminEdits } from "@/lib/shell/me";
+import { seesWriterEdits } from "@/lib/shell/who-can";
+import { WhoCan } from "@/components/shell/who-can";
 import { formatDateTime } from "@/components/rfp/dates";
 import { monthDayYear } from "@/lib/format/date";
 import { label } from "@/components/rfp/labels";
@@ -66,6 +68,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
   const rfps = openRfps(db);
   const routeTo = routeChoices(db);
   const canAddPeople = await seesSuperAdminEdits();
+  const canWrite = await seesWriterEdits();
   const nextHref = nextId ? `/intake/${nextId}` : "/intake";
 
   return (
@@ -103,7 +106,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
                 </TextLink>
               )}
             </div>
-            {!decided && !classified && !reading && (
+            {canWrite && !decided && !classified && !reading && (
               <div className="flex flex-wrap items-center gap-2 pt-1">
                 <ClassifyButton intake_event_id={intake_event_id} retry={Boolean(failure)} />
               </div>
@@ -286,16 +289,20 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
                   </span>
                 </p>
                 {/* D-176: where the routed item stands with its person, and a fresh link and note. */}
-                {route && <RouteStatusLine route={route} routeAgain={routeLinkAgain} />}
-                <details>
-                  <summary className="w-fit cursor-pointer rounded-xs text-table text-link underline-offset-2 outline-none select-none hover:underline focus-visible:focus-ring">Change outcome</summary>
-                  <div className="pt-3">
-                    <IntakeDecisionForm item={item} rfps={rfps} people={routeTo} actorName={who(signed.actorId)} canAddPeople={canAddPeople} />
-                  </div>
-                </details>
+                {route && <RouteStatusLine route={route} routeAgain={canWrite ? routeLinkAgain : undefined} />}
+                {canWrite && (
+                  <details>
+                    <summary className="w-fit cursor-pointer rounded-xs text-table text-link underline-offset-2 outline-none select-none hover:underline focus-visible:focus-ring">Change outcome</summary>
+                    <div className="pt-3">
+                      <IntakeDecisionForm item={item} rfps={rfps} people={routeTo} actorName={who(signed.actorId)} canAddPeople={canAddPeople} />
+                    </div>
+                  </details>
+                )}
               </>
-            ) : (
+            ) : canWrite ? (
               <IntakeDecisionForm item={item} rfps={rfps} people={routeTo} actorName={who(signed.actorId)} nextHref={nextHref} canAddPeople={canAddPeople} />
+            ) : (
+              <WhoCan action="app/intake/actions.ts review" act="decide what happens to an intake item" />
             )}
           </section>
 

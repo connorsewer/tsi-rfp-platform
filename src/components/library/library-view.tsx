@@ -24,6 +24,7 @@ import { BulkSheet, type BulkMode } from "./bulk-sheet";
 import { FindReplaceSheet } from "./find-replace";
 import { ColumnsMenu, SortMenu } from "./table-menus";
 import { useKeys } from "@/components/shell/keymap";
+import { useCanWrite } from "@/components/shell/who-can";
 import { typingIn } from "./keys";
 
 /** The server builds this many snippets per ask (SNIPPET_BATCH in lib/library/search.ts). */
@@ -82,6 +83,8 @@ export interface LibraryViewProps {
 /** content-home.md. Filters, sort, search and the selected item all live in the URL. */
 export function LibraryView({ rows, health, origins, roster, nowIso, initialSearch, newEntry, cleanup }: LibraryViewProps) {
   const router = useRouter();
+  // Design C1: a viewer searches and reads; picking, bulk changes and find and replace are a writer's.
+  const canWrite = useCanWrite();
   const now = useMemo(() => new Date(nowIso), [nowIso]);
   const [p, setP] = useQueryStates(PARAMS);
   const [ev, setEv] = useQueryState("ev");
@@ -259,13 +262,14 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
       {
         keys: "x",
         label: "Pick the selected entry",
+        enabled: canWrite,
         run: () => {
           if (!selectedId) return false;
           const at = view.findIndex((r) => r.id === selectedId);
           if (at >= 0) pick(selectedId, at, false);
         },
       },
-      { keys: "shift+x", label: "Pick every entry shown", run: () => pickAll() },
+      { keys: "shift+x", label: "Pick every entry shown", enabled: canWrite, run: () => pickAll() },
       {
         keys: "escape",
         label: "Clear picks",
@@ -481,10 +485,12 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
               <FacetSheet counts={counts} names={roster} selected={filters} onToggle={toggleFacet} onClear={(k) => void setP({ [k]: null })} shown={view.length} />
               <SortMenu value={sort} searching={!!hitMap} onChange={(v) => void setP({ sort: v === (hitMap ? "match" : baseSort) ? null : v })} />
               <ColumnsMenu shown={p.cols} onToggle={toggleColumn} />
-              <Button variant="ghost" size="sm" onClick={() => setReplacing(true)} disabled={view.length === 0} aria-label="Find and replace" className="@max-xl:px-1.5">
-                <Replace aria-hidden />
-                <span className="@max-xl:hidden">Find and replace</span>
-              </Button>
+              {canWrite && (
+                <Button variant="ghost" size="sm" onClick={() => setReplacing(true)} disabled={view.length === 0} aria-label="Find and replace" className="@max-xl:px-1.5">
+                  <Replace aria-hidden />
+                  <span className="@max-xl:hidden">Find and replace</span>
+                </Button>
+              )}
             </div>
             )}
             {view.length === 0 ? (
@@ -518,9 +524,9 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
                 roster={roster}
                 words={words}
                 stacked={!!hitMap}
-                picked={picked}
-                onPick={pick}
-                onPickAll={pickAll}
+                picked={canWrite ? picked : undefined}
+                onPick={canWrite ? pick : undefined}
+                onPickAll={canWrite ? pickAll : undefined}
                 onRangeChange={onRangeChange}
               />
             )}
