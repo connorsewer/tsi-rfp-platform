@@ -2,11 +2,14 @@ import { eq } from "drizzle-orm";
 import type { Who } from "@/lib/actions/define";
 import type { Principal } from "@/lib/actions/principal";
 import { definitions } from "@/lib/actions/registry";
+import type { Role } from "@/lib/auth/accounts";
 import type { Db } from "@/lib/domain/db";
+import { ACCOUNT_ROLE } from "@/lib/domain/enums";
 import { people } from "@/lib/domain/schema";
 import { takesWord } from "@/lib/export/takes-word";
 import { STAGES } from "@/lib/rfp/stages";
 import { actorName } from "@/lib/shell/people";
+import { sha256Hex } from "@/lib/text/hash";
 import { TSI_ZONE } from "@/lib/time/zone";
 import { actWay } from "./acts";
 import { BLOCKS_PER_TURN, COLUMNS_MAX, MIN_ROWS } from "./blocks";
@@ -134,16 +137,37 @@ export const PAGES_PLACEHOLDER = "⟨pages⟩";
 /** D-184. The manual's page list section, its heading and its lines, as the manual renders it. */
 export const pagesSection = (list: string) => `# Other pages\n${list}`;
 
+type ManualOptions = { now?: Date; views?: readonly View[]; acts?: boolean; blocks?: boolean; pages?: "list" | "placeholder" };
+
 /**
  * `pages: "placeholder"` renders the page list as `PAGES_PLACEHOLDER` (D-184): the manual a stored
  * replay is keyed on, so a page added to the app doesn't move every stored step. Ask is always sent the list.
  */
-export function manual(db: Db, principal: Principal, opts: { now?: Date; views?: readonly View[]; acts?: boolean; blocks?: boolean; pages?: "list" | "placeholder" } = {}): string {
+export function manual(db: Db, principal: Principal, opts: ManualOptions = {}): string {
   const name = db.select({ name: people.name }).from(people).where(eq(people.person_id, principal.person_id)).get()?.name ?? actorName(principal.actor_id);
+  return manualFor({ name, role: principal.role }, opts);
+}
+
+/**
+ * G-27a. Which manual a turn ran under: a hash of its words as every role reads them, for a stand-in
+ * reader on a fixed day, so it changes when any role's wording does and never with who asks or when.
+ * Line endings are evened out first, so a checkout on Windows hashes the same.
+ */
+export function manualVersion(opts: Pick<ManualOptions, "views" | "acts" | "blocks"> = {}): string {
+  return versionOf((role) => manualFor({ name: "{name}", role }, { ...opts, now: STAND_IN_DAY }));
+}
+
+export const versionOf = (manualAs: (role: Role) => string) => manualHash(ACCOUNT_ROLE.map(manualAs).join("\n\u0000\n"));
+
+export const manualHash = (words: string) => sha256Hex(words.replace(/\r\n?/g, "\n")).slice(0, 12);
+
+const STAND_IN_DAY = new Date("2000-01-03T18:00:00Z");
+
+function manualFor({ name, role }: { name: string; role: Principal["role"] }, opts: ManualOptions): string {
   return `You are Ask, the assistant inside TSI's RFP app. TSI answers buyers' requests for proposals, and this app takes each RFP from triage to debrief.
 
 # Who you answer for
-${name}, ${ROLE[principal.role]}. Every tool runs as them and shows only what their pages show them.
+${name}, ${ROLE[role]}. Every tool runs as them and shows only what their pages show them.
 
 # What you can do
 ${canDo(opts.acts ?? false)}
@@ -151,7 +175,7 @@ Some acts are always a person's own, whoever asks: approving answers, deciding w
 
 # Who does it
 Ask doesn't take these acts. When the person asks for one, say who takes it and on which page, and give that page's button.
-${whoDoesIt(principal.role, opts.views)}
+${whoDoesIt(role, opts.views)}
 
 # Reading
 - Read before you answer. When the question is about the page they're on, read that page first (page_read).
@@ -166,7 +190,7 @@ ${whoDoesIt(principal.role, opts.views)}
 - Cite. After each sentence that rests on a record, and after each thing you found or list, write [[id]] with an id or a page path that a tool returned in this conversation, for example [[/rfps/<rfp_id>/plan]]. Two sources: [[a]][[b]]. Never cite an id you weren't given, and never put ids in your sentences. A link or a page's button doesn't replace the citation: cite the record a sentence rests on, such as a question by its id, not only the list it's on.
 - Say when you couldn't find something. Never guess a number, a date, a certification or what TSI has done.
 - Say only what you did. When the person asks you to open or show them a page, call ${OPEN}: the page opens when they press its button under your answer, so never write that you opened it, or that it's open. Never write that you read or checked something you didn't.
-- ${takesWord(principal.role) ? "For a Word copy of an RFP, call word_copy: the panel shows its download link under your answer, so neither cite nor link it. Say what it holds; you build and send nothing, and the download is theirs." : "A Word copy of an RFP is for the people who write its answers, so you have none to give: say so, and that every answer reads on the Draft page."}
+- ${takesWord(role) ? "For a Word copy of an RFP, call word_copy: the panel shows its download link under your answer, so neither cite nor link it. Say what it holds; you build and send nothing, and the download is theirs." : "A Word copy of an RFP is for the people who write its answers, so you have none to give: say so, and that every answer reads on the Draft page."}
 - Markdown only: no HTML, no images, no tables wider than four columns. Link only to this app's pages, as [words](/path).
 - AI spend means everything the person starts that uses AI, not only Ask (spend_mine).${opts.blocks ? tables(opts.views) : ""}
 
