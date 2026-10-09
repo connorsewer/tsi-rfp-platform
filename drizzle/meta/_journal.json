@@ -288,13 +288,6 @@
       "when": 1791572610336,
       "tag": "0040_event_chain",
       "breakpoints": true
-    },
-    {
-      "idx": 41,
-      "version": "6",
-      "when": 1791579214217,
-      "tag": "0041_prompts",
-      "breakpoints": true
     }
   ]
 }
