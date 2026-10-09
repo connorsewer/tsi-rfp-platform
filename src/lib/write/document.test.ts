@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { eq } from "drizzle-orm";
 import { openDb, type Db } from "@/lib/domain/db";
+import { createRetrievalSnapshot } from "@/lib/retrieve/snapshot";
 import * as S from "@/lib/domain/schema";
 import { documentOf, notesFor, type DocumentSection } from "./document";
 import { firstOpen } from "./document-start";
@@ -50,6 +52,41 @@ describe("documentOf", () => {
     expect(answers.map((a) => a.mine)).toEqual([true, false]);
     expect(scope).toMatchObject({ total: 2, drafted: 1, mine: true });
     expect(reports.requirement_id).toBe(answers[1].requirement_id);
+  });
+
+  it("reads every answer's sources, passages and cover in a fixed number of statements, however many answers the page has", () => {
+    const page = (count: number) => {
+      const { db, rfp_id } = setup();
+      const neil = db.insert(S.people).values({ name: "Neil Carter", department: "IT" }).returning().get();
+      db.insert(S.domain_owners).values({ person_id: neil.person_id, domain: "information_security", role_type: "primary" }).run();
+      const entry = db.insert(S.content_items).values({ content_type: "atomic_answer", title: "Access control", content_text_or_reference: "We use role-based access control.", origin: "responsive_export", content_hash: "h1" }).returning().get();
+      const questions = outline(db, rfp_id, Array.from({ length: count }, (_, i) => [`Describe access control, part ${i + 1}.`] as [string]));
+      for (const q of questions) {
+        db.update(S.requirements).set({ category: "security" }).where(eq(S.requirements.requirement_id, q.requirement_id)).run();
+        const snap = createRetrievalSnapshot(db, {
+          rfp_id,
+          requirement_id: q.requirement_id,
+          query: q.requirement_text,
+          hits: [{ content_item_id: entry.content_item_id, content_hash: "h1", lexical_rank: 1, score: null, title: entry.title, trust_status: entry.trust_status, usage_count: 0, origin: entry.origin, line_of_business_tags: [], domain_tags: [], snippet: "" }],
+        });
+        db.insert(S.response_items).values({ rfp_id, requirement_id: q.requirement_id, response_text: `We use role-based access control. [${entry.content_item_id}]`, version: 1, status: "drafted", retrieval_snapshot_id: snap.retrieval_snapshot_id }).run();
+      }
+      const client = (db as unknown as { $client: import("better-sqlite3").Database }).$client;
+      const prepare = client.prepare.bind(client);
+      let statements = 0;
+      client.prepare = ((sql: string) => (statements++, prepare(sql))) as typeof client.prepare;
+      const doc = documentOf(db, rfp_id, []);
+      client.prepare = prepare;
+      const answers = doc.sections.flatMap((s) => s.blocks).filter((b) => b.kind === "answer");
+      expect(answers).toHaveLength(count);
+      for (const a of answers) {
+        expect(a.item?.sourceSet).toEqual([{ content_item_id: entry.content_item_id, rank: 1 }]);
+        expect(a.item?.passages).toEqual({ [entry.content_item_id]: "We use role-based access control." });
+        expect(a.expert).toEqual({ domain: "information_security", name: "Neil Carter" });
+      }
+      return statements;
+    };
+    expect(page(12)).toBe(page(2));
   });
 
   it("puts questions before any heading in one untitled section", () => {
