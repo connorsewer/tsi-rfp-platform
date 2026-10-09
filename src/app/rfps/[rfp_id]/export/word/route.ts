@@ -8,6 +8,8 @@ import { exportKey, lastEvent, recordEvent } from "@/lib/export/paths";
 import { wordRefused } from "@/lib/export/takes-word";
 import { answersWorkingCopy } from "@/lib/export/word";
 import { writer } from "@/lib/shell/me";
+import { documentOf } from "@/lib/write/document";
+import { wordDeskOn, wordNotes } from "@/lib/write/word-out";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +18,8 @@ export const dynamic = "force-dynamic";
  * (also kept under data/exports, as before). Otherwise a working copy: every answer, or
  * the ones named by `?requirement=`, each in a tagged control so an edited copy can come back.
  * S-04: downloading the same answers again serves the same file and records no new event.
+ * Writer view W3 (WORD_DESK=on): `?notes=1` puts the Document's margin notes in as Word comments,
+ * and `?out=1` marks the answers as out with the person on the Document until a file comes back.
  * Only a writer or a super admin takes one (`takes-word.ts`).
  */
 export async function GET(request: Request, ctx: RouteContext<"/rfps/[rfp_id]/export/word">) {
@@ -31,9 +35,14 @@ export async function GET(request: Request, ctx: RouteContext<"/rfps/[rfp_id]/ex
       return docxResponse(fs.readFileSync(file), path.basename(file));
     }
     const requirement_ids = url.searchParams.getAll("requirement").filter(Boolean);
-    const copy = await answersWorkingCopy(db, rfp_id, { requirement_ids });
-    const key = exportKey([...[...latestResponses(db, rfp_id)].map(([id, r]) => `${id}:${r.version}`).sort(), "only", ...requirement_ids]);
-    if (lastEvent(db, rfp_id, "export.word_downloaded")?.metadata.key !== key) {
+    const signed = gate.me;
+    const desk = wordDeskOn();
+    const out = desk && url.searchParams.get("out") === "1";
+    const notes = desk && url.searchParams.get("notes") === "1" ? wordNotes(documentOf(db, rfp_id, [signed.personId, signed.actorId]).sections) : undefined;
+    const copy = await answersWorkingCopy(db, rfp_id, { requirement_ids, notes });
+    const key = exportKey([...[...latestResponses(db, rfp_id)].map(([id, r]) => `${id}:${r.version}`).sort(), "only", ...requirement_ids, ...(out ? ["out"] : [])]);
+    // Taking answers out marks them every time, so a second download after a file came back marks them again.
+    if (out || lastEvent(db, rfp_id, "export.word_downloaded")?.metadata.key !== key) {
       recordEvent(db, {
         rfp_id,
         event_type: "export.word_downloaded",
@@ -42,7 +51,7 @@ export async function GET(request: Request, ctx: RouteContext<"/rfps/[rfp_id]/ex
         correlation_id: `export-${rfp_id}`,
         related_object_type: requirement_ids.length === 1 ? "requirement" : "export_file",
         related_object_id: requirement_ids.length === 1 ? requirement_ids[0] : null,
-        metadata: { copy: "working", file_name: copy.file_name, answers: copy.count, key },
+        metadata: { copy: "working", file_name: copy.file_name, answers: copy.count, key, ...(out ? { out: true, requirement_ids: copy.requirement_ids } : {}) },
       });
     }
     return docxResponse(copy.buffer, copy.file_name);

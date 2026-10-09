@@ -56,7 +56,9 @@ describe("the Word routes", () => {
     const rfp_id = rfp();
     signIn("viewer");
     const before = exports().length;
-    for (const r of [await word(rfp_id), await word(rfp_id, "?copy=approved"), await proposal(rfp_id)]) {
+    // W3's take-out (`?out=1`) too, with the Word desk on: a viewer marks nothing out.
+    vi.stubEnv("WORD_DESK", "on");
+    for (const r of [await word(rfp_id), await word(rfp_id, "?copy=approved"), await word(rfp_id, "?notes=1&out=1"), await proposal(rfp_id)]) {
       expect(r.status).toBe(403);
       expect(await r.text()).toBe(WORD_IS_WRITERS);
     }
