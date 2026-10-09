@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { and, asc, eq, inArray, isNull, lt, max, notExists, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, lt, max, notExists, sql } from "drizzle-orm";
 import type { UIMessage } from "ai";
 import type { Principal } from "@/lib/actions/principal";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
@@ -260,6 +260,11 @@ export function loadConversation(
         .all()
     : [];
   return { conversation, turns: turns.map((t) => ({ ...t, parts: parts.filter((p) => p.turn_id === t.turn_id) })) };
+}
+
+/** This person's conversations, most recent first, for the panel's list. Nobody else's. */
+export function conversationsFor(db: Db, principal: Principal, limit = 30): Conversation[] {
+  return db.select().from(ask_conversations).where(eq(ask_conversations.actor_id, principal.actor_id)).orderBy(desc(ask_conversations.updated_at)).limit(limit).all();
 }
 
 /** A tool call's part is history once it has an outcome; one cut off mid-call is left out, so the model never sees a call without its result. */

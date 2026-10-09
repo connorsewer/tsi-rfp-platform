@@ -1,0 +1,114 @@
+"use client";
+
+import { ChevronRight } from "lucide-react";
+import { useState } from "react";
+import { usdFine } from "@/lib/format/money";
+import { cn } from "@/lib/utils";
+import type { Part, ShownTurn } from "./use-ask";
+
+/**
+ * WO-ask step 1 item 5 (the folded work line). One line says what Ask is doing, in words: no
+ * spinner and no "Thinking…". When the turn ends it folds to "Worked for 4s" with what it read and
+ * what it cost, one click from every step.
+ */
+
+export interface ToolPart {
+  type: `tool-${string}`;
+  toolCallId: string;
+  state: "input-streaming" | "input-available" | "output-available" | "output-error";
+  input?: Record<string, unknown>;
+  output?: Record<string, unknown>;
+  errorText?: string;
+}
+
+export const isTool = (p: Part): p is Part & ToolPart => p.type.startsWith("tool-");
+export const toolName = (p: ToolPart) => p.type.slice("tool-".length);
+
+const quoted = (v: unknown) => (typeof v === "string" && v ? `“${v}”` : "");
+
+/** What a tool call does, as a verb: "Reading" while it runs, "Read" once done. */
+export function verb(p: ToolPart, done: boolean): string {
+  const input = p.input ?? {};
+  const page = typeof p.output?.page === "string" ? p.output.page : typeof input.path === "string" ? input.path : "the page";
+  switch (toolName(p)) {
+    case "page_read":
+      return `${done ? "Read" : "Reading"} ${page}`;
+    case "page_open":
+      return `${done ? "Opened" : "Opening"} ${typeof input.path === "string" ? input.path : "a page"}`;
+    case "app_search":
+      return `${done ? "Searched" : "Searching"} the app for ${quoted(input.query)}`.trim();
+    case "library_search":
+      return `${done ? "Searched" : "Searching"} the library for ${quoted(input.query)}`.trim();
+    case "spend_mine":
+      return done ? "Checked your AI spend" : "Checking your AI spend";
+    case "ask_clarify":
+      return done ? "Asked you" : "Asking you";
+    default:
+      return done ? "Looked something up" : "Looking something up";
+  }
+}
+
+const ended = (p: ToolPart) => p.state === "output-available" || p.state === "output-error";
+
+/** The live line: what the last step is doing now. */
+export function liveVerb(parts: Part[]): string {
+  const last = parts.at(-1);
+  if (!last) return "Reading your question";
+  if (last.type === "text") return "Writing the answer";
+  if (isTool(last)) return ended(last) ? "Thinking it through" : verb(last, false);
+  return "Thinking it through";
+}
+
+function took(turn: ShownTurn): string {
+  const ms = turn.finished_at ? new Date(turn.finished_at).getTime() - new Date(turn.started_at).getTime() : 0;
+  const s = Math.max(1, Math.round(ms / 1000));
+  return s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${s % 60}s`;
+}
+
+/** "read 3 pages, searched twice". */
+function tally(tools: ToolPart[]): string {
+  const count = (names: string[]) => tools.filter((t) => names.includes(toolName(t))).length;
+  const times = (n: number) => (n === 1 ? "once" : n === 2 ? "twice" : `${n} times`);
+  const read = count(["page_read"]);
+  const searched = count(["app_search", "library_search"]);
+  return [read ? `read ${read === 1 ? "1 page" : `${read} pages`}` : null, searched ? `searched ${times(searched)}` : null].filter(Boolean).join(", ");
+}
+
+export function WorkLine({ turn }: { turn: ShownTurn }) {
+  const [open, setOpen] = useState(false);
+  const tools = turn.parts.filter(isTool) as ToolPart[];
+  if (turn.status === "running")
+    return (
+      <p className="flex items-center gap-2 text-meta text-tertiary" aria-live="polite">
+        <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-activity motion-safe:animate-pulse" />
+        <span key={liveVerb(turn.parts)} className="truncate motion-safe:animate-morph">
+          {liveVerb(turn.parts)}
+        </span>
+      </p>
+    );
+  if (!tools.length && !turn.spent_usd) return null;
+  const summary = [`Worked for ${took(turn)}`, tally(tools), turn.spent_usd ? usdFine(turn.spent_usd) : null].filter(Boolean).join(" · ");
+  return (
+    <div className="flex flex-col gap-1">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        className="flex items-center gap-1 self-start rounded-xs text-meta text-tertiary hover:text-muted-foreground focus-visible:focus-ring"
+      >
+        <ChevronRight aria-hidden className={cn("size-3 transition-transform duration-(--dur-1)", open && "rotate-90")} />
+        {summary}
+      </button>
+      {open && (
+        <ol className="flex flex-col gap-0.5 border-l border-border pl-3 text-meta text-tertiary">
+          {tools.map((t) => (
+            <li key={t.toolCallId} className="text-pretty">
+              {verb(t, true)}
+              {t.state === "output-error" || t.output?.ok === false ? <span className="text-muted-foreground"> · {String(t.errorText ?? t.output?.error ?? "It didn't work.")}</span> : null}
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  );
+}

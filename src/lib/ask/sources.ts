@@ -1,0 +1,115 @@
+import { eq, inArray } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import { content_items, facts_registry, package_items, people, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
+import { formatEvidenceRef } from "@/lib/evidence/load";
+import { clipAtWord } from "@/lib/text/clip";
+import { matchRoute } from "./view";
+import { VIEWS } from "./views";
+
+/**
+ * WO-ask step 1 item 8 (citations with several sources). What a citation chip shows, read from the
+ * records when the panel draws them, for the person reading: never from the model's words. A
+ * record that's gone shows "Not available to you". Quotes are plain text; the panel never sets
+ * them as HTML.
+ */
+export type Source =
+  | { kind: "page" | "rfp" | "question" | "answer" | "entry" | "fact" | "file" | "person"; label: string; detail?: string; href?: string; ev?: string; quote?: string }
+  | { kind: "missing"; label: string };
+
+export const NOT_AVAILABLE = "Not available to you";
+const QUOTE_CHARS = 280;
+
+const quote = (text: string | null | undefined) => (text?.trim() ? clipAtWord(text.replace(/\s+/g, " ").trim(), QUOTE_CHARS) : undefined);
+
+/** Every id a conversation's answers cite, from their checked `data-cite` parts, each once. */
+export function citedIds(turns: ReadonlyArray<{ parts: ReadonlyArray<{ part: unknown }> }>): string[] {
+  const ids = new Set<string>();
+  for (const t of turns)
+    for (const { part } of t.parts) {
+      const p = part as { type?: string; data?: { ids?: unknown } };
+      if (p.type === "data-cite" && Array.isArray(p.data?.ids)) for (const id of p.data.ids) if (typeof id === "string") ids.add(id);
+    }
+  return [...ids];
+}
+
+/** A page's name, from the view that reads it: what the app calls it, never what the model wrote. */
+function page(path: string, rfpName: (id: string) => string | undefined): Source {
+  const pathname = new URL(path, "http://app.local").pathname.replace(/(.)\/$/, "$1");
+  const view = VIEWS.filter((v) => matchRoute(v.route, pathname)).sort((a, b) => a.route.split("[").length - b.route.split("[").length)[0];
+  if (!view) return { kind: "missing", label: NOT_AVAILABLE };
+  const rfp = /^\/rfps\/([^/]+)/.exec(pathname)?.[1];
+  const detail = rfp ? rfpName(rfp) : undefined;
+  return detail ? { kind: "page", label: view.title, detail, href: path } : { kind: "page", label: view.title, href: path };
+}
+
+/** What each cited id stands for now. Ids are record ids (lowercase UUIDs) or app paths. */
+export function sourcesFor(db: Db, ids: readonly string[]): Record<string, Source> {
+  const out: Record<string, Source> = {};
+  const records = [...new Set(ids.filter((id) => !id.startsWith("/")))];
+  const rfps = new Map(
+    db
+      .select({ id: rfp_opportunities.rfp_id, name: rfp_opportunities.rfp_name, issuer: rfp_opportunities.issuer_name })
+      .from(rfp_opportunities)
+      .all()
+      .map((r) => [r.id, r] as const),
+  );
+  const rfpName = (id: string) => rfps.get(id)?.name ?? undefined;
+  for (const id of ids) if (id.startsWith("/")) out[id] = page(id, rfpName);
+  if (!records.length) return out;
+
+  for (const id of records) {
+    const rfp = rfps.get(id);
+    if (rfp) out[id] = { kind: "rfp", label: rfp.name, detail: rfp.issuer ?? undefined, href: `/rfps/${id}` };
+  }
+  const left = () => records.filter((id) => !out[id]);
+
+  const questions = db
+    .select({ id: requirements.requirement_id, rfp_id: requirements.rfp_id, label: requirements.source_label, text: requirements.requirement_text })
+    .from(requirements)
+    .where(inArray(requirements.requirement_id, left()))
+    .all();
+  for (const q of questions)
+    out[q.id] = { kind: "question", label: q.label ? `Question ${q.label}` : "A question", detail: rfpName(q.rfp_id), href: `/rfps/${q.rfp_id}/drafting?requirement=${q.id}`, quote: quote(q.text) };
+
+  const answers = db
+    .select({ id: response_items.response_item_id, rfp_id: response_items.rfp_id, requirement_id: response_items.requirement_id, version: response_items.version, text: response_items.response_text, label: requirements.source_label })
+    .from(response_items)
+    .leftJoin(requirements, eq(requirements.requirement_id, response_items.requirement_id))
+    .where(inArray(response_items.response_item_id, left()))
+    .all();
+  for (const a of answers)
+    out[a.id] = {
+      kind: "answer",
+      label: a.label ? `Answer to ${a.label}` : "An answer",
+      detail: [rfpName(a.rfp_id), `version ${a.version}`].filter(Boolean).join(" · "),
+      href: `/rfps/${a.rfp_id}/drafting?requirement=${a.requirement_id}`,
+      quote: quote(a.text),
+    };
+
+  const entries = db
+    .select({ id: content_items.content_item_id, title: content_items.title, type: content_items.content_type, body: content_items.content_text_or_reference })
+    .from(content_items)
+    .where(inArray(content_items.content_item_id, left()))
+    .all();
+  for (const e of entries)
+    out[e.id] = { kind: "entry", label: e.title, detail: "Library", ev: formatEvidenceRef({ kind: "item", id: e.id }), quote: e.type === "attachment" || e.type === "source_document" ? undefined : quote(e.body) };
+
+  const facts = db.select().from(facts_registry).where(inArray(facts_registry.fact_id, left())).all();
+  for (const f of facts) {
+    const value = f.value_text ?? (f.value_number != null ? [f.value_number.toLocaleString("en-US"), f.unit].filter(Boolean).join(" ") : null);
+    out[f.fact_id] = { kind: "fact", label: f.label, detail: "Facts registry", ev: formatEvidenceRef({ kind: "fact", id: f.fact_id }), quote: quote(value) };
+  }
+
+  const files = db
+    .select({ id: package_items.package_item_id, rfp_id: package_items.rfp_id, name: package_items.normalized_display_name, original: package_items.original_filename })
+    .from(package_items)
+    .where(inArray(package_items.package_item_id, left()))
+    .all();
+  for (const f of files) out[f.id] = { kind: "file", label: f.name || f.original || "A file", detail: rfpName(f.rfp_id), href: `/rfps/${f.rfp_id}/package` };
+
+  const persons = db.select({ id: people.person_id, name: people.name, title: people.title }).from(people).where(inArray(people.person_id, left())).all();
+  for (const p of persons) out[p.id] = { kind: "person", label: p.name, detail: p.title ?? undefined };
+
+  for (const id of left()) out[id] = { kind: "missing", label: NOT_AVAILABLE };
+  return out;
+}
