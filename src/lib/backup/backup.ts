@@ -61,6 +61,25 @@ export function backupOn(env: Record<string, string | undefined> = process.env):
   return env.BACKUP === "on" || !env.RAILWAY_ENVIRONMENT_NAME || env.RAILWAY_ENVIRONMENT_NAME === "production";
 }
 
+/** How long the last good backup may age before the keeper is told (G-01b): two missed nights. */
+export const STALE_AFTER_MS = 48 * 3_600_000;
+
+/**
+ * G-01b. Why backups aren't protecting the live site right now, or null while they are. Only where
+ * a backup is meant to run (the live site, or BACKUP=on), so a staging copy or a laptop stays quiet.
+ * A run that failed is the background_stalled act's to tell; this covers what never fails loudly:
+ * no bucket, BACKUP=off, or no good copy for two days.
+ */
+export function backupsNotRunning(db: Db, env: Record<string, string | undefined> = process.env, now = new Date()): { reason: string; lastAt: string | null } | null {
+  if (env.BACKUP !== "on" && env.RAILWAY_ENVIRONMENT_NAME !== "production") return null;
+  const lastAt = backupState(db).last?.at ?? null;
+  if (env.BACKUP === "off") return { reason: "Backups are switched off on the server, so nothing is copied off the volume.", lastAt };
+  if (bucketConfig(env) === null) return { reason: "No backup bucket is set up, so nothing is copied off the volume.", lastAt };
+  if (!lastAt) return { reason: "No backup has been made yet.", lastAt };
+  if (now.getTime() - new Date(lastAt).getTime() > STALE_AFTER_MS) return { reason: "The last good backup is more than two days old.", lastAt };
+  return null;
+}
+
 export function backupState(db: Db): State {
   const row = db.select().from(settings).where(eq(settings.key, STATE_KEY)).get();
   return (row?.value as State | undefined) ?? {};

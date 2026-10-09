@@ -30,6 +30,13 @@ export const PINNED_ENV = { OPENAI_SPEND_CEILING_USD: "1000", TZ: "UTC", EMBEDDI
  */
 export const ACTS_ENV = { ASK: "on", CSP: "enforce", ASK_ACTS: "on" } as const;
 
+/**
+ * Ask, Drawn: what a scenario that shows tables (`blocks: true`) runs with on top. Every other one
+ * runs with them off, so no stored replay ever offers `ask_show` and the manual they were recorded
+ * with stays the same.
+ */
+export const BLOCKS_ENV = { ASK: "on", CSP: "enforce", ASK_BLOCKS: "on" } as const;
+
 /** Runs `fn` with only the runtime's variables, `PINNED_ENV` and `extra`, then puts the environment back. */
 export async function pinnedEnv<T>(openaiKey: string, fn: () => Promise<T>, extra: Readonly<Record<string, string>> = {}): Promise<T> {
   const saved = { ...process.env };

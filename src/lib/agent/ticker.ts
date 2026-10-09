@@ -1,3 +1,4 @@
+import { log } from "@/lib/log/logger";
 import type { Db } from "@/lib/domain/db";
 import { deliverDue, pruneDeliveries } from "./deliver";
 import { agentAccessOn } from "./keys";
@@ -24,7 +25,7 @@ export async function tick(db: Db, now = new Date()): Promise<void> {
       lastPrune = now.getTime();
     }
   } catch (err) {
-    console.error("[agent routines]", err);
+    log.error("agent", "routines tick failed", { err });
   } finally {
     running = false;
   }

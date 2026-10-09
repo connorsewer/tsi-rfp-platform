@@ -1,3 +1,4 @@
+import { log } from "@/lib/log/logger";
 import type { ZohoRow } from "@/lib/rfp/zoho-import";
 import type { CrmAdapter, CrmCheck, CrmModule, CrmPick, CrmUpdate, CrmUpdateAnswer, CrmUser } from "./adapter";
 
@@ -147,7 +148,7 @@ export function zohoAdapter(opts: { env?: Env; fetch?: Fetch; now?: () => number
         const json = await get<{ data?: Array<Record<string, unknown>> }>(`/Deals?${q}`);
         for (const d of json?.data ?? []) out.set(String(d.id), d);
       } catch (err) {
-        console.error("[crm] deals", err instanceof Error ? err.message : err);
+        log.error("crm", "deals read failed", { err });
         return out;
       }
     }

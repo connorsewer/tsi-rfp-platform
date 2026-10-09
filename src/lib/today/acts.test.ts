@@ -192,6 +192,22 @@ describe("openActs", () => {
     for (const k of ACT_KINDS) expect(kinds, k).toContain(k);
   });
 
+  it("tells the keeper once when backups aren't running on the live site (G-01b)", () => {
+    const { db } = seed();
+    const ids = (keeper: boolean) => openActs(db, { ids: [NIKKI], keeper }, NOW).map((a) => a.id).filter((id) => id.startsWith("background_stalled"));
+    expect(ids(true)).toEqual([]);
+    process.env.RAILWAY_ENVIRONMENT_NAME = "production";
+    try {
+      expect(ids(true)).toEqual(["background_stalled:backups_off"]);
+      expect(ids(false)).toEqual([]);
+      // A backup that ran and failed is the stalled act's to tell, so it isn't said twice.
+      recordBackgroundRun(db, "backup", false, new Error("The database copy failed its integrity check."));
+      expect(ids(true)).toEqual(["background_stalled:app"]);
+    } finally {
+      delete process.env.RAILWAY_ENVIRONMENT_NAME;
+    }
+  });
+
   it("asks nothing of a sent RFP but its receipt", () => {
     const { db, sgi } = seed();
     const before = openActs(db, NIKKI, NOW).filter((a) => a.rfpId === sgi.rfp_id);

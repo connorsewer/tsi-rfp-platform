@@ -1,22 +1,23 @@
 import { stripPlanted } from "@/lib/ai-gateway/trust-boundary";
 
 /**
- * WO-ask step 0b item 7 (C2, D-122). Text nobody at TSI wrote, by where it came from. Anything a
+ * WO-ask step 0b item 7 (C2, D-122). Text nobody at TSI wrote, by where it came from (`says`; `short`
+ * after a table's column name, "Question, buyer's words"). Anything a
  * tool or a view returns from one of these goes through `outside()`, which labels it and takes out
  * planted lines; saving a step that carries one marks the conversation for good (`store.ts`), and
  * a marked conversation never offers memory. `buyer` sources also lose a line claiming TSI already
  * meets a requirement, as `untrusted()` in `agent/ops.ts` does for outside agents.
  */
 export const UNTRUSTED_SOURCES = {
-  buyer_file: { says: "an RFP's own files", buyer: true },
-  library_import: { says: "library text imported from a document", buyer: false },
-  expert_reply: { says: "an expert's reply through a review link", buyer: false },
-  intake_email: { says: "an intake email", buyer: true },
-  portal_listing: { says: "a buyer portal listing", buyer: true },
-  crm_note: { says: "a CRM note", buyer: false },
-  word_upload: { says: "a Word upload", buyer: false },
-  agent_request: { says: "an outside agent's request", buyer: false },
-} as const satisfies Record<string, { says: string; buyer: boolean }>;
+  buyer_file: { says: "an RFP's own files", short: "buyer's words", buyer: true },
+  library_import: { says: "library text imported from a document", short: "imported words", buyer: false },
+  expert_reply: { says: "an expert's reply through a review link", short: "expert's words", buyer: false },
+  intake_email: { says: "an intake email", short: "email's words", buyer: true },
+  portal_listing: { says: "a buyer portal listing", short: "portal's words", buyer: true },
+  crm_note: { says: "a CRM note", short: "CRM note's words", buyer: false },
+  word_upload: { says: "a Word upload", short: "Word upload's words", buyer: false },
+  agent_request: { says: "an outside agent's request", short: "outside agent's words", buyer: false },
+} as const satisfies Record<string, { says: string; short: string; buyer: boolean }>;
 
 export type UntrustedSource = keyof typeof UNTRUSTED_SOURCES;
 

@@ -97,6 +97,13 @@ describe("command palette search", () => {
     expect(matchesQuery("lib rev", "Library review queue")).toBe(true);
     expect(matchesQuery("write x", "Write")).toBe(false);
   });
+
+  it("gives every entry its own id, since the palette keys rows by id (design audit S1-03)", () => {
+    for (const path of ["/today", "/rfps/abc/drafting", "/rfps/abc/review/approve"]) {
+      const ids = goToEntries(path).map((e) => e.id);
+      expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
+    }
+  });
 });
 
 // WO-ask step 1 item 7: with Ask on, "Ask the app" becomes one row that opens Ask with the words typed.

@@ -1,3 +1,6 @@
+import type { Instrumentation } from "next";
+import { log } from "@/lib/log/logger";
+
 /**
  * Next calls this once when the server starts. AI plan 2.6: start the background queue's worker
  * (src/lib/chain/queue.ts). It first closes the runs the previous process left open and puts the
@@ -15,9 +18,9 @@ export async function register() {
     const [{ gateway }, { startWorker }] = await Promise.all([import("@/lib/ai-gateway/index"), import("@/lib/chain/kinds")]);
     try {
       const r = startWorker(getDb(), gateway, { recover: true, bootAt });
-      if (r.closed || r.resumed.length) console.log(`[queue] closed ${r.closed} interrupted run(s), resumed ${r.resumed.length}`);
+      if (r.closed || r.resumed.length) log.info("queue", "recovered at start", { closed: r.closed, resumed: r.resumed.length });
     } catch (err) {
-      console.error("[queue]", err);
+      log.error("queue", "worker did not start", { err });
     }
   }
   // D-103: agent routines tick once a minute, and only while AGENT_ACCESS is on.
@@ -49,7 +52,7 @@ function scheduleBackup({ backupOn, maybeBackup }: typeof import("@/lib/backup/b
       const r = await maybeBackup(getDb());
       if (r) recordBackgroundRun(getDb(), "backup", true);
     } catch (err) {
-      console.error("[backup]", err);
+      log.error("backup", "nightly backup failed", { err });
       recordBackgroundRun(getDb(), "backup", false, err);
     }
   };
@@ -64,10 +67,10 @@ function scheduleEmailReminders(getDb: () => import("@/lib/domain/db").Db) {
     try {
       const { sendReminders } = await import("@/lib/email/send");
       const n = await sendReminders(getDb());
-      if (n) console.log(`[email] sent ${n} reminder(s)`);
+      if (n) log.info("email", "reminders sent", { sent: n });
       recordBackgroundRun(getDb(), "email_reminders", true);
     } catch (err) {
-      console.error("[email]", err);
+      log.error("email", "reminders failed", { err });
       recordBackgroundRun(getDb(), "email_reminders", false, err);
     }
   };
@@ -81,7 +84,7 @@ async function scheduleCrmSync(getDb: () => import("@/lib/domain/db").Db) {
   if (!crm().configured()) return;
   const tick = async () => {
     const r = await autoCrmSync(getDb(), crm());
-    if (r && !r.ok) console.error("[crm]", r.message);
+    if (r && !r.ok) log.error("crm", "sync failed", { message: r.message });
     // D-162. A run that didn't start (not set up, already running) says nothing either way.
     if (r) recordBackgroundRun(getDb(), "crm_sync", r.ok, r.ok ? null : r.message);
   };
@@ -100,12 +103,22 @@ function scheduleSweep(maybeSweep: () => Promise<import("@/lib/retrieve/sweep").
     try {
       const r = await maybeSweep();
       if (r) await record(true);
-      if (r) console.log(`[sweep] fixed ${r.fixed.word_index + r.fixed.vectors + r.fixed.fact_links}; ${r.facts.due} facts due, ${r.facts.proposed} proposed; ${r.edits?.proposals ?? 0} repeated edits`);
+      if (r) log.info("sweep", "weekly sweep ran", { fixed: r.fixed.word_index + r.fixed.vectors + r.fixed.fact_links, facts_due: r.facts.due, facts_proposed: r.facts.proposed, repeated_edits: r.edits?.proposals ?? 0 });
     } catch (err) {
-      console.error("[sweep]", err);
+      log.error("sweep", "weekly sweep failed", { err });
       await record(false, err).catch(() => {});
     }
   };
   setTimeout(tick, 5_000).unref();
   setInterval(tick, 6 * 3_600_000).unref();
 }
+
+/**
+ * G-14a. Every error a page, route or action throws on the server, as one log line carrying the
+ * same reference the error page shows ("Reference 1234567"), so a person can quote it and whoever
+ * reads the log finds the line. Path only, never the query string or headers.
+ */
+export const onRequestError: Instrumentation.onRequestError = (err, request, context) => {
+  const digest = (err as { digest?: string } | null)?.digest;
+  log.error("request", "unhandled error", { ref: digest ?? null, method: request.method, path: request.path.split("?")[0], route: context.routePath, kind: context.routeType, err });
+};

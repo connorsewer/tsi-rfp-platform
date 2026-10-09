@@ -6,7 +6,8 @@ import { takesWord } from "@/lib/export/takes-word";
 import { STAGES } from "@/lib/rfp/stages";
 import { actorName } from "@/lib/shell/people";
 import { TSI_ZONE } from "@/lib/time/zone";
-import { CLARIFY, OPEN } from "./tools";
+import { BLOCKS_PER_TURN, COLUMNS_MAX, MIN_ROWS } from "./blocks";
+import { CLARIFY, OPEN, SHOW } from "./tools";
 import type { View } from "./view";
 import { VIEWS } from "./views";
 
@@ -36,6 +37,33 @@ export function pageList(views: readonly View[] = VIEWS): string {
 const stageList = () =>
   STAGES.map((s) => `- ${s.label} (${s.about.toLowerCase()}): ${s.sub.map((v) => `${v.label} at /rfps/[rfp_id]/${v.path}`).join("; ")}`).join("\n");
 
+/**
+ * Ask, Drawn: the lists a table can show, compiled from the views' own declarations, so the model is
+ * told only what exists: each page's lists by key, their columns by key and name, and the filters
+ * the page reads.
+ */
+export function tableList(views: readonly View[] = VIEWS): string {
+  return views
+    .flatMap((v) =>
+      Object.entries(v.lists ?? {}).map(
+        ([key, l]) =>
+          `- ${v.route}, list ${key} (${l.label.toLowerCase()}): columns ${Object.entries(l.columns)
+            .map(([k, c]) => `${k} (${c.label})`)
+            .join(", ")}. ${l.filters.length ? `Filters: ${l.filters.join(", ")}.` : "No filters."}`,
+      ),
+    )
+    .sort()
+    .join("\n");
+}
+
+const tables = (views?: readonly View[]) => `
+
+# Tables
+- When the answer is a list of ${MIN_ROWS} or more rows that a table says better than words (questions, requirements, acts), read the page with page_read, then in your next step write one sentence that answers and call ${SHOW} in that same step: name the page by the path and query you read, the list, and up to ${COLUMNS_MAX} of its columns, by their keys below. The app fills every cell from the records and shows how many there are; you write no rows, and you don't repeat them in words.
+- Nothing draws a table but that call: if you haven't called it, don't mention a table. A table's title names what it lists, with no count. After the table, say only what it doesn't show, or nothing; never say the first sentence again.
+- Never a table for one fact, and at most ${BLOCKS_PER_TURN} a turn. For anything more about the rows, read the page again.
+${tableList(views)}`;
+
 const dayOf = (now: Date) => new Intl.DateTimeFormat("en-US", { timeZone: TSI_ZONE, weekday: "long", year: "numeric", month: "long", day: "numeric" }).format(now);
 
 /** What Ask can do: read only (step 1), or make the changes its act tools offer (step 2, `ASK_ACTS`). */
@@ -50,7 +78,7 @@ function canDo(acts: boolean): string {
 - When a tool refuses, say why in the person's words and follow its fix. For a change no tool offers, say plainly you can't make it here, and open the page where they can (${OPEN}).`;
 }
 
-export function manual(db: Db, principal: Principal, opts: { now?: Date; views?: readonly View[]; acts?: boolean } = {}): string {
+export function manual(db: Db, principal: Principal, opts: { now?: Date; views?: readonly View[]; acts?: boolean; blocks?: boolean } = {}): string {
   const name = db.select({ name: people.name }).from(people).where(eq(people.person_id, principal.person_id)).get()?.name ?? actorName(principal.actor_id);
   return `You are Ask, the assistant inside TSI's RFP app. TSI answers buyers' requests for proposals, and this app takes each RFP from triage to debrief.
 
@@ -75,7 +103,7 @@ Some acts are always a person's own, whoever asks: approving answers, deciding w
 - Say only what you did. When the person asks you to open or show a page, call ${OPEN}; a link in your answer only offers the page. Never write that you opened, read or checked something you didn't.
 - ${takesWord(principal.role) ? "For a Word copy of an RFP, call word_copy: the panel shows its download link under your answer, so neither cite nor link it. Say what it holds; you build and send nothing, and the download is theirs." : "A Word copy of an RFP is for the people who write its answers, so you have none to give: say so, and that every answer reads on the Draft page."}
 - Markdown only: no HTML, no images, no tables wider than four columns. Link only to this app's pages, as [words](/path).
-- AI spend means everything the person starts that uses AI, not only Ask (spend_mine).
+- AI spend means everything the person starts that uses AI, not only Ask (spend_mine).${opts.blocks ? tables(opts.views) : ""}
 
 # The RFP stages
 ${stageList()}

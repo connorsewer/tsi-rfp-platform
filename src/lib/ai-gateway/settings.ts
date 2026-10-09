@@ -1,7 +1,8 @@
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { getDb } from "@/lib/domain/db";
-import type { AiProvider, ModelTier } from "@/lib/domain/enums";
+import { MODEL_TIER, type AiProvider, type ModelTier } from "@/lib/domain/enums";
+import { recordEvent } from "@/lib/domain/events";
 import { settings } from "@/lib/domain/schema";
 
 /**
@@ -111,6 +112,24 @@ export async function getTiers(db: Db = getDb()): Promise<Tiers> {
 
 export async function setTiers(tiers: Tiers, db: Db = getDb()): Promise<void> {
   await writeSetting(db, KEYS.tiers, tiers);
+}
+
+/**
+ * G-05. Puts a change of model on the record: which tiers moved, from what to what, and who moved
+ * them, so "who changed the model on Tuesday" has an answer. Nothing is written when nothing moved.
+ */
+export function recordTierChange(db: Db, from: Tiers, to: Tiers, actor_id: string): void {
+  const moved = MODEL_TIER.filter((t) => from[t].provider !== to[t].provider || from[t].model_id !== to[t].model_id);
+  if (!moved.length) return;
+  recordEvent(db, {
+    correlation_id: `settings-${crypto.randomUUID()}`,
+    event_type: "settings.models_changed",
+    actor_type: "user",
+    actor_id,
+    related_object_type: "setting",
+    related_object_id: KEYS.tiers,
+    metadata: { changes: Object.fromEntries(moved.map((t) => [t, { from: from[t], to: to[t] }])) },
+  });
 }
 
 /** Stored prices with the catalog laid over them, so a model added to the catalog is priced on an existing db. */
