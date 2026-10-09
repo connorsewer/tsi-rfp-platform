@@ -1,0 +1,93 @@
+{
+ "key": "0f64f9404bc9761a86ee064ba2458f04",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_004050885ac1ee01006ac944e6caa487d28dde8952ad6cf1d7:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_004050885ac1ee01006ac944e6caa487d28dde8952ad6cf1d7",
+     "reasoningEncryptedContent": "gAAAAABqyUTmiW2EeWnh6bxdij7cxpX_i2NNs82Foxcb3mhbNdlH8GXqe6pqW-f_ZoqxaEbIKQt2UBNwsRoE4G3TZ-iLLq-YpnOPd5M7umgZ3SqxWLuAuebylVvJ_LYoZudBPQeRCCAXkWuQwPtOaPRNWxYE-HtUz7KfEOgzRC08KxaYYhQmuX1NtbMaOyWhbEWKXHMUeLlKl4D64QisvBuu4gNvnT6exsMns5BDDLScpc13rgtel2Y4gV1YZntEwwmUNR46VJ3GzfT8Msa8NXhyqFFDapjxEzeSHZhH4Y-7EcAL3TfG_kKy41knWzph_DZrzZ7AXfxc5keg_D-JXdKmHww6pj0khWWQAKdLT1LXg-QzI75j72BW-Amh-hoKaVks4qPXyBYr_uQNcO5-Ib2mc5K78izT5XgK7TNX86LWM1hW2spJrNbhsbn-pcIcfn3yFYShXa5c5AjKlE9p-6gqYCp4Y-7aGoa4QI_CBfCiSfN5IeM0gugGw7YTKdfFuTWgZB2Rh9TLIFoVVwOP9uZIHq5ncn79sJ2zwAIaEy4FjREA8ZbiZIwp002fCH36B0HtLvNiEDlwjWkTyGq6yDbW-9N8j8fkmPuYp87YKlCyTPcIxfbubNyIyGNrckQwNX_YP00oRtQjkLSBa5KS4jbTBn1WqNMvp576pQ9b6vhZIibDo9fNoYxrpTaYKkR0y2uaHV63MCGJzvZ0lMgDmmW84EWxeD5sOItGiiKxE9v4L9xj0qRfSvxSz77O7H5WjgNQGHmtG4z9M6wmdH-Diqyeo2XG7yrgG9qQ7z6k5DdsO3ZZNRKlaaDl4I2wH4-cAh0TFkZ3Ky_mIazy3xUhwj4yY5Q0DtGL1LusXg4gEUDt7ehCHmg-vuzOtpgDV2aI9QJWv_qQ8rUEwBLm5aUoZgjViL6eorlnIc6rYoH7MD5-wRY0Um8AALm0IUTf60a_GFUBUOBRC_JH8DzJVwL1jLXvd8j4lkYK9wdrr_XXjuiKq1eLheKNy8ypB8TPj1M37o2yL9f7X_AKvb7RbqlBpvd3acg1b6GlqRcvWkPGAF48gcAWEIkjslrpIzfjZ4y_sq07BL06tEMFMjsDmzHa7Pd2n9kCnsyC870HGazoc-qIvff9lJgpuRV0stv5CiVqKtJ4F3UFJStaBuf0gsoeayOUqfXQDZbdZg=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_004050885ac1ee01006ac944e6caa487d28dde8952ad6cf1d7:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_004050885ac1ee01006ac944e6caa487d28dde8952ad6cf1d7",
+     "reasoningEncryptedContent": "gAAAAABqyUTnFFLWz3XEEkJ45H5HKGrlkeX0wxMclUKKNpW3G7oTFJEB8a3rcOx-xSA_VpMqCCAq-lrMSikX4bbnirV55kYvTGjDONfPhxvMce765p4DLTQi9KGytmK1fXSH6pMrZevT9JRKfi5eXtfTtIG_Uv1jzb1z7CpBSlq9TeI-KbNvhpZjDU5ouN5OFC6hcRUk-WjZ_ueWKnIPgsuPRvES9QRdzOyV6IifD7N1oF4CivcdjV8mQ9GzXJhxy49UnzkBNkU2ovan0JRUyeoi-KhMDDh8yvt2SIdfD0iPQ3HjWnJU2YjwOarI5S6S6R6GoYTny6QciFOYK0K9DsigmfijXW1Rq-vGIO5fXzlQSXNJ8gK7VFoneVTEAB8PSQC8E4Xjad_uMWHNJvH5Nf2FXkE12hLAckYco_4PY7B_nJao6URFvYBifBmPuZM6AiNp22zYt04aQbs1w0tXkJs0tZUf4H3LwqUH6b9GzceiYoqLptXz82UBm3Mz9KJZXzEBHgYBDp3MaS69KD5lZZA4He-BQevU1ujs-8GBFkGxTc6vG3O1qRvOWbQE73NDica4e5NnntLUu6eFvFPk7KltfXR7HIgsYzTxzIqFV1-aWuEhs7T6RbtjHTmYihahgitUs8srsyq5vKG7nl63ZttJxI__TBXkJPYv-VpCswOzVQ37RcT16p0Z6iuS4uv_BxTSj7TIkrJ2GZDeVLMhp9Pm5HtCwyAOOn8p2Xi5Vao6EUxGivxD2-vH6zPaeoyZnYx7aGOY-tQhPfoTqb1FbFDejelNDaEPZoAuUHJz82jNgx8riMpFpFwz4RH_jch1oyqm8xRMF3SQ_RFhsWExw17WrqHC3JztenIM4gJH8EnoHTxDjMQ2oP1nE9_gWLbcf65t36d7rGkWW-jwT6YrV_gJi6IxbIuUwf3ym3RXw2cBfZRSwrhNiko4vD8UBAU8foZUSrYmNogi3xVwGPVu8zyqzISiOFIu-q9798Vf-xMgQ7sx1p2blo8_0myGafxZb3RgQlyEy7dTURVGKEjvZVLxmrRxkVyvChzGM7ZE1yZXMUZSsCxDLd_x5J8f_bJVK9c7W-K2mWCfmhqXQA81zJdEY6ztQrbpINIoKlvN-_vprvnnF10apXVuauDB715S6nFzw7dE80WSAA5H6QXoLc9N_DpFixedXAFTgX0lMcjJfPWsCgYjZQdDBCENvi1zqpzrntfKTygfZem6_hG3_-L-1-2n5e3JiOvUPV6QJ_jKpGq08hmvCl5lwMzwaGv-z1GqRQyenrVmtV-ThOnOL0ipVOqB7h-jJLqWyn94MNSbtp1cNHYWDB1haoEan103oDjKt9PedT-xGFd9MuwHD_abV3-MqBrbkzuCEcO8ly5nONdQOLDHumIEROGdZKkCGVMt76R3VINMjTFFgo96r36bU32tfGLAHmwZwh1JrQjF7iTpk9SNLiYpAlSWZJk8ltCexcrXVEKIfpF0eVTUg_JA1bYKuRfMg2BXhU8ZUYLB13fDodYST5x_V5Ozp21ODBZSZ4D7yhWMKubSV8d4nlLpjtX9Gv48BA=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_004050885ac1ee01006ac944e7c25087d29c06565e6026becf",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_004050885ac1ee01006ac944e7c25087d29c06565e6026becf",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_004050885ac1ee01006ac944e7c25087d29c06565e6026becf",
+   "delta": "**Go:** Nikki Parker decided to pursue, citing TSI’s existing Canadian collections footprint. [[/rfps/⟨id:1⟩/decision/summary]]  \n**Watch:** Risk is high, with 33 gates open; Canadian data residency and a Saskatchewan collection agency licence are key conditions. [[/rfps/⟨id:1⟩/decision/summary]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_004050885ac1ee01006ac944e7c25087d29c06565e6026becf",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_004050885ac1ee01006ac944e7c25087d29c06565e6026becf",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 3687,
+     "noCache": 3,
+     "cacheRead": 2820,
+     "cacheWrite": 864
+    },
+    "outputTokens": {
+     "total": 172,
+     "text": 111,
+     "reasoning": 61
+    },
+    "raw": {
+     "input_tokens": 3687,
+     "input_tokens_details": {
+      "cache_write_tokens": 864,
+      "cached_tokens": 2820
+     },
+     "output_tokens": 172,
+     "output_tokens_details": {
+      "reasoning_tokens": 61
+     },
+     "total_tokens": 3859
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_004050885ac1ee01006ac944e6161887d2b900ca9b9958191a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
