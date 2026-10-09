@@ -3,7 +3,7 @@ import type { Principal } from "@/lib/actions/principal";
 import { openDb } from "@/lib/domain/db";
 import { definitions } from "@/lib/actions/registry";
 import { actWay } from "./acts";
-import { ACT_PAGE, ALWAYS_HUMAN, manual, manualHash, manualVersion, whoDoesIt } from "./manual";
+import { ACT_PAGE, ALWAYS_HUMAN, manual, manualHash, manualVersion, versionOf, whoDoesIt } from "./manual";
 import { VIEWS } from "./views";
 
 // What Ask is told it can do: read only in step 1, and in step 2 the changes its act tools offer, only on the person's word.
@@ -97,6 +97,14 @@ describe("the manual's version (G-27a)", () => {
     const edited = views.map((v, i) => (i === 0 ? { ...v, title: `${v.title} page` } : v));
     expect(manualVersion({ views: edited })).not.toBe(before);
     expect(manualVersion({ views: views.map((v) => ({ ...v })) })).toBe(before);
+  });
+
+  it("changes when only one role's words do", () => {
+    const as = (role: Principal["role"]) => manual(db, { ...neil, role }, { now: NOW });
+    const viewer = as("viewer");
+    const edited = viewer.replace("A Word copy of an RFP is for the people", "A Word copy of an RFP is for those");
+    expect(edited).not.toBe(viewer);
+    expect(versionOf((role) => (role === "viewer" ? edited : as(role)))).not.toBe(versionOf(as));
   });
 
   it("reads Windows line endings as the same words", () => {

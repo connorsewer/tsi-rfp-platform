@@ -2,7 +2,9 @@ import { eq } from "drizzle-orm";
 import type { Who } from "@/lib/actions/define";
 import type { Principal } from "@/lib/actions/principal";
 import { definitions } from "@/lib/actions/registry";
+import type { Role } from "@/lib/auth/accounts";
 import type { Db } from "@/lib/domain/db";
+import { ACCOUNT_ROLE } from "@/lib/domain/enums";
 import { people } from "@/lib/domain/schema";
 import { takesWord } from "@/lib/export/takes-word";
 import { STAGES } from "@/lib/rfp/stages";
@@ -135,13 +137,15 @@ export function manual(db: Db, principal: Principal, opts: ManualOptions = {}): 
 }
 
 /**
- * G-27a. Which manual a turn ran under: a hash of its words for a stand-in reader on a fixed day, so
- * it changes when the manual's wording does and never with who asks or when. Line endings are
- * evened out first, so a checkout on Windows hashes the same.
+ * G-27a. Which manual a turn ran under: a hash of its words as every role reads them, for a stand-in
+ * reader on a fixed day, so it changes when any role's wording does and never with who asks or when.
+ * Line endings are evened out first, so a checkout on Windows hashes the same.
  */
 export function manualVersion(opts: Pick<ManualOptions, "views" | "acts" | "blocks"> = {}): string {
-  return manualHash(manualFor({ name: "{name}", role: "super_admin" }, { ...opts, now: STAND_IN_DAY }));
+  return versionOf((role) => manualFor({ name: "{name}", role }, { ...opts, now: STAND_IN_DAY }));
 }
+
+export const versionOf = (manualAs: (role: Role) => string) => manualHash(ACCOUNT_ROLE.map(manualAs).join("\n\u0000\n"));
 
 export const manualHash = (words: string) => sha256Hex(words.replace(/\r\n?/g, "\n")).slice(0, 12);
 
