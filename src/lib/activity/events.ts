@@ -9,6 +9,7 @@ const EVENT_LABEL: Record<string, string> = {
   "rfp.owner_assigned": "Owner assigned",
   "rfp.details_edited": "RFP details edited",
   "rfp.deleted": "RFP deleted",
+  "retention.purged": "Old records cleared",
   "requirement.owner_assigned": "Question owner assigned",
   "final_qa.started": "Final QA started",
   "final_qa.signed_off": "Final QA signed off",

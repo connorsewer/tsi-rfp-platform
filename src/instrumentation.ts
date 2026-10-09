@@ -42,6 +42,9 @@ export async function register() {
   // on the team's clock. Off until the bucket's variables are set; BACKUP=off stops it. Imported
   // here, inside the Node-only branch, so the edge build never traces better-sqlite3.
   scheduleBackup(await import("@/lib/backup/backup"), getDb);
+  // G-11a. The nightly retention purge, queued after 4 a.m. on the team's clock. Imported here,
+  // inside the Node-only branch, so the edge build never traces better-sqlite3.
+  scheduleRetention(await import("@/lib/retention/purge"), getDb);
 }
 
 function scheduleBackup({ backupOn, maybeBackup }: typeof import("@/lib/backup/backup"), getDb: () => import("@/lib/domain/db").Db) {
@@ -57,6 +60,19 @@ function scheduleBackup({ backupOn, maybeBackup }: typeof import("@/lib/backup/b
     }
   };
   setTimeout(() => void tick(), 120_000).unref();
+  setInterval(() => void tick(), 30 * 60_000).unref();
+}
+
+/** G-11a. Checks every half hour; the purge itself runs as a queue job once a night. */
+function scheduleRetention({ maybeQueuePurge }: typeof import("@/lib/retention/purge"), getDb: () => import("@/lib/domain/db").Db) {
+  const tick = () => {
+    try {
+      maybeQueuePurge(getDb());
+    } catch (err) {
+      log.error("retention", "could not queue the purge", { err });
+    }
+  };
+  setTimeout(() => void tick(), 180_000).unref();
   setInterval(() => void tick(), 30 * 60_000).unref();
 }
 
