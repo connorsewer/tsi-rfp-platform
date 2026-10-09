@@ -130,6 +130,8 @@ const EVENT_LABEL: Record<string, string> = {
   "account.signed_in": "Signed in",
   "account.sign_in_failed": "Sign-in refused",
   "backup.ran": "Backup ran",
+  "backup.checked": "Backup checked",
+  "account.locked": "Sign-in locked",
 };
 
 const FAMILY_LABEL: Record<string, string> = {
