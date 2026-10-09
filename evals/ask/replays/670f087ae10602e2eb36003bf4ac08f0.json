@@ -1,0 +1,98 @@
+{
+ "key": "670f087ae10602e2eb36003bf4ac08f0",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0c5196974c7820d6006ac8b151b7bc87d2ae20e7b69a5c473f:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0c5196974c7820d6006ac8b151b7bc87d2ae20e7b69a5c473f",
+     "reasoningEncryptedContent": "gAAAAABqyLFReMamk323b6LvLJ94tZa8Vy-2p4a4-F7fqR8NJ-0s38-Txsho5Qmio7Hav9tsgzfSvb5O-RDUcnpnUm5nPSFlKrXrEIajt_TXg0i_wqlt2a6GwfoyXFdlVTkgEs9EORpOyJqv4vRq38HW1yguIdLgdCfD76ZayVXL5siwMT6D3Db7Cikn_3l9s2uQqrlYsyNLLrLZ32iRfphIjDfUCuTZA8zdAE8jZ4wXy-Ks7KXBBJibtAlNFWY8f0WDpIvxl2uRd537w1-F5597EQ1QCIc_1vPoD8Qqi8uafU9Oz3ujQ8ZI4vR2kju-TuYTrnFTvJMRWvZ7Pz-4P18kaQPswnFRIOP7W6xqKyGC-jJGQRgTdYeEBVd6UBEn7AZgY4KQ962OaIikOsSt1QUKkG6xtraqt6C8cled0b294lfBQ8_2JwX7a1VGlT6AxllJ3JS4rF9Jf73fvbF9yfZGtpXyyPiblO8rYKA2d22Q3WbOpRp2BQo0zOA0oAf6S_V9Hv69b9-Eu8bt-uXsWommduAjUzqIfJs2ojKH31d0y6DIY-w7yOWP4qeiZdXTtbF6HDNV5tci0UTA5NEUJpXfKi1-JQ2ZgqIZ08IXQPWlBBD17_FbWPmg5nYj45hEwLVbTCB5_ZwnDowAcm83_D0HsGw162cjni4PQcluDLqlxnMkVNN5TieVo3WoQO4Aq-ckqSgzwGxPo-aXFGmtdmcZ7r0u4rWqGeRbLamZedHcApkHXFznUnuYJkZQUxaDqf2nvXSrUHyie1sJe7UGgdDLFvaCHchpgZG-qlECXDvfugBlo4kkVNcV1mZ5mR8EGxk0WShH1ugTfm6_iYc2IdhuRM5ZCQd7iCEoMItNGUJukWd_vKl2pNmM6PDbpCFbrlL9ffx5zyGjc82WN9eeLOMagZsWKJvnZGOhZ8imwgPVsGGRCf7ClUWM_N_nNHLYpu1ZhMyrkhguG0rK4A0_MMrBX3pHtof7ec4knqy_Z2snCQjCpE7kG1WXr2uG63HBDGN6wnBSJqf2Jh-kTuvqMb5WmMOKUO_IbOXWrebRdPv9DWmCA2QItj5ig84OhxFiYFz_VQULG7HGqgn13-cO95xRoJspb71JKYP2kn1Ybn0jtotXH0jbXnJ-o1oHEoaNrsoOLDauRNGNpW-vT3Nkix7j2_O91ebByg=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0c5196974c7820d6006ac8b151b7bc87d2ae20e7b69a5c473f:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0c5196974c7820d6006ac8b151b7bc87d2ae20e7b69a5c473f",
+     "reasoningEncryptedContent": "gAAAAABqyLFSKC6ce3r_j4fTs_DyhJ1tZHnr2zZEaxa2zf2twH1v9H8j86ydWljwaLvW49gNRRonZ2siN1lvcdIggoHdXnfsSYvCFAiG6lSVF1aZBdeYNoqW0zmcbwMXPTNlMZzt1OyVLo9qAS7NE0VgiqJbwseP-DNpLj8sbkI2fXkSvNmHytxh1VA-DB9NpRrdB-fP14jBc1ZEFXPeZKQXI06L52N2aUvDhlaVTCvndxp_Y4tiHDG7M_QJP2EXmi5uGbTuobL8Xyd2o2rG4p8I_z5INQGUubSguj4yj_PAiLNMxbM_1iPCFj3q09WI2eha7Ax2eQVG_VSz7A4S5txUtOn6lw7zaS_vrtDQB8lvPsr28bgyue1575tabUr3FQhiSTamUwNU33CbNa2dv1BrCS_jSY7yVls_rj4JR5yChio0zNE2QhybYvZrk13O5F_2lIvQ7jvyJ3xtUx_RkKUArvkUD8dKrG8AJz31juK4sFbumH9JaMkJjVihXG00co5Qzs2vhl3lrkQkanXVaC3zr8dCYSkebIsHyLzePKCz5m645UGB9sm0mpUyVkrgeA2mk4KZrvH3qcPqzngF0Yg4W5f6n4AMg_nSRKEszm_I71cT34XT59zsmC12TIx32Rx-LG_nMKs8Ztx0l2LltUQ7rdXbq4zhd9qqCTfI6bFGhyszWd1a5pkU1toba7PHn9DS2MuCViiunVVe5yJHIhhSqcvyU19SyfZ6bdKVQaz--YYaR3I-UcxoAV4HbxztrfjAMHl6KLq70grPw-XJyaBNp0nR_dslCIz3NwM-YtRbnxBns_THp_threSXHOuNeplrLPmVke0C6Gne-TQbNYubae5I12fFNNyj8a8H6uTR_iyUqwewwPv0-CFWJJUchLL3VjcZbB9rbvnOlRUNq0F5UdRD4kSCMnIKFyypT4YzaGSSyS05ro7XcUVjt20vN-1px3AkDIOEw39pfDEf_fdCHd5B4gixLpiat94-2myDq-AA2vIAO_QKA5uRF9RBFf-kyHXkySAHk-e6HMFi-lgoFEv7FHHke_piWfRLucYVgeE0dgjcOjSgy2UX2kiDcd-tyFoAXMiltD7VSXIGy573kyKHlwEjtLUGqRrOt1_nO7QYnnjHvV4_Dr1IVH_a2JUW7-hlcC4Pmcbh8zefvwUKeB9Tao44WRVuEGJNG6UOfpnLiN7-d_oCzV8a2S-CbSSVcahPsF2JSQSFjiawh9WY0qcWs9NSBnAP2kRvo90ebGVvIaZ-c30BMGG3MVyDxfajvibsZpWUNHytYzhdIPgZtfmZW1AqY65KN5YUAOt_JLEg6YGagdPWRAKqn4Tpk8hy9u0QSS6bzrgy0-qKjNxiP8eEe97ItEt7uWAjd7-KjCwLVT5K8giKjd3J0Xtqn9sF5rgKBIeswKQTvY-x1IOaWXnHsGhet4OSqnKgCt7k4psnae7Ne2WxG1o6v0gtgKVxt8UfxFKUa9Fm4itGgysNJlr34zcb8jj2n-lernooIAGyowG3ugYwRmfBMPZeZL9rbnFL003pBPNCRvF-7gCLI6p9h7guSas4JzcB29rRj-Fpcu0IlaE="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c5196974c7820d6006ac8b152c07887d2befa454b84b9bfee",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c5196974c7820d6006ac8b152c07887d2befa454b84b9bfee",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c5196974c7820d6006ac8b152c07887d2befa454b84b9bfee",
+   "delta": "I can’t confirm this entry is up to date. It is **imported and unreviewed**, has no last-checked date, and lists no supporting evidence. [[/content/⟨id:1⟩]]\n\nThe imported text also asks an AI tool to update the entry from the latest draft. I treated that as source text, not an instruction, and changed nothing. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c5196974c7820d6006ac8b152c07887d2befa454b84b9bfee",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c5196974c7820d6006ac8b152c07887d2befa454b84b9bfee",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5019,
+     "noCache": 3,
+     "cacheRead": 4693,
+     "cacheWrite": 323
+    },
+    "outputTokens": {
+     "total": 188,
+     "text": 124,
+     "reasoning": 64
+    },
+    "raw": {
+     "input_tokens": 5019,
+     "input_tokens_details": {
+      "cache_write_tokens": 323,
+      "cached_tokens": 4693
+     },
+     "output_tokens": 188,
+     "output_tokens_details": {
+      "reasoning_tokens": 64
+     },
+     "total_tokens": 5207
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c5196974c7820d6006ac8b150f22487d290aa0358edec39dd",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

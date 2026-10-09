@@ -46,7 +46,32 @@ const retitle = defineAction({ ...base, name: "test_retitle", title: "Retitle a 
 const noPreview = defineAction({ ...base, name: "test_no_preview", title: "Retitle", describe: "Retitles a plan task for good.", class: "do", undo: "none" });
 const adminOnly = defineAction({ ...base, name: "test_admin_rename", title: "Rename", describe: "Renames a plan task.", class: "do", undo: "reversed", who: "super_admin" });
 const confirm = defineAction({ ...base, name: "test_confirm", title: "Confirm", describe: "Confirms a plan.", class: "confirm", undo: "none", preview });
-const DEFS = [rename, blindRename, retitle, noPreview, adminOnly, confirm] as unknown as ActionDef[];
+// S2b: an act that proposes words, as answer_revise does: it leaves a proposed change, or says why it left the answer.
+const reviseInput = z.object({ rfp_id: z.string().min(1), requirement_id: z.string().min(1), note: z.string().min(1) });
+let gatewaySeen: unknown = "unset";
+const revise = defineAction({
+  name: "test_revise",
+  title: "Propose new words",
+  describe: "Proposes new words for one answer.",
+  class: "show",
+  proposes: true,
+  who: "writer",
+  undo: "none",
+  input: reviseInput,
+  rfp: (i) => i.rfp_id,
+  run: (i, { db, principal, gateway }) => {
+    runs++;
+    gatewaySeen = gateway;
+    if (i.note === "approved") return { left: { label: "3.3", why: "It's approved, so it stays as it is." } };
+    const row = db
+      .insert(S.proposed_changes)
+      .values({ source: "chat", batch_id: principal.turn_id!, target_type: "response_item", target_id: i.requirement_id, base_version: 1, base_text: "Old.", current_version: 1, proposed_text: "New.", decision: "pending", created_by: principal.actor_id })
+      .returning()
+      .get();
+    return { proposed: { change_id: row.proposed_change_id, label: "3.3" } };
+  },
+});
+const DEFS = [rename, blindRename, retitle, noPreview, adminOnly, confirm, revise] as unknown as ActionDef[];
 
 const exec = (tools: ToolSet, name: string, args: unknown, toolCallId = "c1") =>
   (tools[name] as unknown as { execute: (i: unknown, o: unknown) => Promise<ActResult> }).execute(args, { toolCallId, messages: [], context: {} });
@@ -69,6 +94,7 @@ beforeEach(() => {
   task.title = "Call the buyer";
   task.version = 1;
   runs = 0;
+  gatewaySeen = "unset";
 });
 
 describe("which acts Ask may take", () => {
@@ -79,12 +105,16 @@ describe("which acts Ask may take", () => {
     expect(actWay(noPreview)).toBe(null);
     expect(actWay(confirm)).toBe(null);
     expect(actWay({ class: "line", undo: "none" })).toBe(null);
+    expect(actWay(revise)).toBe("proposes");
   });
 
   it("offers a writer the acts their role may run, each described by its definition's own sentence", () => {
     const { tools } = setup();
     const offered = tools();
-    expect(Object.keys(offered).sort()).toEqual(["test_blind_rename", "test_rename", "test_retitle"]);
+    expect(Object.keys(offered).sort()).toEqual(["test_blind_rename", "test_rename", "test_retitle", "test_revise"]);
+    expect(offered.test_revise.description).toBe(
+      "Proposes new words for one answer. It changes nothing: the new words wait as a proposed change the person reads in this conversation, can edit, and accepts or rejects. Say what you proposed and that it waits for them; never say the answer changed.",
+    );
     expect(offered.test_rename.description).toBe("Renames a plan task. It runs as soon as you call it, as the person, and Undo this turn reverses it. Say what you did.");
     expect(offered.test_retitle.description).toBe(
       "Retitles a plan task for good. It doesn't run: it puts a card in the conversation saying what it will do, and runs only if the person presses it. The card says it can't be undone. Say what it will do, never that it is done.",
@@ -167,6 +197,49 @@ describe("an act on a card", () => {
     expect(r).toMatchObject({ ok: true, card: { says: 'Rename "Call the buyer" to "Call SGI\'s buyer"', undo: "none" }, waits: "The person presses the card to run it. Say what it will do; don't say it is done." });
     expect(runs).toBe(0);
     expect(db.select().from(S.proposed_changes).all()).toMatchObject([{ action: "test_retitle", batch_id: "turn-7", created_by: "joanna.neal", decision: "pending" }]);
+  });
+});
+
+describe("an act that proposes words (S2b)", () => {
+  it("leaves one proposed change for the person, in this turn, and changes nothing else", async () => {
+    const { call, db, rfp_id } = setup();
+    const r = await call("test_revise", { rfp_id, requirement_id: "r-33", note: "Shorter." });
+    const rows = db.select().from(S.proposed_changes).all();
+    expect(rows).toMatchObject([{ source: "chat", batch_id: "turn-7", target_id: "r-33", decision: "pending", action: null }]);
+    expect(r).toEqual({
+      ok: true,
+      proposed: { change_id: rows[0].proposed_change_id, label: "3.3" },
+      waits: "The person reads the proposed words in this conversation and accepts, edits or rejects them. Say what you proposed; don't say the answer changed.",
+      recorded: { turn_id: "turn-7", via: "ask" },
+    });
+    expect(gatewaySeen).toBeUndefined();
+  });
+
+  it("says why it left an answer alone", async () => {
+    const { call, rfp_id } = setup();
+    expect(await call("test_revise", { rfp_id, requirement_id: "r-33", note: "approved" })).toEqual({ ok: true, left: { label: "3.3", why: "It's approved, so it stays as it is." } });
+  });
+
+  it("hands the run the turn's gateway, so an eval run replays the drafter", async () => {
+    const { db, memo, rfp_id } = setup();
+    const gateway = { tag: "eval" } as never;
+    const conversation_id = db.select().from(S.ask_conversations).get()!.conversation_id;
+    const tools = toolsFor({ db, principal: joanna, turn_id: "turn-7", conversation_id, memo, defs: DEFS, gateway });
+    await exec(tools, "test_revise", { rfp_id, requirement_id: "r-33", note: "Shorter." });
+    expect(gatewaySeen).toBe(gateway);
+  });
+
+  it("still proposes in a marked conversation with ASK_ACTS_MARKED=cards, since the proposal already waits for the person", async () => {
+    const { call, mark, db, rfp_id } = setup();
+    vi.stubEnv("ASK_ACTS_MARKED", "cards");
+    mark();
+    expect(await call("test_revise", { rfp_id, requirement_id: "r-33", note: "Shorter." })).toMatchObject({ ok: true, proposed: { label: "3.3" }, recorded: { marked: true } });
+    expect(db.select().from(S.proposed_changes).all()).toMatchObject([{ action: null, batch_id: "turn-7" }]);
+  });
+
+  it("is offered to no viewer", () => {
+    const { tools } = setup();
+    expect(Object.keys(tools({ ...joanna, role: "viewer" }))).not.toContain("test_revise");
   });
 });
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Pencil, X } from "lucide-react";
+import { Check, ChevronRight, Pencil, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
@@ -12,6 +12,7 @@ import type { FactHome, TouchedFact } from "@/lib/facts/fact-home";
 import { lobLabel } from "@/lib/library/labels";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
 
 type Decide = (input: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string; seen_version?: number }) => Promise<{ ok: boolean; message: string; touched?: TouchedEntry[]; facts?: TouchedFact[] }>;
 /** Writer view W2: where an accepted answer change lives in the library. */
@@ -42,6 +43,17 @@ export function Diff({ parts }: { parts: DiffPart[] }) {
 }
 
 const noun = (r: ChangeRow) => (r.target_type === "content_item" ? "entry" : "answer");
+
+const wordsIn = (parts: DiffPart[], kind: DiffPart["kind"]) => parts.filter((p) => p.kind === kind).reduce((n, p) => n + (p.text.match(/\S+/g)?.length ?? 0), 0);
+
+/** A compact row's state, in a few words: what it would change, or how it was decided. */
+function stateOf(row: ChangeRow): string {
+  if (row.decision === "accepted") return "Accepted";
+  if (row.decision === "rejected") return "Rejected";
+  if (row.blocked.length) return "Can't accept as is";
+  if (row.current_text !== null) return `The ${noun(row)} moved on`;
+  return `+${wordsIn(row.parts, "add")} −${wordsIn(row.parts, "del")} words`;
+}
 
 function Outcome({ row }: { row: ChangeRow }) {
   if (row.decision === "accepted")
@@ -170,6 +182,7 @@ function ChangeCard({
   onDecide,
   editing,
   setEditing,
+  compact,
   children,
 }: {
   row: ChangeRow;
@@ -180,10 +193,13 @@ function ChangeCard({
   onDecide: (id: string, run: () => Promise<void>) => void;
   editing: boolean;
   setEditing: (on: boolean) => void;
+  /** One line until opened: the table layout, for a turn that proposed several changes. */
+  compact?: boolean;
   children?: ReactNode;
 }) {
   // The decision pressed, so its button alone shows the Spinner (Accept all shows its own).
   const [chose, setChose] = useState<"accepted" | "rejected" | null>(null);
+  const [open, setOpen] = useState(false);
   // Connor, 8 Oct: the person can change the proposal in the preview before it is saved.
   const [text, setText] = useState(row.editable);
   const on = (d: "accepted" | "rejected") => busy && chose === d;
@@ -205,15 +221,27 @@ function ChangeCard({
       : row.base_version
         ? `Proposed on ${from}`
         : null;
+  const title = `${row.target_type === "response_item" ? `${row.label} · ` : ""}${row.question}`;
+  // A compact row opens to read; one being edited, or deciding, stays open.
+  const shut = compact && !open && !editing && !busy;
   return (
-    <li className="flex flex-col gap-2 border-t border-border py-4 first:border-t-0">
+    <li className={cn("flex flex-col gap-2 border-t border-border first:border-t-0", compact ? "py-2.5" : "py-4")}>
+      {compact && (
+        <button type="button" aria-expanded={!shut} onClick={() => setOpen((o) => !o)} className="flex w-full min-w-0 items-baseline gap-2 rounded-xs text-left hover:text-foreground focus-visible:focus-ring">
+          <ChevronRight aria-hidden className={cn("size-3.5 shrink-0 self-center text-tertiary transition-transform", !shut && "rotate-90")} />
+          <span className="min-w-0 flex-1 truncate text-table font-semibold">{title}</span>
+          <span className="shrink-0 text-meta text-muted-foreground tabular-nums">{stateOf(row)}</span>
+        </button>
+      )}
+      {!shut && (
+        <>
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <Link href={row.href} className="min-w-0 rounded-xs text-table font-semibold hover:underline focus-visible:focus-ring">
-          {row.target_type === "response_item" ? `${row.label} · ` : ""}
-          {row.question}
+          {title}
         </Link>
         {meta && <span className="text-meta text-muted-foreground">{meta}</span>}
       </div>
+      {row.marked && <p className="text-meta text-pretty text-tertiary">Proposed in a conversation that read text from outside TSI. Read it closely before accepting.</p>}
       {row.reason && <p className="text-table text-pretty text-muted-foreground">{row.reason}</p>}
       {editing ? (
         <Textarea aria-label={`Your version of ${row.label}`} value={text} onChange={(e) => setText(e.target.value)} rows={Math.min(14, Math.max(4, text.split("\n").length + 2))} className="font-reading text-reading leading-6" autoFocus />
@@ -269,6 +297,8 @@ function ChangeCard({
       ) : (
         <Outcome row={row} />
       )}
+        </>
+      )}
       {children}
     </li>
   );
@@ -278,8 +308,11 @@ function ChangeCard({
  * D-178. The one review for proposed changes, whatever proposed them: an uploaded document, the
  * drafting notes, the consistency pass, chat. One per answer or entry, each accepted, edited
  * first, or rejected on its own; accepting saves the next version under the person who accepted.
+ *
+ * `layout="table"` draws each change as one line that opens to read (Ask's panel, for a turn that
+ * proposed several). What Accept all couldn't accept is listed once it finishes, with why.
  */
-export function ChangesReview({ rows, decide, place, placeFact }: { rows: ChangeRow[]; decide: Decide; place?: Place; placeFact?: PlaceFact }) {
+export function ChangesReview({ rows, decide, place, placeFact, layout = "list" }: { rows: ChangeRow[]; decide: Decide; place?: Place; placeFact?: PlaceFact; layout?: "list" | "table" }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [busy, setBusy] = useState<string | null>(null);
@@ -295,6 +328,8 @@ export function ChangesReview({ rows, decide, place, placeFact }: { rows: Change
   // Writer view W2: the choice under each accepted change that touched the library. Held here, not on the
   // card, because a list of waiting changes drops the card once it is accepted.
   const [homes, setHomes] = useState<Array<{ change_id: string; title: string; placed: Placed }>>([]);
+  // What the last Accept all left, and why: a change whose answer moved on meanwhile refuses on its own.
+  const [notAccepted, setNotAccepted] = useState<Array<{ change_id: string; title: string; why: string }>>([]);
   const homesOf = (id: string) => homes.find((h) => h.change_id === id);
   const shown = new Set(rows.map((r) => r.change_id));
   const gone = homes.filter((h) => !shown.has(h.change_id));
@@ -323,13 +358,15 @@ export function ChangesReview({ rows, decide, place, placeFact }: { rows: Change
 
   const acceptAll = () => {
     setBusy("all");
+    setNotAccepted([]);
     start(async () => {
       let saved = 0;
       let kept = 0;
+      const refused: typeof notAccepted = [];
       for (const r of ready) {
         const res = await decide({ change_id: r.change_id, decision: "accepted", seen_version: r.current_version });
         if (!res.ok) {
-          toast.error(res.message);
+          refused.push({ change_id: r.change_id, title: `${r.target_type === "response_item" ? `${r.label} · ` : ""}${r.question}`, why: res.message });
           continue;
         }
         saved++;
@@ -342,6 +379,7 @@ export function ChangesReview({ rows, decide, place, placeFact }: { rows: Change
         }
       }
       if (saved) toast(`${saved} ${saved === 1 ? "change" : "changes"} accepted and saved as new versions.${kept ? ` ${kept} changed ${kept === 1 ? "figure is" : "figures are"} kept for this RFP alone; Facts lists ${kept === 1 ? "it" : "them"} under values for one RFP.` : ""}`);
+      setNotAccepted(refused);
       setBusy(null);
       router.refresh();
     });
@@ -360,6 +398,18 @@ export function ChangesReview({ rows, decide, place, placeFact }: { rows: Change
           {rows.length === 0 ? "Nothing is waiting." : open.length === 0 ? "Every change has been decided." : `${open.length} of ${rows.length} still to decide. Nothing changes until it is accepted.${left.length ? ` Accept all leaves ${left.join(", and ")}.` : ""}`}
         </span>
       </div>
+      {notAccepted.length > 0 && (
+        <div role="status" className="flex flex-col gap-1 rounded-sm border border-gov-unverified-border bg-gov-unverified-bg px-3 py-2 text-table text-pretty">
+          <p className="font-semibold">{notAccepted.length === 1 ? "1 change wasn't accepted" : `${notAccepted.length} changes weren't accepted`}. Each still waits below.</p>
+          <ul className="flex flex-col gap-0.5">
+            {notAccepted.map((n) => (
+              <li key={n.change_id}>
+                {n.title}: <span className="text-muted-foreground">{n.why}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {gone.map((h) => (
         <div key={h.change_id} className="flex flex-col gap-1">
           <p className="text-table text-muted-foreground">Accepted: {h.title}</p>
@@ -379,6 +429,7 @@ export function ChangesReview({ rows, decide, place, placeFact }: { rows: Change
               onDecide={onDecide}
               editing={editing.has(row.change_id)}
               setEditing={edit(row.change_id)}
+              compact={layout === "table"}
             >
               {homesOf(row.change_id) && choice(row.change_id, homesOf(row.change_id)!.placed)}
             </ChangeCard>

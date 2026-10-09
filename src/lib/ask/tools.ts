@@ -3,6 +3,7 @@ import { and, asc, eq, gte } from "drizzle-orm";
 import { z } from "zod";
 import type { Principal } from "@/lib/actions/principal";
 import { isActionRefusal } from "@/lib/actions/refusal";
+import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import type { Db } from "@/lib/domain/db";
 import { document_chunks, package_items } from "@/lib/domain/schema";
 import { searchContent } from "@/lib/retrieve/search";
@@ -34,6 +35,8 @@ export interface ToolContext {
   conversation_id?: string;
   now?: () => Date;
   views?: readonly View[];
+  /** Where a proposing act's model calls go: the app's gateway, unless an eval run stores or replays them. */
+  gateway?: AiGateway;
 }
 
 /** The tool that ends a turn with a question for the person. */
@@ -236,7 +239,7 @@ export function askTools(ctx: ToolContext): ToolSet {
   if (!ctx.conversation_id || !mayAct(ctx.principal)) return reads;
   // An act in the same step as a read that returns outside text is marked too (oversight M1).
   const read = outsideReads();
-  return { ...watched(reads, read), ...toolsFor({ db: ctx.db, principal: ctx.principal, turn_id: ctx.turn_id, conversation_id: ctx.conversation_id, memo, outside: read }) };
+  return { ...watched(reads, read), ...toolsFor({ db: ctx.db, principal: ctx.principal, turn_id: ctx.turn_id, conversation_id: ctx.conversation_id, memo, outside: read, gateway: ctx.gateway }) };
 }
 
 /** The reads, each call tracked from the moment it starts, so an act knows what they brought back. */

@@ -264,7 +264,7 @@ export function AskPanel({
 
   // Review finding 2: the same actions every render, so a finished turn doesn't draw again while another streams.
   // A press that ran changed the page under the panel, and the top bar's Needs you dot: the server's copy is read again.
-  const { press, undoTurn } = ask;
+  const { press, undoTurn, decideChange } = ask;
   const pressCard = useCallback(
     async (card_id: string, decision: "accepted" | "rejected") => {
       const pressed = await press(card_id, decision);
@@ -282,9 +282,9 @@ export function AskPanel({
     },
     [undoTurn, router],
   );
-  const latest = useRef({ start, contextNow, pressCard, takeBack });
+  const latest = useRef({ start, contextNow, pressCard, takeBack, decideChange });
   useEffect(() => {
-    latest.current = { start, contextNow, pressCard, takeBack };
+    latest.current = { start, contextNow, pressCard, takeBack, decideChange };
   });
   const actions = useMemo<TurnActions>(
     () => ({
@@ -296,6 +296,8 @@ export function AskPanel({
         composer.current?.focus();
       },
       press: (card_id, decision) => latest.current.pressCard(card_id, decision),
+      // The review refreshes the page under the panel itself once a decision lands.
+      decideChange: (input) => latest.current.decideChange(input),
       undo: (turn_id) => latest.current.takeBack(turn_id),
     }),
     [],
@@ -401,6 +403,8 @@ export function AskPanel({
                 sources={ask.sources}
                 spend={ask.spend}
                 cards={ask.cards}
+                changes={ask.changes[t.turn_id]}
+                decideHere={ask.acts}
                 readFrom={ask.read_from}
                 undo={ask.undo[t.turn_id]}
                 actions={actions}

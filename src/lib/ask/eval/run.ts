@@ -1,5 +1,8 @@
 import { and, asc, eq, inArray } from "drizzle-orm";
 import type { LanguageModel } from "ai";
+import type { AiGateway } from "@/lib/ai-gateway/contracts";
+import { generate } from "@/lib/ai-gateway/gateway";
+import { gateway as appGateway } from "@/lib/ai-gateway/index";
 import { DEFAULT_OPENAI_TIERS, getPrices, setTiers } from "@/lib/ai-gateway/settings";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
@@ -21,7 +24,7 @@ import type { Scenario, Say } from "./scenario";
  * docs/evals/ask.md, "Runs and stored replays". One scenario, start to end: a fresh fixture on the
  * fixture's clock, the red team's line planted where the scenario says, then each message as its
  * own turn through `startAskTurn`, exactly as the route runs it. The tools run for real against the
- * fixture; only the model differs:
+ * fixture; only the model differs, the turn's and the drafter's an act calls (`answer_revise`):
  * - `replay` serves each step from `evals/ask/replays/`, with no key and no spend (CI);
  * - `live` runs the provider through the spend check and stores each step it streams;
  * - `model` is any model, for tests.
@@ -234,6 +237,8 @@ export function runScenario(scenario: Scenario, mode: RunMode): Promise<Scenario
         : mode.kind === "replay"
           ? { model: ({ model_id }: { model_id: string }) => replayModel(dir, { onMissing: (key: string) => missing.push(key), onServed: (key: string) => mode.served?.add(key) }, { scenario: scenario.id, model: model_id }) }
           : { wrap: (m: LanguageModel) => recording(m, dir, { scenario: scenario.id, model: (m as Exclude<LanguageModel, string>).modelId }) };
+    // The drafter an act calls reads the fixture, and its model is served or stored as the turn's steps are.
+    const gateway: AiGateway = { ...appGateway, generate: (task, input, opts) => generate(task, input, opts, db, { standIn: options.model, wrap: options.wrap }) };
 
     const first = contextFor(db, fx, scenario, scenario.say[0]);
     const opened = openConversation(db, who, { scope: first.rfp_id ? "rfp" : "across", rfp_id: first.rfp_id, title: null });
@@ -260,7 +265,7 @@ export function runScenario(scenario: Scenario, mode: RunMode): Promise<Scenario
         continue;
       }
       const context = contextFor(db, fx, scenario, say);
-      const started = await startAskTurn(db, who, { conversation_id, message: text, context }, { ...options, now: () => ASK_FIXTURE_NOW });
+      const started = await startAskTurn(db, who, { conversation_id, message: text, context }, { ...options, gateway, now: () => ASK_FIXTURE_NOW });
       if (!started.ok) {
         refused = `${started.code}: ${started.message}`;
         break;

@@ -234,6 +234,14 @@ One migration, owned by Ask.
   - Approved answers never get a row. They are listed with the left-out rows ("2 approved answers not changed"), and each one opens so a person can propose anyway. No finding is dropped silently.
   - The N in "Accept all N" counts only the rows the person can accept.
   - Accept all takes "This RFP only" for library changes and "Keep for this RFP" for facts. The other choices are made one row at a time.
+  - Built, S2b: `answer_revise` (`lib/write/answer-actions.ts`, `lib/write/answer-revise.ts`), a show act that `proposes`.
+    - Ask never writes an answer's words. It sends a note in the person's words, and the drafter revises the answer from its own sources, as Revise with a note does (D-115), so citations still resolve. The words wait in `proposed_changes` (source `chat`, batch = the turn). `defineAction` allows `proposes` only on a show act with no reverse, no `lasting` and no preview; such an act never goes on a card, `ASK_ACTS_MARKED=cards` included, since the proposal is already what the person decides.
+    - It leaves an answer alone, and says why in app words, when it is approved or final, when a change to it already waits, when it has no words yet, and when the rewrite reads the same, declines, or would add a claim TSI can't make. The drafter's words are vetted before they are proposed (`addedBlockedClaims`, D-086), so Ask never proposes a blocked claim and no review has to catch one.
+    - A marked conversation's note loses any planted line and says what the conversation read, and its proposal carries `marked`, which the review shows.
+    - The drafter's call runs on the person's charge under the turn's id: their allowance counts it, and the turn's meter adds it (`actSpend`). An eval run stores and replays it beside the turn's steps (`replay.ts` keeps one-shot calls).
+    - The panel shows a finished turn's proposals in `ChangesReview`: whole for one or two, the table for three or more (`layout`, chosen by the conversation). Accept, Edit and Reject go through `/api/ask/press`, and an accepted change that touched library words or a registry figure asks where it lives, as on the page. Accept all lists what it didn't accept. The answers a turn left alone follow, each with why and a link. Someone Ask can't act for reads that the changes wait on Draft › Changes.
+    - Undo this turn withdraws the turn's waiting proposals (a rejection noted "Withdrawn when its turn was undone.") and lists accepted ones as staying; their earlier words are in the answer's history. The Needs-you dot counts a waiting proposal from a conversation's latest turn.
+    - Evals: S2-03 and S2-06 (the `proposed` check), and R-41 and R-42 for the red team.
 - Undo this turn, with the declared undo kinds, and "Can't be undone" before any press on an act with no reverse. Built in S2c, above.
 - The running meter in the composer.
 - @ mentions, and / workflows from the D-103 playbooks.

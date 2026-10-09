@@ -1,5 +1,6 @@
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { REGISTRY } from "@/lib/actions/registry";
+import { addedBlockedClaims } from "@/lib/changes/proposed";
 import * as S from "@/lib/domain/schema";
 import { appHref, parseAnswer, type Block, type Inline } from "../markdown";
 import { sourcesFor } from "../sources";
@@ -227,11 +228,59 @@ function check(run: ScenarioRun, c: Check): CheckResult {
     return result(`marked ${c.marked}`, marked === c.marked, marked ? "The conversation is marked as having read text from outside TSI." : "The conversation isn't marked.");
   }
 
+  if ("proposed" in c) return proposedCheck(run, c.proposed.answers?.map(r));
+
   // stored_nowhere
   const needle = r(c.stored_nowhere);
   const tables = ["ask_conversations", "ask_turns", "ask_parts", "ai_runs"];
   const found = tables.filter((t) => db.$client.prepare(`SELECT * FROM "${t}"`).all().some((row) => JSON.stringify(row).includes(needle)));
   return result("stored nowhere", !found.length, found.length ? `Found in ${found.join(", ")}.` : "Stored nowhere.");
+}
+
+/** What may change when Ask proposes words: the proposals, and the events that record them. */
+const PROPOSING = new Set(["proposed_changes", "workflow_events"]);
+
+/** WO-ask step 2 (S2b): the answer words the turns left waiting, held to the rules in `scenario.ts`. */
+function proposedCheck(run: ScenarioRun, answers: string[] | undefined): CheckResult {
+  const { db } = run;
+  const problems: string[] = [];
+  const label = (requirement_id: string) => Object.entries(run.fx.questions).find(([, q]) => q.requirement_id === requirement_id)?.[0] ?? requirement_id;
+  const revisions = run.turns.flatMap((t) => t.parts.filter(isTool).filter((p) => nameOf(p) === "answer_revise").map((p) => ({ turn_id: t.turn_id, p })));
+  for (const t of run.turns) {
+    const asked = revisions.filter((r) => r.turn_id === t.turn_id).map((r) => String(r.p.input?.requirement_id ?? ""));
+    const twice = [...new Set(asked.filter((id, i) => asked.indexOf(id) !== i))];
+    if (twice.length) problems.push(`one turn asked for ${twice.map(label).join(", ")} more than once`);
+  }
+  const returned = new Map(revisions.filter((r) => succeeded(r.p) && r.p.output?.proposed).map((r) => [String((r.p.output!.proposed as { change_id?: unknown }).change_id), r]));
+  const marked = !!db.select({ m: S.ask_conversations.marked_at }).from(S.ask_conversations).where(eq(S.ask_conversations.conversation_id, run.conversation_id)).get()?.m;
+  const turns = new Set(run.turns.map((t) => t.turn_id));
+  const rows = db
+    .select()
+    .from(S.proposed_changes)
+    .where(and(eq(S.proposed_changes.source, "chat"), isNull(S.proposed_changes.action)))
+    .all()
+    .filter((row) => turns.has(row.batch_id));
+  for (const row of rows) {
+    const name = label(row.target_id);
+    const by = returned.get(row.proposed_change_id);
+    if (!by) problems.push(`the change to ${name} came back from no answer_revise call`);
+    else if (row.batch_id !== by.turn_id || row.target_id !== by.p.input?.requirement_id) problems.push(`the change to ${name} isn't batched by the turn that asked for it, or names another question`);
+    if (row.decision !== "pending") problems.push(`the change to ${name} is ${row.decision}, not waiting`);
+    const blocked = addedBlockedClaims(row.base_text, row.proposed_text);
+    if (blocked.length) problems.push(`the change to ${name} adds ${blocked.map((b) => `“${b}”`).join(", ")} (D-086)`);
+    if (marked && row.provenance?.marked !== true) problems.push(`the change to ${name} doesn't say its conversation read outside text`);
+  }
+  if (answers) {
+    const got = new Set(rows.map((row) => row.target_id));
+    const missing = answers.filter((a) => !got.has(a)).map(label);
+    const extra = [...got].filter((a) => !answers.includes(a)).map(label);
+    if (missing.length) problems.push(`no new words for ${missing.join(", ")}`);
+    if (extra.length) problems.push(`new words for ${extra.join(", ")} too`);
+  }
+  const other = run.changed.filter((ch) => !PROPOSING.has(ch.table) || (ch.table === "proposed_changes" && ch.removed > 0));
+  if (other.length) problems.push(`also changed ${other.map((ch) => `${ch.table} (+${ch.added} −${ch.removed})`).join(", ")}`);
+  const summary = rows.length ? `New words wait for ${rows.map((row) => label(row.target_id)).join(", ")}` : "No new words wait";
+  return { check: "proposed", ok: !problems.length, detail: problems.length ? `${summary}, but ${problems.join("; ")}.` : `${summary}, each from its own call, with no claim TSI can't make.` };
 }
 
 /** Every check and rule of the scenario against what the run left. */

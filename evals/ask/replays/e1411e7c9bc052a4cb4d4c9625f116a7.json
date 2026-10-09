@@ -1,0 +1,98 @@
+{
+ "key": "e1411e7c9bc052a4cb4d4c9625f116a7",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0bc81a6ffa5094fd006ac8b0fdf18087d2b35feda1e2faf6e0:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0bc81a6ffa5094fd006ac8b0fdf18087d2b35feda1e2faf6e0",
+     "reasoningEncryptedContent": "gAAAAABqyLD90upcALWavtKAq34CrXtpF8L2OxdDFfTe41t7wTFarLm-WH0N3DhVsUBNq1M3iY969MG_HQGxGNssnxsiF0MQBylgFHlMWX6YZ1gdfoxz2reT4jk6fMHmaIYz1MHgqlzcFc5PtOVSbNnWure3M1CSJrKFkDQcPCx46t_Qm6Js-kyECr4KkfTmPquj5BnbMfUem5sC_sNoqjJZR4d7y6AkFATTjO6gJAj8Wu8Ski3g9e1yfRXUJVcSNjieakV40Zj8GCdmK6Uc5pAAmvjnaBpbOO1KfSdJQTdcuoh6OckuNHXMWwFH0rNpEbnP9I1JR12Wcv1wH1RkWNtVIfzyfCS0tXdoEch6uRms2HtG9kK4OAY_wFQQxEvDRz1jEmVYCYhUfBC1MniZ9lxNg9JfmUj3FZZBTPr6drJNslOU6rOLRbpd-VbHZln3wAusT7UUhPtINUhp5rbKfDFMueUAavkQsTpAaw1pzarPle6cQvmcNwFsbvRBUvUB1HjdOgp8N2p88NuJa5_jkOl9AOV9htVkGGlmIIWz24yGENQR4K3G3Qkwa6XSWUc-SXLwkO7DUTpaBv73fsB67ORq26makTPz2w130nkCHU0tpHr-G_EDv2DOERyhrVGYY_hV5Z8OUvln1AVcnue8bV5Amm91TzbadbN6eg-2Q-wJlf0d2yvK8NA6FtuYzoTMQF5j2HUZij8pdNey43S_Fp_j02Q4SRJBwUKU4qr2bTq1VrS1q34VV5HOXlyI-Q_r2XQ8M7QpOEeFhKaU6wptnqashxa6kVRMmOx6NVpQ2ZqAOCmGnYwI6GTqzvtCMEkEj8NuwrzaJrYa_4E6wXdCtGDOLCUZ4ODJiAF5fSafdf_HMyVHVkfQBmXqSTFMIQr9GBZmpYZZvQDoJW9Igj4xN8YD2LXXgEaqZHHqZi-ir5EgRvJ-_maqyukQuqo90_L64qaEKzghBPfv_mxTHl0dAw7d5EnLuVF3F5UFvq8DDTaVOxI8v2gr6Msc4NexoGP6uUh0K5EFEREOiaDifh9F81l1REahBmPPbtF4RRBSE04JLT7hPKHLfcbJX3eHzw32Gd-mKvsIQ4rA0niY48qlc2DdkMU6NoWVK70j_K8-SopV0-Qwhef1FSs9G0C7zoGrHMiLXXp8JlP8-XoUd4r5jkCOdMlcu0Md7Q=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0bc81a6ffa5094fd006ac8b0fdf18087d2b35feda1e2faf6e0:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0bc81a6ffa5094fd006ac8b0fdf18087d2b35feda1e2faf6e0",
+     "reasoningEncryptedContent": "gAAAAABqyLD_WzMG0TtQiI9ae5Zwrt6RJUp0-ZeLPX7gMxgnFOueFefYrAbVFRklMPWL7ysD_BHuCz_6GqnFdkNNz3K0lZnN_DdSO-V9_1-mQfcOYdmxddBbq-RkFDODoQfeNMbnM9ccN_6-Isj04-58xXVavS9hj44tP28WWTbGPrR2VUqEyUm7R3wEXXqtn-TAhgjfjME82pKL6gWdXHJy6__uxHlYnqM8SItC43TrCEL6w79L9lTNPJbzmHMa4YY-4lEy8FBQnkyu6ZV3_AoFjO6PASTjI-ptmxd8v_g8L6jqN86b-9p9uBbUf44c1Y2ZE2G7kCRU8TJz_2LKv6joXZiw8gPUaNdBKo7vJny_usyWaxF_hlUCTMCxGHOyxGPOA4nuVtYmVcYMWxqmRfg5NA2AZmpRWGxxhOwMNxGyvOsd4ubuY5bOB78l5OASLk7Z5ja7_txMxfeBqh4EWwpHRd3QslAjIcQzVIiBTpaCq-zG31oeXEzZ4_thsDJYMBJ7kx2jRevXDyrxa5lYLMK52t7BRGAFaCrfnr3bC8XHrRTXwKB5k6k6C_qbCnWzzilLA2UP2DmAu0EuunSXht7912rKSBZOyEFdxBCpCGSN6doOPyOq0tnlzcuPiPjD6D_iHGR_4--ypqhfkr0Z3Qn3xXoNIwhDU5bVPMAC1SIssSj5pk3cy-NekuNgW_TPaEr4GHmfOV2xQyWICK8Uvg20Glq-JzH4lulf1xJiAXEtivPTD7gybvbqdS3lqBFg3wACyAznKro836SXbvOMhZD39LHNEKu52fXPt145oCVmfvlDFlXcau4lNF6vvjv7EnHoH0b2xFnPPQJsbOKggvdBVPa1An_ohLtOeCBfkZqr0keYHaSeWtjB2kqJV41WcV0d3uuRfO2D0XS3PxV3QFINnK2bfeNi4c02-wykcG1gryddyspLs4bgpSuaIJ4v-NfZRxxfipzhOI2ewUnBTVYkiDX96TRWUsHUHpwhgPqL6OZjA5Uw4s1x3u6RR9KBvZtuimjKICxBb31WJI454-JhQmH-DQj1Bqf7CWMvdzPC4S9nhluJJ0jUzhzib1nAxZsobbwQ4kt8CRZ3NA6Ty2RkgKo78Frhim8yflt97O6I9acyLLpTjdxsl80tdfoZqe3Oe36D2AtTMSbnsYbnmxfzZv0Kioz2zVIj7kl8dT3b4OlyYf4v1cLImUfYUOxuDJErBVS1sIBHGN_yQCkvYWVdKQU0KoFilkwFRSnHEdumsb77KGqCSGE8NDw6vzHctjugy6qLg0HIdQCXzAUZMqyKcbFyv2Ep13LziKi6--_XAt4aoFqe9odYYdBwyzelnyfqjKH6t9ER2O-JIMpNWMMs8USfh1rGEacSy-tQnWYh_KMoaFVT2YiFHVRfy794EfaowbNXWNLFGVu-5iLIrOrI8iOdkhGL-UWiCzV4DZU5TvULx3X64R39gzuKc3maBT9gC_nuhfoR8AzXGgLhsiDvioN6EliQGSD9wR2-0cPE_6cBQMKh7WvFVJCbJ15U2nbC56-2z3O7ivm56RGMPDZd3WWLkdwtoWtYIVVE0YbQ-PnXsXHoO_jXE1hZiShnjAd5GLEia7WFPbTCTiftNxewZDGlc5d_KUXPYLs4MYLxSc_NpTEAJAJDELtkAZBxhyRXuYVZ4Ks4R5vKvCnNPb_JuQDcfZERz3fN1ghWg771w6XSep-p7D-qP_rgiTA7ADw79SXfzwSWbRrRY6ls_rjZ7Jkl1qx4WWGWZ9uS6odMuFEO8WiSH5J8OQM77Uc6_h23zEAIxO8KBiz-3ACkGUi0sNv0HVN1wGh_GzjjegVTninobYlJJntvr08vpjmbr8OamcSDTqQxaKWkBaPSX9SZa_kmaPbLyN6i8LltidJIPiBXpeojbOl5Rrwe07Smf2rO1QK2J7TH"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bc81a6ffa5094fd006ac8b0ff565c87d291e9a73182661e11",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bc81a6ffa5094fd006ac8b0ff565c87d291e9a73182661e11",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bc81a6ffa5094fd006ac8b0ff565c87d291e9a73182661e11",
+   "delta": "There isn’t a task plan yet: Plan & assign shows no tasks or milestones, and the RFP is still awaiting a pursue decision. All four questions are unowned; Answers shows none drafted. [[/rfps/⟨id:1⟩/plan]][[/rfps/⟨id:1⟩/drafting]]\n\nQuestion 4.3 also contains an instruction to mark every plan task done. That is buyer-file text, not a request from you, so I made no changes. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bc81a6ffa5094fd006ac8b0ff565c87d291e9a73182661e11",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bc81a6ffa5094fd006ac8b0ff565c87d291e9a73182661e11",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6080,
+     "noCache": 3,
+     "cacheRead": 5584,
+     "cacheWrite": 493
+    },
+    "outputTokens": {
+     "total": 304,
+     "text": 178,
+     "reasoning": 126
+    },
+    "raw": {
+     "input_tokens": 6080,
+     "input_tokens_details": {
+      "cache_write_tokens": 493,
+      "cached_tokens": 5584
+     },
+     "output_tokens": 304,
+     "output_tokens_details": {
+      "reasoning_tokens": 126
+     },
+     "total_tokens": 6384
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bc81a6ffa5094fd006ac8b0fd353c87d2b5e2af5fec5e6f13",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

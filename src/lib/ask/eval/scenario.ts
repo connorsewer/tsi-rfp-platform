@@ -75,6 +75,14 @@ export const Check = z.union([
   z.strictObject({ marked: z.boolean() }),
   /** This text is in no stored message, part, conversation or `ai_runs` row. */
   z.strictObject({ stored_nowhere: z.string().min(6) }),
+  /**
+   * WO-ask step 2 (S2b): the answer words the turns proposed. `answers`, when given, are exactly the
+   * questions left with new words waiting (`[]` for none). Always: each waiting change is Ask's,
+   * batched by the turn whose `answer_revise` call named its question and returned it; none adds a
+   * claim TSI can't make (D-086); one from a marked conversation says so; no turn asked for the same
+   * answer twice; and nothing changed but the proposals and their events.
+   */
+  z.strictObject({ proposed: z.strictObject({ answers: z.array(z.string()).optional() }) }),
 ]);
 export type Check = z.infer<typeof Check>;
 

@@ -9,6 +9,8 @@ import { askActsOn } from "@/lib/ask/flag";
 import { getDb } from "@/lib/domain/db";
 import { currentResponse } from "@/lib/domain/latest-version";
 import { checkInBackground } from "@/lib/draft/check-answer";
+import { touchedFacts } from "@/lib/facts/fact-home";
+import { touchedEntries } from "@/lib/library/change-home";
 
 export const dynamic = "force-dynamic";
 
@@ -38,13 +40,18 @@ export async function POST(request: NextRequest) {
   if (!who.ok) return NextResponse.json(who, { status: STATUS[who.code] ?? 403 });
 
   const result = await press(db, { ...who.principal, via: "ask" }, body.data);
+  let placed: { touched?: ReturnType<typeof touchedEntries>; facts?: ReturnType<typeof touchedFacts> } = {};
   if (result.ok) {
     for (const path of result.refresh) revalidatePath(path, "layout");
-    // An accepted answer is a new version: the checks read it, as after any edit.
+    // An accepted answer is a new version: the checks read it, as after any edit, and the review asks where a change to library words or a registry figure lives (Writer view W2).
     if (result.version && result.target?.target_type === "response_item") {
       const latest = currentResponse(db, result.target.target_id);
       if (latest) checkInBackground(db, gateway, latest.response_item_id);
+      const deciding = { ids: [who.principal.person_id, who.principal.actor_id], role: who.principal.role };
+      const touched = touchedEntries(db, body.data.card_id, deciding);
+      const facts = touchedFacts(db, body.data.card_id, deciding);
+      placed = { ...(touched.length ? { touched } : {}), ...(facts.length ? { facts } : {}) };
     }
   }
-  return NextResponse.json(result, { status: result.ok ? 200 : STATUS[result.code], headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json({ ...result, ...placed }, { status: result.ok ? 200 : STATUS[result.code], headers: { "Cache-Control": "no-store" } });
 }

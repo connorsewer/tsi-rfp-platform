@@ -1,9 +1,10 @@
 import { tool, type ToolSet } from "ai";
 import { cardable, mintCard } from "@/lib/actions/cards";
-import { refreshOf, runAction, type ActionDef, type Who } from "@/lib/actions/define";
+import { refreshOf, runAction, type ActionDef, type ProposeResult, type Who } from "@/lib/actions/define";
 import type { Principal } from "@/lib/actions/principal";
 import { isActionRefusal, refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import { definitions } from "@/lib/actions/registry";
+import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import type { Db } from "@/lib/domain/db";
 import { askActsOn, markedActsOnCards } from "./flag";
 import { isMarked } from "./store";
@@ -21,6 +22,10 @@ import type { TurnMemo } from "./view";
  * a person pressed it. A card needs a preview, so an act without one has no tool yet. Confirm acts
  * wait for step 3's always-human card, and line acts have no tool: Ask takes the person to the page.
  *
+ * An act that proposes words (`proposes`, S2b) changes nothing: its run leaves a proposed change the
+ * person reads in the conversation, can edit, and accepts or rejects there, as on Draft › Changes.
+ * Ask calls it directly, inside the same door as every act.
+ *
  * A conversation that has read text from outside TSI (marked) still acts, and every event says so
  * (`marked: true`); with `ASK_ACTS_MARKED=cards` it puts every act on a card instead.
  *
@@ -28,11 +33,13 @@ import type { TurnMemo } from "./view";
  * The turn's memo is cleared before and after each act, so a page read after it sees what it did.
  */
 
-/** How Ask may take an act: run it, put it on a card for the person to press, or not at all. */
-export type ActWay = "runs" | "card" | null;
+/** How Ask may take an act: run it, put it on a card for the person to press, propose words for the person to decide, or not at all. */
+export type ActWay = "runs" | "card" | "proposes" | null;
 
-export function actWay(def: Pick<ActionDef, "class" | "undo" | "preview">): ActWay {
+export function actWay(def: Pick<ActionDef, "class" | "undo" | "preview" | "proposes">): ActWay {
   if (def.class === "do" && def.undo === "reversed") return "runs";
+  // What it proposes waits for a person in the review, so it is called directly; `defineAction` holds it to a show act with no reverse.
+  if (def.proposes) return "proposes";
   // A card shows what pressing does before anyone presses it, so an act needs a preview to go on one.
   if (cardable(def) && def.preview) return "card";
   return null;
@@ -54,6 +61,8 @@ const FIX: Partial<Record<ActionRefusal["code"], string>> = {
 };
 
 const RUNS = "It runs as soon as you call it, as the person, and Undo this turn reverses it. Say what you did.";
+const PROPOSES =
+  "It changes nothing: the new words wait as a proposed change the person reads in this conversation, can edit, and accepts or rejects. Say what you proposed and that it waits for them; never say the answer changed.";
 const CARD = (def: ActionDef) =>
   `It doesn't run: it puts a card in the conversation saying what it will do, and runs only if the person presses it${def.undo === "none" ? ". The card says it can't be undone" : ""}. Say what it will do, never that it is done.`;
 
@@ -101,13 +110,17 @@ export interface ActContext {
   outside?: Pick<OutsideReads, "seen">;
   /** The definitions to offer; every registered one by default. */
   defs?: readonly ActionDef[];
+  /** Where a proposing act's model calls go: the app's gateway, unless an eval run stores or replays them. */
+  gateway?: AiGateway;
 }
 
 /** One act tool's result, as the model and the saved turn see it. */
 export type ActResult =
   | { ok: false; code: string; error: string; fix: string }
   | { ok: true; card: { id: string; says: string | Outside | null; undo: ActionDef["undo"] }; waits: string }
-  | { ok: true; did: string; said: string | null; undo: ActionDef["undo"]; opens: string | null; recorded: { turn_id: string; via: "ask"; marked?: true } };
+  | { ok: true; did: string; said: string | null; undo: ActionDef["undo"]; opens: string | null; recorded: { turn_id: string; via: "ask"; marked?: true } }
+  | { ok: true; proposed: { change_id: string; label: string }; waits: string; recorded: { turn_id: string; via: "ask"; marked?: true } }
+  | { ok: true; left: { label: string; why: string } };
 
 /** The act tools for one turn: one per definition the person's role may run and Ask may take (`actWay`). */
 export function toolsFor(ctx: ActContext): ToolSet {
@@ -117,7 +130,7 @@ export function toolsFor(ctx: ActContext): ToolSet {
     const way = actWay(def);
     if (!way || !def.describe || !mayRun(def.who, ctx.principal.role)) continue;
     out[def.name] = tool<unknown, ActResult, Record<string, unknown>>({
-      description: `${def.describe} ${way === "runs" ? RUNS : CARD(def)}`,
+      description: `${def.describe} ${way === "runs" ? RUNS : way === "proposes" ? PROPOSES : CARD(def)}`,
       inputSchema: def.input,
       execute: async (input, { toolCallId }) => {
         ctx.memo.clear();
@@ -132,12 +145,13 @@ export function toolsFor(ctx: ActContext): ToolSet {
   return out;
 }
 
-async function act(ctx: ActContext, def: ActionDef, way: "runs" | "card", input: unknown, idempotency_key: string): Promise<ActResult> {
+async function act(ctx: ActContext, def: ActionDef, way: Exclude<ActWay, null>, input: unknown, idempotency_key: string): Promise<ActResult> {
   // Read when the act is called: an earlier step may have read a buyer's file and marked the conversation,
   // and a read in this same step marks it only once the step is saved, so its own result counts too.
   const marked = (await ctx.outside?.seen()) || isMarked(ctx.db, ctx.conversation_id);
   const principal: Principal = marked ? { ...ctx.principal, marked: true } : ctx.principal;
-  const carded = way === "card" || (marked && markedActsOnCards());
+  // A proposal already waits for the person, so a marked conversation's cards rule leaves it as it is.
+  const carded = way === "card" || (way === "runs" && marked && markedActsOnCards());
   const failed = (r: ActionRefusal): ActResult => ({ ok: false, code: r.code, error: r.message, fix: FIX[r.code] ?? "Tell the person what stopped it." });
 
   if (carded) {
@@ -150,8 +164,14 @@ async function act(ctx: ActContext, def: ActionDef, way: "runs" | "card", input:
   }
 
   let ran: unknown = input;
-  const result = await runAction(def, principal, input, { db: ctx.db, idempotency_key, ran: (parsed) => (ran = parsed) });
+  const result = await runAction(def, principal, input, { db: ctx.db, idempotency_key, ran: (parsed) => (ran = parsed), ...(ctx.gateway ? { gateway: ctx.gateway } : {}) });
   if (isActionRefusal(result)) return failed(result);
+  const recorded = { turn_id: ctx.turn_id, via: "ask" as const, ...(marked ? { marked: true as const } : {}) };
+  if (way === "proposes") {
+    const r = result as ProposeResult;
+    if ("left" in r) return { ok: true, left: r.left };
+    return { ok: true, proposed: r.proposed, waits: "The person reads the proposed words in this conversation and accepts, edits or rejects them. Say what you proposed; don't say the answer changed.", recorded };
+  }
   const said = result as { ok?: boolean; message?: string } | null;
   if (said && said.ok === false) return failed(refuse("invalid_input", said.message ?? `${def.title} didn't run.`));
   return {
@@ -161,6 +181,6 @@ async function act(ctx: ActContext, def: ActionDef, way: "runs" | "card", input:
     undo: def.undo,
     opens: refreshOf(def, ran as never)[0] ?? null,
     // Every event the act wrote carries the turn in its metadata, whatever its own correlation id (lib/domain/events.ts).
-    recorded: { turn_id: ctx.turn_id, via: "ask", ...(marked ? { marked: true as const } : {}) },
+    recorded,
   };
 }

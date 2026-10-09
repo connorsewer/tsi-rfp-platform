@@ -1,0 +1,78 @@
+{
+ "key": "cc6c68170e1f381134127aa8437702ee",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_3gIJE1LE2aA1dDYP2UZU8jRQ",
+   "toolName": "answer_revise"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_3gIJE1LE2aA1dDYP2UZU8jRQ",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"note\":\"Shorten this answer to one sentence, retaining the supported details about encryption in transit and at rest and keeping citations where they hold.\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_3gIJE1LE2aA1dDYP2UZU8jRQ"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_3gIJE1LE2aA1dDYP2UZU8jRQ",
+   "toolName": "answer_revise",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"note\":\"Shorten this answer to one sentence, retaining the supported details about encryption in transit and at rest and keeping citations where they hold.\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_06ee1139465ff1be006ac8b0420f9c87d2aa39e8a8f8229fa8"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7366,
+     "noCache": 3,
+     "cacheRead": 4726,
+     "cacheWrite": 2637
+    },
+    "outputTokens": {
+     "total": 101,
+     "text": 101,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7366,
+     "input_tokens_details": {
+      "cache_write_tokens": 2637,
+      "cached_tokens": 4726
+     },
+     "output_tokens": 101,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7467
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06ee1139465ff1be006ac8b041231087d2b636a5698ac938d7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

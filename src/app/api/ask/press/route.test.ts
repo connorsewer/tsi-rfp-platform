@@ -96,6 +96,22 @@ describe("POST /api/ask/press", () => {
     expect(await again.json()).toMatchObject({ ok: false, code: "stale_card" });
   });
 
+  it("names the library entries an accepted answer change touched, so the panel asks where it lives, as Draft › Changes does (S2b)", async () => {
+    const db = getDb();
+    const entry = db.insert(S.content_items).values({ content_type: "atomic_answer", title: "Recovery rates", content_text_or_reference: "We recover 31% of placements in year one.", origin: "responsive_export", content_hash: "rr" }).returning().get();
+    const rfp_id = db.insert(S.rfp_opportunities).values({ rfp_name: "Press", issuer_name: "Issuer", lifecycle_state: "drafting" }).returning().get().rfp_id;
+    const q = db.insert(S.requirements).values({ rfp_id, ordinal: 0, requirement_text: "Q", normalized_requirement: "q", category: "other", source_label: "5.2" }).returning().get();
+    const base = `We recover 31% of placements in year one. [${entry.content_item_id}]`;
+    db.insert(S.response_items).values({ rfp_id, requirement_id: q.requirement_id, version: 1, response_text: base }).run();
+    const card_id = batch(db, propose(db, { rfp_id, source: "chat", actor_id: "joanna.neal", batch_id: "turn-5", proposals: [{ target_type: "response_item", target_id: q.requirement_id, base_version: 1, base_text: base, current_version: 1, proposed_text: base.replace("31%", "34%") }] }))[0].proposed_change_id;
+
+    const r = await post({ card_id, decision: "accepted" });
+    expect(r.status).toBe(200);
+    expect(await r.json()).toMatchObject({ ok: true, version: 2, touched: [{ content_item_id: entry.content_item_id, title: "Recovery rates" }] });
+    // A plain change touches nothing, and says nothing about it.
+    expect(await (await post({ card_id: change().card_id, decision: "accepted" })).json()).not.toHaveProperty("touched");
+  });
+
   it("refuses to keep a claim TSI can't make, naming it, with its status (blocked_claim)", async () => {
     const { card_id } = change("We use role-based access control and are HITRUST certified.");
     const r = await post({ card_id, decision: "accepted" });

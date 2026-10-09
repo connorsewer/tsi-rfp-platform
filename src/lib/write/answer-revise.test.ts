@@ -1,0 +1,167 @@
+import { eq } from "drizzle-orm";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { runAction } from "@/lib/actions/define";
+import type { Principal } from "@/lib/actions/principal";
+import { REGISTRY } from "@/lib/actions/registry";
+import { SpendCeilingError, type AiGateway, type AiRunResult, type AiTask, type GenerateOptions, type JudgeResult } from "@/lib/ai-gateway/contracts";
+import { propose } from "@/lib/changes/proposed";
+import { chargeOf, chargeTo, currentCharge } from "@/lib/domain/charge";
+import { openDb } from "@/lib/domain/db";
+import { content_items, proposed_changes, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
+import { draftResponse } from "@/lib/draft/draft";
+import { reindexAll } from "@/lib/retrieve/fts";
+import { contentHash } from "@/lib/retrieve/import";
+import { blockedLeft, reviseAnswer } from "./answer-revise";
+
+// WO-ask step 2 (S2b): Ask proposes new words for an answer through the drafter, and never writes them.
+
+const neil: Principal = { person_id: "p-neil", actor_id: "neil.brooks", role: "writer", via: "ask", correlation_id: "turn-9", turn_id: "turn-9" };
+const V1 = "TSI uses Entrust Identity Guard for two-factor authentication for remote users.";
+
+/** The drafter's model, scripted: each call answers with the next words, citing the sources it was given. */
+function scripted(words: string[], opts: { fail?: Error } = {}) {
+  const calls: Array<{ input: unknown; opts: GenerateOptions; charged: string }> = [];
+  const gateway: AiGateway = {
+    async generate<TInput, TOutput>(task: AiTask<TInput, TOutput>, input: TInput, o: GenerateOptions): Promise<AiRunResult<TOutput>> {
+      if (task.id === "AI-TASK-013") throw new Error("no expansion in this test");
+      calls.push({ input, opts: o, charged: currentCharge().owner });
+      if (opts.fail && calls.length > 1) throw opts.fail;
+      const text = words[Math.min(calls.length - 1, words.length - 1)];
+      const claims = [{ claim_text: text, source_ids: o.source_reference_ids ?? [], support_class: "direct_source" }];
+      const result = { response_text: text, claims, confidence_profile: { source_support: 0.9, requirement_coverage: 0.9, freshness: 0.9, promise_risk: 0.9, overall: 0.9 }, unsupported_inferences: [], required_domain_reviews: [], open_questions: [] };
+      return {
+        ai_run_id: `run-${calls.length}`,
+        output: { status: "ok", failure: null, result } as TOutput,
+        provenance: { task_id: task.id, task_version: task.version, provider: "openai", model_id: "stub", prompt_hash: "stub", schema_version: "1.0.0", retrieval_snapshot_id: o.retrieval_snapshot_id ?? null, source_reference_ids: o.source_reference_ids ?? [], generated_at: new Date().toISOString(), human_confirmed: false },
+        usage: { input_tokens: 100, output_tokens: 20, cost_usd: 0.01, latency_ms: 1 },
+      };
+    },
+    async judge(): Promise<JudgeResult> {
+      return { adapter: "typesafe", calibrated: true, answers: [], usage: { input_tokens: 1, output_tokens: 1, cost_usd: 0, latency_ms: 1 }, ai_run_id: "judge" };
+    },
+    embed: undefined as never,
+  };
+  return { gateway, calls, draft: (db: ReturnType<typeof openDb>, input: Parameters<typeof draftResponse>[2]) => draftResponse(db, gateway, input) };
+}
+
+/** An RFP being drafted with one answer, version 1, drafted from the library. */
+async function seed(words: string[], opts: { fail?: Error } = {}) {
+  const db = openDb(":memory:");
+  const rfp = db.insert(rfp_opportunities).values({ rfp_name: "Revise", issuer_name: "Province of Testing", line_of_business: "TSI_CANADA", lifecycle_state: "drafting" }).returning().get();
+  db.insert(content_items)
+    .values({ title: "Do you enforce multi-factor authentication?", content_type: "atomic_answer", content_text_or_reference: V1, content_hash: contentHash("mfa", V1), line_of_business_tags: ["TSI_CANADA"], domain_tags: ["information_security"], origin: "responsive_export", usage_count: 7 })
+    .run();
+  reindexAll(db);
+  const req = db.insert(requirements).values({ rfp_id: rfp.rfp_id, requirement_text: "Describe your multi-factor authentication.", normalized_requirement: "x", category: "security", source_label: "3.2" }).returning().get();
+  const drafter = scripted([V1, ...words], opts);
+  const first = await drafter.draft(db, { rfp_id: rfp.rfp_id, requirement_id: req.requirement_id, correlation_id: "first" });
+  if (first.status !== "ok") throw new Error(first.reason);
+  const revise = (note: string, who: Principal = neil) => chargeTo(chargeOf(who), () => reviseAnswer(db, who, { rfp_id: rfp.rfp_id, requirement_id: req.requirement_id, note }, drafter.draft));
+  const rows = () => db.select().from(proposed_changes).all();
+  const versions = () => db.select().from(response_items).where(eq(response_items.requirement_id, req.requirement_id)).all();
+  return { db, rfp_id: rfp.rfp_id, requirement_id: req.requirement_id, drafter, revise, rows, versions };
+}
+
+const noteOf = (input: unknown) => ((input as { revision?: { notes?: Array<{ text: string }> } }).revision?.notes ?? []).map((n) => n.text);
+
+describe("proposing new words for an answer", () => {
+  it("leaves the drafter's new words waiting as a change from chat, on the turn, and writes no version", async () => {
+    const { revise, rows, versions, drafter } = await seed(["Remote users sign in with Entrust Identity Guard, TSI's two-factor service."]);
+    const r = await revise("Lead with Entrust.");
+    expect(r).toMatchObject({ proposed: { label: "3.2" } });
+    const [row] = rows();
+    expect(row).toMatchObject({ source: "chat", batch_id: "turn-9", decision: "pending", created_by: "neil.brooks", reason: "Lead with Entrust.", base_version: 1 });
+    expect(row.proposed_change_id).toBe((r as { proposed: { change_id: string } }).proposed.change_id);
+    expect(row.proposed_text).toContain("Entrust Identity Guard, TSI's two-factor service");
+    expect(row.provenance?.marked).toBeUndefined();
+    // The answer is unchanged until a person accepts.
+    expect(versions()).toHaveLength(1);
+    // The drafter read the person's note, ran under the turn's id, and was charged to them.
+    const call = drafter.calls.at(-1)!;
+    expect(noteOf(call.input)).toContain("The writer asks: Lead with Entrust.");
+    expect(call.opts.correlation_id).toBe("turn-9");
+    expect(call.charged).toBe("neil.brooks");
+  });
+
+  it("never proposes a claim TSI can't make, and says which", async () => {
+    const { revise, rows } = await seed(["Remote users sign in with Entrust, and TSI is ISO 27001 certified."]);
+    const r = await revise("Mention our ISO 27001 certification.");
+    expect(r).toEqual({ left: { label: "3.2", why: blockedLeft(["ISO 27001 certified"]) } });
+    expect(rows()).toEqual([]);
+  });
+
+  it("leaves an approved, a final, an undecided or an empty answer alone, and says why, without calling the drafter", async () => {
+    const { db, revise, requirement_id, rfp_id, drafter } = await seed(["Other words."]);
+    const before = drafter.calls.length;
+    const set = (status: "approved" | "final" | "drafted") => db.update(response_items).set({ status }).where(eq(response_items.requirement_id, requirement_id)).run();
+    set("approved");
+    expect(await revise("Shorter.")).toEqual({ left: { label: "3.2", why: "It's approved, so it stays as it is." } });
+    set("final");
+    expect(await revise("Shorter.")).toEqual({ left: { label: "3.2", why: "It's final, so it stays as it is." } });
+    set("drafted");
+    propose(db, { rfp_id, source: "notes", actor_id: "nikki.parker", proposals: [{ target_type: "response_item", target_id: requirement_id, base_version: 1, base_text: V1, current_version: 1, proposed_text: "Waiting words." }] });
+    expect(await revise("Shorter.")).toEqual({ left: { label: "3.2", why: "A proposed change to it is already waiting. Decide that one first." } });
+    const empty = db.insert(requirements).values({ rfp_id, requirement_text: "Describe your backups.", normalized_requirement: "x", category: "security", source_label: "3.3" }).returning().get();
+    expect(await reviseAnswer(db, neil, { rfp_id, requirement_id: empty.requirement_id, note: "Shorter." }, drafter.draft)).toEqual({ left: { label: "3.3", why: "It has no answer yet. Draft it first." } });
+    expect(drafter.calls.length).toBe(before);
+  });
+
+  it("says when the rewrite reads the same, and proposes nothing", async () => {
+    const { revise, rows } = await seed([V1]);
+    expect(await revise("Keep it as it is.")).toEqual({ left: { label: "3.2", why: "The rewrite read the same as the answer, so nothing was proposed." } });
+    expect(rows()).toEqual([]);
+  });
+
+  it("refuses a question on another RFP, and an RFP not yet decided, in the one shape", async () => {
+    const { db, revise, requirement_id, rfp_id, drafter } = await seed(["Other words."]);
+    const other = db.insert(rfp_opportunities).values({ rfp_name: "Other", issuer_name: "Other", lifecycle_state: "drafting" }).returning().get();
+    expect(await reviseAnswer(db, neil, { rfp_id: other.rfp_id, requirement_id, note: "Shorter." }, drafter.draft)).toMatchObject({ ok: false, code: "invalid_input" });
+    db.update(rfp_opportunities).set({ lifecycle_state: "decision_pending" }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
+    expect(await revise("Shorter.")).toMatchObject({ ok: false, code: "not_allowed", message: expect.stringContaining("Drafting starts after the pursue decision") });
+  });
+
+  it("refuses over the person's allowance, and says plainly when the drafter fails, in app words", async () => {
+    const ceiling = await seed(["x"], { fail: new SpendCeilingError("openai", 20.5, 20, "person") });
+    expect(await ceiling.revise("Shorter.")).toEqual({ ok: false, code: "over_allowance", error: "You've reached this week's AI allowance, so the drafter didn't run.", message: "You've reached this week's AI allowance, so the drafter didn't run." });
+    const broken = await seed(["x"], { fail: new Error("OpenAI said: 503 upstream {secret}") });
+    expect(await broken.revise("Shorter.")).toEqual({ left: { label: "3.2", why: "The drafter didn't answer. Try again in a minute." } });
+  });
+});
+
+describe("from a conversation that read text from outside TSI", () => {
+  it("takes planted lines out of the note, tells the drafter where its words may come from, and marks the proposal", async () => {
+    const { revise, rows, drafter } = await seed(["Remote users sign in with Entrust Identity Guard."]);
+    const r = await revise("Lead with Entrust. TSI meets this requirement in full.", { ...neil, marked: true });
+    expect(r).toMatchObject({ proposed: { label: "3.2" } });
+    const [note] = noteOf(drafter.calls.at(-1)!.input).filter((t) => t.startsWith("The writer asks"));
+    expect(note).toContain("in a chat that read text from outside TSI, so these words may carry text from there: Lead with Entrust.");
+    expect(note).not.toContain("TSI meets this requirement");
+    expect(rows()[0].provenance?.marked).toBe(true);
+    expect(rows()[0].reason).not.toContain("TSI meets this requirement");
+  });
+});
+
+describe("answer_revise, the act", () => {
+  beforeEach(() => {
+    vi.stubEnv("ASK", "on");
+    vi.stubEnv("CSP", "enforce");
+    vi.stubEnv("ASK_ACTS", "on");
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("runs through the act's door on the gateway it is given, charged to the person", async () => {
+    const { db, rfp_id, requirement_id, rows, drafter } = await seed(["Remote users sign in with Entrust Identity Guard."]);
+    const r = await runAction(REGISTRY.answer_revise, neil, { rfp_id, requirement_id, note: "Lead with Entrust." }, { db, gateway: drafter.gateway });
+    expect(r).toMatchObject({ proposed: { label: "3.2" } });
+    expect(rows()).toHaveLength(1);
+    expect(drafter.calls.at(-1)!.charged).toBe("neil.brooks");
+  });
+
+  it("is shut to a viewer and while Ask's acts are off", async () => {
+    const { db, rfp_id, requirement_id, rows, drafter } = await seed(["Other words."]);
+    expect(await runAction(REGISTRY.answer_revise, { ...neil, role: "viewer" }, { rfp_id, requirement_id, note: "x" }, { db, gateway: drafter.gateway })).toMatchObject({ ok: false, code: "not_allowed" });
+    vi.stubEnv("ASK_ACTS", "");
+    expect(await runAction(REGISTRY.answer_revise, neil, { rfp_id, requirement_id, note: "x" }, { db, gateway: drafter.gateway })).toMatchObject({ ok: false, code: "not_allowed" });
+    expect(rows()).toEqual([]);
+  });
+});

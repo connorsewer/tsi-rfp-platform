@@ -23,5 +23,7 @@ describe("Ask's manual", () => {
     expect(words).toContain("A tool that makes a card: say what pressing it will do, never that it is done.");
     // The always-human acts stay the person's whoever asks.
     expect(words).toContain("Some acts are always a person's own, whoever asks");
+    // S2b: an answer's words are the drafter's, proposed for the person to accept.
+    expect(words).toContain("Never write an answer's words yourself. To change one, propose new words with answer_revise");
   });
 });

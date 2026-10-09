@@ -1,13 +1,14 @@
-import { and, eq, isNotNull, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { ask_turns, proposed_changes } from "@/lib/domain/schema";
 
 /**
  * Ask UI, Needs you: whether something in Ask waits on this person, for the blue dot on the top
  * bar's Ask button while Ask is closed (DESIGN.md: a blue dot means the next act is yours). Either a
- * conversation whose latest turn stopped with "Needs you", or a card of theirs nobody has pressed
- * that its conversation's latest turn made. A card left behind when the person asked something else
- * stops lighting the dot (oversight on #380), and stays on its turn to press.
+ * conversation whose latest turn stopped with "Needs you", or a card of theirs nobody has pressed, or
+ * new answer words nobody has decided (S2b), that its conversation's latest turn made. One left
+ * behind when the person asked something else stops lighting the dot (oversight on #380), and stays
+ * on its turn to decide.
  */
 export function askWaiting(db: Db, actor_id: string): boolean {
   const latest = sql`${ask_turns.ordinal} = (select max(t2.ordinal) from ask_turns t2 where t2.conversation_id = ${ask_turns.conversation_id})`;
@@ -18,12 +19,12 @@ export function askWaiting(db: Db, actor_id: string): boolean {
     .limit(1)
     .get();
   if (stopped) return true;
-  // A card's batch is the turn that made it.
+  // A card's batch, and a proposal's, is the turn that made it.
   const card = db
     .select({ id: proposed_changes.proposed_change_id })
     .from(proposed_changes)
     .innerJoin(ask_turns, eq(ask_turns.turn_id, proposed_changes.batch_id))
-    .where(and(eq(proposed_changes.source, "chat"), eq(proposed_changes.created_by, actor_id), eq(proposed_changes.decision, "pending"), isNotNull(proposed_changes.action), latest))
+    .where(and(eq(proposed_changes.source, "chat"), eq(proposed_changes.created_by, actor_id), eq(proposed_changes.decision, "pending"), latest))
     .limit(1)
     .get();
   return !!card;

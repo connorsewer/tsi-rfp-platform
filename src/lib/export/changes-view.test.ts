@@ -40,4 +40,24 @@ describe("changeRows", () => {
     expect(after[0]).toMatchObject({ decision: "rejected", current_text: null, blocked: [] });
     expect(after[1]).toMatchObject({ decision: "pending", current_version: 2, current_text: "We use RBAC, reviewed quarterly.", blocked: [] });
   });
+
+  it("names the RFP, and says when an Ask conversation that read outside text proposed it (WO-ask step 2)", () => {
+    const { db, rfp_id, words } = seed();
+    const provenance = { retrieval_snapshot_id: null, source_content_item_ids: [], sources: [], claims: [], unsupported_inferences: [] };
+    const batch_id = propose(db, {
+      rfp_id,
+      source: "chat",
+      actor_id: "joanna.neal",
+      batch_id: "turn-9",
+      proposals: [
+        { ...words, proposed_text: "We use role-based access control.", provenance },
+        { ...words, proposed_text: "We use RBAC, reviewed quarterly.", provenance: { ...provenance, marked: true as const } },
+      ],
+    });
+    const rows = batchRows(db, batch_id).sort((a, b) => a.editable.localeCompare(b.editable));
+    expect(rows.map((r) => [r.rfp_id, r.source, r.marked])).toEqual([
+      [rfp_id, "chat", true],
+      [rfp_id, "chat", false],
+    ]);
+  });
 });

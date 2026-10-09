@@ -11,6 +11,8 @@ export type DiffPart = { kind: "same" | "add" | "del"; text: string };
 
 export interface ChangeRow {
   change_id: string;
+  /** The RFP the change belongs to; null for a library entry's own. */
+  rfp_id: string | null;
   source: ProposedChange["source"];
   /** Why it is proposed, when a pass proposed it. */
   reason: string | null;
@@ -34,6 +36,8 @@ export interface ChangeRow {
   current_text: string | null;
   /** Claims TSI may not make that the proposal would add (D-086): accepting refuses until they are edited out. */
   blocked: string[];
+  /** Proposed in an Ask conversation that had read text from outside TSI (WO-ask step 2), so the review says so. */
+  marked: boolean;
 }
 
 /** A batch of proposed changes, ready to read: word-level diffs from the base version to the proposal. */
@@ -74,6 +78,7 @@ export function changeRows(db: Db, changes: TextChange[]): ChangeRow[] {
     }
     return {
       change_id: c.proposed_change_id,
+      rfp_id: c.rfp_id,
       source: c.source,
       reason: c.reason,
       editable: numberedMarkers(c.proposed_text, changeOrder(base, c.proposed_text)),
@@ -91,6 +96,7 @@ export function changeRows(db: Db, changes: TextChange[]): ChangeRow[] {
       parts,
       current_text,
       blocked: c.decision === "pending" ? addedBlockedClaims(base, shown) : [],
+      marked: c.provenance?.marked === true,
     };
   });
 }

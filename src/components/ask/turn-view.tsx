@@ -10,18 +10,20 @@ import type { CardView } from "@/lib/actions/cards";
 import type { Source } from "@/lib/ask/sources";
 import type { MySpend } from "@/lib/ask/spend";
 import type { TurnUndo } from "@/lib/ask/undo";
+import type { ChangeRow } from "@/lib/export/changes-view";
 import { ActCard } from "./act-card";
 import { AnswerText, keepAsk } from "./answer";
 import { cardSays, endingWords, needsYou } from "./announce";
+import { leftIn, TurnChanges } from "./turn-changes";
 import { UndoTurn } from "./undo-turn";
-import type { Part, Pressed, ShownTurn, Undid } from "./use-ask";
+import type { Decided, Part, Pressed, ShownTurn, Undid } from "./use-ask";
 import { isTool, toolName, WorkLine, type ToolPart } from "./work-line";
 
 /**
  * WO-ask step 1. One turn in the conversation: the person's message (with what they pointed at),
  * Ask's work line, its answer, a clarifying question when it asked one, a card for each change it
- * put in front of the person (step 2), how the turn ended, with one way forward, and Undo this turn
- * when it changed something. Ask's replies are page text, not bubbles. A finished turn keeps its
+ * put in front of the person (step 2), the new words it proposed for answers, to read and decide
+ * here (S2b), how the turn ended, with one way forward, and Undo this turn when it changed something. Ask's replies are page text, not bubbles. A finished turn keeps its
  * object while another streams, so it doesn't render again (review finding 2).
  */
 
@@ -73,6 +75,8 @@ export interface TurnActions {
   edit: (turn: ShownTurn) => void;
   /** Presses a card, or leaves it. */
   press: (card_id: string, decision: "accepted" | "rejected") => Promise<Pressed>;
+  /** Accepts or rejects new words a turn proposed, with the person's edit when they made one. */
+  decideChange: (input: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string }) => Promise<Decided>;
   /** Takes back what a turn changed (Undo this turn). */
   undo: (turn_id: string) => Promise<Undid>;
 }
@@ -84,6 +88,8 @@ export const TurnView = memo(function TurnView({
   sources,
   spend,
   cards,
+  changes,
+  decideHere,
   readFrom,
   undo,
   actions,
@@ -97,6 +103,10 @@ export const TurnView = memo(function TurnView({
   spend: MySpend | null;
   /** The cards the loaded turns made, by id. */
   cards: Record<string, CardView>;
+  /** The new words this turn proposed, as the review draws them; none when it proposed none. */
+  changes: ChangeRow[] | undefined;
+  /** Whether this person decides proposals here: Ask may act for them. Otherwise they wait on Draft › Changes. */
+  decideHere: boolean;
   readFrom: string | null;
   /** Where this turn's changes stand for Undo this turn; none when it changed nothing Undo takes back. */
   undo: TurnUndo | undefined;
@@ -104,6 +114,7 @@ export const TurnView = memo(function TurnView({
 }) {
   const zone = useZone();
   const shown = useMemo(() => pieces(turn.parts, turn.live), [turn.parts, turn.live]);
+  const left = useMemo(() => (turn.live ? [] : leftIn(turn.parts)), [turn.parts, turn.live]);
   const can = latest && idle;
   return (
     <article className="flex flex-col gap-2.5" aria-label="A question and its answer">
@@ -153,6 +164,8 @@ export const TurnView = memo(function TurnView({
         ),
       )}
 
+      {!turn.live && <TurnChanges rows={changes ?? NO_ROWS} left={left} decideHere={decideHere} decide={actions.decideChange} />}
+
       <Ending turn={turn} can={can} spend={spend} zone={zone} actions={actions} />
 
       {!turn.live && turn.status !== "running" && <UndoTurn state={undo} idle={idle} undo={() => actions.undo(turn.turn_id)} />}
@@ -162,6 +175,7 @@ export const TurnView = memo(function TurnView({
 
 /** A live turn's citations aren't checked yet, so its markers draw nothing. */
 const NONE: ReadonlySet<string> = new Set();
+const NO_ROWS: ChangeRow[] = [];
 
 function Note({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
   return (

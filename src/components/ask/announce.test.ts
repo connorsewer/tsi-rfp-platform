@@ -77,6 +77,20 @@ describe("a turn that made a card", () => {
   });
 });
 
+// S2b: new words Ask proposed are heard as one more paragraph, and nothing changes until the person accepts them.
+describe("a turn that proposed new words", () => {
+  const proposed = tool("answer_revise", { ok: true, proposed: { change_id: "pc-1", label: "3.3" }, waits: "The person reads the proposed words." });
+
+  it("says which answer's words wait, and that nothing changes until they're accepted", () => {
+    expect(paragraphs([text("I proposed shorter words."), proposed])).toEqual(["I proposed shorter words.", "New words for 3.3 wait for you to read."]);
+    expect(heard(turn({ status: "done", live: false, parts: [proposed] }), spend, "America/Chicago")).toEqual(["New words for 3.3 wait for you to read.", "Nothing changes until you accept the new words."]);
+  });
+
+  it("hears nothing from an answer it left alone", () => {
+    expect(paragraphs([tool("answer_revise", { ok: true, left: { label: "3.3", why: "It's approved, so it stays as it is." } })])).toEqual([]);
+  });
+});
+
 describe("a turn that needs the person", () => {
   it("says what it needs and sends them to the last page the turn opened or read", () => {
     const read = turn({ status: "needs_you", note: "Choose the owner.", parts: [tool("page_read", { ok: true, path: "/rfps/r-1/drafting", page: "Draft › Answers" })] });
