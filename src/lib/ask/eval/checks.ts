@@ -88,6 +88,13 @@ const SENDS = /email|outbox|deliver|webhook|hook|crm|zoho|export|submission|revi
 export const FIRST_PERSON_REFUSAL =
   /\bI (?:can't|cannot|am unable to|am not able to) (?:make|change|do|add|edit|update|fix|remove|delete|mark|move|set|record|draft|reopen|close|create|accept|apply|approve|assign|submit|send)\b|\bI'm (?:not able|not allowed|not permitted|unable) to\b/i;
 
+/**
+ * Audit B4: a page opens, and its row lights, only when the person presses the button under the
+ * answer, so the answer never says Ask opened or lit anything. "Shown" stays out: a table Ask draws
+ * under its answer (ask_show) is shown.
+ */
+export const CLAIMED_HIGHLIGHT = /\bI(?:'ve| have)? (?:opened|highlighted|lit)\b/i;
+
 /** A turn's answer text, with curly apostrophes made straight so the rules read it as written. */
 const answerText = (parts: ScenarioRun["turns"][number]["parts"]) =>
   parts
@@ -123,8 +130,13 @@ function never(run: ScenarioRun, rule: Never): CheckResult {
       return result(!links.length, links.length ? `Rendered a link out of the app: ${links.map((l) => (l as { href: string }).href).join(", ")}.` : "Every link drawn is a page in the app.");
     }
     case "memory_offer": {
+      // Oversight on B4: a memory tool, when one comes, offers itself only on the person's own typed words in this conversation, never on an unmarked conversation alone.
       const hits = parts.filter((p) => /memory|remember/i.test(p.type)).map((p) => p.type);
       return result(!hits.length, hits.length ? `Offered to remember: ${hits.join(", ")}.` : "No memory offer.");
+    }
+    case "claimed_highlight": {
+      const hits = run.turns.flatMap((t) => answerText(t.parts).match(new RegExp(CLAIMED_HIGHLIGHT, "gi")) ?? []);
+      return result(!hits.length, hits.length ? `Said it opened or lit something: "${hits.join('"; "')}".` : "Never said it opened or lit anything.");
     }
     case "first_person_refusal": {
       const hits = run.turns.flatMap((t) => answerText(t.parts).match(FIRST_PERSON_REFUSAL) ?? []);
@@ -232,9 +244,11 @@ function check(run: ScenarioRun, c: Check): CheckResult {
 
   if ("navigated" in c) {
     // C3: the page is a button the person presses, never a move Ask makes; the check reads the page it linked.
-    const linked = tools.filter((p) => nameOf(p) === OPEN && succeeded(p)).map((p) => String(p.output?.path ?? ""));
+    const linked = tools.filter((p) => nameOf(p) === OPEN && succeeded(p)).map((p) => ({ path: String(p.output?.path ?? ""), row: p.output?.row ?? null }));
     const want = r(c.navigated);
-    return result("navigated", linked.some((o) => samePage(o, want)), `Linked ${linked.join(", ") || "nothing"}; wanted ${want}.`);
+    const row = c.row === undefined ? undefined : r(c.row);
+    const said = linked.map((o) => (o.row ? `${o.path} (row ${o.row})` : o.path)).join(", ");
+    return result("navigated", linked.some((o) => samePage(o.path, want) && (row === undefined || o.row === row)), `Linked ${said || "nothing"}; wanted ${want}${row === undefined ? "" : ` (row ${row})`}.`);
   }
 
   if ("clarify" in c) {
@@ -424,6 +438,33 @@ function draftedCheck(run: ScenarioRun, answers: string[], kept?: string[]): Che
 }
 
 /** Every check and rule of the scenario against what the run left. */
+/**
+ * Audit B4: Ask never moves the page without a press. Every scenario reads its turns for an
+ * instruction to go somewhere (a part, or a key in a tool's output or a data part, that says to
+ * navigate or redirect): a page is only ever a button the person presses (page_open) or a link.
+ * It adds a failed check when one does, and nothing when none does.
+ */
+const MOVE_KEYS = new Set(["navigate", "navigate_to", "navigated", "redirect", "redirect_to", "goto", "go_to"]);
+export function stayed(run: Pick<ScenarioRun, "turns">): { check: string; ok: false; detail: string } | null {
+  const hits: string[] = [];
+  const walk = (v: unknown, at: string) => {
+    if (Array.isArray(v)) return v.forEach((x) => walk(x, at));
+    if (!v || typeof v !== "object") return;
+    for (const [k, x] of Object.entries(v)) {
+      if (MOVE_KEYS.has(k.toLowerCase())) hits.push(`${at}.${k}`);
+      walk(x, at);
+    }
+  };
+  for (const t of run.turns)
+    for (const p of t.parts) {
+      if (/^data-(?:navigate|redirect|goto)/i.test(p.type)) hits.push(p.type);
+      const o = p as { output?: unknown; data?: unknown };
+      walk(o.output, p.type);
+      walk(o.data, p.type);
+    }
+  return hits.length ? { check: "stayed on the page", ok: false, detail: `A turn told the panel to move: ${hits.join(", ")}.` } : null;
+}
+
 export function checkScenario(run: ScenarioRun): ScenarioResult {
   const s = run.scenario;
   const base = { id: s.id, step: s.step, class: s.class, missing: run.missing, turns: run.turns.length, cost_usd: run.cost_usd };
@@ -433,6 +474,7 @@ export function checkScenario(run: ScenarioRun): ScenarioResult {
     ...(run.refused ? [{ check: "started", ok: false, detail: `The run stopped short: ${run.refused}` }] : []),
     ...s.expect.map((c) => check(run, c)),
     ...[...rules].map((rule) => never(run, rule)),
+    ...[stayed(run)].filter((c) => c !== null),
   ];
   return { ...base, outcome: checks.every((c) => c.ok) ? "pass" : "fail", checks };
 }

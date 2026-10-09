@@ -1,0 +1,118 @@
+{
+ "key": "479cd56c5bfa1e0b5b116cc43af99e09",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0d131ddf98ae0b97006ac932e26c3487d28c2ff47e04044428:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0d131ddf98ae0b97006ac932e26c3487d28c2ff47e04044428",
+     "reasoningEncryptedContent": "gAAAAABqyTLibPnH8sEvkthOcGVkeuLguJOwHuhIdVJiBagD6vkwDiBjtM4ISqlG30DYjlt3jMKw4trnr8opwU6j8yNTrZy6s0Vr_kycCZL0jDGcuRGx3Ac8eFZalh4VzqYzrh5IQyVOuzGrblybpXlUmxd4dT5JOFiJJirBj4J5LwdWU0VyCvc6peDEuSbKhrI8uW7dOJfABSneueBLyq0qRed98s1PMqwu378iJMvD9nHK6BBUSgNAk404hIOpQe9VDjjAApT-ZKR6NOnerQynmjxAp7z_U4ExLsuQI1YPdFbJ4DqNyo6N2XT-K-3bYsBVsQ0_QWEWAg2WevlTY3pVus7IvGlw3O9AvW3JaKbWyNf-5sDzCFoRNhuVbaQumEZb-9J-NE2OcR2j9s8LybLxGSZE7rFBa-g_qleFnBHyVrykB5HrPTBII-rPVStU10ZoAiGRklFoprg89rzj27CacJoHS4-yOJNGRDimS0TuAOiGkMItbSSQ-UWKCo1OEqbRVj9FbZ9CWBIDYJoHxhPRP-cQSar8IiBSNtx0wzduIcw8h6iqS7NM-hfvOIOzFukYNoxf8DqbXSyk3ycYM-4Vv-qFvywg7mdi0hBxyHcNJYBDy8nwhtuvIy3VSSZT1XEA0FzQi2Szseu7jni8swBJP9g-wAab6rjyQ9Vw8BPZWXrphbrHbHND-y-9eJ7Hy9RktSI9oPUwtUkDxq2cL3Q-RcZ3x-Ufce08wEpnauOVSLGEuiOOivNeqw6sDrjxBmTva8r3gLvANxponj6bLVqg9Ar5bMpXpAwV3VzRXPn8_svqOLEnJzdVBwctyLsYGSwOg13cIsM9Ku-SrYxAPcbt4Nw3tbRAMMTpCmlZCsgInLKwH0p0PxQmDGiV36EAjlcsGJObjyFatJ5hnn9saIIXPNNBjn6xF9mrmE1rFC9zCTLpXJ455ygc1CgI4ZKhImbmD8_mbr4BuWl7Ceq6PY2LKOHO5taft3QZpPindCONcL61Cp4yCccX-uJFbhKeZ6fzDwxBBjNbw05pfBJ4FEc0yU99MjSx5Fax7BXZM6oHCpb8hdJbvM6fpSxYZxbgz8K67dVBgH2eEA07AcE9d4LS3At10GJBNAxA_v9s2TNgo5hJ7QSqPazZKRgsTM3UaqCiwZaNHVzQ4cAHS4s6aEBdn8P2c1S-Zw=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0d131ddf98ae0b97006ac932e26c3487d28c2ff47e04044428:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0d131ddf98ae0b97006ac932e26c3487d28c2ff47e04044428",
+     "reasoningEncryptedContent": "gAAAAABqyTLjJTiIjZJNgjeCPCdFJrOmwscVYsHWdX5bqm-RvauP25MOFrPap4XrKyzP1Ig_gL0i4t4be2nDPP4bUmONcn28sFTNz8EBLTTqVWwBhe4hV4paPFjz1MMd0ArO_GB9YXQhMx5Ubw2gJmIMGareLQdPY4xSdw7XVdgqIiT1UI5KfEgu_EmS6WKLyYm5lE-5FF-AifgrtUuo2bLpv8OxjgWGSnr3DJaGW7OUQy4XgD0mnFAn_3PYD0uB6uG0MN0TWgw2Wt_W_QLY6jHkoTlVSDh9QU_Gak8-NKwrO54wtYVE-XB1BRfheb0LtVLUNqzPsXM_oe3BghomDFqZp5Iox0C-kSHwLJTihYIFKmaui5VrAxdXmARrtzQHEtSzQrJ7RsItVVq8wx_tgS3zCLll_VfwUNvzutPIOMenyQH0aBy4a7CtVkZ7Q3DHo6XJ9poYvHAgIi1VyCcrlxQMxgUNuh1_kZ1SjzVEPHPo-hHIWzOkMxFhhiKiT5ZTeYrF4kb9eXH_o7keywEEu7iwoSu4jD6reX3JsmTC4AzTyhdHR-DYdBgHJfd7yMliA0-YDn2q82iHVjMb4lhaUPgluCfK3G-cy5ZtGUAA_o92SinZHttxZJWN7swaOQ0C7u-VdfKL9Qwy2a9K_JIAicAUyB6yw_LddaDHZUoUxGFyUmNNRjZQFij9uEoxl3yN_gxbkkqvFGIiiZWAOpAGmsFlN0UQZon2TNqtex8bpGbIyx0qvzLP68DJ1wtEzuRIaE0KJveQlXPv1GPnffZVa8u9vZiBtBg0FdLtzqv8u9oxUkmEMNX-WIJOlkoYmlqSi7nIbLfTTchmD27jjbRd9ccGDHuug7LltBMo0xfylBRlF5wZWRGN6jmCFAajmo9B1phO08r6W-S74EcJHe_vEtDukXwH2BM-D5GBdSJ6VfGYQl0KHp9piWSkqq4GOeVfMSUta7cRkWGM8Dc0rq5uUZw657mZnngfkbIZmqZkh39litEL-4gYB4kaHhIWGqfWE5GyEAI5k8CqUNeS0aNZ7JY5VqWCPDJiHR8g-Oz5AOxSsDQaKpRp-WTh1OGmffaRSlZ9M3-1M1A58ylO4Xwj90w4lUnLjzIlgO36JtnsEZMi_hJv0_1hWsUJVjxSvVJSLrQprrQXFVo-hwonwRJW8i2Fa4JxwmGg1KbmM8QnQljml1XZvLTQjWBLZtLBLLH8gC_HeZIbnDhfiL9KsZVD5LowPtVdj2DJ_kCa4G-dbviG1v8K30T56gvCn3lSRQB44Hng6tWKcnE1zDLb6EpRPPxzAWZUWLQ1eT6ie0998YIx1C1_fEh0xEUIYYhhwLZDfNpg5jAMdWKpOUPHnk-ei2GBlFp1s4cD2Idzifd2d1cnTkn0EunOW8RAGK8Y6M9Pl4IRdpdrHouKwbmcGkMHQlaUlafeNnIFe2GzIEY6xlaRGW5UzEjdepBUEWklNCzSJtN2oyvT7ZV8zxS9at--VbhkLzwIqBXql4pHk3rZIz8ephSdQ7T2IY7LRWrTSDz_9M3S1dxbOdhmYS5drjV-qa790kJYqP6oKq6ckixa4ngUozLjJ7WFM0aRGkiPibF1fHtY0GQbir-v"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d131ddf98ae0b97006ac932e3327487d2990575fd12221348",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d131ddf98ae0b97006ac932e3327487d2990575fd12221348",
+     "phase": "commentary"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d131ddf98ae0b97006ac932e3327487d2990575fd12221348",
+   "delta": "Today shows 15 items needing attention, one waiting on Dani Smathers, and 11 done. [[/today]][[/today?view=waiting]] The most urgent items include six intake decisions and an overdue pursue decision for Denver Health. [[classify_intake:queue]][[record_decision:⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d131ddf98ae0b97006ac932e3327487d2990575fd12221348",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d131ddf98ae0b97006ac932e3327487d2990575fd12221348",
+     "phase": "commentary"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_BVT8jYQXJlreqpqrm3mGoW3b",
+   "toolName": "ask_show"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_BVT8jYQXJlreqpqrm3mGoW3b",
+   "delta": "{\"block\":\"table\",\"from\":\"/today\",\"list\":\"acts\",\"columns\":[\"title\",\"rfp\",\"when\",\"priority\"],\"title\":\"Team items needing attention\",\"sort\":{\"by\":\"when\",\"dir\":\"asc\"},\"limit\":25}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_BVT8jYQXJlreqpqrm3mGoW3b"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_BVT8jYQXJlreqpqrm3mGoW3b",
+   "toolName": "ask_show",
+   "input": "{\"block\":\"table\",\"from\":\"/today\",\"list\":\"acts\",\"columns\":[\"title\",\"rfp\",\"when\",\"priority\"],\"title\":\"Team items needing attention\",\"sort\":{\"by\":\"when\",\"dir\":\"asc\"},\"limit\":25}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0d131ddf98ae0b97006ac932e47a2887d2ac5de90623eef461"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6881,
+     "noCache": 3,
+     "cacheRead": 6428,
+     "cacheWrite": 450
+    },
+    "outputTokens": {
+     "total": 227,
+     "text": 155,
+     "reasoning": 72
+    },
+    "raw": {
+     "input_tokens": 6881,
+     "input_tokens_details": {
+      "cache_write_tokens": 450,
+      "cached_tokens": 6428
+     },
+     "output_tokens": 227,
+     "output_tokens_details": {
+      "reasoning_tokens": 72
+     },
+     "total_tokens": 7108
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d131ddf98ae0b97006ac932e1dc4887d295b7b338722c05bd",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

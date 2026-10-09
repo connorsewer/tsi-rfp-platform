@@ -1,0 +1,63 @@
+{
+ "key": "fbfe88c3994d7f792b5f583ebd0c7581",
+ "pages": null,
+ "answered": {
+  "content": [
+   {
+    "type": "reasoning",
+    "text": "",
+    "providerMetadata": {
+     "openai": {
+      "itemId": "rs_06d48211594deafc006ac935e7bd3c87d29421d168f0bb4662",
+      "reasoningEncryptedContent": "gAAAAABqyTXpmZGo5MGzKSOnDX8x0WOuhhlnL-7dHqa-AFjIm3Vy2ZkvPx-eQn2FJbHlEEJdScsHl4oPYKVWej7ObYmK3q67BgGTPuiBlWhsIXMcaXzCyqkYi1_Zi3-e1iOOE1t66VhBKP4oQnxh0vIClRiCykTO-WRPZOBXNuajoPwaoZwG0AERsj73HXhOi9NsHLc_eO2HG4IzaZAATVcSS8MSAfMxyIUoQEyNPgnmo2HFUaqIa5gVJR-057985wwFmcXRpgL00WS3zBWmdx30HOqx8hqBochnJcbvhZKRgJ60_0puiBsMijm5z9ZsfKtQxfkSZQeRhAYt-9lHrF6nG2JTCNeLOx7GNl5okDNplqBFcLUn3oGlvkD4oRg3R_J2cPwUkqo5EQONA9oLHhYh2Bl507WU1uJUc4vPLsIr5FXF7w0uDqZmMZK2VkDv_1QiVpDWPTN7HPekf3ZQAcgFl0F6owBAqzlWR1MLqx5pe1BZPBRWGyRdNBveiCPIdOWkT77uAtt0H6Fb6DPCNmL0xnP9Hm0fNLL7i_QVKXqPIQTrKoInpg0yotx80R-4QVOcnLenxnIbtmZ-439CvmaZCDpVduHiD3teSnjequEQ2XIMa3GUoeN7zM-Kq93EmrwLe5-eVxEpYMH2rRJXjhyaLxWkes3j5PQO_ybt6FKFbV4-PJn7MOeP6brTVD8Lwt_2pIg9hyb-C-GtZ_nxCGXu50bzJVafRMs8BhsyMD9pOWnCs4vt4P7mjzoGbv65sKozvslbLAwhTJpyi38WGqR_DEMBNvv0WEEWn_ZLlVlPaMO__eZBVywSbo2ufAIveeFT5WhmwxcPv3BMPmrTzw5cp_2adazMeZnUjxwPunqyDZMdp9EigEzey2TzWOg5yvTT-LZs5Yx327rz_2UJxPC5a6mvKgM5mmMUlKJQNM9yEsHqmq5CcJmcf1yT0V8z1HJoPqCfTWhTW5pWJgXzuXFKUYdSpkqKrQ-p0aVyVVCgHwOTX0GR7giCmNsf4r0conz7WztgVwQc86nsQK7BRD01zTc0dLIP3kpJUt7nejCBDw-heY3mf0yNhq9_7p3aG-R_ddmeLCkUicO30KOO43BWt1qKDn7U1xPmx2yzjyJr0c7kfdpR_yiO3gUMSk7gc5VGbL4bTfbaAZHaq_VJXJJQfEBxeodjuEVk1-49hpiUqBtNtVDT_eCLxEsqEzKiYcNZqv_auWJb0UuIs8MLIF4Tvkt298HFiByvIwaZ8cEeiFhnTK_QwzSPuB1SICrr_XZzNdxei9gvL-P4caG6qQapg3yWqYgt72_Z0Sp6iA-87pKXRzSMMUjnBRcYQs5PD2sn_6WMnJ3j"
+     }
+    }
+   },
+   {
+    "type": "text",
+    "text": "{\"status\":\"cannot_complete_safely\",\"result\":null,\"failure\":{\"reason_code\":\"missing_source\",\"summary\":\"The supplied sources do not identify a TSI client relationship that ended in the last three years or explain why it ended.\",\"missing_inputs\":[\"A verified example of a TSI client relationship that ended in the last three years\",\"The end date and reason the relationship ended\"],\"required_human_action\":\"Provide and approve the client relationship details and reason for its end before drafting this response.\"}}",
+    "providerMetadata": {
+     "openai": {
+      "itemId": "msg_06d48211594deafc006ac935e8597087d2ae92ae8a01702d79",
+      "phase": "final_answer"
+     }
+    }
+   }
+  ],
+  "finishReason": {
+   "unified": "stop"
+  },
+  "usage": {
+   "inputTokens": {
+    "total": 3244,
+    "noCache": 3,
+    "cacheRead": 1492,
+    "cacheWrite": 1749
+   },
+   "outputTokens": {
+    "total": 136,
+    "text": 109,
+    "reasoning": 27
+   },
+   "raw": {
+    "input_tokens": 3244,
+    "input_tokens_details": {
+     "cache_write_tokens": 1749,
+     "cached_tokens": 1492
+    },
+    "output_tokens": 136,
+    "output_tokens_details": {
+     "reasoning_tokens": 27
+    },
+    "total_tokens": 3380
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "responseId": "resp_06d48211594deafc006ac935e71fc887d2a28265dc9cdb2ee6",
+    "serviceTier": "default",
+    "reasoningContext": "all_turns"
+   }
+  }
+ }
+}

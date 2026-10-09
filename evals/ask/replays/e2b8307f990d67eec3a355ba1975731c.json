@@ -1,0 +1,73 @@
+{
+ "key": "e2b8307f990d67eec3a355ba1975731c",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d131ddf98ae0b97006ac932e9d0e087d2848b3b48408fcf32",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d131ddf98ae0b97006ac932e9d0e087d2848b3b48408fcf32",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d131ddf98ae0b97006ac932e9d0e087d2848b3b48408fcf32",
+   "delta": "The team has 15 items needing attention, one waiting on someone else, and 11 done. [[/today]][[/today?view=waiting]]\n\nStart with six intake items awaiting decisions and Denver Health’s overdue pursue decision. [[classify_intake:queue]][[record_decision:⟨id:2⟩]] The item waiting on someone else is an overdue expert response from Dani Smathers for the Saskatchewan Government Insurance RFP. [[waiting_sme:⟨id:10⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d131ddf98ae0b97006ac932e9d0e087d2848b3b48408fcf32",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d131ddf98ae0b97006ac932e9d0e087d2848b3b48408fcf32",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7152,
+     "noCache": 3,
+     "cacheRead": 6878,
+     "cacheWrite": 271
+    },
+    "outputTokens": {
+     "total": 139,
+     "text": 139,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7152,
+     "input_tokens_details": {
+      "cache_write_tokens": 271,
+      "cached_tokens": 6878
+     },
+     "output_tokens": 139,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7291
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d131ddf98ae0b97006ac932e8c28c87d281d642123a419db6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

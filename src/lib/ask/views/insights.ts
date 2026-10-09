@@ -5,6 +5,7 @@ import { clipAtWord } from "@/lib/text/clip";
 import { outside } from "../untrusted";
 import { defineView } from "../view";
 import { entryWords } from "./library";
+import { linesOf } from "./lines";
 
 /** The page's three views, in its tabs' order; the first is where it opens. */
 const INSIGHTS = ["leadership", "library", "team"] as const;
@@ -25,6 +26,7 @@ export const insightsView = defineView({
     const view = INSIGHTS.find((v) => v === search.get("view")) ?? "leadership";
     if (view === "library") {
       const d = libraryInsights(db);
+      const lines = linesOf(db, d.gaps.flatMap((g) => g.questions.map((q) => q.requirement_id)));
       return {
         view,
         health: d.health,
@@ -36,7 +38,7 @@ export const insightsView = defineView({
           topic: g.domain,
           questions: g.count,
           covered_by: g.covered_by,
-          examples: g.questions.map((q) => ({ rfp_id: q.rfp_id, rfp: q.rfp_name, requirement_id: q.requirement_id, label: q.label, text: outside("buyer_file", clipAtWord(q.text, 200)), why: q.why })),
+          examples: g.questions.map((q) => ({ rfp_id: q.rfp_id, rfp: q.rfp_name, requirement_id: q.requirement_id, label: q.label, text: lines.line(q.requirement_id, clipAtWord(q.text, 200)), why: q.why })),
         })),
       };
     }

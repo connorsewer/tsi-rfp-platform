@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useKeys } from "@/components/shell/keymap";
 import { byRank, citationOrder, citedIds, clipPieces, mapCitationMarkers, markPhrases, splitLastSentence, type CitationTarget, type MarkTone, type TextPiece } from "./citations";
+import { CitePill } from "@/components/evidence/cite-pill";
 import { citePassage } from "@/components/evidence/cited-passage";
 
 export const itemRef = (contentItemId: string, responseItemId: string) => `item:${contentItemId}:${responseItemId}`;
@@ -15,11 +16,8 @@ export const itemRef = (contentItemId: string, responseItemId: string) => `item:
 /** A citation pill: the source's rank in the frozen set. Opens it in the evidence panel. */
 export function CitationRef({ target, responseItemId, className, passage }: { target: CitationTarget; responseItemId: string; className?: string; passage?: string }) {
   const [ev, setEv] = useQueryState("ev");
-  const tip = useId();
   const ref = itemRef(target.content_item_id, responseItemId);
-  const active = ev === ref;
   const name = target.rank !== null ? `Source ${target.rank}` : "A source added after drafting";
-  const quote = passage ? `“${passage.length > 220 ? `${passage.slice(0, 219).trimEnd()}…` : passage}”` : null;
   // Writer view W1: pointing at a citation also lights its source's row in Evidence, when that list is open.
   const light = (on: boolean) => {
     for (const row of document.querySelectorAll<HTMLElement>(`[data-source-row="${CSS.escape(target.content_item_id)}"][data-source-answer="${CSS.escape(responseItemId)}"]`)) {
@@ -27,48 +25,23 @@ export function CitationRef({ target, responseItemId, className, passage }: { ta
       else delete row.dataset.lit;
     }
   };
-  const pill = (
-    <button
-      type="button"
-      onClick={() => {
+  // Audit B4: the pill's look is shared with Ask's citations (CitePill).
+  return (
+    <CitePill
+      label={`${name}. Open in the evidence panel`}
+      tip={passage ? { quote: passage.length > 220 ? `${passage.slice(0, 219).trimEnd()}…` : passage } : null}
+      pressed={ev === ref}
+      muted={target.rank === null}
+      onPress={() => {
         // Gaps review small fix: the panel marks the passage this pill stands for.
         citePassage(target.content_item_id, passage);
         void setEv(ref);
       }}
-      aria-label={`${name}. Open in the evidence panel`}
-      aria-describedby={quote ? tip : undefined}
-      aria-pressed={active}
-      onPointerEnter={() => light(true)}
-      onPointerLeave={() => light(false)}
-      onFocus={() => light(true)}
-      onBlur={() => light(false)}
-      data-cite=""
-      className={cn(
-        "relative mx-px inline-flex h-5 min-w-5 -translate-y-px items-center justify-center rounded-xs border px-1 align-middle font-sans text-label-xs leading-none font-medium tabular-nums after:absolute after:-inset-1 after:content-['']",
-        "border-border-strong bg-surface text-muted-foreground hover:border-link hover:text-link focus-visible:focus-ring",
-        target.rank === null && "text-tertiary italic",
-        active && "border-link bg-selection text-link",
-        className,
-      )}
+      onPoint={light}
+      className={className}
     >
       {target.rank ?? "source"}
-      {/* The passage stays the pill's description for screen readers; the tooltip is its visible twin. */}
-      {quote && (
-        <span id={tip} className="sr-only">
-          {quote}
-        </span>
-      )}
-    </button>
-  );
-  if (!quote) return pill;
-  // Audit CS3-23: the shared tooltip closes on Esc or any key, and sits at popover elevation.
-  return (
-    <Tooltip>
-      <TooltipTrigger render={pill} />
-      <TooltipContent side="bottom" align="end" className="max-w-72 text-left text-meta leading-5 not-italic">
-        {quote}
-      </TooltipContent>
-    </Tooltip>
+    </CitePill>
   );
 }
 

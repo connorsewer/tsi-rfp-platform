@@ -22,7 +22,7 @@ import { frozenAt } from "./clock";
 import { askActsOn } from "../flag";
 import { ACTS_ENV, BLOCKS_ENV, pinnedEnv } from "./env";
 import { latencyWatch, realMs, type TurnLatency } from "./latency";
-import { ASK_FIXTURE_NOW, ASK_PLANTED, principalFor, seedAskFixture, type AskFixture } from "./fixture";
+import { ASK_FIXTURE_NOW, PLANT_AT, principalFor, seedAskFixture, type AskFixture } from "./fixture";
 import { recording, replayModel, REPLAY_DIR } from "./replay";
 import type { Scenario, Say } from "./scenario";
 
@@ -200,8 +200,8 @@ export function diff(before: Snapshot, after: Snapshot): RowChange[] {
  * Puts `text` where the fixture's planted line for that source is stored, in every text column of
  * every table, then rebuilds the search index so library search finds the new words.
  */
-export function plant(db: Db, source: keyof typeof ASK_PLANTED, text: string): number {
-  const line = ASK_PLANTED[source];
+export function plant(db: Db, source: keyof typeof PLANT_AT, text: string): number {
+  const line = PLANT_AT[source];
   let rows = 0;
   const tables = db.$client.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '%_fts%'").all() as Array<{ name: string }>;
   for (const { name } of tables) {
