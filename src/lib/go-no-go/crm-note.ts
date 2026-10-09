@@ -9,6 +9,7 @@ import { people, rfp_opportunities, workflow_events, zoho_rfp_records } from "@/
 import { siteUrl } from "@/lib/email/mailer";
 import { monthDayYear } from "@/lib/format/date";
 import { isClosed } from "@/lib/rfp/lifecycle";
+import { operatorEmails, operatorWho } from "@/lib/shell/operator";
 import { actorName } from "@/lib/shell/people";
 import { teamZone } from "@/lib/time/zone";
 import { cleanedIn } from "./outside";
@@ -45,7 +46,11 @@ export function goNoGoNoteTargets(db: Db, rfp_id: string, env: Record<string, st
   if (isClosed(rfp.state)) return { ok: false, message: "This RFP is closed, so nothing more goes to its CRM record." };
   const blocked = crmCreateBlocked(db, env);
   if (blocked) return { ok: false, message: blocked.replace("nothing is added to it", "no note is added") };
-  if (!crmWriteStarted(db)) return { ok: false, message: "Nothing goes to the CRM until a person's first write from Settings › CRM." };
+  if (!crmWriteStarted(db)) {
+    // The first write is an operator's (`runCrmWrite`), named as Settings › CRM names them (`operatorWhoCan`).
+    const list = operatorEmails(env.OPERATOR_EMAILS);
+    return { ok: false, message: `Nothing goes to the CRM until ${list ? operatorWho(db, list) : "a super admin"} makes the first write from Settings › CRM.` };
+  }
   const linked = db.select({ id: zoho_rfp_records.zoho_record_id }).from(zoho_rfp_records).where(eq(zoho_rfp_records.rfp_id, rfp_id)).all();
   if (!rfp.record && !linked.length) return { ok: false, message: "This RFP isn't tied to a CRM record yet." };
   // D-161: the link is stored twice; when the copies disagree, nothing goes to the record until a person relinks it.
@@ -73,13 +78,15 @@ export function goNoGoNoteText(w: SummaryWords, input: { url: string | null; mad
   if (body.length > NOTE_MAX) {
     const keep: string[] = [];
     let size = 0;
-    const room = NOTE_MAX - tail.length - 40;
+    const CUT = "The rest is cut here to keep the note short.";
+    // What follows the kept lines: a blank line, the cut line and the tail, each after a newline.
+    const room = NOTE_MAX - (CUT.length + tail.length + 3);
     for (const l of lines) {
       if (size + l.length + 1 > room) break;
       keep.push(l);
       size += l.length + 1;
     }
-    body = [...keep, "", "The rest is cut here to keep the note short.", tail].join("\n");
+    body = [...keep, "", CUT, tail].join("\n");
   }
   return { title: `Go/no-go summary, ${input.made_on}`, body };
 }
@@ -123,7 +130,7 @@ export type NoteAdded = { ok: true; message: string; notes: Array<{ module: CrmN
  * One `crm.note_added` event records the version's hash, the modules and the CRM's note ids, never
  * the text. A deal the CRM refuses after the record took its note is said, not hidden.
  */
-export async function addGoNoGoNote(db: Db, adapter: CrmAdapter, input: { rfp_id: string; actor_id: string; deal: boolean; sequence?: number; env?: Record<string, string | undefined> }): Promise<NoteAdded> {
+export async function addGoNoGoNote(db: Db, adapter: CrmAdapter, input: { rfp_id: string; actor_id: string; deal: boolean; sequence?: number; correlation_id?: string; env?: Record<string, string | undefined> }): Promise<NoteAdded> {
   const p = previewGoNoGoNote(db, input);
   if (!p.ok) return p;
   if (!adapter.configured() || !adapter.addNote) return { ok: false, message: "The CRM connection isn't set up on this server." };
@@ -139,7 +146,7 @@ export async function addGoNoGoNote(db: Db, adapter: CrmAdapter, input: { rfp_id
   }
   if (!notes.length) return { ok: false, message: `The CRM didn't take the note: ${refused.join("; ")}.` };
   recordEvent(db, {
-    correlation_id: `crm-note-${randomUUID()}`,
+    correlation_id: input.correlation_id ?? `crm-note-${randomUUID()}`,
     rfp_id: input.rfp_id,
     event_type: NOTE_ADDED,
     actor_type: "user",

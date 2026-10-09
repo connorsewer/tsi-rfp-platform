@@ -131,6 +131,6 @@ export const GO_NO_GO_ACTIONS = {
         versions: { "go_no_go:noted": p.preview.version.sequence },
       };
     },
-    run: (i, { db, principal }) => addGoNoGoNote(db, crm(), { rfp_id: i.rfp_id, actor_id: principal.actor_id, deal: i.deal, sequence: i.sequence }),
+    run: (i, { db, principal }) => addGoNoGoNote(db, crm(), { rfp_id: i.rfp_id, actor_id: principal.actor_id, deal: i.deal, sequence: i.sequence, correlation_id: principal.correlation_id }),
   }),
 };

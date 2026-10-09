@@ -93,7 +93,7 @@ describe("the go/no-go note's stops (D-179)", () => {
     const env = setup();
     expect(previewGoNoGoNote(env.db, { rfp_id: env.rfp_id, env: { ...ENV, CRM_WRITE: "off" } })).toMatchObject({ ok: false, message: expect.stringMatching(/CRM_WRITE=off/) });
     const fresh = setup({ started: false });
-    expect(previewGoNoGoNote(fresh.db, { rfp_id: fresh.rfp_id, env: ENV })).toMatchObject({ ok: false, message: expect.stringMatching(/first write/) });
+    expect(previewGoNoGoNote(fresh.db, { rfp_id: fresh.rfp_id, env: ENV })).toMatchObject({ ok: false, message: "Nothing goes to the CRM until a super admin makes the first write from Settings › CRM." });
     const split = setup({ link: "disagree" });
     expect(previewGoNoGoNote(split.db, { rfp_id: split.rfp_id, env: ENV })).toMatchObject({ ok: false, message: expect.stringMatching(/relinks/) });
     const none = setup({ link: "none" });

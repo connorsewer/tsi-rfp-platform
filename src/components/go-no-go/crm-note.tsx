@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
+import { FormError } from "@/components/tsi/form-error";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 
@@ -19,7 +20,7 @@ export function CrmNote({ title, body, before, hasDeal, sequence, add }: { title
   const [deal, setDeal] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
-  const ids = { text: useId(), deal: useId() };
+  const ids = { title: useId(), text: useId(), deal: useId() };
 
   if (!open) {
     return (
@@ -30,7 +31,9 @@ export function CrmNote({ title, body, before, hasDeal, sequence, add }: { title
   }
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-table">{title}</p>
+      <p id={ids.title} className="text-table">
+        {title}
+      </p>
       <pre id={ids.text} tabIndex={0} className="max-h-96 overflow-auto rounded-md border border-border bg-surface-subtle p-3 font-sans text-meta whitespace-pre-wrap outline-none focus-visible:focus-ring">
         {body}
       </pre>
@@ -42,16 +45,14 @@ export function CrmNote({ title, body, before, hasDeal, sequence, add }: { title
         </label>
       )}
       {error && !pending && (
-        <p role="alert" className="text-table text-pretty text-gov-contradicts">
-          {error}
-        </p>
+        <FormError className="text-pretty">{error}</FormError>
       )}
       <div className="flex flex-wrap items-center gap-3">
         <Button
           type="button"
           variant="default"
           pending={pending}
-          aria-describedby={ids.text}
+          aria-describedby={ids.title}
           onClick={() =>
             start(async () => {
               setError(null);
