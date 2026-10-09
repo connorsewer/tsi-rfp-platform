@@ -563,6 +563,9 @@ describe("a card's states (audit B5)", () => {
     const rows = activityView(db, rfp_id).rows.filter((r) => r.related_object_id === card_id && r.event_type === "proposed_change.rejected");
     expect(rows.map((r) => r.label)).toEqual(["Replaced by a fresh card"]);
     expect(doneToday(db, "joanna.neal").map((d) => d.title)).not.toContain("Proposed change rejected");
+    // Only the closed card's event is left out: another act that happens to carry the key stays on the list.
+    const other = appendEvent(db, joanna, { event_type: "task.renamed", rfp_id, related_object_type: "task", related_object_id: "t1", metadata: { title: "Call the buyer", replaced_by: "elsewhere" } });
+    expect(doneToday(db, "joanna.neal").map((d) => d.id)).toContain(other.event_id);
   });
 
   it("keeps the act's sentence as spoken on the press, and reads it back with who recorded it", async () => {
