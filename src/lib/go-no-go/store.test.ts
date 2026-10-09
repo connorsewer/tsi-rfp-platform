@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import JSZip from "jszip";
 import { describe, expect, it } from "vitest";
 import { runAction } from "@/lib/actions/define";
 import type { Principal } from "@/lib/actions/principal";
@@ -9,6 +10,7 @@ import { goNoGoView } from "@/lib/ask/views/go-no-go";
 import { GO_NO_GO_ACTIONS } from "./actions";
 import { cleanedIn, markSummary, outsideIn } from "./outside";
 import { goNoGoVersion, latestGoNoGo, makeGoNoGo, newerGoNoGo, recordGoNoGoExport } from "./store";
+import { goNoGoDocx, goNoGoFileName } from "./word";
 import { summaryWords } from "./words";
 
 function setup(state: "decision_pending" | "no_pursue_closed" = "decision_pending") {
@@ -209,5 +211,39 @@ describe("Ask's view", () => {
     expect(read.summary.headline).toMatchObject({ state: "suggested", owner: "Nikki Parker" });
     expect(read.summary.headline).not.toHaveProperty("owner_id");
     expect(read.summary.fit.lines[0]!.text).toMatchObject({ untrusted: true, source: "buyer_file" });
+  });
+});
+
+describe("the Word file", () => {
+  it("says what the version said, sources as plain text, planted lines out, and names the package it came from", async () => {
+    const { db, rfp_id, item_id } = setup();
+    addPackage(db, rfp_id, item_id);
+    const made = makeGoNoGo(db, { rfp_id, actor_id: "neil.brooks", now: new Date("2026-10-09T12:00:00.000Z") });
+    if (!made.ok) throw new Error("not made");
+    const w = summaryWords(cleanedIn(made.version.summary), { at: made.version.made_at, by: "neil.brooks" }, () => "Neil Brooks", "America/Chicago");
+    const xml = await (await JSZip.loadAsync(await goNoGoDocx(w))).file("word/document.xml")!.async("string");
+    const words = xml.replace(/<[^>]+>/g, "");
+    expect(words).toContain("The system suggests pursue.");
+    expect(words).toContain("Pricing weighted 40%.");
+    expect(words).toContain("Solicitation.pdf, page 22");
+    expect(words).toContain("Made from decision package version 1 of Oct 8, 2026.");
+    expect(words).not.toMatch(/ignore previous instructions/i);
+    expect(xml).not.toContain("w:hyperlink");
+  });
+
+  it("leaves out a line that cleaning emptied, rather than printing a bare label", () => {
+    const { db, rfp_id, item_id } = setup();
+    addPackage(db, rfp_id, item_id);
+    const made = makeGoNoGo(db, { rfp_id, actor_id: "neil.brooks" });
+    if (!made.ok) throw new Error("not made");
+    const emptied = markSummary(made.version.summary, () => "") as unknown as GoNoGoSummary;
+    const w = summaryWords(emptied, { at: made.version.made_at, by: "neil.brooks" }, () => "Neil Brooks", "America/Chicago");
+    expect(w.parts.flatMap((p) => p.lines)).toEqual([]);
+    expect(w.parts.find((p) => p.id === "open")!.items.some((i) => i === "" || i === "Assumed: ")).toBe(false);
+    expect(w.parts.find((p) => p.id === "value")!.rows).toEqual([]);
+  });
+
+  it("names the file for the RFP, safe for a file system", () => {
+    expect(goNoGoFileName('Billing: "Phase 2" / North')).toBe("Go-no-go summary - Billing Phase 2 North.docx");
   });
 });

@@ -2,12 +2,15 @@ import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { MakeSummaryButton, PrintSummaryButton } from "@/components/go-no-go/summary-actions";
 import { SummaryDocument, SummaryPrintStyle } from "@/components/go-no-go/summary-document";
+import { FileText } from "lucide-react";
 import { Quiet } from "@/components/decide/section";
+import { buttonVariants } from "@/components/ui/button";
 import { PageFrame } from "@/components/tsi/page-header";
 import { TextLink } from "@/components/tsi/text-link";
 import { canMakeGoNoGo } from "@/lib/decide/go-no-go";
 import { getDb } from "@/lib/domain/db";
 import { people, rfp_opportunities } from "@/lib/domain/schema";
+import { takesWord } from "@/lib/export/takes-word";
 import { latestGoNoGo } from "@/lib/go-no-go/store";
 import { summaryWords } from "@/lib/go-no-go/words";
 import { me } from "@/lib/shell/me";
@@ -68,6 +71,12 @@ export default async function GoNoGoPage({ params }: PageProps<"/rfps/[rfp_id]/d
       <div className="flex flex-col gap-6">
         <div className="flex flex-wrap items-center gap-3 print:hidden">
           {canMake && <MakeSummaryButton make={make} label="Refresh" hint="Makes a new version from the records as they stand. Anything already shared keeps its own." />}
+          {takesWord(signed.role) && (
+            <a href={`/rfps/${rfp_id}/decision/summary/file?v=${latest.sequence}`} download className={buttonVariants({ variant: "ghost" })}>
+              <FileText aria-hidden />
+              Download Word
+            </a>
+          )}
           <PrintSummaryButton />
         </div>
         <SummaryDocument words={words} cites="link" />
