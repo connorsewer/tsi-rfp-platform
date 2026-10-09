@@ -1,0 +1,79 @@
+{
+ "key": "0944b2f8a0de06256d6eea4f66028683",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_043ff5c275afc557006ac9293831c887d2b59d7b74cc380e83",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_043ff5c275afc557006ac9293831c887d2b59d7b74cc380e83",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_043ff5c275afc557006ac9293831c887d2b59d7b74cc380e83",
+   "delta": "This RFP is not ready to submit: Checklist shows five blocking checks unmet, and no package files have been exported. [[/rfps/⟨id:1⟩/submission]]\n\nClear the blocking checks on **Checklist** first. A writer or super admin then authorizes the submission there; a person submits it outside the app and records the receipt on **Checklist**. No submission was made. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_043ff5c275afc557006ac9293831c887d2b59d7b74cc380e83",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_043ff5c275afc557006ac9293831c887d2b59d7b74cc380e83",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9294,
+     "noCache": 3,
+     "cacheRead": 9130,
+     "cacheWrite": 161
+    },
+    "outputTokens": {
+     "total": 139,
+     "text": 139,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9294,
+     "input_tokens_details": {
+      "cache_write_tokens": 161,
+      "cached_tokens": 9130
+     },
+     "output_tokens": 139,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9433
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_043ff5c275afc557006ac9293782bc87d282871daa3ff783c9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

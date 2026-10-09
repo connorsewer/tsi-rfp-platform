@@ -77,6 +77,8 @@ export interface ScenarioRun {
   unsent: string[];
   /** Model steps a replay didn't have: the scenario isn't stored. */
   missing: string[];
+  /** Model steps a replay served that were recorded under another page list (D-184): they replay, and the run says so. */
+  older_pages: string[];
   /**
    * Why the run stopped short: a message that couldn't start a turn, a pick with nothing to pick, a
    * cut (S2d) that never came or wasn't retried, or a card to press that wasn't there or refused (S2d-2).
@@ -311,12 +313,13 @@ export function runScenario(scenario: Scenario, mode: RunMode, env: Readonly<Rec
 
     const who = principalFor(fx, scenario.who);
     const missing: string[] = [];
+    const older_pages: string[] = [];
     const dir = mode.kind === "model" ? REPLAY_DIR : (mode.dir ?? REPLAY_DIR);
     const options =
       mode.kind === "model"
         ? { model: mode.model }
         : mode.kind === "replay"
-          ? { model: ({ model_id }: { model_id: string }) => replayModel(dir, { onMissing: (key: string) => missing.push(key), onServed: (key: string) => mode.served?.add(key) }, { scenario: scenario.id, model: model_id }) }
+          ? { model: ({ model_id }: { model_id: string }) => replayModel(dir, { onMissing: (key: string) => missing.push(key), onServed: (key: string) => mode.served?.add(key), onOlderPages: (key: string) => older_pages.push(key) }, { scenario: scenario.id, model: model_id }) }
           : { wrap: (m: LanguageModel) => recording(m, dir, { scenario: scenario.id, model: (m as Exclude<LanguageModel, string>).modelId }) };
     // The drafter an act calls reads the fixture, and its model is served or stored as the turn's steps are.
     const gateway: AiGateway = { ...appGateway, generate: (task, input, opts) => generate(task, input, opts, db, { standIn: options.model, wrap: options.wrap }) };
@@ -447,6 +450,7 @@ export function runScenario(scenario: Scenario, mode: RunMode, env: Readonly<Rec
       turns,
       unsent,
       missing,
+      older_pages,
       refused,
       after,
       undone: undoneReport,
