@@ -7,10 +7,11 @@
  *
  * Every scenario is replayed through the steps found under their old keys, in a staging folder.
  * It refuses, and writes nothing to `evals/ask/replays/`, if any step isn't stored under its old
- * key, if any scenario doesn't pass, or if any step's stored answer would change (two old steps
- * landing on one new key with different answers). Otherwise the moved steps replace the old ones;
- * steps no scenario read are left for `--prune`. Run `npm run eval:ci` after it: anything but 100%
- * means a live re-record instead.
+ * key or if any step's stored answer would change (two old steps landing on one new key with
+ * different answers). A scenario stored as failing moves as it is, and fails as it did. Otherwise
+ * the moved steps replace the old ones; steps no scenario read are left for `--prune`. Run
+ * `npm run eval:ci` after it: it must score as it did before the move, or the scenarios are
+ * re-recorded live instead.
  */
 import fs from "node:fs";
 import os from "node:os";
@@ -71,9 +72,11 @@ async function main() {
   };
 
   const scenarios = loadScenarios();
+  const failing: string[] = [];
   for (const s of scenarios) {
     const r = checkScenario(await runScenario(s, { kind: "model", model: ({ model_id }) => rekeyed({ scenario: s.id, model: model_id }) }));
-    if (r.outcome !== "pass") refusals.push(`${s.id}: ${r.outcome} on its old steps.`);
+    if (r.outcome === "not_stored") refusals.push(`${s.id}: not stored under its old keys.`);
+    else if (r.outcome !== "pass") failing.push(s.id);
   }
 
   if (refusals.length) {
@@ -86,6 +89,7 @@ async function main() {
     if (from !== key && !moved.has(from)) fs.rmSync(path.join(REPLAY_DIR, `${from}.json`), { force: true });
   }
   fs.rmSync(staging, { recursive: true, force: true });
+  if (failing.length) console.log(`Moved as stored, failing as they did: ${failing.join(", ")}.`);
   console.log(`Moved ${moved.size} stored steps of ${scenarios.length} scenarios to their D-184 keys, answers unchanged. Now run: npm run eval:ci`);
 }
 
