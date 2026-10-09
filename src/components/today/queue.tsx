@@ -13,12 +13,11 @@ import { shownZone } from "@/lib/time/request-zone";
 import { Spinner } from "@/components/ui/spinner";
 import { HideWhileHeld } from "@/components/shell/undo";
 
-export type TodayView = "needs" | "waiting" | "done";
+import { MINE, type TodayView } from "@/lib/today/queue";
+
+export { MINE, type TodayView };
 
 export const VIEW_LABEL: Record<TodayView, string> = { needs: "Needs me", waiting: "Waiting", done: "Done today" };
-
-/** The facet that keeps only the person's own acts (audit T-06, D-089). */
-export const MINE = "mine";
 
 /** `rfp` narrows the queue to one RFP, "library" to acts outside any RFP, or "mine" to the person's own (audit T-06). */
 export function todayHref(view: TodayView, act?: string | null, rfp?: string | null) {

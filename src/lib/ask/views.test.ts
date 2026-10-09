@@ -22,15 +22,12 @@ const NO_VIEW: Record<string, string> = {
   "/sign-in": "signing in: nothing on it to read",
   "/welcome/[token]": "an invite: the token is a credential, and Ask never reads one",
   "/r/[token]": "a review link: the token is a credential, and Ask never reads one",
+  "/settings/system/labels": "labelling the sentence check: each label must be the person's own read (D-116); System's view has the counts",
+  "/settings/system/cases": "labelling Jev's reads: each label must be the person's own read; System's view has the counts",
 };
 
-/** Pages whose view is still to come in step 0b, a page or two a PR. The list only shrinks. */
-const NOT_YET = [
-  "/settings/system",
-  "/settings/system/cases",
-  "/settings/system/labels",
-  "/today",
-];
+/** Pages whose view is still to come. Step 0b emptied it; a new page lands here until its view does. The list only shrinks. */
+const NOT_YET: string[] = [];
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
