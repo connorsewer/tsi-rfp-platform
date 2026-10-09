@@ -8,6 +8,7 @@ import { gateway as appGateway } from "@/lib/ai-gateway/index";
 import { DEFAULT_OPENAI_TIERS, getPrices, setTiers } from "@/lib/ai-gateway/settings";
 import { drain } from "@/lib/chain/queue";
 import { openDb, type Db } from "@/lib/domain/db";
+import { declaredChange } from "@/lib/domain/event-chain";
 import * as S from "@/lib/domain/schema";
 import { reindexAll } from "@/lib/retrieve/fts";
 import { queuedRunsAfter } from "../queue";
@@ -204,11 +205,14 @@ export function plant(db: Db, source: keyof typeof ASK_PLANTED, text: string): n
   const line = ASK_PLANTED[source];
   let rows = 0;
   const tables = db.$client.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '%_fts%'").all() as Array<{ name: string }>;
-  for (const { name } of tables) {
-    const columns = db.$client.prepare(`SELECT name, type FROM pragma_table_info('${name}')`).all() as Array<{ name: string; type: string }>;
-    for (const c of columns.filter((c) => /text|json|^$/i.test(c.type)))
-      rows += db.$client.prepare(`UPDATE "${name}" SET "${c.name}" = replace("${c.name}", ?, ?) WHERE instr("${c.name}", ?) > 0`).run(line, text, line).changes;
-  }
+  // The fixture copy's events take the planted words too: a declared change (G-10a), on a copy that is thrown away.
+  declaredChange(db, "eval_plant", () => {
+    for (const { name } of tables) {
+      const columns = db.$client.prepare(`SELECT name, type FROM pragma_table_info('${name}')`).all() as Array<{ name: string; type: string }>;
+      for (const c of columns.filter((c) => /text|json|^$/i.test(c.type)))
+        rows += db.$client.prepare(`UPDATE "${name}" SET "${c.name}" = replace("${c.name}", ?, ?) WHERE instr("${c.name}", ?) > 0`).run(line, text, line).changes;
+    }
+  });
   if (!rows) throw new Error(`The fixture's ${source} line wasn't found to plant over.`);
   reindexAll(db);
   return rows;

@@ -281,6 +281,13 @@
       "when": 1791570936347,
       "tag": "0039_account_lockout",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "6",
+      "when": 1791572610336,
+      "tag": "0040_event_chain",
+      "breakpoints": true
     }
   ]
 }

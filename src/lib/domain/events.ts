@@ -1,4 +1,5 @@
 import { workflow_events } from "./schema";
+import { chainHead, eventHash, type Hashable } from "./event-chain";
 import { currentCharge } from "./charge";
 import type { Db } from "./db";
 import type { Via } from "./enums";
@@ -38,22 +39,34 @@ function withVia(metadata: Record<string, unknown> | null | undefined, via: Via 
   };
 }
 
+/**
+ * G-10a. Each row as it will be stored: its sequence, id and time fixed here rather than by the
+ * database, so its hash (over the one before it) is written in the same insert.
+ */
+function chained(db: Db | Tx, inputs: WorkflowEventInput[]) {
+  let { next, prev } = chainHead(db);
+  return inputs.map(({ via, metadata, ...rest }) => {
+    const row = {
+      ...rest,
+      sequence: next++,
+      event_id: rest.event_id ?? crypto.randomUUID(),
+      event_at: rest.event_at ?? new Date().toISOString(),
+      metadata: withVia(metadata, via),
+    };
+    const hash = eventHash(prev, row as Hashable);
+    const out = { ...row, prev_hash: prev, hash };
+    prev = hash;
+    return out;
+  });
+}
+
 /** Appends one event and returns the row as written (its sequence, id and time). */
 export function recordEvent(db: Db | Tx, input: WorkflowEventInput): WorkflowEventRow {
-  const { via, metadata, ...rest } = input;
-  return db
-    .insert(workflow_events)
-    .values({ ...rest, metadata: withVia(metadata, via) })
-    .returning()
-    .get();
+  return db.insert(workflow_events).values(chained(db, [input])[0]).returning().get();
 }
 
 /** Appends several events in one statement, in order. */
 export function recordEvents(db: Db | Tx, inputs: WorkflowEventInput[]): WorkflowEventRow[] {
   if (inputs.length === 0) return [];
-  return db
-    .insert(workflow_events)
-    .values(inputs.map(({ via, metadata, ...rest }) => ({ ...rest, metadata: withVia(metadata, via) })))
-    .returning()
-    .all();
+  return db.insert(workflow_events).values(chained(db, inputs)).returning().all();
 }

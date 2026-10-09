@@ -6,6 +6,7 @@ import path from "node:path";
 import { instantOrNull } from "../time/zone";
 import * as schema from "./schema";
 import { applyPolicyValues } from "../policy/values";
+import { fillChain } from "./event-chain";
 import { loadTeamZone } from "../time/team-zone";
 import { keepCountersIn } from "../shell/request-guard";
 
@@ -28,6 +29,8 @@ export function openDb(file = process.env.DATABASE_PATH ?? "./data/rfp.sqlite") 
   // Keeps the query planner's statistics current (new indexes included); cheap, and a no-op when nothing changed.
   sqlite.pragma("optimize = 0x10002");
   storeDatesAsInstants(sqlite);
+  // G-10a. Events written before the chain get their hashes once, oldest first (new columns only).
+  fillChain(db as unknown as Parameters<typeof fillChain>[0]);
   return db;
 }
 
