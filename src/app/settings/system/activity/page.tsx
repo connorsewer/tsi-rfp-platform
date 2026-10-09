@@ -1,0 +1,177 @@
+import Link from "next/link";
+import { PageFrame, PageHeader } from "@/components/tsi/page-header";
+import { EmptyState } from "@/components/tsi/empty-state";
+import { ChoiceSelect } from "@/components/tsi/choice-select";
+import { buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { EXPORT_CAP, filtersFrom, orgActivity, PAGE, queryOf } from "@/lib/activity/org-activity";
+import { getDb } from "@/lib/domain/db";
+import { monthDayTime } from "@/lib/format/date";
+import { seesSuperAdminEdits } from "@/lib/shell/me";
+import { showViewerTimes } from "@/lib/shell/viewer-zone";
+
+export const metadata = { title: "Activity · System · Settings · TSI RFX" };
+export const dynamic = "force-dynamic";
+
+const LINK = "rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring";
+
+/**
+ * G-10b. Every event on the record, across RFPs and outside them (sign-ins, settings, backups,
+ * policy), newest first, two hundred at a time. Filters by person, kind of event, RFP and the
+ * team's days; the filtered set downloads as CSV or JSON. Read-only: nothing here changes the
+ * record. A super admin's page, as the record names people and what they did.
+ */
+export default async function OrgActivityPage({ searchParams }: PageProps<"/settings/system/activity">) {
+  await showViewerTimes();
+  const back = (
+    <Link href="/settings/system" className={LINK}>
+      Settings › System
+    </Link>
+  );
+  if (!(await seesSuperAdminEdits())) {
+    return (
+      <PageFrame width="split">
+        <PageHeader title="Activity" meta={back} />
+        <EmptyState title="Only a super admin can see this" body="The record across every RFP names people and what they did, so it stays with the super admins. Each RFP's own Activity page is open to its team." />
+      </PageFrame>
+    );
+  }
+  const filters = filtersFrom(await searchParams);
+  const view = orgActivity(getDb(), filters);
+  const { before: _before, ...kept } = filters;
+  void _before;
+  const exportQuery = (format: "csv" | "json") => `${queryOf(kept)}${queryOf(kept) ? "&" : "?"}format=${format}`;
+  const filtered = !!(filters.actor || filters.family || filters.rfp || filters.from || filters.to);
+  const older = view.more ? `/settings/system/activity${queryOf({ ...kept, before: view.rows.at(-1)?.sequence ?? null })}` : null;
+
+  return (
+    <PageFrame>
+      <PageHeader
+        title="Activity"
+        meta={
+          <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums">
+            {back}
+            <span>
+              {view.matching.toLocaleString("en-US")} {view.matching === 1 ? "event" : "events"}
+              {filtered ? " match" : " on the record"}
+            </span>
+          </span>
+        }
+        actions={
+          <span className="flex items-center gap-2">
+            <a href={`/settings/system/activity/export${exportQuery("csv")}`} className={buttonVariants({ size: "sm", variant: "outline" })} aria-disabled={view.matching === 0}>
+              Download CSV
+            </a>
+            <a href={`/settings/system/activity/export${exportQuery("json")}`} className={buttonVariants({ size: "sm", variant: "outline" })} aria-disabled={view.matching === 0}>
+              JSON
+            </a>
+          </span>
+        }
+      />
+
+      <form method="get" action="/settings/system/activity" className="flex flex-wrap items-end gap-3" aria-label="Filter the record">
+        <Pick label="Who" name="actor" value={filters.actor} anyLabel="Everyone" options={view.options.actors.map((a) => ({ value: a.id, label: a.name }))} />
+        <Pick label="Event" name="family" value={filters.family} anyLabel="Every kind" options={view.options.families.map((f) => ({ value: f.id, label: f.name }))} />
+        <Pick
+          label="RFP"
+          name="rfp"
+          value={filters.rfp}
+          anyLabel="Every RFP and none"
+          options={[{ value: "none", label: "Not about an RFP" }, ...view.options.rfps.map((r) => ({ value: r.id, label: r.name }))]}
+        />
+        <label className="flex flex-col gap-1 text-meta text-muted-foreground">
+          From
+          <Input type="date" name="from" defaultValue={filters.from ?? ""} className="h-8 w-40" />
+        </label>
+        <label className="flex flex-col gap-1 text-meta text-muted-foreground">
+          To
+          <Input type="date" name="to" defaultValue={filters.to ?? ""} className="h-8 w-40" />
+        </label>
+        <button type="submit" className={buttonVariants({ size: "sm" })}>
+          Show
+        </button>
+        {filtered && (
+          <Link href="/settings/system/activity" className={LINK}>
+            Clear filters
+          </Link>
+        )}
+      </form>
+
+      <Table className="tabular-nums" aria-label="Events across every RFP">
+        <TableHeader>
+          <TableRow>
+            <TableHead className="w-[150px]">Time</TableHead>
+            <TableHead className="w-[170px]">Who</TableHead>
+            <TableHead className="w-[260px]">Event</TableHead>
+            <TableHead hide="2xl" className="w-[220px]">
+              RFP
+            </TableHead>
+            <TableHead hide="4xl" className="w-auto">
+              Reason
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {view.rows.length === 0 ? (
+            <TableEmpty colSpan={5}>{filtered ? "No event matches these filters." : "Nothing is on the record yet."}</TableEmpty>
+          ) : (
+            view.rows.map((r) => (
+              <TableRow key={r.sequence}>
+                <TableCell title={r.event_at}>{monthDayTime(r.event_at)}</TableCell>
+                <TableCell className="truncate" title={r.actor_id}>
+                  {r.who}
+                </TableCell>
+                <TableCell>
+                  <span className="block truncate">{r.label}</span>
+                  {(r.previous_state || r.new_state) && (
+                    <span className="block truncate text-meta text-muted-foreground">
+                      {r.previous_state ?? "—"} → {r.new_state ?? "—"}
+                    </span>
+                  )}
+                </TableCell>
+                <TableCell hide="2xl" className="truncate">
+                  {r.rfp_id ? (
+                    <Link href={`/rfps/${r.rfp_id}/timeline`} className={LINK}>
+                      {r.rfp_name ?? "Removed RFP"}
+                    </Link>
+                  ) : (
+                    <span className="text-muted-foreground">—</span>
+                  )}
+                </TableCell>
+                <TableCell hide="4xl" className="truncate text-muted-foreground" title={r.reason ?? undefined}>
+                  {r.reason ?? ""}
+                </TableCell>
+              </TableRow>
+            ))
+          )}
+        </TableBody>
+      </Table>
+
+      <p className="flex flex-wrap items-center gap-x-3 text-meta text-muted-foreground">
+        <span>
+          Newest first, {PAGE} at a time. A download holds every matching event, oldest first, up to {EXPORT_CAP.toLocaleString("en-US")}; narrow the dates for more.
+        </span>
+        {older && (
+          <Link href={older} className={LINK}>
+            Older events
+          </Link>
+        )}
+        {filters.before && (
+          <Link href={`/settings/system/activity${queryOf(kept)}`} className={LINK}>
+            Back to the newest
+          </Link>
+        )}
+      </p>
+    </PageFrame>
+  );
+}
+
+function Pick({ label, name, value, anyLabel, options }: { label: string; name: string; value: string | null; anyLabel: string; options: { value: string; label: string }[] }) {
+  return (
+    <label className="flex flex-col gap-1 text-meta text-muted-foreground">
+      {label}
+      <ChoiceSelect name={name} defaultValue={value ?? "any"} options={[{ value: "any", label: anyLabel }, ...options]} className="h-8 w-52" aria-label={label} />
+    </label>
+  );
+}

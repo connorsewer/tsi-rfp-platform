@@ -27,6 +27,7 @@ import { libraryOwnersView } from "./library-owners";
 import { libraryReviewView } from "./library-review";
 import { librarySearchView } from "./library-search";
 import { libraryUsedView } from "./library-used";
+import { orgActivityView } from "./org-activity";
 import { packageView } from "./package";
 import { peopleView } from "./people";
 import { planView } from "./plan";
@@ -73,6 +74,7 @@ export const VIEWS: readonly View[] = [
   librarySearchView,
   libraryUsedView,
   libraryView,
+  orgActivityView,
   packageView,
   peopleView,
   planView,
