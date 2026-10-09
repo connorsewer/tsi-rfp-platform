@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { askActsOn, askMode, askModeLine, askOn } from "./flag";
+import { askActsOn, askBlocksOn, askMode, askModeLine, askOn } from "./flag";
 
 describe("the Ask flag", () => {
   it("is off unless ASK=on, and stays off until CSP is enforced", () => {
@@ -18,8 +18,19 @@ describe("the Ask flag", () => {
     expect(askActsOn("on", "on", "enforce")).toBe(true);
   });
 
+  it("shows tables only with ASK_BLOCKS=on on top of Ask itself, and not waiting on its acts", () => {
+    expect(askBlocksOn(undefined, "on", "enforce")).toBe(false);
+    expect(askBlocksOn("true", "on", "enforce")).toBe(false);
+    expect(askBlocksOn("on", undefined, "enforce")).toBe(false);
+    expect(askBlocksOn("on", "on", "report")).toBe(false);
+    expect(askBlocksOn("on", "on", "enforce")).toBe(true);
+    expect(askModeLine(askMode(undefined, "on", "enforce", undefined, "on"))).toContain("It shows the lists it reads as tables the app draws (ASK_BLOCKS=on).");
+    expect(askModeLine(askMode("on", "on", "enforce", undefined, undefined))).toContain("Its tables come on with ASK_BLOCKS=on.");
+    expect(askModeLine(askMode(undefined, undefined, undefined, undefined, "on"))).toBe("Ask is off on this site. It comes on with ASK=on and CSP=enforce.");
+  });
+
   it("names what Ask does on Settings › System, and the switch for the next thing", () => {
-    expect(askMode(undefined, undefined, undefined, undefined)).toEqual({ mode: "off", marked: "run" });
+    expect(askMode(undefined, undefined, undefined, undefined)).toEqual({ mode: "off", marked: "run", blocks: false });
     expect(askModeLine(askMode(undefined, "on", undefined))).toBe("Ask is off on this site. It comes on with ASK=on and CSP=enforce.");
     expect(askMode("on", "on", "enforce").mode).toBe("acts");
     // ASK_ACTS alone turns nothing on.

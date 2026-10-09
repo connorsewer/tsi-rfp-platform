@@ -8,6 +8,7 @@ import { useKeys } from "@/components/shell/keymap";
 import { FacetMenu } from "@/components/tsi/facet-menu";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { PendingApproval } from "@/components/tsi/pending-approval";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow, TableRowHead } from "@/components/ui/table";
 import type { FactUse, Proof, ProofKind, RegistryViewRow } from "@/lib/governance/registry";
 import type { FactProposal } from "@/lib/facts/proposals";
@@ -18,8 +19,11 @@ import { FactProposals } from "./fact-proposals";
 import { cn } from "@/lib/utils";
 
 
-/** `library`: D-085, the library answers that state the fact, and how many of them disagree. `steward`: D-101, who keeps it true. */
-export type RegistryRow = RegistryViewRow & { proof: Proof; used: FactUse[]; library?: FactLinkCount; steward: Stewardship };
+/**
+ * `library`: D-085, the library answers that state the fact, and how many of them disagree; `disagreeing` names
+ * those answers so the count opens them. `steward`: D-101, who keeps it true.
+ */
+export type RegistryRow = RegistryViewRow & { proof: Proof; used: FactUse[]; library?: FactLinkCount; disagreeing?: Array<{ id: string; title: string }>; steward: Stewardship };
 
 const CHECK_WORD: Record<StewardState, string> = { due: "Due for a check", unowned: "No owner", current: "Checked" };
 
@@ -242,17 +246,17 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks }: { rf
                       {r.value_text}
                     </span>
                     {r.library && !r.superseded_by && (
-                      <span className="block truncate text-meta text-muted-foreground" title="Library answers that state this fact, read by the facts check">
-                        In {r.library.answers.toLocaleString()} library {r.library.answers === 1 ? "answer" : "answers"}
+                      <>
+                        <span className="block truncate text-meta text-muted-foreground" title="Library answers that state this fact, read by the facts check">
+                          In {r.library.answers.toLocaleString()} library {r.library.answers === 1 ? "answer" : "answers"}
+                        </span>
+                        {/* Its own line, so a narrow cell never truncates the one thing to press. */}
                         {r.library.disagree > 0 && (
-                          <>
-                            {" · "}
-                            <Link href="/content?cleanup=facts" className="rounded-xs text-gov-contradicts underline decoration-gov-contradicts/40 underline-offset-2 outline-none focus-visible:focus-ring">
-                              {r.library.disagree.toLocaleString()} disagree
-                            </Link>
-                          </>
+                          <span className="block text-meta">
+                            <Disagreeing count={r.library.disagree} answers={r.disagreeing ?? []} label={r.label} />
+                          </span>
                         )}
-                      </span>
+                      </>
                     )}
                   </TableCell>
                   <TableCell top hide="4xl" className="max-w-0">
@@ -311,5 +315,31 @@ function OwnerCell({ steward }: { steward: Stewardship }) {
       {/* An unowned fact has nobody to ask yet, so its check date says nothing new. */}
       {steward.owner && <span className={cn("block truncate text-meta", line.due ? "text-foreground" : "text-muted-foreground")}>{line.text}</span>}
     </>
+  );
+}
+
+/**
+ * "2 disagree" opens the answers it counted, each a link to its entry (design audit S1-07: the old
+ * link went to a Library filter built from a different read, which could hold none of them).
+ */
+function Disagreeing({ count, answers, label }: { count: number; answers: Array<{ id: string; title: string }>; label: string }) {
+  const words = `${count.toLocaleString()} disagree`;
+  if (!answers.length) return <span className="text-gov-contradicts">{words}</span>;
+  return (
+    <Popover>
+      <PopoverTrigger className="rounded-xs text-gov-contradicts underline decoration-gov-contradicts/40 underline-offset-2 outline-none focus-visible:focus-ring">{words}</PopoverTrigger>
+      <PopoverContent align="start" className="w-96">
+        <p className="text-table font-semibold">{answers.length === 1 ? "The library answer" : "Library answers"} that disagree with {label}</p>
+        <ul className="mt-2 flex flex-col gap-1.5">
+          {answers.map((a) => (
+            <li key={a.id} className="min-w-0">
+              <Link href={`/content/${a.id}`} className="line-clamp-2 rounded-xs text-table text-link underline underline-offset-2 outline-none focus-visible:focus-ring">
+                {a.title}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </PopoverContent>
+    </Popover>
   );
 }

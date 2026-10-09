@@ -1,3 +1,4 @@
+import { log } from "@/lib/log/logger";
 import { and, asc, desc, eq, notInArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { getDb } from "@/lib/domain/db";
@@ -110,7 +111,7 @@ export async function draftAll(
       try {
         await linkReworded(db, gateway, rfp_id, correlation_id);
       } catch (err) {
-        console.warn(`[draft-batch] reworded questions not linked: ${plainError(err)}`);
+        log.warn("draft-batch", "reworded questions not linked", { rfp_id, err });
       }
     }
     db.update(jobs)
@@ -142,7 +143,7 @@ export async function draftAll(
             const checked = await checkAnswer(db, gateway, result.response_item.response_item_id, correlation_id);
             cost_usd += checked.citations.cost_usd + checked.governance.cost_usd;
           } catch (err) {
-            console.warn(`[draft-batch] checks failed on ${requirement.requirement_id}: ${plainError(err)}`);
+            log.warn("draft-batch", "checks failed", { requirement_id: requirement.requirement_id, err });
           }
         } else skipped.push({ requirement_id: requirement.requirement_id, reason: result.reason ?? "No draft." });
         // A copy's expert question, if any, was asked for the question it copies.
