@@ -5,10 +5,12 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useQueryState } from "nuqs";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Group, Panel, Separator } from "react-resizable-panels";
+import { toast } from "sonner";
 import { AskPanel } from "@/components/ask/ask-panel";
 import { OPEN_ASK, type AskOpening } from "@/components/ask/open-ask";
 import { EvidencePanel } from "@/components/evidence/evidence-panel";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { usePlatformKeys } from "@/components/tsi/kbd-hint";
 import { matches, parseChord } from "@/lib/keys/chord";
 import { cn } from "@/lib/utils";
 import { STAGES } from "@/components/rfp/stages";
@@ -22,7 +24,7 @@ import { ShellStateProvider, useShellReload, useShellState } from "./shell-state
 import { ShortcutsDialog } from "./shortcuts-dialog";
 import { TourCard } from "./tour-card";
 import { firstDock, nextDock, placeOf, type DockSeen, type Traversal } from "./keep-dock";
-import { DockProvider, evidenceKey, frontTab, RightDock, shownTab, type DockState, type DockTab, type DockTabId } from "./right-dock";
+import { DockProvider, dockKey, evidenceCloseFocus, evidenceKey, frontTab, RightDock, shownTab, type DockState, type DockTab, type DockTabId } from "./right-dock";
 import { GuideDialog } from "./guide-dialog";
 import { PageHint } from "./page-hint";
 import type { ShellState } from "@/lib/shell/state";
@@ -67,7 +69,7 @@ export interface AppShellProps {
 /**
  * docs/ui/pages/shell.md. Rail, top bar, page slot and the right dock (right-dock.tsx).
  * The dock exists only while one of its tabs is open (`?ev=` for Evidence, `?ask=` for Ask), so
- * Back closes it and a link to evidence can be pasted into a message. Registers ⌘K, `[`, ⌘\, ⌘⇧D, G then T/R/L/I, 1 to 6 and ? with the keymap (docs/ui/interaction.md), and ⌘J and ⌘⇧J for Ask.
+ * Back closes it and a link to evidence can be pasted into a message. Registers ⌘K, `[`, `]`, ⌘\, ⌘⇧D, G then T/R/L/I, 1 to 6 and ? with the keymap (docs/ui/interaction.md), and ⌘J and ⌘⇧J for Ask.
  * Ask at full size (`?askv=full`) is the same dock over the whole content area, with the page kept
  * mounted and inert behind it, so nothing on either side is lost going back.
  */
@@ -172,7 +174,12 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
   // DESIGN.md Ask › Keys: ⌘\ opens Evidence even before anything is cited, with its empty line.
   const [evEmpty, setEvEmpty] = useState(false);
   const evShown = !!ev || evEmpty;
+  // Design audit B10: what had focus when Evidence opened (a citation, a source link, the field before ⌘\), and whether
+  // it closed from inside the dock, so the effect below can give focus back.
+  const evOpener = useRef<HTMLElement | null>(null);
+  const evFromDock = useRef(false);
   const closePanel = useCallback(() => {
+    evFromDock.current = !!document.activeElement?.closest("[data-dock]");
     setEvEmpty(false);
     void setEv(null);
   }, [setEv]);
@@ -210,6 +217,24 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
     [setEv],
   );
 
+  // Design audit B10: `]` moves into the tab in front (Ask's composer, else Evidence's first control) and back to where it came from.
+  const keys = usePlatformKeys();
+  const dockReturn = useRef<HTMLElement | null>(null);
+  const intoDock = () => {
+    const root = document.querySelector<HTMLElement>("[data-dock]");
+    const focus = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
+    const act = dockKey({ open: !!root, inDock: !!(focus && root?.contains(focus)), back: !!dockReturn.current?.isConnected });
+    if (act === "say") toast(ask ? keys("Nothing is open on the right; ⌘J opens Ask.") : "Nothing is open on the right.");
+    else if (act === "back") {
+      dockReturn.current?.focus({ preventScroll: true });
+      dockReturn.current = null;
+    } else if (act === "into") {
+      dockReturn.current = focus;
+      const tab = root?.querySelector<HTMLElement>("[data-dock-tab]:not([hidden])");
+      (tab?.querySelector<HTMLElement>("[data-dock-focus]") ?? tab?.querySelector<HTMLElement>("a[href], button:not([disabled]), input, textarea, select, [tabindex]:not([tabindex='-1'])") ?? tab)?.focus({ preventScroll: true });
+    }
+  };
+
   const stageKeys = STAGE_SEGMENTS.map((segment, i) => ({
     keys: String(i + 1),
     label: i === 0 ? "Go to a stage (1 to 6)" : undefined,
@@ -226,6 +251,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
       { keys: "mod+k", label: "Search RFPs, answers and acts", run: () => setPaletteOpen(true) },
       { keys: "?", label: "The keys that work on this page", run: () => setShortcutsOpen(true) },
       { keys: "[", label: "Collapse or expand the rail", run: toggleCollapsed },
+      { keys: "]", label: "Move into the panel on the right, or back to the page", run: intoDock },
       { keys: "mod+\\", label: "Open or close the evidence panel", run: () => evidenceToggle() },
       { keys: "mod+shift+d", label: "Compact or comfortable rows", run: toggleDensity },
       // Listed here; the capture listener below runs it first, so an editor that keeps its keys can't swallow it.
@@ -354,8 +380,18 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
   }, [askOpen]);
   // Design audit B11: Evidence opened by a click (a citation, a source link) fades in the same way; by ⌘\ it is just there.
   const evWas = useRef(evShown);
+  // The last thing focused outside Evidence, read as Evidence opens: the citation or link pressed, or the field ⌘\ came from.
+  const lastFocus = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const remember = (e: FocusEvent) => {
+      if (e.target instanceof HTMLElement && !e.target.closest('[data-dock-tab="evidence"]')) lastFocus.current = e.target;
+    };
+    document.addEventListener("focusin", remember);
+    return () => document.removeEventListener("focusin", remember);
+  }, []);
   useEffect(() => {
     const opened = evShown && !evWas.current;
+    if (opened) evOpener.current = lastFocus.current;
     evWas.current = evShown;
     const byKey = evByKey.current;
     evByKey.current = false;
@@ -363,11 +399,12 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
   }, [evShown]);
 
   // Review finding 4: closing Ask gives focus back to whatever opened it (the tab, the button, the field before ⌘J), else to the dock or the page.
-  // Evidence closed with Ask behind it hands focus to Ask's composer.
-  const had = useRef({ ask: askOpen, ev: !!ev });
+  // Design audit B10: Evidence closed from inside the dock gives focus back to what opened it, else to Ask's composer when Ask is behind, else
+  // to the page; closed from elsewhere, focus stays where the person put it (evidenceCloseFocus has the rule).
+  const had = useRef({ ask: askOpen, ev: evShown });
   useEffect(() => {
     const was = had.current;
-    had.current = { ask: askOpen, ev: !!ev };
+    had.current = { ask: askOpen, ev: evShown };
     const lost = !document.activeElement || document.activeElement === document.body;
     if (was.ask && !askOpen) {
       const back = askOpener.current;
@@ -376,10 +413,20 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
       back?.focus({ preventScroll: true });
       if (back && document.activeElement === back) return;
       (document.querySelector<HTMLElement>("[data-dock] [data-dock-tab]:not([hidden])") ?? document.getElementById("main"))?.focus({ preventScroll: true });
-    } else if (was.ev && !ev && askOpen && lost) {
-      document.querySelector<HTMLElement>('[data-dock-tab="ask"] [data-dock-focus]')?.focus({ preventScroll: true });
+    } else if (was.ev && !evShown) {
+      const opener = evOpener.current;
+      const fromDock = evFromDock.current;
+      evOpener.current = null;
+      evFromDock.current = false;
+      const to = evidenceCloseFocus({ fromDock, lost, opener: !!opener?.isConnected && opener.getClientRects().length > 0, askOpen });
+      if (to === "opener") opener?.focus({ preventScroll: true });
+      if (to === "stay" || (to === "opener" && document.activeElement === opener)) return;
+      // The opener that wouldn't take focus falls through like a missing one: Ask's composer when Ask is behind, else the page.
+      const composer = askOpen ? document.querySelector<HTMLElement>('[data-dock-tab="ask"] [data-dock-focus]') : null;
+      if (to !== "main" && composer) composer.focus({ preventScroll: true });
+      else if (to !== "composer") document.getElementById("main")?.focus({ preventScroll: true });
     }
-  }, [askOpen, ev]);
+  }, [askOpen, evShown]);
 
   return (
     <div className="flex h-dvh overflow-hidden">

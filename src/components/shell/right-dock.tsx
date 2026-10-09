@@ -77,6 +77,28 @@ export function evidenceKey({ ev, open = false, shown, last }: { ev: string | nu
   return last ? { act: "open", ev: last } : { act: "open-empty" };
 }
 
+/**
+ * Design audit B10: where focus goes once Evidence closes. Closed from inside the dock (Esc, its
+ * close button), focus goes back to what opened it while that is still on the page, else to Ask's
+ * composer when Ask is behind, else to the page. Closed from anywhere else, focus stays where the
+ * person put it, unless it fell to the body, when Ask's composer takes it if Ask is open.
+ */
+export function evidenceCloseFocus({ fromDock, lost, opener, askOpen }: { fromDock: boolean; lost: boolean; opener: boolean; askOpen: boolean }): "opener" | "composer" | "main" | "stay" {
+  if (fromDock) return opener ? "opener" : askOpen ? "composer" : "main";
+  return lost && askOpen ? "composer" : "stay";
+}
+
+/**
+ * Design audit B10: `]` between the page and the dock. From the page it moves into the tab in
+ * front and remembers where it came from; from the dock it goes back there, and does nothing when
+ * focus never came from the page. With nothing open it only says so.
+ */
+export function dockKey({ open, inDock, back }: { open: boolean; inDock: boolean; back: boolean }): "say" | "into" | "back" | "none" {
+  if (!open) return "say";
+  if (!inDock) return "into";
+  return back ? "back" : "none";
+}
+
 export function RightDock({ tabs, active, onActivate }: { tabs: DockTab[]; active: DockTabId | null; onActivate: (id: DockTabId) => void }) {
   const shown = shownTab(tabs, active);
   const root = useRef<HTMLDivElement>(null);
