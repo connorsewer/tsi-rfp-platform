@@ -200,9 +200,10 @@ export function bulkTrustDecision(
   }
 
   const rows = load(db, unique);
-  // Audit A-02: an approval over a blocked claim or a contradicted figure needs a note, one entry or many.
-  const checks = isApproval(choice) && !note ? beforeApproveMany(db, rows) : new Map();
-  if (input.hold === false && rows.some((r) => checks.get(r.content_item_id)?.blocking)) return { ok: false, message: APPROVE_OVER_FLAGS };
+  // Audit A-02: an approval over a blocked claim or a contradicted figure needs a note. One entry's note is
+  // its reason; a batch's note is about the batch, so a flagged entry is left for its own page whatever it says.
+  const checks = isApproval(choice) && (!note || input.hold !== false) ? beforeApproveMany(db, rows) : new Map();
+  if (input.hold === false && !note && rows.some((r) => checks.get(r.content_item_id)?.blocking)) return { ok: false, message: APPROVE_OVER_FLAGS };
   const held: Array<{ id: string; title: string; why: string }> = [];
   const todo = rows.filter((item) => {
     if (item.trust_status === spec.to) return false;

@@ -125,7 +125,7 @@ describe("reviewQueue", () => {
   it("drops an entry once it is decided on the review page, flags or not", () => {
     const db = seed();
     const heavy = reviewQueue(db).rows[1];
-    const r = bulkTrustDecision(db, { ids: [heavy.id], choice: "approve_trusted", actor_id: "nikki.parker", hold: false });
+    const r = bulkTrustDecision(db, { ids: [heavy.id], choice: "approve_trusted", note: "Read it through", actor_id: "nikki.parker", hold: false });
     expect(r.ok).toBe(true);
     expect(titles(reviewQueue(db).rows)).toEqual(["Sent back", "Busy"]);
   });

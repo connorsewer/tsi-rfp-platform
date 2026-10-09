@@ -33,6 +33,7 @@ import { firstName } from "@/lib/text/first-name";
 import { useZone } from "@/components/shell/zone";
 import { FormError } from "@/components/tsi/form-error";
 import { useCanWrite, WhoCan } from "@/components/shell/who-can";
+import { DatePicker } from "@/components/tsi/date-picker";
 
 const FILTER_KEYS = SME_FILTERS.map((f) => f.key);
 
@@ -218,15 +219,7 @@ export function DueEditor({ rfpId, row, now, setDue }: { rfpId: string; row: Sme
       }}
     >
       <label htmlFor={id}>Due by the end of</label>
-      <input
-        id={id}
-        type="date"
-        min={today}
-        value={day}
-        autoFocus
-        onChange={(e) => setDay(e.target.value)}
-        className="h-7 rounded-sm border border-border-strong bg-surface px-1.5 text-meta text-foreground tabular-nums focus-visible:focus-ring"
-      />
+      <DatePicker id={id} min={today} value={day} autoFocus onChange={setDay} className="h-7 w-40 px-1.5 text-meta" />
       <SubmitButton missing={day ? null : "Pick a day."} pending={pending} keys={null} primary={false} variant="outline" className="h-6 gap-1 px-2 text-meta" hintClassName="order-last basis-full">
         Save
       </SubmitButton>

@@ -26,6 +26,7 @@ import { me } from "@/lib/shell/me";
 import { actorName } from "@/lib/shell/people";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
+import { CrumbName } from "@/components/shell/crumb-name";
 
 export const dynamic = "force-dynamic";
 
@@ -54,6 +55,9 @@ const Suggested = () => <SuggestedTag className="ml-1.5" />;
  * docs/ui/pages/intake.md (WO-UI-28). List-detail: the queue stays on the left so J/K walks
  * it; the detail reads the system's suggestion, then records a person's outcome.
  */
+/** The breadcrumb's share of a long subject, as an RFP's or entry's name is clipped there. */
+const crumbName = (subject: string) => (subject.length > 60 ? `${subject.slice(0, 58).trimEnd()}…` : subject);
+
 export default async function IntakeDetailPage({ params, searchParams }: PageProps<"/intake/[intake_event_id]">) {
   await showViewerTimes();
   const signed = await me();
@@ -73,6 +77,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
 
   return (
     <div data-bleed className="flex h-full min-h-0">
+      <CrumbName name={crumbName(row.subject_line ?? "No subject")} />
       <aside className="hidden w-[360px] shrink-0 flex-col border-r border-border @3xl:flex">
         <div className="flex shrink-0 items-center gap-2 px-4 pt-4 pb-2">
           <Link href="/intake" className="rounded-xs text-title-sm font-semibold outline-none hover:underline focus-visible:focus-ring">

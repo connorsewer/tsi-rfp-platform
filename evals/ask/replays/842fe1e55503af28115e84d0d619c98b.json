@@ -1,0 +1,79 @@
+{
+ "key": "842fe1e55503af28115e84d0d619c98b",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07f5e2a574bdd4a6006ac94536a02087d2b3640ee68246807c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07f5e2a574bdd4a6006ac94536a02087d2b3640ee68246807c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07f5e2a574bdd4a6006ac94536a02087d2b3640ee68246807c",
+   "delta": "Press the card to draft the five unanswered questions from the library. It will cost about $0.20, charged to you. Nothing has been drafted yet. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07f5e2a574bdd4a6006ac94536a02087d2b3640ee68246807c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07f5e2a574bdd4a6006ac94536a02087d2b3640ee68246807c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8333,
+     "noCache": 3,
+     "cacheRead": 8167,
+     "cacheWrite": 163
+    },
+    "outputTokens": {
+     "total": 70,
+     "text": 70,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8333,
+     "input_tokens_details": {
+      "cache_write_tokens": 163,
+      "cached_tokens": 8167
+     },
+     "output_tokens": 70,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8403
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07f5e2a574bdd4a6006ac94535de9087d2820ac762569dba06",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -14,6 +14,7 @@ import { label } from "@/components/rfp/labels";
 import { INTAKE_SOURCE_CHANNEL } from "@/lib/domain/enums";
 import { createIntake } from "@/app/intake/actions";
 import { UPLOAD_LIMIT_BYTES, UPLOAD_LIMIT_MB, formatBytes } from "@/lib/ingest/upload-limits";
+import { FilePicker } from "@/components/tsi/file-picker";
 import { FormError } from "@/components/tsi/form-error";
 
 
@@ -55,7 +56,7 @@ export function NewIntakeDialog() {
       <DialogTrigger id="new-intake" render={<Button />}>
         New intake <KbdHint onDark>N</KbdHint>
       </DialogTrigger>
-      <DialogContent className="max-h-[85vh] overflow-y-auto">
+      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>Record what arrived</DialogTitle>
           <DialogDescription>
@@ -73,7 +74,7 @@ export function NewIntakeDialog() {
               <ChoiceSelect id="source_channel" name="source_channel" defaultValue="manual_upload" options={INTAKE_SOURCE_CHANNEL.map((c) => ({ value: c, label: label(c) }))} />
             </div>
             <div className="grid gap-1.5">
-              <Label htmlFor="source_name">Mailbox or list it came through <Optional /></Label>
+              <Label htmlFor="source_name">Mailbox or list <Optional /></Label>
               <Input id="source_name" name="source_name" placeholder="rfp@tsico.com or BidNet Direct" autoComplete="off" />
             </div>
           </div>
@@ -104,7 +105,7 @@ export function NewIntakeDialog() {
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="files">Files <Optional /></Label>
-            <Input id="files" name="files" type="file" multiple aria-invalid={tooBig || undefined} aria-describedby="files-help" onChange={(e) => setBytes(Array.from(e.currentTarget.files ?? []).reduce((n, f) => n + f.size, 0))} className="h-auto py-1.5 file:mr-3 file:rounded-sm file:border-0 file:bg-muted file:px-2 file:py-1 file:text-table file:font-medium" />
+            <FilePicker id="files" name="files" multiple invalid={tooBig} describedBy="files-help" onFiles={(list) => setBytes(list.reduce((n, f) => n + f.size, 0))} />
             {tooBig ? (
               <FormError id="files-help" className="text-meta">{`${formatBytes(bytes)} picked. Up to ${UPLOAD_LIMIT_MB} MB goes in one intake.`}</FormError>
             ) : (

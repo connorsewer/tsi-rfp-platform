@@ -1,0 +1,118 @@
+{
+ "key": "1d0937b931c32e0ba87d08ba02084507",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0a98776e02d5d015006ac9429328d087d293d8144f976fc586:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0a98776e02d5d015006ac9429328d087d293d8144f976fc586",
+     "reasoningEncryptedContent": "gAAAAABqyUKThgmGQPN7lOCIMQQMwpT4YRqB-Ph1lCuYKXd-CSfsNuWkiLTM3hHgxetojJI0hNb0KW_lKMMlWpPzfT_nzF4BY_mKwQ5K9k9biXOX3i3nN7H6plh1dj7mBh70dvjt-Ld4LTZbuSkkzRg_8B5EQtgfkRwNQkvIloksIODosW0C6RYhkhJvB1Gn0x1o8zW9h4jN7iCx1MeGjj5WMh6olAUW-5OF6wJTfMv23AAK0Sc_QKVYTOqoHiefZZzF3StVNnsm5s7Fq0wReZuUBn2PSw6Va9ZAJma8x2g6P5GqQL9-UubJjH9fDEKw27jlRDczEvibh-6OcrwlfhPZhxMTVh_rrWU9cOTn_0pKr3dQnQogZwLSq4GCXQc-gab-FCsvCO0icxduAdkhYhGHgokdfiYXFmXW6Nf4D4j3JjC-dKYbrh1xuWs11lg3soyPX2nNdfVlJ7TcaXc-CmfwxGMOLKy3ufdUuRElGh36gBZmEPcV5n8fdJvZe25WEo22AdegSQV-bbDNtIZwL3Bkd7Zt8uww5IqUSGQx4a3gTLLsXRX4SaowGJ5lxX_ifO2en_kFJskwzp17aQad7e0px2VrUFNQpdNM_FwYBxMSgcMga0S09kSPyZogJoZQfouaoMuXZA21vXzDWAbGJmYLkoPD1izOs5_b9kXOOjKrcFAYOqKTmUhHyO05QbfSotD2u7qm0XLB2DwnDXwbv_Fo0NVm7zUfSti1lvbMJ1MH_u21sE7nXzJHnJaJsE9t7WA6rMuCSvGzbEv3Gj3pKWbGkuG9NVe7-ArA4gcO0F4zUg8cYMmSt9wvqbq8KG9akL4erm-0fVyF-IRZbB8v0Yy40NS4OBVsjc0HH6lcxMSgN_vuL3vTMyfe6jP6qsXtCdQg4U4aUIWFKhIEDhygKoeHiVlW1IqkgeX1cL5e8EZ_UvgYLfrzcMHX6AdWlB3w3w1TuupaF3gyJyeU2THlX-pBbEGVlKMYSNiKYZGSJaMeNv6RPFgdPi0ryRxMOQ0hhHqP3jaY-6EO4Hz2Hvt8ky7ywcAugAZw3OhqCzerhOPStlST0qm2W-l-Z8taH5F8a_fiD67jYhHboBv86rOciKIf1qg48XCP8qYKTqH3ySrMdj2CpSsfTM-aVV4xf3-j0yR_hvoISvoleuDYGsFgc_AsSFcKSJql3A=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0a98776e02d5d015006ac9429328d087d293d8144f976fc586:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0a98776e02d5d015006ac9429328d087d293d8144f976fc586",
+     "reasoningEncryptedContent": "gAAAAABqyUKUvFR7Xs6P72Sx7mc5LKnD5d6C7XW9Ky0bN3WIKOEONHt6IKwB4v_iAZvo-pcNXg0Mi9t83GrqTB0Ve_EV-7M0_XQ9HVkBihpLz27U5ZaSKCQVl6m1CSSzToYiJD1qq96z--UAkbKX4_-BnygkJBFWWvALsJUPP-w0LJotkr3B9q0XSmfi9ftA6wn5SJxiRAVBCi4gAwaNMhXPubIA7U7b6ICqW635Znsxey_axGkup22orzJEjUW8NIjhExRCUhmMM20yXwhr1Yf9SBjfA2GPDfdvFb2vPetNxM7cKF1-d8uFU46QhEknKVnaopT3ggRJrdRAal_7a2TsCf6e56069pm1jSfQkjY8O0mMWeSIU8iBlxCsMYB_8Wj63NJowfHmeUWI17V2YctARpM8hy56c6J1POmJRMV-rQusqwqTmRXhQYRB1MvBpGwV_uo0ACXD2BtD1buUGBOgPmXfjrua9bf9sGbonobNFT6OHJAffihunCw2SNQTUS3BYDpQf4TxW2mkXnVX5-syQb3-_kKrbw_PrNbBQTKLQUgiS3ZP1Mp1gLbQkzTy0XHHkUQw4dSpZVEywTZJmc2kfnr_xzQOPQqnnr_uXj7wHNgCbQRk3GWwdZRufdlrV2Q87WsLrwsaY7HMMXCZpD_qbn2uINEXjhL-kL5resXEIedl467ffrJGGkM0GmHZx95ZM72tDcD4XMDwSZZpwFg6MJR6IWZW_bZToWt-zVyZ2shdu2QbxG2GNGelpG2snpDjz8-7ekUSJPCtvE6Sm1l01RrBtEVOWrP9IwVuRFSpq0NuzKHxqFnlFFcak52URC65N2BxSv49RBBuP-1wvjpM6IIZ4oFOOsCSyv5ZqP7vOopMjqs2QaC8dpV36tRETpD4Ctwl6PRG5yuhoZYNr-PSAzupyyptyY4N2-za_3xIGsJN096qrzloAaSQ0-iq6p5tTrLPKQvI4qS9J6zyOTi-e3pcaXSJUqBPxD0npyZcPE1Usy4Js-17YYUp8z5F5Ad-pPhC1f7qtbnHaVV8w5iFAqm_ybOIQPZivkRogs4rHR1CZ6pf-vfI1sJ9I4Kt3GTecAuI3w7b7pmkswPCLAtCOAh0CWWTNGyF-8IYxN3xGmCB6pBCP7vWh1CTjSPb2tK8f-s_XwEEoBWGNFmUwvptThRK6R5L5SspX1a9qQ5bh7RTH4DlkHJC7egUTuB134HnsZ10L2lhYRJZH-7WAEJGx4Yydkf3iV8U9iw8nksTbaXxGGOeQxhdR5Bx3KjeaSFGwD4on32od1-AO2TA-wpUNoagR7PWGCD2TThOn6wKtutuYsHP7lezn6PC7iwR-0CHngO_PcQNRS6P8hG8qyvIDJQ6x7QvjAfdIOz9VyY1gSH7-95YJ8MEj3X5Exov97gd0QFcUGc_70hMseqovKDfZ7jLlRTQzXU1LCWrqF8-i6yLjXRK33xejmOXgID39uQE8HX3EvJxuBBAwQAtcJNELDuWnxdD3GtN0cTbrlIuBKyghaLoLm_l2-wY_i3bKoe9OmzwjeZpPr3yj1mkEYSDAfyVBNIBkWfzU-XnDhTYxoV6RWsnTn-1WnN9ZS21njjdRY9uVEfo4pS_Dh31YVQ6d7hR2BjvfTgNtLSYm-FHur5FZ1Zzwf4="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a98776e02d5d015006ac9429477c087d2ab9b91568796b3e8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a98776e02d5d015006ac9429477c087d2ab9b91568796b3e8",
+     "phase": "commentary"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a98776e02d5d015006ac9429477c087d2ab9b91568796b3e8",
+   "delta": "Today shows 15 items needing attention, one waiting on someone else, and 11 done. The oldest open work is the intake queue and Denver Health’s pursue decision, both overdue. [[/today]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a98776e02d5d015006ac9429477c087d2ab9b91568796b3e8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a98776e02d5d015006ac9429477c087d2ab9b91568796b3e8",
+     "phase": "commentary"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_8DGkJvUYTzyxkwCohP870RLX",
+   "toolName": "ask_show"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_8DGkJvUYTzyxkwCohP870RLX",
+   "delta": "{\"block\":\"table\",\"from\":\"/today\",\"list\":\"acts\",\"columns\":[\"title\",\"rfp\",\"when\",\"priority\"],\"title\":\"Team's work needing attention\",\"sort\":{\"by\":\"when\",\"dir\":\"asc\"},\"limit\":25}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_8DGkJvUYTzyxkwCohP870RLX"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_8DGkJvUYTzyxkwCohP870RLX",
+   "toolName": "ask_show",
+   "input": "{\"block\":\"table\",\"from\":\"/today\",\"list\":\"acts\",\"columns\":[\"title\",\"rfp\",\"when\",\"priority\"],\"title\":\"Team's work needing attention\",\"sort\":{\"by\":\"when\",\"dir\":\"asc\"},\"limit\":25}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0a98776e02d5d015006ac94294f14887d2bd65f9e54ed4e836"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6854,
+     "noCache": 3,
+     "cacheRead": 6448,
+     "cacheWrite": 403
+    },
+    "outputTokens": {
+     "total": 192,
+     "text": 112,
+     "reasoning": 80
+    },
+    "raw": {
+     "input_tokens": 6854,
+     "input_tokens_details": {
+      "cache_write_tokens": 403,
+      "cached_tokens": 6448
+     },
+     "output_tokens": 192,
+     "output_tokens_details": {
+      "reasoning_tokens": 80
+     },
+     "total_tokens": 7046
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a98776e02d5d015006ac94292133487d2bb569003704fb0ff",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

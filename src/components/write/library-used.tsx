@@ -33,6 +33,7 @@ import { cn } from "@/lib/utils";
 import { Recorder } from "@/components/shell/signed-in";
 import { useZone } from "@/components/shell/zone";
 import { FormError } from "@/components/tsi/form-error";
+import { DatePicker } from "@/components/tsi/date-picker";
 
 const trustWord = (t: string) => encode("trust", t).label;
 
@@ -248,7 +249,7 @@ function SendSheet({
                 <span>
                   Due <Optional />
                 </span>
-                <input type="date" value={due} onChange={(e) => setDue(e.target.value)} className="h-control w-44 rounded-sm border border-input bg-surface px-2 text-table font-normal outline-none focus-visible:focus-ring focus-visible:outline-offset-0" />
+                <DatePicker value={due} onChange={setDue} />
                 <span className="text-meta font-normal text-muted-foreground">Links stop working after {linkDays} days.</span>
               </label>
               <label className={cn(FIELD_LABEL, "flex flex-col gap-1.5")}>

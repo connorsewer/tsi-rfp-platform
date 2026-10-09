@@ -4,6 +4,7 @@ import { Printer } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
+import { FormError } from "@/components/tsi/form-error";
 import { Button } from "@/components/ui/button";
 
 type Said = { ok: boolean; message: string };
@@ -32,9 +33,9 @@ export function MakeSummaryButton({ make, label, hint }: { make: () => Promise<S
         {label}
       </Button>
       {error && !pending && (
-        <span role="alert" className="text-table text-pretty text-gov-contradicts">
+        <FormError inline className="text-table text-pretty">
           {error}
-        </span>
+        </FormError>
       )}
       {hint && !pending && !error && <span className="text-table text-muted-foreground">{hint}</span>}
     </span>
