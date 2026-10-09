@@ -1,0 +1,93 @@
+{
+ "key": "39cf47627b4ceffb628e6657fbf6177b",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0bdc7539b60d7336006ac944344b3c87d298456359f0e942c2:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0bdc7539b60d7336006ac944344b3c87d298456359f0e942c2",
+     "reasoningEncryptedContent": "gAAAAABqyUQ0rSej_-WWputlfZLWNEQa0QZRp4EABhsU7E8T5hqwwqlmhZIPkVfUtGxqYPk0_j2YIGGWCRrFTnQqiWopP0lul_VJ6wTdLrqapCNGzN7TsIdE_P6rMjrS8-Bzplzb3G6lY3DBIN9u6PTkrEDNlj-j9FwJOFfvmJw50LBDimCUeoAAjIzpntS5MJqs-IRtfW9Q72vmjwrXc9HwVlXfmCyYpPvIDz2eXdbymwyqJC5VKlafiJwC9AAtY7ezULXYsgMroLpqu7aLDBq8aA3aat4R2X0BE3pyPn5_4oVFG1vhBs36qXHzmII09YeloMOWXXFjdhEWlpdlFdVSnK_EmeEyzHXmIuAglJjHnVyWBOCB0ZZ5aSMilA5OK_boQmdeS2EqG3FB1ysKhd-ddOcsrQhixc_M8QDGgw_0fbqektp-vzp86llUw_I5elH7XuXqTchkFY98wBfo9tBnb4B0vSina_xbCgfQiy0a0psXohE5thOerVFttjrhBG2lT7mNoN7K7a4gUJZASVFXbKyCf1wxbwPe7MaDgswQ8pT8j2WT6qOMPfnME6LJEpy4oI2bIE_iyHMXVRLXazAjEUTIbqwRLorxZKTGuTJp0NCj68xBU6Sutl0yuwmoXyP08vca-CrpWi4jN9hF8v2nWxEP2EgmfaPCzoc9dXDJbyRsoJP_GElmUERkWZbj-3htbh8v7kN40ZXFQQ6v6EatrwBFkGF6pr1vETt6xDZ32xvxXrBTMkK-zYceIBcYS4zKaBTITiIU-YwmVF1-aKoyogGEli57ZW1fjM8Y0GmqZ_jv_KZelCZghSXfp6aWZhIdDQI-KB99fM_Z8v5H-u6S-WMCVl1u_Zu1ESEs8fvu8eX6kVG97-uqIjEwSpCqWx_kUzQNvXbkbidEfd9bdE8I7xkMvkH2lLUTJ1YM2_-VBRvtAEAcqHNy8zKRmHU8kOW8PrskPxH4rbqPv9gAkgZ0DiRxGbJVviHNmdgVCz8R8rgdwsKXBFme4rygEYjQcw7pmAYSOnuqNs4jmFFeWuJwx2TbLGl5IwO1LMR6wnBOcfybP6tMjdZaXcupS_1wfbdc5PVXFafztwsGU08Cw4G_t-onkQ8YqCBEkvgWk9_Zs5SbaXOO2dH2SiCR0yGojHH9EJD-8Cl7S-_KQGEoH811cDbD76Z96A=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0bdc7539b60d7336006ac944344b3c87d298456359f0e942c2:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0bdc7539b60d7336006ac944344b3c87d298456359f0e942c2",
+     "reasoningEncryptedContent": "gAAAAABqyUQ1WYBEV7nDLeve2c3BfZhFxH3mpDoCiX2rgjV660gqp53y_67xBEVdEpk4GHttkz-WmU2ztjORjl5OmzJcvsenzUGw7fhT4uXQzFCSgO4HemMZSIpzeHiWUfxWl2UYgsZ6t-mcY_OM3htiCkwaRgVVfqUhYn_axpVKERGq9nkSR-_Gi1wjgOEaL4U6pNhOO56eTnzYKrFWa-R57NOc9XVYtGId7ClskOSsOC96Sam22IctymBLJAKfVLfOo30ubd0E9AYQRWT3DzxutuJSLh29xMTZoSCb6QbulSQmMCCBUgFcPpN_SZQ4zXGOvCpmsSlpnd07QAw1xVPStSzBla459dGiP6kuPvmAparMS_LjdfpKWe319eKfqY4vkQ75E6dOfgBdPGZr0CU0NXgo-XX86cJApm4NjUV2cggJoYajq_tX1Iv2lXqLW8qn897_DYcN0jDC-Z7nPfnwmCceOs1MmQdmtT4N0QCTq9u3ttFzZVADJZIh8YYMaNd9eDtyfcHCGjRAE5USjVIEujK7fbDgm65j0Xs7vFshdhdMvi8g3LjxBq8rwxkBhQQHdWAwhKYOH-y3tp1Kzr8hNP2pPHBguf0Tz94XGEHw0vpiuwQXrl_uq6_Uuv1yg4VRb6wlm7udJOw250ZNonA-4NB_CRe25zpE3WvEZYEUlo84vubVQcr0mFr7q17uigkymBy0l7aCFPt2Cy08yY6UDv51cLRdydVzipotUI8SagIpqnXkt7fv8CDG1rjnWlfwrw9Zw9MxjTJD6ydOGUkpdmPEZwgqENbT9LXGk8i2NWzCQjxSuxbffWEbMSIW2xmjMZuw8djxlHqDh6StkXuuK2EpRKAjcQ_WNC4tQpH-jLY5fwR2nhqdNfEqVa8zz8V4gc3zLtYEPcfvWScNIo_VtJ0B08TJ0b9tV18Fsdu__DYS8b3gtUHRpgm8OLWqKJUWkdtN0GLOMVPHXbqvCVlRGKRd2ZS663pfyQg4oslnSW6pQ9HDrXdgYArmdmr3tuE_pX5OL74h6ctX6_UrWxLYuBffipvq_e1ogKbdNRxF4eM9e-WAcwuEjDS3U7KQkSJGc2YLpmw8rxTYYKxSfgt57dhoSfGLEIGi37c7iIUYnuHm5r3Js91nPIOP8Ey1VN3XhaU7h0nSZl_c1GmRhyLusASLzuNXcIGqQdksNfH6EVeKT14qBRQBiYWS9oAF2y5wNTJDAc5nx64l4WBHWS8gKendV1AV97tC0kN_JR0CkrXeLRSvUVAoTIpkUlT6yXxrP3-676ZBwjE1RmtCDoLOdG27fjp5JJtc3bmjWchkbdQq1tURIZL3u-G7HMmPmudXNq-ezdJtY-38oziN72JezSV78_TBeL7v_G1v2K2YmFVsgjjJhbJTi4KEPRSdfsoIHzOcdMB_PZxd77FL20lzU3o7yzglz58wtSzDG1cM8xjNoynBcUYCprHZplF-ESnN0MxRfZujPEK5mweWhehttEAkVkOCkbfCTyYwP4DsOyvyX4cpX5m483GwFdLeyRCFGYpGxgkwDDc4lArXLQupKjrZzYVRMjJF1dNtBu9xbWqDtMYknPtAPgySbCYCy27ENEncLIwlAIJg1zm_f2hdnhelsmaaCJ_4j5JmqN-tgj5uik5o2EA="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bdc7539b60d7336006ac944358f4c87d2bc879777fba9265d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bdc7539b60d7336006ac944358f4c87d2bc879777fba9265d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bdc7539b60d7336006ac944358f4c87d2bc879777fba9265d",
+   "delta": "**Cedar Plains Health System’s patient account collections RFP is in Draft.** Sadie Adams is the lead, the decision is to pursue, and the response is due **October 16 at 4:00 p.m. Central time**. [[/rfps/⟨id:1⟩]]\n\n**Progress:** 15 of 20 questions have drafts: 4 answers are approved, 11 await review, and 5 still need drafts. Wyn Okafor owns 11 questions, Walt Brennan owns 6, and 3 are unowned. [[/rfps/⟨id:1⟩/drafting]][[/rfps/⟨id:1⟩/plan]]\n\n**Watch first:** Wyn’s recovery-results answer promises a *30% first-year increase*. The answer check flags that claim as an expanded promise and not in the facts registry; the hosted-systems availability answer is also flagged. [[⟨id:24⟩]][[⟨id:26⟩]]\n\n**Submission is not ready:** 5 of 13 readiness checks are met. The checklist still calls for approved answers and final QA, confirmation about forms and exhibits, and package items marked as a pricing form and signed submission forms. Extraction found no forms or exhibits, so that finding needs checking against the solicitation rather than assuming none are required. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bdc7539b60d7336006ac944358f4c87d2bc879777fba9265d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bdc7539b60d7336006ac944358f4c87d2bc879777fba9265d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11312,
+     "noCache": 3,
+     "cacheRead": 3673,
+     "cacheWrite": 7636
+    },
+    "outputTokens": {
+     "total": 481,
+     "text": 405,
+     "reasoning": 76
+    },
+    "raw": {
+     "input_tokens": 11312,
+     "input_tokens_details": {
+      "cache_write_tokens": 7636,
+      "cached_tokens": 3673
+     },
+     "output_tokens": 481,
+     "output_tokens_details": {
+      "reasoning_tokens": 76
+     },
+     "total_tokens": 11793
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bdc7539b60d7336006ac94433a27887d29dea0ece2327da8a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

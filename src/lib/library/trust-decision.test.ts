@@ -25,7 +25,7 @@ function counts(db: ReturnType<typeof openDb>, id: string) {
 }
 
 const TEXT: Record<TrustChoice, { note?: string; conditions?: string }> = {
-  approve_trusted: {},
+  approve_trusted: { note: "Checked against the contract" },
   approve_conditions: { conditions: "Canada only" },
   return_review: { note: "Numbers are from 2024" },
   reference_only: {},
@@ -69,6 +69,8 @@ describe("recordTrustDecisionCore", () => {
     ["no choice", { choice: "", actor_id: "nikki.parker" }, /Pick a decision/],
     ["return to review without a note", { choice: "return_review", actor_id: "nikki.parker", note: " " }, /needs a note/],
     ["reject without a reason", { choice: "reject", actor_id: "nikki.parker" }, /needs a note/],
+    // B13: promoting to trusted always takes a reason.
+    ["approve as trusted without a reason", { choice: "approve_trusted", actor_id: "nikki.parker" }, /Approve as trusted needs a note/],
     ["conditions left empty", { choice: "approve_conditions", actor_id: "nikki.parker", note: "fine" }, /needs the conditions/],
   ])("refuses %s and writes nothing", (_name, input, message) => {
     const { db, id } = seed();
@@ -83,7 +85,7 @@ describe("recordTrustDecisionCore", () => {
 
   it("refuses an unknown item", () => {
     const { db } = seed();
-    const result = recordTrustDecisionCore(db, { content_item_id: "nope", choice: "approve_trusted", actor_id: "nikki.parker" });
+    const result = recordTrustDecisionCore(db, { content_item_id: "nope", choice: "approve_trusted", note: "Checked", actor_id: "nikki.parker" });
     expect(result).toEqual({ ok: false, message: "No library item with this id." });
   });
 });

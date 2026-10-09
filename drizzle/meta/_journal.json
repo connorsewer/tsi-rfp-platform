@@ -285,7 +285,14 @@
     {
       "idx": 40,
       "version": "6",
-      "when": 1791575918408,
+      "when": 1791572610336,
+      "tag": "0040_event_chain",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "6",
+      "when": 1791578186974,
       "tag": "0041_requirements_source",
       "breakpoints": true
     }

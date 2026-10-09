@@ -97,7 +97,7 @@ export function OwnerSheet({
         }}
       >
         {!controlled && (
-          <SheetTrigger className="shrink-0 text-link underline-offset-2 hover:underline focus-visible:focus-ring">Assign owners</SheetTrigger>
+          <SheetTrigger className="shrink-0 text-link underline-offset-2 hover:underline focus-visible:focus-ring">Assign questions</SheetTrigger>
         )}
         <SheetContent side="right" className="gap-0 overflow-y-auto p-0">
           <SheetHeader className="border-b border-border px-5 py-4">

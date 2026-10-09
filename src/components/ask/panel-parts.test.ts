@@ -1,6 +1,9 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import type { CardView } from "@/lib/actions/cards";
 import { keepAsk, sentences } from "./answer";
-import { settled } from "./turn-view";
+import { currentCard, pieces, settled } from "./turn-view";
 import { mergeLatest, perFrame, withActs, withTurn } from "./use-ask";
 import { clockFrom, elapsed, liveVerb, seconds, untilNextSecond, verb, type ToolPart } from "./work-line";
 import type { Part, ShownTurn } from "./use-ask";
@@ -105,7 +108,23 @@ describe("the panel", () => {
   });
 
   it("keeps the same cards and undo state when a read changes none, so the turns don't draw again on each poll", () => {
-    const card = { id: "c1", title: "Add a task", says: "Add it", undo: "none" as const, lasting: "It stays.", source: null, decision: "pending" as const, held: null };
+    const card: CardView = {
+      id: "c1",
+      title: "Add a task",
+      says: "Add it",
+      undo: "none",
+      lasting: "It stays.",
+      source: null,
+      decision: "pending",
+      held: null,
+      lands_on: null,
+      records_as: "Wyn Okafor",
+      decided: null,
+      stale: null,
+      fresh: false,
+      dismiss: true,
+      replaced_by: null,
+    };
     const shown = { cards: { c1: card }, changes: {}, read_from: null, undo: { t1: { open: 1, undone: 0 } } };
     expect(withActs(shown, { cards: { c1: { ...card } }, undo: { t1: { open: 1, undone: 0 } } })).toEqual(shown);
     expect(withActs(shown, { cards: { c1: { ...card } } }).cards).toBe(shown.cards);
@@ -145,6 +164,13 @@ describe("the panel", () => {
     expect(withTurn(running, turn("t2", { status: "done", spent_usd: 0.02 }))).toEqual([turn("t1"), turn("t2", { status: "done", spent_usd: 0.02 })]);
     expect(ids(withTurn(running, turn("t3")))).toEqual(["t1", "t2", "t3"]);
   });
+
+  it("keeps the key a turn was sent with when its saved copy replaces it (review on #459)", () => {
+    const sent = [turn("t1"), turn("t2", { status: "running", key: "sent-a" })];
+    expect(withTurn(sent, turn("t2", { status: "done" }))[1].key).toBe("sent-a");
+    expect(withTurn(sent, turn("t1", { status: "done" }))[0].key).toBeUndefined();
+    expect(mergeLatest(sent, [turn("t1"), turn("t2", { status: "done" })], null).turns.map((t) => t.key)).toEqual([undefined, "sent-a"]);
+  });
 });
 
 describe("the running line's clock (R4a)", () => {
@@ -173,5 +199,43 @@ describe("the running line's clock (R4a)", () => {
     expect(clockFrom(running, null)).toBe(at);
     expect(clockFrom(running, at + 60_000)).toBe(at + 60_000);
     for (const status of ["done", "stopped", "failed", "paused", "needs_you", "interrupted", "over_allowance"] as const) expect(clockFrom({ ...running, status }, at + 60_000)).toBeNull();
+  });
+});
+
+describe("a card in its turn (audit B5)", () => {
+  const read = (path: string, page: string) => tool("page_read", "output-available", { path }, { ok: true, page, path, data: {} });
+  const card = (id: string) => tool("plan_draw", "output-available", { rfp_id: "r1" }, { ok: true, card: { id, says: "Draw the plan for Quarry again", undo: "none" }, waits: "The person presses the card." });
+  const text = (t: string) => ({ type: "text", text: t }) as Part;
+  const kinds = (parts: Part[]) => pieces(parts, false).map((p) => (p.kind === "text" ? `text:${p.text}` : p.kind === "card" ? `card:${p.id}` : p.kind));
+
+  it("draws a card after the sentence that introduces it, and last when no sentence follows", () => {
+    expect(kinds([text("Drawing it again replaces the tasks."), card("c1"), text("I've put a card below to draw the plan again.")])).toEqual([
+      "text:Drawing it again replaces the tasks.",
+      "text:I've put a card below to draw the plan again.",
+      "card:c1",
+    ]);
+    expect(kinds([text("Here it is."), card("c1"), card("c2")])).toEqual(["text:Here it is.", "card:c1", "card:c2"]);
+    expect(kinds([card("c1"), text("Press it to draw the plan."), card("c2"), text("And this one too.")])).toEqual(["text:Press it to draw the plan.", "card:c1", "text:And this one too.", "card:c2"]);
+  });
+
+  it("names the pages the turn read before the card, once each, by their titles", () => {
+    const [made] = pieces([read("/rfps/r1/plan", "Plan & assign"), read("/rfps/r1", "The RFP"), read("/rfps/r1/plan", "Plan & assign"), card("c1"), read("/rfps/r1/drafting", "Answers")], false).filter((p) => p.kind === "card");
+    expect(made).toMatchObject({ id: "c1", read: [{ href: "/rfps/r1/plan", page: "Plan & assign" }, { href: "/rfps/r1", page: "The RFP" }] });
+  });
+
+  it("draws the fresh card made in a stale one's place, followed to the newest", () => {
+    const view = (id: string, replaced_by: string | null): CardView => ({ id, title: "Draft the plan", says: "Draw it", undo: "none", lasting: null, source: null, decision: replaced_by ? "rejected" : "pending", held: null, lands_on: null, records_as: "Wyn Okafor", decided: null, stale: null, fresh: false, dismiss: true, replaced_by });
+    const cards = { a: view("a", "b"), b: view("b", "c"), c: view("c", null) };
+    expect(currentCard(cards, "a")?.id).toBe("c");
+    expect(currentCard(cards, "c")?.id).toBe("c");
+    // A fresh card the read didn't bring yet: the old one stays until it does.
+    expect(currentCard({ a: view("a", "z") }, "a")?.id).toBe("a");
+    expect(currentCard({}, "a")).toBeUndefined();
+  });
+
+  it("is never red: a stale card is neutral and a refused press is the shared form error", () => {
+    const source = readFileSync(join(process.cwd(), "src/components/ask/act-card.tsx"), "utf8");
+    expect(source).not.toMatch(/text-destructive|\bgov-/);
+    expect(source).toContain("<FormError>");
   });
 });

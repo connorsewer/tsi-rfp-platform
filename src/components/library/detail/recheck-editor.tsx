@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { FormError } from "@/components/tsi/form-error";
+import { DatePicker } from "@/components/tsi/date-picker";
 
 type Result = { ok: boolean; message: string };
 
@@ -55,7 +56,7 @@ export function RecheckEditor({
   if (!open) {
     return (
       <button type="button" onClick={() => setOpen(true)} className="relative self-start text-meta text-link underline-offset-2 after:absolute after:-inset-x-1 after:-inset-y-1.5 after:content-[''] hover:underline outline-none focus-visible:focus-ring">
-        {showDate ? "Change recheck" : "Change cadence"}
+        Change recheck
       </button>
     );
   }
@@ -86,13 +87,7 @@ export function RecheckEditor({
           <label htmlFor={did} className="sr-only">
             Next recheck
           </label>
-          <input
-            id={did}
-            type="date"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-            className="h-(--control-h) w-44 rounded-sm border border-border-strong bg-surface px-2 text-table outline-none focus-visible:focus-ring"
-          />
+          <DatePicker id={did} value={date} onChange={setDate} />
         </>
       )}
       <label htmlFor={cid} className="text-meta text-muted-foreground">

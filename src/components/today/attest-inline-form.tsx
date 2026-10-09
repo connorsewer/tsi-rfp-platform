@@ -7,7 +7,6 @@ import { TriageFields } from "@/components/package/triage-fields";
 import type { PackageActionResult } from "@/app/rfps/[rfp_id]/package/actions";
 import type { TriageDefaults } from "@/lib/ingest/stage-checks";
 import { ActBar, DetailScroll } from "./act-parts";
-import { Recorder } from "@/components/shell/signed-in";
 
 /**
  * attest_package inline (WO-UI-06; D-151 the Triage checks). The Files page's AttestForm carries
@@ -55,11 +54,7 @@ export function AttestInlineForm({
       </DetailScroll>
       <ActBar
         actor={actorName}
-        note={
-          <>
-            Records as <span className="text-foreground"><Recorder fallback={actorName} /></span>, with today&rsquo;s date
-          </>
-        }
+        after={<>, with today&rsquo;s date</>}
       >
         <SubmitButton missing={null}>Record Triage checks</SubmitButton>
       </ActBar>

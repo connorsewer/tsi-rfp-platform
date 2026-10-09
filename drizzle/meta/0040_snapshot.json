@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "ed36b87f-c55d-4635-bc7a-1312c90cda23",
+  "id": "a5dd0c05-05e2-428d-8f32-508edc3a63dc",
   "prevId": "7f1eba3f-0993-49e7-984e-d63bfcfe6411",
   "tables": {
     "accounts": {
@@ -2184,6 +2184,30 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
+    "declared_change": {
+      "name": "declared_change",
+      "columns": {
+        "reason": {
+          "name": "reason",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "set_at": {
+          "name": "set_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
     "document_chunks": {
       "name": "document_chunks",
       "columns": {
@@ -3887,13 +3911,6 @@
           "notNull": true,
           "autoincrement": false,
           "default": false
-        },
-        "requirements_source": {
-          "name": "requirements_source",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
         },
         "document_type": {
           "name": "document_type",
@@ -7514,6 +7531,20 @@
           "notNull": true,
           "autoincrement": false,
           "default": "'{}'"
+        },
+        "prev_hash": {
+          "name": "prev_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "hash": {
+          "name": "hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         }
       },
       "indexes": {

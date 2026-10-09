@@ -6,8 +6,16 @@ import path from "node:path";
 import { instantOrNull } from "../time/zone";
 import * as schema from "./schema";
 import { applyPolicyValues } from "../policy/values";
+import { clearLeftoverFlag, fillChain } from "./event-chain";
+import { log } from "../log/logger";
 import { loadTeamZone } from "../time/team-zone";
 import { keepCountersIn } from "../shell/request-guard";
+
+/** G-06b: the hosted app is the node user; a root process on its database can leave a -wal or -shm only root can write. */
+export const ROOT_ON_LIVE_DB =
+  "Running as root on the live database. A -wal or -shm file this creates belongs to root and locks the site out until the next deploy. Run it as node: railway ssh -- env HOME=/home/node setpriv --reuid=node --regid=node --init-groups npx tsx scripts/...";
+
+export const rootOnLiveDb = (file: string, uid: number | undefined) => uid === 0 && file !== ":memory:" && path.resolve(file).startsWith("/app/data/");
 
 /**
  * One SQLite file, WAL mode, migrations applied at open. Tests pass ":memory:".
@@ -16,6 +24,7 @@ import { keepCountersIn } from "../shell/request-guard";
 export function openDb(file = process.env.DATABASE_PATH ?? "./data/rfp.sqlite") {
   // A fresh clone has no data/ folder, and SQLite will not create one.
   if (file !== ":memory:") fs.mkdirSync(path.dirname(file), { recursive: true });
+  if (rootOnLiveDb(file, process.getuid?.())) log.warn("db", ROOT_ON_LIVE_DB, { file });
   const sqlite = new Database(file);
   sqlite.pragma("journal_mode = WAL");
   sqlite.pragma("foreign_keys = ON");
@@ -28,6 +37,11 @@ export function openDb(file = process.env.DATABASE_PATH ?? "./data/rfp.sqlite") 
   // Keeps the query planner's statistics current (new indexes included); cheap, and a no-op when nothing changed.
   sqlite.pragma("optimize = 0x10002");
   storeDatesAsInstants(sqlite);
+  // G-10a. A declared-change flag a killed process left behind would disarm the triggers; clear it.
+  const leftover = clearLeftoverFlag(db as unknown as Parameters<typeof clearLeftoverFlag>[0]);
+  if (leftover.length) log.warn("event_chain", "cleared a declared-change flag left set", { reasons: leftover });
+  // G-10a. Events written before the chain get their hashes once, oldest first (new columns only).
+  fillChain(db as unknown as Parameters<typeof fillChain>[0]);
   return db;
 }
 

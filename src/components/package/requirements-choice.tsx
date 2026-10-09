@@ -1,52 +1,36 @@
 "use client";
 
-import { useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
-import { formatBytes } from "@/lib/ingest/upload-limits";
+import { pickedKey } from "@/lib/ingest/picked-files";
 import { readForRequirementsByDefault, REQUIREMENTS_FIELD } from "@/lib/ingest/requirements-choice";
 
 /**
- * Add files: one row per picked file with "Read for requirements" (Nikki, 9 Oct: FAU's Q&A file was
- * read as its questions). Requirements are read only from the ticked files; the rest stay with the RFP.
- * Each row sends one hidden value, in the order the files are sent, so the server pairs them up.
+ * Add files: "Read for requirements" on each picked file's row (Nikki, 9 Oct: FAU's Q&A file was read
+ * as its questions). Requirements are read only from the ticked files; the rest stay with the RFP.
+ *
+ * The ticks are kept by `pickedKey`, so a file keeps its box through more picks and removes, and a
+ * file that isn't in the map shows its default. Each row sends one hidden value from inside the
+ * picker's list, which is in the order the files are sent, so the server pairs them up.
  */
-export function RequirementsChoice({ files, hasRequirements }: { files: File[]; hasRequirements: boolean }) {
-  if (files.length === 0) return null;
-  // A new pick starts from the defaults again.
-  return <Choices key={`${hasRequirements}|${files.map((f) => `${f.name}:${f.size}`).join("|")}`} files={files} hasRequirements={hasRequirements} />;
+export type Ticks = Record<string, boolean>;
+
+export const isTicked = (ticks: Ticks, file: File, hasRequirements: boolean): boolean => ticks[pickedKey(file)] ?? readForRequirementsByDefault(file.name, hasRequirements);
+
+export function RequirementsTick({ file, ticked, onChange }: { file: File; ticked: boolean; onChange: (ticked: boolean) => void }) {
+  return (
+    <label className="flex shrink-0 cursor-pointer items-center gap-1.5 text-meta text-muted-foreground">
+      <Checkbox checked={ticked} onCheckedChange={(on) => onChange(on === true)} aria-label={`Read ${file.name} for requirements`} />
+      Read for requirements
+      <input type="hidden" name={REQUIREMENTS_FIELD} value={ticked ? "1" : "0"} />
+    </label>
+  );
 }
 
-function Choices({ files, hasRequirements }: { files: File[]; hasRequirements: boolean }) {
-  const [ticked, setTicked] = useState<boolean[]>(() => files.map((f) => readForRequirementsByDefault(f.name, hasRequirements)));
-  const none = !hasRequirements && ticked.every((t) => !t);
-  return (
-    <fieldset className="grid gap-1.5" aria-describedby="requirements-choice-help">
-      <legend className="mb-1.5 text-body font-semibold">Requirements</legend>
-      <ul className="grid divide-y divide-border rounded-sm border border-border">
-        {files.map((f, i) => (
-          <li key={`${f.name}-${i}`}>
-            <label className="flex cursor-pointer items-start gap-2.5 px-3 py-2 text-table hover:bg-surface-hover">
-              <Checkbox
-                className="mt-0.5"
-                checked={ticked[i] ?? false}
-                onCheckedChange={(on) => setTicked((prev) => prev.map((t, j) => (j === i ? on === true : t)))}
-              />
-              <span className="grid min-w-0 gap-0.5">
-                <span className="break-all">
-                  <span className="font-semibold">{f.name}</span> <span className="text-muted-foreground">{formatBytes(f.size)}</span>
-                </span>
-                <span className="text-meta text-muted-foreground">
-                  {ticked[i] ? (hasRequirements ? "Read for requirements the next time you press Read the RFP again" : "Read for requirements") : "Kept with the RFP, not read for requirements"}
-                </span>
-              </span>
-            </label>
-            <input type="hidden" name={REQUIREMENTS_FIELD} value={ticked[i] ? "1" : "0"} />
-          </li>
-        ))}
-      </ul>
-      <p id="requirements-choice-help" className="text-meta text-pretty text-muted-foreground">
-        {none ? "No file is ticked, so no requirements will be read. Tick the RFP." : "Requirements are read only from the files you tick; the rest stay with the RFP and can be changed on Files."}
-      </p>
-    </fieldset>
-  );
+/** The line under the picker: what the ticks mean, or that none is ticked on an RFP with nothing read yet. */
+export function requirementsHelp(files: File[], ticks: Ticks, hasRequirements: boolean): string | null {
+  if (files.length === 0) return null;
+  const ticked = files.filter((f) => isTicked(ticks, f, hasRequirements)).length;
+  if (!hasRequirements && ticked === 0) return "No file is ticked, so no requirements will be read. Tick the RFP.";
+  if (hasRequirements && ticked > 0) return "Requirements are already read, so a ticked file is read the next time you press Read the RFP again.";
+  return "Requirements are read only from the files you tick. The rest stay with the RFP, and you can change this later on Files.";
 }

@@ -5,6 +5,7 @@ import type { Db } from "@/lib/domain/db";
 import { intake_events, jobs, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { rawClient } from "@/lib/retrieve/fts";
 import { txDb } from "@/lib/domain/tx";
+import { declaredChange, removedEvents } from "@/lib/domain/event-chain";
 import { recordEvent } from "@/lib/domain/events";
 
 /**
@@ -117,20 +118,7 @@ export function deleteRfp(
 
   db.transaction((tx) => {
     const t = txDb(tx);
-    // Source references carry no rfp_id: the ones captured from this RFP's files and the ones its rows cite.
-    t.run(sql`delete from source_references where source_object_type = 'package_item' and source_object_id in (select package_item_id from package_items where rfp_id = ${id})`);
-    for (const table of ["extracted_fields", "requirements", "required_artifacts", "requirement_gates", "triage_decision_packages", "response_items"])
-      t.run(
-        sql`delete from source_references where source_reference_id in (select value from ${sql.identifier(table)}, json_each(${sql.identifier(table)}.source_reference_ids) where ${sql.identifier(table)}.rfp_id = ${id})`,
-      );
-    // An upload's proposed changes hang off the upload, which is the row with the rfp_id.
-    t.run(sql`delete from document_import_changes where document_import_id in (select document_import_id from document_imports where rfp_id = ${id})`);
-    for (const table of tables) t.run(sql`delete from ${sql.identifier(table)} where rfp_id = ${id}`);
-    // Writer view W2: a fact's value kept for this RFP is keyed by scope, not rfp_id.
-    t.run(sql`delete from fact_values where scope = 'rfp' and scope_id = ${id}`);
-    tx.update(intake_events).set({ converted_rfp_id: null }).where(eq(intake_events.converted_rfp_id, id)).run();
-    t.run(sql`update shipped_answers set rfp_id = null where rfp_id = ${id}`);
-    tx.delete(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, id)).run();
+    // Written first, so it lists the events below while they still exist, and links to the newest.
     recordEvent(tx, {
       correlation_id: id,
       rfp_id: null,
@@ -148,7 +136,25 @@ export function deleteRfp(
         crm_record_ids,
         practice: preview.practice,
         removed: Object.fromEntries(preview.goes.map((g) => [g.label, g.count])),
+        // G-10a: what this takes out of the event chain, so the chain still verifies across the gap.
+        removed_events: removedEvents(t, id),
       },
+    });
+    declaredChange(t, "rfp_delete", () => {
+      // Source references carry no rfp_id: the ones captured from this RFP's files and the ones its rows cite.
+      t.run(sql`delete from source_references where source_object_type = 'package_item' and source_object_id in (select package_item_id from package_items where rfp_id = ${id})`);
+      for (const table of ["extracted_fields", "requirements", "required_artifacts", "requirement_gates", "triage_decision_packages", "response_items"])
+        t.run(
+          sql`delete from source_references where source_reference_id in (select value from ${sql.identifier(table)}, json_each(${sql.identifier(table)}.source_reference_ids) where ${sql.identifier(table)}.rfp_id = ${id})`,
+        );
+      // An upload's proposed changes hang off the upload, which is the row with the rfp_id.
+      t.run(sql`delete from document_import_changes where document_import_id in (select document_import_id from document_imports where rfp_id = ${id})`);
+      for (const table of tables) t.run(sql`delete from ${sql.identifier(table)} where rfp_id = ${id}`);
+      // Writer view W2: a fact's value kept for this RFP is keyed by scope, not rfp_id.
+      t.run(sql`delete from fact_values where scope = 'rfp' and scope_id = ${id}`);
+      tx.update(intake_events).set({ converted_rfp_id: null }).where(eq(intake_events.converted_rfp_id, id)).run();
+      t.run(sql`update shipped_answers set rfp_id = null where rfp_id = ${id}`);
+      tx.delete(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, id)).run();
     });
   });
 

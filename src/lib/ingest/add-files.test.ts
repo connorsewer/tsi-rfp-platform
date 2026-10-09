@@ -54,7 +54,7 @@ describe("addFilesToRfp", () => {
     expect(result.added[0].text).toEqual({ status: "read", chunk_count: 1 });
     expect(result.attested_before).toBeNull();
 
-    const captured = db.select().from(workflow_events).where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "package_item.captured"))).all();
+    const captured = db.select().from(workflow_events).where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "package_item.captured"))).orderBy(workflow_events.sequence).all();
     expect(captured).toHaveLength(2);
     expect(captured.every((e) => e.metadata.note === "Addendum 2" && e.actor_id === "nikki.parker")).toBe(true);
   });
@@ -68,7 +68,7 @@ describe("addFilesToRfp", () => {
     // The chain moves on: the resend replaces the revision, not the first copy.
     expect(resent.supersedes).toEqual({ package_item_id: revised.package_item_id, identical_bytes: true, captured_at: expect.any(String) });
 
-    const superseded = db.select().from(workflow_events).where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "package_item.superseded"))).all();
+    const superseded = db.select().from(workflow_events).where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "package_item.superseded"))).orderBy(workflow_events.sequence).all();
     expect(superseded.map((e) => e.metadata.identical_bytes)).toEqual([false, true]);
 
     const changes = packageChanges(db, rfp_id);
@@ -134,7 +134,7 @@ describe("addFilesToRfp", () => {
     });
     expect(first.had_requirements).toBe(false);
     expect(first.added.map((a) => a.requirements_source)).toEqual([true, false, null]);
-    const captured = db.select().from(workflow_events).where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "package_item.captured"))).all();
+    const captured = db.select().from(workflow_events).where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "package_item.captured"))).orderBy(workflow_events.sequence).all();
     expect(captured.map((e) => e.metadata.requirements_source)).toEqual([true, false, undefined]);
 
     const revised = await addFilesToRfp(db, rfp_id, { files: [file("FAU Q&A.txt", "Q: When? A: Monday.")], added_by: "nikki.parker" });

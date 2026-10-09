@@ -98,7 +98,6 @@ const VERDICT_RENDERERS: Record<string, string> = {
   "app/rfps/[rfp_id]/drafting/page.tsx": "a cited library entry changed or was archived",
   // Owned by other threads; their audit items are routed to them.
   "components/write/document-view.tsx": "claim marks in the margin",
-  "components/go-no-go/summary-actions.tsx": "go/no-go: its action error goes to FormError",
   "components/export/changes-review.tsx": "redline verdicts (Ask)",
 };
 

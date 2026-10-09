@@ -15,6 +15,7 @@ import { UPLOAD_MAX_BYTES, UPLOAD_MAX_MB, UPLOAD_TYPES } from "@/lib/library/upl
 import { DOC_TYPES, DOC_TYPE_LABELS, SHELF_FOR_TYPE, classifyDocument, type DocType } from "@/lib/retrieve/import/document-classify";
 import { cn } from "@/lib/utils";
 import { FormError } from "@/components/tsi/form-error";
+import { DatePicker } from "@/components/tsi/date-picker";
 
 type Add = (fd: FormData) => Promise<{ ok: boolean; message: string; id?: string }>;
 
@@ -233,7 +234,7 @@ export function AddDocument({
                   )}
                   {!personal && (
                     <FormField label="Valid through" hint={picked.read.valid_through && picked.valid_through === picked.read.valid_through ? "From the file name" : "Optional. After this date it reads as out of date."}>
-                      <Input type="date" value={picked.valid_through} onChange={(e) => set("valid_through", e.target.value)} />
+                      <DatePicker value={picked.valid_through} onChange={(day) => set("valid_through", day)} className="w-full" />
                     </FormField>
                   )}
                 </div>

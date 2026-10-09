@@ -4,6 +4,7 @@ import { getTableConfig, SQLiteTable } from "drizzle-orm/sqlite-core";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/domain/events";
+import { verifyChain } from "@/lib/domain/event-chain";
 import { acceptInvite, firstSuperAdmin, invite, sessionPerson } from "@/lib/auth/accounts";
 import { createAgentKey } from "@/lib/agent/keys";
 import { ENDED_BY_ERASURE } from "@/lib/ask/store";
@@ -98,6 +99,7 @@ describe("erasePerson", () => {
     const other = db.insert(S.content_items).values({ title: "Neil Brooks resume", content_type: "attachment", content_text_or_reference: "Neil Brooks.", content_hash: "r2", origin: "document_library", metadata: { doc_type: "resume", person: "Neil Brooks" } }).returning().get();
     db.insert(S.intake_events).values({ source_channel: "shared_mailbox", subject_line: "RFP for Maya Chen", recommendation_rationale: "Maya Chen owns pricing." }).run();
     const waiting = askTurn(db, "nikki.parker", "nikki", "Should Maya Chen review it?", "needs_you");
+    const untouchedEvent = event(db, "nikki.parker", { note: "nothing about anyone" });
     const untouched = askTurn(db, "nikki.parker", "nikki", "What is due this week?");
     const othersBefore = db.all(sql`select * from ask_turns where turn_id = ${untouched.turn_id}`).concat(db.all(sql`select * from ask_parts where turn_id = ${untouched.turn_id}`));
     const eventsBefore = new Map(db.select().from(S.workflow_events).all().map((e) => [e.sequence, JSON.stringify(e)] as const));
@@ -167,6 +169,17 @@ describe("erasePerson", () => {
 
     expect(actorName(former)).toBe("Former colleague");
     expect(erasePerson(db, { person_id: maya.person_id, actor_id: "nikki.parker", confirm: placeholder }, NOW)).toMatchObject({ ok: false, message: "They're already erased." });
+
+    // G-10a: the rows it rewrote keep their stored hashes, the tombstone lists them, and the chain holds.
+    const stored = new Map(db.select().from(S.workflow_events).all().map((e) => [e.sequence, e.hash]));
+    for (const t of (erased.metadata as { touched: Array<{ sequence: number; hash: string }> }).touched) expect(t.hash).toBe(stored.get(t.sequence));
+    expect(verifyChain(db)).toMatchObject({ ok: true, broken: null });
+    expect(db.select().from(S.declared_change).all()).toEqual([]);
+    // An edit no erasure lists still breaks it.
+    expect(() => db.update(S.workflow_events).set({ reason: "edited" }).where(eq(S.workflow_events.sequence, untouchedEvent.sequence)).run()).toThrow(/append-only/);
+    db.run(sql`drop trigger workflow_events_no_update`);
+    db.update(S.workflow_events).set({ reason: "edited" }).where(eq(S.workflow_events.sequence, untouchedEvent.sequence)).run();
+    expect(verifyChain(db).broken).toEqual({ sequence: untouchedEvent.sequence, problem: expect.stringMatching(/changed after it was written/) });
   });
 
   it("refuses without the typed name, for yourself, and for the last super admin", () => {

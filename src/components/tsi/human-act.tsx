@@ -7,6 +7,7 @@ import { useRestore, useUndo } from "@/components/shell/undo";
 import { toast } from "sonner";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { FormError } from "@/components/tsi/form-error";
+import { cn } from "@/lib/utils";
 
 /** Every act server action returns this shape. */
 export interface ActResult {
@@ -154,7 +155,20 @@ export function useMoveOn<D = undefined>(restore?: (data: D) => void) {
   };
 }
 
-/** HumanActForm footer: the error, one act-named button with ⌘↵ that says what's missing when pressed early (IX-05), and who it records as. */
+/**
+ * DESIGN.md always-human act (design call B13): who an act records as, said in one place, on the line
+ * above its button, in every form that records a person's act.
+ */
+export function RecordsAs({ actorName, note, className }: { actorName: string; note?: React.ReactNode; className?: string }) {
+  return (
+    <p className={cn("text-table text-muted-foreground", className)}>
+      Records as <span className="text-foreground"><Recorder fallback={actorName} /></span>
+      {note}
+    </p>
+  );
+}
+
+/** HumanActForm footer: the error, who it records as, then one act-named button with ⌘↵ that says what's missing when pressed early (IX-05). */
 export function ActFooter({
   act,
   actorName,
@@ -178,14 +192,11 @@ export function ActFooter({
           {error}
         </FormError>
       )}
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <div className="flex flex-col items-start gap-2.5">
+        <RecordsAs actorName={actorName} note={note} />
         <SubmitButton missing={missing} pending={pending}>
           {act}
         </SubmitButton>
-        <span className="text-meta text-muted-foreground">
-          Records as <b className="font-semibold text-foreground"><Recorder fallback={actorName} /></b>
-          {note}
-        </span>
       </div>
     </>
   );

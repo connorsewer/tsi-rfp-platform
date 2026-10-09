@@ -10,7 +10,7 @@ import { clipAtWord } from "@/lib/text/clip";
  * act on the keeper's Today (background_stalled), which clears itself on the next run that works.
  */
 
-export const BACKGROUND_TASKS = ["crm_sync", "portal_watch", "email_reminders", "library_sweep", "backup", "agent_routines", "embeddings", "job_queue", "reworded"] as const;
+export const BACKGROUND_TASKS = ["crm_sync", "portal_watch", "email_reminders", "library_sweep", "backup", "agent_routines", "embeddings", "job_queue", "reworded", "event_chain"] as const;
 export type BackgroundTask = (typeof BACKGROUND_TASKS)[number];
 
 const KEY = "background_health";
@@ -33,6 +33,8 @@ export const TASK_INFO: Record<BackgroundTask, { label: string; /** Mid-sentence
   job_queue: { label: "Background queue", noun: "background queue", service: "The background queue", href: "/settings/system", stallAfter: 5 },
   // After questions change: three passes that stopped mean reworded questions aren't being linked.
   reworded: { label: "Reworded-question check", noun: "reworded-question check", service: "The AI service", href: "/settings/system#models", stallAfter: 3 },
+  // G-10a. Weekly: one broken link means the record was changed outside the app.
+  event_chain: { label: "Event record check", noun: "event record check", service: "The event record", href: "/settings/system", stallAfter: 1 },
 };
 
 /** G-14c. Model calls that failed in the last hour before the keeper hears of it. */

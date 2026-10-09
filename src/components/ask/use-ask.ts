@@ -29,6 +29,8 @@ export type TurnStatus = "running" | "done" | "paused" | "stopped" | "interrupte
 
 export interface ShownTurn {
   turn_id: string;
+  /** Set when this panel sends the turn and kept when its id arrives and its saved copy replaces it, so it stays one item on screen (review on #459). */
+  key?: string;
   status: TurnStatus;
   note: string | null;
   started_at: string;
@@ -99,8 +101,11 @@ export interface AskSnapshot {
 /** How a sent message went: the turn's status once its stream ended ("running" when it dropped and the turn runs on), or why it didn't start. */
 export type Sent = { ok: true; status: TurnStatus } | { ok: false; message: string };
 
-/** How a press on a card went, in the app's words. */
-export type Pressed = { ok: boolean; message: string };
+/** How a press on a card went, in the app's words, with the refusal's code when it refused, so the card can tell a form error from a card that can't be pressed now (audit B5). */
+export type Pressed = { ok: boolean; message: string; code?: string };
+
+/** Audit B5: refusals a different press could pass (an input the act can't take, words TSI can't say), shown as a form error with the button kept. Any other refusal is how things stand. */
+export const FORM_CODES: ReadonlySet<string> = new Set(["invalid_input", "blocked_claim"]);
 
 /** How a decision on proposed words went, and what the accepted words touched in the library and the facts registry (Writer view W2). */
 export type Decided = { ok: boolean; message: string; touched?: TouchedEntry[]; facts?: TouchedFact[] };
@@ -213,13 +218,15 @@ export function mergeLatest(turns: readonly ShownTurn[], saved: ShownTurn[], str
   const at = saved.length ? turns.findIndex((t) => t.turn_id === saved[0].turn_id) : -1;
   const older = at > 0 ? turns.slice(0, at).filter((t) => !t.live) : [];
   const live = turns.find((t) => t.live && t.turn_id === streaming);
-  const read = live ? [...saved.filter((t) => t.turn_id !== live.turn_id), live] : saved;
+  const keys = new Map(turns.map((t) => [t.turn_id, t.key]));
+  const keyed = saved.map((t) => (keys.get(t.turn_id) ? { ...t, key: keys.get(t.turn_id) } : t));
+  const read = live ? [...keyed.filter((t) => t.turn_id !== live.turn_id), live] : keyed;
   return { turns: [...older, ...read], kept: older.length > 0 };
 }
 
 /** The turns with one read back by its id put in its place. */
 export function withTurn(turns: readonly ShownTurn[], turn: ShownTurn): ShownTurn[] {
-  return turns.some((t) => t.turn_id === turn.turn_id) ? turns.map((t) => (t.turn_id === turn.turn_id ? turn : t)) : [...turns, turn];
+  return turns.some((t) => t.turn_id === turn.turn_id) ? turns.map((t) => (t.turn_id === turn.turn_id ? (t.key ? { ...turn, key: t.key } : turn) : t)) : [...turns, turn];
 }
 
 /**
@@ -364,6 +371,7 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
       const conversation_id = id && id !== "new" && !missing.current ? id : undefined;
       const pending: ShownTurn = {
         turn_id: "pending",
+        key: `sent-${crypto.randomUUID()}`,
         status: "running",
         note: null,
         started_at: new Date().toISOString(),
@@ -445,23 +453,24 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
   }, [snap.turns, load]);
 
   /**
-   * Presses a card, or leaves it (WO-ask step 2): through the one press endpoint, which checks the
-   * card and the person again and draws its preview again before anything runs. A card decided or
-   * gone elsewhere reads the conversation again, so it shows as it is.
+   * Presses a card, leaves it, or makes a fresh one in its place (WO-ask step 2, audit B5): through
+   * the one press endpoint, which checks the card and the person again and draws its preview again
+   * before anything runs. The conversation is read again after any press that went through, so the
+   * card shows its decided line as a reload would, or the fresh card in its place; and after any
+   * refusal for how things stand (stale, decided elsewhere, not allowed), so it shows as it is.
    */
   const press = useCallback(
-    async (card_id: string, decision: "accepted" | "rejected"): Promise<Pressed> => {
+    async (card_id: string, decision: "accepted" | "rejected" | "fresh"): Promise<Pressed> => {
       const res = await fetch(`${ENDPOINT}/press`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ card_id, decision }) }).catch(() => null);
       if (!res) return { ok: false, message: "Ask couldn't be reached. Check your connection and press again." };
       const body = await readJson<{ ok?: boolean; code?: string; message?: string }>(res);
       if (res.ok && body?.ok) {
-        setSnap((s) => (s.cards[card_id] ? { ...s, cards: { ...s.cards, [card_id]: { ...s.cards[card_id], decision, held: null } } } : s));
-        // A press on the turn's card is the turn's change, so where its changes stand for Undo is read again.
-        if (decision === "accepted") void load(idRef.current);
+        void load(idRef.current);
         return { ok: true, message: body.message ?? "Done." };
       }
-      if (body?.code === "stale_card") void load(idRef.current);
-      return { ok: false, message: body?.message ?? "That didn't go through. Press again." };
+      // A refusal for how things stand (anything but a form error) reads the card again, so its buttons match it.
+      if (body?.code && !FORM_CODES.has(body.code)) void load(idRef.current);
+      return { ok: false, message: body?.message ?? "That didn't go through. Press again.", ...(body?.code ? { code: body.code } : {}) };
     },
     [load],
   );

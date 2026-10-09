@@ -36,6 +36,7 @@ import { MILESTONE_STATUS_CHOICES, PLAN_STATUS_WORDS } from "@/lib/decide/task-s
 import { plannedDate, plannedDay } from "@/lib/format/date";
 import { cn } from "@/lib/utils";
 import { useZone } from "@/components/shell/zone";
+import { DatePicker } from "@/components/tsi/date-picker";
 
 /**
  * AE-2 (admin-editing gaps 4 and 9). The plan's rows, editable where they sit: a row menu opens
@@ -43,7 +44,6 @@ import { useZone } from "@/components/shell/zone";
  * sheet. A viewer who can't change the plan gets no menu at all.
  */
 
-const DATE = "h-7 rounded-sm border border-input bg-surface px-1.5 text-table tabular-nums outline-none focus-visible:focus-ring";
 
 /** Esc leaves the edit while focus is inside it (docs/ui/interaction.md, Keys: a region's own binding). */
 function useEscToCancel<T extends HTMLElement>(on: boolean, cancel: () => void) {
@@ -136,7 +136,7 @@ export function TaskRow({
             }}
           >
             <Input aria-label="Task name" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus maxLength={200} className="h-7 w-full px-1.5" />
-            <input type="date" aria-label="Due date" value={due} max={lastDay ?? undefined} onChange={(e) => setDue(e.target.value)} className={cn(DATE, "w-30 px-1")} />
+            <DatePicker aria-label="Due date" value={due} max={lastDay} onChange={setDue} className="h-7 w-36 px-1.5" />
             <SubmitButton missing={needs(title, due, "task")} pending={pending} keys={null} primary={false} variant="outline" className="h-6 gap-1 px-2 text-meta" hintClassName="order-last basis-full">
               Save
             </SubmitButton>
@@ -227,7 +227,7 @@ export function AddTask({ lastDay, add }: { lastDay: string | null; add: (title:
       <Input aria-label="Task name" placeholder="What needs doing" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus maxLength={200} className="h-7 w-72 max-w-full px-1.5" />
       <label className="flex items-center gap-1.5 text-table text-muted-foreground">
         Due
-        <input type="date" value={due} max={lastDay ?? undefined} onChange={(e) => setDue(e.target.value)} className={DATE} />
+        <DatePicker value={due} max={lastDay} onChange={setDue} className="h-7 w-40 px-1.5" />
       </label>
       <SubmitButton missing={needs(title, due, "task")} pending={pending} keys={null} primary={false} variant="outline" className="h-7 gap-1" hintClassName="order-last basis-full">
         Add task
@@ -287,7 +287,7 @@ export function MilestoneRow({
       className={cn("grid items-baseline gap-3 border-b border-border py-1.5 last:border-0", editing && !m.source_deadline ? "grid-cols-[auto_minmax(0,1fr)_auto]" : "grid-cols-[4.5rem_minmax(0,1fr)_auto]", m.source_deadline && "font-semibold", pending && "opacity-60")}
     >
       {editing && !m.source_deadline ? (
-        <input type="date" form={formId} aria-label="Milestone date" value={date} max={lastDay ?? undefined} onChange={(e) => setDate(e.target.value)} className={cn(DATE, "-my-1 font-normal")} />
+        <DatePicker form={formId} aria-label="Milestone date" value={date} max={lastDay} onChange={setDate} className="-my-1 h-7 w-40 px-1.5 font-normal" />
       ) : (
         <span className="tabular-nums text-muted-foreground">{plannedDay(m.planned_at, zone)}</span>
       )}

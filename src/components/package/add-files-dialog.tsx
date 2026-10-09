@@ -9,13 +9,16 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ADD_FILES_NOTE_MAX, UPLOAD_LIMIT_BYTES, UPLOAD_LIMIT_MB, formatBytes } from "@/lib/ingest/upload-limits";
+import { FilePicker } from "@/components/tsi/file-picker";
 import { actorName } from "@/lib/shell/people";
 import type { AddFilesActionResult } from "@/app/rfps/[rfp_id]/package/actions";
 import { Recorder } from "@/components/shell/signed-in";
 import { useZone } from "@/components/shell/zone";
 import { FormError } from "@/components/tsi/form-error";
+import { SubmitButton } from "@/components/tsi/submit-button";
 import { ReadTheRfpAgain } from "@/components/extract/read-the-rfp-again";
-import { RequirementsChoice } from "./requirements-choice";
+import { pickedBytes } from "@/lib/ingest/picked-files";
+import { isTicked, RequirementsTick, requirementsHelp, type Ticks } from "./requirements-choice";
 
 const TEXT_LINE: Record<string, string> = {
   read: "Text read",
@@ -52,20 +55,22 @@ export function AddFilesDialog({
 }) {
   const zone = useZone();
   const [open, setOpen] = useState(false);
-  const [picked, setPicked] = useState<{ count: number; bytes: number }>({ count: 0, bytes: 0 });
-  const [pickedFiles, setPickedFiles] = useState<File[]>([]);
+  const [files, setFiles] = useState<File[]>([]);
+  const [ticks, setTicks] = useState<Ticks>({});
   const [result, setResult] = useState<AddFilesActionResult | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
-  const tooBig = picked.bytes > UPLOAD_LIMIT_BYTES;
+  const bytes = pickedBytes(files);
+  const tooBig = bytes > UPLOAD_LIMIT_BYTES;
+  const help = requirementsHelp(files, ticks, hasRequirements);
   const done = result?.ok === true;
 
   function onOpenChange(next: boolean) {
     setOpen(next);
     if (!next) {
       setResult(null);
-      setPicked({ count: 0, bytes: 0 });
-      setPickedFiles([]);
+      setFiles([]);
+      setTicks({});
     }
   }
 
@@ -79,7 +84,7 @@ export function AddFilesDialog({
           Add files
         </DialogTrigger>
       )}
-      <DialogContent className="max-h-[85vh] overflow-y-auto">
+      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{done ? "Added to the package" : "Add files to the package"}</DialogTitle>
           {!done && (
@@ -153,34 +158,29 @@ export function AddFilesDialog({
           >
             <div className="grid gap-1.5">
               <Label htmlFor="add-files">Files</Label>
-              <Input
+              <FilePicker
                 id="add-files"
                 name="files"
-                type="file"
                 multiple
                 required
-                aria-describedby="add-files-help"
-                aria-invalid={tooBig || undefined}
-                onChange={(e) => {
-                  const list = Array.from(e.currentTarget.files ?? []);
-                  setPicked({ count: list.length, bytes: list.reduce((n, f) => n + f.size, 0) });
-                  setPickedFiles(list);
-                }}
-                className="h-auto py-1.5 file:mr-3 file:rounded-sm file:border-0 file:bg-muted file:px-2 file:py-1 file:text-body file:font-semibold"
+                describedBy="add-files-help"
+                invalid={tooBig}
+                onFiles={setFiles}
+                row={(file, key) => (
+                  <RequirementsTick file={file} ticked={isTicked(ticks, file, hasRequirements)} onChange={(on) => setTicks((prev) => ({ ...prev, [key]: on }))} />
+                )}
               />
               {tooBig ? (
                 <FormError id="add-files-help" className="text-meta">
-                  {`${formatBytes(picked.bytes)} picked. Up to ${UPLOAD_LIMIT_MB} MB goes in one batch, so add these in smaller groups.`}
+                  {`${formatBytes(bytes)} picked. Up to ${UPLOAD_LIMIT_MB} MB goes in one batch, so add these in smaller groups.`}
                 </FormError>
               ) : (
               <p id="add-files-help" className="text-meta text-muted-foreground">
-                {picked.count > 0
-                    ? `${picked.count} ${picked.count === 1 ? "file" : "files"}, ${formatBytes(picked.bytes)}. Any type, up to ${UPLOAD_LIMIT_MB} MB together.`
-                    : `Any type, up to ${UPLOAD_LIMIT_MB} MB together. PDF, Word and Excel text is read so the inventory can see it.`}
+                {`Any type, up to ${UPLOAD_LIMIT_MB} MB together. PDF, Word and Excel text is read so the inventory can see it.`}
               </p>
               )}
+              {help && <p className="text-meta text-pretty text-muted-foreground">{help}</p>}
             </div>
-            <RequirementsChoice files={pickedFiles} hasRequirements={hasRequirements} />
             <div className="grid gap-1.5">
               <Label htmlFor="add-files-note">Note</Label>
               <Input id="add-files-note" name="note" maxLength={ADD_FILES_NOTE_MAX} defaultValue={defaultNote?.slice(0, ADD_FILES_NOTE_MAX)} placeholder="Addendum 2" autoComplete="off" aria-describedby="add-files-note-help" />
@@ -195,9 +195,10 @@ export function AddFilesDialog({
             )}
             <DialogFooter className="items-center">
               <span className="mr-auto text-meta text-muted-foreground">Records as <Recorder fallback={actorName(actorId)} /></span>
-              <Button type="submit" disabled={tooBig} pending={pending}>
+              {/* IX-05: live while the pick is too big; a press stays here and focuses the files, whose red line says why. */}
+              <SubmitButton missing={tooBig ? "The files are over the limit." : null} hint={false} keys={null} primary={false} pending={pending}>
                 Add to package
-              </Button>
+              </SubmitButton>
             </DialogFooter>
           </form>
         )}
