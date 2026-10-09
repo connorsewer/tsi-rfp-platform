@@ -1,8 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const who = vi.hoisted(() => ({ role: "super_admin" as string | null }));
-vi.mock("@/lib/shell/me", () => ({
-  currentMe: async () => (who.role ? { role: who.role, actorId: "nikki.parker" } : null),
+// The real gate (superAdmin in me.ts), driven by the request's cookies and headers.
+const jar = vi.hoisted(() => ({ cookies: {} as Record<string, string> }));
+vi.mock("next/headers", () => ({
+  cookies: async () => ({ get: (name: string) => (name in jar.cookies ? { name, value: jar.cookies[name] } : undefined) }),
+  headers: async () => ({ get: () => null }),
+}));
+vi.mock("react", async (orig) => ({ ...(await orig<typeof import("react")>()), cache: <T,>(fn: T) => fn }));
+vi.mock("@/lib/auth/accounts", async (orig) => ({
+  ...(await orig<typeof import("@/lib/auth/accounts")>()),
+  sessionPerson: (_db: unknown, token: string | undefined) => (token ? { personId: `p-${token}`, actorId: `a-${token}`, name: token, email: null, role: token } : null),
 }));
 vi.mock("@/lib/domain/db", async (orig) => {
   const real = await orig<typeof import("@/lib/domain/db")>();
@@ -12,14 +19,26 @@ vi.mock("@/lib/domain/db", async (orig) => {
 
 import { getDb } from "@/lib/domain/db";
 import { keepPrompt } from "@/lib/ai-gateway/prompts";
+import { adminToken } from "@/lib/shell/admin-gate";
 import { GET } from "./route";
 
 const HASH = "a".repeat(64);
 const get = (hash: string) => GET(new Request(`http://localhost/api/prompts/${hash}`), { params: Promise.resolve({ hash }) } as Parameters<typeof GET>[1]);
 
+async function notThere(hash = HASH) {
+  const res = await get(hash);
+  expect(res.status).toBe(404);
+  expect(res.headers.get("cache-control")).toBe("no-store");
+  expect(await res.text()).not.toMatch(/Question 1/);
+}
+
 describe("/api/prompts/[hash] (G-27b)", () => {
   beforeEach(() => {
-    who.role = "super_admin";
+    jar.cookies = { rfx_session: "super_admin" };
+    vi.unstubAllEnvs();
+    vi.stubEnv("SIGN_IN", "on");
+    vi.stubEnv("ADMIN_PASSWORD", "");
+    vi.stubEnv("SITE_PASSWORD", "");
     keepPrompt(getDb(), { prompt_hash: HASH, task_id: "AI-TASK-001", task_version: "3", system: "You draft answers.", user: "Question 1" });
   });
 
@@ -33,15 +52,23 @@ describe("/api/prompts/[hash] (G-27b)", () => {
   });
 
   it("is not there for anyone else, or for a hash that isn't one", async () => {
-    for (const role of ["writer", "viewer", null]) {
-      who.role = role;
-      const res = await get(HASH);
-      expect(res.status).toBe(404);
-      expect(res.headers.get("cache-control")).toBe("no-store");
-      expect(await res.text()).not.toMatch(/Question 1/);
+    for (const role of ["writer", "viewer"]) {
+      jar.cookies = { rfx_session: role };
+      await notThere();
     }
-    who.role = "super_admin";
-    expect((await get("../etc")).status).toBe(404);
-    expect((await get("b".repeat(64))).status).toBe(404);
+    jar.cookies = {};
+    await notThere();
+    jar.cookies = { rfx_session: "super_admin" };
+    await notThere("../etc");
+    await notThere("b".repeat(64));
+  });
+
+  it("with sign-in off, wants the admin unlock, as every super-admin edit does", async () => {
+    vi.stubEnv("SIGN_IN", "");
+    vi.stubEnv("ADMIN_PASSWORD", "hunter2");
+    jar.cookies = {};
+    await notThere();
+    jar.cookies = { rfx_admin: adminToken("hunter2") };
+    expect((await get(HASH)).status).toBe(200);
   });
 });
