@@ -14,7 +14,8 @@ import {
   workflow_events,
 } from "@/lib/domain/schema";
 import { actorName } from "@/lib/shell/people";
-import { aiWorkKey, aiWorkName, eventLabel } from "./events";
+import { aiWorkKey, aiWorkName } from "./events";
+import { shownLabel } from "./undid";
 
 /**
  * AI plan phase 2: one AI run, read from Activity. What ran, on what (linked), on which tier,
@@ -235,7 +236,7 @@ export function runDetail(db: Db, run: Run): RunDetail {
     ok: outcome.ok,
     outcome: outcome.text,
     on: subjects,
-    after: after.slice(0, AFTER_SHOWN).map((e) => ({ at: e.event_at, who: actorName(e.actor_id, roster), what: eventLabel(e.event_type) })),
+    after: after.slice(0, AFTER_SHOWN).map((e) => ({ at: e.event_at, who: actorName(e.actor_id, roster), what: shownLabel(e) })),
     after_more: Math.max(0, after.length - AFTER_SHOWN),
     events_href: run.rfp_id ? `/rfps/${run.rfp_id}/timeline?correlation_id=${encodeURIComponent(run.correlation_id)}` : null,
   };

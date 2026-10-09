@@ -2,10 +2,12 @@ import { randomUUID } from "node:crypto";
 import { and, eq, inArray, isNotNull } from "drizzle-orm";
 import type { z } from "zod";
 import { askActsOn } from "@/lib/ask/flag";
+import { UNTRUSTED_SOURCES, type UntrustedSource } from "@/lib/ask/untrusted";
 import { decideProposed } from "@/lib/changes/proposed";
 import { chargeOf, chargeTo } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
-import { ask_conversations, ask_turns, proposed_changes } from "@/lib/domain/schema";
+import { ask_conversations, ask_turns, proposed_changes, rfp_opportunities } from "@/lib/domain/schema";
+import { isClosed } from "@/lib/rfp/lifecycle";
 import { sha256Hex } from "@/lib/text/hash";
 import { once } from "./calls";
 import { checkAction, refreshOf, runAction, type ActionDef, type ActionPreview, type Who } from "./define";
@@ -76,7 +78,8 @@ export async function mintCard<S extends z.ZodType>(
       proposed_change_id: randomUUID(),
       action: def.name,
       action_input: input,
-      preview: { says: drawn.says, shows: drawn.shows ?? null },
+      // Where the sentence's words came from when nobody at TSI wrote them, so the card can say so (oversight L2 on #384).
+      preview: { says: drawn.says, shows: drawn.shows ?? null, ...(drawn.from ? { from: drawn.from } : {}) },
       versions_read: drawn.versions,
       created_by: principal.actor_id,
       batch_id: principal.correlation_id,
@@ -245,6 +248,39 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
   return { ok: true, message: typeof said === "string" ? said : "Done.", refresh: refreshOf(def, edited as z.output<z.ZodType>), result };
 }
 
+/**
+ * Dismisses every act card a turn left waiting (Undo this turn, WO-ask step 2), so nothing from an
+ * undone turn can be pressed later. Each is left as a press of Dismiss leaves it, with its own event,
+ * which names the turn undone. Returns how many it dismissed.
+ */
+export function leaveTurnCards(db: Db, principal: Principal, turn_id: string): number {
+  const waiting = db
+    .select()
+    .from(proposed_changes)
+    .where(and(eq(proposed_changes.batch_id, turn_id), isNotNull(proposed_changes.action), eq(proposed_changes.decision, "pending")))
+    .all();
+  let left = 0;
+  for (const card of waiting) {
+    const decided = db
+      .update(proposed_changes)
+      .set({ decision: "rejected", decided_by: principal.actor_id, decided_at: new Date().toISOString() })
+      .where(and(eq(proposed_changes.proposed_change_id, card.proposed_change_id), eq(proposed_changes.decision, "pending")))
+      .run().changes;
+    if (!decided) continue;
+    appendEvent(db, principal, {
+      rfp_id: card.rfp_id,
+      event_type: "proposed_change.rejected",
+      previous_state: "pending",
+      new_state: "rejected",
+      related_object_type: "proposed_change",
+      related_object_id: card.proposed_change_id,
+      metadata: { source: card.source, batch_id: card.batch_id, action: card.action, undoes_turn: turn_id },
+    });
+    left++;
+  }
+  return left;
+}
+
 /** A run that refused or failed leaves the card waiting, for the person to press again or leave. */
 function reopen(db: Db, card_id: string) {
   db.update(proposed_changes)
@@ -263,9 +299,17 @@ export interface CardView {
   undo: ActionDef["undo"];
   /** What stays once it runs, beside "Can't be undone"; null for an act Undo this turn reverses. */
   lasting: string | null;
+  /** Where words in `says` came from when nobody at TSI wrote them, in the app's words ("an RFP's own files"). */
+  source: string | null;
   decision: Card["decision"];
   /** Why this person can't press it now, in the app's words; null when they can. */
   held: string | null;
+}
+
+/** The outside source a card's stored preview names, in the app's words, when it names a known one. */
+function sourceOf(preview: unknown): string | null {
+  const from = (preview as { from?: unknown } | null)?.from;
+  return typeof from === "string" && Object.hasOwn(UNTRUSTED_SOURCES, from) ? UNTRUSTED_SOURCES[from as UntrustedSource].says : null;
 }
 
 /**
@@ -281,6 +325,11 @@ export function cardViews(db: Db, principal: Principal, turn_ids: readonly strin
     .where(and(inArray(proposed_changes.batch_id, [...turn_ids]), isNotNull(proposed_changes.action)))
     .all() as Card[];
   const out: Record<string, CardView> = {};
+  const states = new Map<string, string | undefined>();
+  const closedState = (rfp_id: string) => {
+    if (!states.has(rfp_id)) states.set(rfp_id, db.select({ s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()?.s);
+    return states.get(rfp_id);
+  };
   for (const row of rows) {
     const def = lookup(row.action);
     const held =
@@ -292,15 +341,20 @@ export function cardViews(db: Db, principal: Principal, turn_ids: readonly strin
             ? "Ask can't make changes here now. Make this change on the page."
             : principal.role !== "writer" && principal.role !== "super_admin"
               ? "Your role can see this but not change it."
-              : row.created_by !== principal.actor_id && !shared(db, row)
-                ? "Only the person who asked for this card can press it."
-                : null;
+              : def.who === "super_admin" && principal.role !== "super_admin"
+                ? "Only a super admin can make this change."
+                : row.created_by !== principal.actor_id && !shared(db, row)
+                  ? "Only the person who asked for this card can press it."
+                  : row.rfp_id && isClosed(closedState(row.rfp_id))
+                    ? "This RFP is closed, so nothing on it changes."
+                    : null;
     out[row.proposed_change_id] = {
       id: row.proposed_change_id,
       title: def?.title ?? "Make this change",
       says: row.preview?.says ?? row.proposed_text,
       undo: def?.undo ?? "none",
       lasting: def?.undo === "none" ? (def.lasting ?? null) : null,
+      source: sourceOf(row.preview),
       decision: row.decision,
       held,
     };

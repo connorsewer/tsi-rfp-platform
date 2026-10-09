@@ -3,7 +3,8 @@ import type { Db } from "@/lib/domain/db";
 import { ai_runs, people, workflow_events } from "@/lib/domain/schema";
 import { actorName } from "@/lib/shell/people";
 import { aiRunRows, type AiRunRow } from "./ai-run";
-import { aiWorkKey, aiWorkName, eventLabel, familyOf, objectHome } from "./events";
+import { aiWorkKey, aiWorkName, familyOf, objectHome } from "./events";
+import { shownLabel } from "./undid";
 
 export interface ActivityRun {
   ai_run_id: string;
@@ -90,7 +91,7 @@ export function activityView(db: Db, rfp_id: string): ActivityView {
       sequence: e.sequence,
       event_at: e.event_at,
       event_type: e.event_type,
-      label: eventLabel(e.event_type),
+      label: shownLabel(e),
       family: familyOf(e.event_type),
       actor_type: e.actor_type,
       actor_id: e.actor_id,

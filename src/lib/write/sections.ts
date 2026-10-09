@@ -1,7 +1,9 @@
 import { and, asc, eq, inArray } from "drizzle-orm";
 import type { ActionPreview } from "@/lib/actions/define";
 import { digest } from "@/lib/actions/preview";
+import { appendEvent } from "@/lib/actions/events";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
+import { reverses, UNDID, type Reverser } from "@/lib/actions/reverse";
 import type { Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
 import { response_items, workflow_events } from "@/lib/domain/schema";
@@ -61,16 +63,25 @@ export function outlineSections(db: Db, rfp_id: string): OutlineSection[] {
 }
 
 
-/** Where each marked section stands: its latest `section.*` event, by heading. A section never marked has none. */
-export function sectionStates(db: Db, rfp_id: string): Map<string, SectionState> {
+/**
+ * The `section.*` events that stand, oldest first. One Undo this turn reversed is left out with the
+ * event that reversed it (WO-ask step 2), so the section reads exactly as it did before.
+ */
+function standingSectionEvents(db: Db, rfp_id: string) {
   const events = db
     .select()
     .from(workflow_events)
     .where(and(eq(workflow_events.rfp_id, rfp_id), inArray(workflow_events.event_type, ["section.marked_ready", "section.reopened"])))
     .orderBy(asc(workflow_events.sequence))
     .all();
+  const undone = new Set(events.flatMap((e) => (typeof e.metadata.reverses === "string" ? [e.metadata.reverses, e.event_id] : [])));
+  return events.filter((e) => !undone.has(e.event_id));
+}
+
+/** Where each marked section stands: its latest `section.*` event, by heading. A section never marked has none. */
+export function sectionStates(db: Db, rfp_id: string): Map<string, SectionState> {
   const states = new Map<string, SectionState>();
-  for (const e of events) {
+  for (const e of standingSectionEvents(db, rfp_id)) {
     if (!e.related_object_id) continue;
     const marked = e.event_type === "section.marked_ready";
     const before = states.get(e.related_object_id);
@@ -136,6 +147,32 @@ export function markSectionReady(db: Db, input: { rfp_id: string; section_id: st
   const open = section.question_ids.length - answers.length;
   return { ok: true, message: `Marked ${name} ready for review${open ? `, with ${open} still to draft` : ""}.` };
 }
+
+/**
+ * WO-ask step 2 (S2c): Undo this turn takes back a mark or a reopen Ask made, while it is still the
+ * section's latest. The opposite event goes on the record naming the one it reverses, and both drop
+ * out of `sectionStates`, so the section is as it was, its earlier mark and versions included.
+ */
+export const reverseSectionEvent: Reverser = (db, e, by) => {
+  const m = e.metadata as { label?: string | null; title?: string | null };
+  const name = sectionName({ label: m.label ?? null, title: m.title ?? null });
+  const latest = standingSectionEvents(db, e.rfp_id ?? "")
+    .filter((x) => x.related_object_id === e.related_object_id)
+    .at(-1);
+  if (latest?.event_id !== e.event_id) return { ok: false, why: `${name.charAt(0).toUpperCase()}${name.slice(1)} has changed since, so it stays as it is now.` };
+  const marked = e.event_type === "section.marked_ready";
+  appendEvent(db, by.principal, {
+    rfp_id: e.rfp_id,
+    event_type: marked ? "section.reopened" : "section.marked_ready",
+    previous_state: marked ? "ready" : "open",
+    new_state: marked ? "open" : "ready",
+    reason: UNDID,
+    related_object_type: "section",
+    related_object_id: e.related_object_id,
+    metadata: { label: m.label ?? null, title: m.title ?? null, ...reverses(e, by) },
+  });
+  return { ok: true };
+};
 
 /** Back to the writer: the section is open again, until someone marks it ready. */
 export function reopenSection(db: Db, input: { rfp_id: string; section_id: string; actor_id: string; reason?: string; via?: "ask" }): SectionResult {

@@ -151,24 +151,27 @@ describe("/api/ask", () => {
     expect((await GET(new NextRequest(`${url}?conversation=${conversation}&limit=0`))).status).toBe(400);
   });
 
-  it("reads back the cards a turn made, for the panel to draw, and what a marked conversation read (WO-ask step 2)", async () => {
+  it("reads back the cards a turn made and where its changes stand, for the panel to draw, and what a marked conversation read (WO-ask step 2)", async () => {
     vi.stubEnv("ASK_ACTS", "on");
     const rfp_id = getDb().insert(S.rfp_opportunities).values({ rfp_name: "Quarry", issuer_name: "Quarry Water", lifecycle_state: "drafting" }).returning().get().rfp_id;
-    script.push(call("plan_add_task", { rfp_id, title: "Book the courier", due: "2030-01-15" }), say("Press the card to add it."));
-    const res = await post({ message: "Add a task to book the courier", context: { path: `/rfps/${rfp_id}`, rfp_id } });
+    script.push(call("plan_add_task", { rfp_id, title: "Book the courier", due: "2030-01-15" }), call("plan_draw", { rfp_id }), say("I added it. Press the card to draw the plan again."));
+    const res = await post({ message: "Add a task to book the courier, then redraw the plan", context: { path: `/rfps/${rfp_id}`, rfp_id } });
     await res.text();
     const conversation = res.headers.get("x-ask-conversation")!;
     const turn = res.headers.get("x-ask-turn")!;
 
     const read = await (await GET(new NextRequest(`${url}?conversation=${conversation}`))).json();
+    // Undo this turn can take back the task Ask added itself; the act it can't undo waits on a card.
+    expect(read.undo).toEqual({ [turn]: { open: 1, undone: 0 } });
     const ids = Object.keys(read.cards);
     expect(ids).toHaveLength(1);
     expect(read.cards[ids[0]]).toEqual({
       id: ids[0],
-      title: "Add a task",
-      says: expect.stringMatching(/^Add "Book the courier" to the plan, due /),
+      title: "Draft the plan",
+      says: "Draw the plan for Quarry again, replacing its 1 task and 0 milestones",
       undo: "none",
-      lasting: "The task stays on the plan until someone takes it off.",
+      lasting: "Drafting runs a model, charged to you, and replaces the tasks and milestones already on the plan, with their owners and dates.",
+      source: null,
       decision: "pending",
       held: null,
     });

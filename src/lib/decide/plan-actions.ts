@@ -172,10 +172,9 @@ export const PLAN_ACTIONS = {
     describe: "Gives a plan task to a person, or back to its role when the owner is null.",
     class: "do",
     who: "writer",
-    undo: "none",
+    undo: "reversed",
     input: z.object({ rfp_id, task_id, owner_id: z.string().nullable().describe("The person's id, from Plan & assign's people, or null to give the task back to its role.") }),
     preview: (i, { db, principal }) => P.assignPreview(db, i, principal),
-    lasting: "The task stays where it goes until someone assigns it again.",
     rfp: onRfp,
     run: (i, { db, principal }): Said => {
       const result = assignTaskOwner(db, { ...i, actor_id: principal.actor_id });
@@ -191,10 +190,9 @@ export const PLAN_ACTIONS = {
     describe: "Sets a plan task's status.",
     class: "do",
     who: "writer",
-    undo: "none",
+    undo: "reversed",
     input: z.object({ rfp_id, task_id, status: z.string().describe(`One of ${TASK_STATUS.join(", ")}.`) }),
     preview: (i, { db }) => P.taskStatusPreview(db, i),
-    lasting: "Everyone on the plan sees the new status until someone sets another.",
     rfp: onRfp,
     run: (i, { db, principal }): Said => {
       const result = setTaskStatus(db, { ...i, actor_id: principal.actor_id });
@@ -210,10 +208,9 @@ export const PLAN_ACTIONS = {
     describe: "Adds a task to the RFP's plan, with a title and a due date.",
     class: "do",
     who: "writer",
-    undo: "none",
+    undo: "reversed",
     input: z.object({ rfp_id, title: z.string(), due: day("When it is due") }),
     preview: (i, { db }) => P.addTaskPreview(db, i),
-    lasting: "The task stays on the plan until someone takes it off.",
     rfp: onRfp,
     run: (i, { db, principal }): Said => {
       const result = addTask(db, { ...i, actor_id: principal.actor_id });
@@ -229,10 +226,9 @@ export const PLAN_ACTIONS = {
     describe: "Renames a plan task or changes its due date.",
     class: "do",
     who: "writer",
-    undo: "none",
+    undo: "reversed",
     input: z.object({ rfp_id, task_id, title: z.string(), due: day("When it is due") }),
     preview: (i, { db }) => P.editTaskPreview(db, i),
-    lasting: "The old name and due date stay only in the record.",
     rfp: onRfp,
     run: (i, { db, principal }): Said => {
       const result = editTask(db, { ...i, actor_id: principal.actor_id });
@@ -248,10 +244,9 @@ export const PLAN_ACTIONS = {
     describe: "Takes a task off the plan, which works only for one added by hand or one nobody has started.",
     class: "do",
     who: "writer",
-    undo: "none",
+    undo: "reversed",
     input: z.object({ rfp_id, task_id }),
     preview: (i, { db }) => P.removeTaskPreview(db, i),
-    lasting: "The task comes off the plan, with its owner and dates; only the record keeps what it was.",
     rfp: onRfp,
     run: (i, { db, principal }): Said => {
       const result = removeTask(db, { ...i, actor_id: principal.actor_id });
@@ -267,10 +262,9 @@ export const PLAN_ACTIONS = {
     describe: "Renames a plan milestone or changes its date.",
     class: "do",
     who: "writer",
-    undo: "none",
+    undo: "reversed",
     input: z.object({ rfp_id, milestone_id, title: z.string(), date: day("The milestone's date") }),
     preview: (i, { db }) => P.editMilestonePreview(db, i),
-    lasting: "The old name and date stay only in the record.",
     rfp: onRfp,
     run: (i, { db, principal }): Said => {
       const result = editMilestone(db, { ...i, actor_id: principal.actor_id });
@@ -286,10 +280,9 @@ export const PLAN_ACTIONS = {
     describe: "Sets a plan milestone's status.",
     class: "do",
     who: "writer",
-    undo: "none",
+    undo: "reversed",
     input: z.object({ rfp_id, milestone_id, status: z.string().describe(`One of ${MILESTONE_STATUS.join(", ")}.`) }),
     preview: (i, { db }) => P.milestoneStatusPreview(db, i),
-    lasting: "Everyone on the plan sees the new status until someone sets another.",
     rfp: onRfp,
     run: (i, { db, principal }): Said => {
       const result = setMilestoneStatus(db, { ...i, actor_id: principal.actor_id });

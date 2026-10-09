@@ -3,7 +3,8 @@ import { restrictedOf, restrictedWords } from "@/lib/library/restricted";
 import { expertReply, isExpertReplyId, EXPERT_REPLY_ORIGIN } from "@/lib/retrieve/expert-replies";
 import { asc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { eventLabel, objectHome } from "@/lib/activity/events";
+import { objectHome } from "@/lib/activity/events";
+import { shownLabel } from "@/lib/activity/undid";
 import { runDetail, type RunDetail } from "@/lib/activity/ai-run";
 import { proofOf, registryOverlayView } from "@/lib/governance/registry";
 import { actorName } from "@/lib/shell/people";
@@ -266,7 +267,7 @@ function loadEvent(db: Db, id: string): EventEvidence | MissingEvidence {
       previous_state: e.previous_state, new_state: e.new_state, reason: e.reason, related_object_type: e.related_object_type,
       related_object_id: e.related_object_id, metadata: e.metadata,
     },
-    label: eventLabel(e.event_type),
+    label: shownLabel(e),
     actor: e.actor_type === "user" ? actorName(e.actor_id, person ? new Map([[e.actor_id, person]]) : undefined) : e.actor_id,
     home: e.rfp_id ? objectHome(e.rfp_id, e.related_object_type, e.event_type) : null,
     run_id: e.related_object_type === "ai_run" ? e.related_object_id : typeof meta.ai_run_id === "string" ? meta.ai_run_id : null,

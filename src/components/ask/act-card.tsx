@@ -10,8 +10,8 @@ import type { Pressed } from "./use-ask";
 /**
  * WO-ask step 2, the do-card (D-181's press rule). An act Ask may not run itself waits here for the
  * person: a dashed edge until it is decided, the sentence its preview drew, "Can't be undone" with
- * what stays when Undo can't reverse it, what a marked conversation read, and one button named by
- * the act beside Dismiss. It is a plain act card, never the confirm form: nothing is preselected and
+ * what stays when Undo can't reverse it, where its words came from when they quote text from outside
+ * TSI, what a marked conversation read, and one button named by the act beside Dismiss. It is a plain act card, never the confirm form: nothing is preselected and
  * no shortcut presses it. Every press goes through the one endpoint, which checks the card and the
  * person again and draws the preview again before anything runs.
  *
@@ -59,6 +59,7 @@ export function ActCard({
       className={cn("flex flex-col gap-2 rounded-md border p-3", waiting ? "border-dashed border-border-strong" : "border-border")}
     >
       <p className="text-body text-pretty">{card?.says ?? says}</p>
+      {card?.source && <p className="text-meta text-pretty text-tertiary">Some of its words come from {card.source}.</p>}
       {waiting && card?.lasting && <p className="text-table text-pretty text-muted-foreground">Can&apos;t be undone. {card.lasting}</p>}
       {waiting && readFrom && <p className="text-meta text-pretty text-tertiary">This conversation read {readFrom}.</p>}
       {waiting && card && !card.held && (

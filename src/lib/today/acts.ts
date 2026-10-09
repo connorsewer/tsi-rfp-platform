@@ -1499,13 +1499,16 @@ const DONE_TITLES: Partial<Record<string, string>> = {
 export function doneToday(db: Db, actorId: string, now: Date = new Date()): DoneAct[] {
   const since = startOfDay(now).toISOString();
   const until = startOfDayIn(now, teamZone(), 1).toISOString();
-  const events = db
+  const recorded = db
     .select()
     .from(workflow_events)
     .where(and(eq(workflow_events.actor_id, actorId), eq(workflow_events.actor_type, "user"), sql`${workflow_events.event_at} >= ${since}`, sql`${workflow_events.event_at} < ${until}`))
     .orderBy(desc(workflow_events.sequence))
     .all();
   const rfps = new Map(db.select().from(rfp_opportunities).all().map((r) => [r.rfp_id, r] as const));
+  // An act Undo this turn took back isn't done, and neither is the undo (WO-ask step 2): both leave the list.
+  const undone = new Set(recorded.flatMap((ev) => (typeof ev.metadata?.reverses === "string" ? [ev.metadata.reverses] : [])));
+  const events = recorded.filter((ev) => !undone.has(ev.event_id) && ev.metadata?.undoes_turn === undefined);
   // One owner assignment over many questions is one act, and so are gate passes recorded
   // together: one line per batch (correlation id).
   const batched = (ev: (typeof events)[number]) =>

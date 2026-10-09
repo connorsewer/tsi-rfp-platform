@@ -343,7 +343,7 @@ describe("cardViews", () => {
   it("draws the card its maker can press: the sentence it was made with, the act's title for its button, and what stays", async () => {
     const { db, turn_id, card_id } = await onTurn();
     expect(views(db, joanna, [turn_id])).toEqual({
-      [card_id]: { id: card_id, title: "Rename a task", says: 'Rename "Call the buyer" to "Call SGI\'s buyer"', undo: "none", lasting: "The task keeps its new name.", decision: "pending", held: null },
+      [card_id]: { id: card_id, title: "Rename a task", says: 'Rename "Call the buyer" to "Call SGI\'s buyer"', undo: "none", lasting: "The task keeps its new name.", source: null, decision: "pending", held: null },
     });
   });
 
@@ -366,6 +366,23 @@ describe("cardViews", () => {
     const { db, turn_id, card_id } = await onTurn();
     vi.stubEnv("ASK_ACTS", "");
     expect(views(db, joanna, [turn_id])[card_id].held).toBe("Ask can't make changes here now. Make this change on the page.");
+  });
+
+  it("says when the act is a super admin's or the RFP has closed since (oversight L1 on #384)", async () => {
+    const { db, turn_id, card_id } = await onTurn();
+    const admins = defineAction({ ...final, who: "super_admin" });
+    expect(cardViews(db, joanna, [turn_id], () => admins as unknown as ActionDef)[card_id].held).toBe("Only a super admin can make this change.");
+    db.update(S.rfp_opportunities).set({ lifecycle_state: "lost_closed" }).run();
+    expect(views(db, joanna, [turn_id])[card_id].held).toBe("This RFP is closed, so nothing on it changes.");
+  });
+
+  it("keeps where a card's words came from when nobody at TSI wrote them, and says so (oversight L2 on #384)", async () => {
+    const { db, rfp_id } = setup();
+    const quoting = defineAction({ ...final, name: "test_quoting_act", preview: (i: { title: string }) => ({ says: `Mark the form "${i.title}" provided`, versions: {}, from: "buyer_file" as const }) });
+    const made = await mintCard(db, quoting as unknown as ActionDef, { ...joanna, correlation_id: "turn-q" }, { rfp_id, task_id: "t1", title: "Exhibit B" });
+    if (!made.ok) throw new Error(made.message);
+    expect(made.from).toBe("buyer_file");
+    expect(cardViews(db, joanna, ["turn-q"], () => quoting as unknown as ActionDef)[made.card_id]).toMatchObject({ says: 'Mark the form "Exhibit B" provided', source: "an RFP's own files" });
   });
 
   it("shows a decided card as decided, with nothing to press", async () => {

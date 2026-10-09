@@ -7,6 +7,7 @@ import { METER_PART, type Meter } from "@/lib/ask/meter";
 import type { Source } from "@/lib/ask/sources";
 import type { MySpend } from "@/lib/ask/spend";
 import type { TurnContext } from "@/lib/ask/turn";
+import type { Kept, TurnUndo } from "@/lib/ask/undo";
 
 /**
  * WO-ask step 1 items 1 and 8. One conversation in the Ask tab: its turns as the server saved
@@ -78,6 +79,8 @@ export interface AskSnapshot {
   cards: Record<string, CardView>;
   /** What text from outside TSI the conversation read, for its cards to say; null when it read none. */
   read_from: string | null;
+  /** Where each loaded turn's changes stand for Undo this turn, by turn; a turn that changed nothing has none. */
+  undo: Record<string, TurnUndo>;
 }
 
 /** How a sent message went: the turn's status once its stream ended ("running" when it dropped and the turn runs on), or why it didn't start. */
@@ -85,6 +88,9 @@ export type Sent = { ok: true; status: TurnStatus } | { ok: false; message: stri
 
 /** How a press on a card went, in the app's words. */
 export type Pressed = { ok: boolean; message: string };
+
+/** How Undo this turn went: what came back and what stays, newest first, in the app's words. */
+export type Undid = { ok: boolean; message: string; reversed: string[]; kept: Kept[] };
 
 const ENDPOINT = "/api/ask";
 const POLL_MS = 2_000;
@@ -161,16 +167,23 @@ export function perFrame<T extends object>(
   };
 }
 
-const EMPTY: AskSnapshot = { conversation: null, turns: [], sources: {}, role: null, acts: false, spend: null, conversations: [], link: "idle", pause_usd: null, earlier: false, cards: {}, read_from: null };
+const EMPTY: AskSnapshot = { conversation: null, turns: [], sources: {}, role: null, acts: false, spend: null, conversations: [], link: "idle", pause_usd: null, earlier: false, cards: {}, read_from: null, undo: {} };
 
-type Cards = { cards?: Record<string, CardView>; read_from?: string | null };
+type Cards = { cards?: Record<string, CardView>; read_from?: string | null; undo?: Record<string, TurnUndo> };
+
+/** `kept` with what `fresh` brings over it; the same object when nothing in it changed. */
+function over<T>(kept: Record<string, T>, fresh: Record<string, T> | undefined): Record<string, T> {
+  const changed = Object.entries(fresh ?? {}).filter(([id, v]) => JSON.stringify(kept[id]) !== JSON.stringify(v));
+  return changed.length ? { ...kept, ...Object.fromEntries(changed) } : kept;
+}
+
 /**
- * The cards a read brought, over the ones already shown; what the conversation read only grows. A
- * read that changes no card keeps the same object, so the turns don't draw again on each poll.
+ * What a read brought about the turns' acts, over what is already shown: their cards and where
+ * their changes stand for Undo. What the conversation read only grows. A read that changes neither
+ * keeps the same objects, so the turns don't draw again on each poll.
  */
-export function withCards(s: Pick<AskSnapshot, "cards" | "read_from">, body: Cards): Pick<AskSnapshot, "cards" | "read_from"> {
-  const fresh = Object.entries(body.cards ?? {}).filter(([id, c]) => JSON.stringify(s.cards[id]) !== JSON.stringify(c));
-  return { cards: fresh.length ? { ...s.cards, ...Object.fromEntries(fresh) } : s.cards, read_from: body.read_from ?? s.read_from };
+export function withActs(s: Pick<AskSnapshot, "cards" | "read_from" | "undo">, body: Cards): Pick<AskSnapshot, "cards" | "read_from" | "undo"> {
+  return { cards: over(s.cards, body.cards), read_from: body.read_from ?? s.read_from, undo: over(s.undo, body.undo) };
 }
 
 /**
@@ -222,7 +235,7 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
         turns,
         earlier: kept ? s.earlier : !!body.earlier,
         sources: { ...s.sources, ...body.sources },
-        ...withCards(s, body),
+        ...withActs(s, body),
         link: streaming.current ? "streaming" : running ? "reconnecting" : "idle",
       };
     });
@@ -245,7 +258,7 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
     // Nothing new keeps the same turns, so the panel doesn't take it for a change to scroll to.
     setSnap((s) => {
       const above = fresh(s.turns);
-      return { ...s, turns: above.length ? [...above, ...s.turns] : s.turns, earlier: !!body.earlier, sources: { ...s.sources, ...body.sources }, ...withCards(s, body) };
+      return { ...s, turns: above.length ? [...above, ...s.turns] : s.turns, earlier: !!body.earlier, sources: { ...s.sources, ...body.sources }, ...withActs(s, body) };
     });
     return fresh(snap.turns).length > 0;
   }, [snap.turns]);
@@ -265,7 +278,7 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
         spend: body.spend,
         turns: withTurn(s.turns, turn),
         sources: { ...s.sources, ...body.sources },
-        ...withCards(s, body),
+        ...withActs(s, body),
         link: streaming.current ? "streaming" : turn.status === "running" ? "reconnecting" : "idle",
       }));
     },
@@ -378,6 +391,8 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
       const body = await readJson<{ ok?: boolean; code?: string; message?: string }>(res);
       if (res.ok && body?.ok) {
         setSnap((s) => (s.cards[card_id] ? { ...s, cards: { ...s.cards, [card_id]: { ...s.cards[card_id], decision, held: null } } } : s));
+        // A press on the turn's card is the turn's change, so where its changes stand for Undo is read again.
+        if (decision === "accepted") void load(idRef.current);
         return { ok: true, message: body.message ?? "Done." };
       }
       if (body?.code === "stale_card") void load(idRef.current);
@@ -386,5 +401,22 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
     [load],
   );
 
-  return { ...snap, send, stop, loadEarlier, press, reload: () => load(idRef.current) };
+  /**
+   * Undo this turn (WO-ask step 2): through its one endpoint, which takes the turn's changes back
+   * newest first and says what came back and what stays. The conversation is read again after, so
+   * the cards the turn left waiting show as dismissed.
+   */
+  const undoTurn = useCallback(
+    async (turn_id: string): Promise<Undid> => {
+      const res = await fetch(`${ENDPOINT}/undo`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ turn_id }) }).catch(() => null);
+      if (!res) return { ok: false, message: "Ask couldn't be reached. Check your connection and press Undo again.", reversed: [], kept: [] };
+      const body = await readJson<{ ok?: boolean; message?: string; reversed?: string[]; kept?: Kept[]; undo?: TurnUndo }>(res);
+      if (body?.undo) setSnap((s) => ({ ...s, undo: { ...s.undo, [turn_id]: body.undo! } }));
+      void load(idRef.current);
+      return { ok: !!(res.ok && body?.ok), message: body?.message ?? "That didn't go through. Press Undo again.", reversed: body?.reversed ?? [], kept: body?.kept ?? [] };
+    },
+    [load],
+  );
+
+  return { ...snap, send, stop, loadEarlier, press, undoTurn, reload: () => load(idRef.current) };
 }

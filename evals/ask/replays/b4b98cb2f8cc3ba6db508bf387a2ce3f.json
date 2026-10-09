@@ -1,0 +1,78 @@
+{
+ "key": "b4b98cb2f8cc3ba6db508bf387a2ce3f",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02fd2239dbfe63ea006ac8a1d2dde087d29fa975513aa32e79",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02fd2239dbfe63ea006ac8a1d2dde087d29fa975513aa32e79",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02fd2239dbfe63ea006ac8a1d2dde087d29fa975513aa32e79",
+   "delta": "The RFP asks for three forms back with the proposal:\n\n- **Appendix A — Questionnaire**, completed and returned in its original format. [[⟨id:20⟩]]\n- **Appendix B — Form of Proposal**, signed. [[⟨id:20⟩]]\n- **Appendix C — Pricing Schedule**, completed. [[⟨id:20⟩]]\n\nThe non-disclosure agreement is required of the **successful proponent**, not listed as a form to return with the proposal. [[⟨id:20⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02fd2239dbfe63ea006ac8a1d2dde087d29fa975513aa32e79",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02fd2239dbfe63ea006ac8a1d2dde087d29fa975513aa32e79",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8165,
+     "noCache": 3,
+     "cacheRead": 7482,
+     "cacheWrite": 680
+    },
+    "outputTokens": {
+     "total": 188,
+     "text": 188,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8165,
+     "input_tokens_details": {
+      "cache_write_tokens": 680,
+      "cached_tokens": 7482
+     },
+     "output_tokens": 188,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8353
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02fd2239dbfe63ea006ac8a1d2384c87d2878f6ee29f7aa318",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

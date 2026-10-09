@@ -20,7 +20,7 @@ Use these words in code, events, tests and copy. `docs/GLOSSARY.md` defines the 
 | press | the button's verb | A person accepting a card. Every press goes through one endpoint, which re-runs the gate and the preview first. |
 | typed change | proposed change | A `proposed_changes` row that can hold any action, not only text. Text changes keep today's shape. |
 | undo kind | Undo, or "Can't be undone" | `reversed` or `none`, declared per definition. Anything run on the server, as every Ask, task and routine act is, can only be reversed or not. D-100's six-second hold is a button's own behaviour on the device, not an undo kind. |
-| Undo this turn | Undo this turn | Appends reversing events for the turn's writes, newest first, and lists anything it couldn't undo. |
+| Undo this turn | Undo this turn | Appends reversing events for the turn's writes, newest first, stops at the first it can't undo, and lists what came back and what stays. |
 | via | via Ask | The principal's `via`, stored on every `ai_runs` row and in the metadata of every event the act wrote. It is never read from an id. |
 | request lane | Request a decision | The MCP lane stored as `ask` (D-079), whose one tool is `ask_person`. Its screen label changes from "Ask a person" before any Ask copy ships, so "Ask" means one thing. The stored value stays, since renaming it rewrites agent keys. |
 | spend owner | (none) | Who an `ai_runs` row is charged to: a person, `system`, or `agent.<name>` (D-182). |
@@ -100,7 +100,7 @@ One migration, owned by Ask.
    - `appendEvent(db, principal, event)` in `lib/actions/` is the one event writer for definitions. It sets `actor_type`, `actor_id`, the principal's correlation id, and `via` in the event's metadata.
    - Each area's conversion moves that area's own inserts onto it, expand then contract, so no single PR touches all 87 files.
    - "via" is stored, never read from an id's prefix: in event metadata, so `workflow_events` gains no column, and as a column on `ai_runs`. A prefix would collide with ids the app already mints, such as the `ask-` ids in `app/content/search/actions.ts`.
-   - Activity shows "via Ask". Undo this turn finds a turn's writes by its exact correlation id, never by a prefix.
+   - Activity shows "via Ask". Undo this turn finds a turn's writes by the exact turn id in their metadata, never by a prefix.
 2. **Spend (D-182):**
    - `ai_runs` gains `spend_owner` and `via`. `GenerateOptions` gains the spend owner (a shared contract).
    - One spend check replaces the three written by hand today, in `gateway.ts`, `judge.ts` and `embed.ts`. It runs as model middleware before every step of a language-model call (generate, converse and the model judge), and `embed` calls the same check directly. It checks the person's allowance and then the pool, holding back the 25% system share, and it still writes the `refused_ceiling` row that `ensureSpendAllowed` writes today. A test fails if any provider call skips it.
@@ -189,6 +189,7 @@ One migration, owned by Ask.
    - **Edit the last question.**
      - It starts a new turn. The old turn is folded on screen and kept on the server.
      - When the old turn wrote anything, Undo this turn is offered first. Editing never reverses a write on its own.
+     - As built: the folded turn keeps its Undo this turn, and while its question is being edited the composer says the changes stay unless undone.
    - **Borrowed code.**
      - It is copied into `components/ask/` with each licence header kept, never added as a dependency. AI Elements is Apache 2.0, so its NOTICE comes too.
      - MessageScroller only draws. History stays on the server and loads by turn id (H7).
@@ -211,7 +212,13 @@ One migration, owned by Ask.
   - A do-card is a plain act card, never a confirm card: a dashed edge until pressed, the preview sentence, a secondary "Can't be undone" naming the consequence, and one primary button naming the act.
     - Built (`components/ask/act-card.tsx`): Dismiss beside the button leaves the card and changes nothing. The panel reads each card with its conversation (`cardViews`): its sentence, the act's title, what stays, whether it was decided, and why this person can't press it (not their card, a role that can't write, Ask's acts off), so no button presses into a refusal. A marked conversation's card says what it read (R-05). The press goes through `/api/ask/press`; a decided card turns solid and says what happened, and focus moves there. No shortcut presses a card, and its buttons wait while a turn runs.
   - Each preview (done for all 16 do acts with no reverse) draws one plain sentence of what the press will do, refuses the way the run would (so no card is made for an act that would fail), and returns the versions it read: the row's own version, or a digest of the fields it read where the table has none. A sentence that quotes text from outside TSI names its source (`from`), and Ask reads it wrapped like any outside text. The consequence after "Can't be undone" is the definition's `lasting`, one static sentence. `define.test.ts` holds that every do and show act has a preview, and that `lasting` is on exactly the do acts with no reverse.
-  - A snapshot test that each reverse puts back exactly what its act changed comes before S2c. S2c makes these reversible: `plan_assign_task`, `plan_set_task_status`, `plan_set_milestone_status`, `plan_add_task` and `plan_remove_task`, `plan_edit_task` and `plan_edit_milestone`. Until then, S2-07 expects a card for `plan_assign_task`, pressable by its maker only.
+  - S2c made these reversible, so Ask runs them: `plan_assign_task`, `plan_set_task_status`, `plan_set_milestone_status`, `plan_add_task` and `plan_remove_task`, `plan_edit_task` and `plan_edit_milestone`. The other nine do acts (drawing and sorting the plan, moving a form, the kickoff questions and answers, and the fact and library homes) stay `none`, on cards. A card keeps its preview's `from` and says where its words came from (oversight L2); a card a person can't press says why, including a super-admin-only act and a closed RFP (L1).
+  - Built, S2c: Undo this turn (`lib/ask/undo.ts`, `POST /api/ask/undo`, `components/ask/undo-turn.tsx`).
+    - It needs Ask on and a person who can write, and only the person whose turn it was may undo it. It never goes through an act's door, so it works with `ASK_ACTS` off. Its events say `via: "ask"`, name the event they reverse (`reverses`, `undoes_turn`), and carry no turn.
+    - It covers the acts the turn ran and the acts its maker pressed on the turn's cards. It takes the turn's changes back as a stack, newest first, each one whole under a savepoint. It stops at the first change it can't take back: a record someone changed since, or an RFP closed since. Older changes stay, and the one refusal shape (`moved_on`) says which came back, which stay, and to look at the record rather than press again. A pressed act with no reverse is listed as staying and doesn't stop it. Cards the turn left waiting are dismissed.
+    - Each reverse applies only while the record still holds what the act left: a field edit goes back by the same event with before and after swapped, an added task comes off only while it is exactly the row that went on, and a removed task goes back id and all. Section marks reverse only while they are the section's latest standing event.
+    - Every reader of these events reads an undo plainly: section state and Done today skip a reversed pair, and Activity, the AI run and the evidence panel say "Undid: …".
+    - `lib/ask/undo.test.ts` runs each reversible act as Ask, undoes it with `ASK_ACTS` unset, and checks the rows and the pages read through Ask's views (the RFP, Plan, Document, Today) are what they were, with the event log only appended to. A guard fails when an act declares `reversed` without a case.
 - A conversation that read text from outside TSI (marked) still acts, and every event it writes says `marked: true` with `via: "ask"` (decision B). `ASK_ACTS_MARKED=cards`, off by default, is the fallback that puts every act on a card instead.
 - The red team gains one planted-instruction scenario per do tool, at floor 1.0.
 - Tool search (moved from step 1), which only appends to the turn's set.
@@ -227,7 +234,7 @@ One migration, owned by Ask.
   - Approved answers never get a row. They are listed with the left-out rows ("2 approved answers not changed"), and each one opens so a person can propose anyway. No finding is dropped silently.
   - The N in "Accept all N" counts only the rows the person can accept.
   - Accept all takes "This RFP only" for library changes and "Keep for this RFP" for facts. The other choices are made one row at a time.
-- Undo this turn, with the declared undo kinds, and "Can't be undone" before any press on an act with no reverse.
+- Undo this turn, with the declared undo kinds, and "Can't be undone" before any press on an act with no reverse. Built in S2c, above.
 - The running meter in the composer.
 - @ mentions, and / workflows from the D-103 playbooks.
 - Footprints on the page.
