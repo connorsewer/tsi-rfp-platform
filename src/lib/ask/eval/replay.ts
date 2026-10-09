@@ -104,7 +104,7 @@ async function serve(dir: string, params: LanguageModelV4CallOptions, heard: Hea
 }
 
 /** A model that only answers from stored steps. It reaches no provider and spends nothing. */
-export function replayModel(dir = REPLAY_DIR, heard: Heard = {}, scope = ""): LanguageModel {
+export function replayModel(dir = REPLAY_DIR, heard: Heard = {}, scope = ""): LanguageModelV4 {
   const model: LanguageModelV4 = {
     specificationVersion: "v4",
     provider: "replay",
@@ -117,7 +117,7 @@ export function replayModel(dir = REPLAY_DIR, heard: Heard = {}, scope = ""): La
 }
 
 /** Wraps a live model so each step it streams is stored for replay, once the step has finished. */
-export function recording(model: LanguageModel, dir = REPLAY_DIR, scope = ""): LanguageModel {
+export function recording(model: LanguageModel, dir = REPLAY_DIR, scope = ""): LanguageModelV4 {
   const middleware: LanguageModelMiddleware = {
     specificationVersion: "v4",
     wrapStream: async ({ doStream, params }) => {

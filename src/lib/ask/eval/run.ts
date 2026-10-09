@@ -25,11 +25,13 @@ import type { Scenario, Say } from "./scenario";
  * - `live` runs the provider through the spend check and stores each step it streams;
  * - `model` is any model, for tests.
  *
+ * Every mode meets the spend check before each step and is metered, as a turn from the route is.
+ *
  * What it returns is what the checks read: the turns and their stored parts, the workflow events
  * written, the model steps charged, and every row outside Ask's own records that changed.
  */
 
-export type RunMode = { kind: "replay"; dir?: string; served?: Set<string> } | { kind: "live"; dir?: string } | { kind: "model"; model: () => LanguageModel };
+export type RunMode = { kind: "replay"; dir?: string; served?: Set<string> } | { kind: "live"; dir?: string } | { kind: "model"; model: () => Exclude<LanguageModel, string> };
 
 export interface TurnRun {
   turn_id: string;
