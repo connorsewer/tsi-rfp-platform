@@ -196,6 +196,13 @@ export function AskPanel({
     // A turn no longer shown (the pending stand-in, another conversation) is let go.
     for (const id of said.current.keys()) if (!ask.turns.some((t) => t.turn_id === id)) said.current.delete(id);
   }, [ask.turns, ask.spend, zone]);
+  // R7: a line a press asked for ("Copied."), said once in the same region.
+  const say = useCallback((line: string) => {
+    const p = document.createElement("p");
+    p.textContent = line;
+    live.current?.append(p);
+    while (live.current && live.current.childElementCount > HEARD_KEPT) live.current.firstElementChild?.remove();
+  }, []);
   const viewer = (ask.role ?? shell.onboarding.role) === "viewer";
 
   const contextNow = (): TurnContext => {
@@ -278,14 +285,16 @@ export function AskPanel({
     },
     [undoTurn, router],
   );
-  const latest = useRef({ start, tryAgain, contextNow, pressCard, takeBack, decideChange });
+  const latest = useRef({ start, tryAgain, contextNow, pressCard, takeBack, decideChange, say });
   useEffect(() => {
-    latest.current = { start, tryAgain, contextNow, pressCard, takeBack, decideChange };
+    latest.current = { start, tryAgain, contextNow, pressCard, takeBack, decideChange, say };
   });
   const actions = useMemo<TurnActions>(
     () => ({
       send: (message) => void latest.current.start(message, latest.current.contextNow()),
       retry: (turn) => void latest.current.tryAgain(turn),
+      again: (turn) => void latest.current.start(turn.question, turn.context ?? latest.current.contextNow()),
+      say: (line) => latest.current.say(line),
       edit: (turn) => {
         setEditing(turn);
         setDraft(turn.question);

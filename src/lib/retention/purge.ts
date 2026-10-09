@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
-import { and, eq, inArray, isNotNull, isNull, lt, or, sql, type SQL } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull, lt, notInArray, or, sql, type SQL } from "drizzle-orm";
 import type { SQLiteTable } from "drizzle-orm/sqlite-core";
 import { policy, type PolicyValue } from "@/config/policy";
 import { defineJobKind, enqueue } from "@/lib/chain/queue";
 import type { Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
-import { ai_runs, document_chunks, jobs, review_requests, rfp_opportunities, sessions, settings } from "@/lib/domain/schema";
+import { ai_runs, document_chunks, jobs, prompts, review_requests, rfp_opportunities, sessions, settings } from "@/lib/domain/schema";
 import { prune as pruneAsk } from "@/lib/ask/store";
 import { CLOSED_STATES } from "@/lib/rfp/lifecycle";
 import { dayInZone, teamZone, zonedWallToUtc } from "@/lib/time/zone";
@@ -68,7 +68,18 @@ function category(db: Db, c: Category, cutoff: string, exportsDir: string): { co
         .from(rfp_opportunities)
         .where(inArray(rfp_opportunities.lifecycle_state, [...CLOSED_STATES] as (typeof rfp_opportunities.$inferSelect.lifecycle_state)[]));
       const where = and(isNotNull(ai_runs.output), lt(ai_runs.generated_at, cutoff), or(isNull(ai_runs.rfp_id), inArray(ai_runs.rfp_id, closed)));
-      return { count: () => countOf(db, ai_runs, where), remove: () => db.update(ai_runs).set({ output: null }).where(where).run().changes };
+      return {
+        count: () => countOf(db, ai_runs, where),
+        remove: () => {
+          const n = db.update(ai_runs).set({ output: null }).where(where).run().changes;
+          // The prompts kept for reading a run back (G-27b) hold the same words: one goes once no run
+          // that still has its output shares it.
+          db.delete(prompts)
+            .where(and(lt(prompts.created_at, cutoff), notInArray(prompts.prompt_hash, db.select({ h: ai_runs.prompt_hash }).from(ai_runs).where(isNotNull(ai_runs.output)))))
+            .run();
+          return n;
+        },
+      };
     }
     case "closed_rfp_text": {
       const closed = db

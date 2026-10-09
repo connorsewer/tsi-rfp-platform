@@ -1348,3 +1348,10 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **What is never purged here.** The event record (G-10a), people, accounts and the library. Removing a person's details is erasure (G-11b), an always-human act.
 - **Model output.** Only the returned text goes, and only for runs with no RFP or a closed one; an open RFP still reads its tier recommendation and open questions from it. Who ran it, when, the model, the cost and the prompt's hash stay.
 - **Switch.** `RETENTION=off` stops it. A run that fails is retried the next night.
+
+## D-186 · 2026-10-09 · The prompt behind each AI run is kept, as plain text, with the spend ledger
+- **Why.** The enterprise readiness review (G-27b) found a run kept only its prompt's hash, so nobody could read back what a model was actually sent.
+- **What is kept.** Each distinct prompt once (`prompts`, keyed by the run's `prompt_hash`), with the task's instructions stored once (`prompt_texts`). Runs through the AI gateway only; Ask turns keep their own parts. Older runs have none.
+- **Who reads it.** Super admins, from "Show prompt" beside a run's hash in the evidence panel (`/api/prompts/<hash>`, plain text, never cached). Anyone else gets "not found".
+- **Plain text, for erasure.** A person's erasure (G-11b) replaces their details in kept prompts as it does in a run's output, so a prompt read back after one no longer matches its hash.
+- **How long.** It stays with the spend ledger under D-160: an RFP's deletion keeps it, as it keeps `ai_runs`. Retention (D-185) clears it with the AI output, once no run still holding its output shares it.
