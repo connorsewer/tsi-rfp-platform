@@ -437,7 +437,7 @@ export function SmeQuestions({
                 </div>
 
                 <section aria-label="Question body" className="flex flex-col gap-2 border-t border-border pt-4">
-                  <p className="text-reading whitespace-pre-wrap text-pretty">{open.body}</p>
+                  <p className="text-body whitespace-pre-wrap text-pretty">{open.body}</p>
                   <div>
                     <Button type="button" variant="outline" size="sm" onClick={() => void copyQuestion(open)}>
                       <Copy aria-hidden />
@@ -496,7 +496,7 @@ export function SmeQuestions({
                     {open.answer ? (
                       <>
                         <h3 className="text-table font-semibold">Their answer</h3>
-                        <p className="text-reading whitespace-pre-wrap text-pretty">{open.answer.text}</p>
+                        <p className="font-reading text-reading whitespace-pre-wrap text-pretty">{open.answer.text}</p>
                         <p className="text-meta text-muted-foreground">
                           Recorded by {actorName(open.answer.by, names)}
                           {open.answer.at ? `, ${formatDateTime(open.answer.at, zone)}` : ""}

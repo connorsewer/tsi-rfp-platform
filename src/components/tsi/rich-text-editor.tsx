@@ -167,7 +167,7 @@ export function RichTextEditor({
         ...(ariaLabel ? { "aria-label": ariaLabel } : {}),
         ...(ariaLabelledBy ? { "aria-labelledby": ariaLabelledBy } : {}),
         ...(ariaDescribedBy ? { "aria-describedby": ariaDescribedBy } : {}),
-        class: cn("px-3 py-2 outline-none", contentClassName),
+        class: cn("px-3 py-2 font-reading text-base leading-6 outline-none pointer-fine:text-reading", contentClassName),
       },
     },
     onUpdate: ({ editor: e }) => changed.current(docToMd(e.getJSON() as PMNode)),
@@ -177,7 +177,7 @@ export function RichTextEditor({
     <div
       data-slot="rich-text"
       className={cn(
-        "flex w-full flex-col rounded-sm border border-input bg-surface font-sans text-base leading-6 sm:text-reading transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50",
+        "flex w-full flex-col rounded-sm border border-input bg-surface font-sans text-body transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50",
         "[&_.ProseMirror_p+p]:mt-3 [&_.ProseMirror_ol]:my-2 [&_.ProseMirror_ol]:list-decimal [&_.ProseMirror_ol]:pl-6 [&_.ProseMirror_ul]:my-2 [&_.ProseMirror_ul]:list-disc [&_.ProseMirror_ul]:pl-6 [&_.ProseMirror_li>p]:my-0 [&_.ProseMirror_li]:my-0.5 [&_.ProseMirror_strong]:font-semibold",
         className,
       )}

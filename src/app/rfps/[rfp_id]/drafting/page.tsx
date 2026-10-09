@@ -110,7 +110,7 @@ export default async function WriteAnswersPage({
     const attested = page.hasReadFiles;
     return (
       <div className="mx-auto max-w-md py-16 text-center">
-        <p className="text-reading font-semibold">No questions yet</p>
+        <p className="text-title-sm font-semibold">No questions yet</p>
         <p className="mt-1 text-table text-muted-foreground">
           Extraction fills this list with every requirement it reads as a
           question.
@@ -357,7 +357,7 @@ export default async function WriteAnswersPage({
       >
         {emptyFilter ? (
           <div className="flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center px-6 py-16 text-center">
-            <p className="text-reading font-semibold">{EMPTY_FILTER[filter]}</p>
+            <p className="text-title-sm font-semibold">{EMPTY_FILTER[filter]}</p>
             {toDraft > 0 && filter !== "todraft" ? (
               <p className="mt-1 text-table text-muted-foreground">
                 {toDraft === 1 ? "1 question still needs" : `${toDraft} questions still need`} a draft.{" "}
