@@ -38,6 +38,20 @@ export async function spendOf(db: Db, actor_id: string, now: Date = new Date()):
   return { since, resets_at, this_week_usd: round(week), allowance_usd: allowanceFor(db, actor_id) };
 }
 
+/**
+ * What a turn's acts have spent on model calls of their own (the drafter `answer_revise` runs, S2b),
+ * apart from the turn's own steps (`own_task`): runs charged under the turn's id by another task.
+ */
+export function actSpend(db: Db, turn_id: string, own_task: string): number {
+  const usd =
+    db
+      .select({ usd: sql<number>`coalesce(sum(${ai_runs.cost_usd}), 0)` })
+      .from(ai_runs)
+      .where(counted(and(eq(ai_runs.correlation_id, turn_id), ne(ai_runs.task_id, own_task))))
+      .get()?.usd ?? 0;
+  return round(usd);
+}
+
 /** What each turn has spent so far, by turn id. */
 export function turnSpend(db: Db, turn_ids: readonly string[]): Map<string, number> {
   if (!turn_ids.length) return new Map();

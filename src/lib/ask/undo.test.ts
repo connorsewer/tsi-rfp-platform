@@ -213,6 +213,7 @@ describe("undoTurn", () => {
       reversed: ["Assigned “Send the questions”", "Added “Send the questions”"],
       kept: [],
       dismissed: 0,
+      withdrawn: 0,
       undo: { open: 0, undone: 2 },
       refresh: [`/rfps/${s.rfp_id}`],
     });
@@ -312,6 +313,57 @@ describe("undoTurn", () => {
     expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: true, reversed: [], dismissed: 1, message: "Dismissed 1 card it left for you." });
     expect(s.db.select().from(S.proposed_changes).where(eq(S.proposed_changes.proposed_change_id, card.card_id)).get()).toMatchObject({ decision: "rejected", decided_by: JOANNA.actor_id });
     expect(await press(s.db, { ...JOANNA, via: "ask", correlation_id: "press-2" }, { card_id: card.card_id, decision: "accepted" })).toMatchObject({ ok: false, code: "stale_card" });
+  });
+
+  it("withdraws the answer words the turn proposed that still wait, and lists accepted ones as staying (S2b)", async () => {
+    const s = setup();
+    const { turn_id } = turnOf(s.db, s.rfp_id);
+    const question = (label: string) => s.db.select().from(S.requirements).where(eq(S.requirements.source_label, label)).get()!.requirement_id;
+    const propose = (label: string, decision: "pending" | "accepted") =>
+      s.db
+        .insert(S.proposed_changes)
+        .values({
+          source: "chat",
+          batch_id: turn_id,
+          rfp_id: s.rfp_id,
+          target_type: "response_item",
+          target_id: question(label),
+          base_version: 1,
+          base_text: "TSI has served carriers since 1970.",
+          current_version: 1,
+          proposed_text: "TSI has served carriers around the clock since 1970.",
+          decision,
+          created_by: JOANNA.actor_id,
+          ...(decision === "accepted" ? { decided_by: JOANNA.actor_id, result_version: 2 } : {}),
+        })
+        .returning()
+        .get();
+    const waiting = propose("3.3.1", "pending");
+    propose("4.1", "accepted");
+    expect(undoViews(s.db, JOANNA, [turn_id])).toEqual({ [turn_id]: { open: 1, undone: 0 } });
+    const answers = s.db.select().from(S.response_items).all();
+
+    expect(undoTurn(s.db, atButton(), turn_id)).toEqual({
+      ok: true,
+      message: "Withdrew the new words it proposed for 1 answer. 1 change stays.",
+      reversed: [],
+      kept: [{ what: "New words for 4.1", why: "They were accepted as version 2, so they stay; the earlier words are in the answer's history." }],
+      dismissed: 0,
+      withdrawn: 1,
+      undo: { open: 0, undone: 1 },
+      refresh: [`/rfps/${s.rfp_id}`],
+    });
+    expect(s.db.select().from(S.proposed_changes).where(eq(S.proposed_changes.proposed_change_id, waiting.proposed_change_id)).get()).toMatchObject({
+      decision: "rejected",
+      decided_by: JOANNA.actor_id,
+      note: "Withdrawn when its turn was undone.",
+    });
+    expect(events(s.db).filter((e) => e.event_type === "proposed_change.rejected")).toMatchObject([
+      { actor_id: JOANNA.actor_id, related_object_id: question("3.3.1"), reason: "Withdrawn when its turn was undone.", metadata: { source: "chat", batch_id: turn_id, undoes_turn: turn_id } },
+    ]);
+    // No answer's words changed: a proposal was only ever waiting.
+    expect(s.db.select().from(S.response_items).all()).toEqual(answers);
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: false, code: "moved_on", message: "Nothing from this turn can be undone.", withdrawn: 0 });
   });
 
   it("says when nothing is left, and a second undo changes nothing", async () => {

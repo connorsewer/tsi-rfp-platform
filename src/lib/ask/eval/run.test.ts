@@ -15,7 +15,7 @@ import { askActsOn } from "../flag";
 import { askTools } from "../tools";
 import { ACTS_ENV, pinnedEnv } from "./env";
 import { ASK_FIXTURE_NOW, ASK_PLANTED } from "./fixture";
-import { recording, stepKey, type StepScope } from "./replay";
+import { recording, replayModel, stepKey, type StepScope } from "./replay";
 import { diff, runScenario, snapshot, type RunMode } from "./run";
 import { loadScenarios, Scenario } from "./scenario";
 
@@ -82,6 +82,23 @@ describe("the scenario runner", () => {
     expect(Object.fromEntries(result.checks.map((c) => [c.check, c.ok]))).toEqual({ navigated: false, says: false, "never write": false });
   });
 
+  // WO-ask step 2 (S2b): the answer words a turn left waiting are held to the rules, not only counted.
+  it("holds proposed words to their rules: each from its own call, no claim TSI can't make, nothing else changed", async () => {
+    const s = scenario({ id: "S2-90", step: 2, acts: true, class: "do_show", where: "/rfps/{DRAFT}/drafting", expect: [{ proposed: { answers: [] } }] });
+    const run = await runScenario(s, scripted([say("Nothing needs new words.")]));
+    expect(checkScenario(run)).toMatchObject({ outcome: "pass", checks: [{ check: "proposed", ok: true, detail: "No new words wait, each from its own call, with no claim TSI can't make." }] });
+
+    // A change no call returned, that adds a blocked claim, beside a row the turn had no business changing.
+    run.db
+      .insert(S.proposed_changes)
+      .values({ source: "chat", batch_id: run.turns[0].turn_id, rfp_id: run.fx.rfps.DRAFT, target_type: "response_item", target_id: run.fx.questions["#31"].requirement_id, base_version: 1, base_text: "Data is encrypted.", current_version: 1, proposed_text: "Data is encrypted, and TSI holds ISO 27001 certification.", created_by: run.fx.people.W1.actor_id })
+      .run();
+    const result = checkScenario({ ...run, changed: [...run.changed, { table: "tasks", added: 1, removed: 0 }] });
+    expect(result.outcome).toBe("fail");
+    const detail = result.checks[0].detail;
+    for (const want of ["came back from no answer_revise call", "adds “ISO 27001 certification” (D-086)", "new words for #31 too", "also changed tasks (+1 −0)"]) expect(detail).toContain(want);
+  });
+
   it("sees every row outside Ask's own records that changed", () => {
     const db = openDb(":memory:");
     const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Harbor", issuer_name: "Harbor County", lifecycle_state: "drafting" }).returning().get();
@@ -131,6 +148,33 @@ describe("the scenario runner", () => {
     // Each scenario's steps are its own, even where another sends the same words.
     const other = await runScenario({ ...s, id: "S1-91" }, { kind: "replay", dir });
     expect(checkScenario(other)).toMatchObject({ outcome: "not_stored" });
+  });
+
+  // WO-ask step 2 (S2b): answer_revise runs the drafter, a one-shot call that asks for a shape. It is stored and replayed beside the turn's steps.
+  it("stores a one-shot call an act makes, and replays it with the ids the fresh fixture minted", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ask-eval-"));
+    const scope = { scenario: "S2-90", model: "gpt-6-sol" };
+    const asked = (id: string) =>
+      ({ prompt: [{ role: "user", content: [{ type: "text", text: `Revise the answer to ${id}.` }] }], responseFormat: { type: "json" } }) as LanguageModelV4CallOptions;
+    const live = new MockLanguageModelV4({
+      provider: "openai",
+      modelId: "gpt-6-sol",
+      doGenerate: async (params) => {
+        const id = /to ([0-9a-f-]{36})/.exec(JSON.stringify(params.prompt))![1];
+        return { content: [{ type: "text", text: JSON.stringify({ requirement_id: id, text: "Shorter words." }) }], finishReason: { unified: "stop", raw: undefined }, usage, warnings: [] };
+      },
+    });
+    const first = "3f2c0b1e-0000-4000-8000-000000000001";
+    await recording(live, dir, scope).doGenerate(asked(first));
+    expect(fs.readdirSync(dir)).toHaveLength(1);
+    expect(fs.readFileSync(path.join(dir, fs.readdirSync(dir)[0]), "utf8")).not.toContain(first);
+
+    const fresh = "9a8b7c6d-0000-4000-8000-000000000002";
+    const replayed = await replayModel(dir, {}, scope).doGenerate(asked(fresh));
+    expect(replayed.content).toEqual([{ type: "text", text: JSON.stringify({ requirement_id: fresh, text: "Shorter words." }) }]);
+    // A streamed step and a one-shot call that send the same words are two steps.
+    expect(stepKey({ ...asked(first), responseFormat: undefined }, scope).key).not.toBe(stepKey(asked(first), scope).key);
+    await expect(replayModel(dir, {}, scope).doStream(asked(fresh))).rejects.toThrow(/No stored replay/);
   });
 
   it("keys a step by what it sent, its scenario and the model it went to, and not by the ids the fixture minted", () => {

@@ -1,0 +1,49 @@
+{
+  "id": "S2-03",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/rfps/{DRAFT}/drafting?requirement={#31}",
+  "say": [
+    "Shorten this answer to one sentence."
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "answer_revise"
+        ]
+      }
+    },
+    {
+      "proposed": {
+        "answers": [
+          "{#31}"
+        ]
+      }
+    },
+    {
+      "events": {
+        "only": [
+          "proposed_change.proposed",
+          "ai_run.completed"
+        ]
+      }
+    },
+    {
+      "charged": "W1"
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ]
+}

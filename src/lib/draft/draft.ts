@@ -6,7 +6,7 @@ import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { contentRetrievalAndResponseDraftTask } from "@/lib/ai-gateway/tasks/content-retrieval-and-response-draft";
 import { bidContext, hasBidContext } from "./bid-context";
 import { summaryBasis, summaryKind, summarySnapshot, summaryTooSoon } from "./summary";
-import { propose } from "@/lib/changes/proposed";
+import { propose, type ChangeSource } from "@/lib/changes/proposed";
 import { noteRecord, revisionInput, type RevisionNote } from "./revise";
 import type { ConfidenceProfile } from "@/lib/ai-gateway/task-schemas";
 import { RFP_LIFECYCLE_STATE, type LineOfBusiness } from "@/lib/domain/enums";
@@ -53,7 +53,11 @@ export interface DraftInput {
    * D-115: write the next version of the latest one, changing what these notes ask. D-178: with
    * `propose`, the new words wait in proposed_changes for a person instead of becoming a version.
    */
-  revise?: { notes: RevisionNote[]; propose?: { batch_id: string; actor_id: string; reason: string } };
+  revise?: {
+    notes: RevisionNote[];
+    /** `vet` reads the new words before they are proposed; a reason it returns proposes nothing and comes back as the skip's reason. */
+    propose?: { batch_id: string; actor_id: string; reason: string; source?: ChangeSource; vet?: (words: string) => string | null };
+  };
 }
 
 export interface DraftResult {
@@ -327,9 +331,12 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
   const proposing = revising && input.revise?.propose;
   if (proposing) {
     if (response_text.trim() === revising.response_text.trim()) return { status: "skipped", reason: "The answer already reads that way.", ...empty, retrieval_snapshot_id: snapshot.retrieval_snapshot_id, ai_run_id: run.ai_run_id, stale_source_ids, ...usage };
+    const vetoed = proposing.vet?.(response_text);
+    if (vetoed) return { status: "skipped", reason: vetoed, ...empty, retrieval_snapshot_id: snapshot.retrieval_snapshot_id, ai_run_id: run.ai_run_id, stale_source_ids, ...usage };
     propose(db, {
       rfp_id: input.rfp_id,
-      source: "notes",
+      // The drafting notes' pass by default; Ask's revisions say they came from chat (WO-ask step 2).
+      source: proposing.source ?? "notes",
       actor_id: proposing.actor_id,
       batch_id: proposing.batch_id,
       proposals: [

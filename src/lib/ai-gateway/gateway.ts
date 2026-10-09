@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { sha256Hex } from "@/lib/text/hash";
-import { NoObjectGeneratedError, generateObject } from "ai";
+import { NoObjectGeneratedError, generateObject, type LanguageModel } from "ai";
 import type { Db } from "@/lib/domain/db";
-import type { ModelTier } from "@/lib/domain/enums";
+import type { AiProvider, ModelTier } from "@/lib/domain/enums";
 import { getDb } from "@/lib/domain/db";
 import { ai_runs } from "@/lib/domain/schema";
 import { SpendCeilingError, type AiRunResult, type AiTask, type GenerateOptions, type ProvenanceEnvelope } from "./contracts";
@@ -73,12 +73,17 @@ function reportedCannotComplete(object: unknown): boolean {
  * step meets the spend check first (`./checked-model`, D-182), validate (one retry on
  * schema failure), persist the `ai_runs` row and a `workflow_events` row, and return the
  * provenance envelope.
+ *
+ * `eval` is for Ask's eval runs alone (`lib/ask/eval/run.ts`), where an act calls the drafter: a
+ * stored replay answers in the provider's place, or a live run stores the call, exactly as the
+ * turn's own steps are. Either way the call meets the spend check and is recorded as any other.
  */
 export async function generate<TInput, TOutput>(
   task: AiTask<TInput, TOutput>,
   input: TInput,
   opts: GenerateOptions,
   db: Db = getDb(),
+  evalRun?: { standIn?: (m: { provider: AiProvider; model_id: string }) => Exclude<LanguageModel, string>; wrap?: (model: LanguageModel) => LanguageModel },
 ): Promise<AiRunResult<TOutput>> {
   const tiers = await getTiers(db);
   const tierConfig = tiers[task.tier];
@@ -92,7 +97,7 @@ export async function generate<TInput, TOutput>(
   const price = priceFor(await getPrices(db), modelId);
   // D-182: who the run is charged to, decided once so the check and the row agree.
   const charge = chargeOf(opts);
-  const model = checkedModel(
+  const checked = checkedModel(
     provider,
     modelId,
     {
@@ -108,7 +113,9 @@ export async function generate<TInput, TOutput>(
       ...charge,
     },
     db,
+    evalRun?.standIn?.({ provider, model_id: modelId }),
   );
+  const model = evalRun?.wrap ? evalRun.wrap(checked) : checked;
 
   let object: TOutput | undefined;
   let usage = { input: 0, output: 0, cache_read: 0, cache_write: 0 };

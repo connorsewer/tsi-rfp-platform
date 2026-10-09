@@ -4,6 +4,7 @@ import { openDb } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
 import { closedOkAllowed, defineAction, runAction } from "./define";
 import type { Principal } from "./principal";
+import { cardable } from "./cards";
 import { definitions } from "./registry";
 import { isActionRefusal } from "./refusal";
 
@@ -101,6 +102,35 @@ describe("closedOk", () => {
   });
 });
 
+// WO-ask step 2 (S2b): an act that proposes words is a show act that changes nothing until a person accepts.
+describe("proposes", () => {
+  const proposing = defineAction({ ...noteDef, name: "test_propose", class: "show", proposes: true, run: () => ({ left: { label: "3.3", why: "It's approved, so it stays as it is." } }) });
+
+  it("is only for a show act with no reverse, no lasting consequence and no preview", () => {
+    expect(proposing.proposes).toBe(true);
+    expect(() => defineAction({ ...noteDef, name: "test_do_propose", proposes: true })).toThrow(/can't set proposes/);
+    expect(() => defineAction({ ...noteDef, name: "test_rev_propose", class: "show", undo: "reversed", proposes: true })).toThrow(/can't set proposes/);
+    expect(() => defineAction({ ...noteDef, name: "test_last_propose", class: "show", lasting: "It stays.", proposes: true })).toThrow(/can't set proposes/);
+    expect(() => defineAction({ ...noteDef, name: "test_prev_propose", class: "show", preview: () => ({ says: "x", versions: {} }), proposes: true })).toThrow(/can't set proposes/);
+  });
+
+  it("never goes on a card", () => {
+    expect(cardable(proposing)).toBe(false);
+    expect(cardable({ class: "show" })).toBe(true);
+  });
+
+  it("hands the run the gateway it was given, so an eval run can replay the drafter", async () => {
+    const { db, rfp_id } = setup();
+    let seen: unknown = "unset";
+    const def = defineAction({ ...noteDef, name: "test_gateway", run: (_i, ctx) => ((seen = ctx.gateway), { ok: true, message: "ran" }) });
+    await runAction(def, as("writer"), { rfp_id, text: "x" }, { db });
+    expect(seen).toBeUndefined();
+    const gateway = {} as never;
+    await runAction(def, as("writer"), { rfp_id, text: "x" }, { db, gateway });
+    expect(seen).toBe(gateway);
+  });
+});
+
 // WO-ask step 2: Ask's door is open only while Ask may act (ASK_ACTS on top of ASK and CSP=enforce).
 describe("Ask's door", () => {
   afterEach(() => vi.unstubAllEnvs());
@@ -163,8 +193,8 @@ describe("describe", () => {
 
 // WO-ask step 2: every act Ask may put on a card has one, and a card for an act Undo can't reverse names what stays.
 describe("a card's words", () => {
-  it("are drawn for every do and show act, so any of them can go on a card", () => {
-    const missing = definitions().filter((d) => (d.class === "do" || d.class === "show") && !d.preview);
+  it("are drawn for every do and show act that can go on a card", () => {
+    const missing = definitions().filter((d) => cardable(d) && !d.preview);
     expect(missing.map((d) => d.name)).toEqual([]);
   });
 

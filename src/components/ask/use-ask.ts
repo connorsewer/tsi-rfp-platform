@@ -8,6 +8,9 @@ import type { Source } from "@/lib/ask/sources";
 import type { MySpend } from "@/lib/ask/spend";
 import type { TurnContext } from "@/lib/ask/turn";
 import type { Kept, TurnUndo } from "@/lib/ask/undo";
+import type { ChangeRow } from "@/lib/export/changes-view";
+import type { TouchedFact } from "@/lib/facts/fact-home";
+import type { TouchedEntry } from "@/lib/library/change-home";
 
 /**
  * WO-ask step 1 items 1 and 8. One conversation in the Ask tab: its turns as the server saved
@@ -77,6 +80,8 @@ export interface AskSnapshot {
   earlier: boolean;
   /** The act cards the loaded turns made, by id (WO-ask step 2). */
   cards: Record<string, CardView>;
+  /** The answer words each loaded turn proposed, as the review draws them, by turn (S2b). */
+  changes: Record<string, ChangeRow[]>;
   /** What text from outside TSI the conversation read, for its cards to say; null when it read none. */
   read_from: string | null;
   /** Where each loaded turn's changes stand for Undo this turn, by turn; a turn that changed nothing has none. */
@@ -88,6 +93,9 @@ export type Sent = { ok: true; status: TurnStatus } | { ok: false; message: stri
 
 /** How a press on a card went, in the app's words. */
 export type Pressed = { ok: boolean; message: string };
+
+/** How a decision on proposed words went, and what the accepted words touched in the library and the facts registry (Writer view W2). */
+export type Decided = { ok: boolean; message: string; touched?: TouchedEntry[]; facts?: TouchedFact[] };
 
 /** How Undo this turn went: what came back and what stays, newest first, in the app's words. */
 export type Undid = { ok: boolean; message: string; reversed: string[]; kept: Kept[] };
@@ -167,9 +175,9 @@ export function perFrame<T extends object>(
   };
 }
 
-const EMPTY: AskSnapshot = { conversation: null, turns: [], sources: {}, role: null, acts: false, spend: null, conversations: [], link: "idle", pause_usd: null, earlier: false, cards: {}, read_from: null, undo: {} };
+const EMPTY: AskSnapshot = { conversation: null, turns: [], sources: {}, role: null, acts: false, spend: null, conversations: [], link: "idle", pause_usd: null, earlier: false, cards: {}, changes: {}, read_from: null, undo: {} };
 
-type Cards = { cards?: Record<string, CardView>; read_from?: string | null; undo?: Record<string, TurnUndo> };
+type Cards = { cards?: Record<string, CardView>; changes?: Record<string, ChangeRow[]>; read_from?: string | null; undo?: Record<string, TurnUndo> };
 
 /** `kept` with what `fresh` brings over it; the same object when nothing in it changed. */
 function over<T>(kept: Record<string, T>, fresh: Record<string, T> | undefined): Record<string, T> {
@@ -178,12 +186,12 @@ function over<T>(kept: Record<string, T>, fresh: Record<string, T> | undefined):
 }
 
 /**
- * What a read brought about the turns' acts, over what is already shown: their cards and where
- * their changes stand for Undo. What the conversation read only grows. A read that changes neither
- * keeps the same objects, so the turns don't draw again on each poll.
+ * What a read brought about the turns' acts, over what is already shown: their cards, the words
+ * they proposed, and where their changes stand for Undo. What the conversation read only grows. A
+ * read that changes none of them keeps the same objects, so the turns don't draw again on each poll.
  */
-export function withActs(s: Pick<AskSnapshot, "cards" | "read_from" | "undo">, body: Cards): Pick<AskSnapshot, "cards" | "read_from" | "undo"> {
-  return { cards: over(s.cards, body.cards), read_from: body.read_from ?? s.read_from, undo: over(s.undo, body.undo) };
+export function withActs(s: Pick<AskSnapshot, "cards" | "changes" | "read_from" | "undo">, body: Cards): Pick<AskSnapshot, "cards" | "changes" | "read_from" | "undo"> {
+  return { cards: over(s.cards, body.cards), changes: over(s.changes, body.changes), read_from: body.read_from ?? s.read_from, undo: over(s.undo, body.undo) };
 }
 
 /**
@@ -402,6 +410,27 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
   );
 
   /**
+   * Accepts or rejects words a turn proposed (S2b), through the one press endpoint, which decides
+   * them as Draft › Changes does, against the version they were proposed on. The person's edit
+   * comes along as the text. The conversation is read again after, so the review shows the decision.
+   */
+  const decideChange = useCallback(
+    async (input: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string }): Promise<Decided> => {
+      const res = await fetch(`${ENDPOINT}/press`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ card_id: input.change_id, decision: input.decision, ...(input.edited_text !== undefined ? { edits: { text: input.edited_text } } : {}) }),
+      }).catch(() => null);
+      if (!res) return { ok: false, message: "Ask couldn't be reached. Check your connection and try again." };
+      const body = await readJson<{ ok?: boolean; message?: string; touched?: TouchedEntry[]; facts?: TouchedFact[] }>(res);
+      void load(idRef.current);
+      if (res.ok && body?.ok) return { ok: true, message: body.message ?? "Done.", ...(body.touched ? { touched: body.touched } : {}), ...(body.facts ? { facts: body.facts } : {}) };
+      return { ok: false, message: body?.message ?? "That didn't go through. Try again." };
+    },
+    [load],
+  );
+
+  /**
    * Undo this turn (WO-ask step 2): through its one endpoint, which takes the turn's changes back
    * newest first and says what came back and what stays. The conversation is read again after, so
    * the cards the turn left waiting show as dismissed.
@@ -418,5 +447,5 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
     [load],
   );
 
-  return { ...snap, send, stop, loadEarlier, press, undoTurn, reload: () => load(idRef.current) };
+  return { ...snap, send, stop, loadEarlier, press, decideChange, undoTurn, reload: () => load(idRef.current) };
 }

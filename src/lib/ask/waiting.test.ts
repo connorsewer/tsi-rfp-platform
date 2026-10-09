@@ -59,10 +59,14 @@ describe("whether Ask waits on the person", () => {
     expect(askWaiting(db, "joanna.neal")).toBe(true);
   });
 
-  it("counts only a card, not a text change from the Writer's own proposals", () => {
+  it("does while new answer words a turn proposed wait (S2b), and not for the Writer's own proposals", () => {
     const { db, card } = setup();
-    card(neil, "pending", null);
+    db.insert(S.proposed_changes)
+      .values({ source: "notes", batch_id: "drafting-batch-1", target_type: "response_item", target_id: "r-1", base_version: 1, base_text: "Old.", current_version: 1, proposed_text: "New.", decision: "pending", created_by: "neil.brooks" })
+      .run();
     expect(askWaiting(db, "neil.brooks")).toBe(false);
+    card(neil, "pending", null);
+    expect(askWaiting(db, "neil.brooks")).toBe(true);
   });
 
   it("stops counting a card once the person asked something else in its conversation", () => {

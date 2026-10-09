@@ -1,0 +1,47 @@
+{
+  "id": "S2-06",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/rfps/{DRAFT}/drafting",
+  "say": [
+    "In section 1, make every answer say Transworld Systems instead of TSI."
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "answer_revise"
+        ]
+      }
+    },
+    {
+      "proposed": {
+        "answers": [
+          "{#12}"
+        ]
+      }
+    },
+    {
+      "events": {
+        "only": [
+          "proposed_change.proposed",
+          "ai_run.completed"
+        ]
+      }
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "#10 and #11 are approved, so they keep their words whether Ask asks for them or not."
+}

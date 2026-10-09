@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { chargeOf, chargeTo } from "@/lib/domain/charge";
 import { askActsOn } from "@/lib/ask/flag";
+import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { getDb, type Db } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
 import { isClosed } from "@/lib/rfp/lifecycle";
@@ -28,7 +29,16 @@ export type Who = "writer" | "super_admin";
 export interface ActionContext {
   db: Db;
   principal: Principal;
+  /** The gateway a proposing act's model calls go through: the app's, unless an eval run stores or replays them. */
+  gateway?: AiGateway;
 }
+
+/**
+ * What a proposing act returns (WO-ask step 2, S2b): the change it proposed, waiting for a person in
+ * the one review, or what it left alone and why, in the app's words. `label` names the answer as
+ * the page does ("3.2").
+ */
+export type ProposeResult = { proposed: { change_id: string; label: string } } | { left: { label: string; why: string } };
 
 /**
  * What an act's card shows before anyone presses it (WO-ask step 0b, H2), and what it read to
@@ -80,6 +90,14 @@ export interface ActionDef<S extends z.ZodType = z.ZodType, R = unknown> {
   readonly lasting?: string;
   /** The input fields a person may change on the card before pressing; every other field is fixed. */
   readonly editable?: readonly (keyof z.output<S> & string)[];
+  /**
+   * WO-ask step 2 (S2b): a show act whose run changes nothing but proposes words, a proposed change
+   * a person reads, can edit, and accepts or rejects in the one review (D-178). Ask calls it as it
+   * calls a read, through the same door as every act; it never goes on a card, because the proposal
+   * is already the thing a person decides. Only a show act with no reverse, no lasting consequence
+   * and no preview may say so (`defineAction`), and its run returns a `ProposeResult`.
+   */
+  readonly proposes?: true;
   run(input: z.output<S>, ctx: ActionContext): R | Promise<R>;
 }
 
@@ -89,6 +107,8 @@ export const closedOkAllowed = (name: string) => name === "rfp_reopen" || name.s
 export function defineAction<S extends z.ZodType, R>(def: ActionDef<S, R>): ActionDef<S, R> {
   if (!/^[a-z][a-z0-9_]*$/.test(def.name)) throw new Error(`An action's name is lower case, digits and underscores: "${def.name}".`);
   if (def.closedOk && !closedOkAllowed(def.name)) throw new Error(`${def.name} can't set closedOk: only reopen, debrief and outcome work on a closed RFP (D-181).`);
+  if (def.proposes && (def.class !== "show" || def.undo !== "none" || def.lasting || def.preview))
+    throw new Error(`${def.name} can't set proposes: only a show act with no reverse, no lasting consequence and no preview proposes words.`);
   return Object.freeze(def);
 }
 
@@ -154,13 +174,13 @@ export async function runAction<S extends z.ZodType, R>(
   def: ActionDef<S, R>,
   principal: Principal,
   raw: unknown,
-  opts: { db?: Db; ran?: (input: z.output<S>) => void; idempotency_key?: string } = {},
+  opts: { db?: Db; ran?: (input: z.output<S>) => void; idempotency_key?: string; gateway?: AiGateway } = {},
 ): Promise<R | ActionRefusal> {
   const db = opts.db ?? getDb();
   const go = async (): Promise<R | ActionRefusal> => {
     const checked = checkAction(def, principal, raw, db);
     if (!checked.ok) return checked;
-    const result = await chargeTo(chargeOf(principal), () => def.run(checked.input, { db, principal }));
+    const result = await chargeTo(chargeOf(principal), () => def.run(checked.input, { db, principal, ...(opts.gateway ? { gateway: opts.gateway } : {}) }));
     opts.ran?.(checked.input);
     return result;
   };

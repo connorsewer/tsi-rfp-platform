@@ -48,10 +48,14 @@ export function verb(p: ToolPart, done: boolean): string {
     case "ask_clarify":
       return done ? "Asked you" : "Asking you";
     default: {
-      // Every other tool is an act (WO-ask step 2): it ran, it put a change on a card, or it was refused.
-      if (!done) return "Making a change";
+      // Every other tool is an act (WO-ask step 2): it ran, it put a change on a card, it proposed words (S2b), or it was refused.
       const o = p.output ?? {};
+      const proposes = toolName(p) === "answer_revise";
+      if (!done) return proposes ? "Drafting new words" : "Making a change";
       if (o.ok && o.card) return "Put a change on a card for you";
+      if (o.ok && o.proposed) return `Proposed new words for ${(o.proposed as { label?: string }).label ?? "an answer"}`;
+      if (o.ok && o.left) return `Left ${(o.left as { label?: string }).label ?? "an answer"} as it is`;
+      if (proposes) return "Tried to draft new words";
       if (o.ok && typeof o.did === "string") return typeof o.said === "string" && o.said.trim() ? o.said.trim().replace(/\.$/, "") : `Ran ${quoted(o.did)}`;
       return "Tried to make a change";
     }
@@ -87,12 +91,14 @@ function tally(tools: ToolPart[]): string {
   const searched = count(["app_search", "library_search"]);
   const acts = tools.filter((t) => isAct(t) && t.output?.ok);
   const cards = acts.filter((t) => t.output?.card).length;
-  const ran = acts.length - cards;
+  const proposed = acts.filter((t) => t.output?.proposed).length;
+  const ran = acts.filter((t) => typeof t.output?.did === "string").length;
   return [
     read ? `read ${read === 1 ? "1 page" : `${read} pages`}` : null,
     files ? `${read ? "" : "read "}${files === 1 ? "1 file" : `${files} files`}` : null,
     searched ? `searched ${times(searched)}` : null,
     ran ? `made ${ran === 1 ? "1 change" : `${ran} changes`}` : null,
+    proposed ? `proposed ${proposed === 1 ? "1 change" : `${proposed} changes`}` : null,
     cards ? `${cards === 1 ? "1 card" : `${cards} cards`} for you` : null,
   ]
     .filter(Boolean)

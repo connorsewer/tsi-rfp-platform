@@ -38,6 +38,8 @@ export function paragraphs(parts: Part[]): string[] {
     } else if (isTool(p)) {
       const card = cardSays(p as ToolPart);
       if (card) out.push(`A card for you: ${card.replace(/\.?$/, ".")}`);
+      const proposed = proposedFor(p as ToolPart);
+      if (proposed) out.push(`New words for ${proposed} wait for you to read.`);
     }
   }
   return out;
@@ -49,6 +51,12 @@ export function cardSays(p: ToolPart): string | null {
   if (!p.output?.ok || !card) return null;
   const says = typeof card.says === "string" ? card.says : (card.says as { text?: unknown } | null)?.text;
   return typeof says === "string" && says.trim() ? says.trim() : null;
+}
+
+/** The answer an act proposed new words for (S2b), as the page names it; null for any other tool. */
+export function proposedFor(p: ToolPart): string | null {
+  const proposed = (p.output as { ok?: boolean; proposed?: { label?: unknown } } | undefined)?.proposed;
+  return p.output?.ok && typeof proposed?.label === "string" ? proposed.label : null;
 }
 
 /** "Monday at 12:00 AM CT". */
@@ -113,7 +121,8 @@ export function heard(turn: ShownTurn, spend: MySpend | null, zone: string): str
   // Done: a clarifying question or a card waits for the person; anything else is a finished answer.
   const asked = turn.parts.some((p) => isTool(p) && toolName(p as ToolPart) === "ask_clarify" && (p as ToolPart).output?.ok);
   const carded = turn.parts.some((p) => isTool(p) && cardSays(p as ToolPart));
-  return [...said, asked ? "Ask is waiting for your answer." : carded ? "Nothing changes until you press the card." : "Done."];
+  const proposed = turn.parts.some((p) => isTool(p) && proposedFor(p as ToolPart));
+  return [...said, asked ? "Ask is waiting for your answer." : carded ? "Nothing changes until you press the card." : proposed ? "Nothing changes until you accept the new words." : "Done."];
 }
 
 /**

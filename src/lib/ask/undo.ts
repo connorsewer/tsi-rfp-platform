@@ -1,5 +1,6 @@
-import { and, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { leaveTurnCards } from "@/lib/actions/cards";
+import { appendEvent } from "@/lib/actions/events";
 import type { ActionDef } from "@/lib/actions/define";
 import type { Principal } from "@/lib/actions/principal";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
@@ -10,7 +11,7 @@ import { chargeOf, chargeTo } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventType } from "@/lib/domain/enums";
 import type { WorkflowEventRow } from "@/lib/domain/events";
-import { ask_turns, proposed_changes, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { ask_turns, proposed_changes, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { txDb } from "@/lib/domain/tx";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { sectionName } from "@/lib/write/section-name";
@@ -27,7 +28,8 @@ import { reverseSectionEvent } from "@/lib/write/sections";
  *
  * Acts the person pressed on the turn's cards that can't be undone stay, and Undo lists them; they
  * never stop it. A card the turn left waiting is dismissed, so nothing from an undone turn can be
- * pressed later.
+ * pressed later. New words the turn proposed for an answer (S2b) that still wait are withdrawn, as a
+ * rejection; words someone accepted are the answer's version now, and stay with the others.
  *
  * The reverses are Undo's own, never a run through an act's door (`runAction`): they need Ask on and
  * a person who can write, not Ask's acts (`askActsOn`), so a person can still take back what Ask did
@@ -59,6 +61,8 @@ export interface UndoReport {
   reversed: string[];
   kept: Kept[];
   dismissed: number;
+  /** Proposed words the turn left waiting, withdrawn. */
+  withdrawn: number;
   undo: TurnUndo;
   refresh: string[];
 }
@@ -151,12 +155,67 @@ export function undoViews(db: Db, principal: Pick<Principal, "actor_id">, turn_i
     // A change is undone once every event in it is.
     changes.set(changeOf(e), (changes.get(changeOf(e)) ?? true) && reversed.has(e.event_id));
   }
-  return Object.fromEntries(
+  const views = new Map<string, TurnUndo>(
     [...byTurn].map(([turn, changes]) => {
       const undone = [...changes.values()].filter(Boolean).length;
       return [turn, { open: changes.size - undone, undone }];
     }),
   );
+  // Proposed words still waiting count as a change Undo takes back; ones it withdrew, as undone.
+  for (const p of turnProposals(db, principal.actor_id, turn_ids)) {
+    const v = views.get(p.batch_id) ?? { open: 0, undone: 0 };
+    if (p.decision === "pending") v.open++;
+    else if (p.decision === "rejected" && p.note === WITHDRAWN) v.undone++;
+    else continue;
+    views.set(p.batch_id, v);
+  }
+  return Object.fromEntries(views);
+}
+
+/** The note a proposal Undo withdrew keeps, so the turn reads as undone. */
+const WITHDRAWN = "Withdrawn when its turn was undone.";
+
+/** The answer words these turns proposed for this person (S2b): text changes, batched by turn. */
+function turnProposals(db: Db, actor_id: string, turn_ids: readonly string[]) {
+  return db
+    .select()
+    .from(proposed_changes)
+    .where(and(inArray(proposed_changes.batch_id, [...turn_ids]), isNull(proposed_changes.action), eq(proposed_changes.created_by, actor_id)))
+    .all();
+}
+
+/** "3.2": an answer's question, as the page names it. */
+const answerName = (db: Db, requirement_id: string) => db.select({ l: requirements.source_label }).from(requirements).where(eq(requirements.requirement_id, requirement_id)).get()?.l ?? "an answer";
+
+/**
+ * Withdraws the answer words a turn proposed that still wait, each as a rejection with its own event
+ * naming the turn undone, and lists the ones someone accepted as staying. Returns how many it withdrew.
+ */
+function withdrawProposals(db: Db, by: Principal, actor_id: string, turn_id: string, kept: Kept[]): number {
+  let withdrawn = 0;
+  for (const p of turnProposals(db, actor_id, [turn_id])) {
+    const what = `New words for ${answerName(db, p.target_id)}`;
+    if (p.decision === "accepted") kept.push({ what, why: `They were accepted${p.result_version ? ` as version ${p.result_version}` : ""}, so they stay; the earlier words are in the answer's history.` });
+    if (p.decision !== "pending") continue;
+    const decided = db
+      .update(proposed_changes)
+      .set({ decision: "rejected", decided_by: actor_id, decided_at: new Date().toISOString(), note: WITHDRAWN })
+      .where(and(eq(proposed_changes.proposed_change_id, p.proposed_change_id), eq(proposed_changes.decision, "pending")))
+      .run().changes;
+    if (!decided) continue;
+    appendEvent(db, by, {
+      rfp_id: p.rfp_id,
+      event_type: "proposed_change.rejected",
+      previous_state: "pending",
+      new_state: "rejected",
+      reason: WITHDRAWN,
+      related_object_type: p.target_type,
+      related_object_id: p.target_id,
+      metadata: { source: p.source, batch_id: p.batch_id, base_version: p.base_version, undoes_turn: turn_id },
+    });
+    withdrawn++;
+  }
+  return withdrawn;
 }
 
 let byName: Map<string, ActionDef> | null = null;
@@ -229,13 +288,19 @@ export function undoTurn(db: Db, principal: Principal, turn_id: string): Undone 
       }
 
       const dismissed = leaveTurnCards(t, by, turn_id);
-      const report: UndoReport = { reversed, kept, dismissed, undo: undoViews(t, principal, [turn_id])[turn_id] ?? { open: 0, undone: 0 }, refresh: [...refresh] };
-      const did = [reversed.length ? `Undid ${count(reversed.length, "change")}.` : null, dismissed ? `Dismissed ${count(dismissed, "card")} it left for you.` : null];
+      const withdrawn = withdrawProposals(t, by, principal.actor_id, turn_id, kept);
+      if (withdrawn) for (const p of turnProposals(t, principal.actor_id, [turn_id])) if (p.rfp_id) refresh.add(`/rfps/${p.rfp_id}`);
+      const report: UndoReport = { reversed, kept, dismissed, withdrawn, undo: undoViews(t, principal, [turn_id])[turn_id] ?? { open: 0, undone: 0 }, refresh: [...refresh] };
+      const did = [
+        reversed.length ? `Undid ${count(reversed.length, "change")}.` : null,
+        withdrawn ? `Withdrew the new words it proposed for ${count(withdrawn, "answer")}.` : null,
+        dismissed ? `Dismissed ${count(dismissed, "card")} it left for you.` : null,
+      ];
       if (stop) {
         const message = [...did, stop.why, older > 0 ? `Undo stopped there, so ${count(older, "older change")} ${older === 1 ? "stays" : "stay"} too.` : "Undo stopped there.", "Look at it on the page; pressing Undo again won't change it."];
         return { ...refuse("moved_on", message.filter(Boolean).join(" ")), ...report };
       }
-      if (!reversed.length && !dismissed) return { ...refuse("moved_on", kept.length ? "Nothing from this turn can be undone." : "Nothing from this turn is left to undo."), ...report };
+      if (!reversed.length && !dismissed && !withdrawn) return { ...refuse("moved_on", kept.length ? "Nothing from this turn can be undone." : "Nothing from this turn is left to undo."), ...report };
       return { ok: true, message: [...did, kept.length ? `${count(kept.length, "change")} ${kept.length === 1 ? "stays" : "stay"}.` : null].filter(Boolean).join(" "), ...report };
     }),
   );

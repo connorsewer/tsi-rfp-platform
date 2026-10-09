@@ -93,9 +93,18 @@ describe("the panel", () => {
     expect(verb(act({ ok: false, code: "not_allowed", error: "No." }), true)).toBe("Tried to make a change");
   });
 
+  // S2b: an act that proposes words is named by what it proposed, or by the answer it left alone.
+  it("says what an act that proposes words did", () => {
+    const revise = (output?: Record<string, unknown>) => tool("answer_revise", output ? "output-available" : "input-available", { requirement_id: "q1", note: "Shorter." }, output) as unknown as ToolPart;
+    expect(verb(revise(), false)).toBe("Drafting new words");
+    expect(verb(revise({ ok: true, proposed: { change_id: "pc-1", label: "3.3" } }), true)).toBe("Proposed new words for 3.3");
+    expect(verb(revise({ ok: true, left: { label: "3.3", why: "It's approved, so it stays as it is." } }), true)).toBe("Left 3.3 as it is");
+    expect(verb(revise({ ok: false, code: "over_allowance", error: "No." }), true)).toBe("Tried to draft new words");
+  });
+
   it("keeps the same cards and undo state when a read changes none, so the turns don't draw again on each poll", () => {
     const card = { id: "c1", title: "Add a task", says: "Add it", undo: "none" as const, lasting: "It stays.", source: null, decision: "pending" as const, held: null };
-    const shown = { cards: { c1: card }, read_from: null, undo: { t1: { open: 1, undone: 0 } } };
+    const shown = { cards: { c1: card }, changes: {}, read_from: null, undo: { t1: { open: 1, undone: 0 } } };
     expect(withActs(shown, { cards: { c1: { ...card } }, undo: { t1: { open: 1, undone: 0 } } })).toEqual(shown);
     expect(withActs(shown, { cards: { c1: { ...card } } }).cards).toBe(shown.cards);
     expect(withActs(shown, {}).cards).toBe(shown.cards);

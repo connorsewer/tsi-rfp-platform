@@ -44,9 +44,10 @@ const sealOf = (c: Sealed) => sha256Hex(canonical([c.proposed_change_id, c.actio
  * Whether an act can go on a card: a show act or a do act. A do act Undo this turn couldn't reverse
  * always goes on one (D-181's press rule); one it could reverse runs, unless a marked conversation
  * puts acts on cards (`ASK_ACTS_MARKED=cards`, `lib/ask/acts.ts`). A confirm act waits for step 3's
- * always-human form, and the line has no card.
+ * always-human form, and the line has no card. An act that proposes words never goes on one: the
+ * proposal is itself what the person decides (`proposes`).
  */
-export const cardable = (def: Pick<ActionDef, "class">) => def.class === "show" || def.class === "do";
+export const cardable = (def: Pick<ActionDef, "class" | "proposes">) => !def.proposes && (def.class === "show" || def.class === "do");
 
 const sameVersions = (a: Record<string, number | string> | null, b: Record<string, number | string>) => canonical(a ?? {}) === canonical(b);
 

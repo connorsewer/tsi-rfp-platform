@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { APICallError, InvalidToolInputError, NoSuchToolError, RetryError, ToolLoopAgent, convertToModelMessages, createUIMessageStream, hasToolCall, stepCountIs, type LanguageModel, type StepResult, type StopCondition, type ToolSet, type UIMessage, type UIMessageChunk } from "ai";
 import type { Principal } from "@/lib/actions/principal";
+import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import { checkedModel } from "@/lib/ai-gateway/checked-model";
 import { SpendCeilingError } from "@/lib/ai-gateway/contracts";
@@ -20,6 +21,7 @@ import { manual } from "./manual";
 import { METER_PART, type Meter } from "./meter";
 import { beat, endTurn, historyFor, saveStep, startTurn, type Busy, type Ended, type Part } from "./store";
 import { mayAct } from "./acts";
+import { actSpend } from "./spend";
 import { CLARIFY, askTools } from "./tools";
 import type { View } from "./view";
 
@@ -33,6 +35,8 @@ import type { View } from "./view";
  *   they returned, and the ids its text cites that a tool returned. A turn that was stopped or
  *   interrupted elsewhere takes no more steps.
  * - The turn pauses at the meter ($0.50) or the step limit, and ends at one clarifying question.
+ *   The meter counts what the turn's acts spent on model calls of their own (the drafter a
+ *   proposal runs, S2b) as well as its steps, so a turn of proposals pauses where any turn does.
  * - The history is built from the saved turns, never from what a browser sends.
  */
 
@@ -67,6 +71,8 @@ export interface TurnOptions {
   wrap?: (model: LanguageModel) => LanguageModel;
   now?: () => Date;
   views?: readonly View[];
+  /** Where a proposing act's model calls go (the drafter): the app's gateway, unless an eval run stores or replays them. */
+  gateway?: AiGateway;
 }
 
 export interface Outcome {
@@ -162,11 +168,11 @@ const costOf = (step: Pick<StepResult<ToolSet>, "usage">, price: PriceEntry | nu
     write: step.usage.inputTokenDetails?.cacheWriteTokens ?? 0,
   }) ?? 0;
 
-/** The meter: the turn stops taking steps once what it has spent reaches the pause. */
+/** The meter: the turn stops taking steps once what it has spent, its steps and its acts' own model calls, reaches the pause. */
 const meterAt =
-  (usd: number, price: PriceEntry | null): StopCondition<ToolSet> =>
+  (usd: number, price: PriceEntry | null, acts: () => number): StopCondition<ToolSet> =>
   ({ steps }) =>
-    steps.reduce((sum, s) => sum + costOf(s, price), 0) >= usd;
+    steps.reduce((sum, s) => sum + costOf(s, price), 0) + acts() >= usd;
 
 /**
  * Starts a turn for `principal` and returns its stream for the panel and a promise of how it
@@ -215,12 +221,13 @@ export async function startAskTurn(db: Db, who: Principal, req: TurnRequest, opt
   );
   const instructions = cachedCall(provider, ASK_TASK.id, manual(db, principal, { now: now(), views: opts.views, acts: mayAct(principal) }));
   const pause = policy.ask.turn_pause_usd.value;
+  const acted = () => actSpend(db, turn_id, ASK_TASK.id);
   const agent = new ToolLoopAgent({
     model,
     instructions: instructions.instructions,
     providerOptions: "providerOptions" in instructions ? instructions.providerOptions : undefined,
-    tools: askTools({ db, principal, turn_id, conversation_id: req.conversation_id, now, views: opts.views }),
-    stopWhen: [stepCountIs(MAX_STEPS), hasToolCall(CLARIFY), meterAt(pause, price)],
+    tools: askTools({ db, principal, turn_id, conversation_id: req.conversation_id, now, views: opts.views, gateway: opts.gateway }),
+    stopWhen: [stepCountIs(MAX_STEPS), hasToolCall(CLARIFY), meterAt(pause, price, acted)],
     maxOutputTokens: OUTPUT_TOKENS,
     maxRetries: 1,
   });
@@ -231,6 +238,7 @@ export async function startAskTurn(db: Db, who: Principal, req: TurnRequest, opt
   beating.unref?.();
 
   let steps = 0;
+  let stepped = 0;
   let spent = 0;
   let last: StepResult<ToolSet> | null = null;
   // The live meter: the turn's cost so far after each step, on the stream only (meter.ts).
@@ -239,7 +247,8 @@ export async function startAskTurn(db: Db, who: Principal, req: TurnRequest, opt
     steps = step.stepNumber + 1;
     last = step;
     const cost = costOf(step, price);
-    spent += cost;
+    stepped += cost;
+    spent = stepped + acted();
     // D-182: charged to the person, with no words: the tools it called and how the step ended.
     db.insert(ai_runs)
       .values({

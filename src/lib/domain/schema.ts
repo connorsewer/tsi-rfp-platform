@@ -1043,6 +1043,8 @@ export interface ProposalProvenance {
   sources: Array<{ source_object_type: "content_item" | "sme_question"; source_object_id: string; locator_value: string; checksum: string | null }>;
   claims: Array<{ claim_text: string; source_ids: string[]; support_class: string }>;
   unsupported_inferences: string[];
+  /** WO-ask step 2: proposed in an Ask conversation that had read text from outside TSI, so the review says so. */
+  marked?: true;
 }
 
 /**

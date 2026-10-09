@@ -5,6 +5,7 @@ import { cardViews, type CardView } from "@/lib/actions/cards";
 import type { Principal } from "@/lib/actions/principal";
 import { refuse } from "@/lib/actions/refusal";
 import { mayAct } from "@/lib/ask/acts";
+import { turnChanges } from "@/lib/ask/changes";
 import { askOn } from "@/lib/ask/flag";
 import { withKeepalive } from "@/lib/ask/keepalive";
 import { citedIds, sourcesFor } from "@/lib/ask/sources";
@@ -14,6 +15,7 @@ import { startAskTurn, stopTurn } from "@/lib/ask/turn";
 import { undoViews, type TurnUndo } from "@/lib/ask/undo";
 import { readWords } from "@/lib/ask/untrusted";
 import { getDb, type Db } from "@/lib/domain/db";
+import type { ChangeRow } from "@/lib/export/changes-view";
 import { currentMe } from "@/lib/shell/me";
 import { clipAtWord } from "@/lib/text/clip";
 
@@ -27,8 +29,8 @@ export const dynamic = "force-dynamic";
  *   loads the history. The answer streams back, with a comment every 30 seconds so Railway's proxy
  *   keeps an idle stream open. The response names the conversation and the turn.
  * - GET reads the person's conversations and their AI spend this week; or one conversation with its
- *   turns, parts, what each turn spent, what its citations stand for now, the cards its turns made
- *   and what Undo this turn can still take back (step 2), all of them or (H7) the last `limit` before
+ *   turns, parts, what each turn spent, what its citations stand for now, the cards its turns made,
+ *   the answer words they proposed, and what Undo this turn can still take back (step 2), all of them or (H7) the last `limit` before
  *   the turn `before`; or one turn by its id (`turn`), which is how the panel comes back to a running
  *   turn after a reload or a dropped stream, from what was saved at each step.
  * - DELETE stops a running turn (Esc).
@@ -61,14 +63,19 @@ async function asker(): Promise<Principal | null> {
 }
 
 /**
- * What these turns did (WO-ask step 2): the act cards they made, where each turn's changes stand for
- * Undo this turn, and, when the conversation read text from outside TSI, what it read: a marked
- * conversation's cards say so (R-05).
+ * What these turns did (WO-ask step 2): the act cards they made, the answer words they proposed
+ * (S2b), where each turn's changes stand for Undo this turn, and, when the conversation read text
+ * from outside TSI, what it read: a marked conversation's cards say so (R-05).
  */
-function actsOf(db: Db, principal: Principal, conversation_id: string, turn_ids: string[]): { cards: Record<string, CardView>; read_from: string | null; undo: Record<string, TurnUndo> } {
+function actsOf(
+  db: Db,
+  principal: Principal,
+  conversation_id: string,
+  turn_ids: string[],
+): { cards: Record<string, CardView>; changes: Record<string, ChangeRow[]>; read_from: string | null; undo: Record<string, TurnUndo> } {
   const cards = cardViews(db, principal, turn_ids);
   const read_from = Object.keys(cards).length && isMarked(db, conversation_id) ? readWords(readFromOutside(db, principal, conversation_id)) || null : null;
-  return { cards, read_from, undo: undoViews(db, principal, turn_ids) };
+  return { cards, changes: turnChanges(db, turn_ids), read_from, undo: undoViews(db, principal, turn_ids) };
 }
 
 const off = () => NextResponse.json(refuse("not_allowed", "Ask isn't on here."), { status: 404 });
