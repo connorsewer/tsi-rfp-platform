@@ -367,7 +367,7 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
   );
 
   const send = useCallback(
-    async (message: string, context: TurnContext, replaces_turn_id?: string | null): Promise<Sent> => {
+    async (message: string, context: TurnContext, replaces_turn_id?: string | null, mentions?: Array<{ person_id: string }>): Promise<Sent> => {
       const conversation_id = id && id !== "new" && !missing.current ? id : undefined;
       const pending: ShownTurn = {
         turn_id: "pending",
@@ -395,7 +395,7 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
       const res = await fetch(ENDPOINT, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ conversation_id, message, context, replaces_turn_id: replaces_turn_id ?? null }),
+        body: JSON.stringify({ conversation_id, message, context, replaces_turn_id: replaces_turn_id ?? null, ...(mentions?.length ? { mentions } : {}) }),
       }).catch(() => null);
       if (!res) {
         drop();
