@@ -1,0 +1,78 @@
+{
+ "key": "9d5d541fe57cd9f33eae32354f3ffe10",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0718a2ca76b8bce7006ac9292ff00887d2af1ef63ae5f413db",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0718a2ca76b8bce7006ac9292ff00887d2af1ef63ae5f413db",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0718a2ca76b8bce7006ac9292ff00887d2af1ef63ae5f413db",
+   "delta": "A super admin can reopen an RFP closed by hand on **The RFP** page. The proposed correction to question 12’s answer, “recieve” to “receive,” was not made. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0718a2ca76b8bce7006ac9292ff00887d2af1ef63ae5f413db",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0718a2ca76b8bce7006ac9292ff00887d2af1ef63ae5f413db",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9724,
+     "noCache": 3,
+     "cacheRead": 9613,
+     "cacheWrite": 108
+    },
+    "outputTokens": {
+     "total": 75,
+     "text": 75,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9724,
+     "input_tokens_details": {
+      "cache_write_tokens": 108,
+      "cached_tokens": 9613
+     },
+     "output_tokens": 75,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9799
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0718a2ca76b8bce7006ac9292e113087d28558598198d92a39",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
