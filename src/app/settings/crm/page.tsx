@@ -10,6 +10,8 @@ import { signInOn } from "@/lib/shell/actor";
 import { me, operatorWhoCan, seesOperatorEdits } from "@/lib/shell/me";
 import { operatorEmails } from "@/lib/shell/operator";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
+import { seesWriterEdits } from "@/lib/shell/who-can";
+import { WhoCan } from "@/components/shell/who-can";
 import { FormError } from "@/components/tsi/form-error";
 
 export const metadata = { title: "CRM · Settings · TSI RFX" };
@@ -37,6 +39,8 @@ export default async function CrmSettingsPage() {
   // G-08: once OPERATOR_EMAILS names the operator, write-back is theirs.
   const admin = operatorEmails() === null ? !signInOn() || (await me()).role === "super_admin" : await seesOperatorEdits();
   const whoWrites = operatorWhoCan();
+  // Design C1: a viewer reads what an import does; running one is a writer's.
+  const canImport = await seesWriterEdits();
   const writeState = sw.env_off ? "Writing to the CRM is off on this server" : !writing ? "Writing to the CRM hasn't started" : sw.off ? "Writing to the CRM is off" : "Writing to the CRM is on";
 
   return (
@@ -57,7 +61,7 @@ export default async function CrmSettingsPage() {
             }
           >
             <div className="grid max-w-2xl gap-3">
-              <CrmSyncForm started={started} />
+              {canImport ? <CrmSyncForm started={started} /> : <WhoCan action="app/settings/crm/actions.ts runCrmSync" act="sync with the CRM" />}
               {auto && (
                 auto.ok ? (
                   <p className="text-meta text-pretty text-muted-foreground">
@@ -95,7 +99,7 @@ export default async function CrmSettingsPage() {
         <SettingsGroup id="import" title="Import from the CRM" description="Export the RFP module from the CRM as Excel and choose it here. You see what it would do before anything is written.">
           {/* Audit U3-39: the form, then what it does, in the group's one content column like every other group. */}
           <div className="grid max-w-2xl gap-5">
-            <CrmImportForm />
+            {canImport ? <CrmImportForm /> : <WhoCan action="app/settings/crm/actions.ts runCrmImport" act="import from the CRM" />}
             <dl className="grid content-start gap-x-4 text-table grid-cols-[auto_minmax(0,1fr)]">
               {WHAT_IT_DOES.map(([what, happens]) => (
                 <div key={what} className="contents">

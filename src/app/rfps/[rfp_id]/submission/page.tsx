@@ -23,6 +23,7 @@ import { confirmChecks, setMethodAction } from "../package/actions";
 import { StageChecks } from "@/components/package/stage-checks";
 import { confirmInstructionAction, suggestPlacementsAction, submitAuthorization, submitNoArtifacts, submitReceipt } from "./actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
+import { WhoCan } from "@/components/shell/who-can";
 
 export const metadata = { title: "Checklist · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -62,6 +63,8 @@ function Later({ open, summary, children }: { open: boolean; summary: string; ch
 export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id]/submission">) {
   await showViewerTimes();
   const signed = await signedIn();
+  // Design C1: a viewer reads the checklist and the record; confirming, authorizing and receipts are a writer's.
+  const canWrite = signed.role !== "viewer";
   const { rfp_id } = await params;
   const db = getDb();
   const page = submissionPage(db, rfp_id);
@@ -115,12 +118,12 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
         </dl>
       </RailBlock>
       <div className="flex flex-col items-start gap-2 border-t border-border pt-5">
-        {next && (
+        {next && canWrite && (
           <Link href={next.href} className={buttonVariants({ variant: "default" })}>
             {next.label}
           </Link>
         )}
-        {next?.href === "#s-ready" && (
+        {canWrite && next?.href === "#s-ready" && (
           <a href="#s-authorize" className={buttonVariants({ variant: "secondary" })}>
             Authorize the submission
           </a>
@@ -180,8 +183,8 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
                         <TextLink href={`/rfps/${rfp_id}/requirements?filter=gates`}>Decide them on Triage › Requirements</TextLink>
                       </span>
                     )}
-                    {item.key === "required_artifacts" && item.unchecked && <NoArtifactsForm rfpId={rfp_id} actorName={me} submit={submitNoArtifacts} />}
-                    {item.key === "submit_checks" && submitCard && !authorization && (
+                    {canWrite && item.key === "required_artifacts" && item.unchecked && <NoArtifactsForm rfpId={rfp_id} actorName={me} submit={submitNoArtifacts} />}
+                    {canWrite && item.key === "submit_checks" && submitCard && !authorization && (
                       <span className="mt-2 block">
                         <StageChecks rfpId={rfp_id} {...submitCard} confirm={confirmChecks} setMethod={setMethodAction} />
                       </span>
@@ -211,7 +214,9 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
               ]}
             />
           )}
-          {authorization ? (
+          {!canWrite ? (
+            !authorization && <WhoCan action="app/rfps/[rfp_id]/submission/actions.ts submitAuthorization" act="record the authorization" />
+          ) : authorization ? (
             <Later open={false} summary="Authorize again (a new record; this one is kept)">
               <AuthorizationForm rfpId={rfp_id} actorName={me} methods={E.SUBMISSION_METHOD} suggestedMethod={rfp.submission_method[0]} unmet={unmet} checksum={checksum} files={fileNames} submit={submitAuthorization} />
             </Later>
@@ -232,9 +237,13 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
             />
           )}
           {!authorization && !receipt && <Quiet>Opens once the submission is authorized.</Quiet>}
-          <Later open={!!authorization && !receipt} summary={receipt ? "Record another receipt" : "Record receipt"}>
-            <ReceiptForm rfpId={rfp_id} actorName={me} methods={E.SUBMISSION_METHOD} confirmationTypes={E.CONFIRMATION_TYPE} authorizedMethod={authorization?.submission_method} submit={submitReceipt} />
-          </Later>
+          {canWrite ? (
+            <Later open={!!authorization && !receipt} summary={receipt ? "Record another receipt" : "Record receipt"}>
+              <ReceiptForm rfpId={rfp_id} actorName={me} methods={E.SUBMISSION_METHOD} confirmationTypes={E.CONFIRMATION_TYPE} authorizedMethod={authorization?.submission_method} submit={submitReceipt} />
+            </Later>
+          ) : (
+            authorization && !receipt && <WhoCan action="app/rfps/[rfp_id]/submission/actions.ts submitReceipt" act="record the receipt" />
+          )}
         </Section>
 
         {receipt && (

@@ -8,6 +8,7 @@ import { SubmitButton } from "@/components/tsi/submit-button";
 import { Button } from "@/components/ui/button";
 import type { Contact, SubjectCover } from "@/lib/people/directory";
 import { FormError } from "@/components/tsi/form-error";
+import { useCanWrite } from "@/components/shell/who-can";
 
 const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 
@@ -40,6 +41,7 @@ export function ExpertLine({
   inline?: boolean;
 }) {
   const router = useRouter();
+  const canWrite = useCanWrite();
   const [pending, start] = useTransition();
   const [editing, setEditing] = useState(false);
   const [until, setUntil] = useState("");
@@ -101,7 +103,7 @@ export function ExpertLine({
         <span className="min-w-0 flex-1 text-pretty text-muted-foreground">
           {!inline && <>{area} · </>}
           {who}
-          {owner && !editing && (
+          {owner && canWrite && !editing && (
             <>
               {" "}
               <button

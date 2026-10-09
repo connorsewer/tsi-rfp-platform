@@ -8,6 +8,7 @@ import { SubmitButton } from "@/components/tsi/submit-button";
 import { Button } from "@/components/ui/button";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { FormError } from "@/components/tsi/form-error";
+import { useCanWrite } from "@/components/shell/who-can";
 
 type Result = { ok: boolean; message: string };
 
@@ -27,6 +28,7 @@ export function OwnerPicker({
   /** D-042: the expert the subject-area map names for this entry's topic, when it has no owner. */
   suggestion?: { person_id: string; name: string; backup: string | null; subject: string } | null;
 }) {
+  const canWrite = useCanWrite();
   const [open, setOpen] = useState(false);
   const [owner, setOwner] = useState("");
   const [reason, setReason] = useState("");
@@ -51,6 +53,9 @@ export function OwnerPicker({
       router.refresh();
     });
   };
+
+  // Design C1: a viewer reads who owns it; changing it is a writer's act.
+  if (!canWrite) return <span>{ownerName ?? "No owner yet"}</span>;
 
   if (!open) {
     return (

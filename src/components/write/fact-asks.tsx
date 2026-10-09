@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { decideFactRequestAct, removeFactValueAct } from "@/app/rfps/[rfp_id]/drafting/registry/actions";
 import { Button } from "@/components/ui/button";
+import { useCanWrite } from "@/components/shell/who-can";
 import type { FactRequestRow, FactValueRow } from "@/lib/facts/fact-home";
 
 /**
@@ -15,6 +16,8 @@ export function FactAsks({ requests, values }: { requests: FactRequestRow[]; val
   const router = useRouter();
   const [pending, start] = useTransition();
   const [busy, setBusy] = useState<string | null>(null);
+  // Design C1: a viewer reads the asks; deciding them is a writer's.
+  const canWrite = useCanWrite();
   if (!requests.length && !values.length) return null;
   const run = (key: string, act: () => Promise<{ ok: boolean; message: string }>) => {
     setBusy(key);
@@ -39,7 +42,7 @@ export function FactAsks({ requests, values }: { requests: FactRequestRow[]; val
                 <span className="text-table text-pretty">
                   {r.label}: {r.value_text} → {r.asked} <span className="text-muted-foreground">· {r.requested_by}{r.reason ? `, ${r.reason.charAt(0).toLowerCase()}${r.reason.slice(1)}` : ""}</span>
                 </span>
-                <div className="flex flex-wrap items-center gap-2">
+                {canWrite && <div className="flex flex-wrap items-center gap-2">
                   {!r.kb && (
                     <Button size="sm" variant="outline" disabled={pending && !on(`${r.request_id}:apply`)} pending={on(`${r.request_id}:apply`)} onClick={() => run(`${r.request_id}:apply`, () => decideFactRequestAct(r.request_id, "apply"))}>
                       Change to {r.asked}
@@ -49,7 +52,7 @@ export function FactAsks({ requests, values }: { requests: FactRequestRow[]; val
                     {r.kb ? "Close the request" : "Keep the value"}
                   </Button>
                   {r.kb && <span className="text-meta text-muted-foreground">This fact comes from the KB registry file, so the new value goes in there; close the request once it has.</span>}
-                </div>
+                </div>}
               </li>
             ))}
           </ul>
@@ -66,9 +69,11 @@ export function FactAsks({ requests, values }: { requests: FactRequestRow[]; val
                   <span className="text-pretty">
                     {v.label}: {v.value_text} <span className="text-muted-foreground">for {v.where} · registry says {v.registry} · {v.set_by}</span>
                   </span>
-                  <Button size="sm" variant="ghost" disabled={pending && !on(key)} pending={on(key)} onClick={() => run(key, () => removeFactValueAct(v.fact_id, v.scope, v.scope_id))}>
-                    Use the registry&apos;s
-                  </Button>
+                  {canWrite && (
+                    <Button size="sm" variant="ghost" disabled={pending && !on(key)} pending={on(key)} onClick={() => run(key, () => removeFactValueAct(v.fact_id, v.scope, v.scope_id))}>
+                      Use the registry&apos;s
+                    </Button>
+                  )}
                 </li>
               );
             })}

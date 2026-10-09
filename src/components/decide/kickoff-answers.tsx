@@ -7,6 +7,7 @@ import { RichBlocks } from "@/components/tsi/rich-text";
 import { RichTextEditor } from "@/components/tsi/rich-text-editor";
 import { Button } from "@/components/ui/button";
 import { KickoffQuestionsEditor, type QuestionsActResult } from "./kickoff-questions-editor";
+import { useCanWrite } from "@/components/shell/who-can";
 
 export interface KickoffSuggestionView {
   text: string;
@@ -46,6 +47,8 @@ export function KickoffAnswers({
   editQuestions: { save: (questions: { id: string | null; text: string }[]) => Promise<QuestionsActResult> } | null;
 }) {
   const start = () => questions.map((_, i) => recorded?.answers[i] || suggestions[i]?.text || "");
+  // Design C1: a viewer reads the answers; recording them is a writer's.
+  const canWrite = useCanWrite();
   const [mode, setMode] = useState<"read" | "answers" | "questions">("read");
   const [answers, setAnswers] = useState<string[]>(start);
   const [error, setError] = useState<string | null>(null);
@@ -107,24 +110,26 @@ export function KickoffAnswers({
           </section>
         )}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              setAnswers(start());
-              setMode("answers");
-            }}
-          >
-            {recorded ? "Edit the answers" : "Record the answers"}
-          </Button>
+          {canWrite && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setAnswers(start());
+                setMode("answers");
+              }}
+            >
+              {recorded ? "Edit the answers" : "Record the answers"}
+            </Button>
+          )}
           {editQuestions && (
             <Button type="button" variant="ghost" size="sm" onClick={() => setMode("questions")}>
               Change the questions
             </Button>
           )}
           <span className="text-meta text-muted-foreground">
-            {recorded?.line ?? (suggestions.some((s) => s?.text) ? "Suggestions come from extraction, the requirements, past bids and the plan. Nothing is recorded until you save." : "Captured on the call.")}
+            {recorded?.line ?? (!canWrite ? "Only writers record the answers." : suggestions.some((s) => s?.text) ? "Suggestions come from extraction, the requirements, past bids and the plan. Nothing is recorded until you save." : "Captured on the call.")}
           </span>
         </div>
       </>

@@ -18,6 +18,7 @@ import { questionsToSend } from "@/lib/rfp/buyer-questions-text";
 import type { BuyerSuggestion, SuggestionsState } from "@/lib/rfp/buyer-suggestions";
 import type { OpenAddendumAnswer } from "@/lib/rfp/addendum-answers";
 import { FormError } from "@/components/tsi/form-error";
+import { useCanWrite, WhoCan } from "@/components/shell/who-can";
 
 type Act = (rfp_id: string, fd: FormData) => Promise<ActResult>;
 
@@ -89,9 +90,12 @@ function DraftRow({ rfpId, q, acts }: { rfpId: string; q: BuyerQuestionRow; acts
   const [error, setError] = useState<string | null>(null);
   const edit = useActSubmit(rfpId, acts.edit, () => setEditing(false));
   const drop = useActSubmit(rfpId, acts.withdraw);
+  const canWrite = useCanWrite();
   return (
     <li className="flex flex-col gap-1.5 py-3">
-      {editing ? (
+      {!canWrite ? (
+        <QuestionText q={q} />
+      ) : editing ? (
         <form className="flex flex-col gap-2" onKeyDown={(e) => (e.key === "Escape" ? setEditing(false) : submitOnModEnter(e))} action={(fd) => edit.run(fd, setError)}>
           <input type="hidden" name="id" value={q.buyer_question_id} />
           <Textarea name="question" aria-label={`Edit the question${q.label ? ` about ${q.label}` : ""}`} defaultValue={q.question_text} autoFocus className="min-h-20" />
@@ -131,11 +135,12 @@ function SentRow({ rfpId, q, acts, sources, day }: { rfpId: string; q: BuyerQues
   const [error, setError] = useState<string | null>(null);
   const answer = useActSubmit(rfpId, acts.answer, () => setOpen(false));
   const drop = useActSubmit(rfpId, acts.withdraw);
+  const canWrite = useCanWrite();
   return (
     <li className="flex flex-col gap-1.5 py-3">
       <QuestionText q={q} />
       <p className="text-meta text-muted-foreground">Sent {q.sent_at ? day(q.sent_at) : ""}, no answer yet</p>
-      {open ? (
+      {!canWrite ? null : open ? (
         <form className="mt-1 flex flex-col gap-2 rounded-sm border border-border bg-surface p-3" onKeyDown={(e) => (e.key === "Escape" ? setOpen(false) : submitOnModEnter(e))} action={(fd) => answer.run(fd, setError)}>
           <input type="hidden" name="id" value={q.buyer_question_id} />
           <Textarea name="answer" aria-label="What the buyer answered" placeholder="Paste the buyer's answer" autoFocus className="min-h-20" />
@@ -376,6 +381,8 @@ export function BuyerQaView({
 }) {
   const [error, setError] = useState<string | null>(null);
   const sent = useActSubmit(rfpId, acts.markSent);
+  // Design C1: a viewer reads what was asked and answered; asking, recording and dropping are a writer's.
+  const canWrite = useCanWrite();
   const day = (iso: string) => dates[iso] ?? iso.slice(0, 10);
   const who = (id: string | null) => (id ? (names[id] ?? id) : "someone");
   const nothing = !fromAddenda.length && !qa.drafts.length && !qa.sent.length && !qa.answered.length && !qa.addenda.length;
@@ -392,7 +399,7 @@ export function BuyerQaView({
         {deadline ? (deadline.passed ? `Questions deadline passed ${deadline.text}` : `Questions due ${deadline.text}`) : "No questions deadline"}
       </p>
 
-      {fromAddenda.length > 0 && (
+      {canWrite && fromAddenda.length > 0 && (
         <section aria-labelledby="qa-from-addenda-h" className="flex flex-col gap-1">
           <SectionHeading id="qa-from-addenda-h" title="Answers in the addenda" meta={String(fromAddenda.length)} />
           <p className={HELP}>Read from the addenda. Record the ones that hold; nothing goes in the log until you do.</p>
@@ -404,7 +411,7 @@ export function BuyerQaView({
         </section>
       )}
 
-      {suggestions.open.length > 0 && (
+      {canWrite && suggestions.open.length > 0 && (
         <section aria-labelledby="qa-suggested-h" className="flex flex-col gap-1">
           <SectionHeading id="qa-suggested-h" title="Suggested questions" meta={String(suggestions.open.length)} />
           <p className={HELP}>From what the RFP leaves unclear. Add the ones worth asking; they join the questions to send.</p>
@@ -422,6 +429,7 @@ export function BuyerQaView({
           title={qa.drafts.length ? "To send" : "Ask the buyer"}
           meta={qa.drafts.length ? String(qa.drafts.length) : undefined}
           actions={
+            canWrite &&
             qa.drafts.length > 0 && (
               <>
                 <Button type="button" size="sm" variant="outline" onClick={copy}>
@@ -452,7 +460,8 @@ export function BuyerQaView({
             ))}
           </ul>
         )}
-        {nothing && (
+        {nothing && !canWrite && <p className="text-table text-pretty text-muted-foreground">No questions for the buyer yet.</p>}
+        {nothing && canWrite && (
           <p className="text-table text-pretty text-muted-foreground">
             No questions for the buyer yet. Ask from a question in{" "}
             <Link href={`/rfps/${rfpId}/drafting`} className="text-link underline-offset-2 hover:underline outline-none focus-visible:focus-ring rounded-xs">
@@ -461,8 +470,14 @@ export function BuyerQaView({
             when its wording leaves something open, or write one here.
           </p>
         )}
-        <Composer rfpId={rfpId} ask={acts.ask} about={about} />
-        <SuggestLine rfpId={rfpId} state={suggestions} suggest={acts.suggest} />
+        {canWrite ? (
+          <>
+            <Composer rfpId={rfpId} ask={acts.ask} about={about} />
+            <SuggestLine rfpId={rfpId} state={suggestions} suggest={acts.suggest} />
+          </>
+        ) : (
+          <WhoCan action="app/rfps/[rfp_id]/qa/actions.ts askBuyerAction" act="ask the buyer questions and record the answers" />
+        )}
       </section>
 
       {qa.sent.length > 0 && (
