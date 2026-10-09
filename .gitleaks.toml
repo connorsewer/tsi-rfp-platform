@@ -1,0 +1,12 @@
+# G-06. Secret scan in CI (ci.yml). The default rules, minus files that hold made-up keys on purpose.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fixtures, not secrets"
+paths = [
+  # Stored model steps for Ask's evals: provider ids and hashes that look like keys.
+  '''^evals/ask/replays/''',
+  # Tests that prove keys are scrubbed or parsed use example keys (AKIA...EXAMPLE, rfx_ test keys).
+  '''\.test\.ts$''',
+]

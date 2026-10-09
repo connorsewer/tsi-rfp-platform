@@ -9,6 +9,7 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
+    "audit:gate": "tsx scripts/audit-gate.ts",
     "test:watch": "vitest",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx -e \"import('./src/lib/domain/db').then(m=>{m.openDb();console.log('migrated')})\"",
@@ -26,7 +27,7 @@
     "@ai-sdk/google": "^4.0.76",
     "@ai-sdk/openai": "^4.0.72",
     "@base-ui/react": "^1.8.0",
-    "@modelcontextprotocol/sdk": "^1.30.1",
+    "@modelcontextprotocol/sdk": "^1.32.1",
     "@number-flow/react": "^0.6.2",
     "@tanstack/react-table": "^9.2.4",
     "@tanstack/react-virtual": "^3.14.13",
@@ -76,6 +77,9 @@
     "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^5.0.1"
+  },
+  "engines": {
+    "node": "22.x"
   },
   "overrides": {
     "exceljs": {
