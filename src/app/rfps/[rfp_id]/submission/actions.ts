@@ -12,6 +12,7 @@ import { gateway } from "@/lib/ai-gateway/index";
 import { readLossOnRecord } from "@/lib/outcomes/loss-judge";
 import { startResponseRead } from "@/lib/export/response-read";
 import { startPlacements } from "@/lib/export/compliance-suggest";
+import { label } from "@/lib/rfp/labels";
 
 export interface SubmissionActionResult {
   ok: boolean;
@@ -104,8 +105,8 @@ export async function submitOutcome(rfp_id: string, formData: FormData): Promise
       row.reconciliation_status === "mismatch"
         ? "Recorded as a mismatch: the CRM and this record disagree. Resolve it below."
         : row.reconciliation_status === "pending_confirmation"
-          ? `Outcome recorded: ${(row.final_outcome ?? "unknown").replace(/_/g, " ")}. The RFP closes once the CRM's disposition is recorded and matches.`
-          : `Outcome recorded: ${(row.final_outcome ?? "unknown").replace(/_/g, " ")}.`,
+          ? `Outcome recorded: ${label(row.final_outcome ?? "unknown")}. The RFP closes once the CRM's disposition is recorded and matches.`
+          : `Outcome recorded: ${label(row.final_outcome ?? "unknown")}.`,
   );
   if (result.ok) void readLossOnRecord(db, gateway, rfp_id);
   return result;
@@ -119,7 +120,7 @@ export async function submitMismatchResolution(rfp_id: string, formData: FormDat
   const result = finish(
     rfp_id,
     resolveOutcomeMismatch(db, { rfp_id, final_outcome, reason: text(formData, "rationale"), resolved_by: (await acting()) }),
-    (row) => `Mismatch resolved: ${(row.final_outcome ?? "unknown").replace(/_/g, " ")}. Both sources stay on the record.`,
+    (row) => `Mismatch resolved: ${label(row.final_outcome ?? "unknown")}. Both sources stay on the record.`,
   );
   if (result.ok) void readLossOnRecord(db, gateway, rfp_id);
   return result;

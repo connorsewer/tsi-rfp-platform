@@ -68,7 +68,7 @@ describe("finalQaStatus", () => {
     const { db, rfp, open } = seed();
     approve(db, open.response_item_id);
     db.update(S.rfp_opportunities).set({ lifecycle_state: "tier_assigned" }).run();
-    expect(finalQaStatus(db, rfp.rfp_id)).toMatchObject({ state: "not_ready", reason: "This RFP is at tier assigned. Final QA starts once drafting has." });
+    expect(finalQaStatus(db, rfp.rfp_id)).toMatchObject({ state: "not_ready", reason: "This RFP is in Plan & assign. Final QA starts once drafting has." });
   });
 });
 

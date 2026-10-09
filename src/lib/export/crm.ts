@@ -75,7 +75,7 @@ export function crmPreview(db: Db, rfp_id: string): CrmPreview {
     { field: "State", app_field: null, app_value: rfp.lifecycle_state },
     { field: "Decision", app_field: "decision_status", app_value: rfp.decision_state },
     { field: "Tier", app_field: "support_tier", app_value: rfp.support_tier ?? "not assigned" },
-    { field: "Owner", app_field: "opportunity_owner_id", app_value: owner?.name ?? rfp.opportunity_owner_id ?? "unassigned" },
+    { field: "Owner", app_field: "opportunity_owner_id", app_value: owner?.name ?? (rfp.opportunity_owner_id ? "someone no longer on People" : "unassigned") },
     {
       field: "Value",
       app_field: null,

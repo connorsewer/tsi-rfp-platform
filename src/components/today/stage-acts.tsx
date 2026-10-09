@@ -1,3 +1,4 @@
+import { labelInSentence } from "@/lib/rfp/state-words";
 import { and, asc, eq } from "drizzle-orm";
 import { ConfirmTierPlanForm } from "@/components/decide/confirm-tier-plan-form";
 import { FirstDraftsNote } from "@/components/decide/first-drafts-note";
@@ -52,7 +53,6 @@ export const STAGE_FORM_KINDS: ReadonlySet<ActKind> = new Set([
 ]);
 
 const H3 = "text-table font-semibold";
-const lower = (v: string | null | undefined) => label(v).toLowerCase();
 
 function Lines({ title, lines }: { title: string; lines: Array<{ kind: string; text: string }> }) {
   if (lines.length === 0) return null;
@@ -94,7 +94,7 @@ function body(db: Db, act: Act, actor: string, actorId: string): React.ReactNode
           <p className="flex flex-wrap items-center gap-2 text-table">
             System recommendation: <GovernanceChip family="neutral" icon="circle-dashed" label={label(pkg.recommended_decision)} suggested />
             <ConfidenceMeter value={pkg.recommendation_confidence} />
-            <span className="text-muted-foreground">Suggested tier: {lower(pkg.recommended_support_tier)}</span>
+            <span className="text-muted-foreground">Suggested tier: {labelInSentence(pkg.recommended_support_tier)}</span>
           </p>
           {pkg.executive_summary && <p className="font-reading text-reading text-pretty">{pkg.executive_summary}</p>}
           <div className="grid gap-3 @xl:grid-cols-2">
