@@ -1,0 +1,68 @@
+import { eq } from "drizzle-orm";
+import { rfp_opportunities } from "@/lib/domain/schema";
+import { estimatedDraftCostUsd } from "@/lib/draft/batch";
+import { proposalSettings } from "@/lib/export/proposal/build";
+import { TEMPLATES } from "@/lib/export/proposal/templates";
+import { stripMarkers } from "@/lib/write/citations";
+import { documentOf, type DocumentAnswer, type DocumentSection } from "@/lib/write/document";
+import { outside } from "../untrusted";
+import { defineView } from "../view";
+import { aboutNote } from "./answers";
+
+const sectionOut = (s: DocumentSection) => ({
+  section: s.label ?? s.requirement_id ?? "before the first heading",
+  title: outside("buyer_file", s.title),
+  review: s.review,
+  questions: s.total,
+  drafted: s.drafted,
+  mine: s.mine,
+});
+
+/**
+ * Draft › Document: the proposal in the order the buyer reads it. Without `?section=` it reads as
+ * an outline, each section's hand-off and each answer's state; with `?section=3.3` (a heading's
+ * number, or its row's id) that section in full: headings, questions, words and margin notes.
+ * Headings and questions are the buyer's, and come back marked.
+ */
+export const documentView = defineView({
+  route: "/rfps/[rfp_id]/drafting/document",
+  title: "Document",
+  read: async ({ db, principal, params, search }) => {
+    const { rfp_id } = params;
+    if (!db.select({ id: rfp_opportunities.rfp_id }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()) return null;
+    const { sections } = documentOf(db, rfp_id, [principal.person_id, principal.actor_id]);
+    const answers = (s: DocumentSection) => s.blocks.filter((b): b is DocumentAnswer => b.kind === "answer");
+    const perDraft = await estimatedDraftCostUsd(db, rfp_id);
+    const head = { template: TEMPLATES[proposalSettings(db, rfp_id).settings.template].label, draft_cost_each_usd: perDraft || null };
+    const want = search.get("section");
+    if (!want) {
+      return {
+        ...head,
+        sections: sections.map((s) => ({
+          ...sectionOut(s),
+          answers: answers(s).map((a) => ({ requirement_id: a.requirement_id, label: a.label, status: a.status, owner: a.owner_name, characters: a.item ? stripMarkers(a.item.text).length : 0, margin_notes: a.item?.notes.length ?? 0, about: a.about.length })),
+        })),
+      };
+    }
+    const s = sections.find((x) => x.label === want || x.requirement_id === want);
+    if (!s) return { ...head, section_not_found: want, sections: sections.map(sectionOut) };
+    return {
+      ...head,
+      ...sectionOut(s),
+      blocks: s.blocks.map((b) =>
+        b.kind === "heading"
+          ? { heading: outside("buyer_file", b.text), level: b.level }
+          : {
+              requirement_id: b.requirement_id,
+              label: b.label,
+              question: outside("buyer_file", b.question),
+              owner: b.owner_name,
+              status: b.status,
+              declined: b.declined,
+              answer: b.item ? { version: b.item.version, text: stripMarkers(b.item.text), margin: b.item.notes } : null,
+              about: b.about.map(aboutNote),
+            },
+      ),
+    };
+  },
+});

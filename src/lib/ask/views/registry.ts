@@ -1,0 +1,56 @@
+import { eq } from "drizzle-orm";
+import { rfp_opportunities } from "@/lib/domain/schema";
+import { factValues, openFactRequests } from "@/lib/facts/fact-home";
+import { factProposals } from "@/lib/facts/proposals";
+import { factStewardship } from "@/lib/facts/stewardship";
+import { factUsage, proofOf, registryOverlayView } from "@/lib/governance/registry";
+import { factLinkCounts } from "@/lib/library/fact-links";
+import { actorName } from "@/lib/shell/people";
+import { outside } from "../untrusted";
+import { defineView } from "../view";
+
+/**
+ * Draft › Facts registry: each fact's value, proof and keeper, where this RFP's answers state it,
+ * the values that differ here, open requests, and the figures the library states that the
+ * registry doesn't hold. The library's words a proposal quotes may be an import nobody has
+ * reviewed, so they come back marked. It reads the fact links as they stand; the page refreshes them.
+ */
+export const registryView = defineView({
+  route: "/rfps/[rfp_id]/drafting/registry",
+  title: "Facts registry",
+  read: ({ db, params }) => {
+    const { rfp_id } = params;
+    if (!db.select({ id: rfp_opportunities.rfp_id }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()) return null;
+    const used = factUsage(db, rfp_id);
+    const library = factLinkCounts(db);
+    const steward = factStewardship(db);
+    return {
+      facts: registryOverlayView(db).map((r) => {
+        const s = steward.get(r.fact_id);
+        return {
+          id: r.fact_id,
+          label: r.label,
+          value: r.value_text,
+          unit: r.unit,
+          source: r.source,
+          proof: proofOf(r).label,
+          note: r.note,
+          replaces: r.supersedes?.value_text ?? null,
+          replaced_by: r.superseded_by?.value_text ?? null,
+          stated_here: (used.get(r.fact_id) ?? []).map((u) => ({ label: u.label, check: u.verdict })),
+          library: library.get(r.fact_id) ?? null,
+          keeper: s ? { owner: s.owner?.name ?? null, backup: s.backup?.name ?? null, checked_at: s.checked_at, due_at: s.due_at, state: s.state } : null,
+        };
+      }),
+      values_here: factValues(db, rfp_id).map((v) => ({ fact: v.label, where: v.where, value: v.value_text, registry: v.registry, reason: v.reason, by: actorName(v.set_by), at: v.set_at })),
+      requests: openFactRequests(db).map((q) => ({ fact: q.label, now: q.value_text, asked: q.asked, reason: q.reason, by: actorName(q.requested_by), at: q.requested_at, changes_in_kb_file: q.kb })),
+      library_proposes: factProposals(db).map((p) => ({
+        label: p.label,
+        unit: p.unit,
+        answers: p.answers,
+        values: p.values.map((v) => ({ value: v.text, answers: v.answers })),
+        examples: p.examples.map((e) => ({ entry: e.content_item_id, title: e.title, context: outside("library_import", e.context) })),
+      })),
+    };
+  },
+});

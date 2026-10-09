@@ -1,0 +1,156 @@
+import { eq } from "drizzle-orm";
+import { pendingFor } from "@/lib/changes/proposed";
+import type { Db } from "@/lib/domain/db";
+import { people, rfp_opportunities } from "@/lib/domain/schema";
+import { asksWaiting } from "@/lib/draft/autopilot";
+import { estimatedDraftCostUsd, latestDraftingJob, requirementsNeedingDraft } from "@/lib/draft/batch";
+import { isChecking } from "@/lib/draft/check-answer";
+import { consistencyPlan } from "@/lib/draft/consistency";
+import { draftDeclines } from "@/lib/draft/draft";
+import { notesPlan } from "@/lib/draft/notes";
+import { revisedFrom, revisionNotes } from "@/lib/draft/revise";
+import { answeredElsewhere, summaryKind } from "@/lib/draft/summary";
+import { isJobLive } from "@/lib/extract/jobs";
+import { hasReadFiles } from "@/lib/extract/run";
+import { checkedVersions } from "@/lib/governance/run";
+import { rfpLob } from "@/lib/people/directory";
+import { answerReviewsFor } from "@/lib/review/review-links";
+import { ownedDomains, routeToOwner } from "@/lib/review/sme";
+import { isOverdue, smeView } from "@/lib/review/sme-view";
+import { reviewRanks } from "@/lib/review/triage";
+import { answerNotes, notesContext } from "./answer-notes";
+import { ANSWER_FILTERS, answerDetail, answerRows, filterOf, landingRow, matchesFilter, nextOpenRow, sentBackNote, type AnswerFilter } from "./answers";
+import { cleanAnswerIds } from "./clean-approve";
+import { contractTermFor } from "./contract-positions";
+import { lastTime, reusedFrom } from "./last-time";
+import { questionCover } from "./owners";
+
+/** What the address asks Answers for: `?filter=`, `?requirement=`, `?q=`, `?version=`. */
+export interface AnswersQuery {
+  filter?: string;
+  requirement?: string;
+  q?: string;
+  version?: string;
+}
+
+/**
+ * What Draft › Answers shows (WO-ask step 0b item 6), and Review › To approve, which opens it on
+ * the answers waiting for approval (`defaultFilter`): the page renders it, and Ask reads it through
+ * their views. The list with its run and notes state, and the selected question with its answer
+ * and everything said about it. Null when the RFP doesn't exist; `empty` when it has no questions
+ * yet. Read-only: the page sets the reworded-repeat search going itself (D-124).
+ */
+export async function answersPage(db: Db, rfp_id: string, viewer: { personId: string; actorId: string }, query: AnswersQuery, defaultFilter: AnswerFilter, now = new Date()) {
+  const rfp = db.select({ questions_deadline: rfp_opportunities.questions_deadline }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  if (!rfp) return null;
+  const rows = answerRows(db, rfp_id, [viewer.personId, viewer.actorId], reviewRanks(db, rfp_id));
+  // Audit RF-16: questions come from Requirements, read from the package's files (D-151).
+  if (rows.length === 0) return { empty: true as const, hasReadFiles: hasReadFiles(db, rfp_id) };
+
+  const filter = (ANSWER_FILTERS as readonly string[]).includes(query.filter ?? "") ? (query.filter as AnswerFilter) : defaultFilter;
+  const selectedId = rows.find((r) => r.requirement_id === query.requirement)?.requirement_id ?? landingRow(rows, filter, query.q)!.requirement_id;
+  // Audit 2 RF-07: a filter with nothing in it says so instead of showing an answer from outside it.
+  const emptyFilter = filter !== "all" && !query.requirement && !rows.some((r) => matchesFilter(r, filter, query.q));
+  const toDraft = rows.filter((r) => filterOf(r) === "todraft").length;
+  // Audit W-09: approving moves on to the next answer in the filter that still needs a read.
+  const next = nextOpenRow(rows, selectedId, filter, query.q);
+  const detail = answerDetail(db, rfp_id, selectedId, query.version)!;
+  const item = detail.item;
+  // Audit W-14: read once, used by Checks and Claims.
+  const checked = item ? checkedVersions(db, [item.response_item_id]).has(item.response_item_id) : false;
+
+  // W-04: the queue a run drafts, and the questions the library already couldn't answer.
+  const remaining = requirementsNeedingDraft(db, rfp_id).length;
+  const clean = cleanAnswerIds(db, rfp_id).length;
+  const declines = draftDeclines(db, rfp_id);
+  const perDraft = await estimatedDraftCostUsd(db, rfp_id);
+  const draftingNotes = notesPlan(db, rfp_id);
+  const consistency = consistencyPlan(db, rfp_id);
+  const job = latestDraftingJob(db, rfp_id);
+  const drafting = isJobLive(job);
+  // Audit D-03: checks after a draft, an edit or Run checks go on in the background; re-read until they land.
+  const checkingNow = item ? isChecking(db, item.response_item_id) : false;
+  const domains = ownedDomains(db);
+  const lob = rfpLob(db, rfp_id);
+  // Audit W-13: the sheet says who a question goes to before it is drafted.
+  const askTo: Record<string, string> = {};
+  for (const d of domains) {
+    const to = routeToOwner(db, d, { lob });
+    if (to.person_id) askTo[d] = to.name;
+  }
+  const roster = db.select({ id: people.person_id, name: people.name, department: people.department }).from(people).orderBy(people.name).all();
+  const unassigned = rows.filter((row) => !row.owner_id).length;
+  // AI plan 3.1: expert questions first drafts wrote where the library covers a question only in part.
+  const waiting = drafting ? 0 : asksWaiting(db, job);
+  const last = lastTime(db, rfp_id);
+  const reused = item ? reusedFrom(db, item.response_item_id) : null;
+
+  const r = detail.requirement;
+  const cover = questionCover(db, { rfp_id, category: r.category, requirement_text: r.text }, now);
+  // Audit W-05: a question drafting already declined says so, with the saved reason.
+  const decline = item ? undefined : declines.get(r.requirement_id);
+  const sentBack = item?.status === "needs_source" ? sentBackNote(db, item.response_item_id) : null;
+  // D-115: what asks the latest version to change, and whether it is itself a revision.
+  const isLatest = !!item && item.version === detail.latestVersion;
+  const revisionAsks = isLatest ? revisionNotes(db, r.requirement_id) : [];
+  const revision = item && isLatest ? revisedFrom(db, item.response_item_id) : null;
+  // Audit W-08: the expert questions on this question, and what came back.
+  const asks = smeView(db, rfp_id)
+    .filter((q) => q.requirement_id === r.requirement_id && q.status !== "withdrawn")
+    .map((q) => ({ ...q, overdue: isOverdue(q, now) }));
+  // A review link's verdict belongs under the question too, so a send-back isn't only in Reviewer packets.
+  const reviews = answerReviewsFor(db, r.requirement_id, now);
+  const questionsDue = rfp.questions_deadline;
+  const canAskBuyer = !questionsDue || new Date(questionsDue).getTime() > now.getTime();
+  const term = contractTermFor(db, rfp_id, r.requirement_id);
+  const labelOf = new Map(rows.map((row) => [row.requirement_id, row.label] as const));
+  // D-127: an executive summary or cover letter is drafted from the rest of the bid.
+  const summaryAsk = summaryKind({ requirement_text: r.text, source_label: r.label });
+  const summary = summaryAsk ? { kind: summaryAsk, answers: answeredElsewhere(db, rfp_id, r.requirement_id) } : null;
+  // Audit W-12: the notes about this question, as the Document's margin reads them.
+  const notes = answerNotes(db, notesContext(db, rfp_id, labelOf), { requirement_id: r.requirement_id, item });
+  const pendingChanges = pendingFor(db, rfp_id).length;
+
+  return {
+    empty: false as const,
+    rows,
+    filter,
+    selectedId,
+    emptyFilter,
+    toDraft,
+    next,
+    detail,
+    checked,
+    remaining,
+    clean,
+    declines,
+    perDraft,
+    draftingNotes,
+    consistency,
+    job,
+    drafting,
+    checkingNow,
+    domains,
+    askTo,
+    roster,
+    unassigned,
+    waiting,
+    last,
+    reused,
+    cover,
+    decline,
+    sentBack,
+    isLatest,
+    revisionAsks,
+    revision,
+    asks,
+    reviews,
+    questionsDue,
+    canAskBuyer,
+    term,
+    labelOf,
+    summary,
+    notes,
+    pendingChanges,
+  };
+}

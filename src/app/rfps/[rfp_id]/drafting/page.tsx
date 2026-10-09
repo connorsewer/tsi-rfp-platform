@@ -1,9 +1,9 @@
 
 import { Spinner } from "@/components/ui/spinner";
-import { isChecking } from "@/lib/draft/check-answer";
 import { weekdayMonthDay } from "@/lib/format/date";
 import { usd } from "@/lib/format/money";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { label } from "@/components/rfp/labels";
 import { AutoRefresh } from "@/components/extract/auto-refresh";
 import { Settle } from "@/components/write/settle";
@@ -21,18 +21,18 @@ import { AnswerList } from "@/components/write/answer-list";
 import { type OwnerPerson } from "@/components/write/owner-sheet";
 import { ListActs } from "@/components/write/list-acts";
 import { WriteSplit } from "@/components/write/write-split";
-import { cleanAnswerIds } from "@/lib/write/clean-approve";
 import { OwnerPicker } from "@/components/library/detail/owner-picker";
 import { ExpertLine } from "@/components/write/expert-line";
 import { RedraftButton } from "@/components/write/redraft-button";
 import { RevisedLine, ReviseButton, RevisionNotes, type NoteLine } from "@/components/write/revise-answer";
-import { kindsPhrase, revisedFrom, revisionNotes } from "@/lib/draft/revise";
+import { kindsPhrase } from "@/lib/draft/revise";
 import { ExpertThread, type AnswerReview, type ExpertAsk } from "@/components/write/expert-thread";
 import { ContractLine } from "@/components/write/contract-line";
 import { SameQuestionLine } from "@/components/write/same-question-line";
-import { SUMMARY_MIN_ANSWERS, answeredElsewhere, summaryKind } from "@/lib/draft/summary";
+import { SUMMARY_MIN_ANSWERS } from "@/lib/draft/summary";
 import { maybeLinkReworded } from "@/lib/write/reworded";
-import { answerNotes, notesContext, type AnswerNote } from "@/lib/write/answer-notes";
+import type { AnswerNote } from "@/lib/write/answer-notes";
+import { answersPage } from "@/lib/write/answers-page";
 import { declineWords } from "@/lib/write/starts";
 import { gateway } from "@/lib/ai-gateway/index";
 import { VersionSelect } from "@/components/write/version-select";
@@ -44,37 +44,17 @@ import {
   Gaps,
 } from "@/components/write/answer-sections";
 import { getDb } from "@/lib/domain/db";
-import { hasReadFiles } from "@/lib/extract/run";
 import { AskBuyer } from "@/components/write/ask-buyer";
 import { askBuyerAction } from "../qa/actions";
-import { people, rfp_opportunities } from "@/lib/domain/schema";
-import { eq } from "drizzle-orm";
-import {
-  estimatedDraftCostUsd,
-  expertLine,
-  latestDraftingJob,
-  requirementsNeedingDraft,
-} from "@/lib/draft/batch";
-import { asksWaiting } from "@/lib/draft/autopilot";
-import { draftDeclines } from "@/lib/draft/draft";
-import { isJobLive } from "@/lib/extract/jobs";
-import { ownedDomains, routeToOwner } from "@/lib/review/sme";
-import { reviewRanks } from "@/lib/review/triage";
-import { isOverdue, smeView } from "@/lib/review/sme-view";
-import { answerReviewsFor } from "@/lib/review/review-links";
-import { rfpLob } from "@/lib/people/directory";
+import { expertLine } from "@/lib/draft/batch";
 import { me as signedIn } from "@/lib/shell/me";
 import { actorName } from "@/lib/shell/people";
-import { ANSWER_FILTERS, answerDetail, answerRows, filterOf, landingRow, matchesFilter, nextOpenRow, sentBackNote, type AnswerFilter } from "@/lib/write/answers";
-import { lastTime, reusedFrom } from "@/lib/write/last-time";
-import { questionCover } from "@/lib/write/owners";
+import type { AnswerFilter } from "@/lib/write/answers";
 import { VERDICT_WORDS } from "@/lib/library/expert-verdict-words";
-import { contractTermFor } from "@/lib/write/contract-positions";
 import { setPersonAway } from "@/app/today/directory-actions";
 import { applyDraftingNotesAction, approveCleanAnswersAction, checkConsistencyAction, copySameAnswerAction, saveDraftingNotes, draftOneAnswer, draftRemainingAnswers, reviseAnswer, startFromLastTimeAction, stopDraftingRun, undoRevision, unlinkSameQuestionAction } from "./actions";
 import { assignQuestionOwner } from "./owner-actions";
 import { runGovernanceChecks } from "./governance-actions";
-import { checkedVersions } from "@/lib/governance/run";
 import { createReviewLink } from "./review-link-actions";
 import {
   approveAnswer,
@@ -87,9 +67,7 @@ import {
 } from "../review/actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { DraftingNotes } from "@/components/write/drafting-notes";
-import { NOTES_CHARS, notesPlan } from "@/lib/draft/notes";
-import { consistencyPlan } from "@/lib/draft/consistency";
-import { pendingFor } from "@/lib/changes/proposed";
+import { NOTES_CHARS } from "@/lib/draft/notes";
 
 const EMPTY_FILTER: Record<AnswerFilter, string> = {
   all: "No questions yet",
@@ -121,10 +99,14 @@ export default async function WriteAnswersPage({
   const basePath = `/rfps/${rfp_id}/${approveView ? "review/approve" : "drafting"}`;
   const defaultFilter: AnswerFilter = approveView ? "review" : "all";
 
-  const rows = answerRows(db, rfp_id, [signed.personId, signed.actorId], reviewRanks(db, rfp_id));
-  if (rows.length === 0) {
+  const now = new Date();
+  // D-124: reworded repeats are found in the background; the note reads what was found.
+  maybeLinkReworded(db, gateway, rfp_id);
+  const page = await answersPage(db, rfp_id, signed, query, defaultFilter, now);
+  if (!page) notFound();
+  if (page.empty) {
     // Audit RF-16: the link goes where the next step is. Questions come from Requirements, read from the package's files (D-151).
-    const attested = hasReadFiles(db, rfp_id);
+    const attested = page.hasReadFiles;
     return (
       <div className="mx-auto max-w-md py-16 text-center">
         <p className="text-reading font-semibold">No questions yet</p>
@@ -142,50 +124,17 @@ export default async function WriteAnswersPage({
     );
   }
 
-  const filter = (ANSWER_FILTERS as readonly string[]).includes(query.filter ?? "") ? (query.filter as AnswerFilter) : defaultFilter;
-  const selectedId = rows.find((r) => r.requirement_id === query.requirement)?.requirement_id ?? landingRow(rows, filter, query.q)!.requirement_id;
-  // Audit 2 RF-07: a filter with nothing in it says so instead of showing an answer from outside it.
-  const emptyFilter = filter !== "all" && !query.requirement && !rows.some((r) => matchesFilter(r, filter, query.q));
-  const toDraft = rows.filter((r) => filterOf(r) === "todraft").length;
-  // Audit W-09: approving moves on to the next answer in the filter that still needs a read.
-  const next = nextOpenRow(rows, selectedId, filter, query.q);
+  const { rows, filter, selectedId, emptyFilter, toDraft, next, detail, checked, remaining, clean, declines, perDraft, draftingNotes, consistency, job, drafting, checkingNow, domains, askTo, roster, unassigned, waiting, last, reused, cover, decline, sentBack, isLatest, revisionAsks, revision, questionsDue, canAskBuyer, term, labelOf, summary, pendingChanges } = page;
   const nextHref = next
     ? `${basePath}?${new URLSearchParams({ requirement: next.requirement_id, ...(filter !== defaultFilter ? { filter } : {}), ...(query.q ? { q: query.q } : {}) })}`
     : null;
-  const detail = answerDetail(db, rfp_id, selectedId, query.version)!;
   const item = detail.item;
-  // Audit W-14: read once, used by Checks and Claims.
-  const checked = item ? checkedVersions(db, [item.response_item_id]).has(item.response_item_id) : false;
-
-  // W-04: the queue a run drafts, and the questions the library already couldn't answer.
-  const remaining = requirementsNeedingDraft(db, rfp_id).length;
-  const clean = cleanAnswerIds(db, rfp_id).length;
-  const declines = draftDeclines(db, rfp_id);
   const declined = declines.size;
-  const perDraft = await estimatedDraftCostUsd(db, rfp_id);
-  const draftingNotes = notesPlan(db, rfp_id);
-  const consistency = consistencyPlan(db, rfp_id);
-  const job = latestDraftingJob(db, rfp_id);
-  const drafting = isJobLive(job);
-  // Audit D-03: checks after a draft, an edit or Run checks go on in the background; re-read until they land.
-  const checkingNow = item ? isChecking(db, item.response_item_id) : false;
-  const domains = ownedDomains(db);
-  const lob = rfpLob(db, rfp_id);
-  // Audit W-13: the sheet says who a question goes to before it is drafted.
-  const askTo: Record<string, string> = {};
-  for (const d of domains) {
-    const to = routeToOwner(db, d, { lob });
-    if (to.person_id) askTo[d] = to.name;
-  }
-  const roster = db.select({ id: people.person_id, name: people.name, department: people.department }).from(people).orderBy(people.name).all();
   const me = signed.name;
   // The actor can take questions themself; that is what the Mine filter matches.
   const owners: OwnerPerson[] = [{ id: signed.actorId, name: `${me} (you)`, department: null }, ...roster];
   const rosterNames = new Map(roster.map((p) => [p.id, p.name] as const));
-  const unassigned = rows.filter((row) => !row.owner_id).length;
 
-  // AI plan 3.1: expert questions first drafts wrote where the library covers a question only in part.
-  const waiting = drafting ? 0 : asksWaiting(db, job);
   const tail = `${declined ? ` · ${declined} the library couldn't answer` : ""}${waiting ? ` · ${expertLine(waiting)}` : ""}`;
   const remainingHint =
     drafting && job
@@ -194,21 +143,11 @@ export default async function WriteAnswersPage({
         ? `Every question the library can answer has a draft${tail}`
         : `${remaining} without a draft${perDraft ? ` · about ${usd(perDraft * remaining)} for all` : ""}${tail}`;
 
-  const last = lastTime(db, rfp_id);
-  const reused = item ? reusedFrom(db, item.response_item_id) : null;
-
   const r = detail.requirement;
-  const now = new Date();
   const today = now.toISOString().slice(0, 10);
-  const cover = questionCover(db, { rfp_id, category: r.category, requirement_text: r.text }, now);
   const day = (iso: string | null) => (iso ? weekdayMonthDay(iso) : "");
-  // Audit W-05: a question drafting already declined says so, with the saved reason.
-  const decline = item ? undefined : declines.get(r.requirement_id);
   const declinedLine = decline ? declineWords(decline) : null;
-  const sentBack = item?.status === "needs_source" ? sentBackNote(db, item.response_item_id) : null;
-  // D-115: what asks the latest version to change, and whether it is itself a revision.
-  const isLatest = !!item && item.version === detail.latestVersion;
-  const asksForChange: NoteLine[] = (isLatest ? revisionNotes(db, r.requirement_id) : []).map((n) => ({
+  const asksForChange: NoteLine[] = revisionAsks.map((n) => ({
     key: n.id,
     who:
       n.kind === "sent_back"
@@ -220,23 +159,17 @@ export default async function WriteAnswersPage({
             : null,
     quote: n.quote ?? "",
   }));
-  const revision = item && isLatest ? revisedFrom(db, item.response_item_id) : null;
-  // Audit W-08: the expert questions on this question, and what came back.
-  const asks: ExpertAsk[] = smeView(db, rfp_id)
-    .filter((q) => q.requirement_id === r.requirement_id && q.status !== "withdrawn")
-    .map((q) => {
-      const overdue = isOverdue(q, now);
-      const state = q.answer
-        ? `answered ${day(q.answer.at)}`
-        : overdue
-          ? `overdue${q.due_at ? ` since ${day(q.due_at)}` : ""}`
-          : q.status === "pending_dispatch_approval" || q.status === "draft"
-            ? "drafted, not sent yet"
-            : `waiting${q.due_at ? `, due ${day(q.due_at)}` : ""}`;
-      return { id: q.id, person: q.person?.name ?? null, state, overdue, answer: q.answer?.text ?? null, note: q.answer?.note ?? null, href: `/rfps/${rfp_id}/review?q=${q.id}` };
-    });
-  // A review link's verdict belongs under the question too, so a send-back isn't only in Reviewer packets.
-  const reviews: AnswerReview[] = answerReviewsFor(db, r.requirement_id, now).map(({ request: q, reviewer }) => ({
+  const asks: ExpertAsk[] = page.asks.map((q) => {
+    const state = q.answer
+      ? `answered ${day(q.answer.at)}`
+      : q.overdue
+        ? `overdue${q.due_at ? ` since ${day(q.due_at)}` : ""}`
+        : q.status === "pending_dispatch_approval" || q.status === "draft"
+          ? "drafted, not sent yet"
+          : `waiting${q.due_at ? `, due ${day(q.due_at)}` : ""}`;
+    return { id: q.id, person: q.person?.name ?? null, state, overdue: q.overdue, answer: q.answer?.text ?? null, note: q.answer?.note ?? null, href: `/rfps/${rfp_id}/review?q=${q.id}` };
+  });
+  const reviews: AnswerReview[] = page.reviews.map(({ request: q, reviewer }) => ({
     id: q.review_id,
     person: reviewer,
     state: q.status === "completed" && q.action ? `${VERDICT_WORDS[q.action as keyof typeof VERDICT_WORDS] ?? "Answered"}, ${day(q.completed_at)}` : `link open until ${day(q.expires_at)}`,
@@ -246,12 +179,6 @@ export default async function WriteAnswersPage({
     older: item && q.version != null && q.version < item.version ? `version ${q.version}` : null,
     href: `/rfps/${rfp_id}/review?view=packets`,
   }));
-  const questionsDue = db.select({ d: rfp_opportunities.questions_deadline }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()?.d ?? null;
-  const canAskBuyer = !questionsDue || new Date(questionsDue).getTime() > now.getTime();
-  const term = contractTermFor(db, rfp_id, r.requirement_id);
-  // D-124: reworded repeats are found in the background; the note reads what was found.
-  maybeLinkReworded(db, gateway, rfp_id);
-  const labelOf = new Map(rows.map((row) => [row.requirement_id, row.label] as const));
   const sameHref = (id: string) => `${basePath}?requirement=${id}${filter !== defaultFilter ? `&filter=${filter}` : ""}`;
   const link = "font-semibold text-foreground underline-offset-2 hover:underline focus-visible:focus-ring";
   // The notes read lib/write/answer-notes.ts, as the Document's margin does; Answers shows them whole, with their links.
@@ -340,10 +267,8 @@ export default async function WriteAnswersPage({
   };
   // Audit W-12: the notes about this question, shown whole when there's one and folded when there are more.
   // D-127: an executive summary or cover letter is drafted from the rest of the bid.
-  const summaryAsk = summaryKind({ requirement_text: r.text, source_label: r.label });
-  const summary = summaryAsk ? { kind: summaryAsk, answers: answeredElsewhere(db, rfp_id, r.requirement_id) } : null;
   const notes: Array<{ key: string; kind: string; urgent: boolean; node: React.ReactNode }> = [
-    ...answerNotes(db, notesContext(db, rfp_id, labelOf), { requirement_id: r.requirement_id, item }).map((n) => ({ key: n.key, kind: n.kind, urgent: n.urgent, node: noteNode(n) })),
+    ...page.notes.map((n) => ({ key: n.key, kind: n.kind, urgent: n.urgent, node: noteNode(n) })),
     ...(summary
       ? [
           {
@@ -416,7 +341,7 @@ export default async function WriteAnswersPage({
             />
             <DraftingNotes
               rfpId={rfp_id}
-              view={{ notes: draftingNotes.notes, targets: draftingNotes.targets.length, approved: draftingNotes.approved, waiting: pendingFor(db, rfp_id).length, running: draftingNotes.running, consistency }}
+              view={{ notes: draftingNotes.notes, targets: draftingNotes.targets.length, approved: draftingNotes.approved, waiting: pendingChanges, running: draftingNotes.running, consistency }}
               costEach={perDraft || null}
               maxChars={NOTES_CHARS}
               save={saveDraftingNotes}
