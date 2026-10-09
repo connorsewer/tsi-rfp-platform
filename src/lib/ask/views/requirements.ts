@@ -1,0 +1,119 @@
+import { eq } from "drizzle-orm";
+import { rfp_opportunities } from "@/lib/domain/schema";
+import { requirementsView, type ArtifactView, type CitationRef, type RequirementView } from "@/lib/extract/requirements-view";
+import { COVERAGE_LEVELS } from "@/lib/library/coverage-words";
+import { clipAtWord } from "@/lib/text/clip";
+import { outside } from "../untrusted";
+import { defineView } from "../view";
+
+const FILTERS = ["all", "gates", "artifacts"] as const;
+
+/** Where the package says it: the file's name and place, and the words quoted. Both are the buyer's. */
+const cite = (c: CitationRef) => ({ where: outside("buyer_file", c.label), excerpt: outside("buyer_file", c.excerpt) });
+
+/** A row as the table lists it, its words clipped as a row shows them. */
+function row(r: RequirementView) {
+  if (r.kind === "heading") return { id: r.id, heading: outside("buyer_file", r.text), level: r.heading_level };
+  return {
+    id: r.id,
+    label: r.label,
+    text: outside("buyer_file", clipAtWord(r.text, 160)),
+    kind: r.kind,
+    mandatory: r.mandatory,
+    response: r.response,
+    category: r.category,
+    gate: r.gate ? { category: r.gate.category, suggested: r.gate.classification, decided: r.gate.disposition, by: r.gate.decided_by } : null,
+    library: r.library?.level ?? null,
+  };
+}
+
+/** A row opened: its words in full, where the package says it, the library's best answer, and its gate. */
+function opened(r: RequirementView) {
+  const g = r.gate;
+  return {
+    id: r.id,
+    label: r.label,
+    text: outside("buyer_file", r.text),
+    kind: r.kind,
+    heading_level: r.heading_level,
+    mandatory: r.mandatory,
+    response: r.response,
+    category: r.category,
+    character_limit: r.character_limit,
+    answer_slot: r.slot,
+    part_of: r.parent_label,
+    sources: r.citations.map(cite),
+    library: r.library ? { level: r.library.level, best: r.library.best } : null,
+    gate: g
+      ? {
+          category: g.category,
+          suggested: g.classification,
+          confidence: g.confidence,
+          // The reader's reasons are made of the RFP's words, and quote them.
+          why: outside("buyer_file", g.rationale),
+          sources: g.citations.map(cite),
+          decided: g.disposition,
+          by: g.decided_by,
+          at: g.decided_at,
+          notes: g.notes,
+        }
+      : null,
+  };
+}
+
+/** A form or exhibit the RFP asks for. Its name and condition are the buyer's. */
+const form = (a: ArtifactView) => ({
+  id: a.id,
+  name: outside("buyer_file", a.name),
+  kind: a.kind,
+  timing: a.timing,
+  only_if: outside("buyer_file", a.condition),
+  provided: a.provided,
+  provided_by: a.provided_note,
+  attached: a.attached ? { entry: a.attached.content_item_id, title: a.attached.title, state: a.attached.state, valid_through: a.attached.valid_through } : null,
+  library_has: a.suggestion ? { entry: a.suggestion.content_item_id, title: a.suggestion.title, state: a.suggestion.state } : null,
+  wanted: a.wanted,
+  people_files: a.personnel ? { kind: a.personnel.kind, attached: a.personnel.attached.map((f) => ({ person: f.person, title: f.title, state: f.state })), on_file: a.personnel.proposals.length } : null,
+  sources: a.citations.map((c) => outside("buyer_file", c.label)),
+});
+
+/**
+ * Triage › Requirements, opened on `?filter=` (all, gates, artifacts), `?kind=`, `?mandatory=`,
+ * `?library=`, `?q=` and `?req=` as the page is: the counts, the library read, the rows that match,
+ * and the open row in full with where the package says it and its gate; on `?filter=artifacts`, the
+ * forms and exhibits. The requirements, headings, files and quotes are the buyer's, and so are the
+ * reader's reasons for a gate, which are made of them: all of it comes back marked.
+ */
+export const requirementsPageView = defineView({
+  route: "/rfps/[rfp_id]/requirements",
+  title: "Requirements",
+  read: ({ db, params, search }) => {
+    const { rfp_id } = params;
+    if (!db.select({ id: rfp_opportunities.rfp_id }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()) return null;
+    const data = requirementsView(db, rfp_id);
+    const want = search.get("filter");
+    const filter = FILTERS.find((f) => f === want) ?? "all";
+    const kind = search.get("kind");
+    const mandatory = search.get("mandatory");
+    const library = COVERAGE_LEVELS.find((l) => l === search.get("library")) ?? null;
+    const words = (search.get("q") ?? "").toLowerCase().split(/\s+/).filter(Boolean);
+    const matches = data.rows.filter(
+      (r) =>
+        (filter !== "gates" || r.gate) &&
+        (!kind || r.kind === kind) &&
+        (!mandatory || r.mandatory === mandatory) &&
+        (!library || r.library?.level === library) &&
+        words.every((w) => `${r.label} ${r.text} ${r.category}`.toLowerCase().includes(w)),
+    );
+    const open = filter === "artifacts" ? undefined : data.rows.find((r) => r.id === search.get("req"));
+    const f = data.facts;
+    return {
+      filter,
+      counts: { rows: data.rows.length, requirements: f.requirements, questions: f.questions, answer_slots: f.slots, gates: f.gates, gates_open: f.unresolved, forms_and_exhibits: data.artifacts.length },
+      library_read: data.coverage,
+      ...(filter === "artifacts"
+        ? { forms_and_exhibits: data.artifacts.map(form) }
+        : { search: { kind, mandatory, library, q: words.join(" ") || null }, shown: matches.length, rows: matches.map(row), open: open ? opened(open) : null }),
+    };
+  },
+});

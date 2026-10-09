@@ -1,0 +1,109 @@
+import { reviewPage } from "@/lib/review/review-page";
+import { SME_FILTERS, inFilter, isOverdue, type SmeFilter, type SmeRow } from "@/lib/review/sme-rows";
+import { actorName } from "@/lib/shell/people";
+import { dayInZone, teamZone } from "@/lib/time/zone";
+import { stripMarkers } from "@/lib/write/citations";
+import { outside } from "../untrusted";
+import { defineView } from "../view";
+
+const FILTERS: readonly string[] = SME_FILTERS.map((f) => f.key);
+
+/** The open question as the detail shows it: who it goes to, the body, the dispatch and the answer. */
+function openQuestion(r: SmeRow, now: Date, name: (id: string | null) => string | null) {
+  const overdue = isOverdue(r, now);
+  const away = !!r.person?.away_until && r.person.away_until >= dayInZone(now, teamZone());
+  return {
+    id: r.id,
+    subject: outside("buyer_file", r.subject),
+    status: r.status,
+    overdue,
+    due: r.due_at,
+    to: r.person ? { name: r.person.name, role: r.person.title ?? r.person.department } : null,
+    subject_area: r.domain,
+    routing: r.routing,
+    // D-022: who else covers the area, with the phone and email the page shows, only while an unanswered question is overdue or its expert away.
+    cover:
+      r.alternate && !r.answer && (overdue || away)
+        ? { away_until: away ? r.person!.away_until : null, ask_instead: { name: r.alternate.name, role: r.alternate.role, phone: r.alternate.phone, email: r.alternate.email } }
+        : null,
+    on: r.requirement_id ? { requirement_id: r.requirement_id, label: r.requirement_label, version: r.response_version } : null,
+    body: outside("buyer_file", r.body),
+    dispatch: r.dispatch ? { by: name(r.dispatch.by), at: r.dispatch.at } : null,
+    answer:
+      r.answer && r.status !== "pending_dispatch_approval" && r.status !== "withdrawn"
+        ? { text: outside("expert_reply", r.answer.text), at: r.answer.at, by: name(r.answer.by), jev: r.answer.note?.text ?? null }
+        : null,
+  };
+}
+
+/**
+ * Review › Expert questions, opened on `?status=` and `?q=` as the page is: the questions in the
+ * filter and the open one with who it goes to, its body, the dispatch and the answer. With
+ * `?view=packets` (and `?person=`), Reviewer packets: who has answers waiting, one reviewer's
+ * packet, and every review link on the RFP, never a link's token or address. An expert question
+ * is drafted from the buyer's question and quotes it, so its subject and body come back marked as
+ * the buyer's, as does a packet's question. An expert's answer and a reviewer's reason through a
+ * review link are the expert's, marked too.
+ */
+export const expertQuestionsView = defineView({
+  route: "/rfps/[rfp_id]/review",
+  title: "Expert questions",
+  read: ({ db, params, search }) => {
+    const p = reviewPage(db, params.rfp_id, { view: search.get("view") ?? undefined, person: search.get("person") ?? undefined });
+    if (!p) return null;
+
+    if (!p.packets) {
+      const now = new Date();
+      const roster = new Map(Object.entries(p.roster));
+      const name = (id: string | null) => (id ? actorName(id, roster) : null);
+      const status = search.get("status") ?? "";
+      const filter = (FILTERS.includes(status) ? status : "all") as SmeFilter;
+      const shown = p.rows.filter((r) => inFilter(r, filter, now));
+      const open = shown.find((r) => r.id === search.get("q")) ?? shown[0] ?? null;
+      return {
+        showing: "expert_questions",
+        filter,
+        counts: Object.fromEntries(SME_FILTERS.map((f) => [f.key, p.rows.filter((r) => inFilter(r, f.key, now)).length])),
+        questions: shown.map((r) => ({ id: r.id, subject: outside("buyer_file", r.subject), status: r.status, overdue: isOverdue(r, now), on: r.requirement_label, to: r.person?.name ?? null, due: r.due_at })),
+        open: open ? openQuestion(open, now, name) : null,
+      };
+    }
+
+    const { fix, reviewers, packet, linkRows } = p;
+    return {
+      showing: "reviewer_packets",
+      reviewers: reviewers.map((r) => ({ person_id: r.person_id, name: r.name, department: r.department, answers: r.item_count })),
+      packet: packet
+        ? {
+            person_id: packet.person_id,
+            name: packet.name,
+            department: packet.department,
+            subject_areas: [...new Set(packet.items.flatMap((e) => e.matched_domains))],
+            due: packet.due_at,
+            answers: packet.items.map((e) => ({
+              requirement_id: e.requirement.requirement_id,
+              label: fix(e.requirement.source_label) ?? `Requirement ${e.requirement.ordinal + 1}`,
+              question: outside("buyer_file", e.requirement.requirement_text),
+              asked_to_confirm: e.requested_action,
+              version: e.response_item.version,
+              answer: stripMarkers(e.response_item.response_text),
+              evidence: e.evidence,
+            })),
+          }
+        : null,
+      // Never the token or the link's address: those are the reviewer's credential.
+      review_links: linkRows.map((r) => ({
+        id: r.review_id,
+        reviewer: r.reviewer,
+        department: r.department,
+        on: r.answerLabel,
+        version: r.version,
+        status: r.shownStatus,
+        verdict: r.action,
+        completed_at: r.completed_at,
+        open_until: r.shownStatus === "open" ? r.expires_at : null,
+        reason: outside("expert_reply", r.reason),
+      })),
+    };
+  },
+});

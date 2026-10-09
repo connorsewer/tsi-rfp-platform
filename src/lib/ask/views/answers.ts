@@ -114,7 +114,8 @@ async function readAnswers({ db, principal, params, search }: ViewContext, defau
           })),
           expert_questions: p.asks.map((q) => ({
             id: q.id,
-            subject: q.subject,
+            // Drafted from the buyer's question, so it can quote it, as the Expert questions view reads it.
+            subject: outside("buyer_file", q.subject),
             to: q.person?.name ?? null,
             status: q.status,
             overdue: q.overdue,

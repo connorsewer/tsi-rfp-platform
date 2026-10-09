@@ -1,23 +1,17 @@
-import { asc, eq } from "drizzle-orm";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { dueInLabel } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
 import { DraftSmeSheet } from "@/components/write/draft-sme-sheet";
 import { ReviewLinksPanel } from "@/components/write/review-links-panel";
 import { SmeQuestions } from "@/components/write/sme-questions";
 import { getDb } from "@/lib/domain/db";
-import { people, requirements, response_items } from "@/lib/domain/schema";
-import { reviewerPacket, reviewersWithPackets } from "@/lib/review/packets";
-import { reviewRequestsFor } from "@/lib/review/review-links";
-import { ownedDomains, routeToOwner } from "@/lib/review/sme";
-import { rfpLob } from "@/lib/people/directory";
-import { smeView } from "@/lib/review/sme-view";
+import { reviewPage } from "@/lib/review/review-page";
 import { cn } from "@/lib/utils";
 import { withdrawReviewLink } from "../drafting/review-link-actions";
 import { approveQuestionDispatch, changeQuestionDue, draftQuestion, recordQuestionAnswer } from "./actions";
 import { me } from "@/lib/shell/me";
 import { RichBlocks } from "@/components/tsi/rich-text";
-import { labelFixer } from "@/lib/rfp/source-label";
 import { readableCitations } from "@/components/write/citations";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
@@ -36,29 +30,13 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
   const { rfp_id } = await params;
   const query = (await searchParams) as Record<string, string | undefined>;
   const db = getDb();
-  const rows = smeView(db, rfp_id);
-  const packets = query.view === "packets";
+  const page = reviewPage(db, rfp_id, query);
+  if (!page) notFound();
 
-  const fix = labelFixer(db, rfp_id);
-  if (!packets) {
-    const reqs = db
-      .select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal, text: requirements.requirement_text })
-      .from(requirements)
-      .where(eq(requirements.rfp_id, rfp_id))
-      .orderBy(asc(requirements.ordinal))
-      .all()
-      .map((r) => ({ id: r.id, label: `${fix(r.label) ?? `Requirement ${r.ordinal + 1}`}: ${r.text.slice(0, 70)}${r.text.length > 70 ? "…" : ""}` }));
+  if (!page.packets) {
+    const { rows, reqs, domains, askTo, roster } = page;
     // AE-2: a viewer reads the due date; the act would refuse them anyway.
     const canEdit = (await me()).role !== "viewer";
-    // Audit A5-10: the same Ask an expert sheet as Answers, saying who each subject area goes to.
-    const domains = ownedDomains(db);
-    const lob = rfpLob(db, rfp_id);
-    const askTo: Record<string, string> = {};
-    for (const d of domains) {
-      const to = routeToOwner(db, d, { lob });
-      if (to.person_id) askTo[d] = to.name;
-    }
-    const roster = Object.fromEntries(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name]));
     return (
       <SmeQuestions
         rfpId={rfp_id}
@@ -76,19 +54,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
     );
   }
 
-  const reviewers = reviewersWithPackets(db, rfp_id);
-  const personId = query.person ?? reviewers[0]?.person_id;
-  const packet = personId ? reviewerPacket(db, rfp_id, personId) : null;
-  const answerLabels = new Map(
-    db
-      .select({ id: response_items.response_item_id, label: requirements.source_label })
-      .from(response_items)
-      .innerJoin(requirements, eq(requirements.requirement_id, response_items.requirement_id))
-      .where(eq(response_items.rfp_id, rfp_id))
-      .all()
-      .map((r) => [r.id, fix(r.label) ?? "Answer"] as const),
-  );
-  const linkRows = reviewRequestsFor(db, rfp_id).map((r) => ({ ...r, answerLabel: r.target_type === "sme_question" ? "Question" : (answerLabels.get(r.target_id) ?? "Library entry") }));
+  const { fix, reviewers, personId, packet, linkRows } = page;
 
   return (
     <div data-page-bleed className="@container flex h-full min-h-0 flex-col">

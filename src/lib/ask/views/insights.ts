@@ -1,0 +1,62 @@
+import { leadershipInsights } from "@/lib/insights/leadership";
+import { libraryInsights } from "@/lib/insights/library";
+import { teamInsights } from "@/lib/insights/team";
+import { clipAtWord } from "@/lib/text/clip";
+import { outside } from "../untrusted";
+import { defineView } from "../view";
+
+/** The page's three views, in its tabs' order; the first is where it opens. */
+const INSIGHTS = ["leadership", "library", "team"] as const;
+
+const NO_REASON = "No reason recorded";
+
+/**
+ * Insights, opened on `?view=` as the page is: Leadership (the pipeline, the funnel, what is due,
+ * how bids turned out), Library (trust, recheck dates, the most used answers, the questions the
+ * library couldn't answer) or Team (bids per analyst, open work, expert replies). The questions
+ * the library couldn't answer are the buyer's, and a pass reason can be the CRM's own words; both
+ * come back marked.
+ */
+export const insightsView = defineView({
+  route: "/insights",
+  title: "Insights",
+  read: ({ db, search }) => {
+    const view = INSIGHTS.find((v) => v === search.get("view")) ?? "leadership";
+    if (view === "library") {
+      const d = libraryInsights(db);
+      return {
+        view,
+        health: d.health,
+        overdue: d.overdue,
+        topics: d.topics,
+        recheck_due: d.due,
+        most_used: d.most_used.map((u) => ({ id: u.content_item_id, title: u.title, topic: u.topic, trust: u.trust_status, used: u.usage_count, outcomes: u.signal })),
+        gaps: d.gaps.map((g) => ({
+          topic: g.domain,
+          questions: g.count,
+          covered_by: g.covered_by,
+          examples: g.questions.map((q) => ({ rfp_id: q.rfp_id, rfp: q.rfp_name, requirement_id: q.requirement_id, label: q.label, text: outside("buyer_file", clipAtWord(q.text, 200)), why: q.why })),
+        })),
+      };
+    }
+    if (view === "team") return { view, ...teamInsights(db) };
+    const d = leadershipInsights(db);
+    return {
+      view,
+      active: d.active,
+      live: d.live,
+      funnel: {
+        ...d.funnel,
+        // The form's pick, or the CRM's Reason for Pass for a bid passed there, which can say anything.
+        pass_reasons: d.funnel.pass_reasons.map((p) => ({ reason: p.reason === NO_REASON ? p.reason : outside("crm_note", p.reason), count: p.count })),
+      },
+      stages: d.stages,
+      due: d.due.map((r) => ({ rfp_id: r.rfp_id, rfp: r.short_name, state: r.lifecycle_state, due: r.submission_deadline, time_zone: r.submission_timezone, days: r.days, schedule: r.schedule, approved: r.approved, answers: r.answers })),
+      due_in_30_days: d.due_30,
+      at_risk_in_30_days: d.at_risk_30,
+      outcomes: d.win,
+      quarters: d.quarters,
+      cycle: d.cycle,
+    };
+  },
+});

@@ -1,18 +1,13 @@
 import { monthDayTime } from "@/lib/format/date";
-import { desc, eq, isNotNull, sql } from "drizzle-orm";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { SettingsGroup } from "@/components/tsi/settings-group";
 import { getDb } from "@/lib/domain/db";
-import { rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { CrmImportForm } from "./crm-import-form";
 import { CrmSyncForm } from "./crm-sync-form";
 import { CrmWriteForm, CrmWriteSwitch } from "./crm-write-form";
-import { crmWriteSwitch } from "@/lib/crm/write-switch";
+import { crmPage } from "@/lib/crm/crm-page";
 import { signInOn } from "@/lib/shell/actor";
 import { me } from "@/lib/shell/me";
-import { crm } from "@/lib/crm/zoho";
-import { crmSyncStarted, lastCrmSync } from "@/lib/crm/sync";
-import { crmWriteStarted } from "@/lib/crm/write-back";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const metadata = { title: "CRM · Settings · TSI RFX" };
@@ -35,20 +30,10 @@ const WHAT_IT_DOES = [
  */
 export default async function CrmSettingsPage() {
   await showViewerTimes();
-  const db = getDb();
-  const linked = db.select({ n: sql<number>`count(*)` }).from(rfp_opportunities).where(isNotNull(rfp_opportunities.zoho_rfp_record_id)).get()?.n ?? 0;
-  const last = db.select().from(workflow_events).where(eq(workflow_events.event_type, "zoho.rfps_imported")).orderBy(desc(workflow_events.sequence)).limit(1).get();
-
-  const connected = crm().configured();
-  const started = connected && crmSyncStarted(db);
-  const writing = started && crmWriteStarted(db);
-  const auto = lastCrmSync();
+  const { linked, last, connected, started, writing, auto, sw, off, run } = crmPage(getDb());
   // Audit A5-23: write-back has an off switch here, a super admin's; the page says plainly whether it is on.
-  const sw = crmWriteSwitch(db);
-  const off = sw.env_off || sw.off;
   const admin = !signInOn() || (await me()).role === "super_admin";
   const writeState = sw.env_off ? "Writing to the CRM is off on this server" : !writing ? "Writing to the CRM hasn't started" : sw.off ? "Writing to the CRM is off" : "Writing to the CRM is on";
-  const run = last?.metadata as { created?: number; updated?: number; unchanged?: number; skipped?: number; people_added?: number; rows?: number } | null | undefined;
 
   return (
     <PageFrame width="split">
