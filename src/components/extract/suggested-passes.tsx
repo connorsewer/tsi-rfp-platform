@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions";
 import type { RequirementView } from "@/lib/extract/requirements-view";
 import { cn } from "@/lib/utils";
+import { FormError } from "@/components/tsi/form-error";
 
 export type GateRow = RequirementView & { gate: NonNullable<RequirementView["gate"]> };
 
@@ -143,9 +144,9 @@ export function SuggestedPasses({
         <Textarea id={`${ids}-notes`} value={notes} onChange={(e) => setNotes(e.target.value)} className="min-h-14" rows={2} placeholder="What you checked them against" />
       </div>
       {error && (
-        <p role="alert" className="text-table text-gov-contradicts">
+        <FormError>
           {error}
-        </p>
+        </FormError>
       )}
       <div className="flex flex-wrap items-center gap-3">
         <SubmitButton missing={missing} pending={pending} keys={null} primary={false} variant="outline">

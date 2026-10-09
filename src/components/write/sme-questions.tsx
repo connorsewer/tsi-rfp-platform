@@ -31,6 +31,7 @@ import { LinkBox } from "./link-box";
 import { useEmailOn } from "@/components/shell/email-provider";
 import { firstName } from "@/lib/text/first-name";
 import { useZone } from "@/components/shell/zone";
+import { FormError } from "@/components/tsi/form-error";
 
 const FILTER_KEYS = SME_FILTERS.map((f) => f.key);
 
@@ -230,7 +231,7 @@ export function DueEditor({ rfpId, row, now, setDue }: { rfpId: string; row: Sme
       <Button type="button" size="xs" variant="ghost" onClick={() => setEditing(false)}>
         Cancel
       </Button>
-      {error && <span className="basis-full text-gov-contradicts">{error}</span>}
+      {error && <FormError inline className="basis-full">{error}</FormError>}
     </form>
   );
 }

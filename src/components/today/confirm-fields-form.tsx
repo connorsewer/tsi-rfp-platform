@@ -16,6 +16,7 @@ import type { ExtractActionResult } from "@/app/rfps/[rfp_id]/extraction/actions
 import type { OpenField } from "@/lib/today/detail";
 import { ActBar, DetailScroll } from "./act-parts";
 import { Recorder } from "@/components/shell/signed-in";
+import { FormError } from "@/components/tsi/form-error";
 
 /**
  * confirm_fields inline (WO-UI-06). One row per open field; every filled row goes
@@ -150,9 +151,9 @@ export function ConfirmFieldsForm({
                     />
                     {fieldKind(f.name) !== "text" && f.extracted && <p className="mt-1 truncate text-meta text-muted-foreground">Read as &ldquo;{f.extracted}&rdquo;</p>}
                     {errors[f.id] && (
-                      <p id={`${id}_error`} role="alert" className="mt-1 text-meta text-gov-contradicts">
+                      <FormError id={`${id}_error`} className="mt-1 text-meta">
                         {errors[f.id]}
-                      </p>
+                      </FormError>
                     )}
                   </TableCell>
                 </TableRow>

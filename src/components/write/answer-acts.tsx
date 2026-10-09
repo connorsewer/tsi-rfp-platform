@@ -33,6 +33,13 @@ import { Spinner } from "@/components/ui/spinner";
 import { Segmented } from "@/components/tsi/sub-nav";
 import { Recorder } from "@/components/shell/signed-in";
 import { Morph } from "@/components/tsi/morph";
+import { FormError } from "@/components/tsi/form-error";
+
+/** "1,240 characters of 1,000": over the limit it is an error, so it carries the icon (DESIGN.md Color). */
+function Count({ count, limit }: { count: number; limit: number | null }) {
+  const words = `${count.toLocaleString()} characters${limit ? ` of ${limit.toLocaleString()}` : ""}`;
+  return limit !== null && count > limit ? <FormError inline quiet>{words}</FormError> : <>{words}</>;
+}
 
 /**
  * Audit A-10. A single letter that spends money asks once: the first press says what the second
@@ -154,9 +161,8 @@ export function EditableBody({
   return (
     <div data-answer-editor className="flex flex-col gap-1.5" onKeyDown={(e) => onEditorEscape(e, editorEscapeRef.current)}>
       <RichTextEditor ariaLabel="Answer text" autoFocus value={text} onChange={setText} atoms={atoms} contentClassName="min-h-80 font-reading text-reading" />
-      <p className={cn("text-meta tabular-nums", characterLimit !== null && count > characterLimit ? "text-gov-contradicts" : "text-tertiary")}>
-        {count.toLocaleString()} characters
-        {characterLimit ? ` of ${characterLimit.toLocaleString()}` : ""}. Citations move and delete as one piece.
+      <p className="text-meta tabular-nums text-tertiary">
+        <Count count={count} limit={characterLimit} />. Citations move and delete as one piece.
       </p>
     </div>
   );
@@ -473,9 +479,9 @@ export function ActionBar(props: ActionBarProps) {
         </div>
       )}
       {mode === "edit" && act.error && (
-        <p role="alert" className="border-b border-border px-6 py-2 text-table text-gov-contradicts">
+        <FormError className="border-b border-border px-6 py-2">
           {act.error}
-        </p>
+        </FormError>
       )}
       <div className="flex flex-wrap items-center gap-2 px-6 py-2.5 @max-xl/acts:px-4">
         {mode === "idle" && (
@@ -511,9 +517,9 @@ export function ActionBar(props: ActionBarProps) {
             ))}
             <span className="flex-1" />
             {act.error && (
-              <p role="alert" className="max-w-sm text-table text-gov-contradicts">
+              <FormError className="max-w-sm">
                 {act.error}
-              </p>
+              </FormError>
             )}
             {mustEdit && (
               <p id="blocked-line" className="max-w-md text-table text-pretty text-muted-foreground @max-xl/acts:order-first @max-xl/acts:w-full @max-xl/acts:max-w-none">
@@ -634,9 +640,15 @@ function InlineForm({
         {text}
       </label>
       <Textarea id={id} autoFocus required value={value} onChange={(e) => onChange(e.target.value)} className="min-h-16" aria-describedby={`${id}-hint`} />
-      <p id={`${id}-hint`} role={error ? "alert" : undefined} className={cn("text-meta", error ? "text-gov-contradicts" : "text-tertiary")}>
-        {error ?? hint}
-      </p>
+      {error ? (
+        <FormError id={`${id}-hint`} className="text-meta">
+          {error}
+        </FormError>
+      ) : (
+        <p id={`${id}-hint`} className="text-meta text-tertiary">
+          {hint}
+        </p>
+      )}
     </div>
   );
 }
@@ -771,9 +783,9 @@ export function AskExpertSheet({
               </p>
             )}
             {linking.error && (
-              <p role="alert" className="text-table text-gov-contradicts">
+              <FormError>
                 {linking.error}
-              </p>
+              </FormError>
             )}
             {!made && drafted.to && <p className="text-meta text-tertiary">Later leaves it in Expert questions, waiting for your approval.</p>}
             {made && (
@@ -844,9 +856,9 @@ export function AskExpertSheet({
               {domain && askTo?.[domain] && <p className="text-meta text-muted-foreground">Goes to {askTo[domain]}.</p>}
             </div>
             {act.error && (
-              <p role="alert" className="text-table text-gov-contradicts">
+              <FormError>
                 {act.error}
-              </p>
+              </FormError>
             )}
             <div className="flex items-center gap-3">
               <SubmitButton missing={missing} pending={act.pending} keys={null} primary={false}>
@@ -1015,9 +1027,9 @@ export function DraftThisAnswer({
       />
       {costLine && !pending && <p className="-mt-4 text-meta text-tertiary">{costLine}</p>}
       {result && !result.ok && (
-        <p role="alert" className="mt-3 max-w-md text-table text-gov-contradicts">
+        <FormError className="mt-3 max-w-md">
           {result.message}
-        </p>
+        </FormError>
       )}
       {sheet}
     </div>
@@ -1062,7 +1074,6 @@ function WriteYourself({
   useUnsavedGuard(!!text.trim(), "Discard what you wrote?", leavesAnswer);
 
   const count = plainText(text).length;
-  const over = characterLimit !== null && count > characterLimit;
   return (
     <form
       ref={formRef}
@@ -1079,14 +1090,13 @@ function WriteYourself({
         Your answer, saved as version 1 under your name
       </label>
       <RichTextEditor ariaLabelledBy={id} autoFocus value={text} onChange={setText} />
-      <p className={cn("mt-1.5 text-meta tabular-nums", over ? "text-gov-contradicts" : "text-tertiary")}>
-        {count.toLocaleString()} characters
-        {characterLimit ? ` of ${characterLimit.toLocaleString()}` : ""}. Checks run on it like any draft; it cites no library source unless you add one later.
+      <p className="mt-1.5 text-meta tabular-nums text-tertiary">
+        <Count count={count} limit={characterLimit} />. Checks run on it like any draft; it cites no library source unless you add one later.
       </p>
       {act.error && (
-        <p role="alert" className="mt-2 text-table text-gov-contradicts">
+        <FormError className="mt-2">
           {act.error}
-        </p>
+        </FormError>
       )}
       <div className="mt-3 flex items-center justify-end gap-2">
         <Button type="button" variant="ghost" onClick={cancel}>

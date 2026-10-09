@@ -13,6 +13,7 @@ import { actorName } from "@/lib/shell/people";
 import type { AddFilesActionResult } from "@/app/rfps/[rfp_id]/package/actions";
 import { Recorder } from "@/components/shell/signed-in";
 import { useZone } from "@/components/shell/zone";
+import { FormError } from "@/components/tsi/form-error";
 
 const TEXT_LINE: Record<string, string> = {
   read: "Text read",
@@ -143,13 +144,17 @@ export function AddFilesDialog({
                 }}
                 className="h-auto py-1.5 file:mr-3 file:rounded-sm file:border-0 file:bg-muted file:px-2 file:py-1 file:text-body file:font-semibold"
               />
-              <p id="add-files-help" className={tooBig ? "text-meta text-gov-contradicts" : "text-meta text-muted-foreground"}>
-                {tooBig
-                  ? `${formatBytes(picked.bytes)} picked. Up to ${UPLOAD_LIMIT_MB} MB goes in one batch, so add these in smaller groups.`
-                  : picked.count > 0
+              {tooBig ? (
+                <FormError id="add-files-help" className="text-meta">
+                  {`${formatBytes(picked.bytes)} picked. Up to ${UPLOAD_LIMIT_MB} MB goes in one batch, so add these in smaller groups.`}
+                </FormError>
+              ) : (
+              <p id="add-files-help" className="text-meta text-muted-foreground">
+                {picked.count > 0
                     ? `${picked.count} ${picked.count === 1 ? "file" : "files"}, ${formatBytes(picked.bytes)}. Any type, up to ${UPLOAD_LIMIT_MB} MB together.`
                     : `Any type, up to ${UPLOAD_LIMIT_MB} MB together. PDF, Word and Excel text is read so the inventory can see it.`}
               </p>
+              )}
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="add-files-note">Note</Label>
@@ -159,9 +164,9 @@ export function AddFilesDialog({
               </p>
             </div>
             {result && !result.ok && (
-              <p role="alert" className="text-table text-gov-contradicts">
+              <FormError>
                 {result.message}
-              </p>
+              </FormError>
             )}
             <DialogFooter className="items-center">
               <span className="mr-auto text-meta text-muted-foreground">Records as <Recorder fallback={actorName(actorId)} /></span>

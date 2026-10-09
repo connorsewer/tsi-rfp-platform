@@ -151,7 +151,7 @@ function DueColumns({ months }: { months: MonthDue[] }) {
           <li key={m.label} className="flex min-w-0 flex-col items-center">
             <span aria-hidden className="flex h-40 w-full flex-col items-center justify-end gap-1 border-b border-border-strong">
               <span className={cn("text-meta tabular-nums", hot ? "font-semibold text-foreground" : "text-muted-foreground")}>{fmt(m.count)}</span>
-              {m.count > 0 && <span className="w-3/5 max-w-6 rounded-t-bar" style={{ height: `${Math.max(3, (m.count / max) * 80)}%`, background: m.overdue ? "var(--gov-unverified)" : "var(--data-1)" }} />}
+              {m.count > 0 && <span className="w-3/5 max-w-6 rounded-t-bar" style={{ height: `${Math.max(3, (m.count / max) * 80)}%`, background: m.overdue ? "var(--data-2)" : "var(--data-1)" }} />}
             </span>
             <span className={cn("flex items-center gap-1 pt-1.5 text-meta", hot ? "text-foreground" : "text-muted-foreground")}>
               {hot && <ClockAlert aria-hidden className="size-3" />}

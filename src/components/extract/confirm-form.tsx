@@ -9,6 +9,7 @@ import { SubmitButton } from "@/components/tsi/submit-button";
 import { Button } from "@/components/ui/button";
 import { FieldValueInput, fieldKind, pickable } from "./field-value-input";
 import type { ExtractActionResult } from "@/app/rfps/[rfp_id]/extraction/actions";
+import { FormError } from "@/components/tsi/form-error";
 
 /**
  * package.md Fields sheet, in the HumanActForm shape: the suggested value sits beside an
@@ -105,9 +106,9 @@ export function ConfirmForm({
         <p className="text-meta text-muted-foreground">Nothing was read for this field. Enter what the package says, or what you know.</p>
       )}
       {error && (
-        <p role="alert" className="text-table text-gov-contradicts">
+        <FormError>
           {error}
-        </p>
+        </FormError>
       )}
       <div className="flex flex-wrap items-center gap-3">
         <SubmitButton missing={value.trim() ? null : "Enter the confirmed value first."} pending={pending} keys={keys ? "⌘↵" : null} primary={false}>

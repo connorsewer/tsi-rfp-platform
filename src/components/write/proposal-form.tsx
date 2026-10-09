@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { FormError } from "@/components/tsi/form-error";
 
 /**
  * D-177. Draft › Proposal: the whole package in Nikki's branded template. What the app knows is
@@ -49,7 +50,7 @@ function Text({ k, label, hint, fields, set, missing, area, rows }: { k: string;
     value: fields[k] ?? "",
     "aria-describedby": hint ? hintId : undefined,
     "data-missing": missing.has(k) || undefined,
-    className: cn("data-missing:border-gov-unverified", area && "min-h-16"),
+    className: cn("data-missing:border-dashed data-missing:border-border-strong", area && "min-h-16"),
   };
   return (
     <div className="flex flex-col gap-1.5">
@@ -278,9 +279,13 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
             Save
           </Button>
           {message && (
-            <p role={message.ok ? "status" : "alert"} className={cn("text-table", !message.ok && "text-gov-contradicts")}>
-              {message.message}
-            </p>
+            message.ok ? (
+              <p role="status" className="text-table">
+                {message.message}
+              </p>
+            ) : (
+              <FormError>{message.message}</FormError>
+            )
           )}
         </div>
       </StageColumns>

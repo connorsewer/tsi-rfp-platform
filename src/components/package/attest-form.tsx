@@ -8,6 +8,7 @@ import type { PackageActionResult } from "@/app/rfps/[rfp_id]/package/actions";
 import { Recorder } from "@/components/shell/signed-in";
 import type { TriageDefaults } from "@/lib/ingest/stage-checks";
 import { TriageFields } from "./triage-fields";
+import { FormError } from "@/components/tsi/form-error";
 
 /**
  * The Triage attestation (BR-008: it names a person). Submitting writes a new `portal_checklists`
@@ -68,9 +69,9 @@ export function AttestForm({
           Records as <b className="font-semibold text-foreground"><Recorder fallback={actorName} /></b>
         </span>
         {result && !result.ok && (
-          <p role="alert" className="basis-full text-table text-gov-contradicts">
+          <FormError className="basis-full">
             {result.message}
-          </p>
+          </FormError>
         )}
       </div>
     </form>

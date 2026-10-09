@@ -9,6 +9,7 @@ import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useZone } from "@/components/shell/zone";
+import { FormError } from "@/components/tsi/form-error";
 
 const DUE_CHOICES = [
   { label: "No date", days: null },
@@ -134,18 +135,18 @@ export function ReviewLinkForm({
         </p>
       </fieldset>
       {result && !result.ok && (
-        <p role="alert" className="text-table text-gov-contradicts">
+        <FormError>
           {result.message}
-        </p>
+        </FormError>
       )}
       <div className="flex items-center gap-3">
         <Button type="submit" variant="outline" pending={pending}>
           Make review link
         </Button>
         {missing && !reviewer && (
-          <span role="alert" className="text-meta text-gov-contradicts">
+          <FormError inline className="text-meta">
             Choose a reviewer first.
-          </span>
+          </FormError>
         )}
       </div>
     </form>
