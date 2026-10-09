@@ -1,9 +1,10 @@
-import { JsonToSseTransformStream, UI_MESSAGE_STREAM_HEADERS, type UIMessageChunk } from "ai";
+import { UI_MESSAGE_STREAM_HEADERS } from "ai";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import type { Principal } from "@/lib/actions/principal";
 import { refuse } from "@/lib/actions/refusal";
 import { askOn } from "@/lib/ask/flag";
+import { withKeepalive } from "@/lib/ask/keepalive";
 import { citedIds, sourcesFor } from "@/lib/ask/sources";
 import { spendOf, turnSpend } from "@/lib/ask/spend";
 import { conversationsFor, loadConversation, openConversation, scrub } from "@/lib/ask/store";
@@ -43,8 +44,6 @@ const Ask = z.object({
   context: Context,
   replaces_turn_id: z.string().max(200).nullish(),
 });
-
-const KEEPALIVE_MS = 30_000;
 
 async function asker(): Promise<Principal | null> {
   const me = await currentMe();
@@ -110,31 +109,4 @@ export async function DELETE(request: NextRequest) {
   const turn = request.nextUrl.searchParams.get("turn");
   if (!turn) return NextResponse.json(refuse("invalid_input", "Name the turn to stop."), { status: 400 });
   return NextResponse.json({ ok: true, stopped: stopTurn(getDb(), principal, turn) });
-}
-
-/**
- * The turn's stream as server-sent events, with a comment every 30 seconds while it runs. It ends
- * once the turn's end is saved, so the panel reads the turn back finished.
- */
-function withKeepalive(stream: ReadableStream<UIMessageChunk>, turnEnded: Promise<unknown>): ReadableStream<Uint8Array> {
-  const events = stream.pipeThrough(new JsonToSseTransformStream()).getReader();
-  const encoder = new TextEncoder();
-  let timer: ReturnType<typeof setInterval> | undefined;
-  return new ReadableStream<Uint8Array>({
-    start(controller) {
-      timer = setInterval(() => controller.enqueue(encoder.encode(": keepalive\n\n")), KEEPALIVE_MS);
-    },
-    async pull(controller) {
-      const { done, value } = await events.read();
-      if (!done) return controller.enqueue(encoder.encode(value));
-      await turnEnded.catch(() => undefined);
-      clearInterval(timer);
-      controller.close();
-    },
-    cancel(reason) {
-      clearInterval(timer);
-      // The person left the page; the turn runs on and is saved as it goes.
-      void events.cancel(reason);
-    },
-  });
 }

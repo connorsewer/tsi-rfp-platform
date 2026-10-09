@@ -21,6 +21,8 @@ describe("Ask's tools", () => {
 
   it("open only the app's own pages", async () => {
     expect(await run(tools.page_open, { path: "https://example.net/x" })).toMatchObject({ ok: false, fix: expect.stringContaining("starting with /") });
+    // A browser reads `/\` as `//`: another site, though the path starts with one slash.
+    for (const path of ["//example.net", "/\\example.net", "/\\example.net/rfps"]) expect(await run(tools.page_open, { path })).toMatchObject({ ok: false, error: "Only pages in this app can be opened." });
     expect(await run(tools.page_open, { path: "/nowhere/at/all" })).toMatchObject({ ok: false, error: "There's no page at /nowhere/at/all." });
     expect(await run(tools.page_open, { path: `/rfps/${rfp.rfp_id}/plan`, highlight: "owners" })).toEqual({ ok: true, opened: `/rfps/${rfp.rfp_id}/plan`, highlight: "owners" });
   });

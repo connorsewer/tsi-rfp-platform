@@ -9,7 +9,7 @@ import { resolveModel } from "@/lib/ai-gateway/providers";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { recording, replayModel } from "./eval/replay";
-import { openConversation, type Part } from "./store";
+import { openConversation, startTurn, type Part } from "./store";
 import { MAX_STEPS, startAskTurn, stopTurn, type Outcome, type Started } from "./turn";
 
 // WO-ask step 1 items 1, 2 and 5: one turn, saved step by step, metered and charged to the person.
@@ -192,6 +192,21 @@ describe("a turn", () => {
     expect(parts(turn_id).filter((p) => p.role === "assistant")).toEqual([]);
   });
 
+  it("stops only the person's own turn, by the turn's row: ann.lee can't stop ann.lee.smith's", () => {
+    const ann = (actor_id: string): Principal => ({ person_id: `p-${actor_id}`, actor_id, role: "writer", via: "ask", correlation_id: "x" });
+    const convo = openConversation(db, ann("ann.lee.smith"), { scope: "across" });
+    if (!convo.ok) throw new Error(convo.message);
+    const turn = startTurn(db, ann("ann.lee.smith"), { conversation_id: convo.conversation.conversation_id, message: [{ type: "text", text: "Hi" }], tier: "reasoning" });
+    if (!turn.ok) throw new Error(turn.message);
+    const status = () => db.select().from(S.ask_turns).where(eq(S.ask_turns.turn_id, turn.turn_id)).get()!.status;
+    // Her turn's id starts with his.
+    expect(turn.turn_id.startsWith("ask.ann.lee.")).toBe(true);
+    expect(stopTurn(db, ann("ann.lee"), turn.turn_id)).toBe(false);
+    expect(status()).toBe("running");
+    expect(stopTurn(db, ann("ann.lee.smith"), turn.turn_id)).toBe(true);
+    expect(status()).toBe("stopped");
+  });
+
   it("ends over the allowance when the spend check refuses a step", async () => {
     db.insert(S.accounts).values({ person_id: W1.person_id, actor_id: W1.actor_id, role: "viewer" }).run();
     db.insert(S.ai_runs)
@@ -242,5 +257,18 @@ describe("stored replays", () => {
     const out = await ask("Never recorded", { model: () => replayModel(dir) });
     expect(out.status).toBe("failed");
     expect(out.note).toMatch(/^No stored replay for this step/);
+  });
+
+  it("meet the spend check before every step, as the provider's model does", async () => {
+    db.insert(S.accounts).values({ person_id: W1.person_id, actor_id: W1.actor_id, role: "viewer" }).run();
+    db.insert(S.ai_runs)
+      .values({ correlation_id: "earlier", task_id: "AI-TASK-009", task_version: "1", kind: "generate", provider: "openai", model_id: "gpt-6-sol", prompt_hash: "h", schema_version: "1", source_reference_ids: [], input_tokens: 0, output_tokens: 0, cost_usd: 5, latency_ms: 0, status: "ok", spend_owner: W1.actor_id })
+      .run();
+    const served: string[] = [];
+    const out = await ask("Anything", { model: () => replayModel(fs.mkdtempSync(path.join(os.tmpdir(), "ask-replay-")), { onServed: (key) => served.push(key), onMissing: (key) => served.push(key) }) });
+    expect(out).toMatchObject({ status: "over_allowance", steps: 0 });
+    // Refused before the replay was asked for anything.
+    expect(served).toEqual([]);
+    expect(runs(out.turn_id)).toMatchObject([{ status: "refused_ceiling", spend_owner: W1.actor_id, via: "ask" }]);
   });
 });

@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { ToolLoopAgent, convertToModelMessages, hasToolCall, stepCountIs, type LanguageModel, type StepResult, type StopCondition, type ToolSet, type UIMessage, type UIMessageChunk } from "ai";
 import type { Principal } from "@/lib/actions/principal";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
@@ -11,7 +12,7 @@ import { policy } from "@/config/policy";
 import { chargeTo } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
 import type { AiProvider, ModelTier } from "@/lib/domain/enums";
-import { ai_runs } from "@/lib/domain/schema";
+import { ai_runs, ask_turns } from "@/lib/domain/schema";
 import { sha256Hex } from "@/lib/text/hash";
 import { stripPlanted } from "@/lib/ai-gateway/trust-boundary";
 import { citable, citations } from "./cite";
@@ -58,8 +59,8 @@ export interface TurnRequest {
 }
 
 export interface TurnOptions {
-  /** The model the turn runs on in place of the provider's: tests and stored replays. Usage is still metered and recorded. */
-  model?: (m: { provider: AiProvider; model_id: string }) => LanguageModel;
+  /** The model the turn runs on in place of the provider's: tests and stored replays. It meets the spend check before every step, and its usage is metered and recorded, as the provider's would be. */
+  model?: (m: { provider: AiProvider; model_id: string }) => Exclude<LanguageModel, string>;
   /** Wraps the checked model, spend check and all: a live eval run stores each step this way (eval/replay.ts). */
   wrap?: (model: LanguageModel) => LanguageModel;
   now?: () => Date;
@@ -79,9 +80,10 @@ export type Started = { ok: true; turn_id: string; stream: ReadableStream<UIMess
 /** Turns running in this process, so Stop reaches one at once rather than at its next beat. */
 const running = new Map<string, AbortController>();
 
-/** Stops a running turn: it saves no more steps, and its model call is cut off. */
+/** Stops a running turn of the person's own: it saves no more steps, and its model call is cut off. Whose it is comes from the turn's row, never its id. */
 export function stopTurn(db: Db, principal: Principal, turn_id: string): boolean {
-  if (!turn_id.startsWith(`ask.${principal.actor_id}.`)) return false;
+  const owner = db.select({ actor_id: ask_turns.actor_id }).from(ask_turns).where(eq(ask_turns.turn_id, turn_id)).get()?.actor_id;
+  if (owner !== principal.actor_id) return false;
   const ended = endTurn(db, turn_id, "stopped");
   running.get(turn_id)?.abort();
   return ended;
@@ -186,16 +188,15 @@ export async function startAskTurn(db: Db, who: Principal, req: TurnRequest, opt
   const rfp_id = req.context.rfp_id ?? null;
 
   const wrap = opts.wrap ?? ((m: LanguageModel) => m);
-  const model =
-    opts.model?.({ provider, model_id }) ??
-    wrap(
-      checkedModel(
-        provider,
-        model_id,
-        { rfp_id, correlation_id: turn_id, task_id: ASK_TASK.id, task_version: ASK_TASK.version, kind: "generate", model_id, tier, prompt_hash: sha256Hex(turn_id), schema_version: TASK_SCHEMA_VERSION, spend_owner: principal.actor_id, via: "ask" },
-        db,
-      ),
-    );
+  const model = wrap(
+    checkedModel(
+      provider,
+      model_id,
+      { rfp_id, correlation_id: turn_id, task_id: ASK_TASK.id, task_version: ASK_TASK.version, kind: "generate", model_id, tier, prompt_hash: sha256Hex(turn_id), schema_version: TASK_SCHEMA_VERSION, spend_owner: principal.actor_id, via: "ask" },
+      db,
+      opts.model?.({ provider, model_id }),
+    ),
+  );
   const instructions = cachedCall(provider, ASK_TASK.id, manual(db, principal, { now: now(), views: opts.views }));
   const pause = policy.ask.turn_pause_usd.value;
   const agent = new ToolLoopAgent({

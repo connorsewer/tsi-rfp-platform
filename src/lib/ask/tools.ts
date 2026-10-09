@@ -6,6 +6,7 @@ import type { Db } from "@/lib/domain/db";
 import { searchContent } from "@/lib/retrieve/search";
 import { searchPalette } from "@/lib/shell/palette";
 import type { PaletteEntry } from "@/lib/shell/palette-entries";
+import { appHref } from "./markdown";
 import { spendOf, turnSpend } from "./spend";
 import { outside } from "./untrusted";
 import { matchRoute, type View } from "./view";
@@ -103,7 +104,8 @@ export function askTools(ctx: ToolContext): ToolSet {
       highlight: z.string().max(200).optional().describe("The id of the row, or the name of the control, to light once the page opens."),
     }),
     execute: async ({ path, highlight }) => {
-      if (!path.startsWith("/") || path.startsWith("//")) return failed("Only pages in this app can be opened.", "Name the page by its path, starting with /.");
+      // The panel's own rule for a link (C1): a path on this site, never `//` or `/\` to another.
+      if (!appHref(path)) return failed("Only pages in this app can be opened.", "Name the page by its path, starting with /.");
       const pathname = pathOf(path);
       if (!views.some((v) => matchRoute(v.route, pathname))) return failed(`There's no page at ${pathname}.`, "Open a page from the manual's list, with real ids from an earlier result.");
       return { ok: true as const, opened: path, highlight: highlight ?? null };

@@ -4,16 +4,20 @@ import { z } from "zod";
 import { batch, batchesFor, decideProposed, pendingFor, pendingTargets, propose } from "@/lib/changes/proposed";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
+import { openConversation, startTurn } from "@/lib/ask/store";
 import { editResponse } from "@/lib/review/states";
 import { mintCard, press } from "./cards";
 import { defineAction, type ActionDef } from "./define";
 import { appendEvent } from "./events";
 import type { Principal } from "./principal";
+import { isActionRefusal } from "./refusal";
 
 // WO-ask step 0b (H1, H2): typed changes, cards made on the server, and one press.
 
 const joanna: Principal = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer", via: "ask", correlation_id: "ask.joanna.neal.t7" };
 const neil: Principal = { person_id: "p-neil", actor_id: "neil.brooks", role: "writer", via: "ask", correlation_id: "press-1" };
+/** Joanna at her own card: the press route gives each press its own correlation id. */
+const maker: Principal = { ...joanna, correlation_id: "press-2" };
 
 /** The record the act changes, with its version: a press reads it again. */
 const task = { title: "Call the buyer", version: 1 };
@@ -126,22 +130,52 @@ describe("a typed change stays out of the text lists (H1)", () => {
 });
 
 describe("press (H2)", () => {
-  it("runs the act for the person pressing, on the card's turn, via Ask", async () => {
+  it("runs the act for the person who asked for the card, on the card's turn, via Ask", async () => {
     const { db, rfp_id, card, events } = setup();
     const id = await minted(db, rfp_id);
-    const r = await press(db, neil, { card_id: id, decision: "accepted" }, lookup);
+    const r = await press(db, maker, { card_id: id, decision: "accepted" }, lookup);
     expect(r).toMatchObject({ ok: true, message: "Renamed to Call SGI's buyer.", refresh: [`/rfps/${rfp_id}`] });
     expect(task.title).toBe("Call SGI's buyer");
-    expect(card(id)).toMatchObject({ decision: "accepted", decided_by: "neil.brooks" });
-    expect(events("task.renamed")).toMatchObject([{ actor_id: "neil.brooks", correlation_id: "ask.joanna.neal.t7", metadata: { via: "ask" } }]);
-    expect(events("proposed_change.accepted")).toMatchObject([{ actor_id: "neil.brooks", correlation_id: "ask.joanna.neal.t7", related_object_id: id, metadata: { action: "test_rename_task", edited: [], via: "ask" } }]);
+    expect(card(id)).toMatchObject({ decision: "accepted", decided_by: "joanna.neal" });
+    // On the card's turn, not the press's own id, so her Undo this turn finds it.
+    expect(events("task.renamed")).toMatchObject([{ actor_id: "joanna.neal", correlation_id: "ask.joanna.neal.t7", metadata: { via: "ask" } }]);
+    expect(events("proposed_change.accepted")).toMatchObject([{ actor_id: "joanna.neal", correlation_id: "ask.joanna.neal.t7", related_object_id: id, metadata: { action: "test_rename_task", edited: [], via: "ask" } }]);
+  });
+
+  it("refuses anyone else's press on a card, accepting or leaving it, and writes nothing (not_allowed)", async () => {
+    const { db, rfp_id, card, events } = setup();
+    const id = await minted(db, rfp_id);
+    for (const decision of ["accepted", "rejected"] as const) expect(await press(db, neil, { card_id: id, decision }, lookup)).toMatchObject({ ok: false, code: "not_allowed" });
+    // A super admin is no exception: the card is the person's who asked for it.
+    expect(await press(db, { ...neil, role: "super_admin" }, { card_id: id, decision: "accepted" }, lookup)).toMatchObject({ ok: false, code: "not_allowed" });
+    expect(runs).toBe(0);
+    expect(card(id)).toMatchObject({ decision: "pending", decided_by: null });
+    expect([...events("proposed_change.accepted"), ...events("proposed_change.rejected")]).toEqual([]);
+  });
+
+  it("lets someone else press a card once its conversation is shared, on their own press, so the maker's Undo this turn leaves it alone", async () => {
+    const { db, rfp_id, events } = setup();
+    const convo = openConversation(db, joanna, { scope: "rfp", rfp_id });
+    if (!convo.ok) throw new Error(convo.message);
+    const turn = startTurn(db, joanna, { conversation_id: convo.conversation.conversation_id, message: [{ type: "text", text: "Rename the task" }], tier: "reasoning" });
+    if (!turn.ok) throw new Error(turn.message);
+    const made = await mintCard(db, rename, { ...joanna, correlation_id: turn.turn_id, turn_id: turn.turn_id }, { rfp_id, task_id: "t1", title: "Call SGI's buyer" });
+    if (!made.ok) throw new Error(made.message);
+    expect(await press(db, neil, { card_id: made.card_id, decision: "accepted" }, lookup)).toMatchObject({ ok: false, code: "not_allowed" });
+
+    db.update(S.ask_conversations).set({ shared_at: "2026-10-09T12:00:00.000Z" }).run();
+    expect(await press(db, neil, { card_id: made.card_id, decision: "accepted" }, lookup)).toMatchObject({ ok: true });
+    expect(events("task.renamed")).toMatchObject([{ actor_id: "neil.brooks", correlation_id: "press-1" }]);
+    expect(events("proposed_change.accepted")).toMatchObject([{ actor_id: "neil.brooks", correlation_id: "press-1", metadata: { batch_id: turn.turn_id } }]);
+    // Joanna's turn holds only the card it made.
+    expect(db.select().from(S.workflow_events).where(eq(S.workflow_events.correlation_id, turn.turn_id)).all().map((e) => e.event_type)).toEqual(["proposed_change.proposed"]);
   });
 
   it("refuses a card whose version moved, and writes nothing (moved_on)", async () => {
     const { db, rfp_id, card } = setup();
     const id = await minted(db, rfp_id);
     task.version = 2; // someone renamed it on the page meanwhile
-    expect(await press(db, neil, { card_id: id, decision: "accepted" }, lookup)).toMatchObject({ ok: false, code: "moved_on" });
+    expect(await press(db, maker, { card_id: id, decision: "accepted" }, lookup)).toMatchObject({ ok: false, code: "moved_on" });
     expect(runs).toBe(0);
     expect(card(id).decision).toBe("pending");
   });
@@ -149,8 +183,8 @@ describe("press (H2)", () => {
   it("runs the edited input, and refuses an edit to a field the card doesn't offer", async () => {
     const { db, rfp_id, events } = setup();
     const id = await minted(db, rfp_id);
-    expect(await press(db, neil, { card_id: id, decision: "accepted", edits: { task_id: "t2" } }, lookup)).toMatchObject({ ok: false, code: "invalid_input", message: "task_id can't be changed on this card." });
-    expect(await press(db, neil, { card_id: id, decision: "accepted", edits: { title: "Email SGI's buyer", task_id: "t1" } }, lookup)).toMatchObject({ ok: true });
+    expect(await press(db, maker, { card_id: id, decision: "accepted", edits: { task_id: "t2" } }, lookup)).toMatchObject({ ok: false, code: "invalid_input", message: "task_id can't be changed on this card." });
+    expect(await press(db, maker, { card_id: id, decision: "accepted", edits: { title: "Email SGI's buyer", task_id: "t1" } }, lookup)).toMatchObject({ ok: true });
     expect(task.title).toBe("Email SGI's buyer");
     expect(events("proposed_change.accepted")[0].metadata).toMatchObject({ edited: ["title"] });
   });
@@ -158,16 +192,16 @@ describe("press (H2)", () => {
   it("checks an edit as a run would", async () => {
     const { db, rfp_id, card } = setup();
     const id = await minted(db, rfp_id);
-    expect(await press(db, neil, { card_id: id, decision: "accepted", edits: { title: "" } }, lookup)).toMatchObject({ ok: false, code: "invalid_input", message: "Name the task." });
+    expect(await press(db, maker, { card_id: id, decision: "accepted", edits: { title: "" } }, lookup)).toMatchObject({ ok: false, code: "invalid_input", message: "Name the task." });
     expect(card(id).decision).toBe("pending");
   });
 
   it("presses once: a second press is a stale card", async () => {
     const { db, rfp_id } = setup();
     const id = await minted(db, rfp_id);
-    const [a, b] = await Promise.all([press(db, neil, { card_id: id, decision: "accepted" }, lookup), press(db, joanna, { card_id: id, decision: "accepted" }, lookup)]);
+    const [a, b] = await Promise.all([press(db, maker, { card_id: id, decision: "accepted" }, lookup), press(db, joanna, { card_id: id, decision: "accepted" }, lookup)]);
     expect([a.ok, b.ok].sort()).toEqual([false, true]);
-    expect(await press(db, neil, { card_id: id, decision: "accepted" }, lookup)).toMatchObject({ ok: false, code: "stale_card" });
+    expect(await press(db, maker, { card_id: id, decision: "accepted" }, lookup)).toMatchObject({ ok: false, code: "stale_card" });
     expect(runs).toBe(1);
   });
 
@@ -175,37 +209,40 @@ describe("press (H2)", () => {
     const { db, rfp_id } = setup();
     const id = await minted(db, rfp_id);
     db.update(S.proposed_changes).set({ action_input: { rfp_id, task_id: "t1", title: "Something else" } }).where(eq(S.proposed_changes.proposed_change_id, id)).run();
-    expect(await press(db, neil, { card_id: id, decision: "accepted" }, lookup)).toMatchObject({ ok: false, code: "stale_card" });
+    expect(await press(db, maker, { card_id: id, decision: "accepted" }, lookup)).toMatchObject({ ok: false, code: "stale_card" });
     expect(runs).toBe(0);
   });
 
   it("leaves the card waiting when the act refuses", async () => {
     const { db, rfp_id, card } = setup();
     const id = await minted(db, rfp_id, "nope");
-    expect(await press(db, neil, { card_id: id, decision: "accepted" }, lookup)).toMatchObject({ ok: false, message: "That name is taken." });
+    // The act's own refusal comes back in the one shape, with a code.
+    const r = await press(db, maker, { card_id: id, decision: "accepted" }, lookup);
+    expect(r).toMatchObject({ ok: false, code: "invalid_input", message: "That name is taken." });
+    expect(isActionRefusal(r)).toBe(true);
     expect(card(id)).toMatchObject({ decision: "pending", decided_by: null });
   });
 
   it("refuses a closed RFP and a role the act doesn't allow, before running", async () => {
     const { db, rfp_id } = setup();
     const id = await minted(db, rfp_id);
-    expect(await press(db, { ...neil, role: "viewer" }, { card_id: id, decision: "accepted" }, lookup)).toMatchObject({ ok: false, code: "not_allowed" });
+    expect(await press(db, { ...maker, role: "viewer" }, { card_id: id, decision: "accepted" }, lookup)).toMatchObject({ ok: false, code: "not_allowed" });
     db.update(S.rfp_opportunities).set({ lifecycle_state: "lost_closed" }).where(eq(S.rfp_opportunities.rfp_id, rfp_id)).run();
-    expect(await press(db, neil, { card_id: id, decision: "accepted" }, lookup)).toMatchObject({ ok: false, code: "rfp_closed" });
+    expect(await press(db, maker, { card_id: id, decision: "accepted" }, lookup)).toMatchObject({ ok: false, code: "rfp_closed" });
     expect(runs).toBe(0);
   });
 
   it("is a person's: an agent, a task or a routine never presses", async () => {
     const { db, rfp_id } = setup();
     const id = await minted(db, rfp_id);
-    for (const via of ["mcp", "task", "routine"] as const) expect(await press(db, { ...neil, via }, { card_id: id, decision: "accepted" }, lookup)).toMatchObject({ ok: false, code: "not_allowed" });
+    for (const via of ["mcp", "task", "routine"] as const) expect(await press(db, { ...maker, via }, { card_id: id, decision: "accepted" }, lookup)).toMatchObject({ ok: false, code: "not_allowed" });
     expect(runs).toBe(0);
   });
 
   it("leaves a card without running anything", async () => {
     const { db, rfp_id, card, events } = setup();
     const id = await minted(db, rfp_id);
-    expect(await press(db, neil, { card_id: id, decision: "rejected" }, lookup)).toMatchObject({ ok: true });
+    expect(await press(db, maker, { card_id: id, decision: "rejected" }, lookup)).toMatchObject({ ok: true });
     expect(card(id).decision).toBe("rejected");
     expect(events("proposed_change.rejected")).toHaveLength(1);
     expect(runs).toBe(0);
@@ -213,9 +250,9 @@ describe("press (H2)", () => {
 
   it("refuses a card that's gone, or an act that's no longer pressable", async () => {
     const { db, rfp_id } = setup();
-    expect(await press(db, neil, { card_id: "nope", decision: "accepted" }, lookup)).toMatchObject({ ok: false, code: "stale_card" });
+    expect(await press(db, maker, { card_id: "nope", decision: "accepted" }, lookup)).toMatchObject({ ok: false, code: "stale_card" });
     const id = await minted(db, rfp_id);
-    expect(await press(db, neil, { card_id: id, decision: "accepted" }, () => undefined)).toMatchObject({ ok: false, code: "stale_card" });
+    expect(await press(db, maker, { card_id: id, decision: "accepted" }, () => undefined)).toMatchObject({ ok: false, code: "stale_card" });
   });
 
   it("takes a text change through decideProposed, refusing an answer that moved (moved_on)", async () => {
@@ -238,9 +275,23 @@ describe("press (H2)", () => {
     const entry = db.insert(S.content_items).values({ content_type: "atomic_answer", title: "Recovery rates", content_text_or_reference: "We recover 31%.", origin: "responsive_export", content_hash: "r", owner_id: owner.person_id }).returning().get();
     const words = { target_type: "content_item" as const, target_id: entry.content_item_id, base_version: 1, base_text: "We recover 31%.", current_version: 1, proposed_text: "We recover 34%." };
     const sent = batch(db, propose(db, { rfp_id: null, source: "writer", actor_id: neil.actor_id, proposals: [words] }))[0];
-    expect(await press(db, neil, { card_id: sent.proposed_change_id, decision: "accepted" }, lookup)).toMatchObject({ ok: false, code: "not_allowed" });
+    const refused = await press(db, neil, { card_id: sent.proposed_change_id, decision: "accepted" }, lookup);
+    expect(refused).toMatchObject({ ok: false, code: "not_allowed" });
+    expect(isActionRefusal(refused)).toBe(true);
     expect(db.select().from(S.content_items).where(eq(S.content_items.content_item_id, entry.content_item_id)).get()!.version).toBe(1);
     const joel: Principal = { ...neil, person_id: owner.person_id, actor_id: "joel.petersen" };
     expect(await press(db, joel, { card_id: sent.proposed_change_id, decision: "accepted" }, lookup)).toMatchObject({ ok: true, version: 2, target: { target_type: "content_item" } });
+  });
+
+  it("gives every refusal of a text change a code: words that can't be saved (invalid_input), an entry that's gone (stale_card)", async () => {
+    const { db, rfp_id } = setup();
+    const q = db.insert(S.requirements).values({ rfp_id, ordinal: 0, requirement_text: "Q", normalized_requirement: "q", category: "security", source_label: "4.01" }).returning().get();
+    db.insert(S.response_items).values({ rfp_id, requirement_id: q.requirement_id, version: 1, response_text: "We use RBAC." }).run();
+    const blank = batch(db, propose(db, { rfp_id, source: "chat", actor_id: "joanna.neal", proposals: [{ target_type: "response_item", target_id: q.requirement_id, base_version: 1, base_text: "We use RBAC.", current_version: 1, proposed_text: " " }] }))[0];
+    const r = await press(db, neil, { card_id: blank.proposed_change_id, decision: "accepted" }, lookup);
+    expect(r).toMatchObject({ ok: false, code: "invalid_input", message: expect.stringMatching(/^An edit needs text/) });
+    expect(isActionRefusal(r)).toBe(true);
+    const gone = batch(db, propose(db, { rfp_id: null, source: "chat", actor_id: "joanna.neal", proposals: [{ target_type: "content_item", target_id: "no-such-entry", base_version: 1, base_text: "x", current_version: 1, proposed_text: "y" }] }))[0];
+    expect(await press(db, neil, { card_id: gone.proposed_change_id, decision: "accepted" }, lookup)).toMatchObject({ ok: false, code: "stale_card", message: "That library entry is gone." });
   });
 });

@@ -4,7 +4,7 @@ import type { z } from "zod";
 import { decideProposed } from "@/lib/changes/proposed";
 import { chargeTo } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
-import { proposed_changes } from "@/lib/domain/schema";
+import { ask_conversations, ask_turns, proposed_changes } from "@/lib/domain/schema";
 import { sha256Hex } from "@/lib/text/hash";
 import { once } from "./calls";
 import { checkAction, refreshOf, runAction, type ActionDef, type Who } from "./define";
@@ -120,21 +120,46 @@ export function pressGate(db: Db, card_id: string, lookup: (name: string) => Act
 }
 
 /**
- * One press on a card, for the person pressing. A text change goes to `decideProposed` against the
- * version it was proposed on, exactly as one change on the page does. An act is checked in order:
- * the card is still pending and still sealed as made, the person may run it, the preview drawn
- * again read the same versions (else `moved_on`), and the edits touch only fields the card offers.
- * Then it runs through `runAction` on the card's turn, so Undo this turn finds what it wrote. A run
- * that refuses leaves the card waiting.
+ * Whether the card was made in a conversation its owner has shared with the RFP team (WO-ask step
+ * 3). Only then may someone else press it. A card made outside a turn is never shared.
  */
-export async function press(db: Db, principal: Principal, body: PressInput, lookup: (name: string) => ActionDef | undefined = byName): Promise<Pressed | ActionRefusal | { ok: false; message: string }> {
+function shared(db: Db, card: Pick<Card, "batch_id">): boolean {
+  return !!db.select({ at: ask_conversations.shared_at }).from(ask_turns).innerJoin(ask_conversations, eq(ask_conversations.conversation_id, ask_turns.conversation_id)).where(eq(ask_turns.turn_id, card.batch_id)).get()?.at;
+}
+
+/**
+ * An act's own `{ ok: false }` in the one shape: it couldn't take the input the card gave it, and
+ * says why in its own words. A plain `{ ok: false }` can't say whether the input or the record was
+ * the trouble, so it reads as `invalid_input`; an act that knows the record moved on refuses with
+ * `refuse("moved_on" | "stale_card", …)`, which passes through with its code and status.
+ */
+function refusalOf(result: unknown): ActionRefusal {
+  if (isActionRefusal(result)) return result;
+  const r = (result ?? {}) as { message?: unknown; error?: unknown };
+  const said = [r.message, r.error].find((s): s is string => typeof s === "string" && s.trim() !== "");
+  return refuse("invalid_input", said ?? "This act couldn't run as the card has it. Ask for a fresh card.");
+}
+
+/**
+ * One press on a card, for the person pressing. Every refusal has the one shape, with a code. A
+ * text change goes to `decideProposed` against the version it was proposed on, exactly as one
+ * change on the page does, owner rule included: a proposed change to an answer is the RFP's, as
+ * on the review page, so any writer may decide one whoever's turn proposed it. An act card is its
+ * maker's. An act is checked in order: the card is still
+ * pending, it is the presser's own card (or its conversation is shared), it is still sealed as
+ * made, the person may run it, the preview drawn again read the same versions (else `moved_on`),
+ * and the edits touch only fields the card offers. Then it runs through `runAction`. The card's
+ * maker presses on the card's turn, so their Undo this turn finds what it wrote; anyone else
+ * presses on their own correlation id, so the maker's Undo never reverses someone else's act. A
+ * run that refuses leaves the card waiting.
+ */
+export async function press(db: Db, principal: Principal, body: PressInput, lookup: (name: string) => ActionDef | undefined = byName): Promise<Pressed | ActionRefusal> {
   const row = db.select().from(proposed_changes).where(eq(proposed_changes.proposed_change_id, body.card_id)).get();
   if (!row) return stale("That card is gone. Ask again for a fresh one.");
   if (row.decision !== "pending") return stale(`This card was already ${row.decision}.`);
   // A press is a person's: an outside agent, a task or a routine never presses a card (D-181).
   if (principal.via !== "ask" && principal.via !== "button") return refuse("not_allowed", "Only a person can press a card.");
   if (principal.role !== "writer" && principal.role !== "super_admin") return refuse("not_allowed", "Your role can see this but not change it. Ask a super admin if you need to.");
-  const on = { ...principal, correlation_id: row.batch_id };
 
   if (row.action === null) {
     const text = typeof body.edits?.text === "string" ? body.edits.text : undefined;
@@ -148,11 +173,14 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
         who: { ids: [principal.person_id, principal.actor_id], role: principal.role },
       }),
     );
-    if (!decided.ok) return decided.code ? refuse(decided.code, decided.message) : decided;
+    if (!decided.ok) return refuse(decided.code ?? "invalid_input", decided.message);
     return { ok: true, message: decided.message, refresh: [row.rfp_id ? `/rfps/${row.rfp_id}` : "/content"], version: decided.version, target: decided.target };
   }
 
   const card = row as Card;
+  const mine = card.created_by === principal.actor_id;
+  if (!mine && !shared(db, card)) return refuse("not_allowed", "Only the person who asked for this card can press it, unless they share the conversation with the RFP team.");
+  const on = mine ? { ...principal, correlation_id: card.batch_id } : principal;
   if (card.seal !== sealOf(card)) return stale("This card changed after it was made, so it can't be pressed. Ask again for a fresh one.");
   const def = lookup(card.action);
   if (!def || def.class !== "show") return stale("That act can't be pressed from a card any more. Ask again.");
@@ -205,7 +233,7 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
   const failed = isActionRefusal(result) || (result as { ok?: unknown } | null)?.ok === false;
   if (failed) {
     reopen(db, card.proposed_change_id);
-    return result as ActionRefusal | { ok: false; message: string };
+    return refusalOf(result);
   }
   record("accepted", { edited: changed });
   const said = (result as { message?: unknown } | null)?.message;

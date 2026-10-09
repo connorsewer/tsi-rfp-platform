@@ -5,7 +5,7 @@ import type { Refusal, RefusalCode } from "@/lib/shell/me";
  * (`signed_out`, `read_only`, `super_admin`); these are the ones `runAction` and Ask add:
  * - `not_allowed`: the principal's role, or a job whose person can't act any more;
  * - `rfp_closed`: the RFP is closed and the action isn't one of the few that work on a closed one;
- * - `invalid_input`: the input doesn't parse; the message names the field;
+ * - `invalid_input`: the input doesn't parse, or the act itself can't take it; the message names the field or says why;
  * - `moved_on`, `over_allowance`, `on_the_line`, `stale_card`: for cards, spend and the line (step 0b on);
  * - `blocked_claim`: the words would add a claim TSI may not make (D-086); the message names it.
  */
