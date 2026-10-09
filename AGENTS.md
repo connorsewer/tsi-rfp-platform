@@ -1,7 +1,7 @@
 # TSI RFX Platform — agent contract
 
 Canonical instructions for every agent that touches this repo. `CLAUDE.md` points here.
-Plan: `~/Documents/Claude Cowork/TSI Marketing/projects/2026-06_rfp-tool/spec/DEMO-BUILD-PLAN-2026-09-21.md` (wins over the master spec and the vault). Board: `docs/STATUS.md`. Decisions: `docs/DECISIONS.md`.
+Plan: the demo build plan of 2026-09-21, which wins over the master spec and the vault. It lives outside the repo; ask Connor for it. Board: `docs/STATUS.md`. Decisions: `docs/DECISIONS.md`.
 
 ## What this is
 
@@ -14,9 +14,27 @@ One Next.js app (App Router, TypeScript strict) that walks a real RFP through Ni
 The build runs as a Claude project: one coordinator session and one thread session per piece of work.
 
 - **Coordinator** triages requests, starts threads, sequences merges and keeps project memory. It doesn't hold the repo.
-- **Thread sessions** own one piece of work end to end: branch, draft PR, CI green, a UI check, then merge under Connor's standing merge approval. Before merging they tell the coordinator which files they touched, then check the live Railway deploy (the staging one, once D-104 is set up). Promoting to live is the coordinator's call, at a quiet moment.
+- **Thread sessions** own one piece of work end to end: branch, draft PR, CI green, a UI check, then merge under Connor's standing merge approval (see Working in parallel). Before merging they tell the coordinator which files they touched, then check the live Railway deploy (the staging one, once D-104 is set up). Promoting to live is the coordinator's call, at a quiet moment.
 - **Connor** runs anything that changes live data (Settings › CRM import, `railway ssh` scripts). Code merges never change data on their own.
 - Subagents a thread starts read, build or review. They don't post, merge or change a shared contract without the thread's say.
+
+## Working in parallel
+
+Several threads build at once. These rules keep their work from colliding. Who holds which files today is in project memory, not here.
+
+- **Merge approval.** A thread merges its own PR when CI is green and it has tested the change itself. Before merging it sends the coordinator the PR number and the files it touched; the coordinator may route the PR to a reviewer and sequences merges that share a hotspot.
+- **What waits for Connor.** A change to live data, or a migration that rewrites existing rows, needs Connor's explicit go first. A migration that only adds a column or a table doesn't.
+- **Hotspots.** Many threads touch these files. When a second open PR touches one, it merges `main` into its branch and goes green again before it merges. A repo-wide rename needs an exclusive window from the coordinator.
+  - `src/lib/domain/enums.ts`, `src/lib/domain/schema.ts`, `src/lib/domain/events.ts`, `src/lib/activity/events.ts`, `src/config/policy.ts`
+  - `docs/DECISIONS.md`, `AGENTS.md`, `docs/DESIGN.md`
+  - `src/instrumentation.ts`, `src/lib/time/zone.ts`, `src/lib/rfp/stages.ts`, `src/lib/today/acts.ts`, `src/lib/export/proposal/fill.ts`
+  - `src/lib/shell/me.ts`, `src/lib/shell/state.ts`, `src/lib/shell/action-gates.ts`, `src/lib/actions/registry.ts`
+  - `src/app/layout.tsx`, `src/app/rfps/[rfp_id]/layout.tsx`, `src/app/settings/system/page.tsx`
+  - `src/components/rfp/rfp-header.tsx`, `src/components/shell/app-shell.tsx`, `src/components/shell/right-dock.tsx`, `src/components/shell/top-bar.tsx`
+- **File windows.** Before editing files another thread may be working in, ask the coordinator for a window over them, and stay inside it. Ask again to widen it.
+- **Numbers.** The coordinator hands out decision numbers (`D-NNN`) and migration numbers. Don't take the next free one yourself. If a migration number is taken by the time you merge, delete your generated migration file, merge `main`, and regenerate it with `npm run db:generate` under the same name so it gets the next number.
+- **Ask evals.** A PR that changes what Ask reads (a page's view, a loader, a tool, a prompt) changes its stored replays, and CI names the scenarios to re-record. Re-record them with `npx tsx scripts/eval-ask.ts --live --cap 1 --only <the ids CI names>` (about $0.25) and commit the replays. Only a session with model spend can run it; a session without it asks the coordinator to route the run.
+- **Model currency.** A scheduled routine checks the providers' model lists against `MODEL_CATALOG` (`src/lib/ai-gateway/settings.ts`) and opens a catalog PR with an eval comparison when something new appears. The project coordinator owns it. It never switches the models production uses; that is Connor's call.
 
 ## Shared contracts (change only with coordinator approval)
 
@@ -119,7 +137,6 @@ Only in `.env` (git-ignored) on a laptop and in Railway variables when hosted. N
 - `workflow_events.actor_id`: humans are `first.last` (the signed-in person from `acting()` in `src/lib/shell/me.ts`; the demo constant when sign-in is off); system actors are `<module>.<function>` (e.g. `ingest.extractText`). `event_type` values come from `WORKFLOW_EVENT_TYPES` in `enums.ts`; add there first.
 - Run `npm test` before and after every change.
 - Conventional commits (coordinator only).
-- Directory names in the Cowork workspace contain spaces. Quote paths.
 - UI work uses `impeccable` + `tsi-design-system` (brand) and the repo skills in `.claude/skills/`: `interface-design` (product-UI craft), `baseline-ui` (deslop pass), `web-design-guidelines` and `fixing-accessibility` (review). See DECISIONS.md D-008.
 - Engineering work uses four repo skills in `.claude/skills/`, adapted from Matt Pocock's (MIT; Connor's go on 8 Oct):
   - `tdd`: red, then green, at agreed seams;
@@ -128,13 +145,13 @@ Only in `.env` (git-ignored) on a laptop and in Railway variables when hosted. N
   - `to-tickets`: splits a work order into tracer-bullet tickets.
 
   The app's words are in `docs/GLOSSARY.md`.
-- User-facing copy follows VoiceDNA (`knowledge/brand/voice/VoiceDNA.md` in the TSI Marketing workspace). TSI, never "Transworld Systems Inc." except once in a footer.
+- User-facing copy follows VoiceDNA, TSI's voice guide, which lives outside the repo; ask Connor for it. TSI, never "Transworld Systems Inc." except once in a footer.
 - Long commands run in the background.
-- **Migrations** (`drizzle/`): Drizzle skips a migration whose journal `when` is older than the last one applied on Railway. Number them in order, give each a fresh `when`, and merge them in number order. Check `drizzle/meta/_journal.json` on `main` for the next number.
-- **Decisions** go in `docs/DECISIONS.md` as the next `D-NNN`; check `main` first, since several threads add them.
+- **Migrations** (`drizzle/`): Drizzle skips a migration whose journal `when` is older than the last one applied on Railway. Number them in order, give each a fresh `when`, and merge them in number order. The coordinator hands out the number (Working in parallel).
+- **Decisions** go in `docs/DECISIONS.md` under the `D-NNN` the coordinator hands out; several threads add them.
 - **CI** (`.github/workflows/ci.yml`) runs typecheck, lint, test and build on every PR. Merge only on green.
 - **UI checks without Nikki's data:** `DATABASE_PATH=data/ui-fixture.sqlite npx tsx scripts/seed-ui-fixture.ts`, then run `next dev` against it.
-- Demo data lives under `~/Documents/Claude Cowork/TSI Marketing/projects/2026-06_rfp-tool/source/nikki-provided/2026-09-22_onedrive/00 - 2026 RFPs/`. Read it; never modify it.
+- Demo data (Nikki's RFP packages) lives outside the repo; see `docs/demo-data.md`. Read it; never modify it.
 - Docs for current library APIs: use the Context7 docs connector, not memory. AI SDK is v7 and Zod is v4 here.
 
 <!-- BEGIN:nextjs-agent-rules -->
