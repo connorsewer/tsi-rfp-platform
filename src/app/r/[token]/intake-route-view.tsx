@@ -83,7 +83,7 @@ export function IntakeRouteView({ db, token, request, state }: { db: Db; token: 
           <h2 id="note-h" className="text-title-sm font-semibold">
             From {from}
           </h2>
-          <p className="text-reading text-pretty whitespace-pre-line">{note}</p>
+          <p className="text-body text-pretty whitespace-pre-line">{note}</p>
         </section>
       )}
 

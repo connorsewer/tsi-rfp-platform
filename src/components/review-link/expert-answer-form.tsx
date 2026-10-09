@@ -47,7 +47,7 @@ export function ExpertAnswerForm({ firstName, record }: { firstName: string; rec
             e.currentTarget.form?.requestSubmit();
           }
         }}
-        className="min-h-40 text-base pointer-fine:text-reading"
+        className="min-h-40 font-reading text-base pointer-fine:text-reading"
         placeholder="Answer in your own words. Plain notes are fine."
       />
       {error && (
@@ -55,7 +55,7 @@ export function ExpertAnswerForm({ firstName, record }: { firstName: string; rec
           {error}
         </p>
       )}
-      <SubmitButton missing={text.trim() ? null : "Write your answer first."} pending={pending} keys={null} primary={false} className="h-12 w-full text-reading sm:w-auto sm:self-start sm:px-6" hintClassName="text-table">
+      <SubmitButton missing={text.trim() ? null : "Write your answer first."} pending={pending} keys={null} primary={false} className="h-12 w-full text-title-sm sm:w-auto sm:self-start sm:px-6" hintClassName="text-table">
         Send my answer
       </SubmitButton>
       <p className="text-table text-muted-foreground">It goes on the record under your name. The team shapes it into the RFP answer; nothing you write is sent to the buyer as is.</p>
