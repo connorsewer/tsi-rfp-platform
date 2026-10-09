@@ -1,0 +1,237 @@
+"use client";
+
+import { ArrowUp, Square, X } from "lucide-react";
+import { useState, type RefObject } from "react";
+import { useZone } from "@/components/shell/zone";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import type { MySpend } from "@/lib/ask/spend";
+import { usd, usdFine, usdGrouped } from "@/lib/format/money";
+import { cn } from "@/lib/utils";
+import { SpendRing } from "./context-ring";
+import { QueueItem, QueueItemAction, QueueItemActions, QueueItemContent, QueueItemIndicator, QueueList } from "./queue";
+import { caretAtEdge, recall, type Recalled } from "./recall";
+import type { ShownTurn } from "./use-ask";
+
+/** Send and Stop's shared place: a cross-fade, never a pulse. The global reduced-motion rule keeps opacity fades, so the swap sets its own duration to zero there. */
+const SWAP = "absolute right-2 bottom-2 transition-[opacity,scale] duration-(--dur-1) ease-out-ui motion-reduce:duration-0";
+
+/** What openAsk carried along with the next message: a selection on the page, questions picked. */
+export interface Attached {
+  selection?: string;
+  question_ids?: string[];
+}
+
+/**
+ * R5. Ask's composer: what the next message is about (the page, a selection, the questions picked,
+ * the question being edited), the message waiting as "Next", the field, Send or Stop, and the
+ * spend line. The panel keeps every piece of state; this draws it and reports presses.
+ */
+export function Composer({
+  full,
+  column,
+  page,
+  viewer,
+  running,
+  error,
+  busy,
+  spend,
+  last,
+  draft,
+  onDraft,
+  queued,
+  onUnqueue,
+  attached,
+  onDetach,
+  editing,
+  editKeepsChanges,
+  onStopEditing,
+  inputRef,
+  onSubmit,
+  onStop,
+  questions,
+}: {
+  full: boolean;
+  /** The class that keeps the full-size composer to the conversation's column. */
+  column: string;
+  /** The page the message is about, as its chip says it. */
+  page: string;
+  viewer: boolean;
+  running: boolean;
+  error: string | null;
+  /** The error is the server's busy sentence (B3): news, not a failure. */
+  busy: boolean;
+  spend: MySpend | null;
+  last: ShownTurn | null;
+  draft: string;
+  onDraft: (draft: string) => void;
+  queued: { message: string } | null;
+  onUnqueue: () => void;
+  attached: Attached;
+  onDetach: (what: keyof Attached) => void;
+  editing: boolean;
+  /** The question being edited had an answer that changed things, which editing keeps. */
+  editKeepsChanges: boolean;
+  onStopEditing: () => void;
+  inputRef: RefObject<HTMLTextAreaElement | null>;
+  onSubmit: () => void;
+  onStop: () => void;
+  /** The conversation's questions so far, oldest first, for ↑ and ↓ (recall.ts). */
+  questions: readonly string[];
+}) {
+  const [recalled, setRecalled] = useState<Recalled | null>(null);
+  const stopping = running && !draft.trim();
+  return (
+    <form
+      className={cn("flex shrink-0 flex-col gap-2 border-t border-border", full ? cn("pt-3 pb-5", column) : "p-3")}
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSubmit();
+      }}
+    >
+      {queued && (
+        <QueueList aria-label="Waiting to send">
+          <QueueItem>
+            <QueueItemIndicator />
+            <span className="shrink-0 text-tertiary">Next</span>
+            <QueueItemContent>{queued.message}</QueueItemContent>
+            <QueueItemActions>
+              <QueueItemAction aria-label="Don't send it" onClick={onUnqueue}>
+                <X aria-hidden className="size-3.5" />
+              </QueueItemAction>
+            </QueueItemActions>
+          </QueueItem>
+        </QueueList>
+      )}
+      <div className="flex flex-wrap gap-1.5">
+        {page && <Chip>{page}</Chip>}
+        {attached.selection && (
+          <Chip onRemove={() => onDetach("selection")} label="Remove the selection">
+            <span className="font-reading italic">&ldquo;{attached.selection.length > 48 ? `${attached.selection.slice(0, 47).trimEnd()}…` : attached.selection}&rdquo;</span>
+          </Chip>
+        )}
+        {attached.question_ids?.length ? (
+          <Chip onRemove={() => onDetach("question_ids")} label="Remove the questions">
+            {attached.question_ids.length === 1 ? "1 question" : `${attached.question_ids.length} questions`}
+          </Chip>
+        ) : null}
+        {editing && (
+          <Chip onRemove={onStopEditing} label="Stop editing">
+            Editing your question
+          </Chip>
+        )}
+      </div>
+      {editing && editKeepsChanges && <p className="text-meta text-tertiary">Its answer changed things. Editing keeps them; Undo this turn takes them back.</p>}
+      <div className="relative">
+        <Textarea
+          ref={inputRef}
+          data-dock-focus
+          aria-label="Your question"
+          value={draft}
+          onChange={(e) => onDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.nativeEvent.isComposing || e.shiftKey || e.altKey || e.metaKey || e.ctrlKey) return;
+            if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+              const key = e.key === "ArrowUp" ? "up" : "down";
+              const field = e.currentTarget;
+              const step = caretAtEdge(draft, field.selectionStart, field.selectionEnd, key) ? recall(questions, recalled, draft, key) : undefined;
+              if (!step) return;
+              e.preventDefault();
+              setRecalled(step.at);
+              onDraft(step.draft);
+              // The caret goes to the end, where ↑ and ↓ step on again from a one-line question.
+              requestAnimationFrame(() => field.setSelectionRange(step.draft.length, step.draft.length));
+              return;
+            }
+            if (e.key !== "Enter") return;
+            e.preventDefault();
+            onSubmit();
+          }}
+          placeholder={viewer ? "Ask about any RFP" : "Ask, or say what to do"}
+          rows={2}
+          maxLength={8_000}
+          className="max-h-48 resize-none rounded-lg pr-11 text-body"
+        />
+        {/* Send and Stop share one place and cross-fade; under reduced motion they swap at once. The one not shown is inert. */}
+        <Button
+          type="button"
+          size="icon-sm"
+          variant="outline"
+          aria-label="Stop (Esc)"
+          onClick={onStop}
+          inert={!stopping}
+          className={cn(SWAP, !stopping && "opacity-0")}
+        >
+          <Square aria-hidden className="size-3 fill-current" />
+        </Button>
+        <Button
+          type="submit"
+          size="icon-sm"
+          aria-label={running ? "Send next" : "Send"}
+          disabled={!draft.trim() || (running && !!queued)}
+          inert={stopping}
+          className={cn(SWAP, stopping && "opacity-0")}
+        >
+          <ArrowUp aria-hidden className="size-4" />
+        </Button>
+      </div>
+      {error && (
+        // G-34: a turn still answering is news, not a failure; anything else on this line is an alert.
+        <p role={busy ? "status" : "alert"} className="text-meta text-muted-foreground">
+          {error}
+        </p>
+      )}
+      <div className="flex items-center gap-2 text-meta text-tertiary">
+        {viewer && <span>Read-only</span>}
+        {spend && <Spend spend={spend} turn={last} />}
+      </div>
+    </form>
+  );
+}
+
+function Chip({ children, onRemove, label }: { children: React.ReactNode; onRemove?: () => void; label?: string }) {
+  return (
+    <span className="inline-flex max-w-full min-w-0 items-center gap-1 rounded-xs border border-border px-1.5 py-0.5 text-meta text-muted-foreground">
+      <span className="min-w-0 truncate">{children}</span>
+      {onRemove && (
+        <button type="button" aria-label={label} onClick={onRemove} className="-mr-0.5 inline-grid size-4 shrink-0 place-items-center rounded-xs hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring">
+          <X aria-hidden className="size-3" />
+        </button>
+      )}
+    </span>
+  );
+}
+
+/** D-182. "AI spend", not "Ask spend": the allowance counts everything the person starts. */
+function Spend({ spend, turn }: { spend: MySpend; turn: ShownTurn | null }) {
+  const zone = useZone();
+  const resets = new Date(spend.resets_at).toLocaleDateString("en-US", { weekday: "long", timeZone: zone });
+  const line = (
+    <span className={cn("ml-auto inline-flex items-center gap-1.5 tabular-nums", spend.this_week_usd >= spend.allowance_usd && "text-muted-foreground")}>
+      <SpendRing used={spend.this_week_usd} allowance={spend.allowance_usd} />
+      {usd(spend.this_week_usd)} of your {usdGrouped(spend.allowance_usd)}
+    </span>
+  );
+  return (
+    <Tooltip>
+      <TooltipTrigger render={line} />
+      <TooltipContent side="top" align="end" className="flex w-60 flex-col gap-1 text-meta">
+        {turn && (
+          <span className="flex justify-between gap-3">
+            <span>This answer</span>
+            <span className="tabular-nums">{usdFine(turn.spent_usd)}</span>
+          </span>
+        )}
+        <span className="flex justify-between gap-3">
+          <span>Your AI spend this week</span>
+          <span className="tabular-nums">
+            {usd(spend.this_week_usd)} of {usdGrouped(spend.allowance_usd)}
+          </span>
+        </span>
+        <span>Resets {resets}</span>
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
