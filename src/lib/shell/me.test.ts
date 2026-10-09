@@ -15,7 +15,7 @@ vi.mock("@/lib/auth/accounts", () => ({
 }));
 
 import { adminToken } from "./admin-gate";
-import { acting, READ_ONLY, superAdmin, writer } from "./me";
+import { acting, READ_ONLY, reader, superAdmin, writer } from "./me";
 
 describe("role gates", () => {
   beforeEach(() => {
@@ -43,6 +43,7 @@ describe("role gates", () => {
       beforeEach(() => vi.stubEnv("SITE_PASSWORD", "s3cret-site"));
 
       it("is nobody without the password, so every gate refuses", async () => {
+        expect((await reader()).ok).toBe(false);
         expect((await writer()).ok).toBe(false);
         expect((await superAdmin()).ok).toBe(false);
         await expect(acting()).rejects.toThrow();
@@ -58,6 +59,7 @@ describe("role gates", () => {
 
       it("is the demo actor with the password", async () => {
         jar.authorization = basic("s3cret-site");
+        expect((await reader()).ok).toBe(true);
         expect((await writer()).ok).toBe(true);
         expect((await superAdmin()).ok).toBe(true);
         await expect(acting()).resolves.toBeTruthy();
@@ -76,6 +78,7 @@ describe("role gates", () => {
     beforeEach(() => vi.stubEnv("SIGN_IN", "on"));
 
     it("refuses everything without a session", async () => {
+      expect(await reader()).toMatchObject({ ok: false, code: "signed_out" });
       expect((await writer()).ok).toBe(false);
       expect((await superAdmin()).ok).toBe(false);
       await expect(acting()).rejects.toThrow();
@@ -83,6 +86,7 @@ describe("role gates", () => {
 
     it("lets a viewer read but not change anything", async () => {
       jar.cookies.rfx_session = "viewer";
+      expect(await reader()).toMatchObject({ ok: true, me: { actorId: "a-viewer" } });
       expect(await writer()).toMatchObject({ ok: false, message: READ_ONLY });
       await expect(acting()).rejects.toThrow(READ_ONLY);
       expect((await superAdmin()).ok).toBe(false);

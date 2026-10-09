@@ -96,7 +96,7 @@ export async function estimatedAskCostUsd(db: Db, question: string, ids: string[
 }
 
 /** A suggested answer from the entries shown, citing them. Throws what the gateway throws. */
-export async function composeAnswer(db: Db, gateway: Pick<AiGateway, "generate">, question: string, ids: string[], correlation_id: string): Promise<ComposedAnswer | { refused: string }> {
+export async function composeAnswer(db: Db, gateway: Pick<AiGateway, "generate">, question: string, ids: string[], correlation_id: string, spend_owner?: string): Promise<ComposedAnswer | { refused: string }> {
   const rows = ids.length ? db.select().from(content_items).where(inArray(content_items.content_item_id, ids)).all() : [];
   const ordered = ids.map((id) => rows.find((r) => r.content_item_id === id)).filter((r): r is (typeof rows)[number] => !!r);
   if (!ordered.length) return { refused: "Nothing in the library matched, so there is nothing to write from." };
@@ -110,7 +110,7 @@ export async function composeAnswer(db: Db, gateway: Pick<AiGateway, "generate">
       format_constraints: "A short answer a writer can adapt: plain sentences, no headings.",
       source_standing: sourceStanding(ordered, new Set(), sourceNotes(db, ordered.map((r) => r.content_item_id))),
     },
-    { rfp_id: null, correlation_id, source_reference_ids: ordered.map((r) => r.content_item_id) },
+    { rfp_id: null, correlation_id, source_reference_ids: ordered.map((r) => r.content_item_id), ...(spend_owner ? { spend_owner, via: "button" as const } : {}) },
   );
   const cost_usd = run.usage.cost_usd ?? 0;
   if (run.output.status !== "ok" || !run.output.result) return { refused: run.output.failure?.summary ?? "The library doesn't answer this safely. Ask the entry's owner." };
