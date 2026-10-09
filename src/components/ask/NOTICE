@@ -17,3 +17,14 @@ The project ships no NOTICE file of its own; this file records what was taken an
 - context-ring.tsx, from packages/elements/src/context.tsx: only the ring, at 14 px, measuring AI
   spend against the person's allowance; neutral at every fill, hidden from assistive tech, and no
   hover card of its own.
+
+shadcn/ui
+https://github.com/shadcn-ui/ui
+Copyright (c) 2023 shadcn
+Licensed under the MIT License; the full licence text is kept in each file's header.
+
+- message-scroller.tsx, from apps/v4/registry/base-nova/ui/message-scroller.tsx, over the
+  `@shadcn/react/message-scroller` package: the app's `cn` and Base UI `Button`; the log keeps its
+  role but is not a live region (the panel's one polite region speaks); the jump back to the
+  latest fades and rises on the app's motion tokens, ease-out both ways, with no rise under
+  reduced motion, uses the button radius, and is named "Back to the latest".
