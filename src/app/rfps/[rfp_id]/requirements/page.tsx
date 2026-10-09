@@ -4,6 +4,7 @@ import { requirementsView } from "@/lib/extract/requirements-view";
 import { me } from "@/lib/shell/me";
 import { addArtifactAction, addRequirementAction, changeKindsAction, editRequirementAction, joinWithNextAction, readLibraryCoverage, recordGateDisposition, recordSuggestedPasses, removeRequirementAction, rereadAction } from "./actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
+import { seesRfpEdits } from "@/lib/shell/who-can";
 
 export const metadata = { title: "Requirements · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -13,7 +14,7 @@ export default async function RequirementsPage({ params }: PageProps<"/rfps/[rfp
   await showViewerTimes();
   const signed = await me();
   const { rfp_id } = await params;
-  const canWrite = signed.role !== "viewer";
+  const canWrite = await seesRfpEdits(getDb(), rfp_id);
   return (
     <RequirementsView
       rfpId={rfp_id}

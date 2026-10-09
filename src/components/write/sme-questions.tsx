@@ -329,7 +329,9 @@ export function SmeQuestions({
   return (
     <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
       <StageActions>{toolbar}</StageActions>
-      {rows.length === 0 ? (
+      {rows.length === 0 && !canWrite ? (
+        <p className="px-6 py-8 text-body text-muted-foreground">No expert questions on this RFP.</p>
+      ) : rows.length === 0 ? (
         <p className="px-6 py-8 text-body text-muted-foreground">
           No expert questions on this RFP. Draft one from an answer&rsquo;s open questions in{" "}
           <Link href={`/rfps/${rfpId}/drafting`} className="rounded-xs text-link underline decoration-link/40 underline-offset-2 outline-none hover:decoration-link focus-visible:focus-ring">

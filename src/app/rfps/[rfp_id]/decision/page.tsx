@@ -40,6 +40,7 @@ import { actorName } from "@/lib/shell/people";
 import { triageAttested } from "@/lib/ingest/stage-checks";
 import { runDecisionPackage, runTierRecommendation, reviseBidDecision, submitBidDecision, submitPreDecisionAuthorization } from "./actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
+import { seesRfpEdits } from "@/lib/shell/who-can";
 
 export const metadata = { title: "Decision · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -75,9 +76,9 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
   await showViewerTimes();
   const signed = await me();
   // Design C1: a viewer sees the record, not the acts; one line says who can.
-  const canWrite = signed.role !== "viewer";
   const { rfp_id } = await params;
   const db = getDb();
+  const canWrite = await seesRfpEdits(db, rfp_id);
   const v = decisionView(db, rfp_id);
   if (!v) notFound();
   const { record, lessons, themesByBid, terms, last } = await decisionRecord(db, rfp_id);
