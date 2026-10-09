@@ -2,6 +2,7 @@ import { policy } from "@/config/policy";
 import { meaningOn } from "@/lib/retrieve/embeddings";
 import { isDemoMode } from "@/lib/shell/demo";
 import { systemPage } from "@/lib/settings/system-page";
+import { askTrace } from "../trace";
 import { defineView } from "../view";
 
 const rates = (r: { line: number; wrong_act: number | null; missed_act: number | null } | null) => (r ? { line: r.line, wrong_act: r.wrong_act, missed_act: r.missed_act } : null);
@@ -10,15 +11,17 @@ const rates = (r: { line: number; wrong_act: number | null; missed_act: number |
  * Settings › System (audit C-05, D-112): the models each tier runs, AI spend against the
  * ceilings with each person's week (D-182) and each RFP's total, Jev's reads today, search's
  * index and health, how accurate the checks measure, the portal watch, email and backups, and
- * which providers have a key. Never a key, a bucket's address or a backup's object key. Nothing on
- * it comes from outside TSI. A view never starts work, so the meaning index's refresh the page
- * starts on opening isn't started here.
+ * which providers have a key, and for a super admin, Ask's trace this week (tools, cost and how
+ * each turn ended, never words unless the conversation was shared). Never a key, a bucket's address
+ * or a backup's object key. Nothing on it comes from outside TSI. A view never starts work, so the
+ * meaning index's refresh the page starts on opening isn't started here.
  */
 export const systemView = defineView({
   route: "/settings/system",
   title: "System",
-  read: async ({ db }) => {
+  read: async ({ db, principal }) => {
     const p = await systemPage(db);
+    const trace = principal.role === "super_admin" ? await askTrace(db) : null;
     const working = process.env.AI_DEFAULT_PROVIDER ?? p.tiers.reasoning.provider;
     return {
       demo_copy: isDemoMode(),
@@ -50,6 +53,15 @@ export const systemView = defineView({
       },
       portal_watch: p.watching ? { last: p.watched ? { at: p.watched.at, added: p.watched.added, portals: p.watched.sources.map((s) => ({ portal: s.name, read: s.read, matched: s.matched, missing: s.missing })) } : null } : "not_started",
       email: { state: p.mailState, owner: p.email.owner?.name ?? null },
+      ask_trace: trace
+        ? {
+            since: trace.since,
+            turns: trace.turns,
+            by_status: trace.by_status,
+            usd: trace.usd,
+            latest: trace.latest.map((t) => ({ turn: t.turn_id, at: t.started_at, person: t.person, rfp_id: t.rfp?.rfp_id ?? null, rfp: t.rfp?.rfp_name ?? null, page: t.path, status: t.status, note: t.note, steps: t.steps, tools: t.tools, usd: t.cost_usd, question: t.question })),
+          }
+        : "super_admin_only",
       backups: !p.bucketSet ? "not_set_up" : !p.backingUp ? "off_on_this_copy" : { last: p.backup.last ? { at: p.backup.last.at, bytes: p.backup.last.bytes, kept: p.backup.last.kept } : null, tested: p.backup.check ? { at: p.backup.check.at, ok: p.backup.check.ok } : null },
     };
   },

@@ -33,8 +33,11 @@ import { portalSources } from "@/lib/portals/watch";
 import { EmailForm } from "./email-form";
 import { BackupForm } from "./backup-form";
 import { people } from "@/lib/domain/schema";
-import { me, seesSuperAdminEdits } from "@/lib/shell/me";
+import { me, seesSuperAdminEdits, superAdmin } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
+import { TraceTable, traceSummary } from "@/components/ask/trace-table";
+import { askOn } from "@/lib/ask/flag";
+import { askTrace } from "@/lib/ask/trace";
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const pctOr = (x: number | null) => (x === null ? "–" : pct(x));
@@ -62,6 +65,8 @@ export default async function SystemSettingsPage() {
   const ceilings = policy.spend.ceilings_usd;
   const demo = isDemoMode();
   const [viewer, isSuperAdmin] = await Promise.all([me(), seesSuperAdminEdits()]);
+  // WO-ask step 1 item 6: Ask's trace is a super admin's to read, so it asks what a super admin's change asks (signed out, the admin password).
+  const trace = (await superAdmin()).ok ? await askTrace(db) : null;
   const mayEmail = isSuperAdmin || (email.owner?.person_id === viewer.personId && viewer.role !== "viewer");
   // Beauty pass P6: each group folds to one line with its state, and opens in place.
   const summary = {
@@ -547,6 +552,17 @@ export default async function SystemSettingsPage() {
             </Table>
           )}
         </SettingsGroup>
+
+        {trace && (
+          <SettingsGroup
+            id="ask"
+            title="Ask"
+            summary={askOn() || trace.turns ? traceSummary(trace) : "Off"}
+            description={`Each turn Ask ran this week: whose it was, where it was asked, the tools it called, what it cost and how it ended. Never what anyone asked or what Ask said, unless they shared the conversation.${askOn() ? "" : " Ask is off on this site."}`}
+          >
+            <TraceTable trace={trace} />
+          </SettingsGroup>
+        )}
 
         {demo && (
           <SettingsGroup id="demo-data" title="Demo data" summary="Reload the three demo packages" description="Reads the three RFP packages from the source folder. Nothing outside this app is touched.">
