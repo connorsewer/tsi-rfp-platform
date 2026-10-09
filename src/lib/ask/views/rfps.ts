@@ -2,25 +2,11 @@ import { winRate } from "@/lib/outcomes/outcomes";
 import { portfolioRows } from "@/lib/rfp/portfolio";
 import { PORTFOLIO_VIEWS, PORTFOLIO_VIEW_KEYS, inView, lifecycleFacts, matchesFilter, orderForView, type PortfolioViewKey } from "@/lib/rfp/portfolio-views";
 import { STAGES, stageOfState } from "@/lib/rfp/stages";
-import { signInOn, TEAM_QUEUE } from "@/lib/shell/actor";
 import { actorName } from "@/lib/shell/people";
 import { PRIORITY_LEVELS } from "@/lib/shell/prioritize";
-import { compareActs, openActs, type Act, type ActKind } from "@/lib/today/acts";
-import { outside, type UntrustedSource } from "../untrusted";
+import { compareActs, openActs, type Act } from "@/lib/today/acts";
 import { defineView } from "../view";
-
-/**
- * A next action is the top act on Today, in the app's words, except where one names a section's
- * heading or a file (the buyer's), an expert question's subject (drafted from the buyer's
- * question, so it can quote it), or an agent's ask.
- */
-const TITLE_FROM: Partial<Record<ActKind, UntrustedSource>> = {
-  review_section: "buyer_file",
-  section_returned: "buyer_file",
-  addendum_review: "buyer_file",
-  waiting_sme: "buyer_file",
-  agent_request: "agent_request",
-};
+import { actsViewer, actWords } from "./acts";
 
 /**
  * RFPs, opened on `?view=`, `?q=` and `?stage=` as the page is: every RFP in priority order with
@@ -34,7 +20,7 @@ export const rfpsView = defineView({
   read: ({ db, principal, search }) => {
     const now = new Date();
     // This person's Today, as `myActs()` reads it: the team queue while sign-in is off.
-    const acts = openActs(db, signInOn() ? { ids: [principal.person_id, principal.actor_id], keeper: principal.role === "super_admin", role: principal.role } : TEAM_QUEUE, now);
+    const acts = openActs(db, actsViewer(principal), now);
     const rows = portfolioRows(db, now, acts, [principal.actor_id]);
     const top = new Map<string, Act>();
     for (const a of [...acts].sort(compareActs)) if (a.rfpId && !top.has(a.rfpId)) top.set(a.rfpId, a);
@@ -58,7 +44,6 @@ export const rfpsView = defineView({
       views: PORTFOLIO_VIEWS.filter((v) => v.key === "all" || v.key === view || (counts.get(v.key) ?? 0) > 0).map((v) => ({ view: v.key, label: v.label, rfps: counts.get(v.key) ?? 0 })),
       rfps: shown.map((r) => {
         const act = top.get(r.rfp_id);
-        const from = act && act.title === r.next_action ? TITLE_FROM[act.kind] : undefined;
         return {
           rfp_id: r.rfp_id,
           name: r.rfp_name,
@@ -73,7 +58,8 @@ export const rfpsView = defineView({
           tier: r.support_tier,
           due: r.submission_deadline,
           time_zone: r.submission_timezone,
-          next: r.next_action ? { what: from ? outside(from, r.next_action) : r.next_action, due: r.next_action_due_at } : null,
+          // The top act's line, marked as actWords marks it; a next action from anywhere else is the app's.
+          next: r.next_action ? { what: act && act.title === r.next_action ? actWords(act).title : r.next_action, due: r.next_action_due_at } : null,
           blocker: r.blocker,
           work_started_before_decision: r.work_started_before_decision,
           open_gates: r.open_gate_count,

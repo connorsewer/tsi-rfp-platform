@@ -38,7 +38,7 @@ import { count, eq } from "drizzle-orm";
 import { rfpShortName } from "@/components/rfp/short-name";
 import { directoryGaps, leaversWithWork } from "@/lib/people/directory";
 import { LinkPreview, StageActDetail } from "@/components/today/stage-acts";
-import { ActQueue, DoneQueue, KeyHints, MINE, OrderRule, QueueHead, todayHref, type TodayView } from "@/components/today/queue";
+import { ActQueue, DoneQueue, KeyHints, OrderRule, QueueHead, todayHref, type TodayView } from "@/components/today/queue";
 import { TodayKeys } from "@/components/today/today-keys";
 import { confirmExtractedField } from "@/app/rfps/[rfp_id]/extraction/actions";
 import { attest, confirmChecks, setMethodAction } from "@/app/rfps/[rfp_id]/package/actions";
@@ -66,6 +66,7 @@ import { rfpFrame, type RfpFrame } from "@/lib/rfp/frame";
 import { me, myActs } from "@/lib/shell/me";
 import { signInOn } from "@/lib/shell/actor";
 import { doneToday, nextDueDate, type Act, type DoneAct } from "@/lib/today/acts";
+import { TODAY_VIEWS, facetKey, todayQueue } from "@/lib/today/queue";
 import { answersInReview, confirmFieldsDetail, gatesToDecide, intakeQueue, libraryReviewQueue } from "@/lib/today/detail";
 import { daysLeft } from "@/lib/time/zone";
 import { shownZone } from "@/lib/time/request-zone";
@@ -74,8 +75,6 @@ import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const metadata = { title: "Today · TSI RFX" };
 export const dynamic = "force-dynamic";
-
-const VIEWS: TodayView[] = ["needs", "waiting", "done"];
 
 function countdown(iso: string, now: Date, timezone: string | null): string | null {
   const days = daysLeft(iso, now, timezone);
@@ -471,7 +470,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
   await showViewerTimes();
   const query = await searchParams;
   const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
-  const view: TodayView = VIEWS.includes(one(query.view) as TodayView) ? (one(query.view) as TodayView) : "needs";
+  const view: TodayView = TODAY_VIEWS.includes(one(query.view) as TodayView) ? (one(query.view) as TodayView) : "needs";
   const wanted = one(query.act) ?? null;
   const facet = view === "done" ? null : (one(query.rfp) ?? null);
 
@@ -498,12 +497,9 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
   }
   const now = new Date();
   const actor = signed.name;
-  const acts = await myActs();
-  const allNeeds = acts.filter((a) => a.group !== "waiting");
-  const allWaiting = acts.filter((a) => a.group === "waiting");
-  // Audit T-06: one RFP at a time, or the library's upkeep on its own.
-  const facetKey = (a: Act) => a.rfpId ?? "library";
-  const pool = view === "waiting" ? allWaiting : allNeeds;
+  // Audit T-06: one RFP at a time, the library's upkeep on its own, or the person's own.
+  const done = doneToday(db, signed.actorId, now);
+  const { allNeeds, allWaiting, pool, mineCount, counts, list } = todayQueue(await myActs(), done, view, facet);
   const rfpRows = db.select().from(rfp_opportunities).all();
   const shortNames = new Map(rfpRows.map((r) => [r.rfp_id, rfpShortName(r)] as const));
   // Audit U3-12: a chip never shows a clipped name. With no number to go by, the buyer's name is enough when it's their only RFP.
@@ -519,15 +515,8 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
     count: xs.length,
   }));
   // "Mine" (audit T-06): what the person leads, owns or keeps. Only worth a chip when it narrows the list.
-  const mineCount = pool.filter((a) => a.mine).length;
   const showMine = signInOn() && mineCount > 0 && mineCount < pool.length;
-  const inFacet = (a: Act) => !facet || (facet === MINE ? !!a.mine : facetKey(a) === facet);
-  const needs = allNeeds.filter(inFacet);
-  const waiting = allWaiting.filter(inFacet);
-  const done = doneToday(db, signed.actorId, now);
-  const counts = { needs: needs.length, waiting: waiting.length, done: done.length };
 
-  const list = view === "done" ? done : view === "waiting" ? waiting : needs;
   const found = list.findIndex((a) => a.id === wanted);
   const selectedIndex = Math.max(0, found);
   const selected = list[selectedIndex] ?? null;

@@ -39,6 +39,8 @@ import { rfpView } from "./rfp";
 import { rfpsView } from "./rfps";
 import { settingsView } from "./settings";
 import { submissionView } from "./submission";
+import { systemView } from "./system";
+import { todayView } from "./today";
 import { wordChangesView } from "./word-changes";
 
 /**
@@ -83,7 +85,9 @@ export const VIEWS: readonly View[] = [
   rfpView,
   settingsView,
   submissionView,
+  systemView,
   toApproveView,
+  todayView,
   wordChangesView,
 ];
 

@@ -1,4 +1,3 @@
-import type { Principal } from "@/lib/actions/principal";
 import { chainStatus } from "@/lib/chain/status";
 import { packageRead } from "@/lib/chain/status-words";
 import { openMatchSuggestions } from "@/lib/crm/match";
@@ -7,14 +6,11 @@ import { rfpFrame } from "@/lib/rfp/frame";
 import { rfpLanding } from "@/lib/rfp/landing";
 import { CLOSED_STATES } from "@/lib/rfp/lifecycle";
 import { currentStage, STAGES, stageProgress } from "@/lib/rfp/stages";
-import { signInOn, TEAM_QUEUE } from "@/lib/shell/actor";
 import { actorName } from "@/lib/shell/people";
-import { openActs, type Viewer } from "@/lib/today/acts";
+import { openActs } from "@/lib/today/acts";
 import { outside } from "../untrusted";
 import { defineView } from "../view";
-
-/** Whose acts these are, as the shell reads them for a page (`myViewer` in shell/me.ts). */
-const actsOf = (p: Principal): string | Viewer => (signInOn() ? { ids: [p.person_id, p.actor_id], keeper: p.role === "super_admin", role: p.role } : TEAM_QUEUE);
+import { actsViewer } from "./acts";
 
 /** The drawer lists the first files and counts the rest. */
 const FILES_SHOWN = 8;
@@ -37,7 +33,7 @@ export const rfpView = defineView({
     const { rfp, decision, tier, facts } = frame;
     const names = new Map(frame.roster.map((p) => [p.person_id, p.name] as const));
     const name = (id: string | null | undefined) => (id ? actorName(id, names) : null);
-    const viewer = actsOf(principal);
+    const viewer = actsViewer(principal);
     const acts = openActs(db, viewer).filter((a) => a.rfpId === rfp_id);
     const status = chainStatus(db, rfp_id, viewer, new Date(), acts);
     const read = packageRead(status);

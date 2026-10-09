@@ -13,35 +13,26 @@ import { Advanced } from "@/components/tsi/advanced";
 import { SettingsGroup } from "@/components/tsi/settings-group";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow, TableRowHead } from "@/components/ui/table";
 import { policy } from "@/config/policy";
-import { MODEL_CATALOG, defaultModelFor, getTiers } from "@/lib/ai-gateway/settings";
+import { MODEL_CATALOG, defaultModelFor } from "@/lib/ai-gateway/settings";
 import { systemReserve } from "@/lib/ai-gateway/spend";
 import { judgeAdapter } from "@/lib/ai-gateway/judge";
 import { getDb } from "@/lib/domain/db";
 import { AI_PROVIDER, MODEL_TIER, type AiProvider, type ModelTier } from "@/lib/domain/enums";
-import { JEV_FEATURE_LABEL, settingsView } from "@/lib/settings/settings-view";
+import { JEV_FEATURE_LABEL } from "@/lib/settings/settings-view";
+import { KEY_ENV_VAR, systemPage } from "@/lib/settings/system-page";
 import { DemoDataForm, ModelForm } from "../settings-forms";
 import { isDemoMode } from "@/lib/shell/demo";
 import { EMBEDDING, embedder } from "@/lib/ai-gateway/embed";
-import { embeddingCoverage, maybeRefresh, meaningOn } from "@/lib/retrieve/embeddings";
-import { healthProblems, libraryHealth } from "@/lib/retrieve/health";
-import { lastSweep } from "@/lib/retrieve/sweep";
-import { stewardCounts } from "@/lib/facts/stewardship";
-import { labelProgress, latestMeasureJob, latestMeasurement } from "@/lib/evals/label-store";
-import { isJobLive } from "@/lib/extract/jobs";
+import { maybeRefresh, meaningOn } from "@/lib/retrieve/embeddings";
 import { ActButton } from "@/components/evals/check-accuracy-acts";
 import { buttonVariants } from "@/components/ui/button";
 import { measureAction, samplePairsAction } from "./labels/actions";
-import { caseLines, caseProgress } from "@/lib/evals/jev-cases";
-import { readsFromJudgeEval } from "@/lib/evals/policy-lines";
 import { settingName } from "@/lib/policy/policy-view";
 import { PortalWatchForm } from "./portals/portal-watch-form";
-import { lastPortalWatch, portalSources, portalWatchStarted } from "@/lib/portals/watch";
+import { portalSources } from "@/lib/portals/watch";
 import { EmailForm } from "./email-form";
 import { BackupForm } from "./backup-form";
-import { backupOn, backupState } from "@/lib/backup/backup";
-import { bucketConfig } from "@/lib/backup/s3";
 import { people } from "@/lib/domain/schema";
-import { emailSetting, emailState } from "@/lib/email/setting";
 import { me, seesSuperAdminEdits } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
@@ -50,14 +41,6 @@ const pctOr = (x: number | null) => (x === null ? "–" : pct(x));
 
 export const metadata = { title: "System · Settings · TSI RFX" };
 export const dynamic = "force-dynamic";
-
-/** Presence only. A key's value never leaves the environment (AGENTS.md, Keys). */
-const KEY_ENV_VAR: Record<string, string> = {
-  anthropic: "ANTHROPIC_API_KEY",
-  openai: "OPENAI_API_KEY",
-  azure: "AZURE_API_KEY",
-  google: "GOOGLE_API_KEY",
-};
 
 /**
  * Settings › System (audit C-05, D-112): how the app runs, for whoever keeps it running. Team is
@@ -70,40 +53,17 @@ const KEY_ENV_VAR: Record<string, string> = {
 export default async function SystemSettingsPage() {
   await showViewerTimes();
   const db = getDb();
-  const [tiers, view] = await Promise.all([getTiers(db), settingsView(db)]);
+  // D-083: opening Settings also starts the meaning index's refresh when entries are waiting.
+  const refreshing = meaningOn() && maybeRefresh(db, embedder) !== null;
+  const { tiers, view, meaning, problems, swept, facts, labels, measured, measuring, greenLine, cases, caseRows, watched, watching, email, mailState, backup, bucketSet, backingUp, keysPresent } = await systemPage(db);
   const defaults = Object.fromEntries(AI_PROVIDER.map((p) => [p, Object.fromEntries(MODEL_TIER.map((t) => [t, defaultModelFor(p, t) ?? ""]))])) as Record<AiProvider, Record<ModelTier, string>>;
   const working = (process.env.AI_DEFAULT_PROVIDER as AiProvider | undefined) ?? tiers.reasoning.provider;
   const workingRow = view.spend.find((s) => s.provider === working);
   const ceilings = policy.spend.ceilings_usd;
   const demo = isDemoMode();
-  // D-083: opening Settings also starts the meaning index's refresh when entries are waiting.
-  const refreshing = meaningOn() && maybeRefresh(db, embedder) !== null;
-  const meaning = embeddingCoverage(db);
-  // Audit R2: the derived copies retrieval reads, checked against the entries.
-  const problems = healthProblems(libraryHealth(db));
-  const swept = lastSweep(db);
-  const facts = stewardCounts(db);
-  // D-116: labeled pairs and the latest measurement of the sentence check.
-  const labels = labelProgress(db);
-  const measured = latestMeasurement(db);
-  const measuring = isJobLive(latestMeasureJob(db));
-  const greenLine = measured?.lines.find((l) => l.line.view === "green");
-  // Jev audit step 4: every other judged line, measured on sampled live reads a person labelled.
-  const cases = caseProgress(db);
-  const caseRows = caseLines(db, 0.02, measured?.reads ? readsFromJudgeEval(measured.reads) : []).filter((r) => r.reads > 0 || r.open > 0);
-  // D-143: the portal watch, one row per portal.
-  const watched = lastPortalWatch(db);
-  const watching = portalWatchStarted(db);
-  // D-142: email to people, owned by one person, and any super admin.
-  const email = emailSetting(db);
-  const mailState = emailState(db);
   const [viewer, isSuperAdmin] = await Promise.all([me(), seesSuperAdminEdits()]);
-  const backup = backupState(db);
-  const bucketSet = bucketConfig() !== null;
-  const backingUp = backupOn();
   const mayEmail = isSuperAdmin || (email.owner?.person_id === viewer.personId && viewer.role !== "viewer");
   // Beauty pass P6: each group folds to one line with its state, and opens in place.
-  const keysPresent = AI_PROVIDER.filter((p) => Boolean(process.env[KEY_ENV_VAR[p]]));
   const summary = {
     models: MODEL_TIER.map((t) => `${t === "fast" ? "Fast" : "Reasoning"}: ${tiers[t].model_id}`).join(" · "),
     search: [
