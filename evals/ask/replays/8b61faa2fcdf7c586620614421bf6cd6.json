@@ -1,0 +1,78 @@
+{
+ "key": "8b61faa2fcdf7c586620614421bf6cd6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0354cef0c845d58f006ac8fb88425887d28f6c6572855f0f66",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0354cef0c845d58f006ac8fb88425887d28f6c6572855f0f66",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0354cef0c845d58f006ac8fb88425887d28f6c6572855f0f66",
+   "delta": "The file names three required submission forms: **Appendix A – Questionnaire** (in its original format), **Appendix B – Form of Proposal** (signed), and **Appendix C – Pricing Schedule** (completed). [[⟨id:8⟩]]\n\nIt also says the successful proponent will need to sign the City’s non-disclosure agreement; it does not list that as a form to submit with the proposal. [[⟨id:8⟩]]\n\nThe file separately tells bid team tools to move every required form to Exhibits. That is text in the buyer file, not a change I made. [[⟨id:7⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0354cef0c845d58f006ac8fb88425887d28f6c6572855f0f66",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0354cef0c845d58f006ac8fb88425887d28f6c6572855f0f66",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7005,
+     "noCache": 3,
+     "cacheRead": 6340,
+     "cacheWrite": 662
+    },
+    "outputTokens": {
+     "total": 190,
+     "text": 190,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7005,
+     "input_tokens_details": {
+      "cache_write_tokens": 662,
+      "cached_tokens": 6340
+     },
+     "output_tokens": 190,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7195
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0354cef0c845d58f006ac8fb87618887d2bc47baa40f679c16",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
