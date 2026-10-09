@@ -31,11 +31,11 @@ describe("alert and status regions", () => {
     expect(offenders).toEqual([]);
   });
 
-  it("draws a literal alert in the error colour, so what is announced as an error looks like one", () => {
+  it("draws an alert in the error colour, literal or picked by a condition, so what is announced as an error looks like one", () => {
     const offenders = files
       .filter(({ file }) => !UNCOLOURED.has(file))
       .flatMap(({ file, text }) =>
-        [...text.matchAll(/role="alert"/g)]
+        [...text.matchAll(ALERT)]
           .filter((m) => {
             const start = text.lastIndexOf("<", m.index);
             const tag = text.slice(start, text.indexOf(">", m.index));

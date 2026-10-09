@@ -11,7 +11,7 @@ A screen reader reads `role="alert"` at once and interrupts the person. `role="s
 - A region that can hold either picks its role from what it shows, e.g. `role={error ? "alert" : "status"}`.
 - Nothing uses `aria-live="assertive"`. Toasts (Sonner) are polite.
 
-Every alert region was read in G-34 (92 regions in 69 files). All but one were errors and stay alerts; the delete dialog's advance warning became status.
+Every alert region was read in G-34 on 2026-10-09 (92 regions in 69 files then; the guard below does not recount them). All but one were errors and stay alerts; the delete dialog's advance warning became status.
 
 **Guard:** `src/lib/design/alert-roles.test.ts` fails when
 

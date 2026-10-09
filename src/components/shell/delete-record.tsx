@@ -125,7 +125,7 @@ export function DeleteRecord({
               <Input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" spellCheck={false} />
             </FormField>
             {(error || blocked) && (
-              <p role={error ? "alert" : "status"} className="text-table text-gov-contradicts">
+              <p role={error ? "alert" : "status"} className={error ? "text-table text-gov-contradicts" : "text-table text-muted-foreground"}>
                 {error ?? blocked}
               </p>
             )}
