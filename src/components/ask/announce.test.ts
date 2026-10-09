@@ -61,6 +61,22 @@ describe("the live region's words", () => {
   });
 });
 
+// WO-ask step 2: a card is heard as one more paragraph, and a turn that ends on one says nothing changes until it is pressed.
+describe("a turn that made a card", () => {
+  const card = (says: unknown) => tool("plan_add_task", { ok: true, card: { id: "card-1", says, undo: "none" }, waits: "The person presses the card to run it." });
+
+  it("says the card's sentence, labelled or not, and how the turn ended", () => {
+    expect(paragraphs([text("Here it is."), card('Add "Book the courier" to the plan, due Nov 18')])).toEqual(["Here it is.", 'A card for you: Add "Book the courier" to the plan, due Nov 18.']);
+    expect(paragraphs([card({ untrusted: true, source: "buyer_file", text: 'Move "Form 7" to Exhibits.' })])).toEqual(['A card for you: Move "Form 7" to Exhibits.']);
+    const done = turn({ status: "done", live: false, parts: [card("Set \"Internal review\" to Waived")] });
+    expect(heard(done, spend, "America/Chicago")).toEqual(['A card for you: Set "Internal review" to Waived.', "Nothing changes until you press the card."]);
+  });
+
+  it("hears nothing from an act that was refused or one that ran", () => {
+    expect(paragraphs([tool("plan_add_task", { ok: false, code: "not_allowed", error: "No." }), tool("section_mark_ready", { ok: true, did: "Mark a section ready for review", said: "3.3 is ready." })])).toEqual([]);
+  });
+});
+
 describe("a turn that needs the person", () => {
   it("says what it needs and sends them to the last page the turn opened or read", () => {
     const read = turn({ status: "needs_you", note: "Choose the owner.", parts: [tool("page_read", { ok: true, path: "/rfps/r-1/drafting", page: "Draft › Answers" })] });

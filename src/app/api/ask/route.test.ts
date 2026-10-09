@@ -1,4 +1,5 @@
 import type { LanguageModelV4StreamPart } from "@ai-sdk/provider";
+import { eq } from "drizzle-orm";
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -148,6 +149,37 @@ describe("/api/ask", () => {
     expect(before.earlier).toBe(false);
     expect(asked(await (await GET(new NextRequest(`${url}?conversation=${conversation}`))).json())).toEqual(["First", "Second", "Third"]);
     expect((await GET(new NextRequest(`${url}?conversation=${conversation}&limit=0`))).status).toBe(400);
+  });
+
+  it("reads back the cards a turn made, for the panel to draw, and what a marked conversation read (WO-ask step 2)", async () => {
+    vi.stubEnv("ASK_ACTS", "on");
+    const rfp_id = getDb().insert(S.rfp_opportunities).values({ rfp_name: "Quarry", issuer_name: "Quarry Water", lifecycle_state: "drafting" }).returning().get().rfp_id;
+    script.push(call("plan_add_task", { rfp_id, title: "Book the courier", due: "2030-01-15" }), say("Press the card to add it."));
+    const res = await post({ message: "Add a task to book the courier", context: { path: `/rfps/${rfp_id}`, rfp_id } });
+    await res.text();
+    const conversation = res.headers.get("x-ask-conversation")!;
+    const turn = res.headers.get("x-ask-turn")!;
+
+    const read = await (await GET(new NextRequest(`${url}?conversation=${conversation}`))).json();
+    const ids = Object.keys(read.cards);
+    expect(ids).toHaveLength(1);
+    expect(read.cards[ids[0]]).toEqual({
+      id: ids[0],
+      title: "Add a task",
+      says: expect.stringMatching(/^Add "Book the courier" to the plan, due /),
+      undo: "none",
+      lasting: "The task stays on the plan until someone takes it off.",
+      decision: "pending",
+      held: null,
+    });
+    expect(read.read_from).toBeNull();
+    // The card is the turn's own: read back by the turn's id, it comes too.
+    expect((await (await GET(new NextRequest(`${url}?turn=${encodeURIComponent(turn)}`))).json()).cards).toEqual(read.cards);
+
+    // A conversation that read text from outside TSI says so on its cards.
+    getDb().update(S.ask_conversations).set({ marked_at: "2026-10-09T12:00:00.000Z" }).where(eq(S.ask_conversations.conversation_id, conversation)).run();
+    expect((await (await GET(new NextRequest(`${url}?conversation=${conversation}`))).json()).read_from).toBe("text from outside TSI");
+    vi.stubEnv("ASK_ACTS", "");
   });
 
   it("stops only the person's own turn", async () => {

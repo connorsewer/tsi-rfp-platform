@@ -6,18 +6,21 @@ import { useQueryState } from "nuqs";
 import { memo, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useZone } from "@/components/shell/zone";
+import type { CardView } from "@/lib/actions/cards";
 import type { Source } from "@/lib/ask/sources";
 import type { MySpend } from "@/lib/ask/spend";
+import { ActCard } from "./act-card";
 import { AnswerText, keepAsk } from "./answer";
-import { endingWords, needsYou } from "./announce";
-import type { Part, ShownTurn } from "./use-ask";
+import { cardSays, endingWords, needsYou } from "./announce";
+import type { Part, Pressed, ShownTurn } from "./use-ask";
 import { isTool, toolName, WorkLine, type ToolPart } from "./work-line";
 
 /**
  * WO-ask step 1. One turn in the conversation: the person's message (with what they pointed at),
- * Ask's work line, its answer, a clarifying question when it asked one, and how the turn ended,
- * with one way forward. Ask's replies are page text, not bubbles. A finished turn keeps its
- * object while another streams, so it doesn't render again (review finding 2).
+ * Ask's work line, its answer, a clarifying question when it asked one, a card for each change it
+ * put in front of the person (step 2), and how the turn ended, with one way forward. Ask's replies
+ * are page text, not bubbles. A finished turn keeps its object while another streams, so it
+ * doesn't render again (review finding 2).
  */
 
 /** Live text shows whole sentences only; the one being written waits until it ends. */
@@ -32,9 +35,18 @@ interface Clarify {
   skip: string;
 }
 
-/** The answer's pieces in order: each text with the ids its citation check kept, and a clarifying question. */
-function pieces(parts: Part[], live: boolean): Array<{ kind: "text"; text: string; cited: Set<string> } | { kind: "clarify"; q: Clarify }> {
-  const out: Array<{ kind: "text"; text: string; cited: Set<string> } | { kind: "clarify"; q: Clarify }> = [];
+type Piece = { kind: "text"; text: string; cited: Set<string> } | { kind: "clarify"; q: Clarify } | { kind: "card"; id: string; says: string };
+
+/** A card an act tool made: its id, and the sentence Ask was given (labelled, when it quotes outside text). */
+function cardOf(p: ToolPart): { id: string; says: string } | null {
+  const id = (p.output as { card?: { id?: unknown } } | undefined)?.card?.id;
+  const says = cardSays(p);
+  return typeof id === "string" && says ? { id, says } : null;
+}
+
+/** The answer's pieces in order: each text with the ids its citation check kept, a clarifying question, and each card. */
+function pieces(parts: Part[], live: boolean): Piece[] {
+  const out: Piece[] = [];
   parts.forEach((p, i) => {
     if (p.type === "text") {
       const next = parts[i + 1] as { type: string; data?: { ids?: string[] } } | undefined;
@@ -43,6 +55,9 @@ function pieces(parts: Part[], live: boolean): Array<{ kind: "text"; text: strin
     } else if (isTool(p) && toolName(p as ToolPart) === "ask_clarify") {
       const o = (p as ToolPart).output as Partial<Clarify> & { ok?: boolean };
       if (o?.ok && o.asked && Array.isArray(o.choices)) out.push({ kind: "clarify", q: { asked: o.asked, choices: o.choices, skip: o.skip ?? "" } });
+    } else if (isTool(p)) {
+      const card = cardOf(p as ToolPart);
+      if (card) out.push({ kind: "card", ...card });
     }
   });
   return out;
@@ -54,6 +69,8 @@ export interface TurnActions {
   /** Starts this turn's question again, in its place. */
   retry: (turn: ShownTurn) => void;
   edit: (turn: ShownTurn) => void;
+  /** Presses a card, or leaves it. */
+  press: (card_id: string, decision: "accepted" | "rejected") => Promise<Pressed>;
 }
 
 export const TurnView = memo(function TurnView({
@@ -62,6 +79,8 @@ export const TurnView = memo(function TurnView({
   idle,
   sources,
   spend,
+  cards,
+  readFrom,
   actions,
 }: {
   turn: ShownTurn;
@@ -71,6 +90,9 @@ export const TurnView = memo(function TurnView({
   idle: boolean;
   sources: Record<string, Source>;
   spend: MySpend | null;
+  /** The cards the loaded turns made, by id. */
+  cards: Record<string, CardView>;
+  readFrom: string | null;
   actions: TurnActions;
 }) {
   const zone = useZone();
@@ -103,6 +125,8 @@ export const TurnView = memo(function TurnView({
       {shown.map((piece, i) =>
         piece.kind === "text" ? (
           <AnswerText key={i} text={piece.text} cited={turn.live ? NONE : piece.cited} sources={sources} settling={turn.live} />
+        ) : piece.kind === "card" ? (
+          <ActCard key={piece.id} says={piece.says} card={cards[piece.id]} readFrom={readFrom} idle={idle} press={actions.press} />
         ) : (
           <div key={i} className="flex flex-col gap-2 rounded-md border border-dashed border-border-strong p-3">
             <p className="text-body text-pretty">{piece.q.asked}</p>
