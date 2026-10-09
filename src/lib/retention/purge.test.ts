@@ -8,7 +8,7 @@ import { verifyChain } from "@/lib/domain/event-chain";
 import { recordEvent } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
 import { openActs } from "@/lib/today/acts";
-import { purge, purgeDue, state } from "./purge";
+import { maybeQueuePurge, noteFailedPurge, purge, purgeDue, state } from "./purge";
 import { retentionNotice } from "./notice";
 
 const NOW = new Date("2026-10-09T10:00:00.000Z");
@@ -33,9 +33,10 @@ function seed() {
     { kind: "draft", correlation_id: "c", status: "running", created_at: ago(200) },
   ]).run();
   const run = (days: number) => ({ correlation_id: "c", task_id: "t", task_version: "1", schema_version: "1", kind: "generate" as const, provider: "openai" as const, model_id: "m", prompt_hash: "h", status: "ok" as const, output: { text: "words" }, generated_at: ago(days) });
-  db.insert(S.ai_runs).values([run(400), run(30)]).run();
   const closed = db.insert(S.rfp_opportunities).values({ rfp_name: "Old", issuer_name: "I", lifecycle_state: "lost_closed", updated_at: ago(400) }).returning().get();
   const open = db.insert(S.rfp_opportunities).values({ rfp_name: "Open", issuer_name: "I", updated_at: ago(400) }).returning().get();
+  // An old run on an open RFP stays: its tier recommendation and open questions are still read.
+  db.insert(S.ai_runs).values([run(400), run(30), { ...run(400), rfp_id: open.rfp_id, output: { text: "open" } }]).run();
   for (const r of [closed, open]) {
     const item = db.insert(S.package_items).values({ rfp_id: r.rfp_id, source_type: "email_attachment", original_filename: "a.pdf", normalized_display_name: "a.pdf", captured_by: "x", storage_reference: "a" }).returning().get();
     db.insert(S.document_chunks).values({ package_item_id: item.package_item_id, rfp_id: r.rfp_id, ordinal: 0, locator_type: "page", locator_value: "1", text: "t", char_count: 1 }).run();
@@ -74,7 +75,7 @@ describe("the retention purge (G-11a)", () => {
     expect(db.select().from(S.review_requests).all().map((x) => x.token_hash).sort()).toEqual(["answered", "recent"]);
     expect(db.select().from(S.jobs).all().map((j) => j.correlation_id).sort()).toEqual(["b", "c"]);
     const runs = db.select().from(S.ai_runs).all();
-    expect(runs.map((x) => x.output)).toEqual([null, { text: "words" }]);
+    expect(runs.map((x) => x.output)).toEqual([null, { text: "words" }, { text: "open" }]);
     expect(runs[0].prompt_hash).toBe("h");
     expect(db.select().from(S.document_chunks).all()).toHaveLength(1);
     expect(fs.readdirSync(path.join(dataDir, "exports", "r1"))).toEqual(["new.docx"]);
@@ -98,6 +99,15 @@ describe("the retention purge (G-11a)", () => {
     expect(purgeDue(null, new Date("2026-10-09T08:59:00Z"), "America/Chicago")).toBe(false);
     expect(purgeDue(null, new Date("2026-10-09T09:01:00Z"), "America/Chicago")).toBe(true);
     expect(purgeDue("2026-10-09T09:05:00Z", new Date("2026-10-09T20:00:00Z"), "America/Chicago")).toBe(false);
+  });
+
+  it("waits for the next night after a run that failed", () => {
+    const { db } = seed();
+    const after4 = new Date("2026-10-09T09:30:00Z");
+    noteFailedPurge(db, new Date("2026-10-09T09:05:00Z"));
+    expect(maybeQueuePurge(db, after4)).toBe(false);
+    expect(maybeQueuePurge(db, new Date("2026-10-10T09:30:00Z"))).toBe(true);
+    expect(maybeQueuePurge(db, new Date("2026-10-10T10:00:00Z"))).toBe(false);
   });
 
   it("tells the keeper on Today for three days after the first run", () => {

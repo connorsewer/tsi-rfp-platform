@@ -202,7 +202,7 @@ export const policy = {
      */
     sessions_days: pending(30, "Connor Laughlin", "Signed-out and expired browser sessions, this many days after they ended. They hold no work, only a hashed token."),
     review_links_days: pending(30, "Connor Laughlin", "Review links nobody answered, this many days after they expired. A link an expert answered is kept with its answer."),
-    jobs_days: pending(90, "Connor Laughlin", "Finished background runs, this many days after they ended. What they produced stays where it was saved."),
+    jobs_days: pending(90, "Connor Laughlin", "Finished background runs, this many days after they ended. What they saved stays where it was saved; a run's summary shown on Settings or Library goes with it."),
     ai_output_days: pending(365, "Connor Laughlin", "The text a model returned, this many days after the call. Who ran it, when, the model, the cost and the prompt's hash stay."),
     export_files_days: pending(180, "Connor Laughlin", "Exported Word and spreadsheet files, this many days after they were made. Exporting again makes a fresh one."),
     closed_rfp_text_days: pending(365, "Connor Laughlin", "The text read out of a closed RFP's files, this many days after it closed. The files themselves stay."),

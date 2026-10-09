@@ -61,7 +61,13 @@ function category(db: Db, c: Category, cutoff: string, exportsDir: string): { co
       return { count: () => countOf(db, jobs, where), remove: () => db.delete(jobs).where(where).run().changes };
     }
     case "ai_output": {
-      const where = and(isNotNull(ai_runs.output), lt(ai_runs.generated_at, cutoff));
+      // Only runs with no RFP or a closed one: an open RFP still reads its tier recommendation and
+      // open questions from ai_runs.output at any age.
+      const closed = db
+        .select({ id: rfp_opportunities.rfp_id })
+        .from(rfp_opportunities)
+        .where(inArray(rfp_opportunities.lifecycle_state, [...CLOSED_STATES] as (typeof rfp_opportunities.$inferSelect.lifecycle_state)[]));
+      const where = and(isNotNull(ai_runs.output), lt(ai_runs.generated_at, cutoff), or(isNull(ai_runs.rfp_id), inArray(ai_runs.rfp_id, closed)));
       return { count: () => countOf(db, ai_runs, where), remove: () => db.update(ai_runs).set({ output: null }).where(where).run().changes };
     }
     case "closed_rfp_text": {
@@ -132,8 +138,16 @@ export function purge(db: Db, opts: { now?: Date; dataDir?: string } = {}): Purg
   return report;
 }
 
-export function state(db: Db): { last?: PurgeReport; first_at?: string } {
-  return (db.select().from(settings).where(eq(settings.key, STATE_KEY)).get()?.value as { last?: PurgeReport; first_at?: string } | undefined) ?? {};
+type State = { last?: PurgeReport; first_at?: string; failed_at?: string };
+
+export function state(db: Db): State {
+  return (db.select().from(settings).where(eq(settings.key, STATE_KEY)).get()?.value as State | undefined) ?? {};
+}
+
+/** A run that threw still counts as tonight's try, so a broken purge retries the next night, not every half hour. */
+export function noteFailedPurge(db: Db, now = new Date()): void {
+  const value = { ...state(db), failed_at: iso(now) };
+  db.insert(settings).values({ key: STATE_KEY, value, updated_at: iso(now) }).onConflictDoUpdate({ target: settings.key, set: { value, updated_at: iso(now) } }).run();
 }
 
 
@@ -145,7 +159,9 @@ export function purgeDue(last: string | null | undefined, now = new Date(), zone
 
 /** The nightly tick: puts one run in the queue when due. Off with RETENTION=off. */
 export function maybeQueuePurge(db: Db, now = new Date()): boolean {
-  if (process.env.RETENTION === "off" || !purgeDue(state(db).last?.at, now)) return false;
+  const s = state(db);
+  const tried = [s.last?.at, s.failed_at].filter((t): t is string => !!t).sort().at(-1);
+  if (process.env.RETENTION === "off" || !purgeDue(tried, now)) return false;
   const open = countOf(db, jobs, and(eq(jobs.kind, RETENTION_KIND), inArray(jobs.status, ["queued", "running"])));
   if (open) return false;
   enqueue(db, { kind: RETENTION_KIND, rfp_id: null, correlation_id: `retention-${dayInZone(now, teamZone())}`, progress_message: "Clearing old records" });
@@ -154,7 +170,13 @@ export function maybeQueuePurge(db: Db, now = new Date()): boolean {
 
 defineJobKind(RETENTION_KIND, {
   run: async ({ db, job }) => {
-    const r = purge(db);
+    let r: PurgeReport;
+    try {
+      r = purge(db);
+    } catch (err) {
+      noteFailedPurge(db);
+      throw err;
+    }
     const message = summary(r);
     db.update(jobs).set({ status: "succeeded", progress: 1, progress_message: message, result: r, finished_at: iso(new Date()) }).where(eq(jobs.job_id, job.job_id)).run();
   },

@@ -161,12 +161,12 @@ const USED_ON: Record<string, string[]> = {
   "spend.system_reserve_share": ["Settings"],
   "ask.turn_pause_usd": ["Ask"],
   "export.ai_unedited_line": ["Submit"],
-  "retention.sessions_days": ["Settings"],
-  "retention.review_links_days": ["Settings"],
-  "retention.jobs_days": ["Settings"],
-  "retention.ai_output_days": ["Settings"],
-  "retention.export_files_days": ["Settings"],
-  "retention.closed_rfp_text_days": ["Settings"],
+  "retention.sessions_days": ["Nightly purge"],
+  "retention.review_links_days": ["Nightly purge"],
+  "retention.jobs_days": ["Nightly purge"],
+  "retention.ai_output_days": ["Nightly purge"],
+  "retention.export_files_days": ["Nightly purge"],
+  "retention.closed_rfp_text_days": ["Nightly purge"],
 };
 
 const PROVIDER: Record<string, string> = { openai: "OpenAI", anthropic: "Anthropic", azure: "Azure", google: "Google" };
