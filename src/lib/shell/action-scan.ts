@@ -3,18 +3,18 @@ import { join, relative } from "node:path";
 
 /**
  * Reads the server actions out of the source tree, by text, and says which gate each one reaches:
- * `acting()`, `writer()`, `superAdmin()` or `reader()`, called in the action itself or in a helper in the same
+ * `acting()`, `writer()`, `superAdmin()`, `operator()` or `reader()`, called in the action itself or in a helper in the same
  * file that the action calls. `action-gates.test.ts` holds the tree to the table in
  * `action-gates.ts`; Ask's parity guard (`lib/actions/parity.test.ts`) reads the same scan. Text, not imports:
  * 45 of the 46 action files import `next/cache` or `next/headers`, so importing them in a test or
  * a build step is a risk the scan avoids.
  */
-export type GateKind = "acting" | "writer" | "superAdmin" | "reader";
+export type GateKind = "acting" | "writer" | "superAdmin" | "operator" | "reader";
 
 /** The gates an action reaches; `[]` is open. Several when a helper and the action both check. */
 export type GateSet = GateKind[];
 
-const GATE = /\b(acting|writer|superAdmin|reader)\s*\(/g;
+const GATE = /\b(acting|writer|superAdmin|operator|reader)\s*\(/g;
 
 export function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {

@@ -5,13 +5,25 @@
  * to all three lists.
  */
 
-/** Never an action: session mechanics a person does with their own hands. Keyed as the scan keys them. */
+/** G-08: the platform's own controls are the operator's, by hand, never Ask's or an agent's. */
+const OPERATOR = "the platform operator's control, which no Ask turn or agent key may run (G-08)";
+
+/** Never an action: session mechanics a person does with their own hands, and the operator's controls. Keyed as the scan keys them. */
 export const ASK_EXCLUDED: Record<string, string> = {
   "app/admin-actions.ts unlockAdmin": "the admin password is typed by a person into the page (D-075)",
   "app/sign-in/actions.ts signInAction": "signing in is the session itself",
   "app/sign-in/actions.ts signOutAction": "signing out is the session itself",
   "app/sign-in/actions.ts firstAdminAction": "making the first super admin happens once, before anyone can sign in",
   "app/sign-in/actions.ts acceptInviteAction": "accepting an invite is a person setting their own password",
+  "app/settings/actions.ts saveTiers": OPERATOR,
+  "app/settings/agents/actions.ts removeHookAction": OPERATOR,
+  "app/settings/agents/actions.ts setHookAction": OPERATOR,
+  "app/settings/agents/actions.ts testHookAction": OPERATOR,
+  "app/settings/agents/actions.ts updateKeyAction": OPERATOR,
+  "app/settings/crm/actions.ts runCrmWrite": OPERATOR,
+  "app/settings/crm/actions.ts setCrmWriteAction": OPERATOR,
+  "app/settings/system/backup-actions.ts backupNowAction": OPERATOR,
+  "app/settings/system/backup-actions.ts checkBackupAction": OPERATOR,
 };
 
 /**

@@ -5,7 +5,7 @@ import { Command } from "cmdk";
 import { ArrowRight, BookOpen, CircleDot, CircleHelp, CornerDownLeft, FileText, History, Layers, MessageSquare, MessageSquareText, Search, Sparkles, TextQuote, Zap } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { KbdHint } from "@/components/tsi/kbd-hint";
+import { KbdHint, PlatformKeys } from "@/components/tsi/kbd-hint";
 import { ACT_ICON } from "@/components/today/act-parts";
 import { openAsk, type AskOpening } from "@/components/ask/open-ask";
 import { NAV_GROUPS } from "./nav";
@@ -247,7 +247,7 @@ export function CommandPalette({ ask = false }: { ask?: boolean }) {
                       <CircleHelp aria-hidden className="mt-0.5 size-4 shrink-0 text-tertiary" />
                       <span className="min-w-0 flex-1 whitespace-normal">
                         <span className="block">How do I {t.q}?</span>
-                        <span className="block text-meta text-pretty text-muted-foreground">{t.a}</span>
+                        <span className="block text-meta text-pretty text-muted-foreground"><PlatformKeys>{t.a}</PlatformKeys></span>
                       </span>
                     </Command.Item>
                   ))}

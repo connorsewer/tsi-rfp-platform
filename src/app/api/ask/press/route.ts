@@ -23,7 +23,7 @@ const Press = z.object({
 });
 
 /** The status a press's refusal is sent with: who may press, a card that moved on or was decided, an input the act can't take, words TSI may not say. */
-const STATUS: Record<ActionRefusal["code"], number> = { invalid_input: 400, signed_out: 401, read_only: 403, super_admin: 403, not_allowed: 403, on_the_line: 403, rfp_closed: 409, moved_on: 409, stale_card: 409, blocked_claim: 422, over_allowance: 429 };
+const STATUS: Record<ActionRefusal["code"], number> = { invalid_input: 400, signed_out: 401, read_only: 403, super_admin: 403, operator: 403, not_allowed: 403, on_the_line: 403, rfp_closed: 409, moved_on: 409, stale_card: 409, blocked_claim: 422, over_allowance: 429 };
 
 /**
  * WO-ask step 0b (H2). Every press on an Ask card comes here, and only while Ask may act
