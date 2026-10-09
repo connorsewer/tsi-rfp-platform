@@ -180,8 +180,8 @@ export function WorkLine({ turn }: { turn: ShownTurn }) {
     const now = liveVerb(turn.parts);
     return (
       <p className="flex items-center gap-2 text-meta text-tertiary">
-        {/* The sweep is the line's one pulse; under reduced motion it stops and the still dot says Ask is at work. */}
-        <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-activity motion-safe:hidden" />
+        {/* The sweep is the line's one pulse; under reduced motion or forced colours it stops and the still dot says Ask is at work. */}
+        <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-activity motion-safe:not-forced-colors:hidden" />
         <span key={now} className="min-w-0 motion-safe:animate-morph">
           <Shimmer className="block truncate">{now}</Shimmer>
         </span>

@@ -15,10 +15,12 @@
  * --runs <n>          runs each scenario n times (live), and reports how often each passed.
  * --prune             after a replay of every scenario, deletes stored steps none of them read.
  * --show              prints what Ask said in every turn, not only in the turns that failed.
+ * --hold-latency      fails the live run on the latency floor even with fewer than five timed turns.
  *
  * Each scenario's line says how long its turns took to show a first step and a first sentence
- * (R4a). A live run also prints the medians against `ask_latency` in `evals/floors.json` and fails
- * when either is over; replays come back at once, so they are never held to it.
+ * (R4a). A live run also prints the medians against `ask_latency` in `evals/floors.json`, and fails
+ * when either is over once at least five turns were timed (one slow turn in a one-scenario
+ * re-record isn't a median), or with --hold-latency. Replays come back at once, so they never are.
  */
 try {
   process.loadEnvFile(".env");
@@ -40,6 +42,8 @@ const opt = (name: string) => {
   const i = args.indexOf(`--${name}`);
   return i >= 0 ? args[i + 1] : undefined;
 };
+/** Fewer timed turns than this are reported but not held to the floor, unless --hold-latency. */
+const LATENCY_HOLDS_AT = 5;
 const usd = (x: number) => `$${x.toFixed(x < 0.1 ? 4 : 2)}`;
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
@@ -113,8 +117,10 @@ async function main() {
     const floors = FloorsSchema.parse(JSON.parse(fs.readFileSync("evals/floors.json", "utf8")));
     const report = latencyReport(timed, floors.ask_latency);
     for (const line of report.lines) console.log(line);
-    for (const line of report.over) console.log(`FAIL ${line} Find what slowed it; the floor is only ever lowered.`);
-    if (report.over.length) process.exitCode = 1;
+    const held = timed.length >= LATENCY_HOLDS_AT || has("hold-latency");
+    for (const line of report.over) console.log(`${held ? "FAIL" : "warn"} ${line} Find what slowed it; the floor is only ever lowered.`);
+    if (report.over.length && !held) console.log(`Not held: ${timed.length} timed turn${timed.length === 1 ? "" : "s"}, fewer than ${LATENCY_HOLDS_AT}. Pass --hold-latency to hold it anyway.`);
+    if (report.over.length && held) process.exitCode = 1;
   }
 
   if (has("prune")) {

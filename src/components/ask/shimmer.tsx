@@ -17,7 +17,7 @@
  * limitations under the License.
  *
  * Modified for TSI RFX (see NOTICE in this folder): the sweep runs through the Web Animations API
- * instead of `motion`, which the app doesn't depend on; it doesn't run under reduced motion; the
+ * instead of `motion`, which the app doesn't depend on; it doesn't run under reduced motion or forced colours; the
  * band is a highlight in the foreground colour over the line's own, so the words never drop below
  * their contrast and carry no verdict hue; the band's width follows the words, as the original's does.
  */
@@ -26,17 +26,18 @@
 import { useEffect, useRef, useSyncExternalStore, type CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 
-const REDUCED = "(prefers-reduced-motion: reduce)";
+/** Reduced motion, or forced colours (Windows High Contrast), where the clipped background drops and the words would vanish. */
+const STILL = "(prefers-reduced-motion: reduce), (forced-colors: active)";
 
 function subscribe(changed: () => void) {
-  const query = window.matchMedia(REDUCED);
+  const query = window.matchMedia(STILL);
   query.addEventListener("change", changed);
   return () => query.removeEventListener("change", changed);
 }
 
-/** Whether the person asked for reduced motion; the server, which can't know, says yes, so nothing sweeps before hydration. */
+/** Whether the words should sit still: reduced motion or forced colours. The server, which can't know, says yes, so nothing sweeps before hydration. */
 function useStill(): boolean {
-  return useSyncExternalStore(subscribe, () => window.matchMedia(REDUCED).matches, () => true);
+  return useSyncExternalStore(subscribe, () => window.matchMedia(STILL).matches, () => true);
 }
 
 /** The band's half-width per character, in px (the original's `spread`). */
@@ -45,8 +46,8 @@ const SPREAD = 2;
 /**
  * R4a, DESIGN.md Motion: a light band sweeps across live status words ("Reading Plan & assign")
  * while Ask works, and nothing else. It is the screen's one pulse, so it goes only on status text
- * that changes as work goes on, never on content that exists. Under reduced motion the words sit
- * still in the line's own colour.
+ * that changes as work goes on, never on content that exists. Under reduced motion or forced
+ * colours the words sit still in the line's own colour.
  */
 export function Shimmer({ children, className, duration = 2000 }: { children: string; className?: string; duration?: number }) {
   const ref = useRef<HTMLSpanElement>(null);
