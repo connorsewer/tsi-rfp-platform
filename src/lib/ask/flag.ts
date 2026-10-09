@@ -28,21 +28,32 @@ export function markedActsOnCards(mode = process.env.ASK_ACTS_MARKED): boolean {
   return mode === "cards";
 }
 
-/** What Ask may do on this site, for Settings › System: nothing, read, or act; and where a marked conversation's acts go. */
+/**
+ * Ask, Drawn (generative UI slice 1). Whether Ask may show a list it read as a table the app draws
+ * (`ask_show`): `ASK_BLOCKS=on` on top of `askOn`, off by default. A table is a read, so it doesn't
+ * wait on ASK_ACTS: turning it on shows tables to everyone who uses Ask.
+ */
+export function askBlocksOn(blocks = process.env.ASK_BLOCKS, ask = process.env.ASK, csp = process.env.CSP): boolean {
+  return blocks === "on" && askOn(ask, csp);
+}
+
+/** What Ask may do on this site, for Settings › System: nothing, read, or act; where a marked conversation's acts go; and whether it shows tables. */
 export interface AskMode {
   mode: "off" | "reads" | "acts";
   marked: "run" | "cards";
+  blocks: boolean;
 }
 
-export function askMode(acts = process.env.ASK_ACTS, ask = process.env.ASK, csp = process.env.CSP, marked = process.env.ASK_ACTS_MARKED): AskMode {
-  return { mode: askActsOn(acts, ask, csp) ? "acts" : askOn(ask, csp) ? "reads" : "off", marked: markedActsOnCards(marked) ? "cards" : "run" };
+export function askMode(acts = process.env.ASK_ACTS, ask = process.env.ASK, csp = process.env.CSP, marked = process.env.ASK_ACTS_MARKED, blocks = process.env.ASK_BLOCKS): AskMode {
+  return { mode: askActsOn(acts, ask, csp) ? "acts" : askOn(ask, csp) ? "reads" : "off", marked: markedActsOnCards(marked) ? "cards" : "run", blocks: askBlocksOn(blocks, ask, csp) };
 }
 
 /** The sentence Settings › System says about Ask's switches: what it does now, and what turns on the next thing. */
-export function askModeLine({ mode, marked }: AskMode): string {
+export function askModeLine({ mode, marked, blocks }: AskMode): string {
   if (mode === "off") return "Ask is off on this site. It comes on with ASK=on and CSP=enforce.";
-  if (mode === "reads") return "Ask reads and answers, and changes nothing. Its changes come on with ASK_ACTS=on, once staging has run them.";
+  const tables = blocks ? " It shows the lists it reads as tables the app draws (ASK_BLOCKS=on)." : " Its tables come on with ASK_BLOCKS=on.";
+  if (mode === "reads") return `Ask reads and answers, and changes nothing. Its changes come on with ASK_ACTS=on, once staging has run them.${tables}`;
   return `Ask makes the changes people ask it for (ASK_ACTS=on): one Undo this turn can reverse runs, and every other goes on a card the person presses. ${
     marked === "cards" ? "In a conversation that read text from outside TSI, every change goes on a card (ASK_ACTS_MARKED=cards)." : "In a conversation that read text from outside TSI, its changes still run, and each says so on the record."
-  }`;
+  }${tables}`;
 }

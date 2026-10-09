@@ -1,6 +1,7 @@
 import { eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { extracted_fields, requirements, response_items, sme_questions } from "@/lib/domain/schema";
+import { label } from "@/lib/rfp/labels";
 import { checkAnswer, checkInBackground } from "@/lib/draft/check-answer";
 import { draftAll, estimatedDraftCostUsd, latestDraftingJob, requirementsNeedingDraft, stopDrafting } from "@/lib/draft/batch";
 import { closedRefusal, currentDraft, draftingRefusal, draftResponse } from "@/lib/draft/draft";
@@ -242,7 +243,7 @@ export const PROPOSE_OPS: Op[] = [
       const closed = closedRefusal(db, q.rfp_id, "recorded");
       if (closed) return { error: closed };
       if (q.status === "answered" || q.answer_text?.trim()) return { error: "This question already has the expert's reply. It isn't overwritten." };
-      if (!TAKES_A_REPLY.has(q.status)) return { error: `This question is ${q.status.replace(/_/g, " ")}. Only a question a person approved and sent can take a reply.` };
+      if (!TAKES_A_REPLY.has(q.status)) return { error: `This question is ${label(q.status).toLowerCase()}. Only a question a person approved and sent can take a reply.` };
       if (dry_run) return { would: "record_reply", status_before: q.status };
       const r = recordAnswer(db, { sme_question_id, answer_text, actor_id: agent.actor_id, ...asAgent(correlation_id) });
       return r.ok ? { sme_question_id, status: r.question.status } : { error: r.error };

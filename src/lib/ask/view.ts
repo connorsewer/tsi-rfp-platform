@@ -54,6 +54,41 @@ export interface View {
   title: string;
   /** What the page shows this person, or null where the page would be not found. */
   read(ctx: ViewContext): unknown | Promise<unknown>;
+  /** The lists Ask may show as a table (`ask_show`, lib/ask/blocks.ts), by their key in what `read` returns. */
+  lists?: Readonly<Record<string, ViewList>>;
+}
+
+/**
+ * What a cell holds, as the view returns it: words, a count, a day or an instant, a workflow state
+ * (drawn as the app's state pill), a record's own id or label, or text from outside TSI, which stays
+ * the `outside()` object it is, with its source, so a block that shows it marks the conversation.
+ */
+export type ColumnType = "text" | "number" | "date" | "state" | "id" | "outside";
+
+export interface ListColumn {
+  /** The column's header, as the page names it. */
+  label: string;
+  type: ColumnType;
+  /** Where in the row a nested value is (`["gate", "decided"]`): a fixed path in code, never the model's. */
+  at?: readonly string[];
+}
+
+/**
+ * A list in a view that a block may show (Ask, Drawn; oversight's requirement 1): its rows are the
+ * array at its key in the view's data, read from the same `readView` result `page_read` returns, and
+ * a block shows only these columns. `filters` are the search keys the page itself reads for the
+ * list; a block's page may carry no other. A key that names a person (an owner, a person, an actor)
+ * is never a filter, so a block can't be pointed at whose rows to show.
+ */
+export interface ViewList {
+  /** What the page calls the list: "Questions". */
+  label: string;
+  columns: Readonly<Record<string, ListColumn>>;
+  filters: readonly string[];
+  /** Which of the array's items are rows, when it holds others too (Requirements' headings). */
+  keep?(row: Readonly<Record<string, unknown>>): boolean;
+  /** Where a row opens, as the page links it. Checked as an app link before it is kept. */
+  href?(row: Readonly<Record<string, unknown>>, params: Readonly<Record<string, string>>): string | null;
 }
 
 export const defineView = (view: View): View => view;

@@ -31,10 +31,12 @@ export function goToEntries(pathname: string): PaletteEntry[] {
         ...STAGES.map((s) => ({ id: `go:stage:${s.key}`, label: s.label, detail: "This RFP", href: `/rfps/${rfpId}/${s.sub[0].path}` })),
         { id: "go:stage:rfp", label: "The RFP", detail: "This RFP · files, fields, requirements", href: `/rfps/${rfpId}/decision?rfp=1` },
         ...RFP_VIEWS.map((v) => ({ id: `go:rfp:${v.path}`, label: v.label, detail: `This RFP · ${locate(v.path.split("/")).stage?.label}`, href: `/rfps/${rfpId}/${v.path}` })),
-        { id: "go:stage:timeline", label: SEGMENT_LABELS.timeline, detail: "This RFP", href: `/rfps/${rfpId}/timeline` },
-        { id: "go:stage:review", label: SEGMENT_LABELS.review, detail: "This RFP", href: `/rfps/${rfpId}/review` },
-        { id: "go:stage:registry", label: SEGMENT_LABELS.registry, detail: "This RFP", href: `/rfps/${rfpId}/drafting/registry` },
-        { id: "go:stage:proposal", label: "Branded proposal", detail: "This RFP · Draft", href: `/rfps/${rfpId}/drafting/proposal` },
+        // Views besides the stages. Their ids say "view", never "stage": the Review stage is go:stage:review,
+        // and Expert questions sharing that id was a duplicate React key in the palette (design audit S1-03).
+        { id: "go:view:timeline", label: SEGMENT_LABELS.timeline, detail: "This RFP", href: `/rfps/${rfpId}/timeline` },
+        { id: "go:view:experts", label: SEGMENT_LABELS.review, detail: "This RFP", href: `/rfps/${rfpId}/review` },
+        { id: "go:view:registry", label: SEGMENT_LABELS.registry, detail: "This RFP", href: `/rfps/${rfpId}/drafting/registry` },
+        { id: "go:view:proposal", label: "Branded proposal", detail: "This RFP · Draft", href: `/rfps/${rfpId}/drafting/proposal` },
       ]
     : [];
   // D-131: the tour picks up where the person left it; each chapter can be opened by name too.

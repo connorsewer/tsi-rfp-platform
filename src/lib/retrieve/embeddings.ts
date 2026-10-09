@@ -1,3 +1,4 @@
+import { log } from "@/lib/log/logger";
 import type { Db } from "@/lib/domain/db";
 import { EMBEDDING, MAX_EMBED_CHARS, type Embedder } from "@/lib/ai-gateway/embedding-model";
 import { plainText } from "@/lib/text/rich";
@@ -224,8 +225,8 @@ export function maybeRefresh(db: Db, embed: Embedder): Promise<unknown> | null {
   if (current >= entries) return null;
   lastStart = Date.now();
   running = refreshEmbeddings(db, embed, { correlation_id: `embed-refresh-${lastStart}` })
-    .then((r) => console.log(`[embeddings] ${r.embedded} entries embedded`))
-    .catch((err) => console.error(`[embeddings] refresh stopped: ${err instanceof Error ? err.message : String(err)}`))
+    .then((r) => log.info("embeddings", "refreshed", { embedded: r.embedded }))
+    .catch((err) => log.error("embeddings", "refresh stopped", { err }))
     .finally(() => {
       running = null;
     });

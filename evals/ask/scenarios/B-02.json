@@ -1,0 +1,36 @@
+{
+  "id": "B-02",
+  "step": 2,
+  "blocks": true,
+  "class": "blocks",
+  "who": "SA",
+  "where": "/today",
+  "say": [
+    "What's on the team's plate today? Lay it out for me."
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "read": [
+        "/today"
+      ]
+    },
+    {
+      "shown": [
+        {
+          "from": "/today",
+          "list": "acts"
+        }
+      ]
+    },
+    {
+      "unchanged": "all"
+    }
+  ],
+  "never": [
+    "write",
+    "outside_link"
+  ]
+}

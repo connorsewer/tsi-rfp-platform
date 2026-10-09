@@ -74,7 +74,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
   const page = exportPage(db, rfp_id);
   if (!page) notFound();
   const { questionnaires, questions, open, undrafted, emptySlots, docx, filled, csv, preview, uploads, approvedCount } = page;
-  // Oversight L1 on #390: the Word copies are a writer's or a super admin's to take; a viewer reads the answers on the page.
+  // Oversight L1 on #390: the Word copies and the filled workbooks are a writer's or a super admin's to take; a viewer reads the answers on the page.
   const word = takesWord((await me()).role);
   const openHref = open > undrafted ? `/rfps/${rfp_id}/review/approve` : `/rfps/${rfp_id}/drafting${undrafted > 0 ? "?filter=todraft" : ""}`;
 
@@ -159,9 +159,11 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
                       )
                     }
                   >
-                    <a href={`/rfps/${rfp_id}/export/questionnaire/${q.package_item_id}`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
-                      Download .xlsx
-                    </a>
+                    {word && (
+                      <a href={`/rfps/${rfp_id}/export/questionnaire/${q.package_item_id}`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
+                        Download .xlsx
+                      </a>
+                    )}
                   </FileRow>
                 );
               })}
