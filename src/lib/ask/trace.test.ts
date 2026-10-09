@@ -101,6 +101,20 @@ describe("Ask's trace", () => {
     expect(trace.latest[0].question).toBe("Brief the team on Cedar Plains");
   });
 
+  it("names the person who asked each turn, by their account, even in someone else's conversation", async () => {
+    const { db } = seed();
+    db.insert(S.people).values({ person_id: "p-connor", name: "Connor Laughlin" }).run();
+    db.insert(S.accounts).values({ person_id: "p-connor", actor_id: "connor.laughlin", role: "super_admin" }).run();
+    const before = await askTrace(db, { now: NOW });
+    const turn = before.latest.find((t) => t.person === "Joanna Neal")!;
+    db.update(S.ask_turns).set({ actor_id: "connor.laughlin" }).where(eq(S.ask_turns.turn_id, turn.turn_id)).run();
+    const after = await askTrace(db, { now: NOW });
+    expect(after.latest.find((t) => t.turn_id === turn.turn_id)?.person).toBe("Connor Laughlin");
+    // Without an account, the actor's id still reads as a name, never the owner's.
+    db.update(S.ask_turns).set({ actor_id: "pat.rivera" }).where(eq(S.ask_turns.turn_id, turn.turn_id)).run();
+    expect((await askTrace(db, { now: NOW })).latest.find((t) => t.turn_id === turn.turn_id)?.person).toBe("Pat Rivera");
+  });
+
   it("is in System's view for a super admin, and for nobody else", async () => {
     vi.useFakeTimers({ toFake: ["Date"], now: NOW });
     const { db } = seed();

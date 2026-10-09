@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { ToolLoopAgent, convertToModelMessages, createUIMessageStream, hasToolCall, stepCountIs, type LanguageModel, type StepResult, type StopCondition, type ToolSet, type UIMessage, type UIMessageChunk } from "ai";
+import { APICallError, InvalidToolInputError, NoSuchToolError, RetryError, ToolLoopAgent, convertToModelMessages, createUIMessageStream, hasToolCall, stepCountIs, type LanguageModel, type StepResult, type StopCondition, type ToolSet, type UIMessage, type UIMessageChunk } from "ai";
 import type { Principal } from "@/lib/actions/principal";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import { checkedModel } from "@/lib/ai-gateway/checked-model";
@@ -134,11 +134,25 @@ export function stepParts(step: Pick<StepResult<ToolSet>, "content">, read: Set<
   return parts;
 }
 
-/** A sentence for a person, never a stack trace or a provider's raw body. */
-function plain(error: unknown): string {
+/**
+ * A sentence for a person in the app's own words. Never a stack trace, a provider's raw body, or an
+ * error's own message, which can echo the prompt or a tool's input (oversight on #378): a failed turn's
+ * note is shown in the panel and on the super admin's trace.
+ */
+export function plain(error: unknown): string {
   if (error instanceof SpendCeilingError) return error.message;
-  const text = error instanceof Error ? error.message : String(error);
-  return text.split("\n")[0].slice(0, 300) || "Something went wrong.";
+  // The evals' replay, never reached in the app: its message names the step to store.
+  if (error instanceof Error && error.name === "NotStoredError") return error.message;
+  if (RetryError.isInstance(error)) return plain(error.lastError);
+  if (APICallError.isInstance(error)) {
+    const status = error.statusCode ?? 0;
+    if (status === 401 || status === 403) return "The AI provider turned the request away. A super admin can check its key on Settings › System.";
+    if (status === 429) return "The AI provider is busy. Try again in a minute.";
+    if (status >= 500 || status === 0) return "The AI provider didn't answer. Try again in a minute.";
+    return "The AI provider refused this request.";
+  }
+  if (NoSuchToolError.isInstance(error) || InvalidToolInputError.isInstance(error)) return "Ask called a tool the wrong way.";
+  return "Something went wrong on our side. Try again, and tell a super admin if it keeps happening.";
 }
 
 const costOf = (step: Pick<StepResult<ToolSet>, "usage">, price: PriceEntry | null) =>

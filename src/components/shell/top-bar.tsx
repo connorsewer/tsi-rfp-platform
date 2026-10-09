@@ -3,12 +3,13 @@
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 import { Tag } from "@/components/tsi/state-pill";
+import { AskButton } from "@/components/ask/ask-button";
 import { Breadcrumb } from "./breadcrumb";
 import { PaletteTrigger } from "./palette-trigger";
 import { useShellState } from "./shell-state";
 import { Spinner } from "@/components/ui/spinner";
 
-/** docs/ui/pages/shell.md top bar: breadcrumb, palette trigger, job tray, demo and staging markers. Live across client navigation (audit T-08). */
+/** docs/ui/pages/shell.md top bar: breadcrumb, palette trigger, Ask (while it is on), job tray, demo and staging markers. Live across client navigation (audit T-08). */
 export function TopBar({ staging = false }: { staging?: boolean }) {
   const { jobs, demo } = useShellState();
   // Audit SH-32: the demo marker is a workspace fact, so it sits with the workspace settings, not on every page.
@@ -28,6 +29,7 @@ export function TopBar({ staging = false }: { staging?: boolean }) {
         {/* Before the search, so ⌘K sits in the same place on every page (audit U3-09). */}
         {demo && settings && <Tag>Demo data</Tag>}
         <PaletteTrigger />
+        <AskButton />
         {/* Unlike demo data, the staging copy is marked on every page: work done there never reaches the live site (D-104). */}
         {staging && (
           <Tag className="bg-surface-selected text-link">

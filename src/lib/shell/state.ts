@@ -11,6 +11,8 @@ import { FRESH, onboardingFor } from "@/lib/tour/onboarding";
 import type { Me, Role } from "@/lib/auth/accounts";
 import { tourSampleRfp } from "@/lib/tour/sample";
 import { tourHref } from "@/lib/tour/steps";
+import { askOn } from "@/lib/ask/flag";
+import { askWaiting } from "@/lib/ask/waiting";
 
 /**
  * Audit T-08. What the shell shows around a page: rail counts, the names behind the ids in
@@ -33,6 +35,8 @@ export interface ShellState {
     /** The line that says what this page is for, the first time this person opens it. */
     hint: { id: string; text: string; href: string | null } | null;
   };
+  /** Ask UI, Needs you: something in Ask waits on this person (`askWaiting`). False while Ask is off. */
+  askWaiting: boolean;
 }
 
 /** The page hint for this person on this path, with "Show me" pointed at the page's tour card. */
@@ -68,5 +72,6 @@ export function shellState(db: Db, path: string, actorId: string | Viewer, acts?
     jobs: running.map((j) => j.progress_message ?? `${j.kind.replace(/_/g, " ")} running`),
     demo: isDemoMode(),
     onboarding: { role: me?.role ?? "viewer", chaptersDone: started.chaptersDone, hint: me ? pageHint(db, path, started.hintsSeen) : null },
+    askWaiting: !!me && askOn() && askWaiting(db, me.actorId),
   };
 }

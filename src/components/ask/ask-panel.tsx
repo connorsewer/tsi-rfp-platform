@@ -208,7 +208,8 @@ export function AskPanel({
   const showEarlier = useCallback(async () => {
     const el = scroller.current;
     if (el) below.current = el.scrollHeight - el.scrollTop;
-    await loadEarlier();
+    // A failed read, or one with nothing new, puts nothing above: the next turn sticks to the bottom as before (oversight on #379).
+    if (!(await loadEarlier())) below.current = null;
   }, [loadEarlier]);
 
   const start = useCallback(

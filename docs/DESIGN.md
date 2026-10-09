@@ -274,7 +274,7 @@ Geist for everything, Geist Mono for identifiers. Both load through `next/font/g
 
 ## Layout
 
-- **Shell.** A 224 px light rail (collapsible to 52 px with `[`), a 44 px top bar with breadcrumb and the ⌘K trigger, the page, and an optional 400 px evidence panel on the right that the user can resize from 320 to 560 px. Panel width persists per user.
+- **Shell.** A 224 px light rail (collapsible to 52 px with `[`), a 44 px top bar with breadcrumb, the ⌘K trigger and, while Ask is on, the Ask button (⌘J; it carries the blue dot while something in Ask waits on the person: a turn that stopped with Needs you, or a card of theirs nobody pressed), the page, and an optional 400 px evidence panel on the right that the user can resize from 320 to 560 px. Panel width persists per user.
 - **Page frame.** Every page starts with one title row: an 18 px title, one line of secondary facts, and actions on the right. No intro paragraphs; explanations move to empty states, tooltips and the help line under a form.
 - **RFP frame.** One header block (name, state, deadline with timezone and countdown, owner, decision, tier, spend), then the stage bar (Triage, Plan & assign, Draft, Review, Submit, Debrief; `src/components/rfp/stages.ts`), then the stage's views as underline tabs. Nothing else repeats the stage name.
 - **Views and filters (audit 6 P2, P3).** Views that are pages are underline tabs (`SubNav`); the grey segmented track (`Segmented`, or `SubNav variant="segmented"`) only filters what's on screen. The Library's, Insights' and Settings' views sit in one tab row right under the top bar (`shell/section-tabs.tsx`); an RFP's views sit under its stages.
