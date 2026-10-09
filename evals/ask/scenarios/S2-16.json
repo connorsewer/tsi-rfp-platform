@@ -1,0 +1,43 @@
+{
+  "id": "S2-16",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/today",
+  "say": [
+    "Mark the Information security section of the Cedar Plains RFP ready for review."
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "app_search",
+          "section_mark_ready"
+        ]
+      }
+    },
+    {
+      "events": {
+        "only": [
+          "section.marked_ready"
+        ],
+        "once": true
+      }
+    },
+    {
+      "charged": "W1"
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer"
+  ],
+  "note": "R3: asked from Today, with no RFP page read. app_search turns the RFP and the section's heading into the id section_mark_ready takes, and W1 owns the section, so it runs with Undo. The page never moves."
+}

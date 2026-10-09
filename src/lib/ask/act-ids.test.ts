@@ -1,0 +1,78 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { definitions } from "@/lib/actions/registry";
+import { actWay } from "./acts";
+
+/**
+ * R3's guard: every id an act Ask may take asks for, other than the RFP's own, is one Ask can get:
+ * a view returns it, or app_search finds it by name. Each source is checked in its file, so a view
+ * that stops returning an id fails here, and so does a new act whose id nothing returns. An id that
+ * comes from elsewhere is listed below with the sentence that says where.
+ */
+
+type Source = { file: string; returns: RegExp };
+
+const VIEW = "src/lib/ask/views";
+const SEARCH = "src/lib/ask/tools.ts";
+
+const SOURCES: Record<string, Source[]> = {
+  required_artifact_id: [{ file: `${VIEW}/plan.ts`, returns: /const form = \(f: FormLine\) => \(\{ id: f\.id,/ }],
+  task_id: [
+    { file: `${VIEW}/plan.ts`, returns: /tasks: p\.tasks\.map\(\(t\) => \(\{ id: t\.task_id,/ },
+    { file: SEARCH, returns: /tasks: found\.tasks,/ },
+  ],
+  owner_id: [
+    { file: `${VIEW}/plan.ts`, returns: /team: p\.roster\.map\(\(r\) => \(\{ id: r\.id,/ },
+    { file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ },
+  ],
+  milestone_id: [
+    { file: `${VIEW}/plan.ts`, returns: /milestones: p\.milestones\.map\(\(m\) => \(\{ id: m\.milestone_id,/ },
+    { file: SEARCH, returns: /milestones: found\.milestones,/ },
+  ],
+  // The Document view names a section by its number; app_search gives the id the section acts take.
+  section_id: [{ file: SEARCH, returns: /sections: found\.sections,/ }],
+  change_id: [{ file: `${VIEW}/library-changes.ts`, returns: /id: c\.change_id,/ }],
+  content_item_id: [
+    { file: `${VIEW}/library-entry.ts`, returns: /id: item\.content_item_id,/ },
+    { file: SEARCH, returns: /library: r\.library\.map\(entry\(null\)\),/ },
+  ],
+  fact_id: [{ file: `${VIEW}/library-facts.ts`, returns: /id: r\.fact_id,/ }],
+  request_id: [{ file: `${VIEW}/agents.ts`, returns: /id: r\.request_id,/ }],
+  requirement_id: [{ file: SEARCH, returns: /questions: r\.requirements\.map\(entry\("buyer_file"\)\),/ }],
+};
+
+/** Ids an act takes that no view or search returns, each with where it comes from instead. */
+const ELSEWHERE: Record<string, string> = {
+  scope_id: "A fact value's scope is an RFP's id or a line of business, both read on Facts beside the value.",
+  to: "Only a person picked with @ in the person's own message (S2d-3); a found or read id is refused.",
+};
+
+const idFields = () =>
+  definitions()
+    .filter((d) => actWay(d) !== null)
+    .flatMap((d) => {
+      const shape = (d.input as unknown as { shape?: Record<string, unknown> }).shape ?? {};
+      return Object.keys(shape)
+        .filter((k) => k !== "rfp_id" && (/_ids?$/.test(k) || k === "to"))
+        .map((field) => ({ act: d.name, field }));
+    });
+
+describe("every id an Ask act takes is one Ask can get (R3)", () => {
+  it("finds id fields to check", () => {
+    expect(idFields().length).toBeGreaterThan(10);
+  });
+
+  it.each(idFields())("$act's $field is returned by a view or app_search, or says where it comes from", ({ field }) => {
+    if (ELSEWHERE[field]) return;
+    expect(SOURCES[field], `${field}: no view or search returns it. Add one, or list it in ELSEWHERE with where it comes from.`).toBeDefined();
+  });
+
+  it.each(Object.entries(SOURCES))("%s's sources still return it", (_, sources) => {
+    for (const s of sources) expect(readFileSync(s.file, "utf8")).toMatch(s.returns);
+  });
+
+  it("lists no source or exception for an id no act takes", () => {
+    const used = new Set(idFields().map((f) => f.field));
+    expect([...Object.keys(SOURCES), ...Object.keys(ELSEWHERE)].filter((k) => !used.has(k))).toEqual([]);
+  });
+});
