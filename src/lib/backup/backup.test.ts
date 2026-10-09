@@ -5,7 +5,8 @@ import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
-import { backupDue, backupOn, backupState, checkBackup, keyFor, KEEP_DAILY, KEEP_WEEKLY, PREFIX, runBackup, toPrune } from "./backup";
+import * as S from "@/lib/domain/schema";
+import { backupDue, backupOn, backupsNotRunning, backupState, checkBackup, keyFor, KEEP_DAILY, KEEP_WEEKLY, PREFIX, runBackup, toPrune } from "./backup";
 import type { BucketConfig } from "./s3";
 
 const CHICAGO = "America/Chicago";
@@ -22,6 +23,37 @@ describe("backupOn", () => {
   it("stays off on a staging copy unless asked", () => {
     expect(backupOn({ ...bucket, RAILWAY_ENVIRONMENT_NAME: "staging" })).toBe(false);
     expect(backupOn({ ...bucket, RAILWAY_ENVIRONMENT_NAME: "staging", BACKUP: "on" })).toBe(true);
+  });
+});
+
+describe("backupsNotRunning (G-01b)", () => {
+  const bucket = { BUCKET: "b", ENDPOINT: "https://s3.example", ACCESS_KEY_ID: "k", SECRET_ACCESS_KEY: "s" };
+  const live = { RAILWAY_ENVIRONMENT_NAME: "production" };
+  const now = new Date("2026-10-09T12:00:00Z");
+  const withLast = (at: string) => {
+    const db = openDb(":memory:");
+    db.insert(S.settings).values({ key: "backup_last", value: { last: { at, key: "k", bytes: 1, kept: 1 } } }).run();
+    return db;
+  };
+
+  it("stays quiet where no backup is meant to run", () => {
+    const db = openDb(":memory:");
+    expect(backupsNotRunning(db, {}, now)).toBeNull();
+    expect(backupsNotRunning(db, { RAILWAY_ENVIRONMENT_NAME: "staging" }, now)).toBeNull();
+  });
+
+  it("speaks on the live site while there is no bucket, or backups are switched off", () => {
+    const db = openDb(":memory:");
+    expect(backupsNotRunning(db, live, now)?.reason).toMatch(/No backup bucket/);
+    expect(backupsNotRunning(db, { ...live, ...bucket, BACKUP: "off" }, now)?.reason).toMatch(/switched off/);
+    expect(backupsNotRunning(db, { BACKUP: "on" }, now)?.reason).toMatch(/No backup bucket/);
+  });
+
+  it("speaks until the first backup, and again once the last good one is two days old", () => {
+    expect(backupsNotRunning(openDb(":memory:"), { ...live, ...bucket }, now)?.reason).toMatch(/No backup has been made/);
+    expect(backupsNotRunning(withLast("2026-10-08T08:10:00Z"), { ...live, ...bucket }, now)).toBeNull();
+    const stale = backupsNotRunning(withLast("2026-10-07T08:10:00Z"), { ...live, ...bucket }, now);
+    expect(stale).toEqual({ reason: expect.stringMatching(/more than two days/), lastAt: "2026-10-07T08:10:00Z" });
   });
 });
 
