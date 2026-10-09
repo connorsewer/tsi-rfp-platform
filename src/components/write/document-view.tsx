@@ -29,6 +29,18 @@ const TONE_WORD: Record<NoteTone, string> = {
 };
 
 const anchor = (s: DocumentSection) => `section-${s.requirement_id ?? "opening"}`;
+
+/** A section's "out with" marker as the page shows it (lib/write/word-out.ts). */
+export interface SectionOut {
+  name: string;
+  mine: boolean;
+  since: string;
+}
+const outWho = (o: SectionOut) => (o.mine ? "you" : o.name);
+const outLine = (o: SectionOut) =>
+  o.mine
+    ? `In Word with you since ${o.since}. Bring the file back to end it.`
+    : `In Word with ${o.name} since ${o.since}. An edit made here meanwhile comes back beside theirs, to pick or merge.`;
 const answerAnchor = (requirementId: string) => `q-${requirementId}`;
 
 
@@ -46,6 +58,8 @@ export function DocumentView({
   draftCost,
   mineFirst,
   brief,
+  desk,
+  out = {},
 }: {
   rfpId: string;
   sections: DocumentSection[];
@@ -56,6 +70,10 @@ export function DocumentView({
   mineFirst: boolean;
   /** Who the bid is for, when it's due, the notes every answer follows and the win themes. */
   brief: WriterBrief | null;
+  /** Writer view W3: take sections out to Word and bring the file back (WORD_DESK=on). */
+  desk?: React.ReactNode;
+  /** Sections with answers out in Word, by section key: who has them and since when. */
+  out?: Record<string, SectionOut>;
 }) {
   const [mode, setMode] = useState<Mode>("writing");
   // "Only mine" is offered when some sections are the person's and some aren't; it narrows the outline, never the page.
@@ -100,6 +118,7 @@ export function DocumentView({
         <span className="text-meta text-tertiary tabular-nums">
           {print ? `${template} template` : `${drafted} of ${total} drafted`}
         </span>
+        {desk && <div className="ml-auto">{desk}</div>}
       </div>
 
       <div className={cn("grid grid-cols-1 gap-8", outline && "@4xl:grid-cols-[200px_minmax(0,1fr)]")}>
@@ -112,7 +131,10 @@ export function DocumentView({
                   <li key={anchor(s)}>
                     <a href={`#${anchor(s)}`} className="flex items-baseline gap-2 rounded-xs px-2 py-1 text-table hover:bg-surface-hover focus-visible:focus-ring">
                       <span className={cn("size-1.5 shrink-0 translate-y-[-1px] rounded-full", s.mine ? "bg-activity" : "bg-transparent")} aria-hidden />
-                      <span className="min-w-0 flex-1 truncate">{s.title ?? "Opening questions"}</span>
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <span className="truncate">{s.title ?? "Opening questions"}</span>
+                        {out[s.requirement_id ?? "opening"] && <span className="truncate text-meta text-activity">In Word with {outWho(out[s.requirement_id ?? "opening"])}</span>}
+                      </span>
                       <span className="text-meta text-tertiary tabular-nums">{s.review?.state === "ready" ? "Ready" : `${s.drafted}/${s.total}`}</span>
                     </a>
                   </li>
@@ -146,6 +168,9 @@ export function DocumentView({
                   <h2 className={cn("min-w-0 text-pretty", print ? "text-title-sm font-black text-[color:var(--paper-ink)]" : "font-reading text-figure font-semibold")}>{s.title}</h2>
                   {!print && s.requirement_id && <SectionHandOff rfpId={rfpId} section={s} canWrite={canWrite} />}
                 </div>
+              )}
+              {!print && out[s.requirement_id ?? "opening"] && (
+                <p className="mt-2 max-w-[68ch] border-l-2 border-activity pl-3 text-table text-pretty text-secondary-text">{outLine(out[s.requirement_id ?? "opening"])}</p>
               )}
               {!print && s.review?.returned && (
                 <p className="mt-2 max-w-[68ch] border-l-2 border-activity pl-3 text-table text-pretty text-secondary-text">
