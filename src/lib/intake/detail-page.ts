@@ -1,4 +1,4 @@
-import { asc, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { intake_events, people, workflow_events } from "@/lib/domain/schema";
 import type { SourceLocator } from "@/lib/domain/source-reference";
@@ -36,7 +36,16 @@ export function intakeDetailPage(db: Db, intake_event_id: string) {
   const fileCount = detail.files.length + documents.length;
   const portalName = detail.portal?.source_name ?? row.portal_name ?? "the portal";
   const noticeUrl = detail.portal?.url ?? row.portal_url;
-  return { row, detail, failure, duplicates, convertedName, roster, events, citations, classified, reading, item, routedTo, route, nextId, decided, documents, fileCount, portalName, noticeUrl };
+  // G-11c. Retention cleared this notice's staged files (the nightly purge lists the notices it cleared),
+  // so they read as cleared rather than missing from this copy of the site.
+  const filesCleared = Boolean(
+    db
+      .select({ one: sql`1` })
+      .from(workflow_events)
+      .where(and(eq(workflow_events.event_type, "retention.purged"), sql`exists (select 1 from json_each(${workflow_events.metadata}, '$.intake_cleared') where value = ${intake_event_id})`))
+      .get(),
+  );
+  return { row, detail, filesCleared, failure, duplicates, convertedName, roster, events, citations, classified, reading, item, routedTo, route, nextId, decided, documents, fileCount, portalName, noticeUrl };
 }
 
 export type IntakeDetailPage = NonNullable<ReturnType<typeof intakeDetailPage>>;

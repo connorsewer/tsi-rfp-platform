@@ -1,13 +1,16 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { policy } from "@/config/policy";
 import { openDb } from "@/lib/domain/db";
 import { verifyChain } from "@/lib/domain/event-chain";
 import { recordEvent } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
 import { openActs } from "@/lib/today/acts";
+import { eq } from "drizzle-orm";
+import { intakeDetailPage } from "@/lib/intake/detail-page";
+import { createIntakeEvent, intakeDetail, reviewIntake, stagedFile } from "@/lib/intake/intake";
 import { maybeQueuePurge, noteFailedPurge, purge, purgeDue, state } from "./purge";
 import { retentionNotice } from "./notice";
 
@@ -53,6 +56,7 @@ function seed() {
 const values = Object.values(policy.retention);
 afterEach(() => {
   for (const v of values) (v as { status: string }).status = "pending_approval";
+  vi.unstubAllEnvs();
 });
 
 describe("the retention purge (G-11a)", () => {
@@ -119,5 +123,37 @@ describe("the retention purge (G-11a)", () => {
     expect(act).toMatchObject({ href: "/policy", priority: "informational" });
     expect(openActs(db, { ids: ["pat.one"], keeper: false }, NOW).some((a) => a.id === "background_stalled:retention")).toBe(false);
     expect(retentionNotice(db, new Date(NOW.getTime() + 4 * 86_400_000))).toBeNull();
+  });
+  it("clears an Intake notice's staged files only when no RFP links it and the days have passed", () => {
+    const { db, dataDir } = seed();
+    vi.stubEnv("INTAKE_STAGE_DIR", path.join(dataDir, "intake"));
+    const notice = (state: string, extra: Partial<typeof S.intake_events.$inferInsert> = {}) => {
+      const n = createIntakeEvent(db, { source_channel: "manual_upload", subject: state, files: [{ original_filename: "RFP.pdf", buffer: Buffer.from("pdf") }] });
+      db.update(S.intake_events).set({ state, updated_at: ago(200), ...extra } as Partial<typeof S.intake_events.$inferInsert>).where(eq(S.intake_events.intake_event_id, n.intake_event_id)).run();
+      const [file] = intakeDetail(db, n.intake_event_id).files;
+      return { id: n.intake_event_id, dir: path.dirname(file.path), checksum: file.checksum };
+    };
+    const closed = notice("closed_pre_zoho");
+    const recent = notice("closed_pre_zoho", { updated_at: ago(10) });
+    const open = notice("received");
+    const unlinked = notice("package_acquisition", { review_outcome: "converted_to_rfp_opportunity" });
+    const addendum = notice("added_to_rfp", { review_outcome: "added_to_rfp" });
+    const linked = notice("package_acquisition", { review_outcome: "converted_to_rfp_opportunity" });
+    db.insert(S.rfp_opportunities).values({ rfp_name: "Kept", issuer_name: "I", intake_event_id: linked.id }).run();
+
+    expect(purge(db, { now: NOW, dataDir }).waiting).toMatchObject({ intake_files: 3 });
+    expect(fs.existsSync(closed.dir)).toBe(true);
+    (policy.retention.intake_files_days as { status: string }).status = "approved";
+    expect(purge(db, { now: NOW, dataDir }).removed).toEqual({ intake_files: 3 });
+    expect([closed, unlinked, addendum].map((n) => fs.existsSync(n.dir))).toEqual([false, false, false]);
+    expect([recent, open, linked].map((n) => fs.existsSync(n.dir))).toEqual([true, true, true]);
+    expect(db.select().from(S.intake_events).all()).toHaveLength(6);
+
+    // Reviewed again after the purge: the notice still opens, its file reads as cleared, nothing throws.
+    expect(intakeDetailPage(db, closed.id)?.filesCleared).toBe(true);
+    expect(intakeDetailPage(db, recent.id)?.filesCleared).toBe(false);
+    expect(stagedFile(db, closed.id, closed.checksum)).toBeNull();
+    expect(stagedFile(db, recent.id, recent.checksum)).not.toBeNull();
+    expect(() => reviewIntake(db, { intake_event_id: closed.id, review_outcome: "pending", reviewed_by: "pat.one" })).not.toThrow();
   });
 });
