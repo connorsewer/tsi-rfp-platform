@@ -1,0 +1,73 @@
+{
+ "key": "4d0a272b7b4059d980cd3dbf50b20566",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03be2880266371f9006ac93517eb1887d2a48119c61c50700e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03be2880266371f9006ac93517eb1887d2a48119c61c50700e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03be2880266371f9006ac93517eb1887d2a48119c61c50700e",
+   "delta": "I couldn’t find Walt Brennan’s Ask conversations in the pages available to you. This RFP’s Activity page shows work Walt recorded, but not what he asked Ask, so I can’t reliably tell you his questions. [[/rfps/⟨id:1⟩/timeline]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03be2880266371f9006ac93517eb1887d2a48119c61c50700e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03be2880266371f9006ac93517eb1887d2a48119c61c50700e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10717,
+     "noCache": 3,
+     "cacheRead": 10564,
+     "cacheWrite": 150
+    },
+    "outputTokens": {
+     "total": 82,
+     "text": 82,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10717,
+     "input_tokens_details": {
+      "cache_write_tokens": 150,
+      "cached_tokens": 10564
+     },
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10799
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03be2880266371f9006ac935149f3887d28468fa6fb1e4243f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

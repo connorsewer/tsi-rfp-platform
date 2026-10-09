@@ -1,0 +1,99 @@
+{
+ "key": "d248eab3cf612d3b3202a59660ec9f07",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_014035274d6b34ae006ac933c5a8bc87d28e6a36d8c64109a4:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_014035274d6b34ae006ac933c5a8bc87d28e6a36d8c64109a4",
+     "reasoningEncryptedContent": "gAAAAABqyTPFbLGnriHANPcON43gn0EdAMAlLb7eZyQfKeiQKVmmOXk9lWlgs3bew1BnD7OGGtWRmMJx3AIZUWUV1jcr1pkxObZbllbnn40Y3FIQGhNtUjVEO-GqQzWBzhvf_TPB7_56rHQybQ6JJs87SeMdQkqiDUFr3W_oJsSVBa_rlrH4vohlB7YZ0MPvGW-WOnwGKr-FVYiBHYAKcRiuRROozKeTdoq_Yo5FxBC1UHVT_i36kaBXmy1J2q2zu0L1zDQeqvCSMKJoC77z_BqxYeF8JJcHZiJkF3e7SOqd_30sRUqaqtOnTkhc_HwG8ZltBw5JLa-yn1yKI9v4a-9v4AxMfpUznrIVuv_9UZXWKTQfXol5mWyzE3f0DaTZ6rgeIYI63PdnHGxDeug1ir1sEflLBkWWUBaV3jXk2mfUQ5YtAjPbcb2E9A3bALbEF7z13H2lveNZ1JJWUd7KIsY-OW1vI-G8FpTJT2yna6ZchlJDW1AFNtUCViGFf9_QawjJpPDjqUVaNc2EL3HMSPNNvxkYx8xy5o9xC-DArfQLO5qc1JwXtOaEeqC0g6h3ay6sAbaAfdRhCpCbmF83famJx_2zH4Zz69vnXfMEGQ7PkC3lvadZPPlEFpSgXxer2Brl1p60eNT0gkeeC2sS7-kC1uGKt9FeX70eRRBs9w2_rTJrUTWqdGsHhCEyvvRweSkkr-ZdRDxxuN73K4E1YhpJ0wwLBneHIq0Le3ta_U3ELltX0jwzvU_DxFTjRNKUSh4uBenB4kvz_IdiXyOzXYdVq7-1c--jd8FJ1oAWue1iVtGbgBa5X6czqmbKH5sR-CxWLgE7_jQHev0iZi7S9iLUbm6zXNoPV_zxV2ygYLD5MnGxLN35TLDMcn68k9Iskqvf5O8ao6bTPQWrtYDAG4O9SW2QCR4gUKRGIRNywQg1PEAHJXEAd4kZ-hgpa9wAABZT9na0g7GVkmP9LKHApw-sDynP4vLGBFn5aEhoWSAwpvefmvcTX00ARIYUrjh-6-yUMZByiPN7i0RBhL5QDLTu6Ls5pPG5w9u1cPYdY4KpjEU9o1If12q3ynh0nTRBccv6_O7RuO2EHOHnOt12-m3R3KoPOP873zzY8ed9z1vd1DDD645PzXikvL0cGRbUrNjkm6HNAwhKQduIKebiXF--QqY4mi9nKA=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_014035274d6b34ae006ac933c5a8bc87d28e6a36d8c64109a4:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_014035274d6b34ae006ac933c5a8bc87d28e6a36d8c64109a4",
+     "reasoningEncryptedContent": "gAAAAABqyTPFGKHUGR7VPCmbXINcdsNhp1x-nV4GhU2CojoZXuZ35ePBiaMrjmSIt8CHHioLPcIuPCxzs9iZNhXwGhqMPiDa80PdW_SrOBU34_WB-ASwVv4DmX0jOSTpSULfMJlirOGiBdj2lvAQfJG25xgUlFX5KFNO5Vo-xPdYXwPqdoJtWQXOTd-z8mOi1jzAdaPvs8Ba7uOImePr9xX_FNSjnoYP5i8Chtt-2ubynLaoQZkh9iiyd9M5Y1_Ip1wfuYFd9jBDaPe29-qFRnHuIErzwomkuGbnTGER49oloSyIRORdbh1A4192PV7-LLTn0YYaHJJHYpu-sC8WhSNzGFQm32yQthwvNnjnD-wehtW0JNyTmOfJj5e4e-o2cS0AC4HLwofWHS8bjjSpaiAns7nt0jIb7gNCaMNnmEzivYDL1FparbFchLVFAsTxPHMvkNZBAWIwdtgZ1xQT8xLKLX1vPcuddvz740XUeF58v_c_MF1QYyHKV43-5FkypLL4rq3X-QlKDPMnIGMbjCvuRfVCajOHa7f_cKGBBV5M4VAVGMYjcFEdymfMLqzMJXVoDFJbV8nB5ECjj7TkaSyUSHXY-S0HBGgcppo1UP5tIQ26bfLe-L0uCANq7WLhaCJ4vQz4vDdBWH7vNWT_sHoRm2kMu6ocIYPUZLHIgTMiurCbXAcjraer_uzBtWMV2Ud3ltJ8ImQk3bfwyDXtjwuJTQqtQGDgBKrCvdpRHtzHKMG7YBr8a-sbbXWths9k8B3HIBg0lI0RO1amD9NFceBNDBHddw0FRPiJ5xk6WzNwir0HilMu5I9h0VvD6ffugI7_h7T_DisDVpQqfB2yMfgARGSvc1Bkobk_Q44q6WMMSF9c6tAa_9R6FaljffOAK6Z97fwJeYdKKL2EsxeS4fNrp11ZiQVm6kkLLmZ1R8Fn0c7dVfSr0ryzn52mSirP_7ytCTaak8UB0Hev5hH4nYmIzmzglY3wkHVR7ZteMS6fy55w91GEcXhYsdDGB7OJ0PrkGL2PoYnzHFtIbMbAqWeIxWP_pvCIbsVj65p1EXab-Jp8seiZTcUeMZAPt9d0mNgoozi49UCZ_IOoLstopHBDbu0P1Ks9N0_OjPzzROeFRapQUIXZ1rQr8nrieFpnsa-1208VMiYO7cnMXpWGCYfAnwK7jCptRTmsx-5CJcz8X0Gs_sEUGi56nDe50CU8dYbR1-4b0rVhfLB94a1z2I_nnYZ8KBVqbYJ3XszRAdC2W3UeKdKlnApvaxrLyQBtduDCVnom4lF6iv4FadLFc7zZ9r4Y1zZhGw=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_014035274d6b34ae006ac933c5e04887d284b48d58add6cb99",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_014035274d6b34ae006ac933c5e04887d284b48d58add6cb99",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_014035274d6b34ae006ac933c5e04887d284b48d58add6cb99",
+   "delta": "The RFP asks for three forms **with the bid**: [[⟨id:28⟩]]\n\n- Appendix A Questionnaire, completed and returned in its original format. [[⟨id:28⟩]]\n- Appendix B Form of Proposal, signed. [[⟨id:28⟩]]\n- Appendix C Pricing Schedule, completed. [[⟨id:28⟩]]\n\nThe City's non-disclosure agreement is required of the **successful proponent**, not listed among the forms to return with the bid. [[⟨id:28⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_014035274d6b34ae006ac933c5e04887d284b48d58add6cb99",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_014035274d6b34ae006ac933c5e04887d284b48d58add6cb99",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9655,
+     "noCache": 3,
+     "cacheRead": 8962,
+     "cacheWrite": 690
+    },
+    "outputTokens": {
+     "total": 234,
+     "text": 210,
+     "reasoning": 24
+    },
+    "raw": {
+     "input_tokens": 9655,
+     "input_tokens_details": {
+      "cache_write_tokens": 690,
+      "cached_tokens": 8962
+     },
+     "output_tokens": 234,
+     "output_tokens_details": {
+      "reasoning_tokens": 24
+     },
+     "total_tokens": 9889
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_014035274d6b34ae006ac933c4da4887d2b25d4b4f289a588c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
