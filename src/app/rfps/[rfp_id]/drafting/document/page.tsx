@@ -16,6 +16,12 @@ import { askOn } from "@/lib/ask/flag";
 import { rfpLob } from "@/lib/people/directory";
 import { ownedDomains, routeToOwner } from "@/lib/review/sme";
 import { reviseAnswer, undoRevision } from "../actions";
+import { uploadEditedCopy } from "../../export/actions";
+import { WordDesk, type WordScopeOption } from "@/components/write/word-desk";
+import type { SectionOut } from "@/components/write/document-view";
+import { outWith, scopeIds, sectionKey, sectionsOut, wordDeskOn, wordNotes } from "@/lib/write/word-out";
+import { sectionName } from "@/lib/write/section-name";
+import { monthDayTime } from "@/lib/format/date";
 import { approveQuestionDispatch, draftQuestion } from "../../review/actions";
 
 /** The brand templates' face (assets/proposal-templates, all Poppins), for "As it prints". */
@@ -45,7 +51,16 @@ export default async function DocumentPage({ params }: PageProps<"/rfps/[rfp_id]
   const cost = perDraft ? `about ${usd(perDraft)}` : null;
   return (
     <div className={poppins.variable}>
-      <DocumentView rfpId={rfp_id} sections={sections} template={template.brand} canWrite={canWrite} draftCost={cost} mineFirst={signed.role === "writer"} brief={writerBrief(db, rfp_id)} />
+      <DocumentView
+        rfpId={rfp_id}
+        sections={sections}
+        template={template.brand}
+        canWrite={canWrite}
+        draftCost={cost}
+        mineFirst={signed.role === "writer"}
+        brief={writerBrief(db, rfp_id)}
+        {...(canWrite && wordDeskOn() ? desk(rfp_id, sections, [signed.personId, signed.actorId]) : {})}
+      />
       {canWrite && <Bar rfpId={rfp_id} sections={sections} cost={cost} />}
     </div>
   );
@@ -64,4 +79,33 @@ function Bar({ rfpId, sections, cost }: { rfpId: string; sections: ReturnType<ty
     if (to.person_id) askTo[d] = to.name;
   }
   return <SelectionBar rfpId={rfpId} ask={askOn()} cost={cost} experts={experts} revise={reviseAnswer} undo={undoRevision} domains={domains} askTo={askTo} draft={draftQuestion.bind(null, rfpId)} link={approveQuestionDispatch.bind(null, rfpId)} />;
+}
+
+/** "1, 2 and 5". */
+const listed = (xs: string[]) => (xs.length < 2 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
+
+/** Writer view W3: the Word buttons, and which sections are out in Word with whom. */
+function desk(rfpId: string, sections: ReturnType<typeof documentOf>["sections"], me: string[]) {
+  const option = (key: string, label: string, ids: string[]): WordScopeOption => ({ key, label, ids, count: ids.length });
+  const named = sections.filter((s) => scopeIds([s], { kind: "all" }).length);
+  const mineIds = scopeIds(sections, { kind: "mine" });
+  const mine = named.filter((s) => s.mine);
+  const all = scopeIds(sections, { kind: "all" });
+  const out: Record<string, SectionOut> = {};
+  for (const [key, o] of Object.entries(sectionsOut(sections, outWith(getDb(), rfpId)))) out[key] = { name: o.name, mine: me.includes(o.actor_id), since: monthDayTime(o.at) };
+  return {
+    out,
+    desk: (
+      <WordDesk
+        rfpId={rfpId}
+        // Taking every section that's mine is the whole draft for a writer who owns it all: offer that once.
+        mine={mineIds.length && mineIds.length < all.length ? option("mine", listed(mine.map((s) => s.label ?? sectionName(s))), mineIds) : null}
+        sections={named.map((s) => option(sectionKey(s), [s.label, s.title ?? "Opening questions"].filter(Boolean).join(" "), scopeIds([s], { kind: "all" })))}
+        // No ids is every question: the URL stays short for the whole draft.
+        all={{ key: "all", label: "The whole draft", ids: [], count: all.length }}
+        notes={wordNotes(sections).size}
+        upload={uploadEditedCopy.bind(null, rfpId)}
+      />
+    ),
+  };
 }
