@@ -14,3 +14,6 @@ The project ships no NOTICE file of its own; this file records what was taken an
   the app's radius, type scale and focus ring.
 - queue.tsx, from packages/elements/src/queue.tsx: only the item parts, for the one message
   waiting as "Next"; app tokens and type scale; the remove control stays visible.
+- context-ring.tsx, from packages/elements/src/context.tsx: only the ring, at 14 px, measuring AI
+  spend against the person's allowance; neutral at every fill, hidden from assistive tech, and no
+  hover card of its own.

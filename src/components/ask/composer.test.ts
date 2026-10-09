@@ -70,3 +70,22 @@ describe("the composer", () => {
     expect(src.match(/onSubmit\(\)/g)?.length).toBe(2);
   });
 });
+
+describe("the spend ring", () => {
+  it("fills toward the person's own allowance and stops at full", async () => {
+    const { ringFill } = await import("./context-ring");
+    expect(ringFill(0, 20)).toBe(0);
+    expect(ringFill(5, 20)).toBe(0.25);
+    expect(ringFill(1.25, 5)).toBe(0.25);
+    expect(ringFill(30, 20)).toBe(1);
+    expect(ringFill(3, 0)).toBe(0);
+  });
+
+  it("sits only beside the spend line's figures, in its neutral colour", () => {
+    const src = readFileSync("src/components/ask/composer.tsx", "utf8");
+    expect(src.match(/<SpendRing /g)?.length).toBe(1);
+    const ring = readFileSync("src/components/ask/context-ring.tsx", "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(ring).toMatch(/aria-hidden/);
+    expect(ring).not.toMatch(/destructive|warning|amber|red-|text-activity/);
+  });
+});

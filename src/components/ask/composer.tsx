@@ -9,6 +9,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import type { MySpend } from "@/lib/ask/spend";
 import { usd, usdFine, usdGrouped } from "@/lib/format/money";
 import { cn } from "@/lib/utils";
+import { SpendRing } from "./context-ring";
 import { QueueItem, QueueItemAction, QueueItemActions, QueueItemContent, QueueItemIndicator, QueueList } from "./queue";
 import { caretAtEdge, recall, type Recalled } from "./recall";
 import type { ShownTurn } from "./use-ask";
@@ -207,7 +208,8 @@ function Spend({ spend, turn }: { spend: MySpend; turn: ShownTurn | null }) {
   const zone = useZone();
   const resets = new Date(spend.resets_at).toLocaleDateString("en-US", { weekday: "long", timeZone: zone });
   const line = (
-    <span className={cn("ml-auto tabular-nums", spend.this_week_usd >= spend.allowance_usd && "text-muted-foreground")}>
+    <span className={cn("ml-auto inline-flex items-center gap-1.5 tabular-nums", spend.this_week_usd >= spend.allowance_usd && "text-muted-foreground")}>
+      <SpendRing used={spend.this_week_usd} allowance={spend.allowance_usd} />
       {usd(spend.this_week_usd)} of your {usdGrouped(spend.allowance_usd)}
     </span>
   );
