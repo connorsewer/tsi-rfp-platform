@@ -15,6 +15,7 @@ import { UPLOAD_LIMIT_BYTES, UPLOAD_LIMIT_MB, formatBytes } from "@/lib/ingest/u
 import { usd } from "@/lib/format/money";
 import { MAILBOX_CHANNELS, MAILBOX_CHANNEL_LABELS } from "@/lib/intake/mailbox/channels";
 import { classifyWaiting, type MailboxActionResult } from "@/app/intake/actions";
+import { FormError } from "@/components/tsi/form-error";
 
 
 const STATUS_WORD = { imported: "Imported", duplicate: "Already imported", failed: "Not imported" } as const;
@@ -149,7 +150,7 @@ export function MailboxActions({
                   <li key={`${line.name}-${i}`} className="grid gap-0.5 border-b border-border pb-2 last:border-b-0 last:pb-0">
                     <span className="text-meta break-all text-muted-foreground">{line.name}</span>
                     <span>
-                      <span className={line.status === "failed" ? "text-gov-contradicts" : undefined}>{STATUS_WORD[line.status]}: </span>
+                      {line.status === "failed" ? <FormError inline quiet>{STATUS_WORD[line.status]}:</FormError> : <span>{STATUS_WORD[line.status]}:</span>}{" "}
                       {line.intake_event_id ? (
                         <Link href={`/intake/${line.intake_event_id}`} className="text-link underline underline-offset-2 outline-none focus-visible:focus-ring rounded-xs" onClick={() => setOpen(false)}>
                           {line.detail}
@@ -207,18 +208,20 @@ export function MailboxActions({
                   onChange={(e) => setBytes(Array.from(e.currentTarget.files ?? []).reduce((n, f) => n + f.size, 0))}
                   className="h-auto py-1.5 file:mr-3 file:rounded-sm file:border-0 file:bg-muted file:px-2 file:py-1 file:text-table file:font-medium"
                 />
-                <p id="emails-help" className={tooBig ? "text-meta text-gov-contradicts" : "text-meta text-muted-foreground"}>
-                  {tooBig ? `${formatBytes(bytes)} picked. Up to ${UPLOAD_LIMIT_MB} MB goes in one batch.` : `.eml files, up to ${UPLOAD_LIMIT_MB} MB together.`}
-                </p>
+                {tooBig ? (
+                  <FormError id="emails-help" className="text-meta">{`${formatBytes(bytes)} picked. Up to ${UPLOAD_LIMIT_MB} MB goes in one batch.`}</FormError>
+                ) : (
+                  <p id="emails-help" className="text-meta text-muted-foreground">{`.eml files, up to ${UPLOAD_LIMIT_MB} MB together.`}</p>
+                )}
               </div>
               <div className="grid gap-1.5">
                 <Label htmlFor="mail-channel">Where they came from</Label>
                 <ChoiceSelect id="mail-channel" name="source_channel" defaultValue="shared_mailbox" options={MAILBOX_CHANNELS.map((c) => ({ value: c, label: MAILBOX_CHANNEL_LABELS[c] }))} />
               </div>
               {result && !result.ok && (
-                <p role="alert" className="text-table text-gov-contradicts">
+                <FormError>
                   {result.error}
-                </p>
+                </FormError>
               )}
               <DialogFooter>
                 <Button type="submit" disabled={tooBig} pending={pending}>

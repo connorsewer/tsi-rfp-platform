@@ -4,7 +4,6 @@ import { Recorder } from "@/components/shell/signed-in";
 import { Optional } from "@/components/tsi/form-field";
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
-import { CircleX } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useQueryState } from "nuqs";
 import { useCallback, useEffect, useId, useRef, useState, useTransition } from "react";
@@ -23,6 +22,7 @@ import { BeforeApproveBlock } from "../before-approve";
 import { cn } from "@/lib/utils";
 import { useKeys } from "@/components/shell/keymap";
 import { useDiscardConfirm } from "@/components/tsi/discard-confirm";
+import { FormError } from "@/components/tsi/form-error";
 
 export interface TrustDecisionSheetProps {
   contentItemId: string;
@@ -223,10 +223,9 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
               </div>
 
               {error && (
-                <p role="alert" className="mt-3 flex items-start gap-1.5 text-table text-gov-contradicts">
-                  <CircleX aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+                <FormError className="mt-3">
                   {error}
-                </p>
+                </FormError>
               )}
             </div>
 

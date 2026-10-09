@@ -5,6 +5,7 @@ import { useId, useState, useTransition } from "react";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { Textarea } from "@/components/ui/textarea";
 import { scrollBehavior } from "@/lib/shell/motion";
+import { FormError } from "@/components/tsi/form-error";
 
 /**
  * Audit E-01. The expert's answer, in their own words, recorded under their name. One field and
@@ -51,9 +52,9 @@ export function ExpertAnswerForm({ firstName, record }: { firstName: string; rec
         placeholder="Answer in your own words. Plain notes are fine."
       />
       {error && (
-        <p role="alert" className="text-body text-gov-contradicts">
+        <FormError className="text-body">
           {error}
-        </p>
+        </FormError>
       )}
       <SubmitButton missing={text.trim() ? null : "Write your answer first."} pending={pending} keys={null} primary={false} className="h-12 w-full text-title-sm sm:w-auto sm:self-start sm:px-6" hintClassName="text-table">
         Send my answer

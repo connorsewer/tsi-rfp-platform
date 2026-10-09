@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
+import { FormError } from "@/components/tsi/form-error";
 
 /**
  * D-102. "Ask the buyer" on a question in Write: when the RFP's wording leaves something open,
@@ -44,9 +45,9 @@ export function AskBuyer({
           </p>
           <Textarea name="question" aria-label="Question for the buyer" value={text} onChange={(e) => setText(e.target.value)} autoFocus className="min-h-24" placeholder="What does the RFP leave open?" />
           {error && (
-            <p role="alert" className="text-table text-gov-contradicts">
+            <FormError>
               {error}
-            </p>
+            </FormError>
           )}
           <div className="flex items-center justify-end gap-1.5">
             <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(false)}>

@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import type { DecideActionResult } from "@/app/rfps/[rfp_id]/decision/actions";
+import { FormError } from "@/components/tsi/form-error";
 
 /** D-167. One quiet button that moves a required form between Forms and Exhibits. */
 export function FormMove({ label, move }: { label: string; move: () => Promise<DecideActionResult> }) {
@@ -31,9 +32,9 @@ export function FormMove({ label, move }: { label: string; move: () => Promise<D
         {label}
       </Button>
       {error && (
-        <span role="alert" className="text-meta text-gov-contradicts">
+        <FormError inline className="text-meta">
           {error}
-        </span>
+        </FormError>
       )}
     </span>
   );

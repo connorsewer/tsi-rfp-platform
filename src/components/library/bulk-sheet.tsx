@@ -5,7 +5,7 @@ import { Optional } from "@/components/tsi/form-field";
 import { Checkbox } from "@base-ui/react/checkbox";
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
-import { Check, CircleX, Copy, Minus } from "lucide-react";
+import { Check, Copy, Minus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
@@ -23,6 +23,7 @@ import { cn } from "@/lib/utils";
 import { fmt, lobLabel, topicLabel } from "./labels";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { useUndo } from "@/components/shell/undo";
+import { FormError } from "@/components/tsi/form-error";
 
 export type BulkMode = "owner" | "topic" | "lob" | "date" | "review" | "decision";
 
@@ -439,10 +440,9 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
         </label>
 
         {error && (
-          <p role="alert" className="flex items-start gap-1.5 text-table text-gov-contradicts">
-            <CircleX aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+          <FormError>
             {error}
-          </p>
+          </FormError>
         )}
       </div>
 

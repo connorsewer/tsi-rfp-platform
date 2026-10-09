@@ -19,6 +19,7 @@ import { actorName } from "@/lib/shell/people";
 import { Frame, Notice, firstName, isPast } from "./frame";
 import { recordExpertAnswerAction, recordReviewAction } from "./actions";
 import { IntakeRouteView } from "./intake-route-view";
+import { FormError } from "@/components/tsi/form-error";
 
 /** A link that matched a request. */
 export type FoundLink = Exclude<LinkState, { state: "unknown" }>;
@@ -182,9 +183,15 @@ export function ReviewEntry({ db, token, link, nav }: { db: Db; token: string; l
             />
           </div>
           {packet.characterLimit ? (
-            <p className={shownLength > packet.characterLimit ? "text-table text-gov-contradicts" : "text-table text-muted-foreground"}>
-              {shownLength.toLocaleString()} of {packet.characterLimit.toLocaleString()} characters allowed
-            </p>
+            shownLength > packet.characterLimit ? (
+              <FormError quiet>
+                {shownLength.toLocaleString()} of {packet.characterLimit.toLocaleString()} characters allowed
+              </FormError>
+            ) : (
+              <p className="text-table text-muted-foreground">
+                {shownLength.toLocaleString()} of {packet.characterLimit.toLocaleString()} characters allowed
+              </p>
+            )
           ) : null}
           {answer.flags.some((f) => f.verdict === "blocked" || f.verdict === "red") && (
             <div className="flex flex-col gap-2">

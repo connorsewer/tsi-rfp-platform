@@ -17,8 +17,8 @@ const variants = cva(
         outline: SECONDARY,
         ghost:
           "text-muted-foreground hover:bg-surface-hover hover:text-foreground aria-expanded:bg-surface-hover aria-expanded:text-foreground",
-        destructive:
-          "bg-destructive text-background hover:bg-destructive/90",
+        /** DESIGN.md Buttons: a destructive act is a secondary button behind a confirmation that names the consequence, never a red fill. */
+        destructive: SECONDARY,
         link: "text-link underline-offset-2 hover:underline",
       },
       size: {

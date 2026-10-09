@@ -3,7 +3,6 @@ import { Quiet, Section } from "@/components/decide/section";
 import { formatDateTime } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
 import { DebriefForm, MarkAnswerForm } from "@/components/submission/debrief-forms";
-import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { SectionHeading } from "@/components/tsi/page-header";
 import { TextLink } from "@/components/tsi/text-link";
 import { getDb } from "@/lib/domain/db";
@@ -19,6 +18,7 @@ import { editDebriefAction, readNotesAction, submitAnswerMark, submitDebrief } f
 import { ReadNotes } from "@/components/submission/read-notes";
 import { noticeText } from "@/lib/intake/addenda";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
+import { StatePill, Tag } from "@/components/tsi/state-pill";
 
 export const metadata = { title: "Debrief · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -86,7 +86,7 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
           id="d-outcome"
           title="Outcome"
           ev={ev("outcome.recorded")}
-          aside={outcome?.final_outcome ? <GovernanceChip family={outcome.final_outcome === "won" ? "supports" : outcome.final_outcome === "lost" ? "contradicts" : "neutral"} label={label(outcome.final_outcome)} /> : null}
+          aside={outcome?.final_outcome ? <StatePill done>{label(outcome.final_outcome)}</StatePill> : null}
         >
           {outcome ? (
             <>
@@ -218,8 +218,8 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
                       <span className="min-w-0 flex-1 truncate text-table font-semibold" title={a.question}>
                         {a.question}
                       </span>
-                      {/* Exceptions only: a mark is a verdict and shows; an unmarked answer says nothing, the heading counts them. */}
-                      {a.mark && <GovernanceChip family={a.mark.mark === "reuse" ? "supports" : "unverified"} label={a.mark.mark === "reuse" ? "Reuse" : "Rework"} />}
+                      {/* Exceptions only: a mark shows, an unmarked answer says nothing and the heading counts them. A mark is a person's note, not a verdict, so it is a neutral tag (DESIGN.md Color). */}
+                      {a.mark && <Tag>{a.mark.mark === "reuse" ? "Reuse" : "Rework"}</Tag>}
                     </div>
                     <p className="text-table text-pretty text-muted-foreground">{a.excerpt}</p>
                     {a.mark?.note && (

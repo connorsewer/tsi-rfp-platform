@@ -6,6 +6,7 @@ import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import type { AssignOwnerResult } from "@/app/work/actions";
 import { ActBar, DetailScroll } from "./act-parts";
+import { FormError } from "@/components/tsi/form-error";
 
 
 /**
@@ -88,9 +89,9 @@ export function OwnerInlineForm({
           ))}
         </div>
         {error && (
-          <p role="alert" className="mt-3 text-table text-gov-contradicts">
+          <FormError className="mt-3">
             {error}
-          </p>
+          </FormError>
         )}
       </DetailScroll>
       <ActBar actor={actorName}>

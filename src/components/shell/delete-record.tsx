@@ -9,6 +9,7 @@ import { SubmitButton } from "@/components/tsi/submit-button";
 import { Button } from "@/components/ui/button";
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
+import { FormError } from "@/components/tsi/form-error";
 
 type Act = (fd: FormData) => Promise<{ ok: boolean; message: string }>;
 
@@ -125,9 +126,9 @@ export function DeleteRecord({
               <Input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" spellCheck={false} />
             </FormField>
             {(error || blocked) && (
-              <p role="alert" className="text-table text-gov-contradicts">
+              <FormError>
                 {error ?? blocked}
-              </p>
+              </FormError>
             )}
             <AlertDialogFooter>
               <AlertDialogCancel>Keep it</AlertDialogCancel>

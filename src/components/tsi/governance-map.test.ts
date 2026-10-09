@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -70,5 +72,50 @@ describe("plainDetail", () => {
       plainDetail('"4,900 employees" is not what the registry says for Company headcount: registry says 10,000+ (D1 overlay, pending sign-off). It supersedes the registry row, which says 4,900.'),
     ).toBe('"4,900 employees" is not what the facts registry says for Company headcount: the facts registry says 10,000+ (a newer figure, awaiting sign-off). It replaces the registry’s older figure, 4,900.');
     expect(plainDetail('"25 years" matches Years in business: registry says 25 (registry).')).toBe('"25 years" matches Years in business: the facts registry says 25.');
+  });
+});
+
+/**
+ * DESIGN.md Color: the four governance hues mark evidence and governance verdicts, and form errors through FormError.
+ * Workflow state, schedule, outcome, ownership, policy and failures never wear them. A file outside this list that
+ * names a `gov-` token is a new use to justify here or to make neutral.
+ */
+const VERDICT_RENDERERS: Record<string, string> = {
+  "components/tsi/governance-chip.tsx": "the chip itself",
+  "components/tsi/verdict-rollup.tsx": "verdict counts",
+  "components/tsi/form-error.tsx": "the one non-verdict use: errors, with the icon",
+  "lib/tsi/governance-map.ts": "verdict to family",
+  "components/extract/requirements-view.tsx": "gate classifications and conflicting extractions",
+  "components/write/answer-body.tsx": "claim marks in an answer",
+  "components/write/answer-acts.tsx": "the contradicted claims an approval overrides",
+  "components/write/facts-registry.tsx": "number-check verdicts",
+  "components/write/library-used.tsx": "a cited entry changed since it was cited",
+  "components/write/same-question-line.tsx": "two answers to one question disagree",
+  "components/write/sme-questions.tsx": "an expert's reply checked against the library",
+  "components/write/expert-thread.tsx": "an expert's reply checked against the library",
+  "components/submission/compliance-matrix.tsx": "requirement compliance verdicts",
+  "components/insights/library-view.tsx": "trust status counts",
+  "app/rfps/[rfp_id]/drafting/page.tsx": "a cited library entry changed or was archived",
+  // Owned by other threads; their audit items are routed to them.
+  "components/write/document-view.tsx": "claim marks in the margin (Writer: the urgent note dot goes neutral)",
+  "components/write/word-desk.tsx": "Writer: its upload error goes to FormError",
+  "components/export/changes-review.tsx": "redline verdicts (Ask)",
+};
+
+function tsSources(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) return tsSources(path);
+    return /\.tsx?$/.test(name) && !/\.test\.tsx?$/.test(name) ? [path] : [];
+  });
+}
+
+describe("governance hues", () => {
+  it("appear only in verdict renderers and FormError", () => {
+    const src = join(process.cwd(), "src");
+    const users = tsSources(src)
+      .filter((file) => /\bgov-/.test(readFileSync(file, "utf8")))
+      .map((file) => file.slice(src.length + 1).split("\\").join("/"));
+    expect(users.filter((f) => !(f in VERDICT_RENDERERS))).toEqual([]);
   });
 });
