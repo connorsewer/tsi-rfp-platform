@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { citationOrder, citedIds, flagPhrase, mapCitationMarkers, markersForEditing, markPhrases, readableCitations, stripMarkers } from "./citations";
+import { citationOrder, citedIds, clipPieces, flagPhrase, mapCitationMarkers, markersForEditing, markPhrases, readableCitations, splitLastSentence, stripMarkers } from "./citations";
 
 const A = "11111111-1111-4111-8111-111111111111";
 const B = "22222222-2222-4222-8222-222222222222";
@@ -49,6 +49,18 @@ describe("markPhrases", () => {
       { phrase: "a paraphrase not in the text", tone: "blocked" },
     ]);
     expect(out.map((p) => p.mark ?? null)).toEqual(["contradicts", null]);
+  });
+});
+
+describe("clipPieces", () => {
+  it("cuts marked pieces at an offset so a phrase across a sentence end stays marked on both sides", () => {
+    const text = "Staff across 12 sites. Since 1970.";
+    const pieces = markPhrases(text, [{ phrase: "sites. Since", tone: "contradicts" }]);
+    const [head] = splitLastSentence(text);
+    expect(clipPieces(pieces, 0, head.length)).toEqual([{ text: "Staff across 12 " }, { text: "sites. ", mark: "contradicts", detail: undefined }]);
+    expect(clipPieces(pieces, head.length, text.length)).toEqual([{ text: "Since", mark: "contradicts", detail: undefined }, { text: " 1970." }]);
+    expect(clipPieces(pieces, 0, 0)).toEqual([]);
+    expect(clipPieces(pieces, 0, text.length)).toEqual(pieces);
   });
 });
 
