@@ -411,10 +411,17 @@ function DoneDetail({ done, actor }: { done: DoneAct; actor: string }) {
 /** Audit SH-19: with nothing selected the pane says so and offers the one useful move (DESIGN.md Empty states). */
 function NothingOpen({ view, needs }: { view: TodayView; needs: number }) {
   const link = "rounded-xs text-table text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring";
+  // The needs view with rows beside it is missing a selection, and the rows are the act.
+  if (view === "needs" && needs > 0)
+    return (
+      <div className="flex flex-1 flex-col items-start justify-center gap-2 px-6 py-10">
+        <p className="text-table text-muted-foreground">Pick an act to read it.</p>
+      </div>
+    );
   return (
     <div className="flex flex-1 flex-col items-start justify-center gap-2 px-6 py-10">
       <p className="text-table text-muted-foreground">{view === "done" ? "Acts you record today collect here." : needs > 0 ? "Nothing open." : "Nothing waits on you."}</p>
-      {view !== "needs" && needs > 0 ? (
+      {needs > 0 ? (
         <Link href={todayHref("needs")} className={link}>
           {needs === 1 ? "1 act needs you" : `${needs} acts need you`}
         </Link>
