@@ -1,0 +1,72 @@
+{
+ "key": "9642b1b832fa15e488845f240947d6db",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f841bfcdac8918e006ac8fc864cf087d296065db6f079c6d0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f841bfcdac8918e006ac8fc864cf087d296065db6f079c6d0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f841bfcdac8918e006ac8fc864cf087d296065db6f079c6d0",
+   "delta": "Addendum 2 makes four changes to the Saskatchewan Government Insurance RFP:\n\n- Buyer questions now close **October 9, 2026, at 2:00 PM Saskatchewan time**. [[⟨id:6⟩]]\n- Requirement 1.02 now requires proof of a **Saskatchewan collection agency licence with the proposal**, rather than on award. [[⟨id:7⟩]]\n- Proponents must describe how they would collect from debtors who have moved outside Canada. [[⟨id:8⟩]]\n- Each Appendix E answer is limited to **2,000 characters**. [[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f841bfcdac8918e006ac8fc864cf087d296065db6f079c6d0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f841bfcdac8918e006ac8fc864cf087d296065db6f079c6d0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4286,
+     "noCache": 3,
+     "cacheRead": 3745,
+     "cacheWrite": 538
+    },
+    "outputTokens": {
+     "total": 205,
+     "text": 205,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 4286,
+     "input_tokens_details": {
+      "cache_write_tokens": 538,
+      "cached_tokens": 3745
+     },
+     "output_tokens": 205,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 4491
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f841bfcdac8918e006ac8fc859cb487d28e7c8d3141e173d9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
