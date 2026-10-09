@@ -114,6 +114,9 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
               {who(passed.decision_owner_id)} · {formatDateTime(passed.decided_at)} · recorded without a decision package
             </p>
             <p className="text-table text-pretty">{passed.rationale}</p>
+            <p className="text-table">
+              <TextLink href={`/rfps/${rfp_id}/decision/summary`}>Go/no-go summary</TextLink>
+            </p>
           </section>
         ) : (
           <EmptyState
@@ -255,6 +258,13 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
             )}
           </>
         )}
+      </RailBlock>
+
+      <RailBlock id="summary-h" label="For leadership">
+        <p className="text-table text-pretty">
+          <TextLink href={`/rfps/${rfp_id}/decision/summary`}>Go/no-go summary</TextLink>
+        </p>
+        <Quiet>One page for sales and executives, to read, print or share.</Quiet>
       </RailBlock>
 
       {canDecide && (

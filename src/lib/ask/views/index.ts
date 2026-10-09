@@ -13,6 +13,7 @@ import { documentView } from "./document";
 import { expertQuestionsView } from "./expert-questions";
 import { exportView } from "./export";
 import { fieldsPageView } from "./fields";
+import { goNoGoView } from "./go-no-go";
 import { finalQaView } from "./final-qa";
 import { insightsView } from "./insights";
 import { intakeView } from "./intake";
@@ -60,6 +61,7 @@ export const VIEWS: readonly View[] = [
   exportView,
   fieldsPageView,
   finalQaView,
+  goNoGoView,
   insightsView,
   intakeItemView,
   intakeView,
