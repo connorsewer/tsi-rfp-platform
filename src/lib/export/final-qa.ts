@@ -7,6 +7,7 @@ import { requirements, rfp_opportunities, workflow_events } from "@/lib/domain/s
 import { complianceMatrix } from "./compliance-matrix";
 import { recordEvent } from "./paths";
 import { stageRefusal, stageStatus } from "@/lib/ingest/stage-checks";
+import { rfpIs } from "@/lib/rfp/state-words";
 
 /**
  * Final QA (Nikki's "draft completion" stage). Once every question is approved, a person
@@ -60,10 +61,10 @@ export function finalQaStatus(db: Db, rfp_id: string): FinalQaStatus {
     const start = { started_by: started?.actor_id ?? null, started_at: started?.event_at ?? null };
     if (signedOff) return { state: "signed_off", ...start, signed_off_by: signedOff.actor_id, signed_off_at: signedOff.event_at, note: signedOff.reason };
     if (rfp.lifecycle_state === "final_qa") return { state: "in_qa", ...start };
-    return { state: "not_ready", questions, unapproved, reason: `This RFP is at ${rfp.lifecycle_state.replace(/_/g, " ")} and went past final QA without a sign-off.` };
+    return { state: "not_ready", questions, unapproved, reason: `This RFP is ${rfpIs(rfp.lifecycle_state)} and went past final QA without a sign-off.` };
   }
   if (!STARTABLE.includes(rfp.lifecycle_state)) {
-    return { state: "not_ready", questions, unapproved, reason: `This RFP is at ${rfp.lifecycle_state.replace(/_/g, " ")}. Final QA starts once drafting has.` };
+    return { state: "not_ready", questions, unapproved, reason: `This RFP is ${rfpIs(rfp.lifecycle_state)}. Final QA starts once drafting has.` };
   }
   if (questions === 0) return { state: "not_ready", questions, unapproved, reason: "No questions have been extracted yet, so there is nothing to check." };
   if (unapproved > 0) return { state: "not_ready", questions, unapproved, reason: `${unapproved} of ${count(questions, "question")} ${unapproved === 1 ? "has" : "have"} no approved answer.` };
@@ -117,7 +118,7 @@ export function signOffFinalQa(db: Db, input: { rfp_id: string; signed_off_by: s
   if (!signed_off_by) return { ok: false, error: "Name the person signing off." };
   const note = input.note.trim();
   if (!note) return { ok: false, error: "Say what final QA checked. The note stays on the record." };
-  if (rfp.lifecycle_state !== "final_qa") return { ok: false, error: `This RFP is at ${rfp.lifecycle_state.replace(/_/g, " ")}. Sign-off happens in final QA.` };
+  if (rfp.lifecycle_state !== "final_qa") return { ok: false, error: `This RFP is ${rfpIs(rfp.lifecycle_state)}. Sign-off happens in final QA.` };
   const status = finalQaStatus(db, input.rfp_id);
   if (status.state === "signed_off") return { ok: false, error: "Final QA is already signed off." };
   const { questions, unapproved } = questionApproval(db, input.rfp_id);

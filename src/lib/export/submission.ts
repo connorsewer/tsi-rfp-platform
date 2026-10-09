@@ -17,6 +17,9 @@ import { latestResponses } from "@/lib/domain/latest-version";
 import { checkedVersions } from "@/lib/governance/run";
 import { leftoversIn } from "@/lib/retrieve/import/tidy";
 import { labelFixer } from "@/lib/rfp/source-label";
+import { label } from "@/lib/rfp/labels";
+import { rfpIs } from "@/lib/rfp/state-words";
+import { actorName } from "@/lib/shell/people";
 import { recordEvent } from "./paths";
 import { stageRefusal, stageStatus } from "@/lib/ingest/stage-checks";
 
@@ -155,7 +158,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
       ok: submitChecks.met,
       blocking: true,
       detail: submitChecks.met
-        ? submitChecks.checks.map((c) => (c.not_applicable ? `${c.label}: not applicable` : `${c.label}${c.by ? ` (${c.by})` : ""}`)).join("; ") + "."
+        ? submitChecks.checks.map((c) => (c.not_applicable ? `${c.label}: not applicable` : `${c.label}${c.by ? ` (${actorName(c.by)})` : ""}`)).join("; ") + "."
         : `Still to confirm: ${submitChecks.open.map((c) => c.label.split(":")[0].toLowerCase()).join(", ")}.`,
     },
     {
@@ -241,7 +244,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
       label: "A receipt is on the record",
       ok: receipt !== undefined,
       blocking: false,
-      detail: receipt ? `${receipt.confirmation_type.replace(/_/g, " ")} captured by ${receipt.submitted_by}.` : "No receipt has been captured yet.",
+      detail: receipt ? `${label(receipt.confirmation_type)} captured by ${actorName(receipt.submitted_by)}.` : "No receipt has been captured yet.",
     },
   ];
 }
@@ -348,7 +351,7 @@ export function authorizeSubmission(db: Db, input: AuthorizeInput): Result<typeo
   if (!AUTHORIZABLE_STATES.includes(rfp.lifecycle_state)) {
     return {
       ok: false,
-      error: `This RFP is at ${rfp.lifecycle_state.replace(/_/g, " ")}. A submission can be authorized once drafting has started and before it is submitted.`,
+      error: `This RFP is ${rfpIs(rfp.lifecycle_state)}. A submission can be authorized once drafting has started and before it is submitted.`,
     };
   }
 

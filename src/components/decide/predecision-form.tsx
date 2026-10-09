@@ -1,12 +1,13 @@
 "use client";
 
 import { useId, useState } from "react";
+import { labelInSentence } from "@/lib/rfp/state-words";
 import { PendingApproval } from "@/components/tsi/pending-approval";
 import { Textarea } from "@/components/ui/textarea";
 import type { DecideActionResult } from "@/app/rfps/[rfp_id]/decision/actions";
 import { ActFooter, FIELD_LABEL, HELP, submitOnModEnter, useActSubmit } from "@/components/tsi/human-act";
 
-const words = (list: readonly string[]) => list.map((t) => t.replace(/_/g, " ")).join(", ");
+const words = (list: readonly string[]) => list.map((t) => labelInSentence(t)).join(", ");
 
 /**
  * decide.md "Authorize work before the decision" (BR-006), HumanActForm shape. The cap

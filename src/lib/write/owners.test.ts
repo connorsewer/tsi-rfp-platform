@@ -44,9 +44,9 @@ describe("assignQuestionOwners", () => {
     expect(r.ok).toBe(true);
     db.update(S.rfp_opportunities).set({ lifecycle_state: "won_closed" }).where(eq(S.rfp_opportunities.rfp_id, rfp.rfp_id)).run();
     const again = assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: { kind: "all" }, owner_id: NIKKI, actor_id: NIKKI });
-    expect(again).toMatchObject({ ok: false, error: expect.stringContaining("won closed") });
+    expect(again).toMatchObject({ ok: false, error: expect.stringContaining("closed (won)") });
     const undo = undoOwnerBatch(db, { rfp_id: rfp.rfp_id, correlation_id: r.ok ? r.correlation_id : "", actor_id: NIKKI });
-    expect(undo).toMatchObject({ ok: false, error: expect.stringContaining("won closed") });
+    expect(undo).toMatchObject({ ok: false, error: expect.stringContaining("closed (won)") });
     expect(ownerOf(db, exp.requirement_id)).toBe(dani.person_id);
   });
 
