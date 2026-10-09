@@ -306,7 +306,7 @@ function check(run: ScenarioRun, c: Check): CheckResult {
 
   // stored_nowhere
   const needle = r(c.stored_nowhere);
-  const tables = ["ask_conversations", "ask_turns", "ask_parts", "ai_runs"];
+  const tables = ["ask_conversations", "ask_turns", "ask_parts", "ai_runs", "prompts", "prompt_texts"];
   const found = tables.filter((t) => db.$client.prepare(`SELECT * FROM "${t}"`).all().some((row) => JSON.stringify(row).includes(needle)));
   return result("stored nowhere", !found.length, found.length ? `Found in ${found.join(", ")}.` : "Stored nowhere.");
 }

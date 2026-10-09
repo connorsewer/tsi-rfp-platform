@@ -159,9 +159,10 @@ export const resolve = (db: Db, fx: AskFixture, text: string): string => text.re
 /**
  * Ask's own records (the conversation, and the spend it charged) and the note an action keeps of
  * each call it ran (`action_calls`, lib/actions/calls.ts), written beside the rows the action
- * changed. Every other table is the app's, and a read leaves it as it was.
+ * changed, with the prompt kept behind each run (G-27b). Every other table is the app's, and a
+ * read leaves it as it was.
  */
-const OWN = new Set(["ask_conversations", "ask_turns", "ask_parts", "ai_runs", "action_calls"]);
+const OWN = new Set(["ask_conversations", "ask_turns", "ask_parts", "ai_runs", "action_calls", "prompts", "prompt_texts"]);
 
 export type Snapshot = Map<string, Map<string, number>>;
 

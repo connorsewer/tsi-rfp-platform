@@ -1,4 +1,4 @@
-import { createHmac } from "node:crypto";
+import { createCipheriv, createHash, createHmac, randomBytes } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
@@ -412,7 +412,7 @@ describe("delivery (D-103)", () => {
     const hook = setHook(db, { key_id: key.key_id, url: "https://agent.example.com/wake", format: "signed_json", actor_id: "nikki.parker" }, sealedEnv);
     if (!hook.ok) throw new Error(hook.error);
     const row = db.select().from(S.agent_hooks).get()!;
-    expect(row.secret.startsWith("enc:v1:")).toBe(true);
+    expect(row.secret.startsWith("enc:v2:")).toBe(true);
     expect(row.secret).not.toContain(hook.secret!);
     sendTest(db, key.key_id, new Date(), sealedEnv);
     const { calls, post } = recorder(204);
@@ -423,7 +423,7 @@ describe("delivery (D-103)", () => {
     // A routine token kept on an edit is opened, checked and sealed again.
     const routine = setHook(db, { key_id: key.key_id, url: ROUTINE_URL, format: "claude_routine", token: ROUTINE_TOKEN, actor_id: "nikki.parker" }, sealedEnv);
     expect(routine.ok).toBe(true);
-    expect(db.select().from(S.agent_hooks).get()!.token!.startsWith("enc:v1:")).toBe(true);
+    expect(db.select().from(S.agent_hooks).get()!.token!.startsWith("enc:v2:")).toBe(true);
     expect(setHook(db, { key_id: key.key_id, url: ROUTINE_URL, format: "claude_routine", actor_id: "nikki.parker" }, sealedEnv).ok).toBe(true);
     // Without the key, a kept token can't be read, so saving asks for it again.
     const lost = setHook(db, { key_id: key.key_id, url: ROUTINE_URL, format: "claude_routine", actor_id: "nikki.parker" }, env);
@@ -440,7 +440,7 @@ describe("delivery (D-103)", () => {
     const first = recorder(204);
     await deliverDue(db, new Date(), first.post, sealedEnv);
     expect(first.calls).toHaveLength(1);
-    expect(db.select().from(S.agent_hooks).get()!.secret.startsWith("enc:v1:")).toBe(true);
+    expect(db.select().from(S.agent_hooks).get()!.secret.startsWith("enc:v2:")).toBe(true);
 
     // The key is unset again: nothing can sign, so nothing is posted and the address goes off with the reason.
     sendTest(db, key.key_id, new Date(), env);
@@ -448,6 +448,43 @@ describe("delivery (D-103)", () => {
     expect(await deliverDue(db, new Date(), second.post, env)).toEqual({ sent: 0, failed: 1 });
     expect(second.calls).toHaveLength(0);
     expect(db.select().from(S.agent_hooks).get()).toMatchObject({ disabled_reason: "Turned off: its secret can't be read", last_status: expect.stringMatching(/SECRETS_KEY isn't set/) });
+  });
+
+  it("signs with a secret the first version sealed, then seals it again for its own address (G-32c)", async () => {
+    const sealedEnv = { ...env, SECRETS_KEY: "k".repeat(44) };
+    const { db, key } = setup();
+    const hook = setHook(db, { key_id: key.key_id, url: "https://agent.example.com/wake", format: "signed_json", actor_id: "nikki.parker" }, env);
+    if (!hook.ok) throw new Error(hook.error);
+    // As enc:v1 stored it: sealed under the key, with no context.
+    const iv = randomBytes(12);
+    const cipher = createCipheriv("aes-256-gcm", createHash("sha256").update(sealedEnv.SECRETS_KEY).digest(), iv);
+    const body = Buffer.concat([cipher.update(hook.secret!, "utf8"), cipher.final()]);
+    const v1 = "enc:v1:" + [iv, cipher.getAuthTag(), body].map((b) => b.toString("base64url")).join(":");
+    db.update(S.agent_hooks).set({ secret: v1 }).run();
+
+    sendTest(db, key.key_id, new Date(), sealedEnv);
+    const { calls, post } = recorder(204);
+    await deliverDue(db, new Date(), post, sealedEnv);
+    const { headers, body: sent } = calls[0];
+    expect(headers["x-rfx-signature"]).toBe("v1=" + createHmac("sha256", hook.secret!).update(`${headers["x-rfx-timestamp"]}.${sent}`).digest("hex"));
+    expect(db.select().from(S.agent_hooks).get()!.secret.startsWith("enc:v2:")).toBe(true);
+  });
+
+  it("doesn't sign with a sealed secret copied from another key's address (G-32c)", async () => {
+    const sealedEnv = { ...env, SECRETS_KEY: "k".repeat(44) };
+    const { db, key } = setup();
+    const other = createAgentKey(db, { name: "other-claude", on_behalf_of: "nikki.parker", lanes: ["propose", "ask"], daily_cap_usd: 1, days: 7, created_by: "nikki.parker" });
+    if (!other.ok) throw new Error(other.error);
+    if (!setHook(db, { key_id: key.key_id, url: "https://agent.example.com/wake", format: "signed_json", actor_id: "nikki.parker" }, sealedEnv).ok) throw new Error("hook");
+    const otherHook = setHook(db, { key_id: other.row.key_id, url: "https://agent.example.com/other", format: "signed_json", actor_id: "nikki.parker" }, sealedEnv);
+    if (!otherHook.ok) throw new Error(otherHook.error);
+    const copied = db.select().from(S.agent_hooks).where(eq(S.agent_hooks.key_id, other.row.key_id)).get()!.secret;
+    db.update(S.agent_hooks).set({ secret: copied }).where(eq(S.agent_hooks.key_id, key.key_id)).run();
+
+    sendTest(db, key.key_id, new Date(), sealedEnv);
+    const { calls, post } = recorder(204);
+    expect(await deliverDue(db, new Date(), post, sealedEnv)).toMatchObject({ sent: 0 });
+    expect(calls.filter((c) => c.url.endsWith("/wake"))).toHaveLength(0);
   });
 
   it("saving a routine address again after SECRETS_KEY changed mints a new secret, and it fires (G-32c)", async () => {

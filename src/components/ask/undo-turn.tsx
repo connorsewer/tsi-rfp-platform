@@ -11,7 +11,9 @@ import type { Undid } from "./use-ask";
  * quiet button. Once it has run, what came back and what stays, newest first, with focus moved
  * there so it is read out. Undo stops at a change someone has changed since and says to look at it
  * on the page, so the button goes rather than invite a press that changes nothing. A turn whose
- * changes are all back says so. The button waits while a turn runs.
+ * changes are all back says so. The button waits while a turn runs. R7 §4: it reads as a checkpoint,
+ * a thin rule across the conversation with the words at its centre (the look of AI Elements'
+ * Checkpoint, none of its code: Undo stays ours).
  */
 export function UndoTurn({ state, idle, undo }: { state: TurnUndo | undefined; idle: boolean; undo: () => Promise<Undid> }) {
   const [busy, setBusy] = useState(false);
@@ -54,17 +56,29 @@ export function UndoTurn({ state, idle, undo }: { state: TurnUndo | undefined; i
           )}
         </div>
       ) : (
-        !open && <p className="text-meta text-tertiary">Undone.</p>
+        !open && <Checkpoint>Undone.</Checkpoint>
       )}
       {open > 0 && !(said && !said.ok) && (
-        <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" variant="ghost" disabled={busy || !idle} data-pending={busy || undefined} onClick={() => void go()} className="-ml-2 gap-1.5 text-muted-foreground">
-            <Undo2 aria-hidden className="size-3.5" />
+        <Checkpoint>
+          <span>{open === 1 ? "Changed 1 thing" : `Changed ${open} things`}</span>
+          <span aria-hidden>·</span>
+          <Button size="xs" variant="ghost" disabled={busy || !idle} data-pending={busy || undefined} onClick={() => void go()} className="gap-1 text-muted-foreground">
+            <Undo2 aria-hidden />
             Undo this turn
           </Button>
-          <span className="text-meta text-tertiary">{open === 1 ? "1 change" : `${open} changes`}</span>
-        </div>
+        </Checkpoint>
       )}
+    </div>
+  );
+}
+
+/** A rule across the conversation with its words in the middle. */
+function Checkpoint({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex items-center gap-2 text-meta text-tertiary">
+      <span aria-hidden className="h-px min-w-4 flex-1 bg-border" />
+      <span className="flex shrink-0 items-center gap-1.5">{children}</span>
+      <span aria-hidden className="h-px min-w-4 flex-1 bg-border" />
     </div>
   );
 }

@@ -17,6 +17,10 @@ The project ships no NOTICE file of its own; this file records what was taken an
 - context-ring.tsx, from packages/elements/src/context.tsx: only the ring, at 14 px, measuring AI
   spend against the person's allowance; neutral at every fill, hidden from assistive tech, and no
   hover card of its own.
+- actions.tsx, from packages/elements/src/actions.tsx: the row is a named group; each action is a
+  24 px Base UI icon button in the tertiary text colour with the app's focus ring and tooltip (no
+  provider of its own); a Copy action swaps its icon to a check for a moment through the app's
+  label morph and says "Copied." once through the panel's polite region.
 
 shadcn/ui
 https://github.com/shadcn-ui/ui
