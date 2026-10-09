@@ -294,6 +294,16 @@ describe("a call whose step and row were both lost (S2d)", () => {
     expect(lost("test_rename", [wrote({})])).not.toHaveProperty("recorded.marked");
   });
 
+  it("says nothing ran when the call's only events are a card it minted, which runs nothing until pressed", () => {
+    const { db } = setup();
+    const lost = lostOutcome(db, "turn-7", DEFS);
+    const minted = wrote({ source: "chat", batch_id: "turn-7", action: "test_rename", count: 1 }, { event_type: "proposed_change.proposed", related_object_type: "proposed_change", related_object_id: "card-1" });
+    expect(lost("test_rename", [minted])).toBeNull();
+    expect(lost("test_revise", [minted])).toBeNull();
+    // An act that ran and also minted a card ran.
+    expect(lost("test_rename", [minted, wrote({})])).toMatchObject({ ok: true, did: "Rename a task" });
+  });
+
   it("names a proposal from its own row, and says nothing for an act Ask doesn't run itself", () => {
     const { db, rfp_id } = setup();
     const lost = lostOutcome(db, "turn-7", DEFS);

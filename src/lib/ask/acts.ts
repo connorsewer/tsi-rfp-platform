@@ -209,13 +209,16 @@ async function act(ctx: ActContext, def: ActionDef, way: Exclude<ActWay, null>, 
 /**
  * What an act call did, told from the events it wrote, for a Retry that finds neither its step nor
  * its kept row (`restoreLost`): it ran, as the person, and Undo this turn treats it as any act it
- * ran. A proposal is named from its own row, as the tool named it. Null for an act Ask doesn't run.
+ * ran. A proposal is named from its own row, as the tool named it. Null for an act Ask doesn't run,
+ * and for a call that only minted a card.
  */
 export function lostOutcome(db: Db, turn_id: string, defs: readonly ActionDef[] = definitions()): LostOutcome {
   return (name, events): ActResult | null => {
     const def = defs.find((d) => d.name === name);
     const way = def ? actWay(def) : null;
     if (!def || (way !== "runs" && way !== "proposes")) return null;
+    // A card minted for an act runs nothing until it's pressed: a call whose events are only its card's says nothing ran (oversight on #393).
+    if (events.every((e) => e.event_type === "proposed_change.proposed" && e.related_object_type === "proposed_change" && typeof e.metadata.action === "string")) return null;
     const recorded = { turn_id, via: "ask" as const, ...(events.some((e) => e.metadata.marked === true) ? { marked: true as const } : {}) };
     if (way === "runs") return { ok: true, did: def.title, said: null, undo: def.undo, opens: null, recorded };
     const target = events.find((e) => e.event_type === "proposed_change.proposed")?.related_object_id;
