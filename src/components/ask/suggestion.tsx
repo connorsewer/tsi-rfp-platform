@@ -17,43 +17,20 @@
  * limitations under the License.
  *
  * Modified for TSI RFX (see NOTICE in this folder): the row scrolls natively instead of through
- * shadcn's ScrollArea (Radix), and its edges fade only where more suggestions lie past them; a
+ * shadcn's ScrollArea (Radix), with shadcn's own `scroll-fade-x` (already in the app's CSS) fading an
+ * edge only where more suggestions lie past it; a
  * suggestion is a plain button with the app's button radius (`rounded-sm`; `full` is kept for state
  * pills), type scale and focus ring, with no medium weight.
  */
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ComponentProps } from "react";
+import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
-
-/** Which edges have more suggestions past them. */
-function overflow(el: HTMLElement): { start: boolean; end: boolean } {
-  return { start: el.scrollLeft > 1, end: el.scrollLeft + el.clientWidth < el.scrollWidth - 1 };
-}
-
-const FADE = "16px";
 
 /** R5: the empty state's suggested questions, one row that scrolls sideways and fades at an edge with more beyond it. */
 export function Suggestions({ className, children, ...props }: ComponentProps<"div">) {
-  const row = useRef<HTMLDivElement>(null);
-  const [edges, setEdges] = useState({ start: false, end: false });
-  const measure = useCallback(() => {
-    const el = row.current;
-    if (!el) return;
-    const next = overflow(el);
-    setEdges((e) => (e.start === next.start && e.end === next.end ? e : next));
-  }, []);
-  useEffect(() => {
-    const el = row.current;
-    if (!el) return;
-    measure();
-    const seen = new ResizeObserver(measure);
-    seen.observe(el);
-    return () => seen.disconnect();
-  }, [measure]);
-  const mask = `linear-gradient(to right, ${edges.start ? "transparent" : "black"}, black ${FADE}, black calc(100% - ${FADE}), ${edges.end ? "transparent" : "black"})`;
   return (
-    <div ref={row} onScroll={measure} className="-my-1 w-full overflow-x-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ maskImage: mask, WebkitMaskImage: mask }}>
+    <div className="-my-1 w-full overflow-x-auto py-1 scroll-fade-x [--scroll-fade-size:--spacing(4)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       <div className={cn("flex w-max flex-nowrap items-center gap-1.5", className)} {...props}>
         {children}
       </div>

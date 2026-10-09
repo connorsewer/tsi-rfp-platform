@@ -11,7 +11,7 @@ The project ships no NOTICE file of its own; this file records what was taken an
   line's own colour (never dimmer than the words, no verdict hue).
 - suggestion.tsx, from packages/elements/src/suggestion.tsx: the row scrolls natively (no
   ScrollArea), fades only at an edge with more past it, and each suggestion is a plain button with
-  the app's radius, type scale and focus ring.
+  the app's radius, type scale and focus ring; the edge fade is shadcn's scroll-fade-x.
 - queue.tsx, from packages/elements/src/queue.tsx: only the item parts, for the one message
   waiting as "Next"; app tokens and type scale; the remove control stays visible.
 - context-ring.tsx, from packages/elements/src/context.tsx: only the ring, at 14 px, measuring AI
