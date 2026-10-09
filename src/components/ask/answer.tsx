@@ -92,15 +92,36 @@ export function sentences(text: string): string[] {
 
 /**
  * Live text a sentence to a span (review finding 5). Only a new span mounts, so each sentence
- * settles in place from a 3 px blur once (DESIGN.md's tsi-morph) and the ones before it stay
- * still. It plays under reduced motion too, which keeps fades and blur.
+ * settles in place once and the ones before it stay still.
  */
 function Sentences({ text }: { text: string }) {
-  return sentences(text).map((s, i) => (
-    <span key={i} className="animate-morph">
-      {s}
+  return sentences(text).map((s, i) => <Cascade key={i} sentence={s} />);
+}
+
+/** DESIGN.md Motion: Ask's word cascade, 12 ms apart, capped at 240 ms. */
+const WORD_MS = 12;
+const CASCADE_MS = 240;
+
+/**
+ * R6: a sentence that just settled in Ask takes the word cascade in place of the blur: its words fade
+ * in one after another, as opacity on text already laid out, so nothing reflows. Under reduced
+ * motion the sentence fades in as one (DESIGN.md "Streamed text settles by the sentence").
+ */
+function Cascade({ sentence }: { sentence: string }) {
+  let word = 0;
+  return (
+    <span className="motion-reduce:animate-fade">
+      {sentence.split(/(\s+)/).map((piece, i) =>
+        !piece || /^\s+$/.test(piece) ? (
+          piece
+        ) : (
+          <span key={i} className="animate-word motion-reduce:animate-none" style={{ animationDelay: `${Math.min(word++ * WORD_MS, CASCADE_MS)}ms` }}>
+            {piece}
+          </span>
+        ),
+      )}
     </span>
-  ));
+  );
 }
 
 function Pieces({ pieces, cites, settling }: { pieces: Inline[]; cites: Cites; settling: boolean }) {
