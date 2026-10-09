@@ -111,6 +111,21 @@ export function markPhrases(text: string, phrases: ReadonlyArray<{ phrase: strin
   return out;
 }
 
+/** The pieces between two offsets of the text they were marked on, cut where a piece crosses an edge. Pure. */
+export function clipPieces(pieces: readonly TextPiece[], from: number, to: number): TextPiece[] {
+  const out: TextPiece[] = [];
+  let at = 0;
+  for (const p of pieces) {
+    const start = at;
+    const end = at + p.text.length;
+    at = end;
+    const a = Math.max(start, from);
+    const b = Math.min(end, to);
+    if (a < b) out.push({ ...p, text: p.text.slice(a - start, b - start) });
+  }
+  return out;
+}
+
 /**
  * Audit T-02. Plain text shows each marker as "[1]" or "[1, 3]": the source's rank when the page
  * lists sources, otherwise first-cited order. `restore` puts the markers back into edited text,

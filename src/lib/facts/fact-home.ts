@@ -132,20 +132,23 @@ export type FactHomeResult = { ok: true; message: string } | { ok: false; messag
 
 function setValue(db: Db, input: { fact_id: string; scope: "rfp" | "line_of_business"; scope_id: string; value_text: string; value_number: number; reason: string; actor_id: string; rfp_id: string }) {
   const row = { value_text: input.value_text, value_number: input.value_number, reason: input.reason, set_by: input.actor_id, set_at: new Date().toISOString() };
-  db.insert(fact_values)
-    .values({ fact_id: input.fact_id, scope: input.scope, scope_id: input.scope_id, ...row })
-    .onConflictDoUpdate({ target: [fact_values.fact_id, fact_values.scope, fact_values.scope_id], set: row })
-    .run();
-  recordEvent(db, {
-    correlation_id: randomUUID(),
-    event_type: "fact.value_kept",
-    actor_type: "user",
-    actor_id: input.actor_id,
-    rfp_id: input.rfp_id,
-    related_object_type: "fact",
-    related_object_id: input.fact_id,
-    metadata: { scope: input.scope, scope_id: input.scope_id, value_text: input.value_text },
-    reason: input.reason,
+  // The value and its event land together.
+  db.transaction((tx) => {
+    tx.insert(fact_values)
+      .values({ fact_id: input.fact_id, scope: input.scope, scope_id: input.scope_id, ...row })
+      .onConflictDoUpdate({ target: [fact_values.fact_id, fact_values.scope, fact_values.scope_id], set: row })
+      .run();
+    recordEvent(tx, {
+      correlation_id: randomUUID(),
+      event_type: "fact.value_kept",
+      actor_type: "user",
+      actor_id: input.actor_id,
+      rfp_id: input.rfp_id,
+      related_object_type: "fact",
+      related_object_id: input.fact_id,
+      metadata: { scope: input.scope, scope_id: input.scope_id, value_text: input.value_text },
+      reason: input.reason,
+    });
   });
 }
 
@@ -185,8 +188,10 @@ export function placeFact(db: Db, input: { change_id: string; fact_id: string; h
     .get();
   if (!open) {
     const request_id = randomUUID();
-    db.insert(fact_requests).values({ request_id, fact_id: fact.fact_id, value_text, reason, rfp_id: found.rfp_id, proposed_change_id: input.change_id, requested_by: input.actor_id }).run();
-    recordEvent(db, { correlation_id: randomUUID(), event_type: "fact.update_requested", actor_type: "user", actor_id: input.actor_id, rfp_id: found.rfp_id, related_object_type: "fact", related_object_id: fact.fact_id, metadata: { request_id, value_text }, reason });
+    db.transaction((tx) => {
+      tx.insert(fact_requests).values({ request_id, fact_id: fact.fact_id, value_text, reason, rfp_id: found.rfp_id, proposed_change_id: input.change_id, requested_by: input.actor_id }).run();
+      recordEvent(tx, { correlation_id: randomUUID(), event_type: "fact.update_requested", actor_type: "user", actor_id: input.actor_id, rfp_id: found.rfp_id, related_object_type: "fact", related_object_id: fact.fact_id, metadata: { request_id, value_text }, reason });
+    });
   }
   const owner = stewardOf(db, fact.fact_id)?.owner_id;
   return { ok: true, message: `Sent to ${owner ? actorName(owner, roster(db)) : "a super admin"} to update ${fact.label}. The registry says ${fact.value_text} until then.` };
@@ -228,11 +233,13 @@ export function decideFactRequest(db: Db, input: { request_id: string; decision:
     const changed = changeFactValue(db, { fact_id: r.fact_id, value_text: r.value_text, where: r.reason ?? "Asked for from an answer edit", actor_id: input.actor_id });
     if (!changed.ok) return changed;
   }
-  db.update(fact_requests)
-    .set({ status: input.decision === "apply" ? "applied" : "dismissed", decided_by: input.actor_id, decided_at: new Date().toISOString() })
-    .where(eq(fact_requests.request_id, r.request_id))
-    .run();
-  recordEvent(db, { correlation_id: randomUUID(), event_type: "fact.request_decided", actor_type: "user", actor_id: input.actor_id, rfp_id: r.rfp_id, related_object_type: "fact", related_object_id: r.fact_id, metadata: { request_id: r.request_id, decision: input.decision, value_text: r.value_text } });
+  db.transaction((tx) => {
+    tx.update(fact_requests)
+      .set({ status: input.decision === "apply" ? "applied" : "dismissed", decided_by: input.actor_id, decided_at: new Date().toISOString() })
+      .where(eq(fact_requests.request_id, r.request_id))
+      .run();
+    recordEvent(tx, { correlation_id: randomUUID(), event_type: "fact.request_decided", actor_type: "user", actor_id: input.actor_id, rfp_id: r.rfp_id, related_object_type: "fact", related_object_id: r.fact_id, metadata: { request_id: r.request_id, decision: input.decision, value_text: r.value_text } });
+  });
   return { ok: true, message: input.decision === "apply" ? `Changed to ${r.value_text}.` : "Closed the request. The fact keeps its value." };
 }
 
@@ -276,16 +283,18 @@ export function removeFactValue(db: Db, input: { fact_id: string; scope: "rfp" |
   const row = db.select().from(fact_values).where(where).get();
   if (!row) return { ok: false, message: "That value was already taken back." };
   if (input.scope === "line_of_business" && !keeps(db, input.fact_id, input)) return { ok: false, message: "The person who keeps this fact, or a super admin, takes back a line of business's value." };
-  db.delete(fact_values).where(where).run();
-  recordEvent(db, {
-    correlation_id: randomUUID(),
-    event_type: "fact.value_kept",
-    actor_type: "user",
-    actor_id: input.actor_id,
-    rfp_id: input.scope === "rfp" ? input.scope_id : null,
-    related_object_type: "fact",
-    related_object_id: input.fact_id,
-    metadata: { scope: input.scope, scope_id: input.scope_id, value_text: null, removed: row.value_text },
+  db.transaction((tx) => {
+    tx.delete(fact_values).where(where).run();
+    recordEvent(tx, {
+      correlation_id: randomUUID(),
+      event_type: "fact.value_kept",
+      actor_type: "user",
+      actor_id: input.actor_id,
+      rfp_id: input.scope === "rfp" ? input.scope_id : null,
+      related_object_type: "fact",
+      related_object_id: input.fact_id,
+      metadata: { scope: input.scope, scope_id: input.scope_id, value_text: null, removed: row.value_text },
+    });
   });
   return { ok: true, message: "Back to the registry's value." };
 }
@@ -316,6 +325,8 @@ export const FACT_HOME_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ fact_id: z.string().min(1), scope: z.enum(["rfp", "line_of_business"]), scope_id: z.string().min(1) }),
+    // A value kept for an RFP is that RFP's, so a closed one refuses the take-back like any other write on it.
+    rfp: (i) => (i.scope === "rfp" ? i.scope_id : ""),
     refresh: (i) => ["/content/facts", ...(i.scope === "rfp" ? [`/rfps/${i.scope_id}`] : [])],
     run: (i, { db, principal }) => removeFactValue(db, { ...i, actor_id: principal.actor_id, ids: ids(principal), role: principal.role }),
   }),

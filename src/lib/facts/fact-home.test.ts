@@ -4,7 +4,8 @@ import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { decideProposed, propose } from "@/lib/changes/proposed";
 import { extractNumbers, factsForRfp, flagFor } from "@/lib/governance/numbers";
-import { decideFactRequest, factValues, openFactRequests, placeFact, removeFactValue, touchedFacts, valueWords } from "./fact-home";
+import { runAction } from "@/lib/actions/define";
+import { FACT_HOME_ACTIONS, decideFactRequest, factValues, openFactRequests, placeFact, removeFactValue, touchedFacts, valueWords } from "./fact-home";
 import { addFact } from "./stewardship";
 
 const NEIL = "neil.ortiz";
@@ -34,6 +35,18 @@ function setup() {
 const writer = { ids: [NEIL], role: "writer" as const };
 
 describe("where an answer's new figure holds", () => {
+  it("refuses to take back an RFP's value once the RFP is closed, and still takes back a line of business's", async () => {
+    const { db, fact_id, wr, change_id } = setup();
+    expect(placeFact(db, { change_id, fact_id, home: "keep", actor_id: NEIL, ...writer })).toMatchObject({ ok: true });
+    const principal = { person_id: NEIL, actor_id: NEIL, role: "writer" as const, via: "button" as const, correlation_id: "t-1" };
+    db.update(S.rfp_opportunities).set({ lifecycle_state: "lost_closed" }).where(eq(S.rfp_opportunities.rfp_id, wr.rfp_id)).run();
+    expect(await runAction(FACT_HOME_ACTIONS.fact_value_remove, principal, { fact_id, scope: "rfp", scope_id: wr.rfp_id }, { db })).toMatchObject({ ok: false, code: "rfp_closed" });
+    expect(factValues(db, wr.rfp_id)).toHaveLength(1);
+    db.update(S.rfp_opportunities).set({ lifecycle_state: "drafting" }).where(eq(S.rfp_opportunities.rfp_id, wr.rfp_id)).run();
+    expect(await runAction(FACT_HOME_ACTIONS.fact_value_remove, principal, { fact_id, scope: "rfp", scope_id: wr.rfp_id }, { db })).toMatchObject({ ok: true });
+    expect(factValues(db, wr.rfp_id)).toHaveLength(0);
+  });
+
   it("names the fact the changed figure states, and who can update it", () => {
     const { db, steward, fact_id, change_id } = setup();
     expect(touchedFacts(db, change_id, writer)).toEqual([{ fact_id, label: "Company headcount", was: "4,900", now: "5,200", line_of_business: "ARM", update: "request", steward_name: "Patty Peterson" }]);
