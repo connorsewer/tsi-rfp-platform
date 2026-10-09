@@ -41,6 +41,10 @@ describe("Ask's tools", () => {
     expect(await run(tools.file_read, { file_id: file.package_item_id, from: 9 })).toMatchObject({ ok: false, error: "The file ends before line 9." });
     const unread = db.insert(S.package_items).values({ rfp_id: rfp.rfp_id, source_type: "addendum", normalized_display_name: "Addendum 3", captured_by: "wendy.one", storage_reference: "y" }).returning().get();
     expect(await run(tools.file_read, { file_id: unread.package_item_id })).toMatchObject({ ok: false, error: "The app hasn't read this file's text yet." });
+
+    // A file the RFP's Files and checks page doesn't list for this person is one Ask can't read either.
+    const hidden = askTools({ db, principal: W1, turn_id: "ask.wendy.one.t", views: [{ route: "/rfps/[rfp_id]/package", title: "Files and checks", read: () => ({ files: [] }) }] });
+    expect(await run(hidden.file_read, { file_id: file.package_item_id })).toMatchObject({ ok: false, error: "There's no file with that id." });
   });
 
   it("open only the app's own pages", async () => {

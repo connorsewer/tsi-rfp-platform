@@ -172,6 +172,10 @@ export function askTools(ctx: ToolContext): ToolSet {
     execute: async ({ file_id, from = 1 }) => {
       const file = ctx.db.select().from(package_items).where(eq(package_items.package_item_id, file_id)).get();
       if (!file) return failed("There's no file with that id.", "Read /rfps/<rfp_id>/package and use a file's id from it.");
+      // Only a file the RFP's Files and checks page lists for this person: the page's own rules say what Ask may read.
+      const listed = await readView(ctx.db, ctx.principal, `/rfps/${file.rfp_id}/package`, views, memo);
+      if (isActionRefusal(listed) || !(listed.data as { files?: Array<{ id: string }> }).files?.some((f) => f.id === file_id))
+        return failed("There's no file with that id.", "Read /rfps/<rfp_id>/package and use a file's id from it.");
       const rows = ctx.db
         .select({ id: document_chunks.chunk_id, ordinal: document_chunks.ordinal, kind: document_chunks.locator_type, at: document_chunks.locator_value, text: document_chunks.text })
         .from(document_chunks)
