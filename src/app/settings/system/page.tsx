@@ -40,6 +40,7 @@ import { TraceTable, traceSummary } from "@/components/ask/trace-table";
 import { askMode, askModeLine } from "@/lib/ask/flag";
 import { wordDeskLine, wordDeskOn } from "@/lib/write/word-out";
 import { askTrace } from "@/lib/ask/trace";
+import { runningVersion, versionLine } from "@/lib/settings/version";
 import { cspMode } from "@/lib/shell/csp";
 import { cspReportCounts } from "@/lib/shell/csp-report";
 
@@ -620,6 +621,8 @@ export default async function SystemSettingsPage() {
           </SettingsGroup>
         )}
 
+        {/* G-02b: the commit the site runs; the promote workflow's live-… release names it. */}
+        <p className="border-t border-border pt-3.5 text-meta text-muted-foreground">{versionLine(runningVersion())}</p>
       </div>
     </PageFrame>
   );

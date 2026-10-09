@@ -45,6 +45,7 @@ export const NEVER_CARRY: readonly RegExp[] = [
   /^\/rfps\/[^/]+\/submission\/matrix$/,
   /^\/settings\/system\/labels\/(csv|reads)$/,
   /^\/settings\/system\/activity\/export$/,
+  /^\/\.well-known\/security\.txt$/,
 ];
 
 export const neverCarries = (pathname: string): boolean => NEVER_CARRY.some((r) => r.test(pathname));
