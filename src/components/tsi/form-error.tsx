@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * DESIGN.md Color: an error is the one non-verdict use of `gov-contradicts`, and it always carries the icon and words,
- * never a bare red sentence. Forms pass `role="alert"` (the default); a failure already on the page when it loads
+ * never a bare red sentence. Forms keep the default alert role; a failure already on the page when it loads
  * (a job that stopped) passes `quiet` so a screen reader doesn't announce it on arrival.
  * `inline quiet` is also the form for a failed row in a table or log (Activity, the mailbox, CRM writes): the failure
  * is the row's state, shown in place, not a fresh alert.

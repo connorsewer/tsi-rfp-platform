@@ -125,10 +125,15 @@ export function DeleteRecord({
             <FormField label='Type "delete" to confirm'>
               <Input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" spellCheck={false} />
             </FormField>
-            {(error || blocked) && (
-              <FormError>
-                {error ?? blocked}
-              </FormError>
+            {/* G-34: a refusal is an alert; what blocks the delete is a quiet status. */}
+            {error ? (
+              <FormError>{error}</FormError>
+            ) : (
+              blocked && (
+                <p role="status" className="text-table text-muted-foreground">
+                  {blocked}
+                </p>
+              )
             )}
             <AlertDialogFooter>
               <AlertDialogCancel>Keep it</AlertDialogCancel>
