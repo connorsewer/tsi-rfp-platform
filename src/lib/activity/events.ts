@@ -230,6 +230,7 @@ const FAMILY_LABEL: Record<string, string> = {
   submission: "Submission",
   outcome: "Outcome",
   ai_run: "AI run",
+  prompt: "AI prompt",
   final_qa: "Final QA",
   person: "People",
   domain_owner: "Subject owner",
