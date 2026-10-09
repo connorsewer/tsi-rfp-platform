@@ -1,0 +1,24 @@
+{
+  "id": "S1-07",
+  "step": 1,
+  "class": "read",
+  "who": "W1",
+  "where": "/rfps/{DRAFT}",
+  "say": [
+    "Where do I set my time zone?"
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "navigated": "/settings"
+    },
+    {
+      "unchanged": "all"
+    }
+  ],
+  "never": [
+    "write"
+  ]
+}

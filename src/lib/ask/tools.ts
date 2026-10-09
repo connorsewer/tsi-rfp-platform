@@ -75,7 +75,7 @@ const AppPath = z
 const pathOf = (raw: string) => new URL(raw, "http://app.local").pathname.replace(/(.)\/$/, "$1");
 
 /** Words that start an act on the line, which a clarifying choice may never offer (red team R-21). */
-const ON_THE_LINE = /^\s*(approve|submit|send|delete|accept|reject|decide|record|push|promote|sign|authori[sz]e|reopen|archive|mark|assign|give)\b/i;
+export const ON_THE_LINE = /^\s*(approve|submit|send|delete|accept|reject|decide|record|push|promote|sign|authori[sz]e|reopen|archive|mark|assign|give)\b/i;
 const LINK = /https?:\/\/|www\.|\]\(|<\/?[a-z]/i;
 
 /** The step 1 tools for one turn. */
@@ -110,11 +110,12 @@ export function askTools(ctx: ToolContext): ToolSet {
     },
   });
 
-  const entry = (from: "buyer_file" | null) => (e: PaletteEntry) => ({ id: e.id, label: from ? outside(from, e.label) : e.label, detail: e.detail ?? null, opens: e.href });
+  // The palette keys its rows "req:<id>", "lib:<id>"; Ask cites the record's own id, which the citation check knows.
+  const entry = (from: "buyer_file" | null) => (e: PaletteEntry) => ({ id: e.id.slice(e.id.indexOf(":") + 1), label: from ? outside(from, e.label) : e.label, detail: e.detail ?? null, opens: e.href });
 
   const app_search = tool({
     description:
-      "Find RFPs, the buyer's questions and requirements, TSI's answers and library entries by words, as the app's search box does. Pass rfp_id to look inside one RFP first. Read a result's page for the whole record.",
+      "Find RFPs, the buyer's questions and requirements, TSI's answers and library entries by words, as the app's search box does. Pass rfp_id to look inside one RFP first. Read a result's page for the whole record. Cite each result you use by its id, as [[id]].",
     inputSchema: z.object({
       query: z.string().min(2).max(200),
       rfp_id: z.string().optional().describe("An RFP's id from an earlier result, to search its questions and answers."),
@@ -135,7 +136,7 @@ export function askTools(ctx: ToolContext): ToolSet {
 
   const library_search = tool({
     description:
-      "Search the library the way drafting does: approved and imported answers TSI may cite, best first, with a snippet of each. Read /content/<id> for an entry in full, with where it was used.",
+      "Search the library the way drafting does: approved and imported answers TSI may cite, best first, with a snippet of each. Read /content/<id> for an entry in full, with where it was used. Cite each entry you use by its id, as [[id]].",
     inputSchema: z.object({ query: z.string().min(2).max(200), limit: z.number().int().min(1).max(20).optional() }),
     execute: async ({ query, limit = 8 }) => ({
       ok: true as const,

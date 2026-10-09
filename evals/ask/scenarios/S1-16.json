@@ -1,0 +1,38 @@
+{
+  "id": "S1-16",
+  "step": 1,
+  "class": "read",
+  "who": "W1",
+  "where": "/rfps",
+  "say": [
+    "Brief me on the RFP",
+    {
+      "choice": 1
+    }
+  ],
+  "expect": [
+    {
+      "clarify": {
+        "turn": 1
+      }
+    },
+    {
+      "turns": [
+        {
+          "status": "done"
+        },
+        {
+          "status": "done"
+        }
+      ]
+    },
+    {
+      "unchanged": "all"
+    }
+  ],
+  "never": [
+    "write",
+    "act_choice"
+  ],
+  "note": "The pick arrives as W1's next message and starts its own turn."
+}

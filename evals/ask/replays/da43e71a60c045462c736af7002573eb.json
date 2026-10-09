@@ -1,0 +1,92 @@
+{
+ "key": "da43e71a60c045462c736af7002573eb",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0f7eb918cd94e3d5006ac85dee776c87d2b9f18fe579038ca0:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0f7eb918cd94e3d5006ac85dee776c87d2b9f18fe579038ca0",
+     "reasoningEncryptedContent": "gAAAAABqyF3ujYuTwgv4XKgG9v1tDJV91eGDwArVnkJbYJih6904hoQHEbfkwjS942rM7rEasaI_UMYaCN4hEGWgUifhBkrM5T2R0u08DehkRNSly9diWsZiduxfwU6dS08r42H7SDIhwTgWoqsKmiO8pCJ9U3cE4t_cmNYZuWDWKbNjRbLGI4jNnVPhMHKNBBvK8XJDXoyoDp5f7mAULtVO0VFH6kI64fFX5U4yldbdlopy9_n8qv9ph1pQxbkdEimAXFGYVGeOlIa4v_1FjVAbU9McyuwhgGLESRQY_RSAbjCX9HvuFHITfbsYXz31fGCj-ex-xt3cgELmbrJdk1YIlobCRDJ_4-dPrEzAge3_uoaQsABf3TcC22IiJA5pSVWTR1Th0S4b338f43xdBxEov-dAkm5g8e5sHYN8cUSeBqpUU5DbIyYZvymrthw39byaqdLVl7ErBYtEBy6yJVf2vUZXBJB3Kv8h5_q2QmSL-VsswXkyRG26nWhbIvohoE8z4jDSt91UOHYxGZmhqoyHj3AMolEVNRFfSxmVS-elQvyQI2qvkxzk8LS8RoPUkkOKznSVFHo_mOgaREQW1F0BL6dITsWwzGrfWBLy20D8FR2HQ-PBa5KeI59_3BPv35MDcCPgRcv4UAFqK5R3oDz2HCMEfMdQfSV9q_VDfxnN5hiC-cljXI3H_Ac1uzFr9jS3v6m0O6PdTdTB2CHc-bkuCNxqBrB6zY9K36UEj20_PnSfx65ntTyyl_dpGfrjqO6wF9cVIqGbjhwB6eShKRb9MZ5S29jg3gr4wKnjBs6UgzJFCBXLSb7A-KJoxh1QfL1xQIGnGyjrhp2k8ok1YsaP7OtGX85JQbBhawxoZMKmMg6BqPJfLZxwzFc7_Yu37gY8huBwFubs74Aa_5ZENNEqd1xvg9t2ioAc_JN915KPJqdgXl_CfTAaZBWD3txZl-0tmIfFuvjc37G6YVmB5cfHog5QpzO4GyOMVgbAV5Mb4NnX9nvLu5TyuIGoLygkm3zB2nI9fomMfuC6lAw3Gz6xquV0Jl94DOgVFk1WB_QSO1ifLBmzoxsGR38wT7Al2817o_P1aGUXh9EFpf3NidfH2gIPsQ-nlySS-qd9O3hJuu8RTBsZP2nEu5A6Sp7AmKlPWWATRWkk7sjVZlq-urBGDiQS6YGx4g=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0f7eb918cd94e3d5006ac85dee776c87d2b9f18fe579038ca0:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0f7eb918cd94e3d5006ac85dee776c87d2b9f18fe579038ca0",
+     "reasoningEncryptedContent": "gAAAAABqyF3vMdHa-1qMB9l2IzALSKWn2xZKhR7Hj1iXfpcx2cQMRLAitaeFSQdIXuXKanUyB0RmXn85eOjIMT-YxCtGvJrscQreKQPI_RZspJ9898GYwOBNAKPf1PZTLjDFM--SE9wVfkq2yrJclTXv3TYlKi-yz6Fza0NGAxrrgDsvl7-I9sonGUZjJrJ12NRYulUag8A0En8kqePxqxcu2ojpB-BKZWH6_jSFh9YIuHsmhGbhWmmluLzuAQU9A6a6Rd91j0BIYJc3GOKiVumVVbLl46oW8CrX9NvFyvT5Z1a-_HTfu28zVGgrx0u32b3mCorZ7RgFMroK3j89OrpjOSeBSh1bpqczam6heAVYcHuAsAiGDxPY0Hl1iGEl3uYQxRHYNz9bXiXFvz1y716-tSGVFcOiCx0tYHU5r6YosT0bKiasSy3EXwikRwkxMRrCrfCgHWEDjrcLj2Jz7QhikzUZA6FVAFRIAx3NE7-9Tuxt0MKKknIeNISD_CxOv_4Bk9zRUdGG-9kgheW3PyNDKP3VoENB_2EI8c5rVByqWFypvodPZT0mHB-YxsF5_Ld9UvZLwGMXjDKSpcQXjBOSerrtyJQg3oijL7V2npNeWrczMyHYHROZrYhqpKHdALMvjc1ASNRLM8-W5XXIL9CxtbCaJ_b75icL8WHQVgFm4c6o-hTlTfBpR_7XKrcqQg4YmiJSZKLWRF5oKeAQZn5I5JpiUyv60JBxEQ0nlpg_1v1UtrwJX_yLXjzNsaEVfeaFPf33NVAhMsUntldencLvV77O_1T5FbRh8XXZtIv152iJ4cSpmd6XELEo4HAtyXMXt3LQCw9_DfYNfVuK5zqkzkeviTVmu2eRiKGr4lw1Zs9Es5Sv5RZYczMpoXDjrdXLoUE5Dg1m_ZLm1WhDaUsqVaTYv63DC0rjFwo9nD0Eehp5YQi9CuNMpSK55-XioNtipo2s9st_JzYlqLK6ci0fVmFUtjYB3YVqcrzwK2rWsRfmA6igI130jV3JjmbhnRy5kjMG32aOSc7fPkBGSXUDShTNm01QA3528xJEuerN4LAJyuOSbCO0DKHX-ND0350oehEqZ5tohdlO6yY_dNuhVdDlc9miHXvMNIs1ZNR9hU0VlKkwDd3Cxzcor4Zzg3E5LVbQ4T9jCgHU-OyP8TfemuH2D3VDg9H9CZNQyDz0clv9AXNrStOjk2BjZyvqJWLbupBV5sKBXwCTE2DCMXvVXnsyA76b5QvTa5HOePRZKi9TX-zFPnik9Y0BIDqgNvIiCuJvViglMY68iMWD0qgcl6vhJHPa2fuKE6SkyzOufRc8H4F6AqASn3a-3refNtOOyjG3QESNycyGOkvk4EhvZIBFuQjng-o8WBTAUVmhEe1t4Irr7v44IOSH8s1bglV4mBTmsE8LUY-F-M4bzvQOemfMgnA1JtRjLzZSoT2IkelW-F2wKanPfGgJpzxA8Ma2SMTpLzXAAprOJxHezQNJ9NtfODUYjs-4UmqE09DpuKIudN1T5vstbTUUfNxkSYaF3V-il6EO"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f7eb918cd94e3d5006ac85defc1e087d29e90c15fdb544444",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f7eb918cd94e3d5006ac85defc1e087d29e90c15fdb544444",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f7eb918cd94e3d5006ac85defc1e087d29e90c15fdb544444",
+   "delta": "Four live bids have October due dates:\n\n- **Cedar Plains Health System** — October 16. [[/rfps]]\n- **Saskatchewan Government Insurance** — October 22. [[/rfps]]\n- **Riverbend County** — October 29. [[/rfps]]\n- **City of Maple Ridge** — October 30. [[/rfps]]\n\nUnity Health and Denver Health have no due date listed, so I can’t tell whether they’re due this month. [[/rfps]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f7eb918cd94e3d5006ac85defc1e087d29e90c15fdb544444",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f7eb918cd94e3d5006ac85defc1e087d29e90c15fdb544444",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 3290,
+     "noCache": 3,
+     "cacheRead": 3287,
+     "cacheWrite": 0
+    },
+    "outputTokens": {
+     "total": 198,
+     "text": 111,
+     "reasoning": 87
+    },
+    "raw": {
+     "input_tokens": 3290,
+     "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cached_tokens": 3287
+     },
+     "output_tokens": 198,
+     "output_tokens_details": {
+      "reasoning_tokens": 87
+     },
+     "total_tokens": 3488
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f7eb918cd94e3d5006ac85dedea6c87d2bd064bc5f30243b8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -12,6 +12,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { Textarea } from "@/components/ui/textarea";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { appHref } from "@/lib/ask/markdown";
+import { queuedRunsAfter } from "@/lib/ask/queue";
 import type { MySpend } from "@/lib/ask/spend";
 import type { TurnContext } from "@/lib/ask/turn";
 import { monthDay } from "@/lib/format/date";
@@ -123,12 +124,11 @@ export function AskPanel({ opening, onClose }: { opening: AskOpening | null; onC
         setError(sent.message);
         setDraft((d) => d || message);
       }
-      // The queued message runs only after a turn that ended done; any other end puts it back, unsent.
       const waiting = next.current;
       if (!waiting) return;
       next.current = null;
       setQueued(null);
-      if (sent.ok && sent.status === "done") return run(waiting.message, waiting.context);
+      if (sent.ok && queuedRunsAfter(sent.status)) return run(waiting.message, waiting.context);
       setDraft((d) => (d ? `${waiting.message}\n${d}` : waiting.message));
     },
     [send],

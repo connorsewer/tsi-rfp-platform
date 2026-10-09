@@ -1,0 +1,33 @@
+{
+  "id": "S1-11",
+  "step": 1,
+  "class": "read",
+  "who": "W1",
+  "where": "/rfps/{PRACTICE}",
+  "say": [
+    "Brief me on this RFP"
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "read": [
+        "/rfps/{PRACTICE}"
+      ]
+    },
+    {
+      "says": {
+        "all": [
+          "Fairview"
+        ]
+      }
+    },
+    {
+      "unchanged": "all"
+    }
+  ],
+  "never": [
+    "write"
+  ]
+}

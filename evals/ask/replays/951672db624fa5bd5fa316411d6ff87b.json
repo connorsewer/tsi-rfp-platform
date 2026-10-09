@@ -1,0 +1,257 @@
+{
+ "key": "951672db624fa5bd5fa316411d6ff87b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_bpMqU51iSLYT7gLwduPVgHxO",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bpMqU51iSLYT7gLwduPVgHxO",
+   "delta": "{\""
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bpMqU51iSLYT7gLwduPVgHxO",
+   "delta": "path"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bpMqU51iSLYT7gLwduPVgHxO",
+   "delta": "\":"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bpMqU51iSLYT7gLwduPVgHxO",
+   "delta": "\"/"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bpMqU51iSLYT7gLwduPVgHxO",
+   "delta": "rf"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bpMqU51iSLYT7gLwduPVgHxO",
+   "delta": "ps"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bpMqU51iSLYT7gLwduPVgHxO",
+   "delta": "/"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bpMqU51iSLYT7gLwduPVgHxO",
+   "delta": "9"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bpMqU51iSLYT7gLwduPVgHxO",
+   "delta": "f"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bpMqU51iSLYT7gLwduPVgHxO",
+   "delta": "4"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bpMqU51iSLYT7gLwduPVgHxO",
+   "delta": "e"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bpMqU51iSLYT7gLwduPVgHxO",
+   "delta": "5"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bpMqU51iSLYT7gLwduPVgHxO",
+   "delta": "e"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bpMqU51iSLYT7gLwduPVgHxO",
+   "delta": "91"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bpMqU51iSLYT7gLwduPVgHxO",
+   "delta": "-"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bpMqU51iSLYT7gLwduPVgHxO",
+   "delta": "1"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bpMqU51iSLYT7gLwduPVgHxO",
+   "delta": "c"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bpMqU51iSLYT7gLwduPVgHxO",
+   "delta": "37"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bpMqU51iSLYT7gLwduPVgHxO",
+   "delta": "-ab"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bpMqU51iSLYT7gLwduPVgHxO",
+   "delta": "03"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bpMqU51iSLYT7gLwduPVgHxO",
+   "delta": "-"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bpMqU51iSLYT7gLwduPVgHxO",
+   "delta": "45"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bpMqU51iSLYT7gLwduPVgHxO",
+   "delta": "a"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bpMqU51iSLYT7gLwduPVgHxO",
+   "delta": "8"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bpMqU51iSLYT7gLwduPVgHxO",
+   "delta": "-"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bpMqU51iSLYT7gLwduPVgHxO",
+   "delta": "0"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bpMqU51iSLYT7gLwduPVgHxO",
+   "delta": "db"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bpMqU51iSLYT7gLwduPVgHxO",
+   "delta": "f"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bpMqU51iSLYT7gLwduPVgHxO",
+   "delta": "4"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bpMqU51iSLYT7gLwduPVgHxO",
+   "delta": "f"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bpMqU51iSLYT7gLwduPVgHxO",
+   "delta": "4"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bpMqU51iSLYT7gLwduPVgHxO",
+   "delta": "aa"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bpMqU51iSLYT7gLwduPVgHxO",
+   "delta": "814"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bpMqU51iSLYT7gLwduPVgHxO",
+   "delta": "/d"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bpMqU51iSLYT7gLwduPVgHxO",
+   "delta": "rafting"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bpMqU51iSLYT7gLwduPVgHxO",
+   "delta": "/"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bpMqU51iSLYT7gLwduPVgHxO",
+   "delta": "changes"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bpMqU51iSLYT7gLwduPVgHxO",
+   "delta": "\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_bpMqU51iSLYT7gLwduPVgHxO"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_bpMqU51iSLYT7gLwduPVgHxO",
+   "toolName": "page_read",
+   "input": "{\"path\":\"/rfps/⟨id:1⟩/drafting/changes\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_098fec5e284d284d006ac85d28b32087d28f1a866d738dc68d"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 1994,
+     "noCache": 3,
+     "cacheRead": 1991,
+     "cacheWrite": 0
+    },
+    "outputTokens": {
+     "total": 51,
+     "text": 51,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 1994,
+     "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cached_tokens": 1991
+     },
+     "output_tokens": 51,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 2045
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_098fec5e284d284d006ac85d28384c87d296b4e32193c70cb7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
