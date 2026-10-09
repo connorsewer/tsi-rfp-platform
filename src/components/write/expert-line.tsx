@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import type { Contact, SubjectCover } from "@/lib/people/directory";
 import { FormError } from "@/components/tsi/form-error";
 import { useCanWrite } from "@/components/shell/who-can";
+import { DatePicker } from "@/components/tsi/date-picker";
 
 const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 
@@ -127,14 +128,7 @@ export function ExpertLine({
           }}
         >
           <label htmlFor="away-until">{owner.name} is away through</label>
-          <input
-            id="away-until"
-            type="date"
-            min={today}
-            value={until}
-            onChange={(e) => setUntil(e.target.value)}
-            className="h-7 rounded-sm border border-border-strong bg-surface px-1.5 text-meta focus-visible:focus-ring"
-          />
+          <DatePicker id="away-until" min={today} value={until} onChange={setUntil} className="h-7 w-40 px-1.5 text-meta" />
           <SubmitButton missing={until ? null : "Pick the last day they're away."} pending={pending} keys={null} primary={false} variant="outline" className="h-6 gap-1 px-2 text-meta" hintClassName="order-last">
             Save
           </SubmitButton>

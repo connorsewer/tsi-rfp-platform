@@ -23,6 +23,7 @@ import { TrustDecisionForm, trustMissing } from "./trust-decision-form";
 import { ReviewRequestFields, reviewMissing } from "@/components/write/review-link-form";
 import { useUndo } from "@/components/shell/undo";
 import { FormError } from "@/components/tsi/form-error";
+import { DatePicker } from "@/components/tsi/date-picker";
 
 export type BulkMode = "owner" | "topic" | "lob" | "date" | "review" | "decision";
 
@@ -36,7 +37,6 @@ const TITLES: Record<BulkMode, string> = {
 };
 
 const ACTOR = "Nikki Parker";
-const SELECT = "h-8 rounded-sm border border-input bg-surface px-2 text-table font-normal focus-visible:focus-ring";
 const entries = (n: number) => `${fmt(n)} ${n === 1 ? "entry" : "entries"}`;
 
 /** Owner, topics, line of business and date come with Undo on the toast and ⌘Z, a reversing record (D-049, D-100). */
@@ -401,7 +401,7 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
           <div className="flex flex-col gap-2">
             <label className={cn(FIELD_LABEL, "flex flex-col gap-1.5")}>
               Next review
-              <input type="date" value={date} disabled={clearDate} onChange={(e) => setDate(e.target.value)} className={cn(SELECT, "w-44 disabled:opacity-50")} />
+              <DatePicker value={date} disabled={clearDate} onChange={setDate} className="h-8" />
             </label>
             <label className="flex items-center gap-2 text-table">
               <input type="checkbox" checked={clearDate} onChange={(e) => setClearDate(e.target.checked)} className={CHECKBOX} />

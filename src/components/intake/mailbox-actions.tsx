@@ -9,9 +9,9 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { UPLOAD_LIMIT_BYTES, UPLOAD_LIMIT_MB, formatBytes } from "@/lib/ingest/upload-limits";
+import { FilePicker } from "@/components/tsi/file-picker";
 import { usd } from "@/lib/format/money";
 import { MAILBOX_CHANNELS, MAILBOX_CHANNEL_LABELS } from "@/lib/intake/mailbox/channels";
 import { classifyWaiting, type MailboxActionResult } from "@/app/intake/actions";
@@ -196,17 +196,16 @@ export function MailboxActions({
             >
               <div className="grid gap-1.5">
                 <Label htmlFor="emails">Email files</Label>
-                <Input
+                <FilePicker
                   id="emails"
                   name="emails"
-                  type="file"
                   accept=".eml,message/rfc822"
                   multiple
                   required
-                  aria-describedby="emails-help"
-                  aria-invalid={tooBig || undefined}
-                  onChange={(e) => setBytes(Array.from(e.currentTarget.files ?? []).reduce((n, f) => n + f.size, 0))}
-                  className="h-auto py-1.5 file:mr-3 file:rounded-sm file:border-0 file:bg-muted file:px-2 file:py-1 file:text-table file:font-medium"
+                  label="Choose email files"
+                  describedBy="emails-help"
+                  invalid={tooBig}
+                  onFiles={(list) => setBytes(list.reduce((n, f) => n + f.size, 0))}
                 />
                 {tooBig ? (
                   <FormError id="emails-help" className="text-meta">{`${formatBytes(bytes)} picked. Up to ${UPLOAD_LIMIT_MB} MB goes in one batch.`}</FormError>

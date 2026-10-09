@@ -87,7 +87,7 @@ export function SubmitButton({
 
 /**
  * Focus rule 6 (docs/ui/interaction.md): the first thing the form still needs. A radio group
- * with nothing picked, then an empty required or visible text field, then a select with no value.
+ * with nothing picked, then an empty required or visible text field, then a select or date picker with no value.
  */
 export function focusMissing(form: HTMLFormElement): boolean {
   const visible = (el: HTMLElement) => el.getClientRects().length > 0 && !el.closest("[hidden]");
@@ -98,10 +98,11 @@ export function focusMissing(form: HTMLFormElement): boolean {
     const radios = [...g.querySelectorAll<HTMLElement>("input[type=radio], [role=radio]")].filter(visible);
     if (radios.length && !radios.some((r) => (r as HTMLInputElement).checked || r.getAttribute("aria-checked") === "true")) return focus(radios[0]);
   }
-  const fields = [...form.querySelectorAll<HTMLElement>("textarea, input:not([type=hidden]):not([type=radio]):not([type=checkbox]), [contenteditable=true], [role=combobox]")].filter(visible);
+  const fields = [...form.querySelectorAll<HTMLElement>("textarea, input:not([type=hidden]):not([type=radio]):not([type=checkbox]), [contenteditable=true], [role=combobox], [data-date]")].filter(visible);
   const empty = fields.find((f) => {
     if (f.isContentEditable) return !f.textContent?.trim();
     if (f.getAttribute("role") === "combobox") return !!f.querySelector("[data-placeholder]");
+    if (f.dataset.date !== undefined) return !f.dataset.date;
     return !(f as HTMLInputElement).value.trim();
   });
   return empty ? focus(empty) : false;
