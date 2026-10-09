@@ -6,6 +6,7 @@ import { ownedDomains } from "./sme";
 import type { ReviewRequestRow } from "./review-links";
 import { plainText } from "@/lib/text/rich";
 import { labelFixer } from "@/lib/rfp/source-label";
+import { isUntouchedAi } from "@/lib/draft/authorship";
 
 /**
  * What one review link may show: its own target at its own version, the question it
@@ -23,7 +24,7 @@ export function reviewPacketFor(db: Db, request: ReviewRequestRow) {
       rfp: null,
       domains,
       requirement: null,
-      answer: item ? { title: item.title, text: item.content_text_or_reference, version: item.version as number | null, claims: [], flags: [] } : null,
+      answer: item ? { title: item.title, text: item.content_text_or_reference, version: item.version as number | null, claims: [], flags: [], untouched_ai: false } : null,
       sources: [] as Array<{ rank: number; content_item_id: string; title: string; trust_status: string; excerpt: string }>,
       characterLimit: null as number | null,
     };
@@ -42,7 +43,8 @@ export function reviewPacketFor(db: Db, request: ReviewRequestRow) {
     rfp: rfp && { rfp_name: rfp.rfp_name, issuer_name: rfp.issuer_name, submission_deadline: rfp.submission_deadline, submission_timezone: rfp.submission_timezone },
     domains,
     requirement: requirement && { label: labelFixer(db, requirement.rfp_id)(requirement.source_label), text: requirement.requirement_text },
-    answer: answer ? { title: null, text: answer.response_text, version: answer.version, claims: answer.claims, flags: answer.governance_flags } : null,
+    // G-28: the version under review is the latest and still the drafter's words.
+    answer: answer ? { title: null, text: answer.response_text, version: answer.version, claims: answer.claims, flags: answer.governance_flags, untouched_ai: isUntouchedAi(db, answer.response_item_id) } : null,
     sources: (frozen?.used ?? []).map((s) => ({ rank: s.rank, content_item_id: s.content_item_id, title: s.title, trust_status: s.trust_status, excerpt: plainText(s.body).slice(0, 2000) })),
     characterLimit: requirement?.character_limit ?? null,
   };

@@ -24,6 +24,7 @@ import { cleanAnswerIds } from "./clean-approve";
 import { contractTermFor } from "./contract-positions";
 import { lastTime, reusedFrom } from "./last-time";
 import { questionCover } from "./owners";
+import { isUntouchedAi } from "@/lib/draft/authorship";
 
 /** What the address asks Answers for: `?filter=`, `?requirement=`, `?q=`, `?version=`. */
 export interface AnswersQuery {
@@ -110,6 +111,8 @@ export async function answersPage(db: Db, rfp_id: string, viewer: { personId: st
   // Audit W-12: the notes about this question, as the Document's margin reads them.
   const notes = answerNotes(db, notesContext(db, rfp_id, labelOf), { requirement_id: r.requirement_id, item });
   const pendingChanges = pendingFor(db, rfp_id).length;
+  // G-28: the open version is the latest and its words are still the drafter's.
+  const aiUntouched = item ? isUntouchedAi(db, item.response_item_id) : false;
 
   return {
     empty: false as const,
@@ -152,5 +155,6 @@ export async function answersPage(db: Db, rfp_id: string, viewer: { personId: st
     summary,
     notes,
     pendingChanges,
+    aiUntouched,
   };
 }

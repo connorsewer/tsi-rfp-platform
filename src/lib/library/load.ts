@@ -3,13 +3,31 @@ import type { Db } from "@/lib/domain/db";
 import { content_items, workflow_events } from "@/lib/domain/schema";
 import { RETIRED_TRUST, cleanupFlags, neverUsed } from "./cleanup";
 import { EXPIRING_DAYS, type LibraryRow } from "./facets";
+import { libraryListFingerprint } from "./fingerprint";
 import { shelfOf } from "./shelves";
 
 /** Long enough for any real question; the few paragraph-long titles are cut to keep the list payload small. */
 const TITLE_MAX = 240;
 
-/** Every library item as a lean row (no bodies). 3,520 rows is well under a megabyte. */
+/** One list per database, kept while its fingerprint holds (G-30). A new fingerprint replaces it. */
+const listed = new WeakMap<Db, { fingerprint: string; rows: LibraryRow[] }>();
+
+/**
+ * Every library item as a lean row (no bodies). 3,520 rows is well under a megabyte, but building
+ * them reads every entry's metadata, about 50 ms at that size; so the list is built once per
+ * content fingerprint (`libraryListFingerprint`) and reused until something is written. Each
+ * caller gets its own array over shared rows; nothing changes a row in place.
+ */
 export function loadLibraryRows(db: Db): LibraryRow[] {
+  const fingerprint = libraryListFingerprint(db);
+  const hit = listed.get(db);
+  if (hit && hit.fingerprint === fingerprint) return [...hit.rows];
+  const rows = readLibraryRows(db);
+  listed.set(db, { fingerprint, rows });
+  return [...rows];
+}
+
+function readLibraryRows(db: Db): LibraryRow[] {
   return db
     .select({
       id: content_items.content_item_id,

@@ -3,7 +3,7 @@ import type { Principal } from "@/lib/actions/principal";
 import { openDb } from "@/lib/domain/db";
 import { definitions } from "@/lib/actions/registry";
 import { actWay } from "./acts";
-import { ACT_PAGE, ALWAYS_HUMAN, manual, whoDoesIt } from "./manual";
+import { ACT_PAGE, ALWAYS_HUMAN, manual, manualHash, manualVersion, versionOf, whoDoesIt } from "./manual";
 import { VIEWS } from "./views";
 
 // What Ask is told it can do: read only in step 1, and in step 2 the changes its act tools offer, only on the person's word.
@@ -76,5 +76,38 @@ describe("Ask's manual", () => {
     for (const d of listed) expect(routes.has(ACT_PAGE[d.name]), `${d.name} has no page in ACT_PAGE`).toBe(true);
     for (const a of ALWAYS_HUMAN) expect(routes.has(a.route), a.route).toBe(true);
     expect(whoDoesIt("writer")).not.toContain("its page");
+  });
+});
+
+describe("the manual's version (G-27a)", () => {
+  const db = openDb(":memory:");
+  const views = VIEWS.map((v) => ({ ...v }));
+
+  it("is the same whoever asks, whatever the day, and names no one", () => {
+    const v = manualVersion({ acts: false, blocks: true });
+    expect(v).toMatch(/^[0-9a-f]{12}$/);
+    expect(manualVersion({ acts: false, blocks: true })).toBe(v);
+    // A different reader and day change the words Ask is sent, never the version.
+    expect(manual(db, neil, { now: NOW })).not.toBe(manual(db, { ...neil, role: "viewer" }, { now: new Date("2026-12-01T12:00:00Z") }));
+    expect(manualHash(manual(db, neil, { now: NOW }))).not.toBe(v);
+  });
+
+  it("changes on a one-word edit to the manual", () => {
+    const before = manualVersion({ views });
+    const edited = views.map((v, i) => (i === 0 ? { ...v, title: `${v.title} page` } : v));
+    expect(manualVersion({ views: edited })).not.toBe(before);
+    expect(manualVersion({ views: views.map((v) => ({ ...v })) })).toBe(before);
+  });
+
+  it("changes when only one role's words do", () => {
+    const as = (role: Principal["role"]) => manual(db, { ...neil, role }, { now: NOW });
+    const viewer = as("viewer");
+    const edited = viewer.replace("A Word copy of an RFP is for the people", "A Word copy of an RFP is for those");
+    expect(edited).not.toBe(viewer);
+    expect(versionOf((role) => (role === "viewer" ? edited : as(role)))).not.toBe(versionOf(as));
+  });
+
+  it("reads Windows line endings as the same words", () => {
+    expect(manualHash("one\r\ntwo\rthree")).toBe(manualHash("one\ntwo\nthree"));
   });
 });

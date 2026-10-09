@@ -198,6 +198,10 @@ export const policy = {
     /** D-181. A running Ask turn pauses when it has cost this much and asks whether to go on. */
     turn_pause_usd: pending(0.5, "Connor Laughlin", "Connor's number in D-181 (8 Oct), replacing round 1's \"up to $0.10 runs on its own\"."),
   },
+  export: {
+    /** G-28. Under each approved answer whose words are still the drafter's (lib/draft/authorship.ts), in the Word export. */
+    ai_unedited_line: pending("AI drafted this answer from the sources cited. It was approved without changes to the words.", "Nikki Parker", "G-28. The sentence under each approved, AI-drafted answer the words of which no one changed, in the Word export."),
+  },
 } as const;
 
 export type Policy = typeof policy;
