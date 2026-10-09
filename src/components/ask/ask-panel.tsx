@@ -103,6 +103,8 @@ export function AskPanel({
   const [draft, setDraft] = useState("");
   const [attached, setAttached] = useState<Attached>({});
   const [editing, setEditing] = useState<ShownTurn | null>(null);
+  // The suggestion last picked from the empty state: until its words change, it isn't the person's draft to keep.
+  const [picked, setPicked] = useState<string | null>(null);
   const [queued, setQueued] = useState<Queued | null>(null);
   const next = useRef<Queued | null>(null);
   const queue = (q: Queued | null) => {
@@ -128,7 +130,7 @@ export function AskPanel({
 
   // The ask layer: Esc stops a running turn, else leaves full size, else closes an idle panel whose draft holds no words of the person's own (escape.ts).
   // Off, it passes on, and the page's own Esc still stands down while focus is here.
-  const esc = escapeDoes({ running, full, draft, untouched: [took?.prompt, editing?.question] });
+  const esc = escapeDoes({ running, full, draft, untouched: [took?.prompt, editing?.question, picked] });
   useKeys(
     [
       {
@@ -391,7 +393,15 @@ export function AskPanel({
         {ask.turns.length === 0 && ask.missing ? (
           <Missing message={ask.missing} />
         ) : ask.turns.length === 0 ? (
-          <Empty rfpName={rfpName} viewer={viewer} acts={ask.acts} onPick={setDraft} />
+          <Empty
+            rfpName={rfpName}
+            viewer={viewer}
+            acts={ask.acts}
+            onPick={(text) => {
+              setPicked(text);
+              setDraft(text);
+            }}
+          />
         ) : (
           ask.turns.map((t) =>
             replaced.has(t.turn_id) ? (
