@@ -48,6 +48,8 @@ jobs:
       # that day) and a GitHub release whose notes are the merges since the last one. The tag is
       # the version; Settings › System shows the commit the site runs, which the release names.
       - name: Tag the release and write its notes
+        # The site is already live on the new commit; a missing tag or release must not mark the promote failed.
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
