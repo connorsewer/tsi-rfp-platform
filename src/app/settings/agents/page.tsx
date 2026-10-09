@@ -13,7 +13,7 @@ import { agentAccessOn, keyState, listAgentKeys, mayRevoke } from "@/lib/agent/k
 import { openRequestViews } from "@/lib/agent/requests";
 import { agentSpendToday } from "@/lib/agent/spend";
 import { usd } from "@/lib/format/money";
-import { actorId, seesSuperAdminEdits } from "@/lib/shell/me";
+import { actorId, seesSuperAdminEdits, writer } from "@/lib/shell/me";
 import { AGENT_PATH } from "@/lib/shell/site-gate";
 import { CopyText, KeyRow, NewKeyForm } from "./key-forms";
 import { CopyBlock, RoutineList, WakeAddressForm, type RoutineRowView, type WakeAddressView } from "./routine-forms";
@@ -102,6 +102,8 @@ export default async function AgentsPage() {
   // D-113: a key is a credential, so only a super admin changes one.
   const canEdit = await seesSuperAdminEdits();
   const myId = await actorId();
+  // G-04: a viewer's key would act for someone who changes nothing, so they get no form.
+  const canMake = (await writer()).ok;
 
   return (
     <PageFrame width="pane">
@@ -192,9 +194,11 @@ export default async function AgentsPage() {
           )}
         </SettingsGroup>
 
-        <SettingsGroup id="new-key" title="New key" description="Each key acts for the person who makes it, within its lanes and daily cap, until it expires or that person can no longer sign in. Everything it changes is recorded under its name.">
-          <NewKeyForm canGrant={canEdit} />
-        </SettingsGroup>
+        {canMake && (
+          <SettingsGroup id="new-key" title="New key" description="Each key acts for the person who makes it, within its lanes and daily cap, until it expires or that person can no longer sign in. Everything it changes is recorded under its name.">
+            <NewKeyForm canGrant={canEdit} />
+          </SettingsGroup>
+        )}
 
         <SettingsGroup id="keys" title="Agent keys" description="Revoking works at once, even mid-task.">
           {keys.length === 0 ? (

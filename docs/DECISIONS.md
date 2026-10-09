@@ -1278,7 +1278,7 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Tasks** show a plan with its cost first. They hold their proposals for one review and stop at anything confirm-class.
 - **Memory** has three scopes. It is offered, never saved silently, and stays visible and editable, with an off switch. A conversation that has read anything nobody at TSI wrote never offers memory.
 - **Conversations** are private until shared with the RFP team, and are kept 90 days unless pinned or shared. A super admin can open a turn's trace (tools, cost, outcome) but not its words unless it was shared.
-- **Viewers** get AI reads (Ask, Search and ask) with $5 a week (D-182).
+- **Viewers** get read-only Ask with $5 a week (D-182).
 - **Spend inside a turn.** A running meter pauses the turn at $0.50 and asks to go on. This replaces round 1's "up to $0.10 runs on its own".
 - **Practice RFPs.** Ask works on practice RFPs, where new people learn the app. This is an exception to D-132 for Ask alone. Other agents and cross-RFP numbers still leave them out.
 
@@ -1287,11 +1287,11 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Spend owner.** Every `ai_runs` row records who it is charged to: a person, the system, or `agent.<name>`. Agent caps count by owner, not by an id prefix.
 - **Allowances.**
   - Each writer and super admin has $20 a week across every provider (`policy.spend.per_user_usd`).
-  - Each viewer has $5 a week, for AI reads: read-only Ask and Search and ask's suggested answer (G-03, 9 Oct).
+  - Each viewer has $5 a week, for read-only Ask.
   - The week counts from Monday 00:00 TSI time (D-158).
   - The allowance is checked before every model step, not once per turn or task.
 - **What counts as whose.**
-  - Work a person starts is charged to them: Ask turns, tasks, routines, Search and ask, Draft all, Apply on the drafting notes, and Make answers agree.
+  - Work a person starts is charged to them: Ask turns, tasks, routines, Draft all, Apply on the drafting notes, and Make answers agree.
   - Work the app runs on its own is system work, even when a person's upload set it off: extraction, the portal watch, intake, CRM sync and its own checks.
 - **The pool stays the hard stop.** The size is unchanged:
   - OpenAI: $20 times the working writer and super admin sign-ins;
@@ -1301,3 +1301,4 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Where it shows.** Settings › System shows each person's week. Ask's composer shows "$3.40 of your $20 this week".
 - **Values.** The new values go in `src/config/policy.ts` at Connor's numbers, for a super admin to approve on /policy (D-090): the viewer allowance ($5), the system share (25%) and the turn pause ($0.50).
 - **Takes effect** with Ask step 0 (`docs/work-orders/WO-ask.md`). Until then, D-178's pool applies.
+- **Amended 9 Oct (G-03).** Search and ask's suggested answer is an AI read too: it is charged to the person who asks, and a viewer's $5 a week covers it alongside read-only Ask.

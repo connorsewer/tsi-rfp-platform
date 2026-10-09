@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
+import type { Tx } from "@/lib/domain/tx";
 import { AGENT_LANE } from "@/lib/domain/enums";
 import { accounts, agent_keys, agent_requests, workflow_events } from "@/lib/domain/schema";
 import { MAX_KEY_CAP_USD, MAX_KEY_DAYS } from "./key-limits";
@@ -26,7 +27,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 const hashKey = (key: string) => createHash("sha256").update(key).digest("hex");
 
-function event(db: Db, row: AgentKeyRow, event_type: "agent_key.created" | "agent_key.revoked" | "agent_key.changed", actor_id: string, metadata: Record<string, unknown>) {
+function event(db: Db | Tx, row: AgentKeyRow, event_type: "agent_key.created" | "agent_key.revoked" | "agent_key.changed", actor_id: string, metadata: Record<string, unknown>) {
   recordEvent(db, { correlation_id: `agent-key-${row.key_id}`, event_type, actor_type: "user", actor_id, related_object_type: "agent_key", related_object_id: row.key_id, metadata });
 }
 
@@ -107,7 +108,7 @@ export function createAgentKey(db: Db, input: NewKeyInput, now = new Date()): Ne
   return { ok: true, key, row };
 }
 
-export function revokeAgentKey(db: Db, key_id: string, actor_id: string, now = new Date(), reason?: string): boolean {
+export function revokeAgentKey(db: Db | Tx, key_id: string, actor_id: string, now = new Date(), reason?: string): boolean {
   const row = db.select().from(agent_keys).where(eq(agent_keys.key_id, key_id)).get();
   if (!row || row.revoked_at) return false;
   const revoked = db.update(agent_keys).set({ revoked_at: now.toISOString(), revoked_by: actor_id }).where(eq(agent_keys.key_id, key_id)).returning().get();
@@ -123,7 +124,7 @@ export const mayRevoke = (row: Pick<AgentKeyRow, "on_behalf_of" | "created_by">,
  * G-04. Revokes every live key acting for a person, when they are turned off or made a viewer.
  * Each revoke is its own `agent_key.revoked` event with the reason. Returns how many it revoked.
  */
-export function revokeKeysFor(db: Db, on_behalf_of: string, actor_id: string, reason: string, now = new Date()): number {
+export function revokeKeysFor(db: Db | Tx, on_behalf_of: string, actor_id: string, reason: string, now = new Date()): number {
   const live = db.select().from(agent_keys).where(and(eq(agent_keys.on_behalf_of, on_behalf_of), isNull(agent_keys.revoked_at))).all();
   return live.filter((k) => revokeAgentKey(db, k.key_id, actor_id, now, reason)).length;
 }
