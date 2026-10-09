@@ -36,6 +36,12 @@ export const RATE_LIMITS = {
   /** Posts to review links from one address. A reviewer records one verdict per link. */
   reviewPosts: { max: 30, windowMs: 10 * 60_000 },
   /**
+   * Browser reports of what the page script policy blocked (G-32a), from one address. A page that
+   * trips a rule reports once per load, so 60 a minute covers a busy office; they never count
+   * against the posts real changes use, so a noisy page or a stranger's junk can't crowd them out.
+   */
+  cspReports: { max: 60, windowMs: 60_000 },
+  /**
    * Calls to /api/mcp with one live agent key, counted by the key's id (D-125). An agent working
    * through a queue makes a few calls a second at most, so 120 a minute (two a second, sustained)
    * never slows real work, while a leaked or looping key can't hammer the database and the checks.
@@ -255,6 +261,7 @@ export const counters = {
   failedSignIns: new WindowCounter(RATE_LIMITS.failedSignIns.max, RATE_LIMITS.failedSignIns.windowMs, undefined, "failed_sign_ins"),
   posts: new WindowCounter(RATE_LIMITS.posts.max, RATE_LIMITS.posts.windowMs, undefined, "posts"),
   reviewPosts: new WindowCounter(RATE_LIMITS.reviewPosts.max, RATE_LIMITS.reviewPosts.windowMs, undefined, "review_posts"),
+  cspReports: new WindowCounter(RATE_LIMITS.cspReports.max, RATE_LIMITS.cspReports.windowMs, undefined, "csp_posts"),
   agentCalls: new WindowCounter(RATE_LIMITS.agentCalls.max, RATE_LIMITS.agentCalls.windowMs, undefined, "agent_calls"),
 };
 
@@ -264,9 +271,16 @@ export function agentCallRefusal(keyId: string, now = Date.now()): Refusal | nul
   return { status: 429, message: "Too many calls with this key. Wait a minute, then try again.", retryAfter: counters.agentCalls.retryAfter(keyId, now) };
 }
 
-/** Post counts per address, open review links counted on their own tighter limit as well. */
-export function rateRefusal(method: string, address: string, isReview: boolean, now = Date.now()): Refusal | null {
+/**
+ * Post counts per address, open review links counted on their own tighter limit as well. Script
+ * policy reports count only on their own limit, never on the posts changes use.
+ */
+export function rateRefusal(method: string, address: string, isReview: boolean, now = Date.now(), isCspReport = false): Refusal | null {
   if (!WRITE_METHODS.has(method)) return null;
+  if (isCspReport) {
+    // A browser drops a refused report and tries again on a later page; no sentence reaches a person.
+    return counters.cspReports.hit(address, now) ? null : { status: 429, message: "Too many reports.", retryAfter: counters.cspReports.retryAfter(address, now) };
+  }
   if (isReview && !counters.reviewPosts.hit(address, now)) {
     return { status: 429, message: "Too many tries from this connection. Wait a few minutes, then try again.", retryAfter: counters.reviewPosts.retryAfter(address, now) };
   }

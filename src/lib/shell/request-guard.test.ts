@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
-import { RATE_LIMITS, REQUEST_LIMITS, WindowCounter, agentCallRefusal, clientAddress, counters, crossSiteRefusal, formRefusal, keepCountersIn, sizeRefusal } from "./request-guard";
+import { RATE_LIMITS, REQUEST_LIMITS, WindowCounter, agentCallRefusal, clientAddress, counters, crossSiteRefusal, formRefusal, keepCountersIn, rateRefusal, sizeRefusal } from "./request-guard";
 import { cleanLine } from "./clean-text";
 import { xmlSafe } from "@/lib/export/word";
 
@@ -143,6 +143,22 @@ describe("counters in the database (G-32b)", () => {
     for (let i = 0; i < 300; i++) c.hit(`10.0.${i}`, i < 200 ? 0 : 5000);
     const rows = db.$client.prepare("SELECT count(*) AS n FROM request_counters WHERE scope = 'test_scope'").get() as { n: number };
     expect(rows.n).toBeLessThanOrEqual(100);
+  });
+});
+
+describe("rateRefusal", () => {
+  it("counts script policy reports on their own limit, never on the posts changes use (G-32a)", () => {
+    const address = "203.0.113.77";
+    const now = 1_000_000;
+    counters.posts.reset(address);
+    counters.cspReports.reset(address);
+    for (let i = 0; i < RATE_LIMITS.cspReports.max; i++) expect(rateRefusal("POST", address, false, now, true)).toBeNull();
+    expect(rateRefusal("POST", address, false, now, true)).toMatchObject({ status: 429 });
+    // The first change after them is the address's first post of the window.
+    expect(rateRefusal("POST", address, false, now)).toBeNull();
+    expect(counters.posts.count(address, now).count).toBe(2);
+    counters.posts.reset(address);
+    counters.cspReports.reset(address);
   });
 });
 
