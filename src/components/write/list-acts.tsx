@@ -17,6 +17,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Spinner } from "@/components/ui/spinner";
+import { useCanWrite, WhoCan } from "@/components/shell/who-can";
 
 type Run = (rfp_id: string) => Promise<{ ok: boolean; message: string }>;
 
@@ -68,6 +69,16 @@ export function ListActs({
       after?.();
       router.refresh();
     });
+  const canWrite = useCanWrite();
+
+  // Design C1: a viewer reads where drafting stands; the acts are a writer's.
+  if (!canWrite)
+    return (
+      <div className="flex flex-col gap-1">
+        <WhoCan className="text-meta">Only writers draft, edit and approve answers.</WhoCan>
+        <p className="text-pretty text-meta text-tertiary">{status}</p>
+      </div>
+    );
 
   // Connor 2026-10-08 (Nikki's call): Draft all is a button again, not an override in More (AG-S4).
   // While a run goes the button is Stop; otherwise Draft all and Approve clean, whichever apply.

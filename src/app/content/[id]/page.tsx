@@ -49,6 +49,7 @@ import { addDocument, decideLibraryChange } from "../actions";
 import { DOC_TYPES, type DocType } from "@/lib/retrieve/import/document-classify";
 import { isRetired } from "@/lib/domain/trust-sets";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
+import { WhoCan } from "@/components/shell/who-can";
 
 export const dynamic = "force-dynamic";
 
@@ -102,7 +103,9 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
   const { detail, outcomes, shipped, decided, approved, retired, replacedBy, verdicts, waiting, verdict, cadence, open, alsoReview } = page;
   const { item, ledger, sources, usage, roster } = detail;
   const history = versionLines(db, item, roster);
-  const editable = isEditable(item);
+  // Design C1: a viewer reads the entry; editing, review and trust decisions are a writer's.
+  const canWrite = signed.role !== "viewer";
+  const editable = canWrite && isEditable(item);
   const suggestion = [open.topic ? `topic ${topicLabel(open.topic)}` : null, open.lob ? `line of business ${lobLabel(open.lob)}` : null].filter(Boolean).join(", ") || null;
   const typeOptions = (SETTABLE_TYPES as readonly string[]).includes(item.content_type) ? SETTABLE_TYPES.map((t) => ({ value: t, label: typeLabel(t) })) : null;
   // D-145: only a super admin is offered Delete.
@@ -147,6 +150,9 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
               copy={item.origin === "document_library" ? undefined : { trustStatus: item.trust_status, conditions: detail.conditions }}
               wordHref={`/content/${item.content_item_id}/word`}
               actions={
+                !canWrite ? (
+                  <WhoCan>Only writers edit, send for review or decide trust.</WhoCan>
+                ) : (
                 <>
                   <SendEntryForReview version={item.version} people={detail.people} create={createItemReviewLink.bind(null, item.content_item_id)} />
                   <TrustDecisionSheet
@@ -162,9 +168,10 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
                     suggested={verdict ? { ...verdict.suggestion, from: verdict.reviewer } : null}
                   />
                 </>
+                )
               }
             >
-              <ContentPanel item={item} replace={replaceFile(item)} />
+              <ContentPanel item={item} replace={canWrite ? replaceFile(item) : undefined} />
             </ContentEditor>
         }
         sections={[
@@ -220,7 +227,7 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
                 accept={acceptSuggestionsAction.bind(null, item.content_item_id)}
               />
             }
-            unfold={<NotDuplicate keep={keepSeparateEntry.bind(null, item.content_item_id)} />}
+            unfold={canWrite && <NotDuplicate keep={keepSeparateEntry.bind(null, item.content_item_id)} />}
             owner={<OwnerPicker ownerName={item.owner_id ? actorName(item.owner_id, roster) : null} people={detail.people} assign={assignOwner.bind(null, item.content_item_id)} suggestion={suggestOwner(db, item)} />}
           />
           {deletable && (

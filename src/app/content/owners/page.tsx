@@ -8,6 +8,8 @@ import { getDb } from "@/lib/domain/db";
 import { ownerSuggestions } from "@/lib/library/owner-suggest";
 import { acceptSuggestedOwners, suggestedEntriesFor } from "../actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
+import { seesWriterEdits } from "@/lib/shell/who-can";
+import { WhoCan } from "@/components/shell/who-can";
 
 export const metadata = { title: "Suggested owners · Library · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -18,6 +20,8 @@ export const dynamic = "force-dynamic";
  */
 export default async function SuggestedOwnersPage() {
   await showViewerTimes();
+  // Design C1: a viewer sees the suggestions; assigning owners is a writer's.
+  const canWrite = await seesWriterEdits();
   const s = ownerSuggestions(getDb());
   const uncovered = Object.entries(s.uncovered).sort((a, b) => b[1] - a[1]);
   return (
@@ -28,7 +32,7 @@ export default async function SuggestedOwnersPage() {
       />
       {s.groups.length ? (
         <>
-          <OwnerSuggestionList groups={s.groups} accept={acceptSuggestedOwners} load={suggestedEntriesFor} />
+          {canWrite ? <OwnerSuggestionList groups={s.groups} accept={acceptSuggestedOwners} load={suggestedEntriesFor} /> : <WhoCan>Only writers assign owners.</WhoCan>}
           <p className="text-meta text-tertiary">Each match comes from the entry&rsquo;s subject area or its first topic on the expert map, so check a group before you assign it. The owner rechecks each entry and gets its review links. Assigning goes on each entry&rsquo;s record under your name.</p>
         </>
       ) : (

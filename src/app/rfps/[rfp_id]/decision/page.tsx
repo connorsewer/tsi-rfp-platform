@@ -20,6 +20,7 @@ import { Meter } from "@/components/tsi/meter";
 import { PageFrame, SectionHeading } from "@/components/tsi/page-header";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { TextLink } from "@/components/tsi/text-link";
+import { WhoCan } from "@/components/shell/who-can";
 import { cn } from "@/lib/utils";
 import { policy } from "@/config/policy";
 import { getDb } from "@/lib/domain/db";
@@ -73,6 +74,8 @@ interface Summary {
 export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]/decision">) {
   await showViewerTimes();
   const signed = await me();
+  // Design C1: a viewer sees the record, not the acts; one line says who can.
+  const canWrite = signed.role !== "viewer";
   const { rfp_id } = await params;
   const db = getDb();
   const v = decisionView(db, rfp_id);
@@ -104,7 +107,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
   if (!pkg) {
     // A5-07: passing on a bid doesn't wait on a package. A no-pursue recorded without one shows here as the decision.
     const passed = decisions[0] ?? null;
-    const canPass = !passed && canPassWithoutPackage(rfp.lifecycle_state) && signed.role !== "viewer";
+    const canPass = !passed && canPassWithoutPackage(rfp.lifecycle_state) && canWrite;
     return (
       <PageFrame width="split">
         {passed ? (
@@ -123,7 +126,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
             variant="panel"
             title="No decision package yet"
             body="The package reads the extraction: gates, attractiveness, feasibility, risk and the tier. Generate it once extraction has run. Passing on the bid doesn't need one."
-            action={signed.role === "viewer" ? undefined : generate}
+            action={canWrite ? generate : <WhoCan>Only writers generate the package.</WhoCan>}
           />
         )}
         {canPass && (
@@ -277,16 +280,20 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
               A pursue waits on the Triage checks. Confirm them on <TextLink href={`/rfps/${rfp_id}/package`}>Triage › Files and checks</TextLink>; a no-pursue doesn&rsquo;t.
             </Quiet>
           )}
-          <DecisionForm
-            rfpId={rfp_id}
-            actorId={signed.actorId}
-            systemRecommendation={pkg.recommended_decision}
-            decisionPackageId={pkg.decision_package_id}
-            executives={v.roster.map((p) => ({ id: p.id, name: p.name, title: p.title }))}
-            evidence={evidence}
-            nextActions={NEXT_ACTION}
-            submit={submitBidDecision}
-          />
+          {canWrite ? (
+            <DecisionForm
+              rfpId={rfp_id}
+              actorId={signed.actorId}
+              systemRecommendation={pkg.recommended_decision}
+              decisionPackageId={pkg.decision_package_id}
+              executives={v.roster.map((p) => ({ id: p.id, name: p.name, title: p.title }))}
+              evidence={evidence}
+              nextActions={NEXT_ACTION}
+              submit={submitBidDecision}
+            />
+          ) : (
+            <WhoCan>Only writers record the pursue decision.</WhoCan>
+          )}
         </section>
       )}
       {!canDecide && !final && (
@@ -295,7 +302,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
         </Quiet>
       )}
 
-      {canAuthorize && (
+      {canAuthorize && canWrite && (
         <details className="group/pre border-t border-border pt-5">
           <summary className="w-fit cursor-pointer rounded-xs text-table font-medium outline-none select-none focus-visible:focus-ring">Or authorize work before the decision</summary>
           <div className="mt-3">
@@ -324,9 +331,13 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
               {planDrafted ? ". The plan is drafted for it." : planRunning ? ". The plan is being drafted for it." : ". The plan isn't drafted yet."}
             </span>
           </p>
-          <Link href={`/rfps/${rfp_id}/plan#confirm-h`} className={cn(buttonVariants({ variant: planDrafted ? "default" : "outline" }), "w-fit")}>
-            {planDrafted ? "Confirm tier and plan" : "Open Plan & assign"}
-          </Link>
+          {canWrite ? (
+            <Link href={`/rfps/${rfp_id}/plan#confirm-h`} className={cn(buttonVariants({ variant: planDrafted ? "default" : "outline" }), "w-fit")}>
+              {planDrafted ? "Confirm tier and plan" : "Open Plan & assign"}
+            </Link>
+          ) : (
+            <WhoCan>Only writers confirm the tier and plan.</WhoCan>
+          )}
         </section>
       )}
     </>
@@ -345,7 +356,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
 
   return (
     <PageFrame width="wide">
-      <DecideKeys hasForm={canDecide} />
+      <DecideKeys hasForm={canDecide && canWrite} />
       <SectionHeading
         title="Decision package"
         meta={
@@ -361,7 +372,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
             )}
           </>
         }
-        actions={generate}
+        actions={canWrite ? generate : undefined}
       />
 
       <StageColumns rail={rail} railLabel="Recommendation and decision">
@@ -473,7 +484,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
                   )}
                 </div>
               ))}
-              {!tierRec && tiers.length === 0 && canAssignTier && (
+              {!tierRec && tiers.length === 0 && canAssignTier && canWrite && (
                 <div>
                   <ActionButton
                     rfpId={rfp_id}

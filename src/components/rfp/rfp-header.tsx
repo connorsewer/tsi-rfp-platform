@@ -53,6 +53,7 @@ export function RfpHeader({
   duplicates,
   remove,
   canEdit = false,
+  canWrite = true,
   canTakeWord = false,
 }: {
   frame: RfpFrame;
@@ -60,6 +61,8 @@ export function RfpHeader({
   theRfp?: React.ReactNode;
   /** Audit A5-15: the pencil, Close and Reopen show only to someone whose save works (a super admin, D-111). */
   canEdit?: boolean;
+  /** Design C1: a viewer reads the owner; Assign and Change are a writer's. */
+  canWrite?: boolean;
   /** Oversight L1 on #390: Export's Word copies show only to someone the Word routes serve (`takesWord`). */
   canTakeWord?: boolean;
   /** Whether the header offers Close, Reopen (closed by hand) or neither (closed by an outcome). */
@@ -146,7 +149,7 @@ export function RfpHeader({
         {/* Audit RF-28: phones keep one fact line; Plan's Who's on it and "Waiting on you" carry the owner. */}
         <Fact term="Owner" className="@max-xl:hidden">
           <span className="text-foreground">{owner ?? "Unassigned"}</span>
-          <OwnerForm rfp_id={rfp.rfp_id} actor_id={actorId} owner_id={rfp.opportunity_owner_id} lead_id={rfp.rfp_lead_id} writer_id={rfp.proposal_writer_ids[0] ?? null} roster={roster} addPerson={canEdit ? addPersonFromPicker : undefined} compact />
+          {canWrite && <OwnerForm rfp_id={rfp.rfp_id} actor_id={actorId} owner_id={rfp.opportunity_owner_id} lead_id={rfp.rfp_lead_id} writer_id={rfp.proposal_writer_ids[0] ?? null} roster={roster} addPerson={canEdit ? addPersonFromPicker : undefined} compact />}
         </Fact>
         {/* Phones keep the two facts that ask something of you; the Decide tab carries the decision. */}
         <Fact term="Decision" className="@max-xl:hidden">

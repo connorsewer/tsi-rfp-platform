@@ -32,6 +32,7 @@ import { useEmailOn } from "@/components/shell/email-provider";
 import { firstName } from "@/lib/text/first-name";
 import { useZone } from "@/components/shell/zone";
 import { FormError } from "@/components/tsi/form-error";
+import { useCanWrite, WhoCan } from "@/components/shell/who-can";
 
 const FILTER_KEYS = SME_FILTERS.map((f) => f.key);
 
@@ -276,6 +277,8 @@ export function SmeQuestions({
   const [made, setMade] = useState<MadeLink | null>(null);
   const emailOn = useEmailOn();
   const [relinking, startRelink] = useTransition();
+  // Design C1: a viewer reads the questions and answers; approving, linking and recording are a writer's.
+  const canWrite = useCanWrite();
 
   const shown = rows.filter((r) => inFilter(r, p.status as SmeFilter, now));
   const open = shown.find((r) => r.id === p.q) ?? shown[0] ?? null;
@@ -295,8 +298,8 @@ export function SmeQuestions({
     open
       ? [
           { id: "sme.copy", label: "Copy subject and body", shortcut: "C", run: () => void copyQuestion(open) },
-          ...(open.status === "pending_dispatch_approval" ? [{ id: "sme.approve", label: "Approve and make link", shortcut: "A", run: approveNow }] : []),
-          ...(!open.answer && open.status !== "pending_dispatch_approval" ? [{ id: "sme.answer", label: "Record answer", shortcut: "R", run: answerNow }] : []),
+          ...(canWrite && open.status === "pending_dispatch_approval" ? [{ id: "sme.approve", label: "Approve and make link", shortcut: "A", run: approveNow }] : []),
+          ...(canWrite && !open.answer && open.status !== "pending_dispatch_approval" ? [{ id: "sme.answer", label: "Record answer", shortcut: "R", run: answerNow }] : []),
         ]
       : [],
   );
@@ -314,8 +317,8 @@ export function SmeQuestions({
         },
       },
       { keys: "c", label: "Copy subject and body", enabled: !!open, run: () => void (open && copyQuestion(open)) },
-      { keys: "a", label: "Approve and make link", enabled: open?.status === "pending_dispatch_approval", run: approveNow },
-      { keys: "r", label: "Record answer", enabled: !!open && !open.answer, run: answerNow },
+      { keys: "a", label: "Approve and make link", enabled: canWrite && open?.status === "pending_dispatch_approval", run: approveNow },
+      { keys: "r", label: "Record answer", enabled: canWrite && !!open && !open.answer, run: answerNow },
       { keys: "p", label: "Go to review packets", run: () => router.push(`/rfps/${rfpId}/review?view=packets`) },
     ],
     { group: "Expert questions" },
@@ -460,6 +463,7 @@ export function SmeQuestions({
                       {made?.id === open.id ? (
                         <LinkBox path={made.path} expiresAt={made.expires_at} who={open.person ? firstName(open.person.name) : "them"} emailedTo={made.emailed_to} />
                       ) : (
+                        canWrite &&
                         !open.answer &&
                         open.person && (
                           <div>
@@ -485,6 +489,8 @@ export function SmeQuestions({
                         )
                       )}
                     </>
+                  ) : open.status === "pending_dispatch_approval" && !canWrite ? (
+                    <WhoCan>Waiting for a writer to approve sending it.</WhoCan>
                   ) : open.status === "pending_dispatch_approval" ? (
                     <ApproveDispatch key={open.id} rfpId={rfpId} row={open} actorName={actor} approve={approve} focusRef={approveRef} onLink={setMade} />
                   ) : (
@@ -506,6 +512,8 @@ export function SmeQuestions({
                           <p className={cn("text-table text-pretty", open.answer.note.tone === "contradicts" ? "text-gov-contradicts" : "text-gov-unverified")}>{open.answer.note.text}</p>
                         )}
                       </>
+                    ) : !canWrite ? (
+                      <WhoCan>No answer yet. Only writers record one.</WhoCan>
                     ) : (
                       <RecordAnswer key={open.id} rfpId={rfpId} row={open} actorName={actor} record={record} focusRef={answerRef} />
                     )}

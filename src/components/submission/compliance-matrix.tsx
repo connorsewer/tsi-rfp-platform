@@ -5,6 +5,7 @@ import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { Button } from "@/components/ui/button";
+import { useCanWrite } from "@/components/shell/who-can";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import type { MatrixRow } from "@/lib/export/compliance-matrix";
@@ -42,6 +43,8 @@ export function ComplianceMatrix({
 }) {
   const [all, setAll] = useState(false);
   const router = useRouter();
+  // Design C1: a viewer reads the matrix; confirming where an instruction is met is a writer's.
+  const canWrite = useCanWrite();
   // While the suggestions are being found, read the page again now and then so they appear.
   useEffect(() => {
     if (!placements.running) return;
@@ -62,10 +65,10 @@ export function ComplianceMatrix({
           Download .xlsx
         </a>
       </summary>
-      {placements.open > 0 && <SuggestLine rfpId={rfpId} state={placements} suggest={suggest} />}
+      {canWrite && placements.open > 0 && <SuggestLine rfpId={rfpId} state={placements} suggest={suggest} />}
       <ul className="flex flex-col border-t border-border">
         {shown.map((r) => (
-          <MatrixLine key={r.id} rfpId={rfpId} row={r} confirm={confirm} placement={placements.suggested[r.id] ?? null} />
+          <MatrixLine key={r.id} rfpId={rfpId} row={r} confirm={canWrite ? confirm : null} placement={canWrite ? (placements.suggested[r.id] ?? null) : null} />
         ))}
         {shown.length === 0 && <li className="py-2 text-muted-foreground">Every row is met.</li>}
       </ul>
@@ -119,7 +122,7 @@ function SuggestLine({ rfpId, state, suggest }: { rfpId: string; state: Placemen
   );
 }
 
-function MatrixLine({ rfpId, row: r, confirm, placement }: { rfpId: string; row: MatrixRow; confirm: Confirm; placement: Placement | null }) {
+function MatrixLine({ rfpId, row: r, confirm, placement }: { rfpId: string; row: MatrixRow; confirm: Confirm | null; placement: Placement | null }) {
   const router = useRouter();
   const [how, setHow] = useState("");
   const [editing, setEditing] = useState(false);
@@ -134,7 +137,7 @@ function MatrixLine({ rfpId, row: r, confirm, placement }: { rfpId: string; row:
         <span className={cn("text-meta text-muted-foreground", r.state === "issue" && "text-gov-contradicts", r.state === "open" && "text-gov-unverified")}>
           {r.state === "met" ? `${r.where} · ${r.note}` : r.note}
           {r.limit ? ` · limit ${r.limit}` : ""}
-          {r.type === "Instruction" && r.state === "open" && !editing && (
+          {confirm && r.type === "Instruction" && r.state === "open" && !editing && (
             <Button size="xs" variant="ghost" className="ml-1" onClick={() => setEditing(true)}>
               Confirm
             </Button>
@@ -159,7 +162,7 @@ function MatrixLine({ rfpId, row: r, confirm, placement }: { rfpId: string; row:
             </Button>
           </span>
         )}
-        {editing && (
+        {editing && confirm && (
           <form
             className="mt-1 flex flex-wrap items-center gap-2"
             onSubmit={(e) => {

@@ -14,7 +14,6 @@ import { EmptyState } from "@/components/tsi/empty-state";
 import { SectionHeading } from "@/components/tsi/page-header";
 import { StatePill } from "@/components/tsi/state-pill";
 import { TextLink } from "@/components/tsi/text-link";
-import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getDb } from "@/lib/domain/db";
 import { plainMissing } from "@/lib/ingest/missing";
@@ -26,6 +25,7 @@ import { cn } from "@/lib/utils";
 import { addFiles, attest, checkAddendumAction, correctFile, handleMissingAction, inventory, reopenMissingAction } from "./actions";
 import { rereadAction } from "../requirements/actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
+import { WhoCan } from "@/components/shell/who-can";
 
 export const metadata = { title: "Files and checks · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -108,16 +108,11 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                 Not confirmed yet. Record what {defaults.portal ? "the portal held" : "the buyer sent"} when the files were pulled; a pursue decision waits on it.
               </p>
             )}
-            {items.length === 0 ? (
-              // A5-14: nothing to check until the files are in.
-              <div className="flex flex-col items-start gap-1.5">
-                <Button type="button" size="sm" disabled aria-describedby="attest-wait">
-                  Confirm Triage checks
-                </Button>
-                <p id="attest-wait" className="text-meta text-muted-foreground">
-                  Add the RFP&rsquo;s files first.
-                </p>
-              </div>
+            {!canEdit ? (
+              <WhoCan>Only writers confirm the Triage checks.</WhoCan>
+            ) : items.length === 0 ? (
+              // A5-14, design C1: nothing to check until the files are in; a line, never a disabled button.
+              <p className="text-table text-muted-foreground">Add the RFP&rsquo;s files first, then confirm the Triage checks here.</p>
             ) : (
               <div>
                 <AttestSheet

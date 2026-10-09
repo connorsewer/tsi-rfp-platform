@@ -53,6 +53,7 @@ import {
 } from "./actions";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
+import { WhoCan } from "@/components/shell/who-can";
 
 export const metadata = { title: "Plan & assign · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -228,16 +229,20 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                   </p>
                 )}
               </div>
-              <ConfirmTierPlanForm
-                rfpId={rfp_id}
-                actorName={signed.name}
-                recommendedTier={suggested!}
-                plannedTier={planned}
-                assignedTier={rfp.lifecycle_state === "tier_assigned" ? tier : null}
-                held={!!kickoff}
-                submit={submitTierAndPlan}
-                firstDrafts={<FirstDraftsNote db={db} rfpId={rfp_id} />}
-              />
+              {canEdit ? (
+                <ConfirmTierPlanForm
+                  rfpId={rfp_id}
+                  actorName={signed.name}
+                  recommendedTier={suggested!}
+                  plannedTier={planned}
+                  assignedTier={rfp.lifecycle_state === "tier_assigned" ? tier : null}
+                  held={!!kickoff}
+                  submit={submitTierAndPlan}
+                  firstDrafts={<FirstDraftsNote db={db} rfpId={rfp_id} />}
+                />
+              ) : (
+                <WhoCan>Only writers confirm the tier and plan.</WhoCan>
+              )}
             </>
           ) : (
             <p className="text-table text-muted-foreground">
@@ -285,8 +290,9 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
               : "Drafted for the suggested tier once the RFP is pursued"
         }
         actions={
-          // Audit RF-14 (P2): before a pursue decision there is nothing to back-plan, so the primary is the way to one.
-          !pursued && !milestones.length && !approved ? (
+          // Design C1: drafting the plan and the pursue decision are a writer's. Audit RF-14 (P2): before a
+          // pursue decision there is nothing to back-plan, so the primary is the way to one.
+          !canEdit ? undefined : !pursued && !milestones.length && !approved ? (
             <Link href={`/rfps/${rfp_id}/decision#pursue-h`} className={buttonVariants({ variant: "default" })}>
               Record pursue decision
             </Link>
