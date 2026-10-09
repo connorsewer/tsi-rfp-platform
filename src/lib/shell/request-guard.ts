@@ -5,11 +5,14 @@
  * checks. Real data sits far below every number here: the longest library answer is about 51,000
  * characters, the longest title about 2,200.
  *
- * The counters live in memory, so they reset when the site restarts. That is fine for one
- * Railway instance; several instances would need a shared store. Shared counters (S6) are moot
- * while the site runs as one instance on one SQLite volume: a second instance couldn't share the
- * database either, so the counters move to a shared store when the database does (D-125).
+ * G-32b. The counters live in the database's `request_counters` table once it is open, so a
+ * restart doesn't hand a password guesser or a flood a fresh window, and the proxy and the server
+ * actions count into the same rows. Before the database opens (tests, a site that never opens it)
+ * and if a write to it fails, a counter keeps its window in memory, as before. One instance on one
+ * SQLite volume shares the table; a second instance would share it only with the database (D-125).
  */
+
+import type Database from "better-sqlite3";
 
 export const REQUEST_LIMITS = {
   /** A post that carries no files (every server action called with plain arguments). */
@@ -40,40 +43,134 @@ export const RATE_LIMITS = {
   agentCalls: { max: 120, windowMs: 60_000 },
 } as const;
 
+/** One key's current window. */
+export interface Window {
+  count: number;
+  resetAt: number;
+}
+
+/** Where counters keep their windows when not in memory: the database, once it is open. */
+export interface CounterStore {
+  /** Counts one hit and returns the window it landed in. */
+  hit(scope: string, key: string, windowMs: number, now: number): Window;
+  /** The key's open window, if it has one. */
+  peek(scope: string, key: string, windowMs: number, now: number): Window | undefined;
+  reset(scope: string, key: string): void;
+  /** Drops the scope's passed windows. */
+  prune(scope: string, windowMs: number, now: number): void;
+}
+
+let store: CounterStore | null = null;
+let storeFailed = false;
+
+/** G-32b. Counters with a scope count into the database from here on. `getDb` calls this when it opens it. */
+export function keepCountersIn(sqlite: Database.Database | null): void {
+  store = sqlite ? sqliteStore(sqlite) : null;
+}
+
+/** The `request_counters` table. Each hit is one upsert that opens a new window once the last has passed. */
+export function sqliteStore(sqlite: Database.Database): CounterStore {
+  const hit = sqlite.prepare<{ scope: string; key: string; ms: number; now: number }, { count: number; window_start: number }>(
+    `INSERT INTO request_counters (scope, key, window_start, count) VALUES (@scope, @key, @now, 1)
+     ON CONFLICT (scope, key) DO UPDATE SET
+       count = CASE WHEN window_start + @ms <= @now THEN 1 ELSE count + 1 END,
+       window_start = CASE WHEN window_start + @ms <= @now THEN @now ELSE window_start END
+     RETURNING count, window_start`,
+  );
+  const peek = sqlite.prepare<[string, string], { count: number; window_start: number }>("SELECT count, window_start FROM request_counters WHERE scope = ? AND key = ?");
+  const reset = sqlite.prepare("DELETE FROM request_counters WHERE scope = ? AND key = ?");
+  const prune = sqlite.prepare("DELETE FROM request_counters WHERE scope = ? AND window_start <= ?");
+  return {
+    hit(scope, key, ms, now) {
+      const row = hit.get({ scope, key, ms, now })!;
+      return { count: row.count, resetAt: row.window_start + ms };
+    },
+    peek(scope, key, ms, now) {
+      const row = peek.get(scope, key);
+      return row && row.window_start + ms > now ? { count: row.count, resetAt: row.window_start + ms } : undefined;
+    },
+    reset(scope, key) {
+      reset.run(scope, key);
+    },
+    prune(scope, ms, now) {
+      prune.run(scope, now - ms);
+    },
+  };
+}
+
+/** Hits between sweeps of a scope's passed windows, so a spray of made-up addresses can't grow the table. */
+const PRUNE_EVERY = 256;
+
 /**
- * Fixed-window counter per key. Old windows are dropped as they are passed, and the map is
- * cleared outright if it ever grows past `maxKeys`, so a spray of fake addresses can't grow it.
+ * Fixed-window counter per key. With a scope, it counts into the database once `keepCountersIn` has
+ * run; without one, or until then, or if the database refuses a write, it counts in memory. Old
+ * windows are dropped as they are passed, and the memory map is cleared outright if it ever grows
+ * past `maxKeys`.
  */
 export class WindowCounter {
-  private hits = new Map<string, { count: number; resetAt: number }>();
+  private hits = new Map<string, Window>();
+  private sinceSweep = 0;
   constructor(
     private readonly max: number,
     private readonly windowMs: number,
     private readonly maxKeys = 10_000,
+    private readonly scope?: string,
   ) {}
 
   /** Counts one hit. False once the key is over its limit for this window. */
   hit(key: string, now = Date.now()): boolean {
+    return this.count(key, now).count <= this.max;
+  }
+
+  /** Counts one hit and returns the key's window. */
+  count(key: string, now = Date.now()): Window {
+    const db = this.db((s) => {
+      if (++this.sinceSweep >= PRUNE_EVERY) {
+        this.sinceSweep = 0;
+        s.prune(this.scope!, this.windowMs, now);
+      }
+      return s.hit(this.scope!, key, this.windowMs, now);
+    });
+    if (db) return db;
     const entry = this.current(key, now) ?? { count: 0, resetAt: now + this.windowMs };
     entry.count += 1;
     if (!this.hits.has(key) && this.hits.size >= this.maxKeys) this.hits.clear();
     this.hits.set(key, entry);
-    return entry.count <= this.max;
+    return entry;
   }
 
   /** Whether the key is over its limit, without counting. */
   blocked(key: string, now = Date.now()): boolean {
-    return (this.current(key, now)?.count ?? 0) >= this.max;
+    return (this.window(key, now)?.count ?? 0) >= this.max;
   }
 
   /** Seconds until the key's window ends. */
   retryAfter(key: string, now = Date.now()): number {
-    const entry = this.current(key, now);
+    const entry = this.window(key, now);
     return entry ? Math.max(1, Math.ceil((entry.resetAt - now) / 1000)) : 0;
   }
 
   reset(key: string): void {
     this.hits.delete(key);
+    this.db((s) => (s.reset(this.scope!, key), true));
+  }
+
+  private window(key: string, now: number): Window | undefined {
+    const db = this.db((s) => s.peek(this.scope!, key, this.windowMs, now) ?? null);
+    return db === null ? undefined : (db ?? this.current(key, now));
+  }
+
+  /** Runs against the database store when this counter has a scope and the store is set; undefined otherwise or on failure. */
+  private db<T>(run: (s: CounterStore) => T): T | undefined {
+    if (!this.scope || !store) return undefined;
+    try {
+      return run(store);
+    } catch (error) {
+      // A busy or full disk must not stop requests; the memory window stands in until it recovers.
+      if (!storeFailed) console.warn("request counters: falling back to memory:", error instanceof Error ? error.message : error);
+      storeFailed = true;
+      return undefined;
+    }
   }
 
   private current(key: string, now: number) {
@@ -117,13 +214,15 @@ export function sizeRefusal(method: string, pathname: string, headers: Headers, 
  * D-157. A write from another site's page. A browser sends the site password (and a lax cookie on
  * a top-level form post) with it, so a page elsewhere could post to a route here. Server actions
  * check this themselves; route handlers (Word downloads, Library snippets) get it here. Browsers
- * always name the origin of a cross-site write; a request without one is not from a browser page.
- * The agent endpoint takes a key in a header no other site can set, so it is left alone.
+ * always name the origin of a write, cross-site or not (G-32b), so a signed-in write that names
+ * none didn't come from a page here and is refused too; a write with no session or password is
+ * refused by the gate anyway. Exempt paths keep their own credential: the agent endpoint takes a
+ * key in a header no other site can set, a review link its token, and CSP reports carry nothing.
  */
-export function crossSiteRefusal(method: string, headers: Headers, agentPath: boolean): Refusal | null {
-  if (!WRITE_METHODS.has(method) || agentPath) return null;
+export function crossSiteRefusal(method: string, headers: Headers, exempt: boolean, signedIn = false): Refusal | null {
+  if (!WRITE_METHODS.has(method) || exempt) return null;
   const origin = headers.get("origin");
-  if (!origin) return null;
+  if (!origin) return signedIn ? { status: 403, message: "Not saved. That didn't come from a page on this site." } : null;
   const host = (headers.get("x-forwarded-host") ?? headers.get("host") ?? "").split(",")[0].trim().toLowerCase();
   let from: string;
   try {
@@ -152,10 +251,10 @@ const tooLarge = (what: string) => `Not saved. ${what} Split it up, or ask for t
 const mb = (bytes: number) => Math.round(bytes / (1024 * 1024));
 
 export const counters = {
-  failedSignIns: new WindowCounter(RATE_LIMITS.failedSignIns.max, RATE_LIMITS.failedSignIns.windowMs),
-  posts: new WindowCounter(RATE_LIMITS.posts.max, RATE_LIMITS.posts.windowMs),
-  reviewPosts: new WindowCounter(RATE_LIMITS.reviewPosts.max, RATE_LIMITS.reviewPosts.windowMs),
-  agentCalls: new WindowCounter(RATE_LIMITS.agentCalls.max, RATE_LIMITS.agentCalls.windowMs),
+  failedSignIns: new WindowCounter(RATE_LIMITS.failedSignIns.max, RATE_LIMITS.failedSignIns.windowMs, undefined, "failed_sign_ins"),
+  posts: new WindowCounter(RATE_LIMITS.posts.max, RATE_LIMITS.posts.windowMs, undefined, "posts"),
+  reviewPosts: new WindowCounter(RATE_LIMITS.reviewPosts.max, RATE_LIMITS.reviewPosts.windowMs, undefined, "review_posts"),
+  agentCalls: new WindowCounter(RATE_LIMITS.agentCalls.max, RATE_LIMITS.agentCalls.windowMs, undefined, "agent_calls"),
 };
 
 /** Counts one call with an accepted agent key. A refusal once the key is past its rate for the window. */
