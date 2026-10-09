@@ -15,6 +15,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { MANDATORY_LEVEL } from "@/lib/domain/enums";
+import { FormError } from "@/components/tsi/form-error";
 
 type Act = (rfp_id: string, formData: FormData) => Promise<{ ok: boolean; message: string }>;
 
@@ -132,9 +133,9 @@ export function RequirementDialog({ rfpId, save, requirementId, values, below }:
               </FormField>
             </div>
             {error && (
-              <p role="alert" className="text-table text-gov-contradicts">
+              <FormError>
                 {error}
-              </p>
+              </FormError>
             )}
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>
@@ -179,9 +180,9 @@ export function RemoveRequirement({ rfpId, requirementId, name, remove, onRemove
             <AlertDialogDescription>It leaves the question list, drafting and the exports. The record keeps it, and running extraction again won&rsquo;t add it back.</AlertDialogDescription>
           </AlertDialogHeader>
           {error && (
-            <p role="alert" className="text-table text-gov-contradicts">
+            <FormError>
               {error}
-            </p>
+            </FormError>
           )}
           <AlertDialogFooter>
             <AlertDialogCancel>Keep it</AlertDialogCancel>
@@ -237,9 +238,9 @@ export function JoinWithNext({ rfpId, requirementId, name, next, join }: { rfpId
           </AlertDialogHeader>
           <blockquote className="max-w-measure border-l-2 border-border pl-3 text-table text-pretty text-muted-foreground">{next.text}</blockquote>
           {error && (
-            <p role="alert" className="text-table text-gov-contradicts">
+            <FormError>
               {error}
-            </p>
+            </FormError>
           )}
           <AlertDialogFooter>
             <AlertDialogCancel>Keep them apart</AlertDialogCancel>
@@ -276,9 +277,9 @@ export function AddArtifact({ rfpId, add }: { rfpId: string; add: Act }) {
         </SubmitButton>
       </span>
       {error && (
-        <span role="alert" className="text-meta text-gov-contradicts">
+        <FormError inline className="text-meta">
           {error}
-        </span>
+        </FormError>
       )}
     </form>
   );

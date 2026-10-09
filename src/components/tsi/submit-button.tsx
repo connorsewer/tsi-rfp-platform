@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { FormError } from "@/components/tsi/form-error";
 
 /**
  * Audit IX-05, D-100. A form's act button is never disabled for missing input. Beside it, the
@@ -62,11 +63,16 @@ export function SubmitButton({
     return () => form.removeEventListener("submit", onSubmit);
   }, []);
 
-  const line = hint && missing && (
-    <span role={tried ? "alert" : undefined} className={cn("text-meta text-pretty", tried ? "text-gov-contradicts" : "text-muted-foreground", hintClassName)}>
-      {missing}
-    </span>
-  );
+  const line =
+    hint &&
+    missing &&
+    (tried ? (
+      <FormError inline className={cn("text-meta", hintClassName)}>
+        {missing}
+      </FormError>
+    ) : (
+      <span className={cn("text-meta text-pretty text-muted-foreground", hintClassName)}>{missing}</span>
+    ));
   return (
     <>
       {hintBefore && line}

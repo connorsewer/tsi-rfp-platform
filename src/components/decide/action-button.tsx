@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import type { DecideActionResult } from "@/app/rfps/[rfp_id]/decision/actions";
+import { FormError } from "@/components/tsi/form-error";
 
 /**
  * Starts one Decide job with no form fields (JobStatus shape). D-067: the job runs in the
@@ -49,9 +50,9 @@ export function ActionButton({
         </span>
       )}
       {error && !pending && (
-        <span role="alert" className="text-table text-pretty text-gov-contradicts">
+        <FormError inline>
           {failure ?? <>The {what} didn&rsquo;t generate</>}: {error}
-        </span>
+        </FormError>
       )}
       <Button
         type="button"

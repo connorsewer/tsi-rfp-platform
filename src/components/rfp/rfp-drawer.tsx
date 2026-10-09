@@ -13,6 +13,7 @@ import type { RfpBrief } from "@/lib/rfp/brief";
 import { SPRING } from "@/lib/shell/motion";
 import { cn } from "@/lib/utils";
 import { useZone } from "@/components/shell/zone";
+import { FormError } from "@/components/tsi/form-error";
 
 function Section({ title, href, more, children }: { title: string; href?: string; more?: string; children: React.ReactNode }) {
   return (
@@ -109,9 +110,13 @@ export function RfpDrawer({ rfpId, brief, read }: { rfpId: string; brief: RfpBri
           <Section title="Key facts" href={`${root}/extraction`} more={brief.fieldsOpen ? `All fields · ${brief.fieldsOpen} open` : "All fields"}>
             {/* A5-08: the read's status comes from the stage bar's line, so the two can't disagree. */}
             {read && (
-              <p role="status" className={cn("text-table", read.status === "failed" ? "text-gov-contradicts" : "text-activity")}>
-                {read.status === "failed" ? `${read.name} stopped: ${read.message}` : read.message.replace(/\.?$/, ".")}
-              </p>
+              read.status === "failed" ? (
+                <FormError role="status">{`${read.name} stopped: ${read.message}`}</FormError>
+              ) : (
+                <p role="status" className="text-table text-activity">
+                  {read.message.replace(/\.?$/, ".")}
+                </p>
+              )
             )}
             {brief.fields.length === 0 ? (
               !read && <p className="text-table text-muted-foreground">{brief.files.length ? "Not read yet." : "Not read yet. Add the RFP’s files first."}</p>

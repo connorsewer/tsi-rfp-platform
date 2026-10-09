@@ -8,6 +8,7 @@ import { formatDateTime } from "@/components/rfp/dates";
 import { useZone } from "@/components/shell/zone";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { Button } from "@/components/ui/button";
+import { FormError } from "@/components/tsi/form-error";
 
 type Linked = { ok: boolean; message: string; path?: string; expires_at?: string };
 type Said = { ok: boolean; message: string };
@@ -95,18 +96,16 @@ export function ShareSummary({ people, sequence, share }: { people: Array<{ id: 
         <ChoiceSelect id={ids.who} value={person} onValueChange={(v) => (setPerson(v), setMissing(false))} placeholder="Choose a person" options={people.map((p) => ({ value: p.id, label: p.department ? `${p.name}, ${p.department}` : p.name }))} />
       </div>
       {result && !result.ok && (
-        <p role="alert" className="text-table text-pretty text-gov-contradicts">
-          {result.message}
-        </p>
+        <FormError className="text-pretty">{result.message}</FormError>
       )}
       <div className="flex items-center gap-3">
         <Button type="submit" variant="outline" pending={pending}>
           Make link
         </Button>
         {missing && !person && (
-          <span role="alert" className="text-meta text-gov-contradicts">
+          <FormError inline className="text-meta">
             Choose a person first.
-          </span>
+          </FormError>
         )}
       </div>
     </form>

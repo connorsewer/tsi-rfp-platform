@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { choiceClass, HELP, LEGEND, RADIO } from "@/components/tsi/human-act";
 import type { CrmPick } from "@/lib/crm/adapter";
 import type { CrmCreateInput, CrmCreatePreview, Result } from "@/lib/crm/create";
+import { FormError } from "@/components/tsi/form-error";
 
 type Preview = (rfp_id: string) => Promise<Result<CrmCreatePreview>>;
 type Contacts = (account_id: string) => Promise<Result<CrmPick[]>>;
@@ -235,9 +236,9 @@ function CrmAddDialog({ rfpId, onClose, preview, contacts, create }: { rfpId: st
         )}
 
         {error && (
-          <p role="alert" className="text-table text-pretty text-gov-contradicts">
+          <FormError>
             {error}
-          </p>
+          </FormError>
         )}
 
         <DialogFooter className="items-center gap-2">

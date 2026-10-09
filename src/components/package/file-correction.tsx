@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { VERSION_STATUS } from "@/lib/domain/enums";
 import { DOCUMENT_TYPES } from "@/lib/ingest/document-types";
+import { FormError } from "@/components/tsi/form-error";
 
 export interface FileValues {
   package_item_id: string;
@@ -96,9 +97,9 @@ export function FileCorrection({ rfpId, file, save }: { rfpId: string; file: Fil
               <ChoiceSelect value={required} onValueChange={setRequired} options={REQUIRED_OPTIONS} />
             </FormField>
             {error && (
-              <p role="alert" className="text-table text-gov-contradicts">
+              <FormError>
                 {error}
-              </p>
+              </FormError>
             )}
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>

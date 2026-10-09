@@ -1,6 +1,5 @@
 "use client";
 
-import { CircleX } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
@@ -17,6 +16,7 @@ import type { ReplacePreview } from "@/lib/library/replace";
 import { cn } from "@/lib/utils";
 import { fmt } from "./labels";
 import { Recorder } from "@/components/shell/signed-in";
+import { FormError } from "@/components/tsi/form-error";
 
 const entries = (n: number) => `${fmt(n)} ${n === 1 ? "entry" : "entries"}`;
 
@@ -200,10 +200,9 @@ function Body({ ids, scope, onClose }: { ids: string[]; scope: string; onClose: 
           </>
         )}
         {error && (
-          <p role="alert" className="flex items-start gap-1.5 px-4 pt-3 text-table text-gov-contradicts">
-            <CircleX aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+          <FormError className="px-4 pt-3">
             {error}
-          </p>
+          </FormError>
         )}
       </div>
 

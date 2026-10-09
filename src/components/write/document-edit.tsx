@@ -10,6 +10,7 @@ import { useDiscardConfirm } from "@/components/tsi/discard-confirm";
 import { RichTextEditor } from "@/components/tsi/rich-text-editor";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { useUnsavedGuard } from "@/components/tsi/unsaved-guard";
+import { FormError } from "@/components/tsi/form-error";
 import { Button } from "@/components/ui/button";
 import { plainText } from "@/lib/text/rich";
 import { citationAtoms, stripMarkers } from "@/lib/write/citations";
@@ -104,9 +105,7 @@ export function DocumentEdit({
       <RichTextEditor ariaLabelledBy={id} autoFocus value={words} onChange={setWords} atoms={atoms} contentClassName="min-h-40" />
       <p className="text-meta text-tertiary tabular-nums">{count.toLocaleString()} characters. Citations move and delete as one piece.</p>
       {error && (
-        <p role="alert" className="text-table text-gov-contradicts">
-          {error}
-        </p>
+        <FormError>{error}</FormError>
       )}
       <div className="mt-1 flex flex-wrap items-center justify-end gap-2">
         <p className="min-w-0 flex-1 text-table text-muted-foreground">

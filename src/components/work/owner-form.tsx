@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { assignOwner } from "@/app/work/actions";
 import { Recorder } from "@/components/shell/signed-in";
+import { FormError } from "@/components/tsi/form-error";
 
 export interface OwnerFormProps {
   rfp_id: string;
@@ -179,7 +180,7 @@ export function OwnerForm({ rfp_id, actor_id, owner_id, lead_id, writer_id, rost
             <p className="text-meta text-muted-foreground">Saving adds them to People. Their title and email can go on there later.</p>
           )}
           {error && (
-            <p role="alert" className="text-table text-gov-contradicts">{error}</p>
+            <FormError>{error}</FormError>
           )}
           <DialogFooter className="items-center">
             <p className="mr-auto text-meta text-muted-foreground">Records as <Recorder fallback="Nikki Parker" /></p>

@@ -17,6 +17,7 @@ import type { AddendumLogRow, BuyerQa, BuyerQuestionRow } from "@/lib/rfp/buyer-
 import { questionsToSend } from "@/lib/rfp/buyer-questions-text";
 import type { BuyerSuggestion, SuggestionsState } from "@/lib/rfp/buyer-suggestions";
 import type { OpenAddendumAnswer } from "@/lib/rfp/addendum-answers";
+import { FormError } from "@/components/tsi/form-error";
 
 type Act = (rfp_id: string, fd: FormData) => Promise<ActResult>;
 
@@ -74,9 +75,9 @@ function Composer({ rfpId, ask, about }: { rfpId: string; ask: Act; about: Array
           Save question
         </SubmitButton>
         {error && (
-          <span role="alert" className="text-table text-gov-contradicts">
+          <FormError inline>
             {error}
-          </span>
+          </FormError>
         )}
       </div>
     </form>
@@ -101,7 +102,7 @@ function DraftRow({ rfpId, q, acts }: { rfpId: string; q: BuyerQuestionRow; acts
             <Button type="button" size="sm" variant="ghost" onClick={() => setEditing(false)}>
               Cancel
             </Button>
-            {error && <span role="alert" className="text-table text-gov-contradicts">{error}</span>}
+            {error && <FormError inline>{error}</FormError>}
           </div>
         </form>
       ) : (
@@ -117,7 +118,7 @@ function DraftRow({ rfpId, q, acts }: { rfpId: string; q: BuyerQuestionRow; acts
                 Drop
               </Button>
             </form>
-            {error && <span role="alert" className="text-gov-contradicts">{error}</span>}
+            {error && <FormError inline>{error}</FormError>}
           </div>
         </>
       )}
@@ -164,7 +165,7 @@ function SentRow({ rfpId, q, acts, sources, day }: { rfpId: string; q: BuyerQues
             <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(false)}>
               Cancel
             </Button>
-            {error && <span role="alert" className="text-table text-gov-contradicts">{error}</span>}
+            {error && <FormError inline>{error}</FormError>}
           </div>
         </form>
       ) : (
@@ -178,7 +179,7 @@ function SentRow({ rfpId, q, acts, sources, day }: { rfpId: string; q: BuyerQues
               Drop
             </Button>
           </form>
-          {error && <span role="alert" className="text-gov-contradicts">{error}</span>}
+          {error && <FormError inline>{error}</FormError>}
         </div>
       )}
     </li>
@@ -204,7 +205,7 @@ function SuggestionRow({ rfpId, s, acts }: { rfpId: string; s: BuyerSuggestion; 
             <Button type="button" size="sm" variant="ghost" onClick={() => setEditing(false)}>
               Cancel
             </Button>
-            {error && <span role="alert" className="text-table text-gov-contradicts">{error}</span>}
+            {error && <FormError inline>{error}</FormError>}
           </div>
         </form>
       ) : (
@@ -227,7 +228,7 @@ function SuggestionRow({ rfpId, s, acts }: { rfpId: string; s: BuyerSuggestion; 
                 Drop
               </Button>
             </form>
-            {error && <span role="alert" className="text-gov-contradicts">{error}</span>}
+            {error && <FormError inline>{error}</FormError>}
           </div>
         </>
       )}
@@ -294,7 +295,7 @@ function AddendumAnswerRow({ rfpId, a, acts }: { rfpId: string; a: OpenAddendumA
           <Button type="submit" size="xs" variant="ghost" formAction={(fd) => drop.run(fd, setError)} pending={drop.pending}>
             Drop
           </Button>
-          {error && <span role="alert" className="text-gov-contradicts">{error}</span>}
+          {error && <FormError inline>{error}</FormError>}
         </div>
       </form>
     </li>
@@ -319,7 +320,7 @@ function SuggestLine({ rfpId, state, suggest }: { rfpId: string; state: Suggesti
   if (!state.can_suggest) return null;
   return (
     <p className="flex flex-wrap items-baseline gap-x-2 text-meta text-muted-foreground">
-      {state.failed && <span className="text-gov-contradicts">{state.failed}</span>}
+      {state.failed && <FormError inline quiet>{state.failed}</FormError>}
       {!state.failed && state.last_at && !state.open.length && <span>Nothing more to ask from the last read.</span>}
       <button
         type="button"
@@ -444,9 +445,9 @@ export function BuyerQaView({
           }
         />
         {error && (
-          <p role="alert" className="text-table text-gov-contradicts">
+          <FormError>
             {error}
-          </p>
+          </FormError>
         )}
         {qa.drafts.length > 0 && (
           <ul className="flex flex-col divide-y divide-border border-y border-border">

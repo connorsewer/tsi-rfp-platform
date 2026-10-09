@@ -10,6 +10,7 @@ import { signInOn } from "@/lib/shell/actor";
 import { me, operatorWhoCan, seesOperatorEdits } from "@/lib/shell/me";
 import { operatorEmails } from "@/lib/shell/operator";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
+import { FormError } from "@/components/tsi/form-error";
 
 export const metadata = { title: "CRM · Settings · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -58,9 +59,15 @@ export default async function CrmSettingsPage() {
             <div className="grid max-w-2xl gap-3">
               <CrmSyncForm started={started} />
               {auto && (
-                <p className={auto.ok ? "text-meta text-pretty text-muted-foreground" : "text-meta text-pretty text-gov-contradicts"}>
-                  Last automatic sync {monthDayTime(auto.at)}: {auto.message}
-                </p>
+                auto.ok ? (
+                  <p className="text-meta text-pretty text-muted-foreground">
+                    Last automatic sync {monthDayTime(auto.at)}: {auto.message}
+                  </p>
+                ) : (
+                  <FormError quiet className="text-meta">
+                    Last automatic sync {monthDayTime(auto.at)}: {auto.message}
+                  </FormError>
+                )
               )}
             </div>
           </SettingsGroup>
