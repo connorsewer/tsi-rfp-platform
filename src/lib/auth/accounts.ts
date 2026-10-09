@@ -243,8 +243,9 @@ function signInRefused(db: Db, a: { actor_id: string; person_id: string; turned_
     correlation_id: `account-${crypto.randomUUID()}`,
     rfp_id: null,
     event_type: "account.sign_in_failed",
-    actor_type: "user",
-    actor_id: a?.actor_id ?? "unknown",
+    // An email nobody owns names no person: the refusal is the sign-in check's own record.
+    actor_type: a ? "user" : "system",
+    actor_id: a?.actor_id ?? "auth.signIn",
     event_at: now.toISOString(),
     related_object_type: a ? "person" : null,
     related_object_id: a?.person_id ?? null,

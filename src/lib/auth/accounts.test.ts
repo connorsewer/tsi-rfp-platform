@@ -165,7 +165,7 @@ describe("sign-ins on the record (G-05)", () => {
     signIn(db, { email: "my secret password typed in the wrong box", password: "x", address: "198.51.100.2" }, NOW);
     const [known, unknown] = of(db, "account.sign_in_failed");
     expect(known).toMatchObject({ actor_id: "nikki.parker", related_object_id: nikki.person_id, metadata: { address: "203.0.113.7", known_account: true } });
-    expect(unknown).toMatchObject({ actor_id: "unknown", related_object_id: null, metadata: { address: "198.51.100.2", known_account: false } });
+    expect(unknown).toMatchObject({ actor_type: "system", actor_id: "auth.signIn", related_object_id: null, metadata: { address: "198.51.100.2", known_account: false } });
     const stored = JSON.stringify(of(db, "account.sign_in_failed"));
     for (const typed of ["wrong but long", "secret password", "wrong box"]) expect(stored).not.toContain(typed);
   });

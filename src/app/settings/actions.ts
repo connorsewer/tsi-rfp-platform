@@ -32,6 +32,7 @@ export async function saveTiers(formData: FormData): Promise<ActionResult> {
   }
 
   await setTiers(next, db);
+  // Settings are written through writeSetting, which is async, so the event follows the save rather than sharing a transaction with it.
   recordTierChange(db, current, next, gate.me.actorId);
   revalidatePath("/settings", "layout");
   return { ok: true, message: "Models saved." };
