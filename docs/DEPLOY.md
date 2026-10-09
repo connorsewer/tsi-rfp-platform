@@ -57,6 +57,8 @@ The spend ceiling works the same as on the laptop: the gateway refuses OpenAI ca
    | `EMAIL` | `off` stops every email whatever Settings › System › Email says |
    | `SAM_API_KEY` | the portal watch's SAM.gov reads (D-143): a free public API key from a SAM.gov account (Account Details › Public API Key). A key from an account with a role in TSI's entity registration gets 1,000 calls a day; the watch uses a few. Without it the watch reads CanadaBuys and the NYC City Record only |
    | `PORTAL_WATCH` | `off` stops the morning portal watch; Read the portals now still works |
+   | `ERROR_TRACKER_DSN` | optional (G-14b): a Sentry or GlitchTip project's DSN. Each logged error, from the server or a signed-in page, goes there as well as to the log, at most 30 a minute (10 of them from pages). Use an `https://` DSN. Only the server reads it; it never reaches a browser. Without it errors are in the log only |
+   | `LOG_FORMAT` | `text` for readable log lines instead of one JSON object each; leave unset on the live site so Railway's log search can filter on fields |
 
 6. **Settings → Networking → Generate Domain.** That URL plus the password is what Nikki gets.
 
@@ -76,6 +78,12 @@ Both put TSI RFP content on Railway's servers.
   ```
 
   On boot the start script unpacks it over the hosted data and deletes the pack once it has loaded (the volume is only 500 MB, so keep your own copy). Uploading a new snapshot later replaces everything on the hosted copy, including anything Nikki changed there. The database it replaces is moved to `data/backups/hosted.sqlite.pre-restore-<time>` (with its `-wal` and `-shm` files) rather than deleted (D-050); to go back, move those three files back over `data/hosted.sqlite` and restart.
+
+## Errors and health (G-14)
+
+Every log line is one JSON object with `level`, `scope`, `message` and its fields, already scrubbed of keys, cookies and email addresses. In Railway's log view, `@level:error` finds the errors; the "Reference …" a person sees on an error page is the `ref` field. With `ERROR_TRACKER_DSN` set, the same errors also reach the tracker, grouped by where they happened.
+
+A super admin signed in can open `/api/health?deep=1` for the state behind the plain health check: the job queue, each background task's last run (a task that stops running also shows on Today), AI errors in the last hour, the last backup, free space on the volume, and whether OpenAI and TypeSafe answer. Anyone else gets the plain `ok`, which is what Railway's health check reads.
 
 ## Backups (D-165)
 
