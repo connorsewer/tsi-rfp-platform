@@ -235,31 +235,71 @@ export function interruptStale(db: Db, opts: { now?: Date; conversation_id?: str
 
 // ----------------------------------------------------------------- reading
 
-/** A conversation with its turns and their parts, in order, for its owner only. */
+type LoadedTurn = Turn & { parts: SavedPart[] };
+
+/** Each turn's saved parts, in order, read in one go. */
+function withParts(db: Db, turns: Turn[]): LoadedTurn[] {
+  if (!turns.length) return [];
+  const parts = db
+    .select()
+    .from(ask_parts)
+    .where(
+      inArray(
+        ask_parts.turn_id,
+        turns.map((t) => t.turn_id),
+      ),
+    )
+    .orderBy(asc(ask_parts.turn_id), asc(ask_parts.ordinal))
+    .all();
+  return turns.map((t) => ({ ...t, parts: parts.filter((p) => p.turn_id === t.turn_id) }));
+}
+
+/**
+ * A conversation with its turns and their parts, in order, for its owner only: every turn, or (H7)
+ * the last `limit` before the turn `before`, with `earlier` saying whether older ones remain to
+ * load by the first one's id. A `before` that isn't a turn of this conversation reads as none.
+ */
 export function loadConversation(
   db: Db,
   principal: Principal,
   conversation_id: string,
-  opts: { now?: Date } = {},
-): { conversation: Conversation; turns: Array<Turn & { parts: SavedPart[] }> } | null {
+  opts: { now?: Date; before?: string | null; limit?: number } = {},
+): { conversation: Conversation; turns: LoadedTurn[]; earlier: boolean } | null {
   const conversation = owned(db, principal, conversation_id);
   if (!conversation) return null;
   interruptStale(db, { now: opts.now, conversation_id });
-  const turns = db.select().from(ask_turns).where(eq(ask_turns.conversation_id, conversation_id)).orderBy(asc(ask_turns.ordinal)).all();
-  const parts = turns.length
+  const before = opts.before
     ? db
-        .select()
-        .from(ask_parts)
-        .where(
-          inArray(
-            ask_parts.turn_id,
-            turns.map((t) => t.turn_id),
-          ),
-        )
-        .orderBy(asc(ask_parts.turn_id), asc(ask_parts.ordinal))
-        .all()
-    : [];
-  return { conversation, turns: turns.map((t) => ({ ...t, parts: parts.filter((p) => p.turn_id === t.turn_id) })) };
+        .select({ ordinal: ask_turns.ordinal })
+        .from(ask_turns)
+        .where(and(eq(ask_turns.conversation_id, conversation_id), eq(ask_turns.turn_id, opts.before)))
+        .get()?.ordinal
+    : undefined;
+  if (opts.before && before === undefined) return { conversation, turns: [], earlier: false };
+  const where = and(eq(ask_turns.conversation_id, conversation_id), before === undefined ? undefined : lt(ask_turns.ordinal, before));
+  if (opts.limit === undefined) return { conversation, turns: withParts(db, db.select().from(ask_turns).where(where).orderBy(asc(ask_turns.ordinal)).all()), earlier: false };
+  // One more than asked says whether any are left.
+  const newest = db
+    .select()
+    .from(ask_turns)
+    .where(where)
+    .orderBy(desc(ask_turns.ordinal))
+    .limit(opts.limit + 1)
+    .all();
+  return { conversation, turns: withParts(db, newest.slice(0, opts.limit).reverse()), earlier: newest.length > opts.limit };
+}
+
+/**
+ * One turn and its parts, for its owner only: how the panel comes back to a turn by its id after
+ * a reload or a dropped stream (WO-ask step 1 item 1). A turn whose process went away reads as
+ * interrupted, as its conversation would.
+ */
+export function loadTurn(db: Db, principal: Principal, turn_id: string, opts: { now?: Date } = {}): LoadedTurn | null {
+  const row = db.select({ conversation_id: ask_turns.conversation_id }).from(ask_turns).where(eq(ask_turns.turn_id, turn_id)).get();
+  if (!row || !owned(db, principal, row.conversation_id)) return null;
+  interruptStale(db, { now: opts.now, conversation_id: row.conversation_id });
+  const turn = db.select().from(ask_turns).where(eq(ask_turns.turn_id, turn_id)).get();
+  return turn ? withParts(db, [turn])[0] : null;
 }
 
 /** This person's conversations, most recent first, for the panel's list. Nobody else's. */

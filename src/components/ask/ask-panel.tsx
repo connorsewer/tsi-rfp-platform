@@ -20,7 +20,7 @@ import { monthDay } from "@/lib/format/date";
 import { usd, usdFine, usdGrouped } from "@/lib/format/money";
 import { cn } from "@/lib/utils";
 import { keepAsk } from "./answer";
-import { heard } from "./announce";
+import { heard, unsaid } from "./announce";
 import type { AskOpening } from "./open-ask";
 import { TurnView, type TurnActions } from "./turn-view";
 import { useAsk, type ShownTurn } from "./use-ask";
@@ -161,24 +161,24 @@ export function AskPanel({
   }, [running]);
 
   // Review finding 3: one polite live region for the panel. Each turn seen running says its finished paragraphs once, then how it ended.
+  // What a turn has said is kept by its words, not a count: when the saved turn replaces the streamed one its
+  // paragraphs can split differently, and a count would say one again or skip one (oversight L2).
   const live = useRef<HTMLDivElement>(null);
-  const said = useRef(new Map<string, number>());
+  const said = useRef(new Map<string, Map<string, number>>());
   useEffect(() => {
     const region = live.current;
     if (!region) return;
     for (const t of ask.turns) {
-      if (t.status === "running" && !said.current.has(t.turn_id)) said.current.set(t.turn_id, 0);
+      if (t.status === "running" && !said.current.has(t.turn_id)) said.current.set(t.turn_id, new Map());
       const before = said.current.get(t.turn_id);
-      if (before === undefined) continue;
-      const lines = heard(t, ask.spend, zone);
-      for (const line of lines.slice(before)) {
+      if (!before) continue;
+      for (const line of unsaid(heard(t, ask.spend, zone), before)) {
         const p = document.createElement("p");
         p.textContent = line;
         region.append(p);
       }
       while (region.childElementCount > HEARD_KEPT) region.firstElementChild?.remove();
-      if (t.status === "running") said.current.set(t.turn_id, lines.length);
-      else said.current.delete(t.turn_id);
+      if (t.status !== "running") said.current.delete(t.turn_id);
     }
     // A turn no longer shown (the pending stand-in, another conversation) is let go.
     for (const id of said.current.keys()) if (!ask.turns.some((t) => t.turn_id === id)) said.current.delete(id);
@@ -193,10 +193,23 @@ export function AskPanel({
   // The conversation follows the answer down, until the person scrolls up to read.
   const stick = useRef(true);
   const scroller = useRef<HTMLDivElement>(null);
+  // Earlier turns go in above what the person is reading, which stays where it was on screen.
+  const below = useRef<number | null>(null);
   useLayoutEffect(() => {
     const el = scroller.current;
-    if (el && stick.current) el.scrollTop = el.scrollHeight;
+    if (el && below.current !== null) {
+      el.scrollTop = el.scrollHeight - below.current;
+      below.current = null;
+      // The last earlier turns loaded take "Show earlier" away with them: focus stays in the conversation.
+      if (!document.activeElement || document.activeElement === document.body) el.focus({ preventScroll: true });
+    } else if (el && stick.current) el.scrollTop = el.scrollHeight;
   }, [ask.turns]);
+  const { loadEarlier } = ask;
+  const showEarlier = useCallback(async () => {
+    const el = scroller.current;
+    if (el) below.current = el.scrollHeight - el.scrollTop;
+    await loadEarlier();
+  }, [loadEarlier]);
 
   const start = useCallback(
     async function run(message: string, context: TurnContext, replaces?: string | null): Promise<void> {
@@ -338,8 +351,14 @@ export function AskPanel({
           const el = e.currentTarget;
           stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
         }}
-        className={cn("flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto", full ? "py-8" : "py-4", column)}
+        tabIndex={-1}
+        className={cn("flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto outline-none", full ? "py-8" : "py-4", column)}
       >
+        {ask.earlier && (
+          <button type="button" onClick={() => void showEarlier()} className="self-center rounded-xs text-meta text-muted-foreground hover:text-foreground focus-visible:focus-ring">
+            Show earlier turns
+          </button>
+        )}
         {ask.turns.length === 0 ? (
           <Empty rfpName={rfpName} viewer={viewer} onPick={setDraft} />
         ) : (

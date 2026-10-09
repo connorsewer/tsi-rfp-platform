@@ -1,11 +1,27 @@
 import { describe, expect, it } from "vitest";
 import { keepAsk, sentences } from "./answer";
 import { settled } from "./turn-view";
-import { perFrame } from "./use-ask";
+import { mergeLatest, perFrame, withTurn } from "./use-ask";
 import { liveVerb, verb, type ToolPart } from "./work-line";
-import type { Part } from "./use-ask";
+import type { Part, ShownTurn } from "./use-ask";
 
 // WO-ask step 1: the pieces of the panel that decide what a person sees.
+
+const turn = (turn_id: string, extra: Partial<ShownTurn> = {}): ShownTurn => ({
+  turn_id,
+  status: "done",
+  note: null,
+  started_at: "2026-10-09T15:00:00.000Z",
+  finished_at: null,
+  spent_usd: 0,
+  replaces_turn_id: null,
+  question: `Question ${turn_id}`,
+  context: null,
+  parts: [],
+  live: false,
+  ...extra,
+});
+const ids = (turns: ShownTurn[]) => turns.map((t) => t.turn_id);
 
 const tool = (name: string, state: ToolPart["state"], input: Record<string, unknown> = {}, output?: Record<string, unknown>) =>
   ({ type: `tool-${name}`, toolCallId: `c-${name}`, state, input, output }) as unknown as Part;
@@ -64,5 +80,30 @@ describe("the panel", () => {
     expect(liveVerb([tool("file_read", "input-available", { file_id: "f1" })])).toBe("Reading a file in the package");
     expect(liveVerb([{ type: "step-start" }, { type: "text", text: "Two", state: "streaming" } as Part])).toBe("Writing the answer");
     expect(verb(tool("page_read", "output-available", { path: "/rfps/r1/plan" }, { ok: true, page: "Plan & assign" }) as unknown as ToolPart, true)).toBe("Read Plan & assign");
+  });
+
+  // H7: a long conversation loads its latest turns, and earlier ones when the person asks.
+  it("keeps the earlier turns a person loaded when the latest are read again, and the turn it is streaming as it streams", () => {
+    const shown = [turn("t1"), turn("t2"), turn("t3"), turn("t4", { status: "running", live: true, parts: [{ type: "text", text: "Two are" } as Part] })];
+    const saved = [turn("t3"), turn("t4", { status: "running" })];
+    const streaming = mergeLatest(shown, saved, "t4");
+    expect(ids(streaming.turns)).toEqual(["t1", "t2", "t3", "t4"]);
+    expect(streaming.kept).toBe(true);
+    expect(streaming.turns[3].live).toBe(true);
+
+    // Once the stream ends, the saved copy takes its place.
+    const after = mergeLatest(shown, [turn("t3"), turn("t4", { status: "done" })], null);
+    expect(after.turns[3]).toMatchObject({ turn_id: "t4", status: "done", live: false });
+
+    // A first read, or another conversation, keeps nothing from before.
+    expect(mergeLatest([], saved, null)).toEqual({ turns: saved, kept: false });
+    expect(mergeLatest([turn("x1")], saved, null).turns).toEqual(saved);
+    expect(mergeLatest(shown, [], null)).toEqual({ turns: [], kept: false });
+  });
+
+  it("puts a turn read back by its id in its place", () => {
+    const running = [turn("t1"), turn("t2", { status: "running" })];
+    expect(withTurn(running, turn("t2", { status: "done", spent_usd: 0.02 }))).toEqual([turn("t1"), turn("t2", { status: "done", spent_usd: 0.02 })]);
+    expect(ids(withTurn(running, turn("t3")))).toEqual(["t1", "t2", "t3"]);
   });
 });
