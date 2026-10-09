@@ -5,6 +5,8 @@
  */
 export function actorName(actorId: string | null | undefined, roster?: Map<string, string>): string {
   if (!actorId) return "Nobody";
+  // G-11b: an erased person's actor id.
+  if (actorId.startsWith("former.")) return "Former colleague";
   const hit = roster?.get(actorId);
   if (hit) return hit;
   if (/^[a-z]+\.[a-z]+$/.test(actorId) && !actorId.includes("_")) {
