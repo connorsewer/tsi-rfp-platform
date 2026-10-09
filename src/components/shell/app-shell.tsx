@@ -3,7 +3,7 @@
 import { Menu } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useQueryState } from "nuqs";
-import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Group, Panel, Separator } from "react-resizable-panels";
 import { AskPanel } from "@/components/ask/ask-panel";
 import { OPEN_ASK, type AskOpening } from "@/components/ask/open-ask";
@@ -16,8 +16,9 @@ import { Rail, type RailProps } from "./rail";
 import { clampEvidenceWidth, EVIDENCE_WIDTH, PREF_COOKIES, setPref, type Density } from "./prefs";
 import { CommandPalette } from "./command-palette";
 import { useKeys } from "./keymap";
+import { AskLaunchProvider } from "@/components/ask/ask-button";
 import { PaletteProvider, usePalette } from "./palette-context";
-import { ShellStateProvider, useShellState } from "./shell-state";
+import { ShellStateProvider, useShellReload, useShellState } from "./shell-state";
 import { ShortcutsDialog } from "./shortcuts-dialog";
 import { TourCard } from "./tour-card";
 import { DockProvider, evidenceKey, frontTab, RightDock, shownTab, type DockState, type DockTab, type DockTabId } from "./right-dock";
@@ -257,6 +258,19 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
 
   // Opened by a click (openAsk from a button or the palette), Ask's contents fade in from 8 px; by a key they are just there (DESIGN.md, motion).
   const fadeIn = useRef(false);
+  // The top bar's Ask button (Ask UI): what ⌘J does, by a click.
+  const clickAsk = useCallback(() => {
+    fadeIn.current = !askId;
+    toggleAsk();
+  }, [askId, toggleAsk]);
+  const launch = useMemo(() => (ask ? { open: askOpen, toggle: clickAsk } : null), [ask, askOpen, clickAsk]);
+  // Ask UI, Needs you: once Ask closes, the shell reads again whether anything in it still waits, for the button's dot.
+  const reloadShell = useShellReload();
+  const wasOpen = useRef(askOpen);
+  useEffect(() => {
+    if (wasOpen.current && !askOpen) reloadShell();
+    wasOpen.current = askOpen;
+  }, [askOpen, reloadShell]);
   useEffect(() => {
     if (!ask) return;
     // WO-ask step 1 item 7: openAsk() from anywhere on the page, such as Writer's selection toolbar, at the size it asks for.
@@ -333,7 +347,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
           >
             <Menu aria-hidden className="size-4" />
           </button>
-          {topBar}
+          <AskLaunchProvider value={launch}>{topBar}</AskLaunchProvider>
         </div>
         <SectionTabs />
         <Suspense>

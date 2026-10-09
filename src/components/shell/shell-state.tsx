@@ -1,10 +1,11 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import type { ShellState } from "@/lib/shell/state";
 
 const Ctx = createContext<ShellState | null>(null);
+const ReloadCtx = createContext<() => void>(() => {});
 
 const JOB_POLL_MS = 4000;
 
@@ -21,6 +22,7 @@ export function ShellStateProvider({ initial, children }: { initial: ShellState;
   const pathname = usePathname();
   const router = useRouter();
   const running = useRef({ path: initial.path, count: initial.jobs.length });
+  const reloaded = useRef(0);
 
   // A refresh after an act re-renders the layout with fresh values: take them.
   if (from !== initial) {
@@ -35,6 +37,10 @@ export function ShellStateProvider({ initial, children }: { initial: ShellState;
     if (state.path === was.path && state.jobs.length < was.count) router.refresh();
   }, [state.path, state.jobs.length, router]);
 
+  // Reads this page's state again now, as a client navigation would: after Ask closes, so its button's dot is current.
+  const [asked, setAsked] = useState(0);
+  const reload = useCallback(() => setAsked((n) => n + 1), []);
+
   useEffect(() => {
     let live = true;
     const load = async () => {
@@ -45,16 +51,28 @@ export function ShellStateProvider({ initial, children }: { initial: ShellState;
         // Offline or restarting: keep what we have.
       }
     };
-    if (pathname !== state.path) void load();
+    if (pathname !== state.path || asked > reloaded.current) {
+      reloaded.current = asked;
+      void load();
+    }
     if (!state.jobs.length) return () => void (live = false);
     const t = window.setInterval(load, JOB_POLL_MS);
     return () => {
       live = false;
       window.clearInterval(t);
     };
-  }, [pathname, state.path, state.jobs.length]);
+  }, [pathname, state.path, state.jobs.length, asked]);
 
-  return <Ctx.Provider value={state}>{children}</Ctx.Provider>;
+  return (
+    <ReloadCtx.Provider value={reload}>
+      <Ctx.Provider value={state}>{children}</Ctx.Provider>
+    </ReloadCtx.Provider>
+  );
+}
+
+/** Reads the shell's state again for this page. */
+export function useShellReload(): () => void {
+  return useContext(ReloadCtx);
 }
 
 export function useShellState(): ShellState {
