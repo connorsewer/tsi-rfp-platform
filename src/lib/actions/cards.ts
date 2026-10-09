@@ -132,6 +132,9 @@ function nameOf(db: Db, actor_id: string, otherwise: string): string {
 /** The card's maker, by name. */
 const makerOf = (db: Db, actor_id: string) => nameOf(db, actor_id, "the person who asked for it");
 
+/** Who decided a card, by name: the same word live and after a reload (design audit on B5). */
+const deciderOf = (db: Db, actor_id: string | null | undefined) => (actor_id ? nameOf(db, actor_id, "someone") : "someone");
+
 /** A sentence ends once: an act's own message usually does already. */
 const ended = (s: string) => (/[.!?]$/.test(s.trim()) ? s.trim() : `${s.trim()}.`);
 
@@ -264,11 +267,12 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
   if (body.decision === "rejected") {
     if (!decide("rejected")) return lost();
     record("rejected");
-    return { ok: true, message: DECIDED.dismissed(nameOf(db, principal.actor_id, "you")), refresh: refreshOf(def, input as z.output<z.ZodType>) };
+    return { ok: true, message: DECIDED.dismissed(deciderOf(db, principal.actor_id)), refresh: refreshOf(def, input as z.output<z.ZodType>) };
   }
 
   const checked = checkAction(def, principal, input, db);
-  if (!checked.ok) return checked;
+  // The card's own input no longer passing is how things stand, as the card already says (`staleOf`); an edit that doesn't pass is the form's.
+  if (!checked.ok) return checked.code === "invalid_input" ? refusal("card_bad_input") : checked;
   const now = await def.preview?.(checked.input, { db, principal });
   // A preview that can't be drawn now (the record is gone, or the act would change nothing) is a card that moved on.
   if (now && isActionRefusal(now)) return refuse("moved_on", now.message);
@@ -550,7 +554,7 @@ export async function cardViews(
     if (!sharedTurn.has(row.batch_id)) sharedTurn.set(row.batch_id, shared(db, row));
     return sharedTurn.get(row.batch_id)!;
   };
-  const name = (actor_id: string | null | undefined) => (actor_id ? nameOf(db, actor_id, "someone") : "someone");
+  const name = (actor_id: string | null | undefined) => deciderOf(db, actor_id);
   const records_as = nameOf(db, principal.actor_id, "you");
   const writes = principal.role === "writer" || principal.role === "super_admin";
 

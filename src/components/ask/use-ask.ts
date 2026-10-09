@@ -102,6 +102,9 @@ export type Sent = { ok: true; status: TurnStatus } | { ok: false; message: stri
 /** How a press on a card went, in the app's words, with the refusal's code when it refused, so the card can tell a form error from a card that can't be pressed now (audit B5). */
 export type Pressed = { ok: boolean; message: string; code?: string };
 
+/** Audit B5: refusals a different press could pass (an input the act can't take, words TSI can't say), shown as a form error with the button kept. Any other refusal is how things stand. */
+export const FORM_CODES: ReadonlySet<string> = new Set(["invalid_input", "blocked_claim"]);
+
 /** How a decision on proposed words went, and what the accepted words touched in the library and the facts registry (Writer view W2). */
 export type Decided = { ok: boolean; message: string; touched?: TouchedEntry[]; facts?: TouchedFact[] };
 
@@ -448,8 +451,8 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
    * Presses a card, leaves it, or makes a fresh one in its place (WO-ask step 2, audit B5): through
    * the one press endpoint, which checks the card and the person again and draws its preview again
    * before anything runs. The conversation is read again after any press that went through, so the
-   * card shows its decided line as a reload would, or the fresh card in its place; and after one
-   * that found the card stale or decided elsewhere, so it shows as it is.
+   * card shows its decided line as a reload would, or the fresh card in its place; and after any
+   * refusal for how things stand (stale, decided elsewhere, not allowed), so it shows as it is.
    */
   const press = useCallback(
     async (card_id: string, decision: "accepted" | "rejected" | "fresh"): Promise<Pressed> => {
@@ -460,7 +463,8 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
         void load(idRef.current);
         return { ok: true, message: body.message ?? "Done." };
       }
-      if (body?.code === "stale_card" || body?.code === "moved_on") void load(idRef.current);
+      // A refusal for how things stand (anything but a form error) reads the card again, so its buttons match it.
+      if (body?.code && !FORM_CODES.has(body.code)) void load(idRef.current);
       return { ok: false, message: body?.message ?? "That didn't go through. Press again.", ...(body?.code ? { code: body.code } : {}) };
     },
     [load],

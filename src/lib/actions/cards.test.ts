@@ -470,11 +470,19 @@ describe("a card's states (audit B5)", () => {
     preview: (i: { task_id: string; title: string }) =>
       gone ? refuse("stale_card", "Nothing was changed: that task is gone. Add it again on Plan & assign.") : { says: `Rename "${task.title}" to "${i.title}"`, versions: { [`tasks:${i.task_id}`]: task.version } },
   });
-  const all: Record<string, ActionDef> = { ...defs, [final.name]: final as unknown as ActionDef, [going.name]: going as unknown as ActionDef };
+  /** The act whose rules tighten after the card: the card's own input stops passing its check. */
+  let tightened = false;
+  const strict = defineAction({
+    ...final,
+    name: "test_strict_act",
+    input: z.object({ rfp_id: z.string().min(1), task_id: z.string().min(1), title: z.string().refine(() => !tightened, { error: "Names are frozen." }) }),
+  });
+  const all: Record<string, ActionDef> = { ...defs, [final.name]: final as unknown as ActionDef, [going.name]: going as unknown as ActionDef, [strict.name]: strict as unknown as ActionDef };
   const look = (name: string) => all[name];
   const views = (db: ReturnType<typeof setup>["db"], who: Principal, turns: string[]) => cardViews(db, who, turns, look);
   beforeEach(() => {
     gone = false;
+    tightened = false;
   });
 
   /** A card on a turn of Joanna's conversation, and Joanna on that turn as her press puts her. */
@@ -515,6 +523,18 @@ describe("a card's states (audit B5)", () => {
     expect((await views(db, joanna, [turn_id]))[card_id]).toMatchObject({ stale: "Nothing was changed: that task is gone. Add it again on Plan & assign.", fresh: false, dismiss: true });
     expect(await press(db, joanna, { card_id, decision: "fresh" }, look)).toMatchObject({ ok: false, code: "moved_on", message: "Nothing was changed: that task is gone. Add it again on Plan & assign." });
     expect(card(card_id).decision).toBe("pending");
+  });
+
+  // Design audit on B5: the card's input is fixed, so a press, or a fresh card from it, would refuse the same way forever.
+  it("says a card whose own input no longer passes is how things stand: no act button, no fresh card, its page named", async () => {
+    const { db, turn_id, card_id, card } = await onTurn(strict as unknown as ActionDef);
+    tightened = true;
+    const said = "Nothing was changed: the act couldn't run as the card has it. Make the change on its page.";
+    expect((await views(db, joanna, [turn_id]))[card_id]).toMatchObject({ stale: said, fresh: false, dismiss: true });
+    expect(await press(db, joanna, { card_id, decision: "accepted" }, look)).toMatchObject({ ok: false, code: "stale_card", message: said });
+    expect(await press(db, joanna, { card_id, decision: "fresh" }, look)).toMatchObject({ ok: false, code: "stale_card", message: said });
+    expect(card(card_id).decision).toBe("pending");
+    expect(runs).toBe(0);
   });
 
   it("makes a fresh card on the same turn with no model call, and closes the old one as replaced, never as dismissed", async () => {

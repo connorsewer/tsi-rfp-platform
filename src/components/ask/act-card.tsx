@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import type { CardView } from "@/lib/actions/cards";
 import { cn } from "@/lib/utils";
 import { keepAsk } from "./answer";
-import type { Pressed } from "./use-ask";
+import { FORM_CODES, type Pressed } from "./use-ask";
 
 /**
  * WO-ask step 2, the do-card (D-181's press rule), with audit B5's anatomy (DESIGN, "A card is the
@@ -35,9 +35,6 @@ import type { Pressed } from "./use-ask";
  *
  * Until the turn that made it is saved, the card shows the sentence Ask was given and no buttons.
  */
-
-/** Refusals a different press could pass: a form error, with the button kept. Any other refusal is how things stand. */
-const FORM_CODES = new Set(["invalid_input", "blocked_claim"]);
 
 export function ActCard({
   says,
@@ -189,12 +186,12 @@ function LandsOn({ to }: { to: NonNullable<CardView["lands_on"]> }) {
   );
 }
 
-/** "Read Plan & assign and The RFP": the pages the turn read before it made the card, each a link by its title, never a path. */
+/** "It read Plan & assign and The RFP.": the pages the turn read before it made the card, each a link by its title, never a path. */
 function ReadLine({ read }: { read: ReadonlyArray<{ href: string; page: string }> }) {
   const [ask] = useQueryState("ask");
   return (
     <p className="text-meta text-pretty text-tertiary">
-      Read{" "}
+      It read{" "}
       {read.map((r, i) => (
         <span key={r.href}>
           {i > 0 && (i === read.length - 1 ? " and " : ", ")}
@@ -203,6 +200,7 @@ function ReadLine({ read }: { read: ReadonlyArray<{ href: string; page: string }
           </Link>
         </span>
       ))}
+      .
     </p>
   );
 }

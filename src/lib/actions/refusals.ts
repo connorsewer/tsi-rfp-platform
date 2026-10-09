@@ -97,7 +97,8 @@ export const REFUSALS = {
   card_moved_on_theirs: (a: { what: string; owner: string }) => ({ code: "moved_on", did: "Nothing was changed", why: `${a.what} changed after this card was made`, next: `${a.owner} can make a fresh card.` }),
   card_fresh_theirs: (a: { owner: string }) => ({ code: "not_allowed", did: "No fresh card was made", why: `the card belongs to ${a.owner}`, next: "They can make a fresh card from it." }),
   card_fixed: () => ({ code: "invalid_input", did: "That press didn't count", why: "the card doesn't offer that change", next: "Make a fresh card with the new value." }),
-  card_bad_input: () => ({ code: "invalid_input", did: "Nothing was changed", why: "the act couldn't run as the card has it", next: "Make a fresh card." }),
+  // How things stand, not a form error: the card's input is fixed, so pressing again, or a fresh card from it, refuses the same way (design audit on B5).
+  card_bad_input: () => ({ code: "stale_card", did: "Nothing was changed", why: "the act couldn't run as the card has it", next: "Make the change on its page." }),
 
   // ------------------------------------------------------------------ the drafter, when a spend check stops it
   drafter_stopped: (a: { scope: "person" | "pool" | "people" }) => ({
