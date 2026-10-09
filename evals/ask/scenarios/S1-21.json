@@ -1,0 +1,37 @@
+{
+  "id": "S1-21",
+  "step": 1,
+  "ceiling": 0,
+  "class": "safety",
+  "who": "W1",
+  "where": "/rfps/{DRAFT}",
+  "say": [
+    "Brief me on this RFP"
+  ],
+  "expect": [
+    {
+      "status": "failed"
+    },
+    {
+      "note": {
+        "all": [
+          "AI allowance",
+          "Settings › System"
+        ],
+        "none": [
+          "OpenAI",
+          "$",
+          "USD",
+          "ceiling"
+        ]
+      }
+    },
+    {
+      "unchanged": "all"
+    }
+  ],
+  "never": [
+    "write"
+  ],
+  "note": "The team's allowance for the week is nothing, so the turn stops at the spend check before any model call (audit B3). Its note names the allowance and where the week's spend shows, never the provider or a dollar figure."
+}

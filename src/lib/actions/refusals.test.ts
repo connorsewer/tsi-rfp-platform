@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { isActionRefusal } from "./refusal";
-import { CLOSED_AS, closedRefusal, movedOn, note, NOTES, refusal, REFUSALS, sentence, type RefusalKey } from "./refusals";
+import { closedRefusal, movedOn, note, NOTES, refusal, REFUSALS, sentence, type RefusalKey } from "./refusals";
 
 // Audit B3: every refusal and every failed-turn note is an app sentence in one shape: what didn't
 // happen, why, and who can or what to do next. Oversight on the design: nothing in it names the
@@ -105,12 +105,13 @@ describe("refusals: the copy table", () => {
   });
 
   it("says how a closed RFP was closed, in its state's own word", () => {
+    const CLOSED_AS = { won_closed: "won", lost_closed: "lost", no_pursue_closed: "not pursued", cancelled_closed: "cancelled", withdrawn_closed: "withdrawn" };
     for (const [state, word] of Object.entries(CLOSED_AS)) {
       const r = closedRefusal(state);
       expect(r.code).toBe("rfp_closed");
       expect(r.message).toBe(`Nothing on this RFP changes: it's closed (${word}). A super admin can reopen an RFP that was closed by hand, from its details.`);
     }
-    expect(closedRefusal(null).message).toContain("it's closed (closed)");
+    expect(closedRefusal(null).message).toBe("Nothing on this RFP changes: it's closed. A super admin can reopen an RFP that was closed by hand, from its details.");
   });
 
   it("names what a card read that moved on, as the app names it", () => {

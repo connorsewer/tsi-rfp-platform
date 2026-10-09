@@ -56,7 +56,7 @@ export const mayAct = (principal: Pick<Principal, "role">) => askActsOn() && (pr
 const mayRun = (who: Who, role: Principal["role"]) => role === "super_admin" || (who === "writer" && role === "writer");
 
 /** A refusal a person reads in the panel as it is (audit B3): the model says only what comes next. */
-const SHOWN = "The person sees this sentence under your answer, word for word. Don't repeat it, reword it or say you can't: say in one sentence what they can do next, from its last sentence, and open the page where it's done.";
+const SHOWN = "The person sees this sentence under your answer, word for word. Don't repeat it, reword it or say you can't: say in one sentence what they can do next, from its last sentence, and give them the page where it's done with page_open.";
 
 /** What the model reads when an act refuses: the person's words, the code, and how to go on. */
 const FIX: Partial<Record<ActionRefusal["code"], string>> = {

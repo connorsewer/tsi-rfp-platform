@@ -1,3 +1,4 @@
+import { rfpIs } from "@/lib/rfp/state-words";
 import { refuse, type ActionRefusal, type ActionRefusalCode } from "./refusal";
 
 /**
@@ -28,9 +29,6 @@ interface Machine {
   machine: string;
 }
 type Entry = Shaped | Machine;
-
-/** How an RFP is closed, in the words its state shows (D-181). */
-export const CLOSED_AS: Record<string, string> = { won_closed: "won", lost_closed: "lost", no_pursue_closed: "not pursued", cancelled_closed: "cancelled", withdrawn_closed: "withdrawn" };
 
 /** What a card read, by its version key's table, as the app names it: "the plan changed after this card was made". */
 const VERSIONED: Record<string, string> = {
@@ -67,7 +65,8 @@ export const REFUSALS = {
   closed: (a: { state: string | null | undefined }) => ({
     code: "rfp_closed",
     did: "Nothing on this RFP changes",
-    why: `it's closed (${(a.state && CLOSED_AS[a.state]) || "closed"})`,
+    // How it closed, in the stage bar's words (`rfpIs`, Design fixes B2): "closed (lost)".
+    why: `it's ${a.state?.endsWith("_closed") ? rfpIs(a.state) : "closed"}`,
     next: "A super admin can reopen an RFP that was closed by hand, from its details.",
   }),
   outside_no_card: () => ({

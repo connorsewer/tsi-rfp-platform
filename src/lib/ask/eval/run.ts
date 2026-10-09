@@ -434,5 +434,5 @@ export function runScenario(scenario: Scenario, mode: RunMode, env: Readonly<Rec
       cost_usd: runs.reduce((sum, r) => sum + (r.cost_usd ?? 0), 0),
       spend_before,
     };
-  }), { ...(scenario.acts ? ACTS_ENV : {}), ...(scenario.blocks ? BLOCKS_ENV : {}), ...env });
+  }), { ...(scenario.acts ? ACTS_ENV : {}), ...(scenario.blocks ? BLOCKS_ENV : {}), ...env, ...(scenario.ceiling === 0 ? { OPENAI_SPEND_CEILING_USD: "0" } : {}) });
 }

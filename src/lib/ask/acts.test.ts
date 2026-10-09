@@ -275,7 +275,7 @@ describe("a marked conversation", () => {
       ok: false,
       code: "not_allowed",
       error: "That change wasn't made: this conversation read text from outside TSI, so Ask puts its changes on cards, and this act has none. Make it on the page, with its own button.",
-      fix: "The person sees this sentence under your answer, word for word. Don't repeat it, reword it or say you can't: say in one sentence what they can do next, from its last sentence, and open the page where it's done.",
+      fix: "The person sees this sentence under your answer, word for word. Don't repeat it, reword it or say you can't: say in one sentence what they can do next, from its last sentence, and give them the page where it's done with page_open.",
     });
     expect(task.title).toBe("First");
     expect(events()).toHaveLength(1);
