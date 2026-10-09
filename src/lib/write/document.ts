@@ -11,6 +11,7 @@ import { draftDeclines } from "@/lib/draft/draft";
 import { answerNotes, notesContext } from "./answer-notes";
 import { declineWords } from "./starts";
 import { sectionStates } from "./sections";
+import { questionCover } from "./owners";
 
 export type NoteTone = "blocked" | "contradicts" | "unbacked";
 
@@ -42,6 +43,8 @@ export interface DocumentAnswer {
   declined: string | null;
   /** The same notes Answers shows under the answer: changed sources, addenda, the buyer, restricted entries, repeats. */
   about: AboutNote[];
+  /** Who an expert question about it goes to today, and its subject area: the selection bar's "Ask Ryan". */
+  expert: { domain: string; name: string | null } | null;
   item: {
     response_item_id: string;
     version: number;
@@ -120,6 +123,7 @@ export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sec
   const notes = notesContext(db, rfpId, new Map(rows.filter((r) => !isHeading(r)).map((r) => [r.requirement_id, fix(r.source_label) ?? `#${r.ordinal + 1}`] as const)));
   const sections: DocumentSection[] = [];
   const written = new Set<string>();
+  const now = new Date();
 
   for (const q of rows) {
     if (isHeading(q)) continue;
@@ -155,6 +159,7 @@ export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sec
     const d = latest.get(q.requirement_id);
     const mine = isMe(q.proposed_domain_owner_id) || isMe(d?.edited_by);
     const hasText = !!d && d.status !== "not_started" && d.response_text.trim() !== "";
+    const cover = questionCover(db, q, now);
     const frozen = hasText && d.retrieval_snapshot_id ? frozenSourcesFor(db, d.retrieval_snapshot_id) : null;
     section.blocks.push({
       kind: "answer",
@@ -166,6 +171,7 @@ export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sec
       status: d?.status ?? null,
       declined: !hasText && declines.has(q.requirement_id) ? declineWords(declines.get(q.requirement_id)!) : null,
       about: answerNotes(db, notes, { requirement_id: q.requirement_id, item: hasText ? d : null }).map(({ key, kind, urgent, text, href }) => ({ key, kind, urgent, text, href })),
+      expert: cover ? { domain: cover.domain, name: cover.ask?.name ?? null } : null,
       item: hasText
         ? {
             response_item_id: d.response_item_id,
