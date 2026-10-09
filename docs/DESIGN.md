@@ -338,6 +338,12 @@ Ask is the app talking, so it wears the app's shape and words; it is never a cha
 - **Marked conversations.** The mark means text from outside TSI (a buyer's file, a Word import, an agent's request). TSI's own section titles and question lines never set it.
 - **Keys.** `⌘J` opens and closes; `⌘⇧J` toggles full size; Esc stops a running turn, and when nothing runs it closes the panel and returns focus to the opener. `⌘\` opens the evidence tab, with its empty state when nothing has been cited yet.
 - **Empty state.** Three suggestions that fit the page the person is on, not an RFP page's suggestions on People.
+- **Ask follows the person.** While the dock is open, moving to another page in the app keeps Ask open, its scroll and its draft; only Back, Esc or ⌘J closes it. The page chip follows to the new page.
+- **Context is a tray.** The composer shows what the next message is about: this page, plus anything pinned with "Add to Ask" or `@` from any page, kept while the person moves. Each item is a reference the server resolves for the person, never words the client vouches for.
+- **Acts say where they land.** A run line, a card and a proposal each name the RFP and page they change ("SGI RFP 26-26 · Plan & assign") with "Go to it". A row Ask changed on another page lands once when the person next opens it.
+- **Something true within half a second.** After Enter the working line names a real step and counts the seconds; the first sentence aims for under three. A turn's latency is measured, not guessed.
+- **The new question stays in view.** A new turn pins its question near the top and the answer grows beneath it; the panel follows only while the person is at the bottom, and offers a way back to the latest when they aren't.
+- **Full size is a workspace, not a page.** Conversations on the left, the answer column, the live page or an opened block as the canvas. Ask has no top-level page of its own.
 
 ### Refusals and failed notes
 
