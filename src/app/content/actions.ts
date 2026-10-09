@@ -12,7 +12,7 @@ import { judge } from "@/lib/ai-gateway/judge";
 import { randomUUID } from "node:crypto";
 import { acceptOwnerSuggestions, suggestedEntries, type SuggestedEntry } from "@/lib/library/owner-suggest";
 import { domainTagsFor } from "@/lib/retrieve/domains";
-import { acting, me, writer } from "@/lib/shell/me";
+import { acting, me, reader, writer } from "@/lib/shell/me";
 import { startCleanup } from "@/lib/library/cleanup-run";
 import { addLibraryDocument } from "@/lib/library/document-upload";
 
@@ -123,6 +123,7 @@ export async function compareEdits(): Promise<{ ok: boolean; message: string }> 
 
 /** L-18: the entries behind one person's suggestion, read when a person opens the group. */
 export async function suggestedEntriesFor(person_id: string): Promise<SuggestedEntry[]> {
+  if (!(await reader()).ok) return [];
   return suggestedEntries(getDb(), person_id);
 }
 
