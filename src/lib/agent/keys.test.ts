@@ -4,7 +4,7 @@ import * as S from "@/lib/domain/schema";
 import { checkSiteGate } from "@/lib/shell/site-gate";
 import { eq } from "drizzle-orm";
 import { invite, setRole, turnOff } from "@/lib/auth/accounts";
-import { agentAccessOn, agentForKey, createAgentKey, keyState, lanesProblem, LANES_NEED_SUPER_ADMIN, listAgentKeys, mayRevoke, revokeAgentKey, updateAgentKey } from "./keys";
+import { agentAccessOn, agentForKey, createAgentKey, keyNotes, keyState, lanesProblem, LANES_NEED_SUPER_ADMIN, listAgentKeys, mayRevoke, revokeAgentKey, updateAgentKey } from "./keys";
 import { decideRequest, fileRequest, openRequests, requestsFor } from "./requests";
 import { agentSpendToday } from "./spend";
 
@@ -26,6 +26,29 @@ describe("agent keys (D-079)", () => {
       expect(mayRevoke(row, { actor_id: "maya.chen", super_admin: false })).toBe(true);
       expect(mayRevoke(row, { actor_id: "joanna.neal", super_admin: false })).toBe(false);
       expect(mayRevoke(row, { actor_id: "nikki.parker", super_admin: true })).toBe(true);
+    });
+
+    it("tells a super admin who granted a writer's key its lanes, and which keys act for someone with no sign-in (#395 L2, L3)", () => {
+      const { db, maya, actor, made } = withMaya("super_admin");
+      db.insert(S.people).values({ name: "Nikki Parker", email: "nikki.parker@tsico.com" }).run();
+      // Maya made her own key as a super admin: nothing to say.
+      expect(keyNotes(db, listAgentKeys(db)).size).toBe(0);
+      // Demoted to writer, she keeps the lanes she gave it, so the row names her.
+      setRole(db, { person_id: maya.person_id, role: "writer", actor_id: "nikki.parker" });
+      expect(keyNotes(db, listAgentKeys(db)).get(made.row.key_id)).toEqual({ granted_by: "Maya Chen" });
+      // Whoever last changed its lanes is the one named.
+      updateAgentKey(db, { key_id: made.row.key_id, lanes: ["read", "propose"], actor_id: "nikki.parker" });
+      expect(keyNotes(db, listAgentKeys(db)).get(made.row.key_id)?.granted_by).toBe("Nikki Parker");
+      // A read-only key needs no note.
+      updateAgentKey(db, { key_id: made.row.key_id, lanes: ["read"], actor_id: "nikki.parker" });
+      expect(keyNotes(db, listAgentKeys(db)).has(made.row.key_id)).toBe(false);
+      // A key for someone with no account stands until it expires or is revoked.
+      const old = createAgentKey(db, { ...base, name: "Old Agent", on_behalf_of: "demo.actor", lanes: [], created_by: actor });
+      if (!old.ok) throw new Error(old.error);
+      expect(keyNotes(db, listAgentKeys(db)).get(old.row.key_id)).toEqual({ no_account: true });
+      // Revoked or expired keys get no note.
+      revokeAgentKey(db, old.row.key_id, actor);
+      expect(keyNotes(db, listAgentKeys(db)).has(old.row.key_id)).toBe(false);
     });
 
     function withMaya(role: "writer" | "super_admin" = "writer") {
