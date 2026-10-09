@@ -33,8 +33,11 @@ jobs:
         run: |
           sha="${INPUT_SHA:-$(git rev-parse origin/main)}"
           git merge-base --is-ancestor "$sha" origin/main || { echo "$sha is not on main." >&2; exit 1; }
-          state=$(gh api "repos/${GITHUB_REPOSITORY}/commits/$sha/check-runs?check_name=check" --jq '[.check_runs[].conclusion] | if length == 0 then "none" elif all(. == "success") then "success" else "failed" end')
-          [ "$state" = success ] || { echo "CI on $sha is '$state', not green. Wait for CI or pick another commit." >&2; exit 1; }
+          # G-06: both CI jobs, the tests (check) and the audit gate and secret scan (security), must be green.
+          for job in check security; do
+            state=$(gh api "repos/${GITHUB_REPOSITORY}/commits/$sha/check-runs?check_name=$job" --jq '[.check_runs[].conclusion] | if length == 0 then "none" elif all(. == "success") then "success" else "failed" end')
+            [ "$state" = success ] || { echo "CI's $job job on $sha is '$state', not green. Wait for CI or pick another commit." >&2; exit 1; }
+          done
           echo "SHA=$sha" >> "$GITHUB_ENV"
       - name: Move production (fast-forward only)
         run: |

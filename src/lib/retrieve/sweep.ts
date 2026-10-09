@@ -1,3 +1,4 @@
+import { log } from "@/lib/log/logger";
 import { randomUUID } from "node:crypto";
 import type { Db } from "@/lib/domain/db";
 import { factProposals, forgetProposals } from "@/lib/facts/proposals";
@@ -71,7 +72,7 @@ export async function runLibrarySweep(db: Db, opts: { actor_id?: string; correla
     const r = await runEditProposalSweep(db, opts.now);
     edits = { compared: r.compared, proposals: r.proposals };
   } catch (err) {
-    console.error("[sweep] edit comparison", err);
+    log.error("sweep", "edit comparison failed", { err });
   }
 
   forgetProposals(db);

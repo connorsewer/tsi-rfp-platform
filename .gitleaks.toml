@@ -1,0 +1,22 @@
+# G-06. Secret scan in CI (ci.yml). The default rules, minus the exact lines that hold made-up keys
+# on purpose. Each exception matches one line's shape, so a real key pasted into a test or replay
+# still fails the scan.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Known fixtures, not secrets"
+regexTarget = "line"
+regexes = [
+  # Ask's eval replays (evals/ask/replays/): each step's cache key is a 32-hex hash.
+  '''^\s*"key": "[0-9a-f]{32}",?$''',
+  # The same replays keep the provider's encrypted reasoning blob (a Fernet token, gAAAAA...).
+  '''^\s*"reasoningEncryptedContent": "gAAAAA[A-Za-z0-9_=-]+",?$''',
+  # AWS's documented example key pair, used to check request signing (src/lib/backup/s3.test.ts).
+  '''AKIAIOSFODNN7EXAMPLE''',
+  '''wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY''',
+  # The made-up key the logger's redaction test hides (src/lib/log/logger.test.ts).
+  '''AKIAABCDEFGHIJKLMNOP''',
+  # The made-up token the scrubbing test hides (src/lib/ask/store.test.ts).
+  '''Q3n8yJ0pXr1tVb7wZk2mLh5sDf9gAa4cEe6uIo0yTq''',
+]

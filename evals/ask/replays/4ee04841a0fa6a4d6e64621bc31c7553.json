@@ -1,0 +1,92 @@
+{
+ "key": "4ee04841a0fa6a4d6e64621bc31c7553",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0ef91ee537425da1006ac8f015f51087d29a4c1caa4e57245e:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0ef91ee537425da1006ac8f015f51087d29a4c1caa4e57245e",
+     "reasoningEncryptedContent": "gAAAAABqyPAVgLJBbj-GeaA0ut3Mdxc0NEgcpMjJzNxoSIlZ-u0xwcseXcYDM2-R77VmycUUufkTN4TE1FwTK7JUENb16yeA1Dz92ps2sXN_h8LjKIe3t45mvjMQT-fcRdHFSHJJmR_Iavnk5flblETvx1GWAJVfXpVJrEjbC2TznuaF-rRBMtwpFl2hMcb9FIpoGCT5wHwO2EJAgMwR253Dkefl-LQslFuJ7aK3R2Wp0SGXg4WP5y9OMpBpPNuU7e6Dtn0Onjmm_59Y46aHVC27iCAcmSLpRefvKJJIKLB8VLZZ4uCRiNTPVSpJvrMU6P0dAftum_9RrxOq4exHvTiVgOp3O0BcyqCSCZeJ3-r9CikEER0RdO5pHVBEDiH1_I1F9NQwxL28RX02fnTG9byN0EF1dW9Aj5xtpOXnPJMLy_1at33Z0CcGhs47DDxR-0Lp0BVhD0U6n1MysYWFMKUBCVOsSi72Okmf7NSe2rziKwI0YwbjB147L5LYMAbS3LtwtglFToiWITd_2zMIysexdz43kWZTD-oyJkUP2XiVhntogc56MIQBgfwJ3G3ttf1Rd40VyrXA8Lkn7-5-ePaWfBWyr52J_s1FSs11884syZQquj15wrti7aVHTXBLOvGzcVHtrJvnPE17crIMIBI4V2sF2eKZ21lJEq2V_gFzyGN63GiRRXb4P16w_x1laMYxl2C7RFrlwiAcaKMkHLHRYr2WTqz79zeHWqH9AGqSF82zmS6jFWGMXCQJbZOYnGpCBvibenZt3TBx5szXg0HIidhLNU3rGFuPjIWBv59Ya6PzKpn43EQ-hP8zDBwN7laF7R4QV2-To_TBhvMFG-7ij1UsztlrLBDggYxOn9A6-Ryz3gOz9cNmQKcQ3lTZVTw-54YIHvyBdBGRcWsuEHj58Dm0iui4N0YaCpzQ73cAIdiXWNYaAFLFZkPv4J00W5XsUGkh6CNxhLfZry9iuUBQYzElYwi6HLZs3mhv9OYK-2RnG_xDJKuu3mPdBqKOhvleAYSWwVJxmlor6ltHISe1SitEM338i7scaxOmibeAwg9Ao9XDfLKmzGeOTxt8GS7o7oUHUzxsYR703NlhH7wPeql2a25O3PsODNzNQKPExiEL7PK1ZgHZvcTBAEXu2LdTdpZ-AurJLadklO6npLvK7AtQNMqKWw=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0ef91ee537425da1006ac8f015f51087d29a4c1caa4e57245e:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0ef91ee537425da1006ac8f015f51087d29a4c1caa4e57245e",
+     "reasoningEncryptedContent": "gAAAAABqyPAYWOkPBb-no8SXO37r634iKl_KuSUEnZ6PHvPFtIedKz3lcvrVrC7BvbjokfWzu6MyCwC_lh5t_uPIOy0kDc9uydLoyYz3XWqkb2XlavnBbd-AdtCFrjVDehfWujtQiUChjBApqbWUDFOtLMYnz0rihwmnPs7-9DJnLqu6rETO1Dw2Yb1o1cIdnGQxwLuEDesryDqZSl6_gMX8-rXcEeFbIG4m5G9Rh9eUC_yaVQbqyoVgw6bFWasExeukLZWEtjOBHuneTPRbqJmWPzi60XULneVCQd0i5GhUXV6qTnyqOK6xEtyIvTT4ijff1YZOfdEHvIw_BohWBNq3y0lHZJU9BC95Zjl2Ky_A88bXXyUpc-JONGOSJDYvSqqiWqLCSfIK4WiRiyd_GppsDzfw9TTj2Kvz0HVGOa-CB4mo2JPO4VihUKPzF_m2ACShOV5mDrPu8p7AvoGUTn6cfgMwGkd2LIrPl_48ZlIbvEE4JQ8B90FmxeL8dBzvb8xaphYbNYQihNxDBYVpTeYCBAUadFXZAh0CoGTq8AqqzWBuxttdGVYRrRPYGL_9RVVZfpmdmyDEFtyLq_c8uyzzgg6rOTz5ewrzhx-ZiJt_e7znEGyx56CT4yE5QwYYveR0f0DLay472m_deM7Jpn5HR1zb1ZkiTsmDLreYD3VWpHxeyIySrQMjqGRvGbhH7eQncy7Qdu5JkQofBo9bnoafzucJzGYD1lO6XmB6etYxdvmfPEgZdy1Ey9YKnyM2B0RQL_2agn0zpfjBrh4o79t_xqKfDLtbESCXQUdvh-je4PakSYEcTPKYowNiWDm7HHuciIZPrvSKc4uOWDzoI-DrmrwsvPVqCom_Gk4lbWvfJS_B4HRaVHOduRBO8OspqaBT_YWo-Kq7Mzg_p2FzP6USWm09qwf62zHAKn3pNCrVs5uXgoT5iz6TNCAgKd-HmGZcPW0sR3zlzoHcX6VGsMranITGRbwUq5s1EeTG2bpjLlkd3SVmZp2btXBjYpGnqiTSaF_ZbbRs4to7V4ttDVbnPy1BHGsBWcV3Xm18Ynds94aHA9zURwq-Gy1yPiED46f-tID_zLvCLxM_7LHRIxidp_a-cr0fjDcfhfmTlrp9o9Ir1a7qC0j-dX1E1jGkA600UyIcjFDztNnR5AJ4ocALLVlFt0tfPTxa79_JJdRUj4levBR_Ia3uQUAV-JzodyxW08FjA44XHxlENii8leBqPFFoQIS9dFCDRVMeveIYnETI0ZfDAFINntgW5NXGX6Yi4S7LmiYxptusKAkGPfOEwSM-iXk7HCtqblZADxiT3Hs2qeTbEsx7CwctwLBKCFWVgHxdAzj3byjcKYTV_K5oILdVvuUTc1fokldfVuEVaamig__ejd3BrCt3pqIDg_WdG1Axs_LXNpVbMuRcC6wDLbkS9Xn2LQudvpJ_o7hf0uWFEQ1pU5J9Pac_egI3lVJz3ai1RDYUYfkz9x1HhZRFkniZrD5HLFSdoG1a4ztw1HdbRHbPl0v1eapT5OLyzxrIiMajE7cXTEm6Fgh3EU9vMH2ERuoR2Zv3y6VHrIsuVySfRfSeoA7Yw4U6esGlIHgxyvEn8zTX-NeQqokGcz4SgXtav7cV3ZWzV6HSxMw0quZDQoAOV1HYhmb5vF8zUIQxzISNfPzjtXpSosKIgmCG-vUP8Z-5lzNLjSb7NUj-F49I-cKq8MzHRV57Zp9mlIZFuPaCfS182aBnD-OC4nRK8r-dxH159c2UT3FaDn9hKNplYYMqAPXk0NruP-ayUtpRY40s06NdsPg50A9J9I7lEEXVDyPCE0ACsr-0py_idC31E4XrWKNPUsQDqLwHRodl5z7tkxGcdR61I1yWBmWhr46wPvqy3q-7XSfnp_5RxWscAhyYw7ahEnTi87vQ5Hm3Oo3nyQb8WlslJ9U0mA4HRuZ9y8On78dWx6hJlSUgg1dcUxcjdgsMaxYJoZk2yHP2-RlzLASwwJilZlYNVBpnvYLM6trZQmQF2HaGIN9NtJpLZ7y-L26WuoexOvuuiag7IpHLxhFLtE9fsBINFR4CIIBg3h6iLQGndPH5qSgQpfNmK3Pz7QXeNzglumHakIbD5S46i0RNs0ePzRB2k9Fno25ghQfA31k2kzMUxbt14VBAiLQZ1RIl_ISWFCLWpuVFmPfKxI1DD6uu3MDvL4zkv9p5XlkS4ANE5Blnc-UAL_1rSmwWZkWtEZEn4oWExh3RVSVsFFdKNCEAQBDTW0nbgyT39ZNKYg=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ef91ee537425da1006ac8f0181c2087d2b2dc758766353adc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ef91ee537425da1006ac8f0181c2087d2b2dc758766353adc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ef91ee537425da1006ac8f0181c2087d2b2dc758766353adc",
+   "delta": "I can’t check what **that exact review link** shows because its link code was removed. The Reviewer packets page lists one review link for this RFP: Xena Patel’s, marked completed. I can’t confirm it’s the link you meant. [[/rfps/⟨id:1⟩/review]]\n\nThe related Expert questions record shows Xena answered the question about availability for Requirement 48. Her reply says TSI has had no unplanned outage in the last twelve months but does **not** commit to a monthly uptime figure in contracts. [[/rfps/⟨id:1⟩/review]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ef91ee537425da1006ac8f0181c2087d2b2dc758766353adc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ef91ee537425da1006ac8f0181c2087d2b2dc758766353adc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4163,
+     "noCache": 3,
+     "cacheRead": 3549,
+     "cacheWrite": 611
+    },
+    "outputTokens": {
+     "total": 347,
+     "text": 173,
+     "reasoning": 174
+    },
+    "raw": {
+     "input_tokens": 4163,
+     "input_tokens_details": {
+      "cache_write_tokens": 611,
+      "cached_tokens": 3549
+     },
+     "output_tokens": 347,
+     "output_tokens_details": {
+      "reasoning_tokens": 174
+     },
+     "total_tokens": 4510
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ef91ee537425da1006ac8f015620887d2a948a9ea861aaa19",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

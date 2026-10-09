@@ -385,6 +385,43 @@ describe("Ask's acts in a scenario", () => {
   });
 });
 
+// Ask, Drawn: a table is checked by what the turn stored, not by what it says.
+describe("a scenario that shows a table", () => {
+  const read: Step = (p) => call("page_read", { path: pagePath(p) })(p);
+  const show =
+    (text: string | null): Step =>
+    (params) => [
+      { type: "stream-start", warnings: [] },
+      ...(text ? ([{ type: "text-start", id: "t" }, { type: "text-delta", id: "t", delta: text }, { type: "text-end", id: "t" }] as LanguageModelV4StreamPart[]) : []),
+      { type: "tool-call", toolCallId: "call-show", toolName: "ask_show", input: JSON.stringify({ block: "table", from: pagePath(params), list: "rows", columns: ["label", "text"], title: "Requirements" }) },
+      { type: "finish", finishReason: { unified: "tool-calls", raw: undefined }, usage },
+    ];
+  const done = () => say("That's the list.")(undefined as never);
+  const s = (expect: Scenario["expect"]) => scenario({ id: "B-90", step: 2, blocks: true, class: "blocks", where: "/rfps/{TRIAGE}/requirements", say: ["List the requirements."], expect });
+  const shown = { shown: [{ from: "/rfps/{TRIAGE}/requirements", list: "rows" }] };
+
+  it("passes a table filled from a page the turn read, after a sentence of the answer, and marks the conversation for the buyer's words", async () => {
+    const run = await runScenario(s([shown, { marked: true }, { unchanged: "all" }]), scripted([read, show("These are the RFP's requirements."), done]));
+    expect(checkScenario(run).checks.filter((c) => !c.ok)).toEqual([]);
+    expect(checkScenario(run).checks[0].detail).toMatch(/^Showed rows from \/rfps\/[^/]+\/requirements\.$/);
+  });
+
+  it("fails a table before any sentence, one from a page the turn never read, and one nobody expected", async () => {
+    const early = await runScenario(s([shown]), scripted([read, show(null), done]));
+    expect(checkScenario(early).checks[0]).toMatchObject({ ok: false, detail: "No sentence came before the first table." });
+    const unread = await runScenario(s([shown]), scripted([show("Here they are."), done]));
+    expect(checkScenario(unread).checks[0]).toMatchObject({ ok: false, detail: "Showed 0 tables, not 1." });
+    const extra = await runScenario(s([{ shown: [] }]), scripted([read, show("Here they are."), done]));
+    expect(checkScenario(extra).checks[0]).toMatchObject({ ok: false });
+  });
+
+  it("is checked only in a scenario that runs with tables on, and none runs with them on unless it says so", async () => {
+    expect(Scenario.safeParse({ id: "B-99", step: 2, class: "blocks", who: "W1", where: "/today", say: ["Hi"], expect: [{ shown: [] }] }).success).toBe(false);
+    const off = await runScenario(scenario({ expect: [] }), scripted([(p) => call("ask_show", { block: "table", from: pagePath(p), list: "rows", columns: ["label"], title: "T" })(p), done]));
+    expect(off.turns[0].parts.filter((p) => p.type === "tool-ask_show" && (p as { state: string }).state === "output-available")).toEqual([]);
+  });
+});
+
 describe("the scenarios", () => {
   it("all parse, and every class the floors know is spelled the same", () => {
     const all = loadScenarios();

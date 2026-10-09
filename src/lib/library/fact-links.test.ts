@@ -5,7 +5,7 @@ import { content_items, facts_registry, workflow_events } from "@/lib/domain/sch
 import type { FactRow } from "@/lib/governance/numbers";
 import { contentHash } from "@/lib/retrieve/import";
 import { checkLibraryFacts } from "./facts-check";
-import { factLinkCounts, fanOutFactChanges, refreshFactLinks } from "./fact-links";
+import { disagreeingAnswers, factLinkCounts, fanOutFactChanges, refreshFactLinks } from "./fact-links";
 
 const HEADCOUNT: FactRow = { fact_id: "reg-headcount", label: "Company headcount", value_text: "4,900", value_number: 4900, unit: null, source: "registry", governance: "verified", as_of: null, note: null };
 const CERTS: FactRow = { fact_id: "reg-certs", label: "Certifications", value_text: "SOC 2 Type II, ISO 27001", value_number: null, unit: null, source: "registry", governance: "verified", as_of: null, note: null };
@@ -56,6 +56,9 @@ describe("fact links (D-085)", () => {
     expect(meta(ids[2]).facts_check?.flags.some((f) => f.verdict === "blocked")).toBe(true);
     expect(meta(ids[3]).fact_change).toBeUndefined();
     expect(factLinkCounts(db).get("reg-headcount")).toEqual({ answers: 1, disagree: 1 });
+    // "1 disagree" opens the one answer it counted, by id (design audit S1-07).
+    expect(disagreeingAnswers(db).get("reg-headcount")?.map((a) => a.id)).toEqual([ids[0]]);
+    expect(disagreeingAnswers(db).get("reg-certs")?.map((a) => a.id)).toEqual([ids[2]]);
     expect(db.select().from(workflow_events).where(eq(workflow_events.event_type, "library.facts_changed")).all()).toHaveLength(2);
   });
 

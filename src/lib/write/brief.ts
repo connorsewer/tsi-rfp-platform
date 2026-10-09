@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { rfp_opportunities } from "@/lib/domain/schema";
+import { people, rfp_opportunities } from "@/lib/domain/schema";
 import { kickoffAnswers } from "@/lib/decide/kickoff";
 import { latestWinThemes } from "@/lib/decide/win-themes";
 import { lobLabel } from "@/lib/library/labels";
@@ -35,6 +35,10 @@ export const themeLines = (answer: string) =>
     .map((l) => l.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, "").trim())
     .filter(Boolean);
 
+/** The bid owner is a person row: their name comes from People, never the bare id. */
+const ownerName = (db: Db, person_id: string) =>
+  db.select({ name: people.name }).from(people).where(eq(people.person_id, person_id)).get()?.name ?? actorName(person_id);
+
 export function writerBrief(db: Db, rfp_id: string): WriterBrief | null {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) return null;
@@ -45,7 +49,7 @@ export function writerBrief(db: Db, rfp_id: string): WriterBrief | null {
     buyer: rfp.issuer_name,
     bid_as: rfp.line_of_business === "OTHER" ? null : lobLabel(rfp.line_of_business),
     due: formatDeadlineTime(rfp.submission_deadline, rfp.submission_timezone),
-    owner: rfp.opportunity_owner_id ? actorName(rfp.opportunity_owner_id) : null,
+    owner: rfp.opportunity_owner_id ? ownerName(db, rfp.opportunity_owner_id) : null,
     notes: rfp.drafting_notes?.trim() || null,
     themes,
     themes_from: themes.length ? (saved ? "kickoff" : "drafted") : null,

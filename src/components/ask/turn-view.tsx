@@ -7,6 +7,7 @@ import { memo, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useZone } from "@/components/shell/zone";
 import type { CardView } from "@/lib/actions/cards";
+import { blockOf, blockSays, type TableBlock } from "@/lib/ask/block-shape";
 import { MAX_RETRIES } from "@/lib/ask/retry";
 import type { Source } from "@/lib/ask/sources";
 import type { MySpend } from "@/lib/ask/spend";
@@ -14,6 +15,7 @@ import type { TurnUndo } from "@/lib/ask/undo";
 import { wordCopyOf, type WordCopy } from "@/lib/ask/word-link";
 import type { ChangeRow } from "@/lib/export/changes-view";
 import { ActCard } from "./act-card";
+import { BlockBoundary, BlockSays, TableBlockSkeleton, TableBlockView } from "./blocks/table-block";
 import { AnswerText, keepAsk } from "./answer";
 import { cardSays, endingWords, needsYou } from "./announce";
 import { leftIn, TurnChanges } from "./turn-changes";
@@ -25,7 +27,7 @@ import { isTool, toolName, WorkLine, type ToolPart } from "./work-line";
  * WO-ask step 1. One turn in the conversation: the person's message (with what they pointed at),
  * Ask's work line, its answer, a clarifying question when it asked one, a card for each change it
  * put in front of the person (step 2), the new words it proposed for answers, to read and decide
- * here (S2b), a Word copy's download link (S2d), how the turn ended, with one way forward, and Undo this turn when it changed something. Ask's replies are page text, not bubbles. A finished turn keeps its
+ * here (S2b), a Word copy's download link (S2d), each list it showed as a table (Ask, Drawn), how the turn ended, with one way forward, and Undo this turn when it changed something. Ask's replies are page text, not bubbles. A finished turn keeps its
  * object while another streams, so it doesn't render again (review finding 2).
  */
 
@@ -41,7 +43,14 @@ interface Clarify {
   skip: string;
 }
 
-type Piece = { kind: "text"; text: string; cited: Set<string> } | { kind: "clarify"; q: Clarify } | { kind: "card"; id: string; says: string } | ({ kind: "download" } & WordCopy);
+type Piece =
+  | { kind: "text"; text: string; cited: Set<string> }
+  | { kind: "clarify"; q: Clarify }
+  | { kind: "card"; id: string; says: string }
+  | ({ kind: "download" } & WordCopy)
+  | { kind: "block"; block: TableBlock }
+  | { kind: "block-says"; says: string }
+  | { kind: "block-waiting" };
 
 /** A card an act tool made: its id, and the sentence Ask was given (labelled, when it quotes outside text). */
 function cardOf(p: ToolPart): { id: string; says: string } | null {
@@ -61,6 +70,17 @@ function pieces(parts: Part[], live: boolean): Piece[] {
     } else if (isTool(p) && toolName(p as ToolPart) === "ask_clarify") {
       const o = (p as ToolPart).output as Partial<Clarify> & { ok?: boolean };
       if (o?.ok && o.asked && Array.isArray(o.choices)) out.push({ kind: "clarify", q: { asked: o.asked, choices: o.choices, skip: o.skip ?? "" } });
+    } else if (isTool(p) && toolName(p as ToolPart) === "ask_show") {
+      // Ask, Drawn: the table the server filled, whole; while it's filled, a skeleton its size; one this build can't draw, its sentence.
+      const t = p as ToolPart;
+      if (t.state === "input-streaming" || t.state === "input-available") {
+        if (live) out.push({ kind: "block-waiting" });
+      } else if (t.output?.ok) {
+        const block = blockOf(t.output);
+        const says = blockSays(t.output);
+        if (block) out.push({ kind: "block", block });
+        else if (says) out.push({ kind: "block-says", says });
+      }
     } else if (isTool(p) && toolName(p as ToolPart) === "word_copy") {
       const link = wordCopyOf((p as ToolPart).output);
       if (link) out.push({ kind: "download", ...link });
@@ -152,6 +172,14 @@ export const TurnView = memo(function TurnView({
           <ActCard key={piece.id} says={piece.says} card={cards[piece.id]} readFrom={readFrom} idle={idle} press={actions.press} />
         ) : piece.kind === "download" ? (
           <WordLink key={i} copy={piece} />
+        ) : piece.kind === "block" ? (
+          <BlockBoundary key={i} fallback={<BlockSays says={piece.block.says} opens={piece.block.opens} />}>
+            <TableBlockView block={piece.block} />
+          </BlockBoundary>
+        ) : piece.kind === "block-says" ? (
+          <BlockSays key={i} says={piece.says} />
+        ) : piece.kind === "block-waiting" ? (
+          <TableBlockSkeleton key={i} />
         ) : (
           <div key={i} className="flex flex-col gap-2 rounded-md border border-dashed border-border-strong p-3">
             <p className="text-body text-pretty">{piece.q.asked}</p>

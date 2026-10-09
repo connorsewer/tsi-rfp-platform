@@ -96,6 +96,8 @@ const EVENT_LABEL: Record<string, string> = {
   "export.word_downloaded": "Word copy downloaded",
   "proposal.settings_saved": "Branded proposal details saved",
   "proposal.downloaded": "Branded proposal downloaded",
+  "go_no_go.summary_made": "Go/no-go summary made",
+  "go_no_go.summary_exported": "Go/no-go summary downloaded",
   "proposed_change.proposed": "Changes proposed",
   "proposed_change.accepted": "Proposed change accepted",
   "proposed_change.rejected": "Proposed change rejected",
@@ -125,6 +127,13 @@ const EVENT_LABEL: Record<string, string> = {
   "agent_key.created": "Agent key made",
   "agent_key.changed": "Agent key changed",
   "agent_key.revoked": "Agent key revoked",
+  "settings.models_changed": "AI models changed",
+  "settings.team_zone_changed": "Team time zone changed",
+  "account.signed_in": "Signed in",
+  "account.sign_in_failed": "Sign-in refused",
+  "backup.ran": "Backup ran",
+  "backup.checked": "Backup checked",
+  "account.locked": "Sign-in locked",
 };
 
 const FAMILY_LABEL: Record<string, string> = {
@@ -152,6 +161,7 @@ const FAMILY_LABEL: Record<string, string> = {
   review_request: "Review link",
   export: "Export",
   proposal: "Branded proposal",
+  go_no_go: "Go/no-go summary",
   content: "Library",
   submission: "Submission",
   outcome: "Outcome",
@@ -163,6 +173,9 @@ const FAMILY_LABEL: Record<string, string> = {
   proposed_change: "Proposed change",
   drafting: "Drafting",
   agent_key: "Agent key",
+  settings: "Settings",
+  account: "Sign-in",
+  backup: "Backup",
 };
 
 const sentence = (s: string) => {
@@ -228,6 +241,7 @@ const OBJECT_HOME: Record<string, { path: string; stage: string }> = {
   review_request: { path: "review?view=packets", stage: "Review" },
   content_item: { path: "drafting/library", stage: "Draft" },
   proposal: { path: "drafting/proposal", stage: "Draft" },
+  go_no_go_summary: { path: "decision/summary", stage: "Triage" },
   section: { path: "drafting/document", stage: "Draft" },
   submission_authorization: { path: "submission", stage: "Submit" },
   submission_receipt: { path: "submission", stage: "Submit" },
@@ -255,6 +269,7 @@ const FAMILY_HOME: Record<string, string> = {
   review_request: "review_request",
   export: "submission_authorization",
   proposal: "proposal",
+  go_no_go: "go_no_go_summary",
   submission: "submission_authorization",
   required_artifact: "submission_authorization",
   outcome: "outcome_record",

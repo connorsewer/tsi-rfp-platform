@@ -1,0 +1,78 @@
+{
+ "key": "0b4eecf8366bb0e73fd57250d09c1ee2",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_063695f715e69b05006ac8f11498e087d281dee939396cad85",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_063695f715e69b05006ac8f11498e087d281dee939396cad85",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_063695f715e69b05006ac8f11498e087d281dee939396cad85",
+   "delta": "The file lists two key dates:\n\n- **Questions due:** October 9, 2026, at 4:00 PM Pacific Time. [[⟨id:7⟩]]\n- **Proposal submission deadline:** October 30, 2026, at 2:00 PM Pacific Time. Late proposals will not be accepted. [[⟨id:7⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_063695f715e69b05006ac8f11498e087d281dee939396cad85",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_063695f715e69b05006ac8f11498e087d281dee939396cad85",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6978,
+     "noCache": 3,
+     "cacheRead": 6317,
+     "cacheWrite": 658
+    },
+    "outputTokens": {
+     "total": 111,
+     "text": 111,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6978,
+     "input_tokens_details": {
+      "cache_write_tokens": 658,
+      "cached_tokens": 6317
+     },
+     "output_tokens": 111,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7089
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_063695f715e69b05006ac8f113c51087d2bdaa5d646b59812e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

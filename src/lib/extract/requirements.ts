@@ -1,3 +1,4 @@
+import { log } from "@/lib/log/logger";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import type { z } from "zod";
 import type { Db } from "@/lib/domain/db";
@@ -325,7 +326,7 @@ async function layoutsFor(db: Db, item: ContextItem): Promise<QuestionnaireLayou
   try {
     return await questionnaireLayout(db, item.package_item_id);
   } catch (err) {
-    console.warn(`[extract] no sheet layout for ${item.display_name}: ${(err as Error).message}`);
+    log.warn("extract", "no sheet layout", { file: item.display_name, err });
     return [];
   }
 }

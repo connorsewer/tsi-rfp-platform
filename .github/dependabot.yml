@@ -1,0 +1,18 @@
+# G-06. Weekly update PRs for npm and the CI actions. Minor and patch updates come grouped, one PR
+# each; majors come one by one. Security updates open as soon as an advisory lands.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday

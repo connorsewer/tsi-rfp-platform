@@ -57,6 +57,8 @@ The spend ceiling works the same as on the laptop: the gateway refuses OpenAI ca
    | `EMAIL` | `off` stops every email whatever Settings › System › Email says |
    | `SAM_API_KEY` | the portal watch's SAM.gov reads (D-143): a free public API key from a SAM.gov account (Account Details › Public API Key). A key from an account with a role in TSI's entity registration gets 1,000 calls a day; the watch uses a few. Without it the watch reads CanadaBuys and the NYC City Record only |
    | `PORTAL_WATCH` | `off` stops the morning portal watch; Read the portals now still works |
+   | `ERROR_TRACKER_DSN` | optional (G-14b): a Sentry or GlitchTip project's DSN. Each logged error, from the server or a signed-in page, goes there as well as to the log, at most 30 a minute (10 of them from pages). Use an `https://` DSN. Only the server reads it; it never reaches a browser. Without it errors are in the log only |
+   | `LOG_FORMAT` | `text` for readable log lines instead of one JSON object each; leave unset on the live site so Railway's log search can filter on fields |
 
 6. **Settings → Networking → Generate Domain.** That URL plus the password is what Nikki gets.
 
@@ -76,6 +78,12 @@ Both put TSI RFP content on Railway's servers.
   ```
 
   On boot the start script unpacks it over the hosted data and deletes the pack once it has loaded (the volume is only 500 MB, so keep your own copy). Uploading a new snapshot later replaces everything on the hosted copy, including anything Nikki changed there. The database it replaces is moved to `data/backups/hosted.sqlite.pre-restore-<time>` (with its `-wal` and `-shm` files) rather than deleted (D-050); to go back, move those three files back over `data/hosted.sqlite` and restart.
+
+## Errors and health (G-14)
+
+Every log line is one JSON object with `level`, `scope`, `message` and its fields, already scrubbed of keys, cookies and email addresses. In Railway's log view, `@level:error` finds the errors; the "Reference …" a person sees on an error page is the `ref` field. With `ERROR_TRACKER_DSN` set, the same errors also reach the tracker, grouped by where they happened.
+
+A super admin signed in can open `/api/health?deep=1` for the state behind the plain health check: the job queue, each background task's last run (a task that stops running also shows on Today), AI errors in the last hour, the last backup, free space on the volume, and whether OpenAI and TypeSafe answer. Anyone else gets the plain `ok`, which is what Railway's health check reads.
 
 ## Backups (D-165)
 
@@ -110,7 +118,7 @@ PR ──merge──▶ main ──Railway──▶ staging  (own volume, fixtur
                  └─Promote to live─▶ production ──Railway──▶ live site
 ```
 
-- **Promote to live** (`.github/workflows/promote.yml`) fast-forwards `production` to the tip of `main`, or to a commit you name. It refuses a commit that isn't on `main` or whose CI isn't green. The live site restarts for about a minute, so run it when no one is mid-task.
+- **Promote to live** (`.github/workflows/promote.yml`) fast-forwards `production` to the tip of `main`, or to a commit you name. It refuses a commit that isn't on `main` or whose CI isn't green: both the tests (`check`) and the audit gate and secret scan (`security`, G-06). The live site restarts for about a minute, so run it when no one is mid-task.
 - **Releases** (G-02b). Each promote tags the commit `live-YYYY.MM.DD` (`.2` for a second that day) and makes a GitHub release listing the merges since the last one: the repository's Releases page is the changelog. Settings › System names the commit the site runs, so you can match it to its release. A rollback makes no release; the site then runs an older release's commit.
 - **Staging's data** is its own: a separate volume, database and spend ceiling. Uploading a pack to staging (`railway volume files --environment staging --volume <staging volume> upload …`) never touches the live data.
 - **Roll back live** (`.github/workflows/rollback.yml`, G-02) moves `production` back to a commit it already ran, when a release goes wrong. It refuses a commit production never had or whose CI isn't green, and, unless you tick "Go back past database migrations", one that would step over a migration: the database keeps a migration's changes, so the older code must tolerate them (additive ones usually are). Promote to live moves forward again once `main` is fixed. Before staging is set up, use Railway's **Redeploy** on an earlier deployment instead.
@@ -124,6 +132,11 @@ PR ──merge──▶ main ──Railway──▶ staging  (own volume, fixtur
 4. In staging, check the service has its **own new volume** at `/app/data`, not `rfx-data`.
 5. Staging variables: its own `SITE_PASSWORD`, `OPENAI_SPEND_CEILING_USD` = `3`, `SEED_FIXTURE_ON_EMPTY` = `1` (or upload a pack instead). Keep `OPENAI_API_KEY`, `TYPESAFE_API_KEY`, `AI_DEFAULT_PROVIDER`.
 6. Staging › Settings › Networking › **Generate Domain**. Optional: turn on **Serverless** so staging sleeps when idle.
+7. GitHub › Settings › Branches › add a rule for `main`: require the `check` and `security` status checks before merging (G-06).
+
+### Secret scan (G-06)
+
+CI's `security` job scans the files on each push with gitleaks (pinned, checksum checked; the `gitleaks/gitleaks-action` is the fallback if the download ever moves). It reads the files, not the history, so run one scan of the history once from a Mac with gitleaks installed: `gitleaks detect --source . --redact --config .gitleaks.toml`. Anything it finds is rotated with the provider, not just deleted.
 
 ## Later: Vercel
 

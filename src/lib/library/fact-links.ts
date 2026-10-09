@@ -174,6 +174,33 @@ export function factLinkCounts(db: Db): Map<string, FactLinkCount> {
   return new Map([...per].map(([id, m]) => [id, { answers: m.size, disagree: [...m.values()].filter(Boolean).length }]));
 }
 
+/**
+ * Per fact id, the answers counted as disagreeing in `factLinkCounts`, by id and title, so "2 disagree"
+ * opens those two entries rather than a filter that may hold none of them (design audit S1-07).
+ */
+export function disagreeingAnswers(db: Db): Map<string, Array<{ id: string; title: string }>> {
+  const effective = new Map<string, string>();
+  for (const c of effectiveFacts(db.select().from(facts_registry).all())) {
+    effective.set(c.fact.fact_id, c.fact.fact_id);
+    if (c.superseded) effective.set(c.superseded.fact_id, c.fact.fact_id);
+  }
+  const rows = rawClient(db)
+    .prepare(
+      `SELECT DISTINCT l.fact_id, c.content_item_id AS id, c.title FROM fact_links l
+       JOIN content_items c ON c.content_item_id = l.content_item_id AND c.content_hash = l.content_hash
+       WHERE l.verdict IN ('red', 'blocked') AND c.trust_status NOT IN (${RETIRED_TRUST.map(() => "?").join(", ")})
+       ORDER BY c.title`,
+    )
+    .all(...RETIRED_TRUST) as Array<{ fact_id: string; id: string; title: string }>;
+  const out = new Map<string, Array<{ id: string; title: string }>>();
+  for (const r of rows) {
+    const key = effective.get(r.fact_id) ?? r.fact_id;
+    const list = out.get(key) ?? out.set(key, []).get(key)!;
+    if (!list.some((e) => e.id === r.id)) list.push({ id: r.id, title: r.title });
+  }
+  return out;
+}
+
 export interface FanOutReport {
   label: string;
   from: string;
