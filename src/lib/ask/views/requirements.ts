@@ -6,6 +6,7 @@ import { clipAtWord } from "@/lib/text/clip";
 import { outside } from "../untrusted";
 import { defineView } from "../view";
 import { entryWords } from "./library";
+import { rfpLines, type Lines } from "./lines";
 
 const FILTERS = ["all", "gates", "artifacts"] as const;
 
@@ -13,12 +14,12 @@ const FILTERS = ["all", "gates", "artifacts"] as const;
 const cite = (c: CitationRef) => ({ where: outside("buyer_file", c.label), excerpt: outside("buyer_file", c.excerpt) });
 
 /** A row as the table lists it, its words clipped as a row shows them. */
-function row(r: RequirementView) {
-  if (r.kind === "heading") return { id: r.id, heading: outside("buyer_file", r.text), level: r.heading_level };
+function row(r: RequirementView, lines: Lines) {
+  if (r.kind === "heading") return { id: r.id, heading: lines.line(r.id, r.text), level: r.heading_level };
   return {
     id: r.id,
     label: r.label,
-    text: outside("buyer_file", clipAtWord(r.text, 160)),
+    text: lines.line(r.id, clipAtWord(r.text, 160)),
     kind: r.kind,
     mandatory: r.mandatory,
     response: r.response,
@@ -29,12 +30,12 @@ function row(r: RequirementView) {
 }
 
 /** A row opened: its words in full, where the package says it, the library's best answer, and its gate. */
-function opened(r: RequirementView) {
+function opened(r: RequirementView, lines: Lines) {
   const g = r.gate;
   return {
     id: r.id,
     label: r.label,
-    text: outside("buyer_file", r.text),
+    text: lines.line(r.id, r.text),
     kind: r.kind,
     heading_level: r.heading_level,
     mandatory: r.mandatory,
@@ -86,7 +87,8 @@ const form = (a: ArtifactView) => ({
  * `?library=`, `?q=` and `?req=` as the page is: the counts, the library read, the rows that match,
  * and the open row in full with where the package says it and its gate; on `?filter=artifacts`, the
  * forms and exhibits. The requirements, headings, files and quotes are the buyer's, and so are the
- * reader's reasons for a gate, which are made of them: all of it comes back marked.
+ * reader's reasons for a gate, which are made of them: all of it comes back marked, except the
+ * requirements and headings a person has reviewed with nothing planted in them (`./lines`, audit B4).
  */
 export const requirementsPageView = defineView({
   route: "/rfps/[rfp_id]/requirements",
@@ -112,6 +114,7 @@ export const requirementsPageView = defineView({
     const { rfp_id } = params;
     if (!db.select({ id: rfp_opportunities.rfp_id }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()) return null;
     const data = requirementsView(db, rfp_id);
+    const lines = rfpLines(db, rfp_id);
     const want = search.get("filter");
     const filter = FILTERS.find((f) => f === want) ?? "all";
     const kind = search.get("kind");
@@ -134,7 +137,7 @@ export const requirementsPageView = defineView({
       library_read: data.coverage,
       ...(filter === "artifacts"
         ? { forms_and_exhibits: data.artifacts.map(form) }
-        : { search: { kind, mandatory, library, q: words.join(" ") || null }, shown: matches.length, rows: matches.map(row), open: open ? opened(open) : null }),
+        : { search: { kind, mandatory, library, q: words.join(" ") || null }, shown: matches.length, rows: matches.map((r) => row(r, lines)), open: open ? opened(open, lines) : null }),
     };
   },
 });

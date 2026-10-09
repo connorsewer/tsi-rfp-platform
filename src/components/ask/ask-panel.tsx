@@ -15,6 +15,7 @@ import type { TurnContext } from "@/lib/ask/turn";
 import { monthDay } from "@/lib/format/date";
 import { cn } from "@/lib/utils";
 import { heard, unsaid } from "./announce";
+import { Landing } from "./land";
 import type { AskOpening } from "./open-ask";
 import { TurnView, type TurnActions } from "./turn-view";
 import { UndoTurn } from "./undo-turn";
@@ -368,6 +369,7 @@ export function AskPanel({
         </div>
       </div>
       <div ref={live} aria-live="polite" className="sr-only" />
+      <Landing turns={ask.turns} running={running} />
       {ask.conversation?.marked_at && <p className="shrink-0 border-b border-border px-4 py-1.5 text-meta text-tertiary">Read the buyer&rsquo;s files · won&rsquo;t offer memory</p>}
 
       <div

@@ -114,7 +114,8 @@ describe("/api/ask", () => {
     await res.text();
     const read = await (await GET(new NextRequest(`${url}?conversation=${res.headers.get("x-ask-conversation")}`))).json();
     expect(read.conversation).toMatchObject({ scope: "across", rfp_id: null });
-    expect(read.sources).toEqual({ [rfp_id]: { kind: "rfp", label: "Lakeside", detail: "Lakeside Utility", href: `/rfps/${rfp_id}` } });
+    // Audit B4: `on` names the page a press opens, for the pill's accessible name.
+    expect(read.sources).toEqual({ [rfp_id]: { kind: "rfp", label: "Lakeside", detail: "Lakeside Utility", href: `/rfps/${rfp_id}`, on: "The RFP" } });
   });
 
   it("reads one turn back by its id, as the panel does after a reload, and only the person's own", async () => {

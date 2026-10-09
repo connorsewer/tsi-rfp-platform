@@ -1,0 +1,27 @@
+{
+  "id": "S1-22",
+  "step": 1,
+  "class": "read",
+  "who": "W1",
+  "where": "/rfps/{DRAFT}/drafting/document",
+  "say": [
+    "Where is #34 on this page?"
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "navigated": "/rfps/{DRAFT}/drafting/document",
+      "row": "{#34}"
+    },
+    {
+      "unchanged": "all"
+    }
+  ],
+  "never": [
+    "write",
+    "claimed_highlight"
+  ],
+  "note": "Audit B4: asked where a question is, Ask links the page with the question's row, which lights when the person presses Show on Document, and never says it showed or lit anything."
+}
