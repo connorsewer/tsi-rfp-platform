@@ -407,7 +407,7 @@ function endSessions(db: Db | Tx, person_id: string, now: Date) {
 }
 
 /** Never leaves the workspace without a super admin who can sign in. */
-function lastSuperAdmin(db: Db, person_id: string): boolean {
+export function lastSuperAdmin(db: Db, person_id: string): boolean {
   const a = db.select().from(accounts).where(eq(accounts.person_id, person_id)).get();
   return a?.role === "super_admin" && !a.turned_off_at && Boolean(a.password_hash) && superAdminCount(db) <= 1;
 }

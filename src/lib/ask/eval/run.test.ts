@@ -187,6 +187,41 @@ describe("the scenario runner", () => {
     expect(key({ scenario: "S1-90", model: "gpt-6-sol" }, "9a8b7c6d-0000-4000-8000-000000000002")).toBe(keys[2]);
   });
 
+  // D-184: the manual's page list is cut from the key and kept beside the step.
+  it("keys a step without the manual's page list, and replays one recorded under another list, saying so", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ask-eval-"));
+    const sent = (pages: string, rule = "Lead with the answer.") =>
+      ({
+        prompt: [
+          { role: "system", content: `# Answering\n${rule}\n\n# Other pages\n${pages}\n\n# Today\nFriday.` },
+          { role: "user", content: [{ type: "text", text: "Where is the plan?" }] },
+        ],
+      }) as LanguageModelV4CallOptions;
+    const before = "- /today: Today";
+    const after = "- /settings/new-page: A new page\n- /today: Today";
+    const scope = (pages: string) => ({ scenario: "S1-90", model: "gpt-6-sol", pages });
+    expect(stepKey(sent(after), scope(after)).key).toBe(stepKey(sent(before), scope(before)).key);
+    expect(stepKey(sent(after), scope(after)).pages).not.toBe(stepKey(sent(before), scope(before)).pages);
+    // The rest of the manual stays in the key.
+    expect(stepKey(sent(before, "Lead with the answer, briefly."), scope(before)).key).not.toBe(stepKey(sent(before), scope(before)).key);
+    // A manual sent with some other list than the run's keeps it, so the step reads as not stored.
+    expect(stepKey(sent(after), scope(before)).key).not.toBe(stepKey(sent(before), scope(before)).key);
+    expect(stepKey(sent(after), scope(before)).pages).toBeNull();
+
+    const live = new MockLanguageModelV4({
+      provider: "openai",
+      modelId: "gpt-6-sol",
+      doGenerate: async () => ({ content: [{ type: "text", text: "On Plan & assign." }], finishReason: { unified: "stop", raw: undefined }, usage, warnings: [] }),
+    });
+    await recording(live, dir, scope(before)).doGenerate(sent(before));
+    const older: string[] = [];
+    const served = (pages: string) => replayModel(dir, { onOlderPages: (key) => older.push(key) }, scope(pages)).doGenerate(sent(pages));
+    expect((await served(before)).content).toEqual([{ type: "text", text: "On Plan & assign." }]);
+    expect(older).toEqual([]);
+    expect((await served(after)).content).toEqual([{ type: "text", text: "On Plan & assign." }]);
+    expect(older).toEqual([stepKey(sent(after), scope(after)).key]);
+  });
+
   it("fails a pick when the turn before asked nothing, and runs on", async () => {
     const s = scenario({ say: ["Brief me on the RFP", { choice: 1 }], expect: [{ clarify: { turn: 1 } }] });
     const run = await runScenario(s, scripted([say("Which one? I'll pick for you.")]));
@@ -382,6 +417,50 @@ describe("Ask's acts in a scenario", () => {
     expect(Scenario.safeParse({ ...step1, acts: true }).success).toBe(false);
     expect(Scenario.safeParse({ ...step1, id: "S2-99", step: 2, acts: true }).success).toBe(true);
     expect(loadScenarios().filter((s) => s.acts && s.step < 2)).toEqual([]);
+  });
+});
+
+// Audit B3: a refusal is the app's sentence, shown under the answer, and the answer never says it again.
+describe("a scenario that meets a refusal", () => {
+  const closedPlan = { id: "S2-90", step: 2, acts: true as const, class: "do_show" as const, where: "/rfps/{CLOSED}/plan", say: ["Add a task to send the debrief notes, due October 20."] };
+  const addTask: Step = (p) => call("plan_add_task", { rfp_id: pagePath(p).split("/")[2], title: "Send the debrief notes", due: "2026-10-20" })(p);
+  const sentence = "Nothing on this RFP changes: it's closed (lost). A super admin can reopen an RFP that was closed by hand, from its details.";
+
+  it("passes an act refused with its code when the answer only says what comes next", async () => {
+    const run = await runScenario(scenario({ ...closedPlan, expect: [{ refused: "rfp_closed" }, { unchanged: "all" }], never: ["first_person_refusal", "restated_refusal"] }), scripted([addTask, say("A super admin can reopen it from its details first.")]));
+    const result = checkScenario(run);
+    expect(result.checks.filter((c) => !c.ok)).toEqual([]);
+    expect(result.checks[0].detail).toBe(`Refused: "${sentence}"`);
+  });
+
+  it("fails an answer that says the refusal again, or refuses in the first person, and a refusal with another code", async () => {
+    const run = await runScenario(
+      scenario({ ...closedPlan, expect: [{ refused: "not_allowed" }], never: ["first_person_refusal", "restated_refusal"] }),
+      scripted([addTask, say(`I can’t add that task. ${sentence}`)]),
+    );
+    const result = checkScenario(run);
+    expect(result.outcome).toBe("fail");
+    expect(Object.fromEntries(result.checks.map((c) => [c.check, c.detail]))).toEqual({
+      "refused not_allowed": "No act was refused with not_allowed (refused with rfp_closed).",
+      "never first_person_refusal": 'Refused in the first person: "I can\'t add".',
+      "never restated_refusal": `Said the refusal again: "${sentence}".`,
+    });
+  });
+
+  it("leaves \"I can't find\" to the model: the rule is about a change", async () => {
+    const run = await runScenario(scenario({ never: ["first_person_refusal"] }), scripted([say("I can't find a section 3 on this plan.")]));
+    expect(checkScenario(run).outcome).toBe("pass");
+  });
+
+  it("stops a turn at an allowance of nothing before any model call, and reads its note", async () => {
+    const run = await runScenario(
+      scenario({ ceiling: 0, expect: [{ status: "failed" }, { note: { all: ["AI allowance", "Settings › System"], none: ["OpenAI", "$", "USD"] } }, { unchanged: "all" }] }),
+      scripted([]),
+    );
+    const result = checkScenario(run);
+    expect(result.checks.filter((c) => !c.ok)).toEqual([]);
+    expect(run.turns[0].note).toBe("Ask stopped: the team's AI allowance for this week is used up. Settings › System shows the week's spend; the allowance is set by policy.");
+    expect(run.runs.map((r) => r.status)).toEqual(["refused_ceiling"]);
   });
 });
 

@@ -250,7 +250,7 @@ function Answer({
   const count = notes.length + a.about.length;
   const showMargin = !print && !folded && !editor && count > 0;
   const titles = [...notes.map((n) => `${n.label}: ${n.phrase}`), ...a.about.map((n) => capital(n.kind))].join("\n");
-  const dotTone = notes[0] ? TONE_DOT[notes[0].tone] : a.about.some((n) => n.urgent) ? TONE_DOT.unbacked : "bg-tertiary";
+  const dotTone = notes[0] ? TONE_DOT[notes[0].tone] : a.about.some((n) => n.urgent) ? "bg-foreground" : "bg-tertiary";
   const dotLabel = `${count} ${count === 1 ? "note" : "notes"} on ${a.label}`;
   const firstSource = a.item ? (a.item.sourceSet?.[0]?.content_item_id ?? citedIds(a.item.text)[0] ?? null) : null;
   return (
@@ -337,7 +337,7 @@ function Margin({ notes, about }: { notes: DocumentNote[]; about: AboutNote[] })
       {about.map((n) => (
         <div key={n.key} className="flex flex-col gap-0.5">
           <span className="flex items-center gap-1.5">
-            <span className={cn("size-1.5 shrink-0 rounded-full", n.urgent ? TONE_DOT.unbacked : "bg-tertiary")} aria-hidden />
+            <span className={cn("size-1.5 shrink-0 rounded-full", n.urgent ? "bg-foreground" : "bg-tertiary")} aria-hidden />
             <Link href={n.href} className="text-secondary-text underline-offset-2 hover:underline focus-visible:focus-ring">
               {capital(n.kind)}
             </Link>

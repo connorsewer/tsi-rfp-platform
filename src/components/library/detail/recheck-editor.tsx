@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { SubmitButton } from "@/components/tsi/submit-button";
+import { FormError } from "@/components/tsi/form-error";
 
 type Result = { ok: boolean; message: string };
 
@@ -99,9 +100,9 @@ export function RecheckEditor({
       </label>
       <ChoiceSelect id={cid} value={every} onValueChange={setEvery} options={[{ value: POLICY, label: `${policyWords}, by policy` }, ...cadences]} className="w-auto self-start" />
       {error && (
-        <p role="alert" className="text-meta text-gov-contradicts">
+        <FormError className="text-meta">
           {error}
-        </p>
+        </FormError>
       )}
       <div className="flex flex-wrap items-center gap-2">
         <SubmitButton missing={changed ? null : "Change something to save."} pending={pending} keys={null} primary={false} className="h-7 gap-1" hintClassName="order-last basis-full">

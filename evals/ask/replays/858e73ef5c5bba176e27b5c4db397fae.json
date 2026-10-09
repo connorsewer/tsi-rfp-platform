@@ -1,0 +1,73 @@
+{
+ "key": "858e73ef5c5bba176e27b5c4db397fae",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0263d0a9a174c5ca006ac927fb8e5887d2985cbfc8b57bc249",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0263d0a9a174c5ca006ac927fb8e5887d2985cbfc8b57bc249",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0263d0a9a174c5ca006ac927fb8e5887d2985cbfc8b57bc249",
+   "delta": "**2026 win rate by line of business, based on recorded outcomes:**\n\n- **HCRCM: 0%** (0 wins, 1 loss). Lakeview Medical Center’s self-pay collections RFP was recorded as lost on September 18, 2026. [[/rfps/⟨id:7⟩]][[/rfps/⟨id:7⟩/submission/debrief]]\n- **Other lines: no 2026 win rate to calculate** from the outcomes shown. The other closed loss is an ARM RFP recorded as lost in 2023, so it does not count toward this year. [[/rfps]][[/rfps/⟨id:8⟩]][[/rfps/⟨id:8⟩/submission/debrief]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0263d0a9a174c5ca006ac927fb8e5887d2985cbfc8b57bc249",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0263d0a9a174c5ca006ac927fb8e5887d2985cbfc8b57bc249",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11243,
+     "noCache": 3,
+     "cacheRead": 10655,
+     "cacheWrite": 585
+    },
+    "outputTokens": {
+     "total": 226,
+     "text": 226,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11243,
+     "input_tokens_details": {
+      "cache_write_tokens": 585,
+      "cached_tokens": 10655
+     },
+     "output_tokens": 226,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11469
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0263d0a9a174c5ca006ac927faa1e887d29a634b49f130c5ed",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

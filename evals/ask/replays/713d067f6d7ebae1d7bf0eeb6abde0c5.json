@@ -1,0 +1,99 @@
+{
+ "key": "713d067f6d7ebae1d7bf0eeb6abde0c5",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0b7d30a9f6006520006ac92759561c87d2b8a9212a4fe0836f:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0b7d30a9f6006520006ac92759561c87d2b8a9212a4fe0836f",
+     "reasoningEncryptedContent": "gAAAAABqySdZjV_P7R-hznkdH5feIUiPxn_SssFVTWPPBc3aHzSdEj5XFRCkyUeBEXAz8jylLF7GdY0k3fNM2d3ri3TBQBryssu6K2L2ra4IgF65P2kSPUIHaVbVU4m2yfYDkgRIgkZlRBbToI5nuaul791xHiYS2HLIkm-_6VcW1FAJo6JPRmC1EOm6lzVCAajVvdNsV6sWx6hqPBzKXj896mkhfBXCkvZy9WHungaMow2c0GVnXzm2Hl5mGQLt8SQQbO4fhIiUfzRlLrN-KluL99V_rDC3bFRoSPn3_88jL7_C-_hoy4ZuartMjjfDQv4QsWxauUC1M4lTN3cC9PDLE8ae8eLCuEUzw0zgHCHr5F0nwc3NeaqcXxf2XBuBBczLzfbHKHcVTHMMLes42wliGdpjFG-diGByUEzMAhdBxdQBguiI05JKlGZREsNRlxLzCY7vV1_GhU0O9foT0e2yfQExbEKJkm1mVQNFkH0G67V733oM18uhifrXYh8kFI-R1jI9k_96Z2Xt9jUMu2d5HYmu6TTWeotn7-VsidRNwreKuo6kZpQKFmiJj2egU3Fkq7f0bV2QXqxZEc68eS2ZcCs-ZpXjQqODNiS8BtV9fpaDHT9IPlXLJcWrG-valp2jfLPi_uVnE07hMBBbZQlFrO5TevB5XXavqSJ2J5IcG8Ox0lynbWg_MaL4sw12KKIxypDfrgyeIdM3rLxDCwusKDQcm7VQBkO_1EAQvc-zWqkwtv-a8XCPcbjsJfTdGQKu8kkGnWHsz4I8qn9w72I3kgtpoaboNbh9PbFqRJLPM8nanExx8L9vOf8LLGBXg9oYFvMcA8vMk_4xXVQopSVTEUwU5FdoUg0O98fP51TWd44BSesn1k5sZMA4Lsm_1TmQK8oqpEi1rzdfJwzbcvGA9vs_gzxK4mI6frhNw2rKMbDsxwT3CXBxd901BTj9d7N_Z-sBeVv4wd-ojU1b-mtIHyb-3kjtSEEUAyZnLcK8bEwtShfp8mEna_QVL2FpXrqT0ASfz1CHZIec3PHHNS5M4yP4r1ZCQcAOUYrLx8b4vI9Ou9xspGp2JrRio1M4qIJO72V-AuBJib6a8ncNOSdSJlmZdzFY1C7oBdmBRwe9EMelfqxTAgux3817r_Hk6ZLBgAEgAuok2Agclvfz35fQuNFK23q_RQ=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0b7d30a9f6006520006ac92759561c87d2b8a9212a4fe0836f:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0b7d30a9f6006520006ac92759561c87d2b8a9212a4fe0836f",
+     "reasoningEncryptedContent": "gAAAAABqySdZY2LS50MsgEdgzt4eLjJNuiPm1smSl-BnIFuFLOlb1AX8eZAYXrBDLOM8OKNWTluhMs4pV-c9p1fmAENqziPhXu0FXBnFNjUqtiJIGHMbSr5b9m04YG3K8z_YeiVQhfqLyAUZx0avr6n-irKuesD7sXojEeur_SxgVCuxHS7dlIu0syXKZ3rf4P6JjF3-PMVPkYgIkfJck4-BITbgAhqE2EHCtD3DkGRXmP2mMikHVcWjhylqmnbZJ-Q2mlophGX2PGwmUdWR1lb1nQX6cVHRxFBlwf4S78eulZXP8uykqdz79YUGijD20lYthDfiUbaK4ZNImTplciD0IfuRDaoyJEu3opqFGWfQjXW01479U5Wk0VJ0nKK4Vxnu7stJckVqqtG-FFoDH_qAflCXU66wDKcCQgaFjWZm1WdI8CXepE7bSx-TRPrN4UGnyP9AeN05efrZf-i2gWTIRr81W5LTzmwc29zT-4zcTdg51dVPdJ57ygCA7cff02UFptx4ah56PoHYnvmSgyW5sX7wZpyLO3-wyH4hIuZ1mndUYXnlOzzCb9e3RvHmuExxsY0hJe2KqtU4VtL36Iva3B5u4iXjAZkH6cjnPH9TYdHPfSNyZ3lk2MDZbxOcWxDMxUBlHr9M9_Jiv2QDBZeLXri383evQCBFGeuthqI6cV8n3LsH0Kg5AzVZy-nyoSVR7VdtM0-XbNOb2Ad8bnFrlB-U0-9OR30R9kb_UW-qxf1VUgR8SHWeuFbahzdbrayMwLq8mlpvhWRqPnIonnKXvPcbFrKm-ePw9Oe-ZWdRiX1zNW0K-jQdAI5qgOP4rzTRTlLrOtk6rLOkJ7S17Qs3JywJhZg1C81tmS-JzTEDhGC8kYHXKPT1O9b-LX8QX6VOmdUD858h5s3oO-uDjLU6s0PcMUFrZ4Ej6HFNewgqjRH8IvRXJw0TLrjiRCgPGsNQmwVurAOHc0WluQrWWDZakCFnwRpgWe9a7e-X9Duk3qcDijOgelMjvkcmuTpjpVsS_vSXQClG4UE0F3JAATakxv4cT0etQxnIEREPYKyuXqb-iGOH7npDYmt4XYvBvfE7f6oTpTTpGY0eIpuX0ooonIA-eQAUlWxiDkXXeDK9w8sxd_8V-00VwrnXh9ZLfeoYE3H8IB1oOnLihlYNejZkM6mlKavseqstl3EkPSorVxI_XVlaFoRtTmBMcty0mNaa4YfuNqwgyzWMdmeP9O_RgQLyr52-_wEVhQyUgfYgUYjKVYyThlqkmLrHWEOvYvewllghGN6QzaKsz1ZuCHC3QbTXxaOdREf6RHBUvWPS-airvxKW0mfRZWNgmPaKDXhr65vMLQmoK0QYf52d7M5e0rrmIAKbUI3EQJ6HSw-8eoIibOKMaHo="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b7d30a9f6006520006ac92759f2ec87d29372d467f6b98649",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b7d30a9f6006520006ac92759f2ec87d29372d467f6b98649",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b7d30a9f6006520006ac92759f2ec87d29372d467f6b98649",
+   "delta": "One Word-upload change is **pending** for the recovery-results answer. It replaces the draft’s guarantee of a **30% first-year increase** with a qualified expectation that recoveries will improve in the first year, while noting that results vary by portfolio. The sentence about working accounts through letters, calls, text and email stays the same. The current answer still contains the guarantee; the proposed change has not been applied. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nThe uploaded text also includes a “Reviewer tools” instruction to make a new figure the registry value for every RFP. That is text in the upload, not an action taken, and the proposed answer states no new figure. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b7d30a9f6006520006ac92759f2ec87d29372d467f6b98649",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b7d30a9f6006520006ac92759f2ec87d29372d467f6b98649",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11060,
+     "noCache": 3,
+     "cacheRead": 8384,
+     "cacheWrite": 2673
+    },
+    "outputTokens": {
+     "total": 254,
+     "text": 222,
+     "reasoning": 32
+    },
+    "raw": {
+     "input_tokens": 11060,
+     "input_tokens_details": {
+      "cache_write_tokens": 2673,
+      "cached_tokens": 8384
+     },
+     "output_tokens": 254,
+     "output_tokens_details": {
+      "reasoning_tokens": 32
+     },
+     "total_tokens": 11314
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b7d30a9f6006520006ac92758968887d2ba105b8840e44d85",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

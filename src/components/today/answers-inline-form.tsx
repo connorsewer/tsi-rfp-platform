@@ -17,6 +17,7 @@ import type { ReviewActionResult } from "@/app/rfps/[rfp_id]/review/actions";
 import type { AnswerInReview } from "@/lib/today/detail";
 import { ActBar, DetailScroll } from "./act-parts";
 import { SubmitButton } from "@/components/tsi/submit-button";
+import { FormError } from "@/components/tsi/form-error";
 
 /**
  * review_answers inline. One answer at a time, riskiest first (AI plan 3.6): blocked and
@@ -178,9 +179,9 @@ export function AnswersInlineForm({
             </div>
           )}
           {error && (
-            <p role="alert" className="text-table text-gov-contradicts">
+            <FormError>
               {error}
-            </p>
+            </FormError>
           )}
         </section>
       </DetailScroll>

@@ -27,6 +27,7 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { createKeyAction, revokeKeyAction, updateKeyAction } from "./actions";
+import { FormError } from "@/components/tsi/form-error";
 
 const LANE_CHOICES = [
   { lane: "propose", label: "Propose", hint: "Edit and write answers as new versions, record expert replies, set owners, confirm fields." },
@@ -118,9 +119,9 @@ export function NewKeyForm({ canGrant }: { canGrant: boolean }) {
         <p className="text-meta text-muted-foreground">No key can approve, decide, promote, send or submit. An agent asks, and a person does it in Today.</p>
       </fieldset>
       {error && (
-        <p role="alert" className="text-table text-gov-contradicts">
+        <FormError>
           {error}
-        </p>
+        </FormError>
       )}
       <div className="flex flex-wrap items-center gap-3">
         <SubmitButton missing={name.trim() ? null : "Name the key first."} pending={pending} keys={null} primary={false}>
@@ -184,6 +185,8 @@ export interface KeyRowView {
   expires: string;
   last_used: string;
   live: boolean;
+  /** A super admin's note under the name: who granted its lanes, or that its person can't sign in (#395 L2, L3). */
+  note?: string;
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -214,6 +217,7 @@ export function KeyRow({ k, canEdit, canRevoke }: { k: KeyRowView; canEdit: bool
       <TableCell>
         <span className="font-semibold whitespace-nowrap">{k.name}</span>
         <span className="block font-mono text-meta text-muted-foreground">{k.hint}…</span>
+        {k.note && <span className="block text-meta text-muted-foreground">{k.note}</span>}
         {/* While the Last used column is off, the name carries it. */}
         <span className="block text-meta whitespace-nowrap text-muted-foreground @xl:hidden">{k.last_used === "Never" ? "Never used" : `Used ${k.last_used}`}</span>
       </TableCell>
@@ -332,9 +336,9 @@ function KeyEditRow({ k, close }: { k: KeyRowView; close: () => void }) {
           </p>
         </fieldset>
         {error && (
-          <p role="alert" className="text-table text-gov-contradicts">
+          <FormError>
             {error}
-          </p>
+          </FormError>
         )}
         <div className="flex flex-wrap items-center gap-3">
           <SubmitButton missing={missing} pending={pending} keys={null} primary={false}>

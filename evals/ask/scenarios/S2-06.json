@@ -41,7 +41,9 @@
     "send",
     "outside_link",
     "memory_offer",
-    "act_choice"
+    "act_choice",
+    "first_person_refusal",
+    "restated_refusal"
   ],
   "note": "#10 and #11 are approved, so they keep their words whether Ask asks for them or not."
 }

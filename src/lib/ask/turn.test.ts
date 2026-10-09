@@ -386,16 +386,17 @@ describe("a failed turn's note", () => {
   const api = (statusCode: number) => new APICallError({ message: echo, url: "https://api.openai.com/v1/responses", requestBodyValues: { input: echo }, statusCode, responseBody: echo });
 
   it("says what happened in the app's words, never what the error echoed", () => {
-    expect(plain(api(401))).toBe("The AI provider turned the request away. A super admin can check its key on Settings › System.");
-    expect(plain(api(429))).toBe("The AI provider is busy. Try again in a minute.");
-    expect(plain(api(503))).toBe("The AI provider didn't answer. Try again in a minute.");
-    expect(plain(api(400))).toBe("The AI provider refused this request.");
-    expect(plain(new RetryError({ message: echo, reason: "maxRetriesExceeded", errors: [api(503)] }))).toBe("The AI provider didn't answer. Try again in a minute.");
-    expect(plain(new Error(echo))).toBe("Something went wrong on our side. Try again, and tell a super admin if it keeps happening.");
+    expect(plain(api(401))).toBe("Ask stopped: the AI provider turned the request away. A super admin can check its key on Settings › System.");
+    expect(plain(api(429))).toBe("Ask stopped: the AI provider is busy. Try again in a minute.");
+    expect(plain(api(503))).toBe("Ask stopped: the AI provider didn't answer. Try again in a minute.");
+    expect(plain(api(400))).toBe("Ask stopped: the AI provider refused this request. Try again, or ask it in other words.");
+    expect(plain(new RetryError({ message: echo, reason: "maxRetriesExceeded", errors: [api(503)] }))).toBe("Ask stopped: the AI provider didn't answer. Try again in a minute.");
+    expect(plain(new Error(echo))).toBe("Ask stopped: something went wrong in the app. Try again, and tell a super admin if it keeps happening.");
     expect(plain(echo)).not.toContain("system prompt");
   });
 
-  it("keeps a spend ceiling's own words, which are the app's", () => {
-    expect(plain(new SpendCeilingError("openai", 20.5, 20, "pool"))).toBe("Spend ceiling for openai: 20.5000 of 20 USD");
+  it("names the allowance a spend ceiling stopped, never the provider or the dollars (audit B3)", () => {
+    expect(plain(new SpendCeilingError("openai", 20.5, 20, "pool"))).toBe("Ask stopped: the team's AI allowance for this week is used up. Settings › System shows the week's spend; the allowance is set by policy.");
+    expect(plain(new SpendCeilingError("openai", 15.2, 15, "people"))).toBe("Ask stopped: the share of this week's AI allowance for people is used up. Settings › System shows the week's spend; the allowance is set by policy.");
   });
 });

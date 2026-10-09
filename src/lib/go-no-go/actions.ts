@@ -3,7 +3,10 @@ import { defineAction } from "@/lib/actions/define";
 import { latestPackage } from "@/lib/decide/context";
 import { canMakeGoNoGo } from "@/lib/decide/go-no-go";
 import { refuse } from "@/lib/actions/refusal";
-import { latestGoNoGo, makeGoNoGo } from "./store";
+import { eq } from "drizzle-orm";
+import { people, review_requests } from "@/lib/domain/schema";
+import { shareGoNoGo, unshareGoNoGo } from "./share";
+import { goNoGoVersion, latestGoNoGo, makeGoNoGo } from "./store";
 
 /**
  * The go/no-go summary's acts, defined once (WO-ask step 0a). Making a version is a do act: it
@@ -11,6 +14,8 @@ import { latestGoNoGo, makeGoNoGo } from "./store";
  * version may already be linked or downloaded, so Ask puts it on a card (D-181's press rule).
  */
 type Said = { ok: boolean; message: string; sequence?: number };
+/** The link's path is the token: it is returned to the person who made it, once, and kept nowhere. */
+type Linked = Said & { path?: string; expires_at?: string };
 
 const rfp_id = z.string().min(1).describe("The RFP's id.");
 const onRfp = (i: { rfp_id: string }) => i.rfp_id;
@@ -43,5 +48,59 @@ export const GO_NO_GO_ACTIONS = {
       if (!r.ok) return r;
       return { ok: true, message: "Summary made. Earlier versions are kept.", sequence: r.version.sequence };
     },
+  }),
+
+  /**
+   * Shares one frozen version with one person on the People list, by a link they read with no
+   * account (D-018, D-176). A link reaches someone outside the app, so it is a confirm act: Ask
+   * never makes one on its own. It works on a closed RFP (D-181, amended 9 Oct).
+   */
+  go_no_go_link: defineAction({
+    name: "go_no_go_link",
+    title: "Share the go/no-go summary",
+    describe: "Makes a read-only link to one version of the go/no-go summary for one person on the People list; their earlier link for this RFP stops working.",
+    class: "confirm",
+    who: "writer",
+    undo: "none",
+    closedOk: true,
+    input: z.object({ rfp_id, person_id: z.string().min(1, { error: "Choose a person." }).describe("The person's id, from the People list."), sequence: z.number().int().positive().optional().describe("The summary version; the newest when left out.") }),
+    rfp: onRfp,
+    refresh: (i) => [`/rfps/${i.rfp_id}/decision/summary`],
+    preview: (i, { db }) => {
+      const version = i.sequence == null ? latestGoNoGo(db, i.rfp_id) : goNoGoVersion(db, i.rfp_id, i.sequence);
+      if (!version) return refuse("invalid_input", "Make the summary first. A link shares one version of it.");
+      const person = db.select({ name: people.name }).from(people).where(eq(people.person_id, i.person_id)).get();
+      if (!person) return refuse("invalid_input", "Choose someone on the People list.");
+      return { says: `Share the go/no-go summary with ${person.name} by a read-only link`, versions: { "go_no_go:shared": version.sequence } };
+    },
+    run: (i, { db, principal }): Linked => {
+      const r = shareGoNoGo(db, { rfp_id: i.rfp_id, person_id: i.person_id, sequence: i.sequence, requested_by: principal.actor_id });
+      if (!r.ok) return r;
+      return { ok: true, message: `Link made for ${r.to_name}. Nothing was sent.`, sequence: r.sequence, path: r.path, expires_at: r.expires_at };
+    },
+  }),
+
+  /**
+   * Withdraws a summary link: it stops opening at once for the person holding it, outside the app,
+   * so it is a confirm act like making one. Safe on a closed RFP too.
+   */
+  go_no_go_unlink: defineAction({
+    name: "go_no_go_unlink",
+    title: "Withdraw a go/no-go summary link",
+    describe: "Withdraws one link to the RFP's go/no-go summary so it no longer opens.",
+    class: "confirm",
+    who: "writer",
+    undo: "none",
+    closedOk: true,
+    input: z.object({ rfp_id, review_id: z.string().min(1).describe("The link's id, from the summary page's list.") }),
+    rfp: onRfp,
+    refresh: (i) => [`/rfps/${i.rfp_id}/decision/summary`],
+    preview: (i, { db }) => {
+      const row = db.select().from(review_requests).where(eq(review_requests.review_id, i.review_id)).get();
+      if (!row || row.target_type !== "go_no_go_summary" || row.target_id !== i.rfp_id || row.status !== "open") return refuse("invalid_input", "Only an open link to this summary can be withdrawn.");
+      const person = db.select({ name: people.name }).from(people).where(eq(people.person_id, row.reviewer_person_id)).get();
+      return { says: `Withdraw ${person ? `${person.name}'s` : "the"} link to the summary`, versions: { [`review_requests:${row.review_id}`]: row.status } };
+    },
+    run: (i, { db, principal }): Said => unshareGoNoGo(db, { rfp_id: i.rfp_id, review_id: i.review_id, actor_id: principal.actor_id }),
   }),
 };

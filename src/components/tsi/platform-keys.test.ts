@@ -32,7 +32,6 @@ describe("keys on Windows", () => {
         .filter(([line]) => line.includes("⌘") && !through.test(line))
         .map(([line, n]) => `${file.slice(src.length + 1)}:${n}: ${line.trim().slice(0, 100)}`),
     );
-    // The Ask panel's two tooltips are the Ask thread's; the change is routed to it.
-    expect(offenders.filter((o) => !o.startsWith("components/ask/ask-panel.tsx"))).toEqual([]);
+    expect(offenders).toEqual([]);
   });
 });

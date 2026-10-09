@@ -22,6 +22,8 @@ import { Morph } from "@/components/tsi/morph";
 import { RouteShare } from "@/components/intake/route-share";
 import { RouteStatusLine } from "@/components/intake/route-status";
 import type { RouteShare as RouteShareData } from "@/app/intake/actions";
+import { FormError } from "@/components/tsi/form-error";
+import { Copy } from "lucide-react";
 
 /**
  * classify_intake inline. Today walks the whole queue in place, oldest first, with the same
@@ -202,7 +204,12 @@ export function IntakeInlineForm({
                 Open in Intake
               </Link>
             </p>
-            {item.duplicateOf && <p className="text-table text-gov-unverified">Looks like a duplicate of an earlier item. Check before converting.</p>}
+            {item.duplicateOf && (
+              <p className="flex items-start gap-1.5 text-table text-pretty text-muted-foreground">
+                <Copy aria-hidden className="mt-[0.2em] size-[1em] shrink-0" />
+                Looks like a duplicate of an earlier item. Check before converting.
+              </p>
+            )}
           </div>
 
           <dl className="grid grid-cols-[7rem_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-table">
@@ -244,9 +251,9 @@ export function IntakeInlineForm({
           {item.route && <RouteStatusLine route={item.route} routeAgain={routeAgain} />}
           <IntakeDecisionFields id={ids} state={d} item={item} rfps={rfps} people={people} canAddPeople={canAddPeople} />
           {error && (
-            <p role="alert" className="text-table text-pretty text-gov-contradicts">
+            <FormError>
               {error}
-            </p>
+            </FormError>
           )}
         </section>
       </DetailScroll>

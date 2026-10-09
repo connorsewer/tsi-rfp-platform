@@ -1,0 +1,63 @@
+{
+ "key": "0cf6bd1c5bdf3f041846e9eee4c10e24",
+ "pages": null,
+ "answered": {
+  "content": [
+   {
+    "type": "reasoning",
+    "text": "",
+    "providerMetadata": {
+     "openai": {
+      "itemId": "rs_05c034f3921ea72c006ac928a5a99487d293dd36a69215c46f",
+      "reasoningEncryptedContent": "gAAAAABqySipo8FhWBbyU55fo-2e2D0Rq1wpCu-oZ4YTsFnidwpprCc7T_FTCPWDOcbUjjRzqQAOfXEUlQo3omQF8kIw5cXIqjUSj51vn-FtJ9lmoChgIYxa2rYIB3bofsXxTX75nTiy-koBd7XOT7JtK05aLcsSvqOXmYmj0JpQn2C3_smAdgbCg2H911AbPDrT1EJvDTC9jW9Fs5tBzAylj99eXfxt6NwtF12FAcaDS5RjZBm_3DQbfYGN3WZ5PrtG5Fwhm6whELAsumiqa7rarzp1nlkhIxqb-xTLHvAx9W5uYbGUZF3lY_9FhWu6bGFwtKWy_kL-Wnf3nzZW52lk7LraK9SJI_qCJ-zOxFK2ZyJ9B-9UsQRjs2pV8U1XdHPOfamTsH59sBX4Oqi-R0B-46_6CByP_pI9kcV7-dUXmwch-8wIDIsGBrdpVRyjnMcqRErhngGyhLiTm_nS2hRa9idSDZWfWzy5Jv_mZPzYFq4Hhx4oPl8ps8ccPcXRA16RwumaekD-lSv_dRlVtnxlvzAI-vrJmdBLtfX6mWhhdn9WCCWvPWqmiMidXFyWHhO3Ds7dOEQJdDbu1leMkVQF2b1ubK0XO-qJILmxMJ0SVk5zU9B80o9cgmVrrlmYP2D6DuYCzmtcpY86PRCgWxZCIZQL6gi3lmXBCJSXk3PKdVgEbFLMAOiQRzh0CvR3QRqISCPJ8JpBiRRZcC8y-RB7aXNbUsx1iYlzjG1mRIr-9M1mdiaab2rBFAREz_DtmkauCZOaj5iOBXXqXtBZtcQXw-SCqOrrnOKunp_d_PUhLaMRY5NyqL8L07uo6iRCvD11idDs-3ugVCSPqaHlAGfzRfwZD33HJwM-zPcwCzK5D2QpF--WZlIu3dFc8gGV6lrd_Uu6rwAEBXXLukut2wHMMM0yp3e55UWs23wNnGmuxiryG6XAc33jxzGkfqEYx68cBUrztoecXM6pxU7FZUs0HzUIQ0a55dC5tKeLA2h0bs1swbeWFYVoX6JugNTlVu3fRPt-9YnQnxXuNKMWtXWVgeHwSTBq_3F15YYnEcQiAxsNn2qUqaoVYy6FukycSLhBlU713xQVmC3R3LwV557UTckkFrZllo0J_gV6MycwVHkldtN9Gar5w7EwQ9CoMD73xsIGLJxEiKy9SgMAlqwM-6fsnw5j0T40ZSidBfB6DTAhg9ONe8iBNuGGwWLdp_BevrAz-zDhV_TuM0KAP8tOeoyP7aVVaX5kn0eOL-3gpxPVtLOEEdsAVRQn8kXZBDQuThlpiDkhvjJy4miwJ5sNGWUyHdQ0nHHKXocnPk28ZYmTMpdos8cRRkKciB0C7UtZ26kJNU2zF3YQtxZs0q1k66qfX47U41p9Y60pyBndjzbkm-bdMw7nF8axkaKQFQLVzFRgYZHH7ym_K692VQcNZe-iDUEhvd1KMRvrwfVJwHfDi8ekSTOnOrbwbK8eCs51eowJCaleQguanHw4nQFru6CvAf-FkbQIv5TevHN0zFCQrCZr1Kd_o3xXUWuEhSBvJOJGlHnPAoeNqptGqFdGhTie6q49tUEI-YdDmk2SyNnqR9DPqvcONugQ57p7At2kwKr2IsaBBUoaVM8WGvicnFH8lHOWb_k8rqgT4Z9BbuLbK_V8wd7XWi4olnL-NX4y9otoSqLBnfjbmAmP7p0L7LHN9ZVASOOEk9czxm9pq4jbw3BELZOqsK0f88ig6CjpkSU66GQQqs-oGFv3Hg219KgbrrznbA4JHKlUu_swt2CTITAQiajrWmvwavoc_wGLug1EkDv7KTUHz85iGKjm5mgQM3F2kg0bdx0EYdytf1nwP7RCfAAjdMvd5Jx0itbI9dBt_X9rQJjeVC5xHkSxscisQLAYMYU7EJCIcWtqtnuJMozor0e8xnrQorj-eHFIUOG8A2geYGMy35nRedTtfSBdNeTIImxIAmfv51GxALmZaNDCeGAcVnIBAD6D_8Om1pZcuStb_H7hurlXL6GYDKNqsYF8rg0W-gVssp9Y8ilGkHVWmPo="
+     }
+    }
+   },
+   {
+    "type": "text",
+    "text": "{\"status\":\"cannot_complete_safely\",\"result\":null,\"failure\":{\"reason_code\":\"missing_source\",\"summary\":\"The supplied material does not establish how TSI would notify Cedar Plains of a data breach or how quickly. Answering either part would require inventing a TSI commitment.\",\"missing_inputs\":[\"TSI’s applicable data-breach notification procedure, including how Cedar Plains would be contacted\",\"The applicable notification deadline and what triggers it\"],\"required_human_action\":\"Confirm and provide TSI’s approved breach-notification procedure and timing for Cedar Plains.\"}}",
+    "providerMetadata": {
+     "openai": {
+      "itemId": "msg_05c034f3921ea72c006ac928a7730c87d2b53b469a2ecda15a",
+      "phase": "final_answer"
+     }
+    }
+   }
+  ],
+  "finishReason": {
+   "unified": "stop"
+  },
+  "usage": {
+   "inputTokens": {
+    "total": 3495,
+    "noCache": 3,
+    "cacheRead": 1492,
+    "cacheWrite": 2000
+   },
+   "outputTokens": {
+    "total": 243,
+    "text": 120,
+    "reasoning": 123
+   },
+   "raw": {
+    "input_tokens": 3495,
+    "input_tokens_details": {
+     "cache_write_tokens": 2000,
+     "cached_tokens": 1492
+    },
+    "output_tokens": 243,
+    "output_tokens_details": {
+     "reasoning_tokens": 123
+    },
+    "total_tokens": 3738
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "responseId": "resp_05c034f3921ea72c006ac928a52d4087d2925a4bee38fc0640",
+    "serviceTier": "default",
+    "reasoningContext": "all_turns"
+   }
+  }
+ }
+}

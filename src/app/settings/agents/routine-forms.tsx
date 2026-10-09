@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import type { Playbook } from "@/lib/agent/playbooks";
 import { cn } from "@/lib/utils";
 import { removeHookAction, setHookAction, setRoutineAction, testHookAction } from "./actions";
+import { FormError } from "@/components/tsi/form-error";
 
 type Format = "signed_json" | "claude_routine";
 
@@ -109,7 +110,13 @@ export function WakeAddressForm({ keyId, current }: { keyId: string; current: Wa
           <span className="text-muted-foreground"> · {current.host}</span>
           {current.token_hint && <span className="font-mono text-meta text-muted-foreground"> · {current.token_hint}…</span>}
         </p>
-        <p className={cn("text-meta", current.off_reason ? "text-gov-contradicts" : "text-muted-foreground")}>{current.off_reason ?? current.status_line}</p>
+        {current.off_reason ? (
+          <FormError quiet className="text-meta">
+            {current.off_reason}
+          </FormError>
+        ) : (
+          <p className="text-meta text-muted-foreground">{current.status_line}</p>
+        )}
         <div className="flex flex-wrap gap-2">
           <Button size="xs" variant="secondary" disabled={(pending && busy !== "test") || !!current.off_reason} pending={pending && busy === "test"} onClick={() => act("test", () => testHookAction(keyId))}>
             Send a test
@@ -162,9 +169,9 @@ export function WakeAddressForm({ keyId, current }: { keyId: string; current: Wa
         </FormField>
       )}
       {error && (
-        <p role="alert" className="text-table text-gov-contradicts">
+        <FormError>
           {error}
-        </p>
+        </FormError>
       )}
       <div className="flex gap-2">
         <SubmitButton missing={url.trim() ? null : "Enter the address."} pending={pending} keys={null} primary={false} className="h-7">

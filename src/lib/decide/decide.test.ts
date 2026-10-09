@@ -265,7 +265,7 @@ describe("recordBidDecision", () => {
       .run();
     expect(() =>
       recordBidDecision(db, { rfp_id, decision: "pursue", decision_source: "standard_owner_decision", decision_owner_id: "nikki.parker", rationale: "Late." }),
-    ).toThrow(/A bid decision runs from decision pending or work started decision pending/);
+    ).toThrow("A bid decision runs from Triage. This RFP is in Draft.");
   });
 
   it("refuses a decision with no package to have recommended anything", async () => {
@@ -468,7 +468,7 @@ describe("plan", () => {
     expect(() => approvePlan(db, { rfp_id, approved_by: "nikki.parker" })).toThrow(/Generate the project plan/);
     await generatePlan(db, gateway, rfp_id, "c1");
     approvePlan(db, { rfp_id, approved_by: "nikki.parker" });
-    expect(() => approvePlan(db, { rfp_id, approved_by: "nikki.parker" })).toThrow(/Plan approval runs from tier assigned/);
+    expect(() => approvePlan(db, { rfp_id, approved_by: "nikki.parker" })).toThrow(/Plan approval runs from Plan & assign/);
     expect(planFor(db, rfp_id).milestones.length).toBeGreaterThan(0);
   });
 });

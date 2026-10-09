@@ -340,7 +340,7 @@ export const SUPPORT_CLASS = [
 /** D-018 review links: what a link opens, where it stands, and the six reviewer actions (vault UX-REV-001). */
 export const REVIEW_TARGET_TYPE = ["response_item", "content_item"] as const;
 /** Audit E-01: a review link can also carry a drafted expert question; the expert answers it in their own words. */
-export const REVIEW_LINK_TARGET_TYPE = [...REVIEW_TARGET_TYPE, "sme_question", "intake_event"] as const;
+export const REVIEW_LINK_TARGET_TYPE = [...REVIEW_TARGET_TYPE, "sme_question", "intake_event", "go_no_go_summary"] as const;
 /** Where a library text version came from (content_item_versions.via). */
 export const CONTENT_VERSION_VIA = ["import", "app", "review_link", "document_import"] as const;
 /** A change read from an uploaded document waits for a person to accept or reject it. */
@@ -431,7 +431,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "sme_question.drafted", "sme_question.dispatch_approved", "sme_question.answered", "sme_question.overdue", "sme_question.due_changed", "sme_question.withdrawn",
   "buyer_question.drafted", "buyer_question.edited", "buyer_question.sent", "buyer_question.answered", "buyer_question.withdrawn", "buyer_question.suggested", "buyer_question.suggestion_dropped", "buyer_question.addendum_answer_dropped",
   "person.away_set", "domain_owner.named",
-  "person.added", "person.updated", "person.left", "person.rejoined", "domain_owner.changed", "subject_area.renamed", "subject_area.removed",
+  "person.added", "person.updated", "person.left", "person.rejoined", "person.erased", "domain_owner.changed", "subject_area.renamed", "subject_area.removed",
   "review_request.created", "review_request.revoked", "review_request.recorded",
   "export.docx_created", "export.word_downloaded", "export.xlsx_filled", "export.zoho_csv_created",
   "proposal.settings_saved", "proposal.downloaded",

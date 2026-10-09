@@ -1279,7 +1279,7 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Batches.** A batch comes only from the app's clean list (`approveCleanAnswers`), which re-checks every item at the press. Each item is listed and can be unchecked. "Accept changes like this today" is cut.
 - **Parity is a build rule.** A guard fails the build when an exported server action has no definition and no stated reason for leaving it out. Every new button ships with its Ask door.
 - **Closed RFPs.** Every definition that takes an RFP refuses a closed one before the preview and before the run. Reopen, debrief and outcome are the exceptions, and each says so with a flag. The buttons get this refusal too.
-  - **Amended 9 Oct (go/no-go summary).** Making the go/no-go summary and sharing its link work on a closed RFP too, since a no pursue closes the RFP and its summary is still worth reading. A CRM note of it does not.
+  - **Amended 9 Oct (go/no-go summary).** Making the go/no-go summary, and sharing or withdrawing its link, work on a closed RFP too, since a no pursue closes the RFP and its summary is still worth reading. A CRM note of it does not.
 - **Rule 1.** The conversation gets one exception to `generateObject`, for streamed text with tools (AI-TASK-035, `gateway.converse`). It stays on the AI SDK and provider-neutral. AGENTS.md rule 1 gains the exception in step 1.
 - **Shape.** Ask is one conversation in three sizes: closed, a panel (⌘J) and full size (⌘⇧J). There is no new top-level page. It is called "Ask" and has no persona.
 - **Artifacts** are typed (brief, matrix, chart, checklist, draft) and drawn by the app.
@@ -1318,3 +1318,17 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **The operator's acts:** model tiers, backup now and restore test, CRM write-back and its switch, agent key lanes above read and key changes, wake addresses. They are also any change to an operator's own account, or any new row carrying an operator's address: their email, a sign-in link, their role, turning them off, marking them left, and adding someone (on People or from Intake routing) with a listed address. These acts are in `ASK_EXCLUDED`, so no Ask turn or agent key runs them. Revoking someone's key stays a super admin's, because revoking only takes power away.
 - **What others see.** Settings shows a person who isn't an operator who keeps those groups, by name from People, never by address.
 - **Later.** If TSI wants operators visible or managed in the app, the list becomes an `accounts.operator` column.
+
+## D-184 · 2026-10-09 · Ask's stored replays are keyed without the manual's page list
+- **Why.** Ask's stored replays are keyed by the hash of each model step's request, and the manual lists every page. So any PR that added a view (G-10b's org Activity, for one) stopped every stored step from replaying, red team included, and needed a full live re-record (about $1.35) before it could merge. Oversight ruled on 9 Oct.
+- **The rule.**
+  - The page list is its own manual section, `# Other pages`, compiled from `VIEWS`. `manual(…, { pages: "placeholder" })` renders it as a fixed placeholder.
+  - A step's key is the request it sent with that section, rendered for the run's views and matched whole, in the placeholder's place (`lib/ask/eval/replay.ts`). Nothing is parsed out of the text: a manual sent with another list keeps it, and its steps read as not stored. The stored step keeps the list's own hash beside it (`pages`).
+  - A turn's `task_version` (G-27a's `manualVersion`) stays the hash of the whole manual: a new page is a new manual for the audit trail. The evals never read it.
+  - A step recorded under another page list still replays and is scored. The run names those scenarios, and `npm run eval:ci` warns about them; it never fails for them.
+- **What a PR re-records.**
+  - A PR that adds or renames a page re-records only the scenarios that name that page, plus S1-07 and S1-08 (finding and opening pages).
+  - Renaming a page also moves the steps that read it, because its title is in what the read returns, so those scenarios fail as not stored and are re-recorded too.
+  - Any other change to the manual's text stays in the key and still re-records everything.
+- **Not in the cut.** The table lists (`# Tables`, with Ask, Drawn on) and "Who does it" stay in the key. A new list is a new thing Ask can draw, and a new act page is a new thing it says, so both should re-record what they touch. "Who does it" is compiled from the registry, so a new confirm, line or super admin act adds a line there: it needs its page in `ACT_PAGE` (`manual.test.ts` holds it) and a full re-record (#430 owed one).
+- **Moving to the new keys.** `scripts/eval-ask-rekey.ts` moves each stored step to its new key with its stored answer unchanged, so nothing is re-run and nothing is spent. It refuses, and moves nothing, if any step isn't stored under its old key or any answer would change. A scenario stored as failing moves as it is and fails as it did. `npm run eval:ci` must then score as it did before the move; otherwise the scenarios are re-recorded live.

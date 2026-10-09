@@ -192,6 +192,7 @@ const EVENT_LABEL: Record<string, string> = {
   "policy.changed": "Policy value changed",
   "policy.reset": "Policy value reset",
   "email.setting_changed": "Email switch changed",
+  "person.erased": "Person erased",
 };
 
 const FAMILY_LABEL: Record<string, string> = {

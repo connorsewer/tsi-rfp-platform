@@ -2,7 +2,8 @@ import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { action_calls } from "@/lib/domain/schema";
 import type { Principal } from "./principal";
-import { isActionRefusal, refuse, type ActionRefusal } from "./refusal";
+import { isActionRefusal, type ActionRefusal } from "./refusal";
+import { refusal } from "./refusals";
 
 /**
  * WO-ask step 0b (H2). A tool call writes once. Each call carries an idempotency key made from its
@@ -29,7 +30,7 @@ export const keptOutcome = (stored: unknown): unknown => (isKept(stored) ? store
 
 const inFlight = new Map<string, { action: string; actor_id: string; done: Promise<unknown> }>();
 
-const otherCall = () => refuse("invalid_input", "That call id belongs to a different call. Give each tool call its own id.");
+const otherCall = () => refusal("call_other");
 
 export async function once<R>(
   db: Db,

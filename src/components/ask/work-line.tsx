@@ -33,15 +33,19 @@ export const toolName = (p: ToolPart) => p.type.slice("tool-".length);
 
 const quoted = (v: unknown) => (typeof v === "string" && v ? `“${v}”` : "");
 
-/** What a tool call does, as a verb: "Reading" while it runs, "Read" once done. */
+/**
+ * What a tool call does, as a verb: "Reading" while it runs, "Read" once done. A page is named by
+ * its title, as the app names it, never by its path (audit B3); the title comes with the result.
+ */
 export function verb(p: ToolPart, done: boolean): string {
   const input = p.input ?? {};
-  const page = typeof p.output?.page === "string" ? p.output.page : typeof input.path === "string" ? input.path : "the page";
+  const page = typeof p.output?.page === "string" && p.output.page ? p.output.page : null;
   switch (toolName(p)) {
     case "page_read":
-      return `${done ? "Read" : "Reading"} ${page}`;
+      return done ? (page ? `Read ${page}` : "Tried to read a page") : "Reading a page";
     case "page_open":
-      return `${done ? "Opened" : "Opening"} ${typeof input.path === "string" ? input.path : "a page"}`;
+      // C3: Ask never moves the page. It hands the person a link to press.
+      return done ? (page ? `Gave you a link to ${page}` : "Tried to find a page") : "Finding the page";
     case "app_search":
       return `${done ? "Searched" : "Searching"} the app for ${quoted(input.query)}`.trim();
     case "library_search":
@@ -144,7 +148,8 @@ function useClock(turn: ShownTurn): number | null {
   return running ? shown : null;
 }
 
-const isAct = (t: ToolPart) => !READS.has(toolName(t));
+/** A tool that changes something, or tries to, as opposed to one that reads (WO-ask step 2). */
+export const isAct = (t: ToolPart) => !READS.has(toolName(t));
 const READS = new Set(["page_read", "page_open", "app_search", "library_search", "file_read", "spend_mine", "ask_clarify", "word_copy", "ask_show"]);
 
 /** "read 3 pages, 1 file, searched twice, made 1 change, 1 card for you". */
