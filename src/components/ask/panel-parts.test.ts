@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { keepAsk, sentences } from "./answer";
 import { settled } from "./turn-view";
 import { mergeLatest, perFrame, withActs, withTurn } from "./use-ask";
-import { liveVerb, verb, type ToolPart } from "./work-line";
+import { clockFrom, elapsed, liveVerb, seconds, untilNextSecond, verb, type ToolPart } from "./work-line";
 import type { Part, ShownTurn } from "./use-ask";
 
 // WO-ask step 1: the pieces of the panel that decide what a person sees.
@@ -144,5 +144,34 @@ describe("the panel", () => {
     const running = [turn("t1"), turn("t2", { status: "running" })];
     expect(withTurn(running, turn("t2", { status: "done", spent_usd: 0.02 }))).toEqual([turn("t1"), turn("t2", { status: "done", spent_usd: 0.02 })]);
     expect(ids(withTurn(running, turn("t3")))).toEqual(["t1", "t2", "t3"]);
+  });
+});
+
+describe("the running line's clock (R4a)", () => {
+  const at = Date.parse("2026-10-09T15:00:00.000Z");
+
+  it("counts whole seconds from Enter, never below zero", () => {
+    expect(elapsed(at, at)).toBe(0);
+    expect(elapsed(at, at + 999)).toBe(0);
+    expect(elapsed(at, at + 1_000)).toBe(1);
+    expect(elapsed(at, at + 72_400)).toBe(72);
+    // A server clock a little ahead of the browser's.
+    expect(elapsed(at, at - 800)).toBe(0);
+    expect(seconds(4)).toBe("4s");
+    expect(seconds(72)).toBe("1m 12s");
+  });
+
+  it("ticks on the second", () => {
+    expect(untilNextSecond(at, at)).toBe(1_000);
+    expect(untilNextSecond(at, at + 250)).toBe(750);
+    expect(untilNextSecond(at, at + 4_990)).toBe(10);
+    expect(untilNextSecond(at, at - 300)).toBe(1_000);
+  });
+
+  it("counts from the turn's start, from a Retry's press once retried, and not at all once it stops", () => {
+    const running = turn("t1", { status: "running", started_at: new Date(at).toISOString() });
+    expect(clockFrom(running, null)).toBe(at);
+    expect(clockFrom(running, at + 60_000)).toBe(at + 60_000);
+    for (const status of ["done", "stopped", "failed", "paused", "needs_you", "interrupted", "over_allowance"] as const) expect(clockFrom({ ...running, status }, at + 60_000)).toBeNull();
   });
 });
