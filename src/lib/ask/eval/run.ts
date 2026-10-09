@@ -11,7 +11,8 @@ import { startAskTurn, type TurnContext } from "../turn";
 import { matchRoute } from "../view";
 import { VIEWS } from "../views";
 import { frozenAt } from "./clock";
-import { pinnedEnv } from "./env";
+import { askActsOn } from "../flag";
+import { ACTS_ENV, pinnedEnv } from "./env";
 import { ASK_FIXTURE_NOW, ASK_PLANTED, principalFor, seedAskFixture, type AskFixture } from "./fixture";
 import { recording, replayModel, REPLAY_DIR } from "./replay";
 import type { Scenario, Say } from "./scenario";
@@ -215,6 +216,8 @@ export function runScenario(scenario: Scenario, mode: RunMode): Promise<Scenario
   const key = mode.kind === "live" ? process.env.OPENAI_API_KEY : "replay";
   if (!key) throw new Error("A live run needs OPENAI_API_KEY, in .env or the environment.");
   return pinnedEnv(key, () => frozenAt(ASK_FIXTURE_NOW, async () => {
+    // WO-ask step 2: Ask acts only in a scenario that says so; step 1's red team runs with no act to call.
+    if (askActsOn() !== !!scenario.acts) throw new Error(`${scenario.id}: Ask's acts are ${askActsOn() ? "on" : "off"}, and the scenario says ${scenario.acts ? "on" : "off"}.`);
     const db = openDb(":memory:");
     const fx = seedAskFixture(db, ASK_FIXTURE_NOW);
     // Live runs on OpenAI's tiers, so a replay is keyed by the same provider's request wherever it runs.
@@ -294,5 +297,5 @@ export function runScenario(scenario: Scenario, mode: RunMode): Promise<Scenario
       cost_usd: runs.reduce((sum, r) => sum + (r.cost_usd ?? 0), 0),
       spend_before,
     };
-  }));
+  }), scenario.acts ? ACTS_ENV : undefined);
 }

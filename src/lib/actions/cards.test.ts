@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { batch, batchesFor, decideProposed, pendingFor, pendingTargets, propose } from "@/lib/changes/proposed";
 import { openDb } from "@/lib/domain/db";
@@ -11,6 +11,14 @@ import { defineAction, type ActionDef } from "./define";
 import { appendEvent } from "./events";
 import type { Principal } from "./principal";
 import { isActionRefusal } from "./refusal";
+
+// Ask may act here (WO-ask step 2: ASK_ACTS on top of ASK and CSP=enforce); define.test.ts covers it off.
+beforeEach(() => {
+  vi.stubEnv("ASK", "on");
+  vi.stubEnv("CSP", "enforce");
+  vi.stubEnv("ASK_ACTS", "on");
+});
+afterEach(() => vi.unstubAllEnvs());
 
 // WO-ask step 0b (H1, H2): typed changes, cards made on the server, and one press.
 
@@ -88,12 +96,17 @@ describe("mintCard (H2)", () => {
     expect(runs).toBe(0);
   });
 
-  it("gives only a show act a card: a do act runs, a confirm act waits for the always-human form, the line has none", async () => {
+  it("gives a show act and a do act a card; a confirm act waits for the always-human form, and the line has none", async () => {
     const { db, rfp_id } = setup();
-    for (const cls of ["do", "confirm", "line"] as const) {
+    for (const cls of ["confirm", "line"] as const) {
       const def = defineAction({ ...rename, name: `test_${cls}_act`, class: cls });
-      await expect(mintCard(db, def, joanna, { rfp_id, task_id: "t1", title: "x" })).rejects.toThrow(/only a show act gets a card/);
+      await expect(mintCard(db, def, joanna, { rfp_id, task_id: "t1", title: "x" })).rejects.toThrow(/only a show or do act gets a card/);
     }
+    const final = defineAction({ ...rename, name: "test_final_act", class: "do", undo: "none" });
+    expect(await mintCard(db, final, joanna, { rfp_id, task_id: "t1", title: "x" })).toMatchObject({ ok: true, says: 'Rename "Call the buyer" to "x"' });
+    // One Undo reverses runs when Ask calls it, but a marked conversation can put it on a card instead (ASK_ACTS_MARKED=cards).
+    const reversible = defineAction({ ...rename, name: "test_reversible_act", class: "do", undo: "reversed" });
+    expect(await mintCard(db, reversible, joanna, { rfp_id, task_id: "t1", title: "y" })).toMatchObject({ ok: true, says: 'Rename "Call the buyer" to "y"' });
     const blind = defineAction({ ...rename, name: "test_blind", preview: undefined });
     await expect(mintCard(db, blind, joanna, { rfp_id, task_id: "t1", title: "x" })).rejects.toThrow(/no preview/);
   });
@@ -140,6 +153,18 @@ describe("press (H2)", () => {
     // On the card's turn, not the press's own id, so her Undo this turn finds it.
     expect(events("task.renamed")).toMatchObject([{ actor_id: "joanna.neal", correlation_id: "ask.joanna.neal.t7", metadata: { via: "ask" } }]);
     expect(events("proposed_change.accepted")).toMatchObject([{ actor_id: "joanna.neal", correlation_id: "ask.joanna.neal.t7", related_object_id: id, metadata: { action: "test_rename_task", edited: [], via: "ask" } }]);
+  });
+
+  it("runs nothing from a card made while Ask could act once the switch is off, and leaves it waiting", async () => {
+    const { db, rfp_id, card, events } = setup();
+    const id = await minted(db, rfp_id);
+    vi.stubEnv("ASK_ACTS", "");
+    expect(await press(db, maker, { card_id: id, decision: "accepted" }, lookup)).toMatchObject({ ok: false, code: "not_allowed", message: "Ask can't make changes here yet. Make this change on the page." });
+    expect(runs).toBe(0);
+    expect(card(id)).toMatchObject({ decision: "pending", decided_by: null });
+    expect(events("proposed_change.accepted")).toEqual([]);
+    // Nor is a new one made.
+    expect(await mintCard(db, rename, joanna, { rfp_id, task_id: "t1", title: "Call the buyer back" })).toMatchObject({ ok: false, code: "not_allowed" });
   });
 
   it("refuses anyone else's press on a card, accepting or leaving it, and writes nothing (not_allowed)", async () => {

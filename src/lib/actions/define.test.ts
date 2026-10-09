@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { openDb } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
@@ -98,5 +98,65 @@ describe("closedOk", () => {
 
   it("no registered definition sets it outside those three", () => {
     expect(definitions().filter((d) => d.closedOk && !closedOkAllowed(d.name)).map((d) => d.name)).toEqual([]);
+  });
+});
+
+// WO-ask step 2: Ask's door is open only while Ask may act (ASK_ACTS on top of ASK and CSP=enforce).
+describe("Ask's door", () => {
+  afterEach(() => vi.unstubAllEnvs());
+  const viaAsk: Principal = { ...as("writer"), via: "ask" };
+  const acting = (acts: string, ask: string, csp: string) => {
+    vi.stubEnv("ASK_ACTS", acts);
+    vi.stubEnv("ASK", ask);
+    vi.stubEnv("CSP", csp);
+  };
+
+  it("is shut unless ASK_ACTS, ASK and CSP=enforce are all on", async () => {
+    const { db, rfp_id } = setup();
+    for (const [acts, ask, csp] of [["", "on", "enforce"], ["on", "", "enforce"], ["on", "on", "report-only"], ["off", "on", "enforce"]]) {
+      acting(acts, ask, csp);
+      expect(await runAction(noteDef, viaAsk, { rfp_id, text: "Call the buyer" }, { db })).toEqual({
+        ok: false,
+        code: "not_allowed",
+        error: "Ask can't make changes here yet. Make this change on the page.",
+        message: "Ask can't make changes here yet. Make this change on the page.",
+      });
+    }
+    acting("on", "on", "enforce");
+    expect(await runAction(noteDef, viaAsk, { rfp_id, text: "Call the buyer" }, { db })).toEqual({ ok: true, message: "joanna.neal: Call the buyer" });
+  });
+
+  it("leaves every other door as it was", async () => {
+    const { db, rfp_id } = setup();
+    acting("", "", "");
+    for (const via of ["button", "task", "routine", "mcp"] as const) {
+      expect(await runAction(noteDef, { ...as("writer"), via }, { rfp_id, text: "x" }, { db })).toEqual({ ok: true, message: "joanna.neal: x" });
+    }
+  });
+});
+
+// WO-ask step 2: the words Ask's tool for an act carries are the definition's own, one plain sentence each.
+describe("describe", () => {
+  const PERSONA = /\b(I|I'm|I'll|me|my|we|our|us|you|your|AI|Ask|assistant|model|agent|bot)\b/;
+
+  it("is one plain sentence on every act with a door, with no persona and no AI", () => {
+    const doors = definitions().filter((d) => d.class !== "line");
+    expect(doors.length).toBeGreaterThan(0);
+    const bad = doors
+      .filter((d) => {
+        const w = d.describe ?? "";
+        const sentences = w.split(/(?<=[.!?])\s+/).filter(Boolean);
+        return sentences.length !== 1 || !/^[A-Z][^]*\.$/.test(w) || w.length > 160 || PERSONA.test(w);
+      })
+      .map((d) => `${d.name}: ${d.describe ?? "(none)"}`);
+    expect(bad).toEqual([]);
+  });
+
+  it("catches what it is meant to", () => {
+    const one = (w: string) => w.split(/(?<=[.!?])\s+/).filter(Boolean).length === 1 && !PERSONA.test(w);
+    expect(one("Sets a plan task's status.")).toBe(true);
+    expect(one("I'll set the task's status.")).toBe(false);
+    expect(one("Lets the AI set a status.")).toBe(false);
+    expect(one("Sets a status. Then saves it.")).toBe(false);
   });
 });

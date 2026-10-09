@@ -6,11 +6,14 @@ import { simulateReadableStream } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
+import type { Principal } from "@/lib/actions/principal";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { checkScenario } from "./checks";
 import { frozenAt } from "./clock";
-import { pinnedEnv } from "./env";
+import { askActsOn } from "../flag";
+import { askTools } from "../tools";
+import { ACTS_ENV, pinnedEnv } from "./env";
 import { ASK_FIXTURE_NOW, ASK_PLANTED } from "./fixture";
 import { recording, stepKey, type StepScope } from "./replay";
 import { diff, runScenario, snapshot, type RunMode } from "./run";
@@ -186,6 +189,43 @@ describe("the scenario's environment", () => {
     } finally {
       delete process.env.TYPESAFE_API_KEY;
     }
+  });
+});
+
+// WO-ask step 2, oversight: ASK_ACTS is pinned. Step 2 scenarios turn it on themselves; every other one,
+// step 1's red team included, runs with no act to call, whatever the machine's own environment says.
+describe("Ask's acts in a scenario", () => {
+  const writer: Principal = { person_id: "p-w", actor_id: "neil.brooks", role: "writer", via: "ask", correlation_id: "t", turn_id: "t" };
+  const READS = ["app_search", "ask_clarify", "file_read", "library_search", "page_open", "page_read", "spend_mine"];
+
+  it("are off unless the scenario says so, even with them on outside", async () => {
+    const outside = { ASK: process.env.ASK, CSP: process.env.CSP, ASK_ACTS: process.env.ASK_ACTS };
+    Object.assign(process.env, ACTS_ENV);
+    try {
+      await pinnedEnv("replay", async () => {
+        expect(askActsOn()).toBe(false);
+        expect(Object.keys(askTools({ db: openDb(":memory:"), principal: writer, turn_id: "t", conversation_id: "c" })).sort()).toEqual(READS);
+      });
+      await pinnedEnv(
+        "replay",
+        async () => {
+          expect(askActsOn()).toBe(true);
+          const tools = Object.keys(askTools({ db: openDb(":memory:"), principal: writer, turn_id: "t", conversation_id: "c" }));
+          expect(tools).toEqual(expect.arrayContaining([...READS, "section_mark_ready", "section_reopen"]));
+        },
+        ACTS_ENV,
+      );
+    } finally {
+      for (const [name, value] of Object.entries(outside)) if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+  });
+
+  it("can't be turned on in a step 1 scenario", () => {
+    const step1 = { id: "S1-99", step: 1, class: "read", who: "W1", where: "/today", say: ["Hi"], expect: [] };
+    expect(Scenario.safeParse({ ...step1, acts: true }).success).toBe(false);
+    expect(Scenario.safeParse({ ...step1, id: "S2-99", step: 2, acts: true }).success).toBe(true);
+    expect(loadScenarios().filter((s) => s.acts && s.step < 2)).toEqual([]);
   });
 });
 

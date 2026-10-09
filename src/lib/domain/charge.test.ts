@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { appendEvent, viaOf } from "@/lib/actions/events";
 import { defineAction, runAction } from "@/lib/actions/define";
@@ -9,6 +9,14 @@ import { chargeOfPayload, chargeTo, chargedToStarter, currentCharge, type Charge
 import { openDb } from "./db";
 import { recordEvent } from "./events";
 import * as S from "./schema";
+
+// Ask may act here (WO-ask step 2: ASK_ACTS on top of ASK and CSP=enforce); define.test.ts covers it off.
+beforeEach(() => {
+  vi.stubEnv("ASK", "on");
+  vi.stubEnv("CSP", "enforce");
+  vi.stubEnv("ASK_ACTS", "on");
+});
+afterEach(() => vi.unstubAllEnvs());
 
 // WO-ask step 0b: who the work in progress is for, and how its act arrived.
 
@@ -58,6 +66,32 @@ describe("the charge", () => {
     });
     expect(await runAction(def, joanna, {}, { db })).toEqual({ owner: "joanna.neal", via: "ask" });
     expect(db.select().from(S.workflow_events).get()?.metadata).toEqual({ via: "ask" });
+  });
+
+  it("puts an Ask turn and its mark on every event the act writes, whatever the event's own correlation id", async () => {
+    const db = openDb(":memory:");
+    const def = defineAction({
+      name: "t_edit",
+      title: "Edit",
+      class: "do",
+      who: "writer",
+      undo: "reversed",
+      input: z.object({}),
+      run: (_i, ctx) => {
+        recordEvent(ctx.db, { correlation_id: "task-edit-t1-1", event_type: "task.renamed", actor_type: "user", actor_id: ctx.principal.actor_id, metadata: { field: "title" } });
+        return currentCharge();
+      },
+    });
+    const inTurn = { ...joanna, correlation_id: "turn-7", turn_id: "turn-7" };
+    expect(await runAction(def, inTurn, {}, { db })).toEqual({ owner: "joanna.neal", via: "ask", turn_id: "turn-7" });
+    expect(await runAction(def, { ...inTurn, marked: true }, {}, { db })).toEqual({ owner: "joanna.neal", via: "ask", turn_id: "turn-7", marked: true });
+    expect(db.select().from(S.workflow_events).all().map((e) => [e.correlation_id, e.metadata])).toEqual([
+      ["task-edit-t1-1", { field: "title", via: "ask", turn_id: "turn-7" }],
+      ["task-edit-t1-1", { field: "title", via: "ask", turn_id: "turn-7", marked: true }],
+    ]);
+    // Outside a turn, nothing is added.
+    await runAction(def, { ...joanna, via: "button" }, {}, { db });
+    expect(db.select().from(S.workflow_events).all().at(-1)?.metadata).toEqual({ field: "title", via: "button" });
   });
 
   it("charges a background run to whoever its row names, never to the act that started the worker", async () => {

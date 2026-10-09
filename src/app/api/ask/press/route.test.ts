@@ -53,15 +53,19 @@ describe("POST /api/ask/press", () => {
     vi.stubEnv("ADMIN_PASSWORD", "");
     vi.stubEnv("ASK", "on");
     vi.stubEnv("CSP", "enforce");
+    vi.stubEnv("ASK_ACTS", "on");
   });
 
-  it("is off unless Ask is on, as /api/ask is", async () => {
+  it("is off unless Ask may act: Ask on to read is not enough (step 2, staging first)", async () => {
     const { card_id } = change();
-    vi.stubEnv("ASK", "");
-    const r = await post({ card_id, decision: "accepted" });
-    expect(r.status).toBe(404);
-    expect(await r.json()).toMatchObject({ ok: false, code: "not_allowed" });
-    expect(getDb().select().from(S.proposed_changes).where(eq(S.proposed_changes.proposed_change_id, card_id)).get()!.decision).toBe("pending");
+    for (const [name, value] of [["ASK", ""], ["ASK_ACTS", ""]] as const) {
+      vi.stubEnv(name, value);
+      const r = await post({ card_id, decision: "accepted" });
+      expect(r.status).toBe(404);
+      expect(await r.json()).toMatchObject({ ok: false, code: "not_allowed" });
+      expect(getDb().select().from(S.proposed_changes).where(eq(S.proposed_changes.proposed_change_id, card_id)).get()!.decision).toBe("pending");
+      vi.stubEnv(name, "on");
+    }
   });
 
   it("takes JSON only, naming the card and the decision", async () => {

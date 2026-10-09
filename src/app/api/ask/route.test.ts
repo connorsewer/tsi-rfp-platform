@@ -65,6 +65,13 @@ describe("/api/ask", () => {
     expect((await GET(new NextRequest(url))).status).toBe(404);
   });
 
+  it("tells the panel whether Ask may make changes, only with ASK_ACTS on top of Ask (WO-ask step 2)", async () => {
+    expect((await (await GET(new NextRequest(url))).json()).acts).toBe(false);
+    vi.stubEnv("ASK_ACTS", "on");
+    expect((await (await GET(new NextRequest(url))).json()).acts).toBe(true);
+    vi.stubEnv("ASK_ACTS", "");
+  });
+
   it("refuses a message that doesn't say where it was sent from", async () => {
     const res = await post({ message: "Hi" });
     expect(res.status).toBe(400);

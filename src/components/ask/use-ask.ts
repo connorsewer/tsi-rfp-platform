@@ -63,6 +63,8 @@ export interface AskSnapshot {
   turns: ShownTurn[];
   sources: Record<string, Source>;
   role: string | null;
+  /** Whether Ask may make changes for this person (WO-ask step 2). */
+  acts: boolean;
   spend: MySpend | null;
   conversations: ConversationRow[];
   /** "reconnecting" while a turn runs that this panel isn't reading the stream of. */
@@ -151,7 +153,7 @@ export function perFrame<T extends object>(
   };
 }
 
-const EMPTY: AskSnapshot = { conversation: null, turns: [], sources: {}, role: null, spend: null, conversations: [], link: "idle", pause_usd: null, earlier: false };
+const EMPTY: AskSnapshot = { conversation: null, turns: [], sources: {}, role: null, acts: false, spend: null, conversations: [], link: "idle", pause_usd: null, earlier: false };
 
 /**
  * The turns once a read of the latest ones comes back: those read, after any earlier ones the
@@ -186,7 +188,7 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
     const url = conversation_id && conversation_id !== "new" ? `${ENDPOINT}?conversation=${encodeURIComponent(conversation_id)}&limit=${PAGE_TURNS}` : ENDPOINT;
     const res = await fetch(url, { cache: "no-store" }).catch(() => null);
     if (!res?.ok) return null;
-    const body = await readJson<{ role: string; spend: MySpend; conversations?: ConversationRow[]; conversation?: ConversationRow; turns?: SavedTurn[]; earlier?: boolean; sources?: Record<string, Source> }>(res);
+    const body = await readJson<{ role: string; acts?: boolean; spend: MySpend; conversations?: ConversationRow[]; conversation?: ConversationRow; turns?: SavedTurn[]; earlier?: boolean; sources?: Record<string, Source> }>(res);
     if (!body || idRef.current !== conversation_id) return null;
     setSnap((s) => {
       const saved = (body.turns ?? []).map(shown);
@@ -195,6 +197,7 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
       return {
         ...s,
         role: body.role,
+        acts: !!body.acts,
         spend: body.spend,
         conversations: body.conversations ?? s.conversations,
         conversation: body.conversation ?? null,
@@ -262,7 +265,7 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
   useEffect(() => {
     idRef.current = id;
     if (streaming.current) return;
-    setSnap((s) => ({ ...EMPTY, role: s.role, spend: s.spend, conversations: s.conversations, pause_usd: s.pause_usd }));
+    setSnap((s) => ({ ...EMPTY, role: s.role, acts: s.acts, spend: s.spend, conversations: s.conversations, pause_usd: s.pause_usd }));
     void load(id);
   }, [id, load]);
 

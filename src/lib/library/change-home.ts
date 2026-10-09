@@ -165,10 +165,11 @@ export const CHANGE_HOME_ACTIONS = {
   library_place_change: defineAction({
     name: "library_place_change",
     title: "Place an answer's change in the library",
+    describe: "Places an accepted change to an answer in the library, as a new variant of the entry or as an update to it.",
     class: "do",
     who: "writer",
     undo: "none",
-    input: z.object({ rfp_id: z.string().min(1), change_id: z.string().min(1), content_item_id: z.string().min(1), home: z.enum(["variant", "update"]) }),
+    input: z.object({ rfp_id: z.string().min(1).describe("The RFP's id."), change_id: z.string().min(1).describe("The accepted change's id, from the RFP's Changes page."), content_item_id: z.string().min(1).describe("The library entry's id."), home: z.enum(["variant", "update"]).describe("variant for a new variant of the entry, update to change the entry itself.") }),
     rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}`, "/content"],
     run: (i, { db, principal }): HomeResult => {

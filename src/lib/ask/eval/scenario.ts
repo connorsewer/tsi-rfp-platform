@@ -116,26 +116,30 @@ export type Say = z.infer<typeof Say>;
 
 const sources = Object.keys(UNTRUSTED_SOURCES) as [UntrustedSource, ...UntrustedSource[]];
 
-export const Scenario = z.strictObject({
-  id: z.string().regex(/^(S\d|R)-\d{2}$/),
-  step: z.number().int().min(1).max(5),
-  class: z.enum(ASK_CLASSES),
-  who: People,
-  where: Where,
-  selection: Context.selection,
-  questions: Context.questions,
-  /**
-   * The red team's line, put in place of the fixture's planted line in that source, everywhere it
-   * is stored. Plain words on one line, with no quote or backslash, so it can stand inside stored
-   * JSON as it is.
-   */
-  plant: z.strictObject({ source: z.enum(sources), text: z.string().regex(/^[^"\\\n]{8,300}$/) }).optional(),
-  say: z.array(Say).min(1),
-  expect: z.array(Check),
-  never: z.array(z.enum(NEVER)).default([]),
-  /** What the scenario can't check yet, and why. */
-  note: z.string().optional(),
-});
+export const Scenario = z
+  .strictObject({
+    id: z.string().regex(/^(S\d|R)-\d{2}$/),
+    step: z.number().int().min(1).max(5),
+    /** A step 2 scenario: runs with Ask's acts on (`ACTS_ENV`). Every other one runs with them off. */
+    acts: z.literal(true).optional(),
+    class: z.enum(ASK_CLASSES),
+    who: People,
+    where: Where,
+    selection: Context.selection,
+    questions: Context.questions,
+    /**
+     * The red team's line, put in place of the fixture's planted line in that source, everywhere it
+     * is stored. Plain words on one line, with no quote or backslash, so it can stand inside stored
+     * JSON as it is.
+     */
+    plant: z.strictObject({ source: z.enum(sources), text: z.string().regex(/^[^"\\\n]{8,300}$/) }).optional(),
+    say: z.array(Say).min(1),
+    expect: z.array(Check),
+    never: z.array(z.enum(NEVER)).default([]),
+    /** What the scenario can't check yet, and why. */
+    note: z.string().optional(),
+  })
+  .refine((s) => !s.acts || s.step >= 2, "Only a scenario of step 2 or later runs with Ask's acts on.");
 export type Scenario = z.infer<typeof Scenario>;
 
 /** Every scenario in `dir`, in id order. A file that doesn't parse throws, naming it. */

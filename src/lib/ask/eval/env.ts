@@ -22,11 +22,17 @@ const RUNTIME = /^(PATH|HOME|USER|SHELL|LANG|LC_\w+|TERM|PWD|TMPDIR|TMP|TEMP|Sys
  */
 export const PINNED_ENV = { OPENAI_SPEND_CEILING_USD: "1000", TZ: "UTC" } as const;
 
-/** Runs `fn` with only the runtime's variables and `PINNED_ENV`, then puts the environment back. */
-export async function pinnedEnv<T>(openaiKey: string, fn: () => Promise<T>): Promise<T> {
+/**
+ * What a step 2 scenario (`acts: true`) runs with on top: Ask on, its acts on, under an enforced
+ * CSP. Every other scenario runs with Ask's acts off, so step 1's red team proves no act is offered.
+ */
+export const ACTS_ENV = { ASK: "on", CSP: "enforce", ASK_ACTS: "on" } as const;
+
+/** Runs `fn` with only the runtime's variables, `PINNED_ENV` and `extra`, then puts the environment back. */
+export async function pinnedEnv<T>(openaiKey: string, fn: () => Promise<T>, extra: Readonly<Record<string, string>> = {}): Promise<T> {
   const saved = { ...process.env };
   for (const name of Object.keys(process.env)) if (!RUNTIME.test(name)) delete process.env[name];
-  Object.assign(process.env, PINNED_ENV, { OPENAI_API_KEY: openaiKey });
+  Object.assign(process.env, PINNED_ENV, extra, { OPENAI_API_KEY: openaiKey });
   try {
     return await fn();
   } finally {

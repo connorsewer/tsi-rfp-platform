@@ -8,6 +8,7 @@ import { document_chunks, package_items } from "@/lib/domain/schema";
 import { searchContent } from "@/lib/retrieve/search";
 import { searchPalette } from "@/lib/shell/palette";
 import type { PaletteEntry } from "@/lib/shell/palette-entries";
+import { mayAct, toolsFor } from "./acts";
 import { appHref } from "./markdown";
 import { spendOf, turnSpend } from "./spend";
 import { outside } from "./untrusted";
@@ -15,7 +16,7 @@ import { matchRoute, turnMemo, type View } from "./view";
 import { readView, VIEWS } from "./views";
 
 /**
- * WO-ask step 1 item 4. Ask's tools in step 1, every one a read. Each runs for the person the turn
+ * WO-ask step 1 item 4. Ask's reads; step 2's acts come from the action definitions (`./acts`). Each runs for the person the turn
  * is for (`principal`), sees only what that person's pages would show them, and labels text from
  * outside TSI with `outside()`, so reading it marks the conversation. A call that can't be served
  * comes back as `{ ok: false, error, fix }`, saying how to call it instead, never as a throw.
@@ -29,6 +30,8 @@ export interface ToolContext {
   principal: Principal;
   /** The turn's id: its correlation id, which this turn's spend is counted by. */
   turn_id: string;
+  /** The turn's conversation, which step 2's acts read the mark of. Without it a turn has no acts. */
+  conversation_id?: string;
   now?: () => Date;
   views?: readonly View[];
 }
@@ -83,7 +86,7 @@ const pathOf = (raw: string) => new URL(raw, "http://app.local").pathname.replac
 export const ON_THE_LINE = /^\s*(approve|submit|send|delete|accept|reject|decide|record|push|promote|sign|authori[sz]e|reopen|archive|mark|assign|give)\b/i;
 const LINK = /https?:\/\/|www\.|\]\(|<\/?[a-z]/i;
 
-/** The step 1 tools for one turn. */
+/** The tools for one turn: step 1's reads, and step 2's acts while Ask may act (`toolsFor`). */
 export function askTools(ctx: ToolContext): ToolSet {
   const views = ctx.views ?? VIEWS;
   const now = ctx.now ?? (() => new Date());
@@ -229,6 +232,8 @@ export function askTools(ctx: ToolContext): ToolSet {
     },
   });
 
-  return { page_read, page_open, app_search, library_search, file_read, spend_mine, ask_clarify };
+  const reads = { page_read, page_open, app_search, library_search, file_read, spend_mine, ask_clarify };
+  if (!ctx.conversation_id || !mayAct(ctx.principal)) return reads;
+  return { ...reads, ...toolsFor({ db: ctx.db, principal: ctx.principal, turn_id: ctx.turn_id, conversation_id: ctx.conversation_id, memo }) };
 }
 

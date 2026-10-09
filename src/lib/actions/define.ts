@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-import { chargeTo } from "@/lib/domain/charge";
+import { chargeOf, chargeTo } from "@/lib/domain/charge";
+import { askActsOn } from "@/lib/ask/flag";
 import { getDb, type Db } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
 import { isClosed } from "@/lib/rfp/lifecycle";
@@ -46,6 +47,12 @@ export interface ActionDef<S extends z.ZodType = z.ZodType, R = unknown> {
   readonly name: string;
   /** What the act is called, for cards and the record. */
   readonly title: string;
+  /**
+   * What the act does, in one plain sentence ("Gives a plan task to a person, or back to its role."):
+   * the words Ask's tool for it carries (WO-ask step 2). Every act with a door, every class but the
+   * line, has one (`define.test.ts`). The input's own `.describe()`s say where each id is found.
+   */
+  readonly describe?: string;
   readonly class: ActionClass;
   readonly who: Who;
   /** Only reopen, debrief and outcome work on a closed RFP (D-181). */
@@ -95,10 +102,14 @@ const ROLE_REFUSAL: Record<Who, string> = {
 const CLOSED_AS: Record<string, string> = { won_closed: "won", lost_closed: "lost", no_pursue_closed: "not pursued", cancelled_closed: "cancelled", withdrawn_closed: "withdrawn" };
 
 /**
- * The first three of `runAction`'s steps, which a card also takes before it is made: the input is
- * parsed, `who` is checked, and a closed RFP is refused unless the definition says `closedOk`.
+ * The first steps of `runAction`, which a card also takes before it is made and again when it is
+ * pressed: Ask may act at all, the input is parsed, `who` is checked, and a closed RFP is refused
+ * unless the definition says `closedOk`.
  */
 export function checkAction<S extends z.ZodType>(def: ActionDef<S, unknown>, principal: Principal, raw: unknown, db: Db): { ok: true; input: z.output<S> } | ActionRefusal {
+  // WO-ask step 2: Ask's door is open only while Ask may act (`askActsOn`). Checked here as well as at the
+  // press, so a card made while it could act runs nothing once the switch is off.
+  if (principal.via === "ask" && !askActsOn()) return refuse("not_allowed", "Ask can't make changes here yet. Make this change on the page.");
   const parsed = def.input.safeParse(raw, { error: withField });
   if (!parsed.success) return refuse("invalid_input", parsed.error.issues[0]?.message || "That input doesn't fit this act.");
   const input = parsed.data;
@@ -136,7 +147,7 @@ export async function runAction<S extends z.ZodType, R>(
   const go = async (): Promise<R | ActionRefusal> => {
     const checked = checkAction(def, principal, raw, db);
     if (!checked.ok) return checked;
-    const result = await chargeTo({ owner: principal.actor_id, via: principal.via }, () => def.run(checked.input, { db, principal }));
+    const result = await chargeTo(chargeOf(principal), () => def.run(checked.input, { db, principal }));
     opts.ran?.(checked.input);
     return result;
   };

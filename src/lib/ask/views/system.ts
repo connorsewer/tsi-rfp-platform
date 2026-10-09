@@ -2,6 +2,7 @@ import { policy } from "@/config/policy";
 import { meaningOn } from "@/lib/retrieve/embeddings";
 import { isDemoMode } from "@/lib/shell/demo";
 import { systemPage } from "@/lib/settings/system-page";
+import { askMode } from "../flag";
 import { askTrace } from "../trace";
 import { defineView } from "../view";
 
@@ -11,7 +12,7 @@ const rates = (r: { line: number; wrong_act: number | null; missed_act: number |
  * Settings › System (audit C-05, D-112): the models each tier runs, AI spend against the
  * ceilings with each person's week (D-182) and each RFP's total, Jev's reads today, search's
  * index and health, how accurate the checks measure, the portal watch, email and backups, and
- * which providers have a key, and for a super admin, Ask's trace this week (tools, cost and how
+ * which providers have a key, what Ask may do here, and for a super admin, Ask's trace this week (tools, cost and how
  * each turn ended, never words unless the conversation was shared). Never a key, a bucket's address
  * or a backup's object key. Nothing on it comes from outside TSI. A view never starts work, so the
  * meaning index's refresh the page starts on opening isn't started here.
@@ -53,6 +54,8 @@ export const systemView = defineView({
       },
       portal_watch: p.watching ? { last: p.watched ? { at: p.watched.at, added: p.watched.added, portals: p.watched.sources.map((s) => ({ portal: s.name, read: s.read, matched: s.matched, missing: s.missing })) } : null } : "not_started",
       email: { state: p.mailState, owner: p.email.owner?.name ?? null },
+      // WO-ask step 2: whether Ask is off, reads, or makes changes here, and where a marked conversation's changes go.
+      ask: askMode(),
       ask_trace: trace
         ? {
             since: trace.since,

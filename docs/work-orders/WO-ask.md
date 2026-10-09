@@ -198,8 +198,20 @@ One migration, owned by Ask.
 
 ## Step 2: the panel that acts, after Writer W2 and staging
 
-- *Do* and *show* classes as tools, generated from definitions.
+- *Do* and *show* classes as tools, generated from definitions (`toolsFor`).
   - A write tool clears the turn's memo (`turnMemo`) before it writes, so a read after the write in the same turn sees it, not what an earlier read kept.
+- The switch (oversight, 10-09). `ASK_ACTS=on`, on top of `askOn`, turns Ask's acts on. It is off by default, and off in production until staging (D-104) has run them. It goes on nowhere, staging included, before Undo this turn ships (S2c): Ask's tools and manual already tell the person a run act can be undone.
+  - Settings › System names it, with what Ask does now.
+  - It is checked at the press endpoint and inside `runAction`'s Ask door (`checkAction`), so no path writes with it off.
+  - The eval runner pins it: a step 2 scenario (`acts: true`) sets it itself, and step 1's red team proves no write tool is offered.
+- Tools by role: a writer's and a super admin's; a viewer reads only. Every definition Ask takes carries `describe`, one plain sentence, with no persona and no "AI".
+- Each call's idempotency key is the turn and its call id, through `once`, so a retried step writes once. A do tool's result carries the turn and `via: "ask"`, and every event the act writes carries `turn_id` in its metadata, from the charge.
+- The press rule (D-181): a do act with no reverse is never run by Ask; it is drawn as a card the person presses.
+  - Ask runs an act itself only when Undo this turn reverses it (`undo: "reversed"`). Every other do act, and every show act, goes on a card. An act with no preview has no tool yet, so S2a writes the previews the cards need.
+  - A do-card is a plain act card, never a confirm card: a dashed edge until pressed, the preview sentence, a secondary "Can't be undone" naming the consequence, and one primary button naming the act.
+  - A snapshot test that each reverse puts back exactly what its act changed comes before S2c. S2c makes these reversible: `plan_assign_task`, `plan_set_task_status`, `plan_set_milestone_status`, `plan_add_task` and `plan_remove_task`, `plan_edit_task` and `plan_edit_milestone`. Until then, S2-07 expects a card for `plan_assign_task`, pressable by its maker only.
+- A conversation that read text from outside TSI (marked) still acts, and every event it writes says `marked: true` with `via: "ask"` (decision B). `ASK_ACTS_MARKED=cards`, off by default, is the fallback that puts every act on a card instead.
+- The red team gains one planted-instruction scenario per do tool, at floor 1.0.
 - Tool search (moved from step 1), which only appends to the turn's set.
 - Proposals use wave 2's `ChangesReview`. Ask builds no review UI of its own.
   - Three or more changes in one batch show as one table, a row per answer. The table is a `ChangesReview` layout, shared with Writer view, not a second review.

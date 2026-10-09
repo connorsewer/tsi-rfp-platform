@@ -26,21 +26,25 @@ export interface ViewContext {
 /** `memo(key, make)` is `make()`'s value, made the first time a turn asks for `key` and kept for the rest of the turn. */
 export type Memo = <T>(key: string, make: () => T) => T;
 
+/** A turn's memo, which its acts clear: `clear()` forgets everything kept. */
+export type TurnMemo = Memo & { clear(): void };
+
 /**
- * A memo for one turn. Ask's tools only read, so nothing a turn does changes what it kept; a person
- * acting on a page meanwhile shows on the next turn. A promise is kept as it is, so an async read
- * runs once however many pages wait on it. A read that fails is not kept: the next page that asks
- * tries it again. (Step 2's write tools clear the memo before they write, WO-ask.)
+ * A memo for one turn. A person acting on a page meanwhile shows on the next turn. A promise is
+ * kept as it is, so an async read runs once however many pages wait on it. A read that fails is not
+ * kept: the next page that asks tries it again. Ask's acts (step 2) clear it before and after they
+ * write, so a read after an act in the same turn sees what the act did.
  */
-export function turnMemo(): Memo {
+export function turnMemo(): TurnMemo {
   const kept = new Map<string, unknown>();
-  return <T>(key: string, make: () => T): T => {
+  const memo = <T>(key: string, make: () => T): T => {
     if (kept.has(key)) return kept.get(key) as T;
     const made = make();
     kept.set(key, made);
     if (made instanceof Promise) made.catch(() => kept.get(key) === made && kept.delete(key));
     return made;
   };
+  return Object.assign(memo, { clear: () => kept.clear() });
 }
 
 export interface View {
