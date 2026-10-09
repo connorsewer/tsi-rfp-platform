@@ -37,5 +37,5 @@ export async function GET(request: Request) {
     "X-Events": String(rows.length),
   };
   if (capped) headers["X-Capped"] = "true";
-  return new Response(json ? JSON.stringify({ filters: used, capped, events: rows }, null, 1) : toCsv(rows), { headers });
+  return new Response(json ? JSON.stringify({ filters: used, capped, events: rows }) : toCsv(rows), { headers });
 }

@@ -59,14 +59,16 @@ export default async function OrgActivityPage({ searchParams }: PageProps<"/sett
           </span>
         }
         actions={
-          <span className="flex items-center gap-2">
-            <a href={`/settings/system/activity/export${exportQuery("csv")}`} className={buttonVariants({ size: "sm", variant: "outline" })} aria-disabled={view.matching === 0}>
-              Download CSV
-            </a>
-            <a href={`/settings/system/activity/export${exportQuery("json")}`} className={buttonVariants({ size: "sm", variant: "outline" })} aria-disabled={view.matching === 0}>
-              JSON
-            </a>
-          </span>
+          view.matching > 0 && (
+            <span className="flex items-center gap-2">
+              <a href={`/settings/system/activity/export${exportQuery("csv")}`} className={buttonVariants({ size: "sm", variant: "outline" })}>
+                Download CSV
+              </a>
+              <a href={`/settings/system/activity/export${exportQuery("json")}`} className={buttonVariants({ size: "sm", variant: "outline" })}>
+                JSON
+              </a>
+            </span>
+          )
         }
       />
 
@@ -131,10 +133,12 @@ export default async function OrgActivityPage({ searchParams }: PageProps<"/sett
                   )}
                 </TableCell>
                 <TableCell hide="2xl" className="truncate">
-                  {r.rfp_id ? (
+                  {r.rfp_id && r.rfp_name ? (
                     <Link href={`/rfps/${r.rfp_id}/timeline`} className={LINK}>
-                      {r.rfp_name ?? "Removed RFP"}
+                      {r.rfp_name}
                     </Link>
+                  ) : r.rfp_id ? (
+                    <span className="text-muted-foreground">Removed RFP</span>
                   ) : (
                     <span className="text-muted-foreground">—</span>
                   )}
