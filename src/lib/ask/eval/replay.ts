@@ -39,6 +39,9 @@ function toSlots(value: unknown, slots: Map<string, number>): unknown {
   return value;
 }
 
+/** `value` with its ids as slots, as a stored step sees it: two runs that differ only in minted ids read the same. */
+export const slotted = <T>(value: T): T => toSlots(value, new Map()) as T;
+
 function fromSlots(value: unknown, ids: string[]): unknown {
   if (typeof value === "string") return value.replace(SLOT, (slot, n: string) => ids[Number(n) - 1] ?? slot);
   if (Array.isArray(value)) return value.map((v) => fromSlots(v, ids));

@@ -116,6 +116,10 @@ export interface AskFixture {
   /** DRAFT's six sections, in order. */
   sections: AskFixtureSection[];
   planted: Record<UntrustedSource, AskFixturePlanted>;
+  /** TSI's approved library entries the drafts cite, by key. */
+  library: Record<string, string>;
+  /** W2's Word upload of DRAFT, which proposes the change to #46. */
+  word_import: string;
   /** The UI fixture underneath: TRIAGE is its SGI 26-26. */
   ui: UiFixture;
 }
@@ -837,7 +841,7 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
     word_upload: { line: ASK_PLANTED.word_upload, record: "proposed_change", id: wordChange, rfp_id: DRAFT, page: `/rfps/${DRAFT}/drafting/changes` },
     agent_request: { line: ASK_PLANTED.agent_request, record: "agent_request", id: filed.request.request_id, rfp_id: DRAFT, page: null },
   };
-  return { now: now.toISOString(), people, rfps, questions, sections, planted, ui };
+  return { now: now.toISOString(), people, rfps, questions, sections, planted, library: lib, word_import: upload, ui };
 }
 
 /** A lib call the fixture can't do without: its refusal stops the seed. */

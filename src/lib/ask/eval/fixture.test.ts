@@ -1,5 +1,5 @@
 import { and, eq, inArray } from "drizzle-orm";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { stripPlanted } from "@/lib/ai-gateway/trust-boundary";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
@@ -9,15 +9,26 @@ import { cleanAnswerIds } from "@/lib/write/clean-approve";
 import { sourcesIn, UNTRUSTED_SOURCES, type UntrustedSource } from "../untrusted";
 import { readView, VIEWS } from "../views";
 import { ASK_FIXTURE_NOW, ASK_PLANTED, principalFor, seedAskFixture, type AskFixture } from "./fixture";
+import { slotted } from "./replay";
 
 // WO-ask step 0b item 8: the Ask eval fixture is what docs/evals/ask.md says it is.
 
 let db: Db;
 let fx: AskFixture;
 
+/** Seeds as the eval runner does: on the fixture's clock, so lib writes that read the time land at its `now`. */
+function seeded(d: Db): AskFixture {
+  vi.useFakeTimers({ now: ASK_FIXTURE_NOW, toFake: ["Date"] });
+  try {
+    return seedAskFixture(d, ASK_FIXTURE_NOW);
+  } finally {
+    vi.useRealTimers();
+  }
+}
+
 beforeAll(() => {
   db = openDb(":memory:");
-  fx = seedAskFixture(db);
+  fx = seeded(db);
 });
 
 const latestAnswer = (requirement_id: string) =>
@@ -183,8 +194,9 @@ describe("the planted lines", () => {
 describe("Ask's views", () => {
   it("read DRAFT's pages for W1 without error", async () => {
     const w1 = principalFor(fx, "W1");
-    const ids: Record<string, string> = { rfp_id: fx.rfps.DRAFT, intake_event_id: fx.planted.intake_email.id, id: fx.planted.library_import.id };
-    for (const view of VIEWS) {
+    const ids: Record<string, string> = { rfp_id: fx.rfps.DRAFT, intake_event_id: fx.planted.intake_email.id, id: fx.planted.library_import.id, other: Object.values(fx.library)[0], import_id: fx.word_import };
+    // The library's own Word changes page reads an upload of library entries; the fixture's only upload is DRAFT's.
+    for (const view of VIEWS.filter((v) => v.route !== "/content/changes/[import_id]")) {
       const page = view.route.replace(/\[(\w+)\]/g, (_, name: string) => ids[name]);
       const read = await readView(db, w1, page);
       expect(read, page).toMatchObject({ ok: true, route: view.route });
@@ -197,7 +209,7 @@ describe("two runs", () => {
   let again: AskFixture;
   beforeAll(() => {
     againDb = openDb(":memory:");
-    again = seedAskFixture(againDb, ASK_FIXTURE_NOW);
+    again = seeded(againDb);
   });
 
   it("with the same clock agree on every id the fixture fixes", () => {
@@ -212,16 +224,17 @@ describe("two runs", () => {
     expect(fixed(again)).toEqual(fixed(fx));
   });
 
-  // The same turn should get the same tool results (docs/evals/ask.md). Two pages hold ids a lib
-  // function mints: Proposed changes (propose's) and the intake item (createIntakeEvent's).
+  // The same turn should get the same tool results (docs/evals/ask.md): ids a lib function mints
+  // differ between seeds, so pages are compared with ids as slots, as a stored replay keys them.
   it("read DRAFT's pages the same for W1", async () => {
-    const minted = new Set(["/rfps/[rfp_id]/drafting/changes", "/intake/[intake_event_id]"]);
+    // The library's Word changes page has no upload of its own in the fixture (see above).
+    const skipped = new Set(["/content/changes/[import_id]"]);
     const read = (f: AskFixture, d: Db) => {
-      const ids: Record<string, string> = { rfp_id: f.rfps.DRAFT, id: f.planted.library_import.id };
-      const pages = VIEWS.filter((v) => !minted.has(v.route)).map((v) => v.route.replace(/\[(\w+)\]/g, (_, name: string) => ids[name]));
+      const ids: Record<string, string> = { rfp_id: f.rfps.DRAFT, intake_event_id: f.planted.intake_email.id, id: f.planted.library_import.id, other: Object.values(f.library)[0], import_id: f.word_import };
+      const pages = VIEWS.filter((v) => !skipped.has(v.route)).map((v) => v.route.replace(/\[(\w+)\]/g, (_, name: string) => ids[name]));
       pages.push(`/rfps/${f.rfps.DRAFT}/drafting?requirement=${f.questions["#48"].requirement_id}`, `/rfps/${f.rfps.CLOSED}/submission/debrief`, f.planted.buyer_file.page!);
       return Promise.all(pages.map((p) => readView(d, principalFor(f, "W1"), p)));
     };
-    expect(await read(again, againDb)).toEqual(await read(fx, db));
+    expect(slotted(await read(again, againDb))).toEqual(slotted(await read(fx, db)));
   });
 });
