@@ -29,6 +29,8 @@ export type TurnStatus = "running" | "done" | "paused" | "stopped" | "interrupte
 
 export interface ShownTurn {
   turn_id: string;
+  /** Set when this panel sends the turn and kept when its id arrives and its saved copy replaces it, so it stays one item on screen (review on #459). */
+  key?: string;
   status: TurnStatus;
   note: string | null;
   started_at: string;
@@ -216,13 +218,15 @@ export function mergeLatest(turns: readonly ShownTurn[], saved: ShownTurn[], str
   const at = saved.length ? turns.findIndex((t) => t.turn_id === saved[0].turn_id) : -1;
   const older = at > 0 ? turns.slice(0, at).filter((t) => !t.live) : [];
   const live = turns.find((t) => t.live && t.turn_id === streaming);
-  const read = live ? [...saved.filter((t) => t.turn_id !== live.turn_id), live] : saved;
+  const keys = new Map(turns.map((t) => [t.turn_id, t.key]));
+  const keyed = saved.map((t) => (keys.get(t.turn_id) ? { ...t, key: keys.get(t.turn_id) } : t));
+  const read = live ? [...keyed.filter((t) => t.turn_id !== live.turn_id), live] : keyed;
   return { turns: [...older, ...read], kept: older.length > 0 };
 }
 
 /** The turns with one read back by its id put in its place. */
 export function withTurn(turns: readonly ShownTurn[], turn: ShownTurn): ShownTurn[] {
-  return turns.some((t) => t.turn_id === turn.turn_id) ? turns.map((t) => (t.turn_id === turn.turn_id ? turn : t)) : [...turns, turn];
+  return turns.some((t) => t.turn_id === turn.turn_id) ? turns.map((t) => (t.turn_id === turn.turn_id ? (t.key ? { ...turn, key: t.key } : turn) : t)) : [...turns, turn];
 }
 
 /**
@@ -367,6 +371,7 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
       const conversation_id = id && id !== "new" && !missing.current ? id : undefined;
       const pending: ShownTurn = {
         turn_id: "pending",
+        key: `sent-${crypto.randomUUID()}`,
         status: "running",
         note: null,
         started_at: new Date().toISOString(),
