@@ -19,6 +19,7 @@ import { ReadNotes } from "@/components/submission/read-notes";
 import { noticeText } from "@/lib/intake/addenda";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { StatePill, Tag } from "@/components/tsi/state-pill";
+import { EmptyState } from "@/components/tsi/empty-state";
 
 export const metadata = { title: "Debrief · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -140,10 +141,11 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
                 }
               />
             ) : (
-              <Quiet>
-                No outcome yet. It can be recorded here once the receipt is on the{" "}
-                <TextLink href={`/rfps/${rfp_id}/submission#s-receipt`}>Checklist</TextLink>. The debrief notes and the reuse or rework marks follow it.
-              </Quiet>
+              // DESIGN.md Empty states: one sentence and the act that unblocks it.
+              <EmptyState
+                title="No outcome yet. It's recorded here once the receipt is in."
+                action={<TextLink href={`/rfps/${rfp_id}/submission#s-receipt`}>Record the receipt</TextLink>}
+              />
             )
           )}
         </Section>

@@ -126,9 +126,8 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
         {!detail || !item ? (
           <EmptyState
             variant="panel"
-            title={queue.counts.all ? "That entry isn't in this queue any more" : "The review queue is clear"}
-            body={queue.counts.all ? "Pick another entry from the queue." : "Entries land here when they're imported, sent back or marked stale."}
-            action={<TextLink href="/content">Open the Library</TextLink>}
+            title={queue.counts.all ? "That entry isn't in this queue any more." : "The review queue is clear. Imported, sent back and stale entries land here."}
+            action={ids.length ? <TextLink href={href(ids[0])}>Open the first in the queue</TextLink> : <TextLink href="/content">Open the Library</TextLink>}
           />
         ) : (
           <div className="flex max-w-[88ch] flex-col gap-4">

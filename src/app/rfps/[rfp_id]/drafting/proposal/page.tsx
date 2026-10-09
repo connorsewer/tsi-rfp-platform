@@ -1,5 +1,4 @@
 import { eq } from "drizzle-orm";
-import { Quiet } from "@/components/decide/section";
 import { PageFrame } from "@/components/tsi/page-header";
 import { ProposalForm } from "@/components/write/proposal-form";
 import { getDb } from "@/lib/domain/db";
@@ -10,6 +9,8 @@ import { takesWord } from "@/lib/export/takes-word";
 import { me } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { saveProposalAct } from "./actions";
+import { EmptyState } from "@/components/tsi/empty-state";
+import { TextLink } from "@/components/tsi/text-link";
 
 export const metadata = { title: "Proposal · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -29,9 +30,12 @@ export default async function ProposalPage({ params }: PageProps<"/rfps/[rfp_id]
   if (!proposalOpen(rfp.lifecycle_state)) {
     return (
       <PageFrame width="wide">
-        <Quiet className="max-w-prose">
-          The branded proposal opens here once Plan & assign is done. It puts this RFP&rsquo;s answers, headings and exhibits into the brand&rsquo;s own Word template, with the cover, letter and executive summary filled from what the app knows.
-        </Quiet>
+        {/* DESIGN.md Empty states: one sentence and the act that unblocks it. */}
+        <EmptyState
+          variant="panel"
+          title="The branded proposal opens once Plan & assign is done."
+          action={<TextLink href={`/rfps/${rfp_id}/plan`}>Open Plan & assign</TextLink>}
+        />
       </PageFrame>
     );
   }

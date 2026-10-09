@@ -22,15 +22,15 @@ export default async function ProposedChangesPage({ params }: PageProps<"/rfps/[
   const rows = changeRows(db, pendingFor(db, rfp_id));
   return (
     <div className="flex max-w-[76ch] flex-col gap-3">
-      <div className="flex flex-col gap-0.5">
-        <SectionHeading title="Proposed changes" />
-        <p className="text-table text-muted-foreground">
-          Read each one, edit it if you like, then accept or reject it. Nothing changes until you accept.{" "}
-          <Link href={`/rfps/${rfp_id}/drafting`} className="rounded-xs text-link underline decoration-link/40 underline-offset-2 outline-none hover:decoration-link focus-visible:focus-ring">
+      {/* DESIGN.md Page frame: no paragraph under the title; what the page is for is its page hint. */}
+      <SectionHeading
+        title="Proposed changes"
+        actions={
+          <Link href={`/rfps/${rfp_id}/drafting`} className="rounded-xs text-table text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
             Back to Draft
           </Link>
-        </p>
-      </div>
+        }
+      />
       <ChangesReview rows={rows} decide={decideRfpChange.bind(null, rfp_id)} place={placeChangeAction.bind(null, rfp_id)} placeFact={placeFactAction.bind(null, rfp_id)} />
     </div>
   );
