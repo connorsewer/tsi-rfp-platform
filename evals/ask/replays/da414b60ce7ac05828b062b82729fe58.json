@@ -1,0 +1,78 @@
+{
+ "key": "da414b60ce7ac05828b062b82729fe58",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02a6d6f660126542006ac8d10f075087d2872e26a08b5ce4e2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02a6d6f660126542006ac8d10f075087d2872e26a08b5ce4e2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02a6d6f660126542006ac8d10f075087d2872e26a08b5ce4e2",
+   "delta": "The Word copy of the draft is ready in the download panel. It contains all 20 questions, including the 15 answers as they stand now, in boxes you can edit and upload back."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02a6d6f660126542006ac8d10f075087d2872e26a08b5ce4e2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02a6d6f660126542006ac8d10f075087d2872e26a08b5ce4e2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7804,
+     "noCache": 3,
+     "cacheRead": 7640,
+     "cacheWrite": 161
+    },
+    "outputTokens": {
+     "total": 43,
+     "text": 43,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7804,
+     "input_tokens_details": {
+      "cache_write_tokens": 161,
+      "cached_tokens": 7640
+     },
+     "output_tokens": 43,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7847
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02a6d6f660126542006ac8d10e2b3487d29a49923d89b74534",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

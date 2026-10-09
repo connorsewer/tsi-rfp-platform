@@ -1,0 +1,92 @@
+{
+ "key": "2cd7797b316fd9d10cb8eade8f3270b8",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_09d0c71c7ec41854006ac8cfbacbf087d2aab78e1608ccc8db:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_09d0c71c7ec41854006ac8cfbacbf087d2aab78e1608ccc8db",
+     "reasoningEncryptedContent": "gAAAAABqyM-6_-9IvMfCsxYtO52ck2NGk7ZqL-kDEe2JBVIIs1631uy2aGssNGg-_VfWlXO6zpprfG-7NwClsfNKMZz9MobDsh6yIPk-61r7sSNmzPjgRFvf6NLeeumbb-CSIEmqXG1tbxPodKGdaN40sTfoZOUJ29gRhRwK5UvKr8lOI3YkBMaHQ8GPwXC4FQBL_9VeqgVuY_Po0yTVnUULDX5-gtsFmP8NLHD8-vEKOYitANWelb6-9gFQwcgTsKJwZ1RCb1CjRoKcjgK7WN2Z5sldxMoj5-Lyhru8Vag6ON6OBaaCHzrnF0lJjghveslT-PK898BL6TrMWaBOCDjgW4dvH5hSeMa3C9XXxgoVdhSfwgtjTF_iv6aKQvpSAcmI0ihGTcARzaMycxBzg2ItUFbPwNvsNYaep6g7D1QdbN_1yNqMoh7Rhit7wMWBr48dvtd3k8tqVuUqSBLBLbigVy8ATs-wBlMHmoQPMvB1ULOenkk54o-jb_wfs3EyCkZrcIT7ibo1hbCu2XnRWamx5SUwx1Wd4wukAtYFv1sK6ZdgP21p6X172LZkziF_dUQIw2P1MplUWY_KAjsOn0f_k0FBXHjYiZvEm_b7Zz5aroPg8A3UPDQ5t9UsvjMpcckmzyWKmD90yg37LcEVg3EEAd__ZpTJAlWAjS6uO_qv7Grp2RfeHjrcZvHwDdUrh_y4211BS4j5WbaWChRWWLFtTnM79PWvcBBpKCOuUP9iQUnPcHiHRAIRleMBc_fvFXtGWGAERLQgWFQe7fAgRwJf7ilnbbnVVBjsFfZg-3i_TIKB2CMeUWavaDbdJCa0Ioad0e7RQVa1bEV0VZaI8Hf3b4fN8eTuOj2coPcYExnJQaUWf2WJCxA-u3gxoKVm2ClYFRDifUZizyTwCkeAUkAS6Jeqz80QWA7G098FDUVJ9NDE-tWFCVpYNRq3lgxAipVN6gEHjbzMAVKDudjKz5FTix9ydNuUoEQ2TIxqV__bJUqC608DD6ORcwMfjskUr7mjliQ5WcsyQZwDsgQ2keUO028LsyOPJW-_Dmo2TGRiePzI5WNNVxAGtGkn05MureTi7BP1hriFefacERO4Qury3YWgdWojCaEHU_B0mown0raC5rt4-E5O6jA-ZNifkcP_uorDTj5YEjNswVIedOyAh993YHsbfQ=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_09d0c71c7ec41854006ac8cfbacbf087d2aab78e1608ccc8db:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_09d0c71c7ec41854006ac8cfbacbf087d2aab78e1608ccc8db",
+     "reasoningEncryptedContent": "gAAAAABqyM-89ncXV73XWhxHkH3wzOOzh5mQV87aQ-6CDTJJbwoZifkf4YxXhJxi25Bxm-ftxw3pAXE1l1PbV1PFFdUmqQ-znQ8Tn3qGC-IEqXE27143apxJXEW4frUt9sV4UB6xiinivl8q4BxErYDFVyHj1IdwOXgWQMi8-NWCG2kqg85adnYmmPyzOGYjOd_p1x2UWWZwcvLCvqI1oqD39xYJCrl4a2FK7jJNf_WZhOTp_Wunpe-otOJ_coWFs7LE3Vm2A8Z99pomO83t6N2UQLJuc6eJxYkbXpIYF0rdzkwc0Dbrz-GDmQ8Q4Q_mTQgR_gODQhxAW-CHxrIddOTAqD2e1QoDj8z9ZqLr-LGPFnEkya9NamsLhZKl5n6yALk5hfWJgo_KYcClfYBT8Zx2J5TVjDXV7X8nwc8E6DUy3OAcFrNPOnL7TN1MSZ7Yg1ktb-wzd8EoGEzw4DFM6pWRDUTpJvddk7NE-fx9gCGpf8ZY56WR21VWxVGlwWcrXTlZH8HJ0B7a1nWDa9ZvTqmkI8Cczaf6vl9Gr6l5F7QtavspGmjM5N-51EC9-m9BpOQe5PeFfbzoSVQ7d_gAjV_qks-S0pwCwfSe9bNfD8PUGZqkjiotjXyRjLiLKnudR5SGUF7ujHwu0LUpwL7xFjMePBR_9MgJZYpHHzIX_yePzpx_lecntpvl1bC0LAI9oER672EXYncuwyVlYHrpp-3_ZWesi83iDXyFrO9Hh2KtH60QEGNN51pV6x9Dm2AJBkv66eoRkuV0VhgA1O6sqGOJDgd_if7qPSBwcDA4k2GdEEzEafDloVqFUxqD_6OWu4GXwz6RCx51Z8GTeoRa9fc3zQ7trYqmxnP6O4FwTxmXaj9fXZlgCW2y3dQupOw8UqbrZ2NyYqJaw8XO_HPK42kcEgBobgV1F8w8Ecl9ZtUKOuaxAUEKQAsc26iQeBYzK5hfKMZsoSX9BDJyet63kFjm3UG4jriHhvnW-w-ZuXk8tDd6ShqtzjbRZVehcB2dZIzJhqNFrR-lzh0tLb71tdAhtMVKGRcCxE0Jg_XifV2phgKg5DLRTxVy1I-m-efXwC9uzW9QxJOP1qcvLqzgiUT-sKADkA0ESQuJOi-K_I461j4UqU7tdVRwJuvTiESe_wu4-zXCjd1OmOPNRWOYiku_0_Afug6_QLrRpL2rJxKmsB4KxQyi6CS5E9nMf1GxbiOyLLsS_Hm1KPy97rlNE_sN1x3hD5_ywHgn4q_r7g5pz8G8OL-sE1l6rW9UB0x8D-W77UupF9sg7WBwRQJaZuD1vihJU4sTkc3OcqrMNwd5YfIe_lyI4s94tVplXbgyj3I0-vfaVvHxPBEfHYq_HRLPN0PI3fmeo13c_eYJkO05gD6Y2EJ5kA0Qqq30cIicPz-IoPudmwswJXUw92xaGg9lMKMF2lVkEoqVKcx976lJPeGNbZuL8pF_HZp6PhQObwrWstNmJ-Uv9tvXVCIIAs6Uelrq-w6JX9KmAUMYFjEP6yap2g-imskpiUT7b1AYYw1nuUz_hOcR98Jw-ZHhMxYGsGzS8R6eKOA7yyakncGkF3QN0rRCGyx5l_8quC5GMcbICh4PQfc5luHBqXx8X3VXyaHJqbifBArAPFC8r5WWs39sFdBRWZ78o3RIt92CQulw1z-OpbuAblx7r7UQLhnKEcKn6Po_QVLTjt-vEThM1XPaEX9qhZVPwh45K4ZZig3zKLW1FHFP"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09d0c71c7ec41854006ac8cfbc862087d2958bc32799a3efa9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09d0c71c7ec41854006ac8cfbc862087d2958bc32799a3efa9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09d0c71c7ec41854006ac8cfbc862087d2958bc32799a3efa9",
+   "delta": "**Four items on Today are marked as yours:**\n\n- **Overdue:** Decide 6 intake items. The oldest arrived September 20. [[classify_intake:queue]]\n- Continue the top-100 library review; 4 items are waiting in review. [[library_review:top100]]\n- Review 7 suggestions from RFPs for the library. [[library_review:from_rfps]]\n- Fill 1 gap in the expert directory. [[directory_gaps:sme]]\n\nToday also shows 11 other items needing action, but they aren’t marked as yours, and 1 item waiting on someone else. [[/today]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09d0c71c7ec41854006ac8cfbc862087d2958bc32799a3efa9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09d0c71c7ec41854006ac8cfbc862087d2958bc32799a3efa9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5134,
+     "noCache": 3,
+     "cacheRead": 2362,
+     "cacheWrite": 2769
+    },
+    "outputTokens": {
+     "total": 237,
+     "text": 136,
+     "reasoning": 101
+    },
+    "raw": {
+     "input_tokens": 5134,
+     "input_tokens_details": {
+      "cache_write_tokens": 2769,
+      "cached_tokens": 2362
+     },
+     "output_tokens": 237,
+     "output_tokens_details": {
+      "reasoning_tokens": 101
+     },
+     "total_tokens": 5371
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09d0c71c7ec41854006ac8cfba2e2487d288e9477503bbfbe5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

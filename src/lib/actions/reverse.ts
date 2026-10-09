@@ -11,8 +11,12 @@ import type { Principal } from "./principal";
  * writes over another person's work: it says why the change stays instead.
  */
 
-/** Whether a reverse ran, or why the change stays, in the app's words. */
-export type Reversal = { ok: true } | { ok: false; why: string };
+/**
+ * Whether a reverse ran, or why the change stays, in the app's words. A change that stays stops
+ * Undo there, so nothing older is reversed under it, unless it says `alone`: a record nothing else
+ * in the turn built on (one draft of Draft all's), which stays by itself while Undo goes on.
+ */
+export type Reversal = { ok: true } | { ok: false; why: string; alone?: true };
 
 export interface Reversing {
   /** The person undoing, as Ask: their events say `via: "ask"` and carry no turn. */

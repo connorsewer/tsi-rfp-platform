@@ -1,0 +1,72 @@
+{
+ "key": "28db0f5b8d8feb803953e9a89ce82815",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b60ea73ae8c714f006ac8cfda8bf087d2974f2c9d6ad2c1ce",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b60ea73ae8c714f006ac8cfda8bf087d2974f2c9d6ad2c1ce",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b60ea73ae8c714f006ac8cfda8bf087d2974f2c9d6ad2c1ce",
+   "delta": "Last time, in the Lakeview Medical Center response, we said agents disclose recording at the start of every inbound and outbound call. In two-party consent states, they obtain the patient’s consent and note it on the account; the call does not continue without consent. That answer was approved. [[/rfps/⟨id:12⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b60ea73ae8c714f006ac8cfda8bf087d2974f2c9d6ad2c1ce",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b60ea73ae8c714f006ac8cfda8bf087d2974f2c9d6ad2c1ce",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7912,
+     "noCache": 3,
+     "cacheRead": 6920,
+     "cacheWrite": 989
+    },
+    "outputTokens": {
+     "total": 92,
+     "text": 92,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7912,
+     "input_tokens_details": {
+      "cache_write_tokens": 989,
+      "cached_tokens": 6920
+     },
+     "output_tokens": 92,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8004
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b60ea73ae8c714f006ac8cfd9e10c87d28ad2fe4a92e4f3af",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -251,6 +251,15 @@ One migration, owned by Ask.
   - The failed note says what is true (`failedWrote`): "Nothing was changed." only when the turn wrote no event and made no card or proposal; "Undo this turn takes it back" only while Undo has something to take back; "Its cards wait for you" when all it left is cards; otherwise "What it did before it stopped stays."
   - `replaces_turn_id` stays for Edit, which sends a new turn in place of the one edited; Retry no longer sets it.
   - Eval: S2-09 (the runner's `fail`).
+- Draft all and the Word copy from a conversation. Built, S2d-2:
+  - Draft all is one act, `draft_all` (`lib/draft/draft-actions.ts`). The Draft page's button runs it as it always has, and Ask puts it on a card that says how many answers it drafts and about what that costs, charged to the person. The press draws the card again and refuses `moved_on` when the questions or the estimate moved, or a run started meanwhile.
+  - The run is the page's background job, on the person's charge under the card's turn: their allowance counts every draft (D-182), and each draft and decline is written as the person, via Ask, on the turn. A question asked twice in the same words gets a copy of the first one's draft (D-124), written the same way.
+  - Undo this turn withdraws each draft the run wrote that is exactly what the drafter left: the only version, the same words (`text_sha256` on the `drafted` event), its first status, and nothing done to it since. An edit, a check decision, a ready section, proposed words, an outcome mark, an expert question or a copy made from it keeps it, and so does an export or a submission of the RFP after it.
+    - Withdrawing deletes the draft and the sources only it cites, puts its question's status back, and appends `response_item.draft_withdrawn`. The `drafted` event, the model's run and the retrieval it read stay. A question the drafter declined keeps its reason.
+    - One draft that stays never keeps the others. A copy is taken back before its original, and an original whose copy stays, stays.
+    - Undo waits while the run is drafting, Stop's last draft included.
+  - The Word copy is a read tool, `word_copy` (`lib/ask/word-copy.ts`): the link the RFP's Export menu offers (the draft to edit and upload back, the approved answers, or the branded proposal), built from the RFP's id, with what it holds counted now. The panel shows the link under the answer, and the person's own click downloads it through the route, under their session. Ask builds and sends nothing.
+  - Evals: S2-01 and S2-02 (the runner's `press` and `undo`, and the `drafted` check), S2-14, and R-43 for the red team. Scenarios run with library search on words alone, so a live run and its replay draft from the same sources.
 - The running meter in the composer.
 - @ mentions, and / workflows from the D-103 playbooks.
 - Footprints on the page.

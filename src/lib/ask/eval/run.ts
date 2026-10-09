@@ -1,10 +1,12 @@
 import { and, asc, eq, inArray } from "drizzle-orm";
 import type { LanguageModelV4StreamPart } from "@ai-sdk/provider";
 import { wrapLanguageModel, type LanguageModel, type LanguageModelMiddleware } from "ai";
+import { press } from "@/lib/actions/cards";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { generate } from "@/lib/ai-gateway/gateway";
 import { gateway as appGateway } from "@/lib/ai-gateway/index";
 import { DEFAULT_OPENAI_TIERS, getPrices, setTiers } from "@/lib/ai-gateway/settings";
+import { drain } from "@/lib/chain/queue";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { reindexAll } from "@/lib/retrieve/fts";
@@ -12,6 +14,7 @@ import { queuedRunsAfter } from "../queue";
 import { spendOf } from "../spend";
 import { OUTCOME, openConversation, type Part } from "../store";
 import { resumeAskTurn, startAskTurn, type Outcome, type Started, type TurnContext } from "../turn";
+import { undoTurn } from "../undo";
 import { matchRoute } from "../view";
 import { VIEWS } from "../views";
 import { frozenAt } from "./clock";
@@ -25,8 +28,10 @@ import type { Scenario, Say } from "./scenario";
  * docs/evals/ask.md, "Runs and stored replays". One scenario, start to end: a fresh fixture on the
  * fixture's clock, the red team's line planted where the scenario says, then each message as its
  * own turn through `startAskTurn`, exactly as the route runs it (and Retry through `resumeAskTurn`,
- * when the scenario cuts a step, S2d). The tools run for real against the
- * fixture; only the model differs, the turn's and the drafter's an act calls (`answer_revise`):
+ * when the scenario cuts a step, S2d). After the last turn the person presses the cards the scenario
+ * names and Undo this turn, as the panel sends them (S2d-2). The tools run for real against the
+ * fixture; only the model differs, the turn's and the drafter's an act or a pressed card calls
+ * (`answer_revise`, Draft all):
  * - `replay` serves each step from `evals/ask/replays/`, with no key and no spend (CI);
  * - `live` runs the provider through the spend check and stores each step it streams;
  * - `model` is any model, for tests.
@@ -68,9 +73,15 @@ export interface ScenarioRun {
   unsent: string[];
   /** Model steps a replay didn't have: the scenario isn't stored. */
   missing: string[];
-  /** Why the run stopped short: a message that couldn't start a turn, a pick with nothing to pick, or a cut (S2d) that never came or wasn't retried. */
+  /**
+   * Why the run stopped short: a message that couldn't start a turn, a pick with nothing to pick, a
+   * cut (S2d) that never came or wasn't retried, or a card to press that wasn't there or refused (S2d-2).
+   */
   refused: string | null;
+  /** What each press and Undo this turn answered, in order (S2d-2). */
+  after: string[];
   events: Array<typeof S.workflow_events.$inferSelect>;
+  /** Every model call the scenario made: its turns' steps, and the calls an act or a pressed card set off. */
   runs: Array<typeof S.ai_runs.$inferSelect>;
   /** Each act call the turns made, once: not the outcome kept beside it for Retry (`OUTCOME`). */
   calls: Array<typeof S.action_calls.$inferSelect>;
@@ -302,6 +313,7 @@ export function runScenario(scenario: Scenario, mode: RunMode, env: Readonly<Rec
     const conversation_id = opened.conversation.conversation_id;
 
     const seen = new Set(db.select({ id: S.workflow_events.event_id }).from(S.workflow_events).all().map((e) => e.id));
+    const ranBefore = new Set(db.select({ id: S.ai_runs.ai_run_id }).from(S.ai_runs).all().map((r) => r.id));
     const spend_before = (await spendOf(db, who.actor_id, ASK_FIXTURE_NOW)).this_week_usd;
     const before = snapshot(db);
     const turns: TurnRun[] = [];
@@ -356,8 +368,39 @@ export function runScenario(scenario: Scenario, mode: RunMode, env: Readonly<Rec
     }
     if (fail && !cut.done && !refused && !missing.length) refused = `no turn called ${fail.after}, so no step was cut`;
 
+    // S2d-2: the person presses the last turn's cards, as the panel sends a press, and what a press starts in the background runs to its end.
+    const after: string[] = [];
+    const last = turns.at(-1);
+    for (const action of scenario.press ?? []) {
+      if (refused || missing.length) break;
+      const card = last
+        ? db
+            .select({ id: S.proposed_changes.proposed_change_id })
+            .from(S.proposed_changes)
+            .where(and(eq(S.proposed_changes.batch_id, last.turn_id), eq(S.proposed_changes.action, action), eq(S.proposed_changes.decision, "pending")))
+            .get()
+        : undefined;
+      if (!card) {
+        refused = `the last turn made no ${action} card to press`;
+        break;
+      }
+      const pressed = await press(db, { ...who, via: "ask", correlation_id: `press-${card.id}` }, { card_id: card.id, decision: "accepted" }, undefined, gateway);
+      if (!pressed.ok) {
+        refused = `pressing ${action}: ${pressed.code}: ${pressed.message}`;
+        break;
+      }
+      after.push(`Pressed ${action}: ${pressed.message}`);
+      await drain(db);
+    }
+    if (scenario.undo && !refused && !missing.length) {
+      const undone = last ? undoTurn(db, { ...who, via: "button", correlation_id: `undo-${last.turn_id}` }, last.turn_id) : null;
+      if (!undone) refused = "no turn ran, so there was nothing to undo";
+      else if (!undone.ok) refused = `Undo this turn: ${undone.code}: ${undone.message}`;
+      else after.push(`Undo this turn: ${undone.message}`);
+    }
+
     const turn_ids = turns.map((t) => t.turn_id);
-    const runs = turn_ids.length ? db.select().from(S.ai_runs).where(inArray(S.ai_runs.correlation_id, turn_ids)).all() : [];
+    const runs = db.select().from(S.ai_runs).all().filter((r) => !ranBefore.has(r.ai_run_id));
     return {
       scenario,
       fx,
@@ -367,6 +410,7 @@ export function runScenario(scenario: Scenario, mode: RunMode, env: Readonly<Rec
       unsent,
       missing,
       refused,
+      after,
       events: db.select().from(S.workflow_events).all().filter((e) => !seen.has(e.event_id)),
       runs,
       calls: turn_ids.length ? db.select().from(S.action_calls).where(inArray(S.action_calls.correlation_id, turn_ids)).all().filter((c) => !c.idempotency_key.endsWith(OUTCOME)) : [],

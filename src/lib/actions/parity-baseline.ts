@@ -95,7 +95,6 @@ export const NOT_YET: readonly string[] = [
   "app/rfps/[rfp_id]/drafting/actions.ts copySameAnswerAction",
   "app/rfps/[rfp_id]/drafting/actions.ts decideRfpChange",
   "app/rfps/[rfp_id]/drafting/actions.ts draftOneAnswer",
-  "app/rfps/[rfp_id]/drafting/actions.ts draftRemainingAnswers",
   "app/rfps/[rfp_id]/drafting/actions.ts reviseAnswer",
   "app/rfps/[rfp_id]/drafting/actions.ts saveDraftingNotes",
   "app/rfps/[rfp_id]/drafting/actions.ts startFromLastTimeAction",

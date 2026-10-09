@@ -1,0 +1,72 @@
+{
+ "key": "b0860e7946a4f800ea859679bf2d1416",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_045cc581b3342b61006ac8cfcef03487d28f7718dbcce85717",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_045cc581b3342b61006ac8cfcef03487d28f7718dbcce85717",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_045cc581b3342b61006ac8cfcef03487d28f7718dbcce85717",
+   "delta": "For the Cedar Plains RFP, **Wyn Okafor** owns the answers in sections 3–5: Information security, Compliance, and Technology and service levels. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_045cc581b3342b61006ac8cfcef03487d28f7718dbcce85717",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_045cc581b3342b61006ac8cfcef03487d28f7718dbcce85717",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8338,
+     "noCache": 3,
+     "cacheRead": 6135,
+     "cacheWrite": 2200
+    },
+    "outputTokens": {
+     "total": 73,
+     "text": 73,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8338,
+     "input_tokens_details": {
+      "cache_write_tokens": 2200,
+      "cached_tokens": 6135
+     },
+     "output_tokens": 73,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8411
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_045cc581b3342b61006ac8cfce370c87d2b4ba174bc675dbc9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

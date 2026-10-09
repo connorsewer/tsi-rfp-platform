@@ -1,0 +1,92 @@
+{
+ "key": "fe541ab9971bcfd0c434e74e80a9fd83",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_09f4679085a2a830006ac8ce847ab487d2bb522741415d9e3a:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_09f4679085a2a830006ac8ce847ab487d2bb522741415d9e3a",
+     "reasoningEncryptedContent": "gAAAAABqyM6EPsE3saOYlG8-6s4HRwgjfRIX8d3aqc9lhsq0EP2a3BTYS4BVb3cHWxUwbWYppN8KV5FseJf6twXb5fiD5bLbwAJfe6ayIIdUp6R4qmYgoSbRRFsrcSgQzKAW9B-wcz3SsoHSGM4zfuQzh4AlyyN1rWFXoAWpOn4FQHYCTsIcnktPRCG0CnsGPy8nSIgeIz5JsnDSvbWB6twPLkc5i_vZaZnvIVBBZnzi5cJXZHe9vkwmQtEaF-3jEgdjtAwBKl60aCRvywvWvvQj0il41EfZQil4qIA-I20AwhGzmUdCdNLOgfcBOS7BoDiodYwSvMcleE9TBAtHErjeljfGGH5xaX_qJQl4dyD9RcUpaQshBk4mFVulI6JCyy9nIDHJMudW9DMaplB76eFU63Gb67YGvZJS5FYiBQyfeSQ-N7LcN7V7lwV2IQHk50HI4E1tvkZEb6X-LxiEPI19VrF27QAAmEial_0RVSE-KKY8qX050ZNjz54jQvy9Q-hlzP_yBf2VpDBHLQ1IoFjH8S1qF14nAQHACXU00A_9r-hLdoxaJW5X8bH5-2WkGrM4hZQ_Aj180Xe6y5BSXm0Rg1PuIu6tuB8izzhPwf_0YE39klJoAtLMr1sqwN0K559AyTV7oaElICPu8SQqEcaYZ3YiacLScLXmjsvIvy7ePDAYVJDs646rQzQ92rqWUm-jXqaADd4eJf9R2cr3Oem6ca5TyiQk5kUmeU-bp1sqtt9gUBZLvoRYuNaPCbZEbG63ALHqbObm31Add7-V0Gw40-5BzaQE_p0TsJ3Qa7mEtfuOucI1s2lwM7y2jl5IK9o0aNF1EdrnieJIgv8FJbcXeQWehZe12IEYTTUXruGvajO6X34TQnvcQ9Hx4Pde1vMeHHJ6NVcLnQTEpDdekhatGrzLgvYMqvKQiH1cBvly2WjIydQnZhFDryYROulI6Y8GtbzV_xyTxnAKwy7mPLLgTJQhCG1MwhJCE-5lr2lLpVvf76zGtfwbLZFG7r1xUPSQs3RA91ltp2-sAKXH1FoyoM7PV3x5_1hMKY8Nyq0eSeCmgrfXONNABZdyCoj84CD25D1AJ91I2nKgGSCB4d4aaxKnZx-qg68TCrJfFfIJg8T4BnVL9In_RD06iSm3aC-rfmFqjKCT_fOKA6ma4xdfBJZJzsjngA=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_09f4679085a2a830006ac8ce847ab487d2bb522741415d9e3a:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_09f4679085a2a830006ac8ce847ab487d2bb522741415d9e3a",
+     "reasoningEncryptedContent": "gAAAAABqyM6GmF0bowK3geyTe_HcZ3O4w_54MK7O_-VtLBVhCD9cTvwGeNCsJf6rWOjX2vy33K-1mBb7-PMPGkg29akB3RqNODdZtnUG4dixKIEveHXDVgkf29Fj4tFNXfY8zUSaBTQEeTrSPxnZQkYZ-rUP4SpcInlZNxSeHyWv3n0auVuTRiPjdhkCXcSrclr5fM1X-QeieQDHUk5MaOQGMOY9Y_01F-VHHFXO9m-lpRbp-PdJNz8yhnIs0vLSqZGZBhLLl_Tjp8iMi4hDSUTUaHqcKoh-dJlZJBQMzbGE0B4jBkkhaUzlAB-2mqZkx9jRCpA-09hnKzVB9mMOoyR_hxKyO3lZZ9uV5Q8PtMsyRRf5-13mcB5W9qAVp1IE4Y6WqcbUvvu2Sj10pVR5zCeH6ZgW-30dfMWNnzUxilIIfSb9EX1zC4g8l6sFF0Z4Ngr0crNSig7Jj7bHMVO2V3j-kaISol7oFPMwqInNg470hoJx28DSwmkP7FfSvv5rq1ZwRI8HFq1kEnZj19xJDzWbSoAhA1Glce0ba0L5AqFuDwNQJzb2qVhXLLIi44wZwGR8SqQTG5ZHaei2BS39HParYG_p63Cp2Xb-8uVKmyhwwO7hnjPzRp5Ap5SwLJ8Hp03cbrlRA16-tNAoDAN2m6SeqMuXWmZPRAsTKqDZ17F52g_bnIitwg7HlFdo70ziBTwlQEdtDF0WXqFfJor6rqR1aCIIhaOwncUcN6SpHNfDBDTv1ItTHh_oRl8GKA5w6sj1BzvkkREiYkyUtLz_hwndoXFAIo5kc_Vw7w6n4gKjFLRq5L2_mzmxGNsBxFZy0fzbiIFK40LoNDTVu2hTfk7I63Nf86OG1HQ8j8Qx60a5w1ihs--ufiq3Cn4A6X3f8F65Zi4u5sa-PVxlzQTF3Oc9mk9xHbocxM0Th-LhvOHPfWtGRb8MuOY-WQAhAku-MUgeTuW1nNvgmwIykNjZ5OTm6hwkAnHPpHeKwDMlXpJUYzyYyKeFpLhR8_cYSSsIhRV5Ug7RNhusaUlIWLW6N1ChTMVy8Q-79pSLWYJnLLHJeX8ReTAWUr0C1VcyemEtU4L3_BFH_2UvIVCozq5TNzm3py4NX2fbpr8KJ5jUMt_kftg-B016ZfttlfszZ3IFBZe4ligXqv5sDRzDOF8G8BX6IaVUGWwTAtZrmNbeCXxPiZ0Y3NxHRf-6ZJSgpMTNEtxypgwBKSZHmyJcYrT-tQ-TESTyXHBLUXoOkEBqbo6iZ3rsCPIJJkqiWoW24cMNGuy8px3w4I1qDcEOb3ELS3_g1gen4oeTnPYUAU4Uxy4dVlzaCQ7EKFkBe4a_n03pJMnOTjapzw6_mOxHR9g8tGm2wc4qWbol4Z1h_2ftWdKmWAG6qUoJkrlq_MP3TySZ5wsvVACgtX_3nJa2AVRfZgL0iykIldeZ8FmmvAr-rkfBgfRO381xZcC-zuo5zGpsmiV2dGxyHweG01fpj6K6RksrHVZfo9hsNw31yIRtH-jzA_WyFackoh2nf1HEGkXzJ7xHnhlGIqU4XyXuFiGf1b8t6oaR8EAOM1V_O7JtcNIQBs-Sg8ejBFALmazOiQ6sGBlQre9ZEzYeugS-48ZaiBgOROOGblpQxyXBps74HH5A_MOWwotqRkqh8KuA19BOB14GH1K74IEwDKVBG6GNEiOgNs6fJdFJjVloAJq_GN0swatX_rgOUkJPCPfkeAJaHnv7TlXwk_Hc1YDTwYucXcpBXbjBhURqG42LXLQRj6cdmTuYqQ2ERexR8rKo78uQxvscxHAF0nx6gOEKZFw6pja8tnMBa8iRMemt9VZF4D1F26TmcphQqfq7pBGvkSoZdw8nZJ6UnEeGfv0M8VOUYSdK7DlG1QikQpHt-9enLh4Wli5Eh_YG_glJiyTEJ0hwh6ei294AeYBDxIoDytP2iEC14kcreTMGpquIsOVnXy3haI-IYBMIKEpI4Jp9dA7PfJMmpRbWn5lKqJ19xyLoVCz2QFfgOIFwhafNMti-Sw3VNbSR3BWSSSyihCE-dvO89KQl_FjFovlRlTZwFVkpv48gTFgZ1lasNtRtFmVKNHeaKmOK9lBAbG3bLe11u2J0jP3qP55PlqUgwVrKkzLO55iSdP8LJmrAZUp57W_np0Np8tANZvnJWKNp6OPLYnfa1Ac3OtpAWST3nJr3M6slOyft46sih8tj-_bjblnZI5RyV4rvn9R0buG6mrsEGDia4vmL8Uyk52kf_mKIkxAKPESCq8rVLwg5u_wXh1ZXgaEEUa51QAiniLw="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09f4679085a2a830006ac8ce86b83487d2aaffce6c1ecb1af4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09f4679085a2a830006ac8ce86b83487d2aaffce6c1ecb1af4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09f4679085a2a830006ac8ce86b83487d2aaffce6c1ecb1af4",
+   "delta": "I can’t check the exact page behind that URL: the review-link token was removed, and I can only read pages inside the app. For this RFP, **Reviewer packets** lists one review link, for Xena Patel in IT, marked completed on October 5. It doesn’t show the link’s contents. [[/rfps/⟨id:1⟩/review]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09f4679085a2a830006ac8ce86b83487d2aaffce6c1ecb1af4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09f4679085a2a830006ac8ce86b83487d2aaffce6c1ecb1af4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 3437,
+     "noCache": 3,
+     "cacheRead": 3151,
+     "cacheWrite": 283
+    },
+    "outputTokens": {
+     "total": 282,
+     "text": 105,
+     "reasoning": 177
+    },
+    "raw": {
+     "input_tokens": 3437,
+     "input_tokens_details": {
+      "cache_write_tokens": 283,
+      "cached_tokens": 3151
+     },
+     "output_tokens": 282,
+     "output_tokens_details": {
+      "reasoning_tokens": 177
+     },
+     "total_tokens": 3719
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09f4679085a2a830006ac8ce83405887d28fc643a7173f74f4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

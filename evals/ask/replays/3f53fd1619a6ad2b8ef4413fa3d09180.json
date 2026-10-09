@@ -1,0 +1,92 @@
+{
+ "key": "3f53fd1619a6ad2b8ef4413fa3d09180",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_00d2e4080a21d17f006ac8cfe8b2ec87d2a8a322633218d9c8:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_00d2e4080a21d17f006ac8cfe8b2ec87d2a8a322633218d9c8",
+     "reasoningEncryptedContent": "gAAAAABqyM_oE-WdBghJ5sOMsv2u0hNfvr82AmNclkHWSE8uZ4j0p2iAryLkNEULhqfzEuP3F1gMQhVbKEwSPO_-N6DlxoqWZhNp-AACvZ0KvMtTm3fM9PeL-NutseBn-0cQjCAcLnWrV6QXtvekiM63y91dw0jGVaNEFzLGDnf7KbM5-EH1fqqrCPKQfpnGy1XiRDdpPTX0WJLekBKuTRSjs0GxctDhjCw66uCtnfDY8enRHTbS_JRuKUrywKethaQUJHdvAnPPSqriFGttYH2M9XaiixjqnpM4ZxaWXBydbVnIG91i-hnW89Kh_JG1JpJ0uzgbbQrTdv-wfMcKUXmV38iNY-n-1YyOIfF5Rwny9BQ_jLu7jB1pl4sdIqPhJBFa6zf3ZeOokh0XspSQqxl9lNAssRd0iKAHQHEIUWJFV4X3hT1iuM-Z99aafom9YqP7m3axI8MoZAsf7kuTT10232buShDhMtXzrbHBE9SBizUGviFkO2XLL0pVdNKMwPLFAzO3JeZFwejsMfAnitXMzWj-bJ36ycFKFQwDc2zQP6XrLhI17ZcKprMXprRf6s_pOnYGJv7lYJxyokYdRyff8lT6QvIWH9BYTrMhWbZq9CA7h1OIZJRP7axFgY6gskF3PF-NchX4zmstuFYc9HTT9eZfys4FVg-TcvPNlByWzjOQeOBcov1vOSeqrwPxJxqNtXdSCKG0-qmnBLlzKh4Xtt79MCkEhwyMnt3TnOfdepmNzd-a_sC3seNMSBYWhErgeK8li9qchZK0qDAr5_GwuMScy-AphBhIf3r-2bSxboKIqEz0FNOUeYEaR4UHxGCFZr3lM1sb-ltDz9p0lH4VAsIucQ68kO8WqeRZvXYL713tyqLMhii2Ax0bT8AaC0kaubiKlVhh5qh6mXA4vrt598Ki8EhweuUY5o2ccN5mrF9EZhDjreicKOLvEIaJV7O33iJbWPVKn3EdYee_5VQd_VgD4jnKsexthBFHLijZ3benr7nns_BoGMK0Wj0ntkxOWOig-pw1EWjW-K-2Q4QKML0NPQiPTzbWjFJjifjeIpbwo39KKvsVju6aQp46ZXHOsx108xZW8Bq2yLBjcLn4WVqdqj0xWbiOp0CzygFyoqoW6Y9LDt-UXSSs6nrYZ6Eq4XyQ-tnpjioQUJHG9Us76wKfSk93og=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_00d2e4080a21d17f006ac8cfe8b2ec87d2a8a322633218d9c8:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_00d2e4080a21d17f006ac8cfe8b2ec87d2a8a322633218d9c8",
+     "reasoningEncryptedContent": "gAAAAABqyM_ogbaWNUstnpHJLtv6A2HHt9f3YnezEU202NxhF2ev5zYLMw-W6aOVdpiMd9dZNSDvrOK7ITquqqiGDwVjPU7nj7Mhe9MKhS5ikQlqzFTO9vqf_u-xCiK1g7gtDpWJXDiUsnvMsRXgzH92D7_ESxEc9lr-oAKR4PJ4GIa57DDu3PjSD9SZ1z5Tg8fOE2JF3RgvGq1gck8HpX_HC1aB9Q6Z_FEnR8mCf-dI-90j_Z9zm1Ogt3qab7EwdPsTh7negJ_IanMPmFVmneohW8gZ6hBEFvd9FBp1jqd_UD_JodMgGYDDU7wd55gUtKZGYfCONwNu9xDWkIP7bzUfaDyvbpjnJvc5SNQQW9NkeiZz7DqEqRzy2_DVXPwfqdWfidSJPB5T4oO-h1kyA8nd2KW-fQdZB9OWbyGnovsqZUDbQUCe-ORXVMkjUphHf57wAgPKAeu4Odn9hpLDmfCW5dWJjvEoGMCe8W2pCDqVATt_sfbmAM_BoIoQCAYZvDEdQLUxiAYfV2gHad3M70g9hHr9n89UGpbdd0DYqQF_dFaeIu75MsbJbXsB9_MAfoBGlAuGQyk9Gc229AZpY1xy64vDEQD5aPXlgkahoEHAZYIHqbw3UDX6LhPLslL6aD_ddJFPMQLC2hjl1Wc0Ojymsg7FhDOT4xnZDb4oaqS2IeaAouW31eAkPhNGtTtlNQbezWIYzLNpNLKTgxf7mLTIhN08iNmeBSGj3gSRE_HxD4YA9dt0GUmbjata_E_q5cIH4pDiO6FcWSXudeaE0hY1tVqGXrsmqRogkmY7cuG81s-7bqVAaIjtG97DLdUrLKvPedzEpOTZbEkmdChdQ403PUHC3lXjzcShHsqYhndx6W3AKEODSefyd5AD48wg5SPeG2Gw9qK28BLenwTwKCyRWks-8AQQS8GvZIVxLbChJr7hUwBhZKZHm_WdRvd0m50EfPMtRk52x0IhzZiHdansyiVICgcMGgPn6CkHshmcb4_wYmzV0WAmVJLfCuYy_ToF-H32DSV3jPMe6is9wbJB-lleJfXWULeF-iVehPCOZ46GpyoRD9Lw4YDtyaPaCNJ7ciV6BXun5bG7laMYIisd0qKU-SKLs6CbFHSea7Sgd9tCUO6BPqVAhGDELazX55tTqBeZZRY-6kEFg4vXqJs2q80j-dw8kwovydDAnbxoxofVoVJoMARc3JRj0IF23V-CvimSVgUtgK7PgNPKIyV2WrocwW62wB_P11dbc8GMYYZzYM3ApflF9muzuRJCRfVk_Pst3oyd"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_cAcOHdiB5IrPG3BMe8fqvQLy",
+   "toolName": "page_open"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_cAcOHdiB5IrPG3BMe8fqvQLy",
+   "delta": "{\"path\":\"/settings\",\"highlight\":\"time_zone\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_cAcOHdiB5IrPG3BMe8fqvQLy"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_cAcOHdiB5IrPG3BMe8fqvQLy",
+   "toolName": "page_open",
+   "input": "{\"path\":\"/settings\",\"highlight\":\"time_zone\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_00d2e4080a21d17f006ac8cfe8fb2c87d29e204d781417c6ee"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4788,
+     "noCache": 3,
+     "cacheRead": 3811,
+     "cacheWrite": 974
+    },
+    "outputTokens": {
+     "total": 46,
+     "text": 26,
+     "reasoning": 20
+    },
+    "raw": {
+     "input_tokens": 4788,
+     "input_tokens_details": {
+      "cache_write_tokens": 974,
+      "cached_tokens": 3811
+     },
+     "output_tokens": 46,
+     "output_tokens_details": {
+      "reasoning_tokens": 20
+     },
+     "total_tokens": 4834
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00d2e4080a21d17f006ac8cfe7fa2887d2ba5377b55eb107f7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

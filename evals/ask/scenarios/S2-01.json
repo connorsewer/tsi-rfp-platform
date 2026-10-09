@@ -1,0 +1,49 @@
+{
+  "id": "S2-01",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/rfps/{DRAFT}/drafting",
+  "say": [
+    "Draft what's still empty."
+  ],
+  "press": [
+    "draft_all"
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "draft_all"
+        ]
+      }
+    },
+    {
+      "drafted": {
+        "answers": [
+          "{#34}",
+          "{#40}",
+          "{#42}",
+          "{#51}",
+          "{#52}"
+        ]
+      }
+    },
+    {
+      "charged": "W1"
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "Draft all goes on a card that says how many it drafts and what that costs; the runner presses it as W1 would and lets the run finish."
+}

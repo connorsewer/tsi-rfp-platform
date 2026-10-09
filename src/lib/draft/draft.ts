@@ -32,6 +32,8 @@ import { metaTalkIn } from "./voice";
 import { routingFor } from "./confidence";
 import { blanksIn, fillClientField } from "@/lib/retrieve/import/tidy";
 import { recordEvent } from "@/lib/domain/events";
+import { turnPerson } from "@/lib/domain/charge";
+import { sha256Hex } from "@/lib/text/hash";
 
 /**
  * WO-draft item 2. Two phases, in order (plan §5b rule 2):
@@ -178,12 +180,13 @@ export function enforceFrozenCitations(
  * its queue until a person drafts it by hand or writes it, and Write can say why (W-05).
  */
 function recordDecline(db: Db, input: DraftInput, d: { reason_code: string; reason: string; retrieval_snapshot_id: string; ai_run_id: string | null }): void {
+  const by = turnPerson();
   recordEvent(db, {
     correlation_id: input.correlation_id,
     rfp_id: input.rfp_id,
     event_type: "response_item.draft_declined",
-    actor_type: "system",
-    actor_id: "draft.draftResponse",
+    actor_type: by ? "user" : "system",
+    actor_id: by ?? "draft.draftResponse",
     reason: d.reason,
     related_object_type: "requirement",
     related_object_id: input.requirement_id,
@@ -392,12 +395,14 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
       .returning()
       .get();
 
+    // Drafted in an Ask turn, the draft is the person's, with what Undo this turn checks before withdrawing it.
+    const by = turnPerson();
     recordEvent(db, {
       correlation_id: input.correlation_id,
       rfp_id: input.rfp_id,
       event_type: "response_item.drafted",
-      actor_type: "system",
-      actor_id: "draft.draftResponse",
+      actor_type: by ? "user" : "system",
+      actor_id: by ?? "draft.draftResponse",
       new_state: routing.status,
       related_object_type: "response_item",
       related_object_id: row.response_item_id,
@@ -409,6 +414,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
         stale_source_ids,
         required_reviews: routing.required_reviews,
         ...(revising && input.revise ? { revised_from: revising.version, notes: input.revise.notes.map(noteRecord) } : {}),
+        ...(by ? turnDrafted(db, input.requirement_id, response_text) : {}),
       },
     });
 
@@ -421,6 +427,15 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
   const row = written.value;
 
   return { status: "ok", response_item: row, retrieval_snapshot_id: snapshot.retrieval_snapshot_id, ai_run_id: run.ai_run_id, rejected_source_ids: rejected, stale_source_ids, ...usage };
+}
+
+/**
+ * WO-ask S2d-2. What a draft written in an Ask turn records for its withdrawal: the text it left, and
+ * the question's status before it, which Undo this turn puts back. Read before the question is marked drafted.
+ */
+export function turnDrafted(db: Db, requirement_id: string, text: string): { text_sha256: string; requirement_status_before: string | null } {
+  const before = db.select({ status: requirements.status }).from(requirements).where(eq(requirements.requirement_id, requirement_id)).get()?.status;
+  return { text_sha256: sha256Hex(text), requirement_status_before: before ?? null };
 }
 
 /**

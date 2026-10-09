@@ -6,7 +6,8 @@ import { readNoul } from "@/lib/ai-gateway/judge-read";
 import type { Db } from "@/lib/domain/db";
 import { currentResponse, writeVersion, type ResponseItem } from "@/lib/domain/latest-version";
 import { jobs, requirements, response_items, workflow_events } from "@/lib/domain/schema";
-import { draftingRefusal } from "@/lib/draft/draft";
+import { draftingRefusal, turnDrafted } from "@/lib/draft/draft";
+import { turnPerson } from "@/lib/domain/charge";
 import { recordEvent } from "@/lib/export/paths";
 import { meaningOn, unit } from "@/lib/retrieve/embeddings";
 import { plainText } from "@/lib/text/rich";
@@ -401,16 +402,26 @@ export function copySameAnswer(
       })
       .returning()
       .get();
+    // Copied by Draft all in an Ask turn, the copy is the person's, with what Undo this turn checks before withdrawing it (S2d-2).
+    const by = turnPerson();
     recordEvent(db, {
       rfp_id: input.rfp_id,
       event_type: "response_item.drafted",
-      actor_type: input.actor_type ?? "user",
-      actor_id: input.actor_id,
+      actor_type: by ? "user" : (input.actor_type ?? "user"),
+      actor_id: by ?? input.actor_id,
       correlation_id: input.correlation_id ?? `same-question-${input.requirement_id}-${now.getTime()}`,
       new_state: row.status,
       related_object_type: "response_item",
       related_object_id: row.response_item_id,
-      metadata: { requirement_id: input.requirement_id, version: row.version, via: "same_question", from_requirement_id: g.primary_id, from_response_item_id: from.response_item_id, from_version: from.version },
+      metadata: {
+        requirement_id: input.requirement_id,
+        version: row.version,
+        via: "same_question",
+        from_requirement_id: g.primary_id,
+        from_response_item_id: from.response_item_id,
+        from_version: from.version,
+        ...(by ? turnDrafted(db, input.requirement_id, from.response_text) : {}),
+      },
     });
     db.update(requirements).set({ status: "drafted" }).where(eq(requirements.requirement_id, input.requirement_id)).run();
     return row;

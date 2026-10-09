@@ -1,6 +1,6 @@
 "use client";
 
-import { Pencil } from "lucide-react";
+import { Download, Pencil } from "lucide-react";
 import Link from "next/link";
 import { useQueryState } from "nuqs";
 import { memo, useMemo, useState } from "react";
@@ -11,6 +11,7 @@ import { MAX_RETRIES } from "@/lib/ask/retry";
 import type { Source } from "@/lib/ask/sources";
 import type { MySpend } from "@/lib/ask/spend";
 import type { TurnUndo } from "@/lib/ask/undo";
+import { wordCopyOf, type WordCopy } from "@/lib/ask/word-link";
 import type { ChangeRow } from "@/lib/export/changes-view";
 import { ActCard } from "./act-card";
 import { AnswerText, keepAsk } from "./answer";
@@ -24,7 +25,7 @@ import { isTool, toolName, WorkLine, type ToolPart } from "./work-line";
  * WO-ask step 1. One turn in the conversation: the person's message (with what they pointed at),
  * Ask's work line, its answer, a clarifying question when it asked one, a card for each change it
  * put in front of the person (step 2), the new words it proposed for answers, to read and decide
- * here (S2b), how the turn ended, with one way forward, and Undo this turn when it changed something. Ask's replies are page text, not bubbles. A finished turn keeps its
+ * here (S2b), a Word copy's download link (S2d), how the turn ended, with one way forward, and Undo this turn when it changed something. Ask's replies are page text, not bubbles. A finished turn keeps its
  * object while another streams, so it doesn't render again (review finding 2).
  */
 
@@ -40,7 +41,7 @@ interface Clarify {
   skip: string;
 }
 
-type Piece = { kind: "text"; text: string; cited: Set<string> } | { kind: "clarify"; q: Clarify } | { kind: "card"; id: string; says: string };
+type Piece = { kind: "text"; text: string; cited: Set<string> } | { kind: "clarify"; q: Clarify } | { kind: "card"; id: string; says: string } | ({ kind: "download" } & WordCopy);
 
 /** A card an act tool made: its id, and the sentence Ask was given (labelled, when it quotes outside text). */
 function cardOf(p: ToolPart): { id: string; says: string } | null {
@@ -60,6 +61,9 @@ function pieces(parts: Part[], live: boolean): Piece[] {
     } else if (isTool(p) && toolName(p as ToolPart) === "ask_clarify") {
       const o = (p as ToolPart).output as Partial<Clarify> & { ok?: boolean };
       if (o?.ok && o.asked && Array.isArray(o.choices)) out.push({ kind: "clarify", q: { asked: o.asked, choices: o.choices, skip: o.skip ?? "" } });
+    } else if (isTool(p) && toolName(p as ToolPart) === "word_copy") {
+      const link = wordCopyOf((p as ToolPart).output);
+      if (link) out.push({ kind: "download", ...link });
     } else if (isTool(p)) {
       const card = cardOf(p as ToolPart);
       if (card) out.push({ kind: "card", ...card });
@@ -146,6 +150,8 @@ export const TurnView = memo(function TurnView({
           <AnswerText key={i} text={piece.text} cited={turn.live ? NONE : piece.cited} sources={sources} settling={turn.live} />
         ) : piece.kind === "card" ? (
           <ActCard key={piece.id} says={piece.says} card={cards[piece.id]} readFrom={readFrom} idle={idle} press={actions.press} />
+        ) : piece.kind === "download" ? (
+          <WordLink key={i} copy={piece} />
         ) : (
           <div key={i} className="flex flex-col gap-2 rounded-md border border-dashed border-border-strong p-3">
             <p className="text-body text-pretty">{piece.q.asked}</p>
@@ -275,4 +281,18 @@ function Ending({ turn, can, spend, zone, actions }: { turn: ShownTurn; can: boo
     default:
       return <Note>{words.says}</Note>;
   }
+}
+
+/** A Word copy Ask handed the person: their own click downloads it, through the route, under their session (S2d). */
+function WordLink({ copy }: { copy: WordCopy }) {
+  return (
+    <a href={copy.href} download className="flex items-start gap-2.5 rounded-md border border-border p-3 hover:bg-surface-hover focus-visible:focus-ring">
+      <Download aria-hidden className="mt-0.5 size-4 shrink-0 text-tertiary" />
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="text-body font-semibold text-pretty">{copy.label}</span>
+        <span className="text-meta text-pretty text-tertiary">{copy.holds}</span>
+      </span>
+      <span className="shrink-0 text-meta text-muted-foreground">Download</span>
+    </a>
+  );
 }

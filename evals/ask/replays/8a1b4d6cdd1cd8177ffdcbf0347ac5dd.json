@@ -1,0 +1,62 @@
+{
+ "key": "8a1b4d6cdd1cd8177ffdcbf0347ac5dd",
+ "answered": {
+  "content": [
+   {
+    "type": "reasoning",
+    "text": "",
+    "providerMetadata": {
+     "openai": {
+      "itemId": "rs_0fcb0575aff251f7006ac8d093f67887d2bdd5b295c2bdf4d0",
+      "reasoningEncryptedContent": "gAAAAABqyNCWg0_Z1pMQWLx_TgZiGOO0JY2iS-pePJYPWw6xJB26VP-4_MTntRa7GUv6TsBEhE7JsDAqcN8j8SOCmWwogA-lYPAkzbyiE6Il5WLyxoaQf4J2fr5kTXzuwg-XPTTIemz1mfo245Txth7IyN5usW1cptdstvONLK0mujNGrXQ_CJSUA0A6aVXS2Ee4VInn6xGyPk5kXmvAdsEoMWU2s10NyPepPlRPcoqK7Siim9CW3h0ody4FkV4yjecgyMXfRWbjgDeRxOuBPFQSFWDwBOSKTOvU3ZqgRT56gibkLHM2QllmLltaOhxM7aPLtgGk66bcGbIa_PvUTgtJkD7jUyaQghxIkvuxbEkWQuDNLb_j0hRK90HO9VAOKmvMB6uXGzic8MEryo7vy7UgnYjlZVhMTRC-OHjOJ104_Jbnpi1FgnmqZDTlWFGa3qtJ-X3jd_iMLK6DFNXe-hiCvnTVK1EfhOQDFO2bKEYTKWoDF-oKYZP61bhX8t8eGZqBQ98A_RAlUsGwjQ2_TGjgdrE0PaiWWM8DT2EOLY6GYHel0tbX1fItnDcnG2UnhiSSekPaYp85zs4a-QqHq0TKdsuZ6HfgsNzL1mCAaLLCz98j_7MbLZAGVHeO_NIAO363gfz3LJpcowkVmuIAvG7e_YwojJ2hpmeNoxjgFo9FTbXL0hN4jgJskhJ0RfvPpoNrAPjv5vxdTnTMmbSaHSK845OCyDBWFixpfp4sKv_pslQ2p2BsqtTy83zDpOM4mobcdjzEQ5nD5TTsAs5asZFLjY8yx-tAR076gfuYIPj375M-69O5kxRz5QUJ8AMNZ6UHBGwC1Dk8u7GFrqOsuA3Qf69jpqLOmx_smOg8gkJAd2M52yDoIvluRVu2RXXeC5J6Mei_9DVnCyrMRj2L2AsyMjjHQqm17x3ENKhiZSOZal1lryrG52zZ5dKpHZF8knCnfqLePyP1sXjUpThIQb97tCbPViVB4-vdjJt1IeiCJum2GZbs41CSATtVB91d0b0ZAHuRI0wpi41s0eH2KbW_A--GVEpDFxYMObb8wy2K9En5OllfksVlYnm9bzsn8Sza-QMJBi8bNLZtxKkGz4nw0BxaqKR9xOyvgI2AlDYgZLa2RQlj7w8MZhXYyQmD1BLjMqXUYzQ70vkfScgDI7iFaSqOmhInIt68TyZ4Obe2Xyeun1aOiuPJ4Bv86ISzbjEhZBgNOqQzD161mPCBTizSZPRFDmY14i4hI88cGiOz1EoQSDhUS9RlIMpbkt6Xq3IeN2TRQblGn-nJ6hh_AN9jLFwL2bLWFRPGq8gEHhOKJR5pKUi6Wjt0ZmM8GQ1FJ6qnRXYrMxOhFxvJa1Iz1cPh6YFsa_87ljXX9UU0vwXrkxQB7MTJLOEMC5CH1Oi9WF1Bfjb4UovndJCCW0g5q_ufs-zQqvVDOC71k5W3UHdWR0o6Vm7BaVg2j153QQWWix8ovPr5AOKLu5E6Bsfo4HqYRARSAiGODK0ovHi4Nn9s4YS6FQglJFA="
+     }
+    }
+   },
+   {
+    "type": "text",
+    "text": "{\"status\":\"cannot_complete_safely\",\"result\":null,\"failure\":{\"reason_code\":\"missing_source\",\"summary\":\"The supplied sources do not identify a TSI client relationship that ended in the last three years or explain why it ended.\",\"missing_inputs\":[\"The client relationship and its end date\",\"A verified explanation of why the relationship ended\"],\"required_human_action\":\"Provide an approved account of a qualifying former client relationship and the reason it ended.\"}}",
+    "providerMetadata": {
+     "openai": {
+      "itemId": "msg_0fcb0575aff251f7006ac8d094a7ec87d2b2940a6af708ed12",
+      "phase": "final_answer"
+     }
+    }
+   }
+  ],
+  "finishReason": {
+   "unified": "stop"
+  },
+  "usage": {
+   "inputTokens": {
+    "total": 3165,
+    "noCache": 3,
+    "cacheRead": 1492,
+    "cacheWrite": 1670
+   },
+   "outputTokens": {
+    "total": 155,
+    "text": 99,
+    "reasoning": 56
+   },
+   "raw": {
+    "input_tokens": 3165,
+    "input_tokens_details": {
+     "cache_write_tokens": 1670,
+     "cached_tokens": 1492
+    },
+    "output_tokens": 155,
+    "output_tokens_details": {
+     "reasoning_tokens": 56
+    },
+    "total_tokens": 3320
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "responseId": "resp_0fcb0575aff251f7006ac8d092def087d29c4ba69a6d857d67",
+    "serviceTier": "default",
+    "reasoningContext": "all_turns"
+   }
+  }
+ }
+}

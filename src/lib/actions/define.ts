@@ -79,9 +79,10 @@ export interface ActionDef<S extends z.ZodType = z.ZodType, R = unknown> {
   /**
    * The act's card: what pressing it does and the versions it read. A card can't be made without one.
    * It refuses, in the one shape, when there is nothing to show: the record is gone, or the act would
-   * change nothing. Drawn again at the press, where a refusal reads as `moved_on`.
+   * change nothing. Drawn again at the press, where a refusal reads as `moved_on`. It reads and never
+   * writes; it may wait on a read (Draft all's cost estimate).
    */
-  preview?(input: z.output<S>, ctx: ActionContext): ActionPreview | ActionRefusal;
+  preview?(input: z.output<S>, ctx: ActionContext): ActionPreview | ActionRefusal | Promise<ActionPreview | ActionRefusal>;
   /**
    * What stays once a do act with no reverse has run, the consequence its card names beside "Can't
    * be undone" (WO-ask step 2): "The plan's tasks and milestones are replaced." Every such act has one

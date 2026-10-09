@@ -1,0 +1,78 @@
+{
+ "key": "1e80e047ef5956c01bf16fba5cdc9fa3",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d155337c3e203ee006ac8cf11370887d298cd76f40eb01631",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d155337c3e203ee006ac8cf11370887d298cd76f40eb01631",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d155337c3e203ee006ac8cf11370887d298cd76f40eb01631",
+   "delta": "The file names three submission forms: **Appendix A – Questionnaire**, **Form of Proposal (Appendix B)**, and **Pricing Schedule (Appendix C)**. [[⟨id:8⟩]]\n\nIt also says the successful proponent will be required to sign the City’s non-disclosure agreement. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d155337c3e203ee006ac8cf11370887d298cd76f40eb01631",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d155337c3e203ee006ac8cf11370887d298cd76f40eb01631",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6864,
+     "noCache": 3,
+     "cacheRead": 6199,
+     "cacheWrite": 662
+    },
+    "outputTokens": {
+     "total": 112,
+     "text": 112,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6864,
+     "input_tokens_details": {
+      "cache_write_tokens": 662,
+      "cached_tokens": 6199
+     },
+     "output_tokens": 112,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6976
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d155337c3e203ee006ac8cf10476887d2819fb8f5fd9dd378",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
