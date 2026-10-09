@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, Pencil } from "lucide-react";
+import { Copy, Download, Pencil, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useQueryState } from "nuqs";
@@ -16,10 +16,13 @@ import type { MySpend } from "@/lib/ask/spend";
 import type { TurnUndo } from "@/lib/ask/undo";
 import { wordCopyOf, type WordCopy } from "@/lib/ask/word-link";
 import type { ChangeRow } from "@/lib/export/changes-view";
+import { cn } from "@/lib/utils";
 import { ActCard } from "./act-card";
+import { Action, Actions, CopyAction } from "./actions";
 import { BlockBoundary, BlockSays, TableBlockSkeleton, TableBlockView } from "./blocks/table-block";
 import { AnswerText, keepAsk, type Cites } from "./answer";
 import { cardSays, endingWords, needsYou } from "./announce";
+import { answerText } from "./copy";
 import { land, landAfter } from "./land";
 import { leftIn, TurnChanges } from "./turn-changes";
 import { UndoTurn } from "./undo-turn";
@@ -46,7 +49,7 @@ interface Clarify {
   skip: string;
 }
 
-type Piece =
+export type Piece =
   | { kind: "text"; text: string; cited: Set<string> }
   | { kind: "clarify"; q: Clarify }
   | { kind: "card"; id: string; says: string; read: Array<{ href: string; page: string }> }
@@ -167,6 +170,10 @@ export interface TurnActions {
   /** Starts this turn's question again, in its place. */
   retry: (turn: ShownTurn) => void;
   edit: (turn: ShownTurn) => void;
+  /** Asks this turn's question again as a new turn, from the page it was asked on (R7 Ask again). */
+  again: (turn: ShownTurn) => void;
+  /** Says a line once through the panel's one polite region ("Copied."). */
+  say: (line: string) => void;
   /** Presses a card, leaves it, or makes a fresh one in its place. */
   press: (card_id: string, decision: "accepted" | "rejected" | "fresh") => Promise<Pressed>;
   /** Accepts or rejects new words a turn proposed, with the person's edit when they made one. */
@@ -216,21 +223,11 @@ export const TurnView = memo(function TurnView({
   const left = useMemo(() => (turn.live ? [] : leftIn(turn.parts)), [turn.parts, turn.live]);
   const can = latest && idle;
   return (
-    <article className="flex flex-col gap-2.5" aria-label="A question and its answer">
-      <div className="group/q flex flex-col gap-1.5 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1">
+    <article className="group/turn flex flex-col gap-2.5" aria-label="A question and its answer">
+      <div className="flex flex-col gap-1.5 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1">
         {turn.context?.selection && <blockquote className="border-l-2 border-activity pl-2.5 font-reading text-table text-pretty text-muted-foreground italic">{turn.context.selection}</blockquote>}
         <div className="flex items-start gap-2">
           <p className="min-w-0 flex-1 text-body font-semibold text-pretty whitespace-pre-wrap">{turn.question}</p>
-          {can && turn.status !== "running" && (
-            <button
-              type="button"
-              aria-label="Edit your question"
-              onClick={() => actions.edit(turn)}
-              className="inline-grid size-6 shrink-0 place-items-center rounded-xs text-tertiary opacity-0 group-hover/q:opacity-100 hover:bg-surface-hover hover:text-foreground focus-visible:opacity-100 focus-visible:focus-ring"
-            >
-              <Pencil aria-hidden className="size-3.5" />
-            </button>
-          )}
         </div>
         {turn.context?.question_ids?.length ? (
           <p className="text-meta text-tertiary">{turn.context.question_ids.length === 1 ? "About 1 question" : `About ${turn.context.question_ids.length} questions`}</p>
@@ -248,7 +245,7 @@ export const TurnView = memo(function TurnView({
           <WordLink key={i} copy={piece} />
         ) : piece.kind === "block" ? (
           <BlockBoundary key={i} fallback={<BlockSays says={piece.block.says} opens={piece.block.opens} />}>
-            <TableBlockView block={piece.block} />
+            <TableBlockView block={piece.block} say={actions.say} />
           </BlockBoundary>
         ) : piece.kind === "block-says" ? (
           <BlockSays key={i} says={piece.says} />
@@ -279,6 +276,8 @@ export const TurnView = memo(function TurnView({
         ),
       )}
 
+      {!turn.live && turn.status !== "running" && <TurnRow turn={turn} shown={shown} sources={sources} latest={latest} idle={idle} acted={!!undo || !!changes?.length} actions={actions} />}
+
       {!turn.live && <TurnChanges rows={changes ?? NO_ROWS} left={left} decideHere={decideHere} decide={actions.decideChange} />}
 
       <Ending turn={turn} can={can} spend={spend} zone={zone} actions={actions} />
@@ -289,6 +288,60 @@ export const TurnView = memo(function TurnView({
 });
 
 const NO_ROWS: ChangeRow[] = [];
+
+/**
+ * R7 §1: the quiet actions under a settled answer. Copy the answer copies what the turn drew (and
+ * only on a press); Edit your question is the latest turn's, while nothing runs; Ask again asks a
+ * turn that changed nothing once more, from the page it was asked on (oversight condition 1). A
+ * failed turn has only Edit: its Retry is in its ending. The latest turn's row always shows; an
+ * earlier one's shows on hover or when focus is in the turn, and always on a touch screen, and its
+ * buttons stay in the tab order either way.
+ */
+function TurnRow({
+  turn,
+  shown,
+  sources,
+  latest,
+  idle,
+  acted,
+  actions,
+}: {
+  turn: ShownTurn;
+  shown: Piece[];
+  sources: Record<string, Source>;
+  latest: boolean;
+  idle: boolean;
+  /** The turn changed something, or proposed new words: asking it again could do that twice. */
+  acted: boolean;
+  actions: TurnActions;
+}) {
+  const failed = turn.status === "failed";
+  const copies = !failed && shown.some((p) => p.kind === "text" || p.kind === "clarify" || p.kind === "card" || p.kind === "block" || p.kind === "block-says");
+  const edits = latest && idle;
+  const again = !failed && idle && !acted && (turn.status === "done" || turn.status === "stopped") && !shown.some((p) => p.kind === "card");
+  if (!copies && !edits && !again) return null;
+  return (
+    <Actions
+      aria-label="This answer"
+      className={cn(
+        "-ml-1 -mt-1",
+        !latest && "opacity-0 transition-opacity duration-(--dur-1) ease-out-ui group-hover/turn:opacity-100 group-focus-within/turn:opacity-100 [@media(hover:none)]:opacity-100",
+      )}
+    >
+      {copies && <CopyAction label="Copy the answer" icon={<Copy />} text={() => answerText(shown, sources)} say={actions.say} />}
+      {edits && (
+        <Action label="Edit your question" onClick={() => actions.edit(turn)}>
+          <Pencil aria-hidden />
+        </Action>
+      )}
+      {again && (
+        <Action label="Ask again" onClick={() => actions.again(turn)}>
+          <RotateCcw aria-hidden />
+        </Action>
+      )}
+    </Actions>
+  );
+}
 
 function Note({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
   return (
