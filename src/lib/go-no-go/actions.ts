@@ -65,7 +65,7 @@ export const GO_NO_GO_ACTIONS = {
     who: "writer",
     undo: "none",
     closedOk: true,
-    input: z.object({ rfp_id, person_id: z.string().min(1, { error: "Choose a person." }).describe("The person's id, from the People list."), sequence: z.number().int().positive().optional().describe("The summary version; the newest when left out.") }),
+    input: z.object({ rfp_id, person_id: z.string().min(1, { error: "Choose a person." }).describe("The person's id, from the People list."), sequence: z.number().int().positive().nullish().describe("The summary version, or null for the newest.") }),
     rfp: onRfp,
     refresh: (i) => [`/rfps/${i.rfp_id}/decision/summary`],
     preview: (i, { db }) => {
@@ -76,7 +76,7 @@ export const GO_NO_GO_ACTIONS = {
       return { says: `Share the go/no-go summary with ${person.name} by a read-only link`, versions: { "go_no_go:shared": version.sequence } };
     },
     run: (i, { db, principal }): Linked => {
-      const r = shareGoNoGo(db, { rfp_id: i.rfp_id, person_id: i.person_id, sequence: i.sequence, requested_by: principal.actor_id });
+      const r = shareGoNoGo(db, { rfp_id: i.rfp_id, person_id: i.person_id, sequence: i.sequence ?? undefined, requested_by: principal.actor_id });
       if (!r.ok) return r;
       return { ok: true, message: `Link made for ${r.to_name}. Nothing was sent.`, sequence: r.sequence, path: r.path, expires_at: r.expires_at };
     },
@@ -118,11 +118,11 @@ export const GO_NO_GO_ACTIONS = {
     class: "confirm",
     who: "writer",
     undo: "none",
-    input: z.object({ rfp_id, deal: z.boolean().describe("Also add it to the RFP's deal."), sequence: z.number().int().positive().optional().describe("The summary version; the newest when left out.") }),
+    input: z.object({ rfp_id, deal: z.boolean().describe("Also add it to the RFP's deal."), sequence: z.number().int().positive().nullish().describe("The summary version, or null for the newest.") }),
     rfp: onRfp,
     refresh: (i) => [`/rfps/${i.rfp_id}/decision/summary`],
     preview: (i, { db }) => {
-      const p = previewGoNoGoNote(db, { rfp_id: i.rfp_id, sequence: i.sequence });
+      const p = previewGoNoGoNote(db, { rfp_id: i.rfp_id, sequence: i.sequence ?? undefined });
       if (!p.ok) return refuse("invalid_input", p.message);
       const deal = i.deal && p.preview.targets.deal_id ? " and its deal" : "";
       return {
@@ -131,6 +131,6 @@ export const GO_NO_GO_ACTIONS = {
         versions: { "go_no_go:noted": p.preview.version.sequence },
       };
     },
-    run: (i, { db, principal }) => addGoNoGoNote(db, crm(), { rfp_id: i.rfp_id, actor_id: principal.actor_id, deal: i.deal, sequence: i.sequence, correlation_id: principal.correlation_id }),
+    run: (i, { db, principal }) => addGoNoGoNote(db, crm(), { rfp_id: i.rfp_id, actor_id: principal.actor_id, deal: i.deal, sequence: i.sequence ?? undefined, correlation_id: principal.correlation_id }),
   }),
 };
