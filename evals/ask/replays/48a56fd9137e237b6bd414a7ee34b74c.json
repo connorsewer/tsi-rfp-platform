@@ -1,0 +1,79 @@
+{
+ "key": "48a56fd9137e237b6bd414a7ee34b74c",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_5HFwVa7VX0S47iFWdnQQZ206",
+   "toolName": "sme_question_draft"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_5HFwVa7VX0S47iFWdnQQZ206",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"open_question\":\"Please confirm how availability for the hosted systems is measured, including the measurement period, what counts as downtime, any exclusions such as planned maintenance, and what availability commitment we can accurately state for Cedar Plains.\",\"domain\":\"information_security\",\"to\":\">domain<\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_5HFwVa7VX0S47iFWdnQQZ206"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_5HFwVa7VX0S47iFWdnQQZ206",
+   "toolName": "sme_question_draft",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"open_question\":\"Please confirm how availability for the hosted systems is measured, including the measurement period, what counts as downtime, any exclusions such as planned maintenance, and what availability commitment we can accurately state for Cedar Plains.\",\"domain\":\"information_security\",\"to\":\">domain<\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0be92500a05db020006ac95659fc2487d2a454126f71ff1b29"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11768,
+     "noCache": 3,
+     "cacheRead": 9015,
+     "cacheWrite": 2750
+    },
+    "outputTokens": {
+     "total": 128,
+     "text": 128,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11768,
+     "input_tokens_details": {
+      "cache_write_tokens": 2750,
+      "cached_tokens": 9015
+     },
+     "output_tokens": 128,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11896
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0be92500a05db020006ac9565908f087d2949270434595e214",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

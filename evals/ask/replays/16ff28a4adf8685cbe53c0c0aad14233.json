@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_LsPRYznr74Ov9vaaGkRES0K3",
+   "id": "call_a2OlHCMlCAUILioGYcMNXJ2I",
    "toolName": "page_read"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_LsPRYznr74Ov9vaaGkRES0K3",
+   "id": "call_a2OlHCMlCAUILioGYcMNXJ2I",
    "delta": "{\"path\":\"/rfps/⟨id:1⟩/requirements?kind=question\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_LsPRYznr74Ov9vaaGkRES0K3"
+   "id": "call_a2OlHCMlCAUILioGYcMNXJ2I"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_LsPRYznr74Ov9vaaGkRES0K3",
+   "toolCallId": "call_a2OlHCMlCAUILioGYcMNXJ2I",
    "toolName": "page_read",
    "input": "{\"path\":\"/rfps/⟨id:1⟩/requirements?kind=question\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_0568b314d5d64019006ac9428a173087d286332b8b5173744f"
+     "itemId": "fc_0eb068235eec0242006ac95194915c87d2b00437b5c5382664"
     }
    }
   },
@@ -63,7 +63,7 @@
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0568b314d5d64019006ac942891a9c87d2a9ac2ff69e6c9e16",
+     "responseId": "resp_0eb068235eec0242006ac95193fb2087d2b4aed0fd6ebbe553",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

@@ -1,0 +1,73 @@
+{
+ "key": "2e18c928e96bdd5a9406e48e44b70c4d",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_012caa9804be0883006ac95399904087d298581bf9100dfc28",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_012caa9804be0883006ac95399904087d298581bf9100dfc28",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_012caa9804be0883006ac95399904087d298581bf9100dfc28",
+   "delta": "Press the **Plan & assign** button below to go to the plan. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_012caa9804be0883006ac95399904087d298581bf9100dfc28",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_012caa9804be0883006ac95399904087d298581bf9100dfc28",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4492,
+     "noCache": 3,
+     "cacheRead": 4325,
+     "cacheWrite": 164
+    },
+    "outputTokens": {
+     "total": 53,
+     "text": 53,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 4492,
+     "input_tokens_details": {
+      "cache_write_tokens": 164,
+      "cached_tokens": 4325
+     },
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 4545
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_012caa9804be0883006ac95398fe3487d2a74c27b3d5af0d07",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

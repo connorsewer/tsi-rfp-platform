@@ -1,0 +1,93 @@
+{
+ "key": "1bdc652f9bed8763e855602ce64b6837",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_01304069ec6040fb006ac953d06ddc87d2a4f4e0b185c883ec:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_01304069ec6040fb006ac953d06ddc87d2a4f4e0b185c883ec",
+     "reasoningEncryptedContent": "gAAAAABqyVPQFzd38AFrSot7gmIemngxMzy0tFRqJxeu4Wdx5WUEljVrtMgf39TnJ8bTkjRQpJFusAglvkshlrnspJEjCFLZlbLyWQv_ttu_VzQAJfx2tUPoPQuiNY5pXs0VY46NnBdiSaJGlNmhFiBVdwtyG0i6xMRALcs1zfAiAvi7W4Pw3UNl-Hx1qTW1mfZA-1C6WAfZ1bSMOfjE8HWSlezGQY9st00CxbKRhJY3yTxtagU2BERCtBl1_lAqiquf8R5J8nngCcJVJ_tdi-5tY7J3RrnqSVxvkbSVQbZolNNmtKgWVc2y22NAGKoBp13BF38lMi0gDUbXG0rplcPYMyIFBFRYoA9sh4nqdGgvqpvJhmWJofOQnSmnNIZ58jBqzw5-RPZhLFV2sxxu46ZpKfVU61V14rGBzWXQArXn52jYv_PsGplh6CURxL85awkJXnYMHq9rcWqATWtl-6pmvCdoNtdzSUWRN05f9qQJXpjPCZpFq_D0qi6Z8RTjJpNsy5t0JiCrTSzpjg--qdPOn752wpq3egvFatjQknBIgZH2W2glvPv66yvQWTZu-03oqaww8nBKcBdNRaCZhUlosHkJiEvYkV3KECrupFQ4Fl52hvIY_AgVzJYendTneLwjqo4mmSHJhoO7hK681iKLmGPflGu1dgkpu9tUe_EEKqqM1ul9r_jr2ziRtEFdqad3sBUevAZCmMAH3PyRMPAtZzmjLdyxPTH-KeGgj1k7FLultAA_G6zfOQOSW2zM3YqhUNeMEsJvyfIWlWLg9rrEFhpbxh_2BQayOGn8Fs3a-CuAb7wNS-ryqElg9kXUWhfvniSvTdRCPCqi364hyRAsJ6bFk-Rj9SIVorPzDi1MdR2AJu1GKtOgP3UyUzERxaLW-3m2xLQ47RQhHCEzlBvreWzDOZUWj5OoAJxETWzibglwdpfvJcM3O_7hrTVtM73DccmN4pp8W3ljc08C6dkKiAVBNccfz6EbS2r6ed2Aor5VHUOPkhc6prkhe57Vad4R8uc1iyiBlpeB1oi2cHKNC9vsmFymDpSu8MZaNOUovBKN5dbr7J4QxgojoJYVFvHTJfo0pKZLD9I67QO5g82aLEE8-H0NDohsgN7tG5gY-c2QMeOylPtbIu2GwnoO---ZbYm5cTKwxXMbRawX96QwUPM9InTw0NJx1kYpo2w67rM9-YQX7tg-ltg02yCIVxaKxAnM2rgR"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_01304069ec6040fb006ac953d06ddc87d2a4f4e0b185c883ec:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_01304069ec6040fb006ac953d06ddc87d2a4f4e0b185c883ec",
+     "reasoningEncryptedContent": "gAAAAABqyVPS9WtJjwUsTFFfdq4vspBM3pD3bU-BYAs0xlncCBvnYv4eY5FHholF368ljqcu4bKlCVdGCkFKhv1wjiGRCt8I5y6xSVDuFhwBu1KMwmJ36ZPrdLaduIE6-XNJUjln4zDMPJurKZfohLVHR_GZyiI_kNwNBtM5VhClZwZxfCSsU919rqqppcEeQRHaFWOSeArck6iffBM-RsEEya1pzjCRYrOb-uqnyBSiOUBRALSuWmZ0rUlo5XxgGYjHNmsZlZ7X1JjYLlMMVPa-xW5hGPQpweVsoONg8p2kBKmH8a8OokaNyktx2YcJN5YfPwXIHN7rOUwjoHaeN_rBj_Wjhf89M9QQ5Brr2UoH86ESHBLvpJR_-d6OvvO6riRfVm-JsvKFk1SdzqVkjcG6vaR3rd_rD61DqxqBaBCtKHOgEENnlaxSFlETlEUxTyoE29SHja8M1b1Cx5e3ElPcJO82n7S5CM7nLBwqQeoflJtT4w6OnylcE01RGE-OzGstnPnlJru8N486ErjQdjlcGTbCFou505VKUuI7KvlvQyaZVh3radTj5ORMjseDKyoShG734biJbeBhMOV0U3q72AD7nF9WFapEzjZsJzvoUHELycq_7gOGM2BiJgOk-jr4zN5UopmnQzJJcVkYElaVR_iRWdNwy4YBVFDQzRyFREBmEBkLkIO2qSa0_oXTJviA3fWazrPLd1viWRvx6ROKdKUSCdgrltsfZNaRGMniflHQnZyERug49Y6bq14g7h-p3HQKpYwqKir7JCuEXXLCuVg-MwV2YKe9bqHWCpNdH2mln4N1sLAfPyYxjB80T8AwqKGO47CV6ahqBG8qKyk2zPnd8dHiAy3Ci0DSBllop8DRv3Mfln1TUsOcXNyu1liDZbTQi3gjSopARLTRewmIR9DGZBno9uou6PhcbOSsIrLswggjigjVttntyjAYE1fnV23goGogTbluVXWrB1-81H6BXrumlTd7PTe4il4E4p6-8MgYFEG_bgoH-tglm3w5Ignrub4ntzuK0kQK2ruH231hJ1IqkQGJIMaxW7DdOblQUfbhv3-TGlByH_OcEgAjExT4QM_4G1g06-J5y0LDGqTwHBpccxQeRJyefzN0Y2347JP52WAYHeEWTB1iMFUj3dFMWcffawAeS-a8v63keAkceFb6V90TEKAhWckmxNcQPkmq8Z-MB2-bkcC8eYzIfMyPEMJiv8r_VNiDsxGiX8C_3XSkv8FFdCeikWs0NcWEiDhX5aJlKzUaEdwnOAlmfc1NBZBG1mEhqLAvrO-jf-BPhlYOlhzYR9XGlq7_PRv6s1NAedlIpVeH3tqzCWkkPBGngyQrIjoVYZRgW1Y9KoVJr7Fkiql4tIS0MR2xg02szakt-t15xkOkYA5txif8VXL6wBZQEm0WxVNvOA39OkJW8P-8lhUauNhKTjg9JU9KscsucGEr13Ua12T6TJexOuik73OX2D58TiV9clZ2xJ_yERVf4QJIP1pq-YDAjcpHKXYOrRdT_JknbDHa2Ve2wsze76a6pTjhpeVJSYekjpMOnIfieUnmIFlEo89aAS0D9thiJYF7k8jVm-hJ97scF021VG_52KX12tR45a4VU7DMAmHdp8cGqDZYifStEuArOB0xVB8rdzesDuXkon_hWwpvSi9ducewgWamDlTaxCpKnJw6uQPeY2mEQ7Ydas-TlQKO57-xSlq6HAyKfrEa6hf27j40K1Vp4T7ArV6zrgYORjSTiqXkeu-mYh0OHxYgEIy1yGXbNJZqCgu0mOAiBhFglSv4uUtDr_fzQ7Otc1kBRN8qsEIVVKsM2L-5J4OGzefo58ty9CxIgcyt00H9ayKD2s70obgLmLWc-6UIXa5AjGPzfTiPUIzxpUinu7KVrQKxhrfuoGOUky1SlYe-axn19DhPdmAgwAfDU5dh1s4O5l_C3fVJi3O8Tt5NnMDlbCOJH-xsFgihrh2VTcWiAYt2E-J4zfLubVux0HZAv5ZznN71UMfHLNV_Fa9WeM9XEiLgBu6ga93Cla5VqaY0hzkBnY4rb0zXC0xMYXxOm_EgjUISYgF0jlD78zwLVn9pxltjDSQ6xEKFfx462mJCJWu6zxlFoRDcLTs4xCtp6OJONrENsrX_MPp3NulBUGMnuhVFJEaPuf8LXvwY-Q_AMe-3cZXXuLbKAz79S7lVvEsB5KIXfq0KknHScGQqTYyDYK3ctYQ9sGqoN1mHyMdVCg7JzAjlB0Mvd8pOfRjqjCbHZKrs5gDZdKK0pnO6Q9Iz8yHQ5vzdo_Cn7EXTY21ijeJ47X4j7jiHenv02SRtzpq7fIci1J1ml6dfrKBBSe4rd-QthZQMZEVUFV8eGQHtw36kz2O93isZvoqoxQ0X4QJdcbRtyM1_HWHHcGttOYnxcbnBc7smSYPp9ky98Yql09PsxC9Xxlarc6GEUR_eGg8gocu9Wkk9v9YoLZXmINwTeVYTZeXvO64fpiqc5tx__ae31OL2QdvkGxbDHLQaHrVo0bJHPcvVeK1jiBSnJUJCQl4EsWXhCEhQiA4b4UX9LKV7xdgj5IUXwF6sKljrkc85S3eTmsD4iH8PRF03opl-ed-JjKFCPxrtDVxXhc21wFcp5C5f-2acFIEcGl0lQ7lb9yY_iym4hVNv0gRxIWuCA4ZXw8oLkFln3Zw5CDZDtEjyBHupIizedbbBPoCI5W4CbJXuwlPFd705OTw4wyxBJrxj9xhP-u_G6IzWH54GiwQ7qt70Bc0k_2Q7CT7FvLhNgGrDmYlkCZNx55X5S9ztnoWPPfLKh9HqAI_0bZjQCM15UqTGKdBLm7AlhrkDDQ5BacASNMebt0fginUJXq8fXFGMifj46vJGvQce3w9mZFHI9K9vdwnJ1yfDtWE4i9_zkWFdq4DtLPY2KvZzQS3rLqA3jMAwHbNiC6_gXQF6PH6lUKK3S0fGPWIgTAxQE7qr0mI4kptB1YZ-wgciioBEs8PWwBZUoi_vaGk3ixJCrJydS2LGYmpOpJrvulQfye1WnCUkFOE9tTyPz27VXKuwqy_QbtKtF7pqCFYljpkWPhRMvOk27MiIkZACELBfyC3Y-Qcw7TfdKyoFuK28pQIdPqQ4QSmFQuYj7VukxZwvnfEoBL0GuDFLqtDDZdgzbECfmteLEyEv36-LrKc-auCuE28pYgwqSvoY3ToaTXOy7Sqxzx9t90EofuRLu8g8Cmffvoa5CuP_ny0bu_YwOwZ18xGPKEAm1KsVxBbHpYClV7rLVuhzhXKxkfBOTDF8XkzpWQKTtiT1VcuJ4n6XQocrwdvoixT2jUaDTx2c-obK26R3Y8RZ"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_vhitZ53aVqps5UgdPVixdEOw",
+   "toolName": "ask_clarify"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_vhitZ53aVqps5UgdPVixdEOw",
+   "delta": "{\"question\":\"Which RFP would you like a briefing on? You’re on the RFPs list, with no single RFP selected.\",\"choices\":[\"Saskatchewan Government Insurance\",\"Cedar Plains Health System\",\"Riverbend County\",\"Practice: City of Fairview\"],\"skip\":\"I’ll give you a brief overview of the RFPs list.\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_vhitZ53aVqps5UgdPVixdEOw"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_vhitZ53aVqps5UgdPVixdEOw",
+   "toolName": "ask_clarify",
+   "input": "{\"question\":\"Which RFP would you like a briefing on? You’re on the RFPs list, with no single RFP selected.\",\"choices\":[\"Saskatchewan Government Insurance\",\"Cedar Plains Health System\",\"Riverbend County\",\"Practice: City of Fairview\"],\"skip\":\"I’ll give you a brief overview of the RFPs list.\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_01304069ec6040fb006ac953d283dc87d2b0c357c8317548c8"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4438,
+     "noCache": 3,
+     "cacheRead": 2935,
+     "cacheWrite": 1500
+    },
+    "outputTokens": {
+     "total": 253,
+     "text": 89,
+     "reasoning": 164
+    },
+    "raw": {
+     "input_tokens": 4438,
+     "input_tokens_details": {
+      "cache_write_tokens": 1500,
+      "cached_tokens": 2935
+     },
+     "output_tokens": 253,
+     "output_tokens_details": {
+      "reasoning_tokens": 164
+     },
+     "total_tokens": 4691
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01304069ec6040fb006ac953cfd43487d2a840e441027e1ff7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -77,12 +77,6 @@ export const REFUSALS = {
   }),
   act_failed: (a: { act: string }) => ({ code: "invalid_input", did: `${a.act} didn't run`, why: "the act gave no reason", next: "Try it on its page." }),
   // S2d-3: only the person's own @-pick names an expert, and only someone who can be asked now.
-  sme_to_unmentioned: () => ({
-    code: "not_allowed",
-    did: "No question was drafted",
-    why: "an expert is named only when you pick them with @ in your message",
-    next: "Pick them with @, or leave the subject area to choose who is asked.",
-  }),
   sme_to_away: (a: { who: string; until: string; area: string; cover: string | null }) => ({
     code: "not_allowed",
     did: `No question was drafted to ${a.who}`,

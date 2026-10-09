@@ -1,0 +1,79 @@
+{
+ "key": "5ddf98d401b856c1e2034f8cdda57b0e",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_KFHpAeAj16k1fKQPImgQtIl3",
+   "toolName": "sme_question_draft"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_KFHpAeAj16k1fKQPImgQtIl3",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"open_question\":\"Please confirm how availability for the hosted systems is measured: the measurement period, what counts as downtime, any planned-maintenance exclusions, and the monitoring or data used. Also confirm what availability statement we can make to Cedar Plains without promising a monthly uptime figure TSI does not commit to in contracts.\",\"domain\":\"information_security\",\"to\": \" \"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_KFHpAeAj16k1fKQPImgQtIl3"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_KFHpAeAj16k1fKQPImgQtIl3",
+   "toolName": "sme_question_draft",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"open_question\":\"Please confirm how availability for the hosted systems is measured: the measurement period, what counts as downtime, any planned-maintenance exclusions, and the monitoring or data used. Also confirm what availability statement we can make to Cedar Plains without promising a monthly uptime figure TSI does not commit to in contracts.\",\"domain\":\"information_security\",\"to\": \" \"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_06c0f0400e3e6e20006ac95739cbac87d28228d4efe879b806"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11779,
+     "noCache": 3,
+     "cacheRead": 9006,
+     "cacheWrite": 2770
+    },
+    "outputTokens": {
+     "total": 145,
+     "text": 145,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11779,
+     "input_tokens_details": {
+      "cache_write_tokens": 2770,
+      "cached_tokens": 9006
+     },
+     "output_tokens": 145,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11924
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06c0f0400e3e6e20006ac95738f46487d2810529273ec1431d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

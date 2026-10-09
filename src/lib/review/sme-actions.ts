@@ -34,19 +34,20 @@ const Input = z.object({
   rfp_id,
   requirement_id: z.string().min(1).describe("The question's id, from the RFP's requirements, Document or Answers page."),
   open_question: z.string().trim().min(5).max(600).describe("What the expert needs to settle, in the person's words."),
+  // Nullable, not only optional: the model fills every field it is given, so null is how it leaves one out.
   domain: z
     .string()
     .trim()
     .min(1)
     .max(100)
-    .optional()
-    .describe("The subject area as Review names it, such as pricing or information_security. Leave it out only with `to`: it is then the area that person answers for."),
+    .nullish()
+    .describe("The subject area as Review names it, such as pricing or information_security. Null only with `to`: it is then the area that person answers for."),
   to: z
     .string()
     .min(1)
     .max(100)
-    .optional()
-    .describe('The id of someone the person picked with @ in this message, as "I mentioned" lists them. Never anyone else: leave it out and the subject area picks who is asked.'),
+    .nullish()
+    .describe('The id of someone the person picked with @ in this message, as "I mentioned" lists them, or null to let the subject area pick who is asked. Never anyone else.'),
 });
 type Input = z.output<typeof Input>;
 
@@ -81,15 +82,24 @@ function areasOf(db: Db, person_id: string, lob: string | null): string[] {
 function routed(db: Db, i: Input, turn_id: string | undefined): { domain: string; to?: string; name: string } | ActionRefusal {
   const lob = rfpLob(db, i.rfp_id);
   const owned = ownedDomains(db);
+  if (i.domain && !owned.includes(i.domain)) return refuse("invalid_input", `domain: nobody answers for "${i.domain}". Review's areas: ${owned.join(", ")}.`);
   if (!i.to) {
     if (!i.domain) return refuse("invalid_input", `domain: name the subject area. Review's areas: ${owned.join(", ")}.`);
-    if (!owned.includes(i.domain)) return refuse("invalid_input", `domain: nobody answers for "${i.domain}". Review's areas: ${owned.join(", ")}.`);
     return { domain: i.domain, name: routeToOwner(db, i.domain, { lob }).name };
   }
-  const picked = turn_id ? mentionedIn(db, turn_id).find((m) => m.person_id === i.to) : undefined;
-  if (!picked) return refusal("sme_to_unmentioned");
+  // A form error, never a sentence for the person: they named nobody the model put here. The model
+  // makes `to` null, so the subject area picks, or tells them to pick the person they named with @.
+  const mentioned = turn_id ? mentionedIn(db, turn_id) : [];
+  const picked = mentioned.find((m) => m.person_id === i.to);
+  if (!picked)
+    return refuse(
+      "invalid_input",
+      mentioned.length
+        ? `to: only someone picked with @ in this message: ${mentioned.map((m) => `${m.name} (${m.person_id})`).join(", ")}. Otherwise make it null and the subject area picks who is asked.`
+        : "to: nobody was picked with @ in this message, so make it null and the subject area picks who is asked. If the person named someone in their own words, draft nothing and tell them to pick that person with @.",
+    );
   const theirs = areasOf(db, i.to, lob);
-  let domain = i.domain;
+  let domain = i.domain ?? undefined;
   if (!domain) {
     if (theirs.length > 1) return refuse("invalid_input", `domain: ${picked.name} answers for more than one area: ${theirs.join(", ")}. Name the one this question is about.`);
     domain = theirs[0];
@@ -106,7 +116,8 @@ function routed(db: Db, i: Input, turn_id: string | undefined): { domain: string
   return { domain, to: person.person_id, name: person.name };
 }
 
-const nameOf = (r: { source_label: string | null } | undefined) => (r?.source_label ? r.source_label : "the question");
+/** The question as Undo names it ("4.2", or "#34" by place where the RFP numbers nothing). */
+const nameOf = (r: { source_label: string | null; ordinal: number }) => r.source_label ?? `#${r.ordinal + 1}`;
 
 export const SME_ACTIONS = {
   sme_question_draft: defineAction({

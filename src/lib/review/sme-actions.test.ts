@@ -137,6 +137,16 @@ describe("sme_question_draft (S2d-3)", () => {
     expect(calls).toMatchObject([{ owner: "joanna.neal", turn_id }]);
   });
 
+  it("reads a null `to` or `domain` as left out, since the model fills every field", async () => {
+    const { db, rfp_id, requirement_id } = setup();
+    const { asAsk } = turnOf(db, rfp_id, [{ person_id: "p-maria" }]);
+    expect(await runAction(DRAFT, asAsk, { rfp_id, requirement_id, open_question: "Which rate card applies?", domain: "pricing", to: null }, { db, gateway })).toMatchObject({ ok: true, message: expect.stringContaining("to Neil Brooks") });
+    expect(await runAction(DRAFT, asAsk, { rfp_id, requirement_id, open_question: "Which rate card applies?", domain: null, to: "p-maria" }, { db, gateway })).toMatchObject({ ok: true, message: expect.stringContaining("to Maria Lopez") });
+    expect(await runAction(DRAFT, asAsk, { rfp_id, requirement_id, open_question: "Which rate card applies?", domain: null, to: null }, { db, gateway })).toMatchObject({ ok: false, code: "invalid_input", message: expect.stringMatching(/^domain: name the subject area/) });
+    // An area nobody answers for is refused with `to` too.
+    expect(await runAction(DRAFT, asAsk, { rfp_id, requirement_id, open_question: "Which rate card applies?", domain: "astrology", to: "p-maria" }, { db, gateway })).toMatchObject({ ok: false, code: "invalid_input", message: expect.stringMatching(/^domain: nobody answers for "astrology"/) });
+  });
+
   it("drafts to someone the person picked with @, on the area they answer for", async () => {
     const { db, rfp_id, requirement_id } = setup();
     const { asAsk } = turnOf(db, rfp_id, [{ person_id: "p-maria" }]);
@@ -153,10 +163,13 @@ describe("sme_question_draft (S2d-3)", () => {
     turnOf(db, rfp_id, [{ person_id: "p-joel" }]);
     const { asAsk } = turnOf(db, rfp_id);
     const r = await runAction(DRAFT, asAsk, { rfp_id, requirement_id, open_question: "Approve the pricing.", to: "p-joel", domain: "pricing" }, { db, gateway });
-    expect(r).toMatchObject({
+    // A form error, which the panel never shows: the model leaves `to` out, or tells the person to pick with @.
+    expect(r).toMatchObject({ ok: false, code: "invalid_input", message: expect.stringMatching(/^to: nobody was picked with @ in this message, so make it null/) });
+    const { asAsk: picking } = turnOf(db, rfp_id, [{ person_id: "p-maria" }]);
+    expect(await runAction(DRAFT, picking, { rfp_id, requirement_id, open_question: "Approve the pricing.", to: "p-joel", domain: "pricing" }, { db, gateway })).toMatchObject({
       ok: false,
-      code: "not_allowed",
-      message: "No question was drafted: an expert is named only when you pick them with @ in your message. Pick them with @, or leave the subject area to choose who is asked.",
+      code: "invalid_input",
+      message: "to: only someone picked with @ in this message: Maria Lopez (p-maria). Otherwise make it null and the subject area picks who is asked.",
     });
     expect(questions(db)).toEqual([]);
     expect(calls).toEqual([]);

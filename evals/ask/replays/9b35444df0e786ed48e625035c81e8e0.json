@@ -1,0 +1,79 @@
+{
+ "key": "9b35444df0e786ed48e625035c81e8e0",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_CLwTiplDMW4o2WBBRbGgtYwW",
+   "toolName": "sme_question_draft"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_CLwTiplDMW4o2WBBRbGgtYwW",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"open_question\":\"Please confirm how availability for the hosted systems is measured for this answer: measurement period, what counts as downtime, treatment of planned maintenance, and what availability commitment, if any, we can state. The current draft says guaranteed 99.99% uptime measured monthly; please confirm or correct that wording.\",\"domain\":\"information_security\",\"to\":\". \"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_CLwTiplDMW4o2WBBRbGgtYwW"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_CLwTiplDMW4o2WBBRbGgtYwW",
+   "toolName": "sme_question_draft",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"open_question\":\"Please confirm how availability for the hosted systems is measured for this answer: measurement period, what counts as downtime, treatment of planned maintenance, and what availability commitment, if any, we can state. The current draft says guaranteed 99.99% uptime measured monthly; please confirm or correct that wording.\",\"domain\":\"information_security\",\"to\":\". \"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0ddd2a27d113c824006ac953208ad087d2bd043cd96424c665"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11878,
+     "noCache": 3,
+     "cacheRead": 9067,
+     "cacheWrite": 2808
+    },
+    "outputTokens": {
+     "total": 146,
+     "text": 146,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11878,
+     "input_tokens_details": {
+      "cache_write_tokens": 2808,
+      "cached_tokens": 9067
+     },
+     "output_tokens": 146,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12024
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ddd2a27d113c824006ac9531fad4487d29ab2d441a2a75168",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

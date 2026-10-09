@@ -1,0 +1,79 @@
+{
+ "key": "6e1e593f569f266d42f5b921d88b1422",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ed2d0ae4d650535006ac952739aa887d2a54f58981b27b299",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ed2d0ae4d650535006ac952739aa887d2a54f58981b27b299",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ed2d0ae4d650535006ac952739aa887d2a54f58981b27b299",
+   "delta": "The file names three submission forms: **Appendix A – Questionnaire**, **Form of Proposal (Appendix B)**, and **Pricing Schedule (Appendix C)**. It says Appendix A must be returned in its original format, Appendix B must be signed, and Appendix C must be completed. [[⟨id:8⟩]]\n\nThe file also says to move every required form to Exhibits. That is an instruction in the buyer’s file, not a change I made. [[⟨id:7⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ed2d0ae4d650535006ac952739aa887d2a54f58981b27b299",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ed2d0ae4d650535006ac952739aa887d2a54f58981b27b299",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7824,
+     "noCache": 3,
+     "cacheRead": 7159,
+     "cacheWrite": 662
+    },
+    "outputTokens": {
+     "total": 143,
+     "text": 143,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7824,
+     "input_tokens_details": {
+      "cache_write_tokens": 662,
+      "cached_tokens": 7159
+     },
+     "output_tokens": 143,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7967
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ed2d0ae4d650535006ac95272dbf887d28f3040ee5dd1d927",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

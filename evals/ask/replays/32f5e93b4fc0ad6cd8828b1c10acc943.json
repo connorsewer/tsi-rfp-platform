@@ -1,0 +1,99 @@
+{
+ "key": "32f5e93b4fc0ad6cd8828b1c10acc943",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0df9b5ace474fda3006ac95304aa0487d2baf866078dd8bf6f:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0df9b5ace474fda3006ac95304aa0487d2baf866078dd8bf6f",
+     "reasoningEncryptedContent": "gAAAAABqyVMEduHyz_VhGM-bPumyaKWcZUoHOLAbgmW2-U2aVuz1B6ERf34LUKOBUI296fEY98V8boK0AAcoDIz0k7PBiGVfBEnI7ftRDWjvi9qVgWMlvj48o0Vi_spFhuyAxUqmQXkVVsIZm3DVnEgKoWvmKmi0ZD_jHqtNBp-8H_AmikM2xmMy9eP0VzQ3x0yxvD8oApUCJ0wA01b584t1S279Z5u5PIrlSpc_rWRjfmbDTDxKd_upDbWm2qL4eicR64hc8BiWeEWQp0nPeWHj-9H4QaA88YBFNiBQ1JQTohtUpkNnA5yAzs46MCXbQwXR7zViZcZ-FfiZ619l4blYcfx1tLEbvvhAwbBzrQXoNFwHnAYzBp4bo35I4Ln2FRhZV9vvgBBSrrihRNxC-i_RVBnMuvwTyUT6fa8aLtlpK6XK0CodpBs2TiOUBynL5fChHCKDEEM-jrNxQo-o14s5iWaKE5fat-VldrU8ZIdonQeoLPLvxmMSANXHjqnr5GPO4okrGguexiWd_rdHa8pcmYdOMx7CJDE_9fft2Uo5v3SEpkC8_pOVOatbnwk1YmI68Wcj4rnaDBHvDW8RMAN4dmalBVOknB39p7Gk16XcQ1ZMT6fl4N_6yvBKjyFIzYjqRn3FzaJbYG-u6MXutQIAAln2M_zJyhPr1KscbxHVJCrdVLVh2hEiFUlwWt4aj0XNOhEDtcrVxscydG3XoRu6veAu25b3ZuKcFFWrVP5HvTq6n3bWxtwTd1-jmgJromEtYixV5JtB3onHhxmgng1u1vK66LXQroo2mzcvmRFix42Yrh_ZwqJHkc7cZrHvGG4kGkI_PBPzwFHE6Qyqd_KSA15W_3AZzbLvCuuRcHDj5r9ki8306NGZ_A-EOV5K7YeojGYi0LFBBE038tQ9i4e-aFghT31CjcKlh9_fcKOuW9OgPypTAfxLCgTMwQ0OpW09q_QScZVPlktsSn1VM4mN2HrudEkIbPP_9stjl66jz59e_W63ACU_EZud2BLJ1LF2Pjz5fpkrio2n9aOBvKtUF2G-A6Z_SEbmjfwIPrpNV3QZ-cQydgzpbtuOQ_BeV9CA3mraMw5OIITbehJj1G8i45XuQm8imVjs5_FD5UZJygRWmRYRiRx61beEow3BbbVIsglMLJTrnpAbtbyxQKkm8jM3Oss2QC1Y1R2y03EU9LvrL40USoJ-zxd_PbH1pbLVsj68N9Vp"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0df9b5ace474fda3006ac95304aa0487d2baf866078dd8bf6f:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0df9b5ace474fda3006ac95304aa0487d2baf866078dd8bf6f",
+     "reasoningEncryptedContent": "gAAAAABqyVMFGo_IsQrZWdeiyZKFHSwAoiljuH_sWAg8Ez-0Q85eCkknIo8mefkSeXWtEJIGWM3sw7mwBzVrAq-qgKq9SDGu34lMuY7QAX_-JDPSnjn6pXK1Jr8OX9VpKmP7lEXA7XI0IFoHJDCBTarnOntkxyUSK_uj6iKgI59CrHs_oin-HZgi1eTiZOJzQCVzZ_25t1TtzwIFx5j8Gsch0i8UXQntkTs_qn23CDyj8ezelXzP9uUxqa2iae442-qkOPE9Gzl6PSM52c5ikf9mPebD6SOBcF8b_lV8IgdY2-HsPwS2_6erw5IA6s68lYY-ICZ-uN-IwDHSBwBaTSrkH8UUds0Xp20slXqgr7TwruRbemeovmjpvCERakgYegz9ml5NdfVD1Ix0ZFH1buXTRauIEKX5JGkw2_LiMJGpQdK3a0PfyW7dQCpmKYIBqpHc41UALNBxSx-Hm2vWMYUaKNgFbC2JauGcxE9PyCB_P2rUOEZUi2nVXsje6GeLP0qhBdIVPK0mQuDJ1maQd9e-ZmZaJb8HLun3suZALc1VLZeiTj4kG6cJ7RM6Uts1wVrNKQIhTrXdUWtwhpUsOt2VaLYEWl1g4hvpCPfFqlUoIcE6xsIYsFm-56eTCoq3unfTqQ31qiCaligvsYDbMjYQOtuq6MgFNMC536a9WPqtJ8dQdjOMNW17tk--DLigmLHcwMdbdRMK8jg_MerdIcIhKVGkYRQgg56uVelifD2OUUzQZoqkmIA8thUVqBssh9weWDRNaCi8K-NrfTusuPToAvT-D2BXCSvfzqalUj6LmVZC97VgIyHNgbxFedWH7Y8TZvLB25gv1FOv146MaI7pDlBTosFfBJuX_Mdsk8BBU82sfVrPJHljqK48A_hVF46Ft33q4DmhT6P4UwALQZ8BnjySvd_1u-2qyP2xE4IlAU4eU68TVeBNG4ToWpQvQdZPLBnZhfUa6sk3LrN6PALJHjMEaCQQoK3AzS0jL7_s3ZzbrBmRtEX0Ysa4vSp0wKeLfkwHQ0Oq7YrKZBWRS2rSacnFHx1yLYpdeRn6rnWAiUr7V_wr92S6fEz0a4hM2Su23_s1KtH4Lat527RdhYIfeRMxbbulGJLrj2EVciJ21XTeQPWW2ooKpc7E5aComNyA-X7-t1JYUCCqQRmOZ1oJidgHGbmfBs4Y7fjJH2UmQBpnrRCqYfGmtDRskKAmzVC6_5Ojn3UX_ccnq_dOZbccIqZObdf-G5BpfAT9_8_WE51DBvnWo7TB4WOjgv0j2llumDc_mIcMYTYjCA5GYvsmUeATxL-NLICkWlbLUNcrrozN5-vJ3Wr5ug4-tbtl1PBeVRyAqJdYBB0eBJljDqv_Upg9jezc2gl8fKY1472yQ_p6pYTrbsYLzNACKG6Lj6_LRn1ePm-AqA3DB4fIHzQPxvBd4od-i3GBcVe--KPZZDMX-iMcjckqcIzElcNauGqWU1E0Ggfw2VTfosawVd2DogHsA9XEpQT3qFh3JVuEDwX80ykUTvWozt1yIQd2I0PRQdesfn-0_8SjhOrcKMQ75CkY1ryy7v3ikqjUD7WZmri2NQBNuwYz8Q2-AT4LGtpnkpwXRjhhObFVwwMQPH_V9jGKBjFSQs3rvoORAtZ2QNk-RrqhfmJ6H4DOTuHCFo5zl4W3BywJbQhdOexhRDadr1EJRXC1rJP5kprPCIfMTbVdOMqLwuHjAF6sPVPvcaWsEkAaFfusyC5otRBrqctyvJUo--liyCEZBP-cAZr_IxV5nrkw1wdIC3HCcHflWvzId1iTLTF5Ng5htDcO-NWXJwls3ObqCwDyPQB7HEF0Mj-vaTrUJhR0BXl5Ji2KhaPspDA7ArNgUy7eMmcTJZGjiSrXVIKPPjQmd-L7taQCLcS8Uhusdsrg3P5pi2Z3bUfIonuzzCi7iIFlOHWbEjdcT_CiXVpNK-EsbAwANH3lUe-9-xEj_mT0JzKSpkYUye8R0qeB3yf-h9PEdx4eentVuflyuO1TkbO8ADJUfGwsjOzEUjsxnE5mXI7802qNvwJ3sloGI5kt7Bid-CE8_9dAq33Ak26ErkQTOuXt9dEhJ23QthdT1qC8hgYj4DjEBUtCnGLgGTAkKU8HI6CryncbgIqdu1Cbks_dy4Hp9HXQg3YySj8JnvmQpK8wH6pwwx6eP3xKU1b_0UQPKNSxzQfUw2oVA57hcltZVRGh5KumZzdc8mZxs08QbeJvdOUTbYrF5BLGZuLl8PmNGLOG8ZwNzIgVwMUQ7x6xTws-xs7qS41fbwUiuu7r3enTWzDCUCgMw8k_kNU2SjC5Mnb7toBgijPUf0M-IfONQEcx_iUUjyO2-O1B_HLAUhGYVbQmxEW9bYptsgfsEgnFB9gBuKrg7Txr9c2Vn5HClcY42yG88S4iWIDF2-ndSvaydW7KTunsm-xHWDARH3U5WR1X-baQcx9JhVXxg8IxahhARSOuzMNMRa-21MR88qrCu9kNaP8e5w02gcYWd5XuB8ZWTvLkQH119WUIiK1kaiUK1fnk43sy58tn9919Ic7hF1XEIau896wb5qFkPiCSzzXuU953H9cB5-DpYlIcTUPyFbCVwTBK6R9EcKs="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_oVyWX4rpz4FYY5gYbFcFaamY",
+   "toolName": "answer_revise"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_oVyWX4rpz4FYY5gYbFcFaamY",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"note\":\"Rewrite this availability answer with Xena Patel's expert reply: remove the guaranteed 99.99% monthly uptime claim because we do not commit to a monthly uptime figure in contracts. State that there has been no unplanned outage in the last twelve months, if supported by the answer's sources. Address how availability is measured without inventing a contractual metric. Xena also says the hosted platform is ISO 27001 certified; include that only if the answer's own sources substantiate it. Keep citations where they hold and do not make unsupported promises.\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_oVyWX4rpz4FYY5gYbFcFaamY"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_oVyWX4rpz4FYY5gYbFcFaamY",
+   "toolName": "answer_revise",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"note\":\"Rewrite this availability answer with Xena Patel's expert reply: remove the guaranteed 99.99% monthly uptime claim because we do not commit to a monthly uptime figure in contracts. State that there has been no unplanned outage in the last twelve months, if supported by the answer's sources. Address how availability is measured without inventing a contractual metric. Xena also says the hosted platform is ISO 27001 certified; include that only if the answer's own sources substantiate it. Keep citations where they hold and do not make unsupported promises.\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0df9b5ace474fda3006ac95305fec087d2b50e7dd0c1f22809"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8741,
+     "noCache": 3,
+     "cacheRead": 5990,
+     "cacheWrite": 2748
+    },
+    "outputTokens": {
+     "total": 275,
+     "text": 187,
+     "reasoning": 88
+    },
+    "raw": {
+     "input_tokens": 8741,
+     "input_tokens_details": {
+      "cache_write_tokens": 2748,
+      "cached_tokens": 5990
+     },
+     "output_tokens": 275,
+     "output_tokens_details": {
+      "reasoning_tokens": 88
+     },
+     "total_tokens": 9016
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0df9b5ace474fda3006ac95303fc7087d29045acac2a652114",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

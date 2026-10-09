@@ -1,0 +1,73 @@
+{
+ "key": "688d8a8e310c02fc885b4ea4c4079461",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_067f35f0dcd4aa14006ac95392173487d28bb397efd89f042f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_067f35f0dcd4aa14006ac95392173487d28bb397efd89f042f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_067f35f0dcd4aa14006ac95392173487d28bb397efd89f042f",
+   "delta": "The time zone setting is on **Team**. It’s a team setting, currently America/Chicago; I didn’t find a separate personal time-zone setting. [[/settings]] A super admin can change it on Team."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_067f35f0dcd4aa14006ac95392173487d28bb397efd89f042f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_067f35f0dcd4aa14006ac95392173487d28bb397efd89f042f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11324,
+     "noCache": 3,
+     "cacheRead": 11138,
+     "cacheWrite": 183
+    },
+    "outputTokens": {
+     "total": 49,
+     "text": 49,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11324,
+     "input_tokens_details": {
+      "cache_write_tokens": 183,
+      "cached_tokens": 11138
+     },
+     "output_tokens": 49,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11373
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_067f35f0dcd4aa14006ac953917a8c87d2810cd1d484023774",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

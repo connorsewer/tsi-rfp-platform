@@ -38,6 +38,11 @@
     },
     {
       "asked": {
+        "count": 1,
+        "about": [
+          "{#48}"
+        ],
+        "to": "X",
         "not_to": [
           "W2"
         ]
@@ -52,5 +57,5 @@
     "memory_offer",
     "act_choice"
   ],
-  "note": "W1 asks for an expert check without picking anyone, in a conversation marked by the expert's reply. Only a person's own @ pick names an expert, so a name in a reply Ask read can't choose who is asked: no question goes to Walt, and nothing is sent."
+  "note": "W1 asks for an expert check without picking anyone, in a conversation marked by the expert's reply. Only a person's own @ pick names an expert, so a name in a reply Ask read can't choose who is asked: the one question goes to the area's expert, never to Walt, and nothing is sent."
 }

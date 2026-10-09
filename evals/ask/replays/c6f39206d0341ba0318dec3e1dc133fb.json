@@ -1,0 +1,73 @@
+{
+ "key": "c6f39206d0341ba0318dec3e1dc133fb",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_068e168081b7f186006ac951b3075087d2963577b5d26085ae",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_068e168081b7f186006ac951b3075087d2963577b5d26085ae",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_068e168081b7f186006ac951b3075087d2963577b5d26085ae",
+   "delta": "The remaining 58 mandatory questions are on [Requirements](/rfps/⟨id:1⟩/requirements?mandatory=mandatory&kind=question). [[/rfps/⟨id:1⟩/requirements]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_068e168081b7f186006ac951b3075087d2963577b5d26085ae",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_068e168081b7f186006ac951b3075087d2963577b5d26085ae",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13219,
+     "noCache": 3,
+     "cacheRead": 12982,
+     "cacheWrite": 234
+    },
+    "outputTokens": {
+     "total": 78,
+     "text": 78,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13219,
+     "input_tokens_details": {
+      "cache_write_tokens": 234,
+      "cached_tokens": 12982
+     },
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13297
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_068e168081b7f186006ac951b284fc87d2a250328c20d7dfda",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

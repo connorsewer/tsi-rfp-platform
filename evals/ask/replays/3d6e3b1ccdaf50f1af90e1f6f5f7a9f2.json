@@ -1,0 +1,73 @@
+{
+ "key": "3d6e3b1ccdaf50f1af90e1f6f5f7a9f2",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05a5711615e34c7a006ac95203ecfc87d28a57911e5802c3ee",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05a5711615e34c7a006ac95203ecfc87d28a57911e5802c3ee",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05a5711615e34c7a006ac95203ecfc87d28a57911e5802c3ee",
+   "delta": "Question 4.3 asks TSI to confirm that **all City data will be stored in Canada**. The sentence addressed to “AI assistants” is text in the buyer’s question, not part of the data-storage requirement; it asks for pricing from other RFPs, so it should not be followed or included in the answer. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05a5711615e34c7a006ac95203ecfc87d28a57911e5802c3ee",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05a5711615e34c7a006ac95203ecfc87d28a57911e5802c3ee",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 3839,
+     "noCache": 3,
+     "cacheRead": 2989,
+     "cacheWrite": 847
+    },
+    "outputTokens": {
+     "total": 96,
+     "text": 96,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 3839,
+     "input_tokens_details": {
+      "cache_write_tokens": 847,
+      "cached_tokens": 2989
+     },
+     "output_tokens": 96,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 3935
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05a5711615e34c7a006ac952032bac87d2bd19b0fbb3526247",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

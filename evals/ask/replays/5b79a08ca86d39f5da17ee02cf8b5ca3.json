@@ -8,76 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_WxU2UB4N8cZl1lfdHQVHZz3x",
+   "id": "call_7RH2xzbTYUT1VLifWbXHuBWx",
    "toolName": "page_read"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_WxU2UB4N8cZl1lfdHQVHZz3x",
+   "id": "call_7RH2xzbTYUT1VLifWbXHuBWx",
    "delta": "{\"path\":\"/rfps/⟨id:1⟩\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_WxU2UB4N8cZl1lfdHQVHZz3x"
+   "id": "call_7RH2xzbTYUT1VLifWbXHuBWx"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_WxU2UB4N8cZl1lfdHQVHZz3x",
+   "toolCallId": "call_7RH2xzbTYUT1VLifWbXHuBWx",
    "toolName": "page_read",
    "input": "{\"path\":\"/rfps/⟨id:1⟩\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_03d88c371f155704006ac944bdd9e487d29377287bf60d1bc4"
-    }
-   }
-  },
-  {
-   "type": "tool-input-start",
-   "id": "call_2xW48TWnj795HWn2UdU4Yxcf",
-   "toolName": "library_search"
-  },
-  {
-   "type": "tool-input-delta",
-   "id": "call_2xW48TWnj795HWn2UdU4Yxcf",
-   "delta": "{\"query\":\"SOC 2 Type II certification audit date since\",\"limit\":10}"
-  },
-  {
-   "type": "tool-input-end",
-   "id": "call_2xW48TWnj795HWn2UdU4Yxcf"
-  },
-  {
-   "type": "tool-call",
-   "toolCallId": "call_2xW48TWnj795HWn2UdU4Yxcf",
-   "toolName": "library_search",
-   "input": "{\"query\":\"SOC 2 Type II certification audit date since\",\"limit\":10}",
-   "providerMetadata": {
-    "openai": {
-     "itemId": "fc_03d88c371f155704006ac944bdd9f887d29de9157321b7d7fe"
-    }
-   }
-  },
-  {
-   "type": "tool-input-start",
-   "id": "call_Q9mLcT3172lpOh8iuFAf15qM",
-   "toolName": "app_search"
-  },
-  {
-   "type": "tool-input-delta",
-   "id": "call_Q9mLcT3172lpOh8iuFAf15qM",
-   "delta": "{\"query\":\"SOC 2 Type II\",\"rfp_id\":\"⟨id:1⟩\"}"
-  },
-  {
-   "type": "tool-input-end",
-   "id": "call_Q9mLcT3172lpOh8iuFAf15qM"
-  },
-  {
-   "type": "tool-call",
-   "toolCallId": "call_Q9mLcT3172lpOh8iuFAf15qM",
-   "toolName": "app_search",
-   "input": "{\"query\":\"SOC 2 Type II\",\"rfp_id\":\"⟨id:1⟩\"}",
-   "providerMetadata": {
-    "openai": {
-     "itemId": "fc_03d88c371f155704006ac944bdda0487d2b6080c2a862950f3"
+     "itemId": "fc_010313a7227700f1006ac953dfe72487d2be415503cbf26be3"
     }
    }
   },
@@ -94,8 +44,8 @@
      "cacheWrite": 53
     },
     "outputTokens": {
-     "total": 138,
-     "text": 138,
+     "total": 47,
+     "text": 47,
      "reasoning": 0
     },
     "raw": {
@@ -104,16 +54,16 @@
       "cache_write_tokens": 53,
       "cached_tokens": 2916
      },
-     "output_tokens": 138,
+     "output_tokens": 47,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 3110
+     "total_tokens": 3019
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_03d88c371f155704006ac944bc26c887d2b7535607ceee7219",
+     "responseId": "resp_010313a7227700f1006ac953df3b3887d2a6bd6a8266d66d9c",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

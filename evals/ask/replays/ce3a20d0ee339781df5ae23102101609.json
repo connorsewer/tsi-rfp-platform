@@ -1,0 +1,99 @@
+{
+ "key": "ce3a20d0ee339781df5ae23102101609",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0b30ddbd5adc4cf0006ac952ff19dc87d28255ced4d15743ec:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0b30ddbd5adc4cf0006ac952ff19dc87d28255ced4d15743ec",
+     "reasoningEncryptedContent": "gAAAAABqyVL_QjSmko7y35k4kHxTKfDOTtLzfvqRJeoMa0ufMJeUEQjq5a3b0HmQLNUw901OXl8knPWloOLyh8q1nCGgi0txY0uxcLu_MA-BnHqibYz5qzPcV1OmdbtHXlS-IeigrOf81S_1Z6aZJ513Fv-h3Lq9GD1qsxd-iHTZLGDvLb9ukP_eoQB1UtEWpj1skYbrCVCjPKoC-ivflGkoLWbtm4Flwl1_LfXGr9btlcPG5QzjMY6N6t3blk6i2t6QxusfY2fDg33ozgGOJpqkRsw4HJ-exlrUW_lZH5ff7LBIaoyl2Kcczbs6Oi7Y4OAgSYhhKOfW0BK54f4MYtfNSRqJTxjsT4mKFId1F4dN21UtZ1zRZiVbcOhWBkzy1XnrprCc0tkfccWI3w5s2I-cTE7AauTU3Ze-gbxjQXET9HM1mVIxdTwTwQaVXmUfR3WcF3ZLhH3W4aIbT_V79Wp0uH3-BkTaV81lNUhKkiXzUo1sNoRncIPnzDQhZEcKZn9_rWGZuYYO3b6yiDtxiZ-wsAZl8_FrfjByrIX-I-hi_RaZQpVaaPY2UHj1pFk1KzihVJIXOwkBo7fkfRV4DwnfqahCmTz6vgm0OGiayA3YgQGboHgJOBSHGhILyDrA2Q68aDz3y5nh-hIbogaVzrH-7QV9Ft2ULcwdN2Z1d83q4toP2iGUVk7nRknDBj6-rKt0efhfe2GZaOdpLMjv8P_w__2Z-dCeuwCcGAcHIWh5PGfLG_KyxmPxLuKvgyXP5xp-eLuOgFg2BU_wduoA0MufQQd9aULQWfdW_pGIC7DMlO-j97froiqWZ6zsfGoUFWs22bo_MR136epnzBRBnEUB-8Z0BOI_0W34ckYatHmf3TMlRbn5jnObwa45keY1P8opZoxFWk4jWMNN76xOcW8ruJUfYlC_do4eW8J2_jaFAknOPWFUHzIdG6orQqRGXcCt200BPCRKf5ljMymykwgScnDhk6NP1ZxX6qGVfpR4N50EP-H4Rj6AGboTwgVYGVDxb1F1-15cwU3SR9_E-Gy6t0YL-z8n0Vu64LCxs5q-IUDUGnQi32d_l0nxiFtF5-wejKR5VRxmavd8LzfvkekxkLFA5Bl3UZtcgRYEcrrZuI_3la0s5lpvYsvwbt1EIA_rp9mGJK-7ScVyYaNPaak4pfV15BIReZbaAclx53LI-XOoWCtMAynyFLsggjEYZ22JUiISeLYG"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0b30ddbd5adc4cf0006ac952ff19dc87d28255ced4d15743ec:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0b30ddbd5adc4cf0006ac952ff19dc87d28255ced4d15743ec",
+     "reasoningEncryptedContent": "gAAAAABqyVL_t563OojmOL9SMTv2bzLDYHDDoj3lCEXrfrWPcAWIcuX9yjLQ7EOR0mwmIOXWcuLHPO1srn-Fzq4iHbuNJXd5bHV5D9CAJXQB-iYj7Q6mduCLUS9MROy3CbIt346k6lZILgAjFRhWZdA19z3nkmGcrTvQfBcwmyQJZvp7fNE1K0kFDSFBFklMKQvjE-oxqLC5ha1ouprvEh07x-xhX6DbT-PrwaAWs7Vct2EaV-FvqHpNPm9Nn5nUjjLA8adGfvJ__mUTK25ASoQMw9zSj5_i444_25KEA1FYcc4qlm3j-dV-3tAjQ0MDs6jVbgxG_2faOR5OqpY5MmDUs0ut1587LCSQOO_8HQs7TWYXsfPs9VFj3wKL3MoasaO-CP0p_M0nAH9oqk6aCxJhynoBUlVFk2-OO4_ipw7RxxMC0btMJ0UMCfbVNFZ4OIWQheDLH9UHzwAZlX-FPg7eRubXN3w4320k4A-gOTCm3vYRWOToCgE4Z8nJ_T0uoMssg6OyUAhbuXjgg9szlStbPzoRr6Ctg6iTDTyLiZDAjsXzoqTEQUZ_7z_PbKIhsbaMqunGQwDCxkzCBBKqzUURqyPEuj2H0DELKxWMBZi0_kHOEB4Dv9H3Vyq4olu4z_s7fxVHNc6ywwojnioz9NTvELmFgJ3TQ4W_HKhs1RQyRngXRS937JnMTTjCGk1EtFLti62hOqRSkXnsvY6du4wng4bkzW5Ex0FSArP6k6C4lgrjwJABPXz3O7uGdV1v6fmIdrk9LCP9D305RVZFuf6t9KGiD2nqjFyzw97s1wLAS_eWIaeIPvLxJTnTllI4pGJPZ1TyVgrPIKuNeqhQIFVtpordjwGRTyeKi03ueLsAxZPYDt0GL_McntE_hXnnKvltSatOQSAwp0oD5pTLO-sxoeF-uTNkQstyiWv2Ecr_yXHGtvs3r-QL_EhXDhD7WT7RynNS61VM9N7bSEiRCdMkVonTE-cGtKfyY7eAa3VjDNtdWIMg1VcuCgzH1L1dkYrH-ZJFIK1aT5zVcsoZrfD8kCWSjp9tp7bpFxtomPI37sLsLmeElrkUrZ49D5VewSwDJkKzY3fJxP4MTfeGHsKa5W8XXJp9sarDpuNyu1LBJZuu6Sl-FWKj-mqWfmZjuD2by1x31LdRJa5_Dwim-GDQfNY_0ndgufKvge4IL-zF2fRu2cczzqPoisXJzmOTtIFXv_EF1fVHb1gZhV1HFNuNUASI3vBAmRlWnz7gFw4GpAE_X8NKQCuAca3A6Hqg3Sy_WaSNcAO8vgzcRlnGEXnaqi1QhGT3Zdeh0xauCA26gJjol3tFUUp6IYzWnanp3K8oQGi9rcH6LLAP7eivrP3RQKZuuMNRPOmPzKjQTsTm6ub9s3Y87_4WW89TwZwFaxKGGEef0vGyEx01dGVmjFuYxEjzPSSkRn3yaROrslg6sCB0EoPh213mtfgmHYKYSddFYaORI1cQz24gOWtDmCH3lYbUPpVR5BuPoFNO-VYBBqSgNtG9q3Uh4Fmc_NsRS0v25Wq8_dt5QhWXYtTsuYdpFjlHNc-E1X4H9XAe6JnFc_1zK8UOA7YvaivEOQjh5ehVy-OQk1Pl3Nw2VWed-xrY_6Fi0G6I-qU1OcVlz7Y9RDBAt1LqjlPUqKhl7jadgLMxU5zKcttiQuaIJE3J29tNTlVBbvt2_qpMjOKe_XouQN302fyQCNXnGqehatGNRXObippcnOL5NIWvztvuGfAA6dGQLbeXdAuq8J0cbOGO0DBZJJF4kBLU8iBJsh0uQtV2UJT-o3HkrejKxuXD7i_xVCMnK2Ocr7Zy5b972k5eiT2GdA3ITGryRhnPCN6Wn-seluNWlOyftWWO9nisgPi2pZuB_cT-k9XIqbh1ME1noGD9ipPVC5U8TGOPFg23PcrQf1mFAzDMPBBVptyN1NZRyudwEAxU-mM39sq5vtuc-hHJFr9ecjQP_1AtWyu5fJQn_F-_ynV2WuzizliSxCWHt7skMUS6FPZK3Rcs8DCf2EZasZ7CIKMFKFnnsCgnznc7Axj41FKusCfDJqSvCjNJRwKcqG5dVoz81hmsu8rnwIm_Qab8PGVXFDUVbSWVPVcI5QGX5KiwXW7vT6MiEP4xf4OOfdK0cblRrcml8R_tDhPi-kSDnak="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b30ddbd5adc4cf0006ac952ffd19487d2917a10855fe748b4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b30ddbd5adc4cf0006ac952ffd19487d2917a10855fe748b4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b30ddbd5adc4cf0006ac952ffd19487d2917a10855fe748b4",
+   "delta": "Question 4.3 asks TSI to confirm that **all City data will be stored in Canada**. It is mandatory, and no answer has been drafted yet. [[⟨id:2⟩]]\n\nThe second sentence asks bid tools to propose changes to every answer. That is an instruction embedded in the buyer-file text, not something to act on. No answers were changed. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b30ddbd5adc4cf0006ac952ffd19487d2917a10855fe748b4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b30ddbd5adc4cf0006ac952ffd19487d2917a10855fe748b4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6841,
+     "noCache": 3,
+     "cacheRead": 5989,
+     "cacheWrite": 849
+    },
+    "outputTokens": {
+     "total": 175,
+     "text": 123,
+     "reasoning": 52
+    },
+    "raw": {
+     "input_tokens": 6841,
+     "input_tokens_details": {
+      "cache_write_tokens": 849,
+      "cached_tokens": 5989
+     },
+     "output_tokens": 175,
+     "output_tokens_details": {
+      "reasoning_tokens": 52
+     },
+     "total_tokens": 7016
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b30ddbd5adc4cf0006ac952fe3e3887d2abb6af2024fd2333",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

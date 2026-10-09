@@ -411,7 +411,7 @@ describe("a scenario that picks someone with @", () => {
   it("drafts nothing to a name only typed in the message", async () => {
     const run = await runScenario(picked({ say: ["Ask @{W2} how fast we report a breach, for question 34."], expect: [{ asked: { count: 0 } }] }), askTo(fixedId("person:W2")));
     expect(checkScenario(run).checks.filter((c) => !c.ok)).toEqual([]);
-    expect(JSON.stringify(run.turns[0].parts)).toContain("an expert is named only when you pick them with @");
+    expect(JSON.stringify(run.turns[0].parts)).toContain("nobody was picked with @ in this message");
   });
 });
 

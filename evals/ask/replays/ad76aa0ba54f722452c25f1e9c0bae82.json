@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_yyihDpUHHGnd2hsY33wcUqAd",
+   "id": "call_QZWsW6AvarZ9FhUeFdXFsh8R",
    "toolName": "page_read"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_yyihDpUHHGnd2hsY33wcUqAd",
+   "id": "call_QZWsW6AvarZ9FhUeFdXFsh8R",
    "delta": "{\"path\":\"/rfps/⟨id:1⟩/drafting?requirement=⟨id:2⟩\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_yyihDpUHHGnd2hsY33wcUqAd"
+   "id": "call_QZWsW6AvarZ9FhUeFdXFsh8R"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_yyihDpUHHGnd2hsY33wcUqAd",
+   "toolCallId": "call_QZWsW6AvarZ9FhUeFdXFsh8R",
    "toolName": "page_read",
    "input": "{\"path\":\"/rfps/⟨id:1⟩/drafting?requirement=⟨id:2⟩\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_0ff7fa1aa026e726006ac9432fb10487d289bced4e0619f6fa"
+     "itemId": "fc_06e8fa8de6cec68c006ac9522d221887d28da4217625d23968"
     }
    }
   },
@@ -63,7 +63,7 @@
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0ff7fa1aa026e726006ac9432ef2a887d29d0f5a0d63942f81",
+     "responseId": "resp_06e8fa8de6cec68c006ac9522c696c87d2926aabde78590e0f",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

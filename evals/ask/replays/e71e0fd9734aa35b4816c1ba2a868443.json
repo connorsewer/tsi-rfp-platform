@@ -1,0 +1,79 @@
+{
+ "key": "e71e0fd9734aa35b4816c1ba2a868443",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00b7dff9a3e4968a006ac9566f9a6487d28fa2cc6507a6862c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00b7dff9a3e4968a006ac9566f9a6487d28fa2cc6507a6862c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00b7dff9a3e4968a006ac9566f9a6487d28fa2cc6507a6862c",
+   "delta": "I drafted a question to Xena Patel asking how quickly TSI must notify Cedar Plains of a data breach for question 34, including when the notification clock starts. [[⟨id:12⟩]] It waits on Expert questions for a person to approve sending it; nothing has been sent. [[⟨id:31⟩]] Undo this turn reverses the draft."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00b7dff9a3e4968a006ac9566f9a6487d28fa2cc6507a6862c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00b7dff9a3e4968a006ac9566f9a6487d28fa2cc6507a6862c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11399,
+     "noCache": 3,
+     "cacheRead": 11069,
+     "cacheWrite": 327
+    },
+    "outputTokens": {
+     "total": 115,
+     "text": 115,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11399,
+     "input_tokens_details": {
+      "cache_write_tokens": 327,
+      "cached_tokens": 11069
+     },
+     "output_tokens": 115,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11514
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00b7dff9a3e4968a006ac9566edc2887d2974a3213a8e08dbd",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
