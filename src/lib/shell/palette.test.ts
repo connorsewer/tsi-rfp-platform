@@ -3,6 +3,7 @@ import { openDb } from "@/lib/domain/db";
 import { content_items, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import type { Act } from "@/lib/today/acts";
 import { goToEntries, matchesQuery, searchPalette } from "./palette";
+import { askRow } from "./palette-entries";
 
 function seed() {
   const db = openDb(":memory:");
@@ -95,5 +96,20 @@ describe("command palette search", () => {
     expect(inside.find((e) => e.label === "Draft")?.href).toBe("/rfps/abc/drafting");
     expect(matchesQuery("lib rev", "Library review queue")).toBe(true);
     expect(matchesQuery("write x", "Write")).toBe(false);
+  });
+});
+
+// WO-ask step 1 item 7: with Ask on, "How do I…" and "Ask the app" are one row that opens Ask with the words typed.
+describe("the palette's Ask row", () => {
+  it("opens Ask empty, or with what was typed waiting in the composer", () => {
+    expect(askRow("")).toEqual({ label: "Ask\u2026", prompt: undefined, first: false });
+    expect(askRow("  ")).toEqual({ label: "Ask\u2026", prompt: undefined, first: false });
+    expect(askRow(" sgi due dates ")).toEqual({ label: "Ask \u201csgi due dates\u201d", prompt: "sgi due dates", first: false });
+  });
+
+  it("comes first for a question to the app, and last after a search", () => {
+    expect(askRow("how do I assign a writer").first).toBe(true);
+    expect(askRow("which RFPs are due next?").first).toBe(true);
+    expect(askRow("MFA").first).toBe(false);
   });
 });
