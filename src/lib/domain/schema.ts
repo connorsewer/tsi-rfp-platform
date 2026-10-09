@@ -349,6 +349,33 @@ export const ai_runs = sqliteTable(
   ],
 );
 
+/**
+ * G-27b. The prompt behind a run, so any run can be read back as it was sent. Keyed by the run's
+ * own prompt_hash (sha256 of system + user). The system text (the task's instructions) is shared
+ * by many runs and kept once in prompt_texts; the user text (the RFP's words, retrieved passages)
+ * is kept as plain text, so a person's erasure (G-11b) replaces their details in it as it does in
+ * the run's output. Cleared with the AI output after retention.ai_output_days (G-11a).
+ */
+export const prompts = sqliteTable(
+  "prompts",
+  {
+    prompt_hash: text().primaryKey(),
+    task_id: text().notNull(),
+    task_version: text().notNull(),
+    system_hash: text().notNull(),
+    user: text().notNull(),
+    created_at: now().notNull(),
+  },
+  (t) => [index("prompts_created_idx").on(t.created_at)],
+);
+
+/** G-27b. A task's system prompt, once per distinct text. */
+export const prompt_texts = sqliteTable("prompt_texts", {
+  text_hash: text().primaryKey(),
+  text: text().notNull(),
+  created_at: now().notNull(),
+});
+
 /** Phase 1 of two-phase retrieval: the frozen source set the drafter sees. */
 export const retrieval_snapshots = sqliteTable("retrieval_snapshots", {
   /** sha256 over the ordered (content_item_id, content_hash) pairs. */

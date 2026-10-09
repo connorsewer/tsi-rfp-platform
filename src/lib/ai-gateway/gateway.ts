@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { sha256Hex } from "@/lib/text/hash";
+import { keepPrompt } from "./prompts";
 import { NoObjectGeneratedError, generateObject, type LanguageModel } from "ai";
 import type { Db } from "@/lib/domain/db";
 import type { AiProvider, ModelTier } from "@/lib/domain/enums";
@@ -93,6 +94,8 @@ export async function generate<TInput, TOutput>(
   const { system, user } = task.buildPrompt(input);
   const promptHash = sha256(`${system}\n\n${user}`);
   const injectionHints = detectInjectionHints(user);
+  // G-27b: the prompt itself, once per hash, so this run can be read back exactly as sent.
+  keepPrompt(db, { prompt_hash: promptHash, task_id: task.id, task_version: task.version, system, user });
 
   const price = priceFor(await getPrices(db), modelId);
   // D-182: who the run is charged to, decided once so the check and the row agree.

@@ -260,6 +260,7 @@ describe("nothing left behind (D-160)", () => {
     "intake_events.recommended_owner_id": "a person",
     "domain_owners.domain_owner_id": "its own key",
     "ask_turns.conversation_id": "deleted with its conversation (on delete cascade), and its parts with it",
+    "prompts.task_id": "an AI task's name (AI-TASK-…), not a task row; the prompt stays with its run in the spend ledger until retention clears it",
   };
   const KEPT = new Set(["ai_runs", "shipped_answers"]);
 
