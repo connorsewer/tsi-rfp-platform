@@ -95,6 +95,7 @@ export function rfpArchive(
   for (const folder of FOLDERS) {
     const root = path.join(dataDir, folder, rfp_id);
     for (const abs of filesUnder(root)) {
+      // One open stream per file until the zip reads it: fine at TSI's package sizes; thousands of files would want lazy streams.
       zip.file(`${folder}/${path.relative(root, abs).split(path.sep).join("/")}`, fs.createReadStream(abs));
       files++;
     }

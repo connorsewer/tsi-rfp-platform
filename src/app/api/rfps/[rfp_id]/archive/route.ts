@@ -23,6 +23,7 @@ export async function GET(_request: Request, ctx: RouteContext<"/api/rfps/[rfp_i
     event_type: "rfp.exported",
     actor_type: "user",
     actor_id: gate.me.actorId,
+    // Recorded as the download starts: a download a person stops still reads as asked for.
     reason: "Downloaded its archive.",
     related_object_type: "rfp_opportunity",
     related_object_id: rfp_id,
