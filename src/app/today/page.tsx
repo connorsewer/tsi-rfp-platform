@@ -35,7 +35,7 @@ import { GettingStartedCard } from "@/components/today/getting-started";
 import { tourSampleRfp } from "@/lib/tour/sample";
 import { onboardingFor } from "@/lib/tour/onboarding";
 import { chapter, chapterStart, chaptersFor, parseTour, stepStart, tourResume, walksSample, type ChapterKey } from "@/lib/tour/steps";
-import type { Me } from "@/lib/auth/accounts";
+import { lockedAccounts, type Me } from "@/lib/auth/accounts";
 import { count, eq } from "drizzle-orm";
 import { rfpShortName } from "@/components/rfp/short-name";
 import { directoryGaps, leaversWithWork } from "@/lib/people/directory";
@@ -56,6 +56,8 @@ import { assignOwner, decideCrmMatchAction, settlePastDeadlineAction } from "@/a
 import { CrmMatchForm } from "@/components/today/crm-match-form";
 import { openMatchSuggestions } from "@/lib/crm/match";
 import { PastDeadlineForm } from "@/components/today/past-deadline-form";
+import { UnlockForm } from "@/components/today/unlock-form";
+import { unlockAccountAction } from "@/app/settings/people/account-actions";
 import { freshnessChecks } from "@/lib/freshness/checks";
 import { getDb } from "@/lib/domain/db";
 import { stageCard, triageDefaults } from "@/lib/ingest/stage-checks";
@@ -213,6 +215,10 @@ function ActDetail({ act, now, actor, actorId, nextHref, canAddPeople = false }:
         />
       );
     }
+  }
+  if (act.formKind === "unlock_account") {
+    const l = lockedAccounts(db).find((x) => `sign_in_locked:${x.personId}` === act.id);
+    if (l) return <UnlockForm personId={l.personId} name={l.name} actorName={actor} head={head} unlock={unlockAccountAction} />;
   }
   if (act.formKind === "past_deadline" && act.rfpId) {
     return <PastDeadlineForm rfpId={act.rfpId} actorName={actor} nextHref={nextHref} head={head} settle={settlePastDeadlineAction} />;

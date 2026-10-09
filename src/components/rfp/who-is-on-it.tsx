@@ -18,6 +18,7 @@ export function WhoIsOnIt({
   names,
   load,
   assign,
+  canChange = true,
 }: {
   rfpId: string;
   ownerId: string | null;
@@ -28,6 +29,8 @@ export function WhoIsOnIt({
   load: { people: PersonLoad[]; unowned: number; questions: number };
   /** Audit A5-09: the bulk "Assign owners" act, here where assigning happens. */
   assign?: React.ReactNode;
+  /** Design C1 and audit B8: a viewer, or anyone on a closed RFP, reads who is on it. */
+  canChange?: boolean;
 }) {
   const name = (id: string | null) => (id ? (names.get(id) ?? id) : null);
   return (
@@ -39,9 +42,11 @@ export function WhoIsOnIt({
         actions={
           <>
             {/* Audit 6 P5: one way to set the three roles, the header's Assign dialog; the cells only say who. */}
+            {canChange && (
             <Link href="?assign=1" scroll={false} className="rounded-xs text-table text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
               {ownerId && leadId && writerIds.length ? "Change owner, lead or writer" : "Set owner, lead and writer"}
             </Link>
+            )}
             {load.questions ? assign : null}
           </>
         }

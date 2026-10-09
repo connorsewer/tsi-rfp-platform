@@ -49,11 +49,11 @@ jobs:
           skip() { echo "full=false" >> "$GITHUB_OUTPUT"; echo "$1" >> "$GITHUB_STEP_SUMMARY"; exit 0; }
 
           # A run of this workflow that passed check on these exact files leaves a marker; the marker
-          # must come from this workflow's own run.
+          # must come from this workflow's own run, on a branch of this repository (a fork's run never counts).
           passed_run() {
             local id path
             id=$(gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts?name=check-passed-$1&per_page=10" \
-              --jq '[.artifacts[] | select(.expired | not) | .workflow_run.id] | first // empty' 2>/dev/null || true)
+              --jq '[.artifacts[] | select((.expired | not) and .workflow_run.head_repository_id == .workflow_run.repository_id) | .workflow_run.id] | first // empty' 2>/dev/null || true)
             [ -n "$id" ] || return 1
             path=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${id}" --jq '.path' 2>/dev/null || true)
             [ "$path" = ".github/workflows/ci.yml" ] && echo "$id"

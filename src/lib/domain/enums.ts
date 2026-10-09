@@ -454,6 +454,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "settings.models_changed", "settings.team_zone_changed", "account.signed_in", "account.sign_in_failed", "backup.ran", "backup.checked", "account.locked",
   "activity.exported",
   "account.password_changed",
+  "account.unlocked",
 ] as const;
 export type WorkflowEventType = (typeof WORKFLOW_EVENT_TYPES)[number];
 

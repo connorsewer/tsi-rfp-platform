@@ -70,6 +70,7 @@ import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { DraftingNotes } from "@/components/write/drafting-notes";
 import { NOTES_CHARS } from "@/lib/draft/notes";
 import { AI_UNTOUCHED_LINE } from "@/lib/draft/authorship";
+import { seesRfpEdits } from "@/lib/shell/who-can";
 
 const EMPTY_FILTER: Record<AnswerFilter, string> = {
   all: "No questions yet",
@@ -96,6 +97,7 @@ export default async function WriteAnswersPage({
   const { rfp_id } = await params;
   const query = (await searchParams) as Record<string, string | undefined>;
   const db = getDb();
+  const canWrite = await seesRfpEdits(db, rfp_id);
   // Audit A5-12: Review › To approve renders this page at its own path, opening on the answers waiting for approval.
   const approveView = query.view === "approve";
   const basePath = `/rfps/${rfp_id}/${approveView ? "review/approve" : "drafting"}`;
@@ -134,7 +136,6 @@ export default async function WriteAnswersPage({
   const declined = declines.size;
   const me = signed.name;
   // Design C1: a viewer reads the answers; every act on them is a writer's (ListActs says so once).
-  const canWrite = signed.role !== "viewer";
   // The actor can take questions themself; that is what the Mine filter matches.
   const owners: OwnerPerson[] = [{ id: signed.actorId, name: `${me} (you)`, department: null }, ...roster];
   const rosterNames = new Map(roster.map((p) => [p.id, p.name] as const));
@@ -467,7 +468,7 @@ export default async function WriteAnswersPage({
                             version={item.version}
                             flags={item.flags}
                             nextVersion={
-                              (detail.latestVersion ?? item.version) + 1
+                              canWrite ? (detail.latestVersion ?? item.version) + 1 : null
                             }
                           />
                         </Settle>

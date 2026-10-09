@@ -256,6 +256,7 @@ export const ACTION_GATES: Record<string, GateSet> = {
   "app/settings/people/account-actions.ts signOutEverywhereAction": ["superAdmin"],
   "app/settings/people/account-actions.ts turnOffAction": ["operator", "superAdmin"],
   "app/settings/people/account-actions.ts erasePersonAction": ["operator", "superAdmin"],
+  "app/settings/people/account-actions.ts unlockAccountAction": ["superAdmin"],
   // app/settings/people/actions.ts
   "app/settings/people/actions.ts addPersonFile": ["superAdmin"],
   "app/settings/people/actions.ts addPersonFromPicker": ["superAdmin"],
