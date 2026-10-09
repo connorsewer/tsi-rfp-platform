@@ -2,7 +2,7 @@ import { and, desc, eq, isNull } from "drizzle-orm";
 import type { ProposeResult } from "@/lib/actions/define";
 import type { Principal } from "@/lib/actions/principal";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
-import { SpendCeilingError, type AiGateway } from "@/lib/ai-gateway/contracts";
+import { SpendCeilingError } from "@/lib/ai-gateway/contracts";
 import { stripPlanted } from "@/lib/ai-gateway/trust-boundary";
 import { readFromOutside } from "@/lib/ask/store";
 import { readWords } from "@/lib/ask/untrusted";
