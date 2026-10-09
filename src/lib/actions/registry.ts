@@ -6,6 +6,7 @@ import { SECTION_ACTIONS } from "@/lib/write/section-actions";
 import { ANSWER_ACTIONS } from "@/lib/write/answer-actions";
 import { DRAFT_ACTIONS } from "@/lib/draft/draft-actions";
 import { GO_NO_GO_ACTIONS } from "@/lib/go-no-go/actions";
+import { SME_ACTIONS } from "@/lib/review/sme-actions";
 import type { GateSet } from "@/lib/shell/action-scan";
 import type { ActionDef } from "./define";
 
@@ -24,6 +25,7 @@ export const REGISTRY = {
   ...ANSWER_ACTIONS,
   ...DRAFT_ACTIONS,
   ...GO_NO_GO_ACTIONS,
+  ...SME_ACTIONS,
 };
 
 export type Registry = typeof REGISTRY;

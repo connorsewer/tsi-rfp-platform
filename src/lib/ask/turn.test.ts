@@ -119,6 +119,26 @@ describe("a turn", () => {
     expect(JSON.stringify(sent[0].prompt)).toContain(`I'm on Harbor County Collections (/rfps/${rfp_id})`);
   });
 
+  it("keeps who the person picked with @ on their own message, and the model reads them by name and id (S2d-3)", async () => {
+    db.insert(S.people).values({ person_id: "p-neil", name: "Neil Brooks" }).run();
+    script.push(() => say("I'll ask Neil."), () => say("Done."));
+    const started = await startAskTurn(db, W1, { conversation_id, message: "Ask @Neil Brooks about 4.3", context: { path: `/rfps/${rfp_id}`, rfp_id }, mentions: [{ person_id: "p-neil" }, { person_id: "p-forged" }] });
+    if (!started.ok) throw new Error(started.message);
+    await started.stream.pipeTo(new WritableStream());
+    const out = await started.done;
+    const user = parts(out.turn_id).filter((p) => p.role === "user");
+    expect(user.map((p) => p.part.type)).toEqual(["text", "data-context", "data-mentions"]);
+    expect(user[2].part).toMatchObject({ data: { people: [{ person_id: "p-neil", name: "Neil Brooks" }] } });
+    expect(JSON.stringify(sent[0].prompt)).toContain("I mentioned: Neil Brooks (p-neil).");
+
+    // A name typed without a pick mentions no one: text can be pasted from anywhere.
+    const other = openConversation(db, W1, { scope: "rfp", rfp_id });
+    if (!other.ok) throw new Error(other.message);
+    const typed = await ask("Ask @Neil Brooks about 4.3", {}, db, other.conversation.conversation_id);
+    expect(parts(typed.turn_id).filter((p) => p.role === "user").map((p) => p.part.type)).toEqual(["text", "data-context"]);
+    expect(JSON.stringify(sent.at(-1)!.prompt)).not.toContain("I mentioned: Neil");
+  });
+
   it("charges each step to the person, via Ask, with no words in the run (S5-08)", async () => {
     script.push(() => call("spend_mine", {}), () => say("You've spent $0.01 this week."));
     const out = await ask("How much have I spent this week?");

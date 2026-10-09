@@ -1,4 +1,4 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { people, requirements, response_items, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { coverFor, rfpLob, type SubjectCover } from "@/lib/people/directory";
@@ -39,6 +39,15 @@ export function smeView(db: Db, rfp_id: string): SmeRow[] {
   const answeredBy = new Map(answeredEvents.map((e) => [e.id, e.actor] as const));
   // D-037: Jev's read of the reply rides on the same event.
   const replyNotes = new Map(answeredEvents.map((e) => [e.id, smeReplyNote(((e.metadata ?? {}) as { reply_read?: SmeReplyRead }).reply_read ?? null)] as const));
+  // S2d-3: a question Ask drafted in a conversation that read outside text carries the mark on its drafted event.
+  const marked = new Set(
+    db
+      .select({ id: workflow_events.related_object_id })
+      .from(workflow_events)
+      .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "sme_question.drafted"), sql`json_extract(${workflow_events.metadata}, '$.marked') = 1`))
+      .all()
+      .map((e) => e.id),
+  );
   const lob = rfpLob(db, rfp_id);
   const routes = new Map<string, ReturnType<typeof routeToOwner>>();
   const route = (domain: string) => {
@@ -86,6 +95,7 @@ export function smeView(db: Db, rfp_id: string): SmeRow[] {
         alternate: alternateFor(q.domain, q.sme_person_id),
         routing: p ? route(q.domain).routing : "unassigned",
         dispatch: q.dispatch_approved_by && q.dispatch_approved_at ? { by: q.dispatch_approved_by, at: q.dispatch_approved_at } : null,
+        ...(marked.has(q.sme_question_id) ? { marked: true as const } : {}),
         answer: q.answer_text ? { text: q.answer_text, at: q.answered_at, by: answeredBy.get(q.sme_question_id) ?? null, note: replyNotes.get(q.sme_question_id) ?? null } : null,
       };
     })

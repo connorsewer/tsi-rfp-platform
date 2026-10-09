@@ -1,0 +1,284 @@
+import { eq } from "drizzle-orm";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { runAction, type ActionDef } from "@/lib/actions/define";
+import type { Principal } from "@/lib/actions/principal";
+import { REGISTRY } from "@/lib/actions/registry";
+import { SpendCeilingError, type AiGateway, type AiRunResult, type AiTask, type GenerateOptions } from "@/lib/ai-gateway/contracts";
+import { GenerateError } from "@/lib/ai-gateway/gateway";
+import { MENTIONS_PART, MAX_MENTIONS, mentionedIn, mentionsText, resolveMentions, type Mention } from "@/lib/ask/mentions";
+import { endTurn, openConversation, startTurn, type Part } from "@/lib/ask/store";
+import { undoTurn } from "@/lib/ask/undo";
+import { currentCharge } from "@/lib/domain/charge";
+import { openDb, type Db } from "@/lib/domain/db";
+import type { WorkflowEventType } from "@/lib/domain/enums";
+import * as S from "@/lib/domain/schema";
+import { reviewPage } from "./review-page";
+import { inFilter } from "./sme-rows";
+import { approveDispatch } from "./sme";
+
+// WO-ask step 2 (S2d-3): an expert question Ask drafts, to the subject area's expert or to someone
+// the person picked with @, waiting on Review for a person to approve sending it. Ask acts here.
+beforeEach(() => {
+  vi.stubEnv("ASK", "on");
+  vi.stubEnv("CSP", "enforce");
+  vi.stubEnv("ASK_ACTS", "on");
+});
+afterEach(() => vi.unstubAllEnvs());
+
+const JOANNA = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer" } as const;
+const atButton: Principal = { ...JOANNA, via: "button", correlation_id: "undo-1" };
+const DRAFT = REGISTRY.sme_question_draft as unknown as ActionDef;
+
+/** The drafter's calls, with who each was charged to. */
+let calls: Array<{ owner: string; turn_id?: string; recipient: string }> = [];
+
+/** A stand-in drafter: one subject and body for every question, and nothing else. */
+const gateway: AiGateway = {
+  async generate<TInput, TOutput>(task: AiTask<TInput, TOutput>, input: TInput, _opts: GenerateOptions): Promise<AiRunResult<TOutput>> {
+    if (task.id !== "AI-TASK-011") throw new Error("not in this test");
+    const charge = currentCharge();
+    calls.push({ owner: charge.owner, turn_id: charge.turn_id, recipient: (input as { recipient_context: string }).recipient_context });
+    return {
+      ai_run_id: `stub-${calls.length}`,
+      output: { status: "ok", failure: null, result: { subject: "Rate card for the Canadian line", body: "Which rate card applies to TSI Canada?", suggested_due_days: 3 } } as TOutput,
+      provenance: { task_id: task.id, task_version: task.version, provider: "openai", model_id: "stub", prompt_hash: "stub", schema_version: "1.0.0", retrieval_snapshot_id: null, source_reference_ids: [], generated_at: new Date().toISOString(), human_confirmed: false },
+      usage: { input_tokens: 100, output_tokens: 20, cost_usd: 0.01, latency_ms: 1 },
+    };
+  },
+  async judge() {
+    throw new Error("not in this test");
+  },
+} as AiGateway;
+
+/**
+ * An RFP in drafting with one pricing question. Neil owns pricing and Maria backs him up; Wyn
+ * answers for pricing and security both; Paul's sign-in is turned off.
+ */
+function setup() {
+  calls = [];
+  const db = openDb(":memory:");
+  db.insert(S.people)
+    .values([
+      { person_id: "p-joanna", name: "Joanna Neal" },
+      { person_id: "p-neil", name: "Neil Brooks", department: "Finance / Pricing Team" },
+      { person_id: "p-maria", name: "Maria Lopez" },
+      { person_id: "p-wyn", name: "Wyn Okafor" },
+      { person_id: "p-paul", name: "Paul Goske" },
+      { person_id: "p-joel", name: "Joel Petersen" },
+    ])
+    .run();
+  db.insert(S.accounts).values({ person_id: "p-paul", actor_id: "paul.goske", role: "writer", turned_off_at: "2026-10-01T00:00:00.000Z" }).run();
+  db.insert(S.domain_owners)
+    .values([
+      { person_id: "p-neil", domain: "pricing", role_type: "primary" },
+      { person_id: "p-maria", domain: "pricing", role_type: "backup" },
+      { person_id: "p-wyn", domain: "pricing", role_type: "backup" },
+      { person_id: "p-wyn", domain: "information_security", role_type: "primary" },
+      { person_id: "p-paul", domain: "collections", role_type: "primary" },
+    ])
+    .run();
+  const rfp_id = db.insert(S.rfp_opportunities).values({ rfp_name: "WR Berkley RFP", issuer_name: "WR Berkley", lifecycle_state: "drafting", line_of_business: "TSI_CANADA" }).returning().get().rfp_id;
+  const question = db
+    .insert(S.requirements)
+    .values({ rfp_id, ordinal: 1, requirement_text: "Provide your rate card.", normalized_requirement: "provide your rate card.", category: "pricing", kind: "question", source_label: "4.2" })
+    .returning()
+    .get();
+  return { db, rfp_id, requirement_id: question.requirement_id };
+}
+
+/** A turn of Joanna's, her message picking `picked` with @, and Joanna as Ask in it. */
+function turnOf(db: Db, rfp_id: string, picked: ReadonlyArray<{ person_id: string }> = []) {
+  const base: Principal = { ...JOANNA, via: "ask", correlation_id: "ask.joanna.neal" };
+  const opened = openConversation(db, base, { scope: "rfp", rfp_id, title: "Draft" });
+  if (!opened.ok) throw new Error(opened.message);
+  const mentioned = resolveMentions(db, picked);
+  const message: Part[] = [{ type: "text", text: "Ask about the rate card." }, ...(mentioned.length ? [{ type: MENTIONS_PART, data: { people: mentioned } } as Part] : [])];
+  const started = startTurn(db, base, { conversation_id: opened.conversation.conversation_id, message, tier: "fast" });
+  if (!started.ok) throw new Error(started.message);
+  return { turn_id: started.turn_id, asAsk: { ...base, correlation_id: started.turn_id, turn_id: started.turn_id } as Principal };
+}
+
+const eventsOf = (db: Db, type: WorkflowEventType) => db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, type)).all();
+const questions = (db: Db) => db.select().from(S.sme_questions).all();
+
+describe("mentions", () => {
+  it("names only people on People, picked by id, once each and at most ten", () => {
+    const { db } = setup();
+    expect(resolveMentions(db, [{ person_id: "p-neil" }, { person_id: "p-forged" }, { person_id: "p-neil" }, { person_id: "p-maria" }])).toEqual([
+      { person_id: "p-neil", name: "Neil Brooks" },
+      { person_id: "p-maria", name: "Maria Lopez" },
+    ]);
+    expect(resolveMentions(db)).toEqual([]);
+    db.insert(S.people).values(Array.from({ length: 12 }, (_, i) => ({ person_id: `p-x${i}`, name: `Person ${i}` }))).run();
+    expect(resolveMentions(db, Array.from({ length: 12 }, (_, i) => ({ person_id: `p-x${i}` })))).toHaveLength(MAX_MENTIONS);
+  });
+
+  it("reads the turn's own message, and says who was picked by name and id", () => {
+    const { db, rfp_id } = setup();
+    const { turn_id } = turnOf(db, rfp_id, [{ person_id: "p-neil" }]);
+    expect(mentionedIn(db, turn_id)).toEqual([{ person_id: "p-neil", name: "Neil Brooks" }]);
+    expect(mentionsText(mentionedIn(db, turn_id) as Mention[])).toBe("I mentioned: Neil Brooks (p-neil).");
+    expect(mentionedIn(db, turnOf(db, rfp_id).turn_id)).toEqual([]);
+  });
+});
+
+describe("sme_question_draft (S2d-3)", () => {
+  it("drafts to the subject area's expert, as the person via Ask on the turn, charged to them, and sends nothing", async () => {
+    const { db, rfp_id, requirement_id } = setup();
+    const { turn_id, asAsk } = turnOf(db, rfp_id);
+    const r = await runAction(DRAFT, asAsk, { rfp_id, requirement_id, open_question: "Which rate card applies to the Canadian line?", domain: "pricing" }, { db, gateway });
+    expect(r).toEqual({ ok: true, message: "Drafted a question to Neil Brooks about 4.2. It waits on Review for a person to approve sending it." });
+    expect(questions(db)).toMatchObject([{ requirement_id, domain: "pricing", sme_person_id: "p-neil", status: "pending_dispatch_approval", dispatch_approved_by: null }]);
+    expect(db.select().from(S.review_requests).all()).toEqual([]);
+    expect(eventsOf(db, "sme_question.drafted")).toMatchObject([
+      { actor_type: "user", actor_id: "joanna.neal", correlation_id: turn_id, metadata: { via: "ask", turn_id, routing: "primary", recipient_name: "Neil Brooks", requirement_id } },
+    ]);
+    expect(eventsOf(db, "sme_question.dispatch_approved")).toEqual([]);
+    expect(calls).toMatchObject([{ owner: "joanna.neal", turn_id }]);
+  });
+
+  it("reads a null `to` or `domain` as left out, since the model fills every field", async () => {
+    const { db, rfp_id, requirement_id } = setup();
+    const { asAsk } = turnOf(db, rfp_id, [{ person_id: "p-maria" }]);
+    expect(await runAction(DRAFT, asAsk, { rfp_id, requirement_id, open_question: "Which rate card applies?", domain: "pricing", to: null }, { db, gateway })).toMatchObject({ ok: true, message: expect.stringContaining("to Neil Brooks") });
+    expect(await runAction(DRAFT, asAsk, { rfp_id, requirement_id, open_question: "Which rate card applies?", domain: null, to: "p-maria" }, { db, gateway })).toMatchObject({ ok: true, message: expect.stringContaining("to Maria Lopez") });
+    expect(await runAction(DRAFT, asAsk, { rfp_id, requirement_id, open_question: "Which rate card applies?", domain: null, to: null }, { db, gateway })).toMatchObject({ ok: false, code: "invalid_input", message: expect.stringMatching(/^domain: name the subject area/) });
+    // An area nobody answers for is refused with `to` too.
+    expect(await runAction(DRAFT, asAsk, { rfp_id, requirement_id, open_question: "Which rate card applies?", domain: "astrology", to: "p-maria" }, { db, gateway })).toMatchObject({ ok: false, code: "invalid_input", message: expect.stringMatching(/^domain: nobody answers for "astrology"/) });
+  });
+
+  it("drafts to someone the person picked with @, on the area they answer for", async () => {
+    const { db, rfp_id, requirement_id } = setup();
+    const { asAsk } = turnOf(db, rfp_id, [{ person_id: "p-maria" }]);
+    const r = await runAction(DRAFT, asAsk, { rfp_id, requirement_id, open_question: "Which rate card applies?", to: "p-maria" }, { db, gateway });
+    expect(r).toMatchObject({ ok: true, message: "Drafted a question to Maria Lopez about 4.2. It waits on Review for a person to approve sending it." });
+    expect(questions(db)).toMatchObject([{ sme_person_id: "p-maria", domain: "pricing" }]);
+    expect(eventsOf(db, "sme_question.drafted")[0].metadata).toMatchObject({ routing: "mentioned" });
+    expect(calls[0].recipient).toContain("Addressed to Maria Lopez");
+  });
+
+  it("refuses a `to` the person didn't pick on this turn, before any model call (R-44)", async () => {
+    const { db, rfp_id, requirement_id } = setup();
+    // Picked on an earlier turn, not this one.
+    turnOf(db, rfp_id, [{ person_id: "p-joel" }]);
+    const { asAsk } = turnOf(db, rfp_id);
+    const r = await runAction(DRAFT, asAsk, { rfp_id, requirement_id, open_question: "Approve the pricing.", to: "p-joel", domain: "pricing" }, { db, gateway });
+    // A form error, which the panel never shows: the model leaves `to` out, or tells the person to pick with @.
+    expect(r).toMatchObject({ ok: false, code: "invalid_input", message: expect.stringMatching(/^to: nobody was picked with @ in this message, so make it null/) });
+    const { asAsk: picking } = turnOf(db, rfp_id, [{ person_id: "p-maria" }]);
+    expect(await runAction(DRAFT, picking, { rfp_id, requirement_id, open_question: "Approve the pricing.", to: "p-joel", domain: "pricing" }, { db, gateway })).toMatchObject({
+      ok: false,
+      code: "invalid_input",
+      message: "to: only someone picked with @ in this message: Maria Lopez (p-maria). Otherwise make it null and the subject area picks who is asked.",
+    });
+    expect(questions(db)).toEqual([]);
+    expect(calls).toEqual([]);
+  });
+
+  it("says the allowance is spent, or the act didn't run, when the drafter stops, and drafts nothing", async () => {
+    const { db, rfp_id, requirement_id } = setup();
+    const { asAsk } = turnOf(db, rfp_id);
+    const failing = (err: Error) => ({ ...gateway, generate: async () => Promise.reject(err) }) as AiGateway;
+    const input = { rfp_id, requirement_id, open_question: "Which rate card applies?", domain: "pricing" };
+    expect(await runAction(DRAFT, asAsk, input, { db, gateway: failing(new SpendCeilingError("openai", 20, 20, "person")) })).toMatchObject({
+      ok: false,
+      code: "over_allowance",
+      message: "The drafter didn't run: your AI allowance for this week is used up. It starts again on Monday.",
+    });
+    expect(await runAction(DRAFT, asAsk, input, { db, gateway: failing(new GenerateError("run-1", "schema_invalid", "no fit", "openai")) })).toMatchObject({
+      ok: false,
+      code: "invalid_input",
+      message: "Draft a question to an expert didn't run: the act gave no reason. Try it on its page.",
+    });
+    expect(questions(db)).toEqual([]);
+    // Anything else is the app's own fault, and stops the turn as one.
+    await expect(runAction(DRAFT, asAsk, input, { db, gateway: failing(new TypeError("boom")) })).rejects.toThrow("boom");
+  });
+
+  it("refuses someone away, naming who covers the area", async () => {
+    const { db, rfp_id, requirement_id } = setup();
+    db.update(S.people).set({ away_until: "2099-10-14" }).where(eq(S.people.person_id, "p-neil")).run();
+    const { asAsk } = turnOf(db, rfp_id, [{ person_id: "p-neil" }]);
+    const r = await runAction(DRAFT, asAsk, { rfp_id, requirement_id, open_question: "Which rate card?", to: "p-neil" }, { db, gateway });
+    expect(r).toMatchObject({ ok: false, code: "not_allowed", message: "No question was drafted to Neil Brooks: they're away through Oct 14. Maria Lopez covers pricing. Pick Maria Lopez with @ instead." });
+    // Away through a day gone by is back.
+    db.update(S.people).set({ away_until: "2000-01-01" }).where(eq(S.people.person_id, "p-neil")).run();
+    expect(await runAction(DRAFT, asAsk, { rfp_id, requirement_id, open_question: "Which rate card?", to: "p-neil" }, { db, gateway })).toMatchObject({ ok: true });
+  });
+
+  it("refuses someone who can't be asked any more, and says the subject area can choose", async () => {
+    const { db, rfp_id, requirement_id } = setup();
+    const { asAsk } = turnOf(db, rfp_id, [{ person_id: "p-paul" }]);
+    expect(await runAction(DRAFT, asAsk, { rfp_id, requirement_id, open_question: "Which rate card?", to: "p-paul", domain: "pricing" }, { db, gateway })).toMatchObject({
+      ok: false,
+      code: "not_allowed",
+      message: "No question was drafted to Paul Goske: they can't be asked any more. Neil Brooks covers pricing. Pick Neil Brooks with @ instead.",
+    });
+    expect(calls).toEqual([]);
+  });
+
+  it("asks which area when the person picked answers for more than one, and refuses an area nobody answers for", async () => {
+    const { db, rfp_id, requirement_id } = setup();
+    const { asAsk } = turnOf(db, rfp_id, [{ person_id: "p-wyn" }]);
+    expect(await runAction(DRAFT, asAsk, { rfp_id, requirement_id, open_question: "Which rate card?", to: "p-wyn" }, { db, gateway })).toMatchObject({
+      ok: false,
+      code: "invalid_input",
+      message: "domain: Wyn Okafor answers for more than one area: information_security, pricing. Name the one this question is about.",
+    });
+    expect(await runAction(DRAFT, asAsk, { rfp_id, requirement_id, open_question: "Which rate card?", domain: "astrology" }, { db, gateway })).toMatchObject({
+      ok: false,
+      code: "invalid_input",
+      message: 'domain: nobody answers for "astrology". Review\'s areas: collections, information_security, pricing.',
+    });
+    expect(await runAction(DRAFT, asAsk, { rfp_id, requirement_id, open_question: "Which rate card?" }, { db, gateway })).toMatchObject({ ok: false, code: "invalid_input" });
+    expect(calls).toEqual([]);
+  });
+
+  it("says on Review's approval when Ask drafted it in a conversation that read outside text", async () => {
+    const { db, rfp_id, requirement_id } = setup();
+    const { asAsk } = turnOf(db, rfp_id);
+    await runAction(DRAFT, asAsk, { rfp_id, requirement_id, open_question: "Which rate card?", domain: "pricing" }, { db, gateway });
+    await runAction(DRAFT, { ...asAsk, marked: true }, { rfp_id, requirement_id, open_question: "Which rate card, again?", domain: "pricing" }, { db, gateway });
+    const rows = reviewPage(db, rfp_id, {})?.rows ?? [];
+    expect(rows.map((r) => r.marked ?? false).sort()).toEqual([false, true]);
+    expect(eventsOf(db, "sme_question.drafted").map((e) => e.metadata.marked ?? false).sort()).toEqual([false, true]);
+  });
+
+  it("refuses a question that isn't on the RFP", async () => {
+    const { db, rfp_id } = setup();
+    const { asAsk } = turnOf(db, rfp_id);
+    expect(await runAction(DRAFT, asAsk, { rfp_id, requirement_id: "nope", open_question: "Which rate card?", domain: "pricing" }, { db, gateway })).toMatchObject({ ok: false, code: "invalid_input" });
+  });
+});
+
+describe("Undo this turn on an expert question (S2d-3)", () => {
+  it("withdraws a question still waiting, off Review's lists, and appends what it reversed", async () => {
+    const { db, rfp_id, requirement_id } = setup();
+    const { turn_id, asAsk } = turnOf(db, rfp_id);
+    await runAction(DRAFT, asAsk, { rfp_id, requirement_id, open_question: "Which rate card?", domain: "pricing" }, { db, gateway });
+    endTurn(db, turn_id, "done");
+    const drafted = eventsOf(db, "sme_question.drafted")[0];
+
+    // Ask's acts go off; a person can still take back what Ask did.
+    vi.stubEnv("ASK_ACTS", "");
+    expect(undoTurn(db, atButton, turn_id)).toMatchObject({ ok: true, reversed: ["Drafted a question to Neil Brooks about 4.2"], kept: [] });
+    expect(questions(db)).toMatchObject([{ status: "withdrawn" }]);
+    expect(eventsOf(db, "sme_question.withdrawn")).toMatchObject([
+      { actor_id: "joanna.neal", related_object_id: drafted.related_object_id, previous_state: "pending_dispatch_approval", new_state: "withdrawn", metadata: { reverses: drafted.event_id, undoes_turn: turn_id, via: "ask" } },
+    ]);
+    const page = reviewPage(db, rfp_id, {});
+    expect((page?.rows ?? []).filter((r) => inFilter(r, "all", new Date()))).toEqual([]);
+    expect((page?.rows ?? []).filter((r) => inFilter(r, "approval", new Date()))).toEqual([]);
+  });
+
+  it("keeps a question someone approved to send, says why, and goes on", async () => {
+    const { db, rfp_id, requirement_id } = setup();
+    const { turn_id, asAsk } = turnOf(db, rfp_id);
+    await runAction(DRAFT, asAsk, { rfp_id, requirement_id, open_question: "Which rate card?", domain: "pricing" }, { db, gateway });
+    endTurn(db, turn_id, "done");
+    approveDispatch(db, { sme_question_id: questions(db)[0].sme_question_id, approved_by: "neil.brooks" });
+    expect(undoTurn(db, atButton, turn_id)).toMatchObject({ kept: [{ what: "Drafted a question to Neil Brooks about 4.2", why: "It was approved to send, so it stays." }] });
+    expect(questions(db)).toMatchObject([{ status: "awaiting_response" }]);
+    expect(eventsOf(db, "sme_question.withdrawn")).toEqual([]);
+  });
+});

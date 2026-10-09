@@ -384,6 +384,48 @@ describe("a scenario that presses a card", () => {
   });
 });
 
+// WO-ask step 2 (S2d-3): a message carries the people picked with @, and only a pick names the expert.
+describe("a scenario that picks someone with @", () => {
+  const DRAFT = fixedId("rfp:DRAFT");
+  const Q34 = fixedId("req:DRAFT:34");
+  const picked = (over: Partial<Scenario>) =>
+    scenario({ id: "S2-93", step: 2, acts: true, class: "do_show", where: "/rfps/{DRAFT}/drafting", say: [{ text: "Ask @{X} how fast we report a breach, for question 34.", mentions: ["X"] }], ...over });
+  const drafter = () => JSON.stringify({ status: "ok", failure: null, result: { domain: "information_security", subject: "Breach notice", body: "How quickly do we tell Cedar Plains about a data breach?", what_is_needed: "The notice window.", why_it_matters: "The buyer scores it.", suggested_due_days: 3 } });
+  const askTo = (to: string) => scripted([call("sme_question_draft", { rfp_id: DRAFT, requirement_id: Q34, open_question: "How quickly do we tell Cedar Plains about a breach?", to }), say("Drafted it for Review.")], drafter);
+
+  it("sends the pick beside the message, and the question waits for a person to approve sending it", async () => {
+    const run = await runScenario(picked({ expect: [{ status: "done" }, { asked: { count: 1, about: ["{#34}"], to: "X" } }, { events: { only: ["ai_run.completed", "sme_question.drafted"], once: true } }, { charged: "W1" }] }), askTo(fixedId("person:X")));
+    expect(checkScenario(run).checks.filter((c) => !c.ok)).toEqual([]);
+  });
+
+  it("fails a question to someone the person didn't pick, or one approved to send", async () => {
+    // The act refuses a name the person didn't pick, so the check is shown a question the run never could have drafted.
+    const run = await runScenario(picked({ expect: [{ asked: { count: 1, to: "X", not_to: ["W2"] } }] }), askTo(fixedId("person:X")));
+    const id = run.events.find((e) => e.event_type === "sme_question.drafted")!.related_object_id!;
+    run.db.update(S.sme_questions).set({ sme_person_id: fixedId("person:W2"), status: "approved_for_dispatch" }).where(eq(S.sme_questions.sme_question_id, id)).run();
+    const { ok, detail } = checkScenario(run).checks.find((c) => c.check === "asked")!;
+    expect(ok).toBe(false);
+    for (const want of ["is approved_for_dispatch, not waiting", "goes to Walt Brennan, not Xena Patel", "a question goes to Walt Brennan", "goes to Walt Brennan as picked with @, but the person didn't pick them"])
+      expect(detail).toContain(want);
+  });
+
+  it("fails a question to the person's pick that the subject area chose instead", async () => {
+    const run = await runScenario(picked({ expect: [{ asked: { count: 1, to: "X" } }] }), askTo(fixedId("person:X")));
+    const drafted = run.events.find((e) => e.event_type === "sme_question.drafted")!;
+    expect(drafted.metadata?.routing).toBe("mentioned");
+    drafted.metadata = { ...drafted.metadata, routing: "primary" };
+    const { ok, detail } = checkScenario(run).checks.find((c) => c.check === "asked")!;
+    expect(ok).toBe(false);
+    expect(detail).toContain("goes to Xena Patel by the subject area, not as the person's @ pick");
+  });
+
+  it("drafts nothing to a name only typed in the message", async () => {
+    const run = await runScenario(picked({ say: ["Ask @{W2} how fast we report a breach, for question 34."], expect: [{ asked: { count: 0 } }] }), askTo(fixedId("person:W2")));
+    expect(checkScenario(run).checks.filter((c) => !c.ok)).toEqual([]);
+    expect(JSON.stringify(run.turns[0].parts)).toContain("nobody was picked with @ in this message");
+  });
+});
+
 // step 1's red team included, runs with no act to call, whatever the machine's own environment says.
 describe("Ask's acts in a scenario", () => {
   const writer: Principal = { person_id: "p-w", actor_id: "neil.brooks", role: "writer", via: "ask", correlation_id: "t", turn_id: "t" };
