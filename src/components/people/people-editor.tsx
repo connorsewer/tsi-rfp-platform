@@ -21,6 +21,7 @@ import { SubmitButton } from "@/components/tsi/submit-button";
 import { AddDocument } from "@/components/library/add-document";
 import { TextLink } from "@/components/tsi/text-link";
 import { ErasePerson, type EraseAct } from "@/components/people/erase-person";
+import { Tip } from "@/components/tsi/tip";
 
 /**
  * Settings › People, editable in place: who owns and backs up each subject area, the areas
@@ -132,10 +133,10 @@ export function CoverCell({
         }
       >
         {current ? (
-          <span title={current.title ?? undefined}>
+          <Tip plain text={current.title ?? undefined}><span>
             {current.name}
             {away && <span className="text-muted-foreground"> · away</span>}
-          </span>
+          </span></Tip>
         ) : (
           <span className="text-tertiary">{role === "primary" ? "Nobody" : "Add backup"}</span>
         )}

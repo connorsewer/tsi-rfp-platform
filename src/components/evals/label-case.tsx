@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { useKeys } from "@/components/shell/keymap";
 import { Button } from "@/components/ui/button";
 import { KbdHint } from "@/components/tsi/kbd-hint";
+import { Tip } from "@/components/tsi/tip";
 
 type Result = { ok: boolean; message: string };
 
@@ -101,10 +102,10 @@ export function LabelCase({
         <legend className="mb-1.5 text-table text-pretty">{item.question}</legend>
         <div className="flex flex-wrap gap-2">
           {CHOICES.map((c) => (
-            <Button key={c.value} type="button" variant={c.value === "skip" ? "ghost" : "secondary"} title={"help" in c ? c.help : undefined} pending={pending && chosen === c.value} onClick={() => pick(c.value)}>
+            <Tip key={c.value} text={"help" in c ? c.help : undefined}><Button type="button" variant={c.value === "skip" ? "ghost" : "secondary"} pending={pending && chosen === c.value} onClick={() => pick(c.value)}>
               {c.label}
               <KbdHint>{c.key.toUpperCase()}</KbdHint>
-            </Button>
+            </Button></Tip>
           ))}
         </div>
       </fieldset>

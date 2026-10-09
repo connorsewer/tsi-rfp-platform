@@ -1,6 +1,7 @@
 import { label } from "@/components/rfp/labels";
 import { StatePill } from "@/components/tsi/state-pill";
 import { stageLabel, stageOfState } from "./stages";
+import { Tip } from "@/components/tsi/tip";
 
 /** Design audit B8: how a closed RFP ended, in one word ("Lost", not "Lost closed"). */
 const ENDED: Record<string, string> = {
@@ -21,10 +22,10 @@ export function LifecyclePill({ state, className }: { state: string | null | und
   const closed = state.endsWith("_closed");
   const text = closed ? endedWord(state) : stageLabel(stageOfState(state));
   return (
-    <span title={closed ? undefined : label(state)} className="inline-flex">
+    <Tip plain text={closed ? undefined : label(state)}><span className="inline-flex">
       <StatePill state={state} className={className}>
         {text}
       </StatePill>
-    </span>
+    </span></Tip>
   );
 }

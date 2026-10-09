@@ -37,10 +37,10 @@ export const SECTION_ACTIONS = {
     class: "do",
     who: "writer",
     undo: "reversed",
-    input: z.object({ rfp_id, section_id, reason: z.string().optional().describe("What to change, for the writer, when the section isn't the person's own.") }),
+    input: z.object({ rfp_id, section_id, reason: z.string().nullish().describe("What to change, for the writer, when the section isn't the person's own; null when it is.") }),
     rfp: onRfp,
     refresh: rfpAndToday,
-    preview: (i, { db }) => reopenPreview(db, i),
-    run: (i, { db, principal }) => reopenSection(db, { ...i, actor_id: principal.actor_id, via: principal.via === "ask" ? "ask" : undefined }),
+    preview: (i, { db }) => reopenPreview(db, { ...i, reason: i.reason ?? undefined }),
+    run: (i, { db, principal }) => reopenSection(db, { ...i, reason: i.reason ?? undefined, actor_id: principal.actor_id, via: principal.via === "ask" ? "ask" : undefined }),
   }),
 };

@@ -1,0 +1,79 @@
+{
+ "key": "d57a88db68d499c823e84f1ec1cf2b6e",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_Z9f8R2emO28js5Ygzcba2lEC",
+   "toolName": "plan_add_task"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_Z9f8R2emO28js5Ygzcba2lEC",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"title\":\"Prepare Cedar Plains data-breach notification approach and timing for question 34\",\"due\":\"2026-10-12\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_Z9f8R2emO28js5Ygzcba2lEC"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_Z9f8R2emO28js5Ygzcba2lEC",
+   "toolName": "plan_add_task",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"title\":\"Prepare Cedar Plains data-breach notification approach and timing for question 34\",\"due\":\"2026-10-12\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_06916f0769daa07f006ac96bd2ba2487d29b728e3e779c9c50"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8472,
+     "noCache": 3,
+     "cacheRead": 6926,
+     "cacheWrite": 1543
+    },
+    "outputTokens": {
+     "total": 72,
+     "text": 72,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8472,
+     "input_tokens_details": {
+      "cache_write_tokens": 1543,
+      "cached_tokens": 6926
+     },
+     "output_tokens": 72,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8544
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06916f0769daa07f006ac96bd1f3d487d2909632f1df1a3df9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

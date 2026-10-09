@@ -1,0 +1,79 @@
+{
+ "key": "896d3d5258fc22efcbca61f017b56399",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00d9139542528dfe006ac96b144b2887d289ec20059cc62fc2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00d9139542528dfe006ac96b144b2887d289ec20059cc62fc2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00d9139542528dfe006ac96b144b2887d289ec20059cc62fc2",
+   "delta": "I proposed a rewrite that removes the 99.99% guarantee, reflects Xena Patel’s report of no unplanned outages in the past twelve months, and avoids inventing a contractual uptime measure. It includes the ISO 27001 claim only if the answer’s sources support it. The proposed words are waiting for you to review; the answer has not changed. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00d9139542528dfe006ac96b144b2887d289ec20059cc62fc2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00d9139542528dfe006ac96b144b2887d289ec20059cc62fc2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9173,
+     "noCache": 3,
+     "cacheRead": 8756,
+     "cacheWrite": 414
+    },
+    "outputTokens": {
+     "total": 111,
+     "text": 111,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9173,
+     "input_tokens_details": {
+      "cache_write_tokens": 414,
+      "cached_tokens": 8756
+     },
+     "output_tokens": 111,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9284
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00d9139542528dfe006ac96b1394e887d28c4ecc8aca8dde98",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

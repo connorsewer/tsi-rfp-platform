@@ -206,6 +206,7 @@ export const policy = {
     ai_output_days: pending(365, "Connor Laughlin", "The text a model returned, this many days after the call. Who ran it, when, the model, the cost and the prompt's hash stay."),
     export_files_days: pending(180, "Connor Laughlin", "Exported Word and spreadsheet files, this many days after they were made. Exporting again makes a fresh one."),
     closed_rfp_text_days: pending(365, "Connor Laughlin", "The text read out of a closed RFP's files, this many days after it closed. The files themselves stay."),
+    intake_files_days: pending(180, "Connor Laughlin", "Files staged with an Intake notice that was closed, or whose RFP was deleted, this many days after the notice last changed. The notice and its history stay; no RFP's files are touched."),
   },
   ask: {
     /** D-181. A running Ask turn pauses when it has cost this much and asks whether to go on. */

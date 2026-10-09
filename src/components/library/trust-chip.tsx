@@ -1,5 +1,6 @@
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
+import { Tip } from "@/components/tsi/tip";
 
 /**
  * An entry's trust state, drawn one way wherever it shows: table, narrow row, preview, entry page,
@@ -9,6 +10,6 @@ import { encode } from "@/components/tsi/governance-map";
  */
 export function TrustChip({ status, by, title }: { status: string; by?: string | null; title?: string }) {
   const e = encode("trust", status);
-  if (status === "imported_unreviewed") return <span className="text-meta whitespace-nowrap text-tertiary" title={title}>{e.label}</span>;
+  if (status === "imported_unreviewed") return <Tip plain text={title}><span className="text-meta whitespace-nowrap text-tertiary">{e.label}</span></Tip>;
   return <GovernanceChip family={e.family} label={e.label} icon={e.icon} by={by} title={title} />;
 }

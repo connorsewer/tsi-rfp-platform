@@ -20,6 +20,7 @@ import { formatDeadlineTime, isPast, tsiDeadlineTime } from "./dates";
 import { label } from "./labels";
 import { firstName } from "@/lib/text/first-name";
 import { monthDayYear } from "@/lib/format/date";
+import { Tip } from "@/components/tsi/tip";
 
 function Fact({ term, children, className }: { term: string; children: React.ReactNode; className?: string }) {
   return (
@@ -122,9 +123,9 @@ export function RfpHeader({
         {/* Audit 6 P1: folded, the name row keeps the days left. */}
         {due && <span className="hidden shrink-0 text-table text-muted-foreground tabular-nums @xl:group-data-condensed/head:inline">{due}</span>}
         {rfp.support_tier ? (
-          <span className="shrink-0" title={tier?.override_flag ? `Assigned by ${actorName(tier.assigned_by, names)}; suggested ${label(tier.recommended_tier).toLowerCase()}` : undefined}>
+          <Tip plain text={tier?.override_flag ? `Assigned by ${actorName(tier.assigned_by, names)}; suggested ${label(tier.recommended_tier).toLowerCase()}` : undefined}><span className="shrink-0">
             <Tag>{label(rfp.support_tier)}</Tag>
-          </span>
+          </span></Tip>
         ) : (
           <span className="text-meta text-muted-foreground">Tier not assigned</span>
         )}

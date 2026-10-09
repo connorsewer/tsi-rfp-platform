@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableEmpty, TableFullRow, TableGroupRow, TableHead, TableHeader, TableRow, TableRowHead } from "@/components/ui/table";
 import { GROUP_LABEL, type PolicyViewRow } from "@/lib/policy/policy-view";
 import { cn } from "@/lib/utils";
+import { Tip } from "@/components/tsi/tip";
 
 
 /**
@@ -155,11 +156,10 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
                           className="scroll-mt-10"
                         >
                           <TableRowHead top>
-                            <button
+                            <Tip text={r.path}><button
                               type="button"
                               aria-expanded={on}
                               aria-controls={`${r.path}-note`}
-                              title={r.path}
                               onClick={() => {
                                 setCursor(r.path);
                                 toggle(r.path);
@@ -168,7 +168,7 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
                             >
                               <ChevronRight aria-hidden className={cn("size-3.5 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none", on && "rotate-90")} />
                               {r.setting}
-                            </button>
+                            </button></Tip>
                           </TableRowHead>
                           <TableCell top className="tabular-nums">
                             {r.value}
@@ -202,9 +202,9 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
                                 )}
                                 <p className="text-meta text-muted-foreground">
                                   Approver: {r.approvers.join(" and ")}. <span className="@4xl:hidden">Used on {r.used_on.join(", ")}. </span>
-                                  <span className="font-mono text-tertiary" title="Where the value is kept">
+                                  <Tip plain text={"Where the value is kept"}><span className="font-mono text-tertiary">
                                     {r.path}
-                                  </span>
+                                  </span></Tip>
                                 </p>
                                 {edit && r.approved && <PolicyDecision row={r} acts={edit} />}
                               </div>

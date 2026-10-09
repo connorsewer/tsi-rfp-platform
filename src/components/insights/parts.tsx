@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Figure } from "@/components/tsi/figure";
 import type { Format } from "@number-flow/react";
 import { cn } from "@/lib/utils";
+import { Tip } from "@/components/tsi/tip";
 
 /**
  * The pieces every Insights view is built from: one strip of headline figures, titled
@@ -147,7 +148,7 @@ export function BarRow({
   const cls = "grid grid-cols-[minmax(0,var(--bar-label))_minmax(0,1fr)_auto] items-center gap-3 rounded-xs px-2 py-1.5";
   const style = { "--bar-label": labelWidth } as React.CSSProperties;
   return (
-    <li title={title}>
+    <Tip plain text={title}><li>
       {href ? (
         <Link href={href} aria-label={ariaLabel} style={style} className={cn(cls, "outline-none hover:bg-surface-hover focus-visible:focus-ring")}>
           {row}
@@ -157,7 +158,7 @@ export function BarRow({
           {row}
         </div>
       )}
-    </li>
+    </li></Tip>
   );
 }
 

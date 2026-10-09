@@ -8,6 +8,7 @@ import { Bold, Italic, List, ListOrdered, Redo2, Undo2 } from "lucide-react";
 import { useLayoutEffect, useRef } from "react";
 import { docToMd, mdToDoc, type AtomSplit, type PMNode } from "@/lib/text/rich";
 import { cn } from "@/lib/utils";
+import { Tip } from "@/components/tsi/tip";
 
 /**
  * D-060. A citation marker in the Write editor: one pill that moves and deletes as a whole,
@@ -58,10 +59,9 @@ const isMac = () => typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(n
 
 function Tool({ editor, label, keys, active, onRun, children }: { editor: Editor; label: string; keys: string; active?: boolean; onRun: () => void; children: React.ReactNode }) {
   return (
-    <button
+    <Tip text={`${label} (${keys})`}><button
       type="button"
       aria-label={`${label} (${keys})`}
-      title={`${label} (${keys})`}
       aria-pressed={active === undefined ? undefined : active}
       disabled={!editor.isEditable}
       // Keep the selection in the text while clicking.
@@ -73,7 +73,7 @@ function Tool({ editor, label, keys, active, onRun, children }: { editor: Editor
       )}
     >
       {children}
-    </button>
+    </button></Tip>
   );
 }
 

@@ -10,6 +10,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { count } from "@/lib/format/count";
+import { Tip } from "@/components/tsi/tip";
 
 type Act = { ok: boolean; message: string };
 
@@ -87,9 +88,9 @@ export function DraftingNotes({
           </span>
         ) : (
           view.consistency.editable > 1 && (
-            <button type="button" className={LINK} disabled={checking} title="Reads every drafted answer together and proposes the edits that make them agree" onClick={() => run(() => checkConsistency(rfpId))(startCheck)}>
+            <Tip text={"Reads every drafted answer together and proposes the edits that make them agree"}><button type="button" className={LINK} disabled={checking} onClick={() => run(() => checkConsistency(rfpId))(startCheck)}>
               Make answers agree
-            </button>
+            </button></Tip>
           )
         )}
         {view.waiting > 0 && (

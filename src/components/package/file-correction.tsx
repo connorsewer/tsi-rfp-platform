@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { VERSION_STATUS } from "@/lib/domain/enums";
 import { DOCUMENT_TYPES } from "@/lib/ingest/document-types";
 import { FormError } from "@/components/tsi/form-error";
+import { Tip } from "@/components/tsi/tip";
 
 export interface FileValues {
   package_item_id: string;
@@ -65,13 +66,12 @@ export function FileCorrection({
 
   return (
     <>
-      <Button
+      <Tip text={"Correct type, version, Required or Requirements"}><Button
         type="button"
         size="icon-xs"
         variant="ghost"
         className="text-muted-foreground"
         aria-label={`Correct type, version, Required or Requirements for ${file.name}`}
-        title="Correct type, version, Required or Requirements"
         onClick={() => {
           setType(file.document_type);
           setVersion(file.version_status);
@@ -82,7 +82,7 @@ export function FileCorrection({
         }}
       >
         <Pencil aria-hidden />
-      </Button>
+      </Button></Tip>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">
           <form

@@ -210,11 +210,12 @@ describe("deleting an RFP (D-145)", () => {
     const { rfp } = addRfp(db, "Test junk", {
       intake_event_id: notice.intake_event_id,
     });
-    db.update(S.intake_events).set({ converted_rfp_id: rfp.rfp_id }).run();
+    db.update(S.intake_events).set({ converted_rfp_id: rfp.rfp_id, updated_at: "2026-01-01T00:00:00.000Z" }).run();
     expect(deleteRfp(db, { rfp_id: rfp.rfp_id, confirm: "delete", actor_id: NIKKI }, null).ok).toBe(true);
-    expect(db.select().from(S.intake_events).get()).toMatchObject({
-      converted_rfp_id: null,
-    });
+    const after = db.select().from(S.intake_events).get();
+    expect(after).toMatchObject({ converted_rfp_id: null });
+    // G-11c: the notice's files wait out their keep-time from the deletion, not the conversion.
+    expect(Date.now() - Date.parse(after!.updated_at)).toBeLessThan(60_000);
   });
 });
 

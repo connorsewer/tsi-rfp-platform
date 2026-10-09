@@ -26,6 +26,9 @@ export const monthDayYear = (iso: string, zone: string = shownZone()): string =>
 export const monthDayTime = (iso: string, zone: string = shownZone()): string =>
   new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: zone });
 
+/** "Sep 24, 2026, 2:05:09 PM CDT": the whole moment, for the tooltip behind a short one. */
+export const fullMoment = (iso: string, zone: string = shownZone()): string => new Date(iso).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "long", timeZone: zone });
+
 /** "2:05 PM". */
 export const timeOfDay = (iso: string, zone: string = shownZone()): string => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: zone });
 

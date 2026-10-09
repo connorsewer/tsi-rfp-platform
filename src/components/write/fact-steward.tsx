@@ -16,6 +16,7 @@ import { monthDayYear } from "@/lib/format/date";
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
 import { useZone } from "@/components/shell/zone";
+import { Tip } from "@/components/tsi/tip";
 
 type Result = { ok: boolean; message: string; admin?: true };
 
@@ -76,9 +77,9 @@ export function FactSteward({ data }: { data: FactEvidence }) {
       ) : (
         editing === null && (
           <div className="flex flex-wrap items-center gap-2">
-            <Button size="sm" variant={overdue ? "default" : "outline"} disabled={pending} onClick={() => run(() => confirmFactAct(fact.fact_id))} title="Say the value above is still true today">
+            <Tip text={"Say the value above is still true today"}><Button size="sm" variant={overdue ? "default" : "outline"} disabled={pending} onClick={() => run(() => confirmFactAct(fact.fact_id))}>
               Confirm still true
-            </Button>
+            </Button></Tip>
             {data.value_editable && (
               <Button size="sm" variant="ghost" disabled={pending} onClick={() => setEditing("value")}>
                 Change value

@@ -66,7 +66,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
   const db = getDb();
   const page = intakeDetailPage(db, intake_event_id);
   if (!page) notFound();
-  const { row, detail, failure, duplicates, convertedName, roster, events, citations, classified, reading, item, routedTo, route, nextId, decided, documents, fileCount, portalName, noticeUrl } = page;
+  const { row, detail, failure, duplicates, convertedName, roster, events, citations, classified, reading, item, routedTo, route, nextId, decided, documents, fileCount, portalName, noticeUrl, filesCleared } = page;
   const who = (id: string | null) => actorName(id, roster);
   const list = intakeList(db);
   const rfps = openRfps(db);
@@ -155,6 +155,13 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
                   <ul className="flex flex-col gap-2 text-table">
                     {detail.files.map((f) => {
                       const href = `/intake/${intake_event_id}/file/${f.checksum}`;
+                      if (filesCleared)
+                        return (
+                          <li key={f.checksum}>
+                            <span className="break-all">{f.original_filename}</span>
+                            <span className="block text-meta text-muted-foreground tabular-nums">{(f.size_bytes / 1024).toFixed(1)} KB · Cleared by retention</span>
+                          </li>
+                        );
                       return (
                         <li key={f.checksum}>
                           <a href={href} target="_blank" rel="noreferrer" className="rounded-xs break-all text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">

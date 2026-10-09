@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { LibraryHealth } from "@/lib/library/load";
 import { fmt } from "./labels";
+import { Tip } from "@/components/tsi/tip";
 
 // LI-10: a 24 px hit area around a one-line link (WCAG 2.5.8) without changing how it looks.
 const LINK = "relative after:absolute after:-inset-x-1 after:-inset-y-1.5 after:content-[''] rounded-xs text-foreground underline-offset-2 hover:underline focus-visible:focus-ring";
@@ -35,9 +36,9 @@ export function HealthStrip({ health: h, tail }: { health: LibraryHealth; tail?:
     ) : null,
     never > 0 ? <span key="never">{fmt(never)} never reviewed</span> : null,
     h.factsToCheck ? (
-      <Link key="facts" href="/content/facts" className={LINK} title="Registry facts due for their owner's check or with no owner">
+      <Tip key="facts" text={"Registry facts due for their owner's check or with no owner"}><Link href="/content/facts" className={LINK}>
         {fmt(h.factsToCheck)} {h.factsToCheck === 1 ? "fact" : "facts"} to check
-      </Link>
+      </Link></Tip>
     ) : null,
     staleComputable && h.stale > 0 ? (
       <Link key="stale" href="/content?trust=stale" className={LINK}>

@@ -26,6 +26,7 @@ import { ColumnsMenu, SortMenu } from "./table-menus";
 import { useKeys } from "@/components/shell/keymap";
 import { useCanWrite } from "@/components/shell/who-can";
 import { typingIn } from "./keys";
+import { Tip } from "@/components/tsi/tip";
 
 /** The server builds this many snippets per ask (SNIPPET_BATCH in lib/library/search.ts). */
 const SNIPPET_BATCH = 200;
@@ -364,11 +365,11 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
               {newEntry}
               {/* LI-04: with the preview open the header narrows; the labels fold to icons rather than the buttons dropping a row. */}
               <DropdownMenu>
-                <DropdownMenuTrigger title="Export" className={buttonVariants({ variant: "ghost", className: "@max-xl:hidden" })}>
+                <Tip text={"Export"}><DropdownMenuTrigger className={buttonVariants({ variant: "ghost", className: "@max-xl:hidden" })}>
                   <FileOutput aria-hidden className="size-3.5" />
                   <span className="@max-3xl:sr-only">Export</span>
                   <ChevronDown aria-hidden className="text-muted-foreground" />
-                </DropdownMenuTrigger>
+                </DropdownMenuTrigger></Tip>
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem render={<a href={exportHref} download />}>CSV, this view</DropdownMenuItem>
                   {/* D-153: the whole usable Library as Markdown files, for other tools to read. */}

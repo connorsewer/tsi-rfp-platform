@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils";
 import { GovIconGlyph, FAMILY_CLASS } from "./governance-chip";
 import { DEFAULT_ICON, rollupEntries, rollupName, type VerdictCounts } from "./governance-map";
+import { Tip } from "@/components/tsi/tip";
 
 /**
  * Counts in fixed order (blocked, contradicts, unverified, supports), zeros hidden,
@@ -12,7 +13,7 @@ export function VerdictRollup({ className, suggested, ...counts }: VerdictCounts
   if (entries.length === 0) return null;
   const name = rollupName(counts);
   return (
-    <span role="img" aria-label={name} title={name} className={cn("inline-flex items-center gap-1", className)}>
+    <Tip plain text={name}><span role="img" aria-label={name} className={cn("inline-flex items-center gap-1", className)}>
       {entries.map(({ family, count }) => (
         <span
           key={family}
@@ -28,6 +29,6 @@ export function VerdictRollup({ className, suggested, ...counts }: VerdictCounts
           {count}
         </span>
       ))}
-    </span>
+    </span></Tip>
   );
 }

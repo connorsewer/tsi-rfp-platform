@@ -9,6 +9,7 @@ import { FACET_KEYS, type FacetKey, type FacetOption } from "@/lib/library/facet
 import { cn } from "@/lib/utils";
 import { countGrouped } from "@/lib/format/count";
 import { FACET_TITLES, facetLabel, fmt } from "./labels";
+import { Tip } from "@/components/tsi/tip";
 
 const TOP = 8;
 
@@ -53,14 +54,13 @@ function FacetGroup({
           const text = facetLabel(facet, o.value, names);
           return (
             <li key={o.value}>
-              <label
+              <Tip plain text={`${text}: ${fmt(o.count)}`}><label
                 className={cn(
                   // LI-11: the ring on the whole row, not the 14 px box. LI-17: finger-sized rows in the phone sheet.
                   "flex cursor-pointer items-center gap-2 rounded-xs px-1 text-table hover:bg-surface-hover has-[:focus-visible]:focus-ring",
                   roomy ? "h-10" : "h-[26px]",
                   o.count === 0 && !on && "text-tertiary",
                 )}
-                title={`${text}: ${fmt(o.count)}`}
               >
                 <Checkbox
                   data-facet-input
@@ -70,7 +70,7 @@ function FacetGroup({
                 />
                 <span className="min-w-0 flex-1 truncate">{text}</span>
                 <span className="text-meta text-tertiary tabular-nums">{fmt(o.count)}</span>
-              </label>
+              </label></Tip>
             </li>
           );
         })}

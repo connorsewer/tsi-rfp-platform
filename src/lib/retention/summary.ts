@@ -1,6 +1,6 @@
 /** G-11a. What the purge reports, in words, without loading the purge itself (Today reads this). */
 
-export const CATEGORIES = ["sessions", "review_links", "jobs", "ai_output", "export_files", "closed_rfp_text"] as const;
+export const CATEGORIES = ["sessions", "review_links", "jobs", "ai_output", "export_files", "closed_rfp_text", "intake_files"] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 export const CATEGORY_WORDS: Record<Category, string> = {
@@ -10,6 +10,7 @@ export const CATEGORY_WORDS: Record<Category, string> = {
   ai_output: "AI output texts",
   export_files: "export files",
   closed_rfp_text: "closed RFPs' file text",
+  intake_files: "closed Intake notices' file folders",
 };
 
 export interface PurgeReport {
