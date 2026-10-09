@@ -15,9 +15,13 @@ describe("redact (G-14a)", () => {
       "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.payload.sig",
       "AKIAABCDEFGHIJKLMNOP",
       "from jane.doe@buyer.example.gov",
+      "GET /r/Rv1ewT0kenAbc123/file/abc failed",
+      "at /welcome/Inv1teT0kenXyz789",
     ].join("\n");
     const out = redact(text);
-    for (const leak of ["9f8e7d6c5b4a3210", "abcdefghijklmnop", "ABCDEFGHIJKLMNOP", "s3ss10nvalue", "adm1nvalue", "eyJhbGci", "AKIAABCD", "jane.doe", "buyer.example"]) expect(out).not.toContain(leak);
+    for (const leak of ["9f8e7d6c5b4a3210", "abcdefghijklmnop", "ABCDEFGHIJKLMNOP", "s3ss10nvalue", "adm1nvalue", "eyJhbGci", "AKIAABCD", "jane.doe", "buyer.example", "Rv1ewT0kenAbc123", "Inv1teT0kenXyz789"]) expect(out).not.toContain(leak);
+    expect(out).toContain("/r/[redacted]/file/abc");
+    expect(out).toContain("/welcome/[redacted]");
     expect(out).toContain("rfx_[redacted]");
     expect(out).toContain("[email]");
   });
@@ -30,8 +34,8 @@ describe("redact (G-14a)", () => {
 describe("scrub", () => {
   it("drops secret-named fields whatever they hold, and flattens errors", () => {
     const err = Object.assign(new Error("call to jane@x.com failed"), { digest: "123456" });
-    const out = scrub({ password: "hunter2", apiKey: "x", headers: { cookie: "a" }, job: "j1", err }) as Record<string, unknown>;
-    expect(out).toMatchObject({ password: "[redacted]", apiKey: "[redacted]", headers: { cookie: "[redacted]" }, job: "j1" });
+    const out = scrub({ password: "hunter2", apiKey: "x", headers: { cookie: "a" }, job: "j1", passed: true, err }) as Record<string, unknown>;
+    expect(out).toMatchObject({ password: "[redacted]", apiKey: "[redacted]", headers: { cookie: "[redacted]" }, job: "j1", passed: true });
     expect(out.err).toMatchObject({ name: "Error", message: "call to [email] failed", digest: "123456" });
   });
 
@@ -78,6 +82,7 @@ describe("one way to log", () => {
   it("leaves no bare console call in the app outside the logger", () => {
     const src = join(process.cwd(), "src");
     const offenders = sources(src)
+      // The selfcheck scripts print to a person at a terminal on purpose; they never run in the app.
       .filter((file) => !file.endsWith(join("log", "logger.ts")) && !file.includes("selfcheck"))
       .filter((file) => /\bconsole\.(log|info|warn|error|debug)\(/.test(readFileSync(file, "utf8")))
       .map((file) => file.slice(src.length + 1));

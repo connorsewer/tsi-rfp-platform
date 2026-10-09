@@ -13,6 +13,8 @@ export type Fields = Record<string, unknown>;
 
 /** What never reaches a log line. Order matters: the specific prefixes before the general ones. */
 const SECRETS: [RegExp, string][] = [
+  // Review and invite links carry their credential in the path itself (D-018, D-089).
+  [/\/(r|welcome)\/[A-Za-z0-9_-]{8,}/g, "/$1/[redacted]"],
   [/\brfx_session=[^;\s]+/g, "rfx_session=[redacted]"],
   [/\brfx_admin=[^;\s]+/g, "rfx_admin=[redacted]"],
   [/\brfx_[A-Za-z0-9_-]{8,}/g, "rfx_[redacted]"],
@@ -24,7 +26,7 @@ const SECRETS: [RegExp, string][] = [
 ];
 
 /** Field names whose value is never logged at all. */
-const SECRET_KEY = /pass(word)?|secret|token|cookie|authorization|api[_-]?key|credential|signature/i;
+const SECRET_KEY = /^pass$|password|passphrase|secret|token|cookie|authorization|api[_-]?key|credential|signature/i;
 
 export function redact(text: string): string {
   let out = text;
