@@ -22,7 +22,7 @@ export function TopBar({ staging = false }: { staging?: boolean }) {
       <div className="ml-auto flex shrink-0 items-center gap-3">
         {jobs.length > 0 && (
           <span role="status" className="flex items-center gap-1.5 text-meta text-activity" title={jobs.join("\n")}>
-            <Spinner className="size-3.5" />
+            <Spinner tray className="size-3.5" />
             <span className="max-w-[28ch] truncate">{jobs.length === 1 ? jobs[0] : `${jobs.length} jobs running`}</span>
           </span>
         )}
