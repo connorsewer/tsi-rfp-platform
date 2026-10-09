@@ -104,10 +104,10 @@ export interface ActionDef<S extends z.ZodType = z.ZodType, R = unknown> {
 
 /**
  * D-181: Reopen, debrief and outcome are the acts that work on a closed RFP, and each says so with
- * `closedOk`. So does making the go/no-go summary: a no pursue closes the RFP, and the summary of
- * that call is still worth making and sharing (oversight on #405).
+ * `closedOk`. So do making the go/no-go summary and sharing its link: a no pursue closes the RFP, and
+ * the summary of that call is still worth reading (D-181, amended 9 Oct).
  */
-export const closedOkAllowed = (name: string) => name === "rfp_reopen" || name === "go_no_go_make" || name.startsWith("debrief_") || name.startsWith("outcome_");
+export const closedOkAllowed = (name: string) => name === "rfp_reopen" || name === "go_no_go_make" || name === "go_no_go_link" || name.startsWith("debrief_") || name.startsWith("outcome_");
 
 export function defineAction<S extends z.ZodType, R>(def: ActionDef<S, R>): ActionDef<S, R> {
   if (!/^[a-z][a-z0-9_]*$/.test(def.name)) throw new Error(`An action's name is lower case, digits and underscores: "${def.name}".`);

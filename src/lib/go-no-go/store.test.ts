@@ -3,8 +3,9 @@ import { describe, expect, it } from "vitest";
 import { runAction } from "@/lib/actions/define";
 import type { Principal } from "@/lib/actions/principal";
 import { openDb, type Db } from "@/lib/domain/db";
-import { bid_decisions, package_items, rfp_opportunities, triage_decision_packages, workflow_events, zoho_rfp_records } from "@/lib/domain/schema";
+import { bid_decisions, package_items, people, rfp_opportunities, triage_decision_packages, workflow_events, zoho_rfp_records } from "@/lib/domain/schema";
 import type { GoNoGoSummary } from "@/lib/decide/go-no-go";
+import { goNoGoView } from "@/lib/ask/views/go-no-go";
 import { GO_NO_GO_ACTIONS } from "./actions";
 import { cleanedIn, markSummary, outsideIn } from "./outside";
 import { goNoGoVersion, latestGoNoGo, makeGoNoGo, newerGoNoGo, recordGoNoGoExport } from "./store";
@@ -191,5 +192,22 @@ describe("summary words", () => {
     expect(w.parts.find((p) => p.id === "value")!.rows[0]).toMatchObject({ label: "Estimated annual value", value: "$1.2M" });
     expect(w.footer).toEqual(["Made from decision package version 1 of Oct 8, 2026.", "Made by Neil Brooks on Oct 9, 2026.", "Prepared from the RFP's own documents and TSI's records. Not a decision."]);
     expect(w.stale).toBeNull();
+  });
+});
+
+describe("Ask's view", () => {
+  it("says none yet before a version, then reads the newest with people by name and outside words marked", async () => {
+    const { db, rfp_id, item_id } = setup();
+    addPackage(db, rfp_id, item_id);
+    const neil = "7f3a2c10-5b1e-4d2a-9c3f-0a1b2c3d4e5f";
+    db.insert(people).values({ person_id: neil, name: "Neil Brooks" }).run();
+    const ctx = { db, principal: viewer, params: { rfp_id }, search: new URLSearchParams(), memo: <T,>(_k: string, make: () => T) => make() };
+    expect(await goNoGoView.read(ctx)).toMatchObject({ made: false, can_make: true });
+    makeGoNoGo(db, { rfp_id, actor_id: neil });
+    const read = (await goNoGoView.read(ctx)) as { version: { made_by: string }; summary: { headline: Record<string, unknown>; fit: { lines: Array<{ text: unknown }> } } };
+    expect(read.version.made_by).toBe("Neil Brooks");
+    expect(read.summary.headline).toMatchObject({ state: "suggested", owner: "Nikki Parker" });
+    expect(read.summary.headline).not.toHaveProperty("owner_id");
+    expect(read.summary.fit.lines[0]!.text).toMatchObject({ untrusted: true, source: "buyer_file" });
   });
 });

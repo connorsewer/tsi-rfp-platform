@@ -122,7 +122,7 @@ function Sources({ cites, mode }: { cites: Cite[]; mode: "link" | "plain" }) {
     <>
       {cites.map((c) => (
         <Link
-          key={c.ev}
+          key={`${c.ev} ${c.label}`}
           href={`?ev=${encodeURIComponent(c.ev)}`}
           scroll={false}
           title={citeText(c)}
