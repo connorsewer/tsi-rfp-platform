@@ -314,8 +314,8 @@ export function AskPanel({
   };
 
   // A turn whose question was edited folds into one line; the new turn stands in its place.
-  const questions = useMemo(() => askedBefore(ask.turns), [ask.turns]);
   const replaced = new Set(ask.turns.map((t) => t.replaces_turn_id).filter(Boolean));
+  const questions = useMemo(() => askedBefore(ask.turns), [ask.turns]);
   const last = ask.turns.at(-1) ?? null;
   // The turn meter: a 2 px line under the header fills toward the turn's pause as the stream reports what it has spent.
   const working = ask.turns.findLast((t) => t.status === "running" && t.live);
