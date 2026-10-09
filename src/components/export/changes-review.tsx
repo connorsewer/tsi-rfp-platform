@@ -311,12 +311,23 @@ export function ChangesReview({ rows, decide, place, placeFact }: { rows: Change
     setBusy("all");
     start(async () => {
       let saved = 0;
+      let kept = 0;
       for (const r of ready) {
         const res = await decide({ change_id: r.change_id, decision: "accepted", seen_version: r.current_version });
-        if (res.ok) saved++;
-        else toast.error(res.message);
+        if (!res.ok) {
+          toast.error(res.message);
+          continue;
+        }
+        saved++;
+        // Writer view W2: Accept all takes each choice's first answer. A changed figure is kept for this RFP alone,
+        // so the number check reads it green here and nowhere else; library entries stay as they are.
+        for (const f of placeFact ? (res.facts ?? []) : []) {
+          const k = await placeFact!(r.change_id, f.fact_id, "keep");
+          if (k.ok) kept++;
+          else toast.error(k.message);
+        }
       }
-      if (saved) toast(`${saved} ${saved === 1 ? "change" : "changes"} accepted and saved as new versions.`);
+      if (saved) toast(`${saved} ${saved === 1 ? "change" : "changes"} accepted and saved as new versions.${kept ? ` ${kept} changed ${kept === 1 ? "figure is" : "figures are"} kept for this RFP alone; Facts lists ${kept === 1 ? "it" : "them"} under values for one RFP.` : ""}`);
       setBusy(null);
       router.refresh();
     });
