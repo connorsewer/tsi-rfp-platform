@@ -31,7 +31,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { checkScenario, type ScenarioResult } from "@/lib/ask/eval/checks";
 import { latencyReport, latencyWords, type TurnLatency } from "@/lib/ask/eval/latency";
-import { NotStoredError, REPLAY_DIR } from "@/lib/ask/eval/replay";
+import { NotStoredError, olderPagesLine, REPLAY_DIR } from "@/lib/ask/eval/replay";
 import { runScenario } from "@/lib/ask/eval/run";
 import { ASK_CLASSES, loadScenarios } from "@/lib/ask/eval/scenario";
 import { FloorsSchema } from "@/lib/evals/ci-gate";
@@ -70,6 +70,7 @@ async function main() {
 
   const served = new Set<string>();
   const results = new Map<string, ScenarioResult[]>();
+  const olderPages = new Set<string>();
   let spent = 0;
   const timed: TurnLatency[] = [];
   outer: for (let n = 1; n <= runs; n++)
@@ -80,6 +81,7 @@ async function main() {
       }
       const run = await runScenario(s, live ? { kind: "live" } : { kind: "replay", served });
       const r = checkScenario(run);
+      if (run.older_pages.length) olderPages.add(s.id);
       spent += r.cost_usd;
       results.set(s.id, [...(results.get(s.id) ?? []), r]);
       const mark = r.outcome === "pass" ? "ok  " : r.outcome === "not_stored" ? "--  " : "FAIL";
@@ -111,6 +113,7 @@ async function main() {
     }
   const unstored = [...results.values()].flat().filter((r) => r.outcome === "not_stored");
   if (unstored.length) console.log(`Not stored: ${unstored.map((r) => r.id).join(", ")}. Run them with --live to store them.`);
+  if (olderPages.size) console.log(olderPagesLine([...olderPages]));
   console.log(`Spent ${usd(spent)}.`);
 
   if (live && timed.length) {
