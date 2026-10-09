@@ -22,7 +22,7 @@ import type { SectionOut } from "@/components/write/document-view";
 import { outWith, scopeIds, sectionKey, sectionsOut, wordDeskOn, wordNotes } from "@/lib/write/word-out";
 import { sectionName } from "@/lib/write/section-name";
 import { monthDayTime } from "@/lib/format/date";
-import { approveQuestionDispatch, draftQuestion } from "../../review/actions";
+import { approveQuestionDispatch, draftQuestion, saveEdit } from "../../review/actions";
 
 /** The brand templates' face (assets/proposal-templates, all Poppins), for "As it prints". */
 const poppins = Poppins({ variable: "--font-print", subsets: ["latin"], weight: ["400", "600", "900"], display: "swap" });
@@ -59,6 +59,7 @@ export default async function DocumentPage({ params }: PageProps<"/rfps/[rfp_id]
         draftCost={cost}
         mineFirst={signed.role === "writer"}
         brief={writerBrief(db, rfp_id)}
+        save={canWrite ? saveEdit.bind(null, rfp_id) : undefined}
         {...(canWrite && wordDeskOn() ? desk(rfp_id, sections, [signed.personId, signed.actorId]) : {})}
       />
       {canWrite && <Bar rfpId={rfp_id} sections={sections} cost={cost} />}

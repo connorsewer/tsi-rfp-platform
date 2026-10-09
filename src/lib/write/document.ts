@@ -5,6 +5,7 @@ import { headingPaths, headingsToWrite, inDocumentOrder, isHeading, levelOf } fr
 import { frozenSourcesForMany } from "@/lib/draft/sources";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { actorName } from "@/lib/shell/people";
+import { encodeFlag } from "@/lib/tsi/governance-map";
 import { flagPhrase, unbackedSentences } from "@/lib/write/citations";
 import { citedBodies, passagesFor } from "./answers";
 import { draftDeclines } from "@/lib/draft/draft";
@@ -18,6 +19,8 @@ export type NoteTone = "blocked" | "contradicts" | "unbacked";
 /** One thing to know about an answer's words, shown in the Document's margin and marked in the text. */
 export interface DocumentNote {
   tone: NoteTone;
+  /** The flag's name as Answers' checks call it ("Expands promise", "Blocked claim"): one name per flag. */
+  label: string;
   phrase: string;
   detail: string;
 }
@@ -89,6 +92,12 @@ export interface SectionReview {
   edited: number;
 }
 
+/** A sentence no source backs is an amber citation check: Answers names it so. */
+const UNBACKED = encodeFlag({ kind: "citation_check", verdict: "amber" }).label;
+
+/** Design audit B16: the band is the note's word; a model's score ("(0.18)") means nothing to a writer. */
+const withoutScore = (detail: string) => detail.replace(/\s*\(\d*\.\d+\)/g, "");
+
 const TONE_ORDER: Record<NoteTone, number> = { blocked: 0, contradicts: 1, unbacked: 2 };
 
 /**
@@ -98,8 +107,8 @@ const TONE_ORDER: Record<NoteTone, number> = { blocked: 0, contradicts: 1, unbac
 export function notesFor(flags: ReadonlyArray<{ kind: string; verdict: string; claim_text: string; detail: string }>): DocumentNote[] {
   const marked: DocumentNote[] = flags
     .filter((f) => f.verdict === "blocked" || f.verdict === "red")
-    .map((f) => ({ tone: f.verdict === "blocked" ? ("blocked" as const) : ("contradicts" as const), phrase: flagPhrase(f), detail: f.detail }));
-  const unbacked = unbackedSentences(flags).map((f) => ({ tone: "unbacked" as const, ...f }));
+    .map((f) => ({ tone: f.verdict === "blocked" ? ("blocked" as const) : ("contradicts" as const), label: encodeFlag(f).label, phrase: flagPhrase(f), detail: withoutScore(f.detail) }));
+  const unbacked = unbackedSentences(flags).map((f) => ({ tone: "unbacked" as const, label: UNBACKED, ...f }));
   return [...marked, ...unbacked].sort((a, b) => TONE_ORDER[a.tone] - TONE_ORDER[b.tone]);
 }
 
