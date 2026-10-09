@@ -150,7 +150,7 @@ describe("which acts Ask may take", () => {
  * shows that row marks it with `data-row` by the same id, so the row lights once when the turn
  * settles. A new act Ask runs is added here with the page that marks its row, or it lights nothing.
  */
-const LANDS_ON: Record<string, { row: string; file: string; mark: string }> = {
+const LANDS_ON: Record<string, { row: string; file: string; mark: string } | null> = {
   plan_add_task: { row: "the new task", file: "src/components/decide/plan-rows.tsx", mark: "data-row={task.task_id}" },
   plan_assign_task: { row: "the task", file: "src/components/decide/plan-rows.tsx", mark: "data-row={task.task_id}" },
   plan_edit_task: { row: "the task", file: "src/components/decide/plan-rows.tsx", mark: "data-row={task.task_id}" },
@@ -161,13 +161,15 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string }> = {
   plan_set_milestone_status: { row: "the milestone", file: "src/components/decide/plan-rows.tsx", mark: "data-row={m.milestone_id}" },
   section_mark_ready: { row: "the section's heading", file: "src/components/write/document-view.tsx", mark: "data-row={print ? undefined : (s.requirement_id ?? undefined)}" },
   section_reopen: { row: "the section's heading", file: "src/components/write/document-view.tsx", mark: "data-row={print ? undefined : (s.requirement_id ?? undefined)}" },
+  // No page marks an expert question's row, so it lights nothing; it refreshes Review (oversight on S2d-3).
+  sme_question_draft: null,
 };
 
 describe("where an act Ask runs lands (audit B4)", () => {
   it("lists every act Ask runs itself, and the page that marks its row", () => {
     const runs = definitions().filter((d) => actWay(d) === "runs").map((d) => d.name);
     expect(runs.sort()).toEqual(Object.keys(LANDS_ON).sort());
-    for (const [name, { file, mark }] of Object.entries(LANDS_ON)) expect(readFileSync(file, "utf8"), name).toContain(mark);
+    for (const [name, at] of Object.entries(LANDS_ON)) if (at) expect(readFileSync(at.file, "utf8"), name).toContain(at.mark);
   });
 });
 

@@ -1,0 +1,73 @@
+{
+ "key": "1f3e59164b5ebf105b73352aaa3dd876",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00c73daaae016352006ac95aa1dbcc87d2939493ec5fd984d7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00c73daaae016352006ac95aa1dbcc87d2939493ec5fd984d7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00c73daaae016352006ac95aa1dbcc87d2939493ec5fd984d7",
+   "delta": "#34 is in **Section 3, Information security**, after #33. It’s assigned to Wyn Okafor and has no answer yet. [[/rfps/⟨id:1⟩/drafting/document]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00c73daaae016352006ac95aa1dbcc87d2939493ec5fd984d7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00c73daaae016352006ac95aa1dbcc87d2939493ec5fd984d7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4584,
+     "noCache": 3,
+     "cacheRead": 4581,
+     "cacheWrite": 0
+    },
+    "outputTokens": {
+     "total": 69,
+     "text": 69,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 4584,
+     "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cached_tokens": 4581
+     },
+     "output_tokens": 69,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 4653
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00c73daaae016352006ac95aa1479c87d29f4c7a067a5ba0e9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

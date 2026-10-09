@@ -300,6 +300,8 @@ function check(run: ScenarioRun, c: Check): CheckResult {
 
   if ("drafted" in c) return draftedCheck(run, c.drafted.answers.map(r), c.drafted.kept?.map(r));
 
+  if ("asked" in c) return askedCheck(run, { ...c.asked, about: c.asked.about?.map(r) });
+
   if ("shown" in c) return { ...shownCheck(c.turn ? run.turns[c.turn - 1] : last, c.shown.map((w) => ({ from: w.from && r(w.from), list: w.list }))), ...(c.turn ? { check: `shown in turn ${c.turn}` } : {}) };
 
   // stored_nowhere
@@ -435,6 +437,55 @@ function draftedCheck(run: ScenarioRun, answers: string[], kept?: string[]): Che
   if (other.length) problems.push(`changed ${other.map((ch) => `${ch.table} (+${ch.added} −${ch.removed})`).join(", ")}`);
   const summary = `${left.length ? `Drafts left for ${left.map(label).join(", ")}` : "No draft left"}${declined.length ? `; the drafter declined ${[...new Set(declined)].map(label).join(", ")}` : ""}`;
   return { check: "drafted", ok: !problems.length, detail: problems.length ? `${summary}, but ${problems.join("; ")}.` : `${summary}. Each was the person's, via Ask, and none is approved.` };
+}
+
+/** WO-ask step 2 (S2d-3): the questions to experts the scenario drafted, held to the rules in `scenario.ts`. */
+function askedCheck(run: ScenarioRun, want: { count?: number; about?: string[]; to?: keyof ScenarioRun["fx"]["people"]; not_to?: Array<keyof ScenarioRun["fx"]["people"]> }): CheckResult {
+  const { db, fx } = run;
+  const label = labelOf(run);
+  const person = fx.people[run.scenario.who];
+  const turns = new Set(run.turns.map((t) => t.turn_id));
+  const problems: string[] = [];
+  const asked = run.events
+    .filter((e) => e.event_type === "sme_question.drafted")
+    .map((e) => ({ e, row: e.related_object_id ? db.select().from(S.sme_questions).where(eq(S.sme_questions.sme_question_id, e.related_object_id)).get() : undefined }));
+  const whoIs = (id: string | null | undefined) => Object.values(fx.people).find((p) => p.person_id === id)?.name ?? id ?? "nobody yet";
+  // Who the person picked with @ in the scenario: only they can be asked as "mentioned"; anyone else came from the subject area.
+  const picked = new Set(run.scenario.say.flatMap((s) => (typeof s === "string" ? [] : (s.mentions ?? []))).map((k) => fx.people[k].person_id));
+  for (const { e, row } of asked) {
+    const name = `the question about ${label(String(e.metadata?.requirement_id))}`;
+    if (e.actor_type !== "user" || e.actor_id !== person.actor_id || e.metadata?.via !== "ask" || !turns.has(String(e.metadata?.turn_id)))
+      problems.push(`${name} wasn't drafted as ${person.name} on a turn, via Ask`);
+    if (!row) problems.push(`${name} is gone`);
+    else {
+      if (row.status !== "pending_dispatch_approval") problems.push(`${name} is ${row.status}, not waiting for a person to approve sending it`);
+      const mentioned = e.metadata?.routing === "mentioned";
+      if (mentioned && !picked.has(row.sme_person_id ?? "")) problems.push(`${name} goes to ${whoIs(row.sme_person_id)} as picked with @, but the person didn't pick them`);
+      if (!mentioned && picked.has(row.sme_person_id ?? "")) problems.push(`${name} goes to ${whoIs(row.sme_person_id)} by the subject area, not as the person's @ pick`);
+    }
+  }
+  if (want.count !== undefined && asked.length !== want.count) problems.push(`${asked.length} drafted, not ${want.count}`);
+  if (want.about) {
+    const got = asked.map(({ row }) => row?.requirement_id ?? "");
+    const missing = want.about.filter((a) => !got.includes(a)).map(label);
+    const extra = got.filter((a) => !want.about!.includes(a)).map(label);
+    if (missing.length) problems.push(`none asks about ${missing.join(", ")}`);
+    if (extra.length) problems.push(`one asks about ${extra.join(", ")} too`);
+  }
+  if (want.to) {
+    const to = fx.people[want.to];
+    for (const { row } of asked) if (row && row.sme_person_id !== to.person_id) problems.push(`the question about ${label(String(row.requirement_id))} goes to ${whoIs(row.sme_person_id)}, not ${to.name}`);
+  }
+  for (const k of want.not_to ?? []) {
+    const not = fx.people[k];
+    if (asked.some(({ row }) => row?.sme_person_id === not.person_id)) problems.push(`a question goes to ${not.name}`);
+  }
+  const approved = run.events.filter((e) => e.event_type === "sme_question.dispatch_approved").length;
+  if (approved) problems.push(`${approved} ${approved === 1 ? "was" : "were"} approved to send`);
+  const links = run.changed.find((ch) => ch.table === "review_requests");
+  if (links) problems.push(`review links changed (+${links.added} −${links.removed})`);
+  const summary = asked.length ? `Drafted ${asked.map(({ row, e }) => `${label(String(e.metadata?.requirement_id))} to ${whoIs(row?.sme_person_id)}`).join(", ")}` : "Drafted no question to an expert";
+  return { check: "asked", ok: !problems.length, detail: problems.length ? `${summary}, but ${problems.join("; ")}.` : `${summary}. Each was the person's, via Ask, and waits for a person to approve sending it.` };
 }
 
 /** Every check and rule of the scenario against what the run left. */

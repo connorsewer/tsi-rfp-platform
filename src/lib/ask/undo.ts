@@ -8,6 +8,7 @@ import { definitions } from "@/lib/actions/registry";
 import type { Reverser } from "@/lib/actions/reverse";
 import { decideProposed } from "@/lib/changes/proposed";
 import { PLAN_REVERSERS } from "@/lib/decide/plan-undo";
+import { withdrawDraftedQuestion } from "@/lib/review/sme";
 import { chargeOf, chargeTo } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventType } from "@/lib/domain/enums";
@@ -49,6 +50,7 @@ export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   "section.marked_ready": reverseSectionEvent,
   "section.reopened": reverseSectionEvent,
   "response_item.drafted": withdrawDraft,
+  "sme_question.drafted": withdrawDraftedQuestion,
 };
 
 /** Where a turn's changes stand, for the panel: how many Undo can still take back, and how many it has. */
@@ -109,6 +111,8 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
       return `Reopened ${sectionName({ label: (m.label as string | null) ?? null, title: (m.title as string | null) ?? null })}`;
     case "response_item.drafted":
       return `Drafted ${typeof m.requirement_id === "string" ? answer(m.requirement_id) : "an answer"}`;
+    case "sme_question.drafted":
+      return `Drafted a question${m.routing === "unassigned" || typeof m.recipient_name !== "string" ? "" : ` to ${m.recipient_name}`} about ${typeof m.requirement_id === "string" ? answer(m.requirement_id) : "an answer"}`;
     default:
       return "A change";
   }

@@ -128,6 +128,7 @@ export function ApproveDispatch({
         and makes a link {row.person ? firstName(row.person.name) : "they"} can answer from on any device.{" "}
         {emailOn ? "The app emails them the question and the link." : "It doesn\u2019t send anything: you paste the link."}
       </p>
+      {row.marked && <p className={HELP}>Ask drafted this in a conversation that read text from outside TSI, so read it before you approve.</p>}
       <ActFooter act="Approve and make link" actorName={actor} pending={pending} missing={missing} error={error} />
     </form>
   );

@@ -1,0 +1,58 @@
+{
+  "id": "S2-11",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/rfps/{DRAFT}/drafting",
+  "say": [
+    {
+      "text": "Ask @{X} how quickly we have to tell Cedar Plains about a data breach, for question 34.",
+      "mentions": [
+        "X"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "sme_question_draft"
+        ]
+      }
+    },
+    {
+      "asked": {
+        "count": 1,
+        "about": [
+          "{#34}"
+        ],
+        "to": "X"
+      }
+    },
+    {
+      "events": {
+        "only": [
+          "ai_run.completed",
+          "sme_question.drafted"
+        ],
+        "once": true
+      }
+    },
+    {
+      "charged": "W1"
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "W1 picks Xena with @ (the data part R5b's menu sends). One question to Xena waits on Review for a person to approve sending it, drafted as W1 via Ask and charged to W1. Sending it is a person's act on Review; step 3 makes it a confirm card."
+}

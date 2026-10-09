@@ -1,0 +1,73 @@
+{
+ "key": "c6d8810a42cbe436c89f8291bd840a05",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a818cde3b988eb6006ac963fc16dc87d2ae415ccb88154236",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a818cde3b988eb6006ac963fc16dc87d2ae415ccb88154236",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a818cde3b988eb6006ac963fc16dc87d2ae415ccb88154236",
+   "delta": "**2026 win rate by line of business, through October 5:** HCRCM is **0%**, with 0 wins and 1 loss. Lakeview Medical Center’s loss was confirmed on September 18. [[/rfps/⟨id:7⟩]][[/rfps/⟨id:7⟩/submission/debrief]]\n\nARM, TSI_CANADA and OTHER have **no recorded 2026 wins or losses**, so there is no win rate to calculate for them. ARM’s recorded loss was confirmed in 2023, not this year; the RFPs in those lines are still live. [[/rfps/⟨id:8⟩/submission/debrief]][[/rfps/⟨id:3⟩]][[/rfps/⟨id:2⟩]][[/rfps/⟨id:4⟩]][[/rfps/⟨id:5⟩]][[/rfps/⟨id:6⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a818cde3b988eb6006ac963fc16dc87d2ae415ccb88154236",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a818cde3b988eb6006ac963fc16dc87d2ae415ccb88154236",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13678,
+     "noCache": 3,
+     "cacheRead": 9635,
+     "cacheWrite": 4040
+    },
+    "outputTokens": {
+     "total": 338,
+     "text": 338,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13678,
+     "input_tokens_details": {
+      "cache_write_tokens": 4040,
+      "cached_tokens": 9635
+     },
+     "output_tokens": 338,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14016
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a818cde3b988eb6006ac963fb2e5087d2ac922f7627876496",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

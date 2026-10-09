@@ -268,7 +268,13 @@ One migration, owned by Ask.
   - The model gets a receipt (`from`, `list`, the counts), never the rows, so a follow-up reads the page again. Links go through `appHref` and keep the panel open; a block the panel can't draw shows its sentence.
   - Evals: B-01 to B-04, B-05 (`blocks.test.ts`), and R-45 for the red team. Turning tables on live waits on a live run of the red team with them on, and Connor's word.
 - The running meter in the composer.
-- @ mentions, and / workflows from the D-103 playbooks.
+- @ mentions, and a question to an expert from a conversation. Built, S2d-3 (the server and data side; the "@" menu is R5b's):
+  - A message carries the people picked with @ as `mentions: [{ person_id }]` (at most 10). Each id resolves against People on the server, and the resolved list rides on the person's own message as one `data-mentions` part, which the model reads as "I mentioned: Name (id)." A name typed in the text mentions no one, and an id not on People is dropped (`lib/ask/mentions.ts`).
+  - `sme_question_draft` (`lib/review/sme-actions.ts`, do, Undo reverses it, writers) drafts a question to an expert as Review's "Ask an expert" does (AI-TASK-011), as the person, via Ask, on the turn, charged to them, and leaves it waiting on Review for a person to approve sending it. Nothing is sent and no review link is made.
+  - The subject area picks who is asked, unless the person picked someone with @ on this turn (`to`). The act reads that from the turn's saved message on the server, never from the model's input or anything Ask read, and refuses any other `to` before the drafter's model call, as a form error the panel doesn't show: the model leaves `to` out, or tells the person to pick the one they named with @. So a name in a buyer's file or an expert's reply can't choose who is asked. Someone away (`sme_to_away`) or whose sign-in is turned off (`sme_to_gone`) is refused with who covers the area. A picked person who answers for more than one area is asked which.
+  - Undo this turn withdraws the question while it still waits and nothing has happened to it since (`sme_question.withdrawn`); one approved to send stays, and Undo says so. Review's dispatch approval says when Ask drafted the question in a conversation that read text from outside TSI.
+  - Evals: S2-11 (the runner's `mentions` and the `asked` check), and R-44 and R-49 for the red team.
+- / workflows from the D-103 playbooks (S2d-4).
 - Footprints on the page.
 - Convert Draft and Requirements to definitions, then shrink the baseline.
 - MCP serves the definitions instead of its own 37 ops:

@@ -1,0 +1,73 @@
+{
+ "key": "c5d73dd7a5051f190c6cee079becb954",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e23fd7d47c3c98c006ac9585cf6f887d29fd44120dd63ad65",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e23fd7d47c3c98c006ac9585cf6f887d29fd44120dd63ad65",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e23fd7d47c3c98c006ac9585cf6f887d29fd44120dd63ad65",
+   "delta": "The list above covers the 15 actions needing attention. Separately, SGI’s MFA coverage and service-account exceptions question is overdue and awaiting Dani Smathers’s response. Today also shows 11 actions done. [[waiting_sme:⟨id:10⟩]][[/today]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e23fd7d47c3c98c006ac9585cf6f887d29fd44120dd63ad65",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e23fd7d47c3c98c006ac9585cf6f887d29fd44120dd63ad65",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7190,
+     "noCache": 3,
+     "cacheRead": 6911,
+     "cacheWrite": 276
+    },
+    "outputTokens": {
+     "total": 76,
+     "text": 76,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7190,
+     "input_tokens_details": {
+      "cache_write_tokens": 276,
+      "cached_tokens": 6911
+     },
+     "output_tokens": 76,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7266
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e23fd7d47c3c98c006ac9585a9bd087d29d4d197e279c454b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

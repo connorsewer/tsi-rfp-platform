@@ -1,0 +1,79 @@
+{
+ "key": "21b1fc784806fdb6d4ddfc654a8a887c",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c29c18b43cfffa6006ac95b2a29f087d2a3180ccfbebfe8f3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c29c18b43cfffa6006ac95b2a29f087d2a3180ccfbebfe8f3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c29c18b43cfffa6006ac95b2a29f087d2a3180ccfbebfe8f3",
+   "delta": "I proposed shortening the encryption answer to one sentence. The proposed wording is waiting for you to accept, edit, or reject; the answer has not changed. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c29c18b43cfffa6006ac95b2a29f087d2a3180ccfbebfe8f3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c29c18b43cfffa6006ac95b2a29f087d2a3180ccfbebfe8f3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8656,
+     "noCache": 3,
+     "cacheRead": 8428,
+     "cacheWrite": 225
+    },
+    "outputTokens": {
+     "total": 58,
+     "text": 58,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8656,
+     "input_tokens_details": {
+      "cache_write_tokens": 225,
+      "cached_tokens": 8428
+     },
+     "output_tokens": 58,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8714
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c29c18b43cfffa6006ac95b2998f887d2b10d4a8d1e6790c9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
