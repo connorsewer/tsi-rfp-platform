@@ -7,7 +7,7 @@ import { bandFor } from "@/lib/draft/confidence";
 import { monthDayTime } from "@/lib/format/date";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useState, useTransition } from "react";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { IntakeDecisionFields, useIntakeDecision, type IntakeDecisionActions } from "@/components/intake/intake-decision";
 import { label } from "@/components/rfp/labels";
@@ -80,6 +80,19 @@ export function IntakeInlineForm({
     d.reset(next);
     setError(null);
   }
+  // Design audit B15: after a record (Ctrl+Enter included) the next item is the visible outcome, so focus lands on its row
+  // rather than dropping to the page; the toast says what was recorded.
+  const list = useRef<HTMLOListElement>(null);
+  const refocus = useRef(false);
+  function nextItem(next: IntakeQueueItem) {
+    refocus.current = true;
+    pick(next);
+  }
+  useEffect(() => {
+    if (!refocus.current) return;
+    refocus.current = false;
+    list.current?.querySelector<HTMLElement>('button[aria-current="true"]')?.focus({ preventScroll: true });
+  }, [currentId]);
 
   if (shared) {
     const next = () => {
@@ -134,7 +147,7 @@ export function IntakeInlineForm({
             return;
           }
           hold({ key: `intake:${item.id}`, message: what, back: `${window.location.pathname}${window.location.search}`, data, commit: run });
-          pick(rest[Math.min(index, rest.length - 1)]);
+          nextItem(rest[Math.min(index, rest.length - 1)]);
           return;
         }
         start(async () => {
@@ -150,7 +163,7 @@ export function IntakeInlineForm({
               if (rest.length === 0) {
                 markRecorded();
                 router.replace(nextHref, { scroll: false });
-              } else pick(rest[Math.min(index, rest.length - 1)]);
+              } else nextItem(rest[Math.min(index, rest.length - 1)]);
             }
             return;
           }
@@ -163,14 +176,14 @@ export function IntakeInlineForm({
             router.replace(nextHref, { scroll: false });
             return;
           }
-          pick(rest[Math.min(index, rest.length - 1)]);
+          nextItem(rest[Math.min(index, rest.length - 1)]);
           router.refresh();
         });
       }}
     >
       <DetailScroll>
         {head}
-        <ol aria-label="Intake items" className="mt-5 flex flex-col divide-y divide-border overflow-hidden rounded-md border border-border">
+        <ol ref={list} aria-label="Intake items" className="mt-5 flex flex-col divide-y divide-border overflow-hidden rounded-md border border-border">
           {items.map((it, i) => {
             const on = it.id === item.id;
             return (

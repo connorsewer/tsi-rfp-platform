@@ -86,9 +86,14 @@ function Row({ g, accept, load }: { g: SuggestedOwnerGroup; accept: Accept; load
           </button>
         </div>
         <div className="flex items-center gap-2">
-          <Button size="sm" variant="outline" disabled={count === 0} pending={pending && !asking} onClick={() => (count > 1 ? setAsking(true) : assign())}>
-            Assign {fmt(count)}
-          </Button>
+          {/* IX-05: no disabled control; with nothing ticked the act steps aside and says why. */}
+          {count === 0 ? (
+            <span className="text-meta text-muted-foreground">Tick an entry first.</span>
+          ) : (
+            <Button size="sm" variant="outline" pending={pending && !asking} onClick={() => (count > 1 ? setAsking(true) : assign())}>
+              Assign {fmt(count)}
+            </Button>
+          )}
           <AlertDialog open={asking} onOpenChange={setAsking}>
             <AlertDialogContent>
               <AlertDialogHeader>
