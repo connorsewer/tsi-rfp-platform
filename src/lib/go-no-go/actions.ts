@@ -23,6 +23,8 @@ export const GO_NO_GO_ACTIONS = {
     class: "do",
     who: "writer",
     undo: "none",
+    // A no pursue closes the RFP; its summary is still worth making.
+    closedOk: true,
     input: z.object({ rfp_id }),
     rfp: onRfp,
     refresh: (i) => [`/rfps/${i.rfp_id}/decision`],

@@ -110,7 +110,7 @@ describe("go/no-go versions", () => {
 });
 
 describe("go_no_go_make", () => {
-  it("runs for a writer, not a viewer, and refuses a closed RFP (D-181)", async () => {
+  it("runs for a writer, not a viewer, and still runs once a no pursue closed the RFP", async () => {
     const { db, rfp_id, item_id } = setup();
     addPackage(db, rfp_id, item_id);
     const def = GO_NO_GO_ACTIONS.go_no_go_make;
@@ -118,7 +118,7 @@ describe("go_no_go_make", () => {
     expect(await runAction(def, writer, { rfp_id }, { db })).toMatchObject({ ok: true });
     const closed = setup("no_pursue_closed");
     closed.db.insert(bid_decisions).values({ rfp_id: closed.rfp_id, decision: "no_pursue", decision_source: "standard_owner_decision", decision_owner_id: "nikki.parker", rationale: "No.", system_recommendation: "no_pursue", next_action: "Close" }).run();
-    expect(await runAction(def, writer, { rfp_id: closed.rfp_id }, { db: closed.db })).toMatchObject({ ok: false, code: "rfp_closed" });
+    expect(await runAction(def, writer, { rfp_id: closed.rfp_id }, { db: closed.db })).toMatchObject({ ok: true });
   });
 
   it("previews what it makes from, and refuses a preview with nothing to summarize", async () => {
