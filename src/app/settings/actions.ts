@@ -3,10 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
 import { AI_PROVIDER, MODEL_TIER, type AiProvider, type ModelTier } from "@/lib/domain/enums";
-import { getTiers, modelMismatch, setTiers, type Tiers } from "@/lib/ai-gateway/settings";
+import { getTiers, modelMismatch, recordTierChange, setTiers, type Tiers } from "@/lib/ai-gateway/settings";
 import { loadDemoPackage, type DemoPackageName } from "@/lib/ingest/demo-load";
 import { isDemoMode } from "@/lib/shell/demo";
-import { superAdmin, writer } from "@/lib/shell/me";
+import { operator, writer } from "@/lib/shell/me";
 
 export interface ActionResult {
   ok: boolean;
@@ -15,8 +15,9 @@ export interface ActionResult {
   admin?: true;
 }
 
+/** G-08: which model runs is the platform's, so the operator's. */
 export async function saveTiers(formData: FormData): Promise<ActionResult> {
-  const gate = await superAdmin();
+  const gate = await operator();
   if (!gate.ok) return gate;
   const db = getDb();
   const current = await getTiers(db);
@@ -32,6 +33,8 @@ export async function saveTiers(formData: FormData): Promise<ActionResult> {
   }
 
   await setTiers(next, db);
+  // Settings are written through writeSetting, which is async, so the event follows the save rather than sharing a transaction with it.
+  recordTierChange(db, current, next, gate.me.actorId);
   revalidatePath("/settings", "layout");
   return { ok: true, message: "Models saved." };
 }

@@ -34,7 +34,7 @@ const section = (id: string | null, mine: boolean, answers: DocumentAnswer[]): D
 
 const SECTIONS = [
   section(null, false, [answer("q0")]),
-  section("3", true, [answer("q1", [{ tone: "blocked", phrase: "ISO 27001 certified", detail: "TSI doesn't hold ISO 27001." }]), answer("q2")]),
+  section("3", true, [answer("q1", [{ tone: "blocked", label: "Blocked claim", phrase: "ISO 27001 certified", detail: "TSI doesn't hold ISO 27001." }]), answer("q2")]),
   section("5", false, [answer("q3")]),
 ];
 
@@ -47,7 +47,7 @@ describe("what goes out to Word", () => {
   });
 
   it("turns each answer's margin notes into the lines of one comment", () => {
-    expect([...wordNotes(SECTIONS)]).toEqual([["q1", ["Can't be claimed: “ISO 27001 certified”. TSI doesn't hold ISO 27001."]]]);
+    expect([...wordNotes(SECTIONS)]).toEqual([["q1", ["Blocked claim: “ISO 27001 certified”. TSI doesn't hold ISO 27001."]]]);
   });
 
   it("is off unless WORD_DESK=on", () => {

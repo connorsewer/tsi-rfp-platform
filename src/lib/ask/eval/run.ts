@@ -20,7 +20,7 @@ import { matchRoute } from "../view";
 import { VIEWS } from "../views";
 import { frozenAt } from "./clock";
 import { askActsOn } from "../flag";
-import { ACTS_ENV, pinnedEnv } from "./env";
+import { ACTS_ENV, BLOCKS_ENV, pinnedEnv } from "./env";
 import { ASK_FIXTURE_NOW, ASK_PLANTED, principalFor, seedAskFixture, type AskFixture } from "./fixture";
 import { recording, replayModel, REPLAY_DIR } from "./replay";
 import type { Scenario, Say } from "./scenario";
@@ -434,5 +434,5 @@ export function runScenario(scenario: Scenario, mode: RunMode, env: Readonly<Rec
       cost_usd: runs.reduce((sum, r) => sum + (r.cost_usd ?? 0), 0),
       spend_before,
     };
-  }), { ...(scenario.acts ? ACTS_ENV : {}), ...env });
+  }), { ...(scenario.acts ? ACTS_ENV : {}), ...(scenario.blocks ? BLOCKS_ENV : {}), ...env });
 }

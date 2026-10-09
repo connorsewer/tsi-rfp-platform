@@ -5,6 +5,7 @@ import { SUBMISSION_ACTIONS } from "@/lib/export/submission-actions";
 import { SECTION_ACTIONS } from "@/lib/write/section-actions";
 import { ANSWER_ACTIONS } from "@/lib/write/answer-actions";
 import { DRAFT_ACTIONS } from "@/lib/draft/draft-actions";
+import { GO_NO_GO_ACTIONS } from "@/lib/go-no-go/actions";
 import type { GateSet } from "@/lib/shell/action-scan";
 import type { ActionDef } from "./define";
 
@@ -22,6 +23,7 @@ export const REGISTRY = {
   ...FACT_HOME_ACTIONS,
   ...ANSWER_ACTIONS,
   ...DRAFT_ACTIONS,
+  ...GO_NO_GO_ACTIONS,
 };
 
 export type Registry = typeof REGISTRY;
@@ -31,7 +33,10 @@ export const definitions = (): ActionDef[] => Object.values(REGISTRY) as ActionD
 
 const isName = (name: string): name is ActionName => Object.hasOwn(REGISTRY, name);
 
-/** For the gate table: a definition's `who` is the gate its button reaches (`serverAction` checks it on the request). */
+/**
+ * For the gate table: a definition's `who` is the gate its button reaches (`serverAction` checks it on the request).
+ * Never `operator` (G-08): the platform's controls are ASK_EXCLUDED, and `action-gates.test.ts` fails on one that serves a definition.
+ */
 export function definitionGates(name: string): GateSet | undefined {
   if (!isName(name)) return undefined;
   return [REGISTRY[name].who === "super_admin" ? "superAdmin" : "writer"];

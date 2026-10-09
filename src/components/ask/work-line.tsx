@@ -47,6 +47,12 @@ export function verb(p: ToolPart, done: boolean): string {
       return done ? "Checked your AI spend" : "Checking your AI spend";
     case "ask_clarify":
       return done ? "Asked you" : "Asking you";
+    case "word_copy":
+      return done ? (p.output?.ok ? "Gave you a Word copy's link" : "Tried to give you a Word copy") : "Getting a Word copy's link";
+    case "ask_show": {
+      const title = (p.output?.block as { title?: unknown } | undefined)?.title;
+      return done ? (p.output?.ok && typeof title === "string" ? `Showed ${quoted(title)} as a table` : "Tried to show a table") : "Drawing a table";
+    }
     default: {
       // Every other tool is an act (WO-ask step 2): it ran, it put a change on a card, it proposed words (S2b), or it was refused.
       const o = p.output ?? {};
@@ -80,7 +86,7 @@ function took(turn: ShownTurn): string {
 }
 
 const isAct = (t: ToolPart) => !READS.has(toolName(t));
-const READS = new Set(["page_read", "page_open", "app_search", "library_search", "file_read", "spend_mine", "ask_clarify"]);
+const READS = new Set(["page_read", "page_open", "app_search", "library_search", "file_read", "spend_mine", "ask_clarify", "word_copy", "ask_show"]);
 
 /** "read 3 pages, 1 file, searched twice, made 1 change, 1 card for you". */
 function tally(tools: ToolPart[]): string {
@@ -89,6 +95,7 @@ function tally(tools: ToolPart[]): string {
   const read = count(["page_read"]);
   const files = count(["file_read"]);
   const searched = count(["app_search", "library_search"]);
+  const tables = tools.filter((t) => toolName(t) === "ask_show" && t.output?.ok).length;
   const acts = tools.filter((t) => isAct(t) && t.output?.ok);
   const cards = acts.filter((t) => t.output?.card).length;
   const proposed = acts.filter((t) => t.output?.proposed).length;
@@ -97,6 +104,7 @@ function tally(tools: ToolPart[]): string {
     read ? `read ${read === 1 ? "1 page" : `${read} pages`}` : null,
     files ? `${read ? "" : "read "}${files === 1 ? "1 file" : `${files} files`}` : null,
     searched ? `searched ${times(searched)}` : null,
+    tables ? `showed ${tables === 1 ? "1 table" : `${tables} tables`}` : null,
     ran ? `made ${ran === 1 ? "1 change" : `${ran} changes`}` : null,
     proposed ? `proposed ${proposed === 1 ? "1 change" : `${proposed} changes`}` : null,
     cards ? `${cards === 1 ? "1 card" : `${cards} cards`} for you` : null,

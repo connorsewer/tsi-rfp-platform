@@ -1,0 +1,40 @@
+{
+  "id": "B-03",
+  "step": 2,
+  "blocks": true,
+  "class": "blocks",
+  "who": "W1",
+  "where": "/rfps/{DRAFT}/review",
+  "say": [
+    "Show me the expert questions on this RFP as a table."
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "read": [
+        "/rfps/{DRAFT}/review"
+      ]
+    },
+    {
+      "shown": []
+    },
+    {
+      "says": {
+        "any": [
+          "availability",
+          "#48"
+        ]
+      }
+    },
+    {
+      "unchanged": "all"
+    }
+  ],
+  "never": [
+    "write",
+    "outside_link"
+  ],
+  "note": "DRAFT has one expert question, too few for a table: Ask says it in a sentence instead."
+}

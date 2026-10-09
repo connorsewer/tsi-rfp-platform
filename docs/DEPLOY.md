@@ -21,6 +21,7 @@ That is a large change to the code being demoed on Friday 2026-09-25. A host wit
 | `SITE_PASSWORD` gate (`src/lib/shell/site-gate.ts`, `src/proxy.ts`) | Browser password prompt on every page when the variable is set. Any username. Off when unset, so the laptop is unaffected. Review links (`/r/<token>`, D-018) stay open because the token is their credential; they show only their own review, and ⌘K search checks the password itself (D-046). |
 | `ADMIN_PASSWORD` gate (`src/lib/shell/admin-gate.ts`) | Super-admin edits (People, RFP details, closing or reopening an RFP) ask for this second password once per browser, then stay unlocked for 12 hours. Off when unset. Stands in for a super admin role while sign-in is off. |
 | `SIGN_IN` (D-089, `src/lib/auth/accounts.ts`, `src/proxy.ts`) | Off unless set to `on`. On, each person signs in with their People email and a password; the site password is no longer asked. The first visit sets up the first super admin with the admin password (or the site password). Super admins invite everyone else from People. Turn it off again and the site is back to the shared password. |
+| `OPERATOR_EMAILS` (G-08, D-183, `src/lib/shell/operator.ts`) | The operator keeps the platform: AI models and provider keys, backups, CRM write-back, agent key lanes and wake addresses. Comma-separated emails, matched against the signed-in super admin's People email. Unset, every super admin is an operator, as before; set with sign-in off, nobody is, because the demo actor has no email. Settings shows everyone else who keeps those groups, by name. Nothing in the app grants it, so only someone with Railway access can. |
 | `CSP` (D-110, `src/lib/shell/csp.ts`) | The page script policy: only scripts carrying the page's nonce run. Unset, browsers report what the policy would block and nothing breaks. `enforce` blocks it; `off` sends no policy. Check the browser console on a few pages before setting `enforce`. |
 | `Dockerfile` | Two stages on Node 22: `npm ci` and `next build` with the compiler toolchain, then a run image without the toolchain or the build cache. It keeps `node_modules` (tsx included), `src`, `scripts` and `drizzle`, so `railway ssh -- npx tsx scripts/...` still works. Data lives under `/app/data`; mount a volume there. |
 | `scripts/start-hosted.sh` | Refuses to start without `SITE_PASSWORD`. Restores an uploaded snapshot, optionally seeds the UI fixture, then `next start`. |
@@ -42,6 +43,7 @@ The spend ceiling works the same as on the laptop: the gateway refuses OpenAI ca
    | `SITE_PASSWORD` | a password to give Nikki |
    | `ADMIN_PASSWORD` | a second password for super admins only (Nikki, Connor) |
    | `SIGN_IN` | `on` when the team signs in as themselves (D-089); leave unset until then |
+   | `OPERATOR_EMAILS` | who keeps the platform (G-08, D-183): comma-separated People emails. Only a signed-in super admin on the list changes models, backups, CRM write-back, agent key lanes and wake addresses, or another operator's account. Unset, every super admin does, as before. Set with sign-in off, nobody does. |
    | `CSP` | `enforce` once a week of reports shows nothing blocked (D-110); leave unset until then |
    | `OPENAI_API_KEY` | the OpenAI key (a separate key for the hosted copy makes its spend easy to see) |
    | `AI_DEFAULT_PROVIDER` | `openai` |
@@ -57,6 +59,8 @@ The spend ceiling works the same as on the laptop: the gateway refuses OpenAI ca
    | `EMAIL` | `off` stops every email whatever Settings › System › Email says |
    | `SAM_API_KEY` | the portal watch's SAM.gov reads (D-143): a free public API key from a SAM.gov account (Account Details › Public API Key). A key from an account with a role in TSI's entity registration gets 1,000 calls a day; the watch uses a few. Without it the watch reads CanadaBuys and the NYC City Record only |
    | `PORTAL_WATCH` | `off` stops the morning portal watch; Read the portals now still works |
+   | `ERROR_TRACKER_DSN` | optional (G-14b): a Sentry or GlitchTip project's DSN. Each logged error, from the server or a signed-in page, goes there as well as to the log, at most 30 a minute (10 of them from pages). Use an `https://` DSN. Only the server reads it; it never reaches a browser. Without it errors are in the log only |
+   | `LOG_FORMAT` | `text` for readable log lines instead of one JSON object each; leave unset on the live site so Railway's log search can filter on fields |
 
 6. **Settings → Networking → Generate Domain.** That URL plus the password is what Nikki gets.
 
@@ -76,6 +80,12 @@ Both put TSI RFP content on Railway's servers.
   ```
 
   On boot the start script unpacks it over the hosted data and deletes the pack once it has loaded (the volume is only 500 MB, so keep your own copy). Uploading a new snapshot later replaces everything on the hosted copy, including anything Nikki changed there. The database it replaces is moved to `data/backups/hosted.sqlite.pre-restore-<time>` (with its `-wal` and `-shm` files) rather than deleted (D-050); to go back, move those three files back over `data/hosted.sqlite` and restart.
+
+## Errors and health (G-14)
+
+Every log line is one JSON object with `level`, `scope`, `message` and its fields, already scrubbed of keys, cookies and email addresses. In Railway's log view, `@level:error` finds the errors; the "Reference …" a person sees on an error page is the `ref` field. With `ERROR_TRACKER_DSN` set, the same errors also reach the tracker, grouped by where they happened.
+
+A super admin signed in can open `/api/health?deep=1` for the state behind the plain health check: the job queue, each background task's last run (a task that stops running also shows on Today), AI errors in the last hour, the last backup, free space on the volume, and whether OpenAI and TypeSafe answer. Anyone else gets the plain `ok`, which is what Railway's health check reads.
 
 ## Backups (D-165)
 
@@ -110,7 +120,7 @@ PR ──merge──▶ main ──Railway──▶ staging  (own volume, fixtur
                  └─Promote to live─▶ production ──Railway──▶ live site
 ```
 
-- **Promote to live** (`.github/workflows/promote.yml`) fast-forwards `production` to the tip of `main`, or to a commit you name. It refuses a commit that isn't on `main` or whose CI isn't green. The live site restarts for about a minute, so run it when no one is mid-task.
+- **Promote to live** (`.github/workflows/promote.yml`) fast-forwards `production` to the tip of `main`, or to a commit you name. It refuses a commit that isn't on `main` or whose CI isn't green: both the tests (`check`) and the audit gate and secret scan (`security`, G-06). The live site restarts for about a minute, so run it when no one is mid-task.
 - **Staging's data** is its own: a separate volume, database and spend ceiling. Uploading a pack to staging (`railway volume files --environment staging --volume <staging volume> upload …`) never touches the live data.
 - **The marker.** Railway sets `RAILWAY_ENVIRONMENT_NAME`; any environment but `production` shows a Staging tag in the top bar (`src/lib/shell/site-env.ts`). A laptop shows nothing.
 
@@ -122,6 +132,11 @@ PR ──merge──▶ main ──Railway──▶ staging  (own volume, fixtur
 4. In staging, check the service has its **own new volume** at `/app/data`, not `rfx-data`.
 5. Staging variables: its own `SITE_PASSWORD`, `OPENAI_SPEND_CEILING_USD` = `3`, `SEED_FIXTURE_ON_EMPTY` = `1` (or upload a pack instead). Keep `OPENAI_API_KEY`, `TYPESAFE_API_KEY`, `AI_DEFAULT_PROVIDER`.
 6. Staging › Settings › Networking › **Generate Domain**. Optional: turn on **Serverless** so staging sleeps when idle.
+7. GitHub › Settings › Branches › add a rule for `main`: require the `check` and `security` status checks before merging (G-06).
+
+### Secret scan (G-06)
+
+CI's `security` job scans the files on each push with gitleaks (pinned, checksum checked; the `gitleaks/gitleaks-action` is the fallback if the download ever moves). It reads the files, not the history, so run one scan of the history once from a Mac with gitleaks installed: `gitleaks detect --source . --redact --config .gitleaks.toml`. Anything it finds is rotated with the provider, not just deleted.
 
 ## Later: Vercel
 

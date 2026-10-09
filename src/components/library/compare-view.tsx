@@ -126,7 +126,7 @@ function Side({ side: s, caption, shared, keep, locked, pending }: { side: Compa
           </TextLink>
         </h2>
       </div>
-      <p className="flex-1 px-4 py-3 text-table leading-6 break-words whitespace-pre-wrap">
+      <p className="flex-1 px-4 py-3 font-reading text-reading break-words whitespace-pre-wrap">
         {s.segments.map((g, i) =>
           g.changed !== shared && g.text.trim() ? (
             // The spaces around a run stay outside the underline.

@@ -134,6 +134,20 @@ describe("/api/ask", () => {
     expect(await missing.json()).toMatchObject({ ok: false, code: "not_allowed" });
   });
 
+  it("says a conversation that isn't the person's, or a wrong link, can't be found, with the panel's own lines (audit B1)", async () => {
+    const theirs = getDb().insert(S.ask_conversations).values({ person_id: "p-someone", actor_id: "someone.else", scope: "across" }).returning().get().conversation_id;
+    const other = await GET(new NextRequest(`${url}?conversation=${theirs}`));
+    const garbage = await GET(new NextRequest(`${url}?conversation=garbage`));
+    expect(other.status).toBe(404);
+    expect(garbage.status).toBe(404);
+    const body = await other.json();
+    expect(body).toMatchObject({ ok: false, code: "not_allowed", missing: true, message: "That conversation can't be found.", acts: false, spend: { allowance_usd: expect.any(Number) }, conversations: expect.any(Array) });
+    expect(body.role).toEqual(expect.any(String));
+    expect(body).not.toHaveProperty("turns");
+    // Someone else's conversation and a made-up id read the same, so the answer says nothing about whose it is.
+    expect(await garbage.json()).toEqual(body);
+  });
+
   it("loads a conversation's latest turns, and the ones before by the first one's id (H7)", async () => {
     script.push(say("One."), say("Two."), say("Three."));
     const first = await post({ message: "First", context: { path: "/today" } });

@@ -2,7 +2,7 @@ import { and, asc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { workflow_events } from "@/lib/domain/schema";
 import { actorName } from "@/lib/shell/people";
-import type { DocumentNote, DocumentSection } from "./document";
+import type { DocumentSection } from "./document";
 
 /**
  * Writer view W3: work on the proposal outside the app. A person takes some answers out to Word
@@ -38,11 +38,6 @@ export function scopeIds(sections: readonly DocumentSection[], scope: WordScope)
   return picked.flatMap((s) => s.blocks.flatMap((b) => (b.kind === "answer" ? [b.requirement_id] : [])));
 }
 
-const TONE_WORD: Record<DocumentNote["tone"], string> = {
-  blocked: "Can't be claimed",
-  contradicts: "Contradicts the registry",
-  unbacked: "No source backs this",
-};
 
 /** The margin notes on each answer as Word comments: what the words say that the app can't stand behind. Pure. */
 export function wordNotes(sections: readonly DocumentSection[]): Map<string, string[]> {
@@ -52,7 +47,7 @@ export function wordNotes(sections: readonly DocumentSection[]): Map<string, str
       if (b.kind !== "answer" || !b.item?.notes.length) continue;
       out.set(
         b.requirement_id,
-        b.item.notes.map((n) => `${TONE_WORD[n.tone]}: “${n.phrase}”. ${n.detail}`),
+        b.item.notes.map((n) => `${n.label}: “${n.phrase}”. ${n.detail}`),
       );
     }
   return out;

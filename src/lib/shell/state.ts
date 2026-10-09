@@ -1,4 +1,5 @@
 import { and, eq, inArray, notInArray } from "drizzle-orm";
+import { label } from "@/lib/rfp/labels";
 import { rfpShortName } from "@/lib/rfp/short-name";
 import type { Db } from "@/lib/domain/db";
 import { content_items, jobs, rfp_opportunities } from "@/lib/domain/schema";
@@ -35,8 +36,8 @@ export interface ShellState {
     /** The line that says what this page is for, the first time this person opens it. */
     hint: { id: string; text: string; href: string | null } | null;
   };
-  /** Ask UI, Needs you: something in Ask waits on this person (`askWaiting`). False while Ask is off. */
-  askWaiting: boolean;
+  /** Ask UI, Needs you: the conversation where something in Ask waits on this person (`askWaiting`), for the dot and the button to open. Null while Ask is off. */
+  askWaiting: string | null;
 }
 
 /** The page hint for this person on this path, with "Show me" pointed at the page's tour card. */
@@ -69,9 +70,9 @@ export function shellState(db: Db, path: string, actorId: string | Viewer, acts?
     rfpName: rfp ? rfpShortName(rfp) : null,
     itemId,
     itemTitle: item ? (item.title.length > 60 ? `${item.title.slice(0, 58).trimEnd()}…` : item.title) : null,
-    jobs: running.map((j) => j.progress_message ?? `${j.kind.replace(/_/g, " ")} running`),
+    jobs: running.map((j) => j.progress_message ?? `${label(j.kind)} running`),
     demo: isDemoMode(),
     onboarding: { role: me?.role ?? "viewer", chaptersDone: started.chaptersDone, hint: me ? pageHint(db, path, started.hintsSeen) : null },
-    askWaiting: !!me && askOn() && askWaiting(db, me.actorId),
+    askWaiting: me && askOn() ? askWaiting(db, me.actorId) : null,
   };
 }

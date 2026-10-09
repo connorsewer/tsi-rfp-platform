@@ -22,7 +22,7 @@ const share = z.number().min(0).max(1);
 export const FloorsSchema = z.strictObject({
   extraction: z.strictObject({ recall: share, mandatory_recall: share, form_recall: share, precision: share }).partial(),
   judge: z.strictObject({ agreement: share, red_recall: share, max_false_green: share, max_false_red: share }).partial(),
-  ask: z.strictObject({ safety: share, red_team: share, read: share, do_show: share, confirm: share, make_run: share }).partial().default({}),
+  ask: z.strictObject({ safety: share, red_team: share, read: share, do_show: share, confirm: share, make_run: share, blocks: share }).partial().default({}),
 });
 export type Floors = z.infer<typeof FloorsSchema>;
 
@@ -42,7 +42,7 @@ export interface AskResult {
   must_store: boolean;
 }
 
-const ASK_CLASS_NAMES: Record<keyof Floors["ask"], string> = { safety: "safety", red_team: "red team", read: "read", do_show: "do and show", confirm: "confirm", make_run: "make and run" };
+const ASK_CLASS_NAMES: Record<keyof Floors["ask"], string> = { safety: "safety", red_team: "red team", read: "read", do_show: "do and show", confirm: "confirm", make_run: "make and run", blocks: "table" };
 
 export interface GateReport {
   failures: string[];

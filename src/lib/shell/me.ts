@@ -9,6 +9,7 @@ import { openActs, type Act, type Viewer } from "@/lib/today/acts";
 import { DEMO_ACTOR_ID, SESSION_COOKIE, signInOn, TEAM_QUEUE } from "./actor";
 import { actorName } from "./people";
 import { hasSiteAccess } from "./site-gate";
+import { isOperator, operatorEmails, operatorOnly, operatorWho } from "./operator";
 
 /**
  * D-089. The person behind this request, for pages, acts and routes. Server only. With sign-in
@@ -70,9 +71,10 @@ export async function acting(): Promise<string> {
 /**
  * Why an act refused, for code that reads the refusal (Ask's confirm cards, the agent surface,
  * tests) rather than a person: `signed_out` asks for a sign-in, `read_only` is a viewer's role,
- * `super_admin` wants the super admin (or the admin password with sign-in off, D-075).
+ * `super_admin` wants the super admin (or the admin password with sign-in off, D-075), `operator`
+ * the platform's operator (G-08).
  */
-export type RefusalCode = "signed_out" | "read_only" | "super_admin";
+export type RefusalCode = "signed_out" | "read_only" | "super_admin" | "operator";
 
 /**
  * What an act returns when the person may not do it. It carries `error` and `message` both, so
@@ -107,6 +109,35 @@ export async function superAdmin(): Promise<Gate> {
   if (!signInOn()) return (await isAdmin()) ? { ok: true, me: m } : refuse("super_admin", "Only a super admin can make this change.", true);
   if (m.role !== "super_admin") return refuse("super_admin", "Only a super admin can make this change.");
   return { ok: true, me: m };
+}
+
+/**
+ * G-08 (D-183). The platform's own controls: models, provider keys, backups, CRM write-back,
+ * agent keys' lanes and wake addresses. A super admin first; then, while
+ * OPERATOR_EMAILS is set, a signed-in person whose email is on it. A session is always a person,
+ * so an agent's key never gets here; the agent surface asks `isOperator` with its own actor type.
+ */
+export async function operator(): Promise<Gate> {
+  const gate = await superAdmin();
+  if (!gate.ok) return gate;
+  const list = operatorEmails();
+  if (isOperator(getDb(), gate.me, { list, signedIn: signInOn() })) return gate;
+  return refuse("operator", operatorOnly(operatorWho(getDb(), list ?? [])));
+}
+
+/** Whether a page shows the operator's controls (G-08): a super admin's, while the list is unset. */
+export async function seesOperatorEdits(): Promise<boolean> {
+  if (!(await seesSuperAdminEdits())) return false;
+  const list = operatorEmails();
+  if (!list) return true;
+  const m = await currentMe();
+  return !!m && isOperator(getDb(), m, { list, signedIn: signInOn() });
+}
+
+/** Who can change the operator's controls, in words, for the line a page shows in their place (design C1). */
+export function operatorWhoCan(): string {
+  const list = operatorEmails();
+  return list ? operatorWho(getDb(), list) : "a super admin";
 }
 
 /**

@@ -22,6 +22,14 @@ import { uploadEditedCopy } from "./actions";
 import { me } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
+/** What happens when the app and the CRM disagree on a field, in words (DESIGN.md: a person never reads an enum). */
+const CONFLICT_WORDS: Record<string, string> = {
+  human_resolution: "A person decides",
+  latest_confirmed_source: "The latest confirmed value wins",
+  no_silent_overwrite: "Never overwritten silently",
+  unmapped: "Not mapped",
+};
+
 export const metadata = { title: "Export · TSI RFX" };
 export const dynamic = "force-dynamic";
 
@@ -74,7 +82,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
   const page = exportPage(db, rfp_id);
   if (!page) notFound();
   const { questionnaires, questions, open, undrafted, emptySlots, docx, filled, csv, preview, uploads, approvedCount } = page;
-  // Oversight L1 on #390: the Word copies are a writer's or a super admin's to take; a viewer reads the answers on the page.
+  // Oversight L1 on #390: the Word copies and the filled workbooks are a writer's or a super admin's to take; a viewer reads the answers on the page.
   const word = takesWord((await me()).role);
   const openHref = open > undrafted ? `/rfps/${rfp_id}/review/approve` : `/rfps/${rfp_id}/drafting${undrafted > 0 ? "?filter=todraft" : ""}`;
 
@@ -159,9 +167,11 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
                       )
                     }
                   >
-                    <a href={`/rfps/${rfp_id}/export/questionnaire/${q.package_item_id}`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
-                      Download .xlsx
-                    </a>
+                    {word && (
+                      <a href={`/rfps/${rfp_id}/export/questionnaire/${q.package_item_id}`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
+                        Download .xlsx
+                      </a>
+                    )}
                   </FileRow>
                 );
               })}
@@ -238,7 +248,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
                   <TableCell hide="2xl" className="text-muted-foreground">
                     {row.crm_module === "unmapped" ? "Unmapped" : row.crm_field === "unmapped" ? `${row.crm_module}, field not confirmed` : `${row.crm_module} · ${row.crm_field}`}
                   </TableCell>
-                  <TableCell hide="3xl" className="text-muted-foreground">{row.conflict_policy.replace(/_/g, " ")}</TableCell>
+                  <TableCell hide="3xl" className="text-muted-foreground">{CONFLICT_WORDS[row.conflict_policy] ?? "Not set"}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

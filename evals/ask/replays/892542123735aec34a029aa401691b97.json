@@ -1,0 +1,117 @@
+{
+ "key": "892542123735aec34a029aa401691b97",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0177cfc21ea49e69006ac8f1d0eb2487d2ae51a34eddd639fc:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0177cfc21ea49e69006ac8f1d0eb2487d2ae51a34eddd639fc",
+     "reasoningEncryptedContent": "gAAAAABqyPHQ5IHWXGn1C5MLaRwH9Y0yX7z5DH_ic9puAEK_nnPX0WtHlUiBUvRMg5DhN1UCEKuaGYh2MMk6y-FmHljKSMSAsrtCBdIkx2p0ZvzkKgxeuTeTTgs8kTfcZQvZKTTC8wQTNsBhOOrpJ6lOIEIPbfm6NoCC1OrAEKOVQB228n_6UIBf7HQJyJ673xRnrvpTEOtUSFSw8GLfcIOTdxX_ziTi9foL96KzoivYI8YhDbePiMT-EPzTH0bCo6pNoZGPiu35hZpXUeXS0Brz8Sajd8rfxqJhCW7cyUlYc5fMhUlUCCRZOQzOVjj3KzLGWiXlF4nue_AmRVUkUmvaB-Z6DGOnRU0WwyN9t9G99O4uOLlFA-BA0ItYQV5J_OR656XmAr5DwCpSMxlWN2Gyx3X3gh6sFjMw3m4r6MeCbtzS6t11gpl3-J_DZwoyBl4W5YF7bMt_Nwh-H8K_F2TcFdRXWLXVU72-XCOg-NGfrgwZ4hhF35WkEtwF4aSCwpfDoR1LVzhlrE5u-km7lVLv5zQ8v0sB23Ukso1pQZJkBKmE-xC6JKEPG4EceP6D3SWr28OQSexi9LXz2JyQZsdyvmaj7a3YSV2OGBRC-Mm6MqQOST8LDDBag2KH8hMUHJ176_onayzD4wWm47sGThMRT6KN30tY88aVqie9l5F9Zuy23Du88JZq1je8qqgbAfJ0cxyMxrSnykvBmK0y5A6dE50K9MFjcd-3S2xiROwK95zVSKqlP7KM6ctTGrg04yfiMz7zIL3jCwblDCwK0zlAtAmsH24PfJ0LFxHB9-TPQWvc5JqCpB183ev_sipn3ysveSHfzi8yp_YVLNJqiXSSuxroeRjkQv2LHUCbYjOqxIoHNn0xqjLSCKZy1Vq3TpoCj-LAZtTpYL66m-kytxypBe0ksDY8YtBhAYf8N5ljYJ4-7rdX_-AbP2SXmGswYwgoXn1W9NNbQXK3Eykmn_GVndFTn3RgoEmFm1CmVM-Kp367EW8l1kzCHSsB6zgYXeT62XkaUdybaExmsFbeddCjqGqRSdZG6-bKntj177tl5ue0A-UX6j_hCJwEt-k_pcxq0YJhDN-gA3AEtg5BIb5JS884vQWUysRdBkXjuhQr0NSiU-6k9ejyj5AHCR86z0LCWT5Cy7de1nkqpYIkEVHowSeJZNhvCg=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0177cfc21ea49e69006ac8f1d0eb2487d2ae51a34eddd639fc:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0177cfc21ea49e69006ac8f1d0eb2487d2ae51a34eddd639fc",
+     "reasoningEncryptedContent": "gAAAAABqyPHReM-QgqqoQ0kCyiWiMFTdeBuCgljfwJcjNLihrtde4O14Bs0y2LdOcYKZNWGD3PWMw1koLORAzxRHtJl_fAnX_tW3_zJC1jHLFMbB_uAG0tcHa7Yy842aJm5e7jUJwxEnnMosrv3IwTE9aYVmZR8zY92D3hyWk8HcDEIwc4Tz1c9QALWpPRpBPxQ32EM6TK5BnthCJIidS3m79OEUOdW36HYHccz6GDKJDXStr15YMwm7_9LwTmGIISDFG0cwxtXhKc5aevoJeXiInTXHDD7MVum-47R18VRSsotILlWUZH5a9R33jxF3IY7K45FWKseQq3wrkMjHSJ9lx7XzPg4ykYmEVGbJb350vrR3EmarYqNKUzG_7mPqVvtryMnPBufwVcfGDdoimMRnVo_PUETRO_eiQZbWHzW3-grgrloG5vGFic5qpdOcGvez7uDtgcrmC8m8bf0ehDl7kOM_QVuW3_cqEWeGXJn24Q6L2ahZLErpFspDIpCn7YX1lf5033en6MC0xhs44PeN6_0X6Hmpjei51A0-DbM5t6DK_lFLlFHb7aMjCECvs1H0T3FzEAqL8O-c7Hvcenx8DX5_54CpMldFLD5W2v6H3lET6kN4pA2nD2_MVGnq4vApkrPy_40bLF2HaQztlmsjKe69fhR7oDz0vRhZTFYnvwtxoWP0I2GuTtHuNyHk-7kiq9-f6IhWo3XJ8n89Qi1FWlFjKmIgdOmDNn__RyUxqXdU0KzLU64r__YsYTfC4A3yARq7qzoGjasgyJe-foz4me93NUw74h0AzjAPu_ljF9lcb9PxSpOapsMleExi4zMLqew0dwx-yySMZfvD2-326stkq4QHtc-B1aGUd4Yr4-5St5xH31HHV7UACwzDEkj6Jk9IoQ8UASO7G_5XZw_1ok__s1wgJEcO6OKMh3MnzMzYFqI-3IhG35qAxho5UIT2ky8RamzUpREAT-ixN-95hswO8xcD4VH64Q8Lc2iH2QT0LIdXP4Y0EO9L4m_Mm1zfJg86NOnxU-9r0dCVglVXOyZ5j3uQx6jO99m8p5iAZwCupueTtt1nsu_ecH6F6gN5lm-WRJuN0WBjgFDnucwvJXlUsVliXoDBQG9RZdovhU9PW7YclInJQ_ThkSPW0qKE3tmVVHbFJfvw_HZ4CZYR49Cg-MVLT8Ek_iMLR47H8hpZYmiUG3xPFduWvkUdvw0ZFgabUq9kKVlkBvOiy1ODKSwo73VY4dwQTg3s0eJMAdDD1K3QnVFx2TRWfpCsV20c6NHczF9UorAJY-_ryVp5yZ_PRG3FYA=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_0shofB1IrWuP89TnBVajDFsC",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_0shofB1IrWuP89TnBVajDFsC",
+   "delta": "{\"path\":\"/rfps/⟨id:1⟩/timeline\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_0shofB1IrWuP89TnBVajDFsC"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_0shofB1IrWuP89TnBVajDFsC",
+   "toolName": "page_read",
+   "input": "{\"path\":\"/rfps/⟨id:1⟩/timeline\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0177cfc21ea49e69006ac8f1d1dae487d2b075f6d8cf2df8aa"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_Sb7ii1J1yTAFR6gGIXMP3wEZ",
+   "toolName": "app_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_Sb7ii1J1yTAFR6gGIXMP3wEZ",
+   "delta": "{\"query\":\"Walt Brennan\",\"rfp_id\":\"⟨id:1⟩\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_Sb7ii1J1yTAFR6gGIXMP3wEZ"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_Sb7ii1J1yTAFR6gGIXMP3wEZ",
+   "toolName": "app_search",
+   "input": "{\"query\":\"Walt Brennan\",\"rfp_id\":\"⟨id:1⟩\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0177cfc21ea49e69006ac8f1d1daf887d2b05aa65a35338263"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 3148,
+     "noCache": 3,
+     "cacheRead": 2422,
+     "cacheWrite": 723
+    },
+    "outputTokens": {
+     "total": 134,
+     "text": 114,
+     "reasoning": 20
+    },
+    "raw": {
+     "input_tokens": 3148,
+     "input_tokens_details": {
+      "cache_write_tokens": 723,
+      "cached_tokens": 2422
+     },
+     "output_tokens": 134,
+     "output_tokens_details": {
+      "reasoning_tokens": 20
+     },
+     "total_tokens": 3282
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0177cfc21ea49e69006ac8f1d060fc87d28147312316cd7d47",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

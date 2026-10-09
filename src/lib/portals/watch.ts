@@ -1,3 +1,4 @@
+import { log } from "@/lib/log/logger";
 import crypto from "node:crypto";
 import { desc, eq, inArray, isNotNull } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
@@ -228,13 +229,13 @@ export async function tickPortalWatch(db: Db, gateway: AiGateway, now = new Date
     const plan = await planPortalWatch(db, sources, now);
     const ids = applyPortalWatch(db, plan, { id: PORTAL_WATCH_ACTOR, type: "system" }, now);
     if (ids.length) (await import("@/lib/intake/auto-classify")).classifyInBackground(db, gateway, ids);
-    console.log(`[portals] ${watchSummary(plan.sources, ids.length)}`);
+    log.info("portals", watchSummary(plan.sources, ids.length), { added: ids.length });
     // D-162. A portal that couldn't be read is a failed morning for that portal, though the others came in.
     const failed = plan.sources.filter((s) => s.error);
     recordBackgroundRun(db, "portal_watch", failed.length === 0, failed.length ? failed.map((s) => `${s.name}: ${s.error}`).join("; ") : null, now);
     return ids;
   } catch (err) {
-    console.error("[portals]", err);
+    log.error("portals", "watch failed", { err });
     recordBackgroundRun(db, "portal_watch", false, err, now);
     return null;
   } finally {

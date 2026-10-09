@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { acceptInvite, accountsByPerson, actorIdFor, firstSuperAdmin, invite, inviteFor, passwordOk, hashPassword, safeNext, sessionPerson, setRole, signIn, signOut, signOutEverywhere, superAdminCount, teamAccounts, turnOff } from "./accounts";
+import { acceptInvite, accountsByPerson, actorIdFor, firstSuperAdmin, invite, inviteFor, passwordOk, hashPassword, safeNext, sessionPerson, setRole, SIGN_IN_FAILED_CAP, signIn, signOut, signOutEverywhere, superAdminCount, teamAccounts, turnOff } from "./accounts";
 
 const NOW = new Date("2026-09-26T15:00:00Z");
 const PASSWORD = "a long enough sentence";
@@ -102,7 +102,7 @@ describe("roles and turning off", () => {
     expect(sessionPerson(db, s, NOW)).toBeNull();
     expect(signIn(db, { email: "maya.chen@tsico.com", password: PASSWORD }, NOW).ok).toBe(false);
     const events = db.select().from(S.workflow_events).where(eq(S.workflow_events.related_object_id, maya.person_id)).all();
-    expect(events.map((e) => e.event_type)).toEqual(["account.invited", "account.activated", "account.role_changed", "account.turned_off"]);
+    expect(events.map((e) => e.event_type)).toEqual(["account.invited", "account.activated", "account.role_changed", "account.turned_off", "account.sign_in_failed"]);
   });
 
   it("signs out one browser, or every one", () => {
@@ -147,4 +147,37 @@ describe("Settings › Team list (D-166)", () => {
     expect(rows[0]).toMatchObject({ email: "nikki.parker@tsico.com", lastSignIn: NOW.toISOString() });
     expect(rows[1].lastSignIn).toBeNull();
   });
+});
+
+describe("sign-ins on the record (G-05)", () => {
+  const of = (db: ReturnType<typeof seed>["db"], type: "account.signed_in" | "account.sign_in_failed") =>
+    db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, type)).orderBy(S.workflow_events.sequence).all();
+
+  it("records a sign-in with the address it came from", () => {
+    const { db, nikki } = seed();
+    signIn(db, { email: "nikki.parker@tsico.com", password: PASSWORD, address: "203.0.113.7" }, NOW);
+    expect(of(db, "account.signed_in")).toEqual([expect.objectContaining({ actor_id: "nikki.parker", related_object_id: nikki.person_id, metadata: { address: "203.0.113.7" } })]);
+  });
+
+  it("records a refusal naming the account only when the email is one, and never what was typed", () => {
+    const { db, nikki } = seed();
+    signIn(db, { email: "nikki.parker@tsico.com", password: "a wrong but long password", address: "203.0.113.7" }, NOW);
+    signIn(db, { email: "my secret password typed in the wrong box", password: "x", address: "198.51.100.2" }, NOW);
+    const [known, unknown] = of(db, "account.sign_in_failed");
+    expect(known).toMatchObject({ actor_id: "nikki.parker", related_object_id: nikki.person_id, metadata: { address: "203.0.113.7", known_account: true } });
+    expect(unknown).toMatchObject({ actor_type: "system", actor_id: "auth.signIn", related_object_id: null, metadata: { address: "198.51.100.2", known_account: false } });
+    const stored = JSON.stringify(of(db, "account.sign_in_failed"));
+    for (const typed of ["wrong but long", "secret password", "wrong box"]) expect(stored).not.toContain(typed);
+  });
+
+  it("stops writing refusals past the caps, per account and all told, until the window moves", () => {
+    const { db } = seed();
+    for (let i = 0; i < SIGN_IN_FAILED_CAP.per_account + 5; i++) signIn(db, { email: "nikki.parker@tsico.com", password: "nope", address: `10.0.0.${i}` }, NOW);
+    expect(of(db, "account.sign_in_failed")).toHaveLength(SIGN_IN_FAILED_CAP.per_account);
+    for (let i = 0; i < SIGN_IN_FAILED_CAP.total + 20; i++) signIn(db, { email: `nobody${i}@example.com`, password: "nope", address: `10.1.0.${i % 250}` }, NOW);
+    expect(of(db, "account.sign_in_failed")).toHaveLength(SIGN_IN_FAILED_CAP.total);
+    const later = new Date(NOW.getTime() + SIGN_IN_FAILED_CAP.window_ms + 60_000);
+    expect(signIn(db, { email: "nikki.parker@tsico.com", password: "nope" }, later).ok).toBe(false);
+    expect(of(db, "account.sign_in_failed")).toHaveLength(SIGN_IN_FAILED_CAP.total + 1);
+  }, 60_000);
 });

@@ -1,3 +1,5 @@
+import { recordBackgroundRun } from "@/lib/shell/background-health";
+import { log } from "@/lib/log/logger";
 import { and, asc, eq, gte, inArray, isNull, lt, lte, or, sql } from "drizzle-orm";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { plainError } from "@/lib/ai-gateway/plain-error";
@@ -114,7 +116,7 @@ function againPayload(db: Db, job: JobRow): Record<string, unknown> | null {
   try {
     return def.again(db, job);
   } catch (err) {
-    console.error("[queue]", job.job_id, err);
+    log.error("queue", "retry check failed", { job_id: job.job_id, err });
     return null;
   }
 }
@@ -208,8 +210,10 @@ function tick(w: Worker): void {
 function safeTick(w: Worker): void {
   try {
     tick(w);
+    recordBackgroundRun(w.db, "job_queue", true);
   } catch (err) {
-    console.error("[queue]", err);
+    log.error("queue", "tick failed", { err });
+    recordBackgroundRun(w.db, "job_queue", false, err);
   }
 }
 
@@ -227,7 +231,7 @@ function launch(w: Worker, job_id: string, work: () => Promise<unknown>): void {
     try {
       settle(w, job_id, failure);
     } catch (err) {
-      console.error("[queue]", job_id, err);
+      log.error("queue", "settle failed", { job_id, err });
     }
   }).finally(() => {
     w.active.delete(job_id);

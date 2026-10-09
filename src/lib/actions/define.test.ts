@@ -87,6 +87,7 @@ describe("closedOk", () => {
     expect(closedOkAllowed("rfp_reopen")).toBe(true);
     expect(closedOkAllowed("debrief_record")).toBe(true);
     expect(closedOkAllowed("outcome_record")).toBe(true);
+    expect(closedOkAllowed("go_no_go_make")).toBe(true);
     expect(closedOkAllowed("plan_add_task")).toBe(false);
     expect(() => defineAction({ ...noteDef, name: "plan_sneak", closedOk: true })).toThrow(/closedOk/);
   });

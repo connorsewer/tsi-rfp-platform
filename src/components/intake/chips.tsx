@@ -6,11 +6,11 @@ const SUGGESTED = "inline-flex h-5 max-w-full items-center gap-1 rounded-xs bord
 
 /**
  * The classifier's reading, as a suggestion: dashed and neutral, never a verdict hue
- * (intake.md "Classification"). A refused provider reads "Not scored", said in words.
+ * (intake.md "Classification"). Not yet read, or a read that could not run, is one word: "Not read" (design audit S2-10).
  */
 export function ClassificationChip({ classification, unavailable }: { classification: string; unavailable?: boolean }) {
-  if (unavailable) return <span className="text-meta text-muted-foreground">Not scored</span>;
-  if (classification === "unclassified") return <span className="text-meta text-muted-foreground">Not read yet</span>;
+  if (unavailable) return <span className="text-meta text-muted-foreground">Not read</span>;
+  if (classification === "unclassified") return <span className="text-meta text-muted-foreground">Not read</span>;
   return (
     <span className={SUGGESTED}>
       <span className="truncate">{label(classification)}</span>

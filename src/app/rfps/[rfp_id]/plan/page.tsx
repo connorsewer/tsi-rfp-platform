@@ -132,6 +132,72 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
       editQuestions={canEditQuestions ? { save: submitKickoffQuestions.bind(null, rfp_id) } : null}
     />
   );
+  // A task can exist before the plan does (one added by a person or through Ask); the empty plan never hides it (design audit S1-07).
+  const tasksSection = (
+    <section aria-labelledby="tasks-h" className="flex flex-col gap-3">
+      <SectionHeading id="tasks-h" title="Proposal gaps and assignments" meta={tasksDone ? `${tasksDone} of ${tasks.length} done` : tasks.length} />
+      <Table frameClassName="border-t border-border" aria-label="Tasks with owner, dates, effort range and status">
+        <TableHeader>
+          <TableRow>
+            {["Task", "Type", "Owner", "Starts", "Due", "Effort", "Status"].map((h) => (
+              <TableHead key={h} numeric={h === "Effort"} hide={DROP[h]}>
+                {h}
+              </TableHead>
+            ))}
+            <TableHead className="w-9">
+              <span className="sr-only">Row actions</span>
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {tasks.map((t) => (
+            <TaskRow
+              key={t.task_id}
+              task={{ task_id: t.task_id, title: t.title, due_at: t.due_at, removable: canRemoveTask(t) }}
+              canEdit={canEdit}
+              lastDay={lastDay}
+              edit={submitTaskEdit.bind(null, rfp_id)}
+              remove={submitTaskRemoval.bind(null, rfp_id)}
+              cells={{
+                middle: (
+                  <>
+                    <TableCell hide="3xl" className="whitespace-nowrap">
+                      {label(t.task_type)}
+                    </TableCell>
+                    <TableCell className="py-0">
+                      <TaskOwnerSelect
+                        taskId={t.task_id}
+                        title={t.title}
+                        ownerId={t.owner_id}
+                        roleText={roleLabel(t.owner_role)}
+                        people={owners}
+                        assign={submitTaskOwner.bind(null, rfp_id)}
+                      />
+                    </TableCell>
+                    <TableCell hide="2xl" className="whitespace-nowrap">
+                      {plannedDay(t.start_at)}
+                    </TableCell>
+                  </>
+                ),
+                after: (
+                  <>
+                    <TableCell hide="4xl" numeric className="whitespace-nowrap">
+                      {t.effort_hours_low === null || t.effort_hours_high === null ? <span className="text-tertiary">Not estimated</span> : `${t.effort_hours_low} to ${t.effort_hours_high} h`}
+                    </TableCell>
+                    <TableCell className="py-0 whitespace-nowrap">
+                      <TaskStatusSelect taskId={t.task_id} title={t.title} status={t.status} setStatus={submitTaskStatus.bind(null, rfp_id)} />
+                    </TableCell>
+                  </>
+                ),
+              }}
+            />
+          ))}
+        </TableBody>
+      </Table>
+      {canEdit && <AddTask lastDay={lastDay} add={submitNewTask.bind(null, rfp_id)} />}
+    </section>
+  );
+
   return (
     <PageFrame>
       {/* Audit A5-09: the page's main act sits at the top, where the page opens, not under the timeline. */}
@@ -287,7 +353,9 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                 : "The plan is drafted for the suggested tier once the RFP is pursued."
           }
         />
-      ) : (
+      ) : null}
+      {milestones.length === 0 && tasks.length > 0 && tasksSection}
+      {milestones.length === 0 ? null : (
         <>
           {waived === null ? (
             <section aria-labelledby="kickoff-h" className="flex flex-col gap-3">
@@ -306,68 +374,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
             </details>
           )}
 
-          <section aria-labelledby="tasks-h" className="flex flex-col gap-3">
-            <SectionHeading id="tasks-h" title="Proposal gaps and assignments" meta={tasksDone ? `${tasksDone} of ${tasks.length} done` : tasks.length} />
-            <Table frameClassName="border-t border-border" aria-label="Tasks with owner, dates, effort range and status">
-              <TableHeader>
-                <TableRow>
-                  {["Task", "Type", "Owner", "Starts", "Due", "Effort", "Status"].map((h) => (
-                    <TableHead key={h} numeric={h === "Effort"} hide={DROP[h]}>
-                      {h}
-                    </TableHead>
-                  ))}
-                  <TableHead className="w-9">
-                    <span className="sr-only">Row actions</span>
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {tasks.map((t) => (
-                  <TaskRow
-                    key={t.task_id}
-                    task={{ task_id: t.task_id, title: t.title, due_at: t.due_at, removable: canRemoveTask(t) }}
-                    canEdit={canEdit}
-                    lastDay={lastDay}
-                    edit={submitTaskEdit.bind(null, rfp_id)}
-                    remove={submitTaskRemoval.bind(null, rfp_id)}
-                    cells={{
-                      middle: (
-                        <>
-                          <TableCell hide="3xl" className="whitespace-nowrap">
-                            {label(t.task_type)}
-                          </TableCell>
-                          <TableCell className="py-0">
-                            <TaskOwnerSelect
-                              taskId={t.task_id}
-                              title={t.title}
-                              ownerId={t.owner_id}
-                              roleText={roleLabel(t.owner_role)}
-                              people={owners}
-                              assign={submitTaskOwner.bind(null, rfp_id)}
-                            />
-                          </TableCell>
-                          <TableCell hide="2xl" className="whitespace-nowrap">
-                            {plannedDay(t.start_at)}
-                          </TableCell>
-                        </>
-                      ),
-                      after: (
-                        <>
-                          <TableCell hide="4xl" numeric className="whitespace-nowrap">
-                            {t.effort_hours_low === null || t.effort_hours_high === null ? <span className="text-tertiary">Not estimated</span> : `${t.effort_hours_low} to ${t.effort_hours_high} h`}
-                          </TableCell>
-                          <TableCell className="py-0 whitespace-nowrap">
-                            <TaskStatusSelect taskId={t.task_id} title={t.title} status={t.status} setStatus={submitTaskStatus.bind(null, rfp_id)} />
-                          </TableCell>
-                        </>
-                      ),
-                    }}
-                  />
-                ))}
-              </TableBody>
-            </Table>
-            {canEdit && <AddTask lastDay={lastDay} add={submitNewTask.bind(null, rfp_id)} />}
-          </section>
+          {tasksSection}
 
           <section aria-labelledby="forms-h" className="flex max-w-measure flex-col gap-3">
             <SectionHeading id="forms-h" title="Forms and exhibits" meta={forms.count || undefined} />

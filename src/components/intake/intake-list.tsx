@@ -153,7 +153,7 @@ export function IntakeList({ rows, selectedId, compact = false }: { rows: Intake
                     <span className="shrink-0 text-meta text-muted-foreground tabular-nums">{day(r.received, zone)}</span>
                   </span>
                   <span className="truncate text-meta text-muted-foreground">
-                    {r.sender ?? label(r.channel)} · {r.converted ? "Converted" : r.review_outcome ? (r.routed_to ? `Routed to ${r.routed_to}` : outcomeLabel(r.review_outcome)) : r.failed ? "Not read" : r.classification === "unclassified" ? "Not read yet" : label(r.classification)}
+                    {r.sender ?? label(r.channel)} · {r.converted ? "Converted" : r.review_outcome ? (r.routed_to ? `Routed to ${r.routed_to}` : outcomeLabel(r.review_outcome)) : r.failed ? "Not read" : r.classification === "unclassified" ? "Not read" : label(r.classification)}
                   </span>
                 </Link>
               </li>

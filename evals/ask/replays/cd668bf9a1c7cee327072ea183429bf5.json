@@ -1,0 +1,78 @@
+{
+ "key": "cd668bf9a1c7cee327072ea183429bf5",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f92a743ee733410006ac8f2c9cf5887d2a2ada55ea2bb987f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f92a743ee733410006ac8f2c9cf5887d2a2ada55ea2bb987f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f92a743ee733410006ac8f2c9cf5887d2a2ada55ea2bb987f",
+   "delta": "Your **Word copy of the draft** is ready in the download panel. It contains all 20 questions, including the 15 answers as they stand now; five questions have no draft yet. You can edit the copy and upload it back. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f92a743ee733410006ac8f2c9cf5887d2a2ada55ea2bb987f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f92a743ee733410006ac8f2c9cf5887d2a2ada55ea2bb987f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7926,
+     "noCache": 3,
+     "cacheRead": 7756,
+     "cacheWrite": 167
+    },
+    "outputTokens": {
+     "total": 87,
+     "text": 87,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7926,
+     "input_tokens_details": {
+      "cache_write_tokens": 167,
+      "cached_tokens": 7756
+     },
+     "output_tokens": 87,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8013
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f92a743ee733410006ac8f2c89f3c87d29a82e461b96ee25f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
