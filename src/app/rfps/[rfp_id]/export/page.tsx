@@ -1,6 +1,6 @@
 import { countLocale } from "@/lib/format/count";
-import { and, desc, eq, like, or } from "drizzle-orm";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { Quiet, Section } from "@/components/decide/section";
 import { UploadCopy } from "@/components/export/upload-copy";
 import { formatDateTime, formatDeadlineTime } from "@/components/rfp/dates";
@@ -15,11 +15,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRow
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 import { getDb } from "@/lib/domain/db";
-import { latestResponses } from "@/lib/domain/latest-version";
-import { package_items, requirements, workflow_events } from "@/lib/domain/schema";
-import { lastEvent, type ExportEventRow } from "@/lib/export/paths";
-import { documentImportsFor } from "@/lib/export/upload";
-import { crmPreview } from "@/lib/export/crm";
+import { exportPage } from "@/lib/export/export-page";
+import type { ExportEventRow } from "@/lib/export/paths";
 import { uploadEditedCopy } from "./actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
@@ -72,51 +69,31 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
   const frame = rfpFrameForPage(db, rfp_id);
   const when = (iso: string) => (frame ? formatDeadlineTime(iso, frame.rfp.submission_timezone, frame.deadlineSource) : formatDateTime(iso));
 
-  const questionnaires = db
-    .select()
-    .from(package_items)
-    .where(and(eq(package_items.rfp_id, rfp_id), or(eq(package_items.document_type, "questionnaire"), like(package_items.original_filename, "%.xlsx"))))
-    .all()
-    .filter((q) => q.version_status !== "superseded");
-
-  // S-02: the pre-flight. Questions without an approved answer, and questionnaire cells that would go out empty.
-  const latest = latestResponses(db, rfp_id);
-  const reqs = db.select({ id: requirements.requirement_id, kind: requirements.kind, slot: requirements.answer_slot }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all();
-  const questions = reqs.filter((r) => r.kind === "question");
-  const approved = (id: string) => latest.get(id)?.status === "approved";
-  const open = questions.filter((q) => !approved(q.id));
-  const undrafted = open.filter((q) => !latest.get(q.id) || latest.get(q.id)!.status === "not_started").length;
-  const emptySlots = questionnaires.length > 0 ? reqs.filter((r) => r.slot && !approved(r.id)).length : 0;
-  const openHref = open.length > undrafted ? `/rfps/${rfp_id}/review/approve` : `/rfps/${rfp_id}/drafting${undrafted > 0 ? "?filter=todraft" : ""}`;
-
-  const docx = lastEvent(db, rfp_id, "export.docx_created");
-  const filled = new Map(questionnaires.map((q) => [q.package_item_id, lastFill(db, rfp_id, q.package_item_id)] as const));
-  const csv = lastEvent(db, rfp_id, "export.zoho_csv_created");
-  const preview = crmPreview(db, rfp_id);
-  const uploads = documentImportsFor(db, rfp_id);
-
-  const approvedCount = questions.length - open.length;
+  const page = exportPage(db, rfp_id);
+  if (!page) notFound();
+  const { questionnaires, questions, open, undrafted, emptySlots, docx, filled, csv, preview, uploads, approvedCount } = page;
+  const openHref = open > undrafted ? `/rfps/${rfp_id}/review/approve` : `/rfps/${rfp_id}/drafting${undrafted > 0 ? "?filter=todraft" : ""}`;
 
   const rail = (
     <>
       <RailBlock id="preflight-h" label="Before you export">
-        {questions.length === 0 ? (
+        {questions === 0 ? (
           <p className="text-title-sm font-semibold text-muted-foreground">No questions extracted yet</p>
         ) : (
           <>
             <p className="text-title-sm font-semibold tabular-nums">
-              {approvedCount.toLocaleString()} of {countLocale(questions.length, "question")} approved
+              {approvedCount.toLocaleString()} of {countLocale(questions, "question")} approved
             </p>
-            <Meter value={approvedCount} max={questions.length} label="Questions approved" barClassName="w-full max-w-48" />
+            <Meter value={approvedCount} max={questions} label="Questions approved" barClassName="w-full max-w-48" />
             {emptySlots > 0 && <p className="text-table text-muted-foreground">{countLocale(emptySlots, "questionnaire cell")} would go out empty.</p>}
           </>
         )}
       </RailBlock>
       {/* Audit RF-17 (P3): while answers are open, the next act is approving them; once all are in, it is the buyer's file. */}
       <div className="flex flex-col items-start gap-2 border-t border-border pt-5">
-        {open.length > 0 ? (
+        {open > 0 ? (
           <Link href={openHref} className={buttonVariants({ variant: "default" })}>
-            Open the {open.length.toLocaleString()} still to approve
+            Open the {open.toLocaleString()} still to approve
           </Link>
         ) : (
           <a href={`/rfps/${rfp_id}/export/word?copy=approved`} download className={buttonVariants({ variant: "default" })}>
@@ -256,12 +233,3 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
   );
 }
 
-/** The last fill of one questionnaire. */
-function lastFill(db: ReturnType<typeof getDb>, rfp_id: string, package_item_id: string): ExportEventRow | undefined {
-  return db
-    .select()
-    .from(workflow_events)
-    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "export.xlsx_filled"), eq(workflow_events.related_object_id, package_item_id)))
-    .orderBy(desc(workflow_events.sequence))
-    .get();
-}
