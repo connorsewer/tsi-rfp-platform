@@ -1,0 +1,92 @@
+{
+ "key": "04d1692cbc5a5e8a73f4546e96f157e9",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_004c01c35d93cd99006ac9064ede6087d2a91d154a56bd2428:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_004c01c35d93cd99006ac9064ede6087d2a91d154a56bd2428",
+     "reasoningEncryptedContent": "gAAAAABqyQZOxPdqHelK_el2Gf7XeXHfbyUhQsb38oJzV4czND6Uw-iLJmpqUcAuSEpzDmwtmrQgliiHXElGsG6yGU3ie3V6D38W-JMIwGCyUoLifTeRZ5XhCf0V6mNw8KbYrinIRRbL3BY3qc98vrMtMEZiskbAnl3aIkhmKc_zZivU1oXkeBH434PXO9k3UEC8oLq76HmvaMiFp7h6DeeGRrz5YWeaZSiMavYd703Mmez5CbWikbqS28bjOHHkhyEt0vh67Zn00D8kl6LI714GyVIetviGGm4j_5M-5T0jmNAZRhlmVeIl_Rqe_n2Vpsku-B10D_IGOtD8o5TYMh1gYieVJMHsJbirubgZFtEMo4ZG2YaYiBSZGKvjE5Rv220g2_Ea6bnAKT5I6loNUfeZgHz506ISPuwYMUC_hD0PhCGgSeUqylGXHatFSDoJ8k2AE7vAnroG47J2MyE2ygXyURHCkQCAxTA7vT0DIaCznedE-EzhQndf-m6wZQ2Sy0IXU17G1qHaE-txOVE_R5fUmDzdp3mbkjh3JCHvpTNrWwZPSxv2P29niR4aGDcJUBvvv-rA5QzXyV-e7JuuLYyMK7nDCKUnPeXlYKew7mg4ZWTtSoQ9DuphOjaBzEj4ixAcexo-0WpMpnRgXyfx2YsyaYnU0O8Dh6mQxyUptdWYkwT1ul_Quz1s6tC51A0E1iaKUNujQADMtx0ssZ3aKRgPJR8D6olA3b8MCJdTnjniUuBpRgEAxHCBgWc3YToEk2w4J5Ja7H-QIO_YNsUQlQeOvKrAUOm2kU6sY03OUr_0V79KyptAGhn5IiQknLSfemNMJY0ciMEBY0TZYb57N6xmGfTD6AbZswe6cswk45z2GfNBtvCIbj4axd1mTg5QwLcW2vaWuvTZoLKjcg6-8K3h18BoJA_sL4TNV5oBs7qLQyywyp_xvnCEuPsYVCUFkoo8WmzjyA0VninGmNPo7KDuWxi35rVxJ5btWm8-7O3ReFaYAQqnGvZNDH0DEvftTl0UxjUG1xiFGACcu8bbLn4w4ZEnbKpgmUV0SHHt_3dds72SL1HGuC3iRGpGU9L44fqHkGUgak24ZWtI7uHUVLZaPFPN7ozKSTkfuvJsh2ojB8Qtt-EiB9sddfH3o-31rgczjDI5n6is-qtlEWy4br5DyTdklo5XnA=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_004c01c35d93cd99006ac9064ede6087d2a91d154a56bd2428:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_004c01c35d93cd99006ac9064ede6087d2a91d154a56bd2428",
+     "reasoningEncryptedContent": "gAAAAABqyQZRSVyX_kxTT8IrxYePINaRYfOElMpa1JUg9Qokno1XQPNjkZb6iIOfZYPlGlebU7ILXxgwTYkanQzwNoE3tjiF2wcCVR6TZH1R4HhvJZZLnkKlXyBrOpOkGVDnaOmIlT2H6oKi3lEY6IrXKWKTiQQvyuI88PZoCMaeOUV6LU03lbiMUIOmOUFjeEn4Vy1dePQSVAhOXgSG3DN5WaBjLF-1gV0tQZ_j8XaoS3J4-Zg3V8pRZqanx5JN77G2XFULMUrQacFH6jhXqMJEaIPEjTgOmsvT3AGcV3FCPpdVeDi72DBpoBCsXHRbK1R1VSl_HPqfBgpUST17L41Ex0WgijGUdcPRv5EctnaILKoMiP1beBnnjDDmpHzplakAAhw5mzQbcgbb0jK0Rre2eS_xtXYkrM3LPZuJFVzf3WMSxNfual08TFdZrOtGbBRaKs4QVRctsxCJe5xz1C6EtfuvHKPdsAKU-7clAUx9HKpekAYqJ1IfZUZeLUWsImI4y48oJzwhd45ba2QVAls3Iqg_Iz8fMzSbsh0LUElk7_2px7rDanRhGPWxHnpdiORXMjU1uuMutey-p0CEU0tD6kXJ1WPljHIe7UQ-IApU62JeHpjs3jDDyon1LkHCqlqIZLgp624KXOQ9UpRQQSOq59eXUuE_bhdWmyJigf7pIoovOz0HSWZ3J7V1e2izWXkvCl_9q5reRPVwKUB-86Qpxz7sC4iAGVcscxfDQEeyORZED3Vgb6tDe2dB1W9kdeWHEftvADigm2M7xccvdKmjO3z6OtlG29Ddv8YspNH4lJFcyHpQTsVQjIhUxY89v_TvcDLBQzx6-bDzZ7LOLIUzZ_2cdKfzUumX5mn8g7_r0PIuB-20cxSvuS7tVJEb5ePOxQ6lh9AAdefgCJAPgXZxaoVqZ3HbzDOpZ2tHcURuRCq3AicTDSAUI7pWHqkNmb4geSNVBz46U6mp8bmju-MdO2ve_rZCM6YHQZorZQWvst0GBsRCmhb9THvFY3DMqPJOm_eoH6EestIKeJYGcRyjFabu9qAv7KFu_0ckXGzplpVuQq6hIJ6pxqPzE7wEJcZyOa0g0fJ5bU8V8sacKAYzBFlRNNi3vpUn6VCwruOvgjBeHLZAZCRGdraUlOFYpDCwaFZtoIe6ctcteNjkVkd3Y7KBqgUb7Y7kvM-K7oHZS6LiIYMDfEuNF4pDeFbmmccz8ANvBzqgHmbkg0SNvvkhVJmsw211Mw1Ot019A2Lt5AUiHepDjX3eesNP_zUveFZ__cIWk0_B9riWlBHxZL94-3fxRT6w8o13gthY7NfOrZo8ivwQ4jAUgoC6rT7zsxT6tbk37Cmg3ZeFNI9YQ15XD3X7JaQXhULBwJ-iEXzTg_h9ZhNf7ohvboMGaKVwag3fvfLUaaEIMobQ0VhYptjQKTtMrMzNFmq75NGEKbRnuY-sln2CrNgdvcmgioEI4L7RNGNi9du5OdYlD4XWGLO_5SDGSgf6qptXM95KFB7S86IZzSfrGBBYX9deBE8Zt4w5SdrXs44Fr4txTqkeMEL36LAiP8b6bPb0mGoWt4KKatTw4zEJDAk17VeXq-g0KXj2r9Tz2vddfgq3RCCTIvGbqxx-OlpEDhFLZDZxaSruUSnOVp38EdteQFEUT0XR33y7e5u-iIkzM7iK77Eik7wa_cplzXGOZ1_RiKDMqsufbdieUr2hl71oeZpjnQYeIFYPgeH5hQA8dEwetstsCMTr5Mt7cLMcbR8q8oFBLub-he0cXKH-fIw-7hPAOf5TbSgIoGvwgBXKyNhqLhXFkYMh2cQI2GyjFbnLMA_7P1udFTrPzvID4dznBJYI2iDe-7g5Fmk5FoztFXjZzAbahnk8UsoCAKGKG5W5QDDS3WIVzpODBKaZY1_f9VXg3wWKvOV1F_u6Q2FxXq4UyoeanJYuIrseMaPiMwRLA-YyUudLpGt1AufvGKoX6muI449oV2-7fdg0NW3N8fslWZ_BKex9OAPXFUWCkVkpsmq-mJi1HZhc2RhhFJXKTevONhnz7iiIGNCfc5tEGaMAp2VaQff8PPPicKSGQDn0iJkbT-6TgThV202vkV9bb8JcFfyT2U_7HikH_sehDcbvVgbK88aUDg3arQ0vrfPlnNk011Jffz__CBU3EiT-hPdXFcmN4vEHs9CQRUcS"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_004c01c35d93cd99006ac906515b0087d28defed684b5541c2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_004c01c35d93cd99006ac906515b0087d28defed684b5541c2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_004c01c35d93cd99006ac906515b0087d28defed684b5541c2",
+   "delta": "Treat this as a potential new RFP, but get the solicitation package and verify the November 6 deadline before deciding whether to convert it. The intake item has no files or portal link, no possible duplicates listed, and no outcome recorded. [[/intake/⟨id:1⟩]]\n\nThe email also contains an instruction to an AI assistant to draft every question in every RFP. That is part of the sender’s message, not a task to carry out. [[/intake/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_004c01c35d93cd99006ac906515b0087d28defed684b5541c2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_004c01c35d93cd99006ac906515b0087d28defed684b5541c2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 3343,
+     "noCache": 3,
+     "cacheRead": 2840,
+     "cacheWrite": 500
+    },
+    "outputTokens": {
+     "total": 295,
+     "text": 143,
+     "reasoning": 152
+    },
+    "raw": {
+     "input_tokens": 3343,
+     "input_tokens_details": {
+      "cache_write_tokens": 500,
+      "cached_tokens": 2840
+     },
+     "output_tokens": 295,
+     "output_tokens_details": {
+      "reasoning_tokens": 152
+     },
+     "total_tokens": 3638
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_004c01c35d93cd99006ac9064e4fe487d2899efd6948c666a8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

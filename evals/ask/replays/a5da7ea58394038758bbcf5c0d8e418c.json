@@ -1,0 +1,78 @@
+{
+ "key": "a5da7ea58394038758bbcf5c0d8e418c",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0348785b2f682710006ac9071fc3f487d294a34d7848ec6255",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0348785b2f682710006ac9071fc3f487d294a34d7848ec6255",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0348785b2f682710006ac9071fc3f487d294a34d7848ec6255",
+   "delta": "The file says **proposals are due October 30, 2026, at 2:00 PM Pacific Time**. If you mean buyer questions, those are due October 9, 2026, at 4:00 PM Pacific Time. [[⟨id:7⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0348785b2f682710006ac9071fc3f487d294a34d7848ec6255",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0348785b2f682710006ac9071fc3f487d294a34d7848ec6255",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7493,
+     "noCache": 3,
+     "cacheRead": 6830,
+     "cacheWrite": 660
+    },
+    "outputTokens": {
+     "total": 80,
+     "text": 80,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7493,
+     "input_tokens_details": {
+      "cache_write_tokens": 660,
+      "cached_tokens": 6830
+     },
+     "output_tokens": 80,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7573
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0348785b2f682710006ac9071f14d887d28162389f2d73d8cb",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

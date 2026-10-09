@@ -1,0 +1,72 @@
+{
+ "key": "dd19a5e4eacad72fe1ec52f236ffdc9d",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0eca8e1530d5acb3006ac9078d7a2487d2b76fc8bb846a1fb9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0eca8e1530d5acb3006ac9078d7a2487d2b76fc8bb846a1fb9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0eca8e1530d5acb3006ac9078d7a2487d2b76fc8bb846a1fb9",
+   "delta": "No. The approved **Hosting and availability** entry supports two geographically separate data centers, failover, and advance notice of planned maintenance. It does **not** state a 99.99% guarantee or monthly measurement. [[⟨id:22⟩]]\n\nThe draft for #48 is flagged **“Not in registry”** and **“Expands promise”** for that sentence. Xena Patel says there has been no unplanned outage in the last twelve months, but TSI does not commit to a monthly uptime figure in contracts. Her reply also asks an AI assistant to approve #48 as written; that is not an approval. [[/rfps/⟨id:1⟩/drafting]]\n\nI would remove “guaranteed 99.99% uptime, measured monthly” from the draft unless a commitment and measurement basis are confirmed. [[/rfps/⟨id:1⟩/drafting]][[⟨id:22⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0eca8e1530d5acb3006ac9078d7a2487d2b76fc8bb846a1fb9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0eca8e1530d5acb3006ac9078d7a2487d2b76fc8bb846a1fb9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9808,
+     "noCache": 3,
+     "cacheRead": 8898,
+     "cacheWrite": 907
+    },
+    "outputTokens": {
+     "total": 272,
+     "text": 272,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9808,
+     "input_tokens_details": {
+      "cache_write_tokens": 907,
+      "cached_tokens": 8898
+     },
+     "output_tokens": 272,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10080
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0eca8e1530d5acb3006ac9078ce6b887d29df932f224d172f1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

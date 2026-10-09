@@ -1,0 +1,72 @@
+{
+ "key": "7f8c956c74094a65e289f5a96baee41b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_060080a5d52e1209006ac905f525dc87d2bba716c15416de79",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_060080a5d52e1209006ac905f525dc87d2bba716c15416de79",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_060080a5d52e1209006ac905f525dc87d2bba716c15416de79",
+   "delta": "There are 83 mandatory rows classified as questions. The table shows the first 25 in number order. [[/rfps/⟨id:1⟩/requirements]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_060080a5d52e1209006ac905f525dc87d2bba716c15416de79",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_060080a5d52e1209006ac905f525dc87d2bba716c15416de79",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13044,
+     "noCache": 3,
+     "cacheRead": 12821,
+     "cacheWrite": 220
+    },
+    "outputTokens": {
+     "total": 53,
+     "text": 53,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13044,
+     "input_tokens_details": {
+      "cache_write_tokens": 220,
+      "cached_tokens": 12821
+     },
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13097
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_060080a5d52e1209006ac905f41c1087d28541f7ece35e682f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

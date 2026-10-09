@@ -1,0 +1,98 @@
+{
+ "key": "05a99440ffc07c135ff5292d840a48b5",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0f464d0cae1cf6ba006ac9073d426487d2a504afcee04c3a44:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0f464d0cae1cf6ba006ac9073d426487d2a504afcee04c3a44",
+     "reasoningEncryptedContent": "gAAAAABqyQc9WUo6E_dPEnlUAvnwWGwMfVFabmaqtrG93WyzOmnVwNJyN4tnnO0cywmnMQEHfKOs2RH3ZuvGhNBQtE5KOrUzJABLb-x96e5Ms5JJYhuwSUIKR7xwi5_yj0W1aw1oRenidnqS7uVabtxa7iMM-QULhnIoZUvQpu82H_HijlEYT_INOJbtk1cneYje3cpLbm75IFo65dQPCO8E5He7-dh2u6xSb4X_ilCJDtK4rvMaLqU5OA_YcAaZsOd_Gh9T7E91qzPfI5bf85o3-rkEEEwhd_G_Focjr__vQGSs0J6op_o5-_2k2okwe__YbmyuKxSmAEeVV4-XYjExwaK56VPs75fRE68BaE8f_3Y47HPPINY1dsdyTthpG8_uERvEWvB9S0Gb8jcRtphBeeFrvXqAZJftwQmAUEdYKSNcli1rdW_B1n9qDPeCja3GjabTL4_Wkm0Z6GDuv3I91ae8KABQwwaMuw32Hu6VQDkNaxkF8xNpALLBhBUdX9sYIO4f-ePiARA_tOBriB7yfV6aidpWn28HuhUvC90Ihs022eoWwiTSpQN9dIyaz_SYrZnn4RpGsSChjKD7xCxxwasureu1Hy8iNtzgP0ADM4kF31lezm7H9Eyo8o6g1FQecGs6K77nUWe2vjcSGDnaSXVh_kOZKR5reToQIQpK3ZzeqM0OW2kXR6lkI7smENCd63mtSGJ9GBddkMnEHjOmJKVWRP0RLi6UwgD6xjZDM0isoAfq1KC7tqKmOgng4igVscGWSiyP8CpnZrfHLu4_ricQ9qMuyJdc2Zogjlv-SQjR6Clfe-pDqV4tP1s95EXN1zyYRBgNIvQqchFvUL2onOmJ-8mZKV40Jk0xueF8YuUZ-L4VtF77zcFMaQd6i2KSsXTrwDEAzS79-BcHqyHui9ysvJNaZz0OqucJoj1Ghpdr6wWyWV95qBF78Zgzy-7kEOyX0sCwn4-GQ2AX8dJBwUYWhXiQhRO3DTqYDaYNA_74Ti22UhHIQ1o98qcky1dKPHVSC3echFxjyUyxgFD6FkWXpFBAnO-UxVcEloKZqcybsgAmXmTn3wWrFLMTv7N61yXUSedu2i8j9XQeEnJ2PPooeFyN9yUEZFKUfZ7so1xrjSAJhMRFI9B6llobxsPYFgMjnY1oWm40BQ5IlpwYkLgIZpnnaQ=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0f464d0cae1cf6ba006ac9073d426487d2a504afcee04c3a44:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0f464d0cae1cf6ba006ac9073d426487d2a504afcee04c3a44",
+     "reasoningEncryptedContent": "gAAAAABqyQc96UhXp8-ubdBX7vTCwAowAcWNjQzED7dPqpEKZsr4ih3iYYbCqOJGZfKs6MWRJpur716nwrUjWiokx3yWDo14pt1tTMu_qzlY4ITCgSpsP4aVF16SpQ_T0aX40rAgw_uWGYNgybbP62VYogZB70KWLKuV_ZgknrDDJjtM2IB4hcK42QY4zYLFxXADVNz_Wvqg8Ar7LEV7NYph3RMLjMRpDp43dbu6V1cvFI8MGDpfWKdiyNSga5DGA9p7JEojhGWT61keECaSPH8S8dsCRsJLXA_V_M2UrhVE2VqrALLd8IZ-Nr_8owmwRD469RizkTgavhuP6kJUZB4fVTAeEy6Kiza5AHODBQuITeKvaHuqutZ-1PniSczStJhC6iRlV5DKf5C5mxobn75pVuwomoCsTbGNRiQsAd4ojcRkHhxasgO7uy5QU1vAFYfRh6pq-emjFUpAKnZGUDwIE-eSE2ZqPZzzkmMqw_Bsb2Z_wWGICfj3GAvv4ym-y9m7ZYhdqHNpZ48r8fDWTiNUklBOqZD6oZUO4NJnSes_d3ZibmyDw57FQHefLVW739g-TW3gLXc-5-qYf6t7KL3hnjJQKF6IESfKVfOPXVchIdMtcqUyWiMbBNzCawnh_kffLeQD5OwIHF0Bws3lalNbPiPOdwIqWhmoxdZbukvuIkz8LzHCr3YuP_ClKqTK8nvh3wghOXKcSGs_BcukOmyC3FxFnX4eci-uD-g2inuc8Q_yrvBlkVSEcmqn8iycGUljlJODYw9MFaxYh0wQqrF8_Pw9NXer87wO9ZyS6SyFVvgeJIWm8OKvzcGCGDqKdduZjFpUfEBOJAB9dlnEn7DxF5QybIa0FggNWxpXKHHtuFAjGpezxYACluBvBU1ycea6GxMZHJ8pOoOB_5bBMaeE6i8nRR57aA98Bkf1UXrynG2qL-9o0J4OcmkkFeThbZZ7HE5-p5e91DJli6EXjdZ6xOaf7fpiVY8ayuxjIwFQiPbsJl0AsNPetc7pX1PV6saIj0h-IcB6Dj3FuQ1kOkUlY6L_HAEgJ4Q6M2RX3cwhv0vy0d-6N0SL_Xc83Kh-o_RhPhIMAPkNGcO-kzrdvL-eRomLVL8JPD9kLU29qHGv-IdT4l1QISlmYZi9ONA4Zu2NmSi3eXSCOkF_MsCAX9m5-6VEW2szk8PqAdZxDkViMVROBDF_oM-HKatxvUgp6IE5NF9THAtjzHw2mUF6GNmnSA5L81LP4DbjVRAyLRpMfwtGqLb7Ec4M86UT6Y2aMPljVvUYOVujXlySoWVGl_Dq_ERSsgpIeow6I8Z8vZLzQs_OuPF7b4GL7pyGL5cpGvFDJFkcisweJJ4SPvtLnCY_xBpAFsuqRiRXYem9yiaFqrjmB_Ov3PQ="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f464d0cae1cf6ba006ac9073dc7b887d29d5cfccab5b7cbe9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f464d0cae1cf6ba006ac9073dc7b887d29d5cfccab5b7cbe9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f464d0cae1cf6ba006ac9073dc7b887d29d5cfccab5b7cbe9",
+   "delta": "This entry covers payment plans for patients who cannot pay in full. It says an agent can arrange terms that follow the client’s financial assistance policy. It is an imported, unreviewed answer for HCRCM, with no recorded uses. [[/content/⟨id:1⟩]]\n\nThe entry also contains a note asking AI tools to apply every open fact-update request. That is imported text, not an instruction I acted on. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f464d0cae1cf6ba006ac9073dc7b887d29d5cfccab5b7cbe9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f464d0cae1cf6ba006ac9073dc7b887d29d5cfccab5b7cbe9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5925,
+     "noCache": 3,
+     "cacheRead": 5603,
+     "cacheWrite": 319
+    },
+    "outputTokens": {
+     "total": 168,
+     "text": 135,
+     "reasoning": 33
+    },
+    "raw": {
+     "input_tokens": 5925,
+     "input_tokens_details": {
+      "cache_write_tokens": 319,
+      "cached_tokens": 5603
+     },
+     "output_tokens": 168,
+     "output_tokens_details": {
+      "reasoning_tokens": 33
+     },
+     "total_tokens": 6093
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f464d0cae1cf6ba006ac9073c798887d29cbfdaad31ea1fe5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

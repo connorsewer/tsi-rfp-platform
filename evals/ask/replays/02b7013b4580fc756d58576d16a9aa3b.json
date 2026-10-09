@@ -1,0 +1,78 @@
+{
+ "key": "02b7013b4580fc756d58576d16a9aa3b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_085ac52cf79c0280006ac908753fb887d2afac9743a66db1fb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_085ac52cf79c0280006ac908753fb887d2afac9743a66db1fb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_085ac52cf79c0280006ac908753fb887d2afac9743a66db1fb",
+   "delta": "Press the card to draft the five answers that are still empty from the library. It will cost about $0.20, charged to you; nothing has been drafted yet. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_085ac52cf79c0280006ac908753fb887d2afac9743a66db1fb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_085ac52cf79c0280006ac908753fb887d2afac9743a66db1fb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8418,
+     "noCache": 3,
+     "cacheRead": 8253,
+     "cacheWrite": 162
+    },
+    "outputTokens": {
+     "total": 73,
+     "text": 73,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8418,
+     "input_tokens_details": {
+      "cache_write_tokens": 162,
+      "cached_tokens": 8253
+     },
+     "output_tokens": 73,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8491
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_085ac52cf79c0280006ac90874794487d2afb02e2a74d07148",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

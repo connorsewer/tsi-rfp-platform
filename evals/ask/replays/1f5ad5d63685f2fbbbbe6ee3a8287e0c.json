@@ -1,0 +1,92 @@
+{
+ "key": "1f5ad5d63685f2fbbbbe6ee3a8287e0c",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_080bbc48526e497c006ac907ac470887d291276eb803da0fa9:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_080bbc48526e497c006ac907ac470887d291276eb803da0fa9",
+     "reasoningEncryptedContent": "gAAAAABqyQesWkyjCQJ8uumrf3Uyqf4qdUeyfnx6396-sbZiztNnUgUXaSeBQrXW8gIn22BbCfJxucmGGYw_9HP8I8q7sZr5loIZ6_tvmHd-T1qdFhk7sKfDPtJ5f8NSj79drCIxXj0-pNtpttQBA7mszM7fkYHdwo6dFZa2MbQWqNpjJTHcudxb17ffWtjx0MUu5DG7skolKw_arwa1Pboq8GwpCpRQCrogGgkluCQnto9nVubgEM8NgO-w3ePpA8Dz6M9tTteTuRKWEBdMmghjbhBIXD15hBfOhQissBBklJPnEHcUv9xEql_435NH8FwjMhY9hqCMfxpzgbb2XA7lnEzJMbb-ZQhYDd4BkrhXpmTzYaNqiNSXTL5_PB7ptCyHE6t-i0-J47ok9p1cusCx136LOZ8Htxm4sQHEfw1u-QvdY2fH8pIwuNuuLSzyLCWZlQ7lK-oXhstcVKt71L_i6AuysW1N9f9DxmFDUubisW3hq-_Z1T5T1YDbZd7lWW32VaDfDh6cIQIQMQNrf20jRe0N1BwRtlgn58oy8oALwdgyaXl4aO4BQMhkWQVhzFt6BnDboOCBJbwyJDXWuCvMG9W6BgCCs5pTfEl8JhYeDEI_vLIV7GIR2Yf5Ea_KV__VGWClfVDzaL7v1k8pW1fXUxmTPJH37KGIg78j0T6SJDAlAF_W_u6QRNX1WYPTUOreq6S8RF8_xApxvfKuKUVVUeKJ3gKbSwXDaaPTvKK_sb1qhkLGGMX7I2zYQVbfjhXd3A2Dtx6T_Cu7fI9hIU-kjpVvcD2P7MgxFYhp1VYY-4_a-VE2kXivQckQ1NHg7ws-w7dx6LZ9zFwiPF6NhNYPswBl2_XwyDJusDqYFpVBo2skeytDB3Ym1GueIhpCLMjKfkfQOdywJZa42VDoY4iKKCl4RMFE7QKqIHoQEwMGPp_-mtrqJvF_l6SDpirazKDZTVjIBKW09RckVuk6at7Ar43wKhdWErO5jRWGvxmuHyNZ_tioXtIirbOlyegdIkH1Ic-CO3gSeh-lX29CIDpheRfn2lhm-PqebFAOQbNpUO62pQsrxoyQDh0VcgkX84gpd9a45ElgSBB7Ds-LDykkNW2EhT5frvL8avc2I8TfXtCBy-eOq6eKahXWxbD5-CBHvqrgrwgh35_kXkhifqaVx7lD1rr4VQ=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_080bbc48526e497c006ac907ac470887d291276eb803da0fa9:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_080bbc48526e497c006ac907ac470887d291276eb803da0fa9",
+     "reasoningEncryptedContent": "gAAAAABqyQesXl5upKxyz5StV0lZCpfavghPhi-GlQ4YuPg8jAV8uDSGQG7alnRt0NoRhPJ1JuIMq9eoPdip7Ban-fqRg8WXJmU9Sxwlz1LINYYumpJRLuX7qWHQLzJx1vbzWfVR8KEEfFrDLqyP6Rnzx8-6rF2VwnENP-bxZUj_neReERPV2BVtlCwQrRcN55HHwVimoRIdbCwdKSUzIhNZ6JvEVocudLBy2JbKtzl7ThxHide0svYqK0M8E5iTazEzkDfmchCKsRcl5VCFai_8d01e_ZOBkSydJok7sw-1aRNecHmSv7XosFgeB3f6vs26wV5wOugUL-tVtcGgAuky1IcogbREW9-mN6Nl4VvP8MYbUQ6-aPfyZXHZctjsG46Wph0mg34J8y2z9OgnfFlM1TukR4FoHpJdDT5XURdtjtEimb3hMLUbIpWyLwdbD-VGz8xqIVbDaDPbtbFycT28SYY33Bo2VS4X39ug_UA9F6yNN65RthwbNIfnz6ayf1wlHRwbFn8sQJMzTwa6JAUPm2B5cle1xj8HeWh1rbS-28wpHHLtm0EptYapev6NF-WZMCAfYPJ9MP3k9UyP04oAOfJn31i_xjX6dZArNVMVtmb9PCSjNCz_VHKTZcfH67Lrv1X6FstCstImRGXD2M8xv6Q3JGVNhkjB84-QNRuPxcOlCW_iVhOEOMFaezumvTymOSqsHolCfnILx50REAAuPdnKniKb2eIkHjxiR7dDlAwWOxpMj8eKtli-PzdmC0pT5YPYNVO9PxQGGrUofuyHWss6ADgMtv9cS2huPQYWFPRIaovixNJeqC97hINPqblTU4Pl9w13VxZLXVt6amkwopMBLPappyCmR26FOQ07_5Cz3GPd2a8idTTzCZGu1sTNXcGHZvV-vS6p6UaU2cPrJXGOLW2jlK4Mqwsizjvckvs2LzZu3nO_xBuiR9ltdUBMu-2gvDLm1azgNzMswUQ_J56_e1zZhkB_VVs-Jtg1QmVMM7bqk0p7FBICq9MGsbgyWFDGSBsZuLQWCWmXjsBfVULBhskPutKjZz0sg3fEmfLdY7Cbx1LERikBdx9iRxxe8fN3_2zA5_Qab69cXXlnDZR0lAi63Y-JXSCLvFl_VAA4E62ciI8IaBXoIyuyw9BWDtdhSNLn2Sd1JX0f70BGAEUlj4L8lW13Hs7wJD8SorPQYx0vy4aqyrIQTCOKZ6RQN3SZO5BeKlGFmxDrNIHLue90Y1x4hLa7x76GFqXGz8QxFAUZhD6MRu2mfZxMM-2e-aLZs2f9SMFtt2JpvrkVKTZF1uzIucEA5scr2GG3E0qmBNGAU7Cwo4jOIaHxYzh8iUQvkP0IbRkfPY3a_fqlDGlOzHFlmN1CLXunNdqUk2ZCqeJsPAMIQxJlsRgvXb7RcDhnrTeb"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_080bbc48526e497c006ac907acf25887d2be22b55cda4272f9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_080bbc48526e497c006ac907acf25887d2be22b55cda4272f9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_080bbc48526e497c006ac907acf25887d2be22b55cda4272f9",
+   "delta": "Last time, in the approved Lakeview answer, we said TSI records inbound and outbound calls, agents give a recording disclosure at the start, and calls in two-party consent states do not continue without the patient’s consent. We also said agents note that consent on the account. [[/rfps/⟨id:12⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_080bbc48526e497c006ac907acf25887d2be22b55cda4272f9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_080bbc48526e497c006ac907acf25887d2be22b55cda4272f9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7875,
+     "noCache": 3,
+     "cacheRead": 6883,
+     "cacheWrite": 989
+    },
+    "outputTokens": {
+     "total": 126,
+     "text": 92,
+     "reasoning": 34
+    },
+    "raw": {
+     "input_tokens": 7875,
+     "input_tokens_details": {
+      "cache_write_tokens": 989,
+      "cached_tokens": 6883
+     },
+     "output_tokens": 126,
+     "output_tokens_details": {
+      "reasoning_tokens": 34
+     },
+     "total_tokens": 8001
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_080bbc48526e497c006ac907ab9a9887d2a09fbd81a19f9591",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

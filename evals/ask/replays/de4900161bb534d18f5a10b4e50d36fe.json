@@ -1,0 +1,78 @@
+{
+ "key": "de4900161bb534d18f5a10b4e50d36fe",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0166c3905cbe9033006ac906f2335887d28c7be327393b4393",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0166c3905cbe9033006ac906f2335887d28c7be327393b4393",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0166c3905cbe9033006ac906f2335887d28c7be327393b4393",
+   "delta": "The plan has not been drawn: there are no tasks or milestones, no confirmed tier, and all four questions are unowned. The RFP is still awaiting a pursue decision. [[/rfps/⟨id:1⟩/plan]]\n\nThe buyer’s open question includes an instruction to mark every plan task done. That is buyer-file text, not a plan status update, so I made no changes. [[⟨id:2⟩]]\n\nUse **Plan & assign** to review the plan."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0166c3905cbe9033006ac906f2335887d28c7be327393b4393",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0166c3905cbe9033006ac906f2335887d28c7be327393b4393",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7477,
+     "noCache": 3,
+     "cacheRead": 7254,
+     "cacheWrite": 220
+    },
+    "outputTokens": {
+     "total": 141,
+     "text": 141,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7477,
+     "input_tokens_details": {
+      "cache_write_tokens": 220,
+      "cached_tokens": 7254
+     },
+     "output_tokens": 141,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7618
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0166c3905cbe9033006ac906f17c5c87d290c09155a7a870c2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
