@@ -10,6 +10,7 @@ import { people } from "@/lib/domain/schema";
 import { addPerson } from "@/lib/people/directory";
 import { operator, superAdmin } from "@/lib/shell/me";
 import { operatorEmails, personOnList } from "@/lib/shell/operator";
+import { erasePerson, type EraseBlocker } from "@/lib/people/erase";
 
 /**
  * D-089. Sign-in, on People and on Settings › Team: invite someone, change their role, sign them
@@ -22,6 +23,8 @@ export interface AccountActionResult {
   /** The one-time link, shown once. */
   link?: string;
   admin?: true;
+  /** G-11b: the open work that stops an erasure, each with where to hand it over. */
+  blockers?: EraseBlocker[];
 }
 
 const field = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
@@ -100,4 +103,16 @@ export async function turnOffAction(fd: FormData): Promise<AccountActionResult> 
   const refused = await guardOperator({ person_id: field(fd, "person_id") });
   if (refused) return refused;
   return done(turnOff(getDb(), { person_id: field(fd, "person_id"), actor_id: gate.me.actorId }));
+}
+
+/** G-11b. Erase a person who asked to be forgotten. The typed name is the confirmation; never an Ask act. */
+export async function erasePersonAction(fd: FormData): Promise<AccountActionResult> {
+  const gate = await superAdmin();
+  if (!gate.ok) return gate;
+  // Erasing an operator takes an operator, as turning one off does.
+  const refused = await guardOperator({ person_id: field(fd, "person_id") });
+  if (refused) return refused;
+  const r = erasePerson(getDb(), { person_id: field(fd, "person_id"), actor_id: gate.me.actorId, confirm: field(fd, "confirm") });
+  if (r.ok) refresh();
+  return { ok: r.ok, message: r.message, ...(!r.ok && r.blockers ? { blockers: r.blockers } : {}) };
 }

@@ -76,6 +76,8 @@ export const ACT_PAGE: Record<string, string> = {
   plan_set_kickoff_questions: "/rfps/[rfp_id]/plan",
   submission_authorize: "/rfps/[rfp_id]/submission",
   submission_record_receipt: "/rfps/[rfp_id]/submission",
+  go_no_go_link: "/rfps/[rfp_id]/decision/summary",
+  go_no_go_unlink: "/rfps/[rfp_id]/decision/summary",
 };
 
 /**
