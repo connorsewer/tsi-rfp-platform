@@ -35,6 +35,7 @@ export const GROUP_LABEL: Record<string, string> = {
   library: "Library",
   spend: "Spend",
   ask: "Ask",
+  export: "Export",
 };
 
 const SETTING: Record<string, string> = {
@@ -94,6 +95,7 @@ const SETTING: Record<string, string> = {
   "spend.viewer_ask_usd": "Viewer Ask allowance a week",
   "spend.system_reserve_share": "Pool kept for system work",
   "ask.turn_pause_usd": "Ask turn pause",
+  "export.ai_unedited_line": "Unchanged AI answer line",
 };
 
 /** Which stages read the value, so an approver can see the effect. From the code's readers. */
@@ -151,6 +153,7 @@ const USED_ON: Record<string, string[]> = {
   "spend.viewer_ask_usd": ["Settings"],
   "spend.system_reserve_share": ["Settings"],
   "ask.turn_pause_usd": ["Ask"],
+  "export.ai_unedited_line": ["Submit"],
 };
 
 const PROVIDER: Record<string, string> = { openai: "OpenAI", anthropic: "Anthropic", azure: "Azure", google: "Google" };

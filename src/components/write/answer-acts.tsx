@@ -33,6 +33,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { Segmented } from "@/components/tsi/sub-nav";
 import { Recorder } from "@/components/shell/signed-in";
 import { Morph } from "@/components/tsi/morph";
+import { DRAFTER_WORDS_LINE } from "@/lib/draft/authorship-words";
 
 /**
  * Audit A-10. A single letter that spends money asks once: the first press says what the second
@@ -251,6 +252,8 @@ export interface ActionBarProps {
   /** The checks have read this version. They start by themselves after every draft and edit, so
    * Run checks is only offered while they haven't (Connor 2026-09-25, AG-S4). */
   checked?: boolean;
+  /** G-28: the version about to be approved is the drafter's words, unchanged. */
+  drafterWords?: boolean;
   /** D-018: reviewers who can get a review link, and the bound action that makes one. */
   people?: Array<{ id: string; name: string; department: string | null }>;
   createLink?: (input: { reviewer_person_id: string; requested_action?: string; due_at?: string }) => Promise<{ ok: boolean; message: string; path?: string; expires_at?: string }>;
@@ -519,6 +522,9 @@ export function ActionBar(props: ActionBarProps) {
               <p id="blocked-line" className="max-w-md text-table text-pretty text-muted-foreground @max-xl/acts:order-first @max-xl/acts:w-full @max-xl/acts:max-w-none">
                 {blockedLine}
               </p>
+            )}
+            {canApprove && !mustEdit && props.drafterWords && (
+              <p className="max-w-md text-table text-pretty text-muted-foreground @max-xl/acts:order-first @max-xl/acts:w-full @max-xl/acts:max-w-none">{DRAFTER_WORDS_LINE}</p>
             )}
             {isLatest && (
               <Button

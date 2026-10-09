@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { RichTextEditor } from "@/components/tsi/rich-text-editor";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { DRAFTER_WORDS_LINE } from "@/lib/draft/authorship-words";
 
 const ACTIONS = [
   ["approve_accurate", "Approve as written"],
@@ -36,6 +37,7 @@ export function ReviewLinkForm({
   unsupportedFirst,
   flagged = false,
   isLibraryItem,
+  drafterWords = false,
   record,
 }: {
   reviewerName: string;
@@ -47,6 +49,8 @@ export function ReviewLinkForm({
   /** A blocked or contradicted claim stands on the answer (P3): lead with "Something's wrong", not Approve. */
   flagged?: boolean;
   isLibraryItem: boolean;
+  /** G-28: the version being reviewed is the drafter's words, unchanged. Said the same to everyone who opens the link. */
+  drafterWords?: boolean;
   record: (input: { action: string; reason?: string; conditions?: string; edited_text?: string; requested_domain?: string }) => Promise<{ ok: boolean; message: string }>;
 }) {
   const [action, setAction] = useState<Action | "">("");
@@ -135,6 +139,7 @@ export function ReviewLinkForm({
         // P3 (audit U3-43): with a flagged claim above, the big button isn't Approve; approving stays one quiet step away.
         <div className="flex flex-col gap-3">
           <h2 className="text-title-sm font-semibold">Does this answer hold up?</h2>
+          {drafterWords && <p className="text-table text-muted-foreground">{DRAFTER_WORDS_LINE}</p>}
           <p className="text-body text-muted-foreground">Our checks flagged a claim above. Tell us what to change, or approve it if the claim is right.</p>
           <Button type="button" className="h-12 w-full text-title-sm sm:w-auto sm:self-start sm:px-6" onClick={() => setWrong(true)}>
             Something&rsquo;s wrong
@@ -146,6 +151,7 @@ export function ReviewLinkForm({
       ) : !wrong ? (
         <div className="flex flex-col gap-3">
           <h2 className="text-title-sm font-semibold">Does this answer hold up?</h2>
+          {drafterWords && <p className="text-table text-muted-foreground">{DRAFTER_WORDS_LINE}</p>}
           <Button type="button" className="h-12 w-full text-title-sm sm:w-auto sm:self-start sm:px-6" pending={pending} onClick={() => submit("approve_accurate")}>
             Approve as written
           </Button>

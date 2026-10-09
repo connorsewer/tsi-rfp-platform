@@ -28,14 +28,18 @@ export type PolicyEditor =
   | { kind: "number"; min: number; max: number; step: number; integer: boolean }
   | { kind: "map"; keys: string[]; min: number; max: number; step: number; integer: boolean }
   | { kind: "choice"; options: string[] }
+  | { kind: "text"; max: number }
   | null;
 
 const CHOICES: Record<string, string[]> = { "governance.number_check_mode": ["flag", "reject"] };
+/** Values that are words a document prints (G-28), changed here like a number. */
+const TEXTS: Record<string, number> = { "export.ai_unedited_line": 300 };
 
 /** How a value may be changed in the app. Lists change in code; null means approve only. */
 export function editorFor(path: string): PolicyEditor {
   const proposed = PROPOSED.get(path)?.value;
   if (CHOICES[path]) return { kind: "choice", options: CHOICES[path] };
+  if (TEXTS[path]) return { kind: "text", max: TEXTS[path] };
   const key = path.split(".").pop() ?? "";
   const bounds = (sample: number) => {
     if (key.endsWith("_weights")) return { min: 0, max: 5, step: 0.1, integer: false };
@@ -58,12 +62,16 @@ export function policyProblem(path: string, value: unknown): string | null {
   if (!ed) return "This one changes in code.";
   const checkNumber = (n: unknown, what: string) => {
     if (typeof n !== "number" || !Number.isFinite(n)) return `${what} has to be a number.`;
-    if (ed.kind === "choice") return null;
+    if (ed.kind === "choice" || ed.kind === "text") return null;
     if (ed.integer && !Number.isInteger(n)) return `${what} has to be a whole number.`;
     if (n < ed.min || n > ed.max) return `${what} has to be between ${ed.min.toLocaleString("en-US")} and ${ed.max.toLocaleString("en-US")}.`;
     return null;
   };
   if (ed.kind === "choice") return typeof value === "string" && ed.options.includes(value) ? null : `Pick one of ${ed.options.join(" or ")}.`;
+  if (ed.kind === "text") {
+    if (typeof value !== "string" || !value.trim()) return "Write the sentence.";
+    return value.length > ed.max ? `Keep it to ${ed.max} characters.` : null;
+  }
   if (ed.kind === "number") return checkNumber(value, "The value");
   if (!value || typeof value !== "object" || Array.isArray(value)) return "Every entry needs a value.";
   const v = value as Record<string, unknown>;
