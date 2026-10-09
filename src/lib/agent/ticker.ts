@@ -1,3 +1,4 @@
+import { recordBackgroundRun } from "@/lib/shell/background-health";
 import { log } from "@/lib/log/logger";
 import type { Db } from "@/lib/domain/db";
 import { deliverDue, pruneDeliveries } from "./deliver";
@@ -24,8 +25,10 @@ export async function tick(db: Db, now = new Date()): Promise<void> {
       pruneDeliveries(db, now);
       lastPrune = now.getTime();
     }
+    recordBackgroundRun(db, "agent_routines", true, null, now);
   } catch (err) {
     log.error("agent", "routines tick failed", { err });
+    recordBackgroundRun(db, "agent_routines", false, err, now);
   } finally {
     running = false;
   }
