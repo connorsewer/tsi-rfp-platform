@@ -436,7 +436,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
                     Send for review
                   </Button>
                   <Button size="sm" onClick={() => setBulk("decision")}>
-                    Record decision
+                    Record trust decision
                   </Button>
                 </div>
                 <form ref={wordForm} method="post" action="/content/word" className="hidden">

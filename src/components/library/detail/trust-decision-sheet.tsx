@@ -1,9 +1,5 @@
 "use client";
 
-import { Recorder } from "@/components/shell/signed-in";
-import { Optional } from "@/components/tsi/form-field";
-import { Radio } from "@base-ui/react/radio";
-import { RadioGroup } from "@base-ui/react/radio-group";
 import { useRouter } from "next/navigation";
 import { useQueryState } from "nuqs";
 import { useCallback, useEffect, useId, useRef, useState, useTransition } from "react";
@@ -11,18 +7,15 @@ import { toast } from "sonner";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
 import { KbdHint } from "@/components/tsi/kbd-hint";
-import { SubmitButton } from "@/components/tsi/submit-button";
 import { submitOnModEnter } from "@/components/tsi/human-act";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
-import { Textarea } from "@/components/ui/textarea";
 import type { BeforeApprove } from "@/lib/library/before-approve";
 import { ENTRY_CHOICES, TRUST_CHOICE_SPEC, entryChoiceSpec, type EntryChoice, type TrustChoice } from "@/lib/library/trust-decision";
 import { BeforeApproveBlock } from "../before-approve";
-import { cn } from "@/lib/utils";
+import { TrustDecisionForm, trustMissing } from "../trust-decision-form";
 import { useKeys } from "@/components/shell/keymap";
 import { useDiscardConfirm } from "@/components/tsi/discard-confirm";
-import { FormError } from "@/components/tsi/form-error";
 
 export interface TrustDecisionSheetProps {
   contentItemId: string;
@@ -61,7 +54,6 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const formRef = useRef<HTMLFormElement>(null);
-  const id = useId();
   // `?decide=1` (the verdict notice's link) opens the sheet with the expert's verdict filled in.
   const [decide, setDecide] = useQueryState("decide");
   const applySuggestion = () => {
@@ -106,15 +98,7 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
   const choices: Choice[] = replace && find ? [...ENTRY_CHOICES, "replace"] : [...ENTRY_CHOICES];
   // Approving over a blocked claim or a contradicted figure needs a reason (A-02).
   const noteNeeded = spec?.needs === "note" || (!!checks?.blocking && (choice === "approve_trusted" || choice === "approve_conditions"));
-  const missing = !spec
-    ? "Pick a decision to record."
-    : choice === "replace" && !replacement
-      ? "Pick the entry that replaces this one."
-      : spec.needs === "conditions" && !conditions.trim()
-      ? "Write the conditions to record this."
-      : noteNeeded && !note.trim()
-        ? "Write why to record this."
-        : null;
+  const missing = choice === "replace" && !replacement ? "Pick the entry that replaces this one." : trustMissing(spec, { conditions, note, noteNeeded });
 
   function submit(e?: React.FormEvent) {
     e?.preventDefault();
@@ -147,7 +131,7 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
         <SheetContent side="right" className="gap-0 p-0">
           <form ref={formRef} onSubmit={submit} onKeyDown={(e) => submitOnModEnter(e)} className="flex h-full flex-col">
             <div className="border-b border-border px-5 pt-4 pb-3.5 pr-12">
-              <SheetTitle className="text-title-sm font-semibold">Approve, retire or replace</SheetTitle>
+              <SheetTitle className="text-title-sm font-semibold">Record trust decision</SheetTitle>
               <SheetDescription className="mt-1 line-clamp-2 text-table text-muted-foreground" title={title}>
                 {title}
               </SheetDescription>
@@ -158,87 +142,41 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto px-5 py-4">
-              {checks && <BeforeApproveBlock checks={checks} className="mb-4 border-b border-border pb-4" />}
-              {suggested && (
-                <p className="mb-4 flex flex-wrap items-baseline gap-x-2 border-b border-border pb-4 text-table text-muted-foreground">
-                  <span>
-                    {suggested.from} suggests <span className="text-foreground">{TRUST_CHOICE_SPEC[suggested.choice].label.toLowerCase()}</span>.
-                  </span>
-                  {choice !== suggested.choice && (
-                    <button type="button" onClick={applySuggestion} className="text-link underline-offset-2 hover:underline focus-visible:focus-ring">
-                      Use it
-                    </button>
-                  )}
-                </p>
-              )}
-              <div id={`${id}-choice`} className="mb-2 text-table text-muted-foreground">
-                Decision
-              </div>
-              <RadioGroup aria-labelledby={`${id}-choice`} value={choice} onValueChange={(v) => setChoice(v as Choice)} className="flex flex-col gap-1">
-                {choices.map((c) => {
-                  const s = c === "replace" ? REPLACE_SPEC : entryChoiceSpec(c);
-                  return (
-                    <label
-                      key={c}
-                      className={cn(
-                        "flex cursor-pointer gap-2.5 rounded-sm border px-3 py-2 hover:bg-surface-hover",
-                        choice === c ? "border-foreground bg-surface" : "border-border",
-                      )}
-                    >
-                      <Radio.Root
-                        value={c}
-                        className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border border-border-strong bg-surface outline-none focus-visible:focus-ring data-checked:border-primary"
-                      >
-                        <Radio.Indicator className="size-2 rounded-full bg-primary" />
-                      </Radio.Root>
-                      <span className="min-w-0">
-                        <span className="block text-body">{s.label}</span>
-                        <span className="block text-meta text-muted-foreground">
-                          {s.hint}
-                          {s.needs === "note" && " A note is required."}
-                        </span>
+            <TrustDecisionForm
+              choices={choices.map((c) => ({ value: c, spec: c === "replace" ? REPLACE_SPEC : entryChoiceSpec(c) }))}
+              choice={choice}
+              onChoice={setChoice}
+              conditions={conditions}
+              onConditions={setConditions}
+              note={note}
+              onNote={setNote}
+              noteNeeded={noteNeeded}
+              missing={missing}
+              pending={pending}
+              error={error}
+              act={spec?.act ?? "Record trust decision"}
+              actorName={actorName}
+              bodyClassName="flex-1 overflow-y-auto px-5 py-4"
+              footerClassName="border-t border-border px-5 py-3.5"
+              lead={
+                <>
+                  {checks && <BeforeApproveBlock checks={checks} className="border-b border-border pb-4" />}
+                  {suggested && (
+                    <p className="flex flex-wrap items-baseline gap-x-2 border-b border-border pb-4 text-table text-muted-foreground">
+                      <span>
+                        {suggested.from} suggests <span className="text-foreground">{TRUST_CHOICE_SPEC[suggested.choice].label.toLowerCase()}</span>.
                       </span>
-                    </label>
-                  );
-                })}
-              </RadioGroup>
-
-              {choice === "approve_conditions" && (
-                <div className="mt-4">
-                  <label htmlFor={`${id}-conditions`} className="mb-1.5 block text-table">
-                    Conditions
-                  </label>
-                  <Textarea id={`${id}-conditions`} value={conditions} onChange={(e) => setConditions(e.target.value)} placeholder="Canada only. Not for healthcare RFPs." className="min-h-16" />
-                </div>
-              )}
-
-              {choice === "replace" && find && <ReplacementPicker find={find} picked={replacement} onPick={setReplacement} />}
-
-              <div className="mt-4">
-                <label htmlFor={`${id}-note`} className="mb-1.5 block text-table">
-                  Why (saved with your name) {!noteNeeded && <Optional />}
-                </label>
-                <Textarea id={`${id}-note`} value={note} onChange={(e) => setNote(e.target.value)} className="min-h-20" />
-              </div>
-
-              {error && (
-                <FormError className="mt-3">
-                  {error}
-                </FormError>
-              )}
-            </div>
-
-            <div className="border-t border-border px-5 py-3.5">
-              <p className="mb-2.5 text-table text-muted-foreground">
-                Records as <span className="text-foreground"><Recorder fallback={actorName} /></span>
-              </p>
-              <div className="flex items-center gap-3">
-                <SubmitButton missing={missing} pending={pending} primary={false}>
-                  {spec?.act ?? "Record trust decision"}
-                </SubmitButton>
-              </div>
-            </div>
+                      {choice !== suggested.choice && (
+                        <button type="button" onClick={applySuggestion} className="text-link underline-offset-2 hover:underline focus-visible:focus-ring">
+                          Use it
+                        </button>
+                      )}
+                    </p>
+                  )}
+                </>
+              }
+              extra={choice === "replace" && find ? <ReplacementPicker find={find} picked={replacement} onPick={setReplacement} /> : null}
+            />
           </form>
         </SheetContent>
       </Sheet>
@@ -271,7 +209,7 @@ function ReplacementPicker({
 
   if (picked) {
     return (
-      <div className="mt-4 text-table">
+      <div className="text-table">
         <div className="mb-1.5 text-muted-foreground">Replaced by</div>
         <p className="flex flex-wrap items-baseline gap-x-2">
           <span className="min-w-0 break-words">{picked.title}</span>
@@ -283,7 +221,7 @@ function ReplacementPicker({
     );
   }
   return (
-    <div className="mt-4 text-table">
+    <div className="text-table">
       <label htmlFor={id} className="mb-1.5 block">
         Replaced by
       </label>
