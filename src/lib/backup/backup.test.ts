@@ -4,9 +4,9 @@ import type { AddressInfo } from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { openDb } from "@/lib/domain/db";
+import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { backupDue, backupOn, backupsNotRunning, backupState, checkBackup, keyFor, KEEP_DAILY, KEEP_WEEKLY, PREFIX, runBackup, toPrune } from "./backup";
+import { backupDue, backupOn, backupProblem, backupsNotRunning, backupState, checkBackup, keyFor, KEEP_DAILY, KEEP_WEEKLY, PREFIX, runBackup, toPrune } from "./backup";
 import type { BucketConfig } from "./s3";
 
 const CHICAGO = "America/Chicago";
@@ -172,10 +172,61 @@ describe("a backup and its restore test", () => {
     expect(left).toContain(`${PREFIX}2026-08-03.tar.gz`);
   });
 
+  const backupEvents = (db: Db) =>
+    db.select().from(S.workflow_events).all().filter((e) => e.event_type.startsWith("backup."));
+
+  it("puts each run and check on the record, with the day and counts and never the bucket (G-01b)", async () => {
+    const db = openDb(":memory:");
+    const now = new Date("2026-10-03T08:30:00Z");
+    await runBackup(db, { cfg, now, dataDir });
+    await checkBackup(db, { cfg, now, by: { actor_type: "user", actor_id: "nikki.parker" } });
+    const [ran, checked] = backupEvents(db);
+    expect(ran).toMatchObject({ event_type: "backup.ran", actor_type: "system", actor_id: "backup", new_state: "ok", event_at: now.toISOString() });
+    expect(ran.metadata).toMatchObject({ ok: true, day: keyFor(now).slice(PREFIX.length, PREFIX.length + 10), kept: expect.any(Number), bytes: expect.any(Number) });
+    expect(checked).toMatchObject({ event_type: "backup.checked", actor_type: "user", actor_id: "nikki.parker", new_state: "ok" });
+    expect(checked.metadata).toMatchObject({ ok: true, files: 2, problem: null });
+    const text = JSON.stringify(backupEvents(db));
+    for (const secret of [cfg.bucket, cfg.endpoint, cfg.accessKeyId, cfg.secretAccessKey, PREFIX]) expect(text).not.toContain(secret);
+  });
+
+  it("records a failed nightly run once until one works, and every failed press", async () => {
+    const db = openDb(":memory:");
+    const bad = { ...cfg, accessKeyId: "wrong" };
+    const at = (h: number) => new Date(`2026-10-04T${String(h).padStart(2, "0")}:00:00Z`);
+    for (const h of [8, 9, 10]) await expect(runBackup(db, { cfg: bad, now: at(h), dataDir })).rejects.toThrow();
+    expect(backupEvents(db).map((e) => e.new_state)).toEqual(["failed"]);
+    expect(backupEvents(db)[0].metadata).toMatchObject({ ok: false, problem: expect.stringMatching(/^The backup bucket refused the upload of rfx-backups\/2026-10-04\.tar\.gz \(403 AccessDenied\)\.$/) });
+
+    await expect(runBackup(db, { cfg: bad, now: at(11), dataDir, by: { actor_type: "user", actor_id: "connor" } })).rejects.toThrow();
+    await runBackup(db, { cfg, now: at(12), dataDir });
+    await expect(runBackup(db, { cfg: bad, now: at(13), dataDir })).rejects.toThrow();
+    expect(backupEvents(db).map((e) => `${e.actor_id}:${e.new_state}`)).toEqual(["backup:failed", "connor:failed", "backup:ok", "backup:failed"]);
+    expect(JSON.stringify(backupEvents(db))).not.toContain("wrong");
+  });
+
+  it("records a failed check, and a missing bucket", async () => {
+    const db = openDb(":memory:");
+    const now = new Date("2026-10-05T08:30:00Z");
+    await expect(checkBackup(db, { cfg, key: `${PREFIX}1999-01-01.tar.gz`, now })).rejects.toThrow();
+    await expect(runBackup(db, { cfg: null, now, dataDir })).rejects.toThrow("No backup bucket is set up.");
+    expect(backupEvents(db).map((e) => [e.event_type, e.new_state, (e.metadata as { problem: string }).problem])).toEqual([
+      ["backup.checked", "failed", expect.stringMatching(/^The backup bucket refused/)],
+      ["backup.ran", "failed", "No backup bucket is set up."],
+    ]);
+  });
+
   it("reports a refusal without the keys", async () => {
     const db = openDb(":memory:");
     const bad = { ...cfg, accessKeyId: "wrong" };
     await expect(runBackup(db, { cfg: bad, now: new Date(), dataDir })).rejects.toThrow(/The backup bucket refused the upload .* \(403 AccessDenied\)/);
     await expect(runBackup(db, { cfg: bad, now: new Date(), dataDir })).rejects.not.toThrow(/wrong|secret/);
+  });
+});
+
+describe("backupProblem", () => {
+  it("keeps the backup's own sentences and says anything else in general terms", () => {
+    expect(backupProblem(new Error("The bucket holds no backup yet."))).toBe("The bucket holds no backup yet.");
+    expect(backupProblem(new TypeError("fetch failed: getaddrinfo ENOTFOUND my-bucket.example"))).toBe("The backup bucket couldn’t be reached. Check its variables on the web service in Railway.");
+    expect(backupProblem("odd")).toMatch(/^The backup bucket couldn’t be reached/);
   });
 });
