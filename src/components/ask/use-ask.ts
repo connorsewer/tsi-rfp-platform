@@ -69,6 +69,8 @@ export interface AskSnapshot {
   link: "idle" | "streaming" | "reconnecting";
   /** Where a turn pauses, as the last meter said: the header's line fills toward it. */
   pause_usd: number | null;
+  /** Whether the conversation has turns before the first one loaded (H7: a long conversation loads its latest turns, and earlier ones on asking). */
+  earlier: boolean;
 }
 
 /** How a sent message went: the turn's status once its stream ended ("running" when it dropped and the turn runs on), or why it didn't start. */
@@ -76,6 +78,8 @@ export type Sent = { ok: true; status: TurnStatus } | { ok: false; message: stri
 
 const ENDPOINT = "/api/ask";
 const POLL_MS = 2_000;
+/** Turns a conversation loads at a time, latest first. */
+export const PAGE_TURNS = 20;
 
 function shown(t: SavedTurn): ShownTurn {
   const mine = t.parts.filter((p) => p.role === "user").map((p) => p.part);
@@ -147,7 +151,25 @@ export function perFrame<T extends object>(
   };
 }
 
-const EMPTY: AskSnapshot = { conversation: null, turns: [], sources: {}, role: null, spend: null, conversations: [], link: "idle", pause_usd: null };
+const EMPTY: AskSnapshot = { conversation: null, turns: [], sources: {}, role: null, spend: null, conversations: [], link: "idle", pause_usd: null, earlier: false };
+
+/**
+ * The turns once a read of the latest ones comes back: those read, after any earlier ones the
+ * person already loaded, and with the turn this panel is streaming kept as it streams (the saved
+ * copy replaces it once the stream ends).
+ */
+export function mergeLatest(turns: readonly ShownTurn[], saved: ShownTurn[], streaming: string | null): { turns: ShownTurn[]; kept: boolean } {
+  const at = saved.length ? turns.findIndex((t) => t.turn_id === saved[0].turn_id) : -1;
+  const older = at > 0 ? turns.slice(0, at).filter((t) => !t.live) : [];
+  const live = turns.find((t) => t.live && t.turn_id === streaming);
+  const read = live ? [...saved.filter((t) => t.turn_id !== live.turn_id), live] : saved;
+  return { turns: [...older, ...read], kept: older.length > 0 };
+}
+
+/** The turns with one read back by its id put in its place. */
+export function withTurn(turns: readonly ShownTurn[], turn: ShownTurn): ShownTurn[] {
+  return turns.some((t) => t.turn_id === turn.turn_id) ? turns.map((t) => (t.turn_id === turn.turn_id ? turn : t)) : [...turns, turn];
+}
 
 /**
  * `id` is the conversation in `?ask=`: "new" until its first turn names it, when `onNamed` moves
@@ -159,19 +181,17 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
   const poll = useRef<ReturnType<typeof setTimeout> | null>(null);
   const idRef = useRef(id);
 
-  /** Reads the conversation back; returns its last turn's status. */
+  /** Reads the conversation's latest turns back; returns its last turn's status. */
   const load = useCallback(async (conversation_id: string | null): Promise<TurnStatus | null> => {
-    const url = conversation_id && conversation_id !== "new" ? `${ENDPOINT}?conversation=${encodeURIComponent(conversation_id)}` : ENDPOINT;
+    const url = conversation_id && conversation_id !== "new" ? `${ENDPOINT}?conversation=${encodeURIComponent(conversation_id)}&limit=${PAGE_TURNS}` : ENDPOINT;
     const res = await fetch(url, { cache: "no-store" }).catch(() => null);
     if (!res?.ok) return null;
-    const body = await readJson<{ role: string; spend: MySpend; conversations?: ConversationRow[]; conversation?: ConversationRow; turns?: SavedTurn[]; sources?: Record<string, Source> }>(res);
+    const body = await readJson<{ role: string; spend: MySpend; conversations?: ConversationRow[]; conversation?: ConversationRow; turns?: SavedTurn[]; earlier?: boolean; sources?: Record<string, Source> }>(res);
     if (!body || idRef.current !== conversation_id) return null;
     setSnap((s) => {
       const saved = (body.turns ?? []).map(shown);
-      // The turn this panel is streaming stays as it streams; the saved copy replaces it once the stream ends.
-      const live = s.turns.find((t) => t.live && t.turn_id === streaming.current);
-      const turns = live ? [...saved.filter((t) => t.turn_id !== live.turn_id), live] : saved;
-      const running = !live && saved.some((t) => t.status === "running");
+      const { turns, kept } = mergeLatest(s.turns, saved, streaming.current);
+      const running = !streaming.current && saved.some((t) => t.status === "running");
       return {
         ...s,
         role: body.role,
@@ -179,6 +199,7 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
         conversations: body.conversations ?? s.conversations,
         conversation: body.conversation ?? null,
         turns,
+        earlier: kept ? s.earlier : !!body.earlier,
         sources: { ...s.sources, ...body.sources },
         link: streaming.current ? "streaming" : running ? "reconnecting" : "idle",
       };
@@ -186,14 +207,51 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
     return body.turns?.at(-1)?.status ?? null;
   }, []);
 
-  // A turn running with no stream here (the page reloaded, or the stream dropped): read its saved steps until it ends.
+  /** Reads the turns before the first one shown, and puts them above it. */
+  const loadEarlier = useCallback(async (): Promise<void> => {
+    const conversation_id = idRef.current;
+    const first = snap.turns.find((t) => !t.live);
+    if (!conversation_id || conversation_id === "new" || !first) return;
+    const res = await fetch(`${ENDPOINT}?conversation=${encodeURIComponent(conversation_id)}&limit=${PAGE_TURNS}&before=${encodeURIComponent(first.turn_id)}`, { cache: "no-store" }).catch(() => null);
+    if (!res?.ok) return;
+    const body = await readJson<{ turns?: SavedTurn[]; earlier?: boolean; sources?: Record<string, Source> }>(res);
+    if (!body || idRef.current !== conversation_id) return;
+    setSnap((s) => {
+      const have = new Set(s.turns.map((t) => t.turn_id));
+      return { ...s, turns: [...(body.turns ?? []).map(shown).filter((t) => !have.has(t.turn_id)), ...s.turns], earlier: !!body.earlier, sources: { ...s.sources, ...body.sources } };
+    });
+  }, [snap.turns]);
+
+  /** Reads one running turn back by its id: what it saved at each step, and whether it has ended. */
+  const loadTurn = useCallback(
+    async (turn_id: string): Promise<void> => {
+      const conversation_id = idRef.current;
+      const res = await fetch(`${ENDPOINT}?turn=${encodeURIComponent(turn_id)}`, { cache: "no-store" }).catch(() => null);
+      if (res?.status === 404) return void load(conversation_id);
+      if (!res?.ok) return;
+      const body = await readJson<{ spend: MySpend; turn?: SavedTurn; sources?: Record<string, Source> }>(res);
+      if (!body?.turn || idRef.current !== conversation_id) return;
+      const turn = shown(body.turn);
+      setSnap((s) => ({
+        ...s,
+        spend: body.spend,
+        turns: withTurn(s.turns, turn),
+        sources: { ...s.sources, ...body.sources },
+        link: streaming.current ? "streaming" : turn.status === "running" ? "reconnecting" : "idle",
+      }));
+    },
+    [load],
+  );
+
+  // A turn running with no stream here (the page reloaded, or the stream dropped): read that turn's saved steps by its id until it ends.
+  const awaited = snap.link === "reconnecting" ? (snap.turns.findLast((t) => t.status === "running" && !t.live)?.turn_id ?? null) : null;
   useEffect(() => {
     if (snap.link !== "reconnecting") return;
-    poll.current = setTimeout(() => void load(idRef.current), POLL_MS);
+    poll.current = setTimeout(() => void (awaited ? loadTurn(awaited) : load(idRef.current)), POLL_MS);
     return () => {
       if (poll.current) clearTimeout(poll.current);
     };
-  }, [snap, load]);
+  }, [snap, awaited, load, loadTurn]);
 
   useEffect(() => {
     idRef.current = id;
@@ -279,5 +337,5 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
     if (!streaming.current) void load(idRef.current);
   }, [snap.turns, load]);
 
-  return { ...snap, send, stop, reload: () => load(idRef.current) };
+  return { ...snap, send, stop, loadEarlier, reload: () => load(idRef.current) };
 }

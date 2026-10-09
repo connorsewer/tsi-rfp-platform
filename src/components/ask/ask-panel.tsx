@@ -193,10 +193,23 @@ export function AskPanel({
   // The conversation follows the answer down, until the person scrolls up to read.
   const stick = useRef(true);
   const scroller = useRef<HTMLDivElement>(null);
+  // Earlier turns go in above what the person is reading, which stays where it was on screen.
+  const below = useRef<number | null>(null);
   useLayoutEffect(() => {
     const el = scroller.current;
-    if (el && stick.current) el.scrollTop = el.scrollHeight;
+    if (el && below.current !== null) {
+      el.scrollTop = el.scrollHeight - below.current;
+      below.current = null;
+      // The last earlier turns loaded take "Show earlier" away with them: focus stays in the conversation.
+      if (!document.activeElement || document.activeElement === document.body) el.focus({ preventScroll: true });
+    } else if (el && stick.current) el.scrollTop = el.scrollHeight;
   }, [ask.turns]);
+  const { loadEarlier } = ask;
+  const showEarlier = useCallback(async () => {
+    const el = scroller.current;
+    if (el) below.current = el.scrollHeight - el.scrollTop;
+    await loadEarlier();
+  }, [loadEarlier]);
 
   const start = useCallback(
     async function run(message: string, context: TurnContext, replaces?: string | null): Promise<void> {
@@ -338,8 +351,14 @@ export function AskPanel({
           const el = e.currentTarget;
           stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
         }}
-        className={cn("flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto", full ? "py-8" : "py-4", column)}
+        tabIndex={-1}
+        className={cn("flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto outline-none", full ? "py-8" : "py-4", column)}
       >
+        {ask.earlier && (
+          <button type="button" onClick={() => void showEarlier()} className="self-center rounded-xs text-meta text-muted-foreground hover:text-foreground focus-visible:focus-ring">
+            Show earlier turns
+          </button>
+        )}
         {ask.turns.length === 0 ? (
           <Empty rfpName={rfpName} viewer={viewer} onPick={setDraft} />
         ) : (
