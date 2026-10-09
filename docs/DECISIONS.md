@@ -1318,3 +1318,15 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **The operator's acts:** model tiers, backup now and restore test, CRM write-back and its switch, agent key lanes above read and key changes, wake addresses. They are also any change to an operator's own account, or any new row carrying an operator's address: their email, a sign-in link, their role, turning them off, marking them left, and adding someone (on People or from Intake routing) with a listed address. These acts are in `ASK_EXCLUDED`, so no Ask turn or agent key runs them. Revoking someone's key stays a super admin's, because revoking only takes power away.
 - **What others see.** Settings shows a person who isn't an operator who keeps those groups, by name from People, never by address.
 - **Later.** If TSI wants operators visible or managed in the app, the list becomes an `accounts.operator` column.
+
+## D-184 · 2026-10-09 · Ask's stored replays are keyed without the manual's page list
+- **Why.** Ask's stored replays are keyed by the hash of each model step's request, and the manual lists every page. So any PR that added a view (G-10b's org Activity, for one) stopped every stored step from replaying, red team included, and needed a full live re-record (about $1.35) before it could merge. Oversight ruled on 9 Oct.
+- **The rule.**
+  - The page list is its own manual section, `# Other pages`, compiled from `VIEWS` (`lib/ask/pages-section.ts`).
+  - A step's key leaves that section out. The stored step keeps the list's own hash beside it (`pages`).
+  - A step recorded under another page list still replays and is scored. The run names those scenarios, and `npm run eval:ci` warns about them; it never fails for them.
+- **What a PR re-records.**
+  - A PR that adds or renames a page re-records only the scenarios that name that page, plus S1-07 and S1-08 (finding and opening pages).
+  - Renaming a page also moves the steps that read it, because its title is in what the read returns, so those scenarios fail as not stored and are re-recorded too.
+  - Any other change to the manual's text stays in the key and still re-records everything.
+- **Not in the cut.** The table lists (`# Tables`, with Ask, Drawn on) and "Who does it" stay in the key. A new list is a new thing Ask can draw, and a new act page is a new thing it says, so both should re-record what they touch.

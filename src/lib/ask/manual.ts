@@ -10,6 +10,7 @@ import { actorName } from "@/lib/shell/people";
 import { TSI_ZONE } from "@/lib/time/zone";
 import { actWay } from "./acts";
 import { BLOCKS_PER_TURN, COLUMNS_MAX, MIN_ROWS } from "./blocks";
+import { PAGES_HEADING } from "./pages-section";
 import { CLARIFY, OPEN, SHOW } from "./tools";
 import type { View } from "./view";
 import { VIEWS } from "./views";
@@ -163,7 +164,7 @@ ${whoDoesIt(principal.role, opts.views)}
 # The RFP stages
 ${stageList()}
 
-# Other pages
+${PAGES_HEADING}
 ${pageList(opts.views)}
 
 # Today
