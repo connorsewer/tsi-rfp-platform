@@ -269,7 +269,7 @@ export function decideProposed(
           }
         } else {
           const item = t.select({ body: content_items.content_text_or_reference, version: content_items.version }).from(content_items).where(eq(content_items.content_item_id, change.target_id)).get();
-          if (!item) throw new Refusal("That library entry is gone.");
+          if (!item) throw new Refusal("That library entry is gone.", "stale_card");
           if (item.body === words) {
             version = item.version;
             already = true;

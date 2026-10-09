@@ -2,9 +2,10 @@ import { revalidatePath } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { pressGate, press } from "@/lib/actions/cards";
-import { refuse } from "@/lib/actions/refusal";
+import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import { principalFromRequest } from "@/lib/actions/server";
 import { gateway } from "@/lib/ai-gateway/index";
+import { askOn } from "@/lib/ask/flag";
 import { getDb } from "@/lib/domain/db";
 import { currentResponse } from "@/lib/domain/latest-version";
 import { checkInBackground } from "@/lib/draft/check-answer";
@@ -17,12 +18,17 @@ const Press = z.object({
   edits: z.record(z.string(), z.unknown()).optional(),
 });
 
+/** The status a press's refusal is sent with: who may press, a card that moved on or was decided, an input the act can't take. */
+const STATUS: Record<ActionRefusal["code"], number> = { invalid_input: 400, signed_out: 403, read_only: 403, super_admin: 403, not_allowed: 403, on_the_line: 403, rfp_closed: 409, moved_on: 409, stale_card: 409, over_allowance: 429 };
+
 /**
- * WO-ask step 0b (H2). Every press on an Ask card comes here. The proxy has already refused a
- * cross-site request; this takes JSON only, gates the person as the card's act needs, and hands
- * the press to `press`, which reads the card again before anything runs.
+ * WO-ask step 0b (H2). Every press on an Ask card comes here, and only while Ask is on (`askOn`),
+ * as at /api/ask. The proxy has already refused a cross-site request; this takes JSON only, gates
+ * the person as the card's act needs, and hands the press to `press`, which reads the card again
+ * before anything runs. Every refusal has the one shape and its status.
  */
 export async function POST(request: NextRequest) {
+  if (!askOn()) return NextResponse.json(refuse("not_allowed", "Ask isn't on here."), { status: 404 });
   if (!(request.headers.get("content-type") ?? "").toLowerCase().startsWith("application/json")) return NextResponse.json(refuse("invalid_input", "Send the press as JSON."), { status: 415 });
   const body = Press.safeParse(await request.json().catch(() => null));
   if (!body.success) return NextResponse.json(refuse("invalid_input", "A press names its card and whether it was accepted or rejected."), { status: 400 });
@@ -40,5 +46,5 @@ export async function POST(request: NextRequest) {
       if (latest) checkInBackground(db, gateway, latest.response_item_id);
     }
   }
-  return NextResponse.json(result, { headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json(result, { status: result.ok ? 200 : STATUS[result.code], headers: { "Cache-Control": "no-store" } });
 }

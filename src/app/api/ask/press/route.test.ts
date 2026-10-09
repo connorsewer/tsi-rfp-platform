@@ -3,9 +3,9 @@ import { NextRequest } from "next/server";
 import { eq } from "drizzle-orm";
 
 // WO-ask step 0b (H2): every press comes through one endpoint, for the person at the card.
-const jar = vi.hoisted(() => ({ refreshed: [] as string[], checked: [] as string[] }));
+const jar = vi.hoisted(() => ({ refreshed: [] as string[], checked: [] as string[], cookies: {} as Record<string, string> }));
 vi.mock("next/headers", () => ({
-  cookies: async () => ({ get: () => undefined }),
+  cookies: async () => ({ get: (name: string) => (jar.cookies[name] ? { value: jar.cookies[name] } : undefined) }),
   headers: async () => ({ get: () => null }),
 }));
 vi.mock("next/cache", () => ({ revalidatePath: (path: string) => jar.refreshed.push(path) }));
@@ -17,9 +17,12 @@ vi.mock("@/lib/domain/db", async (orig) => {
 });
 vi.mock("@/lib/draft/check-answer", () => ({ checkInBackground: (_db: unknown, _g: unknown, id: string) => jar.checked.push(id) }));
 
-import { batch, propose } from "@/lib/changes/proposed";
+import { acceptInvite, invite } from "@/lib/auth/accounts";
+import { batch, OWNER_DECIDES, propose } from "@/lib/changes/proposed";
 import { getDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
+import { SESSION_COOKIE } from "@/lib/shell/actor";
+import { ADMIN_COOKIE, adminToken } from "@/lib/shell/admin-gate";
 import { POST } from "./route";
 
 const post = (body: unknown, type = "application/json") =>
@@ -43,10 +46,22 @@ describe("POST /api/ask/press", () => {
   beforeEach(() => {
     jar.refreshed = [];
     jar.checked = [];
+    jar.cookies = {};
     vi.unstubAllEnvs();
     vi.stubEnv("SIGN_IN", "");
     vi.stubEnv("SITE_PASSWORD", "");
     vi.stubEnv("ADMIN_PASSWORD", "");
+    vi.stubEnv("ASK", "on");
+    vi.stubEnv("CSP", "enforce");
+  });
+
+  it("is off unless Ask is on, as /api/ask is", async () => {
+    const { card_id } = change();
+    vi.stubEnv("ASK", "");
+    const r = await post({ card_id, decision: "accepted" });
+    expect(r.status).toBe(404);
+    expect(await r.json()).toMatchObject({ ok: false, code: "not_allowed" });
+    expect(getDb().select().from(S.proposed_changes).where(eq(S.proposed_changes.proposed_change_id, card_id)).get()!.decision).toBe("pending");
   });
 
   it("takes JSON only, naming the card and the decision", async () => {
@@ -66,11 +81,47 @@ describe("POST /api/ask/press", () => {
   it("presses for the person, via Ask, refreshes the RFP and checks the new version", async () => {
     const { rfp_id, card_id } = change();
     const r = await post({ card_id, decision: "accepted", edits: { text: "We use role-based access control (RBAC)." } });
+    expect(r.status).toBe(200);
     expect(await r.json()).toMatchObject({ ok: true, version: 2 });
     expect(jar.refreshed).toEqual([`/rfps/${rfp_id}`]);
     expect(jar.checked).toHaveLength(1);
     const accepted = getDb().select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "proposed_change.accepted")).get();
     expect(accepted?.metadata).toMatchObject({ via: "ask", edited: true });
-    expect(await (await post({ card_id, decision: "accepted" })).json()).toMatchObject({ ok: false, code: "stale_card" });
+    const again = await post({ card_id, decision: "accepted" });
+    expect(again.status).toBe(409);
+    expect(await again.json()).toMatchObject({ ok: false, code: "stale_card" });
+  });
+
+  it("asks for the admin password before a press on a super admin's act (pressGate), and lets it through to the card with it", async () => {
+    vi.stubEnv("ADMIN_PASSWORD", "correct horse battery");
+    const card = getDb().insert(S.proposed_changes).values({ source: "chat", batch_id: "ask.nikki.parker.t1", target_type: "action", target_id: "plan_set_kickoff_questions", action: "plan_set_kickoff_questions", action_input: { questions: [] }, base_version: 0, base_text: "", current_version: 0, proposed_text: "Change the kick-off questions", created_by: "nikki.parker" }).returning().get();
+    const locked = await post({ card_id: card.proposed_change_id, decision: "accepted" });
+    expect(locked.status).toBe(403);
+    expect(await locked.json()).toMatchObject({ ok: false, code: "super_admin", admin: true });
+    // A writer's card asks for no password.
+    expect((await post({ card_id: change().card_id, decision: "accepted" })).status).toBe(200);
+
+    // With it, the press reaches the card, which no mintCard sealed: nothing runs.
+    jar.cookies[ADMIN_COOKIE] = adminToken("correct horse battery");
+    const opened = await post({ card_id: card.proposed_change_id, decision: "accepted" });
+    expect(opened.status).toBe(409);
+    expect(await opened.json()).toMatchObject({ ok: false, code: "stale_card" });
+  });
+
+  it("refuses a writer's press on someone else's library entry in the one shape, with its status (not_allowed)", async () => {
+    vi.stubEnv("SIGN_IN", "on");
+    const db = getDb();
+    const joel = db.insert(S.people).values({ name: "Joel Petersen" }).returning().get();
+    const wendy = db.insert(S.people).values({ name: "Wendy Writer", email: "wendy@example.com" }).returning().get();
+    const invited = invite(db, { person_id: wendy.person_id, role: "writer", actor_id: "nikki.parker" });
+    const signedIn = acceptInvite(db, { token: invited.token!, password: "a long enough password" });
+    jar.cookies[SESSION_COOKIE] = signedIn.session!;
+    const entry = db.insert(S.content_items).values({ content_type: "atomic_answer", title: "Recovery rates", content_text_or_reference: "We recover 31%.", origin: "responsive_export", content_hash: "r", owner_id: joel.person_id }).returning().get();
+    const sent = batch(db, propose(db, { rfp_id: null, source: "writer", actor_id: "neil.brooks", proposals: [{ target_type: "content_item", target_id: entry.content_item_id, base_version: 1, base_text: "We recover 31%.", current_version: 1, proposed_text: "We recover 34%." }] }))[0];
+
+    const r = await post({ card_id: sent.proposed_change_id, decision: "accepted" });
+    expect(r.status).toBe(403);
+    expect(await r.json()).toEqual({ ok: false, code: "not_allowed", error: OWNER_DECIDES, message: OWNER_DECIDES });
+    expect(db.select().from(S.content_items).where(eq(S.content_items.content_item_id, entry.content_item_id)).get()!.version).toBe(1);
   });
 });
