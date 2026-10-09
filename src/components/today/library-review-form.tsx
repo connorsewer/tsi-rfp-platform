@@ -16,6 +16,7 @@ import type { LibraryReviewItem } from "@/lib/today/detail";
 import { BeforeApproveBlock } from "@/components/library/before-approve";
 import { ActBar, DetailScroll } from "./act-parts";
 import { RichBlocks } from "@/components/tsi/rich-text";
+import { FormError } from "@/components/tsi/form-error";
 
 /**
  * library_review inline. The next library item in the act's order, its text and facts,
@@ -161,9 +162,9 @@ export function LibraryReviewForm({
             <Textarea id={`${ids}-note`} value={note} onChange={(e) => setNote(e.target.value)} className="min-h-14" rows={2} placeholder="Saved with your name" />
           </div>
           {error && (
-            <p role="alert" className="text-table text-gov-contradicts">
+            <FormError>
               {error}
-            </p>
+            </FormError>
           )}
         </section>
       </DetailScroll>

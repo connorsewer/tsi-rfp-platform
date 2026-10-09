@@ -6,6 +6,7 @@ import { SubmitButton } from "@/components/tsi/submit-button";
 import { Textarea } from "@/components/ui/textarea";
 import { scrollBehavior } from "@/lib/shell/motion";
 import { cn } from "@/lib/utils";
+import { FormError } from "@/components/tsi/form-error";
 
 const CHOICES = [
   { value: "pursue", label: "Pursue it", help: "TSI should look at bidding." },
@@ -63,9 +64,9 @@ export function RouteAnswerForm({ firstName, record }: { firstName: string; reco
         <Textarea id={`${id}-note`} value={note} onChange={(e) => setNote(e.target.value)} className="min-h-28 text-base pointer-fine:text-body" placeholder="A sentence is plenty." />
       </label>
       {error && (
-        <p role="alert" className="text-body text-gov-contradicts">
+        <FormError className="text-body">
           {error}
-        </p>
+        </FormError>
       )}
       <SubmitButton missing={missing} pending={pending} keys={null} primary={false} className="h-12 w-full text-title-sm sm:w-auto sm:self-start sm:px-6" hintClassName="text-table">
         Send my answer

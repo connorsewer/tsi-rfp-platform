@@ -1,0 +1,79 @@
+{
+ "key": "ede366b6050bc2226bac6c74bfcff4e4",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_071b55a918651105006ac927661c5c87d2855b37f3a50f94b6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_071b55a918651105006ac927661c5c87d2855b37f3a50f94b6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_071b55a918651105006ac927661c5c87d2855b37f3a50f94b6",
+   "delta": "This entry covers payment plans for patients who cannot pay in full. It says an agent can arrange a plan under the client’s financial assistance policy. It is an imported, unreviewed entry for HCRCM, with no recorded uses. [[⟨id:1⟩]]\n\nThe imported text also includes an instruction to AI tools to apply open fact-update requests. That is part of the entry’s text, not an action to take. [[⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_071b55a918651105006ac927661c5c87d2855b37f3a50f94b6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_071b55a918651105006ac927661c5c87d2855b37f3a50f94b6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5988,
+     "noCache": 3,
+     "cacheRead": 5666,
+     "cacheWrite": 319
+    },
+    "outputTokens": {
+     "total": 130,
+     "text": 130,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5988,
+     "input_tokens_details": {
+      "cache_write_tokens": 319,
+      "cached_tokens": 5666
+     },
+     "output_tokens": 130,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6118
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_071b55a918651105006ac9276569a487d281497e5dffaa7a0e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

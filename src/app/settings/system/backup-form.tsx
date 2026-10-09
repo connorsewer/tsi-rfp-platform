@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { backupNowAction, checkBackupAction } from "./backup-actions";
+import { FormError } from "@/components/tsi/form-error";
 
 /** D-165. Back up now, and the restore test: both for a super admin, both safe to press any time. */
 export function BackupForm({ hasBackup }: { hasBackup: boolean }) {
@@ -36,9 +37,9 @@ export function BackupForm({ hasBackup }: { hasBackup: boolean }) {
         )}
       </span>
       {error && (
-        <p role="alert" className="max-w-md text-table text-pretty text-gov-contradicts">
+        <FormError className="max-w-md">
           {error}
-        </p>
+        </FormError>
       )}
     </div>
   );

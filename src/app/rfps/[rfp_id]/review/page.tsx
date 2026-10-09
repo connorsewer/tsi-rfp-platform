@@ -14,6 +14,7 @@ import { me } from "@/lib/shell/me";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import { readableCitations } from "@/components/write/citations";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
+import { DRAFTER_WORDS_LINE } from "@/lib/draft/authorship-words";
 
 export const metadata = { title: "Expert questions · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -54,7 +55,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
     );
   }
 
-  const { fix, reviewers, personId, packet, linkRows } = page;
+  const { fix, reviewers, personId, packet, linkRows, untouched } = page;
 
   return (
     <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
@@ -117,6 +118,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
                     <div className="font-reading text-reading text-pretty">
                       <RichBlocks text={readableCitations(entry.response_item.response_text)} blockClassName="mb-3 last:mb-0" />
                     </div>
+                    {untouched.has(entry.response_item.response_item_id) && <p className="text-muted-foreground">{DRAFTER_WORDS_LINE}</p>}
                     <h3 className={H3}>Evidence behind it</h3>
                     <ul className="flex flex-col gap-0.5 text-muted-foreground">
                       {entry.evidence.map((line, i) => (

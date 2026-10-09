@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { RichTextEditor } from "@/components/tsi/rich-text-editor";
 import { useDiscardConfirm } from "@/components/tsi/discard-confirm";
+import { FormError } from "@/components/tsi/form-error";
 
 /** A library entry written by hand: a question and its answer. It opens on its own page once saved. */
 export function NewEntry({
@@ -104,9 +105,9 @@ export function NewEntry({
               <p className="text-meta text-tertiary">Topics are tagged from the words, the same way the import tags them.</p>
             </div>
             {error && (
-              <p role="alert" className="text-table text-gov-contradicts">
+              <FormError>
                 {error}
-              </p>
+              </FormError>
             )}
             <div className="flex items-center gap-3">
               <SubmitButton missing={missing} pending={pending} primary={false}>

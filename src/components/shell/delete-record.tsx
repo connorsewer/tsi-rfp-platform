@@ -9,6 +9,7 @@ import { SubmitButton } from "@/components/tsi/submit-button";
 import { Button } from "@/components/ui/button";
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
+import { FormError } from "@/components/tsi/form-error";
 
 type Act = (fd: FormData) => Promise<{ ok: boolean; message: string }>;
 
@@ -124,10 +125,15 @@ export function DeleteRecord({
             <FormField label='Type "delete" to confirm'>
               <Input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" spellCheck={false} />
             </FormField>
-            {(error || blocked) && (
-              <p role={error ? "alert" : "status"} className={error ? "text-table text-gov-contradicts" : "text-table text-muted-foreground"}>
-                {error ?? blocked}
-              </p>
+            {/* G-34: a refusal is an alert; what blocks the delete is a quiet status. */}
+            {error ? (
+              <FormError>{error}</FormError>
+            ) : (
+              blocked && (
+                <p role="status" className="text-table text-muted-foreground">
+                  {blocked}
+                </p>
+              )
             )}
             <AlertDialogFooter>
               <AlertDialogCancel>Keep it</AlertDialogCancel>

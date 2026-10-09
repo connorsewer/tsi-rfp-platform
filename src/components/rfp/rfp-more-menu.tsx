@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { deleteRfpAction } from "@/app/work/delete-actions";
+import { FormError } from "@/components/tsi/form-error";
 
 type Act = (fd: FormData) => Promise<{ ok: boolean; message: string }>;
 
@@ -183,9 +184,9 @@ export function RfpMoreMenu({
               </FormField>
             )}
             {error && closing && (
-              <p role="alert" className="text-table text-gov-contradicts">
+              <FormError>
                 {error}
-              </p>
+              </FormError>
             )}
             <AlertDialogFooter>
               <AlertDialogCancel>Keep it open</AlertDialogCancel>

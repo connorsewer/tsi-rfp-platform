@@ -69,6 +69,7 @@ import {
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { DraftingNotes } from "@/components/write/drafting-notes";
 import { NOTES_CHARS } from "@/lib/draft/notes";
+import { AI_UNTOUCHED_LINE } from "@/lib/draft/authorship";
 
 const EMPTY_FILTER: Record<AnswerFilter, string> = {
   all: "No questions yet",
@@ -125,7 +126,7 @@ export default async function WriteAnswersPage({
     );
   }
 
-  const { rows, filter, selectedId, emptyFilter, toDraft, next, detail, checked, remaining, clean, declines, perDraft, draftingNotes, consistency, job, drafting, checkingNow, domains, askTo, roster, unassigned, waiting, last, reused, cover, decline, sentBack, isLatest, revisionAsks, revision, questionsDue, canAskBuyer, term, labelOf, summary, pendingChanges } = page;
+  const { rows, filter, selectedId, emptyFilter, toDraft, next, detail, checked, remaining, clean, declines, perDraft, draftingNotes, consistency, job, drafting, checkingNow, domains, askTo, roster, unassigned, waiting, last, reused, cover, decline, sentBack, isLatest, revisionAsks, revision, questionsDue, canAskBuyer, term, labelOf, summary, pendingChanges, aiUntouched } = page;
   const nextHref = next
     ? `${basePath}?${new URLSearchParams({ requirement: next.requirement_id, ...(filter !== defaultFilter ? { filter } : {}), ...(query.q ? { q: query.q } : {}) })}`
     : null;
@@ -421,7 +422,7 @@ export default async function WriteAnswersPage({
                     // Audit W-12: the lines that used to push the answer down, folded into one.
                     <details className="group mt-1 text-table" open={notes.some((n) => n.urgent) && notes.length <= 2}>
                       <summary
-                        className={`w-fit cursor-default list-none rounded-xs hover:underline focus-visible:focus-ring [&::-webkit-details-marker]:hidden ${notes.some((n) => n.urgent) ? "text-gov-unverified" : "text-muted-foreground"}`}
+                        className={`w-fit cursor-default list-none rounded-xs hover:underline focus-visible:focus-ring [&::-webkit-details-marker]:hidden ${notes.some((n) => n.urgent) ? "font-semibold text-foreground" : "text-muted-foreground"}`}
                       >
                         {notes.length} things to know: {notes.map((n) => n.kind).join(", ")}
                         <span aria-hidden className="ml-1 inline-block transition-transform duration-(--dur-1) ease-out-ui group-open:rotate-90">
@@ -521,6 +522,9 @@ export default async function WriteAnswersPage({
                         />
                         </span>
                       </div>
+                      {/* G-28: derived on read, so it goes the moment someone changes the words. */}
+                      {/* To approve says it beside Approve instead, so a screen says it once. */}
+                      {aiUntouched && !approveView && <p className="-mt-1 mb-3 text-meta text-muted-foreground">{AI_UNTOUCHED_LINE}</p>}
                       {detail.sourceSet === null && item.ai_run_id && (
                         <p className="mb-3 text-meta text-tertiary">
                           The sources the draft saw weren&rsquo;t recorded for this version, so citations
@@ -607,6 +611,7 @@ export default async function WriteAnswersPage({
                 runChecks={runGovernanceChecks}
                 checkingNow={checkingNow}
                 checked={checked}
+                drafterWords={approveView && aiUntouched}
                 people={roster}
                 createLink={createReviewLink.bind(null, rfp_id, item.response_item_id)}
               />

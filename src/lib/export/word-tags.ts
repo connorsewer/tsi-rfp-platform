@@ -40,6 +40,8 @@ export function parseTag(value: string): Tag | null {
 /** The drafter's marker: `[<id>; <id>]` after a sentence (see components/write/citations.ts). */
 const MARKER = new RegExp(`\\s?\\[(${UUID}(?:\\s*[;,]\\s*${UUID})*)\\]`, "g");
 const SHORT = /\[(S\d+(?:\s*[;,]\s*S\d+)*)\]/g;
+/** The short form with the space before it, as MARKER takes the long form's. */
+const SHORT_WITH_SPACE = /\s?\[S\d+(?:\s*[;,]\s*S\d+)*\]/g;
 
 /** Cited ids in order of first appearance: S1 is the first. The same text always gives the same numbering. */
 export function citedOrder(text: string): string[] {
@@ -89,6 +91,28 @@ export function normalizeText(text: string): string {
     .map((l) => l.replace(/[ \t]+$/g, ""))
     .join("\n")
     .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+/**
+ * G-28. The key two texts share when they carry the same words: citation markers (the ids or
+ * [S1; S2]) out, NFKC, every run of whitespace as one space, curly quotes and primes as straight
+ * ones, the dashes as "-". Case and the rest of the punctuation count. Whose words an answer
+ * carries (lib/draft/authorship.ts) compares these, so a trip through Word, which curls quotes
+ * and turns a hyphen into a dash, still reads as the same words.
+ */
+export function sameWordsKey(text: string): string {
+  return text
+    .replace(MARKER, "")
+    .replace(SHORT_WITH_SPACE, "")
+    .normalize("NFKC")
+    .replace(/\r\n?/g, "\n")
+    .replace(/\s+/g, " ")
+    // NFKC writes a double prime as two primes; it folds to a straight double quote, as ″ does.
+    .replace(/′′/g, '"')
+    .replace(/[‘’‚′]/g, "'")
+    .replace(/[“”„″]/g, '"')
+    .replace(/[‐‑‒–—―]/g, "-")
     .trim();
 }
 

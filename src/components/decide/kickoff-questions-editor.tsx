@@ -10,6 +10,7 @@ import { SubmitButton } from "@/components/tsi/submit-button";
 import { useUnsavedGuard } from "@/components/tsi/unsaved-guard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { FormError } from "@/components/tsi/form-error";
 
 export type QuestionsActResult = { ok: boolean; message: string; admin?: true };
 
@@ -119,9 +120,9 @@ export function KickoffQuestionsEditor({
       </div>
       <p className="text-meta text-pretty text-muted-foreground">Every RFP&apos;s plan asks these. Answers already recorded stay with the question they answer, and a question taken off keeps its answers on the record.</p>
       {error && (
-        <p role="alert" className="text-table text-gov-contradicts">
+        <FormError>
           {error}
-        </p>
+        </FormError>
       )}
       <div className="flex flex-wrap items-center gap-3">
         <SubmitButton missing={missing} pending={pending} keys={null} primary={false}>

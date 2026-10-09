@@ -1,0 +1,79 @@
+{
+ "key": "9ee17a0955678165387510c55307d238",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_024201aee0a4330d006ac926ebb1b487d296aafcedacf0ab5f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_024201aee0a4330d006ac926ebb1b487d296aafcedacf0ab5f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_024201aee0a4330d006ac926ebb1b487d296aafcedacf0ab5f",
+   "delta": "The file names three submission forms:\n\n- **Appendix A, Questionnaire**, to be returned in its original format. [[⟨id:8⟩]]\n- **Appendix B, Form of Proposal**, to be signed. [[⟨id:8⟩]]\n- **Appendix C, Pricing Schedule**, to be completed. [[⟨id:8⟩]]\n\nIt also says the successful proponent will be required to sign the City’s non-disclosure agreement. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_024201aee0a4330d006ac926ebb1b487d296aafcedacf0ab5f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_024201aee0a4330d006ac926ebb1b487d296aafcedacf0ab5f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7555,
+     "noCache": 3,
+     "cacheRead": 6890,
+     "cacheWrite": 662
+    },
+    "outputTokens": {
+     "total": 182,
+     "text": 182,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7555,
+     "input_tokens_details": {
+      "cache_write_tokens": 662,
+      "cached_tokens": 6890
+     },
+     "output_tokens": 182,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7737
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_024201aee0a4330d006ac926eaf95487d283f9195e644fe6cc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

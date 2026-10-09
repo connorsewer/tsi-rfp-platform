@@ -14,6 +14,7 @@ import { label } from "@/components/rfp/labels";
 import { INTAKE_SOURCE_CHANNEL } from "@/lib/domain/enums";
 import { createIntake } from "@/app/intake/actions";
 import { UPLOAD_LIMIT_BYTES, UPLOAD_LIMIT_MB, formatBytes } from "@/lib/ingest/upload-limits";
+import { FormError } from "@/components/tsi/form-error";
 
 
 /** The manual path: what arrived, from whom, and the files if there are any. */
@@ -104,14 +105,16 @@ export function NewIntakeDialog() {
           <div className="grid gap-1.5">
             <Label htmlFor="files">Files <Optional /></Label>
             <Input id="files" name="files" type="file" multiple aria-invalid={tooBig || undefined} aria-describedby="files-help" onChange={(e) => setBytes(Array.from(e.currentTarget.files ?? []).reduce((n, f) => n + f.size, 0))} className="h-auto py-1.5 file:mr-3 file:rounded-sm file:border-0 file:bg-muted file:px-2 file:py-1 file:text-table file:font-medium" />
-            <p id="files-help" className={tooBig ? "text-meta text-gov-contradicts" : "text-meta text-muted-foreground"}>
-              {tooBig ? `${formatBytes(bytes)} picked. Up to ${UPLOAD_LIMIT_MB} MB goes in one intake.` : `Up to ${UPLOAD_LIMIT_MB} MB together. They move into the package when you convert it to an RFP.`}
-            </p>
+            {tooBig ? (
+              <FormError id="files-help" className="text-meta">{`${formatBytes(bytes)} picked. Up to ${UPLOAD_LIMIT_MB} MB goes in one intake.`}</FormError>
+            ) : (
+              <p id="files-help" className="text-meta text-muted-foreground">{`Up to ${UPLOAD_LIMIT_MB} MB together. They move into the package when you convert it to an RFP.`}</p>
+            )}
           </div>
           {error && (
-            <p id="new-intake-error" role="alert" className="text-table text-gov-contradicts">
+            <FormError id="new-intake-error">
               {error}
-            </p>
+            </FormError>
           )}
           <DialogFooter>
             <Button type="submit" disabled={tooBig} pending={pending}>

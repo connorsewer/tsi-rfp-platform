@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { previewCrmImport, runCrmImport, type CrmImportPreview } from "./actions";
+import { FormError } from "@/components/tsi/form-error";
 
 /**
  * Pick the export, read what it would do, then Import. The file stays in the browser between
@@ -77,9 +78,9 @@ export function CrmImportForm() {
         </span>
       )}
       {error && (
-        <p role="alert" className="max-w-md text-table text-pretty text-gov-contradicts">
+        <FormError className="max-w-md">
           {error}
-        </p>
+        </FormError>
       )}
 
       {preview && (

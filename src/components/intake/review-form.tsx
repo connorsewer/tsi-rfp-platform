@@ -16,6 +16,7 @@ import { RouteShare } from "./route-share";
 import { IntakeDecisionFields, useIntakeDecision } from "./intake-decision";
 import { Recorder } from "@/components/shell/signed-in";
 import { Morph } from "@/components/tsi/morph";
+import { FormError } from "@/components/tsi/form-error";
 
 /**
  * AI-TASK-001 again. New mail is read on arrival (I-01), so this shows only for an item with
@@ -153,9 +154,9 @@ export function IntakeDecisionForm({
     >
       <IntakeDecisionFields id={ids} state={d} item={item} rfps={rfps} people={people} keys canAddPeople={canAddPeople} />
       {error && (
-        <p role="alert" className="text-table text-pretty text-gov-contradicts">
+        <FormError>
           {error}
-        </p>
+        </FormError>
       )}
       {/* Audit SH-18: the same act bar as Today's intake step, who records on the left, the act on the right. */}
       <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3 @max-xl:[&_kbd]:hidden">

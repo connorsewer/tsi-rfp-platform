@@ -9,6 +9,7 @@ import { parseInline } from "@/lib/text/rich";
 import { END, START, formatTag, textForMode, wrapControls, type TagMode } from "./word-tags";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { headingPaths, headingsToWrite, inDocumentOrder, isHeading, levelOf, questionLevel } from "@/lib/extract/outline";
+import { AI_UNTOUCHED_LINE, untouchedAi } from "@/lib/draft/authorship";
 
 /**
  * Branded Word documents whose answers can come back. Brand tokens and the logo rule come
@@ -172,6 +173,7 @@ export async function answersWorkingCopy(
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) throw new Error("No such RFP.");
   const latest = latestResponses(db, rfp_id);
+  const untouched = untouchedAi(db, rfp_id);
   const where = opts.requirement_ids?.length
     ? and(eq(requirements.rfp_id, rfp_id), inArray(requirements.requirement_id, opts.requirement_ids))
     : and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "question"));
@@ -194,7 +196,9 @@ export async function answersWorkingCopy(
     const comment = notes.length ? comments.push({ id: comments.length, author: "TSI RFX", initials: "TSI", children: notes.map((n) => new Paragraph({ children: [new TextRun(xmlSafe(n))] })) }) - 1 : undefined;
     body.push(heading(`${label} · ${q.requirement_text}`, questionLevel(path), comment));
     const facts = [answer ? `Version ${answer.version}, ${STATUS_WORDS[answer.status] ?? answer.status}` : "No answer yet: write it in the box below", q.character_limit ? `${q.character_limit.toLocaleString()} character limit` : null].filter(Boolean);
-    body.push(para(facts.join(" · "), { size: 17, color: GREY, italics: true, after: 80 }));
+    body.push(para(facts.join(" · "), { size: 17, color: GREY, italics: true, after: answer && untouched.has(answer.response_item_id) ? 40 : 80 }));
+    // G-28: the page's own sentence, approved or not; it never says "approved".
+    if (answer && untouched.has(answer.response_item_id)) body.push(para(AI_UNTOUCHED_LINE, { size: 17, color: GREY, italics: true, after: 80 }));
     body.push(...taggedBody({ target_type: "response_item", target_id: q.requirement_id, version: answer?.version ?? 0, mode: "w" as TagMode }, `Answer ${label}`, answer?.response_text ?? ""));
   }
 

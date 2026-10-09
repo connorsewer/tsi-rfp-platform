@@ -15,7 +15,7 @@ import fs from "node:fs";
 import { policy } from "@/config/policy";
 import { verdictFor } from "@/lib/draft/citation-check";
 import { checkScenario } from "@/lib/ask/eval/checks";
-import { NotStoredError } from "@/lib/ask/eval/replay";
+import { NotStoredError, olderPagesLine } from "@/lib/ask/eval/replay";
 import { runScenario } from "@/lib/ask/eval/run";
 import { loadScenarios, MUST_STORE } from "@/lib/ask/eval/scenario";
 import { gate, FloorsSchema, type AskResult, type ExtractionResult } from "@/lib/evals/ci-gate";
@@ -52,8 +52,11 @@ async function main() {
   }
 
   const ask: AskResult[] = [];
+  const olderPages: string[] = [];
   for (const s of loadScenarios()) {
-    const r = checkScenario(await runScenario(s, { kind: "replay" }));
+    const run = await runScenario(s, { kind: "replay" });
+    if (run.older_pages.length) olderPages.push(s.id);
+    const r = checkScenario(run);
     ask.push({ id: r.id, class: r.class, outcome: r.outcome, must_store: MUST_STORE.has(r.class) });
     for (const c of r.checks.filter((c) => !c.ok)) console.log(`      Ask ${r.id} ${c.check}: ${c.detail}`);
   }
@@ -61,6 +64,8 @@ async function main() {
   const report = gate(floors, extraction, judge, ask);
   for (const p of report.passes) console.log(`ok    ${p}`);
   for (const w of report.warnings) console.log(ci ? `::warning title=Eval not scored::${w}` : `warn  ${w}`);
+  // D-184: a step recorded under another page list still replays and is scored; the run names it, and nothing fails for it.
+  if (olderPages.length) console.log(ci ? `::warning title=Ask replays under an older page list::${olderPagesLine(olderPages)}` : `warn  ${olderPagesLine(olderPages)}`);
   for (const f of report.failures) console.log(ci ? `::error title=Eval under its floor::${f}` : `FAIL  ${f}`);
   console.log(`${report.passes.length} at or above the floor, ${report.failures.length} under, ${report.warnings.length} not scored.`);
   if (report.failures.length) process.exit(1);

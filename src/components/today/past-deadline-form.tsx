@@ -7,6 +7,7 @@ import { choiceClass, FIELD_LABEL, HELP, LEGEND, RADIO, useMoveOn } from "@/comp
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { PAST_DEADLINE_CHOICES, type PastDeadlineChoice } from "@/lib/rfp/past-deadline-choices";
 import { ActBar, DetailScroll } from "./act-parts";
+import { FormError } from "@/components/tsi/form-error";
 
 const HINT: Record<PastDeadlineChoice, string> = {
   sent: "It waits for the outcome. Record won or lost from Debrief.",
@@ -68,9 +69,9 @@ export function PastDeadlineForm({
           <Input id="past_deadline_note" name="note" value={note} onChange={(e) => setNote(e.target.value)} autoComplete="off" placeholder="Sent through the portal on the 14th" />
         </div>
         {error && (
-          <p role="alert" className="mt-3 text-table text-gov-contradicts">
+          <FormError className="mt-3">
             {error}
-          </p>
+          </FormError>
         )}
       </DetailScroll>
       <ActBar actor={actorName}>

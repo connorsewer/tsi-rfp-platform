@@ -6,8 +6,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import type { CleanupStatus } from "@/lib/library/cleanup-run";
 import { countGrouped } from "@/lib/format/count";
-import { cn } from "@/lib/utils";
 import { fmt, shortDate } from "./labels";
+import { FormError } from "@/components/tsi/form-error";
 
 // LI-10: a 24 px hit area around a one-line link (WCAG 2.5.8) without changing how it looks.
 const LINK = "relative after:absolute after:-inset-x-1 after:-inset-y-1.5 after:content-[''] rounded-xs text-link underline-offset-2 hover:underline focus-visible:focus-ring disabled:opacity-60";
@@ -60,9 +60,15 @@ export function CleanupLine({ status: s, run }: { status: CleanupStatus; run: ()
         )}
       </span>
       {!running && s.job && !confirming && (
-        <p className={cn("basis-full text-meta", s.job.status === "failed" ? "text-gov-contradicts" : "text-muted-foreground")}>
-          Last run {shortDate(s.job.at)}: {s.job.message}
-        </p>
+        s.job.status === "failed" ? (
+          <FormError quiet className="basis-full text-meta">
+            Last run {shortDate(s.job.at)}: {s.job.message}
+          </FormError>
+        ) : (
+          <p className="basis-full text-meta text-muted-foreground">
+            Last run {shortDate(s.job.at)}: {s.job.message}
+          </p>
+        )
       )}
       {confirming && !running && (
         <div className="mt-1 flex basis-full flex-wrap items-center gap-x-3 gap-y-2 rounded-sm border border-border bg-surface px-3 py-2 text-table text-foreground">
