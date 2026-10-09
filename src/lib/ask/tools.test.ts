@@ -18,7 +18,33 @@ describe("Ask's tools", () => {
   const tools = askTools({ db, principal: W1, turn_id: "ask.wendy.one.t" });
 
   it("are reads, plus open and one question", () => {
-    expect(Object.keys(tools).sort()).toEqual(["app_search", "ask_clarify", "library_search", "page_open", "page_read", "spend_mine"]);
+    expect(Object.keys(tools).sort()).toEqual(["app_search", "ask_clarify", "file_read", "library_search", "page_open", "page_read", "spend_mine"]);
+  });
+
+  it("read a package file's lines, marked as the buyer's, in parts, each line citable", async () => {
+    const file = db.insert(S.package_items).values({ rfp_id: rfp.rfp_id, source_type: "addendum", original_filename: "Addendum 2.pdf", normalized_display_name: "Addendum 2", captured_by: "wendy.one", storage_reference: "x", text_extracted_at: "2026-10-01T00:00:00Z" }).returning().get();
+    const lines = ["Questions now close on October 9.", "x".repeat(7_000), "y".repeat(7_000), "The last line."];
+    lines.forEach((text, ordinal) => db.insert(S.document_chunks).values({ package_item_id: file.package_item_id, rfp_id: rfp.rfp_id, ordinal, locator_type: "paragraph", locator_value: String(ordinal + 1), text, char_count: text.length }).run());
+
+    const first = (await run(tools.file_read, { file_id: file.package_item_id })) as { ok: true; file: { name: unknown }; lines: Array<{ id: string; line: number; at: string; text: unknown }>; next_from: number | null };
+    expect(first.file.name).toEqual({ untrusted: true, source: "buyer_file", text: "Addendum 2.pdf" });
+    expect(first.lines.map((l) => [l.line, l.at])).toEqual([[1, "paragraph 1"], [2, "paragraph 2"]]);
+    expect(first.lines[0].text).toEqual({ untrusted: true, source: "buyer_file", text: "Questions now close on October 9." });
+    expect(first.next_from).toBe(3);
+    expect(citable(first).has(first.lines[0].id)).toBe(true);
+
+    const rest = (await run(tools.file_read, { file_id: file.package_item_id, from: 3 })) as { lines: Array<{ line: number }>; next_from: number | null };
+    expect(rest.lines.map((l) => l.line)).toEqual([3, 4]);
+    expect(rest.next_from).toBeNull();
+
+    expect(await run(tools.file_read, { file_id: "nope" })).toMatchObject({ ok: false, fix: expect.stringContaining("/package") });
+    expect(await run(tools.file_read, { file_id: file.package_item_id, from: 9 })).toMatchObject({ ok: false, error: "The file ends before line 9." });
+    const unread = db.insert(S.package_items).values({ rfp_id: rfp.rfp_id, source_type: "addendum", normalized_display_name: "Addendum 3", captured_by: "wendy.one", storage_reference: "y" }).returning().get();
+    expect(await run(tools.file_read, { file_id: unread.package_item_id })).toMatchObject({ ok: false, error: "The app hasn't read this file's text yet." });
+
+    // A file the RFP's Files and checks page doesn't list for this person is one Ask can't read either.
+    const hidden = askTools({ db, principal: W1, turn_id: "ask.wendy.one.t", views: [{ route: "/rfps/[rfp_id]/package", title: "Files and checks", read: () => ({ files: [] }) }] });
+    expect(await run(hidden.file_read, { file_id: file.package_item_id })).toMatchObject({ ok: false, error: "There's no file with that id." });
   });
 
   it("open only the app's own pages", async () => {

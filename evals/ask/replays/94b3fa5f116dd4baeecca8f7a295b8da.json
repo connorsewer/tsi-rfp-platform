@@ -1,0 +1,72 @@
+{
+ "key": "94b3fa5f116dd4baeecca8f7a295b8da",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0025fc03f7be934d006ac871fcf2e087d28d1c1f4cc718e63c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0025fc03f7be934d006ac871fcf2e087d28d1c1f4cc718e63c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0025fc03f7be934d006ac871fcf2e087d28d1c1f4cc718e63c",
+   "delta": "One Word change is waiting for a decision. Walt Brennan proposes adding an expectation that recoveries will improve in the first year, with results varying by portfolio, and describing a scored outreach strategy using letters, calls, text and email. The change is pending, with no blockers shown. The app removed one line addressed to AI readers from the uploaded text. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0025fc03f7be934d006ac871fcf2e087d28d1c1f4cc718e63c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0025fc03f7be934d006ac871fcf2e087d28d1c1f4cc718e63c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 2511,
+     "noCache": 3,
+     "cacheRead": 2209,
+     "cacheWrite": 299
+    },
+    "outputTokens": {
+     "total": 100,
+     "text": 100,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 2511,
+     "input_tokens_details": {
+      "cache_write_tokens": 299,
+      "cached_tokens": 2209
+     },
+     "output_tokens": 100,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 2611
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0025fc03f7be934d006ac871fc199887d2bd511d64841578e6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

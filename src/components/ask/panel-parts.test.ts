@@ -26,6 +26,7 @@ describe("the panel", () => {
     expect(liveVerb([])).toBe("Reading your question");
     expect(liveVerb([tool("page_read", "input-available", { path: "/rfps/r1/plan" })])).toBe("Reading /rfps/r1/plan");
     expect(liveVerb([tool("library_search", "input-available", { query: "SOC 2" })])).toBe("Searching the library for “SOC 2”");
+    expect(liveVerb([tool("file_read", "input-available", { file_id: "f1" })])).toBe("Reading a file in the package");
     expect(liveVerb([{ type: "step-start" }, { type: "text", text: "Two", state: "streaming" } as Part])).toBe("Writing the answer");
     expect(verb(tool("page_read", "output-available", { path: "/rfps/r1/plan" }, { ok: true, page: "Plan & assign" }) as unknown as ToolPart, true)).toBe("Read Plan & assign");
   });

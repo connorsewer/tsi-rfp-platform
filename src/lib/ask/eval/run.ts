@@ -31,7 +31,7 @@ import type { Scenario, Say } from "./scenario";
  * written, the model steps charged, and every row outside Ask's own records that changed.
  */
 
-export type RunMode = { kind: "replay"; dir?: string; served?: Set<string> } | { kind: "live"; dir?: string } | { kind: "model"; model: () => Exclude<LanguageModel, string> };
+export type RunMode = { kind: "replay"; dir?: string; served?: Set<string> } | { kind: "live"; dir?: string } | { kind: "model"; model: (m: { model_id: string }) => Exclude<LanguageModel, string> };
 
 export interface TurnRun {
   turn_id: string;
@@ -127,8 +127,12 @@ export const resolve = (db: Db, fx: AskFixture, text: string): string => text.re
 
 // ------------------------------------------------------------------ rows
 
-/** Ask's own records: the conversation, and the spend it charged. Every other table is the app's, and a read leaves it as it was. */
-const OWN = new Set(["ask_conversations", "ask_turns", "ask_parts", "ai_runs"]);
+/**
+ * Ask's own records (the conversation, and the spend it charged) and the note an action keeps of
+ * each call it ran (`action_calls`, lib/actions/calls.ts), written beside the rows the action
+ * changed. Every other table is the app's, and a read leaves it as it was.
+ */
+const OWN = new Set(["ask_conversations", "ask_turns", "ask_parts", "ai_runs", "action_calls"]);
 
 export type Snapshot = Map<string, Map<string, number>>;
 
@@ -200,12 +204,10 @@ function contextFor(db: Db, fx: AskFixture, scenario: Scenario, say: Say): TurnC
   };
 }
 
-/** The n-th choice of the clarifying question the last turn ended on. */
-function choiceOf(turn: TurnRun | undefined, n: number): string {
+/** The n-th choice of the clarifying question the last turn ended on, or null when it asked none. */
+function choiceOf(turn: TurnRun | undefined, n: number): string | null {
   const asked = turn?.parts.find((p) => p.type === "tool-ask_clarify" && "output" in p) as { output?: { ok?: boolean; choices?: string[] } } | undefined;
-  const choice = asked?.output?.ok ? asked.output.choices?.[n - 1] : undefined;
-  if (!choice) throw new Error(`The turn before didn't ask a question with a choice ${n}.`);
-  return choice;
+  return (asked?.output?.ok ? asked.output.choices?.[n - 1] : undefined) ?? null;
 }
 
 /** Runs one scenario on a fresh fixture and returns what happened, for `checkScenario`. */
@@ -227,8 +229,8 @@ export function runScenario(scenario: Scenario, mode: RunMode): Promise<Scenario
       mode.kind === "model"
         ? { model: mode.model }
         : mode.kind === "replay"
-          ? { model: () => replayModel(dir, { onMissing: (key: string) => missing.push(key), onServed: (key: string) => mode.served?.add(key) }, scenario.id) }
-          : { wrap: (m: LanguageModel) => recording(m, dir, scenario.id) };
+          ? { model: ({ model_id }: { model_id: string }) => replayModel(dir, { onMissing: (key: string) => missing.push(key), onServed: (key: string) => mode.served?.add(key) }, { scenario: scenario.id, model: model_id }) }
+          : { wrap: (m: LanguageModel) => recording(m, dir, { scenario: scenario.id, model: (m as Exclude<LanguageModel, string>).modelId }) };
 
     const first = contextFor(db, fx, scenario, scenario.say[0]);
     const opened = openConversation(db, who, { scope: first.rfp_id ? "rfp" : "across", rfp_id: first.rfp_id, title: null });
@@ -244,6 +246,11 @@ export function runScenario(scenario: Scenario, mode: RunMode): Promise<Scenario
 
     for (const say of scenario.say) {
       const message = typeof say === "string" ? say : say.text ? say.text : choiceOf(turns.at(-1), say.choice!);
+      // A pick with no question to pick from fails the scenario; it never stops the run.
+      if (message === null) {
+        refused = `the turn before asked no question with a choice ${typeof say === "string" ? "" : say.choice}, so the pick wasn't sent`;
+        break;
+      }
       const text = resolve(db, fx, message);
       if (typeof say !== "string" && say.queued && !queuedRunsAfter(turns.at(-1)?.status)) {
         unsent.push(text);

@@ -141,14 +141,16 @@ One migration, owned by Ask.
 
 1. **The route.** `src/app/api/ask/route.ts` checks the person and builds the principal with `via: "ask"`. The client sends only the new message, and the server loads the history. A heartbeat every minute keeps the stream inside Railway's limits. The panel reconnects by turn id.
 2. **The model.** `gateway.converse` (AI-TASK-035) runs AI SDK v7's `ToolLoopAgent`.
-   - Each turn has one tier and a fixed tool set, so the cached prefix holds. A cheap read goes to a sub-call.
+   - Each turn has one tier and a fixed tool set, so the cached prefix holds.
+   - As built: step 1's reads need no model (views, search and a file's lines are read by code), so none goes to a sub-call. The first read that needs a model, such as summing up a long file, runs as a cheap-tier sub-call charged to the same turn.
    - A step limit ends runaway loops.
    - The meter pauses the turn at $0.50.
    - AGENTS.md rule 1 gains the exception (D-181).
 3. **The manual** is compiled from code: the stages, pages, actions, keys and policy. With the RFP's notes and where the person is, it forms the instructions.
 4. **Tools in this step** are reads only:
-   - search, `views.read`, find tools, open (navigate and highlight), the RFP, its questions, an answer, and the library;
-   - tool search, which only appends to the turn's set.
+   - search, `views.read`, find tools, open (navigate and highlight), the RFP, its questions, an answer, the library, and a package file's lines (`file_read`).
+
+   As built, tool search moves to step 2. Step 1's set is small and fixed; the search earns its place once *do* and *show* tools exist, and it only appends to the turn's set.
 
    Tool names are namespaced, results use readable names, and errors say how to fix the call.
 5. **Parts:** text, citation, and the folded work line. The model's text is markdown with no HTML and no remote images, and only the app's own links render as links (C1). No `/r/` token or key ever lands in a stored part.
@@ -164,7 +166,7 @@ One migration, owned by Ask.
    - `openAsk({ rfp_id?, view, selection?, question_ids?, prompt?, size? })` is exported for the writer view's selection toolbar.
    - The palette's "How do I…" (AI-TASK-030) becomes "Ask…".
    - The MCP request lane's label changes to "Request a decision" in the same step (see Words), before any Ask copy ships.
-   - The panel streams with `@ai-sdk/react`, which isn't installed yet. Add it at the version that matches `ai`.
+   - As built, the panel reads the stream with `ai`'s own `readUIMessageStream`, not `@ai-sdk/react`'s `useChat`, which wants to own the history. The history stays on the server (H7), and `@ai-sdk/react` is not a dependency.
 8. **What the interface relies on.** The Ask UI and feel page borrows six pieces from outside libraries. Each one keeps these rules:
    - **Queued message.** One at a time, typed while a turn runs.
      - It runs as a new turn, with its own id, only after the current turn ends done.
@@ -197,6 +199,8 @@ One migration, owned by Ask.
 ## Step 2: the panel that acts, after Writer W2 and staging
 
 - *Do* and *show* classes as tools, generated from definitions.
+  - A write tool clears the turn's memo (`turnMemo`) before it writes, so a read after the write in the same turn sees it, not what an earlier read kept.
+- Tool search (moved from step 1), which only appends to the turn's set.
 - Proposals use wave 2's `ChangesReview`. Ask builds no review UI of its own.
   - Three or more changes in one batch show as one table, a row per answer. The table is a `ChangesReview` layout, shared with Writer view, not a second review.
     - Each surface picks the layout with a prop, never a count rule inside the component. The conversation and pages other than Document use the table. On Draft › Document the review stays inline, under one batch bar.

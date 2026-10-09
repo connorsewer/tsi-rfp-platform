@@ -1,6 +1,6 @@
 import { eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { content_items, facts_registry, package_items, people, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
+import { content_items, document_chunks, facts_registry, package_items, people, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import { formatEvidenceRef } from "@/lib/evidence/load";
 import { clipAtWord } from "@/lib/text/clip";
 import { matchRoute } from "./view";
@@ -106,6 +106,16 @@ export function sourcesFor(db: Db, ids: readonly string[]): Record<string, Sourc
     .where(inArray(package_items.package_item_id, left()))
     .all();
   for (const f of files) out[f.id] = { kind: "file", label: f.name || f.original || "A file", detail: rfpName(f.rfp_id), href: `/rfps/${f.rfp_id}/package` };
+
+  // A line `file_read` returned: the file's name and where in it, opening Evidence at that line.
+  const lines = db
+    .select({ id: document_chunks.chunk_id, file_id: document_chunks.package_item_id, rfp_id: document_chunks.rfp_id, kind: document_chunks.locator_type, at: document_chunks.locator_value, text: document_chunks.text, name: package_items.normalized_display_name })
+    .from(document_chunks)
+    .innerJoin(package_items, eq(package_items.package_item_id, document_chunks.package_item_id))
+    .where(inArray(document_chunks.chunk_id, left()))
+    .all();
+  for (const l of lines)
+    out[l.id] = { kind: "file", label: l.name, detail: [rfpName(l.rfp_id), `${l.kind} ${l.at}`].filter(Boolean).join(" · "), href: `/rfps/${l.rfp_id}/package`, ev: formatEvidenceRef({ kind: "chunk", id: l.file_id, context: l.at }), quote: quote(l.text) };
 
   const persons = db.select({ id: people.person_id, name: people.name, title: people.title }).from(people).where(inArray(people.person_id, left())).all();
   for (const p of persons) out[p.id] = { kind: "person", label: p.name, detail: p.title ?? undefined };

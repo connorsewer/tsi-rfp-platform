@@ -15,10 +15,11 @@ describe("what Ask's citations stand for", () => {
   db.insert(S.facts_registry).values({ fact_id: "4d1c0a52-0000-4000-8000-000000000001", label: "Employees", value_text: "10,000+", value_number: 10000, unit: "employees", source: "registry", governance: "verified" }).run();
   const file = db.insert(S.package_items).values({ rfp_id: rfp.rfp_id, source_type: "manual_upload", normalized_display_name: "Addendum 1.pdf", captured_by: "nikki.parker", storage_reference: "x", downloaded_or_captured_at: "2026-09-21T00:00:00.000Z" }).returning().get();
   const person = db.insert(S.people).values({ name: "Patty Peterson", title: "UAS lead" }).returning().get();
+  const line = db.insert(S.document_chunks).values({ package_item_id: file.package_item_id, rfp_id: rfp.rfp_id, ordinal: 1, locator_type: "page", locator_value: "2", text: "Questions now   close on October 9.", char_count: 33 }).returning().get();
 
   it("names each record, links it, and quotes it as plain text", () => {
     const gone = "00000000-0000-4000-8000-00000000dead";
-    const ids = [rfp.rfp_id, q.requirement_id, answer.response_item_id, entry.content_item_id, "4d1c0a52-0000-4000-8000-000000000001", file.package_item_id, person.person_id, `/rfps/${rfp.rfp_id}/plan`, "/content/inbox", "/nowhere", gone];
+    const ids = [rfp.rfp_id, q.requirement_id, answer.response_item_id, entry.content_item_id, "4d1c0a52-0000-4000-8000-000000000001", file.package_item_id, line.chunk_id, person.person_id, `/rfps/${rfp.rfp_id}/plan`, "/content/inbox", "/nowhere", gone];
     expect(sourcesFor(db, ids)).toEqual({
       [rfp.rfp_id]: { kind: "rfp", label: "Harbor", detail: "Harbor County", href: `/rfps/${rfp.rfp_id}` },
       [q.requirement_id]: { kind: "question", label: "Question 4.01", detail: "Harbor", href: `/rfps/${rfp.rfp_id}/drafting?requirement=${q.requirement_id}`, quote: "Describe your call recording." },
@@ -26,6 +27,7 @@ describe("what Ask's citations stand for", () => {
       [entry.content_item_id]: { kind: "entry", label: "Call recording", detail: "Library", ev: `item:${entry.content_item_id}`, quote: "Calls are kept for 90 days." },
       "4d1c0a52-0000-4000-8000-000000000001": { kind: "fact", label: "Employees", detail: "Facts registry", ev: "fact:4d1c0a52-0000-4000-8000-000000000001", quote: "10,000+" },
       [file.package_item_id]: { kind: "file", label: "Addendum 1.pdf", detail: "Harbor", href: `/rfps/${rfp.rfp_id}/package` },
+      [line.chunk_id]: { kind: "file", label: "Addendum 1.pdf", detail: "Harbor · page 2", href: `/rfps/${rfp.rfp_id}/package`, ev: `chunk:${file.package_item_id}:2`, quote: "Questions now close on October 9." },
       [person.person_id]: { kind: "person", label: "Patty Peterson", detail: "UAS lead" },
       [`/rfps/${rfp.rfp_id}/plan`]: { kind: "page", label: "Plan & assign", detail: "Harbor", href: `/rfps/${rfp.rfp_id}/plan` },
       "/content/inbox": { kind: "page", label: expect.not.stringMatching(/entry/i), href: "/content/inbox" },

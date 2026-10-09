@@ -29,13 +29,17 @@ export type Memo = <T>(key: string, make: () => T) => T;
 /**
  * A memo for one turn. Ask's tools only read, so nothing a turn does changes what it kept; a person
  * acting on a page meanwhile shows on the next turn. A promise is kept as it is, so an async read
- * runs once however many pages wait on it.
+ * runs once however many pages wait on it. A read that fails is not kept: the next page that asks
+ * tries it again. (Step 2's write tools clear the memo before they write, WO-ask.)
  */
 export function turnMemo(): Memo {
   const kept = new Map<string, unknown>();
   return <T>(key: string, make: () => T): T => {
-    if (!kept.has(key)) kept.set(key, make());
-    return kept.get(key) as T;
+    if (kept.has(key)) return kept.get(key) as T;
+    const made = make();
+    kept.set(key, made);
+    if (made instanceof Promise) made.catch(() => kept.get(key) === made && kept.delete(key));
+    return made;
   };
 }
 

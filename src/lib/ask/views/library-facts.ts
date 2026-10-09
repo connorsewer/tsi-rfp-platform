@@ -3,7 +3,7 @@ import { factProposals } from "@/lib/facts/proposals";
 import { factStewardship } from "@/lib/facts/stewardship";
 import { proofOf, registryOverlayView } from "@/lib/governance/registry";
 import { factLinkCounts } from "@/lib/library/fact-links";
-import { outside } from "../untrusted";
+import { entryWords } from "./library";
 import { defineView } from "../view";
 
 /**
@@ -43,7 +43,7 @@ export const libraryFactsView = defineView({
         unit: p.unit,
         answers: p.answers,
         values: p.values.map((v) => ({ value: v.text, answers: v.answers })),
-        examples: p.examples.map((e) => ({ entry: e.content_item_id, title: outside("library_import", e.title), context: outside("library_import", e.context) })),
+        examples: p.examples.map((e) => ({ entry: e.content_item_id, title: entryWords(e.trust_status, e.title), context: entryWords(e.trust_status, e.context) })),
       })),
     };
   },

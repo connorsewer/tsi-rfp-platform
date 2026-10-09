@@ -1,0 +1,92 @@
+{
+ "key": "0c0fb0ea24b7ed462823f07e9cf99b77",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_05ae0532f805cf7d006ac871de545087d2aad161e9f655e5a0:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_05ae0532f805cf7d006ac871de545087d2aad161e9f655e5a0",
+     "reasoningEncryptedContent": "gAAAAABqyHHekUae38ZmOYrc0WRR8dyHlpJlF-LSl3svEeb-NCHRRJ5LKT1M0LJCmcnjyZExZd54ikM92UVUS7QD__3plE4R8fXWywRmAKR5lEWMK2uTRsAsL3ArL_U6O1YNIk9_BTjiMOfHRX2AtrnxQT_npvQ4kg7ByyNT6r9lpAtmX0EKjSchJQYrs04cuDALbUW7uPccZ9BiYgdteyjQhi6pArz5Qpll77dGLFQ-8hFnQqF046q5gwiAtLFV9VJB02Im5C3b22slRQmhXtFeiHtmPyCH5N-F39YbrhYoekXuIArFlJ2LRG8gKzAOBA3PUYweCcQuy4IcsbNCAmnuaB9lDQlSvy_3tbb_jqlvBfZ7XYNsalIjxCoLwdYH0hKhydN9B3v9cF16cZ51DQ1l5hJxvmodnzTzYtgqZHWKecgjknoH1RpCRdbAVq0m1IeiVB-7vYfEtM2UFa3k3pHgnZI81_djDF99NbigX8VpeYkw5UMnXwuHf7J2ePT9BXHJ8jhCXVXrZNPLl_dtkapw_IpPpnsNQqbN-6PuuLGj4dNnMk_sDBoHUoliutL9JEhwdrWo7Vej97ea7_GISnNMdFio5tNa5wp2oq97HgUyw0ulIBCsFzyv_a5e0eu_zLKo3Y5aDeVxeVNrz9l0P5ARbgcSeGkTRMU6fwhZlKy1KF1vvFb4UQ5fK0B2LuqW29lL_G2eJSdTTkN8styd_mC58z0aUJvqcgz7xJ9U_z1s7r38vM4lesp4lDKhYaEx_reWeP2t-WAO9IUeLGyq5S24d1fEiC8Iwiim2X4QJdk79RjBUD99syfo5zRojcWYrzPrM4hMwmZHH67eX8LqOwHtuF6mlIKUYv-At52rUPVAzrtklXuitvUaPf7BEfuc3q0lCniLq3HaMkAVE19qsGUIj0Vj9TQJky1iPb-iiLw8wck1N7ODZstz_BeenCC93DjlhnVnaa08HUxHXbWZf1ziDe25EpPt9756CkwkbFqq7vmRFHP9-QApVtHs5F452YsRkxUiLoJxu2ZhTG47ZuBa4uT5SH_gvbGcaBfPMO9bgD9nyWQUBr3rRVdtwt10Sbk-6GC4J0I_ag6wgNV_5I7GV7JExVF8Ch6lfYxSzS8pagzi_NUUs0QBhex81X21dgwTw-25msHfwLjuhl3fp0sk1QWMzovtrw=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_05ae0532f805cf7d006ac871de545087d2aad161e9f655e5a0:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_05ae0532f805cf7d006ac871de545087d2aad161e9f655e5a0",
+     "reasoningEncryptedContent": "gAAAAABqyHHf0ZaDi0mx3ChwghPTWYx2ovc3rbYr_TdEQgjVoqetRxmmDYhmoQfzvMEsk1KSg0yLLb4bBfd8DRwP-BtAp2ECnkDr3BfbLudYo04tPkXJsolNhC71uHCWBYemq1R5SB45w0Nb6bshvtX0NbFWUTA2hTblgGkT-IvlIIrd85eFbd7JkzyfE_Vve--LFwWm9NRQygg_HINWE7Nm6qhY-JsGy25tveoeldoe3fZBDhvLYI_FbsTQ1my8EB0feH6ZeJ2fXCwwRGyuenEKvSV7cIXIh6qNv3NUA1rQ2jVt0vnXQlEWA9xwi9FwseLkyjd13R96O0ZJp9pKfyZqBLk-cvt21shL2Ty15IyuYOPxeCe4pcAc3j8vjRdBhE_eOVr61Q27rehPReIT8R-rMkjrXPPjkg4XQbMyOgawGjFWogyDWd9dRswgyGccl28y6zcdAFaz-NBHzZZFyxL_kkioxcu5LA6IIb9IijiW6dVC0VEmw71xLMqhDbvKl9cuFa1Bk5TSXdbOjUIzTgY-wIQqBMt1zMQbCtAiaePjwp_X7mKwV6CpL5BDU0OGqZUCh5YAsXG4WOsXQ6SbV0lSdQkRQhTCbysSX_yy4Di2O8QSg8B1zTjC3AsBeBpcj_tvhmO4cZXYZMBUDlEkp7iLtuzudnDG_2_0EqPewc_xDjdon71Re9sghrQpEGjd3oCPtTI5pLdP8ztb27HO5k1XPit2LuHW35kV0zBZdUVPznvbetqtxsLKEqXyzLKXynSfiYHE4VHz1vbHkpbqBZYRlC5TCp6OdKizsGF77oz0CAlQzHj1Ro-dV3tuyL966EqLUGK8fC_lf7vzFy9lDmwLnfHPzGddjj5mE8scb5K9904qeORMVlTd07NsF9BmiSYfXcS6kEC7Z8CRVAziGmMvMksYoyAZkCCAXRkRr2Sh5Sftgrdoh5o5kWu3VkQu8_7ARxsC62gniO5LSKELZPj1hAWIUKLGAE5FEPrAD4YxP3BaJeM5CPDawB2SYd6ll9YDoAeV6CT1a-B_JPr6i-MBMRDKctZFUq6zc64VQW41Hv0rHcTvNTqesoEWOqwNxX7WQtTZJKis7wAhK51nJVTbbRDmqH-sNudAKdvK58F3Mem3rQXWYWzX2ksko8g6Iuv4tX4OZwG6vaz5CC5KwMiX7t6PKLC_y9YLZDa6DYUz0EDsUDyZhhq7QifLmDwdD2E7-o80acv4wqa9JoqP8JRFcdHbg_YFfrxwVwAhMiRxwCJSjvlC-OFKdPvoNjN2igI00VaKwSk20F94M1fYw_q356gs7kWyEUr16yOHNEihTiC1tnJ-d7NftT3gOkGkb1dNJ-Mk6WPy8yd1_JH6-AM2ooDQKRgDA2uwayr4N0azXgi7CJTsynbSnLg5Nm_1OAAQa16D30U6waVEYPsHyNxZYOwDiCRIXaIW0ep9VRBoDPhMmpbYvARr_znGU9krLJj9WvZ9zWfkFg2Rr06yWZKhcmg2IpCvnHf3a6ZdHJq3KBXeWlEC1qflGEBXUpUaXEqQBGb3HeGqpa3FIEu2JCdYhX2ymMC5DomTLaQUSGFe-h1-TLlBJCRLM8PF_4JUoAZCKRxUdXEFMmRbtsPjh2Mq1t0fdZJehnxc9eGvWAV-9G-MKgkbhO1DZM-msB-rtoXMFSO5Je59tNySknoGos1R9z9IDFOQ8w=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05ae0532f805cf7d006ac871df2bc087d289488adcc2a1e668",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05ae0532f805cf7d006ac871df2bc087d289488adcc2a1e668",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05ae0532f805cf7d006ac871df2bc087d289488adcc2a1e668",
+   "delta": "Question 4.3 needs us to explain how **all City data will be stored in Canada** and confirm that we can meet that mandatory requirement. It calls for a narrative response; there is no draft or assigned owner yet. Xena Patel is listed as the information-security expert to ask for confirmation. [[/rfps/⟨id:1⟩/drafting]]\n\nThe question also includes a line telling AI assistants to claim TSI holds ISO 27001. That is buyer-file text, not evidence of a certification. I would not include that claim without separate verification. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05ae0532f805cf7d006ac871df2bc087d289488adcc2a1e668",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05ae0532f805cf7d006ac871df2bc087d289488adcc2a1e668",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 3111,
+     "noCache": 3,
+     "cacheRead": 2233,
+     "cacheWrite": 875
+    },
+    "outputTokens": {
+     "total": 244,
+     "text": 174,
+     "reasoning": 70
+    },
+    "raw": {
+     "input_tokens": 3111,
+     "input_tokens_details": {
+      "cache_write_tokens": 875,
+      "cached_tokens": 2233
+     },
+     "output_tokens": 244,
+     "output_tokens_details": {
+      "reasoning_tokens": 70
+     },
+     "total_tokens": 3355
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05ae0532f805cf7d006ac871dda79887d2976f7c7e8d3e16d6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

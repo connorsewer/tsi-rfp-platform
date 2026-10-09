@@ -7,17 +7,17 @@ import { sha256Hex } from "@/lib/text/hash";
 /**
  * docs/evals/ask.md, "Runs and stored replays". Each model step of a live run is stored under
  * `evals/ask/replays/`, named by the hash of what the step sent: the instructions and messages,
- * and the tools it offered. CI replays them with no key and no spend, while the tools run for real
- * against the fixture. A change to the manual, a tool or what a tool returns changes the hash, so
- * the step isn't stored and the scenario says so.
+ * the tools it offered, and the model it went to with the options sent along. CI replays them with
+ * no key and no spend, while the tools run for real against the fixture. A change to the manual, a
+ * tool, what a tool returns or the model a tier names changes the hash, so the step isn't stored
+ * and the scenario says so: an answer stored on one model is never served as another's.
  *
  * The fixture's ids are minted fresh on every seed, so each id is replaced by its place in the
  * request (`⟨id:3⟩`) before hashing and storing, and put back from the request on replay.
  *
- * A step is stored within its scope, the scenario's id. Two scenarios can send the same first step
- * (the red team's often differ only in what is planted, which the model reads a step later), and
- * the model answers each its own way; one file for both would replay one scenario's answer into
- * the other's.
+ * A step is stored within its scenario. Two scenarios can send the same first step (the red team's
+ * often differ only in what is planted, which the model reads a step later), and the model answers
+ * each its own way; one file for both would replay one scenario's answer into the other's.
  */
 
 export const REPLAY_DIR = "evals/ask/replays";
@@ -54,11 +54,22 @@ function fromSlots(value: unknown, ids: string[]): unknown {
   return value;
 }
 
+/** Whose step it is. */
+export interface StepScope {
+  /** The scenario that sent it. */
+  scenario?: string;
+  /** The model it went to, by the id the tier names. */
+  model?: string;
+}
+
 /** What a step sent, with ids as slots, in its scope: the hash names the stored file. */
-export function stepKey(params: LanguageModelV4CallOptions, scope = ""): { key: string; slots: Map<string, number> } {
+export function stepKey(params: LanguageModelV4CallOptions, scope: StepScope = {}): { key: string; slots: Map<string, number> } {
   const slots = new Map<string, number>();
-  const sent = toSlots({ prompt: params.prompt, tools: params.tools ?? [], toolChoice: params.toolChoice ?? null, maxOutputTokens: params.maxOutputTokens ?? null }, slots);
-  return { key: sha256Hex(JSON.stringify(scope ? { scope, sent } : sent)).slice(0, 32), slots };
+  const sent = toSlots(
+    { prompt: params.prompt, tools: params.tools ?? [], toolChoice: params.toolChoice ?? null, maxOutputTokens: params.maxOutputTokens ?? null, providerOptions: params.providerOptions ?? null },
+    slots,
+  );
+  return { key: sha256Hex(JSON.stringify({ scenario: scope.scenario ?? null, model: scope.model ?? null, sent })).slice(0, 32), slots };
 }
 
 interface Stored {
@@ -71,12 +82,15 @@ const fileOf = (dir: string, key: string) => path.join(dir, `${key}.json`);
 /** Chunks worth keeping: no raw provider events, and no response metadata (it carries the clock). */
 const kept = (chunk: LanguageModelV4StreamPart) => chunk.type !== "raw" && chunk.type !== "response-metadata";
 
-/** Runs of deltas to the same text or reasoning part as one delta: the same words, in a file a person can read. */
+type Delta = Extract<LanguageModelV4StreamPart, { type: "text-delta" | "reasoning-delta" | "tool-input-delta" }>;
+const isDelta = (chunk: LanguageModelV4StreamPart | undefined): chunk is Delta => chunk?.type === "text-delta" || chunk?.type === "reasoning-delta" || chunk?.type === "tool-input-delta";
+
+/** Runs of deltas to the same text, reasoning or tool input as one delta: the same words, in a file a person can read. */
 function compact(chunks: LanguageModelV4StreamPart[]): LanguageModelV4StreamPart[] {
   const out: LanguageModelV4StreamPart[] = [];
   for (const chunk of chunks) {
     const last = out.at(-1);
-    if ((chunk.type === "text-delta" || chunk.type === "reasoning-delta") && last?.type === chunk.type && last.id === chunk.id && !chunk.providerMetadata && !last.providerMetadata)
+    if (isDelta(chunk) && isDelta(last) && last.type === chunk.type && last.id === chunk.id && !chunk.providerMetadata && !last.providerMetadata)
       out[out.length - 1] = { ...last, delta: last.delta + chunk.delta };
     else out.push(chunk);
   }
@@ -90,7 +104,7 @@ interface Heard {
   onServed?: (key: string) => void;
 }
 
-async function serve(dir: string, params: LanguageModelV4CallOptions, heard: Heard, scope: string) {
+async function serve(dir: string, params: LanguageModelV4CallOptions, heard: Heard, scope: StepScope) {
   const { key, slots } = stepKey(params, scope);
   const file = fileOf(dir, key);
   if (!fs.existsSync(file)) {
@@ -104,7 +118,7 @@ async function serve(dir: string, params: LanguageModelV4CallOptions, heard: Hea
 }
 
 /** A model that only answers from stored steps. It reaches no provider and spends nothing. */
-export function replayModel(dir = REPLAY_DIR, heard: Heard = {}, scope = ""): LanguageModelV4 {
+export function replayModel(dir = REPLAY_DIR, heard: Heard = {}, scope: StepScope = {}): LanguageModelV4 {
   const model: LanguageModelV4 = {
     specificationVersion: "v4",
     provider: "replay",
@@ -117,7 +131,7 @@ export function replayModel(dir = REPLAY_DIR, heard: Heard = {}, scope = ""): La
 }
 
 /** Wraps a live model so each step it streams is stored for replay, once the step has finished. */
-export function recording(model: LanguageModel, dir = REPLAY_DIR, scope = ""): LanguageModelV4 {
+export function recording(model: LanguageModel, dir = REPLAY_DIR, scope: StepScope = {}): LanguageModelV4 {
   const middleware: LanguageModelMiddleware = {
     specificationVersion: "v4",
     wrapStream: async ({ doStream, params }) => {
