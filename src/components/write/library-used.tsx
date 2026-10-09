@@ -32,6 +32,7 @@ import { APPROVED_TRUST, OUT_OF_CIRCULATION, needsReview, type LibraryUsedRow } 
 import { cn } from "@/lib/utils";
 import { Recorder } from "@/components/shell/signed-in";
 import { useZone } from "@/components/shell/zone";
+import { FormError } from "@/components/tsi/form-error";
 
 const trustWord = (t: string) => encode("trust", t).label;
 
@@ -187,9 +188,9 @@ function SendSheet({
                 ))}
               </ul>
               {error && (
-                <p role="alert" className="text-gov-contradicts">
+                <FormError>
                   {error}
-                </p>
+                </FormError>
               )}
             </div>
             <SheetFooter className="flex-row items-center gap-3">
@@ -256,9 +257,9 @@ function SendSheet({
               </label>
               <p className={HELP}>Records as <Recorder fallback="Nikki Parker" />. {toOwners ? "Each owner gets one link for all their entries." : "Each entry gets a review link to send the reviewer."} Nothing is emailed.</p>
               {error && (
-                <p role="alert" className="text-table text-gov-contradicts">
+                <FormError>
                   {error}
-                </p>
+                </FormError>
               )}
             </div>
             <SheetFooter className="flex-row items-center gap-3">

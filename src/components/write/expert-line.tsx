@@ -7,6 +7,7 @@ import { label } from "@/components/rfp/labels";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { Button } from "@/components/ui/button";
 import type { Contact, SubjectCover } from "@/lib/people/directory";
+import { FormError } from "@/components/tsi/form-error";
 
 const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 
@@ -140,7 +141,7 @@ export function ExpertLine({
           </Button>
         </form>
       )}
-      {error && <p className={`text-meta text-gov-contradicts ${inline ? "basis-full" : "pl-[52px]"}`}>{error}</p>}
+      {error && <FormError className={`text-meta ${inline ? "basis-full" : "pl-[52px]"}`}>{error}</FormError>}
     </div>
   );
 }

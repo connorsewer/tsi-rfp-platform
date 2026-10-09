@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { SubmitButton } from "@/components/tsi/submit-button";
+import { FormError } from "@/components/tsi/form-error";
 
 type Result = { ok: boolean; message: string };
 
@@ -54,9 +55,9 @@ export function RestrictedEditor({
           </button>
         )}
         {error && (
-          <p role="alert" className="basis-full text-meta text-gov-contradicts">
+          <FormError className="basis-full text-meta">
             {error}
-          </p>
+          </FormError>
         )}
       </div>
     );
@@ -92,9 +93,9 @@ export function RestrictedEditor({
         ))}
       </fieldset>
       {error && (
-        <p role="alert" className="text-meta text-gov-contradicts">
+        <FormError className="text-meta">
           {error}
-        </p>
+        </FormError>
       )}
       <div className="flex flex-wrap items-center gap-2">
         <SubmitButton missing={picked.size ? null : "Pick what it holds."} pending={pending} keys={null} primary={false} className="h-7 gap-1" hintClassName="order-last basis-full">

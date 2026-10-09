@@ -17,6 +17,7 @@ import { useUnsavedGuard } from "@/components/tsi/unsaved-guard";
 import { useKeys } from "@/components/shell/keymap";
 import { CopyAnswerButton } from "../copy-answer";
 import { useDiscardConfirm } from "@/components/tsi/discard-confirm";
+import { FormError } from "@/components/tsi/form-error";
 
 
 /** Audit IX-25. The review queue moves between entries by `?id=` on one path, so a new id counts as leaving too. */
@@ -211,9 +212,9 @@ export function ContentEditor({
             <Input id={ids.note} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Updated the SOC 2 report date." />
           </div>
           {error && (
-            <p role="alert" className="text-table text-gov-contradicts">
+            <FormError>
               {error}
-            </p>
+            </FormError>
           )}
           <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
             <p className="min-w-0 flex-1 text-table text-muted-foreground">

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import type { ExtractActionResult } from "@/app/rfps/[rfp_id]/extraction/actions";
+import { FormError } from "@/components/tsi/form-error";
 
 /**
  * Starts the extraction job. The run is long, so the button stays busy and the
@@ -41,9 +42,9 @@ export function RunExtraction({
         {running ? "Running" : label}
       </Button>
       {result && !result.ok && (
-        <p role="alert" className="text-table text-gov-contradicts">
+        <FormError>
           {result.message}
-        </p>
+        </FormError>
       )}
     </div>
   );

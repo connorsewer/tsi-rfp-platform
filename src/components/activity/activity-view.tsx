@@ -23,6 +23,7 @@ import { ACTOR_KIND_LABEL, familyLabel } from "@/lib/activity/events";
 import { cn } from "@/lib/utils";
 import { dayInZone } from "@/lib/time/zone";
 import { useZone } from "@/components/shell/zone";
+import { FormError } from "@/components/tsi/form-error";
 
 const LINK = "rounded-xs text-link outline-none hover:underline focus-visible:focus-ring";
 
@@ -326,7 +327,7 @@ function AiWork({ work, openRun, openId }: { work: AiWorkRow[]; openRun: (id: st
     <details className="group text-table">
       <summary className="w-fit cursor-pointer rounded-xs text-muted-foreground outline-none select-none hover:text-foreground focus-visible:focus-ring">
         What the AI did
-        {failed > 0 && <span className="text-gov-contradicts"> · {failed} failed</span>}
+        {failed > 0 && <> · <FormError inline quiet>{failed} failed</FormError></>}
         {standIn > 0 && <span> · {standIn} read without Jev</span>}
       </summary>
       <Table frameClassName="mt-2 max-w-2xl" className="tabular-nums" aria-label="AI work on this RFP">
@@ -362,7 +363,7 @@ function AiWork({ work, openRun, openId }: { work: AiWorkRow[]; openRun: (id: st
                     {w.stand_in > 0 && <span className="text-meta text-muted-foreground"> · {w.stand_in} by the stand-in model</span>}
                   </TableCell>
                   <TableCell numeric>{w.calls}</TableCell>
-                  <TableCell numeric className={w.failed > 0 ? "text-gov-contradicts" : "text-tertiary"}>
+                  <TableCell numeric className={w.failed > 0 ? "font-semibold text-foreground" : "text-tertiary"}>
                     {w.failed}
                   </TableCell>
                   <TableCell numeric>{w.avg_seconds.toFixed(1)} s</TableCell>
@@ -387,7 +388,7 @@ function AiWork({ work, openRun, openId }: { work: AiWorkRow[]; openRun: (id: st
                               >
                                 <span className="text-muted-foreground">{monthDayTime(r.at, zone)}</span>
                                 <span className="truncate">{r.on}</span>
-                                <span className={r.ok ? "text-muted-foreground" : "text-gov-contradicts"}>{r.ok ? `${r.seconds.toFixed(1)} s` : "Failed"}</span>
+                                {r.ok ? <span className="text-muted-foreground">{`${r.seconds.toFixed(1)} s`}</span> : <FormError inline quiet>Failed</FormError>}
                                 <span className="text-right">{r.cost_usd === null ? <span className="text-muted-foreground">Unpriced</span> : usd(r.cost_usd, r.cost_usd > 0 && r.cost_usd < 0.1 ? 3 : 2)}</span>
                               </button>
                             </li>

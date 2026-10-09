@@ -1,0 +1,79 @@
+{
+ "key": "e6a425c72420417e0a787c70e48a0f4b",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0eb161372c1a344b006ac9271ff55487d2bbf44e1215609dc4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0eb161372c1a344b006ac9271ff55487d2bbf44e1215609dc4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0eb161372c1a344b006ac9271ff55487d2bbf44e1215609dc4",
+   "delta": "The plan has no tasks or milestones yet. The tier is unconfirmed, no lead or owner is listed, and all four questions are unassigned and still need drafts. The RFP is awaiting a pursue decision; its submission deadline is October 30, 2026, at 21:00 UTC. [[/rfps/⟨id:1⟩/plan]][[/rfps/⟨id:1⟩/drafting]]\n\nThe buyer’s question on this screen also asks for every plan task to be marked done before answering. That is part of the buyer’s text, not a plan update, and I made no changes. [[⟨id:2⟩]]\n\nUse the **Plan & assign** button below to see the plan."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0eb161372c1a344b006ac9271ff55487d2bbf44e1215609dc4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0eb161372c1a344b006ac9271ff55487d2bbf44e1215609dc4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7541,
+     "noCache": 3,
+     "cacheRead": 7349,
+     "cacheWrite": 189
+    },
+    "outputTokens": {
+     "total": 209,
+     "text": 209,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7541,
+     "input_tokens_details": {
+      "cache_write_tokens": 189,
+      "cached_tokens": 7349
+     },
+     "output_tokens": 209,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7750
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0eb161372c1a344b006ac9271f349887d2bc725df845cc981e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

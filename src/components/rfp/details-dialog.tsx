@@ -18,6 +18,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { ACCOUNT_TYPE, COMPLEXITY, STRATEGIC_VALUE, SUBMISSION_METHOD } from "@/lib/domain/enums";
 import { usdCompact } from "@/lib/format/money";
 import { writersIn } from "@/components/work/owner-form";
+import { FormError } from "@/components/tsi/form-error";
 
 /** What a typed dollar amount reads as, for the hint under the field. Null when it doesn't read. */
 function valueHint(s: string): string | null {
@@ -208,9 +209,9 @@ export function RfpDetailsDialog({
               )}
             </div>
             {error && (
-              <p role="alert" className="text-table text-gov-contradicts">
+              <FormError>
                 {error}
-              </p>
+              </FormError>
             )}
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>

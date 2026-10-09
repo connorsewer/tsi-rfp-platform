@@ -1,4 +1,5 @@
 import { Spinner } from "@/components/ui/spinner";
+import { FormError } from "@/components/tsi/form-error";
 
 export interface JobLine {
   status: string;
@@ -21,9 +22,9 @@ export function JobStatus({ job, what }: { job: JobLine | null | undefined; what
   }
   if (job.status === "failed") {
     return (
-      <span role="alert" className="text-table text-gov-contradicts">
+      <FormError inline>
         The {what.toLowerCase()} didn&rsquo;t finish: {job.error ?? job.progress_message ?? "no detail recorded"}
-      </span>
+      </FormError>
     );
   }
   return null;
