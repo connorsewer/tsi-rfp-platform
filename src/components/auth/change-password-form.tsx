@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import type { PasswordState } from "@/app/settings/password-actions";
+import { FormError } from "@/components/tsi/form-error";
 import { FormField } from "@/components/tsi/form-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,11 +26,14 @@ export function ChangePasswordForm({ act, email }: { act: Act; email: string | n
       <FormField label="Type it again">
         <Input name="confirm" type="password" autoComplete="new-password" minLength={12} required />
       </FormField>
-      {state.message && (
-        <p role={state.ok ? "status" : "alert"} className={state.ok ? "text-table text-muted-foreground" : "text-table text-gov-contradicts"}>
-          {state.message}
-        </p>
-      )}
+      {state.message &&
+        (state.ok ? (
+          <p role="status" className="text-table text-muted-foreground">
+            {state.message}
+          </p>
+        ) : (
+          <FormError>{state.message}</FormError>
+        ))}
       <Button type="submit" className="w-fit" pending={pending}>
         Change password
       </Button>
