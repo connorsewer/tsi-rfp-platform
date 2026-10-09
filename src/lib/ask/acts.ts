@@ -4,6 +4,7 @@ import { cardable, mintCard, type Minted } from "@/lib/actions/cards";
 import { refreshOf, runAction, type ActionDef, type ProposeResult, type Who } from "@/lib/actions/define";
 import type { Principal, ToolCall } from "@/lib/actions/principal";
 import { isActionRefusal, refuse, type ActionRefusal } from "@/lib/actions/refusal";
+import { refusal } from "@/lib/actions/refusals";
 import { definitions } from "@/lib/actions/registry";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import type { Db } from "@/lib/domain/db";
@@ -54,13 +55,16 @@ export const mayAct = (principal: Pick<Principal, "role">) => askActsOn() && (pr
 
 const mayRun = (who: Who, role: Principal["role"]) => role === "super_admin" || (who === "writer" && role === "writer");
 
+/** A refusal a person reads in the panel as it is (audit B3): the model says only what comes next. */
+const SHOWN = "The person sees this sentence under your answer, word for word. Don't repeat it, reword it or say you can't: say in one sentence what they can do next, from its last sentence, and give them the page where it's done with page_open.";
+
 /** What the model reads when an act refuses: the person's words, the code, and how to go on. */
 const FIX: Partial<Record<ActionRefusal["code"], string>> = {
   invalid_input: "Read the page again for the right ids and values, then call it once more.",
-  not_allowed: "Tell the person why, and who can, and open the page where it's done.",
-  rfp_closed: "Tell the person the RFP is closed. Nothing on it changes unless a super admin reopens it.",
+  not_allowed: SHOWN,
+  rfp_closed: SHOWN,
   moved_on: "Read the page again: something changed since you read it.",
-  stale_card: "Read the page again, then ask for a fresh card.",
+  stale_card: "Read the page again, then make a fresh card.",
   blocked_claim: "Leave out the claim TSI can't make, and tell the person why.",
 };
 
@@ -166,7 +170,7 @@ async function act(ctx: ActContext, def: ActionDef, way: Exclude<ActWay, null>, 
   const failed = (r: ActionRefusal): ActResult => ({ ok: false, code: r.code, error: r.message, fix: FIX[r.code] ?? "Tell the person what stopped it." });
 
   if (carded) {
-    if (!def.preview) return failed(refuse("not_allowed", "This conversation read text from outside TSI, so Ask puts its changes on cards, and this one has no card yet. Make this change on the page."));
+    if (!def.preview) return failed(refusal("outside_no_card"));
     const shown = (minted: Minted): ActResult => {
       // A card's sentence can carry a buyer's words (a form's name), which Ask reads labelled, as on the page.
       const says = minted.from ? outside(minted.from, minted.says) : minted.says;
@@ -185,7 +189,7 @@ async function act(ctx: ActContext, def: ActionDef, way: Exclude<ActWay, null>, 
       return { ok: true, proposed: r.proposed, waits: WAITS_PROPOSED, recorded };
     }
     const said = result as { ok?: boolean; message?: string } | null;
-    if (said && said.ok === false) return failed(refuse("invalid_input", said.message ?? `${def.title} didn't run.`));
+    if (said && said.ok === false) return failed(said.message ? refuse("invalid_input", said.message) : refusal("act_failed", { act: def.title }));
     return {
       ok: true,
       did: def.title,

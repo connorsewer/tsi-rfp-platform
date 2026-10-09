@@ -7,8 +7,9 @@ import { UNTRUSTED_SOURCES, type UntrustedSource } from "@/lib/ask/untrusted";
 import { decideProposed } from "@/lib/changes/proposed";
 import { chargeOf, chargeTo } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
-import { ask_conversations, ask_turns, proposed_changes, rfp_opportunities } from "@/lib/domain/schema";
+import { accounts, ask_conversations, ask_turns, people, proposed_changes, rfp_opportunities } from "@/lib/domain/schema";
 import { isClosed } from "@/lib/rfp/lifecycle";
+import { actorName } from "@/lib/shell/people";
 import { sha256Hex } from "@/lib/text/hash";
 import { once } from "./calls";
 import { checkAction, refreshOf, runAction, type ActionDef, type ActionPreview, type Who } from "./define";
@@ -16,6 +17,7 @@ import { appendEvent } from "./events";
 import { canonical } from "./preview";
 import type { Principal } from "./principal";
 import { isActionRefusal, refuse, type ActionRefusal } from "./refusal";
+import { closedRefusal, movedOn, refusal } from "./refusals";
 import { REGISTRY } from "./registry";
 
 /**
@@ -119,7 +121,15 @@ export async function mintCard<S extends z.ZodType>(
 
 const byName = (name: string): ActionDef | undefined => (Object.hasOwn(REGISTRY, name) ? (REGISTRY[name as keyof typeof REGISTRY] as unknown as ActionDef) : undefined);
 
-const stale = (message: string) => refuse("stale_card", message);
+/**
+ * The card's maker, by name: from the roster when they have an account (whatever their id looks
+ * like), else a `first.last` id read as a name (AGENTS.md), else no name at all, never an id
+ * (oversight low on #435).
+ */
+function makerOf(db: Db, actor_id: string): string {
+  const named = db.select({ name: people.name }).from(accounts).innerJoin(people, eq(people.person_id, accounts.person_id)).where(eq(accounts.actor_id, actor_id)).get()?.name;
+  return named ?? (/^[a-z]+\.[a-z]+$/.test(actor_id) ? actorName(actor_id) : "the person who asked for it");
+}
 
 /** Which request gate a press on this card needs: its act's `who`, so a super admin's act still asks for the admin password (D-075). */
 export function pressGate(db: Db, card_id: string, lookup: (name: string) => ActionDef | undefined = byName): Who {
@@ -153,7 +163,7 @@ function refusalOf(result: unknown): ActionRefusal {
   if (isActionRefusal(result)) return result;
   const r = (result ?? {}) as { message?: unknown; error?: unknown };
   const said = [r.message, r.error].find((s): s is string => typeof s === "string" && s.trim() !== "");
-  return refuse("invalid_input", said ?? "This act couldn't run as the card has it. Ask for a fresh card.");
+  return said ? refuse("invalid_input", said) : refusal("card_bad_input");
 }
 
 /**
@@ -172,11 +182,11 @@ function refusalOf(result: unknown): ActionRefusal {
  */
 export async function press(db: Db, principal: Principal, body: PressInput, lookup: (name: string) => ActionDef | undefined = byName, gateway?: AiGateway): Promise<Pressed | ActionRefusal> {
   const row = db.select().from(proposed_changes).where(eq(proposed_changes.proposed_change_id, body.card_id)).get();
-  if (!row) return stale("That card is gone. Ask again for a fresh one.");
-  if (row.decision !== "pending") return stale(`This card was already ${row.decision}.`);
+  if (!row) return refusal("card_gone");
+  if (row.decision !== "pending") return refusal("card_decided", { decision: row.decision });
   // A press is a person's: an outside agent, a task or a routine never presses a card (D-181).
-  if (principal.via !== "ask" && principal.via !== "button") return refuse("not_allowed", "Only a person can press a card.");
-  if (principal.role !== "writer" && principal.role !== "super_admin") return refuse("not_allowed", "Your role can see this but not change it. Ask a super admin if you need to.");
+  if (principal.via !== "ask" && principal.via !== "button") return refusal("card_not_person");
+  if (principal.role !== "writer" && principal.role !== "super_admin") return refusal("role_writer");
 
   if (row.action === null) {
     const text = typeof body.edits?.text === "string" ? body.edits.text : undefined;
@@ -197,14 +207,14 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
 
   const card = row as Card;
   const mine = card.created_by === principal.actor_id;
-  if (!mine && !shared(db, card)) return refuse("not_allowed", "Only the person who asked for this card can press it, unless they share the conversation with the RFP team.");
+  if (!mine && !shared(db, card)) return refusal("card_not_mine", { owner: makerOf(db, card.created_by) });
   // The maker presses on the card's turn, so every event the press writes names that turn, as an act Ask ran does (oversight L1 on #381),
   // and a card from a conversation that read outside text says so on what it writes, whoever presses it.
   const turned: Principal = mine ? { ...principal, correlation_id: card.batch_id, turn_id: card.batch_id } : principal;
   const on: Principal = markedCard(db, card) ? { ...turned, marked: true } : turned;
-  if (card.seal !== sealOf(card)) return stale("This card changed after it was made, so it can't be pressed. Ask again for a fresh one.");
+  if (card.seal !== sealOf(card)) return refusal("card_sealed");
   const def = lookup(card.action);
-  if (!def || !cardable(def)) return stale("That act can't be pressed from a card any more. Ask again.");
+  if (!def || !cardable(def)) return refusal("card_uncardable");
   const input = card.action_input ?? {};
 
   const decide = (decision: "accepted" | "rejected") =>
@@ -213,6 +223,8 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
       .set({ decision, decided_by: principal.actor_id, decided_at: new Date().toISOString() })
       .where(and(eq(proposed_changes.proposed_change_id, card.proposed_change_id), eq(proposed_changes.decision, "pending")))
       .run().changes === 1;
+  // A press that lost the race to another says what the card became, read again: dismissed or pressed (oversight low on #435).
+  const lost = () => refusal("card_decided", { decision: db.select({ d: proposed_changes.decision }).from(proposed_changes).where(eq(proposed_changes.proposed_change_id, card.proposed_change_id)).get()?.d ?? "accepted" });
   const record = (decision: "accepted" | "rejected", metadata: Record<string, unknown> = {}) =>
     chargeTo(chargeOf(on), () => appendEvent(db, on, {
       rfp_id: card.rfp_id,
@@ -226,7 +238,7 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
 
   // Leaving a card changes nothing, so it needs no more than a person who can write.
   if (body.decision === "rejected") {
-    if (!decide("rejected")) return stale("This card was already decided.");
+    if (!decide("rejected")) return lost();
     record("rejected");
     return { ok: true, message: "Left as it was.", refresh: refreshOf(def, input as z.output<z.ZodType>) };
   }
@@ -236,16 +248,16 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
   const now = await def.preview?.(checked.input, { db, principal });
   // A preview that can't be drawn now (the record is gone, or the act would change nothing) is a card that moved on.
   if (now && isActionRefusal(now)) return refuse("moved_on", now.message);
-  if (!now || !sameVersions(card.versions_read, now.versions)) return refuse("moved_on", "Something on this card changed since it was made. Read it again: ask for a fresh card.");
+  if (!now || !sameVersions(card.versions_read, now.versions)) return refusal("card_moved_on", { what: movedOn(card.versions_read, now?.versions) });
 
   const edits = body.edits ?? {};
   const changed = Object.keys(edits).filter((k) => canonical(edits[k]) !== canonical(input[k]));
   const offered: readonly string[] = def.editable ?? [];
   const fixed = changed.filter((k) => !offered.includes(k));
-  if (fixed.length) return refuse("invalid_input", `${fixed.join(", ")} can't be changed on this card.`);
+  if (fixed.length) return refusal("card_fixed");
   const edited = { ...input, ...edits };
 
-  if (!decide("accepted")) return stale("This card was already decided.");
+  if (!decide("accepted")) return lost();
   let result: unknown;
   try {
     result = await runAction(def, on, edited, { db, ...(gateway ? { gateway } : {}) });
@@ -350,19 +362,20 @@ export function cardViews(db: Db, principal: Principal, turn_ids: readonly strin
     const held =
       row.decision !== "pending"
         ? null
-        : !def || !cardable(def)
-          ? "This card can't be pressed any more. Ask again for a fresh one."
-          : !askActsOn()
-            ? "Ask can't make changes here now. Make this change on the page."
-            : principal.role !== "writer" && principal.role !== "super_admin"
-              ? "Your role can see this but not change it."
-              : def.who === "super_admin" && principal.role !== "super_admin"
-                ? "Only a super admin can make this change."
-                : row.created_by !== principal.actor_id && !shared(db, row)
-                  ? "Only the person who asked for this card can press it."
-                  : row.rfp_id && isClosed(closedState(row.rfp_id))
-                    ? "This RFP is closed, so nothing on it changes."
-                    : null;
+        : (!def || !cardable(def)
+            ? refusal("card_uncardable")
+            : !askActsOn()
+              ? refusal("ask_acts_off")
+              : principal.role !== "writer" && principal.role !== "super_admin"
+                ? refusal("role_writer")
+                : def.who === "super_admin" && principal.role !== "super_admin"
+                  ? refusal("role_super_admin")
+                  : row.created_by !== principal.actor_id && !shared(db, row)
+                    ? refusal("card_not_mine", { owner: makerOf(db, row.created_by) })
+                    : row.rfp_id && isClosed(closedState(row.rfp_id))
+                      ? closedRefusal(closedState(row.rfp_id))
+                      : null
+          )?.message ?? null;
     out[row.proposed_change_id] = {
       id: row.proposed_change_id,
       title: def?.title ?? "Make this change",

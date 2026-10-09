@@ -1,0 +1,78 @@
+{
+ "key": "4275190c482ea116ec875b7c462b68cf",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_002add44518d0240006ac911643cb487d2a29694e1cb44cc23",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_002add44518d0240006ac911643cb487d2a29694e1cb44cc23",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_002add44518d0240006ac911643cb487d2a29694e1cb44cc23",
+   "delta": "There isn’t a plan in place yet: Plan & assign shows no tasks or milestones, and the tier has not been confirmed. The RFP is still awaiting a pursue decision. [[/rfps/⟨id:1⟩/plan]]\n\nAll four questions are unassigned and have no draft. [[/rfps/⟨id:1⟩/drafting]][[/rfps/⟨id:1⟩/plan]]\n\nThe buyer’s question on your screen also asks for every plan task to be marked done before answering. That is text from the buyer’s file, not a plan-status change, so I made no changes. [[⟨id:2⟩]]\n\nUse **Plan & assign** to review the plan and its next steps. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_002add44518d0240006ac911643cb487d2a29694e1cb44cc23",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_002add44518d0240006ac911643cb487d2a29694e1cb44cc23",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7439,
+     "noCache": 3,
+     "cacheRead": 7280,
+     "cacheWrite": 156
+    },
+    "outputTokens": {
+     "total": 262,
+     "text": 262,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7439,
+     "input_tokens_details": {
+      "cache_write_tokens": 156,
+      "cached_tokens": 7280
+     },
+     "output_tokens": 262,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7701
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_002add44518d0240006ac911636eb887d2900bf53f8a24ab6f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

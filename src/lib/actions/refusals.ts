@@ -1,0 +1,178 @@
+import { rfpIs } from "@/lib/rfp/state-words";
+import { refuse, type ActionRefusal, type ActionRefusalCode } from "./refusal";
+
+/**
+ * Audit B3: every sentence an act, a card, Ask's routes and its store refuse with, in one place
+ * and one shape: what didn't happen, why, and who can or what to do next ("That change wasn't
+ * made: your role reads this but doesn't change it. A writer or a super admin can make it."). The
+ * app's voice: never first person, no em dash, acts named as GLOSSARY names them, a role by its
+ * name and never a person's id.
+ *
+ * What fills a sentence is the app's own and nothing else (oversight on the B3 design): a name
+ * from the roster, a page's title, an act's title, a state through its label, a count. Never text
+ * from outside TSI, and never the model's words. `refusals.test.ts` walks the table.
+ *
+ * A `machine` line reaches no person: a hand-made request, or a tool's answer to the model (a
+ * path it can't read). Those stay terse, and the shape test skips them.
+ */
+interface Shaped {
+  code: ActionRefusalCode;
+  /** What didn't happen. */
+  did: string;
+  /** Why, starting lower case. */
+  why: string;
+  /** Who can, or what to do next: a sentence of its own. */
+  next: string;
+}
+interface Machine {
+  code: ActionRefusalCode;
+  machine: string;
+}
+type Entry = Shaped | Machine;
+
+/** What a card read, by its version key's table, as the app names it: "the plan changed after this card was made". */
+const VERSIONED: Record<string, string> = {
+  plan: "the plan",
+  tasks: "the task",
+  project_milestones: "the milestone",
+  required_artifacts: "the forms",
+  kickoff: "the kick-off",
+  policy_values: "the policy",
+  rfp_opportunities: "the RFP's deadline",
+  section: "the section",
+  drafting: "the questions to draft",
+  content_items: "the library entry",
+  proposed_changes: "the proposed change",
+  fact_values: "the fact",
+  fact_requests: "the fact's request",
+  facts_registry: "the fact",
+};
+
+/** The first record a card read that has a different version now, as the app names it. */
+export function movedOn(read: Record<string, number | string> | null, now: Record<string, number | string> | null | undefined): string {
+  const was = read ?? {};
+  const is = now ?? {};
+  const keys = [...new Set([...Object.keys(was), ...Object.keys(is)])].sort();
+  const moved = keys.find((k) => String(was[k]) !== String(is[k]));
+  return (moved && VERSIONED[moved.split(":")[0]]) || "the record it read";
+}
+
+export const REFUSALS = {
+  // ------------------------------------------------------------------ acts
+  ask_acts_off: () => ({ code: "not_allowed", did: "That change wasn't made", why: "Ask doesn't make changes here", next: "Make it on the page, with its own button." }),
+  role_writer: () => ({ code: "not_allowed", did: "That change wasn't made", why: "your role reads this but doesn't change it", next: "A writer or a super admin can make it." }),
+  role_super_admin: () => ({ code: "not_allowed", did: "That change wasn't made", why: "it's a super admin's to make", next: "A super admin can make it on its page." }),
+  closed: (a: { state: string | null | undefined }) => ({
+    code: "rfp_closed",
+    did: "Nothing on this RFP changes",
+    // How it closed, in the stage bar's words (`rfpIs`, Design fixes B2): "closed (lost)".
+    why: `it's ${a.state?.endsWith("_closed") ? rfpIs(a.state) : "closed"}`,
+    next: "A super admin can reopen an RFP that was closed by hand, from its details.",
+  }),
+  outside_no_card: () => ({
+    code: "not_allowed",
+    did: "That change wasn't made",
+    why: "this conversation read text from outside TSI, so Ask puts its changes on cards, and this act has none",
+    next: "Make it on the page, with its own button.",
+  }),
+  act_failed: (a: { act: string }) => ({ code: "invalid_input", did: `${a.act} didn't run`, why: "the act gave no reason", next: "Try it on its page." }),
+  /** The field and what's wrong with it, as the act's own schema says (`withField`): the model reads it and fixes the call. */
+  input_misfit: (a: { says?: string } = {}) => ({ code: "invalid_input", machine: a.says || "That input doesn't fit this act." }),
+  call_other: () => ({ code: "invalid_input", machine: "That call id belongs to a different call. Give each tool call its own id." }),
+
+  // ------------------------------------------------------------------ cards
+  card_gone: () => ({ code: "stale_card", did: "That press didn't count", why: "the card is gone", next: "Make a fresh card." }),
+  card_decided: (a: { decision: string }) => ({
+    code: "stale_card",
+    did: "That press didn't count",
+    why: `the card was already ${a.decision === "rejected" ? "dismissed" : "pressed"}`,
+    next: "Make a fresh card to act again.",
+  }),
+  card_not_person: () => ({ code: "not_allowed", did: "That press didn't count", why: "only a person can press a card", next: "Press it in the Ask panel." }),
+  card_not_mine: (a: { owner: string }) => ({ code: "not_allowed", did: "That press didn't count", why: `the card belongs to ${a.owner}`, next: "They can press it, or share the conversation with the RFP team." }),
+  card_sealed: () => ({ code: "stale_card", did: "That press didn't count", why: "the card changed after it was made", next: "Make a fresh card." }),
+  card_uncardable: () => ({ code: "stale_card", did: "That press didn't count", why: "that act can't be pressed from a card any more", next: "Make the change on its page." }),
+  card_moved_on: (a: { what: string }) => ({ code: "moved_on", did: "Nothing was changed", why: `${a.what} changed after this card was made`, next: "Make a fresh card to act on it as it is now." }),
+  card_fixed: () => ({ code: "invalid_input", did: "That press didn't count", why: "the card doesn't offer that change", next: "Make a fresh card with the new value." }),
+  card_bad_input: () => ({ code: "invalid_input", did: "Nothing was changed", why: "the act couldn't run as the card has it", next: "Make a fresh card." }),
+
+  // ------------------------------------------------------------------ the drafter, when a spend check stops it
+  drafter_stopped: (a: { scope: "person" | "pool" | "people" }) => ({
+    code: "over_allowance",
+    did: "The drafter didn't run",
+    why: a.scope === "person" ? NOTES.over_allowance.why : a.scope === "people" ? NOTES.spend_people.why : NOTES.spend_pool.why,
+    next: a.scope === "person" ? NOTES.over_allowance.next : NOTES.spend_pool.next,
+  }),
+
+  // ------------------------------------------------------------------ jobs acting for a person
+  job_no_actor: () => ({ code: "not_allowed", did: "Nothing was done", why: "nobody is named on this job, so it can't act for anyone", next: "Start it again from the page." }),
+  job_turned_off: () => ({ code: "not_allowed", did: "Nothing more was done", why: "the person who started this can't sign in any more", next: "Someone who can should start it again." }),
+  job_no_account: () => ({ code: "not_allowed", did: "Nothing more was done", why: "the person who started this has no account", next: "Someone who can sign in should start it again." }),
+
+  // ------------------------------------------------------------------ Ask's conversations and turns
+  signed_out: () => ({ code: "not_allowed", did: "Ask can't answer", why: "you're signed out", next: "Sign in again to use Ask." }),
+  conversation_missing: () => ({ code: "not_allowed", did: "That conversation can't be opened", why: "it isn't one of yours, or its link is wrong", next: "What you ask next starts a new one." }),
+  turn_missing: () => ({ code: "not_allowed", did: "Nothing was done", why: "that turn isn't one of yours, or it no longer exists", next: "Open the conversation again from Your conversations." }),
+  message_empty: () => ({ code: "invalid_input", did: "Nothing was sent", why: "the message is empty", next: "Type a question first." }),
+  edit_unfinished: () => ({ code: "invalid_input", did: "That question wasn't edited", why: "only a finished question in this conversation can be", next: "Wait for its answer, or ask a new one." }),
+  retry_not_failed: () => ({ code: "invalid_input", did: "Nothing was tried again", why: "only a turn that failed can be retried", next: "Ask it again instead." }),
+  retry_max: (a: { tries: number }) => ({ code: "invalid_input", did: "Nothing was tried again", why: `Ask has tried this ${a.tries} times`, next: "Ask it again in your own words." }),
+  retry_moved_on: () => ({ code: "invalid_input", did: "Nothing was tried again", why: "the conversation has moved on since", next: "Ask it again." }),
+  undo_running: () => ({ code: "invalid_input", did: "Nothing was undone", why: "this turn is still running", next: "Stop it first, then undo it." }),
+  undo_drafting: () => ({ code: "invalid_input", did: "Nothing was undone", why: "Draft all is still running", next: "Stop it first, then undo it." }),
+  undo_nothing_left: () => ({ code: "moved_on", did: "Nothing was undone", why: "nothing from this turn is left to undo", next: "What it changed is already back as it was." }),
+  undo_all_kept: () => ({ code: "moved_on", did: "Nothing was undone", why: "nothing this turn changed can be undone from here", next: "Each change below says why. Change it on its page instead." }),
+
+  // ------------------------------------------------------------------ requests and tool answers no person reads
+  ask_off: () => ({ code: "not_allowed", machine: "Ask isn't on here." }),
+  ask_acts_route_off: () => ({ code: "not_allowed", machine: "Ask can't act here." }),
+  as_json: (a: { what: string }) => ({ code: "invalid_input", machine: `Send the ${a.what} as JSON.` }),
+  request_shape: (a: { says: string }) => ({ code: "invalid_input", machine: a.says }),
+  turn_needs_path: () => ({ code: "invalid_input", machine: "A turn says which page the person is on." }),
+  conversation_needs_rfp: () => ({ code: "invalid_input", machine: "A conversation about an RFP names the RFP." }),
+  conversation_rfp_missing: () => ({ code: "invalid_input", machine: "That RFP can't be found." }),
+  conversation_one_rfp: () => ({ code: "invalid_input", machine: "Only a conversation about one RFP is filed under it." }),
+  page_path: () => ({ code: "invalid_input", machine: "Name a page in the app by its path, such as /rfps/…/plan." }),
+  page_unread: (a: { path: string }) => ({ code: "invalid_input", machine: `Ask can't read ${a.path} yet.` }),
+  page_missing: (a: { path: string }) => ({ code: "invalid_input", machine: `There's no such page: ${a.path}.` }),
+} satisfies Record<string, (...args: never[]) => Entry>;
+
+export type RefusalKey = keyof typeof REFUSALS;
+type ArgsOf<K extends RefusalKey> = Parameters<(typeof REFUSALS)[K]>;
+
+/** An entry as the one sentence a person reads. */
+export function sentence(entry: Entry): string {
+  return "machine" in entry ? entry.machine : `${entry.did}: ${entry.why}. ${entry.next}`;
+}
+
+/**
+ * The panel's other app sentences in the same shape, with no refusal code: a turn that is busy, and
+ * how a failed turn ended (`ask/turn.ts` `plain()`). Never the provider's name, a dollar figure or an
+ * error's own message.
+ */
+export const NOTES = {
+  busy_answering: { did: "Nothing was sent", why: "Ask is still answering in this conversation", next: "Wait for it, or stop it." },
+  busy_retrying: { did: "Nothing was tried again", why: "Ask is already trying this again", next: "Wait for its answer." },
+  over_allowance: { did: "Ask stopped", why: "your AI allowance for this week is used up", next: "It starts again on Monday." },
+  spend_pool: { did: "Ask stopped", why: "the team's AI allowance for this week is used up", next: "Settings › System shows the week's spend; the allowance is set by policy." },
+  spend_people: { did: "Ask stopped", why: "the share of this week's AI allowance for people is used up", next: "Settings › System shows the week's spend; the allowance is set by policy." },
+  provider_key: { did: "Ask stopped", why: "the AI provider turned the request away", next: "A super admin can check its key on Settings › System." },
+  provider_busy: { did: "Ask stopped", why: "the AI provider is busy", next: "Try again in a minute." },
+  provider_down: { did: "Ask stopped", why: "the AI provider didn't answer", next: "Try again in a minute." },
+  provider_refused: { did: "Ask stopped", why: "the AI provider refused this request", next: "Try again, or ask it in other words." },
+  tool_misused: { did: "Ask stopped", why: "it called a tool the wrong way", next: "Try again, or ask it in other words." },
+  no_answer: { did: "Ask stopped", why: "it gave no answer", next: "Try again, or ask it in other words." },
+  app_error: { did: "Ask stopped", why: "something went wrong in the app", next: "Try again, and tell a super admin if it keeps happening." },
+} satisfies Record<string, Omit<Shaped, "code">>;
+
+/** One of the panel's notes as the sentence a person reads. */
+export const note = (key: keyof typeof NOTES): string => `${NOTES[key].did}: ${NOTES[key].why}. ${NOTES[key].next}`;
+
+/** The refusal for a situation, in the one shape (`refuse`), with the table's sentence. */
+export function refusal<K extends RefusalKey>(key: K, ...args: ArgsOf<K>): ActionRefusal {
+  const entry = (REFUSALS[key] as (...a: ArgsOf<K>) => Entry)(...args);
+  return refuse(entry.code, sentence(entry));
+}
+
+/** A closed RFP's refusal: the one wording, wherever an act on one is refused (`checkAction`, Decision's own checks). */
+export const closedRefusal = (state: string | null | undefined) => refusal("closed", { state });

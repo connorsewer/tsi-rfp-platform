@@ -1,8 +1,8 @@
 import { appHref, parseAnswer, type Block, type Inline } from "@/lib/ask/markdown";
+import { NOTES, note } from "@/lib/actions/refusals";
 import { MAX_RETRIES } from "@/lib/ask/retry";
 import type { MySpend } from "@/lib/ask/spend";
 import type { FailedWrote } from "@/lib/ask/undo";
-import { usdGrouped } from "@/lib/format/money";
 import type { Part, ShownTurn } from "./use-ask";
 import { isTool, toolName, type ToolPart } from "./work-line";
 
@@ -69,7 +69,7 @@ export function resetWords(iso: string, zone: string): string {
   return `${day} at ${time}`;
 }
 
-/** What a "Needs you" ending asks for, and where to go: the last page the turn opened or read, else the page the question was asked on. */
+/** What a "Needs you" ending asks for, and where to go: the last page the turn linked or read, else the page the question was asked on. */
 export function needsYou(turn: ShownTurn): { says: string; href: string | null; place: string } {
   let href: string | null = null;
   let place: string | null = null;
@@ -77,7 +77,7 @@ export function needsYou(turn: ShownTurn): { says: string; href: string | null; 
     if (!isTool(p)) continue;
     const t = p as ToolPart;
     if (t.state !== "output-available" || !t.output?.ok) continue;
-    if (toolName(t) === "page_open" && typeof t.output.opened === "string") [href, place] = [t.output.opened, null];
+    if (toolName(t) === "page_open" && typeof t.output.path === "string") [href, place] = [t.output.path, typeof t.output.page === "string" ? t.output.page : null];
     else if (toolName(t) === "page_read" && typeof t.output.path === "string") [href, place] = [t.output.path, typeof t.output.page === "string" ? t.output.page : null];
   }
   if (!href && turn.context?.path) [href, place] = [turn.context.path, turn.context.title ?? null];
@@ -105,7 +105,8 @@ export function endingWords(turn: ShownTurn, spend: MySpend | null, zone: string
         ? { says: `This turn has used ${turn.note.match(/\$\d+(?:\.\d+)?/)?.[0] ?? "its limit"}. Keep going?` }
         : { says: "Ask has taken as many steps as one turn allows. Keep going?" };
     case "over_allowance":
-      return { says: `You've used your ${spend ? usdGrouped(spend.allowance_usd) : "AI allowance"} for this week.`, more: spend ? `Ask can take new work again ${resetWords(spend.resets_at, zone)}.` : undefined };
+      // Audit B3 and DESIGN's spend ring: the sentence at the allowance carries no dollars; the spend line has them.
+      return { says: spend ? `${NOTES.over_allowance.did}: ${NOTES.over_allowance.why}. It starts again ${resetWords(spend.resets_at, zone)}.` : note("over_allowance") };
     case "interrupted":
       return { says: "Interrupted by an update." };
     case "failed": {

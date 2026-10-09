@@ -1,7 +1,7 @@
 import { UI_MESSAGE_STREAM_HEADERS } from "ai";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
-import { refuse } from "@/lib/actions/refusal";
+import { refusal } from "@/lib/actions/refusals";
 import { askOn } from "@/lib/ask/flag";
 import { withKeepalive } from "@/lib/ask/keepalive";
 import { resumeAskTurn } from "@/lib/ask/turn";
@@ -20,12 +20,12 @@ const Retry = z.strictObject({ turn_id: z.string().min(1).max(200) });
  * does, named by the same turn. The proxy has already refused a cross-site request; this takes JSON only.
  */
 export async function POST(request: NextRequest) {
-  if (!askOn()) return NextResponse.json(refuse("not_allowed", "Ask isn't on here."), { status: 404 });
-  if (!(request.headers.get("content-type") ?? "").toLowerCase().startsWith("application/json")) return NextResponse.json(refuse("invalid_input", "Send the retry as JSON."), { status: 415 });
+  if (!askOn()) return NextResponse.json(refusal("ask_off"), { status: 404 });
+  if (!(request.headers.get("content-type") ?? "").toLowerCase().startsWith("application/json")) return NextResponse.json(refusal("as_json", { what: "retry" }), { status: 415 });
   const body = Retry.safeParse(await request.json().catch(() => null));
-  if (!body.success) return NextResponse.json(refuse("invalid_input", "Name the turn to try again, and nothing else."), { status: 400 });
+  if (!body.success) return NextResponse.json(refusal("request_shape", { says: "Name the turn to try again, and nothing else." }), { status: 400 });
   const me = await currentMe();
-  if (!me) return NextResponse.json(refuse("not_allowed", "Sign in again to use Ask."), { status: 401 });
+  if (!me) return NextResponse.json(refusal("signed_out"), { status: 401 });
 
   const db = getDb();
   const started = await resumeAskTurn(db, { person_id: me.personId, actor_id: me.actorId, role: me.role, via: "ask", correlation_id: `ask.${me.actorId}` }, body.data.turn_id);

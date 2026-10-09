@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { cardViews, type CardView } from "@/lib/actions/cards";
 import type { Principal } from "@/lib/actions/principal";
-import { refuse } from "@/lib/actions/refusal";
+import { refusal } from "@/lib/actions/refusals";
 import { mayAct } from "@/lib/ask/acts";
 import { turnChanges } from "@/lib/ask/changes";
 import { askOn } from "@/lib/ask/flag";
@@ -84,14 +84,14 @@ function wroteOf(db: Db, principal: Principal, turns: ReadonlyArray<{ turn_id: s
   return Object.fromEntries(Object.entries(failedWrote(db, principal, failed)).map(([turn, wrote]) => [turn, { wrote }]));
 }
 
-const off = () => NextResponse.json(refuse("not_allowed", "Ask isn't on here."), { status: 404 });
-const signedOut = () => NextResponse.json(refuse("not_allowed", "Sign in again to use Ask."), { status: 401 });
+const off = () => NextResponse.json(refusal("ask_off"), { status: 404 });
+const signedOut = () => NextResponse.json(refusal("signed_out"), { status: 401 });
 
 export async function POST(request: NextRequest) {
   if (!askOn()) return off();
-  if (!(request.headers.get("content-type") ?? "").toLowerCase().startsWith("application/json")) return NextResponse.json(refuse("invalid_input", "Send the message as JSON."), { status: 415 });
+  if (!(request.headers.get("content-type") ?? "").toLowerCase().startsWith("application/json")) return NextResponse.json(refusal("as_json", { what: "message" }), { status: 415 });
   const body = Ask.safeParse(await request.json().catch(() => null));
-  if (!body.success) return NextResponse.json(refuse("invalid_input", "A message says what it asks and which page it was sent from."), { status: 400 });
+  if (!body.success) return NextResponse.json(refusal("request_shape", { says: "A message says what it asks and which page it was sent from." }), { status: 400 });
   const principal = await asker();
   if (!principal) return signedOut();
 
@@ -123,7 +123,7 @@ export async function GET(request: NextRequest) {
   const spend = await spendOf(db, principal.actor_id);
   if (turn_id) {
     const turn = loadTurn(db, principal, turn_id);
-    if (!turn) return NextResponse.json(refuse("not_allowed", "That turn can't be found."), { status: 404 });
+    if (!turn) return NextResponse.json(refusal("turn_missing"), { status: 404 });
     return NextResponse.json({
       ok: true,
       role: principal.role,
@@ -137,10 +137,10 @@ export async function GET(request: NextRequest) {
   const acts = mayAct(principal);
   if (!id) return NextResponse.json({ ok: true, role: principal.role, acts, spend, conversations: conversationsFor(db, principal) });
   const limit = Limit.safeParse(query.get("limit") ?? undefined);
-  if (!limit.success) return NextResponse.json(refuse("invalid_input", `A limit is a number of turns from 1 to ${MAX_TURNS}.`), { status: 400 });
+  if (!limit.success) return NextResponse.json(refusal("request_shape", { says: `A limit is a number of turns from 1 to ${MAX_TURNS}.` }), { status: 400 });
   const loaded = loadConversation(db, principal, id, { before: query.get("before"), limit: limit.data });
   // Audit B1: a conversation that isn't this person's, or a wrong link, says so, with what the panel says around it (their role, what Ask may do, their allowance, their conversations).
-  if (!loaded) return NextResponse.json({ ...refuse("not_allowed", "That conversation can't be found."), missing: true, role: principal.role, acts, spend, conversations: conversationsFor(db, principal) }, { status: 404 });
+  if (!loaded) return NextResponse.json({ ...refusal("conversation_missing"), missing: true, role: principal.role, acts, spend, conversations: conversationsFor(db, principal) }, { status: 404 });
   const spent = turnSpend(
     db,
     loaded.turns.map((t) => t.turn_id),
@@ -169,6 +169,6 @@ export async function DELETE(request: NextRequest) {
   const principal = await asker();
   if (!principal) return signedOut();
   const turn = request.nextUrl.searchParams.get("turn");
-  if (!turn) return NextResponse.json(refuse("invalid_input", "Name the turn to stop."), { status: 400 });
+  if (!turn) return NextResponse.json(refusal("request_shape", { says: "Name the turn to stop." }), { status: 400 });
   return NextResponse.json({ ok: true, stopped: stopTurn(getDb(), principal, turn) });
 }

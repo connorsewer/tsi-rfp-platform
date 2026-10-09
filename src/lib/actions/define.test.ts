@@ -48,7 +48,7 @@ describe("runAction", () => {
     const { db, rfp_id } = setup();
     expect(await runAction(noteDef, as("viewer"), { rfp_id, text: "x" }, { db })).toMatchObject({ ok: false, code: "not_allowed" });
     const admin = defineAction({ ...noteDef, name: "test_admin_note", who: "super_admin" });
-    expect(await runAction(admin, as("writer"), { rfp_id, text: "x" }, { db })).toMatchObject({ ok: false, code: "not_allowed", message: "Only a super admin can make this change." });
+    expect(await runAction(admin, as("writer"), { rfp_id, text: "x" }, { db })).toMatchObject({ ok: false, code: "not_allowed", message: "That change wasn't made: it's a super admin's to make. A super admin can make it on its page." });
     expect(await runAction(admin, as("super_admin"), { rfp_id, text: "x" }, { db })).toMatchObject({ ok: true });
   });
 
@@ -149,8 +149,8 @@ describe("Ask's door", () => {
       expect(await runAction(noteDef, viaAsk, { rfp_id, text: "Call the buyer" }, { db })).toEqual({
         ok: false,
         code: "not_allowed",
-        error: "Ask can't make changes here yet. Make this change on the page.",
-        message: "Ask can't make changes here yet. Make this change on the page.",
+        error: "That change wasn't made: Ask doesn't make changes here. Make it on the page, with its own button.",
+        message: "That change wasn't made: Ask doesn't make changes here. Make it on the page, with its own button.",
       });
     }
     acting("on", "on", "enforce");
