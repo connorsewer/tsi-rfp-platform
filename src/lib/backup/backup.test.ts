@@ -197,10 +197,21 @@ describe("a backup and its restore test", () => {
     expect(backupEvents(db).map((e) => e.new_state)).toEqual(["failed"]);
     expect(backupEvents(db)[0].metadata).toMatchObject({ ok: false, problem: expect.stringMatching(/^The backup bucket refused the upload of rfx-backups\/2026-10-04\.tar\.gz \(403 AccessDenied\)\.$/) });
 
+    // The same refusal on the next night (another pack name) is still the same problem.
+    await expect(runBackup(db, { cfg: bad, now: new Date("2026-10-05T09:00:00Z"), dataDir })).rejects.toThrow();
+    expect(backupEvents(db)).toHaveLength(1);
+    // A different problem (the bucket's variables removed) is said once more.
+    await expect(runBackup(db, { cfg: null, now: at(10), dataDir })).rejects.toThrow("No backup bucket is set up.");
+    await expect(runBackup(db, { cfg: null, now: at(11), dataDir })).rejects.toThrow();
+    expect(backupEvents(db).map((e) => (e.metadata as { problem: string }).problem)).toEqual([expect.stringMatching(/^The backup bucket refused/), "No backup bucket is set up."]);
+
     await expect(runBackup(db, { cfg: bad, now: at(11), dataDir, by: { actor_type: "user", actor_id: "connor" } })).rejects.toThrow();
     await runBackup(db, { cfg, now: at(12), dataDir });
     await expect(runBackup(db, { cfg: bad, now: at(13), dataDir })).rejects.toThrow();
-    expect(backupEvents(db).map((e) => `${e.actor_id}:${e.new_state}`)).toEqual(["backup:failed", "connor:failed", "backup:ok", "backup:failed"]);
+    expect(backupEvents(db).map((e) => `${e.actor_id}:${e.new_state}`)).toEqual(["backup:failed", "backup:failed", "connor:failed", "backup:ok", "backup:failed"]);
+    // The good run says how many tries failed before it, recorded or not.
+    expect(backupEvents(db)[3].metadata).toMatchObject({ ok: true, after_failed_tries: 7 });
+    expect(backupState(db).failed_tries).toBe(1);
     expect(JSON.stringify(backupEvents(db))).not.toContain("wrong");
   });
 

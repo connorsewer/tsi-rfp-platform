@@ -81,6 +81,8 @@ export interface BackupCheck {
 interface State {
   last?: BackupRecord;
   check?: BackupCheck;
+  /** Runs that failed since the last good one, recorded or not (G-01b). */
+  failed_tries?: number;
 }
 
 /**
@@ -169,25 +171,33 @@ export async function runBackup(db: Db, opts: { cfg?: BucketConfig | null; now?:
   const by = opts.by ?? NIGHTLY;
   try {
     const record = await packAndUpload(db, opts.cfg ?? bucketConfig(), now, opts.dataDir);
-    recordBackup(db, "backup.ran", by, now, true, { day: dayOf(record.key), bytes: record.bytes, kept: record.kept });
+    const failed = backupState(db).failed_tries ?? 0;
+    saveState(db, { failed_tries: 0 }, now);
+    recordBackup(db, "backup.ran", by, now, true, { day: dayOf(record.key), bytes: record.bytes, kept: record.kept, ...(failed ? { after_failed_tries: failed } : {}) });
     return record;
   } catch (error) {
-    // The timer retries every half hour while a run fails; the record says so once, until one works.
-    if (by.actor_type === "user" || lastRanOk(db)) recordBackup(db, "backup.ran", by, now, false, { problem: backupProblem(error) });
+    const problem = backupProblem(error);
+    saveState(db, { failed_tries: (backupState(db).failed_tries ?? 0) + 1 }, now);
+    // The timer retries every half hour while a run fails; the record says each new problem once,
+    // until a run works. Every press is recorded.
+    if (by.actor_type === "user" || !sameAsLastFailure(db, problem)) recordBackup(db, "backup.ran", by, now, false, { problem });
     throw error;
   }
 }
 
-/** Whether the newest backup.ran on the record went well; true when there is none. */
-function lastRanOk(db: Db): boolean {
+/** A problem without the night's pack name, so the same refusal on another night reads the same. */
+const problemShape = (problem: unknown) => String(problem ?? "").replace(/rfx-backups\/\S+?\.tar\.gz/g, "a pack");
+
+/** Whether the newest backup.ran on the record is a failure with this same problem. */
+function sameAsLastFailure(db: Db, problem: string): boolean {
   const last = db
-    .select({ state: workflow_events.new_state })
+    .select({ state: workflow_events.new_state, metadata: workflow_events.metadata })
     .from(workflow_events)
     .where(eq(workflow_events.event_type, "backup.ran"))
     .orderBy(desc(workflow_events.sequence))
     .limit(1)
     .get();
-  return !last || last.state === "ok";
+  return last?.state === "failed" && problemShape((last.metadata as { problem?: string } | null)?.problem) === problemShape(problem);
 }
 
 async function packAndUpload(db: Db, cfg: BucketConfig | null, now: Date, dataDir: string | undefined): Promise<BackupRecord> {
