@@ -119,6 +119,17 @@ export async function seesSuperAdminEdits(): Promise<boolean> {
   return (await currentMe())?.role === "super_admin";
 }
 
+/**
+ * Read acts a page posts to (⌘K, Search and ask, previews): anyone with access, viewers included.
+ * A server action can be posted under an open path (/r/, /welcome/, /sign-in), so a read that
+ * returns library or CRM text, or spends on a model, asks here who is reading (G-03).
+ */
+export async function reader(): Promise<Gate> {
+  const m = await currentMe();
+  if (!m) return refuse("signed_out", "Sign in again to see this.");
+  return { ok: true, me: m };
+}
+
 /** Read paths a shell bundle can reach from anywhere (⌘K, the shell poll): a person with access. */
 export async function canRead(authorizedBySite: boolean): Promise<boolean> {
   if (!signInOn()) return authorizedBySite;

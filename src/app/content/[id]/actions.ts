@@ -11,7 +11,7 @@ import { createReviewRequest } from "@/lib/review/review-links";
 import { emailLink, linkNote } from "@/lib/email/send";
 import { recordTrustDecisionCore } from "@/lib/library/trust-decision-record";
 import { keepSeparate } from "@/lib/retrieve/refine";
-import { acting } from "@/lib/shell/me";
+import { acting, reader } from "@/lib/shell/me";
 import { acceptSuggestions, editAndApprove, replaceEntry, setEntryRecheck, setEntryTags, setEntryType } from "@/lib/library/entry-acts";
 import type { TagField } from "@/lib/library/bulk-choices";
 import { searchContent } from "@/lib/retrieve/search";
@@ -147,7 +147,7 @@ export async function replaceWith(content_item_id: string, input: { replacement_
 
 /** Entries a person can pick as the replacement: words match, still in use, not this one. */
 export async function findEntries(content_item_id: string, query: string): Promise<Array<{ id: string; title: string; trust_status: string }>> {
-  if (query.trim().length < 2) return [];
+  if (query.trim().length < 2 || !(await reader()).ok) return [];
   return searchContent(getDb(), { query, limit: 12 })
     .filter((h) => h.content_item_id !== content_item_id && !isRetired(h.trust_status))
     .slice(0, 8)

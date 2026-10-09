@@ -7,7 +7,7 @@ import { bulkAssignOwner, bulkRetag, bulkSetReviewDate, bulkTrustDecision, undoB
 import { createReviewPacket } from "@/lib/library/recheck-packets";
 import { emailLink, linkNote } from "@/lib/email/send";
 import { applyReplace, previewReplace, type ReplaceOptions, type ReplacePreview } from "@/lib/library/replace";
-import { acting } from "@/lib/shell/me";
+import { acting, reader } from "@/lib/shell/me";
 
 /**
  * D-048. The Library's bulk changes. Every one records under the demo actor, entry by entry,
@@ -76,6 +76,8 @@ export async function bulkSendForReview(input: { ids: string[]; reviewer_person_
 }
 
 export async function replacePreview(input: ReplaceOptions & { ids: string[] }): Promise<ReplacePreview | { error: string }> {
+  const gate = await reader();
+  if (!gate.ok) return { error: gate.message };
   return previewReplace(getDb(), input);
 }
 
