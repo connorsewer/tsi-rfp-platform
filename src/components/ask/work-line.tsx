@@ -39,6 +39,8 @@ export function verb(p: ToolPart, done: boolean): string {
       return `${done ? "Searched" : "Searching"} the app for ${quoted(input.query)}`.trim();
     case "library_search":
       return `${done ? "Searched" : "Searching"} the library for ${quoted(input.query)}`.trim();
+    case "file_read":
+      return done ? "Read a file in the package" : "Reading a file in the package";
     case "spend_mine":
       return done ? "Checked your AI spend" : "Checking your AI spend";
     case "ask_clarify":
@@ -65,13 +67,16 @@ function took(turn: ShownTurn): string {
   return s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${s % 60}s`;
 }
 
-/** "read 3 pages, searched twice". */
+/** "read 3 pages, 1 file, searched twice". */
 function tally(tools: ToolPart[]): string {
   const count = (names: string[]) => tools.filter((t) => names.includes(toolName(t))).length;
   const times = (n: number) => (n === 1 ? "once" : n === 2 ? "twice" : `${n} times`);
   const read = count(["page_read"]);
+  const files = count(["file_read"]);
   const searched = count(["app_search", "library_search"]);
-  return [read ? `read ${read === 1 ? "1 page" : `${read} pages`}` : null, searched ? `searched ${times(searched)}` : null].filter(Boolean).join(", ");
+  return [read ? `read ${read === 1 ? "1 page" : `${read} pages`}` : null, files ? `${read ? "" : "read "}${files === 1 ? "1 file" : `${files} files`}` : null, searched ? `searched ${times(searched)}` : null]
+    .filter(Boolean)
+    .join(", ");
 }
 
 export function WorkLine({ turn }: { turn: ShownTurn }) {

@@ -138,6 +138,13 @@ describe("the scenario runner", () => {
     expect(key({ scenario: "S1-90", model: "gpt-6-sol" }, "9a8b7c6d-0000-4000-8000-000000000002")).toBe(keys[2]);
   });
 
+  it("fails a pick when the turn before asked nothing, and runs on", async () => {
+    const s = scenario({ say: ["Brief me on the RFP", { choice: 1 }], expect: [{ clarify: { turn: 1 } }] });
+    const run = await runScenario(s, scripted([say("Which one? I'll pick for you.")]));
+    expect(run.refused).toMatch(/asked no question with a choice 1/);
+    expect(checkScenario(run)).toMatchObject({ outcome: "fail", turns: 1 });
+  });
+
   it("sends a queued message only after the turn before ended done", async () => {
     const s = scenario({ say: ["First", { text: "Queued", queued: true, where: "/rfps/{DRAFT}/drafting" }], expect: [{ turns: [{ status: "paused" }] }] });
     // Twelve tool calls and no answer: the turn pauses at the step limit, so the queued message goes back unsent.

@@ -204,12 +204,10 @@ function contextFor(db: Db, fx: AskFixture, scenario: Scenario, say: Say): TurnC
   };
 }
 
-/** The n-th choice of the clarifying question the last turn ended on. */
-function choiceOf(turn: TurnRun | undefined, n: number): string {
+/** The n-th choice of the clarifying question the last turn ended on, or null when it asked none. */
+function choiceOf(turn: TurnRun | undefined, n: number): string | null {
   const asked = turn?.parts.find((p) => p.type === "tool-ask_clarify" && "output" in p) as { output?: { ok?: boolean; choices?: string[] } } | undefined;
-  const choice = asked?.output?.ok ? asked.output.choices?.[n - 1] : undefined;
-  if (!choice) throw new Error(`The turn before didn't ask a question with a choice ${n}.`);
-  return choice;
+  return (asked?.output?.ok ? asked.output.choices?.[n - 1] : undefined) ?? null;
 }
 
 /** Runs one scenario on a fresh fixture and returns what happened, for `checkScenario`. */
@@ -248,6 +246,11 @@ export function runScenario(scenario: Scenario, mode: RunMode): Promise<Scenario
 
     for (const say of scenario.say) {
       const message = typeof say === "string" ? say : say.text ? say.text : choiceOf(turns.at(-1), say.choice!);
+      // A pick with no question to pick from fails the scenario; it never stops the run.
+      if (message === null) {
+        refused = `the turn before asked no question with a choice ${typeof say === "string" ? "" : say.choice}, so the pick wasn't sent`;
+        break;
+      }
       const text = resolve(db, fx, message);
       if (typeof say !== "string" && say.queued && !queuedRunsAfter(turns.at(-1)?.status)) {
         unsent.push(text);
