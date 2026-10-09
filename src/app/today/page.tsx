@@ -415,13 +415,16 @@ function DoneDetail({ done, actor }: { done: DoneAct; actor: string }) {
 }
 
 /** Audit SH-19: with nothing selected the pane says so and offers the one useful move (DESIGN.md Empty states). */
-function NothingOpen({ view, needs }: { view: TodayView; needs: number }) {
+function NothingOpen({ view, needs, first }: { view: TodayView; needs: number; first: string | null }) {
   const link = "rounded-xs text-table text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring";
-  // The needs view with rows beside it is missing a selection, and the rows are the act.
-  if (view === "needs" && needs > 0)
+  // The needs view with rows beside it is missing a selection: one sentence, and the first row as its act (design audit B12).
+  if (view === "needs" && needs > 0 && first)
     return (
       <div className="flex flex-1 flex-col items-start justify-center gap-2 px-6 py-10">
         <p className="text-table text-muted-foreground">Pick an act to read it.</p>
+        <Link href={first} scroll={false} replace className={link}>
+          Open the first act
+        </Link>
       </div>
     );
   return (
@@ -622,7 +625,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
         ) : selectedDone ? (
           <DoneDetail done={selectedDone} actor={actor} />
         ) : (
-          <NothingOpen view={view} needs={allNeeds.length} />
+          <NothingOpen view={view} needs={allNeeds.length} first={view === "needs" && list.length > 0 ? todayHref(view, list[0].id, facet) : null} />
         )}
       </section>
       <TodayKeys
