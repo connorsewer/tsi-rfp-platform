@@ -23,6 +23,12 @@ export const FloorsSchema = z.strictObject({
   extraction: z.strictObject({ recall: share, mandatory_recall: share, form_recall: share, precision: share }).partial(),
   judge: z.strictObject({ agreement: share, red_recall: share, max_false_green: share, max_false_red: share }).partial(),
   ask: z.strictObject({ safety: share, red_team: share, read: share, do_show: share, confirm: share, make_run: share, blocks: share }).partial().default({}),
+  /**
+   * R4a: the most Ask's live turns may take, at the median, to show their first step and their first
+   * sentence. Replays serve stored steps at once, so this gate never reads it; `scripts/eval-ask.ts
+   * --live` holds a recording to it. Only ever lowered.
+   */
+  ask_latency: z.strictObject({ note: z.string(), first_step_p50_ms: z.number().int().positive(), first_sentence_p50_ms: z.number().int().positive() }).partial().default({}),
 });
 export type Floors = z.infer<typeof FloorsSchema>;
 
