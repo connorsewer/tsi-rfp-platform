@@ -10,7 +10,6 @@ import { actorName } from "@/lib/shell/people";
 import { TSI_ZONE } from "@/lib/time/zone";
 import { actWay } from "./acts";
 import { BLOCKS_PER_TURN, COLUMNS_MAX, MIN_ROWS } from "./blocks";
-import { PAGES_HEADING } from "./pages-section";
 import { CLARIFY, OPEN, SHOW } from "./tools";
 import type { View } from "./view";
 import { VIEWS } from "./views";
@@ -129,7 +128,17 @@ function canDo(acts: boolean): string {
 - For a change no tool offers, say in one sentence who makes it and where (Who does it, below), and give that page's button.`;
 }
 
-export function manual(db: Db, principal: Principal, opts: { now?: Date; views?: readonly View[]; acts?: boolean; blocks?: boolean } = {}): string {
+/** D-184. What a stored replay's key reads in place of the manual's page list (`eval/replay.ts`). */
+export const PAGES_PLACEHOLDER = "⟨pages⟩";
+
+/** D-184. The manual's page list section, its heading and its lines, as the manual renders it. */
+export const pagesSection = (list: string) => `# Other pages\n${list}`;
+
+/**
+ * `pages: "placeholder"` renders the page list as `PAGES_PLACEHOLDER` (D-184): the manual a stored
+ * replay is keyed on, so a page added to the app doesn't move every stored step. Ask is always sent the list.
+ */
+export function manual(db: Db, principal: Principal, opts: { now?: Date; views?: readonly View[]; acts?: boolean; blocks?: boolean; pages?: "list" | "placeholder" } = {}): string {
   const name = db.select({ name: people.name }).from(people).where(eq(people.person_id, principal.person_id)).get()?.name ?? actorName(principal.actor_id);
   return `You are Ask, the assistant inside TSI's RFP app. TSI answers buyers' requests for proposals, and this app takes each RFP from triage to debrief.
 
@@ -164,8 +173,7 @@ ${whoDoesIt(principal.role, opts.views)}
 # The RFP stages
 ${stageList()}
 
-${PAGES_HEADING}
-${pageList(opts.views)}
+${pagesSection(opts.pages === "placeholder" ? PAGES_PLACEHOLDER : pageList(opts.views))}
 
 # Today
 ${dayOf(opts.now ?? new Date())}, TSI time.`;

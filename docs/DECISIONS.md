@@ -1322,12 +1322,13 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 ## D-184 · 2026-10-09 · Ask's stored replays are keyed without the manual's page list
 - **Why.** Ask's stored replays are keyed by the hash of each model step's request, and the manual lists every page. So any PR that added a view (G-10b's org Activity, for one) stopped every stored step from replaying, red team included, and needed a full live re-record (about $1.35) before it could merge. Oversight ruled on 9 Oct.
 - **The rule.**
-  - The page list is its own manual section, `# Other pages`, compiled from `VIEWS` (`lib/ask/pages-section.ts`).
-  - A step's key leaves that section out. The stored step keeps the list's own hash beside it (`pages`).
+  - The page list is its own manual section, `# Other pages`, compiled from `VIEWS`. `manual(…, { pages: "placeholder" })` renders it as a fixed placeholder.
+  - A step's key is the request it sent with that section, rendered for the run's views and matched whole, in the placeholder's place (`lib/ask/eval/replay.ts`). Nothing is parsed out of the text: a manual sent with another list keeps it, and its steps read as not stored. The stored step keeps the list's own hash beside it (`pages`).
+  - A turn's `task_version` (G-27a's `manualVersion`) stays the hash of the whole manual: a new page is a new manual for the audit trail. The evals never read it.
   - A step recorded under another page list still replays and is scored. The run names those scenarios, and `npm run eval:ci` warns about them; it never fails for them.
 - **What a PR re-records.**
   - A PR that adds or renames a page re-records only the scenarios that name that page, plus S1-07 and S1-08 (finding and opening pages).
   - Renaming a page also moves the steps that read it, because its title is in what the read returns, so those scenarios fail as not stored and are re-recorded too.
   - Any other change to the manual's text stays in the key and still re-records everything.
-- **Not in the cut.** The table lists (`# Tables`, with Ask, Drawn on) and "Who does it" stay in the key. A new list is a new thing Ask can draw, and a new act page is a new thing it says, so both should re-record what they touch.
+- **Not in the cut.** The table lists (`# Tables`, with Ask, Drawn on) and "Who does it" stay in the key. A new list is a new thing Ask can draw, and a new act page is a new thing it says, so both should re-record what they touch. "Who does it" is compiled from the registry, so a new confirm, line or super admin act adds a line there: it needs its page in `ACT_PAGE` (`manual.test.ts` holds it) and a full re-record (#430 owed one).
 - **Moving to the new keys.** `scripts/eval-ask-rekey.ts` moves each stored step to its new key with its stored answer unchanged, so nothing is re-run and nothing is spent. It refuses, and moves nothing, if any step isn't stored under its old key, any scenario fails, or any answer would change. `npm run eval:ci` must then replay at 100%; otherwise the scenarios are re-recorded live.

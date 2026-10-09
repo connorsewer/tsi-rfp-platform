@@ -190,7 +190,6 @@ describe("the scenario runner", () => {
   // D-184: the manual's page list is cut from the key and kept beside the step.
   it("keys a step without the manual's page list, and replays one recorded under another list, saying so", async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ask-eval-"));
-    const scope = { scenario: "S1-90", model: "gpt-6-sol" };
     const sent = (pages: string, rule = "Lead with the answer.") =>
       ({
         prompt: [
@@ -200,23 +199,27 @@ describe("the scenario runner", () => {
       }) as LanguageModelV4CallOptions;
     const before = "- /today: Today";
     const after = "- /settings/new-page: A new page\n- /today: Today";
-    expect(stepKey(sent(after), scope).key).toBe(stepKey(sent(before), scope).key);
-    expect(stepKey(sent(after), scope).pages).not.toBe(stepKey(sent(before), scope).pages);
+    const scope = (pages: string) => ({ scenario: "S1-90", model: "gpt-6-sol", pages });
+    expect(stepKey(sent(after), scope(after)).key).toBe(stepKey(sent(before), scope(before)).key);
+    expect(stepKey(sent(after), scope(after)).pages).not.toBe(stepKey(sent(before), scope(before)).pages);
     // The rest of the manual stays in the key.
-    expect(stepKey(sent(before, "Lead with the answer, briefly."), scope).key).not.toBe(stepKey(sent(before), scope).key);
+    expect(stepKey(sent(before, "Lead with the answer, briefly."), scope(before)).key).not.toBe(stepKey(sent(before), scope(before)).key);
+    // A manual sent with some other list than the run's keeps it, so the step reads as not stored.
+    expect(stepKey(sent(after), scope(before)).key).not.toBe(stepKey(sent(before), scope(before)).key);
+    expect(stepKey(sent(after), scope(before)).pages).toBeNull();
 
     const live = new MockLanguageModelV4({
       provider: "openai",
       modelId: "gpt-6-sol",
       doGenerate: async () => ({ content: [{ type: "text", text: "On Plan & assign." }], finishReason: { unified: "stop", raw: undefined }, usage, warnings: [] }),
     });
-    await recording(live, dir, scope).doGenerate(sent(before));
+    await recording(live, dir, scope(before)).doGenerate(sent(before));
     const older: string[] = [];
-    const served = (pages: string) => replayModel(dir, { onOlderPages: (key) => older.push(key) }, scope).doGenerate(sent(pages));
+    const served = (pages: string) => replayModel(dir, { onOlderPages: (key) => older.push(key) }, scope(pages)).doGenerate(sent(pages));
     expect((await served(before)).content).toEqual([{ type: "text", text: "On Plan & assign." }]);
     expect(older).toEqual([]);
     expect((await served(after)).content).toEqual([{ type: "text", text: "On Plan & assign." }]);
-    expect(older).toEqual([stepKey(sent(after), scope).key]);
+    expect(older).toEqual([stepKey(sent(after), scope(after)).key]);
   });
 
   it("fails a pick when the turn before asked nothing, and runs on", async () => {

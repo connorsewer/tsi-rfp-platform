@@ -3,7 +3,7 @@ import path from "node:path";
 import type { LanguageModelV4, LanguageModelV4CallOptions, LanguageModelV4GenerateResult, LanguageModelV4StreamPart } from "@ai-sdk/provider";
 import { simulateReadableStream, wrapLanguageModel, type LanguageModel, type LanguageModelMiddleware } from "ai";
 import { sha256Hex } from "@/lib/text/hash";
-import { splitPages } from "../pages-section";
+import { pageList, PAGES_PLACEHOLDER, pagesSection } from "../manual";
 
 /**
  * docs/evals/ask.md, "Runs and stored replays". Each model step of a live run is stored under
@@ -68,17 +68,24 @@ function fromSlots(value: unknown, ids: string[]): unknown {
   return value;
 }
 
-/** The system text a step sent, with the manual's page list cut out, and that list's hash (null when it sent none). */
-function withoutPages(prompt: LanguageModelV4CallOptions["prompt"]): { prompt: LanguageModelV4CallOptions["prompt"]; pages: string | null } {
-  const lists: string[] = [];
+/**
+ * The system text a step sent with the manual's page list as `manual(…, { pages: "placeholder" })`
+ * renders it, and that list's hash (null when it sent none). The section is the one `pagesSection`
+ * renders for the run's list, matched whole, between blank lines, exactly once; nothing is parsed
+ * out of the text. A manual sent with any other list keeps it, so its key moves and the step reads
+ * as not stored.
+ */
+function withoutPages(prompt: LanguageModelV4CallOptions["prompt"], list: string): { prompt: LanguageModelV4CallOptions["prompt"]; pages: string | null } {
+  const section = `\n${pagesSection(list)}\n\n`;
+  let pages: string | null = null;
   const cut = prompt.map((m) => {
-    if (m.role !== "system") return m;
-    const split = splitPages(m.content);
-    if (!split) return m;
-    lists.push(split.pages);
-    return { ...m, content: split.core };
+    if (m.role !== "system" || !list) return m;
+    const around = m.content.split(section);
+    if (around.length !== 2) return m;
+    pages = sha256Hex(list).slice(0, 16);
+    return { ...m, content: around.join(`\n${pagesSection(PAGES_PLACEHOLDER)}\n\n`) };
   });
-  return { prompt: cut, pages: lists.length ? sha256Hex(lists.join("\n")).slice(0, 16) : null };
+  return { prompt: cut, pages };
 }
 
 /** Whose step it is. */
@@ -87,12 +94,14 @@ export interface StepScope {
   scenario?: string;
   /** The model it went to, by the id the tier names. */
   model?: string;
+  /** The page list the turn's manual was compiled with (D-184): the app's, unless a run passes its own views. */
+  pages?: string;
 }
 
 /** What a step sent, with ids as slots and without the page list, in its scope: the hash names the stored file. `pages` is the page list's hash. */
 export function stepKey(params: LanguageModelV4CallOptions, scope: StepScope = {}): { key: string; slots: Map<string, number>; pages: string | null } {
   const slots = new Map<string, number>();
-  const { prompt, pages } = withoutPages(params.prompt);
+  const { prompt, pages } = withoutPages(params.prompt, scope.pages ?? pageList());
   const sent = toSlots(
     // A streamed step asks for no shape, so `responseFormat` is left out of its key, as before one-shot calls were stored.
     { prompt, tools: params.tools ?? [], toolChoice: params.toolChoice ?? null, maxOutputTokens: params.maxOutputTokens ?? null, providerOptions: params.providerOptions ?? null, responseFormat: params.responseFormat },
