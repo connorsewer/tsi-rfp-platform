@@ -12,7 +12,19 @@ import { FormError } from "@/components/tsi/form-error";
  * requirements and required forms, keeping what a person confirmed. The confirmation says
  * what is read and what stays.
  */
-export function ReadTheRfpAgain({ rfpId, reread }: { rfpId: string; reread: (rfp_id: string) => Promise<{ ok: boolean; message: string }> }) {
+export function ReadTheRfpAgain({
+  rfpId,
+  reread,
+  variant = "ghost",
+  onDone,
+}: {
+  rfpId: string;
+  reread: (rfp_id: string) => Promise<{ ok: boolean; message: string }>;
+  /** Quiet in a header; outline where it is the one act beside a sentence (Add files' result). */
+  variant?: "ghost" | "outline";
+  /** After the read has started, e.g. to close the dialog it sits in. */
+  onDone?: () => void;
+}) {
   const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -22,8 +34,8 @@ export function ReadTheRfpAgain({ rfpId, reread }: { rfpId: string; reread: (rfp
       <Button
         type="button"
         size="sm"
-        variant="ghost"
-        className="text-muted-foreground"
+        variant={variant}
+        className={variant === "ghost" ? "text-muted-foreground" : undefined}
         onClick={() => {
           setError(null);
           setOpen(true);
@@ -55,6 +67,7 @@ export function ReadTheRfpAgain({ rfpId, reread }: { rfpId: string; reread: (rfp
                   if (!r.ok) return setError(r.message);
                   toast(r.message);
                   setOpen(false);
+                  onDone?.();
                   router.refresh();
                 })
               }

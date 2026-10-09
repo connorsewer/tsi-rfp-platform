@@ -5,6 +5,7 @@ import { label } from "@/components/rfp/labels";
 import { gateway } from "@/lib/ai-gateway/index";
 import { getDb } from "@/lib/domain/db";
 import { AddFilesError, addFilesToRfp } from "@/lib/ingest/add-files";
+import { REQUIREMENTS_FIELD } from "@/lib/ingest/requirements-choice";
 import { checkAddendum, type AddendumDate } from "@/lib/ingest/addendum-impact";
 import { correctPackageItem } from "@/lib/ingest/corrections";
 import { attestPackage } from "@/lib/ingest/portal-checklist";
@@ -124,6 +125,8 @@ export async function correctFile(rfp_id: string, formData: FormData): Promise<P
     document_type: String(formData.get("document_type") ?? ""),
     version_status: String(formData.get("version_status") ?? ""),
     required_for_response: formData.get("required_for_response") === "yes",
+    // Nikki, 9 Oct: Read for requirements or not. Absent (a Reference version hides it) leaves it as it is.
+    ...(formData.has("requirements_source") ? { requirements_source: formData.get("requirements_source") === "read" } : {}),
   });
   if (result.ok) {
     refresh(rfp_id);
@@ -153,11 +156,15 @@ export interface AddFilesActionResult {
     replaces: string | null;
     identical: boolean;
     text: "read" | "no_text" | "not_readable" | "failed";
+    /** Read for requirements (true), not (false), or the app decides by type (null). */
+    read_for_requirements: boolean | null;
     /** Why the text couldn't be read, in the reader's words ("This PDF unpacks to more than…"). */
     reason?: string;
   }>;
   /** Who attested the package before these files arrived, and when. */
   attested?: { by: string; at: string } | null;
+  /** Requirements were read before these came, so a file marked Read waits for Read the RFP again. */
+  waits_for_read_again?: boolean;
 }
 
 /**
@@ -165,10 +172,13 @@ export interface AddFilesActionResult {
  * their text locally, and leaves the inventory for the person to run: no model call here.
  */
 export async function addFiles(rfp_id: string, formData: FormData): Promise<AddFilesActionResult> {
-  const files: Array<{ original_filename: string; buffer: Buffer }> = [];
-  for (const entry of formData.getAll("files")) {
+  // One choice per picked file, in the order the files come (Nikki, 9 Oct: read for requirements or not).
+  const choices = formData.getAll(REQUIREMENTS_FIELD).map(String);
+  const files: Array<{ original_filename: string; buffer: Buffer; requirements_source?: boolean }> = [];
+  for (const [i, entry] of formData.getAll("files").entries()) {
     if (typeof entry === "string" || entry.size === 0) continue;
-    files.push({ original_filename: entry.name, buffer: Buffer.from(await entry.arrayBuffer()) });
+    const choice = choices[i];
+    files.push({ original_filename: entry.name, buffer: Buffer.from(await entry.arrayBuffer()), ...(choice === "1" || choice === "0" ? { requirements_source: choice === "1" } : {}) });
   }
   try {
     const result = await addFilesToRfp(getDb(), rfp_id, {
@@ -190,7 +200,9 @@ export async function addFiles(rfp_id: string, formData: FormData): Promise<AddF
         identical: a.supersedes?.identical_bytes ?? false,
         text: a.text.status,
         ...(a.text.status === "failed" ? { reason: a.text.message } : {}),
+        read_for_requirements: a.requirements_source,
       })),
+      waits_for_read_again: result.had_requirements && result.added.some((a) => a.requirements_source === true),
       attested: result.attested_before ? { by: result.attested_before.attested_by, at: result.attested_before.attested_at } : null,
     };
   } catch (err) {
