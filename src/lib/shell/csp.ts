@@ -34,6 +34,8 @@ export function cspPolicy(nonce: string, dev = process.env.NODE_ENV === "develop
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
+    // G-32a: what it blocks (or would block) is posted here, redacted and counted on Settings › System.
+    "report-uri /api/csp-report",
   ].join("; ");
 }
 

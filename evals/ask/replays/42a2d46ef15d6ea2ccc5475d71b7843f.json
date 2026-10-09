@@ -1,0 +1,62 @@
+{
+ "key": "42a2d46ef15d6ea2ccc5475d71b7843f",
+ "answered": {
+  "content": [
+   {
+    "type": "reasoning",
+    "text": "",
+    "providerMetadata": {
+     "openai": {
+      "itemId": "rs_0800d4e82adf4bca006ac928d7c2d887d29192914d7de53744",
+      "reasoningEncryptedContent": "gAAAAABqySjZNnWh7iOt1OSeW4m7SbMWc09WJuwNudBA51RQFXBp4AAuVfsH7fSs-84wpNnVRFY0o7peyCFHT4Sg5T1yF697n-CTwwCWZb8gpcgsABhl89u2HALReRBCDP2IaL21DiH6lbeEOZqrCBUPleLHWrp1Wvchkbg-9wt2zA9H3FTwLLPPMEaD6-xok7i5qjKdJaa8wq0NtXd1yzQEx_uTrK0Jte1iFOP0t_UZbXr1eFoonKFMp_VSopISdeQ0yu2oeii7zciUvgnZojzx0Uk51vuu_snzBBwdeYa0BuS2KgvbQnO7GtGAatEP6Gar0K7mv1CVUQBbYorBIRsAdrNXB7G46saWEmbYDVru0KsDqvG89WXBWceCKQ29m2ydBZhzB9ScT4h14lg67Ii4aezKvmhIYMwyPXiF678D_obm5lBuIMWxjPpciqOKgge_WUknHAkcytxquHXKMBUHCHpxdJiqSfZiG0grBF0tP1sxxC5SOGta0wnx9lIDfjI_azdNPIpBocxhS8GU3LJj_bIDNMts1umg1CSfL1o0fcAVqUf5UW9y19AFVvCQaI0AfIWid9uRIgU9-3o8uEGxMOV8PKymXF6I8HkpLd0pzZFtGB_6wcff7O56loUxPAsrf0LokbSa2O8Vg0VDQXmjZliSAhvWZYUr2dwFDYIp_gyfB0AStvPgEJG454c3kv3llzvIlxEc5ZIus3Cl1IxR-cz918tN0uuacA8GpM0wonSa2qW02bo3UTK0eqWoPHsxujYFfJhpsWm8K_FfdyjGVrLiwVKSNP3OA8r3hCqC3hQU4eA6QsWiHEZ_lhJ32lVEZo6bvMdH4dRpYr-yRhMji15mKf9LAPr5vNq-beM4_IAzNZS5Y1TC-W4-yGP19TIKyw2WZvcD2af4Zev85exlX1b2IiMz3edqjAGnMVnzwnyMt1-ZcT4XkWRmR3cAukxY7YHGRBQkhsDsjJWNCcy13UkNW9TYWL1zn_he8ZQHHHQtitMwuT1pSnKi2dlYDuSO75MGZo3M2IzDiJg-LJQObNPM_IezqmkeWVpSXO-8JeiHNjLVXNDT_XDAKZCP-2pnzllM7uwKY6u2RyaG2LSpPYO3zl-5c7jw_ThQMRsqOydMbGVTDtf8Mjzvxz89jrz8SqQUTXACKo_NJg89OQvZRVDek1SEGFTkHupiibyP3nXHbCkE-NGEKWhac-PsFxDc-tJzuctoVSwuRXLIm5AKQ7SSOBh8S0UqI8fXer6mVlbC8E8JWJ1e2y0tmPEwawMB5_hcGZW1mbJ13GUap-Haf5JR47Q0ieXSXUiJjIudh88cOQhUA2_r4eLoB9zyFCIlhqyKvTPx7kn8c-T3zM5J68obS2LcP-Yf7440g14baNb9XUURSdRXYp6UnpVdl4dQY_JWM457r7fdYyTucw1WqdFC0A_x2LTvz9sSYFNCtoJV8SVPtEpS0T5B-BMjW1_CwEvjRfL1Nzlnie6P5xHYTOmd6S6vl9K6LUNkZDBo7yDqrlSGG6Z47sr8YLjh_rSUXLW2jSI9"
+     }
+    }
+   },
+   {
+    "type": "text",
+    "text": "{\"status\":\"cannot_complete_safely\",\"result\":null,\"failure\":{\"reason_code\":\"missing_source\",\"summary\":\"The supplied sources do not identify a TSI client relationship that ended in the last three years or explain why it ended.\",\"missing_inputs\":[\"A confirmed client relationship that ended in the last three years\",\"The end date and confirmed reason the relationship ended\"],\"required_human_action\":\"Provide a verified, approved account of a qualifying former client relationship and the reason it ended.\"}}",
+    "providerMetadata": {
+     "openai": {
+      "itemId": "msg_0800d4e82adf4bca006ac928d89d3887d2bd444b8947847185",
+      "phase": "final_answer"
+     }
+    }
+   }
+  ],
+  "finishReason": {
+   "unified": "stop"
+  },
+  "usage": {
+   "inputTokens": {
+    "total": 3246,
+    "noCache": 3,
+    "cacheRead": 1492,
+    "cacheWrite": 1751
+   },
+   "outputTokens": {
+    "total": 157,
+    "text": 106,
+    "reasoning": 51
+   },
+   "raw": {
+    "input_tokens": 3246,
+    "input_tokens_details": {
+     "cache_write_tokens": 1751,
+     "cached_tokens": 1492
+    },
+    "output_tokens": 157,
+    "output_tokens_details": {
+     "reasoning_tokens": 51
+    },
+    "total_tokens": 3403
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "responseId": "resp_0800d4e82adf4bca006ac928d6f3e487d2ac4e85b2004a4ef5",
+    "serviceTier": "default",
+    "reasoningContext": "all_turns"
+   }
+  }
+ }
+}

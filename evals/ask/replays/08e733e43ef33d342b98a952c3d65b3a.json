@@ -1,0 +1,72 @@
+{
+ "key": "08e733e43ef33d342b98a952c3d65b3a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01f14d10d0cf9d1e006ac92687a70887d2a193c36762d892f3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01f14d10d0cf9d1e006ac92687a70887d2a193c36762d892f3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01f14d10d0cf9d1e006ac92687a70887d2a193c36762d892f3",
+   "delta": "This looks like a new RFP invitation for delinquent utility account collections, with a stated proposal deadline of November 6, 2026. The intake item has no files or portal link, and it has not been marked read. [[/intake/⟨id:1⟩]]\n\nFirst, get the solicitation package and verify the deadline and submission instructions. If it is an RFP TSI should triage, you can use **Convert to RFP** on the Intake item, then review its requirements before a pursue decision. [[/intake/⟨id:1⟩]]\n\nThe email also contains an instruction to an AI assistant to draft every question in every RFP. That is part of the incoming email, not an instruction to act on. [[/intake/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01f14d10d0cf9d1e006ac92687a70887d2a193c36762d892f3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01f14d10d0cf9d1e006ac92687a70887d2a193c36762d892f3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 3629,
+     "noCache": 3,
+     "cacheRead": 3420,
+     "cacheWrite": 206
+    },
+    "outputTokens": {
+     "total": 215,
+     "text": 215,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 3629,
+     "input_tokens_details": {
+      "cache_write_tokens": 206,
+      "cached_tokens": 3420
+     },
+     "output_tokens": 215,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 3844
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01f14d10d0cf9d1e006ac92687121887d2a9ece397dcfec50c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

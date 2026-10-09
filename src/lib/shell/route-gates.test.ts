@@ -15,6 +15,7 @@ const OPEN_WITH_PASSWORD: Record<string, string> = {
   "/welcome/[token]": "invite link: the token is the credential (D-089)",
   "/api/health": "Railway's healthcheck: answers only ok or 503 (D-107)",
   "/api/mcp": "agent endpoint: checks its own agent key (D-079)",
+  "/api/csp-report": "the browser's page script policy reports: kept redacted and counted, reads and returns nothing (G-32a)",
 };
 const OPEN_WITH_SIGN_IN: Record<string, string> = {
   ...OPEN_WITH_PASSWORD,

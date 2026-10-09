@@ -1,0 +1,78 @@
+{
+ "key": "1948f78c8c8bb608bbd20020fabc9ce6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_066f1e4a7867becc006ac9291806ec87d2b9151b765d3714e6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_066f1e4a7867becc006ac9291806ec87d2b9151b765d3714e6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_066f1e4a7867becc006ac9291806ec87d2b9151b765d3714e6",
+   "delta": "Question 34 asks how TSI would notify Cedar Plains of a data breach and how quickly. [[⟨id:20⟩]]\n\nI added a plan task to prepare that approach and timing, due October 12. [[/rfps/⟨id:1⟩/plan]] Undo this turn reverses it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_066f1e4a7867becc006ac9291806ec87d2b9151b765d3714e6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_066f1e4a7867becc006ac9291806ec87d2b9151b765d3714e6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8371,
+     "noCache": 3,
+     "cacheRead": 8162,
+     "cacheWrite": 206
+    },
+    "outputTokens": {
+     "total": 108,
+     "text": 108,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8371,
+     "input_tokens_details": {
+      "cache_write_tokens": 206,
+      "cached_tokens": 8162
+     },
+     "output_tokens": 108,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8479
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_066f1e4a7867becc006ac9291684fc87d2bc0ebad202d6e060",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

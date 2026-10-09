@@ -11,6 +11,8 @@ import type { WorkflowEventRow } from "@/lib/domain/events";
 import { action_calls, ask_conversations, ask_parts, ask_turns, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { sourcesIn, type UntrustedSource } from "./untrusted";
 import { MAX_RETRIES } from "./retry";
+import type { Tx } from "@/lib/domain/tx";
+import { swapColumn, type Swap } from "@/lib/people/words";
 
 /**
  * WO-ask step 0b (H4, H7). Where Ask keeps what was said. A conversation belongs to one person and
@@ -466,6 +468,48 @@ export function readFromOutside(db: Db, principal: Principal, conversation_id: s
   const sources = sourcesIn(parts.map((p) => p.part));
   // Turns pruned since it was marked took their parts with them; the mark stays.
   return sources.length ? sources : ["unlabelled"];
+}
+
+// ----------------------------------------------------------------- erasure
+
+/** G-11b. Everything a person said to Ask goes with them: their conversations, turns and parts. Erasure waits while one of their turns runs. */
+export function forgetConversations(db: Db | Tx, person_id: string): number {
+  return db.delete(ask_conversations).where(eq(ask_conversations.person_id, person_id)).run().changes;
+}
+
+/** The note a turn waiting on its person gets when erasure changed what it says. */
+export const ENDED_BY_ERASURE = "Ended when a person was erased";
+
+/**
+ * G-11b. Takes a person's name, email, phone and actor id out of everything Ask kept: conversation
+ * titles, every saved part (Retry resumes from them), each turn's context (the text selected) and
+ * note, and kept tool results. The erased person's own conversations are gone by then
+ * (forgetConversations); a kept call filed under one of their turns takes the new turn id, uuid
+ * kept, as the events and runs of that turn do. Ids, status, ordinals and times of other people's
+ * turns stay. A turn still waiting on its person whose words changed ends, so nobody answers a
+ * question that no longer says what it asked.
+ */
+export function replaceWords(db: Db | Tx, swaps: Swap[], now: Date = new Date()): { titles: number; parts: number; turns: number; calls: number; ended: number } {
+  // A kept call is keyed by its turn (`<turn id>:<call>`): it takes the same new turn id as the events it wrote.
+  const ids = swaps.filter((s) => s.kind === "ask");
+  for (const column of ["idempotency_key", "correlation_id"]) swapColumn(db, { table: "action_calls", key: "idempotency_key", column, json: false }, ids);
+  const titles = swapColumn(db, { table: "ask_conversations", key: "conversation_id", column: "title", json: false }, swaps).length;
+  const partIds = swapColumn(db, { table: "ask_parts", key: "part_id", column: "part", json: true }, swaps);
+  const turnIds = new Set([
+    ...swapColumn(db, { table: "ask_turns", key: "turn_id", column: "context", json: true }, swaps),
+    ...swapColumn(db, { table: "ask_turns", key: "turn_id", column: "note", json: false }, swaps),
+  ]);
+  const calls = swapColumn(db, { table: "action_calls", key: "idempotency_key", column: "result", json: true }, swaps).length;
+  const touched = new Set(turnIds);
+  if (partIds.length) for (const r of db.select({ t: ask_parts.turn_id }).from(ask_parts).where(inArray(ask_parts.part_id, partIds)).all()) touched.add(r.t);
+  const ended = touched.size
+    ? db
+        .update(ask_turns)
+        .set({ status: "stopped", note: ENDED_BY_ERASURE, finished_at: iso(now) })
+        .where(and(inArray(ask_turns.turn_id, [...touched]), eq(ask_turns.status, "needs_you")))
+        .run().changes
+    : 0;
+  return { titles, parts: partIds.length, turns: turnIds.size, calls, ended };
 }
 
 // --------------------------------------------------------------- retention
