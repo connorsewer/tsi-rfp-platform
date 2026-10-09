@@ -444,7 +444,7 @@ function Detail({
     >
       <div className="grid gap-5 px-4 py-4 @xl:px-6 @4xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-3">
-          <p className="max-w-measure text-reading text-pretty">{row.text}</p>
+          <p className="max-w-measure font-reading text-reading text-pretty">{row.text}</p>
           <p className="text-meta text-muted-foreground">{meta.join(" · ")}</p>
           {edit && (
             <div className="-ml-2 flex items-center gap-1">

@@ -52,7 +52,7 @@ export function RouteAnswerForm({ firstName, record }: { firstName: string; reco
           >
             <input type="radio" name={`${id}-answer`} value={c.value} checked={answer === c.value} onChange={() => setAnswer(c.value)} className="mt-1 size-4 accent-primary" />
             <span className="flex flex-col">
-              <span className="text-reading font-semibold">{c.label}</span>
+              <span className="text-title-sm font-semibold">{c.label}</span>
               <span className="text-body text-muted-foreground">{c.help}</span>
             </span>
           </label>
@@ -60,14 +60,14 @@ export function RouteAnswerForm({ firstName, record }: { firstName: string; reco
       </fieldset>
       <label htmlFor={`${id}-note`} className="flex flex-col gap-1.5">
         <span className="text-body font-semibold">{answer === "pursue" || !answer ? "Anything we should know (optional)" : "Why"}</span>
-        <Textarea id={`${id}-note`} value={note} onChange={(e) => setNote(e.target.value)} className="min-h-28 text-base pointer-fine:text-reading" placeholder="A sentence is plenty." />
+        <Textarea id={`${id}-note`} value={note} onChange={(e) => setNote(e.target.value)} className="min-h-28 text-base pointer-fine:text-body" placeholder="A sentence is plenty." />
       </label>
       {error && (
         <p role="alert" className="text-body text-gov-contradicts">
           {error}
         </p>
       )}
-      <SubmitButton missing={missing} pending={pending} keys={null} primary={false} className="h-12 w-full text-reading sm:w-auto sm:self-start sm:px-6" hintClassName="text-table">
+      <SubmitButton missing={missing} pending={pending} keys={null} primary={false} className="h-12 w-full text-title-sm sm:w-auto sm:self-start sm:px-6" hintClassName="text-table">
         Send my answer
       </SubmitButton>
       <p className="text-table text-muted-foreground">It goes on the record under your name. The team decides what happens next; nothing here reaches the buyer.</p>

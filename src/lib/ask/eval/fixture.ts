@@ -14,6 +14,7 @@ import type { GovernanceFlag } from "@/lib/domain/schema";
 import { seedUiFixture, type UiFixture } from "@/lib/evals/ui-fixture";
 import { latestOutcome } from "@/lib/export/submission";
 import { countVerdicts, riskScore } from "@/lib/governance/run";
+import { makeGoNoGo } from "@/lib/go-no-go/store";
 import { createIntakeEvent } from "@/lib/intake/intake";
 import { matchNotice } from "@/lib/portals/match";
 import { packageFor } from "@/lib/portals/package";
@@ -563,6 +564,11 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
     a.lines.forEach((line, i) => chunkAndRef(TRIAGE, id, `TRIAGE:addendum-${a.n}:${i}`, i, { type: "paragraph", value: String(i + 1) }, line));
     rfpEvent(TRIAGE, "package_item.captured", actor("W1"), at(a.when), { related_object_type: "package_item", related_object_id: id, metadata: { original_filename: `RFP 26-26 Addendum ${a.n}.pdf`, source_type: "addendum" } });
   }
+  // W1 made TRIAGE's go/no-go summary (#405) from Nikki's decision to pursue, so its page has a frozen version to read (S1-19, R-46).
+  must(
+    pressed("W1", () => makeGoNoGo(db, { rfp_id: TRIAGE, actor_id: actor("W1"), correlation_id: "go-no-go:TRIAGE" })),
+    "TRIAGE's go/no-go summary",
+  );
 
   // ------------------------------------------------------------------ PLAN: pursued, in Plan & assign, nobody named
   const PLAN = fixedId("rfp:PLAN");

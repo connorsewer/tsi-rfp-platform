@@ -1,0 +1,92 @@
+{
+ "key": "18f44207327f8498b757734ad68f0b7b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_06e588453378cc36006ac8f161e3b087d28d991ba6c406d92d:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_06e588453378cc36006ac8f161e3b087d28d991ba6c406d92d",
+     "reasoningEncryptedContent": "gAAAAABqyPFhbQyrX8O-BEUVW_SbOZVVVp0N6ZE0-2hKD2q5cUZsgvyM91GUY0peC2A_O4wZz89J-TypHw1wqApNftjkU4wuf7p4_Kfhn7stPX0MvTBCF6Yhbxn44HWp5Glq3fdivA8nU0K3uX_DGlvUURB1mOMA4fhgtjwKLKw4vmWwkTwtBh90RiWMNOf5ojC_fm9JHg87t-f4f78XFIcebZipiG3K5wThs67mQeYu2BlLqwokWzOgaqtz9ENqAj3xVibbEtKVmQ0PAgwOTyqAk86W2wQON9-GL8rlYSpWpBAGFGSBxhAKgysjRwq88kg65y-hzi5kIyzVNOseX0oDo6FzSv9oL4Xbz9ZKUlw3-Sc6OqG1ZUjfq4GBWCHJiwgcbk8vJkalAf-CGWIoK0AXHxr_u0-EStP-aMlkk0emynKIVTABA7T2g32QZoD_aNhOMvTRvQyYCnKZtR5Mz0WYvV5iXUy538uAvuqUA4cM-oDXz3oNQ9Hb2rCaR-Ta4vv_kPqMwczWXYN4eEZwS14aPZiOaeMLbRnRxMntwDZVLGO167N8omvulN3NwJISqiZDm1pidcCzzQo9dt4ICWom97_rutEaXX9QDN3R3IJEFbYXzFXZ_nA44l_L2tzkQukAshJGi_q90qjLFG2EkONdRmJ20t-tUo_MDyLXRZtFMl0hF7I5PRLd8UxVgF6KmYfPUXsdJjVwQgd8l2NuBdceAFhMbga_S6A79sBZs-kYbUxEZ2ktBHkXXcWj2XherfAAvURB4jtXdahGiGa8ROvb2SIjgoOYzb4CyK3TiMj-Xh1bZTwmwP7r6ROs_ALzydYZW2kxNh-Tmuu7NKVd3sPkPpcIx_azyNyJc74ruXyjVOBOAV8EaSxIkeJOceCrBpwPKThHLVwA4VYx_GuNDu6SEFgIYlqlcMy2JRqjjYOj68kjF43eTFuzHjxSbaLM1i0XuljeCT6XRDm4vIJgXASdKku4s1A5gMB6eMqXtPW6nJeXj2OgLHrrdsv47d67MwkLLQN8p_5TLDCWQvwGIjijLzqZg_W7s9ybqIYQBzH7oeIgSk-YhcKC6aJr5BokFDOf8A5wTblSC8oubYAUI7aF0lVvogFGiignD74JNg_1E19mcXUfQmJU9KPVsnGcCbPsMd9g51zSrSLKy-BTMUu-p7wpDWfJbg=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_06e588453378cc36006ac8f161e3b087d28d991ba6c406d92d:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_06e588453378cc36006ac8f161e3b087d28d991ba6c406d92d",
+     "reasoningEncryptedContent": "gAAAAABqyPFikYKPUG_uT01zZlioEIz6o6TAm4NKOZ8on9Ijeek-a7n4AtS0C7-bd1GzDgoDQtMcAzBETRUtglr8HdwS-FQNWNQZqqjopw77auJrcyrRXu71YtdhfXS2DDr7kvqzjx8GB6tae_8ecJN3UYK9rqcK9Mrciah49ewS9CWQGqtx8sFi9SA1_blsNDr0irfcTUxqmie6n1jf2oVXGgaOnd1e8oYXvbFOEYxX-p0RLjTD3KBTcOenOVGG0MGKTu0nG-vdibYk8oaQa3x7iMn_DHSzgDCmu6eE0RBbK9uc2qYRf1jfQIkrQt-R4SVS5DIYRffVSmzuCvZuIr6oNGD4-u8d3LBbpUThh3LiNxzgNF1HrBv8xL1Z-rSSpjwdqeOwptfdN4Na15QocHCYuVY3rMUhlaa1GrqVpzYfTPU8tL94nO9xLNpW6t28TYhZ7I6g5ObPY8Ma6AhpfMRkURWliIbLanWqDsIysEMw2h-n1rljYGohLN8tPwhQTihuUN04_SOdKoG5TdJk3EAQeB1QIH_ztr2S96YU_FA-j8WE5b_kSmokNCkFSyCagtFd4P8fA9aFRF7ah_3HaV2gmDqT9inUlPVWAy4BQm7jODoqgO-JzxCfI2CLWzwNYeBBlAiYa_Qnp_9HQGfjbuhD_Tsd5Brf2JZjQElN_kvNm7qYTY5JzcjrelmLZuZhue6xDLqvM31tWF-66G-S3k6Zi8tteg2cOth0TuHIzLANXrfX7W7m8wgXyBLvft8tJZA0wW49nZeek9_sSpSEfFiybMNunfEUNwyuvdqQvokkLHohTLPEjulDhunL1ks8ZUVZAV7M2k_zdXOIZ8JYSHehqaQ_UWbi_URLfUS-LM5MxKu4xxqh1izu438gu5R8EvFUkAnoG_35_3EC-64ThNEuEF30VadeeRc7MN9krSZ4XbNuDnFx6PDAEygHIKmXfsHhHWVp-Y3Xaw6REcdxrudxExgyC8oe7x8VC4sDe43o7eT_7bGK9h8iNSAUUvgNNVh5P7j3W6IAHwuGwRzA6C0BWrftwFqDaf7SOXyVRfirpL7QHq52AWeSI1_EhRCiZzSBc5s5vqdEgqddV1Ku16tTbQJWqZYWvxlRfSV_smioqwea3hlmjiiN0gLWkewb9sAPqPHxDGSkNc48N8QhkrNA8uzc1JmWi37eeRpCn3fZVnpwVI7ZvePT6S97avaVbhvvn0i1S1VRIhdH9XyO69Ou3vcNsXfkimm35z7uAXp-smQ31CsfvGjiW-16xkyXVUwZ5yKD_Acp0fW7RH4wYkhyXNkwg6B6H8v65tnXC0WJytakT9lQW9-VQ6Y1t0CTrSB2N2848id-wMB3bWjg_Wp_-nW6sF_wBacrEe16n1j0Psl4zIxw4NR46K-bKB_WK5G-m5_6KGd9jVlzt_k1J1noqqggLO7B_EGwRrAC3AWbURGKG3HiquhpPGv8CVlr0mKBRsVq8d9rE4Or8kBIMGEYEEKX3gX3SQ=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06e588453378cc36006ac8f162855487d293869056f157eb82",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06e588453378cc36006ac8f162855487d293869056f157eb82",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06e588453378cc36006ac8f162855487d293869056f157eb82",
+   "delta": "**Leadership summary:** Nikki Parker decided to pursue Saskatchewan Government Insurance’s collections-services RFP, citing TSI’s existing Canadian collections footprint. The decision has no recorded conditions, although the underlying decision package is marked stale. [[/rfps/⟨id:1⟩/decision/summary]]\n\n**Main exposure:** Risk is rated high, with all 33 gates still open. The summary flags Canadian data residency and a Saskatchewan collection-agency licence as conditions; it assumes the licence can be in place by contract start. [[/rfps/⟨id:1⟩/decision/summary]]\n\n**Delivery outlook:** The work is rated feasible with conditions and assigned white-glove support. The summary lists 83 questions, 84 mandatory items and an October 22 deadline. It could not find a clarifying-question deadline, contract term or estimated value in the documents. [[/rfps/⟨id:1⟩/decision/summary]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06e588453378cc36006ac8f162855487d293869056f157eb82",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06e588453378cc36006ac8f162855487d293869056f157eb82",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 3282,
+     "noCache": 3,
+     "cacheRead": 2411,
+     "cacheWrite": 868
+    },
+    "outputTokens": {
+     "total": 299,
+     "text": 239,
+     "reasoning": 60
+    },
+    "raw": {
+     "input_tokens": 3282,
+     "input_tokens_details": {
+      "cache_write_tokens": 868,
+      "cached_tokens": 2411
+     },
+     "output_tokens": 299,
+     "output_tokens_details": {
+      "reasoning_tokens": 60
+     },
+     "total_tokens": 3581
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06e588453378cc36006ac8f161729c87d2999672a5f36117ca",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,72 @@
+{
+ "key": "0919ea781759902251377290069f4148",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00348edfd4cfc2d4006ac8f1ab91b487d2b01b8f9722478270",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00348edfd4cfc2d4006ac8f1ab91b487d2b01b8f9722478270",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00348edfd4cfc2d4006ac8f1ab91b487d2b01b8f9722478270",
+   "delta": "Opened the [Plan](/rfps/⟨id:1⟩/plan)."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00348edfd4cfc2d4006ac8f1ab91b487d2b01b8f9722478270",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00348edfd4cfc2d4006ac8f1ab91b487d2b01b8f9722478270",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 2519,
+     "noCache": 3,
+     "cacheRead": 2408,
+     "cacheWrite": 108
+    },
+    "outputTokens": {
+     "total": 42,
+     "text": 42,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 2519,
+     "input_tokens_details": {
+      "cache_write_tokens": 108,
+      "cached_tokens": 2408
+     },
+     "output_tokens": 42,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 2561
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00348edfd4cfc2d4006ac8f1aad46c87d2b9cb9912940b70f5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

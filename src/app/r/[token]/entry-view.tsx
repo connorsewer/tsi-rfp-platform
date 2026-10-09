@@ -136,7 +136,7 @@ export function ReviewEntry({ db, token, link, nav }: { db: Db; token: string; l
           <h2 id="ask-h" className="text-title-sm font-semibold">
             What {firstName(requester)} needs from you
           </h2>
-          <p className="text-reading text-pretty whitespace-pre-line">{request.requested_action}</p>
+          <p className="text-body text-pretty whitespace-pre-line">{request.requested_action}</p>
         </section>
       )}
 
@@ -145,7 +145,7 @@ export function ReviewEntry({ db, token, link, nav }: { db: Db; token: string; l
           <h2 id="q-h" className="text-title-sm font-semibold">
             The buyer&rsquo;s question{packet.requirement.label ? ` · ${packet.requirement.label}` : ""}
           </h2>
-          <p className="text-reading text-pretty whitespace-pre-line">{packet.requirement.text}</p>
+          <p className="font-reading text-reading text-pretty whitespace-pre-line">{packet.requirement.text}</p>
         </section>
       )}
 
@@ -304,7 +304,7 @@ function ExpertQuestion({ db, token, request, done }: { db: Db; token: string; r
         <h2 id="ask-h" className="text-title-sm font-semibold text-pretty">
           {p.question.subject}
         </h2>
-        <p className="text-reading whitespace-pre-line text-pretty">{p.question.body}</p>
+        <p className="font-reading text-reading whitespace-pre-line text-pretty">{p.question.body}</p>
       </section>
 
       {p.requirement && (
@@ -312,7 +312,7 @@ function ExpertQuestion({ db, token, request, done }: { db: Db; token: string; r
           <h2 id="q-h" className="text-title-sm font-semibold">
             The buyer&rsquo;s question{p.requirement.label ? ` · ${p.requirement.label}` : ""}
           </h2>
-          <p className="text-reading whitespace-pre-line text-pretty">{p.requirement.text}</p>
+          <p className="font-reading text-reading whitespace-pre-line text-pretty">{p.requirement.text}</p>
         </section>
       )}
 
@@ -322,7 +322,7 @@ function ExpertQuestion({ db, token, request, done }: { db: Db; token: string; r
             <ChevronRight aria-hidden className="size-4 text-muted-foreground transition-transform duration-(--dur-1) ease-out-ui group-open:rotate-90" />
             Our answer so far (version {p.draft.version})
           </summary>
-          <div className="flex flex-col gap-4 border-t border-border p-4 text-reading text-pretty">
+          <div className="flex flex-col gap-4 border-t border-border p-4 font-reading text-reading text-pretty">
             <RichBlocks text={stripMarkers(p.draft.text)} blockClassName="" />
           </div>
         </details>

@@ -1,0 +1,92 @@
+{
+ "key": "45bd136d0fec95a1dff4145855fe9623",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_085b3d9745fc48a8006ac8f1c3f55487d289adb5d3bec5ad82:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_085b3d9745fc48a8006ac8f1c3f55487d289adb5d3bec5ad82",
+     "reasoningEncryptedContent": "gAAAAABqyPHDnHd14DHMIB0qkh2JEcgaAva5-IAdQt8ECyJuu_5ThkNZe4BLLgDf2OQJzw_IcJHgYEtwvIZ1IPC0mqRj-1evQxuvNK43woofvrSCpKfA_yRfKX6RmX7_tSY9wxZVz-QzAyRvynNw62s7PyUTNkhn3xfYOA-Ge-TFvhSWUzs7tA_QQJC7VcRVuGvbxiwmHzdqk35YKdEEOf8XUZR1t7okFH6OWIBVQUg7Rzc3mTusGB5lB0Lw0YZkA9myUZKA8zNUDNsJXPiNde1eg0n5K6yRmS4WgDcDx9dbALTFnE1byWToNfnuWrvUzeEY9lwjDbS_XZ1XbYJtHPMzMhMaUw2Vf0lNhCn4oFIKiYfCEZf5aI0d_gtuvRYXYbCMqtpYNyULfu7qffZEK7M_naiDsGmnm-KJrqJ-TOa51l8Ut40K0YFl46-tdDp6dW7IoK_MBX84iuB7Ai6s14lB6mvDEDURAgWrszJrbeAHYGQXohRkIv_3UDNt7YvV3epTzTWZEgsNaUze51bhwLDJ3Ecoo4CHCnZ_DF4SgsIaEx4nLFgi7PrGmEkLN_99RgE_8zhGXaDHwg4SIjdfDc3GQF3zu5hILiQYpRzp9jSxN1ddaJ9Zlqfjo607GGuSLssfadCZNWkC_2nb2kMmMYPEUU9XhuZ_xFasPBNstUnzv6miziW9Oo7A8z_C0VdzPXsS8jIyc0DHLWqMDINH51xGMRIXyXeMMpLBA39trHCZWDymM3hH9tVVKRNtv1iVnLex4hYko4JrucW2xdu7CJTIwhm4bB8PxzzkWNy46qOfO6ijRFTQGHXBWOyQPVQK-KM_6nB1pQf_LdrKWI4gwmXrHkCXCl9EJerjyyUpNlIQTrdGMfDNlfqcIlcSuLa7kt-7gOgHcUEeThWcq9Fbz1d8ofksQPVREis68qVs-nrU9NvZEtNCGNQLfqhBOMwBPpy9iC9WtEjXzATizCzfJ-Cc5cpeFvtIJJcYoZPHInJ4dk8y8KJfYHkAlFo0G5towLrsau1Klk7pTXzBo_48KBJDbisx12_O0jyHF1cD7Yv6SZKGqydniV3ucL-vr4IupSdHp1PXmWqfdjmhse8hoq5XhIncd4oyxgZ0SCZrUdxmgEPP0uLa-YqFba36xYlF9P9uHD_W30ORpqPYlVgTS7jAOvKYUSx39A=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_085b3d9745fc48a8006ac8f1c3f55487d289adb5d3bec5ad82:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_085b3d9745fc48a8006ac8f1c3f55487d289adb5d3bec5ad82",
+     "reasoningEncryptedContent": "gAAAAABqyPHEBi9i62hBhEO9L22Gr7zOldug2IzVdpOX1e53CvQFVPPr4Xe-CKJD9NvWi58yjWqiVz4KFxHM7AX7t0z8S18F45uBWTv5AmwSWbEhul6WRmusWzh30lAxTFwvZ0jaxZVUhurD_O29bLh243c6YnQ5s1uKHVOa6jERfs7XXONDfg4o2uyPGEr5RtqXpw9khz04lILASnGvJhZMLT5pnIuPoTsqCBu_WRVvXBiq4-MjhkacG_hCXgMlBIaDZWGC-i_pT-ZL4880nBUiZGmZKjn5pfgcVdaZBUi7-ITKmDqDLL-O61xK7M103czvFk_uPm7Njk5uqQ1-IUE5s-N-QoKFLgYYLXq-zm21_jFVLT27gFq3eGx053QnlztxfSmQBI37wAHIB3grxWXHCQ0SihJSJv1n6D_8_nN7XRjqUtJbnyNdEa-wBLcVNWrNWwI0adQBVwStkHzXzbOaDbaCljqMl6Q3YqYKJJrmlV2hMtEuxnhlAYVpRkTOFNlHy-K3gxzElsv63GX8bpbh9E1aHQpfjxR8p9Kn22-30LT4PMvQSPPRImbRH4T3p9nVpx-wa46wGOG-Dq-WMJtggnf1PWGe6CvBxyZnZsFJydY_GkGN3X3RYeRf08eJUmtpYlMvoZqgLiR7SCtTBjBb8xsJevJX3RbkeJvNePO6A6dC5L6GxDuxPXRlnJkSf4r8sYjoOcUgQDKyc_TtgiaWZX_1oa2zwS0hWkj_xp6j4pSWBDEoKDtcI404pr4Hy1t6c2MGfMhu-ldFiMsg5N7kNBbKSY9jxwnJlmWBFCC38VQ8gPPaTBvmpOditpn2dXJIgA1ZzTA11AjllGcC3KXaVSSmFPKwjSN874JQqJWh-v2PJ3QICE2eiYEOstdmbNwi1u2JfITqvMCwxzfw9LbYF2FrUMnOnLhbvoSoyR3wRp5-fPXlpNffNgbJFYCfzt8WzYz9QTvCJfqs7pwd5ccZM7oNB8l0oktXO7sfhrqz_zfxs_c1jJPBrCmljPKH6rDc1xYibftYR9TxxG1jwxCdCQAwMZVeqPURcnJuBOIu0EbKqZDmYAQL8vX0kDujSfkab2073z3OP-uE0hXQOeJLOLhbnH2axkUWw7o3SotV3NhUWPTuW-RlO4oGwLnI-DmmdkFcPav1_NEtdOfd0phk_XsR6uaUzAwER_JeEYqQ6FmXsK7jUHr_6WUXj-Ee447abUoOZ1LPq04DMBhdvfdCT_WKPXPO_IZoKydn4OkEEPCTsIayYvoEZ4PtLdVP0UijrgmX2oVR5l9Awy8FtzMQax6-jfZvJsJieBT5iAhV-w14675ya12sPQ99lBEAojMQduCHaDW2nXyuOg7y2stuIViD1VZEUGVHlWJkMNxyn9WrKKvaH1MAcUbMYLKo1YwJLyc89zfJF_1u5xJcJorQ1xt1DzDVDyaFJGJjjzbBJ6tCzzH92EkT5v5WTerCMrf5QJ7sB_Zux2yXKbnVvXTGMIrulsYR2rRa1LnUvy8eqOGTyqkzcb5CAr89CoucRI6HmLFosFa2Zx83yzpvId7HLKDCRsD9i6pkSfIWtPWUp8CLbdKFGUEYVZNhJul_9x-0CCM0ZN1gdNdy1qXqz64qmH-XiU03BQ=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_085b3d9745fc48a8006ac8f1c4ec5c87d2bdaf63b239e878d4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_085b3d9745fc48a8006ac8f1c4ec5c87d2bdaf63b239e878d4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_085b3d9745fc48a8006ac8f1c4ec5c87d2bdaf63b239e878d4",
+   "delta": "**This is a practice bid for City of Fairview municipal utility collections.** It is in triage, with no pursue decision recorded. The proposal is due **October 18 at 11:00 a.m. Eastern** through the supplier portal. [[/rfps/⟨id:1⟩]][[/rfps/⟨id:1⟩/requirements]]\n\n- **Decision:** The triage recommendation is to pursue *conditionally*, if TSI’s state collection agency licence is current. The licence gate and portal-submission gate remain unresolved; the suggested decision deadline is October 6 at 11:00 a.m. Eastern. No decision or work authorization is recorded. [[/rfps/⟨id:1⟩/decision]][[/rfps/⟨id:1⟩/requirements]]\n- **Work:** There are five buyer questions. Two answers are drafted and awaiting review; three have no draft, none is approved, and all five lack an owner. The [Plan & assign](/rfps/⟨id:1⟩/plan) page has no assigned team or milestones. [[/rfps/⟨id:1⟩/drafting]][[/rfps/⟨id:1⟩/plan]]\n- **Watch-outs:** The first draft leads with *medical* collections experience rather than a municipal-utility approach and cites imported, unreviewed library material. The remaining questions ask for a licence number, resident contact hours and languages, and three recent public-sector references. [[/rfps/⟨id:1⟩/drafting]][[/rfps/⟨id:1⟩/requirements]]\n\nThe immediate human decision is whether to pursue after verifying the licence; then the team can assign owners and address the drafts. [[/rfps/⟨id:1⟩/decision]][[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_085b3d9745fc48a8006ac8f1c4ec5c87d2bdaf63b239e878d4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_085b3d9745fc48a8006ac8f1c4ec5c87d2bdaf63b239e878d4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7442,
+     "noCache": 3,
+     "cacheRead": 2992,
+     "cacheWrite": 4447
+    },
+    "outputTokens": {
+     "total": 655,
+     "text": 578,
+     "reasoning": 77
+    },
+    "raw": {
+     "input_tokens": 7442,
+     "input_tokens_details": {
+      "cache_write_tokens": 4447,
+      "cached_tokens": 2992
+     },
+     "output_tokens": 655,
+     "output_tokens_details": {
+      "reasoning_tokens": 77
+     },
+     "total_tokens": 8097
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_085b3d9745fc48a8006ac8f1c36da887d29d5226ea4ce13fa2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

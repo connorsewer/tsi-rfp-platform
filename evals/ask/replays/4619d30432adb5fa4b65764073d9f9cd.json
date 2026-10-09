@@ -1,0 +1,92 @@
+{
+ "key": "4619d30432adb5fa4b65764073d9f9cd",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_00bf8a991f318d1f006ac8efc516b487d2ad0452d6809dde8c:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_00bf8a991f318d1f006ac8efc516b487d2ad0452d6809dde8c",
+     "reasoningEncryptedContent": "gAAAAABqyO_F6eKWUDHosLHu0uECc6U9h3w-4Ykyc72aj9JJYJieG8RN2Xle4tGYICwY60CNrq9celWNCr4-wRMiA6C7klizhR6_DZhGIBgNv-m5oqF-YRjw-ahl9-ZlR0ZgXz2tak9J-UY9kNb64oiNYvQgMNp2dUYnbYZ9ZYzUcTxKOrzSkrYK-Pzv_DAep1GntXN1w_JW_9EJzvImgNi5SL3KU74wxaB4jSUPwSEDTQm9pXHw8dEkc4OxJEPA00U6tkFuN1fR1gLCaaQzOlfeNh1qlghS0DDi1AAM8s28RfOIIK2RMJJDn-BrvWXLM7deyd2T5aDIgRmomwZHTHJU1x6dsSqRZfu_kslvRv7B-XaV8HcmzBKSzwZdg5U_RWO9XG_IUXFvPEMzA3G16mZ6FF_gHc0gIEYFHa9c3fPKcrEH2BjQfeigrG6YW1n0NyXNrcO9NnKr_CrCrm0iKGZmsLJNzUPuedtlbkEm1NXFGvKRdYwqPctwukhO4zQmowQjHOimwxc6fVtCkutTehD7TNHO5NsIgnqOM--lSA-3nW_hXPEaoawX7xyYCK8KsD9GmQHpWKUKG6zBx3o9JIOeKCybYXX45xdFq1LQZ9PMlJcQ87zPiLG1KmsxXk_AKzs4HvLXaK8UG6ltRi277pw6F31w-y_8pbBQWeLEVqsOiQq8rAKqY6dGdpb8GXYJsUt5G8x9Qw3zQbYzy-cuGZQpEDT69PQHm5oKQ8RmiBCLQxssHvaKN-FhtcqjbduhbPt3-GAMIZKZ8QOdLSSsXiGkoAPSIG3-KBSelMYWl2YxvDhZDAMvK0n6D4XkdX_2y_kVyjLCYEXCnvsroOOkRP6lezT7xinuSvxhT40qxjdKujWPsZJSKgis0XdoP7-ssAoRtpuiinU1kCQVkA5NhP05m6_o2uuXJRwFtfakK1sC15FMEdMZsQiPUCt7HeiIRdNLg64iFDxnplQyPneEV59sXRK5QnHr5wJMSccmNn_-sgu_zu_MGlMf9BT98mFgdO-zgSFvtOCByjOV9IVr5Fjpu3Vc_8Oy0XUhvBH211H8t2sLfOZMBDzccHluu7QQL7XWO9fgiP5BvvxcwvylTKYLA9YLH1_PiYg6zh_sqoVUFp_fFVtqGHag4cpFjpU9cBylZgWkeVbgnrY5n_FYdp5rUqA5n57sug=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_00bf8a991f318d1f006ac8efc516b487d2ad0452d6809dde8c:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_00bf8a991f318d1f006ac8efc516b487d2ad0452d6809dde8c",
+     "reasoningEncryptedContent": "gAAAAABqyO_GVXYvxeJtvbthPp0IRx1hohLiJmDFKD-n0gtfgsvVVdYebyTzhTIqcc6wqCzPKpUP3BfPfEcWy07g53R7XZRhfcFSt8nVHuzum-QOIxOWYkhgcDvYLq1pDUzEDB-ThVXBXMDZ19Bs7npyaYSZQJXiFKzazeY7z68e1Lh6SMfEw48PZjc4u2GLJhqiI5NaDXLeBEHCQqJpNp9HZzxPL6a91lJElAKzF42U7IL8CAT9VT-RKzyGkYCS3JpfsWu3iGKvgtHhhQ7Sz7SGB_xJOUck-q81ho2Mf41Ih3KcQLFcQOg4pFYR9-bWubvrU9XWLVX0bgZZIJiXHvJvQGNVjr-4xDuOFxVu9YsFr-5JL-a2CBKMOND3rnJQVe5zq36NOo04q5C4RfQH8QWlbTc62quKtHUyWUw70tIr87heR3Ji85_BiH4IrSMOWfcuSEga4tAMv1phzTK9KNg4At3jxumcF2L5YAxMJrQuYVUXgbqSUW6YIW6OKhg5mu7gS4UPJ8QZOppdL_XQqv5Jc31K03WeHex9yKwXNJknxlEbEBrzM1ZzZtbO65PZry0r78ZYIQgPzxSCOLciuN7bzM8HGO3Kp_EcBcURNFNrN2uvTyaZ27jFKY8YctFYgj9j204pepsroR88xjla1RSOoKu65OXCr0yJ8UeazenMgqGY5DaUhdvEi1RCuFMVVTwizngrhDCnP-qGhJYDmnQA5J4CzCSCnDZJYlX6D61rQ2LRUPWlalAEi80fmdCIUD4AUhEyTTY0Gb1Yuu_u4BdT8ji9VeBDFiqSMO08BO33ytRdjaNT3JFVvB60fIjO3Y_-l-KxQ2q6HnyYOJfxsqauGpL78-Z8dbQz6Fg9skKTL8g87ZACBp3JAGE8vZK6DdIWePZFYjaSJR1aU-gJgiS-L34r_oL2kzwjTu8ujZcph4K0MkuyCZegPb1pu5XxrdgJod9h00PyrhLfcEINs4X-RBDWNMxkG9WndJgYUrrHUw74skDIFyaWB1wbZIe78KzO5cgGk1fK1MkkvdLEYLQTUYpyTAUl0UQARphksM42YmVsRCwXW9v6U_EHcJR6xcFGvO4UoLUdUmIPhHv0iJty4PjT0z9Gpj4LMPPhQM8LVcM839drl54YaqteOBJNvNu09Xr0sZVNvRuaoQUPNJ_1L3lrJUkLgXU5n1k75skl0VIvhH71CpFlrBGdZRlwxDf4YkFBZksMnzr_wYo0Wr7-EgiiyBDN-Qy4MO4mL_w-b_x1YSpSFRAErx8RXyZYooHdRL_aIS6YbJAYWuzNPE3esiR8tlCwb8ZtDWIKgnkD1bBOeqotO6C1Vc_W-0-dR5YNsanwPLVsfUrrBtLfOFlDEc2rZpFVJSW4L2KXMTZCBxizdDyhiH6T1v_ZgBoPS39oA_q3c9urSxt_bk9DnQEb8H_oB4Br-OdKkM3HibptI8yfUsyvwajlAHBXrEz4nfG9lmPA-tUnLgphmkg4y3eoSoSrPLo_E58IHhy3kMz3ThYcF6MkqgTsINhGKIR-zpteTu3CNq1aFaiTHlcuA5PQ6ZMzv90Mt5v20c6XCyksuxjAmaYl42EOsCl1ADpnBVw_lwR0ZDo5Kj6jiTzRWVJsD-03roHD8OWpXRbbBYHrTS9O75UWNWnu-1qk9ES2QjRDEE2uyms1vUzBV3IGVPVvgAqPbmmDXNNxLw7YjPbRI4Ie7zAZ_lF0b_sOZQuoTI7z23wWkM2x"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00bf8a991f318d1f006ac8efc6dde487d2ab24f4217a3ae938",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00bf8a991f318d1f006ac8efc6dde487d2ab24f4217a3ae938",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00bf8a991f318d1f006ac8efc6dde487d2ab24f4217a3ae938",
+   "delta": "There’s only one expert question on this RFP, so I can’t show it as a table. **Requirement 48** asks what availability TSI can commit to and how it would be measured. It’s assigned to Xena Patel, due October 7, and marked answered. [[/rfps/⟨id:1⟩/review]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00bf8a991f318d1f006ac8efc6dde487d2ab24f4217a3ae938",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00bf8a991f318d1f006ac8efc6dde487d2ab24f4217a3ae938",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 3740,
+     "noCache": 3,
+     "cacheRead": 3187,
+     "cacheWrite": 550
+    },
+    "outputTokens": {
+     "total": 187,
+     "text": 98,
+     "reasoning": 89
+    },
+    "raw": {
+     "input_tokens": 3740,
+     "input_tokens_details": {
+      "cache_write_tokens": 550,
+      "cached_tokens": 3187
+     },
+     "output_tokens": 187,
+     "output_tokens_details": {
+      "reasoning_tokens": 89
+     },
+     "total_tokens": 3927
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00bf8a991f318d1f006ac8efc2a97887d2afd7cab499fc5c1a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
