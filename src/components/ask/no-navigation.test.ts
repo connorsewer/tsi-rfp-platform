@@ -6,8 +6,9 @@ import { describe, expect, it } from "vitest";
 /**
  * Audit B4 (oversight's condition): Ask never moves the page without a press. In the panel's own
  * files, `router.push` and `router.replace` are called only inside a press handler: a function
- * passed to a JSX `onClick` or `onPress`, or a local function referenced only there. Never in an
- * effect, a render, or a callback the stream calls. The app shell's `replaceState` (#436) is the
+ * passed to a JSX `onClick` or `onPress`, or a local function referenced only there, or the function
+ * a hook returns (`useOpenSource`) when every caller of it, in every panel file, calls it from a press.
+ * Never in an effect, a render, or a callback the stream calls. The app shell's `replaceState` (#436) is the
  * shell's, not the panel's, and isn't read here.
  */
 
@@ -37,6 +38,33 @@ function nameOf(fn: ts.Node): string | null {
   return null;
 }
 
+/** The hook a function is the returned value of: `function useX() { …; return (…) => {…}; }`. */
+function hookOf(fn: ts.Node): string | null {
+  if (!ts.isReturnStatement(fn.parent)) return null;
+  for (let at: ts.Node | undefined = fn.parent.parent; at; at = at.parent) if (ts.isFunctionDeclaration(at)) return at.name && /^use[A-Z]/.test(at.name.text) ? at.name.text : null;
+  return null;
+}
+
+/** Every use of what a hook returns, across the panel's files: each name bound to `useX()`, wherever it's read. */
+function hookUses(hook: string): ts.Identifier[] {
+  const out: ts.Identifier[] = [];
+  for (const file of readdirSync(DIR).filter((f) => /\.tsx?$/.test(f) && !f.endsWith(".test.ts"))) {
+    const source = ts.createSourceFile(file, readFileSync(join(DIR, file), "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+    const bound = new Set<string>();
+    const find = (n: ts.Node) => {
+      if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.initializer && ts.isCallExpression(n.initializer) && n.initializer.expression.getText() === hook) bound.add(n.name.text);
+      ts.forEachChild(n, find);
+    };
+    find(source);
+    const walk = (n: ts.Node) => {
+      if (ts.isIdentifier(n) && bound.has(n.text) && !(ts.isVariableDeclaration(n.parent) && n.parent.name === n)) out.push(n);
+      ts.forEachChild(n, walk);
+    };
+    walk(source);
+  }
+  return out;
+}
+
 function routerCalls(file: string): Call[] {
   const text = readFileSync(join(DIR, file), "utf8");
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
@@ -56,7 +84,8 @@ function routerCalls(file: string): Call[] {
       while (fn && !ts.isArrowFunction(fn) && !ts.isFunctionExpression(fn) && !ts.isFunctionDeclaration(fn)) fn = fn.parent;
       const inline = fn ? attributeOf(fn) : null;
       const name = fn ? nameOf(fn) : null;
-      const refs = name ? references(name) : [];
+      const hook = fn ? hookOf(fn) : null;
+      const refs = hook ? hookUses(hook) : name ? references(name) : [];
       const pressed = !!fn && (inline ? PRESS.test(inline) : refs.length > 0 && refs.every((r) => PRESS.test(attributeOf(r) ?? "")));
       calls.push({ file, line: source.getLineAndCharacterOfPosition(node.getStart()).line + 1, call: node.getText().slice(0, 60), pressed });
     }

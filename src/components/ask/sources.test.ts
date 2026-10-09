@@ -25,8 +25,8 @@ describe("the sources footer (R7 §2, oversight Q3)", () => {
   });
 
   it("presses a source the one way its pill does", () => {
-    expect(footer).toMatch(/const press = useOpenSource\(\);/);
-    expect(answer).toMatch(/const go = open\(source\);/);
+    expect(footer).toMatch(/onClick=\{\(\) => openSource\(source\)\}/);
+    expect(answer).toMatch(/onPress=\{opensSomewhere\(source\) \? \(\) => open\(source\) : undefined\}/);
     expect(footer).not.toMatch(/router\.push|target="_blank"|setEv/);
   });
 });

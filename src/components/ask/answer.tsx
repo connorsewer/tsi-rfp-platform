@@ -39,29 +39,29 @@ export interface Cites {
   numbers: ReadonlyMap<string, number>;
 }
 
+/** A source a press can open: words to show in Evidence, a row to light, or a page to go to. */
+export const opensSomewhere = (source: Exclude<Source, { kind: "missing" }>) => !!(source.ev || source.href || source.row);
+
 /**
  * What pressing a source does, the one way for every place that names one (a pill, R7's sources
  * footer): Evidence for words to show, the row lit when it is on this page, else its page and the
- * row lit there. Null when the source has nowhere to go.
+ * row lit there. Called only from a press (the no-navigation guard holds every caller to it).
  */
-export function useOpenSource(): (source: Exclude<Source, { kind: "missing" }>) => (() => void) | null {
+export function useOpenSource(): (source: Exclude<Source, { kind: "missing" }>) => void {
   const [ask] = useQueryState("ask");
   const [, setEv] = useQueryState("ev");
   const showEvidence = useShowEvidence();
   const router = useRouter();
   return (source) => {
-    if (!source.ev && !source.href && !source.row) return null;
-    return () => {
-      if (source.ev) {
-        if (showEvidence) showEvidence(source.ev);
-        else void setEv(source.ev);
-        if (source.row && rowOf(source.row)) land(source.row);
-      } else if (source.row && rowOf(source.row)) land(source.row);
-      else if (source.href) {
-        if (source.row) landAfter(source.href, source.row);
-        router.push(keepAsk(source.href, ask));
-      }
-    };
+    if (source.ev) {
+      if (showEvidence) showEvidence(source.ev);
+      else void setEv(source.ev);
+      if (source.row && rowOf(source.row)) land(source.row);
+    } else if (source.row && rowOf(source.row)) land(source.row);
+    else if (source.href) {
+      if (source.row) landAfter(source.href, source.row);
+      router.push(keepAsk(source.href, ask));
+    }
   };
 }
 
@@ -85,14 +85,13 @@ function Cite({ id, cites }: { id: string; cites: Cites }) {
       </CitePill>
     );
   const opens = source.ev ? "Opens in the evidence panel" : source.href ? `Opens on ${source.on ?? source.label}` : null;
-  const go = open(source);
   return (
     <CitePill
       label={[`${name}. ${source.label}`, source.detail, opens].filter(Boolean).join(". ")}
       tip={{ title: source.label, detail: source.detail, quote: source.quote }}
       align="start"
       pressed={!!source.ev && ev === source.ev}
-      onPress={go ?? undefined}
+      onPress={opensSomewhere(source) ? () => open(source) : undefined}
     >
       {n}
     </CitePill>

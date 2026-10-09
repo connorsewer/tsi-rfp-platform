@@ -27,7 +27,7 @@ import { BookOpen, ChevronRight, FileText, Layers, ListChecks, Paperclip, PenLin
 import { useId, useState } from "react";
 import type { Source } from "@/lib/ask/sources";
 import { cn } from "@/lib/utils";
-import { useOpenSource } from "./answer";
+import { opensSomewhere, useOpenSource } from "./answer";
 
 type Shown = Exclude<Source, { kind: "missing" }>;
 
@@ -63,7 +63,7 @@ export function citedSources(numbers: ReadonlyMap<string, number>, cited: Readon
 export function Sources({ list }: { list: Array<{ n: number; source: Shown }> }) {
   const [open, setOpen] = useState(false);
   const id = useId();
-  const press = useOpenSource();
+  const openSource = useOpenSource();
   if (!list.length) return null;
   return (
     <div className="flex flex-col gap-1">
@@ -81,7 +81,6 @@ export function Sources({ list }: { list: Array<{ n: number; source: Shown }> })
         <ul id={id} className="flex flex-col">
           {list.map(({ n, source }) => {
             const Icon = KIND_ICON[source.kind];
-            const go = press(source);
             const row = (
               <>
                 <span className="w-4 shrink-0 text-right tabular-nums text-tertiary">{n}</span>
@@ -92,8 +91,8 @@ export function Sources({ list }: { list: Array<{ n: number; source: Shown }> })
             );
             return (
               <li key={n} className="animate-in fade-in-0 duration-(--dur-1) ease-out-ui">
-                {go ? (
-                  <button type="button" onClick={go} className="flex w-full items-center gap-2 rounded-xs px-1 py-0.5 text-left text-meta hover:bg-surface-hover focus-visible:focus-ring">
+                {opensSomewhere(source) ? (
+                  <button type="button" onClick={() => openSource(source)} className="flex w-full items-center gap-2 rounded-xs px-1 py-0.5 text-left text-meta hover:bg-surface-hover focus-visible:focus-ring">
                     {row}
                   </button>
                 ) : (
