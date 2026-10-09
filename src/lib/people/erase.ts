@@ -2,7 +2,7 @@ import { and, eq, gt, inArray, isNull, ne, notInArray, or, sql } from "drizzle-o
 import type { Db } from "@/lib/domain/db";
 import path from "node:path";
 import type { Tx } from "@/lib/domain/tx";
-import { erase as eraseEntries, removeFiles } from "@/lib/library/delete";
+import { erase as eraseEntries, refDigest, removeFiles } from "@/lib/library/delete";
 import { libraryDocuments } from "@/lib/library/artifact-match";
 import { sameName } from "@/lib/library/key-personnel";
 import { accounts, agent_keys, ask_turns, content_items, domain_owners, fact_stewardship, people, requirements, review_requests, rfp_opportunities, sessions, sme_questions, tasks, workflow_events } from "@/lib/domain/schema";
@@ -285,6 +285,16 @@ export function erasePerson(
   const papers = libraryDocuments(db)
     .filter((d) => (d.doc_type === "resume" || d.doc_type === "bio") && d.person && sameName(d.person, p.name))
     .map((d) => d.content_item_id);
+  // A re-import of the same export would bring them back: the erasure keeps a digest of each export row (reapplyLibraryDeletes).
+  const library_deletes = papers.length
+    ? db
+        .select({ origin: content_items.origin, ref: content_items.origin_ref })
+        .from(content_items)
+        .where(inArray(content_items.content_item_id, papers))
+        .all()
+        .filter((r): r is { origin: string; ref: string } => !!r.ref)
+        .map((r) => ({ origin: r.origin, ref_sha256: refDigest(r.ref) }))
+    : [];
 
   let files: Array<{ stored: string }> = [];
   const placeholder = db.transaction((tx) => {
@@ -350,6 +360,7 @@ export function erasePerson(
         // G-10a: the hash chain check accepts a changed row only when an erasure lists it.
         touched: [...touched].sort((a, b) => a - b).map((sequence) => ({ sequence })),
         resumes_and_bios_removed: papers.length,
+        library_deletes,
         replaced: { events: touched.size, text, ask_conversations_removed: forgotten, ask_titles: ask.titles, ask_parts: ask.parts, ask_turns: ask.turns, ask_calls: ask.calls, ask_ended: ask.ended },
       },
     });

@@ -12,6 +12,7 @@ import type { Principal } from "@/lib/actions/principal";
 import { actorName } from "@/lib/shell/people";
 import { ACTOR_COLUMNS, NOT_ACTOR_COLUMNS, erasePerson, eraseBlockers } from "./erase";
 import { swapJson, swapText } from "./words";
+import { reapplyLibraryDeletes } from "@/lib/library/delete";
 
 const NOW = new Date("2026-10-09T15:00:00Z");
 const PASSWORD = "correct horse battery staple";
@@ -92,7 +93,7 @@ describe("erasePerson", () => {
     db.insert(S.ai_runs).values({ correlation_id: asked.turn_id, task_id: "draft", task_version: "1", kind: "generate", provider: "openai", model_id: "m", prompt_hash: "h", schema_version: "1", status: "ok", output: { text: "Reviewed by Maya Chen." }, spend_owner: actor }).run();
     db.insert(S.proposed_changes).values({ rfp_id: null, source: "chat", batch_id: asked.turn_id, target_type: "content_item", target_id: "x", base_version: 1, base_text: "a", current_version: 1, proposed_text: "b", reason: "Maya Chen asked", created_by: actor }).run();
     // A resume about them on the People shelf, and an intake whose AI routing names them.
-    const resume = db.insert(S.content_items).values({ title: "Maya Chen resume", content_type: "attachment", content_text_or_reference: "Maya Chen, proposal writer.", content_hash: "r1", origin: "document_library", trust_status: "approved_trusted", metadata: { doc_type: "resume", person: "Maya Chen" } }).returning().get();
+    const resume = db.insert(S.content_items).values({ title: "Maya Chen resume", content_type: "attachment", content_text_or_reference: "Maya Chen, proposal writer.", content_hash: "r1", origin: "document_library", origin_ref: "people/maya-chen-resume.pdf", trust_status: "approved_trusted", metadata: { doc_type: "resume", person: "Maya Chen" } }).returning().get();
     db.insert(S.content_item_versions).values({ content_item_id: resume.content_item_id, version: 1, title: resume.title, body: "Maya Chen, proposal writer.", content_hash: "r1", actor_id: actor, via: "import" } as typeof S.content_item_versions.$inferInsert).run();
     const other = db.insert(S.content_items).values({ title: "Neil Brooks resume", content_type: "attachment", content_text_or_reference: "Neil Brooks.", content_hash: "r2", origin: "document_library", metadata: { doc_type: "resume", person: "Neil Brooks" } }).returning().get();
     db.insert(S.intake_events).values({ source_channel: "shared_mailbox", subject_line: "RFP for Maya Chen", recommendation_rationale: "Maya Chen owns pricing." }).run();
@@ -152,6 +153,10 @@ describe("erasePerson", () => {
     expect(db.all(sql`select * from ask_turns where turn_id = ${untouched.turn_id}`).concat(db.all(sql`select * from ask_parts where turn_id = ${untouched.turn_id}`))).toEqual(othersBefore);
     expect(db.all(sql`pragma foreign_key_check`)).toEqual([]);
     expect(db.select().from(S.content_items).all().map((c) => c.content_item_id)).toEqual([other.content_item_id]);
+    // A re-import of the same export row comes back out, matched by the digest the erasure kept.
+    const back = db.insert(S.content_items).values({ title: "Resume", content_type: "attachment", content_text_or_reference: "x", content_hash: "r3", origin: "document_library", origin_ref: "people/maya-chen-resume.pdf" }).returning().get();
+    expect(reapplyLibraryDeletes(db)).toBe(1);
+    expect(db.select().from(S.content_items).where(eq(S.content_items.content_item_id, back.content_item_id)).get()).toBeUndefined();
     expect(db.select().from(S.intake_events).get()).toMatchObject({ subject_line: `RFP for ${placeholder}`, recommendation_rationale: `${placeholder} owns pricing.` });
 
     // No trace: no table and no column anywhere holds their name, email, phone, old id or old turn ids.
