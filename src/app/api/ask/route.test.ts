@@ -108,6 +108,41 @@ describe("/api/ask", () => {
     expect(read.sources).toEqual({ [rfp_id]: { kind: "rfp", label: "Lakeside", detail: "Lakeside Utility", href: `/rfps/${rfp_id}` } });
   });
 
+  it("reads one turn back by its id, as the panel does after a reload, and only the person's own", async () => {
+    script.push(say("Nothing is due today."), say("Two answers wait for you."));
+    const first = await post({ message: "What's due?", context: { path: "/today" } });
+    await first.text();
+    const conversation = first.headers.get("x-ask-conversation")!;
+    const second = await post({ conversation_id: conversation, message: "And waiting?", context: { path: "/today" } });
+    await second.text();
+    const turn = second.headers.get("x-ask-turn")!;
+
+    const read = await (await GET(new NextRequest(`${url}?turn=${encodeURIComponent(turn)}`))).json();
+    expect(read).toMatchObject({ ok: true, turn: { turn_id: turn, conversation_id: conversation, status: "done", spent_usd: expect.any(Number) }, sources: {} });
+    expect(read.turn.parts.map((p: { part: { type: string; text?: string } }) => p.part.text).filter(Boolean)).toEqual(["And waiting?", "Two answers wait for you."]);
+    const missing = await GET(new NextRequest(`${url}?turn=ask.someone.else.123`));
+    expect(missing.status).toBe(404);
+    expect(await missing.json()).toMatchObject({ ok: false, code: "not_allowed" });
+  });
+
+  it("loads a conversation's latest turns, and the ones before by the first one's id (H7)", async () => {
+    script.push(say("One."), say("Two."), say("Three."));
+    const first = await post({ message: "First", context: { path: "/today" } });
+    await first.text();
+    const conversation = first.headers.get("x-ask-conversation")!;
+    for (const message of ["Second", "Third"]) await (await post({ conversation_id: conversation, message, context: { path: "/today" } })).text();
+    const asked = (r: { turns: Array<{ parts: Array<{ part: { text?: string } }> }> }) => r.turns.map((t) => t.parts[0].part.text);
+
+    const latest = await (await GET(new NextRequest(`${url}?conversation=${conversation}&limit=2`))).json();
+    expect(asked(latest)).toEqual(["Second", "Third"]);
+    expect(latest.earlier).toBe(true);
+    const before = await (await GET(new NextRequest(`${url}?conversation=${conversation}&limit=2&before=${encodeURIComponent(latest.turns[0].turn_id)}`))).json();
+    expect(asked(before)).toEqual(["First"]);
+    expect(before.earlier).toBe(false);
+    expect(asked(await (await GET(new NextRequest(`${url}?conversation=${conversation}`))).json())).toEqual(["First", "Second", "Third"]);
+    expect((await GET(new NextRequest(`${url}?conversation=${conversation}&limit=0`))).status).toBe(400);
+  });
+
   it("stops only the person's own turn", async () => {
     const res = await DELETE(new NextRequest(`${url}?turn=ask.someone.else.123`, { method: "DELETE" }));
     expect(await res.json()).toEqual({ ok: true, stopped: false });

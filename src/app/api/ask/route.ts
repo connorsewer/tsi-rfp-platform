@@ -7,7 +7,7 @@ import { askOn } from "@/lib/ask/flag";
 import { withKeepalive } from "@/lib/ask/keepalive";
 import { citedIds, sourcesFor } from "@/lib/ask/sources";
 import { spendOf, turnSpend } from "@/lib/ask/spend";
-import { conversationsFor, loadConversation, openConversation, scrub } from "@/lib/ask/store";
+import { conversationsFor, loadConversation, loadTurn, openConversation, scrub } from "@/lib/ask/store";
 import { startAskTurn, stopTurn } from "@/lib/ask/turn";
 import { getDb } from "@/lib/domain/db";
 import { currentMe } from "@/lib/shell/me";
@@ -22,9 +22,11 @@ export const dynamic = "force-dynamic";
  * - POST starts a turn. The panel sends only the new message and where the person is; the server
  *   loads the history. The answer streams back, with a comment every 30 seconds so Railway's proxy
  *   keeps an idle stream open. The response names the conversation and the turn.
- * - GET reads the person's conversations and their AI spend this week, or one conversation with its
- *   turns, parts, what each turn spent and what its citations stand for now: how the panel comes
- *   back to a turn after a reload, by its id, from what was saved at each step.
+ * - GET reads the person's conversations and their AI spend this week; or one conversation with its
+ *   turns, parts, what each turn spent and what its citations stand for now, all of them or (H7)
+ *   the last `limit` before the turn `before`; or one turn by its id (`turn`), which is how the
+ *   panel comes back to a running turn after a reload or a dropped stream, from what was saved at
+ *   each step.
  * - DELETE stops a running turn (Esc).
  *
  * Everything is off unless Ask is on (`askOn`).
@@ -44,6 +46,10 @@ const Ask = z.object({
   context: Context,
   replaces_turn_id: z.string().max(200).nullish(),
 });
+
+/** The most turns one read of a conversation returns when it asks for a window. */
+const MAX_TURNS = 100;
+const Limit = z.coerce.number().int().min(1).max(MAX_TURNS).optional();
 
 async function asker(): Promise<Principal | null> {
   const me = await currentMe();
@@ -83,10 +89,19 @@ export async function GET(request: NextRequest) {
   const principal = await asker();
   if (!principal) return signedOut();
   const db = getDb();
-  const id = request.nextUrl.searchParams.get("conversation");
+  const query = request.nextUrl.searchParams;
+  const id = query.get("conversation");
+  const turn_id = query.get("turn");
   const spend = await spendOf(db, principal.actor_id);
+  if (turn_id) {
+    const turn = loadTurn(db, principal, turn_id);
+    if (!turn) return NextResponse.json(refuse("not_allowed", "That turn can't be found."), { status: 404 });
+    return NextResponse.json({ ok: true, role: principal.role, spend, turn: { ...turn, spent_usd: turnSpend(db, [turn.turn_id]).get(turn.turn_id) ?? 0 }, sources: sourcesFor(db, citedIds([turn])) });
+  }
   if (!id) return NextResponse.json({ ok: true, role: principal.role, spend, conversations: conversationsFor(db, principal) });
-  const loaded = loadConversation(db, principal, id);
+  const limit = Limit.safeParse(query.get("limit") ?? undefined);
+  if (!limit.success) return NextResponse.json(refuse("invalid_input", `A limit is a number of turns from 1 to ${MAX_TURNS}.`), { status: 400 });
+  const loaded = loadConversation(db, principal, id, { before: query.get("before"), limit: limit.data });
   if (!loaded) return NextResponse.json(refuse("not_allowed", "That conversation can't be found."), { status: 404 });
   const spent = turnSpend(
     db,
@@ -98,6 +113,7 @@ export async function GET(request: NextRequest) {
     spend,
     conversation: loaded.conversation,
     turns: loaded.turns.map((t) => ({ ...t, spent_usd: spent.get(t.turn_id) ?? 0 })),
+    earlier: loaded.earlier,
     sources: sourcesFor(db, citedIds(loaded.turns)),
   });
 }

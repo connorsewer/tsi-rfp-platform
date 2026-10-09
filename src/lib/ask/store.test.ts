@@ -15,6 +15,7 @@ import {
   interruptStale,
   KEEP_DAYS,
   loadConversation,
+  loadTurn,
   openConversation,
   prune,
   saveStep,
@@ -50,6 +51,25 @@ function turn(db: Db, conversation_id: string, text = "What does section 4 ask f
 
 const partsOf = (db: Db, turn_id: string) => db.select().from(S.ask_parts).where(eq(S.ask_parts.turn_id, turn_id)).orderBy(S.ask_parts.ordinal).all();
 const turnRow = (db: Db, turn_id: string) => db.select().from(S.ask_turns).where(eq(S.ask_turns.turn_id, turn_id)).get()!;
+
+describe("one turn by its id (step 1 item 1)", () => {
+  it("is its owner's only, with what was saved, and reads as interrupted once its process is gone", () => {
+    // The panel's reload lands on another process than the one running the turn.
+    const file = `${process.env.TMPDIR ?? "/tmp"}/ask-turn-${process.pid}-${Date.now()}.sqlite`;
+    const running = openDb(file);
+    const { conversation_id } = setup(running);
+    const turn_id = turn(running, conversation_id, "Draft 4.2", { now: at(0) });
+    saveStep(running, turn_id, 1, say("Reading 4.2."), at(MIN));
+
+    const reload = openDb(file);
+    expect(loadTurn(reload, neil, turn_id)).toBeNull();
+    expect(loadTurn(reload, joanna, "ask.joanna.neal.nope")).toBeNull();
+    const live = loadTurn(reload, joanna, turn_id, { now: at(2 * MIN) })!;
+    expect(live).toMatchObject({ turn_id, status: "running", steps: 1 });
+    expect(live.parts.map((p) => p.part)).toEqual([...say("Draft 4.2"), ...say("Reading 4.2.")]);
+    expect(loadTurn(reload, joanna, turn_id, { now: at(MIN + TURN_STALE_MS + 1) })).toMatchObject({ status: "interrupted", note: INTERRUPTED, steps: 1 });
+  });
+});
 
 describe("a turn killed mid-step (H4)", () => {
   it("comes back as interrupted, with no half write", () => {
