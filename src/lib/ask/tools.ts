@@ -15,6 +15,7 @@ import { spendOf, turnSpend } from "./spend";
 import { outside } from "./untrusted";
 import { matchRoute, turnMemo, type View } from "./view";
 import { readView, VIEWS } from "./views";
+import { WORD_COPY_KINDS, wordCopy } from "./word-copy";
 
 /**
  * WO-ask step 1 item 4. Ask's reads; step 2's acts come from the action definitions (`./acts`). Each runs for the person the turn
@@ -208,6 +209,24 @@ export function askTools(ctx: ToolContext): ToolSet {
     },
   });
 
+  // S2d-2: a Word copy is a link the person downloads themselves, never a file Ask builds or sends.
+  const word_copy = tool({
+    description:
+      "Give the person a link to download a Word copy of an RFP, as its Export menu does: the whole draft as it stands, to edit and upload back (draft); the approved answers for the buyer (approved); or the branded proposal (proposal). It builds and sends nothing; the panel shows the link, and the person's own click downloads it. Say what the copy holds; don't write the link yourself.",
+    inputSchema: z.object({
+      rfp_id: z.string().min(1).describe("The RFP's id, from an earlier result."),
+      kind: z.enum(WORD_COPY_KINDS).describe("draft, approved or proposal."),
+    }),
+    execute: async ({ rfp_id, kind }) => {
+      // Only an RFP whose page this person can read: the page's own rules say what Ask may hand them.
+      const page = await readView(ctx.db, ctx.principal, `/rfps/${rfp_id}`, views, memo);
+      if (isActionRefusal(page)) return failed("There's no RFP with that id.", "Find the RFP with app_search and use its id.");
+      const made = wordCopy(ctx.db, rfp_id, kind);
+      if (!made.ok) return failed(made.error, "Tell the person why, and offer another copy if one fits.");
+      return { ok: true as const, word_copy: made.copy };
+    },
+  });
+
   const spend_mine = tool({
     description: "What the person has spent on AI this week (since Monday 00:00 TSI time) against their allowance, and what this turn has spent so far. AI spend counts everything they start, not only Ask.",
     inputSchema: z.object({}),
@@ -235,7 +254,7 @@ export function askTools(ctx: ToolContext): ToolSet {
     },
   });
 
-  const reads = { page_read, page_open, app_search, library_search, file_read, spend_mine, ask_clarify };
+  const reads = { page_read, page_open, app_search, library_search, file_read, word_copy, spend_mine, ask_clarify };
   if (!ctx.conversation_id || !mayAct(ctx.principal)) return reads;
   // An act in the same step as a read that returns outside text is marked too (oversight M1).
   const read = outsideReads();

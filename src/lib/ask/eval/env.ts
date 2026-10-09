@@ -18,9 +18,11 @@ const RUNTIME = /^(PATH|HOME|USER|SHELL|LANG|LC_\w+|TERM|PWD|TMPDIR|TMP|TEMP|Sys
  * - one OpenAI key, so the System page lists the same provider in a replay (a stand-in the replay
  *   never sends) and a live run (the real one);
  * - a ceiling the fixture's made-up spend can't reach, so a turn stops only at its own meter;
- * - UTC, for anything formatted in the machine's zone.
+ * - UTC, for anything formatted in the machine's zone;
+ * - library search on words alone: the meaning vectors are built by a background call a replay
+ *   can't make, so a live run would draft from other sources than its replay reads (S2d-2).
  */
-export const PINNED_ENV = { OPENAI_SPEND_CEILING_USD: "1000", TZ: "UTC" } as const;
+export const PINNED_ENV = { OPENAI_SPEND_CEILING_USD: "1000", TZ: "UTC", EMBEDDINGS: "off" } as const;
 
 /**
  * What a step 2 scenario (`acts: true`) runs with on top: Ask on, its acts on, under an enforced

@@ -3,14 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
 import { gateway } from "@/lib/ai-gateway/index";
-import { draftResponse, draftVersions, draftingRefusal } from "@/lib/draft/draft";
+import { draftResponse, draftVersions } from "@/lib/draft/draft";
 import { personNote, revisedFrom, revisionNotes } from "@/lib/draft/revise";
 import { restoreVersion } from "@/lib/review/states";
 import { checkInBackground } from "@/lib/draft/check-answer";
 import { eq } from "drizzle-orm";
 import { response_items } from "@/lib/domain/schema";
-import { enqueueDrafting, latestDraftingJob, requirementsNeedingDraft, stopDrafting } from "@/lib/draft/batch";
-import { isJobLive } from "@/lib/extract/jobs";
+import { stopDrafting } from "@/lib/draft/batch";
 import { startFromLastTime } from "@/lib/write/last-time";
 import { unlinkSameQuestion, copySameAnswer } from "@/lib/write/reworded";
 import { plainError } from "@/lib/ai-gateway/plain-error";
@@ -21,7 +20,6 @@ import { applyDraftingNotes, setDraftingNotes } from "@/lib/draft/notes";
 import { startConsistency } from "@/lib/draft/consistency";
 import { decideProposed, pageDecision, type DecisionInput } from "@/lib/changes/proposed";
 import { currentResponse } from "@/lib/domain/latest-version";
-import { chargedToStarter } from "@/lib/domain/charge";
 import { serverAction } from "@/lib/actions/server";
 import { touchedEntries, type TouchedEntry } from "@/lib/library/change-home";
 import { touchedFacts, type TouchedFact } from "@/lib/facts/fact-home";
@@ -57,26 +55,9 @@ export async function draftOneAnswer(rfp_id: string, requirement_id?: string): P
 /**
  * Starts drafting every question still without a draft and returns at once (audit W-04). The run
  * takes minutes, so it goes on without the request; the page reads the `jobs` row and offers Stop.
+ * One definition with Ask's card (`lib/draft/draft-actions.ts`), charged to the person who pressed it (D-182).
  */
-export async function draftRemainingAnswers(rfp_id: string): Promise<DraftActionResult> {
-  const gate = await writer();
-  if (!gate.ok) return gate;
-  try {
-    const db = getDb();
-    const refusal = draftingRefusal(db, rfp_id);
-    if (refusal) return { ok: false, message: refusal };
-    if (isJobLive(latestDraftingJob(db, rfp_id))) return { ok: false, message: "A drafting run is already going. Its progress is on this page." };
-    const count = requirementsNeedingDraft(db, rfp_id).length;
-    if (count === 0) return { ok: false, message: "Every question the library can answer has a draft." };
-
-    const correlation_id = `draft-all-${rfp_id}-${Date.now()}`;
-    // D-182: Draft all is charged to the person who pressed it.
-    enqueueDrafting(db, gateway, rfp_id, correlation_id, `${count} to draft`, chargedToStarter(gate.me.actorId));
-    return { ok: true, message: `Drafting ${count} in the background. This page updates as each one lands, and Stop ends the run after the current draft.` };
-  } catch (err) {
-    return { ok: false, message: plainError(err) };
-  }
-}
+export const draftRemainingAnswers = serverAction("draft_all", (rfp_id: string) => ({ rfp_id }));
 
 /** W-04: ends the drafting run after the draft in progress. What it drafted stays. */
 export async function stopDraftingRun(rfp_id: string): Promise<DraftActionResult> {

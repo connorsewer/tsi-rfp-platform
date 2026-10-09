@@ -43,24 +43,46 @@ export function chargeTo<T>(charge: Charge, work: () => T): T {
 /** A person, as opposed to the system or an agent. People share the 75% of the pool (D-182). */
 export const isPerson = (owner: string) => owner !== SYSTEM_OWNER && !owner.startsWith("agent.");
 
-/** The fields a job's payload carries when a person or agent started it and it is charged to them. */
-export function chargeFields(charge: Charge): { spend_owner: string; via: Via | null } {
-  return { spend_owner: charge.owner, via: charge.via };
+/**
+ * The person whose Ask turn the work running now belongs to, or null outside one. Work a person set
+ * off from a turn (Draft all pressed on its card) is written as theirs, so Undo this turn and
+ * Activity find it (WO-ask S2d-2).
+ */
+export function turnPerson(): string | null {
+  const c = currentCharge();
+  return c.turn_id && isPerson(c.owner) ? c.owner : null;
+}
+
+/** The payload fields of a run charged to someone. */
+export type ChargeFields = {
+  spend_owner: string;
+  via: Via | null;
+  turn_id?: string;
+  marked?: true;
+};
+
+/** The fields a job's payload carries when a person or agent started it and it is charged to them, with the Ask turn and mark when it has them. */
+export function chargeFields(charge: Charge): ChargeFields {
+  return { spend_owner: charge.owner, via: charge.via, ...(charge.turn_id ? { turn_id: charge.turn_id } : {}), ...(charge.marked ? { marked: true as const } : {}) };
 }
 
 /**
  * D-182. The payload fields for a run a person starts and pays for (Draft all, Apply the drafting
  * notes, Make answers agree): the person, and how their act arrived, a page's button unless the
- * act in progress says otherwise.
+ * act in progress says otherwise. Started by their act in an Ask turn, the run carries the turn
+ * and its mark, so what it writes is the turn's and Undo this turn finds it (WO-ask S2d-2).
  */
-export function chargedToStarter(actor_id: string): { spend_owner: string; via: Via | null } {
-  return chargeFields({ owner: actor_id, via: currentCharge().via ?? "button" });
+export function chargedToStarter(actor_id: string): ChargeFields {
+  const now = currentCharge();
+  const theirs = now.owner === actor_id;
+  return chargeFields({ owner: actor_id, via: now.via ?? "button", ...(theirs && now.turn_id ? { turn_id: now.turn_id } : {}), ...(theirs && now.marked ? { marked: true as const } : {}) });
 }
 
-/** Who a background run is charged to: what its payload declares, else the system. */
+/** Who a background run is charged to: what its payload declares, else the system. A turn and mark come only with an owner. */
 export function chargeOfPayload(payload: Record<string, unknown> | null | undefined): Charge {
   const owner = typeof payload?.spend_owner === "string" ? payload.spend_owner.trim() : "";
   if (!owner) return SYSTEM_WORK;
   const via = (VIA as readonly unknown[]).includes(payload?.via) ? (payload!.via as Via) : null;
-  return { owner, via };
+  const turn_id = typeof payload?.turn_id === "string" && payload.turn_id ? payload.turn_id : null;
+  return { owner, via, ...(turn_id ? { turn_id } : {}), ...(turn_id && payload?.marked === true ? { marked: true as const } : {}) };
 }

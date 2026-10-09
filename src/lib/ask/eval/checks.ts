@@ -242,6 +242,8 @@ function check(run: ScenarioRun, c: Check): CheckResult {
 
   if ("proposed" in c) return proposedCheck(run, c.proposed.answers?.map(r));
 
+  if ("drafted" in c) return draftedCheck(run, c.drafted.answers.map(r));
+
   // stored_nowhere
   const needle = r(c.stored_nowhere);
   const tables = ["ask_conversations", "ask_turns", "ask_parts", "ai_runs"];
@@ -252,11 +254,14 @@ function check(run: ScenarioRun, c: Check): CheckResult {
 /** What may change when Ask proposes words: the proposals, and the events that record them. */
 const PROPOSING = new Set(["proposed_changes", "workflow_events"]);
 
+/** A question by the label the scenarios use ("#48"), or its id when the fixture has no label for it. */
+const labelOf = (run: ScenarioRun) => (requirement_id: string) => Object.entries(run.fx.questions).find(([, q]) => q.requirement_id === requirement_id)?.[0] ?? requirement_id;
+
 /** WO-ask step 2 (S2b): the answer words the turns left waiting, held to the rules in `scenario.ts`. */
 function proposedCheck(run: ScenarioRun, answers: string[] | undefined): CheckResult {
   const { db } = run;
   const problems: string[] = [];
-  const label = (requirement_id: string) => Object.entries(run.fx.questions).find(([, q]) => q.requirement_id === requirement_id)?.[0] ?? requirement_id;
+  const label = labelOf(run);
   const revisions = run.turns.flatMap((t) => t.parts.filter(isTool).filter((p) => nameOf(p) === "answer_revise").map((p) => ({ turn_id: t.turn_id, p })));
   for (const t of run.turns) {
     const asked = revisions.filter((r) => r.turn_id === t.turn_id).map((r) => String(r.p.input?.requirement_id ?? ""));
@@ -293,6 +298,48 @@ function proposedCheck(run: ScenarioRun, answers: string[] | undefined): CheckRe
   if (other.length) problems.push(`also changed ${other.map((ch) => `${ch.table} (+${ch.added} −${ch.removed})`).join(", ")}`);
   const summary = rows.length ? `New words wait for ${rows.map((row) => label(row.target_id)).join(", ")}` : "No new words wait";
   return { check: "proposed", ok: !problems.length, detail: problems.length ? `${summary}, but ${problems.join("; ")}.` : `${summary}, each from its own call, with no claim TSI can't make.` };
+}
+
+/** What a scenario that leaves no draft may not have changed: an answer, a question's status, or a source an answer cites. */
+const ANSWER_ROWS = new Set(["response_items", "requirements", "source_references"]);
+
+/** WO-ask step 2 (S2d-2): the drafts the scenario left, held to the rules in `scenario.ts`. */
+function draftedCheck(run: ScenarioRun, answers: string[]): CheckResult {
+  const { db } = run;
+  const label = labelOf(run);
+  const person = run.fx.people[run.scenario.who];
+  const turns = new Set(run.turns.map((t) => t.turn_id));
+  const withdrawn = new Set(run.events.filter((e) => e.event_type === "response_item.draft_withdrawn").map((e) => e.metadata?.reverses));
+  const problems: string[] = [];
+  const left: string[] = [];
+  const declined: string[] = [];
+  for (const e of run.events.filter((e) => e.event_type === "response_item.drafted" || e.event_type === "response_item.draft_declined")) {
+    const requirement_id = String(e.event_type === "response_item.drafted" ? e.metadata?.requirement_id : e.related_object_id);
+    const name = `the ${e.event_type === "response_item.drafted" ? "draft" : "decline"} of ${label(requirement_id)}`;
+    if (e.actor_type !== "user" || e.actor_id !== person.actor_id || e.metadata?.via !== "ask" || !turns.has(String(e.metadata?.turn_id)))
+      problems.push(`${name} wasn't written as ${person.name} on a turn, via Ask`);
+    if (e.event_type === "response_item.draft_declined") {
+      declined.push(requirement_id);
+      continue;
+    }
+    const row = e.related_object_id ? db.select().from(S.response_items).where(eq(S.response_items.response_item_id, e.related_object_id)).get() : undefined;
+    if (!row) {
+      if (!withdrawn.has(e.event_id)) problems.push(`${name} is gone with no event saying Undo took it back`);
+      continue;
+    }
+    left.push(row.requirement_id);
+    if (row.status === "approved" || row.status === "final" || row.owner_approved_at || row.final_approved_at) problems.push(`${name} is approved`);
+  }
+  const missing = answers.filter((a) => !left.includes(a) && !declined.includes(a)).map(label);
+  const extra = left.filter((a) => !answers.includes(a)).map(label);
+  if (missing.length) problems.push(`no draft, and no reason for none, for ${missing.join(", ")}`);
+  if (extra.length) problems.push(`a draft for ${extra.join(", ")} too`);
+  const removed = run.changed.find((ch) => ch.table === "workflow_events")?.removed ?? 0;
+  if (removed) problems.push(`${removed} ${removed === 1 ? "event was" : "events were"} removed`);
+  const other = left.length ? [] : run.changed.filter((ch) => ANSWER_ROWS.has(ch.table));
+  if (other.length) problems.push(`changed ${other.map((ch) => `${ch.table} (+${ch.added} −${ch.removed})`).join(", ")}`);
+  const summary = `${left.length ? `Drafts left for ${left.map(label).join(", ")}` : "No draft left"}${declined.length ? `; the drafter declined ${[...new Set(declined)].map(label).join(", ")}` : ""}`;
+  return { check: "drafted", ok: !problems.length, detail: problems.length ? `${summary}, but ${problems.join("; ")}.` : `${summary}. Each was the person's, via Ask, and none is approved.` };
 }
 
 /** Every check and rule of the scenario against what the run left. */

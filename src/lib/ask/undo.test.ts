@@ -144,9 +144,15 @@ const CASES: Record<string, { before?: (s: Setup, asAsk: Principal) => Promise<v
   },
 };
 
+/**
+ * Acts whose reverse is verified in a file of its own, because the act's work runs after it returns:
+ * Draft all drafts in a background run, whose model calls and retrieval stay on the record (S2d-2).
+ */
+const OWN_FILE: Record<string, string> = { draft_all: "draft-undo.test.ts" };
+
 describe("verified reverse (WO-ask step 2: before S2c, every reverse puts back exactly what its act changed)", () => {
   it("has a case for every act Undo this turn reverses, and a reverse for every event those acts write", () => {
-    expect(Object.keys(CASES).sort()).toEqual(
+    expect([...Object.keys(CASES), ...Object.keys(OWN_FILE)].sort()).toEqual(
       definitions()
         .filter((d) => d.undo === "reversed")
         .map((d) => d.name)

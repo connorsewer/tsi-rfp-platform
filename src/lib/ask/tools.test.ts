@@ -18,7 +18,34 @@ describe("Ask's tools", () => {
   const tools = askTools({ db, principal: W1, turn_id: "ask.wendy.one.t" });
 
   it("are reads, plus open and one question", () => {
-    expect(Object.keys(tools).sort()).toEqual(["app_search", "ask_clarify", "file_read", "library_search", "page_open", "page_read", "spend_mine"]);
+    expect(Object.keys(tools).sort()).toEqual(["app_search", "ask_clarify", "file_read", "library_search", "page_open", "page_read", "spend_mine", "word_copy"]);
+  });
+
+  it("hand the person a Word copy's link, built here, with what it holds as of the call (S2d-2)", async () => {
+    const harbor = db.insert(S.rfp_opportunities).values({ rfp_name: "Harbor Word", issuer_name: "Harbor County", lifecycle_state: "drafting" }).returning().get();
+    expect(await run(tools.word_copy, { rfp_id: harbor.rfp_id, kind: "draft" })).toMatchObject({ ok: false, error: "This RFP has no questions to put in Word yet." });
+    const qs = ["Describe your MFA.", "Describe your RBAC.", "Give your fees."].map((text, ordinal) => db.insert(S.requirements).values({ rfp_id: harbor.rfp_id, ordinal, requirement_text: text, normalized_requirement: text, category: "security", kind: "question", source_label: `2.${ordinal + 1}` }).returning().get());
+    db.insert(S.response_items).values({ rfp_id: harbor.rfp_id, requirement_id: qs[0].requirement_id, version: 1, response_text: "We use MFA.", status: "approved" }).run();
+    db.insert(S.response_items).values({ rfp_id: harbor.rfp_id, requirement_id: qs[1].requirement_id, version: 1, response_text: "By role.", status: "drafted" }).run();
+
+    expect(await run(tools.word_copy, { rfp_id: harbor.rfp_id, kind: "draft" })).toEqual({
+      ok: true,
+      word_copy: { href: `/rfps/${harbor.rfp_id}/export/word`, label: "Word copy of the draft", holds: "All 3 questions, 2 with an answer, each as it stands now, in boxes to edit and upload back." },
+    });
+    expect(await run(tools.word_copy, { rfp_id: harbor.rfp_id, kind: "approved" })).toMatchObject({ ok: true, word_copy: { href: `/rfps/${harbor.rfp_id}/export/word?copy=approved`, holds: expect.stringMatching(/^The 1 approved answer of 3,/) } });
+    expect(await run(tools.word_copy, { rfp_id: harbor.rfp_id, kind: "proposal" })).toMatchObject({ ok: true, word_copy: { href: `/rfps/${harbor.rfp_id}/drafting/proposal/file`, label: "Branded proposal in Word" } });
+    // The count is read at the call: a later draft is in the next one.
+    db.insert(S.response_items).values({ rfp_id: harbor.rfp_id, requirement_id: qs[2].requirement_id, version: 1, response_text: "Fees vary.", status: "drafted" }).run();
+    expect(await run(tools.word_copy, { rfp_id: harbor.rfp_id, kind: "draft" })).toMatchObject({ word_copy: { holds: expect.stringMatching(/^All 3 questions, 3 with an answer/) } });
+
+    // Nothing is written: no event, no file, no job.
+    expect(db.select().from(S.workflow_events).all().filter((e) => e.rfp_id === harbor.rfp_id)).toEqual([]);
+    expect(await run(tools.word_copy, { rfp_id: "nope", kind: "draft" })).toMatchObject({ ok: false, error: "There's no RFP with that id." });
+    const triage = db.insert(S.rfp_opportunities).values({ rfp_name: "Early", issuer_name: "Harbor County", lifecycle_state: "package_ready" }).returning().get();
+    expect(await run(tools.word_copy, { rfp_id: triage.rfp_id, kind: "proposal" })).toMatchObject({ ok: false, error: "The proposal opens once Plan & assign is done." });
+    // An RFP whose page this person can't read gets no link.
+    const hidden = askTools({ db, principal: W1, turn_id: "ask.wendy.one.t", views: [{ route: "/rfps/[rfp_id]", title: "RFP", read: () => null }] });
+    expect(await run(hidden.word_copy, { rfp_id: harbor.rfp_id, kind: "draft" })).toMatchObject({ ok: false, error: "There's no RFP with that id." });
   });
 
   it("read a package file's lines, marked as the buyer's, in parts, each line citable", async () => {

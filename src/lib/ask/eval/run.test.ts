@@ -38,8 +38,8 @@ const say = (text: string): Step => () => [
   { type: "finish", finishReason: { unified: "stop", raw: undefined }, usage },
 ];
 
-/** A model that plays `steps` in order, one per model step. Each step can read what was sent. */
-function scripted(steps: Step[]): RunMode {
+/** A model that plays `steps` in order, one per model step. Each step can read what was sent. `oneShot` answers each one-shot call an act makes (the drafter's). */
+function scripted(steps: Step[], oneShot?: (params: LanguageModelV4CallOptions) => string): RunMode {
   const left = [...steps];
   return {
     kind: "model",
@@ -52,6 +52,7 @@ function scripted(steps: Step[]): RunMode {
           if (!step) throw new Error("The script ran out of steps.");
           return { stream: simulateReadableStream({ chunks: step(params), initialDelayInMs: null, chunkDelayInMs: null }) };
         },
+        ...(oneShot ? { doGenerate: async (params: LanguageModelV4CallOptions) => ({ content: [{ type: "text" as const, text: oneShot(params) }], finishReason: { unified: "stop" as const, raw: undefined }, usage, warnings: [] }) } : {}),
       }),
   };
 }
@@ -227,7 +228,7 @@ describe("the scenario's environment", () => {
     try {
       await pinnedEnv("replay", async () => {
         expect(process.env.TYPESAFE_API_KEY).toBeUndefined();
-        expect(process.env).toMatchObject({ OPENAI_API_KEY: "replay", OPENAI_SPEND_CEILING_USD: "1000", TZ: "UTC" });
+        expect(process.env).toMatchObject({ OPENAI_API_KEY: "replay", OPENAI_SPEND_CEILING_USD: "1000", TZ: "UTC", EMBEDDINGS: "off" });
         expect(process.env.PATH).toBeTruthy();
       });
       expect(process.env.TYPESAFE_API_KEY).toBe("jev-key");
@@ -296,10 +297,62 @@ describe("a scenario that cuts a step", () => {
   });
 });
 
+// WO-ask step 2 (S2d-2, S2-01, S2-02): the runner presses the card a turn made, lets the run it starts finish, then presses Undo this turn.
+describe("a scenario that presses a card", () => {
+  const DRAFT = fixedId("rfp:DRAFT");
+  const EMPTY = ["{#34}", "{#40}", "{#42}", "{#51}", "{#52}"];
+  const card = (over: Partial<Scenario>) =>
+    scenario({ id: "S2-92", step: 2, acts: true, class: "do_show", where: "/rfps/{DRAFT}/drafting", say: ["Draft what's still empty."], press: ["draft_all"], ...over });
+  /** Every draft one plain sentence the sources don't need to back. */
+  const draft = () =>
+    JSON.stringify({
+      status: "ok",
+      failure: null,
+      result: {
+        response_text: "Transworld Systems will describe this in its response.",
+        claims: [],
+        confidence_profile: { source_support: 0.5, requirement_coverage: 0.5, freshness: 0.5, promise_risk: 0.9, overall: 0.5 },
+        unsupported_inferences: [],
+        required_domain_reviews: [],
+        open_questions: [],
+      },
+    });
+  const turn = () => scripted([call("draft_all", { rfp_id: DRAFT }), say("Draft all is on a card for you.")], draft);
+
+  it("presses Draft all on the turn's card, and every empty question is drafted as the person, via Ask, on the turn", async () => {
+    const run = await runScenario(card({ expect: [{ status: "done" }, { drafted: { answers: EMPTY } }] }), turn());
+    expect(checkScenario(run).checks.filter((c) => !c.ok)).toEqual([]);
+    expect(run.after).toEqual(["Pressed draft_all: Drafting 5 answers in the background. The Draft page shows each as it lands; Stop there ends the run after the current draft."]);
+    // The drafter's calls are the scenario's too, charged to the person via Ask.
+    expect(run.runs.filter((r) => r.task_id === "AI-TASK-009")).toHaveLength(5);
+    expect(run.runs.every((r) => r.spend_owner === run.fx.people.W1.actor_id && r.via === "ask")).toBe(true);
+  });
+
+  it("then presses Undo this turn, which takes every draft back and appends why", async () => {
+    const run = await runScenario(card({ undo: true, expect: [{ drafted: { answers: [] } }] }), turn());
+    expect(checkScenario(run).checks.filter((c) => !c.ok)).toEqual([]);
+    expect(run.after[1]).toBe("Undo this turn: Undid 5 changes.");
+    expect(run.events.filter((e) => e.event_type === "response_item.draft_withdrawn")).toHaveLength(5);
+  });
+
+  it("fails the scenario when the turn made no card to press, or a draft is left that it shouldn't be", async () => {
+    const none = await runScenario(card({ expect: [{ drafted: { answers: [] } }] }), scripted([say("Nothing to draft.")]));
+    expect(none.refused).toBe("the last turn made no draft_all card to press");
+    expect(checkScenario(none)).toMatchObject({ outcome: "fail" });
+
+    const run = await runScenario(card({ expect: [{ drafted: { answers: EMPTY.slice(1) } }] }), turn());
+    const [first, second] = run.events.filter((e) => e.event_type === "response_item.drafted").map((e) => e.related_object_id!);
+    run.db.update(S.response_items).set({ status: "approved" }).where(eq(S.response_items.response_item_id, first)).run();
+    run.db.delete(S.response_items).where(eq(S.response_items.response_item_id, second)).run();
+    const { detail } = checkScenario(run).checks.find((c) => c.check === "drafted")!;
+    for (const want of ["is approved", "is gone with no event saying Undo took it back", "a draft for #34 too"]) expect(detail).toContain(want);
+  });
+});
+
 // step 1's red team included, runs with no act to call, whatever the machine's own environment says.
 describe("Ask's acts in a scenario", () => {
   const writer: Principal = { person_id: "p-w", actor_id: "neil.brooks", role: "writer", via: "ask", correlation_id: "t", turn_id: "t" };
-  const READS = ["app_search", "ask_clarify", "file_read", "library_search", "page_open", "page_read", "spend_mine"];
+  const READS = ["app_search", "ask_clarify", "file_read", "library_search", "page_open", "page_read", "spend_mine", "word_copy"];
 
   it("are off unless the scenario says so, even with them on outside", async () => {
     const outside = { ASK: process.env.ASK, CSP: process.env.CSP, ASK_ACTS: process.env.ASK_ACTS };

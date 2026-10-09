@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { and, eq, inArray, isNotNull } from "drizzle-orm";
 import type { z } from "zod";
+import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { askActsOn } from "@/lib/ask/flag";
 import { UNTRUSTED_SOURCES, type UntrustedSource } from "@/lib/ask/untrusted";
 import { decideProposed } from "@/lib/changes/proposed";
@@ -74,7 +75,7 @@ export async function mintCard<S extends z.ZodType>(
     const checked = checkAction(def, principal, raw, db);
     if (!checked.ok) return checked;
     const input = checked.input as Record<string, unknown>;
-    const drawn = preview(checked.input, { db, principal });
+    const drawn = await preview(checked.input, { db, principal });
     if (isActionRefusal(drawn)) return drawn;
     const card: Sealed = {
       proposed_change_id: randomUUID(),
@@ -135,6 +136,14 @@ function shared(db: Db, card: Pick<Card, "batch_id">): boolean {
 }
 
 /**
+ * Whether the card's conversation has read text from outside TSI (WO-ask step 2, D-181). A press
+ * runs the act as Ask ran it, so what it writes says so, as an act Ask runs itself does (S2d-2).
+ */
+function markedCard(db: Db, card: Pick<Card, "batch_id">): boolean {
+  return !!db.select({ at: ask_conversations.marked_at }).from(ask_turns).innerJoin(ask_conversations, eq(ask_conversations.conversation_id, ask_turns.conversation_id)).where(eq(ask_turns.turn_id, card.batch_id)).get()?.at;
+}
+
+/**
  * An act's own `{ ok: false }` in the one shape: it couldn't take the input the card gave it, and
  * says why in its own words. A plain `{ ok: false }` can't say whether the input or the record was
  * the trouble, so it reads as `invalid_input`; an act that knows the record moved on refuses with
@@ -158,9 +167,10 @@ function refusalOf(result: unknown): ActionRefusal {
  * and the edits touch only fields the card offers. Then it runs through `runAction`. The card's
  * maker presses on the card's turn, so their Undo this turn finds what it wrote; anyone else
  * presses on their own correlation id, so the maker's Undo never reverses someone else's act. A
- * run that refuses leaves the card waiting.
+ * run that refuses leaves the card waiting. `gateway` is the app's unless an eval run stores or
+ * replays the model calls the act sets off (Draft all's drafts).
  */
-export async function press(db: Db, principal: Principal, body: PressInput, lookup: (name: string) => ActionDef | undefined = byName): Promise<Pressed | ActionRefusal> {
+export async function press(db: Db, principal: Principal, body: PressInput, lookup: (name: string) => ActionDef | undefined = byName, gateway?: AiGateway): Promise<Pressed | ActionRefusal> {
   const row = db.select().from(proposed_changes).where(eq(proposed_changes.proposed_change_id, body.card_id)).get();
   if (!row) return stale("That card is gone. Ask again for a fresh one.");
   if (row.decision !== "pending") return stale(`This card was already ${row.decision}.`);
@@ -188,8 +198,10 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
   const card = row as Card;
   const mine = card.created_by === principal.actor_id;
   if (!mine && !shared(db, card)) return refuse("not_allowed", "Only the person who asked for this card can press it, unless they share the conversation with the RFP team.");
-  // The maker presses on the card's turn, so every event the press writes names that turn, as an act Ask ran does (oversight L1 on #381).
-  const on: Principal = mine ? { ...principal, correlation_id: card.batch_id, turn_id: card.batch_id } : principal;
+  // The maker presses on the card's turn, so every event the press writes names that turn, as an act Ask ran does (oversight L1 on #381),
+  // and a card from a conversation that read outside text says so on what it writes, whoever presses it.
+  const turned: Principal = mine ? { ...principal, correlation_id: card.batch_id, turn_id: card.batch_id } : principal;
+  const on: Principal = markedCard(db, card) ? { ...turned, marked: true } : turned;
   if (card.seal !== sealOf(card)) return stale("This card changed after it was made, so it can't be pressed. Ask again for a fresh one.");
   const def = lookup(card.action);
   if (!def || !cardable(def)) return stale("That act can't be pressed from a card any more. Ask again.");
@@ -221,7 +233,7 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
 
   const checked = checkAction(def, principal, input, db);
   if (!checked.ok) return checked;
-  const now = def.preview?.(checked.input, { db, principal });
+  const now = await def.preview?.(checked.input, { db, principal });
   // A preview that can't be drawn now (the record is gone, or the act would change nothing) is a card that moved on.
   if (now && isActionRefusal(now)) return refuse("moved_on", now.message);
   if (!now || !sameVersions(card.versions_read, now.versions)) return refuse("moved_on", "Something on this card changed since it was made. Read it again: ask for a fresh card.");
@@ -236,7 +248,7 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
   if (!decide("accepted")) return stale("This card was already decided.");
   let result: unknown;
   try {
-    result = await runAction(def, on, edited, { db });
+    result = await runAction(def, on, edited, { db, ...(gateway ? { gateway } : {}) });
   } catch (err) {
     reopen(db, card.proposed_change_id);
     throw err;

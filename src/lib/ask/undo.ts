@@ -11,11 +11,13 @@ import { chargeOf, chargeTo } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventType } from "@/lib/domain/enums";
 import type { WorkflowEventRow } from "@/lib/domain/events";
-import { ask_turns, proposed_changes, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { ask_turns, jobs, proposed_changes, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { withExpiry, isJobLive } from "@/lib/extract/jobs";
 import { txDb } from "@/lib/domain/tx";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { sectionName } from "@/lib/write/section-name";
 import { reverseSectionEvent } from "@/lib/write/sections";
+import { withdrawDraft } from "./draft-undo";
 
 /**
  * WO-ask step 2 (S2c): Undo this turn. Ask runs an act itself only when this can reverse it
@@ -27,7 +29,9 @@ import { reverseSectionEvent } from "@/lib/write/sections";
  * and which stay, so nothing is left half done and nothing older is reversed under a newer change.
  *
  * Acts the person pressed on the turn's cards that can't be undone stay, and Undo lists them; they
- * never stop it. A card the turn left waiting is dismissed, so nothing from an undone turn can be
+ * never stop it. Draft all pressed on the turn's card is undone draft by draft: each untouched draft
+ * is withdrawn, and one someone has touched stays without keeping the others (`./draft-undo`). Undo
+ * waits while the run is still drafting. A card the turn left waiting is dismissed, so nothing from an undone turn can be
  * pressed later. New words the turn proposed for an answer (S2b) that still wait are withdrawn, as a
  * rejection; words someone accepted are the answer's version now, and stay with the others.
  *
@@ -42,6 +46,7 @@ export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   ...PLAN_REVERSERS,
   "section.marked_ready": reverseSectionEvent,
   "section.reopened": reverseSectionEvent,
+  "response_item.drafted": withdrawDraft,
 };
 
 /** Where a turn's changes stand, for the panel: how many Undo can still take back, and how many it has. */
@@ -73,8 +78,8 @@ export type Undone = ({ ok: true; message: string } & UndoReport) | (ActionRefus
 const quoted = (v: unknown) => `“${typeof v === "string" && v ? v : "an item"}”`;
 const words = (status: unknown) => String(status ?? "a new status").replace(/_/g, " ");
 
-/** What one change did, in a few words, for the list Undo shows. */
-function whatOf(e: WorkflowEventRow): string {
+/** What one change did, in a few words, for the list Undo shows. `answer` names a question as the page does ("3.2"). */
+function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string): string {
   const m = (e.metadata ?? {}) as Record<string, unknown>;
   const t = quoted(m.title);
   switch (e.event_type) {
@@ -100,13 +105,15 @@ function whatOf(e: WorkflowEventRow): string {
       return `Marked ${sectionName({ label: (m.label as string | null) ?? null, title: (m.title as string | null) ?? null })} ready`;
     case "section.reopened":
       return `Reopened ${sectionName({ label: (m.label as string | null) ?? null, title: (m.title as string | null) ?? null })}`;
+    case "response_item.drafted":
+      return `Drafted ${typeof m.requirement_id === "string" ? answer(m.requirement_id) : "an answer"}`;
     default:
       return "A change";
   }
 }
 
 /** A later event of the same change, said of the record the first named: "and moved its due date". */
-function alsoOf(e: WorkflowEventRow): string {
+function alsoOf(e: WorkflowEventRow, answer: (requirement_id: string) => string): string {
   const m = (e.metadata ?? {}) as Record<string, unknown>;
   switch (e.event_type) {
     case "task.owner_assigned":
@@ -122,16 +129,16 @@ function alsoOf(e: WorkflowEventRow): string {
     case "milestone.date_changed":
       return "moved its date";
     default:
-      return whatOf(e).replace(/^./, (c) => c.toLowerCase());
+      return whatOf(e, answer).replace(/^./, (c) => c.toLowerCase());
   }
 }
 
 /** What one change did, naming every event in it, oldest first: "Renamed “A” to “B” and moved its due date". `events` are newest first. */
-function whatOfChange(events: readonly WorkflowEventRow[]): string {
+function whatOfChange(events: readonly WorkflowEventRow[], answer: (requirement_id: string) => string): string {
   const [first, ...rest] = [...events].reverse();
-  const also = [...new Set(rest.map(alsoOf))];
-  if (!also.length) return whatOf(first);
-  return `${whatOf(first)}${also.length > 1 ? `, ${also.slice(0, -1).join(", ")}` : ""} and ${also.at(-1)}`;
+  const also = [...new Set(rest.map((e) => alsoOf(e, answer)))];
+  if (!also.length) return whatOf(first, answer);
+  return `${whatOf(first, answer)}${also.length > 1 ? `, ${also.slice(0, -1).join(", ")}` : ""} and ${also.at(-1)}`;
 }
 
 /** One change is the events one act wrote on one record: a new name and a new due date saved together count once. */
@@ -274,11 +281,28 @@ function withdrawProposals(db: Db, actor_id: string, turn_id: string, kept: Kept
 let byName: Map<string, ActionDef> | null = null;
 const defOf = (name: string) => (byName ??= new Map(definitions().map((d) => [d.name, d] as const))).get(name);
 
-/** A reverse that can't run: the savepoint rolls back whatever the change's other events did. */
+/** A reverse that can't run: the savepoint rolls back whatever the change's other events did. `alone`: Undo goes on past it. */
 class Stays extends Error {
-  constructor(readonly why: string) {
+  constructor(
+    readonly why: string,
+    readonly alone = false,
+  ) {
     super(why);
   }
+}
+
+/**
+ * Whether Draft all pressed on this turn's card is still drafting: queued, running, or stopped but
+ * still finishing the draft in progress (Stop ends the run between drafts). A row whose worker went
+ * quiet reads as stopped.
+ */
+function drafting(db: Db, turn_id: string): boolean {
+  return db
+    .select()
+    .from(jobs)
+    .where(and(eq(jobs.kind, "drafting"), eq(sql`json_extract(${jobs.payload}, '$.turn_id')`, turn_id), isNull(jobs.finished_at)))
+    .all()
+    .some((job) => isJobLive(withExpiry(job.status === "cancelled" ? { ...job, status: "running" } : job)));
 }
 
 const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
@@ -289,6 +313,7 @@ export function undoTurn(db: Db, principal: Principal, turn_id: string): Undone 
   if (!turn || turn.actor_id !== principal.actor_id) return refuse("not_allowed", "That turn can't be found.");
   if (principal.role !== "writer" && principal.role !== "super_admin") return refuse("not_allowed", "Your role can see this but not change it.");
   if (turn.status === "running") return refuse("invalid_input", "This turn is still running. Stop it first, then undo it.");
+  if (drafting(db, turn_id)) return refuse("invalid_input", "Draft all is still running. Stop it first, then undo it.");
 
   const { turn_id: _turn, marked: _marked, ...person } = principal;
   const by: Principal = { ...person, via: "ask", correlation_id: `undo.${turn_id}` };
@@ -303,7 +328,7 @@ export function undoTurn(db: Db, principal: Principal, turn_id: string): Undone 
       let older = 0;
 
       for (const events of openChanges(t, principal.actor_id, turn_id).values()) {
-        const what = whatOfChange(events);
+        const what = whatOfChange(events, (id) => answerName(t, id));
         const rfp_id = events[0].rfp_id;
         if (stop) {
           kept.push({ what, why: "Undo stopped at a newer change, so this one stays too." });
@@ -317,13 +342,17 @@ export function undoTurn(db: Db, principal: Principal, turn_id: string): Undone 
           tx.transaction((sp) => {
             for (const e of events) {
               const done = REVERSERS[e.event_type]!(txDb(sp), e, { principal: by, undoes_turn: turn_id });
-              if (!done.ok) throw new Stays(done.why);
+              if (!done.ok) throw new Stays(done.why, done.alone);
             }
           });
           reversed.push(what);
           if (rfp_id) refresh.add(`/rfps/${rfp_id}`);
         } catch (err) {
           if (!(err instanceof Stays)) throw err;
+          if (err.alone) {
+            kept.push({ what, why: err.why });
+            continue;
+          }
           stop = { what, why: err.why };
           kept.push(stop);
         }
