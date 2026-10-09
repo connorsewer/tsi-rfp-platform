@@ -4,6 +4,8 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { policy } from "@/config/policy";
 import { openDb } from "@/lib/domain/db";
+import { verifyChain } from "@/lib/domain/event-chain";
+import { recordEvent } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
 import { openActs } from "@/lib/today/acts";
 import { purge, purgeDue, state } from "./purge";
@@ -80,6 +82,15 @@ describe("the retention purge (G-11a)", () => {
     expect(ev).toMatchObject({ event_type: "retention.purged", actor_type: "system", reason: expect.stringMatching(/^Removed 1 ended sessions, /) });
     // A second night finds nothing more.
     expect(purge(db, { now: new Date(NOW.getTime() + 86_400_000), dataDir }).removed).toEqual({});
+  });
+
+  it("leaves the event record whole: it only adds its own event, and the chain still holds", () => {
+    const { db, dataDir } = seed();
+    recordEvent(db, { correlation_id: "x", event_type: "rfp.created", actor_type: "user", actor_id: "pat.one" });
+    for (const v of values) (v as { status: string }).status = "approved";
+    purge(db, { now: NOW, dataDir });
+    expect(db.select().from(S.workflow_events).all().map((e) => e.event_type)).toEqual(["rfp.created", "retention.purged"]);
+    expect(verifyChain(db)).toMatchObject({ ok: true, checked: 2 });
   });
 
   it("runs once a night, after 4 a.m. on the team's clock", () => {
