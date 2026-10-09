@@ -11,8 +11,11 @@ import { cn } from "@/lib/utils";
 import type { SuggestedEntry, SuggestedOwnerGroup } from "@/lib/library/owner-suggest";
 import { fmt, topicLabel } from "./labels";
 import { Spinner } from "@/components/ui/spinner";
+import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { useUndo } from "@/components/shell/undo";
+import { undoBulk } from "@/app/content/bulk-actions";
 
-type Accept = (person_id: string, content_item_ids?: string[]) => Promise<{ ok: boolean; message: string }>;
+type Accept = (person_id: string, content_item_ids?: string[]) => Promise<{ ok: boolean; message: string; batch_id?: string }>;
 type Load = (person_id: string) => Promise<SuggestedEntry[]>;
 
 const LINK = "rounded-xs text-link underline-offset-2 hover:underline outline-none focus-visible:focus-ring disabled:opacity-60";
@@ -32,6 +35,8 @@ function Row({ g, accept, load }: { g: SuggestedOwnerGroup; accept: Accept; load
   const [entries, setEntries] = useState<SuggestedEntry[] | null>(null);
   const [open, setOpen] = useState(false);
   const [off, setOff] = useState<Set<string>>(new Set());
+  const [asking, setAsking] = useState(false);
+  const { offer } = useUndo();
   const listId = `owner-${g.person_id}`;
 
   const toggleOpen = () => {
@@ -46,10 +51,15 @@ function Row({ g, accept, load }: { g: SuggestedOwnerGroup; accept: Accept; load
   const picked = entries && open ? entries.filter((e) => !off.has(e.id)) : null;
   const count = picked ? picked.length : g.count;
 
+  // Design audit B15: more than one entry asks first, naming the count; the toast's Undo takes the whole batch back.
   const assign = () =>
     start(async () => {
+      const here = `${window.location.pathname}${window.location.search}`;
       const r = await accept(g.person_id, picked?.map((e) => e.id));
-      if (r.ok) toast(r.message);
+      setAsking(false);
+      const batch = r.batch_id;
+      if (r.ok && batch) offer({ message: `${r.message.replace(/\.$/, "")} to ${g.name}`, undo: () => undoBulk(batch), back: here });
+      else if (r.ok) toast(r.message);
       else toast.error(r.message);
       setEntries(null);
       setOpen(false);
@@ -76,9 +86,27 @@ function Row({ g, accept, load }: { g: SuggestedOwnerGroup; accept: Accept; load
           </button>
         </div>
         <div className="flex items-center gap-2">
-          <Button size="sm" variant="outline" disabled={count === 0} pending={pending} onClick={assign}>
+          <Button size="sm" variant="outline" disabled={count === 0} pending={pending && !asking} onClick={() => (count > 1 ? setAsking(true) : assign())}>
             Assign {fmt(count)}
           </Button>
+          <AlertDialog open={asking} onOpenChange={setAsking}>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>
+                  Assign {fmt(count)} entries to {g.name}?
+                </AlertDialogTitle>
+                <AlertDialogDescription>
+                  {g.name} becomes the owner of each one, on the record under you. Undo on the toast takes all {fmt(count)} back.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <Button pending={pending} onClick={assign}>
+                  Assign {fmt(count)}
+                </Button>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </div>
       </div>
       {open && (

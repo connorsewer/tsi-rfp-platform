@@ -4,6 +4,7 @@ import { openDb, type Db } from "@/lib/domain/db";
 import { content_items, domain_owners, people, workflow_events } from "@/lib/domain/schema";
 import { contentHash } from "@/lib/retrieve/import";
 import { acceptOwnerSuggestions, ownerSuggestions, suggestedEntries, suggestOwner } from "./owner-suggest";
+import { undoBulkChange } from "./bulk";
 
 function seed(db: Db) {
   const person = (name: string, department: string) => db.insert(people).values({ name, department }).returning().get();
@@ -80,13 +81,25 @@ describe("owner suggestions (D-042)", () => {
     const db = openDb(":memory:");
     const s = seed(db);
     const r = acceptOwnerSuggestions(db, { person_id: s.dani.person_id, actor_id: "nikki.parker" });
-    expect(r).toEqual({ ok: true, assigned: 2 });
+    expect(r).toMatchObject({ ok: true, assigned: 2 });
     expect(db.select().from(content_items).where(eq(content_items.content_item_id, s.soc.content_item_id)).get()!.owner_id).toBe(s.dani.person_id);
     expect(db.select().from(content_items).where(eq(content_items.content_item_id, s.audited.content_item_id)).get()!.owner_id).toBeNull();
     const events = db.select().from(workflow_events).where(eq(workflow_events.event_type, "content.owner_assigned")).all();
     expect(events).toHaveLength(2);
     expect(events.every((e) => e.actor_id === "nikki.parker" && e.reason === "Suggested from the expert map: Information security: policies")).toBe(true);
     expect(acceptOwnerSuggestions(db, { person_id: s.dani.person_id, actor_id: "nikki.parker" }).ok).toBe(false);
+  });
+
+  it("assigns as one bulk batch, so Undo takes every assignment back (design audit B15)", () => {
+    const db = openDb(":memory:");
+    const s = seed(db);
+    const r = acceptOwnerSuggestions(db, { person_id: s.dani.person_id, actor_id: "nikki.parker" });
+    if (!r.ok) throw new Error(r.message);
+    expect(r.batch_id).toMatch(/^bulk-/);
+    const events = db.select().from(workflow_events).where(eq(workflow_events.event_type, "content.owner_assigned")).all();
+    expect(events.every((e) => e.correlation_id === r.batch_id)).toBe(true);
+    expect(undoBulkChange(db, { batch_id: r.batch_id, actor_id: "nikki.parker" })).toMatchObject({ ok: true, changed: 2 });
+    expect(db.select().from(content_items).where(eq(content_items.content_item_id, s.soc.content_item_id)).get()!.owner_id).toBeNull();
   });
 
   it("lists a group's entries with what each matched on, and assigns only the ticked ones (L-18)", () => {
@@ -105,7 +118,7 @@ describe("owner suggestions (D-042)", () => {
 
     // An id outside the person's suggestions is ignored, not assigned to them.
     const r = acceptOwnerSuggestions(db, { person_id: s.dani.person_id, actor_id: "nikki.parker", content_item_ids: [s.mfa.content_item_id, s.audited.content_item_id] });
-    expect(r).toEqual({ ok: true, assigned: 1 });
+    expect(r).toMatchObject({ ok: true, assigned: 1 });
     const ownerOf = (id: string) => db.select().from(content_items).where(eq(content_items.content_item_id, id)).get()!.owner_id;
     expect(ownerOf(s.mfa.content_item_id)).toBe(s.dani.person_id);
     expect(ownerOf(s.soc.content_item_id)).toBeNull();

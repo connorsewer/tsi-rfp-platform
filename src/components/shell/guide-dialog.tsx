@@ -3,7 +3,8 @@
 import { ArrowRight, Check, Compass } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useRef, useState } from "react";
+import { useState } from "react";
+import { Tabs } from "@base-ui/react/tabs";
 import { buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { GUIDE_PARAM, GUIDE_PLACES, GUIDE_STAGES, guideStepHref, withGuide } from "@/lib/tour/guide";
@@ -48,32 +49,24 @@ export function GuideDialog() {
   );
 }
 
-/** The stages as one track of tabs; the panel under it says what the picked one is. */
+/**
+ * The stages as one track of tabs; the panel under it says what the picked one is. Intake comes
+ * before the RFP exists, so the track reads Intake, then the six stages the app names everywhere
+ * (design audit B15). Base UI owns the tab roles and the arrow, Home and End keys (B14).
+ */
 function Process() {
   const [at, setAt] = useState(0);
-  const tabs = useRef<Array<HTMLButtonElement | null>>([]);
   const stage = GUIDE_STAGES[at];
-  const move = (i: number) => {
-    const next = (i + GUIDE_STAGES.length) % GUIDE_STAGES.length;
-    setAt(next);
-    tabs.current[next]?.focus();
-  };
+  const stages = GUIDE_STAGES.length - 1;
   return (
     <section aria-labelledby="guide-process" className="px-5 pt-5 pb-6 sm:px-6">
       <h3 id="guide-process" className="text-table text-muted-foreground">
-        How an RFP moves
+        How an RFP moves: Intake, then {stages === 6 ? "six" : stages} stages
       </h3>
-      <div
-        role="tablist"
+      <Tabs.Root value={at} onValueChange={(v) => setAt(v as number)}>
+      <Tabs.List
         aria-label="Stages of an RFP"
-        onKeyDown={(e) => {
-          if (e.key === "ArrowRight") move(at + 1);
-          else if (e.key === "ArrowLeft") move(at - 1);
-          else if (e.key === "Home") move(0);
-          else if (e.key === "End") move(GUIDE_STAGES.length - 1);
-          else return;
-          e.preventDefault();
-        }}
+        activateOnFocus
         className="relative mt-4 grid grid-cols-4 gap-y-4 sm:grid-cols-7"
       >
         {/* The rail the stages sit on: drawn behind the dots, filled up to the picked stage. */}
@@ -84,20 +77,7 @@ function Process() {
           className="absolute top-[5px] left-[calc(100%/14)] h-px bg-foreground transition-[width] duration-(--dur-3) ease-(--ease-out-ui) max-sm:hidden"
         />
         {GUIDE_STAGES.map((s, i) => (
-          <button
-            key={s.key}
-            ref={(el) => {
-              tabs.current[i] = el;
-            }}
-            type="button"
-            role="tab"
-            id={`guide-tab-${s.key}`}
-            aria-selected={i === at}
-            aria-controls="guide-stage"
-            tabIndex={i === at ? 0 : -1}
-            onClick={() => setAt(i)}
-            className="group relative flex flex-col items-center gap-2 rounded-sm px-1 pb-1 text-center outline-none focus-visible:focus-ring"
-          >
+          <Tabs.Tab key={s.key} value={i} className="group relative flex flex-col items-center gap-2 rounded-sm px-1 pb-1 text-center outline-none focus-visible:focus-ring">
             <span
               aria-hidden
               className={cn(
@@ -106,20 +86,18 @@ function Process() {
               )}
             />
             <span className={cn("text-table text-balance transition-colors duration-(--dur-1)", i === at ? "text-foreground" : "text-muted-foreground group-hover:text-foreground")}>{s.label}</span>
-          </button>
+          </Tabs.Tab>
         ))}
-      </div>
-      <div
+      </Tabs.List>
+      <Tabs.Panel
         key={stage.key}
-        role="tabpanel"
-        id="guide-stage"
-        aria-labelledby={`guide-tab-${stage.key}`}
+        value={at}
         className="mt-5 rounded-md border border-border bg-surface p-4 animate-in fade-in-0 slide-in-from-bottom-1 duration-(--dur-2) ease-(--ease-out-ui) motion-reduce:slide-in-from-bottom-0 sm:p-5"
       >
         <div className="flex items-baseline justify-between gap-3">
           <h4 className="text-title-sm">{stage.label}</h4>
           <span className="shrink-0 text-meta text-muted-foreground tabular-nums">
-            {at + 1} of {GUIDE_STAGES.length}
+            {at === 0 ? "Before the RFP" : `Stage ${at} of ${stages}`}
           </span>
         </div>
         <p className="mt-1.5 max-w-[68ch] text-body text-pretty">{stage.what}</p>
@@ -144,7 +122,8 @@ function Process() {
           <Compass aria-hidden className="size-3.5" />
           Show me
         </Link>
-      </div>
+      </Tabs.Panel>
+      </Tabs.Root>
     </section>
   );
 }
