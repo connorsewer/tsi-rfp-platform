@@ -1,11 +1,11 @@
 import { inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { Tx } from "@/lib/domain/tx";
-import { people } from "@/lib/domain/schema";
+import { accounts, people } from "@/lib/domain/schema";
 
 /**
- * G-08. The operator keeps the platform: AI models and provider keys, backups, the page script
- * policy, CRM write-back, agent keys' lanes and wake addresses. Who it is lives in the server's
+ * G-08. The operator keeps the platform: AI models and provider keys, backups, CRM write-back,
+ * agent keys' lanes and wake addresses. Who it is lives in the server's
  * OPERATOR_EMAILS, so nobody can grant it from inside the app, an agent least of all (D-183).
  *
  * Unset, every super admin is an operator, as before G-08. Set, only a signed-in super admin whose
@@ -25,8 +25,9 @@ export const listedEmail = (email: string | null | undefined, list: readonly str
 
 /**
  * Whether a signed-in person operates. A person, never an agent; a super admin; with the list set,
- * signed in for real, their email on it, and that email theirs alone, so a second People row given
- * the same address can't share it.
+ * signed in for real, their email on it, and no other account on the same address, so a second
+ * account given it can't share it. A People row without an account doesn't count: it can't sign
+ * in, and getting it an account is an invite to a listed address, which is the operator's.
  */
 export function isOperator(
   db: Db,
@@ -36,7 +37,12 @@ export function isOperator(
   if (who.actor_type === "integration" || who.role !== "super_admin") return false;
   if (!opts.list) return true;
   if (!opts.signedIn || !listedEmail(who.email, opts.list)) return false;
-  const holders = db.select({ n: sql<number>`count(*)` }).from(people).where(sql`lower(trim(${people.email})) = ${norm(who.email!)}`).get();
+  const holders = db
+    .select({ n: sql<number>`count(*)` })
+    .from(people)
+    .innerJoin(accounts, sql`${accounts.person_id} = ${people.person_id}`)
+    .where(sql`lower(trim(${people.email})) = ${norm(who.email!)}`)
+    .get();
   return (holders?.n ?? 0) === 1;
 }
 

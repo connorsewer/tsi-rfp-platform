@@ -64,7 +64,7 @@ export const ACTION_GATES: Record<string, GateSet> = {
   "app/intake/actions.ts convert": ["acting"],
   "app/intake/actions.ts createIntake": ["acting"],
   "app/intake/actions.ts importEmailFiles": ["acting"],
-  "app/intake/actions.ts review": ["acting","superAdmin"],
+  "app/intake/actions.ts review": ["acting", "operator", "superAdmin"],
   "app/intake/actions.ts routeLinkAgain": ["writer"],
   // app/onboarding-actions.ts
   "app/onboarding-actions.ts answerHowAction": [],

@@ -19,6 +19,10 @@ function seed() {
   const db = openDb(":memory:");
   const connor = db.insert(S.people).values({ name: "Connor Laughlin", email: "Connor@Example.com " }).returning().get();
   const nikki = db.insert(S.people).values({ name: "Nikki Parker", email: "nikki@example.com" }).returning().get();
+  db.insert(S.accounts).values([
+    { person_id: connor.person_id, actor_id: "a-connor", role: "super_admin" },
+    { person_id: nikki.person_id, actor_id: "a-nikki", role: "super_admin" },
+  ]).run();
   return { db, connor, nikki };
 }
 
@@ -60,9 +64,11 @@ describe("who operates", () => {
     expect(isOperator(db, { role: "super_admin", email: null, actor_type: "integration" }, { list: null, signedIn: true })).toBe(false);
   });
 
-  it("fails closed when a second People row has the same address", () => {
+  it("fails closed when a second account has the same address, and ignores a People row that can't sign in", () => {
     const { db } = seed();
-    db.insert(S.people).values({ name: "Someone Else", email: "connor@example.com" }).run();
+    const other = db.insert(S.people).values({ name: "Someone Else", email: "connor@example.com" }).returning().get();
+    expect(isOperator(db, { role: "super_admin", email: "connor@example.com" }, { list: LIST, signedIn: true })).toBe(true);
+    db.insert(S.accounts).values({ person_id: other.person_id, actor_id: "a-other", role: "super_admin" }).run();
     expect(isOperator(db, { role: "super_admin", email: "connor@example.com" }, { list: LIST, signedIn: true })).toBe(false);
   });
 

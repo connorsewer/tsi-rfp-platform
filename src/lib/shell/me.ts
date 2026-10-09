@@ -112,8 +112,8 @@ export async function superAdmin(): Promise<Gate> {
 }
 
 /**
- * G-08 (D-183). The platform's own controls: models, provider keys, backups, the page script
- * policy, CRM write-back, agent keys' lanes and wake addresses. A super admin first; then, while
+ * G-08 (D-183). The platform's own controls: models, provider keys, backups, CRM write-back,
+ * agent keys' lanes and wake addresses. A super admin first; then, while
  * OPERATOR_EMAILS is set, a signed-in person whose email is on it. A session is always a person,
  * so an agent's key never gets here; the agent surface asks `isOperator` with its own actor type.
  */
