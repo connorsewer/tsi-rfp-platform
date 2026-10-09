@@ -4,6 +4,7 @@ import type { Db } from "@/lib/domain/db";
 import { content_items, domain_owners } from "@/lib/domain/schema";
 import { coverFor, type SubjectCover } from "@/lib/people/directory";
 import { assignContentOwner } from "./owner";
+import { newBatchId } from "./bulk";
 import { RETIRED_TRUST, isRetired } from "@/lib/domain/trust-sets";
 
 /**
@@ -168,24 +169,28 @@ export function suggestedEntries(db: Db, person_id: string, now = new Date()): S
 
 /**
  * A person accepts one SME's current suggestions: all of them, or only the entries they left
- * ticked (L-18). Each assignment goes on the record under them.
+ * ticked (L-18). Each assignment goes on the record under them, as one bulk batch, so the toast's
+ * Undo reverses them through the bulk undo path (design audit B15).
  */
 export function acceptOwnerSuggestions(
   db: Db,
   input: { person_id: string; actor_id: string; content_item_ids?: string[]; now?: Date },
-): { ok: true; assigned: number } | { ok: false; message: string } {
+): { ok: true; assigned: number; batch_id: string } | { ok: false; message: string } {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
   if (input.content_item_ids && !input.content_item_ids.length) return { ok: false, message: "Pick at least one entry." };
   const only = input.content_item_ids ? new Set(input.content_item_ids) : null;
   const cover = cachedCover(db, input.now ?? new Date());
   const subjects = subjectDomains(db);
+  const batch_id = newBatchId();
   let assigned = 0;
-  for (const item of unowned(db)) {
-    if (only && !only.has(item.id)) continue;
-    const s = suggestFor(item, cover, subjects);
-    if (s?.person_id !== input.person_id) continue;
-    const r = assignContentOwner(db, { content_item_id: item.id, owner_id: s.person_id, actor_id: input.actor_id, reason: `Suggested from the expert map: ${s.subject}` });
-    if (r.ok) assigned++;
-  }
-  return assigned ? { ok: true, assigned } : { ok: false, message: "Nothing left to assign to them." };
+  db.transaction(() => {
+    for (const item of unowned(db)) {
+      if (only && !only.has(item.id)) continue;
+      const s = suggestFor(item, cover, subjects);
+      if (s?.person_id !== input.person_id) continue;
+      const r = assignContentOwner(db, { content_item_id: item.id, owner_id: s.person_id, actor_id: input.actor_id, reason: `Suggested from the expert map: ${s.subject}`, batch_id });
+      if (r.ok) assigned++;
+    }
+  });
+  return assigned ? { ok: true, assigned, batch_id } : { ok: false, message: "Nothing left to assign to them." };
 }

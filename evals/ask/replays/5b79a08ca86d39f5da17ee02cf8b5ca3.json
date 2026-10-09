@@ -8,76 +8,51 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_WxU2UB4N8cZl1lfdHQVHZz3x",
+   "id": "call_lC7gk0bG71MABYv7y21EhB4u",
    "toolName": "page_read"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_WxU2UB4N8cZl1lfdHQVHZz3x",
+   "id": "call_lC7gk0bG71MABYv7y21EhB4u",
    "delta": "{\"path\":\"/rfps/⟨id:1⟩\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_WxU2UB4N8cZl1lfdHQVHZz3x"
+   "id": "call_lC7gk0bG71MABYv7y21EhB4u"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_WxU2UB4N8cZl1lfdHQVHZz3x",
+   "toolCallId": "call_lC7gk0bG71MABYv7y21EhB4u",
    "toolName": "page_read",
    "input": "{\"path\":\"/rfps/⟨id:1⟩\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_03d88c371f155704006ac944bdd9e487d29377287bf60d1bc4"
+     "itemId": "fc_0d225cbea1d15f29006ac95d0544ec87d2b4c71deb6c85ff09"
     }
    }
   },
   {
    "type": "tool-input-start",
-   "id": "call_2xW48TWnj795HWn2UdU4Yxcf",
+   "id": "call_smwR0wO1BGiGTXtQPxUPFD2j",
    "toolName": "library_search"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_2xW48TWnj795HWn2UdU4Yxcf",
-   "delta": "{\"query\":\"SOC 2 Type II certification audit date since\",\"limit\":10}"
+   "id": "call_smwR0wO1BGiGTXtQPxUPFD2j",
+   "delta": "{\"query\":\"SOC 2 Type II certification since audit report date\",\"limit\":10}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_2xW48TWnj795HWn2UdU4Yxcf"
+   "id": "call_smwR0wO1BGiGTXtQPxUPFD2j"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_2xW48TWnj795HWn2UdU4Yxcf",
+   "toolCallId": "call_smwR0wO1BGiGTXtQPxUPFD2j",
    "toolName": "library_search",
-   "input": "{\"query\":\"SOC 2 Type II certification audit date since\",\"limit\":10}",
+   "input": "{\"query\":\"SOC 2 Type II certification since audit report date\",\"limit\":10}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_03d88c371f155704006ac944bdd9f887d29de9157321b7d7fe"
-    }
-   }
-  },
-  {
-   "type": "tool-input-start",
-   "id": "call_Q9mLcT3172lpOh8iuFAf15qM",
-   "toolName": "app_search"
-  },
-  {
-   "type": "tool-input-delta",
-   "id": "call_Q9mLcT3172lpOh8iuFAf15qM",
-   "delta": "{\"query\":\"SOC 2 Type II\",\"rfp_id\":\"⟨id:1⟩\"}"
-  },
-  {
-   "type": "tool-input-end",
-   "id": "call_Q9mLcT3172lpOh8iuFAf15qM"
-  },
-  {
-   "type": "tool-call",
-   "toolCallId": "call_Q9mLcT3172lpOh8iuFAf15qM",
-   "toolName": "app_search",
-   "input": "{\"query\":\"SOC 2 Type II\",\"rfp_id\":\"⟨id:1⟩\"}",
-   "providerMetadata": {
-    "openai": {
-     "itemId": "fc_03d88c371f155704006ac944bdda0487d2b6080c2a862950f3"
+     "itemId": "fc_0d225cbea1d15f29006ac95d0544fc87d2b037027ca7405b4b"
     }
    }
   },
@@ -90,30 +65,30 @@
     "inputTokens": {
      "total": 2972,
      "noCache": 3,
-     "cacheRead": 2916,
-     "cacheWrite": 53
+     "cacheRead": 2969,
+     "cacheWrite": 0
     },
     "outputTokens": {
-     "total": 138,
-     "text": 138,
+     "total": 90,
+     "text": 90,
      "reasoning": 0
     },
     "raw": {
      "input_tokens": 2972,
      "input_tokens_details": {
-      "cache_write_tokens": 53,
-      "cached_tokens": 2916
+      "cache_write_tokens": 0,
+      "cached_tokens": 2969
      },
-     "output_tokens": 138,
+     "output_tokens": 90,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 3110
+     "total_tokens": 3062
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_03d88c371f155704006ac944bc26c887d2b7535607ceee7219",
+     "responseId": "resp_0d225cbea1d15f29006ac95d04274087d282ebda0f738de2fa",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

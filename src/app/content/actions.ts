@@ -131,12 +131,12 @@ export async function suggestedEntriesFor(person_id: string): Promise<SuggestedE
  * D-042: one person's current SME-map suggestions become owner assignments under the actor;
  * with ids (L-18), only the entries left ticked.
  */
-export async function acceptSuggestedOwners(person_id: string, content_item_ids?: string[]): Promise<{ ok: boolean; message: string }> {
+export async function acceptSuggestedOwners(person_id: string, content_item_ids?: string[]): Promise<{ ok: boolean; message: string; batch_id?: string }> {
   const r = acceptOwnerSuggestions(getDb(), { person_id, actor_id: (await acting()), content_item_ids });
   if (!r.ok) return { ok: false, message: r.message };
   revalidatePath("/content");
   revalidatePath("/content/owners");
-  return { ok: true, message: `${r.assigned} ${r.assigned === 1 ? "entry" : "entries"} assigned.` };
+  return { ok: true, message: `${r.assigned} ${r.assigned === 1 ? "entry" : "entries"} assigned.`, batch_id: r.batch_id };
 }
 
 /** D-070 (audit A-08): the library's AI passes, capped, in the background. A person starts it after seeing the estimate. */

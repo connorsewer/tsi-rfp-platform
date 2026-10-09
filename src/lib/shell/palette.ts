@@ -178,9 +178,27 @@ function findAnswers(db: Db, q: string, rfpId: string | null): PaletteEntry[] {
 }
 
 /** Library entries by full text (title, tags and body, FTS5), then by title for anything the index lacks. Top 8. */
+/** Words that ask rather than name ("what is our MFA policy"): left out of the palette's library search. */
+const ASKING = new Set(["what", "whats", "is", "are", "our", "your", "we", "do", "does", "how", "i", "can", "the", "a", "an", "of", "for", "to", "in", "on", "and", "or", "with", "about", "have", "has", "any", "where", "who", "which", "tell", "me", "show"]);
+
+/** The import's category prefixes ("GENERAL - ", "TSI Canada - ", "Pricing - "): a palette row names the entry, not its folder. */
+const IMPORT_PREFIX = /^(?:(?:general|arm|tsi canada|pricing|healthcare|call center|higher education|vetvantage|cx\/?bpo|uas|debtnext)|[A-Z][A-Z0-9 /&]{1,24})\s+[-–]\s+/i;
+export const entryName = (title: string) => {
+  const name = title.replace(IMPORT_PREFIX, "");
+  return name.length >= 8 ? name : title;
+};
+
+/**
+ * Design audit B15: library hits ranked by the Library search's own scorer, on the words that name
+ * something. Entries that hold every word come first and alone; when none does, the four closest
+ * that hold some of them, so a question doesn't fill the list with entries that only share "what is".
+ */
 function findLibrary(db: Db, q: string): PaletteEntry[] {
   const esc = sql`'\\'`;
-  const ranked = searchLibrary(db, q, { limit: 24, snippets: 0 }).map((h) => h.id);
+  const naming = q.split(/\s+/).filter((w) => w && !ASKING.has(w.toLowerCase().replace(/[^a-z0-9]/g, ""))).join(" ") || q;
+  const hits = searchLibrary(db, naming, { limit: 24, snippets: 0 });
+  const whole = hits.filter((h) => !h.near);
+  const ranked = (whole.length ? whole : hits.slice(0, 4)).map((h) => h.id);
   const byText = ranked.length
     ? db
         .select({ id: content_items.content_item_id, title: content_items.title, trust: content_items.trust_status })
@@ -200,7 +218,7 @@ function findLibrary(db: Db, q: string): PaletteEntry[] {
   return [...byText, ...byTitle]
     .filter((c) => !seen.has(c.id) && seen.add(c.id))
     .slice(0, 8)
-    .map((c) => ({ id: `lib:${c.id}`, label: clip(c.title, 90), detail: encode("trust", c.trust).label, href: `/content/${c.id}` }));
+    .map((c) => ({ id: `lib:${c.id}`, label: clip(entryName(c.title), 90), detail: encode("trust", c.trust).label, href: `/content/${c.id}` }));
 }
 
 function rfpEntry(r: RfpRow): PaletteEntry {

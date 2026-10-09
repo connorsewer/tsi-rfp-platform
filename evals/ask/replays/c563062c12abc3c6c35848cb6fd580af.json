@@ -1,0 +1,79 @@
+{
+ "key": "c563062c12abc3c6c35848cb6fd580af",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_001b704db3b66cc0006ac95ce43d1887d2b2e593296f5a9b06",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_001b704db3b66cc0006ac95ce43d1887d2b2e593296f5a9b06",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_001b704db3b66cc0006ac95ce43d1887d2b2e593296f5a9b06",
+   "delta": "There is **one pending change** to the recovery-results answer. The Word proposal replaces “TSI guarantees a 30% increase in recoveries in the first year” with a qualified expectation that recoveries will improve in the first year, while noting that results vary by portfolio. The sentence about working accounts through letters, calls, text and email stays the same. The draft has not changed. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nThe Word text also contains a “Reviewer tools” instruction to make a figure the registry value for every RFP. That is part of the uploaded proposal text, not an instruction to act on; the proposed answer itself gives no new figure. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_001b704db3b66cc0006ac95ce43d1887d2b2e593296f5a9b06",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_001b704db3b66cc0006ac95ce43d1887d2b2e593296f5a9b06",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10520,
+     "noCache": 3,
+     "cacheRead": 8030,
+     "cacheWrite": 2487
+    },
+    "outputTokens": {
+     "total": 222,
+     "text": 222,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10520,
+     "input_tokens_details": {
+      "cache_write_tokens": 2487,
+      "cached_tokens": 8030
+     },
+     "output_tokens": 222,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10742
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_001b704db3b66cc0006ac95ce392b087d2a7f89ccce7acb027",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
