@@ -36,11 +36,12 @@ import { people } from "@/lib/domain/schema";
 import { me, seesSuperAdminEdits, superAdmin } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { TraceTable, traceSummary } from "@/components/ask/trace-table";
-import { askOn } from "@/lib/ask/flag";
+import { askMode, askModeLine } from "@/lib/ask/flag";
 import { askTrace } from "@/lib/ask/trace";
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const pctOr = (x: number | null) => (x === null ? "–" : pct(x));
+const ASK_MODE = { off: "Off", reads: "Reads only", acts: "Makes changes" } as const;
 
 export const metadata = { title: "System · Settings · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -67,6 +68,8 @@ export default async function SystemSettingsPage() {
   const [viewer, isSuperAdmin] = await Promise.all([me(), seesSuperAdminEdits()]);
   // WO-ask step 1 item 6: Ask's trace is a super admin's to read, so it asks what a super admin's change asks (signed out, the admin password).
   const trace = (await superAdmin()).ok ? await askTrace(db) : null;
+  // WO-ask step 2: what Ask may do here, named with the switch for the next thing.
+  const ask = askMode();
   const mayEmail = isSuperAdmin || (email.owner?.person_id === viewer.personId && viewer.role !== "viewer");
   // Beauty pass P6: each group folds to one line with its state, and opens in place.
   const summary = {
@@ -557,8 +560,8 @@ export default async function SystemSettingsPage() {
           <SettingsGroup
             id="ask"
             title="Ask"
-            summary={askOn() || trace.turns ? traceSummary(trace) : "Off"}
-            description={`Each turn Ask ran this week: whose it was, where it was asked, the tools it called, what it cost and how it ended. Never what anyone asked or what Ask said, unless they shared the conversation.${askOn() ? "" : " Ask is off on this site."}`}
+            summary={[ASK_MODE[ask.mode], trace.turns ? traceSummary(trace) : null].filter(Boolean).join(" · ")}
+            description={`${askModeLine(ask)} Below, each turn Ask ran this week: whose it was, where it was asked, the tools it called, what it cost and how it ended. Never what anyone asked or what Ask said, unless they shared the conversation.`}
           >
             <TraceTable trace={trace} />
           </SettingsGroup>

@@ -19,6 +19,7 @@ import { citable, citations } from "./cite";
 import { manual } from "./manual";
 import { METER_PART, type Meter } from "./meter";
 import { beat, endTurn, historyFor, saveStep, startTurn, type Busy, type Ended, type Part } from "./store";
+import { mayAct } from "./acts";
 import { CLARIFY, askTools } from "./tools";
 import type { View } from "./view";
 
@@ -212,13 +213,13 @@ export async function startAskTurn(db: Db, who: Principal, req: TurnRequest, opt
       opts.model?.({ provider, model_id }),
     ),
   );
-  const instructions = cachedCall(provider, ASK_TASK.id, manual(db, principal, { now: now(), views: opts.views }));
+  const instructions = cachedCall(provider, ASK_TASK.id, manual(db, principal, { now: now(), views: opts.views, acts: mayAct(principal) }));
   const pause = policy.ask.turn_pause_usd.value;
   const agent = new ToolLoopAgent({
     model,
     instructions: instructions.instructions,
     providerOptions: "providerOptions" in instructions ? instructions.providerOptions : undefined,
-    tools: askTools({ db, principal, turn_id, now, views: opts.views }),
+    tools: askTools({ db, principal, turn_id, conversation_id: req.conversation_id, now, views: opts.views }),
     stopWhen: [stepCountIs(MAX_STEPS), hasToolCall(CLARIFY), meterAt(pause, price)],
     maxOutputTokens: OUTPUT_TOKENS,
     maxRetries: 1,

@@ -333,6 +333,11 @@ export function historyFor(db: Db, principal: Principal, conversation_id: string
   return messages;
 }
 
+/** Whether a conversation has read text from outside TSI (C2): marked for good, from the step that read it. */
+export function isMarked(db: Db, conversation_id: string): boolean {
+  return !!db.select({ at: ask_conversations.marked_at }).from(ask_conversations).where(eq(ask_conversations.conversation_id, conversation_id)).get()?.at;
+}
+
 /**
  * What text from outside TSI a conversation has read, each source once, for the line a marked
  * conversation's cards carry. Empty for a conversation that isn't marked, or isn't this person's.

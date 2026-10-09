@@ -8,3 +8,41 @@ import { cspMode } from "@/lib/shell/csp";
 export function askOn(ask = process.env.ASK, csp = process.env.CSP): boolean {
   return ask === "on" && cspMode(csp) === "enforce";
 }
+
+/**
+ * WO-ask step 2. Whether Ask may act: its do and show tools, and presses on its cards. `ASK_ACTS=on`
+ * on top of `askOn`, off by default, so turning Ask on to read can never turn on its writes. It
+ * stays off in production until staging (D-104) has run it: an agent that changes records meets
+ * the staging copy first.
+ */
+export function askActsOn(acts = process.env.ASK_ACTS, ask = process.env.ASK, csp = process.env.CSP): boolean {
+  return acts === "on" && askOn(ask, csp);
+}
+
+/**
+ * WO-ask step 2, oversight's decision B. In a conversation that read text from outside TSI (marked),
+ * Ask's acts still run, each event saying so. `ASK_ACTS_MARKED=cards`, off by default, is the
+ * fallback: there, every act goes on a card the person presses instead.
+ */
+export function markedActsOnCards(mode = process.env.ASK_ACTS_MARKED): boolean {
+  return mode === "cards";
+}
+
+/** What Ask may do on this site, for Settings › System: nothing, read, or act; and where a marked conversation's acts go. */
+export interface AskMode {
+  mode: "off" | "reads" | "acts";
+  marked: "run" | "cards";
+}
+
+export function askMode(acts = process.env.ASK_ACTS, ask = process.env.ASK, csp = process.env.CSP, marked = process.env.ASK_ACTS_MARKED): AskMode {
+  return { mode: askActsOn(acts, ask, csp) ? "acts" : askOn(ask, csp) ? "reads" : "off", marked: markedActsOnCards(marked) ? "cards" : "run" };
+}
+
+/** The sentence Settings › System says about Ask's switches: what it does now, and what turns on the next thing. */
+export function askModeLine({ mode, marked }: AskMode): string {
+  if (mode === "off") return "Ask is off on this site. It comes on with ASK=on and CSP=enforce.";
+  if (mode === "reads") return "Ask reads and answers, and changes nothing. Its changes come on with ASK_ACTS=on, once staging has run them.";
+  return `Ask makes the changes people ask it for (ASK_ACTS=on): one Undo this turn can reverse runs, and every other goes on a card the person presses. ${
+    marked === "cards" ? "In a conversation that read text from outside TSI, every change goes on a card (ASK_ACTS_MARKED=cards)." : "In a conversation that read text from outside TSI, its changes still run, and each says so on the record."
+  }`;
+}

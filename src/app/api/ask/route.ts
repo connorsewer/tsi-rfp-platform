@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import type { Principal } from "@/lib/actions/principal";
 import { refuse } from "@/lib/actions/refusal";
+import { mayAct } from "@/lib/ask/acts";
 import { askOn } from "@/lib/ask/flag";
 import { withKeepalive } from "@/lib/ask/keepalive";
 import { citedIds, sourcesFor } from "@/lib/ask/sources";
@@ -98,7 +99,9 @@ export async function GET(request: NextRequest) {
     if (!turn) return NextResponse.json(refuse("not_allowed", "That turn can't be found."), { status: 404 });
     return NextResponse.json({ ok: true, role: principal.role, spend, turn: { ...turn, spent_usd: turnSpend(db, [turn.turn_id]).get(turn.turn_id) ?? 0 }, sources: sourcesFor(db, citedIds([turn])) });
   }
-  if (!id) return NextResponse.json({ ok: true, role: principal.role, spend, conversations: conversationsFor(db, principal) });
+  // Whether Ask may make changes for this person (WO-ask step 2), so the panel says what it can do.
+  const acts = mayAct(principal);
+  if (!id) return NextResponse.json({ ok: true, role: principal.role, acts, spend, conversations: conversationsFor(db, principal) });
   const limit = Limit.safeParse(query.get("limit") ?? undefined);
   if (!limit.success) return NextResponse.json(refuse("invalid_input", `A limit is a number of turns from 1 to ${MAX_TURNS}.`), { status: 400 });
   const loaded = loadConversation(db, principal, id, { before: query.get("before"), limit: limit.data });
@@ -110,6 +113,7 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({
     ok: true,
     role: principal.role,
+    acts,
     spend,
     conversation: loaded.conversation,
     turns: loaded.turns.map((t) => ({ ...t, spent_usd: spent.get(t.turn_id) ?? 0 })),

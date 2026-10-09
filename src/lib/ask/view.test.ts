@@ -25,4 +25,13 @@ describe("A turn's memo", () => {
     expect(() => memo("rfp", sync)).toThrow("No such RFP.");
     expect(memo("rfp", sync)).toBe(7);
   });
+
+  it("forgets what it kept when an act clears it, so a read after the act sees it", () => {
+    const memo = turnMemo();
+    let n = 0;
+    expect(memo("acts", () => ++n)).toBe(1);
+    expect(memo("acts", () => ++n)).toBe(1);
+    memo.clear();
+    expect(memo("acts", () => ++n)).toBe(2);
+  });
 });

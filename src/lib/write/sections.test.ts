@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { runAction } from "@/lib/actions/define";
@@ -7,6 +7,14 @@ import { openActs } from "@/lib/today/acts";
 import { SECTION_ACTIONS } from "./section-actions";
 import { documentOf } from "./document";
 import { markSectionReady, outlineSections, readySections, reopenSection } from "./sections";
+
+// Ask may act here (WO-ask step 2: ASK_ACTS on top of ASK and CSP=enforce); define.test.ts covers it off.
+beforeEach(() => {
+  vi.stubEnv("ASK", "on");
+  vi.stubEnv("CSP", "enforce");
+  vi.stubEnv("ASK_ACTS", "on");
+});
+afterEach(() => vi.unstubAllEnvs());
 
 const NEIL = "neil.writer";
 const NIKKI = "nikki.parker";

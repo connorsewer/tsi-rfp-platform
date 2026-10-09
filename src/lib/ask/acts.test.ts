@@ -1,0 +1,198 @@
+import type { ToolSet } from "ai";
+import { eq } from "drizzle-orm";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
+import { defineAction, type ActionDef } from "@/lib/actions/define";
+import { appendEvent } from "@/lib/actions/events";
+import type { Principal } from "@/lib/actions/principal";
+import { definitions } from "@/lib/actions/registry";
+import { openDb } from "@/lib/domain/db";
+import * as S from "@/lib/domain/schema";
+import { actWay, toolsFor, type ActResult } from "./acts";
+import { openConversation } from "./store";
+import { turnMemo } from "./view";
+
+// WO-ask step 2: Ask's acts are the action definitions, offered while Ask may act, run under the
+// person's role, with every event naming the turn. D-181's press rule: only an act Undo reverses runs.
+
+beforeEach(() => {
+  vi.stubEnv("ASK", "on");
+  vi.stubEnv("CSP", "enforce");
+  vi.stubEnv("ASK_ACTS", "on");
+});
+afterEach(() => vi.unstubAllEnvs());
+
+const joanna: Principal = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer", via: "ask", correlation_id: "turn-7", turn_id: "turn-7" };
+
+/** A record the acts change, with its version, as a card's preview reads it. */
+const task = { title: "Call the buyer", version: 1 };
+let runs = 0;
+const input = z.object({ rfp_id: z.string().min(1).describe("The RFP's id."), task_id: z.string().min(1), title: z.string().min(1, { error: "Name the task." }) });
+const run = (i: z.output<typeof input>, { db, principal }: { db: ReturnType<typeof openDb>; principal: Principal }) => {
+  runs++;
+  if (i.title === "nope") return { ok: false, message: "That name is taken." };
+  task.title = i.title;
+  task.version++;
+  // Its own correlation id, as plan and section acts record theirs.
+  appendEvent(db, { ...principal, correlation_id: `task-edit-${i.task_id}` }, { event_type: "task.renamed", rfp_id: i.rfp_id, related_object_type: "task", related_object_id: i.task_id, metadata: { title: i.title } });
+  return { ok: true, message: `Renamed to ${i.title}.` };
+};
+const preview = (i: z.output<typeof input>) => ({ says: `Rename "${task.title}" to "${i.title}"`, versions: { [`tasks:${i.task_id}`]: task.version } });
+const base = { who: "writer" as const, input, rfp: (i: z.output<typeof input>) => i.rfp_id, run };
+
+const rename = defineAction({ ...base, name: "test_rename", title: "Rename a task", describe: "Renames a plan task.", class: "do", undo: "reversed", preview });
+const blindRename = defineAction({ ...base, name: "test_blind_rename", title: "Rename a task", describe: "Renames a plan task.", class: "do", undo: "reversed" });
+const retitle = defineAction({ ...base, name: "test_retitle", title: "Retitle a task", describe: "Retitles a plan task for good.", class: "do", undo: "none", preview });
+const noPreview = defineAction({ ...base, name: "test_no_preview", title: "Retitle", describe: "Retitles a plan task for good.", class: "do", undo: "none" });
+const adminOnly = defineAction({ ...base, name: "test_admin_rename", title: "Rename", describe: "Renames a plan task.", class: "do", undo: "reversed", who: "super_admin" });
+const confirm = defineAction({ ...base, name: "test_confirm", title: "Confirm", describe: "Confirms a plan.", class: "confirm", undo: "none", preview });
+const DEFS = [rename, blindRename, retitle, noPreview, adminOnly, confirm] as unknown as ActionDef[];
+
+const exec = (tools: ToolSet, name: string, args: unknown, toolCallId = "c1") =>
+  (tools[name] as unknown as { execute: (i: unknown, o: unknown) => Promise<ActResult> }).execute(args, { toolCallId, messages: [], context: {} });
+
+function setup() {
+  const db = openDb(":memory:");
+  const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Acts", issuer_name: "Issuer", lifecycle_state: "drafting" }).returning().get();
+  const convo = openConversation(db, joanna, { scope: "rfp", rfp_id: rfp.rfp_id });
+  if (!convo.ok) throw new Error(convo.message);
+  const conversation_id = convo.conversation.conversation_id;
+  const memo = turnMemo();
+  const tools = (who: Principal = joanna, defs: readonly ActionDef[] = DEFS) => toolsFor({ db, principal: who, turn_id: "turn-7", conversation_id, memo, defs });
+  const call = (name: string, args: unknown, toolCallId = "c1") => exec(tools(), name, args, toolCallId);
+  const events = () => db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "task.renamed")).all();
+  const mark = () => db.update(S.ask_conversations).set({ marked_at: new Date().toISOString() }).where(eq(S.ask_conversations.conversation_id, conversation_id)).run();
+  return { db, rfp_id: rfp.rfp_id, memo, tools, call, events, mark };
+}
+
+beforeEach(() => {
+  task.title = "Call the buyer";
+  task.version = 1;
+  runs = 0;
+});
+
+describe("which acts Ask may take", () => {
+  it("runs an act Undo reverses, puts any other do or show act with a preview on a card, and has no tool for the rest", () => {
+    expect(actWay(rename)).toBe("runs");
+    expect(actWay(blindRename)).toBe("runs");
+    expect(actWay(retitle)).toBe("card");
+    expect(actWay(noPreview)).toBe(null);
+    expect(actWay(confirm)).toBe(null);
+    expect(actWay({ class: "line", undo: "none" })).toBe(null);
+  });
+
+  it("offers a writer the acts their role may run, each described by its definition's own sentence", () => {
+    const { tools } = setup();
+    const offered = tools();
+    expect(Object.keys(offered).sort()).toEqual(["test_blind_rename", "test_rename", "test_retitle"]);
+    expect(offered.test_rename.description).toBe("Renames a plan task. It runs as soon as you call it, as the person, and Undo this turn reverses it. Say what you did.");
+    expect(offered.test_retitle.description).toBe(
+      "Retitles a plan task for good. It doesn't run: it puts a card in the conversation saying what it will do, and runs only if the person presses it. The card says it can't be undone. Say what it will do, never that it is done.",
+    );
+    expect(Object.keys(tools({ ...joanna, role: "super_admin" }))).toContain("test_admin_rename");
+  });
+
+  it("offers nothing to a viewer, nor while Ask's acts are off", () => {
+    const { tools } = setup();
+    expect(tools({ ...joanna, role: "viewer" })).toEqual({});
+    for (const [name, value] of [["ASK_ACTS", ""], ["ASK", ""], ["CSP", "report-only"]]) {
+      vi.stubEnv(name, value);
+      expect(tools()).toEqual({});
+      vi.stubEnv("ASK_ACTS", "on");
+      vi.stubEnv("ASK", "on");
+      vi.stubEnv("CSP", "enforce");
+    }
+  });
+
+  it("gives every registered act Ask can take a describe, so none is offered without its words", () => {
+    const takeable = definitions().filter((d) => actWay(d) !== null);
+    expect(takeable.filter((d) => !d.describe).map((d) => d.name)).toEqual([]);
+  });
+});
+
+describe("an act Ask runs", () => {
+  it("runs as the person and says what it did, with the turn every event names", async () => {
+    const { call, events, rfp_id } = setup();
+    expect(await call("test_rename", { rfp_id, task_id: "t1", title: "Call SGI's buyer" })).toEqual({
+      ok: true,
+      did: "Rename a task",
+      said: "Renamed to Call SGI's buyer.",
+      undo: "reversed",
+      opens: `/rfps/${rfp_id}`,
+      recorded: { turn_id: "turn-7", via: "ask" },
+    });
+    expect(task.title).toBe("Call SGI's buyer");
+    expect(events()).toMatchObject([{ actor_id: "joanna.neal", correlation_id: "task-edit-t1", metadata: { title: "Call SGI's buyer", via: "ask", turn_id: "turn-7" } }]);
+    expect(events()[0].metadata).not.toHaveProperty("marked");
+  });
+
+  it("writes once for a call sent twice", async () => {
+    const { call, events, rfp_id } = setup();
+    const first = await call("test_rename", { rfp_id, task_id: "t1", title: "Call SGI's buyer" }, "c9");
+    expect(await call("test_rename", { rfp_id, task_id: "t1", title: "Call SGI's buyer" }, "c9")).toEqual(first);
+    expect(runs).toBe(1);
+    expect(events()).toHaveLength(1);
+  });
+
+  it("clears the turn's memo before and after, so a page read next sees the change", async () => {
+    const { tools, memo, rfp_id } = setup();
+    memo("plan", () => "before");
+    let during: unknown;
+    const spy = defineAction({ ...rename, name: "test_spy", run: (i, ctx) => ((during = memo("plan", () => "during")), run(i, ctx)) });
+    await exec(tools(joanna, [spy as unknown as ActionDef]), "test_spy", { rfp_id, task_id: "t1", title: "x" });
+    expect(during).toBe("during");
+    expect(memo("plan", () => "after")).toBe("after");
+  });
+
+  it("refuses in the one shape, with what to do next", async () => {
+    const { call, rfp_id } = setup();
+    expect(await call("test_rename", { rfp_id, task_id: "t1", title: "" })).toEqual({ ok: false, code: "invalid_input", error: "Name the task.", fix: "Read the page again for the right ids and values, then call it once more." });
+    expect(await call("test_rename", { rfp_id, task_id: "t1", title: "nope" })).toMatchObject({ ok: false, code: "invalid_input", error: "That name is taken." });
+  });
+
+  it("stops once Ask's acts are turned off, even mid-turn", async () => {
+    const { tools, rfp_id } = setup();
+    const offered = tools();
+    vi.stubEnv("ASK_ACTS", "");
+    const r = await exec(offered, "test_rename", { rfp_id, task_id: "t1", title: "x" });
+    expect(r).toMatchObject({ ok: false, code: "not_allowed", error: "Ask can't make changes here yet. Make this change on the page." });
+    expect(runs).toBe(0);
+  });
+});
+
+describe("an act on a card", () => {
+  it("makes a card saying what pressing does, and runs nothing", async () => {
+    const { call, db, rfp_id } = setup();
+    const r = await call("test_retitle", { rfp_id, task_id: "t1", title: "Call SGI's buyer" });
+    expect(r).toMatchObject({ ok: true, card: { says: 'Rename "Call the buyer" to "Call SGI\'s buyer"', undo: "none" }, waits: "The person presses the card to run it. Say what it will do; don't say it is done." });
+    expect(runs).toBe(0);
+    expect(db.select().from(S.proposed_changes).all()).toMatchObject([{ action: "test_retitle", batch_id: "turn-7", created_by: "joanna.neal", decision: "pending" }]);
+  });
+});
+
+describe("a marked conversation", () => {
+  it("still runs an act Undo reverses, and every event says the conversation was marked (decision B)", async () => {
+    const { call, events, mark, rfp_id } = setup();
+    mark();
+    expect(await call("test_rename", { rfp_id, task_id: "t1", title: "Call SGI's buyer" })).toMatchObject({ ok: true, recorded: { turn_id: "turn-7", via: "ask", marked: true } });
+    expect(events()[0].metadata).toMatchObject({ via: "ask", turn_id: "turn-7", marked: true });
+  });
+
+  it("puts every act on a card instead with ASK_ACTS_MARKED=cards, and refuses one with no card yet", async () => {
+    const { call, events, mark, db, rfp_id } = setup();
+    vi.stubEnv("ASK_ACTS_MARKED", "cards");
+    // Not marked yet: it runs.
+    expect(await call("test_rename", { rfp_id, task_id: "t1", title: "First" }, "c1")).toMatchObject({ ok: true, did: "Rename a task" });
+    mark();
+    expect(await call("test_rename", { rfp_id, task_id: "t1", title: "Second" }, "c2")).toMatchObject({ ok: true, card: { says: 'Rename "First" to "Second"', undo: "reversed" } });
+    expect(await call("test_blind_rename", { rfp_id, task_id: "t1", title: "Third" }, "c3")).toEqual({
+      ok: false,
+      code: "not_allowed",
+      error: "This conversation read text from outside TSI, so Ask puts its changes on cards, and this one has no card yet. Make this change on the page.",
+      fix: "Tell the person why, and who can, and open the page where it's done.",
+    });
+    expect(task.title).toBe("First");
+    expect(events()).toHaveLength(1);
+    expect(db.select().from(S.proposed_changes).all()).toHaveLength(1);
+  });
+});

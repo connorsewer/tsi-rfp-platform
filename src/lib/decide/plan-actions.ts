@@ -3,7 +3,7 @@ import { defineAction } from "@/lib/actions/define";
 import { gateway } from "@/lib/ai-gateway/index";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 import { continueChain, startStep } from "@/lib/chain/steps";
-import { SUPPORT_TIER } from "@/lib/domain/enums";
+import { MILESTONE_STATUS, SUPPORT_TIER, TASK_STATUS } from "@/lib/domain/enums";
 import { startAutopilot } from "@/lib/draft/autopilot";
 import { setFormKind, sortRequiredForms } from "@/lib/extract/required-forms";
 import { label } from "@/lib/rfp/labels";
@@ -19,7 +19,11 @@ import { addTask, editMilestone, editTask, removeTask, setMilestoneStatus } from
  */
 type Said = { ok: boolean; message: string };
 
-const rfp_id = z.string().min(1);
+// What each field is, and where its id is found: the words Ask's tools carry (WO-ask step 2).
+const rfp_id = z.string().min(1).describe("The RFP's id.");
+const task_id = z.string().min(1).describe("The task's id, from the RFP's Plan & assign page.");
+const milestone_id = z.string().min(1).describe("The milestone's id, from the RFP's Plan & assign page.");
+const day = (what: string) => z.string().describe(`${what}, as YYYY-MM-DD.`);
 const onRfp = (i: { rfp_id: string }) => i.rfp_id;
 
 export const PLAN_ACTIONS = {
@@ -27,6 +31,7 @@ export const PLAN_ACTIONS = {
   plan_draw: defineAction({
     name: "plan_draw",
     title: "Draft the plan",
+    describe: "Starts drafting the RFP's plan of tasks, milestones and owners as a background job.",
     class: "do",
     who: "writer",
     undo: "none",
@@ -42,6 +47,7 @@ export const PLAN_ACTIONS = {
   plan_sort_forms: defineAction({
     name: "plan_sort_forms",
     title: "Sort the forms",
+    describe: "Sorts the RFP's required documents into Forms, the buyer's own documents, and Exhibits, what TSI provides.",
     class: "do",
     who: "writer",
     undo: "none",
@@ -57,10 +63,11 @@ export const PLAN_ACTIONS = {
   plan_move_form: defineAction({
     name: "plan_move_form",
     title: "Move a form",
+    describe: "Moves one required document between Forms (kind form) and Exhibits (kind document).",
     class: "do",
     who: "writer",
     undo: "none",
-    input: z.object({ rfp_id, required_artifact_id: z.string().min(1), kind: z.enum(["form", "document"]) }),
+    input: z.object({ rfp_id, required_artifact_id: z.string().min(1).describe("The required document's id, from Plan & assign."), kind: z.enum(["form", "document"]).describe("form for Forms, document for Exhibits.") }),
     rfp: onRfp,
     run: (i, { db, principal }): Said => setFormKind(db, { ...i, actor_id: principal.actor_id }),
   }),
@@ -74,6 +81,7 @@ export const PLAN_ACTIONS = {
   plan_confirm: defineAction({
     name: "plan_confirm",
     title: "Confirm tier and plan",
+    describe: "Records the RFP's support tier and approves its plan, which moves the RFP to drafting.",
     class: "confirm",
     who: "writer",
     undo: "none",
@@ -113,10 +121,11 @@ export const PLAN_ACTIONS = {
   plan_save_kickoff_answers: defineAction({
     name: "plan_save_kickoff_answers",
     title: "Save the kick-off answers",
+    describe: "Saves the RFP's kick-off answers, each keyed by its question's id, with the questions as they were asked.",
     class: "do",
     who: "writer",
     undo: "none",
-    input: z.object({ rfp_id, answers: z.record(z.string(), z.string()), asked: z.array(z.object({ id: z.string(), text: z.string().max(300) })) }),
+    input: z.object({ rfp_id, answers: z.record(z.string(), z.string()).describe("Each answer, keyed by its kick-off question's id."), asked: z.array(z.object({ id: z.string(), text: z.string().max(300) })).describe("The kick-off questions as Plan & assign shows them.") }),
     rfp: onRfp,
     run: (i, { db, principal }): Said => {
       const result = recordKickoffAnswers(db, { ...i, actor_id: principal.actor_id });
@@ -132,6 +141,7 @@ export const PLAN_ACTIONS = {
   plan_set_kickoff_questions: defineAction({
     name: "plan_set_kickoff_questions",
     title: "Change the kick-off questions",
+    describe: "Replaces the kick-off questions every plan asks, keeping a question's id when it stays.",
     class: "do",
     who: "super_admin",
     undo: "none",
@@ -148,10 +158,11 @@ export const PLAN_ACTIONS = {
   plan_assign_task: defineAction({
     name: "plan_assign_task",
     title: "Assign a task",
+    describe: "Gives a plan task to a person, or back to its role when the owner is null.",
     class: "do",
     who: "writer",
     undo: "none",
-    input: z.object({ rfp_id, task_id: z.string().min(1), owner_id: z.string().nullable() }),
+    input: z.object({ rfp_id, task_id, owner_id: z.string().nullable().describe("The person's id, from Plan & assign's people, or null to give the task back to its role.") }),
     rfp: onRfp,
     run: (i, { db, principal }): Said => {
       const result = assignTaskOwner(db, { ...i, actor_id: principal.actor_id });
@@ -164,10 +175,11 @@ export const PLAN_ACTIONS = {
   plan_set_task_status: defineAction({
     name: "plan_set_task_status",
     title: "Set a task's status",
+    describe: "Sets a plan task's status.",
     class: "do",
     who: "writer",
     undo: "none",
-    input: z.object({ rfp_id, task_id: z.string().min(1), status: z.string() }),
+    input: z.object({ rfp_id, task_id, status: z.string().describe(`One of ${TASK_STATUS.join(", ")}.`) }),
     rfp: onRfp,
     run: (i, { db, principal }): Said => {
       const result = setTaskStatus(db, { ...i, actor_id: principal.actor_id });
@@ -180,10 +192,11 @@ export const PLAN_ACTIONS = {
   plan_add_task: defineAction({
     name: "plan_add_task",
     title: "Add a task",
+    describe: "Adds a task to the RFP's plan, with a title and a due date.",
     class: "do",
     who: "writer",
     undo: "none",
-    input: z.object({ rfp_id, title: z.string(), due: z.string() }),
+    input: z.object({ rfp_id, title: z.string(), due: day("When it is due") }),
     rfp: onRfp,
     run: (i, { db, principal }): Said => {
       const result = addTask(db, { ...i, actor_id: principal.actor_id });
@@ -196,10 +209,11 @@ export const PLAN_ACTIONS = {
   plan_edit_task: defineAction({
     name: "plan_edit_task",
     title: "Edit a task",
+    describe: "Renames a plan task or changes its due date.",
     class: "do",
     who: "writer",
     undo: "none",
-    input: z.object({ rfp_id, task_id: z.string().min(1), title: z.string(), due: z.string() }),
+    input: z.object({ rfp_id, task_id, title: z.string(), due: day("When it is due") }),
     rfp: onRfp,
     run: (i, { db, principal }): Said => {
       const result = editTask(db, { ...i, actor_id: principal.actor_id });
@@ -212,10 +226,11 @@ export const PLAN_ACTIONS = {
   plan_remove_task: defineAction({
     name: "plan_remove_task",
     title: "Remove a task",
+    describe: "Takes a task off the plan, which works only for one added by hand or one nobody has started.",
     class: "do",
     who: "writer",
     undo: "none",
-    input: z.object({ rfp_id, task_id: z.string().min(1) }),
+    input: z.object({ rfp_id, task_id }),
     rfp: onRfp,
     run: (i, { db, principal }): Said => {
       const result = removeTask(db, { ...i, actor_id: principal.actor_id });
@@ -228,10 +243,11 @@ export const PLAN_ACTIONS = {
   plan_edit_milestone: defineAction({
     name: "plan_edit_milestone",
     title: "Edit a milestone",
+    describe: "Renames a plan milestone or changes its date.",
     class: "do",
     who: "writer",
     undo: "none",
-    input: z.object({ rfp_id, milestone_id: z.string().min(1), title: z.string(), date: z.string() }),
+    input: z.object({ rfp_id, milestone_id, title: z.string(), date: day("The milestone's date") }),
     rfp: onRfp,
     run: (i, { db, principal }): Said => {
       const result = editMilestone(db, { ...i, actor_id: principal.actor_id });
@@ -244,10 +260,11 @@ export const PLAN_ACTIONS = {
   plan_set_milestone_status: defineAction({
     name: "plan_set_milestone_status",
     title: "Set a milestone's status",
+    describe: "Sets a plan milestone's status.",
     class: "do",
     who: "writer",
     undo: "none",
-    input: z.object({ rfp_id, milestone_id: z.string().min(1), status: z.string() }),
+    input: z.object({ rfp_id, milestone_id, status: z.string().describe(`One of ${MILESTONE_STATUS.join(", ")}.`) }),
     rfp: onRfp,
     run: (i, { db, principal }): Said => {
       const result = setMilestoneStatus(db, { ...i, actor_id: principal.actor_id });

@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import type { z } from "zod";
 import { decideProposed } from "@/lib/changes/proposed";
-import { chargeTo } from "@/lib/domain/charge";
+import { chargeOf, chargeTo } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
 import { ask_conversations, ask_turns, proposed_changes } from "@/lib/domain/schema";
 import { sha256Hex } from "@/lib/text/hash";
@@ -22,8 +22,10 @@ import { REGISTRY } from "./registry";
  * the person pressing through `runAction`. The AI SDK's toolApproval is not used: its signature
  * breaks on an edit and it has no staleness check.
  *
- * In this step only `show` acts get cards. A `confirm` card is the always-human form (AGENTS.md
- * rule 12, DESIGN.md:326), with its rationale and unpreselected choice, and arrives with it in step 3.
+ * A `show` act gets a card, and so does a `do` act with no reverse (step 2): D-181's do runs with
+ * Undo, so one Undo this turn couldn't reverse waits for a person's press instead, and the card says
+ * it can't be undone. A `confirm` card is the always-human form (AGENTS.md rule 12, DESIGN.md:326),
+ * with its rationale and unpreselected choice, and arrives with it in step 3.
  */
 
 export type Card = typeof proposed_changes.$inferSelect & { action: string };
@@ -46,10 +48,18 @@ function canonical(value: unknown): string {
 type Sealed = Pick<Card, "proposed_change_id" | "action" | "action_input" | "preview" | "versions_read" | "created_by" | "batch_id" | "rfp_id">;
 const sealOf = (c: Sealed) => sha256Hex(canonical([c.proposed_change_id, c.action, c.action_input, c.preview, c.versions_read, c.created_by, c.batch_id, c.rfp_id]));
 
+/**
+ * Whether an act can go on a card: a show act or a do act. A do act Undo this turn couldn't reverse
+ * always goes on one (D-181's press rule); one it could reverse runs, unless a marked conversation
+ * puts acts on cards (`ASK_ACTS_MARKED=cards`, `lib/ask/acts.ts`). A confirm act waits for step 3's
+ * always-human form, and the line has no card.
+ */
+export const cardable = (def: Pick<ActionDef, "class">) => def.class === "show" || def.class === "do";
+
 const sameVersions = (a: Record<string, number | string> | null, b: Record<string, number | string>) => canonical(a ?? {}) === canonical(b);
 
 /**
- * Makes a card for a `show` act: the input is checked as a run would check it (who, the closed
+ * Makes a card for an act that goes on one (`cardable`): the input is checked as a run would check it (who, the closed
  * RFP), the preview drawn, and the card stored on the turn (its batch is the principal's
  * correlation id) with one `proposed_change.proposed` event. The same tool call sent again gets
  * the same card.
@@ -61,7 +71,8 @@ export async function mintCard<S extends z.ZodType>(
   raw: unknown,
   opts: { idempotency_key?: string; reason?: string } = {},
 ): Promise<Minted | ActionRefusal> {
-  if (def.class !== "show") throw new Error(`${def.name} is a ${def.class} act; only a show act gets a card${def.class === "confirm" ? " until the always-human form arrives (WO-ask step 3)" : ""}.`);
+  if (!cardable(def))
+    throw new Error(`${def.name} is a ${def.class} act; only a show or do act gets a card${def.class === "confirm" ? " until the always-human form arrives (WO-ask step 3)" : ""}.`);
   if (!def.preview) throw new Error(`${def.name} has no preview, so it can't be put on a card.`);
   const preview = def.preview;
 
@@ -163,7 +174,7 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
 
   if (row.action === null) {
     const text = typeof body.edits?.text === "string" ? body.edits.text : undefined;
-    const decided = await chargeTo({ owner: principal.actor_id, via: principal.via }, async () =>
+    const decided = await chargeTo(chargeOf(principal), async () =>
       decideProposed(db, {
         change_id: row.proposed_change_id,
         decision: body.decision,
@@ -180,10 +191,11 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
   const card = row as Card;
   const mine = card.created_by === principal.actor_id;
   if (!mine && !shared(db, card)) return refuse("not_allowed", "Only the person who asked for this card can press it, unless they share the conversation with the RFP team.");
-  const on = mine ? { ...principal, correlation_id: card.batch_id } : principal;
+  // The maker presses on the card's turn, so every event the press writes names that turn, as an act Ask ran does (oversight L1 on #381).
+  const on: Principal = mine ? { ...principal, correlation_id: card.batch_id, turn_id: card.batch_id } : principal;
   if (card.seal !== sealOf(card)) return stale("This card changed after it was made, so it can't be pressed. Ask again for a fresh one.");
   const def = lookup(card.action);
-  if (!def || def.class !== "show") return stale("That act can't be pressed from a card any more. Ask again.");
+  if (!def || !cardable(def)) return stale("That act can't be pressed from a card any more. Ask again.");
   const input = card.action_input ?? {};
 
   const decide = (decision: "accepted" | "rejected") =>
@@ -193,7 +205,7 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
       .where(and(eq(proposed_changes.proposed_change_id, card.proposed_change_id), eq(proposed_changes.decision, "pending")))
       .run().changes === 1;
   const record = (decision: "accepted" | "rejected", metadata: Record<string, unknown> = {}) =>
-    appendEvent(db, on, {
+    chargeTo(chargeOf(on), () => appendEvent(db, on, {
       rfp_id: card.rfp_id,
       event_type: decision === "accepted" ? "proposed_change.accepted" : "proposed_change.rejected",
       previous_state: "pending",
@@ -201,7 +213,7 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
       related_object_type: "proposed_change",
       related_object_id: card.proposed_change_id,
       metadata: { source: card.source, batch_id: card.batch_id, action: card.action, ...metadata },
-    });
+    }));
 
   // Leaving a card changes nothing, so it needs no more than a person who can write.
   if (body.decision === "rejected") {

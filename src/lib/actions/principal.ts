@@ -18,6 +18,8 @@ export interface Principal {
   via: Via;
   correlation_id: string;
   turn_id?: string;
+  /** Ask is acting in a conversation that read text from outside TSI: its events say so (WO-ask step 2). */
+  marked?: true;
 }
 
 export type PrincipalResult = { ok: true; principal: Principal } | ActionRefusal;

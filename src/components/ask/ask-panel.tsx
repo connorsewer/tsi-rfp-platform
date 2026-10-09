@@ -361,7 +361,7 @@ export function AskPanel({
           </button>
         )}
         {ask.turns.length === 0 ? (
-          <Empty rfpName={rfpName} viewer={viewer} onPick={setDraft} />
+          <Empty rfpName={rfpName} viewer={viewer} acts={ask.acts} onPick={setDraft} />
         ) : (
           ask.turns.map((t) =>
             replaced.has(t.turn_id) ? (
@@ -503,7 +503,7 @@ function Spend({ spend, turn }: { spend: MySpend; turn: ShownTurn | null }) {
   );
 }
 
-function Empty({ rfpName, viewer, onPick }: { rfpName: string | null; viewer: boolean; onPick: (text: string) => void }) {
+function Empty({ rfpName, viewer, acts, onPick }: { rfpName: string | null; viewer: boolean; acts: boolean; onPick: (text: string) => void }) {
   const moves = rfpName
     ? ["Where does this RFP stand?", "Which questions still need an answer?", "What's due this week?"]
     : ["What needs me today?", "Which RFPs are due next?", viewer ? "How have we answered SOC 2 questions before?" : "What's waiting on my review?"];
@@ -517,7 +517,11 @@ function Empty({ rfpName, viewer, onPick }: { rfpName: string | null; viewer: bo
           </button>
         ))}
       </div>
-      <p className="text-meta text-tertiary">Ask reads the app as you, answers with its sources, and changes nothing.</p>
+      <p className="text-meta text-tertiary">
+        {acts
+          ? "Ask reads the app as you and answers with its sources. It changes something only when you ask, and a change it can't undo waits on a card for you to press."
+          : "Ask reads the app as you, answers with its sources, and changes nothing."}
+      </p>
     </div>
   );
 }

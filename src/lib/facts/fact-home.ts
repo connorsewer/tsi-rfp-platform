@@ -306,10 +306,11 @@ export const FACT_HOME_ACTIONS = {
   fact_place_change: defineAction({
     name: "fact_place_change",
     title: "Place an answer's new figure for a fact",
+    describe: "Places an accepted change's new figure for a fact: kept for this RFP, added as a scoped fact, or made the fact's value.",
     class: "do",
     who: "writer",
     undo: "none",
-    input: z.object({ rfp_id: z.string().min(1), change_id: z.string().min(1), fact_id: z.string().min(1), home: z.enum(["keep", "scoped", "update"]) }),
+    input: z.object({ rfp_id: z.string().min(1).describe("The RFP's id."), change_id: z.string().min(1).describe("The accepted change's id, from the RFP's Changes page."), fact_id: z.string().min(1).describe("The fact's id, from Facts."), home: z.enum(["keep", "scoped", "update"]).describe("keep for this RFP only, scoped to add a scoped fact, update to make it the fact's value.") }),
     rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}`, "/content/facts"],
     run: (i, { db, principal }): FactHomeResult => {
@@ -321,10 +322,11 @@ export const FACT_HOME_ACTIONS = {
   fact_value_remove: defineAction({
     name: "fact_value_remove",
     title: "Take back a fact's value for an RFP or line of business",
+    describe: "Takes back a fact's value set for one RFP or one line of business, so the registry's value applies again.",
     class: "do",
     who: "writer",
     undo: "none",
-    input: z.object({ fact_id: z.string().min(1), scope: z.enum(["rfp", "line_of_business"]), scope_id: z.string().min(1) }),
+    input: z.object({ fact_id: z.string().min(1).describe("The fact's id, from Facts."), scope: z.enum(["rfp", "line_of_business"]), scope_id: z.string().min(1).describe("The RFP's id, or the line of business, the value was set for.") }),
     // A value kept for an RFP is that RFP's, so a closed one refuses the take-back like any other write on it.
     rfp: (i) => (i.scope === "rfp" ? i.scope_id : ""),
     refresh: (i) => ["/content/facts", ...(i.scope === "rfp" ? [`/rfps/${i.scope_id}`] : [])],
@@ -333,10 +335,11 @@ export const FACT_HOME_ACTIONS = {
   fact_request_decide: defineAction({
     name: "fact_request_decide",
     title: "Answer a request to update a fact",
+    describe: "Answers a request to update a fact the person keeps, applying it or dismissing it.",
     class: "do",
     who: "writer",
     undo: "none",
-    input: z.object({ request_id: z.string().min(1), decision: z.enum(["apply", "dismiss"]) }),
+    input: z.object({ request_id: z.string().min(1).describe("The request's id, from Facts."), decision: z.enum(["apply", "dismiss"]) }),
     refresh: () => ["/content/facts"],
     run: (i, { db, principal }) => decideFactRequest(db, { ...i, actor_id: principal.actor_id, ids: ids(principal), role: principal.role }),
   }),

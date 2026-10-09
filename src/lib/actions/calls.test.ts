@@ -1,11 +1,19 @@
 import { eq } from "drizzle-orm";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { defineAction, runAction } from "./define";
 import { appendEvent } from "./events";
 import type { Principal } from "./principal";
+
+// Ask may act here (WO-ask step 2: ASK_ACTS on top of ASK and CSP=enforce); define.test.ts covers it off.
+beforeEach(() => {
+  vi.stubEnv("ASK", "on");
+  vi.stubEnv("CSP", "enforce");
+  vi.stubEnv("ASK_ACTS", "on");
+});
+afterEach(() => vi.unstubAllEnvs());
 
 // WO-ask step 0b (H2): a replayed tool call with the same idempotency key writes once.
 

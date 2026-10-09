@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { askOn } from "./flag";
+import { askActsOn, askMode, askModeLine, askOn } from "./flag";
 
 describe("the Ask flag", () => {
   it("is off unless ASK=on, and stays off until CSP is enforced", () => {
@@ -8,5 +8,24 @@ describe("the Ask flag", () => {
     expect(askOn("on", "report")).toBe(false);
     expect(askOn("true", "enforce")).toBe(false);
     expect(askOn("on", "enforce")).toBe(true);
+  });
+
+  it("lets Ask act only with ASK_ACTS=on on top of Ask itself", () => {
+    expect(askActsOn(undefined, "on", "enforce")).toBe(false);
+    expect(askActsOn("true", "on", "enforce")).toBe(false);
+    expect(askActsOn("on", undefined, "enforce")).toBe(false);
+    expect(askActsOn("on", "on", "report")).toBe(false);
+    expect(askActsOn("on", "on", "enforce")).toBe(true);
+  });
+
+  it("names what Ask does on Settings › System, and the switch for the next thing", () => {
+    expect(askMode(undefined, undefined, undefined, undefined)).toEqual({ mode: "off", marked: "run" });
+    expect(askModeLine(askMode(undefined, "on", undefined))).toBe("Ask is off on this site. It comes on with ASK=on and CSP=enforce.");
+    expect(askMode("on", "on", "enforce").mode).toBe("acts");
+    // ASK_ACTS alone turns nothing on.
+    expect(askMode("on", undefined, "enforce").mode).toBe("off");
+    expect(askModeLine(askMode(undefined, "on", "enforce"))).toContain("changes nothing. Its changes come on with ASK_ACTS=on");
+    expect(askModeLine(askMode("on", "on", "enforce", undefined))).toContain("its changes still run, and each says so on the record");
+    expect(askModeLine(askMode("on", "on", "enforce", "cards"))).toContain("every change goes on a card (ASK_ACTS_MARKED=cards)");
   });
 });

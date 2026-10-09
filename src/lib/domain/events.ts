@@ -9,7 +9,8 @@ import type { Tx } from "./tx";
  * Every act, agent and job writes its event here, so what every row carries is decided once:
  * who acted (`actor_type`, `actor_id`), which act it belongs to (`correlation_id`) and how the act
  * arrived, `via` in the metadata (WO-ask: a stored field, never a prefix on the correlation id).
- * An event written inside an act takes its `via` from the act (`./charge`) unless it names one.
+ * An event written inside an act takes its `via` from the act (`./charge`) unless it names one, and
+ * an act Ask ran adds its `turn_id`, and `marked` when the conversation read text from outside TSI.
  * `events.test.ts` guards that nothing else inserts a row.
  */
 export type WorkflowEventRow = typeof workflow_events.$inferSelect;
@@ -19,10 +20,15 @@ export interface WorkflowEventInput extends Omit<typeof workflow_events.$inferIn
   via?: Via;
 }
 
-/** The metadata as stored: the event's own, with `via` when the act it belongs to has one. */
+/**
+ * The metadata as stored: the event's own, with `via` when the act it belongs to has one, and, for an
+ * act Ask ran, its turn and whether the conversation was marked (WO-ask step 2).
+ */
 function withVia(metadata: Record<string, unknown> | null | undefined, via: Via | undefined): Record<string, unknown> {
-  const how = via ?? currentCharge().via;
-  return how ? { ...(metadata ?? {}), via: how } : (metadata ?? {});
+  const charge = currentCharge();
+  const how = via ?? charge.via;
+  if (!how && !charge.turn_id) return metadata ?? {};
+  return { ...(metadata ?? {}), ...(how ? { via: how } : {}), ...(charge.turn_id ? { turn_id: charge.turn_id } : {}), ...(charge.marked ? { marked: true } : {}) };
 }
 
 /** Appends one event and returns the row as written (its sequence, id and time). */

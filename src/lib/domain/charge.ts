@@ -14,6 +14,10 @@ export interface Charge {
   /** A person's `actor_id`, `agent.<name>`, or `system`. */
   owner: string;
   via: Via | null;
+  /** The Ask turn an act runs in, so every event it writes names the turn whatever its own correlation id (Undo this turn). */
+  turn_id?: string;
+  /** The act ran in a conversation that read text from outside TSI (WO-ask step 2, D-181). */
+  marked?: true;
 }
 
 export const SYSTEM_OWNER = "system";
@@ -24,6 +28,11 @@ const store = new AsyncLocalStorage<Charge>();
 /** Who the work running now is charged to. Outside any act or run, the system. */
 export function currentCharge(): Charge {
   return store.getStore() ?? SYSTEM_WORK;
+}
+
+/** The charge for an act a principal runs: the person, how it arrived, and the Ask turn and mark when it has them. */
+export function chargeOf(p: { actor_id: string; via: Via; turn_id?: string; marked?: true }): Charge {
+  return { owner: p.actor_id, via: p.via, ...(p.turn_id ? { turn_id: p.turn_id } : {}), ...(p.marked ? { marked: true as const } : {}) };
 }
 
 /** Runs `work`, and everything it starts and awaits, charged to `charge`. */
