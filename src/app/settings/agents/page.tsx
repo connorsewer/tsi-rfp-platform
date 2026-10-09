@@ -52,7 +52,7 @@ function outcome(status: string | null): string {
 /** The token's first characters, opened if it is sealed (G-32c); none when it can't be read, so saving asks for it again. */
 function tokenHint(db: Db, h: NonNullable<ReturnType<typeof hookFor>>): string | null {
   try {
-    return hookSecrets(db, h).token?.slice(0, 16) ?? null;
+    return hookSecrets(db, h, process.env, { seal: false }).token?.slice(0, 16) ?? null;
   } catch {
     return null;
   }

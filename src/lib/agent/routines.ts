@@ -125,12 +125,22 @@ export function setHook(
     };
 
   const secret = input.format === "signed_json" ? SECRET_PREFIX + randomBytes(24).toString("base64url") : null;
+  // A secret sealed under a SECRETS_KEY that is gone or changed can't be kept: saving again mints a new one.
+  let keptSecret: string | null = null;
+  if (existing?.secret) {
+    try {
+      openSecret(existing.secret, env);
+      keptSecret = existing.secret;
+    } catch {
+      keptSecret = null;
+    }
+  }
   const values = {
     key_id: key.key_id,
     url: new URL(input.url.trim()).href,
     format: input.format,
     // G-32c: sealed under SECRETS_KEY when it is set; a secret already sealed stays as it is.
-    secret: sealSecret(secret ?? existing?.secret ?? SECRET_PREFIX + randomBytes(24).toString("base64url"), env),
+    secret: sealSecret(secret ?? keptSecret ?? SECRET_PREFIX + randomBytes(24).toString("base64url"), env),
     token: input.format === "claude_routine" && token ? sealSecret(token, env) : null,
     created_by: input.actor_id,
     created_at: new Date().toISOString(),
@@ -169,10 +179,16 @@ export function hookFor(db: Db, key_id: string): HookRow | null {
  * Stored before SECRETS_KEY was set, they are sealed now, on this first read. Throws
  * SecretUnavailable (a sentence) when they were sealed and the key is gone or changed.
  */
-export function hookSecrets(db: Db, hook: HookRow, env: Record<string, string | undefined> = process.env): { secret: string; token: string | null } {
+export function hookSecrets(
+  db: Db,
+  hook: HookRow,
+  env: Record<string, string | undefined> = process.env,
+  opts: { seal?: boolean } = {},
+): { secret: string; token: string | null } {
   const secret = openSecret(hook.secret, env);
   const token = hook.token ? openSecret(hook.token, env) : null;
-  if (secretsKeyState(env) === "set" && (!isSealed(hook.secret) || (hook.token && !isSealed(hook.token)))) {
+  // A page read passes seal: false, so rendering never writes; the next delivery seals.
+  if (opts.seal !== false && secretsKeyState(env) === "set" && (!isSealed(hook.secret) || (hook.token && !isSealed(hook.token)))) {
     const sealed = { secret: sealSecret(secret, env), token: token ? sealSecret(token, env) : null };
     db.update(agent_hooks).set(sealed).where(eq(agent_hooks.hook_id, hook.hook_id)).run();
     Object.assign(hook, sealed);

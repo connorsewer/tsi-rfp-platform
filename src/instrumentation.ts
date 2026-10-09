@@ -1,5 +1,6 @@
 import type { Instrumentation } from "next";
 import { log } from "@/lib/log/logger";
+import { secretsKeyProblem } from "@/lib/shell/secrets";
 
 /**
  * Next calls this once when the server starts. AI plan 2.6: start the background queue's worker
@@ -11,6 +12,12 @@ import { log } from "@/lib/log/logger";
  */
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
+  // G-32c: a short SECRETS_KEY refuses the start; Railway's healthcheck keeps the running deploy.
+  const keyProblem = secretsKeyProblem();
+  if (keyProblem) {
+    log.error("secrets", keyProblem);
+    throw new Error(keyProblem);
+  }
   const [{ getDb }, { maybeSweep }] = await Promise.all([import("@/lib/domain/db"), import("@/lib/retrieve/sweep")]);
   scheduleSweep(() => maybeSweep(getDb()), getDb);
   if (process.env.RECOVER_JOBS !== "off") {

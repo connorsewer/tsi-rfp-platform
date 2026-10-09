@@ -21,6 +21,17 @@ export function secretsKeyState(env: Env = process.env): SecretsKeyState {
   return raw.length < SECRETS_KEY_MIN ? "short" : "set";
 }
 
+/**
+ * Why the server must not start, or null. A SECRETS_KEY that is set but short is a mistake, not a
+ * choice: starting would store every secret unencrypted while the variable says otherwise. The
+ * sentence never carries the value.
+ */
+export function secretsKeyProblem(env: Env = process.env): string | null {
+  return secretsKeyState(env) === "short"
+    ? `SECRETS_KEY is set but shorter than ${SECRETS_KEY_MIN} characters, so the server did not start. Set it to a longer random value (openssl rand -base64 32), or remove it.`
+    : null;
+}
+
 function key(env: Env): Buffer | null {
   return secretsKeyState(env) === "set" ? createHash("sha256").update(env.SECRETS_KEY!.trim()).digest() : null;
 }

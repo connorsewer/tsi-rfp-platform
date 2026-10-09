@@ -115,7 +115,7 @@ If the volume itself is gone, attach a new one at `/app/data`, then run the same
 
 A wake address on Settings › Agents keeps a signing secret, and a Claude routine's token, in the database. With `SECRETS_KEY` set on the service they are stored encrypted (AES-256-GCM); without it they are stored as they are, and Settings › Agents says so. To turn it on:
 
-1. Make a value: `openssl rand -base64 32` (it must be 32 characters or more).
+1. Make a value: `openssl rand -base64 32`. It must be 32 characters or more: a shorter value stops the server starting (the running deploy stays up and the log says why).
 2. Railway › tsi-rfp-platform › Variables › `SECRETS_KEY` = that value, and deploy.
 
 Secrets saved before then are encrypted the first time they are used. Keep the value somewhere safe beside the other service variables: if it is lost or changed, the app can't read what it encrypted, turns those wake addresses off, and says so; saving each address again (and pasting a routine's token again) makes new ones. A backup carries the encrypted values, not the key.

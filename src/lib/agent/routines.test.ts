@@ -450,6 +450,21 @@ describe("delivery (D-103)", () => {
     expect(db.select().from(S.agent_hooks).get()).toMatchObject({ disabled_reason: "Turned off: its secret can't be read", last_status: expect.stringMatching(/SECRETS_KEY isn't set/) });
   });
 
+  it("saving a routine address again after SECRETS_KEY changed mints a new secret, and it fires (G-32c)", async () => {
+    const keyA = { ...env, SECRETS_KEY: "a".repeat(44) };
+    const keyB = { ...env, SECRETS_KEY: "b".repeat(44) };
+    const { db, key } = setup();
+    expect(setHook(db, { key_id: key.key_id, url: ROUTINE_URL, format: "claude_routine", token: ROUTINE_TOKEN, actor_id: "nikki.parker" }, keyA).ok).toBe(true);
+    const before = db.select().from(S.agent_hooks).get()!.secret;
+    // Under key B the old secret can't be opened, so the re-save (with the token pasted again) replaces it.
+    expect(setHook(db, { key_id: key.key_id, url: ROUTINE_URL, format: "claude_routine", token: ROUTINE_TOKEN, actor_id: "nikki.parker" }, keyB).ok).toBe(true);
+    expect(db.select().from(S.agent_hooks).get()!.secret).not.toBe(before);
+    sendTest(db, key.key_id, new Date(), keyB);
+    const { calls, post } = recorder(200);
+    expect(await deliverDue(db, new Date(), post, keyB)).toEqual({ sent: 1, failed: 0 });
+    expect(calls[0].headers.authorization).toBe(`Bearer ${ROUTINE_TOKEN}`);
+  });
+
   it("fires a Claude routine with its token and a short text", async () => {
     const { db, key } = setup();
     setHook(
