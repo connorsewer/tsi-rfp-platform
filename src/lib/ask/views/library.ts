@@ -12,10 +12,10 @@ import { outside } from "../untrusted";
 import { defineView } from "../view";
 
 /**
- * A library entry's words as Ask reads them: an import nobody has reviewed is the document's, and
- * comes back marked; once a person has reviewed it, the words are TSI's (library-entry.ts).
+ * A library entry's words as Ask reads them, its title included: an import nobody has reviewed is
+ * the document's, and comes back marked; once a person has reviewed it, the words are TSI's.
  */
-export function entryWords(trust_status: string, text: string | null | undefined) {
+export function entryWords(trust_status: string | null, text: string | null | undefined) {
   return trust_status === "imported_unreviewed" ? outside("library_import", text) : text || null;
 }
 
@@ -28,7 +28,7 @@ const MARKS = new RegExp(`[${MARK_OPEN}${MARK_CLOSE}]`, "g");
  * The Library, filtered, searched and sorted from the URL as the page is (`?trust=`, `?topic=`,
  * `?queue=`, `?sort=`, `?q=`…): its health line, the counts beside each filter, and the first
  * entries in the list by title, trust, owner, use and dates, not their words. A search adds each
- * listed entry's matching snippet, which comes back marked when the entry is an unreviewed import.
+ * listed entry's matching snippet. An unreviewed import's title and snippet come back marked.
  */
 export const libraryView = defineView({
   route: "/content",
@@ -90,7 +90,7 @@ export const libraryView = defineView({
       retired_hidden: filters.all ? 0 : filterRows(base, { ...filters, all: true }, now).length - filtered.length,
       entries: shown.map((r) => ({
         id: r.id,
-        title: r.title,
+        title: entryWords(r.trust, r.title),
         trust: r.trust,
         type: r.type,
         topics: r.topic,

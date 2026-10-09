@@ -28,7 +28,7 @@ export interface OwnerSuggestion {
   basis: "subject" | "topic";
 }
 
-type Item = { id: string; title: string; domains: string[]; lobs: string[]; subject: string | null };
+type Item = { id: string; title: string; trust_status: string; domains: string[]; lobs: string[]; subject: string | null };
 type Cover = (domain: string, lob: string | null, subject?: string | null) => SubjectCover;
 
 /** D-045: the SME map subject the tagging pass read for an item, when it was sure enough. */
@@ -80,7 +80,7 @@ function subjectDomains(db: Db): Map<string, string> {
 
 function unowned(db: Db): Item[] {
   return db
-    .select({ id: content_items.content_item_id, title: content_items.title, domains: content_items.domain_tags, lobs: content_items.line_of_business_tags, metadata: content_items.metadata })
+    .select({ id: content_items.content_item_id, title: content_items.title, trust_status: content_items.trust_status, domains: content_items.domain_tags, lobs: content_items.line_of_business_tags, metadata: content_items.metadata })
     .from(content_items)
     // D-145: a folded copy follows the entry it was folded into; it is not an entry to own.
     .where(and(isNull(content_items.owner_id), notInArray(content_items.trust_status, [...RETIRED_TRUST]), sql`json_extract(${content_items.metadata}, '$.refine.duplicate_of') is null`))
@@ -105,7 +105,8 @@ export interface SuggestedOwnerGroup {
   backups: string[];
   subjects: string[];
   count: number;
-  examples: string[];
+  /** The first few entries, with their trust: an unreviewed import's title is its document's words. */
+  examples: Array<{ title: string; trust_status: string }>;
 }
 
 export interface OwnerSuggestions {
@@ -138,7 +139,7 @@ export function ownerSuggestions(db: Db, now = new Date()): OwnerSuggestions {
     g.count++;
     if (s.backup && !g.backups.includes(s.backup)) g.backups.push(s.backup);
     if (!g.subjects.includes(s.subject)) g.subjects.push(s.subject);
-    if (g.examples.length < 3) g.examples.push(item.title);
+    if (g.examples.length < 3) g.examples.push({ title: item.title, trust_status: item.trust_status });
     byPerson.set(s.person_id, g);
   }
   out.groups = [...byPerson.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));

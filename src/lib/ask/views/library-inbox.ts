@@ -16,12 +16,13 @@ const TEXT_MAX = 400;
 /**
  * Where a candidate's words came from. An answer approved on an RFP is TSI's; an expert's answer is
  * the expert's; a shipped proposal's rewording was read in from its file and nobody has reviewed
- * it, and its section heading came with it. The questions are the buyer's, except an expert
- * question with no requirement, which goes by its subject.
+ * it, and its section heading came with it. The questions are the buyer's, and so is an expert
+ * question's subject where it has no requirement: it was drafted from the buyer's question and can
+ * quote it, as the Expert questions view reads it.
  */
 function wordsOf(c: InboxCandidate) {
   const text = (s: string): string | Outside | null => (c.source === "sme_answer" ? outside("expert_reply", s) : c.source === "shipped_answer" ? outside("library_import", s) : s);
-  const question = c.requirement_id || c.source === "shipped_answer" ? outside("buyer_file", c.question) : c.question;
+  const question = outside("buyer_file", c.question);
   const label = c.source === "shipped_answer" ? outside("library_import", c.label) : c.label;
   return { text, question, label };
 }
@@ -33,7 +34,7 @@ const flagOf = (f: GovernanceFlag, words: (s: string) => unknown) => ({ flag: en
  * rewordings offered back to the library, each with the entry it is closest to; above them, the
  * figures library answers state differently from the registry (D-123) and the edits people made
  * to an entry's words on more than one RFP. Nothing enters on its own. The buyers' questions, the
- * experts' answers, a shipped rewording, and an unreviewed import's words come back marked.
+ * experts' answers, a shipped rewording, and an unreviewed import's title and words come back marked.
  */
 export const libraryInboxView = defineView({
   route: "/content/inbox",
@@ -54,13 +55,13 @@ export const libraryInboxView = defineView({
         registry: g.value_text,
         // The figures the facts check read out of the answers: numbers, with a unit word at most.
         stated: g.stated,
-        edits: g.edits.map((e) => ({ id: e.id, entry: { id: e.content_item_id, title: e.title, trust: e.trust_status, version: e.version }, from: e.from, to: e.to })),
+        edits: g.edits.map((e) => ({ id: e.id, entry: { id: e.content_item_id, title: entryWords(e.trust_status, e.title), trust: e.trust_status, version: e.version }, from: e.from, to: e.to })),
       })),
       repeated_edits: {
         compared_at: swept_at,
         edits: proposals.map((p) => ({
           id: p.id,
-          entry: { id: p.content_item_id, title: p.title, trust: p.trust_status, version: p.version },
+          entry: { id: p.content_item_id, title: entryWords(p.trust_status, p.title), trust: p.trust_status, version: p.version },
           from: entryWords(p.trust_status, p.from),
           // What people wrote in its place on their RFPs' answers.
           to: p.to,
@@ -85,7 +86,7 @@ export const libraryInboxView = defineView({
           by: c.by,
           at: c.at,
           offer: c.kind === "revise" ? "update_entry" : "new_entry",
-          closest: c.match ? { id: c.match.content_item_id, title: c.match.title, trust: c.match.trust_status, version: c.match.version, overlap: c.match.similarity, same_by_jev: c.match.same ?? null } : null,
+          closest: c.match ? { id: c.match.content_item_id, title: entryWords(c.match.trust_status, c.match.title), trust: c.match.trust_status, version: c.match.version, overlap: c.match.similarity, same_by_jev: c.match.same ?? null } : null,
           names_client: c.names_client,
           topics: c.domains,
           line_of_business: c.lob,

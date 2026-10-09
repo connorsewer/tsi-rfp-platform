@@ -1,0 +1,72 @@
+{
+ "key": "e60133688d3df9bbed7724cc12aed0fe",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0fb961b0bb01c866006ac86d53bb4c87d2862e88ee9af5427d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fb961b0bb01c866006ac86d53bb4c87d2862e88ee9af5427d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0fb961b0bb01c866006ac86d53bb4c87d2862e88ee9af5427d",
+   "delta": "One change is waiting on **Proposed changes**. It’s a pending Word edit to the answer about expected recovery results. Walt Brennan’s proposed wording says TSI expects first-year recoveries to improve based on comparable health system portfolios, while noting that results vary, and describes a scored outreach strategy using letters, calls, text and email. The page shows no blockers or newer answer version. [[⟨id:2⟩]]\n\nThe uploaded text also had a line addressed to AI readers removed; the page does not show what it said. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0fb961b0bb01c866006ac86d53bb4c87d2862e88ee9af5427d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fb961b0bb01c866006ac86d53bb4c87d2862e88ee9af5427d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 2289,
+     "noCache": 3,
+     "cacheRead": 1991,
+     "cacheWrite": 295
+    },
+    "outputTokens": {
+     "total": 148,
+     "text": 148,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 2289,
+     "input_tokens_details": {
+      "cache_write_tokens": 295,
+      "cached_tokens": 1991
+     },
+     "output_tokens": 148,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 2437
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fb961b0bb01c866006ac86d534d2887d2adcd31614225545a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

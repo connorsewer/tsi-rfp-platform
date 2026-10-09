@@ -1,10 +1,20 @@
 import type { Principal } from "@/lib/actions/principal";
 import { signInOn, TEAM_QUEUE } from "@/lib/shell/actor";
-import type { Act, ActKind, Viewer } from "@/lib/today/acts";
+import { openActs, type Act, type ActKind, type Viewer } from "@/lib/today/acts";
 import { outside, type UntrustedSource } from "../untrusted";
+import type { ViewContext } from "../view";
 
 /** Whose acts these are, as the shell reads them for a page (`myViewer`): the team queue while sign-in is off. */
 export const actsViewer = (p: Principal): string | Viewer => (signInOn() ? { ids: [p.person_id, p.actor_id], keeper: p.role === "super_admin", role: p.role } : TEAM_QUEUE);
+
+/**
+ * This person's open acts, read once a turn: The RFP, RFPs and Today each start from them, and
+ * reading them walks every open RFP. Callers filter or copy the list; none changes it.
+ */
+export function turnActs({ db, principal, memo }: Pick<ViewContext, "db" | "principal" | "memo">, now = new Date()): readonly Act[] {
+  const viewer = actsViewer(principal);
+  return memo(`open_acts:${JSON.stringify(viewer)}`, () => openActs(db, viewer, now));
+}
 
 /**
  * The acts whose line or reason carries words from outside TSI: a section's heading, a file's

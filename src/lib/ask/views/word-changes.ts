@@ -1,12 +1,14 @@
 import { changesView } from "@/lib/export/changes-view";
 import { outside } from "../untrusted";
 import { defineView } from "../view";
+import { entryWords } from "./library";
 
 /**
  * D-178. Export › Changes from Word: what an edited working copy brought back for this RFP's
- * answers, each change waiting, accepted or rejected on its own. The questions are the buyer's; the
- * file, its edited words and the authors its tracked changes name are whoever edited it's. Both
- * come back marked.
+ * answers, each change waiting, accepted or rejected on its own, and whether it adds a claim TSI
+ * can't make. The questions are the buyer's; the file, its edited words and the authors its tracked
+ * changes name are whoever edited it's; an unreviewed import's title is its document's. All come
+ * back marked.
  */
 export const wordChangesView = defineView({
   route: "/rfps/[rfp_id]/export/changes/[import_id]",
@@ -26,13 +28,15 @@ export const wordChangesView = defineView({
       waiting: rows.filter((c) => c.decision === "pending").length,
       changes: rows.map((c) => ({
         id: c.change_id,
-        on: c.target_type === "response_item" ? { answer: c.label, question: outside("buyer_file", c.question) } : { entry: c.question },
+        on: c.target_type === "response_item" ? { answer: c.label, question: outside("buyer_file", c.question) } : { entry: entryWords(c.trust, c.question) },
         proposal: outside("word_upload", c.editable),
         authors: c.authors.length ? outside("word_upload", c.authors.join(", ")) : null,
         base_version: c.base_version,
         current_version: c.current_version,
         // The answer moved on after the copy was downloaded: read the proposal against what's there now.
         moved_on: c.current_text !== null,
+        // D-086: claims TSI can't make that the change would add; accepting refuses until they are edited out (see changes.ts).
+        blocked: c.blocked,
         decision: c.decision,
         decided_by: c.decided,
         saved_as_version: c.result_version,

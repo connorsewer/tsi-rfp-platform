@@ -6,9 +6,15 @@ import { defineView } from "../view";
 
 type Summary = Record<string, unknown> & { classification?: string; level?: string };
 
-const lines = (l: FactorLine[]) => l.map((f) => ({ text: f.text, cites: f.cites.map((c) => c.ev) }));
+/** The reader's lines about the package. They are made of the RFP's own files and can quote them, so they come back marked as the buyer's. */
+const lines = (l: FactorLine[]) => l.map((f) => ({ text: outside("buyer_file", f.text), cites: f.cites.map((c) => c.ev) }));
 
-/** Decision: the package's suggestion and its reading, the decisions on record, and similar past bids. */
+/**
+ * Decision: the package's suggestion and its reading, the decisions on record, and similar past
+ * bids. The package's summary, gates, factors, risks and missing information are the reader's
+ * words about the buyer's files, so they come back marked, as a gate's reasons do on Requirements.
+ * A past bid's reasons from the CRM come back marked as the CRM's.
+ */
 export const decisionPageView = defineView({
   route: "/rfps/[rfp_id]/decision",
   title: "Decision",
@@ -42,13 +48,13 @@ export const decisionPageView = defineView({
         decision_due: pkg.decision_due_at,
         generated_at: pkg.generated_at,
         run: pkg.ai_run_id,
-        executive_summary: pkg.executive_summary,
+        executive_summary: outside("buyer_file", pkg.executive_summary),
         scores: pkg.dimension_scores,
         gates: { classification: gate.classification ?? null, blockers: lines(factorLines("Candidate blocker", gate.blockers)), conditions: lines(factorLines("Condition", gate.conditions)) },
         attractiveness: { level: attr.level ?? null, factors: lines(factorLines("Factor", attr.positive_factors)), concerns: lines(factorLines("Concern", attr.concerns)) },
         feasibility: { level: feas.level ?? null, factors: lines(factorLines("Factor", feas.factors)) },
         risk: { level: risk.level ?? null, risks: lines(factorLines("Risk", risk.risks)) },
-        missing: pkg.missing_information,
+        missing: pkg.missing_information.map((m) => outside("buyer_file", m)),
       },
       decisions: v.decisions.map((d) => ({
         decision: d.decision,

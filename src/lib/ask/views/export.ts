@@ -7,7 +7,11 @@ const n = (v: unknown) => Number(v ?? 0);
 /** When a file was last written, and its name (S-03: never a server path). */
 const written = (e: ExportEventRow | undefined) => (e ? { at: e.event_at, file: String(e.metadata.path ?? "").split("/").pop() || null, event: `event:${e.sequence}` } : null);
 
-/** Submit › Export: the pre-flight, the buyer's files and the Word document, the working copies back from Word, the CRM fields. Nothing here is sent; a person sends it. */
+/**
+ * Submit › Export: the pre-flight, the buyer's files and the Word document, the working copies back
+ * from Word, the CRM fields. Nothing here is sent; a person sends it. The buyer's file names come
+ * back marked, and so does a working copy's, which is whoever uploaded it's to name.
+ */
 export const exportView = defineView({
   route: "/rfps/[rfp_id]/export",
   title: "Export",
@@ -28,7 +32,7 @@ export const exportView = defineView({
           approved_without_a_cell: f && Array.isArray(f.metadata.unslotted) ? f.metadata.unslotted.length : null,
         };
       }),
-      working_copies_back: p.uploads.slice(0, 5).map((u) => ({ id: u.document_import_id, file: u.file_name, at: u.uploaded_at, changed: u.summary.changed, to_review: u.pending, accepted: u.accepted })),
+      working_copies_back: p.uploads.slice(0, 5).map((u) => ({ id: u.document_import_id, file: outside("word_upload", u.file_name), at: u.uploaded_at, changed: u.summary.changed, to_review: u.pending, accepted: u.accepted })),
       crm: {
         last_csv: written(p.csv),
         note: p.preview.note,

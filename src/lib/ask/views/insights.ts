@@ -4,6 +4,7 @@ import { teamInsights } from "@/lib/insights/team";
 import { clipAtWord } from "@/lib/text/clip";
 import { outside } from "../untrusted";
 import { defineView } from "../view";
+import { entryWords } from "./library";
 
 /** The page's three views, in its tabs' order; the first is where it opens. */
 const INSIGHTS = ["leadership", "library", "team"] as const;
@@ -14,8 +15,8 @@ const NO_REASON = "No reason recorded";
  * Insights, opened on `?view=` as the page is: Leadership (the pipeline, the funnel, what is due,
  * how bids turned out), Library (trust, recheck dates, the most used answers, the questions the
  * library couldn't answer) or Team (bids per analyst, open work, expert replies). The questions
- * the library couldn't answer are the buyer's, and a pass reason can be the CRM's own words; both
- * come back marked.
+ * the library couldn't answer are the buyer's, a pass reason can be the CRM's own words, and an
+ * unreviewed import's title is its document's: all come back marked.
  */
 export const insightsView = defineView({
   route: "/insights",
@@ -30,7 +31,7 @@ export const insightsView = defineView({
         overdue: d.overdue,
         topics: d.topics,
         recheck_due: d.due,
-        most_used: d.most_used.map((u) => ({ id: u.content_item_id, title: u.title, topic: u.topic, trust: u.trust_status, used: u.usage_count, outcomes: u.signal })),
+        most_used: d.most_used.map((u) => ({ id: u.content_item_id, title: entryWords(u.trust_status, u.title), topic: u.topic, trust: u.trust_status, used: u.usage_count, outcomes: u.signal })),
         gaps: d.gaps.map((g) => ({
           topic: g.domain,
           questions: g.count,

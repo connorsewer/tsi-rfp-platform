@@ -18,7 +18,10 @@ export interface ChangeRow {
   editable: string;
   target_type: "response_item" | "content_item";
   label: string;
+  /** The question an answer answers, or an entry's title. */
   question: string;
+  /** An entry's trust (an unreviewed import's title is its document's words); null for an answer. */
+  trust: string | null;
   href: string;
   base_version: number;
   current_version: number;
@@ -46,7 +49,7 @@ export function changeRows(db: Db, changes: TextChange[]): ChangeRow[] {
     const order = changeOrder(base, shown);
     const diff = diffWords(numberedMarkers(base, order), numberedMarkers(shown, order));
     const parts: DiffPart[] = diff.map((d) => ({ kind: d.added ? "add" : d.removed ? "del" : "same", text: d.value }));
-    let label = "", question = "", href = "", current_text: string | null = null;
+    let label = "", question = "", href = "", current_text: string | null = null, trust: string | null = null;
     let current_version = c.current_version;
     if (c.target_type === "response_item") {
       const r = reqs.get(c.target_id);
@@ -64,6 +67,7 @@ export function changeRows(db: Db, changes: TextChange[]): ChangeRow[] {
       const it = items.get(c.target_id);
       label = "Entry";
       question = it?.title ?? "";
+      trust = it?.trust_status ?? null;
       href = `/content/${c.target_id}`;
       if (it) current_version = it.version;
       if (c.decision === "pending" && it && it.version > c.base_version) current_text = it.content_text_or_reference;
@@ -76,6 +80,7 @@ export function changeRows(db: Db, changes: TextChange[]): ChangeRow[] {
       target_type: c.target_type,
       label,
       question,
+      trust,
       href,
       base_version: c.base_version,
       current_version,

@@ -1,7 +1,7 @@
 import type { Principal } from "@/lib/actions/principal";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import type { Db } from "@/lib/domain/db";
-import { matchRoute, type View } from "../view";
+import { matchRoute, turnMemo, type Memo, type View } from "../view";
 import { activityPageView } from "./activity";
 import { agentsView } from "./agents";
 import { answersView, toApproveView } from "./answers";
@@ -93,8 +93,11 @@ export const VIEWS: readonly View[] = [
 
 export type ViewRead = { ok: true; route: string; title: string; path: string; data: unknown };
 
-/** What the page at `path` shows this person, through its view. Only the app's own pages: a path, never a URL. */
-export async function readView(db: Db, principal: Principal, path: string, views: readonly View[] = VIEWS): Promise<ViewRead | ActionRefusal> {
+/**
+ * What the page at `path` shows this person, through its view. Only the app's own pages: a path,
+ * never a URL. A turn passes its own `memo`, so its reads work out once what they share.
+ */
+export async function readView(db: Db, principal: Principal, path: string, views: readonly View[] = VIEWS, memo: Memo = turnMemo()): Promise<ViewRead | ActionRefusal> {
   if (!path.startsWith("/") || path.startsWith("//")) return refuse("invalid_input", "Name a page in the app by its path, such as /rfps/…/plan.");
   const url = new URL(path, "http://app.local");
   const pathname = url.pathname.replace(/\/$/, "") || "/";
@@ -105,7 +108,7 @@ export async function readView(db: Db, principal: Principal, path: string, views
     .sort((a, b) => dynamicSegments(a.view.route).localeCompare(dynamicSegments(b.view.route)));
   const hit = matched[0];
   if (!hit) return refuse("invalid_input", `Ask can't read ${pathname} yet.`);
-  const data = await hit.view.read({ db, principal, params: hit.params, search: url.searchParams });
+  const data = await hit.view.read({ db, principal, params: hit.params, search: url.searchParams, memo });
   if (data === null || data === undefined) return refuse("invalid_input", `There's no such page: ${pathname}.`);
   return { ok: true, route: hit.view.route, title: hit.view.title, path: pathname, data };
 }

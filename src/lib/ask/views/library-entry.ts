@@ -4,6 +4,7 @@ import { restrictedOf } from "@/lib/library/restricted";
 import { actorName } from "@/lib/shell/people";
 import { outside, type UntrustedSource } from "../untrusted";
 import { defineView } from "../view";
+import { entryWords } from "./library";
 
 /** Where a piece of evidence was quoted from, as an untrusted source. */
 const EVIDENCE_FROM: Record<(typeof SOURCE_OBJECT_TYPE)[number], UntrustedSource> = {
@@ -20,8 +21,9 @@ const EVIDENCE_FROM: Record<(typeof SOURCE_OBJECT_TYPE)[number], UntrustedSource
 /**
  * A library entry: its words and standing, who keeps it, how it did, the changes waiting on it,
  * experts' verdicts, its evidence and where it was used. Text no one at TSI has reviewed comes
- * back marked: an unreviewed import's words, an edited copy back from Word, a verdict through a
- * review link, the evidence's quotes, and the buyers' questions it answered.
+ * back marked: an unreviewed import's title and words, an edited copy back from Word and the
+ * authors it names, a verdict through a review link, the evidence's quotes, and the buyers'
+ * questions it answered.
  */
 export const libraryEntryView = defineView({
   route: "/content/[id]",
@@ -35,11 +37,11 @@ export const libraryEntryView = defineView({
     const verdict = (v: (typeof p.verdicts)[number]) => ({ reviewer: v.reviewer, action: v.action, reason: outside("expert_reply", v.reason), conditions: outside("expert_reply", v.conditions), version: v.version, at: v.at, settled: v.settled });
     return {
       id: item.content_item_id,
-      title: item.title,
+      title: entryWords(item.trust_status, item.title),
       type: item.content_type,
       trust: { status: item.trust_status, decided_by: p.decided ? name(item.approver_id) : null, conditions },
       version: item.version,
-      text: item.trust_status === "imported_unreviewed" ? outside("library_import", item.content_text_or_reference) : item.content_text_or_reference,
+      text: entryWords(item.trust_status, item.content_text_or_reference),
       owner: name(item.owner_id),
       topics: item.domain_tags,
       lines_of_business: item.line_of_business_tags,
@@ -56,10 +58,10 @@ export const libraryEntryView = defineView({
         id: c.change_id,
         from: c.source,
         reason: c.reason,
-        // An edited copy back from Word is whoever edited it's to write.
+        // An edited copy back from Word is whoever edited it's to write, and so are the authors its tracked changes name.
         proposal: c.source === "word" ? outside("word_upload", c.editable) : c.editable,
         base_version: c.base_version,
-        authors: c.authors,
+        authors: c.source === "word" ? outside("word_upload", c.authors.join(", ")) : c.authors,
         decision: c.decision,
       })),
       evidence: sources.map((s) => ({ from: s.source_object_type, where: s.locator_value, quote: outside(EVIDENCE_FROM[s.source_object_type], s.evidence_text) })),

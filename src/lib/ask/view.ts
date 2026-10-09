@@ -19,6 +19,24 @@ export interface ViewContext {
   /** The route's dynamic segments, by name: `{ rfp_id }` for `/rfps/[rfp_id]/plan`. */
   params: Record<string, string>;
   search: URLSearchParams;
+  /** The turn's memo: what several reads in one turn would each work out alike, worked out once (`turnMemo`). */
+  memo: Memo;
+}
+
+/** `memo(key, make)` is `make()`'s value, made the first time a turn asks for `key` and kept for the rest of the turn. */
+export type Memo = <T>(key: string, make: () => T) => T;
+
+/**
+ * A memo for one turn. Ask's tools only read, so nothing a turn does changes what it kept; a person
+ * acting on a page meanwhile shows on the next turn. A promise is kept as it is, so an async read
+ * runs once however many pages wait on it.
+ */
+export function turnMemo(): Memo {
+  const kept = new Map<string, unknown>();
+  return <T>(key: string, make: () => T): T => {
+    if (!kept.has(key)) kept.set(key, make());
+    return kept.get(key) as T;
+  };
 }
 
 export interface View {

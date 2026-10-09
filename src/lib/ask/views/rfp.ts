@@ -7,10 +7,9 @@ import { rfpLanding } from "@/lib/rfp/landing";
 import { CLOSED_STATES } from "@/lib/rfp/lifecycle";
 import { currentStage, STAGES, stageProgress } from "@/lib/rfp/stages";
 import { actorName } from "@/lib/shell/people";
-import { openActs } from "@/lib/today/acts";
 import { outside } from "../untrusted";
 import { defineView } from "../view";
-import { actsViewer } from "./acts";
+import { actsViewer, turnActs } from "./acts";
 
 /** The drawer lists the first files and counts the rest. */
 const FILES_SHOWN = 8;
@@ -26,7 +25,8 @@ const FILES_SHOWN = 8;
 export const rfpView = defineView({
   route: "/rfps/[rfp_id]",
   title: "The RFP",
-  read: async ({ db, principal, params }) => {
+  read: async (ctx) => {
+    const { db, principal, params } = ctx;
     const { rfp_id } = params;
     const frame = rfpFrame(db, rfp_id);
     if (!frame) return null;
@@ -34,7 +34,7 @@ export const rfpView = defineView({
     const names = new Map(frame.roster.map((p) => [p.person_id, p.name] as const));
     const name = (id: string | null | undefined) => (id ? actorName(id, names) : null);
     const viewer = actsViewer(principal);
-    const acts = openActs(db, viewer).filter((a) => a.rfpId === rfp_id);
+    const acts = turnActs(ctx).filter((a) => a.rfpId === rfp_id);
     const status = chainStatus(db, rfp_id, viewer, new Date(), acts);
     const read = packageRead(status);
     const brief = rfpBrief(db, rfp_id, acts);

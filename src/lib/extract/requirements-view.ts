@@ -63,6 +63,8 @@ export interface RequirementView {
 export interface ArtifactFileView {
   content_item_id: string;
   title: string;
+  /** The entry's trust: an unreviewed import's title is its file's words, not TSI's yet. */
+  trust_status: string;
   valid_through: string | null;
   state: "current" | "expiring" | "expired" | "replaced";
 }
@@ -235,6 +237,6 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   };
 }
 
-const fileView = (d: AttachedDoc): ArtifactFileView => ({ content_item_id: d.content_item_id, title: d.title, valid_through: d.valid_through, state: d.state });
+const fileView = (d: AttachedDoc): ArtifactFileView => ({ content_item_id: d.content_item_id, title: d.title, trust_status: d.trust_status, valid_through: d.valid_through, state: d.state });
 
 const shortDay = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });

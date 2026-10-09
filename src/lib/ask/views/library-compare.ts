@@ -4,8 +4,8 @@ import { entryWords } from "./library";
 
 /**
  * Library › Compare two answers (D-072): both entries' words, the words only each side has, and
- * what the cleanup pass said about the pair. An entry that is an unreviewed import has its words
- * marked.
+ * what the cleanup pass said about the pair. An entry that is an unreviewed import has its title
+ * and words marked.
  */
 export const libraryCompareView = defineView({
   route: "/content/[id]/compare/[other]",
@@ -15,7 +15,7 @@ export const libraryCompareView = defineView({
     if (!c) return null;
     const side = (s: CompareSide) => ({
       id: s.id,
-      title: s.title,
+      title: entryWords(s.trust_status, s.title),
       trust: s.trust_status,
       version: s.version,
       used: s.usage_count,

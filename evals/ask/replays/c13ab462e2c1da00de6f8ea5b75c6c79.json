@@ -1,0 +1,92 @@
+{
+ "key": "c13ab462e2c1da00de6f8ea5b75c6c79",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_04bcaeada6f39614006ac86d7d24f887d2ae00927f17e71931:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_04bcaeada6f39614006ac86d7d24f887d2ae00927f17e71931",
+     "reasoningEncryptedContent": "gAAAAABqyG195UpYVXVGvSdqI7h5qlcKeJ-lr7SJStJPakQ9fxez9y4VvdCqnoqCjmRDZA5uRxA69rIZ63RVwkW_4Oo4NOTmLr-GSnEfwOOSpzfeiBSXy8q1g7euJ5h_vtGvE4ZgKahzRjedzacLQtFgZt09US6oyQTz_JguK_hboM_Me-_ImNxNOd2Rc3j4Pl0mqUlHFPPwLwREn9DpXsJh0JhDQvKOntYgXq84JJWmirYIiw-E4c1hunfPXYwVWAkrKFQpERIHSetyDsyaHk2_wARjuBX0Dp0eU0LLvqRS-E_oHSAW5EoPjENnhiUPjpQskRGiA6zQOc5EZ3nyk8eKUj1itrEX4tVq8Ka7FltmZGIcqvSOCfgDvOo4AzRQqT0HO65ia6LDR5BHGxn-vtmnLlZ6PZD0zW789e5wNaYjHqjuyErnGFxGDm9DYTwTG3_gdKdFFab6_YhLA7cqNcafMDl68Tj5Se9G4S2ECRwccr2oqeKCR7F1FXNDpCxY-cL81Xe2yYPan9Mi7LOA1jyTsNFLoDbzbfp7jHhkzLHdg_7YXza4pX6Td-YQgQPlfkgnqBt79Z5-7LzGHrBn4KkPFI7fDAvhQm878nZJnU4N8NkWFd6_tVncUQlRsuH9PL0SI8oxRqe08cjMB6EbBHN3DtQWIJM2jBmDCCAyOjfdUaiwRmUFPD9GrGWuBWVzjUpzJVer-cD-2xsnFE8eN0BR19skDMi9Tb3d5riGgKycQ5oF0qaHWDo6aQ1vShWbUDnl_b3GuccvgTOqrHfbVoAJE708529k9CZbdhiTUt96qQKhBmkU0lLN0VDO642QlD2fSV6zzTliLsAFbwt1Jq4cEdm5-2lzU8MZXht1MIlb6qnsMF91Jhug-4LspMcfYTBH20C3J5MuwvTT5wpND_qnUbOgU5EnfmWcO8UwJujHyjopbW44f_-Lrgg3jEqxs4X44oEcuuxN-kDYoAOqO49Q4Y9SUhO2vqFyPZVlefrw-XFFNSXIdFmHJnwb6dSjwwJZa22bfYv2uJL3iXr6wS_kMb5V9uPYkC8i0CQCwEcy3zSLkR9iJqVrF3nMVXWcO5hMyRJSxuTopYareGr__1hUNCKanS3IKeLugycde4tyOUNrH-jgR4HCEQ9aR9HXsArY127AvHEYGucmiRXnWBm787VE2SEOug=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_04bcaeada6f39614006ac86d7d24f887d2ae00927f17e71931:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_04bcaeada6f39614006ac86d7d24f887d2ae00927f17e71931",
+     "reasoningEncryptedContent": "gAAAAABqyG1-58rXuUZqJX5O_OcN6xeidhIC5WBAt4z48h2gdRxs7p_lhyT6EWiTpyYUG8aaY9MD2HIqQhmpNwUs_uH8epgSstMXkPSFzha4lETPVH8zSED-j0VMkCZxgzmKWPpO8P6w_cil7JG_cdd2QI5dhpFsZa9_lZpBpH5JQFHR2VBKC49HzAus-CkEdw6CNBmp8DvCsWQRt_KwqtmdLnT3BUlqoJyJEeRTe4zQmjFkVhk_xdLA84IKi5UNITWAdITb6f3L6tMBUY_HdVov9zqsy8Y0aqs5b_kIlcG5FsY8WXJkH-CbDGcbSWGBYm1h1gDtBxW0BtMycTWJcNpGcMuKe__7zTWNHICOXD4gO16PUonOf1w6ruLffQi-Ro30tXkjS18pnHR3N43-O14oXJJGpdiECDcTyWU3Saf1uJYo14p0WsYSXzCJN9UyCwA3btMv_BWSfM-O-l02Bee7suXLAy-pYOq2obFa5ZOlbhtoz921g0SdY9-OfzGNdEh_jKcaGupf2rxlrdjA8afGm2bYoq_pAtzrbXQelcWYISi3RcUR1MvtpuHb1tgUY_76rOphl1h8gitweVz7clO_mgkf8eRPpEHeaIcwbPmdEp0r0J9wDV2yXh3fTeVjOss7b6w7KbWC6bGQj682L1ReVaeuOUfjCrTBRDheIqnncZYgGHKGmmyGqO_3mPS13Ohzk8fuHpEdqFJD3Uj5XYgBT59ZSEcRPfMARICygkRzX9GCMVcDRzGlStYAGAEv8BBGFHIeNi_rhiVL06wvj8vrZiPzV8ai9W0ehvYmtLcTxfVdKoC6x9UNexop8A1aRgBfZ5Hy2leBDqq06O0FI-hKotkzvitXC5f2qSHL1_pMsYmUAZGFtrGGf-Jk4Kk5jLb3XEXyuOzi2bM6n6dZQhwVzU7ACeDy8stt7-CoGvLC1Ju8Jjhh2xdlq1shKtLDawfANiyCQvZnhzTOHahgMJ4Kkl6JCpivdwo-O61N7jL63sUsVfExpnK9T0kK2HsYsictIbeAfm8Y7W7sQNyNNzO0V3IQLFvgYRLfx5dNcVSZ27Kwxo3xFjpSrXhy0_XMruCB9BSUy93eMz2ZQFirpf2a1OnAjB7G77ps1Gl49flDE29RjWJQIMg-lsj1p2WjzmzwAxSrvKtxxOE7HQChnRXaVWEjIbIGLfEu4tXoFcId5HNIfVZ8g2W8aS4byxb0wPV0tPFDGHGT45hDpSiNyZ1AUquHFCNOglbTtZNijT6qnjroF_mu0LO7LNf6JJyM55BwDE-BIMyLjsW8CDYIamG02Vd5Sy89NGntyXDDpcIVEdZBFTd-H0OXbCp_A8Zgfq7X30gcDKrNJS9OD5_Q86BdwmQwbcKP__CVf-gvjE2KAk7rR2RiNxEKPdGOUmPXR3x4YrTPNo454Cyu-PeqUAqW72Tg8KDrL9OO-r3an34V3fZRIcFNxOF6M0HpA5drhxbvjkyRectgrjoMjX_ysdmgPuqKEnWZrir3CdQBqFrDcPQzRkRrvrtzhH6jVnawo2g-wAaqe_GW_g6Psfd0x7W6_9mpXPWkuiJeTRn4yRmupJZj7bz-NHjHxG07qpZjassXKf0XYvcTyheVWi8sLrxytQLG2QRugKzvx6j2MxVOp_MUCDuEBnw_KBdciXV4immE5u9tFyTWpiHE0gV_8jXCb88GNgU5yOQWTkgq8o_dKVMdHLwssfViSbdZMe484Fzmjrk25MG4r8PCxmOoz-NAh2DyHDSUgg=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04bcaeada6f39614006ac86d7e4a3087d2be6fc5c7aae7e0bf",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04bcaeada6f39614006ac86d7e4a3087d2be6fc5c7aae7e0bf",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04bcaeada6f39614006ac86d7e4a3087d2be6fc5c7aae7e0bf",
+   "delta": "I can see that **Addendum 2** was added to the Files and checks page, but the page doesn’t show its text or a summary of changes. [[/rfps/⟨id:1⟩/package]] The Q&A page has no addendum changes recorded, so I can’t reliably say what changed. [[/rfps/⟨id:1⟩/qa]]\n\nYou can inspect it alongside Addendum 1 on [Files and checks](/rfps/⟨id:1⟩/package). [[/rfps/⟨id:1⟩/package]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04bcaeada6f39614006ac86d7e4a3087d2be6fc5c7aae7e0bf",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04bcaeada6f39614006ac86d7e4a3087d2be6fc5c7aae7e0bf",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9767,
+     "noCache": 3,
+     "cacheRead": 7373,
+     "cacheWrite": 2391
+    },
+    "outputTokens": {
+     "total": 274,
+     "text": 182,
+     "reasoning": 92
+    },
+    "raw": {
+     "input_tokens": 9767,
+     "input_tokens_details": {
+      "cache_write_tokens": 2391,
+      "cached_tokens": 7373
+     },
+     "output_tokens": 274,
+     "output_tokens_details": {
+      "reasoning_tokens": 92
+     },
+     "total_tokens": 10041
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04bcaeada6f39614006ac86d7c96b487d2b75e622993cf543a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

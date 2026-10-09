@@ -46,19 +46,19 @@ export function restrictedOf(metadata: unknown): Restricted | null {
   return { reasons, by: String(o.by ?? ""), at: String(o.at ?? "") };
 }
 
-/** Which of these library ids are restricted, with their markers. Ids that aren't library rows are skipped. */
-export function restrictedIds(db: Db, ids: readonly string[]): Map<string, Restricted & { title: string }> {
-  const out = new Map<string, Restricted & { title: string }>();
+/** Which of these library ids are restricted, with their markers, titles and trust. Ids that aren't library rows are skipped. */
+export function restrictedIds(db: Db, ids: readonly string[]): Map<string, Restricted & { title: string; trust_status: string }> {
+  const out = new Map<string, Restricted & { title: string; trust_status: string }>();
   const unique = [...new Set(ids)];
   if (!unique.length) return out;
   const rows = db
-    .select({ id: content_items.content_item_id, title: content_items.title, metadata: content_items.metadata })
+    .select({ id: content_items.content_item_id, title: content_items.title, trust_status: content_items.trust_status, metadata: content_items.metadata })
     .from(content_items)
     .where(inArray(content_items.content_item_id, unique))
     .all();
   for (const row of rows) {
     const r = restrictedOf(row.metadata);
-    if (r) out.set(row.id, { ...r, title: row.title });
+    if (r) out.set(row.id, { ...r, title: row.title, trust_status: row.trust_status });
   }
   return out;
 }

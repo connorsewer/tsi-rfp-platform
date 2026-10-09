@@ -2,8 +2,12 @@ import { eq } from "drizzle-orm";
 import { rfp_opportunities } from "@/lib/domain/schema";
 import { libraryUsed, needsReview } from "@/lib/draft/library-used";
 import { defineView } from "../view";
+import { entryWords } from "./library";
 
-/** Draft › Library used: every library entry this RFP's answers cite, its trust, who cites it, and what wants a review. */
+/**
+ * Draft › Library used: every library entry this RFP's answers cite, its trust, who cites it, and
+ * what wants a review. An unreviewed import's title comes back marked.
+ */
 export const libraryUsedView = defineView({
   route: "/rfps/[rfp_id]/drafting/library",
   title: "Library used",
@@ -14,7 +18,7 @@ export const libraryUsedView = defineView({
       answers_citing: answers,
       entries: rows.map((r) => ({
         id: r.id,
-        title: r.title,
+        title: entryWords(r.trust_status, r.title),
         type: r.content_type,
         version: r.version,
         trust: r.trust_status,
