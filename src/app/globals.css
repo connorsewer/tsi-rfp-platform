@@ -163,6 +163,9 @@
   --container-wide: 64rem;
   --animate-land: tsi-land var(--dur-2) var(--ease-out-ui);
   --animate-morph: tsi-morph var(--dur-2) var(--ease-out-ui);
+  /* A word of Ask's newest sentence: held clear until its turn in the cascade, then faded in. */
+  --animate-word: tsi-word var(--dur-2) var(--ease-out-ui) backwards;
+  --animate-fade: tsi-word var(--dur-2) var(--ease-out-ui);
 }
 
 :root {
@@ -494,6 +497,12 @@
   from {
     opacity: 0;
     filter: blur(3px);
+  }
+}
+/* Opacity only, on text already laid out: a word or sentence fades in where it sits, nothing reflows. */
+@keyframes tsi-word {
+  from {
+    opacity: 0;
   }
 }
 @keyframes tsi-land {
