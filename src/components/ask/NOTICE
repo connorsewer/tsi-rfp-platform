@@ -21,6 +21,9 @@ The project ships no NOTICE file of its own; this file records what was taken an
   24 px Base UI icon button in the tertiary text colour with the app's focus ring and tooltip (no
   provider of its own); a Copy action swaps its icon to a check for a moment through the app's
   label morph and says "Copied." once through the panel's polite region.
+- sources.tsx, from packages/elements/src/sources.tsx: a plain disclosure button for "Used N
+  sources" (no Collapsible); the list opens at once with its rows fading in; each row is the app's
+  source by its number, the icon for its kind and its label, pressed as its citation pill is.
 
 shadcn/ui
 https://github.com/shadcn-ui/ui

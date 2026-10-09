@@ -23,6 +23,7 @@ import { BlockBoundary, BlockSays, TableBlockSkeleton, TableBlockView } from "./
 import { AnswerText, keepAsk, type Cites } from "./answer";
 import { cardSays, endingWords, needsYou } from "./announce";
 import { answerText } from "./copy";
+import { citedSources, Sources } from "./sources";
 import { land, landAfter } from "./land";
 import { leftIn, TurnChanges } from "./turn-changes";
 import { UndoTurn } from "./undo-turn";
@@ -220,6 +221,12 @@ export const TurnView = memo(function TurnView({
     const numbers = numbered(shown);
     return shown.map((p): Cites | null => (p.kind === "text" ? { sources, cited: turn.live ? null : p.cited, numbers } : null));
   }, [shown, sources, turn.live]);
+  // R7 §2: the sources the settled answer cites, by their numbers; none while it streams.
+  const used = useMemo(() => {
+    if (turn.live) return [];
+    const cited = new Set(shown.flatMap((p) => (p.kind === "text" ? [...p.cited] : [])));
+    return citedSources(numbered(shown), cited, sources);
+  }, [shown, sources, turn.live]);
   const left = useMemo(() => (turn.live ? [] : leftIn(turn.parts)), [turn.parts, turn.live]);
   const can = latest && idle;
   return (
@@ -275,6 +282,8 @@ export const TurnView = memo(function TurnView({
           </div>
         ),
       )}
+
+      {used.length > 0 && <Sources list={used} />}
 
       {!turn.live && turn.status !== "running" && <TurnRow turn={turn} shown={shown} sources={sources} latest={latest} idle={idle} acted={!!undo || !!changes?.length} actions={actions} />}
 
