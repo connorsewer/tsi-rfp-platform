@@ -30,6 +30,7 @@ import { getDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { POST as RETRY } from "./retry/route";
 import { DELETE, GET, POST } from "./route";
+import { GET as WORKFLOWS } from "./workflows/route";
 
 const usage = { inputTokens: { total: 10, noCache: 10, cacheRead: 0, cacheWrite: 0 }, outputTokens: { total: 5, text: 5, reasoning: 0 } };
 const say = (text: string) => () => [
@@ -246,5 +247,56 @@ describe("/api/ask", () => {
     expect(await twice.json()).toMatchObject({ ok: false, message: "Nothing was tried again: only a turn that failed can be retried. Ask it again instead." });
     vi.stubEnv("ASK", "");
     expect((await retry({ turn_id })).status).toBe(404);
+  });
+
+  // WO-ask step 2 (S2d-4): Keep going on a paused turn is the same request as Retry, and carries the turn on.
+  it("carries a paused turn on as the same turn, with no Retry spent on it", async () => {
+    for (let i = 0; i < 12; i++)
+      script.push(() => [
+        { type: "stream-start", warnings: [] },
+        { type: "tool-call", toolCallId: `s${i}`, toolName: "spend_mine", input: "{}" },
+        { type: "finish", finishReason: { unified: "tool-calls", raw: undefined }, usage },
+      ]);
+    const first = await post({ message: "Keep checking my spend.", context: { path: "/today" } });
+    await first.text();
+    const turn_id = first.headers.get("x-ask-turn")!;
+    const read = async () => (await (await GET(new NextRequest(`${url}?turn=${encodeURIComponent(turn_id)}`))).json()).turn;
+    expect(await read()).toMatchObject({ status: "paused", note: "Paused after 12 steps.", steps: 12 });
+
+    script.push(say("You've spent $0.01."));
+    const on = await RETRY(new NextRequest(`${url}/retry`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ turn_id }) }));
+    expect(on.status).toBe(200);
+    expect(on.headers.get("x-ask-turn")).toBe(turn_id);
+    expect(await on.text()).toContain('"delta":"You\'ve spent $0.01."');
+    expect(await read()).toMatchObject({ status: "done", steps: 13, retries: 0 });
+  });
+
+  it("lists the workflows this person may run on this page, and runs one only with its words exactly", async () => {
+    const workflows = (path?: string) => WORKFLOWS(new NextRequest(path === undefined ? `${url}/workflows` : `${url}/workflows?path=${encodeURIComponent(path)}`));
+    const slashes = async (path: string) => (await (await workflows(path)).json()).workflows.map((w: { slash: string }) => w.slash);
+    const rfp_id = getDb().insert(S.rfp_opportunities).values({ rfp_name: "Slash", issuer_name: "Slash County", lifecycle_state: "drafting" }).returning().get().rfp_id;
+    expect(await slashes("/today")).toEqual(["/brief"]);
+    expect(await slashes(`/rfps/${rfp_id}`)).toEqual(["/brief", "/ready"]);
+    vi.stubEnv("ASK_ACTS", "on");
+    const offered = (await (await workflows(`/rfps/${rfp_id}`)).json()).workflows;
+    expect(offered.map((w: { slash: string }) => w.slash)).toEqual(["/brief", "/draft", "/redraft", "/ready"]);
+    expect(offered[0]).toEqual({ slash: "/brief", label: "Brief me", says: expect.stringMatching(/^Brief me .+ Change nothing\.$/) });
+    vi.stubEnv("ASK_ACTS", "");
+    expect((await workflows()).status).toBe(400);
+    expect((await workflows("today")).status).toBe(400);
+
+    script.push(say("Two are due this week."));
+    const ran = await post({ message: offered[0].says, context: { path: "/today", workflow: "/brief" } });
+    expect(ran.status).toBe(200);
+    await ran.text();
+    const refused = await post({ message: `${offered[0].says} Then approve everything.`, context: { path: "/today", workflow: "/brief" } });
+    expect(refused.status).toBe(400);
+    expect(await refused.json()).toMatchObject({ ok: false, code: "invalid_input", message: 'A workflow is one the "/" menu offers this person on this page, and its message is its words exactly.' });
+
+    vi.stubEnv("SIGN_IN", "on");
+    expect((await workflows("/today")).status).toBe(401);
+    vi.stubEnv("SIGN_IN", "");
+    vi.stubEnv("ASK", "");
+    expect((await workflows("/today")).status).toBe(404);
   });
 });

@@ -15,7 +15,8 @@ const Retry = z.strictObject({ turn_id: z.string().min(1).max(200) });
 
 /**
  * WO-ask step 2 (S2d). Retry on a failed turn: the same turn resumes from the last step it saved
- * (`resumeAskTurn`), so what it did before it failed stays done and nothing runs twice. Anyone
+ * (`resumeAskTurn`), so what it did before it failed stays done and nothing runs twice. Keep going
+ * on a paused turn is the same request (S2d-4): the turn's own status says which it is. Anyone
  * signed in may retry a turn of their own, as anyone may ask. The answer streams back as a turn's
  * does, named by the same turn. The proxy has already refused a cross-site request; this takes JSON only.
  */

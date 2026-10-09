@@ -54,8 +54,14 @@ describe("the live region's words", () => {
     const words = (over: Partial<ShownTurn>) => endingWords(turn({ live: false, ...over }), spend, "America/Chicago");
     expect(words({ status: "running" })).toBe(null);
     expect(words({ status: "done" })).toBe(null);
+    expect(words({ status: "paused", note: "Paused at $0.50." })).toEqual({ says: "This turn has used $0.50. Keep going?" });
+    expect(words({ status: "paused", note: "Paused at $1.50." })).toEqual({ says: "This turn has used $1.50. Keep going?" });
+    // S2d-4: Keep going goes on to the next 12, so the sentence counts the steps rather than calling them the most a turn allows.
+    expect(words({ status: "paused", note: "Paused after 24 steps." })).toEqual({ says: "Ask has taken 24 steps on this. Keep going?" });
+    // A turn paused before S2d-4 kept "Continue?" on its note; it reads the same.
     expect(words({ status: "paused", note: "Paused at $0.50. Continue?" })).toEqual({ says: "This turn has used $0.50. Keep going?" });
-    expect(words({ status: "paused", note: "Step limit" })).toEqual({ says: "Ask has taken as many steps as one turn allows. Keep going?" });
+    expect(words({ status: "paused", note: "Paused after 12 steps. Continue?" })).toEqual({ says: "Ask has taken 12 steps on this. Keep going?" });
+    expect(words({ status: "paused", note: "Step limit" })).toEqual({ says: "Ask paused here. Keep going?" });
     expect(words({ status: "over_allowance" })).toEqual({ says: "Ask stopped: your AI allowance for this week is used up. It starts again Monday at 12:00 AM CT." });
     expect(words({ status: "interrupted" })).toEqual({ says: "Interrupted by an update." });
     expect(words({ status: "failed", note: "The model didn't answer", wrote: "nothing" })).toEqual({ says: "The model didn't answer. Nothing was changed." });

@@ -46,6 +46,8 @@ const Context = z.object({
   rfp_id: z.string().max(100).nullish(),
   selection: z.string().max(8_000).nullish(),
   question_ids: z.array(z.string().max(100)).max(200).optional(),
+  // S2d-4: the workflow run from the "/" menu, by its slash; the turn checks it's offered here and the message is its words.
+  workflow: z.string().max(40).nullish(),
 });
 
 const Ask = z.object({

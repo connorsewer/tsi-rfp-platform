@@ -23,6 +23,26 @@ export interface PlaybookSpec {
   at_time?: string;
   days?: number[];
   instructions: string;
+  /** WO-ask step 2 (S2d-4): how a person runs it from Ask's "/" menu, on the playbooks Ask's own tools can carry out. */
+  ask?: AskWorkflow;
+}
+
+/**
+ * A playbook as a person runs it in Ask (S2d-4). Its words are sent as the person's message, word
+ * for word, so the model reads nothing a person couldn't have typed; the playbook's `instructions`
+ * stay for agents, which have tools Ask doesn't.
+ */
+export interface AskWorkflow {
+  /** What the person types: "/" and one word. */
+  slash: `/${string}`;
+  /** What the "/" menu and the person's message call it. */
+  label: string;
+  /** The message it sends. */
+  says: string;
+  /** Where it's offered: on any page, or on an RFP's pages, where "this RFP" is the one open. */
+  where: "any" | "rfp";
+  /** Whether it changes anything, so it's offered only to someone Ask may act for. */
+  acts: boolean;
 }
 
 const CLOSE =
@@ -39,6 +59,13 @@ export const PLAYBOOKS: readonly PlaybookSpec[] = [
     needs: [],
     at_time: "07:30",
     days: [1, 2, 3, 4, 5],
+    ask: {
+      slash: "/brief",
+      label: "Brief me",
+      says: "Brief me in five lines or fewer: deadlines this week, what arrived, what people decided, what's stuck and on whom, and the one thing to do first. Change nothing.",
+      where: "any",
+      acts: false,
+    },
     instructions:
       "Call whats_on_my_plate, then activity_since for the last day. Tell the person, in five lines or fewer: deadlines this week, what arrived, what people decided, what's stuck and on whom, and the one thing to do first. " +
       "Check my_requests and mention any the person hasn't answered. Change nothing. " +
@@ -62,6 +89,13 @@ export const PLAYBOOKS: readonly PlaybookSpec[] = [
     when: "When a pursue decision is recorded",
     wake_on: "pursue_decided",
     needs: ["work", "ask"],
+    ask: {
+      slash: "/draft",
+      label: "Draft the open questions",
+      says: "Draft every open question on this RFP that today's budget allows.",
+      where: "rfp",
+      acts: true,
+    },
     instructions:
       "A pursue decision was recorded. If it was a no, stop and say so. If it was a yes, check spend_status, then draft the open questions with draft_all (it drafts only what fits today's budget) and follow it with list_jobs. " +
       "When drafting finishes, run_checks on the drafted answers. For answers that read clean, file one ask_person with kind approve_answers listing them. For the rest, say what each check found. " +
@@ -119,6 +153,13 @@ export const PLAYBOOKS: readonly PlaybookSpec[] = [
     when: "When a reviewer sends an answer back",
     wake_on: "answer_sent_back",
     needs: ["work", "ask"],
+    ask: {
+      slash: "/redraft",
+      label: "Redraft what was sent back",
+      says: "For each answer a reviewer sent back on this RFP, propose new words that do what the reviewer's note asks and nothing else.",
+      where: "rfp",
+      acts: true,
+    },
     instructions:
       "A reviewer sent an answer back. Read the answer and the reviewer's note with get_answer, then revise_answer: it changes what the note asks for and nothing else, and runs the checks. " +
       "If the note needs knowledge you don't have, draft a question to the right expert with draft_sme_question instead. " +
@@ -130,6 +171,13 @@ export const PLAYBOOKS: readonly PlaybookSpec[] = [
     when: "When every answer on an RFP is approved",
     wake_on: "all_approved",
     needs: ["ask"],
+    ask: {
+      slash: "/ready",
+      label: "What's left before final QA",
+      says: "What still blocks final QA on this RFP? List open or failing compliance rows, checklist items not met, required documents missing, and buyer questions still waiting. Change nothing.",
+      where: "rfp",
+      acts: false,
+    },
     instructions:
       "Every question on this RFP now has an approved answer. Read get_final_qa and get_compliance_matrix. List what still blocks sign-off: open or failing matrix rows, checklist items not met, required documents missing, and buyer questions still waiting (get_buyer_qa). " +
       "Change nothing. Starting final QA, signing off and submitting stay with a person: if nothing blocks, file one ask_person with kind other saying final QA can start. " +

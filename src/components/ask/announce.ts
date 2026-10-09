@@ -100,10 +100,12 @@ export function endingWords(turn: ShownTurn, spend: MySpend | null, zone: string
   switch (turn.status) {
     case "stopped":
       return { says: "Stopped. Nothing after this point ran." };
-    case "paused":
-      return turn.note?.startsWith("Paused at")
-        ? { says: `This turn has used ${turn.note.match(/\$\d+(?:\.\d+)?/)?.[0] ?? "its limit"}. Keep going?` }
-        : { says: "Ask has taken as many steps as one turn allows. Keep going?" };
+    case "paused": {
+      // Keep going carries the turn on to its next line (S2d-4), so the sentence says where it stands, not that it's done.
+      if (turn.note?.startsWith("Paused at")) return { says: `This turn has used ${turn.note.match(/\$\d+(?:\.\d+)?/)?.[0] ?? "its limit"}. Keep going?` };
+      const steps = turn.note?.match(/after (\d+) steps/)?.[1];
+      return { says: steps ? `Ask has taken ${steps} steps on this. Keep going?` : "Ask paused here. Keep going?" };
+    }
     case "over_allowance":
       // Audit B3 and DESIGN's spend ring: the sentence at the allowance carries no dollars; the spend line has them.
       return { says: spend ? `${NOTES.over_allowance.did}: ${NOTES.over_allowance.why}. It starts again ${resetWords(spend.resets_at, zone)}.` : note("over_allowance") };
