@@ -1,11 +1,11 @@
 import { and, desc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { leaveTurnCards } from "@/lib/actions/cards";
-import { appendEvent } from "@/lib/actions/events";
 import type { ActionDef } from "@/lib/actions/define";
 import type { Principal } from "@/lib/actions/principal";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import { definitions } from "@/lib/actions/registry";
 import type { Reverser } from "@/lib/actions/reverse";
+import { decideProposed } from "@/lib/changes/proposed";
 import { PLAN_REVERSERS } from "@/lib/decide/plan-undo";
 import { chargeOf, chargeTo } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
@@ -105,13 +105,46 @@ function whatOf(e: WorkflowEventRow): string {
   }
 }
 
+/** A later event of the same change, said of the record the first named: "and moved its due date". */
+function alsoOf(e: WorkflowEventRow): string {
+  const m = (e.metadata ?? {}) as Record<string, unknown>;
+  switch (e.event_type) {
+    case "task.owner_assigned":
+      return m.owner_id ? "assigned it" : "gave it back to its role";
+    case "task.status_changed":
+    case "milestone.status_changed":
+      return `set it to ${words(m.status)}`;
+    case "task.renamed":
+    case "milestone.renamed":
+      return `renamed it to ${quoted(m.title)}`;
+    case "task.due_changed":
+      return "moved its due date";
+    case "milestone.date_changed":
+      return "moved its date";
+    default:
+      return whatOf(e).replace(/^./, (c) => c.toLowerCase());
+  }
+}
+
+/** What one change did, naming every event in it, oldest first: "Renamed “A” to “B” and moved its due date". `events` are newest first. */
+function whatOfChange(events: readonly WorkflowEventRow[]): string {
+  const [first, ...rest] = [...events].reverse();
+  const also = [...new Set(rest.map(alsoOf))];
+  if (!also.length) return whatOf(first);
+  return `${whatOf(first)}${also.length > 1 ? `, ${also.slice(0, -1).join(", ")}` : ""} and ${also.at(-1)}`;
+}
+
 /** One change is the events one act wrote on one record: a new name and a new due date saved together count once. */
 const changeOf = (e: Pick<WorkflowEventRow, "correlation_id" | "related_object_id">) => `${e.correlation_id}|${e.related_object_id ?? ""}`;
 
 const turnIdOf = sql`json_extract(${workflow_events.metadata}, '$.turn_id')`;
 const undoesOf = sql`json_extract(${workflow_events.metadata}, '$.undoes_turn')`;
 
-/** The events these turns wrote for this person, newest first. */
+/**
+ * The events these turns wrote for this person, newest first. By the turn the charge put on each
+ * event, not its correlation id: a plan edit keeps its own (`task-edit-…`) and a section its own
+ * (`section-…`), so only `turn_id` names the turn on every event an act wrote (#385 L1).
+ */
 function turnEvents(db: Db, actor_id: string, turn_ids: readonly string[]): WorkflowEventRow[] {
   return db
     .select()
@@ -174,6 +207,8 @@ export function undoViews(db: Db, principal: Pick<Principal, "actor_id">, turn_i
 
 /** The note a proposal Undo withdrew keeps, so the turn reads as undone. */
 const WITHDRAWN = "Withdrawn when its turn was undone.";
+/** Why nothing on a closed RFP comes back. */
+const CLOSED = "The RFP is closed now, so nothing on it changes.";
 
 /** The answer words these turns proposed for this person (S2b): text changes, batched by turn. */
 function turnProposals(db: Db, actor_id: string, turn_ids: readonly string[]) {
@@ -188,32 +223,19 @@ function turnProposals(db: Db, actor_id: string, turn_ids: readonly string[]) {
 const answerName = (db: Db, requirement_id: string) => db.select({ l: requirements.source_label }).from(requirements).where(eq(requirements.requirement_id, requirement_id)).get()?.l ?? "an answer";
 
 /**
- * Withdraws the answer words a turn proposed that still wait, each as a rejection with its own event
- * naming the turn undone, and lists the ones someone accepted as staying. Returns how many it withdrew.
+ * Withdraws the answer words a turn proposed that still wait, each rejected as any proposal is, so
+ * its event sits under the turn that proposed it (the batch is the turn) and names the turn undone.
+ * Ones someone accepted, or on an RFP closed since, stay and are listed. Returns how many it withdrew.
  */
-function withdrawProposals(db: Db, by: Principal, actor_id: string, turn_id: string, kept: Kept[]): number {
+function withdrawProposals(db: Db, actor_id: string, turn_id: string, kept: Kept[]): number {
   let withdrawn = 0;
   for (const p of turnProposals(db, actor_id, [turn_id])) {
     const what = `New words for ${answerName(db, p.target_id)}`;
     if (p.decision === "accepted") kept.push({ what, why: `They were accepted${p.result_version ? ` as version ${p.result_version}` : ""}, so they stay; the earlier words are in the answer's history.` });
     if (p.decision !== "pending") continue;
-    const decided = db
-      .update(proposed_changes)
-      .set({ decision: "rejected", decided_by: actor_id, decided_at: new Date().toISOString(), note: WITHDRAWN })
-      .where(and(eq(proposed_changes.proposed_change_id, p.proposed_change_id), eq(proposed_changes.decision, "pending")))
-      .run().changes;
-    if (!decided) continue;
-    appendEvent(db, by, {
-      rfp_id: p.rfp_id,
-      event_type: "proposed_change.rejected",
-      previous_state: "pending",
-      new_state: "rejected",
-      reason: WITHDRAWN,
-      related_object_type: p.target_type,
-      related_object_id: p.target_id,
-      metadata: { source: p.source, batch_id: p.batch_id, base_version: p.base_version, undoes_turn: turn_id },
-    });
-    withdrawn++;
+    const r = decideProposed(db, { change_id: p.proposed_change_id, decision: "rejected", actor_id, note: WITHDRAWN, undoes_turn: turn_id });
+    if (r.ok) withdrawn++;
+    else kept.push({ what, why: r.code === "rfp_closed" ? CLOSED : r.message });
   }
   return withdrawn;
 }
@@ -250,7 +272,7 @@ export function undoTurn(db: Db, principal: Principal, turn_id: string): Undone 
       let older = 0;
 
       for (const events of openChanges(t, principal.actor_id, turn_id).values()) {
-        const what = whatOf(events[0]);
+        const what = whatOfChange(events);
         const rfp_id = events[0].rfp_id;
         if (stop) {
           kept.push({ what, why: "Undo stopped at a newer change, so this one stays too." });
@@ -259,7 +281,7 @@ export function undoTurn(db: Db, principal: Principal, turn_id: string): Undone 
         }
         try {
           if (rfp_id && isClosed(t.select({ s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()?.s)) {
-            throw new Stays("The RFP is closed now, so nothing on it changes.");
+            throw new Stays(CLOSED);
           }
           tx.transaction((sp) => {
             for (const e of events) {
@@ -288,7 +310,7 @@ export function undoTurn(db: Db, principal: Principal, turn_id: string): Undone 
       }
 
       const dismissed = leaveTurnCards(t, by, turn_id);
-      const withdrawn = withdrawProposals(t, by, principal.actor_id, turn_id, kept);
+      const withdrawn = withdrawProposals(t, principal.actor_id, turn_id, kept);
       if (withdrawn) for (const p of turnProposals(t, principal.actor_id, [turn_id])) if (p.rfp_id) refresh.add(`/rfps/${p.rfp_id}`);
       const report: UndoReport = { reversed, kept, dismissed, withdrawn, undo: undoViews(t, principal, [turn_id])[turn_id] ?? { open: 0, undone: 0 }, refresh: [...refresh] };
       const did = [

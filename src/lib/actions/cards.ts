@@ -35,7 +35,8 @@ import { REGISTRY } from "./registry";
 export type Card = typeof proposed_changes.$inferSelect & { action: string };
 export type Minted = { ok: true; card_id: string; says: string; from?: ActionPreview["from"] };
 export type Pressed = { ok: true; message: string; refresh: string[]; result?: unknown; version?: number | null; target?: { target_type: string; target_id: string } };
-export type PressInput = { card_id: string; decision: "accepted" | "rejected"; edits?: Record<string, unknown> };
+/** `seen_version` is the version of an answer or entry the person read a text change against; an act card has none. */
+export type PressInput = { card_id: string; decision: "accepted" | "rejected"; edits?: Record<string, unknown>; seen_version?: number };
 
 type Sealed = Pick<Card, "proposed_change_id" | "action" | "action_input" | "preview" | "versions_read" | "created_by" | "batch_id" | "rfp_id">;
 const sealOf = (c: Sealed) => sha256Hex(canonical([c.proposed_change_id, c.action, c.action_input, c.preview, c.versions_read, c.created_by, c.batch_id, c.rfp_id]));
@@ -148,8 +149,8 @@ function refusalOf(result: unknown): ActionRefusal {
 
 /**
  * One press on a card, for the person pressing. Every refusal has the one shape, with a code. A
- * text change goes to `decideProposed` against the version it was proposed on, exactly as one
- * change on the page does, owner rule included: a proposed change to an answer is the RFP's, as
+ * text change goes to `decideProposed` against the version the person read it against (the
+ * review sends it; else the one it was proposed on), exactly as one change on the page does, owner rule included: a proposed change to an answer is the RFP's, as
  * on the review page, so any writer may decide one whoever's turn proposed it. An act card is its
  * maker's. An act is checked in order: the card is still
  * pending, it is the presser's own card (or its conversation is shared), it is still sealed as
@@ -175,7 +176,8 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
         decision: body.decision,
         actor_id: principal.actor_id,
         edited_text: text,
-        seen_version: row.current_version,
+        // The version the review showed them (its newer words, when the answer moved on), else the one it was proposed on.
+        seen_version: body.seen_version ?? row.current_version,
         who: { ids: [principal.person_id, principal.actor_id], role: principal.role },
       }),
     );

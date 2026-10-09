@@ -265,10 +265,23 @@ describe("undoTurn", () => {
     await run(s.db, "plan_edit_task", asAsk, { rfp_id: s.rfp_id, task_id: s.planned.task_id, title: "Draft the security section", due: "2026-10-20" });
     editTask(s.db, { rfp_id: s.rfp_id, task_id: s.planned.task_id, title: "Security, final", actor_id: "neil.brooks" });
 
-    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: false, code: "moved_on", reversed: [] });
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({
+      ok: false,
+      code: "moved_on",
+      reversed: [],
+      kept: [{ what: "Renamed “Draft security answers” to “Draft the security section” and moved its due date", why: "“Security, final” has changed since, so it stays as it is now." }],
+    });
     // The due date the turn set stays too: its reverse ran first, and rolled back with the rename's.
     expect(s.db.select().from(S.tasks).where(eq(S.tasks.task_id, s.planned.task_id)).get()).toMatchObject({ title: "Security, final", due_at: "2026-10-20T00:00:00.000Z" });
     expect(events(s.db).filter((e) => e.metadata.undoes_turn)).toEqual([]);
+  });
+
+  it("names every part of one change, oldest first: a rename and a new due date read as one line (#385 L2)", async () => {
+    const s = setup();
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "plan_edit_task", asAsk, { rfp_id: s.rfp_id, task_id: s.planned.task_id, title: "Draft the security section", due: "2026-10-20" });
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: true, message: "Undid 1 change.", reversed: ["Renamed “Draft security answers” to “Draft the security section” and moved its due date"] });
+    expect(s.db.select().from(S.tasks).where(eq(S.tasks.task_id, s.planned.task_id)).get()).toMatchObject({ title: "Draft security answers", due_at: "2026-10-22T00:00:00.000Z" });
   });
 
   it("leaves a change on an RFP closed since", async () => {
@@ -359,11 +372,36 @@ describe("undoTurn", () => {
       note: "Withdrawn when its turn was undone.",
     });
     expect(events(s.db).filter((e) => e.event_type === "proposed_change.rejected")).toMatchObject([
-      { actor_id: JOANNA.actor_id, related_object_id: question("3.3.1"), reason: "Withdrawn when its turn was undone.", metadata: { source: "chat", batch_id: turn_id, undoes_turn: turn_id } },
+      // Decided as any proposal is (#386 L1): under the turn that proposed it, naming the turn undone.
+      {
+        correlation_id: turn_id,
+        actor_type: "user",
+        actor_id: JOANNA.actor_id,
+        related_object_id: question("3.3.1"),
+        reason: "Withdrawn when its turn was undone.",
+        metadata: { via: "ask", source: "chat", batch_id: turn_id, base_version: 1, result_version: null, edited: false, undoes_turn: turn_id },
+      },
     ]);
+    expect(events(s.db).find((e) => e.event_type === "proposed_change.rejected")!.metadata.turn_id).toBeUndefined();
+    // Withdrawing is the undo, not an act of the day's.
+    expect(doneToday(s.db, JOANNA.actor_id).map((a) => a.title)).toEqual([]);
     // No answer's words changed: a proposal was only ever waiting.
     expect(s.db.select().from(S.response_items).all()).toEqual(answers);
     expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: false, code: "moved_on", message: "Nothing from this turn can be undone.", withdrawn: 0 });
+  });
+
+  it("leaves words waiting on an RFP closed since, and says why", async () => {
+    const s = setup();
+    const { turn_id } = turnOf(s.db, s.rfp_id);
+    const target = s.db.select().from(S.requirements).where(eq(S.requirements.source_label, "4.1")).get()!.requirement_id;
+    const waiting = s.db
+      .insert(S.proposed_changes)
+      .values({ source: "chat", batch_id: turn_id, rfp_id: s.rfp_id, target_type: "response_item", target_id: target, base_version: 1, base_text: "TSI has served carriers since 1970.", current_version: 1, proposed_text: "TSI has served carriers for fifty years.", created_by: JOANNA.actor_id })
+      .returning()
+      .get();
+    s.db.update(S.rfp_opportunities).set({ lifecycle_state: "lost_closed" }).run();
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: false, code: "moved_on", message: "Nothing from this turn can be undone.", withdrawn: 0, kept: [{ what: "New words for 4.1", why: "The RFP is closed now, so nothing on it changes." }] });
+    expect(s.db.select().from(S.proposed_changes).where(eq(S.proposed_changes.proposed_change_id, waiting.proposed_change_id)).get()!.decision).toBe("pending");
   });
 
   it("says when nothing is left, and a second undo changes nothing", async () => {

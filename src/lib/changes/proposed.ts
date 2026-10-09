@@ -204,6 +204,8 @@ export function decideProposed(
     seen_version?: number;
     /** Who is deciding, for the owner rule (`mayDecide`). Every path a person decides on passes it. */
     who?: Decider;
+    /** The Ask turn an Undo is taking back, when this rejection withdraws words it proposed (WO-ask step 2). */
+    undoes_turn?: string;
   },
 ): DecideResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to decide." };
@@ -301,7 +303,7 @@ export function decideProposed(
         reason: input.note?.trim() || change.reason,
         related_object_type: change.target_type,
         related_object_id: change.target_id,
-        metadata: { source: change.source, batch_id: change.batch_id, base_version: change.base_version, result_version: version, edited: !!edited, authors: change.authors, ...(already ? { already: true } : {}) },
+        metadata: { source: change.source, batch_id: change.batch_id, base_version: change.base_version, result_version: version, edited: !!edited, authors: change.authors, ...(already ? { already: true } : {}), ...(input.undoes_turn ? { undoes_turn: input.undoes_turn } : {}) },
       });
       return { version, already };
     });

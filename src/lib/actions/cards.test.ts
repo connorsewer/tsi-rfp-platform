@@ -294,6 +294,9 @@ describe("press (H2)", () => {
     const v2 = db.select().from(S.response_items).where(eq(S.response_items.version, 2)).get()!;
     expect(editResponse(db, { response_item_id: v2.response_item_id, response_text: "Edited on the page.", actor_id: "nikki.parker" }).ok).toBe(true);
     expect(await press(db, neil, { card_id: two.proposed_change_id, decision: "accepted" }, lookup)).toMatchObject({ ok: false, code: "moved_on" });
+    // The review shows the newer words; a press that read them (#386 L2) saves on top, and one that read an older version still refuses.
+    expect(await press(db, neil, { card_id: two.proposed_change_id, decision: "accepted", seen_version: 2 }, lookup)).toMatchObject({ ok: false, code: "moved_on" });
+    expect(await press(db, neil, { card_id: two.proposed_change_id, decision: "accepted", seen_version: 3 }, lookup)).toMatchObject({ ok: true, version: 4 });
   });
 
   it("holds the owner rule on a press: a writer's change to someone else's entry refuses (not_allowed) until its owner or a super admin presses", async () => {

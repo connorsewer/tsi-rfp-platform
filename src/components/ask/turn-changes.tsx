@@ -42,7 +42,7 @@ export function leftIn(parts: Part[]): LeftAnswer[] {
  * Someone Ask can't act for (its acts off, or a viewer) reads that the changes wait on Draft ›
  * Changes. The answers it left alone follow, each with why and a link to it.
  */
-export function TurnChanges({ rows, left, decideHere, decide }: { rows: ChangeRow[]; left: LeftAnswer[]; decideHere: boolean; decide: (input: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string }) => Promise<Decided> }) {
+export function TurnChanges({ rows, left, decideHere, decide }: { rows: ChangeRow[]; left: LeftAnswer[]; decideHere: boolean; decide: (input: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string; seen_version?: number }) => Promise<Decided> }) {
   const [ask] = useQueryState("ask");
   // Links keep the panel open on the page they lead to.
   const shown = useMemo(() => rows.map((r) => ({ ...r, href: keepAsk(r.href, ask) })), [rows, ask]);

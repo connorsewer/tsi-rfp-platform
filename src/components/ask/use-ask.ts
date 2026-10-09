@@ -411,15 +411,20 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
 
   /**
    * Accepts or rejects words a turn proposed (S2b), through the one press endpoint, which decides
-   * them as Draft › Changes does, against the version they were proposed on. The person's edit
-   * comes along as the text. The conversation is read again after, so the review shows the decision.
+   * them as Draft › Changes does, against the version the person read them against. The person's
+   * edit comes along as the text. The conversation is read again after, so the review shows the decision.
    */
   const decideChange = useCallback(
-    async (input: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string }): Promise<Decided> => {
+    async (input: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string; seen_version?: number }): Promise<Decided> => {
       const res = await fetch(`${ENDPOINT}/press`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ card_id: input.change_id, decision: input.decision, ...(input.edited_text !== undefined ? { edits: { text: input.edited_text } } : {}) }),
+        body: JSON.stringify({
+          card_id: input.change_id,
+          decision: input.decision,
+          ...(input.edited_text !== undefined ? { edits: { text: input.edited_text } } : {}),
+          ...(input.seen_version !== undefined ? { seen_version: input.seen_version } : {}),
+        }),
       }).catch(() => null);
       if (!res) return { ok: false, message: "Ask couldn't be reached. Check your connection and try again." };
       const body = await readJson<{ ok?: boolean; message?: string; touched?: TouchedEntry[]; facts?: TouchedFact[] }>(res);
