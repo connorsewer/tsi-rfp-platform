@@ -1330,3 +1330,4 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
   - Renaming a page also moves the steps that read it, because its title is in what the read returns, so those scenarios fail as not stored and are re-recorded too.
   - Any other change to the manual's text stays in the key and still re-records everything.
 - **Not in the cut.** The table lists (`# Tables`, with Ask, Drawn on) and "Who does it" stay in the key. A new list is a new thing Ask can draw, and a new act page is a new thing it says, so both should re-record what they touch.
+- **Moving to the new keys.** `scripts/eval-ask-rekey.ts` moves each stored step to its new key with its stored answer unchanged, so nothing is re-run and nothing is spent. It refuses, and moves nothing, if any step isn't stored under its old key, any scenario fails, or any answer would change. `npm run eval:ci` must then replay at 100%; otherwise the scenarios are re-recorded live.
