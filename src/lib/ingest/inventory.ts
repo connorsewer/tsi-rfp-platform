@@ -1,3 +1,4 @@
+import { log } from "@/lib/log/logger";
 import { asc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { document_chunks, package_items, source_references } from "@/lib/domain/schema";
@@ -134,7 +135,7 @@ export async function runInventory(gateway: AiGateway, db: Db, rfp_id: string, c
   }
 
   if (ignored_filenames.length) {
-    console.warn(`[ingest] inventory output referenced unknown filenames, ignored: ${ignored_filenames.join(", ")}`);
+    log.warn("ingest", "inventory named unknown files, ignored", { files: ignored_filenames });
   }
 
   recordEvent(db, {

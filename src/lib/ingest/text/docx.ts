@@ -1,3 +1,4 @@
+import { log } from "@/lib/log/logger";
 import fs from "node:fs";
 import zlib from "node:zlib";
 import mammoth from "mammoth";
@@ -33,9 +34,7 @@ export async function extractDocxText(filePath: string): Promise<DocxExtractionR
     const chunks = await extractWithMammoth(filePath);
     return { chunks, method: "mammoth" };
   } catch (err) {
-    console.warn(
-      `[ingest] mammoth failed for ${filePath} (${(err as Error).message}); falling back to raw word/document.xml parse`,
-    );
+    log.warn("ingest", "mammoth failed, reading word/document.xml instead", { file: filePath, err });
     const xml = readZipEntryText(buf, "word/document.xml");
     if (!xml) throw new Error(`extractDocxText: ${filePath} has no word/document.xml (not a valid .docx?)`);
     return { chunks: extractFromDocumentXml(xml), method: "raw_xml_fallback" };
