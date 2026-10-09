@@ -2,7 +2,7 @@ import { policy } from "@/config/policy";
 import type { Db } from "@/lib/domain/db";
 import type { UntrustedText } from "@/lib/ai-gateway/contracts";
 import type { ContentRetrievalAndResponseDraftInput } from "@/lib/ai-gateway/tasks/content-retrieval-and-response-draft";
-import { loadSnapshotSources, type SnapshotSource } from "@/lib/retrieve/snapshot";
+import { loadSnapshotSets, loadSnapshotSources, type SnapshotSource } from "@/lib/retrieve/snapshot";
 import { SCORE_SCALE } from "@/lib/retrieve/rerank";
 import { plainText } from "@/lib/text/rich";
 import { relevantSlice } from "@/lib/retrieve/passages";
@@ -47,6 +47,15 @@ export const frozenSlice = (s: Pick<SnapshotSource, "title" | "body">, question 
 export function frozenSourcesFor(db: Db, retrieval_snapshot_id: string): FrozenSources {
   const all = loadSnapshotSources(db, retrieval_snapshot_id);
   const question = db.select({ query: retrieval_snapshots.query }).from(retrieval_snapshots).where(eq(retrieval_snapshots.retrieval_snapshot_id, retrieval_snapshot_id)).get()?.query ?? "";
+  return frozenFrom(all, question);
+}
+
+/** `frozenSourcesFor` for every snapshot a page reads, in two reads instead of two per answer. A snapshot that is gone is left out. */
+export function frozenSourcesForMany(db: Db, retrieval_snapshot_ids: readonly string[]): Map<string, FrozenSources> {
+  return new Map([...loadSnapshotSets(db, retrieval_snapshot_ids)].map(([id, { snapshot, sources }]) => [id, frozenFrom(sources, snapshot.query)]));
+}
+
+function frozenFrom(all: SnapshotSource[], question: string): FrozenSources {
   const stale = all.filter((s) => s.stale);
   // A judge score sits on SCORE_SCALE; an unreranked snapshot carries null or a (negative) bm25 score.
   const irrelevant = all.filter((s) => !s.stale && s.score !== null && s.score >= SCORE_SCALE.min && s.score <= policy.drafting.rerank_floor.value);

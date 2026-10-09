@@ -214,12 +214,29 @@ export function defaultOwnerFor(db: Db, q: Pick<Question, "category" | "requirem
  * for the RFP's line of business. Write shows it as one line under the owner.
  */
 export function questionCover(db: Db, q: Pick<Question, "rfp_id" | "category" | "requirement_text">, now: Date = new Date()): SubjectCover | null {
-  const lob = rfpLob(db, q.rfp_id);
-  for (const domain of questionDomains(q)) {
-    const cover = coverFor(db, domain, { lob, now });
-    if (cover.why !== "none") return cover;
-  }
-  return null;
+  return coverLookup(db, q.rfp_id, now)(q);
+}
+
+/** `questionCover` for every question on one RFP: the line of business read once, each domain's cover once. */
+export function coverLookup(db: Db, rfp_id: string, now: Date = new Date()): (q: Pick<Question, "category" | "requirement_text">) => SubjectCover | null {
+  let lob: string | null | undefined;
+  const covers = new Map<string, SubjectCover>();
+  const cover = (domain: string) => {
+    let c = covers.get(domain);
+    if (!c) {
+      lob ??= rfpLob(db, rfp_id);
+      c = coverFor(db, domain, { lob, now });
+      covers.set(domain, c);
+    }
+    return c;
+  };
+  return (q) => {
+    for (const domain of questionDomains(q)) {
+      const c = cover(domain);
+      if (c.why !== "none") return c;
+    }
+    return null;
+  };
 }
 
 /**

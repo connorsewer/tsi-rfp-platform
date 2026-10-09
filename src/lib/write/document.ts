@@ -2,16 +2,16 @@ import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { people, response_items } from "@/lib/domain/schema";
 import { headingPaths, headingsToWrite, inDocumentOrder, isHeading, levelOf } from "@/lib/extract/outline";
-import { frozenSourcesFor } from "@/lib/draft/sources";
+import { frozenSourcesForMany } from "@/lib/draft/sources";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { actorName } from "@/lib/shell/people";
 import { flagPhrase, unbackedSentences } from "@/lib/write/citations";
-import { passagesFor } from "./answers";
+import { citedBodies, passagesFor } from "./answers";
 import { draftDeclines } from "@/lib/draft/draft";
 import { answerNotes, notesContext } from "./answer-notes";
 import { declineWords } from "./starts";
 import { sectionStates } from "./sections";
-import { questionCover } from "./owners";
+import { coverLookup } from "./owners";
 
 export type NoteTone = "blocked" | "contradicts" | "unbacked";
 
@@ -124,6 +124,11 @@ export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sec
   const sections: DocumentSection[] = [];
   const written = new Set<string>();
   const now = new Date();
+  // Each answer's sources, cited passages and subject cover come from a few reads for the page, not a few per answer.
+  const drafted = [...latest.values()].filter((d) => d.status !== "not_started" && d.response_text.trim() !== "");
+  const frozenOf = frozenSourcesForMany(db, drafted.flatMap((d) => (d.retrieval_snapshot_id ? [d.retrieval_snapshot_id] : [])));
+  const bodies = citedBodies(db, drafted.map((d) => d.response_text));
+  const coverOf = coverLookup(db, rfpId, now);
 
   for (const q of rows) {
     if (isHeading(q)) continue;
@@ -159,8 +164,8 @@ export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sec
     const d = latest.get(q.requirement_id);
     const mine = isMe(q.proposed_domain_owner_id) || isMe(d?.edited_by);
     const hasText = !!d && d.status !== "not_started" && d.response_text.trim() !== "";
-    const cover = questionCover(db, q, now);
-    const frozen = hasText && d.retrieval_snapshot_id ? frozenSourcesFor(db, d.retrieval_snapshot_id) : null;
+    const cover = coverOf(q);
+    const frozen = hasText && d.retrieval_snapshot_id ? (frozenOf.get(d.retrieval_snapshot_id) ?? null) : null;
     section.blocks.push({
       kind: "answer",
       requirement_id: q.requirement_id,
@@ -178,7 +183,7 @@ export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sec
             version: d.version,
             text: d.response_text,
             sourceSet: frozen ? frozen.used.map((s) => ({ content_item_id: s.content_item_id, rank: s.rank })) : null,
-            passages: passagesFor(db, d.response_text),
+            passages: passagesFor(db, d.response_text, bodies),
             notes: notesFor(d.governance_flags),
           }
         : null,

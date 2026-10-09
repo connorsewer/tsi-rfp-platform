@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, retrieval_snapshots } from "@/lib/domain/schema";
 import { UNUSABLE_TRUST, type SearchHit } from "./search";
@@ -64,21 +64,22 @@ export interface SnapshotSource extends SourceSetEntry {
   retired?: boolean;
 }
 
-/** The only door into a frozen source set. */
-export function loadSnapshotSources(db: Db, retrieval_snapshot_id: string): SnapshotSource[] {
-  const snap = db
-    .select()
-    .from(retrieval_snapshots)
-    .where(eq(retrieval_snapshots.retrieval_snapshot_id, retrieval_snapshot_id))
-    .get();
-  if (!snap) throw new Error(`loadSnapshotSources: no snapshot ${retrieval_snapshot_id}`);
+type ItemRow = typeof content_items.$inferSelect;
+
+/** The frozen entries' current rows, one read for every snapshot asked for. */
+function itemsOf(db: Db, snaps: readonly SnapshotRow[]): Map<string, ItemRow> {
+  const ids = [...new Set(snaps.flatMap((s) => s.source_set.map((e) => e.content_item_id)).filter((id) => !isExpertReplyId(id)))];
+  return new Map((ids.length ? db.select().from(content_items).where(inArray(content_items.content_item_id, ids)).all() : []).map((i) => [i.content_item_id, i]));
+}
+
+function sourcesOf(db: Db, snap: SnapshotRow, items: ReadonlyMap<string, ItemRow>): SnapshotSource[] {
   return snap.source_set.map((entry) => {
     // An expert's reply is frozen by its words, like a library entry (retrieve/expert-replies.ts).
     if (isExpertReplyId(entry.content_item_id)) {
       const reply = expertReply(db, entry.content_item_id);
       return { ...entry, body: reply?.body ?? "", current_hash: reply?.hash ?? "", stale: !reply || reply.hash !== entry.content_hash, missing: !reply };
     }
-    const item = db.select().from(content_items).where(eq(content_items.content_item_id, entry.content_item_id)).get();
+    const item = items.get(entry.content_item_id);
     const meta = (item?.metadata ?? {}) as { refine?: { duplicate_of?: string }; expert_hold?: unknown };
     const retired = !!item && ((UNUSABLE_TRUST as readonly string[]).includes(item.trust_status) || !!meta.refine?.duplicate_of || !!meta.expert_hold);
     return {
@@ -90,4 +91,27 @@ export function loadSnapshotSources(db: Db, retrieval_snapshot_id: string): Snap
       ...(retired ? { retired } : {}),
     };
   });
+}
+
+/** The only door into a frozen source set. */
+export function loadSnapshotSources(db: Db, retrieval_snapshot_id: string): SnapshotSource[] {
+  const snap = db
+    .select()
+    .from(retrieval_snapshots)
+    .where(eq(retrieval_snapshots.retrieval_snapshot_id, retrieval_snapshot_id))
+    .get();
+  if (!snap) throw new Error(`loadSnapshotSources: no snapshot ${retrieval_snapshot_id}`);
+  return sourcesOf(db, snap, itemsOf(db, [snap]));
+}
+
+/**
+ * The same door for many at once (a page that reads every answer's sources): the snapshots in one
+ * read and their entries in another. A snapshot that doesn't exist is left out rather than thrown.
+ */
+export function loadSnapshotSets(db: Db, retrieval_snapshot_ids: readonly string[]): Map<string, { snapshot: SnapshotRow; sources: SnapshotSource[] }> {
+  const ids = [...new Set(retrieval_snapshot_ids)];
+  if (!ids.length) return new Map();
+  const snaps = db.select().from(retrieval_snapshots).where(inArray(retrieval_snapshots.retrieval_snapshot_id, ids)).all();
+  const items = itemsOf(db, snaps);
+  return new Map(snaps.map((snapshot) => [snapshot.retrieval_snapshot_id, { snapshot, sources: sourcesOf(db, snapshot, items) }]));
 }

@@ -195,11 +195,16 @@ export type AnswerDetail = NonNullable<ReturnType<typeof answerDetail>>;
 
 const CITED = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g;
 
-export function passagesFor(db: Db, text: string): Record<string, string> {
-  const ids = [...new Set(text.match(CITED) ?? [])];
-  if (!ids.length) return {};
+/** The plain words of every entry these texts cite, one read: `passagesFor` on each text reads from it. */
+export function citedBodies(db: Db, texts: readonly string[]): Map<string, string> {
+  const ids = [...new Set(texts.flatMap((t) => t.match(CITED) ?? []))];
+  if (!ids.length) return new Map();
   const rows = db.select({ id: content_items.content_item_id, text: content_items.content_text_or_reference }).from(content_items).where(inArray(content_items.content_item_id, ids)).all();
-  return Object.fromEntries(citedPassages(text, new Map(rows.map((r) => [r.id, plainText(r.text)] as const))));
+  return new Map(rows.map((r) => [r.id, plainText(r.text)] as const));
+}
+
+export function passagesFor(db: Db, text: string, bodies: ReadonlyMap<string, string> = citedBodies(db, [text])): Record<string, string> {
+  return Object.fromEntries(citedPassages(text, bodies));
 }
 
 /** Audit W-09. Why an answer is back with the writer: the latest send-back, as recorded. */
