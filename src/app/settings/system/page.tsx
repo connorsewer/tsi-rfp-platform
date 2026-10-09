@@ -37,6 +37,7 @@ import { me, seesSuperAdminEdits, superAdmin } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { TraceTable, traceSummary } from "@/components/ask/trace-table";
 import { askMode, askModeLine } from "@/lib/ask/flag";
+import { wordDeskLine, wordDeskOn } from "@/lib/write/word-out";
 import { askTrace } from "@/lib/ask/trace";
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
@@ -566,6 +567,10 @@ export default async function SystemSettingsPage() {
             <TraceTable trace={trace} />
           </SettingsGroup>
         )}
+
+        <SettingsGroup id="word" title="Work in Word" summary={wordDeskOn() ? "On" : "Off"} description="Whether writers can take sections out to Word from the Document and bring the file back there.">
+          <p className="text-table text-pretty text-muted-foreground">{wordDeskLine()}</p>
+        </SettingsGroup>
 
         {demo && (
           <SettingsGroup id="demo-data" title="Demo data" summary="Reload the three demo packages" description="Reads the three RFP packages from the source folder. Nothing outside this app is touched.">

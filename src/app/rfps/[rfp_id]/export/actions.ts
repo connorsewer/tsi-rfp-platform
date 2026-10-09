@@ -2,7 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
+import { eq } from "drizzle-orm";
+import { rfp_opportunities } from "@/lib/domain/schema";
 import { importEditedDocument } from "@/lib/export/upload";
+import { appWords, readWordExtras } from "@/lib/export/word-extras";
+import { count } from "@/lib/format/count";
 import { acting } from "@/lib/shell/me";
 
 export interface ExportActionResult {
@@ -30,9 +34,19 @@ const summaryLine = (r: { changed: number; unchanged: number; unknown: number })
 export async function uploadEditedCopy(rfp_id: string, formData: FormData): Promise<UploadActionResult> {
   const file = formData.get("file");
   if (!(file instanceof File) || file.size === 0) return { ok: false, message: "Choose the edited .docx." };
-  const result = await importEditedDocument(getDb(), { rfp_id, file_name: file.name, buffer: Buffer.from(await file.arrayBuffer()), actor_id: (await acting()) });
+  const db = getDb();
+  const buffer = Buffer.from(await file.arrayBuffer());
+  const result = await importEditedDocument(db, { rfp_id, file_name: file.name, buffer, actor_id: (await acting()) });
   if (!result.ok) return { ok: false, message: result.message };
   revalidatePath(`/rfps/${rfp_id}`, "layout");
-  return { ok: true, message: `${summaryLine(result)}.`, href: result.changed ? `/rfps/${rfp_id}/export/changes/${result.document_import_id}` : undefined };
+  // Writer view W3: Word comments and words typed outside the boxes come back too, read on the review page.
+  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  const extras = rfp ? await readWordExtras(buffer, appWords(db, rfp)).catch(() => null) : null;
+  const more = [extras?.comments.length ? count(extras.comments.length, "Word comment") : null, extras?.loose.length ? `${count(extras.loose.length, "paragraph")} outside the answer boxes` : null].filter(Boolean);
+  return {
+    ok: true,
+    message: `${summaryLine(result)}${more.length ? `. ${more.join(" and ")} to read` : ""}.`,
+    href: result.changed || more.length ? `/rfps/${rfp_id}/export/changes/${result.document_import_id}` : undefined,
+  };
 }
 
