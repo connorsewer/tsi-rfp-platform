@@ -119,7 +119,7 @@ export async function approveCleanAnswersAction(rfp_id: string): Promise<DraftAc
  * notes on it ask (send-back, expert reply, buyer answer, the limit) and what the writer typed.
  * The checks read it after, as after a draft.
  */
-export async function reviseAnswer(rfp_id: string, fd: FormData): Promise<DraftActionResult> {
+export async function reviseAnswer(rfp_id: string, fd: FormData): Promise<DraftActionResult & { response_item_id?: string }> {
   const requirement_id = String(fd.get("requirement_id") ?? "");
   if (!requirement_id) return { ok: false, message: "Pick a question first." };
   const db = getDb();
@@ -132,7 +132,7 @@ export async function reviseAnswer(rfp_id: string, fd: FormData): Promise<DraftA
     revalidatePath(`/rfps/${rfp_id}/drafting`);
     if (drafted.status !== "ok" || !drafted.response_item) return { ok: false, message: drafted.reason ?? "No revision." };
     checkInBackground(db, gateway, drafted.response_item.response_item_id);
-    return { ok: true, message: `Revised into version ${drafted.response_item.version}. The checks are reading it now; Undo puts the previous words back.` };
+    return { ok: true, message: `Revised into version ${drafted.response_item.version}. The checks are reading it now; Undo puts the previous words back.`, response_item_id: drafted.response_item.response_item_id };
   } catch (err) {
     return { ok: false, message: plainError(err) };
   }
