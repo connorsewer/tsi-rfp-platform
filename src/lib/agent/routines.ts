@@ -10,6 +10,7 @@ import { keyState, type AgentKeyRow } from "./keys";
 import { playbookSpec, type Playbook, type WakeEvent } from "./playbooks";
 import { practiceIds } from "@/lib/tour/practice-scope";
 import { recordEvent } from "@/lib/domain/events";
+import { isSealed, openSecret, sealSecret, secretsKeyState } from "@/lib/shell/secrets";
 
 /**
  * D-103. Routines wake an agent; the agent does the work. A person gives a key one wake address
@@ -108,7 +109,15 @@ export function setHook(
   const bad = checkHookUrl(input.url, input.format, env);
   if (bad) return { ok: false, error: bad };
   const existing = db.select().from(agent_hooks).where(eq(agent_hooks.key_id, key.key_id)).get();
-  const token = input.token?.trim() || (existing?.format === "claude_routine" ? existing.token : null);
+  let kept: string | null = null;
+  if (!input.token?.trim() && existing?.format === "claude_routine" && existing.token) {
+    try {
+      kept = openSecret(existing.token, env);
+    } catch (e) {
+      return { ok: false, error: `${(e as Error).message} Paste the routine's token again to save it.` };
+    }
+  }
+  const token = input.token?.trim() || kept;
   if (input.format === "claude_routine" && !(token && CLAUDE_ROUTINE_TOKEN.test(token)))
     return {
       ok: false,
@@ -120,8 +129,9 @@ export function setHook(
     key_id: key.key_id,
     url: new URL(input.url.trim()).href,
     format: input.format,
-    secret: secret ?? existing?.secret ?? SECRET_PREFIX + randomBytes(24).toString("base64url"),
-    token: input.format === "claude_routine" ? token : null,
+    // G-32c: sealed under SECRETS_KEY when it is set; a secret already sealed stays as it is.
+    secret: sealSecret(secret ?? existing?.secret ?? SECRET_PREFIX + randomBytes(24).toString("base64url"), env),
+    token: input.format === "claude_routine" && token ? sealSecret(token, env) : null,
     created_by: input.actor_id,
     created_at: new Date().toISOString(),
     failures: 0,
@@ -152,6 +162,22 @@ export function removeHook(db: Db, key_id: string, actor_id: string): boolean {
 
 export function hookFor(db: Db, key_id: string): HookRow | null {
   return db.select().from(agent_hooks).where(eq(agent_hooks.key_id, key_id)).get() ?? null;
+}
+
+/**
+ * G-32c. A hook's signing secret and routine token as they are, for signing a post or a hint.
+ * Stored before SECRETS_KEY was set, they are sealed now, on this first read. Throws
+ * SecretUnavailable (a sentence) when they were sealed and the key is gone or changed.
+ */
+export function hookSecrets(db: Db, hook: HookRow, env: Record<string, string | undefined> = process.env): { secret: string; token: string | null } {
+  const secret = openSecret(hook.secret, env);
+  const token = hook.token ? openSecret(hook.token, env) : null;
+  if (secretsKeyState(env) === "set" && (!isSealed(hook.secret) || (hook.token && !isSealed(hook.token)))) {
+    const sealed = { secret: sealSecret(secret, env), token: token ? sealSecret(token, env) : null };
+    db.update(agent_hooks).set(sealed).where(eq(agent_hooks.hook_id, hook.hook_id)).run();
+    Object.assign(hook, sealed);
+  }
+  return { secret, token };
 }
 
 // ---------------------------------------------------------------- schedules
