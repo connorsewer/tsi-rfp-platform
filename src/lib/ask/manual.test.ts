@@ -15,6 +15,7 @@ describe("Ask's manual", () => {
   it("says Ask doesn't make changes while its acts are off, and never 'yet' (audit B3)", () => {
     const words = manual(openDb(":memory:"), neil, { now: NOW });
     expect(words).toContain("Ask doesn't make changes here: no drafting, editing, approving, assigning, sending, exporting or recording.");
+    expect(words).toContain("Changes on an RFP's pages are a writer's or a super admin's.");
     // The voice rule itself is the one "yet" left.
     expect(words.replace(`never say a role can't do something "yet"`, "")).not.toMatch(/\byet\b/);
     expect(words).not.toContain("make the changes your other tools offer");
@@ -65,6 +66,8 @@ describe("Ask's manual", () => {
     expect(whoDoesIt("super_admin")).not.toContain("Change the kick-off questions");
     expect(manual(openDb(":memory:"), neil, { now: NOW, acts: true })).toContain(`# Who does it\nAsk doesn't take these acts.`);
     expect(writer.split("\n").length).toBeLessThanOrEqual(20);
+    // Each line names an act, as the registry's titles do: "Change the AI models", never a noun (oversight low on #435).
+    for (const a of ALWAYS_HUMAN) expect(a.act, a.act).toMatch(/^(Approve|Decide|Change|Record|Close|Delete|Invite|Set up|Turn) /);
   });
 
   it("names a real page for every act it lists", () => {

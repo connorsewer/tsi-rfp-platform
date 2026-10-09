@@ -232,6 +232,19 @@ describe("press (H2)", () => {
     expect(runs).toBe(1);
   });
 
+  it("says a press that lost the race was to a dismissed card when the other press dismissed it", async () => {
+    const { db, rfp_id } = setup();
+    const id = await minted(db, rfp_id);
+    // The accept waits on the preview drawn again; the dismiss, which awaits nothing, settles first.
+    const accepting = press(db, maker, { card_id: id, decision: "accepted" }, lookup);
+    const dismissed = await press(db, joanna, { card_id: id, decision: "rejected" }, lookup);
+    expect(dismissed).toMatchObject({ ok: true });
+    const r = await accepting;
+    expect(r).toMatchObject({ ok: false, code: "stale_card" });
+    expect(isActionRefusal(r) && r.message).toContain("already dismissed");
+    expect(runs).toBe(0);
+  });
+
   it("refuses a card changed after it was made (the seal)", async () => {
     const { db, rfp_id } = setup();
     const id = await minted(db, rfp_id);
@@ -373,6 +386,20 @@ describe("cardViews", () => {
     db.update(S.ask_conversations).set({ shared_at: "2026-10-09T12:00:00.000Z" }).run();
     expect(views(db, neil, [turn_id])[card_id].held).toBeNull();
     expect(views(db, { ...neil, role: "viewer" }, [turn_id])[card_id].held).toBe("That change wasn't made: your role reads this but doesn't change it. A writer or a super admin can make it.");
+  });
+
+  it("names the card's maker from the roster, whatever their id looks like, and never shows an id", async () => {
+    const { db, rfp_id } = setup();
+    const made = await mintCard(db, rename, { ...joanna, actor_id: "joanna.neal-2" }, { rfp_id, task_id: "t1", title: "x" });
+    if (!made.ok) throw new Error(made.message);
+    const refused = async () => {
+      const r = await press(db, neil, { card_id: made.card_id, decision: "accepted" }, lookup);
+      return isActionRefusal(r) ? r.message : "";
+    };
+    expect(await refused()).toContain("the card belongs to the person who asked for it.");
+    const person = db.insert(S.people).values({ name: "Joanna Neal" }).returning().get();
+    db.insert(S.accounts).values({ person_id: person.person_id, actor_id: "joanna.neal-2", role: "writer" }).run();
+    expect(await refused()).toContain("the card belongs to Joanna Neal.");
   });
 
   it("holds every card once Ask can't act, so no button presses into a refusal", async () => {

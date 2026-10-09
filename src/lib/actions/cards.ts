@@ -7,7 +7,7 @@ import { UNTRUSTED_SOURCES, type UntrustedSource } from "@/lib/ask/untrusted";
 import { decideProposed } from "@/lib/changes/proposed";
 import { chargeOf, chargeTo } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
-import { ask_conversations, ask_turns, proposed_changes, rfp_opportunities } from "@/lib/domain/schema";
+import { accounts, ask_conversations, ask_turns, people, proposed_changes, rfp_opportunities } from "@/lib/domain/schema";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { actorName } from "@/lib/shell/people";
 import { sha256Hex } from "@/lib/text/hash";
@@ -121,8 +121,15 @@ export async function mintCard<S extends z.ZodType>(
 
 const byName = (name: string): ActionDef | undefined => (Object.hasOwn(REGISTRY, name) ? (REGISTRY[name as keyof typeof REGISTRY] as unknown as ActionDef) : undefined);
 
-/** The card's maker, by name: a person's actor id is `first.last` (AGENTS.md). */
-const makerOf = (actor_id: string) => (/^[a-z]+\.[a-z]+$/.test(actor_id) ? actorName(actor_id) : "the person who asked for it");
+/**
+ * The card's maker, by name: from the roster when they have an account (whatever their id looks
+ * like), else a `first.last` id read as a name (AGENTS.md), else no name at all, never an id
+ * (oversight low on #435).
+ */
+function makerOf(db: Db, actor_id: string): string {
+  const named = db.select({ name: people.name }).from(accounts).innerJoin(people, eq(people.person_id, accounts.person_id)).where(eq(accounts.actor_id, actor_id)).get()?.name;
+  return named ?? (/^[a-z]+\.[a-z]+$/.test(actor_id) ? actorName(actor_id) : "the person who asked for it");
+}
 
 /** Which request gate a press on this card needs: its act's `who`, so a super admin's act still asks for the admin password (D-075). */
 export function pressGate(db: Db, card_id: string, lookup: (name: string) => ActionDef | undefined = byName): Who {
@@ -200,7 +207,7 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
 
   const card = row as Card;
   const mine = card.created_by === principal.actor_id;
-  if (!mine && !shared(db, card)) return refusal("card_not_mine", { owner: makerOf(card.created_by) });
+  if (!mine && !shared(db, card)) return refusal("card_not_mine", { owner: makerOf(db, card.created_by) });
   // The maker presses on the card's turn, so every event the press writes names that turn, as an act Ask ran does (oversight L1 on #381),
   // and a card from a conversation that read outside text says so on what it writes, whoever presses it.
   const turned: Principal = mine ? { ...principal, correlation_id: card.batch_id, turn_id: card.batch_id } : principal;
@@ -216,6 +223,8 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
       .set({ decision, decided_by: principal.actor_id, decided_at: new Date().toISOString() })
       .where(and(eq(proposed_changes.proposed_change_id, card.proposed_change_id), eq(proposed_changes.decision, "pending")))
       .run().changes === 1;
+  // A press that lost the race to another says what the card became, read again: dismissed or pressed (oversight low on #435).
+  const lost = () => refusal("card_decided", { decision: db.select({ d: proposed_changes.decision }).from(proposed_changes).where(eq(proposed_changes.proposed_change_id, card.proposed_change_id)).get()?.d ?? "accepted" });
   const record = (decision: "accepted" | "rejected", metadata: Record<string, unknown> = {}) =>
     chargeTo(chargeOf(on), () => appendEvent(db, on, {
       rfp_id: card.rfp_id,
@@ -229,7 +238,7 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
 
   // Leaving a card changes nothing, so it needs no more than a person who can write.
   if (body.decision === "rejected") {
-    if (!decide("rejected")) return refusal("card_decided", { decision: "decided" });
+    if (!decide("rejected")) return lost();
     record("rejected");
     return { ok: true, message: "Left as it was.", refresh: refreshOf(def, input as z.output<z.ZodType>) };
   }
@@ -248,7 +257,7 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
   if (fixed.length) return refusal("card_fixed");
   const edited = { ...input, ...edits };
 
-  if (!decide("accepted")) return refusal("card_decided", { decision: "decided" });
+  if (!decide("accepted")) return lost();
   let result: unknown;
   try {
     result = await runAction(def, on, edited, { db, ...(gateway ? { gateway } : {}) });
@@ -362,7 +371,7 @@ export function cardViews(db: Db, principal: Principal, turn_ids: readonly strin
                 : def.who === "super_admin" && principal.role !== "super_admin"
                   ? refusal("role_super_admin")
                   : row.created_by !== principal.actor_id && !shared(db, row)
-                    ? refusal("card_not_mine", { owner: makerOf(row.created_by) })
+                    ? refusal("card_not_mine", { owner: makerOf(db, row.created_by) })
                     : row.rfp_id && isClosed(closedState(row.rfp_id))
                       ? closedRefusal(closedState(row.rfp_id))
                       : null
