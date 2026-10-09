@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowUp, Square, X } from "lucide-react";
-import { useState, type RefObject } from "react";
+import { useId, useState, type RefObject } from "react";
 import { useZone } from "@/components/shell/zone";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -51,6 +51,8 @@ export function Composer({
   onSubmit,
   onStop,
   questions,
+  ghost,
+  onGhost,
 }: {
   full: boolean;
   /** The class that keeps the full-size composer to the conversation's column. */
@@ -79,9 +81,14 @@ export function Composer({
   onStop: () => void;
   /** The conversation's questions so far, oldest first, for ↑ and ↓ (recall.ts). */
   questions: readonly string[];
+  /** R5b: the ghost next move, the app's own sentence; shown in an empty box, taken by Tab or a press, never sent by Enter. */
+  ghost: string | null;
+  onGhost: (text: string) => void;
 }) {
   const [recalled, setRecalled] = useState<Recalled | null>(null);
   const stopping = running && !draft.trim();
+  const shown = ghost && !draft && !running && !editing ? ghost : null;
+  const ghostId = useId();
   return (
     <form
       className={cn("flex shrink-0 flex-col gap-2 border-t border-border", full ? cn("pt-3 pb-5", column) : "p-3")}
@@ -132,6 +139,11 @@ export function Composer({
           onChange={(e) => onDraft(e.target.value)}
           onKeyDown={(e) => {
             if (e.nativeEvent.isComposing || e.shiftKey || e.altKey || e.metaKey || e.ctrlKey) return;
+            if (e.key === "Tab" && shown) {
+              e.preventDefault();
+              onGhost(shown);
+              return;
+            }
             if (e.key === "ArrowUp" || e.key === "ArrowDown") {
               const key = e.key === "ArrowUp" ? "up" : "down";
               const field = e.currentTarget;
@@ -148,11 +160,26 @@ export function Composer({
             e.preventDefault();
             onSubmit();
           }}
-          placeholder={viewer ? "Ask about any RFP" : "Ask, or say what to do"}
+          placeholder={shown ? "" : viewer ? "Ask about any RFP" : "Ask, or say what to do"}
+          aria-describedby={shown ? ghostId : undefined}
           rows={2}
           maxLength={8_000}
           className="max-h-48 resize-none rounded-lg pr-11 text-body"
         />
+        {shown && (
+          <>
+            <span id={ghostId} className="sr-only">
+              Suggestion: {shown}, Tab to use it
+            </span>
+            <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 flex items-start gap-2 px-2.5 py-2 pr-11 text-body text-muted-foreground">
+              <span className="line-clamp-2 min-w-0">{shown}</span>
+              <button type="button" tabIndex={-1} onClick={() => onGhost(shown)} className="pointer-events-auto mt-0.5 shrink-0 rounded-xs focus-visible:focus-ring">
+                <kbd className="kbd pointer-coarse:hidden">Tab</kbd>
+                <span className="hidden rounded-xs border border-border px-1.5 text-meta pointer-coarse:inline">Use</span>
+              </button>
+            </div>
+          </>
+        )}
         {/* Send and Stop share one place and cross-fade; under reduced motion they swap at once. The one not shown is inert. */}
         <Button
           type="button"
