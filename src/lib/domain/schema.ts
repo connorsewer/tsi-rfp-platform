@@ -333,7 +333,8 @@ export const ai_runs = sqliteTable(
   },
   (t) => [
     index("ai_runs_rfp_idx").on(t.rfp_id),
-    index("ai_runs_provider_idx").on(t.provider),
+    // The spend check (D-182): a provider's pool since the week started, every call.
+    index("ai_runs_provider_idx").on(t.provider, t.generated_at),
     // D-182: a person's week, and an agent's day.
     index("ai_runs_owner_idx").on(t.spend_owner, t.generated_at),
     // The drafting page's cache key and the judge's stored-read lookup.
