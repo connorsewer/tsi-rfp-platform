@@ -107,8 +107,8 @@ const CLOSED_AS: Record<string, string> = { won_closed: "won", lost_closed: "los
  * unless the definition says `closedOk`.
  */
 export function checkAction<S extends z.ZodType>(def: ActionDef<S, unknown>, principal: Principal, raw: unknown, db: Db): { ok: true; input: z.output<S> } | ActionRefusal {
-  // WO-ask step 2: Ask's door is open only while Ask may act (`askActsOn`). Checked here as well as at the
-  // press, so a card made while it could act runs nothing once the switch is off.
+  // WO-ask step 2: Ask's door is open only while Ask may act (`askActsOn`). Checked here as well as by the
+  // press route, which presses a card as Ask (`via: "ask"`), so a card made while it could act runs nothing once the switch is off.
   if (principal.via === "ask" && !askActsOn()) return refuse("not_allowed", "Ask can't make changes here yet. Make this change on the page.");
   const parsed = def.input.safeParse(raw, { error: withField });
   if (!parsed.success) return refuse("invalid_input", parsed.error.issues[0]?.message || "That input doesn't fit this act.");

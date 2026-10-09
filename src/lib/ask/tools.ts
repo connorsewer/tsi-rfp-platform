@@ -8,7 +8,7 @@ import { document_chunks, package_items } from "@/lib/domain/schema";
 import { searchContent } from "@/lib/retrieve/search";
 import { searchPalette } from "@/lib/shell/palette";
 import type { PaletteEntry } from "@/lib/shell/palette-entries";
-import { mayAct, toolsFor } from "./acts";
+import { mayAct, outsideReads, toolsFor, type OutsideReads } from "./acts";
 import { appHref } from "./markdown";
 import { spendOf, turnSpend } from "./spend";
 import { outside } from "./untrusted";
@@ -234,6 +234,18 @@ export function askTools(ctx: ToolContext): ToolSet {
 
   const reads = { page_read, page_open, app_search, library_search, file_read, spend_mine, ask_clarify };
   if (!ctx.conversation_id || !mayAct(ctx.principal)) return reads;
-  return { ...reads, ...toolsFor({ db: ctx.db, principal: ctx.principal, turn_id: ctx.turn_id, conversation_id: ctx.conversation_id, memo }) };
+  // An act in the same step as a read that returns outside text is marked too (oversight M1).
+  const read = outsideReads();
+  return { ...watched(reads, read), ...toolsFor({ db: ctx.db, principal: ctx.principal, turn_id: ctx.turn_id, conversation_id: ctx.conversation_id, memo, outside: read }) };
+}
+
+/** The reads, each call tracked from the moment it starts, so an act knows what they brought back. */
+function watched(reads: ToolSet, read: OutsideReads): ToolSet {
+  return Object.fromEntries(
+    Object.entries(reads).map(([name, t]) => {
+      const run = t.execute;
+      return [name, run ? { ...t, execute: (input: unknown, opts: Parameters<typeof run>[1]) => read.track(Promise.resolve(run(input, opts))) } : t];
+    }),
+  );
 }
 

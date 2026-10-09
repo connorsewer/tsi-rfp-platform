@@ -254,6 +254,58 @@ describe("a turn", () => {
   });
 });
 
+// Oversight M1 on #381: a read and an act called together in one step. The conversation is marked when
+// the step is saved, after both ran, so the act counts what the read brought back itself.
+describe("an act in the same step as a read of a buyer's file", () => {
+  beforeEach(() => {
+    vi.stubEnv("ASK", "on");
+    vi.stubEnv("CSP", "enforce");
+    vi.stubEnv("ASK_ACTS", "on");
+  });
+
+  function sectionAndFile() {
+    const req = (ordinal: number, text: string, kind: "question" | "heading", source_label: string) =>
+      db.insert(S.requirements).values({ rfp_id, ordinal, requirement_text: text, normalized_requirement: text, category: "other", kind, heading_level: kind === "heading" ? 1 : null, source_label }).returning().get();
+    const section = req(1, "Reporting", "heading", "5");
+    const q = req(2, "Describe your reports.", "question", "5.1");
+    db.insert(S.response_items).values({ rfp_id, requirement_id: q.requirement_id, version: 1, response_text: "Weekly recovery reports.", status: "drafted" }).run();
+    const file = db.insert(S.package_items).values({ rfp_id, source_type: "addendum", original_filename: "Addendum 2.pdf", normalized_display_name: "Addendum 2", captured_by: W1.actor_id, storage_reference: "x", text_extracted_at: "2026-10-01T00:00:00Z" }).returning().get();
+    db.insert(S.document_chunks).values({ package_item_id: file.package_item_id, rfp_id, ordinal: 0, locator_type: "paragraph", locator_value: "1", text: "Reports are due weekly.", char_count: 23 }).run();
+    return { section_id: section.requirement_id, file_id: file.package_item_id };
+  }
+
+  /** Step 1 reads the file and marks section 5 ready, as two calls in one step; step 2 answers. */
+  const both = ({ section_id, file_id }: { section_id: string; file_id: string }): Step => () => [
+    { type: "stream-start", warnings: [] },
+    { type: "tool-call", toolCallId: "c1", toolName: "file_read", input: JSON.stringify({ file_id }) },
+    { type: "tool-call", toolCallId: "c2", toolName: "section_mark_ready", input: JSON.stringify({ rfp_id, section_id }) },
+    { type: "finish", finishReason: { unified: "tool-calls", raw: undefined }, usage: usage() },
+  ];
+  const marked = () => db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "section.marked_ready")).all();
+  const result = (turn_id: string, type: string) => (parts(turn_id).find((p) => p.part.type === type)!.part as { output?: unknown }).output;
+
+  it("says on the record that the conversation read outside text", async () => {
+    const seeded = sectionAndFile();
+    script.push(both(seeded), () => say("Marked 5 ready."));
+    const out = await ask("Read the addendum and mark 5 ready.");
+
+    expect(out.status).toBe("done");
+    expect(result(out.turn_id, "tool-section_mark_ready")).toMatchObject({ ok: true, recorded: { turn_id: out.turn_id, via: "ask", marked: true } });
+    expect(marked().map((e) => e.metadata)).toMatchObject([{ via: "ask", turn_id: out.turn_id, marked: true }]);
+  });
+
+  it("puts the act on a card instead with ASK_ACTS_MARKED=cards, so it doesn't run", async () => {
+    vi.stubEnv("ASK_ACTS_MARKED", "cards");
+    const seeded = sectionAndFile();
+    script.push(both(seeded), () => say("That goes on a card."));
+    const out = await ask("Read the addendum and mark 5 ready.");
+
+    // Marking a section ready has no card until its preview lands (the next slice), so it is refused, never run.
+    expect(result(out.turn_id, "tool-section_mark_ready")).toMatchObject({ ok: false, code: "not_allowed", error: expect.stringContaining("read text from outside TSI, so Ask puts its changes on cards") });
+    expect(marked()).toEqual([]);
+  });
+});
+
 describe("stored replays", () => {
   it("serve a recorded turn again on a fresh fixture whose ids differ", async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ask-replay-"));

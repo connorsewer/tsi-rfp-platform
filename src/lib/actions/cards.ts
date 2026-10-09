@@ -191,7 +191,8 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
   const card = row as Card;
   const mine = card.created_by === principal.actor_id;
   if (!mine && !shared(db, card)) return refuse("not_allowed", "Only the person who asked for this card can press it, unless they share the conversation with the RFP team.");
-  const on = mine ? { ...principal, correlation_id: card.batch_id } : principal;
+  // The maker presses on the card's turn, so every event the press writes names that turn, as an act Ask ran does (oversight L1 on #381).
+  const on: Principal = mine ? { ...principal, correlation_id: card.batch_id, turn_id: card.batch_id } : principal;
   if (card.seal !== sealOf(card)) return stale("This card changed after it was made, so it can't be pressed. Ask again for a fresh one.");
   const def = lookup(card.action);
   if (!def || !cardable(def)) return stale("That act can't be pressed from a card any more. Ask again.");
@@ -204,7 +205,7 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
       .where(and(eq(proposed_changes.proposed_change_id, card.proposed_change_id), eq(proposed_changes.decision, "pending")))
       .run().changes === 1;
   const record = (decision: "accepted" | "rejected", metadata: Record<string, unknown> = {}) =>
-    appendEvent(db, on, {
+    chargeTo(chargeOf(on), () => appendEvent(db, on, {
       rfp_id: card.rfp_id,
       event_type: decision === "accepted" ? "proposed_change.accepted" : "proposed_change.rejected",
       previous_state: "pending",
@@ -212,7 +213,7 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
       related_object_type: "proposed_change",
       related_object_id: card.proposed_change_id,
       metadata: { source: card.source, batch_id: card.batch_id, action: card.action, ...metadata },
-    });
+    }));
 
   // Leaving a card changes nothing, so it needs no more than a person who can write.
   if (body.decision === "rejected") {

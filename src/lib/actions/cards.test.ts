@@ -151,8 +151,8 @@ describe("press (H2)", () => {
     expect(task.title).toBe("Call SGI's buyer");
     expect(card(id)).toMatchObject({ decision: "accepted", decided_by: "joanna.neal" });
     // On the card's turn, not the press's own id, so her Undo this turn finds it.
-    expect(events("task.renamed")).toMatchObject([{ actor_id: "joanna.neal", correlation_id: "ask.joanna.neal.t7", metadata: { via: "ask" } }]);
-    expect(events("proposed_change.accepted")).toMatchObject([{ actor_id: "joanna.neal", correlation_id: "ask.joanna.neal.t7", related_object_id: id, metadata: { action: "test_rename_task", edited: [], via: "ask" } }]);
+    expect(events("task.renamed")).toMatchObject([{ actor_id: "joanna.neal", correlation_id: "ask.joanna.neal.t7", metadata: { via: "ask", turn_id: "ask.joanna.neal.t7" } }]);
+    expect(events("proposed_change.accepted")).toMatchObject([{ actor_id: "joanna.neal", correlation_id: "ask.joanna.neal.t7", related_object_id: id, metadata: { action: "test_rename_task", edited: [], via: "ask", turn_id: "ask.joanna.neal.t7" } }]);
   });
 
   it("runs nothing from a card made while Ask could act once the switch is off, and leaves it waiting", async () => {
@@ -192,6 +192,8 @@ describe("press (H2)", () => {
     expect(await press(db, neil, { card_id: made.card_id, decision: "accepted" }, lookup)).toMatchObject({ ok: true });
     expect(events("task.renamed")).toMatchObject([{ actor_id: "neil.brooks", correlation_id: "press-1" }]);
     expect(events("proposed_change.accepted")).toMatchObject([{ actor_id: "neil.brooks", correlation_id: "press-1", metadata: { batch_id: turn.turn_id } }]);
+    // Nor do they name her turn.
+    for (const e of [...events("task.renamed"), ...events("proposed_change.accepted")]) expect(e.metadata).not.toHaveProperty("turn_id");
     // Joanna's turn holds only the card it made.
     expect(db.select().from(S.workflow_events).where(eq(S.workflow_events.correlation_id, turn.turn_id)).all().map((e) => e.event_type)).toEqual(["proposed_change.proposed"]);
   });

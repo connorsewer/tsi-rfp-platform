@@ -7,6 +7,7 @@ import { definitions } from "@/lib/actions/registry";
 import type { Db } from "@/lib/domain/db";
 import { askActsOn, markedActsOnCards } from "./flag";
 import { isMarked } from "./store";
+import { sourcesIn } from "./untrusted";
 import type { TurnMemo } from "./view";
 
 /**
@@ -56,12 +57,48 @@ const RUNS = "It runs as soon as you call it, as the person, and Undo this turn 
 const CARD = (def: ActionDef) =>
   `It doesn't run: it puts a card in the conversation saying what it will do, and runs only if the person presses it${def.undo === "none" ? ". The card says it can't be undone" : ""}. Say what it will do, never that it is done.`;
 
+/**
+ * What this turn's reads have brought back from outside TSI (oversight M1 on #381). The conversation
+ * is marked when a step is saved, at its end, so an act called in the same step as a read that
+ * returns a buyer's file would not see the mark yet. Each read is tracked from the moment it is
+ * called, and an act waits for the reads started before it, then counts what they returned.
+ */
+export interface OutsideReads {
+  /** Tracks one read call; resolves as the read does. */
+  track<T>(read: Promise<T>): Promise<T>;
+  /** Whether a read this turn has returned text from outside TSI, once every read started so far is back. */
+  seen(): Promise<boolean>;
+}
+
+export function outsideReads(): OutsideReads {
+  let seen = false;
+  const pending = new Set<Promise<unknown>>();
+  return {
+    track(read) {
+      const p = read.then((r) => {
+        if (sourcesIn(r).length) seen = true;
+        return r;
+      });
+      pending.add(p);
+      const done = () => void pending.delete(p);
+      p.then(done, done);
+      return p;
+    },
+    async seen() {
+      await Promise.allSettled([...pending]);
+      return seen;
+    },
+  };
+}
+
 export interface ActContext {
   db: Db;
   principal: Principal;
   turn_id: string;
   conversation_id: string;
   memo: TurnMemo;
+  /** The turn's reads, so an act in the same step as one that read outside text is marked too. */
+  outside?: Pick<OutsideReads, "seen">;
   /** The definitions to offer; every registered one by default. */
   defs?: readonly ActionDef[];
 }
@@ -96,8 +133,9 @@ export function toolsFor(ctx: ActContext): ToolSet {
 }
 
 async function act(ctx: ActContext, def: ActionDef, way: "runs" | "card", input: unknown, idempotency_key: string): Promise<ActResult> {
-  // Read when the act is called: the step before this one may have read a buyer's file and marked the conversation.
-  const marked = isMarked(ctx.db, ctx.conversation_id);
+  // Read when the act is called: an earlier step may have read a buyer's file and marked the conversation,
+  // and a read in this same step marks it only once the step is saved, so its own result counts too.
+  const marked = (await ctx.outside?.seen()) || isMarked(ctx.db, ctx.conversation_id);
   const principal: Principal = marked ? { ...ctx.principal, marked: true } : ctx.principal;
   const carded = way === "card" || (marked && markedActsOnCards());
   const failed = (r: ActionRefusal): ActResult => ({ ok: false, code: r.code, error: r.message, fix: FIX[r.code] ?? "Tell the person what stopped it." });
