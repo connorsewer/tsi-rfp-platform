@@ -5,8 +5,11 @@ import { usePathname, useRouter } from "next/navigation";
 import { useQueryState } from "nuqs";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Group, Panel, Separator } from "react-resizable-panels";
+import { AskPanel } from "@/components/ask/ask-panel";
+import { OPEN_ASK, type AskOpening } from "@/components/ask/open-ask";
 import { EvidencePanel } from "@/components/evidence/evidence-panel";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { matches, parseChord } from "@/lib/keys/chord";
 import { cn } from "@/lib/utils";
 import { STAGES } from "@/components/rfp/stages";
 import { Rail, type RailProps } from "./rail";
@@ -17,7 +20,7 @@ import { PaletteProvider, usePalette } from "./palette-context";
 import { ShellStateProvider, useShellState } from "./shell-state";
 import { ShortcutsDialog } from "./shortcuts-dialog";
 import { TourCard } from "./tour-card";
-import { DockOpenProvider, RightDock, type DockTab, type DockTabId } from "./right-dock";
+import { DockOpenProvider, RightDock, shownTab, type DockTab, type DockTabId } from "./right-dock";
 import { GuideDialog } from "./guide-dialog";
 import { PageHint } from "./page-hint";
 import type { ShellState } from "@/lib/shell/state";
@@ -45,14 +48,16 @@ export interface AppShellProps {
   initialCollapsed: boolean;
   initialDensity: Density;
   initialEvidenceWidth: number;
+  /** Ask's tab is in the dock (lib/ask/flag.ts). Off, Ask ships dark: no tab, no ⌘J, and openAsk does nothing. */
+  ask?: boolean;
   topBar: React.ReactNode;
   children: React.ReactNode;
 }
 
 /**
  * docs/ui/pages/shell.md. Rail, top bar, page slot and the right dock (right-dock.tsx).
- * The dock exists only while one of its tabs is open (`?ev=` for Evidence), so Back closes
- * it and a link to evidence can be pasted into a message. Registers ⌘K, `[`, ⌘\, ⌘⇧D, G then T/R/L/I, 1 to 6 and ? with the keymap (docs/ui/interaction.md).
+ * The dock exists only while one of its tabs is open (`?ev=` for Evidence, `?ask=` for Ask), so
+ * Back closes it and a link to evidence can be pasted into a message. Registers ⌘K, `[`, ⌘\, ⌘⇧D, G then T/R/L/I, 1 to 6 and ? with the keymap (docs/ui/interaction.md), and ⌘J for Ask.
  */
 export function AppShell({ initialState, ...props }: AppShellProps) {
   return (
@@ -64,7 +69,7 @@ export function AppShell({ initialState, ...props }: AppShellProps) {
   );
 }
 
-function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvidenceWidth, topBar, children }: Omit<AppShellProps, "initialState">) {
+function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvidenceWidth, ask = false, topBar, children }: Omit<AppShellProps, "initialState">) {
   const rail = { ...railProps, counts: useShellState().counts };
   const palette = usePalette();
   const setPaletteOpen = palette.setOpen;
@@ -74,6 +79,9 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [ev, setEv] = useQueryState("ev");
   const lastEv = useRef<string | null>(ev);
+  // WO-ask step 1: the conversation open in the Ask tab ("new" until its first turn), and what it was opened with.
+  const [askId, setAskId] = useQueryState("ask");
+  const [opening, setOpening] = useState<AskOpening | null>(null);
   const [width, setWidth] = useState(initialEvidenceWidth);
   const wide = useMediaQuery("(min-width: 1024px)", true);
   // Below 1280 px the evidence panel overlays the page instead of squeezing it (design audit UI-03).
@@ -111,6 +119,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
   }, []);
 
   const closePanel = useCallback(() => void setEv(null), [setEv]);
+  const closeAsk = useCallback(() => void setAskId(null), [setAskId]);
 
   const stageKeys = STAGE_SEGMENTS.map((segment, i) => ({
     keys: String(i + 1),
@@ -130,6 +139,8 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
       { keys: "[", label: "Collapse or expand the rail", run: toggleCollapsed },
       { keys: "mod+\\", label: "Open or close the evidence panel", run: () => void setEv(ev ? null : lastEv.current) },
       { keys: "mod+shift+d", label: "Compact or comfortable rows", run: toggleDensity },
+      // Listed here; the capture listener below runs it first, so an editor that keeps its keys can't swallow it.
+      { keys: "mod+j", label: "Open or close Ask", enabled: ask, run: () => toggleAsk() },
       {
         keys: "escape",
         run: () => {
@@ -156,11 +167,45 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
     </main>
   );
 
-  // Ask step 1 adds its tab here, open while `?ask=` is set.
-  const tabs: DockTab[] = ev ? [{ id: "evidence", label: "Evidence", content: <EvidencePanel ev={ev} onClose={closePanel} onSelect={(next) => void setEv(next)} /> }] : [];
+  const tabs: DockTab[] = [
+    ...(ev ? [{ id: "evidence" as const, label: "Evidence", content: <EvidencePanel ev={ev} onClose={closePanel} onSelect={(next) => void setEv(next)} /> }] : []),
+    ...(ask && askId ? [{ id: "ask" as const, label: "Ask", content: <AskPanel opening={opening} onClose={closeAsk} /> }] : []),
+  ];
   const [activeTab, setActiveTab] = useState<DockTabId | null>(null);
+  const shown = shownTab(tabs, activeTab);
   const docked = tabs.length > 0;
   const panel = <RightDock tabs={tabs} active={activeTab} onActivate={setActiveTab} />;
+
+  // ⌘J opens Ask on this page, shows it when Evidence is in front, and closes it when it is.
+  const toggleAsk = useCallback(() => {
+    if (askId && shown === "ask") return closeAsk();
+    if (!askId) setOpening({ view: `${window.location.pathname}${window.location.search}` });
+    void setAskId(askId ?? "new");
+    setActiveTab("ask");
+  }, [askId, shown, closeAsk, setAskId, setActiveTab]);
+  useEffect(() => {
+    if (!ask) return;
+    // WO-ask step 1 item 7: openAsk() from anywhere on the page, such as Writer's selection toolbar.
+    const open = (e: Event) => {
+      const opening = (e as CustomEvent<AskOpening>).detail;
+      setOpening({ ...opening, rfp_id: opening.rfp_id ?? /^\/rfps\/([^/]+)/.exec(window.location.pathname)?.[1] });
+      void setAskId((id) => id ?? "new");
+      setActiveTab("ask");
+    };
+    const chord = parseChord("mod+j");
+    const key = (e: KeyboardEvent) => {
+      if (!matches(e, chord)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      toggleAsk();
+    };
+    window.addEventListener(OPEN_ASK, open);
+    window.addEventListener("keydown", key, true);
+    return () => {
+      window.removeEventListener(OPEN_ASK, open);
+      window.removeEventListener("keydown", key, true);
+    };
+  }, [ask, setAskId, toggleAsk]);
 
   return (
     <div className="flex h-dvh overflow-hidden">
@@ -219,13 +264,20 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
         </div>
       </div>
       {!roomy && (
-        <Sheet open={docked} onOpenChange={(open) => !open && closePanel()}>
+        <Sheet
+          open={docked}
+          onOpenChange={(open) => {
+            if (open) return;
+            closePanel();
+            closeAsk();
+          }}
+        >
           <SheetContent
             side={wide ? "right" : "bottom"}
             showCloseButton={false}
             className={cn("p-0", wide ? "data-[side=right]:w-[min(420px,90vw)] data-[side=right]:sm:max-w-none" : "h-[70dvh]")}
           >
-            <SheetTitle className="sr-only">Evidence</SheetTitle>
+            <SheetTitle className="sr-only">{tabs.find((t) => t.id === shown)?.label ?? "Evidence"}</SheetTitle>
             {panel}
           </SheetContent>
         </Sheet>

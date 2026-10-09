@@ -31,6 +31,7 @@ import { isStagingCopy } from "@/lib/shell/site-env";
 import { ZoneProvider } from "@/components/shell/zone";
 import { viewerZone } from "@/lib/shell/viewer-zone";
 import { teamZone } from "@/lib/time/zone";
+import { askOn } from "@/lib/ask/flag";
 import "./globals.css";
 
 const geist = Geist({ variable: "--font-sans", subsets: ["latin"], display: "swap" });
@@ -110,6 +111,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                           initialCollapsed={collapsed}
                           initialDensity={density}
                           initialEvidenceWidth={evidenceWidth}
+                          ask={askOn()}
                           topBar={<TopBar staging={isStagingCopy()} />}
                         >
                           {children}
