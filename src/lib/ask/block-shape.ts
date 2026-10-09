@@ -35,7 +35,7 @@ const TableBlock = z.object({
   /** Every row the list holds, of which `rows` are the first. */
   total: z.number().int().min(0),
   /** The block's footer line when a cell quotes outside text: where it came from, and any planted lines left out. */
-  quoted: z.string().nullable(),
+  quoted: z.string().max(200).nullable(),
   /** The block as one plain sentence: drawn instead when the panel can't draw the block. */
   says: z.string(),
 });

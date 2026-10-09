@@ -1,31 +1,34 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { ask_turns, proposed_changes } from "@/lib/domain/schema";
 
 /**
- * Ask UI, Needs you: whether something in Ask waits on this person, for the blue dot on the top
- * bar's Ask button while Ask is closed (DESIGN.md: a blue dot means the next act is yours). Either a
- * conversation whose latest turn stopped with "Needs you", or a card of theirs nobody has pressed, or
- * new answer words nobody has decided (S2b), that its conversation's latest turn made. One left
- * behind when the person asked something else stops lighting the dot (oversight on #380), and stays
- * on its turn to decide.
+ * Ask UI, Needs you: the conversation where something in Ask waits on this person, for the blue
+ * dot on the top bar's Ask button while Ask is closed (DESIGN.md: a blue dot means the next act is
+ * yours), and for the button to open (audit B1: the dot opens what waits). Either a conversation
+ * whose latest turn stopped with "Needs you", or a card of theirs nobody has pressed, or new answer
+ * words nobody has decided (S2b), that its conversation's latest turn made. One left behind when
+ * the person asked something else stops lighting the dot (oversight on #380), and stays on its turn
+ * to decide. With more than one, the one whose turn started last.
  */
-export function askWaiting(db: Db, actor_id: string): boolean {
+export function askWaiting(db: Db, actor_id: string): string | null {
   const latest = sql`${ask_turns.ordinal} = (select max(t2.ordinal) from ask_turns t2 where t2.conversation_id = ${ask_turns.conversation_id})`;
   const stopped = db
-    .select({ id: ask_turns.turn_id })
+    .select({ conversation_id: ask_turns.conversation_id, started_at: ask_turns.started_at })
     .from(ask_turns)
     .where(and(eq(ask_turns.status, "needs_you"), eq(ask_turns.actor_id, actor_id), latest))
+    .orderBy(desc(ask_turns.started_at))
     .limit(1)
     .get();
-  if (stopped) return true;
   // A card's batch, and a proposal's, is the turn that made it.
   const card = db
-    .select({ id: proposed_changes.proposed_change_id })
+    .select({ conversation_id: ask_turns.conversation_id, started_at: ask_turns.started_at })
     .from(proposed_changes)
     .innerJoin(ask_turns, eq(ask_turns.turn_id, proposed_changes.batch_id))
     .where(and(eq(proposed_changes.source, "chat"), eq(proposed_changes.created_by, actor_id), eq(proposed_changes.decision, "pending"), latest))
+    .orderBy(desc(ask_turns.started_at))
     .limit(1)
     .get();
-  return !!card;
+  const newest = [stopped, card].filter((w) => !!w).sort((a, b) => b.started_at.localeCompare(a.started_at))[0];
+  return newest?.conversation_id ?? null;
 }
