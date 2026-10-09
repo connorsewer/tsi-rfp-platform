@@ -1,10 +1,12 @@
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { and, eq, gt, isNull, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
+import type { Tx } from "@/lib/domain/tx";
 import type { WorkflowEventType } from "@/lib/domain/enums";
 import { ACCOUNT_ROLE } from "@/lib/domain/enums";
 import { accounts, people, sessions } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/domain/events";
+import { revokeKeysFor } from "@/lib/agent/keys";
 
 /**
  * D-089. Per-person sign-in. A super admin invites someone from People; the one-time link lets
@@ -86,7 +88,7 @@ export function actorIdFor(db: Db, name: string): string {
   for (let i = 2; ; i++) if (!taken.has(`${base}${i}`)) return `${base}${i}`;
 }
 
-function log(db: Db, event_type: WorkflowEventType, actor_id: string, person_id: string, previous_state: string | null, new_state: string | null, metadata: Record<string, unknown> = {}) {
+function log(db: Db | Tx, event_type: WorkflowEventType, actor_id: string, person_id: string, previous_state: string | null, new_state: string | null, metadata: Record<string, unknown> = {}) {
   recordEvent(db, { correlation_id: `account-${crypto.randomUUID()}`, rfp_id: null, actor_type: "user", actor_id, event_type, previous_state, new_state, related_object_type: "person", related_object_id: person_id, metadata });
 }
 
@@ -242,7 +244,7 @@ export function signOut(db: Db, t: string | undefined, now: Date = new Date()) {
   if (t) db.update(sessions).set({ revoked_at: now.toISOString() }).where(eq(sessions.session_hash, digest(t))).run();
 }
 
-function endSessions(db: Db, person_id: string, now: Date) {
+function endSessions(db: Db | Tx, person_id: string, now: Date) {
   db.update(sessions)
     .set({ revoked_at: now.toISOString() })
     .where(and(eq(sessions.person_id, person_id), isNull(sessions.revoked_at)))
@@ -261,9 +263,15 @@ export function setRole(db: Db, input: { person_id: string; role: Role; actor_id
   if (!ACCOUNT_ROLE.includes(input.role)) return { ok: false, message: "Pick a role." };
   if (a.role === input.role) return { ok: true, message: "Nothing changed." };
   if (lastSuperAdmin(db, input.person_id)) return { ok: false, message: "Someone else has to be a super admin first." };
-  db.update(accounts).set({ role: input.role }).where(eq(accounts.person_id, input.person_id)).run();
-  const name = nameOf(db, input.person_id);
-  log(db, "account.role_changed", input.actor_id, input.person_id, a.role, input.role, { name });
+  // G-04: one transaction, so a crash can't leave a viewer with a live key.
+  const name = db.transaction((tx) => {
+    tx.update(accounts).set({ role: input.role }).where(eq(accounts.person_id, input.person_id)).run();
+    const name = nameOf(tx, input.person_id);
+    log(tx, "account.role_changed", input.actor_id, input.person_id, a.role, input.role, { name });
+    // A viewer changes nothing, so neither does an agent acting for one.
+    if (input.role === "viewer") revokeKeysFor(tx, a.actor_id, input.actor_id, "made a viewer");
+    return name;
+  });
   return { ok: true, message: `${name} is now ${ROLE_LABEL[input.role] === "Viewer" ? "a viewer" : `a ${ROLE_LABEL[input.role].toLowerCase()}`}.` };
 }
 
@@ -272,10 +280,15 @@ export function turnOff(db: Db, input: { person_id: string; actor_id: string }, 
   const a = db.select().from(accounts).where(eq(accounts.person_id, input.person_id)).get();
   if (!a || a.turned_off_at) return { ok: true, message: "They already can't sign in." };
   if (lastSuperAdmin(db, input.person_id)) return { ok: false, message: "Someone else has to be a super admin first." };
-  db.update(accounts).set({ turned_off_at: now.toISOString(), invite_hash: null, invite_expires_at: null }).where(eq(accounts.person_id, input.person_id)).run();
-  endSessions(db, input.person_id, now);
-  const name = nameOf(db, input.person_id);
-  log(db, "account.turned_off", input.actor_id, input.person_id, a.role, null, { name });
+  // G-04: one transaction, so a crash can't leave a turned-off person with a session or a live key.
+  const name = db.transaction((tx) => {
+    tx.update(accounts).set({ turned_off_at: now.toISOString(), invite_hash: null, invite_expires_at: null }).where(eq(accounts.person_id, input.person_id)).run();
+    endSessions(tx, input.person_id, now);
+    revokeKeysFor(tx, a.actor_id, input.actor_id, "turned off", now);
+    const name = nameOf(tx, input.person_id);
+    log(tx, "account.turned_off", input.actor_id, input.person_id, a.role, null, { name });
+    return name;
+  });
   return { ok: true, message: `${name} can't sign in any more.` };
 }
 
@@ -286,7 +299,7 @@ export function signOutEverywhere(db: Db, input: { person_id: string; actor_id: 
   return { ok: true, message: `${name} is signed out everywhere.` };
 }
 
-const nameOf = (db: Db, person_id: string) => db.select({ n: people.name }).from(people).where(eq(people.person_id, person_id)).get()?.n ?? "They";
+const nameOf = (db: Db | Tx, person_id: string) => db.select({ n: people.name }).from(people).where(eq(people.person_id, person_id)).get()?.n ?? "They";
 
 /**
  * The first super admin, when sign-in is switched on and nobody can sign in yet. Whoever holds

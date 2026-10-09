@@ -1,8 +1,9 @@
 import { createHash, randomBytes } from "node:crypto";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNull } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
+import type { Tx } from "@/lib/domain/tx";
 import { AGENT_LANE } from "@/lib/domain/enums";
-import { agent_keys, agent_requests, workflow_events } from "@/lib/domain/schema";
+import { accounts, agent_keys, agent_requests, workflow_events } from "@/lib/domain/schema";
 import { MAX_KEY_CAP_USD, MAX_KEY_DAYS } from "./key-limits";
 import type { AgentIdentity, OpKind } from "./ops";
 import { recordEvent } from "@/lib/domain/events";
@@ -11,6 +12,11 @@ import { recordEvent } from "@/lib/domain/events";
  * D-079. Keys for agents reaching /api/mcp. A key is 32 random bytes, stored only as its sha256,
  * shown once when made. Each acts for one person, within its lanes and daily cap, until it
  * expires or is revoked. The site password does not work on /api/mcp, and a key opens no page.
+ *
+ * G-04. A key is a credential, so a super admin grants every lane above read; anyone who may
+ * change things can make a read-only key for themselves. Each person revokes their own keys, a
+ * super admin anyone's. A key never outlives its person: turning them off or making them a viewer
+ * revokes their keys, and a key whose person can't sign in any more is refused at the door.
  */
 
 export type AgentKeyRow = typeof agent_keys.$inferSelect;
@@ -21,7 +27,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 const hashKey = (key: string) => createHash("sha256").update(key).digest("hex");
 
-function event(db: Db, row: AgentKeyRow, event_type: "agent_key.created" | "agent_key.revoked" | "agent_key.changed", actor_id: string, metadata: Record<string, unknown>) {
+function event(db: Db | Tx, row: AgentKeyRow, event_type: "agent_key.created" | "agent_key.revoked" | "agent_key.changed", actor_id: string, metadata: Record<string, unknown>) {
   recordEvent(db, { correlation_id: `agent-key-${row.key_id}`, event_type, actor_type: "user", actor_id, related_object_type: "agent_key", related_object_id: row.key_id, metadata });
 }
 
@@ -65,6 +71,12 @@ export interface NewKeyInput {
   created_by: string;
 }
 
+export const LANES_NEED_SUPER_ADMIN = "Only a super admin can give a key more than read. Make a read-only key, or ask a super admin.";
+
+/** G-04. Why these lanes can't be granted by this person, or null: lanes above read are a super admin's to grant. */
+export const lanesProblem = (lanes: readonly string[], by_super_admin: boolean): string | null =>
+  by_super_admin || cleanLanes(lanes).every((l) => l === "read") ? null : LANES_NEED_SUPER_ADMIN;
+
 export type NewKeyResult = { ok: true; key: string; row: AgentKeyRow } | { ok: false; error: string };
 
 export function createAgentKey(db: Db, input: NewKeyInput, now = new Date()): NewKeyResult {
@@ -96,12 +108,34 @@ export function createAgentKey(db: Db, input: NewKeyInput, now = new Date()): Ne
   return { ok: true, key, row };
 }
 
-export function revokeAgentKey(db: Db, key_id: string, actor_id: string, now = new Date()): boolean {
+export function revokeAgentKey(db: Db | Tx, key_id: string, actor_id: string, now = new Date(), reason?: string): boolean {
   const row = db.select().from(agent_keys).where(eq(agent_keys.key_id, key_id)).get();
   if (!row || row.revoked_at) return false;
   const revoked = db.update(agent_keys).set({ revoked_at: now.toISOString(), revoked_by: actor_id }).where(eq(agent_keys.key_id, key_id)).returning().get();
-  event(db, revoked, "agent_key.revoked", actor_id, { name: row.name });
+  event(db, revoked, "agent_key.revoked", actor_id, { name: row.name, ...(reason ? { reason } : {}) });
   return true;
+}
+
+/** G-04. Whose key a person may revoke: their own (made by them or acting for them), or anyone's for a super admin. */
+export const mayRevoke = (row: Pick<AgentKeyRow, "on_behalf_of" | "created_by">, who: { actor_id: string; super_admin: boolean }) =>
+  who.super_admin || row.on_behalf_of === who.actor_id || row.created_by === who.actor_id;
+
+/**
+ * G-04. Revokes every live key acting for a person, when they are turned off or made a viewer.
+ * Each revoke is its own `agent_key.revoked` event with the reason. Returns how many it revoked.
+ */
+export function revokeKeysFor(db: Db | Tx, on_behalf_of: string, actor_id: string, reason: string, now = new Date()): number {
+  const live = db.select().from(agent_keys).where(and(eq(agent_keys.on_behalf_of, on_behalf_of), isNull(agent_keys.revoked_at))).all();
+  return live.filter((k) => revokeAgentKey(db, k.key_id, actor_id, now, reason)).length;
+}
+
+/**
+ * G-04. Whether the person a key acts for may still have one: when they have an account, it is
+ * on and its role may change things. A key made before sign-in, for someone with no account, stands.
+ */
+function personStillActs(db: Db, on_behalf_of: string): boolean {
+  const a = db.select({ role: accounts.role, off: accounts.turned_off_at }).from(accounts).where(eq(accounts.actor_id, on_behalf_of)).get();
+  return !a || (!a.off && a.role !== "viewer");
 }
 
 export interface KeyChangeInput {
@@ -195,7 +229,7 @@ export function agentForKey(db: Db, authorization: string | null, now = new Date
   const key = authorization?.startsWith("Bearer ") ? authorization.slice(7).trim() : null;
   if (!key?.startsWith(KEY_PREFIX)) return null;
   const row = db.select().from(agent_keys).where(eq(agent_keys.key_hash, hashKey(key))).get();
-  if (!row || keyState(row, now) !== "active") return null;
+  if (!row || keyState(row, now) !== "active" || !personStillActs(db, row.on_behalf_of)) return null;
   db.update(agent_keys).set({ last_used_at: now.toISOString() }).where(eq(agent_keys.key_id, row.key_id)).run();
   return {
     name: row.name,

@@ -225,10 +225,10 @@ export const ACTION_GATES: Record<string, GateSet> = {
   "app/settings/actions.ts loadDemoPackages": ["writer"],
   "app/settings/actions.ts saveTiers": ["superAdmin"],
   // app/settings/agents/actions.ts
-  "app/settings/agents/actions.ts createKeyAction": ["acting"],
+  "app/settings/agents/actions.ts createKeyAction": ["superAdmin", "writer"],
   "app/settings/agents/actions.ts decideRequestAction": ["acting"],
   "app/settings/agents/actions.ts removeHookAction": ["superAdmin"],
-  "app/settings/agents/actions.ts revokeKeyAction": ["acting"],
+  "app/settings/agents/actions.ts revokeKeyAction": ["superAdmin", "writer"],
   "app/settings/agents/actions.ts setHookAction": ["superAdmin"],
   "app/settings/agents/actions.ts setRoutineAction": ["superAdmin"],
   "app/settings/agents/actions.ts testHookAction": ["superAdmin"],

@@ -1301,3 +1301,4 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Where it shows.** Settings › System shows each person's week. Ask's composer shows "$3.40 of your $20 this week".
 - **Values.** The new values go in `src/config/policy.ts` at Connor's numbers, for a super admin to approve on /policy (D-090): the viewer allowance ($5), the system share (25%) and the turn pause ($0.50).
 - **Takes effect** with Ask step 0 (`docs/work-orders/WO-ask.md`). Until then, D-178's pool applies.
+- **Amended 9 Oct (G-03).** Search and ask's suggested answer is an AI read too: it is charged to the person who asks, and a viewer's $5 a week covers it alongside read-only Ask.
