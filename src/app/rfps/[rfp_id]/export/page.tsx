@@ -16,8 +16,10 @@ import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 import { getDb } from "@/lib/domain/db";
 import { exportPage } from "@/lib/export/export-page";
+import { takesWord } from "@/lib/export/takes-word";
 import type { ExportEventRow } from "@/lib/export/paths";
 import { uploadEditedCopy } from "./actions";
+import { me } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const metadata = { title: "Export · TSI RFX" };
@@ -72,6 +74,8 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
   const page = exportPage(db, rfp_id);
   if (!page) notFound();
   const { questionnaires, questions, open, undrafted, emptySlots, docx, filled, csv, preview, uploads, approvedCount } = page;
+  // Oversight L1 on #390: the Word copies are a writer's or a super admin's to take; a viewer reads the answers on the page.
+  const word = takesWord((await me()).role);
   const openHref = open > undrafted ? `/rfps/${rfp_id}/review/approve` : `/rfps/${rfp_id}/drafting${undrafted > 0 ? "?filter=todraft" : ""}`;
 
   const rail = (
@@ -96,9 +100,11 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
             Open the {open.toLocaleString()} still to approve
           </Link>
         ) : (
-          <a href={`/rfps/${rfp_id}/export/word?copy=approved`} download className={buttonVariants({ variant: "default" })}>
-            Download the Word document
-          </a>
+          word && (
+            <a href={`/rfps/${rfp_id}/export/word?copy=approved`} download className={buttonVariants({ variant: "default" })}>
+              Download the Word document
+            </a>
+          )
         )}
         <p className="text-meta text-pretty text-muted-foreground">Every export is a new file, kept on the RFP&rsquo;s Activity. The buyer&rsquo;s originals are never edited, and the app never sends these files; a person does.</p>
       </div>
@@ -108,10 +114,14 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
   return (
     <PageFrame width="wide">
       <SectionKeys
-        acts={[
-          { key: "x", label: "Download the Word document", target: "#export-docx" },
-          { key: "w", label: "Download a working copy to edit in Word", target: "#export-working" },
-        ]}
+        acts={
+          word
+            ? [
+                { key: "x", label: "Download the Word document", target: "#export-docx" },
+                { key: "w", label: "Download a working copy to edit in Word", target: "#export-working" },
+              ]
+            : []
+        }
       />
       <StageColumns rail={rail} railLabel="Pre-flight and the export">
         <div className="border-t border-border">
@@ -122,9 +132,11 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
                 what="Approved answers in requirement order, with sources and checks. Anything still open is listed at the end under &ldquo;Not yet approved&rdquo;."
                 line={docx && <FileLine event={docx} counts={`${n(docx.metadata.approved_count)} approved, ${n(docx.metadata.not_yet_approved_count)} not yet approved`} />}
               >
-                <a id="export-docx" href={`/rfps/${rfp_id}/export/word?copy=approved`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
-                  Download .docx
-                </a>
+                {word && (
+                  <a id="export-docx" href={`/rfps/${rfp_id}/export/word?copy=approved`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
+                    Download .docx
+                  </a>
+                )}
               </FileRow>
               {questionnaires.map((q) => {
                 const f = filled.get(q.package_item_id);
@@ -164,10 +176,14 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
           <Section n={2} id="s-word" title="For editing">
             <ul className="flex flex-col">
               <FileRow name="Working copy" what="Every answer, drafts included, with a box for each one still unwritten. Edit it in Word, Track Changes on if you like, and upload it: each changed answer comes back to accept or reject.">
-                <a id="export-working" href={`/rfps/${rfp_id}/export/word`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
-                  Download .docx
-                </a>
-                <UploadCopy size="sm" label="Upload edited copy" upload={uploadEditedCopy.bind(null, rfp_id)} />
+                {word && (
+                  <>
+                    <a id="export-working" href={`/rfps/${rfp_id}/export/word`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
+                      Download .docx
+                    </a>
+                    <UploadCopy size="sm" label="Upload edited copy" upload={uploadEditedCopy.bind(null, rfp_id)} />
+                  </>
+                )}
               </FileRow>
             </ul>
             {uploads.length > 0 && (

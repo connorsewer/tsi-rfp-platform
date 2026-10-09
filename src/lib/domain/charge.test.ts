@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { appendEvent, viaOf } from "@/lib/actions/events";
@@ -92,6 +92,36 @@ describe("the charge", () => {
     // Outside a turn, nothing is added.
     await runAction(def, { ...joanna, via: "button" }, {}, { db });
     expect(db.select().from(S.workflow_events).all().at(-1)?.metadata).toEqual({ field: "title", via: "button" });
+  });
+
+  it("names the Ask tool call on every event an act writes in a turn, and leaves every other event byte for byte as it was (S2d)", async () => {
+    const db = openDb(":memory:");
+    const def = defineAction({
+      name: "t_call",
+      title: "Edit",
+      class: "do",
+      who: "writer",
+      undo: "reversed",
+      input: z.object({}),
+      run: (_i, ctx) => {
+        recordEvent(ctx.db, { correlation_id: "task-edit-t1-1", event_type: "task.renamed", actor_type: "user", actor_id: ctx.principal.actor_id, metadata: { field: "title" } });
+        return currentCharge();
+      },
+    });
+    const call = { id: "turn-7:call-3", act: "t_call" };
+    const inTurn = { ...joanna, correlation_id: "turn-7", turn_id: "turn-7", call };
+    expect(await runAction(def, inTurn, {}, { db })).toEqual({ owner: "joanna.neal", via: "ask", turn_id: "turn-7", call });
+    // A call with no turn names nothing, through an act or straight to the record.
+    expect(await runAction(def, { ...joanna, call }, {}, { db })).toEqual({ owner: "joanna.neal", via: "ask" });
+    await runAction(def, { ...joanna, via: "button", call }, {}, { db });
+    await chargeTo({ owner: "joanna.neal", via: "ask", call }, async () => recordEvent(db, { correlation_id: "x", event_type: "task.added", actor_type: "user", actor_id: "joanna.neal", metadata: { title: "t" } }));
+    const stored = db.all<{ metadata: string }>(sql`select metadata from workflow_events order by sequence`).map((r) => r.metadata);
+    expect(stored).toEqual([
+      JSON.stringify({ field: "title", via: "ask", turn_id: "turn-7", call: { id: "turn-7:call-3", act: "t_call" } }),
+      JSON.stringify({ field: "title", via: "ask" }),
+      JSON.stringify({ field: "title", via: "button" }),
+      JSON.stringify({ title: "t", via: "ask" }),
+    ]);
   });
 
   it("charges a background run to whoever its row names, never to the act that started the worker", async () => {

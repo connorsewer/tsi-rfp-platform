@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { editResponse } from "@/lib/review/states";
-import { addedBlockedClaims, decideProposed, OWNER_DECIDES, pendingTargets, propose, type Proposal } from "./proposed";
+import { addedBlockedClaims, decideProposed, OWNER_DECIDES, pendingTargets, propose, SEEN_UNKNOWN, type Proposal } from "./proposed";
 
 const SRC = "9281c018-9216-40bc-92c6-03d41211f61d";
 
@@ -71,6 +71,16 @@ describe("decideProposed", () => {
     expect(changeIn(change.batch_id).decision).toBe("pending");
     // Read again: the card now sends the newer version, and the accept lands on top.
     expect(decideProposed(db, { change_id: change.proposed_change_id, decision: "accepted", actor_id: "nikki.parker", seen_version: 2 })).toMatchObject({ ok: true, version: 3 });
+  });
+
+  it("refuses a version past the latest, since nobody read it, and writes nothing", () => {
+    const { db, rfp_id, proposal, latest, changeIn } = seed();
+    const change = changeIn(propose(db, { rfp_id, source: "notes", actor_id: "nikki.parker", proposals: [proposal()] }));
+    expect(decideProposed(db, { change_id: change.proposed_change_id, decision: "accepted", actor_id: "nikki.parker", seen_version: 2 })).toEqual({ ok: false, message: SEEN_UNKNOWN("answer"), code: "invalid_input" });
+    expect(latest().version).toBe(1);
+    expect(changeIn(change.batch_id).decision).toBe("pending");
+    expect(db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "proposed_change.accepted")).all()).toHaveLength(0);
+    expect(decideProposed(db, { change_id: change.proposed_change_id, decision: "accepted", actor_id: "nikki.parker", seen_version: 1 })).toMatchObject({ ok: true, version: 2 });
   });
 
   it("accepts a change the answer already reads, without a new version, and frees the next pass", () => {

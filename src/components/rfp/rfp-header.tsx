@@ -51,12 +51,15 @@ export function RfpHeader({
   duplicates,
   remove,
   canEdit = false,
+  canTakeWord = false,
 }: {
   frame: RfpFrame;
   actorId: string;
   theRfp?: React.ReactNode;
   /** Audit A5-15: the pencil, Close and Reopen show only to someone whose save works (a super admin, D-111). */
   canEdit?: boolean;
+  /** Oversight L1 on #390: Export's Word copies show only to someone the Word routes serve (`takesWord`). */
+  canTakeWord?: boolean;
   /** Whether the header offers Close, Reopen (closed by hand) or neither (closed by an outcome). */
   closeState?: "open" | "by_hand" | "outcome";
   /** D-144. What Close as a duplicate offers to keep. */
@@ -118,7 +121,7 @@ export function RfpHeader({
         )}
         {/* D-178 (Nikki, 8 Oct): one Export from Draft on, whatever page is open and however much is written. */}
         {frame.facts.questions > 0 && (frame.facts.drafted > 0 || STAGES.findIndex((s) => s.key === currentStage(frame.facts)) >= STAGES.findIndex((s) => s.key === "draft")) && (
-          <ExportMenu rfpId={rfp.rfp_id} approved={frame.facts.approved} />
+          <ExportMenu rfpId={rfp.rfp_id} approved={frame.facts.approved} word={canTakeWord} />
         )}
       </div>
       {/* Audit 6 P1: the facts fold away while the work scrolls; hidden, they leave the tab order too. */}

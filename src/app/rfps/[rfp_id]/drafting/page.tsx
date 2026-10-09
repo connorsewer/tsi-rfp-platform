@@ -47,6 +47,7 @@ import { getDb } from "@/lib/domain/db";
 import { AskBuyer } from "@/components/write/ask-buyer";
 import { askBuyerAction } from "../qa/actions";
 import { expertLine } from "@/lib/draft/batch";
+import { takesWord } from "@/lib/export/takes-word";
 import { me as signedIn } from "@/lib/shell/me";
 import { actorName } from "@/lib/shell/people";
 import type { AnswerFilter } from "@/lib/write/answers";
@@ -503,13 +504,15 @@ export default async function WriteAnswersPage({
                         {item.version === detail.latestVersion && (
                           <RedraftButton rfpId={rfp_id} requirementId={r.requirement_id} cost={perDraft ? `about ${usd(perDraft)}` : null} run={draftOneAnswer} />
                         )}
-                        <a
-                          href={`/rfps/${rfp_id}/export/word?requirement=${r.requirement_id}`}
-                          download
-                          className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring"
-                        >
-                          Word copy
-                        </a>
+                        {takesWord(signed.role) && (
+                          <a
+                            href={`/rfps/${rfp_id}/export/word?requirement=${r.requirement_id}`}
+                            download
+                            className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring"
+                          >
+                            Word copy
+                          </a>
+                        )}
                         <VersionSelect
                           basePath={basePath}
                           requirementId={r.requirement_id}
