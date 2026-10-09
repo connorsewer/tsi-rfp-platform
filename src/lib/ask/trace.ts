@@ -3,7 +3,7 @@ import { getSpendWindowStart } from "@/lib/ai-gateway/settings";
 import { spendWindowStart } from "@/lib/ai-gateway/spend";
 import type { Db } from "@/lib/domain/db";
 import type { ASK_TURN_STATUS } from "@/lib/domain/enums";
-import { ask_conversations, ask_parts, ask_turns, people, rfp_opportunities } from "@/lib/domain/schema";
+import { accounts, ask_conversations, ask_parts, ask_turns, people, rfp_opportunities } from "@/lib/domain/schema";
 import { actorName } from "@/lib/shell/people";
 import { turnSpend } from "./spend";
 
@@ -103,7 +103,10 @@ export async function askTrace(db: Db, opts: { now?: Date; limit?: number } = {}
       note: ask_turns.note,
       steps: ask_turns.steps,
       path: sql<string | null>`json_extract(${ask_turns.context}, '$.path')`,
-      person: people.name,
+      owner: ask_conversations.actor_id,
+      owner_name: people.name,
+      // The turn's own actor, by their account: today always the conversation's owner, but the trace names who asked.
+      actor_name: sql<string | null>`(SELECT p.name FROM ${accounts} a JOIN ${people} p ON p.person_id = a.person_id WHERE a.actor_id = ${ask_turns.actor_id})`,
       rfp_id: ask_conversations.rfp_id,
       rfp_name: rfp_opportunities.rfp_name,
       issuer_name: rfp_opportunities.issuer_name,
@@ -153,7 +156,7 @@ export async function askTrace(db: Db, opts: { now?: Date; limit?: number } = {}
       turn_id: r.turn_id,
       started_at: r.started_at,
       finished_at: r.finished_at,
-      person: r.person ?? actorName(r.actor_id),
+      person: r.actor_name ?? (r.actor_id === r.owner ? r.owner_name : null) ?? actorName(r.actor_id),
       rfp: r.rfp_id && r.rfp_name ? { rfp_id: r.rfp_id, rfp_name: r.rfp_name, issuer_name: r.issuer_name ?? "", solicitation_number: r.solicitation_number } : null,
       path: r.path ? r.path.split(/[?#]/)[0] : null,
       status: r.status,
