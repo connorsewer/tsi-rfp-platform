@@ -324,7 +324,8 @@ export default async function WriteAnswersPage({
           selectedId={selectedId}
           basePath={basePath}
           header={
-            <div className="flex flex-col gap-1.5">
+            // Keyed: the list renders this beside its own controls, and an unkeyed element from the server warns there.
+            <div key="header" className="flex flex-col gap-1.5">
             <ListActs
               key="acts"
               rfpId={rfp_id}
