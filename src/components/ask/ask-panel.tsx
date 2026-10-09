@@ -19,6 +19,7 @@ import type { AskOpening } from "./open-ask";
 import { TurnView, type TurnActions } from "./turn-view";
 import { UndoTurn } from "./undo-turn";
 import { Composer, type Attached } from "./composer";
+import { escapeDoes } from "./escape";
 import { askedBefore } from "./recall";
 import { Suggestion, Suggestions } from "./suggestion";
 import { useAsk, type ShownTurn } from "./use-ask";
@@ -102,6 +103,8 @@ export function AskPanel({
   const [draft, setDraft] = useState("");
   const [attached, setAttached] = useState<Attached>({});
   const [editing, setEditing] = useState<ShownTurn | null>(null);
+  // The suggestion last picked from the empty state: until its words change, it isn't the person's draft to keep.
+  const [picked, setPicked] = useState<string | null>(null);
   const [queued, setQueued] = useState<Queued | null>(null);
   const next = useRef<Queued | null>(null);
   const queue = (q: Queued | null) => {
@@ -125,16 +128,19 @@ export function AskPanel({
 
   const running = ask.link !== "idle" || ask.turns.some((t) => t.status === "running");
 
-  // The ask layer: Esc stops a running turn, else leaves full size. Off, it passes on, and the page's own Esc still stands down while focus is here.
+  // The ask layer: Esc stops a running turn, else leaves full size, else closes an idle panel whose draft holds no words of the person's own (escape.ts).
+  // Off, it passes on, and the page's own Esc still stands down while focus is here.
+  const esc = escapeDoes({ running, full, draft, untouched: [took?.prompt, editing?.question, picked] });
   useKeys(
     [
       {
         keys: "escape",
-        label: running ? "Stop the answer" : full ? "Back to the panel" : undefined,
-        enabled: running || full,
+        label: esc === "stop" ? "Stop the answer" : esc === "dock" ? "Back to the panel" : esc === "close" ? "Close Ask" : undefined,
+        enabled: esc !== null,
         run: () => {
-          if (running) void stop();
-          else if (full) onSize("dock");
+          if (esc === "stop") void stop();
+          else if (esc === "dock") onSize("dock");
+          else if (esc === "close") onClose();
           else return false;
         },
       },
@@ -310,8 +316,8 @@ export function AskPanel({
   };
 
   // A turn whose question was edited folds into one line; the new turn stands in its place.
-  const questions = useMemo(() => askedBefore(ask.turns), [ask.turns]);
   const replaced = new Set(ask.turns.map((t) => t.replaces_turn_id).filter(Boolean));
+  const questions = useMemo(() => askedBefore(ask.turns), [ask.turns]);
   const last = ask.turns.at(-1) ?? null;
   // The turn meter: a 2 px line under the header fills toward the turn's pause as the stream reports what it has spent.
   const working = ask.turns.findLast((t) => t.status === "running" && t.live);
@@ -326,7 +332,7 @@ export function AskPanel({
       ref={panel}
       aria-label="Ask"
       tabIndex={-1}
-      data-esc={running || full || undefined}
+      data-esc={esc !== null || undefined}
       onFocus={() => (inside.current = true)}
       onBlur={(e) => {
         if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) inside.current = false;
@@ -387,7 +393,15 @@ export function AskPanel({
         {ask.turns.length === 0 && ask.missing ? (
           <Missing message={ask.missing} />
         ) : ask.turns.length === 0 ? (
-          <Empty rfpName={rfpName} viewer={viewer} acts={ask.acts} onPick={setDraft} />
+          <Empty
+            rfpName={rfpName}
+            viewer={viewer}
+            acts={ask.acts}
+            onPick={(text) => {
+              setPicked(text);
+              setDraft(text);
+            }}
+          />
         ) : (
           ask.turns.map((t) =>
             replaced.has(t.turn_id) ? (
