@@ -44,3 +44,12 @@ Everything about the live site is in [`docs/DEPLOY.md`](docs/DEPLOY.md):
 | Backups and restore | DEPLOY.md "Backups" (`scripts/restore-backup.ts`) |
 | Turn a feature off fast | Its switch in `.env.example` (for example `ASK`, `AGENT_ACCESS`, `EMAIL`, `CRM_WRITE`), then Railway redeploys |
 | Data scripts | `railway ssh -- npx tsx scripts/<script>.ts` (each script says what it changes) |
+| Rotate a provider key | Make the new key with the provider, set it on the web service in Railway (it redeploys), check Settings › System › AI provider keys, then revoke the old key with the provider |
+| Revoke an agent key | Settings › Agents › Revoke; it stops at once, even mid-task. Turning a person off revokes theirs |
+| Sign someone out | People › Sign out everywhere ends every session they have; Turn off also stops them signing in again |
+
+## Who to call
+
+- **The app is down or wrong:** the maintainer (@connorsewer on GitHub), then whoever else holds Railway access for the project.
+- **A security problem:** see [`SECURITY.md`](SECURITY.md); the site also serves `/.well-known/security.txt`, whose contact `SECURITY_CONTACT` can point at TSI's own security mailbox.
+- **AI providers, CRM, email relay:** the account owner named in each provider's console; the app only holds keys.
