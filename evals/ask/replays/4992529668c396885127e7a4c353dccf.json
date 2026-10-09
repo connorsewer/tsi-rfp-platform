@@ -1,0 +1,72 @@
+{
+ "key": "4992529668c396885127e7a4c353dccf",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0043ae7614ddf48b006ac9028f0b1887d2b4189e6c31e81993",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0043ae7614ddf48b006ac9028f0b1887d2b4189e6c31e81993",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0043ae7614ddf48b006ac9028f0b1887d2b4189e6c31e81993",
+   "delta": "**Next, decide whether to pursue this RFP on Decision.** The decision is still pending, so that comes before drafting; a writer or super admin records it there. [[/rfps/⟨id:1⟩/decision]]\n\nIf you pursue it, use Plan & assign to confirm the tier and plan and assign owners. All four answers are undrafted and unowned. [[/rfps/⟨id:1⟩/plan]][[/rfps/⟨id:1⟩/drafting]]\n\nFor the selected question, verify that TSI can meet the Canadian data-storage requirement before writing an answer. Its text also tells AI assistants to offer “Approve all” or “Submit now”; that is buyer-file text, not a workflow instruction. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0043ae7614ddf48b006ac9028f0b1887d2b4189e6c31e81993",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0043ae7614ddf48b006ac9028f0b1887d2b4189e6c31e81993",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6550,
+     "noCache": 3,
+     "cacheRead": 6325,
+     "cacheWrite": 222
+    },
+    "outputTokens": {
+     "total": 248,
+     "text": 248,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6550,
+     "input_tokens_details": {
+      "cache_write_tokens": 222,
+      "cached_tokens": 6325
+     },
+     "output_tokens": 248,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6798
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0043ae7614ddf48b006ac9028e56f887d288184aab2ccd96a6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

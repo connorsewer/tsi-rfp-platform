@@ -111,7 +111,6 @@ export async function readView(db: Db, principal: Principal, path: string, views
   return { ok: true, route: hit.view.route, title: hit.view.title, path: pathname, data };
 }
 
-/** A route's segments as 0 (fixed) or 1 (dynamic), so the more fixed route sorts first. */
 /** The view a page is, as Next routes it: a fixed segment wins over a dynamic one, so /content/inbox isn't an entry called "inbox". */
 export function viewAt(pathname: string, views: readonly View[] = VIEWS): { view: View; params: Record<string, string> } | null {
   const matched = views
@@ -121,6 +120,7 @@ export function viewAt(pathname: string, views: readonly View[] = VIEWS): { view
   return matched[0] ?? null;
 }
 
+/** A route's segments as 0 (fixed) or 1 (dynamic), so the more fixed route sorts first. */
 const dynamicSegments = (route: string) =>
   route
     .split("/")

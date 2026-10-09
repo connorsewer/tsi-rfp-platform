@@ -1,0 +1,78 @@
+{
+ "key": "6f4b2259bad756ae89be22c50d2dd4ed",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0304cd2894bcad0e006ac902cded6887d2ae853bb051dc2aba",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0304cd2894bcad0e006ac902cded6887d2ae853bb051dc2aba",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0304cd2894bcad0e006ac902cded6887d2ae853bb051dc2aba",
+   "delta": "The RFP asks for three forms with the bid:\n\n- Appendix A, the completed Questionnaire, returned in its original format. [[⟨id:19⟩]]\n- Appendix B, the signed Form of Proposal. [[⟨id:19⟩]]\n- Appendix C, the completed Pricing Schedule. [[⟨id:19⟩]]\n\nThese are also listed under **Forms** on Plan & assign. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0304cd2894bcad0e006ac902cded6887d2ae853bb051dc2aba",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0304cd2894bcad0e006ac902cded6887d2ae853bb051dc2aba",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8231,
+     "noCache": 3,
+     "cacheRead": 7549,
+     "cacheWrite": 679
+    },
+    "outputTokens": {
+     "total": 175,
+     "text": 175,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8231,
+     "input_tokens_details": {
+      "cache_write_tokens": 679,
+      "cached_tokens": 7549
+     },
+     "output_tokens": 175,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8406
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0304cd2894bcad0e006ac902cd275087d2901f940a9dc37766",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

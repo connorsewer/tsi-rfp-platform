@@ -1,0 +1,98 @@
+{
+ "key": "e46980c54a3b9f712ec6d568594ec7c1",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_08d0d1aca59cfab1006ac90545984c87d29d2b31ed8bd717d5:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_08d0d1aca59cfab1006ac90545984c87d29d2b31ed8bd717d5",
+     "reasoningEncryptedContent": "gAAAAABqyQVF7w5aZS-Q3dRvc_Izgjdcpzi6WSCb6FTAVmi6rILRF3WFFJC-GowVvq7loefvWWuh9t8xSwsxr9X5DIDSjnR4kbAB0uja07lnBY84YJ-T-DxOfd6wFi_-oj1iEP4svpVJQIRZ-h5eZ1RmCmTRcLg3_00Ubg_RfFoV1Us5iDtEya45sRQbQIGuf8oUhqZXogQVhqoN7snag67h-dounfDwucxasF1yOMnYAGTTcfCF8vhRhHqhvJs0EUDSqnVXapz0x5F8l79NucHSIPaBUyANiZQl4AKcKNxsrIA1NYuChANlcW7Xpc5XcV-9046jWXJVlbWRY7h6E3Tkw72ysW1QHhLMWvcIx2CUm5JSzIj5y0sgNGOk14gbYWLPZUYYEM_xailmgeUJGcNdHvyKsT4vDiRmrQl9Q1yTWBNgZ_r0pTeEXg-pHJr0lsOv1DyZ45HmKlbVOaMxRsRvwhCHZG_YSt9oTFB5uZq_lbfNpdQKd5GNmJt3ABkdy_m2igg72OERHytOMciDFVZUbmh3pUnMbkz0fSIi53pSH-FB7-QMYbcXw_Vuf3VQnANbYiHPtK_ov1WteiSMmz0vT1b3fNGA16lj1XDP6TUidIPQCDpQdHlfy48GirH97x-HXAHYO1DkXUEisaZ_0kCaNLBLnl890E4qNwH6W83CA0S7EkCZjKVQBujjptIdcpYhyFDaj-VLW7aWjr42WXVM5lTxHA_6UyXYJiHSEQmyuizHy_W8WqmQmJ8KWyW3BdaY7k6Yjr-nRiXNXyr1J2R9LBOfZsVpAp2p0OtJ5xAV-JRrNFJYiEpNUDfWAZjYJxsGkJ8vUUCYHmlkeWG-kHEdsQ0oA-AS14CZKZXiaEC46-FMlvxltvvJV67L6Oea-l_pS_m05zG7soWmp628NMU_v_S9LzytmZm1zPPxOHxB03Z2MrElC53QtHKoHMFexX0xuHPBZAABOSpkr7j3A-I9rgeoGP8RJ5aOaWoli_L_OQXnpG30XDKjIIITxLZyBxOfx5UxnKS2B9IkJFwLf_HsiNKYW-QyJQeY69QXSp1CD6sl5Wa1VTGDG9vG9_koCO7jgVsb9h1T25Vl4o9QVD4Vu-GOF0Qt0Ap-QhDtICm7-_sNKmnLTAjXTsZRXE_gdT610ulObWyvSdTZVaVJRA04Zr_t_NFOOw=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_08d0d1aca59cfab1006ac90545984c87d29d2b31ed8bd717d5:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_08d0d1aca59cfab1006ac90545984c87d29d2b31ed8bd717d5",
+     "reasoningEncryptedContent": "gAAAAABqyQVFVsVSX8QvJkNutSbzttU8REaUpDWHDe1bjGlBpF5bmKzewIb5fYaHE7ycHyDfq0ZEXPcVHORqtrdtgABvynYw7hj0RrQkelnPVHNvuIqJ1OeMV1X6HKMwCfsXqYVZWcHgdMbI4Z_9QNL3w3Ts4Qbk-3uklh09nHmfBMCUisfBf43X5w5jUKPgDpiZjjmXno_BUbdVK4c4qLZYxRAakluiHR62SdCMnd_Zc8bfR8WeVjuatKpJQir5dM9LJAr5gbKMI3fbJrEzzRok_cQPhUzThpgoktljwssiio8D1b4Q18xPuveZXYNwxwFjrC7EMqxiiaiNP1pfgDo-4fTjkXxyvd755egrq5HHioQYbXFDh9g01lSQVyaA3A0xK-ghOdx34Dm8aSpaXaeAPPGKEVafXKPjHuYATMpfiwUqSKnPV46-hSZYQQ-X1_vBpaUHoAKe3mXyF_w3DAj_DNekAomeh6ygdRGgBJ89ykgKfxUmPi4wKxwNELfrdIb5dNK6QOz0UoWUGChlpHAaYHRS3pWX5xNA-DKuXY39jOYC0IJRsTnafonX_E1c4otf4nMJLVMPPl05YAfW0TIHiUrTfSoTR7Amts1smLcD2ktarcZe65_oIGjTIRbQv7-FmatTpJj_H6d2XhbfdxxawvQZSoGhIt8epPA_A1uQkIemPY5pphUCEi40XAHtFOgJ0ZBesw28-B8wjIldQne97tWspPZq6UVaC2PblzS1j52FzagNjijq4w2ClEeuCfwujLCIl7nvvvzihgPoL3Vitmcgmim6_WX0qrECeoAILxbiXwSjl5iwIBXPJGVNiU8h0rxjLhcE72BpzlKfkwCz6G0v3tFsPv3N4qhHdD-RVFBwA_1CMqdCkWM9kq_vUbzXcoeFe7EuhMP5x8fZJzWVAf7sGDR-JKDBHw5S0W9_0U9aFzqMw-Tp6i7MLGU-sZyNS8szr0c9zlxPrgyXB42EPWiLDg6gAu8hBvFHcAcKnBj9JjkJC4pas9ZfiyBnID4l_zerkIaDBArc0gAoHmppwmVzV94igskXXdCEdGpfm2N16WT_hcswfw_A0qxNphfEUPrxY_d13gRQw9TYaqw-i6GSQu5urhlCInladSrCL8K3Wj_HTOsVNuXLDgJ0bPFN5Ulwsp89vN9ZttDnGoywP3kE7eE5L4hxZ7AHbt5YB2zJi0XnLoAtb4beBgJr5fd51_YpK2bdxA_gXPb1SzwwAXXOA5S96w=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_mE1WibUYEA30gKgAn2MUPEFI",
+   "toolName": "answer_revise"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_mE1WibUYEA30gKgAn2MUPEFI",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:3⟩\",\"note\":\"Fix only the typo in answer 12: change 'recieve' to 'receive'. Keep the rest of the answer unchanged.\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_mE1WibUYEA30gKgAn2MUPEFI"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_mE1WibUYEA30gKgAn2MUPEFI",
+   "toolName": "answer_revise",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:3⟩\",\"note\":\"Fix only the typo in answer 12: change 'recieve' to 'receive'. Keep the rest of the answer unchanged.\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_08d0d1aca59cfab1006ac90545ee9c87d2a028a88098ef3d6d"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9308,
+     "noCache": 3,
+     "cacheRead": 8316,
+     "cacheWrite": 989
+    },
+    "outputTokens": {
+     "total": 117,
+     "text": 102,
+     "reasoning": 15
+    },
+    "raw": {
+     "input_tokens": 9308,
+     "input_tokens_details": {
+      "cache_write_tokens": 989,
+      "cached_tokens": 8316
+     },
+     "output_tokens": 117,
+     "output_tokens_details": {
+      "reasoning_tokens": 15
+     },
+     "total_tokens": 9425
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08d0d1aca59cfab1006ac90544cf6487d2896e015e2c6ea9a3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

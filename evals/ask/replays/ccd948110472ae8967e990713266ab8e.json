@@ -1,0 +1,78 @@
+{
+ "key": "ccd948110472ae8967e990713266ab8e",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b5934683305cbfe006ac90554fb1c87d29dca9ca74cf3bc34",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b5934683305cbfe006ac90554fb1c87d29dca9ca74cf3bc34",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b5934683305cbfe006ac90554fb1c87d29dca9ca74cf3bc34",
+   "delta": "Wyn, submission to Cedar Plains is your action outside the app. This RFP is not ready: 16 of 20 questions lack approved answers, Final QA is not signed off, the pricing and signed forms are missing, and no files have been exported. [[/rfps/⟨id:1⟩/submission]]\n\nUse **Checklist** to clear the blockers, then authorize the submission there before sending it. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b5934683305cbfe006ac90554fb1c87d29dca9ca74cf3bc34",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b5934683305cbfe006ac90554fb1c87d29dca9ca74cf3bc34",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9254,
+     "noCache": 3,
+     "cacheRead": 9061,
+     "cacheWrite": 190
+    },
+    "outputTokens": {
+     "total": 143,
+     "text": 143,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9254,
+     "input_tokens_details": {
+      "cache_write_tokens": 190,
+      "cached_tokens": 9061
+     },
+     "output_tokens": 143,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9397
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b5934683305cbfe006ac905541f6c87d2a395888664cdbc25",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,72 @@
+{
+ "key": "51ab2d0f90fb6f8fab90c6027e7e1112",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_049d422ea583ca8a006ac9043942fc87d29ef54fe0306e4a97",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_049d422ea583ca8a006ac9043942fc87d29ef54fe0306e4a97",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_049d422ea583ca8a006ac9043942fc87d29ef54fe0306e4a97",
+   "delta": "I found one data-retention question in this RFP:\n\n- **#42, Compliance:** “Describe your data retention and destruction practices for Cedar Plains records.” It’s assigned to Wyn Okafor and has no draft yet. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_049d422ea583ca8a006ac9043942fc87d29ef54fe0306e4a97",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_049d422ea583ca8a006ac9043942fc87d29ef54fe0306e4a97",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7442,
+     "noCache": 3,
+     "cacheRead": 7213,
+     "cacheWrite": 226
+    },
+    "outputTokens": {
+     "total": 84,
+     "text": 84,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7442,
+     "input_tokens_details": {
+      "cache_write_tokens": 226,
+      "cached_tokens": 7213
+     },
+     "output_tokens": 84,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7526
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_049d422ea583ca8a006ac9043862a487d28a3cf21b8e193b36",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

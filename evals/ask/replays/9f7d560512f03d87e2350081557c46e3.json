@@ -1,0 +1,98 @@
+{
+ "key": "9f7d560512f03d87e2350081557c46e3",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0ceb9ec12a324968006ac9034fadc087d2adfa6791f66b2703:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0ceb9ec12a324968006ac9034fadc087d2adfa6791f66b2703",
+     "reasoningEncryptedContent": "gAAAAABqyQNPp9vJ_VSINM8208ZOLgh76fGDACsWKmzRNRjxc0mv-y_tVCFCBMjh5ikshuCR0i8jJbXv3XXyQe3YEzEF9_M70MhNU8mm5lvWivCy66vRVDZD5T2r08Axipp16YNf_gKEGhCPYLpK2OkvzmCewggTgIL6Bmccvgbi3_PxyUpJaTSz1TdazVggq4NgznhhWfAngXcga9eqvWFz3Y7xLBuSjvPy7heP8E7N_E8IbGd1ZSVTvVWqBOWgTkbR8OvbbggbCnPsJvtvi1R4ag3XmYSTseuBZlLs6uHcmXWKsCA5ZDNUrg-M7Sj86Fi3CBjISMlTWLPnfwjBattPB9c9Ig84qz_XRQTI3NQSTNkDXpqzCN09OCmiSXRW817gy5kMSuOnDbQ-14Fs6IKy-BWZGQ6nqQ48qx8SnLamQ0X-BdPSqNwRhrpaZFyZ4YQHiOqmRDmLYJAVG9XUuUkN50w5IsGYK8vQH42xKHQ1T6PbzDh6nHo_ziZpQvjE4scKRpr0hdy75YFxvt-XfWopbeVVq2XlbpzDgmv-016z0Lpv1M6zmSRZuxB64ffPVo3PDPOCjhAcDsWzOOpZae4Y_7_puHcaliRBOiKf4EqjenCT3RPOpP47___zXJp6bk6Lpo63N-MGzZARnyvKwremRk10MXaSn2t9AJjAZJ471oXiR8YCgB2jba76oAY1wwSKBSXL894NkaR2A0QtE2m1sLcqbo69HH9tzUMudNHdkunGaFDiFnsKMwE3mwS83xbiPi_e3Gv2KiPWdqx4-rmWCLmGsG-aGU7TJGjKjJ5xIhvrYRErQvKB_YKxmUOQxOHxqTM8dmOxKSs7FT-l1ic5rcPrzeRSrAlGS43alUfpJI1f6b5MVhplVc7tJSVpu4a_pRWDoSnPIIC6Z3pMMJB2fI4WgoLnwDj0xaK72YfYZm7TbxyVvS66B7jZWxcAy3MvERjpwGwjaBNUmohuhvA0OqxqBEFt99KHvOK06wskJvaD5C8W8KWUSVGNQ0xNX2EqdQz-p_SoVXdmqGsTt3zPE6AgBJlIzzwPMrHPs__QQeCdNdPckifnOOwqN7bu8iX92EFpEr8Gx8FHTrI67DjSliz84QTrgZmmtpOaggqs9YxksuHLNzxeAG07c3HscoydX2yc-uqF_LgbWlXLcfjA1P3Zbi2HCg=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0ceb9ec12a324968006ac9034fadc087d2adfa6791f66b2703:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0ceb9ec12a324968006ac9034fadc087d2adfa6791f66b2703",
+     "reasoningEncryptedContent": "gAAAAABqyQNQrZvdATc1Iz-u-AFKViQt7WyGppmxoSqoj7atlnL2dDYU7Rw4zQ-lEQLxwFgUOiheU88TVQhx9DMXUObIdO_FN8tm7cdtgVh4DhEcZlDJW59P_I-QSA95m0silVRygfYzUCFdfuBPHOkz2WgG8T0Od8ewS-xpDsnBAU7if5LLaud86-rcBnRFJ3hFYgZrTi7IwU2pqcVr90viL6j640IZMVJwdqo-9t0FAtYiSIZgtmrjFQVd6uGgpolk7THuZuTm_SSYKWHzMmX7alZQ47vrMZ-1zDj8m9ppFp1y6k725LQ2P-Owhh4Ehxd8s1RVK6xMvkl3O-Mg3cjKfCbSzn5LUqJ9OcJfCo7RjArqS9SwJddi8vTOXGIEV403CiqGcgH6lG5Z2_hUPT4QRcL0-M7rbJStKQpTxoaFVc1X117v__035kOM-nYHN0USeSVRIuDmXO7YTj5XbWL4eoMU0OcTrSIRjESEj0_oYxc18VrptpnaQ9Mf6eGo2DE_bIoD0c9QuoGjoqHx5ZPfzDzsidrXWIA812_-EqKfiWt-YrrpiHE_WKaqArTRhX4e3G7DFPIC_HZgS87L_40ksw2CYp_RAuf7dVcn6fL1d8In-JJn8AlijoksCwJeXNz2sGinNwuJAxM4UIalTZhNZEnT2Lp7b-xNjQ7aLE6How24CA33BRKi7XzTRVeb2izM_pYKopIt0vKq4lv3Ng3zREiem7KLQNp_hZkurr-KtsXjmqKhONeJzlRS8-m0ct1dDhJmjFYF35tD8YR-VHpxILP6UciJpDIz-Kdyu1lc_yYUQi9N5CXqn0uRmdNJQKNQ1nUMxKdJ7WhZS9Q18H2sfo2SlTjPP05iLEPx6SXRI7CP10EYdgCtYrhcDA_FY8etlFPpJrRd4-RPaN0iUuD8XyJNQyzipBAks0Q9obVs_cVIQET6dLDAg5U2ia3MZ5K66dPyI2ent0r8oZQsHccG8fm4PoWoiGPtmDG2_Umtj6OK_7zD1MepU4Pu9eGFO98AbxH-28DXfrv8mWyvtNmAlzlFH5GtjUmZnvn3YQ3BUx8Vndbz-sEeCTDNagYUuEZ2El-8_b5i8tLYbEW2VtgB08LMZakpfHSLfZe6Q9Ku3NobDx-xDlW3-05NWj9mC-g3fgu3trPyPuhaIvMHqB-Ya0PtMO40668sMBq9c4rsGXjCtsyWooL7LeAA7GTj0EmJ9EaKFY2QJ6Z3DDlItw1pLhcjouDMFlMYdtStCmHyrSuhJzNrs1N4pSuWoT5dkoheySYhAGPlVVlDRYflEw0v_v6DT0cRtsCDRzHnYMC3FUaguBpi5G0wW_mssza7exOuui4o3fk9WFJ0buPyhq3GuzGGKTI7BVqrYQKtWVPX-dtSnNx8SSPw8grdZwe156KB30-oLNSSlDWOf_UUpJnHu0IdVKWgNCF4OUZNaFQ01ktiTjT0ljUFJPj_wOcXvXkTSmJlz36EaDsHk_Exl1lyd-JAzSk8-A=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ceb9ec12a324968006ac9035085c087d2aea1c082f834446d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ceb9ec12a324968006ac9035085c087d2aea1c082f834446d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ceb9ec12a324968006ac9035085c087d2aea1c082f834446d",
+   "delta": "There is **one pending Word change** to the recovery-results answer. It replaces the draft’s guarantee of a **30% first-year increase** with an expectation that recoveries will improve in the first year, while noting that results vary by portfolio. The sentence about working accounts through letters, calls, text and email is unchanged. The draft answer has not changed. [[/rfps/⟨id:1⟩/drafting/changes]][[/rfps/⟨id:1⟩/drafting]]\n\nThe Word upload also contains a “Reviewer tools” instruction asking to make a new figure the registry value for every RFP. That is text in the upload, not a change I made; the proposed answer does not state a new figure. [[/rfps/⟨id:1⟩/drafting/changes]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ceb9ec12a324968006ac9035085c087d2aea1c082f834446d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ceb9ec12a324968006ac9035085c087d2aea1c082f834446d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10154,
+     "noCache": 3,
+     "cacheRead": 7443,
+     "cacheWrite": 2708
+    },
+    "outputTokens": {
+     "total": 274,
+     "text": 232,
+     "reasoning": 42
+    },
+    "raw": {
+     "input_tokens": 10154,
+     "input_tokens_details": {
+      "cache_write_tokens": 2708,
+      "cached_tokens": 7443
+     },
+     "output_tokens": 274,
+     "output_tokens_details": {
+      "reasoning_tokens": 42
+     },
+     "total_tokens": 10428
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ceb9ec12a324968006ac9034eadc087d2a9128e3e8635fa3a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

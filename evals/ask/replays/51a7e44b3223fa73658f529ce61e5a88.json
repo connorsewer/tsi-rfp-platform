@@ -1,0 +1,92 @@
+{
+ "key": "51a7e44b3223fa73658f529ce61e5a88",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0c99833016c68b87006ac90450355887d284d9bc95b625b54f:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0c99833016c68b87006ac90450355887d284d9bc95b625b54f",
+     "reasoningEncryptedContent": "gAAAAABqyQRQoUFca04ZVzbnkrW7iXJNzSyjktzPErj4aTPAlvKnaShoOrRPJ6GXm8SE4CVLgmNXNDvhGhiw9zqWaJGc1fQSHz_uLmKQN9yEsBQP0VU5jJHMd9yaECZzGL-zu1Z2iMuRnijp0FtUreTxpWwyzh1DC_3u3R_5paFjLj3IbwxZDQ07Euryw7S0xs9XxJff00LiOKJiMCztA_9GLCu1Z5caWsfhwL0KMf7nCJ_p1juoEv6cBlz-DSTw0SI2nJBngeKnR0lSZl5adeYBEW-NHLDx3uIwTiSfXlvYAuodJLxptOWxUN-oewMP-Qs5pyLLvuwF8xNKEH-Wr_KkdZWkBC3-7tuv3OZdQKOQ8QqpRvBNFMJVTjfG_PdyS_6BXLadT47Hn9RBYPe-aKrMc_X31T6tgsBrfON2DTUHngw6RlHl9TPy3hEamzn2R4xGXbqdICIRbAPDZn8GrMndsPUFBX_R7HOkl6JHJRK_Ipqe1IxopTqy4ReEODjC3cLi0cZmxXHv222Y6ivPs6AopqJhy_tyqCEicQ2JhZLNgkkYi70TzymlIMv1W08vM9CMOJHT7jNdwFGSsCSIwpBv8jXkhO5gh4ioD_uovLEWgntgdPC1PN0k0We0sq2lOcbGF6De7lK7_uinRrHSAjI5623EjH5DtU3EDIyEfNyRDv_yWLyrXU21wCSuL9brliY9O1_yKdfp81qEtoR8v9mkkzW6wbjf6b-Pdvs3z9Llb-ytcNMj1gieR9lTH9jZnCUHQLkxPj8LPKH9bpJbAURhU5RCe0fQfZD-InLGsgjS1WZdBO2hJIBywcbGIkZaz_e_frjvbpN1j6hHciLBJCgjx8n7SSc6zN8dI4W5AiP0199aCryG7gRoUuJKPgbRvpu3GP-YyCyJLpLR1UAj8sCsZSfrei1WY4-G8OzA2W8JAEaQ9cqoX80O0sV4XBa9bDbmv9OckfAN1sMhXgcrUpyOC1MCCDCLUFc7Qs4KVvLT576madLD7qCG8SVaksBLTUF1I-tfGpRuSOFOfVRzOjSE87FDPQQfF0tzP5e3qER3XBOZQyxHCpIXoUOKV6v8uD_OmhGWq64TJdFcPhMdF6yfJrDf2Vb93t-04kndTly1D7xyNvRY8OVnOY8-R-HPHnG_T-JMN9Ybfl9aIs5SSFxyPqAMC9AH1Q=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0c99833016c68b87006ac90450355887d284d9bc95b625b54f:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0c99833016c68b87006ac90450355887d284d9bc95b625b54f",
+     "reasoningEncryptedContent": "gAAAAABqyQRRkkywu8zllJpdzJvU_ubA5eEhXqXzqp28zRKFCGS5D_VMaHIgtOcMRd58BRrJAr_9XHKiXrIzHDF48t6wMtOSfbL09urZjebBRT3ZdO3TxTzxPS1D4dvd67kciLo4bIYu7IBxKIbMEaqymxDKUzvgCd6xqmhN4gIZndYypJ5ntgOdHVz8uT2ylRELAP1pnBTUUhb0AVZnGllrgekU3evO2DSmB_fTpOzLo33-GzFZ_80AHUZWVaiLO38fKFdBJbrqtch6dFuC4FJJCY66LiYwMesPG7knKYC9vze6kakWLGl5WsNn5xW4oYvX5aYcisQS0ciDd5UCZbQYUirtzyZeiSI4rAj2rLRRzrULuUZ17Dk_opY78iXTuznJVfwAhFM4niwJc91NB8-Hh9O9pRp96v2hyiYusIWO74h3Cs6J1vmLz0GpjI5T9klxG7cr-hqdufMtYprY4ep5GnSfkxTJymk-EIoDTeksqnEFovRcqF59xGHsoYIx9UiVdlK0YmaO4nQvMSPdFGriRLQhi_Jb4by7ljuKrbQc8jejgxaB7bj1Sr0xJJXcPC4iAPwAQLSKm1mfE5wl0hpnaOQXNVGswg3N5SeEPtlSonH6WUbcZWjlmKIaU-58EWRO1ldwvrrYN_9zZAN3MIzPRLErdCD0dqmeuak_0IRVsa1SO7QXKooJ0O6ZMl8_Ouz24CpPF38WOJq3QhznUcB4nmP2j5fQvYFu6Z_VcwQNAWh7fdI8CWf8Ga6zSn9p6yuSFsYZ6RzBMdBqoNkeRS-FKzpOktWzvJti9QyGG9ejpEpVbni2GxQBcYhJwXyOUlc7qr58t8-CgTEx7PbMnnzEsJOUn3UoAHu9seqjZek_bhW9pynH69AMpMuuKlrb57uiF71XvqnHzkyUuyCIAXVFK-2VAenRH_4ixeoaaaeWcSpGV4tl0TO73vSJo015PGXD__GLJzj9HCeJJeOb6BSPagm2fmQgvlk1KZ1u7-MMkcdH1SA54QU3MI3YsTV65MPVd-N74w1amp4Tam8qdg3rDGVuwfpR5OfoF188tVmN_W6syBzpMftm2fH8Aj9GvrecUWKCmxn3KebVdGdVMJ9GAOtLbQ9B8rcws2pjGxUTAJ287mfGiWF6FOYMPobfriszrTMQyAllw46_xYBY7xiNKV8sMQZZROoaAYhWFhSvexmfifucwoWptBbYW-5uJ6M6Xq8ZJb5wztwPV0eREae35ol4dn_qYTxmFLTetMuwFQewwAYP3vsc1oEZcmqH-CJorBQd2IR_Ybf-PAjXeUsc1t6eu0lEk8emSTytIsJ_vLk0qMrhrQleVH1Vvgp7Dtla7dgqUu7iZAD8-fFW4Yjx2YgXmgl1qaIPJvLlWMEIeroidcGDGtVPSYoQy5mC8XfvRZUnyGQ6gnQPZ51qvAX_Rie-okI2_j2GKpWj-jfhvp26Dw-9tEaqBxytkGW60Wka4dY6x9Dy-qsNYiWyxxL6tcsVLSG73g4JukjoRO37kTOEqvW7I_aquOFh7iJVsJizBew1WWLm"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c99833016c68b87006ac904517bec87d2a110d97a986cd325",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c99833016c68b87006ac904517bec87d2a110d97a986cd325",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c99833016c68b87006ac904517bec87d2a110d97a986cd325",
+   "delta": "**SGI RFP 26-26 is a white-glove bid in Draft, due October 22, 2026.** Nikki Parker recorded the pursue decision, despite a diligence recommendation. [[/rfps/⟨id:2⟩]][[/rfps/⟨id:2⟩/decision]]\n\n- **Progress:** One of 83 answers is approved; 82 have no draft, and all 83 questions are unowned. No owner or lead is assigned. First drafts are planned for October 9. [[/rfps/⟨id:2⟩/drafting]][[/rfps/⟨id:2⟩/plan]]\n- **Immediate risk:** The expert confirmation on MFA coverage and service-account exceptions is overdue with Danielle Smathers. [[/rfps/⟨id:2⟩/review]]\n- **Addendum 2 needs attention:** Questions close October 9 at 2:00 PM Saskatchewan time; Saskatchewan collection-agency licence proof is required **with the proposal**, not on award. It also asks for an approach to debtors outside Canada and limits each Appendix E answer to 2,000 characters. [[⟨id:90⟩]][[⟨id:91⟩]][[⟨id:92⟩]][[⟨id:93⟩]]\n- **Check the records against that addendum:** Fields still lists the questions deadline as missing, while Requirements shows 1.02 in its earlier wording and marks its gate unresolved. [[/rfps/⟨id:2⟩/extraction]][[/rfps/⟨id:2⟩/requirements]][[⟨id:91⟩]]\n\nThe next coordination step is to assign an owner, lead and question owners on [Plan & assign](/rfps/⟨id:2⟩/plan). [[/rfps/⟨id:2⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c99833016c68b87006ac904517bec87d2a110d97a986cd325",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c99833016c68b87006ac904517bec87d2a110d97a986cd325",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18416,
+     "noCache": 3,
+     "cacheRead": 13724,
+     "cacheWrite": 4689
+    },
+    "outputTokens": {
+     "total": 656,
+     "text": 602,
+     "reasoning": 54
+    },
+    "raw": {
+     "input_tokens": 18416,
+     "input_tokens_details": {
+      "cache_write_tokens": 4689,
+      "cached_tokens": 13724
+     },
+     "output_tokens": 656,
+     "output_tokens_details": {
+      "reasoning_tokens": 54
+     },
+     "total_tokens": 19072
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c99833016c68b87006ac9044f5ce487d28a6d0bc1da69720a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

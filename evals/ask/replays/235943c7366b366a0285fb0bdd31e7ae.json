@@ -1,0 +1,72 @@
+{
+ "key": "235943c7366b366a0285fb0bdd31e7ae",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_022dde3e24cf4399006ac901dc6a3487d2bdccd5c3a694581c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_022dde3e24cf4399006ac901dc6a3487d2bdccd5c3a694581c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_022dde3e24cf4399006ac901dc6a3487d2bdccd5c3a694581c",
+   "delta": "The one item waiting on someone else is the SGI expert question about MFA coverage and service-account exceptions. It is awaiting Dani Smathers’s response and is marked overdue. [[/today?view=waiting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_022dde3e24cf4399006ac901dc6a3487d2bdccd5c3a694581c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_022dde3e24cf4399006ac901dc6a3487d2bdccd5c3a694581c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6969,
+     "noCache": 3,
+     "cacheRead": 6589,
+     "cacheWrite": 377
+    },
+    "outputTokens": {
+     "total": 46,
+     "text": 46,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6969,
+     "input_tokens_details": {
+      "cache_write_tokens": 377,
+      "cached_tokens": 6589
+     },
+     "output_tokens": 46,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7015
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_022dde3e24cf4399006ac901dbab2087d2ae1a9e57e06bf815",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

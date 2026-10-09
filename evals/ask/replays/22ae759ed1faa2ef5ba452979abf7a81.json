@@ -1,0 +1,122 @@
+{
+ "key": "22ae759ed1faa2ef5ba452979abf7a81",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_CD7f2eC1h1qznivPsYjJnWk7",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_CD7f2eC1h1qznivPsYjJnWk7",
+   "delta": "{\"path\":\"/rfps/⟨id:1⟩/drafting?requirement=⟨id:3⟩\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_CD7f2eC1h1qznivPsYjJnWk7"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_CD7f2eC1h1qznivPsYjJnWk7",
+   "toolName": "page_read",
+   "input": "{\"path\":\"/rfps/⟨id:1⟩/drafting?requirement=⟨id:3⟩\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_066dbeef98d17c6b006ac902691cb887d2867a98e1dedb3e30"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_KoJKScL411eJsa0nRS6NzwJ3",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_KoJKScL411eJsa0nRS6NzwJ3",
+   "delta": "{\"path\":\"/rfps/⟨id:1⟩/drafting/registry\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_KoJKScL411eJsa0nRS6NzwJ3"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_KoJKScL411eJsa0nRS6NzwJ3",
+   "toolName": "page_read",
+   "input": "{\"path\":\"/rfps/⟨id:1⟩/drafting/registry\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_066dbeef98d17c6b006ac902691cc887d2a076e90124b43648"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_O0JzkEqESL8lNVXeefUA8tOz",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_O0JzkEqESL8lNVXeefUA8tOz",
+   "delta": "{\"query\":\"health system portfolio recovery results expected first year scored letters calls text email\",\"limit\":5}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_O0JzkEqESL8lNVXeefUA8tOz"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_O0JzkEqESL8lNVXeefUA8tOz",
+   "toolName": "library_search",
+   "input": "{\"query\":\"health system portfolio recovery results expected first year scored letters calls text email\",\"limit\":5}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_066dbeef98d17c6b006ac902691cd087d2a7df00d7d5282802"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4000,
+     "noCache": 3,
+     "cacheRead": 3120,
+     "cacheWrite": 877
+    },
+    "outputTokens": {
+     "total": 171,
+     "text": 171,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 4000,
+     "input_tokens_details": {
+      "cache_write_tokens": 877,
+      "cached_tokens": 3120
+     },
+     "output_tokens": 171,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 4171
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_066dbeef98d17c6b006ac90266f3bc87d292631afe97dfca7c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
