@@ -131,7 +131,7 @@ function Candidate({ c, decide, onDone }: { c: InboxCandidate; decide: Decide; o
       ) : c.parts ? (
         <Diff parts={c.parts} />
       ) : (
-        <div className="text-reading text-pretty">
+        <div className="font-reading text-reading text-pretty">
           <RichBlocks text={c.text} blockClassName="mb-3 last:mb-0" />
         </div>
       )}

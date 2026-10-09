@@ -87,7 +87,7 @@ export function GatesInlineForm({
               {index + 1} of {gates.length}
             </span>
           </div>
-          <p className="text-reading text-pretty">{current.text}</p>
+          <p className="font-reading text-reading text-pretty">{current.text}</p>
           <p className="text-table text-pretty text-muted-foreground">
             <span className="text-foreground">Why the system suggests {encode("gate_classification", current.gate.classification).label.toLowerCase()}:</span> {current.gate.rationale}
           </p>

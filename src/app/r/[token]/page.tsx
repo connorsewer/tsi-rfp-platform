@@ -59,7 +59,7 @@ function PacketIndex({ db, packet, entries }: { db: Db; packet: string; entries:
           For {reviewer} · {done} of {entries.length} done{due ? ` · due ${due}` : ""}
         </p>
       </header>
-      <p className="text-reading text-pretty">
+      <p className="text-body text-pretty">
         {recheck
           ? "These library answers are due for their periodic recheck. Open each one: approve it if it still holds, or edit it if something changed. Each takes a minute."
           : `${ask ? `${ask} ` : ""}Open each one: approve it if it holds, or edit it if something needs to change.`}

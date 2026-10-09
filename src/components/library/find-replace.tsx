@@ -175,7 +175,7 @@ function Body({ ids, scope, onClose }: { ids: string[]; scope: string; onClose: 
                           {m.count > 1 && <span className="shrink-0 text-meta text-muted-foreground tabular-nums">{m.count} places</span>}
                           <GovernanceChip family={t.family} label={t.label} icon={t.icon} />
                         </span>
-                        <span className="text-meta leading-5 text-muted-foreground">
+                        <span className="font-reading text-meta leading-5 text-muted-foreground">
                           {m.context.where === "title" && <span className="text-tertiary">Question: </span>}
                           {m.context.pre}
                           <del className="bg-diff-del text-foreground decoration-1">{m.context.hit}</del>

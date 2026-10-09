@@ -41,7 +41,7 @@ export async function signInAction(_: SignInState, fd: FormData): Promise<SignIn
   const values = { email: text(fd, "email") };
   const wait = await limited();
   if (wait) return { message: wait, values };
-  const r = signIn(getDb(), { email: text(fd, "email"), password: text(fd, "password") });
+  const r = signIn(getDb(), { email: text(fd, "email"), password: text(fd, "password"), address: clientAddress(await headers()) });
   if (!r.ok || !r.session) {
     await missed();
     return { message: r.message, values };

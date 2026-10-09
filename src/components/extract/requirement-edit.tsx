@@ -112,7 +112,7 @@ export function RequirementDialog({ rfpId, save, requirementId, values, below }:
               </DialogDescription>
             </DialogHeader>
             <FormField label={heading ? "The heading, as the RFP words it" : "What the RFP asks"}>
-              <Textarea value={v.text} onChange={(e) => set("text")(e.target.value)} rows={heading ? 2 : 4} className="text-reading" />
+              <Textarea value={v.text} onChange={(e) => set("text")(e.target.value)} rows={heading ? 2 : 4} className="font-reading text-reading" />
             </FormField>
             <div className="grid gap-4 sm:grid-cols-[7rem_minmax(0,1fr)_minmax(0,1fr)]">
               <FormField label="Number" optional hint="Like 3.2.1.">

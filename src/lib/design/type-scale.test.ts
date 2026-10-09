@@ -35,6 +35,21 @@ describe("type scale", () => {
   });
 
   /**
+   * Design audit B9: text-reading is a size (15/24), not the face. Words a buyer reads (answers,
+   * requirements, library text) wear Literata in read and edit, so every class list that sets the
+   * reading size also sets font-reading (or is the .reading block). UI words take a UI size.
+   */
+  it("sets the reading face wherever it sets the reading size", () => {
+    const src = join(process.cwd(), "src");
+    const offenders = sources(src).flatMap((file) =>
+      [...readFileSync(file, "utf8").matchAll(/(["'`])([^"'`\n]*?(?<![\w-])text-reading(?![\w-])[^"'`\n]*)\1/g)]
+        .filter((m) => !/(?<![\w-])(font-reading|reading)(?![\w-])/.test(m[2].replace(/(?<![\w-])\S*text-reading/g, "")))
+        .map((m) => `${file.slice(src.length + 1)}: ${m[2]}`),
+    );
+    expect(offenders).toEqual([]);
+  });
+
+  /**
    * Audit 2 CS-03, DESIGN.md Typography: 400 for content, 600 for titles and the one emphasized value
    * in a row, 500 only on button and tab labels. These files hold a button, tab, segment or the rail's
    * label-xs group label; anything else that reaches for font-medium picks 400 or 600 instead.

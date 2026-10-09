@@ -95,7 +95,7 @@ function body(db: Db, act: Act, actor: string, actorId: string): React.ReactNode
             <ConfidenceMeter value={pkg.recommendation_confidence} />
             <span className="text-muted-foreground">Suggested tier: {label(pkg.recommended_support_tier)}</span>
           </p>
-          {pkg.executive_summary && <p className="text-reading text-pretty">{pkg.executive_summary}</p>}
+          {pkg.executive_summary && <p className="font-reading text-reading text-pretty">{pkg.executive_summary}</p>}
           <div className="grid gap-3 @xl:grid-cols-2">
             <Lines title="Blockers and conditions" lines={[...factorLines("Candidate blocker", gate.blockers), ...factorLines("Condition", gate.conditions)]} />
             <Lines title="For it" lines={factorLines("Factor", attr.positive_factors)} />
@@ -316,7 +316,7 @@ export function LinkPreview({ db, act, actorId }: { db: Db; act: Act; actorId: s
     return (
       <Context>
         {req?.text && <p className="text-table text-pretty text-muted-foreground">{req.text}</p>}
-        <div className="max-h-80 overflow-y-auto rounded-sm border border-border bg-surface px-3 py-2 text-reading text-pretty">
+        <div className="max-h-80 overflow-y-auto rounded-sm border border-border bg-surface px-3 py-2 font-reading text-reading text-pretty">
           <RichBlocks text={readableCitations(item.response_text)} blockClassName="mb-3 last:mb-0" />
         </div>
         {flags.length > 0 && (

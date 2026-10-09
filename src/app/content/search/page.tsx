@@ -93,7 +93,7 @@ async function Answers({ q }: { q: string }) {
               <Link href={`/content/${h.content_item_id}`} title={h.title} className="line-clamp-2 w-fit rounded-xs text-table font-semibold text-pretty outline-none hover:underline focus-visible:focus-ring">
                 {h.title}
               </Link>
-              <p className="line-clamp-2 text-table text-muted-foreground">{snippetText(h.snippet)}</p>
+              <p className="line-clamp-2 font-reading text-table text-muted-foreground">{snippetText(h.snippet)}</p>
               <div className="flex flex-wrap items-center gap-2 text-meta text-muted-foreground">
                 <TrustChip status={h.trust_status} />
                 {h.relevance && <span>{h.relevance.charAt(0).toUpperCase() + h.relevance.slice(1)}</span>}

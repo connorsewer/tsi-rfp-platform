@@ -960,7 +960,7 @@ export function DraftThisAnswer({
   if (declined)
     return (
       <div className="rounded-md border border-border bg-surface-subtle px-6 py-6">
-        <p className="text-reading font-semibold">The library has nothing that answers this</p>
+        <p className="text-title-sm font-semibold">The library has nothing that answers this</p>
         <p className="mt-1 max-w-xl text-table text-pretty text-muted-foreground">{declined}</p>
         {pending ? (
           busy
