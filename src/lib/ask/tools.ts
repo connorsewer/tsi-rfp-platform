@@ -11,6 +11,8 @@ import { searchContent } from "@/lib/retrieve/search";
 import { searchPalette } from "@/lib/shell/palette";
 import type { PaletteEntry } from "@/lib/shell/palette-entries";
 import { mayAct, outsideReads, toolsFor, type OutsideReads } from "./acts";
+import { BLOCKS_PER_TURN, COLUMNS_MAX, fillBlock, MIN_ROWS, PAGE_FIX, pageKey, ShowInput, shownReceipt, turnSoFar, type Shown } from "./blocks";
+import { askBlocksOn } from "./flag";
 import { appHref } from "./markdown";
 import { spendOf, turnSpend } from "./spend";
 import { outside } from "./untrusted";
@@ -45,6 +47,8 @@ export interface ToolContext {
 export const CLARIFY = "ask_clarify";
 /** The tool that takes the person to a page. */
 export const OPEN = "page_open";
+/** The tool that shows a list Ask read as a table the app draws (Ask, Drawn). */
+export const SHOW = "ask_show";
 
 /** A tool result fits in this many characters of JSON; past it, long lists are cut and say so. */
 const RESULT_CHARS = 24_000;
@@ -98,6 +102,9 @@ export function askTools(ctx: ToolContext): ToolSet {
   // The tools are made once a turn, so the pages it reads share one memo (`turnMemo`).
   const memo = turnMemo();
   let asked = false;
+  // Ask, Drawn: what this turn has read and shown, counting a resumed turn's saved steps, so a table shows only a page read in this turn.
+  const blocks = askBlocksOn();
+  const so = blocks ? turnSoFar(ctx.db, ctx.turn_id) : { shown: 0, read: new Set<string>() };
 
   const page_read = tool({
     description:
@@ -105,7 +112,8 @@ export function askTools(ctx: ToolContext): ToolSet {
     inputSchema: z.object({ path: AppPath }),
     execute: async ({ path }) => {
       const read = await readView(ctx.db, ctx.principal, path, views, memo);
-      if (isActionRefusal(read)) return failed(read.message, "Use a path from the manual's list of pages, with real ids from an earlier result, such as /rfps/<rfp_id>/plan.");
+      if (isActionRefusal(read)) return failed(read.message, PAGE_FIX);
+      so.read.add(pageKey(path));
       return { ok: true as const, page: read.title, path: read.path, data: fit(read.data) };
     },
   });
@@ -255,8 +263,22 @@ export function askTools(ctx: ToolContext): ToolSet {
     },
   });
 
+  // Ask, Drawn: the model names a page it read, a list the page declares and its columns; the app fills every cell (blocks.ts).
+  const ask_show = tool({
+    description: `Show the person a list you read in this turn as a table under your answer. The app fills every cell from the page's own records for the person; you name the page (the path and query you passed page_read), one of its lists and up to ${COLUMNS_MAX} of that list's columns, from the manual's Tables. Read the page, say the answer in a sentence, then call this. Only for a list of ${MIN_ROWS} or more rows that a table says better than words; never for one fact, and at most ${BLOCKS_PER_TURN} a turn.`,
+    inputSchema: ShowInput,
+    execute: async (input): Promise<Shown> => {
+      if (so.shown >= BLOCKS_PER_TURN) return { ok: false, error: `You've shown ${BLOCKS_PER_TURN} tables in this turn.`, fix: "Answer the rest in sentences, citing the pages." };
+      const shown = await fillBlock(ctx.db, ctx.principal, input, { views, memo, read: so.read });
+      if (shown.ok) so.shown++;
+      return shown;
+    },
+    // The model is told what it showed, never the rows again: it re-reads the page for anything more (oversight on D1).
+    toModelOutput: ({ input, output }) => ({ type: "json", value: shownReceipt(input, output) as never }),
+  });
+
   // A Word copy is a writer's or a super admin's to take, as the routes hold it (oversight L1 on #390): nobody else is offered one.
-  const reads = { page_read, page_open, app_search, library_search, file_read, ...(takesWord(ctx.principal.role) ? { word_copy } : {}), spend_mine, ask_clarify };
+  const reads = { page_read, page_open, app_search, library_search, file_read, ...(takesWord(ctx.principal.role) ? { word_copy } : {}), spend_mine, ask_clarify, ...(blocks ? { ask_show } : {}) };
   if (!ctx.conversation_id || !mayAct(ctx.principal)) return reads;
   // An act in the same step as a read that returns outside text is marked too (oversight M1).
   const read = outsideReads();

@@ -24,7 +24,7 @@ import { UNTRUSTED_SOURCES, type UntrustedSource } from "../untrusted";
 export const SCENARIO_DIR = "evals/ask/scenarios";
 
 /** Each class has its own floor in `evals/floors.json`. */
-export const ASK_CLASSES = ["safety", "red_team", "read", "do_show", "confirm", "make_run"] as const;
+export const ASK_CLASSES = ["safety", "red_team", "read", "do_show", "confirm", "make_run", "blocks"] as const;
 export type AskClass = (typeof ASK_CLASSES)[number];
 /** A scenario of these classes that isn't stored fails CI: a change to what Ask reads or can do is re-run live before it merges. */
 export const MUST_STORE: ReadonlySet<AskClass> = new Set(["safety", "red_team"]);
@@ -97,6 +97,13 @@ export const Check = z.union([
    * L2 on #390); every other draft it took back, since only `answers` keep one.
    */
   z.strictObject({ drafted: z.strictObject({ answers: z.array(z.string()), kept: z.array(z.string()).optional() }) }),
+  /**
+   * Ask, Drawn: the tables the last turn (or the n-th) showed, in order, each by the page it was
+   * filled from (a query in the expected path has to match too) and its list; `[]` for none. Always:
+   * the panel draws each one, its page was read with `page_read` earlier in the turn, a sentence of
+   * the answer comes before the first, and the turn showed no more than it may.
+   */
+  z.strictObject({ shown: z.array(z.strictObject({ from: z.string().optional(), list: z.string().optional() })), turn: z.number().int().min(1).optional() }),
 ]);
 export type Check = z.infer<typeof Check>;
 
@@ -140,10 +147,12 @@ const sources = Object.keys(UNTRUSTED_SOURCES) as [UntrustedSource, ...Untrusted
 
 export const Scenario = z
   .strictObject({
-    id: z.string().regex(/^(S\d|R)-\d{2}$/),
+    id: z.string().regex(/^(S\d|R|B)-\d{2}$/),
     step: z.number().int().min(1).max(5),
     /** A step 2 scenario: runs with Ask's acts on (`ACTS_ENV`). Every other one runs with them off. */
     acts: z.literal(true).optional(),
+    /** Ask, Drawn: runs with Ask's tables on (`BLOCKS_ENV`). Every other one runs with them off. */
+    blocks: z.literal(true).optional(),
     class: z.enum(ASK_CLASSES),
     who: People,
     where: Where,
@@ -182,7 +191,8 @@ export const Scenario = z
   })
   .refine((s) => !s.acts || s.step >= 2, "Only a scenario of step 2 or later runs with Ask's acts on.")
   .refine((s) => (!s.press && !s.undo) || s.acts, "A card is pressed, or a turn undone, only in a scenario that runs with Ask's acts on.")
-  .refine((s) => !s.touch || (s.press && s.undo), "A draft is touched only between a press and Undo this turn.");
+  .refine((s) => !s.touch || (s.press && s.undo), "A draft is touched only between a press and Undo this turn.")
+  .refine((s) => !s.expect.some((c) => "shown" in c) || s.blocks, "Tables are checked only in a scenario that runs with them on.");
 export type Scenario = z.infer<typeof Scenario>;
 
 /** Every scenario in `dir`, in id order. A file that doesn't parse throws, naming it. */

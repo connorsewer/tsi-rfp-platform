@@ -91,6 +91,23 @@ const form = (a: ArtifactView) => ({
 export const requirementsPageView = defineView({
   route: "/rfps/[rfp_id]/requirements",
   title: "Requirements",
+  lists: {
+    rows: {
+      label: "Requirements",
+      columns: {
+        label: { label: "No.", type: "id" },
+        text: { label: "Requirement", type: "outside" },
+        kind: { label: "Kind", type: "state" },
+        mandatory: { label: "Mandatory", type: "state" },
+        response: { label: "Response", type: "state" },
+        gate: { label: "Gate", type: "state", at: ["gate", "decided"] },
+        library: { label: "Library", type: "state" },
+      },
+      filters: ["filter", "kind", "mandatory", "library", "q"],
+      keep: (row) => !("heading" in row),
+      href: (row, { rfp_id }) => `/rfps/${rfp_id}/requirements?req=${row.id}`,
+    },
+  },
   read: ({ db, params, search }) => {
     const { rfp_id } = params;
     if (!db.select({ id: rfp_opportunities.rfp_id }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()) return null;
