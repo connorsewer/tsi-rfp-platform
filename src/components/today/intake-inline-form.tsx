@@ -200,7 +200,7 @@ export function IntakeInlineForm({
               {item.sender ? ` · ${item.sender}` : ""}
               {item.senderEmail ? ` <${item.senderEmail}>` : ""}
               {item.portal ? ` · ${item.portal}` : ""} · received {monthDayTime(item.received, zone)} ·{" "}
-              <Link href={`/intake/${item.id}`} className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+              <Link href={`/intake/${item.id}`} className="prose-link focus-visible:focus-ring">
                 Open in Intake
               </Link>
             </p>

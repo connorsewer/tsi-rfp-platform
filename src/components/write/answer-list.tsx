@@ -212,7 +212,7 @@ export function AnswerList({ rows: loaded, selectedId: shownId, basePath, header
               tabIndex={filter === f ? 0 : -1}
               onClick={() => void setFilter(f === defaultFilter ? null : f)}
               className={cn(
-                "flex h-8 flex-auto items-center justify-center gap-1 rounded-xs px-1.5 text-meta whitespace-nowrap text-muted-foreground outline-none transition-colors duration-(--dur-1) ease-out-ui hover:text-foreground focus-visible:focus-ring",
+                "flex h-8 flex-auto items-center justify-center gap-1 rounded-xs px-1.5 text-meta whitespace-nowrap text-muted-foreground outline-none transition-colors duration-(--dur-1) ease-out-ui hover:text-foreground focus-visible:focus-ring focus-visible:-outline-offset-2",
                 filter === f && "bg-surface font-medium text-foreground shadow-raised",
               )}
             >

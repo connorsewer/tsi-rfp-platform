@@ -46,14 +46,13 @@ export function SettingsGroup({
           </span>
           <span className="flex min-w-0 items-center gap-2 text-table text-muted-foreground">
             <span className="min-w-0 truncate tabular-nums">{summary}</span>
-            {aside && <span className="shrink-0 @max-2xl:hidden">{aside}</span>}
           </span>
         </summary>
         <div className="grid gap-x-10 gap-y-3 pt-1 pb-6 @2xl:grid-cols-[13rem_minmax(0,1fr)]">
           <div className="flex flex-col gap-1 pl-5">
             {description && <p className="text-meta text-pretty text-muted-foreground">{description}</p>}
-            {/* On a narrow frame the aside leaves the summary line and sits under the description. */}
-            {aside && <div className="mt-1 @2xl:hidden">{aside}</div>}
+            {/* Design audit B10: the aside may be a link, so it never sits inside the summary (a control in a control). */}
+            {aside && <div className="mt-1">{aside}</div>}
           </div>
           <div className="flex min-w-0 flex-col gap-4">{children}</div>
         </div>
