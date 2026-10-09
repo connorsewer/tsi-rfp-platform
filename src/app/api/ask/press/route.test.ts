@@ -28,7 +28,7 @@ import { POST } from "./route";
 const post = (body: unknown, type = "application/json") =>
   POST(new NextRequest("http://localhost/api/ask/press", { method: "POST", headers: { "content-type": type }, body: typeof body === "string" ? body : JSON.stringify(body) }));
 
-function change() {
+function change(proposed_text = "We use role-based access control.") {
   const db = getDb();
   const rfp_id = db.insert(S.rfp_opportunities).values({ rfp_name: "Press", issuer_name: "Issuer", lifecycle_state: "drafting" }).returning().get().rfp_id;
   const q = db.insert(S.requirements).values({ rfp_id, ordinal: 0, requirement_text: "Q", normalized_requirement: "q", category: "security", source_label: "4.01" }).returning().get();
@@ -37,7 +37,7 @@ function change() {
     rfp_id,
     source: "chat",
     actor_id: "joanna.neal",
-    proposals: [{ target_type: "response_item", target_id: q.requirement_id, base_version: 1, base_text: "We use RBAC.", current_version: 1, proposed_text: "We use role-based access control." }],
+    proposals: [{ target_type: "response_item", target_id: q.requirement_id, base_version: 1, base_text: "We use RBAC.", current_version: 1, proposed_text }],
   });
   return { rfp_id, card_id: batch(db, batch_id)[0].proposed_change_id };
 }
@@ -90,6 +90,14 @@ describe("POST /api/ask/press", () => {
     const again = await post({ card_id, decision: "accepted" });
     expect(again.status).toBe(409);
     expect(await again.json()).toMatchObject({ ok: false, code: "stale_card" });
+  });
+
+  it("refuses to keep a claim TSI can't make, naming it, with its status (blocked_claim)", async () => {
+    const { card_id } = change("We use role-based access control and are HITRUST certified.");
+    const r = await post({ card_id, decision: "accepted" });
+    expect(r.status).toBe(422);
+    expect(await r.json()).toMatchObject({ ok: false, code: "blocked_claim", message: expect.stringContaining("“HITRUST certified”") });
+    expect(getDb().select().from(S.proposed_changes).where(eq(S.proposed_changes.proposed_change_id, card_id)).get()!.decision).toBe("pending");
   });
 
   it("asks for the admin password before a press on a super admin's act (pressGate), and lets it through to the card with it", async () => {
