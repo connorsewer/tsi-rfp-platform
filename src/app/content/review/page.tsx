@@ -6,12 +6,10 @@ import { countGrouped } from "@/lib/format/count";
 import { fmt, lobText, shortDate, topicLabel, typeLabel } from "@/components/library/labels";
 import { ReviewCard, ReviewKeys } from "@/components/library/review-card";
 import { getDb } from "@/lib/domain/db";
-import { people } from "@/lib/domain/schema";
 import { CLEANUP_LABELS, type CleanupFlag } from "@/lib/library/cleanup";
-import { loadContentDetail, mustAlsoReview } from "@/lib/library/detail";
-import { beforeApprove } from "@/lib/library/before-approve";
 import { BeforeApproveBlock } from "@/components/library/before-approve";
-import { REVIEW_VIEWS, REVIEW_VIEW_LABELS, isReviewView, reviewQueue } from "@/lib/library/review-queue";
+import { REVIEW_VIEWS, REVIEW_VIEW_LABELS } from "@/lib/library/review-queue";
+import { REVIEW_WINDOW as WINDOW, reviewPage } from "@/lib/library/review-page";
 import type { ShippedEvidence } from "@/lib/library/shipped";
 import { me } from "@/lib/shell/me";
 import { actorName } from "@/lib/shell/people";
@@ -27,9 +25,6 @@ import { showViewerTimes } from "@/lib/shell/viewer-zone";
 export const metadata = { title: "Review · Library · TSI RFX" };
 export const dynamic = "force-dynamic";
 
-/** Rows the queue column lists around the open card; the rest are counted. */
-const WINDOW = 60;
-
 /**
  * D-049 (audit L-01, L-02), docs/ui/pages/content-review.md. The queue on the left, one entry
  * on the right with the decision under it. Record and next opens the following entry; the
@@ -40,29 +35,13 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
   await showViewerTimes();
   const signed = await me();
   const sp = await searchParams;
-  const view = isReviewView(sp.v) ? sp.v : "all";
-  const owner = typeof sp.owner === "string" && sp.owner ? sp.owner : null;
   const db = getDb();
-  const queue = reviewQueue(db, view, undefined, { owner });
-  const names = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name]));
+  const { view, owner, queue, names, ids, at, currentId, detail, start, shown, next, prev, item, checks, flags, alsoReview } = reviewPage(db, sp);
   const scope = (v: string, id?: string) => new URLSearchParams({ ...(v !== "all" ? { v } : {}), ...(owner ? { owner } : {}), ...(id ? { id } : {}) }).toString();
-  const ids = queue.rows.map((r) => r.id);
-  const requested = typeof sp.id === "string" ? sp.id : null;
-  const at = requested ? ids.indexOf(requested) : 0;
-  const currentId = requested ?? ids[0] ?? null;
-  const detail = currentId ? loadContentDetail(db, currentId) : null;
-  const start = Math.max(0, (at < 0 ? 0 : at) - 10);
-  const shown = queue.rows.slice(start, start + WINDOW);
   const href = (id: string) => `/content/review?${scope(view, id)}`;
-  const next = at >= 0 ? (ids[at + 1] ?? null) : (ids[0] ?? null);
-  const prev = at > 0 ? ids[at - 1] : null;
 
-  const item = detail?.item;
-  const checks = item ? beforeApprove(db, item.content_item_id) : null;
-  const flags = item ? (queue.rows[at]?.cleanup ?? []) : [];
   // Audit IX-40: one line of facts, and only the ones that aren't at their default. The entry's
   // own page keeps the full grid; here "Approved by: Nobody yet" on every entry is only noise.
-  const alsoReview = item ? mustAlsoReview(item.domain_tags) : [];
   const facts = item
     ? [
         typeLabel(item.content_type),
