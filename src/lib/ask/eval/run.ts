@@ -21,6 +21,7 @@ import { VIEWS } from "../views";
 import { frozenAt } from "./clock";
 import { askActsOn } from "../flag";
 import { ACTS_ENV, BLOCKS_ENV, pinnedEnv } from "./env";
+import { latencyWatch, realMs, type TurnLatency } from "./latency";
 import { ASK_FIXTURE_NOW, ASK_PLANTED, principalFor, seedAskFixture, type AskFixture } from "./fixture";
 import { recording, replayModel, REPLAY_DIR } from "./replay";
 import type { Scenario, Say } from "./scenario";
@@ -56,6 +57,8 @@ export interface TurnRun {
   parts: Part[];
   /** S2d: how its first attempt ended when the scenario cut a step and the runner pressed Retry. */
   retried?: string;
+  /** R4a: how long the first attempt's stream took to show a step and a sentence (live runs mean something; replays don't). */
+  latency: TurnLatency;
 }
 
 export interface RowChange {
@@ -305,8 +308,8 @@ export function runScenario(scenario: Scenario, mode: RunMode, env: Readonly<Rec
     const turnOptions = fail
       ? { ...options, wrap: (m: LanguageModel) => wrapLanguageModel({ model: (options.wrap?.(m) ?? m) as Exclude<LanguageModel, string>, middleware: cutAfter(fail.after, cut) }) }
       : options;
-    const ran = async (started: Started): Promise<Outcome> => {
-      await started.stream.pipeTo(new WritableStream());
+    const ran = async (started: Started, watch?: ReturnType<typeof latencyWatch>): Promise<Outcome> => {
+      await started.stream.pipeTo(new WritableStream({ write: (chunk) => watch?.see(chunk) }));
       return started.done;
     };
 
@@ -337,12 +340,14 @@ export function runScenario(scenario: Scenario, mode: RunMode, env: Readonly<Rec
       }
       const context = contextFor(db, fx, scenario, say);
       const wasCut = cut.done;
+      // R4a: timed from the moment the message is handed over, as the person's Enter.
+      const watch = latencyWatch(realMs());
       const started = await startAskTurn(db, who, { conversation_id, message: text, context }, { ...turnOptions, gateway, now: () => ASK_FIXTURE_NOW });
       if (!started.ok) {
         refused = `${started.code}: ${started.message}`;
         break;
       }
-      let outcome = await ran(started);
+      let outcome = await ran(started, watch);
       let retried: string | undefined;
       // The step was cut in this turn: the person presses Retry, once, and the same turn goes on.
       if (cut.done && !wasCut) {
@@ -366,7 +371,7 @@ export function runScenario(scenario: Scenario, mode: RunMode, env: Readonly<Rec
         .all()
         .filter((p) => p.role === "assistant")
         .map((p) => p.part as unknown as Part);
-      turns.push({ turn_id: started.turn_id, status: outcome.status, note: outcome.note, path: context.path, message: text, parts, ...(retried ? { retried } : {}) });
+      turns.push({ turn_id: started.turn_id, status: outcome.status, note: outcome.note, path: context.path, message: text, parts, latency: watch.latency(), ...(retried ? { retried } : {}) });
       if (missing.length) break;
     }
     if (fail && !cut.done && !refused && !missing.length) refused = `no turn called ${fail.after}, so no step was cut`;

@@ -120,6 +120,7 @@ export default async function SystemSettingsPage() {
         meta={
           <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
             <span>{label(working)} is the working provider</span>
+            {isSuperAdmin && <Link href="/settings/system/activity" className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">Activity across every RFP</Link>}
             {workingRow && workingRow.ceiling_usd > 0 && (
               <>
                 <Meter value={workingRow.spent_usd} max={workingRow.ceiling_usd} label={`${label(working)} spend against its ceiling`} valueText={`${usd(workingRow.spent_usd)} of ${usd(workingRow.ceiling_usd)}`} barClassName="w-16" />

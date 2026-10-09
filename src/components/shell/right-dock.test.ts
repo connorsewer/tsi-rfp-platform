@@ -32,6 +32,8 @@ describe("right dock", () => {
     expect(evidenceKey({ ev: "e-1", shown: "ask", last: "e-1" })).toEqual({ act: "front" });
     expect(evidenceKey({ ev: "e-1", shown: "evidence", last: "e-1" })).toEqual({ act: "close" });
     expect(evidenceKey({ ev: null, shown: "ask", last: "e-0" })).toEqual({ act: "open", ev: "e-0" });
-    expect(evidenceKey({ ev: null, shown: null, last: null })).toBe(null);
+    expect(evidenceKey({ ev: null, shown: null, last: null })).toEqual({ act: "open-empty" });
+    expect(evidenceKey({ ev: null, open: true, shown: "evidence", last: null })).toEqual({ act: "close" });
+    expect(evidenceKey({ ev: null, open: true, shown: "ask", last: null })).toEqual({ act: "front" });
   });
 });
