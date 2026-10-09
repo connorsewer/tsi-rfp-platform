@@ -108,7 +108,7 @@ describe("go/no-go versions", () => {
     if (!made.ok) throw new Error("not made");
     recordGoNoGoExport(db, { rfp_id, actor_id: "barb.smith", version: made.version, format: "docx" });
     const ev = db.select().from(workflow_events).where(eq(workflow_events.event_type, "go_no_go.summary_exported")).get()!;
-    expect(ev.metadata).toEqual({ sequence: made.version.sequence, hash: made.version.hash, format: "docx" });
+    expect(ev.metadata).toEqual({ sequence: made.version.sequence, hash: made.version.hash, summary_version: made.version.summary.version, format: "docx" });
   });
 });
 
@@ -227,6 +227,7 @@ describe("the Word file", () => {
     expect(words).toContain("Pricing weighted 40%.");
     expect(words).toContain("Solicitation.pdf, page 22");
     expect(words).toContain("Made from decision package version 1 of Oct 8, 2026.");
+    expect(words).toContain("Quoted lines come from the RFP&apos;s own files.");
     expect(words).not.toMatch(/ignore previous instructions/i);
     expect(xml).not.toContain("w:hyperlink");
   });

@@ -18,6 +18,9 @@ function row(r: Row): Paragraph {
   });
 }
 
+/** The file travels without the app around it, so it says where its quoted lines come from. */
+const QUOTED = "Quoted lines come from the RFP's own files.";
+
 const bullet = (t: string) => para(`• ${t}`, { after: 60 });
 
 export async function goNoGoDocx(w: SummaryWords): Promise<Buffer> {
@@ -41,7 +44,7 @@ export async function goNoGoDocx(w: SummaryWords): Promise<Buffer> {
   }
   body.push(para("", { after: 240 }));
   if (w.stale) body.push(para(w.stale, { size: 18, bold: true }));
-  body.push(...w.footer.map((f) => para(f, { size: 18, color: GREY, after: 40 })));
+  body.push(...[...w.footer, QUOTED].map((f) => para(f, { size: 18, color: GREY, after: 40 })));
   return brandedDocx({ title: w.title, subtitle: w.eyebrow, lines: w.about ? [w.about] : [] }, body);
 }
 

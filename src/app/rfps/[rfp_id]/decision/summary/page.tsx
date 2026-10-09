@@ -78,6 +78,7 @@ export default async function GoNoGoPage({ params }: PageProps<"/rfps/[rfp_id]/d
             </a>
           )}
           <PrintSummaryButton />
+          {!takesWord(signed.role) && <Quiet>A Word copy is for writers and super admins; Print or save as PDF gives the same page.</Quiet>}
         </div>
         <SummaryDocument words={words} cites="link" />
       </div>
