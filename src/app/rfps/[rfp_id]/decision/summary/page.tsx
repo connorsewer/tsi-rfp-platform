@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
+import { ShareSummary, SharedLinks } from "@/components/go-no-go/share-summary";
 import { MakeSummaryButton, PrintSummaryButton } from "@/components/go-no-go/summary-actions";
 import { SummaryDocument, SummaryPrintStyle } from "@/components/go-no-go/summary-document";
 import { FileText } from "lucide-react";
@@ -11,12 +12,13 @@ import { canMakeGoNoGo } from "@/lib/decide/go-no-go";
 import { getDb } from "@/lib/domain/db";
 import { people, rfp_opportunities } from "@/lib/domain/schema";
 import { takesWord } from "@/lib/export/takes-word";
+import { goNoGoLinks } from "@/lib/go-no-go/share";
 import { latestGoNoGo } from "@/lib/go-no-go/store";
 import { summaryWords } from "@/lib/go-no-go/words";
 import { me } from "@/lib/shell/me";
 import { actorName } from "@/lib/shell/people";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
-import { makeGoNoGoAct } from "./actions";
+import { makeGoNoGoAct, shareGoNoGoAct, unshareGoNoGoAct } from "./actions";
 
 export const metadata = { title: "Go/no-go summary · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -65,6 +67,10 @@ export default async function GoNoGoPage({ params }: PageProps<"/rfps/[rfp_id]/d
   }
 
   const words = summaryWords(latest.summary, { at: latest.made_at, by: latest.made_by }, name, zone);
+  // Sharing stays open on a closed RFP: a no pursue's summary is still worth reading (D-181, amended 9 Oct).
+  const writes = signed.role !== "viewer";
+  const directory = db.select({ id: people.person_id, name: people.name, department: people.department }).from(people).orderBy(people.name).all();
+  const links = goNoGoLinks(db, rfp_id).map((l) => ({ ...l, made: name(l.made_by), newer: l.sequence !== null && l.sequence < latest.sequence }));
   return (
     <PageFrame width="wide">
       <SummaryPrintStyle />
@@ -81,6 +87,14 @@ export default async function GoNoGoPage({ params }: PageProps<"/rfps/[rfp_id]/d
           {!takesWord(signed.role) && <Quiet>A Word copy is for writers and super admins; Print or save as PDF gives the same page.</Quiet>}
         </div>
         <SummaryDocument words={words} cites="link" />
+        <section aria-labelledby="gng-share" className="flex max-w-[68ch] flex-col gap-3 border-t border-border pt-6 print:hidden">
+          <h2 id="gng-share" className="text-title-sm font-semibold">
+            Share
+          </h2>
+          <Quiet>A read-only link to this version for someone on the People list, to open on any device with no account. It shows the summary and nothing else.</Quiet>
+          {writes && <ShareSummary people={directory} sequence={latest.sequence} share={shareGoNoGoAct.bind(null, rfp_id)} />}
+          <SharedLinks links={links} withdraw={writes ? unshareGoNoGoAct.bind(null, rfp_id) : null} />
+        </section>
       </div>
     </PageFrame>
   );
