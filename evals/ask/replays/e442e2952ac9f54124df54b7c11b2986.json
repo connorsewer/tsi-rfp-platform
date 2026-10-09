@@ -1,0 +1,79 @@
+{
+ "key": "e442e2952ac9f54124df54b7c11b2986",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_041c617e0d7215ab006ac96be7293487d2aa7384bbb4cdff65",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_041c617e0d7215ab006ac96be7293487d2aa7384bbb4cdff65",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_041c617e0d7215ab006ac96be7293487d2aa7384bbb4cdff65",
+   "delta": "The Word copy contains all 20 questions, including the 15 answers drafted so far, as they stand now. You can download it from the panel below, edit it, and upload it back. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_041c617e0d7215ab006ac96be7293487d2aa7384bbb4cdff65",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_041c617e0d7215ab006ac96be7293487d2aa7384bbb4cdff65",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8591,
+     "noCache": 3,
+     "cacheRead": 8448,
+     "cacheWrite": 140
+    },
+    "outputTokens": {
+     "total": 78,
+     "text": 78,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8591,
+     "input_tokens_details": {
+      "cache_write_tokens": 140,
+      "cached_tokens": 8448
+     },
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8669
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_041c617e0d7215ab006ac96be6492887d2a5d59c00de908a67",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
