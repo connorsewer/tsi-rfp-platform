@@ -8,7 +8,7 @@ import { TextLink } from "@/components/tsi/text-link";
 import { getDb } from "@/lib/domain/db";
 import { editProposals } from "@/lib/library/edit-proposals";
 import { factEdits } from "@/lib/facts/edits";
-import { libraryInbox } from "@/lib/library/inbox";
+import { inboxReadEstimate, libraryInbox } from "@/lib/library/inbox";
 import { compareEdits, decideFactEditsAction, decideInboxCandidate, decideRepeatedEdit, readInboxWithJev } from "../actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { seesWriterEdits } from "@/lib/shell/who-can";
@@ -59,7 +59,7 @@ export default async function LibraryInboxPage() {
           <RepeatedEdits proposals={proposals} decide={decideRepeatedEdit} />
           {open.length > 0 && (
             <>
-              <InboxRead unread={unread} read={readInboxWithJev} />
+              <InboxRead unread={unread} estimate={unread ? inboxReadEstimate(db) : null} read={readInboxWithJev} />
               <InboxReview candidates={open} decide={decideInboxCandidate} />
             </>
           )}

@@ -19,6 +19,7 @@ import { matches, parseChord } from "@/lib/keys/chord";
 import { answerHowAction } from "@/app/onboarding-actions";
 import type { HowAnswer } from "@/lib/tour/help-answer";
 import { Spinner } from "@/components/ui/spinner";
+import { cn } from "@/lib/utils";
 
 const RECENT_KEY = "tsi.palette.recent";
 const EMPTY: PaletteResults = { rfps: [], requirements: [], answers: [], library: [], acts: [] };
@@ -153,39 +154,53 @@ export function CommandPalette({ ask = false }: { ask?: boolean }) {
   // the row it was on is gone (cmdk would otherwise keep a stale value and Enter does nothing).
   const todo = results.acts ?? [];
   const answers = question ? [] : (results.answers ?? []);
+  const places = question ? [] : goTo;
   const library = question ? [] : results.library;
   const requirements = question ? [] : results.requirements;
+  // Audit A-01: a question of three words or more can go to Search and ask, where Jev reads the matches.
+  // P8: a question to the app gets "Ask the app", not a second Ask row for the library.
+  const askLibrary: PaletteEntry | null = !toApp && query.trim().split(/\s+/).length >= 3 ? { id: "ask", label: `Ask the library: \u201c${query.trim()}\u201d`, href: `/content/search?q=${encodeURIComponent(query.trim())}` } : null;
+  const askValues = [...(toAsk ? ["ask:dock"] : []), ...(askLibrary ? ["ask"] : [])];
+  const askFirst = !!toAsk?.first;
   const values = [
-    ...(toAsk?.first ? ["ask:dock"] : []),
+    ...(askFirst ? askValues : []),
     ...(howNow?.result ? ["how:answer"] : []),
     ...help.map((t) => `help:${t.id}`),
     ...(offerHow ? ["how:ask"] : []),
     ...shownRecent.map((e) => `recent:${e.href}`),
     ...todo.map((e) => e.id),
     ...shownActs.map((a) => `act:${a.id}`),
-    ...goTo.map((e) => e.id),
+    ...places.map((e) => e.id),
     ...results.rfps.map((e) => e.id),
     ...requirements.map((e) => e.id),
     ...answers.map((e) => e.id),
     ...library.map((e) => e.id),
-    ...(toAsk && !toAsk.first ? ["ask:dock"] : []),
+    ...(askFirst ? [] : askValues),
   ];
   const highlighted = values.includes(selected) ? selected : (values[0] ?? "");
 
-  // Audit A-01: a question of three words or more can go to Search and ask, where Jev reads the matches.
-  // P8: a question to the app gets "Ask the app", not a second Ask row for the library.
-  const askLibrary: PaletteEntry | null = !toApp && query.trim().split(/\s+/).length >= 3 ? { id: "ask", label: `Ask the library: \u201c${query.trim()}\u201d`, href: `/content/search?q=${encodeURIComponent(query.trim())}` } : null;
+  const searching = !!query && answered !== query;
   const nothing = !askLibrary && !howNow && values.length === 0;
-  const askItem = toAsk && (
+  // Design audit B15: said even when the Ask row is there, so a search that found nothing reads as finished.
+  const noMatch = !!query.trim() && !searching && !howNow && values.every((v) => askValues.includes(v)) && !nothing;
+  // Design audit B15: one Ask row. The conversation leads; searching the library for the same words is its second line.
+  const askItem = (toAsk || askLibrary) && (
     <Command.Group heading="Ask">
-      <Command.Item value="ask:dock" onSelect={() => openInAsk(toAsk.prompt)} className={ITEM}>
-        <MessageSquare aria-hidden className="size-4 shrink-0 text-tertiary" />
-        <span className="min-w-0 flex-1 truncate">{toAsk.label}</span>
-        <KbdHint>⌘J</KbdHint>
-      </Command.Item>
+      {toAsk && (
+        <Command.Item value="ask:dock" onSelect={() => openInAsk(toAsk.prompt)} className={ITEM}>
+          <MessageSquare aria-hidden className="size-4 shrink-0 text-tertiary" />
+          <span className="min-w-0 flex-1 truncate">{toAsk.label}</span>
+          <KbdHint>⌘J</KbdHint>
+        </Command.Item>
+      )}
+      {askLibrary && (
+        <Command.Item value="ask" onSelect={() => go(askLibrary)} className={cn(ITEM, toAsk && "min-h-8 pl-8.5 text-meta text-muted-foreground")}>
+          {!toAsk && <MessageSquareText aria-hidden className="size-4 shrink-0 text-tertiary" />}
+          <span className="min-w-0 flex-1 truncate">{toAsk ? `Or search the library for \u201c${query.trim()}\u201d` : askLibrary.label}</span>
+        </Command.Item>
+      )}
     </Command.Group>
   );
-  const searching = !!query && answered !== query;
 
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange} onOpenChangeComplete={closed}>
@@ -213,7 +228,12 @@ export function CommandPalette({ ask = false }: { ask?: boolean }) {
                   {searching ? "Searching…" : query ? `Nothing matches “${query}”.` : "Type to search."}
                 </div>
               )}
-              {toAsk?.first && askItem}
+              {noMatch && (
+                <p role="status" className="px-2 pt-2 pb-1 text-meta text-muted-foreground">
+                  No RFP, answer, entry or act matches &ldquo;{query.trim()}&rdquo;.
+                </p>
+              )}
+              {askFirst && askItem}
               {howNow && (
                 <Command.Group heading="Answer">
                   {howNow.result ? (
@@ -286,9 +306,9 @@ export function CommandPalette({ ask = false }: { ask?: boolean }) {
                   ))}
                 </Command.Group>
               )}
-              {goTo.length > 0 && (
+              {places.length > 0 && (
                 <Command.Group heading="Go to">
-                  {goTo.map((e) => (
+                  {places.map((e) => (
                     <Entry key={e.id} value={e.id} icon={placeIcon(e.href)} entry={e} onSelect={() => go(e)} />
                   ))}
                 </Command.Group>
@@ -321,12 +341,7 @@ export function CommandPalette({ ask = false }: { ask?: boolean }) {
                   ))}
                 </Command.Group>
               )}
-              {askLibrary && (
-                <Command.Group heading="Ask the library">
-                  <Entry value="ask" icon={MessageSquareText} entry={askLibrary} onSelect={() => go(askLibrary)} />
-                </Command.Group>
-              )}
-              {toAsk && !toAsk.first && askItem}
+              {!askFirst && askItem}
             </Command.List>
             <div className="flex items-center gap-3 border-t border-border px-3 py-2 text-meta text-tertiary max-md:hidden pointer-coarse:hidden">
               <span className="flex items-center gap-1">

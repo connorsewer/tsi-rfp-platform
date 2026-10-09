@@ -460,8 +460,8 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
                 {p.queue && !failed && ` · ${QUEUE_WORDS[p.queue]}`}
                 {hitMap && search && search.hits.length >= search.limit && ` (top ${fmt(search.limit)})`}
               </span>
-              {/* Audit 2 P4: Ask folded into search. The draft page reads the closest entries by meaning. */}
-              {hitMap && p.q.trim() && (
+              {/* Audit 2 P4: Ask folded into search. The draft page reads the closest entries by meaning. Design audit B15: not offered on zero matches. */}
+              {hitMap && p.q.trim() && view.length > 0 && (
                 <Link href={`/content/search?q=${encodeURIComponent(p.q.trim())}`} className="shrink-0 rounded-sm px-1 text-link hover:underline focus-visible:focus-ring">
                   Draft an answer from these
                 </Link>
@@ -485,8 +485,9 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
               <FacetSheet counts={counts} names={roster} selected={filters} onToggle={toggleFacet} onClear={(k) => void setP({ [k]: null })} shown={view.length} />
               <SortMenu value={sort} searching={!!hitMap} onChange={(v) => void setP({ sort: v === (hitMap ? "match" : baseSort) ? null : v })} />
               <ColumnsMenu shown={p.cols} onToggle={toggleColumn} />
-              {canWrite && (
-                <Button variant="ghost" size="sm" onClick={() => setReplacing(true)} disabled={view.length === 0} aria-label="Find and replace" className="@max-xl:px-1.5">
+              {/* Design audit B15: with nothing listed there is nothing to replace in, so it isn't offered (never a dead button). */}
+              {canWrite && view.length > 0 && (
+                <Button variant="ghost" size="sm" onClick={() => setReplacing(true)} aria-label="Find and replace" className="@max-xl:px-1.5">
                   <Replace aria-hidden />
                   <span className="@max-xl:hidden">Find and replace</span>
                 </Button>

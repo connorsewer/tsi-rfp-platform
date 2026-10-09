@@ -1,6 +1,6 @@
 import { locate, RFP_VIEWS, STAGES } from "@/lib/rfp/stages";
 import { LIBRARY_PAGES, NAV_PLACES, SEGMENT_LABELS } from "@/lib/shell/nav";
-import { asksHow, matchHelp, type HelpTopic } from "@/lib/tour/help";
+import { HELP_TOPICS, asksHow, helpWords, matchHelp, type HelpTopic } from "@/lib/tour/help";
 import { TOUR_CHAPTERS, TOUR_START } from "@/lib/tour/steps";
 import { withGuide } from "@/lib/tour/guide";
 
@@ -67,14 +67,19 @@ export function askRow(query: string): { label: string; prompt: string | undefin
   return { label: q ? `Ask \u201c${q}\u201d` : "Ask\u2026", prompt: q || undefined, first: !!q && asksHow(q) };
 }
 
+/** What "How do I" alone lists: the day, the whole picture, then the work in order. */
+const STARTER_TOPICS = ["today", "how-it-works", "add-rfp", "draft", "approve"];
+
 /**
  * D-134's "How do I…" in ⌘K. The topics match the words typed, cost nothing and each has its "Show me"
  * tour step, so they show whether Ask is on or not. Only the model's answer, "Ask the app", gives way to
  * Ask when it is on (WO-ask step 1 item 7): offered on a question of three words or more, until it answers.
+ * "How do I" alone, before a word that names anything, lists the first topics (design audit B15).
  */
 export function helpOffer(query: string, ask: boolean, answered: boolean): { topics: HelpTopic[]; askApp: boolean } {
+  const q = query.trim();
   return {
-    topics: query.trim() ? matchHelp(query) : [],
+    topics: !q ? [] : asksHow(q) && helpWords(q).length === 0 ? HELP_TOPICS.filter((t) => STARTER_TOPICS.includes(t.id)) : matchHelp(q),
     askApp: !ask && !answered && asksHow(query) && query.trim().split(/\s+/).length >= 3,
   };
 }

@@ -235,7 +235,7 @@ export function UndoProvider({ children }: { children: React.ReactNode }) {
     [
       {
         keys: "mod+z",
-        label: "Undo the last record",
+        label: "Undo the last act",
         run: () => {
           if (!store.last) return false;
           store.last();

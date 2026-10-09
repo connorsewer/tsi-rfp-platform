@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { displayKeys } from "@/lib/keys/chord";
@@ -36,9 +37,20 @@ export function liveGroups(entries: Entry[]): Array<{ title: string; keys: Array
 /** `?` anywhere. The Today order rule is printed on the Today page itself. */
 export function ShortcutsDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const groups = liveGroups(useKeymapEntries());
+  // Design audit B15: `?` opens it from wherever the cursor was, with no trigger to go back to,
+  // so it remembers the last thing focused outside it and gives focus back there on close.
+  const opener = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (open) return;
+    const remember = (e: FocusEvent) => {
+      if (e.target instanceof HTMLElement) opener.current = e.target;
+    };
+    document.addEventListener("focusin", remember);
+    return () => document.removeEventListener("focusin", remember);
+  }, [open]);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg" finalFocus={() => (opener.current?.isConnected ? opener.current : true)}>
         <DialogHeader>
           <DialogTitle>Keyboard shortcuts</DialogTitle>
           <DialogDescription>The keys that work on this page. Single keys work when the cursor isn&rsquo;t in a field.</DialogDescription>

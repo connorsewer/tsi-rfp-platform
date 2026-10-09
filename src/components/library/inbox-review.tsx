@@ -1,6 +1,7 @@
 "use client";
 
 import { focusNeighbour } from "@/components/shell/focus";
+import { usdFine } from "@/lib/format/money";
 import { Building2, CircleX } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -325,7 +326,7 @@ export function InboxReview({ candidates, decide }: { candidates: InboxCandidate
 }
 
 /** Audit L-19. Close matches only word overlap has read, with the one act that reads them (Jev only, capped). */
-export function InboxRead({ unread, read }: { unread: number; read: () => Promise<{ ok: boolean; message: string }> }) {
+export function InboxRead({ unread, estimate, read }: { unread: number; estimate: { calls: number; usd: number } | null; read: () => Promise<{ ok: boolean; message: string }> }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   if (!unread) return null;
@@ -334,6 +335,12 @@ export function InboxRead({ unread, read }: { unread: number; read: () => Promis
       <span>
         {unread === 1 ? "One close match is" : `${unread} close matches are`} marked as an update on shared words alone.
       </span>
+      {/* Design audit B15: an AI-spending press says what it reads and costs first. */}
+      {estimate && estimate.calls > 0 && (
+        <span className="text-tertiary">
+          The fact checker reads {estimate.calls === unread ? (estimate.calls === 1 ? "it" : `all ${estimate.calls}`) : `the next ${estimate.calls}`}, {estimate.usd < 0.01 ? "under $0.01" : `about ${usdFine(estimate.usd)}`}.
+        </span>
+      )}
       <Button
         variant="link"
         pending={pending}

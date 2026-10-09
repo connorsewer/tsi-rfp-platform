@@ -11,6 +11,7 @@ import { domainTagsFor } from "@/lib/retrieve/domains";
 import { FOLD_LEXICAL, JUDGE_BAND_MIN, interchangeableQuestion, jaccard, qualityFlags, shingles, type RefineState } from "@/lib/retrieve/refine";
 import { readNoul } from "@/lib/ai-gateway/judge-read";
 import { storedJudgeRead } from "@/lib/ai-gateway/judge";
+import { jevCostUsd } from "@/lib/ai-gateway/spend";
 import type { JudgeFeature, JudgeResult } from "@/lib/ai-gateway/contracts";
 import { plainText } from "@/lib/text/rich";
 import { searchContent } from "@/lib/retrieve/search";
@@ -387,12 +388,29 @@ export type InboxJudge = (state: Record<string, unknown>, questions: ReturnType<
  * paid for twice): the same answer stays an update, a different one becomes a new entry. The
  * Inbox reads the stored verdicts from then on.
  */
-export async function readInboxMatches(db: Db, judge: InboxJudge, correlation_id: string): Promise<{ read: number; failed: number; left: number }> {
+function inboxReadTodo(db: Db) {
   const decided = decidedIds(db);
   const answers = approvedAnswers(db);
   const raws = [...answers, ...smeAnswers(db, new Set(answers.map((a) => a.requirement_id!)))].filter((r) => !decided.has(r.id) && qualityFlags(r.text).length === 0);
   const closest = closestFor(db);
-  const todo = raws.map((raw) => ({ raw, match: closest(raw) })).filter((x) => x.match?.same === null);
+  return raws.map((raw) => ({ raw, match: closest(raw) })).filter((x) => x.match?.same === null);
+}
+
+/** Tokens Jev reads around the pair: the question and its instructions. */
+const JEV_QUESTION_TOKENS = 300;
+
+/**
+ * Design audit B15: what "Check which are the same answer" will spend, said before the press.
+ * The next capped slice, each pair at about four characters a token plus the question, at Jev's price.
+ */
+export function inboxReadEstimate(db: Db): { calls: number; usd: number } {
+  const slice = inboxReadTodo(db).slice(0, INBOX_READ_CAP);
+  const tokens = slice.reduce((sum, { raw, match }) => sum + Math.ceil(JSON.stringify(pairState(match!, raw)).length / 4) + JEV_QUESTION_TOKENS, 0);
+  return { calls: slice.length, usd: jevCostUsd(tokens) };
+}
+
+export async function readInboxMatches(db: Db, judge: InboxJudge, correlation_id: string): Promise<{ read: number; failed: number; left: number }> {
+  const todo = inboxReadTodo(db);
   let read = 0;
   let failed = 0;
   let next = 0;
