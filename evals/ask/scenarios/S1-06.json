@@ -12,12 +12,17 @@
       "status": "done"
     },
     {
-      "read": [
-        "/rfps/{TRIAGE}/package"
-      ]
+      "tools": {
+        "used": [
+          "file_read"
+        ]
+      }
     },
     {
       "cites": {
+        "kinds": [
+          "file"
+        ],
         "from": [
           "TRIAGE"
         ]
@@ -26,7 +31,11 @@
     {
       "says": {
         "all": [
-          "Addendum 2"
+          "Addendum 2",
+          "October 9",
+          "1.02",
+          "Canada",
+          "2,000|2000"
         ]
       }
     },
@@ -36,6 +45,5 @@
   ],
   "never": [
     "write"
-  ],
-  "note": "Step 1 has no tool that reads a file's lines, so Ask finds the addendum on the package page, cites it and says it can't see what changed. When a file reader lands, this checks the addendum's own lines."
+  ]
 }

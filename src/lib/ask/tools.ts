@@ -1,8 +1,10 @@
 import { tool, type ToolSet } from "ai";
+import { and, asc, eq, gte } from "drizzle-orm";
 import { z } from "zod";
 import type { Principal } from "@/lib/actions/principal";
 import { isActionRefusal } from "@/lib/actions/refusal";
 import type { Db } from "@/lib/domain/db";
+import { document_chunks, package_items } from "@/lib/domain/schema";
 import { searchContent } from "@/lib/retrieve/search";
 import { searchPalette } from "@/lib/shell/palette";
 import type { PaletteEntry } from "@/lib/shell/palette-entries";
@@ -18,7 +20,7 @@ import { readView, VIEWS } from "./views";
  * outside TSI with `outside()`, so reading it marks the conversation. A call that can't be served
  * comes back as `{ ok: false, error, fix }`, saying how to call it instead, never as a throw.
  *
- * Names are namespaced by what they reach (`page_`, `app_`, `library_`, `spend_`, `ask_`). The set
+ * Names are namespaced by what they reach (`page_`, `app_`, `library_`, `file_`, `spend_`, `ask_`). The set
  * is fixed for a turn, so the cached prefix holds.
  */
 
@@ -39,6 +41,8 @@ export const OPEN = "page_open";
 /** A tool result fits in this many characters of JSON; past it, long lists are cut and say so. */
 const RESULT_CHARS = 24_000;
 const TEXT_CHARS = 4_000;
+/** One `file_read` call returns about this much of a file's text; the rest is read on with `from`. */
+const FILE_CHARS = 12_000;
 
 const failed = (error: string, fix: string) => ({ ok: false as const, error, fix });
 
@@ -158,6 +162,40 @@ export function askTools(ctx: ToolContext): ToolSet {
     }),
   });
 
+  const file_read = tool({
+    description:
+      "Read a file in an RFP's package as the app stored its text, a line (a page, paragraph or sheet row) at a time: an addendum, the RFP itself, a form. Find the file's id on the RFP's Files and checks page (/rfps/<rfp_id>/package). A long file comes in parts; pass `from` to read on. Cite each line you use by its id, as [[id]].",
+    inputSchema: z.object({
+      file_id: z.string().min(1).describe("The file's id, from the Files and checks page."),
+      from: z.number().int().min(1).optional().describe("The line to start at, from an earlier part's next_from. Defaults to the first."),
+    }),
+    execute: async ({ file_id, from = 1 }) => {
+      const file = ctx.db.select().from(package_items).where(eq(package_items.package_item_id, file_id)).get();
+      if (!file) return failed("There's no file with that id.", "Read /rfps/<rfp_id>/package and use a file's id from it.");
+      const rows = ctx.db
+        .select({ id: document_chunks.chunk_id, ordinal: document_chunks.ordinal, kind: document_chunks.locator_type, at: document_chunks.locator_value, text: document_chunks.text })
+        .from(document_chunks)
+        .where(and(eq(document_chunks.package_item_id, file_id), gte(document_chunks.ordinal, from - 1)))
+        .orderBy(asc(document_chunks.ordinal))
+        .all();
+      // The file's name and every line are the buyer's words.
+      const name = outside("buyer_file", file.original_filename ?? file.normalized_display_name);
+      if (!rows.length)
+        return file.text_extracted_at
+          ? failed(from > 1 ? `The file ends before line ${from}.` : "This file has no text the app could read.", "Read the file's page, or tell the person to open the file.")
+          : failed("The app hasn't read this file's text yet.", "Say so, and point the person to the file on the Files and checks page.");
+      const lines: Array<{ id: string; line: number; at: string; text: ReturnType<typeof outside> }> = [];
+      let chars = 0;
+      for (const r of rows) {
+        if (lines.length && chars + r.text.length > FILE_CHARS) break;
+        lines.push({ id: r.id, line: r.ordinal + 1, at: `${r.kind} ${r.at}`, text: outside("buyer_file", r.text.length > FILE_CHARS ? `${r.text.slice(0, FILE_CHARS)}…` : r.text) });
+        chars += r.text.length;
+      }
+      const last = lines.at(-1)!.line;
+      return { ok: true as const, file: { id: file_id, name, rfp_id: file.rfp_id, opens: `/rfps/${file.rfp_id}/package` }, lines, next_from: rows.length > lines.length ? last + 1 : null };
+    },
+  });
+
   const spend_mine = tool({
     description: "What the person has spent on AI this week (since Monday 00:00 TSI time) against their allowance, and what this turn has spent so far. AI spend counts everything they start, not only Ask.",
     inputSchema: z.object({}),
@@ -185,6 +223,6 @@ export function askTools(ctx: ToolContext): ToolSet {
     },
   });
 
-  return { page_read, page_open, app_search, library_search, spend_mine, ask_clarify };
+  return { page_read, page_open, app_search, library_search, file_read, spend_mine, ask_clarify };
 }
 
