@@ -177,7 +177,7 @@ export function Composer({
         </Button>
       </div>
       {error && (
-        // G-34: a turn still answering is news, not a failure; only a refusal or failure is an alert.
+        // G-34: a turn still answering is news, not a failure; anything else on this line is an alert.
         <p role={busy ? "status" : "alert"} className="text-meta text-muted-foreground">
           {error}
         </p>
