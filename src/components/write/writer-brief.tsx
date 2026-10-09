@@ -6,12 +6,12 @@ const LINK = "rounded-xs text-link hover:underline focus-visible:focus-ring";
 const HEAD = "text-meta font-semibold text-secondary-text";
 
 /**
- * Writer view W1: the brief at the top of the Document's outline. Who the bid is for and when
+ * Writer view W1: the brief at the top of the Document's outline, and beside a writer's acts on Today. Who the bid is for and when
  * it is due, the notes every answer follows and the win themes, so nobody opens Triage or Plan
  * to learn what the bid is. Each part links to where it is edited.
  */
-export function WriterBriefCard({ brief, className }: { brief: WriterBrief; className?: string }) {
-  const facts = [brief.bid_as ? `${brief.buyer} · bid as ${brief.bid_as}` : brief.buyer, `Due ${brief.due}`, brief.owner && `Owner ${brief.owner}`].filter(Boolean);
+export function WriterBriefCard({ brief, due = true, className }: { brief: WriterBrief; /** Off where the page already shows the deadline (Today's head). */ due?: boolean; className?: string }) {
+  const facts = [brief.bid_as ? `${brief.buyer} · bid as ${brief.bid_as}` : brief.buyer, due && `Due ${brief.due}`, brief.owner && `Owner ${brief.owner}`].filter((f): f is string => !!f);
   return (
     <section aria-labelledby="brief-h" className={cn("flex flex-col gap-3 text-meta", className)}>
       <div className="flex flex-col gap-0.5">

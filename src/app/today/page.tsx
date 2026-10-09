@@ -12,6 +12,8 @@ import { currentStage, STAGES } from "@/components/rfp/stages";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { StatePill } from "@/components/tsi/state-pill";
 import { ActBar, DetailScroll } from "@/components/today/act-parts";
+import { WriterBriefCard } from "@/components/write/writer-brief";
+import { writerBrief } from "@/lib/write/brief";
 import { AnswersInlineForm } from "@/components/today/answers-inline-form";
 import { AttestInlineForm } from "@/components/today/attest-inline-form";
 import { ConfirmFieldsForm } from "@/components/today/confirm-fields-form";
@@ -130,6 +132,9 @@ function DetailHead({ act, frame, now }: { act: Act; frame: RfpFrame | null; now
     </>
   );
 }
+
+/** Acts that send a writer to write: the pane shows the RFP's brief beside them. */
+const WRITING_ACTS = new Set<Act["kind"]>(["draft_assigned", "section_returned"]);
 
 function ActDetail({ act, now, actor, actorId, nextHref, canAddPeople = false }: { act: Act; now: Date; actor: string; actorId: string; nextHref: string; canAddPeople?: boolean }) {
   const db = getDb();
@@ -341,12 +346,28 @@ function ActDetail({ act, now, actor, actorId, nextHref, canAddPeople = false }:
       </>
     );
   }
+  const brief = act.rfpId && WRITING_ACTS.has(act.kind) ? writerBrief(db, act.rfpId) : null;
   return (
     <>
       <DetailScroll>
         {head}
-        <LinkPreview db={db} act={act} actorId={actorId} />
-        <p className="mt-4 text-table text-muted-foreground">The form for this act lives in {act.stage}. It opens with the evidence beside it.</p>
+        {brief ? (
+          // Writer view: what the bid is, beside the writing it asks for.
+          <div className="grid items-start gap-x-8 @4xl:grid-cols-[minmax(0,1fr)_17rem]">
+            <div className="min-w-0">
+              <LinkPreview db={db} act={act} actorId={actorId} />
+              <p className="mt-4 text-table text-muted-foreground">The form for this act lives in {act.stage}. It opens with the evidence beside it.</p>
+            </div>
+            <div className="mt-5 rounded-md border border-border p-4">
+              <WriterBriefCard brief={brief} due={false} />
+            </div>
+          </div>
+        ) : (
+          <>
+            <LinkPreview db={db} act={act} actorId={actorId} />
+            <p className="mt-4 text-table text-muted-foreground">The form for this act lives in {act.stage}. It opens with the evidence beside it.</p>
+          </>
+        )}
       </DetailScroll>
       <ActBar
         actor={actor}
