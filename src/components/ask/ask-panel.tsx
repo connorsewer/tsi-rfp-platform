@@ -3,7 +3,7 @@
 import { History, Maximize2, MessageSquare, Minimize2, Plus, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useQueryState } from "nuqs";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useKeys } from "@/components/shell/keymap";
 import { useShellState } from "@/components/shell/shell-state";
 import { useZone } from "@/components/shell/zone";
@@ -20,6 +20,7 @@ import type { AskOpening } from "./open-ask";
 import { TurnView, type TurnActions } from "./turn-view";
 import { UndoTurn } from "./undo-turn";
 import { Composer, type Attached } from "./composer";
+import { MessageScroller, MessageScrollerButton, MessageScrollerContent, MessageScrollerItem, MessageScrollerProvider, MessageScrollerViewport } from "./message-scroller";
 import { escapeDoes } from "./escape";
 import { askedBefore } from "./recall";
 import { Suggestion, Suggestions } from "./suggestion";
@@ -199,26 +200,15 @@ export function AskPanel({
     return { path, title: pageTitle(), rfp_id: rfpIn(path), selection: attached.selection ?? null, question_ids: attached.question_ids?.length ? attached.question_ids : undefined };
   };
 
-  // The conversation follows the answer down, until the person scrolls up to read.
-  const stick = useRef(true);
+  // MessageScroller (R6) pins each new question near the top, follows only from the bottom and keeps the place when earlier turns load above.
   const scroller = useRef<HTMLDivElement>(null);
-  // Earlier turns go in above what the person is reading, which stays where it was on screen.
-  const below = useRef<number | null>(null);
-  useLayoutEffect(() => {
-    const el = scroller.current;
-    if (el && below.current !== null) {
-      el.scrollTop = el.scrollHeight - below.current;
-      below.current = null;
-      // The last earlier turns loaded take "Show earlier" away with them: focus stays in the conversation.
-      if (!document.activeElement || document.activeElement === document.body) el.focus({ preventScroll: true });
-    } else if (el && stick.current) el.scrollTop = el.scrollHeight;
-  }, [ask.turns]);
   const { loadEarlier } = ask;
   const showEarlier = useCallback(async () => {
-    const el = scroller.current;
-    if (el) below.current = el.scrollHeight - el.scrollTop;
-    // A failed read, or one with nothing new, puts nothing above: the next turn sticks to the bottom as before (oversight on #379).
-    if (!(await loadEarlier())) below.current = null;
+    await loadEarlier();
+    // The last earlier turns loaded take "Show earlier" away with them: focus stays in the conversation.
+    requestAnimationFrame(() => {
+      if (!document.activeElement || document.activeElement === document.body) scroller.current?.focus({ preventScroll: true });
+    });
   }, [loadEarlier]);
 
   // Retry (S2d) resumes the failed turn in place; a refusal says why, as a message that couldn't start does.
@@ -226,7 +216,6 @@ export function AskPanel({
   const tryAgain = useCallback(
     async (turn: ShownTurn) => {
       setError(null);
-      stick.current = true;
       const tried = await resume(turn);
       if (!tried.ok) setError(tried.message);
     },
@@ -236,7 +225,6 @@ export function AskPanel({
   const start = useCallback(
     async function run(message: string, context: TurnContext, replaces?: string | null): Promise<void> {
       setError(null);
-      stick.current = true;
       const sent = await send(message, context, replaces);
       if (!sent.ok) {
         setError(sent.message);
@@ -379,60 +367,63 @@ export function AskPanel({
       <Landing turns={ask.turns} running={running} />
       {ask.conversation?.marked_at && <p className="shrink-0 border-b border-border px-4 py-1.5 text-meta text-tertiary">Read the buyer&rsquo;s files · won&rsquo;t offer memory</p>}
 
-      <div
-        ref={scroller}
-        onScroll={(e) => {
-          const el = e.currentTarget;
-          stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
-        }}
-        tabIndex={-1}
-        className={cn("flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto outline-none", full ? "py-8" : "py-4", column)}
-      >
-        {ask.earlier && (
-          <button type="button" onClick={() => void showEarlier()} className="self-center rounded-xs text-meta text-muted-foreground hover:text-foreground focus-visible:focus-ring">
-            Show earlier turns
-          </button>
-        )}
-        {ask.turns.length === 0 && ask.missing ? (
-          <Missing message={ask.missing} />
-        ) : ask.turns.length === 0 ? (
-          <Empty
-            rfpName={rfpName}
-            viewer={viewer}
-            acts={ask.acts}
-            onPick={(text) => {
-              setPicked(text);
-              setDraft(text);
-            }}
-          />
-        ) : (
-          ask.turns.map((t) =>
-            replaced.has(t.turn_id) ? (
-              // An edited question's turn keeps what it changed until it is undone (WO-ask: editing never reverses a write).
-              <div key={t.turn_id} className="flex flex-col gap-1">
-                <p className="truncate text-meta text-tertiary">Edited: {t.question}</p>
-                <UndoTurn state={ask.undo[t.turn_id]} idle={!running} undo={() => actions.undo(t.turn_id)} />
+      <MessageScrollerProvider autoScroll defaultScrollPosition="last-anchor">
+        <MessageScroller className="flex-1">
+          <MessageScrollerViewport ref={scroller} aria-label="Conversation" tabIndex={-1} className="outline-none">
+            {ask.earlier && (
+              <div className={cn("flex justify-center", full ? "pt-8" : "pt-4", column)}>
+                <button type="button" onClick={() => void showEarlier()} className="rounded-xs text-meta text-muted-foreground hover:text-foreground focus-visible:focus-ring">
+                  Show earlier turns
+                </button>
               </div>
-            ) : (
-              <TurnView
-                key={t.turn_id}
-                turn={t}
-                latest={t === last}
-                idle={!running}
-                sources={ask.sources}
-                spend={ask.spend}
-                cards={ask.cards}
-                changes={ask.changes[t.turn_id]}
-                decideHere={ask.acts}
-                readFrom={ask.read_from}
-                undo={ask.undo[t.turn_id]}
-                actions={actions}
-              />
-            ),
-          )
-        )}
-        {ask.link === "reconnecting" && <p className="text-meta text-tertiary">Reconnecting. The turn is still running.</p>}
-      </div>
+            )}
+            {/* With earlier turns above, the log is only as tall as its turns, so "Show earlier" and the turns scroll as one. */}
+            <MessageScrollerContent className={cn(full ? "py-8" : "py-4", ask.earlier && "min-h-0", column)}>
+              {ask.turns.length === 0 && ask.missing ? (
+                <Missing message={ask.missing} />
+              ) : ask.turns.length === 0 ? (
+                <Empty
+                  rfpName={rfpName}
+                  viewer={viewer}
+                  acts={ask.acts}
+                  onPick={(text) => {
+                    setPicked(text);
+                    setDraft(text);
+                  }}
+                />
+              ) : (
+                ask.turns.map((t) =>
+                  replaced.has(t.turn_id) ? (
+                    // An edited question's turn keeps what it changed until it is undone (WO-ask: editing never reverses a write).
+                    <MessageScrollerItem key={t.key ?? t.turn_id} messageId={t.key ?? t.turn_id} className="flex flex-col gap-1">
+                      <p className="truncate text-meta text-tertiary">Edited: {t.question}</p>
+                      <UndoTurn state={ask.undo[t.turn_id]} idle={!running} undo={() => actions.undo(t.turn_id)} />
+                    </MessageScrollerItem>
+                  ) : (
+                    <Lands key={t.key ?? t.turn_id} turn={t}>
+                      <TurnView
+                        turn={t}
+                        latest={t === last}
+                        idle={!running}
+                        sources={ask.sources}
+                        spend={ask.spend}
+                        cards={ask.cards}
+                        changes={ask.changes[t.turn_id]}
+                        decideHere={ask.acts}
+                        readFrom={ask.read_from}
+                        undo={ask.undo[t.turn_id]}
+                        actions={actions}
+                      />
+                    </Lands>
+                  ),
+                )
+              )}
+              {ask.link === "reconnecting" && <p className="text-meta text-tertiary">Reconnecting. The turn is still running.</p>}
+            </MessageScrollerContent>
+          </MessageScrollerViewport>
+          <MessageScrollerButton />
+        </MessageScroller>
+      </MessageScrollerProvider>
 
       <Composer
         full={full}
@@ -466,6 +457,21 @@ export function AskPanel({
 }
 
 const ICON_BUTTON = "inline-grid size-7 place-items-center rounded-sm text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring";
+
+/**
+ * A turn's place in the conversation, and the anchor MessageScroller pins its question to. A turn
+ * that arrives while the panel is open lands (DESIGN.md Motion, "A turn lands": fade and a 4 px rise
+ * over dur-2, the rise skipped under reduced motion); turns already there when it opens, and earlier
+ * ones loaded above, don't.
+ */
+function Lands({ turn, children }: { turn: ShownTurn; children: React.ReactNode }) {
+  const [lands] = useState(turn.live);
+  return (
+    <MessageScrollerItem messageId={turn.key ?? turn.turn_id} scrollAnchor className={cn(lands && "animate-in fade-in-0 slide-in-from-bottom-1 duration-(--dur-2) ease-out-ui")}>
+      {children}
+    </MessageScrollerItem>
+  );
+}
 
 /** Audit B1: the conversation in the address isn't this person's, or its link is wrong. It says so in the server's one sentence (B3), never the empty state, and asking goes on in a new one. */
 function Missing({ message }: { message: string }) {
