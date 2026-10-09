@@ -14,3 +14,4 @@ Written 2026-09-22 for the Friday demo and after. Decisions: `docs/DECISIONS.md`
 | [`prototypes/`](prototypes/) | Static prototypes on real demo data: `today.html`, `library.html`, `write.html`. Regenerate data with `python3 docs/ui/prototypes/extract-data.py` (read-only) |
 | [`BUILD-PLAN.md`](BUILD-PLAN.md) | Wave 1 and Wave 2 work orders, file lanes, schedule, cut line |
 | [`check-contrast.py`](check-contrast.py) | WCAG contrast and gamut check for the tokens |
+| [`accessibility.md`](accessibility.md) | What accessibility checks run today and how (alert or status, dialog focus, contrast); no conformance claim |
