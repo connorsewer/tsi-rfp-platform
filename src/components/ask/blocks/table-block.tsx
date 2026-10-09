@@ -1,5 +1,6 @@
 "use client";
 
+import { Copy } from "lucide-react";
 import Link from "next/link";
 import { useQueryState } from "nuqs";
 import { Component, type ReactNode } from "react";
@@ -8,7 +9,9 @@ import { StatePill } from "@/components/tsi/state-pill";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow, type TableHide } from "@/components/ui/table";
 import { isOutsideCell, type Cell, type TableBlock } from "@/lib/ask/block-shape";
 import { plannedDay } from "@/lib/format/date";
+import { CopyAction } from "../actions";
 import { keepAsk } from "../answer";
+import { tableTsv } from "../copy";
 
 /**
  * Ask, Drawn (generative UI slice 1): a list Ask read, drawn as the app's own table under the
@@ -16,7 +19,8 @@ import { keepAsk } from "../answer";
  * the app's state pill, a day reads in the person's zone, and text from outside TSI keeps the
  * reading face, its column header saying whose words they are and the footer where they came from.
  * Rows are one line each, as every table's are (DESIGN.md Tables), and an empty cell is blank.
- * Links are the only verbs: a row opens where the page opens it, and the header opens the page.
+ * Links are the verbs: a row opens where the page opens it, and the header opens the page. Copy
+ * puts the rows drawn on the clipboard, nothing more (R7).
  */
 
 const LINK = "rounded-xs text-link underline-offset-2 hover:underline focus-visible:focus-ring";
@@ -46,7 +50,7 @@ function CellView({ cell, type, zone }: { cell: Cell; type: ColumnType; zone: st
   }
 }
 
-export function TableBlockView({ block }: { block: TableBlock }) {
+export function TableBlockView({ block, say }: { block: TableBlock; say: (line: string) => void }) {
   const [ask] = useQueryState("ask");
   const zone = useZone();
   const [first, ...rest] = block.columns;
@@ -54,6 +58,8 @@ export function TableBlockView({ block }: { block: TableBlock }) {
     <section aria-label={block.title} className="flex flex-col rounded-md border border-border motion-safe:animate-in motion-safe:fade-in-0">
       <header className="flex items-baseline gap-2 rounded-t-md border-b border-border bg-surface-subtle px-2.5 py-2">
         <h3 className="min-w-0 flex-1 text-table font-semibold text-pretty">{block.title}</h3>
+        {/* R7 §5: the rows drawn, as a sheet takes them, on a press. */}
+        <CopyAction label="Copy the table" icon={<Copy />} text={() => tableTsv(block, zone)} say={say} className="self-center" />
         <Link href={keepAsk(block.opens, ask)} className={`shrink-0 text-meta ${LINK}`}>
           Open on the page
         </Link>
