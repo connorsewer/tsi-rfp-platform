@@ -99,8 +99,8 @@ export interface AskSnapshot {
 /** How a sent message went: the turn's status once its stream ended ("running" when it dropped and the turn runs on), or why it didn't start. */
 export type Sent = { ok: true; status: TurnStatus } | { ok: false; message: string };
 
-/** How a press on a card went, in the app's words. */
-export type Pressed = { ok: boolean; message: string };
+/** How a press on a card went, in the app's words, with the refusal's code when it refused, so the card can tell a form error from a card that can't be pressed now (audit B5). */
+export type Pressed = { ok: boolean; message: string; code?: string };
 
 /** How a decision on proposed words went, and what the accepted words touched in the library and the facts registry (Writer view W2). */
 export type Decided = { ok: boolean; message: string; touched?: TouchedEntry[]; facts?: TouchedFact[] };
@@ -445,23 +445,23 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
   }, [snap.turns, load]);
 
   /**
-   * Presses a card, or leaves it (WO-ask step 2): through the one press endpoint, which checks the
-   * card and the person again and draws its preview again before anything runs. A card decided or
-   * gone elsewhere reads the conversation again, so it shows as it is.
+   * Presses a card, leaves it, or makes a fresh one in its place (WO-ask step 2, audit B5): through
+   * the one press endpoint, which checks the card and the person again and draws its preview again
+   * before anything runs. The conversation is read again after any press that went through, so the
+   * card shows its decided line as a reload would, or the fresh card in its place; and after one
+   * that found the card stale or decided elsewhere, so it shows as it is.
    */
   const press = useCallback(
-    async (card_id: string, decision: "accepted" | "rejected"): Promise<Pressed> => {
+    async (card_id: string, decision: "accepted" | "rejected" | "fresh"): Promise<Pressed> => {
       const res = await fetch(`${ENDPOINT}/press`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ card_id, decision }) }).catch(() => null);
       if (!res) return { ok: false, message: "Ask couldn't be reached. Check your connection and press again." };
       const body = await readJson<{ ok?: boolean; code?: string; message?: string }>(res);
       if (res.ok && body?.ok) {
-        setSnap((s) => (s.cards[card_id] ? { ...s, cards: { ...s.cards, [card_id]: { ...s.cards[card_id], decision, held: null } } } : s));
-        // A press on the turn's card is the turn's change, so where its changes stand for Undo is read again.
-        if (decision === "accepted") void load(idRef.current);
+        void load(idRef.current);
         return { ok: true, message: body.message ?? "Done." };
       }
-      if (body?.code === "stale_card") void load(idRef.current);
-      return { ok: false, message: body?.message ?? "That didn't go through. Press again." };
+      if (body?.code === "stale_card" || body?.code === "moved_on") void load(idRef.current);
+      return { ok: false, message: body?.message ?? "That didn't go through. Press again.", ...(body?.code ? { code: body.code } : {}) };
     },
     [load],
   );

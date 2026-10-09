@@ -7,6 +7,7 @@ import { keptOutcome } from "@/lib/actions/calls";
 import { defineAction, type ActionDef } from "@/lib/actions/define";
 import { appendEvent } from "@/lib/actions/events";
 import type { Principal } from "@/lib/actions/principal";
+import { LANDS_ON_ACTS, landsOnPath } from "@/lib/actions/cards";
 import { definitions } from "@/lib/actions/registry";
 import { openDb } from "@/lib/domain/db";
 import type { WorkflowEventRow } from "@/lib/domain/events";
@@ -14,6 +15,7 @@ import * as S from "@/lib/domain/schema";
 import { actWay, lostOutcome, toolsFor, type ActResult } from "./acts";
 import { openConversation } from "./store";
 import { turnMemo } from "./view";
+import { viewAt } from "./views";
 
 // WO-ask step 2: Ask's acts are the action definitions, offered while Ask may act, run under the
 // person's role, with every event naming the turn. D-181's press rule: only an act Undo reverses runs.
@@ -166,6 +168,20 @@ describe("where an act Ask runs lands (audit B4)", () => {
     const runs = definitions().filter((d) => actWay(d) === "runs").map((d) => d.name);
     expect(runs.sort()).toEqual(Object.keys(LANDS_ON).sort());
     for (const [name, { file, mark }] of Object.entries(LANDS_ON)) expect(readFileSync(file, "utf8"), name).toContain(mark);
+  });
+});
+
+describe("where a card's act lands (audit B5)", () => {
+  it("names a page with a view for every act Ask puts on a card", () => {
+    const carded = definitions().filter((d) => actWay(d) === "card");
+    expect(carded.map((d) => d.name).sort()).toEqual([...LANDS_ON_ACTS].sort());
+    for (const def of carded) {
+      const path = landsOnPath(def, { rfp_id: "r1" }, def.rfp ? "r1" : null);
+      expect(path, def.name).not.toBeNull();
+      expect(viewAt(path!)?.view.title, `${def.name} lands on ${path}`).toBeTruthy();
+      // An RFP's act lands on one of its pages, never the RFP's whole layout; a library or registry act lands there.
+      expect(path, def.name).not.toBe("/rfps/r1");
+    }
   });
 });
 

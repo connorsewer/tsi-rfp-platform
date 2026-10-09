@@ -93,6 +93,9 @@ export const REFUSALS = {
   card_sealed: () => ({ code: "stale_card", did: "That press didn't count", why: "the card changed after it was made", next: "Make a fresh card." }),
   card_uncardable: () => ({ code: "stale_card", did: "That press didn't count", why: "that act can't be pressed from a card any more", next: "Make the change on its page." }),
   card_moved_on: (a: { what: string }) => ({ code: "moved_on", did: "Nothing was changed", why: `${a.what} changed after this card was made`, next: "Make a fresh card to act on it as it is now." }),
+  /** The same card, read by someone its maker shared it with: only the maker makes a fresh card (audit B5). */
+  card_moved_on_theirs: (a: { what: string; owner: string }) => ({ code: "moved_on", did: "Nothing was changed", why: `${a.what} changed after this card was made`, next: `${a.owner} can make a fresh card.` }),
+  card_fresh_theirs: (a: { owner: string }) => ({ code: "not_allowed", did: "No fresh card was made", why: `the card belongs to ${a.owner}`, next: "They can make a fresh card from it." }),
   card_fixed: () => ({ code: "invalid_input", did: "That press didn't count", why: "the card doesn't offer that change", next: "Make a fresh card with the new value." }),
   card_bad_input: () => ({ code: "invalid_input", did: "Nothing was changed", why: "the act couldn't run as the card has it", next: "Make a fresh card." }),
 

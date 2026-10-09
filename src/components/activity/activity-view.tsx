@@ -233,7 +233,7 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
                     {r.person ? (
                       <span className="flex min-w-0 items-center gap-2">
                         <Avatar name={r.person} size="sm" />
-                        <span className={cn("truncate", !ai && "@max-2xl:sr-only")}>{r.person}</span>
+                        <span className={cn("truncate", !ai && "@max-2xl:sr-only")}>{r.via === "ask" ? `${r.person} via Ask` : r.person}</span>
                       </span>
                     ) : (
                       <span className="flex min-w-0 items-center gap-2 text-muted-foreground" title={r.actor_id}>

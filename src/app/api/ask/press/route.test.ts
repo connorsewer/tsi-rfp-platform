@@ -21,8 +21,12 @@ import { acceptInvite, invite } from "@/lib/auth/accounts";
 import { batch, OWNER_DECIDES, propose } from "@/lib/changes/proposed";
 import { getDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { SESSION_COOKIE } from "@/lib/shell/actor";
+import { DEMO_ACTOR_ID, SESSION_COOKIE } from "@/lib/shell/actor";
 import { ADMIN_COOKIE, adminToken } from "@/lib/shell/admin-gate";
+import { cardViews, mintCard } from "@/lib/actions/cards";
+import { runAction, type ActionDef } from "@/lib/actions/define";
+import type { Principal } from "@/lib/actions/principal";
+import { PLAN_ACTIONS } from "@/lib/decide/plan-actions";
 import { POST } from "./route";
 
 const post = (body: unknown, type = "application/json") =>
@@ -121,6 +125,32 @@ describe("POST /api/ask/press", () => {
     expect(r.status).toBe(422);
     expect(await r.json()).toMatchObject({ ok: false, code: "blocked_claim", message: expect.stringContaining("“HITRUST certified”") });
     expect(getDb().select().from(S.proposed_changes).where(eq(S.proposed_changes.proposed_change_id, card_id)).get()!.decision).toBe("pending");
+  });
+
+  it("refuses a stale card with the sentence the card already shows, and makes a fresh card in its place (audit B5)", async () => {
+    const db = getDb();
+    const rfp_id = db.insert(S.rfp_opportunities).values({ rfp_name: "Stale", issuer_name: "Issuer", lifecycle_state: "drafting" }).returning().get().rfp_id;
+    const nikki: Principal = { person_id: "p-nikki", actor_id: DEMO_ACTOR_ID, role: "super_admin", via: "ask", correlation_id: `ask.${DEMO_ACTOR_ID}.b5` };
+    const made = await mintCard(db, PLAN_ACTIONS.plan_draw as unknown as ActionDef, nikki, { rfp_id });
+    if (!made.ok) throw new Error(made.message);
+    // The plan moves on under the card: a task added on the page.
+    expect(await runAction(PLAN_ACTIONS.plan_add_task as unknown as ActionDef, { ...nikki, via: "button", correlation_id: "page-1" }, { rfp_id, title: "Book the courier", due: "2030-01-15" }, { db })).toMatchObject({ ok: true });
+
+    const shown = (await cardViews(db, nikki, [nikki.correlation_id]))[made.card_id];
+    expect(shown).toMatchObject({ stale: expect.stringContaining("after this card was made. Make a fresh card"), fresh: true });
+    const pressed = await post({ card_id: made.card_id, decision: "accepted" });
+    expect(pressed.status).toBe(409);
+    expect(await pressed.json()).toMatchObject({ ok: false, code: "moved_on", message: shown.stale });
+
+    const fresh = await post({ card_id: made.card_id, decision: "fresh" });
+    expect(fresh.status).toBe(200);
+    const body = await fresh.json();
+    expect(body).toMatchObject({ ok: true, card_id: expect.any(String), refresh: [] });
+    // Nothing on the page changed, so nothing is refreshed.
+    expect(jar.refreshed).toEqual([]);
+    const now = await cardViews(db, nikki, [nikki.correlation_id]);
+    expect(now[made.card_id]).toMatchObject({ decision: "rejected", replaced_by: body.card_id, decided: null });
+    expect(now[body.card_id]).toMatchObject({ decision: "pending", stale: null, held: null, says: expect.stringContaining("replacing its 1 task") });
   });
 
   it("asks for the admin password before a press on a super admin's act (pressGate), and lets it through to the card with it", async () => {
