@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { eq, sql } from "drizzle-orm";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { closeRfp } from "./close";
@@ -277,21 +277,14 @@ describe("the copies go too (G-11c)", () => {
     expect(db.select().from(S.ask_turns).where(eq(S.ask_turns.turn_id, quiet.turn_id)).get()!.status).toBe("needs_you");
   });
 
-  it("removes the files its Intake notice handed over, and keeps the notice", () => {
+  it("leaves a one-word name alone, since other conversations use the word, and still takes out its id", () => {
     const db = openDb(":memory:");
-    const notice = db.insert(S.intake_events).values({ source_channel: "sales_forward", source_name: "Test", subject_line: "RFP" } as typeof S.intake_events.$inferInsert).returning().get();
-    const { rfp } = addRfp(db, "Test junk", { intake_event_id: notice.intake_event_id });
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rfx-del-"));
-    vi.stubEnv("INTAKE_STAGE_DIR", "");
-    fs.mkdirSync(path.join(dir, "intake", notice.intake_event_id), { recursive: true });
-    fs.writeFileSync(path.join(dir, "intake", notice.intake_event_id, "RFP.pdf"), "pdf");
-    fs.mkdirSync(path.join(dir, "intake", "another-notice"), { recursive: true });
-    expect(deleteRfp(db, { rfp_id: rfp.rfp_id, confirm: "delete", actor_id: NIKKI }, dir).ok).toBe(true);
-    expect(fs.existsSync(path.join(dir, "intake", notice.intake_event_id))).toBe(false);
-    expect(fs.existsSync(path.join(dir, "intake", "another-notice"))).toBe(true);
-    expect(db.select().from(S.intake_events).all()).toHaveLength(1);
-    vi.unstubAllEnvs();
-    fs.rmSync(dir, { recursive: true, force: true });
+    const { rfp } = addRfp(db, "Benefits");
+    const across = talk(db, "across", null, "Benefits questions", `Benefits RFP is at /rfps/${rfp.rfp_id}.`);
+    expect(rfpDeletePreview(db, rfp.rfp_id)!.goes).toContainEqual({ label: `other Ask conversation will say "${DELETED_RFP}" instead`, count: 1 });
+    expect(deleteRfp(db, { rfp_id: rfp.rfp_id, confirm: "delete", actor_id: NIKKI }, null).ok).toBe(true);
+    expect(db.select().from(S.ask_conversations).where(eq(S.ask_conversations.conversation_id, across.conversation_id)).get()!.title).toBe("Benefits questions");
+    expect(JSON.stringify(db.select().from(S.ask_parts).all())).toContain(`Benefits RFP is at /rfps/${DELETED_RFP}.`);
   });
 });
 
