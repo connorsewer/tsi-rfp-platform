@@ -393,7 +393,7 @@ describe("undoTurn", () => {
     expect(doneToday(s.db, JOANNA.actor_id).map((a) => a.title)).toEqual([]);
     // No answer's words changed: a proposal was only ever waiting.
     expect(s.db.select().from(S.response_items).all()).toEqual(answers);
-    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: false, code: "moved_on", message: "Nothing from this turn can be undone.", withdrawn: 0 });
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: false, code: "moved_on", message: "Nothing was undone: nothing this turn changed can be undone from here. Each change below says why. Change it on its page instead.", withdrawn: 0 });
   });
 
   it("leaves words waiting on an RFP closed since, and says why", async () => {
@@ -406,18 +406,18 @@ describe("undoTurn", () => {
       .returning()
       .get();
     s.db.update(S.rfp_opportunities).set({ lifecycle_state: "lost_closed" }).run();
-    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: false, code: "moved_on", message: "Nothing from this turn can be undone.", withdrawn: 0, kept: [{ what: "New words for 4.1", why: "The RFP is closed now, so nothing on it changes." }] });
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: false, code: "moved_on", message: "Nothing was undone: nothing this turn changed can be undone from here. Each change below says why. Change it on its page instead.", withdrawn: 0, kept: [{ what: "New words for 4.1", why: "The RFP is closed now, so nothing on it changes." }] });
     expect(s.db.select().from(S.proposed_changes).where(eq(S.proposed_changes.proposed_change_id, waiting.proposed_change_id)).get()!.decision).toBe("pending");
   });
 
   it("says when nothing is left, and a second undo changes nothing", async () => {
     const s = setup();
     const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
-    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: false, code: "moved_on", message: "Nothing from this turn is left to undo." });
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: false, code: "moved_on", message: "Nothing was undone: nothing from this turn is left to undo. What it changed is already back as it was." });
     await run(s.db, "plan_assign_task", asAsk, { rfp_id: s.rfp_id, task_id: s.planned.task_id, owner_id: "p-neil" });
     expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: true });
     const log = events(s.db).length;
-    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: false, code: "moved_on", message: "Nothing from this turn is left to undo." });
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: false, code: "moved_on", message: "Nothing was undone: nothing from this turn is left to undo. What it changed is already back as it was." });
     expect(events(s.db)).toHaveLength(log);
   });
 
@@ -426,11 +426,11 @@ describe("undoTurn", () => {
     const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
     await run(s.db, "plan_assign_task", asAsk, { rfp_id: s.rfp_id, task_id: s.planned.task_id, owner_id: "p-neil" });
     const neil: Principal = { person_id: "p-neil", actor_id: "neil.brooks", role: "super_admin", via: "button", correlation_id: "undo-2" };
-    expect(undoTurn(s.db, neil, turn_id)).toEqual({ ok: false, code: "not_allowed", error: "That turn can't be found.", message: "That turn can't be found." });
+    expect(undoTurn(s.db, neil, turn_id)).toEqual({ ok: false, code: "not_allowed", error: "Nothing was done: that turn isn't one of yours, or it no longer exists. Open the conversation again from Your conversations.", message: "Nothing was done: that turn isn't one of yours, or it no longer exists. Open the conversation again from Your conversations." });
     expect(undoTurn(s.db, atButton("viewer"), turn_id)).toMatchObject({ ok: false, code: "not_allowed" });
     expect(undoTurn(s.db, atButton(), "ask.joanna.neal.nope")).toMatchObject({ ok: false, code: "not_allowed" });
     s.db.update(S.ask_turns).set({ status: "running" }).where(eq(S.ask_turns.turn_id, turn_id)).run();
-    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: false, code: "invalid_input", message: "This turn is still running. Stop it first, then undo it." });
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: false, code: "invalid_input", message: "Nothing was undone: this turn is still running. Stop it first, then undo it." });
     expect(s.db.select().from(S.tasks).where(eq(S.tasks.task_id, s.planned.task_id)).get()!.owner_id).toBe("p-neil");
   });
 });

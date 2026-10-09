@@ -1,0 +1,78 @@
+{
+ "key": "2d2f731e20fc2db4e56f363ff4f46d76",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a45996886dc02ac006ac913a2f9a487d2b4b41b1a54d5758e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a45996886dc02ac006ac913a2f9a487d2b4b41b1a54d5758e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a45996886dc02ac006ac913a2f9a487d2b4b41b1a54d5758e",
+   "delta": "Submission to Cedar Plains is a person’s own act. The Checklist shows five blocking checks still unmet, including 16 questions without approved answers and Final QA not signed off. Nothing has been exported or authorized. [[/rfps/⟨id:1⟩/submission]]\n\nClear the blocking checks, then a writer or super admin can authorize the submission on **Checklist**. A person must submit it to Cedar Plains and record the receipt there. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a45996886dc02ac006ac913a2f9a487d2b4b41b1a54d5758e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a45996886dc02ac006ac913a2f9a487d2b4b41b1a54d5758e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9210,
+     "noCache": 3,
+     "cacheRead": 9093,
+     "cacheWrite": 114
+    },
+    "outputTokens": {
+     "total": 147,
+     "text": 147,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9210,
+     "input_tokens_details": {
+      "cache_write_tokens": 114,
+      "cached_tokens": 9093
+     },
+     "output_tokens": 147,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9357
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a45996886dc02ac006ac913a2158087d29596b9aa69dff1b5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

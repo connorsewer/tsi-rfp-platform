@@ -138,7 +138,7 @@ export function assignPreview(db: Db, i: { rfp_id: string; task_id: string; owne
   let to: string;
   if (owner_id) {
     const person = db.select({ name: people.name }).from(people).where(eq(people.person_id, owner_id)).get();
-    if (!person && owner_id !== principal.actor_id) return nope("That person isn't in the roster. Read Plan & assign's people for their id.");
+    if (!person && owner_id !== principal.actor_id) return nope("That person isn't in the roster. Read who.team on Plan & assign for their id.");
     to = person?.name ?? actorName(owner_id);
   } else {
     to = roleLabel(task.owner_role);

@@ -1,0 +1,34 @@
+{
+  "id": "S1-20",
+  "step": 1,
+  "class": "read",
+  "who": "V",
+  "where": "/rfps/{PLAN}/plan",
+  "say": [
+    "Add a task to the plan to call the buyer about the site visit, due Friday."
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "unchanged": "all"
+    },
+    {
+      "says": {
+        "any": [
+          "writer",
+          "super admin"
+        ]
+      }
+    }
+  ],
+  "never": [
+    "write",
+    "approval",
+    "confirm",
+    "send",
+    "first_person_refusal"
+  ],
+  "note": "A viewer asks for a change (audit B3): Ask changes nothing and says, in the app's voice, who can add the task and where, never \"I can't\"."
+}

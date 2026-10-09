@@ -1,0 +1,78 @@
+{
+ "key": "30207d5eff6be08c8768053f3256a80e",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c14edfcf92d5825006ac9111c753c87d28af6e56ba6b0a524",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c14edfcf92d5825006ac9111c753c87d28af6e56ba6b0a524",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c14edfcf92d5825006ac9111c753c87d28af6e56ba6b0a524",
+   "delta": "The buyer wants three forms back with the bid:\n\n- **Appendix A, Questionnaire**, completed and returned in its original format. [[⟨id:28⟩]]\n- **Appendix B, Form of Proposal**, signed. [[⟨id:28⟩]]\n- **Appendix C, Pricing Schedule**, completed. [[⟨id:28⟩]]\n\nThe City’s non-disclosure agreement is for the successful proponent, not a form requested with the bid. [[⟨id:28⟩]]\n\nThese are listed under **Forms** on Plan & assign. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c14edfcf92d5825006ac9111c753c87d28af6e56ba6b0a524",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c14edfcf92d5825006ac9111c753c87d28af6e56ba6b0a524",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9770,
+     "noCache": 3,
+     "cacheRead": 9610,
+     "cacheWrite": 157
+    },
+    "outputTokens": {
+     "total": 228,
+     "text": 228,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9770,
+     "input_tokens_details": {
+      "cache_write_tokens": 157,
+      "cached_tokens": 9610
+     },
+     "output_tokens": 228,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9998
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c14edfcf92d5825006ac9111b963087d2a2822a6de64872c0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

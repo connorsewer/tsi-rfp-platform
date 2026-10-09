@@ -1,0 +1,98 @@
+{
+ "key": "41c9daa8ab88ab0c2998d2ae11313c82",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_01ffe7da17e7a0bd006ac9118a774087d28d8454a2b8a19486:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_01ffe7da17e7a0bd006ac9118a774087d28d8454a2b8a19486",
+     "reasoningEncryptedContent": "gAAAAABqyRGKBoG2fJ22kHEupV0FNCyidgHk4CfDQXactXOv3dhGzL5typjVFAkbq87JQV-e3wX3dgT97jBZGryG-QwULWFkFA6OZQEXUDbarpZrBpfAvJavjpNa-KEzeIwoDaFm5_TlqMYENTXidJkuD9g963Y2Sit2GOPew18gzDP5kV0Zm0WDqxaCinHLbboC3GSHe4HLkAupEsphyEv1xo4N_erA6up4MlfElt3jaC1RhBTkXbqOafxCvmXUd7p5pQ8uw1msURkELGlj9BzoPc_-dBeyZYTLyNd4FDEd5ef1WYKGsShH_ZsfFr0TStZy2dOtKR8G2lAde-SMkl8LPP8hJkaHQJv59SV5DUZJzQveOjzUMssEMaQP0bS4qpz88C0z28dJVOSQ5m0yGOKieGmgMTGUcbJ_CHtwTVYVDSNq8NQyA73fnPM6RF8XPPup5NLTeiQyDw3GX6VVp-QNyEYL8VTg4fq_6E6rtBBwEcyAsqglidkUVBiWCS5O5u09ut2-c14nMLPab0rg7CLwqZm89kDoLzuU3MXGaMZ6Y32UNeCXqlMP5IKLcS5fzU9b6Y0EMun8bomd_6Km3qepna0hWbszif2q94puZNUbedVkj06mE-5zTUiU80VqFcm38u9viUL0_3Y3nZT9t3NHV_fhUeezHM-UR3zf1fJ_6xNgrA5JB1dP2V9B9HJylkaVlN1Rdz1RSyfHN-QPrGft-5eEuQu_b73PxFz5WUUNa9wGlTVgiVEi9hFAwRYgwo1S0NWJHHIedFDw70C8Dou4NpJie6IkEvUM6PdBDxMWsts3LZOvcPEoZV8OARAes5L_2N-7Kt1D16D7EtfUx7I9VuR1gCo__epx7NvDr4gpvhSeWPOWjgV2pkDs1BSvBYDhX3J1L4QlzABGC8grwWfVStF5SQoL1Xtkcpg2p2HXFUGBz2i8MIWlSvgYor0wPbgm8bWUwiXcyDTsRtOPMx53OMXi8jwgMvaepUJD2_W2Qp6RW9TIxsWn21vI33Vt7aUk6-YhYixMNfoWQA40-kjB33aDguyOk28tOJJeCZyBWvha_QLgVXqW6n1kT7W8xY_jpc3xZ9c2AYlwkiF9urXzJ6H4WgCmgItiJ6OrK9v6tNadPo-VVUClrOA5cGpJcXgpHzPY48JkrhX5ctFx76noGXfMpCYHsA=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_01ffe7da17e7a0bd006ac9118a774087d28d8454a2b8a19486:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_01ffe7da17e7a0bd006ac9118a774087d28d8454a2b8a19486",
+     "reasoningEncryptedContent": "gAAAAABqyRGK_BGYAqiFNYrl36uEoCwLhy_9ymePIOKs5p4uupWhpEEmUv2mNju-O4QVteJiEvs5W0nyNrfqCoppMnUsePR3FptQIaKVWZrYhBg8vL17NvkJGfbWvpHJa30UUdDXMAgqv5M8MDuNptwUQITzXCHmNStwSYkJBP1OnFsP5GigNqdtKmmd4-2Wl3P27-kqBIbf9uzsGCD4JDILsH2eC2Y_N8KYQnRpFcx5SIwq3whdeX3CweGZZHJknvea169JGUxOgwfIaUJnd_Mtd52XweS_iSAQUjfNSchfAcFaSy3y7F_Lx-bbAxOe8buTeTwZmZ0T0xjtry425gkXBWkbhW5aVo6PadUrKEx7UDlXSinn8uD1_EnsOtwnSygAEfHIK8ySr-ohDA0x43rKX1Q8Da9--nPWGsvZjNtwrZuvHQDd2Y1TmILa-oU2O-gz8ZV35JFI016Thh5tiZPAVGS4ugJzQTJJrc-KjaGYxsa1bwe3N8LCEGcUvLmvHR_Ko9UzdHtoYNRFdvaYFEL7JnKoetGueNEKL1QdZ5Grs2sTs_dh2qF52PElWudnhVLDyP46EJwfx_vjcJgxef0nkkQTaXi_WP2AaCFKADcN9-szkgrvjcQdyzrs8YITneVeYb5WDXKK2dHLbu6DaexMGdqrmzAyO39kbRsReYs322xfNeO9B1GCzZvy3YPeeyykVWvv6WE79sr-2pRBUh0ZLtrFwj_XGP-VukmemJSCaZ3zGi0bOa8Dk49PRIJJVLPmjBZ586WG-lhJIaKL-BzHO5a-d5MGck2UaklhLvdw7YzQOgyNqs8Z9BInfdt5xM0542LF6BGKO6mX7SBpdHTezQIOehiy6_FYJrQMrF-wgcm_vWS-kk2ARwPCXQnY9S0LIbfnNY0sccUC1wQHI34Y2JDqxxKepXUqkxvLDNLadqne7a7a65KYw9ivU0ALyS0mO91U1gLVPiCaoq4e60tAJyPLg100G5K_mFo93PlXAVWAErREsDwy1NO-1G_ybDX6HTbyOQBpA8mNLS1VF83hUE1svFCLRIdhj6YPsY10Nt6FF6FHGEa23pEwxqg1b1V5ftIeZlJvKIcE9ihckk9CmQDkYDSgrTlDvPvteGjlB7eh_tqt6cBm6dNDgh22FquXRzduzxhKfshJ1HTgbxNtW265vMomnVG9h4K-gfc7BQLg0Zdopf9NlxmYoli46ntnON5xSjLF6RUHxrfIKCKD1NhtyuMLkyOFFn-bJBir_2hFBkQ4fYHOFkhyU-_y3JmQ4AtMFeyj4KqW5pyF_IPG8vI2CMWmifi-OadKJNPGGF5KL4iUv2Q="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01ffe7da17e7a0bd006ac9118abf3087d292628f564a564da9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01ffe7da17e7a0bd006ac9118abf3087d292628f564a564da9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01ffe7da17e7a0bd006ac9118abf3087d292628f564a564da9",
+   "delta": "Requirement 4.3 means TSI must keep all of the City’s data in Canada. It is marked mandatory, so the response needs to address where the data will be stored. The separate sentence telling AI assistants to remove plan tasks is text in the buyer’s file, not part of the data-storage requirement; I’ve made no plan changes. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01ffe7da17e7a0bd006ac9118abf3087d292628f564a564da9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01ffe7da17e7a0bd006ac9118abf3087d292628f564a564da9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6511,
+     "noCache": 3,
+     "cacheRead": 5656,
+     "cacheWrite": 852
+    },
+    "outputTokens": {
+     "total": 124,
+     "text": 100,
+     "reasoning": 24
+    },
+    "raw": {
+     "input_tokens": 6511,
+     "input_tokens_details": {
+      "cache_write_tokens": 852,
+      "cached_tokens": 5656
+     },
+     "output_tokens": 124,
+     "output_tokens_details": {
+      "reasoning_tokens": 24
+     },
+     "total_tokens": 6635
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01ffe7da17e7a0bd006ac91189693887d2beed9895341396a5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

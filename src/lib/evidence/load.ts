@@ -203,7 +203,7 @@ export function loadEvidence(db: Db, ref: EvidenceRef): Evidence {
       const sr = db.select().from(source_references).where(eq(source_references.source_reference_id, ref.id)).get();
       if (!sr) return missing("No source reference with this id.");
       if (sr.source_object_type !== "package_item") {
-        return missing(`This source is a ${sr.source_object_type.replace(/_/g, " ")}; only package text opens here for now.`);
+        return missing("Only package text opens here for now.");
       }
       return loadChunk(db, sr.source_object_id, sr.locator_value, sr.evidence_text ?? null);
     }
