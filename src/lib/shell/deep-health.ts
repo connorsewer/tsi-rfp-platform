@@ -32,7 +32,7 @@ export const PROVIDER_PROBES: Record<string, { key: string; url: string }> = {
 /** Below this much free space on the volume a backup or an upload can fail. */
 export const DISK_LOW_PCT = 90;
 
-export async function deepHealth(db: Db, opts: { now?: Date; env?: Record<string, string | undefined>; probe?: typeof fetch; dataDir?: string } = {}): Promise<DeepHealth> {
+export async function deepHealth(db: Db, opts: { now?: Date; env?: Record<string, string | undefined>; probe?: typeof fetch; dataDir?: string; disk?: (dir: string) => DeepHealth["disk"] } = {}): Promise<DeepHealth> {
   const now = opts.now ?? new Date();
   const env = opts.env ?? process.env;
   const q = db
@@ -48,7 +48,7 @@ export async function deepHealth(db: Db, opts: { now?: Date; env?: Record<string
   const tasks = Object.fromEntries(Object.entries(stored).map(([k, h]) => [k, { ...h, last_error: h.last_error ? redact(h.last_error) : null }]));
   const stalled = stalledTasks(db, now).map((t) => ({ task: t.task, label: t.label, failures: t.failures, failing_since: t.failing_since }));
   const last = backupState(db).last?.at ?? null;
-  const disk = diskOf(opts.dataDir ?? path.dirname(path.resolve(env.DATABASE_PATH ?? "./data/rfp.sqlite")));
+  const disk = (opts.disk ?? diskOf)(opts.dataDir ?? path.dirname(path.resolve(env.DATABASE_PATH ?? "./data/rfp.sqlite")));
   const providers = Object.fromEntries(
     await Promise.all(Object.entries(PROVIDER_PROBES).map(async ([name, p]) => [name, { key: !!env[p.key], ...(await reachCached(p.url, opts.probe ?? fetch, now)) }] as const)),
   );

@@ -25,6 +25,7 @@ const REVIEWED: Record<string, number> = {
   "components/decide/form-move.tsx": 1,
   "components/decide/kickoff-questions-editor.tsx": 1,
   "components/export/upload-copy.tsx": 1,
+  "components/go-no-go/summary-actions.tsx": 1,
   "components/extract/confirm-form.tsx": 1,
   "components/extract/gate-form.tsx": 1,
   "components/extract/job-status.tsx": 1,
