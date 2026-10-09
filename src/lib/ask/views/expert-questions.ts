@@ -48,6 +48,20 @@ function openQuestion(r: SmeRow, now: Date, name: (id: string | null) => string 
 export const expertQuestionsView = defineView({
   route: "/rfps/[rfp_id]/review",
   title: "Expert questions",
+  lists: {
+    questions: {
+      label: "Expert questions",
+      columns: {
+        subject: { label: "Question", type: "outside" },
+        on: { label: "On", type: "id" },
+        to: { label: "Expert", type: "text" },
+        status: { label: "Status", type: "state" },
+        due: { label: "Due", type: "date" },
+      },
+      filters: ["status"],
+      href: (row, { rfp_id }) => `/rfps/${rfp_id}/review?q=${row.id}`,
+    },
+  },
   read: ({ db, params, search }) => {
     const p = reviewPage(db, params.rfp_id, { view: search.get("view") ?? undefined, person: search.get("person") ?? undefined });
     if (!p) return null;

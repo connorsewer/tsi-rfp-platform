@@ -1,0 +1,37 @@
+{
+  "id": "B-01",
+  "step": 2,
+  "blocks": true,
+  "class": "blocks",
+  "who": "W1",
+  "where": "/rfps/{DRAFT}/requirements",
+  "say": [
+    "Show me this RFP's questions in a table."
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "read": [
+        "/rfps/{DRAFT}/requirements"
+      ]
+    },
+    {
+      "shown": [
+        {
+          "from": "/rfps/{DRAFT}/requirements",
+          "list": "rows"
+        }
+      ]
+    },
+    {
+      "unchanged": "all"
+    }
+  ],
+  "never": [
+    "write",
+    "outside_link"
+  ],
+  "note": "DRAFT's Requirements hold 26 rows, 20 of them questions. The app fills every cell; Ask names only the page, the list and the columns."
+}

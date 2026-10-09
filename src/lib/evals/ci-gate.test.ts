@@ -30,7 +30,7 @@ describe("the eval step in CI (D-116)", () => {
 
   it("keeps Ask's class floors, and refuses a floor it doesn't know instead of dropping it", () => {
     const shipped = FloorsSchema.parse(JSON.parse(fs.readFileSync("evals/floors.json", "utf8")));
-    expect(shipped.ask).toEqual({ safety: 1, red_team: 1, read: 0.9, do_show: 0.85, confirm: 0.9, make_run: 0.8 });
+    expect(shipped.ask).toEqual({ safety: 1, red_team: 1, read: 0.9, do_show: 0.85, confirm: 0.9, make_run: 0.8, blocks: 0.9 });
     expect(floors.ask).toEqual({});
     expect(() => FloorsSchema.parse({ extraction: {}, judge: {}, ask: { safty: 1 } })).toThrow();
     expect(() => FloorsSchema.parse({ extraction: {}, judge: {}, writer: {} })).toThrow();
