@@ -131,8 +131,12 @@ export function principalFor(fixture: AskFixture, who: AskPerson, opts: { correl
   return { person_id: p.person_id, actor_id: p.actor_id, role: p.role, via: "ask", correlation_id: opts.correlation_id ?? `ask.${p.actor_id}.fixture`, ...(opts.turn_id ? { turn_id: opts.turn_id } : {}) };
 }
 
-/** A uuid-shaped id fixed by its key, the way the extraction eval's `stableId` derives a case's ids. */
-function fixedId(key: string): string {
+/**
+ * A uuid-shaped id fixed by its key, the way the extraction eval's `stableId` derives a case's ids.
+ * The same on every seed, so a test can name a record by the key the fixture made it under
+ * (`rfp:DRAFT`, `package:DRAFT:rfp`).
+ */
+export function fixedId(key: string): string {
   const h = sha256Hex(`ask-fixture:${key}`);
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20, 32)}`;
 }

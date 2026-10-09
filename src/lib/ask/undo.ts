@@ -205,6 +205,37 @@ export function undoViews(db: Db, principal: Pick<Principal, "actor_id">, turn_i
   return Object.fromEntries(views);
 }
 
+/**
+ * What a failed turn left behind, for the sentence under it (WO-ask step 2, S2d): `nothing` when it
+ * wrote no event and made no card or proposal; `undo` when Undo this turn can still take something
+ * back; `cards` when all it left is cards still waiting, so nothing of it has run (an act with no
+ * reverse, or any act in a marked conversation under `ASK_ACTS_MARKED=cards`); `stays` otherwise.
+ */
+export type FailedWrote = "nothing" | "undo" | "cards" | "stays";
+
+export function failedWrote(db: Db, principal: Pick<Principal, "actor_id">, turn_ids: readonly string[]): Record<string, FailedWrote> {
+  if (!turn_ids.length) return {};
+  const wrote = new Set(
+    db
+      .select({ turn: turnIdOf })
+      .from(workflow_events)
+      .where(inArray(turnIdOf, [...turn_ids]))
+      .all()
+      .map((r) => String(r.turn)),
+  );
+  const made = db.select().from(proposed_changes).where(inArray(proposed_changes.batch_id, [...turn_ids])).all();
+  const undo = undoViews(db, principal, turn_ids);
+  return Object.fromEntries(
+    turn_ids.map((turn): [string, FailedWrote] => {
+      const mine = made.filter((p) => p.batch_id === turn);
+      if (!wrote.has(turn) && !mine.length) return [turn, "nothing"];
+      if ((undo[turn]?.open ?? 0) > 0) return [turn, "undo"];
+      if (!wrote.has(turn) && mine.every((p) => p.action !== null && p.decision === "pending")) return [turn, "cards"];
+      return [turn, "stays"];
+    }),
+  );
+}
+
 /** The note a proposal Undo withdrew keeps, so the turn reads as undone. */
 const WITHDRAWN = "Withdrawn when its turn was undone.";
 /** Why nothing on a closed RFP comes back. */

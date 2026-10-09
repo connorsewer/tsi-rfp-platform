@@ -7,7 +7,7 @@ import { definitions } from "@/lib/actions/registry";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import type { Db } from "@/lib/domain/db";
 import { askActsOn, markedActsOnCards } from "./flag";
-import { isMarked } from "./store";
+import { isMarked, keepOutcome } from "./store";
 import { outside, sourcesIn, type Outside } from "./untrusted";
 import type { TurnMemo } from "./view";
 
@@ -135,7 +135,10 @@ export function toolsFor(ctx: ActContext): ToolSet {
       execute: async (input, { toolCallId }) => {
         ctx.memo.clear();
         try {
-          return await act(ctx, def, way, input, `${ctx.turn_id}:${toolCallId}`);
+          const output = await act(ctx, def, way, input, `${ctx.turn_id}:${toolCallId}`);
+          // Kept as returned, so a Retry after this step is lost puts the call back rather than running it again (S2d).
+          keepOutcome(ctx.db, ctx.principal, { turn_id: ctx.turn_id, toolCallId, tool: def.name, input, output });
+          return output;
         } finally {
           ctx.memo.clear();
         }

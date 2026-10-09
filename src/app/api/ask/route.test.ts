@@ -28,6 +28,7 @@ vi.mock("@/lib/ai-gateway/providers", async () => {
 
 import { getDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
+import { POST as RETRY } from "./retry/route";
 import { DELETE, GET, POST } from "./route";
 
 const usage = { inputTokens: { total: 10, noCache: 10, cacheRead: 0, cacheWrite: 0 }, outputTokens: { total: 5, text: 5, reasoning: 0 } };
@@ -188,5 +189,39 @@ describe("/api/ask", () => {
   it("stops only the person's own turn", async () => {
     const res = await DELETE(new NextRequest(`${url}?turn=ask.someone.else.123`, { method: "DELETE" }));
     expect(await res.json()).toEqual({ ok: true, stopped: false });
+  });
+
+  // WO-ask step 2 (S2d): Retry resumes the failed turn itself, by its id and nothing else.
+  it("retries a failed turn of the person's own as the same turn, and says what it left behind", async () => {
+    const retry = (body: unknown, type = "application/json") => RETRY(new NextRequest(`${url}/retry`, { method: "POST", headers: { "content-type": type }, body: JSON.stringify(body) }));
+    script.push(() => {
+      throw new Error("The provider went away.");
+    });
+    const first = await post({ message: "What's due?", context: { path: "/today" } });
+    await first.text();
+    const turn_id = first.headers.get("x-ask-turn")!;
+    const read = async () => (await (await GET(new NextRequest(`${url}?turn=${encodeURIComponent(turn_id)}`))).json()).turn;
+    expect(await read()).toMatchObject({ turn_id, status: "failed", retries: 0, wrote: "nothing" });
+
+    expect((await retry({ turn_id }, "text/plain")).status).toBe(415);
+    expect(await (await retry({ turn_id, context: { path: "/somewhere-else" } })).json()).toEqual({ ok: false, code: "invalid_input", error: "Name the turn to try again, and nothing else.", message: "Name the turn to try again, and nothing else." });
+    expect((await retry({ turn_id: "ask.someone.else.123" })).status).toBe(404);
+
+    script.push(say("Nothing is due today."));
+    const again = await retry({ turn_id });
+    expect(again.status).toBe(200);
+    expect(again.headers.get("x-ask-turn")).toBe(turn_id);
+    expect(again.headers.get("x-ask-conversation")).toBe(first.headers.get("x-ask-conversation"));
+    expect(await again.text()).toContain('"delta":"Nothing is due today."');
+    const done = await read();
+    expect(done).toMatchObject({ turn_id, status: "done", retries: 1 });
+    expect(done.wrote).toBeUndefined();
+    expect(done.parts.map((p: { part: { text?: string } }) => p.part.text).filter(Boolean)).toEqual(["What's due?", "Nothing is due today."]);
+
+    const twice = await retry({ turn_id });
+    expect(twice.status).toBe(400);
+    expect(await twice.json()).toMatchObject({ ok: false, message: "Only a turn that failed can be tried again." });
+    vi.stubEnv("ASK", "");
+    expect((await retry({ turn_id })).status).toBe(404);
   });
 });

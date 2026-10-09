@@ -1500,6 +1500,8 @@ export const ask_turns = sqliteTable(
     context: json<Record<string, unknown>>().notNull().default({}),
     steps: integer().notNull().default(0),
     replaces_turn_id: text(),
+    /** How many times its maker pressed Retry on it after it failed (WO-ask step 2, S2d): it resumes, at most three times. */
+    retries: integer().notNull().default(0),
     /** The sentence shown with a turn that didn't end done ("Interrupted by an update"). */
     note: text(),
     started_at: now().notNull(),

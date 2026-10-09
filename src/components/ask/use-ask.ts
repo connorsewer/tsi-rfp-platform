@@ -7,7 +7,7 @@ import { METER_PART, type Meter } from "@/lib/ask/meter";
 import type { Source } from "@/lib/ask/sources";
 import type { MySpend } from "@/lib/ask/spend";
 import type { TurnContext } from "@/lib/ask/turn";
-import type { Kept, TurnUndo } from "@/lib/ask/undo";
+import type { FailedWrote, Kept, TurnUndo } from "@/lib/ask/undo";
 import type { ChangeRow } from "@/lib/export/changes-view";
 import type { TouchedFact } from "@/lib/facts/fact-home";
 import type { TouchedEntry } from "@/lib/library/change-home";
@@ -35,6 +35,10 @@ export interface ShownTurn {
   finished_at: string | null;
   spent_usd: number;
   replaces_turn_id: string | null;
+  /** Times Retry resumed it after it failed (S2d). */
+  retries: number;
+  /** What a failed turn left behind, so the sentence under it says what is true (S2d). */
+  wrote: FailedWrote | null;
   question: string;
   context: TurnContext | null;
   /** Ask's parts, step by step. */
@@ -59,6 +63,8 @@ interface SavedTurn {
   started_at: string;
   finished_at: string | null;
   replaces_turn_id: string | null;
+  retries?: number;
+  wrote?: FailedWrote;
   spent_usd: number;
   parts: Array<{ role: "user" | "assistant"; part: Part }>;
 }
@@ -117,6 +123,8 @@ function shown(t: SavedTurn): ShownTurn {
     finished_at: t.finished_at,
     spent_usd: t.spent_usd,
     replaces_turn_id: t.replaces_turn_id,
+    retries: t.retries ?? 0,
+    wrote: t.wrote ?? null,
     question: text && "text" in text ? text.text : "",
     context: context?.data ?? null,
     parts: t.parts.filter((p) => p.role === "assistant").map((p) => p.part),
@@ -310,6 +318,35 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
     void load(id);
   }, [id, load]);
 
+  /**
+   * Reads a turn's stream into the panel: its parts after `before` (what a resumed turn already
+   * showed) and its meter, once a frame; finished turns keep their objects, so they don't render
+   * again. Then the conversation is read back as saved.
+   */
+  const follow = useCallback(
+    async (body: ReadableStream<Uint8Array>, turn_id: string, before: Part[], conversation_id: string | null): Promise<Sent> => {
+      const live = perFrame<{ parts?: Part[]; meter?: Meter }>((patch) =>
+        setSnap((s) => ({
+          ...s,
+          pause_usd: patch.meter?.pause_usd ?? s.pause_usd,
+          turns: s.turns.map((t) => (t.turn_id === turn_id ? { ...t, ...(patch.parts && { parts: [...before, ...patch.parts] }), ...(patch.meter && { spent_usd: patch.meter.spent_usd }) } : t)),
+        })),
+      );
+      let dropped = false;
+      try {
+        for await (const message of readUIMessageStream({ stream: chunks(body, (meter) => live.push({ meter })) })) live.push({ parts: message.parts });
+      } catch {
+        dropped = true;
+      }
+      live.flush();
+      streaming.current = null;
+      setSnap((s) => ({ ...s, link: dropped ? "reconnecting" : "idle" }));
+      const status = await load(conversation_id);
+      return { ok: true, status: dropped ? "running" : (status ?? "running") };
+    },
+    [load],
+  );
+
   const send = useCallback(
     async (message: string, context: TurnContext, replaces_turn_id?: string | null): Promise<Sent> => {
       const conversation_id = id && id !== "new" ? id : undefined;
@@ -321,6 +358,8 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
         finished_at: null,
         spent_usd: 0,
         replaces_turn_id: replaces_turn_id ?? null,
+        retries: 0,
+        wrote: null,
         question: message,
         context,
         parts: [],
@@ -356,28 +395,32 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
         idRef.current = named;
         onNamed(named);
       }
-
-      // The streaming turn's parts and its meter, applied once a frame; finished turns keep their objects, so they don't render again.
-      const live = perFrame<{ parts?: Part[]; meter?: Meter }>((patch) =>
-        setSnap((s) => ({
-          ...s,
-          pause_usd: patch.meter?.pause_usd ?? s.pause_usd,
-          turns: s.turns.map((t) => (t.turn_id === turn_id ? { ...t, ...(patch.parts && { parts: patch.parts }), ...(patch.meter && { spent_usd: patch.meter.spent_usd }) } : t)),
-        })),
-      );
-      let dropped = false;
-      try {
-        for await (const message of readUIMessageStream({ stream: chunks(res.body, (meter) => live.push({ meter })) })) live.push({ parts: message.parts });
-      } catch {
-        dropped = true;
-      }
-      live.flush();
-      streaming.current = null;
-      setSnap((s) => ({ ...s, link: dropped ? "reconnecting" : "idle" }));
-      const status = await load(named ?? conversation_id ?? null);
-      return { ok: true, status: dropped ? "running" : (status ?? "running") };
+      return follow(res.body, turn_id, [], named ?? conversation_id ?? null);
     },
-    [id, load, onNamed],
+    [id, onNamed, follow],
+  );
+
+  /**
+   * Retry on a failed turn (S2d): the same turn resumes from the last step it saved, through its own
+   * endpoint, which takes the turn's id and nothing else. What it streams follows what the turn
+   * already shows. A Retry that can't start leaves the turn as it was and says why.
+   */
+  const retry = useCallback(
+    async (turn: ShownTurn): Promise<Sent> => {
+      const turn_id = turn.turn_id;
+      streaming.current = turn_id;
+      setSnap((s) => ({ ...s, turns: s.turns.map((t) => (t.turn_id === turn_id ? { ...t, status: "running", note: null, wrote: null, live: true } : t)), link: "streaming" }));
+      const res = await fetch(`${ENDPOINT}/retry`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ turn_id }) }).catch(() => null);
+      if (!res?.ok || !res.body) {
+        streaming.current = null;
+        setSnap((s) => ({ ...s, link: "idle" }));
+        void load(idRef.current);
+        const body = res ? await readJson<{ message?: string }>(res) : null;
+        return { ok: false, message: body?.message ?? (res ? "Ask couldn't try that again. Press Retry again." : "Ask couldn't be reached. Check your connection and press Retry again.") };
+      }
+      return follow(res.body, turn_id, turn.parts, idRef.current);
+    },
+    [load, follow],
   );
 
   const stop = useCallback(async () => {
@@ -452,5 +495,5 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
     [load],
   );
 
-  return { ...snap, send, stop, loadEarlier, press, decideChange, undoTurn, reload: () => load(idRef.current) };
+  return { ...snap, send, retry, stop, loadEarlier, press, decideChange, undoTurn, reload: () => load(idRef.current) };
 }

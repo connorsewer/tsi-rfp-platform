@@ -12,7 +12,7 @@ import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { recording, replayModel } from "./eval/replay";
 import { openConversation, startTurn, type Part } from "./store";
-import { MAX_STEPS, plain, startAskTurn, stopTurn, type Outcome, type Started } from "./turn";
+import { MAX_STEPS, plain, resumeAskTurn, startAskTurn, stopTurn, type Outcome, type Started } from "./turn";
 
 // WO-ask step 1 items 1, 2 and 5: one turn, saved step by step, metered and charged to the person.
 
@@ -187,6 +187,38 @@ describe("a turn", () => {
     expect(out).toMatchObject({ status: "paused", note: "Paused at $0.50. Continue?", steps: 2 });
     expect(script).toHaveLength(1);
     expect(db.select().from(S.ask_turns).get()).toMatchObject({ status: "paused", steps: 2 });
+  });
+
+  // WO-ask step 2 (S2d): Retry resumes the same turn from its last saved step.
+  it("resumes after a failed step as the same turn, its meter and steps carried on", async () => {
+    const big = usage(100_000, 10_000);
+    script.push(
+      () => call("page_read", { path: `/rfps/${rfp_id}` }, "a", big),
+      () => {
+        throw new Error("The provider went away.");
+      },
+    );
+    const failed = await ask("Revise everything");
+    expect(failed).toMatchObject({ status: "failed", steps: 1 });
+
+    script.push(() => call("page_read", { path: `/rfps/${rfp_id}` }, "b", big), () => say("never reached"));
+    const started = await resumeAskTurn(db, W1, failed.turn_id);
+    if (!started.ok) throw new Error(started.message);
+    expect(started).toMatchObject({ turn_id: failed.turn_id, conversation_id });
+    await started.stream.pipeTo(new WritableStream());
+    // $0.30 before it failed and $0.30 since: the meter pauses it where it would have without the failure.
+    expect(await started.done).toMatchObject({ status: "paused", note: "Paused at $0.50. Continue?", steps: 2 });
+    expect(script).toHaveLength(1);
+    // The resumed step was sent what the saved one did, its call and its result.
+    expect(JSON.stringify(sent.at(-1)!.prompt)).toContain('"toolCallId":"a"');
+    expect(parts(failed.turn_id).filter((p) => p.role === "assistant").map((p) => [p.step, p.part.type])).toEqual([
+      [1, "step-start"],
+      [1, "tool-page_read"],
+      [2, "step-start"],
+      [2, "tool-page_read"],
+    ]);
+    expect(runs(failed.turn_id).map((r) => (r.output as { step: number }).step)).toEqual([1, 2]);
+    expect(db.select().from(S.ask_turns).get()).toMatchObject({ status: "paused", steps: 2, retries: 1 });
   });
 
   it("pauses at the step limit", async () => {
