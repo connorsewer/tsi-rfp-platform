@@ -393,10 +393,14 @@ export function ActionBar(props: ActionBarProps) {
   }, [canRestore, act, props.restore, responseItemId]);
 
   const discard = useDiscardConfirm();
+  // Design audit B10: leaving the editor puts focus back on Edit answer, not on the page's top.
+  const editRef = useRef<HTMLButtonElement>(null);
   const leave = useCallback(async () => {
     if (mode === "edit" && dirty && !(await discard.ask("Discard your changes to this answer?"))) return;
     act.setError(null);
+    const wasEditing = mode === "edit";
     idle();
+    if (wasEditing) requestAnimationFrame(() => editRef.current?.focus());
   }, [mode, dirty, act, idle, discard]);
 
   const barRef = useRef<HTMLDivElement>(null);
@@ -534,6 +538,7 @@ export function ActionBar(props: ActionBarProps) {
             )}
             {isLatest && (
               <Button
+                ref={editRef}
                 variant={canApprove && !mustEdit ? "outline" : "default"}
                 onClick={() => setMode("edit")}
                 aria-describedby={mustEdit ? "blocked-line" : undefined}

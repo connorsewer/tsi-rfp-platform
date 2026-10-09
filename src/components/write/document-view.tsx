@@ -314,7 +314,7 @@ function Answer({
           (start ?? <p className={cn("text-table italic", print ? "text-[color:var(--paper-ink)] opacity-50" : "text-tertiary")}>Not drafted yet</p>)
         ))}
       </div>
-      {showMargin && <Margin notes={notes} about={a.about} />}
+      {showMargin && <Margin label={a.label} notes={notes} about={a.about} />}
     </div>
   );
 }
@@ -322,9 +322,10 @@ function Answer({
 const capital = (s: string) => `${s.charAt(0).toUpperCase()}${s.slice(1)}`;
 
 /** The words' notes first (they are marked in the text), then what to know about the question: the same notes Answers shows. */
-function Margin({ notes, about }: { notes: DocumentNote[]; about: AboutNote[] }) {
+function Margin({ label, notes, about }: { label: string; notes: DocumentNote[]; about: AboutNote[] }) {
   return (
-    <aside aria-label="Notes" className="flex max-w-[68ch] flex-col gap-2 border-l border-border pl-3 text-meta @5xl:mt-6">
+    // Design audit B10: a group inside the question, not a page landmark repeated once per question.
+    <div role="group" aria-label={`Notes on ${label}`} className="flex max-w-[68ch] flex-col gap-2 border-l border-border pl-3 text-meta @5xl:mt-6">
       {notes.map((n, i) => (
         <div key={i} className="flex flex-col gap-0.5">
           <span className="flex items-center gap-1.5 text-secondary-text">
@@ -345,7 +346,7 @@ function Margin({ notes, about }: { notes: DocumentNote[]; about: AboutNote[] })
           <span className="line-clamp-4 text-pretty text-tertiary">{n.text}</span>
         </div>
       ))}
-    </aside>
+    </div>
   );
 }
 

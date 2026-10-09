@@ -1,7 +1,7 @@
-# Checks WCAG contrast and sRGB gamut for the token pairs in docs/ui/prototypes/tokens.css.
-# Usage: python3 docs/ui/check-contrast.py docs/ui/prototypes/tokens.css   (any LOW line is a failure)
+# Checks WCAG contrast and sRGB gamut for the app's token pairs.
+# Usage: python3 docs/ui/check-contrast.py [src/app/globals.css]   (any LOW line is a failure; exits 1 then)
 import re,math,sys
-css=open(sys.argv[1]).read()
+css=open(sys.argv[1] if len(sys.argv)>1 else 'src/app/globals.css').read()
 def block(sel):
     m=re.search(re.escape(sel)+r'\s*\{(.*?)\n\}',css,re.S); return m.group(1)
 def parse(b):
@@ -23,11 +23,16 @@ def cr(f,b,t):
     F,okf=oklch2srgb(res(f,t)); B,okb=oklch2srgb(res(b,t)); a,c=lum(F)+.05,lum(B)+.05
     return max(a,c)/min(a,c), okf and okb
 pairs=[('text','surface',4.5),('text-secondary','surface',4.5),('text-tertiary','surface',4.5),('text-tertiary','surface-subtle',4.5),('text-secondary','bg',4.5),('link','surface',4.5),
- ('primary-text','primary',4.5),('gov-supports','gov-supports-bg',4.5),('gov-unverified','gov-unverified-bg',4.5),('gov-contradicts','gov-contradicts-bg',4.5),('gov-blocked-text','gov-blocked',4.5),('gov-neutral','gov-neutral-bg',4.5),
- ('gov-supports','surface',4.5),('gov-unverified','surface',4.5),('gov-contradicts','surface',4.5),('focus','surface',3),('gov-supports-border','surface',1.5),('border','surface',1.1),('border-strong','surface',1.3),('gray-700','gray-100',4.5),('blue-700','blue-50',4.5),('activity','surface',4.5)]
+ ('primary-foreground','primary',4.5),('gov-supports','gov-supports-bg',4.5),('gov-unverified','gov-unverified-bg',4.5),('gov-contradicts','gov-contradicts-bg',4.5),('on-gov-blocked','gov-blocked',4.5),('gov-neutral','gov-neutral-bg',4.5),
+ ('gov-supports','surface',4.5),('gov-unverified','surface',4.5),('gov-contradicts','surface',4.5),('focus','surface',3),('focus','bg',3),('focus','surface-subtle',3),('focus','track',3),('focus','surface-selected',3),
+ ('text-tertiary','gov-supports-bg',4.5),('text-tertiary','gov-unverified-bg',4.5),('text-tertiary','gov-contradicts-bg',4.5),('gov-supports-border','surface',1.5),('border','surface',1.1),('border-strong','surface',1.3),('gray-700','gray-100',4.5),('blue-700','blue-50',4.5),('activity','surface',4.5)]
+low=0
 for name,t in (('light',light),('dark',dark)):
     print('==',name)
     for f,b,need in pairs:
-        if f not in t or b not in t: continue
+        if f not in t or b not in t:
+            print(f"MISSING {f} on {b}"); low+=1; continue
         r,ok=cr('var(--%s)'%f,'var(--%s)'%b,t)
+        low+=r<need
         print(f"{'OK ' if r>=need else 'LOW'} {r:5.2f} (need {need}) {f} on {b}{'' if ok else '  [out of sRGB gamut, clipped]'}")
+sys.exit(1 if low else 0)

@@ -78,8 +78,9 @@ export function QuarterChart({ quarters }: { quarters: QuarterResult[] }) {
   const max = Math.max(1, ...data.map((d) => d.won + d.lost));
   return (
     <div role="img" aria-label={`Won and lost by quarter: ${data.map((d) => `${d.label} ${d.won} won, ${d.lost} lost`).join("; ")}`}>
+      {/* Design audit B10: the wrapper is the chart's one named image; Recharts' keyboard layer would be a second, unnamed stop. */}
       <ResponsiveContainer width="100%" height={228}>
-        <BarChart data={data} margin={{ top: 8, right: 4, bottom: 0, left: 4 }} barCategoryGap="28%">
+        <BarChart accessibilityLayer={false} data={data} margin={{ top: 8, right: 4, bottom: 0, left: 4 }} barCategoryGap="28%">
           <CartesianGrid vertical={false} stroke="var(--data-grid)" />
           <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: "var(--border-strong)" }} height={62} tick={<QuarterTick data={data} />} interval={0} />
           <YAxis hide allowDecimals={false} domain={[0, max]} />

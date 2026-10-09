@@ -163,6 +163,9 @@
   --container-wide: 64rem;
   --animate-land: tsi-land var(--dur-2) var(--ease-out-ui);
   --animate-morph: tsi-morph var(--dur-2) var(--ease-out-ui);
+  /* A word of Ask's newest sentence: held clear until its turn in the cascade, then faded in. */
+  --animate-word: tsi-word var(--dur-2) var(--ease-out-ui) backwards;
+  --animate-fade: tsi-word var(--dur-2) var(--ease-out-ui);
 }
 
 :root {
@@ -199,7 +202,8 @@
   --primary-hover: oklch(0.3 0.08 257);
   --on-primary: var(--gray-0);
   --link: var(--blue-600);
-  --focus: var(--blue-500);
+  /* Design audit B10: 3:1 on every surface a ring sits on (check-contrast.py: surface, bg, subtle, track, selected). */
+  --focus: oklch(0.6 0.18 257);
   --selection: var(--blue-100);
   --activity: var(--blue-600);
 
@@ -315,7 +319,7 @@
   --gray-200: oklch(0.3 0.016 257);
   --gray-300: oklch(0.37 0.018 257);
   --gray-400: oklch(0.5 0.016 257);
-  --gray-500: oklch(0.64 0.014 257);
+  --gray-500: oklch(0.66 0.014 257);
   --gray-600: oklch(0.75 0.012 257);
   --gray-700: oklch(0.8 0.012 257);
   --gray-800: oklch(0.88 0.008 257);
@@ -491,9 +495,29 @@
     filter: blur(3px);
   }
 }
+/* Opacity only, on text already laid out: a word or sentence fades in where it sits, nothing reflows. */
+@keyframes tsi-word {
+  from {
+    opacity: 0;
+  }
+}
 @keyframes tsi-land {
   from {
     background-color: var(--surface-selected);
+  }
+}
+
+/* DESIGN.md Color: a link inside running text is underlined at rest, since against secondary text the
+   hue alone is under 1.5:1 (design audit B10). Pair it with focus-visible:focus-ring. */
+@utility prose-link {
+  border-radius: var(--radius-xs);
+  color: var(--link);
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in oklch, var(--link) 40%, transparent);
+  text-underline-offset: 2px;
+  outline: none;
+  &:hover {
+    text-decoration-color: var(--link);
   }
 }
 

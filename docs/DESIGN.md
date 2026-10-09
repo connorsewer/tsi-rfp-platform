@@ -35,7 +35,7 @@ colors:
   primary-hover: oklch(0.3 0.08 257)
   on-primary: "{colors.gray-0}"
   link: "{colors.blue-600}"
-  focus: "{colors.blue-500}"
+  focus: oklch(0.6 0.18 257)
   selection: "{colors.blue-100}"
   activity: "{colors.blue-600}"
   gov-supports: oklch(0.5 0.13 150)
@@ -251,11 +251,11 @@ Light is the default. Dark is built under `:root[data-theme="dark"]` in `src/app
 | border-strong | oklch(0.87 0.008 257) | oklch(0.37 0.018 257) |
 | text | oklch(0.21 0.04 257) | oklch(0.95 0.005 257) |
 | text-secondary | oklch(0.47 0.018 257) | oklch(0.75 0.012 257) |
-| text-tertiary | oklch(0.54 0.015 257) | oklch(0.64 0.014 257) |
+| text-tertiary | oklch(0.54 0.015 257) | oklch(0.66 0.014 257) |
 | primary | oklch(0.235 0.075 257) | oklch(0.93 0.01 257) |
 | on-primary | oklch(1 0 0) | oklch(0.2 0.03 257) |
 | link, activity | oklch(0.55 0.19 258) | oklch(0.74 0.13 255) |
-| focus | oklch(0.66 0.165 256) | oklch(0.7 0.15 256) |
+| focus | oklch(0.6 0.18 257) | oklch(0.7 0.15 256) |
 | gov-supports / bg | oklch(0.5 0.13 150) / oklch(0.965 0.035 150) | oklch(0.78 0.14 150) / oklch(0.27 0.05 150) |
 | gov-unverified / bg | oklch(0.53 0.12 65) / oklch(0.97 0.03 85) | oklch(0.82 0.13 80) / oklch(0.28 0.05 75) |
 | gov-contradicts / bg | oklch(0.52 0.19 27) / oklch(0.965 0.013 20) | oklch(0.74 0.15 27) / oklch(0.27 0.06 27) |

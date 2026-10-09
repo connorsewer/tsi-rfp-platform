@@ -59,6 +59,7 @@ The spend ceiling works the same as on the laptop: the gateway refuses OpenAI ca
    | `EMAIL` | `off` stops every email whatever Settings › System › Email says |
    | `SAM_API_KEY` | the portal watch's SAM.gov reads (D-143): a free public API key from a SAM.gov account (Account Details › Public API Key). A key from an account with a role in TSI's entity registration gets 1,000 calls a day; the watch uses a few. Without it the watch reads CanadaBuys and the NYC City Record only |
    | `PORTAL_WATCH` | `off` stops the morning portal watch; Read the portals now still works |
+   | `RETENTION` | `off` stops the nightly purge of old records (G-11a, D-185), which runs after 4 a.m. Central and removes a category only once its value is approved on /policy |
    | `ERROR_TRACKER_DSN` | optional (G-14b): a Sentry or GlitchTip project's DSN. Each logged error, from the server or a signed-in page, goes there as well as to the log, at most 30 a minute (10 of them from pages). Use an `https://` DSN. Only the server reads it; it never reaches a browser. Without it errors are in the log only |
    | `LOG_FORMAT` | `text` for readable log lines instead of one JSON object each; leave unset on the live site so Railway's log search can filter on fields |
 
@@ -110,6 +111,15 @@ railway redeploy
 `restore` only downloads the backup to `data/hosted-data.tar.gz` and checks it reads whole; the site keeps its data until the restart. On boot `start-hosted.sh` sets the current database aside in `data/backups` (never deleted) and unpacks the backup, as for a laptop snapshot above. Files added since the backup stay on the volume. The volume needs room for the download: check the backup's size in `list` against the space left.
 
 If the volume itself is gone, attach a new one at `/app/data`, then run the same steps.
+
+## Secrets stored in the app (G-32c)
+
+A wake address on Settings › Agents keeps a signing secret, and a Claude routine's token, in the database. With `SECRETS_KEY` set on the service they are stored encrypted (AES-256-GCM); without it they are stored as they are, and Settings › Agents says so. To turn it on:
+
+1. Make a value: `openssl rand -base64 32`. It must be 32 characters or more: a shorter value stops the server starting (the running deploy stays up and the log says why).
+2. Railway › tsi-rfp-platform › Variables › `SECRETS_KEY` = that value, and deploy.
+
+Secrets saved before then are encrypted the first time they are used. Keep the value somewhere safe beside the other service variables: if it is lost or changed, the app can't read what it encrypted, turns those wake addresses off, and says so; saving each address again (and pasting a routine's token again) makes new ones. A backup carries the encrypted values, not the key.
 
 ## Scripts on the live copy run as node
 

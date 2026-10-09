@@ -23,6 +23,8 @@ import { Composer, type Attached } from "./composer";
 import { MessageScroller, MessageScrollerButton, MessageScrollerContent, MessageScrollerItem, MessageScrollerProvider, MessageScrollerViewport } from "./message-scroller";
 import { escapeDoes } from "./escape";
 import { useGhost } from "./ghost";
+import { Marker, MarkerContent } from "./marker";
+import { markersBefore } from "./markers";
 import { askedBefore } from "./recall";
 import { Suggestion, Suggestions } from "./suggestion";
 import { useAsk, type ShownTurn } from "./use-ask";
@@ -394,15 +396,19 @@ export function AskPanel({
                   }}
                 />
               ) : (
-                ask.turns.map((t) =>
+                ask.turns.map((t, i) =>
                   replaced.has(t.turn_id) ? (
                     // An edited question's turn keeps what it changed until it is undone (WO-ask: editing never reverses a write).
                     <MessageScrollerItem key={t.key ?? t.turn_id} messageId={t.key ?? t.turn_id} className="flex flex-col gap-1">
-                      <p className="truncate text-meta text-tertiary">Edited: {t.question}</p>
+                      <Markers before={ask.turns[i - 1] ?? null} turn={t} zone={zone} />
+                      <Marker>
+                        <MarkerContent>Edited: {t.question}</MarkerContent>
+                      </Marker>
                       <UndoTurn state={ask.undo[t.turn_id]} idle={!running} undo={() => actions.undo(t.turn_id)} />
                     </MessageScrollerItem>
                   ) : (
                     <Lands key={t.key ?? t.turn_id} turn={t}>
+                      <Markers before={ask.turns[i - 1] ?? null} turn={t} zone={zone} />
                       <TurnView
                         turn={t}
                         latest={t === last}
@@ -477,6 +483,21 @@ function Lands({ turn, children }: { turn: ShownTurn; children: React.ReactNode 
     <MessageScrollerItem messageId={turn.key ?? turn.turn_id} scrollAnchor className={cn(lands && "animate-in fade-in-0 slide-in-from-bottom-1 duration-(--dur-2) ease-out-ui")}>
       {children}
     </MessageScrollerItem>
+  );
+}
+
+/** R6, DESIGN.md Ask "Markers": thin centred rules above a turn for a new day and a page the person moved to. */
+function Markers({ before, turn, zone }: { before: ShownTurn | null; turn: ShownTurn; zone: string }) {
+  const says = markersBefore(before, turn, zone, new Date());
+  if (!says.length) return null;
+  return (
+    <div className="mb-6 flex flex-col gap-2">
+      {says.map((words) => (
+        <Marker key={words}>
+          <MarkerContent>{words}</MarkerContent>
+        </Marker>
+      ))}
+    </div>
   );
 }
 

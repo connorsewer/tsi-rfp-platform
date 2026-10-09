@@ -44,71 +44,74 @@ export function Rail({ counts, actorName, account, collapsed, density, onToggleC
 
   return (
     <div className={cn("flex h-full flex-col gap-0.5 bg-surface-subtle px-2 py-3", !inSheet && "border-r border-border", narrow ? "w-[52px]" : "w-[224px]")}>
-      <Link
-        href="/today"
-        onClick={onNavigate}
-        className={cn("mb-2 flex h-7 items-center gap-2 rounded-sm px-2 focus-visible:focus-ring", narrow && "justify-center px-0")}
-      >
-        {narrow ? (
-          <Image src="/brand/tsi-symbol.png" alt="TSI RFX, Today" width={18} height={18} className="size-[18px] object-contain" />
-        ) : (
-          <>
-            <Image src="/brand/tsi-primary-black.png" alt="TSI" width={44} height={18} priority className="h-[18px] w-11 object-contain dark:hidden" />
-            <Image src="/brand/TSI_Primary_White.png" alt="TSI" width={44} height={18} priority className="hidden h-[18px] w-11 object-contain dark:block" />
-            <span className="border-l border-border-strong pl-2 text-meta text-muted-foreground">RFX</span>
-          </>
-        )}
-      </Link>
-
+      {/* Design audit B10: the logo is the first link of the Main landmark, not loose content above it. */}
       <nav aria-label="Main" className="flex flex-col gap-0.5">
-        {NAV_GROUPS.map((group, gi) => (
-          <div key={group.label ?? gi} className="flex flex-col gap-0.5">
-            {group.label && !narrow && <p className="px-2 pt-3 pb-1 text-label-xs font-medium text-tertiary">{group.label}</p>}
-            {group.label && narrow && <div aria-hidden className="mx-2 my-2 h-px bg-border" />}
-            <ul aria-label={group.label ?? "Work"} className="flex flex-col gap-0.5">
-              {group.items.map((item) => {
-                const active = isActive(item, pathname, search);
-                const count = item.count ? counts[item.count] : undefined;
-                const showCount = count !== undefined && (count > 0 || item.count === "review");
-                const Icon = item.icon;
-                const link = (
-                  <Link
-                    href={item.href}
-                    onClick={onNavigate}
-                    aria-current={active ? "page" : undefined}
-                    aria-label={narrow ? `${item.label}${showCount ? `, ${count}` : ""}` : undefined}
-                    className={cn(
-                      "flex h-7 items-center gap-2 rounded-sm px-2 text-table text-muted-foreground transition-colors duration-(--dur-1) hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring",
-                      active && "bg-surface font-medium text-foreground shadow-raised ring-1 ring-border hover:bg-surface",
-                      narrow && "justify-center px-0",
-                    )}
-                  >
-                    <Icon aria-hidden className="size-4 shrink-0" />
-                    {!narrow && <span className="truncate">{item.label}</span>}
-                    {!narrow && showCount && (
-                      <span className={cn("ml-auto text-meta tabular-nums", item.mine && count! > 0 ? "font-semibold text-foreground" : "text-tertiary")}>{count}</span>
-                    )}
-                  </Link>
-                );
-                return (
-                  <li key={item.href}>
-                    {narrow ? (
-                      <Tooltip>
-                        <TooltipTrigger render={link} />
-                        <TooltipContent side="right">
-                          {item.label}
-                          {showCount ? ` · ${count}` : ""}
-                        </TooltipContent>
-                      </Tooltip>
-                    ) : (
-                      link
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
+        <Link
+          href="/today"
+          onClick={onNavigate}
+          className={cn("mb-2 flex h-7 items-center gap-2 rounded-sm px-2 focus-visible:focus-ring", narrow && "justify-center px-0")}
+        >
+          {narrow ? (
+            <Image src="/brand/tsi-symbol.png" alt="TSI RFX, Today" width={18} height={18} className="size-[18px] object-contain" />
+          ) : (
+            <>
+              <Image src="/brand/tsi-primary-black.png" alt="TSI" width={44} height={18} priority className="h-[18px] w-11 object-contain dark:hidden" />
+              <Image src="/brand/TSI_Primary_White.png" alt="TSI" width={44} height={18} priority className="hidden h-[18px] w-11 object-contain dark:block" />
+              <span className="border-l border-border-strong pl-2 text-meta text-muted-foreground">RFX</span>
+            </>
+          )}
+        </Link>
+
+        <div className="flex flex-col gap-0.5">
+          {NAV_GROUPS.map((group, gi) => (
+            <div key={group.label ?? gi} className="flex flex-col gap-0.5">
+              {group.label && !narrow && <p className="px-2 pt-3 pb-1 text-label-xs font-medium text-tertiary">{group.label}</p>}
+              {group.label && narrow && <div aria-hidden className="mx-2 my-2 h-px bg-border" />}
+              <ul aria-label={group.label ?? "Work"} className="flex flex-col gap-0.5">
+                {group.items.map((item) => {
+                  const active = isActive(item, pathname, search);
+                  const count = item.count ? counts[item.count] : undefined;
+                  const showCount = count !== undefined && (count > 0 || item.count === "review");
+                  const Icon = item.icon;
+                  const link = (
+                    <Link
+                      href={item.href}
+                      onClick={onNavigate}
+                      aria-current={active ? "page" : undefined}
+                      aria-label={narrow ? `${item.label}${showCount ? `, ${count}` : ""}` : undefined}
+                      className={cn(
+                        "flex h-7 items-center gap-2 rounded-sm px-2 text-table text-muted-foreground transition-colors duration-(--dur-1) hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring",
+                        active && "bg-surface font-medium text-foreground shadow-raised ring-1 ring-border hover:bg-surface",
+                        narrow && "justify-center px-0",
+                      )}
+                    >
+                      <Icon aria-hidden className="size-4 shrink-0" />
+                      {!narrow && <span className="truncate">{item.label}</span>}
+                      {!narrow && showCount && (
+                        <span className={cn("ml-auto text-meta tabular-nums", item.mine && count! > 0 ? "font-semibold text-foreground" : "text-tertiary")}>{count}</span>
+                      )}
+                    </Link>
+                  );
+                  return (
+                    <li key={item.href}>
+                      {narrow ? (
+                        <Tooltip>
+                          <TooltipTrigger render={link} />
+                          <TooltipContent side="right">
+                            {item.label}
+                            {showCount ? ` · ${count}` : ""}
+                          </TooltipContent>
+                        </Tooltip>
+                      ) : (
+                        link
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </div>
       </nav>
 
       <div className={cn("mt-auto flex items-center gap-2 border-t border-border px-1 pt-2 text-meta text-muted-foreground", narrow && "flex-col px-0")}>
