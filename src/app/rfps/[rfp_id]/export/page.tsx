@@ -22,6 +22,14 @@ import { uploadEditedCopy } from "./actions";
 import { me } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
+/** What happens when the app and the CRM disagree on a field, in words (DESIGN.md: a person never reads an enum). */
+const CONFLICT_WORDS: Record<string, string> = {
+  human_resolution: "A person decides",
+  latest_confirmed_source: "The latest confirmed value wins",
+  no_silent_overwrite: "Never overwritten silently",
+  unmapped: "Not mapped",
+};
+
 export const metadata = { title: "Export · TSI RFX" };
 export const dynamic = "force-dynamic";
 
@@ -240,7 +248,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
                   <TableCell hide="2xl" className="text-muted-foreground">
                     {row.crm_module === "unmapped" ? "Unmapped" : row.crm_field === "unmapped" ? `${row.crm_module}, field not confirmed` : `${row.crm_module} · ${row.crm_field}`}
                   </TableCell>
-                  <TableCell hide="3xl" className="text-muted-foreground">{row.conflict_policy.replace(/_/g, " ")}</TableCell>
+                  <TableCell hide="3xl" className="text-muted-foreground">{CONFLICT_WORDS[row.conflict_policy] ?? "Not set"}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

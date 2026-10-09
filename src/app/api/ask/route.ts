@@ -139,7 +139,8 @@ export async function GET(request: NextRequest) {
   const limit = Limit.safeParse(query.get("limit") ?? undefined);
   if (!limit.success) return NextResponse.json(refuse("invalid_input", `A limit is a number of turns from 1 to ${MAX_TURNS}.`), { status: 400 });
   const loaded = loadConversation(db, principal, id, { before: query.get("before"), limit: limit.data });
-  if (!loaded) return NextResponse.json(refuse("not_allowed", "That conversation can't be found."), { status: 404 });
+  // Audit B1: a conversation that isn't this person's, or a wrong link, says so, with what the panel says around it (their role, what Ask may do, their allowance, their conversations).
+  if (!loaded) return NextResponse.json({ ...refuse("not_allowed", "That conversation can't be found."), missing: true, role: principal.role, acts, spend, conversations: conversationsFor(db, principal) }, { status: 404 });
   const spent = turnSpend(
     db,
     loaded.turns.map((t) => t.turn_id),

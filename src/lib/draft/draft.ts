@@ -34,6 +34,7 @@ import { blanksIn, fillClientField } from "@/lib/retrieve/import/tidy";
 import { recordEvent } from "@/lib/domain/events";
 import { turnPerson } from "@/lib/domain/charge";
 import { sha256Hex } from "@/lib/text/hash";
+import { rfpIs } from "@/lib/rfp/state-words";
 
 /**
  * WO-draft item 2. Two phases, in order (plan §5b rule 2):
@@ -105,7 +106,7 @@ export const PRE_DECISION_DRAFTING_TASK = "response_drafting";
 export function closedRefusal(db: Db, rfp_id: string, done = "drafted"): string | null {
   const rfp = db.select({ state: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp || !rfp.state.endsWith("_closed")) return null;
-  return `This RFP is ${rfp.state.replace(/_/g, " ")}. Nothing more is ${done} for it.`;
+  return `This RFP is ${rfpIs(rfp.state)}, so nothing more is ${done} for it.`;
 }
 
 /**
@@ -115,7 +116,7 @@ export function closedRefusal(db: Db, rfp_id: string, done = "drafted"): string 
 export function draftingRefusal(db: Db, rfp_id: string, now = new Date()): string | null {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) return "No such RFP.";
-  const state = rfp.lifecycle_state.replace(/_/g, " ");
+  const state = rfpIs(rfp.lifecycle_state);
   const closed = closedRefusal(db, rfp_id);
   if (closed) return closed;
   if (RFP_LIFECYCLE_STATE.indexOf(rfp.lifecycle_state) >= DRAFTABLE_FROM) return null;

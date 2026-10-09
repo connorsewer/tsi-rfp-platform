@@ -92,6 +92,10 @@ function headlineOf(s: GoNoGoSummary, name: Name, zone: string): Pick<SummaryWor
   return { headline: "No recommendation yet.", sub: "There is no decision package and no decision on record.", conditions: [], rationale: null };
 }
 
+/** A line or value that is empty once planted lines are taken out (`cleanedIn`) says nothing, so it isn't shown. */
+const said = (t: string) => t.trim().length > 0;
+const keep = (lines: GoNoGoLine[]) => lines.filter((l) => said(l.text));
+
 export function summaryWords(s: GoNoGoSummary, made: { at: string; by: string }, name: Name, zone: string): SummaryWords {
   const rfx = s.rfp.rfx_type ? (RFX_TYPE_CRM[s.rfp.rfx_type as RfxType] ?? label(s.rfp.rfx_type)) : null;
   const deadline = s.effort.deadline
@@ -117,25 +121,25 @@ export function summaryWords(s: GoNoGoSummary, made: { at: string; by: string },
     ...(s.effort.tier ? [{ label: "Support tier", value: label(s.effort.tier.value), note: s.effort.tier.assigned ? "Assigned" : "Suggested", cites: [] }] : []),
   ];
   const openItems = [
-    ...s.open.missing,
+    ...s.open.missing.filter(said),
     ...s.open.fields,
-    ...s.open.assumptions.map((a) => `Assumed: ${a}`),
+    ...s.open.assumptions.filter(said).map((a) => `Assumed: ${a}`),
     ...(s.open.buyer_questions_waiting ? [`${plural(s.open.buyer_questions_waiting, "question")} to the buyer waiting on an answer`] : []),
   ];
 
   const parts: Part[] = [
-    { id: "fit", title: "Fit", lead: fitLead || null, rows: fitRows, lines: s.fit.lines, items: [], empty: analysed ? "The package names no cited fit factors." : notAnalysed },
-    { id: "value", title: "Value", lead: null, rows: s.value.map(factRow), lines: [], items: [], empty: "No value is on record yet." },
+    { id: "fit", title: "Fit", lead: fitLead || null, rows: fitRows, lines: keep(s.fit.lines), items: [], empty: analysed ? "The package names no cited fit factors." : notAnalysed },
+    { id: "value", title: "Value", lead: null, rows: s.value.filter((f) => said(f.value)).map(factRow), lines: [], items: [], empty: "No value is on record yet." },
     {
       id: "risks",
       title: "Risks and gates",
       lead: [s.risks.level ? `${label(s.risks.level)} risk` : null, gates].filter(Boolean).join("; ") || null,
       rows: [],
-      lines: s.risks.lines,
+      lines: keep(s.risks.lines),
       items: [],
       empty: analysed ? "The package names no cited risks." : notAnalysed,
     },
-    { id: "effort", title: "Effort", lead: s.effort.level ? `Feasibility: ${lower(s.effort.level)}` : null, rows: effortRows, lines: s.effort.lines, items: [], empty: "" },
+    { id: "effort", title: "Effort", lead: s.effort.level ? `Feasibility: ${lower(s.effort.level)}` : null, rows: effortRows, lines: keep(s.effort.lines), items: [], empty: "" },
     { id: "open", title: "Open questions", lead: null, rows: [], lines: [], items: openItems, empty: "Nothing is open." },
   ];
 
@@ -151,7 +155,7 @@ export function summaryWords(s: GoNoGoSummary, made: { at: string; by: string },
     title: s.rfp.name,
     about: [s.rfp.buyer, label(s.rfp.line_of_business), rfx].filter(Boolean).join(" · "),
     ...headlineOf(s, name, zone),
-    glance: [...(deadline ? [deadline] : []), ...s.glance.map(factRow)],
+    glance: [...(deadline ? [deadline] : []), ...s.glance.filter((f) => said(f.value)).map(factRow)],
     parts,
     footer,
     stale: s.package?.stale ? "The RFP's records changed since this package was made. Run the package again for fresh analysis." : null,

@@ -484,7 +484,7 @@ describe("authorizeSubmission scope", () => {
     const { db, rfp } = seed([{ text: "Approved." }], { pricing: true, signed: true });
     db.update(rfp_opportunities).set({ lifecycle_state: "package_acquisition" }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
     const refused = authorizeSubmission(db, { rfp_id: rfp.rfp_id, authorized_by: "nikki.parker", submission_method: "portal", package_version: "v1", conditions: ["x"] });
-    expect(refused.ok === false && refused.error).toContain("package acquisition");
+    expect(refused.ok === false && refused.error).toContain("This RFP is in Triage.");
     expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).get()!.lifecycle_state).toBe("package_acquisition");
   });
 

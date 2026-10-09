@@ -180,12 +180,12 @@ describe("draft_all: spends money, so it queues a job and calls no model", () =>
 
     const closed = db.insert(S.rfp_opportunities).values({ rfp_name: "Old", issuer_name: "Old", lifecycle_state: "won_closed" }).returning().get();
     question(closed.rfp_id, 1);
-    expect(await runOp(ctx, "draft_all", { rfp_id: closed.rfp_id })).toEqual({ error: "This RFP is won closed. Nothing more is drafted for it." });
+    expect(await runOp(ctx, "draft_all", { rfp_id: closed.rfp_id })).toEqual({ error: "This RFP is closed (won), so nothing more is drafted for it." });
 
     const early = db.insert(S.rfp_opportunities).values({ rfp_name: "Early", issuer_name: "Early", lifecycle_state: "decision_pending" }).returning().get();
     question(early.rfp_id, 1);
     expect(await runOp(ctx, "draft_all", { rfp_id: early.rfp_id })).toEqual({
-      error: "Drafting starts after the pursue decision. This RFP is decision pending. Before the decision it needs a pre-decision authorization that permits response drafting.",
+      error: "Drafting starts after the pursue decision. This RFP is in Triage. Before the decision it needs a pre-decision authorization that permits response drafting.",
     });
 
     const practice = practiceRfp(db);
@@ -533,10 +533,10 @@ describe("agent writes on a closed RFP, a settled question and a confirmed field
 
   it("write_answer refuses a closed RFP, dry run too, the way draft_answer does; a person's write is unchanged", async () => {
     const { db, ctx, rfp, q } = closed();
-    const error = "This RFP is lost closed. Nothing more is written for it.";
+    const error = "This RFP is closed (lost), so nothing more is written for it.";
     expect(await runOp(ctx, "write_answer", { requirement_id: q.requirement_id, text: "Late." })).toEqual({ error });
     expect(await runOp(ctx, "write_answer", { requirement_id: q.requirement_id, text: "Late.", dry_run: true })).toEqual({ error });
-    expect(await runOp(ctx, "draft_answer", { requirement_id: q.requirement_id })).toEqual({ error: "This RFP is lost closed. Nothing more is drafted for it." });
+    expect(await runOp(ctx, "draft_answer", { requirement_id: q.requirement_id })).toEqual({ error: "This RFP is closed (lost), so nothing more is drafted for it." });
     expect(db.select().from(S.response_items).all()).toEqual([]);
     expect(checked).not.toHaveBeenCalled();
     expect(writeResponse(db, { rfp_id: rfp.rfp_id, requirement_id: q.requirement_id, response_text: "A person's words.", actor_id: "nikki.parker" })).toMatchObject({ ok: true });
@@ -545,20 +545,20 @@ describe("agent writes on a closed RFP, a settled question and a confirmed field
   it("record_sme_reply refuses a closed RFP", async () => {
     const { db, ctx, rfp, q } = closed();
     const sme = db.insert(S.sme_questions).values({ rfp_id: rfp.rfp_id, requirement_id: q.requirement_id, domain: "pricing", subject: "s", body: "b", status: "awaiting_response" }).returning().get();
-    expect(await runOp(ctx, "record_sme_reply", { sme_question_id: sme.sme_question_id, answer_text: "x" })).toEqual({ error: "This RFP is lost closed. Nothing more is recorded for it." });
+    expect(await runOp(ctx, "record_sme_reply", { sme_question_id: sme.sme_question_id, answer_text: "x" })).toEqual({ error: "This RFP is closed (lost), so nothing more is recorded for it." });
     expect(eventsOf(db, "sme_question.answered")).toEqual([]);
   });
 
   it("confirm_field refuses a closed RFP", async () => {
     const { db, ctx, rfp } = closed();
     const f = db.insert(S.extracted_fields).values({ rfp_id: rfp.rfp_id, field_name: "incumbent", confidence: 0.2, status: "missing" }).returning().get();
-    expect(await runOp(ctx, "confirm_field", { extracted_field_id: f.extracted_field_id, value: "Acme" })).toEqual({ error: "This RFP is lost closed. Nothing more is confirmed for it." });
+    expect(await runOp(ctx, "confirm_field", { extracted_field_id: f.extracted_field_id, value: "Acme" })).toEqual({ error: "This RFP is closed (lost), so nothing more is confirmed for it." });
     expect(db.select().from(S.extracted_fields).get()).toMatchObject({ status: "missing", human_value: null });
   });
 
   it("ask_person refuses a closed RFP, named or reached through the answers", async () => {
     const { db, ctx, rfp, q } = closed();
-    const error = "This RFP is lost closed. Nothing more is asked for it.";
+    const error = "This RFP is closed (lost), so nothing more is asked for it.";
     expect(await runOp(ctx, "ask_person", { kind: "tier_assignment", summary: "Set the tier please", rfp_id: rfp.rfp_id })).toEqual({ error });
     const a = db.insert(S.response_items).values({ rfp_id: rfp.rfp_id, requirement_id: q.requirement_id, response_text: "x", status: "owner_review" }).returning().get();
     expect(await runOp(ctx, "ask_person", { kind: "approve_answers", summary: "Approve these please", object_ids: [a.response_item_id] })).toEqual({ error });

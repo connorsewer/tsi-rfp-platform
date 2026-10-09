@@ -27,7 +27,7 @@ export function dueInLabel(iso: string | null, now = new Date(), timezone?: stri
 
 /** A moment on the viewer's clock (the team's unless given), the same on the server and in any browser (D-052, D-164). */
 export function formatDateTime(iso: string | null, zone: string = shownZone()): string {
-  if (!iso) return "—";
+  if (!iso) return "Not set";
   const d = readInstant(iso);
   if (!d) return iso;
   return d.toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: zone });

@@ -43,9 +43,13 @@ const PROOF_WORD: Record<ProofKind, string> = {
   other: "Other",
 };
 
-/** "registry" -> "Registry"; "D1 overlay, pending sign-off" -> "D1 overlay". The proof column says the rest. */
+/**
+ * "registry" -> "Registry"; "D1 overlay, pending sign-off" -> "Decision record". A decision id ("D1") is
+ * the team's shorthand, not a word a reader knows (design audit S2-07). The proof column says the rest.
+ */
 const sourceWord = (s: string) => {
   const head = s.split(",")[0].trim();
+  if (/^D\d+\b/.test(head)) return "Decision record";
   return head[0].toUpperCase() + head.slice(1);
 };
 
