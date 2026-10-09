@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { FIELD_LABEL, HELP } from "@/components/tsi/human-act";
@@ -50,7 +50,8 @@ export function DraftingNotes({
   apply: (rfp_id: string) => Promise<Act>;
   checkConsistency: (rfp_id: string) => Promise<Act>;
 }) {
-  const [open, setOpen] = useState(false);
+  // The Document's brief links here with ?notes=open to edit them.
+  const [open, setOpen] = useState(useSearchParams().get("notes") === "open");
   const [text, setText] = useState(view.notes);
   const [pending, start] = useTransition();
   const [applying, startApply] = useTransition();

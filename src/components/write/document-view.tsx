@@ -12,6 +12,8 @@ import { cn } from "@/lib/utils";
 import { citedIds, stripMarkers } from "@/lib/write/citations";
 import type { AboutNote, DocumentAnswer, DocumentNote, DocumentSection, NoteTone } from "@/lib/write/document";
 import { firstOpen } from "@/lib/write/document-start";
+import type { WriterBrief } from "@/lib/write/brief";
+import { WriterBriefCard } from "@/components/write/writer-brief";
 
 type Mode = "writing" | "print";
 
@@ -43,6 +45,7 @@ export function DocumentView({
   canWrite,
   draftCost,
   mineFirst,
+  brief,
 }: {
   rfpId: string;
   sections: DocumentSection[];
@@ -51,6 +54,8 @@ export function DocumentView({
   draftCost: string | null;
   /** A writer's outline starts on their own sections ("Only mine"); a super admin's shows every section. */
   mineFirst: boolean;
+  /** Who the bid is for, when it's due, the notes every answer follows and the win themes. */
+  brief: WriterBrief | null;
 }) {
   const [mode, setMode] = useState<Mode>("writing");
   // "Only mine" is offered when some sections are the person's and some aren't; it narrows the outline, never the page.
@@ -100,7 +105,8 @@ export function DocumentView({
       <div className={cn("grid grid-cols-1 gap-8", outline && "@4xl:grid-cols-[200px_minmax(0,1fr)]")}>
         {outline && (
           <nav aria-label="Sections" className="hidden @4xl:block">
-            <div className="sticky top-4 flex flex-col gap-3">
+            <div className="sticky top-4 flex max-h-[calc(100vh-2rem)] flex-col gap-3 overflow-y-auto">
+              {brief && <WriterBriefCard brief={brief} className="border-b border-border px-2 pb-4" />}
               <ol className="flex flex-col gap-0.5">
                 {listed.map((s) => (
                   <li key={anchor(s)}>
@@ -127,6 +133,10 @@ export function DocumentView({
           </nav>
         )}
 
+        {brief && !print && (
+          // Without an outline (or on a narrow page), the brief sits above the page instead.
+          <WriterBriefCard brief={brief} className={cn("rounded-md border border-border bg-surface p-4", outline && "@4xl:hidden")} />
+        )}
         {/* As it prints is a letter page with an inch of margin; Writing leaves room for the notes. */}
         <article className={cn("mx-auto w-full min-w-0 rounded-md border border-border py-10", print ? "paper max-w-[51rem] px-6 shadow-raised @3xl:px-18" : "max-w-[72rem] bg-surface px-6 @2xl:px-12")}>
           {sections.map((s) => (
