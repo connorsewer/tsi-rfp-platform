@@ -39,7 +39,7 @@ export function HandoffSheet({ rfpName, card, open, onOpenChange }: { rfpName: s
             {QUESTIONS.map(([key, term]) => (
               <div key={key}>
                 <dt className="text-meta text-muted-foreground">{term}</dt>
-                <dd className="mt-0.5 text-reading text-pretty">{card[key]}</dd>
+                <dd className="mt-0.5 text-body text-pretty">{card[key]}</dd>
               </div>
             ))}
           </dl>

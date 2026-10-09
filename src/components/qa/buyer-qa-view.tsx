@@ -36,7 +36,7 @@ export interface BuyerQaActs {
 /** One question as the buyer will read it: its RFP number, then the words. */
 function QuestionText({ q }: { q: Pick<BuyerQuestionRow, "label" | "question_text"> }) {
   return (
-    <p className="text-reading text-pretty whitespace-pre-line">
+    <p className="font-reading text-reading text-pretty whitespace-pre-line">
       {q.label && <span className="mr-2 font-mono text-table text-muted-foreground tabular-nums">{q.label}</span>}
       {q.question_text}
     </p>
@@ -267,7 +267,7 @@ function AddendumAnswerRow({ rfpId, a, acts }: { rfpId: string; a: OpenAddendumA
         {editing ? (
           <Textarea name="answer" aria-label="The buyer's answer, as you'll record it" defaultValue={a.answer} autoFocus className="min-h-20" />
         ) : (
-          <blockquote className="border-l-2 border-border pl-3 text-reading text-pretty whitespace-pre-line">{a.answer}</blockquote>
+          <blockquote className="border-l-2 border-border pl-3 font-reading text-reading text-pretty whitespace-pre-line">{a.answer}</blockquote>
         )}
         <p className="text-meta text-pretty text-muted-foreground">
           In{" "}
@@ -486,7 +486,7 @@ export function BuyerQaView({
             {qa.answered.map((q) => (
               <li key={q.buyer_question_id} className="flex flex-col gap-1.5 py-3">
                 <QuestionText q={q} />
-                <blockquote className="border-l-2 border-activity pl-3 text-reading text-pretty whitespace-pre-line">{q.answer_text}</blockquote>
+                <blockquote className="border-l-2 border-activity pl-3 font-reading text-reading text-pretty whitespace-pre-line">{q.answer_text}</blockquote>
                 <p className="text-meta text-muted-foreground">
                   {q.source_name ? `In ${q.source_name}` : "By email or on a call"} · recorded by {who(q.answered_by)} on {q.answered_at ? day(q.answered_at) : ""}
                 </p>

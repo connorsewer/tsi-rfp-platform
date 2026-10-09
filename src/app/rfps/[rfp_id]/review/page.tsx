@@ -114,7 +114,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
                       ))}
                     </ul>
                     <h3 className={H3}>The answer as it stands, version {entry.response_item.version}</h3>
-                    <div className="text-reading text-pretty">
+                    <div className="font-reading text-reading text-pretty">
                       <RichBlocks text={readableCitations(entry.response_item.response_text)} blockClassName="mb-3 last:mb-0" />
                     </div>
                     <h3 className={H3}>Evidence behind it</h3>

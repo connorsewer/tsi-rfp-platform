@@ -110,7 +110,7 @@ export function LibraryReviewForm({
         {head}
         <section aria-labelledby={`${ids}-title`} className="mt-5 flex flex-col gap-3">
           <div className="flex items-baseline gap-2">
-            <h3 id={`${ids}-title`} className="min-w-0 text-reading font-semibold text-pretty">
+            <h3 id={`${ids}-title`} className="min-w-0 text-title-sm font-semibold text-pretty">
               {item.title}
             </h3>
             <span className="ml-auto shrink-0 text-meta text-muted-foreground tabular-nums">{total} to go</span>
