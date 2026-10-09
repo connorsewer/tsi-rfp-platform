@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { editResponse } from "@/lib/review/states";
-import { decideProposed, pendingTargets, propose, type Proposal } from "./proposed";
+import { decideProposed, OWNER_DECIDES, pendingTargets, propose, type Proposal } from "./proposed";
 
 const SRC = "9281c018-9216-40bc-92c6-03d41211f61d";
 
@@ -101,5 +101,28 @@ describe("decideProposed", () => {
     decideProposed(db, { change_id: change.proposed_change_id, decision: "accepted", actor_id: "nikki.parker", edited_text: "We use role-based access control, reviewed quarterly. [S1]" });
     expect(latest()).toMatchObject({ version: 2, ai_run_id: "run-1", source_content_item_ids: [SRC], claims: [] });
     expect(latest().response_text).toBe(`We use role-based access control, reviewed quarterly. [${SRC}]`);
+  });
+
+  it("holds the owner rule: a writer's change to an owned entry is the owner's or a super admin's to decide, and writes nothing for anyone else", () => {
+    const { db } = seed();
+    const owner = db.insert(S.people).values({ name: "Joel Petersen" }).returning().get();
+    const entry = db.insert(S.content_items).values({ content_type: "atomic_answer", title: "Recovery rates", content_text_or_reference: "We recover 31%.", origin: "responsive_export", content_hash: "r", owner_id: owner.person_id }).returning().get();
+    const unowned = db.insert(S.content_items).values({ content_type: "atomic_answer", title: "History", content_text_or_reference: "Founded in 1970.", origin: "responsive_export", content_hash: "h" }).returning().get();
+    const sent = (target_id: string, base_text: string, source: "writer" | "word" = "writer") =>
+      db.select().from(S.proposed_changes).where(eq(S.proposed_changes.batch_id, propose(db, { rfp_id: null, source, actor_id: "neil.ortiz", proposals: [{ target_type: "content_item", target_id, base_version: 1, base_text, current_version: 1, proposed_text: `${base_text} Updated.` }] }))).get()!;
+    const version = (id: string) => db.select({ v: S.content_items.version }).from(S.content_items).where(eq(S.content_items.content_item_id, id)).get()!.v;
+
+    const owned = sent(entry.content_item_id, "We recover 31%.");
+    expect(decideProposed(db, { change_id: owned.proposed_change_id, decision: "accepted", actor_id: "neil.ortiz", who: { ids: ["neil.ortiz"], role: "writer" } })).toEqual({ ok: false, code: "not_allowed", message: OWNER_DECIDES });
+    expect(decideProposed(db, { change_id: owned.proposed_change_id, decision: "rejected", actor_id: "neil.ortiz", who: { ids: ["neil.ortiz"], role: "writer" } })).toMatchObject({ ok: false, code: "not_allowed" });
+    expect(db.select().from(S.proposed_changes).where(eq(S.proposed_changes.proposed_change_id, owned.proposed_change_id)).get()!.decision).toBe("pending");
+    expect(version(entry.content_item_id)).toBe(1);
+    expect(decideProposed(db, { change_id: owned.proposed_change_id, decision: "accepted", actor_id: owner.person_id, who: { ids: [owner.person_id], role: "writer" } })).toMatchObject({ ok: true, version: 2 });
+
+    // A super admin decides anyone's; an entry with no owner is anyone's; a Word copy's change is not the owner rule's.
+    const again = sent(entry.content_item_id, "We recover 31%. Updated.");
+    expect(decideProposed(db, { change_id: again.proposed_change_id, decision: "rejected", actor_id: "connor", who: { ids: ["connor"], role: "super_admin" } })).toMatchObject({ ok: true });
+    expect(decideProposed(db, { change_id: sent(unowned.content_item_id, "Founded in 1970.").proposed_change_id, decision: "accepted", actor_id: "neil.ortiz", who: { ids: ["neil.ortiz"], role: "writer" } })).toMatchObject({ ok: true, version: 2 });
+    expect(decideProposed(db, { change_id: sent(entry.content_item_id, "We recover 31%. Updated.", "word").proposed_change_id, decision: "rejected", actor_id: "neil.ortiz", who: { ids: ["neil.ortiz"], role: "writer" } })).toMatchObject({ ok: true });
   });
 });

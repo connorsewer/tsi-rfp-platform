@@ -231,4 +231,16 @@ describe("press (H2)", () => {
     expect(editResponse(db, { response_item_id: v2.response_item_id, response_text: "Edited on the page.", actor_id: "nikki.parker" }).ok).toBe(true);
     expect(await press(db, neil, { card_id: two.proposed_change_id, decision: "accepted" }, lookup)).toMatchObject({ ok: false, code: "moved_on" });
   });
+
+  it("holds the owner rule on a press: a writer's change to someone else's entry refuses (not_allowed) until its owner or a super admin presses", async () => {
+    const { db } = setup();
+    const owner = db.insert(S.people).values({ name: "Joel Petersen" }).returning().get();
+    const entry = db.insert(S.content_items).values({ content_type: "atomic_answer", title: "Recovery rates", content_text_or_reference: "We recover 31%.", origin: "responsive_export", content_hash: "r", owner_id: owner.person_id }).returning().get();
+    const words = { target_type: "content_item" as const, target_id: entry.content_item_id, base_version: 1, base_text: "We recover 31%.", current_version: 1, proposed_text: "We recover 34%." };
+    const sent = batch(db, propose(db, { rfp_id: null, source: "writer", actor_id: neil.actor_id, proposals: [words] }))[0];
+    expect(await press(db, neil, { card_id: sent.proposed_change_id, decision: "accepted" }, lookup)).toMatchObject({ ok: false, code: "not_allowed" });
+    expect(db.select().from(S.content_items).where(eq(S.content_items.content_item_id, entry.content_item_id)).get()!.version).toBe(1);
+    const joel: Principal = { ...neil, person_id: owner.person_id, actor_id: "joel.petersen" };
+    expect(await press(db, joel, { card_id: sent.proposed_change_id, decision: "accepted" }, lookup)).toMatchObject({ ok: true, version: 2, target: { target_type: "content_item" } });
+  });
 });
