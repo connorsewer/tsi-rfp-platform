@@ -456,6 +456,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "account.password_changed",
   "account.unlocked",
   "retention.purged",
+  "prompt.read",
 ] as const;
 export type WorkflowEventType = (typeof WORKFLOW_EVENT_TYPES)[number];
 

@@ -17,12 +17,15 @@ vi.mock("@/lib/domain/db", async (orig) => {
   return { ...real, getDb: () => db };
 });
 
+import { eq } from "drizzle-orm";
 import { getDb } from "@/lib/domain/db";
+import * as S from "@/lib/domain/schema";
 import { keepPrompt } from "@/lib/ai-gateway/prompts";
 import { adminToken } from "@/lib/shell/admin-gate";
 import { GET } from "./route";
 
 const HASH = "a".repeat(64);
+const reads = () => getDb().select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "prompt.read")).all();
 const get = (hash: string) => GET(new Request(`http://localhost/api/prompts/${hash}`), { params: Promise.resolve({ hash }) } as Parameters<typeof GET>[1]);
 
 async function notThere(hash = HASH) {
@@ -49,9 +52,13 @@ describe("/api/prompts/[hash] (G-27b)", () => {
     expect(res.headers.get("cache-control")).toBe("no-store");
     expect(res.headers.get("x-content-type-options")).toBe("nosniff");
     expect(await res.text()).toMatch(/AI-TASK-001 v3[\s\S]*You draft answers\.[\s\S]*Question 1/);
+    const [read] = reads().filter((e) => e.actor_id === "a-super_admin");
+    expect(read).toMatchObject({ rfp_id: null, related_object_type: "ai_prompt", related_object_id: HASH, metadata: { task_id: "AI-TASK-001", task_version: "3" } });
+    expect(JSON.stringify(read)).not.toMatch(/Question 1|You draft answers/);
   });
 
-  it("is not there for anyone else, or for a hash that isn't one", async () => {
+  it("is not there for anyone else, or for a hash that isn't one, and records no read", async () => {
+    const before = reads().length;
     for (const role of ["writer", "viewer"]) {
       jar.cookies = { rfx_session: role };
       await notThere();
@@ -61,6 +68,7 @@ describe("/api/prompts/[hash] (G-27b)", () => {
     jar.cookies = { rfx_session: "super_admin" };
     await notThere("../etc");
     await notThere("b".repeat(64));
+    expect(reads()).toHaveLength(before);
   });
 
   it("with sign-in off, wants the admin unlock, as every super-admin edit does", async () => {
