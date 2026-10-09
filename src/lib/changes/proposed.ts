@@ -6,6 +6,7 @@ import type { Db } from "@/lib/domain/db";
 import type { PROPOSED_CHANGE_SOURCE } from "@/lib/domain/enums";
 import { content_items, proposed_changes, requirements, response_items, rfp_opportunities, source_references, type ProposalProvenance } from "@/lib/domain/schema";
 import { txDb } from "@/lib/domain/tx";
+import { certificationCheck } from "@/lib/governance/certifications";
 import { editContentItem } from "@/lib/library/edit";
 import { editResponse, writeResponse } from "@/lib/review/states";
 import { isClosed } from "@/lib/rfp/lifecycle";
@@ -162,10 +163,28 @@ export function mayDecide(db: Db, change: Pick<ProposedChange, "source" | "targe
   return !owner || who.ids.includes(owner);
 }
 
+const claimKey = (claim: string) => claim.replace(/[.\s]+$/, "").toLowerCase();
+
+/**
+ * D-086: a change never brings in a claim TSI may not make. The blocked claims (the certification
+ * check, D3) that `words` carry and `base` does not, each once, as written. A claim the answer
+ * already held is the approve gate's to stop, not the change's.
+ */
+export function addedBlockedClaims(base: string, words: string): string[] {
+  const before = new Set(certificationCheck(base).filter((f) => f.verdict === "blocked").map((f) => claimKey(f.claim_text)));
+  const out = new Map<string, string>();
+  for (const f of certificationCheck(words)) if (f.verdict === "blocked" && !before.has(claimKey(f.claim_text)) && !out.has(claimKey(f.claim_text))) out.set(claimKey(f.claim_text), f.claim_text.replace(/[.\s]+$/, ""));
+  return [...out.values()];
+}
+
+/** The refusal for words that add blocked claims, naming them. */
+export const blockedClaimMessage = (claims: readonly string[]) =>
+  `This change adds ${claims.length === 1 ? "a claim" : `${claims.length} claims`} TSI can't make: ${claims.map((c) => `“${c}”`).join(", ")}. Edit ${claims.length === 1 ? "it" : "them"} out before accepting, or reject the change.`;
+
 /** A refusal's `code` says why for a caller that reads it (Ask's press); the message says it for a person. */
 export type DecideResult =
   | { ok: true; message: string; version: number | null; target: Pick<TextChange, "target_type" | "target_id"> }
-  | { ok: false; message: string; code?: Extract<ActionRefusalCode, "moved_on" | "not_allowed" | "rfp_closed" | "stale_card"> };
+  | { ok: false; message: string; code?: Extract<ActionRefusalCode, "blocked_claim" | "moved_on" | "not_allowed" | "rfp_closed" | "stale_card"> };
 
 /**
  * Accept or reject one change. `edited_text` is the person's own version of the proposal from
@@ -202,6 +221,10 @@ export function decideProposed(
   const typed = input.edited_text?.trim() ? unnumberedMarkers(input.edited_text.trim(), changeOrder(change.base_text, change.proposed_text)) : null;
   const edited = typed && typed !== change.proposed_text.trim() ? typed : null;
   const words = edited ?? change.proposed_text;
+  if (input.decision === "accepted") {
+    const blocked = addedBlockedClaims(change.base_text, words);
+    if (blocked.length) return { ok: false, message: blockedClaimMessage(blocked), code: "blocked_claim" };
+  }
   // A Word batch reads on the timeline with its upload.
   const correlation_id = change.source === "word" ? `import-${change.batch_id}` : change.batch_id;
 

@@ -6,9 +6,10 @@ import type { Refusal, RefusalCode } from "@/lib/shell/me";
  * - `not_allowed`: the principal's role, or a job whose person can't act any more;
  * - `rfp_closed`: the RFP is closed and the action isn't one of the few that work on a closed one;
  * - `invalid_input`: the input doesn't parse; the message names the field;
- * - `moved_on`, `over_allowance`, `on_the_line`, `stale_card`: for cards, spend and the line (step 0b on).
+ * - `moved_on`, `over_allowance`, `on_the_line`, `stale_card`: for cards, spend and the line (step 0b on);
+ * - `blocked_claim`: the words would add a claim TSI may not make (D-086); the message names it.
  */
-export const ACTION_REFUSAL_CODES = ["not_allowed", "rfp_closed", "invalid_input", "moved_on", "over_allowance", "on_the_line", "stale_card"] as const;
+export const ACTION_REFUSAL_CODES = ["not_allowed", "rfp_closed", "invalid_input", "moved_on", "over_allowance", "on_the_line", "stale_card", "blocked_claim"] as const;
 export type ActionRefusalCode = (typeof ACTION_REFUSAL_CODES)[number];
 
 /** The one refusal shape: today's `Refusal`, with the wider set of codes. Nothing a caller reads is removed. */

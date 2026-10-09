@@ -229,9 +229,17 @@ function ChangeCard({
           </div>
         </div>
       )}
+      {row.blocked.length > 0 && row.decision === "pending" && (
+        <div className="rounded-sm border border-gov-blocked/30 bg-gov-blocked/10 px-3 py-2 text-table text-pretty">
+          <p className="font-semibold text-gov-blocked">
+            {`This change adds ${row.blocked.length === 1 ? "a claim" : "claims"} TSI can't make: ${row.blocked.map((c) => `“${c}”`).join(", ")}.`}
+          </p>
+          <p className="text-muted-foreground">Edit {row.blocked.length === 1 ? "it" : "them"} out before accepting, or reject the change. Accept all leaves it.</p>
+        </div>
+      )}
       {row.decision === "pending" ? (
         <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" variant="outline" disabled={locked || (busy && !on("accepted")) || (editing && !text.trim())} pending={on("accepted")} onClick={() => act("accepted")}>
+          <Button size="sm" variant="outline" disabled={locked || (busy && !on("accepted")) || (editing && !text.trim()) || (!editing && row.blocked.length > 0)} pending={on("accepted")} onClick={() => act("accepted")}>
             {!on("accepted") && <Check aria-hidden className="size-3.5" />}
             {editing ? "Accept with my edits" : "Accept"}
           </Button>
@@ -295,8 +303,14 @@ export function ChangesReview({ rows, decide, place, placeFact }: { rows: Change
     return list.length ? <ChangeHomes homes={list} lead={leadFor(placed)} /> : null;
   };
   const open = rows.filter((r) => r.decision === "pending");
-  // A change whose answer moved on since is read on its own: Accept all leaves it.
-  const ready = open.filter((r) => r.current_text === null);
+  // A change whose answer moved on since is read on its own, and one that adds a blocked claim (D-086) is never kept: Accept all leaves both.
+  const ready = open.filter((r) => r.current_text === null && r.blocked.length === 0);
+  const movedOn = open.filter((r) => r.current_text !== null).length;
+  const blockedCount = open.filter((r) => r.blocked.length > 0).length;
+  const left = [
+    movedOn ? `the ${movedOn} whose answer moved on since; read ${movedOn === 1 ? "it" : "each"} first` : null,
+    blockedCount ? `the ${blockedCount} that would add a claim TSI can't make; edit ${blockedCount === 1 ? "it" : "each"} out or reject ${blockedCount === 1 ? "it" : "them"}` : null,
+  ].filter(Boolean);
 
   const onDecide = (id: string, run: () => Promise<void>) => {
     setBusy(id);
@@ -343,7 +357,7 @@ export function ChangesReview({ rows, decide, place, placeFact }: { rows: Change
         )}
         {ready.length > 1 && editing.size > 0 && <span className="text-table text-muted-foreground">Finish or discard your edit first.</span>}
         <span className="text-table text-muted-foreground">
-          {rows.length === 0 ? "Nothing is waiting." : open.length === 0 ? "Every change has been decided." : `${open.length} of ${rows.length} still to decide. Nothing changes until it is accepted.${open.length > ready.length ? ` Accept all leaves the ${open.length - ready.length} whose answer moved on since; read ${open.length - ready.length === 1 ? "it" : "each"} first.` : ""}`}
+          {rows.length === 0 ? "Nothing is waiting." : open.length === 0 ? "Every change has been decided." : `${open.length} of ${rows.length} still to decide. Nothing changes until it is accepted.${left.length ? ` Accept all leaves ${left.join(", and ")}.` : ""}`}
         </span>
       </div>
       {gone.map((h) => (
