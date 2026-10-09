@@ -82,7 +82,7 @@ src/components/  what pages draw; pure helpers live in src/lib and are re-export
 
 ## Rules the code must follow (plan §5b; not negotiable)
 
-1. **Provider-neutral.** Vercel AI SDK only. `generateObject` with a Zod schema for every task. Provider and model per tier come from settings. No Claude Agent SDK, no provider-specific features.
+1. **Provider-neutral.** Vercel AI SDK only. `generateObject` with a Zod schema for every task, except Ask's turns (AI-TASK-035, D-181), which run the SDK's `ToolLoopAgent` over the app's own read tools in `src/lib/ask/turn.ts`, on a model from `checkedModel` like every other call. Provider and model per tier come from settings. No Claude Agent SDK, no provider-specific features.
 2. **Two-phase retrieval.** Phase 1 writes a `retrieval_snapshots` row (ordered ids + content hashes, id = sha256). Phase 2 drafts from that frozen set with no tools. Claims cite only ids in the set.
 3. **Task-output schemas are not persistence schemas.** Models emit what a model can know. The app mints ids and timestamps.
 4. **Provenance envelope on every AI output** via `ai_runs`. Rows derived from a run carry `ai_run_id`.
