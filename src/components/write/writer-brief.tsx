@@ -10,7 +10,19 @@ const HEAD = "text-meta font-semibold text-secondary-text";
  * it is due, the notes every answer follows and the win themes, so nobody opens Triage or Plan
  * to learn what the bid is. Each part links to where it is edited.
  */
-export function WriterBriefCard({ brief, due = true, className }: { brief: WriterBrief; /** Off where the page already shows the deadline (Today's head). */ due?: boolean; className?: string }) {
+export function WriterBriefCard({
+  brief,
+  due = true,
+  yours = null,
+  className,
+}: {
+  brief: WriterBrief;
+  /** Off where the page already shows the deadline (Today's head). */
+  due?: boolean;
+  /** Design audit B16: the person's own questions on the Document, so the brief says what to do first. */
+  yours?: { count: number; undrafted: number } | null;
+  className?: string;
+}) {
   const facts = [brief.bid_as ? `${brief.buyer} · bid as ${brief.bid_as}` : brief.buyer, due && `Due ${brief.due}`, brief.owner && `Owner ${brief.owner}`].filter((f): f is string => !!f);
   return (
     <section aria-labelledby="brief-h" className={cn("flex flex-col gap-3 text-meta", className)}>
@@ -18,6 +30,12 @@ export function WriterBriefCard({ brief, due = true, className }: { brief: Write
         <h2 id="brief-h" className="text-table font-semibold">
           The brief
         </h2>
+        {yours && (
+          <span className="text-pretty text-secondary-text">
+            Your {yours.count === 1 ? "1 question" : `${yours.count} questions`}
+            {yours.undrafted ? `, ${yours.undrafted} not drafted` : ", all drafted"}
+          </span>
+        )}
         {facts.map((f) => (
           <span key={f} className="text-pretty text-tertiary">
             {f}
