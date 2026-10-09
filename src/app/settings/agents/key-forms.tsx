@@ -185,6 +185,8 @@ export interface KeyRowView {
   expires: string;
   last_used: string;
   live: boolean;
+  /** A super admin's note under the name: who granted its lanes, or that its person can't sign in (#395 L2, L3). */
+  note?: string;
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -215,6 +217,7 @@ export function KeyRow({ k, canEdit, canRevoke }: { k: KeyRowView; canEdit: bool
       <TableCell>
         <span className="font-semibold whitespace-nowrap">{k.name}</span>
         <span className="block font-mono text-meta text-muted-foreground">{k.hint}…</span>
+        {k.note && <span className="block text-meta text-muted-foreground">{k.note}</span>}
         {/* While the Last used column is off, the name carries it. */}
         <span className="block text-meta whitespace-nowrap text-muted-foreground @xl:hidden">{k.last_used === "Never" ? "Never used" : `Used ${k.last_used}`}</span>
       </TableCell>

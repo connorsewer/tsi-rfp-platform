@@ -1279,7 +1279,7 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Batches.** A batch comes only from the app's clean list (`approveCleanAnswers`), which re-checks every item at the press. Each item is listed and can be unchecked. "Accept changes like this today" is cut.
 - **Parity is a build rule.** A guard fails the build when an exported server action has no definition and no stated reason for leaving it out. Every new button ships with its Ask door.
 - **Closed RFPs.** Every definition that takes an RFP refuses a closed one before the preview and before the run. Reopen, debrief and outcome are the exceptions, and each says so with a flag. The buttons get this refusal too.
-  - **Amended 9 Oct (go/no-go summary).** Making the go/no-go summary and sharing its link work on a closed RFP too, since a no pursue closes the RFP and its summary is still worth reading. A CRM note of it does not.
+  - **Amended 9 Oct (go/no-go summary).** Making the go/no-go summary, and sharing or withdrawing its link, work on a closed RFP too, since a no pursue closes the RFP and its summary is still worth reading. A CRM note of it does not.
 - **Rule 1.** The conversation gets one exception to `generateObject`, for streamed text with tools (AI-TASK-035, `gateway.converse`). It stays on the AI SDK and provider-neutral. AGENTS.md rule 1 gains the exception in step 1.
 - **Shape.** Ask is one conversation in three sizes: closed, a panel (⌘J) and full size (⌘⇧J). There is no new top-level page. It is called "Ask" and has no persona.
 - **Artifacts** are typed (brief, matrix, chart, checklist, draft) and drawn by the app.
