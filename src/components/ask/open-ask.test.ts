@@ -11,7 +11,7 @@ describe("openAsk", () => {
 
     const got: AskOpening[] = [];
     target.addEventListener(OPEN_ASK, (e) => got.push((e as CustomEvent<AskOpening>).detail));
-    openAsk({ view: "/rfps/r1/drafting/document", selection: "Every call is recorded.", question_ids: ["q1"], prompt: "Tighten this" });
-    expect(got).toEqual([{ view: "/rfps/r1/drafting/document", selection: "Every call is recorded.", question_ids: ["q1"], prompt: "Tighten this" }]);
+    openAsk({ view: "/rfps/r1/drafting/document", selection: "Every call is recorded.", question_ids: ["q1"], prompt: "Tighten this", size: "full" });
+    expect(got).toEqual([{ view: "/rfps/r1/drafting/document", selection: "Every call is recorded.", question_ids: ["q1"], prompt: "Tighten this", size: "full" }]);
   });
 });

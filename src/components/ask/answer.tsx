@@ -4,7 +4,8 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQueryState } from "nuqs";
-import { Fragment, useState } from "react";
+import { Fragment, memo, useMemo, useState } from "react";
+import { useShowEvidence } from "@/components/shell/right-dock";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { parseAnswer, type Block, type Inline } from "@/lib/ask/markdown";
 import type { Source } from "@/lib/ask/sources";
@@ -15,6 +16,7 @@ import { cn } from "@/lib/utils";
  * markdown (never HTML), links only to the app's own pages, and a chip for each run of
  * citations. The chip counts its sources; hovering it pages through them, read from the records
  * for the person reading. Clicking opens the first in Evidence, or its page, and Ask stays open.
+ * Evidence comes to the front of the dock even when it already shows that source (review finding 1).
  */
 
 /** An app path with Ask kept open on it, so following a link never closes the conversation. */
@@ -27,15 +29,21 @@ export function keepAsk(href: string, ask: string | null): string {
 function Cite({ ids, sources }: { ids: string[]; sources: Record<string, Source> }) {
   const [ask] = useQueryState("ask");
   const [, setEv] = useQueryState("ev");
+  const showEvidence = useShowEvidence();
   const router = useRouter();
   const [at, setAt] = useState(0);
+  // The card opens on hover only: a click opens the source, and the chip may go behind Evidence, so the card never hangs from a hidden chip.
+  const [open, setOpen] = useState(false);
   const all = ids.map((id) => sources[id] ?? null);
   const known = all.filter((s): s is Source => !!s);
   const source = known[Math.min(at, known.length - 1)];
   const go = (s: Source | undefined) => {
     if (!s || s.kind === "missing") return;
-    if ("ev" in s && s.ev) void setEv(s.ev);
-    else if ("href" in s && s.href) router.push(keepAsk(s.href, ask));
+    setOpen(false);
+    if ("ev" in s && s.ev) {
+      if (showEvidence) showEvidence(s.ev);
+      else void setEv(s.ev);
+    } else if ("href" in s && s.href) router.push(keepAsk(s.href, ask));
   };
   const chip = (
     <button
@@ -50,7 +58,13 @@ function Cite({ ids, sources }: { ids: string[]; sources: Record<string, Source>
   // Until the turn is read back, a chip has nothing to show yet.
   if (!source) return chip;
   return (
-    <Popover>
+    <Popover
+      open={open}
+      onOpenChange={(next, details) => {
+        const from = details.event?.target;
+        setOpen(next && details.reason !== "trigger-press" && !(from instanceof Element && from.getClientRects().length === 0));
+      }}
+    >
       <PopoverTrigger openOnHover delay={150} render={chip} />
       <PopoverContent side="bottom" align="start" className="w-80 gap-2">
         <div className="flex items-baseline gap-2">
@@ -89,24 +103,42 @@ function Cite({ ids, sources }: { ids: string[]; sources: Record<string, Source>
   );
 }
 
-function Pieces({ pieces, sources }: { pieces: Inline[]; sources: Record<string, Source> }) {
+/** Where live text breaks into sentences: after a stop, a question or exclamation mark or a colon and its space, and after a line break. */
+export function sentences(text: string): string[] {
+  return text.split(/(?<=[.?!:]\s+|\n)(?=\S)/).filter(Boolean);
+}
+
+/**
+ * Live text a sentence to a span (review finding 5). Only a new span mounts, so each sentence
+ * settles in place from a 3 px blur once (DESIGN.md's tsi-morph) and the ones before it stay
+ * still. It plays under reduced motion too, which keeps fades and blur.
+ */
+function Sentences({ text }: { text: string }) {
+  return sentences(text).map((s, i) => (
+    <span key={i} className="animate-morph">
+      {s}
+    </span>
+  ));
+}
+
+function Pieces({ pieces, sources, settling }: { pieces: Inline[]; sources: Record<string, Source>; settling: boolean }) {
   const [ask] = useQueryState("ask");
   return (
     <>
       {pieces.map((p, i) => {
         switch (p.t) {
           case "text":
-            return <Fragment key={i}>{p.v}</Fragment>;
+            return settling ? <Sentences key={i} text={p.v} /> : <Fragment key={i}>{p.v}</Fragment>;
           case "strong":
             return (
               <strong key={i} className="font-semibold">
-                <Pieces pieces={p.c} sources={sources} />
+                <Pieces pieces={p.c} sources={sources} settling={settling} />
               </strong>
             );
           case "em":
             return (
               <em key={i}>
-                <Pieces pieces={p.c} sources={sources} />
+                <Pieces pieces={p.c} sources={sources} settling={settling} />
               </em>
             );
           case "code":
@@ -118,7 +150,7 @@ function Pieces({ pieces, sources }: { pieces: Inline[]; sources: Record<string,
           case "link":
             return (
               <Link key={i} href={keepAsk(p.href, ask)} className="text-link underline-offset-2 hover:underline focus-visible:focus-ring">
-                <Pieces pieces={p.c} sources={sources} />
+                <Pieces pieces={p.c} sources={sources} settling={settling} />
               </Link>
             );
           case "cite":
@@ -129,18 +161,18 @@ function Pieces({ pieces, sources }: { pieces: Inline[]; sources: Record<string,
   );
 }
 
-function BlockView({ block, sources }: { block: Block; sources: Record<string, Source> }) {
+function BlockView({ block, sources, settling }: { block: Block; sources: Record<string, Source>; settling: boolean }) {
   switch (block.t) {
     case "p":
       return (
         <p className="text-pretty">
-          <Pieces pieces={block.c} sources={sources} />
+          <Pieces pieces={block.c} sources={sources} settling={settling} />
         </p>
       );
     case "h":
       return (
         <p className="font-semibold text-balance">
-          <Pieces pieces={block.c} sources={sources} />
+          <Pieces pieces={block.c} sources={sources} settling={settling} />
         </p>
       );
     case "ul":
@@ -150,7 +182,7 @@ function BlockView({ block, sources }: { block: Block; sources: Record<string, S
         <List className={cn("flex flex-col gap-1 pl-5", block.t === "ul" ? "list-disc" : "list-decimal")}>
           {block.items.map((item, i) => (
             <li key={i} className="pl-0.5 text-pretty">
-              <Pieces pieces={item} sources={sources} />
+              <Pieces pieces={item} sources={sources} settling={settling} />
             </li>
           ))}
         </List>
@@ -163,15 +195,16 @@ function BlockView({ block, sources }: { block: Block; sources: Record<string, S
 
 /**
  * One text part of an answer. `cited` holds the ids its citation check kept; a live part has none
- * yet, so its markers draw nothing until the saved turn replaces it.
+ * yet, so its markers draw nothing until the saved turn replaces it. `settling` while it streams:
+ * each new sentence settles in. A part whose text hasn't changed is neither parsed nor drawn again.
  */
-export function AnswerText({ text, cited, sources }: { text: string; cited: ReadonlySet<string>; sources: Record<string, Source> }) {
-  const blocks = parseAnswer(text, cited);
+export const AnswerText = memo(function AnswerText({ text, cited, sources, settling = false }: { text: string; cited: ReadonlySet<string>; sources: Record<string, Source>; settling?: boolean }) {
+  const blocks = useMemo(() => parseAnswer(text, cited), [text, cited]);
   return (
     <div className="flex flex-col gap-2 text-body">
       {blocks.map((b, i) => (
-        <BlockView key={i} block={b} sources={sources} />
+        <BlockView key={i} block={b} sources={sources} settling={settling} />
       ))}
     </div>
   );
-}
+});

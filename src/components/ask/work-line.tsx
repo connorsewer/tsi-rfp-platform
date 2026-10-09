@@ -8,8 +8,10 @@ import type { Part, ShownTurn } from "./use-ask";
 
 /**
  * WO-ask step 1 item 5 (the folded work line). One line says what Ask is doing, in words: no
- * spinner and no "Thinking…". When the turn ends it folds to "Worked for 4s" with what it read and
- * what it cost, one click from every step.
+ * spinner and no "Thinking…". While the turn runs the line carries what it has cost so far, from
+ * the stream's meter (lib/ask/meter.ts), and changes without rolling. When the turn ends it folds
+ * to "Worked for 4s" with what it read and what it cost, one click from every step. The panel's
+ * one live region speaks for it, so the line itself stays quiet to a screen reader.
  */
 
 export interface ToolPart {
@@ -84,11 +86,12 @@ export function WorkLine({ turn }: { turn: ShownTurn }) {
   const tools = turn.parts.filter(isTool) as ToolPart[];
   if (turn.status === "running")
     return (
-      <p className="flex items-center gap-2 text-meta text-tertiary" aria-live="polite">
+      <p className="flex items-center gap-2 text-meta text-tertiary">
         <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-activity motion-safe:animate-pulse" />
         <span key={liveVerb(turn.parts)} className="truncate motion-safe:animate-morph">
           {liveVerb(turn.parts)}
         </span>
+        {turn.spent_usd > 0 && <span className="ml-auto shrink-0 tabular-nums">{usdFine(turn.spent_usd)}</span>}
       </p>
     );
   if (!tools.length && !turn.spent_usd) return null;

@@ -1,13 +1,14 @@
 "use client";
 
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { Segmented } from "@/components/tsi/sub-nav";
 
 /**
  * The right dock (writer view W1, Ask UI v9): one panel in the shell's evidence slot that holds
  * Evidence and, from Ask step 1, Ask. Each tab owns its own query state (`?ev=`, `?ask=`) and is
  * open while that state is set; the strip shows only when more than one is open. Every open tab
- * stays mounted, so switching never loses a conversation or a scrolled source.
+ * stays mounted, so switching never loses a conversation or a scrolled source. The tab opened
+ * last is in front, so a citation brings Evidence forward even from behind Ask (review finding 1).
  */
 
 export type DockTabId = "evidence" | "ask";
@@ -18,34 +19,99 @@ export interface DockTab {
   content: ReactNode;
 }
 
-const DockOpen = createContext(false);
+interface Dock {
+  open: boolean;
+  /** Opens a source in Evidence and brings it to the front, even when Evidence already holds that source. */
+  showEvidence: (ev: string) => void;
+}
+
+const DockContext = createContext<Dock | null>(null);
 
 /** Whether the dock is open beside the page. The Document folds its margin notes while it is. */
 export function useDockOpen(): boolean {
-  return useContext(DockOpen);
+  return useContext(DockContext)?.open ?? false;
 }
 
-export function DockOpenProvider({ open, children }: { open: boolean; children: ReactNode }) {
-  return <DockOpen.Provider value={open}>{children}</DockOpen.Provider>;
+/** The shell's way to open a source in Evidence, in front. Null outside the shell. */
+export function useShowEvidence(): ((ev: string) => void) | null {
+  return useContext(DockContext)?.showEvidence ?? null;
+}
+
+export function DockProvider({ open, showEvidence, children }: Dock & { children: ReactNode }) {
+  const dock = useMemo(() => ({ open, showEvidence }), [open, showEvidence]);
+  return <DockContext.Provider value={dock}>{children}</DockContext.Provider>;
 }
 
 /** The tab to show: the one asked for when it is open, else the first open one. */
-export function shownTab(tabs: readonly DockTab[], active: DockTabId | null): DockTabId | null {
+export function shownTab(tabs: readonly Pick<DockTab, "id">[], active: DockTabId | null): DockTabId | null {
   return tabs.find((t) => t.id === active)?.id ?? tabs[0]?.id ?? null;
+}
+
+/** What the dock holds: the source in `?ev=` and the conversation in `?ask=`. */
+export interface DockState {
+  ev: string | null;
+  ask: string | null;
+}
+
+/**
+ * The tab in front once the dock's state changes: the one opened last. A source opened (or another
+ * one) brings Evidence forward, and Ask opened brings Ask forward. Anything else, such as a
+ * conversation named by its first turn or a tab closed, leaves the front where it was.
+ */
+export function frontTab(before: DockState, after: DockState, active: DockTabId | null): DockTabId | null {
+  if (after.ev && after.ev !== before.ev) return "evidence";
+  if (after.ask && !before.ask) return "ask";
+  return active;
+}
+
+/**
+ * What ⌘\ does: closes Evidence while it is in front, brings it forward while it is behind Ask,
+ * and opens the last source while it is closed. Null when there is nothing to open.
+ */
+export function evidenceKey({ ev, shown, last }: { ev: string | null; shown: DockTabId | null; last: string | null }): { act: "close" } | { act: "front" } | { act: "open"; ev: string } | null {
+  if (ev) return shown === "evidence" ? { act: "close" } : { act: "front" };
+  return last ? { act: "open", ev: last } : null;
 }
 
 export function RightDock({ tabs, active, onActivate }: { tabs: DockTab[]; active: DockTabId | null; onActivate: (id: DockTabId) => void }) {
   const shown = shownTab(tabs, active);
+  const root = useRef<HTMLDivElement>(null);
+  // How the strip was last used, so a switch by click settles in and one by key doesn't.
+  const via = useRef<"click" | "key">("key");
+  const settle = useRef(false);
+
+  // Focus never stays in a tab that went behind: it moves to the tab in front, to its composer when it has one.
+  // A tab switched by a click settles from a 3 px blur over dur-1 (Ask UI, One dock); by a key it changes at once.
+  useEffect(() => {
+    const tab = root.current?.querySelector<HTMLElement>(`[data-dock-tab="${shown}"]`);
+    if (!tab) return;
+    const focus = document.activeElement;
+    if (focus && [...(root.current?.querySelectorAll("[data-dock-tab][hidden]") ?? [])].some((behind) => behind.contains(focus))) {
+      (tab.querySelector<HTMLElement>("[data-dock-focus]") ?? tab).focus({ preventScroll: true });
+    }
+    if (settle.current) tab.animate([{ opacity: 0, filter: "blur(3px)" }, { opacity: 1, filter: "blur(0px)" }], { duration: 120, easing: "cubic-bezier(0.2, 0, 0, 1)" });
+    settle.current = false;
+  }, [shown]);
+
   if (!shown) return null;
   return (
-    <div className="flex h-full min-w-0 flex-col bg-surface">
+    <div ref={root} data-dock className="flex h-full min-w-0 flex-col bg-surface">
       {tabs.length > 1 && (
-        <div className="shrink-0 border-b border-border px-3 py-2">
-          <Segmented wide label="Dock" options={tabs.map((t) => ({ value: t.id, label: t.label }))} value={shown} onValueChange={onActivate} />
+        <div className="shrink-0 border-b border-border px-3 py-2" onPointerDown={() => (via.current = "click")} onKeyDown={() => (via.current = "key")}>
+          <Segmented
+            wide
+            label="Dock"
+            options={tabs.map((t) => ({ value: t.id, label: t.label }))}
+            value={shown}
+            onValueChange={(id) => {
+              settle.current = via.current === "click";
+              onActivate(id);
+            }}
+          />
         </div>
       )}
       {tabs.map((t) => (
-        <div key={t.id} hidden={t.id !== shown} className="min-h-0 flex-1">
+        <div key={t.id} data-dock-tab={t.id} tabIndex={-1} hidden={t.id !== shown} className="min-h-0 flex-1 outline-none">
           {t.content}
         </div>
       ))}

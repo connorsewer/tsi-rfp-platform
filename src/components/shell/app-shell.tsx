@@ -20,7 +20,7 @@ import { PaletteProvider, usePalette } from "./palette-context";
 import { ShellStateProvider, useShellState } from "./shell-state";
 import { ShortcutsDialog } from "./shortcuts-dialog";
 import { TourCard } from "./tour-card";
-import { DockOpenProvider, RightDock, shownTab, type DockTab, type DockTabId } from "./right-dock";
+import { DockProvider, evidenceKey, frontTab, RightDock, shownTab, type DockState, type DockTab, type DockTabId } from "./right-dock";
 import { GuideDialog } from "./guide-dialog";
 import { PageHint } from "./page-hint";
 import type { ShellState } from "@/lib/shell/state";
@@ -57,7 +57,9 @@ export interface AppShellProps {
 /**
  * docs/ui/pages/shell.md. Rail, top bar, page slot and the right dock (right-dock.tsx).
  * The dock exists only while one of its tabs is open (`?ev=` for Evidence, `?ask=` for Ask), so
- * Back closes it and a link to evidence can be pasted into a message. Registers ⌘K, `[`, ⌘\, ⌘⇧D, G then T/R/L/I, 1 to 6 and ? with the keymap (docs/ui/interaction.md), and ⌘J for Ask.
+ * Back closes it and a link to evidence can be pasted into a message. Registers ⌘K, `[`, ⌘\, ⌘⇧D, G then T/R/L/I, 1 to 6 and ? with the keymap (docs/ui/interaction.md), and ⌘J and ⌘⇧J for Ask.
+ * Ask at full size (`?askv=full`) is the same dock over the whole content area, with the page kept
+ * mounted and inert behind it, so nothing on either side is lost going back.
  */
 export function AppShell({ initialState, ...props }: AppShellProps) {
   return (
@@ -81,7 +83,15 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
   const lastEv = useRef<string | null>(ev);
   // WO-ask step 1: the conversation open in the Ask tab ("new" until its first turn), and what it was opened with.
   const [askId, setAskId] = useQueryState("ask");
+  const [askv, setAskv] = useQueryState("askv");
   const [opening, setOpening] = useState<AskOpening | null>(null);
+  // Counts each time Ask is opened or brought forward by a key or openAsk: the panel puts focus in its composer (review finding 4).
+  const [focusAsk, setFocusAsk] = useState(0);
+  // Whatever had focus before Ask opened, so closing Ask gives it focus back.
+  const askOpener = useRef<HTMLElement | null>(null);
+  const askOpen = ask && !!askId;
+  const full = askOpen && askv === "full";
+  const content = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(initialEvidenceWidth);
   const wide = useMediaQuery("(min-width: 1024px)", true);
   // Below 1280 px the evidence panel overlays the page instead of squeezing it (design audit UI-03).
@@ -119,7 +129,35 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
   }, []);
 
   const closePanel = useCallback(() => void setEv(null), [setEv]);
-  const closeAsk = useCallback(() => void setAskId(null), [setAskId]);
+  const closeAsk = useCallback(() => {
+    void setAskId(null);
+    void setAskv(null);
+  }, [setAskId, setAskv]);
+
+  // The tab opened last is in front (review finding 1): a source opened from Ask's citation brings Evidence forward, and Ask opened brings Ask forward.
+  const [activeTab, setActiveTab] = useState<DockTabId | null>(() => frontTab({ ev: null, ask: null }, { ev, ask: askId }, null));
+  const [held, setHeld] = useState<DockState>({ ev, ask: askId });
+  if (held.ev !== ev || held.ask !== askId) {
+    setHeld({ ev, ask: askId });
+    setActiveTab(frontTab(held, { ev, ask: askId }, activeTab));
+  }
+  const shown = shownTab([...(ev ? [{ id: "evidence" as const }] : []), ...(askOpen ? [{ id: "ask" as const }] : [])], activeTab);
+  // ⌘\: behind Ask, Evidence comes forward rather than closing.
+  const evidenceToggle = useCallback(() => {
+    const key = evidenceKey({ ev, shown, last: lastEv.current });
+    if (!key) return false;
+    if (key.act === "close") closePanel();
+    else if (key.act === "front") setActiveTab("evidence");
+    else void setEv(key.ev);
+  }, [ev, shown, closePanel, setEv]);
+  // A citation for the source Evidence already holds still brings it forward.
+  const showEvidence = useCallback(
+    (next: string) => {
+      void setEv(next);
+      setActiveTab("evidence");
+    },
+    [setEv],
+  );
 
   const stageKeys = STAGE_SEGMENTS.map((segment, i) => ({
     keys: String(i + 1),
@@ -137,14 +175,15 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
       { keys: "mod+k", label: "Search RFPs, answers and acts", run: () => setPaletteOpen(true) },
       { keys: "?", label: "The keys that work on this page", run: () => setShortcutsOpen(true) },
       { keys: "[", label: "Collapse or expand the rail", run: toggleCollapsed },
-      { keys: "mod+\\", label: "Open or close the evidence panel", run: () => void setEv(ev ? null : lastEv.current) },
+      { keys: "mod+\\", label: "Open or close the evidence panel", run: () => evidenceToggle() },
       { keys: "mod+shift+d", label: "Compact or comfortable rows", run: toggleDensity },
       // Listed here; the capture listener below runs it first, so an editor that keeps its keys can't swallow it.
       { keys: "mod+j", label: "Open or close Ask", enabled: ask, run: () => toggleAsk() },
+      { keys: "mod+shift+j", label: "Ask at full size, or back to the panel", enabled: ask, run: () => fullAsk() },
       {
         keys: "escape",
         run: () => {
-          if (!ev || !document.activeElement?.closest("aside[aria-label=Evidence]")) return false;
+          if (!ev || !document.activeElement?.closest('[data-dock-tab="evidence"], aside[aria-label=Evidence]')) return false;
           closePanel();
         },
       },
@@ -167,37 +206,73 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
     </main>
   );
 
+  // Ask's size. By a click the content settles from a 3 px blur over dur-2, which hides the jump; by a key it swaps at once (Ask UI, motion).
+  const sizeAsk = useCallback(
+    (size: "dock" | "full", via: "key" | "click" = "key") => {
+      void setAskv(size === "full" ? "full" : null);
+      const area = roomy ? content.current : document.querySelector<HTMLElement>("[data-dock]");
+      if (via === "click") area?.animate([{ opacity: 0.4, filter: "blur(3px)" }, { opacity: 1, filter: "blur(0px)" }], { duration: 180, easing: "cubic-bezier(0.2, 0, 0, 1)" });
+    },
+    [roomy, setAskv],
+  );
+
   const tabs: DockTab[] = [
     ...(ev ? [{ id: "evidence" as const, label: "Evidence", content: <EvidencePanel ev={ev} onClose={closePanel} onSelect={(next) => void setEv(next)} /> }] : []),
-    ...(ask && askId ? [{ id: "ask" as const, label: "Ask", content: <AskPanel opening={opening} onClose={closeAsk} /> }] : []),
+    ...(askOpen ? [{ id: "ask" as const, label: "Ask", content: <AskPanel opening={opening} focusKey={focusAsk} full={full} onSize={sizeAsk} onClose={closeAsk} /> }] : []),
   ];
-  const [activeTab, setActiveTab] = useState<DockTabId | null>(null);
-  const shown = shownTab(tabs, activeTab);
   const docked = tabs.length > 0;
-  const panel = <RightDock tabs={tabs} active={activeTab} onActivate={setActiveTab} />;
+  const panel = (
+    <DockProvider open={docked} showEvidence={showEvidence}>
+      <RightDock tabs={tabs} active={activeTab} onActivate={setActiveTab} />
+    </DockProvider>
+  );
 
-  // ⌘J opens Ask on this page, shows it when Evidence is in front, and closes it when it is.
-  const toggleAsk = useCallback(() => {
-    if (askId && shown === "ask") return closeAsk();
-    if (!askId) setOpening({ view: `${window.location.pathname}${window.location.search}` });
-    void setAskId(askId ?? "new");
-    setActiveTab("ask");
-  }, [askId, shown, closeAsk, setAskId, setActiveTab]);
-  useEffect(() => {
-    if (!ask) return;
-    // WO-ask step 1 item 7: openAsk() from anywhere on the page, such as Writer's selection toolbar.
-    const open = (e: Event) => {
-      const opening = (e as CustomEvent<AskOpening>).detail;
-      setOpening({ ...opening, rfp_id: opening.rfp_id ?? /^\/rfps\/([^/]+)/.exec(window.location.pathname)?.[1] });
+  /** Opens Ask, or brings it forward, with focus in its composer. Opened from closed, it remembers what had focus, to give it back on close. */
+  const showAsk = useCallback(
+    (with_?: AskOpening) => {
+      if (!askId) {
+        const focus = document.activeElement;
+        askOpener.current = focus instanceof HTMLElement && focus !== document.body && !focus.closest("[data-dock]") ? focus : null;
+      }
+      if (with_) setOpening(with_);
+      else if (!askId) setOpening({ view: `${window.location.pathname}${window.location.search}` });
       void setAskId((id) => id ?? "new");
       setActiveTab("ask");
+      setFocusAsk((n) => n + 1);
+    },
+    [askId, setAskId],
+  );
+  // ⌘J opens Ask on this page, brings it forward when Evidence is in front, and closes it when it is in front.
+  const toggleAsk = useCallback(() => {
+    if (askOpen && shown === "ask") return closeAsk();
+    showAsk();
+  }, [askOpen, shown, closeAsk, showAsk]);
+  // ⌘⇧J opens Ask at full size, and takes it back to the panel from there.
+  const fullAsk = useCallback(() => {
+    if (full) return sizeAsk("dock");
+    showAsk();
+    sizeAsk("full");
+  }, [full, showAsk, sizeAsk]);
+
+  // Opened by a click (openAsk from a button or the palette), Ask's contents fade in from 8 px; by a key they are just there (DESIGN.md, motion).
+  const fadeIn = useRef(false);
+  useEffect(() => {
+    if (!ask) return;
+    // WO-ask step 1 item 7: openAsk() from anywhere on the page, such as Writer's selection toolbar, at the size it asks for.
+    const open = (e: Event) => {
+      const opening = (e as CustomEvent<AskOpening>).detail;
+      fadeIn.current = !askId;
+      showAsk({ ...opening, rfp_id: opening.rfp_id ?? /^\/rfps\/([^/]+)/.exec(window.location.pathname)?.[1] });
+      if (opening.size) sizeAsk(opening.size);
     };
-    const chord = parseChord("mod+j");
+    const panelKey = parseChord("mod+j");
+    const fullKey = parseChord("mod+shift+j");
     const key = (e: KeyboardEvent) => {
-      if (!matches(e, chord)) return;
+      const act = matches(e, panelKey) ? toggleAsk : matches(e, fullKey) ? fullAsk : null;
+      if (!act) return;
       e.preventDefault();
       e.stopPropagation();
-      toggleAsk();
+      act();
     };
     window.addEventListener(OPEN_ASK, open);
     window.addEventListener("keydown", key, true);
@@ -205,7 +280,34 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
       window.removeEventListener(OPEN_ASK, open);
       window.removeEventListener("keydown", key, true);
     };
-  }, [ask, setAskId, toggleAsk]);
+  }, [ask, askId, showAsk, sizeAsk, toggleAsk, fullAsk]);
+  useEffect(() => {
+    if (!askOpen || !fadeIn.current) return;
+    fadeIn.current = false;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document
+      .querySelector<HTMLElement>('[data-dock-tab="ask"]')
+      ?.animate(still ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: "translateX(8px)" }, { opacity: 1, transform: "none" }], { duration: 180, easing: "cubic-bezier(0.2, 0, 0, 1)" });
+  }, [askOpen]);
+
+  // Review finding 4: closing Ask gives focus back to whatever opened it (the tab, the button, the field before ⌘J), else to the dock or the page.
+  // Evidence closed with Ask behind it hands focus to Ask's composer.
+  const had = useRef({ ask: askOpen, ev: !!ev });
+  useEffect(() => {
+    const was = had.current;
+    had.current = { ask: askOpen, ev: !!ev };
+    const lost = !document.activeElement || document.activeElement === document.body;
+    if (was.ask && !askOpen) {
+      const back = askOpener.current;
+      askOpener.current = null;
+      if (!lost) return;
+      back?.focus({ preventScroll: true });
+      if (back && document.activeElement === back) return;
+      (document.querySelector<HTMLElement>("[data-dock] [data-dock-tab]:not([hidden])") ?? document.getElementById("main"))?.focus({ preventScroll: true });
+    } else if (was.ev && !ev && askOpen && lost) {
+      document.querySelector<HTMLElement>('[data-dock-tab="ask"] [data-dock-focus]')?.focus({ preventScroll: true });
+    }
+  }, [askOpen, ev]);
 
   return (
     <div className="flex h-dvh overflow-hidden">
@@ -234,21 +336,26 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
         <Suspense>
           <PageHint />
         </Suspense>
-        <div className="min-h-0 flex-1">
-          {/* The page panel stays mounted when the evidence panel opens, so form state survives a citation click. */}
-          <Group orientation="horizontal" className="h-full">
-            <Panel id="page" minSize="480px">
-              <DockOpenProvider open={docked}>{page}</DockOpenProvider>
+        <div ref={content} className="min-h-0 flex-1">
+          {/* The page panel stays mounted when the evidence panel opens, so form state survives a citation click. At Ask's full size the dock lies over it, and the page waits, inert, its own layers kept under the dock. */}
+          <Group orientation="horizontal" className={cn("h-full", full && "relative [&>[data-full]]:absolute [&>[data-full]]:inset-0 [&>[data-full]]:z-10")}>
+            <Panel id="page" minSize="480px" inert={(full && roomy) || undefined} className={full ? "isolate" : undefined}>
+              <DockProvider open={docked} showEvidence={showEvidence}>
+                {page}
+              </DockProvider>
             </Panel>
             {docked && roomy && (
               <>
-                <Separator className="relative w-px bg-border outline-none after:absolute after:inset-y-0 after:-left-1 after:w-2 hover:bg-activity focus-visible:bg-focus data-[separator=active]:bg-activity" />
+                <Separator className={cn("relative w-px bg-border outline-none after:absolute after:inset-y-0 after:-left-1 after:w-2 hover:bg-activity focus-visible:bg-focus data-[separator=active]:bg-activity", full && "hidden")} />
                 <Panel
                   id="evidence"
+                  data-full={full || undefined}
                   defaultSize={`${width}px`}
                   minSize={`${EVIDENCE_WIDTH.min}px`}
                   maxSize={`${EVIDENCE_WIDTH.max}px`}
                   onResize={(size) => {
+                    // At full size the dock is as wide as the content area; that isn't the width to remember.
+                    if (full) return;
                     const px = clampEvidenceWidth(size.inPixels);
                     if (px !== width) {
                       setWidth(px);
@@ -266,8 +373,22 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
       {!roomy && (
         <Sheet
           open={docked}
-          onOpenChange={(open) => {
+          onOpenChange={(open, details) => {
             if (open) return;
+            // Esc belongs to the tab that has focus: Ask's own key stops a running turn or leaves full size, and Esc in Evidence goes back to Ask.
+            if (details.reason === "escape-key" && askOpen) {
+              const tab = document.activeElement?.closest("[data-dock-tab]")?.getAttribute("data-dock-tab");
+              if (tab === "ask" && document.querySelector('[data-dock-tab="ask"] [data-esc]')) {
+                details.cancel();
+                details.allowPropagation();
+                return;
+              }
+              if (tab === "evidence" && ev) {
+                details.cancel();
+                closePanel();
+                return;
+              }
+            }
             closePanel();
             closeAsk();
           }}
@@ -275,7 +396,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
           <SheetContent
             side={wide ? "right" : "bottom"}
             showCloseButton={false}
-            className={cn("p-0", wide ? "data-[side=right]:w-[min(420px,90vw)] data-[side=right]:sm:max-w-none" : "h-[70dvh]")}
+            className={cn("p-0", wide ? cn("data-[side=right]:sm:max-w-none", full ? "data-[side=right]:w-screen" : "data-[side=right]:w-[min(420px,90vw)]") : full ? "h-dvh" : "h-[70dvh]")}
           >
             <SheetTitle className="sr-only">{tabs.find((t) => t.id === shown)?.label ?? "Evidence"}</SheetTitle>
             {panel}
@@ -287,7 +408,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
         <GuideDialog />
       </Suspense>
       <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
-      <CommandPalette />
+      <CommandPalette ask={ask} />
     </div>
   );
 }

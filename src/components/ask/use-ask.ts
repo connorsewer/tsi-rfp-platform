@@ -2,6 +2,7 @@
 
 import { parseJsonEventStream, readUIMessageStream, uiMessageChunkSchema, type UIMessage, type UIMessageChunk } from "ai";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { METER_PART, type Meter } from "@/lib/ask/meter";
 import type { Source } from "@/lib/ask/sources";
 import type { MySpend } from "@/lib/ask/spend";
 import type { TurnContext } from "@/lib/ask/turn";
@@ -14,7 +15,8 @@ import type { TurnContext } from "@/lib/ask/turn";
  * panel reads the saved steps until the turn ends.
  *
  * This reads the stream with `ai`'s own `readUIMessageStream` rather than `@ai-sdk/react`'s
- * `useChat`, which wants to own the history.
+ * `useChat`, which wants to own the history. What the stream changes lands once a frame, not once
+ * a chunk, and the meter (lib/ask/meter.ts) rides beside it: the turn's cost so far, never saved.
  */
 
 export type Part = UIMessage["parts"][number];
@@ -65,6 +67,8 @@ export interface AskSnapshot {
   conversations: ConversationRow[];
   /** "reconnecting" while a turn runs that this panel isn't reading the stream of. */
   link: "idle" | "streaming" | "reconnecting";
+  /** Where a turn pauses, as the last meter said: the header's line fills toward it. */
+  pause_usd: number | null;
 }
 
 /** How a sent message went: the turn's status once its stream ended ("running" when it dropped and the turn runs on), or why it didn't start. */
@@ -100,18 +104,50 @@ async function readJson<T>(res: Response): Promise<T | null> {
   }
 }
 
-/** The SSE body as UI message chunks; a line that doesn't parse is skipped, never drawn. */
-function chunks(body: ReadableStream<Uint8Array>): ReadableStream<UIMessageChunk> {
+/** The SSE body as UI message chunks; a line that doesn't parse is skipped, never drawn. The meter goes to `onMeter`, never into the message. */
+function chunks(body: ReadableStream<Uint8Array>, onMeter: (m: Meter) => void): ReadableStream<UIMessageChunk> {
   return parseJsonEventStream({ stream: body, schema: uiMessageChunkSchema }).pipeThrough(
     new TransformStream({
       transform(result, controller) {
-        if (result.success) controller.enqueue(result.value as UIMessageChunk);
+        if (!result.success) return;
+        const chunk = result.value as UIMessageChunk;
+        if (chunk.type !== METER_PART) return controller.enqueue(chunk);
+        const m = (chunk as { data?: Partial<Meter> }).data;
+        if (typeof m?.spent_usd === "number" && typeof m.pause_usd === "number") onMeter({ spent_usd: m.spent_usd, pause_usd: m.pause_usd });
       },
     }),
   );
 }
 
-const EMPTY: AskSnapshot = { conversation: null, turns: [], sources: {}, role: null, spend: null, conversations: [], link: "idle" };
+/**
+ * Review finding 2: a turn streams many chunks a second, and each one used to render the whole
+ * conversation. This gathers what they change into one update a frame, the latest of each field
+ * winning; `flush` applies whatever waits at once, as the stream ends.
+ */
+export function perFrame<T extends object>(
+  apply: (patch: T) => void,
+  frame: (run: () => void) => number = (run) => window.requestAnimationFrame(run),
+  cancel: (handle: number) => void = (handle) => window.cancelAnimationFrame(handle),
+): { push: (patch: T) => void; flush: () => void } {
+  let waiting: T | null = null;
+  let handle: number | null = null;
+  const flush = () => {
+    if (handle !== null) cancel(handle);
+    handle = null;
+    const patch = waiting;
+    waiting = null;
+    if (patch) apply(patch);
+  };
+  return {
+    push(patch) {
+      waiting = { ...waiting, ...patch };
+      handle ??= frame(flush);
+    },
+    flush,
+  };
+}
+
+const EMPTY: AskSnapshot = { conversation: null, turns: [], sources: {}, role: null, spend: null, conversations: [], link: "idle", pause_usd: null };
 
 /**
  * `id` is the conversation in `?ask=`: "new" until its first turn names it, when `onNamed` moves
@@ -162,7 +198,7 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
   useEffect(() => {
     idRef.current = id;
     if (streaming.current) return;
-    setSnap((s) => ({ ...EMPTY, role: s.role, spend: s.spend, conversations: s.conversations }));
+    setSnap((s) => ({ ...EMPTY, role: s.role, spend: s.spend, conversations: s.conversations, pause_usd: s.pause_usd }));
     void load(id);
   }, [id, load]);
 
@@ -213,13 +249,21 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
         onNamed(named);
       }
 
+      // The streaming turn's parts and its meter, applied once a frame; finished turns keep their objects, so they don't render again.
+      const live = perFrame<{ parts?: Part[]; meter?: Meter }>((patch) =>
+        setSnap((s) => ({
+          ...s,
+          pause_usd: patch.meter?.pause_usd ?? s.pause_usd,
+          turns: s.turns.map((t) => (t.turn_id === turn_id ? { ...t, ...(patch.parts && { parts: patch.parts }), ...(patch.meter && { spent_usd: patch.meter.spent_usd }) } : t)),
+        })),
+      );
       let dropped = false;
       try {
-        for await (const message of readUIMessageStream({ stream: chunks(res.body) }))
-          setSnap((s) => ({ ...s, turns: s.turns.map((t) => (t.turn_id === turn_id ? { ...t, parts: message.parts } : t)) }));
+        for await (const message of readUIMessageStream({ stream: chunks(res.body, (meter) => live.push({ meter })) })) live.push({ parts: message.parts });
       } catch {
         dropped = true;
       }
+      live.flush();
       streaming.current = null;
       setSnap((s) => ({ ...s, link: dropped ? "reconnecting" : "idle" }));
       const status = await load(named ?? conversation_id ?? null);
