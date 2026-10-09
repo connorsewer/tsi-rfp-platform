@@ -47,6 +47,8 @@ const REPLACE_SPEC = { label: "Replaced by a newer entry", hint: "Retires this o
 export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorName, historyCount, checks, action, replace, find, suggested }: TrustDecisionSheetProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  // DESIGN.md Motion: T opens the sheet at once; the button's click slides it in.
+  const [byKey, setByKey] = useState(false);
   const [choice, setChoice] = useState<Choice | null>(null);
   const [replacement, setReplacement] = useState<{ id: string; title: string } | null>(null);
   const [note, setNote] = useState("");
@@ -70,7 +72,7 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
   }
   const sheetOpen = open || !!decide;
 
-  useKeys([{ keys: "t", label: "Record a trust decision", run: () => setOpen(true) }], { group: "Library entry" });
+  useKeys([{ keys: "t", label: "Record a trust decision", run: () => (setByKey(true), setOpen(true)) }], { group: "Library entry" });
 
   const reset = () => {
     setChoice(null);
@@ -124,11 +126,11 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
     <>
       {dialog}
       {/* Audit A5-19: the button says what the sheet holds. */}
-      <Button size="sm" onClick={() => setOpen(true)}>
+      <Button size="sm" onClick={() => (setByKey(false), setOpen(true))}>
         Approve, retire or replace <KbdHint onDark>T</KbdHint>
       </Button>
       <Sheet open={sheetOpen} onOpenChange={onOpenChange}>
-        <SheetContent side="right" className="gap-0 p-0">
+        <SheetContent side="right" instant={byKey} className="gap-0 p-0">
           <form ref={formRef} onSubmit={submit} onKeyDown={(e) => submitOnModEnter(e)} className="flex h-full flex-col">
             <div className="border-b border-border px-5 pt-4 pb-3.5 pr-12">
               <SheetTitle className="text-title-sm font-semibold">Record trust decision</SheetTitle>

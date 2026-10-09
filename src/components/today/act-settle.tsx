@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { recordedJustNow } from "@/components/tsi/human-act";
-import { SPRING } from "@/lib/shell/motion";
 import { cn } from "@/lib/utils";
 
 /**
@@ -22,7 +21,7 @@ export function ActSettle({ children }: { children: ReactNode }) {
     heading.focus({ preventScroll: true });
   }, [fresh]);
   return (
-    <div ref={ref} className={cn("flex min-h-0 flex-1 flex-col [&_h2:focus]:outline-none", fresh && "animate-in fade-in slide-in-from-bottom-1 duration-(--dur-3)", fresh && SPRING)}>
+    <div ref={ref} className={cn("flex min-h-0 flex-1 flex-col [&_h2:focus]:outline-none", fresh && "animate-in fade-in slide-in-from-bottom-1 duration-(--dur-3) ease-out-ui")}>
       {children}
     </div>
   );
