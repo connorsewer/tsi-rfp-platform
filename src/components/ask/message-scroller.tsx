@@ -50,8 +50,9 @@ function MessageScrollerViewport({ className, ...props }: React.ComponentProps<t
   return (
     <MessageScrollerPrimitive.Viewport
       data-slot="message-scroller-viewport"
+      // Upstream's scrollbar-thumb/track-transparent aren't utilities here and Tailwind drops them silently: the scrollbar-color they stand for, written out (review on #459).
       className={cn(
-        "size-full min-h-0 min-w-0 scroll-fade-b scrollbar-thin scrollbar-gutter-stable overflow-y-auto overscroll-contain contain-content data-autoscrolling:scrollbar-thumb-transparent data-autoscrolling:scrollbar-track-transparent data-pending-scroll:invisible",
+        "size-full min-h-0 min-w-0 scroll-fade-b scrollbar-thin scrollbar-gutter-stable overflow-y-auto overscroll-contain contain-content data-autoscrolling:[scrollbar-color:transparent_transparent] data-pending-scroll:invisible",
         className,
       )}
       {...props}

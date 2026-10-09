@@ -394,12 +394,12 @@ export function AskPanel({
                 ask.turns.map((t) =>
                   replaced.has(t.turn_id) ? (
                     // An edited question's turn keeps what it changed until it is undone (WO-ask: editing never reverses a write).
-                    <MessageScrollerItem key={t.turn_id} messageId={t.turn_id} className="flex flex-col gap-1">
+                    <MessageScrollerItem key={t.key ?? t.turn_id} messageId={t.key ?? t.turn_id} className="flex flex-col gap-1">
                       <p className="truncate text-meta text-tertiary">Edited: {t.question}</p>
                       <UndoTurn state={ask.undo[t.turn_id]} idle={!running} undo={() => actions.undo(t.turn_id)} />
                     </MessageScrollerItem>
                   ) : (
-                    <Lands key={t.turn_id} turn={t}>
+                    <Lands key={t.key ?? t.turn_id} turn={t}>
                       <TurnView
                         turn={t}
                         latest={t === last}
@@ -466,7 +466,7 @@ const ICON_BUTTON = "inline-grid size-7 place-items-center rounded-sm text-muted
 function Lands({ turn, children }: { turn: ShownTurn; children: React.ReactNode }) {
   const [lands] = useState(turn.live);
   return (
-    <MessageScrollerItem messageId={turn.turn_id} scrollAnchor className={cn(lands && "animate-in fade-in-0 slide-in-from-bottom-1 duration-(--dur-2) ease-out-ui")}>
+    <MessageScrollerItem messageId={turn.key ?? turn.turn_id} scrollAnchor className={cn(lands && "animate-in fade-in-0 slide-in-from-bottom-1 duration-(--dur-2) ease-out-ui")}>
       {children}
     </MessageScrollerItem>
   );

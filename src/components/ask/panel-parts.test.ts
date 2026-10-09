@@ -145,6 +145,13 @@ describe("the panel", () => {
     expect(withTurn(running, turn("t2", { status: "done", spent_usd: 0.02 }))).toEqual([turn("t1"), turn("t2", { status: "done", spent_usd: 0.02 })]);
     expect(ids(withTurn(running, turn("t3")))).toEqual(["t1", "t2", "t3"]);
   });
+
+  it("keeps the key a turn was sent with when its saved copy replaces it (review on #459)", () => {
+    const sent = [turn("t1"), turn("t2", { status: "running", key: "sent-a" })];
+    expect(withTurn(sent, turn("t2", { status: "done" }))[1].key).toBe("sent-a");
+    expect(withTurn(sent, turn("t1", { status: "done" }))[0].key).toBeUndefined();
+    expect(mergeLatest(sent, [turn("t1"), turn("t2", { status: "done" })], null).turns.map((t) => t.key)).toEqual([undefined, "sent-a"]);
+  });
 });
 
 describe("the running line's clock (R4a)", () => {
