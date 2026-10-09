@@ -24,7 +24,26 @@ export function sourceFiles(dir: string): string[] {
   });
 }
 
-export const isServerActionFile = (src: string) => /^\s*["']use server["']/.test(src);
+/** A file whose first statement is the directive, comments before it allowed. */
+export const isServerActionFile = (src: string) => /^(?:\s*(?:\/\/[^\n]*\n|\/\*[\s\S]*?\*\/))*\s*["']use server["']/.test(src);
+
+/** The directive as a statement anywhere else: inside a function body, which Next.js allows and this scan can't read. */
+const INLINE_DIRECTIVE = /^\s*["']use server["'];?\s*$/m;
+
+/** An export `functions()` reads. A type export is erased, so a "use server" file may keep one. */
+const KNOWN_EXPORT = /^export (?:(?:async )?function \w+|const \w+ = (?:async )?(?:\(|\w+\()|type |interface )/;
+
+/**
+ * The exports of a "use server" file in a form the scan can't read: a typed or generic const, a
+ * default export, a re-export, a destructured export. Each is a door past the gate table and the
+ * parity guard until it is written as one of the forms `functions()` knows, so the tests fail on any.
+ */
+export function unreadExports(src: string): string[] {
+  return src
+    .split("\n")
+    .filter((line) => /^export\b/.test(line) && !KNOWN_EXPORT.test(line))
+    .map((line) => line.trim());
+}
 
 /**
  * Top-level functions in a file, by name, with their bodies (up to the next top-level declaration).
@@ -71,18 +90,36 @@ export function gatesIn(src: string, definitionGates?: (name: string) => GateSet
         if (g === f) continue;
         const theirs = own.get(g.name)!;
         if (theirs.size === 0 || !new RegExp(`\\b${g.name}\\s*\\(`).test(f.body)) continue;
-        for (const kind of theirs) if (!mine.has(kind)) (mine.add(kind), (grew = true));
+        for (const kind of theirs) {
+          if (mine.has(kind)) continue;
+          mine.add(kind);
+          grew = true;
+        }
       }
     }
   }
   return new Map(fns.filter((f) => f.exported).map((f) => [f.name, [...own.get(f.name)!].sort() as GateSet]));
 }
 
+const allFiles = (src: string) => sourceFiles(src).map((file) => ({ rel: relative(src, file), text: readFileSync(file, "utf8") }));
+
 /** Every "use server" file under `src`, with its path relative to `src` and its text. */
 function actionFiles(src: string): Array<{ rel: string; text: string }> {
-  return sourceFiles(src)
-    .map((file) => ({ rel: relative(src, file), text: readFileSync(file, "utf8") }))
-    .filter((f) => isServerActionFile(f.text));
+  return allFiles(src).filter((f) => isServerActionFile(f.text));
+}
+
+/**
+ * What the scan can't read under `src`, one line each: an export of an action file in a form
+ * `functions()` doesn't know, or a "use server" directive inside a function of another file. The
+ * gate test and the parity guard fail while this isn't empty, so the scan fails closed.
+ */
+export function scanProblems(src: string): string[] {
+  const out: string[] = [];
+  for (const { rel, text } of allFiles(src)) {
+    if (isServerActionFile(text)) for (const line of unreadExports(text)) out.push(`${rel}: ${line} (write it as export async function, or export const x = serverAction(…))`);
+    else if (INLINE_DIRECTIVE.test(text)) out.push(`${rel}: "use server" inside a function (move the action to a file that starts with the directive)`);
+  }
+  return out.sort();
 }
 
 const sorted = <T>(out: Record<string, T>) => Object.fromEntries(Object.entries(out).sort(([a], [b]) => a.localeCompare(b)));

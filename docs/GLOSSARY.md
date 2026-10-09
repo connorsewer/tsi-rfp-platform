@@ -35,6 +35,16 @@ Something the RFP says the response must do or include, in the RFP's own words.
 **Question**:
 One thing the RFP asks TSI to answer. It has one answer.
 
+**Document**:
+The answers of an RFP read as one proposal, in order under the RFP's headings, on Draft › Document. Writers land there. "As it prints" shows it in the brand's face.
+_Avoid_: draft (for the page)
+
+**Section**:
+One top-level heading of the Document and the answers under it. A writer marks a section ready; a reviewer reads it once and returns it or lets it stand.
+
+**Brief**:
+What a writer sees at the top of the Document's outline: the questions that are theirs, what is due and what is waiting on them.
+
 ## People
 
 **Super admin**, **writer**, **viewer**:
@@ -64,6 +74,15 @@ _Avoid_: content library, knowledge base
 
 **Fact**:
 One checked statement about TSI in the facts registry, such as a headcount. Answers cite facts. A librarian approves them.
+
+**Scoped fact value**:
+A fact's value kept for one RFP or one line of business, which outranks the registry's value there and nowhere else. An RFP's value outranks its line of business's.
+
+**Fact request**:
+A writer's ask to change a fact they don't own, waiting on its owner. The owner applies it or dismisses it.
+
+**Variant**:
+A library entry's sibling for one line of business, made from an accepted change when the writer chose "New variant".
 
 **Proposed change**:
 A change that waits for a person to accept it, shown as a redline. It can come from Word, the drafting notes, the consistency pass or Ask.
@@ -103,6 +122,15 @@ How the record marks an act a person took through Ask.
 
 **Marked conversation**:
 A conversation that has read text nobody at TSI wrote. It stays marked and never offers memory.
+
+**Interrupted turn**:
+A turn whose process was replaced by an update mid-answer. It shows "Interrupted by an update" with the steps that finished, and never resumes on its own; Continue is a new turn.
+
+**View**:
+What a page shows one person, as data, read through the page's own loader. Ask reads pages only through views, and every page has one or a reason it doesn't.
+
+**Card**:
+A show act waiting for a press, made on the server with its input, its preview, the versions it read and a seal. A changed card is stale; a card whose versions moved is refused.
 
 **Allowance**:
 What one person may spend on AI in a week: $20 for writers and super admins, $5 for viewers (D-182).

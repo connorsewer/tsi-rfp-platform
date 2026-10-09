@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ACTION_GATES, OPEN, OPEN_FILES } from "./action-gates";
-import { functions, gatesIn, scanActionGates } from "./action-scan";
+import { functions, gatesIn, scanActionGates, scanProblems } from "./action-scan";
 import { definitionGates } from "@/lib/actions/registry";
 
 /**
@@ -18,8 +18,9 @@ const isOpen = (key: string) => Boolean(OPEN[key]) || Boolean(OPEN_FILES[key.spl
 describe("server action gates", () => {
   const scanned = scanActionGates(join(process.cwd(), "src"), definitionGates);
 
-  it("finds the server actions", () => {
+  it("finds the server actions, and reads every export of every action file", () => {
     expect(Object.keys(scanned).length).toBeGreaterThan(200);
+    expect(scanProblems(join(process.cwd(), "src"))).toEqual([]);
   });
 
   it("gates every server action, or lists why it is open", () => {
