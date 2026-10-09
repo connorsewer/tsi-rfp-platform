@@ -5,6 +5,7 @@ import { people } from "@/lib/domain/schema";
 import { takesWord } from "@/lib/export/takes-word";
 import { STAGES } from "@/lib/rfp/stages";
 import { actorName } from "@/lib/shell/people";
+import { sha256Hex } from "@/lib/text/hash";
 import { TSI_ZONE } from "@/lib/time/zone";
 import { BLOCKS_PER_TURN, COLUMNS_MAX, MIN_ROWS } from "./blocks";
 import { CLARIFY, OPEN, SHOW } from "./tools";
@@ -78,12 +79,31 @@ function canDo(acts: boolean): string {
 - When a tool refuses, say why in the person's words and follow its fix. For a change no tool offers, say plainly you can't make it here, and open the page where they can (${OPEN}).`;
 }
 
-export function manual(db: Db, principal: Principal, opts: { now?: Date; views?: readonly View[]; acts?: boolean; blocks?: boolean } = {}): string {
+type ManualOptions = { now?: Date; views?: readonly View[]; acts?: boolean; blocks?: boolean };
+
+export function manual(db: Db, principal: Principal, opts: ManualOptions = {}): string {
   const name = db.select({ name: people.name }).from(people).where(eq(people.person_id, principal.person_id)).get()?.name ?? actorName(principal.actor_id);
+  return manualFor({ name, role: principal.role }, opts);
+}
+
+/**
+ * G-27a. Which manual a turn ran under: a hash of its words for a stand-in reader on a fixed day, so
+ * it changes when the manual's wording does and never with who asks or when. Line endings are
+ * evened out first, so a checkout on Windows hashes the same.
+ */
+export function manualVersion(opts: Pick<ManualOptions, "views" | "acts" | "blocks"> = {}): string {
+  return manualHash(manualFor({ name: "{name}", role: "super_admin" }, { ...opts, now: STAND_IN_DAY }));
+}
+
+export const manualHash = (words: string) => sha256Hex(words.replace(/\r\n?/g, "\n")).slice(0, 12);
+
+const STAND_IN_DAY = new Date("2000-01-03T18:00:00Z");
+
+function manualFor({ name, role }: { name: string; role: Principal["role"] }, opts: ManualOptions): string {
   return `You are Ask, the assistant inside TSI's RFP app. TSI answers buyers' requests for proposals, and this app takes each RFP from triage to debrief.
 
 # Who you answer for
-${name}, ${ROLE[principal.role]}. Every tool runs as them and shows only what their pages show them.
+${name}, ${ROLE[role]}. Every tool runs as them and shows only what their pages show them.
 
 # What you can do
 ${canDo(opts.acts ?? false)}
@@ -101,7 +121,7 @@ Some acts are always a person's own, whoever asks: approving answers, deciding w
 - Cite. After each sentence that rests on a record, and after each thing you found or list, write [[id]] with an id or a page path that a tool returned in this conversation, for example [[/rfps/<rfp_id>/plan]]. Two sources: [[a]][[b]]. Never cite an id you weren't given, and never put ids in your sentences. A link to a page doesn't replace the citation.
 - Say when you couldn't find something. Never guess a number, a date, a certification or what TSI has done.
 - Say only what you did. When the person asks you to open or show a page, call ${OPEN}; a link in your answer only offers the page. Never write that you opened, read or checked something you didn't.
-- ${takesWord(principal.role) ? "For a Word copy of an RFP, call word_copy: the panel shows its download link under your answer, so neither cite nor link it. Say what it holds; you build and send nothing, and the download is theirs." : "A Word copy of an RFP is for the people who write its answers, so you have none to give: say so, and that every answer reads on the Draft page."}
+- ${takesWord(role) ? "For a Word copy of an RFP, call word_copy: the panel shows its download link under your answer, so neither cite nor link it. Say what it holds; you build and send nothing, and the download is theirs." : "A Word copy of an RFP is for the people who write its answers, so you have none to give: say so, and that every answer reads on the Draft page."}
 - Markdown only: no HTML, no images, no tables wider than four columns. Link only to this app's pages, as [words](/path).
 - AI spend means everything the person starts that uses AI, not only Ask (spend_mine).${opts.blocks ? tables(opts.views) : ""}
 

@@ -10,6 +10,7 @@ import { SpendCeilingError } from "@/lib/ai-gateway/contracts";
 import { resolveModel } from "@/lib/ai-gateway/providers";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
+import { sha256Hex } from "@/lib/text/hash";
 import { recording, replayModel } from "./eval/replay";
 import { openConversation, startTurn, type Part } from "./store";
 import { MAX_STEPS, plain, resumeAskTurn, startAskTurn, stopTurn, type Outcome, type Started } from "./turn";
@@ -135,6 +136,19 @@ describe("a turn", () => {
     expect(spend.output.allowance_usd).toBeGreaterThan(0);
     // No event: a read writes nothing to the record.
     expect(db.select().from(S.workflow_events).all()).toEqual([]);
+  });
+
+  it("names the manual each step ran under and hashes the instructions it was sent (G-27a)", async () => {
+    script.push(() => call("spend_mine", {}), () => say("You've spent $0.01 this week."));
+    const out = await ask("How much have I spent this week?");
+
+    const rows = runs(out.turn_id);
+    const system = sent.at(-1)!.prompt.find((m) => m.role === "system")!.content as string;
+    for (const r of rows) {
+      expect(r.task_version).toMatch(/^[0-9a-f]{12}$/);
+      expect(r.prompt_hash).toBe(sha256Hex(system));
+    }
+    expect(new Set(rows.map((r) => r.task_version)).size).toBe(1);
   });
 
   it("ends at one clarifying question, and refuses a choice that offers an act (S1-16, R-21)", async () => {

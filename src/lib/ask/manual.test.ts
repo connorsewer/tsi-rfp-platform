@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Principal } from "@/lib/actions/principal";
 import { openDb } from "@/lib/domain/db";
-import { manual } from "./manual";
+import { manual, manualHash, manualVersion } from "./manual";
+import { VIEWS } from "./views";
 
 // What Ask is told it can do: read only in step 1, and in step 2 the changes its act tools offer, only on the person's word.
 
@@ -33,5 +34,30 @@ describe("Ask's manual", () => {
     const viewer = manual(db, { ...neil, role: "viewer" }, { now: NOW });
     expect(viewer).not.toContain("word_copy");
     expect(viewer).toContain("A Word copy of an RFP is for the people who write its answers, so you have none to give: say so, and that every answer reads on the Draft page.");
+  });
+});
+
+describe("the manual's version (G-27a)", () => {
+  const db = openDb(":memory:");
+  const views = VIEWS.map((v) => ({ ...v }));
+
+  it("is the same whoever asks, whatever the day, and names no one", () => {
+    const v = manualVersion({ acts: false, blocks: true });
+    expect(v).toMatch(/^[0-9a-f]{12}$/);
+    expect(manualVersion({ acts: false, blocks: true })).toBe(v);
+    // A different reader and day change the words Ask is sent, never the version.
+    expect(manual(db, neil, { now: NOW })).not.toBe(manual(db, { ...neil, role: "viewer" }, { now: new Date("2026-12-01T12:00:00Z") }));
+    expect(manualHash(manual(db, neil, { now: NOW }))).not.toBe(v);
+  });
+
+  it("changes on a one-word edit to the manual", () => {
+    const before = manualVersion({ views });
+    const edited = views.map((v, i) => (i === 0 ? { ...v, title: `${v.title} page` } : v));
+    expect(manualVersion({ views: edited })).not.toBe(before);
+    expect(manualVersion({ views: views.map((v) => ({ ...v })) })).toBe(before);
+  });
+
+  it("reads Windows line endings as the same words", () => {
+    expect(manualHash("one\r\ntwo\rthree")).toBe(manualHash("one\ntwo\nthree"));
   });
 });

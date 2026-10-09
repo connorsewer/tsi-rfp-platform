@@ -17,7 +17,7 @@ import { ai_runs, ask_turns } from "@/lib/domain/schema";
 import { sha256Hex } from "@/lib/text/hash";
 import { stripPlanted } from "@/lib/ai-gateway/trust-boundary";
 import { citable, citations } from "./cite";
-import { manual } from "./manual";
+import { manual, manualVersion } from "./manual";
 import { METER_PART, type Meter } from "./meter";
 import { beat, endTurn, historyFor, restoreLost, resumeTurn, saveStep, startTurn, type Busy, type Ended, type Part } from "./store";
 import { lostOutcome, mayAct } from "./acts";
@@ -41,7 +41,8 @@ import type { View } from "./view";
  * - The history is built from the saved turns, never from what a browser sends.
  */
 
-export const ASK_TASK = { id: "AI-TASK-035", version: "1" } as const;
+/** Its version on each run is the manual's (`manualVersion`, G-27a). */
+export const ASK_TASK = { id: "AI-TASK-035" } as const;
 /** A runaway loop ends here, as a pause the person can continue. */
 export const MAX_STEPS = 12;
 const BEAT_MS = 60_000;
@@ -248,17 +249,24 @@ async function runTurn(
   const read = readSoFar(history);
   const rfp_id = req.context.rfp_id ?? null;
 
+  // G-27a: each run names the manual it ran under and hashes the instructions it was sent.
+  const acts = mayAct(principal);
+  const blocks = askBlocksOn();
+  const system = manual(db, principal, { now: now(), views: opts.views, acts, blocks });
+  const task_version = manualVersion({ views: opts.views, acts, blocks });
+  const prompt_hash = sha256Hex(system);
+
   const wrap = opts.wrap ?? ((m: LanguageModel) => m);
   const model = wrap(
     checkedModel(
       provider,
       model_id,
-      { rfp_id, correlation_id: turn_id, task_id: ASK_TASK.id, task_version: ASK_TASK.version, kind: "generate", model_id, tier, prompt_hash: sha256Hex(turn_id), schema_version: TASK_SCHEMA_VERSION, spend_owner: principal.actor_id, via: "ask" },
+      { rfp_id, correlation_id: turn_id, task_id: ASK_TASK.id, task_version, kind: "generate", model_id, tier, prompt_hash, schema_version: TASK_SCHEMA_VERSION, spend_owner: principal.actor_id, via: "ask" },
       db,
       opts.model?.({ provider, model_id }),
     ),
   );
-  const instructions = cachedCall(provider, ASK_TASK.id, manual(db, principal, { now: now(), views: opts.views, acts: mayAct(principal), blocks: askBlocksOn() }));
+  const instructions = cachedCall(provider, ASK_TASK.id, system);
   const pause = policy.ask.turn_pause_usd.value;
   const acted = () => actSpend(db, turn_id, ASK_TASK.id);
   // A resumed turn's steps before it failed: the meter and the step limit count them too.
@@ -296,13 +304,13 @@ async function runTurn(
         rfp_id,
         correlation_id: turn_id,
         task_id: ASK_TASK.id,
-        task_version: ASK_TASK.version,
+        task_version,
         kind: "generate",
         provider,
         model_id,
         tier,
         judge_adapter: null,
-        prompt_hash: sha256Hex(`${turn_id}:${steps}`),
+        prompt_hash,
         schema_version: TASK_SCHEMA_VERSION,
         retrieval_snapshot_id: null,
         source_reference_ids: [],
