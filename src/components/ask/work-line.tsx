@@ -1,9 +1,10 @@
 "use client";
 
 import { ChevronRight } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { usdFine } from "@/lib/format/money";
 import { cn } from "@/lib/utils";
+import { Shimmer } from "./shimmer";
 import type { Part, ShownTurn } from "./use-ask";
 
 /**
@@ -12,6 +13,10 @@ import type { Part, ShownTurn } from "./use-ask";
  * the stream's meter (lib/ask/meter.ts), and changes without rolling. When the turn ends it folds
  * to "Worked for 4s" with what it read and what it cost, one click from every step. The panel's
  * one live region speaks for it, so the line itself stays quiet to a screen reader.
+ *
+ * R4a: something true is on screen within half a second of Enter. The running line counts the
+ * seconds from the first frame ("Reading your question · 0s"), and its words carry the screen's
+ * one pulse: a sweep in place of the dot, which comes back, still, under reduced motion.
  */
 
 export interface ToolPart {
@@ -79,10 +84,64 @@ export function liveVerb(parts: Part[]): string {
   return "Thinking it through";
 }
 
+/** "4s", "1m 12s". */
+export function seconds(s: number): string {
+  return s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${s % 60}s`;
+}
+
 function took(turn: ShownTurn): string {
   const ms = turn.finished_at ? new Date(turn.finished_at).getTime() - new Date(turn.started_at).getTime() : 0;
-  const s = Math.max(1, Math.round(ms / 1000));
-  return s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${s % 60}s`;
+  return seconds(Math.max(1, Math.round(ms / 1000)));
+}
+
+/** Whole seconds from `from` to `now`; never below zero, for a server clock a little ahead of the browser's. */
+export function elapsed(from: number, now: number): number {
+  return Math.max(0, Math.floor((now - from) / 1000));
+}
+
+/** How long until the count next turns over, so the clock ticks on the second rather than drifting across it. */
+export function untilNextSecond(from: number, now: number): number {
+  return 1000 - (Math.max(0, now - from) % 1000);
+}
+
+/**
+ * Where the running line's clock counts from. A turn this panel sent counts from Enter: the
+ * pending turn's start is the browser's own clock, and it keeps it when the server names the turn.
+ * A turn found running after a reload counts from the server's start. A turn Retry sets running
+ * again (`restarted`) counts from the press, not from when it first began. A turn that isn't
+ * running has no clock.
+ */
+export function clockFrom(turn: Pick<ShownTurn, "status" | "started_at">, restarted: number | null): number | null {
+  if (turn.status !== "running") return null;
+  return restarted ?? Date.parse(turn.started_at);
+}
+
+/** The seconds the running line shows, ticking on the second; null once the turn stops running. */
+function useClock(turn: ShownTurn): number | null {
+  const { status, started_at } = turn;
+  const running = status === "running";
+  const [shown, setShown] = useState<number | null>(() => (running ? elapsed(Date.parse(started_at), Date.now()) : null));
+  // A turn that starts running again while this line is on screen (Retry) counts again from the press.
+  const [was, setWas] = useState(running);
+  const [retried, setRetried] = useState(false);
+  if (was !== running) {
+    setWas(running);
+    setRetried(running);
+    setShown(running ? 0 : null);
+  }
+  useEffect(() => {
+    const from = clockFrom({ status, started_at }, retried ? Date.now() : null);
+    if (from === null) return;
+    let timer: ReturnType<typeof setTimeout>;
+    const tick = () => {
+      const now = Date.now();
+      setShown(elapsed(from, now));
+      timer = setTimeout(tick, untilNextSecond(from, now));
+    };
+    tick();
+    return () => clearTimeout(timer);
+  }, [status, started_at, retried]);
+  return running ? shown : null;
 }
 
 const isAct = (t: ToolPart) => !READS.has(toolName(t));
@@ -115,17 +174,22 @@ function tally(tools: ToolPart[]): string {
 
 export function WorkLine({ turn }: { turn: ShownTurn }) {
   const [open, setOpen] = useState(false);
+  const clock = useClock(turn);
   const tools = turn.parts.filter(isTool) as ToolPart[];
-  if (turn.status === "running")
+  if (turn.status === "running") {
+    const now = liveVerb(turn.parts);
     return (
       <p className="flex items-center gap-2 text-meta text-tertiary">
-        <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-activity motion-safe:animate-pulse" />
-        <span key={liveVerb(turn.parts)} className="truncate motion-safe:animate-morph">
-          {liveVerb(turn.parts)}
+        {/* The sweep is the line's one pulse; under reduced motion or forced colours it stops and the still dot says Ask is at work. */}
+        <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-activity motion-safe:not-forced-colors:hidden" />
+        <span key={now} className="min-w-0 motion-safe:animate-morph">
+          <Shimmer className="block truncate">{now}</Shimmer>
         </span>
+        {clock !== null && <span className="shrink-0 tabular-nums">· {seconds(clock)}</span>}
         {turn.spent_usd > 0 && <span className="ml-auto shrink-0 tabular-nums">{usdFine(turn.spent_usd)}</span>}
       </p>
     );
+  }
   if (!tools.length && !turn.spent_usd) return null;
   const summary = [`Worked for ${took(turn)}`, tally(tools), turn.spent_usd ? usdFine(turn.spent_usd) : null].filter(Boolean).join(" · ");
   return (

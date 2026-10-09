@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ACTION_GATES, OPEN, OPEN_FILES } from "./action-gates";
-import { functions, gatesIn, scanActionGates, scanProblems } from "./action-scan";
+import { functions, gatesIn, scanActionGates, scanProblems, scanServerActions } from "./action-scan";
 import { definitionGates } from "@/lib/actions/registry";
 
 /**
@@ -30,6 +30,13 @@ describe("server action gates", () => {
 
   it("matches the table: every action's gate is the one recorded, and the table names no action that is gone", () => {
     expect(scanned).toEqual(ACTION_GATES);
+  });
+
+  it("keeps the operator's controls off Ask: no action that reaches operator() serves a definition (G-08)", () => {
+    const served = scanServerActions(join(process.cwd(), "src"));
+    const offenders = Object.entries(scanned).filter(([key, gates]) => gates.includes("operator") && served[key]).map(([key]) => key);
+    expect(offenders).toEqual([]);
+    expect(Object.values(scanned).some((gates) => gates.includes("operator"))).toBe(true);
   });
 
   it("lists no open action that no longer exists or is now gated", () => {

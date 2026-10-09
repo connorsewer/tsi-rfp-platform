@@ -1303,3 +1303,11 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Values.** The new values go in `src/config/policy.ts` at Connor's numbers, for a super admin to approve on /policy (D-090): the viewer allowance ($5), the system share (25%) and the turn pause ($0.50).
 - **Takes effect** with Ask step 0 (`docs/work-orders/WO-ask.md`). Until then, D-178's pool applies.
 - **Amended 9 Oct (G-03).** Search and ask's suggested answer is an AI read too: it is charged to the person who asks, and a viewer's $5 a week covers it alongside read-only Ask.
+
+## D-183 · 2026-10-09 · The operator keeps the platform, named on the server
+- **Why.** The enterprise readiness review (G-08) found that any super admin could change the platform itself: which models run, backups, CRM write-back, agent keys' lanes and wake addresses. Nikki runs TSI's work as a super admin. Connor keeps the platform. Those are different jobs.
+- **Who.** `OPERATOR_EMAILS` on the server, comma-separated, matched (trimmed, lowercased) against the signed-in super admin's People email. Nothing in the app or the agent surface can grant it. An address shared by two accounts names nobody. A People row without an account doesn't count, since it can't sign in. If two accounts ever do share a listed address, the fix is outside the app: correct the rows directly or change `OPERATOR_EMAILS`.
+- **Unset** means every super admin is an operator, as before. **Set with sign-in off** means nobody is.
+- **The operator's acts:** model tiers, backup now and restore test, CRM write-back and its switch, agent key lanes above read and key changes, wake addresses. They are also any change to an operator's own account, or any new row carrying an operator's address: their email, a sign-in link, their role, turning them off, marking them left, and adding someone (on People or from Intake routing) with a listed address. These acts are in `ASK_EXCLUDED`, so no Ask turn or agent key runs them. Revoking someone's key stays a super admin's, because revoking only takes power away.
+- **What others see.** Settings shows a person who isn't an operator who keeps those groups, by name from People, never by address.
+- **Later.** If TSI wants operators visible or managed in the app, the list becomes an `accounts.operator` column.
