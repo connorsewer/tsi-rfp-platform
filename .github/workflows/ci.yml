@@ -89,7 +89,7 @@ jobs:
           skip "Skipped the long steps: only Markdown changed, on base ${base}, whose check is green."
 
       - if: steps.plan.outputs.full == 'true'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
@@ -137,7 +137,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
