@@ -92,7 +92,7 @@ export default async function GoNoGoPage({ params }: PageProps<"/rfps/[rfp_id]/d
             Share
           </h2>
           <Quiet>A read-only link to this version for someone on the People list, to open on any device with no account. It shows the summary and nothing else.</Quiet>
-          {writes && <ShareSummary people={directory} sequence={latest.sequence} share={shareGoNoGoAct.bind(null, rfp_id)} />}
+          {writes ? <ShareSummary people={directory} sequence={latest.sequence} share={shareGoNoGoAct.bind(null, rfp_id)} /> : <Quiet>A writer or super admin makes or withdraws a link.</Quiet>}
           <SharedLinks links={links} withdraw={writes ? unshareGoNoGoAct.bind(null, rfp_id) : null} />
         </section>
       </div>
