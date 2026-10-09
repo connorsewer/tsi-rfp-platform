@@ -7,7 +7,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, use
 import { useKeys } from "@/components/shell/keymap";
 import { useShellState } from "@/components/shell/shell-state";
 import { useZone } from "@/components/shell/zone";
-import { KbdHint } from "@/components/tsi/kbd-hint";
+import { KbdHint, usePlatformKeys } from "@/components/tsi/kbd-hint";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Textarea } from "@/components/ui/textarea";
@@ -97,6 +97,7 @@ export function AskPanel({
   const shell = useShellState();
   const zone = useZone();
   const title = usePageTitle();
+  const keys = usePlatformKeys();
   const named = useCallback((id: string) => void setAskId(id), [setAskId]);
   const ask = useAsk(askId, named);
   const { send, stop } = ask;
@@ -356,10 +357,10 @@ export function AskPanel({
         <button type="button" onClick={newConversation} aria-label="New conversation" className={ICON_BUTTON}>
           <Plus aria-hidden className="size-4" />
         </button>
-        <button type="button" onClick={() => onSize(full ? "dock" : "full", "click")} aria-label={full ? "Back to the panel" : "Full size"} title={full ? "Back to the panel (⌘⇧J)" : "Full size (⌘⇧J)"} className={ICON_BUTTON}>
+        <button type="button" onClick={() => onSize(full ? "dock" : "full", "click")} aria-label={full ? "Back to the panel" : "Full size"} title={keys(full ? "Back to the panel (⌘⇧J)" : "Full size (⌘⇧J)")} className={ICON_BUTTON}>
           {full ? <Minimize2 aria-hidden className="size-4" /> : <Maximize2 aria-hidden className="size-4" />}
         </button>
-        <button type="button" onClick={onClose} aria-label="Close Ask" title="Close (⌘J)" className={ICON_BUTTON}>
+        <button type="button" onClick={onClose} aria-label="Close Ask" title={keys("Close (⌘J)")} className={ICON_BUTTON}>
           <X aria-hidden className="size-4" />
         </button>
         <div aria-hidden className="pointer-events-none absolute inset-x-0 -bottom-px h-0.5 overflow-hidden">

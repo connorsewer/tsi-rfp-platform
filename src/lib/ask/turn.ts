@@ -358,7 +358,7 @@ async function runTurn(
 /** How a turn ended, from what its last step did. */
 function ending(t: { failure: unknown; aborted: boolean; last: StepResult<ToolSet> | null; spent: number; pause: number }): { status: Ended; note: string | null } {
   if (t.failure) {
-    if (t.failure instanceof SpendCeilingError && t.failure.scope === "person") return { status: "over_allowance", note: "You've reached this week's AI allowance." };
+    if (t.failure instanceof SpendCeilingError && t.failure.scope === "person") return { status: "over_allowance", note: note("over_allowance") };
     return { status: "failed", note: plain(t.failure) };
   }
   if (t.aborted) return { status: "stopped", note: null };

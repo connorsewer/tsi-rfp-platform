@@ -1,8 +1,8 @@
 import { appHref, parseAnswer, type Block, type Inline } from "@/lib/ask/markdown";
+import { NOTES, note } from "@/lib/actions/refusals";
 import { MAX_RETRIES } from "@/lib/ask/retry";
 import type { MySpend } from "@/lib/ask/spend";
 import type { FailedWrote } from "@/lib/ask/undo";
-import { usdGrouped } from "@/lib/format/money";
 import type { Part, ShownTurn } from "./use-ask";
 import { isTool, toolName, type ToolPart } from "./work-line";
 
@@ -105,7 +105,8 @@ export function endingWords(turn: ShownTurn, spend: MySpend | null, zone: string
         ? { says: `This turn has used ${turn.note.match(/\$\d+(?:\.\d+)?/)?.[0] ?? "its limit"}. Keep going?` }
         : { says: "Ask has taken as many steps as one turn allows. Keep going?" };
     case "over_allowance":
-      return { says: `You've used your ${spend ? usdGrouped(spend.allowance_usd) : "AI allowance"} for this week.`, more: spend ? `Ask can take new work again ${resetWords(spend.resets_at, zone)}.` : undefined };
+      // Audit B3 and DESIGN's spend ring: the sentence at the allowance carries no dollars; the spend line has them.
+      return { says: spend ? `${NOTES.over_allowance.did}: ${NOTES.over_allowance.why}. It starts again ${resetWords(spend.resets_at, zone)}.` : note("over_allowance") };
     case "interrupted":
       return { says: "Interrupted by an update." };
     case "failed": {

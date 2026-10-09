@@ -27,6 +27,7 @@ const ARGS: { [K in RefusalKey]: Parameters<(typeof REFUSALS)[K]> } = {
   card_moved_on: [{ what: "the plan" }],
   card_fixed: [],
   card_bad_input: [],
+  drafter_stopped: [{ scope: "person" }],
   job_no_actor: [],
   job_turned_off: [],
   job_no_account: [],

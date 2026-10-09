@@ -96,6 +96,14 @@ export const REFUSALS = {
   card_fixed: () => ({ code: "invalid_input", did: "That press didn't count", why: "the card doesn't offer that change", next: "Make a fresh card with the new value." }),
   card_bad_input: () => ({ code: "invalid_input", did: "Nothing was changed", why: "the act couldn't run as the card has it", next: "Make a fresh card." }),
 
+  // ------------------------------------------------------------------ the drafter, when a spend check stops it
+  drafter_stopped: (a: { scope: "person" | "pool" | "people" }) => ({
+    code: "over_allowance",
+    did: "The drafter didn't run",
+    why: a.scope === "person" ? NOTES.over_allowance.why : a.scope === "people" ? NOTES.spend_people.why : NOTES.spend_pool.why,
+    next: a.scope === "person" ? NOTES.over_allowance.next : NOTES.spend_pool.next,
+  }),
+
   // ------------------------------------------------------------------ jobs acting for a person
   job_no_actor: () => ({ code: "not_allowed", did: "Nothing was done", why: "nobody is named on this job, so it can't act for anyone", next: "Start it again from the page." }),
   job_turned_off: () => ({ code: "not_allowed", did: "Nothing more was done", why: "the person who started this can't sign in any more", next: "Someone who can should start it again." }),
@@ -145,6 +153,7 @@ export function sentence(entry: Entry): string {
 export const NOTES = {
   busy_answering: { did: "Nothing was sent", why: "Ask is still answering in this conversation", next: "Wait for it, or stop it." },
   busy_retrying: { did: "Nothing was tried again", why: "Ask is already trying this again", next: "Wait for its answer." },
+  over_allowance: { did: "Ask stopped", why: "your AI allowance for this week is used up", next: "It starts again on Monday." },
   spend_pool: { did: "Ask stopped", why: "the team's AI allowance for this week is used up", next: "Settings › System shows the week's spend; the allowance is set by policy." },
   spend_people: { did: "Ask stopped", why: "the share of this week's AI allowance for people is used up", next: "Settings › System shows the week's spend; the allowance is set by policy." },
   provider_key: { did: "Ask stopped", why: "the AI provider turned the request away", next: "A super admin can check its key on Settings › System." },

@@ -56,7 +56,7 @@ describe("the live region's words", () => {
     expect(words({ status: "done" })).toBe(null);
     expect(words({ status: "paused", note: "Paused at $0.50. Continue?" })).toEqual({ says: "This turn has used $0.50. Keep going?" });
     expect(words({ status: "paused", note: "Step limit" })).toEqual({ says: "Ask has taken as many steps as one turn allows. Keep going?" });
-    expect(words({ status: "over_allowance" })).toEqual({ says: "You've used your $20 for this week.", more: "Ask can take new work again Monday at 12:00 AM CT." });
+    expect(words({ status: "over_allowance" })).toEqual({ says: "Ask stopped: your AI allowance for this week is used up. It starts again Monday at 12:00 AM CT." });
     expect(words({ status: "interrupted" })).toEqual({ says: "Interrupted by an update." });
     expect(words({ status: "failed", note: "The model didn't answer", wrote: "nothing" })).toEqual({ says: "The model didn't answer. Nothing was changed." });
     expect(words({ status: "needs_you", note: "Pick who owns section 3" })).toEqual({ says: "Pick who owns section 3.", more: "It's on Plan & assign." });
