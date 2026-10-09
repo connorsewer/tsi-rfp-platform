@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TSI RFX Platform
 
-## Getting Started
+One Next.js app (App Router, TypeScript, SQLite) that takes an RFP from intake to submission and
+outcome, with a library of past answers, an AI assistant (Ask) and an agent endpoint. It runs on
+Railway for TSI.
 
-First, run the development server:
+- **How the code is organised and the rules every change follows:** [`AGENTS.md`](AGENTS.md).
+- **Where the build stands:** [`docs/STATUS.md`](docs/STATUS.md). Decisions: [`docs/DECISIONS.md`](docs/DECISIONS.md).
+- **Words the app uses:** [`docs/GLOSSARY.md`](docs/GLOSSARY.md). Design rules: [`docs/DESIGN.md`](docs/DESIGN.md).
+- **Reporting a security problem:** [`SECURITY.md`](SECURITY.md).
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Run it on a laptop
+
+Node 22 (`engines` in package.json).
+
+```sh
+npm ci
+cp .env.example .env.local   # fill in only what you need; every name is explained there
+npm run dev                  # http://localhost:3000, database at data/rfp.sqlite
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+With no AI key the app runs, and anything that calls a model says so. `npm run demo:reset` loads the demo data.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Checks
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+What CI runs on every pull request (`.github/workflows/ci.yml`):
 
-## Learn More
+```sh
+npm run typecheck && npm run lint && npm test && npm run eval:ci && npm run build
+npm run audit:gate           # dependency advisories in what the app ships
+```
 
-To learn more about Next.js, take a look at the following resources:
+CI also scans the tree for secrets with gitleaks (`.gitleaks.toml`).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Operating the hosted copy
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Everything about the live site is in [`docs/DEPLOY.md`](docs/DEPLOY.md):
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Task | Where |
+|---|---|
+| Variables and switches | DEPLOY.md "Railway setup"; names in `.env.example` |
+| Release to live | Merges to `main` deploy straight to live until the staging copy exists; then Actions › Promote to live (DEPLOY.md "Staging copy") |
+| Roll back a bad release | Actions › Roll back live, or Railway › Redeploy on an earlier deployment before staging exists |
+| Backups and restore | DEPLOY.md "Backups" (`scripts/restore-backup.ts`) |
+| Turn a feature off fast | Its switch in `.env.example` (for example `ASK`, `AGENT_ACCESS`, `EMAIL`, `CRM_WRITE`), then Railway redeploys |
+| Data scripts | `railway ssh -- npx tsx scripts/<script>.ts` (each script says what it changes) |

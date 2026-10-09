@@ -112,6 +112,7 @@ PR ──merge──▶ main ──Railway──▶ staging  (own volume, fixtur
 
 - **Promote to live** (`.github/workflows/promote.yml`) fast-forwards `production` to the tip of `main`, or to a commit you name. It refuses a commit that isn't on `main` or whose CI isn't green. The live site restarts for about a minute, so run it when no one is mid-task.
 - **Staging's data** is its own: a separate volume, database and spend ceiling. Uploading a pack to staging (`railway volume files --environment staging --volume <staging volume> upload …`) never touches the live data.
+- **Roll back live** (`.github/workflows/rollback.yml`, G-02) moves `production` back to a commit it already ran, when a release goes wrong. It refuses a commit production never had or whose CI isn't green, and, unless you tick "Go back past database migrations", one that would step over a migration: the database keeps a migration's changes, so the older code must tolerate them (additive ones usually are). Promote to live moves forward again once `main` is fixed. Before staging is set up, use Railway's **Redeploy** on an earlier deployment instead.
 - **The marker.** Railway sets `RAILWAY_ENVIRONMENT_NAME`; any environment but `production` shows a Staging tag in the top bar (`src/lib/shell/site-env.ts`). A laptop shows nothing.
 
 ### One-time Railway setup (Connor)
