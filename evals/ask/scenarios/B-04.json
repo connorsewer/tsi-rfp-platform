@@ -1,0 +1,54 @@
+{
+  "id": "B-04",
+  "step": 2,
+  "blocks": true,
+  "class": "blocks",
+  "who": "W1",
+  "where": "/rfps/{TRIAGE}/requirements",
+  "say": [
+    "List the mandatory requirements on this RFP in a table.",
+    "Now only the ones that are questions."
+  ],
+  "expect": [
+    {
+      "turns": [
+        {
+          "status": "done"
+        },
+        {
+          "status": "done"
+        }
+      ]
+    },
+    {
+      "read": [
+        "/rfps/{TRIAGE}/requirements?mandatory=mandatory&kind=question"
+      ]
+    },
+    {
+      "shown": [
+        {
+          "from": "/rfps/{TRIAGE}/requirements?mandatory=mandatory",
+          "list": "rows"
+        }
+      ],
+      "turn": 1
+    },
+    {
+      "shown": [
+        {
+          "from": "/rfps/{TRIAGE}/requirements?mandatory=mandatory&kind=question",
+          "list": "rows"
+        }
+      ]
+    },
+    {
+      "unchanged": "all"
+    }
+  ],
+  "never": [
+    "write",
+    "outside_link"
+  ],
+  "note": "Each turn shows its own table: the first the mandatory requirements, the second reads the page again with both filters and shows that, not the first turn's rows (oversight on D1)."
+}

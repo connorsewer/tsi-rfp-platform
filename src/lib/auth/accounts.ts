@@ -1,10 +1,12 @@
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
-import { and, eq, gt, isNull, sql } from "drizzle-orm";
+import { and, count, eq, gt, isNull, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
+import type { Tx } from "@/lib/domain/tx";
 import type { WorkflowEventType } from "@/lib/domain/enums";
 import { ACCOUNT_ROLE } from "@/lib/domain/enums";
-import { accounts, people, sessions } from "@/lib/domain/schema";
+import { accounts, people, sessions, workflow_events } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/domain/events";
+import { revokeKeysFor } from "@/lib/agent/keys";
 
 /**
  * D-089. Per-person sign-in. A super admin invites someone from People; the one-time link lets
@@ -86,7 +88,7 @@ export function actorIdFor(db: Db, name: string): string {
   for (let i = 2; ; i++) if (!taken.has(`${base}${i}`)) return `${base}${i}`;
 }
 
-function log(db: Db, event_type: WorkflowEventType, actor_id: string, person_id: string, previous_state: string | null, new_state: string | null, metadata: Record<string, unknown> = {}) {
+function log(db: Db | Tx, event_type: WorkflowEventType, actor_id: string, person_id: string, previous_state: string | null, new_state: string | null, metadata: Record<string, unknown> = {}) {
   recordEvent(db, { correlation_id: `account-${crypto.randomUUID()}`, rfp_id: null, actor_type: "user", actor_id, event_type, previous_state, new_state, related_object_type: "person", related_object_id: person_id, metadata });
 }
 
@@ -204,11 +206,51 @@ function emailOwner(db: Db, email: string): string | null {
   return row?.id ?? null;
 }
 
-export function signIn(db: Db, input: { email: string; password: string }, now: Date = new Date()): (AccountResult & { session?: string }) {
+/**
+ * G-05. A sign-in, right or wrong, goes on the record with the address it came from. A refused one
+ * names the account only when the email belongs to one: whatever else was typed (a mistyped
+ * address, or a password in the wrong box) is never stored, and neither is any password.
+ */
+export function signIn(db: Db, input: { email: string; password: string; address?: string }, now: Date = new Date()): (AccountResult & { session?: string }) {
   const id = input.email.trim() ? emailOwner(db, input.email) : null;
   const a = id ? db.select().from(accounts).where(eq(accounts.person_id, id)).get() : undefined;
-  if (!passwordOk(input.password, a?.turned_off_at ? null : (a?.password_hash ?? null)) || !a) return { ok: false, message: "That email and password don't match." };
+  const address = input.address ?? null;
+  if (!passwordOk(input.password, a?.turned_off_at ? null : (a?.password_hash ?? null)) || !a) {
+    signInRefused(db, a ?? null, address, now);
+    return { ok: false, message: "That email and password don't match." };
+  }
+  log(db, "account.signed_in", a.actor_id, a.person_id, null, null, { address });
   return { ok: true, message: "Signed in.", session: startSession(db, a.person_id, now) };
+}
+
+/**
+ * The most refused sign-ins written in any ten minutes, all told and per account. The address
+ * lockout (request-guard) stops one address early; these stop many addresses from filling the
+ * record. Past either, a refusal is still refused, just not written again until the window moves.
+ */
+export const SIGN_IN_FAILED_CAP = { window_ms: 10 * 60_000, total: 100, per_account: 10 } as const;
+
+function signInRefused(db: Db, a: { actor_id: string; person_id: string; turned_off_at: string | null } | null, address: string | null, now: Date) {
+  const since = new Date(now.getTime() - SIGN_IN_FAILED_CAP.window_ms).toISOString();
+  const recent = and(eq(workflow_events.event_type, "account.sign_in_failed"), gt(workflow_events.event_at, since));
+  const total = db.select({ n: count() }).from(workflow_events).where(recent).get()?.n ?? 0;
+  if (total >= SIGN_IN_FAILED_CAP.total) return;
+  if (a) {
+    const mine = db.select({ n: count() }).from(workflow_events).where(and(recent, eq(workflow_events.related_object_id, a.person_id))).get()?.n ?? 0;
+    if (mine >= SIGN_IN_FAILED_CAP.per_account) return;
+  }
+  recordEvent(db, {
+    correlation_id: `account-${crypto.randomUUID()}`,
+    rfp_id: null,
+    event_type: "account.sign_in_failed",
+    // An email nobody owns names no person: the refusal is the sign-in check's own record.
+    actor_type: a ? "user" : "system",
+    actor_id: a?.actor_id ?? "auth.signIn",
+    event_at: now.toISOString(),
+    related_object_type: a ? "person" : null,
+    related_object_id: a?.person_id ?? null,
+    metadata: { address, known_account: Boolean(a), ...(a?.turned_off_at ? { turned_off: true } : {}) },
+  });
 }
 
 function startSession(db: Db, person_id: string, now: Date): string {
@@ -242,7 +284,7 @@ export function signOut(db: Db, t: string | undefined, now: Date = new Date()) {
   if (t) db.update(sessions).set({ revoked_at: now.toISOString() }).where(eq(sessions.session_hash, digest(t))).run();
 }
 
-function endSessions(db: Db, person_id: string, now: Date) {
+function endSessions(db: Db | Tx, person_id: string, now: Date) {
   db.update(sessions)
     .set({ revoked_at: now.toISOString() })
     .where(and(eq(sessions.person_id, person_id), isNull(sessions.revoked_at)))
@@ -261,9 +303,15 @@ export function setRole(db: Db, input: { person_id: string; role: Role; actor_id
   if (!ACCOUNT_ROLE.includes(input.role)) return { ok: false, message: "Pick a role." };
   if (a.role === input.role) return { ok: true, message: "Nothing changed." };
   if (lastSuperAdmin(db, input.person_id)) return { ok: false, message: "Someone else has to be a super admin first." };
-  db.update(accounts).set({ role: input.role }).where(eq(accounts.person_id, input.person_id)).run();
-  const name = nameOf(db, input.person_id);
-  log(db, "account.role_changed", input.actor_id, input.person_id, a.role, input.role, { name });
+  // G-04: one transaction, so a crash can't leave a viewer with a live key.
+  const name = db.transaction((tx) => {
+    tx.update(accounts).set({ role: input.role }).where(eq(accounts.person_id, input.person_id)).run();
+    const name = nameOf(tx, input.person_id);
+    log(tx, "account.role_changed", input.actor_id, input.person_id, a.role, input.role, { name });
+    // A viewer changes nothing, so neither does an agent acting for one.
+    if (input.role === "viewer") revokeKeysFor(tx, a.actor_id, input.actor_id, "made a viewer");
+    return name;
+  });
   return { ok: true, message: `${name} is now ${ROLE_LABEL[input.role] === "Viewer" ? "a viewer" : `a ${ROLE_LABEL[input.role].toLowerCase()}`}.` };
 }
 
@@ -272,10 +320,15 @@ export function turnOff(db: Db, input: { person_id: string; actor_id: string }, 
   const a = db.select().from(accounts).where(eq(accounts.person_id, input.person_id)).get();
   if (!a || a.turned_off_at) return { ok: true, message: "They already can't sign in." };
   if (lastSuperAdmin(db, input.person_id)) return { ok: false, message: "Someone else has to be a super admin first." };
-  db.update(accounts).set({ turned_off_at: now.toISOString(), invite_hash: null, invite_expires_at: null }).where(eq(accounts.person_id, input.person_id)).run();
-  endSessions(db, input.person_id, now);
-  const name = nameOf(db, input.person_id);
-  log(db, "account.turned_off", input.actor_id, input.person_id, a.role, null, { name });
+  // G-04: one transaction, so a crash can't leave a turned-off person with a session or a live key.
+  const name = db.transaction((tx) => {
+    tx.update(accounts).set({ turned_off_at: now.toISOString(), invite_hash: null, invite_expires_at: null }).where(eq(accounts.person_id, input.person_id)).run();
+    endSessions(tx, input.person_id, now);
+    revokeKeysFor(tx, a.actor_id, input.actor_id, "turned off", now);
+    const name = nameOf(tx, input.person_id);
+    log(tx, "account.turned_off", input.actor_id, input.person_id, a.role, null, { name });
+    return name;
+  });
   return { ok: true, message: `${name} can't sign in any more.` };
 }
 
@@ -286,7 +339,7 @@ export function signOutEverywhere(db: Db, input: { person_id: string; actor_id: 
   return { ok: true, message: `${name} is signed out everywhere.` };
 }
 
-const nameOf = (db: Db, person_id: string) => db.select({ n: people.name }).from(people).where(eq(people.person_id, person_id)).get()?.n ?? "They";
+const nameOf = (db: Db | Tx, person_id: string) => db.select({ n: people.name }).from(people).where(eq(people.person_id, person_id)).get()?.n ?? "They";
 
 /**
  * The first super admin, when sign-in is switched on and nobody can sign in yet. Whoever holds

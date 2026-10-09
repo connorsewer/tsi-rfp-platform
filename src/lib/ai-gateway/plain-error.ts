@@ -1,3 +1,4 @@
+import { log as logLine } from "@/lib/log/logger";
 import { SpendCeilingError } from "./contracts";
 import { GenerateError } from "./gateway";
 import { ProviderNotConfiguredError } from "./providers";
@@ -12,7 +13,7 @@ import { JudgeUnavailableError } from "./judge";
  * failure is a network one outside the AI (the CRM, a buyer portal).
  */
 export function plainError(err: unknown, service = "The AI service"): string {
-  const log = () => console.error("[ai]", err);
+  const log = () => logLine.error("ai", "step failed", { err });
   if (err instanceof SpendCeilingError) {
     log();
     // D-182: whose limit it was decides what the person can do about it.

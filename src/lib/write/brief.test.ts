@@ -27,6 +27,13 @@ describe("the writer's brief", () => {
     expect(writerBrief(db, "nope")).toBeNull();
   });
 
+  it("names the bid owner from People, not by their id", () => {
+    const { db, rfp } = setup();
+    const owner = db.insert(S.people).values({ name: "Joel Petersen" }).returning().get();
+    db.update(S.rfp_opportunities).set({ opportunity_owner_id: owner.person_id }).run();
+    expect(writerBrief(db, rfp.rfp_id)?.owner).toBe("Joel Petersen");
+  });
+
   it("shows the plan's drafted themes until a person saves the kick-off answer", () => {
     const { db, rfp } = setup();
     db.insert(S.workflow_events)

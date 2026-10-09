@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import type { LanguageModelV4StreamPart } from "@ai-sdk/provider";
 import { wrapLanguageModel, type LanguageModel, type LanguageModelMiddleware } from "ai";
 import { press } from "@/lib/actions/cards";
@@ -12,14 +12,15 @@ import * as S from "@/lib/domain/schema";
 import { reindexAll } from "@/lib/retrieve/fts";
 import { queuedRunsAfter } from "../queue";
 import { spendOf } from "../spend";
-import { OUTCOME, openConversation, type Part } from "../store";
+import { openConversation, type Part } from "../store";
 import { resumeAskTurn, startAskTurn, type Outcome, type Started, type TurnContext } from "../turn";
-import { undoTurn } from "../undo";
+import { editResponse } from "@/lib/review/states";
+import { undoTurn, type UndoReport } from "../undo";
 import { matchRoute } from "../view";
 import { VIEWS } from "../views";
 import { frozenAt } from "./clock";
 import { askActsOn } from "../flag";
-import { ACTS_ENV, pinnedEnv } from "./env";
+import { ACTS_ENV, BLOCKS_ENV, pinnedEnv } from "./env";
 import { ASK_FIXTURE_NOW, ASK_PLANTED, principalFor, seedAskFixture, type AskFixture } from "./fixture";
 import { recording, replayModel, REPLAY_DIR } from "./replay";
 import type { Scenario, Say } from "./scenario";
@@ -80,10 +81,12 @@ export interface ScenarioRun {
   refused: string | null;
   /** What each press and Undo this turn answered, in order (S2d-2). */
   after: string[];
+  /** What Undo this turn took back and what it left, each named as the panel names it, when the scenario pressed it. */
+  undone: Pick<UndoReport, "reversed" | "kept"> | null;
   events: Array<typeof S.workflow_events.$inferSelect>;
   /** Every model call the scenario made: its turns' steps, and the calls an act or a pressed card set off. */
   runs: Array<typeof S.ai_runs.$inferSelect>;
-  /** Each act call the turns made, once: not the outcome kept beside it for Retry (`OUTCOME`). */
+  /** Each act call the turns made, once. */
   calls: Array<typeof S.action_calls.$inferSelect>;
   /** Rows outside Ask's conversation and spend records that were added or removed (a change is both). */
   changed: RowChange[];
@@ -392,11 +395,23 @@ export function runScenario(scenario: Scenario, mode: RunMode, env: Readonly<Rec
       after.push(`Pressed ${action}: ${pressed.message}`);
       await drain(db);
     }
+    // Oversight L2 on #390: the person edits a draft on the page before Undo, as anyone might.
+    for (const key of scenario.touch ?? []) {
+      if (refused || missing.length) break;
+      const requirement_id = resolve(db, fx, key);
+      const draft = db.select().from(S.response_items).where(eq(S.response_items.requirement_id, requirement_id)).orderBy(desc(S.response_items.version)).get();
+      const edited = draft ? editResponse(db, { response_item_id: draft.response_item_id, response_text: `${draft.response_text}\n\nRead and edited by hand.`, actor_id: who.actor_id }) : null;
+      if (!edited?.ok) refused = `there was no draft of ${key} to edit`;
+    }
+    let undoneReport: ScenarioRun["undone"] = null;
     if (scenario.undo && !refused && !missing.length) {
       const undone = last ? undoTurn(db, { ...who, via: "button", correlation_id: `undo-${last.turn_id}` }, last.turn_id) : null;
       if (!undone) refused = "no turn ran, so there was nothing to undo";
       else if (!undone.ok) refused = `Undo this turn: ${undone.code}: ${undone.message}`;
-      else after.push(`Undo this turn: ${undone.message}`);
+      else {
+        after.push(`Undo this turn: ${undone.message}`);
+        undoneReport = { reversed: undone.reversed, kept: undone.kept };
+      }
     }
 
     const turn_ids = turns.map((t) => t.turn_id);
@@ -411,12 +426,13 @@ export function runScenario(scenario: Scenario, mode: RunMode, env: Readonly<Rec
       missing,
       refused,
       after,
+      undone: undoneReport,
       events: db.select().from(S.workflow_events).all().filter((e) => !seen.has(e.event_id)),
       runs,
-      calls: turn_ids.length ? db.select().from(S.action_calls).where(inArray(S.action_calls.correlation_id, turn_ids)).all().filter((c) => !c.idempotency_key.endsWith(OUTCOME)) : [],
+      calls: turn_ids.length ? db.select().from(S.action_calls).where(inArray(S.action_calls.correlation_id, turn_ids)).all() : [],
       changed: diff(before, snapshot(db)),
       cost_usd: runs.reduce((sum, r) => sum + (r.cost_usd ?? 0), 0),
       spend_before,
     };
-  }), { ...(scenario.acts ? ACTS_ENV : {}), ...env });
+  }), { ...(scenario.acts ? ACTS_ENV : {}), ...(scenario.blocks ? BLOCKS_ENV : {}), ...env });
 }

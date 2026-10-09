@@ -20,8 +20,9 @@ import { citable, citations } from "./cite";
 import { manual } from "./manual";
 import { METER_PART, type Meter } from "./meter";
 import { beat, endTurn, historyFor, restoreLost, resumeTurn, saveStep, startTurn, type Busy, type Ended, type Part } from "./store";
-import { mayAct } from "./acts";
+import { lostOutcome, mayAct } from "./acts";
 import { actSpend, turnSpend } from "./spend";
+import { askBlocksOn } from "./flag";
 import { CLARIFY, askTools } from "./tools";
 import type { View } from "./view";
 
@@ -218,7 +219,7 @@ export async function resumeAskTurn(db: Db, who: Principal, turn_id: string, opt
 
   const resumed = resumeTurn(db, person, turn_id, now());
   if (!resumed.ok) return resumed;
-  restoreLost(db, { ...person, correlation_id: turn_id, turn_id }, turn_id, now());
+  restoreLost(db, { ...person, correlation_id: turn_id, turn_id }, turn_id, { lost: lostOutcome(db, turn_id), now: now() });
   const turn = db.select().from(ask_turns).where(eq(ask_turns.turn_id, turn_id)).get()!;
   const context = turn.context as unknown as TurnContext;
   return runTurn(db, person, { turn_id, conversation_id: turn.conversation_id, context, tier: turn.tier, provider, model_id, price, saved: turn.steps }, opts);
@@ -238,7 +239,10 @@ async function runTurn(
   const principal: Principal = { ...person, correlation_id: turn_id, turn_id };
 
   const history = historyFor(db, principal, req.conversation_id) ?? [];
+  const tools = askTools({ db, principal, turn_id, conversation_id: req.conversation_id, now, views: opts.views, gateway: opts.gateway });
+  // With the tools, a stored table reaches the model as what it showed, never its rows again (ask_show's toModelOutput).
   const messages = await convertToModelMessages(history, {
+    tools,
     convertDataPart: (part) => (part.type === CONTEXT_PART ? { type: "text", text: contextText(part.data as TurnContext) } : undefined),
   });
   const read = readSoFar(history);
@@ -254,7 +258,7 @@ async function runTurn(
       opts.model?.({ provider, model_id }),
     ),
   );
-  const instructions = cachedCall(provider, ASK_TASK.id, manual(db, principal, { now: now(), views: opts.views, acts: mayAct(principal) }));
+  const instructions = cachedCall(provider, ASK_TASK.id, manual(db, principal, { now: now(), views: opts.views, acts: mayAct(principal), blocks: askBlocksOn() }));
   const pause = policy.ask.turn_pause_usd.value;
   const acted = () => actSpend(db, turn_id, ASK_TASK.id);
   // A resumed turn's steps before it failed: the meter and the step limit count them too.
@@ -263,7 +267,7 @@ async function runTurn(
     model,
     instructions: instructions.instructions,
     providerOptions: "providerOptions" in instructions ? instructions.providerOptions : undefined,
-    tools: askTools({ db, principal, turn_id, conversation_id: req.conversation_id, now, views: opts.views, gateway: opts.gateway }),
+    tools,
     stopWhen: [stepCountIs(Math.max(1, MAX_STEPS - t.saved)), hasToolCall(CLARIFY), meterAt(pause, price, () => stepsBefore + acted())],
     maxOutputTokens: OUTPUT_TOKENS,
     maxRetries: 1,

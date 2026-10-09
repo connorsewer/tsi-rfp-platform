@@ -3,12 +3,15 @@ import { getDb } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
 import { docxResponse } from "@/lib/export/download";
 import { buildProposal, proposalOpen, recordProposalDownload } from "@/lib/export/proposal/build";
-import { actorId } from "@/lib/shell/me";
+import { wordRefused } from "@/lib/export/takes-word";
+import { writer } from "@/lib/shell/me";
 
 export const dynamic = "force-dynamic";
 
-/** D-177. The branded proposal as it stands: Nikki's template, filled from the RFP and Draft › Proposal. */
+/** D-177. The branded proposal as it stands: Nikki's template, filled from the RFP and Draft › Proposal. A writer's or a super admin's (`takes-word.ts`). */
 export async function GET(_request: Request, ctx: RouteContext<"/rfps/[rfp_id]/drafting/proposal/file">) {
+  const gate = await writer();
+  if (!gate.ok) return wordRefused(gate);
   const { rfp_id } = await ctx.params;
   const db = getDb();
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
@@ -16,7 +19,7 @@ export async function GET(_request: Request, ctx: RouteContext<"/rfps/[rfp_id]/d
   if (!proposalOpen(rfp.lifecycle_state)) return new Response("The proposal opens once Plan & assign is done.", { status: 409 });
   try {
     const built = await buildProposal(db, rfp_id);
-    recordProposalDownload(db, rfp_id, await actorId(), built);
+    recordProposalDownload(db, rfp_id, gate.me.actorId, built);
     return docxResponse(built.buffer, built.file_name);
   } catch (err) {
     return new Response((err as Error).message, { status: 500 });

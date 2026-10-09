@@ -56,6 +56,7 @@ import { crmCreateBlocked, rfpsToAddToCrm } from "@/lib/crm/create";
 import { crm } from "@/lib/crm/zoho";
 import { emailOn } from "@/lib/email/setting";
 import { stalledTasks } from "@/lib/shell/background-health";
+import { backupsNotRunning } from "@/lib/backup/backup";
 import { pursued } from "@/lib/rfp/pursued";
 import { ROUTE_ANSWER_LABEL, ROUTE_ANSWER_SAYS, routeStatus } from "@/lib/intake/route-link";
 import { firstName } from "@/lib/text/first-name";
@@ -1055,6 +1056,28 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
       group: "anytime",
       evidenceSummary: `${stalled.map((t) => `${t.label}: ${t.reason}`).join(" ")} This clears itself the next time it works.`,
       href: first.href,
+      stage: "Settings",
+      formKind: "link",
+      priority: "package_blocker",
+    });
+  }
+
+  // G-01b: backups that aren't running at all never fail loudly, so the keeper hears it here. A
+  // backup that ran and failed is already in the act above, so it isn't said twice.
+  const noBackup = viewer.keeper && !stalled.some((t) => t.task === "backup") ? backupsNotRunning(db, process.env, now) : null;
+  if (noBackup) {
+    drafts.push({
+      id: "background_stalled:backups_off",
+      kind: "background_stalled",
+      title: "Backups are not running",
+      objectLabel: noBackup.lastAt ? `Last good backup ${shortDate(noBackup.lastAt)}` : "No backup yet",
+      rfpId: null,
+      rfpName: null,
+      dueAt: null,
+      dueLabel: null,
+      group: "anytime",
+      evidenceSummary: `${noBackup.reason} The database and every file live on one volume; if it is lost, so is everything since the last copy. This clears itself after the next good backup.`,
+      href: "/settings/system#backups",
       stage: "Settings",
       formKind: "link",
       priority: "package_blocker",

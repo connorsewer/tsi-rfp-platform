@@ -1,5 +1,6 @@
 "use server";
 
+import { log } from "@/lib/log/logger";
 import { revalidatePath } from "next/cache";
 import { backupNow, checkBackup } from "@/lib/backup/backup";
 import { getDb } from "@/lib/domain/db";
@@ -8,7 +9,7 @@ import { superAdmin } from "@/lib/shell/me";
 
 /** The backup's own errors are already plain and carry no key; anything else is a network failure. */
 function plain(error: unknown): string {
-  console.error("[backup]", error);
+  log.error("backup", "settings action failed", { err: error });
   const message = error instanceof Error ? error.message : "";
   return /^(The backup|The bucket|The database copy|No backup|A backup)/.test(message) ? message : "The backup bucket couldn’t be reached. Check its variables on the web service in Railway.";
 }

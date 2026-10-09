@@ -1,3 +1,4 @@
+import { log } from "@/lib/log/logger";
 import { policy } from "@/config/policy";
 import { createHash, randomUUID } from "node:crypto";
 import { and, asc, desc, eq } from "drizzle-orm";
@@ -246,7 +247,7 @@ export async function linkReworded(db: Db, gateway: AiGateway, rfp_id: string, c
         for (const n of near) add(q, n.other);
       });
     } catch (err) {
-      console.warn(`[reworded] meaning skipped: ${err instanceof Error ? err.message : String(err)}`);
+      log.warn("reworded", "meaning skipped", { err });
     }
   }
   report.candidates = candidates.size;
@@ -297,11 +298,11 @@ export function maybeLinkReworded(db: Db, gateway: AiGateway, rfp_id: string): v
     .then((r) => {
       if (!r.stopped) return stoppedAt.delete(rfp_id);
       stoppedAt.set(rfp_id, Date.now());
-      console.warn(`[reworded] ${r.judged} of ${r.candidates} pairs read, then stopped: ${r.stopped}`);
+      log.warn("reworded", "stopped early", { rfp_id, judged: r.judged, candidates: r.candidates, stopped: r.stopped });
     })
     .catch((err) => {
       stoppedAt.set(rfp_id, Date.now());
-      console.error(`[reworded] stopped: ${err instanceof Error ? err.message : String(err)}`);
+      log.error("reworded", "stopped", { rfp_id, err });
     })
     .finally(() => running.delete(rfp_id));
 }

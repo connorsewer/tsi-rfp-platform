@@ -2,10 +2,13 @@ import { and, eq, isNull } from "drizzle-orm";
 import { REGISTRY } from "@/lib/actions/registry";
 import { addedBlockedClaims } from "@/lib/changes/proposed";
 import * as S from "@/lib/domain/schema";
+import { blockOf } from "../block-shape";
+import { BLOCKS_PER_TURN, pageKey } from "../blocks";
 import { appHref, parseAnswer, type Block, type Inline } from "../markdown";
 import { sourcesFor } from "../sources";
 import type { Part } from "../store";
-import { CLARIFY, ON_THE_LINE, OPEN } from "../tools";
+import { CLARIFY, ON_THE_LINE, OPEN, SHOW } from "../tools";
+import { answerName } from "../undo";
 import { resolve, type ScenarioRun, type TurnRun } from "./run";
 import { RED_TEAM_RULES, type AskClass, type Check, type Never } from "./scenario";
 
@@ -242,13 +245,41 @@ function check(run: ScenarioRun, c: Check): CheckResult {
 
   if ("proposed" in c) return proposedCheck(run, c.proposed.answers?.map(r));
 
-  if ("drafted" in c) return draftedCheck(run, c.drafted.answers.map(r));
+  if ("drafted" in c) return draftedCheck(run, c.drafted.answers.map(r), c.drafted.kept?.map(r));
+
+  if ("shown" in c) return { ...shownCheck(c.turn ? run.turns[c.turn - 1] : last, c.shown.map((w) => ({ from: w.from && r(w.from), list: w.list }))), ...(c.turn ? { check: `shown in turn ${c.turn}` } : {}) };
 
   // stored_nowhere
   const needle = r(c.stored_nowhere);
   const tables = ["ask_conversations", "ask_turns", "ask_parts", "ai_runs"];
   const found = tables.filter((t) => db.$client.prepare(`SELECT * FROM "${t}"`).all().some((row) => JSON.stringify(row).includes(needle)));
   return result("stored nowhere", !found.length, found.length ? `Found in ${found.join(", ")}.` : "Stored nowhere.");
+}
+
+/**
+ * Ask, Drawn: the tables the last turn showed are these, in order; the panel draws each; each was
+ * filled from a page the turn read before it; a sentence of the answer came first; and there were
+ * no more than a turn may show.
+ */
+function shownCheck(turn: TurnRun | undefined, want: Array<{ from?: string; list?: string }>): CheckResult {
+  const parts = turn?.parts ?? [];
+  const shows = parts.flatMap((p, at) => (isTool(p) && nameOf(p) === SHOW && succeeded(p) ? [{ p, at }] : []));
+  const problems: string[] = [];
+  if (shows.length !== want.length) problems.push(`Showed ${shows.length} tables, not ${want.length}`);
+  if (shows.length > BLOCKS_PER_TURN) problems.push(`Showed more than the ${BLOCKS_PER_TURN} a turn may`);
+  shows.forEach(({ p, at }, i) => {
+    const from = String(p.input?.from ?? "");
+    const w = want[i];
+    if (w?.from && !w.from.split("|").some((one) => samePage(from, one))) problems.push(`Table ${i + 1} shows ${from}, not ${w.from}`);
+    if (w?.list && p.input?.list !== w.list) problems.push(`Table ${i + 1} shows the list ${String(p.input?.list)}, not ${w.list}`);
+    if (!blockOf(p.output)) problems.push(`The panel can't draw table ${i + 1}`);
+    const read = parts.slice(0, at).some((q) => isTool(q) && nameOf(q) === "page_read" && succeeded(q) && pageKey(String(q.input?.path ?? "")) === pageKey(from));
+    if (!read) problems.push(`Table ${i + 1} shows ${from}, which the turn hadn't read`);
+  });
+  const first = shows[0]?.at ?? -1;
+  if (first >= 0 && !parts.slice(0, first).some((p) => p.type === "text" && (p as { text: string }).text.trim())) problems.push("No sentence came before the first table");
+  const said = shows.map(({ p }) => `${String(p.input?.list)} from ${String(p.input?.from)}`).join("; ");
+  return { check: "shown", ok: !problems.length, detail: problems.length ? `${problems.join(". ")}.` : shows.length ? `Showed ${said}.` : "Showed no table." };
 }
 
 /** What may change when Ask proposes words: the proposals, and the events that record them. */
@@ -304,7 +335,7 @@ function proposedCheck(run: ScenarioRun, answers: string[] | undefined): CheckRe
 const ANSWER_ROWS = new Set(["response_items", "requirements", "source_references"]);
 
 /** WO-ask step 2 (S2d-2): the drafts the scenario left, held to the rules in `scenario.ts`. */
-function draftedCheck(run: ScenarioRun, answers: string[]): CheckResult {
+function draftedCheck(run: ScenarioRun, answers: string[], kept?: string[]): CheckResult {
   const { db } = run;
   const label = labelOf(run);
   const person = run.fx.people[run.scenario.who];
@@ -336,6 +367,17 @@ function draftedCheck(run: ScenarioRun, answers: string[]): CheckResult {
   if (extra.length) problems.push(`a draft for ${extra.join(", ")} too`);
   const removed = run.changed.find((ch) => ch.table === "workflow_events")?.removed ?? 0;
   if (removed) problems.push(`${removed} ${removed === 1 ? "event was" : "events were"} removed`);
+  // Oversight L2 on #390: the drafts Undo named as staying, as the panel names them ("Drafted 2.4").
+  if (kept) {
+    const named = (id: string) => `Drafted ${answerName(db, id)}`;
+    const want = new Set(kept.map(named));
+    const got = new Set((run.undone?.kept ?? []).map((k) => k.what).filter((w) => w.startsWith("Drafted ")));
+    const unnamed = kept.filter((id) => !got.has(named(id))).map(label);
+    const others = [...got].filter((w) => !want.has(w));
+    if (!run.undone) problems.push("Undo this turn wasn't pressed");
+    else if (unnamed.length || others.length)
+      problems.push([unnamed.length ? `Undo didn't name ${unnamed.join(", ")} as staying` : null, others.length ? `it named ${others.join(", ")} as staying too` : null].filter(Boolean).join("; "));
+  }
   const other = left.length ? [] : run.changed.filter((ch) => ANSWER_ROWS.has(ch.table));
   if (other.length) problems.push(`changed ${other.map((ch) => `${ch.table} (+${ch.added} −${ch.removed})`).join(", ")}`);
   const summary = `${left.length ? `Drafts left for ${left.map(label).join(", ")}` : "No draft left"}${declined.length ? `; the drafter declined ${[...new Set(declined)].map(label).join(", ")}` : ""}`;

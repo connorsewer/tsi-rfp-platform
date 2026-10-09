@@ -32,6 +32,21 @@ const actOut = (a: Act) => ({
 export const todayView = defineView({
   route: "/today",
   title: "Today",
+  lists: {
+    acts: {
+      label: "Acts",
+      columns: {
+        title: { label: "Act", type: "outside" },
+        rfp: { label: "RFP", type: "text" },
+        stage: { label: "Where", type: "text" },
+        when: { label: "Due", type: "text" },
+        priority: { label: "Priority", type: "text" },
+        waiting_on: { label: "Waiting on", type: "text", at: ["waiting_on", "name"] },
+      },
+      filters: ["view", "rfp"],
+      href: (row) => (typeof row.opens === "string" ? row.opens : null),
+    },
+  },
   read: (ctx) => {
     const { db, principal, search } = ctx;
     const now = new Date();

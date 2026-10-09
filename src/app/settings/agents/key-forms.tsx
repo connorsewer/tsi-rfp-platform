@@ -34,8 +34,8 @@ const LANE_CHOICES = [
   { lane: "work", label: "Work", hint: "Draft, run checks and ask the library. Spends AI money within the daily cap." },
 ] as const;
 
-/** Makes a key and shows it once. Read is always on; the rest are ticked here. */
-export function NewKeyForm() {
+/** Makes a key and shows it once. Read is always on; a super admin ticks the rest here (G-04). */
+export function NewKeyForm({ canGrant }: { canGrant: boolean }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [made, setMade] = useState<{ key: string; name: string } | null>(null);
@@ -106,7 +106,8 @@ export function NewKeyForm() {
             Read <span className="text-muted-foreground">· always on. Everything the app shows, with buyer text marked as untrusted.</span>
           </span>
         </label>
-        {LANE_CHOICES.map((c) => (
+        {!canGrant && <p className="text-meta text-muted-foreground">Your key reads only. A super admin can give an agent more.</p>}
+        {canGrant && LANE_CHOICES.map((c) => (
           <label key={c.lane} className="flex items-start gap-2 text-table">
             <input type="checkbox" name="lanes" value={c.lane} defaultChecked={c.lane !== "work"} className={`mt-0.5 ${CHECKBOX}`} />
             <span>
@@ -191,9 +192,9 @@ const dayWord = (ms: number) => monthDay(new Date(ms).toISOString());
 /**
  * D-113 (AE-4). A key's row. A super admin changes a live key's name, lanes, daily cap and
  * expiry in place: the row menu opens the row as a form, Save keeps it, Esc puts it back. The secret
- * never comes back to the page. A super admin revokes from the same menu; anyone else who may revoke keeps the Revoke button.
+ * never comes back to the page. A super admin revokes from the same menu; anyone else sees Revoke on their own keys only (G-04).
  */
-export function KeyRow({ k, canEdit }: { k: KeyRowView; canEdit: boolean }) {
+export function KeyRow({ k, canEdit, canRevoke }: { k: KeyRowView; canEdit: boolean; canRevoke: boolean }) {
   const [editing, setEditing] = useState(false);
   const [revoking, setRevoking] = useState(false);
   const menuRef = useRef<HTMLButtonElement>(null);
@@ -243,7 +244,7 @@ export function KeyRow({ k, canEdit }: { k: KeyRowView; canEdit: boolean }) {
               <RevokeDialog keyId={k.key_id} name={k.name} open={revoking} setOpen={setRevoking} />
             </>
           ) : (
-            <RevokeButton keyId={k.key_id} name={k.name} />
+            canRevoke && <RevokeButton keyId={k.key_id} name={k.name} />
           ))}
       </TableCell>
     </TableRow>
