@@ -87,6 +87,7 @@ function addPackage(db: Db, rfp_id: string, item_id: string, over: Partial<typeo
         positive_factors: [
           { text: "Patient billing is TSI's core healthcare work.", citations: cite(item_id) },
           { text: "A factor citing a section name, not a file.", citations: [{ source_object_type: "package_item", source_object_id: "gates", locator_value: "page 1" }] },
+          { text: "A factor citing another RFP's file.", citations: cite("0b6f3c1e-1111-4222-8333-944455556666") },
         ],
         concerns: [],
       },

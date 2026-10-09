@@ -242,7 +242,11 @@ function cited(kind: string, list: unknown, files: Map<string, string>): GoNoGoL
     .map((l) => ({
       kind: l.kind,
       text: l.text,
-      cites: l.cites.map((c) => ({ ev: c.ev, label: c.label, file: files.get(c.ev.split(":")[1]!) ?? null })),
+      // Only this RFP's own files: `files` is read for this RFP, so an id from anywhere else drops out.
+      cites: l.cites.flatMap((c) => {
+        const file = files.get(c.ev.split(":")[1]!);
+        return file ? [{ ev: c.ev, label: c.label, file }] : [];
+      }),
     }))
     .filter((l) => l.cites.length > 0);
 }
@@ -296,6 +300,7 @@ export function buildGoNoGo(i: GoNoGoInputs): GoNoGoSummary {
   if (rfp.estimated_annual_value_usd != null) value.push({ key: "annual_value", label: "Estimated annual value", value: String(rfp.estimated_annual_value_usd), confirmed: false, cites: [], from: rfp.value_source ?? "The RFP's details" });
   if (rfp.estimated_total_value_usd != null) value.push({ key: "total_value", label: "Estimated total value", value: String(rfp.estimated_total_value_usd), confirmed: false, cites: [], from: rfp.value_source ?? "The RFP's details" });
   if (i.tcv_usd != null) value.push({ key: "tcv", label: "TCV", value: String(i.tcv_usd), confirmed: false, cites: [], from: "The CRM" });
+  // Strategic value is set by a person on the RFP's details, never read from the documents.
   if (rfp.strategic_value !== "unknown") value.push({ key: "strategic_value", label: "Strategic value", value: rfp.strategic_value, confirmed: true, cites: [], from: "The RFP's details" });
 
   const deadline = rfp.submission_deadline;
