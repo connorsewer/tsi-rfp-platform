@@ -153,6 +153,26 @@ describe("a turn", () => {
     expect(script).toHaveLength(0);
   });
 
+  it("streams the turn's cost so far after each step, and never saves it as a part (step 1 item 8)", async () => {
+    script.push(() => call("spend_mine", {}), () => say("You've spent $0.01 this week."));
+    const started = await startAskTurn(db, W1, { conversation_id, message: "How much have I spent?", context: { path: "/today" } });
+    if (!started.ok) throw new Error(started.message);
+    const chunks: Array<{ type: string; data?: unknown; transient?: boolean }> = [];
+    await started.stream.pipeTo(new WritableStream({ write: (c) => void chunks.push(c) }));
+    const out = await started.done;
+
+    // The fixture model: $2 a million in, $10 out. 1,000 in and 100 out is $0.003 a step.
+    const meters = chunks.filter((c) => c.type === "data-meter");
+    expect(meters).toEqual([
+      { type: "data-meter", data: { spent_usd: expect.closeTo(0.003, 6), pause_usd: 0.5 }, transient: true },
+      { type: "data-meter", data: { spent_usd: expect.closeTo(0.006, 6), pause_usd: 0.5 }, transient: true },
+    ]);
+    expect((meters[1].data as { spent_usd: number }).spent_usd).toBeCloseTo(out.cost_usd);
+    // The answer still streams as before, and the saved turn holds no meter.
+    expect(chunks.some((c) => c.type === "text-delta")).toBe(true);
+    expect(parts(out.turn_id).some((p) => p.part.type === "data-meter")).toBe(false);
+  });
+
   it("pauses at the meter and takes no step past it", async () => {
     // gpt-6-sol: $2 a million in, $10 out. 100k in and 10k out is $0.30 a step.
     const big = usage(100_000, 10_000);
