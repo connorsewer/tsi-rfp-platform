@@ -8,6 +8,7 @@ import { mayAct } from "@/lib/ask/acts";
 import { turnChanges } from "@/lib/ask/changes";
 import { askOn } from "@/lib/ask/flag";
 import { withKeepalive } from "@/lib/ask/keepalive";
+import { MAX_MENTIONS } from "@/lib/ask/mentions";
 import { citedIds, sourcesFor } from "@/lib/ask/sources";
 import { spendOf, turnSpend } from "@/lib/ask/spend";
 import { conversationsFor, isMarked, loadConversation, loadTurn, openConversation, readFromOutside, scrub } from "@/lib/ask/store";
@@ -52,6 +53,8 @@ const Ask = z.object({
   message: z.string().trim().min(1).max(8_000),
   context: Context,
   replaces_turn_id: z.string().max(200).nullish(),
+  // S2d-3: the people picked from the "@" menu, by id; each resolves on People, and anything else is dropped.
+  mentions: z.array(z.object({ person_id: z.string().max(100) })).max(MAX_MENTIONS).optional(),
 });
 
 /** The most turns one read of a conversation returns when it asks for a window. */
@@ -108,7 +111,7 @@ export async function POST(request: NextRequest) {
     conversation_id = opened.conversation.conversation_id;
   }
 
-  const started = await startAskTurn(db, principal, { conversation_id, message: body.data.message, context: body.data.context, replaces_turn_id: body.data.replaces_turn_id });
+  const started = await startAskTurn(db, principal, { conversation_id, message: body.data.message, context: body.data.context, replaces_turn_id: body.data.replaces_turn_id, mentions: body.data.mentions });
   if (!started.ok) return NextResponse.json(started, { status: started.code === "busy" ? 409 : started.code === "not_allowed" ? 403 : 400 });
 
   return new Response(withKeepalive(started.stream, started.done), {

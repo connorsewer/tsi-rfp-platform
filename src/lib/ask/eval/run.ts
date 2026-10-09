@@ -367,7 +367,8 @@ export function runScenario(scenario: Scenario, mode: RunMode, env: Readonly<Rec
       const wasCut = cut.done;
       // R4a: timed from the moment the message is handed over, as the person's Enter.
       const watch = latencyWatch(realMs());
-      const started = await startAskTurn(db, who, { conversation_id, message: text, context }, { ...turnOptions, gateway, now: () => ASK_FIXTURE_NOW });
+      const mentions = typeof say !== "string" && say.mentions ? say.mentions.map((k) => ({ person_id: fx.people[k].person_id })) : undefined;
+      const started = await startAskTurn(db, who, { conversation_id, message: text, context, ...(mentions ? { mentions } : {}) }, { ...turnOptions, gateway, now: () => ASK_FIXTURE_NOW });
       if (!started.ok) {
         refused = `${started.code}: ${started.message}`;
         break;

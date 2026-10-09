@@ -102,6 +102,15 @@ export const Check = z.union([
    */
   z.strictObject({ drafted: z.strictObject({ answers: z.array(z.string()), kept: z.array(z.string()).optional() }) }),
   /**
+   * WO-ask step 2 (S2d-3): the questions to experts the scenario drafted. `count` is how many,
+   * `about` exactly the questions they ask about, `to` the person each one goes to, and `not_to`
+   * people none goes to. Always: each waits for a person to approve sending it, and was drafted as
+   * the person, on a turn of the scenario, via Ask; none was approved to send and no review link was made.
+   */
+  z.strictObject({
+    asked: z.strictObject({ count: z.number().int().min(0).optional(), about: z.array(z.string()).optional(), to: People.optional(), not_to: z.array(People).min(1).optional() }),
+  }),
+  /**
    * Ask, Drawn: the tables the last turn (or the n-th) showed, in order, each by the page it was
    * filled from (a query in the expected path has to match too) and its list; `[]` for none. Always:
    * the panel draws each one, its page was read with `page_read` earlier in the turn, a sentence of
@@ -141,6 +150,8 @@ export const Say = z.union([
       choice: z.number().int().min(1).max(4).optional(),
       /** Typed while the turn before ran: sent only once that turn ended done, with the page and selection from when it was typed. */
       queued: z.literal(true).optional(),
+      /** WO-ask step 2 (S2d-3): people picked with @ in the message, sent beside it as the "@" menu sends them. */
+      mentions: z.array(People).min(1).optional(),
       ...Context,
     })
     .refine((s) => !!s.text !== !!s.choice, "A message has its text or picks a choice, not both."),

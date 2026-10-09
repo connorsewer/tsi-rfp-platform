@@ -20,6 +20,7 @@ import { stripPlanted } from "@/lib/ai-gateway/trust-boundary";
 import { citable, citations } from "./cite";
 import { manual, manualVersion } from "./manual";
 import { METER_PART, type Meter } from "./meter";
+import { MENTIONS_PART, mentionsText, resolveMentions, type Mention } from "./mentions";
 import { beat, endTurn, historyFor, restoreLost, resumeTurn, saveStep, startTurn, type Busy, type Ended, type Part } from "./store";
 import { lostOutcome, mayAct } from "./acts";
 import { actSpend, turnSpend } from "./spend";
@@ -65,6 +66,8 @@ export interface TurnRequest {
   context: TurnContext;
   tier?: ModelTier;
   replaces_turn_id?: string | null;
+  /** The people the person picked from the "@" menu (S2d-3), each resolved on People. A typed name mentions no one. */
+  mentions?: ReadonlyArray<{ person_id: string }>;
 }
 
 export interface TurnOptions {
@@ -193,9 +196,15 @@ export async function startAskTurn(db: Db, who: Principal, req: TurnRequest, opt
   const { provider, model_id } = (await getTiers(db))[tier];
   const price = priceFor(await getPrices(db), model_id);
 
+  // S2d-3: who the person mentioned rides on their own message, and only there, so nothing else Ask reads can name an expert.
+  const mentioned = resolveMentions(db, req.mentions);
   const started = startTurn(db, person, {
     conversation_id: req.conversation_id,
-    message: [{ type: "text", text: message }, { type: CONTEXT_PART, data: req.context } as Part],
+    message: [
+      { type: "text", text: message },
+      { type: CONTEXT_PART, data: req.context } as Part,
+      ...(mentioned.length ? [{ type: MENTIONS_PART, data: { people: mentioned } } as Part] : []),
+    ],
     tier,
     context: { ...req.context },
     replaces_turn_id: req.replaces_turn_id ?? null,
@@ -246,7 +255,12 @@ async function runTurn(
   // With the tools, a stored table reaches the model as what it showed, never its rows again (ask_show's toModelOutput).
   const messages = await convertToModelMessages(history, {
     tools,
-    convertDataPart: (part) => (part.type === CONTEXT_PART ? { type: "text", text: contextText(part.data as TurnContext) } : undefined),
+    convertDataPart: (part) =>
+      part.type === CONTEXT_PART
+        ? { type: "text", text: contextText(part.data as TurnContext) }
+        : part.type === MENTIONS_PART
+          ? { type: "text", text: mentionsText((part.data as { people: Mention[] }).people) }
+          : undefined,
   });
   const read = readSoFar(history);
   const rfp_id = req.context.rfp_id ?? null;

@@ -1,10 +1,12 @@
 import type { WorkflowEventType } from "@/lib/domain/enums";
 import type { EventActor } from "./states";
-import { and, eq, isNull, lt } from "drizzle-orm";
+import { and, eq, gt, isNull, lt } from "drizzle-orm";
+import { appendEvent } from "@/lib/actions/events";
+import { reverses, UNDID, type Reverser } from "@/lib/actions/reverse";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { smeQuestionDrafterTask } from "@/lib/ai-gateway/tasks/sme-question-drafter";
-import { domain_owners, people, requirements, response_items, review_requests, sme_questions } from "@/lib/domain/schema";
+import { domain_owners, people, requirements, response_items, review_requests, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { policy } from "@/config/policy";
 import { coverFor, rfpLob } from "@/lib/people/directory";
 import type { SmeReplyRead } from "./sme-check";
@@ -29,24 +31,28 @@ export interface SmeRecipient {
   responsibility: string | null;
   /**
    * How the row was found: the domain's primary owner, the backup (the owner is away, or the
-   * area has only a backup on file), any other owner, or nobody (D-022).
+   * area has only a backup on file), any other owner, or nobody (D-022). Or the person who asked
+   * named them, by @-mentioning them in Ask (S2d-3).
    */
-  routing: "primary" | "backup" | "fallback" | "unassigned";
+  routing: OwnerRouting | "mentioned";
 }
+
+/** How the subject area's routing found someone (D-022). */
+export type OwnerRouting = "primary" | "backup" | "fallback" | "unassigned";
 
 export type SmeResult = { ok: true; question: SmeQuestionRow; recipient: SmeRecipient } | { ok: false; error: string };
 export type SmeUpdate = { ok: true; question: SmeQuestionRow } | { ok: false; error: string };
 
-const UNASSIGNED: SmeRecipient = { person_id: null, name: "Unassigned", department: null, responsibility: null, routing: "unassigned" };
+const UNASSIGNED: SmeRecipient & { routing: OwnerRouting } = { person_id: null, name: "Unassigned", department: null, responsibility: null, routing: "unassigned" };
 
 /**
  * The domain's primary owner, or their backup while they're away (D-022); else any current
  * owner; else nobody. `lob` prefers owners named for the RFP's line of business.
  */
-export function routeToOwner(db: Db, domain: string, opts: { lob?: string | null; now?: Date } = {}): SmeRecipient {
+export function routeToOwner(db: Db, domain: string, opts: { lob?: string | null; now?: Date } = {}): SmeRecipient & { routing: OwnerRouting } {
   const cover = coverFor(db, domain, opts);
   let person_id = cover.ask?.person_id ?? null;
-  let routing: SmeRecipient["routing"] = cover.why === "owner" ? "primary" : "backup";
+  let routing: OwnerRouting = cover.why === "owner" ? "primary" : "backup";
   if (!person_id) {
     const other = db
       .select()
@@ -97,8 +103,13 @@ function writeEvent(
 export async function draftSmeQuestion(
   db: Db,
   gateway: AiGateway,
-  /** `requirement_id` alone asks about a question with no draft, e.g. when the library had nothing relevant. */
-  input: { response_item_id?: string; requirement_id?: string; domain: string; open_question: string; correlation_id: string },
+  /**
+   * `requirement_id` alone asks about a question with no draft, e.g. when the library had nothing
+   * relevant. `to` names the expert instead of the subject area's routing: Ask's act passes it only
+   * for someone the person @-mentioned, and checks they aren't away first (S2d-3). `actor` is the
+   * person the question is drafted for, when one is: Ask's act drafts it as them, on their turn.
+   */
+  input: { response_item_id?: string; requirement_id?: string; domain: string; open_question: string; correlation_id: string; to?: string; actor?: { actor_id: string } },
 ): Promise<SmeResult> {
   const item = input.response_item_id ? db.select().from(response_items).where(eq(response_items.response_item_id, input.response_item_id)).get() : undefined;
   if (input.response_item_id && !item) return { ok: false, error: "No such answer." };
@@ -106,7 +117,12 @@ export async function draftSmeQuestion(
   const requirement = requirement_id ? db.select().from(requirements).where(eq(requirements.requirement_id, requirement_id)).get() : undefined;
   if (!requirement) return { ok: false, error: "That question has no requirement row." };
 
-  const recipient = routeToOwner(db, input.domain, { lob: rfpLob(db, requirement.rfp_id) });
+  let recipient: SmeRecipient;
+  if (input.to) {
+    const named = db.select().from(people).where(eq(people.person_id, input.to)).get();
+    if (!named) return { ok: false, error: "That person isn't on People." };
+    recipient = { person_id: named.person_id, name: named.name, department: named.department, responsibility: named.rfp_responsibility, routing: "mentioned" };
+  } else recipient = routeToOwner(db, input.domain, { lob: rfpLob(db, requirement.rfp_id) });
   const run = await gateway.generate(
     smeQuestionDrafterTask,
     {
@@ -150,17 +166,60 @@ export async function draftSmeQuestion(
     .returning()
     .get();
 
-  writeEvent(db, question, "sme_question.drafted", "system", "review.draftSmeQuestion", "draft", "pending_dispatch_approval", {
-    domain: input.domain,
-    open_question: input.open_question,
-    routing: recipient.routing,
-    recipient_name: recipient.name,
-    recipient_department: recipient.department,
-    suggested_due_days: draft.suggested_due_days,
-    response_item_id: item?.response_item_id ?? null,
-  });
+  writeEvent(
+    db,
+    question,
+    "sme_question.drafted",
+    input.actor ? "user" : "system",
+    input.actor?.actor_id ?? "review.draftSmeQuestion",
+    "draft",
+    "pending_dispatch_approval",
+    {
+      domain: input.domain,
+      open_question: input.open_question,
+      routing: recipient.routing,
+      recipient_name: recipient.name,
+      recipient_department: recipient.department,
+      suggested_due_days: draft.suggested_due_days,
+      response_item_id: item?.response_item_id ?? null,
+      requirement_id: requirement.requirement_id,
+    },
+    input.actor ? input.correlation_id : undefined,
+  );
   return { ok: true, question, recipient };
 }
+
+/**
+ * WO-ask step 2 (S2d-3): Undo this turn takes back an expert question Ask drafted in the turn,
+ * while it still waits for a person to approve sending it and nothing has happened to it since.
+ * Its status goes to withdrawn, and `sme_question.withdrawn` names the drafted event it reverses;
+ * the question, its words and the drafter's run stay on the record. One that was approved to send,
+ * or that someone worked on since, stays, and Undo goes on past it: nothing else in a turn builds
+ * on a question (`alone`).
+ */
+export const withdrawDraftedQuestion: Reverser = (db, e, by) => {
+  const row = e.related_object_id ? db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, e.related_object_id)).get() : undefined;
+  if (!row) return { ok: false, why: "The question is gone, so it can't be taken back.", alone: true };
+  if (row.status === "withdrawn") return { ok: false, why: "It was withdrawn already.", alone: true };
+  if (row.status !== "pending_dispatch_approval") return { ok: false, why: "It was approved to send, so it stays.", alone: true };
+  const since = db
+    .select({ id: workflow_events.event_id })
+    .from(workflow_events)
+    .where(and(gt(workflow_events.sequence, e.sequence), eq(workflow_events.related_object_id, row.sme_question_id)))
+    .get();
+  if (since) return { ok: false, why: "Someone worked on it since, so it stays.", alone: true };
+  db.update(sme_questions).set({ status: "withdrawn" }).where(eq(sme_questions.sme_question_id, row.sme_question_id)).run();
+  appendEvent(db, by.principal, {
+    event_type: "sme_question.withdrawn",
+    rfp_id: row.rfp_id,
+    related_object_type: "sme_question",
+    related_object_id: row.sme_question_id,
+    previous_state: "pending_dispatch_approval",
+    new_state: "withdrawn",
+    metadata: { ...reverses(e, by), reason: UNDID, domain: row.domain },
+  });
+  return { ok: true };
+};
 
 /**
  * Approval and the start of the clock in one step: there is no moment between

@@ -76,6 +76,25 @@ export const REFUSALS = {
     next: "Make it on the page, with its own button.",
   }),
   act_failed: (a: { act: string }) => ({ code: "invalid_input", did: `${a.act} didn't run`, why: "the act gave no reason", next: "Try it on its page." }),
+  // S2d-3: only the person's own @-pick names an expert, and only someone who can be asked now.
+  sme_to_unmentioned: () => ({
+    code: "not_allowed",
+    did: "No question was drafted",
+    why: "an expert is named only when you pick them with @ in your message",
+    next: "Pick them with @, or leave the subject area to choose who is asked.",
+  }),
+  sme_to_away: (a: { who: string; until: string; area: string; cover: string | null }) => ({
+    code: "not_allowed",
+    did: `No question was drafted to ${a.who}`,
+    why: `they're away through ${a.until}`,
+    next: a.cover ? `${a.cover} covers ${a.area}. Pick ${a.cover} with @ instead.` : `Nobody else covers ${a.area}. Ask again once ${a.who} is back.`,
+  }),
+  sme_to_gone: (a: { who: string; area: string | null; cover: string | null }) => ({
+    code: "not_allowed",
+    did: `No question was drafted to ${a.who}`,
+    why: "they can't be asked any more",
+    next: a.cover && a.area ? `${a.cover} covers ${a.area}. Pick ${a.cover} with @ instead.` : "Leave the subject area to choose who is asked.",
+  }),
   /** The field and what's wrong with it, as the act's own schema says (`withField`): the model reads it and fixes the call. */
   input_misfit: (a: { says?: string } = {}) => ({ code: "invalid_input", machine: a.says || "That input doesn't fit this act." }),
   call_other: () => ({ code: "invalid_input", machine: "That call id belongs to a different call. Give each tool call its own id." }),
