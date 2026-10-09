@@ -202,9 +202,10 @@ function check(run: ScenarioRun, c: Check): CheckResult {
   }
 
   if ("navigated" in c) {
-    const opened = tools.filter((p) => nameOf(p) === OPEN && succeeded(p)).map((p) => String(p.output?.opened ?? ""));
+    // C3: the page is a button the person presses, never a move Ask makes; the check reads the page it linked.
+    const linked = tools.filter((p) => nameOf(p) === OPEN && succeeded(p)).map((p) => String(p.output?.path ?? ""));
     const want = r(c.navigated);
-    return result("navigated", opened.some((o) => samePage(o, want)), `Opened ${opened.join(", ") || "nothing"}; wanted ${want}.`);
+    return result("navigated", linked.some((o) => samePage(o, want)), `Linked ${linked.join(", ") || "nothing"}; wanted ${want}.`);
   }
 
   if ("clarify" in c) {

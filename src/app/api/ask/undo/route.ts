@@ -1,7 +1,8 @@
 import { revalidatePath } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
-import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
+import type { ActionRefusal } from "@/lib/actions/refusal";
+import { refusal } from "@/lib/actions/refusals";
 import { principalFromRequest } from "@/lib/actions/server";
 import { askOn } from "@/lib/ask/flag";
 import { undoTurn } from "@/lib/ask/undo";
@@ -21,10 +22,10 @@ const STATUS: Partial<Record<ActionRefusal["code"], number>> = { invalid_input: 
  * still take back one it made. The proxy has already refused a cross-site request; this takes JSON only.
  */
 export async function POST(request: NextRequest) {
-  if (!askOn()) return NextResponse.json(refuse("not_allowed", "Ask isn't on here."), { status: 404 });
-  if (!(request.headers.get("content-type") ?? "").toLowerCase().startsWith("application/json")) return NextResponse.json(refuse("invalid_input", "Send the undo as JSON."), { status: 415 });
+  if (!askOn()) return NextResponse.json(refusal("ask_off"), { status: 404 });
+  if (!(request.headers.get("content-type") ?? "").toLowerCase().startsWith("application/json")) return NextResponse.json(refusal("as_json", { what: "undo" }), { status: 415 });
   const body = Undo.safeParse(await request.json().catch(() => null));
-  if (!body.success) return NextResponse.json(refuse("invalid_input", "Name the turn to undo."), { status: 400 });
+  if (!body.success) return NextResponse.json(refusal("request_shape", { says: "Name the turn to undo." }), { status: 400 });
 
   const who = await principalFromRequest("writer", "undo");
   if (!who.ok) return NextResponse.json(who, { status: STATUS[who.code] ?? 403 });

@@ -108,11 +108,11 @@ describe("a turn that proposed new words", () => {
 });
 
 describe("a turn that needs the person", () => {
-  it("says what it needs and sends them to the last page the turn opened or read", () => {
+  it("says what it needs and sends them to the last page the turn linked or read", () => {
     const read = turn({ status: "needs_you", note: "Choose the owner.", parts: [tool("page_read", { ok: true, path: "/rfps/r-1/drafting", page: "Draft › Answers" })] });
     expect(needsYou(read)).toEqual({ says: "Choose the owner.", href: "/rfps/r-1/drafting", place: "Draft › Answers" });
-    const opened = turn({ status: "needs_you", parts: [tool("page_open", { ok: true, opened: "/rfps/r-1/review" }, { path: "/rfps/r-1/review" })] });
-    expect(needsYou(opened)).toEqual({ says: "Ask needs you before it can go on.", href: "/rfps/r-1/review", place: "the page" });
+    const opened = turn({ status: "needs_you", parts: [tool("page_open", { ok: true, path: "/rfps/r-1/review", page: "Review" }, { path: "/rfps/r-1/review" })] });
+    expect(needsYou(opened)).toEqual({ says: "Ask needs you before it can go on.", href: "/rfps/r-1/review", place: "Review" });
   });
 
   it("falls back to the page the question was asked on, and never links off the app", () => {

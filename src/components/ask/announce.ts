@@ -69,7 +69,7 @@ export function resetWords(iso: string, zone: string): string {
   return `${day} at ${time}`;
 }
 
-/** What a "Needs you" ending asks for, and where to go: the last page the turn opened or read, else the page the question was asked on. */
+/** What a "Needs you" ending asks for, and where to go: the last page the turn linked or read, else the page the question was asked on. */
 export function needsYou(turn: ShownTurn): { says: string; href: string | null; place: string } {
   let href: string | null = null;
   let place: string | null = null;
@@ -77,7 +77,7 @@ export function needsYou(turn: ShownTurn): { says: string; href: string | null; 
     if (!isTool(p)) continue;
     const t = p as ToolPart;
     if (t.state !== "output-available" || !t.output?.ok) continue;
-    if (toolName(t) === "page_open" && typeof t.output.opened === "string") [href, place] = [t.output.opened, null];
+    if (toolName(t) === "page_open" && typeof t.output.path === "string") [href, place] = [t.output.path, typeof t.output.page === "string" ? t.output.page : null];
     else if (toolName(t) === "page_read" && typeof t.output.path === "string") [href, place] = [t.output.path, typeof t.output.page === "string" ? t.output.page : null];
   }
   if (!href && turn.context?.path) [href, place] = [turn.context.path, turn.context.title ?? null];

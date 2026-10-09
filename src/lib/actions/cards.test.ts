@@ -159,7 +159,7 @@ describe("press (H2)", () => {
     const { db, rfp_id, card, events } = setup();
     const id = await minted(db, rfp_id);
     vi.stubEnv("ASK_ACTS", "");
-    expect(await press(db, maker, { card_id: id, decision: "accepted" }, lookup)).toMatchObject({ ok: false, code: "not_allowed", message: "Ask can't make changes here yet. Make this change on the page." });
+    expect(await press(db, maker, { card_id: id, decision: "accepted" }, lookup)).toMatchObject({ ok: false, code: "not_allowed", message: "That change wasn't made: Ask doesn't make changes here. Make it on the page, with its own button." });
     expect(runs).toBe(0);
     expect(card(id)).toMatchObject({ decision: "pending", decided_by: null });
     expect(events("proposed_change.accepted")).toEqual([]);
@@ -210,7 +210,7 @@ describe("press (H2)", () => {
   it("runs the edited input, and refuses an edit to a field the card doesn't offer", async () => {
     const { db, rfp_id, events } = setup();
     const id = await minted(db, rfp_id);
-    expect(await press(db, maker, { card_id: id, decision: "accepted", edits: { task_id: "t2" } }, lookup)).toMatchObject({ ok: false, code: "invalid_input", message: "task_id can't be changed on this card." });
+    expect(await press(db, maker, { card_id: id, decision: "accepted", edits: { task_id: "t2" } }, lookup)).toMatchObject({ ok: false, code: "invalid_input", message: "That press didn't count: the card doesn't offer that change. Make a fresh card with the new value." });
     expect(await press(db, maker, { card_id: id, decision: "accepted", edits: { title: "Email SGI's buyer", task_id: "t1" } }, lookup)).toMatchObject({ ok: true });
     expect(task.title).toBe("Email SGI's buyer");
     expect(events("proposed_change.accepted")[0].metadata).toMatchObject({ edited: ["title"] });
@@ -369,24 +369,24 @@ describe("cardViews", () => {
 
   it("says why someone else can't press it, until the conversation is shared", async () => {
     const { db, turn_id, card_id } = await onTurn();
-    expect(views(db, neil, [turn_id])[card_id].held).toBe("Only the person who asked for this card can press it.");
+    expect(views(db, neil, [turn_id])[card_id].held).toBe("That press didn't count: the card belongs to Joanna Neal. They can press it, or share the conversation with the RFP team.");
     db.update(S.ask_conversations).set({ shared_at: "2026-10-09T12:00:00.000Z" }).run();
     expect(views(db, neil, [turn_id])[card_id].held).toBeNull();
-    expect(views(db, { ...neil, role: "viewer" }, [turn_id])[card_id].held).toBe("Your role can see this but not change it.");
+    expect(views(db, { ...neil, role: "viewer" }, [turn_id])[card_id].held).toBe("That change wasn't made: your role reads this but doesn't change it. A writer or a super admin can make it.");
   });
 
   it("holds every card once Ask can't act, so no button presses into a refusal", async () => {
     const { db, turn_id, card_id } = await onTurn();
     vi.stubEnv("ASK_ACTS", "");
-    expect(views(db, joanna, [turn_id])[card_id].held).toBe("Ask can't make changes here now. Make this change on the page.");
+    expect(views(db, joanna, [turn_id])[card_id].held).toBe("That change wasn't made: Ask doesn't make changes here. Make it on the page, with its own button.");
   });
 
   it("says when the act is a super admin's or the RFP has closed since (oversight L1 on #384)", async () => {
     const { db, turn_id, card_id } = await onTurn();
     const admins = defineAction({ ...final, who: "super_admin" });
-    expect(cardViews(db, joanna, [turn_id], () => admins as unknown as ActionDef)[card_id].held).toBe("Only a super admin can make this change.");
+    expect(cardViews(db, joanna, [turn_id], () => admins as unknown as ActionDef)[card_id].held).toBe("That change wasn't made: it's a super admin's to make. A super admin can make it on its page.");
     db.update(S.rfp_opportunities).set({ lifecycle_state: "lost_closed" }).run();
-    expect(views(db, joanna, [turn_id])[card_id].held).toBe("This RFP is closed, so nothing on it changes.");
+    expect(views(db, joanna, [turn_id])[card_id].held).toBe("Nothing on this RFP changes: it's closed (lost). A super admin can reopen an RFP that was closed by hand, from its details.");
   });
 
   it("keeps where a card's words came from when nobody at TSI wrote them, and says so (oversight L2 on #384)", async () => {

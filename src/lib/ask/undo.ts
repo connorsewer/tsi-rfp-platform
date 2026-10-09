@@ -3,6 +3,7 @@ import { leaveTurnCards } from "@/lib/actions/cards";
 import type { ActionDef } from "@/lib/actions/define";
 import type { Principal } from "@/lib/actions/principal";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
+import { refusal } from "@/lib/actions/refusals";
 import { definitions } from "@/lib/actions/registry";
 import type { Reverser } from "@/lib/actions/reverse";
 import { decideProposed } from "@/lib/changes/proposed";
@@ -14,6 +15,7 @@ import type { WorkflowEventRow } from "@/lib/domain/events";
 import { ask_turns, jobs, proposed_changes, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { withExpiry, isJobLive } from "@/lib/extract/jobs";
 import { txDb } from "@/lib/domain/tx";
+import { label } from "@/lib/rfp/labels";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { sectionName } from "@/lib/write/section-name";
 import { reverseSectionEvent } from "@/lib/write/sections";
@@ -76,7 +78,7 @@ export interface UndoReport {
 export type Undone = ({ ok: true; message: string } & UndoReport) | (ActionRefusal & Partial<UndoReport>);
 
 const quoted = (v: unknown) => `“${typeof v === "string" && v ? v : "an item"}”`;
-const words = (status: unknown) => String(status ?? "a new status").replace(/_/g, " ");
+const words = (status: unknown) => (status ? label(String(status)).toLowerCase() : "a new status");
 
 /** What one change did, in a few words, for the list Undo shows. `answer` names a question as the page does ("3.2"). */
 function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string): string {
@@ -314,10 +316,10 @@ const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
 /** Takes back what one turn changed, as a stack, and reports what came back and what stays. */
 export function undoTurn(db: Db, principal: Principal, turn_id: string): Undone {
   const turn = db.select().from(ask_turns).where(eq(ask_turns.turn_id, turn_id)).get();
-  if (!turn || turn.actor_id !== principal.actor_id) return refuse("not_allowed", "That turn can't be found.");
-  if (principal.role !== "writer" && principal.role !== "super_admin") return refuse("not_allowed", "Your role can see this but not change it.");
-  if (turn.status === "running") return refuse("invalid_input", "This turn is still running. Stop it first, then undo it.");
-  if (drafting(db, turn_id)) return refuse("invalid_input", "Draft all is still running. Stop it first, then undo it.");
+  if (!turn || turn.actor_id !== principal.actor_id) return refusal("turn_missing");
+  if (principal.role !== "writer" && principal.role !== "super_admin") return refusal("role_writer");
+  if (turn.status === "running") return refusal("undo_running");
+  if (drafting(db, turn_id)) return refusal("undo_drafting");
 
   const { turn_id: _turn, marked: _marked, ...person } = principal;
   const by: Principal = { ...person, via: "ask", correlation_id: `undo.${turn_id}` };
@@ -386,7 +388,7 @@ export function undoTurn(db: Db, principal: Principal, turn_id: string): Undone 
         const message = [...did, stop.why, older > 0 ? `Undo stopped there, so ${count(older, "older change")} ${older === 1 ? "stays" : "stay"} too.` : "Undo stopped there.", "Look at it on the page; pressing Undo again won't change it."];
         return { ...refuse("moved_on", message.filter(Boolean).join(" ")), ...report };
       }
-      if (!reversed.length && !dismissed && !withdrawn) return { ...refuse("moved_on", kept.length ? "Nothing from this turn can be undone." : "Nothing from this turn is left to undo."), ...report };
+      if (!reversed.length && !dismissed && !withdrawn) return { ...refusal(kept.length ? "undo_all_kept" : "undo_nothing_left"), ...report };
       return { ok: true, message: [...did, kept.length ? `${count(kept.length, "change")} ${kept.length === 1 ? "stays" : "stay"}.` : null].filter(Boolean).join(" "), ...report };
     }),
   );

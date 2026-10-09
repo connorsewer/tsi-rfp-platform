@@ -1,5 +1,6 @@
 import type { Principal } from "@/lib/actions/principal";
-import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
+import type { ActionRefusal } from "@/lib/actions/refusal";
+import { refusal } from "@/lib/actions/refusals";
 import type { Db } from "@/lib/domain/db";
 import { matchRoute, turnMemo, type Memo, type View } from "../view";
 import { activityPageView } from "./activity";
@@ -100,22 +101,26 @@ export type ViewRead = { ok: true; route: string; title: string; path: string; d
  * never a URL. A turn passes its own `memo`, so its reads work out once what they share.
  */
 export async function readView(db: Db, principal: Principal, path: string, views: readonly View[] = VIEWS, memo: Memo = turnMemo()): Promise<ViewRead | ActionRefusal> {
-  if (!path.startsWith("/") || path.startsWith("//")) return refuse("invalid_input", "Name a page in the app by its path, such as /rfps/…/plan.");
+  if (!path.startsWith("/") || path.startsWith("//")) return refusal("page_path");
   const url = new URL(path, "http://app.local");
   const pathname = url.pathname.replace(/\/$/, "") || "/";
-  // As Next routes it: a fixed segment wins over a dynamic one, so /content/inbox isn't an entry called "inbox".
-  const matched = views
-    .map((view) => ({ view, params: matchRoute(view.route, pathname) }))
-    .filter((m): m is { view: View; params: Record<string, string> } => !!m.params)
-    .sort((a, b) => dynamicSegments(a.view.route).localeCompare(dynamicSegments(b.view.route)));
-  const hit = matched[0];
-  if (!hit) return refuse("invalid_input", `Ask can't read ${pathname} yet.`);
+  const hit = viewAt(pathname, views);
+  if (!hit) return refusal("page_unread", { path: pathname });
   const data = await hit.view.read({ db, principal, params: hit.params, search: url.searchParams, memo });
-  if (data === null || data === undefined) return refuse("invalid_input", `There's no such page: ${pathname}.`);
+  if (data === null || data === undefined) return refusal("page_missing", { path: pathname });
   return { ok: true, route: hit.view.route, title: hit.view.title, path: pathname, data };
 }
 
 /** A route's segments as 0 (fixed) or 1 (dynamic), so the more fixed route sorts first. */
+/** The view a page is, as Next routes it: a fixed segment wins over a dynamic one, so /content/inbox isn't an entry called "inbox". */
+export function viewAt(pathname: string, views: readonly View[] = VIEWS): { view: View; params: Record<string, string> } | null {
+  const matched = views
+    .map((view) => ({ view, params: matchRoute(view.route, pathname) }))
+    .filter((m): m is { view: View; params: Record<string, string> } => !!m.params)
+    .sort((a, b) => dynamicSegments(a.view.route).localeCompare(dynamicSegments(b.view.route)));
+  return matched[0] ?? null;
+}
+
 const dynamicSegments = (route: string) =>
   route
     .split("/")

@@ -141,7 +141,7 @@ describe("/api/ask", () => {
     expect(other.status).toBe(404);
     expect(garbage.status).toBe(404);
     const body = await other.json();
-    expect(body).toMatchObject({ ok: false, code: "not_allowed", missing: true, message: "That conversation can't be found.", acts: false, spend: { allowance_usd: expect.any(Number) }, conversations: expect.any(Array) });
+    expect(body).toMatchObject({ ok: false, code: "not_allowed", missing: true, message: "That conversation can't be opened: it isn't one of yours, or its link is wrong. What you ask next starts a new one.", acts: false, spend: { allowance_usd: expect.any(Number) }, conversations: expect.any(Array) });
     expect(body.role).toEqual(expect.any(String));
     expect(body).not.toHaveProperty("turns");
     // Someone else's conversation and a made-up id read the same, so the answer says nothing about whose it is.
@@ -234,7 +234,7 @@ describe("/api/ask", () => {
 
     const twice = await retry({ turn_id });
     expect(twice.status).toBe(400);
-    expect(await twice.json()).toMatchObject({ ok: false, message: "Only a turn that failed can be tried again." });
+    expect(await twice.json()).toMatchObject({ ok: false, message: "Nothing was tried again: only a turn that failed can be retried. Ask it again instead." });
     vi.stubEnv("ASK", "");
     expect((await retry({ turn_id })).status).toBe(404);
   });

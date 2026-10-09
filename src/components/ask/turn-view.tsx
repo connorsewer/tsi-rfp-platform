@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useZone } from "@/components/shell/zone";
 import type { CardView } from "@/lib/actions/cards";
 import { blockOf, blockSays, type TableBlock } from "@/lib/ask/block-shape";
+import { appHref } from "@/lib/ask/markdown";
 import { MAX_RETRIES } from "@/lib/ask/retry";
 import type { Source } from "@/lib/ask/sources";
 import type { MySpend } from "@/lib/ask/spend";
@@ -21,7 +22,7 @@ import { cardSays, endingWords, needsYou } from "./announce";
 import { leftIn, TurnChanges } from "./turn-changes";
 import { UndoTurn } from "./undo-turn";
 import type { Decided, Part, Pressed, ShownTurn, Undid } from "./use-ask";
-import { isTool, toolName, WorkLine, type ToolPart } from "./work-line";
+import { isAct, isTool, toolName, WorkLine, type ToolPart } from "./work-line";
 
 /**
  * WO-ask step 1. One turn in the conversation: the person's message (with what they pointed at),
@@ -50,7 +51,26 @@ type Piece =
   | ({ kind: "download" } & WordCopy)
   | { kind: "block"; block: TableBlock }
   | { kind: "block-says"; says: string }
-  | { kind: "block-waiting" };
+  | { kind: "block-waiting" }
+  | { kind: "refused"; says: string }
+  | { kind: "open"; href: string; page: string };
+
+/**
+ * Audit B3: an act the app refused, as the app said it. The model reads the same sentence and says
+ * only what comes next, so it is shown here, in order, and never restated. An input the model got
+ * wrong (`invalid_input`) is the model's to fix and stays in the work line.
+ */
+function refusedOf(p: ToolPart): string | null {
+  const o = p.output as { ok?: unknown; code?: unknown; error?: unknown } | undefined;
+  return p.state === "output-available" && o?.ok === false && o.code !== "invalid_input" && typeof o.error === "string" && o.error.trim() ? o.error : null;
+}
+
+/** C3: a page Ask points at is a link for the person to press, named by its title. Ask never moves the page itself. */
+function openOf(p: ToolPart): { href: string; page: string } | null {
+  const o = p.output as { ok?: unknown; path?: unknown; page?: unknown } | undefined;
+  const href = p.state === "output-available" && o?.ok && typeof o.path === "string" ? appHref(o.path) : null;
+  return href && typeof o?.page === "string" && o.page ? { href, page: o.page } : null;
+}
 
 /** A card an act tool made: its id, and the sentence Ask was given (labelled, when it quotes outside text). */
 function cardOf(p: ToolPart): { id: string; says: string } | null {
@@ -84,9 +104,14 @@ function pieces(parts: Part[], live: boolean): Piece[] {
     } else if (isTool(p) && toolName(p as ToolPart) === "word_copy") {
       const link = wordCopyOf((p as ToolPart).output);
       if (link) out.push({ kind: "download", ...link });
-    } else if (isTool(p)) {
+    } else if (isTool(p) && toolName(p as ToolPart) === "page_open") {
+      const open = openOf(p as ToolPart);
+      if (open && !out.some((o) => o.kind === "open" && o.href === open.href)) out.push({ kind: "open", ...open });
+    } else if (isTool(p) && isAct(p as ToolPart)) {
       const card = cardOf(p as ToolPart);
+      const refused = refusedOf(p as ToolPart);
       if (card) out.push({ kind: "card", ...card });
+      else if (refused) out.push({ kind: "refused", says: refused });
     }
   });
   return out;
@@ -180,6 +205,12 @@ export const TurnView = memo(function TurnView({
           <BlockSays key={i} says={piece.says} />
         ) : piece.kind === "block-waiting" ? (
           <TableBlockSkeleton key={i} />
+        ) : piece.kind === "refused" ? (
+          <p key={i} className="text-meta text-pretty text-muted-foreground">
+            {piece.says}
+          </p>
+        ) : piece.kind === "open" ? (
+          <OpenLink key={i} href={piece.href} page={piece.page} />
         ) : (
           <div key={i} className="flex flex-col gap-2 rounded-md border border-dashed border-border-strong p-3">
             <p className="text-body text-pretty">{piece.q.asked}</p>
@@ -309,6 +340,16 @@ function Ending({ turn, can, spend, zone, actions }: { turn: ShownTurn; can: boo
     default:
       return <Note>{words.says}</Note>;
   }
+}
+
+/** C3: the page Ask pointed at, for the person to press. The conversation stays open beside it. */
+function OpenLink({ href, page }: { href: string; page: string }) {
+  const [ask] = useQueryState("ask");
+  return (
+    <Button size="sm" variant="outline" render={<Link href={keepAsk(href, ask)} />} nativeButton={false} className="self-start">
+      Open {page}
+    </Button>
+  );
 }
 
 /** A Word copy Ask handed the person: their own click downloads it, through the route, under their session (S2d). */

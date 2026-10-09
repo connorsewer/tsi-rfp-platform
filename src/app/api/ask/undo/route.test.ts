@@ -79,7 +79,7 @@ describe("POST /api/ask/undo", () => {
 
     const again = await post({ turn_id });
     expect(again.status).toBe(409);
-    expect(await again.json()).toMatchObject({ ok: false, code: "moved_on", message: "Nothing from this turn is left to undo." });
+    expect(await again.json()).toMatchObject({ ok: false, code: "moved_on", message: "Nothing was undone: nothing from this turn is left to undo. What it changed is already back as it was." });
   });
 
   it("takes JSON only, naming the turn", async () => {
@@ -102,7 +102,7 @@ describe("POST /api/ask/undo", () => {
     jar.cookies[SESSION_COOKIE] = acceptInvite(db, { token: invited.token!, password: "a long enough password" }).session!;
     const other = await post({ turn_id });
     expect(other.status).toBe(403);
-    expect(await other.json()).toEqual({ ok: false, code: "not_allowed", error: "That turn can't be found.", message: "That turn can't be found." });
+    expect(await other.json()).toEqual({ ok: false, code: "not_allowed", error: "Nothing was done: that turn isn't one of yours, or it no longer exists. Open the conversation again from Your conversations.", message: "Nothing was done: that turn isn't one of yours, or it no longer exists. Open the conversation again from Your conversations." });
     expect(owner()).toBe(neil);
   });
 });

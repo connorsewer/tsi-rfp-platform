@@ -196,7 +196,7 @@ describe("an act Ask runs", () => {
     const offered = tools();
     vi.stubEnv("ASK_ACTS", "");
     const r = await exec(offered, "test_rename", { rfp_id, task_id: "t1", title: "x" });
-    expect(r).toMatchObject({ ok: false, code: "not_allowed", error: "Ask can't make changes here yet. Make this change on the page." });
+    expect(r).toMatchObject({ ok: false, code: "not_allowed", error: "That change wasn't made: Ask doesn't make changes here. Make it on the page, with its own button." });
     expect(runs).toBe(0);
   });
 });
@@ -274,8 +274,8 @@ describe("a marked conversation", () => {
     expect(await call("test_blind_rename", { rfp_id, task_id: "t1", title: "Third" }, "c3")).toEqual({
       ok: false,
       code: "not_allowed",
-      error: "This conversation read text from outside TSI, so Ask puts its changes on cards, and this one has no card yet. Make this change on the page.",
-      fix: "Tell the person why, and who can, and open the page where it's done.",
+      error: "That change wasn't made: this conversation read text from outside TSI, so Ask puts its changes on cards, and this act has none. Make it on the page, with its own button.",
+      fix: "The person sees this sentence under your answer, word for word. Don't repeat it, reword it or say you can't: say in one sentence what they can do next, from its last sentence, and open the page where it's done.",
     });
     expect(task.title).toBe("First");
     expect(events()).toHaveLength(1);
