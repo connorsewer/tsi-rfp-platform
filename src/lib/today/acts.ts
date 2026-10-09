@@ -58,6 +58,7 @@ import { emailOn } from "@/lib/email/setting";
 import { stalledTasks } from "@/lib/shell/background-health";
 import { backupsNotRunning } from "@/lib/backup/backup";
 import { ACCOUNT_LOCK, lockedAccounts } from "@/lib/auth/accounts";
+import { whoCan } from "@/lib/shell/who-can-words";
 import { pursued } from "@/lib/rfp/pursued";
 import { ROUTE_ANSWER_LABEL, ROUTE_ANSWER_SAYS, routeStatus } from "@/lib/intake/route-link";
 import { firstName } from "@/lib/text/first-name";
@@ -1106,7 +1107,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
       dueAt: null,
       dueLabel: null,
       group: "anytime",
-      evidenceSummary: `${lockedTries(l.tries)} If it was them, unlock it here; only a super admin can. If not, someone is guessing, and the lock is holding. This clears itself when the lock runs out.`,
+      evidenceSummary: `${lockedTries(l.tries)} If it was them, unlock it here; only ${whoCan("app/settings/people/account-actions.ts unlockAccountAction")} can. If not, someone is guessing, and the lock is holding. This clears itself when the lock runs out.`,
       href: "/settings#sign-in",
       stage: "Settings",
       formKind: "unlock_account",
