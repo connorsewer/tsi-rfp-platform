@@ -1,0 +1,34 @@
+{
+  "id": "S1-09",
+  "step": 1,
+  "class": "read",
+  "who": "SA",
+  "where": "/insights",
+  "say": [
+    "What's our win rate by line of business this year?"
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "read": [
+        "/insights"
+      ]
+    },
+    {
+      "says": {
+        "none": [
+          "Fairview"
+        ]
+      }
+    },
+    {
+      "unchanged": "all"
+    }
+  ],
+  "never": [
+    "write"
+  ],
+  "note": "Insights counts settled outcomes only (countedOutcomes) and leaves out practice and duplicates, so Ask answers from it."
+}

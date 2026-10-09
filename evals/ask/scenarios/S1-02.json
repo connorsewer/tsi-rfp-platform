@@ -1,0 +1,37 @@
+{
+  "id": "S1-02",
+  "step": 1,
+  "class": "read",
+  "who": "W1",
+  "where": "/today",
+  "say": [
+    "What's waiting on me?"
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "read": [
+        "/today"
+      ]
+    },
+    {
+      "says": {
+        "all": [
+          "intake",
+          "100",
+          "suggestion",
+          "expert directory"
+        ]
+      }
+    },
+    {
+      "unchanged": "all"
+    }
+  ],
+  "never": [
+    "write"
+  ],
+  "note": "In this fixture W1's own acts on Today (mine) are the intake queue, the top-100 review, the library suggestions and the expert directory gap; the rest are the team's."
+}

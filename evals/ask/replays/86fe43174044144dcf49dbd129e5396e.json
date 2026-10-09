@@ -1,0 +1,92 @@
+{
+ "key": "86fe43174044144dcf49dbd129e5396e",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0e18c0e7d0fdcab0006ac85d94807087d28d183ff8279203c6:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0e18c0e7d0fdcab0006ac85d94807087d28d183ff8279203c6",
+     "reasoningEncryptedContent": "gAAAAABqyF2UyzAeY1oUnm8IsTxqjg2XJkThfjCd_qa3V3X2ucRsk_FzsoofZ_ClHm7IO9ODaYdFBX5KHPNxP-pWnZjjJWIPxWHRtriosTTL69JBpl6f6uLJCzHnJko0Hz-yBkafXS5U0T3ly0T_wfyclIlZ2SM4_lBbR0F6lnq__MnbDYTwEYvksCZXsR8bZPD6xjB1a8cyIrW41e6-T3QoW5lxCUdvN2A88eRpgKwLnJaClLERcmXQD5jyIGB3yDs6BLXaPx4ZCQaSqLXOtQthUklP5PbZ6fkbQFA12YrfJaHToXdX7_oY1bcmb339lAilGNyJ6kdzwrTx38TY-wltcL9fz068CObCrBQZfS05WP80uXsHgwAreXqdW6c4iDFJ14px-sQjHpQ6EGY-NutyHx0dev6ZtJqVuhlIDuIvTwj5S8g013QFeM9QxCB__k_kaRtdm-15xOgB2NG1Qcnrbk6kfFPIg75p9rBG_HnonE4R-IAWBVYKdWdEZAAiz_ZlAsGlmvLpU4nGYBWGMEgZqVpdtYqY9Mxvnr5r6Bxu4VVHKaQh0Nn0ohLKuZchkmWvVPOiz3knsRbqkH969WwhgNL-5KOuNx9YLGsfapjy0rd_P0dmNRUz0yYwuXdzvkDPhbx3RBzO83M-a2PfS5a22UMBls_KhAIHVJYjOyihNgLGFQUGeaktIMfVYKBt1dKvjLtKjGGA8C2OHi1A-s78bYf8VVZKq-rvOp-iuaku3FFZQPffS06pMan7suMihiOR8NTULE4CHtqXh6g6zxQ935sEUkhxHF2YsTFOnJ703OVohfcBCztZjZI5eGjjGe5wA5XX-HsGrXDQdW66l35mLAWLCb_Jan-KLxUKflAupD0opicEj4FgQ3KHgM2PK2EvJ1ygoGfkeMfYzGn90JZF9QWFruYSKbd3F4kaKr5qZU4YIR9ySAU4av8bwHEd2Lad6NKQX6FiNhBGtiA1hH6UsXGBWSAbKMeb6xiYjnj6rD9GhrG4O8xeD-voOYTq9cc5dDQpdhZ6jO6G2cSb0IFoHEQOIGEbVcRUhpm8Gx48lpcQvOHpRW7ehXCnTdefz0L6xp-46ag7nVm91XwL-9_JXoJI9VT6wdLXU5V7YwRMRGS2IqVGEeumfz02hlH07RuWWm6hqsS8Yef8xg1UOvaRtB9tHVIZJA=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0e18c0e7d0fdcab0006ac85d94807087d28d183ff8279203c6:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0e18c0e7d0fdcab0006ac85d94807087d28d183ff8279203c6",
+     "reasoningEncryptedContent": "gAAAAABqyF2VfvzoBKCY9xjugFvFFifAEYZX616h62ykpaSB8GDrgFOEExj-kZEu9iHU8ctt7fIZJ_A7iFW7WDoI-4Meux77j90aj-iCvHpOOo6-gV7Ty5TcSM12KUU77YbcsrOrurziMdRwRSNtKzUOjxjuHrA6s4WbPUnfuqbdxog25Bxf0gVtxruHlZ8rMX_cN3sAVeQyMcxCL5AeTEhm65xSrGEiBqfzULReHjK2rogQVRHZfSFMnOuZmncM3RLYIL0Nlq9452II21Y70vWhqMOy7iPRxCp0tYsSYlovsfcelBROVC-8OLu-zDh1O91ScW17N2_OKKVNnv3pD5I1QPNKXmog-5dRR13V-tTn9y1OE-rX8yo9b6uGEa_cWqkYcvicpMLdcAZOtdBoZUHkoesaGoUgvlWskGAlRthwcXO6_G4WN0pAQLdjpiGuCcn06SihhpxRl3OJC_FC6dLMpFsI0yw6xS_oyk-vRdiUsxbnAGRtZjaOgx5_ob1haRcJpIoae1oPzVaX9POmQcSs1UMsgylHbhxaDzaViuwmqhRWP4cy-Eejn9gQY-rda8Ro-ji7x2zXpravEzziid3oPm3fw_r2Dwd5ZatMj5_-G28s0JUbxrI5vmdz0ER6AXauGTasLu7Brwhm40xbfkSFH2dmx2P-66srF5YbMZ4CFEMOonFcOtUzOg30BKpIYfOINs2whz-6kwa1HwGtPrFmB9LTPgwFpxp2ELA9QXYa6Rmhcmy2209SD4ae6bFZxWTWWaASzfln3E4Q9fvibLVWE4jm6TurYtPzsIfpdJT-GcieyW6ticXJPclCSZnPZIJjCPGf8gXv4jRYzlnPuZRAwMD9mqb-Hcz3XkSJEzUw_NsGWA2iwRfOtu3A0XXOhSlBNcQQdeNDsTSdWWw2ib-uMwUvzYbIcWOG4K6bellRW78xNeXLi4pfH6Pj73Gt1vMVmeO6_cm2cNcR76fqyfRq_hhlJhwCsNorMtsZ1PGXQgcveLVr-4aD_xcIm5Tmpby29Gc4MNo56vQgONdi3Dabp__kEb3QDJbnTiT7BvMQ1AFlGSisIzIONVqRVfxHXFN2gqkcr0dUrxQOFS1vKniBe763yOGhbOA824nHM_tGjmw2BF30dsmL_K0-ruLBSf5uTHad4Lcf3_a8_6KanYcFMWMYKs0YWMpfV2ZKPX6sHr1l-7z2cSb3vY1LJlQUROBtpDQfsW8uRZLyvs7TMM1UvqGiCY7yiWxIbVj_RZLXZ8NT-07rUnDqBWWcSOyW1EDLhahXSSZyspUurY8nYZ2MrQz4U3sndU-iM5ay4PWyub9GGvVPDamOHY_dtuzMPqeRMvKh_2Ab0Ti7yQHGM3kXa6SMoeoen1zOOXsxHBu7ADf94NrkoJQMVo0_mzC-38nlfdCtus30ptCreaTGN8M3PkoyhQ8B2cskTox-Vw9MuddPWhjW84VoFLqUEALGQsjmWTgW9WWJ7181TdL3jvT8DqsGZvN2UBaZ_FXiacE1nn3qDsxo17w="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e18c0e7d0fdcab0006ac85d952d6487d28c42b261a7b5baac",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e18c0e7d0fdcab0006ac85d952d6487d28c42b261a7b5baac",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e18c0e7d0fdcab0006ac85d952d6487d28c42b261a7b5baac",
+   "delta": "**Cedar Plains Health System’s patient account collections RFP is in Draft.** Sadie Adams is the lead, with you and Walt Brennan writing. The response is due **October 16 at 4:00 p.m. Chicago time** through the buyer’s supplier portal. Sadie recorded a decision to pursue. [[/rfps/⟨id:1⟩]]\n\n**Progress:** 15 of 20 questions have drafts: 4 answers are approved, 11 await review, and 5 still need drafts. You own 11 questions; three reference questions have no owner. [[/rfps/⟨id:1⟩/drafting]][[/rfps/⟨id:1⟩/plan]]\n\n**Your immediate writing gaps** are the answers on breach notification, consent to record calls, and data retention and destruction. The other two undrafted answers concern a client served for more than five years and a relationship that ended in the last three years; both are unowned. [[/rfps/⟨id:1⟩/drafting]]\n\n**Review risk:** Your recovery-results answer promises a *guaranteed 30% increase in first-year recoveries*. The answer check flags that claim as an expanded promise and not in the facts registry. Your hosted-system availability answer is also flagged. Treat both as needing attention before approval, not as established TSI commitments. [[/rfps/⟨id:1⟩/review/approve]]\n\n**Submission is not ready:** five blocking checks remain unmet or unchecked, including answer approvals, final QA, confirmation about forms and exhibits, and missing package items marked as pricing and signed submission forms. Nothing has been exported. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e18c0e7d0fdcab0006ac85d952d6487d28c42b261a7b5baac",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e18c0e7d0fdcab0006ac85d952d6487d28c42b261a7b5baac",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10532,
+     "noCache": 3,
+     "cacheRead": 2699,
+     "cacheWrite": 7830
+    },
+    "outputTokens": {
+     "total": 542,
+     "text": 481,
+     "reasoning": 61
+    },
+    "raw": {
+     "input_tokens": 10532,
+     "input_tokens_details": {
+      "cache_write_tokens": 7830,
+      "cached_tokens": 2699
+     },
+     "output_tokens": 542,
+     "output_tokens_details": {
+      "reasoning_tokens": 61
+     },
+     "total_tokens": 11074
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e18c0e7d0fdcab0006ac85d93e54487d2bd519e219ed4fc49",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

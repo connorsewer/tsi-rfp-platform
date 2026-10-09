@@ -60,6 +60,8 @@ export interface TurnRequest {
 export interface TurnOptions {
   /** The model the turn runs on in place of the provider's: tests and stored replays. Usage is still metered and recorded. */
   model?: (m: { provider: AiProvider; model_id: string }) => LanguageModel;
+  /** Wraps the checked model, spend check and all: a live eval run stores each step this way (eval/replay.ts). */
+  wrap?: (model: LanguageModel) => LanguageModel;
   now?: () => Date;
   views?: readonly View[];
 }
@@ -183,13 +185,16 @@ export async function startAskTurn(db: Db, who: Principal, req: TurnRequest, opt
   const read = readSoFar(history);
   const rfp_id = req.context.rfp_id ?? null;
 
+  const wrap = opts.wrap ?? ((m: LanguageModel) => m);
   const model =
     opts.model?.({ provider, model_id }) ??
-    checkedModel(
-      provider,
-      model_id,
-      { rfp_id, correlation_id: turn_id, task_id: ASK_TASK.id, task_version: ASK_TASK.version, kind: "generate", model_id, tier, prompt_hash: sha256Hex(turn_id), schema_version: TASK_SCHEMA_VERSION, spend_owner: principal.actor_id, via: "ask" },
-      db,
+    wrap(
+      checkedModel(
+        provider,
+        model_id,
+        { rfp_id, correlation_id: turn_id, task_id: ASK_TASK.id, task_version: ASK_TASK.version, kind: "generate", model_id, tier, prompt_hash: sha256Hex(turn_id), schema_version: TASK_SCHEMA_VERSION, spend_owner: principal.actor_id, via: "ask" },
+        db,
+      ),
     );
   const instructions = cachedCall(provider, ASK_TASK.id, manual(db, principal, { now: now(), views: opts.views }));
   const pause = policy.ask.turn_pause_usd.value;

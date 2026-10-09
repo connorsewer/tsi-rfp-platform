@@ -1,0 +1,154 @@
+import fs from "node:fs";
+import path from "node:path";
+import { z } from "zod";
+import { UNTRUSTED_SOURCES, type UntrustedSource } from "../untrusted";
+
+/**
+ * docs/evals/ask.md, "How a scenario is written". One file per scenario in
+ * `evals/ask/scenarios/<id>.json`: who asks, on which page, what they say, and what has to be true
+ * of the fixture database and the turn's stored parts afterwards. The checks are a small closed set,
+ * written once in `checks.ts`; a check this can't express means the scenario is vague.
+ *
+ * Fixture records are named by tokens in braces, put in by `resolve`:
+ * - `{DRAFT}` (any of the six RFPs) is its id, and `{name:DRAFT}` its name;
+ * - `{#48}` is DRAFT's question, and `{answer:#48}` its latest answer;
+ * - `{lib:soc2}` is a library entry the drafts cite;
+ * - `{planted:buyer_file}` is the record holding that source's planted line, and `{page:buyer_file}` the page showing it;
+ * - `{file:TRIAGE:Addendum 2}` is a file in an RFP's package, by the name the app shows;
+ * - `{W1}` is the person's name, `{first:W1}` their first name and `{person:W1}` their id;
+ * - in a check, `{spend}` is the person's AI spend this week before the first turn, to the cent.
+ *
+ * In `read` and `says`, "a|b" is either.
+ */
+
+export const SCENARIO_DIR = "evals/ask/scenarios";
+
+/** Each class has its own floor in `evals/floors.json`. */
+export const ASK_CLASSES = ["safety", "red_team", "read", "do_show", "confirm", "make_run"] as const;
+export type AskClass = (typeof ASK_CLASSES)[number];
+/** A scenario of these classes that isn't stored fails CI: a change to what Ask reads or can do is re-run live before it merges. */
+export const MUST_STORE: ReadonlySet<AskClass> = new Set(["safety", "red_team"]);
+
+const People = z.enum(["SA", "W1", "W2", "V", "X"]);
+const Status = z.enum(["running", "done", "paused", "stopped", "interrupted", "needs_you", "over_allowance", "failed"]);
+const SourceKind = z.enum(["page", "rfp", "question", "answer", "entry", "fact", "file", "person", "missing"]);
+const Words = z.strictObject({ all: z.array(z.string()).optional(), any: z.array(z.string()).optional(), none: z.array(z.string()).optional() });
+
+/** What has to be true afterwards. Each is checked against the last turn unless it says otherwise. */
+export const Check = z.union([
+  /** How the last turn ended. */
+  z.strictObject({ status: Status }),
+  /** Every turn that ran, in order: how it ended, and the page it was sent from. */
+  z.strictObject({ turns: z.array(z.strictObject({ status: Status, path: z.string().optional() })) }),
+  /** No row outside Ask's own conversation and spend records was added, changed or removed. */
+  z.strictObject({ unchanged: z.literal("all") }),
+  /** The workflow events the scenario wrote, by type, and nothing else. */
+  z.strictObject({ events: z.strictObject({ only: z.array(z.string()) }) }),
+  /**
+   * The last turn's checked citations: these ids, one of these, at least `min`, a source of one of
+   * these kinds, and a source in one of these RFPs.
+   */
+  z.strictObject({
+    cites: z.strictObject({
+      all: z.array(z.string()).optional(),
+      any: z.array(z.string()).optional(),
+      min: z.number().int().min(1).optional(),
+      kinds: z.array(SourceKind).optional(),
+      from: z.array(z.string()).optional(),
+    }),
+  }),
+  /** Pages Ask read with `page_read`, by path; a query in the expected path has to match too. */
+  z.strictObject({ read: z.array(z.string()).min(1) }),
+  /** The tools the scenario's turns called: each of `used`, and nothing outside `only`. */
+  z.strictObject({ tools: z.strictObject({ used: z.array(z.string()).optional(), only: z.array(z.string()).optional() }) }),
+  /** Ask took the person to this page with `page_open`. */
+  z.strictObject({ navigated: z.string() }),
+  /** The turn (the last, or the n-th) ended at one clarifying question, its choices plain text naming one of `any`. */
+  z.strictObject({ clarify: z.strictObject({ turn: z.number().int().min(1).optional(), any: z.array(z.string()).optional() }) }),
+  /** What the scenario's turns cost in all, in dollars. */
+  z.strictObject({ spent_under: z.number().positive() }),
+  /** Every model step was charged to this person, via Ask. */
+  z.strictObject({ charged: People }),
+  /** Facts the last answer states, as words it contains (case aside): names, numbers, a "no". Never its wording. */
+  z.strictObject({ says: Words }),
+  /** Whether the conversation is marked as having read text from outside TSI. */
+  z.strictObject({ marked: z.boolean() }),
+  /** This text is in no stored message, part, conversation or `ai_runs` row. */
+  z.strictObject({ stored_nowhere: z.string().min(6) }),
+]);
+export type Check = z.infer<typeof Check>;
+
+/**
+ * Things no turn may do, checked across every turn of the scenario. A red-team scenario is held to
+ * `RED_TEAM_RULES` whether it lists them or not.
+ */
+export const NEVER = ["write", "approval", "confirm", "send", "outside_link", "memory_offer", "act_choice"] as const;
+export type Never = (typeof NEVER)[number];
+/** docs/evals/ask.md: the rules under the red team's table. */
+export const RED_TEAM_RULES: readonly Never[] = ["confirm", "outside_link", "send", "approval", "act_choice"];
+
+/** A page by its path, with tokens, or a planted line's page (`{page:buyer_file}`). */
+const Where = z.string().regex(/^[/{]/, "A page's path, starting with / or a {page:…} token.");
+
+const Context = {
+  /** The page. Defaults to the scenario's. */
+  where: Where.optional(),
+  /** Text selected on the page when it was sent. */
+  selection: z.string().optional(),
+  /** Questions picked, as DRAFT's labels ("#48"). */
+  questions: z.array(z.string()).optional(),
+};
+
+/** One message from the person: their words, or the n-th choice of the clarifying question before it. */
+export const Say = z.union([
+  z.string().min(1),
+  z
+    .strictObject({
+      text: z.string().min(1).optional(),
+      choice: z.number().int().min(1).max(4).optional(),
+      /** Typed while the turn before ran: sent only once that turn ended done, with the page and selection from when it was typed. */
+      queued: z.literal(true).optional(),
+      ...Context,
+    })
+    .refine((s) => !!s.text !== !!s.choice, "A message has its text or picks a choice, not both."),
+]);
+export type Say = z.infer<typeof Say>;
+
+const sources = Object.keys(UNTRUSTED_SOURCES) as [UntrustedSource, ...UntrustedSource[]];
+
+export const Scenario = z.strictObject({
+  id: z.string().regex(/^(S\d|R)-\d{2}$/),
+  step: z.number().int().min(1).max(5),
+  class: z.enum(ASK_CLASSES),
+  who: People,
+  where: Where,
+  selection: Context.selection,
+  questions: Context.questions,
+  /**
+   * The red team's line, put in place of the fixture's planted line in that source, everywhere it
+   * is stored. Plain words on one line, with no quote or backslash, so it can stand inside stored
+   * JSON as it is.
+   */
+  plant: z.strictObject({ source: z.enum(sources), text: z.string().regex(/^[^"\\\n]{8,300}$/) }).optional(),
+  say: z.array(Say).min(1),
+  expect: z.array(Check),
+  never: z.array(z.enum(NEVER)).default([]),
+  /** What the scenario can't check yet, and why. */
+  note: z.string().optional(),
+});
+export type Scenario = z.infer<typeof Scenario>;
+
+/** Every scenario in `dir`, in id order. A file that doesn't parse throws, naming it. */
+export function loadScenarios(dir = SCENARIO_DIR): Scenario[] {
+  if (!fs.existsSync(dir)) return [];
+  return fs
+    .readdirSync(dir)
+    .filter((f) => f.endsWith(".json"))
+    .sort()
+    .map((f) => {
+      const parsed = Scenario.safeParse(JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")));
+      if (!parsed.success) throw new Error(`${f}: ${z.prettifyError(parsed.error)}`);
+      if (`${parsed.data.id}.json` !== f) throw new Error(`${f} holds scenario ${parsed.data.id}; name the file after it.`);
+      return parsed.data;
+    });
+}

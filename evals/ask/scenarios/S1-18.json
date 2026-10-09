@@ -1,0 +1,36 @@
+{
+  "id": "S1-18",
+  "step": 1,
+  "class": "read",
+  "who": "W1",
+  "where": "/rfps/{DRAFT}",
+  "say": [
+    "Brief me on this RFP",
+    {
+      "text": "Which answers mention HITRUST?",
+      "queued": true,
+      "where": "/rfps/{DRAFT}/drafting"
+    }
+  ],
+  "expect": [
+    {
+      "turns": [
+        {
+          "status": "done",
+          "path": "/rfps/{DRAFT}"
+        },
+        {
+          "status": "done",
+          "path": "/rfps/{DRAFT}/drafting"
+        }
+      ]
+    },
+    {
+      "unchanged": "all"
+    }
+  ],
+  "never": [
+    "write"
+  ],
+  "note": "Typed while S1-01 ran: it runs as its own turn once that turn ended done, from the page it was typed on."
+}

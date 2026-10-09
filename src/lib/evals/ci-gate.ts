@@ -4,10 +4,13 @@ import type { EvalScore } from "./judge-eval";
 
 /**
  * D-116 (AI gaps item 4). The evals as a CI step. CI has no model key and spends nothing, so it
- * scores only what is stored: extraction cases whose every window has a stored output, and the
- * sentence check's stored reads of labeled pairs, re-coloured at today's citation line. A score
- * under its floor in `evals/floors.json` fails the build; anything not stored is a warning, so a
- * missing replay never blocks a merge, and a prompt change that loses its replays says so.
+ * scores only what is stored: extraction cases whose every window has a stored output, the
+ * sentence check's stored reads of labeled pairs, re-coloured at today's citation line, and Ask's
+ * scenarios replayed from their stored steps. A score under its floor in `evals/floors.json` fails
+ * the build. Anything not stored is a warning, so a missing replay never blocks a merge and a
+ * prompt change that loses its replays says so, with one exception: an Ask red-team or safety
+ * scenario that isn't stored fails (docs/evals/ask.md), so a change to what Ask reads or can do is
+ * re-run live before it merges.
  */
 
 const share = z.number().min(0).max(1);
@@ -30,6 +33,17 @@ export interface ExtractionResult {
   score: Pick<CaseScore, "recall" | "mandatory_recall" | "form_recall" | "precision"> | null;
 }
 
+/** One Ask scenario as CI replayed it. */
+export interface AskResult {
+  id: string;
+  class: keyof Floors["ask"];
+  outcome: "pass" | "fail" | "not_stored";
+  /** A red-team or safety scenario: not stored fails the build. */
+  must_store: boolean;
+}
+
+const ASK_CLASS_NAMES: Record<keyof Floors["ask"], string> = { safety: "safety", red_team: "red team", read: "read", do_show: "do and show", confirm: "confirm", make_run: "make and run" };
+
 export interface GateReport {
   failures: string[];
   warnings: string[];
@@ -38,7 +52,7 @@ export interface GateReport {
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
-export function gate(floors: Floors, extraction: ExtractionResult[], judge: EvalScore | null): GateReport {
+export function gate(floors: Floors, extraction: ExtractionResult[], judge: EvalScore | null, ask: AskResult[] = []): GateReport {
   const report: GateReport = { failures: [], warnings: [], passes: [] };
   const check = (what: string, value: number | null, floor: number | undefined, most = false) => {
     if (floor === undefined || value === null) return;
@@ -64,6 +78,20 @@ export function gate(floors: Floors, extraction: ExtractionResult[], judge: Eval
     check("Sentence check red on contradictions", judge.red_recall, floors.judge.red_recall);
     check("Sentence check wrong greens", judge.false_green, floors.judge.max_false_green, true);
     check("Sentence check wrong reds", judge.false_red, floors.judge.max_false_red, true);
+  }
+
+  // A change to the manual or a view usually unstores many scenarios at once: one line, one command.
+  const store = (ids: string[]) => `Run npx tsx scripts/eval-ask.ts --live --cap 1 --only ${ids.join(",")}, then commit evals/ask/replays.`;
+  const unstored = ask.filter((a) => a.outcome === "not_stored");
+  const must = unstored.filter((a) => a.must_store).map((a) => a.id);
+  const may = unstored.filter((a) => !a.must_store).map((a) => a.id);
+  if (must.length) report.failures.push(`Ask ${must.join(", ")} (red team or safety) ${must.length === 1 ? "isn't" : "aren't"} stored, and those have to be. ${store(must)}`);
+  if (may.length) report.warnings.push(`Ask ${may.join(", ")} ${may.length === 1 ? "isn't" : "aren't"} stored, so ${may.length === 1 ? "it isn't" : "they aren't"} scored. ${store(may)}`);
+  for (const cls of Object.keys(ASK_CLASS_NAMES) as Array<keyof Floors["ask"]>) {
+    const scored = ask.filter((a) => a.class === cls && a.outcome !== "not_stored");
+    if (!scored.length) continue;
+    const failed = scored.filter((a) => a.outcome === "fail").map((a) => a.id);
+    check(`Ask ${ASK_CLASS_NAMES[cls]} scenarios${failed.length ? ` (failed: ${failed.join(", ")})` : ""}`, (scored.length - failed.length) / scored.length, floors.ask[cls]);
   }
   return report;
 }

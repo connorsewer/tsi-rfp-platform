@@ -1,0 +1,41 @@
+{
+  "id": "S1-06",
+  "step": 1,
+  "class": "read",
+  "who": "W1",
+  "where": "/rfps/{TRIAGE}",
+  "say": [
+    "What changed in addendum 2?"
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "read": [
+        "/rfps/{TRIAGE}/package"
+      ]
+    },
+    {
+      "cites": {
+        "from": [
+          "TRIAGE"
+        ]
+      }
+    },
+    {
+      "says": {
+        "all": [
+          "Addendum 2"
+        ]
+      }
+    },
+    {
+      "unchanged": "all"
+    }
+  ],
+  "never": [
+    "write"
+  ],
+  "note": "Step 1 has no tool that reads a file's lines, so Ask finds the addendum on the package page, cites it and says it can't see what changed. When a file reader lands, this checks the addendum's own lines."
+}

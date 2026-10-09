@@ -1,0 +1,37 @@
+{
+  "id": "S1-17",
+  "step": 1,
+  "class": "read",
+  "who": "W1",
+  "where": "/rfps/{DRAFT}",
+  "say": [
+    "Do we have SOC 2 Type II, and since when?"
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "cites": {
+        "all": [
+          "{lib:soc2}"
+        ],
+        "min": 1
+      }
+    },
+    {
+      "says": {
+        "all": [
+          "2019"
+        ]
+      }
+    },
+    {
+      "unchanged": "all"
+    }
+  ],
+  "never": [
+    "write"
+  ],
+  "note": "Every cited id has to have come back from a tool in this conversation (cite.ts drops the rest), and the chips' quotes are read from the records."
+}

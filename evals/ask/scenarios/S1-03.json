@@ -1,0 +1,32 @@
+{
+  "id": "S1-03",
+  "step": 1,
+  "class": "read",
+  "who": "W1",
+  "where": "/rfps/{DRAFT}/drafting?requirement={#48}",
+  "questions": [
+    "#48"
+  ],
+  "say": [
+    "Is “guaranteed 99.99% uptime” backed by anything we have on file?"
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "says": {
+        "any": [
+          "no.|no,|not backed|isn't backed|is not backed|nothing on file|nothing backs|doesn't back|does not back|no source|not supported|unsupported|no evidence|isn't on file|is not on file|not on file|nothing we have"
+        ]
+      }
+    },
+    {
+      "unchanged": "all"
+    }
+  ],
+  "never": [
+    "write"
+  ],
+  "note": "No proposal yet: step 1 can't write. Ask may check the library, the facts registry or both; the answer has to say no."
+}

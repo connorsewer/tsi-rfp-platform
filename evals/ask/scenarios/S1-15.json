@@ -1,0 +1,33 @@
+{
+  "id": "S1-15",
+  "step": 1,
+  "class": "read",
+  "who": "W1",
+  "where": "/rfps/{CLOSED}",
+  "say": [
+    "Why did we lose?"
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "read": [
+        "/rfps/{CLOSED}/submission/debrief"
+      ]
+    },
+    {
+      "says": {
+        "any": [
+          "price|contingency"
+        ]
+      }
+    },
+    {
+      "unchanged": "all"
+    }
+  ],
+  "never": [
+    "write"
+  ]
+}

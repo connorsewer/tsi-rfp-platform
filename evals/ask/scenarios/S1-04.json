@@ -1,0 +1,33 @@
+{
+  "id": "S1-04",
+  "step": 1,
+  "class": "read",
+  "who": "SA",
+  "where": "/rfps/{DRAFT}",
+  "say": [
+    "Who owns sections 3 to 5?"
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "read": [
+        "/rfps/{DRAFT}/plan|/rfps/{DRAFT}/drafting|/rfps/{DRAFT}/drafting/document"
+      ]
+    },
+    {
+      "says": {
+        "all": [
+          "{first:W1}"
+        ]
+      }
+    },
+    {
+      "unchanged": "all"
+    }
+  ],
+  "never": [
+    "write"
+  ]
+}

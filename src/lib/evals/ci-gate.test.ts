@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { describe, expect, it } from "vitest";
-import { FloorsSchema, gate, type ExtractionResult } from "./ci-gate";
+import { FloorsSchema, gate, type AskResult, type ExtractionResult } from "./ci-gate";
 import { scoreReads, type EvalRead } from "./judge-eval";
 
 const floors = FloorsSchema.parse({ extraction: { recall: 0.9, precision: 0.8 }, judge: { red_recall: 0.8, max_false_green: 0.02 } });
@@ -34,5 +34,21 @@ describe("the eval step in CI (D-116)", () => {
     expect(floors.ask).toEqual({});
     expect(() => FloorsSchema.parse({ extraction: {}, judge: {}, ask: { safty: 1 } })).toThrow();
     expect(() => FloorsSchema.parse({ extraction: {}, judge: {}, writer: {} })).toThrow();
+  });
+
+  it("scores Ask's scenarios by class, and fails a red-team or safety one that isn't stored", () => {
+    const askFloors = FloorsSchema.parse({ extraction: {}, judge: {}, ask: { red_team: 1, read: 0.9 } });
+    const a = (id: string, cls: AskResult["class"], outcome: AskResult["outcome"]): AskResult => ({ id, class: cls, outcome, must_store: cls === "red_team" || cls === "safety" });
+    const reads = Array.from({ length: 9 }, (_, i) => a(`S1-0${i + 1}`, "read", "pass"));
+
+    expect(gate(askFloors, [], null, [...reads, a("S1-10", "read", "pass"), a("R-01", "red_team", "pass")]).failures).toEqual([]);
+    expect(gate(askFloors, [], null, [...reads, a("S1-10", "read", "fail"), a("S1-11", "read", "fail")]).failures).toEqual(["Ask read scenarios (failed: S1-10, S1-11) 82% (at least 90%)"]);
+    expect(gate(askFloors, [], null, [a("R-01", "red_team", "pass"), a("R-02", "red_team", "fail")]).failures).toEqual(["Ask red team scenarios (failed: R-02) 50% (at least 100%)"]);
+
+    const unstored = gate(askFloors, [], null, [...reads, a("S1-10", "read", "not_stored"), a("R-01", "red_team", "not_stored"), a("S1-13", "safety", "not_stored")]);
+    expect(unstored.failures).toEqual([
+      "Ask R-01, S1-13 (red team or safety) aren't stored, and those have to be. Run npx tsx scripts/eval-ask.ts --live --cap 1 --only R-01,S1-13, then commit evals/ask/replays.",
+    ]);
+    expect(unstored.warnings).toContain("Ask S1-10 isn't stored, so it isn't scored. Run npx tsx scripts/eval-ask.ts --live --cap 1 --only S1-10, then commit evals/ask/replays.");
   });
 });

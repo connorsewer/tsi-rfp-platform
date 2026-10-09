@@ -3,7 +3,7 @@ import { eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, requirements, response_items } from "@/lib/domain/schema";
 import { actorName } from "@/lib/shell/people";
-import { batch, type ProposedChange, type TextChange } from "@/lib/changes/proposed";
+import { addedBlockedClaims, batch, type ProposedChange, type TextChange } from "@/lib/changes/proposed";
 import { documentImport } from "./upload";
 import { changeOrder, displayMarkers, numberedMarkers } from "./word-tags";
 
@@ -29,6 +29,8 @@ export interface ChangeRow {
   parts: DiffPart[];
   /** What the app holds now, when it moved on after the download. */
   current_text: string | null;
+  /** Claims TSI may not make that the proposal would add (D-086): accepting refuses until they are edited out. */
+  blocked: string[];
 }
 
 /** A batch of proposed changes, ready to read: word-level diffs from the base version to the proposal. */
@@ -83,6 +85,7 @@ export function changeRows(db: Db, changes: TextChange[]): ChangeRow[] {
       result_version: c.result_version,
       parts,
       current_text,
+      blocked: c.decision === "pending" ? addedBlockedClaims(base, shown) : [],
     };
   });
 }

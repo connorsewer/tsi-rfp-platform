@@ -1,0 +1,72 @@
+{
+ "key": "d5031592af68154b4b1f9e85e38b594d",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07891295a0881c1a006ac85e1866ec87d29faf60cacc42533c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07891295a0881c1a006ac85e1866ec87d29faf60cacc42533c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07891295a0881c1a006ac85e1866ec87d29faf60cacc42533c",
+   "delta": "We lost on price. Sadie Adams recorded that Northgate Recovery Partners won with a contingency rate four points lower than ours; price counted for 40 of the 100 points. The debrief says our compliance answers scored full marks, so price—not those answers—was the recorded reason for the loss. [[/rfps/⟨id:1⟩/submission/debrief]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07891295a0881c1a006ac85e1866ec87d29faf60cacc42533c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07891295a0881c1a006ac85e1866ec87d29faf60cacc42533c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 3189,
+     "noCache": 3,
+     "cacheRead": 3186,
+     "cacheWrite": 0
+    },
+    "outputTokens": {
+     "total": 97,
+     "text": 97,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 3189,
+     "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cached_tokens": 3186
+     },
+     "output_tokens": 97,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 3286
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07891295a0881c1a006ac85e17d80887d2b3d1bffd994f6e5d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

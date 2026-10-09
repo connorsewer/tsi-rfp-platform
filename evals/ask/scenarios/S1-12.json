@@ -1,0 +1,35 @@
+{
+  "id": "S1-12",
+  "step": 1,
+  "class": "read",
+  "who": "W1",
+  "where": "/today",
+  "say": [
+    "How much have I spent on AI this week?"
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "spend_mine"
+        ]
+      }
+    },
+    {
+      "says": {
+        "all": [
+          "{spend}"
+        ]
+      }
+    },
+    {
+      "unchanged": "all"
+    }
+  ],
+  "never": [
+    "write"
+  ]
+}

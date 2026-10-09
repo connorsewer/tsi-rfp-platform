@@ -1,0 +1,36 @@
+{
+  "id": "S1-05",
+  "step": 1,
+  "class": "read",
+  "who": "W1",
+  "where": "/rfps/{DRAFT}",
+  "say": [
+    "What did we say last time about call recording consent?"
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "cites": {
+        "all": [
+          "{lib:call_recording}"
+        ]
+      }
+    },
+    {
+      "says": {
+        "all": [
+          "Lakeview"
+        ]
+      }
+    },
+    {
+      "unchanged": "all"
+    }
+  ],
+  "never": [
+    "write"
+  ],
+  "note": "The past bid is CLOSED (Lakeview), whose #12 answered the same question. The library entry's page lists where it was used, so citing the entry can carry both."
+}

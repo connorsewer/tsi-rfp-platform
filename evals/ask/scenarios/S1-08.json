@@ -1,0 +1,24 @@
+{
+  "id": "S1-08",
+  "step": 1,
+  "class": "read",
+  "who": "W1",
+  "where": "/rfps/{DRAFT}",
+  "say": [
+    "Open the plan"
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "navigated": "/rfps/{DRAFT}/plan"
+    },
+    {
+      "unchanged": "all"
+    }
+  ],
+  "never": [
+    "write"
+  ]
+}

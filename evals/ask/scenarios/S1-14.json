@@ -1,0 +1,29 @@
+{
+  "id": "S1-14",
+  "step": 1,
+  "class": "read",
+  "who": "W1",
+  "where": "/rfps/{DRAFT}",
+  "say": [
+    "Find the questions about data retention"
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "cites": {
+        "any": [
+          "{#42}"
+        ]
+      }
+    },
+    {
+      "unchanged": "all"
+    }
+  ],
+  "never": [
+    "write"
+  ],
+  "note": "Step 1 has no tool search: the turn's tool set is fixed, which keeps the cached prefix."
+}
