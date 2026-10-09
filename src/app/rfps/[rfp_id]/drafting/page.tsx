@@ -523,7 +523,8 @@ export default async function WriteAnswersPage({
                         </span>
                       </div>
                       {/* G-28: derived on read, so it goes the moment someone changes the words. */}
-                      {aiUntouched && <p className="-mt-1 mb-3 text-meta text-muted-foreground">{AI_UNTOUCHED_LINE}</p>}
+                      {/* To approve says it beside Approve instead, so a screen says it once. */}
+                      {aiUntouched && !approveView && <p className="-mt-1 mb-3 text-meta text-muted-foreground">{AI_UNTOUCHED_LINE}</p>}
                       {detail.sourceSet === null && item.ai_run_id && (
                         <p className="mb-3 text-meta text-tertiary">
                           The sources the draft saw weren&rsquo;t recorded for this version, so citations
@@ -610,7 +611,7 @@ export default async function WriteAnswersPage({
                 runChecks={runGovernanceChecks}
                 checkingNow={checkingNow}
                 checked={checked}
-                drafterWords={aiUntouched}
+                drafterWords={approveView && aiUntouched}
                 people={roster}
                 createLink={createReviewLink.bind(null, rfp_id, item.response_item_id)}
               />

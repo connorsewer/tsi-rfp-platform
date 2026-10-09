@@ -3,4 +3,4 @@
 /** Under the answer's status. Never "approved": it shows on drafts too. */
 export const AI_UNTOUCHED_LINE = "AI-drafted. No one has changed the words yet.";
 /** By an approve control, when the version about to be approved is the drafter's words. The same for every role. */
-export const DRAFTER_WORDS_LINE = "These are the drafter's words, unchanged.";
+export const DRAFTER_WORDS_LINE = "AI drafted this answer. No one has changed the words.";

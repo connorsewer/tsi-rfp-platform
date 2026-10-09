@@ -70,6 +70,8 @@ export function policyProblem(path: string, value: unknown): string | null {
   if (ed.kind === "choice") return typeof value === "string" && ed.options.includes(value) ? null : `Pick one of ${ed.options.join(" or ")}.`;
   if (ed.kind === "text") {
     if (typeof value !== "string" || !value.trim()) return "Write the sentence.";
+    // Word prints a line break or a control character as nothing, so the sentence is one line of plain text.
+    if (/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(value)) return "Use plain text, with no special characters.";
     return value.length > ed.max ? `Keep it to ${ed.max} characters.` : null;
   }
   if (ed.kind === "number") return checkNumber(value, "The value");
@@ -141,6 +143,8 @@ export function changePolicy(db: Db, input: { path: string; value: unknown; acto
   if (!entry || !proposed) return { ok: false, message: "That policy value doesn't exist." };
   const problem = policyProblem(input.path, input.value);
   if (problem) return { ok: false, message: problem };
+  // A sentence is saved as one line: trimmed, every run of spaces and line breaks one space.
+  if (editorFor(input.path)?.kind === "text") input = { ...input, value: String(input.value).replace(/\s+/g, " ").trim() };
   const previous = structuredClone(entry.value);
   const row = { path: input.path, value_json: same(input.value, proposed.value) ? null : input.value, approved_by: input.actor_id, approved_at: now.toISOString(), note: cleanNote(input.note) };
   db.insert(policy_values).values(row).onConflictDoUpdate({ target: policy_values.path, set: row }).run();

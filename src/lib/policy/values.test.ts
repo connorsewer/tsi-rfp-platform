@@ -48,6 +48,10 @@ describe("policy values (D-090)", () => {
     expect(policyProblem("export.ai_unedited_line", "x".repeat(301))).toMatch(/300 characters/);
     expect(changePolicy(db, { path: "export.ai_unedited_line", value: "Drafted by AI; approved as written.", actor_id: "nikki.parker" }).ok).toBe(true);
     expect(policy.export.ai_unedited_line).toMatchObject({ value: "Drafted by AI; approved as written.", status: "approved" });
+    // One line of plain text: breaks and runs of spaces become one space, control characters are refused.
+    expect(policyProblem("export.ai_unedited_line", "Drafted\u0007 by AI.")).toMatch(/plain text/);
+    expect(changePolicy(db, { path: "export.ai_unedited_line", value: "  Drafted by AI.\r\n\n  Approved   as written. ", actor_id: "nikki.parker" }).ok).toBe(true);
+    expect(policy.export.ai_unedited_line.value).toBe("Drafted by AI. Approved as written.");
   });
 
   it("edits a map of numbers and survives a reopen", () => {
