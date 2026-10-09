@@ -10,6 +10,8 @@ import { exportDir, exportKey, recordEvent, reusableExport, stamp } from "./path
 import { DARK, GREY, brandedDocx, heading, para, sectionHeading, taggedBody, text } from "./word";
 import { headingPaths, headingsToWrite, inDocumentOrder, levelOf, questionLevel } from "@/lib/extract/outline";
 import { labelFixer } from "@/lib/rfp/source-label";
+import { untouchedAi } from "@/lib/draft/authorship";
+import { policy } from "@/config/policy";
 
 /**
  * WO-export item 1. A TSI-branded Word document of the approved answers, in
@@ -49,8 +51,13 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
       .map((c) => [c.content_item_id, c] as const),
   );
 
+  // G-28: approved answers whose words are still the drafter's. The cover counts exactly these.
+  const untouched = untouchedAi(db, rfp_id);
+  const aiLine = policy.export.ai_unedited_line.value;
+  const aiUnedited = rows.filter((r) => untouched.has(r.answer.response_item_id)).length;
+
   const headingKey = ordered.filter((r) => r.kind === "heading").map((h) => `${h.requirement_id}:${h.heading_level}:${h.requirement_text}`);
-  const key = exportKey([rfp.rfp_name, rfp.issuer_name ?? "", ...headingKey, ...rows.map((r) => `${r.requirement.requirement_id}:${r.answer.version}`), "open", ...open.map((r) => r.requirement_id), "sources", ...[...sources.values()].map((c) => `${c.content_item_id}:${c.title}:${c.trust_status}`)]);
+  const key = exportKey([rfp.rfp_name, rfp.issuer_name ?? "", ...headingKey, ...rows.map((r) => `${r.requirement.requirement_id}:${r.answer.version}`), "open", ...open.map((r) => r.requirement_id), "sources", ...[...sources.values()].map((c) => `${c.content_item_id}:${c.title}:${c.trust_status}`), "ai", aiLine, ...rows.filter((r) => untouched.has(r.answer.response_item_id)).map((r) => r.answer.response_item_id)]);
   if (opts.reuse) {
     const last = reusableExport(db, rfp_id, "export.docx_created", key);
     if (last) return last.file;
@@ -85,6 +92,7 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
         { size: 17, color: GREY, italics: true, after: 60 },
       ),
     );
+    if (untouched.has(answer.response_item_id)) children.push(para(aiLine, { size: 17, color: GREY, italics: true, after: 60 }));
   }
 
   children.push(
@@ -103,7 +111,15 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
   );
 
   const buffer = await brandedDocx(
-    { title: rfp.rfp_name, subtitle: rfp.issuer_name, lines: [`Generated ${new Date().toLocaleDateString("en-CA")}`, "Draft responses, approved items only."] },
+    {
+      title: rfp.rfp_name,
+      subtitle: rfp.issuer_name,
+      lines: [
+        `Generated ${new Date().toLocaleDateString("en-CA")}`,
+        "Draft responses, approved items only.",
+        ...(aiUnedited > 0 ? [`${aiUnedited} of ${rows.length} answers are AI-drafted and unchanged.`] : []),
+      ],
+    },
     children,
   );
 
@@ -117,7 +133,7 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
     correlation_id: `export-${rfp_id}`,
     related_object_type: "export_file",
     // Backlog M6: the answer versions this file carries, so "Start from last time" reuses what went out.
-    metadata: { path: path.relative(process.cwd(), file), approved_count: rows.length, not_yet_approved_count: open.length, key, response_item_ids: rows.map((r) => r.answer.response_item_id) },
+    metadata: { path: path.relative(process.cwd(), file), approved_count: rows.length, not_yet_approved_count: open.length, ai_unedited_count: aiUnedited, key, response_item_ids: rows.map((r) => r.answer.response_item_id) },
   });
   return file;
 }

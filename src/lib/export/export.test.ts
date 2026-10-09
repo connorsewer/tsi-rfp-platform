@@ -17,6 +17,8 @@ import { signOffFinalQa } from "./final-qa";
 import { csvCell } from "./csv";
 import { confirmStageChecks } from "@/lib/ingest/stage-checks";
 import { recordEvent } from "@/lib/domain/events";
+import { policy } from "@/config/policy";
+import { answersWorkingCopy } from "./word";
 
 /** D-151: every stage's portal checks confirmed, so the gates under test are the only ones in the way. */
 const ALL_CHECKS = {
@@ -171,6 +173,72 @@ describe("exportApprovedDocx", () => {
     const approved = db.select().from(response_items).all().find((r) => r.status === "approved")!;
     const event = db.select().from(workflow_events).all().find((e) => e.event_type === "export.docx_created")!;
     expect(event.metadata.response_item_ids).toEqual([approved.response_item_id]);
+  });
+});
+
+describe("AI-drafted, unchanged answers in the Word export (G-28)", () => {
+  /** Answer i was drafted by a model and nobody has touched its words. */
+  const drafted = (db: Db, ...indexes: number[]) => {
+    const rows = db.select().from(response_items).all().sort((a, b) => a.response_text.localeCompare(b.response_text));
+    for (const i of indexes) db.update(response_items).set({ ai_run_id: `run-${i}` }).where(eq(response_items.response_item_id, rows[i].response_item_id)).run();
+  };
+  const xmlOf = (file: string) => execFileSync("unzip", ["-p", file, "word/document.xml"], { encoding: "utf8", maxBuffer: 32 * 1024 * 1024 });
+  const count = (xml: string, s: string) => xml.split(s).length - 1;
+
+  it("puts the policy sentence under each untouched approved answer only, and the cover counts exactly those", async () => {
+    const { db, rfp } = seed([
+      { text: "A0 drafted and approved." },
+      { text: "A1 drafted and approved." },
+      { text: "A2 written by a person." },
+      { text: "A3 drafted, still in review.", status: "needs_domain_review" },
+    ]);
+    drafted(db, 0, 1, 3);
+    // A person edited A1 after the draft: version 2 under their name, approved.
+    const a1 = db.select().from(response_items).all().find((r) => r.response_text.startsWith("A1"))!;
+    db.insert(response_items).values({ ...a1, response_item_id: undefined as unknown as string, version: 2, response_text: "A1 edited by Nikki.", edited_by: "nikki.parker" }).run();
+
+    const line = policy.export.ai_unedited_line.value;
+    const xml = xmlOf(await exportApprovedDocx(db, rfp.rfp_id));
+    expect(count(xml, line)).toBe(1);
+    expect(xml.indexOf(line)).toBeGreaterThan(xml.indexOf("A0 drafted and approved."));
+    expect(xml.indexOf(line)).toBeLessThan(xml.indexOf("A1 edited by Nikki."));
+    expect(xml).toContain("1 of 3 answers are AI-drafted and unchanged.");
+    const event = db.select().from(workflow_events).all().find((e) => e.event_type === "export.docx_created")!;
+    expect(event.metadata.ai_unedited_count).toBe(1);
+  });
+
+  it("follows the policy value, and leaves the cover line out when none are untouched", async () => {
+    const { db, rfp } = seed([{ text: "B0 drafted." }, { text: "B1 drafted." }]);
+    drafted(db, 0, 1);
+    const entry = policy.export.ai_unedited_line as { value: string };
+    const before = entry.value;
+    entry.value = "Words a model wrote; nobody changed them.";
+    try {
+      const xml = xmlOf(await exportApprovedDocx(db, rfp.rfp_id));
+      expect(count(xml, "Words a model wrote; nobody changed them.")).toBe(2);
+      expect(xml).not.toContain(before);
+      expect(xml).toContain("2 of 2 answers are AI-drafted and unchanged.");
+    } finally {
+      entry.value = before;
+    }
+
+    const none = seed([{ text: "C0 written by a person." }]);
+    const xml = xmlOf(await exportApprovedDocx(none.db, none.rfp.rfp_id));
+    expect(xml).not.toContain("AI-drafted and unchanged");
+    expect(xml).not.toContain(before);
+    const event = none.db.select().from(workflow_events).all().find((e) => e.event_type === "export.docx_created")!;
+    expect(event.metadata.ai_unedited_count).toBe(0);
+  });
+
+  it("says the page's sentence in the working copy, approved or not, and never \"approved\" in it", async () => {
+    const { db, rfp } = seed([{ text: "D0 drafted and approved." }, { text: "D1 drafted, in review.", status: "needs_domain_review" }, { text: "D2 a person's." }]);
+    drafted(db, 0, 1);
+    const { buffer } = await answersWorkingCopy(db, rfp.rfp_id);
+    const file = path.join(tmp, "working.docx");
+    fs.writeFileSync(file, buffer);
+    const xml = xmlOf(file);
+    expect(count(xml, "AI-drafted. No one has changed the words yet.")).toBe(2);
+    expect(xml).not.toContain(policy.export.ai_unedited_line.value);
   });
 });
 

@@ -6,7 +6,7 @@ import { applyPolicyValues, approvePolicy, changePolicy, editorFor, policyProble
 
 const db = openDb(":memory:");
 afterEach(() => {
-  for (const path of ["sme.default_question_due_days", "spend.ceilings_usd", "governance.number_check_mode", "drafting.binding_accept"]) resetPolicy(db, { path, actor_id: "test" });
+  for (const path of ["sme.default_question_due_days", "spend.ceilings_usd", "governance.number_check_mode", "drafting.binding_accept", "export.ai_unedited_line"]) resetPolicy(db, { path, actor_id: "test" });
 });
 
 describe("policy values (D-090)", () => {
@@ -40,6 +40,18 @@ describe("policy values (D-090)", () => {
     expect(editorFor("governance.blocked_certification_claims")).toBeNull();
     expect(changePolicy(db, { path: "governance.blocked_certification_claims", value: [], actor_id: "x" }).ok).toBe(false);
     expect(policy.governance.blocked_certification_claims.value.length).toBe(3);
+  });
+
+  it("changes the Word export's sentence (G-28), within its length", () => {
+    expect(editorFor("export.ai_unedited_line")).toEqual({ kind: "text", max: 300 });
+    expect(policyProblem("export.ai_unedited_line", "  ")).toMatch(/Write the sentence/);
+    expect(policyProblem("export.ai_unedited_line", "x".repeat(301))).toMatch(/300 characters/);
+    expect(changePolicy(db, { path: "export.ai_unedited_line", value: "Drafted by AI; approved as written.", actor_id: "nikki.parker" }).ok).toBe(true);
+    expect(policy.export.ai_unedited_line).toMatchObject({ value: "Drafted by AI; approved as written.", status: "approved" });
+    // One line of plain text: breaks and runs of spaces become one space, control characters are refused.
+    expect(policyProblem("export.ai_unedited_line", "Drafted\u0007 by AI.")).toMatch(/plain text/);
+    expect(changePolicy(db, { path: "export.ai_unedited_line", value: "  Drafted by AI.\r\n\n  Approved   as written. ", actor_id: "nikki.parker" }).ok).toBe(true);
+    expect(policy.export.ai_unedited_line.value).toBe("Drafted by AI. Approved as written.");
   });
 
   it("edits a map of numbers and survives a reopen", () => {
