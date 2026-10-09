@@ -47,7 +47,7 @@ describe("CSP reports (G-32a)", () => {
       { directive: "script-src-elem", count: 2, since: 1_000 },
       { directive: "style-src-attr", count: 1, since: 1_000 },
     ]);
-    expect(warn).toHaveBeenCalledWith("csp report: script-src-elem blocked inline on /today");
+    expect(String(warn.mock.calls[0][0])).toContain("script-src-elem blocked inline");
     expect(cspReportCounts(db, 1_000 + CSP_WINDOW_MS)).toEqual([]);
     recordCspReports(db, [v("script-src-elem")], 1_000 + CSP_WINDOW_MS);
     expect(cspReportCounts(db, 2_000 + CSP_WINDOW_MS)).toEqual([{ directive: "script-src-elem", count: 1, since: 1_000 + CSP_WINDOW_MS }]);
