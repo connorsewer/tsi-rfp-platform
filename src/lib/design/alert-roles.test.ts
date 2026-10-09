@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
  * slip in as an alert; no per-file count, so adding a real error region needs no edit here.
  */
 /** Alerts that are not drawn in the error colour: the two page-level failures and Ask's composer line (another thread's file). */
-const UNCOLOURED = new Set(["app/error.tsx", "app/global-error.tsx", "components/ask/ask-panel.tsx"]);
+const UNCOLOURED = new Set(["app/error.tsx", "app/global-error.tsx", "components/ask/composer.tsx"]);
 
 const ALERT = /role=(?:"alert"|\{[^}]*"alert")/g;
 
