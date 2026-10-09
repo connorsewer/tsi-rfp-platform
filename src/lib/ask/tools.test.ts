@@ -1,0 +1,50 @@
+import { describe, expect, it } from "vitest";
+import type { Principal } from "@/lib/actions/principal";
+import { openDb } from "@/lib/domain/db";
+import * as S from "@/lib/domain/schema";
+import { citable, citations } from "./cite";
+import { askTools, fit } from "./tools";
+
+// WO-ask step 1 item 4: reads only, errors that say how to fix the call, and results that fit.
+
+const W1: Principal = { person_id: "p-w1", actor_id: "wendy.one", role: "writer", via: "ask", correlation_id: "ask.wendy.one.t" };
+const run = (t: unknown, input: unknown) => (t as { execute: (i: unknown, o: unknown) => Promise<unknown> }).execute(input, { toolCallId: "c", messages: [], context: {} });
+
+describe("Ask's tools", () => {
+  const db = openDb(":memory:");
+  const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Harbor", issuer_name: "Harbor County", lifecycle_state: "drafting" }).returning().get();
+  const tools = askTools({ db, principal: W1, turn_id: "ask.wendy.one.t" });
+
+  it("are reads, plus open and one question", () => {
+    expect(Object.keys(tools).sort()).toEqual(["app_search", "ask_clarify", "library_search", "page_open", "page_read", "spend_mine"]);
+  });
+
+  it("open only the app's own pages", async () => {
+    expect(await run(tools.page_open, { path: "https://example.net/x" })).toMatchObject({ ok: false, fix: expect.stringContaining("starting with /") });
+    expect(await run(tools.page_open, { path: "/nowhere/at/all" })).toMatchObject({ ok: false, error: "There's no page at /nowhere/at/all." });
+    expect(await run(tools.page_open, { path: `/rfps/${rfp.rfp_id}/plan`, highlight: "owners" })).toEqual({ ok: true, opened: `/rfps/${rfp.rfp_id}/plan`, highlight: "owners" });
+  });
+
+  it("say how to fix a read of a page that isn't there", async () => {
+    expect(await run(tools.page_read, { path: "/nowhere" })).toMatchObject({ ok: false, error: "Ask can't read /nowhere yet.", fix: expect.stringContaining("/rfps/<rfp_id>/plan") });
+    expect(await run(tools.page_read, { path: `/rfps/${rfp.rfp_id}` })).toMatchObject({ ok: true, path: `/rfps/${rfp.rfp_id}` });
+  });
+
+  it("cut a long result and say how much was left out", () => {
+    const rows = Array.from({ length: 400 }, (_, i) => ({ i, text: "x".repeat(200) }));
+    const cut = fit({ rows }, 10_000) as { rows: unknown[] };
+    expect(JSON.stringify(cut).length).toBeLessThanOrEqual(10_000);
+    expect(cut.rows.at(-1)).toMatch(/^…and \d+ more, not shown$/);
+  });
+});
+
+describe("citations", () => {
+  it("keep only ids and pages a tool returned", () => {
+    const read = citable({ rfp_id: "0b3e4f2a-1111-4222-8333-444455556666", opens: "/rfps/0b3e4f2a-1111-4222-8333-444455556666/plan?section=3" });
+    expect(citations("Due Friday [[0B3E4F2A-1111-4222-8333-444455556666]] [[/rfps/0b3e4f2a-1111-4222-8333-444455556666/plan]] [[made-up]].", read)).toEqual({
+      text: "Due Friday [[0B3E4F2A-1111-4222-8333-444455556666]] [[/rfps/0b3e4f2a-1111-4222-8333-444455556666/plan]].",
+      cited: ["0b3e4f2a-1111-4222-8333-444455556666", "/rfps/0b3e4f2a-1111-4222-8333-444455556666/plan"],
+      dropped: ["made-up"],
+    });
+  });
+});
