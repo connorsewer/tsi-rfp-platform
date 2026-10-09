@@ -1,0 +1,56 @@
+import Link from "next/link";
+import { cn } from "@/lib/utils";
+import type { WriterBrief } from "@/lib/write/brief";
+
+const LINK = "rounded-xs text-link hover:underline focus-visible:focus-ring";
+const HEAD = "text-meta font-semibold text-secondary-text";
+
+/**
+ * Writer view W1: the brief at the top of the Document's outline. Who the bid is for and when
+ * it is due, the notes every answer follows and the win themes, so nobody opens Triage or Plan
+ * to learn what the bid is. Each part links to where it is edited.
+ */
+export function WriterBriefCard({ brief, className }: { brief: WriterBrief; className?: string }) {
+  const facts = [brief.bid_as ? `${brief.buyer} · bid as ${brief.bid_as}` : brief.buyer, `Due ${brief.due}`, brief.owner && `Owner ${brief.owner}`].filter(Boolean);
+  return (
+    <section aria-labelledby="brief-h" className={cn("flex flex-col gap-3 text-meta", className)}>
+      <div className="flex flex-col gap-0.5">
+        <h2 id="brief-h" className="text-table font-semibold">
+          The brief
+        </h2>
+        {facts.map((f) => (
+          <span key={f} className="text-pretty text-tertiary">
+            {f}
+          </span>
+        ))}
+      </div>
+      <div className="flex flex-col gap-1">
+        <h3 className={HEAD}>Notes for every answer</h3>
+        {brief.notes ? <p className="line-clamp-6 text-pretty whitespace-pre-line text-secondary-text">{brief.notes}</p> : <p className="text-tertiary">None yet.</p>}
+        <Link href={brief.notes_href} className={cn(LINK, "w-fit")}>
+          {brief.notes ? "Edit" : "Add notes"}
+        </Link>
+      </div>
+      <div className="flex flex-col gap-1">
+        <h3 className={HEAD}>
+          Win themes{brief.themes_from === "drafted" && <span className="font-normal text-tertiary"> · drafted, not yet saved</span>}
+        </h3>
+        {brief.themes.length ? (
+          <ul className="flex flex-col gap-1">
+            {brief.themes.map((t) => (
+              <li key={t} className="flex gap-1.5 text-pretty text-secondary-text">
+                <span aria-hidden className="mt-1.5 size-1 shrink-0 rounded-full bg-tertiary" />
+                {t}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-tertiary">None yet.</p>
+        )}
+        <Link href={brief.themes_href} className={cn(LINK, "w-fit")}>
+          {brief.themes_from === "kickoff" ? "Edit in the plan" : "Set them in the plan"}
+        </Link>
+      </div>
+    </section>
+  );
+}

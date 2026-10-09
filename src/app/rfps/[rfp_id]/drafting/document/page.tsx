@@ -8,6 +8,7 @@ import { TEMPLATES } from "@/lib/export/proposal/templates";
 import { me as signedIn } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { documentOf } from "@/lib/write/document";
+import { writerBrief } from "@/lib/write/brief";
 import { estimatedDraftCostUsd } from "@/lib/draft/batch";
 import { usd } from "@/lib/format/money";
 import { SelectionBar, type AnswerExperts } from "@/components/write/selection-bar";
@@ -44,7 +45,7 @@ export default async function DocumentPage({ params }: PageProps<"/rfps/[rfp_id]
   const cost = perDraft ? `about ${usd(perDraft)}` : null;
   return (
     <div className={poppins.variable}>
-      <DocumentView rfpId={rfp_id} sections={sections} template={template.brand} canWrite={canWrite} draftCost={cost} mineFirst={signed.role === "writer"} />
+      <DocumentView rfpId={rfp_id} sections={sections} template={template.brand} canWrite={canWrite} draftCost={cost} mineFirst={signed.role === "writer"} brief={writerBrief(db, rfp_id)} />
       {canWrite && <Bar rfpId={rfp_id} sections={sections} cost={cost} />}
     </div>
   );
