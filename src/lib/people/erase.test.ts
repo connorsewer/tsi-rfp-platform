@@ -91,12 +91,17 @@ describe("erasePerson", () => {
     db.insert(S.action_calls).values({ idempotency_key: `${asked.turn_id}:1`, action: "edit_section", actor_id: actor, correlation_id: asked.turn_id, result: { by: actor } }).run();
     db.insert(S.ai_runs).values({ correlation_id: asked.turn_id, task_id: "draft", task_version: "1", kind: "generate", provider: "openai", model_id: "m", prompt_hash: "h", schema_version: "1", status: "ok", output: { text: "Reviewed by Maya Chen." }, spend_owner: actor }).run();
     db.insert(S.proposed_changes).values({ rfp_id: null, source: "chat", batch_id: asked.turn_id, target_type: "content_item", target_id: "x", base_version: 1, base_text: "a", current_version: 1, proposed_text: "b", reason: "Maya Chen asked", created_by: actor }).run();
+    // A resume about them on the People shelf, and an intake whose AI routing names them.
+    const resume = db.insert(S.content_items).values({ title: "Maya Chen resume", content_type: "attachment", content_text_or_reference: "Maya Chen, proposal writer.", content_hash: "r1", origin: "document_library", trust_status: "approved_trusted", metadata: { doc_type: "resume", person: "Maya Chen" } }).returning().get();
+    db.insert(S.content_item_versions).values({ content_item_id: resume.content_item_id, version: 1, title: resume.title, body: "Maya Chen, proposal writer.", content_hash: "r1", actor_id: actor, via: "import" } as typeof S.content_item_versions.$inferInsert).run();
+    const other = db.insert(S.content_items).values({ title: "Neil Brooks resume", content_type: "attachment", content_text_or_reference: "Neil Brooks.", content_hash: "r2", origin: "document_library", metadata: { doc_type: "resume", person: "Neil Brooks" } }).returning().get();
+    db.insert(S.intake_events).values({ source_channel: "shared_mailbox", subject_line: "RFP for Maya Chen", recommendation_rationale: "Maya Chen owns pricing." }).run();
     const waiting = askTurn(db, "nikki.parker", "nikki", "Should Maya Chen review it?", "needs_you");
     const untouched = askTurn(db, "nikki.parker", "nikki", "What is due this week?");
     const othersBefore = db.all(sql`select * from ask_turns where turn_id = ${untouched.turn_id}`).concat(db.all(sql`select * from ask_parts where turn_id = ${untouched.turn_id}`));
     const eventsBefore = new Map(db.select().from(S.workflow_events).all().map((e) => [e.sequence, JSON.stringify(e)] as const));
 
-    const r = erasePerson(db, { person_id: maya.person_id, actor_id: "nikki.parker", confirm: "maya chen" }, NOW);
+    const r = erasePerson(db, { person_id: maya.person_id, actor_id: "nikki.parker", confirm: "maya chen" }, NOW, null);
     expect(r).toMatchObject({ ok: true });
     const placeholder = r.ok ? r.placeholder : "";
     const suffix = maya.person_id.slice(0, 4);
@@ -146,6 +151,8 @@ describe("erasePerson", () => {
     expect(db.select().from(S.ask_parts).where(eq(S.ask_parts.turn_id, waiting.turn_id)).get()!.part).toEqual({ type: "text", text: `Should ${placeholder} review it?` });
     expect(db.all(sql`select * from ask_turns where turn_id = ${untouched.turn_id}`).concat(db.all(sql`select * from ask_parts where turn_id = ${untouched.turn_id}`))).toEqual(othersBefore);
     expect(db.all(sql`pragma foreign_key_check`)).toEqual([]);
+    expect(db.select().from(S.content_items).all().map((c) => c.content_item_id)).toEqual([other.content_item_id]);
+    expect(db.select().from(S.intake_events).get()).toMatchObject({ subject_line: `RFP for ${placeholder}`, recommendation_rationale: `${placeholder} owns pricing.` });
 
     // No trace: no table and no column anywhere holds their name, email, phone, old id or old turn ids.
     const named: string[] = [];

@@ -1,6 +1,10 @@
 import { and, eq, gt, inArray, isNull, ne, notInArray, or, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
+import path from "node:path";
 import type { Tx } from "@/lib/domain/tx";
+import { erase as eraseEntries, removeFiles } from "@/lib/library/delete";
+import { libraryDocuments } from "@/lib/library/artifact-match";
+import { sameName } from "@/lib/library/key-personnel";
 import { accounts, agent_keys, ask_turns, content_items, domain_owners, fact_stewardship, people, requirements, review_requests, rfp_opportunities, sessions, sme_questions, tasks, workflow_events } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/domain/events";
 import { revokeKeysFor } from "@/lib/agent/keys";
@@ -123,9 +127,12 @@ const TEXT_COLUMNS: ReadonlyArray<{ table: string; key: string; column: string; 
   { table: "document_import_changes", key: "document_import_change_id", column: "authors", json: true },
   { table: "intake_events", key: "intake_event_id", column: "sender_name", json: false },
   { table: "intake_events", key: "intake_event_id", column: "sender_email", json: false },
+  { table: "intake_events", key: "intake_event_id", column: "subject_line", json: false },
+  // The AI's routing rationale names the owner it recommends.
+  { table: "intake_events", key: "intake_event_id", column: "recommendation_rationale", json: false },
 ];
 
-/** The parts of an event that are text. correlation_id changes only where it is an Ask turn's id. */
+/** The parts of an event that are text, and its correlation id (an Ask turn's id, or anything else naming them). */
 const EVENT_COLUMNS: ReadonlyArray<{ column: string; json: boolean }> = [
   { column: "correlation_id", json: false },
   { column: "metadata", json: true },
@@ -245,7 +252,13 @@ function formerId(db: Db | Tx, person_id: string): { actor: string; suffix: stri
 /** Whether someone already erased: their row carries the placeholder and nothing else. */
 export const isErased = (p: { name: string; email: string | null }) => p.name.startsWith(`${FORMER} `) && !p.email;
 
-export function erasePerson(db: Db, input: { person_id: string; actor_id: string; confirm: string }, now: Date = new Date()): EraseResult {
+export function erasePerson(
+  db: Db,
+  input: { person_id: string; actor_id: string; confirm: string },
+  now: Date = new Date(),
+  /** Where library files live. Null leaves files alone (tests, copies of the database). */
+  libraryDir: string | null = path.join(process.cwd(), "data", "library"),
+): EraseResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
   const p = db.select().from(people).where(eq(people.person_id, input.person_id)).get();
   if (!p) return { ok: false, message: "That person isn't in the roster." };
@@ -267,7 +280,16 @@ export function erasePerson(db: Db, input: { person_id: string; actor_id: string
     if (shared) return { ok: false, message: `Their sign-in id, ${account.actor_id}, is also one the app records its own work under, so it can't be erased here.` };
   }
 
+  // Resumes and bios about them are personal data, not TSI's content: they go, with their versions,
+  // vectors and search rows, matched by name as the People shelf matches them (D-097).
+  const papers = libraryDocuments(db)
+    .filter((d) => (d.doc_type === "resume" || d.doc_type === "bio") && d.person && sameName(d.person, p.name))
+    .map((d) => d.content_item_id);
+
+  let files: Array<{ stored: string }> = [];
   const placeholder = db.transaction((tx) => {
+    // The outer handle: library delete reads its search index through the connection, and on one connection its own transaction nests as a savepoint of this one.
+    files = eraseEntries(db, papers);
     const { actor: former, suffix } = formerId(tx, p.person_id);
     const placeholder = `${FORMER} ${suffix}`;
     const swaps: Swap[] = [
@@ -327,11 +349,13 @@ export function erasePerson(db: Db, input: { person_id: string; actor_id: string
         placeholder,
         // G-10a: the hash chain check accepts a changed row only when an erasure lists it.
         touched: [...touched].sort((a, b) => a - b).map((sequence) => ({ sequence })),
+        resumes_and_bios_removed: papers.length,
         replaced: { events: touched.size, text, ask_conversations_removed: forgotten, ask_titles: ask.titles, ask_parts: ask.parts, ask_turns: ask.turns, ask_calls: ask.calls, ask_ended: ask.ended },
       },
     });
     return placeholder;
   });
 
+  removeFiles(files, libraryDir);
   return { ok: true, message: `Erased. What they did now shows as ${placeholder}.`, placeholder };
 }

@@ -81,8 +81,8 @@ export function contentDeletePreview(db: Db, content_item_id: string): ContentDe
 
 export type DeleteResult = { ok: true; message: string; deleted: string[] } | { ok: false; message: string };
 
-/** Everything but the entries' own rows, and the rows. No event: callers record one. */
-function erase(db: Db, ids: string[]): Array<{ stored: string }> {
+/** Everything but the entries' own rows, and the rows. No event: callers record one. G-11b erases a person's resumes and bios with it. */
+export function erase(db: Db, ids: string[]): Array<{ stored: string }> {
   if (!ids.length) return [];
   const list = sql.join(
     ids.map((i) => sql`${i}`),
@@ -119,7 +119,8 @@ function erase(db: Db, ids: string[]): Array<{ stored: string }> {
   return orphans.map((stored) => ({ stored }));
 }
 
-function removeFiles(files: Array<{ stored: string }>, libraryDir: string | null) {
+/** Removes stored files nothing names any more; run after the transaction that erased their entries commits. */
+export function removeFiles(files: Array<{ stored: string }>, libraryDir: string | null) {
   if (!libraryDir) return;
   const root = path.resolve(libraryDir);
   for (const { stored } of files) {

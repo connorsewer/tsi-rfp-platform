@@ -77,7 +77,11 @@ export function swapJson(serialised: string, swaps: Swap[]): string | null {
   }
 }
 
-/** A LIKE pattern that finds candidate rows for one swap before the exact match runs in code. */
+/**
+ * A LIKE pattern that finds candidate rows for one swap before the exact match runs in code.
+ * SQLite's LIKE folds case for ASCII letters only, so a row whose only match differs from the
+ * person's row in the case of a non-ASCII letter ("ÉMILE" for "Émile") is not found.
+ */
 export function likeOf(s: Swap): string {
   return `%${s.from.trim().replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 }
