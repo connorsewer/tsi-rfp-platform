@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { and, desc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { requirements, workflow_events } from "@/lib/domain/schema";
+import { package_items, requirements, workflow_events } from "@/lib/domain/schema";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { requirementDecomposerTask } from "@/lib/ai-gateway/tasks/requirement-decomposer";
 import { buildDocumentContext, contextWindows } from "@/lib/extract/context";
@@ -57,7 +57,7 @@ const hasRead = (db: Db, package_item_id: string) =>
 export async function readAddendumRequirements(db: Db, gateway: Pick<AiGateway, "generate">, rfp_id: string, package_item_ids: string[], correlation_id: string): Promise<number> {
   let read = 0;
   for (const package_item_id of package_item_ids) {
-    if (hasRead(db, package_item_id)) continue;
+    if (hasRead(db, package_item_id) || chosenFor(db, package_item_id)) continue;
     const context = buildDocumentContext(db, rfp_id, { package_item_ids: [package_item_id] });
     const item = context.items[0];
     if (!item) continue;
@@ -110,8 +110,16 @@ export async function readAddendumRequirements(db: Db, gateway: Pick<AiGateway, 
   return read;
 }
 
+/**
+ * A file a person marked Read or Not read for requirements isn't offered as an addendum's new questions:
+ * Read brings its questions in on Read the RFP again, and Not read means none of them.
+ */
+const chosenFor = (db: Db, package_item_id: string) =>
+  db.select({ s: package_items.requirements_source }).from(package_items).where(eq(package_items.package_item_id, package_item_id)).get()?.s != null;
+
 /** What the latest read of one addendum proposes that the RFP still lacks. Stored reads only: no call. */
 export function addendumAdditions(db: Db, rfp_id: string, package_item_id: string): ProposedRequirement[] {
+  if (chosenFor(db, package_item_id)) return [];
   const ev = db
     .select({ metadata: workflow_events.metadata })
     .from(workflow_events)

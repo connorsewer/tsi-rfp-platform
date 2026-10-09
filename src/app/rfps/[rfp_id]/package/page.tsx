@@ -59,7 +59,9 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
 
   const page = packagePage(db, rfp_id);
   if (!page) notFound();
-  const { items, chunkStats, checklist, attestedBy, missing, changes, addenda, notInventoried, roster, corrected, unread, firstRead, reading, state, pillAgrees, filesSinceAttest, defaults } = page;
+  const { items, chunkStats, checklist, attestedBy, missing, changes, addenda, notInventoried, roster, corrected, unread, firstRead, reading, state, pillAgrees, filesSinceAttest, defaults, readsRequirements, fromUnread, markedSinceRead } = page;
+  const nameOf = new Map(items.map((i) => [i.package_item_id, i.original_filename ?? i.normalized_display_name] as const));
+  const addProps = { hasRequirements: !unread, reread: rereadAction };
   // The attestation is one button; its sheet opens on its own only while a gap is being noted.
   const attestOpen = !!gap;
   // Columns with nothing to say are left out.
@@ -166,7 +168,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                           </span>
                         )}
                         <span className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-meta">
-                          <AddFilesDialog rfpId={rfp_id} actorId={signed.actorId} submit={addFiles} defaultNote={said} asLink />
+                          <AddFilesDialog rfpId={rfp_id} actorId={signed.actorId} submit={addFiles} defaultNote={said} asLink {...addProps} />
                           {noted ? <span className="text-muted-foreground">Noted as a gap</span> : <TextLink href={`?gap=${encodeURIComponent(said)}`}>Note as a gap</TextLink>}
                           {canEdit && <MissingHandled rfpId={rfp_id} item={name} handle={handleMissingAction} />}
                         </span>
@@ -206,7 +208,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
             meta={items.length}
             actions={
               <>
-                {canEdit && items.length > 0 && <AddFilesDialog rfpId={rfp_id} actorId={signed.actorId} submit={addFiles} />}
+                {canEdit && items.length > 0 && <AddFilesDialog rfpId={rfp_id} actorId={signed.actorId} submit={addFiles} {...addProps} />}
                 {/* A5-26: a viewer gets neither. A5-05, A5-14: the first read says what follows it; after it, the one "Read the RFP again". With no files, neither. */}
                 {canEdit &&
                   items.length > 0 &&
@@ -219,6 +221,22 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
             }
           />
           {canEdit && items.length > 0 && unread && <p className="-mt-1 text-meta text-muted-foreground">After the files, it reads the fields and requirements and writes the decision package.</p>}
+          {/* Nikki, 9 Oct: the requirements on file don't match which files are read for them. A hint beside Read the RFP again, not an alert. */}
+          {(fromUnread.size > 0 || markedSinceRead.length > 0) && (
+            <div className="-mt-1 grid gap-0.5 text-meta text-pretty text-muted-foreground">
+              {[...fromUnread].map(([id, n]) => (
+                <p key={id}>
+                  {n === 1 ? "1 requirement" : `${n} requirements`} on <TextLink href={`/rfps/${rfp_id}/requirements`}>Requirements</TextLink> came from {nameOf.get(id)}, which is no longer read for requirements.{" "}
+                  {canEdit ? "Read the RFP again to take out the ones nobody has worked on." : "A writer can read the RFP again to take them out."}
+                </p>
+              ))}
+              {markedSinceRead.map((id) => (
+                <p key={id}>
+                  {nameOf.get(id)} is marked Read but hasn&rsquo;t been read yet. {canEdit ? "Read the RFP again to read it in." : "A writer can read the RFP again to read it in."}
+                </p>
+              ))}
+            </div>
+          )}
           {(changes.since_inventory.length > 0 || (changes.since_attestation.length > 0 && attestedBy)) && (
             <div role="status" className="flex items-start gap-2 rounded-sm bg-surface-subtle px-3 py-2 text-table">
               <Info aria-hidden className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
@@ -249,7 +267,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
             <EmptyState
               variant="panel"
               title={canEdit ? "No files yet. Add the RFP's files to start Triage." : "No files yet. A writer adds the RFP's files."}
-              action={canEdit ? <AddFilesDialog rfpId={rfp_id} actorId={signed.actorId} submit={addFiles} /> : undefined}
+              action={canEdit ? <AddFilesDialog rfpId={rfp_id} actorId={signed.actorId} submit={addFiles} {...addProps} /> : undefined}
             />
           ) : (
             <Table className="border-t border-border" aria-label="Package files">
@@ -259,6 +277,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                   <TableHead hide="xl">Type</TableHead>
                   {showVersion && <TableHead>Version</TableHead>}
                   {showRequired && <TableHead>Required</TableHead>}
+                  <TableHead>Requirements</TableHead>
                   {showPages && (
                     <TableHead hide="2xl" numeric>
                       Pages
@@ -302,6 +321,9 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                           {item.required_for_response ? "Required" : ""}
                         </TableCell>
                       )}
+                      <TableCell className={cn("whitespace-nowrap", !readsRequirements.has(item.package_item_id) && "text-muted-foreground")}>
+                        {readsRequirements.has(item.package_item_id) ? "Read" : "Not read"}
+                      </TableCell>
                       {showPages && <TableCell hide="2xl" numeric>{item.page_count ?? <span className="text-tertiary">Not counted</span>}</TableCell>}
                       {showSize && <TableCell hide="2xl" numeric className="whitespace-nowrap">{fileSize(item.size_bytes)}</TableCell>}
                       <TableCell hide="2xl" numeric className={cn(!chunks && "text-tertiary")}>{chunks?.n ?? 0}</TableCell>
@@ -318,7 +340,16 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                             <FileCorrection
                               rfpId={rfp_id}
                               save={correctFile}
-                              file={{ package_item_id: item.package_item_id, name, document_type: item.document_type, version_status: item.version_status, required_for_response: item.required_for_response }}
+                              hasRequirements={!unread}
+                              file={{
+                                package_item_id: item.package_item_id,
+                                name,
+                                document_type: item.document_type,
+                                version_status: item.version_status,
+                                required_for_response: item.required_for_response,
+                                requirements_source: item.requirements_source,
+                                reads_requirements: readsRequirements.has(item.package_item_id),
+                              }}
                             />
                           )}
                         </span>

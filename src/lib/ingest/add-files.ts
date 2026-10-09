@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { package_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { package_items, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import type * as E from "@/lib/domain/enums";
 import { extractText } from "./extract-text";
 import { safeFilename } from "./filename";
@@ -22,7 +22,8 @@ import { ADD_FILES_NOTE_MAX, UPLOAD_LIMIT_BYTES, UPLOAD_LIMIT_MB } from "./uploa
  */
 
 export interface AddFilesInput {
-  files: Array<{ original_filename: string; buffer: Buffer }>;
+  /** `requirements_source`: the person's tick, Read for requirements or not; unset lets the app decide. */
+  files: Array<{ original_filename: string; buffer: Buffer; requirements_source?: boolean | null }>;
   /** Why these arrived, in the person's words ("Addendum 2"). Kept on each captured event. */
   note?: string | null;
   added_by: string;
@@ -39,6 +40,8 @@ export interface AddedFile {
   /** The earlier file of the same name this one replaces, if any. */
   supersedes: { package_item_id: string; identical_bytes: boolean; captured_at: string } | null;
   text: AddedFileText;
+  /** Read for requirements (true), not (false), or the app decides by type (null). */
+  requirements_source: boolean | null;
 }
 
 export interface AddFilesResult {
@@ -48,6 +51,8 @@ export interface AddFilesResult {
   /** Set when a person had attested the package before these files arrived. */
   attested_before: { attested_by: string; attested_at: string } | null;
   lifecycle_state: string;
+  /** The RFP had requirements before these arrived, so a file marked Read waits for Read the RFP again. */
+  had_requirements: boolean;
 }
 
 /** A refused request, worded for the person who made it. */
@@ -76,6 +81,7 @@ export async function addFilesToRfp(db: Db, rfp_id: string, input: AddFilesInput
 
   const note = input.note?.trim().slice(0, ADD_FILES_NOTE_MAX) || null;
   const correlation_id = input.correlation_id ?? `add-files-${rfp_id}-${crypto.randomUUID()}`;
+  const had_requirements = !!db.select({ id: requirements.requirement_id }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).limit(1).get();
   const triage = lastTriageEvent(db, rfp_id);
   const checklist = triage ? { attested_by: triage.actor_id, attested_at: triage.event_at } : undefined;
 
@@ -87,6 +93,7 @@ export async function addFilesToRfp(db: Db, rfp_id: string, input: AddFilesInput
       original_filename: safeFilename(f.original_filename),
       source_type: input.source_type ?? "manual_upload",
       captured_by: added_by,
+      requirements_source: f.requirements_source,
     })),
     { correlation_id, actor_type: "user", metadata: { note, added_after_rfp_created: true } },
   );
@@ -127,6 +134,7 @@ export async function addFilesToRfp(db: Db, rfp_id: string, input: AddFilesInput
           }
         : null,
       text,
+      requirements_source: row.requirements_source,
     });
   }
 
@@ -136,6 +144,7 @@ export async function addFilesToRfp(db: Db, rfp_id: string, input: AddFilesInput
     added,
     attested_before: checklist?.attested_by && checklist.attested_at ? { attested_by: checklist.attested_by, attested_at: checklist.attested_at } : null,
     lifecycle_state: rfp.lifecycle_state,
+    had_requirements,
   };
 }
 
