@@ -1,5 +1,6 @@
 "use client";
 
+import { OutsideWords } from "@/components/tsi/outside-words";
 import { Bot } from "lucide-react";
 import Link from "next/link";
 import { useState, useTransition } from "react";
@@ -64,14 +65,24 @@ export function AgentRequestCard({ r, actionsOnly = false }: { r: AgentRequestVi
         <Bot aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
         <div className="flex min-w-0 flex-col gap-0.5">
           <p className="text-meta text-muted-foreground">
-            agent.{r.agent_name} asks · {r.kind_label}
-            {r.rfp_name && ` · ${r.rfp_name}`}
+            {agentWords(r.agent_name)} asks{r.rfp_name && ` · ${r.rfp_name}`}
           </p>
-          <h3 className="text-table font-semibold text-pretty">{r.summary}</h3>
-          {r.rationale && <blockquote className="border-l-2 border-border pl-2.5 text-table text-pretty whitespace-pre-line text-muted-foreground">{r.rationale}</blockquote>}
+          {/* The title is the app's words; what the agent wrote is marked as its own (design audit S1-06). */}
+          <h3 className="text-table font-semibold text-pretty">
+            {r.kind === "approve_answers" ? `Approve ${r.objects} ${r.objects === 1 ? "answer" : "answers"}` : r.kind_label}
+          </h3>
+          <OutsideWords from={`the agent's`} className="mt-1">
+            {r.summary}
+            {r.rationale && `\n\n${r.rationale}`}
+          </OutsideWords>
         </div>
       </div>
       {actions}
     </article>
   );
+}
+
+/** "bid-assistant" reads "The bid assistant agent": a person never reads the key's id (design audit S2-07). */
+function agentWords(name: string): string {
+  return `The ${name.replace(/[-_.]+/g, " ").trim()} agent`;
 }

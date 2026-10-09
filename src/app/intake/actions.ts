@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
 import { INTAKE_REVIEW_OUTCOME, INTAKE_SOURCE_CHANNEL, LINE_OF_BUSINESS, type LineOfBusiness } from "@/lib/domain/enums";
 import { gateway } from "@/lib/ai-gateway/index";
-import { acting, superAdmin, writer } from "@/lib/shell/me";
+import { acting, operator, superAdmin, writer } from "@/lib/shell/me";
+import { emailTouchesList, operatorEmails } from "@/lib/shell/operator";
 import { headers } from "next/headers";
 import { addPerson } from "@/lib/people/directory";
 import { createRouteLink, routeNote } from "@/lib/intake/route-link";
@@ -128,7 +129,13 @@ export async function review(formData: FormData): Promise<ActionResult> {
     // D-176: someone not on the list yet goes on it with a name and an email, and no sign-in.
     const gate = await superAdmin();
     if (!gate.ok) return { ok: false, error: "Only a super admin can add someone new. Pick someone on the list, or ask a super admin to add them." };
-    const added = addPerson(db, { name: String(formData.get("new_name") ?? ""), email: String(formData.get("new_email") ?? ""), actor_id: reviewed_by });
+    const new_email = String(formData.get("new_email") ?? "");
+    // G-08: a second row with the operator's address would shut the operator out, so that one is theirs.
+    if (emailTouchesList(null, new_email, operatorEmails())) {
+      const op = await operator();
+      if (!op.ok) return { ok: false, error: op.message };
+    }
+    const added = addPerson(db, { name: String(formData.get("new_name") ?? ""), email: new_email, actor_id: reviewed_by });
     if (!added.ok || !added.person_id) return { ok: false, error: added.message };
     routed_to = added.person_id;
   }

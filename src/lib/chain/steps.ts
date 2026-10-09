@@ -24,6 +24,7 @@ import { readAddendumRequirements } from "@/lib/ingest/addendum-requirements";
 import { startBuyerSuggestions } from "@/lib/rfp/buyer-suggestions";
 import { readAddendumAnswers } from "@/lib/rfp/addendum-answers";
 import { addendaLog } from "@/lib/rfp/buyer-questions";
+import { label } from "@/lib/rfp/labels";
 
 /**
  * D-067 (audit D-01, D-03). The AI steps between the human acts, as background jobs. Each
@@ -119,7 +120,7 @@ const WORK: Record<Exclude<StepKind, "extraction" | "reread">, Work> = {
   tier_recommendation: async (db, gateway, rfp_id, correlation_id) => {
     const r = await recommendTier(db, gateway, rfp_id, correlation_id);
     if (r.status !== "ok" || !r.recommendation) throw new Error(r.reason ?? "The tier suggestion did not run.");
-    return `Tier suggested: ${r.recommendation.recommended_tier.replace(/_/g, " ")}. A person still assigns it.`;
+    return `Tier suggested: ${label(r.recommendation.recommended_tier)}. A person still assigns it.`;
   },
   plan: async (db, gateway, rfp_id, correlation_id) => {
     const r = await generatePlan(db, gateway, rfp_id, correlation_id);

@@ -91,7 +91,7 @@ export function WhoIsOnIt({
               <TableRow key={p.person_id}>
                 <TableCell className="font-semibold">{name(p.person_id)}</TableCell>
                 <TableCell numeric>{p.questions || <span className="text-muted-foreground">0</span>}</TableCell>
-                <TableCell hide="xl">{p.questions ? `${p.approved} of ${p.questions}` : <span className="text-tertiary">—</span>}</TableCell>
+                <TableCell hide="xl">{p.questions ? `${p.approved} of ${p.questions}` : <span className="text-tertiary">None</span>}</TableCell>
                 <TableCell>
                     {p.asked ? (
                       <TextLink href={`/rfps/${rfpId}/review`}>

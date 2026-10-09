@@ -8,7 +8,8 @@ import { invite, setRole, signOutEverywhere, turnOff, type Role } from "@/lib/au
 import { sql } from "drizzle-orm";
 import { people } from "@/lib/domain/schema";
 import { addPerson } from "@/lib/people/directory";
-import { superAdmin } from "@/lib/shell/me";
+import { operator, superAdmin } from "@/lib/shell/me";
+import { operatorEmails, personOnList } from "@/lib/shell/operator";
 
 /**
  * D-089. Sign-in, on People and on Settings › Team: invite someone, change their role, sign them
@@ -38,6 +39,16 @@ function refresh() {
   revalidatePath("/settings");
 }
 
+/**
+ * G-08: an operator's account is the operator's to change. A sign-in link to their address, a new
+ * role or turning them off would hand a super admin the platform's controls, or take them away.
+ */
+async function guardOperator(input: { person_id?: string | null; email?: string | null }): Promise<AccountActionResult | null> {
+  if (!personOnList(getDb(), input, operatorEmails())) return null;
+  const op = await operator();
+  return op.ok ? null : op;
+}
+
 function done<T extends { ok: boolean; message: string }>(r: T): AccountActionResult {
   if (r.ok) refresh();
   return { ok: r.ok, message: r.message };
@@ -47,6 +58,8 @@ export async function inviteAction(fd: FormData): Promise<AccountActionResult> {
   const gate = await superAdmin();
   if (!gate.ok) return gate;
   if (!ACCOUNT_ROLE.includes(role(fd))) return { ok: false, message: "Pick a role." };
+  const refused = await guardOperator({ person_id: field(fd, "person_id") || null, email: field(fd, "email") || null });
+  if (refused) return refused;
   const db = getDb();
   let person_id = field(fd, "person_id");
   if (!person_id) {
@@ -70,6 +83,8 @@ export async function inviteAction(fd: FormData): Promise<AccountActionResult> {
 export async function setRoleAction(fd: FormData): Promise<AccountActionResult> {
   const gate = await superAdmin();
   if (!gate.ok) return gate;
+  const refused = await guardOperator({ person_id: field(fd, "person_id") });
+  if (refused) return refused;
   return done(setRole(getDb(), { person_id: field(fd, "person_id"), role: role(fd), actor_id: gate.me.actorId }));
 }
 
@@ -82,5 +97,7 @@ export async function signOutEverywhereAction(fd: FormData): Promise<AccountActi
 export async function turnOffAction(fd: FormData): Promise<AccountActionResult> {
   const gate = await superAdmin();
   if (!gate.ok) return gate;
+  const refused = await guardOperator({ person_id: field(fd, "person_id") });
+  if (refused) return refused;
   return done(turnOff(getDb(), { person_id: field(fd, "person_id"), actor_id: gate.me.actorId }));
 }

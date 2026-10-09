@@ -13,7 +13,7 @@ import { agentAccessOn, keyState, listAgentKeys, mayRevoke } from "@/lib/agent/k
 import { openRequestViews } from "@/lib/agent/requests";
 import { agentSpendToday } from "@/lib/agent/spend";
 import { usd } from "@/lib/format/money";
-import { actorId, seesSuperAdminEdits, writer } from "@/lib/shell/me";
+import { actorId, operatorWhoCan, seesOperatorEdits, seesSuperAdminEdits, writer } from "@/lib/shell/me";
 import { AGENT_PATH } from "@/lib/shell/site-gate";
 import { CopyText, KeyRow, NewKeyForm } from "./key-forms";
 import { CopyBlock, RoutineList, WakeAddressForm, type RoutineRowView, type WakeAddressView } from "./routine-forms";
@@ -101,6 +101,8 @@ export default async function AgentsPage() {
   const live = liveKeys.length;
   // D-113: a key is a credential, so only a super admin changes one.
   const canEdit = await seesSuperAdminEdits();
+  // G-08: lanes, key changes and wake addresses are the operator's (every super admin's while OPERATOR_EMAILS is unset).
+  const operates = await seesOperatorEdits();
   const myId = await actorId();
   // G-04: a viewer's key would act for someone who changes nothing, so they get no form.
   const canMake = (await writer()).ok;
@@ -161,7 +163,13 @@ export default async function AgentsPage() {
                     {liveKeys.length > 1 && <h3 className="text-table font-semibold">{k.name}</h3>}
                     <div className="flex flex-col gap-2">
                       <p className="text-meta font-semibold text-muted-foreground">Wake address</p>
-                      <WakeAddressForm keyId={k.key_id} current={wake} />
+                      {operates ? (
+                        <WakeAddressForm keyId={k.key_id} current={wake} />
+                      ) : (
+                        <p className="text-table text-pretty text-muted-foreground">
+                          {wake ? `${wake.host} · ${wake.status_line}. ` : "No wake address yet. "}Only {operatorWhoCan()} can set or change it.
+                        </p>
+                      )}
                     </div>
                     <div className="flex flex-col">
                       <p className="text-meta font-semibold text-muted-foreground">Playbooks</p>
@@ -196,7 +204,7 @@ export default async function AgentsPage() {
 
         {canMake && (
           <SettingsGroup id="new-key" title="New key" description="Each key acts for the person who makes it, within its lanes and daily cap, until it expires or that person can no longer sign in. Everything it changes is recorded under its name.">
-            <NewKeyForm canGrant={canEdit} />
+            <NewKeyForm canGrant={operates} />
           </SettingsGroup>
         )}
 
@@ -224,7 +232,7 @@ export default async function AgentsPage() {
                     return (
                       <KeyRow
                         key={k.key_id}
-                        canEdit={canEdit}
+                        canEdit={operates}
                         canRevoke={mayRevoke(k, { actor_id: myId, super_admin: canEdit })}
                         k={{
                           key_id: k.key_id,

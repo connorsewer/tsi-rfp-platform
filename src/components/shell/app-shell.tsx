@@ -73,7 +73,10 @@ export function AppShell({ initialState, ...props }: AppShellProps) {
 }
 
 function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvidenceWidth, ask = false, topBar, children }: Omit<AppShellProps, "initialState">) {
-  const rail = { ...railProps, counts: useShellState().counts };
+  const shellState = useShellState();
+  const rail = { ...railProps, counts: shellState.counts };
+  // Audit B1: while something in Ask waits on the person, opening Ask (the button with its dot, or ⌘J) opens that conversation.
+  const waiting = shellState.askWaiting;
   const palette = usePalette();
   const setPaletteOpen = palette.setOpen;
   const paletteOpen = palette.open;
@@ -238,11 +241,11 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
       }
       if (with_) setOpening(with_);
       else if (!askId) setOpening({ view: `${window.location.pathname}${window.location.search}` });
-      void setAskId((id) => id ?? "new");
+      void setAskId((id) => id ?? (with_ ? "new" : (waiting ?? "new")));
       setActiveTab("ask");
       setFocusAsk((n) => n + 1);
     },
-    [askId, setAskId],
+    [askId, setAskId, waiting],
   );
   // ⌘J opens Ask on this page, brings it forward when Evidence is in front, and closes it when it is in front.
   const toggleAsk = useCallback(() => {

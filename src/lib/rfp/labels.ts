@@ -61,7 +61,8 @@ const OVERRIDES: Record<string, string> = {
 };
 
 export function label(value: string | null | undefined): string {
-  if (!value) return "—";
+  // DESIGN.md Voice: empty is blank or "None", never an em dash.
+  if (!value) return "None";
   if (OVERRIDES[value]) return OVERRIDES[value];
   const words = value.replace(/_/g, " ");
   return words.charAt(0).toUpperCase() + words.slice(1);

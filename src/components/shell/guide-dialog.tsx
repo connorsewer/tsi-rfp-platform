@@ -10,6 +10,7 @@ import { GUIDE_PARAM, GUIDE_PLACES, GUIDE_STAGES, guideStepHref, withGuide } fro
 import { chapter } from "@/lib/tour/steps";
 import { useShellState } from "./shell-state";
 import { cn } from "@/lib/utils";
+import { PlatformKeys } from "@/components/tsi/kbd-hint";
 
 /**
  * D-173. "How the app works", opened from the welcome, the name menu or ⌘K with `?guide=1` on any
@@ -36,7 +37,7 @@ export function GuideDialog() {
           <Places />
         </div>
         <footer className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-border bg-surface-subtle px-5 py-3 sm:px-6">
-          <p className="text-meta text-muted-foreground">Ask how to do anything with ⌘K, on any page.</p>
+          <p className="text-meta text-muted-foreground"><PlatformKeys>Ask how to do anything with ⌘K, on any page.</PlatformKeys></p>
           <Link href={guideStepHref("basics")} className={buttonVariants()}>
             Take the two-minute tour
             <ArrowRight aria-hidden className="size-3.5" />

@@ -250,11 +250,13 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
                     </button>
                     {(r.previous_state || r.new_state) && (
                       <span className="block truncate text-meta text-muted-foreground">
-                        {r.previous_state ? (
+                        {r.previous_state && r.new_state ? (
                           <>
                             {label(r.previous_state)} <span aria-hidden>→</span>
                             <span className="sr-only">to</span> {label(r.new_state)}
                           </>
+                        ) : r.previous_state ? (
+                          `Was ${label(r.previous_state).toLowerCase()}`
                         ) : (
                           `Now ${label(r.new_state).toLowerCase()}`
                         )}

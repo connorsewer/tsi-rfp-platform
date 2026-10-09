@@ -398,7 +398,9 @@ export function AskPanel({
             Show earlier turns
           </button>
         )}
-        {ask.turns.length === 0 ? (
+        {ask.turns.length === 0 && ask.missing ? (
+          <Missing message={ask.missing} />
+        ) : ask.turns.length === 0 ? (
           <Empty rfpName={rfpName} viewer={viewer} acts={ask.acts} onPick={setDraft} />
         ) : (
           ask.turns.map((t) =>
@@ -554,6 +556,16 @@ function Spend({ spend, turn }: { spend: MySpend; turn: ShownTurn | null }) {
         <span>Resets {resets}</span>
       </TooltipContent>
     </Tooltip>
+  );
+}
+
+/** Audit B1: the conversation in the address isn't this person's, or its link is wrong. It says so, never the empty state, and asking goes on in a new one. */
+function Missing({ message }: { message: string }) {
+  return (
+    <div className="my-auto flex flex-col gap-2 py-6">
+      <p className="text-table text-pretty">{message}</p>
+      <p className="text-meta text-pretty text-tertiary">It isn&rsquo;t one of your conversations, or its link is wrong. What you ask below starts a new one.</p>
+    </div>
   );
 }
 
