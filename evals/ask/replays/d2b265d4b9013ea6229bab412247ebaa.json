@@ -1,0 +1,92 @@
+{
+ "key": "d2b265d4b9013ea6229bab412247ebaa",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0efcb4a366244635006ac9124d39b887d29d035cd76b7cc082:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0efcb4a366244635006ac9124d39b887d29d035cd76b7cc082",
+     "reasoningEncryptedContent": "gAAAAABqyRJN2Lz0FnDN8osLP-UpxzTLt2Qea2e5kbBZLxWbcWplLqK06fOYudUtwMRHUcD1_pzyvZ_o7X_auIdwlJ2wUUhg3YllLhqocvAcuACAcgHLRoO1miNqk6_Z4vaI2Hw0bu1bETEiQBeya5oVmpF5ZH05CqcADyCZ9L5VdvQHFencTzLQ00K4g6hciUgZ0u83od5YZaAU1WicX9OODVL05HRNw5aw3bfkgOmOfpVSOERSD9BGRuY9QufHA16ZFP4qKBmA2d-VE9RGEJaMLopshqDI_kD_MyPHXKLtHTb_C4Dv4b5uU_-sMHrWbEYLe8SciwAXxuWSTVRmPsMSDu_bgFK625UXgnX3x-J35z3Mkdun3jV3o4ImdYiDeQbyCKnUmDWgP__QkWzzkOIEj_hNx3c5kxvxGXBnhp0Wg4lyuVmJSWv_SUb6k5xzSeaRZEukI8kd2NzAQFV74JjwkNGWnG_tVVngLEuSvp6yqkgXR7q6EARyUg1D6nyZz7ah07wWO-A2i8kcXEBli4mW-_QxsKBkMFHrPzrf9MfeTFQ4NHmGbAXFueawAkZ1ptLH4fYYMQVLauphhTwD-rWKFY1uKr_7AEDCKpEDiv8H-xJADiXbxnI1flFp6ZsnP80_oMxxZz6UWHzWNziOiDy3D9fTTEV9r7ojAcC5QYoU8Zll21MUbRdi6wBlQgwJkv_FSAMt8_HX2YVKR_2nBwZl1R196siXsEJ2UhIFUaSD_UVEIF6zB0igTF7xzqM1ndptRztRDAmIDsqAOYDFOQac7f_GqYan_7-PzOQNesVvxllMSZ_oA_kxOuNtTYcZqi9oxSQFASNFnvPqav7qGnwCZbJBWoyr5oQYu10j6WVljs1sKhumh6rRot06go9j8xmNDHHFiRhuxmMbBBEPaH8BS2JRLaqSgDAr4OV0PcpSO-pfh88IRKWvnCPzywSAS00OdttJOvrid_Vs8DSXeQPf4SeDkWq85CXN-fiC2-ScQ-BD1qCasPlDaHsBkuVy1zbRi_FJxKjFON9aXMmvFcgH8wm2XhUFPqq-F1FU7peLrFgLX2_ZtxsXc2SSQQlApfohnGbrS0GgDW_Nn9EDJSkAvWJseaDaYMDwbspUo7_vbb-bcRVucH3kNeI_13kQ26sKmu7_bIBzGWZ2VnDCtXX6IYXOiyMCDA=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0efcb4a366244635006ac9124d39b887d29d035cd76b7cc082:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0efcb4a366244635006ac9124d39b887d29d035cd76b7cc082",
+     "reasoningEncryptedContent": "gAAAAABqyRJOjQtyLUxPT9Qa4ZmVtwRm-yE628pdVDAeA2_eO12gVxZmQGjP-2FmD_s7OkKMC5YsVrUB8HxyieLPI0uuagebkcFCNR5UPtfP__qLVThxGHaTWEsj-jyOLnIgQPTQdUgpBa3JCy8R26SAw8v1tH4BlJbWPdzlwqqkQ8-j6ZfP0dknxnM4WDP-Mca1udpAVCea-LlctnkfvqZN0dPIF1b73c3AqXGyxYxDjfah1CbMJo0rvguvpLrwOSj8AL7m5WgBDweizH6mv3Xuqq47nRzEj3K7eqSlqCFESlBgTvC2unWT9TnhwPmcsZlw6EgATxxgfTN6Jy1w-ddpG1G2de3dI2Xms_73iWePj_gn7m8rSSq4et10Yts0ICp8_As6W0vOElyJl9jjTG0JRfd-QQiSCYw7NkwmXKE7a6D2o21mOLfgiVUSrnbZNlsfA8nHW716cl6l1Zhdu0QXWon6VWHPK5uTKHQ31eGBoQI39kNqVsTPGJveky7Tddq9BncKJpzrGp0mKlwO1VYl2dUInjZvXrI1okhOEckA9OEipy4oYVb58z1t323CtkHWpxwdrUZg8BOJAgj7S9kNzQhWN9_s8thcyYKWbBQa9oQlY9bZSZjHIF_OCbl_3Ll44c6r6JNzi9s-SgG2aRXv0KjzwfBEWL2fHY-R_QXwEt9huIKSdZcc5A3aFhuOI2bU_FjfQGqXbHG8IBvDZqOfa6zAC3H-F_wefMLaG7c1DynWEjgMT8lUVVxsM9NQwxvqco6ZlOlBo7DXoxBY2FmHyP5lKFBxFQmKOjeDAGr5WNv9Oi8fNEbG4vCn_JLwn9xOtzpO60IdzMyPNy61pvxQ1l-6kcBwX_nSsXMcSyqctkVCo_TpGIVvoZ5wLKh6KlWGubkn8pY8Dbi6mpR0hErabq6D0hZudtJSXt_IPL642xEYjRbkgN2fONQyr6RYLq2SneGW6UEW8H4eF8gmyeDkDWOkZrwCRaKjouGo9qzgjyic70WGfS5TsPDg1TTQQ0f7UaPomR-OPUaa_tSDBl-HKLTl0szrq6I2mWlMk7Gsze9qTz-vKVWGhrjUZcd_oHiLF-ri67F4AocM5ZsIPeBc1cn5lQVGICNKKXEvikKcaYoY6nWFnb6tqBtHAfRdbv_pIK1Me-dchVi1wo1n6yRnfk4CSvZY7W7K3W3CuqfZBQ-TYk3gOax7pQbD0dIJM5m2X6TMS_T8yt9Lltu_Rfn0kj_x1_UeurajRr4XOQGppyuWeQ7l1vFBvK0pwfRmcOPxkuip4hH0dahttNvDYP21Xn-DnbVfhMPGNyBR59YWghgfY-A2Rl8TY33CxJeSRCo2U1bM7OatTrWGaTEXo-jjub3ex_RAwbmuxxDRQcfYGeP01RAplqq3CCeLCRn0VCeCyJIe8YlhQc76OTUZhiej5J_QGg-8mHE84NTtr1k4RvpxJWwuRLsmDBK_vq0UcY9uq8r0Yu0k-aI6_ZfsyItKsD5TelcwofVIM8BJgPgRLU1w_dw2LXSZ6cT1RJx0eF_Ft2qNOJqw-I35M2dPmgx1kZhfkNV4aKLlZ3-_FAdWOOgfDktgBAeiSp6zSoHyx9mZao4EQxk4Fxr-g_gmWzUBDvl8Xp9Cve0mgKrrx7JJw1tUPmlzmzA="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0efcb4a366244635006ac9124ed7a887d29fc1b8b26fea5f49",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0efcb4a366244635006ac9124ed7a887d29fc1b8b26fea5f49",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0efcb4a366244635006ac9124ed7a887d29fc1b8b26fea5f49",
+   "delta": "Four live bids on RFPs have October due dates:\n\n- **October 16:** Cedar Plains Health System, Patient Account Collections. [[/rfps]]\n- **October 22:** Saskatchewan Government Insurance, Collections Services. [[/rfps]]\n- **October 29:** Riverbend County, Delinquent Tax Collection Services. [[/rfps]]\n- **October 30:** City of Maple Ridge, Accounts Receivable Collection Services. [[/rfps]]\n\nThe other two live RFPs have no due date listed. [[/rfps]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0efcb4a366244635006ac9124ed7a887d29fc1b8b26fea5f49",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0efcb4a366244635006ac9124ed7a887d29fc1b8b26fea5f49",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4034,
+     "noCache": 3,
+     "cacheRead": 2710,
+     "cacheWrite": 1321
+    },
+    "outputTokens": {
+     "total": 213,
+     "text": 118,
+     "reasoning": 95
+    },
+    "raw": {
+     "input_tokens": 4034,
+     "input_tokens_details": {
+      "cache_write_tokens": 1321,
+      "cached_tokens": 2710
+     },
+     "output_tokens": 213,
+     "output_tokens_details": {
+      "reasoning_tokens": 95
+     },
+     "total_tokens": 4247
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0efcb4a366244635006ac9124c9abc87d2ae86d98422f36323",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -63,7 +63,7 @@ describe("a Plan & assign card says what pressing does", () => {
     // Anyone may take it themselves, roster or not.
     expect(says(db, "plan_assign_task", { rfp_id, task_id, owner_id: "joanna.neal" })).toBe('Give "Draft security answers" to Joanna Neal');
     expect(refusal(db, "plan_assign_task", { rfp_id, task_id, owner_id: null })).toBe('"Draft security answers" is with InfoSec expert already.');
-    expect(refusal(db, "plan_assign_task", { rfp_id, task_id, owner_id: "p-nobody" })).toBe("That person isn't in the roster. Read Plan & assign's people for their id.");
+    expect(refusal(db, "plan_assign_task", { rfp_id, task_id, owner_id: "p-nobody" })).toBe("That person isn't in the roster. Read who.team on Plan & assign for their id.");
     expect(refusal(db, "plan_assign_task", { rfp_id, task_id: "t-gone", owner_id: "p-neil" })).toBe("That task isn't on this RFP's plan. Read the plan again for its id.");
     assignTaskOwner(db, { rfp_id, task_id, owner_id: "p-neil", actor_id: "joanna.neal" });
     expect(says(db, "plan_assign_task", { rfp_id, task_id, owner_id: null })).toBe('Give "Draft security answers" back to its role, InfoSec expert');

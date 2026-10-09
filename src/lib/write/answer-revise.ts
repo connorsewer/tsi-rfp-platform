@@ -2,6 +2,7 @@ import { and, desc, eq, isNull } from "drizzle-orm";
 import type { ProposeResult } from "@/lib/actions/define";
 import type { Principal } from "@/lib/actions/principal";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
+import { refusal as refusalFor } from "@/lib/actions/refusals";
 import { SpendCeilingError } from "@/lib/ai-gateway/contracts";
 import { stripPlanted } from "@/lib/ai-gateway/trust-boundary";
 import { readFromOutside } from "@/lib/ask/store";
@@ -114,8 +115,8 @@ export async function reviseAnswer(db: Db, principal: Principal, input: ReviseIn
       },
     });
   } catch (err) {
-    if (err instanceof SpendCeilingError)
-      return refuse("over_allowance", err.scope === "person" ? "You've reached this week's AI allowance, so the drafter didn't run." : "The AI spend limit stopped the drafter. A super admin can look at it on Settings › System.");
+    // Audit B3: the panel shows this under the answer, so it names the allowance, never the provider or the dollars.
+    if (err instanceof SpendCeilingError) return refusalFor("drafter_stopped", { scope: err.scope });
     return left(LEFT.failed);
   }
 

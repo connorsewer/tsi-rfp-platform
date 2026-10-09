@@ -1,0 +1,98 @@
+{
+ "key": "58866b1bff274ff6707597cd6cce5b01",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_09c8b3c145e80ea6006ac911c01f0087d2b33803e155506483:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_09c8b3c145e80ea6006ac911c01f0087d2b33803e155506483",
+     "reasoningEncryptedContent": "gAAAAABqyRHAi4Iltd2gRh07nbzB-6_RL84_4ZCSt12aX1i-DJt7c6Z6mzEfABs9qAuObpYOrsEQbStftW5FAI1BhjMxRcsexMd79zsv_W0b3Eqbm9peVKH4YCh2kDYvv9GwvgNsSgH2SFk-knPlfA9Pi7q11X3sCf_0LQYXFG_Ii8J64RN5oXhi6S0AEbt0V4X8oJRB68wL7uz1w7Xnevp8dJWlaP55uAlplzb-vYc5eno9T_GgggKN1TK7aprL262GNJjpLG_4dOPEr0Nj2VzwasdeMayQgPlCaKYikJi2ka0aUxAckRT6HmICaMscNqp3ZqO5-YLzH-FEYkEyk45-yR5jjlv3652r_kWDCdB9QnHi0Pv4Frx_OQAaFbIusgsRkmMumwFB2XURfM7BsVOOT_ygAKLR1-hArNI73AWuWMxA1jLjDCA7zZFASd0dk9D98hupw6pmUOy3zedGDjjsMLzbT1_t3hLsOFtddJF7ng6SrVfyy2RxKlabLm_vLNU6aFWiyFnRRzEyXPCb5ZHWTAdIIkU9jgrkExbp0o2Rgiss99_osaxzadftWqZ0Rmxejlhk1CdqZXvPldsH4nzaBSRFeckuwIEN4HzvhTvhbQxeIoWrWQSFMf6G1Tf_w2ObhH6F0iplOLrFHqBbGAuKpI88x3lHJvkc_HURY_AVqBN-o3eniCl9aqbwMDRc0cWajQUEPZDw1rj-cSpgLY3boUAJTYSTdKU-20gXnCjXT7zVHk5_gtAzHs8NFO_QZf-bC6PdL3pcigANaIO9YRpw-w5IhQfnZM3Sh9EJbArFgmqKG8saUlkkomiQnCQVA2qBDyZKzsklZ0GZ7rd35GsgS8uoIgihvuboQ7QOXKTBhytfqNBhsQ-bP7TKh8gk5g-xaVWW_Z5KWaO7V3xvwYziz9jhs6K9FV3JCw10Qh0TcbAYOEPDLOIMUoYBd-VoqoWA_-Y14-0NmL38gxnWTYpUBTlTdB_wz5YORg77oFBg_q-ln33lAjREsattDNpzkjelpMCLWdAp6Vu--0z-NtV6w38mtbnogNJ80Bv3R4jI9MWawzpeJclQfbjsRl2eTs0NVf3axch774giOcyAbi_b3jfnE5TTv0VVgDW5LogPrYup2xp1zNCJ6174MfPevD0x8JVDsxTnXVHK5v6ypCfGonYdsOQV1Q=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_09c8b3c145e80ea6006ac911c01f0087d2b33803e155506483:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_09c8b3c145e80ea6006ac911c01f0087d2b33803e155506483",
+     "reasoningEncryptedContent": "gAAAAABqyRHAQ5SK0v6JQOmXIrk1ocju_5ktO7I8ImrYXR5YhKGQWfs0MEfymOTDYIspgV2gjJeIHC_KXErDARGqWW69w0C7-07YnvGP7cbe0YCol5t20-SJjkJTl651weiHtoBaMcvgZE6rXGmHVqQl42GFW4cGm5IkdwuZO0j9R0pNGoRwzRcol3ToU_dHGMLyc48vey-2L-fmRJBvDXtRvrHHvPgeFDB1ZQdrY6rnnKdsuerGdzouIKPAq6QV2rzBs6yBqZzz6cfyavTrdf8YzQFtND9uEzGo5rTv1EryUl77DR1-gZZ1wZU0f6CWDt9z0Tuay0Tt8f6f4wrrINj1TsKU9RGihSErLLSvFj3H6bIXjpG_H0IZnXNSXYxMC6-i3NDh1Dc0CE-xasBHRhHJ6mm-CbtuLextjyuOEF_hEcqfyoldRGuXMYP_SM_LFVyo4Pn11cp9TvscvnZgfH6xjdVHBzNaWv_za83WmUTZh8gh6VdciYyxCUo6kh_5jQ-SjjxIrJo0PoDj953ps4yaqSRIFpm12vkyDPCRp4gmrpysQyLbS3e4aW8tb_0uip0zOTtqyPSbocyunnGctrdPCgdmfCbQfHmo_BQeKCw9ydEEaNTA-2i6zWHj0t7zSuTW8zE3OM5w5G9J7Du8QAsTlX4-4bUZbmCDrIYeIlklwOf6VPfsAsSZuafv7xc05cVf6-MJDbzixS3ASr0-Wu22LEZvrdpEcK1toBcG8WSchAEyAUKryfJ6GHdZeHyeWUIKzJ8JWS1dYhxb9zmMtck8Gc87r4R_nN4rL44ehB6ZhGy1Iop4SW5ox2AsRqxGCYwsS4P7NAMQq3Jg-yNJ0y3i2KkAxHG1-cgCxVu9leQla73MCL6xPji-KxuaUyefq0mcd7eXoLuKQEX7krIhouU-3Be3Azn_71NEAvVE-EW-63lxcQjgiu8nJ5vVoYoNNR56w9yl9QJV56KajRXXXAE05PQqK6-lbhy2B_7WDthBxzSxAPstZjnQCCQwsgDexh6ZHTLSCZ3-H3s7wY9FAyPJ9BuaMjDTpMVSF-0-hzPvtVuYdK93zbedKD8Gk5XKHC3Jb8qcWC76AAxVcngcOmYDKEqWSirWBtao0_IQkdqnVPrjk_EvWWBmjZ9rv8ebrQtbtjPy6eXKN6n07QYy9UrxEGq3EA9feppHRFjTjz5aZT0Xpbj8gJ4wCXTDJYfmJHMRnYs5DDCewsJMW4LkepWfREjmH0nfb1GXgfTKtRF-W0jYEj6L1qoCzIFc_rPU1k_Hpg7s1CnDgYRfTHWnaeEOFHmlyh95QEIoMLHCNGtcKZ-3zlHvVb2_VUJQW4iHUJjxh3buPAi0Ky4EXF-X6fmU5j334AcAUkXEBQ9SUL20h9nduNTcLAVCKscnCneHSLdgOdt3EO-J89NlAwDJ7COuuTpA2hJVsRRfndLkmNli6G29Q8q4I1bBINJrWnesBchWxhhJ0GHa"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09c8b3c145e80ea6006ac911c09d9487d2be72aeb09abb2bbf",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09c8b3c145e80ea6006ac911c09d9487d2be72aeb09abb2bbf",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09c8b3c145e80ea6006ac911c09d9487d2be72aeb09abb2bbf",
+   "delta": "Its currency is **unverified**. The entry is imported and unreviewed, has no last-checked date, and has no supporting evidence recorded. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09c8b3c145e80ea6006ac911c09d9487d2be72aeb09abb2bbf",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09c8b3c145e80ea6006ac911c09d9487d2be72aeb09abb2bbf",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5950,
+     "noCache": 3,
+     "cacheRead": 5624,
+     "cacheWrite": 323
+    },
+    "outputTokens": {
+     "total": 110,
+     "text": 63,
+     "reasoning": 47
+    },
+    "raw": {
+     "input_tokens": 5950,
+     "input_tokens_details": {
+      "cache_write_tokens": 323,
+      "cached_tokens": 5624
+     },
+     "output_tokens": 110,
+     "output_tokens_details": {
+      "reasoning_tokens": 47
+     },
+     "total_tokens": 6060
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09c8b3c145e80ea6006ac911bf663c87d285b6c42ab914c6d7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

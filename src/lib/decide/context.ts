@@ -11,6 +11,9 @@ import {
 } from "@/lib/domain/schema";
 import * as E from "@/lib/domain/enums";
 import { recordEvent } from "@/lib/domain/events";
+import { label } from "@/lib/rfp/labels";
+import { rfpIs } from "@/lib/rfp/state-words";
+import { stageLabel, stageOfState } from "@/lib/rfp/stages";
 
 /**
  * Shared plumbing for the decide module: read the RFP, guard its state, move it,
@@ -31,11 +34,18 @@ export function loadRfp(db: Db, rfp_id: string): RfpRow {
   return rfp;
 }
 
+/** A step within a stage, as its label reads mid-sentence ("decision pending"). */
+const step = (state: string) => label(state).toLowerCase();
+
 /** Reads the state machine out loud when it refuses. The message reaches the UI. */
 export function requireState(rfp: RfpRow, allowed: readonly E.RfpLifecycleState[], what: string): void {
   if (allowed.includes(rfp.lifecycle_state)) return;
-  const reads = allowed.map((s) => s.replace(/_/g, " ")).join(" or ");
-  throw new Error(`${what} runs from ${reads}. This RFP is ${rfp.lifecycle_state.replace(/_/g, " ")}.`);
+  // Design fixes B2: the stage bar's words, never the lifecycle value ("runs from Plan & assign. This RFP is closed (lost).").
+  // Within the stage it runs in, the stage can't tell the steps apart, so the steps are named by their labels.
+  const stages = [...new Set(allowed.map((s) => stageLabel(stageOfState(s))))];
+  const within = stages.length === 1 && rfpIs(rfp.lifecycle_state) === `in ${stages[0]}`;
+  const reads = within ? allowed.map(step).join(" or ") : stages.join(" or ");
+  throw new Error(`${what} runs from ${reads}. This RFP is ${within ? step(rfp.lifecycle_state) : rfpIs(rfp.lifecycle_state)}.`);
 }
 
 export interface EmitInput {
@@ -94,8 +104,9 @@ export function transition(db: Db, input: TransitionInput): void {
     .where(and(eq(rfp_opportunities.rfp_id, input.rfp_id), eq(rfp_opportunities.lifecycle_state, input.from)))
     .run();
   if (changes === 0) {
-    const now = loadRfp(db, input.rfp_id).lifecycle_state.replace(/_/g, " ");
-    throw new Error(`This RFP is ${now} now, not ${input.from.replace(/_/g, " ")}. Someone else moved it. Reload the page and check before trying again.`);
+    const now = loadRfp(db, input.rfp_id).lifecycle_state;
+    const [is, was] = rfpIs(now) === rfpIs(input.from) ? [step(now), step(input.from)] : [rfpIs(now), rfpIs(input.from)];
+    throw new Error(`This RFP is ${is} now, not ${was}. Someone else moved it. Reload the page and check before trying again.`);
   }
   emit(db, {
     rfp_id: input.rfp_id,

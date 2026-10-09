@@ -3,7 +3,8 @@ import { and, desc, eq, isNull } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { Tx } from "@/lib/domain/tx";
 import { AGENT_LANE } from "@/lib/domain/enums";
-import { accounts, agent_keys, agent_requests, workflow_events } from "@/lib/domain/schema";
+import { accounts, agent_keys, agent_requests, people, workflow_events } from "@/lib/domain/schema";
+import { actorName } from "@/lib/shell/people";
 import { MAX_KEY_CAP_USD, MAX_KEY_DAYS } from "./key-limits";
 import type { AgentIdentity, OpKind } from "./ops";
 import { recordEvent } from "@/lib/domain/events";
@@ -215,6 +216,47 @@ export function updateAgentKey(db: Db, input: KeyChangeInput, now = new Date()):
   }
   event(db, updated, "agent_key.changed", input.actor_id, { name: updated.name, changes });
   return { ok: true, row: updated, changes };
+}
+
+/**
+ * #395 L2, L3. What a super admin should know about a live key that its row doesn't say:
+ * - `granted_by`: lanes above read that its person couldn't grant today (they aren't a super admin
+ *   now). A key keeps the lanes it was given, so the row names who gave them: whoever last changed
+ *   its lanes, else whoever made it.
+ * - `no_account`: its person has no sign-in account. Account changes revoke a person's keys, so
+ *   this one stands until it expires or someone revokes it (keys made before sign-in).
+ */
+export function keyNotes(db: Db, keys: readonly AgentKeyRow[], now = new Date()): Map<string, { granted_by?: string; no_account?: true }> {
+  const out = new Map<string, { granted_by?: string; no_account?: true }>();
+  const live = keys.filter((k) => keyState(k, now) === "active");
+  if (!live.length) return out;
+  const holders = new Map(
+    db
+      .select({ actor_id: accounts.actor_id, role: accounts.role, name: people.name })
+      .from(accounts)
+      .innerJoin(people, eq(people.person_id, accounts.person_id))
+      .all()
+      .map((a) => [a.actor_id, a] as const),
+  );
+  const nameOf = (actor_id: string) => holders.get(actor_id)?.name ?? actorName(actor_id);
+  // Who last changed each key's lanes, oldest first so the latest wins.
+  const lanesBy = new Map<string, string>();
+  for (const e of db
+    .select({ id: workflow_events.related_object_id, actor_id: workflow_events.actor_id, metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(eq(workflow_events.event_type, "agent_key.changed"))
+    .orderBy(workflow_events.sequence)
+    .all()) {
+    if (e.id && (e.metadata as { changes?: { lanes?: unknown } } | null)?.changes?.lanes) lanesBy.set(e.id, e.actor_id);
+  }
+  for (const k of live) {
+    const holder = holders.get(k.on_behalf_of);
+    const note: { granted_by?: string; no_account?: true } = {};
+    if (!holder) note.no_account = true;
+    else if (holder.role !== "super_admin" && k.lanes.some((l) => l !== "read")) note.granted_by = nameOf(lanesBy.get(k.key_id) ?? k.created_by);
+    if (note.granted_by || note.no_account) out.set(k.key_id, note);
+  }
+  return out;
 }
 
 export function listAgentKeys(db: Db): AgentKeyRow[] {

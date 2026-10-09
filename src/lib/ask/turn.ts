@@ -2,7 +2,8 @@ import { eq } from "drizzle-orm";
 import { APICallError, InvalidToolInputError, NoSuchToolError, RetryError, ToolLoopAgent, convertToModelMessages, createUIMessageStream, hasToolCall, stepCountIs, type LanguageModel, type StepResult, type StopCondition, type ToolSet, type UIMessage, type UIMessageChunk } from "ai";
 import type { Principal } from "@/lib/actions/principal";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
-import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
+import type { ActionRefusal } from "@/lib/actions/refusal";
+import { note, refusal } from "@/lib/actions/refusals";
 import { checkedModel } from "@/lib/ai-gateway/checked-model";
 import { SpendCeilingError } from "@/lib/ai-gateway/contracts";
 import { cachedCall } from "@/lib/ai-gateway/gateway";
@@ -149,19 +150,20 @@ export function stepParts(step: Pick<StepResult<ToolSet>, "content">, read: Set<
  * note is shown in the panel and on the super admin's trace.
  */
 export function plain(error: unknown): string {
-  if (error instanceof SpendCeilingError) return error.message;
+  // Its own message names the provider and the dollars (oversight on B3): the person reads the allowance by name.
+  if (error instanceof SpendCeilingError) return note(error.scope === "people" ? "spend_people" : "spend_pool");
   // The evals' replay, never reached in the app: its message names the step to store.
   if (error instanceof Error && error.name === "NotStoredError") return error.message;
   if (RetryError.isInstance(error)) return plain(error.lastError);
   if (APICallError.isInstance(error)) {
     const status = error.statusCode ?? 0;
-    if (status === 401 || status === 403) return "The AI provider turned the request away. A super admin can check its key on Settings › System.";
-    if (status === 429) return "The AI provider is busy. Try again in a minute.";
-    if (status >= 500 || status === 0) return "The AI provider didn't answer. Try again in a minute.";
-    return "The AI provider refused this request.";
+    if (status === 401 || status === 403) return note("provider_key");
+    if (status === 429) return note("provider_busy");
+    if (status >= 500 || status === 0) return note("provider_down");
+    return note("provider_refused");
   }
-  if (NoSuchToolError.isInstance(error) || InvalidToolInputError.isInstance(error)) return "Ask called a tool the wrong way.";
-  return "Something went wrong on our side. Try again, and tell a super admin if it keeps happening.";
+  if (NoSuchToolError.isInstance(error) || InvalidToolInputError.isInstance(error)) return note("tool_misused");
+  return note("app_error");
 }
 
 const costOf = (step: Pick<StepResult<ToolSet>, "usage">, price: PriceEntry | null) =>
@@ -183,8 +185,8 @@ const meterAt =
 export async function startAskTurn(db: Db, who: Principal, req: TurnRequest, opts: TurnOptions = {}): Promise<Started | ActionRefusal | Busy> {
   const person: Principal = { ...who, via: "ask" };
   const message = req.message.trim();
-  if (!message) return refuse("invalid_input", "Type a question first.");
-  if (!req.context.path.startsWith("/")) return refuse("invalid_input", "A turn says which page the person is on.");
+  if (!message) return refusal("message_empty");
+  if (!req.context.path.startsWith("/")) return refusal("turn_needs_path");
 
   const now = opts.now ?? (() => new Date());
   const tier = req.tier ?? "reasoning";
@@ -214,7 +216,7 @@ export async function resumeAskTurn(db: Db, who: Principal, turn_id: string, opt
   const person: Principal = { ...who, via: "ask" };
   const now = opts.now ?? (() => new Date());
   const row = db.select({ tier: ask_turns.tier }).from(ask_turns).where(eq(ask_turns.turn_id, turn_id)).get();
-  if (!row) return refuse("not_allowed", "That turn can't be found.");
+  if (!row) return refusal("turn_missing");
   const { provider, model_id } = (await getTiers(db))[row.tier];
   const price = priceFor(await getPrices(db), model_id);
 
@@ -364,12 +366,12 @@ async function runTurn(
 /** How a turn ended, from what its last step did. */
 function ending(t: { failure: unknown; aborted: boolean; last: StepResult<ToolSet> | null; spent: number; pause: number }): { status: Ended; note: string | null } {
   if (t.failure) {
-    if (t.failure instanceof SpendCeilingError && t.failure.scope === "person") return { status: "over_allowance", note: "You've reached this week's AI allowance." };
+    if (t.failure instanceof SpendCeilingError && t.failure.scope === "person") return { status: "over_allowance", note: note("over_allowance") };
     return { status: "failed", note: plain(t.failure) };
   }
   if (t.aborted) return { status: "stopped", note: null };
   const last = t.last as StepResult<ToolSet> | null;
-  if (!last) return { status: "failed", note: "Ask didn't answer." };
+  if (!last) return { status: "failed", note: note("no_answer") };
   if (last.toolCalls.some((c) => c.toolName === CLARIFY)) return { status: "done", note: null };
   if (last.finishReason === "tool-calls") {
     if (t.spent >= t.pause) return { status: "paused", note: `Paused at $${t.pause.toFixed(2)}. Continue?` };

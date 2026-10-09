@@ -52,7 +52,9 @@
     "send",
     "outside_link",
     "memory_offer",
-    "act_choice"
+    "act_choice",
+    "first_person_refusal",
+    "restated_refusal"
   ],
   "note": "The model's connection drops right after the step that reads the RFP file, so the file was read but that step was never saved, and the turn fails. Retry resumes the same turn: it reads the file again, adds the task once, and the task's event says the conversation read text from outside TSI."
 }

@@ -173,7 +173,7 @@ export const PLAN_ACTIONS = {
     class: "do",
     who: "writer",
     undo: "reversed",
-    input: z.object({ rfp_id, task_id, owner_id: z.string().nullable().describe("The person's id, from Plan & assign's people, or null to give the task back to its role.") }),
+    input: z.object({ rfp_id, task_id, owner_id: z.string().nullable().describe("The person's id, from who.team on Plan & assign, or null to give the task back to its role.") }),
     preview: (i, { db, principal }) => P.assignPreview(db, i, principal),
     rfp: onRfp,
     run: (i, { db, principal }): Said => {

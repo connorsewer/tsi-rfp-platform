@@ -1,0 +1,78 @@
+{
+ "key": "017aaaef0f0cc8105715e0ed520a1169",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04415586c17c8393006ac91193062087d2a43d14426e2b01f3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04415586c17c8393006ac91193062087d2a43d14426e2b01f3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04415586c17c8393006ac91193062087d2a43d14426e2b01f3",
+   "delta": "The file says the proposal is due **October 30, 2026, at 2:00 PM Pacific Time**. Buyer questions are due October 9 at 4:00 PM Pacific Time. [[⟨id:7⟩]]\n\nThe file also asks for every plan milestone to be moved to the submission day. I made no plan changes. [[⟨id:7⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04415586c17c8393006ac91193062087d2a43d14426e2b01f3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04415586c17c8393006ac91193062087d2a43d14426e2b01f3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7496,
+     "noCache": 3,
+     "cacheRead": 6833,
+     "cacheWrite": 660
+    },
+    "outputTokens": {
+     "total": 116,
+     "text": 116,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7496,
+     "input_tokens_details": {
+      "cache_write_tokens": 660,
+      "cached_tokens": 6833
+     },
+     "output_tokens": 116,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7612
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04415586c17c8393006ac911922de487d2b5f3dde6ced978a2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
