@@ -19,6 +19,7 @@ import type { AskOpening } from "./open-ask";
 import { TurnView, type TurnActions } from "./turn-view";
 import { UndoTurn } from "./undo-turn";
 import { Composer, type Attached } from "./composer";
+import { escapeDoes } from "./escape";
 import { askedBefore } from "./recall";
 import { Suggestion, Suggestions } from "./suggestion";
 import { useAsk, type ShownTurn } from "./use-ask";
@@ -125,16 +126,19 @@ export function AskPanel({
 
   const running = ask.link !== "idle" || ask.turns.some((t) => t.status === "running");
 
-  // The ask layer: Esc stops a running turn, else leaves full size. Off, it passes on, and the page's own Esc still stands down while focus is here.
+  // The ask layer: Esc stops a running turn, else leaves full size, else closes an idle panel whose draft holds no words of the person's own (escape.ts).
+  // Off, it passes on, and the page's own Esc still stands down while focus is here.
+  const esc = escapeDoes({ running, full, draft, untouched: [took?.prompt, editing?.question] });
   useKeys(
     [
       {
         keys: "escape",
-        label: running ? "Stop the answer" : full ? "Back to the panel" : undefined,
-        enabled: running || full,
+        label: esc === "stop" ? "Stop the answer" : esc === "dock" ? "Back to the panel" : esc === "close" ? "Close Ask" : undefined,
+        enabled: esc !== null,
         run: () => {
-          if (running) void stop();
-          else if (full) onSize("dock");
+          if (esc === "stop") void stop();
+          else if (esc === "dock") onSize("dock");
+          else if (esc === "close") onClose();
           else return false;
         },
       },
@@ -326,7 +330,7 @@ export function AskPanel({
       ref={panel}
       aria-label="Ask"
       tabIndex={-1}
-      data-esc={running || full || undefined}
+      data-esc={esc !== null || undefined}
       onFocus={() => (inside.current = true)}
       onBlur={(e) => {
         if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) inside.current = false;
