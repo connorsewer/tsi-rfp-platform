@@ -198,7 +198,7 @@ describe("password accounts (G-07a)", () => {
     expect(passwordProblem(PASSWORD)).toBeNull();
   });
 
-  it("locks an account after ten wrong passwords in 15 minutes, the right one included, until the window ends", () => {
+  it("locks an account for 15 minutes after ten wrong passwords in 15 minutes, the right one included", () => {
     const { db, nikki } = seed();
     for (let i = 0; i < ACCOUNT_LOCK.tries; i++) expect(signIn(db, { email: "nikki.parker@tsico.com", password: "wrong wrong wrong" }, at(i * 1000)).message).toBe("That email and password don't match.");
     const locked = signIn(db, { email: "nikki.parker@tsico.com", password: PASSWORD }, at(60_000));
@@ -211,10 +211,43 @@ describe("password accounts (G-07a)", () => {
     expect(lockedAccounts(db, at(60_000)).map((l) => l.name)).toEqual(["Nikki Parker"]);
     expect(openActs(db, { ids: [nikki.person_id], keeper: true }, at(60_000)).some((a) => a.id === `sign_in_locked:${nikki.person_id}`)).toBe(true);
     expect(openActs(db, { ids: [nikki.person_id], keeper: false }, at(60_000)).some((a) => a.kind === "sign_in_locked")).toBe(false);
-    // The window ends: the right password works and clears the count.
-    expect(signIn(db, { email: "nikki.parker@tsico.com", password: PASSWORD }, at(ACCOUNT_LOCK.window_ms)).ok).toBe(true);
+    // The lock runs 15 minutes from the tenth try, then the right password works and clears the count.
+    const tenth = (ACCOUNT_LOCK.tries - 1) * 1000;
+    expect(signIn(db, { email: "nikki.parker@tsico.com", password: PASSWORD }, at(tenth + ACCOUNT_LOCK.lock_ms - 1)).message).toBe(LOCKED);
+    expect(signIn(db, { email: "nikki.parker@tsico.com", password: PASSWORD }, at(tenth + ACCOUNT_LOCK.lock_ms)).ok).toBe(true);
     expect(db.select().from(S.accounts).where(eq(S.accounts.person_id, nikki.person_id)).get()).toMatchObject({ failed_count: 0, locked_until: null });
-    expect(lockedAccounts(db, at(ACCOUNT_LOCK.window_ms))).toEqual([]);
+    expect(lockedAccounts(db, at(tenth + ACCOUNT_LOCK.lock_ms))).toEqual([]);
+  });
+
+  it("still lets the person in from an address they signed in from lately, so guesses from elsewhere can't keep them out", () => {
+    const { db, nikki } = seed();
+    const A = "203.0.113.7";
+    const B = "198.51.100.9";
+    expect(signIn(db, { email: "nikki.parker@tsico.com", password: PASSWORD, address: A }, at(-86_400_000)).ok).toBe(true);
+    for (let i = 0; i < ACCOUNT_LOCK.tries; i++) signIn(db, { email: "nikki.parker@tsico.com", password: "wrong wrong wrong", address: B }, at(i * 1000));
+    // From the guessing address, and with no address at all, the right password is still locked out.
+    expect(signIn(db, { email: "nikki.parker@tsico.com", password: PASSWORD, address: B }, at(60_000)).message).toBe(LOCKED);
+    expect(signIn(db, { email: "nikki.parker@tsico.com", password: PASSWORD }, at(60_000)).message).toBe(LOCKED);
+    // From her own address, a wrong password is still refused as locked, and the right one signs her in and lifts the lock.
+    expect(signIn(db, { email: "nikki.parker@tsico.com", password: "wrong wrong wrong", address: A }, at(61_000)).message).toBe(LOCKED);
+    expect(signIn(db, { email: "nikki.parker@tsico.com", password: PASSWORD, address: A }, at(62_000)).ok).toBe(true);
+    expect(lockedAccounts(db, at(62_000))).toEqual([]);
+    expect(nikki).toBeTruthy();
+  });
+
+  it("never trusts an address the proxy didn't name", () => {
+    const { db } = seed();
+    expect(signIn(db, { email: "nikki.parker@tsico.com", password: PASSWORD, address: "local" }, at(-1000)).ok).toBe(true);
+    for (let i = 0; i < ACCOUNT_LOCK.tries; i++) signIn(db, { email: "nikki.parker@tsico.com", password: "wrong wrong wrong", address: "local" }, at(i * 1000));
+    expect(signIn(db, { email: "nikki.parker@tsico.com", password: PASSWORD, address: "local" }, at(60_000)).message).toBe(LOCKED);
+  });
+
+  it("forgets an address after 30 days", () => {
+    const { db } = seed();
+    const A = "203.0.113.7";
+    expect(signIn(db, { email: "nikki.parker@tsico.com", password: PASSWORD, address: A }, at(-31 * 86_400_000)).ok).toBe(true);
+    for (let i = 0; i < ACCOUNT_LOCK.tries; i++) signIn(db, { email: "nikki.parker@tsico.com", password: "wrong wrong wrong", address: "198.51.100.9" }, at(i * 1000));
+    expect(signIn(db, { email: "nikki.parker@tsico.com", password: PASSWORD, address: A }, at(60_000)).message).toBe(LOCKED);
   });
 
   it("locks an email nobody owns the same way, so the lock says nothing about who has an account", () => {

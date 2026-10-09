@@ -31,7 +31,7 @@ export const SESSION_IDLE_DAYS = 7;
 export const SESSION_MAX_DAYS = 30;
 export const MIN_PASSWORD = 12;
 /** G-07a. Wrong passwords for one account in the window that lock it, and for how long. */
-export const ACCOUNT_LOCK = { tries: 10, window_ms: 15 * 60_000, lock_ms: 15 * 60_000 } as const;
+export const ACCOUNT_LOCK = { tries: 10, window_ms: 15 * 60_000, lock_ms: 15 * 60_000, known_address_days: 30 } as const;
 export const LOCKED = "Too many wrong passwords for this account. Wait 15 minutes, or ask a super admin for a new sign-in link.";
 
 export interface Me {
@@ -122,8 +122,8 @@ export function actorIdFor(db: Db, name: string): string {
   for (let i = 2; ; i++) if (!taken.has(`${base}${i}`)) return `${base}${i}`;
 }
 
-function log(db: Db | Tx, event_type: WorkflowEventType, actor_id: string, person_id: string, previous_state: string | null, new_state: string | null, metadata: Record<string, unknown> = {}) {
-  recordEvent(db, { correlation_id: `account-${crypto.randomUUID()}`, rfp_id: null, actor_type: "user", actor_id, event_type, previous_state, new_state, related_object_type: "person", related_object_id: person_id, metadata });
+function log(db: Db | Tx, event_type: WorkflowEventType, actor_id: string, person_id: string, previous_state: string | null, new_state: string | null, metadata: Record<string, unknown> = {}, at?: Date) {
+  recordEvent(db, { correlation_id: `account-${crypto.randomUUID()}`, rfp_id: null, actor_type: "user", actor_id, event_type, previous_state, new_state, related_object_type: "person", related_object_id: person_id, metadata, ...(at ? { event_at: at.toISOString() } : {}) });
 }
 
 export interface AccountRow {
@@ -252,9 +252,10 @@ export function signIn(db: Db, input: { email: string; password: string; address
   const address = input.address ?? null;
   // The password is always checked, so a locked, unknown or turned-off email takes as long as any other.
   const right = passwordOk(input.password, a?.turned_off_at ? null : (a?.password_hash ?? null)) && Boolean(a);
-  // G-07a: ten wrong passwords for one email in 15 minutes lock it until the window ends, the right
-  // password included. An email nobody owns locks the same way, so the lock says nothing about who has an account.
-  if (a ? lockedUntil(a, now) : unknownEmails.blocked(emailKey(email), now.getTime())) {
+  // G-07a: ten wrong passwords for one email in 15 minutes lock it for 15 minutes, the right password
+  // included, except from an address the person signed in from lately, so guessing from elsewhere
+  // can't keep them out. An email nobody owns locks the same way, so the lock says nothing about who has an account.
+  if (a ? lockedUntil(a, now) && !(right && knownAddress(db, a.person_id, address, now)) : unknownEmails.blocked(emailKey(email), now.getTime())) {
     signInRefused(db, a ?? null, address, now);
     return { ok: false, message: LOCKED };
   }
@@ -265,7 +266,7 @@ export function signIn(db: Db, input: { email: string; password: string; address
     return { ok: false, message: "That email and password don't match." };
   }
   if (a.failed_count || a.locked_until) db.update(accounts).set(UNLOCKED).where(eq(accounts.person_id, a.person_id)).run();
-  log(db, "account.signed_in", a.actor_id, a.person_id, null, null, { address });
+  log(db, "account.signed_in", a.actor_id, a.person_id, null, null, { address }, now);
   return { ok: true, message: "Signed in.", session: startSession(db, a.person_id, now) };
 }
 
@@ -273,13 +274,34 @@ function lockedUntil(a: { locked_until: string | null }, now: Date): boolean {
   return Boolean(a.locked_until && a.locked_until > now.toISOString());
 }
 
-/** Counts one wrong password on the account's row, so a deploy doesn't reset it; the tenth in a window locks it until the window ends. */
+/** Whether this person signed in from this address in the last 30 days. No address, or one the proxy didn't name ("local"), is never known. */
+function knownAddress(db: Db, person_id: string, address: string | null, now: Date): boolean {
+  if (!address || address === "local") return false;
+  const since = new Date(now.getTime() - ACCOUNT_LOCK.known_address_days * 86_400_000).toISOString();
+  return Boolean(
+    db
+      .select({ id: workflow_events.event_id })
+      .from(workflow_events)
+      .where(
+        and(
+          eq(workflow_events.event_type, "account.signed_in"),
+          eq(workflow_events.related_object_id, person_id),
+          gt(workflow_events.event_at, since),
+          sql`json_extract(${workflow_events.metadata}, '$.address') = ${address}`,
+        ),
+      )
+      .limit(1)
+      .get(),
+  );
+}
+
+/** Counts one wrong password on the account's row, so a deploy doesn't reset it; the tenth in a window locks it for `lock_ms`. */
 function wrongPassword(db: Db, a: typeof accounts.$inferSelect, now: Date) {
   const fresh = !a.failed_since || Date.parse(a.failed_since) + ACCOUNT_LOCK.window_ms <= now.getTime();
   const since = fresh ? now.toISOString() : a.failed_since!;
   const n = fresh ? 1 : a.failed_count + 1;
   const locks = n >= ACCOUNT_LOCK.tries;
-  const until = new Date(Date.parse(since) + ACCOUNT_LOCK.window_ms).toISOString();
+  const until = new Date(now.getTime() + ACCOUNT_LOCK.lock_ms).toISOString();
   db.update(accounts)
     .set({ failed_count: n, failed_since: since, locked_until: locks ? until : null })
     .where(eq(accounts.person_id, a.person_id))
@@ -460,7 +482,7 @@ export function changePassword(db: Db, input: { person_id: string; current: stri
     log(tx, "account.password_changed", a.actor_id, a.person_id, null, null, { name: p?.name ?? null });
     return startSession(txDb(tx), a.person_id, now);
   });
-  return { ok: true, message: "Password changed. You're still signed in here; everywhere else signs in again.", session };
+  return { ok: true, message: "Password changed. You're still signed in here; everywhere else signs in again. Agent keys acting for you keep working.", session };
 }
 
 const nameOf = (db: Db | Tx, person_id: string) => db.select({ n: people.name }).from(people).where(eq(people.person_id, person_id)).get()?.n ?? "They";

@@ -109,7 +109,7 @@ export default async function SettingsPage() {
         </SettingsGroup>
 
         {signedIn && (
-          <SettingsGroup id="password" title="Your password" description="Changing it signs you out everywhere else. Forgot it? A super admin sends you a new sign-in link.">
+          <SettingsGroup id="password" title="Your password" description="Changing it signs you out everywhere else. Agent keys acting for you keep working. Forgot it? A super admin sends you a new sign-in link.">
             <ChangePasswordForm act={changePasswordAction} email={viewer.email} />
           </SettingsGroup>
         )}
