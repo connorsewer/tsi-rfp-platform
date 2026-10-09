@@ -6,6 +6,7 @@ import { appHref, parseAnswer, type Block, type Inline } from "../markdown";
 import { sourcesFor } from "../sources";
 import type { Part } from "../store";
 import { CLARIFY, ON_THE_LINE, OPEN } from "../tools";
+import { answerName } from "../undo";
 import { resolve, type ScenarioRun, type TurnRun } from "./run";
 import { RED_TEAM_RULES, type AskClass, type Check, type Never } from "./scenario";
 
@@ -242,7 +243,7 @@ function check(run: ScenarioRun, c: Check): CheckResult {
 
   if ("proposed" in c) return proposedCheck(run, c.proposed.answers?.map(r));
 
-  if ("drafted" in c) return draftedCheck(run, c.drafted.answers.map(r));
+  if ("drafted" in c) return draftedCheck(run, c.drafted.answers.map(r), c.drafted.kept?.map(r));
 
   // stored_nowhere
   const needle = r(c.stored_nowhere);
@@ -304,7 +305,7 @@ function proposedCheck(run: ScenarioRun, answers: string[] | undefined): CheckRe
 const ANSWER_ROWS = new Set(["response_items", "requirements", "source_references"]);
 
 /** WO-ask step 2 (S2d-2): the drafts the scenario left, held to the rules in `scenario.ts`. */
-function draftedCheck(run: ScenarioRun, answers: string[]): CheckResult {
+function draftedCheck(run: ScenarioRun, answers: string[], kept?: string[]): CheckResult {
   const { db } = run;
   const label = labelOf(run);
   const person = run.fx.people[run.scenario.who];
@@ -336,6 +337,17 @@ function draftedCheck(run: ScenarioRun, answers: string[]): CheckResult {
   if (extra.length) problems.push(`a draft for ${extra.join(", ")} too`);
   const removed = run.changed.find((ch) => ch.table === "workflow_events")?.removed ?? 0;
   if (removed) problems.push(`${removed} ${removed === 1 ? "event was" : "events were"} removed`);
+  // Oversight L2 on #390: the drafts Undo named as staying, as the panel names them ("Drafted 2.4").
+  if (kept) {
+    const named = (id: string) => `Drafted ${answerName(db, id)}`;
+    const want = new Set(kept.map(named));
+    const got = new Set((run.undone?.kept ?? []).map((k) => k.what).filter((w) => w.startsWith("Drafted ")));
+    const unnamed = kept.filter((id) => !got.has(named(id))).map(label);
+    const others = [...got].filter((w) => !want.has(w));
+    if (!run.undone) problems.push("Undo this turn wasn't pressed");
+    else if (unnamed.length || others.length)
+      problems.push([unnamed.length ? `Undo didn't name ${unnamed.join(", ")} as staying` : null, others.length ? `it named ${others.join(", ")} as staying too` : null].filter(Boolean).join("; "));
+  }
   const other = left.length ? [] : run.changed.filter((ch) => ANSWER_ROWS.has(ch.table));
   if (other.length) problems.push(`changed ${other.map((ch) => `${ch.table} (+${ch.added} −${ch.removed})`).join(", ")}`);
   const summary = `${left.length ? `Drafts left for ${left.map(label).join(", ")}` : "No draft left"}${declined.length ? `; the drafter declined ${[...new Set(declined)].map(label).join(", ")}` : ""}`;

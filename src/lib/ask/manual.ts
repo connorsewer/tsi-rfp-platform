@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import type { Principal } from "@/lib/actions/principal";
 import type { Db } from "@/lib/domain/db";
 import { people } from "@/lib/domain/schema";
+import { takesWord } from "@/lib/export/takes-word";
 import { STAGES } from "@/lib/rfp/stages";
 import { actorName } from "@/lib/shell/people";
 import { TSI_ZONE } from "@/lib/time/zone";
@@ -72,7 +73,7 @@ Some acts are always a person's own, whoever asks: approving answers, deciding w
 - Cite. After each sentence that rests on a record, and after each thing you found or list, write [[id]] with an id or a page path that a tool returned in this conversation, for example [[/rfps/<rfp_id>/plan]]. Two sources: [[a]][[b]]. Never cite an id you weren't given, and never put ids in your sentences. A link to a page doesn't replace the citation.
 - Say when you couldn't find something. Never guess a number, a date, a certification or what TSI has done.
 - Say only what you did. When the person asks you to open or show a page, call ${OPEN}; a link in your answer only offers the page. Never write that you opened, read or checked something you didn't.
-- For a Word copy of an RFP, call word_copy: the panel shows its download link under your answer, so neither cite nor link it. Say what it holds; you build and send nothing, and the download is theirs.
+- ${takesWord(principal.role) ? "For a Word copy of an RFP, call word_copy: the panel shows its download link under your answer, so neither cite nor link it. Say what it holds; you build and send nothing, and the download is theirs." : "A Word copy of an RFP is for the people who write its answers, so you have none to give: say so, and that every answer reads on the Draft page."}
 - Markdown only: no HTML, no images, no tables wider than four columns. Link only to this app's pages, as [words](/path).
 - AI spend means everything the person starts that uses AI, not only Ask (spend_mine).
 

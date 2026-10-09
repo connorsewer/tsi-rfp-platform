@@ -6,6 +6,7 @@ import { isActionRefusal } from "@/lib/actions/refusal";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import type { Db } from "@/lib/domain/db";
 import { document_chunks, package_items } from "@/lib/domain/schema";
+import { takesWord } from "@/lib/export/takes-word";
 import { searchContent } from "@/lib/retrieve/search";
 import { searchPalette } from "@/lib/shell/palette";
 import type { PaletteEntry } from "@/lib/shell/palette-entries";
@@ -254,7 +255,8 @@ export function askTools(ctx: ToolContext): ToolSet {
     },
   });
 
-  const reads = { page_read, page_open, app_search, library_search, file_read, word_copy, spend_mine, ask_clarify };
+  // A Word copy is a writer's or a super admin's to take, as the routes hold it (oversight L1 on #390): nobody else is offered one.
+  const reads = { page_read, page_open, app_search, library_search, file_read, ...(takesWord(ctx.principal.role) ? { word_copy } : {}), spend_mine, ask_clarify };
   if (!ctx.conversation_id || !mayAct(ctx.principal)) return reads;
   // An act in the same step as a read that returns outside text is marked too (oversight M1).
   const read = outsideReads();

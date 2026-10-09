@@ -2,13 +2,15 @@ import type { ToolSet } from "ai";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
+import { keptOutcome } from "@/lib/actions/calls";
 import { defineAction, type ActionDef } from "@/lib/actions/define";
 import { appendEvent } from "@/lib/actions/events";
 import type { Principal } from "@/lib/actions/principal";
 import { definitions } from "@/lib/actions/registry";
 import { openDb } from "@/lib/domain/db";
+import type { WorkflowEventRow } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
-import { actWay, toolsFor, type ActResult } from "./acts";
+import { actWay, lostOutcome, toolsFor, type ActResult } from "./acts";
 import { openConversation } from "./store";
 import { turnMemo } from "./view";
 
@@ -164,6 +166,15 @@ describe("an act Ask runs", () => {
     expect(events()).toHaveLength(1);
   });
 
+  it("keeps what it returned in the call's own row and names the call on every event it writes, for a Retry after the step is lost (S2d)", async () => {
+    const { call, events, db, rfp_id } = setup();
+    const said = await call("test_rename", { rfp_id, task_id: "t1", title: "Call SGI's buyer" }, "c4");
+    expect(events()[0].metadata.call).toEqual({ id: "turn-7:c4", act: "test_rename" });
+    const rows = db.select().from(S.action_calls).all();
+    expect(rows.map((r) => r.idempotency_key)).toEqual(["turn-7:c4"]);
+    expect(keptOutcome(rows[0].result)).toEqual({ input: { rfp_id, task_id: "t1", title: "Call SGI's buyer" }, output: said });
+  });
+
   it("clears the turn's memo before and after, so a page read next sees the change", async () => {
     const { tools, memo, rfp_id } = setup();
     memo("plan", () => "before");
@@ -197,6 +208,8 @@ describe("an act on a card", () => {
     expect(r).toMatchObject({ ok: true, card: { says: 'Rename "Call the buyer" to "Call SGI\'s buyer"', undo: "none" }, waits: "The person presses the card to run it. Say what it will do; don't say it is done." });
     expect(runs).toBe(0);
     expect(db.select().from(S.proposed_changes).all()).toMatchObject([{ action: "test_retitle", batch_id: "turn-7", created_by: "joanna.neal", decision: "pending" }]);
+    // The card the tool returned is kept with its call, for a Retry after the step is lost (S2d).
+    expect(keptOutcome(db.select().from(S.action_calls).get()!.result)).toEqual({ input: { rfp_id, task_id: "t1", title: "Call SGI's buyer" }, output: r });
   });
 });
 
@@ -267,5 +280,39 @@ describe("a marked conversation", () => {
     expect(task.title).toBe("First");
     expect(events()).toHaveLength(1);
     expect(db.select().from(S.proposed_changes).all()).toHaveLength(1);
+  });
+});
+
+describe("a call whose step and row were both lost (S2d)", () => {
+  const wrote = (metadata: Record<string, unknown>, more: Partial<WorkflowEventRow> = {}) => ({ event_type: "task.renamed", related_object_id: null, metadata, ...more }) as WorkflowEventRow;
+
+  it("is told from its events: the act ran, as the person, with the mark it ran under", () => {
+    const { db } = setup();
+    const lost = lostOutcome(db, "turn-7", DEFS);
+    expect(lost("test_rename", [wrote({ marked: true })])).toEqual({ ok: true, did: "Rename a task", said: null, undo: "reversed", opens: null, recorded: { turn_id: "turn-7", via: "ask", marked: true } });
+    expect(lost("test_rename", [wrote({})])).toMatchObject({ recorded: { turn_id: "turn-7", via: "ask" } });
+    expect(lost("test_rename", [wrote({})])).not.toHaveProperty("recorded.marked");
+  });
+
+  it("names a proposal from its own row, and says nothing for an act Ask doesn't run itself", () => {
+    const { db, rfp_id } = setup();
+    const lost = lostOutcome(db, "turn-7", DEFS);
+    const q = db.insert(S.requirements).values({ rfp_id, ordinal: 0, requirement_text: "Q", normalized_requirement: "q", category: "security", source_label: "3.3" }).returning().get();
+    const row = db
+      .insert(S.proposed_changes)
+      .values({ source: "chat", batch_id: "turn-7", target_type: "response_item", target_id: q.requirement_id, base_version: 1, base_text: "Old.", current_version: 1, proposed_text: "New.", decision: "pending", created_by: "joanna.neal" })
+      .returning()
+      .get();
+    const proposed = wrote({}, { event_type: "proposed_change.proposed", related_object_id: q.requirement_id });
+    expect(lost("test_revise", [proposed])).toEqual({
+      ok: true,
+      proposed: { change_id: row.proposed_change_id, label: "3.3" },
+      waits: "The person reads the proposed words in this conversation and accepts, edits or rejects them. Say what you proposed; don't say the answer changed.",
+      recorded: { turn_id: "turn-7", via: "ask" },
+    });
+    expect(lost("test_revise", [wrote({})])).toBeNull();
+    expect(lost("test_retitle", [wrote({})])).toBeNull();
+    expect(lost("test_confirm", [wrote({})])).toBeNull();
+    expect(lost("no_such_act", [wrote({})])).toBeNull();
   });
 });

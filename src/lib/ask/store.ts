@@ -2,10 +2,12 @@ import { randomUUID } from "node:crypto";
 import { and, asc, desc, eq, inArray, isNull, lt, max, notExists, sql } from "drizzle-orm";
 import type { UIMessage } from "ai";
 import type { Principal } from "@/lib/actions/principal";
+import { keptOutcome } from "@/lib/actions/calls";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import type { Db } from "@/lib/domain/db";
 import type { ASK_SCOPE, ASK_TURN_STATUS, ModelTier } from "@/lib/domain/enums";
-import { action_calls, ask_conversations, ask_parts, ask_turns, rfp_opportunities } from "@/lib/domain/schema";
+import type { WorkflowEventRow } from "@/lib/domain/events";
+import { action_calls, ask_conversations, ask_parts, ask_turns, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { sourcesIn, type UntrustedSource } from "./untrusted";
 import { MAX_RETRIES } from "./retry";
 
@@ -186,42 +188,42 @@ export function resumeTurn(db: Db, principal: Principal, turn_id: string, now: D
   return { ok: true, turn: claimed };
 }
 
-/**
- * What an Ask tool call that ran an act returned, kept beside the act's own call record so a
- * resumed turn can put it back in the turn's history (S2d): `<turn>:<call>` plus this.
- */
-export const OUTCOME = "#outcome";
-
-/**
- * Keeps what one act tool call returned to Ask, as the tool returned it, under the turn and call
- * that made it. A step that dies after its act ran but before the step is saved (a provider's
- * stream cut mid-step) leaves this, and `restoreLost` puts the call back in the turn's history on
- * Retry, so the act never runs a second time.
- */
-export function keepOutcome(db: Db, principal: Principal, call: { turn_id: string; toolCallId: string; tool: string; input: unknown; output: unknown }): void {
-  db.insert(action_calls)
-    .values({ idempotency_key: `${call.turn_id}:${call.toolCallId}${OUTCOME}`, action: call.tool, actor_id: principal.actor_id, correlation_id: call.turn_id, result: { input: call.input, output: call.output } })
-    .onConflictDoNothing()
-    .run();
-}
+/** What a call found only by its events did, as its tool would have said: the act and the events it wrote. Null when it can't say. */
+export type LostOutcome = (act: string, events: WorkflowEventRow[]) => unknown;
 
 /**
  * Before a resumed turn runs again, the act calls of its own that ran but never reached a saved
- * step are saved as the next step, each with the outcome the tool returned (`keepOutcome`), so the
- * model reads them as done and the panel shows them. Only this turn's calls, and only its
+ * step are saved as the next step, so the model reads them as done and the panel shows them, and
+ * no act runs a second time. Each comes back as its tool returned it, kept in the act's own call
+ * row (`once`'s `keep`, lib/actions/calls.ts). A call whose row never landed (the process died
+ * between the act's write and the row) is found by its events, which name the call (`call`,
+ * lib/domain/events.ts), and `lost` says what it did. Only this turn's calls, and only its
  * maker's. One that ran marked marks the conversation. Returns how many it put back.
  */
-export function restoreLost(db: Db, principal: Principal, turn_id: string, now: Date = new Date()): number {
+export function restoreLost(db: Db, principal: Principal, turn_id: string, opts: { lost?: LostOutcome; now?: Date } = {}): number {
+  const now = opts.now ?? new Date();
   const turn = db.select().from(ask_turns).where(eq(ask_turns.turn_id, turn_id)).get();
   if (!turn || turn.actor_id !== principal.actor_id || turn.status !== "running") return 0;
   const prefix = `${turn_id}:`;
-  const kept = db
+  const callOf = (key: string) => (key.startsWith(prefix) ? key.slice(prefix.length) : "");
+  const rows = db
     .select()
     .from(action_calls)
-    .where(and(eq(action_calls.actor_id, principal.actor_id), sql`substr(${action_calls.idempotency_key}, 1, ${prefix.length}) = ${prefix}`, sql`substr(${action_calls.idempotency_key}, -${OUTCOME.length}) = ${OUTCOME}`))
-    .orderBy(asc(action_calls.created_at))
+    .where(and(eq(action_calls.actor_id, principal.actor_id), sql`substr(${action_calls.idempotency_key}, 1, ${prefix.length}) = ${prefix}`))
     .all();
-  if (!kept.length) return 0;
+  // Every event an act wrote for a call of this turn, by call, in the order written.
+  const written = new Map<string, WorkflowEventRow[]>();
+  for (const e of db
+    .select()
+    .from(workflow_events)
+    .where(and(eq(workflow_events.actor_id, principal.actor_id), sql`json_extract(${workflow_events.metadata}, '$.turn_id') = ${turn_id}`, sql`json_extract(${workflow_events.metadata}, '$.call.id') is not null`))
+    .orderBy(asc(workflow_events.sequence))
+    .all()) {
+    const call = e.metadata.call as { id?: unknown; act?: unknown };
+    if (typeof call.id !== "string" || typeof call.act !== "string" || !callOf(call.id)) continue;
+    written.set(call.id, [...(written.get(call.id) ?? []), e]);
+  }
+  if (!rows.length && !written.size) return 0;
   const saved = new Set(
     db
       .select({ part: ask_parts.part })
@@ -231,11 +233,24 @@ export function restoreLost(db: Db, principal: Principal, turn_id: string, now: 
       .map((p) => (p.part as { toolCallId?: unknown }).toolCallId)
       .filter((id): id is string => typeof id === "string"),
   );
-  const lost = kept
-    .map((k) => ({ toolCallId: k.idempotency_key.slice(prefix.length, -OUTCOME.length), tool: k.action, ...((k.result ?? {}) as { input?: unknown; output?: unknown }) }))
-    .filter((k) => k.toolCallId && !saved.has(k.toolCallId));
+  type Lost = { toolCallId: string; tool: string; at: string; input: unknown; output: unknown };
+  const lost: Lost[] = [];
+  for (const row of rows) {
+    const toolCallId = callOf(row.idempotency_key);
+    const kept = keptOutcome(row.result) as { input?: unknown; output?: unknown } | undefined;
+    if (toolCallId && kept && !saved.has(toolCallId)) lost.push({ toolCallId, tool: row.action, at: row.created_at, input: kept.input ?? {}, output: kept.output ?? null });
+  }
+  const rowed = new Set(rows.map((r) => r.idempotency_key));
+  for (const [id, events] of written) {
+    const toolCallId = callOf(id);
+    if (rowed.has(id) || saved.has(toolCallId)) continue;
+    const act = String((events[0].metadata.call as { act: string }).act);
+    const output = opts.lost?.(act, events);
+    if (output) lost.push({ toolCallId, tool: act, at: events[0].event_at, input: {}, output });
+  }
   if (!lost.length) return 0;
-  const parts = [{ type: "step-start" } as Part, ...lost.map((k) => ({ type: `tool-${k.tool}`, toolCallId: k.toolCallId, state: "output-available", input: k.input ?? {}, output: k.output ?? null }) as Part)];
+  lost.sort((a, b) => a.at.localeCompare(b.at));
+  const parts = [{ type: "step-start" } as Part, ...lost.map((k) => ({ type: `tool-${k.tool}`, toolCallId: k.toolCallId, state: "output-available", input: k.input, output: k.output }) as Part)];
   if (saveStep(db, turn_id, turn.steps + 1, parts, now) !== "saved") return 0;
   // An act that ran marked had read text from outside TSI in its lost step; the read itself was lost with it, so the mark is kept here.
   if (lost.some((k) => (k.output as { recorded?: { marked?: unknown } } | null)?.recorded?.marked === true))

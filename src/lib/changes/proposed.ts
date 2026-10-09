@@ -133,11 +133,14 @@ export function batchesFor(db: Db, rfp_id: string, source: ChangeSource) {
   return [...out.values()];
 }
 
+/** A decision that names a version of the answer or entry nobody saved: it can't have been read. */
+export const SEEN_UNKNOWN = (what: "answer" | "entry") => `That version of the ${what} was never saved, so it can't be the one you read. Open it again before accepting.`;
+
 /** A refusal inside the decide transaction: thrown so everything it wrote rolls back, then returned. */
 class Refusal extends Error {
   constructor(
     message: string,
-    readonly code?: "moved_on" | "stale_card",
+    readonly code?: "invalid_input" | "moved_on" | "stale_card",
   ) {
     super(message);
   }
@@ -204,7 +207,7 @@ export const blockedClaimMessage = (claims: readonly string[]) =>
 /** A refusal's `code` says why for a caller that reads it (Ask's press); the message says it for a person. */
 export type DecideResult =
   | { ok: true; message: string; version: number | null; target: Pick<TextChange, "target_type" | "target_id"> }
-  | { ok: false; message: string; code?: Extract<ActionRefusalCode, "blocked_claim" | "moved_on" | "not_allowed" | "rfp_closed" | "stale_card"> };
+  | { ok: false; message: string; code?: Extract<ActionRefusalCode, "blocked_claim" | "invalid_input" | "moved_on" | "not_allowed" | "rfp_closed" | "stale_card"> };
 
 /**
  * Accept or reject one change. `edited_text` is the person's own version of the proposal from
@@ -257,12 +260,16 @@ export function decideProposed(
       const t = txDb(tx);
       // `seen_version` is the version the person read the change against. Anything newer means
       // someone saved meanwhile: they read it again first (a moved-on card sends the newer one).
+      // A version past the latest was never read: nothing saved has it, so it vouches for nothing.
+      // An answer or entry that is gone is refused below, as it always was.
       if (input.decision === "accepted" && input.seen_version !== undefined) {
         const latest =
           change.target_type === "response_item"
-            ? (t.select({ v: response_items.version }).from(response_items).where(eq(response_items.requirement_id, change.target_id)).orderBy(desc(response_items.version)).get()?.v ?? 0)
-            : (t.select({ v: content_items.version }).from(content_items).where(eq(content_items.content_item_id, change.target_id)).get()?.v ?? 0);
-        if (latest > input.seen_version) throw new Refusal(`The ${change.target_type === "content_item" ? "entry" : "answer"} changed since you opened this. Read it again before accepting.`, "moved_on");
+            ? t.select({ v: response_items.version }).from(response_items).where(eq(response_items.requirement_id, change.target_id)).orderBy(desc(response_items.version)).get()?.v
+            : t.select({ v: content_items.version }).from(content_items).where(eq(content_items.content_item_id, change.target_id)).get()?.v;
+        const what = change.target_type === "content_item" ? "entry" : "answer";
+        if ((latest ?? 0) > input.seen_version) throw new Refusal(`The ${what} changed since you opened this. Read it again before accepting.`, "moved_on");
+        if (latest !== undefined && latest < input.seen_version) throw new Refusal(SEEN_UNKNOWN(what), "invalid_input");
       }
       const claimed = t
         .update(proposed_changes)
