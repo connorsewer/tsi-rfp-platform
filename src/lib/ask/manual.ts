@@ -75,6 +75,7 @@ export const ACT_PAGE: Record<string, string> = {
   submission_record_receipt: "/rfps/[rfp_id]/submission",
   go_no_go_link: "/rfps/[rfp_id]/decision/summary",
   go_no_go_unlink: "/rfps/[rfp_id]/decision/summary",
+  go_no_go_note: "/rfps/[rfp_id]/decision/summary",
 };
 
 /**
