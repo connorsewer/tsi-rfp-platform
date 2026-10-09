@@ -1,0 +1,78 @@
+{
+ "key": "303b5b8cc97d3135e2c4ecc6b0027a9e",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00c3def8a613fc4b006ac9291e947887d299e8f0a0dfae89ac",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00c3def8a613fc4b006ac9291e947887d299e8f0a0dfae89ac",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00c3def8a613fc4b006ac9291e947887d299e8f0a0dfae89ac",
+   "delta": "The **Word copy of the draft** is ready below. It contains all 20 questions, including the 15 with answers as they stand now, in boxes you can edit and upload back. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00c3def8a613fc4b006ac9291e947887d299e8f0a0dfae89ac",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00c3def8a613fc4b006ac9291e947887d299e8f0a0dfae89ac",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8476,
+     "noCache": 3,
+     "cacheRead": 8333,
+     "cacheWrite": 140
+    },
+    "outputTokens": {
+     "total": 77,
+     "text": 77,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8476,
+     "input_tokens_details": {
+      "cache_write_tokens": 140,
+      "cached_tokens": 8333
+     },
+     "output_tokens": 77,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8553
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00c3def8a613fc4b006ac9291db50c87d28b155049c38de835",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
