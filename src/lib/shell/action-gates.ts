@@ -101,6 +101,8 @@ export const ACTION_GATES: Record<string, GateSet> = {
   "app/rfps/[rfp_id]/decision/actions.ts submitPreDecisionAuthorization": ["acting"],
   // app/rfps/[rfp_id]/decision/summary/actions.ts
   "app/rfps/[rfp_id]/decision/summary/actions.ts makeGoNoGoAct": ["writer"],
+  "app/rfps/[rfp_id]/decision/summary/actions.ts shareGoNoGoAct": ["writer"],
+  "app/rfps/[rfp_id]/decision/summary/actions.ts unshareGoNoGoAct": ["writer"],
   // app/rfps/[rfp_id]/drafting/document/actions.ts
   "app/rfps/[rfp_id]/drafting/document/actions.ts markSectionReadyAction": ["writer"],
   "app/rfps/[rfp_id]/drafting/document/actions.ts reopenSectionAction": ["writer"],
