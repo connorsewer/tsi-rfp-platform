@@ -244,6 +244,10 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks }: { rf
                     <span className="block truncate" title={r.label}>
                       {r.label}
                     </span>
+                    {/* Design audit B14: below 2xl the Value column steps aside, so the number moves under the name. */}
+                    <span className={cn("hidden truncate font-normal tabular-nums @max-2xl:block", r.superseded_by && "text-muted-foreground")} title={r.value_text}>
+                      {r.value_text}
+                    </span>
                     {r.unit && <span className="block truncate text-meta font-normal text-muted-foreground">{r.unit}</span>}
                   </TableRowHead>
                   <TableCell top hide="2xl" className={cn("max-w-0 tabular-nums", r.superseded_by && "text-muted-foreground")}>
