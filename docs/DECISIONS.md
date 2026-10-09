@@ -1252,7 +1252,7 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
   - *confirm* is an always-human act on a card the person presses;
   - *line* has no tool, and Ask takes the person to the page.
 
-  A definition's class is fixed in code. Nothing a conversation says or reads can change it.
+  A definition's class is fixed in code. Nothing a conversation says or reads can change it. A *do* act that Undo can't reverse is never run by Ask: Ask puts it on a card the person presses. That card is a plain act card that says it can't be undone and what stays, not the confirm form (9 Oct, WO-ask step 2).
 - **Rule 12.** An always-human act may be done from a confirm card in a conversation. The card is DESIGN.md's always-human form:
   - Ask's evidence is labelled as Ask's, and its recommendation is never preselected.
   - The rationale is the person's own, typed or picked from a short list in code, and the record says which.
