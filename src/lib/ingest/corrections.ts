@@ -16,7 +16,7 @@ import { recordEvent } from "@/lib/domain/events";
  */
 
 
-export const CORRECTABLE = ["document_type", "version_status", "required_for_response"] as const;
+export const CORRECTABLE = ["document_type", "version_status", "required_for_response", "requirements_source"] as const;
 export type CorrectableField = (typeof CORRECTABLE)[number];
 
 export interface CorrectionInput {
@@ -26,6 +26,8 @@ export interface CorrectionInput {
   document_type: string;
   version_status: string;
   required_for_response: boolean;
+  /** Read for requirements or not. Unset leaves the file as it is (the app's choice stays the app's). */
+  requirements_source?: boolean;
 }
 
 export interface CorrectionResult {
@@ -45,8 +47,9 @@ export function correctPackageItem(db: Db, input: CorrectionInput): CorrectionRe
     document_type: input.document_type,
     version_status: input.version_status as (typeof VERSION_STATUS)[number],
     required_for_response: input.required_for_response,
+    requirements_source: input.requirements_source ?? item.requirements_source,
   };
-  const before = { document_type: item.document_type, version_status: item.version_status, required_for_response: item.required_for_response };
+  const before = { document_type: item.document_type, version_status: item.version_status, required_for_response: item.required_for_response, requirements_source: item.requirements_source };
   const changed = CORRECTABLE.filter((k) => next[k] !== before[k]);
   const name = item.original_filename ?? item.normalized_display_name;
   if (changed.length === 0) return { ok: true, message: "Nothing changed." };

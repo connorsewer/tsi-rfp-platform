@@ -14,6 +14,8 @@ import type { AddFilesActionResult } from "@/app/rfps/[rfp_id]/package/actions";
 import { Recorder } from "@/components/shell/signed-in";
 import { useZone } from "@/components/shell/zone";
 import { FormError } from "@/components/tsi/form-error";
+import { ReadTheRfpAgain } from "@/components/extract/read-the-rfp-again";
+import { RequirementsChoice } from "./requirements-choice";
 
 const TEXT_LINE: Record<string, string> = {
   read: "Text read",
@@ -33,6 +35,8 @@ export function AddFilesDialog({
   submit,
   defaultNote,
   asLink,
+  hasRequirements = false,
+  reread,
 }: {
   rfpId: string;
   actorId: string;
@@ -41,10 +45,15 @@ export function AddFilesDialog({
   defaultNote?: string;
   /** A quiet text trigger for a line of a list, instead of the toolbar button. */
   asLink?: boolean;
+  /** Requirements are already read: a file ticked to read waits for Read the RFP again. */
+  hasRequirements?: boolean;
+  /** Read the RFP again, offered in the result when a ticked file waits for it. A writer's act. */
+  reread?: (rfp_id: string) => Promise<{ ok: boolean; message: string }>;
 }) {
   const zone = useZone();
   const [open, setOpen] = useState(false);
   const [picked, setPicked] = useState<{ count: number; bytes: number }>({ count: 0, bytes: 0 });
+  const [pickedFiles, setPickedFiles] = useState<File[]>([]);
   const [result, setResult] = useState<AddFilesActionResult | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
@@ -56,6 +65,7 @@ export function AddFilesDialog({
     if (!next) {
       setResult(null);
       setPicked({ count: 0, bytes: 0 });
+      setPickedFiles([]);
     }
   }
 
@@ -91,7 +101,7 @@ export function AddFilesDialog({
                         ? `Same bytes as the copy added ${formatDateTime(f.replaces, zone)}. Kept as a resend.`
                         : `Replaces the copy added ${formatDateTime(f.replaces, zone)}.`
                       : "New to this package."}{" "}
-                    {TEXT_LINE[f.text]}.
+                    {TEXT_LINE[f.text]}. {f.read_for_requirements === true ? "Read for requirements." : f.read_for_requirements === false ? "Not read for requirements." : ""}
                   </span>
                   {f.reason && <span className="text-pretty text-muted-foreground">{f.reason}</span>}
                 </li>
@@ -102,6 +112,19 @@ export function AddFilesDialog({
                 {actorName(result.attested.by)} attested this package on {formatDateTime(result.attested.at, zone)}, before these arrived, so they aren&rsquo;t part of that attestation and they aren&rsquo;t inventoried yet. Attest
                 again once you&rsquo;ve checked them.
               </p>
+            )}
+            {result.waits_for_read_again && (
+              <div className="grid gap-2 rounded-sm bg-surface-subtle px-3 py-2">
+                <p className="text-pretty">
+                  Requirements were already read, so {result.added?.filter((f) => f.read_for_requirements === true).length === 1 ? "the file you ticked is" : "the files you ticked are"} read the next time the RFP is read
+                  again.
+                </p>
+                {reread && (
+                  <div>
+                    <ReadTheRfpAgain rfpId={rfpId} reread={reread} variant="outline" onDone={() => onOpenChange(false)} />
+                  </div>
+                )}
+              </div>
             )}
             <p className="text-pretty">
               {result.inventory_started
@@ -141,6 +164,7 @@ export function AddFilesDialog({
                 onChange={(e) => {
                   const list = Array.from(e.currentTarget.files ?? []);
                   setPicked({ count: list.length, bytes: list.reduce((n, f) => n + f.size, 0) });
+                  setPickedFiles(list);
                 }}
                 className="h-auto py-1.5 file:mr-3 file:rounded-sm file:border-0 file:bg-muted file:px-2 file:py-1 file:text-body file:font-semibold"
               />
@@ -156,6 +180,7 @@ export function AddFilesDialog({
               </p>
               )}
             </div>
+            <RequirementsChoice files={pickedFiles} hasRequirements={hasRequirements} />
             <div className="grid gap-1.5">
               <Label htmlFor="add-files-note">Note</Label>
               <Input id="add-files-note" name="note" maxLength={ADD_FILES_NOTE_MAX} defaultValue={defaultNote?.slice(0, ADD_FILES_NOTE_MAX)} placeholder="Addendum 2" autoComplete="off" aria-describedby="add-files-note-help" />
