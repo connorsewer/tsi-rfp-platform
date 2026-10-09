@@ -23,7 +23,7 @@
  */
 "use client";
 
-import { BookOpen, ChevronRight, FileText, Layers, ListChecks, Paperclip, PenLine, User, type LucideIcon } from "lucide-react";
+import { BookOpen, ChevronRight, FileQuestion, FileText, Layers, Paperclip, PenLine, User, type LucideIcon } from "lucide-react";
 import { useId, useState } from "react";
 import type { Source } from "@/lib/ask/sources";
 import { cn } from "@/lib/utils";
@@ -35,7 +35,7 @@ type Shown = Exclude<Source, { kind: "missing" }>;
 const KIND_ICON: Record<Shown["kind"], LucideIcon> = {
   page: FileText,
   rfp: Layers,
-  question: ListChecks,
+  question: FileQuestion,
   answer: PenLine,
   entry: BookOpen,
   fact: BookOpen,

@@ -103,6 +103,15 @@ describe("Ask's panel moves the page only from a press (audit B4)", () => {
     expect(calls.filter((c) => !c.pressed)).toEqual([]);
   });
 
+  it("sees every caller of a hook that moves the page: each file using useOpenSource is a panel file it reads", () => {
+    const users = (readdirSync(join(process.cwd(), "src"), { recursive: true }) as string[])
+      .filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f))
+      .filter((f) => readFileSync(join(process.cwd(), "src", f), "utf8").includes("useOpenSource"))
+      .map((f) => f.split("\\").join("/"));
+    expect(users.length).toBeGreaterThan(0);
+    expect(users.filter((f) => !/^components\/ask\/[^/]+$/.test(f))).toEqual([]);
+  });
+
   it("finds the calls it guards, so the rule isn't passing on nothing", () => {
     expect(calls.map((c) => c.file)).toContain("answer.tsx");
     expect(files).toContain("ask-panel.tsx");
