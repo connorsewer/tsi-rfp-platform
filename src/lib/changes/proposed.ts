@@ -177,6 +177,26 @@ export function addedBlockedClaims(base: string, words: string): string[] {
   return [...out.values()];
 }
 
+/** A person's decision on one change, as a page sends it. */
+export type DecisionInput = { change_id: string; decision: "accepted" | "rejected"; edited_text?: string; seen_version?: number };
+
+/**
+ * The fields a page's decision may carry into `decideProposed`, picked one by one and checked: a
+ * server action's types aren't enforced at runtime, so anything else a request carries (the note
+ * an undo writes, `undoes_turn`) never reaches the record (oversight M1 on #387). Null when the
+ * decision isn't one.
+ */
+export function pageDecision(input: unknown): DecisionInput | null {
+  const i = (input ?? {}) as Record<string, unknown>;
+  if (typeof i.change_id !== "string" || (i.decision !== "accepted" && i.decision !== "rejected")) return null;
+  return {
+    change_id: i.change_id,
+    decision: i.decision,
+    ...(typeof i.edited_text === "string" ? { edited_text: i.edited_text } : {}),
+    ...(Number.isSafeInteger(i.seen_version) && (i.seen_version as number) >= 0 ? { seen_version: i.seen_version as number } : {}),
+  };
+}
+
 /** The refusal for words that add blocked claims, naming them. */
 export const blockedClaimMessage = (claims: readonly string[]) =>
   `This change adds ${claims.length === 1 ? "a claim" : `${claims.length} claims`} TSI can't make: ${claims.map((c) => `“${c}”`).join(", ")}. Edit ${claims.length === 1 ? "it" : "them"} out before accepting, or reject the change.`;
@@ -204,6 +224,8 @@ export function decideProposed(
     seen_version?: number;
     /** Who is deciding, for the owner rule (`mayDecide`). Every path a person decides on passes it. */
     who?: Decider;
+    /** The Ask turn an Undo is taking back, when this rejection withdraws words it proposed (WO-ask step 2). */
+    undoes_turn?: string;
   },
 ): DecideResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to decide." };
@@ -301,7 +323,7 @@ export function decideProposed(
         reason: input.note?.trim() || change.reason,
         related_object_type: change.target_type,
         related_object_id: change.target_id,
-        metadata: { source: change.source, batch_id: change.batch_id, base_version: change.base_version, result_version: version, edited: !!edited, authors: change.authors, ...(already ? { already: true } : {}) },
+        metadata: { source: change.source, batch_id: change.batch_id, base_version: change.base_version, result_version: version, edited: !!edited, authors: change.authors, ...(already ? { already: true } : {}), ...(input.undoes_turn ? { undoes_turn: input.undoes_turn } : {}) },
       });
       return { version, already };
     });

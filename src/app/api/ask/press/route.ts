@@ -18,6 +18,7 @@ const Press = z.object({
   card_id: z.string().min(1),
   decision: z.enum(["accepted", "rejected"]),
   edits: z.record(z.string(), z.unknown()).optional(),
+  seen_version: z.number().int().min(0).optional(),
 });
 
 /** The status a press's refusal is sent with: who may press, a card that moved on or was decided, an input the act can't take, words TSI may not say. */

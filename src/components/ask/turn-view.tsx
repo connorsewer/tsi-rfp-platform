@@ -76,7 +76,7 @@ export interface TurnActions {
   /** Presses a card, or leaves it. */
   press: (card_id: string, decision: "accepted" | "rejected") => Promise<Pressed>;
   /** Accepts or rejects new words a turn proposed, with the person's edit when they made one. */
-  decideChange: (input: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string }) => Promise<Decided>;
+  decideChange: (input: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string; seen_version?: number }) => Promise<Decided>;
   /** Takes back what a turn changed (Undo this turn). */
   undo: (turn_id: string) => Promise<Undid>;
 }

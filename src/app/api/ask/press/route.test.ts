@@ -73,6 +73,9 @@ describe("POST /api/ask/press", () => {
     const bad = await post({ card_id: "x", decision: "maybe" });
     expect(bad.status).toBe(400);
     expect(await bad.json()).toMatchObject({ ok: false, code: "invalid_input" });
+    // The version a text change was read against is a whole number, when it comes.
+    expect((await post({ card_id: "x", decision: "accepted", seen_version: "2" })).status).toBe(400);
+    expect((await post({ card_id: "x", decision: "accepted", seen_version: 1.5 })).status).toBe(400);
   });
 
   it("refuses a request with nobody signed in, in the one shape", async () => {
