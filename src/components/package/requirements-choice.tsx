@@ -32,5 +32,5 @@ export function requirementsHelp(files: File[], ticks: Ticks, hasRequirements: b
   const ticked = files.filter((f) => isTicked(ticks, f, hasRequirements)).length;
   if (!hasRequirements && ticked === 0) return "No file is ticked, so no requirements will be read. Tick the RFP.";
   if (hasRequirements && ticked > 0) return "Requirements are already read, so a ticked file is read the next time you press Read the RFP again.";
-  return "Requirements are read only from the files you tick. The rest stay with the RFP, and you can change this later on Files.";
+  return "Requirements are read only from the files you tick; the rest stay with the RFP and can be changed later on Files.";
 }
