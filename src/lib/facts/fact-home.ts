@@ -316,6 +316,8 @@ export const FACT_HOME_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ fact_id: z.string().min(1), scope: z.enum(["rfp", "line_of_business"]), scope_id: z.string().min(1) }),
+    // A value kept for an RFP is that RFP's, so a closed one refuses the take-back like any other write on it.
+    rfp: (i) => (i.scope === "rfp" ? i.scope_id : ""),
     refresh: (i) => ["/content/facts", ...(i.scope === "rfp" ? [`/rfps/${i.scope_id}`] : [])],
     run: (i, { db, principal }) => removeFactValue(db, { ...i, actor_id: principal.actor_id, ids: ids(principal), role: principal.role }),
   }),
