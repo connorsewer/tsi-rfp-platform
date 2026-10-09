@@ -188,11 +188,13 @@ export function askTools(ctx: ToolContext): ToolSet {
         return file.text_extracted_at
           ? failed(from > 1 ? `The file ends before line ${from}.` : "This file has no text the app could read.", "Read the file's page, or tell the person to open the file.")
           : failed("The app hasn't read this file's text yet.", "Say so, and point the person to the file on the Files and checks page.");
-      const lines: Array<{ id: string; line: number; at: string; text: ReturnType<typeof outside> }> = [];
+      const lines: Array<{ id: string; line: number; at: string; text: ReturnType<typeof outside>; cut?: string }> = [];
       let chars = 0;
       for (const r of rows) {
         if (lines.length && chars + r.text.length > FILE_CHARS) break;
-        lines.push({ id: r.id, line: r.ordinal + 1, at: `${r.kind} ${r.at}`, text: outside("buyer_file", r.text.length > FILE_CHARS ? `${r.text.slice(0, FILE_CHARS)}…` : r.text) });
+        // A line longer than one read (a dense page) comes cut, and says so: reading on starts at the next line.
+        const long = r.text.length > FILE_CHARS;
+        lines.push({ id: r.id, line: r.ordinal + 1, at: `${r.kind} ${r.at}`, text: outside("buyer_file", long ? `${r.text.slice(0, FILE_CHARS)}…` : r.text), ...(long && { cut: `Only the first ${FILE_CHARS.toLocaleString("en-US")} of its ${r.text.length.toLocaleString("en-US")} characters. Tell the person the rest is in the file itself.` }) });
         chars += r.text.length;
       }
       const last = lines.at(-1)!.line;
