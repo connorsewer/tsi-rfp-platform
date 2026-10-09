@@ -16,8 +16,11 @@ on:
   push:
     branches: [main]
 
+# A new push to a PR cancels that PR's stale run. Every commit on main keeps its own run to the end:
+# promote.yml and the Markdown-only rule above read check and security per main commit. (One group
+# for main without cancelling would still drop queued runs, so each main commit gets its own group.)
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'push' && github.sha || github.ref }}
   cancel-in-progress: true
 
 permissions:
