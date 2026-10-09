@@ -490,10 +490,11 @@
   }
 }
 
-/* DESIGN.md Motion, one pulse per screen: while Ask's working line sweeps (data-pulse), the job
-   tray's spinner and any loading skeleton hold still. */
-body:has([data-pulse]) [data-slot="spinner"][data-tray],
-body:has([data-pulse]) [data-slot="skeleton"] {
+/* DESIGN.md Motion, one pulse per screen: while Ask's working line sweeps (data-pulse) where it
+   can be seen, the job tray's spinner and any loading skeleton hold still. A sweep in a dock tab
+   that went behind (hidden, still mounted) doesn't count. */
+body:has([data-pulse]:not([hidden] *)) [data-slot="spinner"][data-tray],
+body:has([data-pulse]:not([hidden] *)) [data-slot="skeleton"] {
   animation: none;
 }
 
