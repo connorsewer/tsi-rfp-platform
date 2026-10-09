@@ -19,7 +19,7 @@ vi.mock("@/lib/domain/db", async (orig) => {
 import { decideLibraryChange } from "@/app/content/actions";
 import { decideRfpChange } from "@/app/rfps/[rfp_id]/drafting/actions";
 import { getDb } from "@/lib/domain/db";
-import { batch, pageDecision, propose, type DecisionInput } from "./proposed";
+import { batch, pageDecision, propose, SEEN_UNKNOWN, type DecisionInput } from "./proposed";
 
 beforeEach(() => {
   vi.unstubAllEnvs();
@@ -68,6 +68,17 @@ describe("a decision from a page", () => {
     expect(await decideLibraryChange(forged(change.proposed_change_id))).toMatchObject({ ok: true });
     expect(rejection(entry.content_item_id).metadata.undoes_turn).toBeUndefined();
     expect(db.select().from(S.proposed_changes).where(eq(S.proposed_changes.proposed_change_id, change.proposed_change_id)).get()!.note).toBeNull();
+  });
+
+  it("refuses a version past the latest with the same sentence a press gets, on Draft › Changes and the library", async () => {
+    const { rfp_id, change } = answerChange();
+    expect(await decideRfpChange(rfp_id, { change_id: change.proposed_change_id, decision: "accepted", seen_version: 5 })).toEqual({ ok: false, message: SEEN_UNKNOWN("answer") });
+    expect(getDb().select().from(S.proposed_changes).where(eq(S.proposed_changes.proposed_change_id, change.proposed_change_id)).get()!.decision).toBe("pending");
+    const db = getDb();
+    const entry = db.insert(S.content_items).values({ content_type: "atomic_answer", title: "Hours", content_text_or_reference: "We answer 24/7.", origin: "responsive_export", content_hash: "h" }).returning().get();
+    const words = batch(db, propose(db, { rfp_id: null, source: "writer", actor_id: "neil.brooks", proposals: [{ target_type: "content_item", target_id: entry.content_item_id, base_version: 1, base_text: "We answer 24/7.", current_version: 1, proposed_text: "We answer around the clock." }] }))[0];
+    expect(await decideLibraryChange({ change_id: words.proposed_change_id, decision: "accepted", seen_version: 2 })).toMatchObject({ ok: false, message: SEEN_UNKNOWN("entry") });
+    expect(await decideRfpChange(rfp_id, { change_id: change.proposed_change_id, decision: "accepted", seen_version: 1 })).toMatchObject({ ok: true });
   });
 
   it("refuses what isn't a decision, and drops fields of the wrong kind", async () => {

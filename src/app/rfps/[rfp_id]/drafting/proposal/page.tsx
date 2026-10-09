@@ -6,6 +6,8 @@ import { getDb } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
 import { buildProposal, placeholderField, proposalOpen, proposalSettings } from "@/lib/export/proposal/build";
 import { LOCKUP_LABEL, LOCKUPS, TEMPLATE_IDS, TEMPLATES, signersFor } from "@/lib/export/proposal/templates";
+import { takesWord } from "@/lib/export/takes-word";
+import { me } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { saveProposalAct } from "./actions";
 
@@ -47,6 +49,7 @@ export default async function ProposalPage({ params }: PageProps<"/rfps/[rfp_id]
         counts={{ questions: built.questions, answered: built.answered, appendices: built.appendices }}
         fileName={built.file_name}
         save={saveProposalAct.bind(null, rfp_id) as never}
+        canDownload={takesWord((await me()).role)}
       />
     </PageFrame>
   );

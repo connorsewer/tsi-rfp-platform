@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
-import { batch, batchesFor, decideProposed, pendingFor, pendingTargets, propose } from "@/lib/changes/proposed";
+import { batch, batchesFor, decideProposed, pendingFor, pendingTargets, propose, SEEN_UNKNOWN } from "@/lib/changes/proposed";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { openConversation, startTurn } from "@/lib/ask/store";
@@ -297,6 +297,16 @@ describe("press (H2)", () => {
     // The review shows the newer words; a press that read them (#386 L2) saves on top, and one that read an older version still refuses.
     expect(await press(db, neil, { card_id: two.proposed_change_id, decision: "accepted", seen_version: 2 }, lookup)).toMatchObject({ ok: false, code: "moved_on" });
     expect(await press(db, neil, { card_id: two.proposed_change_id, decision: "accepted", seen_version: 3 }, lookup)).toMatchObject({ ok: true, version: 4 });
+  });
+
+  it("refuses a text change pressed against a version nobody saved (invalid_input), as the page does", async () => {
+    const { db, rfp_id } = setup();
+    const q = db.insert(S.requirements).values({ rfp_id, ordinal: 0, requirement_text: "Q", normalized_requirement: "q", category: "security", source_label: "4.01" }).returning().get();
+    db.insert(S.response_items).values({ rfp_id, requirement_id: q.requirement_id, version: 1, response_text: "We use RBAC." }).run();
+    const change = batch(db, propose(db, { rfp_id, source: "chat", actor_id: "joanna.neal", proposals: [{ target_type: "response_item", target_id: q.requirement_id, base_version: 1, base_text: "We use RBAC.", current_version: 1, proposed_text: "We use role-based access control." }] }))[0];
+    expect(await press(db, neil, { card_id: change.proposed_change_id, decision: "accepted", seen_version: 9 }, lookup)).toEqual({ ok: false, code: "invalid_input", error: SEEN_UNKNOWN("answer"), message: SEEN_UNKNOWN("answer") });
+    expect(db.select().from(S.proposed_changes).where(eq(S.proposed_changes.proposed_change_id, change.proposed_change_id)).get()!.decision).toBe("pending");
+    expect(await press(db, neil, { card_id: change.proposed_change_id, decision: "accepted", seen_version: 1 }, lookup)).toMatchObject({ ok: true, version: 2 });
   });
 
   it("holds the owner rule on a press: a writer's change to someone else's entry refuses (not_allowed) until its owner or a super admin presses", async () => {

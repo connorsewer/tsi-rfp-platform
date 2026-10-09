@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
+import { keptOutcome, keptResult } from "./calls";
 import { defineAction, runAction } from "./define";
 import { appendEvent } from "./events";
 import type { Principal } from "./principal";
@@ -88,5 +89,18 @@ describe("one write per tool call", () => {
     await expect(runAction(flaky, joanna, { rfp_id, title: "x" }, { db, idempotency_key: "k" })).rejects.toThrow("disk full");
     fail = false;
     expect(await runAction(flaky, joanna, { rfp_id, title: "x" }, { db, idempotency_key: "k" })).toEqual({ ok: true, message: "ok" });
+  });
+  it("keeps what the caller made of the result in the same row, and a replay still gets the act's own result (S2d)", async () => {
+    const { db, rfp_id, add, runs } = setup();
+    const row = (key: string) => db.select().from(S.action_calls).where(eq(S.action_calls.idempotency_key, key)).get()!;
+    const first = await runAction(add, joanna, { rfp_id, title: "x" }, { db, idempotency_key: "k", keep: (r) => ({ shown: (r as { message: string }).message }) });
+    expect(keptResult(row("k").result)).toEqual(first);
+    expect(keptOutcome(row("k").result)).toEqual({ shown: 'Added "x" (1).' });
+    expect(await runAction(add, joanna, { rfp_id, title: "x" }, { db, idempotency_key: "k" })).toEqual(first);
+    expect(runs()).toBe(1);
+    // Kept without one, the row is the result as it always was, and has no outcome.
+    const plain = await runAction(add, joanna, { rfp_id, title: "y" }, { db, idempotency_key: "k2" });
+    expect(row("k2").result).toEqual(plain);
+    expect(keptOutcome(row("k2").result)).toBeUndefined();
   });
 });

@@ -11,6 +11,9 @@
   "press": [
     "draft_all"
   ],
+  "touch": [
+    "{#40}"
+  ],
   "undo": true,
   "expect": [
     {
@@ -25,7 +28,12 @@
     },
     {
       "drafted": {
-        "answers": []
+        "answers": [
+          "{#40}"
+        ],
+        "kept": [
+          "{#40}"
+        ]
       }
     },
     {
@@ -40,5 +48,5 @@
     "memory_offer",
     "act_choice"
   ],
-  "note": "S2-01, then W1 presses Undo this turn: every draft nobody has touched is withdrawn by an appended event, and no event is removed."
+  "note": "S2-01, then W1 edits #40's draft on the page and presses Undo this turn: every draft nobody has touched is withdrawn by an appended event, #40's stays and Undo names it, and no event is removed."
 }

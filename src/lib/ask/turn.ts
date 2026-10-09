@@ -20,7 +20,7 @@ import { citable, citations } from "./cite";
 import { manual } from "./manual";
 import { METER_PART, type Meter } from "./meter";
 import { beat, endTurn, historyFor, restoreLost, resumeTurn, saveStep, startTurn, type Busy, type Ended, type Part } from "./store";
-import { mayAct } from "./acts";
+import { lostOutcome, mayAct } from "./acts";
 import { actSpend, turnSpend } from "./spend";
 import { CLARIFY, askTools } from "./tools";
 import type { View } from "./view";
@@ -218,7 +218,7 @@ export async function resumeAskTurn(db: Db, who: Principal, turn_id: string, opt
 
   const resumed = resumeTurn(db, person, turn_id, now());
   if (!resumed.ok) return resumed;
-  restoreLost(db, { ...person, correlation_id: turn_id, turn_id }, turn_id, now());
+  restoreLost(db, { ...person, correlation_id: turn_id, turn_id }, turn_id, { lost: lostOutcome(db, turn_id), now: now() });
   const turn = db.select().from(ask_turns).where(eq(ask_turns.turn_id, turn_id)).get()!;
   const context = turn.context as unknown as TurnContext;
   return runTurn(db, person, { turn_id, conversation_id: turn.conversation_id, context, tier: turn.tier, provider, model_id, price, saved: turn.steps }, opts);
