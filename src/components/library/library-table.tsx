@@ -4,7 +4,7 @@ import { columnVisibilityFeature, createColumnHelper, tableFeatures, useTable, t
 import { useVirtualizer } from "@tanstack/react-virtual";
 import Link from "next/link";
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { GovernanceChip } from "@/components/tsi/governance-chip";
+import { TrustChip } from "./trust-chip";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableCell, TableHead, TableHeader, TableRow, type TableHide } from "@/components/ui/table";
 import { encode } from "@/components/tsi/governance-map";
@@ -88,7 +88,7 @@ const plainSnippet = (s: string) => s.replace(/[\u0002\u0003]/g, "");
 
 /**
  * The second line of a stacked row on a narrow table: the match text while searching,
- * otherwise the trust state when it isn't the usual one, then the topic.
+ * otherwise the trust state, then the topic.
  */
 function StackedFacts({ row, words, stacked }: { row: LibraryTableRow; words: string[]; stacked?: boolean }) {
   if (row.snippet) {
@@ -100,9 +100,35 @@ function StackedFacts({ row, words, stacked }: { row: LibraryTableRow; words: st
     );
   }
   const e = encode("trust", row.trust);
-  const facts = [row.trust === "imported_unreviewed" ? null : e.label, row.topic.length ? row.topic.map(topicLabel).join(", ") : null].filter(Boolean);
+  // Design audit B14: the narrow row names the trust state too, unreviewed included, as the column does.
+  const facts = [e.label, row.topic.length ? row.topic.map(topicLabel).join(", ") : null].filter(Boolean);
   if (!facts.length) return null;
   return <span className="mt-0.5 hidden truncate text-meta text-muted-foreground @max-xl:block">{facts.join(" · ")}</span>;
+}
+
+/**
+ * The whole text of a cell the fixed layout may cut short, as the cell's own tooltip (design audit
+ * B14: no truncated cell without one). The cell is what truncates, so the title sits on it.
+ */
+function cellTip(id: string, r: LibraryTableRow, names: Map<string, string>): string | undefined {
+  switch (id) {
+    case "summary":
+      return r.summary ?? undefined;
+    case "match":
+      return r.snippet ? plainSnippet(r.snippet) : undefined;
+    case "topic":
+      return r.topic.length ? r.topic.map(topicLabel).join(", ") : undefined;
+    case "lob":
+      return lobText(r.lob);
+    case "owner":
+      return r.owner ? actorName(r.owner, names) : undefined;
+    case "origin":
+      return originLabel(r.origin);
+    case "type":
+      return typeLabel(r.type);
+    default:
+      return undefined;
+  }
 }
 
 function useColumns(roster: Record<string, string>, words: string[]) {
@@ -116,13 +142,13 @@ function useColumns(roster: Record<string, string>, words: string[]) {
         helper.accessor((r) => r.summary ?? "", {
           id: "summary",
           header: "Summary",
-          cell: (c) => <span title={c.getValue()}>{c.getValue()}</span>,
+          cell: (c) => c.getValue(),
         }),
         helper.accessor((r) => r.snippet ?? "", {
           id: "match",
           header: "Why it matched",
           cell: (c) => (
-            <span title={plainSnippet(c.getValue())}>
+            <span>
               {c.row.original.near && <span className="text-tertiary">Some of the words · </span>}
               <Highlight text={c.getValue()} words={words} />
             </span>
@@ -130,25 +156,19 @@ function useColumns(roster: Record<string, string>, words: string[]) {
         }),
         helper.accessor("trust", {
           header: "Trust",
-          cell: (c) => {
-            // Nearly every imported entry is unreviewed, so that state stays quiet grey text and the chip marks
-            // the ones that differ (LI-13). P9 (audit U3-30): the word is shown, so the column never reads as broken.
-            const e = encode("trust", c.getValue());
-            if (c.getValue() === "imported_unreviewed") return <span className="text-meta text-tertiary">{e.label}</span>;
-            return <GovernanceChip family={e.family} label={e.label} icon={e.icon} title={e.label} />;
-          },
+          cell: (c) => <TrustChip status={c.getValue()} title={encode("trust", c.getValue()).label} />,
         }),
         helper.accessor("topic", {
           header: "Topic",
           cell: (c) => {
             const t = c.getValue();
             if (!t.length) return <span className="text-tertiary">None</span>;
-            return <span title={t.map(topicLabel).join(", ")}>{topicLabel(t[0])}{t.length > 1 && <span className="text-muted-foreground"> +{t.length - 1}</span>}</span>;
+            return <span>{topicLabel(t[0])}{t.length > 1 && <span className="text-muted-foreground"> +{t.length - 1}</span>}</span>;
           },
         }),
         helper.accessor("lob", {
           header: "LOB",
-          cell: (c) => <span title={lobText(c.getValue())}>{lobText(c.getValue())}</span>,
+          cell: (c) => lobText(c.getValue()),
         }),
         helper.accessor("used", {
           header: "Used",
@@ -216,6 +236,7 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
   ref,
 ) {
   const columns = useColumns(roster, words);
+  const names = useMemo(() => new Map(Object.entries(roster)), [roster]);
   const onColumnVisibilityChange = useCallback(
     (u: Updater<ColumnVisibilityState>) => onVisibleChange(typeof u === "function" ? u(visible) : u),
     [onVisibleChange, visible],
@@ -361,6 +382,7 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
                     key={cell.id}
                     hide={c?.hide}
                     numeric={c?.numeric}
+                    title={cellTip(cell.column.id, row.original, names)}
                     className={cn("max-w-0 truncate py-0 whitespace-nowrap", c?.td, stacked && cell.column.id === "title" && "h-auto py-2 whitespace-normal")}
                   >
                     {cell.column.id === "title" ? (

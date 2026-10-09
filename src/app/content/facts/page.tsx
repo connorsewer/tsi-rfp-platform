@@ -31,8 +31,11 @@ export default async function LibraryFactsPage() {
   const roster = db.select({ person_id: people.person_id, name: people.name }).from(people).orderBy(people.name).all().filter((p) => !left.has(p.person_id));
   return (
     <PageFrame width="wide" className="gap-0">
-      <PageHeader title="Facts" className="px-6" />
-      <FactsRegistryView rfpId={null} rows={rows} proposals={factProposals(db)} people={roster} asks={<FactAsks key="asks" requests={openFactRequests(db)} values={factValues(db, null)} />} />
+      <PageHeader title="Facts" />
+      {/* The registry view brings its own 24 px gutter (it fills the RFP pane edge to edge), so it bleeds to the frame's edge here, as the RFP list does. Design audit B14. */}
+      <div className="-mx-6 flex min-h-0 flex-1 flex-col">
+        <FactsRegistryView rfpId={null} rows={rows} proposals={factProposals(db)} people={roster} asks={<FactAsks key="asks" requests={openFactRequests(db)} values={factValues(db, null)} />} />
+      </div>
     </PageFrame>
   );
 }

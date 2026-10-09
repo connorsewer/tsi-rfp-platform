@@ -107,9 +107,9 @@ export function ChainLine({
     );
   } else if (status.waiting) {
     body = (
-      <span className="truncate">
+      <span className="truncate" title={`Waiting on you: ${status.waiting.title}`}>
         <span className="text-muted-foreground">Waiting on you: </span>
-        <Link href={waitingHref(status.waiting.href, pathname)} className={link} title={status.waiting.title}>
+        <Link href={waitingHref(status.waiting.href, pathname)} className={link}>
           {status.waiting.title}
         </Link>
       </span>
