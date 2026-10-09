@@ -340,6 +340,8 @@ export const ai_runs = sqliteTable(
     // The drafting page's cache key and the judge's stored-read lookup.
     index("ai_runs_prompt_idx").on(t.prompt_hash, t.status, t.generated_at),
     index("ai_runs_task_idx").on(t.task_id, t.status),
+    // An Ask turn's cost by its correlation id: every conversation the panel loads, and the super admin's trace.
+    index("ai_runs_correlation_idx").on(t.correlation_id),
   ],
 );
 
@@ -1492,7 +1494,7 @@ export const ask_turns = sqliteTable(
     actor_id: text().notNull(),
     status: text({ enum: E.ASK_TURN_STATUS }).notNull().default("running"),
     tier: text({ enum: E.MODEL_TIER }).notNull(),
-    /** What the page showed when the message was sent: route, RFP, selection. Ids only, never words. */
+    /** Where the message was sent from: the page's path, the RFP, the questions picked and the text selected, which the panel shows with the question. Kept as the person's message is. */
     context: json<Record<string, unknown>>().notNull().default({}),
     steps: integer().notNull().default(0),
     replaces_turn_id: text(),
@@ -1509,6 +1511,8 @@ export const ask_turns = sqliteTable(
       .on(t.conversation_id)
       .where(sql`${t.status} = 'running'`),
     index("ask_turns_status_idx").on(t.status, t.heartbeat_at),
+    // The super admin's trace on Settings › System: this week's turns, newest first.
+    index("ask_turns_started_idx").on(t.started_at),
   ],
 );
 
