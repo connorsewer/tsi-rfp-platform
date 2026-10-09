@@ -22,7 +22,7 @@ export interface KeyBinding {
 }
 
 export interface KeysOptions {
-  /** "page" by default. "region" needs `within`; so does anything inside a dialog or sheet. */
+  /** "page" by default. "region" and "ask" need `within`; so does anything inside a dialog or sheet. */
   layer?: Layer;
   within?: RefObject<HTMLElement | null>;
   /** The heading this set prints under in the `?` sheet: "Everywhere", "Today", "Draft › Answers". */

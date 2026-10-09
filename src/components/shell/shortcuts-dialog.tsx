@@ -5,17 +5,18 @@ import { KbdHint } from "@/components/tsi/kbd-hint";
 import { displayKeys } from "@/lib/keys/chord";
 import { useKeymapEntries, type Entry } from "./keymap";
 
-const RANK = { region: 2, page: 1, global: 0 } as const;
+const RANK = { ask: 3, region: 2, page: 1, global: 0 } as const;
 
 /**
  * What `?` lists: the labelled keys live on this page, from the keymap itself (D-100), so the
  * sheet can't drift from the code. A key another layer takes over here is left out, as is a
- * region's key while its region isn't on the page.
+ * region's or Ask's key while its region or the Ask panel isn't on the page. Ask's keys work only
+ * with focus in the panel, so they never hide the page's own.
  */
 export function liveGroups(entries: Entry[]): Array<{ title: string; keys: Array<[string, string]> }> {
-  const on = entries.filter((e) => e.enabled && (e.layer !== "region" || e.within?.current));
+  const on = entries.filter((e) => e.enabled && ((e.layer !== "region" && e.layer !== "ask") || e.within?.current));
   const shadowed = (e: Entry) =>
-    on.some((o) => o !== e && RANK[o.layer] > RANK[e.layer] && o.keys.split("|").some((k) => e.keys.split("|").some((m) => m.trim() === k.trim())));
+    on.some((o) => o !== e && o.layer !== "ask" && RANK[o.layer] > RANK[e.layer] && o.keys.split("|").some((k) => e.keys.split("|").some((m) => m.trim() === k.trim())));
   const groups = new Map<string, Array<[string, string]>>();
   for (const e of on) {
     if (!e.label || shadowed(e)) continue;

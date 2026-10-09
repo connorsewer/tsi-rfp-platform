@@ -12,9 +12,10 @@ The rule under all of it: **the screen moves when the person acts, says what hap
 
 1. **The focused control.** Enter on a button, arrows in a radio group or list, typing in a field. It handles the key on the element and the keymap sees nothing.
 2. **The open overlay.** A dialog, sheet, menu or list popup takes the keyboard. Only keys registered inside it run; the page and the shell stand down.
-3. **The region that holds focus** (`useKeys(..., { within: ref })`): a form, a list, an editor. Innermost first.
-4. **The page.**
-5. **Everywhere** (the shell).
+3. **Ask, while focus is in its panel** (`useKeys(..., { layer: "ask", within: panelRef })`, WO-ask step 1). Ask's own keys run first, and the page's and its regions' stand down, so Esc in Ask never closes something on the page behind it. The shell's keys still run.
+4. **The region that holds focus** (`useKeys(..., { within: ref })`): a form, a list, an editor. Innermost first.
+5. **The page.**
+6. **Everywhere** (the shell).
 
 Inside one layer, the binding mounted last wins. A binding returns `false` to pass a key on.
 
@@ -31,7 +32,9 @@ A key means one thing across the app. Page-specific letters exist only where the
 | `⌘K` | Search RFPs, answers and acts | Everywhere |
 | `?` | The keys that work on this page | Everywhere |
 | `[` | Collapse or expand the rail | Everywhere |
-| `⌘\` | Evidence panel | Everywhere |
+| `⌘\` | Evidence: open it, bring it in front of Ask, or close it from the front | Everywhere |
+| `⌘J` | Ask: open it, bring it in front of Evidence, or close it from the front | Everywhere, with Ask on |
+| `⌘⇧J` | Ask at full size, or back to the panel | Everywhere, with Ask on |
 | `⌘⇧D` | Compact or comfortable rows | Everywhere |
 | `G` then `T` `R` `L` `I` | Go to Today, RFPs, Library, Intake | Everywhere |
 | `⌘Z` | Undo the last record, while its Undo is showing | Everywhere, outside text fields |
@@ -40,12 +43,15 @@ A key means one thing across the app. Page-specific letters exist only where the
 | `↵` | Open the selected item | Every list page, and a focused section |
 | `/` | Find or filter | Every list page |
 | `Esc` | Close the topmost overlay, leave editing, clear picks | Everywhere |
+| `Esc` in Ask | Stop the answer while one runs, else leave full size | The Ask panel |
 | `⌘↵` | Record the act: submit the form focus is in, or the page's one primary act | Every act |
 | `1`–`9` | Pick the Nth choice in the open decision; in Write, open citation N | Decision forms, Write |
 | `E` | Edit the selected thing | Write, a Library entry, extracted fields |
 | `N` | New (RFP, intake) | Portfolio, Intake |
 | `X`, `⇧X` | Pick a row, pick all | Library, Library used |
 | `D D`, `C C` | Draft, run checks. Pressed twice because they cost money (D-059) | Write |
+
+`⌘J` and `⌘⇧J` listen on `window` in the capture phase, beside the keymap, so an editor that keeps its own keys can't swallow them; they are still registered with `useKeys`, so `?` lists them.
 
 Digits: a page that uses digits for its own choices or citations shadows the stage keys, and `?` shows which one is live. `E` means edit everywhere, so "open this section's evidence" is `↵` on the section.
 
