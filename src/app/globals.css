@@ -111,6 +111,9 @@
 
   --ease-out-ui: cubic-bezier(0.2, 0, 0, 1);
   --ease-in-ui: cubic-bezier(0.4, 0, 1, 1);
+  /* Design audit B11: Tailwind's own ease-out and ease-in classes are the two tokens, not its stock curves. */
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
 
   /* Type scale (DESIGN.md Typography). One class sets size, leading and tracking:
      text-label-xs, text-meta, text-table, text-body, text-reading, text-title-sm,
@@ -485,6 +488,13 @@
     border-radius: 2px;
     box-decoration-break: clone;
   }
+}
+
+/* DESIGN.md Motion, one pulse per screen: while Ask's working line sweeps (data-pulse), the job
+   tray's spinner and any loading skeleton hold still. */
+body:has([data-pulse]) [data-slot="spinner"][data-tray],
+body:has([data-pulse]) [data-slot="skeleton"] {
+  animation: none;
 }
 
 @keyframes tsi-spin {
