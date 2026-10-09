@@ -140,7 +140,7 @@ CI's `security` job scans the files on each push with gitleaks (pinned, checksum
 
 ### Adding a dependency (G-06)
 
-Each new runtime package lands in its own PR. `package.json` takes a caret range, and the lockfile's `integrity` is the pin: `npm ci` refuses a tarball that doesn't match. Before the package goes in:
+Each new runtime package lands in its own PR. `package.json` takes a caret range (a dev dependency pins the exact version), and the lockfile's `integrity` is the pin: `npm ci` refuses a tarball that doesn't match. Before the package goes in:
 - check the registry's `dist.integrity` against a hash of the packed tarball;
 - read what the tarball imports;
 - confirm it has no install scripts.

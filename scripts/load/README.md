@@ -12,7 +12,9 @@ scripts/load/fixture.sh            # seeds a temp fixture, starts the app on :31
   points `DATABASE_PATH` there; `data/rfp.sqlite` is never opened. The temp directory goes when the run ends.
 - **Nothing spends.** Every model key is empty (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`,
   `TYPESAFE_API_KEY`, `GOOGLE_API_KEY`, `AZURE_API_KEY`, `SAM_API_KEY`), and the background timers that
-  could reach out are off (`RECOVER_JOBS`, `AGENT_ROUTINES`, `CRM_SYNC`, `PORTAL_WATCH`, `BACKUP`).
+  could reach out or write mid-run are off (`RECOVER_JOBS`, `AGENT_ROUTINES`, `CRM_SYNC`, `PORTAL_WATCH`,
+  `LIBRARY_SWEEP`, `BACKUP`). The email-reminder check has no switch; with `SMTP_URL` unset it sends
+  nothing, and its first tick, one minute in, writes one health row.
   Draft's reworded-questions pass logs "no judge" and stops.
 - **Getting in.** Sign-in stays off and the site password is a random one made for the run; `run.mjs`
   sends it as Basic auth (`src/lib/shell/site-gate.ts`), so the pages read as the demo super admin,
