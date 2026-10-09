@@ -36,7 +36,7 @@ export interface RfpRemoval {
 }
 
 /**
- * Audit A5-15. Close, Reopen and a super admin's Delete, one click from the RFP header instead of
+ * Audit A5-15. Close, Reopen and a super admin's Download archive and Delete, one click from the RFP header instead of
  * three levels down in the details dialog. Shown only to people whose act will work.
  */
 export function RfpMoreMenu({
@@ -121,6 +121,8 @@ export function RfpMoreMenu({
             </DropdownMenuItem>
           )}
           {changeOutcome && <DropdownMenuItem render={<Link href={`/rfps/${rfpId}/submission/debrief`} />}>Reopen from Debrief</DropdownMenuItem>}
+          {/* G-11c: everything it holds, as a zip, for a super admin to keep before deleting it. */}
+          {remove && <DropdownMenuItem render={<a href={`/api/rfps/${rfpId}/archive`} download />}>Download archive</DropdownMenuItem>}
           {remove && (
             <DropdownMenuItem variant="destructive" onClick={() => setDeleting(true)}>
               Delete RFP…
