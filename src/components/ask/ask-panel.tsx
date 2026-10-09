@@ -9,7 +9,7 @@ import { useShellState } from "@/components/shell/shell-state";
 import { useZone } from "@/components/shell/zone";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Textarea } from "@/components/ui/textarea";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { appHref } from "@/lib/ask/markdown";
@@ -356,14 +356,16 @@ export function AskPanel({
             <History aria-hidden className="size-4" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-72">
-            <DropdownMenuLabel>Your conversations</DropdownMenuLabel>
-            {ask.conversations.length === 0 && <p className="px-1.5 py-1 text-meta text-tertiary">None yet.</p>}
-            {ask.conversations.map((c) => (
-              <DropdownMenuItem key={c.conversation_id} onClick={() => void setAskId(c.conversation_id)}>
-                <span className="min-w-0 flex-1 truncate">{c.title ?? "A conversation"}</span>
-                <span className="shrink-0 text-meta text-tertiary">{monthDay(c.updated_at, zone)}</span>
-              </DropdownMenuItem>
-            ))}
+            <DropdownMenuGroup>
+              <DropdownMenuLabel>Your conversations</DropdownMenuLabel>
+              {ask.conversations.length === 0 && <p className="px-1.5 py-1 text-meta text-tertiary">None yet.</p>}
+              {ask.conversations.map((c) => (
+                <DropdownMenuItem key={c.conversation_id} onClick={() => void setAskId(c.conversation_id)}>
+                  <span className="min-w-0 flex-1 truncate">{c.title ?? "A conversation"}</span>
+                  <span className="shrink-0 text-meta text-tertiary">{monthDay(c.updated_at, zone)}</span>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuGroup>
           </DropdownMenuContent>
         </DropdownMenu>
         <button type="button" onClick={newConversation} aria-label="New conversation" className={ICON_BUTTON}>
