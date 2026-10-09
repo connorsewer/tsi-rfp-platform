@@ -160,3 +160,24 @@ describe("describe", () => {
     expect(one("Sets a status. Then saves it.")).toBe(false);
   });
 });
+
+// WO-ask step 2: every act Ask may put on a card has one, and a card for an act Undo can't reverse names what stays.
+describe("a card's words", () => {
+  it("are drawn for every do and show act, so any of them can go on a card", () => {
+    const missing = definitions().filter((d) => (d.class === "do" || d.class === "show") && !d.preview);
+    expect(missing.map((d) => d.name)).toEqual([]);
+  });
+
+  it("name what stays, in one plain sentence, on every do act Undo can't reverse, and on no other", () => {
+    const VOICE = /\b(I|I'm|I'll|me|my|we|our|us|AI|Ask|assistant|agent|bot)\b/;
+    const bad = definitions()
+      .filter((d) => {
+        const owes = d.class === "do" && d.undo === "none";
+        if (!owes) return d.lasting !== undefined;
+        const w = d.lasting ?? "";
+        return w.split(/(?<=[.!?])\s+/).filter(Boolean).length !== 1 || !/^[A-Z][^]*\.$/.test(w) || w.length > 160 || VOICE.test(w);
+      })
+      .map((d) => `${d.name}: ${d.lasting ?? "(none)"}`);
+    expect(bad).toEqual([]);
+  });
+});

@@ -1,6 +1,8 @@
 import { and, asc, eq, inArray, isNull, notInArray } from "drizzle-orm";
 import { z } from "zod";
-import { defineAction } from "@/lib/actions/define";
+import { defineAction, type ActionPreview } from "@/lib/actions/define";
+import { digest, quoted } from "@/lib/actions/preview";
+import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import type { Db } from "@/lib/domain/db";
 import { content_items, people, proposed_changes, rfp_opportunities } from "@/lib/domain/schema";
 import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
@@ -158,6 +160,32 @@ export function mayDecide(db: Db, change_id: string, who: Decider): boolean {
   return !c || decideRule(db, c, who);
 }
 
+/**
+ * WO-ask step 2: what placing an answer's change in the library would do, for its card. Reads what
+ * `placeChange` reads and writes nothing. An unreviewed import's title is a document's words, so
+ * the card's sentence comes back to Ask labelled.
+ */
+export function placeChangePreview(db: Db, input: { rfp_id: string; change_id: string; content_item_id: string; home: ChangeHome }, who: { ids: readonly string[]; role: Role }): ActionPreview | ActionRefusal {
+  const found = acceptedChange(db, input.change_id);
+  if (!found || found.change.rfp_id !== input.rfp_id) return refuse("invalid_input", "That change isn't accepted on an answer on this RFP, so it has no entry to place.");
+  const entry = found.rows.find((e) => e.content_item_id === input.content_item_id);
+  if (!entry) return refuse("invalid_input", "The entry doesn't read the words this change replaced.");
+  const trust = db.select({ trust: content_items.trust_status }).from(content_items).where(eq(content_items.content_item_id, entry.content_item_id)).get()?.trust ?? null;
+  const owner = entry.owner_id ? actorName(entry.owner_id, new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const))) : null;
+  const says =
+    input.home === "variant"
+      ? `Add a variant of ${quoted(entry.title)} with the answer's words, starting unreviewed`
+      : who.role === "super_admin" || isOwner(entry.owner_id, who.ids)
+        ? `Save ${quoted(entry.title)} as version ${entry.version + 1}, with the answer's words`
+        : `Send ${owner ?? "the Library"} the answer's words for ${quoted(entry.title)}, to accept`;
+  return {
+    says,
+    shows: { entry: entry.title, before: entry.body, after: entry.next, home: input.home },
+    versions: { [`content_items:${entry.content_item_id}`]: entry.version, [`proposed_changes:${input.change_id}`]: digest(found.change.decision, found.words) },
+    ...(trust === "imported_unreviewed" ? { from: "library_import" as const } : {}),
+  };
+}
+
 const ids = (p: { person_id: string; actor_id: string }) => [p.person_id, p.actor_id];
 
 /** Defined once (WO-ask step 0a): the choice under an accepted change, from its card or from Ask. */
@@ -172,6 +200,8 @@ export const CHANGE_HOME_ACTIONS = {
     input: z.object({ rfp_id: z.string().min(1).describe("The RFP's id."), change_id: z.string().min(1).describe("The accepted change's id, from the RFP's Changes page."), content_item_id: z.string().min(1).describe("The library entry's id."), home: z.enum(["variant", "update"]).describe("variant for a new variant of the entry, update to change the entry itself.") }),
     rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}`, "/content"],
+    preview: (i, { db, principal }) => placeChangePreview(db, i, { ids: ids(principal), role: principal.role }),
+    lasting: "The library keeps the new words: a variant joins the entry's family, an update is its next version, and a request waits on its owner.",
     run: (i, { db, principal }): HomeResult => {
       const c = db.select({ rfp_id: proposed_changes.rfp_id }).from(proposed_changes).where(eq(proposed_changes.proposed_change_id, i.change_id)).get();
       if (c?.rfp_id !== i.rfp_id) return { ok: false, message: "That change isn't on this RFP." };

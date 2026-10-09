@@ -11,6 +11,7 @@ import { assignTaskOwner, recordKickoffAnswers, setTaskStatus } from "./kickoff"
 import { kickoffQuestions, setKickoffQuestions } from "./kickoff-questions";
 import { confirmTierAndPlan } from "./plan";
 import { addTask, editMilestone, editTask, removeTask, setMilestoneStatus } from "./plan-edits";
+import * as P from "./plan-previews";
 
 /**
  * Plan & assign, defined once (WO-ask step 0a, the tracer bullet). The page's buttons serve these
@@ -36,6 +37,8 @@ export const PLAN_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id }),
+    preview: (i, { db }) => P.drawPreview(db, i),
+    lasting: "Drafting runs a model, charged to you, and replaces the tasks and milestones already on the plan, with their owners and dates.",
     rfp: onRfp,
     run: (i, { db, principal }): Said => {
       const r = startStep(db, gateway, i.rfp_id, "plan", { actor_id: principal.actor_id });
@@ -52,6 +55,8 @@ export const PLAN_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id }),
+    preview: (i, { db }) => P.sortPreview(db, i),
+    lasting: "Sorting runs a model, charged to you, and each document stays where it is sorted until someone moves it.",
     rfp: onRfp,
     run: async (i, { db, principal }): Promise<Said> => {
       const r = await sortRequiredForms(db, gateway, i.rfp_id, `forms-${i.rfp_id}-${Date.now()}`, { type: "user", id: principal.actor_id });
@@ -68,6 +73,8 @@ export const PLAN_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, required_artifact_id: z.string().min(1).describe("The required document's id, from Plan & assign."), kind: z.enum(["form", "document"]).describe("form for Forms, document for Exhibits.") }),
+    preview: (i, { db }) => P.movePreview(db, i),
+    lasting: "The document stays where it is moved: no later sort moves it back.",
     rfp: onRfp,
     run: (i, { db, principal }): Said => setFormKind(db, { ...i, actor_id: principal.actor_id }),
   }),
@@ -126,6 +133,8 @@ export const PLAN_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, answers: z.record(z.string(), z.string()).describe("Each answer, keyed by its kick-off question's id."), asked: z.array(z.object({ id: z.string(), text: z.string().max(300) })).describe("The kick-off questions as Plan & assign shows them.") }),
+    preview: (i, { db }) => P.kickoffAnswersPreview(db, i),
+    lasting: "The answers saved now are replaced for everyone planning this RFP; the record keeps the earlier ones.",
     rfp: onRfp,
     run: (i, { db, principal }): Said => {
       const result = recordKickoffAnswers(db, { ...i, actor_id: principal.actor_id });
@@ -146,6 +155,8 @@ export const PLAN_ACTIONS = {
     who: "super_admin",
     undo: "none",
     input: z.object({ questions: z.array(z.object({ id: z.string().nullable(), text: z.string() })) }),
+    preview: (i, { db }) => P.kickoffQuestionsPreview(db, i),
+    lasting: "Every plan asks the new questions from now on; answers already saved keep their own question's words.",
     // Every RFP's plan asks these questions.
     refresh: () => ["/rfps"],
     run: (i, { db, principal }): Said => {
@@ -163,6 +174,8 @@ export const PLAN_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, task_id, owner_id: z.string().nullable().describe("The person's id, from Plan & assign's people, or null to give the task back to its role.") }),
+    preview: (i, { db, principal }) => P.assignPreview(db, i, principal),
+    lasting: "The task stays where it goes until someone assigns it again.",
     rfp: onRfp,
     run: (i, { db, principal }): Said => {
       const result = assignTaskOwner(db, { ...i, actor_id: principal.actor_id });
@@ -180,6 +193,8 @@ export const PLAN_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, task_id, status: z.string().describe(`One of ${TASK_STATUS.join(", ")}.`) }),
+    preview: (i, { db }) => P.taskStatusPreview(db, i),
+    lasting: "Everyone on the plan sees the new status until someone sets another.",
     rfp: onRfp,
     run: (i, { db, principal }): Said => {
       const result = setTaskStatus(db, { ...i, actor_id: principal.actor_id });
@@ -197,6 +212,8 @@ export const PLAN_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, title: z.string(), due: day("When it is due") }),
+    preview: (i, { db }) => P.addTaskPreview(db, i),
+    lasting: "The task stays on the plan until someone takes it off.",
     rfp: onRfp,
     run: (i, { db, principal }): Said => {
       const result = addTask(db, { ...i, actor_id: principal.actor_id });
@@ -214,6 +231,8 @@ export const PLAN_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, task_id, title: z.string(), due: day("When it is due") }),
+    preview: (i, { db }) => P.editTaskPreview(db, i),
+    lasting: "The old name and due date stay only in the record.",
     rfp: onRfp,
     run: (i, { db, principal }): Said => {
       const result = editTask(db, { ...i, actor_id: principal.actor_id });
@@ -231,6 +250,8 @@ export const PLAN_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, task_id }),
+    preview: (i, { db }) => P.removeTaskPreview(db, i),
+    lasting: "The task comes off the plan, with its owner and dates; only the record keeps what it was.",
     rfp: onRfp,
     run: (i, { db, principal }): Said => {
       const result = removeTask(db, { ...i, actor_id: principal.actor_id });
@@ -248,6 +269,8 @@ export const PLAN_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, milestone_id, title: z.string(), date: day("The milestone's date") }),
+    preview: (i, { db }) => P.editMilestonePreview(db, i),
+    lasting: "The old name and date stay only in the record.",
     rfp: onRfp,
     run: (i, { db, principal }): Said => {
       const result = editMilestone(db, { ...i, actor_id: principal.actor_id });
@@ -265,6 +288,8 @@ export const PLAN_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, milestone_id, status: z.string().describe(`One of ${MILESTONE_STATUS.join(", ")}.`) }),
+    preview: (i, { db }) => P.milestoneStatusPreview(db, i),
+    lasting: "Everyone on the plan sees the new status until someone sets another.",
     rfp: onRfp,
     run: (i, { db, principal }): Said => {
       const result = setMilestoneStatus(db, { ...i, actor_id: principal.actor_id });

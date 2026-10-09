@@ -1,32 +1,38 @@
 {
- "key": "ebe96df7d9c4e0db57290f0d8f7ee836",
+ "key": "e783bdb45dfbe912870f4263ddc5ee69",
  "chunks": [
   {
    "type": "stream-start",
-   "warnings": []
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
   },
   {
    "type": "tool-input-start",
-   "id": "call_3EWYCwkEoXaPk7XCFCvihOk2",
+   "id": "call_uEuLEkzlLDavmHwy0wHkWXFb",
    "toolName": "file_read"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_3EWYCwkEoXaPk7XCFCvihOk2",
+   "id": "call_uEuLEkzlLDavmHwy0wHkWXFb",
    "delta": "{\"file_id\":\"⟨id:6⟩\",\"from\":1}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_3EWYCwkEoXaPk7XCFCvihOk2"
+   "id": "call_uEuLEkzlLDavmHwy0wHkWXFb"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_3EWYCwkEoXaPk7XCFCvihOk2",
+   "toolCallId": "call_uEuLEkzlLDavmHwy0wHkWXFb",
    "toolName": "file_read",
    "input": "{\"file_id\":\"⟨id:6⟩\",\"from\":1}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_056209f844f9b466006ac884e7288887d284096484cf1ce106"
+     "itemId": "fc_05f989de7dc8183c006ac89140aa6887d2b3c0f251a7284831"
     }
    }
   },
@@ -37,10 +43,10 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 3765,
+     "total": 5809,
      "noCache": 3,
-     "cacheRead": 3448,
-     "cacheWrite": 314
+     "cacheRead": 5484,
+     "cacheWrite": 322
     },
     "outputTokens": {
      "total": 43,
@@ -48,21 +54,21 @@
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 3765,
+     "input_tokens": 5809,
      "input_tokens_details": {
-      "cache_write_tokens": 314,
-      "cached_tokens": 3448
+      "cache_write_tokens": 322,
+      "cached_tokens": 5484
      },
      "output_tokens": 43,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 3808
+     "total_tokens": 5852
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_056209f844f9b466006ac884e6661087d2bce676abea64b528",
+     "responseId": "resp_05f989de7dc8183c006ac8913fc5dc87d28a1e8e11fc90df7e",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

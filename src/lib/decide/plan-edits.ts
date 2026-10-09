@@ -37,7 +37,7 @@ export function planDay(day: string): string | null {
 }
 
 /** Why a day can't go on this RFP's plan, or null when it can. */
-function pastDeadline(db: Db, rfp_id: string, day: string): string | null {
+export function pastDeadline(db: Db, rfp_id: string, day: string): string | null {
   const rfp = db.select({ deadline: rfp_opportunities.submission_deadline, zone: rfp_opportunities.submission_timezone }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   const at = readInstant(rfp?.deadline, rfp?.zone);
   if (!at) return null;
@@ -45,7 +45,7 @@ function pastDeadline(db: Db, rfp_id: string, day: string): string | null {
   return day.slice(0, 10) > last ? `That's after the submission deadline, ${plannedDay(last)}. Pick a day on or before it.` : null;
 }
 
-function cleanTitle(title: string): string | { error: string } {
+export function cleanTitle(title: string): string | { error: string } {
   const text = title.replace(/\s+/g, " ").trim();
   if (!text) return { error: "Give it a name." };
   if (text.length > TITLE_MAX) return { error: `Keep the name under ${TITLE_MAX} characters.` };

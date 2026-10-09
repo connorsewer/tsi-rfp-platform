@@ -5,6 +5,7 @@ import { askActsOn } from "@/lib/ask/flag";
 import { getDb, type Db } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
 import { isClosed } from "@/lib/rfp/lifecycle";
+import type { UntrustedSource } from "@/lib/ask/untrusted";
 import type { Principal } from "./principal";
 import { once } from "./calls";
 import { refuse, type ActionRefusal } from "./refusal";
@@ -38,8 +39,10 @@ export interface ActionPreview {
   says: string;
   /** The before and after, in the act's own shape, for the card to draw. */
   shows?: unknown;
-  /** Each record read, as "table:id", at its version (or updated_at when it has none). */
+  /** Each record read, as "table:id", at its version, or a digest of the fields read when its table keeps none (`./preview`). */
   versions: Record<string, number | string>;
+  /** Where words in `says` came from when nobody at TSI wrote them (a form's name is the buyer's), so Ask reads them labelled. */
+  from?: UntrustedSource;
 }
 
 export interface ActionDef<S extends z.ZodType = z.ZodType, R = unknown> {
@@ -63,8 +66,18 @@ export interface ActionDef<S extends z.ZodType = z.ZodType, R = unknown> {
   rfp?(input: z.output<S>): string;
   /** The pages the act changes, refreshed after it runs. Defaults to the RFP's pages. */
   refresh?(input: z.output<S>): string[];
-  /** A `show` act's card: what it says and the versions it read. A card can't be made without one. */
-  preview?(input: z.output<S>, ctx: ActionContext): ActionPreview;
+  /**
+   * The act's card: what pressing it does and the versions it read. A card can't be made without one.
+   * It refuses, in the one shape, when there is nothing to show: the record is gone, or the act would
+   * change nothing. Drawn again at the press, where a refusal reads as `moved_on`.
+   */
+  preview?(input: z.output<S>, ctx: ActionContext): ActionPreview | ActionRefusal;
+  /**
+   * What stays once a do act with no reverse has run, the consequence its card names beside "Can't
+   * be undone" (WO-ask step 2): "The plan's tasks and milestones are replaced." Every such act has one
+   * (`define.test.ts`); an act Undo this turn reverses has none.
+   */
+  readonly lasting?: string;
   /** The input fields a person may change on the card before pressing; every other field is fixed. */
   readonly editable?: readonly (keyof z.output<S> & string)[];
   run(input: z.output<S>, ctx: ActionContext): R | Promise<R>;

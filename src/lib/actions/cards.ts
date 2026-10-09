@@ -7,8 +7,9 @@ import type { Db } from "@/lib/domain/db";
 import { ask_conversations, ask_turns, proposed_changes } from "@/lib/domain/schema";
 import { sha256Hex } from "@/lib/text/hash";
 import { once } from "./calls";
-import { checkAction, refreshOf, runAction, type ActionDef, type Who } from "./define";
+import { checkAction, refreshOf, runAction, type ActionDef, type ActionPreview, type Who } from "./define";
 import { appendEvent } from "./events";
+import { canonical } from "./preview";
 import type { Principal } from "./principal";
 import { isActionRefusal, refuse, type ActionRefusal } from "./refusal";
 import { REGISTRY } from "./registry";
@@ -29,21 +30,9 @@ import { REGISTRY } from "./registry";
  */
 
 export type Card = typeof proposed_changes.$inferSelect & { action: string };
-export type Minted = { ok: true; card_id: string; says: string };
+export type Minted = { ok: true; card_id: string; says: string; from?: ActionPreview["from"] };
 export type Pressed = { ok: true; message: string; refresh: string[]; result?: unknown; version?: number | null; target?: { target_type: string; target_id: string } };
 export type PressInput = { card_id: string; decision: "accepted" | "rejected"; edits?: Record<string, unknown> };
-
-/** JSON with its keys in order, so the same card always seals the same way after a trip through the database. */
-function canonical(value: unknown): string {
-  if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
-  if (value && typeof value === "object")
-    return `{${Object.keys(value)
-      .filter((k) => (value as Record<string, unknown>)[k] !== undefined)
-      .sort()
-      .map((k) => `${JSON.stringify(k)}:${canonical((value as Record<string, unknown>)[k])}`)
-      .join(",")}}`;
-  return JSON.stringify(value ?? null);
-}
 
 type Sealed = Pick<Card, "proposed_change_id" | "action" | "action_input" | "preview" | "versions_read" | "created_by" | "batch_id" | "rfp_id">;
 const sealOf = (c: Sealed) => sha256Hex(canonical([c.proposed_change_id, c.action, c.action_input, c.preview, c.versions_read, c.created_by, c.batch_id, c.rfp_id]));
@@ -81,6 +70,7 @@ export async function mintCard<S extends z.ZodType>(
     if (!checked.ok) return checked;
     const input = checked.input as Record<string, unknown>;
     const drawn = preview(checked.input, { db, principal });
+    if (isActionRefusal(drawn)) return drawn;
     const card: Sealed = {
       proposed_change_id: randomUUID(),
       action: def.name,
@@ -115,7 +105,7 @@ export async function mintCard<S extends z.ZodType>(
         metadata: { source: "chat", batch_id: card.batch_id, action: def.name, count: 1 },
       });
     });
-    return { ok: true, card_id: card.proposed_change_id, says: drawn.says };
+    return { ok: true, card_id: card.proposed_change_id, says: drawn.says, ...(drawn.from ? { from: drawn.from } : {}) };
   };
   return opts.idempotency_key ? once(db, { key: opts.idempotency_key, action: def.name, principal }, mint) : mint();
 }
@@ -225,6 +215,8 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
   const checked = checkAction(def, principal, input, db);
   if (!checked.ok) return checked;
   const now = def.preview?.(checked.input, { db, principal });
+  // A preview that can't be drawn now (the record is gone, or the act would change nothing) is a card that moved on.
+  if (now && isActionRefusal(now)) return refuse("moved_on", now.message);
   if (!now || !sameVersions(card.versions_read, now.versions)) return refuse("moved_on", "Something on this card changed since it was made. Read it again: ask for a fresh card.");
 
   const edits = body.edits ?? {};

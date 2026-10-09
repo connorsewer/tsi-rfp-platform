@@ -52,6 +52,11 @@ export function kickoffQuestions(db: Db): KickoffQuestion[] {
 
 export type QuestionsResult = { ok: true; changed: boolean; questions: KickoffQuestion[]; summary: string } | { ok: false; error: string };
 
+/** What saving a list would do, before anything is saved: the list as it would stand, and what moved. */
+export type QuestionsPlan =
+  | { ok: true; before: KickoffQuestion[]; next: KickoffQuestion[]; added: KickoffQuestion[]; renamed: { id: string; from: string; to: string }[]; removed: KickoffQuestion[]; reordered: boolean; changed: boolean; summary: string }
+  | { ok: false; error: string };
+
 /**
  * A super admin saves the list: questions kept by id (renamed or not), new ones with `id: null`,
  * in the order given. One `kickoff.questions_changed` event with what was added, renamed,
@@ -60,38 +65,11 @@ export type QuestionsResult = { ok: true; changed: boolean; questions: KickoffQu
 export function setKickoffQuestions(db: Db, input: { questions: { id: string | null; text: string }[]; actor_id: string }, now = new Date()): QuestionsResult {
   const actor_id = input.actor_id.trim();
   if (!actor_id) return { ok: false, error: "A person has to change the kick-off questions." };
-  const before = kickoffQuestions(db);
-  const known = new Map(before.map((q) => [q.id, q] as const));
-
-  const next: KickoffQuestion[] = [];
-  const seenText = new Set<string>();
-  for (const q of input.questions) {
-    const text = q.text.replace(/\s+/g, " ").trim();
-    if (!text) continue;
-    if (text.length > MAX_QUESTION_CHARS) return { ok: false, error: `Keep each question under ${MAX_QUESTION_CHARS} characters.` };
-    const folded = text.toLowerCase();
-    if (seenText.has(folded)) return { ok: false, error: `"${text}" is on the list twice.` };
-    seenText.add(folded);
-    if (q.id !== null && !known.has(q.id)) return { ok: false, error: "The questions changed while you were editing. Reload to see them." };
-    if (q.id !== null && next.some((n) => n.id === q.id)) return { ok: false, error: "A question is on the list twice. Reload to see the list." };
-    // A template question typed back in takes its old id, so its answers and suggestions come back with it.
-    const template = q.id === null ? DEFAULT_KICKOFF_QUESTIONS.find((d) => d.text.toLowerCase() === folded && !input.questions.some((o) => o.id === d.id)) : undefined;
-    next.push({ id: q.id ?? template?.id ?? `q_${randomBytes(4).toString("hex")}`, text });
-  }
-  if (!next.length) return { ok: false, error: "Keep at least one question." };
-  if (next.length > MAX_KICKOFF_QUESTIONS) return { ok: false, error: `A kick-off asks at most ${MAX_KICKOFF_QUESTIONS} questions.` };
-
-  const nextIds = new Set(next.map((q) => q.id));
-  const added = next.filter((q) => !known.has(q.id));
-  const removed = before.filter((q) => !nextIds.has(q.id));
-  const renamed = next.flatMap((q) => {
-    const was = known.get(q.id);
-    return was && was.text !== q.text ? [{ id: q.id, from: was.text, to: q.text }] : [];
-  });
-  const keptOrder = (list: KickoffQuestion[]) => list.filter((q) => known.has(q.id) && nextIds.has(q.id)).map((q) => q.id).join();
-  const reordered = keptOrder(before) !== keptOrder(next);
-  if (!added.length && !removed.length && !renamed.length && !reordered) return { ok: true, changed: false, questions: before, summary: "Nothing changed." };
-  const said = summary(added.length, renamed.length, removed.length, reordered);
+  const plan = planQuestions(db, input.questions);
+  if (!plan.ok) return plan;
+  const { before, next, added, renamed, removed, reordered } = plan;
+  if (!plan.changed) return { ok: true, changed: false, questions: before, summary: plan.summary };
+  const said = plan.summary;
 
   const isDefault = JSON.stringify(next) === JSON.stringify(DEFAULT_KICKOFF_QUESTIONS);
   const row = { path: KICKOFF_QUESTIONS_PATH, value_json: next, approved_by: actor_id, approved_at: now.toISOString(), note: null };
@@ -112,6 +90,42 @@ export function setKickoffQuestions(db: Db, input: { questions: { id: string | n
     metadata: { added, renamed, removed, reordered, questions: next },
   });
   return { ok: true, changed: true, questions: next, summary: said };
+}
+
+/** The list a save would leave, checked, and what it adds, renames, removes and reorders. Saves nothing: a card reads it too (WO-ask step 2). */
+export function planQuestions(db: Db, questions: readonly { id: string | null; text: string }[]): QuestionsPlan {
+  const before = kickoffQuestions(db);
+  const known = new Map(before.map((q) => [q.id, q] as const));
+
+  const next: KickoffQuestion[] = [];
+  const seenText = new Set<string>();
+  for (const q of questions) {
+    const text = q.text.replace(/\s+/g, " ").trim();
+    if (!text) continue;
+    if (text.length > MAX_QUESTION_CHARS) return { ok: false, error: `Keep each question under ${MAX_QUESTION_CHARS} characters.` };
+    const folded = text.toLowerCase();
+    if (seenText.has(folded)) return { ok: false, error: `"${text}" is on the list twice.` };
+    seenText.add(folded);
+    if (q.id !== null && !known.has(q.id)) return { ok: false, error: "The questions changed while you were editing. Reload to see them." };
+    if (q.id !== null && next.some((n) => n.id === q.id)) return { ok: false, error: "A question is on the list twice. Reload to see the list." };
+    // A template question typed back in takes its old id, so its answers and suggestions come back with it.
+    const template = q.id === null ? DEFAULT_KICKOFF_QUESTIONS.find((d) => d.text.toLowerCase() === folded && !questions.some((o) => o.id === d.id)) : undefined;
+    next.push({ id: q.id ?? template?.id ?? `q_${randomBytes(4).toString("hex")}`, text });
+  }
+  if (!next.length) return { ok: false, error: "Keep at least one question." };
+  if (next.length > MAX_KICKOFF_QUESTIONS) return { ok: false, error: `A kick-off asks at most ${MAX_KICKOFF_QUESTIONS} questions.` };
+
+  const nextIds = new Set(next.map((q) => q.id));
+  const added = next.filter((q) => !known.has(q.id));
+  const removed = before.filter((q) => !nextIds.has(q.id));
+  const renamed = next.flatMap((q) => {
+    const was = known.get(q.id);
+    return was && was.text !== q.text ? [{ id: q.id, from: was.text, to: q.text }] : [];
+  });
+  const keptOrder = (list: KickoffQuestion[]) => list.filter((q) => known.has(q.id) && nextIds.has(q.id)).map((q) => q.id).join();
+  const reordered = keptOrder(before) !== keptOrder(next);
+  const changed = !!(added.length || removed.length || renamed.length || reordered);
+  return { ok: true, before, next, added, renamed, removed, reordered, changed, summary: changed ? summary(added.length, renamed.length, removed.length, reordered) : "Nothing changed." };
 }
 
 const n = (k: number, one: string, many: string) => `${k} ${k === 1 ? one : many}`;

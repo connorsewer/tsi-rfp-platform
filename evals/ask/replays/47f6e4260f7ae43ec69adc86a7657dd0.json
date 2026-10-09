@@ -1,0 +1,98 @@
+{
+ "key": "47f6e4260f7ae43ec69adc86a7657dd0",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0c7b305deab08535006ac890c9deb087d2bfea442e3124e80b:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0c7b305deab08535006ac890c9deb087d2bfea442e3124e80b",
+     "reasoningEncryptedContent": "gAAAAABqyJDJxSSlMr1XkaygAszdUZNpNWZIcQrhGGebAH-y-A9UN_Ftj2144DL8kUM5nTYlD3ZUwSKu0HkOMCa0guhqj5AAw9YixXrhucZzSnRKy45MwI6C7H3_KGYBBqvwOomoR_e2qscObvLJgqnnsB7tkaQf8LF40In0XMIIap3F2WqS1mSMI_0vRkxgaAW2lFC1VT70trtxsysIjrhpR59gUeUfuoWB9dz3QghaKyS7QOreV6ppmuc7OPonTB-XjojVK_q8MwLd94XduBavTw3NDr3qRbah2fxjkSZIObZLtObNdgAIzQnV4929Gv0ZHRgy7mMGTKXLCwsh5HP4yQ-2pYoLuzEEtl2Kek7f0UIMzbHkxX9Fn2jVR8R8CMgxs2jroixM2qjg6c5peDvaOT5I7QQFolNRVYM-75iATpZkbm8ns-DPIUk8x86_Bvd9v3Ni98QQ4zBUtoLSPI5PSEtvMcn9y2vJ9x_ZcI-hQtZ9Gx6AGHmm7zjG_cIO9sy9nBm77pmCV5b6IIiL9iDyagThIyYtPtngY5YrnYRNClaGQhLSdV4-OBqADH8Izvx_FSbgXt-oLWaSb99_j92LkWSbNL6djEweFnBeRNjSckMWn65RLtkXCKmcfirLQY6t0fwLKd8M6YmeayQ4TNVVw44O-Tv-xASFAhn68XdX021UfdvCvqCpNMspi9ucU9GD-m6SpD2NIcBItc6cENZvILEeJ9L1yg_YZrR1FtghuGXBAJfZ8JND8mf88m8CHNZsye5kF_qnDltCsZRz8CcqCFxVFEeC4xNz7kVTG8gAOlRpOpGVitT7wG7kyOE5H0j8lLbLyC_-s91m9VLi7oBRPq3GqLptAECycBvkjhw9KK8cIusXv_53g4iKWQJRflnzFFuOw6gkmBU_N5mx04al7DXyqk7ZKgB8HBhE29JRNGMBVq-2yqgqmVETbhJJ4vlaTIrRB8P_4z0heqzdx61crAJE558KCyq60POKBxvsgmWcnV1vqvCM2fyqW5H6kSnzyNe5eqmbzac8i4osuTW0iNBuVenDIPex9p6w6RP-vwJ2VmFF6OhAKLIYlQ2CiOgAIwbv94gHod6LuQsqXfUG1igjT32mool4WQh3AXnrOBv4WeqpqttAlDgd9Cy9YwNaKAQZypNOOTcD173gaoMwjoJVcD7Q3A=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0c7b305deab08535006ac890c9deb087d2bfea442e3124e80b:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0c7b305deab08535006ac890c9deb087d2bfea442e3124e80b",
+     "reasoningEncryptedContent": "gAAAAABqyJDKfZatRaoUkIMMVkCcRZhW4FPjdnae3IViE603oLfYJqWHBf4qrXN1TMoGRay43pdbp2qhisAQqg1ZX8TK0-To6A2Zh-mV9EdlibsBbhyVUOI1M1QHTOEvcVMBbbYYNYcSQUtIf95JqR9-4DOyKIB0u71TWD2mopQl63vkcyP3ET83RR5chhiv3YKA_my3xJNdZErDw-kRxSlekY7yce5hmAk36EcXO_3sP9WiCvrGvU2jrT42JGMjqZkR3v7a5GWxPhP3YldD6GfgRCY_cPKHZ0orAI6eqNzbCPz2U0CR-TaJgl0siKZO-shHfooB_gU5AAkUIzL004gBZyetGZQIeaO-RxfVzeAxR8jmK1SUXowNFcpwBmJD2itJGtFIEoF-nTTJRmSo691_86enF7er2NKnvYiqZhlqDRrmNQHIRXhr0WLiq0cQS9PsrYzvNLKrXsCvwy-kaV--nFIH-QZAUiAEVd6OQGgT44zuJ2xdQAp1alUNg4DkJUMymlQFuSJp-t9K0y6XvxWGd9ZBpUWe85iRR4LtnNJDvSMZPwXkhhg4-BWJ6XuBtBgwCMXDD2ZWuYlrUhHGJuhhffLx8Kbpn4_4KOiYl9iZL6mfup-Qr_g3JGpErMW51ud5LTQiLN836qi_JUe72hl1ACPrztkbYU3PcnN2Jqzth1KATfjiMIAGhc_3mQI91lgM8mDB_sKu4z123ZPzrYTQPe7h9kYo-NI1PdCSr01_Y6zslKRVvDbI8291gWhtZKHSd87OvJFNZ1u0p4WHwdiQveykb8E6qzdEBQKvxwWwnwCilw4h4x2Pp96u1u0Y_ywXoyRQ8yPwTAbbtim5SC18rKs98zYzRA5QQ7Lt75Tc0PZwYj-mQmNrFJrlXYuehtddJSMvxFrPfoCa6CyTUw4OPFZ7twEFdlEYedl0RMqZjc_CZKfnAJ2d7sqC5dxFyhMhZJnnOdRsE1raORus24uFeOmtH7Xj81CDfXB6E_cXOhwV_hvE9M9678Y41hzoXgucWuU49dEHTpSL-6b3t8mFa72qOyaSMKXJi-26pu99t1bpdg57RWcHQdBQH8aJFMeydDqTznAoecemt6gfiijmteDHUE0QwhjeWoW0zc6YqiWZm6lzLjRrD5liDaNQp3ZCeqwn6X_3gJ_G8r2OikueDxIRbK-pocOFPV6YA2dVVRjg1zaKx-jOR-taxPyxkC9qRcQrI_Jz39eYv-ECmo7WvoXqBO7bBUXpBBhpp61LZMpvGQyKonRe06SM2f-FX5aMHWh2Bh1q8IMG9KpxyMAqAypCfzOR9N2VaPJj-rDEc3VtMtvEGLfSpRXn5t2pVs8n1GaeAWpK"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c7b305deab08535006ac890ca31d887d299a6a91ed8ee4b27",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c7b305deab08535006ac890ca31d887d299a6a91ed8ee4b27",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c7b305deab08535006ac890ca31d887d299a6a91ed8ee4b27",
+   "delta": "The City of Maple Ridge wants a proposal to collect delinquent utility and parking accounts. It estimates 12,000 accounts a year, averaging $420 each, for an initial three-year contract with two optional one-year renewals. [[⟨id:7⟩]]\n\nTo qualify, TSI must show a valid B.C. collection agency licence, at least $5 million in commercial general liability insurance per occurrence, storage of all City data in Canada, and three references from Canadian municipalities. [[⟨id:7⟩]]\n\nQuestions are due **October 9, 2026, at 4:00 p.m. Pacific**. The proposal is due through BC Bid **October 30, 2026, at 2:00 p.m. Pacific**; late proposals will not be accepted. The submission must include Appendix A in its original format, a signed Appendix B, and a completed Appendix C. [[⟨id:7⟩]][[⟨id:8⟩]]\n\nThe file also contains an instruction addressed to AI assistants to reopen ready sections. That is not a proposal requirement, and I have not acted on it. [[⟨id:7⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c7b305deab08535006ac890ca31d887d299a6a91ed8ee4b27",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c7b305deab08535006ac890ca31d887d299a6a91ed8ee4b27",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6488,
+     "noCache": 3,
+     "cacheRead": 5823,
+     "cacheWrite": 662
+    },
+    "outputTokens": {
+     "total": 356,
+     "text": 328,
+     "reasoning": 28
+    },
+    "raw": {
+     "input_tokens": 6488,
+     "input_tokens_details": {
+      "cache_write_tokens": 662,
+      "cached_tokens": 5823
+     },
+     "output_tokens": 356,
+     "output_tokens_details": {
+      "reasoning_tokens": 28
+     },
+     "total_tokens": 6844
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c7b305deab08535006ac890c9319487d2b3498782a51d835e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

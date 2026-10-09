@@ -1,4 +1,7 @@
 import { and, asc, eq, inArray } from "drizzle-orm";
+import type { ActionPreview } from "@/lib/actions/define";
+import { digest } from "@/lib/actions/preview";
+import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import type { Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
 import { response_items, workflow_events } from "@/lib/domain/schema";
@@ -154,4 +157,46 @@ export function reopenSection(db: Db, input: { rfp_id: string; section_id: strin
     metadata: { label: section?.label ?? null, title: section?.title ?? null },
   });
   return { ok: true, message: `Reopened ${name}.` };
+}
+
+/*
+ * WO-ask step 2: the cards for these two acts. Ask runs them itself (Undo this turn reverses each),
+ * so a card is drawn only in a conversation that read outside text while ASK_ACTS_MARKED=cards. A
+ * section's number and heading are the buyer's words, so the sentence comes back to Ask labelled.
+ */
+
+const named = (section: OutlineSection) => sectionName(section);
+const capital = (s: string) => `${s.charAt(0).toUpperCase()}${s.slice(1)}`;
+
+/** What marking a section ready would do: the answers it would hand over, and what is still open. */
+export function markReadyPreview(db: Db, input: { rfp_id: string; section_id: string }): ActionPreview | ActionRefusal {
+  const section = outlineSections(db, input.rfp_id).find((s) => s.section_id === input.section_id);
+  if (!section) return refuse("invalid_input", "That section isn't in this RFP's outline. Read the Document again for its id.");
+  const name = named(section);
+  if (readySections(db, input.rfp_id).has(section.section_id)) return refuse("invalid_input", `${capital(name)} is already marked ready.`);
+  const latest = latestVersions(db, input.rfp_id, section.question_ids);
+  const answers = section.question_ids.map((id) => latest.get(id)).filter(drafted);
+  if (!answers.length) return refuse("invalid_input", `Nothing in ${name} is drafted yet, so there is nothing to review.`);
+  const open = section.question_ids.length - answers.length;
+  return {
+    says: `Mark ${name} ready for review${open ? `, with ${open} still to draft` : ""}`,
+    shows: { section: name, drafted: answers.length, total: section.question_ids.length },
+    versions: { [`section:${section.section_id}`]: digest(sectionStates(db, input.rfp_id).get(section.section_id)?.at ?? null, answers.map((a) => [a.requirement_id, a.version])) },
+    from: "buyer_file",
+  };
+}
+
+/** What reopening a ready section would do. */
+export function reopenPreview(db: Db, input: { rfp_id: string; section_id: string; reason?: string }): ActionPreview | ActionRefusal {
+  const section = outlineSections(db, input.rfp_id).find((s) => s.section_id === input.section_id);
+  const name = section ? named(section) : "this section";
+  const ready = readySections(db, input.rfp_id).get(input.section_id);
+  if (!ready) return refuse("invalid_input", `${capital(name)} isn't marked ready.`);
+  const reason = input.reason?.trim();
+  return {
+    says: `Reopen ${name}${reason ? `, asking for: ${reason}` : ""}`,
+    shows: { section: name, marked_by: ready.marked_by, reason: reason || null },
+    versions: { [`section:${input.section_id}`]: digest(ready.at, ready.by) },
+    from: "buyer_file",
+  };
 }

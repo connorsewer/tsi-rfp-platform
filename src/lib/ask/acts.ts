@@ -7,7 +7,7 @@ import { definitions } from "@/lib/actions/registry";
 import type { Db } from "@/lib/domain/db";
 import { askActsOn, markedActsOnCards } from "./flag";
 import { isMarked } from "./store";
-import { sourcesIn } from "./untrusted";
+import { outside, sourcesIn, type Outside } from "./untrusted";
 import type { TurnMemo } from "./view";
 
 /**
@@ -106,7 +106,7 @@ export interface ActContext {
 /** One act tool's result, as the model and the saved turn see it. */
 export type ActResult =
   | { ok: false; code: string; error: string; fix: string }
-  | { ok: true; card: { id: string; says: string; undo: ActionDef["undo"] }; waits: string }
+  | { ok: true; card: { id: string; says: string | Outside | null; undo: ActionDef["undo"] }; waits: string }
   | { ok: true; did: string; said: string | null; undo: ActionDef["undo"]; opens: string | null; recorded: { turn_id: string; via: "ask"; marked?: true } };
 
 /** The act tools for one turn: one per definition the person's role may run and Ask may take (`actWay`). */
@@ -144,7 +144,9 @@ async function act(ctx: ActContext, def: ActionDef, way: "runs" | "card", input:
     if (!def.preview) return failed(refuse("not_allowed", "This conversation read text from outside TSI, so Ask puts its changes on cards, and this one has no card yet. Make this change on the page."));
     const minted = await mintCard(ctx.db, def, principal, input, { idempotency_key });
     if (isActionRefusal(minted)) return failed(minted);
-    return { ok: true, card: { id: minted.card_id, says: minted.says, undo: def.undo }, waits: "The person presses the card to run it. Say what it will do; don't say it is done." };
+    // A card's sentence can carry a buyer's words (a form's name), which Ask reads labelled, as on the page.
+    const says = minted.from ? outside(minted.from, minted.says) : minted.says;
+    return { ok: true, card: { id: minted.card_id, says, undo: def.undo }, waits: "The person presses the card to run it. Say what it will do; don't say it is done." };
   }
 
   let ran: unknown = input;
