@@ -6,7 +6,9 @@ import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { closeRfp } from "./close";
-import { deleteRfp, deletedCrmRecordIds, rfpDeletePreview } from "./delete";
+import { keepPrompt } from "@/lib/ai-gateway/prompts";
+import { ENDED_BY_ERASURE } from "@/lib/ask/store";
+import { DELETED_RFP, deleteRfp, deletedCrmRecordIds, rfpDeletePreview } from "./delete";
 import { duplicateIds } from "./duplicates";
 import { funnel } from "@/lib/insights/leadership";
 
@@ -216,6 +218,76 @@ describe("deleting an RFP (D-145)", () => {
   });
 });
 
+describe("the copies go too (G-11c)", () => {
+  const run = (rfp_id: string | null, prompt_hash: string, output: unknown) => ({
+    rfp_id, correlation_id: "c", task_id: "AI-TASK-009", task_version: "1", kind: "generate" as const, provider: "openai" as const,
+    model_id: "m", prompt_hash, schema_version: "1", status: "ok" as const, cost_usd: 0.02, output,
+  });
+  const talk = (db: Db, scope: "rfp" | "across", rfp_id: string | null, title: string, said: string, status: "done" | "needs_you" = "done") => {
+    const c = db.insert(S.ask_conversations).values({ person_id: "p1", actor_id: NIKKI, scope, rfp_id, title }).returning().get();
+    const turn_id = `ask.${NIKKI}.${c.conversation_id}`;
+    db.insert(S.ask_turns).values({ turn_id, conversation_id: c.conversation_id, ordinal: 0, actor_id: NIKKI, status, tier: "fast", context: { path: "/rfps" } }).run();
+    db.insert(S.ask_parts).values({ turn_id, role: "assistant", step: 0, ordinal: 0, part: { type: "text", text: said } }).run();
+    return { conversation_id: c.conversation_id, turn_id };
+  };
+
+  it("drops what its AI runs wrote and its unshared prompts, and keeps what they cost", () => {
+    const db = openDb(":memory:");
+    const { rfp } = addRfp(db, "Test junk");
+    const other = addRfp(db, "Harbor County").rfp;
+    for (const h of ["mine", "shared", "theirs"]) keepPrompt(db, { prompt_hash: h.padEnd(64, "0"), task_id: "t", task_version: "1", system: "s", user: h });
+    db.insert(S.ai_runs).values([
+      run(rfp.rfp_id, "mine".padEnd(64, "0"), { text: "Our approach for Test junk" }),
+      run(rfp.rfp_id, "shared".padEnd(64, "0"), { text: "x" }),
+      run(null, "shared".padEnd(64, "0"), null),
+      run(other.rfp_id, "theirs".padEnd(64, "0"), { text: "y" }),
+    ]).run();
+
+    const goes = rfpDeletePreview(db, rfp.rfp_id)!.goes;
+    expect(goes).toEqual(expect.arrayContaining([{ label: "AI outputs (what the runs cost stays)", count: 2 }, { label: "kept prompt", count: 1 }]));
+    expect(deleteRfp(db, { rfp_id: rfp.rfp_id, confirm: "delete", actor_id: NIKKI }, null).ok).toBe(true);
+
+    const runs = db.select().from(S.ai_runs).all();
+    expect(runs).toHaveLength(4);
+    expect(runs.filter((r) => r.rfp_id === rfp.rfp_id).map((r) => [r.output, r.cost_usd])).toEqual([[null, 0.02], [null, 0.02]]);
+    expect(runs.find((r) => r.rfp_id === other.rfp_id)!.output).toEqual({ text: "y" });
+    expect(db.select({ h: S.prompts.prompt_hash }).from(S.prompts).all().map((r) => r.h.replace(/0+$/, "")).sort()).toEqual(["shared", "theirs"]);
+  });
+
+  it("takes its name and id out of other Ask conversations, and its own go with it", () => {
+    const db = openDb(":memory:");
+    const { rfp } = addRfp(db, "Test junk County");
+    const own = talk(db, "rfp", rfp.rfp_id, "Pricing", "Test junk County wants a fee.");
+    const across = talk(db, "across", null, "Compare Test junk County", `See /rfps/${rfp.rfp_id}/review.`);
+    const waiting = talk(db, "across", null, "Due dates", "Should I add a task to Test junk County?", "needs_you");
+    const quiet = talk(db, "across", null, "Harbor", "Nothing about it.", "needs_you");
+
+    expect(rfpDeletePreview(db, rfp.rfp_id)!.goes).toContainEqual({ label: `other Ask conversations will say "${DELETED_RFP}" instead`, count: 2 });
+    expect(deleteRfp(db, { rfp_id: rfp.rfp_id, confirm: "delete", actor_id: NIKKI }, null).ok).toBe(true);
+
+    expect(db.select().from(S.ask_conversations).where(eq(S.ask_conversations.conversation_id, own.conversation_id)).get()).toBeUndefined();
+    expect(db.select().from(S.ask_turns).where(eq(S.ask_turns.turn_id, own.turn_id)).get()).toBeUndefined();
+    const text = JSON.stringify([db.select().from(S.ask_conversations).all(), db.select().from(S.ask_parts).all()]);
+    expect(text).not.toMatch(/Test junk/);
+    expect(text).not.toContain(rfp.rfp_id);
+    expect(db.select().from(S.ask_conversations).where(eq(S.ask_conversations.conversation_id, across.conversation_id)).get()!.title).toBe(`Compare ${DELETED_RFP}`);
+    const ended = db.select().from(S.ask_turns).where(eq(S.ask_turns.turn_id, waiting.turn_id)).get()!;
+    expect(ended).toMatchObject({ status: "stopped", note: "Ended when an RFP it named was deleted" });
+    expect(ended.note).not.toBe(ENDED_BY_ERASURE);
+    expect(db.select().from(S.ask_turns).where(eq(S.ask_turns.turn_id, quiet.turn_id)).get()!.status).toBe("needs_you");
+  });
+
+  it("leaves a one-word name alone, since other conversations use the word, and still takes out its id", () => {
+    const db = openDb(":memory:");
+    const { rfp } = addRfp(db, "Benefits");
+    const across = talk(db, "across", null, "Benefits questions", `Benefits RFP is at /rfps/${rfp.rfp_id}.`);
+    expect(rfpDeletePreview(db, rfp.rfp_id)!.goes).toContainEqual({ label: `other Ask conversation will say "${DELETED_RFP}" instead`, count: 1 });
+    expect(deleteRfp(db, { rfp_id: rfp.rfp_id, confirm: "delete", actor_id: NIKKI }, null).ok).toBe(true);
+    expect(db.select().from(S.ask_conversations).where(eq(S.ask_conversations.conversation_id, across.conversation_id)).get()!.title).toBe("Benefits questions");
+    expect(JSON.stringify(db.select().from(S.ask_parts).all())).toContain(`Benefits RFP is at /rfps/${DELETED_RFP}.`);
+  });
+});
+
 describe("duplicates stay out of the counts (D-145)", () => {
   it("drops an RFP closed as a duplicate from the funnel, and only that one", () => {
     const db = openDb(":memory:");
@@ -260,7 +332,7 @@ describe("nothing left behind (D-160)", () => {
     "intake_events.recommended_owner_id": "a person",
     "domain_owners.domain_owner_id": "its own key",
     "ask_turns.conversation_id": "deleted with its conversation (on delete cascade), and its parts with it",
-    "prompts.task_id": "an AI task's name (AI-TASK-…), not a task row; the prompt stays with its run in the spend ledger until retention clears it",
+    "prompts.task_id": "an AI task's name (AI-TASK-…), not a task row; a prompt only the RFP's runs used goes with it (G-11c), a shared one stays until retention clears it",
   };
   const KEPT = new Set(["ai_runs", "shipped_answers"]);
 

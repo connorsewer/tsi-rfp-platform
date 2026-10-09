@@ -73,6 +73,7 @@ describe("type scale", () => {
       "components/tsi/sub-nav.tsx",
       "components/ui/button.tsx",
       "components/ui/input.tsx",
+      "components/ui/tabs.tsx",
       "components/ui/toggle.tsx",
       "components/write/answer-list.tsx",
       "components/write/facts-registry.tsx",

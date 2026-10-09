@@ -6,9 +6,11 @@ const FILLED = { low: 1, medium: 2, high: 3 } as const;
 
 /**
  * Confidence is a quantity, not a verdict: three neutral bars, the band word,
- * the number. Never a governance hue (DESIGN.md "Confidence meter").
+ * the number. Never a governance hue (DESIGN.md "Confidence meter"). A table cell drops the number
+ * (`score={false}`): the band word says it, and the detail beside the table carries the score
+ * (design audit B14).
  */
-export function ConfidenceMeter({ value, name = "Confidence", className, showName = false }: { value: number | null | undefined; name?: string; className?: string; showName?: boolean }) {
+export function ConfidenceMeter({ value, name = "Confidence", className, showName = false, score = true }: { value: number | null | undefined; name?: string; className?: string; showName?: boolean; score?: boolean }) {
   if (value === null || value === undefined) return <span className={cn("text-meta text-muted-foreground", className)}>Not scored</span>;
   const band = bandFor(value);
   return (
@@ -20,7 +22,7 @@ export function ConfidenceMeter({ value, name = "Confidence", className, showNam
         ))}
       </span>
       <b className="font-semibold text-foreground">{BAND_WORD[band]}</b>
-      <span>{value.toFixed(2)}</span>
+      {score && <span>{value.toFixed(2)}</span>}
       <span className="sr-only"> {name.toLowerCase()}</span>
     </span>
   );

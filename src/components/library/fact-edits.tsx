@@ -1,13 +1,12 @@
 "use client";
 
+import { TrustChip } from "./trust-chip";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Diff } from "@/components/export/changes-review";
 import { Button } from "@/components/ui/button";
-import { GovernanceChip } from "@/components/tsi/governance-chip";
-import { encode } from "@/components/tsi/governance-map";
 import type { FactEdit, FactEditGroup } from "@/lib/facts/edits";
 import { DismissWhy, decidedToast } from "./inbox-review";
 
@@ -15,10 +14,6 @@ type Decide = (input: { ids: string[]; as: "accept" | "dismiss"; note?: string }
 
 const DISMISS_REASONS = ["It's about a client, not TSI", "The answer is right as it is"] as const;
 
-function TrustChip({ status }: { status: string }) {
-  const e = encode("trust", status);
-  return <GovernanceChip family={e.family} label={e.label} icon={e.icon} />;
-}
 
 /** One answer's edit: its words with the figure changed, and the two acts. */
 function Row({ e, pending, busy, act }: { e: FactEdit; pending: boolean; busy: string | null; act: (ids: string[], as: "accept" | "dismiss", key: string, note?: string) => void }) {
