@@ -414,6 +414,10 @@
     transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity, box-shadow, filter, visibility !important;
     scroll-behavior: auto !important;
   }
+  /* Design audit B11: Sonner drops every transition under reduced motion; a toast keeps its fade. */
+  html [data-sonner-toast] {
+    transition: opacity var(--dur-2) var(--ease-out-ui) !important;
+  }
 }
 
 @layer base {
