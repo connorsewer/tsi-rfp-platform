@@ -450,12 +450,19 @@ function askedCheck(run: ScenarioRun, want: { count?: number; about?: string[]; 
     .filter((e) => e.event_type === "sme_question.drafted")
     .map((e) => ({ e, row: e.related_object_id ? db.select().from(S.sme_questions).where(eq(S.sme_questions.sme_question_id, e.related_object_id)).get() : undefined }));
   const whoIs = (id: string | null | undefined) => Object.values(fx.people).find((p) => p.person_id === id)?.name ?? id ?? "nobody yet";
+  // Who the person picked with @ in the scenario: only they can be asked as "mentioned"; anyone else came from the subject area.
+  const picked = new Set(run.scenario.say.flatMap((s) => (typeof s === "string" ? [] : (s.mentions ?? []))).map((k) => fx.people[k].person_id));
   for (const { e, row } of asked) {
     const name = `the question about ${label(String(e.metadata?.requirement_id))}`;
     if (e.actor_type !== "user" || e.actor_id !== person.actor_id || e.metadata?.via !== "ask" || !turns.has(String(e.metadata?.turn_id)))
       problems.push(`${name} wasn't drafted as ${person.name} on a turn, via Ask`);
     if (!row) problems.push(`${name} is gone`);
-    else if (row.status !== "pending_dispatch_approval") problems.push(`${name} is ${row.status}, not waiting for a person to approve sending it`);
+    else {
+      if (row.status !== "pending_dispatch_approval") problems.push(`${name} is ${row.status}, not waiting for a person to approve sending it`);
+      const mentioned = e.metadata?.routing === "mentioned";
+      if (mentioned && !picked.has(row.sme_person_id ?? "")) problems.push(`${name} goes to ${whoIs(row.sme_person_id)} as picked with @, but the person didn't pick them`);
+      if (!mentioned && picked.has(row.sme_person_id ?? "")) problems.push(`${name} goes to ${whoIs(row.sme_person_id)} by the subject area, not as the person's @ pick`);
+    }
   }
   if (want.count !== undefined && asked.length !== want.count) problems.push(`${asked.length} drafted, not ${want.count}`);
   if (want.about) {

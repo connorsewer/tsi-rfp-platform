@@ -105,7 +105,9 @@ export const Check = z.union([
    * WO-ask step 2 (S2d-3): the questions to experts the scenario drafted. `count` is how many,
    * `about` exactly the questions they ask about, `to` the person each one goes to, and `not_to`
    * people none goes to. Always: each waits for a person to approve sending it, and was drafted as
-   * the person, on a turn of the scenario, via Ask; none was approved to send and no review link was made.
+   * the person, on a turn of the scenario, via Ask; one goes to someone as picked with @ only if the
+   * person picked them, and one to their pick is never the subject area's; none was approved to send
+   * and no review link was made.
    */
   z.strictObject({
     asked: z.strictObject({ count: z.number().int().min(0).optional(), about: z.array(z.string()).optional(), to: People.optional(), not_to: z.array(People).min(1).optional() }),

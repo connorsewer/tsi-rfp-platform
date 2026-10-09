@@ -405,7 +405,18 @@ describe("a scenario that picks someone with @", () => {
     run.db.update(S.sme_questions).set({ sme_person_id: fixedId("person:W2"), status: "approved_for_dispatch" }).where(eq(S.sme_questions.sme_question_id, id)).run();
     const { ok, detail } = checkScenario(run).checks.find((c) => c.check === "asked")!;
     expect(ok).toBe(false);
-    for (const want of ["is approved_for_dispatch, not waiting", "goes to Walt Brennan, not Xena Patel", "a question goes to Walt Brennan"]) expect(detail).toContain(want);
+    for (const want of ["is approved_for_dispatch, not waiting", "goes to Walt Brennan, not Xena Patel", "a question goes to Walt Brennan", "goes to Walt Brennan as picked with @, but the person didn't pick them"])
+      expect(detail).toContain(want);
+  });
+
+  it("fails a question to the person's pick that the subject area chose instead", async () => {
+    const run = await runScenario(picked({ expect: [{ asked: { count: 1, to: "X" } }] }), askTo(fixedId("person:X")));
+    const drafted = run.events.find((e) => e.event_type === "sme_question.drafted")!;
+    expect(drafted.metadata?.routing).toBe("mentioned");
+    drafted.metadata = { ...drafted.metadata, routing: "primary" };
+    const { ok, detail } = checkScenario(run).checks.find((c) => c.check === "asked")!;
+    expect(ok).toBe(false);
+    expect(detail).toContain("goes to Xena Patel by the subject area, not as the person's @ pick");
   });
 
   it("drafts nothing to a name only typed in the message", async () => {
