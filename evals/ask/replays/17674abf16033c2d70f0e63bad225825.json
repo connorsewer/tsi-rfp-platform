@@ -1,0 +1,79 @@
+{
+ "key": "17674abf16033c2d70f0e63bad225825",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01fdd69915a8dae3006ac93624585487d2947ec2376e1df75b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01fdd69915a8dae3006ac93624585487d2947ec2376e1df75b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01fdd69915a8dae3006ac93624585487d2947ec2376e1df75b",
+   "delta": "The Word copy of the draft is ready to download below. It holds all 20 questions, including the 15 with answers as they stand now, in boxes you can edit and upload back."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01fdd69915a8dae3006ac93624585487d2947ec2376e1df75b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01fdd69915a8dae3006ac93624585487d2947ec2376e1df75b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8300,
+     "noCache": 3,
+     "cacheRead": 8145,
+     "cacheWrite": 152
+    },
+    "outputTokens": {
+     "total": 43,
+     "text": 43,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8300,
+     "input_tokens_details": {
+      "cache_write_tokens": 152,
+      "cached_tokens": 8145
+     },
+     "output_tokens": 43,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8343
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01fdd69915a8dae3006ac936236c8487d2837f3cbab136089b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

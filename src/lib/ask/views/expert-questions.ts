@@ -5,6 +5,7 @@ import { dayInZone, teamZone } from "@/lib/time/zone";
 import { stripMarkers } from "@/lib/write/citations";
 import { outside } from "../untrusted";
 import { defineView } from "../view";
+import { linesOf } from "./lines";
 
 const FILTERS: readonly string[] = SME_FILTERS.map((f) => f.key);
 
@@ -84,6 +85,7 @@ export const expertQuestionsView = defineView({
     }
 
     const { fix, reviewers, packet, linkRows } = p;
+    const lines = linesOf(db, packet?.items.map((e) => e.requirement.requirement_id) ?? []);
     return {
       showing: "reviewer_packets",
       reviewers: reviewers.map((r) => ({ person_id: r.person_id, name: r.name, department: r.department, answers: r.item_count })),
@@ -97,7 +99,7 @@ export const expertQuestionsView = defineView({
             answers: packet.items.map((e) => ({
               requirement_id: e.requirement.requirement_id,
               label: fix(e.requirement.source_label) ?? `Requirement ${e.requirement.ordinal + 1}`,
-              question: outside("buyer_file", e.requirement.requirement_text),
+              question: lines.line(e.requirement.requirement_id, e.requirement.requirement_text),
               asked_to_confirm: e.requested_action,
               version: e.response_item.version,
               answer: stripMarkers(e.response_item.response_text),

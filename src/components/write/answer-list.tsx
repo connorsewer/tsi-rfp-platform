@@ -271,6 +271,7 @@ function ListRow({ row, href, selected, tabStop, onGo }: { row: AnswerRow; href:
     <Link
       href={href}
       data-rid={row.requirement_id}
+      data-row={row.requirement_id}
       aria-current={selected ? "page" : undefined}
       tabIndex={tabStop ? 0 : -1}
       scroll={false}

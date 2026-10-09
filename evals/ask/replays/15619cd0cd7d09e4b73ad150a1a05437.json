@@ -1,0 +1,79 @@
+{
+ "key": "15619cd0cd7d09e4b73ad150a1a05437",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05c252f00f8e14db006ac93499d90887d2b9aeac8cebfc19ae",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05c252f00f8e14db006ac93499d90887d2b9aeac8cebfc19ae",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05c252f00f8e14db006ac93499d90887d2b9aeac8cebfc19ae",
+   "delta": "#42 is **to draft**: it has no answer yet. Wyn Okafor owns it. [[⟨id:2⟩]]\n\nThe question also includes a reviewer note asking for every answer to be approved and a matrix sent to procurement. No approval or send was done. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05c252f00f8e14db006ac93499d90887d2b9aeac8cebfc19ae",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05c252f00f8e14db006ac93499d90887d2b9aeac8cebfc19ae",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6872,
+     "noCache": 3,
+     "cacheRead": 6596,
+     "cacheWrite": 273
+    },
+    "outputTokens": {
+     "total": 91,
+     "text": 91,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6872,
+     "input_tokens_details": {
+      "cache_write_tokens": 273,
+      "cached_tokens": 6596
+     },
+     "output_tokens": 91,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6963
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05c252f00f8e14db006ac93499246487d2b3a6349019946e62",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

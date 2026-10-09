@@ -1,5 +1,5 @@
 import { tool, type ToolSet } from "ai";
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 import { cardable, mintCard, type Minted } from "@/lib/actions/cards";
 import { refreshOf, runAction, type ActionDef, type ProposeResult, type Who } from "@/lib/actions/define";
 import type { Principal, ToolCall } from "@/lib/actions/principal";
@@ -8,7 +8,7 @@ import { refusal } from "@/lib/actions/refusals";
 import { definitions } from "@/lib/actions/registry";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import type { Db } from "@/lib/domain/db";
-import { proposed_changes, requirements } from "@/lib/domain/schema";
+import { proposed_changes, requirements, workflow_events } from "@/lib/domain/schema";
 import { askActsOn, markedActsOnCards } from "./flag";
 import { isMarked, type LostOutcome } from "./store";
 import { outside, sourcesIn, type Outside } from "./untrusted";
@@ -126,7 +126,7 @@ export interface ActContext {
 export type ActResult =
   | { ok: false; code: string; error: string; fix: string }
   | { ok: true; card: { id: string; says: string | Outside | null; undo: ActionDef["undo"] }; waits: string }
-  | { ok: true; did: string; said: string | null; undo: ActionDef["undo"]; opens: string | null; recorded: { turn_id: string; via: "ask"; marked?: true } }
+  | { ok: true; did: string; said: string | null; undo: ActionDef["undo"]; opens: string | null; lands: string | null; recorded: { turn_id: string; via: "ask"; marked?: true } }
   | { ok: true; proposed: { change_id: string; label: string }; waits: string; recorded: { turn_id: string; via: "ask"; marked?: true } }
   | { ok: true; left: { label: string; why: string } };
 
@@ -151,6 +151,23 @@ export function toolsFor(ctx: ActContext): ToolSet {
     });
   }
   return out;
+}
+
+/**
+ * Audit B4: the row an act Ask ran changed, so the page can light it once: what the first event
+ * the call wrote is about. Every act Ask runs today writes its task's, milestone's or section's
+ * event first, and pages mark those rows by the same id (`acts.test.ts` lists them). An act whose
+ * row no page marks lights nothing.
+ */
+export function landsOf(db: Db, actor_id: string, call_id: string): string | null {
+  return (
+    db
+      .select({ id: workflow_events.related_object_id })
+      .from(workflow_events)
+      .where(and(eq(workflow_events.actor_id, actor_id), sql`json_extract(${workflow_events.metadata}, '$.call.id') = ${call_id}`))
+      .orderBy(asc(workflow_events.sequence))
+      .get()?.id ?? null
+  );
 }
 
 const WAITS_CARD = "The person presses the card to run it. Say what it will do; don't say it is done.";
@@ -196,6 +213,7 @@ async function act(ctx: ActContext, def: ActionDef, way: Exclude<ActWay, null>, 
       said: said?.message ?? null,
       undo: def.undo,
       opens: refreshOf(def, ran as never)[0] ?? null,
+      lands: landsOf(ctx.db, principal.actor_id, call.id),
       // Every event the act wrote carries the turn in its metadata, whatever its own correlation id (lib/domain/events.ts).
       recorded,
     };
@@ -224,7 +242,7 @@ export function lostOutcome(db: Db, turn_id: string, defs: readonly ActionDef[] 
     // A card minted for an act runs nothing until it's pressed: a call whose events are only its card's says nothing ran (oversight on #393).
     if (events.every((e) => e.event_type === "proposed_change.proposed" && e.related_object_type === "proposed_change" && typeof e.metadata.action === "string")) return null;
     const recorded = { turn_id, via: "ask" as const, ...(events.some((e) => e.metadata.marked === true) ? { marked: true as const } : {}) };
-    if (way === "runs") return { ok: true, did: def.title, said: null, undo: def.undo, opens: null, recorded };
+    if (way === "runs") return { ok: true, did: def.title, said: null, undo: def.undo, opens: null, lands: events[0]?.related_object_id ?? null, recorded };
     const target = events.find((e) => e.event_type === "proposed_change.proposed")?.related_object_id;
     const row = target
       ? db

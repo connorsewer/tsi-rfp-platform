@@ -21,11 +21,13 @@ export interface Recalled {
  * The questions to step through, oldest first: what the conversation's turns asked, blanks dropped,
  * a question asked twice in a row kept once. Only turns: a message waiting as "Next" was never sent.
  */
-export function askedBefore(turns: readonly Pick<ShownTurn, "question">[]): string[] {
+export function askedBefore(turns: readonly Pick<ShownTurn, "question" | "turn_id" | "replaces_turn_id">[]): string[] {
+  // An edited question's old wording isn't one to step back to: ↑ walks the questions as they stand (review note on #448).
+  const replaced = new Set(turns.map((t) => t.replaces_turn_id).filter(Boolean));
   const out: string[] = [];
-  for (const { question } of turns) {
+  for (const { question, turn_id } of turns) {
     const t = question.trim();
-    if (t && t !== out.at(-1)) out.push(t);
+    if (t && !replaced.has(turn_id) && t !== out.at(-1)) out.push(t);
   }
   return out;
 }

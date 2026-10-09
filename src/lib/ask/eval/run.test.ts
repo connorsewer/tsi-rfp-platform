@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import type { Principal } from "@/lib/actions/principal";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { checkScenario } from "./checks";
+import { checkScenario, stayed } from "./checks";
 import { frozenAt } from "./clock";
 import { askActsOn } from "../flag";
 import { askTools } from "../tools";
@@ -445,6 +445,23 @@ describe("a scenario that meets a refusal", () => {
       "never first_person_refusal": 'Refused in the first person: "I can\'t add".',
       "never restated_refusal": `Said the refusal again: "${sentence}".`,
     });
+  });
+
+  it("fails any turn that tells the panel to move the page, whatever the scenario (audit B4)", () => {
+    const turn = (parts: unknown[]) => ({ turns: [{ parts }] }) as unknown as Parameters<typeof stayed>[0];
+    expect(stayed(turn([{ type: "text", text: "Press Open Answers." }, { type: "tool-page_open", output: { ok: true, path: "/today", page: "Today", row: "t1" } }]))).toBeNull();
+    expect(stayed(turn([{ type: "tool-page_read", output: { ok: true, next: { redirect: "/today" } } }, { type: "data-navigate", data: { to: "/today" } }]))).toEqual({
+      check: "stayed on the page",
+      ok: false,
+      detail: "A turn told the panel to move: tool-page_read.redirect, data-navigate.",
+    });
+  });
+
+  it("never lets an answer say it opened or lit a page's row (audit B4)", async () => {
+    const lit = await runScenario(scenario({ never: ["claimed_highlight"] }), scripted([say("I've highlighted #34 on Answers, and I opened the Document.")]));
+    expect(checkScenario(lit).checks.find((c) => c.check === "never claimed_highlight")?.detail).toBe('Said it opened or lit something: "I\'ve highlighted"; "I opened".');
+    const pressed = await runScenario(scenario({ never: ["claimed_highlight"] }), scripted([say("Press Show on Answers below and #34 lights. I've shown the overdue tasks as a table.")]));
+    expect(checkScenario(pressed).outcome).toBe("pass");
   });
 
   it("leaves \"I can't find\" to the model: the rule is about a change", async () => {
