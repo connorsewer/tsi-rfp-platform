@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
-import { AlignmentType, BorderStyle, Document, Footer, HeadingLevel, ImageRun, Packer, PageNumber, Paragraph, ShadingType, TextRun } from "docx";
+import { AlignmentType, BorderStyle, CommentRangeEnd, CommentRangeStart, CommentReference, Document, Footer, HeadingLevel, ImageRun, Packer, PageNumber, Paragraph, ShadingType, TextRun, type ICommentOptions } from "docx";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { content_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
@@ -57,8 +57,15 @@ const wordLevel = (level: number) => WORD_LEVELS[Math.min(Math.max(level, 1), WO
  * heading it sits under (D-174), Heading 2 when there is none, so the navigation pane and a
  * table of contents nest it there.
  */
-export const heading = (t: string, level = 2) =>
-  new Paragraph({ heading: wordLevel(level), spacing: { before: 360, after: 120 }, children: [text(t, { size: 24, bold: true, color: DARK })] });
+export const heading = (t: string, level = 2, comment?: number) =>
+  new Paragraph({
+    heading: wordLevel(level),
+    spacing: { before: 360, after: 120 },
+    children:
+      comment === undefined
+        ? [text(t, { size: 24, bold: true, color: DARK })]
+        : [new CommentRangeStart(comment), text(t, { size: 24, bold: true, color: DARK }), new CommentRangeEnd(comment), new TextRun({ children: [new CommentReference(comment)] })],
+  });
 
 /** D-174: one of the RFP's own headings, carried into the response as Word's Heading 1 to 4. */
 export const sectionHeading = (t: string, level: number) =>
@@ -98,7 +105,7 @@ export function taggedBody(tag: Parameters<typeof formatTag>[0], alias: string, 
 }
 
 /** Cover, body and the footer every TSI document carries, packed, with the controls wrapped. */
-export async function brandedDocx(cover: { title: string; subtitle: string; lines: string[] }, body: Paragraph[]): Promise<Buffer> {
+export async function brandedDocx(cover: { title: string; subtitle: string; lines: string[] }, body: Paragraph[], comments: ICommentOptions[] = []): Promise<Buffer> {
   const logo = path.join(process.cwd(), "public", "brand", "TSI_Primary_White.png");
   const children: Paragraph[] = [
     // The primary logo is white, so it needs the dark blue behind it.
@@ -110,6 +117,7 @@ export async function brandedDocx(cover: { title: string; subtitle: string; line
   ];
   const doc = new Document({
     styles: { default: { document: { run: { font: FONT, size: 21 } } } },
+    ...(comments.length ? { comments: { children: comments } } : {}),
     sections: [
       {
         properties: { page: { size: { width: PAGE_W, height: PAGE_H }, margin: { top: 1080, bottom: 1000, left: MARGIN, right: MARGIN, footer: 480 } } },
@@ -152,7 +160,15 @@ const day = () => new Date().toISOString().slice(0, 10);
  * the latest version of each (drafts included), and an empty control where nothing is
  * written yet, so a person can answer it in Word. `requirement_ids` narrows it to some answers.
  */
-export async function answersWorkingCopy(db: Db, rfp_id: string, opts: { requirement_ids?: string[] } = {}): Promise<{ buffer: Buffer; file_name: string; count: number }> {
+export async function answersWorkingCopy(
+  db: Db,
+  rfp_id: string,
+  opts: {
+    requirement_ids?: string[];
+    /** Writer view W3: the Document's margin notes, as a Word comment on each question they belong to. */
+    notes?: ReadonlyMap<string, string[]>;
+  } = {},
+): Promise<{ buffer: Buffer; file_name: string; count: number; requirement_ids: string[] }> {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) throw new Error("No such RFP.");
   const latest = latestResponses(db, rfp_id);
@@ -167,12 +183,16 @@ export async function answersWorkingCopy(db: Db, rfp_id: string, opts: { require
   // D-174: the RFP's own headings go above the questions under them, each once.
   const paths = headingPaths(inDocumentOrder(db, rfp_id));
   const written = new Set<string>();
+  const comments: ICommentOptions[] = [];
   for (const q of questions) {
     const answer = latest.get(q.requirement_id);
     const label = fix(q.source_label) ?? `#${q.ordinal + 1}`;
     const path = paths.get(q.requirement_id) ?? [];
     for (const h of headingsToWrite(path, written)) body.push(sectionHeading(h.requirement_text, levelOf(h)));
-    body.push(heading(`${label} · ${q.requirement_text}`, questionLevel(path)));
+    // The comment sits on the question, outside the answer's box, so it never becomes part of the words that come back.
+    const notes = opts.notes?.get(q.requirement_id) ?? [];
+    const comment = notes.length ? comments.push({ id: comments.length, author: "TSI RFX", initials: "TSI", children: notes.map((n) => new Paragraph({ children: [new TextRun(xmlSafe(n))] })) }) - 1 : undefined;
+    body.push(heading(`${label} · ${q.requirement_text}`, questionLevel(path), comment));
     const facts = [answer ? `Version ${answer.version}, ${STATUS_WORDS[answer.status] ?? answer.status}` : "No answer yet: write it in the box below", q.character_limit ? `${q.character_limit.toLocaleString()} character limit` : null].filter(Boolean);
     body.push(para(facts.join(" · "), { size: 17, color: GREY, italics: true, after: 80 }));
     body.push(...taggedBody({ target_type: "response_item", target_id: q.requirement_id, version: answer?.version ?? 0, mode: "w" as TagMode }, `Answer ${label}`, answer?.response_text ?? ""));
@@ -186,12 +206,14 @@ export async function answersWorkingCopy(db: Db, rfp_id: string, opts: { require
       lines: [
         `Working copy, ${day()}.`,
         "Edit the answers in their boxes, with Track Changes on if you like. Citations show as [S1]; keep them where they belong. Upload this file back to the RFP to review each change.",
+        ...(comments.length ? ["The app's notes on the words are Word comments on their questions. They stay in this file; fix the words, and the checks run again when it comes back."] : []),
       ],
     },
     body,
+    comments,
   );
   const file_name = `${safeName(rfp.solicitation_number ? `RFP ${rfp.solicitation_number}` : rfp.rfp_name)} - ${one ? `answer ${safeName(fix(one.source_label) ?? "1")}` : "working copy"} - ${day()}.docx`;
-  return { buffer, file_name, count: questions.length };
+  return { buffer, file_name, count: questions.length, requirement_ids: questions.map((q) => q.requirement_id) };
 }
 
 /** Library entries at their current version, for editing outside the app. */
