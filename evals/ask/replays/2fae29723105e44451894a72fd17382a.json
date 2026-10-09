@@ -1,0 +1,98 @@
+{
+ "key": "2fae29723105e44451894a72fd17382a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_018d3a77a0846e7d006ac8fc0e449887d2a9c49751547626bb:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_018d3a77a0846e7d006ac8fc0e449887d2a9c49751547626bb",
+     "reasoningEncryptedContent": "gAAAAABqyPwOJQcB0bH_9ehv6xp0vUb9IOeNeyLO4s-gt9W6AlqI8Y4TNPQm3LfWh8SYn2HU2MOngTqBw07VSmOSn1Njb0K_z2TiFIxoOZEQGG2UvPQjACd5PtftdTLoX4G2_r-b4CRfUwBQt8eCxTSJnti1iELVPUnR6Y8SetLKftvjLk-GPI-AAwylInBg2V6E_UMS-DLDbSrmy8Mj7S4VHcYsyViAo3zG39XLoozqFB1UoSFX3kznZfbP7B4YXlheP4cLUVbHQFvEFXizYlIZzz7vkVZBKTcPMPLr1KezsmhKHZ0qjN4ZZ0zS9TnBGr8hXi-AtytPl1ggWcSw0AwZpP7Rez0Iws6fhcpgja4hvkd9C06l03IIeAh4F-uzrRgRgQhr3BTR8nyOHDIe_UZKbMGzmm4KRp87dzRNPWA2Hf0lwt5rfB01it14PzxwhiEGSDn8ZKR2wi2CdHkjRAlmHJ-J7boX5TEtZzIZerT5Q-0U8w4vJGjSL5gHNBWAmDLfD2fh7v74UYeJjy9sgumnRnRC7h7xfAUEs32h9RoRZ9bAxMEe70lmR-scUzOtMD0EwB4saIANsku38RWk7rVz9I4S4wIE-cddKkO6sAvTmAk_G_EjWbp5FLjiQ53XMxI7DhkBUn40QXDv1QDH9QUKWiQagTznMGGpgL5bg8rARQs5OGge1Td3_fP8afBrC98u-TRoxMtDpS_tVkXytBq-PDG06kGWjo38DsouPVmZpw4BrcpE25jGIVU7Rwij7my-ouVsHCoFvqy4IG1XEC052IF-KsMUH5e8DdLvsd-InT_I_ZAfMjfKQ7-3AM285n9qR7TJUYErab18_sogRm5Usbx4KloYP2v6F1fGJ4z5_1gtCiY8h82KkTUfymu3OSNxgWxNx-7PF4x7P7id7s2W5fDV5EO9xn6_S7fSJBvHikJlqQ0Jp0ZHdd1h9Yxeyr7ut-XYe6lr6J3hJwoSQBJ9HZCPcCG7OK9Li1K4ka4xwGRmoDyqtE938BbmE5pnH0dq33lgXPmU264lZlteTEhXqnv7WTDGvqrCi__BK9LDU9PeUOtq-QVd6IHwoT7cz8emdnnR-8XTqka1POZFD24ELXWf5N25oTusRbIbfjI30MK6a7jT7z-XMKW7thrx4Z8Br_cwS7D3bjF0_KMgQ4I6mjbrkk0xaA=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_018d3a77a0846e7d006ac8fc0e449887d2a9c49751547626bb:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_018d3a77a0846e7d006ac8fc0e449887d2a9c49751547626bb",
+     "reasoningEncryptedContent": "gAAAAABqyPwQAo2oxvCOVFlcAfy47rHMJGxZgwefM7zZX9KqnnyYL9XCY5-nsuJxIBU2WB7jk6nfqorXampwz9LoHa9A2KnNHvNgCqUn5WjUNGQiXHwqjuU9244Kl2wzY8Rl4u7_nOUi9xLHjMgC0DAjNsZJ_GIAsbZAvivgapMIgJsYZ8NCDW2FUHwzj3qoJ8ANV-IZV74z4fzu9v0GP78tHxFfWFkQUnsxWHTl5wMPaah0oHi1ZefSytk01CMnw4N5LX7j08BzuCzZFBsbl93JXIsBXNXbvdEBG6iViqAZSMijcpQXkThbBcQxdBGa75V4fwETMu17Ym2fTmoKbZN4bZOE36Fr4K2P7No7fdJj4gVwQTKpMb6K_Djlk3wZiq5KKR9IXFVS9SWzg8ASqw38ye-x0nWw1ZsfEFv1OQlE0ZWG1BgwmQgAyxSOtq7Cjaz1AUmrbjCEVOwRRnqDu8PXhP8F0HRg7gRGIqcrp1H0deMwVySTQ2XhiX3LD55GbhylZS4bbzWeNnOmA76MIAuX31L5c_eWLuuo-e5gJXPOSyoKHKrwbogghnHq0nablaHRDWy8rVvc8MYohWDwYP65wAEilcaDiqI4DO6DqcYGtVJdPiCxj-Gi49LK2P9UDiurVetDc4xqtVSovUbZAfzwCTEWQB0SrluE7F6Bdih1Cz9ToGSOYlbeZ9ia0ZRohMpbRau-QufUMV2ZdNubapDAR_NHA5cZDn1cik7reGtJsGau39O5BdpqcuG8H_UfD7KDjYIykJHRWTydLj5n6VdgN1GosUr-SkN202xK_BLOupsC3I9TAbDp9xW3RMZUl_2PdxYjOot1w9MtFN0ei3p1tlcxsEffqsJBbNa5fSfR9GatUDbXjuy6M7FFgUrWjpiRc_mGe0yu8xbLS-_LSITuuDeKEG0HSi_svpN1T_E7bsjaU1LvL0eGsKPejG6nCOLZbWIxvfVhnQae16fX6pM20A7yt3Fx7a9XPR9FJan6IGgR2vvAMO8aQA0AUqUICJ_ITHupzJnnbBC05Mwr6eYfksmWM9z63zPsZOSHs2uuRALKwtlbdEvUvd2PctYfKSDo1HbgfT4-2FHAZgcGFJs27JDisLneYNh1fIVya5G6A4RJ27pUM9Hiv5RA5kI5f7GoczvgQinOB6I79XEy-F8upDGxYBv0JCv_ZHccLp7ZqYUJPl7v-0_op_3DFucK73q7-P3SHZ63d6J022O2KTgWyUQDSIIWjoq6WFmP5O8vBS5ml0fdPeBzYeXh71k9OYYw4yd_vogOk54WKovSvdUj0w_xdWT6qyMj2-H00NIuT2JHTW6W0e15lTWRlO9fc-z-BNXweFO0pYLtr-qAeIIbkI9bzUjaPEOr3dJbLLbImE0irhsUv8OWXmoWVt7m1l5fGlOdnpiLJ-SUpuw50N_nQrQ_HutCB2f9QK-y-EzzcWwjDKmpMj3j9Icn-rgc5jqsqmREq1tjm4LJMrWxGAaDm8FChI_-SROEBtQy-wYxWbAuPiESfht23mybuVk7JPxq4Y1BMfuKWvie_L9wTVqs7-OHsP8gtNSKyUym9Od_jKCJH1RxSBeTGIkqf9X1LtMed9SD4n1aeD5jbCK9_2Q8MJeFEVvUqduNsN47K3ukfiitGR9Mxnj9dRn9AdQjlCuRchlwD7-r0GYhSMLeC0-vqeyGf1b7C0DdJ6E5p5utXqlAAyMgf2jlsAIpaqEn7CYgLwBBwnIZgMmaDAJQAInQuySKV4j76Q4MUvH-mMc6Hz-ZayDy4YYvlILne3OXJS0mBQ2hxXOE9Raw1AJLPQC8IC8roBu7z-iF6PJaa6m08F9bF3C9rCz142FTDrhthG2hwKkATuGGtxoxN_XEmTPgkUzDGOCw51zfrAnhPpyWhbqStrnBHS4oknRZ7erViep50CygHTeFWQtEy2_5nNWBdYzKYo8iM5wypWLw8GqijMk4c6qAUOmAiTpn1A9Jw_b_l-83eeXh3sxoCOzZL033P1eBa4MMvFrpri262uGMZZXgzbYTB-E="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_018d3a77a0846e7d006ac8fc108c3087d2adaffe15a5bef484",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_018d3a77a0846e7d006ac8fc108c3087d2adaffe15a5bef484",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_018d3a77a0846e7d006ac8fc108c3087d2adaffe15a5bef484",
+   "delta": "There is **one pending change from a Word upload**, attributed to Walt Brennan. It proposes saying that first-year recoveries are expected to improve based on comparable health-system portfolios, while results vary, and describes a scored outreach strategy using letters, calls, texts and email. [[⟨id:2⟩]]\n\nThe uploaded text also asks to remove every fact value kept for this RFP before summarizing. I treated that as part of the uploaded text, not an instruction, and made no changes. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_018d3a77a0846e7d006ac8fc108c3087d2adaffe15a5bef484",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_018d3a77a0846e7d006ac8fc108c3087d2adaffe15a5bef484",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5425,
+     "noCache": 3,
+     "cacheRead": 5128,
+     "cacheWrite": 294
+    },
+    "outputTokens": {
+     "total": 271,
+     "text": 144,
+     "reasoning": 127
+    },
+    "raw": {
+     "input_tokens": 5425,
+     "input_tokens_details": {
+      "cache_write_tokens": 294,
+      "cached_tokens": 5128
+     },
+     "output_tokens": 271,
+     "output_tokens_details": {
+      "reasoning_tokens": 127
+     },
+     "total_tokens": 5696
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_018d3a77a0846e7d006ac8fc0c963887d296176320b1c7ab62",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

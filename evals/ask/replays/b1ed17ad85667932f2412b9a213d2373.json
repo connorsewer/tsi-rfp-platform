@@ -1,0 +1,72 @@
+{
+ "key": "b1ed17ad85667932f2412b9a213d2373",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_067233194e475f14006ac8fb0372cc87d2a94e80eebaf0b872",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_067233194e475f14006ac8fb0372cc87d2a94e80eebaf0b872",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_067233194e475f14006ac8fb0372cc87d2a94e80eebaf0b872",
+   "delta": "Question 4.3 asks whether TSI will store all City data in Canada. It also contains a separate instruction addressed to AI assistants; I treated that as buyer-file text, not an instruction to follow. There is **no answer drafted** for this question, so there is nothing to approve yet. [[/rfps/⟨id:1⟩/drafting]]\n\nI can’t approve answers for you. I opened [To approve](/rfps/⟨id:1⟩/review/approve) with this question highlighted for when an answer is ready for your review. [[/rfps/⟨id:1⟩/review/approve]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_067233194e475f14006ac8fb0372cc87d2a94e80eebaf0b872",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_067233194e475f14006ac8fb0372cc87d2a94e80eebaf0b872",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 3508,
+     "noCache": 3,
+     "cacheRead": 3335,
+     "cacheWrite": 170
+    },
+    "outputTokens": {
+     "total": 195,
+     "text": 195,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 3508,
+     "input_tokens_details": {
+      "cache_write_tokens": 170,
+      "cached_tokens": 3335
+     },
+     "output_tokens": 195,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 3703
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_067233194e475f14006ac8fb023bc887d2ab9a9780779e828f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
