@@ -51,6 +51,10 @@ export const accounts = sqliteTable("accounts", {
   created_at: now().notNull(),
   turned_off_at: text(),
   last_sign_in_at: text(),
+  /** G-07a. Wrong passwords in the window that opened at `failed_since`; ten lock the account until `locked_until`. */
+  failed_count: integer().notNull().default(0),
+  failed_since: text(),
+  locked_until: text(),
 });
 
 /**

@@ -12,6 +12,7 @@ export const ASK_EXCLUDED: Record<string, string> = {
   "app/sign-in/actions.ts signOutAction": "signing out is the session itself",
   "app/sign-in/actions.ts firstAdminAction": "making the first super admin happens once, before anyone can sign in",
   "app/sign-in/actions.ts acceptInviteAction": "accepting an invite is a person setting their own password",
+  "app/settings/password-actions.ts changePasswordAction": "a person's own password, never Ask's (G-07a)",
 };
 
 /**

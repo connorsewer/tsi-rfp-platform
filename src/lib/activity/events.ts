@@ -132,6 +132,7 @@ const EVENT_LABEL: Record<string, string> = {
   "backup.ran": "Backup ran",
   "backup.checked": "Backup checked",
   "account.locked": "Sign-in locked",
+  "account.password_changed": "Password changed",
 };
 
 const FAMILY_LABEL: Record<string, string> = {

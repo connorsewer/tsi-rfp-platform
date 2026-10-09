@@ -2,6 +2,8 @@ import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { SectionKeys } from "@/components/tsi/section-keys";
 import { SettingsGroup } from "@/components/tsi/settings-group";
 import { TeamSignIn, type TeamRow } from "@/components/people/team-sign-in";
+import { ChangePasswordForm } from "@/components/auth/change-password-form";
+import { changePasswordAction } from "./password-actions";
 import { accountsByPerson, ROLE_HINT, ROLE_LABEL, teamAccounts, type Role } from "@/lib/auth/accounts";
 import { people } from "@/lib/domain/schema";
 import { peopleWhoLeft } from "@/lib/people/directory";
@@ -105,6 +107,12 @@ export default async function SettingsPage() {
             </p>
           )}
         </SettingsGroup>
+
+        {signedIn && (
+          <SettingsGroup id="password" title="Your password" description="Changing it signs you out everywhere else. Forgot it? A super admin sends you a new sign-in link.">
+            <ChangePasswordForm act={changePasswordAction} email={viewer.email} />
+          </SettingsGroup>
+        )}
 
         <SettingsGroup id="roles" title="Roles" description="What each role can change once sign-in is on. Nobody's role changes what they can see.">
           <ul>

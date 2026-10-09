@@ -1,12 +1,13 @@
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { and, count, eq, gt, isNull, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import type { Tx } from "@/lib/domain/tx";
+import { txDb, type Tx } from "@/lib/domain/tx";
 import type { WorkflowEventType } from "@/lib/domain/enums";
 import { ACCOUNT_ROLE } from "@/lib/domain/enums";
 import { accounts, people, sessions, workflow_events } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/domain/events";
 import { revokeKeysFor } from "@/lib/agent/keys";
+import { WindowCounter } from "@/lib/shell/request-guard";
 
 /**
  * D-089. Per-person sign-in. A super admin invites someone from People; the one-time link lets
@@ -24,8 +25,14 @@ export const ROLE_HINT: Record<Role, string> = {
 };
 
 export const INVITE_DAYS = 7;
-export const SESSION_DAYS = 14;
+/** G-07a. A session ends after this many days unused, */
+export const SESSION_IDLE_DAYS = 7;
+/** and after this many days whatever happens; the cookie lasts as long. */
+export const SESSION_MAX_DAYS = 30;
 export const MIN_PASSWORD = 12;
+/** G-07a. Wrong passwords for one account in the window that lock it, and for how long. */
+export const ACCOUNT_LOCK = { tries: 10, window_ms: 15 * 60_000, lock_ms: 15 * 60_000 } as const;
+export const LOCKED = "Too many wrong passwords for this account. Wait 15 minutes, or ask a super admin for a new sign-in link.";
 
 export interface Me {
   personId: string;
@@ -41,6 +48,13 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const digest = (s: string) => createHash("sha256").update(s).digest("hex");
 const token = () => randomBytes(32).toString("base64url");
 const days = (n: number, from: Date) => new Date(from.getTime() + n * 86_400_000).toISOString();
+
+/** G-07a. Clears a lock and its count: on a sign-in, a new link, or a changed password. */
+const UNLOCKED = { failed_count: 0, failed_since: null, locked_until: null } as const;
+
+/** Wrong passwords for emails nobody owns, counted by the email's digest so none is stored. */
+const unknownEmails = new WindowCounter(ACCOUNT_LOCK.tries, ACCOUNT_LOCK.window_ms, 10_000, "unknown_sign_ins");
+const emailKey = (email: string) => digest(email.toLowerCase());
 
 /** Only a path on this site, so a crafted link can't send someone elsewhere after signing in. */
 export function safeNext(next: string | null | undefined): string {
@@ -65,9 +79,29 @@ export function passwordOk(password: string, stored: string | null): boolean {
   return timingSafeEqual(want, got);
 }
 
-export function passwordProblem(password: string): string | null {
+/**
+ * G-07a. Passwords the length rule lets through but anyone would try first, lower-cased. With
+ * these, a password made of the person's own name or email, or of the app's name, is refused.
+ */
+const BANNED = new Set([
+  "password1234", "password12345", "password123456", "passwordpassword", "123456789012", "1234567890123",
+  "qwertyuiop12", "qwertyuiop123", "qwertyuiopasdf", "iloveyou1234", "welcome12345", "welcome123456",
+  "letmein12345", "changeme1234", "administrator", "administrator1", "abcdefghijkl", "abc123abc123",
+  "trustno11234", "football1234", "baseball1234", "sunshine1234", "princess1234", "superman1234",
+]);
+const APP_WORDS = ["tsirfx", "tsi rfx", "rfxplatform", "transworld"];
+
+export function passwordProblem(password: string, who: { email?: string | null; name?: string | null } = {}): string | null {
   if (password.length < MIN_PASSWORD) return `Use at least ${MIN_PASSWORD} characters.`;
   if (password.length > 200) return "That password is too long.";
+  const lower = password.normalize("NFC").toLowerCase();
+  if (BANNED.has(lower) || /^(.)\1+$/.test(lower)) return "That password is one people guess first. Pick another.";
+  const squashed = lower.replace(/[^a-z0-9]/g, "");
+  const own = [who.email?.split("@")[0], ...(who.name ?? "").split(/\s+/), ...APP_WORDS]
+    .map((w) => (w ?? "").toLowerCase().replace(/[^a-z0-9]/g, ""))
+    .filter((w) => w.length >= 4);
+  // Mostly a name or email with a few characters added is still a guess.
+  if (own.some((w) => squashed.includes(w) && squashed.length - w.length < 6)) return "That password is too close to your name, your email or the app's. Pick another.";
   return null;
 }
 
@@ -161,7 +195,7 @@ export function invite(db: Db, input: { person_id: string; role: Role; actor_id:
   if (clash && clash !== p.person_id) return { ok: false, message: `Someone else signs in with ${p.email}.` };
   const t = token();
   const existing = db.select().from(accounts).where(eq(accounts.person_id, p.person_id)).get();
-  const values = { role: input.role, invite_hash: digest(t), invite_expires_at: days(INVITE_DAYS, now), invited_by: input.actor_id, turned_off_at: null, password_hash: null, password_set_at: null };
+  const values = { role: input.role, invite_hash: digest(t), invite_expires_at: days(INVITE_DAYS, now), invited_by: input.actor_id, turned_off_at: null, password_hash: null, password_set_at: null, ...UNLOCKED };
   if (existing) db.update(accounts).set(values).where(eq(accounts.person_id, p.person_id)).run();
   else db.insert(accounts).values({ person_id: p.person_id, actor_id: actorIdFor(db, p.name), ...values }).run();
   endSessions(db, p.person_id, now);
@@ -185,10 +219,10 @@ export function inviteFor(db: Db, t: string, now: Date = new Date()): { personId
 export function acceptInvite(db: Db, input: { token: string; password: string }, now: Date = new Date()): (AccountResult & { session?: string }) {
   const who = inviteFor(db, input.token, now);
   if (!who) return { ok: false, message: "This link has expired or was already used. Ask a super admin for a new one." };
-  const problem = passwordProblem(input.password);
+  const problem = passwordProblem(input.password, who);
   if (problem) return { ok: false, message: problem };
   db.update(accounts)
-    .set({ password_hash: hashPassword(input.password), password_set_at: now.toISOString(), invite_hash: null, invite_expires_at: null })
+    .set({ password_hash: hashPassword(input.password), password_set_at: now.toISOString(), invite_hash: null, invite_expires_at: null, ...UNLOCKED })
     .where(eq(accounts.person_id, who.personId))
     .run();
   const actor = db.select({ a: accounts.actor_id }).from(accounts).where(eq(accounts.person_id, who.personId)).get()!.a;
@@ -212,15 +246,58 @@ function emailOwner(db: Db, email: string): string | null {
  * address, or a password in the wrong box) is never stored, and neither is any password.
  */
 export function signIn(db: Db, input: { email: string; password: string; address?: string }, now: Date = new Date()): (AccountResult & { session?: string }) {
-  const id = input.email.trim() ? emailOwner(db, input.email) : null;
+  const email = input.email.trim();
+  const id = email ? emailOwner(db, email) : null;
   const a = id ? db.select().from(accounts).where(eq(accounts.person_id, id)).get() : undefined;
   const address = input.address ?? null;
-  if (!passwordOk(input.password, a?.turned_off_at ? null : (a?.password_hash ?? null)) || !a) {
+  // The password is always checked, so a locked, unknown or turned-off email takes as long as any other.
+  const right = passwordOk(input.password, a?.turned_off_at ? null : (a?.password_hash ?? null)) && Boolean(a);
+  // G-07a: ten wrong passwords for one email in 15 minutes lock it until the window ends, the right
+  // password included. An email nobody owns locks the same way, so the lock says nothing about who has an account.
+  if (a ? lockedUntil(a, now) : unknownEmails.blocked(emailKey(email), now.getTime())) {
+    signInRefused(db, a ?? null, address, now);
+    return { ok: false, message: LOCKED };
+  }
+  if (!right || !a) {
+    if (a) wrongPassword(db, a, now);
+    else if (email) unknownEmails.hit(emailKey(email), now.getTime());
     signInRefused(db, a ?? null, address, now);
     return { ok: false, message: "That email and password don't match." };
   }
+  if (a.failed_count || a.locked_until) db.update(accounts).set(UNLOCKED).where(eq(accounts.person_id, a.person_id)).run();
   log(db, "account.signed_in", a.actor_id, a.person_id, null, null, { address });
   return { ok: true, message: "Signed in.", session: startSession(db, a.person_id, now) };
+}
+
+function lockedUntil(a: { locked_until: string | null }, now: Date): boolean {
+  return Boolean(a.locked_until && a.locked_until > now.toISOString());
+}
+
+/** Counts one wrong password on the account's row, so a deploy doesn't reset it; the tenth in a window locks it until the window ends. */
+function wrongPassword(db: Db, a: typeof accounts.$inferSelect, now: Date) {
+  const fresh = !a.failed_since || Date.parse(a.failed_since) + ACCOUNT_LOCK.window_ms <= now.getTime();
+  const since = fresh ? now.toISOString() : a.failed_since!;
+  const n = fresh ? 1 : a.failed_count + 1;
+  const locks = n >= ACCOUNT_LOCK.tries;
+  const until = new Date(Date.parse(since) + ACCOUNT_LOCK.window_ms).toISOString();
+  db.update(accounts)
+    .set({ failed_count: n, failed_since: since, locked_until: locks ? until : null })
+    .where(eq(accounts.person_id, a.person_id))
+    .run();
+  if (locks && !a.locked_until) {
+    recordEvent(db, {
+      correlation_id: `account-${crypto.randomUUID()}`,
+      rfp_id: null,
+      event_type: "account.locked",
+      actor_type: "system",
+      actor_id: "auth.signIn",
+      event_at: now.toISOString(),
+      related_object_type: "person",
+      related_object_id: a.person_id,
+      new_state: until,
+      metadata: { name: nameOf(db, a.person_id), tries: n },
+    });
+  }
 }
 
 /**
@@ -256,26 +333,42 @@ function signInRefused(db: Db, a: { actor_id: string; person_id: string; turned_
 function startSession(db: Db, person_id: string, now: Date): string {
   const t = token();
   const at = now.toISOString();
-  db.insert(sessions).values({ session_hash: digest(t), person_id, created_at: at, expires_at: days(SESSION_DAYS, now), last_seen_at: at }).run();
+  db.insert(sessions).values({ session_hash: digest(t), person_id, created_at: at, expires_at: sessionEnd(at, now), last_seen_at: at }).run();
   db.update(accounts).set({ last_sign_in_at: at }).where(eq(accounts.person_id, person_id)).run();
   return t;
 }
 
-/** Who a session cookie belongs to, or null. A session in use stays alive for SESSION_DAYS. */
+/** G-07a. When a session ends if it goes unused from `now`: a week on, but never past its 30th day. */
+function sessionEnd(created_at: string, now: Date): string {
+  const idle = days(SESSION_IDLE_DAYS, now);
+  const cap = days(SESSION_MAX_DAYS, new Date(created_at));
+  return idle < cap ? idle : cap;
+}
+
+/** Who a session cookie belongs to, or null. A session in use stays alive for a week at a time, for 30 days at most (G-07a). */
 export function sessionPerson(db: Db, t: string | undefined, now: Date = new Date()): Me | null {
   if (!t) return null;
   const at = now.toISOString();
   const row = db
-    .select({ personId: accounts.person_id, actorId: accounts.actor_id, role: accounts.role, name: people.name, email: people.email, seen: sessions.last_seen_at })
+    .select({ personId: accounts.person_id, actorId: accounts.actor_id, role: accounts.role, name: people.name, email: people.email, seen: sessions.last_seen_at, created: sessions.created_at })
     .from(sessions)
     .innerJoin(accounts, eq(accounts.person_id, sessions.person_id))
     .innerJoin(people, eq(people.person_id, accounts.person_id))
-    .where(and(eq(sessions.session_hash, digest(t)), isNull(sessions.revoked_at), gt(sessions.expires_at, at), isNull(accounts.turned_off_at)))
+    .where(
+      and(
+        eq(sessions.session_hash, digest(t)),
+        isNull(sessions.revoked_at),
+        gt(sessions.expires_at, at),
+        // Sessions made before G-07a slid 14 days at a time with no end; the 30-day cap holds them too.
+        gt(sessions.created_at, new Date(now.getTime() - SESSION_MAX_DAYS * 86_400_000).toISOString()),
+        isNull(accounts.turned_off_at),
+      ),
+    )
     .get();
   if (!row) return null;
   // At most one write an hour per session.
   if (now.getTime() - Date.parse(row.seen) > 3_600_000) {
-    db.update(sessions).set({ last_seen_at: at, expires_at: days(SESSION_DAYS, now) }).where(eq(sessions.session_hash, digest(t))).run();
+    db.update(sessions).set({ last_seen_at: at, expires_at: sessionEnd(row.created, now) }).where(eq(sessions.session_hash, digest(t))).run();
   }
   return { personId: row.personId, actorId: row.actorId, role: row.role, name: row.name, email: row.email };
 }
@@ -339,6 +432,26 @@ export function signOutEverywhere(db: Db, input: { person_id: string; actor_id: 
   return { ok: true, message: `${name} is signed out everywhere.` };
 }
 
+/**
+ * G-07a. A person changes their own password: the current one first, then the new one under the
+ * same rules as an invite. Every session they have ends, and the one they're using starts afresh.
+ */
+export function changePassword(db: Db, input: { person_id: string; current: string; next: string }, now: Date = new Date()): (AccountResult & { session?: string }) {
+  const a = db.select().from(accounts).where(eq(accounts.person_id, input.person_id)).get();
+  if (!a || a.turned_off_at || !passwordOk(input.current, a.password_hash)) return { ok: false, message: "Your current password isn't right." };
+  const p = db.select({ name: people.name, email: people.email }).from(people).where(eq(people.person_id, input.person_id)).get();
+  const problem = passwordProblem(input.next, p ?? {});
+  if (problem) return { ok: false, message: problem };
+  if (passwordOk(input.next, a.password_hash)) return { ok: false, message: "That's your current password. Pick a new one." };
+  const session = db.transaction((tx) => {
+    tx.update(accounts).set({ password_hash: hashPassword(input.next), password_set_at: now.toISOString(), ...UNLOCKED }).where(eq(accounts.person_id, a.person_id)).run();
+    endSessions(tx, a.person_id, now);
+    log(tx, "account.password_changed", a.actor_id, a.person_id, null, null, { name: p?.name ?? null });
+    return startSession(txDb(tx), a.person_id, now);
+  });
+  return { ok: true, message: "Password changed. You're still signed in here; everywhere else signs in again.", session };
+}
+
 const nameOf = (db: Db | Tx, person_id: string) => db.select({ n: people.name }).from(people).where(eq(people.person_id, person_id)).get()?.n ?? "They";
 
 /**
@@ -352,7 +465,7 @@ export function firstSuperAdmin(db: Db, input: { name: string; email: string; pa
   const email = input.email.trim();
   if (!name) return { ok: false, message: "Give your name." };
   if (!EMAIL.test(email)) return { ok: false, message: "That email doesn't look right." };
-  const problem = passwordProblem(input.password);
+  const problem = passwordProblem(input.password, input);
   if (problem) return { ok: false, message: problem };
   const known = db.select().from(people).where(sql`lower(${people.email}) = ${email.toLowerCase()}`).get() ?? db.select().from(people).where(eq(people.name, name)).get();
   const person = known ?? db.insert(people).values({ name, email }).returning().get();

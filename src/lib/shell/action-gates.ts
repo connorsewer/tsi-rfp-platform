@@ -242,6 +242,8 @@ export const ACTION_GATES: Record<string, GateSet> = {
   "app/settings/crm/actions.ts runCrmSync": ["acting"],
   "app/settings/crm/actions.ts runCrmWrite": ["superAdmin"],
   "app/settings/crm/actions.ts setCrmWriteAction": ["superAdmin"],
+  // app/settings/password-actions.ts: a person's own password, any role (G-07a).
+  "app/settings/password-actions.ts changePasswordAction": ["reader"],
   // app/settings/people/account-actions.ts
   "app/settings/people/account-actions.ts inviteAction": ["superAdmin"],
   "app/settings/people/account-actions.ts setRoleAction": ["superAdmin"],
