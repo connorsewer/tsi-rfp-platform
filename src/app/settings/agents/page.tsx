@@ -9,11 +9,11 @@ import { Advanced } from "@/components/tsi/advanced";
 import { SettingsGroup } from "@/components/tsi/settings-group";
 import { Table, TableBody, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getDb } from "@/lib/domain/db";
-import { agentAccessOn, keyState, listAgentKeys } from "@/lib/agent/keys";
+import { agentAccessOn, keyState, listAgentKeys, mayRevoke } from "@/lib/agent/keys";
 import { openRequestViews } from "@/lib/agent/requests";
 import { agentSpendToday } from "@/lib/agent/spend";
 import { usd } from "@/lib/format/money";
-import { seesSuperAdminEdits } from "@/lib/shell/me";
+import { actorId, seesSuperAdminEdits } from "@/lib/shell/me";
 import { AGENT_PATH } from "@/lib/shell/site-gate";
 import { CopyText, KeyRow, NewKeyForm } from "./key-forms";
 import { CopyBlock, RoutineList, WakeAddressForm, type RoutineRowView, type WakeAddressView } from "./routine-forms";
@@ -101,6 +101,7 @@ export default async function AgentsPage() {
   const live = liveKeys.length;
   // D-113: a key is a credential, so only a super admin changes one.
   const canEdit = await seesSuperAdminEdits();
+  const myId = await actorId();
 
   return (
     <PageFrame width="pane">
@@ -191,8 +192,8 @@ export default async function AgentsPage() {
           )}
         </SettingsGroup>
 
-        <SettingsGroup id="new-key" title="New key" description="Each key acts for the RFP lead, within its lanes and daily cap, until it expires. Everything it changes is recorded under its name.">
-          <NewKeyForm />
+        <SettingsGroup id="new-key" title="New key" description="Each key acts for the person who makes it, within its lanes and daily cap, until it expires or that person can no longer sign in. Everything it changes is recorded under its name.">
+          <NewKeyForm canGrant={canEdit} />
         </SettingsGroup>
 
         <SettingsGroup id="keys" title="Agent keys" description="Revoking works at once, even mid-task.">
@@ -220,6 +221,7 @@ export default async function AgentsPage() {
                       <KeyRow
                         key={k.key_id}
                         canEdit={canEdit}
+                        canRevoke={mayRevoke(k, { actor_id: myId, super_admin: canEdit })}
                         k={{
                           key_id: k.key_id,
                           name: k.name,

@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { checkSiteGate } from "@/lib/shell/site-gate";
-import { agentAccessOn, agentForKey, createAgentKey, keyState, listAgentKeys, revokeAgentKey, updateAgentKey } from "./keys";
+import { eq } from "drizzle-orm";
+import { invite, setRole, turnOff } from "@/lib/auth/accounts";
+import { agentAccessOn, agentForKey, createAgentKey, keyState, lanesProblem, LANES_NEED_SUPER_ADMIN, listAgentKeys, mayRevoke, revokeAgentKey, updateAgentKey } from "./keys";
 import { decideRequest, fileRequest, openRequests, requestsFor } from "./requests";
 import { agentSpendToday } from "./spend";
 
@@ -10,6 +12,60 @@ const base = { name: "Connor Claude", on_behalf_of: "nikki.parker", lanes: ["pro
 const aiRun = { task_id: "AI-TASK-009", task_version: "1", kind: "generate" as const, provider: "openai" as const, model_id: "m", prompt_hash: "h", schema_version: "1", status: "ok" as const };
 
 describe("agent keys (D-079)", () => {
+  describe("who governs a key (G-04)", () => {
+    it("lets only a super admin grant lanes above read", () => {
+      expect(lanesProblem(["propose", "ask"], false)).toBe(LANES_NEED_SUPER_ADMIN);
+      expect(lanesProblem(["work"], false)).toBe(LANES_NEED_SUPER_ADMIN);
+      expect(lanesProblem([], false)).toBeNull();
+      expect(lanesProblem(["read", "nonsense"], false)).toBeNull();
+      expect(lanesProblem(["propose", "ask", "work"], true)).toBeNull();
+    });
+
+    it("lets a person revoke their own key, and a super admin anyone's", () => {
+      const row = { on_behalf_of: "maya.chen", created_by: "maya.chen" };
+      expect(mayRevoke(row, { actor_id: "maya.chen", super_admin: false })).toBe(true);
+      expect(mayRevoke(row, { actor_id: "joanna.neal", super_admin: false })).toBe(false);
+      expect(mayRevoke(row, { actor_id: "nikki.parker", super_admin: true })).toBe(true);
+    });
+
+    function withMaya(role: "writer" | "super_admin" = "writer") {
+      const db = openDb(":memory:");
+      const maya = db.insert(S.people).values({ name: "Maya Chen", email: "maya.chen@tsico.com" }).returning().get();
+      invite(db, { person_id: maya.person_id, role, actor_id: "nikki.parker" });
+      const actor = db.select().from(S.accounts).where(eq(S.accounts.person_id, maya.person_id)).get()!.actor_id;
+      const made = createAgentKey(db, { ...base, on_behalf_of: actor, created_by: actor });
+      if (!made.ok) throw new Error(made.error);
+      return { db, maya, actor, made };
+    }
+
+    it("ends with its person: turning them off revokes it, with the reason on the record", () => {
+      const { db, maya, made } = withMaya();
+      expect(agentForKey(db, `Bearer ${made.key}`)).not.toBeNull();
+      turnOff(db, { person_id: maya.person_id, actor_id: "nikki.parker" });
+      expect(agentForKey(db, `Bearer ${made.key}`)).toBeNull();
+      expect(listAgentKeys(db)[0]).toMatchObject({ revoked_by: "nikki.parker" });
+      const ev = db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "agent_key.revoked")).get();
+      expect(ev?.metadata).toMatchObject({ reason: "turned off" });
+    });
+
+    it("ends when its person becomes a viewer, and not on other role changes", () => {
+      const { db, maya, made } = withMaya("writer");
+      setRole(db, { person_id: maya.person_id, role: "super_admin", actor_id: "nikki.parker" });
+      expect(agentForKey(db, `Bearer ${made.key}`)).not.toBeNull();
+      setRole(db, { person_id: maya.person_id, role: "viewer", actor_id: "nikki.parker" });
+      expect(agentForKey(db, `Bearer ${made.key}`)).toBeNull();
+      expect(keyState(listAgentKeys(db)[0])).toBe("revoked");
+    });
+
+    it("is refused at the door when its person can't act, even if nothing revoked it", () => {
+      const { db, maya, made } = withMaya();
+      db.update(S.accounts).set({ turned_off_at: new Date().toISOString() }).where(eq(S.accounts.person_id, maya.person_id)).run();
+      expect(agentForKey(db, `Bearer ${made.key}`)).toBeNull();
+      db.update(S.accounts).set({ turned_off_at: null, role: "viewer" }).where(eq(S.accounts.person_id, maya.person_id)).run();
+      expect(agentForKey(db, `Bearer ${made.key}`)).toBeNull();
+    });
+  });
+
   it("shows a key once, keeps only its hash, and resolves it to the agent", () => {
     const db = openDb(":memory:");
     const made = createAgentKey(db, base);

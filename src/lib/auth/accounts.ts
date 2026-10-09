@@ -5,6 +5,7 @@ import type { WorkflowEventType } from "@/lib/domain/enums";
 import { ACCOUNT_ROLE } from "@/lib/domain/enums";
 import { accounts, people, sessions } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/domain/events";
+import { revokeKeysFor } from "@/lib/agent/keys";
 
 /**
  * D-089. Per-person sign-in. A super admin invites someone from People; the one-time link lets
@@ -264,6 +265,8 @@ export function setRole(db: Db, input: { person_id: string; role: Role; actor_id
   db.update(accounts).set({ role: input.role }).where(eq(accounts.person_id, input.person_id)).run();
   const name = nameOf(db, input.person_id);
   log(db, "account.role_changed", input.actor_id, input.person_id, a.role, input.role, { name });
+  // G-04: a viewer changes nothing, so neither does an agent acting for one.
+  if (input.role === "viewer") revokeKeysFor(db, a.actor_id, input.actor_id, "made a viewer");
   return { ok: true, message: `${name} is now ${ROLE_LABEL[input.role] === "Viewer" ? "a viewer" : `a ${ROLE_LABEL[input.role].toLowerCase()}`}.` };
 }
 
@@ -274,6 +277,7 @@ export function turnOff(db: Db, input: { person_id: string; actor_id: string }, 
   if (lastSuperAdmin(db, input.person_id)) return { ok: false, message: "Someone else has to be a super admin first." };
   db.update(accounts).set({ turned_off_at: now.toISOString(), invite_hash: null, invite_expires_at: null }).where(eq(accounts.person_id, input.person_id)).run();
   endSessions(db, input.person_id, now);
+  revokeKeysFor(db, a.actor_id, input.actor_id, "turned off", now);
   const name = nameOf(db, input.person_id);
   log(db, "account.turned_off", input.actor_id, input.person_id, a.role, null, { name });
   return { ok: true, message: `${name} can't sign in any more.` };
