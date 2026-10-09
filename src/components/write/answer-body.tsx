@@ -7,7 +7,7 @@ import { RichBlocks, type Leaf } from "@/components/tsi/rich-text";
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useKeys } from "@/components/shell/keymap";
-import { byRank, citationOrder, citedIds, mapCitationMarkers, markPhrases, splitLastSentence, type CitationTarget, type MarkTone } from "./citations";
+import { byRank, citationOrder, citedIds, clipPieces, mapCitationMarkers, markPhrases, splitLastSentence, type CitationTarget, type MarkTone, type TextPiece } from "./citations";
 import { citePassage } from "@/components/evidence/cited-passage";
 
 export const itemRef = (contentItemId: string, responseItemId: string) => `item:${contentItemId}:${responseItemId}`;
@@ -128,8 +128,8 @@ export function AnswerBody({ text, responseItemId, sourceSet, flagged, passages,
     { group: "Draft › Answers" },
   );
 
-  const marked = (text: string, key: string) =>
-    markPhrases(text, flagged).map((piece, k) =>
+  const render = (pieces: readonly TextPiece[], key: string) =>
+    pieces.map((piece, k) =>
       piece.mark ? (
         <FlagMark key={`${key}-${k}`} tone={piece.mark} detail={piece.detail}>
           {piece.text}
@@ -138,19 +138,27 @@ export function AnswerBody({ text, responseItemId, sourceSet, flagged, passages,
         <span key={`${key}-${k}`}>{piece.text}</span>
       ),
     );
+  const marked = (text: string, key: string) => render(markPhrases(text, flagged), key);
 
   // D-060: bold, italic and lists read as formatting; markers and flagged phrases inside each run of words.
   // The sentence right before a citation pairs with it, so pointing at the pill lights what it backs.
+  // A run is marked whole, then cut at the sentence, so a flagged phrase across the cut still shows.
   const leaf: Leaf = (words, key) => {
     const segments = mapCitationMarkers(words, sourceSet);
+    const cut = (j: number) => {
+      const s = segments[j];
+      if (s?.kind !== "text") return null;
+      const [head] = splitLastSentence(s.text);
+      return { pieces: markPhrases(s.text, flagged), at: head.length, length: s.text.length };
+    };
     return segments.map((s, j) => {
       if (s.kind === "text") {
         if (segments[j + 1]?.kind !== "cite") return marked(s.text, `${key}-${j}`);
-        const [head] = splitLastSentence(s.text);
-        return <span key={`${key}-${j}`}>{marked(head, `${key}-${j}-h`)}</span>;
+        const run = cut(j)!;
+        return <span key={`${key}-${j}`}>{render(clipPieces(run.pieces, 0, run.at), `${key}-${j}-h`)}</span>;
       }
-      const before = segments[j - 1];
-      const backed = before?.kind === "text" ? splitLastSentence(before.text)[1] : "";
+      const run = cut(j - 1);
+      const backed = run ? clipPieces(run.pieces, run.at, run.length) : [];
       const pills = (
         <span className="whitespace-nowrap">
           {byRank(s.targets).map((t, n) => (
@@ -164,7 +172,7 @@ export function AnswerBody({ text, responseItemId, sourceSet, flagged, passages,
       );
       return (
         <span key={`${key}-${j}`} className="cite-pair">
-          {backed && <span className="cite-backed">{marked(backed, `${key}-${j}-t`)}</span>}
+          {backed.length > 0 && <span className="cite-backed">{render(backed, `${key}-${j}-t`)}</span>}
           {pills}
         </span>
       );
