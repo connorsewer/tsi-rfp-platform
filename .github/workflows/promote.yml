@@ -44,3 +44,21 @@ jobs:
           fi
           git push origin "$SHA:refs/heads/production"
           echo "Live site now deploys $(git log -1 --format='%h %s' "$SHA")." >> "$GITHUB_STEP_SUMMARY"
+      # G-02b. Each promote is a release: a live-YYYY.MM.DD tag on the commit (.2, .3 for a second
+      # that day) and a GitHub release whose notes are the merges since the last one. The tag is
+      # the version; Settings › System shows the commit the site runs, which the release names.
+      - name: Tag the release and write its notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch --tags --force origin
+          prev=$(git tag --list 'live-*' --merged "$SHA" --sort=-creatordate | head -1)
+          base="live-$(date -u +%Y.%m.%d)"; tag="$base"; n=2
+          while git rev-parse -q --verify "refs/tags/$tag" >/dev/null; do tag="$base.$n"; n=$((n + 1)); done
+          { echo "Merges since ${prev:-the first release}:"; echo; git log --first-parent --format='- %s (%h)' ${prev:+"$prev.."}"$SHA" | head -200; } > notes.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$tag" -m "Live $(date -u +%FT%TZ)" "$SHA"
+          git push origin "refs/tags/$tag"
+          gh release create "$tag" --verify-tag --title "$tag" --notes-file notes.md
+          echo "Released as $tag." >> "$GITHUB_STEP_SUMMARY"
