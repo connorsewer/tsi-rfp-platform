@@ -8,7 +8,8 @@ import type { DecomposedRequirementSchema } from "@/lib/ai-gateway/task-schemas"
 import { requirementDecomposerTask } from "@/lib/ai-gateway/tasks/requirement-decomposer";
 import { canStartExtraction } from "@/lib/ingest/portal-checklist";
 import { questionnaireLayout, type QuestionnaireLayout } from "@/lib/ingest/text/xlsx";
-import { buildDocumentContext, contextWindows, isSpreadsheet, writeSourceReferences, type ContextItem } from "./context";
+import { buildDocumentContext, contextWindows, writeSourceReferences, type ContextItem } from "./context";
+import { NONE_MARKED, requirementFiles } from "./sources";
 import { recordEvent } from "@/lib/domain/events";
 
 /**
@@ -18,9 +19,6 @@ import { recordEvent } from "@/lib/domain/events";
  */
 
 export const CAPTURED_BY = "extract.requirements";
-
-/** Items worth decomposing. Everything else (pricing form, terms) is handled elsewhere. */
-const DECOMPOSE_TYPES = ["questionnaire", "solicitation"];
 
 type Decomposed = z.infer<typeof DecomposedRequirementSchema>;
 
@@ -60,12 +58,15 @@ export async function decomposeRequirements(
   // Same budget as metadata (D-012): the fast tier reads about 40 pages a minute,
   // so a 287-page package would take ten minutes of windows. What is trimmed is
   // reported in the event and on the extraction page.
-  const context = buildDocumentContext(db, rfp_id, { maxChars: opts.maxChars });
-  // Before the inventory has typed the files, everything that is not TSI's own reference material counts.
-  const typed = context.items.filter((i) => DECOMPOSE_TYPES.includes(i.document_type) || isSpreadsheet(i.display_name));
-  const items = typed.length > 0 ? typed : context.items;
+  // Only the files requirements are read from (sources.ts): a person's choice, else the RFP's questions by
+  // type, else (before the inventory has typed anything) every file nobody marked Not read.
+  const files = requirementFiles(db, rfp_id);
+  const read = (ids: string[]) => buildDocumentContext(db, rfp_id, { maxChars: opts.maxChars, package_item_ids: ids });
+  let context = read(files.chosen);
+  if (context.items.length === 0 && files.fallback.length > 0) context = read(files.fallback);
+  const items = context.items;
   if (items.length === 0) {
-    return { status: "skipped", reason: "No questionnaire or solicitation text to decompose.", ...empty };
+    return { status: "skipped", reason: files.none_marked ? NONE_MARKED : "No questionnaire or solicitation text to decompose.", ...empty };
   }
 
   // Text key -> requirement_id, seeded with what a previous run wrote so a re-run adds nothing twice.

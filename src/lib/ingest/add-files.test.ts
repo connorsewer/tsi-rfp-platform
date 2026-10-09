@@ -54,7 +54,7 @@ describe("addFilesToRfp", () => {
     expect(result.added[0].text).toEqual({ status: "read", chunk_count: 1 });
     expect(result.attested_before).toBeNull();
 
-    const captured = db.select().from(workflow_events).where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "package_item.captured"))).all();
+    const captured = db.select().from(workflow_events).where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "package_item.captured"))).orderBy(workflow_events.sequence).all();
     expect(captured).toHaveLength(2);
     expect(captured.every((e) => e.metadata.note === "Addendum 2" && e.actor_id === "nikki.parker")).toBe(true);
   });
@@ -125,6 +125,20 @@ describe("addFilesToRfp", () => {
     await expect(addFilesToRfp(db, rfp_id, { files: [file("empty.txt", "")], added_by: "nikki.parker" })).rejects.toThrow(/at least one file/);
     const big = { original_filename: "huge.pdf", buffer: Buffer.alloc(50 * 1024 * 1024 + 1) };
     await expect(addFilesToRfp(db, rfp_id, { files: [big], added_by: "nikki.parker" })).rejects.toThrow(/50 MB/);
+  });
+
+  it("keeps the person's requirements choice per file, and a revised copy keeps the one it replaces (Nikki, 9 Oct)", async () => {
+    const first = await addFilesToRfp(db, rfp_id, {
+      files: [{ ...file("FAU RFP.txt", "1.1 Describe your approach."), requirements_source: true }, { ...file("FAU Q&A.txt", "Q: When? A: Friday."), requirements_source: false }, file("Map.txt", "A map.")],
+      added_by: "nikki.parker",
+    });
+    expect(first.had_requirements).toBe(false);
+    expect(first.added.map((a) => a.requirements_source)).toEqual([true, false, null]);
+    const captured = db.select().from(workflow_events).where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "package_item.captured"))).orderBy(workflow_events.sequence).all();
+    expect(captured.map((e) => e.metadata.requirements_source)).toEqual([true, false, undefined]);
+
+    const revised = await addFilesToRfp(db, rfp_id, { files: [file("FAU Q&A.txt", "Q: When? A: Monday.")], added_by: "nikki.parker" });
+    expect(revised.added[0].requirements_source).toBe(false);
   });
 });
 

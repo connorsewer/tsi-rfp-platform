@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { asc } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import { openDb, type Db } from "@/lib/domain/db";
 import { buyer_questions, document_chunks, package_items, portal_checklists, requirement_gates, requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { addRequirement, changeRequirementKinds } from "./edit";
@@ -104,7 +104,7 @@ describe("rereadRequirements", () => {
       "nikki.parker",
     );
     // "Migration" is the kept row's wording, so it isn't added twice.
-    expect(r).toEqual({ replaced: 2, kept: 1, written: 3, questions: 3 });
+    expect(r).toEqual({ replaced: 2, kept: 1, written: 3, questions: 3, from_unread: 0 });
     expect(rows(db)).toEqual([
       { text: "Areas to Cover in Your Proposal", kind: "boilerplate", ordinal: 0 },
       { text: "Proposed platform", kind: "question", ordinal: 1 },
@@ -155,5 +155,56 @@ describe("Read again keeps hand edits where they stood (Nikki, 8 Oct)", () => {
       ["Migration approach", "question"],
       ["Q one", "question"],
     ]);
+  });
+});
+
+describe("rereadRequirements after a file is marked Not read (Nikki, 9 Oct: FAU's Q&A)", () => {
+  it("takes out the Q&A's rows nobody worked on and reads the RFP's", async () => {
+    const { db, rfp_id } = setup();
+    // Only the Q&A came in first, and nothing marked it, so it was read.
+    db.update(package_items).set({ requirements_source: false }).run();
+    const qa = db
+      .insert(package_items)
+      .values({ rfp_id, source_type: "manual_upload", original_filename: "FAU Q&A.docx", normalized_display_name: "FAU Q&A", captured_by: "nikki.parker", storage_reference: "unused" })
+      .returning()
+      .get().package_item_id;
+    db.insert(document_chunks).values({ package_item_id: qa, rfp_id, ordinal: 0, locator_type: "paragraph", locator_value: "paragraph 1", text: "Q&A: answers to vendor questions", char_count: 32 }).run();
+    const byFile = (input: unknown) => {
+      const qaText = JSON.stringify(input).includes("Q&A: answers");
+      return {
+        status: "ok",
+        failure: null,
+        result: {
+          requirements: [
+            {
+              temp_id: "R-0",
+              parent_temp_id: null,
+              requirement_text: qaText ? "When are site visits?" : "Describe your platform.",
+              normalized_requirement: qaText ? "when are site visits" : "describe your platform",
+              category: "implementation",
+              kind: "question",
+              mandatory_level: "requested",
+              response_type: "narrative",
+              character_limit: null,
+              page_limit: null,
+              evaluation_weight: null,
+              source_label: null,
+              citations: [],
+            },
+          ],
+          required_artifacts: [],
+        },
+      };
+    };
+    const gateway = createExtractStubGateway({ outputs: { "AI-TASK-004": byFile, "AI-TASK-005": { status: "ok", failure: null, result: { gates: [] } } } });
+    await decomposeRequirements(db, gateway, rfp_id, "c1");
+    expect(rows(db).map((r) => r.text)).toEqual(["When are site visits?"]);
+
+    // Nikki marks the Q&A Not read and the RFP Read, then reads the RFP again.
+    db.update(package_items).set({ requirements_source: true }).run();
+    db.update(package_items).set({ requirements_source: false }).where(eq(package_items.package_item_id, qa)).run();
+    const r = await rereadRequirements(db, gateway, rfp_id, "c2", "nikki.parker");
+    expect(rows(db).map((x) => x.text)).toEqual(["Describe your platform."]);
+    expect(r).toMatchObject({ replaced: 1, kept: 0, written: 1 });
   });
 });

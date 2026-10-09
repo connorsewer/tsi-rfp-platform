@@ -3,6 +3,7 @@ import { latestStepJob } from "@/lib/chain/steps";
 import type { Db } from "@/lib/domain/db";
 import { document_chunks, package_items, people, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { isJobLive } from "@/lib/extract/jobs";
+import { filesToRead, markedSinceLastRead, requirementFilesOf, rowsFromUnreadFiles } from "@/lib/extract/sources";
 import { packageChanges } from "@/lib/ingest/add-files";
 import { addendaToCheck } from "@/lib/ingest/addendum-impact";
 import { corrections } from "@/lib/ingest/corrections";
@@ -45,6 +46,12 @@ export function packagePage(db: Db, rfp_id: string) {
   const unread = !db.select({ id: requirements.requirement_id }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).limit(1).get();
   const firstRead = unread || changes.since_inventory.length > 0;
   const reading = isJobLive(latestStepJob(db, rfp_id, "inventory"));
+  // Nikki, 9 Oct: which files requirements are read from, rows still there from a file no longer read,
+  // and files marked Read since the last read. The last two wait on Read the RFP again.
+  const sources = requirementFilesOf(items);
+  const readsRequirements = new Set(filesToRead(sources));
+  const fromUnread = unread ? new Map<string, number>() : rowsFromUnreadFiles(db, rfp_id);
+  const markedSinceRead = unread ? [] : markedSinceLastRead(db, rfp_id);
 
   const state = rfp.state ?? "not_started";
   // Audit D-04: one status line that agrees with the record. The stored state can say attested
@@ -52,7 +59,7 @@ export function packagePage(db: Db, rfp_id: string) {
   const pillAgrees = !!attestedBy || state !== "complete_attested";
   const filesSinceAttest = attestedBy ? changes.since_attestation.length : 0;
   const defaults = triageDefaults(db, rfp_id);
-  return { items, chunkStats, checklist, attestedBy, missing, changes, addenda, notInventoried, roster, corrected, unread, firstRead, reading, state, pillAgrees, filesSinceAttest, defaults };
+  return { items, chunkStats, checklist, attestedBy, missing, changes, addenda, notInventoried, roster, corrected, unread, firstRead, reading, state, pillAgrees, filesSinceAttest, defaults, readsRequirements, fromUnread, markedSinceRead };
 }
 
 export type PackagePage = NonNullable<ReturnType<typeof packagePage>>;

@@ -16,6 +16,9 @@ import { Recorder } from "@/components/shell/signed-in";
 import { useZone } from "@/components/shell/zone";
 import { FormError } from "@/components/tsi/form-error";
 import { SubmitButton } from "@/components/tsi/submit-button";
+import { ReadTheRfpAgain } from "@/components/extract/read-the-rfp-again";
+import { pickedBytes } from "@/lib/ingest/picked-files";
+import { isTicked, RequirementsTick, requirementsHelp, type Ticks } from "./requirements-choice";
 
 const TEXT_LINE: Record<string, string> = {
   read: "Text read",
@@ -35,6 +38,8 @@ export function AddFilesDialog({
   submit,
   defaultNote,
   asLink,
+  hasRequirements = false,
+  reread,
 }: {
   rfpId: string;
   actorId: string;
@@ -43,21 +48,29 @@ export function AddFilesDialog({
   defaultNote?: string;
   /** A quiet text trigger for a line of a list, instead of the toolbar button. */
   asLink?: boolean;
+  /** Requirements are already read: a file ticked to read waits for Read the RFP again. */
+  hasRequirements?: boolean;
+  /** Read the RFP again, offered in the result when a ticked file waits for it. A writer's act. */
+  reread?: (rfp_id: string) => Promise<{ ok: boolean; message: string }>;
 }) {
   const zone = useZone();
   const [open, setOpen] = useState(false);
-  const [bytes, setBytes] = useState(0);
+  const [files, setFiles] = useState<File[]>([]);
+  const [ticks, setTicks] = useState<Ticks>({});
   const [result, setResult] = useState<AddFilesActionResult | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
+  const bytes = pickedBytes(files);
   const tooBig = bytes > UPLOAD_LIMIT_BYTES;
+  const help = requirementsHelp(files, ticks, hasRequirements);
   const done = result?.ok === true;
 
   function onOpenChange(next: boolean) {
     setOpen(next);
     if (!next) {
       setResult(null);
-      setBytes(0);
+      setFiles([]);
+      setTicks({});
     }
   }
 
@@ -71,7 +84,7 @@ export function AddFilesDialog({
           Add files
         </DialogTrigger>
       )}
-      <DialogContent className="max-h-[85vh] overflow-y-auto">
+      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{done ? "Added to the package" : "Add files to the package"}</DialogTitle>
           {!done && (
@@ -93,7 +106,7 @@ export function AddFilesDialog({
                         ? `Same bytes as the copy added ${formatDateTime(f.replaces, zone)}. Kept as a resend.`
                         : `Replaces the copy added ${formatDateTime(f.replaces, zone)}.`
                       : "New to this package."}{" "}
-                    {TEXT_LINE[f.text]}.
+                    {TEXT_LINE[f.text]}. {f.read_for_requirements === true ? "Read for requirements." : f.read_for_requirements === false ? "Not read for requirements." : ""}
                   </span>
                   {f.reason && <span className="text-pretty text-muted-foreground">{f.reason}</span>}
                 </li>
@@ -104,6 +117,19 @@ export function AddFilesDialog({
                 {actorName(result.attested.by)} attested this package on {formatDateTime(result.attested.at, zone)}, before these arrived, so they aren&rsquo;t part of that attestation and they aren&rsquo;t inventoried yet. Attest
                 again once you&rsquo;ve checked them.
               </p>
+            )}
+            {result.waits_for_read_again && (
+              <div className="grid gap-2 rounded-sm bg-surface-subtle px-3 py-2">
+                <p className="text-pretty">
+                  Requirements were already read, so {result.added?.filter((f) => f.read_for_requirements === true).length === 1 ? "the file you ticked is" : "the files you ticked are"} read the next time the RFP is read
+                  again.
+                </p>
+                {reread && (
+                  <div>
+                    <ReadTheRfpAgain rfpId={rfpId} reread={reread} variant="outline" onDone={() => onOpenChange(false)} />
+                  </div>
+                )}
+              </div>
             )}
             <p className="text-pretty">
               {result.inventory_started
@@ -139,7 +165,10 @@ export function AddFilesDialog({
                 required
                 describedBy="add-files-help"
                 invalid={tooBig}
-                onFiles={(list) => setBytes(list.reduce((n, f) => n + f.size, 0))}
+                onFiles={setFiles}
+                row={(file, key) => (
+                  <RequirementsTick file={file} ticked={isTicked(ticks, file, hasRequirements)} onChange={(on) => setTicks((prev) => ({ ...prev, [key]: on }))} />
+                )}
               />
               {tooBig ? (
                 <FormError id="add-files-help" className="text-meta">
@@ -150,6 +179,7 @@ export function AddFilesDialog({
                 {`Any type, up to ${UPLOAD_LIMIT_MB} MB together. PDF, Word and Excel text is read so the inventory can see it.`}
               </p>
               )}
+              {help && <p className="text-meta text-pretty text-muted-foreground">{help}</p>}
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="add-files-note">Note</Label>
