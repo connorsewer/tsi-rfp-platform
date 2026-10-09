@@ -115,7 +115,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
               <h2 id="why-h" className={H2}>
                 Why this came in
               </h2>
-              <p className="text-reading text-pretty">
+              <p className="text-body text-pretty">
                 {detail.portal.source_name} notice from {detail.portal.buyer}, posted {monthDayYear(/^\d{4}-\d{2}-\d{2}$/.test(detail.portal.posted) ? `${detail.portal.posted}T12:00:00Z` : detail.portal.posted)}
                 {detail.portal.due ? `, responses due ${formatDateTime(detail.portal.due)}` : ""}.{" "}
                 {detail.portal.url && (
@@ -214,7 +214,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
                 </details>
               </div>
             ) : row.recommendation_rationale ? (
-              <p className="text-reading text-pretty">{row.recommendation_rationale}</p>
+              <p className="text-body text-pretty">{row.recommendation_rationale}</p>
             ) : reading ? (
               <p className="text-table text-muted-foreground">Reading it now. The suggestion shows here when it&rsquo;s done; you can route it by hand meanwhile.</p>
             ) : (
