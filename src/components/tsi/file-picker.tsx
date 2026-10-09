@@ -1,11 +1,13 @@
 "use client";
 
 import { Paperclip, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formatBytes } from "@/lib/ingest/upload-limits";
 import { addPicked, pickedKey, pickedLine, removePicked } from "@/lib/ingest/picked-files";
+
+const NO_SUBSCRIBE = () => () => {};
 
 /**
  * Design audit B17: the one file control. A button in the app's own style, a line with what was
@@ -46,9 +48,12 @@ export function FilePicker({
   const list = useRef<HTMLUListElement>(null);
   const [files, setFiles] = useState<File[]>([]);
 
+  // A browser without DataTransfer can't be handed a list, so there each pick replaces the last.
+  const canKeep = useSyncExternalStore(NO_SUBSCRIBE, () => typeof DataTransfer === "function", () => true);
+
   const keep = (next: File[]) => {
     // The input only ever holds what the browser picked last; write the whole list back so the form posts it.
-    if (input.current) {
+    if (input.current && canKeep) {
       const transfer = new DataTransfer();
       for (const f of next) transfer.items.add(f);
       input.current.files = transfer.files;
@@ -99,7 +104,10 @@ export function FilePicker({
           aria-invalid={invalid || undefined}
           aria-describedby={describedBy}
           className="peer sr-only"
-          onChange={(e) => keep(addPicked(files, Array.from(e.currentTarget.files ?? []), multiple))}
+          onChange={(e) => {
+            const pick = Array.from(e.currentTarget.files ?? []);
+            keep(canKeep ? addPicked(files, pick, multiple) : pick);
+          }}
         />
         {/* The button only opens the input; the input keeps the name, the files and the focus ring's target. */}
         <button
@@ -110,7 +118,7 @@ export function FilePicker({
           className={cn(buttonVariants({ variant: "outline", size: "sm" }), "shrink-0 peer-focus-visible:focus-ring", invalid && "border-destructive")}
         >
           <Paperclip aria-hidden />
-          {files.length > 0 && multiple ? "Add more" : label}
+          {files.length > 0 && multiple && canKeep ? "Add more" : label}
         </button>
         <span className={cn("min-w-0 truncate text-table", files.length ? "text-foreground" : "text-muted-foreground")} aria-live="polite">
           {pickedLine(files)}
@@ -127,14 +135,17 @@ export function FilePicker({
                 </span>
                 <span className="shrink-0 text-meta text-muted-foreground tabular-nums">{formatBytes(f.size)}</span>
                 {row?.(f, key)}
+                {canKeep && (
                 <Button type="button" variant="ghost" size="icon-xs" data-remove aria-label={`Remove ${f.name}`} onClick={() => remove(key, i)}>
                   <X aria-hidden />
                 </Button>
+                )}
               </li>
             );
           })}
         </ul>
       )}
+      {!canKeep && multiple && <p className="text-meta text-muted-foreground">Pick all the files at once: a second pick replaces the first.</p>}
     </div>
   );
 }

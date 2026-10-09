@@ -15,6 +15,7 @@ import type { AddFilesActionResult } from "@/app/rfps/[rfp_id]/package/actions";
 import { Recorder } from "@/components/shell/signed-in";
 import { useZone } from "@/components/shell/zone";
 import { FormError } from "@/components/tsi/form-error";
+import { SubmitButton } from "@/components/tsi/submit-button";
 
 const TEXT_LINE: Record<string, string> = {
   read: "Text read",
@@ -164,9 +165,10 @@ export function AddFilesDialog({
             )}
             <DialogFooter className="items-center">
               <span className="mr-auto text-meta text-muted-foreground">Records as <Recorder fallback={actorName(actorId)} /></span>
-              <Button type="submit" disabled={tooBig} pending={pending}>
+              {/* IX-05: live while the pick is too big; a press stays here and focuses the files, whose red line says why. */}
+              <SubmitButton missing={tooBig ? "The files are over the limit." : null} hint={false} keys={null} primary={false} pending={pending}>
                 Add to package
-              </Button>
+              </SubmitButton>
             </DialogFooter>
           </form>
         )}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, addMonths, clampDay, dayLabel, isIsoDay, monthGrid, monthTitle, outOfRange, todayIn } from "./calendar";
+import { addDays, addMonths, clampDay, dayLabel, isIsoDay, monthGrid, monthTitle, outOfRange, parseTypedDay, todayIn } from "./calendar";
 
 describe("calendar days", () => {
   it("validates real days only", () => {
@@ -42,5 +42,34 @@ describe("calendar days", () => {
     expect(dayLabel("2026-10-19")).toBe("Mon, Oct 19, 2026");
     expect(monthTitle("2026-10-19")).toBe("October 2026");
     expect(todayIn("America/Chicago", new Date("2026-10-10T03:00:00Z"))).toBe("2026-10-09");
+  });
+});
+
+describe("a typed day", () => {
+  const today = "2026-10-09";
+  it("reads the ISO day the old date field took", () => {
+    expect(parseTypedDay("2026-11-17", today)).toBe("2026-11-17");
+    expect(parseTypedDay(" 2026-11-17 ", today)).toBe("2026-11-17");
+    expect(parseTypedDay("2026-02-30", today)).toBeNull();
+  });
+  it("reads a month by name, with or without a year", () => {
+    expect(parseTypedDay("Nov 17", today)).toBe("2026-11-17");
+    expect(parseTypedDay("november 17, 2027", today)).toBe("2027-11-17");
+    expect(parseTypedDay("17 Nov", today)).toBe("2026-11-17");
+    expect(parseTypedDay("Sept 3", today)).toBe("2026-09-03");
+    expect(parseTypedDay("Sep. 3", today)).toBe("2026-09-03");
+  });
+  it("reads US month/day", () => {
+    expect(parseTypedDay("11/17", today)).toBe("2026-11-17");
+    expect(parseTypedDay("11/17/2026", today)).toBe("2026-11-17");
+    expect(parseTypedDay("11/17/27", today)).toBe("2027-11-17");
+  });
+  it("takes the nearest such day when no year is typed", () => {
+    expect(parseTypedDay("Jan 5", "2026-12-20")).toBe("2027-01-05");
+    expect(parseTypedDay("Dec 28", "2027-01-03")).toBe("2026-12-28");
+    expect(parseTypedDay("Feb 29", "2027-06-01")).toBe("2028-02-29");
+  });
+  it("refuses what isn't a day", () => {
+    for (const bad of ["", "soon", "13/1", "Nov 31", "Novx 3", "no 3", "2026-13-01"]) expect(parseTypedDay(bad, today)).toBeNull();
   });
 });

@@ -3,9 +3,11 @@
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { FormError } from "@/components/tsi/form-error";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useZone } from "@/components/shell/zone";
-import { addDays, addMonths, clampDay, dayLabel, dayName, isIsoDay, monthGrid, monthTitle, outOfRange, sameMonth, todayIn, weekday } from "@/lib/format/calendar";
+import { addDays, addMonths, clampDay, dayLabel, dayName, isIsoDay, monthGrid, monthTitle, outOfRange, parseTypedDay, sameMonth, todayIn, weekday } from "@/lib/format/calendar";
 import { cn } from "@/lib/utils";
 
 const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
@@ -14,8 +16,10 @@ const WEEKDAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "
 /**
  * Design audit B17: the one date control, in place of the browser's own date field (which looks
  * different in every browser and speaks its own language). The closed picker reads the day in
- * words; open, it is a month grid the keyboard drives: arrows by day and week, Home and End to the
- * week's ends, Page Up and Page Down by month (with Shift, by year), Enter to pick, Escape to close.
+ * words; open, it is a field to type the day in ("2026-11-17", "Nov 17"), which moves the grid as it
+ * reads and picks on Enter, over a month grid the keyboard drives: Arrow Down from the field into it,
+ * arrows by day and week, Home and End to the week's ends, Page Up and Page Down by month (with
+ * Shift, by year), Enter to pick, Escape to close.
  * The value is a yyyy-mm-dd string, as the date field's was, and a `name` posts it with the form.
  */
 export function DatePicker({
@@ -52,11 +56,18 @@ export function DatePicker({
   const picked = isIsoDay(value) ? value : "";
   const [focus, setFocus] = useState(() => clampDay(picked || todayIn(zone), min, max));
   const grid = useRef<HTMLDivElement>(null);
+  const field = useRef<HTMLInputElement>(null);
   const moved = useRef(false);
+  const [typed, setTyped] = useState("");
+  const [typedWrong, setTypedWrong] = useState<string | null>(null);
 
-  // Opening starts on the picked day (or today), inside the allowed range.
+  // Opening starts on the picked day (or today), inside the allowed range, with the field empty.
   const openAt = (next: boolean) => {
-    if (next) setFocus(clampDay(picked || todayIn(zone), min, max));
+    if (next) {
+      setFocus(clampDay(picked || todayIn(zone), min, max));
+      setTyped("");
+      setTypedWrong(null);
+    }
     moved.current = false;
     setOpen(next);
   };
@@ -97,6 +108,32 @@ export function DatePicker({
   };
 
   const today = todayIn(zone);
+
+  const onType = (text: string) => {
+    setTyped(text);
+    setTypedWrong(null);
+    const day = parseTypedDay(text, today);
+    // The grid follows what the field reads; focus stays in the field.
+    if (day) setFocus(clampDay(day, min, max));
+  };
+
+  const onFieldKey = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      grid.current?.querySelector<HTMLButtonElement>(`[data-day="${focus}"]`)?.focus();
+      return;
+    }
+    if (e.key !== "Enter") return;
+    // Enter picks the typed day; it never sends the form around the picker.
+    e.preventDefault();
+    const day = parseTypedDay(typed, today);
+    if (!day) return setTypedWrong("Type a day like 2026-11-17 or Nov 17.");
+    if (min && day < min) return setTypedWrong(`Pick ${dayLabel(min)} or later.`);
+    if (max && day > max) return setTypedWrong(`Pick ${dayLabel(max)} or earlier.`);
+    choose(day);
+  };
+
+  const fieldId = `${id ?? "date"}-typed`;
   const days = monthGrid(focus);
   const weeks = Array.from({ length: 6 }, (_, w) => days.slice(w * 7, w * 7 + 7));
   const shown = picked ? dayLabel(picked) : placeholder;
@@ -123,7 +160,29 @@ export function DatePicker({
       <PopoverContent
         align="start"
         className="w-auto gap-2 p-2"
-        initialFocus={() => grid.current?.querySelector<HTMLElement>("[data-day][tabindex='0']") ?? true} aria-label={ariaLabel ? `${ariaLabel}, calendar` : "Calendar"}>
+        initialFocus={() => field.current ?? true}
+        aria-label={ariaLabel ? `${ariaLabel}, calendar` : "Calendar"}
+      >
+        <div className="grid gap-1 px-1">
+          <Input
+            ref={field}
+            id={fieldId}
+            value={typed}
+            onChange={(e) => onType(e.target.value)}
+            onKeyDown={onFieldKey}
+            aria-label={ariaLabel ? `${ariaLabel}, type a day` : "Type a day"}
+            aria-invalid={typedWrong ? true : undefined}
+            aria-describedby={typedWrong ? `${fieldId}-wrong` : undefined}
+            placeholder="2026-11-17 or Nov 17"
+            autoComplete="off"
+            className="h-7 text-table tabular-nums"
+          />
+          {typedWrong && (
+            <FormError id={`${fieldId}-wrong`} inline className="text-meta">
+              {typedWrong}
+            </FormError>
+          )}
+        </div>
         <div className="flex items-center justify-between gap-2 px-1">
           <Button type="button" size="icon-xs" variant="ghost" aria-label="Previous month" onClick={() => move(addMonths(focus, -1))}>
             <ChevronLeft aria-hidden />
