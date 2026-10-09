@@ -24,6 +24,8 @@ import { StageChecks } from "@/components/package/stage-checks";
 import { confirmInstructionAction, suggestPlacementsAction, submitAuthorization, submitNoArtifacts, submitReceipt } from "./actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { WhoCan } from "@/components/shell/who-can";
+import { seesRfpEdits } from "@/lib/shell/who-can";
+import { isClosed } from "@/lib/rfp/lifecycle";
 
 export const metadata = { title: "Checklist · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -64,12 +66,13 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
   await showViewerTimes();
   const signed = await signedIn();
   // Design C1: a viewer reads the checklist and the record; confirming, authorizing and receipts are a writer's.
-  const canWrite = signed.role !== "viewer";
   const { rfp_id } = await params;
   const db = getDb();
+  const canWrite = await seesRfpEdits(db, rfp_id);
   const page = submissionPage(db, rfp_id);
   if (!page) notFound();
   const { rfp, roster, checklist, matrix, placements, qa, submitCard, unmet, authorization, receipt, outcome, checksum, files, counted, met } = page;
+  const closed = isClosed(rfp.lifecycle_state);
   const who = (id: string | null | undefined) => actorName(id, roster);
   const me = who(signed.actorId);
 
@@ -101,18 +104,25 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
 
   const rail = (
     <>
-      <RailBlock id="ready-h" label="Before you submit">
-        <p className={cn("text-title-sm font-semibold", unmet.length > 0 && "text-foreground")}>
-          {unmet.length === 0 ? "Every blocking item is met" : `${unmet.length} blocking ${unmet.length === 1 ? "item" : "items"} not met`}
-        </p>
-        <Meter value={met} max={counted.length} label="Checks met" valueText={`${met} of ${counted.length} checks met`} barClassName="w-20" />
-      </RailBlock>
+      {/* Design audit B8: a closed RFP's checklist is a record of where it stood, not progress toward a submission. */}
+      {closed ? (
+        <RailBlock id="ready-h" label="When it closed">
+          <p className="text-title-sm font-semibold">{`${met} of ${counted.length} checks met`}</p>
+        </RailBlock>
+      ) : (
+        <RailBlock id="ready-h" label="Before you submit">
+          <p className={cn("text-title-sm font-semibold", unmet.length > 0 && "text-foreground")}>
+            {unmet.length === 0 ? "Every blocking item is met" : `${unmet.length} blocking ${unmet.length === 1 ? "item" : "items"} not met`}
+          </p>
+          <Meter value={met} max={counted.length} label="Checks met" valueText={`${met} of ${counted.length} checks met`} barClassName="w-20" />
+        </RailBlock>
+      )}
       <RailBlock id="records-h" label="On the record">
         <dl className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-3 gap-y-1 text-table">
           {records.map(([k, v]) => (
             <div key={k} className="contents">
               <dt className="text-muted-foreground">{k}</dt>
-              <dd className={cn("min-w-0 text-pretty", !v && "text-tertiary")}>{v ?? "Not yet"}</dd>
+              <dd className={cn("min-w-0 text-pretty", !v && "text-tertiary")}>{v ?? (closed ? "None" : "Not yet")}</dd>
             </div>
           ))}
         </dl>
@@ -157,7 +167,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
                     <span className="sr-only">: {!open ? "met" : item.vacuous ? "not yet" : item.unchecked ? "not checked" : item.blocking ? "not met, blocking" : "not yet"}</span>
                     {open && (
                       <span aria-hidden className="ml-2 text-meta text-muted-foreground">
-                        {item.unchecked ? "Not checked" : item.blocking && !item.vacuous ? "Blocking" : "Not yet"}
+                        {closed ? (item.unchecked ? "Not checked" : "Not met") : item.unchecked ? "Not checked" : item.blocking && !item.vacuous ? "Blocking" : "Not yet"}
                       </span>
                     )}
                     <span className="block text-pretty text-muted-foreground">
@@ -173,12 +183,12 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
                                 ? `${who(item.confirmed.by)} checked the solicitation on ${formatDateTime(item.confirmed.at)}: none are required.${item.confirmed.note ? ` “${item.confirmed.note}”` : ""}`
                                 : item.detail}
                     </span>
-                    {item.key === "final_qa" && !item.ok && (
+                    {!closed && item.key === "final_qa" && !item.ok && (
                       <span className="mt-1 block">
                         <TextLink href={finalQaHref}>Review › Final QA</TextLink>
                       </span>
                     )}
-                    {item.key === "open_gates" && !item.ok && (
+                    {!closed && item.key === "open_gates" && !item.ok && (
                       <span className="mt-1 block">
                         <TextLink href={`/rfps/${rfp_id}/requirements?filter=gates`}>Decide them on Triage › Requirements</TextLink>
                       </span>
@@ -195,7 +205,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
             })}
           </ul>
           <ComplianceMatrix rfpId={rfp_id} rows={matrix.rows} met={matrix.met} downloadHref={`/rfps/${rfp_id}/submission/matrix`} confirm={confirmInstructionAction} placements={placements} suggest={suggestPlacementsAction} />
-          {checklist.find((i) => i.key === "package_files" && !i.ok) && (
+          {!closed && checklist.find((i) => i.key === "package_files" && !i.ok) && (
             <Quiet>
               Export the files first on <TextLink href={`/rfps/${rfp_id}/export`}>Submit › Export</TextLink>, so the authorization covers them.
             </Quiet>

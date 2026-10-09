@@ -26,6 +26,7 @@ import { addFiles, attest, checkAddendumAction, correctFile, handleMissingAction
 import { rereadAction } from "../requirements/actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { WhoCan } from "@/components/shell/who-can";
+import { seesRfpEdits } from "@/lib/shell/who-can";
 
 export const metadata = { title: "Files and checks · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -54,11 +55,11 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
   const gapParam = (await searchParams).gap;
   const gap = typeof gapParam === "string" && gapParam.trim() ? gapParam.trim().slice(0, 200) : null;
   const db = getDb();
+  const canEdit = await seesRfpEdits(db, rfp_id);
 
   const page = packagePage(db, rfp_id);
   if (!page) notFound();
   const { items, chunkStats, checklist, attestedBy, missing, changes, addenda, notInventoried, roster, corrected, unread, firstRead, reading, state, pillAgrees, filesSinceAttest, defaults } = page;
-  const canEdit = signed.role !== "viewer";
   // The attestation is one button; its sheet opens on its own only while a gap is being noted.
   const attestOpen = !!gap;
   // Columns with nothing to say are left out.

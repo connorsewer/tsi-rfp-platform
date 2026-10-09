@@ -21,6 +21,7 @@ import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { StatePill, Tag } from "@/components/tsi/state-pill";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { WhoCan } from "@/components/shell/who-can";
+import { RecordFrame } from "@/components/rfp/record-frame";
 
 export const metadata = { title: "Debrief · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -67,7 +68,10 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
     return e ? `event:${e.sequence}` : undefined;
   };
 
+  // Debrief is the one page where a closed RFP's record is still changed (design audit B8), so it
+  // lifts the layout's record frame: its forms and "Only … can" lines stay.
   return (
+    <RecordFrame closed={false}>
     <div className="@container flex w-full max-w-split flex-col gap-4">
       {/* No intro paragraph: where each part goes is said beside it (the form's help, the answers' aside). */}
       <SectionHeading title="Debrief" meta={answers.length && (outcome || marked > 0) ? `${marked} of ${answers.length} ${answers.length === 1 ? "answer" : "answers"} marked` : undefined} />
@@ -254,5 +258,6 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
         )}
       </div>
     </div>
+    </RecordFrame>
   );
 }

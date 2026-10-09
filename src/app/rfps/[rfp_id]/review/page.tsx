@@ -10,11 +10,11 @@ import { reviewPage } from "@/lib/review/review-page";
 import { cn } from "@/lib/utils";
 import { withdrawReviewLink } from "../drafting/review-link-actions";
 import { approveQuestionDispatch, changeQuestionDue, draftQuestion, recordQuestionAnswer } from "./actions";
-import { me } from "@/lib/shell/me";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import { readableCitations } from "@/components/write/citations";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { DRAFTER_WORDS_LINE } from "@/lib/draft/authorship-words";
+import { seesRfpEdits } from "@/lib/shell/who-can";
 
 export const metadata = { title: "Expert questions · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -37,7 +37,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
   if (!page.packets) {
     const { rows, reqs, domains, askTo, roster } = page;
     // AE-2: a viewer reads the due date; the act would refuse them anyway.
-    const canEdit = (await me()).role !== "viewer";
+    const canEdit = await seesRfpEdits(db, rfp_id);
     return (
       <SmeQuestions
         rfpId={rfp_id}
