@@ -108,6 +108,7 @@ const EVENT_LABEL: Record<string, string> = {
   "crm.fields_written": "Written to the CRM",
   "crm.record_linked": "Linked to a CRM record",
   "crm.record_created": "Added to the CRM",
+  "crm.note_added": "Go/no-go summary noted in the CRM",
   "crm.match_suggested": "Asked whether a CRM record is this RFP",
   "crm.match_decided": "Said whether a CRM record is this RFP",
   "crm.write_switched": "Writing to the CRM turned on or off",

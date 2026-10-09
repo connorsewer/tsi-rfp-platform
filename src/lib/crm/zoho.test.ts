@@ -266,6 +266,18 @@ describe("finding and creating records (D-180)", () => {
     expect(JSON.parse(String(post.init?.body))).toEqual({ data: [{ RFP_Name: "x" }] });
   });
 
+  it("adds a note to one record with a POST to its Notes, and says why the CRM refused one (D-179)", async () => {
+    const { f, calls } = fetcher((url, init) => {
+      if (init?.method === "POST" && url.pathname === "/crm/v8/RFPS_Details/900/Notes") return { status: 201, body: { data: [{ code: "SUCCESS", details: { id: "4400" } }] } };
+      return { status: 400, body: { data: [{ code: "INVALID_DATA", details: { api_name: "id" } }] } };
+    });
+    const a = zohoAdapter({ env: ENV, fetch: f });
+    expect(await a.addNote!("RFPS_Details", "900", { title: "Go/no-go summary, Oct 9", body: "Pursue." })).toEqual({ ok: true, id: "4400" });
+    const post = calls.find((c) => c.url.pathname.endsWith("/Notes"))!;
+    expect(JSON.parse(String(post.init?.body))).toEqual({ data: [{ Note_Title: "Go/no-go summary, Oct 9", Note_Content: "Pursue." }] });
+    expect(await a.addNote!("Deals", "1", { title: "x", body: "y" })).toEqual({ ok: false, message: "INVALID_DATA on id" });
+  });
+
   it("says which field the CRM refused on a create", async () => {
     const { f } = fetcher(() => ({ status: 400, body: { data: [{ code: "MANDATORY_NOT_FOUND", details: { api_name: "RFP_Contact" } }] } }));
     expect(await zohoAdapter({ env: ENV, fetch: f }).create!("RFPS_Details", {})).toEqual({ ok: false, message: "MANDATORY_NOT_FOUND on RFP_Contact" });

@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useZone } from "@/components/shell/zone";
 import { FormError } from "@/components/tsi/form-error";
+import { RecordsAs, submitOnModEnter } from "@/components/tsi/human-act";
+import { SubmitButton } from "@/components/tsi/submit-button";
 
 const DUE_CHOICES = [
   { label: "No date", days: null },
@@ -29,6 +31,70 @@ function dayFromNow(days: number): string {
 function dayWords(ymd: string): string {
   const [y, m, d] = ymd.split("-").map(Number);
   return new Date(y, m - 1, d).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+}
+
+/**
+ * Design call B13: one send-for-review form, for one answer or entry and for a batch from the
+ * Library. Who reviews (never preselected), what they should check, and when it's due.
+ */
+export function ReviewRequestFields({
+  people,
+  reviewer,
+  onReviewer,
+  ask,
+  onAsk,
+  due,
+  onDue,
+  placeholder = "Confirm MFA coverage and service-account exceptions.",
+}: {
+  people: Array<{ id: string; name: string; department: string | null }>;
+  reviewer: string;
+  onReviewer: (id: string) => void;
+  ask: string;
+  onAsk: (v: string) => void;
+  due: string;
+  onDue: (ymd: string) => void;
+  placeholder?: string;
+}) {
+  const linkDays = usePolicy("review_link_expiry_days").value;
+  const ids = { who: useId(), ask: useId() };
+  return (
+    <>
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={ids.who} className="text-table">
+          Reviewer
+        </label>
+        <ChoiceSelect id={ids.who} value={reviewer} onValueChange={onReviewer} placeholder="Choose a person" options={people.map((p) => ({ value: p.id, label: p.department ? `${p.name}, ${p.department}` : p.name }))} />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={ids.ask} className="text-table">
+          What they should check
+        </label>
+        <Textarea id={ids.ask} value={ask} onChange={(e) => onAsk(e.target.value)} className="min-h-16" placeholder={placeholder} />
+      </div>
+      <fieldset className="flex flex-col gap-1.5">
+        <legend className="mb-1.5 text-table">Due</legend>
+        {/* Audit RF-24: a few named days instead of a month-first date field. */}
+        <Segmented
+          label="Due"
+          value={DUE_CHOICES.find((c) => (c.days === null ? "" : dayFromNow(c.days)) === due)?.label ?? ""}
+          onValueChange={(l) => {
+            const c = DUE_CHOICES.find((x) => x.label === l);
+            if (c) onDue(c.days === null ? "" : dayFromNow(c.days));
+          }}
+          options={DUE_CHOICES.map((c) => ({ value: c.label, label: c.label }))}
+        />
+        <p className="text-meta text-muted-foreground">
+          {due ? `Due ${dayWords(due)}. ` : ""}The link stops working after {linkDays} days.
+        </p>
+      </fieldset>
+    </>
+  );
+}
+
+/** What a send-for-review still needs, in words. */
+export function reviewMissing(reviewer: string, ask: string): string | null {
+  return !reviewer ? "Choose a reviewer." : !ask.trim() ? "Say what the reviewer should check." : null;
 }
 
 type Result = { ok: boolean; message: string; path?: string; expires_at?: string; emailed_to?: string | null };
@@ -52,14 +118,12 @@ export function ReviewLinkForm({
 }) {
   const zone = useZone();
   const [reviewer, setReviewer] = useState("");
-  const linkDays = usePolicy("review_link_expiry_days").value;
   const [ask, setAsk] = useState("");
   const [due, setDue] = useState("");
-  const [missing, setMissing] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const [copied, setCopied] = useState(false);
   const [pending, start] = useTransition();
-  const ids = { who: useId(), ask: useId(), url: useId() };
+  const ids = { url: useId() };
   const url = result?.path && typeof window !== "undefined" ? `${window.location.origin}${result.path}` : "";
 
   if (result?.ok && url) {
@@ -96,58 +160,25 @@ export function ReviewLinkForm({
     );
   }
 
+  const missing = reviewMissing(reviewer, ask);
   return (
     <form
       className="flex flex-col gap-3"
       onSubmit={(e) => {
         e.preventDefault();
-        // Audit RF-24: the primary stays pressable and says what's missing, rather than going gray.
-        if (!reviewer) return setMissing(true);
+        // Audit RF-24: the primary stays pressable and says what's missing (SubmitButton), rather than going gray.
+        if (missing || pending) return;
         start(async () => setResult(await create({ reviewer_person_id: reviewer, requested_action: ask, due_at: due || undefined })));
       }}
+      onKeyDown={(e) => submitOnModEnter(e)}
     >
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor={ids.who} className="text-table">
-          Reviewer
-        </label>
-        <ChoiceSelect id={ids.who} value={reviewer} onValueChange={(v) => (setReviewer(v), setMissing(false))} placeholder="Choose a person" options={people.map((p) => ({ value: p.id, label: p.department ? `${p.name}, ${p.department}` : p.name }))} />
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor={ids.ask} className="text-table">
-          What you need from them
-        </label>
-        <Textarea id={ids.ask} value={ask} onChange={(e) => setAsk(e.target.value)} className="min-h-16" placeholder="Confirm MFA coverage and service-account exceptions." />
-      </div>
-      <fieldset className="flex flex-col gap-1.5">
-        <legend className="mb-1.5 text-table">Due</legend>
-        {/* Audit RF-24: a few named days instead of a month-first date field. */}
-        <Segmented
-          label="Due"
-          value={DUE_CHOICES.find((c) => (c.days === null ? "" : dayFromNow(c.days)) === due)?.label ?? ""}
-          onValueChange={(l) => {
-            const c = DUE_CHOICES.find((x) => x.label === l);
-            if (c) setDue(c.days === null ? "" : dayFromNow(c.days));
-          }}
-          options={DUE_CHOICES.map((c) => ({ value: c.label, label: c.label }))}
-        />
-        <p className="text-meta text-muted-foreground">
-          {due ? `Due ${dayWords(due)}. ` : ""}The link stops working after {linkDays} days.
-        </p>
-      </fieldset>
-      {result && !result.ok && (
-        <FormError>
-          {result.message}
-        </FormError>
-      )}
-      <div className="flex items-center gap-3">
-        <Button type="submit" variant="outline" pending={pending}>
+      <ReviewRequestFields people={people} reviewer={reviewer} onReviewer={setReviewer} ask={ask} onAsk={setAsk} due={due} onDue={setDue} />
+      {result && !result.ok && <FormError>{result.message}</FormError>}
+      <div className="flex flex-col items-start gap-2.5">
+        <RecordsAs actorName="you" />
+        <SubmitButton missing={missing} pending={pending} primary={false}>
           Make review link
-        </Button>
-        {missing && !reviewer && (
-          <FormError inline className="text-meta">
-            Choose a reviewer first.
-          </FormError>
-        )}
+        </SubmitButton>
       </div>
     </form>
   );

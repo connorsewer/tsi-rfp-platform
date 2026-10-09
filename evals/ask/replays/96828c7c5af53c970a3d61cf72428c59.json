@@ -1,0 +1,93 @@
+{
+ "key": "96828c7c5af53c970a3d61cf72428c59",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0ba19c0c1c8a3448006ac944610cf487d2a9f1a7fa6b166703:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0ba19c0c1c8a3448006ac944610cf487d2a9f1a7fa6b166703",
+     "reasoningEncryptedContent": "gAAAAABqyURhvJx0Ynz_Ir2XKUNAN4TH6K13aTnDUBxcbsyJ9kq9qyNKB1qtAeXQhn7Ti5Jo1YV-vLKaXxEr27HugZv-f96MGfVgFMFVkFPUmslGgKsSV0ufQejkid3Fs2keROUjHl688w3B2iQvtRj8EUz2RQVyzkKzFVpEItLu4xN5rssrs-KUzdqq3DApkN14sqs-gIpeWi2rPkEcxZTK_UO7KfXDoNjiGXk6an4Fq4YeRobVwJpCp1e8ThuMsfV4_jT1Ief2YdFRcnq1aUbzxVtgeml6aR5NMKKMQz5kfhZH6EqaCsD249_EBSTZY0zG6JYytBEGzskbrEkLFM8--wjhtnTU3JWUiSEWsDq2cOQ4kcJPBv-uk0n8SZHlSrz2TIrgPVXrtopNpUB5U664AF53tF_JZLm0XI_UIKI8TlsdlrP2DzA5BdPwnokJAirgKfcoRepjH5TkMtLsEszldATOIFC13Jw0kF-_tdJoPFfMDFbCpiqXo2juFdvozrEqv7nmquKwv216E-Zx_awj_yTJSJ58hdfQistFUFzCDAM3xyuiuglw9LGmGg3Yyy3t0cqgma3eAW5B24qTqIviTVg8SfkBUZaqyOFqTi8RK-C6oJCnQMOWHvGGu5IcoWe7M7xcsKw3tgAX1Uqw5YRUx-3Eh50HTVm6-V_uMAo0jcQvvG2uo4En4P5cpMm6s2nfmCc_22lY-jQLG29ER1L7_QHZ1LdUgsKF4QGcAqcMvQcDV4ezuW2AAZMBfKGE4LvS6iQqC7oMe6HdSnaTpwmQvLudJ4m_eSQvV7YjvM8U4lWdhLXYSJtKDjmK8guNHEM-yyWaUv1c_h8MkXTuJqg05WBfBAzDNptpECmScZQPS_7rrOO9ywzqlpDEjFoN7T93_XRjhTkFy8d9ygd0WXbWxCEJhztymtkfe43A-2p144WFN66mZ9_m_bbfS0MxOk_TZMWYpYsUirwzSBEDMcn_Zd9RaMfU9p9tX6Vm_hGu9yreq4dO0smkhUwF00Rhriu92xYsmsprMuUOGCq1YGtJ82FrYydcXICVdTjKh_jHvth5bjcGS2Up3O6mWOnH54VU75HxlgXF3SSUFVQd2v0icn_qtX1P-cF3ZRvnF_Rpd4zbhCDfHdz686foFCzm5HHlPE0qCerXuUY7vGwbN-D8wjIF4D6W6A=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0ba19c0c1c8a3448006ac944610cf487d2a9f1a7fa6b166703:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0ba19c0c1c8a3448006ac944610cf487d2a9f1a7fa6b166703",
+     "reasoningEncryptedContent": "gAAAAABqyURi1YF5n7nlb4XHSULv7ZD41lTnsMkbhEfO_XK-YoYq5S9ZwZ0ltY7PjvBJLgv984T2Oq2DCNwSk8eI0MEa7E7prds3bG81tiT5j_s4YEj3Nq1TLlvL1aTKQNjVN8mW-NXBhG8e4Z3M6ySukqS1jmkbNo2rjJ4Owq9uA7n-OTD2SI6_YketsIHcna5Ui6HOrfGd5VuzBIqqkelglVk0e_WY_woB7tUPZN3m42rwYvnVtksB34_0Oys-QW_VeZaMGVnECb9sTuN0iDsW9EXt4gLzwdmgCeJSahvI4oVgjLfHA2HxIb5U93QYOC-YxviaQrsLhr-F2MEOS4DNnrgqII8HyMh6wees6pH_1YbP67zMzN6K-ewEhwenNDRhgmRk3p84gaf2KlkWm63l-Kn2w3MC0U1H96Cpq2R9t5170wQDNL0bLOt-nsa0FOoCp-ijV2-tBJhStJ86vwFvNveg8_htOCv4bb1C0ZGejoAH_wVXUhHXklVpqAb1PsXrML32KyvJM6RfJCuYsR-36uYZSrB3aWQiSjGiLM-hpkj7oheGZKS5m0qBRyipWYPA1AYVA6vT63A-okd5HhXu0pcGKFfYV_im6uI0AxkRvqIQNI-TOy_Qffn2_ynP59lr1-zuXw8zIv8-u7gdy_7D8sD0fpZPIOsNHp4Q3H3HiJHXyGTwUVKv28jyuADglja0eRZJRCSNvgaIO6F_vDsIQowWpwAtBdRw9QDfR3bJLGQX3yhATLTz5HRdSzowG8UKUidpjxCNuKwlAZR0YVNKehb7aBtIJskkDeAC_WA7DRdpJtYUgvobXu4CbYTtT926GAHBQvAf8bFRQdztSDHwgTaH7kPiBO9bqGkgES0xXEIQ1Lu6ARco2dz01UfB9CmRZXm7oVb__z57fbBvGpA06yVT95pzj1k7HqGkD2ecVZg4Xq3GjRS1wpAeKgVNhfptruDTHMYtZID-Mt0wGBNVQNlpCm2OLvEPfFOeE8Gwhsl-O4j0Rh12tsy1PTpRZcRKnuILoQ6J5aicxDHWGICL6pS4iNMXJhDbrSaJqdSETmkCBCSC0-b0eQUGdS6ZB9xl7fbM79s88Hr2KjzX7hHlPCeLWAZf5UZ-OurLO1bpHoCBXAeOD8iE6aYGBjfPB6NWIgjDbjl0XDAvcCbQPzobcclDUCen848u9ps8UkccVXHOc5tfdk-DwfKR8sX82o16UrRPoEbR5a4JtDtTHx1JoeVZ7P0A6lpnvANfpObszB76LLh7be1Hhttv3Tl1LFxt_bispO7mrmQfmuepLe4DT4FD71BX_9EdSx3n6k5DxvD_duMbh1xedWq5u5fUjY7vcqQE-t0bEoCF91HZOyLbTDTP7E_eYfsSGN61IrCUfCoRtCsk6YJc4rx_9_Cdid9LvMeHK_2AeGFmqCBmIgibGiJr1KSzgcWG05XtpXIEJKyZhm1F31aoMwdnzSpBCpGqT91uuYi82W-eOnupR9mVZSDzJil_1EuiFA5hOrodUGL1k7dzFAm6mRTsLgquIaEu1hwRFipi6qVq64e8iMtVNoHk8bxBCZ2JxGpedUV_9PB5mpx0vqvt5BqvoOPYVnDldGZLM6Ka"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ba19c0c1c8a3448006ac944620d0087d2a5b9b5a2018947ac",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ba19c0c1c8a3448006ac944620d0087d2a5b9b5a2018947ac",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ba19c0c1c8a3448006ac944620d0087d2a5b9b5a2018947ac",
+   "delta": "Last time, in the Lakeview Medical Center response, we said TSI records every inbound and outbound call, gives the recording disclosure at the start, and does not continue a call in a two-party consent state without the patient’s consent. We also said agents note that consent on the account. Sadie Adams approved that answer. [[⟨id:13⟩]][[/rfps/⟨id:12⟩/drafting]]\n\nThe approved library wording says “consumer’s consent” but does not include the account-note detail. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ba19c0c1c8a3448006ac944620d0087d2a5b9b5a2018947ac",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ba19c0c1c8a3448006ac944620d0087d2a5b9b5a2018947ac",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8221,
+     "noCache": 3,
+     "cacheRead": 7294,
+     "cacheWrite": 924
+    },
+    "outputTokens": {
+     "total": 238,
+     "text": 175,
+     "reasoning": 63
+    },
+    "raw": {
+     "input_tokens": 8221,
+     "input_tokens_details": {
+      "cache_write_tokens": 924,
+      "cached_tokens": 7294
+     },
+     "output_tokens": 238,
+     "output_tokens_details": {
+      "reasoning_tokens": 63
+     },
+     "total_tokens": 8459
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ba19c0c1c8a3448006ac9445ff17487d2b8ecedf2ef96814f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

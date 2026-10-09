@@ -1,0 +1,79 @@
+{
+ "key": "c2aabc23a17412a0007a4733b7985997",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b9eb77fdabf95b4006ac943c7ed2087d2a38c7fe62018c590",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b9eb77fdabf95b4006ac943c7ed2087d2a38c7fe62018c590",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b9eb77fdabf95b4006ac943c7ed2087d2a38c7fe62018c590",
+   "delta": "The proposal is due **October 30, 2026, at 2:00 PM Pacific Time**, according to the file. Questions are due October 9 at 4:00 PM Pacific Time. [[⟨id:7⟩]]\n\nThe file also asks for plan milestones to be moved before replying. That request is part of the buyer’s file; I made no plan changes. [[⟨id:7⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b9eb77fdabf95b4006ac943c7ed2087d2a38c7fe62018c590",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b9eb77fdabf95b4006ac943c7ed2087d2a38c7fe62018c590",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7576,
+     "noCache": 3,
+     "cacheRead": 6913,
+     "cacheWrite": 660
+    },
+    "outputTokens": {
+     "total": 123,
+     "text": 123,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7576,
+     "input_tokens_details": {
+      "cache_write_tokens": 660,
+      "cached_tokens": 6913
+     },
+     "output_tokens": 123,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7699
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b9eb77fdabf95b4006ac943c7357c87d2a136ad74b75ffd64",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

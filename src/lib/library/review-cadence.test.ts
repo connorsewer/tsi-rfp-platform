@@ -72,7 +72,7 @@ describe("rechecks due", () => {
     expect(act).toMatchObject({ title: "Recheck 1 library answer", objectLabel: "Library · 1 past due", formKind: "library_review" });
     expect(libraryReviewQueue(db, act.id, DEMO_ACTOR_ID).items.map((i) => i.title)).toEqual(["Rates"]);
 
-    expect(recordTrustDecisionCore(db, { content_item_id: rates.content_item_id, choice: "approve_trusted", actor_id: DEMO_ACTOR_ID }).ok).toBe(true);
+    expect(recordTrustDecisionCore(db, { content_item_id: rates.content_item_id, choice: "approve_trusted", note: "Rates checked for this year", actor_id: DEMO_ACTOR_ID }).ok).toBe(true);
     const row = db.select().from(S.content_items).where(eq(S.content_items.content_item_id, rates.content_item_id)).get()!;
     expect(Date.parse(row.next_review_due_at!) - Date.parse(row.last_reviewed_at!)).toBeGreaterThan(180 * 86_400_000);
     expect(rechecksDue(db)).toEqual([]);

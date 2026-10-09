@@ -27,7 +27,7 @@ export function WhoIsOnIt({
   writerIds: string[];
   names: Map<string, string>;
   load: { people: PersonLoad[]; unowned: number; questions: number };
-  /** Audit A5-09: the bulk "Assign owners" act, here where assigning happens. */
+  /** Audit A5-09: the bulk "Assign questions" act, here where assigning happens. */
   assign?: React.ReactNode;
   /** Design C1 and audit B8: a viewer, or anyone on a closed RFP, reads who is on it. */
   canChange?: boolean;

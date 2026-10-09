@@ -95,7 +95,7 @@ describe("bulk trust decision", () => {
     expect(bulkTrustDecision(db, { ids: [a, b], choice: "archive", note: "Old product", actor_id: NIKKI })).toMatchObject({ ok: true, changed: 2 });
     expect(item(db, a).trust_status).toBe("archived");
     const many = Array.from({ length: 101 }, (_, i) => `id-${i}`);
-    expect(bulkTrustDecision(db, { ids: many, choice: "approve_trusted", actor_id: NIKKI })).toMatchObject({ ok: false, message: /up to 100/ });
+    expect(bulkTrustDecision(db, { ids: many, choice: "approve_trusted", note: "Checked", actor_id: NIKKI })).toMatchObject({ ok: false, message: /up to 100/ });
   });
 });
 
@@ -146,7 +146,7 @@ describe("bulk send for review", () => {
 describe("undo a trust decision", () => {
   it("writes a reversing ledger row and puts back the status, reviewer and dates it replaced", () => {
     const { db, a, b } = seed();
-    const r = bulkTrustDecision(db, { ids: [a, b], choice: "approve_trusted", actor_id: NIKKI });
+    const r = bulkTrustDecision(db, { ids: [a, b], choice: "approve_trusted", note: "Checked with Danielle", actor_id: NIKKI });
     if (!r.ok) throw new Error(r.message);
     expect(item(db, a).next_review_due_at).not.toBeNull();
     expect(undoBulkChange(db, { batch_id: r.batch_id, actor_id: NIKKI })).toMatchObject({ ok: true, changed: 2 });
@@ -160,6 +160,6 @@ describe("undo a trust decision", () => {
 
   it("the review page's single decision is not held back by a check", () => {
     const { db, c } = seed();
-    expect(bulkTrustDecision(db, { ids: [c], choice: "approve_trusted", actor_id: NIKKI, hold: false })).toMatchObject({ ok: true, changed: 1 });
+    expect(bulkTrustDecision(db, { ids: [c], choice: "approve_trusted", note: "Read on the review page", actor_id: NIKKI, hold: false })).toMatchObject({ ok: true, changed: 1 });
   });
 });
