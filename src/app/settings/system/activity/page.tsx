@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { EXPORT_CAP, filtersFrom, orgActivity, PAGE, queryOf } from "@/lib/activity/org-activity";
 import { getDb } from "@/lib/domain/db";
-import { monthDayTime } from "@/lib/format/date";
+import { fullMoment, monthDayTime } from "@/lib/format/date";
 import { seesSuperAdminEdits } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { Tip } from "@/components/tsi/tip";
@@ -121,7 +121,7 @@ export default async function OrgActivityPage({ searchParams }: PageProps<"/sett
           ) : (
             view.rows.map((r) => (
               <TableRow key={r.sequence}>
-                <Tip plain text={r.event_at}><TableCell>{monthDayTime(r.event_at)}</TableCell></Tip>
+                <Tip plain text={fullMoment(r.event_at)}><TableCell>{monthDayTime(r.event_at)}</TableCell></Tip>
                 <TableCell className="truncate" title={r.actor_id}>
                   {r.who}
                 </TableCell>

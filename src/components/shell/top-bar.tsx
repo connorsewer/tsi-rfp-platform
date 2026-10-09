@@ -22,9 +22,9 @@ export function TopBar({ staging = false }: { staging?: boolean }) {
       </Suspense>
       <div className="ml-auto flex shrink-0 items-center gap-3">
         {jobs.length > 0 && (
-          <span role="status" className="flex items-center gap-1.5 text-meta text-activity" title={jobs.join("\n")}>
+          <span role="status" className="flex items-center gap-1.5 text-meta text-activity">
             <Spinner tray className="size-3.5" />
-            <span className="max-w-[28ch] truncate">{jobs.length === 1 ? jobs[0] : `${jobs.length} jobs running`}</span>
+            <span className="max-w-[28ch] truncate" title={jobs.join("\n")}>{jobs.length === 1 ? jobs[0] : `${jobs.length} jobs running`}</span>
           </span>
         )}
         {/* Before the search, so ⌘K sits in the same place on every page (audit U3-09). */}

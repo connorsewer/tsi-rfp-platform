@@ -237,12 +237,14 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
                         <span className={cn("truncate", !ai && "@max-2xl:sr-only")}>{r.via === "ask" ? `${r.person} via Ask` : r.person}</span>
                       </span>
                     ) : (
-                      <span className="flex min-w-0 items-center gap-2 text-muted-foreground" title={r.actor_id}>
-                        <span aria-hidden className="grid size-5 shrink-0 place-items-center rounded-full bg-track">
-                          <Cpu className="size-3" />
+                      <Tip plain text={r.actor_id}>
+                        <span className="flex min-w-0 items-center gap-2 text-muted-foreground">
+                          <span aria-hidden className="grid size-5 shrink-0 place-items-center rounded-full bg-track">
+                            <Cpu className="size-3" />
+                          </span>
+                          <span className={cn("truncate", !ai && "@max-2xl:sr-only")}>{ACTOR_KIND_LABEL[r.actor_type] ?? label(r.actor_type)}</span>
                         </span>
-                        <span className={cn("truncate", !ai && "@max-2xl:sr-only")}>{ACTOR_KIND_LABEL[r.actor_type] ?? label(r.actor_type)}</span>
-                      </span>
+                      </Tip>
                     )}
                   </TableCell>
                   <TableCell top className="max-w-0">

@@ -46,10 +46,11 @@ describe("native titles", () => {
           const opening = node.parent.parent;
           const tag = opening.tagName.getText(sf);
           if (/^[a-z]/.test(tag) || PASS_THROUGH.has(tag)) {
-            // The whole element (its className expression, conditional parts included, and what it holds), or the element around it.
+            // The element's own opening tag (its whole className expression, conditional parts included), or the element
+            // around it. Not what it holds: a title on a wrapper around a truncating child isn't that child's words.
             const element = ts.isJsxSelfClosingElement(opening) ? opening : opening.parent;
             const around = parentOpening(element);
-            if (!TRUNCATES.test(element.getText(sf)) && !(around && TRUNCATES.test(around.getText(sf)))) {
+            if (!TRUNCATES.test(opening.getText(sf)) && !(around && TRUNCATES.test(around.getText(sf)))) {
               offenders.push(`${file}:${sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1} <${tag}>`);
             }
           }
@@ -58,6 +59,11 @@ describe("native titles", () => {
       };
       visit(sf);
     }
+    expect(offenders).toEqual([]);
+  });
+
+  it("never hands a Tip to another part's render, which would clone its own props onto the Tip and lose them", () => {
+    const offenders = sources(src).filter((path) => /render=\{\s*<Tip\b/.test(readFileSync(path, "utf8"))).map((path) => path.slice(src.length + 1));
     expect(offenders).toEqual([]);
   });
 });

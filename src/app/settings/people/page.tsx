@@ -253,14 +253,16 @@ export default async function PeoplePage() {
             {people.map((p) => (
               <TableRow key={p.person_id}>
                 <TableCell className="max-w-0">
-                  <span className="flex min-w-0 items-center gap-2" title={[p.name, p.title, p.phone, p.email].filter(Boolean).join(" · ")}>
-                    <Avatar name={p.name} size="sm" />
-                    {edits ? (
-                      <PersonDialog trigger="name" person={{ ...p, covers: p.owns + p.backs, files: files.get(p.person_id) }} save={savePerson} setLeft={setPersonLeft} addFile={addPersonFile} erase={erasePersonAction} />
-                    ) : (
-                      <span className="truncate">{p.name}</span>
-                    )}
-                  </span>
+                  <Tip plain text={[p.title, p.phone, p.email].filter(Boolean).join(" · ")}>
+                    <span className="flex min-w-0 items-center gap-2">
+                      <Avatar name={p.name} size="sm" />
+                      {edits ? (
+                        <PersonDialog trigger="name" person={{ ...p, covers: p.owns + p.backs, files: files.get(p.person_id) }} save={savePerson} setLeft={setPersonLeft} addFile={addPersonFile} erase={erasePersonAction} />
+                      ) : (
+                        <span className="truncate" title={p.name}>{p.name}</span>
+                      )}
+                    </span>
+                  </Tip>
                 </TableCell>
                 <TableCell hide="3xl" className="max-w-0">
                   <span className="block truncate text-muted-foreground" title={p.department ?? undefined}>{p.department ?? "Not set"}</span>
