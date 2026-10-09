@@ -215,7 +215,7 @@ export default async function PeoplePage() {
         <SectionHeading
           id="people-h"
           title="Everyone"
-          meta={`${edits ? "Click a name to edit it. " : "A super admin adds and edits people. "}Marking someone away sends their questions to the backup until they’re back.`}
+          meta={edits ? "Click a name to edit it" : "A super admin adds and edits people"}
           actions={edits && <PersonDialog trigger="add" save={savePerson} />}
         />
         {/* A narrow pane keeps the name and the away control; the counts are on the subject areas above. */}

@@ -1,3 +1,4 @@
+import { TextLink } from "@/components/tsi/text-link";
 import Link from "next/link";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { Meter } from "@/components/tsi/meter";
@@ -8,7 +9,7 @@ import { lastLabeled, labelProgress, nextPair } from "@/lib/evals/label-store";
 import { labelPairAction, undoLabelAction } from "./actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
-export const metadata = { title: "Label pairs · Settings · TSI RFX" };
+export const metadata = { title: "Label claim checks · Settings · TSI RFX" };
 export const dynamic = "force-dynamic";
 
 /**
@@ -25,7 +26,7 @@ export default async function LabelPairsPage() {
   return (
     <PageFrame width="split">
       <PageHeader
-        title="System"
+        title="Label claim checks"
         meta={
           <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
             <Link href="/settings/system#check-accuracy" className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
@@ -45,8 +46,9 @@ export default async function LabelPairsPage() {
         />
       ) : (
         <EmptyState
-          title={progress.total ? "Every pair is labeled" : "No pairs to label yet"}
-          body={progress.total ? "Measure the check from System › Check accuracy, or sample more pairs there." : "Sample pairs from the drafts in System › Check accuracy."}
+          variant="panel"
+          title={progress.total ? "Every pair is labeled. Measure the check or sample more pairs." : "No pairs to label yet. Sample them from the drafts."}
+          action={<TextLink href="/settings/system#check-accuracy">Open Check accuracy</TextLink>}
         />
       )}
     </PageFrame>

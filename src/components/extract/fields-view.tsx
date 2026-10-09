@@ -10,6 +10,7 @@ import { formatDateTime, formatDeadlineTime } from "@/components/rfp/dates";
 import { fieldLabel } from "@/lib/today/fields";
 import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
 import { EmptyState } from "@/components/tsi/empty-state";
+import { TextLink } from "@/components/tsi/text-link";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
 import { Button } from "@/components/ui/button";
@@ -123,7 +124,7 @@ export function FieldsView({
       </div>
       {fields.length === 0 ? (
         <div className="min-h-0 flex-1 overflow-auto border-t border-border">
-          <EmptyState variant="panel" className="px-4 @2xl:px-6" title="Nothing read yet" body="The fields are read with the RFP&rsquo;s files, from Files." />
+          <EmptyState variant="panel" className="px-4 @2xl:px-6" title="Nothing read yet. The fields are read with the RFP's files." action={<TextLink href={`/rfps/${rfpId}/package`}>Open Files</TextLink>} />
         </div>
       ) : (
         <Table scroll="pane" fixed inset="page" frameClassName="border-t border-border" className="tabular-nums" aria-label="Extracted fields">
@@ -209,9 +210,13 @@ export function FieldsView({
             })}
             {missing > 0 && !missingOpen && (
               <TableFullRow colSpan={columns + 1}>
-                  <button type="button" onClick={() => setShowMissing(true)} className="rounded-xs text-left text-table text-muted-foreground outline-none hover:text-foreground focus-visible:focus-ring">
-                    {missing === 1 ? "1 more field isn\u2019t" : `${missing} more fields aren\u2019t`} in the package: {fields.filter((f) => f.status === "missing").map((f) => fieldLabel(f.name)).join(", ")}
-                  </button>
+                  {/* DESIGN.md Empty states: the sentence ends in its act. */}
+                  <p className="text-table text-pretty text-muted-foreground">
+                    {missing === 1 ? "1 more field isn\u2019t" : `${missing} more fields aren\u2019t`} in the package: {fields.filter((f) => f.status === "missing").map((f) => fieldLabel(f.name)).join(", ")}.{" "}
+                    <button type="button" onClick={() => setShowMissing(true)} className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+                      Fill them in
+                    </button>
+                  </p>
               </TableFullRow>
             )}
           </TableBody>

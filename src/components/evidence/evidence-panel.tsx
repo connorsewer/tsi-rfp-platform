@@ -5,6 +5,7 @@ import { rovingKeys } from "@/components/tsi/roving";
 import { clipAtWord } from "@/lib/text/clip";
 import { Check, ExternalLink, PanelRight, X } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useId, useState, useSyncExternalStore } from "react";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
@@ -69,6 +70,34 @@ export function clearEvidenceCache() {
   for (const fn of listeners) fn();
 }
 
+// One sentence, one act (DESIGN.md empty states): on an RFP the citations live in Answers;
+// anywhere else the Library holds the sources a claim or citation points at.
+function NothingCited() {
+  const rfp = /^\/rfps\/([^/]+)/.exec(usePathname() ?? "")?.[1];
+  const link = "rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring";
+  return (
+    <p className="p-4 text-body text-muted-foreground">
+      {rfp ? (
+        <>
+          Nothing cited yet. Open{" "}
+          <Link href={`/rfps/${rfp}/drafting`} className={link}>
+            Answers
+          </Link>{" "}
+          to press a citation&rsquo;s number.
+        </>
+      ) : (
+        <>
+          Nothing cited yet. Open the{" "}
+          <Link href="/content" className={link}>
+            Library
+          </Link>{" "}
+          to see an entry&rsquo;s sources.
+        </>
+      )}
+    </p>
+  );
+}
+
 export function EvidencePanel({ ev, onClose, onSelect }: { ev: string | null; onClose: () => void; onSelect: (ev: string) => void }) {
   const { data, error, loading, retry } = useEvidence(ev);
   const title = data?.kind === "item" && !data.answer ? "Preview" : "Evidence";
@@ -88,7 +117,7 @@ export function EvidencePanel({ ev, onClose, onSelect }: { ev: string | null; on
         </button>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">
-        {!ev && <p className="p-4 text-body text-muted-foreground">Nothing cited yet. Press a citation&rsquo;s number to see its source here.</p>}
+        {!ev && <NothingCited />}
         <div role="status">
           {loading && (
             <p className="flex items-center gap-2 p-4 text-meta text-activity">

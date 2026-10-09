@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import { cn } from "@/lib/utils";
+import { PageHint } from "@/components/shell/page-hint";
 import { OwnerForm } from "@/components/work/owner-form";
 import { saveRfpDetails, setRfpClosed } from "@/app/work/actions";
 import { addPersonFromPicker } from "@/app/settings/people/actions";
@@ -166,6 +168,10 @@ export function RfpHeader({
         {theRfp}
       </div>
       </div>
+      {/* DESIGN.md Page frame (audit C5): the page hint sits under the title row, not in a banner above it. */}
+      <Suspense fallback={null}>
+        <PageHint under className="pt-2 @xl:group-data-condensed/head:hidden" />
+      </Suspense>
     </div>
   );
 }
