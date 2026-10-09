@@ -1,0 +1,161 @@
+import fs from "node:fs";
+import path from "node:path";
+import { and, eq, inArray, isNotNull, isNull, lt, or, sql, type SQL } from "drizzle-orm";
+import type { SQLiteTable } from "drizzle-orm/sqlite-core";
+import { policy, type PolicyValue } from "@/config/policy";
+import { defineJobKind, enqueue } from "@/lib/chain/queue";
+import type { Db } from "@/lib/domain/db";
+import { recordEvent } from "@/lib/domain/events";
+import { ai_runs, document_chunks, jobs, review_requests, rfp_opportunities, sessions, settings } from "@/lib/domain/schema";
+import { prune as pruneAsk } from "@/lib/ask/store";
+import { CLOSED_STATES } from "@/lib/rfp/lifecycle";
+import { dayInZone, teamZone, zonedWallToUtc } from "@/lib/time/zone";
+import { CATEGORIES, summary, type Category, type PurgeReport } from "./summary";
+
+export { CATEGORIES, CATEGORY_WORDS, summary, type Category, type PurgeReport } from "./summary";
+
+/**
+ * G-11a. One nightly purge of what the retention policy says is past keeping. Every category
+ * counts what it would remove; only a category whose policy value a super admin has approved
+ * on /policy removes anything. The event record, people, accounts and the library are never
+ * purged here (erasure is G-11b, an always-human act). Ask's own 90 days runs here too, so it
+ * no longer waits for someone to start a turn.
+ */
+
+export const RETENTION_KIND = "retention_purge";
+const STATE_KEY = "retention_last";
+/** After the backup (3 a.m.), so the night's copy still holds what goes. */
+export const RUN_AT = "04:00";
+const DAY_MS = 86_400_000;
+
+
+const VALUE: Record<Category, PolicyValue<number>> = {
+  sessions: policy.retention.sessions_days,
+  review_links: policy.retention.review_links_days,
+  jobs: policy.retention.jobs_days,
+  ai_output: policy.retention.ai_output_days,
+  export_files: policy.retention.export_files_days,
+  closed_rfp_text: policy.retention.closed_rfp_text_days,
+};
+
+
+
+const iso = (d: Date) => d.toISOString();
+const countOf = (db: Db, table: SQLiteTable, where: SQL | undefined): number => db.select({ n: sql<number>`count(*)` }).from(table).where(where).get()?.n ?? 0;
+const before = (now: Date, days: number) => iso(new Date(now.getTime() - days * DAY_MS));
+
+/** One category: how many rows (or files) are past keeping, and a way to remove them. */
+function category(db: Db, c: Category, cutoff: string, exportsDir: string): { count: () => number; remove: () => number } {
+  switch (c) {
+    case "sessions": {
+      const where = or(lt(sessions.expires_at, cutoff), and(isNotNull(sessions.revoked_at), lt(sessions.revoked_at, cutoff)));
+      return { count: () => countOf(db, sessions, where), remove: () => db.delete(sessions).where(where).run().changes };
+    }
+    case "review_links": {
+      // Only links nobody answered: an answered one holds the expert's words.
+      const where = and(lt(review_requests.expires_at, cutoff), isNull(review_requests.completed_at), isNull(review_requests.action), isNull(review_requests.result_response_item_id));
+      return { count: () => countOf(db, review_requests, where), remove: () => db.delete(review_requests).where(where).run().changes };
+    }
+    case "jobs": {
+      const where = and(inArray(jobs.status, ["succeeded", "failed", "cancelled"]), lt(sql`coalesce(${jobs.finished_at}, ${jobs.created_at})`, cutoff));
+      return { count: () => countOf(db, jobs, where), remove: () => db.delete(jobs).where(where).run().changes };
+    }
+    case "ai_output": {
+      const where = and(isNotNull(ai_runs.output), lt(ai_runs.generated_at, cutoff));
+      return { count: () => countOf(db, ai_runs, where), remove: () => db.update(ai_runs).set({ output: null }).where(where).run().changes };
+    }
+    case "closed_rfp_text": {
+      const closed = db
+        .select({ id: rfp_opportunities.rfp_id })
+        .from(rfp_opportunities)
+        .where(and(inArray(rfp_opportunities.lifecycle_state, [...CLOSED_STATES] as (typeof rfp_opportunities.$inferSelect.lifecycle_state)[]), lt(rfp_opportunities.updated_at, cutoff)));
+      const where = inArray(document_chunks.rfp_id, closed);
+      return { count: () => countOf(db, document_chunks, where), remove: () => db.delete(document_chunks).where(where).run().changes };
+    }
+    case "export_files": {
+      const old = () => oldFiles(exportsDir, new Date(cutoff).getTime());
+      return {
+        count: () => old().length,
+        remove: () => {
+          const files = old();
+          for (const f of files) fs.rmSync(f, { force: true });
+          return files.length;
+        },
+      };
+    }
+  }
+}
+
+function oldFiles(dir: string, beforeMs: number): string[] {
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) return oldFiles(p, beforeMs);
+    return e.isFile() && fs.statSync(p).mtimeMs < beforeMs ? [p] : [];
+  });
+}
+
+/** Runs the purge once. Approved categories remove; pending ones only count. */
+export function purge(db: Db, opts: { now?: Date; dataDir?: string } = {}): PurgeReport {
+  const now = opts.now ?? new Date();
+  const exportsDir = path.join(opts.dataDir ?? path.join(process.cwd(), "data"), "exports");
+  const removed: PurgeReport["removed"] = {};
+  const waiting: PurgeReport["waiting"] = {};
+  for (const c of CATEGORIES) {
+    const v = VALUE[c];
+    const cat = category(db, c, before(now, v.value), exportsDir);
+    if (v.status === "approved") {
+      const n = cat.remove();
+      if (n) removed[c] = n;
+    } else {
+      const n = cat.count();
+      if (n) waiting[c] = n;
+    }
+  }
+  const ask = pruneAsk(db, now);
+  const report: PurgeReport = { at: iso(now), removed, waiting, ask };
+  const prior = state(db);
+  db.insert(settings)
+    .values({ key: STATE_KEY, value: { last: report, first_at: prior.first_at ?? report.at }, updated_at: report.at })
+    .onConflictDoUpdate({ target: settings.key, set: { value: { last: report, first_at: prior.first_at ?? report.at }, updated_at: report.at } })
+    .run();
+  const anything = Object.keys(removed).length || ask.turns || ask.conversations || ask.calls;
+  if (anything)
+    recordEvent(db, {
+      correlation_id: `retention-${dayInZone(now, teamZone())}`,
+      event_type: "retention.purged",
+      actor_type: "system",
+      actor_id: "retention",
+      reason: summary(report),
+      metadata: { removed, waiting, ask },
+    });
+  return report;
+}
+
+export function state(db: Db): { last?: PurgeReport; first_at?: string } {
+  return (db.select().from(settings).where(eq(settings.key, STATE_KEY)).get()?.value as { last?: PurgeReport; first_at?: string } | undefined) ?? {};
+}
+
+
+/** Whether tonight's run is due: past 4 a.m. on the team's clock and nothing run since. */
+export function purgeDue(last: string | null | undefined, now = new Date(), zone = teamZone()): boolean {
+  const mark = zonedWallToUtc(dayInZone(now, zone), RUN_AT, zone);
+  return now >= mark && (!last || new Date(last) < mark);
+}
+
+/** The nightly tick: puts one run in the queue when due. Off with RETENTION=off. */
+export function maybeQueuePurge(db: Db, now = new Date()): boolean {
+  if (process.env.RETENTION === "off" || !purgeDue(state(db).last?.at, now)) return false;
+  const open = countOf(db, jobs, and(eq(jobs.kind, RETENTION_KIND), inArray(jobs.status, ["queued", "running"])));
+  if (open) return false;
+  enqueue(db, { kind: RETENTION_KIND, rfp_id: null, correlation_id: `retention-${dayInZone(now, teamZone())}`, progress_message: "Clearing old records" });
+  return true;
+}
+
+defineJobKind(RETENTION_KIND, {
+  run: async ({ db, job }) => {
+    const r = purge(db);
+    const message = summary(r);
+    db.update(jobs).set({ status: "succeeded", progress: 1, progress_message: message, result: r, finished_at: iso(new Date()) }).where(eq(jobs.job_id, job.job_id)).run();
+  },
+});

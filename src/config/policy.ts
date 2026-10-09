@@ -194,6 +194,19 @@ export const policy = {
     /** Jev audit. The Jev version every read asks for. Pinned so a TypeSafe release can't move the lines above without anyone deciding to. Env TYPESAFE_MODEL overrides. */
     jev_model: pending("jev-1.13.0", "Connor Laughlin", "Every line was set on jev-1.13. Change it in code after re-running the labelled reads on the new version."),
   },
+  retention: {
+    /**
+     * G-11a. How long records are kept before the nightly purge (src/lib/retention/purge.ts)
+     * removes them. Each one is only counted until it is approved here: nothing is removed under
+     * a pending value. The event record, people and the library are never purged.
+     */
+    sessions_days: pending(30, "Connor Laughlin", "Signed-out and expired browser sessions, this many days after they ended. They hold no work, only a hashed token."),
+    review_links_days: pending(30, "Connor Laughlin", "Review links nobody answered, this many days after they expired. A link an expert answered is kept with its answer."),
+    jobs_days: pending(90, "Connor Laughlin", "Finished background runs, this many days after they ended. What they produced stays where it was saved."),
+    ai_output_days: pending(365, "Connor Laughlin", "The text a model returned, this many days after the call. Who ran it, when, the model, the cost and the prompt's hash stay."),
+    export_files_days: pending(180, "Connor Laughlin", "Exported Word and spreadsheet files, this many days after they were made. Exporting again makes a fresh one."),
+    closed_rfp_text_days: pending(365, "Connor Laughlin", "The text read out of a closed RFP's files, this many days after it closed. The files themselves stay."),
+  },
   ask: {
     /** D-181. A running Ask turn pauses when it has cost this much and asks whether to go on. */
     turn_pause_usd: pending(0.5, "Connor Laughlin", "Connor's number in D-181 (8 Oct), replacing round 1's \"up to $0.10 runs on its own\"."),

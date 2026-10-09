@@ -58,6 +58,7 @@ import { emailOn } from "@/lib/email/setting";
 import { stalledTasks } from "@/lib/shell/background-health";
 import { backupsNotRunning } from "@/lib/backup/backup";
 import { ACCOUNT_LOCK, lockedAccounts } from "@/lib/auth/accounts";
+import { retentionNotice } from "@/lib/retention/notice";
 import { whoCan } from "@/lib/shell/who-can-words";
 import { pursued } from "@/lib/rfp/pursued";
 import { ROUTE_ANSWER_LABEL, ROUTE_ANSWER_SAYS, routeStatus } from "@/lib/intake/route-link";
@@ -1112,6 +1113,27 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
       stage: "Settings",
       formKind: "unlock_account",
       priority: "package_blocker",
+    });
+  }
+
+  // G-11a: for three days after the nightly purge first runs, the keeper hears what it did.
+  const retention = viewer.keeper ? retentionNotice(db, now) : null;
+  if (retention) {
+    drafts.push({
+      id: "background_stalled:retention",
+      kind: "background_stalled",
+      title: retention.title,
+      objectLabel: "Policy › Retention",
+      rfpId: null,
+      rfpName: null,
+      dueAt: null,
+      dueLabel: null,
+      group: "anytime",
+      evidenceSummary: retention.summary,
+      href: "/policy",
+      stage: "Policy",
+      formKind: "link",
+      priority: "informational",
     });
   }
 
