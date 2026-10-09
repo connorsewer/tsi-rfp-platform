@@ -22,7 +22,8 @@ The build runs as a Claude project: one coordinator session and one thread sessi
 
 Several threads build at once. These rules keep their work from colliding. Who holds which files today is in project memory, not here.
 
-- **Merge approval.** A thread merges its own PR when CI is green and it has tested the change itself. Before merging it sends the coordinator the PR number and the files it touched; the coordinator may route the PR to a reviewer and sequences merges that share a hotspot.
+- **Merge approval.** A thread merges its own PR when CI is green and it has tested the change itself. Before merging it sends the coordinator the PR number and the files it touched; the coordinator routes the PR to a reviewing thread for a read of the branch, passes back the verdict, and sequences merges that share a hotspot. The thread fixes what the verdict marks before merge, then merges `main` and merges.
+- **Saying what people will notice.** A PR whose change a person will see or feel says so in one line, in the PR and to the coordinator, who tells Connor.
 - **What waits for Connor.** A change to live data, or a migration that rewrites existing rows, needs Connor's explicit go first. A migration that only adds a column or a table doesn't.
 - **Hotspots.** Many threads touch these files. When a second open PR touches one, it merges `main` into its branch and goes green again before it merges. A repo-wide rename needs an exclusive window from the coordinator.
   - `src/lib/domain/enums.ts`, `src/lib/domain/schema.ts`, `src/lib/domain/events.ts`, `src/lib/activity/events.ts`, `src/config/policy.ts`
@@ -33,7 +34,7 @@ Several threads build at once. These rules keep their work from colliding. Who h
   - `src/components/rfp/rfp-header.tsx`, `src/components/shell/app-shell.tsx`, `src/components/shell/right-dock.tsx`, `src/components/shell/top-bar.tsx`
 - **File windows.** Before editing files another thread may be working in, ask the coordinator for a window over them, and stay inside it. Ask again to widen it.
 - **Numbers.** The coordinator hands out decision numbers (`D-NNN`) and migration numbers. Don't take the next free one yourself. If a migration number is taken by the time you merge, delete your generated migration file, merge `main`, and regenerate it with `npm run db:generate` under the same name so it gets the next number.
-- **Ask evals.** A PR that changes what Ask reads (a page's view, a loader, a tool, a prompt) changes its stored replays, and CI names the scenarios to re-record. Re-record them with `npx tsx scripts/eval-ask.ts --live --cap 1 --only <the ids CI names>` (about $0.25) and commit the replays. Only a session with model spend can run it; a session without it asks the coordinator to route the run.
+- **Ask evals.** A PR that changes what Ask reads (a page's view, a loader, a tool, a prompt) changes its stored replays, and CI names the scenarios to re-record. Re-record them with `npx tsx scripts/eval-ask.ts --live --cap 1 --only <the ids CI names>` (about $0.25) and commit the replays. Only a session with model spend can run it; a session without it asks the coordinator to route the run. A dependency bump of the AI SDK provider packages or the MCP SDK (Dependabot's included) changes what Ask reads too, so whoever merges it owes the re-record.
 - **Model currency.** A scheduled routine checks the providers' model lists against `MODEL_CATALOG` (`src/lib/ai-gateway/settings.ts`) and opens a catalog PR with an eval comparison when something new appears. The project coordinator owns it. It never switches the models production uses; that is Connor's call.
 
 ## Shared contracts (change only with coordinator approval)
