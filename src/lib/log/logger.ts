@@ -8,6 +8,8 @@
  * Plain console underneath, so it works in the proxy, server code and the browser alike.
  */
 
+import { report } from "./tracker";
+
 export type Level = "info" | "warn" | "error";
 export type Fields = Record<string, unknown>;
 
@@ -68,6 +70,9 @@ function write(level: Level, scope: string, message: string, fields?: Fields) {
     if (level === "error") console.error(out);
     else if (level === "warn") console.warn(out);
     else console.log(out);
+    // G-14b. Errors also go to the tracker when one is set up, scrubbed the same way. Server only:
+    // the browser has no DSN, and its errors come back through /api/client-error.
+    if (level === "error" && typeof window === "undefined" && process.env.ERROR_TRACKER_DSN) void report(scope, redact(message), scrub(fields ?? {}) as Fields);
   } catch {
     // A log line must never be why a request or a timer fails.
   }
