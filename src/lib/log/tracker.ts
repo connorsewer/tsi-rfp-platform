@@ -21,7 +21,9 @@ export function parseDsn(dsn: string | undefined): Dsn | null {
   try {
     const u = new URL(dsn);
     const project = u.pathname.replace(/^\/+|\/+$/g, "");
-    if (!u.username || !/^\d+$/.test(project.split("/").at(-1) ?? "") || !/^https?:$/.test(u.protocol)) return null;
+    // https only, but for a tracker on the same machine: errors carry paths and messages.
+    const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(u.hostname);
+    if (!u.username || !/^\d+$/.test(project.split("/").at(-1) ?? "") || !(u.protocol === "https:" || (u.protocol === "http:" && local))) return null;
     const prefix = project.split("/").slice(0, -1).join("/");
     const id = project.split("/").at(-1);
     return { url: `${u.protocol}//${u.host}${prefix ? `/${prefix}` : ""}/api/${id}/envelope/`, key: u.username };
@@ -82,16 +84,20 @@ function frames(stack: string) {
 
 /** At most this many events a minute leave the process: a loop that fails can't flood the tracker. */
 export const PER_MINUTE = 30;
-let minute = { start: 0, sent: 0 };
+/** Pages' errors get their own slice of that, so a stuck page never crowds out the server's own. */
+export const CLIENT_PER_MINUTE = 10;
+let minute = { start: 0, sent: 0, client: 0 };
 
 /** Sends one event. Never throws and never waits long: a tracker that's down costs nothing. */
 export async function report(scope: string, message: string, fields: Record<string, unknown>, env: Record<string, string | undefined> = process.env, send: typeof fetch = fetch): Promise<boolean> {
   const dsn = parseDsn(env.ERROR_TRACKER_DSN);
   if (!dsn) return false;
   const now = Date.now();
-  if (now - minute.start > 60_000) minute = { start: now, sent: 0 };
-  if (minute.sent >= PER_MINUTE) return false;
+  if (now - minute.start > 60_000) minute = { start: now, sent: 0, client: 0 };
+  const client = scope === "client";
+  if (minute.sent >= PER_MINUTE || (client && minute.client >= CLIENT_PER_MINUTE)) return false;
   minute.sent += 1;
+  if (client) minute.client += 1;
   try {
     const event = eventFor(scope, message, fields, env);
     const body = `${JSON.stringify({ event_id: event.event_id, sent_at: new Date().toISOString() })}\n${JSON.stringify({ type: "event" })}\n${JSON.stringify(event)}`;
@@ -109,5 +115,5 @@ export async function report(scope: string, message: string, fields: Record<stri
 
 /** For tests: start the per-minute count again. */
 export function resetTrackerWindow() {
-  minute = { start: 0, sent: 0 };
+  minute = { start: 0, sent: 0, client: 0 };
 }

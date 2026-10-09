@@ -4,6 +4,7 @@ import { eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { jobs, settings } from "@/lib/domain/schema";
 import { backupOn, backupState } from "@/lib/backup/backup";
+import { redact } from "@/lib/log/logger";
 import { stalledTasks, modelErrorsLastHour, type TaskHealth } from "./background-health";
 
 /**
@@ -42,12 +43,14 @@ export async function deepHealth(db: Db, opts: { now?: Date; env?: Record<string
     .all();
   const queued = q.find((r) => r.status === "queued");
   const running = q.find((r) => r.status === "running");
-  const tasks = (db.select().from(settings).where(eq(settings.key, "background_health")).get()?.value ?? {}) as Record<string, TaskHealth>;
+  const stored = (db.select().from(settings).where(eq(settings.key, "background_health")).get()?.value ?? {}) as Record<string, TaskHealth>;
+  // A task's last error is whatever it threw: through the log's redaction before it leaves.
+  const tasks = Object.fromEntries(Object.entries(stored).map(([k, h]) => [k, { ...h, last_error: h.last_error ? redact(h.last_error) : null }]));
   const stalled = stalledTasks(db, now).map((t) => ({ task: t.task, label: t.label, failures: t.failures, failing_since: t.failing_since }));
   const last = backupState(db).last?.at ?? null;
   const disk = diskOf(opts.dataDir ?? path.dirname(path.resolve(env.DATABASE_PATH ?? "./data/rfp.sqlite")));
   const providers = Object.fromEntries(
-    await Promise.all(Object.entries(PROVIDER_PROBES).map(async ([name, p]) => [name, { key: !!env[p.key], ...(await reach(p.url, opts.probe ?? fetch)) }] as const)),
+    await Promise.all(Object.entries(PROVIDER_PROBES).map(async ([name, p]) => [name, { key: !!env[p.key], ...(await reachCached(p.url, opts.probe ?? fetch, now)) }] as const)),
   );
   const backup = { on: backupOn(env), last_at: last, age_hours: last ? Math.round((now.getTime() - new Date(last).getTime()) / 360_000) / 10 : null };
   const ok = stalled.length === 0 && (!disk || disk.used_pct < DISK_LOW_PCT) && Object.values(providers).every((p) => !p.key || p.reachable !== false);
@@ -72,6 +75,18 @@ function diskOf(dir: string): DeepHealth["disk"] {
   } catch {
     return null;
   }
+}
+
+/** A minute's answer per provider, so a page that polls deep health doesn't probe on every call. */
+const PROBE_TTL_MS = 60_000;
+const probed = new Map<string, { at: number; probe: typeof fetch; r: { reachable: boolean; ms: number } }>();
+
+async function reachCached(url: string, probe: typeof fetch, now: Date): Promise<{ reachable: boolean; ms: number }> {
+  const hit = probed.get(url);
+  if (hit && hit.probe === probe && now.getTime() - hit.at < PROBE_TTL_MS) return hit.r;
+  const r = await reach(url, probe);
+  probed.set(url, { at: now.getTime(), probe, r });
+  return r;
 }
 
 async function reach(url: string, probe: typeof fetch): Promise<{ reachable: boolean; ms: number }> {

@@ -57,7 +57,7 @@ The spend ceiling works the same as on the laptop: the gateway refuses OpenAI ca
    | `EMAIL` | `off` stops every email whatever Settings › System › Email says |
    | `SAM_API_KEY` | the portal watch's SAM.gov reads (D-143): a free public API key from a SAM.gov account (Account Details › Public API Key). A key from an account with a role in TSI's entity registration gets 1,000 calls a day; the watch uses a few. Without it the watch reads CanadaBuys and the NYC City Record only |
    | `PORTAL_WATCH` | `off` stops the morning portal watch; Read the portals now still works |
-   | `ERROR_TRACKER_DSN` | optional (G-14b): a Sentry or GlitchTip project's DSN. Each logged error, from the server or a page, goes there as well as to the log, at most 30 a minute. Only the server reads it; it never reaches a browser. Without it errors are in the log only |
+   | `ERROR_TRACKER_DSN` | optional (G-14b): a Sentry or GlitchTip project's DSN. Each logged error, from the server or a signed-in page, goes there as well as to the log, at most 30 a minute (10 of them from pages). Use an `https://` DSN. Only the server reads it; it never reaches a browser. Without it errors are in the log only |
    | `LOG_FORMAT` | `text` for readable log lines instead of one JSON object each; leave unset on the live site so Railway's log search can filter on fields |
 
 6. **Settings → Networking → Generate Domain.** That URL plus the password is what Nikki gets.

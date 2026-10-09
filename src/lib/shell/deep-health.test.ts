@@ -31,10 +31,23 @@ describe("deepHealth (G-14c)", () => {
 
   it("is not ok while a timer keeps failing or a keyed provider can't be reached", async () => {
     const db = openDb(":memory:");
-    for (let i = 0; i < 5; i++) recordBackgroundRun(db, "job_queue", false, new Error("database is locked"), NOW);
+    for (let i = 0; i < 5; i++) recordBackgroundRun(db, "job_queue", false, new Error("database is locked for jane@buyer.gov"), NOW);
     const r = await deepHealth(db, { now: NOW, env: { OPENAI_API_KEY: "x" }, probe: down as unknown as typeof fetch, dataDir: process.cwd() });
     expect(r.ok).toBe(false);
     expect(r.background.stalled).toEqual([expect.objectContaining({ task: "job_queue", failures: 5 })]);
     expect(r.providers.openai).toMatchObject({ key: true, reachable: false });
+    // A task's last error goes through the log's redaction before it leaves.
+    expect(r.background.tasks.job_queue.last_error).toContain("database is locked");
+    expect(JSON.stringify(r)).not.toContain("jane@buyer.gov");
+  });
+
+  it("asks each provider at most once a minute", async () => {
+    const db = openDb(":memory:");
+    const probe = vi.fn(async () => new Response(null, { status: 401 }));
+    await deepHealth(db, { now: NOW, env: {}, probe: probe as unknown as typeof fetch, dataDir: process.cwd() });
+    await deepHealth(db, { now: new Date(NOW.getTime() + 30_000), env: {}, probe: probe as unknown as typeof fetch, dataDir: process.cwd() });
+    expect(probe).toHaveBeenCalledTimes(2);
+    await deepHealth(db, { now: new Date(NOW.getTime() + 61_000), env: {}, probe: probe as unknown as typeof fetch, dataDir: process.cwd() });
+    expect(probe).toHaveBeenCalledTimes(4);
   });
 });

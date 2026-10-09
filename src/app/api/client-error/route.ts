@@ -4,6 +4,9 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 const MAX_BYTES = 8_000;
+/** A page stuck in an error loop can post as fast as it renders: past this many a minute, the rest are dropped. */
+const PER_MINUTE = 60;
+let minute = { start: 0, seen: 0 };
 const text = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : undefined);
 
 /**
@@ -12,6 +15,9 @@ const text = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, ma
  * going to the browser. Takes a few named fields and nothing else; the logger redacts them.
  */
 export async function POST(request: Request) {
+  const now = Date.now();
+  if (now - minute.start > 60_000) minute = { start: now, seen: 0 };
+  if (++minute.seen > PER_MINUTE) return new Response(null, { status: 204 });
   const raw = await request.text().catch(() => "");
   if (raw.length > MAX_BYTES) return new Response(null, { status: 413 });
   let body: Record<string, unknown> = {};

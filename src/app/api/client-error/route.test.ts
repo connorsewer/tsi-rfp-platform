@@ -20,4 +20,20 @@ describe("/api/client-error (G-14b)", () => {
     expect((await post("not json")).status).toBe(400);
     expect((await post(JSON.stringify({ message: "x".repeat(9_000) }))).status).toBe(413);
   });
+
+  it("drops what a stuck page sends past sixty a minute, then takes them again", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(new Date("2099-01-01T10:00:00Z"));
+      const out = vi.spyOn(console, "error").mockImplementation(() => {});
+      const body = JSON.stringify({ message: "loop" });
+      for (let i = 0; i < 80; i++) expect((await post(body)).status).toBe(204);
+      expect(out.mock.calls.length).toBe(60);
+      vi.setSystemTime(new Date("2099-01-01T10:01:01Z"));
+      await post(body);
+      expect(out.mock.calls.length).toBe(61);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

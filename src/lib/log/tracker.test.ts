@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { eventFor, parseDsn, PER_MINUTE, report, resetTrackerWindow } from "./tracker";
+import { CLIENT_PER_MINUTE, eventFor, parseDsn, PER_MINUTE, report, resetTrackerWindow } from "./tracker";
 import { log } from "./logger";
 
 const DSN = "https://abc123@o1.ingest.example.io/4507";
@@ -11,7 +11,11 @@ describe("parseDsn (G-14b)", () => {
   });
 
   it("is off for anything that isn't one", () => {
-    for (const bad of [undefined, "", "not a url", "https://host/12", "https://k@host/notanumber", "ftp://k@host/1"]) expect(parseDsn(bad)).toBeNull();
+    for (const bad of [undefined, "", "not a url", "https://host/12", "https://k@host/notanumber", "ftp://k@host/1", "http://k@tracker.example.com/1"]) expect(parseDsn(bad)).toBeNull();
+  });
+
+  it("takes plain http only for a tracker on the same machine", () => {
+    expect(parseDsn("http://k@localhost:8000/3")).toEqual({ url: "http://localhost:8000/api/3/envelope/", key: "k" });
   });
 });
 
@@ -57,6 +61,14 @@ describe("report", () => {
     const ok = vi.fn(async () => new Response(null, { status: 200 }));
     for (let i = 0; i < PER_MINUTE + 10; i++) await report("x", "y", {}, { ERROR_TRACKER_DSN: DSN }, ok as unknown as typeof fetch);
     expect(ok).toHaveBeenCalledTimes(PER_MINUTE);
+  });
+
+  it("gives pages' errors their own slice, so the server's still get through", async () => {
+    const ok = vi.fn(async () => new Response(null, { status: 200 }));
+    const env = { ERROR_TRACKER_DSN: DSN };
+    for (let i = 0; i < PER_MINUTE; i++) await report("client", "loop", {}, env, ok as unknown as typeof fetch);
+    expect(ok).toHaveBeenCalledTimes(CLIENT_PER_MINUTE);
+    expect(await report("crm", "sync failed", {}, env, ok as unknown as typeof fetch)).toBe(true);
   });
 
   it("is fed by log.error with the logger's redaction already applied", async () => {
