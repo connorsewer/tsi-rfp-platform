@@ -6,10 +6,8 @@ import Link from "next/link";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { rfpShortName } from "@/components/rfp/short-name";
 import { label } from "@/components/rfp/labels";
-import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { TextLink } from "@/components/tsi/text-link";
 import { RichBlocks, RichInline, type Leaf } from "@/components/tsi/rich-text";
-import { encode } from "@/components/tsi/governance-map";
 import type { ContentDetail, LedgerRow, RefineNotes, SourceRow, UsageRow } from "@/lib/library/detail";
 import { stalenessOf, type Staleness } from "@/lib/library/staleness";
 import { withTables } from "@/lib/library/answer-tables";
@@ -24,10 +22,9 @@ import { shownZone } from "@/lib/time/request-zone";
 
 type Item = ContentDetail["item"];
 
-export function TrustChip({ status, by }: { status: string; by?: string | null }) {
-  const e = encode("trust", status);
-  return <GovernanceChip family={e.family} label={e.label} icon={e.icon} by={by} />;
-}
+import { TrustChip } from "../trust-chip";
+
+export { TrustChip };
 
 function dateTime(iso: string): string {
   const d = new Date(iso);
@@ -176,24 +173,29 @@ export function ContentPanel({ item, replace }: { item: Item; replace?: React.Re
                 <RichInline text={part} leaf={images} />
               </p>
             ) : (
-              <div key={`${i}.${j}`} className="mb-4 overflow-x-auto last:mb-0">
-                <table className="w-full border-collapse text-body">
-                  <tbody>
-                    {part.map((row, r) => (
-                      <tr key={r} className="border-b border-border align-top">
-                        {row.map((cell, c) => {
-                          const Cell = r === 0 ? "th" : "td";
-                          return (
-                            <Cell key={c} className={`px-2 py-1.5 text-left whitespace-pre-wrap ${r === 0 ? "font-semibold text-foreground" : ""}`}>
-                              <RichInline text={cell} leaf={images} />
-                            </Cell>
-                          );
-                        })}
-                      </tr>
+              // Design audit B14: a table in the answer is the shared table, its first row the header.
+              <Table key={`${i}.${j}`} frameClassName="mb-4 last:mb-0" className="text-body">
+                <TableHeader>
+                  <TableRow>
+                    {part[0].map((cell, c) => (
+                      <TableHead key={c} className="h-auto py-1.5 align-top text-body font-semibold whitespace-pre-wrap text-foreground">
+                        <RichInline text={cell} leaf={images} />
+                      </TableHead>
                     ))}
-                  </tbody>
-                </table>
-              </div>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {part.slice(1).map((row, r) => (
+                    <TableRow key={r}>
+                      {row.map((cell, c) => (
+                        <TableCell key={c} top className="whitespace-pre-wrap">
+                          <RichInline text={cell} leaf={images} />
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
             ),
           )
         }

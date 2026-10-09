@@ -171,7 +171,7 @@ function DueColumns({ months }: { months: MonthDue[] }) {
 
 function UsedTable({ rows }: { rows: UsedAnswer[] }) {
   return (
-    <Table fixed>
+    <Table fixed aria-label="Most used answers">
       <TableHeader>
         <TableRow>
           <TableHead className="w-[48%]">Answer</TableHead>

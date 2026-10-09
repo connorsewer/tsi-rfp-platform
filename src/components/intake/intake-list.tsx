@@ -149,10 +149,10 @@ export function IntakeList({ rows, selectedId, compact = false }: { rows: Intake
                 >
                   <span className="flex items-center gap-1.5">
                     {r.mine && <span aria-label="Needs a person" className="size-1.5 shrink-0 rounded-full bg-activity" />}
-                    <span className={cn("min-w-0 flex-1 truncate", r.mine && "font-semibold")}>{r.subject}</span>
+                    <span className={cn("min-w-0 flex-1 truncate", r.mine && "font-semibold")} title={r.subject}>{r.subject}</span>
                     <span className="shrink-0 text-meta text-muted-foreground tabular-nums">{day(r.received, zone)}</span>
                   </span>
-                  <span className="truncate text-meta text-muted-foreground">
+                  <span className="truncate text-meta text-muted-foreground" title={r.sender ?? undefined}>
                     {r.sender ?? label(r.channel)} · {r.converted ? "Converted" : r.review_outcome ? (r.routed_to ? `Routed to ${r.routed_to}` : outcomeLabel(r.review_outcome)) : r.failed ? "Not read" : r.classification === "unclassified" ? "Not read" : label(r.classification)}
                   </span>
                 </Link>
@@ -208,7 +208,7 @@ export function IntakeList({ rows, selectedId, compact = false }: { rows: Intake
               <TableRowHead top className="max-w-0">
                 <Link href={href(r.id)} className={cn("flex min-w-0 items-center gap-1.5 rounded-xs outline-none hover:underline focus-visible:focus-ring", r.mine && "font-semibold")}>
                   {r.mine && <span aria-label="Needs a person" className="size-1.5 shrink-0 rounded-full bg-activity" />}
-                  <span className="truncate">{r.subject}</span>
+                  <span className="truncate" title={r.subject}>{r.subject}</span>
                 </Link>
                 {(r.demo || r.duplicate_of) && (
                   <span className="mt-0.5 flex flex-wrap items-center gap-1.5">
@@ -219,14 +219,14 @@ export function IntakeList({ rows, selectedId, compact = false }: { rows: Intake
               </TableRowHead>
               <TableCell top hide="4xl" className="max-w-0">
                 <span className="block truncate">{label(r.channel)}</span>
-                {r.sender && <span className="block truncate text-meta text-muted-foreground">{r.sender}</span>}
+                {r.sender && <span className="block truncate text-meta text-muted-foreground" title={r.sender}>{r.sender}</span>}
               </TableCell>
               <TableCell top className="max-w-0">
                 <ClassificationChip classification={r.classification} unavailable={r.failed} />
                 {!r.failed && r.classification !== "unclassified" && (
                   <span className="mt-1 flex min-w-0 items-center gap-2 text-meta text-muted-foreground">
                     <ConfidenceMeter value={r.confidence} />
-                    {r.recommended_action && <span className="truncate">{label(r.recommended_action)}</span>}
+                    {r.recommended_action && <span className="truncate" title={label(r.recommended_action)}>{label(r.recommended_action)}</span>}
                   </span>
                 )}
                 <FitCell fit={r.fit} className="mt-0.5" />

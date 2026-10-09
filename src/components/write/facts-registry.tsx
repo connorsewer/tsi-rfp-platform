@@ -198,16 +198,17 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks }: { rf
       <Table scroll="pane" fixed inset="page" frameClassName="border-t border-border" aria-label="Facts registry">
         <TableHeader sticky>
           <TableRow>
-              <TableHead className="w-[220px] @max-2xl:w-1/2">
+              <TableHead className="w-[220px] @max-2xl:w-auto">
                 Fact
               </TableHead>
-              <TableHead className="w-[180px]">
+              <TableHead hide="2xl" className="w-[180px]">
                 Value
               </TableHead>
               <TableHead hide="4xl" className="w-auto">
                 Source
               </TableHead>
-              <TableHead hide="2xl" className="w-[180px]">
+              {/* Design audit B14: the verdict is the last thing a narrow pane drops. */}
+              <TableHead className="w-[180px] @max-2xl:w-32">
                 Proof
               </TableHead>
               <TableHead hide="3xl" className="w-[200px]" title="Who keeps the fact true, and when they last said it holds">
@@ -245,7 +246,7 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks }: { rf
                     </span>
                     {r.unit && <span className="block truncate text-meta font-normal text-muted-foreground">{r.unit}</span>}
                   </TableRowHead>
-                  <TableCell top className={cn("max-w-0 tabular-nums", r.superseded_by && "text-muted-foreground")}>
+                  <TableCell top hide="2xl" className={cn("max-w-0 tabular-nums", r.superseded_by && "text-muted-foreground")}>
                     <span className="block truncate" title={r.value_text}>
                       {r.value_text}
                     </span>
@@ -277,7 +278,7 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks }: { rf
                       )
                     )}
                   </TableCell>
-                  <TableCell top hide="2xl">
+                  <TableCell top>
                     <ProofCell row={r} />
                   </TableCell>
                   <TableCell top hide="3xl" className="max-w-0">{!r.superseded_by && <OwnerCell steward={r.steward} />}</TableCell>

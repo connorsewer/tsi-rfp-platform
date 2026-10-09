@@ -1,14 +1,13 @@
 "use client";
 
 import { monthDayTime, monthDayYear } from "@/lib/format/date";
-import { rovingKeys } from "@/components/tsi/roving";
 import { clipAtWord } from "@/lib/text/clip";
 import { Check, ExternalLink, PanelRight, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useState, useSyncExternalStore } from "react";
-import { GovernanceChip } from "@/components/tsi/governance-chip";
-import { encode } from "@/components/tsi/governance-map";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { TrustChip } from "@/components/library/trust-chip";
+import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import { citedPassageFor, passageLeaf, useScrollToPassage } from "./cited-passage";
@@ -373,18 +372,13 @@ function RunCard({ data }: { data: RunEvidence }) {
   );
 }
 
-function TrustChipFor({ status }: { status: string }) {
-  const e = encode("trust", status);
-  return <GovernanceChip family={e.family} label={e.label} icon={e.icon} />;
-}
-
 function ItemCard({ data }: { data: ItemEvidence }) {
   const i = data.item;
   return (
     <div className="flex flex-col">
       <div className="flex flex-col gap-3 p-4">
         <div>
-          <TrustChipFor status={i.trust_status} />
+          <TrustChip status={i.trust_status} />
         </div>
         <p className="text-title-sm font-semibold break-words">{i.title}</p>
         <Facts
@@ -419,7 +413,6 @@ const TABS = ["Source", "Sources seen", "Registry", "Run"] as const;
 
 function ItemInAnswer({ data, onSelect }: { data: ItemEvidence; onSelect: (ev: string) => void }) {
   const [tab, setTab] = useState<(typeof TABS)[number]>("Source");
-  const id = useId();
   const a = data.answer!;
   const i = data.item;
   const cited = a.snapshot?.filter((s) => s.cited).length ?? 0;
@@ -427,35 +420,23 @@ function ItemInAnswer({ data, onSelect }: { data: ItemEvidence; onSelect: (ev: s
   const bodyRef = useScrollToPassage(`${i.content_item_id}:${passage ?? ""}`);
   return (
     <div className="flex min-h-full flex-col">
-      <div role="tablist" aria-label="Evidence views" onKeyDown={(e) => rovingKeys(e)} className="flex gap-1 border-b border-border px-3">
+      <Tabs value={tab} onValueChange={(t) => setTab(t as (typeof TABS)[number])} className="flex-1">
+      <TabsList aria-label="Evidence views" className="px-3">
         {TABS.map((t) => (
-          <button
-            key={t}
-            id={`${id}-${t}`}
-            role="tab"
-            type="button"
-            aria-selected={tab === t}
-            aria-controls={`${id}-panel`}
-            tabIndex={tab === t ? 0 : -1}
-            onClick={() => setTab(t)}
-            className={cn(
-              "-mb-px flex h-9 items-center gap-1 border-b-2 px-2 text-table font-medium whitespace-nowrap outline-none focus-visible:focus-ring focus-visible:-outline-offset-2",
-              tab === t ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
-            )}
-          >
+          <TabsTab key={t} value={t}>
             {t}
             {t === "Source" && a.rank !== null && <span className="text-meta font-normal text-tertiary">[{a.rank}]</span>}
             {t === "Sources seen" && a.snapshot && <span className="text-meta font-normal text-tertiary tabular-nums">{a.snapshot.length}</span>}
             {t === "Registry" && a.facts.length > 0 && <span className="text-meta font-normal text-tertiary tabular-nums">{a.facts.length}</span>}
-          </button>
+          </TabsTab>
         ))}
-      </div>
-      <div id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-${tab}`} className="flex flex-1 flex-col">
+      </TabsList>
+      <TabsPanel value={tab} className="flex flex-1 flex-col">
         {tab === "Source" && (
           <>
             <div className="flex flex-col gap-3 p-4">
               <div className="flex flex-wrap items-center gap-2">
-                <TrustChipFor status={i.trust_status} />
+                <TrustChip status={i.trust_status} />
                 <Tag>{i.origin === "sme_reply" ? "Expert reply, not in the library yet" : "Library entry"}</Tag>
                 {i.restricted && <Tag>Restricted</Tag>}
               </div>
@@ -529,7 +510,8 @@ function ItemInAnswer({ data, onSelect }: { data: ItemEvidence; onSelect: (ev: s
           </Link>
         </div>
         )}
-      </div>
+      </TabsPanel>
+      </Tabs>
     </div>
   );
 }

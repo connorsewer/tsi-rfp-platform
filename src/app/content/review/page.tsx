@@ -111,7 +111,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
                 aria-current={r.id === currentId ? "true" : undefined}
                 className={cn("block border-b border-border px-4 py-2 outline-none hover:bg-surface-hover focus-visible:focus-ring focus-visible:-outline-offset-2", r.id === currentId && "row-selected")}
               >
-                <span className="line-clamp-2">{r.title}</span>
+                <span className="line-clamp-2" title={r.title}>{r.title}</span>
                 <span className="mt-0.5 block text-meta text-muted-foreground">
                   {r.trust === "review_needed" ? "In review" : r.trust === "stale" ? "Stale" : "Unreviewed"}
                   {r.used ? ` · used ${fmt(r.used)}` : ""}

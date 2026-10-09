@@ -137,7 +137,7 @@ export default async function PeoplePage() {
           </p>
         )}
         {areas.length > 0 && (
-          <Table fixed frameClassName="border-t border-border">
+          <Table fixed frameClassName="border-t border-border" aria-labelledby="areas-h">
             <TableHeader>
               <TableRow>
                 <TableHead>Subject area</TableHead>
@@ -219,11 +219,11 @@ export default async function PeoplePage() {
           actions={edits && <PersonDialog trigger="add" save={savePerson} />}
         />
         {/* A narrow pane keeps the name and the away control; the counts are on the subject areas above. */}
-        <Table fixed frameClassName="border-t border-border">
+        <Table fixed frameClassName="border-t border-border" aria-labelledby="people-h">
           <TableHeader>
             <TableRow>
               <TableHead>Name</TableHead>
-              <TableHead hide="3xl" className="w-56">
+              <TableHead hide="3xl" className="w-40">
                 Department
               </TableHead>
               <TableHead hide="2xl" numeric className="w-20">
@@ -233,16 +233,17 @@ export default async function PeoplePage() {
                 Backs up
               </TableHead>
               {accounts && (
-                <TableHead hide="2xl" className="w-44 text-right">
+                <TableHead hide="2xl" className="w-40">
                   Sign-in
                 </TableHead>
               )}
               {started && (
-                <TableHead hide="3xl" numeric className="w-32">
+                <TableHead hide="3xl" numeric className="w-28">
                   Getting started
                 </TableHead>
               )}
-              <TableHead numeric className="w-60 @max-2xl:w-[55%]">
+              {/* Design audit B14: the away control's width, not more, so Name keeps at least 160 px at 1440. */}
+              <TableHead numeric className="w-44 @max-2xl:w-[50%]">
                 <span className="sr-only">Away</span>
               </TableHead>
             </TableRow>
@@ -251,7 +252,7 @@ export default async function PeoplePage() {
             {people.map((p) => (
               <TableRow key={p.person_id}>
                 <TableCell className="max-w-0">
-                  <span className="flex min-w-0 items-center gap-2" title={[p.title, p.phone, p.email].filter(Boolean).join(" · ") || undefined}>
+                  <span className="flex min-w-0 items-center gap-2" title={[p.name, p.title, p.phone, p.email].filter(Boolean).join(" · ")}>
                     <Avatar name={p.name} size="sm" />
                     {edits ? (
                       <PersonDialog trigger="name" person={{ ...p, covers: p.owns + p.backs, files: files.get(p.person_id) }} save={savePerson} setLeft={setPersonLeft} addFile={addPersonFile} erase={erasePersonAction} />
@@ -266,7 +267,7 @@ export default async function PeoplePage() {
                 <TableCell hide="2xl" numeric>{p.owns || <span className="text-tertiary">0</span>}</TableCell>
                 <TableCell hide="2xl" numeric>{p.backs || <span className="text-tertiary">0</span>}</TableCell>
                 {accounts && (
-                  <TableCell hide="2xl" className="max-w-0 py-1 text-right">
+                  <TableCell hide="2xl" className="max-w-0 py-1">
                     {/* Audit A5-25: sign-in is managed on Settings › Team only; this says where each person stands and goes there. */}
                     {p.left && !accounts.get(p.person_id) ? (
                       <span className="text-tertiary">None</span>
