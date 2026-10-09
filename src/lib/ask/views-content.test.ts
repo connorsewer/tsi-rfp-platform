@@ -193,7 +193,7 @@ describe("the Library's views", () => {
     expect(db.select().from(S.ai_runs).all()).toEqual([]);
   });
 
-  it("read Suggested owners and Facts, marking only an unreviewed import's title and the library's words a proposal quotes", async () => {
+  it("read Suggested owners and Facts, marking only an unreviewed import's title and words", async () => {
     const db = openDb(":memory:");
     const shivam = db.insert(S.people).values({ name: "Shivam Rao", department: "Finance / Pricing Team" }).returning().get();
     db.insert(S.domain_owners).values({ person_id: shivam.person_id, domain: "pricing", subdomain: "Pricing: rate cards", role_type: "primary" }).run();
@@ -201,8 +201,8 @@ describe("the Library's views", () => {
       db.insert(S.content_items).values({ title, content_type: "atomic_answer", content_text_or_reference: text, content_hash: title, origin: "library_doc", ...extra }).run();
     entry("Rate card", "Rates are per account.", { domain_tags: ["pricing"] });
     entry("Volume pricing", "Rates fall with volume.", { domain_tags: ["pricing"], trust_status: "approved_trusted" });
-    // A figure three entries state that no fact holds: the entries a proposal quotes may be imports nobody has reviewed.
-    for (const n of [11, 12, 20]) entry(`Coverage ${n}`, `Coverage from ${n} sites.`, { domain_tags: ["operations"], trust_status: "approved_trusted" });
+    // A figure three entries state that no fact holds: one of the entries a proposal quotes is an import nobody has reviewed.
+    for (const n of [11, 12, 20]) entry(`Coverage ${n}`, `Coverage from ${n} sites.`, { domain_tags: ["operations"], trust_status: n === 12 ? "imported_unreviewed" : "approved_trusted" });
 
     const owners = await read(db, "/content/owners");
     expect(owners.title).toBe("Suggested owners");
@@ -213,7 +213,12 @@ describe("the Library's views", () => {
     expect(facts.title).toBe("Facts");
     expect(facts.data).toMatchObject({ values_set: [], requests: [], library_proposes: [{ label: "Sites", answers: 3 }] });
     const examples = (facts.data as { library_proposes: Array<{ examples: Array<{ title: unknown; context: unknown }> }> }).library_proposes[0].examples;
-    expect(examples).toHaveLength(3);
-    for (const e of examples) expect(e).toMatchObject({ title: { untrusted: true, source: "library_import", text: expect.stringMatching(/^Coverage \d+$/) }, context: { untrusted: true, source: "library_import" } });
+    expect(examples).toEqual(
+      expect.arrayContaining([
+        { entry: expect.any(String), title: "Coverage 11", context: expect.stringContaining("11 sites") },
+        { entry: expect.any(String), title: { untrusted: true, source: "library_import", text: "Coverage 12" }, context: { untrusted: true, source: "library_import", text: expect.stringContaining("12 sites") } },
+        { entry: expect.any(String), title: "Coverage 20", context: expect.stringContaining("20 sites") },
+      ]),
+    );
   });
 });

@@ -56,7 +56,8 @@ export interface FactProposal {
   /** The values stated, most-stated first, each with how many answers state it. */
   values: Array<{ text: string; value: number; answers: number }>;
   /** A few answers that state it, for the person deciding. */
-  examples: Array<{ content_item_id: string; title: string; context: string }>;
+  /** Each with its entry's trust, so a reader can tell an entry someone approved from an imported one. */
+  examples: Array<{ content_item_id: string; title: string; context: string; trust_status: string }>;
 }
 
 /** The first real word after the figure and its unit: "$44B in receivables" -> "receivable", "30 years of experience" -> "experience". */
@@ -129,10 +130,11 @@ function scan(db: Db): Scan {
   const dismissed = dismissedKeys(db);
   const rows = rawClient(db)
     .prepare(
-      `SELECT content_item_id AS id, title, coalesce(content_text_or_reference, '') AS body FROM content_items
+      `SELECT content_item_id AS id, title, trust_status, coalesce(content_text_or_reference, '') AS body FROM content_items
        WHERE trust_status NOT IN (${UNUSABLE_TRUST.map(() => "?").join(", ")}) AND length(trim(coalesce(content_text_or_reference, ''))) > 0`,
     )
-    .all(...UNUSABLE_TRUST) as Array<{ id: string; title: string; body: string }>;
+    .all(...UNUSABLE_TRUST) as Array<{ id: string; title: string; trust_status: string; body: string }>;
+  const trust = new Map(rows.map((r) => [r.id, r.trust_status]));
 
   const groups = new Map<string, { unit: string | null; mentions: ProposalMention[]; titles: Map<string, string> }>();
   for (const r of rows) {
@@ -162,7 +164,7 @@ function scan(db: Db): Scan {
     const examples = g.mentions
       .filter((m) => !seen.has(m.content_item_id) && seen.add(m.content_item_id))
       .slice(0, 3)
-      .map((m) => ({ content_item_id: m.content_item_id, title: g.titles.get(m.content_item_id) ?? "", context: wholeWords(m.mention) }));
+      .map((m) => ({ content_item_id: m.content_item_id, title: g.titles.get(m.content_item_id) ?? "", context: wholeWords(m.mention), trust_status: trust.get(m.content_item_id) ?? "" }));
     proposals.push({ key: k, label: proposalLabel(k), unit: g.unit, answers: g.titles.size, values, examples });
     mentions.set(k, g.mentions);
   }
