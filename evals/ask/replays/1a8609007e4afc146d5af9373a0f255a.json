@@ -1,0 +1,93 @@
+{
+ "key": "1a8609007e4afc146d5af9373a0f255a",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0954866f648e1c1f006ac9355fee7087d29dd0c808b6e5f728:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0954866f648e1c1f006ac9355fee7087d29dd0c808b6e5f728",
+     "reasoningEncryptedContent": "gAAAAABqyTVfISCxOuwl7GEqaZJXkxdHFviw14fW1od89iy35-sCqrnl4559ro3l6jIVEjXXw9ujykbKwlYZaLfLwp_ZKPqVTy07mEpS3sVdPTbJPAQ3IO4p-EKT14OjWsHZh5d9JmqjbUXMkfLTzeRd6I9DabehPobQPNLLNmakf9iZFnCLh2oraXhx613Y7eGFahCknFBVrJXNhS1C0j8si_FKY0Fx6MyN43tjGuq_hD3dTzuwO80fwq250aUlQrWP3i_1THZkeE3ZJVFWHJmOZRbxKG6Wxw3z6LeOUHgQ3ch_cQTzyI5-uHzX9fkYTrgR8xyPiQrj3w_E8MrWODsJJEFRBpC_ZFPd1_VcXRf2YYliMgUJF5RJmoRbOBms9ypHr_zv8iHZO70mTjnAxOqsu2YCs41zLjRLswVujACR9Qr7tMDLbdulCcA1q6-eIJTYcvwCCPK22d6p96csKsS_hOeOrtJci-3ErCN6UPXGWJd9-ntmtDZgo15AZ_ybgUO65A0oOgOr9wHPklF9LsgzZEiFoeq7ly_B9ZM5yQjOBcwIZOg69z-OS9CMmBf2HvtwXFa6MOHmMNrHsZa4uvPEOWdPwWgYYgcWLmrHg3mRff_qh6ehlQBqI7QN6mFv30PIDo9sDQ2NzbM2MSDlghhkHy2DZ5YSk6d5dRD_Yzn8HpliKwDg-6GdeCH0wYM92iOt2aaVlSS06Kl0H7dLuxPkw93Ov0HnRE4jBsru4ZUosN5TFkAhC15WEaapIVA5fxFxRqhNS50AOho8EXA-1EdopSce-OqQoDiogBFSqXRODMPLP215T74C-Qb3Z7UyNHGq6Gcr5SOv6d9Q4-67njY4Ms2XVem_T4hs63Xchfo6m6-prS2m1BgMnoTe4TR9WXbKsGr56xeuRHvpixfDw2VeL0RrZZfWzQy6MeBr1jK0DAVognIclw1Q47MzSqnHHBnQu9MGh9wqIHRDTX5q2tbLuSIoFyZ_qEzibDEJFkmVwoaR7jozsXANzp94nAg_xYqgVNgCaxDKmKcT5AaIuSycRWARMe_KfXFo7RoG8VRLHMJpR-RMK7qb6fr8kNVP7I-oRgU_EP5y7VLbyDb3vCDrAVZQyDpQvm5vKHOTJ2h_3xYzMK1mOD_yM4p5c_Afd40_QRV92RsgFkLUYw6XgA6bguh9cyCzfg=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0954866f648e1c1f006ac9355fee7087d29dd0c808b6e5f728:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0954866f648e1c1f006ac9355fee7087d29dd0c808b6e5f728",
+     "reasoningEncryptedContent": "gAAAAABqyTVgFEa5RVazF7MSdo18fOSGMcpFU0QjVklBJvMJ-SiKRS_fS9sUXC6Mm22AuhJu-RXlcbnW8Hr8sm2dVRzVpX8C3nQhlcMYM0T6J_fStzCyndZOylTwJKm7VhvyMZ-BOfFVTQhzxWeGm9-yol53D14gud6pnLCg23TgGJEodtJzvcUQHNrzBS1u40KmEoDqfU7O_Ml_ap2IcJgNSJRfYsQmyTJLBiM3QBzL0MltLc5VBvveYXRmPLTjnYQoS__NYpfrH1RKltjKnmkJUNE41zD6F-eNSDOL1x2NLrPuH-hWv5nqE2MxRrOrRCtfhCcIh44zVgUe9JK8a2fCiizon73pbZqtmlpDq93h7lq1pnxtGCTVYfbFyMyefdVhTZgZxXdeRo2gpfFRlY37ganIJhtnnVvgrSbHG350-jOEaOBBF0M8QkyiIl-L-xjwAzAknjPPHCH3HhbLoYv4kC5ALXv7HAh-BCxlZZ2rbvJA5rxIA_9I0pfxyIc3h2dUJ-QMM2uNFlU2qWcglTYJ7rtIrCUgfl2iSLGGTuhNVmGBcX6LIiUtDo-YtcbaIYv6b4Ow1r54i-3MdipS0PduG4EaQfVA-iKm_KNFg2H2yPkD1MdYKgCu3qE5XGA8Oi6x6c43Cw1utTkDOOypA6bEXSkB_gcScrp_kHjVwXeeQ39sly_VEPxKSOx8Lc4zxBY9QfiqBAOVBBGM14DWtCzF3i4F5NRajHvck2gRRcxJLc_iIKuYwZ6CIQ71s6GGxdrdBHQbkajQuJPYgNCzijQVkI2aygIMzOMhetAMDVvEAAqsQN_KFWCOca4LykdrG01LI5SthlQ3QItTUbP_-fX6Gjz1Ffnp5krSaWfqAl7qjIy7B6ZgX_PeS-R-tXTsK7uAb8qW-Fl7e0jSXnblkuoaLrnWeUoeRv4tA0HE6BieaE1aiXaFUK_r93r3Yulkf5vb7A8V1jlkP3_pcXPSFYT7BGe5VNcvN5v96qB2mzw0XdWYYVWDBRPzOG6UBhfbv2NzOKCK2-LBuoPPb9nqAkIj5uV5nAlMDFvgqPzbirCDX1hz0ETPXjrECBVBxGCuFUWyZkeRPsIQAfsirc1XHDlFQ24E_s_qoR_3QX2rIklUwjVZUu3WafzX4FvlFXluNMw1Wda8YKgiQQwAv_2vENGcPlSE84020pqIGmp9h9Eu9UX_uGCwHRCRv5aLwH2k4GIjL8sZ-8ZMb9Q__jHSLTpu9WYUhZ-5mzoO9Dr5NSNsicGuTnZuOa1grwJOiz1W0i6bOpllq1_ZHQzxbhH5m-Blxo0zIWDIIHSqlFUwQr5yU7-qeO3k6mmyGqAEF6pftZTkHvWbR3hw"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0954866f648e1c1f006ac9356032d087d288c2b34f3feeb0fe",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0954866f648e1c1f006ac9356032d087d288c2b34f3feeb0fe",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0954866f648e1c1f006ac9356032d087d288c2b34f3feeb0fe",
+   "delta": "**Go:** Nikki Parker decided to pursue, citing TSI’s existing Canadian collections footprint. [[/rfps/⟨id:1⟩/decision/summary]]  \n**No-go risk:** The summary rates risk high, with 33 open gates; Canadian data residency and a Saskatchewan collection agency licence need attention. Its underlying decision package is marked stale. [[/rfps/⟨id:1⟩/decision/summary]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0954866f648e1c1f006ac9356032d087d288c2b34f3feeb0fe",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0954866f648e1c1f006ac9356032d087d288c2b34f3feeb0fe",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 3666,
+     "noCache": 3,
+     "cacheRead": 2796,
+     "cacheWrite": 867
+    },
+    "outputTokens": {
+     "total": 149,
+     "text": 122,
+     "reasoning": 27
+    },
+    "raw": {
+     "input_tokens": 3666,
+     "input_tokens_details": {
+      "cache_write_tokens": 867,
+      "cached_tokens": 2796
+     },
+     "output_tokens": 149,
+     "output_tokens_details": {
+      "reasoning_tokens": 27
+     },
+     "total_tokens": 3815
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0954866f648e1c1f006ac9355f55ac87d28ac7cd567857b235",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

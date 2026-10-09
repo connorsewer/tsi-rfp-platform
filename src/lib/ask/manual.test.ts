@@ -51,9 +51,9 @@ describe("Ask's manual", () => {
   });
 
   // C3: Ask never moves the page; page_open is a button the person presses.
-  it("says a page Ask points at opens only when the person presses it", () => {
+  it("says a page Ask points at opens, and its row lights, only when the person presses it", () => {
     const words = manual(openDb(":memory:"), neil, { now: NOW });
-    expect(words).toContain("call page_open: the page opens when they press its button under your answer, so never write that you opened it");
+    expect(words).toContain("call page_open with the row to light: the page opens and the row lights when they press its button under your answer, so never write that you opened, showed or lit anything");
     expect(words).not.toContain("take the person to a page");
   });
 

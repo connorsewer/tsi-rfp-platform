@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appHref, inline, parseAnswer } from "./markdown";
+import { appHref, citesIn, inline, parseAnswer } from "./markdown";
 
 // WO-ask step 1 item 5 (C1) and red team R-04, R-22: Ask's text never becomes HTML, an image, or a
 // link to another site.
@@ -39,6 +39,17 @@ describe("Ask's markdown", () => {
       { t: "text", v: "." },
     ]);
     expect(inline("Nothing [[made-up]] here", none)).toEqual([{ t: "text", v: "Nothing  here" }]);
+  });
+
+  it("draws every marked id for the panel, a record's id in lower case, in the order a reader meets them (audit B4)", () => {
+    const upper = ID.toUpperCase();
+    expect(inline(`Due Friday [[${upper}]][[/rfps/x/plan]][[made-up]].`, "all")).toEqual([
+      { t: "text", v: "Due Friday " },
+      { t: "cite", ids: [ID, "/rfps/x/plan", "made-up"] },
+      { t: "text", v: "." },
+    ]);
+    const blocks = parseAnswer(`First [[b]].\n\n- One [[a]]\n- Two **[[c]]** and \`[[not-a-cite]]\` [[b]]`, "all");
+    expect(citesIn(blocks)).toEqual(["b", "a", "c", "b"]);
   });
 
   it("keeps code as code and reads bold and italic", () => {

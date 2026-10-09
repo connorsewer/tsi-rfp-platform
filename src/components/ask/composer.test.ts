@@ -41,11 +41,20 @@ describe("recalling earlier questions", () => {
   });
 
   it("steps only through what was asked: never a message waiting as Next, blanks or repeats in a row", () => {
-    const turns = [{ question: "a" }, { question: " " }, { question: "b" }, { question: "b " }, { question: "a" }];
+    const turns = ["a", " ", "b", "b ", "a"].map((question, i) => ({ question, turn_id: `t${i}`, replaces_turn_id: null }));
     const queued = { message: "sent when the turn ends" };
     const steps = askedBefore(turns);
     expect(steps).toEqual(["a", "b", "a"]);
     expect(steps).not.toContain(queued.message);
+  });
+
+  it("steps through an edited question once, as it now reads", () => {
+    const turns = [
+      { question: "Where does this stand?", turn_id: "t1", replaces_turn_id: null },
+      { question: "Where does this RFP stand?", turn_id: "t2", replaces_turn_id: "t1" },
+      { question: "What's due?", turn_id: "t3", replaces_turn_id: null },
+    ];
+    expect(askedBefore(turns)).toEqual(["Where does this RFP stand?", "What's due?"]);
   });
 
   it("lets the caret move inside a question of more than one line", () => {

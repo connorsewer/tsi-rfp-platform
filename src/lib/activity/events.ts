@@ -136,6 +136,7 @@ const EVENT_LABEL: Record<string, string> = {
   "activity.exported": "Activity downloaded",
   "account.locked": "Sign-in locked",
   "account.password_changed": "Password changed",
+  "account.unlocked": "Sign-in unlocked",
   // Design audit S2-07: every event type has words, so no row reads as its type with the dots swapped out.
   "package_item.addendum_checked": "Addendum checked",
   "requirement.compliance_confirmed": "Where instructions are met confirmed",
