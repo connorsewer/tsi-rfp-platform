@@ -1,0 +1,239 @@
+"use client";
+
+import { parseJsonEventStream, readUIMessageStream, uiMessageChunkSchema, type UIMessage, type UIMessageChunk } from "ai";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { Source } from "@/lib/ask/sources";
+import type { MySpend } from "@/lib/ask/spend";
+import type { TurnContext } from "@/lib/ask/turn";
+
+/**
+ * WO-ask step 1 items 1 and 8. One conversation in the Ask tab: its turns as the server saved
+ * them, plus the turn streaming now. The history lives on the server (H7): the panel sends only
+ * the new message, reads the answer as it streams, then reads the saved turn back, with its
+ * citations checked and what they stand for. A stream that drops comes back by the turn's id: the
+ * panel reads the saved steps until the turn ends.
+ *
+ * This reads the stream with `ai`'s own `readUIMessageStream` rather than `@ai-sdk/react`'s
+ * `useChat`, which wants to own the history.
+ */
+
+export type Part = UIMessage["parts"][number];
+export type TurnStatus = "running" | "done" | "paused" | "stopped" | "interrupted" | "needs_you" | "over_allowance" | "failed";
+
+export interface ShownTurn {
+  turn_id: string;
+  status: TurnStatus;
+  note: string | null;
+  started_at: string;
+  finished_at: string | null;
+  spent_usd: number;
+  replaces_turn_id: string | null;
+  question: string;
+  context: TurnContext | null;
+  /** Ask's parts, step by step. */
+  parts: Part[];
+  /** Streaming now: its citations aren't checked yet, so none are drawn. */
+  live: boolean;
+}
+
+export interface ConversationRow {
+  conversation_id: string;
+  title: string | null;
+  scope: string;
+  rfp_id: string | null;
+  marked_at: string | null;
+  updated_at: string;
+}
+
+interface SavedTurn {
+  turn_id: string;
+  status: TurnStatus;
+  note: string | null;
+  started_at: string;
+  finished_at: string | null;
+  replaces_turn_id: string | null;
+  spent_usd: number;
+  parts: Array<{ role: "user" | "assistant"; part: Part }>;
+}
+
+export interface AskSnapshot {
+  conversation: ConversationRow | null;
+  turns: ShownTurn[];
+  sources: Record<string, Source>;
+  role: string | null;
+  spend: MySpend | null;
+  conversations: ConversationRow[];
+  /** "reconnecting" while a turn runs that this panel isn't reading the stream of. */
+  link: "idle" | "streaming" | "reconnecting";
+}
+
+/** How a sent message went: the turn's status once its stream ended ("running" when it dropped and the turn runs on), or why it didn't start. */
+export type Sent = { ok: true; status: TurnStatus } | { ok: false; message: string };
+
+const ENDPOINT = "/api/ask";
+const POLL_MS = 2_000;
+
+function shown(t: SavedTurn): ShownTurn {
+  const mine = t.parts.filter((p) => p.role === "user").map((p) => p.part);
+  const text = mine.find((p) => p.type === "text");
+  const context = mine.find((p) => p.type === "data-context") as { data?: TurnContext } | undefined;
+  return {
+    turn_id: t.turn_id,
+    status: t.status,
+    note: t.note,
+    started_at: t.started_at,
+    finished_at: t.finished_at,
+    spent_usd: t.spent_usd,
+    replaces_turn_id: t.replaces_turn_id,
+    question: text && "text" in text ? text.text : "",
+    context: context?.data ?? null,
+    parts: t.parts.filter((p) => p.role === "assistant").map((p) => p.part),
+    live: false,
+  };
+}
+
+async function readJson<T>(res: Response): Promise<T | null> {
+  try {
+    return (await res.json()) as T;
+  } catch {
+    return null;
+  }
+}
+
+/** The SSE body as UI message chunks; a line that doesn't parse is skipped, never drawn. */
+function chunks(body: ReadableStream<Uint8Array>): ReadableStream<UIMessageChunk> {
+  return parseJsonEventStream({ stream: body, schema: uiMessageChunkSchema }).pipeThrough(
+    new TransformStream({
+      transform(result, controller) {
+        if (result.success) controller.enqueue(result.value as UIMessageChunk);
+      },
+    }),
+  );
+}
+
+const EMPTY: AskSnapshot = { conversation: null, turns: [], sources: {}, role: null, spend: null, conversations: [], link: "idle" };
+
+/**
+ * `id` is the conversation in `?ask=`: "new" until its first turn names it, when `onNamed` moves
+ * the address to it.
+ */
+export function useAsk(id: string | null, onNamed: (conversation_id: string) => void) {
+  const [snap, setSnap] = useState<AskSnapshot>(EMPTY);
+  const streaming = useRef<string | null>(null);
+  const poll = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const idRef = useRef(id);
+
+  /** Reads the conversation back; returns its last turn's status. */
+  const load = useCallback(async (conversation_id: string | null): Promise<TurnStatus | null> => {
+    const url = conversation_id && conversation_id !== "new" ? `${ENDPOINT}?conversation=${encodeURIComponent(conversation_id)}` : ENDPOINT;
+    const res = await fetch(url, { cache: "no-store" }).catch(() => null);
+    if (!res?.ok) return null;
+    const body = await readJson<{ role: string; spend: MySpend; conversations?: ConversationRow[]; conversation?: ConversationRow; turns?: SavedTurn[]; sources?: Record<string, Source> }>(res);
+    if (!body || idRef.current !== conversation_id) return null;
+    setSnap((s) => {
+      const saved = (body.turns ?? []).map(shown);
+      // The turn this panel is streaming stays as it streams; the saved copy replaces it once the stream ends.
+      const live = s.turns.find((t) => t.live && t.turn_id === streaming.current);
+      const turns = live ? [...saved.filter((t) => t.turn_id !== live.turn_id), live] : saved;
+      const running = !live && saved.some((t) => t.status === "running");
+      return {
+        ...s,
+        role: body.role,
+        spend: body.spend,
+        conversations: body.conversations ?? s.conversations,
+        conversation: body.conversation ?? null,
+        turns,
+        sources: { ...s.sources, ...body.sources },
+        link: streaming.current ? "streaming" : running ? "reconnecting" : "idle",
+      };
+    });
+    return body.turns?.at(-1)?.status ?? null;
+  }, []);
+
+  // A turn running with no stream here (the page reloaded, or the stream dropped): read its saved steps until it ends.
+  useEffect(() => {
+    if (snap.link !== "reconnecting") return;
+    poll.current = setTimeout(() => void load(idRef.current), POLL_MS);
+    return () => {
+      if (poll.current) clearTimeout(poll.current);
+    };
+  }, [snap, load]);
+
+  useEffect(() => {
+    idRef.current = id;
+    if (streaming.current) return;
+    setSnap((s) => ({ ...EMPTY, role: s.role, spend: s.spend, conversations: s.conversations }));
+    void load(id);
+  }, [id, load]);
+
+  const send = useCallback(
+    async (message: string, context: TurnContext, replaces_turn_id?: string | null): Promise<Sent> => {
+      const conversation_id = id && id !== "new" ? id : undefined;
+      const pending: ShownTurn = {
+        turn_id: "pending",
+        status: "running",
+        note: null,
+        started_at: new Date().toISOString(),
+        finished_at: null,
+        spent_usd: 0,
+        replaces_turn_id: replaces_turn_id ?? null,
+        question: message,
+        context,
+        parts: [],
+        live: true,
+      };
+      streaming.current = "pending";
+      setSnap((s) => ({ ...s, turns: [...s.turns, pending], link: "streaming" }));
+      const drop = () => {
+        streaming.current = null;
+        setSnap((s) => ({ ...s, turns: s.turns.filter((t) => t.turn_id !== "pending"), link: "idle" }));
+      };
+
+      const res = await fetch(ENDPOINT, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ conversation_id, message, context, replaces_turn_id: replaces_turn_id ?? null }),
+      }).catch(() => null);
+      if (!res) {
+        drop();
+        return { ok: false, message: "Ask couldn't be reached. Check your connection and send it again." };
+      }
+      if (!res.ok || !res.body) {
+        drop();
+        const body = await readJson<{ message?: string }>(res);
+        return { ok: false, message: body?.message ?? "Ask couldn't start that. Send it again." };
+      }
+
+      const turn_id = res.headers.get("x-ask-turn") ?? "pending";
+      const named = res.headers.get("x-ask-conversation");
+      streaming.current = turn_id;
+      setSnap((s) => ({ ...s, turns: s.turns.map((t) => (t.turn_id === "pending" ? { ...t, turn_id } : t)) }));
+      if (named && named !== id) {
+        idRef.current = named;
+        onNamed(named);
+      }
+
+      let dropped = false;
+      try {
+        for await (const message of readUIMessageStream({ stream: chunks(res.body) }))
+          setSnap((s) => ({ ...s, turns: s.turns.map((t) => (t.turn_id === turn_id ? { ...t, parts: message.parts } : t)) }));
+      } catch {
+        dropped = true;
+      }
+      streaming.current = null;
+      setSnap((s) => ({ ...s, link: dropped ? "reconnecting" : "idle" }));
+      const status = await load(named ?? conversation_id ?? null);
+      return { ok: true, status: dropped ? "running" : (status ?? "running") };
+    },
+    [id, load, onNamed],
+  );
+
+  const stop = useCallback(async () => {
+    const running = snap.turns.findLast((t) => t.status === "running");
+    if (!running || running.turn_id === "pending") return;
+    await fetch(`${ENDPOINT}?turn=${encodeURIComponent(running.turn_id)}`, { method: "DELETE" }).catch(() => null);
+    if (!streaming.current) void load(idRef.current);
+  }, [snap.turns, load]);
+
+  return { ...snap, send, stop, reload: () => load(idRef.current) };
+}

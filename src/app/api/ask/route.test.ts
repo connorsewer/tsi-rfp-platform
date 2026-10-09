@@ -1,0 +1,115 @@
+import type { LanguageModelV4StreamPart } from "@ai-sdk/provider";
+import { NextRequest } from "next/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+// WO-ask step 1 item 1: one endpoint, for anyone signed in, that streams a turn and reads it back.
+vi.mock("next/headers", () => ({
+  cookies: async () => ({ get: () => undefined }),
+  headers: async () => ({ get: () => null }),
+}));
+vi.mock("react", async (orig) => ({ ...(await orig<typeof import("react")>()), cache: <T,>(fn: T) => fn }));
+vi.mock("@/lib/domain/db", async (orig) => {
+  const real = await orig<typeof import("@/lib/domain/db")>();
+  const db = real.openDb(":memory:");
+  return { ...real, getDb: () => db };
+});
+const script = vi.hoisted(() => [] as Array<() => unknown[]>);
+vi.mock("@/lib/ai-gateway/providers", async () => {
+  const { MockLanguageModelV4 } = await import("ai/test");
+  const { simulateReadableStream } = await import("ai");
+  return {
+    resolveModel: () =>
+      new MockLanguageModelV4({
+        doStream: async () => ({ stream: simulateReadableStream({ chunks: (script.shift() ?? (() => []))() as LanguageModelV4StreamPart[], initialDelayInMs: null, chunkDelayInMs: null }) }),
+      }),
+  };
+});
+
+import { getDb } from "@/lib/domain/db";
+import * as S from "@/lib/domain/schema";
+import { DELETE, GET, POST } from "./route";
+
+const usage = { inputTokens: { total: 10, noCache: 10, cacheRead: 0, cacheWrite: 0 }, outputTokens: { total: 5, text: 5, reasoning: 0 } };
+const say = (text: string) => () => [
+  { type: "stream-start", warnings: [] },
+  { type: "text-start", id: "t" },
+  { type: "text-delta", id: "t", delta: text },
+  { type: "text-end", id: "t" },
+  { type: "finish", finishReason: { unified: "stop", raw: undefined }, usage },
+];
+
+const call = (toolName: string, input: unknown) => () => [
+  { type: "stream-start", warnings: [] },
+  { type: "tool-call", toolCallId: `call-${toolName}`, toolName, input: JSON.stringify(input) },
+  { type: "finish", finishReason: { unified: "tool-calls", raw: undefined }, usage },
+];
+
+const url = "http://localhost/api/ask";
+const post = (body: unknown) => POST(new NextRequest(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }));
+
+describe("/api/ask", () => {
+  beforeEach(() => {
+    script.length = 0;
+    vi.unstubAllEnvs();
+    vi.stubEnv("SIGN_IN", "");
+    vi.stubEnv("SITE_PASSWORD", "");
+    vi.stubEnv("AI_DEFAULT_PROVIDER", "openai");
+    vi.stubEnv("OPENAI_SPEND_CEILING_USD", "100");
+    vi.stubEnv("ASK", "on");
+    vi.stubEnv("CSP", "enforce");
+  });
+
+  it("is off unless Ask is on", async () => {
+    vi.stubEnv("CSP", "report");
+    expect((await post({ message: "Hi", context: { path: "/today" } })).status).toBe(404);
+    expect((await GET(new NextRequest(url))).status).toBe(404);
+  });
+
+  it("refuses a message that doesn't say where it was sent from", async () => {
+    const res = await post({ message: "Hi" });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ ok: false, code: "invalid_input" });
+  });
+
+  it("refuses with nobody signed in", async () => {
+    vi.stubEnv("SIGN_IN", "on");
+    expect((await post({ message: "Hi", context: { path: "/today" } })).status).toBe(401);
+  });
+
+  it("streams a turn in a new conversation, then reads it back by the conversation", async () => {
+    const rfp_id = getDb().insert(S.rfp_opportunities).values({ rfp_name: "Harbor", issuer_name: "Harbor County", lifecycle_state: "drafting" }).returning().get().rfp_id;
+    script.push(say("It's in drafting."));
+    const res = await post({ message: "Where is this RFP?", context: { path: `/rfps/${rfp_id}`, rfp_id } });
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toContain("text/event-stream");
+    const conversation = res.headers.get("x-ask-conversation")!;
+    const turn = res.headers.get("x-ask-turn")!;
+    expect(turn).toMatch(/^ask\.[a-z.]+\./);
+    const events = await res.text();
+    expect(events).toContain('"delta":"It\'s in drafting."');
+    expect(events).toContain(`"messageMetadata":{"turn_id":"${turn}"}`);
+
+    const list = await (await GET(new NextRequest(url))).json();
+    expect(list.conversations).toMatchObject([{ conversation_id: conversation, scope: "rfp", rfp_id, title: "Where is this RFP?" }]);
+    expect(list.spend).toMatchObject({ this_week_usd: expect.any(Number), allowance_usd: expect.any(Number), resets_at: expect.stringMatching(/Z$/) });
+    // The stream ends only once the turn's end is saved.
+    const read = await (await GET(new NextRequest(`${url}?conversation=${conversation}`))).json();
+    expect(read.turns).toMatchObject([{ turn_id: turn, status: "done", steps: 1, spent_usd: expect.any(Number) }]);
+    expect(read.turns[0].parts.map((p: { part: { type: string } }) => p.part.type)).toEqual(["text", "data-context", "step-start", "text"]);
+  });
+
+  it("reads back what each citation stands for now, and only what the answer cited", async () => {
+    const rfp_id = getDb().insert(S.rfp_opportunities).values({ rfp_name: "Lakeside", issuer_name: "Lakeside Utility", lifecycle_state: "drafting" }).returning().get().rfp_id;
+    script.push(call("page_read", { path: `/rfps/${rfp_id}` }), say(`Lakeside is drafting [[${rfp_id}]][[made-up]].`));
+    const res = await post({ message: "And Lakeside?", context: { path: "/today" } });
+    await res.text();
+    const read = await (await GET(new NextRequest(`${url}?conversation=${res.headers.get("x-ask-conversation")}`))).json();
+    expect(read.conversation).toMatchObject({ scope: "across", rfp_id: null });
+    expect(read.sources).toEqual({ [rfp_id]: { kind: "rfp", label: "Lakeside", detail: "Lakeside Utility", href: `/rfps/${rfp_id}` } });
+  });
+
+  it("stops only the person's own turn", async () => {
+    const res = await DELETE(new NextRequest(`${url}?turn=ask.someone.else.123`, { method: "DELETE" }));
+    expect(await res.json()).toEqual({ ok: true, stopped: false });
+  });
+});

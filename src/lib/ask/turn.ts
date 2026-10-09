@@ -153,7 +153,7 @@ const meterAt =
  * ended. The caller reads the stream or drops it; the turn runs to its end either way.
  */
 export async function startAskTurn(db: Db, who: Principal, req: TurnRequest, opts: TurnOptions = {}): Promise<Started | ActionRefusal | Busy> {
-  const principal: Principal = { ...who, via: "ask" };
+  const person: Principal = { ...who, via: "ask" };
   const message = req.message.trim();
   if (!message) return refuse("invalid_input", "Type a question first.");
   if (!req.context.path.startsWith("/")) return refuse("invalid_input", "A turn says which page the person is on.");
@@ -163,7 +163,7 @@ export async function startAskTurn(db: Db, who: Principal, req: TurnRequest, opt
   const { provider, model_id } = (await getTiers(db))[tier];
   const price = priceFor(await getPrices(db), model_id);
 
-  const started = startTurn(db, principal, {
+  const started = startTurn(db, person, {
     conversation_id: req.conversation_id,
     message: [{ type: "text", text: message }, { type: CONTEXT_PART, data: req.context } as Part],
     tier,
@@ -173,6 +173,8 @@ export async function startAskTurn(db: Db, who: Principal, req: TurnRequest, opt
   });
   if (!started.ok) return started;
   const { turn_id } = started;
+  // Everything the turn does carries its id (WO-ask, Words: turn).
+  const principal: Principal = { ...person, correlation_id: turn_id, turn_id };
 
   const history = historyFor(db, principal, req.conversation_id) ?? [];
   const messages = await convertToModelMessages(history, {

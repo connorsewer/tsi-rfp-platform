@@ -1,41 +1,398 @@
 "use client";
 
-import { MessageSquare, X } from "lucide-react";
+import { ArrowUp, History, MessageSquare, Plus, Square, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useQueryState } from "nuqs";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useShellState } from "@/components/shell/shell-state";
+import { useZone } from "@/components/shell/zone";
 import { KbdHint } from "@/components/tsi/kbd-hint";
+import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Textarea } from "@/components/ui/textarea";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { appHref } from "@/lib/ask/markdown";
+import type { MySpend } from "@/lib/ask/spend";
+import type { TurnContext } from "@/lib/ask/turn";
+import { monthDay } from "@/lib/format/date";
+import { usd, usdFine, usdGrouped } from "@/lib/format/money";
+import { cn } from "@/lib/utils";
+import { keepAsk } from "./answer";
 import type { AskOpening } from "./open-ask";
+import { TurnView, type TurnActions } from "./turn-view";
+import { useAsk, type ShownTurn } from "./use-ask";
+import { isTool, toolName, type ToolPart } from "./work-line";
 
 /**
- * WO-ask step 1. The Ask tab's frame in the right dock, dark behind `ASK`: what the conversation
- * will start from (the page, a selection, the questions picked) and the composer. Turns arrive with
- * the rest of step 1; until then the composer sends nothing.
+ * WO-ask step 1. The Ask tab in the right dock, dark behind `ASK`. A conversation in `?ask=`
+ * ("new" until its first turn names it): the turns, a composer that says what the message is
+ * about (the page, a selection, the questions picked), and the spend it counts against. Esc stops
+ * a running turn. A message typed while Ask works waits as "Next" and runs only after the turn
+ * ends done; after a pause, a stop, an interruption or a failure it goes back into the composer.
  */
+
+/** The page the person is on, without the dock's own state. */
+function where(): string {
+  const params = new URLSearchParams(window.location.search);
+  for (const key of ["ask", "ev", "askv"]) params.delete(key);
+  const q = params.toString();
+  return `${window.location.pathname}${q ? `?${q}` : ""}`;
+}
+
+const rfpIn = (path: string) => /^\/rfps\/([^/?#]+)/.exec(path)?.[1] ?? null;
+const pageTitle = () => document.title.replace(/\s*·\s*TSI RFX$/, "").trim() || null;
+
+/** The page's own name from its title ("Plan & assign · TSI RFX"), kept in step as the person moves; none on the server. */
+function usePageTitle(): string | null {
+  return useSyncExternalStore(
+    (changed) => {
+      const watch = new MutationObserver(changed);
+      watch.observe(document.head, { subtree: true, childList: true, characterData: true });
+      return () => watch.disconnect();
+    },
+    pageTitle,
+    () => null,
+  );
+}
+
+interface Queued {
+  message: string;
+  context: TurnContext;
+}
+
+interface Attached {
+  selection?: string;
+  question_ids?: string[];
+}
+
 export function AskPanel({ opening, onClose }: { opening: AskOpening | null; onClose: () => void }) {
-  const picked = opening?.question_ids?.length ?? 0;
+  const [askId, setAskId] = useQueryState("ask");
+  const router = useRouter();
+  const shell = useShellState();
+  const zone = useZone();
+  const title = usePageTitle();
+  const named = useCallback((id: string) => void setAskId(id), [setAskId]);
+  const ask = useAsk(askId, named);
+  const { send, stop } = ask;
+
+  const [draft, setDraft] = useState("");
+  const [attached, setAttached] = useState<Attached>({});
+  const [editing, setEditing] = useState<ShownTurn | null>(null);
+  const [queued, setQueued] = useState<Queued | null>(null);
+  const next = useRef<Queued | null>(null);
+  const queue = (q: Queued | null) => {
+    next.current = q;
+    setQueued(q);
+  };
+  const [error, setError] = useState<string | null>(null);
+  const composer = useRef<HTMLTextAreaElement>(null);
+
+  // What openAsk carried: its selection and questions ride with the next message, and a prompt waits in the composer, unsent.
+  const [took, setTook] = useState<AskOpening | null>(null);
+  if (opening && opening !== took) {
+    setTook(opening);
+    setAttached({ selection: opening.selection, question_ids: opening.question_ids });
+    if (opening.prompt) setDraft(opening.prompt);
+  }
+  useEffect(() => {
+    if (opening) composer.current?.focus();
+  }, [opening]);
+
+  const running = ask.link !== "idle" || ask.turns.some((t) => t.status === "running");
+  const viewer = (ask.role ?? shell.onboarding.role) === "viewer";
+
+  const contextNow = (): TurnContext => {
+    const path = where();
+    return { path, title: pageTitle(), rfp_id: rfpIn(path), selection: attached.selection ?? null, question_ids: attached.question_ids?.length ? attached.question_ids : undefined };
+  };
+
+  // The conversation follows the answer down, until the person scrolls up to read.
+  const stick = useRef(true);
+  const scroller = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = scroller.current;
+    if (el && stick.current) el.scrollTop = el.scrollHeight;
+  }, [ask.turns]);
+
+  const start = useCallback(
+    async function run(message: string, context: TurnContext, replaces?: string | null): Promise<void> {
+      setError(null);
+      stick.current = true;
+      const sent = await send(message, context, replaces);
+      if (!sent.ok) {
+        setError(sent.message);
+        setDraft((d) => d || message);
+      }
+      // The queued message runs only after a turn that ended done; any other end puts it back, unsent.
+      const waiting = next.current;
+      if (!waiting) return;
+      next.current = null;
+      setQueued(null);
+      if (sent.ok && sent.status === "done") return run(waiting.message, waiting.context);
+      setDraft((d) => (d ? `${waiting.message}\n${d}` : waiting.message));
+    },
+    [send],
+  );
+
+  const submit = () => {
+    const message = draft.trim();
+    if (!message) return;
+    const context = contextNow();
+    if (running) {
+      // A turn this panel didn't start (the page reloaded mid-turn) has no stream here to queue behind.
+      if (queued || ask.link === "reconnecting") return setError(queued ? null : "Ask is still answering. Wait for it, or stop it.");
+      queue({ message, context });
+    } else void start(message, context, editing?.turn_id ?? null);
+    setDraft("");
+    setAttached({});
+    setEditing(null);
+  };
+
+  // Ask opens a page when its turn says so (page_open), once, with the conversation kept open beside it.
+  const opened = useRef(new Set<string>());
+  useEffect(() => {
+    for (const t of ask.turns) {
+      if (!t.live) continue;
+      for (const p of t.parts) {
+        if (!isTool(p) || toolName(p as ToolPart) !== "page_open") continue;
+        const part = p as ToolPart;
+        const href = part.state === "output-available" && part.output?.ok && typeof part.output.opened === "string" ? appHref(part.output.opened) : null;
+        if (!href || opened.current.has(part.toolCallId)) continue;
+        opened.current.add(part.toolCallId);
+        router.push(keepAsk(href, askId));
+      }
+    }
+  }, [ask.turns, askId, router]);
+
+  const actions: TurnActions = {
+    send: (message) => void start(message, contextNow()),
+    retry: (turn) => void start(turn.question, turn.context ?? contextNow(), turn.turn_id),
+    edit: (turn) => {
+      setEditing(turn);
+      setDraft(turn.question);
+      composer.current?.focus();
+    },
+  };
+
+  const newConversation = () => {
+    void setAskId("new");
+    setDraft("");
+    setEditing(null);
+    queue(null);
+    setError(null);
+    composer.current?.focus();
+  };
+
+  // A turn whose question was edited folds into one line; the new turn stands in its place.
+  const replaced = new Set(ask.turns.map((t) => t.replaces_turn_id).filter(Boolean));
+  const last = ask.turns.at(-1) ?? null;
+  const rfpName = shell.rfpId && shell.rfpId === rfpIn(shell.path) ? shell.rfpName : null;
+  const page = [rfpName, title].filter(Boolean).join(" · ");
+
   return (
-    <aside aria-label="Ask" className="flex h-full min-w-0 flex-col bg-surface">
-      <div className="flex h-11 shrink-0 items-center gap-2 border-b border-border px-4">
-        <MessageSquare aria-hidden className="size-4 text-muted-foreground" />
-        <h2 className="text-table font-semibold">Ask</h2>
+    <aside
+      aria-label="Ask"
+      className="flex h-full min-w-0 flex-col bg-surface"
+      onKeyDown={(e) => {
+        if (e.key !== "Escape" || !running) return;
+        e.preventDefault();
+        e.stopPropagation();
+        void stop();
+      }}
+    >
+      <div className="flex h-11 shrink-0 items-center gap-1 border-b border-border pr-2 pl-4">
+        <MessageSquare aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+        <h2 className="ml-1 min-w-0 truncate text-table font-semibold">{ask.conversation?.title ?? "Ask"}</h2>
         <KbdHint className="ml-auto">⌘J</KbdHint>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close Ask"
-          className="inline-grid size-7 place-items-center rounded-sm text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring"
-        >
+        <DropdownMenu>
+          <DropdownMenuTrigger aria-label="Your conversations" className={ICON_BUTTON}>
+            <History aria-hidden className="size-4" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-72">
+            <DropdownMenuLabel>Your conversations</DropdownMenuLabel>
+            {ask.conversations.length === 0 && <p className="px-1.5 py-1 text-meta text-tertiary">None yet.</p>}
+            {ask.conversations.map((c) => (
+              <DropdownMenuItem key={c.conversation_id} onClick={() => void setAskId(c.conversation_id)}>
+                <span className="min-w-0 flex-1 truncate">{c.title ?? "A conversation"}</span>
+                <span className="shrink-0 text-meta text-tertiary">{monthDay(c.updated_at, zone)}</span>
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <button type="button" onClick={newConversation} aria-label="New conversation" className={ICON_BUTTON}>
+          <Plus aria-hidden className="size-4" />
+        </button>
+        <button type="button" onClick={onClose} aria-label="Close Ask" className={ICON_BUTTON}>
           <X aria-hidden className="size-4" />
         </button>
       </div>
-      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
-        <p className="text-body text-muted-foreground">Ask reads the page you&rsquo;re on and answers from what&rsquo;s in the app.</p>
-        {opening?.selection && <blockquote className="border-l-2 border-border pl-3 text-table text-pretty">{opening.selection}</blockquote>}
-        {picked > 0 && <p className="text-meta text-muted-foreground">{picked === 1 ? "1 question picked" : `${picked} questions picked`}</p>}
+      {ask.conversation?.marked_at && <p className="shrink-0 border-b border-border px-4 py-1.5 text-meta text-tertiary">Read the buyer&rsquo;s files · won&rsquo;t offer memory</p>}
+
+      <div
+        ref={scroller}
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
+        }}
+        className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-4 py-4"
+      >
+        {ask.turns.length === 0 ? (
+          <Empty rfpName={rfpName} viewer={viewer} onPick={setDraft} />
+        ) : (
+          ask.turns.map((t) =>
+            replaced.has(t.turn_id) ? (
+              <p key={t.turn_id} className="truncate text-meta text-tertiary">
+                Edited: {t.question}
+              </p>
+            ) : (
+              <TurnView key={t.turn_id} turn={t} latest={t === last} idle={!running} sources={ask.sources} spend={ask.spend} actions={actions} />
+            ),
+          )
+        )}
+        {ask.link === "reconnecting" && <p className="text-meta text-tertiary">Reconnecting. The turn is still running.</p>}
       </div>
-      <form className="shrink-0 border-t border-border p-3" onSubmit={(e) => e.preventDefault()}>
-        <Textarea key={opening?.prompt ?? ""} aria-label="Your question" defaultValue={opening?.prompt ?? ""} rows={3} disabled />
-        <p className="mt-1.5 text-meta text-tertiary">Ask answers here once it&rsquo;s switched on.</p>
+
+      <form
+        className="flex shrink-0 flex-col gap-2 border-t border-border p-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          submit();
+        }}
+      >
+        {queued && (
+          <div className="flex items-center gap-2 rounded-sm bg-surface-subtle px-2 py-1 text-meta">
+            <span className="shrink-0 text-tertiary">Next</span>
+            <span className="min-w-0 flex-1 truncate">{queued.message}</span>
+            <button type="button" aria-label="Don't send it" onClick={() => queue(null)} className="inline-grid size-5 place-items-center rounded-xs text-tertiary hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring">
+              <X aria-hidden className="size-3.5" />
+            </button>
+          </div>
+        )}
+        <div className="flex flex-wrap gap-1.5">
+          {page && <Chip>{page}</Chip>}
+          {attached.selection && (
+            <Chip onRemove={() => setAttached((a) => ({ ...a, selection: undefined }))} label="Remove the selection">
+              <span className="font-reading italic">&ldquo;{attached.selection.length > 48 ? `${attached.selection.slice(0, 47).trimEnd()}…` : attached.selection}&rdquo;</span>
+            </Chip>
+          )}
+          {attached.question_ids?.length ? (
+            <Chip onRemove={() => setAttached((a) => ({ ...a, question_ids: undefined }))} label="Remove the questions">
+              {attached.question_ids.length === 1 ? "1 question" : `${attached.question_ids.length} questions`}
+            </Chip>
+          ) : null}
+          {editing && (
+            <Chip
+              onRemove={() => {
+                setEditing(null);
+                setDraft("");
+              }}
+              label="Stop editing"
+            >
+              Editing your question
+            </Chip>
+          )}
+        </div>
+        <div className="relative">
+          <Textarea
+            ref={composer}
+            aria-label="Your question"
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
+              e.preventDefault();
+              submit();
+            }}
+            placeholder={viewer ? "Ask about any RFP" : "Ask, or say what to do"}
+            rows={2}
+            maxLength={8_000}
+            className="max-h-48 resize-none rounded-lg pr-11 text-body"
+          />
+          {running && !draft.trim() ? (
+            <Button type="button" size="icon-sm" variant="outline" aria-label="Stop (Esc)" onClick={() => void stop()} className="absolute right-2 bottom-2">
+              <Square aria-hidden className="size-3 fill-current" />
+            </Button>
+          ) : (
+            <Button type="submit" size="icon-sm" aria-label={running ? "Send next" : "Send"} disabled={!draft.trim() || (running && !!queued)} className="absolute right-2 bottom-2">
+              <ArrowUp aria-hidden className="size-4" />
+            </Button>
+          )}
+        </div>
+        {error && (
+          <p role="alert" className="text-meta text-muted-foreground">
+            {error}
+          </p>
+        )}
+        <div className="flex items-center gap-2 text-meta text-tertiary">
+          {viewer && <span>Read-only</span>}
+          {ask.spend && <Spend spend={ask.spend} turn={last} />}
+        </div>
       </form>
     </aside>
+  );
+}
+
+const ICON_BUTTON = "inline-grid size-7 place-items-center rounded-sm text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring";
+
+function Chip({ children, onRemove, label }: { children: React.ReactNode; onRemove?: () => void; label?: string }) {
+  return (
+    <span className="inline-flex max-w-full min-w-0 items-center gap-1 rounded-xs border border-border px-1.5 py-0.5 text-meta text-muted-foreground">
+      <span className="min-w-0 truncate">{children}</span>
+      {onRemove && (
+        <button type="button" aria-label={label} onClick={onRemove} className="-mr-0.5 inline-grid size-4 shrink-0 place-items-center rounded-xs hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring">
+          <X aria-hidden className="size-3" />
+        </button>
+      )}
+    </span>
+  );
+}
+
+/** D-182. "AI spend", not "Ask spend": the allowance counts everything the person starts. */
+function Spend({ spend, turn }: { spend: MySpend; turn: ShownTurn | null }) {
+  const zone = useZone();
+  const resets = new Date(spend.resets_at).toLocaleDateString("en-US", { weekday: "long", timeZone: zone });
+  const line = (
+    <span className={cn("ml-auto tabular-nums", spend.this_week_usd >= spend.allowance_usd && "text-muted-foreground")}>
+      {usd(spend.this_week_usd)} of your {usdGrouped(spend.allowance_usd)}
+    </span>
+  );
+  return (
+    <Tooltip>
+      <TooltipTrigger render={line} />
+      <TooltipContent side="top" align="end" className="flex w-60 flex-col gap-1 text-meta">
+        {turn && (
+          <span className="flex justify-between gap-3">
+            <span>This answer</span>
+            <span className="tabular-nums">{usdFine(turn.spent_usd)}</span>
+          </span>
+        )}
+        <span className="flex justify-between gap-3">
+          <span>Your AI spend this week</span>
+          <span className="tabular-nums">
+            {usd(spend.this_week_usd)} of {usdGrouped(spend.allowance_usd)}
+          </span>
+        </span>
+        <span>Resets {resets}</span>
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
+function Empty({ rfpName, viewer, onPick }: { rfpName: string | null; viewer: boolean; onPick: (text: string) => void }) {
+  const moves = rfpName
+    ? ["Where does this RFP stand?", "Which questions still need an answer?", "What's due this week?"]
+    : ["What needs me today?", "Which RFPs are due next?", viewer ? "How have we answered SOC 2 questions before?" : "What's waiting on my review?"];
+  return (
+    <div className="my-auto flex flex-col gap-3 py-6">
+      <p className="font-reading text-figure text-balance">{rfpName ? `What should we do on ${rfpName}?` : "What should we look at?"}</p>
+      <div className="flex flex-col items-start gap-1">
+        {moves.map((m) => (
+          <button key={m} type="button" onClick={() => onPick(m)} className="rounded-xs text-left text-table text-muted-foreground hover:text-foreground focus-visible:focus-ring">
+            {m}
+          </button>
+        ))}
+      </div>
+      <p className="text-meta text-tertiary">Ask reads the app as you, answers with its sources, and changes nothing.</p>
+    </div>
   );
 }

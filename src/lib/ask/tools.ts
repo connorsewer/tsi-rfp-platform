@@ -1,15 +1,12 @@
-import { and, eq, ne, sql } from "drizzle-orm";
 import { tool, type ToolSet } from "ai";
 import { z } from "zod";
 import type { Principal } from "@/lib/actions/principal";
 import { isActionRefusal } from "@/lib/actions/refusal";
-import { getSpendWindowStart } from "@/lib/ai-gateway/settings";
-import { allowanceFor, spendWindowStart } from "@/lib/ai-gateway/spend";
 import type { Db } from "@/lib/domain/db";
-import { ai_runs } from "@/lib/domain/schema";
 import { searchContent } from "@/lib/retrieve/search";
 import { searchPalette } from "@/lib/shell/palette";
 import type { PaletteEntry } from "@/lib/shell/palette-entries";
+import { spendOf, turnSpend } from "./spend";
 import { outside } from "./untrusted";
 import { matchRoute, type View } from "./view";
 import { readView, VIEWS } from "./views";
@@ -160,21 +157,8 @@ export function askTools(ctx: ToolContext): ToolSet {
     description: "What the person has spent on AI this week (since Monday 00:00 TSI time) against their allowance, and what this turn has spent so far. AI spend counts everything they start, not only Ask.",
     inputSchema: z.object({}),
     execute: async () => {
-      const since = spendWindowStart(await getSpendWindowStart(ctx.db), now());
-      const spent = (where: ReturnType<typeof eq>) =>
-        ctx.db
-          .select({ usd: sql<number>`coalesce(sum(${ai_runs.cost_usd}), 0)` })
-          .from(ai_runs)
-          .where(and(where, ne(ai_runs.status, "refused_ceiling"), sql`coalesce(${ai_runs.judge_adapter}, '') != 'typesafe'`))
-          .get()?.usd ?? 0;
-      const week = spent(and(eq(ai_runs.spend_owner, ctx.principal.actor_id), sql`${ai_runs.generated_at} >= ${since}`)!);
-      return {
-        ok: true as const,
-        since,
-        this_week_usd: round(week),
-        allowance_usd: allowanceFor(ctx.db, ctx.principal.actor_id),
-        this_turn_usd: round(spent(eq(ai_runs.correlation_id, ctx.turn_id))),
-      };
+      const { since, this_week_usd, allowance_usd } = await spendOf(ctx.db, ctx.principal.actor_id, now());
+      return { ok: true as const, since, this_week_usd, allowance_usd, this_turn_usd: turnSpend(ctx.db, [ctx.turn_id]).get(ctx.turn_id) ?? 0 };
     },
   });
 
@@ -199,4 +183,3 @@ export function askTools(ctx: ToolContext): ToolSet {
   return { page_read, page_open, app_search, library_search, spend_mine, ask_clarify };
 }
 
-const round = (usd: number) => Math.round(usd * 10_000) / 10_000;
