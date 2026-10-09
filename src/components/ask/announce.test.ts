@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { MySpend } from "@/lib/ask/spend";
-import { endingWords, heard, needsYou, paragraphs, plainText } from "./announce";
+import { endingWords, heard, needsYou, paragraphs, plainText, unsaid } from "./announce";
 import type { Part, ShownTurn } from "./use-ask";
 
 // WO-ask step 1, review finding 3: what the panel's one live region says, and the words under a turn that ended.
@@ -74,5 +74,28 @@ describe("a turn that needs the person", () => {
     const away = turn({ status: "needs_you", context: null, parts: [tool("page_read", { ok: true, path: "https://evil.example/x", page: "Elsewhere" })] });
     expect(needsYou(away).href).toBe(null);
     expect(endingWords(away, null, "America/Chicago")).toEqual({ says: "Ask needs you before it can go on.", more: undefined });
+  });
+});
+
+// Oversight L2: the saved turn can split its paragraphs differently from the stream it replaces.
+describe("what the live region has said", () => {
+  it("says each paragraph once, known by its words, however the saved turn splits them", () => {
+    const said = new Map<string, number>();
+    expect(unsaid(["Three answers are drafted."], said)).toEqual(["Three answers are drafted."]);
+    // The stream had one more paragraph by the time the saved turn replaced it, now split in two.
+    expect(unsaid(["Three answers are drafted.", "Two need a source.", "One is approved.", "Done."], said)).toEqual(["Two need a source.", "One is approved.", "Done."]);
+    expect(unsaid(["Three answers are drafted.", "Two need a source.", "One is approved.", "Done."], said)).toEqual([]);
+  });
+
+  it("doesn't skip a paragraph when an earlier one is gone from the saved turn", () => {
+    const said = new Map<string, number>();
+    unsaid(["Reading the plan.", "Neil has four tasks."], said);
+    expect(unsaid(["Neil has four tasks.", "Two are late.", "Done."], said)).toEqual(["Two are late.", "Done."]);
+  });
+
+  it("says the same words twice when the turn says them twice", () => {
+    const said = new Map<string, number>();
+    expect(unsaid(["Yes.", "Yes."], said)).toEqual(["Yes.", "Yes."]);
+    expect(unsaid(["Yes.", "Yes.", "Yes."], said)).toEqual(["Yes."]);
   });
 });

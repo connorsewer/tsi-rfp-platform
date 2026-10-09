@@ -103,3 +103,22 @@ export function heard(turn: ShownTurn, spend: MySpend | null, zone: string): str
   const asked = turn.parts.some((p) => isTool(p) && toolName(p as ToolPart) === "ask_clarify" && (p as ToolPart).output?.ok);
   return [...said, asked ? "Ask is waiting for your answer." : "Done."];
 }
+
+/**
+ * The lines of `lines` not yet said, in order, counting each as `said` records it: a paragraph is
+ * known by its words, so one the saved turn splits or joins differently from the stream is said once.
+ * The same words twice in one turn are said twice. Records what it returns in `said`.
+ */
+export function unsaid(lines: readonly string[], said: Map<string, number>): string[] {
+  const seen = new Map<string, number>();
+  const out: string[] = [];
+  for (const line of lines) {
+    const n = (seen.get(line) ?? 0) + 1;
+    seen.set(line, n);
+    if (n > (said.get(line) ?? 0)) {
+      said.set(line, n);
+      out.push(line);
+    }
+  }
+  return out;
+}
