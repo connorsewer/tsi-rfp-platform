@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { keepAsk, sentences } from "./answer";
 import { settled } from "./turn-view";
-import { mergeLatest, perFrame, withTurn } from "./use-ask";
+import { mergeLatest, perFrame, withCards, withTurn } from "./use-ask";
 import { liveVerb, verb, type ToolPart } from "./work-line";
 import type { Part, ShownTurn } from "./use-ask";
 
@@ -80,6 +80,29 @@ describe("the panel", () => {
     expect(liveVerb([tool("file_read", "input-available", { file_id: "f1" })])).toBe("Reading a file in the package");
     expect(liveVerb([{ type: "step-start" }, { type: "text", text: "Two", state: "streaming" } as Part])).toBe("Writing the answer");
     expect(verb(tool("page_read", "output-available", { path: "/rfps/r1/plan" }, { ok: true, page: "Plan & assign" }) as unknown as ToolPart, true)).toBe("Read Plan & assign");
+  });
+
+  // WO-ask step 2: an act is named as a change, never as looking something up.
+  it("says what an act did: ran, put on a card, or refused", () => {
+    const act = (output?: Record<string, unknown>) => tool("plan_add_task", output ? "output-available" : "input-available", { title: "Book the courier" }, output) as unknown as ToolPart;
+    expect(verb(act(), false)).toBe("Making a change");
+    expect(liveVerb([act() as unknown as Part])).toBe("Making a change");
+    expect(verb(act({ ok: true, card: { id: "c1", says: "Add it", undo: "none" } }), true)).toBe("Put a change on a card for you");
+    expect(verb(act({ ok: true, did: "Mark a section ready for review", said: "3.3 is ready for review." }), true)).toBe("3.3 is ready for review");
+    expect(verb(act({ ok: true, did: "Mark a section ready for review", said: null }), true)).toBe("Ran “Mark a section ready for review”");
+    expect(verb(act({ ok: false, code: "not_allowed", error: "No." }), true)).toBe("Tried to make a change");
+  });
+
+  it("keeps the same cards when a read changes none, so the turns don't draw again on each poll", () => {
+    const card = { id: "c1", title: "Add a task", says: "Add it", undo: "none" as const, lasting: "It stays.", decision: "pending" as const, held: null };
+    const shown = { cards: { c1: card }, read_from: null };
+    expect(withCards(shown, { cards: { c1: { ...card } } }).cards).toBe(shown.cards);
+    expect(withCards(shown, {}).cards).toBe(shown.cards);
+    const pressed = withCards(shown, { cards: { c1: { ...card, decision: "accepted" } } });
+    expect(pressed.cards).not.toBe(shown.cards);
+    expect(pressed.cards.c1.decision).toBe("accepted");
+    // What the conversation read only grows: a read that names nothing keeps it.
+    expect(withCards({ ...shown, read_from: "an RFP's own files" }, { read_from: null }).read_from).toBe("an RFP's own files");
   });
 
   // H7: a long conversation loads its latest turns, and earlier ones when the person asks.

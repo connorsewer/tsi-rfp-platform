@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray, isNotNull } from "drizzle-orm";
 import type { z } from "zod";
+import { askActsOn } from "@/lib/ask/flag";
 import { decideProposed } from "@/lib/changes/proposed";
 import { chargeOf, chargeTo } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
@@ -250,4 +251,59 @@ function reopen(db: Db, card_id: string) {
     .set({ decision: "pending", decided_by: null, decided_at: null })
     .where(and(eq(proposed_changes.proposed_change_id, card_id), eq(proposed_changes.decision, "accepted")))
     .run();
+}
+
+/** An act card as the Ask panel draws it (WO-ask step 2): its sentence, its one button, and whether this person may press it now. */
+export interface CardView {
+  id: string;
+  /** The act's title, which names the card's one button. */
+  title: string;
+  /** What pressing it does, as the card was made. */
+  says: string;
+  undo: ActionDef["undo"];
+  /** What stays once it runs, beside "Can't be undone"; null for an act Undo this turn reverses. */
+  lasting: string | null;
+  decision: Card["decision"];
+  /** Why this person can't press it now, in the app's words; null when they can. */
+  held: string | null;
+}
+
+/**
+ * The act cards the given turns made, by id, for the person reading them: the panel draws each one
+ * under the turn that made it. A card's turn is its batch, so a card from any other turn is never
+ * read here. The press still checks everything again; `held` only spares a button that would refuse.
+ */
+export function cardViews(db: Db, principal: Principal, turn_ids: readonly string[], lookup: (name: string) => ActionDef | undefined = byName): Record<string, CardView> {
+  if (!turn_ids.length) return {};
+  const rows = db
+    .select()
+    .from(proposed_changes)
+    .where(and(inArray(proposed_changes.batch_id, [...turn_ids]), isNotNull(proposed_changes.action)))
+    .all() as Card[];
+  const out: Record<string, CardView> = {};
+  for (const row of rows) {
+    const def = lookup(row.action);
+    const held =
+      row.decision !== "pending"
+        ? null
+        : !def || !cardable(def)
+          ? "This card can't be pressed any more. Ask again for a fresh one."
+          : !askActsOn()
+            ? "Ask can't make changes here now. Make this change on the page."
+            : principal.role !== "writer" && principal.role !== "super_admin"
+              ? "Your role can see this but not change it."
+              : row.created_by !== principal.actor_id && !shared(db, row)
+                ? "Only the person who asked for this card can press it."
+                : null;
+    out[row.proposed_change_id] = {
+      id: row.proposed_change_id,
+      title: def?.title ?? "Make this change",
+      says: row.preview?.says ?? row.proposed_text,
+      undo: def?.undo ?? "none",
+      lasting: def?.undo === "none" ? (def.lasting ?? null) : null,
+      decision: row.decision,
+      held,
+    };
+  }
+  return out;
 }

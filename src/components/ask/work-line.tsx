@@ -47,8 +47,14 @@ export function verb(p: ToolPart, done: boolean): string {
       return done ? "Checked your AI spend" : "Checking your AI spend";
     case "ask_clarify":
       return done ? "Asked you" : "Asking you";
-    default:
-      return done ? "Looked something up" : "Looking something up";
+    default: {
+      // Every other tool is an act (WO-ask step 2): it ran, it put a change on a card, or it was refused.
+      if (!done) return "Making a change";
+      const o = p.output ?? {};
+      if (o.ok && o.card) return "Put a change on a card for you";
+      if (o.ok && typeof o.did === "string") return typeof o.said === "string" && o.said.trim() ? o.said.trim().replace(/\.$/, "") : `Ran ${quoted(o.did)}`;
+      return "Tried to make a change";
+    }
   }
 }
 
@@ -69,14 +75,26 @@ function took(turn: ShownTurn): string {
   return s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${s % 60}s`;
 }
 
-/** "read 3 pages, 1 file, searched twice". */
+const isAct = (t: ToolPart) => !READS.has(toolName(t));
+const READS = new Set(["page_read", "page_open", "app_search", "library_search", "file_read", "spend_mine", "ask_clarify"]);
+
+/** "read 3 pages, 1 file, searched twice, made 1 change, 1 card for you". */
 function tally(tools: ToolPart[]): string {
   const count = (names: string[]) => tools.filter((t) => names.includes(toolName(t))).length;
   const times = (n: number) => (n === 1 ? "once" : n === 2 ? "twice" : `${n} times`);
   const read = count(["page_read"]);
   const files = count(["file_read"]);
   const searched = count(["app_search", "library_search"]);
-  return [read ? `read ${read === 1 ? "1 page" : `${read} pages`}` : null, files ? `${read ? "" : "read "}${files === 1 ? "1 file" : `${files} files`}` : null, searched ? `searched ${times(searched)}` : null]
+  const acts = tools.filter((t) => isAct(t) && t.output?.ok);
+  const cards = acts.filter((t) => t.output?.card).length;
+  const ran = acts.length - cards;
+  return [
+    read ? `read ${read === 1 ? "1 page" : `${read} pages`}` : null,
+    files ? `${read ? "" : "read "}${files === 1 ? "1 file" : `${files} files`}` : null,
+    searched ? `searched ${times(searched)}` : null,
+    ran ? `made ${ran === 1 ? "1 change" : `${ran} changes`}` : null,
+    cards ? `${cards === 1 ? "1 card" : `${cards} cards`} for you` : null,
+  ]
     .filter(Boolean)
     .join(", ");
 }

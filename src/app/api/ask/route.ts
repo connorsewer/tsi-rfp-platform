@@ -1,6 +1,7 @@
 import { UI_MESSAGE_STREAM_HEADERS } from "ai";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
+import { cardViews, type CardView } from "@/lib/actions/cards";
 import type { Principal } from "@/lib/actions/principal";
 import { refuse } from "@/lib/actions/refusal";
 import { mayAct } from "@/lib/ask/acts";
@@ -8,9 +9,10 @@ import { askOn } from "@/lib/ask/flag";
 import { withKeepalive } from "@/lib/ask/keepalive";
 import { citedIds, sourcesFor } from "@/lib/ask/sources";
 import { spendOf, turnSpend } from "@/lib/ask/spend";
-import { conversationsFor, loadConversation, loadTurn, openConversation, scrub } from "@/lib/ask/store";
+import { conversationsFor, isMarked, loadConversation, loadTurn, openConversation, readFromOutside, scrub } from "@/lib/ask/store";
 import { startAskTurn, stopTurn } from "@/lib/ask/turn";
-import { getDb } from "@/lib/domain/db";
+import { readWords } from "@/lib/ask/untrusted";
+import { getDb, type Db } from "@/lib/domain/db";
 import { currentMe } from "@/lib/shell/me";
 import { clipAtWord } from "@/lib/text/clip";
 
@@ -24,10 +26,10 @@ export const dynamic = "force-dynamic";
  *   loads the history. The answer streams back, with a comment every 30 seconds so Railway's proxy
  *   keeps an idle stream open. The response names the conversation and the turn.
  * - GET reads the person's conversations and their AI spend this week; or one conversation with its
- *   turns, parts, what each turn spent and what its citations stand for now, all of them or (H7)
- *   the last `limit` before the turn `before`; or one turn by its id (`turn`), which is how the
- *   panel comes back to a running turn after a reload or a dropped stream, from what was saved at
- *   each step.
+ *   turns, parts, what each turn spent, what its citations stand for now and the cards its turns
+ *   made (step 2), all of them or (H7) the last `limit` before the turn `before`; or one turn by its
+ *   id (`turn`), which is how the panel comes back to a running turn after a reload or a dropped
+ *   stream, from what was saved at each step.
  * - DELETE stops a running turn (Esc).
  *
  * Everything is off unless Ask is on (`askOn`).
@@ -55,6 +57,16 @@ const Limit = z.coerce.number().int().min(1).max(MAX_TURNS).optional();
 async function asker(): Promise<Principal | null> {
   const me = await currentMe();
   return me ? { person_id: me.personId, actor_id: me.actorId, role: me.role, via: "ask", correlation_id: `ask.${me.actorId}` } : null;
+}
+
+/**
+ * The act cards these turns made (WO-ask step 2), and, when the conversation read text from outside
+ * TSI, what it read: a marked conversation's cards say so (R-05).
+ */
+function cardsOf(db: Db, principal: Principal, conversation_id: string, turn_ids: string[]): { cards: Record<string, CardView>; read_from: string | null } {
+  const cards = cardViews(db, principal, turn_ids);
+  const read_from = Object.keys(cards).length && isMarked(db, conversation_id) ? readWords(readFromOutside(db, principal, conversation_id)) || null : null;
+  return { cards, read_from };
 }
 
 const off = () => NextResponse.json(refuse("not_allowed", "Ask isn't on here."), { status: 404 });
@@ -97,7 +109,14 @@ export async function GET(request: NextRequest) {
   if (turn_id) {
     const turn = loadTurn(db, principal, turn_id);
     if (!turn) return NextResponse.json(refuse("not_allowed", "That turn can't be found."), { status: 404 });
-    return NextResponse.json({ ok: true, role: principal.role, spend, turn: { ...turn, spent_usd: turnSpend(db, [turn.turn_id]).get(turn.turn_id) ?? 0 }, sources: sourcesFor(db, citedIds([turn])) });
+    return NextResponse.json({
+      ok: true,
+      role: principal.role,
+      spend,
+      turn: { ...turn, spent_usd: turnSpend(db, [turn.turn_id]).get(turn.turn_id) ?? 0 },
+      sources: sourcesFor(db, citedIds([turn])),
+      ...cardsOf(db, principal, turn.conversation_id, [turn.turn_id]),
+    });
   }
   // Whether Ask may make changes for this person (WO-ask step 2), so the panel says what it can do.
   const acts = mayAct(principal);
@@ -119,6 +138,12 @@ export async function GET(request: NextRequest) {
     turns: loaded.turns.map((t) => ({ ...t, spent_usd: spent.get(t.turn_id) ?? 0 })),
     earlier: loaded.earlier,
     sources: sourcesFor(db, citedIds(loaded.turns)),
+    ...cardsOf(
+      db,
+      principal,
+      id,
+      loaded.turns.map((t) => t.turn_id),
+    ),
   });
 }
 

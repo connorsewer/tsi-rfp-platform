@@ -21,7 +21,7 @@ export function plainText(markdown: string): string {
   return parseAnswer(markdown, NO_IDS).map(blockText).join(" ").replace(/\s+/g, " ").trim();
 }
 
-/** The turn's finished paragraphs in order, with a clarifying question as one more. The paragraph still being written waits until it ends. */
+/** The turn's finished paragraphs in order, with a clarifying question or a card as one more. The paragraph still being written waits until it ends. */
 export function paragraphs(parts: Part[]): string[] {
   const out: string[] = [];
   for (const p of parts) {
@@ -35,9 +35,20 @@ export function paragraphs(parts: Part[]): string[] {
     } else if (isTool(p) && toolName(p as ToolPart) === "ask_clarify") {
       const o = (p as ToolPart).output as { ok?: boolean; asked?: unknown } | undefined;
       if (o?.ok && typeof o.asked === "string" && o.asked.trim()) out.push(o.asked.trim());
+    } else if (isTool(p)) {
+      const card = cardSays(p as ToolPart);
+      if (card) out.push(`A card for you: ${card.replace(/\.?$/, ".")}`);
     }
   }
   return out;
+}
+
+/** The sentence on a card an act tool made, as Ask was given it; null for any other tool. */
+export function cardSays(p: ToolPart): string | null {
+  const card = (p.output as { ok?: boolean; card?: { says?: unknown } } | undefined)?.card;
+  if (!p.output?.ok || !card) return null;
+  const says = typeof card.says === "string" ? card.says : (card.says as { text?: unknown } | null)?.text;
+  return typeof says === "string" && says.trim() ? says.trim() : null;
 }
 
 /** "Monday at 12:00 AM CT". */
@@ -99,9 +110,10 @@ export function heard(turn: ShownTurn, spend: MySpend | null, zone: string): str
   if (turn.status === "running") return said;
   const ending = endingWords(turn, spend, zone);
   if (ending) return [...said, [ending.says, ending.more].filter(Boolean).join(" ")];
-  // Done: a clarifying question waits for the person; anything else is a finished answer.
+  // Done: a clarifying question or a card waits for the person; anything else is a finished answer.
   const asked = turn.parts.some((p) => isTool(p) && toolName(p as ToolPart) === "ask_clarify" && (p as ToolPart).output?.ok);
-  return [...said, asked ? "Ask is waiting for your answer." : "Done."];
+  const carded = turn.parts.some((p) => isTool(p) && cardSays(p as ToolPart));
+  return [...said, asked ? "Ask is waiting for your answer." : carded ? "Nothing changes until you press the card." : "Done."];
 }
 
 /**

@@ -2,6 +2,7 @@
 
 import { parseJsonEventStream, readUIMessageStream, uiMessageChunkSchema, type UIMessage, type UIMessageChunk } from "ai";
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { CardView } from "@/lib/actions/cards";
 import { METER_PART, type Meter } from "@/lib/ask/meter";
 import type { Source } from "@/lib/ask/sources";
 import type { MySpend } from "@/lib/ask/spend";
@@ -73,10 +74,17 @@ export interface AskSnapshot {
   pause_usd: number | null;
   /** Whether the conversation has turns before the first one loaded (H7: a long conversation loads its latest turns, and earlier ones on asking). */
   earlier: boolean;
+  /** The act cards the loaded turns made, by id (WO-ask step 2). */
+  cards: Record<string, CardView>;
+  /** What text from outside TSI the conversation read, for its cards to say; null when it read none. */
+  read_from: string | null;
 }
 
 /** How a sent message went: the turn's status once its stream ended ("running" when it dropped and the turn runs on), or why it didn't start. */
 export type Sent = { ok: true; status: TurnStatus } | { ok: false; message: string };
+
+/** How a press on a card went, in the app's words. */
+export type Pressed = { ok: boolean; message: string };
 
 const ENDPOINT = "/api/ask";
 const POLL_MS = 2_000;
@@ -153,7 +161,17 @@ export function perFrame<T extends object>(
   };
 }
 
-const EMPTY: AskSnapshot = { conversation: null, turns: [], sources: {}, role: null, acts: false, spend: null, conversations: [], link: "idle", pause_usd: null, earlier: false };
+const EMPTY: AskSnapshot = { conversation: null, turns: [], sources: {}, role: null, acts: false, spend: null, conversations: [], link: "idle", pause_usd: null, earlier: false, cards: {}, read_from: null };
+
+type Cards = { cards?: Record<string, CardView>; read_from?: string | null };
+/**
+ * The cards a read brought, over the ones already shown; what the conversation read only grows. A
+ * read that changes no card keeps the same object, so the turns don't draw again on each poll.
+ */
+export function withCards(s: Pick<AskSnapshot, "cards" | "read_from">, body: Cards): Pick<AskSnapshot, "cards" | "read_from"> {
+  const fresh = Object.entries(body.cards ?? {}).filter(([id, c]) => JSON.stringify(s.cards[id]) !== JSON.stringify(c));
+  return { cards: fresh.length ? { ...s.cards, ...Object.fromEntries(fresh) } : s.cards, read_from: body.read_from ?? s.read_from };
+}
 
 /**
  * The turns once a read of the latest ones comes back: those read, after any earlier ones the
@@ -188,7 +206,7 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
     const url = conversation_id && conversation_id !== "new" ? `${ENDPOINT}?conversation=${encodeURIComponent(conversation_id)}&limit=${PAGE_TURNS}` : ENDPOINT;
     const res = await fetch(url, { cache: "no-store" }).catch(() => null);
     if (!res?.ok) return null;
-    const body = await readJson<{ role: string; acts?: boolean; spend: MySpend; conversations?: ConversationRow[]; conversation?: ConversationRow; turns?: SavedTurn[]; earlier?: boolean; sources?: Record<string, Source> }>(res);
+    const body = await readJson<{ role: string; acts?: boolean; spend: MySpend; conversations?: ConversationRow[]; conversation?: ConversationRow; turns?: SavedTurn[]; earlier?: boolean; sources?: Record<string, Source> } & Cards>(res);
     if (!body || idRef.current !== conversation_id) return null;
     setSnap((s) => {
       const saved = (body.turns ?? []).map(shown);
@@ -204,6 +222,7 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
         turns,
         earlier: kept ? s.earlier : !!body.earlier,
         sources: { ...s.sources, ...body.sources },
+        ...withCards(s, body),
         link: streaming.current ? "streaming" : running ? "reconnecting" : "idle",
       };
     });
@@ -217,7 +236,7 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
     if (!conversation_id || conversation_id === "new" || !first) return false;
     const res = await fetch(`${ENDPOINT}?conversation=${encodeURIComponent(conversation_id)}&limit=${PAGE_TURNS}&before=${encodeURIComponent(first.turn_id)}`, { cache: "no-store" }).catch(() => null);
     if (!res?.ok) return false;
-    const body = await readJson<{ turns?: SavedTurn[]; earlier?: boolean; sources?: Record<string, Source> }>(res);
+    const body = await readJson<{ turns?: SavedTurn[]; earlier?: boolean; sources?: Record<string, Source> } & Cards>(res);
     if (!body || idRef.current !== conversation_id) return false;
     const fresh = (have: readonly ShownTurn[]) => {
       const ids = new Set(have.map((t) => t.turn_id));
@@ -226,7 +245,7 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
     // Nothing new keeps the same turns, so the panel doesn't take it for a change to scroll to.
     setSnap((s) => {
       const above = fresh(s.turns);
-      return { ...s, turns: above.length ? [...above, ...s.turns] : s.turns, earlier: !!body.earlier, sources: { ...s.sources, ...body.sources } };
+      return { ...s, turns: above.length ? [...above, ...s.turns] : s.turns, earlier: !!body.earlier, sources: { ...s.sources, ...body.sources }, ...withCards(s, body) };
     });
     return fresh(snap.turns).length > 0;
   }, [snap.turns]);
@@ -238,7 +257,7 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
       const res = await fetch(`${ENDPOINT}?turn=${encodeURIComponent(turn_id)}`, { cache: "no-store" }).catch(() => null);
       if (res?.status === 404) return void load(conversation_id);
       if (!res?.ok) return;
-      const body = await readJson<{ spend: MySpend; turn?: SavedTurn; sources?: Record<string, Source> }>(res);
+      const body = await readJson<{ spend: MySpend; turn?: SavedTurn; sources?: Record<string, Source> } & Cards>(res);
       if (!body?.turn || idRef.current !== conversation_id) return;
       const turn = shown(body.turn);
       setSnap((s) => ({
@@ -246,6 +265,7 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
         spend: body.spend,
         turns: withTurn(s.turns, turn),
         sources: { ...s.sources, ...body.sources },
+        ...withCards(s, body),
         link: streaming.current ? "streaming" : turn.status === "running" ? "reconnecting" : "idle",
       }));
     },
@@ -346,5 +366,25 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
     if (!streaming.current) void load(idRef.current);
   }, [snap.turns, load]);
 
-  return { ...snap, send, stop, loadEarlier, reload: () => load(idRef.current) };
+  /**
+   * Presses a card, or leaves it (WO-ask step 2): through the one press endpoint, which checks the
+   * card and the person again and draws its preview again before anything runs. A card decided or
+   * gone elsewhere reads the conversation again, so it shows as it is.
+   */
+  const press = useCallback(
+    async (card_id: string, decision: "accepted" | "rejected"): Promise<Pressed> => {
+      const res = await fetch(`${ENDPOINT}/press`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ card_id, decision }) }).catch(() => null);
+      if (!res) return { ok: false, message: "Ask couldn't be reached. Check your connection and press again." };
+      const body = await readJson<{ ok?: boolean; code?: string; message?: string }>(res);
+      if (res.ok && body?.ok) {
+        setSnap((s) => (s.cards[card_id] ? { ...s, cards: { ...s.cards, [card_id]: { ...s.cards[card_id], decision, held: null } } } : s));
+        return { ok: true, message: body.message ?? "Done." };
+      }
+      if (body?.code === "stale_card") void load(idRef.current);
+      return { ok: false, message: body?.message ?? "That didn't go through. Press again." };
+    },
+    [load],
+  );
+
+  return { ...snap, send, stop, loadEarlier, press, reload: () => load(idRef.current) };
 }

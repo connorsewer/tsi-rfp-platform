@@ -262,9 +262,19 @@ export function AskPanel({
   }, [ask.turns, askId, router]);
 
   // Review finding 2: the same actions every render, so a finished turn doesn't draw again while another streams.
-  const latest = useRef({ start, contextNow });
+  // A press that ran changed the page under the panel, and the top bar's Needs you dot: the server's copy is read again.
+  const { press } = ask;
+  const pressCard = useCallback(
+    async (card_id: string, decision: "accepted" | "rejected") => {
+      const pressed = await press(card_id, decision);
+      if (pressed.ok) router.refresh();
+      return pressed;
+    },
+    [press, router],
+  );
+  const latest = useRef({ start, contextNow, pressCard });
   useEffect(() => {
-    latest.current = { start, contextNow };
+    latest.current = { start, contextNow, pressCard };
   });
   const actions = useMemo<TurnActions>(
     () => ({
@@ -275,6 +285,7 @@ export function AskPanel({
         setDraft(turn.question);
         composer.current?.focus();
       },
+      press: (card_id, decision) => latest.current.pressCard(card_id, decision),
     }),
     [],
   );
@@ -369,7 +380,7 @@ export function AskPanel({
                 Edited: {t.question}
               </p>
             ) : (
-              <TurnView key={t.turn_id} turn={t} latest={t === last} idle={!running} sources={ask.sources} spend={ask.spend} actions={actions} />
+              <TurnView key={t.turn_id} turn={t} latest={t === last} idle={!running} sources={ask.sources} spend={ask.spend} cards={ask.cards} readFrom={ask.read_from} actions={actions} />
             ),
           )
         )}
