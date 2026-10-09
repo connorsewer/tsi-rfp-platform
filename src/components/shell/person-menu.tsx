@@ -9,6 +9,7 @@ import { TOUR_START } from "@/lib/tour/steps";
 import { withGuide } from "@/lib/tour/guide";
 import { cn } from "@/lib/utils";
 import { usePalette } from "./palette-context";
+import { PlatformKeys } from "@/components/tsi/kbd-hint";
 
 /**
  * D-089. Rail footer: who the person is, their role, and Sign out when each person signs in.
@@ -60,7 +61,9 @@ export function PersonMenu({
           <DropdownMenuItem onClick={() => palette.setOpen(true)}>
             <CircleHelp aria-hidden className="text-muted-foreground" />
             Help
-            <DropdownMenuShortcut>⌘K</DropdownMenuShortcut>
+            <DropdownMenuShortcut>
+              <PlatformKeys>⌘K</PlatformKeys>
+            </DropdownMenuShortcut>
           </DropdownMenuItem>
           {/* D-173: the map of the whole process, over whatever page is open. */}
           <DropdownMenuItem onClick={() => router.push(withGuide(window.location.pathname, window.location.search, true), { scroll: false })}>
