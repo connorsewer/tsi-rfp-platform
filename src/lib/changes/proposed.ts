@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
 import type { ActionRefusalCode } from "@/lib/actions/refusal";
+import type { Role } from "@/lib/auth/accounts";
 import type { Db } from "@/lib/domain/db";
 import type { PROPOSED_CHANGE_SOURCE } from "@/lib/domain/enums";
 import { content_items, proposed_changes, requirements, response_items, rfp_opportunities, source_references, type ProposalProvenance } from "@/lib/domain/schema";
@@ -141,10 +142,30 @@ class Refusal extends Error {
   }
 }
 
+/** The person deciding: their person and actor ids (either may own an entry) and their role. */
+export interface Decider {
+  ids: readonly string[];
+  role: Role;
+}
+
+export const OWNER_DECIDES = "This change was sent to the entry's owner. They, or a super admin, accept it.";
+
+/**
+ * Writer view W2 (Connor, 8 Oct): a change a writer sent from an answer to a library entry is the
+ * entry owner's to accept, or a super admin's; the writer who sent it only asked. Every other change
+ * is anyone's who can write. An entry with no owner is anyone's. The rule lives here so every path
+ * that decides a change (the library page, an RFP's review, Ask's press) holds it the same way.
+ */
+export function mayDecide(db: Db, change: Pick<ProposedChange, "source" | "target_type" | "target_id">, who: Decider): boolean {
+  if (change.source !== "writer" || change.target_type !== "content_item" || who.role === "super_admin") return true;
+  const owner = db.select({ owner_id: content_items.owner_id }).from(content_items).where(eq(content_items.content_item_id, change.target_id)).get()?.owner_id ?? null;
+  return !owner || who.ids.includes(owner);
+}
+
 /** A refusal's `code` says why for a caller that reads it (Ask's press); the message says it for a person. */
 export type DecideResult =
   | { ok: true; message: string; version: number | null; target: Pick<TextChange, "target_type" | "target_id"> }
-  | { ok: false; message: string; code?: Extract<ActionRefusalCode, "moved_on" | "rfp_closed" | "stale_card"> };
+  | { ok: false; message: string; code?: Extract<ActionRefusalCode, "moved_on" | "not_allowed" | "rfp_closed" | "stale_card"> };
 
 /**
  * Accept or reject one change. `edited_text` is the person's own version of the proposal from
@@ -162,6 +183,8 @@ export function decideProposed(
     rfp_id?: string | null;
     /** The version the person read it against; accepting refuses when the answer has moved past it. */
     seen_version?: number;
+    /** Who is deciding, for the owner rule (`mayDecide`). Every path a person decides on passes it. */
+    who?: Decider;
   },
 ): DecideResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to decide." };
@@ -169,6 +192,7 @@ export function decideProposed(
   if (!change || (input.rfp_id !== undefined && change.rfp_id !== input.rfp_id)) return { ok: false, message: "No such change.", code: "stale_card" };
   if (change.action !== null || change.target_type === "action") return { ok: false, message: "This change runs an act, so it is accepted from its card, not as words." };
   if (change.decision !== "pending") return { ok: false, message: `This change was already ${change.decision}.`, code: "stale_card" };
+  if (input.who && !mayDecide(db, change, input.who)) return { ok: false, message: OWNER_DECIDES, code: "not_allowed" };
   if (change.rfp_id) {
     const rfp = db.select({ s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, change.rfp_id)).get();
     if (rfp && isClosed(rfp.s)) return { ok: false, message: "This RFP is closed.", code: "rfp_closed" };

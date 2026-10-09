@@ -7,7 +7,7 @@ import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
 import type { Role } from "@/lib/auth/accounts";
 import { citedOrder, stripMarkers } from "@/lib/export/word-tags";
 import { actorName } from "@/lib/shell/people";
-import { propose, type TextChange } from "@/lib/changes/proposed";
+import { mayDecide as decideRule, propose, type Decider, type TextChange } from "@/lib/changes/proposed";
 import { createContentItem, editContentItem } from "./edit";
 import { applyChange, editChanges } from "./edit-proposals";
 
@@ -146,12 +146,10 @@ export function waitingOnEntry(db: Db, content_item_id: string): TextChange[] {
     .all() as TextChange[];
 }
 
-/** A change a writer sent from an answer is the owner's to accept, or a super admin's (Connor, 8 Oct: a non-owner's update is a request). */
-export function mayDecide(db: Db, change_id: string, who: { ids: readonly string[]; role: Role }): boolean {
+/** A change a writer sent from an answer is the owner's to accept, or a super admin's: `decideProposed` holds the rule; this reads it for a page. */
+export function mayDecide(db: Db, change_id: string, who: Decider): boolean {
   const c = db.select({ source: proposed_changes.source, target_type: proposed_changes.target_type, target_id: proposed_changes.target_id }).from(proposed_changes).where(eq(proposed_changes.proposed_change_id, change_id)).get();
-  if (!c || c.source !== "writer" || c.target_type !== "content_item" || who.role === "super_admin") return true;
-  const owner = db.select({ owner_id: content_items.owner_id }).from(content_items).where(eq(content_items.content_item_id, c.target_id)).get()?.owner_id ?? null;
-  return !owner || isOwner(owner, who.ids);
+  return !c || decideRule(db, c, who);
 }
 
 const ids = (p: { person_id: string; actor_id: string }) => [p.person_id, p.actor_id];

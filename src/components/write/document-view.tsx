@@ -209,7 +209,8 @@ function Answer({ a, print, folded, edit, openSources, start }: { a: DocumentAns
                     <span className={cn("size-1.5 rounded-full", dotTone)} aria-hidden />
                   </button>
                 ) : (
-                  <Link href={a.about[0].href} title={titles} aria-label={`${dotLabel}. ${capital(a.about[0].kind)}`} className="grid size-4 place-items-center rounded-full focus-visible:focus-ring">
+                  // An answer with notes but nothing to know about it, and no source to open: the dot opens the answer itself.
+                  <Link href={a.about[0]?.href ?? edit} title={titles} aria-label={`${dotLabel}. ${a.about[0] ? capital(a.about[0].kind) : "Open the answer"}`} className="grid size-4 place-items-center rounded-full focus-visible:focus-ring">
                     <span className={cn("size-1.5 rounded-full", dotTone)} aria-hidden />
                   </Link>
                 ))}
