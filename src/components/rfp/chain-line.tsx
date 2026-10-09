@@ -8,6 +8,7 @@ import type { ChainStatus } from "@/lib/chain/status";
 import { workingWords } from "@/lib/chain/status-words";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
+import { FormError } from "@/components/tsi/form-error";
 
 /**
  * D-067 (audit D-01, D-03). One quiet line in the stage bar: what the AI is working on, a
@@ -88,7 +89,7 @@ export function ChainLine({
         </span>
         {failed && (
           <>
-            <span className="shrink-0 text-gov-contradicts">· {failed.name} stopped</span>
+            <span className="shrink-0">· <FormError inline quiet>{failed.name} stopped</FormError></span>
             {fix}
           </>
         )}
@@ -98,7 +99,7 @@ export function ChainLine({
     body = (
       <>
         <span className="min-w-0 truncate" title={failed.message}>
-          <span className="text-gov-contradicts">{failed.name} stopped: </span>
+          <FormError inline quiet>{failed.name} stopped:</FormError>{" "}
           {failed.message}
         </span>
         {fix}

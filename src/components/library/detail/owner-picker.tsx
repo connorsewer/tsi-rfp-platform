@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { Button } from "@/components/ui/button";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
+import { FormError } from "@/components/tsi/form-error";
 
 type Result = { ok: boolean; message: string };
 
@@ -77,9 +78,9 @@ export function OwnerPicker({
           </p>
         )}
         {error && (
-          <p role="alert" className="text-meta text-gov-contradicts">
+          <FormError className="text-meta">
             {error}
-          </p>
+          </FormError>
         )}
       </div>
     );
@@ -114,9 +115,9 @@ export function OwnerPicker({
         className="h-(--control-h) rounded-sm border border-border-strong bg-surface px-2 text-table outline-none focus-visible:focus-ring"
       />
       {error && (
-        <p role="alert" className="text-meta text-gov-contradicts">
+        <FormError className="text-meta">
           {error}
-        </p>
+        </FormError>
       )}
       <div className="flex flex-wrap items-center gap-2">
         <SubmitButton missing={owner ? null : "Choose a person to save."} pending={pending && !clearing} keys={null} primary={false} className="h-7 gap-1" hintClassName="order-last basis-full">

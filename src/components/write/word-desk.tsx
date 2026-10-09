@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Spinner } from "@/components/ui/spinner";
 import { count } from "@/lib/format/count";
 import { cn } from "@/lib/utils";
+import { FormError } from "@/components/tsi/form-error";
 
 type Upload = (formData: FormData) => Promise<{ ok: boolean; message: string; href?: string }>;
 
@@ -199,9 +200,9 @@ export function WordDesk({ rfpId, mine, sections, all, notes, upload }: { rfpId:
           Bring back from Word
         </Button>
         {error && (
-          <span role="alert" className="max-w-md text-table text-pretty text-gov-contradicts">
+          <FormError inline className="max-w-md text-table">
             {error}
-          </span>
+          </FormError>
         )}
       </div>
       {(dragging || pending) && (

@@ -1,5 +1,14 @@
 # Every pull request and every push to main is type-checked, linted, tested and built.
 # Railway deploys main to the staging copy on its own; Promote to live (promote.yml) needs this green.
+#
+# Actions minutes are paid for past the plan's allowance, so `check` does the full run only when it
+# has something new to prove. It passes without the long steps when either:
+#   - the exact tree it would test already passed `check` (a squash merge of a PR whose last green run
+#     had main merged in tests byte-for-byte the same files; each green run leaves a
+#     `check-passed-<tree>` marker), or
+#   - every changed file is Markdown outside src/, evals/, scripts/ and docs/recon/ (tests read
+#     docs/recon/; nothing else reads a .md) and the base it changed already passed `check`.
+# Its summary says which. `security` always runs in full: it is a minute, and a secret can land in a doc.
 name: CI
 
 on:
@@ -11,25 +20,112 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+  actions: read # to find another run's check-passed marker
+
 jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+        with:
+          # The commit and its parents: a PR's merge commit's first parent is the base it tested against.
+          fetch-depth: 2
+      - name: Decide what this run must prove
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          tree=$(git rev-parse 'HEAD^{tree}')
+          echo "tree=$tree" >> "$GITHUB_OUTPUT"
+          full() { echo "full=true" >> "$GITHUB_OUTPUT"; echo "Full run: $1." >> "$GITHUB_STEP_SUMMARY"; exit 0; }
+          skip() { echo "full=false" >> "$GITHUB_OUTPUT"; echo "$1" >> "$GITHUB_STEP_SUMMARY"; exit 0; }
+
+          # A run of this workflow that passed check on these exact files leaves a marker; the marker
+          # must come from this workflow's own run.
+          passed_run() {
+            local id path
+            id=$(gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts?name=check-passed-$1&per_page=10" \
+              --jq '[.artifacts[] | select(.expired | not) | .workflow_run.id] | first // empty' 2>/dev/null || true)
+            [ -n "$id" ] || return 1
+            path=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${id}" --jq '.path' 2>/dev/null || true)
+            [ "$path" = ".github/workflows/ci.yml" ] && echo "$id"
+          }
+          run_url() { echo "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/$1"; }
+
+          # 1. The same files already passed.
+          if run_id=$(passed_run "$tree"); then
+            skip "Skipped the long steps: tree ${tree} already passed check in run ${run_id} ($(run_url "$run_id"))."
+          fi
+
+          # 2. Only prose changed, on top of a base that itself passed check (else a docs commit on a red
+          # main would turn green and become promotable).
+          if [ "$EVENT" = pull_request ]; then
+            base=$(git rev-parse 'HEAD^1')
+          else
+            base="$BEFORE"
+          fi
+          case "$base" in ""|0000000000000000000000000000000000000000) full "no earlier commit to compare with" ;; esac
+          git cat-file -e "${base}^{commit}" 2>/dev/null || git fetch --no-tags --depth=1 origin "$base" 2>/dev/null || full "could not fetch ${base}"
+          changed=$(git diff --name-only "$base" HEAD) || full "could not diff against ${base}"
+          [ -n "$changed" ] || full "no changed files found"
+          if grep -qvE '\.md$' <<< "$changed" || grep -qE '^(src|evals|scripts|docs/recon)/' <<< "$changed"; then
+            full "more than Markdown changed"
+          fi
+          if base_run=$(passed_run "$(git rev-parse "${base}^{tree}")"); then
+            skip "Skipped the long steps: only Markdown changed, on base ${base}, whose files passed check in run ${base_run} ($(run_url "$base_run"))."
+          fi
+          # The same query promote.yml uses.
+          state=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${base}/check-runs?check_name=check" \
+            --jq '[.check_runs[].conclusion] | if length == 0 then "none" elif all(. == "success") then "success" else "failed" end' 2>/dev/null || true)
+          [ "$state" = success ] || full "only Markdown changed, but check on base ${base} is '${state:-unknown}', not green"
+          skip "Skipped the long steps: only Markdown changed, on base ${base}, whose check is green."
+
+      - if: steps.plan.outputs.full == 'true'
+        uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm run lint
-      - run: npm test
+      - if: steps.plan.outputs.full == 'true'
+        run: npm ci
+      # tsc's incremental record and ESLint's per-file results, keyed by content, so a run re-checks
+      # only what changed. Neither changes what is checked: tsc and ESLint (no type-aware rules here)
+      # drop any entry whose file, config or dependency tree differs. Restored after npm ci, which
+      # empties node_modules; the ESLint cache lives outside the checkout so it never lands in it.
+      - if: steps.plan.outputs.full == 'true'
+        uses: actions/cache@v4
+        with:
+          path: |
+            tsconfig.tsbuildinfo
+            ~/.cache/eslint
+          key: check-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+          restore-keys: check-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+      - if: steps.plan.outputs.full == 'true'
+        run: npm run typecheck
+      - if: steps.plan.outputs.full == 'true'
+        run: npm run lint -- --cache --cache-strategy content --cache-location ~/.cache/eslint/
+      - if: steps.plan.outputs.full == 'true'
+        run: npm test
       # D-116: stored eval outputs only, no key, no spend. Under a floor in evals/floors.json fails.
-      - run: npm run eval:ci
-      - run: npm run build
+      - if: steps.plan.outputs.full == 'true'
+        run: npm run eval:ci
+      - if: steps.plan.outputs.full == 'true'
+        run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: "1"
+      - if: steps.plan.outputs.full == 'true'
+        run: echo "${{ github.sha }}" > check-passed.txt
+      - if: steps.plan.outputs.full == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: check-passed-${{ steps.plan.outputs.tree }}
+          path: check-passed.txt
+          retention-days: 3
+          if-no-files-found: error
 
   # G-06. What the running app ships, checked against known advisories (src/lib/deps/audit-gate.ts),
   # and the tree scanned for secrets with gitleaks' default rules (.gitleaks.toml).

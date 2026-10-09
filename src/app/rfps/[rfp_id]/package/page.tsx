@@ -157,7 +157,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                   const noted = !!checklist?.known_gaps.some((g) => [name, said].some((n) => g.toLowerCase().includes(n.toLowerCase())));
                   return (
                     <li key={name} className="flex items-start gap-2 text-pretty">
-                      <CircleDashed aria-hidden className="mt-0.5 size-3.5 shrink-0 text-gov-unverified" />
+                      <CircleDashed aria-hidden className="mt-0.5 size-3.5 shrink-0 text-tertiary" />
                       <span className="min-w-0 flex-1">
                         {said}
                         {plain && (

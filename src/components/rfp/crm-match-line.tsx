@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { FormError } from "@/components/tsi/form-error";
 
 /**
  * Audit A5-06. crm_match (D-148) asked on the RFP itself, not only in Today: a line under the
@@ -58,9 +59,9 @@ export function CrmMatchLine({
         </span>
       )}
       {error && (
-        <p role="alert" className="basis-full text-gov-contradicts">
+        <FormError className="basis-full">
           {error}
-        </p>
+        </FormError>
       )}
     </div>
   );

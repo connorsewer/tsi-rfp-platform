@@ -12,6 +12,7 @@ import { plural } from "@/lib/format/count";
 import { whenDue } from "@/lib/extract/listed-forms";
 import type { ArtifactFileView, ArtifactView } from "@/lib/extract/requirements-view";
 import type { PersonnelFile, PersonnelState } from "@/lib/library/key-personnel";
+import { FormError } from "@/components/tsi/form-error";
 
 const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 
@@ -85,9 +86,9 @@ export function ArtifactRow({ rfpId, actorId, artifact: a, canEdit = false }: { 
   } else if (teamStale.length) {
     line = (
       <>
-        <span className="text-gov-contradicts">
+        <FormError inline quiet>
           {teamStale.map((f) => staleNote(f, team!.kind)).join(" ")} Choose again before you submit.
-        </span>
+        </FormError>
         {team!.proposals.length > 0 && choose("Choose")}
       </>
     );
@@ -149,7 +150,7 @@ export function ArtifactRow({ rfpId, actorId, artifact: a, canEdit = false }: { 
       </>
     );
   } else if (a.suggestion) {
-    line = <span className="text-gov-contradicts">The library&rsquo;s {a.suggestion.title} {validity(a.suggestion)}. Load the renewed file first.</span>;
+    line = <FormError inline quiet>The library&rsquo;s {a.suggestion.title} {validity(a.suggestion)}. Load the renewed file first.</FormError>;
   } else {
     line = (
       <>
@@ -180,7 +181,7 @@ export function ArtifactRow({ rfpId, actorId, artifact: a, canEdit = false }: { 
         )}
       </span>
       <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-meta text-muted-foreground">{line}</span>
-      {error && <span className="text-meta text-gov-contradicts">{error}</span>}
+      {error && <FormError inline className="text-meta">{error}</FormError>}
       <CitationList refs={a.citations} />
     </li>
   );

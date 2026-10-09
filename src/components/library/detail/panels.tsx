@@ -208,7 +208,7 @@ function markFillIns(text: string) {
     typeof p === "string" ? (
       p
     ) : (
-      <mark key={i} title="Fill this in before the answer goes out" className="rounded-xs bg-gov-unverified-bg px-0.5 text-inherit">
+      <mark key={i} title="Fill this in before the answer goes out" className="rounded-xs bg-surface-subtle px-0.5 text-inherit underline decoration-dashed underline-offset-2">
         {p.fill}
       </mark>
     ),
@@ -606,7 +606,7 @@ export function EntryNotices({
         </p>
       )}
       {gone && (
-        <p role="note" className="rounded-sm border border-gov-unverified-border bg-gov-unverified-bg px-3 py-2">
+        <p role="note" className="rounded-sm border border-border bg-surface-subtle px-3 py-2">
           Not in the latest Responsive export{gone.at ? ` (${shortDate(gone.at)})` : ""}: it was deleted or replaced there. Check it before using it.
         </p>
       )}
@@ -616,7 +616,7 @@ export function EntryNotices({
         </p>
       )}
       {mark && (
-        <p role="note" className="rounded-sm border border-gov-unverified-border bg-gov-unverified-bg px-3 py-2">
+        <p role="note" className="rounded-sm border border-border bg-surface-subtle px-3 py-2">
           Restricted: {restrictedWords(mark)}. Drafts can still use it where the question calls for it, and every draft that cites it says so for the reviewer.
         </p>
       )}
@@ -681,8 +681,8 @@ export function SideFacts({
           {tags}
         </section>
       )}
-      <section aria-labelledby="gov-h">
-        <h2 id="gov-h" className="mb-1.5 text-meta font-semibold text-muted-foreground">
+      <section aria-labelledby="governance-h">
+        <h2 id="governance-h" className="mb-1.5 text-meta font-semibold text-muted-foreground">
           Review and use
         </h2>
         <dl className="grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 gap-y-1.5">

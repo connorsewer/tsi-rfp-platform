@@ -18,6 +18,7 @@ import { withAdmin } from "@/components/shell/admin-prompt";
 import { loadDemoPackages, saveTiers, type ActionResult } from "./actions";
 import { saveMyZoneAction, saveTeamZoneAction } from "./zone-actions";
 import { ZONE_CHOICES, zoneLabel } from "@/lib/time/zone";
+import { FormError } from "@/components/tsi/form-error";
 
 const TIER_NOTE: Record<string, string> = {
   fast: "Extraction and classification",
@@ -26,14 +27,6 @@ const TIER_NOTE: Record<string, string> = {
 
 const OTHER = "__other__";
 const perMillion = (m: CatalogModel) => `${usd(m.input_per_million_usd)} in, ${usd(m.output_per_million_usd)} out per 1M tokens`;
-
-function FormError({ children }: { children: React.ReactNode }) {
-  return (
-    <p role="alert" className="text-table text-gov-contradicts">
-      {children}
-    </p>
-  );
-}
 
 export function ModelForm({
   tiers,
@@ -217,7 +210,7 @@ export function DemoDataForm({ packages }: { packages: string[] }) {
           {pending ? (
             <span className="text-muted-foreground">Reading the three packages. This takes about a minute.</span>
           ) : result && !result.ok ? (
-            <span className="text-gov-contradicts">{result.message}</span>
+            <FormError inline>{result.message}</FormError>
           ) : result ? (
             <span className="text-muted-foreground">{result.message}</span>
           ) : null}

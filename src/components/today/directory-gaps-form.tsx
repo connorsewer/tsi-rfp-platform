@@ -9,6 +9,7 @@ import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { Button } from "@/components/ui/button";
 import type { DirectoryGap, LeaverWork } from "@/lib/people/directory";
 import { ActBar, DetailScroll } from "./act-parts";
+import { FormError } from "@/components/tsi/form-error";
 
 type Act = (fd: FormData) => Promise<{ ok: boolean; message: string }>;
 
@@ -104,9 +105,9 @@ export function DirectoryGapsForm({
       <DetailScroll>
         {head}
         {error && (
-          <p role="alert" className="mt-3 text-table text-gov-contradicts">
+          <FormError className="mt-3">
             {error}
-          </p>
+          </FormError>
         )}
         {leavers.length > 0 && (
           <section aria-label="People who left" className="mt-5">

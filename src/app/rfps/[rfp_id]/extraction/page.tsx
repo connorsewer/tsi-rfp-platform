@@ -8,6 +8,7 @@ import { fieldsView } from "@/lib/extract/fields-view";
 import { me } from "@/lib/shell/me";
 import { confirmExtractedField } from "./actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
+import { FormError } from "@/components/tsi/form-error";
 
 export const metadata = { title: "Fields · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -24,18 +25,16 @@ export default async function FieldsPage({ params }: PageProps<"/rfps/[rfp_id]/e
   const read = packageRead(chainStatus(db, rfp_id, signed.actorId, new Date(), []));
   const running = read?.status === "running";
 
-  const toolbar = read && (
-    <span role="status" className={running ? "inline-flex items-center gap-1.5 text-table text-activity" : "text-table text-gov-contradicts"}>
-      {running ? (
-        <>
-          <Spinner className="size-3.5" />
-          {read.message}
-        </>
-      ) : (
-        `${read.name} stopped: ${read.message}`
-      )}
-    </span>
-  );
+  const toolbar =
+    read &&
+    (running ? (
+      <span role="status" className="inline-flex items-center gap-1.5 text-table text-activity">
+        <Spinner className="size-3.5" />
+        {read.message}
+      </span>
+    ) : (
+      <FormError inline role="status" className="text-table">{`${read.name} stopped: ${read.message}`}</FormError>
+    ));
 
   return (
     <>

@@ -9,6 +9,7 @@ import { SubmitButton } from "@/components/tsi/submit-button";
 import { TextLink } from "@/components/tsi/text-link";
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
+import { FormError } from "@/components/tsi/form-error";
 
 export type EraseAct = (fd: FormData) => Promise<{ ok: boolean; message: string; blockers?: Array<{ text: string; href: string | null }> }>;
 
@@ -66,8 +67,8 @@ export function ErasePerson({ personId, name, act, open, onOpenChange, onErased 
             <Input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" spellCheck={false} />
           </FormField>
           {error && (
-            <div role="alert" className="grid gap-1.5 text-table text-gov-contradicts">
-              <p>{error}</p>
+            <div className="grid gap-1.5 text-table">
+              <FormError>{error}</FormError>
               {blockers.length > 0 && (
                 <ul className="list-disc pl-5 text-foreground">
                   {blockers.map((b) => (
