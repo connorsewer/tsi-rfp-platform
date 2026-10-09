@@ -4,6 +4,7 @@ import type { Db } from "@/lib/domain/db";
 import { openDb } from "@/lib/domain/db";
 import type { AiProvider } from "@/lib/domain/enums";
 import { accounts, ai_runs, people } from "@/lib/domain/schema";
+import { policy } from "@/config/policy";
 import { SpendCeilingError } from "./contracts";
 import { allowanceFor, ensureSpendAllowed, spendByOwner } from "./spend";
 
@@ -71,6 +72,30 @@ describe("a person's week (D-182)", () => {
   it("lets a caller name the owner instead of the act's", async () => {
     spent("vic.viewer", 4.5);
     expect((await refusal(ensureSpendAllowed("openai", 1, { ...ctx, spend_owner: "vic.viewer", via: "ask" }, db))).scope).toBe("person");
+  });
+
+  it("checks the person's own week first, so a refusal names it when the pool or people's share has run out too", async () => {
+    spent("joanna.neal", 19.5);
+    spent("system", 80);
+    // $99.50 of the $100 pool, and $19.50 of Joanna's $20: her week is what she can act on.
+    expect(await refusal(as("joanna.neal", () => ensureSpendAllowed("openai", 1, ctx, db)))).toMatchObject({ scope: "person", spent_usd: 19.5, ceiling_usd: 20 });
+    expect(db.select().from(ai_runs).all().find((r) => r.status === "refused_ceiling")?.error).toMatch(/^joanna\.neal's allowance this week/);
+    spent("a.one", 55);
+    // People have spent $74.50 of their $75 as well.
+    expect((await refusal(as("joanna.neal", () => ensureSpendAllowed("openai", 1, ctx, db)))).scope).toBe("person");
+  });
+
+  it("is one amount across every provider, never the per-provider amounts added together (D-182)", () => {
+    const perUser = policy.spend.per_user_usd as { value: Partial<Record<AiProvider, number>> };
+    const proposed = perUser.value;
+    // Each pool sized by the sign-ins, Anthropic's too: each person still has $20 a week in all.
+    perUser.value = { openai: 20, anthropic: 20 };
+    try {
+      expect(allowanceFor(db, "joanna.neal")).toBe(20);
+      expect(allowanceFor(db, "nikki.parker")).toBe(20);
+    } finally {
+      perUser.value = proposed;
+    }
   });
 });
 

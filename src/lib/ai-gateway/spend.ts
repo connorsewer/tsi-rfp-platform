@@ -15,10 +15,11 @@ type JudgeAdapter = (typeof JUDGE_ADAPTER)[number];
 /**
  * Spend limits (work order item 3, D-178, D-182). One check, `ensureSpendAllowed`, runs before
  * every provider call: as model middleware before each step of a language-model call
- * (`./checked-model`) and directly before each embedding batch (`./embed`). It holds three limits:
+ * (`./checked-model`) and directly before each embedding batch (`./embed`). It holds three limits,
+ * checked in this order, so a refusal names the person's own week when that is what ran out:
+ * - a person's own week: $20 for a writer or super admin, $5 for a viewer;
  * - the pool: each provider's weekly ceiling, from env or the per-person amount times the seats;
- * - people's share: work anyone starts stops at 75% of the pool, so system work keeps the rest;
- * - a person's own week: $20 for a writer or super admin, $5 for a viewer.
+ * - people's share: work anyone starts stops at 75% of the pool, so system work keeps the rest.
  */
 const ENV_CEILING_VAR: Partial<Record<AiProvider, string>> = {
   openai: "OPENAI_SPEND_CEILING_USD",
@@ -136,15 +137,17 @@ async function spentSince(db: Db, since: string, which: SQL | undefined): Promis
 }
 
 /**
- * D-182. A person's week, the providers added together: a viewer's Ask allowance, or the
- * per-person amount for a writer or super admin. Someone with no account is the demo super admin
- * (sign-in off); a turned-off account has nothing.
+ * D-182. A person's week, one amount across every provider: a viewer's Ask allowance, or the
+ * per-person amount for a writer or super admin. `per_user_usd` is keyed by provider because it
+ * sizes each provider's pool (D-178); a person still has the one $20, so the amounts are never
+ * added: the largest one set is theirs. Someone with no account is the demo super admin (sign-in
+ * off); a turned-off account has nothing.
  */
 export function allowanceFor(db: Db, owner: string): number {
   const account = db.select({ role: accounts.role, off: accounts.turned_off_at }).from(accounts).where(eq(accounts.actor_id, owner)).get();
   if (account?.off) return 0;
   if (account?.role === "viewer") return policy.spend.viewer_ask_usd.value;
-  return Object.values(policy.spend.per_user_usd.value).reduce<number>((sum, usd) => sum + (usd ?? 0), 0);
+  return Math.max(0, ...Object.values(policy.spend.per_user_usd.value).map((usd) => usd ?? 0));
 }
 
 /** D-182. The share of each pool kept for system work, between 0 and 1. */
@@ -197,9 +200,10 @@ const REFUSED: Record<SpendScope, (provider: AiProvider, owner: string) => strin
 
 /**
  * The one spend check (D-182). Throws `SpendCeilingError` (and records a `refused_ceiling` ai_runs
- * row) when the call would cross the pool, or, for work anyone starts, people's share of the pool
- * or the person's own week. No retry: the caller must not call the provider. An unpriced model
- * estimates as Infinity, so the pool refuses it.
+ * row) when the call would cross, for work a person starts, their own week first; then the pool;
+ * then, for work anyone starts, people's share of the pool. No retry: the caller must not call the
+ * provider. An unpriced model estimates as Infinity, so the pool refuses it whoever asks: no one's
+ * week is the reason.
  */
 export async function ensureSpendAllowed(
   provider: AiProvider,
@@ -214,17 +218,20 @@ export async function ensureSpendAllowed(
   const over = (spent: number, limit: number) => spent + estimateUsd > limit;
 
   let refusal: Refusal | null = null;
-  const all = await spentSince(db, since, eq(ai_runs.provider, provider));
-  if (over(all, pool)) refusal = { scope: "pool", spent: all, limit: pool };
+  // An unpriced model's estimate is Infinity: that is the pool's refusal, not anyone's week.
+  if (isPerson(owner) && Number.isFinite(estimateUsd)) {
+    const allowance = allowanceFor(db, owner);
+    const mine = await spentSince(db, since, eq(ai_runs.spend_owner, owner));
+    if (over(mine, allowance)) refusal = { scope: "person", spent: mine, limit: allowance };
+  }
+  if (!refusal) {
+    const all = await spentSince(db, since, eq(ai_runs.provider, provider));
+    if (over(all, pool)) refusal = { scope: "pool", spent: all, limit: pool };
+  }
   if (!refusal && owner !== SYSTEM_OWNER) {
     const share = pool * (1 - systemReserve());
     const started = await spentSince(db, since, and(eq(ai_runs.provider, provider), ne(ai_runs.spend_owner, SYSTEM_OWNER)));
     if (over(started, share)) refusal = { scope: "people", spent: started, limit: share };
-  }
-  if (!refusal && isPerson(owner)) {
-    const allowance = allowanceFor(db, owner);
-    const mine = await spentSince(db, since, eq(ai_runs.spend_owner, owner));
-    if (over(mine, allowance)) refusal = { scope: "person", spent: mine, limit: allowance };
   }
   if (!refusal) return;
 
