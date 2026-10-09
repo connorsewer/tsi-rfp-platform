@@ -42,8 +42,8 @@ export interface RfpDeletePreview {
   blocked: string | null;
 }
 
-/** Tables whose rows name the RFP, children before parents so foreign keys hold at every step. */
-function rfpTables(db: Db): string[] {
+/** Tables whose rows name the RFP, children before parents so foreign keys hold at every step. The archive (G-11c) reads the same list. */
+export function rfpTables(db: Db): string[] {
   const client = rawClient(db);
   const tables = (
     client.prepare(`select name from sqlite_master where type = 'table' and name not like 'sqlite_%' and name not like '%fts%' and name not like '__drizzle%'`).all() as Array<{ name: string }>

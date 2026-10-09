@@ -991,6 +991,7 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **It stays deleted.** Nothing is sent to the CRM. The CRM sync skips a record whose RFP was deleted (the ids are on the `rfp.deleted` event). A library import erases again an entry whose origin row was deleted.
 - **Who.** With sign-in on, a super admin. With sign-in off, only when `ADMIN_PASSWORD` is set and entered; a site password alone never offers Delete. Deleting live records is a person's act in the app.
 - No migration. Two event types (`rfp.deleted`, `content.deleted`).
+- **An archive first (G-11c, 2026-10-09).** The same super admin can download everything the app holds for an RFP as one zip from the header's menu (Download archive): its package, exports and uploads, every row that names it (`rfp.json`, history included), and what its AI runs wrote (`ai-output/`). Kept prompts stay out. Each download is an `rfp.exported` event on its history.
 
 ## D-146 · 2026-09-25 · Quebec's SEAO joins the portal watch; Canadian notices are debt collection only; federal incumbents left out for now
 - **Why.** Connor, after the first run (25 Sep): the watch reads 3 of the 132 portals researched for D-143. Of the rest, only a few publish for machines. The other 95 send email alerts (the shared mailbox route, which waits on Entra), and 24 need a login or have no feed.
