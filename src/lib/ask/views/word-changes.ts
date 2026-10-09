@@ -1,0 +1,42 @@
+import { changesView } from "@/lib/export/changes-view";
+import { outside } from "../untrusted";
+import { defineView } from "../view";
+
+/**
+ * D-178. Export › Changes from Word: what an edited working copy brought back for this RFP's
+ * answers, each change waiting, accepted or rejected on its own. The questions are the buyer's; the
+ * file, its edited words and the authors its tracked changes name are whoever edited it's. Both
+ * come back marked.
+ */
+export const wordChangesView = defineView({
+  route: "/rfps/[rfp_id]/export/changes/[import_id]",
+  title: "Changes from Word",
+  read: ({ db, params }) => {
+    const v = changesView(db, params.import_id);
+    if (!v || v.import.rfp_id !== params.rfp_id) return null;
+    const { import: upload, rows } = v;
+    return {
+      file: outside("word_upload", upload.file_name),
+      uploaded_by: upload.uploaded_by_name,
+      uploaded_at: upload.uploaded_at,
+      answers_in_the_file: upload.summary.found,
+      unchanged: upload.summary.unchanged,
+      changed: upload.summary.changed,
+      tags_not_known: upload.summary.unknown,
+      waiting: rows.filter((c) => c.decision === "pending").length,
+      changes: rows.map((c) => ({
+        id: c.change_id,
+        on: c.target_type === "response_item" ? { answer: c.label, question: outside("buyer_file", c.question) } : { entry: c.question },
+        proposal: outside("word_upload", c.editable),
+        authors: c.authors.length ? outside("word_upload", c.authors.join(", ")) : null,
+        base_version: c.base_version,
+        current_version: c.current_version,
+        // The answer moved on after the copy was downloaded: read the proposal against what's there now.
+        moved_on: c.current_text !== null,
+        decision: c.decision,
+        decided_by: c.decided,
+        saved_as_version: c.result_version,
+      })),
+    };
+  },
+});
