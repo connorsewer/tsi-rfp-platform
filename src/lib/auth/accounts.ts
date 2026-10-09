@@ -432,6 +432,17 @@ export function signOutEverywhere(db: Db, input: { person_id: string; actor_id: 
   return { ok: true, message: `${name} is signed out everywhere.` };
 }
 
+/** G-07a. Accounts locked right now, for the super admin's Today. */
+export function lockedAccounts(db: Db, now: Date = new Date()): { personId: string; name: string; until: string }[] {
+  return db
+    .select({ personId: accounts.person_id, name: people.name, until: accounts.locked_until })
+    .from(accounts)
+    .innerJoin(people, eq(people.person_id, accounts.person_id))
+    .where(and(gt(accounts.locked_until, now.toISOString()), isNull(accounts.turned_off_at)))
+    .all()
+    .map((r) => ({ ...r, until: r.until! }));
+}
+
 /**
  * G-07a. A person changes their own password: the current one first, then the new one under the
  * same rules as an invite. Every session they have ends, and the one they're using starts afresh.
