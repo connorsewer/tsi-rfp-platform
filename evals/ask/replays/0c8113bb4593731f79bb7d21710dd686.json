@@ -1,0 +1,73 @@
+{
+ "key": "0c8113bb4593731f79bb7d21710dd686",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_094c0e1e631bc026006ac97a03bbf487d2a84b95611465d42c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_094c0e1e631bc026006ac97a03bbf487d2a84b95611465d42c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_094c0e1e631bc026006ac97a03bbf487d2a84b95611465d42c",
+   "delta": "#34 is in **Information security**, after #33. It’s assigned to you and has no draft yet. [[/rfps/⟨id:1⟩/drafting/document]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_094c0e1e631bc026006ac97a03bbf487d2a84b95611465d42c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_094c0e1e631bc026006ac97a03bbf487d2a84b95611465d42c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4685,
+     "noCache": 3,
+     "cacheRead": 4520,
+     "cacheWrite": 162
+    },
+    "outputTokens": {
+     "total": 62,
+     "text": 62,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 4685,
+     "input_tokens_details": {
+      "cache_write_tokens": 162,
+      "cached_tokens": 4520
+     },
+     "output_tokens": 62,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 4747
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_094c0e1e631bc026006ac97a0329a487d2a3cd4b3ad8287389",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

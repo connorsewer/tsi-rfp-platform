@@ -1,0 +1,79 @@
+{
+ "key": "60502299da5e10207c8250e7ae93128c",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0296d14b3c15928b006ac9786eb30087d29993cdd66975765c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0296d14b3c15928b006ac9786eb30087d29993cdd66975765c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0296d14b3c15928b006ac9786eb30087d29993cdd66975765c",
+   "delta": "The RFP asks for three forms back with the proposal:\n\n- Appendix A, the completed Questionnaire, returned in its original format. [[⟨id:19⟩]]\n- Appendix B, the signed Form of Proposal. [[⟨id:19⟩]]\n- Appendix C, the completed Pricing Schedule. [[⟨id:19⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0296d14b3c15928b006ac9786eb30087d29993cdd66975765c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0296d14b3c15928b006ac9786eb30087d29993cdd66975765c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8784,
+     "noCache": 3,
+     "cacheRead": 8093,
+     "cacheWrite": 688
+    },
+    "outputTokens": {
+     "total": 130,
+     "text": 130,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8784,
+     "input_tokens_details": {
+      "cache_write_tokens": 688,
+      "cached_tokens": 8093
+     },
+     "output_tokens": 130,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8914
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0296d14b3c15928b006ac9786e1d0087d2b8f0620fbb0bcf2a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
