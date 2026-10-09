@@ -36,6 +36,8 @@ export interface ProposalFormProps {
   counts: { questions: number; answered: number; appendices: number };
   fileName: string;
   save: (choices: ProposalFormSettings) => Promise<{ ok: boolean; message: string }>;
+  /** Oversight L1 on #390: the file is a writer's or a super admin's to take (`takesWord`); anyone else reads the page. */
+  canDownload?: boolean;
 }
 
 const FIELD_ID = (k: string) => `proposal-${k.replace(/_/g, "-")}`;
@@ -64,7 +66,7 @@ function Text({ k, label, hint, fields, set, missing, area, rows }: { k: string;
   );
 }
 
-export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, counts, fileName, save }: ProposalFormProps) {
+export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, counts, fileName, save, canDownload = false }: ProposalFormProps) {
   const router = useRouter();
   const [s, setS] = useState(settings);
   const [dirty, setDirty] = useState(false);
@@ -121,27 +123,29 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
         )}
         <p className="text-meta text-pretty text-muted-foreground">Anything left shows in the file as its [bracket], exactly as the template wrote it, so nothing is guessed.</p>
       </RailBlock>
-      <div className="flex flex-col items-start gap-2 border-t border-border pt-5">
-        <Button
-          type="button"
-          pending={downloading}
-          onClick={() =>
-            startDownload(async () => {
-              if (dirty && !(await persist())) return;
-              // A file, not a page: the browser saves it and the page stays.
-              const a = document.createElement("a");
-              a.href = `/rfps/${rfpId}/drafting/proposal/file`;
-              a.download = "";
-              a.click();
-            })
-          }
-        >
-          Download the proposal
-        </Button>
-        <p className="text-meta text-pretty text-muted-foreground">
-          {fileName}. Word asks to update the table of contents when it opens; say yes. Edit the answers in their boxes and upload the file on Submit › Export to bring the changes back.
-        </p>
-      </div>
+      {canDownload && (
+        <div className="flex flex-col items-start gap-2 border-t border-border pt-5">
+          <Button
+            type="button"
+            pending={downloading}
+            onClick={() =>
+              startDownload(async () => {
+                if (dirty && !(await persist())) return;
+                // A file, not a page: the browser saves it and the page stays.
+                const a = document.createElement("a");
+                a.href = `/rfps/${rfpId}/drafting/proposal/file`;
+                a.download = "";
+                a.click();
+              })
+            }
+          >
+            Download the proposal
+          </Button>
+          <p className="text-meta text-pretty text-muted-foreground">
+            {fileName}. Word asks to update the table of contents when it opens; say yes. Edit the answers in their boxes and upload the file on Submit › Export to bring the changes back.
+          </p>
+        </div>
+      )}
     </>
   );
 

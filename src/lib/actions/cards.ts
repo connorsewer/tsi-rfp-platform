@@ -57,14 +57,14 @@ const sameVersions = (a: Record<string, number | string> | null, b: Record<strin
  * Makes a card for an act that goes on one (`cardable`): the input is checked as a run would check it (who, the closed
  * RFP), the preview drawn, and the card stored on the turn (its batch is the principal's
  * correlation id) with one `proposed_change.proposed` event. The same tool call sent again gets
- * the same card.
+ * the same card; `keep` keeps what the caller made of it beside the card's call.
  */
 export async function mintCard<S extends z.ZodType>(
   db: Db,
   def: ActionDef<S, unknown>,
   principal: Principal,
   raw: unknown,
-  opts: { idempotency_key?: string; reason?: string } = {},
+  opts: { idempotency_key?: string; reason?: string; keep?: (minted: Minted) => unknown } = {},
 ): Promise<Minted | ActionRefusal> {
   if (!cardable(def))
     throw new Error(`${def.name} is a ${def.class} act; only a show or do act gets a card${def.class === "confirm" ? " until the always-human form arrives (WO-ask step 3)" : ""}.`);
@@ -114,7 +114,7 @@ export async function mintCard<S extends z.ZodType>(
     });
     return { ok: true, card_id: card.proposed_change_id, says: drawn.says, ...(drawn.from ? { from: drawn.from } : {}) };
   };
-  return opts.idempotency_key ? once(db, { key: opts.idempotency_key, action: def.name, principal }, mint) : mint();
+  return opts.idempotency_key ? once(db, { key: opts.idempotency_key, action: def.name, principal }, mint, opts.keep) : mint();
 }
 
 const byName = (name: string): ActionDef | undefined => (Object.hasOwn(REGISTRY, name) ? (REGISTRY[name as keyof typeof REGISTRY] as unknown as ActionDef) : undefined);

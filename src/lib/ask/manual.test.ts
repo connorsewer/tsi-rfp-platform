@@ -26,4 +26,12 @@ describe("Ask's manual", () => {
     // S2b: an answer's words are the drafter's, proposed for the person to accept.
     expect(words).toContain("Never write an answer's words yourself. To change one, propose new words with answer_revise");
   });
+
+  it("tells a writer to hand over a Word copy with word_copy, and a viewer that the copies are the writers' (oversight L1 on #390)", () => {
+    const db = openDb(":memory:");
+    expect(manual(db, neil, { now: NOW })).toContain("For a Word copy of an RFP, call word_copy");
+    const viewer = manual(db, { ...neil, role: "viewer" }, { now: NOW });
+    expect(viewer).not.toContain("word_copy");
+    expect(viewer).toContain("A Word copy of an RFP is for the people who write its answers, so you have none to give: say so, and that every answer reads on the Draft page.");
+  });
 });

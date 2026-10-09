@@ -18,6 +18,8 @@ export interface Charge {
   turn_id?: string;
   /** The act ran in a conversation that read text from outside TSI (WO-ask step 2, D-181). */
   marked?: true;
+  /** The Ask tool call the act runs for (its key, `<turn>:<call id>`, and the act), so a Retry can find what a lost step did from its events (S2d). */
+  call?: { id: string; act: string };
 }
 
 export const SYSTEM_OWNER = "system";
@@ -30,9 +32,9 @@ export function currentCharge(): Charge {
   return store.getStore() ?? SYSTEM_WORK;
 }
 
-/** The charge for an act a principal runs: the person, how it arrived, and the Ask turn and mark when it has them. */
-export function chargeOf(p: { actor_id: string; via: Via; turn_id?: string; marked?: true }): Charge {
-  return { owner: p.actor_id, via: p.via, ...(p.turn_id ? { turn_id: p.turn_id } : {}), ...(p.marked ? { marked: true as const } : {}) };
+/** The charge for an act a principal runs: the person, how it arrived, and the Ask turn, mark and tool call when it has them. */
+export function chargeOf(p: { actor_id: string; via: Via; turn_id?: string; marked?: true; call?: { id: string; act: string } }): Charge {
+  return { owner: p.actor_id, via: p.via, ...(p.turn_id ? { turn_id: p.turn_id } : {}), ...(p.marked ? { marked: true as const } : {}), ...(p.turn_id && p.call ? { call: { id: p.call.id, act: p.call.act } } : {}) };
 }
 
 /** Runs `work`, and everything it starts and awaits, charged to `charge`. */

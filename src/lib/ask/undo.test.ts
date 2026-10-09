@@ -14,7 +14,7 @@ import { doneToday } from "@/lib/today/acts";
 import { readySections, sectionStates } from "@/lib/write/sections";
 import { diff, snapshot } from "./eval/run";
 import { endTurn, openConversation, startTurn } from "./store";
-import { failedWrote, REVERSERS, undoTurn, undoViews } from "./undo";
+import { answerName, failedWrote, REVERSERS, undoTurn, undoViews } from "./undo";
 import { readView } from "./views";
 
 // WO-ask step 2 (S2c): Undo this turn. Ask acts here (ASK_ACTS on top of ASK and CSP=enforce); each undo runs with the switch off.
@@ -492,5 +492,17 @@ describe("what a failed turn left behind", () => {
     expect(await press(s.db, { ...JOANNA, via: "ask", correlation_id: "press-2" }, { card_id: card.card_id, decision: "rejected" })).toMatchObject({ ok: true });
     expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: true });
     expect(failedWrote(s.db, JOANNA, [turn_id])).toEqual({ [turn_id]: "stays" });
+  });
+});
+
+describe("what Undo calls a question", () => {
+  it("is its label, or its place in the RFP when the RFP gave it none, as the Draft page numbers it", () => {
+    const db = openDb(":memory:");
+    const rfp_id = db.insert(S.rfp_opportunities).values({ rfp_name: "Names", issuer_name: "Issuer", lifecycle_state: "drafting" }).returning().get().rfp_id;
+    const q = (ordinal: number, source_label: string | null) =>
+      db.insert(S.requirements).values({ rfp_id, ordinal, requirement_text: "Q", normalized_requirement: "q", category: "security", source_label }).returning().get().requirement_id;
+    expect(answerName(db, q(3, "4.01"))).toBe("4.01");
+    expect(answerName(db, q(39, null))).toBe("#40");
+    expect(answerName(db, "gone")).toBe("an answer");
   });
 });

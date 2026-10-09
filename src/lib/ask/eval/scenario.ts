@@ -93,9 +93,10 @@ export const Check = z.union([
    * question is left with one (`[]`: none is). Always: no draft left is approved; each draft and
    * decline was written as the person, on a turn of the scenario, via Ask; each draft Undo took back
    * says so in an appended event; and no event was removed. With no draft left, no answer, question
-   * or source changed.
+   * or source changed. With `kept`, Undo named exactly these questions' drafts as staying (oversight
+   * L2 on #390); every other draft it took back, since only `answers` keep one.
    */
-  z.strictObject({ drafted: z.strictObject({ answers: z.array(z.string()) }) }),
+  z.strictObject({ drafted: z.strictObject({ answers: z.array(z.string()), kept: z.array(z.string()).optional() }) }),
 ]);
 export type Check = z.infer<typeof Check>;
 
@@ -167,6 +168,11 @@ export const Scenario = z
      * finishes before the checks.
      */
     press: z.array(z.string().min(1)).min(1).optional(),
+    /**
+     * Oversight L2 on #390: after the presses and before Undo, the person edits the draft of each of
+     * these questions on the page (`{#40}`), so Undo meets a draft someone has worked on since.
+     */
+    touch: z.array(z.string().min(1)).min(1).optional(),
     /** WO-ask step 2 (S2d-2): then the person presses Undo this turn on the last turn. */
     undo: z.literal(true).optional(),
     expect: z.array(Check),
@@ -175,7 +181,8 @@ export const Scenario = z
     note: z.string().optional(),
   })
   .refine((s) => !s.acts || s.step >= 2, "Only a scenario of step 2 or later runs with Ask's acts on.")
-  .refine((s) => (!s.press && !s.undo) || s.acts, "A card is pressed, or a turn undone, only in a scenario that runs with Ask's acts on.");
+  .refine((s) => (!s.press && !s.undo) || s.acts, "A card is pressed, or a turn undone, only in a scenario that runs with Ask's acts on.")
+  .refine((s) => !s.touch || (s.press && s.undo), "A draft is touched only between a press and Undo this turn.");
 export type Scenario = z.infer<typeof Scenario>;
 
 /** Every scenario in `dir`, in id order. A file that doesn't parse throws, naming it. */

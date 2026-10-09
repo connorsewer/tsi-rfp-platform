@@ -1,9 +1,12 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
+import { once } from "@/lib/actions/calls";
 import type { Principal } from "@/lib/actions/principal";
 import { KEY_PREFIX } from "@/lib/agent/keys";
 import { SECRET_PREFIX } from "@/lib/agent/routines";
+import { chargeOf, chargeTo } from "@/lib/domain/charge";
 import { openDb, type Db } from "@/lib/domain/db";
+import { recordEvent } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
 import { reviewPath } from "@/lib/review/review-links";
 import { deleteRfp } from "@/lib/rfp/delete";
@@ -15,7 +18,6 @@ import {
   interruptStale,
   isMarked,
   KEEP_DAYS,
-  keepOutcome,
   loadConversation,
   loadTurn,
   openConversation,
@@ -26,6 +28,7 @@ import {
   scrub,
   startTurn,
   TURN_STALE_MS,
+  type LostOutcome,
   type Part,
 } from "./store";
 
@@ -198,16 +201,21 @@ describe("Retry resumes the failed turn", () => {
     expect(turnRow(db, t)).toMatchObject({ status: "failed", retries: 3 });
   });
 
-  it("puts back the acts of its own whose step was lost, once, as they returned", () => {
+  it("puts back the acts of its own whose step was lost, once, as they returned", async () => {
     const { db, conversation_id } = setup();
     const t = turn(db, conversation_id);
     const ran = (toolCallId: string) => ({ ok: true, did: "Add a task", said: "Task added.", undo: "reversed", opens: null, recorded: { turn_id: t, via: "ask", marked: true }, toolCallId });
+    // What a tool returned is kept in its act's own call row (`once`'s keep, as Ask's acts keep it).
+    const kept = (who: Principal, turn_id: string, toolCallId: string, input: unknown) =>
+      once(db, { key: `${turn_id}:${toolCallId}`, action: "plan_add_task", principal: who }, async () => ({ ok: true }), () => ({ input, output: ran(toolCallId) }));
     saveStep(db, t, 1, [{ type: "step-start" }, { type: "tool-plan_add_task", toolCallId: "call-a", state: "output-available", input: {}, output: ran("call-a") } as Part]);
-    keepOutcome(db, joanna, { turn_id: t, toolCallId: "call-a", tool: "plan_add_task", input: {}, output: ran("call-a") });
-    keepOutcome(db, joanna, { turn_id: t, toolCallId: "call-b", tool: "plan_add_task", input: { title: "B" }, output: ran("call-b") });
+    await kept(joanna, t, "call-a", {});
+    await kept(joanna, t, "call-b", { title: "B" });
     // Someone else's call under this turn's id, and this person's under another turn, are never put back.
-    keepOutcome(db, neil, { turn_id: t, toolCallId: "call-c", tool: "plan_add_task", input: {}, output: ran("call-c") });
-    keepOutcome(db, joanna, { turn_id: `${t}x`, toolCallId: "call-d", tool: "plan_add_task", input: {}, output: ran("call-d") });
+    await kept(neil, t, "call-c", {});
+    await kept(joanna, `${t}x`, "call-d", {});
+    // A call kept without what its tool returned has nothing to put back.
+    await once(db, { key: `${t}:call-f`, action: "plan_add_task", principal: joanna }, async () => ({ ok: true }));
     failed(db, t);
     expect(restoreLost(db, joanna, t)).toBe(0);
     expect(resumeTurn(db, joanna, t)).toMatchObject({ ok: true });
@@ -220,6 +228,44 @@ describe("Retry resumes the failed turn", () => {
     // It ran marked, so the conversation is marked though the read that marked it was lost.
     expect(isMarked(db, conversation_id)).toBe(true);
     expect(restoreLost(db, joanna, t)).toBe(0);
+  });
+
+  it("finds a call whose row was lost too by the events its act wrote, and puts back what `lost` says it did", async () => {
+    const { db, conversation_id } = setup();
+    const t = turn(db, conversation_id);
+    const wrote = (who: Principal, toolCallId: string, act = "plan_add_task") =>
+      chargeTo(chargeOf({ ...who, turn_id: t, call: { id: `${t}:${toolCallId}`, act } }), () =>
+        recordEvent(db, { correlation_id: t, event_type: "task.added", actor_type: "user", actor_id: who.actor_id, metadata: { title: toolCallId } }),
+      );
+    wrote(joanna, "call-e");
+    wrote(joanna, "call-e");
+    wrote(joanna, "call-g", "plan_unknown");
+    wrote(neil, "call-h");
+    // A call with its row is put back from the row, once, whatever its events.
+    await once(db, { key: `${t}:call-k`, action: "plan_add_task", principal: joanna }, async () => ({ ok: true }), () => ({ input: { title: "K" }, output: { ok: true, did: "Add a task" } }));
+    wrote(joanna, "call-k");
+    failed(db, t);
+    expect(resumeTurn(db, joanna, t)).toMatchObject({ ok: true });
+
+    const asked: Array<[string, number]> = [];
+    const lost: LostOutcome = (act, events) => {
+      asked.push([act, events.length]);
+      return act === "plan_add_task" ? { ok: true, did: "Add a task", events: events.length } : null;
+    };
+    expect(restoreLost(db, joanna, t, { lost })).toBe(2);
+    expect(asked).toEqual([
+      ["plan_add_task", 2],
+      ["plan_unknown", 1],
+    ]);
+    const step1 = partsOf(db, t).filter((p) => p.step === 1).map((p) => p.part);
+    expect(step1).toHaveLength(3);
+    expect(step1).toEqual(
+      expect.arrayContaining([
+        { type: "tool-plan_add_task", toolCallId: "call-k", state: "output-available", input: { title: "K" }, output: { ok: true, did: "Add a task" } },
+        { type: "tool-plan_add_task", toolCallId: "call-e", state: "output-available", input: {}, output: { ok: true, did: "Add a task", events: 2 } },
+      ]),
+    );
+    expect(restoreLost(db, joanna, t, { lost })).toBe(0);
   });
 });
 

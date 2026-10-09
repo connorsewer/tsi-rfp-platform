@@ -258,7 +258,11 @@ function turnProposals(db: Db, actor_id: string, turn_ids: readonly string[]) {
 }
 
 /** "3.2": an answer's question, as the page names it. */
-const answerName = (db: Db, requirement_id: string) => db.select({ l: requirements.source_label }).from(requirements).where(eq(requirements.requirement_id, requirement_id)).get()?.l ?? "an answer";
+/** A question as the app names it: its own label, or its place in the RFP ("#40") when the RFP gave it none. */
+export function answerName(db: Db, requirement_id: string): string {
+  const q = db.select({ label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(eq(requirements.requirement_id, requirement_id)).get();
+  return q ? (q.label ?? `#${q.ordinal + 1}`) : "an answer";
+}
 
 /**
  * Withdraws the answer words a turn proposed that still wait, each rejected as any proposal is, so

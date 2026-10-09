@@ -165,7 +165,8 @@ export function checkAction<S extends z.ZodType>(def: ActionDef<S, unknown>, pri
  * shape (`./refusal`). `ran` is told once the act has run, with the parsed input.
  *
  * With an `idempotency_key` (a tool call's turn and number), the same call replayed gets the first
- * call's result back and runs nothing (`./calls`).
+ * call's result back and runs nothing (`./calls`); `keep` keeps what the caller made of the result
+ * in the same row.
  *
  * The act runs charged to its person (D-182, `@/lib/domain/charge`): its model calls count against
  * their week, and the events it writes carry how it arrived. A background run it starts is the
@@ -175,7 +176,7 @@ export async function runAction<S extends z.ZodType, R>(
   def: ActionDef<S, R>,
   principal: Principal,
   raw: unknown,
-  opts: { db?: Db; ran?: (input: z.output<S>) => void; idempotency_key?: string; gateway?: AiGateway } = {},
+  opts: { db?: Db; ran?: (input: z.output<S>) => void; idempotency_key?: string; gateway?: AiGateway; keep?: (result: R) => unknown } = {},
 ): Promise<R | ActionRefusal> {
   const db = opts.db ?? getDb();
   const go = async (): Promise<R | ActionRefusal> => {
@@ -185,5 +186,5 @@ export async function runAction<S extends z.ZodType, R>(
     opts.ran?.(checked.input);
     return result;
   };
-  return opts.idempotency_key ? once(db, { key: opts.idempotency_key, action: def.name, principal }, go) : go();
+  return opts.idempotency_key ? once(db, { key: opts.idempotency_key, action: def.name, principal }, go, opts.keep) : go();
 }
