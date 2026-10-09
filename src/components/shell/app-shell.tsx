@@ -71,6 +71,14 @@ export interface AppShellProps {
  * Ask at full size (`?askv=full`) is the same dock over the whole content area, with the page kept
  * mounted and inert behind it, so nothing on either side is lost going back.
  */
+/** A dock tab opened by a click fades in from 8 px over dur-2 (DESIGN.md, motion); under reduced motion it only fades. */
+function fadeDockTab(id: DockTabId) {
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document
+    .querySelector<HTMLElement>(`[data-dock-tab="${id}"]`)
+    ?.animate(still ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: "translateX(8px)" }, { opacity: 1, transform: "none" }], { duration: 180, easing: "cubic-bezier(0.2, 0, 0, 1)" });
+}
+
 export function AppShell({ initialState, ...props }: AppShellProps) {
   return (
     <ShellStateProvider initial={initialState}>
@@ -182,7 +190,9 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
   }
   const shown = shownTab([...(evShown ? [{ id: "evidence" as const }] : []), ...(askOpen ? [{ id: "ask" as const }] : [])], activeTab);
   // ⌘\: behind Ask, Evidence comes forward rather than closing.
+  const evByKey = useRef(false);
   const evidenceToggle = useCallback(() => {
+    evByKey.current = true;
     const key = evidenceKey({ ev, open: evEmpty, shown, last: lastEv.current });
     if (key.act === "close") closePanel();
     else if (key.act === "front") setActiveTab("evidence");
@@ -340,11 +350,17 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
   useEffect(() => {
     if (!askOpen || !fadeIn.current) return;
     fadeIn.current = false;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    document
-      .querySelector<HTMLElement>('[data-dock-tab="ask"]')
-      ?.animate(still ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: "translateX(8px)" }, { opacity: 1, transform: "none" }], { duration: 180, easing: "cubic-bezier(0.2, 0, 0, 1)" });
+    fadeDockTab("ask");
   }, [askOpen]);
+  // Design audit B11: Evidence opened by a click (a citation, a source link) fades in the same way; by ⌘\ it is just there.
+  const evWas = useRef(evShown);
+  useEffect(() => {
+    const opened = evShown && !evWas.current;
+    evWas.current = evShown;
+    const byKey = evByKey.current;
+    evByKey.current = false;
+    if (opened && !byKey) fadeDockTab("evidence");
+  }, [evShown]);
 
   // Review finding 4: closing Ask gives focus back to whatever opened it (the tab, the button, the field before ⌘J), else to the dock or the page.
   // Evidence closed with Ask behind it hands focus to Ask's composer.
