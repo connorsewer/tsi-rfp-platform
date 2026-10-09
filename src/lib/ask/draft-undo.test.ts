@@ -277,7 +277,7 @@ describe("Undo this turn after Draft all", () => {
     const { turn_id } = await draftAllOnACard(s);
     s.db.insert(S.workflow_events).values({ rfp_id: s.rfp_id, correlation_id: "x-1", event_type: "export.word_downloaded", actor_type: "user", actor_id: "neil.brooks" }).run();
     const undone = undoTurn(s.db, atButton, turn_id) as { kept: { why: string }[] };
-    expect(undone).toMatchObject({ ok: false, code: "moved_on", message: "Nothing from this turn can be undone." });
+    expect(undone).toMatchObject({ ok: false, code: "moved_on", message: "Nothing was undone: nothing this turn changed can be undone from here. Each change below says why. Change it on its page instead." });
     expect(undone.kept.map((k) => k.why)).toEqual(Array(3).fill("The RFP was exported since, so this draft may be in a file someone has. It stays."));
   });
 
@@ -286,7 +286,7 @@ describe("Undo this turn after Draft all", () => {
     const { turn_id } = await draftAllOnACard(s);
     expect(await runAction(REGISTRY.section_mark_ready as unknown as ActionDef, NEIL, { rfp_id: s.rfp_id, section_id: s.heading.requirement_id }, { db: s.db })).toMatchObject({ ok: true });
     const undone = undoTurn(s.db, atButton, turn_id) as { kept: { why: string }[] };
-    expect(undone).toMatchObject({ ok: false, code: "moved_on", message: "Nothing from this turn can be undone." });
+    expect(undone).toMatchObject({ ok: false, code: "moved_on", message: "Nothing was undone: nothing this turn changed can be undone from here. Each change below says why. Change it on its page instead." });
     expect(undone.kept.map((k) => k.why)).toEqual(Array(3).fill("Its section was marked ready since, so it stays."));
   });
 
@@ -295,7 +295,7 @@ describe("Undo this turn after Draft all", () => {
     const t = turnOf(s.db, s.rfp_id);
     const card = await mintCard(s.db, DRAFT_ALL, t.asAsk, { rfp_id: s.rfp_id });
     await press(s.db, atPanel, { card_id: (card as { card_id: string }).card_id, decision: "accepted" }, undefined, gateway);
-    const STILL = { ok: false, code: "invalid_input", message: "Draft all is still running. Stop it first, then undo it." };
+    const STILL = { ok: false, code: "invalid_input", message: "Nothing was undone: Draft all is still running. Stop it first, then undo it." };
     expect(undoTurn(s.db, atButton, t.turn_id)).toMatchObject(STILL);
     expect(stopDrafting(s.db, s.rfp_id)).toBe(true);
     await drain(s.db);
@@ -308,19 +308,19 @@ describe("Undo this turn after Draft all", () => {
     const t = turnOf(s.db, s.rfp_id);
     const now = new Date().toISOString();
     const job = s.db.insert(S.jobs).values({ kind: "drafting", rfp_id: s.rfp_id, correlation_id: "d-1", status: "cancelled", payload: { spend_owner: "joanna.neal", via: "ask", turn_id: t.turn_id }, started_at: now, heartbeat_at: now }).returning().get();
-    expect(undoTurn(s.db, atButton, t.turn_id)).toMatchObject({ message: "Draft all is still running. Stop it first, then undo it." });
+    expect(undoTurn(s.db, atButton, t.turn_id)).toMatchObject({ message: "Nothing was undone: Draft all is still running. Stop it first, then undo it." });
     s.db.update(S.jobs).set({ status: "running", heartbeat_at: "2026-01-01T00:00:00.000Z" }).where(eq(S.jobs.job_id, job.job_id)).run();
-    expect(undoTurn(s.db, atButton, t.turn_id)).toMatchObject({ message: "Nothing from this turn is left to undo." });
+    expect(undoTurn(s.db, atButton, t.turn_id)).toMatchObject({ message: "Nothing was undone: nothing from this turn is left to undo. What it changed is already back as it was." });
     // Another turn's run never holds this one.
     s.db.update(S.jobs).set({ heartbeat_at: now, payload: { spend_owner: "joanna.neal", via: "ask", turn_id: "another-turn" } }).where(eq(S.jobs.job_id, job.job_id)).run();
-    expect(undoTurn(s.db, atButton, t.turn_id)).toMatchObject({ message: "Nothing from this turn is left to undo." });
+    expect(undoTurn(s.db, atButton, t.turn_id)).toMatchObject({ message: "Nothing was undone: nothing from this turn is left to undo. What it changed is already back as it was." });
   });
 
   it("never withdraws a draft someone else's press wrote, or one drafted outside the turn", async () => {
     const s = setup();
     const t = turnOf(s.db, s.rfp_id);
     await chargeTo({ owner: "neil.brooks", via: "button" }, () => draftResponse(s.db, gateway, { rfp_id: s.rfp_id, requirement_id: s.questions[0].requirement_id, correlation_id: "neil" }));
-    expect(undoTurn(s.db, atButton, t.turn_id)).toMatchObject({ ok: false, message: "Nothing from this turn is left to undo." });
+    expect(undoTurn(s.db, atButton, t.turn_id)).toMatchObject({ ok: false, message: "Nothing was undone: nothing from this turn is left to undo. What it changed is already back as it was." });
     expect(answerOf(s.db, s.questions[0].requirement_id)).toBeDefined();
     expect(eventsOf(s.db, "response_item.drafted")[0]).toMatchObject({ actor_type: "system" });
     expect(s.db.select().from(S.response_items).where(and(eq(S.response_items.requirement_id, s.questions[0].requirement_id))).all()).toHaveLength(1);

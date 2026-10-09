@@ -9,7 +9,8 @@ import { isClosed } from "@/lib/rfp/lifecycle";
 import type { UntrustedSource } from "@/lib/ask/untrusted";
 import type { Principal } from "./principal";
 import { once } from "./calls";
-import { refuse, type ActionRefusal } from "./refusal";
+import type { ActionRefusal } from "./refusal";
+import { closedRefusal, refusal } from "./refusals";
 
 /**
  * WO-ask step 0a. Every act in the app is defined once, here, and the page's button, Ask and an
@@ -104,10 +105,10 @@ export interface ActionDef<S extends z.ZodType = z.ZodType, R = unknown> {
 
 /**
  * D-181: Reopen, debrief and outcome are the acts that work on a closed RFP, and each says so with
- * `closedOk`. So do making the go/no-go summary and sharing its link: a no pursue closes the RFP, and
+ * `closedOk`. So do making the go/no-go summary and sharing or withdrawing its link: a no pursue closes the RFP, and
  * the summary of that call is still worth reading (D-181, amended 9 Oct).
  */
-export const closedOkAllowed = (name: string) => name === "rfp_reopen" || name === "go_no_go_make" || name === "go_no_go_link" || name.startsWith("debrief_") || name.startsWith("outcome_");
+export const closedOkAllowed = (name: string) => name === "rfp_reopen" || name === "go_no_go_make" || name === "go_no_go_link" || name === "go_no_go_unlink" || name.startsWith("debrief_") || name.startsWith("outcome_");
 
 export function defineAction<S extends z.ZodType, R>(def: ActionDef<S, R>): ActionDef<S, R> {
   if (!/^[a-z][a-z0-9_]*$/.test(def.name)) throw new Error(`An action's name is lower case, digits and underscores: "${def.name}".`);
@@ -132,13 +133,6 @@ const withField: z.core.$ZodErrorMap = (iss) => {
   return path && message ? `${path}: ${message}` : undefined;
 };
 
-const ROLE_REFUSAL: Record<Who, string> = {
-  writer: "Your role can see this but not change it. Ask a super admin if you need to.",
-  super_admin: "Only a super admin can make this change.",
-};
-
-const CLOSED_AS: Record<string, string> = { won_closed: "won", lost_closed: "lost", no_pursue_closed: "not pursued", cancelled_closed: "cancelled", withdrawn_closed: "withdrawn" };
-
 /**
  * The first steps of `runAction`, which a card also takes before it is made and again when it is
  * pressed: Ask may act at all, the input is parsed, `who` is checked, and a closed RFP is refused
@@ -147,18 +141,18 @@ const CLOSED_AS: Record<string, string> = { won_closed: "won", lost_closed: "los
 export function checkAction<S extends z.ZodType>(def: ActionDef<S, unknown>, principal: Principal, raw: unknown, db: Db): { ok: true; input: z.output<S> } | ActionRefusal {
   // WO-ask step 2: Ask's door is open only while Ask may act (`askActsOn`). Checked here as well as by the
   // press route, which presses a card as Ask (`via: "ask"`), so a card made while it could act runs nothing once the switch is off.
-  if (principal.via === "ask" && !askActsOn()) return refuse("not_allowed", "Ask can't make changes here yet. Make this change on the page.");
+  if (principal.via === "ask" && !askActsOn()) return refusal("ask_acts_off");
   const parsed = def.input.safeParse(raw, { error: withField });
-  if (!parsed.success) return refuse("invalid_input", parsed.error.issues[0]?.message || "That input doesn't fit this act.");
+  if (!parsed.success) return refusal("input_misfit", { says: parsed.error.issues[0]?.message });
   const input = parsed.data;
 
   const allowed = def.who === "super_admin" ? principal.role === "super_admin" : principal.role === "super_admin" || principal.role === "writer";
-  if (!allowed) return refuse("not_allowed", ROLE_REFUSAL[def.who]);
+  if (!allowed) return refusal(def.who === "super_admin" ? "role_super_admin" : "role_writer");
 
   const rfp_id = def.rfp?.(input);
   if (rfp_id && !def.closedOk) {
     const state = db.select({ s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()?.s;
-    if (isClosed(state)) return refuse("rfp_closed", `This RFP is closed (${CLOSED_AS[state!] ?? "closed"}), so nothing on it changes. A super admin can reopen one that was closed by hand.`);
+    if (isClosed(state)) return closedRefusal(state);
   }
   return { ok: true, input };
 }

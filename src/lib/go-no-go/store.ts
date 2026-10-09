@@ -82,6 +82,18 @@ export function newerGoNoGo(db: Db, rfp_id: string, sequence: number): string | 
   );
 }
 
+/** The newest version after this one, by sequence, or null when this is the newest: a link to an older version says so. */
+export function newerGoNoGoSequence(db: Db, rfp_id: string, sequence: number): number | null {
+  return (
+    db
+      .select({ sequence: workflow_events.sequence })
+      .from(workflow_events)
+      .where(and(made(rfp_id), gt(workflow_events.sequence, sequence)))
+      .orderBy(desc(workflow_events.sequence))
+      .get()?.sequence ?? null
+  );
+}
+
 /** Records a download of one version, with its hash, never its words. */
 export function recordGoNoGoExport(db: Db, input: { rfp_id: string; actor_id: string; version: GoNoGoVersion; format: "docx" }): void {
   recordEvent(db, {

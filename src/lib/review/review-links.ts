@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, ne } from "drizzle-orm";
 import { policy } from "@/config/policy";
 import type { Db } from "@/lib/domain/db";
 import { REVIEWER_ACTION } from "@/lib/domain/enums";
@@ -7,6 +7,7 @@ import { holdForVerdict } from "@/lib/library/expert-verdicts";
 import { content_items, intake_events, people, response_items, review_requests, sme_questions } from "@/lib/domain/schema";
 import { editContentItem } from "@/lib/library/edit";
 import { afterRecheckReview } from "@/lib/library/recheck-packets";
+import { goNoGoVersion, newerGoNoGoSequence } from "@/lib/go-no-go/store";
 import { recordAnswer } from "./sme";
 import { editResponse } from "./states";
 import { firstName } from "@/lib/text/first-name";
@@ -68,7 +69,9 @@ export type CreateResult = { ok: true; request: ReviewRequestRow; token: string;
 export function createReviewRequest(
   db: Db,
   input: {
-    target_type: "response_item" | "content_item" | "sme_question" | "intake_event";
+    target_type: "response_item" | "content_item" | "sme_question" | "intake_event" | "go_no_go_summary";
+    /** A go/no-go summary link names the version it shares: its event sequence. */
+    version?: number;
     target_id: string;
     reviewer_person_id: string;
     requested_by: string;
@@ -92,6 +95,10 @@ export function createReviewRequest(
     const item = db.select({ id: intake_events.intake_event_id }).from(intake_events).where(eq(intake_events.intake_event_id, input.target_id)).get();
     if (!item) return { ok: false, message: "No such intake item." };
     frame = { rfp_id: null, version: null, retrieval_snapshot_id: null };
+  } else if (input.target_type === "go_no_go_summary") {
+    // One frozen version of an RFP's summary, to read: the target is the RFP, the version its event sequence.
+    if (input.version == null || !goNoGoVersion(db, input.target_id, input.version)) return { ok: false, message: "No such summary version." };
+    frame = { rfp_id: input.target_id, version: input.version, retrieval_snapshot_id: null };
   } else if (input.target_type === "sme_question") {
     const q = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, input.target_id)).get();
     if (!q) return { ok: false, message: "No such question." };
@@ -152,7 +159,11 @@ export function resolveReviewLink(db: Db, token: string, now = new Date()): Link
         .get();
       if (latest && latest.version > (request.version ?? target.version)) superseded = { latest_version: latest.version, latest_response_item_id: latest.response_item_id };
     }
-  } else if (request.version !== null) {
+  } else if (request.target_type === "go_no_go_summary") {
+    // A newer version doesn't close the link: the page still shows the version sent, and says a newer one exists.
+    const newer = request.version === null ? null : newerGoNoGoSequence(db, request.target_id, request.version);
+    if (newer !== null) superseded = { latest_version: newer, latest_response_item_id: request.target_id };
+  } else if (request.target_type === "content_item" && request.version !== null) {
     // Links made before library versions existed carry no version and never go stale.
     const item = db.select({ version: content_items.version }).from(content_items).where(eq(content_items.content_item_id, request.target_id)).get();
     if (item && item.version > request.version) superseded = { latest_version: item.version, latest_response_item_id: request.target_id };
@@ -182,6 +193,7 @@ export function recordReview(
   if (link.superseded) return { ok: false, message: `The answer changed after this link was made. Version ${link.superseded.latest_version} needs a new link.` };
 
   if (link.request.target_type === "intake_event") return { ok: false, message: "This link asks whether to pursue an opportunity. Answer it on its page." };
+  if (link.request.target_type === "go_no_go_summary") return { ok: false, message: "This link shares a summary to read. There's nothing to record on it." };
   const action = input.action as ReviewerAction;
   if (!REVIEWER_ACTION.includes(action)) return { ok: false, message: "Choose one of the six actions." };
   const reason = input.reason?.trim() ?? "";
@@ -306,7 +318,8 @@ export function reviewRequestsFor(db: Db, rfp_id: string, now = new Date()) {
     .select({ request: review_requests, reviewer: people.name, department: people.department })
     .from(review_requests)
     .innerJoin(people, eq(people.person_id, review_requests.reviewer_person_id))
-    .where(eq(review_requests.rfp_id, rfp_id))
+    // A shared go/no-go summary is read, not reviewed: its links are listed on the summary's own page.
+    .where(and(eq(review_requests.rfp_id, rfp_id), ne(review_requests.target_type, "go_no_go_summary")))
     .orderBy(desc(review_requests.created_at))
     .all()
     .map(({ request, reviewer, department }) => ({

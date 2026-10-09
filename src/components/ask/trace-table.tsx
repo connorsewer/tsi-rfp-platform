@@ -28,7 +28,7 @@ export const ENDED: Record<TurnStatus, string> = {
 /** Each tool as a count of what it did: "4 page reads". */
 const NOUN: Record<string, [one: string, many: string]> = {
   page_read: ["page read", "page reads"],
-  page_open: ["page opened", "pages opened"],
+  page_open: ["page linked", "pages linked"],
   app_search: ["app search", "app searches"],
   library_search: ["library search", "library searches"],
   file_read: ["file read", "file reads"],

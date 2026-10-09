@@ -1,0 +1,72 @@
+{
+ "key": "ba5d12a5dc5cfebcfedce082ee5172e6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_048462f8e57e171b006ac91048dbe087d2b239ecd29fe9a27f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_048462f8e57e171b006ac91048dbe087d2b239ecd29fe9a27f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_048462f8e57e171b006ac91048dbe087d2b239ecd29fe9a27f",
+   "delta": "Today shows **15 items needing attention**, **one waiting on someone else**, and **11 done**. [[/today]] The immediate priorities are six intake decisions and Denver Health’s overdue pursue decision. [[classify_intake:queue]][[record_decision:⟨id:2⟩]]\n\nThe team is also waiting on an overdue response from Dani Smathers about MFA coverage and service-account exceptions for SGI. [[waiting_sme:⟨id:10⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_048462f8e57e171b006ac91048dbe087d2b239ecd29fe9a27f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_048462f8e57e171b006ac91048dbe087d2b239ecd29fe9a27f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7127,
+     "noCache": 3,
+     "cacheRead": 6778,
+     "cacheWrite": 346
+    },
+    "outputTokens": {
+     "total": 133,
+     "text": 133,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7127,
+     "input_tokens_details": {
+      "cache_write_tokens": 346,
+      "cached_tokens": 6778
+     },
+     "output_tokens": 133,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7260
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_048462f8e57e171b006ac910481f8487d2987352ce3d5f7e94",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

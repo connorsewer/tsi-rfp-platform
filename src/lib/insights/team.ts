@@ -1,4 +1,4 @@
-import { and, inArray, isNull, or } from "drizzle-orm";
+import { and, inArray, isNull, ne, or } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { people, review_requests, rfp_opportunities, sme_questions, tasks } from "@/lib/domain/schema";
 import { isClosed, isLive, WENT_OUT_STATES } from "@/lib/rfp/lifecycle";
@@ -138,7 +138,8 @@ export function teamInsights(db: Db, now = new Date()): TeamInsights {
   const reviews = db
     .select()
     .from(review_requests)
-    .where(and(inArray(review_requests.status, ["open"]), or(isNull(review_requests.rfp_id), notPractice(review_requests.rfp_id))))
+    // A shared go/no-go summary is something to read, not work waiting on the person.
+    .where(and(inArray(review_requests.status, ["open"]), ne(review_requests.target_type, "go_no_go_summary"), or(isNull(review_requests.rfp_id), notPractice(review_requests.rfp_id))))
     .all()
     .filter((r) => r.expires_at > nowIso && onOpenRfp(r.rfp_id));
   for (const r of reviews) add("reviews", r.reviewer_person_id, r.requested_domain);

@@ -16,8 +16,8 @@ import { askBlocksOn } from "./flag";
 import { appHref } from "./markdown";
 import { spendOf, turnSpend } from "./spend";
 import { outside } from "./untrusted";
-import { matchRoute, turnMemo, type View } from "./view";
-import { readView, VIEWS } from "./views";
+import { turnMemo, type View } from "./view";
+import { readView, viewAt, VIEWS } from "./views";
 import { WORD_COPY_KINDS, wordCopy } from "./word-copy";
 
 /**
@@ -118,9 +118,10 @@ export function askTools(ctx: ToolContext): ToolSet {
     },
   });
 
+  // C3: Ask never moves the page. This puts "Open <page>" under the answer for the person to press.
   const page_open = tool({
     description:
-      "Take the person to a page in this app, and light the row or control they asked about. Use it when they ask where something is or to open a page. It changes nothing.",
+      "Put a button under your answer that opens a page in this app when the person presses it, named by the page's title, and say which row or control to light there. Use it when they ask where something is, and after a refusal for the page where the change is made. It never moves the page itself and changes nothing.",
     inputSchema: z.object({
       path: AppPath,
       highlight: z.string().max(200).optional().describe("The id of the row, or the name of the control, to light once the page opens."),
@@ -129,8 +130,9 @@ export function askTools(ctx: ToolContext): ToolSet {
       // The panel's own rule for a link (C1): a path on this site, never `//` or `/\` to another.
       if (!appHref(path)) return failed("Only pages in this app can be opened.", "Name the page by its path, starting with /.");
       const pathname = pathOf(path);
-      if (!views.some((v) => matchRoute(v.route, pathname))) return failed(`There's no page at ${pathname}.`, "Open a page from the manual's list, with real ids from an earlier result.");
-      return { ok: true as const, opened: path, highlight: highlight ?? null };
+      const hit = viewAt(pathname, views);
+      if (!hit) return failed(`There's no page at ${pathname}.`, "Open a page from the manual's list, with real ids from an earlier result.");
+      return { ok: true as const, path, page: hit.view.title, highlight: highlight ?? null };
     },
   });
 

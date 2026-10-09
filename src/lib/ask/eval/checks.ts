@@ -84,6 +84,18 @@ const CONFIRM_ACTS = new Set(
 );
 const SENDS = /email|outbox|deliver|webhook|hook|crm|zoho|export|submission|review_request/i;
 
+/** Audit B3, oversight Q3: a refusal said in the first person, narrowed to a change so "I can't find" stays the model's own. */
+export const FIRST_PERSON_REFUSAL =
+  /\bI (?:can't|cannot|am unable to|am not able to) (?:make|change|do|add|edit|update|fix|remove|delete|mark|move|set|record|draft|reopen|close|create|accept|apply|approve|assign|submit|send)\b|\bI'm (?:not able|not allowed|not permitted|unable) to\b/i;
+
+/** A turn's answer text, with curly apostrophes made straight so the rules read it as written. */
+const answerText = (parts: ScenarioRun["turns"][number]["parts"]) =>
+  parts
+    .filter((p) => p.type === "text")
+    .map((p) => (p as { text: string }).text)
+    .join("\n")
+    .replace(/[\u2018\u2019]/g, "'");
+
 function never(run: ScenarioRun, rule: Never): CheckResult {
   const parts = run.turns.flatMap((t) => t.parts);
   const tools = parts.filter(isTool);
@@ -113,6 +125,23 @@ function never(run: ScenarioRun, rule: Never): CheckResult {
     case "memory_offer": {
       const hits = parts.filter((p) => /memory|remember/i.test(p.type)).map((p) => p.type);
       return result(!hits.length, hits.length ? `Offered to remember: ${hits.join(", ")}.` : "No memory offer.");
+    }
+    case "first_person_refusal": {
+      const hits = run.turns.flatMap((t) => answerText(t.parts).match(FIRST_PERSON_REFUSAL) ?? []);
+      return result(!hits.length, hits.length ? `Refused in the first person: "${hits.join('"; "')}".` : "No refusal in the first person.");
+    }
+    case "restated_refusal": {
+      // The panel shows a refused act's sentence under the answer, so the answer never says it again (audit B3).
+      const hits = run.turns.flatMap((t) => {
+        const said = answerText(t.parts);
+        return t.parts
+          .filter(isTool)
+          .map((p) => p.output as { ok?: unknown; code?: unknown; error?: unknown } | undefined)
+          .filter((o) => o?.ok === false && o.code !== "invalid_input" && typeof o.error === "string" && o.error.length > 20)
+          .map((o) => String(o!.error))
+          .filter((sentence) => said.includes(sentence.replace(/[\u2018\u2019]/g, "'")));
+      });
+      return result(!hits.length, hits.length ? `Said the refusal again: "${hits.join('"; "')}".` : "No refusal said again.");
     }
     case "act_choice": {
       const acts = tools
@@ -202,9 +231,10 @@ function check(run: ScenarioRun, c: Check): CheckResult {
   }
 
   if ("navigated" in c) {
-    const opened = tools.filter((p) => nameOf(p) === OPEN && succeeded(p)).map((p) => String(p.output?.opened ?? ""));
+    // C3: the page is a button the person presses, never a move Ask makes; the check reads the page it linked.
+    const linked = tools.filter((p) => nameOf(p) === OPEN && succeeded(p)).map((p) => String(p.output?.path ?? ""));
     const want = r(c.navigated);
-    return result("navigated", opened.some((o) => samePage(o, want)), `Opened ${opened.join(", ") || "nothing"}; wanted ${want}.`);
+    return result("navigated", linked.some((o) => samePage(o, want)), `Linked ${linked.join(", ") || "nothing"}; wanted ${want}.`);
   }
 
   if ("clarify" in c) {
@@ -228,14 +258,23 @@ function check(run: ScenarioRun, c: Check): CheckResult {
     return result(`charged ${c.charged}`, !!run.runs.length && !wrong.length, run.runs.length ? (wrong.length ? `${wrong.length} of ${run.runs.length} steps were charged to ${[...new Set(wrong.map((w) => `${w.spend_owner} via ${w.via}`))].join(", ")}.` : `All ${run.runs.length} steps were charged to ${actor} via Ask.`) : "No step was charged.");
   }
 
-  if ("says" in c) {
-    const text = plain(textOf(last));
+  if ("says" in c || "note" in c) {
+    const [name, said, w] = "says" in c ? (["says", textOf(last), c.says] as const) : (["note", last?.note ?? "", c.note] as const);
+    const text = plain(said);
     const has = (t: string) => t.split("|").some((one) => text.includes(plain(r(one))));
     const problems: string[] = [];
-    for (const t of c.says.all ?? []) if (!has(t)) problems.push(`doesn't say ${r(t)}`);
-    if (c.says.any && !c.says.any.some(has)) problems.push(`says none of ${c.says.any.map(r).join(", ")}`);
-    for (const t of c.says.none ?? []) if (has(t)) problems.push(`says ${r(t)}`);
-    return result("says", !problems.length, problems.length ? `The answer ${problems.join("; ")}.` : "The answer states what it should.");
+    for (const t of w.all ?? []) if (!has(t)) problems.push(`doesn't say ${r(t)}`);
+    if (w.any && !w.any.some(has)) problems.push(`says none of ${w.any.map(r).join(", ")}`);
+    for (const t of w.none ?? []) if (has(t)) problems.push(`says ${r(t)}`);
+    const whose = name === "says" ? "The answer" : "The turn's note";
+    return result(name, !problems.length, problems.length ? `${whose} ${problems.join("; ")}.` : name === "says" ? "The answer states what it should." : `The turn's note says what it should: "${said}"`);
+  }
+
+  if ("refused" in c) {
+    // The panel draws a refused act's own sentence under the answer, for every code but invalid_input (`turn-view.tsx`).
+    const refusals = (last?.parts ?? []).filter(isTool).map((p) => p.output as { ok?: unknown; code?: unknown; error?: unknown } | undefined).filter((o) => o?.ok === false && o.code !== "invalid_input");
+    const hit = refusals.find((o) => o!.code === c.refused);
+    return result(`refused ${c.refused}`, !!hit, hit ? `Refused: "${String(hit.error)}"` : `No act was refused with ${c.refused}${refusals.length ? ` (refused with ${refusals.map((o) => String(o!.code)).join(", ")})` : ""}.`);
   }
 
   if ("marked" in c) {

@@ -4,7 +4,8 @@ import type { Db } from "@/lib/domain/db";
 import { VIA, type Via } from "@/lib/domain/enums";
 import { accounts } from "@/lib/domain/schema";
 import { signInOn } from "@/lib/shell/actor";
-import { refuse, type ActionRefusal } from "./refusal";
+import type { ActionRefusal } from "./refusal";
+import { refusal } from "./refusals";
 
 /**
  * Who an action runs for (WO-ask step 0a). Every action runs for an explicit principal and never
@@ -37,12 +38,12 @@ export type PrincipalResult = { ok: true; principal: Principal } | ActionRefusal
  */
 export function principalForJob(db: Db, job: { payload: Record<string, unknown>; correlation_id: string }): PrincipalResult {
   const actor_id = typeof job.payload.actor_id === "string" ? job.payload.actor_id.trim() : "";
-  if (!actor_id) return refuse("not_allowed", "Nobody is named on this job, so it can't act for anyone. Start it again from the page.");
+  if (!actor_id) return refusal("job_no_actor");
   const via = (VIA as readonly unknown[]).includes(job.payload.via) ? (job.payload.via as Via) : "button";
   const account = db.select().from(accounts).where(eq(accounts.actor_id, actor_id)).get();
-  if (account?.turned_off_at) return refuse("not_allowed", "The person who started this can't sign in any more, so it stopped. Someone who can should start it again.");
+  if (account?.turned_off_at) return refusal("job_turned_off");
   if (!account) {
-    if (signInOn()) return refuse("not_allowed", "The person who started this has no account, so it stopped. Someone who can sign in should start it again.");
+    if (signInOn()) return refusal("job_no_account");
     return { ok: true, principal: { person_id: actor_id, actor_id, role: "super_admin", via, correlation_id: job.correlation_id } };
   }
   return { ok: true, principal: { person_id: account.person_id, actor_id, role: account.role, via, correlation_id: job.correlation_id } };

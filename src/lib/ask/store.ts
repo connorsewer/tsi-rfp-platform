@@ -3,13 +3,16 @@ import { and, asc, desc, eq, inArray, isNull, lt, max, notExists, sql } from "dr
 import type { UIMessage } from "ai";
 import type { Principal } from "@/lib/actions/principal";
 import { keptOutcome } from "@/lib/actions/calls";
-import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
+import type { ActionRefusal } from "@/lib/actions/refusal";
+import { note, refusal } from "@/lib/actions/refusals";
 import type { Db } from "@/lib/domain/db";
 import type { ASK_SCOPE, ASK_TURN_STATUS, ModelTier } from "@/lib/domain/enums";
 import type { WorkflowEventRow } from "@/lib/domain/events";
 import { action_calls, ask_conversations, ask_parts, ask_turns, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { sourcesIn, type UntrustedSource } from "./untrusted";
 import { MAX_RETRIES } from "./retry";
+import type { Tx } from "@/lib/domain/tx";
+import { swapColumn, type Swap } from "@/lib/people/words";
 
 /**
  * WO-ask step 0b (H4, H7). Where Ask keeps what was said. A conversation belongs to one person and
@@ -72,9 +75,9 @@ export function openConversation(
 ): { ok: true; conversation: Conversation } | ActionRefusal {
   const rfp_id = input.rfp_id ?? null;
   if (input.scope === "rfp") {
-    if (!rfp_id) return refuse("invalid_input", "A conversation about an RFP names the RFP.");
-    if (!db.select({ id: rfp_opportunities.rfp_id }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()) return refuse("invalid_input", "That RFP can't be found.");
-  } else if (rfp_id) return refuse("invalid_input", "Only a conversation about one RFP is filed under it.");
+    if (!rfp_id) return refusal("conversation_needs_rfp");
+    if (!db.select({ id: rfp_opportunities.rfp_id }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()) return refusal("conversation_rfp_missing");
+  } else if (rfp_id) return refusal("conversation_one_rfp");
   const conversation = db
     .insert(ask_conversations)
     .values({ person_id: principal.person_id, actor_id: principal.actor_id, scope: input.scope, rfp_id, title: input.title?.trim() || null })
@@ -89,7 +92,7 @@ function owned(db: Db, principal: Principal, conversation_id: string): Conversat
   return c && c.actor_id === principal.actor_id ? c : null;
 }
 
-const notYours = () => refuse("not_allowed", "That conversation can't be found.");
+const notYours = () => refusal("conversation_missing");
 
 // ------------------------------------------------------------------ turns
 
@@ -105,18 +108,18 @@ export function startTurn(
 ): { ok: true; turn_id: string; ordinal: number } | ActionRefusal | Busy {
   const conversation = owned(db, principal, input.conversation_id);
   if (!conversation) return notYours();
-  if (!input.message.length) return refuse("invalid_input", "A turn starts with a message.");
+  if (!input.message.length) return refusal("message_empty");
   const now = input.now ?? new Date();
   interruptStale(db, { now, conversation_id: conversation.conversation_id });
   if (input.replaces_turn_id) {
     const replaced = db.select().from(ask_turns).where(eq(ask_turns.turn_id, input.replaces_turn_id)).get();
     if (!replaced || replaced.conversation_id !== conversation.conversation_id || replaced.status === "running")
-      return refuse("invalid_input", "Only a finished question in this conversation can be edited.");
+      return refusal("edit_unfinished");
   }
   maybePrune(db);
 
   const turn_id = `ask.${principal.actor_id}.${randomUUID()}`;
-  const busy: Busy = { ok: false, code: "busy", message: "Ask is still answering in this conversation. Wait for it, or stop it." };
+  const busy: Busy = { ok: false, code: "busy", message: note("busy_answering") };
   try {
     const ordinal = db.transaction((tx) => {
       if (tx.select({ id: ask_turns.turn_id }).from(ask_turns).where(and(eq(ask_turns.conversation_id, conversation.conversation_id), eq(ask_turns.status, "running"))).get()) return null;
@@ -161,7 +164,7 @@ export function startTurn(
  */
 export function resumeTurn(db: Db, principal: Principal, turn_id: string, now: Date = new Date()): { ok: true; turn: Turn } | ActionRefusal | Busy {
   const row = db.select().from(ask_turns).where(eq(ask_turns.turn_id, turn_id)).get();
-  if (!row || row.actor_id !== principal.actor_id || !owned(db, principal, row.conversation_id)) return refuse("not_allowed", "That turn can't be found.");
+  if (!row || row.actor_id !== principal.actor_id || !owned(db, principal, row.conversation_id)) return refusal("turn_missing");
   interruptStale(db, { now, conversation_id: row.conversation_id });
   const latest = sql`${ask_turns.ordinal} = (select max(t.ordinal) from ask_turns t where t.conversation_id = ${row.conversation_id})`;
   let claimed: Turn | undefined;
@@ -173,15 +176,15 @@ export function resumeTurn(db: Db, principal: Principal, turn_id: string, now: D
       .returning()
       .get();
   } catch (err) {
-    if (/UNIQUE constraint failed: ask_turns\.conversation_id/.test(String(err))) return { ok: false, code: "busy", message: "Ask is still answering in this conversation. Wait for it, or stop it." };
+    if (/UNIQUE constraint failed: ask_turns\.conversation_id/.test(String(err))) return { ok: false, code: "busy", message: note("busy_answering") };
     throw err;
   }
   if (!claimed) {
     const after = db.select().from(ask_turns).where(eq(ask_turns.turn_id, turn_id)).get()!;
-    if (after.status === "running") return { ok: false, code: "busy", message: "Ask is already trying this again." };
-    if (after.status !== "failed") return refuse("invalid_input", "Only a turn that failed can be tried again.");
-    if (after.retries >= MAX_RETRIES) return refuse("invalid_input", `Ask has tried this ${MAX_RETRIES} times. Ask it again in your own words.`);
-    return refuse("invalid_input", "The conversation has moved on since. Ask it again.");
+    if (after.status === "running") return { ok: false, code: "busy", message: note("busy_retrying") };
+    if (after.status !== "failed") return refusal("retry_not_failed");
+    if (after.retries >= MAX_RETRIES) return refusal("retry_max", { tries: MAX_RETRIES });
+    return refusal("retry_moved_on");
   }
   liveIn(db).add(turn_id);
   db.update(ask_conversations).set({ updated_at: iso(now) }).where(eq(ask_conversations.conversation_id, claimed.conversation_id)).run();
@@ -465,6 +468,48 @@ export function readFromOutside(db: Db, principal: Principal, conversation_id: s
   const sources = sourcesIn(parts.map((p) => p.part));
   // Turns pruned since it was marked took their parts with them; the mark stays.
   return sources.length ? sources : ["unlabelled"];
+}
+
+// ----------------------------------------------------------------- erasure
+
+/** G-11b. Everything a person said to Ask goes with them: their conversations, turns and parts. Erasure waits while one of their turns runs. */
+export function forgetConversations(db: Db | Tx, person_id: string): number {
+  return db.delete(ask_conversations).where(eq(ask_conversations.person_id, person_id)).run().changes;
+}
+
+/** The note a turn waiting on its person gets when erasure changed what it says. */
+export const ENDED_BY_ERASURE = "Ended when a person was erased";
+
+/**
+ * G-11b. Takes a person's name, email, phone and actor id out of everything Ask kept: conversation
+ * titles, every saved part (Retry resumes from them), each turn's context (the text selected) and
+ * note, and kept tool results. The erased person's own conversations are gone by then
+ * (forgetConversations); a kept call filed under one of their turns takes the new turn id, uuid
+ * kept, as the events and runs of that turn do. Ids, status, ordinals and times of other people's
+ * turns stay. A turn still waiting on its person whose words changed ends, so nobody answers a
+ * question that no longer says what it asked.
+ */
+export function replaceWords(db: Db | Tx, swaps: Swap[], now: Date = new Date()): { titles: number; parts: number; turns: number; calls: number; ended: number } {
+  // A kept call is keyed by its turn (`<turn id>:<call>`): it takes the same new turn id as the events it wrote.
+  const ids = swaps.filter((s) => s.kind === "ask");
+  for (const column of ["idempotency_key", "correlation_id"]) swapColumn(db, { table: "action_calls", key: "idempotency_key", column, json: false }, ids);
+  const titles = swapColumn(db, { table: "ask_conversations", key: "conversation_id", column: "title", json: false }, swaps).length;
+  const partIds = swapColumn(db, { table: "ask_parts", key: "part_id", column: "part", json: true }, swaps);
+  const turnIds = new Set([
+    ...swapColumn(db, { table: "ask_turns", key: "turn_id", column: "context", json: true }, swaps),
+    ...swapColumn(db, { table: "ask_turns", key: "turn_id", column: "note", json: false }, swaps),
+  ]);
+  const calls = swapColumn(db, { table: "action_calls", key: "idempotency_key", column: "result", json: true }, swaps).length;
+  const touched = new Set(turnIds);
+  if (partIds.length) for (const r of db.select({ t: ask_parts.turn_id }).from(ask_parts).where(inArray(ask_parts.part_id, partIds)).all()) touched.add(r.t);
+  const ended = touched.size
+    ? db
+        .update(ask_turns)
+        .set({ status: "stopped", note: ENDED_BY_ERASURE, finished_at: iso(now) })
+        .where(and(inArray(ask_turns.turn_id, [...touched]), eq(ask_turns.status, "needs_you")))
+        .run().changes
+    : 0;
+  return { titles, parts: partIds.length, turns: turnIds.size, calls, ended };
 }
 
 // --------------------------------------------------------------- retention

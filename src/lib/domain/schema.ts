@@ -1540,3 +1540,21 @@ export const ask_parts = sqliteTable(
   },
   (t) => [uniqueIndex("ask_parts_turn_ordinal_idx").on(t.turn_id, t.ordinal)],
 );
+
+/**
+ * G-32b. The request limits' counts (D-052), kept in the database so a restart doesn't hand a
+ * password guesser or a flood a fresh window. One row per counter and key (an address, or an agent
+ * key's id), holding the current fixed window. Rows whose window has passed are pruned as hits arrive.
+ * Also counts the browser's CSP reports per directive for Settings › System (G-32a).
+ */
+export const request_counters = sqliteTable(
+  "request_counters",
+  {
+    scope: text().notNull(),
+    key: text().notNull(),
+    /** Epoch milliseconds the current window opened. */
+    window_start: integer().notNull(),
+    count: integer().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.scope, t.key] }), index("request_counters_window_idx").on(t.window_start)],
+);

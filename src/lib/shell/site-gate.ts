@@ -14,7 +14,7 @@ export type GateResult = "open" | "allowed" | "challenge";
 
 export function checkSiteGate(pathname: string, authorization: string | null, password = process.env.SITE_PASSWORD): GateResult {
   if (!password) return "open";
-  if (isReviewPath(pathname) || isAgentPath(pathname) || pathname === HEALTH_PATH || pathname === SECURITY_TXT_PATH || pathname.startsWith("/welcome/")) return "open";
+  if (isReviewPath(pathname) || isAgentPath(pathname) || pathname === HEALTH_PATH || pathname === SECURITY_TXT_PATH || pathname === CSP_REPORT_PATH || pathname.startsWith("/welcome/")) return "open";
   return hasSiteAccess(authorization, password) ? "allowed" : "challenge";
 }
 
@@ -35,12 +35,18 @@ export const HEALTH_PATH = "/api/health";
 export const SECURITY_TXT_PATH = "/.well-known/security.txt";
 
 /**
+ * G-32a. Browsers post what the page script policy blocked here, without a session or password.
+ * The route keeps only the rule and where (redacted) and counts it; it reads and returns nothing.
+ */
+export const CSP_REPORT_PATH = "/api/csp-report";
+
+/**
  * D-157. With sign-in on, the only paths a request without a session reaches. Each carries its
  * own credential (a review or invite token, an agent key) or none worth having (the healthcheck).
  * Everything else is closed by default; route-gates.test.ts holds every page and route to this.
  */
 export function openWithoutSession(pathname: string): boolean {
-  return isReviewPath(pathname) || isAgentPath(pathname) || isSignInPath(pathname) || pathname === HEALTH_PATH || pathname === SECURITY_TXT_PATH;
+  return isReviewPath(pathname) || isAgentPath(pathname) || isSignInPath(pathname) || pathname === HEALTH_PATH || pathname === SECURITY_TXT_PATH || pathname === CSP_REPORT_PATH;
 }
 
 /** The paths an outside reviewer opens without the site password. */

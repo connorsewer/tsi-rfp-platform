@@ -21,7 +21,7 @@ That is a large change to the code being demoed on Friday 2026-09-25. A host wit
 | `SITE_PASSWORD` gate (`src/lib/shell/site-gate.ts`, `src/proxy.ts`) | Browser password prompt on every page when the variable is set. Any username. Off when unset, so the laptop is unaffected. Review links (`/r/<token>`, D-018) stay open because the token is their credential; they show only their own review, and ⌘K search checks the password itself (D-046). |
 | `ADMIN_PASSWORD` gate (`src/lib/shell/admin-gate.ts`) | Super-admin edits (People, RFP details, closing or reopening an RFP) ask for this second password once per browser, then stay unlocked for 12 hours. Off when unset. Stands in for a super admin role while sign-in is off. |
 | `SIGN_IN` (D-089, `src/lib/auth/accounts.ts`, `src/proxy.ts`) | Off unless set to `on`. On, each person signs in with their People email and a password; the site password is no longer asked. The first visit sets up the first super admin with the admin password (or the site password). Super admins invite everyone else from People. Turn it off again and the site is back to the shared password. |
-| `OPERATOR_EMAILS` (G-08, D-183, `src/lib/shell/operator.ts`) | The operator keeps the platform: AI models and provider keys, backups, CRM write-back, agent key lanes and wake addresses. Comma-separated emails, matched against the signed-in super admin's People email. Unset, every super admin is an operator, as before; set with sign-in off, nobody is, because the demo actor has no email. Settings shows everyone else who keeps those groups, by name. Nothing in the app grants it, so only someone with Railway access can. |
+| `OPERATOR_EMAILS` (G-08, D-183, `src/lib/shell/operator.ts`) | The operator keeps the platform: AI models and provider keys, backups, the page script policy and its reports, CRM write-back, agent key lanes and wake addresses. Comma-separated emails, matched against the signed-in super admin's People email. Unset, every super admin is an operator, as before; set with sign-in off, nobody is, because the demo actor has no email. Settings shows everyone else who keeps those groups, by name. Nothing in the app grants it, so only someone with Railway access can. |
 | `CSP` (D-110, `src/lib/shell/csp.ts`) | The page script policy: only scripts carrying the page's nonce run. Unset, browsers report what the policy would block and nothing breaks. `enforce` blocks it; `off` sends no policy. Check the browser console on a few pages before setting `enforce`. |
 | `Dockerfile` | Two stages on Node 22: `npm ci` and `next build` with the compiler toolchain, then a run image without the toolchain or the build cache. It keeps `node_modules` (tsx included), `src`, `scripts` and `drizzle`, so `railway ssh -- npx tsx scripts/...` still works. Data lives under `/app/data`; mount a volume there. |
 | `scripts/start-hosted.sh` | Refuses to start without `SITE_PASSWORD`. Restores an uploaded snapshot, optionally seeds the UI fixture, then `next start`. |
@@ -139,6 +139,24 @@ PR ──merge──▶ main ──Railway──▶ staging  (own volume, fixtur
 ### Secret scan (G-06)
 
 CI's `security` job scans the files on each push with gitleaks (pinned, checksum checked; the `gitleaks/gitleaks-action` is the fallback if the download ever moves). It reads the files, not the history, so run one scan of the history once from a Mac with gitleaks installed: `gitleaks detect --source . --redact --config .gitleaks.toml`. Anything it finds is rotated with the provider, not just deleted.
+
+### Adding a dependency (G-06)
+
+Each new runtime package lands in its own PR. `package.json` takes a caret range, and the lockfile's `integrity` is the pin: `npm ci` refuses a tarball that doesn't match. Before the package goes in:
+- check the registry's `dist.integrity` against a hash of the packed tarball;
+- read what the tarball imports;
+- confirm it has no install scripts.
+
+On every later bump, three things each check one part:
+- Dependabot opens the PR.
+- The audit gate fails on a high or critical advisory.
+- `src/lib/deps/install-scripts.test.ts` fails if any package not on its list starts running a script on install.
+
+None of these reads the new code. Whoever reviews the bump reads the changelog and the tarball diff.
+
+| Package | Licence | Added for | Notes |
+|---|---|---|---|
+| `@shadcn/react` | MIT (Copyright (c) 2023 shadcn) | Ask's transcript scrolling (R6, `./message-scroller`) | No dependencies; imports only `react`; no install scripts |
 
 ## Later: Vercel
 
