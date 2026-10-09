@@ -1,10 +1,7 @@
 "use client";
 
-import { Recorder } from "@/components/shell/signed-in";
 import { Optional } from "@/components/tsi/form-field";
 import { Checkbox } from "@base-ui/react/checkbox";
-import { Radio } from "@base-ui/react/radio";
-import { RadioGroup } from "@base-ui/react/radio-group";
 import { Check, Copy, Minus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -12,7 +9,7 @@ import { useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { bulkDecision, bulkOwner, bulkReviewDate, bulkSendForReview, bulkTags, undoBulk, type BulkActionResult } from "@/app/content/bulk-actions";
 import { SubmitButton } from "@/components/tsi/submit-button";
-import { FIELD_LABEL, HELP, CHECKBOX } from "@/components/tsi/human-act";
+import { FIELD_LABEL, HELP, CHECKBOX, RecordsAs } from "@/components/tsi/human-act";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
@@ -22,6 +19,8 @@ import type { LibraryRow } from "@/lib/library/facets";
 import { cn } from "@/lib/utils";
 import { fmt, lobLabel, topicLabel } from "./labels";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
+import { TrustDecisionForm, trustMissing } from "./trust-decision-form";
+import { ReviewRequestFields, reviewMissing } from "@/components/write/review-link-form";
 import { useUndo } from "@/components/shell/undo";
 import { FormError } from "@/components/tsi/form-error";
 
@@ -33,7 +32,7 @@ const TITLES: Record<BulkMode, string> = {
   lob: "Change line of business",
   date: "Set next review date",
   review: "Send for review",
-  decision: "Record decision",
+  decision: "Record trust decision",
 };
 
 const ACTOR = "Nikki Parker";
@@ -163,7 +162,6 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
   const n = items.length;
   const people = useMemo(() => Object.entries(roster).sort((a, b) => a[1].localeCompare(b[1])), [roster]);
   const approveMax = usePolicy("bulk_approve_max").value;
-  const linkDays = usePolicy("review_link_expiry_days").value;
   const spec = choice ? BULK_TRUST_SPEC[choice] : null;
 
   const missing = (() => {
@@ -177,13 +175,11 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
       case "date":
         return clearDate || date ? null : "Pick a date.";
       case "review":
-        return n > REVIEW_LINK_MAX ? `One link carries up to ${REVIEW_LINK_MAX} entries.` : !reviewer ? "Choose a reviewer." : !note.trim() ? "Say what the reviewer should check." : null;
+        return n > REVIEW_LINK_MAX ? `One link carries up to ${REVIEW_LINK_MAX} entries.` : reviewMissing(reviewer, note);
       case "decision":
         if (!spec) return "Pick a decision.";
         if (isApproval(choice!) && n > approveMax) return `Approve up to ${approveMax} at once.`;
-        if (spec.needs === "conditions" && !conditions.trim()) return "Write the conditions.";
-        if (spec.needs === "note" && !note.trim()) return "Write why.";
-        return null;
+        return trustMissing(spec, { conditions, note, noteNeeded: spec.needs === "note" });
     }
   })();
 
@@ -249,7 +245,7 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
       case "review":
         return `Make one link for ${entries(n)}`;
       case "decision":
-        return spec ? `${spec.act} · ${entries(n)}` : "Record decision";
+        return spec ? `${spec.act} · ${entries(n)}` : "Record trust decision";
     }
   })();
 
@@ -311,6 +307,55 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
     );
   }
 
+  const onKeyDown = (e: React.KeyboardEvent<HTMLFormElement>) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+      e.preventDefault();
+      e.currentTarget.requestSubmit();
+    }
+  };
+
+  // B13: the trust decision is the one trust decision form, the same as the entry's sheet and the review queue.
+  if (mode === "decision") {
+    return (
+      <form
+        className="flex h-full flex-col"
+        onSubmit={(e) => {
+          e.preventDefault();
+          submit();
+        }}
+        onKeyDown={onKeyDown}
+      >
+        <SheetHeader className="pr-12">
+          <SheetTitle>{TITLES.decision}</SheetTitle>
+          <SheetDescription>{entries(n)} picked. Each entry gets its own decision on the record, under your name.</SheetDescription>
+        </SheetHeader>
+        <TrustDecisionForm
+          choices={BULK_TRUST_CHOICES.filter((c) => !isApproval(c) || approveMax > 0).map((c) => ({
+            value: c,
+            spec: BULK_TRUST_SPEC[c],
+            before: isApproval(c) && n > approveMax ? `Up to ${approveMax} at a time.` : undefined,
+            after: isApproval(c) ? "Entries a check flagged are left for their own page." : undefined,
+          }))}
+          choice={choice}
+          onChoice={setChoice}
+          conditions={conditions}
+          onConditions={setConditions}
+          note={note}
+          onNote={setNote}
+          noteNeeded={spec?.needs === "note"}
+          missing={missing}
+          pending={pending}
+          error={error}
+          act={submitLabel}
+          actorName={ACTOR}
+          lead={<Picked items={items} />}
+          bodyClassName="flex-1 overflow-y-auto px-4 pb-4"
+          footerClassName="border-t border-border p-4"
+        />
+      </form>
+    );
+  }
+
   return (
     <form
       className="flex h-full flex-col"
@@ -318,20 +363,13 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
         e.preventDefault();
         submit();
       }}
-      onKeyDown={(e) => {
-        if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
-          e.preventDefault();
-          e.currentTarget.requestSubmit();
-        }
-      }}
+      onKeyDown={onKeyDown}
     >
       <SheetHeader className="pr-12">
         <SheetTitle>{TITLES[mode]}</SheetTitle>
         <SheetDescription>
           {entries(n)} picked.{" "}
-          {mode === "decision"
-            ? "Each entry gets its own decision on the record, under your name."
-            : mode === "review"
+          {mode === "review"
               ? "One link opens every entry for the reviewer, and you send it. Trust doesn't change until a person approves."
               : "Each entry's history shows the change. You can undo it right after."}
         </SheetDescription>
@@ -373,71 +411,26 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
           </div>
         )}
 
-        {mode === "review" && (
-          <>
-            <label className={cn(FIELD_LABEL, "flex flex-col gap-1.5")}>
-              Reviewer
-              <ChoiceSelect value={reviewer} onValueChange={setReviewer} placeholder="Choose a person" options={people.map(([pid, name]) => ({ value: pid, label: name }))} />
-            </label>
-            <label className={cn(FIELD_LABEL, "flex flex-col gap-1.5")}>
-              <span>
-                Due <Optional />
-              </span>
-              <input type="date" value={due} onChange={(e) => setDue(e.target.value)} className={cn(SELECT, "w-44")} />
-              <span className={HELP}>Links stop working after {linkDays} days.</span>
-            </label>
-          </>
-        )}
-
-        {mode === "decision" && (
-          <RadioGroup aria-label="Decision" value={choice} onValueChange={(v) => setChoice(v as BulkTrustChoice)} className="flex flex-col gap-1">
-            {BULK_TRUST_CHOICES.filter((c) => !isApproval(c) || approveMax > 0).map((c) => {
-              const s = BULK_TRUST_SPEC[c];
-              const tooMany = isApproval(c) && n > approveMax;
-              return (
-                <label key={c} className={cn("flex cursor-pointer gap-2.5 rounded-sm border px-3 py-2 hover:bg-surface-hover", choice === c ? "border-foreground bg-surface" : "border-border")}>
-                  <Radio.Root
-                    value={c}
-                    className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border border-border-strong bg-surface outline-none focus-visible:focus-ring data-checked:border-primary"
-                  >
-                    <Radio.Indicator className="size-2 rounded-full bg-primary" />
-                  </Radio.Root>
-                  <span className="min-w-0">
-                    <span className="block text-body">{s.label}</span>
-                    <span className="block text-meta text-muted-foreground">
-                      {tooMany ? `Up to ${approveMax} at a time. ` : ""}
-                      {s.hint}
-                      {s.needs === "note" && " A note is required."}
-                      {isApproval(c) && " Entries a check flagged are left for their own page."}
-                    </span>
-                  </span>
-                </label>
-              );
-            })}
-          </RadioGroup>
-        )}
-
-        {mode === "decision" && choice === "approve_conditions" && (
+        {mode === "review" ? (
+          // B13: the same send-for-review fields as one answer or entry.
+          <ReviewRequestFields
+            people={people.map(([pid, name]) => ({ id: pid, name, department: null }))}
+            reviewer={reviewer}
+            onReviewer={setReviewer}
+            ask={note}
+            onAsk={setNote}
+            due={due}
+            onDue={setDue}
+            placeholder="Confirm these are still accurate and say who should own them."
+          />
+        ) : (
           <label className={cn(FIELD_LABEL, "flex flex-col gap-1.5")}>
             <span>
-              Conditions
+              Why (saved with your name) <Optional />
             </span>
-            <Textarea value={conditions} onChange={(e) => setConditions(e.target.value)} placeholder="Canada only. Not for healthcare RFPs." className="min-h-16 font-normal" />
+            <Textarea value={note} onChange={(e) => setNote(e.target.value)} className="min-h-16 font-normal" />
           </label>
         )}
-
-        <label className={cn(FIELD_LABEL, "flex flex-col gap-1.5")}>
-          <span>
-            {mode === "review" ? "What should they check?" : "Why (saved with your name)"}{" "}
-            {!(mode === "review" || (mode === "decision" && spec?.needs === "note")) && <Optional />}
-          </span>
-          <Textarea
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            className="min-h-16 font-normal"
-            placeholder={mode === "review" ? "Confirm these are still accurate and say who should own them." : undefined}
-          />
-        </label>
 
         {error && (
           <FormError>
@@ -447,9 +440,7 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
       </div>
 
       <SheetFooter className="border-t border-border">
-        <p className="text-table text-muted-foreground">
-          Records as <span className="text-foreground"><Recorder fallback={ACTOR} /></span>
-        </p>
+        <RecordsAs actorName={ACTOR} />
         <div className="flex items-center gap-3">
           <SubmitButton missing={missing} pending={pending} primary={false}>
             {submitLabel}

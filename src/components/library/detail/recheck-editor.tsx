@@ -55,7 +55,7 @@ export function RecheckEditor({
   if (!open) {
     return (
       <button type="button" onClick={() => setOpen(true)} className="relative self-start text-meta text-link underline-offset-2 after:absolute after:-inset-x-1 after:-inset-y-1.5 after:content-[''] hover:underline outline-none focus-visible:focus-ring">
-        {showDate ? "Change recheck" : "Change cadence"}
+        Change recheck
       </button>
     );
   }
