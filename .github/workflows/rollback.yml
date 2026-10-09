@@ -40,8 +40,18 @@ jobs:
           sha=$(git rev-parse --verify "${INPUT_SHA}^{commit}") || { echo "No commit $INPUT_SHA." >&2; exit 1; }
           [ "$sha" != "$(git rev-parse origin/production)" ] || { echo "Live already runs $sha." >&2; exit 1; }
           git merge-base --is-ancestor "$sha" origin/production || { echo "$sha never ran live; roll back only to a commit production already had." >&2; exit 1; }
-          state=$(gh api "repos/${GITHUB_REPOSITORY}/commits/$sha/check-runs?check_name=check" --jq '[.check_runs[].conclusion] | if length == 0 then "none" elif all(. == "success") then "success" else "failed" end')
-          [ "$state" = success ] || { echo "CI on $sha is '$state', not green. Pick another commit." >&2; exit 1; }
+          # The same jobs promote waits on. A job the target's CI didn't have yet (security came with
+          # G-06) may be missing there; one it had must be green.
+          for job in check security; do
+            state=$(gh api "repos/${GITHUB_REPOSITORY}/commits/$sha/check-runs?check_name=$job" --jq '[.check_runs[].conclusion] | if length == 0 then "none" elif all(. == "success") then "success" else "failed" end')
+            [ "$state" = success ] && continue
+            if [ "$state" = none ] && ! git show "$sha:.github/workflows/ci.yml" 2>/dev/null | grep -qE "^  $job:"; then
+              echo "$sha predates the $job job; skipping it."
+              continue
+            fi
+            echo "CI job '$job' on $sha is '$state', not green. Pick another commit." >&2
+            exit 1
+          done
           echo "SHA=$sha" >> "$GITHUB_ENV"
       - name: Check for migrations the rollback would step over
         env:
