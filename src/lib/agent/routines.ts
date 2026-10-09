@@ -10,7 +10,7 @@ import { keyState, type AgentKeyRow } from "./keys";
 import { playbookSpec, type Playbook, type WakeEvent } from "./playbooks";
 import { practiceIds } from "@/lib/tour/practice-scope";
 import { recordEvent } from "@/lib/domain/events";
-import { isSealed, openSecret, sealSecret, secretsKeyState } from "@/lib/shell/secrets";
+import { needsSeal, openSecret, sealSecret } from "@/lib/shell/secrets";
 
 /**
  * D-103. Routines wake an agent; the agent does the work. A person gives a key one wake address
@@ -112,7 +112,7 @@ export function setHook(
   let kept: string | null = null;
   if (!input.token?.trim() && existing?.format === "claude_routine" && existing.token) {
     try {
-      kept = openSecret(existing.token, env);
+      kept = openSecret(existing.token, sealedFor(key.key_id, "token"), env);
     } catch (e) {
       return { ok: false, error: `${(e as Error).message} Paste the routine's token again to save it.` };
     }
@@ -129,7 +129,7 @@ export function setHook(
   let keptSecret: string | null = null;
   if (existing?.secret) {
     try {
-      openSecret(existing.secret, env);
+      openSecret(existing.secret, sealedFor(key.key_id, "secret"), env);
       keptSecret = existing.secret;
     } catch {
       keptSecret = null;
@@ -140,8 +140,8 @@ export function setHook(
     url: new URL(input.url.trim()).href,
     format: input.format,
     // G-32c: sealed under SECRETS_KEY when it is set; a secret already sealed stays as it is.
-    secret: sealSecret(secret ?? keptSecret ?? SECRET_PREFIX + randomBytes(24).toString("base64url"), env),
-    token: input.format === "claude_routine" && token ? sealSecret(token, env) : null,
+    secret: sealSecret(secret ?? keptSecret ?? SECRET_PREFIX + randomBytes(24).toString("base64url"), sealedFor(key.key_id, "secret"), env),
+    token: input.format === "claude_routine" && token ? sealSecret(token, sealedFor(key.key_id, "token"), env) : null,
     created_by: input.actor_id,
     created_at: new Date().toISOString(),
     failures: 0,
@@ -174,10 +174,14 @@ export function hookFor(db: Db, key_id: string): HookRow | null {
   return db.select().from(agent_hooks).where(eq(agent_hooks.key_id, key_id)).get() ?? null;
 }
 
+/** Where a hook's sealed value belongs: a value copied to another column or key doesn't open. */
+const sealedFor = (key_id: string, column: "secret" | "token") => `agent_hooks.${column}:${key_id}`;
+
 /**
  * G-32c. A hook's signing secret and routine token as they are, for signing a post or a hint.
- * Stored before SECRETS_KEY was set, they are sealed now, on this first read. Throws
- * SecretUnavailable (a sentence) when they were sealed and the key is gone or changed.
+ * Stored before SECRETS_KEY was set, or sealed by the first version (enc:v1), they are sealed now,
+ * on this first read. Throws SecretUnavailable (a sentence) when they were sealed and the key is
+ * gone or changed.
  */
 export function hookSecrets(
   db: Db,
@@ -185,11 +189,14 @@ export function hookSecrets(
   env: Record<string, string | undefined> = process.env,
   opts: { seal?: boolean } = {},
 ): { secret: string; token: string | null } {
-  const secret = openSecret(hook.secret, env);
-  const token = hook.token ? openSecret(hook.token, env) : null;
+  const secret = openSecret(hook.secret, sealedFor(hook.key_id, "secret"), env);
+  const token = hook.token ? openSecret(hook.token, sealedFor(hook.key_id, "token"), env) : null;
   // A page read passes seal: false, so rendering never writes; the next delivery seals.
-  if (opts.seal !== false && secretsKeyState(env) === "set" && (!isSealed(hook.secret) || (hook.token && !isSealed(hook.token)))) {
-    const sealed = { secret: sealSecret(secret, env), token: token ? sealSecret(token, env) : null };
+  if (opts.seal !== false && (needsSeal(hook.secret, env) || (hook.token && needsSeal(hook.token, env)))) {
+    const sealed = {
+      secret: sealSecret(secret, sealedFor(hook.key_id, "secret"), env),
+      token: token ? sealSecret(token, sealedFor(hook.key_id, "token"), env) : null,
+    };
     db.update(agent_hooks).set(sealed).where(eq(agent_hooks.hook_id, hook.hook_id)).run();
     Object.assign(hook, sealed);
   }
