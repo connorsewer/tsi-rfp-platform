@@ -15,6 +15,8 @@ regexes = [
   # AWS's documented example key pair, used to check request signing (src/lib/backup/s3.test.ts).
   '''AKIAIOSFODNN7EXAMPLE''',
   '''wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY''',
+  # The made-up key the logger's redaction test hides (src/lib/log/logger.test.ts).
+  '''AKIAABCDEFGHIJKLMNOP''',
   # The made-up token the scrubbing test hides (src/lib/ask/store.test.ts).
   '''Q3n8yJ0pXr1tVb7wZk2mLh5sDf9gAa4cEe6uIo0yTq''',
 ]
