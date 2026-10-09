@@ -15,7 +15,7 @@ export const facetKey = (a: Act) => a.rfpId ?? "library";
  * reads it through Today's view. Needs me is every act not waiting on someone else; `facet`
  * narrows both lists to one RFP, "library", or the person's own (MINE). Done today ignores it.
  */
-export function todayQueue(acts: Act[], done: DoneAct[], view: TodayView, facet: string | null) {
+export function todayQueue(acts: readonly Act[], done: DoneAct[], view: TodayView, facet: string | null) {
   const allNeeds = acts.filter((a) => a.group !== "waiting");
   const allWaiting = acts.filter((a) => a.group === "waiting");
   const pool = view === "waiting" ? allWaiting : allNeeds;

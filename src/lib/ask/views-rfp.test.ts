@@ -1,9 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { Principal } from "@/lib/actions/principal";
 import { propose } from "@/lib/changes/proposed";
 import { openDb } from "@/lib/domain/db";
 import { recordEvent, type WorkflowEventInput } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
+import { rawClient } from "@/lib/retrieve/fts";
 import { READ_EVENT, recordAddendumAnswer } from "@/lib/rfp/addendum-answers";
 import { askBuyer, recordBuyerAnswer } from "@/lib/rfp/buyer-questions";
 import { sourcesIn } from "./untrusted";
@@ -158,6 +159,16 @@ describe("the Activity view", () => {
     expect((await read("/timeline?order=asc&q=decision")).data).toMatchObject({ shown: 1, rows: [{ type: "bid_decision.recorded" }] });
     expect((await read("/timeline?family=response_item&ai=1")).data).toMatchObject({ shown: 1, rows: [{ correlation_id: "c-response_item.sent_back", run: null }] });
     expect(await readView(db, nikki, "/rfps/nope/timeline", VIEWS)).toMatchObject({ ok: false, code: "invalid_input" });
+  });
+
+  it("reads the record once: each row carries how its act came in", async () => {
+    const { db, rfp, read } = setup();
+    recordEvent(db, { rfp_id: rfp.rfp_id, correlation_id: "c-1", event_type: "review_request.recorded", actor_type: "user", actor_id: "nikki.parker", reason: "Fine as written.", metadata: { via: "review_link" } });
+    const prepare = vi.spyOn(rawClient(db), "prepare");
+    const r = await read("/timeline");
+    const logReads = prepare.mock.calls.filter(([sql]) => /\bfrom "workflow_events"/i.test(String(sql)));
+    expect(logReads).toHaveLength(1);
+    expect(r.data).toMatchObject({ rows: [{ reason: { source: "expert_reply", text: "Fine as written." } }] });
   });
 });
 

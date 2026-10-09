@@ -26,6 +26,8 @@ export interface ActivityRow {
   previous_state: string | null;
   new_state: string | null;
   reason: string | null;
+  /** How the act came in, when not on a page: "ask", "review_link", "mcp", "zoho_import" (the writer's `via`). */
+  via: string | null;
   correlation_id: string;
   related_object_type: string | null;
   related_object_id: string | null;
@@ -96,6 +98,7 @@ export function activityView(db: Db, rfp_id: string): ActivityView {
       previous_state: e.previous_state,
       new_state: e.new_state,
       reason: e.reason,
+      via: typeof meta.via === "string" ? meta.via : null,
       correlation_id: e.correlation_id,
       related_object_type: e.related_object_type,
       related_object_id: e.related_object_id,

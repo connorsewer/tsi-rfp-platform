@@ -1,7 +1,7 @@
-import { eq, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { activityView, type ActivityRow } from "@/lib/activity/activity-view";
 import { CRM_SYNC_ACTOR } from "@/lib/crm/adapter";
-import { rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { rfp_opportunities } from "@/lib/domain/schema";
 import { outside, type UntrustedSource } from "../untrusted";
 import { defineView } from "../view";
 
@@ -23,20 +23,12 @@ export const activityPageView = defineView({
   read: ({ db, params, search }) => {
     const { rfp_id } = params;
     if (!db.select({ id: rfp_opportunities.rfp_id }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()) return null;
+    // One read of the log: each row carries how its act came in.
     const { rows, runs, spend, work } = activityView(db, rfp_id);
-    const via = new Map(
-      db
-        .select({ seq: workflow_events.sequence, via: sql<string | null>`json_extract(${workflow_events.metadata}, '$.via')` })
-        .from(workflow_events)
-        .where(eq(workflow_events.rfp_id, rfp_id))
-        .all()
-        .map((e) => [e.seq, e.via] as const),
-    );
     const whose = (r: ActivityRow): UntrustedSource => {
-      const how = via.get(r.sequence);
-      if (how === "review_link") return "expert_reply";
-      if (how === "mcp") return "agent_request";
-      if (how === "zoho_import" || r.actor_id === CRM_SYNC_ACTOR || /^(crm|zoho)\./.test(r.event_type)) return "crm_note";
+      if (r.via === "review_link") return "expert_reply";
+      if (r.via === "mcp") return "agent_request";
+      if (r.via === "zoho_import" || r.actor_id === CRM_SYNC_ACTOR || /^(crm|zoho)\./.test(r.event_type)) return "crm_note";
       return "buyer_file";
     };
     const ai = search.get("ai") === "1";

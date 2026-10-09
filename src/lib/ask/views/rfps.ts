@@ -4,9 +4,9 @@ import { PORTFOLIO_VIEWS, PORTFOLIO_VIEW_KEYS, inView, lifecycleFacts, matchesFi
 import { STAGES, stageOfState } from "@/lib/rfp/stages";
 import { actorName } from "@/lib/shell/people";
 import { PRIORITY_LEVELS } from "@/lib/shell/prioritize";
-import { compareActs, openActs, type Act } from "@/lib/today/acts";
+import { compareActs, type Act } from "@/lib/today/acts";
 import { defineView } from "../view";
-import { actsViewer, actWords } from "./acts";
+import { actWords, turnActs } from "./acts";
 
 /**
  * RFPs, opened on `?view=`, `?q=` and `?stage=` as the page is: every RFP in priority order with
@@ -17,10 +17,11 @@ import { actsViewer, actWords } from "./acts";
 export const rfpsView = defineView({
   route: "/rfps",
   title: "RFPs",
-  read: ({ db, principal, search }) => {
+  read: (ctx) => {
+    const { db, principal, search } = ctx;
     const now = new Date();
-    // This person's Today, as `myActs()` reads it: the team queue while sign-in is off.
-    const acts = openActs(db, actsViewer(principal), now);
+    // This person's Today, as `myActs()` reads it: the team queue while sign-in is off. Read once a turn.
+    const acts = turnActs(ctx, now);
     const rows = portfolioRows(db, now, acts, [principal.actor_id]);
     const top = new Map<string, Act>();
     for (const a of [...acts].sort(compareActs)) if (a.rfpId && !top.has(a.rfpId)) top.set(a.rfpId, a);

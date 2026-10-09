@@ -6,29 +6,34 @@ import { defineView } from "../view";
 
 /**
  * D-177. Draft › Proposal: the branded package's settings and fields, and what a fill of the
- * template would still show as a [bracket], read from a real fill as the page reads it.
+ * template would still show as a [bracket], read from a real fill as the page reads it. The fill
+ * finds what is left only in the document it writes (`fill.ts` keeps no plan of it to read), so a
+ * turn fills the template once and keeps what the fill reported, never the file itself.
  */
 export const proposalView = defineView({
   route: "/rfps/[rfp_id]/drafting/proposal",
   title: "Proposal",
-  read: async ({ db, params }) => {
+  read: ({ db, params, memo }) => {
     const rfp = db.select({ state: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, params.rfp_id)).get();
     if (!rfp) return null;
     if (!proposalOpen(rfp.state)) return { open: false, opens: "once Plan & assign is done" };
-    const { settings } = proposalSettings(db, params.rfp_id);
-    const built = await buildProposal(db, params.rfp_id);
-    return {
-      open: true,
-      template: TEMPLATES[settings.template].label,
-      cover: settings.cover,
-      lockup: LOCKUP_LABEL[settings.lockup],
-      answers_from: settings.answers,
-      fields: settings.fields,
-      still_to_fill: [...new Set(built.unfilled.map((p) => placeholderField(p).label))],
-      questions: built.questions,
-      answered: built.answered,
-      appendices: built.appendices,
-      file_name: built.file_name,
-    };
+    // The settings and the fill they made are kept together, so a turn reads one proposal throughout.
+    return memo(`proposal:${params.rfp_id}`, async () => {
+      const { settings } = proposalSettings(db, params.rfp_id);
+      const built = await buildProposal(db, params.rfp_id);
+      return {
+        open: true,
+        template: TEMPLATES[settings.template].label,
+        cover: settings.cover,
+        lockup: LOCKUP_LABEL[settings.lockup],
+        answers_from: settings.answers,
+        fields: settings.fields,
+        still_to_fill: [...new Set(built.unfilled.map((p) => placeholderField(p).label))],
+        questions: built.questions,
+        answered: built.answered,
+        appendices: built.appendices,
+        file_name: built.file_name,
+      };
+    });
   },
 });

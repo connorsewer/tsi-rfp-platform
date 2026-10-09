@@ -1,8 +1,8 @@
-import { doneToday, openActs, PRIORITY_LABEL, type Act } from "@/lib/today/acts";
+import { doneToday, PRIORITY_LABEL, type Act } from "@/lib/today/acts";
 import { MINE, TODAY_VIEWS, todayQueue, type TodayView } from "@/lib/today/queue";
 import { outside } from "../untrusted";
 import { defineView } from "../view";
-import { actsViewer, actWords } from "./acts";
+import { actWords, turnActs } from "./acts";
 
 /** Acts the view lists, in the page's order; the rest are counted. */
 const LIST_MAX = 100;
@@ -32,13 +32,14 @@ const actOut = (a: Act) => ({
 export const todayView = defineView({
   route: "/today",
   title: "Today",
-  read: ({ db, principal, search }) => {
+  read: (ctx) => {
+    const { db, principal, search } = ctx;
     const now = new Date();
     const asked = search.get("view") ?? "";
     const view: TodayView = (TODAY_VIEWS as readonly string[]).includes(asked) ? (asked as TodayView) : "needs";
     const facet = view === "done" ? null : search.get("rfp");
     const done = doneToday(db, principal.actor_id, now);
-    const q = todayQueue(openActs(db, actsViewer(principal), now), done, view, facet);
+    const q = todayQueue(turnActs(ctx, now), done, view, facet);
     const open = q.list.find((a) => a.id === search.get("act")) ?? q.list[0] ?? null;
     return {
       view,
