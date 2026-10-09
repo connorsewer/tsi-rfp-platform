@@ -1,5 +1,6 @@
 "use client";
 
+import { TrustChip } from "./trust-chip";
 import { focusNeighbour } from "@/components/shell/focus";
 import { usdFine } from "@/lib/format/money";
 import { Building2, CircleX } from "lucide-react";
@@ -8,8 +9,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Diff } from "@/components/export/changes-review";
-import { GovernanceChip } from "@/components/tsi/governance-chip";
-import { encode, encodeFlag } from "@/components/tsi/governance-map";
+import { encodeFlag } from "@/components/tsi/governance-map";
 import { flagWords } from "./before-approve";
 import { Button } from "@/components/ui/button";
 import { RichTextEditor } from "@/components/tsi/rich-text-editor";
@@ -30,10 +30,6 @@ export function decidedToast(r: { message: string; id?: string; demoted?: boolea
 /** Audit L-19: why an answer stays out, in one click. The reason is kept with the dismissal. */
 const DISMISS_REASONS = ["Written for this client only", "Already in the library", "Not worth reusing"] as const;
 
-function TrustChip({ status }: { status: string }) {
-  const e = encode("trust", status);
-  return <GovernanceChip family={e.family} label={e.label} icon={e.icon} />;
-}
 
 const shortDate = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }) : null);
 /** A shipped proposal's date is inferred from its files, so it reads to the month. */

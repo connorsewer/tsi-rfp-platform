@@ -3,7 +3,7 @@
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { Figure } from "@/components/tsi/figure";
 import { POP, useChanged } from "./settle";
-import { Check, CircleX, Search } from "lucide-react";
+import { Check, Search } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { PrefetchKind } from "next/dist/client/components/router-reducer/router-reducer-types";
@@ -15,7 +15,7 @@ import { countVerdicts } from "@/components/tsi/governance-map";
 import { ANSWER_FILTERS, filterOf, matchesFilter, type AnswerFilter, type AnswerRow } from "@/lib/write/answer-filters";
 import { scanLabel } from "@/lib/write/scan-label";
 import { cn } from "@/lib/utils";
-import { rovingKeys } from "@/components/tsi/roving";
+import { Segmented } from "@/components/tsi/sub-nav";
 import { confirmLeave } from "@/components/tsi/unsaved-guard";
 import { useKeys } from "@/components/shell/keymap";
 import { useHeldKeys } from "@/components/shell/undo";
@@ -198,41 +198,33 @@ export function AnswerList({ rows: loaded, selectedId: shownId, basePath, header
           <kbd aria-hidden className="kbd absolute top-1/2 right-2 -translate-y-1/2 @max-2xl:hidden pointer-coarse:hidden">/</kbd>
         </label>
         <div className="@container">
-        {/* Exceptions only: a filter with nothing in it hides, unless it is the one showing. Six fit as two rows of three. */}
-        <div role="radiogroup" aria-label="Show" onKeyDown={(e) => rovingKeys(e, "radio")} className={cn("gap-0.5 rounded-sm bg-track p-0.5", shown.length > 5 ? "grid grid-cols-3" : "flex")}>
-          {shown.map((f) => (
-            <button
-              key={f}
-              type="button"
-              role="radio"
-              aria-checked={filter === f}
-              // Audit RF-20: the icon filters are named for what they show, with the count.
-              aria-label={`${FILTER_LABEL[f]}, ${counts[f]}`}
-              title={FILTER_LABEL[f]}
-              tabIndex={filter === f ? 0 : -1}
-              onClick={() => void setFilter(f === defaultFilter ? null : f)}
-              className={cn(
-                "flex h-8 flex-auto items-center justify-center gap-1 rounded-xs px-1.5 text-meta whitespace-nowrap text-muted-foreground outline-none transition-colors duration-(--dur-1) ease-out-ui hover:text-foreground focus-visible:focus-ring focus-visible:-outline-offset-2",
-                filter === f && "bg-surface font-medium text-foreground shadow-raised",
-              )}
-            >
-              {f === "approved" ? (
-                <Check aria-hidden className="size-3.5" />
-              ) : f === "flagged" ? (
-                <CircleX aria-hidden className="size-3.5" />
-              ) : FILTER_SHORT[f] ? (
-                <>
-                  <span className="hidden @[20rem]:inline">{FILTER_LABEL[f]}</span>
-                  <span className="@[20rem]:hidden">{FILTER_SHORT[f]}</span>
-                </>
-              ) : (
-                FILTER_LABEL[f]
-              )}
-              {/* Audit 2 P10: a count ticks when an approve or send-back moves a question. */}
-              <Figure value={counts[f]} className="tabular-nums text-tertiary" />
-            </button>
-          ))}
-        </div>
+        {/* Exceptions only: a filter with nothing in it hides, unless it is the one showing. In words they wrap: four as two rows of two, five or six as two rows of three.
+            Design audit B14: the shared segmented control, in words (no icon-only filter). */}
+        <Segmented
+          label="Show"
+          value={filter}
+          onValueChange={(f) => void setFilter(f === defaultFilter ? null : f)}
+          wide
+          className={cn(shown.length > 3 && "grid h-auto gap-0.5 [&>*]:h-8", shown.length === 4 ? "grid-cols-2" : shown.length > 4 && "grid-cols-3")}
+          options={shown.map((f) => ({
+            value: f,
+            name: FILTER_LABEL[f],
+            // Audit 2 P10: a count ticks when an approve or send-back moves a question.
+            label: (
+              <>
+                {FILTER_SHORT[f] ? (
+                  <>
+                    <span className="hidden @[20rem]:inline">{FILTER_LABEL[f]}</span>
+                    <span className="@[20rem]:hidden">{FILTER_SHORT[f]}</span>
+                  </>
+                ) : (
+                  FILTER_LABEL[f]
+                )}
+                <Figure value={counts[f]} className="text-meta font-normal tabular-nums text-tertiary" />
+              </>
+            ),
+          }))}
+        />
         </div>
         {header}
       </div>

@@ -32,7 +32,7 @@ export function PendingApproval({
         className,
       )}
     >
-      <Scale aria-hidden className="size-3.5" />
+      <Scale aria-hidden className="size-3.5 shrink-0" />
       {text}
     </Link>
   );

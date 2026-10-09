@@ -27,18 +27,19 @@ const helper = createColumnHelper<typeof features, PortfolioRow>();
 
 /**
  * Widths, drop points and alignment. Fixed layout: the header row sets the widths. Audit 2 SH-06
- * and IX-47: Tier, Gates and SME step aside below an 80rem container, then Next action and Owner,
- * so Name keeps room and nothing scrolls sideways. The optional columns are a table the user
+ * and IX-47: Tier, Gates and SME step aside below an 80rem container, then Priority (the rows are
+ * already in its order), then Owner, and Next action last because it says what to do (design audit
+ * S3), so Name keeps room and nothing scrolls sideways. The optional columns are a table the user
  * widened on purpose, so they keep their width and the frame scrolls.
  */
 const COL: Record<string, { w: string; hide?: TableHide; numeric?: boolean; td?: string }> = {
-  priority: { w: "w-[128px]" },
+  priority: { w: "w-[128px]", hide: "6xl" },
   name: { w: "w-auto" },
-  owner: { w: "w-[120px]", hide: "4xl" },
+  owner: { w: "w-[120px]", hide: "5xl" },
   state: { w: "w-[160px]" },
   tier: { w: "w-[96px]", hide: "7xl" },
   deadline: { w: "w-[176px]", td: "tabular-nums" },
-  next: { w: "w-[196px]", hide: "5xl" },
+  next: { w: "w-[196px]", hide: "3xl" },
   gates: { w: "w-[56px]", hide: "7xl", numeric: true },
   sme: { w: "w-[48px]", hide: "7xl", numeric: true },
   package: { w: "w-[140px]" },

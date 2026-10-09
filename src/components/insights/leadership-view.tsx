@@ -121,7 +121,7 @@ export function LeadershipView({ data: d }: { data: LeadershipInsights }) {
 
 function DueTable({ rows }: { rows: DueRow[] }) {
   return (
-    <Table fixed>
+    <Table fixed aria-label="Due in the next 30 days">
       <TableHeader>
         <TableRow>
           <TableHead className="w-[34%]">RFP</TableHead>

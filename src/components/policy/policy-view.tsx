@@ -118,10 +118,10 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
       <Table scroll="pane" fixed inset="page" frameClassName="border-t border-border" aria-label={allPending ? "Policy values, all pending approval" : "Policy values"}>
         <TableHeader sticky>
           <TableRow>
-            <TableHead className="w-[280px] @max-2xl:w-1/2">Setting</TableHead>
+            <TableHead className="w-[280px] @max-2xl:w-[36%]">Setting</TableHead>
             <TableHead className="w-auto">Value</TableHead>
-            {/* A narrow pane keeps the approver in the row's note. */}
-            <TableHead hide="2xl" className="w-[260px]">
+            {/* Design audit B14: who can act is the last thing a narrow pane drops. */}
+            <TableHead className="w-[260px] @max-2xl:w-[32%]">
               {allPending ? "Approver" : "Status"}
             </TableHead>
             <TableHead hide="4xl" className="w-[210px]">
@@ -176,11 +176,11 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
                             {/* Audit A5-24: a value waiting on approval shows Approve and Change without opening the row. */}
                             {edit && !r.approved && <PolicyDecision row={r} acts={edit} />}
                           </TableCell>
-                          <TableCell top hide="2xl">
+                          <TableCell top>
                             {allPending ? (
                               r.approver
                             ) : r.status === "pending_approval" ? (
-                              <PendingApproval approver={r.approver} href={`/policy#${r.path}`} title={r.note || undefined} />
+                              <PendingApproval approver={r.approver} href={`/policy#${r.path}`} title={r.note || undefined} className="@max-2xl:whitespace-normal" />
                             ) : (
                               <span className="text-meta">Approved by {r.approved?.by ?? r.approver}</span>
                             )}

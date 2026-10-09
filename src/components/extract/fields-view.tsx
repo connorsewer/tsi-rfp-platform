@@ -184,7 +184,7 @@ export function FieldsView({
                     </TableCell>
                     <TableCell hide="3xl" className="whitespace-nowrap">
                       {/* Once a person confirmed the value, the model's confidence says nothing more. */}
-                      {f.status === "missing" || f.status === "human_confirmed" ? null : <ConfidenceMeter value={f.confidence} />}
+                      {f.status === "missing" || f.status === "human_confirmed" ? null : <ConfidenceMeter value={f.confidence} score={false} />}
                     </TableCell>
                     <TableCell className="max-w-0 overflow-hidden whitespace-nowrap">
                       {/* The value cell already says "Not in the package"; the status column carries only real states. */}

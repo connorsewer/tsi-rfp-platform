@@ -1,23 +1,18 @@
 "use client";
 
+import { TrustChip } from "./trust-chip";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Diff } from "@/components/export/changes-review";
 import { Button } from "@/components/ui/button";
-import { GovernanceChip } from "@/components/tsi/governance-chip";
-import { encode } from "@/components/tsi/governance-map";
 import { DismissWhy, decidedToast } from "./inbox-review";
 import { shortDate } from "./labels";
 import type { EditProposal } from "@/lib/library/edit-proposals";
 
 type Decide = (input: { proposal_id: string; as: "accept" | "dismiss"; note?: string }) => Promise<{ ok: boolean; message: string; id?: string; demoted?: boolean }>;
 
-function TrustChip({ status }: { status: string }) {
-  const e = encode("trust", status);
-  return <GovernanceChip family={e.family} label={e.label} icon={e.icon} />;
-}
 
 const DISMISS_REASONS = ["Only right for those RFPs", "The entry is right as it is"] as const;
 

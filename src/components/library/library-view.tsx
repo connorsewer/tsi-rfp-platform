@@ -321,6 +321,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
   const originText = joinAnd(origins.filter((o) => !IN_APP.has(o)).map((o) => ORIGIN_WORDS[o] ?? o));
   const lastImport = shortDate(health.lastImportAt, now);
   const total = health.total;
+  const shownCount = searching && !search ? "Searching" : hitMap ? `${countGrouped(view.length, "match", "matches")} for “${p.q}”` : countGrouped(view.length, "entry", "entries");
 
   const searchBox = (hideNarrow: boolean) => (
     <div role="search" className={cn("relative w-72 min-w-36 shrink @max-xl:w-auto @max-xl:basis-full", hideNarrow && "@max-xl:hidden")}>
@@ -447,7 +448,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
             // On a narrow table the search takes the toolbar's first row and the rest wraps under it.
             <div className="flex h-11 items-center gap-2 border-b border-border px-3 text-table text-muted-foreground @max-xl:h-auto @max-xl:flex-wrap @max-xl:gap-y-1 @max-xl:pt-2 @max-xl:pb-0.5">
               {searchBox(false)}
-              <span aria-live="polite" className="truncate">
+              <span aria-live="polite" className="truncate" title={failed ? undefined : `${shownCount}${p.queue ? ` · ${QUEUE_WORDS[p.queue]}` : ""}`}>
                 {failed ? (
                   <>
                     Search didn&rsquo;t load.{" "}
@@ -455,7 +456,9 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
                       Retry
                     </button>
                   </>
-                ) : searching && !search ? "Searching" : hitMap ? `${countGrouped(view.length, "match", "matches")} for “${p.q}”` : countGrouped(view.length, "entry", "entries")}
+                ) : (
+                  shownCount
+                )}
                 {/* LI-05: the Queues control is gone (the trust facets and the To review tab cover it); a link that opens a queue still names it here. */}
                 {p.queue && !failed && ` · ${QUEUE_WORDS[p.queue]}`}
                 {hitMap && search && search.hits.length >= search.limit && ` (top ${fmt(search.limit)})`}
