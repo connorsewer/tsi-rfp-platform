@@ -71,7 +71,11 @@ export function gatesIn(src: string, definitionGates?: (name: string) => GateSet
         if (g === f) continue;
         const theirs = own.get(g.name)!;
         if (theirs.size === 0 || !new RegExp(`\\b${g.name}\\s*\\(`).test(f.body)) continue;
-        for (const kind of theirs) if (!mine.has(kind)) (mine.add(kind), (grew = true));
+        for (const kind of theirs) {
+          if (mine.has(kind)) continue;
+          mine.add(kind);
+          grew = true;
+        }
       }
     }
   }
