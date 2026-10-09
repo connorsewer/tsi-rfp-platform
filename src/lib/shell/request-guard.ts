@@ -12,6 +12,7 @@
  * SQLite volume shares the table; a second instance would share it only with the database (D-125).
  */
 
+import { errorText, log } from "@/lib/log/logger";
 import type Database from "better-sqlite3";
 
 export const REQUEST_LIMITS = {
@@ -167,7 +168,7 @@ export class WindowCounter {
       return run(store);
     } catch (error) {
       // A busy or full disk must not stop requests; the memory window stands in until it recovers.
-      if (!storeFailed) console.warn("request counters: falling back to memory:", error instanceof Error ? error.message : error);
+      if (!storeFailed) log.warn("request-guard", "request counters fell back to memory", { err: errorText(error) });
       storeFailed = true;
       return undefined;
     }

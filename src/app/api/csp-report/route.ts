@@ -1,4 +1,5 @@
 import { getDb } from "@/lib/domain/db";
+import { errorText, log } from "@/lib/log/logger";
 import { parseCspReports, recordCspReports } from "@/lib/shell/csp-report";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +20,7 @@ export async function POST(request: Request) {
   try {
     recordCspReports(getDb(), parseCspReports(body));
   } catch (error) {
-    console.error("csp report: not counted.", error instanceof Error ? error.message : error);
+    log.error("csp", "report not counted", { err: errorText(error) });
   }
   return new Response(null, { status: 204 });
 }

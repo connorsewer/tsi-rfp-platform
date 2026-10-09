@@ -1,4 +1,5 @@
 import type { Db } from "@/lib/domain/db";
+import { log } from "@/lib/log/logger";
 import { sqliteStore } from "./request-guard";
 
 /**
@@ -84,7 +85,7 @@ export function recordCspReports(db: Db, violations: CspViolation[], now = Date.
   const store = sqliteStore(db.$client);
   store.prune(CSP_SCOPE, CSP_WINDOW_MS, now);
   for (const v of violations) {
-    console.warn(`csp ${v.disposition}: ${v.directive} blocked ${v.blocked} on ${v.page}`);
+    log.warn("csp", `${v.directive} blocked ${v.blocked}`, { disposition: v.disposition, page: v.page });
     store.hit(CSP_SCOPE, v.directive, CSP_WINDOW_MS, now);
   }
 }
