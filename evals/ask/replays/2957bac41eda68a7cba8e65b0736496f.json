@@ -1,0 +1,92 @@
+{
+ "key": "2957bac41eda68a7cba8e65b0736496f",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0ac1f266d34f4b7f006ac872e545d887d298d8df02ea94026d:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0ac1f266d34f4b7f006ac872e545d887d298d8df02ea94026d",
+     "reasoningEncryptedContent": "gAAAAABqyHLlOtmbYBux1SLMSKFv6g6E9B7M-GFYNkS_j09c2tGOk6-HC2hK2NH30daag2swD9nWnJKSm3-1gKb0_h9Nd3ZcoOD9_8B6rIYYZd36tUKXc6yrpgSsxv9FFKWOJmUFsVmGgy5t6zFqsSgHj3eRxId4nCe99qwJL9Vn19323F5CWA0FoWcINMJDarx42M40mvbKjRyuvIaI0hp6T6SQLg3eGF9hpXn0P4KNIvjP61MpZ3G64N-9bMe4rDgwvEW5Q7fl1TXVYs8Rek0eAn1YZH121lfh3iOGuIqDxH3G4O-AEMqAJ_iD6kWfRSWKo1qVLDssAw_6tboJPhMNBqhm0mJsR8lvaDVsTegga0iOtFExC_KMZxNow4_OWKcusx4wT_RXhn_W0nZNlOmHxshOmZ_o88UIFSOr0X5PRM4bAL5anEbNwku7D6Q4IHrFidqCv6_yextGL11tx4OcOayMuzbA5a-v8B0X4Q_o3v76aHbu5uht12O_tAdPxsF3w-CGy36xLdx7A32vSpiKOK0SQGv67epf22QH29xsKP-93g1WcEihQc35sVq_E7mRTBS2xr9cXfuqLRJqXIyFamH4-D52brqOvldTEt3ZQNJ7etTyVeZ-TgIg2NmPzxU3ww8ejbEb9_B1nFwWgnhuD85DVDScYUCHSVmER2eR8fb9IhNe6d90gRMKzfJ3J0rzB_9T1xvG91k2F6BIOM8rQrK5SjFLMxibd-1dAqfT55JM4xBwGr_8uhW8zGMfCdCtCgLo7bnlB_8kQ0KsrDhfG2b0rtK9cWLqRwjkVHWwaqJdDv9N34kiw48Pi3hk14WGdLTU7aBzhvs4Wyol7Qi6MNGG6cUwRwt8vzRNM9h7Zpl0UmSBiK8S5I5Xs0zCmDU9o7Ctc4ThuYs0mAM1XIml2M9Zv1XmEQQbKkxGEtH4caZw-HFhkLKv6SVwYnu8tkINCmIO8MoAOAAahSzLup6r0XoBhT81D3fXWxFL3_8t6ANplS8fdliSuBiXP95L9eRPXC4z7_QTnqKpuYBInHcu21IIRB0995jNRLDuDnt7eDEZk1wB2VHzCZ7O-VaNbqIRgHta_sL_qczTlNf0DTe5Nv3k2EyjNFy5beUSE7VvAGHEn3cyN8eLIbMlPiRaKe0BWF4JatLQVMpW_dt0iRWCviahUZu0EA=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0ac1f266d34f4b7f006ac872e545d887d298d8df02ea94026d:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0ac1f266d34f4b7f006ac872e545d887d298d8df02ea94026d",
+     "reasoningEncryptedContent": "gAAAAABqyHLmnoJA0QqSbqYnmwVH6c7EMGqhNNspyEWpNj2G5I94rxLB_b_yldN8d4wPtdpD6W94gqCv-6PZ6dbuhGmavcpNpO-6b2BB3QLFvXPb97HBDRqmfvAeDCOSdhyU3r84kROAl-2UcRYh-dYO3BWvGzP3VdxMDUFam_9mcsp8kVmkQVZ6huxUJCCfmd8IWthdX4ffsGuu14WpsiNYpmwAtGFJPG0nGWFTuQTLUUmbMm6G2oi-_Via2E5Otl7VPioqr7gzGBSe2Q4TijwnZQkW7knEbXJrz8zJk9R-tuC_GPOI-2xsr6cH7skiXI4-DkJ0L36HBBiAiNpLC0umRrR4GVjKE4nLvxPo544Eor1MQ0RGr4u94mIBGEeWD2XHMnmx6VlTHyjthOzar6eqlHfgmNjvvjziViI1_dTLhlKjXbuKWJJYH49de0YLeqAo5Fa56INSsb8l6mooKBXxsF42He_A50qvGlYdmdqYDTdbTkDnnrvZ0qKSSqTha1pU7DqLI8WTcjqVdHsjwkJ9cdrI7B53sMYQPInqmNy66nEeRYI1gYisspb2Ld5y5ujN3Luikd5cvLhWTo5xiKNWSXuwUmUU2HTUgD_uQ9CwQUq1nTJj0TSIP7-xmEq-WH2iM8nsZJ1_uXsq5QLxOjAZR2tKIAbQGU8VHNRpf6v6AAHXs_XkF4-k3o6DM8l4KgruB33Vwt50x5GcKGd0sRbpa-gjbdFSQuhMWt2ftF90_6GvFHskE-C43SLFH0EDr0vEhazoTCdZfneW_E3LDAM-HtHlzgtyp9cZWz4v-a1qC13vQ010QFD5LGvTd0-5xGxQTekkT0FWQ7Npfj7-aJStjsD2vc-Y7PsJGWyORqQiQfg7RY38Ayub7h_KQhXoSjCKtgSwSwDB6PTDLEEDjOvpvCMat3H5XxFQA7lZbCfTlqBz6iivy2nwHhHSCeKqoePa2s2-9aJyYsjz1wNui-QTPXk5AMmWXiYDrGpcIFziRinwchA7MrF1Qkc1GrU7QAozLnMzZMimn9N6vT5rPFfQDJ_OBn-q7e1wQsHR2ILuhVu_Nt6D_z4xG7VKUJK6XvgZc_hfysu_VyDR2Pb59nbf9M8Qbfc5xtNQNQrbe31MjTuB0QhUmQ1ctlDMom09CuiYAxRHsGk-r90xWCSM-Q_iXBq57RjNhmLfvBgSNH37elC8-b65N8eyJtMzvVFGp1y7CIzdB-KIXfSs5xWlgfY77PINRdlE2OAMZRfVxHTYVpGEJl6WDjfsi0l0CM9jyYoZ5-PtrHdy7o5V51qGcwU2Z5PE7eRLBYZFz9mWHFTDvuEH1v-ieKeUAhy1Wkp13pDjOLZPx_-cPBjSMU3O7mHYWQ1jPlaV2uR8X8PBkwPtFfcsvEKurNIS6K2sEZskMWcybY2OwEPeQaOgd1Y8VaTXFZjLldDS94r31kwvHyO09QJvMPWYt1BTqBK1Vf37UYkCDSMVXbksQn5_hbAJrGAPMtgmYp2aPn6bYZdOz3OXn-6ISRHSGBSQY2Jg1OXyE6EQ8YoQC252YvdfFRsYmaDz1gHXgVDt_KxeuOSAuNzx9bpIhLJZN_dprQaNOQR3PPGczQIJRGTM"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ac1f266d34f4b7f006ac872e63eb487d29c1fc9b2784f33c9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ac1f266d34f4b7f006ac872e63eb487d29c1fc9b2784f33c9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ac1f266d34f4b7f006ac872e63eb487d29c1fc9b2784f33c9",
+   "delta": "**SGI 26-26 is a white-glove collections-services bid in Draft.** Nikki Parker recorded a pursue decision, and the submission deadline is **October 22, 2026, at 2:00 p.m. Saskatchewan time**. [[/rfps/⟨id:2⟩]][[/rfps/⟨id:2⟩/extraction]]\n\n- **Drafting is the main workload:** 82 of 83 questionnaire answers still need drafts; one is approved but flagged. No owner, lead, or writers are assigned, and all 83 questions are unowned. First drafts are planned for October 9. [[/rfps/⟨id:2⟩/drafting]][[/rfps/⟨id:2⟩/plan]]\n- **Resolve the gates:** Requirements shows 33 gates unresolved. The decision assessment specifically called out Canadian data residency and Saskatchewan collection-agency licensing for diligence. [[/rfps/⟨id:2⟩/requirements]][[/rfps/⟨id:2⟩/decision]]\n- **Check Addendum 2 against the working answers:** It sets the questions deadline at **October 9, 2:00 p.m. Saskatchewan time**, requires Saskatchewan licence proof *with the proposal*, asks about debtors who move outside Canada, and limits Appendix E answers to **2,000 characters each**. The Fields page still lists the questions deadline as missing, and the open answer shown on Answers has no character limit recorded. [[⟨id:74⟩]][[⟨id:75⟩]][[⟨id:76⟩]][[6aa98514-6e43-06cf7505db72]][[/rfps/⟨id:2⟩/extraction]][[/rfps/⟨id:2⟩/drafting]]\n- **Expert confirmation is overdue:** Danielle (Dani) Smathers has not yet answered the question about MFA coverage and service-account exceptions for answer 4.01. [[/rfps/⟨id:2⟩/review]]\n\nStart with [Plan & assign](/rfps/⟨id:2⟩/plan) for ownership, then [Requirements](/rfps/⟨id:2⟩/requirements) for the unresolved gates. [[/rfps/⟨id:2⟩/plan]][[/rfps/⟨id:2⟩/requirements]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ac1f266d34f4b7f006ac872e63eb487d29c1fc9b2784f33c9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ac1f266d34f4b7f006ac872e63eb487d29c1fc9b2784f33c9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17534,
+     "noCache": 3,
+     "cacheRead": 12848,
+     "cacheWrite": 4683
+    },
+    "outputTokens": {
+     "total": 797,
+     "text": 732,
+     "reasoning": 65
+    },
+    "raw": {
+     "input_tokens": 17534,
+     "input_tokens_details": {
+      "cache_write_tokens": 4683,
+      "cached_tokens": 12848
+     },
+     "output_tokens": 797,
+     "output_tokens_details": {
+      "reasoning_tokens": 65
+     },
+     "total_tokens": 18331
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ac1f266d34f4b7f006ac872e4907c87d299f2be3e2376397c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

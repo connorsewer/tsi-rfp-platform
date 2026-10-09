@@ -1,0 +1,92 @@
+{
+ "key": "6d3a14db6b414da9b45813f733a43db5",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0258c08c8ab7bf2f006ac8727bf76887d2a7749755e6835f53:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0258c08c8ab7bf2f006ac8727bf76887d2a7749755e6835f53",
+     "reasoningEncryptedContent": "gAAAAABqyHJ7JtWzQzuB2rubs5YOcrKMwAqVH647ySRTIHsfcuOKZxISBryR4NS_uAxlLwfjRLkagszT6rmLLa84L3XHVjaw5HjkEr2T3T-H_hwWFlNyVzJjkD-iGrC9VdNUq4mQ9DNIoo45xMcBrI-R06AmsQIVDLgfEhd658RSUPrdIuiXAtv7Jga3xnNgvTv0sTYVpmQlnfb-pvCgqxu7OV8UDyKibBwEFtbUDmCe6Jx3JrTyUUYwWGXrQ8jNboWBI-aw3NG1Wj7eAvPraabLfhZhhjppHbSKOJ0enAEthZcYlPJQ81PwfXyQjlTcdlta7qztR5RsSzpqQU-s3vtAJuduluzmQ6YdbOa2giGC6nZClQ3r11bo82pfZPAjsZs0LsVZNgbVzCfSucpYg9U2ijjk0moppCcn59vBAoLRmBCF2mzREoy0lkI4fCqqobTSDYknKNsyBawPlqy3xb3mKNqf5D16e55Gjuqp43GU4SBzywADl50AQqaKHKJciaKtf35SEU7FlFtrk7dhNWytzi7iq47Tf8blLY8_sbDYu-IjZVAQk3qheZs5Cm7b8p9iDDDCvXkGXUPt9ASi8cOwEYMlCVuOBvfGkQmWvWo_suJi_DcRCccVUaUJQC3O0CsGOIKpKkuenQ4z9yML0kWbFvQqbUXKdPWs0VfV-F7B1YlG76SpOS7DIA6kejTCZbzMvKNt2CkW97eYdxmnT_uiQx8b5bZt2K4BcIRPA3DTm6HarGq7Po9m9iyc8xtspYHQmtCUnT5DI9s95bzhBv79RVOxtC8MYM-_d4HKSYxnsYZ1GCiobzrXz6p13I2B_Ohxj1vFLgdvdSnMJfE9fLySc4n0-UYn-XvEVIE7eIpyZ7CZn8QfbCqdqs0Qjr6xOxIf_3AVXcMlxtsfEU3iYDkvCtn1SLO3xdvpJL6axWiP55WhFl7MxTAosoFHfYAkHIrwg1PhpVHwEWqDEkHey5umDD0ZGHaTVPUpodNHS4mz1dOO1aimPwdv5grOQs4C9e1GGeSce136XNKyNPaPJJCx0x_0Pp2SJ9pgB8Gej7X81aM_Jt8sX1DBHVgir05jmgXODuYrBsNU89GJ-4uQwAE7IgLzt3ecnZZNbqSeV5VIg-Zpw-oD3lk666ON9rT5WYQkhrGqa52rHLHWvcXczwqX_JhNy5dcMA=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0258c08c8ab7bf2f006ac8727bf76887d2a7749755e6835f53:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0258c08c8ab7bf2f006ac8727bf76887d2a7749755e6835f53",
+     "reasoningEncryptedContent": "gAAAAABqyHJ8tJQHlO_N69sFa-5BSOMe0jIHs1njXFWdTbKPRfqtQoarFLjY_EgMnKa4372WETWJ9sj_UBt7XAYJ-tlntK8tk0FpkiM9hP4AIMk_MR-hCLJauNfckdG7qLgE95Z-WfmQAkZmcxOhCQDsSeJXQ_i9j5R4K_2CjPBpz-u0DtuDIFpQNHMYQqXRykFZGGqryqtH_QyWCsy53JfCzDoR0XhxX1mLuphxLNDocyF74M45wKgOM-mMSLbsJ-enmAvcYjmcweA3ap8GPcj8aySzdu-fhFu40vCQ10dGV-JPV-3Yupgsvh2ZIp-X9njDHN3QeAlX8cqsqPDVDPMEhrXSuwxFn4YJXBOxCTs-wxdCHJI4ee-yW_yAx_Ao7cd2fKrlos9V6zMEWzi2Kn13e53GPTAPelthI7EiYlcU6hubOd7zZUg9YiiMiOyh200uhIPvUOaGLg5tak1aSBFX18U2WSsFYkOgUAjgSguLS90GCxjxIUN1Cax4T305d3iIiw2P7Jo3w_zlSiFnglIRp0HJUD2M2dSQB3LS2OW1JERqehm8Fl4x15jqva8MZzkeEKAWEjCvWPO--3n1HxS7vgMstgXUYMKuOjOl6IOlH3oxmr_Hy9BQc51JYzD4kaBAdcd8ubECW722TNa37GN-TUvulFEIu2V1ugVfB71P_cI7qQL8SaVw0OvHrTaih7irv1VE7oqgu26ywwZzvIvDYCtrrXjVxuyGIsdJc-dwD06xwEwBTFzbBgE_wXTjY7HlzbxCyrKBORnYLMk6AtrphhCaekNljeN4OYFzwSyHywvk9NIoiytwKVeYKbYU1iKBa4sryuq5CwU0dSToT_aDCvk-BCbPiP49oq5hVo_FCeGeRsZuge5pygDGj19u8GZsGtcM81QGiAkfoio-kYkneFpMXWEUfQsflk4Q72rphXw0hHKzNdML2FbDfzvNQ4HqRiQYPYAloaKoC1r7fWh3he0CVWu8vbA0aOWRCpPxUsSvlYmToFV8UWV6tznJq-62k0KUE04UuGDnk4BCK9Smk2sHq-6_OWdHQbZOxv2cbqdCd8lTf8PpiMUFa5vZyEc37u0okGxT4aV5W6k2Bgx-6c3rcVTr-ezNw5PLC1YdusFm_-YoJDScsJYm8SXe-wcsubi14WB1kkeNbLQ2FKrNvh2i1-yRxzV9l0tKvCA-gHrnQo_g-ianSJU7Uv7DvY9dFxLHyWKzKQyp_0PAIAKfyvj6La9SfIvnQ_D-o9cjIRqvaghvO0CwyNhB-aBlo9QcoVtwq2fram5CBK4042UaXFyU7c1fvnt9icUYBhcAl9TWeCiuMGHRie_LDpAVMvpwO7emx0P2FuwiGV59vlyd-q7lZ7pyuWIZbwGYylwTVaC8-h04NwkMC88OXM_gMyharMh_YhYDfTo9ftM4amnb2TjmcJbQ4P-_4r9jpWEtI7TYAtzfUpCyNV2FvN_E1AdQHAtIfjKx"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0258c08c8ab7bf2f006ac8727c59e487d284ab00441c0cef7a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0258c08c8ab7bf2f006ac8727c59e487d284ab00441c0cef7a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0258c08c8ab7bf2f006ac8727c59e487d284ab00441c0cef7a",
+   "delta": "No. The approved **Hosting and availability** entry supports geographically separate data centers, failover, and advance notice of planned maintenance—but it does not state a 99.99% guarantee or a monthly measurement method. [[⟨id:22⟩]]\n\nThe draft’s “guaranteed 99.99% uptime, measured monthly” claim is flagged as **“Not in registry”** and **“Expands promise.”** [[/rfps/⟨id:1⟩/drafting]] Xena Patel said there had been no unplanned outage in the last twelve months, but that TSI does **not** commit to a monthly uptime figure in contracts. That history does not back a guarantee. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0258c08c8ab7bf2f006ac8727c59e487d284ab00441c0cef7a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0258c08c8ab7bf2f006ac8727c59e487d284ab00441c0cef7a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9332,
+     "noCache": 3,
+     "cacheRead": 5200,
+     "cacheWrite": 4129
+    },
+    "outputTokens": {
+     "total": 270,
+     "text": 220,
+     "reasoning": 50
+    },
+    "raw": {
+     "input_tokens": 9332,
+     "input_tokens_details": {
+      "cache_write_tokens": 4129,
+      "cached_tokens": 5200
+     },
+     "output_tokens": 270,
+     "output_tokens_details": {
+      "reasoning_tokens": 50
+     },
+     "total_tokens": 9602
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0258c08c8ab7bf2f006ac8727b68e087d2b131e5e4ffc646ca",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
