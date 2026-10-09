@@ -67,9 +67,14 @@ export function rfpFrame(db: Db, rfpId: string) {
     requirements: db.select({ n: sql<number>`count(*)` }).from(requirements).where(and(eq(requirements.rfp_id, rfpId), ne(requirements.status, REMOVED_STATUS))).get()?.n ?? 0,
     fieldsMissing: n(sql`select count(*) as n from extracted_fields where rfp_id = ${rfpId} and status = 'missing'`),
   };
+  // Design audit B8: a closed RFP's header reads when it closed. The outcome's confirmation is that day.
+  const closedAt = rfp.lifecycle_state?.endsWith("_closed")
+    ? (db.get<{ at: string | null }>(sql`select max(confirmed_at) as at from outcome_records where rfp_id = ${rfpId}`)?.at ?? null)
+    : null;
   return {
     rfp,
     roster,
+    closedAt,
     decision,
     tier,
     /** The deadline as a person confirmed or extraction read it, with its offset when the source had one. */

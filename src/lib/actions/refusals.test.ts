@@ -25,6 +25,8 @@ const ARGS: { [K in RefusalKey]: Parameters<(typeof REFUSALS)[K]> } = {
   card_sealed: [],
   card_uncardable: [],
   card_moved_on: [{ what: "the plan" }],
+  card_moved_on_theirs: [{ what: "the plan", owner: "Wyn Okafor" }],
+  card_fresh_theirs: [{ owner: "Wyn Okafor" }],
   card_fixed: [],
   card_bad_input: [],
   drafter_stopped: [{ scope: "person" }],

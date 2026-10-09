@@ -104,6 +104,16 @@ function scheduleSweep(maybeSweep: () => Promise<import("@/lib/retrieve/sweep").
       const r = await maybeSweep();
       if (r) await record(true);
       if (r) log.info("sweep", "weekly sweep ran", { fixed: r.fixed.word_index + r.fixed.vectors + r.fixed.fact_links, facts_due: r.facts.due, facts_proposed: r.facts.proposed, repeated_edits: r.edits?.proposals ?? 0 });
+      // G-10a. Once a week with the sweep: walk the event chain, and put its head in the log.
+      if (r) {
+        const { checkChain } = await import("@/lib/domain/event-chain");
+        const { recordBackgroundRun } = await import("@/lib/shell/background-health");
+        checkChain(
+          getDb(),
+          (ok, err) => recordBackgroundRun(getDb(), "event_chain", ok, err),
+          (ok, fields) => (ok ? log.info("events", "chain verified", fields) : log.error("events", "chain broken", fields)),
+        );
+      }
     } catch (err) {
       log.error("sweep", "weekly sweep failed", { err });
       await record(false, err).catch(() => {});

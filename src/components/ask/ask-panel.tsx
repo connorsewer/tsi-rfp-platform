@@ -258,9 +258,10 @@ export function AskPanel({
   // A press that ran changed the page under the panel, and the top bar's Needs you dot: the server's copy is read again.
   const { press, undoTurn, decideChange } = ask;
   const pressCard = useCallback(
-    async (card_id: string, decision: "accepted" | "rejected") => {
+    async (card_id: string, decision: "accepted" | "rejected" | "fresh") => {
       const pressed = await press(card_id, decision);
-      if (pressed.ok) router.refresh();
+      // A fresh card changes nothing on the page (audit B5).
+      if (pressed.ok && decision !== "fresh") router.refresh();
       return pressed;
     },
     [press, router],

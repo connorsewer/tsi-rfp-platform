@@ -14,6 +14,7 @@ import { conversationsFor, isMarked, loadConversation, loadTurn, openConversatio
 import { startAskTurn, stopTurn } from "@/lib/ask/turn";
 import { failedWrote, undoViews, type TurnUndo } from "@/lib/ask/undo";
 import { readWords } from "@/lib/ask/untrusted";
+import { viewAt } from "@/lib/ask/views";
 import { getDb, type Db } from "@/lib/domain/db";
 import type { ChangeRow } from "@/lib/export/changes-view";
 import { currentMe } from "@/lib/shell/me";
@@ -62,18 +63,21 @@ async function asker(): Promise<Principal | null> {
   return me ? { person_id: me.personId, actor_id: me.actorId, role: me.role, via: "ask", correlation_id: `ask.${me.actorId}` } : null;
 }
 
+/** A page by its view's title, for the page a card lands on (audit B5). */
+const pageTitle = (path: string) => viewAt(path)?.view.title ?? null;
+
 /**
  * What these turns did (WO-ask step 2): the act cards they made, the answer words they proposed
  * (S2b), where each turn's changes stand for Undo this turn, and, when the conversation read text
  * from outside TSI, what it read: a marked conversation's cards say so (R-05).
  */
-function actsOf(
+async function actsOf(
   db: Db,
   principal: Principal,
   conversation_id: string,
   turn_ids: string[],
-): { cards: Record<string, CardView>; changes: Record<string, ChangeRow[]>; read_from: string | null; undo: Record<string, TurnUndo> } {
-  const cards = cardViews(db, principal, turn_ids);
+): Promise<{ cards: Record<string, CardView>; changes: Record<string, ChangeRow[]>; read_from: string | null; undo: Record<string, TurnUndo> }> {
+  const cards = await cardViews(db, principal, turn_ids, undefined, pageTitle);
   const read_from = Object.keys(cards).length && isMarked(db, conversation_id) ? readWords(readFromOutside(db, principal, conversation_id)) || null : null;
   return { cards, changes: turnChanges(db, turn_ids), read_from, undo: undoViews(db, principal, turn_ids) };
 }
@@ -130,7 +134,7 @@ export async function GET(request: NextRequest) {
       spend,
       turn: { ...turn, spent_usd: turnSpend(db, [turn.turn_id]).get(turn.turn_id) ?? 0, ...wroteOf(db, principal, [turn])[turn.turn_id] },
       sources: sourcesFor(db, citedIds([turn])),
-      ...actsOf(db, principal, turn.conversation_id, [turn.turn_id]),
+      ...(await actsOf(db, principal, turn.conversation_id, [turn.turn_id])),
     });
   }
   // Whether Ask may make changes for this person (WO-ask step 2), so the panel says what it can do.
@@ -155,12 +159,12 @@ export async function GET(request: NextRequest) {
     turns: loaded.turns.map((t) => ({ ...t, spent_usd: spent.get(t.turn_id) ?? 0, ...wrote[t.turn_id] })),
     earlier: loaded.earlier,
     sources: sourcesFor(db, citedIds(loaded.turns)),
-    ...actsOf(
+    ...(await actsOf(
       db,
       principal,
       id,
       loaded.turns.map((t) => t.turn_id),
-    ),
+    )),
   });
 }
 
