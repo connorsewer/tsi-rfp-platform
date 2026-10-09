@@ -14,7 +14,7 @@ import { previewCrmWrite, runCrmWrite, setCrmWriteAction } from "./actions";
  * D-139. See what the app would write to the CRM, field by field, then write it. The first
  * write is a person's choice after seeing it; after that the five-minute sync writes on its own.
  */
-export function CrmWriteForm({ started, canWrite, off }: { started: boolean; /** Audit A5-23: a super admin starts it. */ canWrite: boolean; /** Switched off, in the app or on the server. */ off: boolean }) {
+export function CrmWriteForm({ started, canWrite, off, whoCan }: { started: boolean; /** Audit A5-23: a super admin starts it. */ canWrite: boolean; /** Switched off, in the app or on the server. */ off: boolean; /** G-08: who may, in words ("a super admin", or the operator by name). */ whoCan: string }) {
   const router = useRouter();
   const [plan, setPlan] = useState<CrmWritePlan | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -104,7 +104,7 @@ export function CrmWriteForm({ started, canWrite, off }: { started: boolean; /**
                 {plan.counts.fields > 0 ? `Write ${countLocale(plan.counts.fields, "field")}` : "Nothing to write"}
               </Button>
             ) : (
-              <span className="text-table text-muted-foreground">{off ? "Writing to the CRM is off, so nothing is written." : "A super admin starts writing to the CRM."}</span>
+              <span className="text-table text-muted-foreground">{off ? "Writing to the CRM is off, so nothing is written." : `${whoCan.charAt(0).toUpperCase()}${whoCan.slice(1)} starts writing to the CRM.`}</span>
             )}
             <Button type="button" variant="ghost" disabled={writing} onClick={() => setPlan(null)}>
               Cancel

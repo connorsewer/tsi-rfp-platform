@@ -33,7 +33,8 @@ import { portalSources } from "@/lib/portals/watch";
 import { EmailForm } from "./email-form";
 import { BackupForm } from "./backup-form";
 import { people } from "@/lib/domain/schema";
-import { me, seesSuperAdminEdits, superAdmin } from "@/lib/shell/me";
+import { me, operatorWhoCan, seesOperatorEdits, seesSuperAdminEdits, superAdmin } from "@/lib/shell/me";
+import { operatorEmails } from "@/lib/shell/operator";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { TraceTable, traceSummary } from "@/components/ask/trace-table";
 import { askMode, askModeLine } from "@/lib/ask/flag";
@@ -55,6 +56,12 @@ export const dynamic = "force-dynamic";
  * concern with its rule on the left and its controls on the right, spend as meters, and
  * only the exceptions called out (a ceiling from .env, a ceiling reached, no ceiling).
  */
+/** G-08: a platform group's one line for someone who isn't its operator. */
+const keptBy = (who: string) => `Kept by ${who}`;
+function KeptLine({ who, can = "see and change this" }: { who: string; can?: string }) {
+  return <p className="text-table text-pretty text-muted-foreground">Only {who} can {can}.</p>;
+}
+
 export default async function SystemSettingsPage() {
   await showViewerTimes();
   const db = getDb();
@@ -66,7 +73,9 @@ export default async function SystemSettingsPage() {
   const workingRow = view.spend.find((s) => s.provider === working);
   const ceilings = policy.spend.ceilings_usd;
   const demo = isDemoMode();
-  const [viewer, isSuperAdmin] = await Promise.all([me(), seesSuperAdminEdits()]);
+  const [viewer, isSuperAdmin, isOperator] = await Promise.all([me(), seesSuperAdminEdits(), seesOperatorEdits()]);
+  // G-08: once OPERATOR_EMAILS names the operator, the platform's own groups are theirs; everyone else sees who keeps them (design C1).
+  const kept = operatorEmails() !== null && !isOperator ? operatorWhoCan() : null;
   // WO-ask step 1 item 6: Ask's trace is a super admin's to read, so it asks what a super admin's change asks (signed out, the admin password).
   const trace = (await superAdmin()).ok ? await askTrace(db) : null;
   // WO-ask step 2: what Ask may do here, named with the switch for the next thing.
@@ -121,8 +130,8 @@ export default async function SystemSettingsPage() {
       />
 
       <div className="flex flex-col">
-        <SettingsGroup id="models" title="Models" summary={summary.models} description="Which model runs each kind of work. A change applies to the next call.">
-          <ModelForm tiers={tiers} defaults={defaults} catalog={MODEL_CATALOG} />
+        <SettingsGroup id="models" title="Models" summary={kept ? keptBy(kept) : summary.models} description="Which model runs each kind of work. A change applies to the next call.">
+          {kept ? <KeptLine who={kept} /> : <ModelForm tiers={tiers} defaults={defaults} catalog={MODEL_CATALOG} />}
         </SettingsGroup>
 
         <SettingsGroup id="library-search" title="Library search" summary={summary.search} description="How drafting and Search and ask find library entries. Jev, the fact checker, then reads what they find.">
@@ -340,14 +349,14 @@ export default async function SystemSettingsPage() {
               </span>
             </li>
           </ul>
-          {isSuperAdmin && backingUp && <BackupForm hasBackup={Boolean(backup.last)} />}
+          {kept ? backingUp && <KeptLine who={kept} can="back up now or test a restore" /> : isSuperAdmin && backingUp && <BackupForm hasBackup={Boolean(backup.last)} />}
           <Advanced>
             The bucket comes from Railway: add a bucket to the project, then on the web service add its credentials (BUCKET, ENDPOINT, ACCESS_KEY_ID, SECRET_ACCESS_KEY, REGION) and BUCKET_URL_STYLE=path when its URLs are path style. The test downloads the newest backup, opens the database to the side and counts what it holds; the site is never touched. A real restore is scripts/restore-backup.ts, run from a Mac with railway ssh; docs/DEPLOY.md has the steps. BACKUP=off stops it; a staging copy never backs up unless BACKUP=on, so it can&rsquo;t write over the live backups.
           </Advanced>
         </SettingsGroup>
 
-        <SettingsGroup id="keys" title="AI provider keys" summary={summary.keys} description="Whether each provider has a key. Keys stay on the server and are never shown.">
-          <ul className="grid gap-x-8 @xl:grid-cols-2">
+        <SettingsGroup id="keys" title="AI provider keys" summary={kept ? keptBy(kept) : summary.keys} description="Whether each provider has a key. Keys stay on the server and are never shown.">
+          {kept ? <KeptLine who={kept} /> : <ul className="grid gap-x-8 @xl:grid-cols-2">
             {AI_PROVIDER.map((provider) => {
               const present = Boolean(process.env[KEY_ENV_VAR[provider]]);
               return (
@@ -364,7 +373,7 @@ export default async function SystemSettingsPage() {
                 </li>
               );
             })}
-          </ul>
+          </ul>}
         </SettingsGroup>
 
         <SettingsGroup
