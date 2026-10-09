@@ -1,9 +1,13 @@
 "use client";
 
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Circle, CircleX, FileText, PencilLine, Search, SquareDashed, type LucideIcon } from "lucide-react";
+import Link from "next/link";
+import { useQueryState } from "nuqs";
 import { useEffect, useState } from "react";
+import { appHref } from "@/lib/ask/markdown";
 import { usdFine } from "@/lib/format/money";
 import { cn } from "@/lib/utils";
+import { keepAsk } from "./answer";
 import { Shimmer } from "./shimmer";
 import type { Part, ShownTurn } from "./use-ask";
 
@@ -17,6 +21,11 @@ import type { Part, ShownTurn } from "./use-ask";
  * R4a: something true is on screen within half a second of Enter. The running line counts the
  * seconds from the first frame ("Reading your question · 0s"), and its words carry the screen's
  * one pulse: a sweep in place of the dot, which comes back, still, under reduced motion.
+ *
+ * R7 §3: unfolded, a settled turn's steps read as a timeline, an icon for each kind of step on a
+ * thin connector, each named in a few words by its view title and how it went, never the refusal
+ * sentence (oversight condition 3: that is the answer's to show, once). A page it read ends with
+ * "Go to it", a link to press. The list appears at once and its rows fade; nothing in it pulses.
  */
 
 export interface ToolPart {
@@ -177,6 +186,56 @@ function tally(tools: ToolPart[]): string {
     .join(", ");
 }
 
+/** A step that didn't go through: an error, or an act the app refused. */
+const failedStep = (t: ToolPart) => t.state === "output-error" || t.output?.ok === false;
+
+/** The icon for a step's kind (R7 §3): a page or file read, a search, a change, a card that waits, a step that failed. */
+export function stepIcon(t: ToolPart): LucideIcon {
+  if (failedStep(t)) return CircleX;
+  const name = toolName(t);
+  if (name === "page_read" || name === "file_read") return FileText;
+  if (name === "app_search" || name === "library_search") return Search;
+  if (isAct(t)) return t.output?.card ? SquareDashed : t.output?.did || t.output?.proposed ? PencilLine : Circle;
+  return Circle;
+}
+
+/** A page a read step read, to go to with a press; none for any other step. */
+export function stepPage(t: ToolPart): string | null {
+  const path = toolName(t) === "page_read" && t.output?.ok && typeof t.output.path === "string" ? t.output.path : null;
+  return path ? appHref(path) : null;
+}
+
+function Steps({ tools }: { tools: ToolPart[] }) {
+  const [ask] = useQueryState("ask");
+  return (
+    <ol className="flex flex-col text-meta text-tertiary">
+      {tools.map((t, i) => {
+        const Icon = stepIcon(t);
+        const page = stepPage(t);
+        return (
+          <li key={t.toolCallId} className="flex gap-2 animate-in fade-in-0 duration-(--dur-1) ease-out-ui">
+            <span aria-hidden className="flex w-3.5 shrink-0 flex-col items-center pt-px">
+              <Icon className="size-3.5 shrink-0" />
+              {i < tools.length - 1 && <span className="mt-0.5 w-px flex-1 bg-border" />}
+            </span>
+            <span className="min-w-0 pb-2 text-pretty">
+              {verb(t, true)}
+              {page && (
+                <>
+                  {" · "}
+                  <Link href={keepAsk(page, ask)} className="rounded-xs text-link underline-offset-2 hover:underline focus-visible:focus-ring">
+                    Go to it
+                  </Link>
+                </>
+              )}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 export function WorkLine({ turn }: { turn: ShownTurn }) {
   const [open, setOpen] = useState(false);
   const clock = useClock(turn);
@@ -208,16 +267,7 @@ export function WorkLine({ turn }: { turn: ShownTurn }) {
         <ChevronRight aria-hidden className={cn("size-3 transition-transform duration-(--dur-1)", open && "rotate-90")} />
         {summary}
       </button>
-      {open && (
-        <ol className="flex flex-col gap-0.5 border-l border-border pl-3 text-meta text-tertiary">
-          {tools.map((t) => (
-            <li key={t.toolCallId} className="text-pretty">
-              {verb(t, true)}
-              {t.state === "output-error" || t.output?.ok === false ? <span className="text-muted-foreground"> · {String(t.errorText ?? t.output?.error ?? "It didn't work.")}</span> : null}
-            </li>
-          ))}
-        </ol>
-      )}
+      {open && <Steps tools={tools} />}
     </div>
   );
 }
