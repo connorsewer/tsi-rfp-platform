@@ -20,6 +20,13 @@ export function CitationRef({ target, responseItemId, className, passage }: { ta
   const active = ev === ref;
   const name = target.rank !== null ? `Source ${target.rank}` : "A source added after drafting";
   const quote = passage ? `“${passage.length > 220 ? `${passage.slice(0, 219).trimEnd()}…` : passage}”` : null;
+  // Writer view W1: pointing at a citation also lights its source's row in Evidence, when that list is open.
+  const light = (on: boolean) => {
+    for (const row of document.querySelectorAll<HTMLElement>(`[data-source-row="${CSS.escape(target.content_item_id)}"][data-source-answer="${CSS.escape(responseItemId)}"]`)) {
+      if (on) row.dataset.lit = "";
+      else delete row.dataset.lit;
+    }
+  };
   const pill = (
     <button
       type="button"
@@ -31,6 +38,10 @@ export function CitationRef({ target, responseItemId, className, passage }: { ta
       aria-label={`${name}. Open in the evidence panel`}
       aria-describedby={quote ? tip : undefined}
       aria-pressed={active}
+      onPointerEnter={() => light(true)}
+      onPointerLeave={() => light(false)}
+      onFocus={() => light(true)}
+      onBlur={() => light(false)}
       data-cite=""
       className={cn(
         "relative mx-px inline-flex h-5 min-w-5 -translate-y-px items-center justify-center rounded-xs border px-1 align-middle font-sans text-label-xs leading-none font-medium tabular-nums after:absolute after:-inset-1 after:content-['']",

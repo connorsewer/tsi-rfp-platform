@@ -498,8 +498,11 @@ function FrozenList({ data, onSelect, limit }: { data: ItemEvidence; onSelect: (
               type="button"
               onClick={() => onSelect(`item:${s.content_item_id}:${a.response_item_id}`)}
               aria-current={selected ? "true" : undefined}
+              // Lit while a citation of this source in this answer is pointed at (CitationRef).
+              data-source-row={s.content_item_id}
+              data-source-answer={a.response_item_id}
               className={cn(
-                "flex h-8 w-full items-center gap-3 rounded-sm px-2 text-left text-table hover:bg-surface-hover focus-visible:focus-ring",
+                "flex h-8 w-full items-center gap-3 rounded-sm px-2 text-left text-table hover:bg-surface-hover focus-visible:focus-ring data-lit:bg-selection",
                 selected && "bg-surface-selected",
               )}
             >
