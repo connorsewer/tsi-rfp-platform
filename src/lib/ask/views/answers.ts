@@ -7,13 +7,15 @@ import { declineWords } from "@/lib/write/starts";
 import { actorName } from "@/lib/shell/people";
 import { outside } from "../untrusted";
 import { defineView, type ViewContext } from "../view";
+import { entryWords } from "./library";
 
 /**
  * Draft › Answers, opened on `?filter=` and `?requirement=` as the page is: the list in its
  * sections, the run's state, and the open question with its answer and everything said about it.
  * The questions are the buyer's, and so is anything that quotes them: an addendum's mention, the
  * buyer's answer, a send-back's reason (which can carry either). An expert's reply and a review
- * link's verdict are the expert's. All of it comes back marked.
+ * link's verdict are the expert's, and an unreviewed import's title among the answer's sources is
+ * its document's. All of it comes back marked.
  */
 async function readAnswers({ db, principal, params, search }: ViewContext, defaultFilter: AnswerFilter) {
   const query = { filter: search.get("filter") ?? undefined, requirement: search.get("requirement") ?? undefined, q: search.get("q") ?? undefined, version: search.get("version") ?? undefined };
@@ -100,8 +102,8 @@ async function readAnswers({ db, principal, params, search }: ViewContext, defau
                 claims: item.claims.map((c) => ({ claim: c.claim_text, support: c.support_class, sources: c.source_ids.length })),
                 unsupported_inferences: item.unsupported_inferences,
                 open_questions: detail.openQuestions,
-                sources: detail.sourceSet?.map((s) => ({ id: s.content_item_id, title: s.title, trust: s.trust_status })) ?? null,
-                restricted_sources: item.restricted,
+                sources: detail.sourceSet?.map((s) => ({ id: s.content_item_id, title: entryWords(s.trust_status, s.title), trust: s.trust_status })) ?? null,
+                restricted_sources: item.restricted.map((s) => ({ id: s.id, title: entryWords(s.trust_status, s.title), words: s.words })),
                 approval: detail.approval ? { by: name(detail.approval.actor_id), at: detail.approval.at, override_reason: detail.approval.override_reason, overridden_flags: detail.approval.overridden_flags } : null,
               }
             : null,

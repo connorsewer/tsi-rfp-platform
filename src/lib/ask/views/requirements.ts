@@ -5,6 +5,7 @@ import { COVERAGE_LEVELS } from "@/lib/library/coverage-words";
 import { clipAtWord } from "@/lib/text/clip";
 import { outside } from "../untrusted";
 import { defineView } from "../view";
+import { entryWords } from "./library";
 
 const FILTERS = ["all", "gates", "artifacts"] as const;
 
@@ -61,7 +62,10 @@ function opened(r: RequirementView) {
   };
 }
 
-/** A form or exhibit the RFP asks for. Its name and condition are the buyer's. */
+/**
+ * A form or exhibit the RFP asks for. Its name and condition are the buyer's. A library file's
+ * title, and the person a resume's name says it is about, are its document's until someone reviews it.
+ */
 const form = (a: ArtifactView) => ({
   id: a.id,
   name: outside("buyer_file", a.name),
@@ -70,10 +74,10 @@ const form = (a: ArtifactView) => ({
   only_if: outside("buyer_file", a.condition),
   provided: a.provided,
   provided_by: a.provided_note,
-  attached: a.attached ? { entry: a.attached.content_item_id, title: a.attached.title, state: a.attached.state, valid_through: a.attached.valid_through } : null,
-  library_has: a.suggestion ? { entry: a.suggestion.content_item_id, title: a.suggestion.title, state: a.suggestion.state } : null,
+  attached: a.attached ? { entry: a.attached.content_item_id, title: entryWords(a.attached.trust_status, a.attached.title), state: a.attached.state, valid_through: a.attached.valid_through } : null,
+  library_has: a.suggestion ? { entry: a.suggestion.content_item_id, title: entryWords(a.suggestion.trust_status, a.suggestion.title), state: a.suggestion.state } : null,
   wanted: a.wanted,
-  people_files: a.personnel ? { kind: a.personnel.kind, attached: a.personnel.attached.map((f) => ({ person: f.person, title: f.title, state: f.state })), on_file: a.personnel.proposals.length } : null,
+  people_files: a.personnel ? { kind: a.personnel.kind, attached: a.personnel.attached.map((f) => ({ person: entryWords(f.trust_status, f.person), title: entryWords(f.trust_status, f.title), state: f.state })), on_file: a.personnel.proposals.length } : null,
   sources: a.citations.map((c) => outside("buyer_file", c.label)),
 });
 

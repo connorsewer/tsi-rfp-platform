@@ -47,6 +47,8 @@ export function sameName(a: string, b: string): boolean {
 export interface PersonnelFile {
   content_item_id: string;
   title: string;
+  /** The entry's trust: an unreviewed import's title, and the name read from it, are its file's words. */
+  trust_status: string;
   person: string;
   /** Replaced by a newer file, or the person has left since it was attached. */
   state: "current" | "replaced" | "left";
@@ -111,6 +113,7 @@ function attachedFiles(db: Db, a: typeof required_artifacts.$inferSelect): Perso
     .map((d) => ({
       content_item_id: d.content_item_id,
       title: d.title,
+      trust_status: d.trust_status,
       person: d.person ?? d.title,
       state: left.some((n) => d.person && sameName(d.person, n)) ? "left" : USABLE(d) ? "current" : "replaced",
     }));
@@ -128,6 +131,7 @@ export function personnelStates(db: Db, rfp_id: string): Map<string, PersonnelSt
       .map((d): PersonnelProposal => ({
         content_item_id: d.content_item_id,
         title: d.title,
+        trust_status: d.trust_status,
         person: d.person!,
         state: "current",
         covers: coverage.find((c) => sameName(d.person!, c.name))?.area ?? null,

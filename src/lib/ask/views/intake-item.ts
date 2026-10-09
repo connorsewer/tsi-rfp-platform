@@ -8,7 +8,8 @@ import { defineView } from "../view";
 /**
  * An intake item: what came in, what the system read, possible duplicates and the outcome on
  * record. Everything the email or the portal said is the sender's, and comes back marked; so do
- * the reader's rationale and quotes, which are made of it, and an answer through a route link.
+ * the reader's rationale and quotes, which are made of it, the reasons on its activity, which can
+ * carry it, and an answer through a route link.
  */
 export const intakeItemView = defineView({
   route: "/intake/[intake_event_id]",
@@ -76,8 +77,8 @@ export const intakeItemView = defineView({
               route: p.route ? { to: p.route.person, link: p.route.link?.state ?? null, due: p.route.link?.due_at ?? null, answer: p.route.answer ? { value: p.route.answer.value, note: outside("expert_reply", p.route.answer.note), at: p.route.answer.at } : null } : null,
             }
           : null,
-      // An answer through a review link is whoever held the link's to write.
-      activity: p.events.map((e) => ({ event: e.event_type, at: e.event_at, by: e.actor_type === "user" ? name(e.actor_id) : e.actor_id, reason: e.metadata.via === "review_link" ? outside("expert_reply", e.reason) : e.reason })),
+      // An answer through a review link is whoever held the link's to write. Any other reason can carry what came in (the reader's rationale is made of it), so it is the sender's.
+      activity: p.events.map((e) => ({ event: e.event_type, at: e.event_at, by: e.actor_type === "user" ? name(e.actor_id) : e.actor_id, reason: e.metadata.via === "review_link" ? outside("expert_reply", e.reason) : theirs(e.reason) })),
     };
   },
 });

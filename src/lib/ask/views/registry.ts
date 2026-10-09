@@ -12,8 +12,8 @@ import { defineView } from "../view";
 /**
  * Draft › Facts registry: each fact's value, proof and keeper, where this RFP's answers state it,
  * the values that differ here, open requests, and the figures the library states that the
- * registry doesn't hold. The library's words a proposal quotes may be an import nobody has
- * reviewed, so they come back marked. It reads the fact links as they stand; the page refreshes them.
+ * registry doesn't hold. The entries a proposal quotes may be imports nobody has reviewed, so
+ * their titles and words come back marked. It reads the fact links as they stand; the page refreshes them.
  */
 export const registryView = defineView({
   route: "/rfps/[rfp_id]/drafting/registry",
@@ -49,7 +49,7 @@ export const registryView = defineView({
         unit: p.unit,
         answers: p.answers,
         values: p.values.map((v) => ({ value: v.text, answers: v.answers })),
-        examples: p.examples.map((e) => ({ entry: e.content_item_id, title: e.title, context: outside("library_import", e.context) })),
+        examples: p.examples.map((e) => ({ entry: e.content_item_id, title: outside("library_import", e.title), context: outside("library_import", e.context) })),
       })),
     };
   },

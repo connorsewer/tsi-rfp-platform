@@ -177,7 +177,7 @@ export function answerDetail(db: Db, rfpId: string, requirementId: string, versi
       restored_from: made?.action === "restored" ? (made.from_version ?? null) : null,
       source_content_item_ids: item.source_content_item_ids,
       // D-141: the restricted library entries this version cites, read live so a later mark shows too.
-      restricted: [...restrictedIds(db, item.source_content_item_ids)].map(([id, r]) => ({ id, title: r.title, words: restrictedWords(r) })),
+      restricted: [...restrictedIds(db, item.source_content_item_ids)].map(([id, r]) => ({ id, title: r.title, trust_status: r.trust_status, words: restrictedWords(r) })),
     },
     /** An older version whose words differ from the latest's, so restoring it writes something new. */
     restorable: !!item && item !== versions[0] && item.response_text !== versions[0].response_text,

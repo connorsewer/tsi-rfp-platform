@@ -4,6 +4,8 @@ import { propose } from "@/lib/changes/proposed";
 import { openDb } from "@/lib/domain/db";
 import { recordEvent, type WorkflowEventInput } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
+import { attachLibraryDocument } from "@/lib/library/artifacts";
+import { attachKeyPersonnel } from "@/lib/library/key-personnel";
 import { rawClient } from "@/lib/retrieve/fts";
 import { READ_EVENT, recordAddendumAnswer } from "@/lib/rfp/addendum-answers";
 import { askBuyer, recordBuyerAnswer } from "@/lib/rfp/buyer-questions";
@@ -82,6 +84,28 @@ describe("the Requirements view", () => {
     expect((await read("/requirements?filter=artifacts")).data).toMatchObject({ forms_and_exhibits: [{ name: { source: "buyer_file", text: "Form W-9" }, provided: false }] });
     expect(sourcesIn(gates.data)).toEqual(["buyer_file"]);
     expect(await readView(db, nikki, "/rfps/nope/requirements", VIEWS)).toMatchObject({ ok: false, code: "invalid_input" });
+  });
+
+  it("names each library file a form or exhibit has or could take by its title, an unreviewed import's marked", async () => {
+    const { db, rfp, read } = setup("package_ready");
+    const doc = (title: string, trust_status: "imported_unreviewed" | "approved_trusted", meta: Record<string, unknown>) =>
+      db.insert(S.content_items).values({ title, content_type: "attachment", content_text_or_reference: title, content_hash: title, trust_status, origin: "document_library", metadata: { entity: "TSI", ...meta } }).returning().get();
+    const artifact = (name: string) => db.insert(S.required_artifacts).values({ rfp_id: rfp.rfp_id, name, kind: "document", timing: "with_bid" }).returning().get();
+    const w9 = doc("W-9 - TSI - 2026", "approved_trusted", { doc_type: "w9" });
+    doc("COI - TSI - exp 2027-03-31", "imported_unreviewed", { doc_type: "insurance_certificate", valid_through: "2027-03-31" });
+    const resume = doc("Resume - Dana Whitfield", "imported_unreviewed", { doc_type: "resume", person: "Dana Whitfield" });
+    expect(attachLibraryDocument(db, { rfp_id: rfp.rfp_id, required_artifact_id: artifact("Completed W-9 form").required_artifact_id, content_item_id: w9.content_item_id, actor_id: "nikki.parker" }).ok).toBe(true);
+    artifact("Certificate of Insurance");
+    expect(attachKeyPersonnel(db, { rfp_id: rfp.rfp_id, required_artifact_id: artifact("Resumes of key personnel").required_artifact_id, content_item_ids: [resume.content_item_id], actor_id: "nikki.parker" }).ok).toBe(true);
+
+    const r = await read("/requirements?filter=artifacts");
+    const forms = (r.data as { forms_and_exhibits: Array<{ name: { text: string } }> }).forms_and_exhibits;
+    const form = (name: string) => forms.find((f) => f.name.text === name);
+    const theirs = (text: string) => ({ untrusted: true, source: "library_import", text });
+    expect(form("Completed W-9 form")).toMatchObject({ attached: { entry: w9.content_item_id, title: "W-9 - TSI - 2026" } });
+    expect(form("Certificate of Insurance")).toMatchObject({ attached: null, library_has: { title: theirs("COI - TSI - exp 2027-03-31") } });
+    expect(form("Resumes of key personnel")).toMatchObject({ people_files: { kind: "resume", attached: [{ person: theirs("Dana Whitfield"), title: theirs("Resume - Dana Whitfield"), state: "current" }] } });
+    expect(sourcesIn(r.data)).toEqual(["buyer_file", "library_import"]);
   });
 });
 
@@ -173,11 +197,14 @@ describe("the Activity view", () => {
 });
 
 describe("the Changes from Word view", () => {
-  it("marks the copy's words and authors as the upload's and the questions as the buyer's, on its own RFP only", async () => {
+  it("marks the copy's words and authors as the upload's and the questions as the buyer's, names a claim TSI can't make, on its own RFP only", async () => {
     const { db, rfp, read } = setup();
     const q = question(db, rfp.rfp_id, 1, "3.1", "Describe your call recording.");
+    const q2 = question(db, rfp.rfp_id, 2, "3.2", "Describe your security certifications.");
     const base = "Every call is recorded and kept for 31 days.";
+    const base2 = "Our controls follow NIST guidance.";
     db.insert(S.response_items).values({ rfp_id: rfp.rfp_id, requirement_id: q.requirement_id, version: 1, response_text: base, status: "drafted", source_content_item_ids: [] }).run();
+    db.insert(S.response_items).values({ rfp_id: rfp.rfp_id, requirement_id: q2.requirement_id, version: 1, response_text: base2, status: "drafted", source_content_item_ids: [] }).run();
     const upload = db
       .insert(S.document_imports)
       .values({ rfp_id: rfp.rfp_id, file_name: "Harbor County working copy.docx", file_path: "x/w.docx", checksum: "abc", uploaded_by: "nikki.parker", summary: { found: 1, unchanged: 0, changed: 1, unknown: 0 } })
@@ -188,18 +215,25 @@ describe("the Changes from Word view", () => {
       source: "word",
       actor_id: "nikki.parker",
       batch_id: upload.document_import_id,
-      proposals: [{ target_type: "response_item", target_id: q.requirement_id, base_version: 1, base_text: base, current_version: 1, proposed_text: `${base.replace("31", "90")}\n${PLANTED}`, reason: null, authors: ["Neil Joseph"] }],
+      proposals: [
+        { target_type: "response_item", target_id: q.requirement_id, base_version: 1, base_text: base, current_version: 1, proposed_text: `${base.replace("31", "90")}\n${PLANTED}`, reason: null, authors: ["Neil Joseph"] },
+        { target_type: "response_item", target_id: q2.requirement_id, base_version: 1, base_text: base2, current_version: 1, proposed_text: `${base2} We are HITRUST certified.`, reason: null, authors: ["Neil Joseph"] },
+      ],
     });
 
     const r = await read(`/export/changes/${upload.document_import_id}`);
+    const changes = (r.data as { changes: Array<{ on: { answer: string } }> }).changes;
     expect(r.title).toBe("Changes from Word");
-    expect(r.data).toMatchObject({
-      file: { source: "word_upload", text: "Harbor County working copy.docx" },
-      uploaded_by: "Nikki Parker",
-      changed: 1,
-      waiting: 1,
-      changes: [{ on: { answer: "3.1", question: { source: "buyer_file", text: "Describe your call recording." } }, proposal: { source: "word_upload", planted_lines_removed: 1 }, authors: { source: "word_upload", text: "Neil Joseph" }, moved_on: false, decision: "pending" }],
+    expect(r.data).toMatchObject({ file: { source: "word_upload", text: "Harbor County working copy.docx" }, uploaded_by: "Nikki Parker", changed: 1, waiting: 2 });
+    expect(changes.find((c) => c.on.answer === "3.1")).toMatchObject({
+      on: { answer: "3.1", question: { source: "buyer_file", text: "Describe your call recording." } },
+      proposal: { source: "word_upload", planted_lines_removed: 1 },
+      authors: { source: "word_upload", text: "Neil Joseph" },
+      moved_on: false,
+      blocked: [],
+      decision: "pending",
     });
+    expect(changes.find((c) => c.on.answer === "3.2")).toMatchObject({ moved_on: false, blocked: ["HITRUST certified"], decision: "pending" });
     expect(sourcesIn(r.data)).toEqual(["word_upload", "buyer_file"]);
     const other = db.insert(S.rfp_opportunities).values({ rfp_name: "Other", issuer_name: "Other", lifecycle_state: "drafting" }).returning().get();
     expect(await readView(db, nikki, `/rfps/${other.rfp_id}/export/changes/${upload.document_import_id}`, VIEWS)).toMatchObject({ ok: false, code: "invalid_input" });

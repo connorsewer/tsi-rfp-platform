@@ -7,8 +7,8 @@ import { entryWords } from "./library";
 /**
  * Library › To review (D-049), opened on `?v=`, `?owner=` and `?id=` as the page is: the queue's
  * counts, the stretch of it the column lists, and the open entry with its facts, its words and
- * what to check before approving. An unreviewed import's words, and the claims the checks quote
- * from them, come back marked.
+ * what to check before approving. An unreviewed import's title and words, and the claims the
+ * checks quote from them, come back marked.
  */
 export const libraryReviewView = defineView({
   route: "/content/review",
@@ -25,14 +25,14 @@ export const libraryReviewView = defineView({
       counts: queue.counts,
       queue: {
         before: p.start,
-        entries: p.shown.map((r) => ({ id: r.id, title: r.title, trust: r.trust, used: r.used, on_used_3x_list: r.heavy, sent_in_bids: queue.evidence.get(r.id)?.bids ?? null })),
+        entries: p.shown.map((r) => ({ id: r.id, title: entryWords(r.trust, r.title), trust: r.trust, used: r.used, on_used_3x_list: r.heavy, sent_in_bids: queue.evidence.get(r.id)?.bids ?? null })),
         after: Math.max(0, p.ids.length - p.start - REVIEW_WINDOW),
       },
       open:
         item && detail
           ? {
               id: item.content_item_id,
-              title: item.title,
+              title: words(item.title),
               trust: item.trust_status,
               version: item.version,
               place: p.at >= 0 ? { at: p.at + 1, of: p.ids.length } : null,

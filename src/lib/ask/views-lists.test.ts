@@ -88,7 +88,7 @@ describe("the RFPs view", () => {
 });
 
 describe("the insights view", () => {
-  it("reads each of its three views, marking the buyer's questions the library couldn't answer and a CRM's pass reason", async () => {
+  it("reads each of its three views, marking the buyer's questions the library couldn't answer, a CRM's pass reason and an unreviewed import's title", async () => {
     const db = openDb(":memory:");
     const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Harbor County", issuer_name: "Harbor County", lifecycle_state: "drafting" }).returning().get();
     const q = db
@@ -99,6 +99,10 @@ describe("the insights view", () => {
     db.insert(S.response_items).values({ rfp_id: rfp.rfp_id, requirement_id: q.requirement_id, response_text: "Calls are kept.", status: "needs_source", source_content_item_ids: [] }).run();
     const passed = db.insert(S.rfp_opportunities).values({ rfp_name: "Lakeside", issuer_name: "Lakeside", lifecycle_state: "no_pursue_closed" }).returning().get();
     db.insert(S.bid_decisions).values({ rfp_id: passed.rfp_id, decision: "no_pursue", decision_source: "owner_pre_decided", decision_owner_id: "nikki.parker", rationale: "Reason for pass: Services Not Offered. Passed in the CRM.", system_recommendation: "no_pursue", next_action: "Recorded in the CRM" }).run();
+    const entry = (title: string, trust_status: "imported_unreviewed" | "approved_trusted", usage_count: number) =>
+      db.insert(S.content_items).values({ title, content_type: "atomic_answer", content_text_or_reference: `${title}.`, content_hash: title, trust_status, origin: "library_doc", usage_count }).returning().get();
+    const imported = entry("Call recording", "imported_unreviewed", 9);
+    const approved = entry("Data retention", "approved_trusted", 4);
 
     const leadership = await read(db, "/insights");
     expect(leadership.title).toBe("Insights");
@@ -109,7 +113,11 @@ describe("the insights view", () => {
     expect(gaps[0].examples).toMatchObject([{ label: "4.01", why: "sent_back", text: { untrusted: true, source: "buyer_file" } }]);
     expect(gaps[0].examples[0].text.text).toContain("Describe your call recording retention.");
     expect(JSON.stringify(library.data)).not.toContain("strong fit");
-    expect(sourcesIn(library.data)).toEqual(["buyer_file"]);
+    expect((library.data as { most_used: unknown[] }).most_used).toMatchObject([
+      { id: imported.content_item_id, title: { untrusted: true, source: "library_import", text: "Call recording" }, trust: "imported_unreviewed", used: 9 },
+      { id: approved.content_item_id, title: "Data retention", trust: "approved_trusted", used: 4 },
+    ]);
+    expect(sourcesIn(library.data)).toEqual(["library_import", "buyer_file"]);
 
     const team = await read(db, "/insights?view=team");
     expect(team.data).toMatchObject({ view: "team", open_tasks: 0 });

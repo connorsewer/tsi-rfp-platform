@@ -8,7 +8,7 @@ import { entryWords } from "./library";
  * question in the buyer's words, and what a suggested answer would cost. The page has Jev rank
  * them by meaning, beside a meaning search; a view never calls a model, so this one runs the same
  * search without either, finding and ranking by the question's words (and an expansion of it
- * only when one is stored), and says so. An unreviewed import's snippet comes back marked.
+ * only when one is stored), and says so. An unreviewed import's title and snippet come back marked.
  */
 export const librarySearchView = defineView({
   route: "/content/search",
@@ -23,7 +23,7 @@ export const librarySearchView = defineView({
       ranked_by: result.ranked_by,
       meaning_check: "not run here: the page has Jev rank these by meaning, so its order can differ",
       matched: result.matched,
-      entries: result.hits.map((h) => ({ id: h.content_item_id, title: h.title, trust: h.trust_status, snippet: entryWords(h.trust_status, snippetText(h.snippet)), found_only: h.found_only ?? null })),
+      entries: result.hits.map((h) => ({ id: h.content_item_id, title: entryWords(h.trust_status, h.title), trust: h.trust_status, snippet: entryWords(h.trust_status, snippetText(h.snippet)), found_only: h.found_only ?? null })),
       suggested_answer_cost_usd: result.hits.length ? await estimatedAskCostUsd(db, q, result.hits.map((h) => h.content_item_id)) : null,
     };
   },
