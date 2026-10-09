@@ -88,6 +88,8 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
       if (!next && (note.trim() || conditions.trim()) && !(await ask("Close and discard what you wrote?"))) return;
       setOpen(next);
       if (!next) {
+        // T opened it at once; the next open by the button slides in again.
+        setByKey(false);
         reset();
         void setDecide(null);
       }

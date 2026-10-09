@@ -64,6 +64,7 @@ export function Shimmer({ children, className, duration = 2000 }: { children: st
   return (
     <span
       ref={ref}
+      data-pulse
       className={cn("inline-block bg-clip-text text-transparent [background-repeat:no-repeat,padding-box] bg-[length:250%_100%,auto]", className)}
       style={
         {
