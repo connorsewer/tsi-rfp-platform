@@ -185,6 +185,9 @@ describe("openActs", () => {
     // crm_create needs an RFP Nikki converted from Intake with no CRM record, and a CRM connection (D-180).
     const conv = db.insert(S.rfp_opportunities).values({ rfp_name: "Converted bid", issuer_name: "Buyer", lifecycle_state: "decision_pending" }).returning().get();
     db.insert(S.intake_events).values({ source_channel: "shared_mailbox", received_datetime: at(-1), review_outcome: "converted_to_rfp_opportunity", reviewed_by: NIKKI, converted_rfp_id: conv.rfp_id }).run();
+    // sign_in_locked needs an account ten wrong passwords locked (G-07a).
+    const locked = db.insert(S.people).values({ name: "Mo Lee" }).returning().get();
+    db.insert(S.accounts).values({ person_id: locked.person_id, actor_id: "mo.lee", role: "writer", locked_until: at(1) }).run();
     const keys = ["CRM_CLIENT_ID", "CRM_CLIENT_SECRET", "CRM_REFRESH_TOKEN"] as const;
     for (const k of keys) process.env[k] = "x";
     const kinds = new Set(openActs(db, NIKKI, NOW).map((a) => a.kind));

@@ -1,8 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import { keepCountersIn } from "@/lib/shell/request-guard";
+import { openActs } from "@/lib/today/acts";
 import { eq } from "drizzle-orm";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { acceptInvite, accountsByPerson, actorIdFor, firstSuperAdmin, invite, inviteFor, passwordOk, hashPassword, safeNext, sessionPerson, setRole, SIGN_IN_FAILED_CAP, signIn, signOut, signOutEverywhere, superAdminCount, teamAccounts, turnOff } from "./accounts";
+import { ACCOUNT_LOCK, LOCKED, changePassword, lockedAccounts, passwordProblem, acceptInvite, accountsByPerson, actorIdFor, firstSuperAdmin, invite, inviteFor, passwordOk, hashPassword, safeNext, sessionPerson, setRole, SIGN_IN_FAILED_CAP, signIn, signOut, signOutEverywhere, superAdminCount, teamAccounts, turnOff } from "./accounts";
 
 const NOW = new Date("2026-09-26T15:00:00Z");
 const PASSWORD = "a long enough sentence";
@@ -180,4 +182,122 @@ describe("sign-ins on the record (G-05)", () => {
     expect(signIn(db, { email: "nikki.parker@tsico.com", password: "nope" }, later).ok).toBe(false);
     expect(of(db, "account.sign_in_failed")).toHaveLength(SIGN_IN_FAILED_CAP.total + 1);
   }, 60_000);
+});
+
+describe("password accounts (G-07a)", () => {
+  afterEach(() => keepCountersIn(null));
+  const at = (ms: number) => new Date(NOW.getTime() + ms);
+
+  it("refuses passwords people guess first, and ones made of the person's own name or email", () => {
+    expect(passwordProblem("password1234")).toMatch(/guess first/);
+    expect(passwordProblem("aaaaaaaaaaaaaa")).toMatch(/guess first/);
+    expect(passwordProblem("NikkiParker2026", { name: "Nikki Parker", email: "nikki.parker@tsico.com" })).toMatch(/too close/);
+    expect(passwordProblem("nikki.parker!!", { email: "nikki.parker@tsico.com" })).toMatch(/too close/);
+    expect(passwordProblem("tsirfx2026!!")).toMatch(/too close/);
+    expect(passwordProblem("Nikki likes long walks by the river", { name: "Nikki Parker" })).toBeNull();
+    expect(passwordProblem(PASSWORD)).toBeNull();
+  });
+
+  it("locks an account for 15 minutes after ten wrong passwords in 15 minutes, the right one included", () => {
+    const { db, nikki } = seed();
+    for (let i = 0; i < ACCOUNT_LOCK.tries; i++) expect(signIn(db, { email: "nikki.parker@tsico.com", password: "wrong wrong wrong" }, at(i * 1000)).message).toBe("That email and password don't match.");
+    const locked = signIn(db, { email: "nikki.parker@tsico.com", password: PASSWORD }, at(60_000));
+    expect(locked).toMatchObject({ ok: false, message: LOCKED });
+    expect(locked).not.toHaveProperty("session");
+    const ev = db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "account.locked")).all();
+    expect(ev).toHaveLength(1);
+    expect(ev[0]).toMatchObject({ actor_type: "system", actor_id: "auth.signIn", related_object_id: nikki.person_id });
+    // The super admin hears of it on Today while it lasts.
+    expect(lockedAccounts(db, at(60_000)).map((l) => l.name)).toEqual(["Nikki Parker"]);
+    expect(openActs(db, { ids: [nikki.person_id], keeper: true }, at(60_000)).some((a) => a.id === `sign_in_locked:${nikki.person_id}`)).toBe(true);
+    expect(openActs(db, { ids: [nikki.person_id], keeper: false }, at(60_000)).some((a) => a.kind === "sign_in_locked")).toBe(false);
+    // The lock runs 15 minutes from the tenth try, then the right password works and clears the count.
+    const tenth = (ACCOUNT_LOCK.tries - 1) * 1000;
+    expect(signIn(db, { email: "nikki.parker@tsico.com", password: PASSWORD }, at(tenth + ACCOUNT_LOCK.lock_ms - 1)).message).toBe(LOCKED);
+    expect(signIn(db, { email: "nikki.parker@tsico.com", password: PASSWORD }, at(tenth + ACCOUNT_LOCK.lock_ms)).ok).toBe(true);
+    expect(db.select().from(S.accounts).where(eq(S.accounts.person_id, nikki.person_id)).get()).toMatchObject({ failed_count: 0, locked_until: null });
+    expect(lockedAccounts(db, at(tenth + ACCOUNT_LOCK.lock_ms))).toEqual([]);
+  });
+
+  it("still lets the person in from an address they signed in from lately, so guesses from elsewhere can't keep them out", () => {
+    const { db, nikki } = seed();
+    const A = "203.0.113.7";
+    const B = "198.51.100.9";
+    expect(signIn(db, { email: "nikki.parker@tsico.com", password: PASSWORD, address: A }, at(-86_400_000)).ok).toBe(true);
+    for (let i = 0; i < ACCOUNT_LOCK.tries; i++) signIn(db, { email: "nikki.parker@tsico.com", password: "wrong wrong wrong", address: B }, at(i * 1000));
+    // From the guessing address, and with no address at all, the right password is still locked out.
+    expect(signIn(db, { email: "nikki.parker@tsico.com", password: PASSWORD, address: B }, at(60_000)).message).toBe(LOCKED);
+    expect(signIn(db, { email: "nikki.parker@tsico.com", password: PASSWORD }, at(60_000)).message).toBe(LOCKED);
+    // From her own address, a wrong password is still refused as locked, and the right one signs her in and lifts the lock.
+    expect(signIn(db, { email: "nikki.parker@tsico.com", password: "wrong wrong wrong", address: A }, at(61_000)).message).toBe(LOCKED);
+    expect(signIn(db, { email: "nikki.parker@tsico.com", password: PASSWORD, address: A }, at(62_000)).ok).toBe(true);
+    expect(lockedAccounts(db, at(62_000))).toEqual([]);
+    expect(nikki).toBeTruthy();
+  });
+
+  it("never trusts an address the proxy didn't name", () => {
+    const { db } = seed();
+    expect(signIn(db, { email: "nikki.parker@tsico.com", password: PASSWORD, address: "local" }, at(-1000)).ok).toBe(true);
+    for (let i = 0; i < ACCOUNT_LOCK.tries; i++) signIn(db, { email: "nikki.parker@tsico.com", password: "wrong wrong wrong", address: "local" }, at(i * 1000));
+    expect(signIn(db, { email: "nikki.parker@tsico.com", password: PASSWORD, address: "local" }, at(60_000)).message).toBe(LOCKED);
+  });
+
+  it("forgets an address after 30 days", () => {
+    const { db } = seed();
+    const A = "203.0.113.7";
+    expect(signIn(db, { email: "nikki.parker@tsico.com", password: PASSWORD, address: A }, at(-31 * 86_400_000)).ok).toBe(true);
+    for (let i = 0; i < ACCOUNT_LOCK.tries; i++) signIn(db, { email: "nikki.parker@tsico.com", password: "wrong wrong wrong", address: "198.51.100.9" }, at(i * 1000));
+    expect(signIn(db, { email: "nikki.parker@tsico.com", password: PASSWORD, address: A }, at(60_000)).message).toBe(LOCKED);
+  });
+
+  it("locks an email nobody owns the same way, so the lock says nothing about who has an account", () => {
+    const { db } = seed();
+    keepCountersIn(db.$client);
+    for (let i = 0; i < ACCOUNT_LOCK.tries; i++) expect(signIn(db, { email: "nobody@tsico.com", password: "wrong wrong wrong" }, at(i)).message).toBe("That email and password don't match.");
+    expect(signIn(db, { email: "Nobody@tsico.com", password: "wrong wrong wrong" }, at(100)).message).toBe(LOCKED);
+    // Only a digest of the email is kept.
+    expect(JSON.stringify(db.$client.prepare("SELECT * FROM request_counters").all())).not.toContain("nobody");
+  });
+
+  it("lets a new sign-in link clear a lock", () => {
+    const { db, nikki, first } = seed();
+    const admin = sessionPerson(db, first.session, NOW)!;
+    const m = db.insert(S.people).values({ name: "Mo Lee", email: "mo.lee@tsico.com" }).returning().get();
+    const link = invite(db, { person_id: m.person_id, role: "writer", actor_id: admin.actorId }, NOW).token!;
+    acceptInvite(db, { token: link, password: PASSWORD }, NOW);
+    for (let i = 0; i < ACCOUNT_LOCK.tries; i++) signIn(db, { email: "mo.lee@tsico.com", password: "nope nope nope" }, at(i));
+    expect(signIn(db, { email: "mo.lee@tsico.com", password: PASSWORD }, at(20)).message).toBe(LOCKED);
+    const again = invite(db, { person_id: m.person_id, role: "writer", actor_id: admin.actorId }, at(30)).token!;
+    expect(acceptInvite(db, { token: again, password: "a different long sentence" }, at(40)).ok).toBe(true);
+    expect(signIn(db, { email: "mo.lee@tsico.com", password: "a different long sentence" }, at(50)).ok).toBe(true);
+    expect(nikki).toBeTruthy();
+  });
+
+  it("ends a session after a week unused, and after 30 days whatever happens", () => {
+    const { db } = seed();
+    const s = signIn(db, { email: "nikki.parker@tsico.com", password: PASSWORD }, NOW).session!;
+    const day = 86_400_000;
+    expect(sessionPerson(db, s, at(6 * day))).not.toBeNull();
+    // Used every six days, it lives to day 30 and no further.
+    for (let d = 12; d < 30; d += 6) expect(sessionPerson(db, s, at(d * day))).not.toBeNull();
+    expect(sessionPerson(db, s, at(30 * day + 1000))).toBeNull();
+    const idle = signIn(db, { email: "nikki.parker@tsico.com", password: PASSWORD }, NOW).session!;
+    expect(sessionPerson(db, idle, at(7 * day + 1000))).toBeNull();
+  });
+
+  it("changes a person's own password: the current one first, then every other session ends", () => {
+    const { db, nikki } = seed();
+    const a = signIn(db, { email: "nikki.parker@tsico.com", password: PASSWORD }, NOW).session!;
+    const b = signIn(db, { email: "nikki.parker@tsico.com", password: PASSWORD }, NOW).session!;
+    expect(changePassword(db, { person_id: nikki.person_id, current: "not it at all", next: "a brand new sentence" }, NOW).message).toBe("Your current password isn't right.");
+    expect(changePassword(db, { person_id: nikki.person_id, current: PASSWORD, next: PASSWORD }, NOW).message).toMatch(/current password/);
+    expect(changePassword(db, { person_id: nikki.person_id, current: PASSWORD, next: "password1234" }, NOW).message).toMatch(/guess first/);
+    const r = changePassword(db, { person_id: nikki.person_id, current: PASSWORD, next: "a brand new sentence" }, NOW);
+    expect(r.ok).toBe(true);
+    expect(sessionPerson(db, a, NOW)).toBeNull();
+    expect(sessionPerson(db, b, NOW)).toBeNull();
+    expect(sessionPerson(db, r.session, NOW)).not.toBeNull();
+    expect(signIn(db, { email: "nikki.parker@tsico.com", password: "a brand new sentence" }, NOW).ok).toBe(true);
+    expect(db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "account.password_changed")).all()).toHaveLength(1);
+  });
 });

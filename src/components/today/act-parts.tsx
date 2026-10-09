@@ -27,6 +27,7 @@ import {
   UsersRound,
   Link2,
   TimerOff,
+  LockKeyhole,
   Undo2,
   type LucideIcon,
 } from "lucide-react";
@@ -72,6 +73,7 @@ export const ACT_ICON: Record<ActKind, LucideIcon> = {
   crm_match: Link2,
   crm_create: Link2,
   background_stalled: TimerOff,
+  sign_in_locked: LockKeyhole,
 };
 
 /**

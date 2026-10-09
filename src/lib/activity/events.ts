@@ -135,6 +135,63 @@ const EVENT_LABEL: Record<string, string> = {
   "backup.checked": "Backup checked",
   "activity.exported": "Activity downloaded",
   "account.locked": "Sign-in locked",
+  "account.password_changed": "Password changed",
+  // Design audit S2-07: every event type has words, so no row reads as its type with the dots swapped out.
+  "package_item.addendum_checked": "Addendum checked",
+  "requirement.compliance_confirmed": "Where instructions are met confirmed",
+  "required_artifact.provided": "Form or exhibit provided",
+  "required_artifact.cleared": "Form or exhibit cleared",
+  "bid_decision.revised": "Pursue decision revised",
+  "response_item.written": "Answer written",
+  "response_item.draft_declined": "Draft declined",
+  "response_item.renumbered": "Answer renumbered",
+  "person.away_set": "Marked away",
+  "person.added": "Person added",
+  "person.updated": "Person's details changed",
+  "person.left": "Person left TSI",
+  "person.rejoined": "Person back at TSI",
+  "domain_owner.named": "Subject owner named",
+  "domain_owner.changed": "Subject owner changed",
+  "subject_area.renamed": "Subject area renamed",
+  "subject_area.removed": "Subject area removed",
+  "content.created": "Library entry added",
+  "content.edited": "Library entry edited",
+  "content.candidate_dismissed": "Suggested entry dismissed",
+  "content.rechecked": "Library entry rechecked",
+  "content.retagged": "Library entry retagged",
+  "content.review_date_set": "Review date set",
+  "content.review_cadence_set": "Recheck cadence set",
+  "content.shipped_imported": "Shipped answers imported",
+  "library.coverage_read": "Library coverage read",
+  "library.facts_changed": "Library answers reread for a changed fact",
+  "library.swept": "Library tidied",
+  "fact.added": "Fact added",
+  "fact.value_changed": "Fact changed",
+  "fact.confirmed": "Fact confirmed",
+  "fact.owner_set": "Fact owner set",
+  "fact.proposal_dismissed": "Suggested fact dismissed",
+  "fact.value_kept": "Fact value kept for one RFP",
+  "fact.update_requested": "Fact update requested",
+  "fact.request_decided": "Fact request decided",
+  "document_import.uploaded": "Word copy uploaded",
+  "document_import.change_accepted": "Change from Word accepted",
+  "document_import.change_rejected": "Change from Word rejected",
+  "agent_request.created": "An agent asked a person",
+  "agent_request.decided": "Agent request decided",
+  "agent_hook.set": "Agent hook set",
+  "agent_hook.removed": "Agent hook removed",
+  "agent_routine.set": "Agent routine set",
+  "agent_routine.removed": "Agent routine removed",
+  "zoho.rfps_imported": "RFPs imported from the CRM",
+  "account.invited": "Invited to sign in",
+  "account.activated": "Signed in for the first time",
+  "account.role_changed": "Role changed",
+  "account.turned_off": "Sign-in turned off",
+  "account.signed_out_everywhere": "Signed out everywhere",
+  "policy.approved": "Policy value approved",
+  "policy.changed": "Policy value changed",
+  "policy.reset": "Policy value reset",
+  "email.setting_changed": "Email switch changed",
   "person.erased": "Person erased",
 };
 
@@ -186,7 +243,8 @@ const sentence = (s: string) => {
   return w.charAt(0).toUpperCase() + w.slice(1);
 };
 
-export const eventLabel = (type: string) => EVENT_LABEL[type] ?? sentence(type);
+/** Every type in WORKFLOW_EVENT_TYPES has words above (events.test.ts); an unknown one reads as a sentence, never its type. */
+export const eventLabel = (type: string) => EVENT_LABEL[type] ?? "Something changed";
 export const familyOf = (type: string) => type.split(".")[0];
 export const familyLabel = (family: string) => FAMILY_LABEL[family] ?? sentence(family);
 
@@ -212,12 +270,14 @@ const AI_WORK_NAME: Record<string, string> = {
   "AI-TASK-030": "Answering a how-do-I question",
   "AI-TASK-032": "Reading answers in an addendum",
   "AI-TASK-033": "Sorting the required forms",
-  JUDGE: "Jev reads (checks and ranking)",
+  "AI-TASK-034": "Making answers agree",
+  "AI-TASK-035": "Ask",
+  JUDGE: "Checks and ranking",
 };
 
 /** What an AI call was for, in plain words. Every judge read is one kind of work. */
 export const aiWorkKey = (task_id: string, kind: string) => (kind === "judge" ? "JUDGE" : task_id);
-export const aiWorkName = (key: string) => AI_WORK_NAME[key] ?? key;
+export const aiWorkName = (key: string) => AI_WORK_NAME[key] ?? "Other AI work";
 
 /** The three kinds of actor as a person reads them. Integrations are the AI gateway and the CRM. */
 export const ACTOR_KIND_LABEL: Record<string, string> = { user: "Person", system: "System", integration: "Integration" };

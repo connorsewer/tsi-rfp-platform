@@ -154,6 +154,20 @@ describe("People page acts", () => {
     expect(ev).toEqual(["person.added", "person.updated"]);
   });
 
+  it("refuses an email another account signs in with (G-07a), and allows one only a People row has", () => {
+    const { db } = seed();
+    const ana = addPerson(db, { name: "Ana Ruiz", email: "ana@tsi.example", actor_id: NIKKI });
+    const ben = addPerson(db, { name: "Ben Ito", email: "ben@tsi.example", actor_id: NIKKI });
+    const cy = addPerson(db, { name: "Cy Lee", email: "cy@tsi.example", actor_id: NIKKI });
+    db.insert(S.accounts).values([
+      { person_id: ana.person_id!, actor_id: "a-ana", role: "writer" },
+      { person_id: ben.person_id!, actor_id: "a-ben", role: "writer" },
+    ]).run();
+    expect(updatePerson(db, { person_id: ben.person_id!, name: "Ben Ito", email: " ANA@tsi.example", actor_id: NIKKI })).toMatchObject({ ok: false, message: expect.stringContaining("Someone else signs in with") });
+    expect(updatePerson(db, { person_id: ben.person_id!, name: "Ben Ito", email: "cy@tsi.example", actor_id: NIKKI }).ok).toBe(true);
+    expect(updatePerson(db, { person_id: cy.person_id!, name: "Cy Lee", email: "ana@tsi.example", actor_id: NIKKI }).ok).toBe(false);
+  });
+
   it("changes the owner, keeping history, and moving the backup up leaves the backup open", () => {
     const { db, jo } = seed();
     expect(setAreaPerson(db, { ...area, role: "primary", person_id: jo.person_id, actor_id: NIKKI }).ok).toBe(true);

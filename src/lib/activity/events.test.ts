@@ -8,7 +8,10 @@ describe("activity words", () => {
       const l = eventLabel(t);
       expect(l).not.toMatch(/[._]/);
       expect(l[0]).toBe(l[0].toUpperCase());
+      // Design audit S2-07: its own words, not the fallback.
+      expect(l, t).not.toBe("Something changed");
     }
+    expect(eventLabel("nobody.wrote_this")).toBe("Something changed");
   });
 
   it("names families in words", () => {
@@ -37,7 +40,7 @@ describe("aiWork (AI plan phase 2)", () => {
     ]);
     expect(work).toEqual([
       { key: "AI-TASK-009", name: "Drafting answers", calls: 2, failed: 1, stand_in: 0, avg_seconds: 2, cost_usd: 0.01, runs: [] },
-      { key: "JUDGE", name: "Jev reads (checks and ranking)", calls: 2, failed: 0, stand_in: 1, avg_seconds: 1, cost_usd: 0.001, runs: [] },
+      { key: "JUDGE", name: "Checks and ranking", calls: 2, failed: 0, stand_in: 1, avg_seconds: 1, cost_usd: 0.001, runs: [] },
     ]);
   });
 });

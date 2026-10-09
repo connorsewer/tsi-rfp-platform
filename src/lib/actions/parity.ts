@@ -24,6 +24,7 @@ export const ASK_EXCLUDED: Record<string, string> = {
   "app/settings/crm/actions.ts setCrmWriteAction": OPERATOR,
   "app/settings/system/backup-actions.ts backupNowAction": OPERATOR,
   "app/settings/system/backup-actions.ts checkBackupAction": OPERATOR,
+  "app/settings/password-actions.ts changePasswordAction": "a person's own password, never Ask's (G-07a)",
   "app/settings/people/account-actions.ts erasePersonAction": "erasing a person is a super admin typing their name, never an AI act (G-11b)",
 };
 
