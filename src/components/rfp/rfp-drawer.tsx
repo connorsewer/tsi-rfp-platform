@@ -10,7 +10,6 @@ import { label } from "@/components/rfp/labels";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import type { ChainJob } from "@/lib/chain/status";
 import type { RfpBrief } from "@/lib/rfp/brief";
-import { SPRING } from "@/lib/shell/motion";
 import { cn } from "@/lib/utils";
 import { useZone } from "@/components/shell/zone";
 import { FormError } from "@/components/tsi/form-error";
@@ -75,7 +74,7 @@ export function RfpDrawer({ rfpId, brief, read }: { rfpId: string; brief: RfpBri
           side="right"
           initialFocus={title}
           finalFocus={trigger}
-          className={cn("gap-0 overflow-y-auto p-0 data-[side=right]:data-ending-style:translate-x-8 data-[side=right]:data-starting-style:translate-x-8", SPRING)}
+          className={cn("gap-0 overflow-y-auto p-0 data-[side=right]:data-ending-style:translate-x-2 data-[side=right]:data-starting-style:translate-x-2")}
         >
           <SheetHeader className="border-b border-border px-5 py-4">
             <SheetTitle ref={title} tabIndex={-1} className="outline-none">

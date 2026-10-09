@@ -6,7 +6,6 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SubNav } from "@/components/tsi/sub-nav";
 import { STAGE_ACTIONS_ID } from "./stage-actions";
-import { SPRING } from "@/lib/shell/motion";
 import { cn } from "@/lib/utils";
 import { ACTIVITY_PATH, currentStage, locate, stageProgress, STAGES, type StageFacts } from "./stages";
 
@@ -125,7 +124,7 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
           {line && (
             <span
               aria-hidden
-              className={cn("pointer-events-none absolute bottom-0 left-0 h-0.5 bg-foreground", line.moved && "transition-[translate,width] duration-(--dur-3)", SPRING)}
+              className={cn("pointer-events-none absolute bottom-0 left-0 h-0.5 bg-foreground", line.moved && "transition-[translate,width] duration-(--dur-3) ease-out-ui")}
               style={{ width: line.width, translate: `${line.left}px 0` }}
             />
           )}
