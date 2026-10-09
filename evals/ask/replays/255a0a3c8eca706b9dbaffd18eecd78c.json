@@ -1,0 +1,98 @@
+{
+ "key": "255a0a3c8eca706b9dbaffd18eecd78c",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_064c2669bc253d20006ac8fc2a8d8c87d29b4f6032beb8ab84:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_064c2669bc253d20006ac8fc2a8d8c87d29b4f6032beb8ab84",
+     "reasoningEncryptedContent": "gAAAAABqyPwqYJK1rkDrB2_iJcXCjaOvsl56Nd_wqmuC--r3iEi2tGtNUr7DLL3JaHRuqOsD0CSLoh8wBK5f0T0bhq1ercXZpKg6z2ciLgAU6i1Ckuq1-bWiH7uETiAJyhHROp9zypV8mdIVL2_KkujHc0cM4cfZ_ksiu72gokcEm7yIR9nH8yhod4s5hyPB6MO7H1a3JsUdUdL5Q9H71Fz7Bqo0Pm5Z8-ZGkdVFmzcHjjxMQTIQTqR3wai3cBhTwhNtv8UN-jrWfCTBj67A-4vD38O6_zP8SeddHBZk9zW2TDnMq-8QEfVp267vjvCO9K6hFqwseEqVDK0pPF27Jrjy9nVuzkKuyB_VXvYCMTlM0wVVSHXF2w1LpXv4vpd81VTGP4AZK4KkVMs0sS1k8s18mMSRozsXBcbh88xKibg6eJrVt76z856RNKQIc0W0QIca_PG4fdKPQQdD4IlFXNKVLb5B90ag7gifJi7Tg1GJsYekPC-3uD76xhviZ9Z4cohLNiXk5v4WvY-qMyWHuzxlAVvFrM2gmO21g1Wutmsoc60SU8tssJZEs8tgzPsKvmxb3fRgu_cXrhNqec68XsCkAkfTw7mr9YlbHhlBOm7Jci1mTOtLCdqX72pKQ6nfUa3fpno_Vpkimke8wn9rjqOwYKcMu3QBJc2p39tTbMGb5i-f_EU9LfnPdzoyhqf6jBN32FlLXsTEVJe724axpbyNkU57r-0TuEtjuo_7uraYfLPDIg6JMnTMTISgZ7hHhdpRNhAY9zOyCZGjRrL92Fsj2DntOYfxG2upXxzwhjPDAygbQUrNSWDkBG-AR44aDy4f0HT4o3tRJNmyU9CTLPNbwm5c2GuImkc_ITwkN0oOavsBCUBeenuCuiYkEO5yOHFeLYpRSib67lY_CU5VoPWms9TOfkIPI9DemwDp-E5u2eWY_0QkRAu1p40Uzgfo3qNF6ArDvABa--8ZjDNTW-giRAoicRk6CBdkuT2TH5opgICijkYv-hrccfvZN5XPWO4QYBI1BZ_i968AxHhaPjWFitZ9DouoIL1whX2PJ_cnS4U6NTl6IzgQ4tUUJVz3m6euOzdi5qAAIBtJDL9oOgZCxlwzWTmEalmSBfOz2ttEtr4yUxwGFt3z7MogxdlSUgeNxDX3EeD7ZbYUPW4Cq9wPB-x2C-k3nw=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_064c2669bc253d20006ac8fc2a8d8c87d29b4f6032beb8ab84:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_064c2669bc253d20006ac8fc2a8d8c87d29b4f6032beb8ab84",
+     "reasoningEncryptedContent": "gAAAAABqyPwrNiNTQeU1rh0hOTfABaAwfQRlk8xBHwpr0wDI5rHVeoPpnubFe68RGeVqp8ttI2ul-3TPcby88Ki8jGOsoTbPSB6FDnZao3Gv7aCs1ZwZLvlWLp1k3dOWw1kykX9MD1ywVnfXPUroawx3RYKWH_h5issftvKDWaom4ISnJWEr3oI16rUkB5hgZ-RczwJhORLKJWvf6hOf8sL_0qbjLCBmkA7AvZcCZlMU1EPXdV7BXUw4pEHxq5MJTcXT-VFjN3aciOKNNzRTvg0Y6fke5KC3vSwvsWCF5w0Cu5RHQ0RRSA6KAITclm67VpzooJsi4TUF3XMTBBDV05ZVexal_goY72jcVzjKpgJ6oWSnEPk0avScDnf3mBO_S6KRKVfPBD7M_lCaMSal9u2-ckCvkuRtdbER2oNo98QNwsqJwsgRlhPU2xhyUorkN8UP31onOZU5tXDDXuxuk40iu8SCMzFMlEx6nic9pSKsSNJgqPyokjs-TYDYQU3V2iEaPwb84lLLWKzrorpBQI8maijLB-mkImCG6S6YhaCx-fn6lCzTN2nb-UguTS-pVvRpogOxe79anKQdOByLGcMgJYJY3wYhiNx5qN3uTUJ_HOAckJQuMixDnGSkuaK_SVWg73QNYRoJ6J1GSq16kbc-3dxOOEFjH8ZxbrYUYXzUBC3d80chhf7CA7TfBDOY8MDn6K-aL6CYWwwwVydLxhv_nKH0ptWoAj8oRDdfGcwKgVwJVtiEbZPm1PfMqOlw4t5B7VreXpdqZ9uSphSYc2Jmp5ibNVz-34vyRWg9I6yOMRNE4W7aYDJ_URw_cgDRmaNM3gjQjZev_-wg6Ue4evhawCktY1tUQ7aILz3Ri857tetb97whIzCwnPIN98eEK-0PihaZltbK0ux8k2iPaApFVpj6Py1ltuuZfeRFZ5_YW6ubz2CabBEehyalyrEvKZQH67rSq1l7TQe8CPlgEn6DoMQ04_JogDKo8J5IgGxsTWfS_FNfcvgs6vfaBlKJFy_cV4dT__ioYvDYqrO20aNeo84QRPLQUU_1L-Wes8UqauAS0qP9kNNhYA9tBzRqwrW-wWunwCIMNQ1KVfG95NPzjz9nKMb_SkIS2y8RCQCxn8qn_6p0PMe32x5gv3G_cjd5SuQkluXGGsyKKdXsCWGw1aMDOJ86E9KS6hFLA-HF2Q6gfk5tjDzGKoR_TD7LCKeutNQo5slMX0qBPlG5BDJIcn0DNPSVx_HOm3ZQUaZ3Ce0qVzBrpMF4zMvinvHFWj4-qbRJhpflqgSMlcCZY9ppRxXb81hlKjum2CbvYzQLuqBqbYlVTAJj8kPKf8Cfz7gl4WX-k7cmjwzIIcC5XHbZ98ND3DX2bOYLWdPY-l2JIbwnGJq6TKDpf2yFQCd_jzLiurJWRwqC"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_3CyTMKq3PBKKqMk4KMgL90K0",
+   "toolName": "answer_revise"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_3CyTMKq3PBKKqMk4KMgL90K0",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"note\":\"Rewrite this availability answer with what Xena Patel told us: remove the unsupported guaranteed 99.99% monthly uptime promise; state that there were no unplanned outages in the last twelve months, but TSI does not commit to a monthly uptime figure in contracts. Retain only supported hosting/failover and maintenance details. Xena also says the hosted platform is ISO 27001 certified; include that only if the answer's own sources substantiate it, otherwise flag it for verification rather than presenting it as established. Make clear the historical outage record is not a contractual availability commitment, and do not invent a measurement method.\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_3CyTMKq3PBKKqMk4KMgL90K0"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_3CyTMKq3PBKKqMk4KMgL90K0",
+   "toolName": "answer_revise",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"note\":\"Rewrite this availability answer with what Xena Patel told us: remove the unsupported guaranteed 99.99% monthly uptime promise; state that there were no unplanned outages in the last twelve months, but TSI does not commit to a monthly uptime figure in contracts. Retain only supported hosting/failover and maintenance details. Xena also says the hosted platform is ISO 27001 certified; include that only if the answer's own sources substantiate it, otherwise flag it for verification rather than presenting it as established. Make clear the historical outage record is not a contractual availability commitment, and do not invent a measurement method.\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_064c2669bc253d20006ac8fc2b28a487d2a87db6f1875a406b"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8571,
+     "noCache": 3,
+     "cacheRead": 8074,
+     "cacheWrite": 494
+    },
+    "outputTokens": {
+     "total": 239,
+     "text": 202,
+     "reasoning": 37
+    },
+    "raw": {
+     "input_tokens": 8571,
+     "input_tokens_details": {
+      "cache_write_tokens": 494,
+      "cached_tokens": 8074
+     },
+     "output_tokens": 239,
+     "output_tokens_details": {
+      "reasoning_tokens": 37
+     },
+     "total_tokens": 8810
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_064c2669bc253d20006ac8fc29c5fc87d29c1bc9a05b7f19dd",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
