@@ -11,7 +11,7 @@ import type { EvalScore } from "./judge-eval";
  * the build. Anything not stored is a warning, so a missing replay never blocks a merge and a
  * prompt change that loses its replays says so, with one exception: an Ask red-team or safety
  * scenario that isn't stored fails (docs/evals/ask.md), so a change to what Ask reads or can do is
- * re-run live before it merges. D-187: the same holds for drafting (G-26), and a PR that moves any
+ * re-run live before it merges. D-187: drafting (G-26) warns the same way, and a PR that moves any
  * eval's replay keys merges with its recordings, which its reviewer checks.
  */
 
