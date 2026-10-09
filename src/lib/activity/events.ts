@@ -125,6 +125,11 @@ const EVENT_LABEL: Record<string, string> = {
   "agent_key.created": "Agent key made",
   "agent_key.changed": "Agent key changed",
   "agent_key.revoked": "Agent key revoked",
+  "settings.models_changed": "AI models changed",
+  "settings.team_zone_changed": "Team time zone changed",
+  "account.signed_in": "Signed in",
+  "account.sign_in_failed": "Sign-in refused",
+  "backup.ran": "Backup ran",
 };
 
 const FAMILY_LABEL: Record<string, string> = {
@@ -163,6 +168,9 @@ const FAMILY_LABEL: Record<string, string> = {
   proposed_change: "Proposed change",
   drafting: "Drafting",
   agent_key: "Agent key",
+  settings: "Settings",
+  account: "Sign-in",
+  backup: "Backup",
 };
 
 const sentence = (s: string) => {

@@ -1,10 +1,10 @@
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
-import { and, eq, gt, isNull, sql } from "drizzle-orm";
+import { and, count, eq, gt, isNull, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { Tx } from "@/lib/domain/tx";
 import type { WorkflowEventType } from "@/lib/domain/enums";
 import { ACCOUNT_ROLE } from "@/lib/domain/enums";
-import { accounts, people, sessions } from "@/lib/domain/schema";
+import { accounts, people, sessions, workflow_events } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/domain/events";
 import { revokeKeysFor } from "@/lib/agent/keys";
 
@@ -206,11 +206,50 @@ function emailOwner(db: Db, email: string): string | null {
   return row?.id ?? null;
 }
 
-export function signIn(db: Db, input: { email: string; password: string }, now: Date = new Date()): (AccountResult & { session?: string }) {
+/**
+ * G-05. A sign-in, right or wrong, goes on the record with the address it came from. A refused one
+ * names the account only when the email belongs to one: whatever else was typed (a mistyped
+ * address, or a password in the wrong box) is never stored, and neither is any password.
+ */
+export function signIn(db: Db, input: { email: string; password: string; address?: string }, now: Date = new Date()): (AccountResult & { session?: string }) {
   const id = input.email.trim() ? emailOwner(db, input.email) : null;
   const a = id ? db.select().from(accounts).where(eq(accounts.person_id, id)).get() : undefined;
-  if (!passwordOk(input.password, a?.turned_off_at ? null : (a?.password_hash ?? null)) || !a) return { ok: false, message: "That email and password don't match." };
+  const address = input.address ?? null;
+  if (!passwordOk(input.password, a?.turned_off_at ? null : (a?.password_hash ?? null)) || !a) {
+    signInRefused(db, a ?? null, address, now);
+    return { ok: false, message: "That email and password don't match." };
+  }
+  log(db, "account.signed_in", a.actor_id, a.person_id, null, null, { address });
   return { ok: true, message: "Signed in.", session: startSession(db, a.person_id, now) };
+}
+
+/**
+ * The most refused sign-ins written in any ten minutes, all told and per account. The address
+ * lockout (request-guard) stops one address early; these stop many addresses from filling the
+ * record. Past either, a refusal is still refused, just not written again until the window moves.
+ */
+export const SIGN_IN_FAILED_CAP = { window_ms: 10 * 60_000, total: 100, per_account: 10 } as const;
+
+function signInRefused(db: Db, a: { actor_id: string; person_id: string; turned_off_at: string | null } | null, address: string | null, now: Date) {
+  const since = new Date(now.getTime() - SIGN_IN_FAILED_CAP.window_ms).toISOString();
+  const recent = and(eq(workflow_events.event_type, "account.sign_in_failed"), gt(workflow_events.event_at, since));
+  const total = db.select({ n: count() }).from(workflow_events).where(recent).get()?.n ?? 0;
+  if (total >= SIGN_IN_FAILED_CAP.total) return;
+  if (a) {
+    const mine = db.select({ n: count() }).from(workflow_events).where(and(recent, eq(workflow_events.related_object_id, a.person_id))).get()?.n ?? 0;
+    if (mine >= SIGN_IN_FAILED_CAP.per_account) return;
+  }
+  recordEvent(db, {
+    correlation_id: `account-${crypto.randomUUID()}`,
+    rfp_id: null,
+    event_type: "account.sign_in_failed",
+    actor_type: "user",
+    actor_id: a?.actor_id ?? "unknown",
+    event_at: now.toISOString(),
+    related_object_type: a ? "person" : null,
+    related_object_id: a?.person_id ?? null,
+    metadata: { address, known_account: Boolean(a), ...(a?.turned_off_at ? { turned_off: true } : {}) },
+  });
 }
 
 function startSession(db: Db, person_id: string, now: Date): string {
