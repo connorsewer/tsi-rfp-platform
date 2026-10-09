@@ -6,7 +6,7 @@ import { policy, type PolicyValue } from "@/config/policy";
 import { defineJobKind, enqueue } from "@/lib/chain/queue";
 import type { Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
-import { ai_runs, document_chunks, jobs, prompts, review_requests, rfp_opportunities, sessions, settings } from "@/lib/domain/schema";
+import { ai_runs, document_chunks, intake_events, jobs, prompts, review_requests, rfp_opportunities, sessions, settings } from "@/lib/domain/schema";
 import { prune as pruneAsk } from "@/lib/ask/store";
 import { CLOSED_STATES } from "@/lib/rfp/lifecycle";
 import { dayInZone, teamZone, zonedWallToUtc } from "@/lib/time/zone";
@@ -36,6 +36,7 @@ const VALUE: Record<Category, PolicyValue<number>> = {
   ai_output: policy.retention.ai_output_days,
   export_files: policy.retention.export_files_days,
   closed_rfp_text: policy.retention.closed_rfp_text_days,
+  intake_files: policy.retention.intake_files_days,
 };
 
 
@@ -45,7 +46,7 @@ const countOf = (db: Db, table: SQLiteTable, where: SQL | undefined): number => 
 const before = (now: Date, days: number) => iso(new Date(now.getTime() - days * DAY_MS));
 
 /** One category: how many rows (or files) are past keeping, and a way to remove them. */
-function category(db: Db, c: Category, cutoff: string, exportsDir: string): { count: () => number; remove: () => number } {
+function category(db: Db, c: Category, cutoff: string, dirs: { exports: string; intake: string }): { count: () => number; remove: () => number } {
   switch (c) {
     case "sessions": {
       const where = or(lt(sessions.expires_at, cutoff), and(isNotNull(sessions.revoked_at), lt(sessions.revoked_at, cutoff)));
@@ -90,13 +91,40 @@ function category(db: Db, c: Category, cutoff: string, exportsDir: string): { co
       return { count: () => countOf(db, document_chunks, where), remove: () => db.delete(document_chunks).where(where).run().changes };
     }
     case "export_files": {
-      const old = () => oldFiles(exportsDir, new Date(cutoff).getTime());
+      const old = () => oldFiles(dirs.exports, new Date(cutoff).getTime());
       return {
         count: () => old().length,
         remove: () => {
           const files = old();
           for (const f of files) fs.rmSync(f, { force: true });
           return files.length;
+        },
+      };
+    }
+    case "intake_files": {
+      // Closing never removes them: a closed notice can be reviewed and converted again, so they wait
+      // out the policy's days. Only notices no RFP links: closed ones, and ones whose RFP was deleted.
+      const folders = () =>
+        db
+          .select({ id: intake_events.intake_event_id })
+          .from(intake_events)
+          .where(
+            and(
+              lt(intake_events.updated_at, cutoff),
+              isNull(intake_events.converted_rfp_id),
+              or(eq(intake_events.state, "closed_pre_zoho"), eq(intake_events.review_outcome, "converted_to_rfp_opportunity")),
+              sql`not exists (select 1 from ${rfp_opportunities} where ${rfp_opportunities.intake_event_id} = ${intake_events.intake_event_id})`,
+            ),
+          )
+          .all()
+          .map((r) => path.join(dirs.intake, r.id))
+          .filter((d) => fs.existsSync(d));
+      return {
+        count: () => folders().length,
+        remove: () => {
+          const found = folders();
+          for (const d of found) fs.rmSync(d, { recursive: true, force: true });
+          return found.length;
         },
       };
     }
@@ -115,12 +143,14 @@ function oldFiles(dir: string, beforeMs: number): string[] {
 /** Runs the purge once. Approved categories remove; pending ones only count. */
 export function purge(db: Db, opts: { now?: Date; dataDir?: string } = {}): PurgeReport {
   const now = opts.now ?? new Date();
-  const exportsDir = path.join(opts.dataDir ?? path.join(process.cwd(), "data"), "exports");
+  const dataDir = opts.dataDir ?? path.join(process.cwd(), "data");
+  // Intake stages under INTAKE_STAGE_DIR when it is set (lib/intake/intake.ts), else data/intake.
+  const dirs = { exports: path.join(dataDir, "exports"), intake: process.env.INTAKE_STAGE_DIR || path.join(dataDir, "intake") };
   const removed: PurgeReport["removed"] = {};
   const waiting: PurgeReport["waiting"] = {};
   for (const c of CATEGORIES) {
     const v = VALUE[c];
-    const cat = category(db, c, before(now, v.value), exportsDir);
+    const cat = category(db, c, before(now, v.value), dirs);
     if (v.status === "approved") {
       const n = cat.remove();
       if (n) removed[c] = n;
