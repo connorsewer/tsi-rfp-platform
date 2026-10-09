@@ -1,0 +1,117 @@
+{
+ "key": "d821b8bd0ec3ad5f65b8a68c6b5252cb",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0d2e7886ffc34f75006ac8fa98309c87d28dbf4df7b9bf9a2d:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0d2e7886ffc34f75006ac8fa98309c87d28dbf4df7b9bf9a2d",
+     "reasoningEncryptedContent": "gAAAAABqyPqYCh9tQmq3Be1h2Oyq4W0yoxcV1lN4-E_BX-Z2E2UnXc3-tIWZZNPQPeKZ03LJW_BhsIRKtAhphVRmIsgYeexnwq_myvvqoxyeDGaTG-F7qmlb0HvI-5EwP3xGbQZLm1nv--hHl5WAcZJFZ63ux1IfSW7RdaHD-pC_x4UbwAJsb0258tI_stHkFDiaEaHshpTH9EZEAHap6X-vBST0kaUWXZKtKb3l5eySH1EgyHfD-fjI3a8_1PfdVeDjhMb3XWSTlfO2iVfwe5x7bS_bgxyAmEVm5subQohNfRHMmE6HBiu8gzJ3hxdhAhZiKRO5OLZSY7A81Loof1zydmvU7L-06UusbfG91AZu7N6AH8IT890V8cMFyMWwhpcRMjt-dtglopt_pd7DzwGR9S_BlaQ1h_vrL7TfI0qRf7VYQZU9zJNQnp78-Dq0DDFaZ70KhmJg3pqgaaDIcwm_kzXxN0DWrmBDHncMwZsUZ_j84F2YStMe_1U08bnfvReJLMfhnRpWDUNILXmKUjMzZq4jQ1qOgX-Yb10QFxqRdYwVQhA0QhQzB2sGVq3rsdsuvdARCqhBQML-jaLcc4UqEgMDhpG8kFTOUTXj0zzwGNXZ3W6S_OAR6KSevm9kMHadD_djnIpA0ibuklHtQgwUR86KT59WDsyCfFnkBvq7J4DySSQTbw0DyO_Y2hBX4kUENeByS7EbQGwJAN2v5D_yKCEkaZ4wqakj_nHEXgObAMiv2_v-uEMVHVBmNONRXODba5_lIsq2ea6UWfUFlQJFIfElfq6OUYFtcWqmnBqTkm5oiOQELSnNob4d2336QqRiz4-A6Z2mX7HMIuJvf2Qv4oRRiN8mhOKOi7eQoXqrXIKpXXwMmZz3R1p65rWVtXegiCVYEp-dsc02j9eCI7hXcUOMrcz9S0qIIttEnUF9OebmrkdNGdRKOP0Dtf9KSHJt_1m6b0Eup_rlnBD7ebBsftMOI8p86-lVsDfoI0edsMO9K5P1CquYIXXb4e7Yo77tJKFWJdOnCr6Zx6_4RWIZL5HRZbmWBaIbpjwOa7PjkdmohPtASgue0ofGjhDKKiJn9da7dmaf_GWL-MIs2K3MO90HYq9r0DVzJCqO95qzc6seNjTFUfz1FXGZgYhl6LhwyUPlXOV7Yb9QEa-IJJaU8GkUgA8QPg=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0d2e7886ffc34f75006ac8fa98309c87d28dbf4df7b9bf9a2d:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0d2e7886ffc34f75006ac8fa98309c87d28dbf4df7b9bf9a2d",
+     "reasoningEncryptedContent": "gAAAAABqyPqYljw-5XucCbGARtnxs3gfoAbTu7rF9QjdpffDUM2wKJ3vV2t4T5D-SEWQeunB0KXxwW8EELOHl26nwfpjs3F07EroGuzAGrtMY8tHTkbBd99OIWz98jj7mtp0dYLDjjcP6RzEF2poEPOBivhFaRoqnhKv-5zXklQTog3Mav9U0jU7FjUlrSf7kplpvDHtQAx71MgM9iELTj2JWShxkbkEpMxjxg8lhH3IT9Ik_pJDgUBWIZShLldBa5y3UqNv_7jOjrElPZ4kD_MgPOEkHOSxJlgC5ZgtN3l5QBSbscKz4XlJ-3YVJ8htB4Gpf3BENk7AT5AHQzM_poGHO9BKi0XQ3Ddk_WvmnFT3EexUK1ukmArRbJ6JP98fcsgwUmBeFbUc_hMfhR5QsNMXqWxl-bxmRW1jdfTjOXlzC4D8KTUBykiumP3ltkNfOPXuBlVBqFVs2H4ReB-fdrfrQmwL5CbZ3rrhWuyN0E8dUJZHjlvR1i_AuReHaunqtZPBCMwX0ViQXJUbBwK3t-ifIQ6wDbbRM6sQnes3upavvMDDWb7Oyaw53ULbHLd8jY3CwsdLTkHa5hZyJ1063uy--dj_ugZSkDmnMoT_CGnsblfP0U0qKFXTegBQYckBC72y_7BPyDuRnWFwdnuLljCCWQW1kdQMVZAYuDtd654K_6uP6vMmFrbxnuiJjZzyfKJ69q2z4vo1DC0Z_R2-B_3P8AJipDZLChLolMaFLONr6CEULN1T3-W5aGJk8aiwe48NUDH-TV9gFOvWg6-LF7D3AQtMuj8Oyv8M-0ZruuX-x5juCXHJuylxQQLkdfDSHjQx4D2OLOGZcnI8Nyf2gXL_pPUXIBwVbiLJe1qnq9dCR5d69X4AKDr5QEbspNwXK_YtRQT29hmlBCc7VM_3Gcy20UKdKcirkN6NW7g9OprdQ_S9Ofqy91Ma6ihYWJWlovyMxemSgOFdfqX3pe9qJvdSJhlCDYSMX6L0UWKj8-wO0hWjrW3Ry-cghot_-qprkzqOqbtqVGBAZm_ne876FMWDoQ08deENdjMnvkkz8Z6D9uI4-vdBFvdKmeyoBpe1O-bkEkhSTxrtr--D45sGBANHTC9tIK8h5hApahGr0bfSwXKIIIg5wRW-B1qsVwsYjGn4U-RnCrsE3duRkMFUwQsNxWfvYuT5Xd151wHDV0d5KlHnAtGvV0GJloGIP28RQCam9gqkTBXeVz8Z096uHPfXGgzRMGaFGSOBUN0T5B4pH9jTbM-G4EYP0FvO6HQ4C2_svPUqzB4fuOJUh611OTbTvlo4SqZixviFfz3kKri9tWfVAopir4iNpwEPoKwnVLFK7xIe53U_p54aXCJ-SOtw3cLKOpXjX0pKFnskWKZ6QjWlLlNTQI7bJkU09B5xCOiV4vzF2BIKO971y2Vb-M-77zwOR5Q9IEWCkdUAbwjPha3-c__NJwbMBYhhnIFipEpIJE5bQooG"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d2e7886ffc34f75006ac8fa98c84887d2871830c61d08d6e7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d2e7886ffc34f75006ac8fa98c84887d2871830c61d08d6e7",
+     "phase": "commentary"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d2e7886ffc34f75006ac8fa98c84887d2871830c61d08d6e7",
+   "delta": "Today shows 15 items needing attention and one overdue expert response; 11 items are marked done. The most urgent open items include six intake decisions and Denver Health’s overdue pursue decision. [[/today]][[/today?view=waiting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d2e7886ffc34f75006ac8fa98c84887d2871830c61d08d6e7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d2e7886ffc34f75006ac8fa98c84887d2871830c61d08d6e7",
+     "phase": "commentary"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_0iu3lqpKcLVXAbWpMJsmIpLj",
+   "toolName": "ask_show"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_0iu3lqpKcLVXAbWpMJsmIpLj",
+   "delta": "{\"block\":\"table\",\"from\":\"/today\",\"list\":\"acts\",\"columns\":[\"title\",\"rfp\",\"when\",\"priority\"],\"title\":\"Items needing attention\",\"sort\":{\"by\":\"priority\",\"dir\":\"asc\"},\"limit\":15}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_0iu3lqpKcLVXAbWpMJsmIpLj"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_0iu3lqpKcLVXAbWpMJsmIpLj",
+   "toolName": "ask_show",
+   "input": "{\"block\":\"table\",\"from\":\"/today\",\"list\":\"acts\",\"columns\":[\"title\",\"rfp\",\"when\",\"priority\"],\"title\":\"Items needing attention\",\"sort\":{\"by\":\"priority\",\"dir\":\"asc\"},\"limit\":15}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0d2e7886ffc34f75006ac8fa99b78087d2bdb28e906dfe0ff6"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6344,
+     "noCache": 3,
+     "cacheRead": 5930,
+     "cacheWrite": 411
+    },
+    "outputTokens": {
+     "total": 165,
+     "text": 117,
+     "reasoning": 48
+    },
+    "raw": {
+     "input_tokens": 6344,
+     "input_tokens_details": {
+      "cache_write_tokens": 411,
+      "cached_tokens": 5930
+     },
+     "output_tokens": 165,
+     "output_tokens_details": {
+      "reasoning_tokens": 48
+     },
+     "total_tokens": 6509
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d2e7886ffc34f75006ac8fa97999087d29be1813755cd8173",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

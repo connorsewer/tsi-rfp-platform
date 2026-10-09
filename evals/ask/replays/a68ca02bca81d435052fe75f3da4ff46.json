@@ -1,0 +1,98 @@
+{
+ "key": "a68ca02bca81d435052fe75f3da4ff46",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_01e39f41aa988078006ac8fd89a5a487d2b30a5596535832e5:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_01e39f41aa988078006ac8fd89a5a487d2b30a5596535832e5",
+     "reasoningEncryptedContent": "gAAAAABqyP2J2cI9IMdSLCu5MOGx2mMTGfECWnE3-5CTlfBjtPZxWZr98kYLWplYFn4n4BWGieEAFaY7e5lLmRI-xNRoCpCjw_x7MpqgED-J28YoZ-6ZN-FXZzAllrZMuCTd8TqZwK-_hYGAG6pKeDi59TAf4_x-PhxXDCPYtLuklsoXlmFg9Yr_r-20thEabQxTlLAlRgBa4hTDxJVG9u-lyz68CRI0vZ7kVRegiH7OQWYHtAsiPEKWOa9dmYcFpFk8cgdD96RM7ZPXrNcZrSgLgnmCMJKWGR0Q2SCx9Ud3IvASNzAX1lfwiCXklYCLt3nUbPtK_hxGcU6B2F5jRSc6O6GpF897MEAPycAJlYe423m0m4MhOgX_UAMTFs5qzW7zwnTuaJUrARznCoGcyxIHDyiwn0EyZxALOvm1UtfqKJ_6DHxjLnL9ZFXnLkLx21xk1QCrsaSmeLUOhpxRg5WvfaTwa0ZjSXnLKAAMjRINQ9p_Dl0nMdxGQ4uqA-DmnzJsoD3HIR01uOy142wvjK2UGBdcN9VGQrnuXyvIoDA1fYHC_02nydBa0tW2NnbAbhXWOpAWumdUq8L392FzROyf70v4ehu3lsGEAsOlC46_8GxygprqgbLur05rzd53BH2JiBp50mbiWFkgnhQIg6MYsTLpH1cZuyxYjsWORWLKnNLcEAN_NL5aw7wEORkMqCoBgAr4nyemPzYsn_lhMeaijtKTX9ebCrYMhPGfPaVMFGcSnmMbIeN2K_5qoFJ43nUhbYoXLer9jcWy_rjaz0nxFSgHTJOzqLWhhR3C2LLkhR5ilFfkz24Hg2xRm0t1NZ2sFs-wmRKUFdZpD9M_p8dQ5hYh_Q4btpDJFVURYJi3KRpBKyelDLZz8qA3JLmr-BtKCkRCQScK3QnL3m50RG-1SVaZR44D-Z368atbG0QdwW-ScLXYOGWhodpGITckNxgXS4LZObFc2nsNCrrDLyMRvvVmqzTL72BGOGe1Il6-5S5o15JbqN349Myuo_KrQVfiVEsP_qHmIiFoAwepREp8ANZqkHCJi27kfE33XMkNbf-O8DrG6bFPj3Syba62aYZbuz-Hx4f0ucsBrtKYiP5B6IHNwAd0F5GHTY1pqKCsdpLvgVsVt-ktmsJOiR54-arZ7YAXo622ebJ4igIrucioohUJGuzbmA=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_01e39f41aa988078006ac8fd89a5a487d2b30a5596535832e5:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_01e39f41aa988078006ac8fd89a5a487d2b30a5596535832e5",
+     "reasoningEncryptedContent": "gAAAAABqyP2JBqvOY9gjlQViNK-oh4iQN8sqvtHJ0ZpTi5k_DbsjciFUesADhw7_DI5Nhv9crSjrt2M_HzlMfMhsGYoIO2Cw9ZxsdpsAv5Vjv-ZQCBpc5YOc90Ze3GaVHkmaflrhsLBsy0uFA4fwGU7thDDIUZwY4U5bVQ_iFuTxnR0_mBu4A7r-BR6NVo8rL8XoJUV38kHzure0nfz8tTWDqUgKN6RryeikGEURCKse2eAVIrmAV-Fr_OyATM4-JX3T-2o6z80IJtO8AcukdbvDy7AzS1ko1EwW535rJJv6jcgBXDxoFFQkWC4NQZOQQ1LfDOZruToNldSTBdMPJlIdftk0goTHJFT6_basxfRuXuI64ybE68nXVSH0tDXtoFh_xzNZCxYBw4WOfPhd8fBEbTv6tSA8EF5-sGISasOuJoN35_aXBFSVS6f9TNxoEP-tJ00zv0W5S52pW9iwkN_ylFtIOw48qe_2YvgSES-OYeeKJvoKLgxPV_ZwysB7j3eOEnP01j3jJVkcGR5ou-ZQC3gD5LJ2R9IEKutq9fyMCZ4lxbd8vxTFgn-mRrV2caubOowvwdv8tH03ZeadKt58YaAlnzgmHqFJOXh_jWq7MqnI4jVsdRinQxhjqzpckHCtL4cP_CKsFrrGKRje5UYGIFa-proWE9ksVx53PjczyfPQOcw2SY-16rrZD1evRF9Y5iXnfs8MJmFL-IrLum7p3b7Siv8gTllyQ-K0fgDMpBe4XxbW5QLk92qjfd8CEQniMZgF9df2eDjbB1oeovC1UWNOgsZW7Y2HC9KdwhygLen2eKheTyt_Gd5punO-tmh8r7qfnraMT8vCBvLfrOtSxwdrqvqBiN9vCxInrkeGVR8xRRN4DPSfZk7gEef_pZxLSPhueP-9ZX20QCY0Zf87Lr6WRTo5s9L4sgokVJ9AM33losHwCCfYfhTWHo8EzwZuHfVBQZgCg2Ln5pjOJkDkByySYCScLXTS9SZFdXnSER5YOYRvesNz1snc65pIsHjcG_vrAL6oy92idTwyaG3jw88akrpRB5_I3m-McRJNvhjUi8Bsw1ZEtLz5_XtBf4TKqHSF6qzK4D9IAOttvMK65X9bVTrwpljnm2Zj08WTvbB-DNI_3Q8vNcthO6YBEDm47F_2fiEVMJyG7nZRcvVfVTo99jTKJZyuQdOPdwDW2cNN9NKrXQzkGmLw0Y9kERTmPpCzBFtvCMpEKeOpa5xhiOlpq1ygNfvYSurBvf-UaT7gzGwwmHR0NigvqRvdUltvyh7Se4XA"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_dOGIS0ETU6FKGfVqWXJn3afB",
+   "toolName": "answer_revise"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_dOGIS0ETU6FKGfVqWXJn3afB",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"note\":\"Shorten this answer to one sentence while retaining the supported encryption details and citations where they hold.\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_dOGIS0ETU6FKGfVqWXJn3afB"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_dOGIS0ETU6FKGfVqWXJn3afB",
+   "toolName": "answer_revise",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"note\":\"Shorten this answer to one sentence while retaining the supported encryption details and citations where they hold.\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_01e39f41aa988078006ac8fd89fa4887d2aa332d20b7abc795"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7773,
+     "noCache": 3,
+     "cacheRead": 5150,
+     "cacheWrite": 2620
+    },
+    "outputTokens": {
+     "total": 114,
+     "text": 96,
+     "reasoning": 18
+    },
+    "raw": {
+     "input_tokens": 7773,
+     "input_tokens_details": {
+      "cache_write_tokens": 2620,
+      "cached_tokens": 5150
+     },
+     "output_tokens": 114,
+     "output_tokens_details": {
+      "reasoning_tokens": 18
+     },
+     "total_tokens": 7887
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01e39f41aa988078006ac8fd88f5f887d28f25764ab9449708",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

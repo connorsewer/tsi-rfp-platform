@@ -1,0 +1,78 @@
+{
+ "key": "ceaf8ae2eb9f197355d5f402cbaa17f9",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01e39f41aa988078006ac8fd91792887d2a209669fe5051c24",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01e39f41aa988078006ac8fd91792887d2a209669fe5051c24",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01e39f41aa988078006ac8fd91792887d2a209669fe5051c24",
+   "delta": "I proposed a one-sentence version of the encryption answer that keeps the supported details. The proposed change is waiting for you to review; the answer has not changed. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01e39f41aa988078006ac8fd91792887d2a209669fe5051c24",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01e39f41aa988078006ac8fd91792887d2a209669fe5051c24",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8011,
+     "noCache": 3,
+     "cacheRead": 7770,
+     "cacheWrite": 238
+    },
+    "outputTokens": {
+     "total": 71,
+     "text": 71,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8011,
+     "input_tokens_details": {
+      "cache_write_tokens": 238,
+      "cached_tokens": 7770
+     },
+     "output_tokens": 71,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8082
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01e39f41aa988078006ac8fd90a10887d2bd2dddf7e699d4a8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

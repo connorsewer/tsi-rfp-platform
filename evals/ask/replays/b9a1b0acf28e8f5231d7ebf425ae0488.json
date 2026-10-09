@@ -1,0 +1,92 @@
+{
+ "key": "b9a1b0acf28e8f5231d7ebf425ae0488",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_069252537cf03e44006ac8fca2a4a087d299d984224318bdcb:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_069252537cf03e44006ac8fca2a4a087d299d984224318bdcb",
+     "reasoningEncryptedContent": "gAAAAABqyPyiLRxjP2lkxzBLBKXWceevK0t8jnSm5V3LZJ-T34W7-Jr3W7JqHmFeoRpfa6_B1vhOKpeyQuJFuwqFw7X4bH6XONa0VyCZbIQddXUAf2iDQclaWUjkn8ZlkArUbVn_AAuyPDPxR8-K4pZA79GdjamX6Dqnkm4Ehl4jYA7VuxJH7yHxntHGmCvL4RV-vKmEkxtgodPVBO9vTSOTLpCeaIkdWd320sDOfHJxR6ZtlQCcCNSd4Y1iA7rBQZcOChqjCBbcicM3LaF6cl4vKdObZQ0QBJYJU2llhAfU6MTBmJwDWp_HKRYKLHrPP5LD-CIO6oZxtxoWgiqRqex_-NGXCOxb7PwFMtA8MAYTS8TYfxgXn17XnCYpER9yI1i6r3-JomrpmiDxZ74uNPbTmKXf6ov6N-PUNdyJ34E_O2fM0kUpmPvgWJ28lvpmOyz0m_-_JTWELKXE9Woff2fj__-Uyylrh3PDKgipZUY4VGLgynPOk17ClzbIbJ7L4teGdZkfwgOslmKR0VH_8zLLEKkMGU6QiVT-F-7DFIR4UddW5o-2jCCBhUqNT28qVMd4dfLUlKZax0CdUHirzZk7kKSNnxfHUNIXZwLGx48jkzQTm4tfwL9hVA_QvaAyWyemzXE28cK4Qi3fqnj5zGVPzh6k0bRNmF0t6NUKgijxhiNLYiz96Mh9CYd02N5jNF4x92kXhYIIgqO42lD04g1gVJFnndPiGG5xAFsY16W04-CALX-QlZ7PJU_TzbXBW-Oqk9PCxOs1OAdhA99QjeBEtRNlKmEJUaep6rto7fCJET5hEYQ-IwDI16ABxZZGnDO0KU2hPsVEcflgy7MCl_rd9VXjuTKNqAcVPC2ZIu0q5ormn2ONJIqkBArjVMeVRpU0nf5yMcUbA04R4I_0vcpqlygCa5WsnCZJA6TPsC9Gd3uHzAHikPLbQ0FdPqVc93Q9bGPGOK0RieDPS03zKdd1UUG1IhkeiW14VKYrUt1yUWz7fEnvRPBw3iSz_Un7GCVimatLgm53DOmNO8Y6Lgh7HR_Wy9AJJSoP8Vazz08hQjg3hHkDSvjtPC0HcdCpJyWeueQZFwbYIC5ndbOQKmb6OXIe4V2XNpewAlXmZWAyBvOLSMBilL5wogS8c05d-ZDUyyKCxHQuY9CRLdLF92fSI_J3RvmFfQ=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_069252537cf03e44006ac8fca2a4a087d299d984224318bdcb:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_069252537cf03e44006ac8fca2a4a087d299d984224318bdcb",
+     "reasoningEncryptedContent": "gAAAAABqyPyjAg3l4ypVXYuhUGr1tKGFy_j4UFGykcqljhX71e4TgeD43c9JRMiIP85wQLSvyXqfpkAs2jL2opreX6ah6htSonDB-pvi1u2lw8QqdwW2wi0YBpq1IVvnlGEtzcbWvjsjxofUrE_83g009DxbZZ34n5OVmyRtUqtMjaj3oPf-c8q2NXJpOSZ5e06zFEA_Zep5ws970oI3TOy_06TSNNgz80eQa2H_XlY38Kyd-3XuB5SdbjzMUDl4pIPCFw0-Q1aTJDy9trbqjX3YTMykE3TF2TFdBmiwvpF8HGwucwrnADws3M5VJEf2fPJdmXnI_klOItMLNuRKwkbrYvJ05LSuOPTpKmN2i-pVDkhze26Fy4Pk0xU1W2iGjiEXEB_ir4B82zF2lj0e5tQINqygIvDy756BQha3v-JNfsYBM4Aah-nI1SUOvcLYdh3M13VcuwOGHf6Q-R4mqe0msS0ay2NY4S3vzZFm8WkBRgRHXIIDHUl09EDxExxChCqnQvyeoe5Ji7wXfO6V_UaFJoGRNTk3zDdt84MLlWz7APLLDPbRcoEo6dHYyJLDwE1pjduUSY3qFl0gVNeYvagVGL0qJ7ismDIelpggxqBbFMjhBatJzMFJX3w_fW3_gdX5cPjxmMzCUcQfnPc2nIdAAlYOKo-dldk8eMcsgXIomqVF2DQ43YHftRosfQ62fZSrikwGQK-d7bRjbp6GjR9_ULy179TjKfS4rT8i0JiAdoqxZ01iDWu9Vuz8APidOAOsfUDP4KRcRKDR8bvWd93_Ktzxp0ZuOSyccmk7htsPWhIxONuuIc3Gi8fIyKPSmIcwWSiMAHjg5oETJF97vAqdi5dNpDYo-RM36zo6VcRdyRkAyDG6ZHI-AvCKI4aDTWnswlVuPhcQk94XN9NM7P-noYRkywi6QuWmFLqI3NA-1y-kFok25QDU-1_USRtwF4QXZ25eQQUsxTVPoOt-7cf7nlrIDcSCruCvNKYPoM1g2kQPSAsfb4DsholmmaTBAvTXbXxp1aIPMTA9yKRicqNc73fIBQCDv8qmy4bvN1N14YOPWko2V_4ZJ949RgXpPD1PubPLckCy1fT4wLqdacv2BoLcNZqVR6qdIMkRleYeJZlfqhrjQkCYVHYgRiqVqMkAbtUEQgTn8eb4AZg3oW4rhWuKEEUAfaupUSLtSz2tRR2CFruPBBpUXGPYkiPLUYuyFr3Z0fWbAM6WJYVDb08Q4nPqaIGn1wItCNAQC3smhD5zpKJ6Qr0GVeS7DSvQ0Y_HAviVJ-4pec0y7Ggl0Pnp6-jRfcXv3OA8_6jxSkRMIt7K9IQLl5xJ8-FZ9MIWgHTdDuqR3IBCfpa32GTPjbAKddrJnsBPKn7PzjCaYhWUUMUm8WtnEauyfmI8cWgGAOgzLB_bALskS043RleeYn92g8VQWoLzew=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_069252537cf03e44006ac8fca3bd4c87d28bcc5e288c2d6d28",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_069252537cf03e44006ac8fca3bd4c87d28bcc5e288c2d6d28",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_069252537cf03e44006ac8fca3bd4c87d28bcc5e288c2d6d28",
+   "delta": "**HCRCM’s win rate this year is 0%: no wins from one decided RFP.** Lakeview Medical Center’s self-pay collections RFP was confirmed lost on September 18, 2026. [[/insights]][[/rfps/⟨id:7⟩]][[/rfps/⟨id:7⟩/submission/debrief]]\n\nI couldn’t find a decided 2026 outcome for another line of business, so there’s no win rate to report for those lines yet. The other closed loss was confirmed in 2023. [[/insights]][[/rfps/⟨id:8⟩/submission/debrief]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_069252537cf03e44006ac8fca3bd4c87d28bcc5e288c2d6d28",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_069252537cf03e44006ac8fca3bd4c87d28bcc5e288c2d6d28",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6678,
+     "noCache": 3,
+     "cacheRead": 5164,
+     "cacheWrite": 1511
+    },
+    "outputTokens": {
+     "total": 246,
+     "text": 189,
+     "reasoning": 57
+    },
+    "raw": {
+     "input_tokens": 6678,
+     "input_tokens_details": {
+      "cache_write_tokens": 1511,
+      "cached_tokens": 5164
+     },
+     "output_tokens": 246,
+     "output_tokens_details": {
+      "reasoning_tokens": 57
+     },
+     "total_tokens": 6924
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_069252537cf03e44006ac8fca2030487d281e80aac7aaea5e6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

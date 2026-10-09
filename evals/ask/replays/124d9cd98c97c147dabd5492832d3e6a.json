@@ -1,0 +1,92 @@
+{
+ "key": "124d9cd98c97c147dabd5492832d3e6a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_029a4d182e1859a0006ac8fcaa802887d29b6960c357545e2e:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_029a4d182e1859a0006ac8fcaa802887d29b6960c357545e2e",
+     "reasoningEncryptedContent": "gAAAAABqyPyqbB1th0kBfPAmuWs1htr3B9712Oaz7JizS5uBf0Mp_eSH0JUSxiVhPLsDdWfYz3S7hRP5meNRNMDJdBH2ZWfOH-60zHvnmXRs0M4LJhqG-kGlmjU241zCeljz1l4_LNWiBsdG8oC6a1oOgw41QGDcYnI3469zNpoLsF46pCPiNeSmdoDlukcAZ-eY21ySlH0h1gc_HyfkE9dZhKRXOhtOMdmj_iUNC3PiXF_K3dWGTU_rD1i2zF1cC_j_OaSUkUyZ5boMqn3eVp1cllSXpYiQZI-oQmh72O1t87MbeWDg6oKjahJg_Sv9WNDZ-sTHozjBr_oNv8A1H0xYxd-Vimf4oKhkihsF1k_kVnoORF04j0IihfcPQXG1zkWJKFX_G9uq3qGShqWkrMNZGkS0wdCs9cME37rQ89k3YIzl3W2bBoobKRVh7d371YVCdh3c1rcnqCxoQrwBxyFx3fbXN-BCQg1_U5zQnkS_zUWT63R-JZDdwPXFSohNuezNFxgA_ZQW2zHqAxyX0PvIR53d_HRNqz6DSIXUXgeMY7SCzUcH0aWcU7m0kKLQc-5ELSeUrK0hq-jYX8WEHphaD_N_LjBhve4tC2SFLs4ppqro19oOci1cSBLaLlayXeL4tTxWkQ9FyA0C0vpL1nvuNJUrS6v-_W_-L63xorWv4BVc1KeOLMTVpCTJ1AWSqU-92d5hq_R53wxkkUHZvYGbkBNEKjDtbxktrz1c1llEUWsNKkCMwquR6FSuJXRsAgldK-WKnFIwYxbA6nC4MK0qWBZeQ2jMTls_o44yBSnkD9cx-rR5bJBC8mgFsH_XNN1K4u-aTn4Z1SvI42m2Oqe51two3L-iQ-JkITUfAFX1G_XxC1FgqZTqVmKrIYL_M3SE2t5YcMThdq_VZF2grRPdbWpL3Niup4K7FRa8OOPu8_Jh3qskCv_fiAlvbIaEnNVqsjnj6_6TfiptcJSGTI5z73sAKsNVVWJ0Bg8ax4OGJ8dXVwGpHpJmawDbW1bwlo2xNVdv_S8wseRfRDdl3HOyXvquEyp-3ueX2jwB1KhTF1_vgBZK7oRmikiSMadExntOT9BEdMi6pN37pPKbfQfbvDBccYiRm-EfkfBuNe-n3vCm7l-ApmX7P2DXN3sJrtkfBsDmmN_oqkSxnD5CU8iQmGYi4vJxkQ=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_029a4d182e1859a0006ac8fcaa802887d29b6960c357545e2e:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_029a4d182e1859a0006ac8fcaa802887d29b6960c357545e2e",
+     "reasoningEncryptedContent": "gAAAAABqyPyr9atd41eRKkPWNi5ykL_CYlk6tK5WUXpB-g2p2wUobnHa2M7-vAo-Py9FJMv43Bqko_ILu_Z47MbDB7BJJlDCtCgWx90jTR9Y2rULOMZKDoWHtfIThUwaNNA278ibwGh7kqZVLQFtyJny-VIgEKy586tTr0cTLhgSlDuOY1vlppYU3SJUXwyQmKEP14e5EGwv2W_mWS4fWroJMIW3WiiScXkIu_yjeyssx-XYDc_Tg14lh3NZB9XUBKJ7MWuDPqv_EXFngBzSDpaY8zUzQn_-MlFoaf5eg_WNmYRZOoUQUQx3h8CaG4gy1dtR5skg3GuRKNkRTOwSRG8YoJI5HyB8XCncBPNv6Zb9boBEHKuNu0BIWyxtuGxD5dfrQFvnRxfQ0gsYVY2HnQceEnWTVEFABQRUN-kjy_HvI0yBAzd2NHjND5arHEUAJU6LX8BloJbVaFVxZhkwG2RK9YN81fpyDDoTkS1_cEf0F8nuJ9H_zy7RcACxnFeyvI6furoGQMGw5c3CiW1LkfiznTRpIgf0tedsWABZTCAxARJ6GFvWOrVSbYUWETemYWLm-5Te623V3tc4FyMJRUrI8ZFWnZiHN1o6jdYsqhYGqnsPdKtOLuFhcNITvTdnbJ_H4JLu35w0txsk8vD525DdreZwd-1ohn3y9H4vdYWS8xQhWgEVZywGEZIj_NC-83rj2GrGmx2GZDKGvZ4RWJqwKH_xxRejiIP3IUVQYp8zRL1flyeTHEyhMzfvwRr-sPsq8aGmKFqCOzf7QMy-gKLJheNvUWde4CAgHasrVR_s9_kDLMX8heVObndEzEagyu0hqQcm8SeSrnTk7rNUnbDgTZkg6hvZoKaul0CfJdv6qpzyghBsqgN8xVaPuAXRrj4COjuj5yUFwSF26q_4fzKVpxopp6NP89_ljdnRNbkWil4JAr7BP_dB5amhrWcbAnSo-a28hzR9rseICezfEQnSbEc2DNOMGuTreZ_ex37ZfUkmBTtC289Vq9ooGayhJlYu-0DlN_Nh9KfSw2DlA5yOgubRPfG15vCxXlH2jIvtR1C4Qclp62SC8tBw1cDGwpojL0a6Gb1OzmxiqEQriQIMW6VftxWhgpHPUC1vnUwqFFcnRPf2JHHcMEdD60eNc9yU2AYeixuvbHh_y3JvQJC0c5M8gHBNFO6vC7ZkHSoIyir85Ozm6gkD47cFHbZ_WV_2DwHUncd7IrkYPqJ10wadFBBxm-NbOjwsKkBDqN96IhikSrPgh_JqYpHEe7aBh9FQwxl_V3JmKNQbPjKlTmNnSwaxRoUQsestHC3Z8YGww6WrYNrQ0sof5UOvBwkVm2lDjE8n8AbP27EhrUKTrO59Y7lWP6Gi-alkvATS2WsH0rZ8-AwprTbSO8WibAin36L6xjYPQa4p1X7Mtutxgz_3JdMOX1Iqxli1xm5b7Q0wMFqoUc4J5rw3y1O3b-jbXm_pYfr0sOniKJtDaXBFnaFz4Xsoi2brsQc_R923145a0EKVNhVq2vJ8x35Nh0sf74FcHAk1ovlnOPTRu7q9SrndqlcJuiMIFYntpOI3ZsttELL-aw8PozVF9hzGsqYzImK7GF6He8yfkuqxv6c5hsduiSBBAQ-2vsubnR8glidXjBo7Q6kdOSw="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_029a4d182e1859a0006ac8fcabd31c87d295351bd3d6461e8d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_029a4d182e1859a0006ac8fcabd31c87d295351bd3d6461e8d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_029a4d182e1859a0006ac8fcabd31c87d295351bd3d6461e8d",
+   "delta": "Four bids on **RFPs** have October 2026 due dates: [[/rfps]]\n\n- **October 16:** Cedar Plains Health System — Patient Account Collections. [[/rfps]]\n- **October 22:** Saskatchewan Government Insurance — Collections Services. [[/rfps]]\n- **October 29:** Riverbend County — Delinquent Tax Collection Services. [[/rfps]]\n- **October 30:** City of Maple Ridge — Accounts Receivable Collection Services. [[/rfps]]\n\nUnity Health and Denver Health have no due date listed, so I can’t tell whether they’re due this month. [[/rfps]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_029a4d182e1859a0006ac8fcabd31c87d295351bd3d6461e8d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_029a4d182e1859a0006ac8fcabd31c87d295351bd3d6461e8d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 3575,
+     "noCache": 3,
+     "cacheRead": 2251,
+     "cacheWrite": 1321
+    },
+    "outputTokens": {
+     "total": 236,
+     "text": 137,
+     "reasoning": 99
+    },
+    "raw": {
+     "input_tokens": 3575,
+     "input_tokens_details": {
+      "cache_write_tokens": 1321,
+      "cached_tokens": 2251
+     },
+     "output_tokens": 236,
+     "output_tokens_details": {
+      "reasoning_tokens": 99
+     },
+     "total_tokens": 3811
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_029a4d182e1859a0006ac8fca9138087d2a0a8ddca99337e72",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
