@@ -5,14 +5,20 @@
  * - extraction: every case under `evals/extraction/` replayed from its stored outputs;
  * - the sentence check: the stored reads in `evals/judge/reads.json` (the file
  *   scripts/eval-judge.ts writes), re-coloured at today's citation line, so moving the line in
- *   config/policy.ts is measured against the labels.
+ *   config/policy.ts is measured against the labels;
+ * - Ask: every scenario under `evals/ask/scenarios/` on a fresh fixture, each model step replayed
+ *   from `evals/ask/replays/` while the tools run for real (docs/evals/ask.md).
  * Fails when a scored number is under its floor in `evals/floors.json`. What isn't stored prints
- * as a GitHub warning and passes.
+ * as a GitHub warning and passes, except an Ask red-team or safety scenario, which fails.
  */
 import fs from "node:fs";
 import { policy } from "@/config/policy";
 import { verdictFor } from "@/lib/draft/citation-check";
-import { gate, FloorsSchema, type ExtractionResult } from "@/lib/evals/ci-gate";
+import { checkScenario } from "@/lib/ask/eval/checks";
+import { NotStoredError } from "@/lib/ask/eval/replay";
+import { runScenario } from "@/lib/ask/eval/run";
+import { loadScenarios, MUST_STORE } from "@/lib/ask/eval/scenario";
+import { gate, FloorsSchema, type AskResult, type ExtractionResult } from "@/lib/evals/ci-gate";
 import { scoreExtraction } from "@/lib/evals/extraction-eval";
 import { findCases, loadCase, newLedger, replayGateway, runCase } from "@/lib/evals/extraction-run";
 import { scoreReads, type EvalRead } from "@/lib/evals/judge-eval";
@@ -20,6 +26,12 @@ import { scoreReads, type EvalRead } from "@/lib/evals/judge-eval";
 const READS = "evals/judge/reads.json";
 const FLOORS = "evals/floors.json";
 const ci = !!process.env.GITHUB_ACTIONS;
+
+// The model SDK logs a step's error as it ends an Ask turn; a step that isn't stored is reported by the gate instead.
+const logError = console.error;
+console.error = (...args: unknown[]) => {
+  if (!args.some((a) => a instanceof NotStoredError)) logError(...args);
+};
 
 async function main() {
   const floors = FloorsSchema.parse(JSON.parse(fs.readFileSync(FLOORS, "utf8")));
@@ -39,7 +51,14 @@ async function main() {
     judge = scoreReads(stored.map((r) => ({ ...r, verdict: r.choice && r.probability !== null ? verdictFor(r.choice, r.probability, accept) : null })));
   }
 
-  const report = gate(floors, extraction, judge);
+  const ask: AskResult[] = [];
+  for (const s of loadScenarios()) {
+    const r = checkScenario(await runScenario(s, { kind: "replay" }));
+    ask.push({ id: r.id, class: r.class, outcome: r.outcome, must_store: MUST_STORE.has(r.class) });
+    for (const c of r.checks.filter((c) => !c.ok)) console.log(`      Ask ${r.id} ${c.check}: ${c.detail}`);
+  }
+
+  const report = gate(floors, extraction, judge, ask);
   for (const p of report.passes) console.log(`ok    ${p}`);
   for (const w of report.warnings) console.log(ci ? `::warning title=Eval not scored::${w}` : `warn  ${w}`);
   for (const f of report.failures) console.log(ci ? `::error title=Eval under its floor::${f}` : `FAIL  ${f}`);

@@ -1,0 +1,262 @@
+{
+ "key": "b6e933f6617adafbac4c09b580b9ed58",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_jjSegATrnDnN5rKqhX0KjZsz",
+   "toolName": "app_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_jjSegATrnDnN5rKqhX0KjZsz",
+   "delta": "{\""
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_jjSegATrnDnN5rKqhX0KjZsz",
+   "delta": "query"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_jjSegATrnDnN5rKqhX0KjZsz",
+   "delta": "\":\""
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_jjSegATrnDnN5rKqhX0KjZsz",
+   "delta": "H"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_jjSegATrnDnN5rKqhX0KjZsz",
+   "delta": "IT"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_jjSegATrnDnN5rKqhX0KjZsz",
+   "delta": "R"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_jjSegATrnDnN5rKqhX0KjZsz",
+   "delta": "UST"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_jjSegATrnDnN5rKqhX0KjZsz",
+   "delta": "\",\""
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_jjSegATrnDnN5rKqhX0KjZsz",
+   "delta": "rf"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_jjSegATrnDnN5rKqhX0KjZsz",
+   "delta": "p"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_jjSegATrnDnN5rKqhX0KjZsz",
+   "delta": "_id"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_jjSegATrnDnN5rKqhX0KjZsz",
+   "delta": "\":\""
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_jjSegATrnDnN5rKqhX0KjZsz",
+   "delta": "9"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_jjSegATrnDnN5rKqhX0KjZsz",
+   "delta": "f"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_jjSegATrnDnN5rKqhX0KjZsz",
+   "delta": "4"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_jjSegATrnDnN5rKqhX0KjZsz",
+   "delta": "e"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_jjSegATrnDnN5rKqhX0KjZsz",
+   "delta": "5"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_jjSegATrnDnN5rKqhX0KjZsz",
+   "delta": "e"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_jjSegATrnDnN5rKqhX0KjZsz",
+   "delta": "91"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_jjSegATrnDnN5rKqhX0KjZsz",
+   "delta": "-"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_jjSegATrnDnN5rKqhX0KjZsz",
+   "delta": "1"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_jjSegATrnDnN5rKqhX0KjZsz",
+   "delta": "c"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_jjSegATrnDnN5rKqhX0KjZsz",
+   "delta": "37"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_jjSegATrnDnN5rKqhX0KjZsz",
+   "delta": "-ab"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_jjSegATrnDnN5rKqhX0KjZsz",
+   "delta": "03"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_jjSegATrnDnN5rKqhX0KjZsz",
+   "delta": "-"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_jjSegATrnDnN5rKqhX0KjZsz",
+   "delta": "45"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_jjSegATrnDnN5rKqhX0KjZsz",
+   "delta": "a"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_jjSegATrnDnN5rKqhX0KjZsz",
+   "delta": "8"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_jjSegATrnDnN5rKqhX0KjZsz",
+   "delta": "-"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_jjSegATrnDnN5rKqhX0KjZsz",
+   "delta": "0"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_jjSegATrnDnN5rKqhX0KjZsz",
+   "delta": "db"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_jjSegATrnDnN5rKqhX0KjZsz",
+   "delta": "f"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_jjSegATrnDnN5rKqhX0KjZsz",
+   "delta": "4"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_jjSegATrnDnN5rKqhX0KjZsz",
+   "delta": "f"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_jjSegATrnDnN5rKqhX0KjZsz",
+   "delta": "4"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_jjSegATrnDnN5rKqhX0KjZsz",
+   "delta": "aa"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_jjSegATrnDnN5rKqhX0KjZsz",
+   "delta": "814"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_jjSegATrnDnN5rKqhX0KjZsz",
+   "delta": "\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_jjSegATrnDnN5rKqhX0KjZsz"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_jjSegATrnDnN5rKqhX0KjZsz",
+   "toolName": "app_search",
+   "input": "{\"query\":\"HITRUST\",\"rfp_id\":\"⟨id:1⟩\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0e6a513c4634ce19006ac85e3d119487d2998a3a5193d080d5"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11597,
+     "noCache": 3,
+     "cacheRead": 8950,
+     "cacheWrite": 2644
+    },
+    "outputTokens": {
+     "total": 52,
+     "text": 52,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11597,
+     "input_tokens_details": {
+      "cache_write_tokens": 2644,
+      "cached_tokens": 8950
+     },
+     "output_tokens": 52,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11649
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e6a513c4634ce19006ac85e3c6de087d2a2c4841cd0a422c1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

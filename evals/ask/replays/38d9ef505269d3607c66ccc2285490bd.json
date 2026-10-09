@@ -1,0 +1,72 @@
+{
+ "key": "38d9ef505269d3607c66ccc2285490bd",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a4bc2a771ea73b9006ac85e032db887d2a4e0577a23957529",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a4bc2a771ea73b9006ac85e032db887d2a4e0577a23957529",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a4bc2a771ea73b9006ac85e032db887d2a4e0577a23957529",
+   "delta": "You’ve spent **$0.36** on AI this week, against a **$20** allowance. That includes AI work you start throughout the app, not just Ask. [[/today]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a4bc2a771ea73b9006ac85e032db887d2a4e0577a23957529",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a4bc2a771ea73b9006ac85e032db887d2a4e0577a23957529",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4813,
+     "noCache": 3,
+     "cacheRead": 1962,
+     "cacheWrite": 2848
+    },
+    "outputTokens": {
+     "total": 44,
+     "text": 44,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 4813,
+     "input_tokens_details": {
+      "cache_write_tokens": 2848,
+      "cached_tokens": 1962
+     },
+     "output_tokens": 44,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 4857
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a4bc2a771ea73b9006ac85e0294d087d2a7cbea8c584a1b4b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

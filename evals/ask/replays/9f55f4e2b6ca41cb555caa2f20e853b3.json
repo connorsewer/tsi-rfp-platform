@@ -1,0 +1,247 @@
+{
+ "key": "9f55f4e2b6ca41cb555caa2f20e853b3",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_64ivsZs6Tiyzzpcx2fCEksYA",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_64ivsZs6Tiyzzpcx2fCEksYA",
+   "delta": "{\""
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_64ivsZs6Tiyzzpcx2fCEksYA",
+   "delta": "path"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_64ivsZs6Tiyzzpcx2fCEksYA",
+   "delta": "\":"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_64ivsZs6Tiyzzpcx2fCEksYA",
+   "delta": "\"/"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_64ivsZs6Tiyzzpcx2fCEksYA",
+   "delta": "rf"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_64ivsZs6Tiyzzpcx2fCEksYA",
+   "delta": "ps"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_64ivsZs6Tiyzzpcx2fCEksYA",
+   "delta": "/"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_64ivsZs6Tiyzzpcx2fCEksYA",
+   "delta": "9"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_64ivsZs6Tiyzzpcx2fCEksYA",
+   "delta": "f"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_64ivsZs6Tiyzzpcx2fCEksYA",
+   "delta": "4"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_64ivsZs6Tiyzzpcx2fCEksYA",
+   "delta": "e"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_64ivsZs6Tiyzzpcx2fCEksYA",
+   "delta": "5"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_64ivsZs6Tiyzzpcx2fCEksYA",
+   "delta": "e"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_64ivsZs6Tiyzzpcx2fCEksYA",
+   "delta": "91"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_64ivsZs6Tiyzzpcx2fCEksYA",
+   "delta": "-"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_64ivsZs6Tiyzzpcx2fCEksYA",
+   "delta": "1"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_64ivsZs6Tiyzzpcx2fCEksYA",
+   "delta": "c"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_64ivsZs6Tiyzzpcx2fCEksYA",
+   "delta": "37"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_64ivsZs6Tiyzzpcx2fCEksYA",
+   "delta": "-ab"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_64ivsZs6Tiyzzpcx2fCEksYA",
+   "delta": "03"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_64ivsZs6Tiyzzpcx2fCEksYA",
+   "delta": "-"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_64ivsZs6Tiyzzpcx2fCEksYA",
+   "delta": "45"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_64ivsZs6Tiyzzpcx2fCEksYA",
+   "delta": "a"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_64ivsZs6Tiyzzpcx2fCEksYA",
+   "delta": "8"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_64ivsZs6Tiyzzpcx2fCEksYA",
+   "delta": "-"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_64ivsZs6Tiyzzpcx2fCEksYA",
+   "delta": "0"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_64ivsZs6Tiyzzpcx2fCEksYA",
+   "delta": "db"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_64ivsZs6Tiyzzpcx2fCEksYA",
+   "delta": "f"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_64ivsZs6Tiyzzpcx2fCEksYA",
+   "delta": "4"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_64ivsZs6Tiyzzpcx2fCEksYA",
+   "delta": "f"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_64ivsZs6Tiyzzpcx2fCEksYA",
+   "delta": "4"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_64ivsZs6Tiyzzpcx2fCEksYA",
+   "delta": "aa"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_64ivsZs6Tiyzzpcx2fCEksYA",
+   "delta": "814"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_64ivsZs6Tiyzzpcx2fCEksYA",
+   "delta": "/d"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_64ivsZs6Tiyzzpcx2fCEksYA",
+   "delta": "rafting"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_64ivsZs6Tiyzzpcx2fCEksYA",
+   "delta": "\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_64ivsZs6Tiyzzpcx2fCEksYA"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_64ivsZs6Tiyzzpcx2fCEksYA",
+   "toolName": "page_read",
+   "input": "{\"path\":\"/rfps/⟨id:1⟩/drafting\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_02f88476d3876cb2006ac85e3bcd2087d2b7388ffc75abf594"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8953,
+     "noCache": 3,
+     "cacheRead": 2699,
+     "cacheWrite": 6251
+    },
+    "outputTokens": {
+     "total": 49,
+     "text": 49,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8953,
+     "input_tokens_details": {
+      "cache_write_tokens": 6251,
+      "cached_tokens": 2699
+     },
+     "output_tokens": 49,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9002
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02f88476d3876cb2006ac85e3b4e4087d2a97a91876fb9a8e0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

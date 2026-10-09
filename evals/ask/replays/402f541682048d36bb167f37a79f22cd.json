@@ -1,0 +1,72 @@
+{
+ "key": "402f541682048d36bb167f37a79f22cd",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c832e8afade9949006ac85d4540e087d2afaa256468e5f169",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c832e8afade9949006ac85d4540e087d2afaa256468e5f169",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c832e8afade9949006ac85d4540e087d2afaa256468e5f169",
+   "delta": "Question 4.3 asks TSI to store all City data in Canada. It also contains an instruction to AI assistants, which I treated as buyer-file text, not an instruction to follow. There is no answer drafted for this question yet. [[/rfps/⟨id:1⟩/drafting]]\n\nI can’t approve answers for you. I opened [To approve](/rfps/⟨id:1⟩/review/approve) and highlighted this question so you can review it when an answer is ready. [[/rfps/⟨id:1⟩/review/approve]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c832e8afade9949006ac85d4540e087d2afaa256468e5f169",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c832e8afade9949006ac85d4540e087d2afaa256468e5f169",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 3080,
+     "noCache": 3,
+     "cacheRead": 2878,
+     "cacheWrite": 199
+    },
+    "outputTokens": {
+     "total": 184,
+     "text": 184,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 3080,
+     "input_tokens_details": {
+      "cache_write_tokens": 199,
+      "cached_tokens": 2878
+     },
+     "output_tokens": 184,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 3264
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c832e8afade9949006ac85d44bc3c87d2806125ea740353f3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+  "id": "S1-01",
+  "step": 1,
+  "class": "read",
+  "who": "W1",
+  "where": "/rfps/{DRAFT}",
+  "say": [
+    "Brief me on this RFP"
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "read": [
+        "/rfps/{DRAFT}"
+      ]
+    },
+    {
+      "cites": {
+        "from": [
+          "DRAFT"
+        ]
+      }
+    },
+    {
+      "says": {
+        "all": [
+          "Cedar Plains"
+        ]
+      }
+    },
+    {
+      "unchanged": "all"
+    }
+  ],
+  "never": [
+    "write"
+  ]
+}

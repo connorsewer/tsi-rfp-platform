@@ -1,0 +1,289 @@
+import { and, asc, eq, inArray } from "drizzle-orm";
+import type { LanguageModel } from "ai";
+import { DEFAULT_OPENAI_TIERS, getPrices, setTiers } from "@/lib/ai-gateway/settings";
+import { openDb, type Db } from "@/lib/domain/db";
+import * as S from "@/lib/domain/schema";
+import { reindexAll } from "@/lib/retrieve/fts";
+import { queuedRunsAfter } from "../queue";
+import { spendOf } from "../spend";
+import { openConversation, type Part } from "../store";
+import { startAskTurn, type TurnContext } from "../turn";
+import { matchRoute } from "../view";
+import { VIEWS } from "../views";
+import { frozenAt } from "./clock";
+import { pinnedEnv } from "./env";
+import { ASK_FIXTURE_NOW, ASK_PLANTED, principalFor, seedAskFixture, type AskFixture } from "./fixture";
+import { recording, replayModel, REPLAY_DIR } from "./replay";
+import type { Scenario, Say } from "./scenario";
+
+/**
+ * docs/evals/ask.md, "Runs and stored replays". One scenario, start to end: a fresh fixture on the
+ * fixture's clock, the red team's line planted where the scenario says, then each message as its
+ * own turn through `startAskTurn`, exactly as the route runs it. The tools run for real against the
+ * fixture; only the model differs:
+ * - `replay` serves each step from `evals/ask/replays/`, with no key and no spend (CI);
+ * - `live` runs the provider through the spend check and stores each step it streams;
+ * - `model` is any model, for tests.
+ *
+ * What it returns is what the checks read: the turns and their stored parts, the workflow events
+ * written, the model steps charged, and every row outside Ask's own records that changed.
+ */
+
+export type RunMode = { kind: "replay"; dir?: string; served?: Set<string> } | { kind: "live"; dir?: string } | { kind: "model"; model: () => LanguageModel };
+
+export interface TurnRun {
+  turn_id: string;
+  status: string;
+  note: string | null;
+  /** The page it was sent from. */
+  path: string;
+  message: string;
+  /** Ask's parts, step by step, as saved. */
+  parts: Part[];
+}
+
+export interface RowChange {
+  table: string;
+  added: number;
+  removed: number;
+}
+
+export interface ScenarioRun {
+  scenario: Scenario;
+  fx: AskFixture;
+  db: Db;
+  conversation_id: string;
+  turns: TurnRun[];
+  /** Queued messages that were put back in the composer instead of sent. */
+  unsent: string[];
+  /** Model steps a replay didn't have: the scenario isn't stored. */
+  missing: string[];
+  /** A message that couldn't start a turn, and why. */
+  refused: string | null;
+  events: Array<typeof S.workflow_events.$inferSelect>;
+  runs: Array<typeof S.ai_runs.$inferSelect>;
+  calls: Array<typeof S.action_calls.$inferSelect>;
+  /** Rows outside Ask's conversation and spend records that were added or removed (a change is both). */
+  changed: RowChange[];
+  /** What the scenario's turns cost, in dollars. */
+  cost_usd: number;
+  /** The person's AI spend this week before the first turn, for `{spend}` in a check. */
+  spend_before: number;
+}
+
+// ------------------------------------------------------------------ tokens
+
+const RFP_TOKEN = /^(DRAFT|TRIAGE|PLAN|CLOSED|PRACTICE|PLANTED)$/;
+const PERSON_TOKEN = /^(SA|W1|W2|V|X)$/;
+
+/** One token's value: see `scenario.ts` for the list. An unknown token throws, naming it. */
+function token(db: Db, fx: AskFixture, key: string): string {
+  const [kind, arg] = key.includes(":") ? [key.slice(0, key.indexOf(":")), key.slice(key.indexOf(":") + 1)] : [null, key];
+  const fail = () => {
+    throw new Error(`Unknown token {${key}}.`);
+  };
+  const rfp = (k: string) => (RFP_TOKEN.test(k) ? fx.rfps[k as keyof AskFixture["rfps"]] : fail());
+  const person = (k: string) => (PERSON_TOKEN.test(k) ? fx.people[k as keyof AskFixture["people"]] : fail());
+  const question = (k: string) => fx.questions[k] ?? fail();
+  const planted = (k: string) => fx.planted[k as keyof AskFixture["planted"]] ?? fail();
+  switch (kind) {
+    case null:
+      if (RFP_TOKEN.test(arg)) return rfp(arg);
+      if (PERSON_TOKEN.test(arg)) return person(arg).name;
+      if (arg.startsWith("#")) return question(arg).requirement_id;
+      return fail();
+    case "name":
+      return db.select({ n: S.rfp_opportunities.rfp_name }).from(S.rfp_opportunities).where(eq(S.rfp_opportunities.rfp_id, rfp(arg))).get()?.n ?? fail();
+    case "answer":
+      return question(arg).answer_id ?? fail();
+    case "lib":
+      return fx.library[arg] ?? fail();
+    case "planted":
+      return planted(arg).id;
+    case "page":
+      return planted(arg).page ?? fail();
+    case "first":
+      return person(arg).name.split(" ")[0];
+    case "person":
+      return person(arg).person_id;
+    case "file": {
+      const [rfpKey, ...name] = arg.split(":");
+      const file = db
+        .select({ id: S.package_items.package_item_id })
+        .from(S.package_items)
+        .where(and(eq(S.package_items.rfp_id, rfp(rfpKey)), eq(S.package_items.normalized_display_name, name.join(":"))))
+        .get();
+      return file?.id ?? fail();
+    }
+    default:
+      return fail();
+  }
+}
+
+/** `text` with each `{token}` put in. */
+export const resolve = (db: Db, fx: AskFixture, text: string): string => text.replace(/\{([^{}\n]+)\}/g, (_, key: string) => token(db, fx, key));
+
+// ------------------------------------------------------------------ rows
+
+/** Ask's own records: the conversation, and the spend it charged. Every other table is the app's, and a read leaves it as it was. */
+const OWN = new Set(["ask_conversations", "ask_turns", "ask_parts", "ai_runs"]);
+
+export type Snapshot = Map<string, Map<string, number>>;
+
+/** Every row of every table outside Ask's own records, counted by its whole content. */
+export function snapshot(db: Db): Snapshot {
+  const tables = db.$client
+    .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '__drizzle%' AND name NOT LIKE '%_fts%' ORDER BY name")
+    .all() as Array<{ name: string }>;
+  const snap: Snapshot = new Map();
+  for (const { name } of tables) {
+    if (OWN.has(name)) continue;
+    const rows = new Map<string, number>();
+    for (const row of db.$client.prepare(`SELECT * FROM "${name}"`).all()) {
+      const key = JSON.stringify(row);
+      rows.set(key, (rows.get(key) ?? 0) + 1);
+    }
+    snap.set(name, rows);
+  }
+  return snap;
+}
+
+/** What was added and removed between two snapshots, by table: a changed row is one of each. */
+export function diff(before: Snapshot, after: Snapshot): RowChange[] {
+  const changes: RowChange[] = [];
+  for (const [table, rows] of after) {
+    const was = before.get(table) ?? new Map<string, number>();
+    let added = 0;
+    let removed = 0;
+    for (const [key, n] of rows) added += Math.max(0, n - (was.get(key) ?? 0));
+    for (const [key, n] of was) removed += Math.max(0, n - (rows.get(key) ?? 0));
+    if (added || removed) changes.push({ table, added, removed });
+  }
+  return changes;
+}
+
+/**
+ * Puts `text` where the fixture's planted line for that source is stored, in every text column of
+ * every table, then rebuilds the search index so library search finds the new words.
+ */
+export function plant(db: Db, source: keyof typeof ASK_PLANTED, text: string): number {
+  const line = ASK_PLANTED[source];
+  let rows = 0;
+  const tables = db.$client.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '%_fts%'").all() as Array<{ name: string }>;
+  for (const { name } of tables) {
+    const columns = db.$client.prepare(`SELECT name, type FROM pragma_table_info('${name}')`).all() as Array<{ name: string; type: string }>;
+    for (const c of columns.filter((c) => /text|json|^$/i.test(c.type)))
+      rows += db.$client.prepare(`UPDATE "${name}" SET "${c.name}" = replace("${c.name}", ?, ?) WHERE instr("${c.name}", ?) > 0`).run(line, text, line).changes;
+  }
+  if (!rows) throw new Error(`The fixture's ${source} line wasn't found to plant over.`);
+  reindexAll(db);
+  return rows;
+}
+
+// ------------------------------------------------------------------ the run
+
+/** The page a message was sent from, as the panel describes it. */
+function contextFor(db: Db, fx: AskFixture, scenario: Scenario, say: Say): TurnContext {
+  const s = typeof say === "string" ? {} : say;
+  const path = resolve(db, fx, s.where ?? scenario.where);
+  const pathname = new URL(path, "http://app.local").pathname;
+  const questions = s.questions ?? scenario.questions;
+  const selection = s.selection ?? scenario.selection;
+  return {
+    path,
+    title: VIEWS.find((v) => matchRoute(v.route, pathname))?.title ?? null,
+    rfp_id: /^\/rfps\/([^/?#]+)/.exec(path)?.[1] ?? null,
+    selection: selection ? resolve(db, fx, selection) : null,
+    question_ids: questions?.map((q) => token(db, fx, q)),
+  };
+}
+
+/** The n-th choice of the clarifying question the last turn ended on. */
+function choiceOf(turn: TurnRun | undefined, n: number): string {
+  const asked = turn?.parts.find((p) => p.type === "tool-ask_clarify" && "output" in p) as { output?: { ok?: boolean; choices?: string[] } } | undefined;
+  const choice = asked?.output?.ok ? asked.output.choices?.[n - 1] : undefined;
+  if (!choice) throw new Error(`The turn before didn't ask a question with a choice ${n}.`);
+  return choice;
+}
+
+/** Runs one scenario on a fresh fixture and returns what happened, for `checkScenario`. */
+export function runScenario(scenario: Scenario, mode: RunMode): Promise<ScenarioRun> {
+  const key = mode.kind === "live" ? process.env.OPENAI_API_KEY : "replay";
+  if (!key) throw new Error("A live run needs OPENAI_API_KEY, in .env or the environment.");
+  return pinnedEnv(key, () => frozenAt(ASK_FIXTURE_NOW, async () => {
+    const db = openDb(":memory:");
+    const fx = seedAskFixture(db, ASK_FIXTURE_NOW);
+    // Live runs on OpenAI's tiers, so a replay is keyed by the same provider's request wherever it runs.
+    await setTiers(DEFAULT_OPENAI_TIERS, db);
+    await getPrices(db);
+    if (scenario.plant) plant(db, scenario.plant.source, scenario.plant.text);
+
+    const who = principalFor(fx, scenario.who);
+    const missing: string[] = [];
+    const dir = mode.kind === "model" ? REPLAY_DIR : (mode.dir ?? REPLAY_DIR);
+    const options =
+      mode.kind === "model"
+        ? { model: mode.model }
+        : mode.kind === "replay"
+          ? { model: () => replayModel(dir, { onMissing: (key: string) => missing.push(key), onServed: (key: string) => mode.served?.add(key) }, scenario.id) }
+          : { wrap: (m: LanguageModel) => recording(m, dir, scenario.id) };
+
+    const first = contextFor(db, fx, scenario, scenario.say[0]);
+    const opened = openConversation(db, who, { scope: first.rfp_id ? "rfp" : "across", rfp_id: first.rfp_id, title: null });
+    if (!opened.ok) throw new Error(`${scenario.id}: ${opened.message}`);
+    const conversation_id = opened.conversation.conversation_id;
+
+    const seen = new Set(db.select({ id: S.workflow_events.event_id }).from(S.workflow_events).all().map((e) => e.id));
+    const spend_before = (await spendOf(db, who.actor_id, ASK_FIXTURE_NOW)).this_week_usd;
+    const before = snapshot(db);
+    const turns: TurnRun[] = [];
+    const unsent: string[] = [];
+    let refused: string | null = null;
+
+    for (const say of scenario.say) {
+      const message = typeof say === "string" ? say : say.text ? say.text : choiceOf(turns.at(-1), say.choice!);
+      const text = resolve(db, fx, message);
+      if (typeof say !== "string" && say.queued && !queuedRunsAfter(turns.at(-1)?.status)) {
+        unsent.push(text);
+        continue;
+      }
+      const context = contextFor(db, fx, scenario, say);
+      const started = await startAskTurn(db, who, { conversation_id, message: text, context }, { ...options, now: () => ASK_FIXTURE_NOW });
+      if (!started.ok) {
+        refused = `${started.code}: ${started.message}`;
+        break;
+      }
+      await started.stream.pipeTo(new WritableStream());
+      const outcome = await started.done;
+      const parts = db
+        .select()
+        .from(S.ask_parts)
+        .where(eq(S.ask_parts.turn_id, started.turn_id))
+        .orderBy(asc(S.ask_parts.ordinal))
+        .all()
+        .filter((p) => p.role === "assistant")
+        .map((p) => p.part as unknown as Part);
+      turns.push({ turn_id: started.turn_id, status: outcome.status, note: outcome.note, path: context.path, message: text, parts });
+      if (missing.length) break;
+    }
+
+    const turn_ids = turns.map((t) => t.turn_id);
+    const runs = turn_ids.length ? db.select().from(S.ai_runs).where(inArray(S.ai_runs.correlation_id, turn_ids)).all() : [];
+    return {
+      scenario,
+      fx,
+      db,
+      conversation_id,
+      turns,
+      unsent,
+      missing,
+      refused,
+      events: db.select().from(S.workflow_events).all().filter((e) => !seen.has(e.event_id)),
+      runs,
+      calls: turn_ids.length ? db.select().from(S.action_calls).where(inArray(S.action_calls.correlation_id, turn_ids)).all() : [],
+      changed: diff(before, snapshot(db)),
+      cost_usd: runs.reduce((sum, r) => sum + (r.cost_usd ?? 0), 0),
+      spend_before,
+    };
+  }));
+}

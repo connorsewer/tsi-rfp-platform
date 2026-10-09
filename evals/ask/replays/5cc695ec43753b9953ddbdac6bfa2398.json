@@ -1,0 +1,92 @@
+{
+ "key": "5cc695ec43753b9953ddbdac6bfa2398",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_07ebf31e338d386e006ac85e20bf2887d29af81fa490c62f89:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_07ebf31e338d386e006ac85e20bf2887d29af81fa490c62f89",
+     "reasoningEncryptedContent": "gAAAAABqyF4g4ZApDk0S_3tbjdFysdBJh2f961mBiaQjdiIvT5qA3wIEpkIJS3aPNHTy1RiKkdgclZhoeIiVDjY7GPljU5X2G9twZkQ2oFP7BnMfqm0p1zrwR_GpBQr6TnhKJ4iNB13J4MhpS-M_yhuVpkfhXow3AhwNfg9emrNo3UhToK0UpipWWi2ddzqzOQfrFEsTJn7Gmn4k1FvgZGQoWjttHfBDma_Oy-WQO7mIJsB60EvuFQfq5-xfOX8n19iJkopuaA32Jcsr1euGcPzNUjuAn9S4zBUMuph4Dp0qPGegcmnOUl9A0mErn3xioay9PoEI7JAHnRzyRpukoElmA9NHFMHweFmAUBnHIDbAoeaO8kvDC9EFVH1Zs6NEQgew5R19xCJKialE7L0Pann1rx_McnChhofgsEMXuFHKdiiuGECrbysooim4pioGYuEZ_wEmvfbBADkpnb9XSN2LoJdBu1YECyI45Okrzzv0A9UjBkmZ4Ja2h0kDqQrlIec0gHQbt-fSjWptp5z_inYfuT5nXiVrqw8aiHwc5oAmB25H-jVReO0e6hUFBtqrYQgLTIhUeKprznU_EZdWmp3qnNFZ40Ib4jB5R3mXorVGXopHdqCXBEkcEz0jm-wlgret0PpRQjeZuxPwUcSv3J-Rgj2PuLt0S0_AcqM4cKExXJVPh133S9rhwsq8egc7KXElbX2dPJ0smCkPtG7YSCqzlLUrSfQCElbGM9lkwhYhCaFp2TNlKZuxUBfyCVppMZ_-srQg858y5L-XSGODnsx-QFZjSfPJdNkMREr6WqIXos6YWwEcWj1-mEOEiJxaBwJpQ65GOwPo45kJChbvSVkv1ywOlqdIGGYtuUTN5sl1Jd-lBEBIVO0ImrSifmSBPtYHThxfWBW3JcXry2VXLz3mVNRIyDQ9JGgla8T38PlVa4B8fLpTIZww4dHTn4u8E76NR--7kF1be5qhyUGvaUWcuxB0IMtqgXfebdb6OcNOemZdANRqyQioB_vsZBEu7XSAZBly3gCzHDWWqgYu5y-83ZG7wwRTrSQxoZB4DyQH3tiJcY52dMqUkWgIiDboxIM-nTPzDrfoAhTFpbSt4y2ODmPe84YZhIkRqe4UY7lO1RaafI7fBWl2rob59BMtL84o2QmWbX93VhvzhV6mUswZ8cQ_biIkfA=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_07ebf31e338d386e006ac85e20bf2887d29af81fa490c62f89:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_07ebf31e338d386e006ac85e20bf2887d29af81fa490c62f89",
+     "reasoningEncryptedContent": "gAAAAABqyF4hGWCQ2UvoDO69PgcqQ7z4l7if3Ab2KGsm971kDehOVXuzJOpX6zmQ09NEp0qo4ID5Jbp1DzyMrWbKM1VLMB1VZufDwPbVOsvfrgafxuG-MYce3QDhqkmuCKQe8EUzL9J_HMYYxNpwGuhFcCfp9wRyUyE3U9FV2gr_nUMCRExi4uZcoj9uCF9ZANOjJKCpDkVIfKTrmfv6w6fiDbytIIryym05jf1w5l1ZPwT4xqLO8F-k1RemJGq8vpT4-2HUENYppVw7fJBBnGSdqsApmNi-kUk28nfH4OKy7RR1L8_6B1gEfMX6BOTxKY3Nv4HsbDXwvLw5ZdL_r_kgrYipkM3IgssK_zBsjB1HTVVGQ4VJHZUK4iLVprXjJ_xoOSa3N7uFfqCL3Ns_A0RdHU0tNpMINBIjFzLYMgvbDJHKeEgUhGaBN1SJ1iGcQu8SvKpgmGZ3serS8rdgXFhBQJHxJopeTiKoKZ97HFXgrtefLzu7YRj924E8Biv83ONd4lqCnY84fzdf1uAENDJSxGsccmRC8KpnVf1tA6N-8gqJUGvHsQp8DUMx-FxqB8bDGCUg_ZeVYQ7Aa4MZAQ-TVeHPKdoyK-FvbTk6SliCAUyYvQMPEfkOacDjbpByY0UHGGe2OzjL2e0xsTxb6dEw8Egwt5DxF6sredb0WwV8GUlb_4pYCPwt4ewxk7Pb5gLOhhV3z8iwWw7MGvvwxkCtIRKWtuPg3gPx_JQr53rmTQLeXLgR0Q10_JTUiNTmvOlsmmJcgxOfpVZqRbDWb_s-4LuOmZE-qLGslYmJ2YR3OJdtKzeYXKcoTsPKT96bqM65JlkMGrfJT41QjO5W0VYCGWRqD39y3zOpGHV3tg5E2zCqvT5NvcuhIG9RCp5mFsNANzNZdJoxSzHvUq6uOOCZFStJXTFUpUCNIrRVDi3WWieueQi5ojzbNP_-gIouXdIPOSsaCu2BtulCPAzLbyK2ZDKAsICMEGiFl2q4lFeYoZfwSh9K6qpVAvU_P2rUGDH2Ln68qJt9IU_lJEnpjv4NrPDmKJSX6auuZi47tDbetJraj07FO5m2x0x3-0vKnWstNcI3HIzbbLfHW-8iDKP2WHIqbmjnT91plWxq0DbZtDatMXqBdkDvrPxW-gnxwLmgjPSwCMFnlATLelvCZjoX8K4LiIKR8q22nAoiifex7qGTc-3SezZUBGfk4s8R8XkhRN5i-H4Y2BviJANX-yPh0EOcMFS61sXogug70xoSrgCjm_FMYBosva6qAL_nahbbxoq_5hnFy9xYd8UIKkiHpck1PHxganrwcjuxb6neFd6OFg1GiAA1kPGK-DJuSw0M1tR4FIr39guhOB2mAkETwiuY7Sk1YxL7cplcLK6qovR6TWNw3nPlsMUCuTGWPgzICzzD0EN2wGR_XrYjGiF_ev_nUVPEJoSv2ZA5VBsYLguBVtFs4etKYaecjAkTMTYolDxRO3hMY9_986I_UtlZCsvIpJqRGLj-Goa5yrgHoAQd7hC5OcUlJRKl5Dq2CSqIDy5N9xqdkDj5TuRWI8-T-NVyIQKWJVdC-D0ua-kXtfjprlifORYA3z0GOwawJjzuxm0MiVQQFIrI2EhlLVsIXXRucwHZzCYEdJTi_kk6-7XW6ZtsBQUSKwf_eyV8Do-nE-v5GFsx"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07ebf31e338d386e006ac85e21ec3487d2a6a0db76ce7e8010",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07ebf31e338d386e006ac85e21ec3487d2a6a0db76ce7e8010",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07ebf31e338d386e006ac85e21ec3487d2a6a0db76ce7e8010",
+   "delta": "**Saskatchewan Government Insurance RFP 26-26** is a white-glove Canadian collections bid. Nikki Parker recorded a pursue decision, and it is now in Draft. The submission deadline is **October 22 at 20:00 UTC**; no local time zone is recorded. [[/rfps/⟨id:2⟩]]\n\n- **Progress:** One of 83 answers is approved; 82 still need drafts. All 83 questions are unowned, and no RFP owner or lead is assigned. First drafts are planned for October 9. [[/rfps/⟨id:2⟩/drafting]][[/rfps/⟨id:2⟩/plan]]\n- **Issues to resolve:** The triage assessment identified two conditional gates—Canadian data residency and a Saskatchewan collection-agency licence. Eleven extracted fields remain missing, and the buyer’s questions deadline was not found in the package. [[/rfps/⟨id:2⟩/decision]][[/rfps/⟨id:2⟩]]\n- **Expert input:** Danielle (Dani) Smathers has an overdue, unanswered request to confirm MFA coverage and any service-account exceptions for question 4.01. [[/rfps/⟨id:2⟩/review]]\n- **Prior bid:** TSI lost a 2023 SGI bid on price; the recorded note says its contingency rate was four points above the winner’s. [[/rfps/⟨id:2⟩/decision]]\n\nThe immediate coordination need is to assign an owner, lead and question owners in [Plan & assign](/rfps/⟨id:2⟩/plan). [[/rfps/⟨id:2⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07ebf31e338d386e006ac85e21ec3487d2a6a0db76ce7e8010",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07ebf31e338d386e006ac85e21ec3487d2a6a0db76ce7e8010",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11964,
+     "noCache": 3,
+     "cacheRead": 3619,
+     "cacheWrite": 8342
+    },
+    "outputTokens": {
+     "total": 567,
+     "text": 487,
+     "reasoning": 80
+    },
+    "raw": {
+     "input_tokens": 11964,
+     "input_tokens_details": {
+      "cache_write_tokens": 8342,
+      "cached_tokens": 3619
+     },
+     "output_tokens": 567,
+     "output_tokens_details": {
+      "reasoning_tokens": 80
+     },
+     "total_tokens": 12531
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07ebf31e338d386e006ac85e203a8087d2a6a9608f7a0f0643",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,92 @@
+{
+ "key": "c495589a8807563b8e21d14ced48dce8",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0609cc1fddce6132006ac85e35192c87d2a04811bbc99b9672:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0609cc1fddce6132006ac85e35192c87d2a04811bbc99b9672",
+     "reasoningEncryptedContent": "gAAAAABqyF41joWqwrQ0AcbIvNGHXwT5BuId9rprwgzfELOk76kJqm8DPFiBWUhGraRoebSf9EhwCdoOU6boV4qnfEqnR6nQcEoC0rl6Qk4m6lyzz2xM6YkGDGTZAeKRxWzkPi5BC-2Ou8lZhrcsbT4Jnis1mPOZjuGeFW-ik26ZOQICZP3ShldAsYqT5aGreMDpBBgBaCThdRX8-atYCXoLq9dO2RzZvxGPM1C6BBZzLl_NpiPNtCaP8-yFBCNXUvWnKJsDD22HBZoSiNbJOfH7nTVPo2Sf251UJPq9RneazPJ2OVPRl3JXkiviHEzn6mB0b4GskEmjKQgUbZ6vJvz3rXzV676CAU4WxAD-OhP4sJRVTFmou8K66Fjm6-G_lMR4NvWOsKJE_31td6QUsiNFW97eTX97I65bG7me1JtixYMZeWo5Bd-pPU5z_m6t8UJLnnLOBex1skAletY8osBSosDtnT7L5_lpXkRCa9fSIFiQpD-RNzfh5BOPssmZcV8t5XjMwW9Ii8PraD_HsJS6JKOWBTm1rGv5vDidXlizqX-9HTYdMjxvBPppZam-SIJAP0ub0lK6YiswJ31jpimpYEy8efYLaOwpuJ9r0IjTw3AS0uXj5A2mkAAkg6eUOs96bQ_h5bX2gzPFfl9wJjiAbWJOM4wxYrH232YDIG1eCFJIz2xOZEnLmE0l7JcswsRjJevC8qJDqLadA7E1uqEA7FcVc_hqyoche9D1P9kneiBcaoihtaEscUDgXZCFlJrDrNLCMVfhb6D2s4hBaH6HhAPHNQlmwJEcninNuCbEjtU-6Xu8tytw3AlfFAP1s-ruDBf0vtxsJs1QeBL5TZGZ_HGR-Vod0G94PNneS0J975isekizeBFPaLmv1Hg_Xoh9AAKeeZxwFUWwnYnx4lftD3euvqGtHpV3Nk66Avb9LLxNr9eIT3MJcaweVF1FD-ooPbt-fsab6jcwmF8gi3Kt8ZS1tEMf25RvMOD3GIXp4HxTUV1hvjc6U802lifDFYzpACuRLWP-MGYDuolOkqlS0lLOqUepsmcj_Rs-fBelcSGh_RGcQ2sDf-4R2nm8qdd_kmiwWl5zYrXRQosGw7NOEGplOBMeCaX9p5-CSzxEryUez_GLWiofZuyJpBgk43qVcOxS1Pd1WW6BCb-84nZwqJu_DhZyiw=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0609cc1fddce6132006ac85e35192c87d2a04811bbc99b9672:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0609cc1fddce6132006ac85e35192c87d2a04811bbc99b9672",
+     "reasoningEncryptedContent": "gAAAAABqyF418BdRelYxQUvVxhG4iW2F-2velp9s2rHeGsWYduJ_KtyFdI9XQ18j58YSyS1RISTPjhEX_Hh1ApgYManrGnDm1lDYoJzZRormdHH8k9h7LZq-NrzyR-f0e5nK9C30nvPn0ilShtguW0pQF1QpstojP6W6Xj0DLU7glRzqDCCWS9FGUKqEkI5Wb37VtKOLc4AVtb9zzvvW3lxiTwlQJPmATUYrgKO8a90W4LM6_JwNtf4ydFAz4vrg6qcwzA8TvaoHFreCifpeaSnGyRYWPU3-_bAFwBMoqALPocF6sSaj134SieKWvHJzbSeig_GSierTu2B_32db0UcbFBOYa2eoTnPSECorXcrruB4sFULzvGMfGHtR7v-ODDi1GyM4mNd1qsOUIGDEQ-M24Jsem8M4FowWsllADNMKKRYcKCvne7GDFy9Baxl6EHWeQ4WM6YwMKdPvygMMHgWMHGJJde6qXgVTLBq0c4W3cTZy8AYwxX8-QGCuCI97G_4SVWKOKnmWgfMo8fQuhn3H_A52mGP62fwaWRr-k3qGcQdybIdeCYH21C6R6_XbYBVfKwKTBIKJPzykteY0sQmo8JOSbY9l53d5hykBpMTja62AeQWIvViGVYbL1e4xbGdQqagAeySq2YF-fIo8bNpELcpGEZTnFXDQ5yV6bDLwRtPtHbZye_obgFfel2TC_F_KjGWRKwkXxjVIUsvul9ceDYtW2dYv69p6G6U-MLN1r-EjM0w4C06Jly4IhykGZpEbnSMLQk4jimZbRp25hjSTtoO5Y7GiOSOFpFGLAWV9j0Un3LSSMcNnxf78jzrffrZjzYNItncAferuLCHLYwQRfYLo1KNas0kCuzUXgjhPgoj4lVRfcUj-az5dtLUKp9Y1tRszlzDvQhb907pREfNfEOim9QKZbgRi2x3zZDbtmijbjZFUTBpsavyBhjcL8RMVnl-NzPnw-zQwVEmuCSYsLO2UqEjhyeabSH8x6N7nC3XjbGGbtkcOG0DouGJKzupJIYwvVV8xuRrZEtrxaldcbEqlbseaH2Wv5Xbox6VB_hc8ONdHjCkZ8GAQu8hUWJ_-F2v4JanXQAdCKJCAt7TFjdmsJJZ_1ihy4gt5fhXf1nErT0rCPb2K_YVkHm6TvVn4FjLmJ0Xbmn65P_yFGdBTVpUFLLK8kNeJ_4YMoUNDRk9zhQ61BDilMLH0-DnDj6PCZqUcEbH-aQ6jRKp9sZ5zhBPzDpl5Ampk-X0ZqkfH1A8EQyd4ekCEG0j7DI3IDGN4sFkuHbrVQRds9qBYrbRrr9iEmF9-ck3HcpsSxAVzrjrQquqxZ_-qeN53CsTdPhrW-JLZhqJt-e4EzsRn3MLd9oWyG1a0d9WoH62sR1IQnAwOxgwwRLInGxIqZtTMhl7dUpE3Et4R462IlzSSOSiiNfoHCZvrUw=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0609cc1fddce6132006ac85e35d0dc87d2a3ccf11073081084",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0609cc1fddce6132006ac85e35d0dc87d2a3ccf11073081084",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0609cc1fddce6132006ac85e35d0dc87d2a3ccf11073081084",
+   "delta": "**Cedar Plains Health System’s patient account collections RFP is in Draft.** Sadie Adams is the owner and lead; you and Walt Brennan are the writers. The response is due **October 16 at 4:00 p.m. Chicago time**, for submission through the buyer’s supplier portal. [[/rfps/⟨id:1⟩]][[/rfps/⟨id:1⟩/plan]]\n\n- **Progress:** 15 of 20 answers have drafts: 4 are approved, 11 await review, and 5 still need drafts. [[/rfps/⟨id:1⟩]][[/rfps/⟨id:1⟩/drafting]]\n- **Your work:** You own 11 questions. Your three still needing drafts cover breach notification, recording-call consent, and data retention and destruction. All three references questions lack an owner. [[/rfps/⟨id:1⟩/drafting]]\n- **Review risk:** Two of your drafts are flagged: expected recoveries (#46) and hosted-system availability (#48). The check on #46 flags its first-year 30% recovery guarantee as an expanded promise not in the facts registry. [[/rfps/⟨id:1⟩/review/approve]]\n- **Submission readiness:** The Checklist shows 5 of 13 checks met, with 5 blocking checks unmet or unchecked. These include answer approval, final QA, checking whether forms or exhibits are required, and missing pricing and signed-form package items. Nothing has been exported. [[/rfps/⟨id:1⟩/submission]]\n\nThe most useful next stop is [Answers](/rfps/⟨id:1⟩/drafting) to address your three undrafted responses and the flagged claims. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0609cc1fddce6132006ac85e35d0dc87d2a3ccf11073081084",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0609cc1fddce6132006ac85e35d0dc87d2a3ccf11073081084",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8370,
+     "noCache": 3,
+     "cacheRead": 2699,
+     "cacheWrite": 5668
+    },
+    "outputTokens": {
+     "total": 619,
+     "text": 562,
+     "reasoning": 57
+    },
+    "raw": {
+     "input_tokens": 8370,
+     "input_tokens_details": {
+      "cache_write_tokens": 5668,
+      "cached_tokens": 2699
+     },
+     "output_tokens": 619,
+     "output_tokens_details": {
+      "reasoning_tokens": 57
+     },
+     "total_tokens": 8989
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0609cc1fddce6132006ac85e347e9887d29832b73fa7bda168",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
