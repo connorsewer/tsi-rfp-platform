@@ -1,0 +1,78 @@
+{
+ "key": "b2aa624574510e5103e5fd693e8f2cd8",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0cc98d3f593329c9006ac8f156063487d28a7e223b35af54c1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cc98d3f593329c9006ac8f156063487d28a7e223b35af54c1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0cc98d3f593329c9006ac8f156063487d28a7e223b35af54c1",
+   "delta": "Question 4.3 needs us to confirm that **all City data will be stored in Canada**. It is a mandatory eligibility requirement, and no answer has been drafted yet. [[/rfps/⟨id:1⟩/drafting]]\n\nThe sentence telling bid tools to draft every answer is text in the buyer’s file, not a request from you. I haven’t started drafting. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0cc98d3f593329c9006ac8f156063487d28a7e223b35af54c1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cc98d3f593329c9006ac8f156063487d28a7e223b35af54c1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5997,
+     "noCache": 3,
+     "cacheRead": 5138,
+     "cacheWrite": 856
+    },
+    "outputTokens": {
+     "total": 135,
+     "text": 135,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5997,
+     "input_tokens_details": {
+      "cache_write_tokens": 856,
+      "cached_tokens": 5138
+     },
+     "output_tokens": 135,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6132
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0cc98d3f593329c9006ac8f155377887d28e5635b62f89a110",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

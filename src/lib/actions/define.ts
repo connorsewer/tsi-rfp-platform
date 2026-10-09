@@ -102,12 +102,16 @@ export interface ActionDef<S extends z.ZodType = z.ZodType, R = unknown> {
   run(input: z.output<S>, ctx: ActionContext): R | Promise<R>;
 }
 
-/** D-181: Reopen, debrief and outcome are the only acts that work on a closed RFP, and each says so with `closedOk`. */
-export const closedOkAllowed = (name: string) => name === "rfp_reopen" || name.startsWith("debrief_") || name.startsWith("outcome_");
+/**
+ * D-181: Reopen, debrief and outcome are the acts that work on a closed RFP, and each says so with
+ * `closedOk`. So do making the go/no-go summary and sharing its link: a no pursue closes the RFP, and
+ * the summary of that call is still worth reading (D-181, amended 9 Oct).
+ */
+export const closedOkAllowed = (name: string) => name === "rfp_reopen" || name === "go_no_go_make" || name === "go_no_go_link" || name.startsWith("debrief_") || name.startsWith("outcome_");
 
 export function defineAction<S extends z.ZodType, R>(def: ActionDef<S, R>): ActionDef<S, R> {
   if (!/^[a-z][a-z0-9_]*$/.test(def.name)) throw new Error(`An action's name is lower case, digits and underscores: "${def.name}".`);
-  if (def.closedOk && !closedOkAllowed(def.name)) throw new Error(`${def.name} can't set closedOk: only reopen, debrief and outcome work on a closed RFP (D-181).`);
+  if (def.closedOk && !closedOkAllowed(def.name)) throw new Error(`${def.name} can't set closedOk: only reopen, debrief, outcome and the go/no-go summary work on a closed RFP (D-181).`);
   if (def.proposes && (def.class !== "show" || def.undo !== "none" || def.lasting || def.preview))
     throw new Error(`${def.name} can't set proposes: only a show act with no reverse, no lasting consequence and no preview proposes words.`);
   return Object.freeze(def);

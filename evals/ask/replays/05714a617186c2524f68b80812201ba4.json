@@ -1,0 +1,72 @@
+{
+ "key": "05714a617186c2524f68b80812201ba4",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03c7fbbb278fc6d7006ac8efd549b887d29129b5b042b3db39",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03c7fbbb278fc6d7006ac8efd549b887d29129b5b042b3db39",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03c7fbbb278fc6d7006ac8efd549b887d29129b5b042b3db39",
+   "delta": "The table shows the first 25 of 84 mandatory requirements. See the [Requirements page](/rfps/⟨id:1⟩/requirements?mandatory=mandatory) for the full list. [[/rfps/⟨id:1⟩/requirements]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03c7fbbb278fc6d7006ac8efd549b887d29129b5b042b3db39",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03c7fbbb278fc6d7006ac8efd549b887d29129b5b042b3db39",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9637,
+     "noCache": 3,
+     "cacheRead": 9212,
+     "cacheWrite": 422
+    },
+    "outputTokens": {
+     "total": 87,
+     "text": 87,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9637,
+     "input_tokens_details": {
+      "cache_write_tokens": 422,
+      "cached_tokens": 9212
+     },
+     "output_tokens": 87,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9724
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03c7fbbb278fc6d7006ac8efd4820087d296f4836ad1d15b88",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

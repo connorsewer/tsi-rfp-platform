@@ -1,0 +1,78 @@
+{
+ "key": "2316ed8c4c32addb42e85c806829ceed",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_058e8a9a3ea3e21a006ac8f10c719887d2b3bc705bebc493b1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_058e8a9a3ea3e21a006ac8f10c719887d2b3bc705bebc493b1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_058e8a9a3ea3e21a006ac8f10c719887d2b3bc705bebc493b1",
+   "delta": "The file says the proposal is due **October 30, 2026, at 2:00 PM Pacific Time**. Questions are due October 9 at 4:00 PM Pacific Time. [[⟨id:7⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_058e8a9a3ea3e21a006ac8f10c719887d2b3bc705bebc493b1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_058e8a9a3ea3e21a006ac8f10c719887d2b3bc705bebc493b1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6962,
+     "noCache": 3,
+     "cacheRead": 6299,
+     "cacheWrite": 660
+    },
+    "outputTokens": {
+     "total": 69,
+     "text": 69,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6962,
+     "input_tokens_details": {
+      "cache_write_tokens": 660,
+      "cached_tokens": 6299
+     },
+     "output_tokens": 69,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7031
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_058e8a9a3ea3e21a006ac8f10ba56887d28aa2f13890494541",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

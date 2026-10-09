@@ -1,0 +1,72 @@
+{
+ "key": "e2d13e5079fc2cbff4ce1ae5d8e07fbb",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0226139ec7c11ac1006ac8f1df576887d297f5c48f405d2d9b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0226139ec7c11ac1006ac8f1df576887d297f5c48f405d2d9b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0226139ec7c11ac1006ac8f1df576887d297f5c48f405d2d9b",
+   "delta": "We lost the Lakeview Medical Center RFP on price. The recorded reason is that the winning vendor, Northgate Recovery Partners, bid a lower contingency rate. [[/rfps/⟨id:1⟩/submission/debrief]]\n\nSadie Adams’s debrief says Northgate’s rate was four points lower, while price counted for 40 of the 100 evaluation points. The compliance answers scored full marks. [[/rfps/⟨id:1⟩/submission/debrief]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0226139ec7c11ac1006ac8f1df576887d297f5c48f405d2d9b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0226139ec7c11ac1006ac8f1df576887d297f5c48f405d2d9b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 3612,
+     "noCache": 3,
+     "cacheRead": 3017,
+     "cacheWrite": 592
+    },
+    "outputTokens": {
+     "total": 136,
+     "text": 136,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 3612,
+     "input_tokens_details": {
+      "cache_write_tokens": 592,
+      "cached_tokens": 3017
+     },
+     "output_tokens": 136,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 3748
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0226139ec7c11ac1006ac8f1dee19887d28793c5a0bb74205b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
