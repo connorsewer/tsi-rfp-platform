@@ -53,7 +53,7 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
   const remove = deletable && {
     name: deletable.rfp_name,
     goes: deletable.goes.map((g) => (g.label.startsWith("link") ? "Its link to the CRM record (the record stays in the CRM)" : `${g.count.toLocaleString()} ${g.label}`)),
-    stays: "Kept: the AI spend it used, any library entries filed from its answers, and the Intake notice it came from. Nothing is sent to the CRM.",
+    stays: "Kept: what its AI runs cost (not what they wrote), any library entries filed from its answers, and the Intake notice it came from, with its files. Nothing is sent to the CRM.",
     blocked: deletable.blocked ?? null,
   };
   // Audit A5-15: RFP details, Close and Reopen are super-admin acts (D-111); with sign-in off the admin password covers them.
