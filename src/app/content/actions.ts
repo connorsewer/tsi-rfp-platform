@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
-import { decideProposed } from "@/lib/changes/proposed";
+import { decideProposed, pageDecision, type DecisionInput } from "@/lib/changes/proposed";
 import { importEditedDocument } from "@/lib/export/upload";
 import { createContentItem } from "@/lib/library/edit";
 import { decideCandidate, readInboxMatches } from "@/lib/library/inbox";
@@ -71,7 +71,9 @@ export async function uploadLibraryCopy(formData: FormData): Promise<{ ok: boole
   return { ok: true, message: `${line}.`, href: r.changed ? `/content/changes/${r.document_import_id}` : undefined };
 }
 
-export async function decideLibraryChange(input: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string; seen_version?: number }): Promise<{ ok: boolean; message: string }> {
+export async function decideLibraryChange(sent: DecisionInput): Promise<{ ok: boolean; message: string }> {
+  const input = pageDecision(sent);
+  if (!input) return { ok: false, message: "A change is accepted or rejected." };
   const db = getDb();
   const person = await me();
   const r = decideProposed(db, { ...input, rfp_id: null, actor_id: await acting(), who: { ids: [person.personId, person.actorId], role: person.role } });

@@ -177,6 +177,26 @@ export function addedBlockedClaims(base: string, words: string): string[] {
   return [...out.values()];
 }
 
+/** A person's decision on one change, as a page sends it. */
+export type DecisionInput = { change_id: string; decision: "accepted" | "rejected"; edited_text?: string; seen_version?: number };
+
+/**
+ * The fields a page's decision may carry into `decideProposed`, picked one by one and checked: a
+ * server action's types aren't enforced at runtime, so anything else a request carries (the note
+ * an undo writes, `undoes_turn`) never reaches the record (oversight M1 on #387). Null when the
+ * decision isn't one.
+ */
+export function pageDecision(input: unknown): DecisionInput | null {
+  const i = (input ?? {}) as Record<string, unknown>;
+  if (typeof i.change_id !== "string" || (i.decision !== "accepted" && i.decision !== "rejected")) return null;
+  return {
+    change_id: i.change_id,
+    decision: i.decision,
+    ...(typeof i.edited_text === "string" ? { edited_text: i.edited_text } : {}),
+    ...(Number.isSafeInteger(i.seen_version) && (i.seen_version as number) >= 0 ? { seen_version: i.seen_version as number } : {}),
+  };
+}
+
 /** The refusal for words that add blocked claims, naming them. */
 export const blockedClaimMessage = (claims: readonly string[]) =>
   `This change adds ${claims.length === 1 ? "a claim" : `${claims.length} claims`} TSI can't make: ${claims.map((c) => `“${c}”`).join(", ")}. Edit ${claims.length === 1 ? "it" : "them"} out before accepting, or reject the change.`;

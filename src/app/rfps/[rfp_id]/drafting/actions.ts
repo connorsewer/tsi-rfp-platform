@@ -19,7 +19,7 @@ import { acting, me, writer } from "@/lib/shell/me";
 import { actorName } from "@/lib/shell/people";
 import { applyDraftingNotes, setDraftingNotes } from "@/lib/draft/notes";
 import { startConsistency } from "@/lib/draft/consistency";
-import { decideProposed } from "@/lib/changes/proposed";
+import { decideProposed, pageDecision, type DecisionInput } from "@/lib/changes/proposed";
 import { currentResponse } from "@/lib/domain/latest-version";
 import { chargedToStarter } from "@/lib/domain/charge";
 import { serverAction } from "@/lib/actions/server";
@@ -206,7 +206,9 @@ export async function applyDraftingNotesAction(rfp_id: string): Promise<DraftAct
  * Accept or reject one proposed change on this RFP, from Word, the drafting notes or the consistency pass. Accepting writes the next version.
  * Writer view W2: an accepted answer change also names the library entries whose words it changed, for "Where should the change live?".
  */
-export async function decideRfpChange(rfp_id: string, input: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string; seen_version?: number }): Promise<DraftActionResult & { touched?: TouchedEntry[]; facts?: TouchedFact[] }> {
+export async function decideRfpChange(rfp_id: string, sent: DecisionInput): Promise<DraftActionResult & { touched?: TouchedEntry[]; facts?: TouchedFact[] }> {
+  const input = pageDecision(sent);
+  if (!input) return { ok: false, message: "A change is accepted or rejected." };
   const db = getDb();
   const person = await me();
   const who = { ids: [person.personId, person.actorId], role: person.role };
