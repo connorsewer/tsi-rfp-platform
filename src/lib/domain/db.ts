@@ -10,7 +10,6 @@ import { clearLeftoverFlag, fillChain } from "./event-chain";
 import { log } from "../log/logger";
 import { loadTeamZone } from "../time/team-zone";
 import { keepCountersIn } from "../shell/request-guard";
-import { log } from "../log/logger";
 
 /** G-06b: the hosted app is the node user; a root process on its database can leave a -wal or -shm only root can write. */
 export const ROOT_ON_LIVE_DB =
