@@ -1,0 +1,10 @@
+Code copied into src/components/ask/ from other projects (WO-ask: copied in, each licence header kept, never added as a dependency).
+
+AI Elements
+https://github.com/vercel/ai-elements
+Copyright 2023 Vercel, Inc.
+Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0).
+The project ships no NOTICE file of its own; this file records what was taken and what changed.
+
+- shimmer.tsx, from packages/elements/src/shimmer.tsx: the sweep runs through the Web Animations
+  API instead of `motion`, stops under reduced motion, and uses the app's colour tokens.

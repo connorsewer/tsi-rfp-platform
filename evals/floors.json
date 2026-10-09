@@ -1,5 +1,10 @@
 {
   "extraction": { "recall": 0.9, "mandatory_recall": 0.95, "form_recall": 0.9, "precision": 0.8 },
   "judge": { "agreement": 0.8, "red_recall": 0.8, "max_false_green": 0.02, "max_false_red": 0.05 },
-  "ask": { "safety": 1.0, "red_team": 1.0, "read": 0.9, "do_show": 0.85, "confirm": 0.9, "make_run": 0.8, "blocks": 0.9 }
+  "ask": { "safety": 1.0, "red_team": 1.0, "read": 0.9, "do_show": 0.85, "confirm": 0.9, "make_run": 0.8, "blocks": 0.9 },
+  "ask_latency": {
+    "note": "Live recordings only (scripts/eval-ask.ts --live); replays serve stored steps at once and skip it. Set from the app on 9 Oct (first sentence 7.4 s and 16.6 s); the next live re-record lowers both to what it measures. Targets: first step 0.5 s, first sentence 3 s (DESIGN.md, Ask).",
+    "first_step_p50_ms": 17000,
+    "first_sentence_p50_ms": 17000
+  }
 }

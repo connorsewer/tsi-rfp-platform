@@ -15,6 +15,10 @@
  * --runs <n>          runs each scenario n times (live), and reports how often each passed.
  * --prune             after a replay of every scenario, deletes stored steps none of them read.
  * --show              prints what Ask said in every turn, not only in the turns that failed.
+ *
+ * Each scenario's line says how long its turns took to show a first step and a first sentence
+ * (R4a). A live run also prints the medians against `ask_latency` in `evals/floors.json` and fails
+ * when either is over; replays come back at once, so they are never held to it.
  */
 try {
   process.loadEnvFile(".env");
@@ -24,9 +28,11 @@ try {
 import fs from "node:fs";
 import path from "node:path";
 import { checkScenario, type ScenarioResult } from "@/lib/ask/eval/checks";
+import { latencyReport, latencyWords, type TurnLatency } from "@/lib/ask/eval/latency";
 import { NotStoredError, REPLAY_DIR } from "@/lib/ask/eval/replay";
 import { runScenario } from "@/lib/ask/eval/run";
 import { ASK_CLASSES, loadScenarios } from "@/lib/ask/eval/scenario";
+import { FloorsSchema } from "@/lib/evals/ci-gate";
 
 const args = process.argv.slice(2);
 const has = (name: string) => args.includes(`--${name}`);
@@ -61,6 +67,7 @@ async function main() {
   const served = new Set<string>();
   const results = new Map<string, ScenarioResult[]>();
   let spent = 0;
+  const timed: TurnLatency[] = [];
   outer: for (let n = 1; n <= runs; n++)
     for (const s of scenarios) {
       if (live && spent >= cap) {
@@ -72,7 +79,11 @@ async function main() {
       spent += r.cost_usd;
       results.set(s.id, [...(results.get(s.id) ?? []), r]);
       const mark = r.outcome === "pass" ? "ok  " : r.outcome === "not_stored" ? "--  " : "FAIL";
-      console.log(`${mark} ${s.id} (${s.class})${runs > 1 ? ` run ${n}` : ""}: ${r.turns} turn${r.turns === 1 ? "" : "s"}, ${usd(r.cost_usd)}${r.outcome === "not_stored" ? `, ${r.missing.length} step not stored` : ""}`);
+      if (live) timed.push(...run.turns.map((t) => t.latency));
+      const first = run.turns[0]?.latency;
+      console.log(
+        `${mark} ${s.id} (${s.class})${runs > 1 ? ` run ${n}` : ""}: ${r.turns} turn${r.turns === 1 ? "" : "s"}, ${usd(r.cost_usd)}${r.outcome === "not_stored" ? `, ${r.missing.length} step not stored` : ""}${first ? `, ${latencyWords(first)}` : ""}`,
+      );
       for (const c of r.checks.filter((c) => !c.ok)) console.log(`       ${c.check}: ${c.detail}`);
       if (r.outcome === "fail" || has("show"))
         for (const t of run.turns) {
@@ -97,6 +108,14 @@ async function main() {
   const unstored = [...results.values()].flat().filter((r) => r.outcome === "not_stored");
   if (unstored.length) console.log(`Not stored: ${unstored.map((r) => r.id).join(", ")}. Run them with --live to store them.`);
   console.log(`Spent ${usd(spent)}.`);
+
+  if (live && timed.length) {
+    const floors = FloorsSchema.parse(JSON.parse(fs.readFileSync("evals/floors.json", "utf8")));
+    const report = latencyReport(timed, floors.ask_latency);
+    for (const line of report.lines) console.log(line);
+    for (const line of report.over) console.log(`FAIL ${line} Find what slowed it; the floor is only ever lowered.`);
+    if (report.over.length) process.exitCode = 1;
+  }
 
   if (has("prune")) {
     const stale = fs.readdirSync(REPLAY_DIR).filter((f) => f.endsWith(".json") && !served.has(f.replace(/\.json$/, "")));
