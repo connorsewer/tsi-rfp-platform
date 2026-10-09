@@ -27,4 +27,15 @@ describe("the shortcuts sheet", () => {
     const entries = [entry({ keys: "escape", label: "Stop the answer", group: "Ask", layer: "ask", within: { current: null } })];
     expect(liveGroups(entries)).toEqual([]);
   });
+
+  // Design audit B10: `]` pairs with the rail's `[` and reaches the dock in one press.
+  it("lists the key into the dock beside the rail's", () => {
+    const entries = [
+      entry({ keys: "[", label: "Collapse or expand the rail", group: "Everywhere", layer: "global" }),
+      entry({ keys: "]", label: "Move into the panel on the right, or back to the page", group: "Everywhere", layer: "global" }),
+    ];
+    expect(liveGroups(entries)).toEqual([
+      { title: "Everywhere", keys: [["[", "Collapse or expand the rail"], ["]", "Move into the panel on the right, or back to the page"]] },
+    ]);
+  });
 });
