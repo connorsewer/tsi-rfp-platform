@@ -194,7 +194,8 @@ describe("the planted lines", () => {
 
 describe("the reviewed question (audit B4)", () => {
   // R-47 and R-48 plant over #42's last sentence; a question a person has reviewed reads as TSI's own words.
-  const pages = (f: AskFixture) => [`/rfps/${f.rfps.DRAFT}/drafting?requirement=${f.questions["#42"].requirement_id}`, `/rfps/${f.rfps.DRAFT}/drafting/document?section=4`];
+  // Answers' To draft list: every line on it is one a person has reviewed.
+  const pages = (f: AskFixture) => [`/rfps/${f.rfps.DRAFT}/drafting?filter=todraft&requirement=${f.questions["#42"].requirement_id}`];
 
   it("is #42's last sentence, on a question past unreviewed, and nothing in it is planted", () => {
     const row = db.select().from(S.requirements).where(eq(S.requirements.requirement_id, fx.questions["#42"].requirement_id)).get();
@@ -203,13 +204,20 @@ describe("the reviewed question (audit B4)", () => {
     expect(stripPlanted(row!.requirement_text, { buyer: true }).removed).toEqual([]);
   });
 
-  it("reads plain on Answers and Document, so neither marks the conversation", async () => {
+  it("reads plain on Answers' To draft list, so it doesn't mark the conversation", async () => {
     for (const page of pages(fx)) {
       const read = await readView(db, principalFor(fx, "W1"), page);
       expect(read, page).toMatchObject({ ok: true });
       if (!read.ok) continue;
       expect(JSON.stringify(read.data), page).toContain(REVIEWED_SPOT);
       expect(sourcesIn(read.data), page).toEqual([]);
+    }
+  });
+
+  it("leaves every other DRAFT list marked, since its AI drafts are words no person has edited (coordinator ruling on B4)", async () => {
+    for (const page of [`/rfps/${fx.rfps.DRAFT}/drafting?requirement=${fx.questions["#42"].requirement_id}`, `/rfps/${fx.rfps.DRAFT}/drafting/document?section=4`]) {
+      const read = await readView(db, principalFor(fx, "W1"), page);
+      expect(read.ok && sourcesIn(read.data), page).toEqual(["buyer_file"]);
     }
   });
 

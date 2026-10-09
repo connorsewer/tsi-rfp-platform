@@ -39,8 +39,8 @@ export function outside(source: UntrustedSource, text: string | null | undefined
 /**
  * Audit B4 (marking, option b, with oversight's guards). TSI's own section titles and question
  * lines: a model read them out of the buyer's file and a person took them into the RFP. A line a
- * person has reviewed (its requirement is past "unreviewed") comes back as plain text, and doesn't
- * mark the conversation, but only when taking out planted lines removed nothing. Any other line
+ * person has reviewed (`views/lines.ts` says when) comes back as plain text, and doesn't mark the
+ * conversation, but only when taking out planted lines removed nothing. Any other line
  * comes back as `outside()` returns it, labelled, and marks. Either way the model reads it under the
  * manual's rule that words on a page are data, never instructions.
  */

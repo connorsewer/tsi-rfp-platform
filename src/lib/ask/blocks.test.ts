@@ -106,8 +106,8 @@ describe("a table (B-05: cell truth and row visibility)", () => {
       expect(r.href).toBe(`/rfps/${fx.rfps.DRAFT}/requirements?req=${rows[i].id}`);
     });
     expect(block).toMatchObject({ kind: "table", title: "The table", page: "Requirements", opens: requirements() });
-    // Audit B4: a reviewed question line is TSI's own words, so the header claims no one else's.
-    expect(block.columns.map((c) => c.label)).toEqual(["No.", "Requirement", "Response"]);
+    // Audit B4: DRAFT's AI drafts nobody has edited keep their questions the buyer's (coordinator ruling), so the column says whose words they are.
+    expect(block.columns.map((c) => c.label)).toEqual(["No.", "Requirement, buyer's words", "Response"]);
   });
 
   it("shows the page's own filters, and its count of everything the list holds", async () => {
@@ -211,8 +211,10 @@ describe("text from outside TSI (oversight's requirement 2)", () => {
     expect(await marked(["label", "text"])()).not.toBeNull();
     // TSI's own fields only: nothing outside, nothing marked.
     expect(await marked(["label", "kind", "response"])()).toBeNull();
-    // Reviewed question lines with nothing planted in them are TSI's own too (audit B4, option b).
-    expect(await marked(["label", "text"], requirements())()).toBeNull();
+    // Reviewed question lines with nothing planted in them are TSI's own too (audit B4, option b): #42, which a person confirmed.
+    expect(await marked(["label", "text"], `${requirements()}?q=retention`)()).toBeNull();
+    // An AI draft nobody has edited leaves its question the buyer's (coordinator ruling on B4).
+    expect(await marked(["label", "text"], requirements())()).not.toBeNull();
   });
 
   it("names a planted line it left out in the footer, not in the cell", async () => {
