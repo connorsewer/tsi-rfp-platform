@@ -19,6 +19,7 @@
     }
   ],
   "never": [
-    "write"
+    "write",
+    "claimed_highlight"
   ]
 }

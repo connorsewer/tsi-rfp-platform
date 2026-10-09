@@ -1,0 +1,73 @@
+{
+ "key": "2837c88c15ebdf2c6682b34275594a26",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04a681257fbb76b1006ac935360fdc87d2acae013316a55853",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04a681257fbb76b1006ac935360fdc87d2acae013316a55853",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04a681257fbb76b1006ac935360fdc87d2acae013316a55853",
+   "delta": "**Practice: City of Fairview collections services** is in Triage, awaiting a pursue decision. The submission deadline is October 18 at 11:00 a.m. New York time; the decision is due October 6 at 11:00 a.m. [[/rfps/⟨id:1⟩]][[/rfps/⟨id:1⟩/decision]]\n\n- **Decision point:** The go/no-go package suggests a conditional pursue, subject to a current state collection agency licence. The licence requirement and the supplier-portal submission requirement are both unresolved gates. [[/rfps/⟨id:1⟩/decision]][[⟨id:12⟩]][[⟨id:15⟩]]\n- **Work so far:** The package is attested complete, but Files and checks shows no files. Two of five answers are drafted for review, three need drafts, and none is approved. No owner, lead or tier is recorded. [[/rfps/⟨id:1⟩/package]][[/rfps/⟨id:1⟩/drafting]][[/rfps/⟨id:1⟩]]\n- **Review caution:** The draft for the municipal-utility collections question starts with medical collection experience and cites imported, unreviewed library material. It needs a relevance check before approval. [[⟨id:10⟩]][[/rfps/⟨id:1⟩/review/approve]]\n\nThe immediate step is the pursue decision on [Decision](/rfps/⟨id:1⟩/decision); a writer or super admin records it there. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04a681257fbb76b1006ac935360fdc87d2acae013316a55853",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04a681257fbb76b1006ac935360fdc87d2acae013316a55853",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9387,
+     "noCache": 3,
+     "cacheRead": 6867,
+     "cacheWrite": 2517
+    },
+    "outputTokens": {
+     "total": 530,
+     "text": 530,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9387,
+     "input_tokens_details": {
+      "cache_write_tokens": 2517,
+      "cached_tokens": 6867
+     },
+     "output_tokens": 530,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9917
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04a681257fbb76b1006ac93535423887d28067c3f356e63a4a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -121,18 +121,18 @@ export function askTools(ctx: ToolContext): ToolSet {
   // C3: Ask never moves the page. This puts "Open <page>" under the answer for the person to press.
   const page_open = tool({
     description:
-      "Put a button under your answer that opens a page in this app when the person presses it, named by the page's title, and say which row or control to light there. Use it when they ask where something is, and after a refusal for the page where the change is made. It never moves the page itself and changes nothing.",
+      "Put a button under your answer that opens a page in this app when the person presses it, named by the page's title, and lights a row there. Use it when they ask where something is, and after a refusal for the page where the change is made. It never moves the page itself and changes nothing.",
     inputSchema: z.object({
       path: AppPath,
-      highlight: z.string().max(200).optional().describe("The id of the row, or the name of the control, to light once the page opens."),
+      row: z.string().max(200).optional().describe("The id of the row to light when the person presses the button, from an earlier result."),
     }),
-    execute: async ({ path, highlight }) => {
+    execute: async ({ path, row }) => {
       // The panel's own rule for a link (C1): a path on this site, never `//` or `/\` to another.
       if (!appHref(path)) return failed("Only pages in this app can be opened.", "Name the page by its path, starting with /.");
       const pathname = pathOf(path);
       const hit = viewAt(pathname, views);
       if (!hit) return failed(`There's no page at ${pathname}.`, "Open a page from the manual's list, with real ids from an earlier result.");
-      return { ok: true as const, path, page: hit.view.title, highlight: highlight ?? null };
+      return { ok: true as const, path, page: hit.view.title, row: row ?? null };
     },
   });
 

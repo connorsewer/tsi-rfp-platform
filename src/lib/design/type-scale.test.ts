@@ -59,6 +59,7 @@ describe("type scale", () => {
       "app/global-error.tsx",
       "app/r/[token]/entry-view.tsx",
       "app/rfps/[rfp_id]/decision/page.tsx",
+      "components/evidence/cite-pill.tsx",
       "components/evidence/evidence-panel.tsx",
       "components/intake/mailbox-actions.tsx",
       "components/intake/new-intake-dialog.tsx",
@@ -73,7 +74,6 @@ describe("type scale", () => {
       "components/ui/button.tsx",
       "components/ui/input.tsx",
       "components/ui/toggle.tsx",
-      "components/write/answer-body.tsx",
       "components/write/answer-list.tsx",
       "components/write/facts-registry.tsx",
     ]);

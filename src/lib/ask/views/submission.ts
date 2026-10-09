@@ -3,6 +3,7 @@ import { submissionPage } from "@/lib/export/submission-page";
 import { actorName } from "@/lib/shell/people";
 import { outside } from "../untrusted";
 import { defineView } from "../view";
+import { linesOf } from "./lines";
 
 /** Readiness lines that name the buyer's forms and files. */
 const NAMES_BUYER_FILES = new Set(["required_artifacts", "pricing_form", "signed_forms"]);
@@ -25,11 +26,13 @@ export const submissionView = defineView({
       confirmed: i.confirmed ? { by: name(i.confirmed.by), at: i.confirmed.at, note: i.confirmed.note } : null,
     });
     const { qa, authorization: a, receipt: r, outcome } = p;
+    // A form the matrix lists isn't a requirement, so its name stays the buyer's.
+    const lines = linesOf(db, p.matrix.rows.map((m) => m.id));
     return {
       readiness: { met: p.met, of: p.counted.length, blocking_unmet: p.unmet.length, checks: p.checklist.map(check) },
       compliance_matrix: {
         met: p.matrix.met,
-        rows: p.matrix.rows.map((m) => ({ id: m.id, ref: m.ref, requirement: outside("buyer_file", m.requirement), type: m.type, where: m.where, limit: m.limit, state: m.state, note: m.note })),
+        rows: p.matrix.rows.map((m) => ({ id: m.id, ref: m.ref, requirement: lines.line(m.id, m.requirement), type: m.type, where: m.where, limit: m.limit, state: m.state, note: m.note })),
         placements_suggested: Object.values(p.placements.suggested).map((s) => ({ requirement_id: s.requirement_id, where: s.where, probability: s.probability ?? null })),
         placements_running: p.placements.running,
       },

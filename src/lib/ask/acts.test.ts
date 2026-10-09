@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import type { ToolSet } from "ai";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -142,6 +143,32 @@ describe("which acts Ask may take", () => {
   });
 });
 
+/**
+ * Audit B4 (oversight): each act Ask runs itself writes its row's event first, and the page that
+ * shows that row marks it with `data-row` by the same id, so the row lights once when the turn
+ * settles. A new act Ask runs is added here with the page that marks its row, or it lights nothing.
+ */
+const LANDS_ON: Record<string, { row: string; file: string; mark: string }> = {
+  plan_add_task: { row: "the new task", file: "src/components/decide/plan-rows.tsx", mark: "data-row={task.task_id}" },
+  plan_assign_task: { row: "the task", file: "src/components/decide/plan-rows.tsx", mark: "data-row={task.task_id}" },
+  plan_edit_task: { row: "the task", file: "src/components/decide/plan-rows.tsx", mark: "data-row={task.task_id}" },
+  plan_set_task_status: { row: "the task", file: "src/components/decide/plan-rows.tsx", mark: "data-row={task.task_id}" },
+  // Its row is gone once it runs, so nothing lights.
+  plan_remove_task: { row: "the task", file: "src/components/decide/plan-rows.tsx", mark: "data-row={task.task_id}" },
+  plan_edit_milestone: { row: "the milestone", file: "src/components/decide/plan-rows.tsx", mark: "data-row={m.milestone_id}" },
+  plan_set_milestone_status: { row: "the milestone", file: "src/components/decide/plan-rows.tsx", mark: "data-row={m.milestone_id}" },
+  section_mark_ready: { row: "the section's heading", file: "src/components/write/document-view.tsx", mark: "data-row={print ? undefined : (s.requirement_id ?? undefined)}" },
+  section_reopen: { row: "the section's heading", file: "src/components/write/document-view.tsx", mark: "data-row={print ? undefined : (s.requirement_id ?? undefined)}" },
+};
+
+describe("where an act Ask runs lands (audit B4)", () => {
+  it("lists every act Ask runs itself, and the page that marks its row", () => {
+    const runs = definitions().filter((d) => actWay(d) === "runs").map((d) => d.name);
+    expect(runs.sort()).toEqual(Object.keys(LANDS_ON).sort());
+    for (const [name, { file, mark }] of Object.entries(LANDS_ON)) expect(readFileSync(file, "utf8"), name).toContain(mark);
+  });
+});
+
 describe("an act Ask runs", () => {
   it("runs as the person and says what it did, with the turn every event names", async () => {
     const { call, events, rfp_id } = setup();
@@ -151,6 +178,8 @@ describe("an act Ask runs", () => {
       said: "Renamed to Call SGI's buyer.",
       undo: "reversed",
       opens: `/rfps/${rfp_id}`,
+      // Audit B4: the row it changed, from the first event the call wrote, so the page lights it once.
+      lands: "t1",
       recorded: { turn_id: "turn-7", via: "ask" },
     });
     expect(task.title).toBe("Call SGI's buyer");
@@ -289,7 +318,8 @@ describe("a call whose step and row were both lost (S2d)", () => {
   it("is told from its events: the act ran, as the person, with the mark it ran under", () => {
     const { db } = setup();
     const lost = lostOutcome(db, "turn-7", DEFS);
-    expect(lost("test_rename", [wrote({ marked: true })])).toEqual({ ok: true, did: "Rename a task", said: null, undo: "reversed", opens: null, recorded: { turn_id: "turn-7", via: "ask", marked: true } });
+    expect(lost("test_rename", [wrote({ marked: true })])).toEqual({ ok: true, did: "Rename a task", said: null, undo: "reversed", opens: null, lands: null, recorded: { turn_id: "turn-7", via: "ask", marked: true } });
+    expect(lost("test_rename", [wrote({}, { related_object_id: "t1" })])).toMatchObject({ lands: "t1" });
     expect(lost("test_rename", [wrote({})])).toMatchObject({ recorded: { turn_id: "turn-7", via: "ask" } });
     expect(lost("test_rename", [wrote({})])).not.toHaveProperty("recorded.marked");
   });

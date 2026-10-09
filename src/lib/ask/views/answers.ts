@@ -8,6 +8,7 @@ import { actorName } from "@/lib/shell/people";
 import { outside } from "../untrusted";
 import { defineView, type ViewContext } from "../view";
 import { entryWords } from "./library";
+import { rfpLines } from "./lines";
 
 /**
  * Draft › Answers, opened on `?filter=` and `?requirement=` as the page is: the list in its
@@ -15,7 +16,8 @@ import { entryWords } from "./library";
  * The questions are the buyer's, and so is anything that quotes them: an addendum's mention, the
  * buyer's answer, a send-back's reason (which can carry either). An expert's reply and a review
  * link's verdict are the expert's, and an unreviewed import's title among the answer's sources is
- * its document's. All of it comes back marked.
+ * its document's. All of it comes back marked, except the question lines and section titles a
+ * person has reviewed with nothing planted in them (`./lines`, audit B4).
  */
 async function readAnswers({ db, principal, params, search }: ViewContext, defaultFilter: AnswerFilter) {
   const query = { filter: search.get("filter") ?? undefined, requirement: search.get("requirement") ?? undefined, q: search.get("q") ?? undefined, version: search.get("version") ?? undefined };
@@ -27,6 +29,7 @@ async function readAnswers({ db, principal, params, search }: ViewContext, defau
   const name = (id: string | null | undefined) => (id ? actorName(id, roster) : null);
   const { detail, filter } = p;
   const r = detail.requirement;
+  const lines = rfpLines(db, params.rfp_id);
   const item = detail.item;
 
   const sections = new Map<string, AnswerRow[]>();
@@ -49,11 +52,11 @@ async function readAnswers({ db, principal, params, search }: ViewContext, defau
       consistency: p.consistency,
     },
     sections: [...sections].map(([section, rows]) => ({
-      section: outside("buyer_file", section),
+      section: lines.title(section),
       questions: rows.map((x) => ({
         requirement_id: x.requirement_id,
         label: x.label,
-        question: outside("buyer_file", clipAtWord(x.text, 160)),
+        question: lines.line(x.requirement_id, clipAtWord(x.text, 160)),
         state: filterOf(x),
         status: x.status,
         version: x.version,
@@ -69,7 +72,7 @@ async function readAnswers({ db, principal, params, search }: ViewContext, defau
           question: {
             requirement_id: r.requirement_id,
             label: r.label,
-            text: outside("buyer_file", r.text),
+            text: lines.line(r.requirement_id, r.text),
             response_type: r.response_type,
             category: r.category,
             mandatory: r.mandatory_level,
