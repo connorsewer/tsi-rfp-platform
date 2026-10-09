@@ -7,6 +7,7 @@ import { instantOrNull } from "../time/zone";
 import * as schema from "./schema";
 import { applyPolicyValues } from "../policy/values";
 import { loadTeamZone } from "../time/team-zone";
+import { keepCountersIn } from "../shell/request-guard";
 
 /**
  * One SQLite file, WAL mode, migrations applied at open. Tests pass ":memory:".
@@ -64,6 +65,8 @@ export function getDb(): Db {
     applyPolicyValues(_db);
     // D-164: the team's time zone, for every time shown and every "today".
     loadTeamZone(_db);
+    // G-32b: the request limits count in the database from here on, so a restart keeps them.
+    keepCountersIn(_db.$client);
   }
   return _db;
 }

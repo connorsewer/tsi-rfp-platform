@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { sessionPerson } from "@/lib/auth/accounts";
 import { getDb } from "@/lib/domain/db";
 import { SESSION_COOKIE, signInOn } from "@/lib/shell/actor";
-import { checkSiteGate, isAgentPath, isReviewPath, openWithoutSession } from "@/lib/shell/site-gate";
+import { CSP_REPORT_PATH, checkSiteGate, isAgentPath, isReviewPath, openWithoutSession } from "@/lib/shell/site-gate";
 import { cspHeaderName, cspMode, cspPolicy, newNonce, NONCE_HEADER } from "@/lib/shell/csp";
 import { clientAddress, counters, crossSiteRefusal, formRefusal, rateRefusal, sizeRefusal, type Refusal } from "@/lib/shell/request-guard";
 
@@ -17,6 +17,8 @@ export default async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const address = clientAddress(request.headers);
   const review = isReviewPath(pathname);
+  // G-32b: opening the database first puts the request counters in it, so even the first request after a restart sees them.
+  const db = getDb();
 
   // Too many wrong passwords: this address waits, whatever it sends next. Review links need none.
   if (!review && counters.failedSignIns.blocked(address)) {
@@ -24,7 +26,7 @@ export default async function proxy(request: NextRequest) {
   }
   if (signInOn()) {
     // D-089. Each person signs in; the site password is no longer asked for.
-    if (!openWithoutSession(pathname) && !sessionPerson(getDb(), request.cookies.get(SESSION_COOKIE)?.value)) {
+    if (!openWithoutSession(pathname) && !sessionPerson(db, request.cookies.get(SESSION_COOKIE)?.value)) {
       if (request.method === "GET" && (request.headers.get("accept") ?? "").includes("text/html")) {
         const to = new URL("/sign-in", request.url);
         if (pathname !== "/") to.searchParams.set("next", pathname + request.nextUrl.search);
@@ -51,7 +53,7 @@ export default async function proxy(request: NextRequest) {
 
 async function next(request: NextRequest, pathname: string, address: string, review: boolean) {
   const refusal =
-    crossSiteRefusal(request.method, request.headers, isAgentPath(pathname)) ??
+    crossSiteRefusal(request.method, request.headers, isAgentPath(pathname) || review || pathname === CSP_REPORT_PATH, signedIn(request)) ??
     rateRefusal(request.method, address, review) ??
     sizeRefusal(request.method, pathname, request.headers, review) ?? (await formCheck(request));
   if (refusal) return refuse(refusal);
@@ -81,6 +83,9 @@ async function formCheck(request: NextRequest): Promise<Refusal | null> {
     return null;
   }
 }
+
+/** Whether the request carries a session or a password; a write with either must name its page's origin (G-32b). */
+const signedIn = (request: NextRequest) => request.cookies.has(SESSION_COOKIE) || request.headers.has("authorization");
 
 function refuse(r: Refusal): NextResponse {
   const headers: Record<string, string> = { "Content-Type": "text/plain; charset=utf-8" };
