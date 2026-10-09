@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 
 const Press = z.object({
   card_id: z.string().min(1),
-  decision: z.enum(["accepted", "rejected"]),
+  decision: z.enum(["accepted", "rejected", "fresh"]),
   edits: z.record(z.string(), z.unknown()).optional(),
   seen_version: z.number().int().min(0).optional(),
 });
@@ -26,7 +26,7 @@ const Press = z.object({
 const STATUS: Record<ActionRefusal["code"], number> = { invalid_input: 400, signed_out: 401, read_only: 403, super_admin: 403, operator: 403, not_allowed: 403, on_the_line: 403, rfp_closed: 409, moved_on: 409, stale_card: 409, blocked_claim: 422, over_allowance: 429 };
 
 /**
- * WO-ask step 0b (H2). Every press on an Ask card comes here, and only while Ask may act
+ * WO-ask step 0b (H2). Every press on an Ask card comes here, "Make a fresh card" included (audit B5), and only while Ask may act
  * (`askActsOn`, step 2): a press writes, so Ask on to read is not enough. The proxy has already refused a cross-site request; this takes JSON only, gates
  * the person as the card's act needs, and hands the press to `press`, which reads the card again
  * before anything runs. Every refusal has the one shape and its status.
