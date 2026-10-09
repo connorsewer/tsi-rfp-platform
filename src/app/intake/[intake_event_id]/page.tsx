@@ -218,7 +218,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
             ) : reading ? (
               <p className="text-table text-muted-foreground">Reading it now. The suggestion shows here when it&rsquo;s done; you can route it by hand meanwhile.</p>
             ) : (
-              <p className="text-table text-muted-foreground">Not read yet. Read it now, or route it by hand.</p>
+              <p className="text-table text-muted-foreground">Not read. Read it now, or route it by hand.</p>
             )}
             {citations.length > 0 && (
               <ul className="flex flex-col gap-1.5 text-table">
@@ -335,11 +335,11 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
               <ol className="flex flex-col gap-2.5 text-table">
                 {events.map((e) => (
                   <li key={e.sequence} className="border-l-2 border-border pl-3">
-                    <span className="font-semibold" title={e.event_type}>
+                    <span className="font-semibold">
                       {eventLabel(e.event_type)}
                     </span>
                     <span className="block text-meta text-muted-foreground tabular-nums">
-                      {formatDateTime(e.event_at)} · {e.actor_type === "user" ? who(e.actor_id) : <span className="font-mono">{e.actor_id}</span>}
+                      {formatDateTime(e.event_at)} · {e.actor_type === "user" ? who(e.actor_id) : e.actor_id.startsWith("agent.") ? "An agent" : "The app"}
                     </span>
                     {e.reason && <span className="block text-pretty text-muted-foreground">{e.reason}</span>}
                   </li>

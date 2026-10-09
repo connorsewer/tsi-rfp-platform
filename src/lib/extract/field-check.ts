@@ -6,6 +6,8 @@ import type { SourceLocator } from "@/lib/domain/source-reference";
 import { CITATION_DESCRIPTIONS, CITATION_OPTIONS, CITATION_QUESTION } from "@/lib/draft/citation-check";
 import { mapLimit } from "@/lib/concurrency";
 import { readChoice } from "@/lib/ai-gateway/judge-read";
+import { labelInSentence } from "@/lib/rfp/state-words";
+import { fieldLabel } from "@/lib/today/fields";
 
 /**
  * D-031. Each field the extractor reports as found is read back by Jev against the passage it
@@ -55,7 +57,7 @@ export interface FieldRead {
 export function fieldClaim(f: Pick<FieldToCheck, "field_name" | "extracted_value" | "normalized_value">): string {
   const value = f.extracted_value ?? f.normalized_value ?? "";
   const normalized = f.normalized_value && f.normalized_value !== value ? `, normalized as ${f.normalized_value}` : "";
-  return `The ${f.field_name.replace(/_/g, " ")} is "${value}"${normalized}.`;
+  return `The ${labelInSentence(f.field_name, fieldLabel)} is "${value}"${normalized}.`;
 }
 
 /** The stored chunk at a citation's locator. The extractor's excerpt only centres the window. */
