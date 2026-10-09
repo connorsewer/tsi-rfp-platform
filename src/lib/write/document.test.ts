@@ -112,6 +112,17 @@ describe("notesFor", () => {
       ["unbacked", "We answer every call within 30 seconds"],
     ]);
   });
+
+  it("names each note as Answers' checks do, and drops a model's score from its words", () => {
+    const notes = notesFor([
+      { kind: "promise_expansion", verdict: "red", claim_text: "We guarantee 99.99% uptime.", detail: "The sources contradict this commitment or say nothing like it (0.18)." },
+      { kind: "number_check", verdict: "red", claim_text: "10,000+", detail: "Contradicts the registry." },
+      { kind: "d3_certification", verdict: "blocked", claim_text: "ISO 27001", detail: "TSI does not hold ISO 27001." },
+      { kind: "citation_check", verdict: "amber", claim_text: "We answer every call.", detail: "New text since the draft." },
+    ]);
+    expect(notes.map((n) => n.label)).toEqual(["Blocked claim", "Expands promise", "Contradicts registry", "Partly supported"]);
+    expect(notes[1].detail).toBe("The sources contradict this commitment or say nothing like it.");
+  });
 });
 
 describe("firstOpen", () => {
