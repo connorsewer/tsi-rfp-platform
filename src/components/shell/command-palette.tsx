@@ -223,16 +223,16 @@ export function CommandPalette({ ask = false }: { ask?: boolean }) {
               <KbdHint>Esc</KbdHint>
             </div>
             <Command.List className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-1.5 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-label-xs [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:tracking-wide [&_[cmdk-group-heading]]:text-tertiary">
-              {nothing && (
-                <div role="status" className="px-3 py-8 text-center text-table text-muted-foreground">
-                  {searching ? "Searching…" : query ? `Nothing matches “${query}”.` : "Type to search."}
-                </div>
-              )}
-              {noMatch && (
-                <p role="status" className="px-2 pt-2 pb-1 text-meta text-muted-foreground">
-                  No RFP, answer, entry or act matches &ldquo;{query.trim()}&rdquo;.
-                </p>
-              )}
+              {/* One live region, always there, so a screen reader hears the line change (design audit B15). */}
+              <p
+                role="status"
+                className={cn(
+                  "text-muted-foreground",
+                  nothing ? "px-3 py-8 text-center text-table" : noMatch ? "px-2 pt-2 pb-1 text-meta" : "sr-only",
+                )}
+              >
+                {nothing ? (searching ? "Searching…" : query ? `Nothing matches “${query}”.` : "Type to search.") : noMatch ? `No RFP, answer, entry or act matches “${query.trim()}”.` : ""}
+              </p>
               {askFirst && askItem}
               {howNow && (
                 <Command.Group heading="Answer">
