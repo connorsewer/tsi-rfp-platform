@@ -1,0 +1,105 @@
+import { appHref, parseAnswer, type Block, type Inline } from "@/lib/ask/markdown";
+import type { MySpend } from "@/lib/ask/spend";
+import { usdGrouped } from "@/lib/format/money";
+import type { Part, ShownTurn } from "./use-ask";
+import { isTool, toolName, type ToolPart } from "./work-line";
+
+/**
+ * WO-ask step 1, review finding 3. What a turn says in words, for the panel's one polite live
+ * region and for the line under a turn that ended: a screen reader hears each finished paragraph
+ * once, as it finishes, and then how the turn ended, every ending included. Pure, so it's tested
+ * without a browser.
+ */
+
+const NO_IDS: ReadonlySet<string> = new Set();
+
+const inlineText = (c: Inline[]): string => c.map((i) => (i.t === "text" || i.t === "code" ? i.v : i.t === "cite" ? "" : inlineText(i.c))).join("");
+const blockText = (b: Block): string => ("v" in b ? b.v : "items" in b ? b.items.map(inlineText).join("; ") : inlineText(b.c));
+
+/** A paragraph of Ask's markdown as a screen reader should hear it: the words, no marks, no citation markers. */
+export function plainText(markdown: string): string {
+  return parseAnswer(markdown, NO_IDS).map(blockText).join(" ").replace(/\s+/g, " ").trim();
+}
+
+/** The turn's finished paragraphs in order, with a clarifying question as one more. The paragraph still being written waits until it ends. */
+export function paragraphs(parts: Part[]): string[] {
+  const out: string[] = [];
+  for (const p of parts) {
+    if (p.type === "text") {
+      const chunks = p.text.split(/\n[ \t]*\n/);
+      if ("state" in p && p.state === "streaming") chunks.pop();
+      for (const c of chunks) {
+        const said = plainText(c);
+        if (said) out.push(said);
+      }
+    } else if (isTool(p) && toolName(p as ToolPart) === "ask_clarify") {
+      const o = (p as ToolPart).output as { ok?: boolean; asked?: unknown } | undefined;
+      if (o?.ok && typeof o.asked === "string" && o.asked.trim()) out.push(o.asked.trim());
+    }
+  }
+  return out;
+}
+
+/** "Monday at 12:00 AM CT". */
+export function resetWords(iso: string, zone: string): string {
+  const d = new Date(iso);
+  const day = d.toLocaleDateString("en-US", { weekday: "long", timeZone: zone });
+  const time = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: zone, timeZoneName: "short" }).replace(/\b([CEMP])[SD]T\b/, "$1T");
+  return `${day} at ${time}`;
+}
+
+/** What a "Needs you" ending asks for, and where to go: the last page the turn opened or read, else the page the question was asked on. */
+export function needsYou(turn: ShownTurn): { says: string; href: string | null; place: string } {
+  let href: string | null = null;
+  let place: string | null = null;
+  for (const p of turn.parts) {
+    if (!isTool(p)) continue;
+    const t = p as ToolPart;
+    if (t.state !== "output-available" || !t.output?.ok) continue;
+    if (toolName(t) === "page_open" && typeof t.output.opened === "string") [href, place] = [t.output.opened, null];
+    else if (toolName(t) === "page_read" && typeof t.output.path === "string") [href, place] = [t.output.path, typeof t.output.page === "string" ? t.output.page : null];
+  }
+  if (!href && turn.context?.path) [href, place] = [turn.context.path, turn.context.title ?? null];
+  return { says: `${(turn.note?.trim() || "Ask needs you before it can go on").replace(/\.$/, "")}.`, href: href ? appHref(href) : null, place: place ?? "the page" };
+}
+
+/**
+ * How a turn ended, in the words the panel shows under it: the sentence, and a quieter second
+ * line when there is one. Null while it runs and for an answer that simply ended.
+ */
+export function endingWords(turn: ShownTurn, spend: MySpend | null, zone: string): { says: string; more?: string } | null {
+  switch (turn.status) {
+    case "stopped":
+      return { says: "Stopped. Nothing after this point ran." };
+    case "paused":
+      return turn.note?.startsWith("Paused at")
+        ? { says: `This turn has used ${turn.note.match(/\$\d+(?:\.\d+)?/)?.[0] ?? "its limit"}. Keep going?` }
+        : { says: "Ask has taken as many steps as one turn allows. Keep going?" };
+    case "over_allowance":
+      return { says: `You've used your ${spend ? usdGrouped(spend.allowance_usd) : "AI allowance"} for this week.`, more: spend ? `Ask can take new work again ${resetWords(spend.resets_at, zone)}.` : undefined };
+    case "interrupted":
+      return { says: "Interrupted by an update." };
+    case "failed":
+      return { says: `${(turn.note ?? "Ask couldn't finish this").replace(/\.?$/, ".")} Nothing was changed.` };
+    case "needs_you": {
+      const go = needsYou(turn);
+      return { says: go.says, more: go.href ? `It's on ${go.place}.` : undefined };
+    }
+    default:
+      return null;
+  }
+}
+
+/**
+ * Everything a screen reader should hear for one turn so far, in order: its finished paragraphs,
+ * then how it ended. The panel says only what is past the count it already said.
+ */
+export function heard(turn: ShownTurn, spend: MySpend | null, zone: string): string[] {
+  const said = paragraphs(turn.parts);
+  if (turn.status === "running") return said;
+  const ending = endingWords(turn, spend, zone);
+  if (ending) return [...said, [ending.says, ending.more].filter(Boolean).join(" ")];
+  // Done: a clarifying question waits for the person; anything else is a finished answer.
+  const asked = turn.parts.some((p) => isTool(p) && toolName(p as ToolPart) === "ask_clarify" && (p as ToolPart).output?.ok);
+  return [...said, asked ? "Ask is waiting for your answer." : "Done."];
+}

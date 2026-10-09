@@ -1,5 +1,6 @@
 import { locate, RFP_VIEWS, STAGES } from "@/lib/rfp/stages";
 import { LIBRARY_PAGES, NAV_PLACES, SEGMENT_LABELS } from "@/lib/shell/nav";
+import { asksHow, matchHelp, type HelpTopic } from "@/lib/tour/help";
 import { TOUR_CHAPTERS, TOUR_START } from "@/lib/tour/steps";
 import { withGuide } from "@/lib/tour/guide";
 
@@ -52,4 +53,26 @@ export function matchesQuery(query: string, ...fields: Array<string | null | und
   if (words.length === 0) return true;
   const hay = fields.filter(Boolean).join(" ").toLowerCase();
   return words.every((w) => hay.includes(w));
+}
+
+/**
+ * WO-ask step 1 item 7: with Ask on, the palette's one row for Ask in place of "How do I…" and
+ * "Ask the app". It opens the Ask dock with the words typed as the prompt, waiting unsent; with
+ * nothing typed it just opens Ask. A question to the app ("how do I…", "…?") puts it first.
+ */
+export function askRow(query: string): { label: string; prompt: string | undefined; first: boolean } {
+  const q = query.trim();
+  return { label: q ? `Ask \u201c${q}\u201d` : "Ask\u2026", prompt: q || undefined, first: !!q && asksHow(q) };
+}
+
+/**
+ * D-134's "How do I…" in ⌘K. The topics match the words typed, cost nothing and each has its "Show me"
+ * tour step, so they show whether Ask is on or not. Only the model's answer, "Ask the app", gives way to
+ * Ask when it is on (WO-ask step 1 item 7): offered on a question of three words or more, until it answers.
+ */
+export function helpOffer(query: string, ask: boolean, answered: boolean): { topics: HelpTopic[]; askApp: boolean } {
+  return {
+    topics: query.trim() ? matchHelp(query) : [],
+    askApp: !ask && !answered && asksHow(query) && query.trim().split(/\s+/).length >= 3,
+  };
 }

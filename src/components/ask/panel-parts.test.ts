@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { keepAsk } from "./answer";
+import { keepAsk, sentences } from "./answer";
 import { settled } from "./turn-view";
+import { perFrame } from "./use-ask";
 import { liveVerb, verb, type ToolPart } from "./work-line";
 import type { Part } from "./use-ask";
 
@@ -15,6 +16,40 @@ describe("the panel", () => {
     expect(settled("Due Friday? Yes. Pricing")).toBe("Due Friday? Yes.");
     expect(settled("Line one\nline tw")).toBe("Line one");
     expect(settled("Nothing whole yet")).toBe("");
+  });
+
+  // Review finding 5: each settled sentence is its own span, so only the new one fades in.
+  it("breaks live text into the sentences that settle in one by one", () => {
+    expect(sentences("Two are due. The third? Yes: Dana has it.")).toEqual(["Two are due. ", "The third? ", "Yes: ", "Dana has it."]);
+    expect(sentences("Due at 1:30 on Friday.")).toEqual(["Due at 1:30 on Friday."]);
+    expect(sentences("Line one\nline two.")).toEqual(["Line one\n", "line two."]);
+    expect(sentences("")).toEqual([]);
+    // A sentence already shown keeps its place when the next arrives, so it isn't drawn in again.
+    expect(sentences("A. B.").slice(0, 1)).toEqual(sentences("A. B. C.").slice(0, 1));
+  });
+
+  // Review finding 2: a stream's chunks land once a frame, not once a chunk.
+  it("gathers a frame's changes into one update, the latest of each winning", () => {
+    const applied: Array<{ parts?: number; meter?: number }> = [];
+    const frames: Array<() => void> = [];
+    const batch = perFrame<{ parts?: number; meter?: number }>(
+      (patch) => applied.push(patch),
+      (run) => frames.push(run),
+      () => {},
+    );
+    batch.push({ parts: 1 });
+    batch.push({ meter: 5 });
+    batch.push({ parts: 2 });
+    expect(applied).toEqual([]);
+    expect(frames).toHaveLength(1);
+    frames[0]();
+    expect(applied).toEqual([{ parts: 2, meter: 5 }]);
+    batch.push({ parts: 3 });
+    expect(frames).toHaveLength(2);
+    // The stream ended: what waits lands at once, and the frame it was waiting for does nothing.
+    batch.flush();
+    frames[1]();
+    expect(applied).toEqual([{ parts: 2, meter: 5 }, { parts: 3 }]);
   });
 
   it("keeps Ask open when it follows a link", () => {

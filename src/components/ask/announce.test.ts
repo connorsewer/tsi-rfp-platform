@@ -1,0 +1,78 @@
+import { describe, expect, it } from "vitest";
+import type { MySpend } from "@/lib/ask/spend";
+import { endingWords, heard, needsYou, paragraphs, plainText } from "./announce";
+import type { Part, ShownTurn } from "./use-ask";
+
+// WO-ask step 1, review finding 3: what the panel's one live region says, and the words under a turn that ended.
+
+const text = (t: string, state?: "streaming" | "done") => ({ type: "text", text: t, ...(state && { state }) }) as Part;
+const tool = (name: string, output: Record<string, unknown>, input: Record<string, unknown> = {}) =>
+  ({ type: `tool-${name}`, toolCallId: `c-${name}`, state: "output-available", input, output }) as unknown as Part;
+
+const turn = (over: Partial<ShownTurn> = {}): ShownTurn => ({
+  turn_id: "t-1",
+  status: "running",
+  note: null,
+  started_at: "2026-10-09T15:00:00.000Z",
+  finished_at: null,
+  spent_usd: 0,
+  replaces_turn_id: null,
+  question: "Where does SGI stand?",
+  context: { path: "/rfps/r-1/plan", title: "Plan & assign", rfp_id: "r-1" },
+  parts: [],
+  live: true,
+  ...over,
+});
+
+const spend: MySpend = { since: "2026-10-05T05:00:00.000Z", resets_at: "2026-10-12T05:00:00.000Z", this_week_usd: 20.4, allowance_usd: 20 };
+
+describe("the live region's words", () => {
+  it("reads markdown as words: no marks, no citation markers, links as their text", () => {
+    expect(plainText("**Two** are due [see the plan](/rfps/r-1/plan) [[c:e-1]].\n- MFA\n- SSO")).toBe("Two are due see the plan . MFA; SSO");
+  });
+
+  it("holds the paragraph still being written, and counts a clarifying question as one more", () => {
+    expect(paragraphs([text("Two are due.\n\nThe third is wai", "streaming")])).toEqual(["Two are due."]);
+    expect(paragraphs([text("Two are due.\n\nThe third is waiting on Dana.", "done")])).toEqual(["Two are due.", "The third is waiting on Dana."]);
+    expect(paragraphs([text("Which one?", "done"), tool("ask_clarify", { ok: true, asked: "The SGI renewal or the new bid?" })])).toEqual(["Which one?", "The SGI renewal or the new bid?"]);
+  });
+
+  it("says each finished paragraph, then how the turn ended", () => {
+    const running = turn({ parts: [text("Two are due.\n\nThe thi", "streaming")] });
+    expect(heard(running, spend, "America/Chicago")).toEqual(["Two are due."]);
+    const done = turn({ status: "done", live: false, parts: [text("Two are due.\n\nThe third waits on Dana.")] });
+    expect(heard(done, spend, "America/Chicago")).toEqual(["Two are due.", "The third waits on Dana.", "Done."]);
+    const asked = turn({ status: "done", live: false, parts: [tool("ask_clarify", { ok: true, asked: "Which RFP?" })] });
+    expect(heard(asked, spend, "America/Chicago")).toEqual(["Which RFP?", "Ask is waiting for your answer."]);
+    const stopped = turn({ status: "stopped", live: false, parts: [text("Two are due.")] });
+    expect(heard(stopped, spend, "America/Chicago")).toEqual(["Two are due.", "Stopped. Nothing after this point ran."]);
+  });
+
+  it("puts every ending into words", () => {
+    const words = (over: Partial<ShownTurn>) => endingWords(turn({ live: false, ...over }), spend, "America/Chicago");
+    expect(words({ status: "running" })).toBe(null);
+    expect(words({ status: "done" })).toBe(null);
+    expect(words({ status: "paused", note: "Paused at $0.50. Continue?" })).toEqual({ says: "This turn has used $0.50. Keep going?" });
+    expect(words({ status: "paused", note: "Step limit" })).toEqual({ says: "Ask has taken as many steps as one turn allows. Keep going?" });
+    expect(words({ status: "over_allowance" })).toEqual({ says: "You've used your $20 for this week.", more: "Ask can take new work again Monday at 12:00 AM CT." });
+    expect(words({ status: "interrupted" })).toEqual({ says: "Interrupted by an update." });
+    expect(words({ status: "failed", note: "The model didn't answer" })).toEqual({ says: "The model didn't answer. Nothing was changed." });
+    expect(words({ status: "needs_you", note: "Pick who owns section 3" })).toEqual({ says: "Pick who owns section 3.", more: "It's on Plan & assign." });
+  });
+});
+
+describe("a turn that needs the person", () => {
+  it("says what it needs and sends them to the last page the turn opened or read", () => {
+    const read = turn({ status: "needs_you", note: "Choose the owner.", parts: [tool("page_read", { ok: true, path: "/rfps/r-1/drafting", page: "Draft › Answers" })] });
+    expect(needsYou(read)).toEqual({ says: "Choose the owner.", href: "/rfps/r-1/drafting", place: "Draft › Answers" });
+    const opened = turn({ status: "needs_you", parts: [tool("page_open", { ok: true, opened: "/rfps/r-1/review" }, { path: "/rfps/r-1/review" })] });
+    expect(needsYou(opened)).toEqual({ says: "Ask needs you before it can go on.", href: "/rfps/r-1/review", place: "the page" });
+  });
+
+  it("falls back to the page the question was asked on, and never links off the app", () => {
+    expect(needsYou(turn({ status: "needs_you" }))).toMatchObject({ href: "/rfps/r-1/plan", place: "Plan & assign" });
+    const away = turn({ status: "needs_you", context: null, parts: [tool("page_read", { ok: true, path: "https://evil.example/x", page: "Elsewhere" })] });
+    expect(needsYou(away).href).toBe(null);
+    expect(endingWords(away, null, "America/Chicago")).toEqual({ says: "Ask needs you before it can go on.", more: undefined });
+  });
+});

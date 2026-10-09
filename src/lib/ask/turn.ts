@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { ToolLoopAgent, convertToModelMessages, hasToolCall, stepCountIs, type LanguageModel, type StepResult, type StopCondition, type ToolSet, type UIMessage, type UIMessageChunk } from "ai";
+import { ToolLoopAgent, convertToModelMessages, createUIMessageStream, hasToolCall, stepCountIs, type LanguageModel, type StepResult, type StopCondition, type ToolSet, type UIMessage, type UIMessageChunk } from "ai";
 import type { Principal } from "@/lib/actions/principal";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import { checkedModel } from "@/lib/ai-gateway/checked-model";
@@ -17,6 +17,7 @@ import { sha256Hex } from "@/lib/text/hash";
 import { stripPlanted } from "@/lib/ai-gateway/trust-boundary";
 import { citable, citations } from "./cite";
 import { manual } from "./manual";
+import { METER_PART, type Meter } from "./meter";
 import { beat, endTurn, historyFor, saveStep, startTurn, type Busy, type Ended, type Part } from "./store";
 import { CLARIFY, askTools } from "./tools";
 import type { View } from "./view";
@@ -217,6 +218,8 @@ export async function startAskTurn(db: Db, who: Principal, req: TurnRequest, opt
   let steps = 0;
   let spent = 0;
   let last: StepResult<ToolSet> | null = null;
+  // The live meter: the turn's cost so far after each step, on the stream only (meter.ts).
+  let meter: ((m: Meter) => void) | null = null;
   const onStepEnd = (step: StepResult<ToolSet>) => {
     steps = step.stepNumber + 1;
     last = step;
@@ -250,10 +253,17 @@ export async function startAskTurn(db: Db, who: Principal, req: TurnRequest, opt
       })
       .run();
     if (saveStep(db, turn_id, steps, stepParts(step, read), now()) === "closed") controller.abort();
+    meter?.({ spent_usd: spent, pause_usd: pause });
   };
 
   const result = await chargeTo({ owner: principal.actor_id, via: "ask" }, () => agent.stream({ messages, abortSignal: controller.signal, onStepEnd }));
-  const stream = result.toUIMessageStream({ sendReasoning: false, onError: plain, messageMetadata: ({ part }) => (part.type === "start" ? { turn_id } : undefined) });
+  const stream = createUIMessageStream({
+    onError: plain,
+    execute: ({ writer }) => {
+      meter = (data) => writer.write({ type: METER_PART, data, transient: true });
+      writer.merge(result.toUIMessageStream({ sendReasoning: false, onError: plain, messageMetadata: ({ part }) => (part.type === "start" ? { turn_id } : undefined) }));
+    },
+  });
 
   const done = (async (): Promise<Outcome> => {
     let failure: unknown = null;

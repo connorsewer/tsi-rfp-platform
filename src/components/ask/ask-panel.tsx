@@ -1,9 +1,10 @@
 "use client";
 
-import { ArrowUp, History, MessageSquare, Plus, Square, X } from "lucide-react";
+import { ArrowUp, History, Maximize2, MessageSquare, Minimize2, Plus, Square, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useQueryState } from "nuqs";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useKeys } from "@/components/shell/keymap";
 import { useShellState } from "@/components/shell/shell-state";
 import { useZone } from "@/components/shell/zone";
 import { KbdHint } from "@/components/tsi/kbd-hint";
@@ -19,6 +20,7 @@ import { monthDay } from "@/lib/format/date";
 import { usd, usdFine, usdGrouped } from "@/lib/format/money";
 import { cn } from "@/lib/utils";
 import { keepAsk } from "./answer";
+import { heard } from "./announce";
 import type { AskOpening } from "./open-ask";
 import { TurnView, type TurnActions } from "./turn-view";
 import { useAsk, type ShownTurn } from "./use-ask";
@@ -30,6 +32,11 @@ import { isTool, toolName, type ToolPart } from "./work-line";
  * about (the page, a selection, the questions picked), and the spend it counts against. Esc stops
  * a running turn. A message typed while Ask works waits as "Next" and runs only after the turn
  * ends done; after a pause, a stop, an interruption or a failure it goes back into the composer.
+ *
+ * At full size (⌘⇧J) the same panel fills the content area with the conversation in a 620 px
+ * column; Esc or ⌘⇧J goes back. Its keys live in the keymap's "ask" layer (resolve.ts): while
+ * focus is in the panel, the page's keys stand down. One polite live region says each finished
+ * paragraph once and how every turn ended (review finding 3).
  */
 
 /** The page the person is on, without the dock's own state. */
@@ -66,7 +73,23 @@ interface Attached {
   question_ids?: string[];
 }
 
-export function AskPanel({ opening, onClose }: { opening: AskOpening | null; onClose: () => void }) {
+/** The live region keeps its last few lines; older ones have been heard. */
+const HEARD_KEPT = 3;
+
+export function AskPanel({
+  opening,
+  focusKey,
+  full,
+  onSize,
+  onClose,
+}: {
+  opening: AskOpening | null;
+  /** Changes each time Ask is opened or brought forward by a key or openAsk: focus goes to the composer. */
+  focusKey: number;
+  full: boolean;
+  onSize: (size: "dock" | "full", via?: "key" | "click") => void;
+  onClose: () => void;
+}) {
   const [askId, setAskId] = useQueryState("ask");
   const router = useRouter();
   const shell = useShellState();
@@ -87,6 +110,7 @@ export function AskPanel({ opening, onClose }: { opening: AskOpening | null; onC
   };
   const [error, setError] = useState<string | null>(null);
   const composer = useRef<HTMLTextAreaElement>(null);
+  const panel = useRef<HTMLElement>(null);
 
   // What openAsk carried: its selection and questions ride with the next message, and a prompt waits in the composer, unsent.
   const [took, setTook] = useState<AskOpening | null>(null);
@@ -96,10 +120,69 @@ export function AskPanel({ opening, onClose }: { opening: AskOpening | null; onC
     if (opening.prompt) setDraft(opening.prompt);
   }
   useEffect(() => {
-    if (opening) composer.current?.focus();
-  }, [opening]);
+    if (focusKey) composer.current?.focus({ preventScroll: true });
+  }, [focusKey]);
 
   const running = ask.link !== "idle" || ask.turns.some((t) => t.status === "running");
+
+  // The ask layer: Esc stops a running turn, else leaves full size. Off, it passes on, and the page's own Esc still stands down while focus is here.
+  useKeys(
+    [
+      {
+        keys: "escape",
+        label: running ? "Stop the answer" : full ? "Back to the panel" : undefined,
+        enabled: running || full,
+        run: () => {
+          if (running) void stop();
+          else if (full) onSize("dock");
+          else return false;
+        },
+      },
+    ],
+    { layer: "ask", within: panel, group: "Ask" },
+  );
+
+  // Review finding 4: a turn that ends with focus in the panel, and focus lost (the stop button gone, a choice disabled), hands it to the composer.
+  const inside = useRef(false);
+  useEffect(() => {
+    const away = (e: PointerEvent) => {
+      if (!panel.current?.contains(e.target as globalThis.Node)) inside.current = false;
+    };
+    document.addEventListener("pointerdown", away, true);
+    return () => document.removeEventListener("pointerdown", away, true);
+  }, []);
+  const wasRunning = useRef(running);
+  useEffect(() => {
+    const ended = wasRunning.current && !running;
+    wasRunning.current = running;
+    const focus = document.activeElement as HTMLElement | null;
+    const lost = !focus || focus === document.body || (focus as HTMLButtonElement).disabled === true;
+    if (ended && inside.current && lost) composer.current?.focus({ preventScroll: true });
+  }, [running]);
+
+  // Review finding 3: one polite live region for the panel. Each turn seen running says its finished paragraphs once, then how it ended.
+  const live = useRef<HTMLDivElement>(null);
+  const said = useRef(new Map<string, number>());
+  useEffect(() => {
+    const region = live.current;
+    if (!region) return;
+    for (const t of ask.turns) {
+      if (t.status === "running" && !said.current.has(t.turn_id)) said.current.set(t.turn_id, 0);
+      const before = said.current.get(t.turn_id);
+      if (before === undefined) continue;
+      const lines = heard(t, ask.spend, zone);
+      for (const line of lines.slice(before)) {
+        const p = document.createElement("p");
+        p.textContent = line;
+        region.append(p);
+      }
+      while (region.childElementCount > HEARD_KEPT) region.firstElementChild?.remove();
+      if (t.status === "running") said.current.set(t.turn_id, lines.length);
+      else said.current.delete(t.turn_id);
+    }
+    // A turn no longer shown (the pending stand-in, another conversation) is let go.
+    for (const id of said.current.keys()) if (!ask.turns.some((t) => t.turn_id === id)) said.current.delete(id);
+  }, [ask.turns, ask.spend, zone]);
   const viewer = (ask.role ?? shell.onboarding.role) === "viewer";
 
   const contextNow = (): TurnContext => {
@@ -164,15 +247,23 @@ export function AskPanel({ opening, onClose }: { opening: AskOpening | null; onC
     }
   }, [ask.turns, askId, router]);
 
-  const actions: TurnActions = {
-    send: (message) => void start(message, contextNow()),
-    retry: (turn) => void start(turn.question, turn.context ?? contextNow(), turn.turn_id),
-    edit: (turn) => {
-      setEditing(turn);
-      setDraft(turn.question);
-      composer.current?.focus();
-    },
-  };
+  // Review finding 2: the same actions every render, so a finished turn doesn't draw again while another streams.
+  const latest = useRef({ start, contextNow });
+  useEffect(() => {
+    latest.current = { start, contextNow };
+  });
+  const actions = useMemo<TurnActions>(
+    () => ({
+      send: (message) => void latest.current.start(message, latest.current.contextNow()),
+      retry: (turn) => void latest.current.start(turn.question, turn.context ?? latest.current.contextNow(), turn.turn_id),
+      edit: (turn) => {
+        setEditing(turn);
+        setDraft(turn.question);
+        composer.current?.focus();
+      },
+    }),
+    [],
+  );
 
   const newConversation = () => {
     void setAskId("new");
@@ -186,24 +277,30 @@ export function AskPanel({ opening, onClose }: { opening: AskOpening | null; onC
   // A turn whose question was edited folds into one line; the new turn stands in its place.
   const replaced = new Set(ask.turns.map((t) => t.replaces_turn_id).filter(Boolean));
   const last = ask.turns.at(-1) ?? null;
+  // The turn meter: a 2 px line under the header fills toward the turn's pause as the stream reports what it has spent.
+  const working = ask.turns.findLast((t) => t.status === "running" && t.live);
+  const metered = working && ask.pause_usd ? Math.min(1, working.spent_usd / ask.pause_usd) : 0;
+  // At full size the conversation and the composer keep to a 620 px column in the middle.
+  const column = full ? "px-[max(2rem,calc((100%-620px)/2))]" : "px-4";
   const rfpName = shell.rfpId && shell.rfpId === rfpIn(shell.path) ? shell.rfpName : null;
   const page = [rfpName, title].filter(Boolean).join(" · ");
 
   return (
     <aside
+      ref={panel}
       aria-label="Ask"
-      className="flex h-full min-w-0 flex-col bg-surface"
-      onKeyDown={(e) => {
-        if (e.key !== "Escape" || !running) return;
-        e.preventDefault();
-        e.stopPropagation();
-        void stop();
+      tabIndex={-1}
+      data-esc={running || full || undefined}
+      onFocus={() => (inside.current = true)}
+      onBlur={(e) => {
+        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) inside.current = false;
       }}
+      className="flex h-full min-w-0 flex-col bg-surface outline-none"
     >
-      <div className="flex h-11 shrink-0 items-center gap-1 border-b border-border pr-2 pl-4">
+      <div className="relative flex h-11 shrink-0 items-center gap-1 border-b border-border pr-2 pl-4">
         <MessageSquare aria-hidden className="size-4 shrink-0 text-muted-foreground" />
         <h2 className="ml-1 min-w-0 truncate text-table font-semibold">{ask.conversation?.title ?? "Ask"}</h2>
-        <KbdHint className="ml-auto">⌘J</KbdHint>
+        <KbdHint className="ml-auto">{full ? "⌘⇧J" : "⌘J"}</KbdHint>
         <DropdownMenu>
           <DropdownMenuTrigger aria-label="Your conversations" className={ICON_BUTTON}>
             <History aria-hidden className="size-4" />
@@ -222,10 +319,17 @@ export function AskPanel({ opening, onClose }: { opening: AskOpening | null; onC
         <button type="button" onClick={newConversation} aria-label="New conversation" className={ICON_BUTTON}>
           <Plus aria-hidden className="size-4" />
         </button>
-        <button type="button" onClick={onClose} aria-label="Close Ask" className={ICON_BUTTON}>
+        <button type="button" onClick={() => onSize(full ? "dock" : "full", "click")} aria-label={full ? "Back to the panel" : "Full size"} title={full ? "Back to the panel (⌘⇧J)" : "Full size (⌘⇧J)"} className={ICON_BUTTON}>
+          {full ? <Minimize2 aria-hidden className="size-4" /> : <Maximize2 aria-hidden className="size-4" />}
+        </button>
+        <button type="button" onClick={onClose} aria-label="Close Ask" title="Close (⌘J)" className={ICON_BUTTON}>
           <X aria-hidden className="size-4" />
         </button>
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 -bottom-px h-0.5 overflow-hidden">
+          <div className={cn("h-full origin-left bg-activity transition-[transform,opacity] duration-(--dur-3) ease-linear", !metered && "opacity-0")} style={{ transform: `scaleX(${metered})` }} />
+        </div>
       </div>
+      <div ref={live} aria-live="polite" className="sr-only" />
       {ask.conversation?.marked_at && <p className="shrink-0 border-b border-border px-4 py-1.5 text-meta text-tertiary">Read the buyer&rsquo;s files · won&rsquo;t offer memory</p>}
 
       <div
@@ -234,7 +338,7 @@ export function AskPanel({ opening, onClose }: { opening: AskOpening | null; onC
           const el = e.currentTarget;
           stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
         }}
-        className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-4 py-4"
+        className={cn("flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto", full ? "py-8" : "py-4", column)}
       >
         {ask.turns.length === 0 ? (
           <Empty rfpName={rfpName} viewer={viewer} onPick={setDraft} />
@@ -253,7 +357,7 @@ export function AskPanel({ opening, onClose }: { opening: AskOpening | null; onC
       </div>
 
       <form
-        className="flex shrink-0 flex-col gap-2 border-t border-border p-3"
+        className={cn("flex shrink-0 flex-col gap-2 border-t border-border", full ? cn("pt-3 pb-5", column) : "p-3")}
         onSubmit={(e) => {
           e.preventDefault();
           submit();
@@ -295,6 +399,7 @@ export function AskPanel({ opening, onClose }: { opening: AskOpening | null; onC
         <div className="relative">
           <Textarea
             ref={composer}
+            data-dock-focus
             aria-label="Your question"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}

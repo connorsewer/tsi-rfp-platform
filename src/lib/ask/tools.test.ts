@@ -42,6 +42,15 @@ describe("Ask's tools", () => {
     const unread = db.insert(S.package_items).values({ rfp_id: rfp.rfp_id, source_type: "addendum", normalized_display_name: "Addendum 3", captured_by: "wendy.one", storage_reference: "y" }).returning().get();
     expect(await run(tools.file_read, { file_id: unread.package_item_id })).toMatchObject({ ok: false, error: "The app hasn't read this file's text yet." });
 
+    // A line longer than one read comes cut, and says so, rather than reading on past its tail.
+    const dense = db.insert(S.package_items).values({ rfp_id: rfp.rfp_id, source_type: "addendum", original_filename: "Rates.xlsx", normalized_display_name: "Rates", captured_by: "wendy.one", storage_reference: "z", text_extracted_at: "2026-10-01T00:00:00Z" }).returning().get();
+    for (const [ordinal, text] of ["r".repeat(13_000), "The next line."].entries()) db.insert(S.document_chunks).values({ package_item_id: dense.package_item_id, rfp_id: rfp.rfp_id, ordinal, locator_type: "page", locator_value: String(ordinal + 1), text, char_count: text.length }).run();
+    const cut = (await run(tools.file_read, { file_id: dense.package_item_id })) as { lines: Array<{ line: number; text: { text: string }; cut?: string }>; next_from: number | null };
+    expect(cut.lines).toHaveLength(1);
+    expect(cut.lines[0].text.text).toHaveLength(12_001);
+    expect(cut.lines[0].cut).toBe("Only the first 12,000 of its 13,000 characters. Tell the person the rest is in the file itself.");
+    expect(cut.next_from).toBe(2);
+
     // A file the RFP's Files and checks page doesn't list for this person is one Ask can't read either.
     const hidden = askTools({ db, principal: W1, turn_id: "ask.wendy.one.t", views: [{ route: "/rfps/[rfp_id]/package", title: "Files and checks", read: () => ({ files: [] }) }] });
     expect(await run(hidden.file_read, { file_id: file.package_item_id })).toMatchObject({ ok: false, error: "There's no file with that id." });

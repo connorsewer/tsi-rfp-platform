@@ -137,6 +137,38 @@ describe("who gets the key", () => {
     expect(first(key("t"), specs)).toBeUndefined();
   });
 
+  it("gives Ask its keys while focus is in the panel, and stands the page down there (WO-ask step 1 item 7)", () => {
+    const composer = node("composer");
+    const panel = node("ask", [composer]);
+    const form = node("page-form");
+    const specs: Spec[] = [
+      { name: "shell-esc", keys: "escape", layer: "global", order: 1 },
+      { name: "page-esc", keys: "escape", layer: "page", order: 2 },
+      { name: "form-esc", keys: "escape", layer: "region", within: node("page-region", [form]), order: 3 },
+      { name: "stop", keys: "escape", layer: "ask", within: panel, order: 4 },
+      { name: "palette", keys: "mod+k", layer: "global", order: 5 },
+      { name: "next", keys: "j", layer: "page", order: 6 },
+    ];
+    const inAsk = ctx({ focus: composer, typing: true });
+    expect(candidates(key("Escape"), specs, inAsk).map((c) => c.binding.name)).toEqual(["stop", "shell-esc"]);
+    expect(first(key("k", { meta: true }), specs, inAsk)).toBe("palette");
+    // On a button in the panel, not typing: the page's letters still don't reach past Ask.
+    expect(first(key("j"), specs, ctx({ focus: panel }))).toBeUndefined();
+    // Outside the panel, Ask's keys don't run and the page's do.
+    expect(first(key("Escape"), specs, ctx({ focus: form }))).toBe("form-esc");
+    expect(first(key("Escape"), specs)).toBe("page-esc");
+  });
+
+  it("keeps the panel Ask's while its Esc is off, so the key passes to the shell, not the page", () => {
+    const panel = node("ask");
+    const specs: Spec[] = [
+      { name: "shell-esc", keys: "escape", layer: "global", order: 1 },
+      { name: "page-esc", keys: "escape", layer: "page", order: 2 },
+      { name: "stop", keys: "escape", layer: "ask", within: panel, order: 3, enabled: false },
+    ];
+    expect(first(key("Escape"), specs, ctx({ focus: panel }))).toBe("shell-esc");
+  });
+
   it("skips a disabled binding", () => {
     const specs: Spec[] = [
       { name: "off", keys: "e", layer: "page", order: 2, enabled: false },

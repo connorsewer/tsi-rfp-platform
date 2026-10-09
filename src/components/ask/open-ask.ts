@@ -14,7 +14,7 @@ export interface AskOpening {
   question_ids?: string[];
   /** A first question, put in the composer for the person to send. Never sent on its own. */
   prompt?: string;
-  /** Beside the page (the default), or Ask's full size (`?askv=full`), which opens in the dock until step 3 builds it. */
+  /** Beside the page, or Ask's full size (`?askv=full`): the dock over the whole content area. Left out, Ask keeps the size it has (the panel when it opens). */
   size?: "dock" | "full";
 }
 

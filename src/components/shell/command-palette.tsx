@@ -2,18 +2,20 @@
 
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { Command } from "cmdk";
-import { ArrowRight, BookOpen, CircleDot, CircleHelp, CornerDownLeft, FileText, History, Layers, MessageSquareText, Search, Sparkles, TextQuote, Zap } from "lucide-react";
+import { ArrowRight, BookOpen, CircleDot, CircleHelp, CornerDownLeft, FileText, History, Layers, MessageSquare, MessageSquareText, Search, Sparkles, TextQuote, Zap } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { ACT_ICON } from "@/components/today/act-parts";
+import { openAsk, type AskOpening } from "@/components/ask/open-ask";
 import { NAV_GROUPS } from "./nav";
 import type { ActKind } from "@/lib/today/acts";
-import { goToEntries, matchesQuery, type PaletteEntry } from "@/lib/shell/palette-entries";
+import { askRow, goToEntries, helpOffer, matchesQuery, type PaletteEntry } from "@/lib/shell/palette-entries";
 import type { PaletteResults } from "@/lib/shell/palette";
 import { searchPaletteAction } from "@/lib/shell/palette-action";
 import { usePalette } from "./palette-context";
-import { asksHow, helpWords, matchHelp } from "@/lib/tour/help";
+import { helpWords } from "@/lib/tour/help";
+import { matches, parseChord } from "@/lib/keys/chord";
 import { answerHowAction } from "@/app/onboarding-actions";
 import type { HowAnswer } from "@/lib/tour/help-answer";
 import { Spinner } from "@/components/ui/spinner";
@@ -44,8 +46,13 @@ function remember(entry: PaletteEntry) {
  * Today (your open acts), Acts the page registered, Go to, RFPs, Requirements (this RFP's, or
  * any RFP's: "sgi 4.01"), Answers by their text, Library by full text, and Search and ask.
  * cmdk inside a Base UI dialog; server groups come from one read-only action as you type.
+ *
+ * With Ask on (WO-ask step 1 item 7), "Ask the app" becomes one "Ask…" row: it opens Ask in the
+ * dock with what was typed waiting in the composer, unsent, as ⌘J does here. A question to the app
+ * puts it first. The "How do I" topics stay, each with its Show me (D-134), and "Ask the library"
+ * stays: it is the library's own search and answer.
  */
-export function CommandPalette() {
+export function CommandPalette({ ask = false }: { ask?: boolean }) {
   const { open, setOpen, acts } = usePalette();
   const pathname = usePathname();
   const router = useRouter();
@@ -79,8 +86,7 @@ export function CommandPalette() {
     return () => window.clearTimeout(t);
   }, [open, query, rfpId]);
 
-  // D-134: "How do I…". Topics match as the person types; the AI answers only on Enter.
-  const help = useMemo(() => (query.trim() ? matchHelp(query) : []), [query]);
+  // D-134: "How do I…". Topics match as the person types; the AI answers only on Enter. With Ask on, Ask answers instead of the AI; the topics stay.
   const [how, setHow] = useState<{ q: string; result: HowAnswer | { error: string } | null } | null>(null);
   const askHow = async (q: string) => {
     setHow({ q, result: null });
@@ -89,7 +95,8 @@ export function CommandPalette() {
     setSelected("how:answer");
   };
   const howNow = how && how.q === query.trim() ? how : null;
-  const offerHow = asksHow(query) && query.trim().split(/\s+/).length >= 3 && !howNow;
+  const { topics: help, askApp: offerHow } = useMemo(() => helpOffer(query, ask, !!howNow), [query, ask, howNow]);
+  const toAsk = ask ? askRow(query) : null;
 
   const onOpenChange = (next: boolean) => {
     if (!next) {
@@ -117,6 +124,26 @@ export function CommandPalette() {
     // Let the dialog hand focus back before the page's act opens its own field.
     window.requestAnimationFrame(() => act.run());
   };
+  // Ask opens once the dialog has closed and handed focus back, so Ask's composer keeps focus and Ask gives it back where it was on close.
+  const askNext = useRef<AskOpening | null>(null);
+  const openInAsk = (prompt: string | undefined, size?: AskOpening["size"]) => {
+    askNext.current = { prompt, size, view: `${window.location.pathname}${window.location.search}` };
+    onOpenChange(false);
+  };
+  // ⌘J here does what the Ask row's hint says: what was typed goes to Ask (⌘⇧J: at full size), and the palette closes.
+  // The shell leaves the key to the palette while it is open, so Ask never opens behind it.
+  const askKey = (e: KeyboardEvent) => {
+    const size = matches(e, FULL_KEY) ? "full" : matches(e, PANEL_KEY) ? "dock" : null;
+    if (!ask || !size) return;
+    e.preventDefault();
+    openInAsk(toAsk?.prompt, size === "full" ? "full" : undefined);
+  };
+  const closed = (next: boolean) => {
+    const opening = askNext.current;
+    if (next || !opening) return;
+    askNext.current = null;
+    window.requestAnimationFrame(() => openAsk(opening));
+  };
 
   // P8 (audit U3-10): a question to the app ("how do I…") holds back library, answer and requirement rows
   // until it has three real words, so the help isn't buried under entries that only match "how" and "do".
@@ -129,6 +156,7 @@ export function CommandPalette() {
   const library = question ? [] : results.library;
   const requirements = question ? [] : results.requirements;
   const values = [
+    ...(toAsk?.first ? ["ask:dock"] : []),
     ...(howNow?.result ? ["how:answer"] : []),
     ...help.map((t) => `help:${t.id}`),
     ...(offerHow ? ["how:ask"] : []),
@@ -140,22 +168,32 @@ export function CommandPalette() {
     ...requirements.map((e) => e.id),
     ...answers.map((e) => e.id),
     ...library.map((e) => e.id),
+    ...(toAsk && !toAsk.first ? ["ask:dock"] : []),
   ];
   const highlighted = values.includes(selected) ? selected : (values[0] ?? "");
 
   // Audit A-01: a question of three words or more can go to Search and ask, where Jev reads the matches.
   // P8: a question to the app gets "Ask the app", not a second Ask row for the library.
-  const ask: PaletteEntry | null = !toApp && query.trim().split(/\s+/).length >= 3 ? { id: "ask", label: `Ask the library: \u201c${query.trim()}\u201d`, href: `/content/search?q=${encodeURIComponent(query.trim())}` } : null;
-  const nothing = !ask && !howNow && values.length === 0;
+  const askLibrary: PaletteEntry | null = !toApp && query.trim().split(/\s+/).length >= 3 ? { id: "ask", label: `Ask the library: \u201c${query.trim()}\u201d`, href: `/content/search?q=${encodeURIComponent(query.trim())}` } : null;
+  const nothing = !askLibrary && !howNow && values.length === 0;
+  const askItem = toAsk && (
+    <Command.Group heading="Ask">
+      <Command.Item value="ask:dock" onSelect={() => openInAsk(toAsk.prompt)} className={ITEM}>
+        <MessageSquare aria-hidden className="size-4 shrink-0 text-tertiary" />
+        <span className="min-w-0 flex-1 truncate">{toAsk.label}</span>
+        <KbdHint>⌘J</KbdHint>
+      </Command.Item>
+    </Command.Group>
+  );
   const searching = !!query && answered !== query;
 
   return (
-    <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
+    <DialogPrimitive.Root open={open} onOpenChange={onOpenChange} onOpenChangeComplete={closed}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-scrim" />
         <DialogPrimitive.Popup className="fixed top-[12dvh] left-1/2 z-50 w-[min(640px,calc(100%-2rem))] -translate-x-1/2 overflow-hidden rounded-lg bg-popover text-popover-foreground shadow-overlay ring-1 ring-border outline-none">
           <DialogPrimitive.Title className="sr-only">Search RFPs, answers and actions</DialogPrimitive.Title>
-          <Command shouldFilter={false} loop value={highlighted} onValueChange={setSelected} label="Search RFPs, answers and actions" className="flex max-h-[min(560px,76dvh)] flex-col">
+          <Command shouldFilter={false} loop value={highlighted} onValueChange={setSelected} onKeyDown={askKey} label="Search RFPs, answers and actions" className="flex max-h-[min(560px,76dvh)] flex-col">
             <div className="flex items-center gap-2 border-b border-border px-3">
               <Search aria-hidden className="size-4 shrink-0 text-tertiary" />
               <Command.Input
@@ -175,6 +213,7 @@ export function CommandPalette() {
                   {searching ? "Searching…" : query ? `Nothing matches “${query}”.` : "Type to search."}
                 </div>
               )}
+              {toAsk?.first && askItem}
               {howNow && (
                 <Command.Group heading="Answer">
                   {howNow.result ? (
@@ -282,11 +321,12 @@ export function CommandPalette() {
                   ))}
                 </Command.Group>
               )}
-              {ask && (
+              {askLibrary && (
                 <Command.Group heading="Ask the library">
-                  <Entry value="ask" icon={MessageSquareText} entry={ask} onSelect={() => go(ask)} />
+                  <Entry value="ask" icon={MessageSquareText} entry={askLibrary} onSelect={() => go(askLibrary)} />
                 </Command.Group>
               )}
+              {toAsk && !toAsk.first && askItem}
             </Command.List>
             <div className="flex items-center gap-3 border-t border-border px-3 py-2 text-meta text-tertiary max-md:hidden pointer-coarse:hidden">
               <span className="flex items-center gap-1">
@@ -314,6 +354,9 @@ const ITEM =
 function actIcon(id: string): typeof Search {
   return ACT_ICON[id.split(":")[1] as ActKind] ?? CircleDot;
 }
+
+const PANEL_KEY = parseChord("mod+j");
+const FULL_KEY = parseChord("mod+shift+j");
 
 const RAIL_ITEMS = NAV_GROUPS.flatMap((g) => g.items);
 
