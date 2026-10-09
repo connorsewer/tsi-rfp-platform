@@ -19,13 +19,14 @@ export const AskLaunchProvider = Launch.Provider;
  * Ask UI, the top bar: the Ask button beside the search. It does what ⌘J does: opens Ask, brings it
  * in front of Evidence, or closes it. Pressed while Ask is open. While Ask is closed and something
  * in it waits on the person (a turn that stopped with "Needs you", a card nobody pressed), it
- * carries the blue dot that means the next act is theirs (DESIGN.md), named in its label too.
+ * carries the blue dot that means the next act is theirs (DESIGN.md), named in its label too, and
+ * opens that conversation (audit B1).
  */
 export function AskButton() {
   const launch = useContext(Launch);
   const { askWaiting } = useShellState();
   if (!launch) return null;
-  const waiting = askWaiting && !launch.open;
+  const waiting = !!askWaiting && !launch.open;
   return (
     <button
       type="button"

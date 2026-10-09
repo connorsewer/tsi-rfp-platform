@@ -92,6 +92,8 @@ export interface AskSnapshot {
   read_from: string | null;
   /** Where each loaded turn's changes stand for Undo this turn, by turn; a turn that changed nothing has none. */
   undo: Record<string, TurnUndo>;
+  /** Audit B1: why the conversation in the address can't be shown (it isn't this person's, or the link is wrong), as the app says it. What they ask next starts a new one. */
+  missing: string | null;
 }
 
 /** How a sent message went: the turn's status once its stream ended ("running" when it dropped and the turn runs on), or why it didn't start. */
@@ -183,7 +185,7 @@ export function perFrame<T extends object>(
   };
 }
 
-const EMPTY: AskSnapshot = { conversation: null, turns: [], sources: {}, role: null, acts: false, spend: null, conversations: [], link: "idle", pause_usd: null, earlier: false, cards: {}, changes: {}, read_from: null, undo: {} };
+const EMPTY: AskSnapshot = { conversation: null, turns: [], sources: {}, role: null, acts: false, spend: null, conversations: [], link: "idle", pause_usd: null, earlier: false, cards: {}, changes: {}, read_from: null, undo: {}, missing: null };
 
 type Cards = { cards?: Record<string, CardView>; changes?: Record<string, ChangeRow[]>; read_from?: string | null; undo?: Record<string, TurnUndo> };
 
@@ -229,11 +231,20 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
   const streaming = useRef<string | null>(null);
   const poll = useRef<ReturnType<typeof setTimeout> | null>(null);
   const idRef = useRef(id);
+  // The conversation in the address can't be read: the next message starts a new one rather than being refused again.
+  const missing = useRef(false);
 
   /** Reads the conversation's latest turns back; returns its last turn's status. */
   const load = useCallback(async (conversation_id: string | null): Promise<TurnStatus | null> => {
     const url = conversation_id && conversation_id !== "new" ? `${ENDPOINT}?conversation=${encodeURIComponent(conversation_id)}&limit=${PAGE_TURNS}` : ENDPOINT;
     const res = await fetch(url, { cache: "no-store" }).catch(() => null);
+    if (res?.status === 404 && conversation_id) {
+      const gone = await readJson<{ missing?: boolean; message?: string; role: string; acts?: boolean; spend: MySpend; conversations?: ConversationRow[] }>(res);
+      if (!gone?.missing || idRef.current !== conversation_id) return null;
+      missing.current = true;
+      setSnap((s) => ({ ...s, role: gone.role, acts: !!gone.acts, spend: gone.spend, conversations: gone.conversations ?? s.conversations, conversation: null, missing: gone.message ?? "That conversation can't be found." }));
+      return null;
+    }
     if (!res?.ok) return null;
     const body = await readJson<{ role: string; acts?: boolean; spend: MySpend; conversations?: ConversationRow[]; conversation?: ConversationRow; turns?: SavedTurn[]; earlier?: boolean; sources?: Record<string, Source> } & Cards>(res);
     if (!body || idRef.current !== conversation_id) return null;
@@ -313,6 +324,7 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
 
   useEffect(() => {
     idRef.current = id;
+    missing.current = false;
     if (streaming.current) return;
     setSnap((s) => ({ ...EMPTY, role: s.role, acts: s.acts, spend: s.spend, conversations: s.conversations, pause_usd: s.pause_usd }));
     void load(id);
@@ -349,7 +361,7 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
 
   const send = useCallback(
     async (message: string, context: TurnContext, replaces_turn_id?: string | null): Promise<Sent> => {
-      const conversation_id = id && id !== "new" ? id : undefined;
+      const conversation_id = id && id !== "new" && !missing.current ? id : undefined;
       const pending: ShownTurn = {
         turn_id: "pending",
         status: "running",
@@ -393,6 +405,8 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
       setSnap((s) => ({ ...s, turns: s.turns.map((t) => (t.turn_id === "pending" ? { ...t, turn_id } : t)) }));
       if (named && named !== id) {
         idRef.current = named;
+        missing.current = false;
+        setSnap((s) => ({ ...s, missing: null }));
         onNamed(named);
       }
       return follow(res.body, turn_id, [], named ?? conversation_id ?? null);
