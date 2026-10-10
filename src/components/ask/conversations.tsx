@@ -1,7 +1,8 @@
 "use client";
 
-import { Ellipsis, History, Pin } from "lucide-react";
+import { Ellipsis, History, Pin, Users } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { toast } from "sonner";
 import { FormError } from "@/components/tsi/form-error";
 import { Segmented } from "@/components/tsi/sub-nav";
 import { Button } from "@/components/ui/button";
@@ -15,7 +16,7 @@ import type { ConversationItem, ConversationView } from "@/lib/ask/conversations
 /**
  * R8 (D-188): Conversations, where the History button opens. A search over the person's own
  * conversations (titles and the questions in them), three views (This RFP on an RFP's pages,
- * Pinned, Recent) and, on each row, Rename, Pin and Delete. It adds no live region (the panel keeps
+ * Pinned, Recent) and, on each row, Rename, Pin, Share (R8b, D-190) and Delete. It adds no live region (the panel keeps
  * its one), no tablist (the views are a Segmented control) and no disabled control: a delete that
  * must wait says why in the menu instead. At full size with room (R9) the same list stands as the
  * workspace's left column, `ConversationsColumn`, and the History button isn't drawn.
@@ -28,6 +29,19 @@ export const HELD_LINE: Record<NonNullable<Item["held"]>, string> = {
   running: "Ask is still working in it: delete it once that finishes.",
   card: "Its card on Needs you is still waiting: decide it first.",
 };
+/** R8b: what Share says once the link is on the clipboard. */
+export const SHARED_LINE = "Link copied. Teammates who open it see this conversation as you saw it, read only.";
+
+/**
+ * R8b: the link Share copies: Ask open on the conversation over Today, the page everyone signed in
+ * has, and one that never moves on arrival (an RFP's own address lands on its stage and keeps only
+ * its act's query). Never the page the sharer happened to be on, which could be one only their role
+ * sees. The link is no key: every read is checked as its reader.
+ */
+export function shareLink(conversation_id: string, origin: string): string {
+  return `${origin}/today?ask=${encodeURIComponent(conversation_id)}`;
+}
+
 export const DELETE_LINE = "Delete this conversation? Its words go and can't be brought back; what it changed stays on Activity.";
 
 const ICON_BUTTON = "inline-grid size-7 place-items-center rounded-sm text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring";
@@ -166,16 +180,27 @@ function Row({ c, zone, current, onStep, onPick, onReplace, onDeleted }: { c: It
   const [pending, setPending] = useState(false);
   const title = c.title ?? "A conversation";
 
-  const act = async (method: "PATCH" | "DELETE", body: Record<string, unknown>, done: (r: { conversation?: Item }) => void) => {
+  const act = async (method: "PATCH" | "DELETE", body: Record<string, unknown>, done: (r: { conversation?: Item }) => void | Promise<void>) => {
     if (pending) return;
     setPending(true);
     const r = await call(method, { id: c.conversation_id, ...body });
     setPending(false);
     if (!r.ok) return setError(r.message);
     setError(null);
-    done(r);
+    await done(r);
   };
   const leave = () => (setMode("idle"), setName(c.title ?? ""), setError(null));
+  // Share copies the link each time it's pressed; the toast says so, or gives the link when the clipboard refuses.
+  const share = () =>
+    void act("PATCH", { shared: true }, async (r) => {
+      if (r.conversation) onReplace(r.conversation);
+      const link = shareLink(c.conversation_id, window.location.origin);
+      const copied = await navigator.clipboard.writeText(link).then(
+        () => true,
+        () => false,
+      );
+      toast(copied ? SHARED_LINE : `Shared. Copy its link: ${link}`);
+    });
 
   if (mode === "rename")
     return (
@@ -230,6 +255,12 @@ function Row({ c, zone, current, onStep, onPick, onReplace, onDeleted }: { c: It
               <span className="sr-only">Pinned</span>
             </>
           )}
+          {c.shared_at && (
+            <>
+              <Users aria-hidden className="size-3 shrink-0 text-tertiary" />
+              <span className="sr-only">Shared</span>
+            </>
+          )}
           <span className="min-w-0 truncate text-table">{title}</span>
         </span>
         {c.matched && <span className="w-full truncate text-meta text-muted-foreground">{c.matched}</span>}
@@ -242,6 +273,8 @@ function Row({ c, zone, current, onStep, onPick, onReplace, onDeleted }: { c: It
         <DropdownMenuContent align="end" className="w-64">
           <DropdownMenuItem onClick={() => setMode("rename")}>Rename</DropdownMenuItem>
           <DropdownMenuItem onClick={() => void act("PATCH", { pinned: !c.pinned_at }, (r) => r.conversation && onReplace(r.conversation))}>{c.pinned_at ? "Unpin" : "Pin"}</DropdownMenuItem>
+          <DropdownMenuItem onClick={share}>Share</DropdownMenuItem>
+          {c.shared_at && <DropdownMenuItem onClick={() => void act("PATCH", { shared: false }, (r) => r.conversation && onReplace(r.conversation))}>Stop sharing</DropdownMenuItem>}
           {c.held ? <p className="px-1.5 py-1 text-meta text-pretty text-muted-foreground">{HELD_LINE[c.held]}</p> : <DropdownMenuItem variant="destructive" onClick={() => setMode("delete")}>Delete</DropdownMenuItem>}
         </DropdownMenuContent>
       </DropdownMenu>

@@ -7,6 +7,7 @@ import { defineView } from "../view";
 export const debriefView = defineView({
   route: "/rfps/[rfp_id]/submission/debrief",
   title: "Debrief",
+  roleShaped: true,
   read: ({ db, principal, params }) => {
     const p = debriefPage(db, params.rfp_id, principal.role !== "viewer");
     if (!p) return null;

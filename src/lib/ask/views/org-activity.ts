@@ -12,6 +12,7 @@ import { defineView } from "../view";
 export const orgActivityView = defineView({
   route: "/settings/system/activity",
   title: "Activity across every RFP",
+  roleShaped: true,
   read: ({ db, principal, search }) => {
     if (principal.role !== "super_admin") return { only_a_super_admin_can_see_this: true };
     const v = orgActivity(db, filtersFrom(search));

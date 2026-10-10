@@ -15,6 +15,7 @@ import { defineView, viewerOf } from "../view";
 export const settingsView = defineView({
   route: "/settings",
   title: "Team",
+  roleShaped: true,
   read: ({ db, principal }) => {
     const you = viewerOf(db, principal);
     const roles = ACCOUNT_ROLE.map((r) => ({ role: r, label: ROLE_LABEL[r], can: ROLE_HINT[r] }));

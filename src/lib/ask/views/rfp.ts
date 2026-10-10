@@ -25,6 +25,7 @@ const FILES_SHOWN = 8;
 export const rfpView = defineView({
   route: "/rfps/[rfp_id]",
   title: "The RFP",
+  roleShaped: true,
   read: async (ctx) => {
     const { db, principal, params } = ctx;
     const { rfp_id } = params;

@@ -11,6 +11,7 @@ import { ITEM_KINDS, MAX_ITEMS } from "@/lib/ask/items";
 import { withKeepalive } from "@/lib/ask/keepalive";
 import { MAX_MENTIONS } from "@/lib/ask/mentions";
 import { citedIds, sourcesFor } from "@/lib/ask/sources";
+import { sharedFor, sharedRead } from "@/lib/ask/shared";
 import { spendOf, turnSpend } from "@/lib/ask/spend";
 import { conversationsFor, isMarked, loadConversation, loadTurn, openConversation, readFromOutside, scrub } from "@/lib/ask/store";
 import { startAskTurn, stopTurn } from "@/lib/ask/turn";
@@ -35,7 +36,8 @@ export const dynamic = "force-dynamic";
  *   turns, parts, what each turn spent, what its citations stand for now, the cards its turns made,
  *   the answer words they proposed, and what Undo this turn can still take back (step 2), all of them or (H7) the last `limit` before
  *   the turn `before`; or one turn by its id (`turn`), which is how the panel comes back to a running
- *   turn after a reload or a dropped stream, from what was saved at each step.
+ *   turn after a reload or a dropped stream, from what was saved at each step. A conversation a
+ *   teammate shared reads read only (R8b, `sharedRead`); `turn` stays the owner's.
  * - DELETE stops a running turn (Esc).
  *
  * Everything is off unless Ask is on (`askOn`).
@@ -151,6 +153,9 @@ export async function GET(request: NextRequest) {
   const limit = Limit.safeParse(query.get("limit") ?? undefined);
   if (!limit.success) return NextResponse.json(refusal("request_shape", { says: `A limit is a number of turns from 1 to ${MAX_TURNS}.` }), { status: 400 });
   const loaded = loadConversation(db, principal, id, { before: query.get("before"), limit: limit.data });
+  // R8b (D-190): a teammate's conversation they shared reads read only, if this person could see everything it read.
+  const shared = loaded ? null : sharedFor(db, principal, id);
+  if (shared) return NextResponse.json({ ok: true, role: principal.role, acts: false, spend, ...sharedRead(db, principal, shared, { before: query.get("before"), limit: limit.data }) });
   // Audit B1: a conversation that isn't this person's, or a wrong link, says so, with what the panel says around it (their role, what Ask may do, their allowance, their conversations).
   if (!loaded) return NextResponse.json({ ...refusal("conversation_missing"), missing: true, role: principal.role, acts, spend, conversations: conversationsFor(db, principal) }, { status: 404 });
   const spent = turnSpend(

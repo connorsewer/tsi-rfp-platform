@@ -28,7 +28,11 @@ vi.mock("@/lib/ai-gateway/providers", async () => {
 
 import { getDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
+import { endTurn, startTurn } from "@/lib/ask/store";
+import { PATCH as CONVERSATIONS } from "./conversations/route";
+import { POST as PRESS } from "./press/route";
 import { POST as RETRY } from "./retry/route";
+import { POST as UNDO } from "./undo/route";
 import { DELETE, GET, POST } from "./route";
 import { GET as WORKFLOWS } from "./workflows/route";
 
@@ -208,6 +212,42 @@ describe("/api/ask", () => {
     getDb().update(S.ask_conversations).set({ marked_at: "2026-10-09T12:00:00.000Z" }).where(eq(S.ask_conversations.conversation_id, conversation)).run();
     expect((await (await GET(new NextRequest(`${url}?conversation=${conversation}`))).json()).read_from).toBe("text from outside TSI");
     vi.stubEnv("ASK_ACTS", "");
+  });
+
+  // R8b (D-190): a teammate's shared conversation reads read only, and nothing in it is the reader's to write.
+  it("reads a teammate's shared conversation read only, and refuses every write into it", async () => {
+    const db = getDb();
+    db.insert(S.people).values({ person_id: "p-wyn", name: "Wyn Okafor" }).run();
+    const wyn = { person_id: "p-wyn", actor_id: "wyn.okafor", role: "writer" as const, via: "ask" as const, correlation_id: "c" };
+    const conversation_id = db.insert(S.ask_conversations).values({ person_id: "p-wyn", actor_id: "wyn.okafor", scope: "across", title: "Due this week" }).returning().get().conversation_id;
+    const started = startTurn(db, wyn, { conversation_id, message: [{ type: "text", text: "What's due?" }], tier: "reasoning", context: { path: "/library" } });
+    if (!("turn_id" in started)) throw new Error("no turn");
+    endTurn(db, started.turn_id, "failed", "The provider went away.");
+    const json = (body: unknown) => ({ method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+
+    expect((await GET(new NextRequest(`${url}?conversation=${conversation_id}`))).status).toBe(404);
+    db.update(S.ask_conversations).set({ shared_at: "2026-10-10T12:00:00.000Z" }).where(eq(S.ask_conversations.conversation_id, conversation_id)).run();
+    const read = await GET(new NextRequest(`${url}?conversation=${conversation_id}&limit=20`));
+    expect(read.status).toBe(200);
+    const body = await read.json();
+    expect(body).toMatchObject({ ok: true, acts: false, shared: { by: "Wyn Okafor" }, conversation: { conversation_id, title: "Due this week" }, cards: {}, changes: {}, undo: {}, read_from: null, earlier: false });
+    expect(body).not.toHaveProperty("conversations");
+    expect(body.turns).toEqual([expect.objectContaining({ turn_id: started.turn_id, status: "failed", parts: [{ role: "user", part: { type: "text", text: "What's due?" } }] })]);
+    expect(body.turns[0]).not.toHaveProperty("spent_usd");
+
+    // Its turn by id, a message into it, Retry, Stop, Undo and a change to the conversation all read as someone else's.
+    expect((await GET(new NextRequest(`${url}?turn=${encodeURIComponent(started.turn_id)}`))).status).toBe(404);
+    expect((await post({ conversation_id, message: "And next week?", context: { path: "/today" } })).status).toBe(403);
+    expect((await RETRY(new NextRequest(`${url}/retry`, json({ turn_id: started.turn_id })))).status).toBe(404);
+    expect(await (await DELETE(new NextRequest(`${url}?turn=${encodeURIComponent(started.turn_id)}`, { method: "DELETE" }))).json()).toEqual({ ok: true, stopped: false });
+    expect(await (await UNDO(new NextRequest(`${url}/undo`, json({ turn_id: started.turn_id })))).json()).toMatchObject({ ok: false });
+    expect(await (await PRESS(new NextRequest(`${url}/press`, json({ card_id: "no-such-card", decision: "accepted" })))).json()).toMatchObject({ ok: false });
+    for (const change of [{ title: "Mine now" }, { pinned: true }, { shared: false }]) {
+      const res = await CONVERSATIONS(new NextRequest(`${url}/conversations`, { ...json({ id: conversation_id, ...change }), method: "PATCH" }));
+      expect(res.status, JSON.stringify(change)).toBe(404);
+    }
+    expect(db.select().from(S.ask_turns).where(eq(S.ask_turns.conversation_id, conversation_id)).all()).toMatchObject([{ status: "failed" }]);
+    expect(db.select().from(S.ask_conversations).where(eq(S.ask_conversations.conversation_id, conversation_id)).get()).toMatchObject({ title: "Due this week", pinned_at: null, shared_at: "2026-10-10T12:00:00.000Z" });
   });
 
   it("stops only the person's own turn", async () => {

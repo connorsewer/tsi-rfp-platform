@@ -159,14 +159,6 @@ export function pressGate(db: Db, card_id: string, lookup: (name: string) => Act
 }
 
 /**
- * Whether the card was made in a conversation its owner has shared with the RFP team (WO-ask step
- * 3). Only then may someone else press it. A card made outside a turn is never shared.
- */
-function shared(db: Db, card: Pick<Card, "batch_id">): boolean {
-  return !!db.select({ at: ask_conversations.shared_at }).from(ask_turns).innerJoin(ask_conversations, eq(ask_conversations.conversation_id, ask_turns.conversation_id)).where(eq(ask_turns.turn_id, card.batch_id)).get()?.at;
-}
-
-/**
  * Whether the card's conversation has read text from outside TSI (WO-ask step 2, D-181). A press
  * runs the act as Ask ran it, so what it writes says so, as an act Ask runs itself does (S2d-2).
  */
@@ -193,7 +185,7 @@ function refusalOf(result: unknown): ActionRefusal {
  * review sends it; else the one it was proposed on), exactly as one change on the page does, owner rule included: a proposed change to an answer is the RFP's, as
  * on the review page, so any writer may decide one whoever's turn proposed it. An act card is its
  * maker's. An act is checked in order: the card is still
- * pending, it is the presser's own card (or its conversation is shared), it is still sealed as
+ * pending, it is the presser's own card (a shared conversation is read only, D-190), it is still sealed as
  * made, the person may run it, the preview drawn again read the same versions (else `moved_on`),
  * and the edits touch only fields the card offers. Then it runs through `runAction`. The card's
  * maker presses on the card's turn, so their Undo this turn finds what it wrote; anyone else
@@ -230,7 +222,7 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
 
   const card = row as Card;
   const mine = card.created_by === principal.actor_id;
-  if (!mine && !shared(db, card)) return refusal("card_not_mine", { owner: makerOf(db, card.created_by) });
+  if (!mine) return refusal("card_not_mine", { owner: makerOf(db, card.created_by) });
   // A fresh card goes on the maker's turn, in the old one's place: only the maker makes one (audit B5).
   if (body.decision === "fresh" && !mine) return refusal("card_fresh_theirs", { owner: makerOf(db, card.created_by) });
   // The maker presses on the card's turn, so every event the press writes names that turn, as an act Ask ran does (oversight L1 on #381),
@@ -561,11 +553,6 @@ export async function cardViews(
     const reverses = (e.metadata as Record<string, unknown> | null)?.reverses;
     if (typeof reverses === "string") undoneBy.set(reverses, e.actor_id);
   }
-  const sharedTurn = new Map<string, boolean>();
-  const isShared = (row: Card) => {
-    if (!sharedTurn.has(row.batch_id)) sharedTurn.set(row.batch_id, shared(db, row));
-    return sharedTurn.get(row.batch_id)!;
-  };
   const name = (actor_id: string | null | undefined) => deciderOf(db, actor_id);
   const records_as = nameOf(db, principal.actor_id, "you");
   const writes = principal.role === "writer" || principal.role === "super_admin";
@@ -586,7 +573,7 @@ export async function cardViews(
               ? refusal("role_writer")
               : def.who === "super_admin" && principal.role !== "super_admin"
                 ? refusal("role_super_admin")
-                : !mine && !isShared(row)
+                : !mine
                   ? refusal("card_not_mine", { owner: makerOf(db, row.created_by) })
                   : rfp && isClosed(rfp.lifecycle_state)
                     ? closedRefusal(rfp.lifecycle_state)
@@ -624,7 +611,7 @@ export async function cardViews(
       stale: now?.stale ?? null,
       fresh: !!now?.fresh,
       // Leaving a card needs what a press needs, short of an open RFP and a card that still reads as made.
-      dismiss: waiting && !!def && cardable(def) && askActsOn() && writes && (def.who !== "super_admin" || principal.role === "super_admin") && (mine || isShared(row)),
+      dismiss: waiting && !!def && cardable(def) && askActsOn() && writes && (def.who !== "super_admin" || principal.role === "super_admin") && mine,
       replaced_by,
     };
   }

@@ -180,7 +180,7 @@ describe("press (H2)", () => {
     expect([...events("proposed_change.accepted"), ...events("proposed_change.rejected")]).toEqual([]);
   });
 
-  it("lets someone else press a card once its conversation is shared, on their own press, so the maker's Undo this turn leaves it alone", async () => {
+  it("never lets someone else press a card, even once its conversation is shared: a shared conversation is read only (D-190)", async () => {
     const { db, rfp_id, events } = setup();
     const convo = openConversation(db, joanna, { scope: "rfp", rfp_id });
     if (!convo.ok) throw new Error(convo.message);
@@ -189,15 +189,11 @@ describe("press (H2)", () => {
     const made = await mintCard(db, rename, { ...joanna, correlation_id: turn.turn_id, turn_id: turn.turn_id }, { rfp_id, task_id: "t1", title: "Call SGI's buyer" });
     if (!made.ok) throw new Error(made.message);
     expect(await press(db, neil, { card_id: made.card_id, decision: "accepted" }, lookup)).toMatchObject({ ok: false, code: "not_allowed" });
-
     db.update(S.ask_conversations).set({ shared_at: "2026-10-09T12:00:00.000Z" }).run();
-    expect(await press(db, neil, { card_id: made.card_id, decision: "accepted" }, lookup)).toMatchObject({ ok: true });
-    expect(events("task.renamed")).toMatchObject([{ actor_id: "neil.brooks", correlation_id: "press-1" }]);
-    expect(events("proposed_change.accepted")).toMatchObject([{ actor_id: "neil.brooks", correlation_id: "press-1", metadata: { batch_id: turn.turn_id } }]);
-    // Nor do they name her turn.
-    for (const e of [...events("task.renamed"), ...events("proposed_change.accepted")]) expect(e.metadata).not.toHaveProperty("turn_id");
-    // Joanna's turn holds only the card it made.
-    expect(db.select().from(S.workflow_events).where(eq(S.workflow_events.correlation_id, turn.turn_id)).all().map((e) => e.event_type)).toEqual(["proposed_change.proposed"]);
+    expect(await press(db, neil, { card_id: made.card_id, decision: "accepted" }, lookup)).toMatchObject({ ok: false, code: "not_allowed" });
+    expect(await press(db, neil, { card_id: made.card_id, decision: "rejected" }, lookup)).toMatchObject({ ok: false, code: "not_allowed" });
+    expect(events("task.renamed")).toEqual([]);
+    expect(await press(db, joanna, { card_id: made.card_id, decision: "accepted" }, lookup)).toMatchObject({ ok: true });
   });
 
   it("refuses a card whose version moved, and writes nothing (moved_on)", async () => {
@@ -400,11 +396,12 @@ describe("cardViews", () => {
     expect((await views(db, joanna, ["turn-r"]))[made.card_id]).toMatchObject({ undo: "reversed", lasting: null, held: null });
   });
 
-  it("says why someone else can't press it, until the conversation is shared", async () => {
+  it("says why someone else can't press it, shared or not", async () => {
     const { db, turn_id, card_id } = await onTurn();
-    expect((await views(db, neil, [turn_id]))[card_id].held).toBe("That press didn't count: the card belongs to Joanna Neal. They can press it, or share the conversation with the RFP team.");
+    const theirs = "That press didn't count: the card belongs to Joanna Neal. They can press it.";
+    expect((await views(db, neil, [turn_id]))[card_id]).toMatchObject({ held: theirs, dismiss: false });
     db.update(S.ask_conversations).set({ shared_at: "2026-10-09T12:00:00.000Z" }).run();
-    expect((await views(db, neil, [turn_id]))[card_id].held).toBeNull();
+    expect((await views(db, neil, [turn_id]))[card_id]).toMatchObject({ held: theirs, dismiss: false });
     expect((await views(db, { ...neil, role: "viewer" }, [turn_id]))[card_id].held).toBe("That change wasn't made: your role reads this but doesn't change it. A writer or a super admin can make it.");
   });
 
@@ -508,12 +505,10 @@ describe("a card's states (audit B5)", () => {
     expect(mine).toMatchObject({ stale: "Nothing was changed: the task changed after this card was made. Make a fresh card to act on it as it is now.", fresh: true, dismiss: true, held: null });
     expect(message(await press(db, joanna, { card_id, decision: "accepted" }, look))).toBe(mine.stale);
 
-    // Someone she shared it with hears who can make a fresh one, and can't make it themselves.
+    // Someone she shared it with reads it, and presses nothing on it (D-190).
     share();
-    const theirs = (await views(db, neil, [turn_id]))[card_id];
-    expect(theirs).toMatchObject({ stale: "Nothing was changed: the task changed after this card was made. Joanna Neal can make a fresh card.", fresh: false, dismiss: true });
-    expect(message(await press(db, neil, { card_id, decision: "accepted" }, look))).toBe(theirs.stale);
-    expect(await press(db, neil, { card_id, decision: "fresh" }, look)).toMatchObject({ ok: false, code: "not_allowed", message: "No fresh card was made: the card belongs to Joanna Neal. They can make a fresh card from it." });
+    expect((await views(db, neil, [turn_id]))[card_id]).toMatchObject({ held: "That press didn't count: the card belongs to Joanna Neal. They can press it.", fresh: false, dismiss: false });
+    expect(await press(db, neil, { card_id, decision: "fresh" }, look)).toMatchObject({ ok: false, code: "not_allowed" });
     expect(runs).toBe(0);
   });
 
@@ -606,12 +601,12 @@ describe("a card's states (audit B5)", () => {
     expect((await views(db, joanna, [turn_id]))[waiting.card_id].decided).toEqual({ line: "Left when Joanna Neal undid this turn. Nothing changed.", ran: false });
   });
 
-  it("writes nothing down as the act's for a press on someone else's turn, which their Undo never takes back", async () => {
+  it("runs nothing on someone else's turn, shared or not", async () => {
     const { db, turn_id, card_id, share, events } = await onTurn();
     share();
-    expect(await press(db, neil, { card_id, decision: "accepted" }, look)).toMatchObject({ ok: true });
-    expect(events("proposed_change.accepted")[0].metadata).not.toHaveProperty("wrote");
-    expect((await views(db, joanna, [turn_id]))[card_id].decided).toEqual({ line: "Renamed to Call SGI's buyer. Recorded by Neil Brooks.", ran: true });
+    expect(await press(db, neil, { card_id, decision: "accepted" }, look)).toMatchObject({ ok: false, code: "not_allowed" });
+    expect(events("proposed_change.accepted")).toEqual([]);
+    expect((await views(db, joanna, [turn_id]))[card_id]).toMatchObject({ decision: "pending", held: null });
   });
 
   it("lets nobody dismiss a card they can't press, and the maker dismiss one on an RFP closed since", async () => {

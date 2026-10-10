@@ -104,8 +104,8 @@ describe("Copy on a table block (R7 §5)", () => {
 describe("the actions row (R7 §1, oversight's rulings)", () => {
   it("is one named group; Edit is the latest turn's while idle; Ask again only on a turn that changed nothing", () => {
     expect(view).toMatch(/<Actions\s+aria-label="This answer"/);
-    expect(view).toMatch(/const edits = latest && idle;/);
-    expect(view).toMatch(/const again = !failed && idle && !acted && \(turn\.status === "done" \|\| turn\.status === "stopped"\) && !shown\.some\(\(p\) => p\.kind === "card"\);/);
+    expect(view).toMatch(/const edits = !readOnly && latest && idle;/);
+    expect(view).toMatch(/const again = !readOnly && !failed && idle && !acted && \(turn\.status === "done" \|\| turn\.status === "stopped"\) && !shown\.some\(\(p\) => p\.kind === "card"\);/);
     expect(view).toMatch(/acted=\{!!undo \|\| !!changes\?\.length\}/);
   });
 

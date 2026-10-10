@@ -199,6 +199,7 @@ export const TurnView = memo(function TurnView({
   undo,
   answered,
   actions,
+  sharedBy,
 }: {
   turn: ShownTurn;
   /** The conversation's last turn: only its question can be edited and only its buttons act. */
@@ -219,6 +220,8 @@ export const TurnView = memo(function TurnView({
   /** The question asked next, after this turn: on an earlier turn, the choice it took, if it was one. */
   answered: string | null;
   actions: TurnActions;
+  /** R8b (D-190): a teammate's shared conversation, read only, and who shared it. Nothing in it is the reader's to press. */
+  sharedBy?: string | null;
 }) {
   const zone = useZone();
   const shown = useMemo(() => pieces(turn.parts, turn.live), [turn.parts, turn.live]);
@@ -234,7 +237,9 @@ export const TurnView = memo(function TurnView({
     return citedSources(numbered(shown), cited, sources);
   }, [shown, sources, turn.live]);
   const left = useMemo(() => (turn.live ? [] : leftIn(turn.parts)), [turn.parts, turn.live]);
-  const can = latest && idle;
+  // In a teammate's shared conversation nothing acts: no choice, Edit, Ask again, Keep going or Retry.
+  const mine = !sharedBy;
+  const can = mine && latest && idle;
   return (
     <article className="group/turn flex flex-col gap-2.5" aria-label="A question and its answer">
       <div className="flex flex-col gap-1.5 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1">
@@ -274,17 +279,17 @@ export const TurnView = memo(function TurnView({
         ) : piece.kind === "open" ? (
           <OpenLink key={i} href={piece.href} page={piece.page} row={piece.row} />
         ) : (
-          <ClarifyView key={i} q={piece.q} latest={latest} idle={idle} answered={answered} send={actions.send} />
+          <ClarifyView key={i} q={piece.q} latest={mine && latest} idle={idle} answered={answered} send={actions.send} />
         ),
       )}
 
       {used.length > 0 && <Sources list={used} />}
 
-      {!turn.live && turn.status !== "running" && <TurnRow turn={turn} shown={shown} sources={sources} latest={latest} idle={idle} acted={!!undo || !!changes?.length} actions={actions} />}
+      {!turn.live && turn.status !== "running" && <TurnRow turn={turn} shown={shown} sources={sources} latest={latest} idle={idle} acted={!!undo || !!changes?.length} actions={actions} readOnly={!mine} />}
 
       {!turn.live && <TurnChanges rows={changes ?? NO_ROWS} left={left} decideHere={decideHere} decide={actions.decideChange} />}
 
-      <Ending turn={turn} can={can} spend={spend} zone={zone} actions={actions} />
+      {sharedBy ? <SharedEnding turn={turn} by={sharedBy} /> : <Ending turn={turn} can={can} spend={spend} zone={zone} actions={actions} />}
 
       {!turn.live && turn.status !== "running" && <UndoTurn state={undo} idle={idle} undo={() => actions.undo(turn.turn_id)} />}
     </article>
@@ -367,6 +372,7 @@ function TurnRow({
   idle,
   acted,
   actions,
+  readOnly = false,
 }: {
   turn: ShownTurn;
   shown: Piece[];
@@ -376,11 +382,13 @@ function TurnRow({
   /** The turn changed something, or proposed new words: asking it again could do that twice. */
   acted: boolean;
   actions: TurnActions;
+  /** R8b: a teammate's shared conversation, where only Copy is the reader's. */
+  readOnly?: boolean;
 }) {
   const failed = turn.status === "failed";
   const copies = !failed && shown.some((p) => p.kind === "text" || p.kind === "clarify" || p.kind === "card" || p.kind === "block" || p.kind === "block-says");
-  const edits = latest && idle;
-  const again = !failed && idle && !acted && (turn.status === "done" || turn.status === "stopped") && !shown.some((p) => p.kind === "card");
+  const edits = !readOnly && latest && idle;
+  const again = !readOnly && !failed && idle && !acted && (turn.status === "done" || turn.status === "stopped") && !shown.some((p) => p.kind === "card");
   if (!copies && !edits && !again) return null;
   return (
     <Actions
@@ -412,6 +420,20 @@ function Note({ children, action }: { children: React.ReactNode; action?: React.
       {action && <div className="flex flex-wrap gap-1.5">{action}</div>}
     </div>
   );
+}
+
+/**
+ * R8b: how a turn in a teammate's shared conversation ended, for the reader. A turn waiting on its
+ * owner (a card, a choice, a pause) says who it waits on; any other ending says what happened, with
+ * nothing to press and no spend, which is the owner's.
+ */
+function SharedEnding({ turn, by }: { turn: ShownTurn; by: string }) {
+  const waits = turn.waiting || turn.status === "needs_you" || turn.status === "paused";
+  if (waits) return <Note>Waiting on {by}.</Note>;
+  // The allowance was the owner's, not the reader's.
+  if (turn.status === "over_allowance") return <Note>Ask stopped: {by}&rsquo;s AI allowance for that week was used up.</Note>;
+  const words = endingWords(turn, null, "UTC");
+  return words ? <Note>{words.says}</Note> : null;
 }
 
 function Ending({ turn, can, spend, zone, actions }: { turn: ShownTurn; can: boolean; spend: MySpend | null; zone: string; actions: TurnActions }) {
