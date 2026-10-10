@@ -14,6 +14,7 @@ import { dismissStepAction, retryStepAction } from "./chain-actions";
 import { getDb } from "@/lib/domain/db";
 import { rfpBrief } from "@/lib/rfp/brief";
 import { rfpFrameForPage } from "@/lib/rfp/frame";
+import { hiddenRfp } from "@/lib/shell/missing";
 import { me, myActs, myViewer, seesSuperAdminEdits } from "@/lib/shell/me";
 import { signInOn } from "@/lib/shell/actor";
 import { rfpDeletePreview } from "@/lib/rfp/delete";
@@ -38,7 +39,8 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
   const signed = await me();
   const { rfp_id } = await params;
   const db = getDb();
-  const frame = rfpFrameForPage(db, rfp_id);
+  // D-132: someone else's practice RFP reads as one that was never there (the proxy answers its 404 first).
+  const frame = hiddenRfp(db, rfp_id, signed.actorId) ? null : rfpFrameForPage(db, rfp_id);
   if (!frame) notFound();
   const acts = (await myActs()).filter((a) => a.rfpId === rfp_id);
   const status = chainStatus(db, rfp_id, await myViewer(), new Date(), acts);
