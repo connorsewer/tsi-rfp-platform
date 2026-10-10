@@ -48,9 +48,9 @@ The spend ceiling works the same as on the laptop: the gateway refuses OpenAI ca
    | `OPENAI_SPEND_CEILING_USD` | `10` |
    | `TYPESAFE_API_KEY` | optional; the judge falls back to the LLM without it |
    | `SEED_FIXTURE_ON_EMPTY` | `1` only if starting from the fixture (below) |
-   | `CRM_CLIENT_ID`, `CRM_CLIENT_SECRET`, `CRM_REFRESH_TOKEN` | the CRM connection (D-136): a Zoho Self Client and a refresh token (read scopes for D-136, `ZohoCRM.modules.ALL` to write back, D-139). Without them Settings › CRM offers only the Excel import |
+   | `CRM_CLIENT_ID`, `CRM_CLIENT_SECRET`, `CRM_REFRESH_TOKEN` | the CRM connection (D-136): a Zoho Self Client and a refresh token minted with exactly these scopes: `ZohoCRM.modules.ALL,ZohoCRM.settings.fields.READ,ZohoCRM.users.READ,ZohoCRM.org.READ` (records, notes and search in every module the app reads or writes; the RFP module's fields; CRM users for Owner and Proposal Lead; the org name for Test connection). A token missing one fails with OAUTH_SCOPE_MISMATCH: mint a new one and replace `CRM_REFRESH_TOKEN`. Without the three keys Settings › CRM offers only the Excel import |
    | `CRM_SYNC` | `off` stops the five-minute CRM sync; Sync now still works |
-   | `CRM_WRITE` | `off` stops the sync writing app-owned fields back to the CRM (D-139); the Write button still works. Writing needs a refresh token with `ZohoCRM.modules.ALL` |
+   | `CRM_WRITE` | `off` stops the sync writing app-owned fields back to the CRM (D-139); the Write button still works. Writing needs the token scopes above |
    | `SMTP_URL` | the mail relay the app sends through (D-142), e.g. `smtp://user:password@smtp.office365.com:587` or `smtps://apikey:KEY@smtp.sendgrid.net:465`, the password URL-encoded. Without it nothing is emailed and every link is shown to copy |
    | `EMAIL_FROM` | the sender people see, e.g. `TSI RFX <rfx@tsico.com>`; the relay must be allowed to send as it |
    | `APP_URL` | optional; the site address emailed links open at. Defaults to the Railway domain |
