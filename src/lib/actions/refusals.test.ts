@@ -13,6 +13,7 @@ const ARGS: { [K in RefusalKey]: Parameters<(typeof REFUSALS)[K]> } = {
   ask_acts_off: [],
   role_writer: [],
   role_super_admin: [],
+  act_rfp_missing: [],
   closed: [{ state: "lost_closed" }],
   outside_no_card: [],
   act_failed: [{ act: "Add a task" }],

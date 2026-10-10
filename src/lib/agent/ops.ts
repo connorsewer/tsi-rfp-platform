@@ -76,6 +76,10 @@ export interface Op<S extends z.ZodRawShape = z.ZodRawShape> {
   kind: OpKind;
   input: S;
   run: (ctx: OpContext, args: z.infer<z.ZodObject<S>>) => unknown;
+  /** Served only while this holds, listed and called alike (D-192: show_table, while Ask's tables are on). */
+  when?: () => boolean;
+  /** The MCP Apps view a host draws the op's result with (D-192). */
+  ui?: { resourceUri: string };
 }
 
 export const define = <S extends z.ZodRawShape>(op: Op<S>) => op as unknown as Op;

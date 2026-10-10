@@ -6,6 +6,7 @@ import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { getDb, type Db } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
 import { isClosed } from "@/lib/rfp/lifecycle";
+import { hiddenRfp } from "@/lib/shell/missing";
 import type { UntrustedSource } from "@/lib/ask/untrusted";
 import type { Principal } from "./principal";
 import { once } from "./calls";
@@ -157,9 +158,11 @@ export function checkAction<S extends z.ZodType>(def: ActionDef<S, unknown>, pri
   if (!allowed) return refusal(def.who === "super_admin" ? "role_super_admin" : "role_writer");
 
   const rfp_id = def.rfp?.(input);
-  if (rfp_id && !def.closedOk) {
-    const state = db.select({ s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()?.s;
-    if (isClosed(state)) return closedRefusal(state);
+  if (rfp_id) {
+    const rfp = db.select({ s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+    // D-132: an RFP no row has, and someone else's practice RFP, are refused alike, before the act reads anything.
+    if (!rfp || hiddenRfp(db, rfp_id, principal.actor_id)) return refusal("act_rfp_missing");
+    if (!def.closedOk && isClosed(rfp.s)) return closedRefusal(rfp.s);
   }
   const theirs = principal.via === "button" ? undefined : def.buttonOnly?.(input);
   if (theirs) return theirs;
