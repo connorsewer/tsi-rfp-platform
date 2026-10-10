@@ -89,6 +89,9 @@ export const MATCH_WITH_ID = 0.3;
  */
 export const JOINT_PART_AT = 0.3;
 
+/** The rows precision reads and joint runs are made of: requirement rows, not artifacts, headings or boilerplate. */
+const counts = (i: ExtractedItem) => !i.artifact && i.kind !== "boilerplate" && i.kind !== "heading";
+
 const sameId = (a: string | null | undefined, b: string) => !!a && a.trim().replace(/[.):]+$/, "").toLowerCase() === b.trim().toLowerCase();
 
 function score(label: ExtractionLabel, item: ExtractedItem): number {
@@ -151,7 +154,7 @@ export function scoreExtraction(labels: ExtractionLabel[], items: ExtractedItem[
   const mandatory = counted.filter((l) => l.mandatory);
   const forms = counted.filter((l) => l.form);
 
-  const rows = items.filter((i) => !i.artifact && i.kind !== "boilerplate" && i.kind !== "heading");
+  const rows = items.filter(counts);
   const anyMatch = new Set([...pairs.map((p) => p.item.ref), ...joined]);
   const repeats = rows.filter((r) => !used.has(r.ref) && anyMatch.has(r.ref));
   const matchedRefs = new Set(rows.filter((r) => anyMatch.has(r.ref)).map((r) => r.ref));
@@ -186,7 +189,7 @@ export function scoreExtraction(labels: ExtractionLabel[], items: ExtractedItem[
  * label; every row in it counts as matched. Returns the refs of the rows so used.
  */
 function joinAdjacent(labels: ExtractionLabel[], items: ExtractedItem[], matches: Record<string, string>, used: Set<string>): string[] {
-  const rows = items.filter((i) => !i.artifact);
+  const rows = items.filter(counts);
   const joined: string[] = [];
   for (const label of labels) {
     if (matches[label.id]) continue;
