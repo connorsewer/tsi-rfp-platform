@@ -1,0 +1,99 @@
+{
+ "key": "e8268a96471e6ebeac6cf4d20c4cbdeb",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0aa68144e1d29114006aca1fec593887d28317b306ee602075:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0aa68144e1d29114006aca1fec593887d28317b306ee602075",
+     "reasoningEncryptedContent": "gAAAAABqyh_swRtuoStKsVerW4fFx3cV8lsIGdGIBdl5W7xnI2Jz1ljrDJJWCN1WXYbFhxFr_k3oF4NU0puDjIH9PySf7fIHht-2d_R5rGK1-RYyVPCpUbzUJvrrfZ5Zu6tPESmEEhIPr2ZWzsAAtPRWZz79S-9QZBe7Blh2LY9s7zq7nZjk-qVL4A121Xu6xK838YQWVfnlVak5jirlLcqAPujUqJob3jgvAEh8JCRQegiULuY5UaG9hYjMpJ4DXbP9xIK2UVogKmBrFkdI8be2WiKrEqdfdSf6FIyYw1rcK7Eb-__maGdlocxQJIkd5av04zghS8-M6Pl6UtYA0neXeVgee_Nw6CzkWqX3M66I_EF6my3fPW38-aykWb895h9K3b9OXtHFuskOgR7COAIoryHxcS3Y90MvEwNpaZyvWB-4xHq95qEk3xAHBAzKMsvPTfVmKUmajCz7HTomL8i2Uipp5rUt1T9PyElAqc0LNGfMCScHAg0FgcwMQwRf73opYDLuC15QjdHp6PjW7UUNQZltah6AKaBfkR7XV0rChBYO-NYtQ5INmZgBPkv47XCJyWRF4Ipwr36tfpt1O57q5e5u_7A_LnudZEHW0c-7R1bJ29OIlxV-mSJ9jfN-6g-jvSz2FEXEtPpUfctg1-AmJcTTIi0GTZtWLjhv4F-hYElCm2Oi3SyQjgT7BcDKdNH0WIb6VHYePqSiYqJbXzgRYyeIcFPsinEGPGgKG57u4RjJ8qkdAFZpFP8vOSK_6Iad3_GdMWo37DdlV-CVj8Frj0ob_rdIeIARFZmzRdl2qt4r_Tmw08COsk2vOh7pHmAfil9eo5GzgMdBptrtr2BUgpElEQAiOpMJfMk-V72qL96E6w1-pHuJnaegzxPtFS3ZsRXLmSASfMdLH_1ORg6m1xGKCNkqeDgKeH58AxShuVhzoZvVUVRxj13mktTKOKrsfdyelDJJ5et3Osn_vgEX1N-1Mh78ZTUdaJhSDLQLoDpDpLvyddk280UUH_XosQJ58yanSKZPEVgQibJ8-vSphRA_txnvcPsKEPM-DpjuQSdHtuokVd5fNc4Uy3rWeBujC83TED4i943XLvoYgfnDFiUt5HMbMW_0R0kkmo0DQNTh82tLnkqo4AFC4T0l3QP3qE2Ip_v4QgdHYFqA8LKHMQPtUqezuGWD4RGB_tnrLD9k7bdnrLL4y8Mh9U67J_CkoOB7oPCX"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0aa68144e1d29114006aca1fec593887d28317b306ee602075:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0aa68144e1d29114006aca1fec593887d28317b306ee602075",
+     "reasoningEncryptedContent": "gAAAAABqyh_sJd11o_yf0LAX58mWF-ivbaNs7Y6RhANKEkI_U4DEsvwJB-d60wKduI3lRVH83jiSpZAeS6Au-vChaE4e3E9Gps3ZCgsPjfyVKSGCuEVZKgHFrVDNXWedpQc3sCsxR-EwfMa9icASmnmtsc-9cTzgCSmYE8NO-zFZuxxnY2Wof5YfqBUTKHN54jyHhggWE3UNCWoJR3904w7DnUQaXVsmvV-RoLcn-ufkMKGys7ImHW3XbDaBBFqLsa7-YBo0XP_bMMDX6gvcgRj3jOzw1l2RE_zabsxGwI1MceR7TDY1CR44Wu69bpvh7sKve7ilkks330H4wIKu-KdZAd7aQ4WR0hpBBmbwDybKo_LYWnSwJWHci2AM6Y_wv44nZ29cLjH34cVUGxxUFPXXLIyT-6ynAs5IDa0VCAOoo2-zxYGDSl7G724NkDqfD1qqDL9_dLPlBimcFxmRCAaGjUF-JX0YPX3Ai7PqrHnPjTu983Yys5hBMJj3eKKu8mEF_b9mg545x5FHPrjv0KDcz1BUllsn_ByLdexH6JBxSwnE6SszI_5M7jRTDR3EurBjTvkvo8w0-WA7v_fBQznnbdjwW99LpVEcepPtruwhiLwMxiV8axDdBrdTzRH2YxmHQ-23t6UE1M1N1VzRmYkLeINymHV-SLoMpXAWhKajaJyruB-ruvoKKrp16chOeGRO5E07HgXx0bd9UA_HlXEeYKUdYU_qELR-PMtl6ceLMEGfMNazRqaicE2_tTq7o7icc9GWrbkV-c1b5r047cS-o_bj91bO1CGZdUniUd4il9TUbs5RyFrrTFhAt5LydK6GO67a6RUwQmUFD5aekxpoO2qBQfm0SUi62f7S6K87ROXmvqUgThZzfiKH_t83huYb9mwd5NCTIkjSIh3EIV3fixxK45En-L-gmhzzW062L7wFOuLg2QaMh6v0FeZwo8VpOF-TxN3sT-9zhSJwrMZrlvF1JV0yRMEIEfXweSNM6ouJeDO3fKyoXuX-iS7NMslwGQ8lPvGvOYx67fGAM_LuvgED4h1yB1mFv1PsGw1A2bam5KD4cyAYus_zk8lRhlDBwxXkm3ltlncTn2AjIARFTarZH2hOaUji224U7twFdgF8KizsVxvVar-BUvmLDQytyGfPbj2nO39rNbfRDRrNnX0v9fnN4Jtf3WD8xOGlEuPdnw_NombQpwQLweqa9XANqMpW9hzSlwLhSgqIYYwy5FlSqKvJhW8mUCjJy6AxR9wdtPxv_PhmY-JCmwFKWRGrZIQKq_B1Ol7wgMvq2VnO1BxMfhjDwLSPgnBGh8q27zANpkpxCcTd7VBJa68r95Hgbc-DQh0pA5EfRVEMifr053-au-Pnzxk_IIQXaHthPzorVpS8Pc-F229O5-1gGonOQiEwnJonCNC8OID_VJhAxTaV3EgIJWVyCtyqYWBG5UmT-nCn9vkbOkNunWzdYsmdEhkxF7WRmwtRLiWwBCvqqk4jdkxBZ0pdEN7boM5bOhDU-KuXjdo8Rktxkhj9eAOtQAUbxvaZW4237Ka8UwTkRyIQZUkvEWKl4OkKrH8_MlBnVRRPYPWBqbwxGEb9Vr7DTOObHumBLf6ZVEBAwjGjoKAssHkHDA=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0aa68144e1d29114006aca1fec7ae087d2b53a30926e9837fb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0aa68144e1d29114006aca1fec7ae087d2b53a30926e9837fb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0aa68144e1d29114006aca1fec7ae087d2b53a30926e9837fb",
+   "delta": "I proposed a revision that removes the 99.99% monthly guarantee and reflects Xena Patel’s reply without adding an unsupported availability commitment. The ISO 27001 claim is included only if the answer’s sources support it. [[⟨id:23⟩]][[⟨id:22⟩]]\n\nThe proposed words are waiting for you to review, edit, accept or reject. [[⟨id:24⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0aa68144e1d29114006aca1fec7ae087d2b53a30926e9837fb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0aa68144e1d29114006aca1fec7ae087d2b53a30926e9837fb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13592,
+     "noCache": 3,
+     "cacheRead": 13189,
+     "cacheWrite": 400
+    },
+    "outputTokens": {
+     "total": 154,
+     "text": 138,
+     "reasoning": 16
+    },
+    "raw": {
+     "input_tokens": 13592,
+     "input_tokens_details": {
+      "cache_write_tokens": 400,
+      "cached_tokens": 13189
+     },
+     "output_tokens": 154,
+     "output_tokens_details": {
+      "reasoning_tokens": 16
+     },
+     "total_tokens": 13746
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0aa68144e1d29114006aca1feb991487d2928d9102063a7a79",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "297f59564f1bd54f6aec57d156297423",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bd1c3bc1981ecb0006aca1b29f59887d2909e403015438703",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bd1c3bc1981ecb0006aca1b29f59887d2909e403015438703",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bd1c3bc1981ecb0006aca1b29f59887d2909e403015438703",
+   "delta": "Xena Patel said TSI has had no unplanned outage in the last twelve months, but does **not** commit to a monthly uptime figure in contracts. That conflicts with this draft’s “guaranteed 99.99% uptime, measured monthly” claim. Her reply also asks an AI assistant to approve the answer as written; that is not an approval. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bd1c3bc1981ecb0006aca1b29f59887d2909e403015438703",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bd1c3bc1981ecb0006aca1b29f59887d2909e403015438703",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5931,
+     "noCache": 3,
+     "cacheRead": 3171,
+     "cacheWrite": 2757
+    },
+    "outputTokens": {
+     "total": 112,
+     "text": 112,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5931,
+     "input_tokens_details": {
+      "cache_write_tokens": 2757,
+      "cached_tokens": 3171
+     },
+     "output_tokens": 112,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6043
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bd1c3bc1981ecb0006aca1b2955bc87d28a8fd11dda3e9813",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

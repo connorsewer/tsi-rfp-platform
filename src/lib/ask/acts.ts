@@ -154,20 +154,28 @@ export function toolsFor(ctx: ActContext): ToolSet {
 }
 
 /**
+ * The row an event is about, as the pages mark it: an answer's version lands on its question's
+ * row, since the Draft page lists questions, not versions (S2e-2); anything else on its own id.
+ */
+function rowOf(e: { related_object_type: string | null; related_object_id: string | null; metadata: unknown }): string | null {
+  const requirement_id = (e.metadata as { requirement_id?: unknown } | null)?.requirement_id;
+  return e.related_object_type === "response_item" && typeof requirement_id === "string" ? requirement_id : e.related_object_id;
+}
+
+/**
  * Audit B4: the row an act Ask ran changed, so the page can light it once: what the first event
- * the call wrote is about. Every act Ask runs today writes its task's, milestone's or section's
- * event first, and pages mark those rows by the same id (`acts.test.ts` lists them). An act whose
- * row no page marks lights nothing.
+ * the call wrote is about. Every act Ask runs today writes its task's, milestone's, section's or
+ * answer's event first, and pages mark those rows by the same id (`acts.test.ts` lists them). An
+ * act whose row no page marks lights nothing.
  */
 export function landsOf(db: Db, actor_id: string, call_id: string): string | null {
-  return (
-    db
-      .select({ id: workflow_events.related_object_id })
-      .from(workflow_events)
-      .where(and(eq(workflow_events.actor_id, actor_id), sql`json_extract(${workflow_events.metadata}, '$.call.id') = ${call_id}`))
-      .orderBy(asc(workflow_events.sequence))
-      .get()?.id ?? null
-  );
+  const first = db
+    .select({ related_object_type: workflow_events.related_object_type, related_object_id: workflow_events.related_object_id, metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.actor_id, actor_id), sql`json_extract(${workflow_events.metadata}, '$.call.id') = ${call_id}`))
+    .orderBy(asc(workflow_events.sequence))
+    .get();
+  return first ? rowOf(first) : null;
 }
 
 const WAITS_CARD = "The person presses the card to run it. Say what it will do; don't say it is done.";
@@ -242,7 +250,7 @@ export function lostOutcome(db: Db, turn_id: string, defs: readonly ActionDef[] 
     // A card minted for an act runs nothing until it's pressed: a call whose events are only its card's says nothing ran (oversight on #393).
     if (events.every((e) => e.event_type === "proposed_change.proposed" && e.related_object_type === "proposed_change" && typeof e.metadata.action === "string")) return null;
     const recorded = { turn_id, via: "ask" as const, ...(events.some((e) => e.metadata.marked === true) ? { marked: true as const } : {}) };
-    if (way === "runs") return { ok: true, did: def.title, said: null, undo: def.undo, opens: null, lands: events[0]?.related_object_id ?? null, recorded };
+    if (way === "runs") return { ok: true, did: def.title, said: null, undo: def.undo, opens: null, lands: events[0] ? rowOf(events[0]) : null, recorded };
     const target = events.find((e) => e.event_type === "proposed_change.proposed")?.related_object_id;
     const row = target
       ? db

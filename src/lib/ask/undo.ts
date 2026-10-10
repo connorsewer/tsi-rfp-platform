@@ -8,6 +8,7 @@ import { definitions } from "@/lib/actions/registry";
 import type { Reverser } from "@/lib/actions/reverse";
 import { decideProposed } from "@/lib/changes/proposed";
 import { PLAN_REVERSERS } from "@/lib/decide/plan-undo";
+import { DRAFTING_REVERSERS } from "@/lib/draft/drafting-undo";
 import { REQUIREMENT_REVERSERS } from "@/lib/extract/requirement-undo";
 import { withdrawDraftedQuestion } from "@/lib/review/sme";
 import { chargeOf, chargeTo } from "@/lib/domain/charge";
@@ -22,7 +23,7 @@ import { label } from "@/lib/rfp/labels";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { sectionName } from "@/lib/write/section-name";
 import { reverseSectionEvent } from "@/lib/write/sections";
-import { withdrawDraft } from "./draft-undo";
+import { withdrawDraft, withdrawRestored } from "./draft-undo";
 
 /**
  * WO-ask step 2 (S2c): Undo this turn. Ask runs an act itself only when this can reverse it
@@ -50,9 +51,11 @@ import { withdrawDraft } from "./draft-undo";
 export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   ...PLAN_REVERSERS,
   ...REQUIREMENT_REVERSERS,
+  ...DRAFTING_REVERSERS,
   "section.marked_ready": reverseSectionEvent,
   "section.reopened": reverseSectionEvent,
   "response_item.drafted": withdrawDraft,
+  "response_item.edited": withdrawRestored,
   "sme_question.drafted": withdrawDraftedQuestion,
 };
 
@@ -97,6 +100,8 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
   const t = quoted(m.title);
   // A requirement as its page names it ("3.2", or "#40"), read before the change comes back.
   const row = e.related_object_type === "requirement" && e.related_object_id ? answer(e.related_object_id) : "a requirement";
+  // The question an answer's version belongs to, as the page names it.
+  const q = typeof m.requirement_id === "string" ? answer(m.requirement_id) : "an answer";
   switch (e.event_type) {
     case "task.owner_assigned":
       return m.owner_id ? `Assigned ${t}` : `Gave ${t} back to its role`;
@@ -121,7 +126,15 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
     case "section.reopened":
       return `Reopened ${sectionName({ label: (m.label as string | null) ?? null, title: (m.title as string | null) ?? null })}`;
     case "response_item.drafted":
-      return `Drafted ${typeof m.requirement_id === "string" ? answer(m.requirement_id) : "an answer"}`;
+      if (m.source === "same_question") return `Copied the same answer into ${q}`;
+      if (m.source === "last_time") return `Started ${q} from the ${typeof m.from_year === "string" ? `${m.from_year} ` : ""}submission`;
+      return typeof m.version === "number" && m.version > 1 ? `Drafted version ${m.version} of ${q}` : `Drafted ${q}`;
+    case "response_item.edited":
+      return `Brought back version ${typeof m.restored_from === "number" ? m.restored_from : "an earlier version"}'s words for ${q}`;
+    case "requirement.owner_assigned":
+      return m.owner_id ? `Assigned ${row}` : `Cleared the owner of ${row}`;
+    case "drafting.notes_saved":
+      return e.new_state ? "Saved the drafting notes" : "Cleared the drafting notes";
     case "sme_question.drafted":
       return `Drafted a question${m.routing === "unassigned" || typeof m.recipient_name !== "string" ? "" : ` to ${m.recipient_name}`} about ${typeof m.requirement_id === "string" ? answer(m.requirement_id) : "an answer"}`;
     case "requirement.added":

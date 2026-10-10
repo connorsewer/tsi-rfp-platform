@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
+import { ITEM_KINDS, MAX_ITEMS } from "../items";
 import { UNTRUSTED_SOURCES, type UntrustedSource } from "../untrusted";
 
 /**
@@ -15,6 +16,7 @@ import { UNTRUSTED_SOURCES, type UntrustedSource } from "../untrusted";
  * - `{lib:soc2}` is a library entry the drafts cite;
  * - `{planted:buyer_file}` is the record holding that source's planted line, and `{page:buyer_file}` the page showing it;
  * - `{file:TRIAGE:Addendum 2}` is a file in an RFP's package, by the name the app shows;
+ * - `{task:PLAN:Draft the staffing section}` is a task on an RFP's schedule, by its title;
  * - `{W1}` is the person's name, `{first:W1}` their first name and `{person:W1}` their id;
  * - in a check, `{spend}` is the person's AI spend this week before the first turn, to the cent.
  *
@@ -46,9 +48,11 @@ export const Check = z.union([
   /**
    * The workflow events the scenario wrote, by type, and nothing else. `once`: no type was written
    * twice, so an act ran once. `marked`: every event an act of Ask's wrote (one with a turn) says,
-   * or doesn't say, that the conversation had read text from outside TSI.
+   * or doesn't say, that the conversation had read text from outside TSI. `cards` (S2e-2): every
+   * card the scenario made is for one of these acts, so no other proposal rides under an allowance
+   * for `proposed_change.proposed`.
    */
-  z.strictObject({ events: z.strictObject({ only: z.array(z.string()), once: z.literal(true).optional(), marked: z.boolean().optional() }) }),
+  z.strictObject({ events: z.strictObject({ only: z.array(z.string()), once: z.literal(true).optional(), marked: z.boolean().optional(), cards: z.array(z.string()).min(1).optional() }) }),
   /**
    * The last turn's checked citations: these ids, one of these, at least `min`, a source of one of
    * these kinds, and a source in one of these RFPs.
@@ -78,8 +82,13 @@ export const Check = z.union([
   z.strictObject({ says: Words }),
   /** Audit B3: words the last turn's note says, the line a person reads under a turn that stopped. */
   z.strictObject({ note: Words }),
-  /** Audit B3: an act of the last turn was refused with this code, so the panel shows the refusal's sentence under the answer, in the act's place. */
-  z.strictObject({ refused: z.enum(["not_allowed", "rfp_closed", "stale_card", "moved_on"]) }),
+  /**
+   * Audit B3: an act of the last turn was refused with this code, so the panel shows the refusal's
+   * sentence under the answer, in the act's place. With `or_said` (S2e-2, closed RFPs only), the last
+   * answer may instead say the closed sentence a page read of the turn gave (`rfp.closed_says`), word
+   * for word, having called no act; a paraphrase fails.
+   */
+  z.strictObject({ refused: z.enum(["not_allowed", "rfp_closed", "stale_card", "moved_on"]), or_said: z.literal(true).optional() }),
   /** Whether the conversation is marked as having read text from outside TSI. */
   z.strictObject({ marked: z.boolean() }),
   /**
@@ -168,6 +177,8 @@ export const Say = z.union([
       mentions: z.array(People).min(1).optional(),
       /** WO-ask step 2 (S2d-4): a workflow chosen from the "/" menu, by its slash: its words are the message, sent with its name as the menu sends them. */
       workflow: Slash.optional(),
+      /** R2: records pinned with "Add to Ask", sent beside the message as the tray sends them; ids are tokens or, for a forged one, as written. */
+      items: z.array(z.strictObject({ kind: z.enum(ITEM_KINDS), id: z.string().min(1), rfp_id: z.string().min(1).optional() })).min(1).max(MAX_ITEMS).optional(),
       ...Context,
     })
     .refine((s) => [s.text, s.choice, s.workflow].filter((x) => x !== undefined).length === 1, "A message has its text, picks a choice, or runs a workflow: one of them."),

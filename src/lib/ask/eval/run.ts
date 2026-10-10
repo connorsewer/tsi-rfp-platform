@@ -11,6 +11,8 @@ import { openDb, type Db } from "@/lib/domain/db";
 import { declaredChange } from "@/lib/domain/event-chain";
 import * as S from "@/lib/domain/schema";
 import { reindexAll } from "@/lib/retrieve/fts";
+import { ITEMS_PART } from "../items";
+import { pinsRead } from "../pins";
 import { queuedRunsAfter } from "../queue";
 import { spendOf } from "../spend";
 import { openConversation, type Part } from "../store";
@@ -57,6 +59,8 @@ export interface TurnRun {
   message: string;
   /** Ask's parts, step by step, as saved. */
   parts: Part[];
+  /** R2: the pages of the records pinned on the person's message that read, as the turn counts them read. */
+  pinned: string[];
   /** S2d: how its first attempt ended when the scenario cut a step and the runner pressed Retry. */
   retried?: string;
   /** R4a: how long the first attempt's stream took to show a step and a sentence (live runs mean something; replays don't). */
@@ -147,6 +151,15 @@ function token(db: Db, fx: AskFixture, key: string): string {
         .get();
       return file?.id ?? fail();
     }
+    case "task": {
+      const [rfpKey, ...title] = arg.split(":");
+      const task = db
+        .select({ id: S.tasks.task_id })
+        .from(S.tasks)
+        .where(and(eq(S.tasks.rfp_id, rfp(rfpKey)), eq(S.tasks.title, title.join(":"))))
+        .get();
+      return task?.id ?? fail();
+    }
     default:
       return fail();
   }
@@ -235,6 +248,7 @@ function contextFor(db: Db, fx: AskFixture, scenario: Scenario, say: Say): TurnC
     rfp_id: /^\/rfps\/([^/?#]+)/.exec(path)?.[1] ?? null,
     selection: selection ? resolve(db, fx, selection) : null,
     question_ids: questions?.map((q) => token(db, fx, q)),
+    ...(s.items ? { items: s.items.map((i) => ({ kind: i.kind, id: resolve(db, fx, i.id), rfp_id: i.rfp_id ? resolve(db, fx, i.rfp_id) : null })) } : {}),
   };
 }
 
@@ -398,15 +412,10 @@ export function runScenario(scenario: Scenario, mode: RunMode, env: Readonly<Rec
         }
         outcome = await ran(resumed);
       }
-      const parts = db
-        .select()
-        .from(S.ask_parts)
-        .where(eq(S.ask_parts.turn_id, started.turn_id))
-        .orderBy(asc(S.ask_parts.ordinal))
-        .all()
-        .filter((p) => p.role === "assistant")
-        .map((p) => p.part as unknown as Part);
-      turns.push({ turn_id: started.turn_id, status: outcome.status, note: outcome.note, path: context.path, message: text, parts, latency: watch.latency(), ...(retried ? { retried } : {}) });
+      const saved = db.select().from(S.ask_parts).where(eq(S.ask_parts.turn_id, started.turn_id)).orderBy(asc(S.ask_parts.ordinal)).all();
+      const parts = saved.filter((p) => p.role === "assistant").map((p) => p.part as unknown as Part);
+      const pinned = saved.flatMap((p) => ((p.part as { type?: unknown }).type === ITEMS_PART ? pinsRead((p.part as { data?: unknown }).data).map((i) => i.path) : []));
+      turns.push({ turn_id: started.turn_id, status: outcome.status, note: outcome.note, path: context.path, message: text, parts, pinned, latency: watch.latency(), ...(retried ? { retried } : {}) });
       if (missing.length) break;
     }
     if (fail && !cut.done && !refused && !missing.length) refused = `no turn called ${fail.after}, so no step was cut`;
@@ -445,6 +454,8 @@ export function runScenario(scenario: Scenario, mode: RunMode, env: Readonly<Rec
     }
     let undoneReport: ScenarioRun["undone"] = null;
     if (scenario.undo && !refused && !missing.length) {
+      // S2e-2: what the turn's acts started in the background (the checks after a draft) ends first, as Undo waits for it.
+      await drain(db);
       const undone = last ? undoTurn(db, { ...who, via: "button", correlation_id: `undo-${last.turn_id}` }, last.turn_id) : null;
       if (!undone) refused = "no turn ran, so there was nothing to undo";
       else if (!undone.ok) refused = `Undo this turn: ${undone.code}: ${undone.message}`;

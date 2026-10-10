@@ -192,6 +192,13 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   artifact_attach_file: { row: "the form", file: "src/components/extract/artifact-row.tsx", mark: "data-row={a.id}" },
   artifact_clear: { row: "the form", file: "src/components/extract/artifact-row.tsx", mark: "data-row={a.id}" },
   artifact_attach_people: { row: "the form", file: "src/components/extract/artifact-row.tsx", mark: "data-row={a.id}" },
+  // An answer's version lands on its question's row: the Draft page lists questions, not versions (S2e-2).
+  answer_draft: { row: "the question", file: "src/components/write/answer-list.tsx", mark: "data-row={row.requirement_id}" },
+  answer_restore_version: { row: "the question", file: "src/components/write/answer-list.tsx", mark: "data-row={row.requirement_id}" },
+  answer_copy_same: { row: "the question copied into", file: "src/components/write/answer-list.tsx", mark: "data-row={row.requirement_id}" },
+  owner_assign: { row: "the question", file: "src/components/write/answer-list.tsx", mark: "data-row={row.requirement_id}" },
+  // The drafting notes are the RFP's, not a row's, so nothing lights; the Draft page shows them above the list.
+  drafting_notes_save: null,
 };
 
 describe("where an act Ask runs lands (audit B4)", () => {

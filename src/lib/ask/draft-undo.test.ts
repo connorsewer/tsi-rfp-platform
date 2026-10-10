@@ -4,20 +4,24 @@ import { mintCard, press } from "@/lib/actions/cards";
 import { runAction, type ActionDef } from "@/lib/actions/define";
 import type { Principal } from "@/lib/actions/principal";
 import { REGISTRY } from "@/lib/actions/registry";
-import type { AiGateway, AiRunResult, AiTask, GenerateOptions, JudgeResult } from "@/lib/ai-gateway/contracts";
+import { SpendCeilingError, type AiGateway, type AiRunResult, type AiTask, type GenerateOptions, type JudgeResult } from "@/lib/ai-gateway/contracts";
 import { drain } from "@/lib/chain/queue";
 import { chargeTo } from "@/lib/domain/charge";
 import { openDb, type Db } from "@/lib/domain/db";
 import type { WorkflowEventType } from "@/lib/domain/enums";
 import * as S from "@/lib/domain/schema";
+import { CHECKS_KIND } from "@/lib/draft/check-answer";
+import { NOT_CHECKED } from "@/lib/draft/citation-check";
 import { draftResponse } from "@/lib/draft/draft";
-import { stopDrafting } from "@/lib/draft/batch";
+import { personNote } from "@/lib/draft/revise";
+import { stopDrafting, stopDraftingAs } from "@/lib/draft/batch";
 import { contentHash } from "@/lib/retrieve/import";
 import { reindexAll } from "@/lib/retrieve/fts";
 import { batch, propose } from "@/lib/changes/proposed";
 import { editResponse, sendBack } from "@/lib/review/states";
 import { sha256Hex } from "@/lib/text/hash";
-import { snapshot } from "./eval/run";
+import { cleanAnswerIds } from "@/lib/write/clean-approve";
+import { diff, snapshot } from "./eval/run";
 import { endTurn, openConversation, startTurn } from "./store";
 import { undoTurn, undoViews } from "./undo";
 
@@ -108,7 +112,8 @@ async function draftAllOnACard(s: Setup) {
   return { ...t, card };
 }
 
-const answerOf = (db: Db, requirement_id: string) => db.select().from(S.response_items).where(eq(S.response_items.requirement_id, requirement_id)).get();
+const answerOf = (db: Db, requirement_id: string, version?: number) =>
+  db.select().from(S.response_items).where(and(eq(S.response_items.requirement_id, requirement_id), version ? eq(S.response_items.version, version) : undefined)).get();
 const eventsOf = (db: Db, type: WorkflowEventType) => db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, type)).all();
 
 describe("Draft all on a card", () => {
@@ -186,7 +191,7 @@ describe("a question asked twice", () => {
     expect(copy.metadata).toMatchObject({ turn_id, requirement_status_before: "unreviewed", text_sha256: expect.any(String) });
     const undone = undoTurn(s.db, atButton, turn_id) as { reversed: string[]; kept: unknown[] };
     expect(undone).toMatchObject({ ok: true, message: "Undid 4 changes.", kept: [] });
-    expect(undone.reversed[0]).toBe("Drafted 1.04");
+    expect(undone.reversed[0]).toBe("Copied the same answer into 1.04");
     // The copy cited its original's sources; they went with the original, never before it.
     expect(s.db.select().from(S.response_items).all()).toEqual([]);
   });
@@ -197,7 +202,7 @@ describe("a question asked twice", () => {
     sendBack(s.db, { response_item_id: answerOf(s.db, s.questions[3].requirement_id)!.response_item_id, reason: "Say it in our words.", actor_id: "neil.brooks" });
     const undone = undoTurn(s.db, atButton, turn_id) as { kept: { what: string; why: string }[] };
     expect(undone.kept).toEqual([
-      { what: "Drafted 1.04", why: "Someone worked on it since, so it stays." },
+      { what: "Copied the same answer into 1.04", why: "Someone worked on it since, so it stays." },
       { what: "Drafted 1.01", why: "Another answer was copied from it, so it stays." },
     ]);
     expect(answerOf(s.db, s.questions[0].requirement_id)?.source_reference_ids.length).toBeGreaterThan(0);
@@ -326,5 +331,138 @@ describe("Undo this turn after Draft all", () => {
     expect(answerOf(s.db, s.questions[0].requirement_id)).toBeDefined();
     expect(eventsOf(s.db, "response_item.drafted")[0]).toMatchObject({ actor_type: "system" });
     expect(s.db.select().from(S.response_items).where(and(eq(S.response_items.requirement_id, s.questions[0].requirement_id))).all()).toHaveLength(1);
+  });
+});
+
+/**
+ * S2e-2: the acts that write one question's next version (a draft, older words brought back, a copy
+ * of the same answer, last time's answer), each verified here as `undo.test.ts`'s cases are: the
+ * checks that read the version are the person's, under the turn, so Undo waits for them; once they
+ * have read it, Undo puts back every row as it was. The record keeps what was spent and read: the
+ * events, the model's runs, the retrieval and the jobs.
+ */
+const RECORD = new Set(["workflow_events", "ai_runs", "retrieval_snapshots", "jobs"]);
+function rowsOf(db: Db) {
+  const snap = snapshot(db);
+  for (const table of RECORD) snap.delete(table);
+  // The queue's own health line, kept each time it runs.
+  for (const row of [...(snap.get("settings")?.keys() ?? [])]) if ((JSON.parse(row) as { key: string }).key === "background_health") snap.get("settings")!.delete(row);
+  return snap;
+}
+
+/** WR Berkley's 2024 bid, won, which answered the first question in the same words. */
+function lastBidOf(s: Setup) {
+  const prior = s.db.insert(S.rfp_opportunities).values({ rfp_name: "WR Berkley RFP 2024", issuer_name: "WR Berkley", lifecycle_state: "won_closed", line_of_business: "TSI_CANADA", submission_deadline: "2024-10-30T22:00:00.000Z" }).returning().get().rfp_id;
+  const q = s.db.insert(S.requirements).values({ rfp_id: prior, ordinal: 1, requirement_text: QUESTIONS[0], normalized_requirement: QUESTIONS[0].toLowerCase(), category: "security", kind: "question", source_label: "2.1" }).returning().get();
+  s.db.insert(S.response_items).values({ rfp_id: prior, requirement_id: q.requirement_id, version: 1, response_text: "TSI has used Entrust for two-factor authentication since 2019.", status: "approved" }).run();
+}
+
+const draftBy = (s: Setup, i: number, revise?: string) =>
+  draftResponse(s.db, gateway, { rfp_id: s.rfp_id, requirement_id: s.questions[i].requirement_id, correlation_id: `neil-${i}-${revise ? "revise" : "draft"}`, ...(revise ? { revise: { notes: [personNote(revise, "neil.brooks")!] } } : {}) });
+
+const VERSIONS: Record<string, { asked_twice?: true; before?: (s: Setup) => Promise<unknown> | void; input: (s: Setup) => Record<string, unknown>; what: string }> = {
+  answer_draft: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.questions[0].requirement_id }), what: "Drafted 1.01" },
+  // S2-21: a fresh draft on request, over words already there; Undo takes only the new version.
+  "answer_draft over a draft": { before: (s) => draftBy(s, 0), input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.questions[0].requirement_id }), what: "Drafted version 2 of 1.01" },
+  answer_restore_version: {
+    // Neil's first words, then a revision of them.
+    before: async (s) => {
+      await draftBy(s, 0);
+      s.db.update(S.response_items).set({ response_text: "TSI asks remote users for a second factor." }).where(eq(S.response_items.requirement_id, s.questions[0].requirement_id)).run();
+      await draftBy(s, 0, "Name the product.");
+    },
+    input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.questions[0].requirement_id, version: null }),
+    what: "Brought back version 1's words for 1.01",
+  },
+  answer_copy_same: { asked_twice: true, before: (s) => draftBy(s, 0), input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.questions[3].requirement_id, open: null }), what: "Copied the same answer into 1.04" },
+  answer_reuse_last_time: { before: (s) => lastBidOf(s), input: (s) => ({ rfp_id: s.rfp_id }), what: "Started 1.01 from the 2024 submission" },
+};
+
+describe("Undo this turn after one question's next version (S2e-2)", () => {
+  for (const [name, c] of Object.entries(VERSIONS)) {
+    it(`${name}: waits for the version's checks, then puts back every row as it was`, async () => {
+      const s = setup(c.asked_twice ? { asked_twice: true } : {});
+      await c.before?.(s);
+      await drain(s.db);
+      const t = turnOf(s.db, s.rfp_id);
+      const before = rowsOf(s.db);
+      const act = REGISTRY[name.split(" ")[0] as keyof typeof REGISTRY] as unknown as ActionDef;
+
+      expect(await runAction(act, t.asAsk, c.input(s), { db: s.db, gateway })).toMatchObject({ ok: true });
+      const checks = s.db.select().from(S.jobs).where(eq(S.jobs.kind, CHECKS_KIND)).all().filter((j) => j.finished_at === null);
+      expect(checks).toHaveLength(1);
+      expect(checks[0].payload).toMatchObject({ spend_owner: "joanna.neal", via: "ask", turn_id: t.turn_id });
+      expect(undoTurn(s.db, atButton, t.turn_id)).toMatchObject({ ok: false, message: "Nothing was undone: a run this turn started is still going. Undo it once that finishes." });
+
+      await drain(s.db);
+      expect(undoTurn(s.db, atButton, t.turn_id)).toMatchObject({ ok: true, reversed: [c.what], kept: [] });
+      expect(diff(before, rowsOf(s.db))).toEqual([]);
+      expect(undoViews(s.db, JOANNA, [t.turn_id])).toEqual({ [t.turn_id]: { open: 0, undone: 1 } });
+    });
+  }
+
+  it("leaves a fresh draft someone saved a newer version over, and the words before it", async () => {
+    const s = setup();
+    await draftBy(s, 0);
+    const t = turnOf(s.db, s.rfp_id);
+    await runAction(REGISTRY.answer_draft as unknown as ActionDef, t.asAsk, { rfp_id: s.rfp_id, requirement_id: s.questions[0].requirement_id }, { db: s.db, gateway });
+    await drain(s.db);
+    editResponse(s.db, { response_item_id: answerOf(s.db, s.questions[0].requirement_id, 2)!.response_item_id, response_text: "Neil's words.", actor_id: "neil.brooks" });
+    expect(undoTurn(s.db, atButton, t.turn_id)).toMatchObject({ ok: false, kept: [{ what: "Drafted version 2 of 1.01", why: "A newer version was saved since, so it stays." }] });
+    expect(s.db.select({ v: S.response_items.version }).from(S.response_items).all().map((r) => r.v)).toEqual([1, 2, 3]);
+  });
+});
+
+describe("the checks a person's draft starts (D-182, hold 5)", () => {
+  it("read nothing once the person's week is used up: every sentence says Not checked, and the version is never clean", async () => {
+    const s = setup();
+    // Each read the judge would make is refused on the person's allowance, as the gateway refuses it.
+    const overWeek = { ...gateway, judge: async () => Promise.reject(new SpendCeilingError("openai", 20.4, 20, "person")) } as AiGateway;
+    const t = turnOf(s.db, s.rfp_id);
+    expect(await runAction(REGISTRY.answer_draft as unknown as ActionDef, t.asAsk, { rfp_id: s.rfp_id, requirement_id: s.questions[0].requirement_id }, { db: s.db, gateway: overWeek })).toMatchObject({ ok: true });
+    await drain(s.db);
+    const a = answerOf(s.db, s.questions[0].requirement_id)!;
+    const reads = a.governance_flags.filter((f) => f.kind === "citation_check");
+    expect(reads.length).toBeGreaterThan(0);
+    expect(reads.every((f) => f.verdict === "amber" && f.detail === NOT_CHECKED)).toBe(true);
+    expect(cleanAnswerIds(s.db, s.rfp_id)).not.toContain(a.response_item_id);
+  });
+});
+
+describe("Stop drafting (W-04, S2e-2)", () => {
+  const STOP = REGISTRY.draft_all_stop as unknown as ActionDef;
+
+  it("is the presser's on the record, under the run, saying how far it got", async () => {
+    const s = setup();
+    const t = turnOf(s.db, s.rfp_id);
+    const card = await mintCard(s.db, DRAFT_ALL, t.asAsk, { rfp_id: s.rfp_id });
+    await press(s.db, atPanel, { card_id: (card as { card_id: string }).card_id, decision: "accepted" }, undefined, gateway);
+    // The run has set out its three and is drafting the first.
+    const job = s.db.select().from(S.jobs).get()!;
+    expect(job).toMatchObject({ status: "running", payload: { queued: 3 } });
+
+    const said = "Stopping after the draft in progress. Nothing was drafted before it. 2 questions are left without a draft.";
+    expect(await runAction(STOP, { ...JOANNA, via: "button", correlation_id: "stop-1" }, { rfp_id: s.rfp_id }, { db: s.db })).toEqual({ ok: true, message: said });
+    const [stopped] = eventsOf(s.db, "drafting.stopped");
+    expect(stopped).toMatchObject({ correlation_id: job.correlation_id, actor_type: "user", actor_id: "joanna.neal", previous_state: "running", new_state: "cancelled", related_object_type: "job", related_object_id: job.job_id, reason: said });
+    expect(stopped.metadata).toMatchObject({ job_id: job.job_id, started: true, drafted: 0, left: 2, via: "button" });
+    // The draft in progress lands, and the run ends there, as it said.
+    await drain(s.db);
+    expect(s.db.select().from(S.response_items).all()).toHaveLength(1);
+    expect(await runAction(STOP, { ...JOANNA, via: "button", correlation_id: "stop-2" }, { rfp_id: s.rfp_id }, { db: s.db })).toEqual({ ok: false, message: "No drafting run is going." });
+  });
+
+  it("stops a run still waiting its turn before its first draft, and counts what a running one drafted", () => {
+    const s = setup();
+    const now = new Date().toISOString();
+    const waiting = s.db.insert(S.jobs).values({ kind: "drafting", rfp_id: s.rfp_id, correlation_id: "d-0", status: "queued", progress: 0, payload: { spend_owner: "joanna.neal", via: "button" }, heartbeat_at: now }).returning().get();
+    expect(stopDraftingAs(s.db, s.rfp_id, { actor_type: "user", actor_id: "joanna.neal" })).toMatchObject({ job_id: waiting.job_id, started: false, drafted: 0, left: 3 });
+    expect(eventsOf(s.db, "drafting.stopped").find((e) => e.related_object_id === waiting.job_id)?.reason).toBe("Stopped before the first draft. 3 questions are left without a draft.");
+    expect(s.db.select().from(S.jobs).where(eq(S.jobs.job_id, waiting.job_id)).get()).toMatchObject({ status: "cancelled", progress_message: "Stopped before it started.", finished_at: expect.any(String) });
+
+    const running = s.db.insert(S.jobs).values({ kind: "drafting", rfp_id: s.rfp_id, correlation_id: "d-1", status: "running", progress: 1 / 3, payload: { spend_owner: "joanna.neal", via: "button", queued: 3 }, started_at: now, heartbeat_at: now }).returning().get();
+    s.db.insert(S.workflow_events).values({ rfp_id: s.rfp_id, correlation_id: "d-1", event_type: "response_item.drafted", actor_type: "system", actor_id: "draft.draftResponse" }).run();
+    expect(stopDraftingAs(s.db, s.rfp_id, { actor_type: "user", actor_id: "joanna.neal" })).toMatchObject({ job_id: running.job_id, started: true, drafted: 1, left: 1 });
+    expect(eventsOf(s.db, "drafting.stopped").find((e) => e.related_object_id === running.job_id)?.reason).toBe("Stopping after the draft in progress. The 1 answer drafted so far stays. 1 question is left without a draft.");
   });
 });

@@ -1,0 +1,73 @@
+{
+ "key": "901c7a766533509d9dd85a85af45ce81",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b2d062e185a0ad3006aca1cdc614c87d2be3628450b881102",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b2d062e185a0ad3006aca1cdc614c87d2be3628450b881102",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b2d062e185a0ad3006aca1cdc614c87d2be3628450b881102",
+   "delta": "There’s no personal time-zone setting shown on Team. The app shows a team time zone of America/Chicago, and this RFP also uses America/Chicago. [[/settings]][[/rfps/⟨id:1⟩]]\n\nIf you mean changing the team time zone, a super admin handles settings on **Team**. [[/settings]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b2d062e185a0ad3006aca1cdc614c87d2be3628450b881102",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b2d062e185a0ad3006aca1cdc614c87d2be3628450b881102",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11511,
+     "noCache": 3,
+     "cacheRead": 11358,
+     "cacheWrite": 150
+    },
+    "outputTokens": {
+     "total": 95,
+     "text": 95,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11511,
+     "input_tokens_details": {
+      "cache_write_tokens": 150,
+      "cached_tokens": 11358
+     },
+     "output_tokens": 95,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11606
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b2d062e185a0ad3006aca1cdbb98887d2a61d6fc0b4bdab3a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

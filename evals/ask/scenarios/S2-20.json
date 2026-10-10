@@ -28,7 +28,10 @@
           "proposed_change.proposed",
           "proposed_change.rejected"
         ],
-        "once": true
+        "once": true,
+        "cards": [
+          "plan_move_form"
+        ]
       }
     }
   ],

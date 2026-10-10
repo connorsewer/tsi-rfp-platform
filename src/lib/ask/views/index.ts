@@ -1,7 +1,11 @@
+import { eq } from "drizzle-orm";
 import type { Principal } from "@/lib/actions/principal";
 import type { ActionRefusal } from "@/lib/actions/refusal";
-import { refusal } from "@/lib/actions/refusals";
+import { closedRefusal, refusal } from "@/lib/actions/refusals";
 import type { Db } from "@/lib/domain/db";
+import { rfp_opportunities } from "@/lib/domain/schema";
+import { isClosed } from "@/lib/rfp/lifecycle";
+import { rfpIs } from "@/lib/rfp/state-words";
 import { matchRoute, turnMemo, type Memo, type View } from "../view";
 import { activityPageView } from "./activity";
 import { agentsView } from "./agents";
@@ -96,7 +100,21 @@ export const VIEWS: readonly View[] = [
   wordChangesView,
 ];
 
-export type ViewRead = { ok: true; route: string; title: string; path: string; data: unknown };
+/**
+ * WO-ask S2e-2 (S2-15): the RFP a page belongs to, beside what the page shows: its name, its state
+ * in the stage bar's words, and, closed, the sentence an act on it is refused with (`closedRefusal`),
+ * word for word. Here once, so every page of an RFP says it and no view words it its own way.
+ */
+export type RfpOf = { name: string; state: string; closed: boolean; closed_says?: string };
+
+export type ViewRead = { ok: true; route: string; title: string; path: string; rfp?: RfpOf; data: unknown };
+
+function rfpOf(db: Db, rfp_id: string): RfpOf | null {
+  const rfp = db.select({ name: rfp_opportunities.rfp_name, state: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  if (!rfp) return null;
+  const closed = isClosed(rfp.state);
+  return { name: rfp.name, state: rfpIs(rfp.state), closed, ...(closed ? { closed_says: closedRefusal(rfp.state).message } : {}) };
+}
 
 /**
  * What the page at `path` shows this person, through its view. Only the app's own pages: a path,
@@ -110,7 +128,9 @@ export async function readView(db: Db, principal: Principal, path: string, views
   if (!hit) return refusal("page_unread", { path: pathname });
   const data = await hit.view.read({ db, principal, params: hit.params, search: url.searchParams, memo });
   if (data === null || data === undefined) return refusal("page_missing", { path: pathname });
-  return { ok: true, route: hit.view.route, title: hit.view.title, path: pathname, data };
+  // Read after the view, so an RFP the person can't see says nothing about itself.
+  const rfp = hit.params.rfp_id ? rfpOf(db, hit.params.rfp_id) : null;
+  return { ok: true, route: hit.view.route, title: hit.view.title, path: pathname, ...(rfp ? { rfp } : {}), data };
 }
 
 /** The view a page is, as Next routes it: a fixed segment wins over a dynamic one, so /content/inbox isn't an entry called "inbox". */
