@@ -59,7 +59,9 @@ describe("Ask's manual", () => {
 
   it("lists who takes each act Ask doesn't, on which page, by its title", () => {
     const writer = whoDoesIt("writer");
-    expect(writer).toContain("- Authorize the submission: a writer or a super admin, on Checklist.");
+    // One line per page and who, naming each act (S2e F1).
+    expect(writer).toContain("- Authorize the submission, record the receipt or record an RFP's outcome: a writer or a super admin, on Checklist.");
+    expect(writer).toContain("- Record a gate's disposition, record the suggested passes or mark a form provided outside the library: a writer or a super admin, on Requirements.");
     expect(writer).toContain("- Change the kick-off questions: a super admin, on Plan & assign.");
     expect(writer).toContain("- Approve an answer: a writer or a super admin, on To approve.");
     // A super admin's act that Ask runs for a super admin isn't theirs to be told about.

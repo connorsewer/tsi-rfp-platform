@@ -8,6 +8,7 @@ import { definitions } from "@/lib/actions/registry";
 import type { Reverser } from "@/lib/actions/reverse";
 import { decideProposed } from "@/lib/changes/proposed";
 import { PLAN_REVERSERS } from "@/lib/decide/plan-undo";
+import { REQUIREMENT_REVERSERS } from "@/lib/extract/requirement-undo";
 import { withdrawDraftedQuestion } from "@/lib/review/sme";
 import { chargeOf, chargeTo } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
@@ -16,6 +17,7 @@ import type { WorkflowEventRow } from "@/lib/domain/events";
 import { ask_turns, jobs, proposed_changes, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { withExpiry, isJobLive } from "@/lib/extract/jobs";
 import { txDb } from "@/lib/domain/tx";
+import { provisionOf } from "@/lib/library/artifacts";
 import { label } from "@/lib/rfp/labels";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { sectionName } from "@/lib/write/section-name";
@@ -47,11 +49,18 @@ import { withdrawDraft } from "./draft-undo";
 /** Every event Undo this turn can reverse, by type: what the acts with `undo: "reversed"` write. */
 export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   ...PLAN_REVERSERS,
+  ...REQUIREMENT_REVERSERS,
   "section.marked_ready": reverseSectionEvent,
   "section.reopened": reverseSectionEvent,
   "response_item.drafted": withdrawDraft,
   "sme_question.drafted": withdrawDraftedQuestion,
 };
+
+/** The reverser for one event, when Undo this turn takes it: one of a kind it reverses, and one its reverser takes. */
+export function reverserOf(e: WorkflowEventRow): Reverser | undefined {
+  const r = REVERSERS[e.event_type];
+  return r && (!r.takes || r.takes(e)) ? r : undefined;
+}
 
 /** Where a turn's changes stand, for the panel: how many Undo can still take back, and how many it has. */
 export interface TurnUndo {
@@ -86,6 +95,8 @@ const words = (status: unknown) => (status ? label(String(status)).toLowerCase()
 function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string): string {
   const m = (e.metadata ?? {}) as Record<string, unknown>;
   const t = quoted(m.title);
+  // A requirement as its page names it ("3.2", or "#40"), read before the change comes back.
+  const row = e.related_object_type === "requirement" && e.related_object_id ? answer(e.related_object_id) : "a requirement";
   switch (e.event_type) {
     case "task.owner_assigned":
       return m.owner_id ? `Assigned ${t}` : `Gave ${t} back to its role`;
@@ -113,6 +124,24 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
       return `Drafted ${typeof m.requirement_id === "string" ? answer(m.requirement_id) : "an answer"}`;
     case "sme_question.drafted":
       return `Drafted a question${m.routing === "unassigned" || typeof m.recipient_name !== "string" ? "" : ` to ${m.recipient_name}`} about ${typeof m.requirement_id === "string" ? answer(m.requirement_id) : "an answer"}`;
+    case "requirement.added":
+      return `Added ${row}`;
+    case "requirement.edited":
+      if (typeof m.joined === "string") return `Joined ${answer(m.joined)} into ${row}`;
+      return Array.isArray(m.changed) && m.changed.length === 1 && m.changed[0] === "kind" ? `Changed the kind of ${row}` : `Corrected ${row}`;
+    case "requirement.removed":
+      return typeof m.joined_into === "string" ? `Took ${row} off the list, joined into ${answer(m.joined_into)}` : `Removed ${row}`;
+    case "required_artifact.added":
+      return `Added ${quoted(m.artifact)} to the forms`;
+    case "required_artifact.removed":
+      return `Took ${quoted(m.artifact)} off the forms`;
+    case "required_artifact.provided": {
+      const source = provisionOf(m);
+      if (source === "key_personnel") return `Attached people's files to ${quoted(m.artifact)}`;
+      return source === "library" ? `Attached ${quoted(m.file)} to ${quoted(m.artifact)}` : `Marked ${quoted(m.artifact)} provided`;
+    }
+    case "required_artifact.cleared":
+      return `Cleared ${quoted(m.artifact)}`;
     default:
       return "A change";
   }
@@ -182,7 +211,7 @@ function openChanges(db: Db, actor_id: string, turn_id: string): Map<string, Wor
   const done = reversedIds(db, actor_id, [turn_id]);
   const changes = new Map<string, WorkflowEventRow[]>();
   for (const e of turnEvents(db, actor_id, [turn_id])) {
-    if (!REVERSERS[e.event_type] || done.has(e.event_id)) continue;
+    if (!reverserOf(e) || done.has(e.event_id)) continue;
     changes.set(changeOf(e), [...(changes.get(changeOf(e)) ?? []), e]);
   }
   return changes;
@@ -194,7 +223,7 @@ export function undoViews(db: Db, principal: Pick<Principal, "actor_id">, turn_i
   const reversed = reversedIds(db, principal.actor_id, turn_ids);
   const byTurn = new Map<string, Map<string, boolean>>();
   for (const e of turnEvents(db, principal.actor_id, turn_ids)) {
-    if (!REVERSERS[e.event_type]) continue;
+    if (!reverserOf(e)) continue;
     const turn = String(e.metadata.turn_id);
     const changes = byTurn.get(turn) ?? new Map<string, boolean>();
     byTurn.set(turn, changes);
@@ -302,17 +331,21 @@ class Stays extends Error {
 }
 
 /**
- * Whether Draft all pressed on this turn's card is still drafting: queued, running, or stopped but
- * still finishing the draft in progress (Stop ends the run between drafts). A row whose worker went
+ * Whether a background run this turn started is still writing: Draft all pressed on its card (queued,
+ * running, or stopped but still finishing the draft in progress, since Stop ends the run between
+ * drafts), or another run an act started for the turn, a read of the RFP again or of the library
+ * (WO-ask S2e: such runs are charged to their starter and carry the turn). A row whose worker went
  * quiet reads as stopped.
  */
-function drafting(db: Db, turn_id: string): boolean {
-  return db
+function stillWriting(db: Db, turn_id: string): "drafting" | "run" | null {
+  const live = db
     .select()
     .from(jobs)
-    .where(and(eq(jobs.kind, "drafting"), eq(sql`json_extract(${jobs.payload}, '$.turn_id')`, turn_id), isNull(jobs.finished_at)))
+    .where(and(eq(sql`json_extract(${jobs.payload}, '$.turn_id')`, turn_id), isNull(jobs.finished_at)))
     .all()
-    .some((job) => isJobLive(withExpiry(job.status === "cancelled" ? { ...job, status: "running" } : job)));
+    .filter((job) => isJobLive(withExpiry(job.kind === "drafting" && job.status === "cancelled" ? { ...job, status: "running" } : job)));
+  if (live.some((job) => job.kind === "drafting")) return "drafting";
+  return live.length ? "run" : null;
 }
 
 const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
@@ -323,7 +356,9 @@ export function undoTurn(db: Db, principal: Principal, turn_id: string): Undone 
   if (!turn || turn.actor_id !== principal.actor_id) return refusal("turn_missing");
   if (principal.role !== "writer" && principal.role !== "super_admin") return refusal("role_writer");
   if (turn.status === "running") return refusal("undo_running");
-  if (drafting(db, turn_id)) return refusal("undo_drafting");
+  const writing = stillWriting(db, turn_id);
+  if (writing === "drafting") return refusal("undo_drafting");
+  if (writing) return refusal("undo_run_going");
 
   const { turn_id: _turn, marked: _marked, ...person } = principal;
   const by: Principal = { ...person, via: "ask", correlation_id: `undo.${turn_id}` };
@@ -351,7 +386,7 @@ export function undoTurn(db: Db, principal: Principal, turn_id: string): Undone 
           }
           tx.transaction((sp) => {
             for (const e of events) {
-              const done = REVERSERS[e.event_type]!(txDb(sp), e, { principal: by, undoes_turn: turn_id });
+              const done = reverserOf(e)!(txDb(sp), e, { principal: by, undoes_turn: turn_id });
               if (!done.ok) throw new Stays(done.why, done.alone);
             }
           });

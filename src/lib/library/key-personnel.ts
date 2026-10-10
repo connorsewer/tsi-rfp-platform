@@ -6,6 +6,7 @@ import { coverFor, peopleWhoLeft, rfpLob } from "@/lib/people/directory";
 import { classifyDocument } from "@/lib/retrieve/import/document-classify";
 import { questionDomains } from "@/lib/write/owners";
 import { libraryDocuments, type LibraryDoc } from "./artifact-match";
+import { provisionOf, providedState, type ProvidedState } from "./artifacts";
 import { isRetired } from "@/lib/domain/trust-sets";
 import { isListedForm } from "@/lib/extract/listed-forms";
 
@@ -68,7 +69,7 @@ export interface PersonnelState {
 }
 
 /** The newest usable file of the kind per person, skipping anyone who has left. */
-function currentFiles(db: Db, kind: PersonnelKind): LibraryDoc[] {
+export function currentFiles(db: Db, kind: PersonnelKind): LibraryDoc[] {
   const left = [...peopleWhoLeft(db).keys()];
   const byPerson = new Map<string, LibraryDoc>();
   for (const d of libraryDocuments(db)) {
@@ -103,7 +104,7 @@ function attachedFiles(db: Db, a: typeof required_artifacts.$inferSelect): Perso
     .where(and(eq(workflow_events.related_object_id, a.required_artifact_id), eq(workflow_events.event_type, "required_artifact.provided")))
     .orderBy(desc(workflow_events.sequence))
     .get();
-  if (!ev || ev.metadata.via !== "key_personnel") return [];
+  if (!ev || provisionOf(ev.metadata) !== "key_personnel") return [];
   const ids = (ev.metadata.content_item_ids as string[] | undefined) ?? [];
   const docs = new Map(libraryDocuments(db).map((d) => [d.content_item_id, d] as const));
   const left = [...peopleWhoLeft(db).keys()];
@@ -162,11 +163,8 @@ export function attachKeyPersonnel(
     return { ok: false, message: `${title} isn't a current ${kind} of someone at TSI. Reload and pick again.` };
   }
   const files = ids.map((id) => allowed.get(id)!);
-  const at = now.toISOString();
-  db.update(required_artifacts)
-    .set({ provided: true, content_item_id: null, provided_by: input.actor_id, provided_at: at })
-    .where(eq(required_artifacts.required_artifact_id, a.required_artifact_id))
-    .run();
+  const after: ProvidedState = { provided: true, content_item_id: null, provided_by: input.actor_id, provided_at: now.toISOString() };
+  db.update(required_artifacts).set(after).where(eq(required_artifacts.required_artifact_id, a.required_artifact_id)).run();
   recordEvent(db, {
     rfp_id: input.rfp_id,
     event_type: "required_artifact.provided",
@@ -177,7 +175,7 @@ export function attachKeyPersonnel(
     new_state: "provided",
     related_object_type: "required_artifact",
     related_object_id: a.required_artifact_id,
-    metadata: { artifact: a.name, via: "key_personnel", content_item_ids: ids, people: files.map((f) => f.person), files: files.map((f) => f.title) },
+    metadata: { artifact: a.name, source: "key_personnel", content_item_ids: ids, people: files.map((f) => f.person), files: files.map((f) => f.title), before: providedState(a), after },
   });
   return { ok: true, message: `${files.length} ${files.length === 1 ? kind : `${kind}s`} attached: ${files.map((f) => f.person).join(", ")}.` };
 }

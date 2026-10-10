@@ -167,15 +167,16 @@ describe("Retry resumes the failed turn", () => {
   it("only for its maker, only once it failed, and only while it is the latest", () => {
     const { db, conversation_id } = setup();
     const first = turn(db, conversation_id);
-    expect(resumeTurn(db, joanna, first)).toMatchObject({ ok: false, code: "busy", message: "Nothing was tried again: Ask is already trying this again. Wait for its answer." });
+    // Still running: which press started it can't be told, so the sentence names neither.
+    expect(resumeTurn(db, joanna, first)).toMatchObject({ ok: false, code: "busy", message: "Nothing was done: Ask is still working on this answer. Wait for it, or stop it." });
     failed(db, first);
     expect(resumeTurn(db, neil, first)).toMatchObject({ ok: false, code: "not_allowed", message: "Nothing was done: that turn isn't one of yours, or it no longer exists. Open the conversation again from Your conversations." });
     expect(resumeTurn(db, joanna, "ask.joanna.neal.nope")).toMatchObject({ ok: false, code: "not_allowed" });
 
     const claimed = resumeTurn(db, joanna, first, at(MIN));
     expect(claimed).toMatchObject({ ok: true, turn: { turn_id: first, status: "running", retries: 1, note: null, finished_at: null } });
-    // A second press, or a new message, finds it running.
-    expect(resumeTurn(db, joanna, first)).toMatchObject({ ok: false, code: "busy" });
+    // A second press, or a new message, finds it running: Retry pressed twice, or Keep going, reads the same.
+    expect(resumeTurn(db, joanna, first)).toMatchObject({ ok: false, code: "busy", message: "Nothing was done: Ask is still working on this answer. Wait for it, or stop it." });
     expect(startTurn(db, joanna, { conversation_id, message: say("And?"), tier: "reasoning" })).toMatchObject({ ok: false, code: "busy" });
 
     endTurn(db, first, "done");

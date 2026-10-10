@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { openDb } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
-import { closedOkAllowed, defineAction, runAction } from "./define";
+import { closedOkAllowed, defineAction, runAction, TOKEN_KEYS } from "./define";
 import type { Principal } from "./principal";
 import { cardable } from "./cards";
 import { definitions } from "./registry";
@@ -79,6 +79,20 @@ describe("runAction", () => {
     ];
     expect(refusals.map((r) => ("code" in r ? r.code : null))).toEqual(["invalid_input", "not_allowed", "rfp_closed"]);
     for (const r of refusals) expect(isActionRefusal(r)).toBe(true);
+  });
+});
+
+describe("a confirm act's result in Ask (S2e review)", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("carries no token path, link or packet when Ask runs it, and all of them at the person's button", async () => {
+    for (const [name, value] of [["ASK_ACTS", "on"], ["ASK", "on"], ["CSP", "enforce"]]) vi.stubEnv(name, value);
+    const { db, rfp_id } = setup();
+    const result = { ok: true, message: "Link made.", path: "/r/tok", links: ["/r/tok"], packets: [{ path: "/r/tok" }] };
+    const confirm = defineAction({ ...noteDef, name: "test_share", class: "confirm", run: () => result });
+    expect(await runAction(confirm, { ...as("writer"), via: "ask" }, { rfp_id, text: "x" }, { db })).toEqual({ ok: true, message: "Link made." });
+    expect(await runAction(confirm, as("writer"), { rfp_id, text: "x" }, { db })).toEqual(result);
+    expect(TOKEN_KEYS).toEqual(["path", "links", "packets"]);
   });
 });
 

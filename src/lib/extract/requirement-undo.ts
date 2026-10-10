@@ -1,0 +1,237 @@
+import { and, desc, eq, gt, lt, sql } from "drizzle-orm";
+import { appendEvent } from "@/lib/actions/events";
+import { canonical } from "@/lib/actions/preview";
+import { reverses, UNDID, type Reversal, type Reverser } from "@/lib/actions/reverse";
+import type { Db } from "@/lib/domain/db";
+import type { WorkflowEventType } from "@/lib/domain/enums";
+import type { WorkflowEventRow } from "@/lib/domain/events";
+import { answer_outcome_marks, required_artifacts, requirement_gates, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { provisionOf, providedState, type ProvidedState } from "@/lib/library/artifacts";
+import { REMOVED_STATUS } from "./outline";
+import { normalize } from "./requirements";
+
+/**
+ * WO-ask step 2 (S2e). The reverse of each Requirements edit, for Undo this turn (`@/lib/actions/reverse`).
+ * A row edited in place goes back by the same kind of event, before and after swapped; a row added
+ * comes off as removed, and one removed goes back as added, as the plan's do (`decide/plan-undo.ts`).
+ * A form's provided state goes back to what its event says it was, with the words of the provided
+ * event that stood before it, so the pack's people and the library file read as they did.
+ */
+
+type Requirement = typeof requirements.$inferSelect;
+type Form = typeof required_artifacts.$inferSelect;
+
+const meta = (e: WorkflowEventRow) => (e.metadata ?? {}) as Record<string, unknown>;
+
+/** A requirement as the page names it: its label, or its place in the list ("#40"). */
+const named = (r: Pick<Requirement, "source_label" | "ordinal"> | undefined) => (r ? (r.source_label ?? `#${r.ordinal + 1}`) : "That requirement");
+const formNamed = (e: WorkflowEventRow, a?: Pick<Form, "name">) => `“${a?.name ?? (typeof meta(e).artifact === "string" ? meta(e).artifact : "That form")}”`;
+
+const stays = (name: string): Reversal => ({ ok: false, why: `${name} has changed since, so it stays as it is now.` });
+const gone = (name: string): Reversal => ({ ok: false, why: `${name} is no longer on the list, so there is nothing to put back.` });
+const unread = (name: string): Reversal => ({ ok: false, why: `The record doesn't say what ${name} was before, so it stays as it is now.` });
+
+const requirementRow = (db: Db, id: string) => db.select().from(requirements).where(eq(requirements.requirement_id, id)).get();
+const formRow = (db: Db, id: string) => db.select().from(required_artifacts).where(eq(required_artifacts.required_artifact_id, id)).get();
+
+/** Work that hangs off a requirement, so taking the row away would leave it pointing at nothing. */
+function workOn(db: Db, id: string): boolean {
+  const any = (rows: unknown[]) => rows.length > 0;
+  return (
+    any(db.select({ id: response_items.response_item_id }).from(response_items).where(eq(response_items.requirement_id, id)).limit(1).all()) ||
+    any(db.select({ id: sme_questions.sme_question_id }).from(sme_questions).where(eq(sme_questions.requirement_id, id)).limit(1).all()) ||
+    any(db.select({ id: requirement_gates.gate_id }).from(requirement_gates).where(eq(requirement_gates.requirement_id, id)).limit(1).all()) ||
+    any(db.select({ id: answer_outcome_marks.requirement_id }).from(answer_outcome_marks).where(eq(answer_outcome_marks.requirement_id, id)).limit(1).all()) ||
+    any(db.select({ id: requirements.requirement_id }).from(requirements).where(eq(requirements.parent_requirement_id, id)).limit(1).all())
+  );
+}
+
+/**
+ * A row Ask added comes off while it is still exactly the row that went on and nothing hangs off it.
+ * Rows it moved down to make room move back up.
+ */
+const reverseAdded: Reverser = (db, e, by) => {
+  const m = meta(e);
+  const id = e.related_object_id ?? "";
+  const added = m.row as Requirement | undefined;
+  const row = requirementRow(db, id);
+  if (!row) return gone(named(added));
+  if (!added) return unread(named(row));
+  if (canonical(row) !== canonical(added)) return stays(named(row));
+  if (workOn(db, id)) return { ok: false, why: `${named(row)} has work on it now, so it stays.` };
+  db.delete(requirements).where(eq(requirements.requirement_id, id)).run();
+  const from = typeof m.shifted_from === "number" ? m.shifted_from : null;
+  if (from !== null) db.update(requirements).set({ ordinal: sql`${requirements.ordinal} - 1` }).where(and(eq(requirements.rfp_id, row.rfp_id), gt(requirements.ordinal, from))).run();
+  appendEvent(db, by.principal, {
+    rfp_id: e.rfp_id,
+    event_type: "requirement.removed",
+    previous_state: row.kind,
+    reason: UNDID,
+    related_object_type: "requirement",
+    related_object_id: id,
+    metadata: { text: row.requirement_text, label: row.source_label, kind: row.kind, heading_level: row.heading_level, status: row.status, row, shifted_from: from, ...reverses(e, by) },
+  });
+  return { ok: true };
+};
+
+/** The fields an edit, a change of kind or a join changes in place. */
+const EDITED = ["requirement_text", "normalized_requirement", "source_label", "mandatory_level", "kind", "heading_level", "source_reference_ids"] as const;
+
+/** An edit goes back by an edit, before and after swapped, while every field it changed still holds what it left. */
+const reverseEdited: Reverser = (db, e, by) => {
+  const m = meta(e);
+  const id = e.related_object_id ?? "";
+  const row = requirementRow(db, id);
+  if (!row || row.status === REMOVED_STATUS) return gone(named(row));
+  const before = m.before as Record<string, unknown> | undefined;
+  const after = m.after as Record<string, unknown> | undefined;
+  if (!before || !after) return unread(named(row));
+  const fields = EDITED.filter((f) => Object.hasOwn(after, f));
+  if (!fields.length || fields.some((f) => !Object.hasOwn(before, f))) return unread(named(row));
+  if (fields.some((f) => canonical(row[f] ?? null) !== canonical(after[f] ?? null))) return stays(named(row));
+  // A question with a draft or an expert question stays a question, as the edit itself refuses (`./edit`).
+  if (row.kind === "question" && before.kind !== "question" && workOn(db, id)) return { ok: false, why: `${named(row)} has work on it now, so it stays a question.` };
+  const back = Object.fromEntries(fields.map((f) => [f, before[f] ?? null])) as Partial<Requirement>;
+  db.update(requirements).set(back).where(eq(requirements.requirement_id, id)).run();
+  appendEvent(db, by.principal, {
+    rfp_id: e.rfp_id,
+    event_type: "requirement.edited",
+    reason: UNDID,
+    related_object_type: "requirement",
+    related_object_id: id,
+    metadata: {
+      changed: Array.isArray(m.changed) ? m.changed : fields,
+      before: Object.fromEntries(fields.map((f) => [f, row[f] ?? null])),
+      after: back,
+      ...reverses(e, by),
+    },
+  });
+  return { ok: true };
+};
+
+/** A row Ask removed comes back with the kind, level and status it had, while it is still removed. */
+const reverseRemoved: Reverser = (db, e, by) => {
+  const m = meta(e);
+  const id = e.related_object_id ?? "";
+  const row = requirementRow(db, id);
+  if (!row) return gone(named(row));
+  if (row.status !== REMOVED_STATUS || row.kind !== "boilerplate" || row.heading_level !== null) return stays(named(row));
+  if (typeof m.kind !== "string" || typeof m.status !== "string" || !Object.hasOwn(m, "heading_level")) return unread(named(row));
+  const back = { kind: m.kind as Requirement["kind"], status: m.status as Requirement["status"], heading_level: (m.heading_level ?? null) as Requirement["heading_level"] };
+  db.update(requirements).set(back).where(eq(requirements.requirement_id, id)).run();
+  appendEvent(db, by.principal, {
+    rfp_id: e.rfp_id,
+    event_type: "requirement.added",
+    previous_state: REMOVED_STATUS,
+    new_state: back.kind,
+    reason: UNDID,
+    related_object_type: "requirement",
+    related_object_id: id,
+    metadata: { text: row.requirement_text, label: row.source_label, mandatory_level: row.mandatory_level, ...back, restored: true, ...reverses(e, by) },
+  });
+  return { ok: true };
+};
+
+/** A form Ask added comes off the list while it is still exactly the row that went on. */
+const reverseFormAdded: Reverser = (db, e, by) => {
+  const id = e.related_object_id ?? "";
+  const added = meta(e).row as Form | undefined;
+  const a = formRow(db, id);
+  if (!a) return gone(formNamed(e));
+  if (!added) return unread(formNamed(e, a));
+  if (canonical(a) !== canonical(added)) return stays(formNamed(e, a));
+  db.delete(required_artifacts).where(eq(required_artifacts.required_artifact_id, id)).run();
+  appendEvent(db, by.principal, {
+    rfp_id: e.rfp_id,
+    event_type: "required_artifact.removed",
+    reason: UNDID,
+    related_object_type: "required_artifact",
+    related_object_id: id,
+    metadata: { artifact: a.name, ai_run_id: a.ai_run_id, source_reference_ids: a.source_reference_ids, row: a, ...reverses(e, by) },
+  });
+  return { ok: true };
+};
+
+/** A form Ask took off the list goes back as it was, id and all, while nothing of its name took its place. */
+const reverseFormRemoved: Reverser = (db, e, by) => {
+  const row = meta(e).row as Form | undefined;
+  if (!row || row.required_artifact_id !== e.related_object_id) return unread(formNamed(e));
+  if (formRow(db, row.required_artifact_id)) return { ok: false, why: `${formNamed(e, row)} is on the list again already.` };
+  if (!db.select({ id: rfp_opportunities.rfp_id }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, row.rfp_id)).get()) return gone(formNamed(e, row));
+  const same = db.select({ name: required_artifacts.name }).from(required_artifacts).where(eq(required_artifacts.rfp_id, row.rfp_id)).all();
+  if (same.some((a) => normalize(a.name) === normalize(row.name))) return { ok: false, why: `${formNamed(e, row)} is on the list again already.` };
+  db.insert(required_artifacts).values(row).run();
+  appendEvent(db, by.principal, {
+    rfp_id: e.rfp_id,
+    event_type: "required_artifact.added",
+    reason: UNDID,
+    related_object_type: "required_artifact",
+    related_object_id: row.required_artifact_id,
+    metadata: { artifact: row.name, row, ...reverses(e, by) },
+  });
+  return { ok: true };
+};
+
+/** What an act's charge and Undo add to an event's metadata, left off when a provided event's own words are written again. */
+const NOT_WORDS = new Set(["via", "turn_id", "marked", "call", "reverses", "reverses_type", "undoes_turn", "before", "after"]);
+
+/**
+ * A form's provided state goes back to what the event says it was, while the form still holds what
+ * the event left. Provided again, it carries the words of the provided event that stood before:
+ * the library file, or the people whose files went in.
+ */
+const reverseProvision: Reverser = (db, e, by) => {
+  const m = meta(e);
+  const id = e.related_object_id ?? "";
+  const a = formRow(db, id);
+  if (!a) return gone(formNamed(e));
+  const before = m.before as ProvidedState | undefined;
+  const after = m.after as ProvidedState | undefined;
+  if (!before || !after) return unread(formNamed(e, a));
+  if (canonical(providedState(a)) !== canonical(after)) return stays(formNamed(e, a));
+  db.update(required_artifacts).set(before).where(eq(required_artifacts.required_artifact_id, id)).run();
+  const common = { rfp_id: e.rfp_id, reason: UNDID, related_object_type: "required_artifact", related_object_id: id } as const;
+  if (!before.provided) {
+    appendEvent(db, by.principal, {
+      ...common,
+      event_type: "required_artifact.cleared",
+      previous_state: "provided",
+      new_state: "not_provided",
+      metadata: { artifact: a.name, content_item_id: after.content_item_id, before: after, after: before, ...reverses(e, by) },
+    });
+    return { ok: true };
+  }
+  const prior = db
+    .select()
+    .from(workflow_events)
+    .where(and(eq(workflow_events.related_object_id, id), eq(workflow_events.event_type, "required_artifact.provided"), lt(workflow_events.sequence, e.sequence)))
+    .orderBy(desc(workflow_events.sequence))
+    .get();
+  const was = prior ? meta(prior) : {};
+  const words = Object.fromEntries(Object.entries(was).filter(([k]) => !NOT_WORDS.has(k)));
+  appendEvent(db, by.principal, {
+    ...common,
+    event_type: "required_artifact.provided",
+    previous_state: after.provided ? "provided" : "not_provided",
+    new_state: "provided",
+    metadata: { ...words, artifact: a.name, source: provisionOf(was) ?? (before.content_item_id ? "library" : "outside_library"), before: after, after: before, ...reverses(e, by) },
+  });
+  return { ok: true };
+};
+
+/**
+ * A person's word that a form is provided outside the library is theirs to take back on its page: the
+ * act is confirm-class (S2e, fork 2), so a mark pressed on a turn's card is never Undo this turn's.
+ */
+reverseProvision.takes = (e) => provisionOf(e.metadata) !== "outside_library";
+
+/** Each Requirements event Undo this turn can reverse, by type: what the Requirements acts Ask runs write. */
+export const REQUIREMENT_REVERSERS = {
+  "requirement.added": reverseAdded,
+  "requirement.edited": reverseEdited,
+  "requirement.removed": reverseRemoved,
+  "required_artifact.added": reverseFormAdded,
+  "required_artifact.removed": reverseFormRemoved,
+  "required_artifact.provided": reverseProvision,
+  "required_artifact.cleared": reverseProvision,
+} satisfies Partial<Record<WorkflowEventType, Reverser>>;

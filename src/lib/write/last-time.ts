@@ -299,7 +299,7 @@ export function startFromLastTime(db: Db, input: { rfp_id: string; actor_id: str
         metadata: {
           requirement_id: m.requirement_id,
           version: 1,
-          via: "last_time",
+          source: "last_time",
           from_rfp_id: lt.bid.rfp_id,
           from_rfp_name: lt.bid.rfp_name,
           from_year: lt.bid.year,
@@ -329,7 +329,8 @@ export function reusedFrom(db: Db, response_item_id: string): { rfp_id: string; 
     .where(and(eq(workflow_events.related_object_id, response_item_id), eq(workflow_events.event_type, "response_item.drafted")))
     .orderBy(desc(workflow_events.sequence))
     .get();
-  const m = ev?.metadata as { via?: string; from_rfp_id?: string; from_rfp_name?: string; from_year?: string } | undefined;
-  if (!m || m.via !== "last_time" || !m.from_rfp_id) return null;
+  const m = ev?.metadata as { source?: string; via?: string; from_rfp_id?: string; from_rfp_name?: string; from_year?: string } | undefined;
+  // `source` since WO-ask S2e; a draft reused before then says so under `via`.
+  if (!m || (m.source ?? m.via) !== "last_time" || !m.from_rfp_id) return null;
   return { rfp_id: m.from_rfp_id, rfp_name: m.from_rfp_name ?? "", year: m.from_year ?? "" };
 }

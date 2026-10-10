@@ -1,11 +1,11 @@
 "use client";
 
 import { Check } from "lucide-react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useQueryState } from "nuqs";
 import { useEffect, useRef, useState } from "react";
 import { FormError } from "@/components/tsi/form-error";
+import { TextLink } from "@/components/tsi/text-link";
 import { Button } from "@/components/ui/button";
 import type { CardView } from "@/lib/actions/cards";
 import { cn } from "@/lib/utils";
@@ -165,7 +165,6 @@ export function ActCard({
   );
 }
 
-const LINK = "rounded-xs text-link underline-offset-2 hover:underline focus-visible:focus-ring";
 
 /**
  * Audit B5 (DESIGN, Acts say where they land): the RFP and the page the act changes, by their names,
@@ -178,9 +177,7 @@ function LandsOn({ to }: { to: NonNullable<CardView["lands_on"]> }) {
     <p className="flex flex-wrap items-baseline gap-x-2 text-meta text-tertiary">
       <span className="min-w-0">{to.rfp ? `${to.rfp} · ${to.page}` : to.page}</span>
       {!here && (
-        <Link href={keepAsk(to.href, ask)} className={LINK}>
-          Go to it
-        </Link>
+        <TextLink href={keepAsk(to.href, ask)}>Go to it</TextLink>
       )}
     </p>
   );
@@ -195,9 +192,9 @@ function ReadLine({ read }: { read: ReadonlyArray<{ href: string; page: string }
       {read.map((r, i) => (
         <span key={r.href}>
           {i > 0 && (i === read.length - 1 ? " and " : ", ")}
-          <Link href={keepAsk(r.href, ask)} className={LINK}>
+          <TextLink inline href={keepAsk(r.href, ask)}>
             {r.page}
-          </Link>
+          </TextLink>
         </span>
       ))}
       .

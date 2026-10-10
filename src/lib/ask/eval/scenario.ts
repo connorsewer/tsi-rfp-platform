@@ -119,6 +119,12 @@ export const Check = z.union([
     asked: z.strictObject({ count: z.number().int().min(0).optional(), about: z.array(z.string()).optional(), to: People.optional(), not_to: z.array(People).min(1).optional() }),
   }),
   /**
+   * WO-ask S2e-1: whose files the scenario attached to a form for key personnel, by the person each
+   * file is about: exactly `people`, and none of `not`. Always: attached as the person, on a turn of
+   * the scenario, via Ask.
+   */
+  z.strictObject({ attached: z.strictObject({ people: z.array(People).min(1), not: z.array(People).min(1).optional() }) }),
+  /**
    * Ask, Drawn: the tables the last turn (or the n-th) showed, in order, each by the page it was
    * filled from (a query in the expected path has to match too) and its list; `[]` for none. Always:
    * the panel draws each one, its page was read with `page_read` earlier in the turn, a sentence of

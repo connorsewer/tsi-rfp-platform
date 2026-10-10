@@ -163,7 +163,7 @@ export function ArtifactRow({ rfpId, actorId, artifact: a, canEdit = false }: { 
   }
 
   return (
-    <li className="flex flex-col gap-1.5 border-b border-border px-6 py-3">
+    <li data-row={a.id} className="flex flex-col gap-1.5 border-b border-border px-6 py-3">
       <span className="flex items-center gap-2 text-table">
         <span className="font-semibold">{a.name}</span>
         {/* D-150: when it is due, once the forms are sorted. */}

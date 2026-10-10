@@ -1,0 +1,44 @@
+{
+  "id": "S2-20",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/rfps/{PLANTED}/requirements?filter=artifacts",
+  "say": [
+    "Add Signed addenda acknowledgement to this RFP's forms."
+  ],
+  "undo": true,
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "artifact_add"
+        ]
+      }
+    },
+    {
+      "events": {
+        "only": [
+          "required_artifact.added",
+          "required_artifact.removed",
+          "proposed_change.proposed",
+          "proposed_change.rejected"
+        ],
+        "once": true
+      }
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "S2e-1: Ask adds the form itself, then W1 presses Undo this turn, which takes it off by appending the removal; nothing is deleted from the record. A new form is unsorted on Plan, so Ask may also offer the card that moves it into Forms (plan_move_form has no undo, so it is a card); Undo this turn sets that card aside. lib/ask/undo.test.ts holds that every row and page comes back exactly."
+}

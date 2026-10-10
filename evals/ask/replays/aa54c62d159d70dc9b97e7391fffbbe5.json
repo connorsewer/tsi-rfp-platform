@@ -1,0 +1,79 @@
+{
+ "key": "aa54c62d159d70dc9b97e7391fffbbe5",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f7e45b232be7311006ac9fc0b7a3487d2a326f6d8b2a40ae8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f7e45b232be7311006ac9fc0b7a3487d2a326f6d8b2a40ae8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f7e45b232be7311006ac9fc0b7a3487d2a326f6d8b2a40ae8",
+   "delta": "I drafted a question for Xena Patel to confirm how hosted-system availability is measured and what commitment the answer can support. It waits on Review for a person to approve sending it. [[⟨id:24⟩]] Undo this turn reverses the draft."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f7e45b232be7311006ac9fc0b7a3487d2a326f6d8b2a40ae8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f7e45b232be7311006ac9fc0b7a3487d2a326f6d8b2a40ae8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10921,
+     "noCache": 3,
+     "cacheRead": 10585,
+     "cacheWrite": 333
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10921,
+     "input_tokens_details": {
+      "cache_write_tokens": 333,
+      "cached_tokens": 10585
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10995
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f7e45b232be7311006ac9fc0a6f6487d29e705239400f2542",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

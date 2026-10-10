@@ -18,6 +18,7 @@ import { readSimilarLosses } from "@/lib/outcomes/loss-judge";
 import { judgeSubjects } from "@/lib/write/subject-judge";
 import { fillDefaultOwners } from "@/lib/write/owners";
 import { principalForJob } from "@/lib/actions/principal";
+import { chargedToStarter, chargeOfPayload, SYSTEM_OWNER, type ChargeFields } from "@/lib/domain/charge";
 import { coverageSentence, latestCoverage, readCoverage } from "@/lib/library/coverage";
 import { addendaToCheck, readAddendumChanges } from "@/lib/ingest/addendum-impact";
 import { readAddendumRequirements } from "@/lib/ingest/addendum-requirements";
@@ -151,8 +152,18 @@ export type StartResult = { ok: true; job_id: string; message: string } | { ok: 
 /**
  * Starts one step as a background job and returns at once. A step already running is not
  * started twice. `after` names the step or act that started it, for the record.
+ *
+ * D-182 (WO-ask S2e, fork 5): a step a person starts (`actor_id`) is charged to them, whether from a
+ * button or from Ask, and started on an Ask turn it carries the turn, so what it writes is the turn's
+ * and Undo this turn waits for it. `charge` names it otherwise: a retry keeps a system run the system's.
  */
-export function startStep(db: Db, gateway: AiGateway, rfp_id: string, kind: StepKind, opts: { after?: string; actor_id?: string } = {}): StartResult {
+export function startStep(
+  db: Db,
+  gateway: AiGateway,
+  rfp_id: string,
+  kind: StepKind,
+  opts: { after?: string; actor_id?: string; charge?: ChargeFields | null } = {},
+): StartResult {
   const refusal = kind === "extraction" ? extractionRefusal(db, rfp_id) : kind === "reread" ? rereadRefusal(db, rfp_id) : null;
   if (refusal) return { ok: false, message: refusal };
   // A re-read replaces requirements, so it waits for a first read still writing them.
@@ -161,7 +172,8 @@ export function startStep(db: Db, gateway: AiGateway, rfp_id: string, kind: Step
   if (isJobLive(latestStepJob(db, rfp_id, kind))) return { ok: false, message: `${STEP_NAME[kind]} is already running.` };
 
   const correlation_id = `${kind}-${rfp_id}-${Date.now()}`;
-  const payload = { ...(opts.after ? { after: opts.after } : {}), ...(opts.actor_id ? { actor_id: opts.actor_id } : {}) };
+  const charge = opts.charge !== undefined ? opts.charge : opts.actor_id ? chargedToStarter(opts.actor_id) : null;
+  const payload = { ...(opts.after ? { after: opts.after } : {}), ...(opts.actor_id ? { actor_id: opts.actor_id } : {}), ...(charge ?? {}) };
   const job = enqueue(db, { kind, rfp_id, correlation_id, progress_message: STEP_WORKING[kind], payload }, { gateway });
   return { ok: true, job_id: job.job_id, message: `${STEP_WORKING[kind]}. You can leave this page; the result stays.` };
 }
@@ -283,11 +295,15 @@ function failedStep(db: Db, rfp_id: string, job_id: string): JobRow | null {
   return latestStepJob(db, rfp_id, job.kind as StepKind)?.job_id === job_id ? job : null;
 }
 
-/** Retry on the status line: the stopped step runs again, as the person who pressed it. */
+/**
+ * Retry on the status line: the stopped step runs again, as the person who pressed it. A step a person
+ * started is charged to the one who presses Retry; the system's own work stays the system's (D-182).
+ */
 export function retryStep(db: Db, gateway: AiGateway, rfp_id: string, job_id: string, actor_id: string): StartResult {
   const job = failedStep(db, rfp_id, job_id);
   if (!job) return { ok: false, message: "That step isn't stopped any more." };
-  return startStep(db, gateway, rfp_id, job.kind as StepKind, { after: "retry", actor_id });
+  const theirs = chargeOfPayload(job.payload).owner !== SYSTEM_OWNER;
+  return startStep(db, gateway, rfp_id, job.kind as StepKind, { after: "retry", actor_id, charge: theirs ? chargedToStarter(actor_id) : null });
 }
 
 /**

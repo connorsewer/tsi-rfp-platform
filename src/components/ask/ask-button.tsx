@@ -36,7 +36,7 @@ export function AskButton() {
       aria-label={waiting ? "Ask, something is waiting for you" : "Ask"}
       className={cn(
         "relative inline-flex h-7 shrink-0 items-center gap-2 rounded-sm border px-2 text-table outline-none transition-colors duration-(--dur-1) focus-visible:focus-ring motion-safe:active:scale-[0.97]",
-        launch.open ? "border-transparent bg-surface-selected text-link" : "border-border-strong bg-surface text-foreground hover:bg-surface-hover",
+        launch.open ? "border-transparent bg-surface-selected text-[var(--link)]" : "border-border-strong bg-surface text-foreground hover:bg-surface-hover",
       )}
     >
       <MessageSquare aria-hidden className="size-4" />

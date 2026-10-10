@@ -11,6 +11,7 @@ import { questionnaireLayout, type QuestionnaireLayout } from "@/lib/ingest/text
 import { buildDocumentContext, contextWindows, writeSourceReferences, type ContextItem } from "./context";
 import { NONE_MARKED, requirementFiles } from "./sources";
 import { recordEvent } from "@/lib/domain/events";
+import { withoutReversed } from "@/lib/actions/reverse";
 
 /**
  * WO-extract item 4. AI-TASK-004 per questionnaire or solicitation item, in
@@ -266,29 +267,30 @@ function artifactExists(db: Db, rfp_id: string, name: string): boolean {
  * A re-run that reads the original wording again maps it to the corrected row.
  */
 export function replacedWordings(db: Db, rfp_id: string): Array<{ requirement_id: string; requirement_text: string; normalized_requirement: string | null }> {
-  return db
-    .select({ id: workflow_events.related_object_id, metadata: workflow_events.metadata })
+  const edits = db
+    .select({ event_id: workflow_events.event_id, id: workflow_events.related_object_id, metadata: workflow_events.metadata })
     .from(workflow_events)
     .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "requirement.edited")))
     .orderBy(workflow_events.sequence)
-    .all()
-    .flatMap((e) => {
-      const before = (e.metadata.before ?? {}) as { requirement_text?: string; normalized_requirement?: string | null };
-      return e.id && before.requirement_text ? [{ requirement_id: e.id, requirement_text: before.requirement_text, normalized_requirement: before.normalized_requirement ?? null }] : [];
-    });
+    .all();
+  // An edit Undo this turn took back replaced nothing.
+  return withoutReversed(edits).flatMap((e) => {
+    const before = (e.metadata.before ?? {}) as { requirement_text?: string; normalized_requirement?: string | null };
+    return e.id && before.requirement_text ? [{ requirement_id: e.id, requirement_text: before.requirement_text, normalized_requirement: before.normalized_requirement ?? null }] : [];
+  });
 }
 
 /** Required artifacts a person took off the list, by normalized name, so a re-run doesn't add them back. */
 export function removedArtifactNames(db: Db, rfp_id: string): Set<string> {
   const events = db
-    .select({ type: workflow_events.event_type, metadata: workflow_events.metadata })
+    .select({ event_id: workflow_events.event_id, type: workflow_events.event_type, metadata: workflow_events.metadata })
     .from(workflow_events)
     .where(and(eq(workflow_events.rfp_id, rfp_id), inArray(workflow_events.event_type, ["required_artifact.removed", "required_artifact.added"])))
     .orderBy(asc(workflow_events.sequence))
     .all();
   const removed = new Set<string>();
-  // In order, so adding one back by hand after removing it lets extraction see it again.
-  for (const e of events) {
+  // In order, so adding one back by hand after removing it lets extraction see it again. A change Undo this turn took back counts as never made.
+  for (const e of withoutReversed(events)) {
     const name = typeof e.metadata.artifact === "string" ? normalize(e.metadata.artifact) : "";
     if (!name) continue;
     if (e.type === "required_artifact.removed") removed.add(name);
