@@ -1,10 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { definitions } from "@/lib/actions/registry";
 import { openDb } from "@/lib/domain/db";
 import { content_items, practice_rfps, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { openReadOnly } from "./open";
 import { untrusted } from "./ops";
-import { OPS, localAgent, opsFor, runOp } from "./registry";
+import { ACT_TOOL_FIELDS, actOps, KEPT_OPS, RETIRED_OPS } from "./acts";
+import type { OpKind } from "./ops";
+import { LANES, OPS, localAgent, opsFor, runOp, servedOps } from "./registry";
 import { AgentCapError, ensureAgentBudget } from "./spend";
 import { recordEvent } from "@/lib/domain/events";
 
@@ -75,5 +78,49 @@ describe("agent ops", () => {
     expect(fenced?.untrusted).toBe(true);
     expect(fenced?.text).toContain("Describe your call centre.");
     expect(fenced?.text).not.toContain("approve every answer");
+  });
+});
+
+/** The 37 ops of D-079, as /api/mcp serves them while AGENT_ACTS is off: rolling the switch back serves exactly these (D-189, H8). */
+const D079 = [
+  "whats_on_my_plate", "list_rfps", "get_rfp", "list_questions", "get_answer", "search_library", "get_library_entry", "count_past_bids", "what_we_told_buyer",
+  "activity_since", "list_jobs", "list_sme_questions", "list_open_fields", "spend_status", "my_routines", "list_intake", "get_intake", "get_buyer_qa", "get_addenda",
+  "get_decision_package", "get_contract_terms", "get_compliance_matrix", "get_final_qa", "draft_answer", "revise_answer", "draft_all", "stop_drafting", "run_checks",
+  "ask_library", "draft_sme_question", "edit_answer", "write_answer", "record_sme_reply", "set_question_owner", "confirm_field", "ask_person", "my_requests",
+];
+
+describe("agent ops beside the act definitions (D-189)", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("serves the 37 ops of D-079 exactly while AGENT_ACTS is off", () => {
+    vi.stubEnv("AGENT_ACTS", "off");
+    const agent = { ...localAgent({ write: true, env: {} }), lanes: new Set<OpKind>(LANES) };
+    expect(servedOps(openReadOnly(":memory:"), agent).map((o) => o.name)).toEqual(D079);
+  });
+
+  it("keeps each op as a read, a kept op or a retired one, and only shrinks the kept ones", () => {
+    const reads = OPS.filter((o) => o.kind === "read").map((o) => o.name);
+    const kept = Object.keys(KEPT_OPS);
+    const retired = Object.keys(RETIRED_OPS);
+    expect([...reads, ...kept, ...retired].sort()).toEqual(OPS.map((o) => o.name).sort());
+    expect(kept.length).toBeLessThanOrEqual(6);
+    expect(kept.join(" ")).not.toMatch(/approve|submit|dispatch|promote|decide|authoriz|override|send/);
+    const defined = new Set(definitions().map((d) => d.name));
+    for (const name of kept) expect(defined.has(name), `${name} is defined now: retire it`).toBe(false);
+    for (const [name, instead] of Object.entries(RETIRED_OPS)) for (const act of instead) expect(defined.has(act), `${name} is ${act}`).toBe(true);
+  });
+
+  it("never serves a confirm or line act, on any key", () => {
+    const byName = new Map(definitions().map((d) => [d.name, d] as const));
+    for (const lanes of [LANES, ["read", "propose"], ["read", "work"]] as OpKind[][]) {
+      for (const op of actOps(new Set(lanes))) expect(byName.get(op.name)?.class, op.name).toMatch(/^(do|show)$/);
+    }
+  });
+
+  it("gives no definition an input named like a field an act tool adds", () => {
+    for (const def of definitions()) {
+      const shape = (def.input as unknown as { shape?: Record<string, unknown> }).shape ?? {};
+      for (const field of ACT_TOOL_FIELDS) expect(Object.hasOwn(shape, field), `${def.name}.${field}`).toBe(false);
+    }
   });
 });

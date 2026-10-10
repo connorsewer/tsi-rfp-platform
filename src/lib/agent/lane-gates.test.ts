@@ -1,7 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import type { AgentIdentity, OpKind } from "./ops";
+import { definitions } from "@/lib/actions/registry";
+import { actOps } from "./acts";
 import { LANES, OPS, opsFor, runOp } from "./registry";
 
 /**
@@ -33,5 +35,29 @@ describe("agent lane gate", () => {
 
   it("refuses a tool that doesn't exist", async () => {
     await expect(runOp({ db, gateway, agent: agent([...LANES]) }, "run_sql", {})).rejects.toThrow("No operation named run_sql");
+  });
+});
+
+describe("agent lane gate, serving the definitions (D-189)", () => {
+  beforeEach(() => vi.stubEnv("AGENT_ACTS", "on"));
+  afterEach(() => vi.unstubAllEnvs());
+  const acts = actOps(new Set(LANES)).map((o) => o.name);
+
+  it("refuses every act a key's lanes give no door, before it reads anything", async () => {
+    for (const lanes of [[], ["read"], ["ask"], ["read", "ask"], ["work"], ["read", "work", "ask"]] as OpKind[][]) {
+      const served = new Set(actOps(new Set(lanes)).map((o) => o.name));
+      for (const name of acts.filter((n) => !served.has(n))) {
+        await expect(runOp({ db, gateway, agent: agent(lanes) }, name, {}), `${name} with ${lanes.join("+")}`).rejects.toThrow(`${name} needs the work or propose lane`);
+      }
+    }
+  });
+
+  it("serves a key without the propose lane only what can be taken back, and never a card", () => {
+    const byName = new Map(definitions().map((d) => [d.name, d] as const));
+    expect(actOps(new Set(["read", "ask"]))).toEqual([]);
+    for (const op of actOps(new Set(["read", "work", "ask"]))) {
+      expect(op.kind, op.name).toBe("work");
+      expect([byName.get(op.name)?.class, byName.get(op.name)?.undo], op.name).toEqual(["do", "reversed"]);
+    }
   });
 });

@@ -34,6 +34,17 @@ describe("recordEvent", () => {
     expect(recordEvents(db, [])).toEqual([]);
   });
 
+  it("records an outside agent as an integration whoever writes its event, and changes no other actor (D-189, H6)", () => {
+    const db = openDb(":memory:");
+    const write = (actor_type: "user" | "system" | "integration", actor_id: string) => recordEvent(db, { correlation_id: "c1", event_type: "rfp.created", actor_type, actor_id, rfp_id: null }).actor_type;
+    expect(write("user", "agent.bid-assistant")).toBe("integration");
+    expect(write("system", "agent.bid-assistant")).toBe("integration");
+    expect(write("user", "nikki.parker")).toBe("user");
+    expect(write("user", "agentsmith")).toBe("user");
+    expect(write("system", "jobs.ticker")).toBe("system");
+    expect(write("integration", "zoho")).toBe("integration");
+  });
+
   it("is the only place that inserts a workflow event", () => {
     const src = join(process.cwd(), "src");
     const offenders = sources(src)

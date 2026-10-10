@@ -92,6 +92,8 @@ describe("a confirm act's result in Ask (S2e review)", () => {
     const confirm = defineAction({ ...noteDef, name: "test_share", class: "confirm", run: () => result });
     expect(await runAction(confirm, { ...as("writer"), via: "ask" }, { rfp_id, text: "x" }, { db })).toEqual({ ok: true, message: "Link made." });
     expect(await runAction(confirm, as("writer"), { rfp_id, text: "x" }, { db })).toEqual(result);
+    // Every caller but the person's button, an outside agent's key included (D-189, H9).
+    expect(await runAction(confirm, { ...as("writer"), via: "mcp" }, { rfp_id, text: "x" }, { db })).toEqual({ ok: true, message: "Link made." });
     expect(TOKEN_KEYS).toEqual(["path", "links", "packets"]);
   });
 });

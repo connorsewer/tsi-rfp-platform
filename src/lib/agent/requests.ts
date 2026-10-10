@@ -1,17 +1,26 @@
 import { and, desc, eq, inArray } from "drizzle-orm";
+import { landsOnPath } from "@/lib/actions/cards";
+import type { ActionDef } from "@/lib/actions/define";
+import { REGISTRY } from "@/lib/actions/registry";
 import type { Db } from "@/lib/domain/db";
 import { AGENT_REQUEST_KIND } from "@/lib/domain/enums";
-import { agent_requests, content_items, response_items, rfp_opportunities } from "@/lib/domain/schema";
+import { accounts, agent_requests, content_items, proposed_changes, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import { checkedVersions } from "@/lib/governance/run";
 import { approveResponse } from "@/lib/review/states";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { recordEvent } from "@/lib/domain/events";
+import { signInOn } from "@/lib/shell/actor";
+import { agentActsOn } from "./switch";
 
 /**
  * D-079. An agent's ask for an act on the always-human list (AGENTS.md rule 12). The agent files
  * it; it shows in Today; a person does the act. For answers the person approves from the card
  * itself, each through approveResponse as that person. For the rest the card opens the page where
  * the person does it, and they close the request there.
+ *
+ * D-189 (S2f): an act an agent may not run itself waits as a card (`./acts.ts`), filed here as an
+ * `act` request for the person the key acted for when the card was made. Only that person presses
+ * it, from Today, and the press runs the act as them; marking it done or declining it runs nothing.
  */
 
 export type AgentRequestRow = typeof agent_requests.$inferSelect;
@@ -25,6 +34,7 @@ export const REQUEST_KIND_LABEL: Record<AgentRequestKind, string> = {
   send_review_link: "Send a review link",
   authorize_submission: "Authorize the submission",
   other: "Something only a person can do",
+  act: "An act to press",
 };
 
 /** Where the person does the act. */
@@ -56,9 +66,13 @@ export const REQUEST_STAGE: Record<AgentRequestKind, string> = {
   authorize_submission: "Submit",
   promote_to_trusted: "Library",
   other: "RFP",
+  act: "RFP",
 };
 
-function event(db: Db, row: AgentRequestRow, event_type: "agent_request.created" | "agent_request.decided", actor_type: "user" | "integration", actor_id: string, metadata: Record<string, unknown>) {
+/** Today's line under an act request that can be pressed (D-189): what the press does, and that Decline runs nothing. */
+export const ACT_REQUEST_HINT = "Pressing it runs it as you, charged to your week, and Decline leaves it without running anything.";
+
+function event(db: Db, row: AgentRequestRow, event_type: "agent_request.created" | "agent_request.decided", actor_type: "user" | "integration" | "system", actor_id: string, metadata: Record<string, unknown>) {
   recordEvent(db, {
     correlation_id: `agent-request-${row.request_id}`,
     rfp_id: row.rfp_id,
@@ -104,6 +118,11 @@ export function fileRequest(db: Db, input: FileRequestInput): FileRequestResult 
     if (found.length !== object_ids.length) return { ok: false, error: "Some of those answers don't exist." };
     if (input.rfp_id && found.some((f) => f.rfp_id !== input.rfp_id)) return { ok: false, error: "Every answer must belong to that RFP." };
   }
+  if (input.kind === "act") {
+    // Filed only by the act door (./acts.ts), for the card it just made: one pending card, made by this agent.
+    const card = object_ids.length === 1 ? db.select().from(proposed_changes).where(eq(proposed_changes.proposed_change_id, object_ids[0])).get() : undefined;
+    if (!card?.action || card.decision !== "pending" || card.created_by !== `agent.${input.agent_name}`) return { ok: false, error: "An act request names the one card this agent just made." };
+  }
   if (input.kind === "promote_to_trusted" && object_ids.length) {
     const found = db.select({ id: content_items.content_item_id }).from(content_items).where(inArray(content_items.content_item_id, object_ids)).all();
     if (found.length !== object_ids.length) return { ok: false, error: "Some of those library entries don't exist." };
@@ -121,8 +140,95 @@ export function fileRequest(db: Db, input: FileRequestInput): FileRequestResult 
     })
     .returning()
     .get();
-  event(db, row, "agent_request.created", "integration", `agent.${input.agent_name}`, { kind: row.kind, objects: object_ids.length });
+  event(db, row, "agent_request.created", "integration", `agent.${input.agent_name}`, { kind: row.kind, objects: object_ids.length, on_behalf_of: row.on_behalf_of });
   return { ok: true, request: row, open_in_app: requestHref(row) };
+}
+
+/** The act request filed for a card: who it was filed for is read from here, never from the key (D-189, H1). */
+export function actRequestFor(db: Db, card_id: string): AgentRequestRow | undefined {
+  return db
+    .select()
+    .from(agent_requests)
+    .where(eq(agent_requests.kind, "act"))
+    .orderBy(desc(agent_requests.created_at))
+    .all()
+    .find((r) => r.object_ids[0] === card_id);
+}
+
+/** An act request's card: the stored proposal it names. */
+const cardOf = (db: Db, row: Pick<AgentRequestRow, "object_ids">) =>
+  row.object_ids[0] ? db.select().from(proposed_changes).where(eq(proposed_changes.proposed_change_id, row.object_ids[0])).get() : undefined;
+
+/** Leaves an act request's card unpressed: closing the request any way but its press runs nothing (D-189, H2). */
+function leaveCard(db: Db, row: AgentRequestRow, actor_type: "user" | "system", actor_id: string) {
+  const card = cardOf(db, row);
+  if (!card || card.decision !== "pending") return;
+  const left = db
+    .update(proposed_changes)
+    .set({ decision: "rejected", decided_by: actor_id, decided_at: new Date().toISOString() })
+    .where(and(eq(proposed_changes.proposed_change_id, card.proposed_change_id), eq(proposed_changes.decision, "pending")))
+    .run().changes;
+  if (!left) return;
+  recordEvent(db, {
+    correlation_id: `agent-request-${row.request_id}`,
+    rfp_id: card.rfp_id,
+    event_type: "proposed_change.rejected",
+    actor_type,
+    actor_id,
+    previous_state: "pending",
+    new_state: "rejected",
+    related_object_type: "proposed_change",
+    related_object_id: card.proposed_change_id,
+    metadata: { source: card.source, batch_id: card.batch_id, action: card.action },
+  });
+}
+
+/**
+ * D-189 (H1). An act request whose person can't act any more (their account turned off or gone, or
+ * made a viewer) is declined, and its card left, the next time requests are read: nobody else may
+ * press a card filed for them, so it would wait for ever and hold one of the agent's open slots.
+ * The system's housekeeping, written only when such a request is open. Returns how many.
+ */
+export function settleActRequests(db: Db, now = new Date()): number {
+  const open = db.select().from(agent_requests).where(and(eq(agent_requests.kind, "act"), eq(agent_requests.status, "open"))).all();
+  if (!open.length) return 0;
+  const people = [...new Set(open.map((r) => r.on_behalf_of))];
+  const able = new Map(
+    db
+      .select({ actor_id: accounts.actor_id, off: accounts.turned_off_at, role: accounts.role })
+      .from(accounts)
+      .where(inArray(accounts.actor_id, people))
+      .all()
+      .map((a) => [a.actor_id, !a.off && a.role !== "viewer"] as const),
+  );
+  // With sign-in off nobody has an account, and everyone acts as a writer (`agentRole`).
+  const gone = new Set(people.filter((p) => (able.has(p) ? !able.get(p) : signInOn())));
+  let settled = 0;
+  for (const row of open.filter((r) => gone.has(r.on_behalf_of))) {
+    const closed = db
+      .update(agent_requests)
+      .set({ status: "declined", decided_by: "system", decided_at: now.toISOString(), decision_note: "The person it was filed for can't act any more, so nobody can press it." })
+      .where(and(eq(agent_requests.request_id, row.request_id), eq(agent_requests.status, "open")))
+      .returning()
+      .get();
+    if (!closed) continue;
+    leaveCard(db, closed, "system", "system");
+    event(db, closed, "agent_request.decided", "system", "system", { decision: "decline", approved: 0, skipped: 0, reason: "person_cannot_act" });
+    settled++;
+  }
+  return settled;
+}
+
+/** Closes an act request as its card's press left it: done when the act ran, declined when the person left the card (./acts.ts). */
+export function closeActRequest(db: Db, row: AgentRequestRow, actor_id: string, status: "done" | "declined", note: string, now = new Date()): AgentRequestRow | null {
+  const closed = db
+    .update(agent_requests)
+    .set({ status, decided_by: actor_id, decided_at: now.toISOString(), decision_note: note })
+    .where(and(eq(agent_requests.request_id, row.request_id), eq(agent_requests.status, "open")))
+    .returning()
+    .get();
+  if (closed) event(db, closed, "agent_request.decided", "user", actor_id, { decision: status === "done" ? "press" : "decline", approved: 0, skipped: 0 });
+  return closed ?? null;
 }
 
 function rfpOfAnswer(db: Db, response_item_id: string | undefined): string | null {
@@ -166,6 +272,7 @@ export function decideRequest(db: Db, input: DecideInput, now = new Date()): Dec
   if (row.status !== "open") return { ok: false, error: "That request is already closed." };
   const actor_id = input.actor_id.trim();
   if (!actor_id || actor_id.startsWith("agent.")) return { ok: false, error: "Only a person can close an agent's request." };
+  if (input.decision === "approve" && row.kind === "act") return { ok: false, error: "Press it on its card in Today, or decline it." };
   if (input.decision === "approve" && row.kind !== "approve_answers") return { ok: false, error: "Do this one on its page, then mark it done." };
 
   let approved = 0;
@@ -192,29 +299,56 @@ export function decideRequest(db: Db, input: DecideInput, now = new Date()): Dec
     .where(eq(agent_requests.request_id, row.request_id))
     .returning()
     .get();
+  // Marked done or declined, an act's card is left as it is: nothing runs but its press (D-189, H2).
+  if (row.kind === "act") leaveCard(db, closed, "user", actor_id);
   event(db, closed, "agent_request.decided", "user", actor_id, { decision: input.decision, approved, skipped: skipped.length });
   return { ok: true, approved, skipped };
 }
 
-/** Open requests as the Today and Settings cards show them. */
+/** What Today and Settings › Agents show of an act request: the card's own sentence and act, from the stored proposal (D-189). */
+function actView(db: Db, row: AgentRequestRow) {
+  const card = cardOf(db, row);
+  const def = card?.action && Object.hasOwn(REGISTRY, card.action) ? (REGISTRY[card.action as keyof typeof REGISTRY] as unknown as ActionDef) : undefined;
+  if (!card || !def) return null;
+  const says = (card.preview as { says?: unknown } | null)?.says;
+  return {
+    title: typeof says === "string" && says.trim() ? says : row.summary,
+    act_title: def.title,
+    undo: def.undo,
+    lasting: def.undo === "none" && typeof def.lasting === "string" ? def.lasting : null,
+    // With AGENT_ACTS off the card reads as a plain request: its page, Mark done and Decline (H8).
+    pressable: agentActsOn() && card.decision === "pending",
+    href: landsOnPath(def, card.action_input, card.rfp_id) ?? requestHref(row),
+  };
+}
+
+/**
+ * Open requests as the Today and Settings cards show them. Reading them first declines the act
+ * requests nobody can press any more (`settleActRequests`), so no reader is shown one.
+ */
 export function openRequestViews(db: Db) {
+  settleActRequests(db);
   const rows = openRequests(db);
   const ids = [...new Set(rows.map((r) => r.rfp_id).filter((x): x is string => !!x))];
   const names = new Map(
     ids.length ? db.select({ id: rfp_opportunities.rfp_id, name: rfp_opportunities.rfp_name }).from(rfp_opportunities).where(inArray(rfp_opportunities.rfp_id, ids)).all().map((r) => [r.id, r.name] as const) : [],
   );
-  return rows.map((r) => ({
-    request_id: r.request_id,
-    agent_name: r.agent_name,
-    on_behalf_of: r.on_behalf_of,
-    rfp_id: r.rfp_id,
-    kind: r.kind,
-    kind_label: REQUEST_KIND_LABEL[r.kind],
-    summary: r.summary,
-    rationale: r.rationale,
-    objects: r.object_ids.length,
-    rfp_name: r.rfp_id ? (names.get(r.rfp_id) ?? null) : null,
-    href: requestHref(r),
-    created_at: r.created_at,
-  }));
+  return rows.map((r) => {
+    const act = r.kind === "act" ? actView(db, r) : null;
+    return {
+      request_id: r.request_id,
+      agent_name: r.agent_name,
+      on_behalf_of: r.on_behalf_of,
+      rfp_id: r.rfp_id,
+      kind: r.kind,
+      kind_label: act?.act_title ?? REQUEST_KIND_LABEL[r.kind],
+      summary: r.summary,
+      rationale: r.rationale,
+      objects: r.object_ids.length,
+      rfp_name: r.rfp_id ? (names.get(r.rfp_id) ?? null) : null,
+      href: act?.href ?? requestHref(r),
+      created_at: r.created_at,
+      ...(act ? { act: { title: act.title, undo: act.undo, lasting: act.lasting, pressable: act.pressable } } : {}),
+    };
+  });
 }

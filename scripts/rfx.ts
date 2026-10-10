@@ -19,13 +19,15 @@ try {
 import { gateway } from "@/lib/ai-gateway/index";
 import { openDb } from "@/lib/domain/db";
 import { openReadOnly } from "@/lib/agent/open";
-import { OPS, localAgent, runOp } from "@/lib/agent/registry";
+import { OPS, localAgent, runOp, servedOps } from "@/lib/agent/registry";
+import { agentActsOn } from "@/lib/agent/switch";
 
 const argv = process.argv.slice(2).filter((a) => a !== "--write");
 const write = process.argv.includes("--write");
 const [name, ...rest] = argv;
 if (!name || name === "--help") {
-  for (const op of OPS) console.log(`${op.name.padEnd(20)} ${op.kind.padEnd(8)} ${op.description}`);
+  // With AGENT_ACTS on, what a key with every lane is served: the act definitions in place of the retired ops (D-189).
+  for (const op of agentActsOn() ? servedOps(openReadOnly(), localAgent({ write: true })) : OPS) console.log(`${op.name.padEnd(20)} ${op.kind.padEnd(8)} ${op.description}`);
   process.exit(0);
 }
 

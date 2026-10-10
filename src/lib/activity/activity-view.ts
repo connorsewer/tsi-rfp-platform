@@ -24,6 +24,8 @@ export interface ActivityRow {
   actor_id: string;
   /** A person's name; null for a system actor, which stays `module.function`. */
   person: string | null;
+  /** The person an outside agent acted for (D-189): its run is an integration's, never theirs, but names them. */
+  for_person: string | null;
   previous_state: string | null;
   new_state: string | null;
   reason: string | null;
@@ -96,6 +98,7 @@ export function activityView(db: Db, rfp_id: string): ActivityView {
       actor_type: e.actor_type,
       actor_id: e.actor_id,
       person: e.actor_type === "user" ? actorName(e.actor_id, roster) : null,
+      for_person: e.actor_type === "integration" && typeof meta.on_behalf_of === "string" ? actorName(meta.on_behalf_of, roster) : null,
       previous_state: e.previous_state,
       new_state: e.new_state,
       reason: e.reason,

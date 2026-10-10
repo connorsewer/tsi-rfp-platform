@@ -469,8 +469,8 @@ export const ACCOUNT_ROLE = ["super_admin", "writer", "viewer"] as const;
 
 /** Agent lanes (D-079). There is no lane for the always-human list. */
 export const AGENT_LANE = ["read", "work", "propose", "ask"] as const;
-/** What an agent may ask a person to do (D-079). The person does it; the agent never does. */
-export const AGENT_REQUEST_KIND = ["approve_answers", "pursue_decision", "tier_assignment", "promote_to_trusted", "send_review_link", "authorize_submission", "other"] as const;
+/** What an agent may ask a person to do (D-079). The person does it; the agent never does. `act`: an act's card the person presses (D-189). */
+export const AGENT_REQUEST_KIND = ["approve_answers", "pursue_decision", "tier_assignment", "promote_to_trusted", "send_review_link", "authorize_submission", "other", "act"] as const;
 export const AGENT_REQUEST_STATUS = ["open", "done", "declined", "withdrawn"] as const;
 
 /**

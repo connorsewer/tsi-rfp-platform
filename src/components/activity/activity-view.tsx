@@ -242,7 +242,7 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
                           <span aria-hidden className="grid size-5 shrink-0 place-items-center rounded-full bg-track">
                             <Cpu className="size-3" />
                           </span>
-                          <span className={cn("truncate", !ai && "@max-2xl:sr-only")}>{ACTOR_KIND_LABEL[r.actor_type] ?? label(r.actor_type)}</span>
+                          <span className={cn("truncate", !ai && "@max-2xl:sr-only")}>{r.for_person ? `Agent for ${r.for_person}` : (ACTOR_KIND_LABEL[r.actor_type] ?? label(r.actor_type))}</span>
                         </span>
                       </Tip>
                     )}
