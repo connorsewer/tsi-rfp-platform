@@ -18,6 +18,8 @@ import { ai_runs, ask_turns } from "@/lib/domain/schema";
 import { sha256Hex } from "@/lib/text/hash";
 import { stripPlanted } from "@/lib/ai-gateway/trust-boundary";
 import { citable, citations } from "./cite";
+import { ITEMS_PART, itemsText, readItems, type AskItem, type ReadItem } from "./items";
+import { pinsRead } from "./pins";
 import { manual, manualVersion } from "./manual";
 import { METER_PART, type Meter } from "./meter";
 import { MENTIONS_PART, mentionsText, resolveMentions, type Mention } from "./mentions";
@@ -27,6 +29,7 @@ import { actSpend, turnSpend } from "./spend";
 import { askBlocksOn } from "./flag";
 import { CLARIFY, askTools } from "./tools";
 import type { View } from "./view";
+import { readView, VIEWS } from "./views";
 import { isWorkflowWords, workflowsFor } from "./workflows";
 
 /**
@@ -62,6 +65,8 @@ export interface TurnContext {
   question_ids?: string[];
   /** The workflow the person ran from the "/" menu (S2d-4), by its slash: the message is its words. */
   workflow?: string | null;
+  /** R2: the records pinned with "Add to Ask", read as the person when the message is sent (`ITEMS_PART`). */
+  items?: AskItem[];
 }
 
 export interface TurnRequest {
@@ -123,7 +128,12 @@ function contextText(c: TurnContext): string {
 /** Every id and page path a saved tool call returned, so a citation can only name what Ask read. */
 function readSoFar(history: UIMessage[]): Set<string> {
   const ids = new Set<string>();
-  for (const m of history) for (const p of m.parts) if (isToolPart(p) && "output" in p) citable(p.output, ids);
+  for (const m of history)
+    for (const p of m.parts) {
+      if (isToolPart(p) && "output" in p) citable(p.output, ids);
+      // R2: a pinned record that read was read as the person when its message was sent, so it can be cited like a page read; one that didn't gives nothing.
+      else if (p.type === ITEMS_PART) citable(pinsRead((p as { data?: unknown }).data), ids);
+    }
   return ids;
 }
 
@@ -216,12 +226,15 @@ export async function startAskTurn(db: Db, who: Principal, req: TurnRequest, opt
 
   // S2d-3: who the person mentioned rides on their own message, and only there, so nothing else Ask reads can name an expert.
   const mentioned = resolveMentions(db, req.mentions);
+  // R2: what was pinned is read now, as the person, and rides on their message as it read then.
+  const pinned = await readItems((path) => readView(db, person, path, opts.views ?? VIEWS), req.context.items);
   const started = startTurn(db, person, {
     conversation_id: req.conversation_id,
     message: [
       { type: "text", text: message },
       { type: CONTEXT_PART, data: req.context } as Part,
       ...(mentioned.length ? [{ type: MENTIONS_PART, data: { people: mentioned } } as Part] : []),
+      ...(pinned.length ? [{ type: ITEMS_PART, data: { items: pinned } } as Part] : []),
     ],
     tier,
     context: { ...req.context },
@@ -279,7 +292,9 @@ async function runTurn(
         ? { type: "text", text: contextText(part.data as TurnContext) }
         : part.type === MENTIONS_PART
           ? { type: "text", text: mentionsText((part.data as { people: Mention[] }).people) }
-          : undefined,
+          : part.type === ITEMS_PART
+            ? { type: "text", text: itemsText((part.data as { items: ReadItem[] }).items) }
+            : undefined,
   });
   const read = readSoFar(history);
   const rfp_id = req.context.rfp_id ?? null;

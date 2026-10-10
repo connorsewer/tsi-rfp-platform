@@ -14,6 +14,8 @@ export interface AskLaunch {
 
 const Launch = createContext<AskLaunch | null>(null);
 export const AskLaunchProvider = Launch.Provider;
+/** Whether Ask is on here: R2's Add to Ask shows only then. */
+export const useAskOn = () => useContext(Launch) !== null;
 
 /**
  * Ask UI, the top bar: the Ask button beside the search. It does what ⌘J does: opens Ask, brings it

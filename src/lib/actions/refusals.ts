@@ -161,6 +161,8 @@ export const REFUSALS = {
   page_path: () => ({ code: "invalid_input", machine: "Name a page in the app by its path, such as /rfps/…/plan." }),
   page_unread: (a: { path: string }) => ({ code: "invalid_input", machine: `Ask can't read ${a.path} yet.` }),
   page_missing: (a: { path: string }) => ({ code: "invalid_input", machine: `There's no such page: ${a.path}.` }),
+  // R2: a pinned record that's forged, missing or not the person's to see reads the same.
+  item_unread: () => ({ code: "invalid_input", machine: "Not found or not yours to see." }),
 } satisfies Record<string, (...args: never[]) => Entry>;
 
 export type RefusalKey = keyof typeof REFUSALS;

@@ -6,6 +6,7 @@ import type { Db } from "@/lib/domain/db";
 import { ask_parts } from "@/lib/domain/schema";
 import { BLOCK_KINDS, type Cell, type TableBlock } from "./block-shape";
 import { appHref } from "./markdown";
+import { pinsRead } from "./pins";
 import { readWords, sourcesIn, UNTRUSTED_SOURCES, type Outside, type UntrustedSource } from "./untrusted";
 import { matchRoute, type ColumnType, type Memo, type View, type ViewList } from "./view";
 import { readView } from "./views";
@@ -223,8 +224,15 @@ export function turnSoFar(db: Db, turn_id: string): { shown: number; read: Set<s
     .where(and(eq(ask_parts.turn_id, turn_id), sql`json_extract(${ask_parts.part}, '$.type') in ('tool-ask_show', 'tool-page_read')`, sql`json_extract(${ask_parts.part}, '$.output.ok') = 1`))
     .all()
     .map((r) => r.part as { type: string; input?: { path?: unknown } });
+  // R2: a record pinned on the person's message was read on its page as they sent it (items.ts' ITEMS_PART), so that page counts as read.
+  const pinned = db
+    .select({ part: ask_parts.part })
+    .from(ask_parts)
+    .where(and(eq(ask_parts.turn_id, turn_id), sql`json_extract(${ask_parts.part}, '$.type') = 'data-items'`))
+    .all()
+    .flatMap((r) => pinsRead((r.part as { data?: unknown }).data).map((i) => pageKey(i.path)));
   return {
     shown: parts.filter((p) => p.type === "tool-ask_show").length,
-    read: new Set(parts.flatMap((p) => (p.type === "tool-page_read" && typeof p.input?.path === "string" ? [pageKey(p.input.path)] : []))),
+    read: new Set([...parts.flatMap((p) => (p.type === "tool-page_read" && typeof p.input?.path === "string" ? [pageKey(p.input.path)] : [])), ...pinned]),
   };
 }
