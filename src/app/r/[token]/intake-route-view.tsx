@@ -9,7 +9,7 @@ import { people } from "@/lib/domain/schema";
 import { eq } from "drizzle-orm";
 import { Frame, Notice, firstName, isPast } from "./frame";
 import { recordRouteAnswerAction } from "./actions";
-import { LINK_INLINE, TextLink } from "@/components/tsi/text-link";
+import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 
 /**
  * D-176. A routed intake item, for the person it went to: everything the team knows about it,
@@ -110,7 +110,7 @@ export function IntakeRouteView({ db, token, request, state }: { db: Db; token: 
           <ul className="flex flex-col gap-1.5 text-body">
             {brief.files.map((f) => (
               <li key={f.checksum}>
-                <a href={`/r/${token}/file/${f.checksum}`} target="_blank" rel="noopener noreferrer" className={LINK_INLINE}>
+                <a href={`/r/${token}/file/${f.checksum}`} target="_blank" rel="noopener noreferrer" className={LINK_ALONE}>
                   {f.name}
                 </a>
               </li>
