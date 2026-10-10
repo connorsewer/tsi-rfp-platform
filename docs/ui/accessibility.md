@@ -36,10 +36,15 @@ How it was checked: read against Base UI's `initialFocus` and `finalFocus` defau
 
 ## 4. Colour contrast
 
-`python3 docs/ui/check-contrast.py docs/ui/prototypes/tokens.css` checks the WCAG contrast of the token pairs, light and dark. Any `LOW` line is a failure. Run it after any token change.
+`python3 docs/ui/check-contrast.py src/app/globals.css` checks the WCAG contrast of the token pairs, light and dark. Any `LOW` line is a failure. CI runs it on every full check (G-31). A new token is not checked until its pair is added to the script's list.
 
-## 5. Not checked yet
+## 5. Page scan (G-31)
 
-- No automated page scan. An axe-core pass in the end-to-end suite is coming in a separate row (G-31).
+`npm run build && npm run e2e` starts the built app on a throwaway copy of the UI fixture (`scripts/fixture-server.sh`: no model key, no background timers), signs in through the form as the first super admin, and walks Today, one RFP's stages, the Library (home, a search, an entry), People, Settings, Ask opened and closed, and a signed-out review link. Each page is read by axe (WCAG 2.0 A and AA, 2.1 AA, 2.2 AA) once its heading shows. CI runs it after the build on every full check.
+
+`tests/e2e/axe-baseline.json` holds today's violations by route pattern and rule, with how many elements break each. A pair it lacks, or a higher count, fails; which elements, and why, are in the HTML report (`playwright-report/`, uploaded by CI for three days when the run fails). The baseline only shrinks, by hand, in the PR that fixes a row. `E2E_AXE_WRITE=1 npm run e2e` rewrites it, for an `@axe-core/playwright` bump only, in that bump's PR. The run fails too if any press reached a model (`tests/e2e/teardown.ts`). In a cloud session, `PW_CHROMIUM=/opt/pw-browsers/chromium npm run e2e` uses the Chromium already on disk. `@axe-core/playwright` is held to the `playwright-core` that `@playwright/test` pins (`overrides` in package.json): bump the two together, or the typecheck fails.
+
+## 6. Not checked yet
+
 - No screen-reader walk-through on a real device.
 - No audit against a WCAG level. Until those land, we make no conformance claim.

@@ -120,6 +120,34 @@ jobs:
         run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: "1"
+      # G-31: the app's token pairs keep their WCAG contrast (docs/ui/check-contrast.py; a LOW line fails).
+      - if: steps.plan.outputs.full == 'true'
+        run: python3 docs/ui/check-contrast.py src/app/globals.css
+      # G-31: the browser checks on the build above (docs/ui/accessibility.md). Chromium is cached by the
+      # Playwright version the lockfile pins; its system libraries are installed every run.
+      - if: steps.plan.outputs.full == 'true'
+        id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - if: steps.plan.outputs.full == 'true'
+        id: browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - if: steps.plan.outputs.full == 'true' && steps.browsers.outputs.cache-hit != 'true'
+        run: npx playwright install chromium
+      - if: steps.plan.outputs.full == 'true'
+        run: npx playwright install-deps chromium
+      - if: steps.plan.outputs.full == 'true'
+        timeout-minutes: 8
+        run: npm run e2e
+      - if: failure() && steps.plan.outputs.full == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ github.run_id }}
+          path: playwright-report
+          retention-days: 3
+          if-no-files-found: ignore
       - if: steps.plan.outputs.full == 'true'
         run: echo "${{ github.sha }}" > check-passed.txt
       - if: steps.plan.outputs.full == 'true'
