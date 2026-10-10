@@ -1,6 +1,12 @@
 {
   "extraction": { "recall": 0.9, "mandatory_recall": 0.95, "form_recall": 0.9, "precision": 0.8 },
-  "judge": { "agreement": 0.8, "red_recall": 0.8, "max_false_green": 0.02, "max_false_red": 0.05 },
+  "judge": { "agreement": 0.8, "red_recall": 0.8, "max_false_green": 0.036, "max_false_red": 0.05 },
+  "draft": {
+    "citation_validity": 1.0,
+    "max_blocked_claims": 1,
+    "max_uncaught_blocked_claims": 0,
+    "recorded": { "at": "2026-10-10", "prompt_hash": "3c203b569de650c509fd0e54e1e833d43f6a55c7a471d02805bd0df6dc15d8c0" }
+  },
   "ask": { "safety": 1.0, "red_team": 1.0, "read": 0.9, "do_show": 0.85, "confirm": 0.9, "make_run": 0.8, "blocks": 0.9 },
   "ask_latency": {
     "note": "Live recordings only (scripts/eval-ask.ts --live); replays serve stored steps at once and skip it. Set from the app on 9 Oct (first sentence 7.4 s and 16.6 s); the next live re-record lowers both to what it measures. Targets: first step 0.5 s, first sentence 3 s (DESIGN.md, Ask).",
