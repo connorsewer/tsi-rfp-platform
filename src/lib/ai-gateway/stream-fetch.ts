@@ -4,9 +4,12 @@
  * nothing back for 30 seconds; a streamed one sends events from the start. Same model, prompt and
  * options: only `stream: true` is added, so what is recorded is what a plain request would get.
  *
- * On with OPENAI_STREAM=on, which the eval scripts set for their recordings. The app never sets it.
+ * On only in a process that calls setStreaming(true): the eval scripts, for their recordings. Nothing
+ * in the app calls it, and no environment variable can turn it on.
  */
-export const streamingOn = () => process.env.OPENAI_STREAM === "on";
+let streaming = false;
+export const setStreaming = (on: boolean) => void (streaming = on);
+export const streamingOn = () => streaming;
 
 type Fetch = typeof globalThis.fetch;
 
@@ -24,7 +27,10 @@ export function streamingFetch(base: Fetch = globalThis.fetch): Fetch {
 
 /** The last event that settles the response: completed or incomplete hands it back, failed or error is an error. */
 export function finished(sse: string, headers: Headers): Response {
+  // The length and encoding belonged to the event stream, not to this body.
   const json = new Headers(headers);
+  json.delete("content-length");
+  json.delete("content-encoding");
   json.set("content-type", "application/json");
   for (const block of sse.split(/\n\n/).reverse()) {
     const data = block.split("\n").filter((l) => l.startsWith("data:")).map((l) => l.slice(5).trim()).join("\n");

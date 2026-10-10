@@ -17,7 +17,11 @@ import { defineConfig } from "@playwright/test";
  * in its cache.
  */
 const port = Number(process.env.E2E_PORT ?? 3200);
-process.env.E2E_DIR ??= fs.mkdtempSync(path.join(os.tmpdir(), "rfx-e2e-"));
+if (!process.env.E2E_DIR) {
+  process.env.E2E_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "rfx-e2e-"));
+  // Made here, so teardown.ts removes it after a clean run; a directory the caller named is theirs.
+  process.env.E2E_DIR_MADE = "1";
+}
 process.env.E2E_SITE_PASSWORD ??= `e2e-${crypto.randomBytes(12).toString("hex")}`;
 const dir = process.env.E2E_DIR;
 export const E2E = {
@@ -55,7 +59,7 @@ export default defineConfig({
     url: `${E2E.baseURL}/api/health`,
     timeout: 180_000,
     reuseExistingServer: false,
-    stdout: "ignore",
+    stdout: "pipe",
     stderr: "pipe",
     env: {
       // Live runs with sign-in on, Ask on and the enforced script policy; the run does too.
