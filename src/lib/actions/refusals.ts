@@ -121,6 +121,9 @@ export const REFUSALS = {
     next: a.scope === "person" ? NOTES.over_allowance.next : NOTES.spend_pool.next,
   }),
 
+  // ------------------------------------------------------------------ a background run a person starts and pays for (D-182, S2e)
+  run_over_allowance: () => ({ code: "over_allowance", did: "Nothing was started", why: NOTES.over_allowance.why, next: NOTES.over_allowance.next }),
+
   // ------------------------------------------------------------------ jobs acting for a person
   job_no_actor: () => ({ code: "not_allowed", did: "Nothing was done", why: "nobody is named on this job, so it can't act for anyone", next: "Start it again from the page." }),
   job_turned_off: () => ({ code: "not_allowed", did: "Nothing more was done", why: "the person who started this can't sign in any more", next: "Someone who can should start it again." }),
@@ -140,6 +143,8 @@ export const REFUSALS = {
   continue_moved_on: () => ({ code: "invalid_input", did: "Nothing was continued", why: "the conversation moved on since", next: "Ask the question again." }),
   undo_running: () => ({ code: "invalid_input", did: "Nothing was undone", why: "this turn is still running", next: "Stop it first, then undo it." }),
   undo_drafting: () => ({ code: "invalid_input", did: "Nothing was undone", why: "Draft all is still running", next: "Stop it first, then undo it." }),
+  // S2e: a read of the RFP again, or of the library, started on the turn is still writing; neither stops part way.
+  undo_run_going: () => ({ code: "invalid_input", did: "Nothing was undone", why: "a run this turn started is still going", next: "Undo it once that finishes." }),
   undo_nothing_left: () => ({ code: "moved_on", did: "Nothing was undone", why: "nothing from this turn is left to undo", next: "What it changed is already back as it was." }),
   undo_all_kept: () => ({ code: "moved_on", did: "Nothing was undone", why: "nothing this turn changed can be undone from here", next: "Each change below says why. Change it on its page instead." }),
 
@@ -173,6 +178,8 @@ export function sentence(entry: Entry): string {
  */
 export const NOTES = {
   busy_answering: { did: "Nothing was sent", why: "Ask is still answering in this conversation", next: "Wait for it, or stop it." },
+  /** Retry or Keep going pressed on a turn that is already running: which press started it can't be told from its row. */
+  busy_working: { did: "Nothing was done", why: "Ask is still working on this answer", next: "Wait for it, or stop it." },
   busy_retrying: { did: "Nothing was tried again", why: "Ask is already trying this again", next: "Wait for its answer." },
   busy_continuing: { did: "Nothing was continued", why: "Ask is already carrying this on", next: "Wait for its answer." },
   over_allowance: { did: "Ask stopped", why: "your AI allowance for this week is used up", next: "It starts again on Monday." },

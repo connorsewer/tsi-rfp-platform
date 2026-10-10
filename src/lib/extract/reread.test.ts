@@ -80,7 +80,11 @@ describe("changeRequirementKinds", () => {
     expect(changeRequirementKinds(db, { rfp_id, requirement_ids: [a, b], kind: "instruction", actor_id: "a.b" }).message).toBe(
       "1 marked Instruction. 1 stays a question: it has a draft or an expert question.",
     );
-    expect(changeRequirementKinds(db, { rfp_id, requirement_ids: [a], kind: "instruction", actor_id: "a.b" }).ok).toBe(false);
+    expect(changeRequirementKinds(db, { rfp_id, requirement_ids: [a], kind: "instruction", actor_id: "a.b" })).toEqual({
+      ok: false,
+      message: "Nothing changed: 1 has a draft or an expert question, so it stays a question.",
+    });
+    expect(changeRequirementKinds(db, { rfp_id, requirement_ids: ["gone-1"], kind: "instruction", actor_id: "a.b" })).toEqual({ ok: false, message: "Nothing changed: 1 was removed by someone else." });
     expect(changeRequirementKinds(db, { rfp_id, requirement_ids: [b], kind: "heading", actor_id: "a.b" }).ok).toBe(false);
     expect(changeRequirementKinds(db, { rfp_id, requirement_ids: [b], kind: "question", actor_id: "" }).ok).toBe(false);
   });

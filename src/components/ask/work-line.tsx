@@ -1,9 +1,9 @@
 "use client";
 
 import { ChevronRight, Circle, CircleX, FileText, PencilLine, Search, SquareDashed, type LucideIcon } from "lucide-react";
-import Link from "next/link";
 import { useQueryState } from "nuqs";
 import { useEffect, useState } from "react";
+import { TextLink } from "@/components/tsi/text-link";
 import { appHref } from "@/lib/ask/markdown";
 import { usdFine } from "@/lib/format/money";
 import { cn } from "@/lib/utils";
@@ -223,9 +223,9 @@ function Steps({ tools }: { tools: ToolPart[] }) {
               {page && (
                 <>
                   {" · "}
-                  <Link href={keepAsk(page, ask)} className="rounded-xs text-link underline-offset-2 hover:underline focus-visible:focus-ring">
+                  <TextLink inline href={keepAsk(page, ask)}>
                     Go to it
-                  </Link>
+                  </TextLink>
                 </>
               )}
             </span>

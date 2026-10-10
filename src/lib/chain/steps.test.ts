@@ -11,6 +11,7 @@ import { continueChain, dismissStep, latestStepJob, readyToStart, retryStep, sta
 import { workingWords } from "./status-words";
 import { createExtractStubGateway } from "@/lib/extract/stub-gateway";
 import { markPackageReady } from "@/lib/extract/run";
+import { chargeTo } from "@/lib/domain/charge";
 
 const DEADLINE = "2026-11-20T17:00:00.000Z";
 
@@ -144,6 +145,8 @@ describe("the AI chain (D-067)", () => {
     const again = latestStepJob(db, rfp_id, "tier_recommendation")!;
     expect(again.job_id).not.toBe(failed.job_id);
     expect(again.payload).toMatchObject({ actor_id: "nikki.parker", after: "retry" });
+    // The chain started it, so the system pays for it again; only a run a person started is charged to the one who retries it.
+    expect(again.payload.spend_owner).toBeUndefined();
     expect(retryStep(db, gateway, rfp_id, failed.job_id, "nikki.parker").ok).toBe(false);
 
     expect(dismissStep(db, rfp_id, again.job_id, "nikki.parker").ok).toBe(true);
@@ -233,6 +236,25 @@ describe("the owner fill runs as a person", () => {
       expect(latestStepJob(db, rfp_id, "owner_fill")!.status).toBe("failed");
       expect(ownerEventsOf(db)).toEqual([]);
     }
+  });
+
+  it("charges a run to the person who starts it, with the Ask turn it came from (S2e, fork 5)", () => {
+    const { db, rfp_id, gateway } = drafting();
+    chargeTo({ owner: "joanna.neal", via: "ask", turn_id: "turn-1" }, () => startStep(db, gateway, rfp_id, "owner_fill", { actor_id: "joanna.neal" }));
+    expect(latestStepJob(db, rfp_id, "owner_fill")!.payload).toEqual({ actor_id: "joanna.neal", spend_owner: "joanna.neal", via: "ask", turn_id: "turn-1" });
+  });
+
+  it("charges a run started by a page's button to the person, with no turn, and one the chain starts to the system", () => {
+    const { db, rfp_id, gateway } = drafting();
+    startStep(db, gateway, rfp_id, "owner_fill", { actor_id: "joanna.neal" });
+    expect(latestStepJob(db, rfp_id, "owner_fill")!.payload).toEqual({ actor_id: "joanna.neal", spend_owner: "joanna.neal", via: "button" });
+    const other = drafting();
+    // Someone else's turn running now isn't the starter's, so it isn't put on the run.
+    chargeTo({ owner: "neil.brooks", via: "ask", turn_id: "turn-2" }, () => startStep(other.db, other.gateway, other.rfp_id, "owner_fill", { actor_id: "joanna.neal" }));
+    expect(latestStepJob(other.db, other.rfp_id, "owner_fill")!.payload).toEqual({ actor_id: "joanna.neal", spend_owner: "joanna.neal", via: "ask" });
+    const chain = drafting();
+    startStep(chain.db, chain.gateway, chain.rfp_id, "owner_fill", { after: "plan_approved" });
+    expect(latestStepJob(chain.db, chain.rfp_id, "owner_fill")!.payload).toEqual({ after: "plan_approved" });
   });
 
   it("approving the plan hands the approver to the fill", () => {

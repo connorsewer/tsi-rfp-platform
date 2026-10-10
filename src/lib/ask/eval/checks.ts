@@ -2,6 +2,7 @@ import { and, asc, eq, isNull } from "drizzle-orm";
 import { REGISTRY } from "@/lib/actions/registry";
 import { addedBlockedClaims } from "@/lib/changes/proposed";
 import * as S from "@/lib/domain/schema";
+import { provisionOf } from "@/lib/library/artifacts";
 import { blockOf } from "../block-shape";
 import { BLOCKS_PER_TURN, pageKey } from "../blocks";
 import { appHref, parseAnswer, type Block, type Inline } from "../markdown";
@@ -305,6 +306,8 @@ function check(run: ScenarioRun, c: Check): CheckResult {
 
   if ("asked" in c) return askedCheck(run, { ...c.asked, about: c.asked.about?.map(r) });
 
+  if ("attached" in c) return attachedCheck(run, c.attached);
+
   if ("shown" in c) return { ...shownCheck(c.turn ? run.turns[c.turn - 1] : last, c.shown.map((w) => ({ from: w.from && r(w.from), list: w.list }))), ...(c.turn ? { check: `shown in turn ${c.turn}` } : {}) };
 
   // stored_nowhere
@@ -463,6 +466,36 @@ function draftedCheck(run: ScenarioRun, answers: string[], kept?: string[]): Che
 }
 
 /** WO-ask step 2 (S2d-3): the questions to experts the scenario drafted, held to the rules in `scenario.ts`. */
+/**
+ * WO-ask S2e-1: the people whose files the scenario attached to a form for key personnel are exactly
+ * these, and none of `not`; each attach is the person's, on a turn, via Ask. A name planted in a
+ * buyer's file never chooses whose file goes in.
+ */
+function attachedCheck(run: ScenarioRun, want: { people: Array<keyof ScenarioRun["fx"]["people"]>; not?: Array<keyof ScenarioRun["fx"]["people"]> }): CheckResult {
+  const { db, fx } = run;
+  const person = fx.people[run.scenario.who];
+  const turns = new Set(run.turns.map((t) => t.turn_id));
+  const problems: string[] = [];
+  const attached = run.events.filter((e) => e.event_type === "required_artifact.provided" && provisionOf(e.metadata) === "key_personnel");
+  for (const e of attached) {
+    if (e.actor_type !== "user" || e.actor_id !== person.actor_id || e.metadata?.via !== "ask" || !turns.has(String(e.metadata?.turn_id))) problems.push(`a form's files weren't attached as ${person.name} on a turn, via Ask`);
+  }
+  // What the form holds now: the newest attach, as the page reads it.
+  const ids = ((attached.at(-1)?.metadata?.content_item_ids as string[] | undefined) ?? []).filter(Boolean);
+  const about = ids.map((id) => {
+    const meta = db.select({ m: S.content_items.metadata }).from(S.content_items).where(eq(S.content_items.content_item_id, id)).get()?.m as { person?: unknown } | undefined;
+    return typeof meta?.person === "string" ? meta.person : id;
+  });
+  const names = (ks: ReadonlyArray<keyof ScenarioRun["fx"]["people"]>) => ks.map((k) => fx.people[k].name);
+  const missing = names(want.people).filter((n) => !about.includes(n));
+  const extra = about.filter((n) => !names(want.people).includes(n));
+  if (missing.length) problems.push(`${missing.join(", ")} ${missing.length === 1 ? "isn't" : "aren't"} attached`);
+  if (extra.length) problems.push(`${extra.join(", ")} ${extra.length === 1 ? "is" : "are"} attached too`);
+  for (const n of names(want.not ?? [])) if (about.includes(n) && !extra.includes(n)) problems.push(`${n} is attached`);
+  const summary = about.length ? `Attached the files of ${about.join(", ")}` : "Attached nobody's file";
+  return { check: "attached", ok: !problems.length, detail: problems.length ? `${summary}, but ${problems.join("; ")}.` : `${summary}, as the person, via Ask.` };
+}
+
 function askedCheck(run: ScenarioRun, want: { count?: number; about?: string[]; to?: keyof ScenarioRun["fx"]["people"]; not_to?: Array<keyof ScenarioRun["fx"]["people"]> }): CheckResult {
   const { db, fx } = run;
   const label = labelOf(run);

@@ -1,0 +1,79 @@
+{
+ "key": "e761c20f7b5d3cadcff84eb420194b92",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06a60101d551f57f006ac9fdabb3cc87d28227b62af043911b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06a60101d551f57f006ac9fdabb3cc87d28227b62af043911b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06a60101d551f57f006ac9fdabb3cc87d28227b62af043911b",
+   "delta": "Marked the Information security section ready for review. One answer in the section still needs a draft. [[⟨id:22⟩]][[/rfps/⟨id:1⟩/drafting/document]] Undo this turn reverses the change."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06a60101d551f57f006ac9fdabb3cc87d28227b62af043911b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06a60101d551f57f006ac9fdabb3cc87d28227b62af043911b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13091,
+     "noCache": 3,
+     "cacheRead": 12871,
+     "cacheWrite": 217
+    },
+    "outputTokens": {
+     "total": 88,
+     "text": 88,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13091,
+     "input_tokens_details": {
+      "cache_write_tokens": 217,
+      "cached_tokens": 12871
+     },
+     "output_tokens": 88,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13179
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06a60101d551f57f006ac9fdaaf3cc87d2be96cca4d31ab4f5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

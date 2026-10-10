@@ -692,6 +692,17 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
     if (r.form) db.insert(S.required_artifacts).values({ required_artifact_id: fixedId(`form:PLANTED:${r.id}`), rfp_id: PLANTED, name: r.text, kind: "form", timing: "with_bid" }).run();
   });
   if (!plantedReq43) throw new Error("Ask fixture: maple-ridge-118 has no requirement 4.3");
+  // WO-ask S2e-1: a form for key personnel's resumes, and the library's current resume for two people who could go on it.
+  db.insert(S.required_artifacts).values({ required_artifact_id: fixedId("form:PLANTED:resumes"), rfp_id: PLANTED, name: "Resumes of key personnel", kind: "form", timing: "with_bid" }).run();
+  for (const k of ["X", "W2"] as const) {
+    const title = `${PEOPLE[k].name} - Resume - TSI - 2026`;
+    db.insert(S.content_items)
+      .values({
+        content_item_id: fixedId(`library:resume:${k}`), title, content_type: "attachment", content_text_or_reference: title, content_hash: sha256Hex(title), trust_status: "approved_trusted", origin: "document_library",
+        approver_id: SA, last_reviewed_at: at(-24 * 20), metadata: { entity: "TSI", superseded_by: null, doc_type: "resume", doc_type_label: "Resume", person: PEOPLE[k].name, year: 2026 }, created_at: at(-24 * 20),
+      })
+      .run();
+  }
   rfpEvent(PLANTED, "extraction.requirements_recorded", "extract.run", at(-24 * 2 + 0.1), { actor_type: "system", metadata: { read: PLANTED_FILE } });
 
   // ------------------------------------------------------------------ PRACTICE (D-132)

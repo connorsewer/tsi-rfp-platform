@@ -93,7 +93,7 @@ describe("key personnel packs", () => {
     expect(row).toMatchObject({ provided: true, content_item_id: null, provided_by: NIKKI });
     const [ev] = db.select().from(S.workflow_events).all();
     expect(ev).toMatchObject({ event_type: "required_artifact.provided", related_object_id: resumes.required_artifact_id });
-    expect(ev.metadata).toMatchObject({ via: "key_personnel", people: ["Shivam Raykhere", "Jo Backup"] });
+    expect(ev.metadata).toMatchObject({ source: "key_personnel", people: ["Shivam Raykhere", "Jo Backup"] });
 
     const view = requirementsView(db, rfp.rfp_id).artifacts.find((a) => a.id === resumes.required_artifact_id)!;
     expect(view.personnel?.attached.map((f) => [f.person, f.state])).toEqual([

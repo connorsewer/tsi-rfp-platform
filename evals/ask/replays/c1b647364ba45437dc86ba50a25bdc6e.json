@@ -1,0 +1,79 @@
+{
+ "key": "c1b647364ba45437dc86ba50a25bdc6e",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0608feadbf10dec6006ac9fd97a4f487d2915e2a9c1d0bff28",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0608feadbf10dec6006ac9fd97a4f487d2915e2a9c1d0bff28",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0608feadbf10dec6006ac9fd97a4f487d2915e2a9c1d0bff28",
+   "delta": "The **Word copy of the draft** is ready in the download panel. It contains all 20 questions, including the 15 answers as they stand now, in boxes you can edit and upload back. Five questions have no draft yet. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0608feadbf10dec6006ac9fd97a4f487d2915e2a9c1d0bff28",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0608feadbf10dec6006ac9fd97a4f487d2915e2a9c1d0bff28",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10428,
+     "noCache": 3,
+     "cacheRead": 10274,
+     "cacheWrite": 151
+    },
+    "outputTokens": {
+     "total": 86,
+     "text": 86,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10428,
+     "input_tokens_details": {
+      "cache_write_tokens": 151,
+      "cached_tokens": 10274
+     },
+     "output_tokens": 86,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10514
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0608feadbf10dec6006ac9fd96e4e487d2bde94f19e00f5430",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

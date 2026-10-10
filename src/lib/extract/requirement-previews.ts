@@ -1,0 +1,259 @@
+import { and, eq } from "drizzle-orm";
+import type { ActionPreview } from "@/lib/actions/define";
+import { digest, quoted } from "@/lib/actions/preview";
+import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
+import { latestStepJob } from "@/lib/chain/steps";
+import type { Db } from "@/lib/domain/db";
+import { content_items, required_artifacts, requirements } from "@/lib/domain/schema";
+import { isJobLive } from "@/lib/extract/jobs";
+import { count, plural } from "@/lib/format/count";
+import { docState, libraryDocuments } from "@/lib/library/artifact-match";
+import { latestCoverage } from "@/lib/library/coverage";
+import { currentFiles, personnelKind } from "@/lib/library/key-personnel";
+import { DOCUMENT_ORIGIN } from "@/lib/retrieve/import/documents";
+import { actorName } from "@/lib/shell/people";
+import { clipAtWord } from "@/lib/text/clip";
+import { checkInput, hangsOff, itemWord, KIND_WORDS, levelFor, REMOVED_STATUS, requirementDependents, type RequirementKind } from "./edit";
+import { normalize } from "./requirements";
+import { rereadRefusal, touchedRequirementIds } from "./reread";
+
+/**
+ * WO-ask step 2 (S2e): what each Requirements act's card says before anyone presses it, and what it
+ * read to say it. A preview refuses, in the one shape, when there is nothing to show: the row or form
+ * is gone, or the act would change nothing. The checks the act itself makes stay in the act; a preview
+ * repeats only those a card shouldn't be made without. Requirements and forms keep no version, so a
+ * preview's version is a digest of the fields it read (`digest`). A requirement's words and a form's
+ * name are read from the buyer's files, so a card that says them says where they came from.
+ */
+
+type Preview = ActionPreview | ActionRefusal;
+type Requirement = typeof requirements.$inferSelect;
+type Form = typeof required_artifacts.$inferSelect;
+
+const nope = (message: string) => refuse("invalid_input", message);
+
+const NO_ROW = "That requirement isn't on this RFP's list. Read Requirements again for its id.";
+const NO_FORM = "That form or exhibit isn't on this RFP's list. Read Requirements again, on ?filter=artifacts, for its id.";
+
+/** A requirement as the page names it: its label, or its place in the list ("#40"). */
+export const named = (r: Pick<Requirement, "source_label" | "ordinal">) => r.source_label ?? `#${r.ordinal + 1}`;
+
+const rowOf = (db: Db, rfp_id: string, id: string) => {
+  const r = db.select().from(requirements).where(eq(requirements.requirement_id, id)).get();
+  return r && r.rfp_id === rfp_id && r.status !== REMOVED_STATUS ? r : undefined;
+};
+const formOf = (db: Db, rfp_id: string, id: string) => {
+  const a = db.select().from(required_artifacts).where(eq(required_artifacts.required_artifact_id, id)).get();
+  return a && a.rfp_id === rfp_id && !a.merged_into ? a : undefined;
+};
+
+const rowVersion = (r: Requirement) => ({ [`requirements:${r.requirement_id}`]: digest(r.requirement_text, r.source_label, r.mandatory_level, r.kind, r.heading_level, r.status, r.ordinal) });
+const formVersion = (a: Form) => ({ [`required_artifacts:${a.required_artifact_id}`]: digest(a.name, a.provided, a.content_item_id, a.provided_by, a.provided_at, a.kind) });
+
+/** The kind a row would be marked, as the page's menu says it: "Instruction", "Heading 2". */
+const kindWords = (kind: string, level: number | null) => (kind === "heading" ? `Heading ${level ?? 1}` : (KIND_WORDS[kind as RequirementKind] ?? kind));
+
+type Fields = { text: string; label?: string | null; mandatory_level: string; kind: string; heading_level?: number | null };
+
+export function addPreview(db: Db, i: Fields & { rfp_id: string; after?: string | null }): Preview {
+  const bad = checkInput(i);
+  if (bad) return nope(bad);
+  const above = i.after ? rowOf(db, i.rfp_id, i.after) : undefined;
+  if (i.after && !above) return nope(NO_ROW);
+  const ids = db.select({ id: requirements.requirement_id, o: requirements.ordinal }).from(requirements).where(eq(requirements.rfp_id, i.rfp_id)).all();
+  const what = itemWord(i.kind, levelFor(i.kind, i.heading_level) ?? null).toLowerCase();
+  const where = above ? ` under ${named(above)}` : i.label?.trim() ? ` as ${i.label.trim()}` : "";
+  return {
+    says: `Add a ${what}${where}: ${quoted(clipAtWord(i.text.trim(), 120))}`,
+    shows: { text: i.text.trim(), label: i.label?.trim() || null, mandatory: i.mandatory_level, kind: kindWords(i.kind, levelFor(i.kind, i.heading_level) ?? null) },
+    // Where it goes rests on the list as it stands: a row added or moved since moves the card on.
+    versions: above ? rowVersion(above) : { [`requirements:${i.rfp_id}`]: digest(ids.sort((a, b) => a.id.localeCompare(b.id))) },
+    ...(above ? { from: "buyer_file" as const } : {}),
+  };
+}
+
+export function editPreview(db: Db, i: Fields & { rfp_id: string; requirement_id: string }): Preview {
+  const r = rowOf(db, i.rfp_id, i.requirement_id);
+  if (!r) return nope(NO_ROW);
+  const bad = checkInput(i);
+  if (bad) return nope(bad);
+  const level = levelFor(i.kind, i.heading_level) ?? null;
+  const next = { text: i.text.trim(), label: i.label?.trim().slice(0, 80) || null, mandatory: i.mandatory_level, kind: i.kind, level };
+  const before = { text: r.requirement_text, label: r.source_label, mandatory: r.mandatory_level, kind: r.kind, level: r.heading_level };
+  const changes = [
+    next.text !== before.text && "reword it",
+    next.label !== before.label && (next.label ? `number it ${next.label}` : "take its number off"),
+    next.mandatory !== before.mandatory && `mark it ${next.mandatory}`,
+    (next.kind !== before.kind || next.level !== before.level) && `mark it ${kindWords(next.kind, next.level)}`,
+  ].filter((c): c is string => !!c);
+  if (!changes.length) return nope("Nothing changed: it already reads that way.");
+  if (r.kind === "question" && next.kind !== "question") {
+    const why = hangsOff(requirementDependents(db, r.requirement_id));
+    if (why) return nope(`${why}, so it has to stay a question.`);
+  }
+  return {
+    says: `Correct ${named(r)}: ${changes.join(", ")}`,
+    shows: { before, after: next },
+    versions: rowVersion(r),
+    from: "buyer_file",
+  };
+}
+
+export function kindsPreview(db: Db, i: { rfp_id: string; requirement_ids: string[]; kind: string; heading_level?: number | null }): Preview {
+  if (!(Object.keys(KIND_WORDS) as string[]).includes(i.kind)) return nope("Pick what kind of item they are.");
+  const level = levelFor(i.kind, i.heading_level);
+  if (level === undefined) return nope("Pick the heading's level: 1 to 4.");
+  const ids = [...new Set(i.requirement_ids)];
+  const rows = ids.map((id) => rowOf(db, i.rfp_id, id));
+  if (!ids.length || rows.some((r) => !r)) return nope(NO_ROW);
+  const found = rows as Requirement[];
+  const changing = found.filter((r) => r.kind !== i.kind || r.heading_level !== level);
+  const held = changing.filter((r) => r.kind === "question" && i.kind !== "question" && hangsOff(requirementDependents(db, r.requirement_id)));
+  const moving = changing.filter((r) => !held.includes(r));
+  if (!moving.length) return nope(held.length ? "Nothing changed: each has a draft or an expert question, so they stay questions." : `Nothing changed: ${ids.length === 1 ? "it is" : "they are"} already marked ${kindWords(i.kind, level)}.`);
+  return {
+    says: `Mark ${moving.length === 1 ? named(moving[0]) : count(moving.length, "requirement")} ${kindWords(i.kind, level)}${held.length ? `; ${held.length} stay${held.length === 1 ? "s" : ""} a question` : ""}`,
+    shows: { requirements: moving.map(named), kind: kindWords(i.kind, level), stay: held.map(named) },
+    versions: Object.assign({}, ...found.map(rowVersion)),
+    from: "buyer_file",
+  };
+}
+
+export function removePreview(db: Db, i: { rfp_id: string; requirement_id: string }): Preview {
+  const r = rowOf(db, i.rfp_id, i.requirement_id);
+  if (!r) return nope(NO_ROW);
+  const d = requirementDependents(db, r.requirement_id);
+  const why = hangsOff(d);
+  if (why) return nope(`${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it, so it can't be removed.`);
+  if (d.gate) return nope("It has a gate. Record the gate as not a gate first, then remove it.");
+  return {
+    says: `Remove ${named(r)}: ${quoted(clipAtWord(r.requirement_text, 120))}`,
+    shows: { requirement: named(r), text: r.requirement_text },
+    versions: rowVersion(r),
+    from: "buyer_file",
+  };
+}
+
+export function joinPreview(db: Db, i: { rfp_id: string; requirement_id: string; next_id: string }): Preview {
+  const r = rowOf(db, i.rfp_id, i.requirement_id);
+  const next = i.next_id !== i.requirement_id ? rowOf(db, i.rfp_id, i.next_id) : undefined;
+  if (!r || !next) return nope(NO_ROW);
+  if (r.kind === "heading" || next.kind === "heading") return nope("Headings aren't joined. Correct the heading's words instead.");
+  const d = requirementDependents(db, next.requirement_id);
+  const why = hangsOff(d);
+  if (why) return nope(`${named(next)} can't be joined in. ${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it.`);
+  if (d.gate) return nope(`${named(next)} has a gate. Record it as not a gate first, then join.`);
+  const text = `${r.requirement_text.trimEnd()} ${next.requirement_text.trim()}`;
+  if (text.length > 8000) return nope("Together they're too long for one question.");
+  return {
+    says: `Join ${named(next)} into ${named(r)}, so it reads: ${quoted(clipAtWord(text, 160))}`,
+    shows: { into: named(r), joined: named(next), text },
+    versions: { ...rowVersion(r), ...rowVersion(next) },
+    from: "buyer_file",
+  };
+}
+
+export function formAddPreview(db: Db, i: { rfp_id: string; name: string }): Preview {
+  const name = i.name.trim().replace(/\s+/g, " ");
+  if (!name) return nope("Name the form or attachment first.");
+  if (name.length > 200) return nope("That name is too long. Keep it under 200 characters.");
+  const forms = db.select().from(required_artifacts).where(eq(required_artifacts.rfp_id, i.rfp_id)).all();
+  const same = forms.find((a) => normalize(a.name) === normalize(name));
+  if (same) return nope(`${quoted(same.name)} is already on the list.`);
+  return {
+    says: `Add ${quoted(name)} to the forms and exhibits`,
+    shows: { name },
+    versions: { [`required_artifacts:${i.rfp_id}`]: digest(forms.map((a) => normalize(a.name)).sort()) },
+  };
+}
+
+export function formRemovePreview(db: Db, i: { rfp_id: string; required_artifact_id: string }): Preview {
+  const a = formOf(db, i.rfp_id, i.required_artifact_id);
+  if (!a) return nope(NO_FORM);
+  if (a.provided) return nope(`${quoted(a.name)} is marked provided. Clear it first, then take it off the list.`);
+  return { says: `Take ${quoted(a.name)} off the list of forms and exhibits`, shows: { name: a.name }, versions: formVersion(a), from: "buyer_file" };
+}
+
+export function attachFilePreview(db: Db, i: { rfp_id: string; required_artifact_id: string; content_item_id: string }, now: Date = new Date()): Preview {
+  const a = formOf(db, i.rfp_id, i.required_artifact_id);
+  if (!a) return nope(NO_FORM);
+  const item = db.select({ origin: content_items.origin }).from(content_items).where(eq(content_items.content_item_id, i.content_item_id)).get();
+  const doc = item?.origin === DOCUMENT_ORIGIN ? libraryDocuments(db).find((d) => d.content_item_id === i.content_item_id) : undefined;
+  if (!doc) return nope("That file isn't in the library. Read the form's line on Requirements for the file the library has.");
+  const state = docState(doc, now.toISOString().slice(0, 10));
+  if (state === "replaced") return nope(`${doc.title} has been replaced by a newer version. Attach the current one.`);
+  if (state === "expired") return nope(`${doc.title} expired on ${doc.valid_through}. The renewed file has to be in the library first.`);
+  if (a.provided && a.content_item_id === doc.content_item_id) return nope(`Nothing changed: ${doc.title} is already attached.`);
+  return {
+    says: `Attach ${doc.title} for ${quoted(a.name)}${a.provided ? `, in place of what is there now` : ""}`,
+    shows: { form: a.name, file: doc.title, valid_through: doc.valid_through, replaces: a.provided ? (a.content_item_id ?? "marked provided") : null },
+    versions: { ...formVersion(a), [`content_items:${doc.content_item_id}`]: digest(doc.title, doc.valid_through, doc.trust_status) },
+    from: "buyer_file",
+  };
+}
+
+export function clearPreview(db: Db, i: { rfp_id: string; required_artifact_id: string }): Preview {
+  const a = formOf(db, i.rfp_id, i.required_artifact_id);
+  if (!a) return nope(NO_FORM);
+  if (!a.provided) return nope(`Nothing changed: ${quoted(a.name)} isn't marked provided.`);
+  return {
+    says: `Clear ${quoted(a.name)}, marked provided${a.provided_by ? ` by ${actorName(a.provided_by)}` : ""}`,
+    shows: { form: a.name, provided_by: a.provided_by ? actorName(a.provided_by) : null, provided_at: a.provided_at },
+    versions: formVersion(a),
+    from: "buyer_file",
+  };
+}
+
+export function attachPeoplePreview(db: Db, i: { rfp_id: string; required_artifact_id: string; content_item_ids: string[] }): Preview {
+  const a = formOf(db, i.rfp_id, i.required_artifact_id);
+  if (!a) return nope(NO_FORM);
+  const kind = personnelKind(a.name);
+  if (!kind) return nope(`${quoted(a.name)} doesn't ask for resumes or bios.`);
+  const ids = [...new Set(i.content_item_ids)];
+  if (!ids.length) return nope("Pick at least one person, by the file id Requirements lists for them.");
+  const allowed = new Map(currentFiles(db, kind).map((d) => [d.content_item_id, d] as const));
+  const files = ids.map((id) => allowed.get(id));
+  if (files.some((f) => !f)) return nope(`One of those isn't a current ${kind} of someone at TSI. Read the form's line on Requirements again for the files on record.`);
+  const people = (files as NonNullable<(typeof files)[number]>[]).map((f) => f.person ?? f.title);
+  return {
+    says: `Attach the ${plural(people.length, kind)} of ${people.join(", ")} for ${quoted(a.name)}`,
+    shows: { form: a.name, people, files: (files as NonNullable<(typeof files)[number]>[]).map((f) => f.title) },
+    versions: { ...formVersion(a), [`content_items:${[...ids].sort().join(",")}`]: digest(files.map((f) => [f!.content_item_id, f!.title, f!.trust_status])) },
+    // The people a resume names, and its title, are its document's until someone reviews it.
+    from: "buyer_file",
+  };
+}
+
+export function rereadPreview(db: Db, i: { rfp_id: string }): Preview {
+  const refusal = rereadRefusal(db, i.rfp_id);
+  if (refusal) return nope(refusal);
+  const jobs = (["reread", "extraction", "inventory"] as const).map((k) => latestStepJob(db, i.rfp_id, k));
+  if (jobs.some(isJobLive)) return nope("The files are being read now. Read again once that finishes.");
+  const rows = db.select({ id: requirements.requirement_id }).from(requirements).where(eq(requirements.rfp_id, i.rfp_id)).all();
+  const touched = touchedRequirementIds(db, i.rfp_id);
+  const kept = rows.filter((r) => touched.has(r.id)).length;
+  const replaced = rows.length - kept;
+  return {
+    says: `Read the RFP's files again: ${count(replaced, "requirement")} nobody worked on would be read again, and ${count(kept, "requirement")} people worked on stay`,
+    shows: { replaced, kept },
+    versions: { [`requirements:${i.rfp_id}`]: digest(rows.map((r) => r.id).sort(), [...touched].sort(), jobs.map((j) => j?.job_id ?? null)) },
+  };
+}
+
+export function coveragePreview(db: Db, i: { rfp_id: string }): Preview {
+  const questions = db
+    .select({ id: requirements.requirement_id })
+    .from(requirements)
+    .where(and(eq(requirements.rfp_id, i.rfp_id), eq(requirements.kind, "question")))
+    .all();
+  if (!questions.length) return nope("There are no questions to read the library against yet.");
+  const job = latestStepJob(db, i.rfp_id, "coverage");
+  if (isJobLive(job)) return nope("The library is being read against the questions now. Its read shows on Requirements when it's back.");
+  const last = latestCoverage(db, i.rfp_id);
+  return {
+    says: `${last ? "Read the library again" : "Read the library"} against the RFP's ${count(questions.length, "question")}`,
+    shows: { questions: questions.length, last_read: last?.at ?? null },
+    versions: { [`requirements:${i.rfp_id}`]: digest(questions.map((q) => q.id).sort(), last?.at ?? null, job?.job_id ?? null) },
+  };
+}
+

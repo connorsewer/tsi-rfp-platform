@@ -210,7 +210,9 @@ describe("a question asked twice", () => {
     await drain(s.db);
     const copy = eventsOf(s.db, "response_item.drafted").find((e) => typeof e.metadata.from_response_item_id === "string")!;
     expect(copy).toMatchObject({ actor_type: "system", actor_id: "draft.sameQuestion" });
-    expect(Object.keys(copy.metadata).sort()).toEqual(["from_requirement_id", "from_response_item_id", "from_version", "requirement_id", "version", "via"]);
+    // Where the copy came from is its `source`, so how the press arrived (`via`) no longer writes over it (S2e, fork 3).
+    expect(Object.keys(copy.metadata).sort()).toEqual(["from_requirement_id", "from_response_item_id", "from_version", "requirement_id", "source", "version", "via"]);
+    expect(copy.metadata).toMatchObject({ source: "same_question", via: "button" });
   });
 });
 

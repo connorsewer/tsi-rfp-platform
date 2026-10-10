@@ -171,7 +171,10 @@ export function resumeTurn(db: Db, principal: Principal, turn_id: string, now: D
   const row = db.select().from(ask_turns).where(eq(ask_turns.turn_id, turn_id)).get();
   if (!row || row.actor_id !== principal.actor_id || !owned(db, principal, row.conversation_id)) return refusal("turn_missing");
   interruptStale(db, { now, conversation_id: row.conversation_id });
-  const from = row.status === "paused" ? "paused" : "failed";
+  // Decided by the turn's status before the claim: one already running was claimed by another press, or never stopped.
+  const status = db.select({ status: ask_turns.status }).from(ask_turns).where(eq(ask_turns.turn_id, turn_id)).get()?.status;
+  if (status === "running") return { ok: false, code: "busy", message: note("busy_working") };
+  const from = status === "paused" ? "paused" : "failed";
   const latest = sql`${ask_turns.ordinal} = (select max(t.ordinal) from ask_turns t where t.conversation_id = ${row.conversation_id})`;
   const mine = and(eq(ask_turns.turn_id, turn_id), eq(ask_turns.actor_id, principal.actor_id), latest);
   let claimed: Turn | undefined;

@@ -18,6 +18,24 @@ export interface ArtifactActResult {
   message: string;
 }
 
+/** How a form was provided: a library file, a person's word that it is provided some other way, or the key personnel's files. */
+export const PROVISIONS = ["library", "outside_library", "key_personnel"] as const;
+export type Provision = (typeof PROVISIONS)[number];
+
+/**
+ * How a provided event says the form was provided. `source` since WO-ask S2e (fork 3): an act's events
+ * carry how the act arrived under `via` (`domain/events.ts`), so an event written before the key moved
+ * keeps its meaning under `via`, read here as the fallback.
+ */
+export function provisionOf(metadata: Record<string, unknown> | null | undefined): Provision | null {
+  const s = metadata?.source ?? metadata?.via;
+  return (PROVISIONS as readonly unknown[]).includes(s) ? (s as Provision) : null;
+}
+
+/** A form's provided state, as its row holds it: what each provided or cleared event records before and after, so Undo this turn can put it back. */
+export type ProvidedState = Pick<typeof required_artifacts.$inferSelect, "provided" | "content_item_id" | "provided_by" | "provided_at">;
+export const providedState = (a: ProvidedState): ProvidedState => ({ provided: a.provided, content_item_id: a.content_item_id, provided_by: a.provided_by, provided_at: a.provided_at });
+
 function artifactFor(db: Db, rfp_id: string, required_artifact_id: string) {
   const a = db.select().from(required_artifacts).where(eq(required_artifacts.required_artifact_id, required_artifact_id)).get();
   return a && a.rfp_id === rfp_id ? a : null;
@@ -38,11 +56,8 @@ export function attachLibraryDocument(
   if (state === "replaced") return { ok: false, message: `${doc.title} has been replaced by a newer version. Attach the current one.` };
   if (state === "expired") return { ok: false, message: `${doc.title} expired on ${doc.valid_through}. Load the renewed file into the library first.` };
 
-  const at = now.toISOString();
-  db.update(required_artifacts)
-    .set({ provided: true, content_item_id: doc.content_item_id, provided_by: input.actor_id, provided_at: at })
-    .where(eq(required_artifacts.required_artifact_id, a.required_artifact_id))
-    .run();
+  const after: ProvidedState = { provided: true, content_item_id: doc.content_item_id, provided_by: input.actor_id, provided_at: now.toISOString() };
+  db.update(required_artifacts).set(after).where(eq(required_artifacts.required_artifact_id, a.required_artifact_id)).run();
   recordEvent(db, {
     rfp_id: input.rfp_id,
     event_type: "required_artifact.provided",
@@ -53,7 +68,7 @@ export function attachLibraryDocument(
     new_state: "provided",
     related_object_type: "required_artifact",
     related_object_id: a.required_artifact_id,
-    metadata: { artifact: a.name, via: "library", content_item_id: doc.content_item_id, file: doc.title, valid_through: doc.valid_through, content_version: item.version },
+    metadata: { artifact: a.name, source: "library", content_item_id: doc.content_item_id, file: doc.title, valid_through: doc.valid_through, content_version: item.version, before: providedState(a), after },
   });
   return { ok: true, message: `${doc.title} attached.` };
 }
@@ -66,10 +81,8 @@ export function markArtifactProvided(
   const a = artifactFor(db, input.rfp_id, input.required_artifact_id);
   if (!a) return { ok: false, message: "That artifact is gone. Reload and try again." };
   if (!input.actor_id) return { ok: false, message: "Marking it provided needs a named person." };
-  db.update(required_artifacts)
-    .set({ provided: true, content_item_id: null, provided_by: input.actor_id, provided_at: now.toISOString() })
-    .where(eq(required_artifacts.required_artifact_id, a.required_artifact_id))
-    .run();
+  const after: ProvidedState = { provided: true, content_item_id: null, provided_by: input.actor_id, provided_at: now.toISOString() };
+  db.update(required_artifacts).set(after).where(eq(required_artifacts.required_artifact_id, a.required_artifact_id)).run();
   recordEvent(db, {
     rfp_id: input.rfp_id,
     event_type: "required_artifact.provided",
@@ -81,7 +94,7 @@ export function markArtifactProvided(
     reason: input.note?.trim() || null,
     related_object_type: "required_artifact",
     related_object_id: a.required_artifact_id,
-    metadata: { artifact: a.name, via: "outside_library" },
+    metadata: { artifact: a.name, source: "outside_library", before: providedState(a), after },
   });
   return { ok: true, message: `${a.name} marked provided.` };
 }
@@ -89,11 +102,9 @@ export function markArtifactProvided(
 export function clearArtifact(db: Db, input: { rfp_id: string; required_artifact_id: string; actor_id: string }): ArtifactActResult {
   const a = artifactFor(db, input.rfp_id, input.required_artifact_id);
   if (!a) return { ok: false, message: "That artifact is gone. Reload and try again." };
-  if (!a.provided) return { ok: true, message: "It wasn't marked provided." };
-  db.update(required_artifacts)
-    .set({ provided: false, content_item_id: null, provided_by: null, provided_at: null })
-    .where(eq(required_artifacts.required_artifact_id, a.required_artifact_id))
-    .run();
+  if (!a.provided) return { ok: false, message: `Nothing changed: ${a.name} isn't marked provided.` };
+  const after: ProvidedState = { provided: false, content_item_id: null, provided_by: null, provided_at: null };
+  db.update(required_artifacts).set(after).where(eq(required_artifacts.required_artifact_id, a.required_artifact_id)).run();
   recordEvent(db, {
     rfp_id: input.rfp_id,
     event_type: "required_artifact.cleared",
@@ -104,7 +115,7 @@ export function clearArtifact(db: Db, input: { rfp_id: string; required_artifact
     new_state: "not_provided",
     related_object_type: "required_artifact",
     related_object_id: a.required_artifact_id,
-    metadata: { artifact: a.name, content_item_id: a.content_item_id },
+    metadata: { artifact: a.name, content_item_id: a.content_item_id, before: providedState(a), after },
   });
   return { ok: true, message: `${a.name} is no longer marked provided.` };
 }

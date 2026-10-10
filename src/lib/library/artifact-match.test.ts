@@ -83,7 +83,7 @@ describe("attaching from the library", () => {
     const row = db.select().from(S.required_artifacts).where(eq(S.required_artifacts.required_artifact_id, coiReq.required_artifact_id)).get()!;
     expect(row).toMatchObject({ provided: true, content_item_id: coi.content_item_id, provided_by: NIKKI });
     const events = db.select().from(S.workflow_events).all().filter((e) => e.event_type === "required_artifact.provided");
-    expect(events.map((e) => e.metadata.via)).toEqual(["library", "outside_library"]);
+    expect(events.map((e) => e.metadata.source)).toEqual(["library", "outside_library"]);
     expect(submissionChecklist(db, rfp.rfp_id, NOW).find((i) => i.key === "required_artifacts")!.ok).toBe(true);
   });
 

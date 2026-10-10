@@ -1,0 +1,79 @@
+{
+ "key": "a2fae111d87f928e48869e0b0af01f74",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0be414c94e81dad4006ac9fc2207e887d2aad4ba8106b17f57",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0be414c94e81dad4006ac9fc2207e887d2aad4ba8106b17f57",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0be414c94e81dad4006ac9fc2207e887d2aad4ba8106b17f57",
+   "delta": "Question #42 needs a **narrative specific to Cedar Plains records**: what records TSI retains, how long it keeps them, what triggers their deletion or destruction, and how that destruction is carried out. It is a scored question, and no answer has been drafted yet. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nWe need confirmed retention periods and destruction practices before making specific commitments. The closest library entry mentions keeping payment-transaction records for three years, but it is imported and unreviewed, and it does not establish a Cedar Plains-specific policy or explain destruction. [[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0be414c94e81dad4006ac9fc2207e887d2aad4ba8106b17f57",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0be414c94e81dad4006ac9fc2207e887d2aad4ba8106b17f57",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12158,
+     "noCache": 3,
+     "cacheRead": 11577,
+     "cacheWrite": 578
+    },
+    "outputTokens": {
+     "total": 186,
+     "text": 186,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12158,
+     "input_tokens_details": {
+      "cache_write_tokens": 578,
+      "cached_tokens": 11577
+     },
+     "output_tokens": 186,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12344
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0be414c94e81dad4006ac9fc20339487d2a07d3d4090916989",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

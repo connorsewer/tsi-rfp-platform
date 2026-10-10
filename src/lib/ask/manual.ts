@@ -80,6 +80,9 @@ export const ACT_PAGE: Record<string, string> = {
   go_no_go_unlink: "/rfps/[rfp_id]/decision/summary",
   go_no_go_note: "/rfps/[rfp_id]/decision/summary",
   sme_question_draft: "/rfps/[rfp_id]/review",
+  gate_record: "/rfps/[rfp_id]/requirements",
+  gate_record_passes: "/rfps/[rfp_id]/requirements",
+  artifact_mark_provided: "/rfps/[rfp_id]/requirements",
 };
 
 /**
@@ -92,8 +95,7 @@ export const ALWAYS_HUMAN: readonly { act: string; route: string; who: Who }[] =
   { act: "Decide whether to pursue an RFP", route: "/rfps/[rfp_id]/decision", who: "writer" },
   { act: "Change a pursue decision already recorded", route: "/rfps/[rfp_id]/decision", who: "super_admin" },
   { act: "Record an RFP's outcome", route: "/rfps/[rfp_id]/submission", who: "writer" },
-  { act: "Close an RFP by hand, or reopen one", route: "/rfps/[rfp_id]", who: "super_admin" },
-  { act: "Delete an RFP", route: "/rfps/[rfp_id]", who: "super_admin" },
+  { act: "Close an RFP by hand, reopen it or delete it", route: "/rfps/[rfp_id]", who: "super_admin" },
   { act: "Delete a library entry", route: "/content/[id]", who: "super_admin" },
   { act: "Invite people and change their roles", route: "/settings", who: "super_admin" },
   { act: "Set up agents' hooks and routines", route: "/settings/agents", who: "super_admin" },
@@ -104,10 +106,17 @@ export const ALWAYS_HUMAN: readonly { act: string; route: string; who: Who }[] =
 
 const BY: Record<Who, string> = { writer: "a writer or a super admin", super_admin: "a super admin" };
 
+/** Acts named in one sentence: "Authorize the submission, record the receipt or record an RFP's outcome". */
+const inLine = (acts: readonly string[]) => {
+  const words = acts.map((a, i) => (i === 0 ? a : a.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase())));
+  return words.length > 1 ? `${words.slice(0, -1).join(", ")} or ${words.at(-1)}` : words[0];
+};
+
 /**
  * Audit B3, "Who does it": each act Ask doesn't take, or takes only for a super admin, with who
  * takes it and on which page, by the page's title. Compiled from the registry's `who` and `title`
- * and the always-human table, so the model names who can instead of saying it can't.
+ * and the always-human table, so the model names who can instead of saying it can't. One line per
+ * page and who, naming each act's verb (S2e F1), so the list stays short as acts are defined.
  */
 export function whoDoesIt(role: Principal["role"], views: readonly View[] = VIEWS): string {
   const title = (route: string) => views.find((v) => v.route === route)?.title ?? "its page";
@@ -115,7 +124,14 @@ export function whoDoesIt(role: Principal["role"], views: readonly View[] = VIEW
     // A super admin's act Ask runs for a super admin is theirs to ask for, so it isn't listed for them.
     .filter((d) => !actWay(d) || (d.who === "super_admin" && role !== "super_admin"))
     .map((d) => ({ act: d.title, route: ACT_PAGE[d.name] ?? "", who: d.who }));
-  return [...defined, ...ALWAYS_HUMAN].map((a) => `- ${a.act}: ${BY[a.who]}, on ${title(a.route)}.`).join("\n");
+  const lines = new Map<string, { acts: string[]; route: string; who: Who }>();
+  for (const a of [...defined, ...ALWAYS_HUMAN]) {
+    const key = `${a.route}|${a.who}`;
+    const line = lines.get(key) ?? { acts: [], route: a.route, who: a.who };
+    line.acts.push(a.act);
+    lines.set(key, line);
+  }
+  return [...lines.values()].map((l) => `- ${inLine(l.acts)}: ${BY[l.who]}, on ${title(l.route)}.`).join("\n");
 }
 
 const dayOf = (now: Date) => new Intl.DateTimeFormat("en-US", { timeZone: TSI_ZONE, weekday: "long", year: "numeric", month: "long", day: "numeric" }).format(now);

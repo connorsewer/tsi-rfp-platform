@@ -428,6 +428,8 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   fact_request_decide: () => "/content/facts",
   draft_all: (r) => r && `/rfps/${r}/drafting`,
   go_no_go_make: (r) => r && `/rfps/${r}/decision`,
+  rfp_read_again: (r) => r && `/rfps/${r}/requirements`,
+  requirement_read_coverage: (r) => r && `/rfps/${r}/requirements`,
 };
 
 /** Where a card's act lands: its own page from `LANDS_ON`, else its first refresh path. */
