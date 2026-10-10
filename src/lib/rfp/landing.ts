@@ -25,8 +25,12 @@ export async function rfpLanding(rfp_id: string, facts: StageFacts, role: string
   if (act) {
     const [path, hash = ""] = act.href.split("#");
     const [stagePath, actQuery] = path.split("?");
-    // The act's own query (a filter, a question) wins; anything else the link carried rides along.
-    return `${stagePath}${actQuery ? `?${actQuery}` : qs}${hash ? `#${hash}` : ""}`;
+    // The act's own query (a filter, a question) wins; anything else the link carried rides along,
+    // so a shared conversation's `?ask=` still opens Ask over the act's page (D-190).
+    const query = new URLSearchParams(actQuery);
+    const carried = new URLSearchParams(qs);
+    for (const key of new Set(carried.keys())) if (!query.has(key)) for (const v of carried.getAll(key)) query.append(key, v);
+    return `${stagePath}${query.size ? `?${query}` : ""}${hash ? `#${hash}` : ""}`;
   }
   return `${root}${nextStagePath(facts)}${qs}`;
 }
