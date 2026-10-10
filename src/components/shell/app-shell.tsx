@@ -21,6 +21,7 @@ import { useKeys } from "./keymap";
 import { AskLaunchProvider } from "@/components/ask/ask-button";
 import { PaletteProvider, usePalette } from "./palette-context";
 import { ShellStateProvider, useShellReload, useShellState } from "./shell-state";
+import { useAskAway } from "./away";
 import { ShortcutsDialog } from "./shortcuts-dialog";
 import { TourCard } from "./tour-card";
 import { firstDock, nextDock, placeOf, type DockSeen, type Traversal } from "./keep-dock";
@@ -315,26 +316,35 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
     </DockProvider>
   );
 
-  /** Opens Ask, or brings it forward, with focus in its composer. Opened from closed, it remembers what had focus, to give it back on close. */
+  // R10: a conversation whose turn runs while Ask is away comes back with ⌘J.
+  const askRunningIn = shellState.askRunning?.conversation_id ?? null;
+  /**
+   * Opens Ask, or brings it forward, with focus in its composer. Opened from closed, it remembers what had focus, to give it back on close.
+   * With `to` (R10: Open on a turn that ended while Ask was away, or the blue dot for one), on that conversation, at the size Ask is.
+   */
   const showAsk = useCallback(
-    (with_?: AskOpening) => {
+    (with_?: AskOpening, to?: string) => {
       if (!askId) {
         const focus = document.activeElement;
-        askOpener.current = focus instanceof HTMLElement && focus !== document.body && !focus.closest("[data-dock]") ? focus : null;
+        askOpener.current = focus instanceof HTMLElement && focus !== document.body && !focus.closest("[data-dock], [data-sonner-toaster]") ? focus : null;
       }
       if (with_) setOpening(with_);
       else if (!askId) setOpening({ view: `${window.location.pathname}${window.location.search}` });
-      void setAskId((id) => id ?? (with_ ? "new" : (waiting ?? "new")));
+      void setAskId((id) => to ?? id ?? (with_ ? "new" : (askRunningIn ?? waiting ?? "new")));
       setActiveTab("ask");
       setFocusAsk((n) => n + 1);
     },
-    [askId, setAskId, waiting],
+    [askId, setAskId, waiting, askRunningIn],
   );
-  // ⌘J opens Ask on this page, brings it forward when Evidence is in front, and closes it when it is in front.
+  const inFront = askOpen && shown === "ask";
+  const openFinished = useCallback((conversation_id: string) => showAsk(undefined, conversation_id), [showAsk]);
+  const away = useAskAway({ inFront, conversation: askId, open: openFinished });
+  // ⌘J opens Ask on this page, brings it forward when Evidence is in front, and closes it when it is in front. With a turn ended while away, it opens that one, as its blue dot does.
   const toggleAsk = useCallback(() => {
-    if (askOpen && shown === "ask") return closeAsk();
+    if (inFront) return closeAsk();
+    if (away.finished) return openFinished(away.finished);
     showAsk();
-  }, [askOpen, shown, closeAsk, showAsk]);
+  }, [inFront, closeAsk, showAsk, openFinished, away.finished]);
   // ⌘⇧J opens Ask at full size, and takes it back to the panel from there.
   const fullAsk = useCallback(() => {
     if (full) return sizeAsk("dock");
@@ -349,7 +359,9 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
     fadeIn.current = !askId;
     toggleAsk();
   }, [askId, toggleAsk]);
-  const launch = useMemo(() => (ask ? { open: askOpen, toggle: clickAsk } : null), [ask, askOpen, clickAsk]);
+  // The blue dot: a turn that ended while Ask was away, until its conversation is in front; else what waits on the person, while Ask is closed.
+  const blue = (!!away.finished && !inFront) || (!!waiting && !askOpen);
+  const launch = useMemo(() => (ask ? { open: askOpen, toggle: clickAsk, working: away.working, waiting: blue } : null), [ask, askOpen, clickAsk, away.working, blue]);
   // R2: the page reads whether Ask is on too, so a row menu's "Add to Ask" shows only then.
   const page = (
     <main id="main" tabIndex={-1} className="@container relative h-full min-w-0 overflow-y-auto px-4 pt-5 pb-10 outline-none sm:px-6 has-[[data-bleed]]:p-0">
@@ -357,12 +369,13 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
     </main>
   );
   // Ask UI, Needs you: once Ask closes, the shell reads again whether anything in it still waits, for the button's dot.
+  // R10: and once it goes behind Evidence, whether a turn of the person's runs, for the working dot.
   const reloadShell = useShellReload();
-  const wasOpen = useRef(askOpen);
+  const wasFront = useRef(inFront);
   useEffect(() => {
-    if (wasOpen.current && !askOpen) reloadShell();
-    wasOpen.current = askOpen;
-  }, [askOpen, reloadShell]);
+    if (wasFront.current && !inFront) reloadShell();
+    wasFront.current = inFront;
+  }, [inFront, reloadShell]);
   useEffect(() => {
     if (!ask) return;
     // WO-ask step 1 item 7: openAsk() from anywhere on the page, such as Writer's selection toolbar, at the size it asks for.

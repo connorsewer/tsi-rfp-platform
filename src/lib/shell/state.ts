@@ -14,6 +14,8 @@ import { tourSampleRfp } from "@/lib/tour/sample";
 import { tourHref } from "@/lib/tour/steps";
 import { askOn } from "@/lib/ask/flag";
 import { askWaiting } from "@/lib/ask/waiting";
+import { askEnded, askRunning } from "./away";
+import type { AskEnded, AskRunning } from "./away-words";
 
 /**
  * Audit T-08. What the shell shows around a page: rail counts, the names behind the ids in
@@ -38,6 +40,10 @@ export interface ShellState {
   };
   /** Ask UI, Needs you: the conversation where something in Ask waits on this person (`askWaiting`), for the dot and the button to open. Null while Ask is off. */
   askWaiting: string | null;
+  /** R10: the person's turn still running, for the Ask button's working dot and the tab title's dot while Ask isn't in front. Null while Ask is off. */
+  askRunning: AskRunning | null;
+  /** R10: how the turn the browser watched running came out (`watch`), matched by its id. Null until it ends, and while Ask is off. */
+  askEnded: AskEnded | null;
 }
 
 /** The page hint for this person on this path, with "Show me" pointed at the page's tour card. */
@@ -50,7 +56,8 @@ export function pageHint(db: Db, path: string, seen: string[]): ShellState["onbo
   return { id: hint.id, text: hint.text, href };
 }
 
-export function shellState(db: Db, path: string, actorId: string | Viewer, acts?: Act[], me?: Pick<Me, "actorId" | "role">): ShellState {
+export function shellState(db: Db, path: string, actorId: string | Viewer, acts?: Act[], me?: Pick<Me, "actorId" | "role">, watch?: string | null): ShellState {
+  const asking = !!me && askOn();
   const started = me ? onboardingFor(db, me.actorId) : FRESH;
   const rfpId = /^\/rfps\/([^/?#]+)/.exec(path)?.[1] ?? null;
   const itemId = /^\/content\/([0-9a-f-]{36})/.exec(path)?.[1] ?? null;
@@ -73,6 +80,8 @@ export function shellState(db: Db, path: string, actorId: string | Viewer, acts?
     jobs: running.map((j) => j.progress_message ?? `${label(j.kind)} running`),
     demo: isDemoMode(),
     onboarding: { role: me?.role ?? "viewer", chaptersDone: started.chaptersDone, hint: me ? pageHint(db, path, started.hintsSeen) : null },
-    askWaiting: me && askOn() ? askWaiting(db, me.actorId) : null,
+    askWaiting: asking ? askWaiting(db, me.actorId) : null,
+    askRunning: asking ? askRunning(db, me.actorId) : null,
+    askEnded: asking && watch ? askEnded(db, me.actorId, watch) : null,
   };
 }

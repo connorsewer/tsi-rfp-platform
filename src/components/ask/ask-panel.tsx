@@ -13,6 +13,7 @@ import { note } from "@/lib/actions/refusals";
 import { queuedRunsAfter } from "@/lib/ask/queue";
 import type { TableBlock } from "@/lib/ask/block-shape";
 import type { TurnContext } from "@/lib/ask/turn";
+import { dotted } from "@/lib/shell/away-words";
 import type { Workspace } from "@/lib/shell/workspace";
 import { cn } from "@/lib/utils";
 import { heard, unsaid } from "./announce";
@@ -63,7 +64,8 @@ function where(): string {
 }
 
 const rfpIn = (path: string) => /^\/rfps\/([^/?#]+)/.exec(path)?.[1] ?? null;
-const pageTitle = () => document.title.replace(/\s*·\s*TSI RFX$/, "").trim() || null;
+// R10: without the tab title's working dot, so it never reaches a turn's context.
+const pageTitle = () => dotted(document.title, false).replace(/\s*·\s*TSI RFX$/, "").trim() || null;
 
 /** The page's own name from its title ("Plan & assign · TSI RFX"), kept in step as the person moves; none on the server. */
 function usePageTitle(): string | null {

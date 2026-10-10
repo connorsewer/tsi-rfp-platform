@@ -15,6 +15,10 @@ const JOB_POLL_MS = 4000;
  * While a job runs, it polls so the tray clears when the job does. When one finishes, the
  * page refreshes too: a job writes after its action returned, so the page on screen is older
  * than its data (extraction, drafting, checks moving stages and acts).
+ *
+ * R10: it polls while one of the person's Ask turns runs too, and asks how the turn it saw running
+ * came out (`turn`), so the shell can say so while Ask isn't in front. A turn ending refreshes
+ * nothing: Ask's answer is in Ask, and the page's own acts went through presses.
  */
 export function ShellStateProvider({ initial, children }: { initial: ShellState; children: React.ReactNode }) {
   const [state, setState] = useState(initial);
@@ -23,6 +27,12 @@ export function ShellStateProvider({ initial, children }: { initial: ShellState;
   const router = useRouter();
   const running = useRef({ path: initial.path, count: initial.jobs.length });
   const reloaded = useRef(0);
+  // The Ask turn last seen running, until a reply says how it ended.
+  const watching = useRef<string | null>(initial.askRunning?.turn_id ?? null);
+  const askTurn = state.askRunning?.turn_id ?? null;
+  useEffect(() => {
+    if (askTurn) watching.current = askTurn;
+  }, [askTurn]);
 
   // A refresh after an act re-renders the layout with fresh values: take them.
   if (from !== initial) {
@@ -45,8 +55,12 @@ export function ShellStateProvider({ initial, children }: { initial: ShellState;
     let live = true;
     const load = async () => {
       try {
-        const r = await fetch(`/api/shell?path=${encodeURIComponent(pathname)}`, { cache: "no-store" });
-        if (r.ok && live) setState((await r.json()) as ShellState);
+        const watch = watching.current;
+        const r = await fetch(`/api/shell?path=${encodeURIComponent(pathname)}${watch ? `&turn=${encodeURIComponent(watch)}` : ""}`, { cache: "no-store" });
+        if (!r.ok || !live) return;
+        const next = (await r.json()) as ShellState;
+        if (next.askEnded?.turn_id === watch) watching.current = next.askRunning?.turn_id ?? null;
+        setState(next);
       } catch {
         // Offline or restarting: keep what we have.
       }
@@ -55,13 +69,13 @@ export function ShellStateProvider({ initial, children }: { initial: ShellState;
       reloaded.current = asked;
       void load();
     }
-    if (!state.jobs.length) return () => void (live = false);
+    if (!state.jobs.length && !askTurn) return () => void (live = false);
     const t = window.setInterval(load, JOB_POLL_MS);
     return () => {
       live = false;
       window.clearInterval(t);
     };
-  }, [pathname, state.path, state.jobs.length, asked]);
+  }, [pathname, state.path, state.jobs.length, askTurn, asked]);
 
   return (
     <ReloadCtx.Provider value={reload}>
