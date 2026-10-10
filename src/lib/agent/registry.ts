@@ -6,7 +6,7 @@ import type { Db } from "@/lib/domain/db";
 import { AGENT_LANE } from "@/lib/domain/enums";
 import { extracted_fields, requirements, response_items, sme_questions } from "@/lib/domain/schema";
 import { practiceIds } from "@/lib/tour/practice-scope";
-import { actOpFor, actOps, agentRole, KEPT_OPS, RETIRED_OPS } from "./acts";
+import { actOpFor, actOps, agentRole, askPersonOp, KEPT_OPS, RETIRED_OPS } from "./acts";
 import { READ_OPS, type AgentIdentity, type Op, type OpContext, type OpKind } from "./ops";
 import { agentOwner, correlationPrefix, ensureAgentBudget } from "./spend";
 import { STAGE_READ_OPS } from "./stage-ops";
@@ -29,6 +29,8 @@ export function opsFor(agent: AgentIdentity): Op[] {
 
 /** An op the surface keeps of its own while it serves the definitions: every read, and the few its areas haven't defined yet. */
 const kept = (op: Op) => op.kind === "read" || Object.hasOwn(KEPT_OPS, op.name);
+/** A kept op as served beside the definitions: ask_person also asks for a confirm act by name (S2f-2). */
+const servedAs = (op: Op) => (op.name === "ask_person" ? askPersonOp(op) : op);
 
 /**
  * What the surface serves this agent, the MCP server and the CLI alike. With AGENT_ACTS off, the
@@ -38,7 +40,7 @@ const kept = (op: Op) => op.kind === "read" || Object.hasOwn(KEPT_OPS, op.name);
 export function servedOps(db: Db, agent: AgentIdentity): Op[] {
   if (!agentActsOn()) return opsFor(agent);
   const writes = agentRole(db, agent) !== null;
-  return [...opsFor(agent).filter((o) => (writes ? kept(o) : o.kind === "read")), ...(writes ? actOps(agent.lanes) : [])];
+  return [...opsFor(agent).filter((o) => (writes ? kept(o) : o.kind === "read")).map(servedAs), ...(writes ? actOps(agent.lanes) : [])];
 }
 
 /**
@@ -55,7 +57,7 @@ function opFor(agent: AgentIdentity, name: string): Op {
   const own = findOp(name);
   if (own && kept(own)) {
     if (!agent.lanes.has(own.kind)) throw new Error(`${name} is a ${own.kind} tool, and agent ${agent.name} may only use: ${[...agent.lanes].join(", ")}.`);
-    return own;
+    return servedAs(own);
   }
   const act = actOpFor(name, agent.lanes);
   if (act) return act;
@@ -81,6 +83,12 @@ const OWNED_BY = [
 export function practiceRefusal(db: Db, args: Record<string, unknown>): { error: string } | null {
   const practice = practiceIds(db);
   if (!practice.size) return null;
+  // The input an agent names for an act it asks a person to do (ask_person's `input`, S2f-2) is read the same way (H10).
+  const named = args.input;
+  if (named && typeof named === "object" && !Array.isArray(named)) {
+    const inner = practiceRefusal(db, named as Record<string, unknown>);
+    if (inner) return inner;
+  }
   if (typeof args.rfp_id === "string" && practice.has(args.rfp_id)) return { error: `No RFP ${args.rfp_id}.` };
   for (const o of OWNED_BY) {
     const v = args[o.key];
