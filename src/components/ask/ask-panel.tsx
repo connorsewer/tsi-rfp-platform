@@ -4,13 +4,16 @@ import { Maximize2, MessageSquare, Minimize2, Plus, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useQueryState } from "nuqs";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { useKeys } from "@/components/shell/keymap";
 import { useShellState } from "@/components/shell/shell-state";
 import { useZone } from "@/components/shell/zone";
 import { KbdHint, usePlatformKeys } from "@/components/tsi/kbd-hint";
 import { note } from "@/lib/actions/refusals";
 import { queuedRunsAfter } from "@/lib/ask/queue";
+import type { TableBlock } from "@/lib/ask/block-shape";
 import type { TurnContext } from "@/lib/ask/turn";
+import type { Workspace } from "@/lib/shell/workspace";
 import { cn } from "@/lib/utils";
 import { heard, unsaid } from "./announce";
 import { Landing } from "./land";
@@ -18,7 +21,7 @@ import type { AskOpening, Pin } from "./open-ask";
 import { TurnView, type TurnActions } from "./turn-view";
 import { UndoTurn } from "./undo-turn";
 import { Composer, type Attached } from "./composer";
-import { Conversations } from "./conversations";
+import { Conversations, ConversationsColumn } from "./conversations";
 import { MessageScroller, MessageScrollerButton, MessageScrollerContent, MessageScrollerItem, MessageScrollerProvider, MessageScrollerViewport } from "./message-scroller";
 import { escapeDoes } from "./escape";
 import { useGhost } from "./ghost";
@@ -31,6 +34,7 @@ import { markersBefore } from "./markers";
 import { askedBefore } from "./recall";
 import { Suggestion, Suggestions } from "./suggestion";
 import { useAsk, type ShownTurn } from "./use-ask";
+import { WideBlock, type Wide } from "./wide-block";
 
 /** The one sentence for a message sent while Ask still answers, the server's own (audit B3). */
 const BUSY = note("busy_answering");
@@ -43,7 +47,9 @@ const BUSY = note("busy_answering");
  * ends done; after a pause, a stop, an interruption or a failure it goes back into the composer.
  *
  * At full size (⌘⇧J) the same panel fills the content area with the conversation in a 620 px
- * column; Esc or ⌘⇧J goes back. Its keys live in the keymap's "ask" layer (resolve.ts): while
+ * column; Esc or ⌘⇧J goes back. With room (R9, lib/shell/workspace.ts) full size is a workspace:
+ * your conversations on the left, the column, and, widest, the live page beside them as the canvas,
+ * where a table opened wide lies over the page until Back. Its keys live in the keymap's "ask" layer (resolve.ts): while
  * focus is in the panel, the page's keys stand down. One polite live region says each finished
  * paragraph once and how every turn ended (review finding 3).
  */
@@ -88,6 +94,9 @@ export function AskPanel({
   onSize,
   onClose,
   conversation,
+  workspace = "one",
+  canvas = null,
+  onCanvas,
 }: {
   opening: AskOpening | null;
   /** Changes each time Ask is opened or brought forward by a key or openAsk: focus goes to the composer. */
@@ -97,6 +106,12 @@ export function AskPanel({
   onClose: () => void;
   /** R1: the conversation the shell holds, which stays put while a move to another page puts `?ask=` back; the URL's when not given. */
   conversation?: string | null;
+  /** R9: how full size lays out at this width; "one" is the sheet. */
+  workspace?: Workspace;
+  /** R9: the shell's canvas over the page panel, in "three"; a table opened wide is drawn there. */
+  canvas?: HTMLElement | null;
+  /** R9: whether a table lies over the page on the canvas, so the shell holds the page inert under it. */
+  onCanvas?: (covered: boolean) => void;
 }) {
   const [urlAsk, setAskId] = useQueryState("ask");
   const askId = conversation === undefined ? urlAsk : conversation;
@@ -116,6 +131,13 @@ export function AskPanel({
   const [pinNote, setPinNote] = useState<string | null>(null);
   // R8: Conversations, open from History or by "g c" in the panel.
   const [listOpen, setListOpen] = useState(false);
+  // R9: the table opened wide. Panel state only, never the address: it goes with its conversation and with full size.
+  const [wide, setWide] = useState<(Wide & { conversation: string | null; awaitingFull: boolean }) | null>(null);
+  if (wide?.awaitingFull && full) setWide({ ...wide, awaitingFull: false });
+  else if (wide && ((!full && !wide.awaitingFull) || wide.conversation !== askId)) setWide(null);
+  const columnShown = full && workspace !== "one";
+  const onCanvasNow = full && workspace === "three" && !!canvas;
+  const conversationsNav = useRef<HTMLDivElement>(null);
   const [editing, setEditing] = useState<ShownTurn | null>(null);
   // The suggestion last picked from the empty state: until its words change, it isn't the person's draft to keep.
   const [picked, setPicked] = useState<string | null>(null);
@@ -151,15 +173,25 @@ export function AskPanel({
 
   // The ask layer: Esc stops a running turn, else leaves full size, else closes an idle panel whose draft holds no words of the person's own (escape.ts).
   // Off, it passes on, and the page's own Esc still stands down while focus is here.
-  const esc = escapeDoes({ running, full, draft, untouched: [took?.prompt, editing?.question, picked] });
+  const esc = escapeDoes({ running, wide: !!wide, full, draft, untouched: [took?.prompt, editing?.question, picked] });
+  // Back, or Esc: the table goes and focus returns to the "Open wide" pressed; the page under it kept its place.
+  const putAway = useCallback(() => {
+    const opener = wide?.opener;
+    setWide(null);
+    requestAnimationFrame(() => {
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
+      else composer.current?.focus({ preventScroll: true });
+    });
+  }, [wide]);
   useKeys(
     [
       {
         keys: "escape",
-        label: esc === "stop" ? "Stop the answer" : esc === "dock" ? "Back to the panel" : esc === "close" ? "Close Ask" : undefined,
+        label: esc === "stop" ? "Stop the answer" : esc === "wide" ? "Put the wide table away" : esc === "dock" ? "Back to the panel" : esc === "close" ? "Close Ask" : undefined,
         enabled: esc !== null,
         run: () => {
           if (esc === "stop") void stop();
+          else if (esc === "wide") putAway();
           else if (esc === "dock") onSize("dock");
           else if (esc === "close") onClose();
           else return false;
@@ -167,7 +199,8 @@ export function AskPanel({
       },
       // Listed for the ? sheet; the composer's own key handler does the stepping, only from an untouched draft (recall.ts).
       { keys: "arrowup", label: "Your earlier questions", enabled: ask.turns.length > 0, run: () => false },
-      { keys: "g c", label: "Your conversations", run: () => setListOpen(true) },
+      // R9: with the column there, the keys put focus in its search instead.
+      { keys: "g c", label: "Your conversations", run: () => (columnShown ? conversationsNav.current?.querySelector<HTMLElement>("[data-conversations-search]")?.focus() : setListOpen(true)) },
     ],
     { layer: "ask", within: panel, group: "Ask" },
   );
@@ -330,9 +363,14 @@ export function AskPanel({
     },
     [undoTurn, router],
   );
-  const latest = useRef({ start, tryAgain, contextNow, pressCard, takeBack, decideChange, say });
+  // R9 Open wide: onto the canvas when full size has one, else over the conversation; from the panel it goes to full size first, by the press.
+  const openWide = (block: TableBlock, turn: ShownTurn, opener: HTMLElement) => {
+    setWide({ block, asked_at: turn.started_at, opener, settle: full, conversation: askId, awaitingFull: !full });
+    if (!full) onSize("full", "click");
+  };
+  const latest = useRef({ start, tryAgain, contextNow, pressCard, takeBack, decideChange, say, openWide });
   useEffect(() => {
-    latest.current = { start, tryAgain, contextNow, pressCard, takeBack, decideChange, say };
+    latest.current = { start, tryAgain, contextNow, pressCard, takeBack, decideChange, say, openWide };
   });
   const actions = useMemo<TurnActions>(
     () => ({
@@ -351,9 +389,19 @@ export function AskPanel({
       // The review refreshes the page under the panel itself once a decision lands.
       decideChange: (input) => latest.current.decideChange(input),
       undo: (turn_id) => latest.current.takeBack(turn_id),
+      wide: (block, turn, opener) => latest.current.openWide(block, turn, opener),
     }),
     [],
   );
+
+  const pickConversation = (id: string) => {
+    // Added records belong to the conversation they were added in; an earlier one opens with none.
+    if (id !== askId) {
+      setPins([]);
+      setPinNote(null);
+    }
+    void setAskId(id);
+  };
 
   const newConversation = () => {
     void setAskId("new");
@@ -364,8 +412,18 @@ export function AskPanel({
     setEditing(null);
     queue(null);
     setError(null);
+    setWide(null);
     composer.current?.focus();
   };
+
+  // R9: the shell holds the page inert only while a table lies over it, never while the live page is the canvas.
+  const covering = !!wide && !wide.awaitingFull && onCanvasNow;
+  useEffect(() => {
+    onCanvas?.(covering);
+  }, [covering, onCanvas]);
+  useEffect(() => () => onCanvas?.(false), [onCanvas]);
+  const wideView = (back: "page" | "conversation") =>
+    wide && <WideBlock wide={wide} zone={zone} back={back} say={say} onEscape={() => (running ? void stop() : putAway())} onBack={putAway} />;
 
   // A turn whose question was edited folds into one line; the new turn stands in its place.
   const replaced = new Set(ask.turns.map((t) => t.replaces_turn_id).filter(Boolean));
@@ -392,152 +450,164 @@ export function AskPanel({
       onBlur={(e) => {
         if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) inside.current = false;
       }}
-      className="flex h-full min-w-0 flex-col bg-surface outline-none"
+      className="flex h-full min-w-0 bg-surface outline-none"
     >
-      <div className="relative flex h-11 shrink-0 items-center gap-1 border-b border-border pr-2 pl-4">
-        <MessageSquare aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-        <h2 className="ml-1 min-w-0 truncate text-table font-semibold">{ask.conversation?.title ?? "Ask"}</h2>
-        <KbdHint className="ml-auto">{full ? "⌘⇧J" : "⌘J"}</KbdHint>
-        <Conversations
-          open={listOpen}
-          onOpenChange={setListOpen}
-          current={ask.conversation?.conversation_id ?? null}
-          rfpId={shell.rfpId && shell.rfpId === rfpIn(shell.path) ? shell.rfpId : null}
-          zone={zone}
-          onPick={(id) => {
-            // Added records belong to the conversation they were added in; an earlier one opens with none.
-            if (id !== askId) {
-              setPins([]);
-              setPinNote(null);
-            }
-            void setAskId(id);
-          }}
-          onChanged={() => void ask.reload()}
-          onDeleted={(id) => (id === ask.conversation?.conversation_id ? newConversation() : void ask.reload())}
-        />
-        <button type="button" onClick={newConversation} aria-label="New conversation" className={ICON_BUTTON}>
-          <Plus aria-hidden className="size-4" />
-        </button>
-        <button type="button" onClick={() => onSize(full ? "dock" : "full", "click")} aria-label={full ? "Back to the panel" : "Full size"} title={keys(full ? "Back to the panel (⌘⇧J)" : "Full size (⌘⇧J)")} className={ICON_BUTTON}>
-          {full ? <Minimize2 aria-hidden className="size-4" /> : <Maximize2 aria-hidden className="size-4" />}
-        </button>
-        <button type="button" onClick={onClose} aria-label="Close Ask" title={keys("Close (⌘J)")} className={ICON_BUTTON}>
-          <X aria-hidden className="size-4" />
-        </button>
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 -bottom-px h-0.5 overflow-hidden">
-          <div className={cn("h-full origin-left bg-activity transition-[transform,opacity] duration-(--dur-3) ease-linear", !metered && "opacity-0")} style={{ transform: `scaleX(${metered})` }} />
+      {columnShown && (
+        <div ref={conversationsNav} className="contents">
+          <ConversationsColumn
+            version={`${ask.conversation?.conversation_id ?? ""}|${ask.conversation?.title ?? ""}|${ask.turns.length}`}
+            current={ask.conversation?.conversation_id ?? null}
+            rfpId={shell.rfpId && shell.rfpId === rfpIn(shell.path) ? shell.rfpId : null}
+            zone={zone}
+            onPick={pickConversation}
+            onChanged={() => void ask.reload()}
+            onDeleted={(id) => (id === ask.conversation?.conversation_id ? newConversation() : void ask.reload())}
+          />
         </div>
-      </div>
-      <div ref={live} aria-live="polite" className="sr-only" />
-      <Landing turns={ask.turns} running={running} />
-      {ask.conversation?.marked_at && <p className="shrink-0 border-b border-border px-4 py-1.5 text-meta text-tertiary">Read the buyer&rsquo;s files · won&rsquo;t offer memory</p>}
+      )}
+      <div className="relative flex min-w-0 flex-1 flex-col">
+        <div className="relative flex h-11 shrink-0 items-center gap-1 border-b border-border pr-2 pl-4">
+          <MessageSquare aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+          <h2 className="ml-1 min-w-0 truncate text-table font-semibold">{ask.conversation?.title ?? "Ask"}</h2>
+          <KbdHint className="ml-auto">{full ? "⌘⇧J" : "⌘J"}</KbdHint>
+          {!columnShown && (
+            <Conversations
+              open={listOpen}
+              onOpenChange={setListOpen}
+              current={ask.conversation?.conversation_id ?? null}
+              rfpId={shell.rfpId && shell.rfpId === rfpIn(shell.path) ? shell.rfpId : null}
+              zone={zone}
+              onPick={pickConversation}
+              onChanged={() => void ask.reload()}
+              onDeleted={(id) => (id === ask.conversation?.conversation_id ? newConversation() : void ask.reload())}
+            />
+          )}
+          <button type="button" onClick={newConversation} aria-label="New conversation" className={ICON_BUTTON}>
+            <Plus aria-hidden className="size-4" />
+          </button>
+          <button type="button" onClick={() => onSize(full ? "dock" : "full", "click")} aria-label={full ? "Back to the panel" : "Full size"} title={keys(full ? "Back to the panel (⌘⇧J)" : "Full size (⌘⇧J)")} className={ICON_BUTTON}>
+            {full ? <Minimize2 aria-hidden className="size-4" /> : <Maximize2 aria-hidden className="size-4" />}
+          </button>
+          <button type="button" onClick={onClose} aria-label="Close Ask" title={keys("Close (⌘J)")} className={ICON_BUTTON}>
+            <X aria-hidden className="size-4" />
+          </button>
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 -bottom-px h-0.5 overflow-hidden">
+            <div className={cn("h-full origin-left bg-activity transition-[transform,opacity] duration-(--dur-3) ease-linear", !metered && "opacity-0")} style={{ transform: `scaleX(${metered})` }} />
+          </div>
+        </div>
+        <div ref={live} aria-live="polite" className="sr-only" />
+        <Landing turns={ask.turns} running={running} />
+        {ask.conversation?.marked_at && <p className="shrink-0 border-b border-border px-4 py-1.5 text-meta text-tertiary">Read the buyer&rsquo;s files · won&rsquo;t offer memory</p>}
 
-      <MessageScrollerProvider autoScroll defaultScrollPosition="last-anchor">
-        <MessageScroller className="flex-1">
-          <MessageScrollerViewport ref={scroller} aria-label="Conversation" tabIndex={-1} className="outline-none">
-            {ask.earlier && (
-              <div className={cn("flex justify-center", full ? "pt-8" : "pt-4", column)}>
-                <button type="button" onClick={() => void showEarlier()} className="rounded-xs text-meta text-muted-foreground hover:text-foreground focus-visible:focus-ring">
-                  Show earlier turns
-                </button>
-              </div>
-            )}
-            {/* With earlier turns above, the log is only as tall as its turns, so "Show earlier" and the turns scroll as one. */}
-            <MessageScrollerContent className={cn(full ? "py-8" : "py-4", ask.earlier && "min-h-0", column)}>
-              {ask.turns.length === 0 && ask.missing ? (
-                <Missing message={ask.missing} />
-              ) : ask.turns.length === 0 ? (
-                <Empty
-                  rfpName={rfpName}
-                  viewer={viewer}
-                  acts={ask.acts}
-                  onPick={(text) => {
-                    setPicked(text);
-                    setDraft(text);
-                  }}
-                />
-              ) : (
-                ask.turns.map((t, i) =>
-                  replaced.has(t.turn_id) ? (
-                    // An edited question's turn keeps what it changed until it is undone (WO-ask: editing never reverses a write).
-                    <MessageScrollerItem key={t.key ?? t.turn_id} messageId={t.key ?? t.turn_id} className="flex flex-col gap-1">
-                      <Markers before={ask.turns[i - 1] ?? null} turn={t} zone={zone} />
-                      <Marker>
-                        <MarkerContent>Edited: {t.question}</MarkerContent>
-                      </Marker>
-                      <UndoTurn state={ask.undo[t.turn_id]} idle={!running} undo={() => actions.undo(t.turn_id)} />
-                    </MessageScrollerItem>
-                  ) : (
-                    <Lands key={t.key ?? t.turn_id} turn={t}>
-                      <Markers before={ask.turns[i - 1] ?? null} turn={t} zone={zone} />
-                      <TurnView
-                        turn={t}
-                        latest={t === last}
-                        idle={!running}
-                        sources={ask.sources}
-                        spend={ask.spend}
-                        cards={ask.cards}
-                        changes={ask.changes[t.turn_id]}
-                        decideHere={ask.acts}
-                        readFrom={ask.read_from}
-                        undo={ask.undo[t.turn_id]}
-                        answered={ask.turns[i + 1]?.question ?? null}
-                        actions={actions}
-                      />
-                    </Lands>
-                  ),
-                )
+        <MessageScrollerProvider autoScroll defaultScrollPosition="last-anchor">
+          <MessageScroller className="flex-1">
+            <MessageScrollerViewport ref={scroller} aria-label="Conversation" tabIndex={-1} className="outline-none">
+              {ask.earlier && (
+                <div className={cn("flex justify-center", full ? "pt-8" : "pt-4", column)}>
+                  <button type="button" onClick={() => void showEarlier()} className="rounded-xs text-meta text-muted-foreground hover:text-foreground focus-visible:focus-ring">
+                    Show earlier turns
+                  </button>
+                </div>
               )}
-              {ask.link === "reconnecting" && <p className="text-meta text-tertiary">Reconnecting. The turn is still running.</p>}
-            </MessageScrollerContent>
-          </MessageScrollerViewport>
-          <MessageScrollerButton />
-        </MessageScroller>
-      </MessageScrollerProvider>
+              {/* With earlier turns above, the log is only as tall as its turns, so "Show earlier" and the turns scroll as one. */}
+              <MessageScrollerContent className={cn(full ? "py-8" : "py-4", ask.earlier && "min-h-0", column)}>
+                {ask.turns.length === 0 && ask.missing ? (
+                  <Missing message={ask.missing} />
+                ) : ask.turns.length === 0 ? (
+                  <Empty
+                    rfpName={rfpName}
+                    viewer={viewer}
+                    acts={ask.acts}
+                    onPick={(text) => {
+                      setPicked(text);
+                      setDraft(text);
+                    }}
+                  />
+                ) : (
+                  ask.turns.map((t, i) =>
+                    replaced.has(t.turn_id) ? (
+                      // An edited question's turn keeps what it changed until it is undone (WO-ask: editing never reverses a write).
+                      <MessageScrollerItem key={t.key ?? t.turn_id} messageId={t.key ?? t.turn_id} className="flex flex-col gap-1">
+                        <Markers before={ask.turns[i - 1] ?? null} turn={t} zone={zone} />
+                        <Marker>
+                          <MarkerContent>Edited: {t.question}</MarkerContent>
+                        </Marker>
+                        <UndoTurn state={ask.undo[t.turn_id]} idle={!running} undo={() => actions.undo(t.turn_id)} />
+                      </MessageScrollerItem>
+                    ) : (
+                      <Lands key={t.key ?? t.turn_id} turn={t}>
+                        <Markers before={ask.turns[i - 1] ?? null} turn={t} zone={zone} />
+                        <TurnView
+                          turn={t}
+                          latest={t === last}
+                          idle={!running}
+                          sources={ask.sources}
+                          spend={ask.spend}
+                          cards={ask.cards}
+                          changes={ask.changes[t.turn_id]}
+                          decideHere={ask.acts}
+                          readFrom={ask.read_from}
+                          undo={ask.undo[t.turn_id]}
+                          answered={ask.turns[i + 1]?.question ?? null}
+                          actions={actions}
+                        />
+                      </Lands>
+                    ),
+                  )
+                )}
+                {ask.link === "reconnecting" && <p className="text-meta text-tertiary">Reconnecting. The turn is still running.</p>}
+              </MessageScrollerContent>
+            </MessageScrollerViewport>
+            <MessageScrollerButton />
+          </MessageScroller>
+        </MessageScrollerProvider>
 
-      <Composer
-        full={full}
-        column={column}
-        page={page}
-        viewer={viewer}
-        running={running}
-        error={error}
-        busy={error === BUSY}
-        spend={ask.spend}
-        last={last}
-        draft={draft}
-        onDraft={setDraft}
-        queued={queued}
-        onUnqueue={() => queue(null)}
-        attached={attached}
-        pins={pins}
-        pinNote={pinNote}
-        onUnpin={(pin) => {
-          setPins((t) => t.filter((p) => !(p.kind === pin.kind && p.id === pin.id)));
-          setPinNote(null);
-        }}
-        onDetach={(what) => setAttached((a) => ({ ...a, [what]: undefined }))}
-        editing={!!editing}
-        editKeepsChanges={!!editing && (ask.undo[editing.turn_id]?.open ?? 0) > 0}
-        onStopEditing={() => {
-          setEditing(null);
-          setDraft("");
-          setMentioned([]);
-        }}
-        inputRef={composer}
-        onSubmit={submit}
-        onStop={() => void stop()}
-        questions={questions}
-        ghost={ghost}
-        people={people}
-        onMention={(person) => setMentioned((m) => (m.some((p) => p.person_id === person.person_id) ? m : [...m, person]))}
-        workflows={workflows}
-        onWorkflow={runWorkflow}
-        onGhost={(text) => {
-          setPicked(text);
-          setDraft(text);
-        }}
-      />
+        <Composer
+          full={full}
+          column={column}
+          page={page}
+          viewer={viewer}
+          running={running}
+          error={error}
+          busy={error === BUSY}
+          spend={ask.spend}
+          last={last}
+          draft={draft}
+          onDraft={setDraft}
+          queued={queued}
+          onUnqueue={() => queue(null)}
+          attached={attached}
+          pins={pins}
+          pinNote={pinNote}
+          onUnpin={(pin) => {
+            setPins((t) => t.filter((p) => !(p.kind === pin.kind && p.id === pin.id)));
+            setPinNote(null);
+          }}
+          onDetach={(what) => setAttached((a) => ({ ...a, [what]: undefined }))}
+          editing={!!editing}
+          editKeepsChanges={!!editing && (ask.undo[editing.turn_id]?.open ?? 0) > 0}
+          onStopEditing={() => {
+            setEditing(null);
+            setDraft("");
+            setMentioned([]);
+          }}
+          inputRef={composer}
+          onSubmit={submit}
+          onStop={() => void stop()}
+          questions={questions}
+          ghost={ghost}
+          people={people}
+          onMention={(person) => setMentioned((m) => (m.some((p) => p.person_id === person.person_id) ? m : [...m, person]))}
+          workflows={workflows}
+          onWorkflow={runWorkflow}
+          onGhost={(text) => {
+            setPicked(text);
+            setDraft(text);
+          }}
+        />
+        {wide && !wide.awaitingFull && !onCanvasNow && <div className="absolute inset-0 z-10">{wideView("conversation")}</div>}
+      </div>
+      {covering && canvas && createPortal(wideView("page"), canvas)}
     </aside>
   );
 }
