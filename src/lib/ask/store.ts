@@ -37,6 +37,8 @@ export type Busy = { ok: false; code: "busy"; message: string };
 /** The route beats every minute while a turn runs; three quiet minutes means its process is gone. */
 export const TURN_STALE_MS = 3 * 60_000;
 export const INTERRUPTED = "Interrupted by an update";
+/** R8b: where a turn's saved context keeps the role its asker had then (never in the parts, so the model never reads it). */
+export const ASKED_AS = "asked_as";
 export const KEEP_DAYS = 90;
 const DAY_MS = 24 * 60 * 60_000;
 
@@ -133,7 +135,8 @@ export function startTurn(
           ordinal,
           actor_id: principal.actor_id,
           tier: input.tier,
-          context: scrub(input.context ?? {}),
+          // R8b: the role it was asked under, so a shared copy opens only to readers who would see what its pages showed then.
+          context: scrub({ ...(input.context ?? {}), [ASKED_AS]: principal.role }),
           replaces_turn_id: input.replaces_turn_id ?? null,
           started_at: iso(now),
           heartbeat_at: iso(now),
@@ -372,7 +375,7 @@ export function interruptStale(db: Db, opts: { now?: Date; conversation_id?: str
 
 // ----------------------------------------------------------------- reading
 
-type LoadedTurn = Turn & { parts: SavedPart[] };
+export type LoadedTurn = Turn & { parts: SavedPart[] };
 
 /** Each turn's saved parts, in order, read in one go. */
 function withParts(db: Db, turns: Turn[]): LoadedTurn[] {
@@ -405,6 +408,16 @@ export function loadConversation(
   const conversation = owned(db, principal, conversation_id);
   if (!conversation) return null;
   interruptStale(db, { now: opts.now, conversation_id });
+  return turnsOf(db, conversation, opts);
+}
+
+/**
+ * A conversation's turns as `loadConversation` reads them, for whoever the caller already let read
+ * it: its owner, or (R8b) a teammate it was shared with, through `sharedFor`, whose copy then goes
+ * through `sharedTurns` and nothing else.
+ */
+export function turnsOf(db: Db, conversation: Conversation, opts: { before?: string | null; limit?: number } = {}): { conversation: Conversation; turns: LoadedTurn[]; earlier: boolean } {
+  const { conversation_id } = conversation;
   const before = opts.before
     ? db
         .select({ ordinal: ask_turns.ordinal })

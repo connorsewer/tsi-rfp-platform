@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { Principal } from "@/lib/actions/principal";
 import type { ActionRefusal } from "@/lib/actions/refusal";
 import { refusal } from "@/lib/actions/refusals";
-import { deleteConversation, findConversations, listConversations, pinConversation, renameConversation, TITLE_MAX, VIEWS } from "@/lib/ask/conversations";
+import { deleteConversation, findConversations, listConversations, pinConversation, renameConversation, shareConversation, TITLE_MAX, VIEWS } from "@/lib/ask/conversations";
 import { askOn } from "@/lib/ask/flag";
 import { getDb } from "@/lib/domain/db";
 import { currentMe } from "@/lib/shell/me";
@@ -12,14 +12,14 @@ export const dynamic = "force-dynamic";
 
 /**
  * R8 (D-188): Conversations. GET lists one view of the person's own conversations (`view`, with
- * `rfp` for This RFP and `before` for older ones) or searches them (`q`). PATCH renames or pins one,
- * DELETE deletes one. Everyone signed in, viewers too: these are their own words, not the app's
+ * `rfp` for This RFP and `before` for older ones) or searches them (`q`). PATCH renames, pins or
+ * shares one (R8b, D-190), DELETE deletes one. Everyone signed in, viewers too: these are their own words, not the app's
  * records. Anyone else's conversation reads as `conversation_missing`. The proxy has already
  * refused a cross-site request; the writes take JSON only.
  */
 
 const ID = z.string().min(1).max(100);
-const Patch = z.union([z.strictObject({ id: ID, title: z.string().max(TITLE_MAX * 4) }), z.strictObject({ id: ID, pinned: z.boolean() })]);
+const Patch = z.union([z.strictObject({ id: ID, title: z.string().max(TITLE_MAX * 4) }), z.strictObject({ id: ID, pinned: z.boolean() }), z.strictObject({ id: ID, shared: z.boolean() })]);
 const Delete = z.strictObject({ id: ID });
 
 const STATUS: Partial<Record<ActionRefusal["code"], number>> = { invalid_input: 400, signed_out: 401, not_allowed: 404 };
@@ -53,11 +53,12 @@ export async function GET(request: NextRequest) {
 
 export async function PATCH(request: NextRequest) {
   if (!askOn()) return off();
-  const body = await bodyOf(request, Patch, "Name the conversation, and its new name or whether it's pinned.");
+  const body = await bodyOf(request, Patch, "Name the conversation, and its new name, whether it's pinned or whether it's shared.");
   if (body instanceof NextResponse) return body;
   const principal = await who();
   if (!principal) return signedOut();
   const db = getDb();
+  if ("shared" in body) return answer(shareConversation(db, principal, body.id, body.shared));
   return answer("title" in body ? renameConversation(db, principal, body.id, body.title) : pinConversation(db, principal, body.id, body.pinned));
 }
 

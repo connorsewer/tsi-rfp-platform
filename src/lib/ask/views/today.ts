@@ -32,6 +32,7 @@ const actOut = (a: Act) => ({
 export const todayView = defineView({
   route: "/today",
   title: "Today",
+  roleShaped: true,
   lists: {
     acts: {
       label: "Acts",

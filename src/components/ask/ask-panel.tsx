@@ -9,6 +9,7 @@ import { useKeys } from "@/components/shell/keymap";
 import { useShellState } from "@/components/shell/shell-state";
 import { useZone } from "@/components/shell/zone";
 import { KbdHint, usePlatformKeys } from "@/components/tsi/kbd-hint";
+import { Button } from "@/components/ui/button";
 import { note } from "@/lib/actions/refusals";
 import { queuedRunsAfter } from "@/lib/ask/queue";
 import type { TableBlock } from "@/lib/ask/block-shape";
@@ -407,7 +408,17 @@ export function AskPanel({
     void setAskId(id);
   };
 
+  // R8b: Start your own leaves a teammate's shared conversation for a new one of the person's own; the composer it brings back takes focus.
+  const ownNext = useRef(false);
+  useEffect(() => {
+    if (!ask.shared && ownNext.current) {
+      ownNext.current = false;
+      composer.current?.focus({ preventScroll: true });
+    }
+  }, [ask.shared]);
+
   const newConversation = () => {
+    if (ask.shared) ownNext.current = true;
     void setAskId("new");
     setDraft("");
     setPins([]);
@@ -558,6 +569,7 @@ export function AskPanel({
                             undo={ask.undo[t.turn_id]}
                             answered={ask.turns[i + 1]?.question ?? null}
                             actions={actions}
+                            sharedBy={ask.shared?.by}
                           />
                         </Lands>
                       ),
@@ -570,49 +582,53 @@ export function AskPanel({
             </MessageScroller>
           </MessageScrollerProvider>
 
-          <Composer
-            full={full}
-            column={column}
-            page={page}
-            viewer={viewer}
-            running={running}
-            error={error}
-            busy={error === BUSY}
-            spend={ask.spend}
-            last={last}
-            draft={draft}
-            onDraft={setDraft}
-            queued={queued}
-            onUnqueue={() => queue(null)}
-            attached={attached}
-            pins={pins}
-            pinNote={pinNote}
-            onUnpin={(pin) => {
-              setPins((t) => t.filter((p) => !(p.kind === pin.kind && p.id === pin.id)));
-              setPinNote(null);
-            }}
-            onDetach={(what) => setAttached((a) => ({ ...a, [what]: undefined }))}
-            editing={!!editing}
-            editKeepsChanges={!!editing && (ask.undo[editing.turn_id]?.open ?? 0) > 0}
-            onStopEditing={() => {
-              setEditing(null);
-              setDraft("");
-              setMentioned([]);
-            }}
-            inputRef={composer}
-            onSubmit={submit}
-            onStop={() => void stop()}
-            questions={questions}
-            ghost={ghost}
-            people={people}
-            onMention={(person) => setMentioned((m) => (m.some((p) => p.person_id === person.person_id) ? m : [...m, person]))}
-            workflows={workflows}
-            onWorkflow={runWorkflow}
-            onGhost={(text) => {
-              setPicked(text);
-              setDraft(text);
-            }}
-          />
+          {ask.shared ? (
+            <SharedFooter by={ask.shared.by} column={column} full={full} onStart={newConversation} />
+          ) : (
+            <Composer
+              full={full}
+              column={column}
+              page={page}
+              viewer={viewer}
+              running={running}
+              error={error}
+              busy={error === BUSY}
+              spend={ask.spend}
+              last={last}
+              draft={draft}
+              onDraft={setDraft}
+              queued={queued}
+              onUnqueue={() => queue(null)}
+              attached={attached}
+              pins={pins}
+              pinNote={pinNote}
+              onUnpin={(pin) => {
+                setPins((t) => t.filter((p) => !(p.kind === pin.kind && p.id === pin.id)));
+                setPinNote(null);
+              }}
+              onDetach={(what) => setAttached((a) => ({ ...a, [what]: undefined }))}
+              editing={!!editing}
+              editKeepsChanges={!!editing && (ask.undo[editing.turn_id]?.open ?? 0) > 0}
+              onStopEditing={() => {
+                setEditing(null);
+                setDraft("");
+                setMentioned([]);
+              }}
+              inputRef={composer}
+              onSubmit={submit}
+              onStop={() => void stop()}
+              questions={questions}
+              ghost={ghost}
+              people={people}
+              onMention={(person) => setMentioned((m) => (m.some((p) => p.person_id === person.person_id) ? m : [...m, person]))}
+              workflows={workflows}
+              onWorkflow={runWorkflow}
+              onGhost={(text) => {
+                setPicked(text);
+                setDraft(text);
+              }}
+            />
+          )}
         </div>
         {overConversation && <div className="absolute inset-0 z-10">{wideView("conversation")}</div>}
       </div>
@@ -649,6 +665,22 @@ function Markers({ before, turn, zone }: { before: ShownTurn | null; turn: Shown
           <MarkerContent>{words}</MarkerContent>
         </Marker>
       ))}
+    </div>
+  );
+}
+
+/**
+ * R8b (D-190): in a teammate's shared conversation the composer's place says whose it is and that
+ * it reads only, with one way on: a new conversation of the reader's own on this page, carrying
+ * nothing from this one.
+ */
+function SharedFooter({ by, column, full, onStart }: { by: string; column: string; full: boolean; onStart: () => void }) {
+  return (
+    <div className={cn("flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-border", full ? "py-4" : "py-3", column)}>
+      <p className="min-w-0 text-meta text-pretty text-muted-foreground">Shared by {by} · read only</p>
+      <Button size="sm" variant="outline" onClick={onStart}>
+        Start your own
+      </Button>
     </div>
   );
 }

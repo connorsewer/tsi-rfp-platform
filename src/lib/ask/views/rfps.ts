@@ -17,6 +17,7 @@ import { actWords, turnActs } from "./acts";
 export const rfpsView = defineView({
   route: "/rfps",
   title: "RFPs",
+  roleShaped: true,
   read: (ctx) => {
     const { db, principal, search } = ctx;
     const now = new Date();

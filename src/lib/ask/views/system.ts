@@ -20,6 +20,7 @@ const rates = (r: { line: number; wrong_act: number | null; missed_act: number |
 export const systemView = defineView({
   route: "/settings/system",
   title: "System",
+  roleShaped: true,
   read: async ({ db, principal }) => {
     const p = await systemPage(db);
     const trace = principal.role === "super_admin" ? await askTrace(db) : null;

@@ -71,6 +71,7 @@ const ARGS: { [K in RefusalKey]: Parameters<(typeof REFUSALS)[K]> } = {
   conversation_running: [],
   conversation_card_waiting: [],
   conversation_title: [],
+  conversation_share_practice: [],
 };
 
 const entries = (Object.keys(REFUSALS) as RefusalKey[]).map((key) => ({ key, entry: (REFUSALS[key] as (...a: unknown[]) => ReturnType<(typeof REFUSALS)[RefusalKey]>)(...ARGS[key]) }));
@@ -117,7 +118,7 @@ describe("refusals: the copy table", () => {
   it("returns the one refusal shape, with the entry's code", () => {
     const r = refusal("card_not_mine", { owner: "Wyn Okafor" });
     expect(isActionRefusal(r)).toBe(true);
-    expect(r).toMatchObject({ code: "not_allowed", message: "That press didn't count: the card belongs to Wyn Okafor. They can press it, or share the conversation with the RFP team." });
+    expect(r).toMatchObject({ code: "not_allowed", message: "That press didn't count: the card belongs to Wyn Okafor. They can press it." });
     expect(refusal("input_misfit", { says: "title: Too small" }).message).toBe("title: Too small");
     expect(refusal("input_misfit").message).toBe("That input doesn't fit this act.");
   });

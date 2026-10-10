@@ -50,6 +50,8 @@ export interface ShownTurn {
   parts: Part[];
   /** Streaming now: its citations aren't checked yet, so none are drawn. */
   live: boolean;
+  /** R8b: in a conversation a teammate shared, a card of theirs from this turn waits on them: their name. */
+  waiting?: string;
 }
 
 /** A pinned record as its turn shows it: what it is, and its name, or none when it read as not found. */
@@ -76,8 +78,10 @@ interface SavedTurn {
   replaces_turn_id: string | null;
   retries?: number;
   wrote?: FailedWrote;
-  spent_usd: number;
+  /** None in a teammate's shared conversation (R8b): what it spent is the owner's. */
+  spent_usd?: number;
   parts: Array<{ role: "user" | "assistant"; part: Part }>;
+  waiting?: string;
 }
 
 export interface AskSnapshot {
@@ -105,7 +109,12 @@ export interface AskSnapshot {
   undo: Record<string, TurnUndo>;
   /** Audit B1: why the conversation in the address can't be shown (it isn't this person's, or the link is wrong), as the app says it. What they ask next starts a new one. */
   missing: string | null;
+  /** R8b (D-190): a conversation a teammate shared, read only: who shared it. Null for the person's own. */
+  shared: { by: string } | null;
 }
+
+/** R8b: what a teammate's shared conversation says when its owner stops sharing it while it's open. */
+export const NO_LONGER_SHARED = "This conversation is no longer shared.";
 
 /** How a sent message went: the turn's status once its stream ended ("running" when it dropped and the turn runs on), or why it didn't start. */
 export type Sent = { ok: true; status: TurnStatus } | { ok: false; message: string };
@@ -138,7 +147,7 @@ function shown(t: SavedTurn): ShownTurn {
     note: t.note,
     started_at: t.started_at,
     finished_at: t.finished_at,
-    spent_usd: t.spent_usd,
+    spent_usd: t.spent_usd ?? 0,
     replaces_turn_id: t.replaces_turn_id,
     retries: t.retries ?? 0,
     wrote: t.wrote ?? null,
@@ -147,6 +156,7 @@ function shown(t: SavedTurn): ShownTurn {
     pinned: items?.data?.items?.map((i) => ({ kind: i.kind, label: i.label ?? null })) ?? [],
     parts: t.parts.filter((p) => p.role === "assistant").map((p) => p.part),
     live: false,
+    ...(t.waiting ? { waiting: t.waiting } : {}),
   };
 }
 
@@ -201,7 +211,7 @@ export function perFrame<T extends object>(
   };
 }
 
-const EMPTY: AskSnapshot = { conversation: null, turns: [], sources: {}, role: null, acts: false, spend: null, conversations: [], link: "idle", pause_usd: null, earlier: false, cards: {}, changes: {}, read_from: null, undo: {}, missing: null };
+const EMPTY: AskSnapshot = { conversation: null, turns: [], sources: {}, role: null, acts: false, spend: null, conversations: [], link: "idle", pause_usd: null, earlier: false, cards: {}, changes: {}, read_from: null, undo: {}, missing: null, shared: null };
 
 type Cards = { cards?: Record<string, CardView>; changes?: Record<string, ChangeRow[]>; read_from?: string | null; undo?: Record<string, TurnUndo> };
 
@@ -260,11 +270,20 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
       const gone = await readJson<{ missing?: boolean; message?: string; role: string; acts?: boolean; spend: MySpend; conversations?: ConversationRow[] }>(res);
       if (!gone?.missing || idRef.current !== conversation_id) return null;
       missing.current = true;
-      setSnap((s) => ({ ...s, role: gone.role, acts: !!gone.acts, spend: gone.spend, conversations: gone.conversations ?? s.conversations, conversation: null, missing: gone.message ?? "That conversation can't be found." }));
+      // A teammate's conversation that stops opening while it's open was unshared (or can't be read now): it says so, and shows nothing it said.
+      setSnap((s) => ({
+        ...s,
+        role: gone.role,
+        acts: !!gone.acts,
+        spend: gone.spend,
+        conversations: gone.conversations ?? s.conversations,
+        conversation: null,
+        ...(s.shared ? { turns: [], sources: {}, earlier: false, shared: null, missing: NO_LONGER_SHARED } : { missing: gone.message ?? "That conversation can't be found." }),
+      }));
       return null;
     }
     if (!res?.ok) return null;
-    const body = await readJson<{ role: string; acts?: boolean; spend: MySpend; conversations?: ConversationRow[]; conversation?: ConversationRow; turns?: SavedTurn[]; earlier?: boolean; sources?: Record<string, Source> } & Cards>(res);
+    const body = await readJson<{ role: string; acts?: boolean; spend: MySpend; conversations?: ConversationRow[]; conversation?: ConversationRow; turns?: SavedTurn[]; earlier?: boolean; sources?: Record<string, Source>; shared?: { by: string } } & Cards>(res);
     if (!body || idRef.current !== conversation_id) return null;
     setSnap((s) => {
       const saved = (body.turns ?? []).map(shown);
@@ -277,6 +296,7 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
         spend: body.spend,
         conversations: body.conversations ?? s.conversations,
         conversation: body.conversation ?? null,
+        shared: body.shared ?? null,
         turns,
         earlier: kept ? s.earlier : !!body.earlier,
         sources: { ...s.sources, ...body.sources },
@@ -293,6 +313,11 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
     const first = snap.turns.find((t) => !t.live);
     if (!conversation_id || conversation_id === "new" || !first) return false;
     const res = await fetch(`${ENDPOINT}?conversation=${encodeURIComponent(conversation_id)}&limit=${PAGE_TURNS}&before=${encodeURIComponent(first.turn_id)}`, { cache: "no-store" }).catch(() => null);
+    // A teammate's conversation unshared meanwhile: the read of it says so.
+    if (res?.status === 404) {
+      await load(conversation_id);
+      return false;
+    }
     if (!res?.ok) return false;
     const body = await readJson<{ turns?: SavedTurn[]; earlier?: boolean; sources?: Record<string, Source> } & Cards>(res);
     if (!body || idRef.current !== conversation_id) return false;
@@ -306,7 +331,7 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
       return { ...s, turns: above.length ? [...above, ...s.turns] : s.turns, earlier: !!body.earlier, sources: { ...s.sources, ...body.sources }, ...withActs(s, body) };
     });
     return fresh(snap.turns).length > 0;
-  }, [snap.turns]);
+  }, [snap.turns, load]);
 
   /** Reads one running turn back by its id: what it saved at each step, and whether it has ended. */
   const loadTurn = useCallback(
@@ -333,7 +358,8 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
   // A turn running with no stream here (the page reloaded, or the stream dropped): read that turn's saved steps by its id until it ends.
   const awaited = snap.link === "reconnecting" ? (snap.turns.findLast((t) => t.status === "running" && !t.live)?.turn_id ?? null) : null;
   useEffect(() => {
-    if (snap.link !== "reconnecting") return;
+    // A teammate's shared conversation is never followed: its running turns are its owner's (R8b).
+    if (snap.link !== "reconnecting" || snap.shared) return;
     poll.current = setTimeout(() => void (awaited ? loadTurn(awaited) : load(idRef.current)), POLL_MS);
     return () => {
       if (poll.current) clearTimeout(poll.current);

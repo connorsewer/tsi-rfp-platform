@@ -3,9 +3,11 @@ import type { Principal } from "@/lib/actions/principal";
 import type { ActionRefusal } from "@/lib/actions/refusal";
 import { refusal } from "@/lib/actions/refusals";
 import type { Db } from "@/lib/domain/db";
+import { recordEvent } from "@/lib/domain/events";
 import { txDb } from "@/lib/domain/tx";
 import { ask_conversation_rfps, ask_conversations, ask_parts, ask_turns, practice_rfps, proposed_changes, rfp_opportunities } from "@/lib/domain/schema";
 import { clipAtWord } from "@/lib/text/clip";
+import { touchedPractice } from "./shared";
 import { writingTurns } from "./undo";
 
 /**
@@ -31,6 +33,8 @@ export interface ConversationItem {
   rfp_id: string | null;
   marked_at: string | null;
   pinned_at: string | null;
+  /** When its owner shared it (R8b, D-190): teammates who open its link read it, read only. */
+  shared_at: string | null;
   updated_at: string;
   /** The RFPs its turns read or changed, by name, practice and deleted ones left out. */
   rfps: string[];
@@ -117,6 +121,7 @@ function items(db: Db, rows: readonly Row[], matched?: Map<string, string>): Con
     rfp_id: r.rfp_id,
     marked_at: r.marked_at,
     pinned_at: r.pinned_at,
+    shared_at: r.shared_at,
     updated_at: r.updated_at,
     rfps: names.get(r.conversation_id) ?? [],
     held: held.get(r.conversation_id) ?? null,
@@ -214,6 +219,36 @@ export function pinConversation(db: Db, p: Principal, conversation_id: string, p
     .set({ pinned_at: pinned ? now.toISOString() : null })
     .where(eq(ask_conversations.conversation_id, conversation_id))
     .run();
+  return { ok: true, conversation: one(db, conversation_id) };
+}
+
+/**
+ * Shares one of the person's conversations, or stops sharing it (R8b, D-190). Shared, a teammate
+ * who opens its link reads it, read only, if they could see everything it read (`sharedFor`, at
+ * every read). One that touched a practice RFP is never shared: that RFP is only ever its worker's.
+ * Each change is one event, the sharer's, naming only the conversation. Sharing what's already
+ * shared keeps the time it was first shared and records nothing.
+ */
+export function shareConversation(db: Db, p: Principal, conversation_id: string, shared: boolean, now: Date = new Date()): Done | ActionRefusal {
+  const c = owned(db, p, conversation_id);
+  if (!c) return refusal("conversation_missing");
+  if (shared && touchedPractice(db, c)) return refusal("conversation_share_practice");
+  if (shared !== !!c.shared_at)
+    db.transaction((tx) => {
+      tx.update(ask_conversations)
+        .set({ shared_at: shared ? now.toISOString() : null })
+        .where(eq(ask_conversations.conversation_id, conversation_id))
+        .run();
+      recordEvent(tx, {
+        correlation_id: `ask-share-${conversation_id}`,
+        event_type: shared ? "ask.conversation_shared" : "ask.conversation_unshared",
+        actor_type: "user",
+        actor_id: p.actor_id,
+        related_object_type: "ask_conversation",
+        related_object_id: conversation_id,
+        via: p.via,
+      });
+    });
   return { ok: true, conversation: one(db, conversation_id) };
 }
 

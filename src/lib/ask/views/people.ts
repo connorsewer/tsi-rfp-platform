@@ -9,6 +9,7 @@ import { defineView } from "../view";
 export const peopleView = defineView({
   route: "/people",
   title: "People",
+  roleShaped: true,
   read: ({ db, principal }) => {
     const { areas, people, domains } = directoryView(db);
     const covered = new Set(areas.map((a) => a.domain));
