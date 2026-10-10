@@ -1,0 +1,54 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.6.0",
+  "prompt_hash": "df20c40dde4ba6913dfd83380d3d6ef8a2ea7dde076c4d33a55d2c043906dd2f",
+  "provider": "openai",
+  "recorded_at": "2026-10-10T00:11:37.708Z",
+  "cost_usd": 0.020386,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "In Canada, our services focus on third-party accounts receivable management for government, education, healthcare, financial institutions, telecommunications and utilities. [1a1ac97e-ec63-422f-86f6-83c9c024ea93] Our recovery services cover 1st, 2nd, 3rd, 4th and Warehouse portfolios, with collection processes tailored to each client’s requirements and portfolio. [1a1ac97e-ec63-422f-86f6-83c9c024ea93; 450ee2d1-5902-411d-857e-193a5c8ec52f] We also accept consumer payments by mail, phone and online, including checks, money orders, credit and debit cards, wires and ACH. [5d79a59f-9549-499e-92e8-0c4681a5d0a6]",
+      "claims": [
+        {
+          "claim_text": "TSI Canada focuses on third-party accounts receivable management for government, education, healthcare, financial institutions, telecommunications and utilities.",
+          "source_ids": [
+            "1a1ac97e-ec63-422f-86f6-83c9c024ea93"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI Canada provides recovery services for 1st, 2nd, 3rd, 4th and Warehouse portfolios and develops client- and portfolio-specific collection processes.",
+          "source_ids": [
+            "1a1ac97e-ec63-422f-86f6-83c9c024ea93",
+            "450ee2d1-5902-411d-857e-193a5c8ec52f"
+          ],
+          "support_class": "normalized_source"
+        },
+        {
+          "claim_text": "TSI accepts consumer payments by mail, phone and online, including checks, money orders, credit and debit cards, wires and ACH.",
+          "source_ids": [
+            "5d79a59f-9549-499e-92e8-0c4681a5d0a6"
+          ],
+          "support_class": "direct_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.7,
+        "requirement_coverage": 0.6,
+        "freshness": 0.5,
+        "promise_risk": 0.25,
+        "overall": 0.58
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Confirm the bidder’s qualifying years of debt collection experience in Canada and the relationship between Transworld Systems Inc. and Transworld Systems Canada Inc. before submission."
+      ],
+      "open_questions": [
+        "Can TSI document at least five years of experience as a debt collection service provider in Canada?",
+        "Does the experience and service scope attributed to TSI Canada qualify as the bidder’s experience for this requirement?"
+      ]
+    },
+    "failure": null
+  }
+}
