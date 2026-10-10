@@ -167,7 +167,8 @@ describe("Retry resumes the failed turn", () => {
   it("only for its maker, only once it failed, and only while it is the latest", () => {
     const { db, conversation_id } = setup();
     const first = turn(db, conversation_id);
-    expect(resumeTurn(db, joanna, first)).toMatchObject({ ok: false, code: "busy", message: "Nothing was tried again: Ask is already trying this again. Wait for its answer." });
+    // Still running: which press started it can't be told, so the sentence names neither.
+    expect(resumeTurn(db, joanna, first)).toMatchObject({ ok: false, code: "busy", message: "Nothing was done: Ask is still working on this answer. Wait for it, or stop it." });
     failed(db, first);
     expect(resumeTurn(db, neil, first)).toMatchObject({ ok: false, code: "not_allowed", message: "Nothing was done: that turn isn't one of yours, or it no longer exists. Open the conversation again from Your conversations." });
     expect(resumeTurn(db, joanna, "ask.joanna.neal.nope")).toMatchObject({ ok: false, code: "not_allowed" });

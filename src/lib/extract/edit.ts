@@ -45,13 +45,13 @@ export interface RequirementInput {
 }
 
 /** The level to store: 1-3 for a heading, null for anything else; undefined when a heading's level is missing. */
-function levelFor(kind: string, level: RequirementInput["heading_level"]): HeadingLevel | null | undefined {
+export function levelFor(kind: string, level: RequirementInput["heading_level"]): HeadingLevel | null | undefined {
   if (kind !== "heading") return null;
   const n = Number(level);
   return (HEADING_LEVELS as readonly number[]).includes(n) ? (n as HeadingLevel) : undefined;
 }
 
-function checkInput(input: RequirementInput): string | null {
+export function checkInput(input: RequirementInput): string | null {
   const heading = input.kind === "heading";
   if (!input.text.trim()) return heading ? "Write the heading first." : "Write the question first.";
   if (input.text.trim().length > 8000) return "That's too long for one question. Split it into parts.";
@@ -63,7 +63,7 @@ function checkInput(input: RequirementInput): string | null {
 }
 
 /** "Heading 2", "Question" and so on, for a message. */
-const itemWord = (kind: string, level: number | null) => (kind === "heading" ? `Heading ${level ?? 1}` : kind === "question" ? "Question" : KIND_WORDS[kind as RequirementKind] ?? "Item");
+export const itemWord = (kind: string, level: number | null) => (kind === "heading" ? `Heading ${level ?? 1}` : kind === "question" ? "Question" : KIND_WORDS[kind as RequirementKind] ?? "Item");
 
 const cleanLabel = (label: string | null | undefined) => label?.trim().slice(0, 80) || null;
 
@@ -83,6 +83,8 @@ export function addRequirement(db: Db, input: RequirementInput & { rfp_id: strin
   if (bad) return { ok: false, message: bad };
   const text = input.text.trim();
   let ordinal: number;
+  // The ordinal later rows moved down from, so Undo this turn can move them back (WO-ask S2e).
+  let shifted_from: number | null = null;
   let label = cleanLabel(input.label);
   const rows = input.after ? [] : inDocumentOrder(db, input.rfp_id);
   // With no row picked, the number places it (Nikki, 8 Oct: "#70" added by hand dropped to the bottom).
@@ -93,6 +95,7 @@ export function addRequirement(db: Db, input: RequirementInput & { rfp_id: strin
   if (at !== null && !heading && at < rows.length) {
     // The RFP numbers nothing, so "#70" is a place in the list: the new question reads #70 and today's #70 reads #71.
     ordinal = rows[at].ordinal;
+    shifted_from = ordinal;
     db.update(requirements)
       .set({ ordinal: sql`${requirements.ordinal} + 1` })
       .where(and(eq(requirements.rfp_id, input.rfp_id), gte(requirements.ordinal, ordinal)))
@@ -138,7 +141,7 @@ export function addRequirement(db: Db, input: RequirementInput & { rfp_id: strin
     new_state: row.kind,
     related_object_type: "requirement",
     related_object_id: row.requirement_id,
-    metadata: { text, label: row.source_label, mandatory_level: row.mandatory_level, kind: row.kind, heading_level, after: input.after ?? null },
+    metadata: { text, label: row.source_label, mandatory_level: row.mandatory_level, kind: row.kind, heading_level, after: input.after ?? null, shifted_from, row },
   });
   return { ok: true, message: row.source_label ? `${row.source_label} added.` : `${itemWord(row.kind, heading_level)} added.`, requirement_id: row.requirement_id };
 }
@@ -156,7 +159,7 @@ export function requirementDependents(db: Db, requirement_id: string): { drafts:
 }
 
 /** "It has a draft answer and an expert question", or null when nothing needs it. */
-function hangsOff(d: ReturnType<typeof requirementDependents>): string | null {
+export function hangsOff(d: ReturnType<typeof requirementDependents>): string | null {
   const parts: string[] = [];
   if (d.drafts) parts.push(d.drafts === 1 ? "a draft answer" : `${d.drafts} draft answers`);
   if (d.sme_questions) parts.push(d.sme_questions === 1 ? "an expert question" : `${d.sme_questions} expert questions`);
@@ -174,15 +177,13 @@ export function editRequirement(db: Db, input: RequirementInput & { rfp_id: stri
   const next = { requirement_text: text, source_label: label, mandatory_level: input.mandatory_level as MandatoryLevel, kind: input.kind as RequirementKind, heading_level: levelFor(input.kind, input.heading_level) ?? null };
   const before = { requirement_text: r.requirement_text, source_label: r.source_label, mandatory_level: r.mandatory_level, kind: r.kind, heading_level: r.heading_level };
   const changed = (Object.keys(next) as Array<keyof typeof next>).filter((k) => next[k] !== before[k]);
-  if (changed.length === 0) return { ok: true, message: "Nothing changed." };
+  if (changed.length === 0) return { ok: false, message: "Nothing changed: it already reads that way." };
   if (r.kind === "question" && next.kind !== "question") {
     const why = hangsOff(requirementDependents(db, r.requirement_id));
     if (why) return { ok: false, message: `${why}, so it has to stay a question.` };
   }
-  db.update(requirements)
-    .set({ ...next, ...(next.requirement_text !== r.requirement_text ? { normalized_requirement: text } : {}) })
-    .where(eq(requirements.requirement_id, r.requirement_id))
-    .run();
+  const normalized_requirement = next.requirement_text !== r.requirement_text ? text : r.normalized_requirement;
+  db.update(requirements).set({ ...next, normalized_requirement }).where(eq(requirements.requirement_id, r.requirement_id)).run();
   recordEvent(db, {
     rfp_id: input.rfp_id,
     event_type: "requirement.edited",
@@ -192,12 +193,12 @@ export function editRequirement(db: Db, input: RequirementInput & { rfp_id: stri
     related_object_type: "requirement",
     related_object_id: r.requirement_id,
     // The earlier wording stays on the record, and a re-run of extraction reads it as already seen.
-    metadata: { changed, before: { ...before, normalized_requirement: r.normalized_requirement }, after: next },
+    metadata: { changed, before: { ...before, normalized_requirement: r.normalized_requirement }, after: { ...next, normalized_requirement } },
   });
   return { ok: true, message: `${label ?? itemWord(next.kind, next.heading_level)} saved.`, requirement_id: r.requirement_id };
 }
 
-const KIND_WORDS: Record<RequirementKind, string> = { question: "Question to answer", instruction: "Instruction", boilerplate: "Boilerplate", heading: "Heading" };
+export const KIND_WORDS: Record<RequirementKind, string> = { question: "Question to answer", instruction: "Instruction", boilerplate: "Boilerplate", heading: "Heading" };
 
 /**
  * Several requirements' kind at once (WR Berkley, 6 Oct: a capability list read as 50-odd
@@ -238,14 +239,16 @@ export function changeRequirementKinds(db: Db, input: { rfp_id: string; requirem
       correlation_id,
       related_object_type: "requirement",
       related_object_id: r.requirement_id,
-      metadata: { changed: ["kind"], before: { ...before, normalized_requirement: r.normalized_requirement }, after: { ...before, kind, heading_level } },
+      metadata: { changed: ["kind"], before: { ...before, normalized_requirement: r.normalized_requirement }, after: { ...before, kind, heading_level, normalized_requirement: r.normalized_requirement } },
     });
     changed++;
   }
-  const parts = [changed ? `${changed} marked ${kind === "heading" ? `Heading ${heading_level}` : KIND_WORDS[kind]}.` : `Nothing changed.`];
+  const named = kind === "heading" ? `Heading ${heading_level}` : KIND_WORDS[kind];
+  if (!changed && !held && !gone) return { ok: false, message: `Nothing changed: ${ids.length === 1 ? "it is" : "they are"} already marked ${named}.` };
+  const parts = [changed ? `${changed} marked ${named}.` : `Nothing changed.`];
   if (held) parts.push(`${held === 1 ? "1 stays a question: it has" : `${held} stay questions: they have`} a draft or an expert question.`);
   if (gone) parts.push(`${gone} ${gone === 1 ? "was" : "were"} removed by someone else.`);
-  return { ok: changed > 0 || held === 0, message: parts.join(" ") };
+  return { ok: changed > 0, message: parts.join(" ") };
 }
 
 export function removeRequirement(db: Db, input: { rfp_id: string; requirement_id: string; actor_id: string; reason?: string }): EditResult {
@@ -268,7 +271,7 @@ export function removeRequirement(db: Db, input: { rfp_id: string; requirement_i
     reason: input.reason?.trim() || null,
     related_object_type: "requirement",
     related_object_id: r.requirement_id,
-    metadata: { text: r.requirement_text, label: r.source_label, kind: r.kind, status: r.status },
+    metadata: { text: r.requirement_text, label: r.source_label, kind: r.kind, heading_level: r.heading_level, status: r.status },
   });
   return { ok: true, message: `${r.source_label ?? "Question"} removed.` };
 }
@@ -295,9 +298,10 @@ export function joinWithNext(db: Db, input: { rfp_id: string; requirement_id: st
   if (text.length > 8000) return { ok: false, message: "Together they're too long for one question." };
   const correlation_id = randomUUID();
   const before = { requirement_text: r.requirement_text, source_label: r.source_label, mandatory_level: r.mandatory_level, kind: r.kind, heading_level: r.heading_level };
+  const source_reference_ids = [...new Set([...r.source_reference_ids, ...next.source_reference_ids])];
   db.transaction((tx) => {
     tx.update(requirements)
-      .set({ requirement_text: text, normalized_requirement: text, source_reference_ids: [...new Set([...r.source_reference_ids, ...next.source_reference_ids])] })
+      .set({ requirement_text: text, normalized_requirement: text, source_reference_ids })
       .where(eq(requirements.requirement_id, r.requirement_id))
       .run();
     tx.update(requirements).set({ kind: "boilerplate", heading_level: null, status: REMOVED_STATUS }).where(eq(requirements.requirement_id, next.requirement_id)).run();
@@ -310,7 +314,12 @@ export function joinWithNext(db: Db, input: { rfp_id: string; requirement_id: st
     correlation_id,
     related_object_type: "requirement",
     related_object_id: r.requirement_id,
-    metadata: { changed: ["requirement_text"], joined: next.requirement_id, before: { ...before, normalized_requirement: r.normalized_requirement }, after: { ...before, requirement_text: text } },
+    metadata: {
+      changed: ["requirement_text"],
+      joined: next.requirement_id,
+      before: { ...before, normalized_requirement: r.normalized_requirement, source_reference_ids: r.source_reference_ids },
+      after: { ...before, requirement_text: text, normalized_requirement: text, source_reference_ids },
+    },
   });
   recordEvent(db, {
     rfp_id: input.rfp_id,
@@ -323,7 +332,7 @@ export function joinWithNext(db: Db, input: { rfp_id: string; requirement_id: st
     reason: `Joined into ${name(r)}`,
     related_object_type: "requirement",
     related_object_id: next.requirement_id,
-    metadata: { text: next.requirement_text, label: next.source_label, kind: next.kind, status: next.status, joined_into: r.requirement_id },
+    metadata: { text: next.requirement_text, label: next.source_label, kind: next.kind, heading_level: next.heading_level, status: next.status, joined_into: r.requirement_id },
   });
   return { ok: true, message: `${name(next)} joined into ${name(r)}.`, requirement_id: r.requirement_id };
 }
@@ -349,7 +358,7 @@ export function addRequiredArtifact(db: Db, input: { rfp_id: string; name: strin
     correlation_id: randomUUID(),
     related_object_type: "required_artifact",
     related_object_id: row.required_artifact_id,
-    metadata: { artifact: name },
+    metadata: { artifact: name, row },
   });
   return { ok: true, message: `${name} added.` };
 }
@@ -373,7 +382,8 @@ export function removeRequiredArtifact(db: Db, input: { rfp_id: string; required
     correlation_id: randomUUID(),
     related_object_type: "required_artifact",
     related_object_id: a.required_artifact_id,
-    metadata: { artifact: a.name, ai_run_id: a.ai_run_id, source_reference_ids: a.source_reference_ids },
+    // The whole row, so Undo this turn can put it back as it was, id and all (WO-ask S2e).
+    metadata: { artifact: a.name, ai_run_id: a.ai_run_id, source_reference_ids: a.source_reference_ids, row: a },
   });
   return { ok: true, message: `${a.name} taken off the list.` };
 }

@@ -24,7 +24,10 @@ export interface Reversing {
   undoes_turn: string;
 }
 
-export type Reverser = (db: Db, event: WorkflowEventRow, by: Reversing) => Reversal;
+export type Reverser = ((db: Db, event: WorkflowEventRow, by: Reversing) => Reversal) & {
+  /** Whether it takes this event at all: one it doesn't take was never Undo's to reverse. Left out, it takes every event of its type. */
+  takes?: (event: WorkflowEventRow) => boolean;
+};
 
 /** The reason a reversing event carries, which Activity shows beside it. */
 export const UNDID = "Undo this turn in Ask put this back.";
@@ -40,4 +43,19 @@ export const reverses = (event: Pick<WorkflowEventRow, "event_id" | "event_type"
 export function reversedType(event: { metadata: unknown }): string | null {
   const m = (event.metadata ?? {}) as Record<string, unknown>;
   return typeof m.reverses === "string" && typeof m.reverses_type === "string" ? m.reverses_type : null;
+}
+
+/**
+ * The events a reader of the record counts, from a list it read in order: a reversing event and the
+ * event it reverses cancel out, so a change Undo this turn took back reads as never made (WO-ask S2e).
+ * The list must hold both kinds of event: the reverse of an add is a remove, and of an edit an edit.
+ */
+export function withoutReversed<E extends { event_id: string; metadata: unknown }>(events: readonly E[]): E[] {
+  const cancelled = new Set(
+    events.flatMap((e) => {
+      const id = (e.metadata as { reverses?: unknown } | null)?.reverses;
+      return typeof id === "string" ? [id, e.event_id] : [];
+    }),
+  );
+  return events.filter((e) => !cancelled.has(e.event_id));
 }

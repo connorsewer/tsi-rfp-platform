@@ -16,7 +16,10 @@ const VIEW = "src/lib/ask/views";
 const SEARCH = "src/lib/ask/tools.ts";
 
 const SOURCES: Record<string, Source[]> = {
-  required_artifact_id: [{ file: `${VIEW}/plan.ts`, returns: /const form = \(f: FormLine\) => \(\{ id: f\.id,/ }],
+  required_artifact_id: [
+    { file: `${VIEW}/plan.ts`, returns: /const form = \(f: FormLine\) => \(\{ id: f\.id,/ },
+    { file: `${VIEW}/requirements.ts`, returns: /const form = \(a: ArtifactView\) => \(\{\n  id: a\.id,/ },
+  ],
   task_id: [
     { file: `${VIEW}/plan.ts`, returns: /tasks: p\.tasks\.map\(\(t\) => \(\{ id: t\.task_id,/ },
     { file: SEARCH, returns: /tasks: found\.tasks,/ },
@@ -35,10 +38,22 @@ const SOURCES: Record<string, Source[]> = {
   content_item_id: [
     { file: `${VIEW}/library-entry.ts`, returns: /id: item\.content_item_id,/ },
     { file: SEARCH, returns: /library: r\.library\.map\(entry\(null\)\),/ },
+    { file: `${VIEW}/requirements.ts`, returns: /library_has: a\.suggestion \? \{ entry: a\.suggestion\.content_item_id,/ },
+  ],
+  content_item_ids: [
+    { file: `${VIEW}/requirements.ts`, returns: /attached: a\.personnel\.attached\.map\(\(f\) => \(\{ entry: f\.content_item_id,/ },
+    { file: `${VIEW}/requirements.ts`, returns: /on_file: a\.personnel\.proposals\.map\(\(p\) => \(\{ entry: p\.content_item_id,/ },
   ],
   fact_id: [{ file: `${VIEW}/library-facts.ts`, returns: /id: r\.fact_id,/ }],
   request_id: [{ file: `${VIEW}/agents.ts`, returns: /id: r\.request_id,/ }],
-  requirement_id: [{ file: SEARCH, returns: /questions: r\.requirements\.map\(entry\("buyer_file"\)\),/ }],
+  requirement_id: [
+    { file: SEARCH, returns: /questions: r\.requirements\.map\(entry\("buyer_file"\)\),/ },
+    { file: `${VIEW}/requirements.ts`, returns: /function row\(r: RequirementView, lines: Lines\) \{[^]*?return \{\n    id: r\.id,/ },
+  ],
+  // Several rows at once, as the Requirements list returns them.
+  requirement_ids: [{ file: `${VIEW}/requirements.ts`, returns: /rows: matches\.map\(\(r\) => row\(r, lines\)\)/ }],
+  // The row after it in the Requirements list, as the list returns it.
+  next_id: [{ file: `${VIEW}/requirements.ts`, returns: /rows: matches\.map\(\(r\) => row\(r, lines\)\)/ }],
 };
 
 /** Ids an act takes that no view or search returns, each with where it comes from instead. */

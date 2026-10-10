@@ -180,6 +180,18 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   section_reopen: { row: "the section's heading", file: "src/components/write/document-view.tsx", mark: "data-row={print ? undefined : (s.requirement_id ?? undefined)}" },
   // No page marks an expert question's row, so it lights nothing; it refreshes Review (oversight on S2d-3).
   sme_question_draft: null,
+  requirement_add: { row: "the new requirement", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
+  requirement_edit: { row: "the requirement", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
+  requirement_set_kinds: { row: "the first requirement marked", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
+  // Its row is gone from the list once it runs, so nothing lights.
+  requirement_remove: { row: "the requirement", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
+  requirement_join_next: { row: "the requirement joined into", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
+  artifact_add: { row: "the new form", file: "src/components/extract/artifact-row.tsx", mark: "data-row={a.id}" },
+  // Its row is gone once it runs, so nothing lights.
+  artifact_remove: { row: "the form", file: "src/components/extract/artifact-row.tsx", mark: "data-row={a.id}" },
+  artifact_attach_file: { row: "the form", file: "src/components/extract/artifact-row.tsx", mark: "data-row={a.id}" },
+  artifact_clear: { row: "the form", file: "src/components/extract/artifact-row.tsx", mark: "data-row={a.id}" },
+  artifact_attach_people: { row: "the form", file: "src/components/extract/artifact-row.tsx", mark: "data-row={a.id}" },
 };
 
 describe("where an act Ask runs lands (audit B4)", () => {

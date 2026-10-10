@@ -14,7 +14,7 @@ import { doneToday } from "@/lib/today/acts";
 import { readySections, sectionStates } from "@/lib/write/sections";
 import { diff, snapshot } from "./eval/run";
 import { endTurn, openConversation, startTurn } from "./store";
-import { answerName, failedWrote, REVERSERS, undoTurn, undoViews } from "./undo";
+import { answerName, failedWrote, reverserOf, undoTurn, undoViews } from "./undo";
 import { readView } from "./views";
 
 // WO-ask step 2 (S2c): Undo this turn. Ask acts here (ASK_ACTS on top of ASK and CSP=enforce); each undo runs with the switch off.
@@ -27,7 +27,11 @@ afterEach(() => vi.unstubAllEnvs());
 
 const JOANNA = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer" } as const;
 
-/** An RFP in drafting with a plan (a planned task, a hand-added one, a milestone) and a Document with two sections. */
+/**
+ * An RFP in drafting with a plan (a planned task, a hand-added one, a milestone), a Document with two
+ * sections, two questions under them nothing hangs off yet, and three forms: one the library has a
+ * file for, one for key personnel's resumes, and a W-9.
+ */
 function setup(state: "drafting" | "won_closed" = "drafting") {
   const db = openDb(":memory:");
   db.insert(S.people)
@@ -77,7 +81,21 @@ function setup(state: "drafting" | "won_closed" = "drafting") {
   const pricing = row(2, "Pricing", "heading", "4");
   const c = row(3, "Give your fees.", "question", "4.1");
   for (const q of [a, c]) db.insert(S.response_items).values({ rfp_id, requirement_id: q.requirement_id, version: 1, response_text: "TSI has served carriers since 1970.", status: "drafted" }).run();
-  return { db, rfp_id, planned, hand, milestone, scope, pricing };
+  const references = row(4, "Name three references.", "question", "4.2");
+  const phones = row(5, "Give each reference's phone number.", "question", "4.3");
+  const form = (name: string) => db.insert(S.required_artifacts).values({ rfp_id, name }).returning().get();
+  const coi = form("Certificate of Insurance");
+  const resumes = form("Resumes of key personnel");
+  const w9 = form("W-9");
+  const file = (title: string, metadata: Record<string, unknown>) =>
+    db
+      .insert(S.content_items)
+      .values({ title, content_type: "attachment", content_text_or_reference: title, content_hash: title, trust_status: "approved", origin: "document_library", metadata: { entity: "TSI", superseded_by: null, ...metadata } })
+      .returning()
+      .get();
+  const coiFile = file("COI - TSI - exp 2027-03-31", { doc_type: "insurance_certificate", valid_through: "2027-03-31" });
+  const neilsResume = file("Neil Brooks - Resume - TSI - 2026", { doc_type: "resume", doc_type_label: "Resume", person: "Neil Brooks", year: 2026 });
+  return { db, rfp_id, planned, hand, milestone, scope, pricing, references, phones, coi, resumes, w9, coiFile, neilsResume };
 }
 
 type Setup = ReturnType<typeof setup>;
@@ -112,7 +130,7 @@ function rows(db: Db) {
 async function pages(db: Db, rfp_id: string) {
   const reader: Principal = { ...JOANNA, via: "ask", correlation_id: "read" };
   const out: Record<string, unknown> = {};
-  for (const path of [`/rfps/${rfp_id}`, `/rfps/${rfp_id}/plan`, `/rfps/${rfp_id}/drafting/document`, "/today"]) {
+  for (const path of [`/rfps/${rfp_id}`, `/rfps/${rfp_id}/plan`, `/rfps/${rfp_id}/drafting/document`, `/rfps/${rfp_id}/requirements`, `/rfps/${rfp_id}/requirements?filter=artifacts`, "/today"]) {
     const read = await readView(db, reader, path);
     expect(read, path).toMatchObject({ ok: true });
     out[path] = (read as { data: unknown }).data;
@@ -122,12 +140,16 @@ async function pages(db: Db, rfp_id: string) {
 
 const events = (db: Db) => db.select().from(S.workflow_events).all();
 
+/** Neil, by hand on the page. */
+const NEIL: Principal = { person_id: "p-neil", actor_id: "neil.brooks", role: "writer", via: "button", correlation_id: "b-1" };
+
 /**
  * One case per act Undo this turn reverses: what the act is given, and anything that has to stand
  * before it (a section has to be ready before it is reopened). Every act with `undo: "reversed"` has
- * one; the guard below fails when a new one doesn't.
+ * one; the guard below fails when a new one doesn't. `changes` is how many records one run changes,
+ * when it is more than one: a join changes the row joined into and the row joined.
  */
-const CASES: Record<string, { before?: (s: Setup, asAsk: Principal) => Promise<void>; input: (s: Setup) => Record<string, unknown> }> = {
+const CASES: Record<string, { before?: (s: Setup, asAsk: Principal) => Promise<void>; input: (s: Setup) => Record<string, unknown>; changes?: number }> = {
   plan_assign_task: { input: (s) => ({ rfp_id: s.rfp_id, task_id: s.planned.task_id, owner_id: "p-neil" }) },
   plan_set_task_status: { input: (s) => ({ rfp_id: s.rfp_id, task_id: s.planned.task_id, status: "complete" }) },
   plan_add_task: { input: (s) => ({ rfp_id: s.rfp_id, title: "Send the questions", due: "2026-10-20" }) },
@@ -142,6 +164,22 @@ const CASES: Record<string, { before?: (s: Setup, asAsk: Principal) => Promise<v
     before: async (s) => run(s.db, "section_mark_ready", { person_id: "p-neil", actor_id: "neil.brooks", role: "writer", via: "button", correlation_id: "b-1" }, { rfp_id: s.rfp_id, section_id: s.scope.requirement_id }),
     input: (s) => ({ rfp_id: s.rfp_id, section_id: s.scope.requirement_id, reason: "Add the 2025 figures." }),
   },
+  // Requirements (S2e-1). A new row in the middle moves the rows below it down a place, and back.
+  requirement_add: { input: (s) => ({ rfp_id: s.rfp_id, after: s.references.requirement_id, text: "Describe your disaster recovery.", label: "4.2.1", mandatory_level: "mandatory", kind: "question", heading_level: null }) },
+  requirement_edit: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, text: "Name three client references.", label: "4.2", mandatory_level: "scored", kind: "question", heading_level: null }) },
+  requirement_set_kinds: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: [s.pricing.requirement_id], kind: "heading", heading_level: 2 }) },
+  requirement_remove: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.phones.requirement_id }) },
+  requirement_join_next: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, next_id: s.phones.requirement_id }), changes: 2 },
+  artifact_add: { input: (s) => ({ rfp_id: s.rfp_id, name: "Signed addenda" }) },
+  // The row comes back as it was, id and all.
+  artifact_remove: { input: (s) => ({ rfp_id: s.rfp_id, required_artifact_id: s.w9.required_artifact_id }) },
+  artifact_attach_file: { input: (s) => ({ rfp_id: s.rfp_id, required_artifact_id: s.coi.required_artifact_id, content_item_id: s.coiFile.content_item_id }) },
+  // Neil attached the library's file by hand, earlier: undoing Ask's clear puts his file back, under his name.
+  artifact_clear: {
+    before: async (s) => run(s.db, "artifact_attach_file", NEIL, { rfp_id: s.rfp_id, required_artifact_id: s.coi.required_artifact_id, content_item_id: s.coiFile.content_item_id }),
+    input: (s) => ({ rfp_id: s.rfp_id, required_artifact_id: s.coi.required_artifact_id }),
+  },
+  artifact_attach_people: { input: (s) => ({ rfp_id: s.rfp_id, required_artifact_id: s.resumes.required_artifact_id, content_item_ids: [s.neilsResume.content_item_id] }) },
 };
 
 /**
@@ -175,14 +213,14 @@ describe("verified reverse (WO-ask step 2: before S2c, every reverse puts back e
       const wrote = events(s.db).slice(logBefore.length);
       expect(wrote.length).toBeGreaterThan(0);
       for (const e of wrote) {
-        expect(REVERSERS[e.event_type], `${name} writes ${e.event_type}`).toBeDefined();
+        expect(reverserOf(e), `${name} writes ${e.event_type}`).toBeDefined();
         expect(e.metadata).toMatchObject({ via: "ask", turn_id });
       }
 
       // Ask's acts go off; a person can still take back what Ask did.
       vi.stubEnv("ASK_ACTS", "");
       const undone = undoTurn(s.db, atButton(), turn_id);
-      expect(undone).toMatchObject({ ok: true, reversed: [expect.any(String)], kept: [] });
+      expect(undone).toMatchObject({ ok: true, reversed: Array.from({ length: c.changes ?? 1 }, () => expect.any(String)), kept: [] });
 
       expect(diff(rowsBefore, rows(s.db))).toEqual([]);
       expect(await pages(s.db, s.rfp_id)).toEqual(pagesBefore);
@@ -197,9 +235,60 @@ describe("verified reverse (WO-ask step 2: before S2c, every reverse puts back e
         expect(e.metadata.turn_id).toBeUndefined();
         expect(e.actor_id).toBe(JOANNA.actor_id);
       }
-      expect(undoViews(s.db, JOANNA, [turn_id])).toEqual({ [turn_id]: { open: 0, undone: 1 } });
+      expect(undoViews(s.db, JOANNA, [turn_id])).toEqual({ [turn_id]: { open: 0, undone: c.changes ?? 1 } });
     });
   }
+});
+
+describe("Undo this turn on Requirements (S2e-1)", () => {
+  it("names each change as the page names its row, a join as two", async () => {
+    const s = setup();
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "requirement_add", asAsk, { rfp_id: s.rfp_id, after: s.phones.requirement_id, text: "Describe your disaster recovery.", label: "4.4", mandatory_level: "mandatory", kind: "question", heading_level: null });
+    await run(s.db, "requirement_join_next", asAsk, { rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, next_id: s.phones.requirement_id });
+    await run(s.db, "artifact_attach_file", asAsk, { rfp_id: s.rfp_id, required_artifact_id: s.coi.required_artifact_id, content_item_id: s.coiFile.content_item_id });
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({
+      ok: true,
+      reversed: ["Attached “COI - TSI - exp 2027-03-31” to “Certificate of Insurance”", "Took 4.3 off the list, joined into 4.2", "Joined 4.3 into 4.2", "Added 4.4"],
+    });
+  });
+
+  it("leaves a requirement someone has corrected since, as they left it", async () => {
+    const s = setup();
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "requirement_edit", asAsk, { rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, text: "Name three client references.", label: "4.2", mandatory_level: "scored", kind: "question", heading_level: null });
+    await run(s.db, "requirement_edit", NEIL, { rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, text: "Name three carrier references.", label: "4.2", mandatory_level: "scored", kind: "question", heading_level: null });
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: false, code: "moved_on", kept: [{ what: "Corrected 4.2", why: "4.2 has changed since, so it stays as it is now." }] });
+    expect(s.db.select().from(S.requirements).where(eq(S.requirements.requirement_id, s.references.requirement_id)).get()!.requirement_text).toBe("Name three carrier references.");
+  });
+
+  it("leaves a requirement it added once someone has drafted an answer to it", async () => {
+    const s = setup();
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "requirement_add", asAsk, { rfp_id: s.rfp_id, after: s.phones.requirement_id, text: "Describe your disaster recovery.", label: "4.4", mandatory_level: "mandatory", kind: "question", heading_level: null });
+    const added = s.db.select().from(S.requirements).where(eq(S.requirements.source_label, "4.4")).get()!;
+    s.db.insert(S.response_items).values({ rfp_id: s.rfp_id, requirement_id: added.requirement_id, version: 1, response_text: "TSI keeps a warm site.", status: "drafted" }).run();
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: false, code: "moved_on", kept: [{ what: "Added 4.4", why: "4.4 has work on it now, so it stays." }] });
+    expect(s.db.select().from(S.requirements).where(eq(S.requirements.requirement_id, added.requirement_id)).get()).toBeDefined();
+  });
+
+  it("leaves a form someone has attached a file to since it cleared it", async () => {
+    const s = setup();
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "artifact_attach_file", NEIL, { rfp_id: s.rfp_id, required_artifact_id: s.coi.required_artifact_id, content_item_id: s.coiFile.content_item_id });
+    await run(s.db, "artifact_clear", asAsk, { rfp_id: s.rfp_id, required_artifact_id: s.coi.required_artifact_id });
+    await run(s.db, "artifact_mark_provided", NEIL, { rfp_id: s.rfp_id, required_artifact_id: s.coi.required_artifact_id });
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: false, code: "moved_on", kept: [{ what: "Cleared “Certificate of Insurance”", why: "“Certificate of Insurance” has changed since, so it stays as it is now." }] });
+    expect(s.db.select().from(S.required_artifacts).where(eq(S.required_artifacts.required_artifact_id, s.coi.required_artifact_id)).get()).toMatchObject({ provided: true, content_item_id: null, provided_by: NEIL.actor_id });
+  });
+
+  it("never takes back a person's word that a form is provided outside the library", () => {
+    const e = { event_type: "required_artifact.provided", metadata: { source: "outside_library", via: "ask" } } as unknown as Parameters<typeof reverserOf>[0];
+    expect(reverserOf(e)).toBeUndefined();
+    expect(reverserOf({ ...e, metadata: { source: "library", via: "ask" } })).toBeDefined();
+    // An event written before the key moved says how under `via`.
+    expect(reverserOf({ ...e, metadata: { via: "key_personnel" } })).toBeDefined();
+  });
 });
 
 describe("undoTurn", () => {

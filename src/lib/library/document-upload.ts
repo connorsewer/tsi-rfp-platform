@@ -142,7 +142,7 @@ export async function addLibraryDocument(db: Db, input: DocumentUploadInput, now
     actor_id: actor,
     related_object_type: "content_item",
     related_object_id: id,
-    metadata: { via: "document_upload", file_name: name, doc_type: facts.doc_type, shelf: facts.shelf, text_status: text.status, replaces: replaced?.content_item_id ?? null },
+    metadata: { source: "document_upload", file_name: name, doc_type: facts.doc_type, shelf: facts.shelf, text_status: text.status, replaces: replaced?.content_item_id ?? null },
   });
 
   if (replaced) retireReplaced(db, { old: replaced, by: id, actor_id: actor, correlation_id });

@@ -78,7 +78,14 @@ const form = (a: ArtifactView) => ({
   attached: a.attached ? { entry: a.attached.content_item_id, title: entryWords(a.attached.trust_status, a.attached.title), state: a.attached.state, valid_through: a.attached.valid_through } : null,
   library_has: a.suggestion ? { entry: a.suggestion.content_item_id, title: entryWords(a.suggestion.trust_status, a.suggestion.title), state: a.suggestion.state } : null,
   wanted: a.wanted,
-  people_files: a.personnel ? { kind: a.personnel.kind, attached: a.personnel.attached.map((f) => ({ person: entryWords(f.trust_status, f.person), title: entryWords(f.trust_status, f.title), state: f.state })), on_file: a.personnel.proposals.length } : null,
+  people_files: a.personnel
+    ? {
+        kind: a.personnel.kind,
+        attached: a.personnel.attached.map((f) => ({ entry: f.content_item_id, person: entryWords(f.trust_status, f.person), title: entryWords(f.trust_status, f.title), state: f.state })),
+        // Everyone with a current file of the kind, people covering this RFP first: the entries artifact_attach_people takes.
+        on_file: a.personnel.proposals.map((p) => ({ entry: p.content_item_id, person: entryWords(p.trust_status, p.person), title: entryWords(p.trust_status, p.title), covers: p.covers })),
+      }
+    : null,
   sources: a.citations.map((c) => outside("buyer_file", c.label)),
 });
 

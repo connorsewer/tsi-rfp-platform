@@ -39,6 +39,15 @@ export async function spendOf(db: Db, actor_id: string, now: Date = new Date()):
 }
 
 /**
+ * D-182 (WO-ask S2e, fork 5): whether a person's week is used up, read before a background run they
+ * start is queued, so a run that could only stop at its first model call is refused up front.
+ */
+export async function allowanceUsedUp(db: Db, actor_id: string, now: Date = new Date()): Promise<boolean> {
+  const mine = await spendOf(db, actor_id, now);
+  return mine.this_week_usd >= mine.allowance_usd;
+}
+
+/**
  * What a turn's acts have spent on model calls of their own (the drafter `answer_revise` runs, S2b),
  * apart from the turn's own steps (`own_task`): runs charged under the turn's id by another task.
  */

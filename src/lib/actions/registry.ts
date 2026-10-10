@@ -1,6 +1,7 @@
 import { CHANGE_HOME_ACTIONS } from "@/lib/library/change-home";
 import { FACT_HOME_ACTIONS } from "@/lib/facts/fact-home";
 import { PLAN_ACTIONS } from "@/lib/decide/plan-actions";
+import { REQUIREMENT_ACTIONS } from "@/lib/extract/requirement-actions";
 import { SUBMISSION_ACTIONS } from "@/lib/export/submission-actions";
 import { SECTION_ACTIONS } from "@/lib/write/section-actions";
 import { ANSWER_ACTIONS } from "@/lib/write/answer-actions";
@@ -18,6 +19,7 @@ import type { ActionDef } from "./define";
  */
 export const REGISTRY = {
   ...PLAN_ACTIONS,
+  ...REQUIREMENT_ACTIONS,
   ...SUBMISSION_ACTIONS,
   ...SECTION_ACTIONS,
   ...CHANGE_HOME_ACTIONS,

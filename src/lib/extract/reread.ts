@@ -4,6 +4,7 @@ import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { answer_outcome_marks, buyer_questions, package_items, requirement_gates, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { extractText } from "@/lib/ingest/extract-text";
 import { recordEvent } from "@/lib/export/paths";
+import { withoutReversed } from "@/lib/actions/reverse";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { count } from "@/lib/format/count";
 import { decomposeRequirements, sameKey } from "./requirements";
@@ -43,12 +44,16 @@ export function rereadRefusal(db: Db, rfp_id: string): string | null {
 export function touchedRequirementIds(db: Db, rfp_id: string): Set<string> {
   const ids = new Set<string>();
   const add = (rows: Array<{ id: string | null }>) => rows.forEach((r) => r.id && ids.add(r.id));
+  // A row a person added, changed or removed; one Ask changed and Undo this turn put back wasn't touched.
   add(
-    db
-      .select({ id: workflow_events.related_object_id })
-      .from(workflow_events)
-      .where(and(eq(workflow_events.rfp_id, rfp_id), inArray(workflow_events.event_type, ["requirement.added", "requirement.edited", "requirement.removed"])))
-      .all(),
+    withoutReversed(
+      db
+        .select({ event_id: workflow_events.event_id, id: workflow_events.related_object_id, metadata: workflow_events.metadata })
+        .from(workflow_events)
+        .where(and(eq(workflow_events.rfp_id, rfp_id), inArray(workflow_events.event_type, ["requirement.added", "requirement.edited", "requirement.removed"])))
+        .orderBy(asc(workflow_events.sequence))
+        .all(),
+    ),
   );
   add(db.select({ id: response_items.requirement_id }).from(response_items).where(eq(response_items.rfp_id, rfp_id)).all());
   add(db.select({ id: sme_questions.requirement_id }).from(sme_questions).where(eq(sme_questions.rfp_id, rfp_id)).all());
