@@ -15,6 +15,8 @@ import { insertName, peopleFor, typingAt, type Person } from "./mentions";
 import { QueueItem, QueueItemAction, QueueItemActions, QueueItemContent, QueueItemIndicator, QueueList } from "./queue";
 import { caretAtEdge, recall, type Recalled } from "./recall";
 import type { ShownTurn } from "./use-ask";
+import type { Pin } from "./open-ask";
+import { KIND_WORD } from "./tray";
 import { workflowsMatching, type WorkflowRow } from "./workflows";
 
 /** Send and Stop's shared place: a cross-fade, never a pulse. The global reduced-motion rule keeps opacity fades, so the swap sets its own duration to zero there. */
@@ -47,6 +49,9 @@ export function Composer({
   onUnqueue,
   attached,
   onDetach,
+  pins,
+  pinNote,
+  onUnpin,
   editing,
   editKeepsChanges,
   onStopEditing,
@@ -79,6 +84,11 @@ export function Composer({
   onUnqueue: () => void;
   attached: Attached;
   onDetach: (what: keyof Attached) => void;
+  /** R2: the records pinned with "Add to Ask", each a chip with its own remove. */
+  pins: readonly Pin[];
+  /** Said once in the chip row when a ninth pin made the oldest come off; plain text, no live region. */
+  pinNote: string | null;
+  onUnpin: (pin: Pin) => void;
   editing: boolean;
   /** The question being edited had an answer that changed things, which editing keeps. */
   editKeepsChanges: boolean;
@@ -156,6 +166,12 @@ export function Composer({
       )}
       <div className="flex flex-wrap gap-1.5">
         {page && <Chip>{page}</Chip>}
+        {pins.map((pin) => (
+          <Chip key={`${pin.kind}:${pin.id}`} onRemove={() => onUnpin(pin)} label={`Unpin ${pin.label}`}>
+            <span className="text-tertiary">{KIND_WORD[pin.kind]} · </span>
+            {pin.label}
+          </Chip>
+        ))}
         {attached.selection && (
           <Chip onRemove={() => onDetach("selection")} label="Remove the selection">
             <span className="font-reading italic">&ldquo;{attached.selection.length > 48 ? `${attached.selection.slice(0, 47).trimEnd()}…` : attached.selection}&rdquo;</span>
@@ -172,6 +188,7 @@ export function Composer({
           </Chip>
         )}
       </div>
+      {pinNote && <p className="text-meta text-tertiary">{pinNote}</p>}
       {editing && editKeepsChanges && <p className="text-meta text-tertiary">Its answer changed things. Editing keeps them; Undo this turn takes them back.</p>}
       <div className="relative">
         {menu && (

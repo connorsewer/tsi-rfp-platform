@@ -325,6 +325,19 @@ describe("ask_show, the tool", () => {
     expect(so.shown).toBe(1);
     expect([...so.read]).toEqual([pageKey(`${review()}?status=all`)]);
   });
+
+  it("counts a pinned record's page as read, only when the pin read (R2)", () => {
+    const opened = openConversation(db, as("SA"), { scope: "rfp", rfp_id: fx.rfps.DRAFT });
+    if (!opened.ok) throw new Error(opened.message);
+    const plan = `/rfps/${fx.rfps.DRAFT}/plan`;
+    const items = [
+      { kind: "task", id: "t1", rfp_id: fx.rfps.DRAFT, path: plan, title: "Plan", label: "Gates review", data: { id: "t1" } },
+      { kind: "task", id: "forged", rfp_id: fx.rfps.DRAFT, path: "/rfps/other/plan", title: null, label: null, says: "Not found or not yours to see." },
+    ];
+    const t = startTurn(db, as("SA"), { conversation_id: opened.conversation.conversation_id, message: [{ type: "text", text: "Who owns it?" }, { type: "data-items", data: { items } } as never], tier: "reasoning" });
+    if (!("turn_id" in t)) throw new Error("no turn");
+    expect([...turnSoFar(db, t.turn_id).read]).toEqual([pageKey(plan)]);
+  });
 });
 
 describe("what the panel draws", () => {

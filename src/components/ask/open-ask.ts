@@ -14,8 +14,18 @@ export interface AskOpening {
   question_ids?: string[];
   /** A first question, put in the composer for the person to send. Never sent on its own. */
   prompt?: string;
+  /** R2: records pinned with "Add to Ask" on a row menu; they join the tray and ride every message until removed. */
+  items?: Pin[];
   /** Beside the page, or Ask's full size (`?askv=full`): the dock over the whole content area. Left out, Ask keeps the size it has (the panel when it opens). */
   size?: "dock" | "full";
+}
+
+/** A record pinned to Ask (R2): its kind and id, its RFP for the kinds on one, and the name its chip shows (never sent). */
+export interface Pin {
+  kind: "rfp" | "task" | "milestone" | "question" | "library";
+  id: string;
+  rfp_id?: string;
+  label: string;
 }
 
 /** The window event the shell listens for. */

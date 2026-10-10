@@ -277,12 +277,6 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
     { layer: "global", group: "Everywhere" },
   );
 
-  const page = (
-    <main id="main" tabIndex={-1} className="@container relative h-full min-w-0 overflow-y-auto px-4 pt-5 pb-10 outline-none sm:px-6 has-[[data-bleed]]:p-0">
-      {children}
-    </main>
-  );
-
   // Ask's size. By a click the content settles from a 3 px blur over dur-2, which hides the jump; by a key it swaps at once (Ask UI, motion).
   const sizeAsk = useCallback(
     (size: "dock" | "full", via: "key" | "click" = "key") => {
@@ -339,6 +333,12 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
     toggleAsk();
   }, [askId, toggleAsk]);
   const launch = useMemo(() => (ask ? { open: askOpen, toggle: clickAsk } : null), [ask, askOpen, clickAsk]);
+  // R2: the page reads whether Ask is on too, so a row menu's "Add to Ask" shows only then.
+  const page = (
+    <main id="main" tabIndex={-1} className="@container relative h-full min-w-0 overflow-y-auto px-4 pt-5 pb-10 outline-none sm:px-6 has-[[data-bleed]]:p-0">
+      <AskLaunchProvider value={launch}>{children}</AskLaunchProvider>
+    </main>
+  );
   // Ask UI, Needs you: once Ask closes, the shell reads again whether anything in it still waits, for the button's dot.
   const reloadShell = useShellReload();
   const wasOpen = useRef(askOpen);

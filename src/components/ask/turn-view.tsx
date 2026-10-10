@@ -26,6 +26,7 @@ import { answerText } from "./copy";
 import { citedSources, Sources } from "./sources";
 import { land, landAfter } from "./land";
 import { leftIn, TurnChanges } from "./turn-changes";
+import { KIND_WORD } from "./tray";
 import { UndoTurn } from "./undo-turn";
 import type { Decided, Part, Pressed, ShownTurn, Undid } from "./use-ask";
 import { isAct, isTool, toolName, WorkLine, type ToolPart } from "./work-line";
@@ -241,6 +242,7 @@ export const TurnView = memo(function TurnView({
         <div className="flex items-start gap-2">
           <p className="min-w-0 flex-1 text-body font-semibold text-pretty whitespace-pre-wrap">{turn.question}</p>
         </div>
+        <PinnedLine turn={turn} />
         {turn.context?.question_ids?.length ? (
           <p className="text-meta text-tertiary">{turn.context.question_ids.length === 1 ? "About 1 question" : `About ${turn.context.question_ids.length} questions`}</p>
         ) : null}
@@ -288,6 +290,16 @@ export const TurnView = memo(function TurnView({
 });
 
 const NO_ROWS: ChangeRow[] = [];
+
+/** R2: what was pinned on this message, from its saved part, as it read when it was sent; a count while that copy is on its way. */
+function PinnedLine({ turn }: { turn: ShownTurn }) {
+  const sent = turn.context?.items?.length ?? 0;
+  if (turn.pinned?.length) {
+    const names = turn.pinned.map((p) => (p.label ? `${KIND_WORD[p.kind]} · ${p.label}` : `${KIND_WORD[p.kind]} · not found`));
+    return <p className="text-meta text-tertiary">Pinned: {names.join(", ")}</p>;
+  }
+  return sent ? <p className="text-meta text-tertiary">{sent === 1 ? "With 1 pinned record" : `With ${sent} pinned records`}</p> : null;
+}
 
 /**
  * Ask's clarifying question. On the latest turn its choices are presses that send the words, held

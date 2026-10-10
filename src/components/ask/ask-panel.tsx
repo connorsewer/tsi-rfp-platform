@@ -16,7 +16,7 @@ import { monthDay } from "@/lib/format/date";
 import { cn } from "@/lib/utils";
 import { heard, unsaid } from "./announce";
 import { Landing } from "./land";
-import type { AskOpening } from "./open-ask";
+import type { AskOpening, Pin } from "./open-ask";
 import { TurnView, type TurnActions } from "./turn-view";
 import { UndoTurn } from "./undo-turn";
 import { Composer, type Attached } from "./composer";
@@ -26,6 +26,7 @@ import { useGhost } from "./ghost";
 import { mentionsIn, type Mention, type Person } from "./mentions";
 import { usePeople } from "./people";
 import { useWorkflows, type WorkflowRow } from "./workflows";
+import { droppedLine, pinInto, pinsToSend } from "./tray";
 import { Marker, MarkerContent } from "./marker";
 import { markersBefore } from "./markers";
 import { askedBefore } from "./recall";
@@ -111,6 +112,9 @@ export function AskPanel({
 
   const [draft, setDraft] = useState("");
   const [attached, setAttached] = useState<Attached>({});
+  // R2: the records pinned with "Add to Ask", for this conversation: each message carries them until they're removed.
+  const [pins, setPins] = useState<Pin[]>([]);
+  const [pinNote, setPinNote] = useState<string | null>(null);
   const [editing, setEditing] = useState<ShownTurn | null>(null);
   // The suggestion last picked from the empty state: until its words change, it isn't the person's draft to keep.
   const [picked, setPicked] = useState<string | null>(null);
@@ -129,7 +133,13 @@ export function AskPanel({
   const [took, setTook] = useState<AskOpening | null>(null);
   if (opening && opening !== took) {
     setTook(opening);
-    setAttached({ selection: opening.selection, question_ids: opening.question_ids });
+    // A row's Add to Ask pins its record and leaves what else rides with the next message as it was.
+    if (opening.items?.length) {
+      const next = pinInto(pins, opening.items);
+      setPins(next.tray);
+      setPinNote(droppedLine(next.dropped));
+    }
+    if (!opening.items?.length || opening.selection || opening.question_ids) setAttached({ selection: opening.selection, question_ids: opening.question_ids });
     if (opening.prompt) setDraft(opening.prompt);
   }
   useEffect(() => {
@@ -212,7 +222,7 @@ export function AskPanel({
 
   const contextNow = (): TurnContext => {
     const path = where();
-    return { path, title: pageTitle(), rfp_id: rfpIn(path), selection: attached.selection ?? null, question_ids: attached.question_ids?.length ? attached.question_ids : undefined };
+    return { path, title: pageTitle(), rfp_id: rfpIn(path), selection: attached.selection ?? null, question_ids: attached.question_ids?.length ? attached.question_ids : undefined, items: pinsToSend(pins) };
   };
 
   // MessageScroller (R6) pins each new question near the top, follows only from the bottom and keeps the place when earlier turns load above.
@@ -284,6 +294,8 @@ export function AskPanel({
     setMentioned([]);
     setAttached({});
     setEditing(null);
+    // R2: the line about a pin that came off is about the last press; the pins themselves stay.
+    setPinNote(null);
   };
 
   // R5b-2: a workflow from "/" sends its words exactly, naming itself so the server checks it's offered here (S2d-4).
@@ -292,6 +304,7 @@ export function AskPanel({
     setDraft("");
     setMentioned([]);
     setAttached({});
+    setPinNote(null);
   };
 
   // Review finding 2: the same actions every render, so a finished turn doesn't draw again while another streams.
@@ -343,6 +356,8 @@ export function AskPanel({
   const newConversation = () => {
     void setAskId("new");
     setDraft("");
+    setPins([]);
+    setPinNote(null);
     setMentioned([]);
     setEditing(null);
     queue(null);
@@ -390,7 +405,17 @@ export function AskPanel({
               <DropdownMenuLabel>Your conversations</DropdownMenuLabel>
               {ask.conversations.length === 0 && <p className="px-1.5 py-1 text-meta text-tertiary">None yet.</p>}
               {ask.conversations.map((c) => (
-                <DropdownMenuItem key={c.conversation_id} onClick={() => void setAskId(c.conversation_id)}>
+                <DropdownMenuItem
+                  key={c.conversation_id}
+                  onClick={() => {
+                    // Pins belong to the conversation they were made in; an earlier one opens with none.
+                    if (c.conversation_id !== askId) {
+                      setPins([]);
+                      setPinNote(null);
+                    }
+                    void setAskId(c.conversation_id);
+                  }}
+                >
                   <span className="min-w-0 flex-1 truncate">{c.title ?? "A conversation"}</span>
                   <span className="shrink-0 text-meta text-tertiary">{monthDay(c.updated_at, zone)}</span>
                 </DropdownMenuItem>
@@ -493,6 +518,12 @@ export function AskPanel({
         queued={queued}
         onUnqueue={() => queue(null)}
         attached={attached}
+        pins={pins}
+        pinNote={pinNote}
+        onUnpin={(pin) => {
+          setPins((t) => t.filter((p) => !(p.kind === pin.kind && p.id === pin.id)));
+          setPinNote(null);
+        }}
         onDetach={(what) => setAttached((a) => ({ ...a, [what]: undefined }))}
         editing={!!editing}
         editKeepsChanges={!!editing && (ask.undo[editing.turn_id]?.open ?? 0) > 0}
