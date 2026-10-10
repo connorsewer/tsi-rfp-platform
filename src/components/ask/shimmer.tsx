@@ -36,7 +36,7 @@ function subscribe(changed: () => void) {
 }
 
 /** Whether the words should sit still: reduced motion or forced colours. The server, which can't know, says yes, so nothing sweeps before hydration. */
-function useStill(): boolean {
+export function useStill(): boolean {
   return useSyncExternalStore(subscribe, () => window.matchMedia(STILL).matches, () => true);
 }
 
