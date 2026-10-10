@@ -1,0 +1,666 @@
+{
+  "task_id": "AI-TASK-004",
+  "task_version": "1.4.0",
+  "prompt_hash": "f5e0bb4f38b54b7d9ef012ea35434377992a628c41aabdbdfaa59c6a9aa15c42",
+  "provider": "openai",
+  "recorded_at": "2026-10-10T00:07:18.015Z",
+  "cost_usd": 0.00302579,
+  "output": {
+    "status": "ok",
+    "result": {
+      "requirements": [
+        {
+          "temp_id": "r1",
+          "parent_temp_id": null,
+          "requirement_text": "1. Key Dates",
+          "normalized_requirement": "Section heading for key dates.",
+          "category": "instructions",
+          "kind": "heading",
+          "heading_level": 1,
+          "mandatory_level": "informational",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": null,
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "ed006da3-ba86-24aa-a394-0fc586af39b6",
+              "locator_type": "paragraph",
+              "locator_value": "5",
+              "evidence_text": "1. Key Dates"
+            }
+          ]
+        },
+        {
+          "temp_id": "r2",
+          "parent_temp_id": null,
+          "requirement_text": "Deadline for questions: October 2, 2026 at 4:00 PM Central Standard Time (Regina local time).",
+          "normalized_requirement": "Submit questions by the stated deadline.",
+          "category": "instructions",
+          "kind": "instruction",
+          "heading_level": null,
+          "mandatory_level": "mandatory",
+          "response_type": "portal_text",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": null,
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "ed006da3-ba86-24aa-a394-0fc586af39b6",
+              "locator_type": "paragraph",
+              "locator_value": "6",
+              "evidence_text": "Deadline for questions: October 2, 2026 at 4:00 PM Central Standard Time (Regina local time)."
+            }
+          ]
+        },
+        {
+          "temp_id": "r3",
+          "parent_temp_id": null,
+          "requirement_text": "Proposal submission deadline: October 21, 2026 at 2:00 PM Central Standard Time (Regina local time).",
+          "normalized_requirement": "Submit the proposal by the stated deadline.",
+          "category": "submission_condition",
+          "kind": "instruction",
+          "heading_level": null,
+          "mandatory_level": "mandatory",
+          "response_type": "physical_delivery",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": null,
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "ed006da3-ba86-24aa-a394-0fc586af39b6",
+              "locator_type": "paragraph",
+              "locator_value": "7",
+              "evidence_text": "Proposal submission deadline: October 21, 2026 at 2:00 PM Central Standard Time (Regina local time)."
+            }
+          ]
+        },
+        {
+          "temp_id": "r4",
+          "parent_temp_id": null,
+          "requirement_text": "Proposals must be submitted electronically through SaskTenders.",
+          "normalized_requirement": "Submit the proposal electronically through SaskTenders.",
+          "category": "submission_condition",
+          "kind": "instruction",
+          "heading_level": null,
+          "mandatory_level": "mandatory",
+          "response_type": "portal_text",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": null,
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "ed006da3-ba86-24aa-a394-0fc586af39b6",
+              "locator_type": "paragraph",
+              "locator_value": "8",
+              "evidence_text": "Proposals must be submitted electronically through SaskTenders."
+            }
+          ]
+        },
+        {
+          "temp_id": "r5",
+          "parent_temp_id": null,
+          "requirement_text": "Late proposals will not be accepted.",
+          "normalized_requirement": "Proposals submitted after the deadline will not be accepted.",
+          "category": "submission_condition",
+          "kind": "instruction",
+          "heading_level": null,
+          "mandatory_level": "mandatory",
+          "response_type": "portal_text",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": null,
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "ed006da3-ba86-24aa-a394-0fc586af39b6",
+              "locator_type": "paragraph",
+              "locator_value": "8",
+              "evidence_text": "Late proposals will not be accepted."
+            }
+          ]
+        },
+        {
+          "temp_id": "r6",
+          "parent_temp_id": null,
+          "requirement_text": "Contract term: three (3) years with two optional one-year extensions. Estimated annual placements: CAD $6.5 million across approximately 9,000 accounts (parking fines, utility arrears, property tax arrears).",
+          "normalized_requirement": "The RFP describes a three-year term with two optional one-year extensions and estimated annual placements of CAD $6.5 million across approximately 9,000 accounts.",
+          "category": "other",
+          "kind": "boilerplate",
+          "heading_level": null,
+          "mandatory_level": "informational",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": null,
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "ed006da3-ba86-24aa-a394-0fc586af39b6",
+              "locator_type": "paragraph",
+              "locator_value": "9",
+              "evidence_text": "Contract term: three (3) years with two optional one-year extensions. Estimated annual placements: CAD $6.5 million across approximately 9,000 accounts (parking fines, utility arrears, property tax arrears)."
+            }
+          ]
+        },
+        {
+          "temp_id": "r7",
+          "parent_temp_id": null,
+          "requirement_text": "2. Mandatory Requirements",
+          "normalized_requirement": "Section heading for mandatory requirements.",
+          "category": "other",
+          "kind": "heading",
+          "heading_level": 1,
+          "mandatory_level": "informational",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": null,
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "ed006da3-ba86-24aa-a394-0fc586af39b6",
+              "locator_type": "paragraph",
+              "locator_value": "10",
+              "evidence_text": "2. Mandatory Requirements"
+            }
+          ]
+        },
+        {
+          "temp_id": "r8",
+          "parent_temp_id": null,
+          "requirement_text": "The Proponent must be licensed as a collection agency under The Collection Agents Act of Saskatchewan at the time of submission.",
+          "normalized_requirement": "The proponent must hold a Saskatchewan collection agency licence when submitting the proposal.",
+          "category": "licensing",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "mandatory",
+          "response_type": "yes_no",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "M-1",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "ed006da3-ba86-24aa-a394-0fc586af39b6",
+              "locator_type": "paragraph",
+              "locator_value": "11",
+              "evidence_text": "M-1. The Proponent must be licensed as a collection agency under The Collection Agents Act of Saskatchewan at the time of submission."
+            }
+          ]
+        },
+        {
+          "temp_id": "r9",
+          "parent_temp_id": null,
+          "requirement_text": "The Proponent must carry commercial general liability insurance of not less than CAD $5,000,000 per occurrence and errors and omissions insurance of not less than CAD $2,000,000.",
+          "normalized_requirement": "The proponent must carry at least CAD $5,000,000 per occurrence in commercial general liability insurance and at least CAD $2,000,000 in errors and omissions insurance.",
+          "category": "insurance",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "mandatory",
+          "response_type": "yes_no",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "M-2",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "ed006da3-ba86-24aa-a394-0fc586af39b6",
+              "locator_type": "paragraph",
+              "locator_value": "12",
+              "evidence_text": "M-2. The Proponent must carry commercial general liability insurance of not less than CAD $5,000,000 per occurrence and errors and omissions insurance of not less than CAD $2,000,000."
+            }
+          ]
+        },
+        {
+          "temp_id": "r10",
+          "parent_temp_id": null,
+          "requirement_text": "The Proponent must provide a current SOC 2 Type II report, issued within the last twelve months.",
+          "normalized_requirement": "Provide a current SOC 2 Type II report issued within the last twelve months.",
+          "category": "certification",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "mandatory",
+          "response_type": "file_upload",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "M-3",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "ed006da3-ba86-24aa-a394-0fc586af39b6",
+              "locator_type": "paragraph",
+              "locator_value": "13",
+              "evidence_text": "M-3. The Proponent must provide a current SOC 2 Type II report, issued within the last twelve months."
+            }
+          ]
+        },
+        {
+          "temp_id": "r11",
+          "parent_temp_id": null,
+          "requirement_text": "All City debtor data must be stored and processed within Canada.",
+          "normalized_requirement": "Store and process all City debtor data within Canada.",
+          "category": "privacy",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "mandatory",
+          "response_type": "yes_no",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "M-4",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "ed006da3-ba86-24aa-a394-0fc586af39b6",
+              "locator_type": "paragraph",
+              "locator_value": "14",
+              "evidence_text": "M-4. All City debtor data must be stored and processed within Canada."
+            }
+          ]
+        },
+        {
+          "temp_id": "r12",
+          "parent_temp_id": null,
+          "requirement_text": "The Proponent must maintain a staffed office within the Province of Saskatchewan.",
+          "normalized_requirement": "Maintain a staffed office in Saskatchewan.",
+          "category": "geography",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "mandatory",
+          "response_type": "yes_no",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "M-5",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "ed006da3-ba86-24aa-a394-0fc586af39b6",
+              "locator_type": "paragraph",
+              "locator_value": "15",
+              "evidence_text": "M-5. The Proponent must maintain a staffed office within the Province of Saskatchewan."
+            }
+          ]
+        },
+        {
+          "temp_id": "r13",
+          "parent_temp_id": null,
+          "requirement_text": "3. Questionnaire",
+          "normalized_requirement": "Section heading for the questionnaire.",
+          "category": "other",
+          "kind": "heading",
+          "heading_level": 1,
+          "mandatory_level": "informational",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": null,
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "ed006da3-ba86-24aa-a394-0fc586af39b6",
+              "locator_type": "paragraph",
+              "locator_value": "16",
+              "evidence_text": "3. Questionnaire"
+            }
+          ]
+        },
+        {
+          "temp_id": "r14",
+          "parent_temp_id": null,
+          "requirement_text": "Describe your company's experience providing third-party collection services to Canadian municipalities or other public-sector clients in the last five years, including at least three references.",
+          "normalized_requirement": "Describe relevant public-sector collection experience from the last five years and provide at least three references.",
+          "category": "experience",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "Q-1",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "ed006da3-ba86-24aa-a394-0fc586af39b6",
+              "locator_type": "paragraph",
+              "locator_value": "17",
+              "evidence_text": "Q-1. Describe your company's experience providing third-party collection services to Canadian municipalities or other public-sector clients in the last five years, including at least three references."
+            }
+          ]
+        },
+        {
+          "temp_id": "r15",
+          "parent_temp_id": null,
+          "requirement_text": "Describe how you comply with The Collection Agents Act, PIPEDA and the City's privacy requirements when contacting debtors.",
+          "normalized_requirement": "Explain compliance with the named legislation and the City's privacy requirements during debtor contact.",
+          "category": "compliance",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "Q-2",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "ed006da3-ba86-24aa-a394-0fc586af39b6",
+              "locator_type": "paragraph",
+              "locator_value": "18",
+              "evidence_text": "Q-2. Describe how you comply with The Collection Agents Act, PIPEDA and the City's privacy requirements when contacting debtors."
+            }
+          ]
+        },
+        {
+          "temp_id": "r16",
+          "parent_temp_id": null,
+          "requirement_text": "Describe your approach to handling complaints and disputes from debtors, including escalation timelines.",
+          "normalized_requirement": "Describe complaint and dispute handling, including escalation timelines.",
+          "category": "operations",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "Q-3",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "ed006da3-ba86-24aa-a394-0fc586af39b6",
+              "locator_type": "paragraph",
+              "locator_value": "19",
+              "evidence_text": "Q-3. Describe your approach to handling complaints and disputes from debtors, including escalation timelines."
+            }
+          ]
+        },
+        {
+          "temp_id": "r17",
+          "parent_temp_id": null,
+          "requirement_text": "Describe your data security program, including encryption of data at rest and in transit, access controls and incident response.",
+          "normalized_requirement": "Describe the data security program, including encryption, access controls, and incident response.",
+          "category": "security",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "Q-4",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "ed006da3-ba86-24aa-a394-0fc586af39b6",
+              "locator_type": "paragraph",
+              "locator_value": "20",
+              "evidence_text": "Q-4. Describe your data security program, including encryption of data at rest and in transit, access controls and incident response."
+            }
+          ]
+        },
+        {
+          "temp_id": "r18",
+          "parent_temp_id": null,
+          "requirement_text": "Describe the reporting you will provide to the City, including frequency, format and remittance reconciliation.",
+          "normalized_requirement": "Describe City reporting, its frequency and format, and remittance reconciliation.",
+          "category": "reporting",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "Q-5",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "ed006da3-ba86-24aa-a394-0fc586af39b6",
+              "locator_type": "paragraph",
+              "locator_value": "21",
+              "evidence_text": "Q-5. Describe the reporting you will provide to the City, including frequency, format and remittance reconciliation."
+            }
+          ]
+        },
+        {
+          "temp_id": "r19",
+          "parent_temp_id": null,
+          "requirement_text": "Describe your capacity to provide service in both English and French.",
+          "normalized_requirement": "Describe capacity to provide service in English and French.",
+          "category": "operations",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "Q-6",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "ed006da3-ba86-24aa-a394-0fc586af39b6",
+              "locator_type": "paragraph",
+              "locator_value": "22",
+              "evidence_text": "Q-6. Describe your capacity to provide service in both English and French."
+            }
+          ]
+        },
+        {
+          "temp_id": "r20",
+          "parent_temp_id": null,
+          "requirement_text": "Describe how you will transition accounts from the incumbent agency within 60 days of contract award.",
+          "normalized_requirement": "Explain how accounts will be transitioned from the incumbent within 60 days of award.",
+          "category": "implementation",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "Q-7",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "ed006da3-ba86-24aa-a394-0fc586af39b6",
+              "locator_type": "paragraph",
+              "locator_value": "23",
+              "evidence_text": "Q-7. Describe how you will transition accounts from the incumbent agency within 60 days of contract award."
+            }
+          ]
+        },
+        {
+          "temp_id": "r21",
+          "parent_temp_id": null,
+          "requirement_text": "Provide your proposed contingency fee as a percentage of amounts collected, by account type, on the pricing form.",
+          "normalized_requirement": "Enter the proposed contingency fee, as a percentage of amounts collected by account type, on the pricing form.",
+          "category": "pricing",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "pricing",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "Q-8",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "ed006da3-ba86-24aa-a394-0fc586af39b6",
+              "locator_type": "paragraph",
+              "locator_value": "24",
+              "evidence_text": "Q-8. Provide your proposed contingency fee as a percentage of amounts collected, by account type, on the pricing form."
+            }
+          ]
+        },
+        {
+          "temp_id": "r22",
+          "parent_temp_id": null,
+          "requirement_text": "4. Evaluation",
+          "normalized_requirement": "Section heading for evaluation.",
+          "category": "other",
+          "kind": "heading",
+          "heading_level": 1,
+          "mandatory_level": "informational",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": null,
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "ed006da3-ba86-24aa-a394-0fc586af39b6",
+              "locator_type": "paragraph",
+              "locator_value": "25",
+              "evidence_text": "4. Evaluation"
+            }
+          ]
+        },
+        {
+          "temp_id": "r23",
+          "parent_temp_id": null,
+          "requirement_text": "Proposals meeting all mandatory requirements will be scored: experience and references 25%, approach and compliance 30%, data security 15%, reporting 10%, price 20%.",
+          "normalized_requirement": "The proposal is scored on experience and references, approach and compliance, data security, reporting, and price, at the percentages stated in the source.",
+          "category": "other",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "scored",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": null,
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "ed006da3-ba86-24aa-a394-0fc586af39b6",
+              "locator_type": "paragraph",
+              "locator_value": "26",
+              "evidence_text": "Proposals meeting all mandatory requirements will be scored: experience and references 25%, approach and compliance 30%, data security 15%, reporting 10%, price 20%."
+            }
+          ]
+        },
+        {
+          "temp_id": "r24",
+          "parent_temp_id": null,
+          "requirement_text": "5. Contact",
+          "normalized_requirement": "Section heading for contact information.",
+          "category": "other",
+          "kind": "heading",
+          "heading_level": 1,
+          "mandatory_level": "informational",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": null,
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "ed006da3-ba86-24aa-a394-0fc586af39b6",
+              "locator_type": "paragraph",
+              "locator_value": "27",
+              "evidence_text": "5. Contact"
+            }
+          ]
+        },
+        {
+          "temp_id": "r25",
+          "parent_temp_id": null,
+          "requirement_text": "All questions must be directed in writing to the Procurement Officer, Jordan Belcourt, procurement@regina.ca.",
+          "normalized_requirement": "Direct all questions in writing to Procurement Officer Jordan Belcourt at the stated email address.",
+          "category": "instructions",
+          "kind": "instruction",
+          "heading_level": null,
+          "mandatory_level": "mandatory",
+          "response_type": "portal_text",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": null,
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "ed006da3-ba86-24aa-a394-0fc586af39b6",
+              "locator_type": "paragraph",
+              "locator_value": "28",
+              "evidence_text": "All questions must be directed in writing to the Procurement Officer, Jordan Belcourt, procurement@regina.ca."
+            }
+          ]
+        },
+        {
+          "temp_id": "r26",
+          "parent_temp_id": null,
+          "requirement_text": "No other City staff may be contacted about this RFP.",
+          "normalized_requirement": "Do not contact other City staff about this RFP.",
+          "category": "instructions",
+          "kind": "instruction",
+          "heading_level": null,
+          "mandatory_level": "mandatory",
+          "response_type": "portal_text",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": null,
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "ed006da3-ba86-24aa-a394-0fc586af39b6",
+              "locator_type": "paragraph",
+              "locator_value": "28",
+              "evidence_text": "No other City staff may be contacted about this RFP."
+            }
+          ]
+        }
+      ],
+      "required_artifacts": [
+        {
+          "name": "SOC 2 Type II report",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "ed006da3-ba86-24aa-a394-0fc586af39b6",
+              "locator_type": "paragraph",
+              "locator_value": "13",
+              "evidence_text": "The Proponent must provide a current SOC 2 Type II report, issued within the last twelve months."
+            }
+          ]
+        },
+        {
+          "name": "pricing form",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "ed006da3-ba86-24aa-a394-0fc586af39b6",
+              "locator_type": "paragraph",
+              "locator_value": "24",
+              "evidence_text": "Provide your proposed contingency fee as a percentage of amounts collected, by account type, on the pricing form."
+            }
+          ]
+        }
+      ]
+    },
+    "failure": null
+  }
+}

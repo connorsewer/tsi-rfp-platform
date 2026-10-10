@@ -1,0 +1,2046 @@
+{
+  "task_id": "AI-TASK-004",
+  "task_version": "1.4.0",
+  "prompt_hash": "5e7c49e9e09ea1035afc0f9910e70d2f8c1a97d18316f815bd22797174860be1",
+  "provider": "openai",
+  "recorded_at": "2026-10-10T00:09:41.573Z",
+  "cost_usd": 0.009845665,
+  "output": {
+    "status": "ok",
+    "result": {
+      "requirements": [
+        {
+          "temp_id": "r101",
+          "parent_temp_id": null,
+          "requirement_text": "The proponent must have a minimum of 5 years of experience as a debt collection service provider in Canada. Provide an overview of the different types of services you provide.",
+          "normalized_requirement": "Have at least five years of Canadian debt collection service-provider experience and describe the services offered.",
+          "category": "experience",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "mandatory",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "1.01",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 2",
+              "evidence_text": "The proponent must have a minimum of 5 years of experience as a debt collection service provider in Canada. Provide an overview of the different types of services you provide."
+            }
+          ]
+        },
+        {
+          "temp_id": "r102",
+          "parent_temp_id": null,
+          "requirement_text": "The proponent must be licensed for debt collection in all jurisdictions in Canada.",
+          "normalized_requirement": "Hold debt collection licenses in every Canadian jurisdiction.",
+          "category": "licensing",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "mandatory",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "1.02",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 3",
+              "evidence_text": "The proponent must be licensed for debt collection in all jurisdictions in Canada."
+            }
+          ]
+        },
+        {
+          "temp_id": "r103",
+          "parent_temp_id": null,
+          "requirement_text": "Proponent accepts the terms identified in Schedule A of Appendix C – Form of Agreement, without material changes.",
+          "normalized_requirement": "Confirm acceptance of the specified agreement terms without material changes.",
+          "category": "contractual",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "mandatory",
+          "response_type": "yes_no",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "1.03",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 4",
+              "evidence_text": "Proponent accepts the terms identified in Schedule A of Appendix C – Form of Agreement, without material changes."
+            }
+          ]
+        },
+        {
+          "temp_id": "r104",
+          "parent_temp_id": null,
+          "requirement_text": "The Proponent has established Information Security Policies, Standards, and Specifications which align with ISO 27002:2022 or similar/equivalent, industry recognized code of practice for information security policy and controls, subject to review by SGI.",
+          "normalized_requirement": "Describe established information-security policies, standards, and specifications aligned with ISO 27002:2022 or an equivalent recognized code, subject to SGI review.",
+          "category": "security",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "mandatory",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "1.04",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 5",
+              "evidence_text": "The Proponent has established Information Security Policies, Standards, and Specifications which align with ISO 27002:2022 or similar/equivalent, industry recognized code of practice for information security policy and controls, subject to review by SGI."
+            }
+          ]
+        },
+        {
+          "temp_id": "r105",
+          "parent_temp_id": null,
+          "requirement_text": "Customer Communication: Any commercial electronic messages (CEMs) stemming from any application within, from or to Canada shall receive consent from recipients before sending messages in accordance to Canada’s Anti-Spam Legislation (CASL).",
+          "normalized_requirement": "Obtain recipient consent before sending covered commercial electronic messages in accordance with CASL.",
+          "category": "compliance",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "mandatory",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "1.05",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 6",
+              "evidence_text": "Customer Communication: Any commercial electronic messages (CEMs) stemming from any application within, from or to Canada shall receive consent from recipients before sending messages in accordance to Canada’s Anti-Spam Legislation (CASL)."
+            }
+          ]
+        },
+        {
+          "temp_id": "r106",
+          "parent_temp_id": null,
+          "requirement_text": "Program Installation: Applications must prohibit installation of software programs to customer devices without customer’s consent in accordance to CASL.",
+          "normalized_requirement": "Prevent applications from installing software on customer devices without consent, in accordance with CASL.",
+          "category": "compliance",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "mandatory",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "1.06",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 7",
+              "evidence_text": "Program Installation: Applications must prohibit installation of software programs to customer devices without customer’s consent in accordance to CASL."
+            }
+          ]
+        },
+        {
+          "temp_id": "r107",
+          "parent_temp_id": null,
+          "requirement_text": "The proponent must be in compliance with the standards established by the PCI Security Standards Council. At an appropriate time before a contract is entered into, the successful proponent will conduct an assessment of whether the proponent is PCI compliant by assessing the Attestation of",
+          "normalized_requirement": "Comply with PCI Security Standards Council standards and, before contract entry, assess PCI compliance by assessing the stated attestation; the supplied wording ends mid-sentence.",
+          "category": "compliance",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "mandatory",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "1.07",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 8",
+              "evidence_text": "The proponent must be in compliance with the standards established by the PCI Security Standards Council. At an appropriate time before a contract is entered into, the successful proponent will conduct an assessment of whether the proponent is PCI compliant by assessing the Attestation of"
+            }
+          ]
+        },
+        {
+          "temp_id": "r108",
+          "parent_temp_id": null,
+          "requirement_text": "The proponent must host their data in Canada.",
+          "normalized_requirement": "Host the proponent’s data in Canada.",
+          "category": "privacy",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "mandatory",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "1.08",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 9",
+              "evidence_text": "The proponent must host their data in Canada."
+            }
+          ]
+        },
+        {
+          "temp_id": "r109",
+          "parent_temp_id": null,
+          "requirement_text": "Proof/Certificates of Insurance: Upon entering into negotiations, provide SGI with valid certificates of insurance evidencing the listed coverage. If not currently possessed, obtain and submit before contract award.",
+          "normalized_requirement": "Provide valid certificates evidencing the listed insurance coverage during negotiations, or obtain and submit them before contract award.",
+          "category": "insurance",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "mandatory",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "1.09",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 10",
+              "evidence_text": "Proof/Certificates of Insurance: Upon entering into negotiations, provide SGI with valid certificates of insurance evidencing the listed coverage. If not currently possessed, obtain and submit before contract award."
+            }
+          ]
+        },
+        {
+          "temp_id": "r110",
+          "parent_temp_id": null,
+          "requirement_text": "Workers' Compensation Insurance: Provide evidence of good standing with the Workers’ Compensation Board in the province of performance, and maintain good standing throughout the term.",
+          "normalized_requirement": "Provide evidence of Workers’ Compensation Board good standing in the province of performance and maintain it throughout the term.",
+          "category": "insurance",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "mandatory",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "1.10",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 11",
+              "evidence_text": "Workers' Compensation Insurance: Provide evidence of good standing with the Workers’ Compensation Board in the province of performance, and maintain good standing throughout the term."
+            }
+          ]
+        },
+        {
+          "temp_id": "r111",
+          "parent_temp_id": null,
+          "requirement_text": "Commercial General Liability Insurance: Minimum $5,000,000 per occurrence; include products-completed operations, personal and advertising injury, protective liability, insured contract; SGI named as additional insured; various inclusions listed.",
+          "normalized_requirement": "Maintain commercial general liability insurance of at least $5,000,000 per occurrence, including the listed coverages, with SGI as additional insured; the source summarizes further inclusions as “various inclusions listed.”",
+          "category": "insurance",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "mandatory",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "1.11",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 12",
+              "evidence_text": "Commercial General Liability Insurance: Minimum $5,000,000 per occurrence; include products-completed operations, personal and advertising injury, protective liability, insured contract; SGI named as additional insured; various inclusions listed."
+            }
+          ]
+        },
+        {
+          "temp_id": "r112",
+          "parent_temp_id": null,
+          "requirement_text": "Automobile/Motor Liability Insurance: Minimum $2,000,000 per accident CSL for any automobile (owned, hired, non-owned).",
+          "normalized_requirement": "Maintain automobile/motor liability insurance with at least $2,000,000 per accident CSL for owned, hired, and non-owned automobiles.",
+          "category": "insurance",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "mandatory",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "1.12",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 13",
+              "evidence_text": "Automobile/Motor Liability Insurance: Minimum $2,000,000 per accident CSL for any automobile (owned, hired, non-owned)."
+            }
+          ]
+        },
+        {
+          "temp_id": "r113",
+          "parent_temp_id": null,
+          "requirement_text": "Professional Liability/Errors & Omissions Insurance: Minimum $5,000,000 for all services; coverage for employees and contractors; includes technology and operations coverage.",
+          "normalized_requirement": "Maintain at least $5,000,000 in professional liability/errors and omissions insurance for all services, covering employees, contractors, technology, and operations.",
+          "category": "insurance",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "mandatory",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "1.13",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 14",
+              "evidence_text": "Professional Liability/Errors & Omissions Insurance: Minimum $5,000,000 for all services; coverage for employees and contractors; includes technology and operations coverage."
+            }
+          ]
+        },
+        {
+          "temp_id": "r114",
+          "parent_temp_id": null,
+          "requirement_text": "Crime/Fidelity Insurance: Not less than $10,000 per loss; SGI named as obligee; bond proof upon execution and renewal.",
+          "normalized_requirement": "Maintain crime/fidelity insurance of at least $10,000 per loss, name SGI as obligee, and provide bond proof at execution and renewal.",
+          "category": "insurance",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "mandatory",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "1.14",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 15",
+              "evidence_text": "Crime/Fidelity Insurance: Not less than $10,000 per loss; SGI named as obligee; bond proof upon execution and renewal."
+            }
+          ]
+        },
+        {
+          "temp_id": "r115",
+          "parent_temp_id": null,
+          "requirement_text": "Cyber Liability Insurance: Minimum $5,000,000 coverage for network security incidents, cyberattacks, privacy breaches, and data loss.",
+          "normalized_requirement": "Maintain at least $5,000,000 in cyber liability coverage for the listed incidents and losses.",
+          "category": "insurance",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "mandatory",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "1.15",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 16",
+              "evidence_text": "Cyber Liability Insurance: Minimum $5,000,000 coverage for network security incidents, cyberattacks, privacy breaches, and data loss."
+            }
+          ]
+        },
+        {
+          "temp_id": "r201",
+          "parent_temp_id": null,
+          "requirement_text": "A brief description of the proponent; include overview of goods and services provided and relevant experience.",
+          "normalized_requirement": "Briefly describe the proponent, its goods and services, and relevant experience.",
+          "category": "experience",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "2.01",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 17",
+              "evidence_text": "A brief description of the proponent; include overview of goods and services provided and relevant experience."
+            }
+          ]
+        },
+        {
+          "temp_id": "r202",
+          "parent_temp_id": null,
+          "requirement_text": "A description of goods and services proponent has previously delivered and/or currently delivering, focusing on relevance to Deliverables.",
+          "normalized_requirement": "Describe previously or currently delivered goods and services relevant to the Deliverables.",
+          "category": "experience",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "2.02",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 18",
+              "evidence_text": "A description of goods and services proponent has previously delivered and/or currently delivering, focusing on relevance to Deliverables."
+            }
+          ]
+        },
+        {
+          "temp_id": "r203",
+          "parent_temp_id": null,
+          "requirement_text": "The roles and responsibilities of the proponent and any agents, employees and sub-contractors involved in providing Deliverables; identity of those performing those roles and their relevant expertise.",
+          "normalized_requirement": "Describe the roles, responsibilities, personnel, and relevant expertise of the proponent, agents, employees, and subcontractors involved in providing the Deliverables.",
+          "category": "staffing",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "2.03",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 19",
+              "evidence_text": "The roles and responsibilities of the proponent and any agents, employees and sub-contractors involved in providing Deliverables; identity of those performing those roles and their relevant expertise."
+            }
+          ]
+        },
+        {
+          "temp_id": "r204",
+          "parent_temp_id": null,
+          "requirement_text": "Knowledge, skills and expertise in recovering insurance debt, subrogation debt, and debt from customers across jurisdictions.",
+          "normalized_requirement": "Describe knowledge and expertise recovering insurance, subrogation, and cross-jurisdictional customer debt.",
+          "category": "experience",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "2.04",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 20",
+              "evidence_text": "Knowledge, skills and expertise in recovering insurance debt, subrogation debt, and debt from customers across jurisdictions."
+            }
+          ]
+        },
+        {
+          "temp_id": "r205",
+          "parent_temp_id": null,
+          "requirement_text": "Knowledge, skills and expertise in courteous and professional debt collection; compliance with federal, provincial, local laws across jurisdictions.",
+          "normalized_requirement": "Describe expertise in courteous, professional debt collection and compliance with laws across jurisdictions.",
+          "category": "compliance",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "2.05",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 21",
+              "evidence_text": "Knowledge, skills and expertise in courteous and professional debt collection; compliance with federal, provincial, local laws across jurisdictions."
+            }
+          ]
+        },
+        {
+          "temp_id": "r206",
+          "parent_temp_id": null,
+          "requirement_text": "Knowledge, skills and expertise in maintaining accurate records in a central database and stringent privacy/data security controls.",
+          "normalized_requirement": "Describe expertise in accurate centralized records and stringent privacy and data-security controls.",
+          "category": "security",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "2.06",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 22",
+              "evidence_text": "Knowledge, skills and expertise in maintaining accurate records in a central database and stringent privacy/data security controls."
+            }
+          ]
+        },
+        {
+          "temp_id": "r207",
+          "parent_temp_id": null,
+          "requirement_text": "Knowledge, skills and expertise in reporting debt collection activities, invoicing to client, and providing support services to customers and clients.",
+          "normalized_requirement": "Describe expertise in debt-collection reporting, client invoicing, and customer and client support.",
+          "category": "reporting",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "2.07",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 23",
+              "evidence_text": "Knowledge, skills and expertise in reporting debt collection activities, invoicing to client, and providing support services to customers and clients."
+            }
+          ]
+        },
+        {
+          "temp_id": "r208",
+          "parent_temp_id": null,
+          "requirement_text": "A description of how the proponent will provide the Deliverables, including a work plan and an organizational chart showing structuring of the working relationship with SGI.",
+          "normalized_requirement": "Describe the delivery approach and provide a work plan and organizational chart showing the working relationship with SGI.",
+          "category": "implementation",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "2.08",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 24",
+              "evidence_text": "A description of how the proponent will provide the Deliverables, including a work plan and an organizational chart showing structuring of the working relationship with SGI."
+            }
+          ]
+        },
+        {
+          "temp_id": "r209",
+          "parent_temp_id": null,
+          "requirement_text": "Value add – SGI is interested in breadth of the proponent’s solution and services; describe any value-added services, differentiators, and plans to respond to evolving market demands.",
+          "normalized_requirement": "Describe value-added services, differentiators, breadth of solution and services, and plans for evolving market demands.",
+          "category": "other",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "2.09",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 25",
+              "evidence_text": "Value add – SGI is interested in breadth of the proponent’s solution and services; describe any value-added services, differentiators, and plans to respond to evolving market demands."
+            }
+          ]
+        },
+        {
+          "temp_id": "r210",
+          "parent_temp_id": null,
+          "requirement_text": "Identify any professional affiliations or certifications (e.g., ACA International, AC, IACC).",
+          "normalized_requirement": "Identify professional affiliations and certifications.",
+          "category": "certification",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "2.10",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 26",
+              "evidence_text": "Identify any professional affiliations or certifications (e.g., ACA International, AC, IACC)."
+            }
+          ]
+        },
+        {
+          "temp_id": "r211",
+          "parent_temp_id": null,
+          "requirement_text": "Provide three references satisfactory to SGI, from clients who obtained similar goods/services in the last 3 years.",
+          "normalized_requirement": "Provide three SGI-satisfactory references from clients who obtained similar goods or services in the last three years.",
+          "category": "references",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "2.11",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 27",
+              "evidence_text": "Provide three references satisfactory to SGI, from clients who obtained similar goods/services in the last 3 years."
+            }
+          ]
+        },
+        {
+          "temp_id": "r301",
+          "parent_temp_id": null,
+          "requirement_text": "Ability to locate and collect on accounts referred to you by SGI and treat all outstanding accounts equally, unless specified by SGI. Based on the type of debt SGI will be assigning, outline your standard debt recovery processes, your level of performance, and the expected recovery rate. Describe",
+          "normalized_requirement": "Describe the ability and processes to locate and collect referred accounts, equal treatment unless SGI specifies otherwise, performance, and expected recovery rate; the supplied wording ends at “Describe”.",
+          "category": "operations",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "3.01",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 28",
+              "evidence_text": "Ability to locate and collect on accounts referred to you by SGI and treat all outstanding accounts equally, unless specified by SGI. Based on the type of debt SGI will be assigning, outline your standard debt recovery processes, your level of performance, and the expected recovery rate. Describe"
+            }
+          ]
+        },
+        {
+          "temp_id": "r302",
+          "parent_temp_id": null,
+          "requirement_text": "Ability to provide support services to customers who have been contacted for debt recovery. Outline the types of customer support available (e.g. toll-free telephone, email, chat), hours of availability, support response times, and if a 'live' representative can be reached. Identify languages",
+          "normalized_requirement": "Describe customer support channels, availability, response times, live representative access, and languages; the supplied wording ends at “Identify languages”.",
+          "category": "operations",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "3.02",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 29",
+              "evidence_text": "Ability to provide support services to customers who have been contacted for debt recovery. Outline the types of customer support available (e.g. toll-free telephone, email, chat), hours of availability, support response times, and if a 'live' representative can be reached. Identify languages"
+            }
+          ]
+        },
+        {
+          "temp_id": "r303",
+          "parent_temp_id": null,
+          "requirement_text": "Ability to securely store electronic data on the debt collection activities performed by your company. Identify data elements stored, required from SGI, experience supporting evidence for court, data retention, storage and archiving policies, ability to store debtor contact information, and ability",
+          "normalized_requirement": "Describe secure electronic storage for collection data, data elements, SGI data needs, court evidence, retention, storage and archiving policies, debtor contact information, and the further ability referenced in the incomplete source text.",
+          "category": "privacy",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "3.03",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 30",
+              "evidence_text": "Ability to securely store electronic data on the debt collection activities performed by your company. Identify data elements stored, required from SGI, experience supporting evidence for court, data retention, storage and archiving policies, ability to store debtor contact information, and ability"
+            }
+          ]
+        },
+        {
+          "temp_id": "r304",
+          "parent_temp_id": null,
+          "requirement_text": "Ability to provide support services directly to SGI. Describe contact support process for SGI staff, whether dedicated staff exist for SGI, workload prioritization with other clients, customer satisfaction tracking, days/hours availability to SGI, and ability to respond to ad-hoc information",
+          "normalized_requirement": "Describe direct SGI support, contact processes, dedicated staff, workload prioritization, satisfaction tracking, availability, and ad-hoc information response; the supplied wording ends mid-phrase.",
+          "category": "operations",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "3.04",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 31",
+              "evidence_text": "Ability to provide support services directly to SGI. Describe contact support process for SGI staff, whether dedicated staff exist for SGI, workload prioritization with other clients, customer satisfaction tracking, days/hours availability to SGI, and ability to respond to ad-hoc information"
+            }
+          ]
+        },
+        {
+          "temp_id": "r305",
+          "parent_temp_id": null,
+          "requirement_text": "Ability to report all eligible debt to credit reporting agencies (e.g., Equifax, Trans Union). Outline standard process for reporting, agencies, update frequency, and delisting process.",
+          "normalized_requirement": "Describe reporting eligible debt to credit agencies, including process, agencies, update frequency, and delisting.",
+          "category": "reporting",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "3.05",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 32",
+              "evidence_text": "Ability to report all eligible debt to credit reporting agencies (e.g., Equifax, Trans Union). Outline standard process for reporting, agencies, update frequency, and delisting process."
+            }
+          ]
+        },
+        {
+          "temp_id": "r306",
+          "parent_temp_id": null,
+          "requirement_text": "Ability to respond to customers in a timely manner regarding all collection practice complaints received verbally or in writing. Describe process for handling complaints, notifying SGI, and data elements to be provided to SGI; include transfer of complaints/tickets between parties.",
+          "normalized_requirement": "Describe timely complaint responses, complaint handling, SGI notification and data, and transfer of complaints or tickets between parties.",
+          "category": "operations",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "3.06",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 33",
+              "evidence_text": "Ability to respond to customers in a timely manner regarding all collection practice complaints received verbally or in writing. Describe process for handling complaints, notifying SGI, and data elements to be provided to SGI; include transfer of complaints/tickets between parties."
+            }
+          ]
+        },
+        {
+          "temp_id": "r307",
+          "parent_temp_id": null,
+          "requirement_text": "Ability to provide high-value debt recovery services in exchange for a reasonable commission rate paid by SGI. Describe approach to optimize debt recovery, commission payment expectations, circumstances for applicability, handling of debtor bankruptcies, and ability to create and review standard",
+          "normalized_requirement": "Describe high-value recovery services and commission approach, including recovery optimization, commission expectations, applicability, bankruptcies, and the stated standard-document capability; the supplied text ends mid-sentence.",
+          "category": "pricing",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "3.07",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 34",
+              "evidence_text": "Ability to provide high-value debt recovery services in exchange for a reasonable commission rate paid by SGI. Describe approach to optimize debt recovery, commission payment expectations, circumstances for applicability, handling of debtor bankruptcies, and ability to create and review standard"
+            }
+          ]
+        },
+        {
+          "temp_id": "r308",
+          "parent_temp_id": null,
+          "requirement_text": "Ability to consult with SGI for approval on any settlement payment arrangements with a debtor. Describe policy for settlements ranging from none to a percentage; retention of debt timeframe before deemed uncollectable.",
+          "normalized_requirement": "Describe consultation with SGI for settlement approval, settlement policies across the stated range, and the retention period before debt is deemed uncollectable.",
+          "category": "operations",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "3.08",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 35",
+              "evidence_text": "Ability to consult with SGI for approval on any settlement payment arrangements with a debtor. Describe policy for settlements ranging from none to a percentage; retention of debt timeframe before deemed uncollectable."
+            }
+          ]
+        },
+        {
+          "temp_id": "r309",
+          "parent_temp_id": null,
+          "requirement_text": "Ability to remit all debt collected on a timely and frequent basis. Describe remittance processes, proposed remittance schedule, and commission invoice disputes handling.",
+          "normalized_requirement": "Describe timely, frequent remittance processes and schedule, and handling of commission invoice disputes.",
+          "category": "pricing",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "3.09",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 36",
+              "evidence_text": "Ability to remit all debt collected on a timely and frequent basis. Describe remittance processes, proposed remittance schedule, and commission invoice disputes handling."
+            }
+          ]
+        },
+        {
+          "temp_id": "r310",
+          "parent_temp_id": null,
+          "requirement_text": "Ability to invoice SGI by business area for all debt recoveries completed and remitted to SGI. Describe invoice process, data elements on invoices, ability to invoice by SGI business area, reconciliation processes, scenarios for closing a debt without payment of commission, and dishonoured payments",
+          "normalized_requirement": "Describe invoicing by SGI business area, invoice data and process, reconciliation, debt closure without commission, and dishonoured-payment handling; the supplied wording ends mid-sentence.",
+          "category": "pricing",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "3.10",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 37",
+              "evidence_text": "Ability to invoice SGI by business area for all debt recoveries completed and remitted to SGI. Describe invoice process, data elements on invoices, ability to invoice by SGI business area, reconciliation processes, scenarios for closing a debt without payment of commission, and dishonoured payments"
+            }
+          ]
+        },
+        {
+          "temp_id": "r311",
+          "parent_temp_id": null,
+          "requirement_text": "Ability for SGI to call back debt without having to pay commission or a close-out fee. Describe situations where close-out fees apply and where they do not.",
+          "normalized_requirement": "Describe SGI’s ability to call back debt without commission or a close-out fee and the circumstances where close-out fees do or do not apply.",
+          "category": "pricing",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "3.11",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 38",
+              "evidence_text": "Ability for SGI to call back debt without having to pay commission or a close-out fee. Describe situations where close-out fees apply and where they do not."
+            }
+          ]
+        },
+        {
+          "temp_id": "r312",
+          "parent_temp_id": null,
+          "requirement_text": "Ability for SGI to reduce the original debt amount, in certain circumstances, without having to pay commission on the original full debt amount. Describe circumstances in which this would not apply.",
+          "normalized_requirement": "Describe when SGI can reduce the original debt without paying commission on the full original amount and circumstances where that does not apply.",
+          "category": "pricing",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "3.12",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 39",
+              "evidence_text": "Ability for SGI to reduce the original debt amount, in certain circumstances, without having to pay commission on the original full debt amount. Describe circumstances in which this would not apply."
+            }
+          ]
+        },
+        {
+          "temp_id": "r313",
+          "parent_temp_id": null,
+          "requirement_text": "Describe how your company is licensed and authorized under all applicable laws to carry on business as a collection agency and will maintain all such licenses and authority during the length of the agreement with SGI. Outline licenses to do business in Canada and how you would conduct business in",
+          "normalized_requirement": "Describe collection-agency licensing and authority, their maintenance during the agreement, Canadian business licenses, and the stated business-conduct information; the supplied wording ends mid-sentence.",
+          "category": "licensing",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "3.13",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 40",
+              "evidence_text": "Describe how your company is licensed and authorized under all applicable laws to carry on business as a collection agency and will maintain all such licenses and authority during the length of the agreement with SGI. Outline licenses to do business in Canada and how you would conduct business in"
+            }
+          ]
+        },
+        {
+          "temp_id": "r314",
+          "parent_temp_id": null,
+          "requirement_text": "Describe how your company abides by all applicable federal, provincial, and local laws, regulations, ordinances, statutes, and regulatory body decisions in all jurisdictions in which collection activities are being performed.",
+          "normalized_requirement": "Describe compliance with applicable laws and regulatory decisions wherever collection activities are performed.",
+          "category": "compliance",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "3.14",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 41",
+              "evidence_text": "Describe how your company abides by all applicable federal, provincial, and local laws, regulations, ordinances, statutes, and regulatory body decisions in all jurisdictions in which collection activities are being performed."
+            }
+          ]
+        },
+        {
+          "temp_id": "r315",
+          "parent_temp_id": null,
+          "requirement_text": "Describe how your company ensures that all collection activities are performed in a courteous and professional manner that is not detrimental to SGI's public image or reputation. This includes all techniques used to collect on accounts, all communications, and other dealings with customers and",
+          "normalized_requirement": "Describe how collection conduct, techniques, communications, and customer dealings remain courteous and professional and protect SGI’s reputation; the supplied wording ends mid-sentence.",
+          "category": "operations",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "3.15",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 42",
+              "evidence_text": "Describe how your company ensures that all collection activities are performed in a courteous and professional manner that is not detrimental to SGI's public image or reputation. This includes all techniques used to collect on accounts, all communications, and other dealings with customers and"
+            }
+          ]
+        },
+        {
+          "temp_id": "r316",
+          "parent_temp_id": null,
+          "requirement_text": "Describe how your company ensures that any persons performing collection activities on behalf of SGI have a satisfactory background/security check and will continue through the term of the Agreement. Include the process for ongoing updates.",
+          "normalized_requirement": "Describe satisfactory initial and continuing background or security checks for collection personnel and the update process.",
+          "category": "staffing",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "3.16",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 43",
+              "evidence_text": "Describe how your company ensures that any persons performing collection activities on behalf of SGI have a satisfactory background/security check and will continue through the term of the Agreement. Include the process for ongoing updates."
+            }
+          ]
+        },
+        {
+          "temp_id": "r317",
+          "parent_temp_id": null,
+          "requirement_text": "Describe your company's ability to provide detailed and summary collection reports including debtor details, debt particulars, business area, amount collected, amount outstanding, commission charged, and account status; describe types of standard reporting, frequency, detail level, and data",
+          "normalized_requirement": "Describe detailed and summary collection reports and their listed contents, standard report types, frequency, detail, and data; the supplied wording ends mid-sentence.",
+          "category": "reporting",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "3.17",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 44",
+              "evidence_text": "Describe your company's ability to provide detailed and summary collection reports including debtor details, debt particulars, business area, amount collected, amount outstanding, commission charged, and account status; describe types of standard reporting, frequency, detail level, and data"
+            }
+          ]
+        },
+        {
+          "temp_id": "r318",
+          "parent_temp_id": null,
+          "requirement_text": "Describe your company's ability to provide to SGI audit reports of collection activities; include types of audit reports, process for auditing and analyzing activity and correspondence, and whether you store recorded calls and duration of availability.",
+          "normalized_requirement": "Describe audit reports, audit and analysis processes for activity and correspondence, and recorded-call storage and availability duration.",
+          "category": "reporting",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "3.18",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 45",
+              "evidence_text": "Describe your company's ability to provide to SGI audit reports of collection activities; include types of audit reports, process for auditing and analyzing activity and correspondence, and whether you store recorded calls and duration of availability."
+            }
+          ]
+        },
+        {
+          "temp_id": "r319",
+          "parent_temp_id": null,
+          "requirement_text": "System Integration: The Service Provider will exchange account and payment data with SGI's financial and P&C insurance systems through secure, modern, standards-based interfaces; provide a list of integrated systems, supported integration mechanisms, authentication/SSO controls, self-service",
+          "normalized_requirement": "Describe the system integration solution for exchanging account and payment data with SGI systems, including integrated systems, mechanisms, authentication and SSO controls, and self-service; the supplied wording ends mid-sentence.",
+          "category": "implementation",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "3.19",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 46",
+              "evidence_text": "System Integration: The Service Provider will exchange account and payment data with SGI's financial and P&C insurance systems through secure, modern, standards-based interfaces; provide a list of integrated systems, supported integration mechanisms, authentication/SSO controls, self-service"
+            }
+          ]
+        },
+        {
+          "temp_id": "r3191",
+          "parent_temp_id": "r319",
+          "requirement_text": "List the financial, billing, and P&C insurance systems the solution has integrated with in production (name, vendor, integration method), including any experience with Guidewire BillingCenter and Oracle PeopleSoft Financials.",
+          "normalized_requirement": "List production-integrated financial, billing, and P&C insurance systems with name, vendor, and integration method, including experience with the named systems.",
+          "category": "implementation",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "3.19.1",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 47",
+              "evidence_text": "List the financial, billing, and P&C insurance systems the solution has integrated with in production (name, vendor, integration method), including any experience with Guidewire BillingCenter and Oracle PeopleSoft Financials."
+            }
+          ]
+        },
+        {
+          "temp_id": "r3192",
+          "parent_temp_id": "r319",
+          "requirement_text": "Specify supported integration mechanisms (e.g., REST/SOAP API, SFTP, webhook); include file formats, data schemas, and maximum exchange frequency.",
+          "normalized_requirement": "Specify supported integration mechanisms, file formats, data schemas, and maximum exchange frequency.",
+          "category": "implementation",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "3.19.2",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 48",
+              "evidence_text": "Specify supported integration mechanisms (e.g., REST/SOAP API, SFTP, webhook); include file formats, data schemas, and maximum exchange frequency."
+            }
+          ]
+        },
+        {
+          "temp_id": "r3193",
+          "parent_temp_id": "r319",
+          "requirement_text": "State authentication and authorization protocols (e.g., OAuth 2.0, OIDC, SAML 2.0, mutual TLS); confirm SSO support (Microsoft Entra ID) and RBAC.",
+          "normalized_requirement": "State authentication and authorization protocols and confirm Microsoft Entra ID SSO and RBAC support.",
+          "category": "security",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "3.19.3",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 49",
+              "evidence_text": "State authentication and authorization protocols (e.g., OAuth 2.0, OIDC, SAML 2.0, mutual TLS); confirm SSO support (Microsoft Entra ID) and RBAC."
+            }
+          ]
+        },
+        {
+          "temp_id": "r3194",
+          "parent_temp_id": "r319",
+          "requirement_text": "Describe self-service capability for SGI staff to inquire on account status and run ad-hoc reporting (portal, API, or data extract); state data latency (real-time vs batch) for each.",
+          "normalized_requirement": "Describe SGI staff self-service for account status and ad-hoc reporting, and state latency for each method.",
+          "category": "reporting",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "3.19.4",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 50",
+              "evidence_text": "Describe self-service capability for SGI staff to inquire on account status and run ad-hoc reporting (portal, API, or data extract); state data latency (real-time vs batch) for each."
+            }
+          ]
+        },
+        {
+          "temp_id": "r3195",
+          "parent_temp_id": "r319",
+          "requirement_text": "Commit to measurable service levels for integration availability, file/API processing turnaround, and error notification/remediation timelines.",
+          "normalized_requirement": "Commit to measurable service levels for integration availability, processing turnaround, and error notification and remediation timelines.",
+          "category": "implementation",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "3.19.5",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 51",
+              "evidence_text": "Commit to measurable service levels for integration availability, file/API processing turnaround, and error notification/remediation timelines."
+            }
+          ]
+        },
+        {
+          "temp_id": "r3196",
+          "parent_temp_id": "r319",
+          "requirement_text": "Confirm that all SGI data exchanged and stored remains within Canada; describe audit logging of SGI-initiated inquiries and data retrieval.",
+          "normalized_requirement": "Confirm Canadian residency for exchanged and stored SGI data and describe audit logging of SGI inquiries and retrievals.",
+          "category": "privacy",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "3.19.6",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 52",
+              "evidence_text": "Confirm that all SGI data exchanged and stored remains within Canada; describe audit logging of SGI-initiated inquiries and data retrieval."
+            }
+          ]
+        },
+        {
+          "temp_id": "r401",
+          "parent_temp_id": null,
+          "requirement_text": "The application/solution/service leverages a role-based access control (RBAC) security model following the principles of least privilege and need to know. Proponent should describe how this is achieved.",
+          "normalized_requirement": "Describe how the RBAC model follows least-privilege and need-to-know principles.",
+          "category": "security",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "4.01",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 53",
+              "evidence_text": "The application/solution/service leverages a role-based access control (RBAC) security model following the principles of least privilege and need to know. Proponent should describe how this is achieved."
+            }
+          ]
+        },
+        {
+          "temp_id": "r402",
+          "parent_temp_id": null,
+          "requirement_text": "The application/solution/service supports multi-factor authentication (MFA) for all user accounts; specify supported methods and limitations.",
+          "normalized_requirement": "Support MFA for all user accounts and specify methods and limitations.",
+          "category": "security",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "4.02",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 54",
+              "evidence_text": "The application/solution/service supports multi-factor authentication (MFA) for all user accounts; specify supported methods and limitations."
+            }
+          ]
+        },
+        {
+          "temp_id": "r403",
+          "parent_temp_id": null,
+          "requirement_text": "The application/solution/service supports a strong password policy (minimum length, complexity, etc.).",
+          "normalized_requirement": "Support a strong password policy, including minimum length and complexity.",
+          "category": "security",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "4.03",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 55",
+              "evidence_text": "The application/solution/service supports a strong password policy (minimum length, complexity, etc.)."
+            }
+          ]
+        },
+        {
+          "temp_id": "r404",
+          "parent_temp_id": null,
+          "requirement_text": "Secure session management: automatic session timeout and invalidation upon logout or inactivity.",
+          "normalized_requirement": "Provide automatic session timeout and invalidate sessions on logout or inactivity.",
+          "category": "security",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "4.04",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 56",
+              "evidence_text": "Secure session management: automatic session timeout and invalidation upon logout or inactivity."
+            }
+          ]
+        },
+        {
+          "temp_id": "r405",
+          "parent_temp_id": null,
+          "requirement_text": "Ability to revoke access for users who no longer require access to the application or data.",
+          "normalized_requirement": "Enable revocation of access for users who no longer need application or data access.",
+          "category": "security",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "4.05",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 57",
+              "evidence_text": "Ability to revoke access for users who no longer require access to the application or data."
+            }
+          ]
+        },
+        {
+          "temp_id": "r406",
+          "parent_temp_id": null,
+          "requirement_text": "Passwords are encrypted; administrators cannot view passwords.",
+          "normalized_requirement": "Encrypt passwords so administrators cannot view them.",
+          "category": "security",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "4.06",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 58",
+              "evidence_text": "Passwords are encrypted; administrators cannot view passwords."
+            }
+          ]
+        },
+        {
+          "temp_id": "r407",
+          "parent_temp_id": null,
+          "requirement_text": "The proponent provides assurances about the effectiveness of their technical data protection controls through industry-recognized assessments (SOC2 Type 2, PCI-DSS, PA-DSS or similar); certification preferred; otherwise describe substantially similar internal controls.",
+          "normalized_requirement": "Provide recognized assessment assurances for technical data-protection controls, preferably certification, or describe substantially similar internal controls.",
+          "category": "security",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "4.07",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 59",
+              "evidence_text": "The proponent provides assurances about the effectiveness of their technical data protection controls through industry-recognized assessments (SOC2 Type 2, PCI-DSS, PA-DSS or similar); certification preferred; otherwise describe substantially similar internal controls."
+            }
+          ]
+        },
+        {
+          "temp_id": "r408",
+          "parent_temp_id": null,
+          "requirement_text": "All data in transit and at rest encrypted using industry-standard algorithms (e.g., AES-256, TLS 1.2+); no plain text transmission.",
+          "normalized_requirement": "Encrypt data in transit and at rest using industry-standard algorithms and do not transmit it in plain text.",
+          "category": "security",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "4.08",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 60",
+              "evidence_text": "All data in transit and at rest encrypted using industry-standard algorithms (e.g., AES-256, TLS 1.2+); no plain text transmission."
+            }
+          ]
+        },
+        {
+          "temp_id": "r409",
+          "parent_temp_id": null,
+          "requirement_text": "All user and administrative activities (logins, data access, configuration changes, etc.) are audited and logged for security investigations.",
+          "normalized_requirement": "Audit and log user and administrative activities for security investigations.",
+          "category": "security",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "4.09",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 61",
+              "evidence_text": "All user and administrative activities (logins, data access, configuration changes, etc.) are audited and logged for security investigations."
+            }
+          ]
+        },
+        {
+          "temp_id": "r410",
+          "parent_temp_id": null,
+          "requirement_text": "Robust security breach protocol with immediate notification, timely information, and coordination with SGI's incident response team; assessment and recovery.",
+          "normalized_requirement": "Describe a breach protocol with immediate notification, timely information, coordination with SGI, assessment, and recovery.",
+          "category": "security",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "4.10",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 62",
+              "evidence_text": "Robust security breach protocol with immediate notification, timely information, and coordination with SGI's incident response team; assessment and recovery."
+            }
+          ]
+        },
+        {
+          "temp_id": "r411",
+          "parent_temp_id": null,
+          "requirement_text": "Disaster recovery plan to ensure business continuity; indicate frequency of tests and site redundancy.",
+          "normalized_requirement": "Describe the disaster recovery plan, test frequency, and site redundancy.",
+          "category": "operations",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "4.11",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 63",
+              "evidence_text": "Disaster recovery plan to ensure business continuity; indicate frequency of tests and site redundancy."
+            }
+          ]
+        },
+        {
+          "temp_id": "r412",
+          "parent_temp_id": null,
+          "requirement_text": "All SGI data hosted/used by the vendor's solution must be isolated from data of other customers; describe how achieved.",
+          "normalized_requirement": "Isolate all SGI data from other customers’ data and describe how.",
+          "category": "security",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "mandatory",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "4.12",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 64",
+              "evidence_text": "All SGI data hosted/used by the vendor's solution must be isolated from data of other customers; describe how achieved."
+            }
+          ]
+        },
+        {
+          "temp_id": "r413",
+          "parent_temp_id": null,
+          "requirement_text": "The application/solution/service undergoes regular security assessments, including penetration testing and vulnerability scans; remediation plans must be made available to SGI.",
+          "normalized_requirement": "Perform regular security assessments, including penetration tests and vulnerability scans, and make remediation plans available to SGI.",
+          "category": "security",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "mandatory",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "4.13",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 65",
+              "evidence_text": "The application/solution/service undergoes regular security assessments, including penetration testing and vulnerability scans; remediation plans must be made available to SGI."
+            }
+          ]
+        },
+        {
+          "temp_id": "r414",
+          "parent_temp_id": null,
+          "requirement_text": "Maintain an effective third-party risk management program, assessing security posture of subcontractors/suppliers to meet equivalent security requirements; specify integral third-party relationships.",
+          "normalized_requirement": "Maintain a third-party risk program that assesses subcontractor and supplier security against equivalent requirements, and identify integral third parties.",
+          "category": "security",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "4.14",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 66",
+              "evidence_text": "Maintain an effective third-party risk management program, assessing security posture of subcontractors/suppliers to meet equivalent security requirements; specify integral third-party relationships."
+            }
+          ]
+        },
+        {
+          "temp_id": "r415",
+          "parent_temp_id": null,
+          "requirement_text": "Robust API security measures including authentication, rate limiting, and input validation to protect against API vulnerabilities.",
+          "normalized_requirement": "Use API authentication, rate limiting, input validation, and other robust measures against API vulnerabilities.",
+          "category": "security",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "4.15",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 67",
+              "evidence_text": "Robust API security measures including authentication, rate limiting, and input validation to protect against API vulnerabilities."
+            }
+          ]
+        },
+        {
+          "temp_id": "r416",
+          "parent_temp_id": null,
+          "requirement_text": "Privacy by Design: Demonstrate compliance with Privacy by Design seven foundational principles in all system design and architecture (link provided).",
+          "normalized_requirement": "Demonstrate compliance with the seven Privacy by Design foundational principles in system design and architecture.",
+          "category": "privacy",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "4.16",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 68",
+              "evidence_text": "Privacy by Design: Demonstrate compliance with Privacy by Design seven foundational principles in all system design and architecture (link provided)."
+            }
+          ]
+        },
+        {
+          "temp_id": "r417",
+          "parent_temp_id": null,
+          "requirement_text": "Data Collection and Disclosure: Obtain customer consent when collecting/using/disclosing personal information beyond statutory obligations, per jurisdictional privacy laws.",
+          "normalized_requirement": "Obtain customer consent for personal-information collection, use, or disclosure beyond statutory obligations, as required by jurisdictional privacy laws.",
+          "category": "privacy",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "mandatory",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "4.17",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 69",
+              "evidence_text": "Data Collection and Disclosure: Obtain customer consent when collecting/using/disclosing personal information beyond statutory obligations, per jurisdictional privacy laws."
+            }
+          ]
+        },
+        {
+          "temp_id": "r418",
+          "parent_temp_id": null,
+          "requirement_text": "Withdraw Consent: Customers must be able to withdraw consent for collection/use/disclosure in accordance with legal/contractual restrictions and reasonable notice.",
+          "normalized_requirement": "Allow customers to withdraw consent subject to legal and contractual restrictions and reasonable notice.",
+          "category": "privacy",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "mandatory",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "4.18",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 70",
+              "evidence_text": "Withdraw Consent: Customers must be able to withdraw consent for collection/use/disclosure in accordance with legal/contractual restrictions and reasonable notice."
+            }
+          ]
+        },
+        {
+          "temp_id": "r419",
+          "parent_temp_id": null,
+          "requirement_text": "Privacy Breach: The proponent must have the ability to investigate actual or alleged breaches; include detailed log information and incident reporting as per formal incident response policies.",
+          "normalized_requirement": "Be able to investigate actual or alleged privacy breaches and provide detailed logs and incident reporting under formal incident-response policies.",
+          "category": "privacy",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "mandatory",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "4.19",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 71",
+              "evidence_text": "Privacy Breach: The proponent must have the ability to investigate actual or alleged breaches; include detailed log information and incident reporting as per formal incident response policies."
+            }
+          ]
+        },
+        {
+          "temp_id": "r420",
+          "parent_temp_id": null,
+          "requirement_text": "Access to Information: Ensure compliance when customers request access to their personal information.",
+          "normalized_requirement": "Comply with requirements when customers request access to their personal information.",
+          "category": "privacy",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "4.20",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 72",
+              "evidence_text": "Access to Information: Ensure compliance when customers request access to their personal information."
+            }
+          ]
+        },
+        {
+          "temp_id": "r421",
+          "parent_temp_id": null,
+          "requirement_text": "Safeguards: Protect customer personal information in compliance with laws and best practices.",
+          "normalized_requirement": "Protect customer personal information in accordance with laws and best practices.",
+          "category": "privacy",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "4.21",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 73",
+              "evidence_text": "Safeguards: Protect customer personal information in compliance with laws and best practices."
+            }
+          ]
+        },
+        {
+          "temp_id": "r422",
+          "parent_temp_id": null,
+          "requirement_text": "Openness: SGI may access the privacy policies and procedures; provide access on request.",
+          "normalized_requirement": "Provide SGI access to privacy policies and procedures upon request.",
+          "category": "privacy",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "4.22",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 74",
+              "evidence_text": "Openness: SGI may access the privacy policies and procedures; provide access on request."
+            }
+          ]
+        },
+        {
+          "temp_id": "r423",
+          "parent_temp_id": null,
+          "requirement_text": "Accuracy: Debtor personal information can be challenged for accuracy under applicable laws.",
+          "normalized_requirement": "Allow debtor personal information to be challenged for accuracy under applicable laws.",
+          "category": "privacy",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "4.23",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 75",
+              "evidence_text": "Accuracy: Debtor personal information can be challenged for accuracy under applicable laws."
+            }
+          ]
+        },
+        {
+          "temp_id": "r424",
+          "parent_temp_id": null,
+          "requirement_text": "Audit Logs: Solution enables SGI to conduct ongoing risk-based audits on access to information.",
+          "normalized_requirement": "Enable SGI to conduct ongoing risk-based audits of information access.",
+          "category": "privacy",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "4.24",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 76",
+              "evidence_text": "Audit Logs: Solution enables SGI to conduct ongoing risk-based audits on access to information."
+            }
+          ]
+        },
+        {
+          "temp_id": "r425",
+          "parent_temp_id": null,
+          "requirement_text": "User Behavior Analysis: detect anomalies in user access behavior; ability to run ad-hoc and regular user access reports.",
+          "normalized_requirement": "Detect anomalous user-access behavior and support ad-hoc and regular user-access reports.",
+          "category": "security",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "4.25",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 77",
+              "evidence_text": "User Behavior Analysis: detect anomalies in user access behavior; ability to run ad-hoc and regular user access reports."
+            }
+          ]
+        },
+        {
+          "temp_id": "r426",
+          "parent_temp_id": null,
+          "requirement_text": "Data Anonymization: When needed, enable data anonymization to support electronic records, retention, reporting, analysis, and rating.",
+          "normalized_requirement": "Enable data anonymization when needed to support electronic records, retention, reporting, analysis, and rating.",
+          "category": "privacy",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "4.26",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 78",
+              "evidence_text": "Data Anonymization: When needed, enable data anonymization to support electronic records, retention, reporting, analysis, and rating."
+            }
+          ]
+        },
+        {
+          "temp_id": "r427",
+          "parent_temp_id": null,
+          "requirement_text": "Ethical Use of AI: If AI tools are used, provide documentation describing capabilities and limitations.",
+          "normalized_requirement": "If AI tools are used, provide documentation of their capabilities and limitations.",
+          "category": "other",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "4.27",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 79",
+              "evidence_text": "Ethical Use of AI: If AI tools are used, provide documentation describing capabilities and limitations."
+            }
+          ]
+        },
+        {
+          "temp_id": "r428",
+          "parent_temp_id": null,
+          "requirement_text": "Questions regarding legislative environment for SGI’s Data: provide data residency, notification, defense, disclosure response processes, and privacy statements; provide privacy contact details.",
+          "normalized_requirement": "Provide information on data residency, notification, defense and disclosure-response processes, privacy statements, and privacy contact details.",
+          "category": "privacy",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "4.28",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 80",
+              "evidence_text": "Questions regarding legislative environment for SGI’s Data: provide data residency, notification, defense, disclosure response processes, and privacy statements; provide privacy contact details."
+            }
+          ]
+        },
+        {
+          "temp_id": "r429",
+          "parent_temp_id": null,
+          "requirement_text": "Authority over Corporate Information: SGI retains ownership and authority over all SGI information retained in the solution.",
+          "normalized_requirement": "Confirm SGI’s ownership and authority over all SGI information retained in the solution.",
+          "category": "contractual",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "4.29",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 81",
+              "evidence_text": "Authority over Corporate Information: SGI retains ownership and authority over all SGI information retained in the solution."
+            }
+          ]
+        },
+        {
+          "temp_id": "r430",
+          "parent_temp_id": null,
+          "requirement_text": "The solution enables segregation of SGI information so it is not used beyond contract terms.",
+          "normalized_requirement": "Segregate SGI information so it is not used beyond the contract terms.",
+          "category": "privacy",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "4.30",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 82",
+              "evidence_text": "The solution enables segregation of SGI information so it is not used beyond contract terms."
+            }
+          ]
+        },
+        {
+          "temp_id": "r431",
+          "parent_temp_id": null,
+          "requirement_text": "Retention: The solution flags SGI information eligible for destruction and provides destruction in accordance with SGI’s disposition procedure; support anonymization to enable destruction.",
+          "normalized_requirement": "Flag SGI information eligible for destruction, destroy it under SGI’s disposition procedure, and support anonymization to enable destruction.",
+          "category": "privacy",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "4.31",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 83",
+              "evidence_text": "Retention: The solution flags SGI information eligible for destruction and provides destruction in accordance with SGI’s disposition procedure; support anonymization to enable destruction."
+            }
+          ]
+        },
+        {
+          "temp_id": "r432",
+          "parent_temp_id": null,
+          "requirement_text": "Data portability: Ability to export SGI information in a usable form and then delete after end of program.",
+          "normalized_requirement": "Enable export of SGI information in usable form and deletion after the program ends.",
+          "category": "privacy",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "4.32",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 84",
+              "evidence_text": "Data portability: Ability to export SGI information in a usable form and then delete after end of program."
+            }
+          ]
+        },
+        {
+          "temp_id": "r433",
+          "parent_temp_id": null,
+          "requirement_text": "If AI is used, provide documentation on capabilities and limitations; include legislative environment questions related to SGI data.",
+          "normalized_requirement": "If AI is used, document its capabilities and limitations and address legislative-environment questions related to SGI data.",
+          "category": "privacy",
+          "kind": "question",
+          "heading_level": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "4.33",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 85",
+              "evidence_text": "If AI is used, provide documentation on capabilities and limitations; include legislative environment questions related to SGI data."
+            }
+          ]
+        }
+      ],
+      "required_artifacts": [
+        {
+          "name": "certificates of insurance",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "6f9c8b6c-cdd2-42b7-9d80-cb3565a207ea",
+              "locator_type": "row",
+              "locator_value": "Questions row 10",
+              "evidence_text": "Proof/Certificates of Insurance: Upon entering into negotiations, provide SGI with valid certificates of insurance evidencing the listed coverage. If not currently possessed, obtain and submit before contract award."
+            }
+          ]
+        }
+      ]
+    },
+    "failure": null
+  }
+}

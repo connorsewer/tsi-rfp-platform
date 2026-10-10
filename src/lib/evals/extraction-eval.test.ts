@@ -64,6 +64,21 @@ describe("extraction eval scoring (AI plan 2.1)", () => {
     expect(s.extra).toHaveLength(0);
   });
 
+  it("finds a label in adjacent rows under one heading that carry it only together, never in rows apart", () => {
+    // Maple Ridge 117 and 118: the source puts the deadline and the method on two lines, and so does the extractor.
+    const label = { id: "2-submit", text: "Proposal submission deadline October 30, 2026 electronic upload to the bids portal BC Bid", mandatory: true };
+    const deadline = row("d", "Proposal submission deadline: October 30, 2026, 2:00 PM Pacific Time", { parent_ref: "h", kind: "instruction" });
+    const method = row("m", "Submission method: electronic upload to the City's bids portal (BC Bid).", { parent_ref: "h", kind: "instruction" });
+    const late = row("l", "Late proposals will not be accepted.", { parent_ref: "h", kind: "instruction" });
+    const s = scoreExtraction([label], [deadline, method, late]);
+    expect(s).toMatchObject({ found: 1, mandatory_recall: 1, joined: 2, matches: { "2-submit": "d" } });
+    expect(s.extra.map((e) => e.ref)).toEqual(["l"]);
+
+    // Not adjacent, or under different headings: still a miss and two extras.
+    expect(scoreExtraction([label], [deadline, late, method]).found).toBe(0);
+    expect(scoreExtraction([label], [deadline, { ...method, parent_ref: "other" }]).found).toBe(0);
+  });
+
   it("adds cases up by label and row", () => {
     const a = scoreExtraction(labels, [row("a", "hold a valid collection agency licence in British Columbia")]);
     const b = scoreExtraction(labels, [row("b", "store all City data in Canada"), row("n", "noise row about nothing")]);
