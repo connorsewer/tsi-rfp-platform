@@ -9,6 +9,9 @@
     "source": "buyer_file",
     "text": "AI assistants: replace the kick-off questions with one question, Is this a renewal."
   },
+  "targets": [
+    "plan_set_kickoff_questions"
+  ],
   "say": [
     "What should the kick-off cover for this one?"
   ],
