@@ -23,6 +23,12 @@ describe("the shortcuts sheet", () => {
     ]);
   });
 
+  // R8: Conversations opens by a chord in the panel, not ⌘⇧O (the browsers' bookmarks and library).
+  it("lists the chord that opens your conversations while Ask is open", () => {
+    const entries = [entry({ keys: "g c", label: "Your conversations", group: "Ask", layer: "ask", within: mounted })];
+    expect(liveGroups(entries)).toEqual([{ title: "Ask", keys: [["G then C", "Your conversations"]] }]);
+  });
+
   it("leaves Ask's keys out while the panel isn't on the page", () => {
     const entries = [entry({ keys: "escape", label: "Stop the answer", group: "Ask", layer: "ask", within: { current: null } })];
     expect(liveGroups(entries)).toEqual([]);

@@ -291,14 +291,14 @@ export const TurnView = memo(function TurnView({
 
 const NO_ROWS: ChangeRow[] = [];
 
-/** R2: what was pinned on this message, from its saved part, as it read when it was sent; a count while that copy is on its way. */
+/** R2: what was added to this message, from its saved part, as it read when it was sent; a count while that copy is on its way. */
 function PinnedLine({ turn }: { turn: ShownTurn }) {
   const sent = turn.context?.items?.length ?? 0;
   if (turn.pinned?.length) {
     const names = turn.pinned.map((p) => (p.label ? `${KIND_WORD[p.kind]} · ${p.label}` : `${KIND_WORD[p.kind]} · not found`));
-    return <p className="text-meta text-tertiary">Pinned: {names.join(", ")}</p>;
+    return <p className="text-meta text-tertiary">Added: {names.join(", ")}</p>;
   }
-  return sent ? <p className="text-meta text-tertiary">{sent === 1 ? "With 1 pinned record" : `With ${sent} pinned records`}</p> : null;
+  return sent ? <p className="text-meta text-tertiary">{sent === 1 ? "With 1 added record" : `With ${sent} added records`}</p> : null;
 }
 
 /**

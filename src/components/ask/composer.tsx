@@ -84,7 +84,7 @@ export function Composer({
   onUnqueue: () => void;
   attached: Attached;
   onDetach: (what: keyof Attached) => void;
-  /** R2: the records pinned with "Add to Ask", each a chip with its own remove. */
+  /** R2: the records added with "Add to Ask", each a chip with its own remove. */
   pins: readonly Pin[];
   /** Said once in the chip row when a ninth pin made the oldest come off; plain text, no live region. */
   pinNote: string | null;
@@ -167,7 +167,7 @@ export function Composer({
       <div className="flex flex-wrap gap-1.5">
         {page && <Chip>{page}</Chip>}
         {pins.map((pin) => (
-          <Chip key={`${pin.kind}:${pin.id}`} onRemove={() => onUnpin(pin)} label={`Unpin ${pin.label}`}>
+          <Chip key={`${pin.kind}:${pin.id}`} onRemove={() => onUnpin(pin)} label={`Remove ${pin.label}`}>
             <span className="text-tertiary">{KIND_WORD[pin.kind]} · </span>
             {pin.label}
           </Chip>

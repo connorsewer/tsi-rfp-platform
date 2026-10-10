@@ -350,7 +350,7 @@ class Stays extends Error {
  * (WO-ask S2e: such runs are charged to their starter and carry the turn). A row whose worker went
  * quiet reads as stopped.
  */
-function stillWriting(db: Db, turn_id: string): "drafting" | "run" | null {
+export function stillWriting(db: Db, turn_id: string): "drafting" | "run" | null {
   const live = db
     .select()
     .from(jobs)

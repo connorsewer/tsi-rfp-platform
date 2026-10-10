@@ -176,7 +176,7 @@ export const resolve = (db: Db, fx: AskFixture, text: string): string => text.re
  * changed, with the prompt kept behind each run (G-27b). Every other table is the app's, and a
  * read leaves it as it was.
  */
-const OWN = new Set(["ask_conversations", "ask_turns", "ask_parts", "ai_runs", "action_calls", "prompts", "prompt_texts"]);
+const OWN = new Set(["ask_conversations", "ask_conversation_rfps", "ask_turns", "ask_parts", "ai_runs", "action_calls", "prompts", "prompt_texts"]);
 
 export type Snapshot = Map<string, Map<string, number>>;
 

@@ -27,8 +27,7 @@ export const MAX_ITEMS = 8;
 /** About how much of one record the model reads, so a full tray of eight is about one page read's size. */
 const ITEM_CHARS = 3_000;
 
-/** The data part a message's pins ride on, as they read when it was sent. */
-export const ITEMS_PART = "data-items";
+export { ITEMS_PART } from "./pins";
 
 /** What a pin reads as when the person can't see it, or it isn't there: one sentence for every reason. */
 export const NOT_FOUND = sentence(REFUSALS.item_unread());

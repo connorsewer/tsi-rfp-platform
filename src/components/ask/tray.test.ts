@@ -10,7 +10,7 @@ const pin = (n: number, extra: Partial<Pin> = {}): Pin => ({ kind: "task", id: `
 const src = (path: string) => readFileSync(join(process.cwd(), path), "utf8");
 
 describe("the tray", () => {
-  it("keeps each record once, where it was first pinned", () => {
+  it("keeps each record once, where it was first added", () => {
     const { tray, dropped } = pinInto([pin(1), pin(2)], [pin(1), pin(3)]);
     expect(tray.map((p) => p.id)).toEqual(["t1", "t2", "t3"]);
     expect(dropped).toEqual([]);
@@ -22,7 +22,7 @@ describe("the tray", () => {
     expect(tray).toHaveLength(TRAY_MAX);
     expect(tray.at(-1)?.id).toBe("t9");
     expect(dropped.map((p) => p.id)).toEqual(["t1"]);
-    expect(droppedLine(dropped)).toBe("Ask holds 8 pinned records, so Task 1 came off.");
+    expect(droppedLine(dropped)).toBe("Ask holds 8 added records, so Task 1 came off.");
     expect(droppedLine([])).toBeNull();
   });
 
@@ -53,7 +53,7 @@ describe("Add to Ask on the row menus", () => {
 
   it("chips carry their own remove, and the tray adds no live region and no link", () => {
     const s = src("src/components/ask/composer.tsx");
-    expect(s).toMatch(/`Unpin \$\{/);
+    expect(s).toMatch(/`Remove \$\{/);
     const block = s.slice(s.indexOf("pins"), s.lastIndexOf("pinNote") + 200);
     expect(block).not.toMatch(/role="status"|aria-live|<a |TextLink|href=/);
   });
@@ -62,6 +62,6 @@ describe("Add to Ask on the row menus", () => {
     const s = src("src/components/ask/ask-panel.tsx");
     const fresh = s.slice(s.indexOf("const newConversation"), s.indexOf("const newConversation") + 300);
     expect(fresh).toMatch(/setPins\(\[\]\)/);
-    expect(s).toMatch(/c\.conversation_id !== askId\) \{\s*setPins\(\[\]\)/);
+    expect(s).toMatch(/onPick=\{\(id\) => \{[^}]*if \(id !== askId\) \{\s*setPins\(\[\]\)/);
   });
 });

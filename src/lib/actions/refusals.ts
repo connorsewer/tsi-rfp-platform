@@ -132,6 +132,9 @@ export const REFUSALS = {
   // ------------------------------------------------------------------ Ask's conversations and turns
   signed_out: () => ({ code: "not_allowed", did: "Ask can't answer", why: "you're signed out", next: "Sign in again to use Ask." }),
   conversation_missing: () => ({ code: "not_allowed", did: "That conversation can't be opened", why: "it isn't one of yours, or its link is wrong", next: "What you ask next starts a new one." }),
+  conversation_running: () => ({ code: "invalid_input", did: "That conversation wasn't deleted", why: "Ask is still working in it", next: "Delete it once that finishes." }),
+  conversation_card_waiting: () => ({ code: "invalid_input", did: "That conversation wasn't deleted", why: "its card on Needs you is still waiting", next: "Decide it first." }),
+  conversation_title: () => ({ code: "invalid_input", did: "The name wasn't changed", why: "a conversation's name is 1 to 80 characters", next: "Type a shorter name, or press Esc to keep it." }),
   turn_missing: () => ({ code: "not_allowed", did: "Nothing was done", why: "that turn isn't one of yours, or it no longer exists", next: "Open the conversation again from Your conversations." }),
   message_empty: () => ({ code: "invalid_input", did: "Nothing was sent", why: "the message is empty", next: "Type a question first." }),
   edit_unfinished: () => ({ code: "invalid_input", did: "That question wasn't edited", why: "only a finished question in this conversation can be", next: "Wait for its answer, or ask a new one." }),
