@@ -56,7 +56,7 @@ export type Piece =
   | { kind: "clarify"; q: Clarify }
   | { kind: "card"; id: string; says: string; read: Array<{ href: string; page: string }> }
   | ({ kind: "download" } & WordCopy)
-  | { kind: "block"; block: TableBlock }
+  | { kind: "block"; block: TableBlock; call?: string }
   | { kind: "block-says"; says: string }
   | { kind: "block-waiting" }
   | { kind: "refused"; says: string }
@@ -132,7 +132,7 @@ export function pieces(parts: Part[], live: boolean): Piece[] {
       } else if (t.output?.ok) {
         const block = blockOf(t.output);
         const says = blockSays(t.output);
-        if (block) push({ kind: "block", block });
+        if (block) push({ kind: "block", block, call: t.toolCallId });
         else if (says) push({ kind: "block-says", says });
       }
     } else if (isTool(p) && toolName(p as ToolPart) === "word_copy") {
@@ -266,7 +266,7 @@ export const TurnView = memo(function TurnView({
           <WordLink key={i} copy={piece} />
         ) : piece.kind === "block" ? (
           <BlockBoundary key={i} fallback={<BlockSays says={piece.block.says} opens={piece.block.opens} />}>
-            <TableBlockView block={piece.block} say={actions.say} onWide={actions.wide && ((opener) => actions.wide?.(piece.block, turn, opener))} />
+            <TableBlockView block={piece.block} say={actions.say} onWide={actions.wide && ((opener) => actions.wide?.(piece.block, turn, opener))} add={mine && !turn.live && piece.call ? { turn_id: turn.turn_id, call: piece.call } : undefined} />
           </BlockBoundary>
         ) : piece.kind === "block-says" ? (
           <BlockSays key={i} says={piece.says} />

@@ -31,7 +31,8 @@ import { isStagingCopy } from "@/lib/shell/site-env";
 import { ZoneProvider } from "@/components/shell/zone";
 import { viewerZone } from "@/lib/shell/viewer-zone";
 import { teamZone } from "@/lib/time/zone";
-import { askOn } from "@/lib/ask/flag";
+import { askBlocksOn, askOn } from "@/lib/ask/flag";
+import { InsightsAddProvider } from "@/components/insights/add-provider";
 import "./globals.css";
 
 const geist = Geist({ variable: "--font-sans", subsets: ["latin"], display: "swap" });
@@ -102,6 +103,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <NuqsAdapter>
               <PolicyProvider values={clientPolicy()}>
                 <EmailProvider on={emailOn(getDb())}>
+                  <InsightsAddProvider on={signInOn() && askBlocksOn()}>
                   <SignedInProvider name={name}>
                     <TooltipProvider>
                       <Suspense>
@@ -119,6 +121,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                       </Suspense>
                     </TooltipProvider>
                   </SignedInProvider>
+                  </InsightsAddProvider>
                 </EmailProvider>
               </PolicyProvider>
             </NuqsAdapter>

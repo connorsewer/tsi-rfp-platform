@@ -1616,6 +1616,31 @@ export const ask_conversation_rfps = sqliteTable(
 );
 
 /**
+ * D-191. A table Ask drew, added by its person to Insights: the question, never the answer. Filled
+ * again from its page for whoever looks, every time Insights opens (lib/insights/kept.ts). It holds
+ * no cell, no text and no turn, so deleting the conversation it came from leaves it. `rfp_id` is the
+ * page's RFP, so deleting the RFP (D-145) takes it; null for a page that belongs to none.
+ */
+export const insight_tables = sqliteTable(
+  "insight_tables",
+  {
+    table_id: uuid().primaryKey(),
+    actor_id: text().notNull(),
+    title: text().notNull(),
+    block: text({ enum: ["table"] }).notNull(),
+    /** The page as reads of it are matched (`pageKey`): its path and its query. */
+    from_path: text().notNull(),
+    list: text().notNull(),
+    columns: json<string[]>().notNull(),
+    sort: json<{ by: string; dir: "asc" | "desc" }>(),
+    row_limit: integer(),
+    rfp_id: text().references(() => rfp_opportunities.rfp_id, { onDelete: "cascade" }),
+    created_at: now().notNull(),
+  },
+  (t) => [index("insight_tables_actor_idx").on(t.actor_id, t.created_at), index("insight_tables_rfp_idx").on(t.rfp_id)],
+);
+
+/**
  * G-32b. The request limits' counts (D-052), kept in the database so a restart doesn't hand a
  * password guesser or a flood a fresh window. One row per counter and key (an address, or an agent
  * key's id), holding the current fixed window. Rows whose window has passed are pruned as hits arrive.
