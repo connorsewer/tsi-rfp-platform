@@ -11,6 +11,7 @@ import type { WorkflowEventRow } from "@/lib/domain/events";
 import { action_calls, ask_conversations, ask_parts, ask_turns, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { sourcesIn, type UntrustedSource } from "./untrusted";
 import { MAX_RETRIES } from "./retry";
+import { linkRfps } from "./conversation-rfps";
 import type { Tx } from "@/lib/domain/tx";
 import { swapColumn, type Swap } from "@/lib/people/words";
 
@@ -142,6 +143,8 @@ export function startTurn(
         .values(input.message.map((part, i) => ({ turn_id, role: "user" as const, step: 0, ordinal: i, part: scrub(part) as Record<string, unknown>, created_at: iso(now) })))
         .run();
       tx.update(ask_conversations).set({ updated_at: iso(now) }).where(eq(ask_conversations.conversation_id, conversation.conversation_id)).run();
+      // R8: the RFP the message was sent from, and the records pinned to it, are RFPs this conversation touched.
+      linkRfps(tx, conversation.conversation_id, input.message, input.context, iso(now));
       return ordinal;
     });
     if (ordinal === null) return busy;
@@ -301,6 +304,8 @@ export function saveStep(db: Db, turn_id: string, step: number, parts: Part[], n
         tx.insert(ask_parts)
           .values(parts.map((part, i) => ({ turn_id, role: "assistant" as const, step, ordinal: last + 1 + i, part: scrub(part) as Record<string, unknown>, created_at: iso(now) })))
           .run();
+      // R8: an RFP page the step read, or an RFP an act in it worked on.
+      linkRfps(tx, claimed.conversation_id, parts, null, iso(now));
       // C2: a step that read text from outside TSI marks its conversation, for good, before the next step runs.
       if (sourcesIn(parts).length)
         tx.update(ask_conversations)

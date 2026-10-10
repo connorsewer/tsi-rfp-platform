@@ -1,6 +1,6 @@
 "use client";
 
-import { History, Maximize2, MessageSquare, Minimize2, Plus, X } from "lucide-react";
+import { Maximize2, MessageSquare, Minimize2, Plus, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useQueryState } from "nuqs";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -8,11 +8,9 @@ import { useKeys } from "@/components/shell/keymap";
 import { useShellState } from "@/components/shell/shell-state";
 import { useZone } from "@/components/shell/zone";
 import { KbdHint, usePlatformKeys } from "@/components/tsi/kbd-hint";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { note } from "@/lib/actions/refusals";
 import { queuedRunsAfter } from "@/lib/ask/queue";
 import type { TurnContext } from "@/lib/ask/turn";
-import { monthDay } from "@/lib/format/date";
 import { cn } from "@/lib/utils";
 import { heard, unsaid } from "./announce";
 import { Landing } from "./land";
@@ -20,6 +18,7 @@ import type { AskOpening, Pin } from "./open-ask";
 import { TurnView, type TurnActions } from "./turn-view";
 import { UndoTurn } from "./undo-turn";
 import { Composer, type Attached } from "./composer";
+import { Conversations } from "./conversations";
 import { MessageScroller, MessageScrollerButton, MessageScrollerContent, MessageScrollerItem, MessageScrollerProvider, MessageScrollerViewport } from "./message-scroller";
 import { escapeDoes } from "./escape";
 import { useGhost } from "./ghost";
@@ -115,6 +114,8 @@ export function AskPanel({
   // R2: the records pinned with "Add to Ask", for this conversation: each message carries them until they're removed.
   const [pins, setPins] = useState<Pin[]>([]);
   const [pinNote, setPinNote] = useState<string | null>(null);
+  // R8: Conversations, open from History or by "g c" in the panel.
+  const [listOpen, setListOpen] = useState(false);
   const [editing, setEditing] = useState<ShownTurn | null>(null);
   // The suggestion last picked from the empty state: until its words change, it isn't the person's draft to keep.
   const [picked, setPicked] = useState<string | null>(null);
@@ -166,6 +167,7 @@ export function AskPanel({
       },
       // Listed for the ? sheet; the composer's own key handler does the stepping, only from an untouched draft (recall.ts).
       { keys: "arrowup", label: "Your earlier questions", enabled: ask.turns.length > 0, run: () => false },
+      { keys: "g c", label: "Your conversations", run: () => setListOpen(true) },
     ],
     { layer: "ask", within: panel, group: "Ask" },
   );
@@ -396,33 +398,23 @@ export function AskPanel({
         <MessageSquare aria-hidden className="size-4 shrink-0 text-muted-foreground" />
         <h2 className="ml-1 min-w-0 truncate text-table font-semibold">{ask.conversation?.title ?? "Ask"}</h2>
         <KbdHint className="ml-auto">{full ? "⌘⇧J" : "⌘J"}</KbdHint>
-        <DropdownMenu>
-          <DropdownMenuTrigger aria-label="Your conversations" className={ICON_BUTTON}>
-            <History aria-hidden className="size-4" />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-72">
-            <DropdownMenuGroup>
-              <DropdownMenuLabel>Your conversations</DropdownMenuLabel>
-              {ask.conversations.length === 0 && <p className="px-1.5 py-1 text-meta text-tertiary">None yet.</p>}
-              {ask.conversations.map((c) => (
-                <DropdownMenuItem
-                  key={c.conversation_id}
-                  onClick={() => {
-                    // Pins belong to the conversation they were made in; an earlier one opens with none.
-                    if (c.conversation_id !== askId) {
-                      setPins([]);
-                      setPinNote(null);
-                    }
-                    void setAskId(c.conversation_id);
-                  }}
-                >
-                  <span className="min-w-0 flex-1 truncate">{c.title ?? "A conversation"}</span>
-                  <span className="shrink-0 text-meta text-tertiary">{monthDay(c.updated_at, zone)}</span>
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <Conversations
+          open={listOpen}
+          onOpenChange={setListOpen}
+          current={ask.conversation?.conversation_id ?? null}
+          rfpId={shell.rfpId && shell.rfpId === rfpIn(shell.path) ? shell.rfpId : null}
+          zone={zone}
+          onPick={(id) => {
+            // Added records belong to the conversation they were added in; an earlier one opens with none.
+            if (id !== askId) {
+              setPins([]);
+              setPinNote(null);
+            }
+            void setAskId(id);
+          }}
+          onChanged={() => void ask.reload()}
+          onDeleted={(id) => (id === ask.conversation?.conversation_id ? newConversation() : void ask.reload())}
+        />
         <button type="button" onClick={newConversation} aria-label="New conversation" className={ICON_BUTTON}>
           <Plus aria-hidden className="size-4" />
         </button>

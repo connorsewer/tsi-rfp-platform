@@ -1594,6 +1594,25 @@ export const ask_parts = sqliteTable(
 );
 
 /**
+ * R8 (D-188). Every RFP a conversation's turns read or changed, so Conversations can list "This
+ * RFP". Written from saved parts only, in the same transaction, once per RFP; never a practice RFP.
+ * Deleting the conversation or the RFP takes its rows.
+ */
+export const ask_conversation_rfps = sqliteTable(
+  "ask_conversation_rfps",
+  {
+    conversation_id: text()
+      .notNull()
+      .references(() => ask_conversations.conversation_id, { onDelete: "cascade" }),
+    rfp_id: text()
+      .notNull()
+      .references(() => rfp_opportunities.rfp_id, { onDelete: "cascade" }),
+    first_at: now().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.conversation_id, t.rfp_id] }), index("ask_conversation_rfps_rfp_idx").on(t.rfp_id)],
+);
+
+/**
  * G-32b. The request limits' counts (D-052), kept in the database so a restart doesn't hand a
  * password guesser or a flood a fresh window. One row per counter and key (an address, or an agent
  * key's id), holding the current fixed window. Rows whose window has passed are pruned as hits arrive.

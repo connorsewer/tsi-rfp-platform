@@ -1,6 +1,9 @@
 import type { ReadItem } from "./items";
 
-// R2: kept apart from items.ts so blocks.ts can use it without importing the tools (items.ts reads through `fit`).
+// R2: kept apart from items.ts so blocks.ts and the store can use it without importing the tools (items.ts reads through `fit`).
+
+/** The data part a message's pins ride on, as they read when it was sent. */
+export const ITEMS_PART = "data-items";
 
 /**
  * The pins in a saved items part that read: only these count as read, for citations and tables. A
