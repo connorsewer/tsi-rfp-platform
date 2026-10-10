@@ -1,0 +1,129 @@
+{
+ "key": "2afa5deb522b7302bdb980d7218fc657",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_ZxOcgGIFx49xHlOfwToLNYtG",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_ZxOcgGIFx49xHlOfwToLNYtG",
+   "delta": "{\"path\":\"/rfps/⟨id:1⟩/drafting?requirement=⟨id:2⟩\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_ZxOcgGIFx49xHlOfwToLNYtG"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_ZxOcgGIFx49xHlOfwToLNYtG",
+   "toolName": "page_read",
+   "input": "{\"path\":\"/rfps/⟨id:1⟩/drafting?requirement=⟨id:2⟩\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0853da64bf9ded35006ac97a86321487d2b7041125a657ccf2"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_QTuM2JtS9I61j6VNzcKxWcVS",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_QTuM2JtS9I61j6VNzcKxWcVS",
+   "delta": "{\"path\":\"/rfps/⟨id:1⟩/drafting?requirement=⟨id:3⟩\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_QTuM2JtS9I61j6VNzcKxWcVS"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_QTuM2JtS9I61j6VNzcKxWcVS",
+   "toolName": "page_read",
+   "input": "{\"path\":\"/rfps/⟨id:1⟩/drafting?requirement=⟨id:3⟩\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0853da64bf9ded35006ac97a86322c87d2b12ae9b7e8e811d7"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_8iFgGgqz2kXAxeJWzoUkFoPC",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_8iFgGgqz2kXAxeJWzoUkFoPC",
+   "delta": "{\"path\":\"/rfps/⟨id:1⟩/drafting?requirement=⟨id:4⟩\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_8iFgGgqz2kXAxeJWzoUkFoPC"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_8iFgGgqz2kXAxeJWzoUkFoPC",
+   "toolName": "page_read",
+   "input": "{\"path\":\"/rfps/⟨id:1⟩/drafting?requirement=⟨id:4⟩\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0853da64bf9ded35006ac97a86323887d28de3305acfec12fe"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11693,
+     "noCache": 3,
+     "cacheRead": 10109,
+     "cacheWrite": 1581
+    },
+    "outputTokens": {
+     "total": 233,
+     "text": 233,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11693,
+     "input_tokens_details": {
+      "cache_write_tokens": 1581,
+      "cached_tokens": 10109
+     },
+     "output_tokens": 233,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11926
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0853da64bf9ded35006ac97a844d4887d2b6a986807ea1d3d8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "1f8ebf4f56e8a45ceaa005e057191c23",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_044f9c37b2178e00006ac9798a353c87d2a6ad905249f235b9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_044f9c37b2178e00006ac9798a353c87d2a6ad905249f235b9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_044f9c37b2178e00006ac9798a353c87d2a6ad905249f235b9",
+   "delta": "Press **Plan & assign** below to go to the plan for the Cedar Plains Health System RFP. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_044f9c37b2178e00006ac9798a353c87d2a6ad905249f235b9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_044f9c37b2178e00006ac9798a353c87d2a6ad905249f235b9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4569,
+     "noCache": 3,
+     "cacheRead": 4402,
+     "cacheWrite": 164
+    },
+    "outputTokens": {
+     "total": 59,
+     "text": 59,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 4569,
+     "input_tokens_details": {
+      "cache_write_tokens": 164,
+      "cached_tokens": 4402
+     },
+     "output_tokens": 59,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 4628
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_044f9c37b2178e00006ac97989af4487d2aeb00fd365b2cdfe",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CitePill } from "@/components/evidence/cite-pill";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -21,14 +22,10 @@ export function SourcePill({ source }: { source: PillSource }) {
   const trust = encode("trust", source.trust_status);
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        aria-label={`Source ${source.rank}: ${source.title}`}
-        className="relative mx-px inline-flex h-6 min-w-6 items-center justify-center rounded-xs border border-border-strong bg-surface px-1.5 align-middle text-meta text-muted-foreground after:absolute after:-inset-x-px after:-inset-y-2.5 after:content-[''] hover:bg-surface-hover focus-visible:focus-ring"
-      >
+      {/* Design audit B17: the page's and Ask's one citation pill. On the expert's phone its hit area reaches 12 px above and below, a 44 px target. */}
+      <CitePill label={`Source ${source.rank}: ${source.title}`} pressed={open} onPress={() => setOpen(true)} className="after:-inset-y-3">
         {source.rank}
-      </button>
+      </CitePill>
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent side="bottom" className="max-h-[80dvh] gap-3 overflow-y-auto px-5 pt-5 pb-8 sm:mx-auto sm:max-w-measure sm:rounded-t-md">
           <div className="flex items-center gap-2 pr-10">

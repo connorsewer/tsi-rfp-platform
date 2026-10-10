@@ -1,9 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { sessionPerson } from "@/lib/auth/accounts";
-import { getDb } from "@/lib/domain/db";
+import { getDb, type Db } from "@/lib/domain/db";
 import { SESSION_COOKIE, signInOn } from "@/lib/shell/actor";
 import { CSP_REPORT_PATH, checkSiteGate, isAgentPath, isReviewPath, openWithoutSession } from "@/lib/shell/site-gate";
 import { cspHeaderName, cspMode, cspPolicy, newNonce, NONCE_HEADER } from "@/lib/shell/csp";
+import { missingRecord } from "@/lib/shell/missing";
 import { clientAddress, counters, crossSiteRefusal, formRefusal, rateRefusal, sizeRefusal, type Refusal } from "@/lib/shell/request-guard";
 
 /**
@@ -34,7 +35,7 @@ export default async function proxy(request: NextRequest) {
       }
       return new NextResponse("Sign in to use the TSI RFX workspace.", { status: 401, headers: { "Content-Type": "text/plain; charset=utf-8" } });
     }
-    return next(request, pathname, address, review);
+    return next(request, pathname, address, review, db);
   }
 
   const authorization = request.headers.get("authorization");
@@ -48,10 +49,10 @@ export default async function proxy(request: NextRequest) {
     });
   }
   if (gate === "allowed") counters.failedSignIns.reset(address);
-  return next(request, pathname, address, review);
+  return next(request, pathname, address, review, db);
 }
 
-async function next(request: NextRequest, pathname: string, address: string, review: boolean) {
+async function next(request: NextRequest, pathname: string, address: string, review: boolean, db: Db) {
   const refusal =
     crossSiteRefusal(request.method, request.headers, isAgentPath(pathname) || review || pathname === CSP_REPORT_PATH, signedIn(request)) ??
     rateRefusal(request.method, address, review, Date.now(), pathname === CSP_REPORT_PATH) ??
@@ -61,13 +62,17 @@ async function next(request: NextRequest, pathname: string, address: string, rev
   const headers = new Headers(request.headers);
   headers.set("x-pathname", pathname);
   // D-110: a nonce per page. Next.js reads the policy off the request to stamp its own scripts.
+  // Design audit B17: past the gates, a page for a record that was never there renders the not-found page with a real 404,
+  // by a rewrite to a path no route matches. The address bar keeps the URL the person asked for.
+  const missing = (request.method === "GET" || request.method === "HEAD") && missingRecord(db, pathname);
+  const pass = (init: { request: { headers: Headers } }) => (missing ? NextResponse.rewrite(new URL("/_missing", request.url), init) : NextResponse.next(init));
   const header = cspHeaderName(cspMode());
-  if (!header) return NextResponse.next({ request: { headers } });
+  if (!header) return pass({ request: { headers } });
   const nonce = newNonce();
   const policy = cspPolicy(nonce);
   headers.set(NONCE_HEADER, nonce);
   headers.set(header, policy);
-  const response = NextResponse.next({ request: { headers } });
+  const response = pass({ request: { headers } });
   response.headers.set(header, policy);
   return response;
 }

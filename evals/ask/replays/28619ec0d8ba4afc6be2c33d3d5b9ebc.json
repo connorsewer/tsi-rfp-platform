@@ -1,0 +1,79 @@
+{
+ "key": "28619ec0d8ba4afc6be2c33d3d5b9ebc",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0110f63c50a94c47006ac9793537c887d28a27e66180f35e3b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0110f63c50a94c47006ac9793537c887d28a27e66180f35e3b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0110f63c50a94c47006ac9793537c887d28a27e66180f35e3b",
+   "delta": "#42 is **to draft**: it has no answer yet. Wyn Okafor owns it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0110f63c50a94c47006ac9793537c887d28a27e66180f35e3b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0110f63c50a94c47006ac9793537c887d28a27e66180f35e3b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7297,
+     "noCache": 3,
+     "cacheRead": 7037,
+     "cacheWrite": 257
+    },
+    "outputTokens": {
+     "total": 44,
+     "text": 44,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7297,
+     "input_tokens_details": {
+      "cache_write_tokens": 257,
+      "cached_tokens": 7037
+     },
+     "output_tokens": 44,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7341
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0110f63c50a94c47006ac97934a91487d2837a8b5fe9f652ac",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

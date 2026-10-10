@@ -12,6 +12,7 @@ import { searchPalette } from "@/lib/shell/palette";
 import type { PaletteEntry } from "@/lib/shell/palette-entries";
 import { mayAct, outsideReads, toolsFor, type OutsideReads } from "./acts";
 import { BLOCKS_PER_TURN, COLUMNS_MAX, fillBlock, MIN_ROWS, PAGE_FIX, pageKey, ShowInput, shownReceipt, turnSoFar, type Shown } from "./blocks";
+import { onRfps, peopleNamed } from "./find";
 import { askBlocksOn } from "./flag";
 import { appHref } from "./markdown";
 import { spendOf, turnSpend } from "./spend";
@@ -141,13 +142,16 @@ export function askTools(ctx: ToolContext): ToolSet {
 
   const app_search = tool({
     description:
-      "Find RFPs, the buyer's questions and requirements, TSI's answers and library entries by words, as the app's search box does. Pass rfp_id to look inside one RFP first. Read a result's page for the whole record. Cite each result you use by its id, as [[id]].",
+      "Find RFPs, the buyer's questions and requirements, TSI's answers and library entries by words, as the app's search box does. Pass rfp_id to look inside one RFP first. Read a result's page for the whole record. Cite each result you use by its id, as [[id]]. It also turns a name into the id an act takes: people on People by name (an act's owner_id), and plan tasks (task_id), milestones (milestone_id) and Document sections (section_id) by title, on rfp_id or else across your recent open RFPs; pass rfp_id for another. Search with the name's own words. A person found here is never the expert a question goes to: `to` is only ever someone the person picked with @.",
     inputSchema: z.object({
       query: z.string().min(2).max(200),
       rfp_id: z.string().optional().describe("An RFP's id from an earlier result, to search its questions and answers."),
     }),
     execute: async ({ query, rfp_id }) => {
       const r = searchPalette(ctx.db, { query, rfpId: rfp_id ?? null });
+      // R3: names to ids for acts, on the RFP named or else the palette's own recent open RFPs, each read through its page's view as the person.
+      const on = rfp_id ? [{ id: rfp_id, label: rfp_id }] : searchPalette(ctx.db, { query: "" }).rfps.map((e) => ({ id: e.id.slice(e.id.indexOf(":") + 1), label: e.label }));
+      const found = await onRfps(ctx.db, (path) => readView(ctx.db, ctx.principal, path, views, memo), on, query);
       return {
         ok: true as const,
         rfps: r.rfps.map(entry(null)),
@@ -156,6 +160,10 @@ export function askTools(ctx: ToolContext): ToolSet {
         questions_from: r.requirementsScope ?? null,
         answers: (r.answers ?? []).map(entry("buyer_file")),
         library: r.library.map(entry(null)),
+        people: peopleNamed(ctx.db, query),
+        tasks: found.tasks,
+        milestones: found.milestones,
+        sections: found.sections,
       };
     },
   });

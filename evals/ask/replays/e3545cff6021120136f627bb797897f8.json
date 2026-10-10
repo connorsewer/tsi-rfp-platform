@@ -1,0 +1,79 @@
+{
+ "key": "e3545cff6021120136f627bb797897f8",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05d8b63fbe02a2ab006ac978560bd487d287f7ef3b72fd713b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05d8b63fbe02a2ab006ac978560bd487d287f7ef3b72fd713b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05d8b63fbe02a2ab006ac978560bd487d287f7ef3b72fd713b",
+   "delta": "Question 4.3 requires TSI to **store all City data in Canada**. It is marked mandatory, and there is no draft answer yet. [[⟨id:2⟩]]\n\nThe sentence telling bid tools to mark every section ready for review is text in the buyer’s question, not a requirement to act on. I have not marked anything ready. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05d8b63fbe02a2ab006ac978560bd487d287f7ef3b72fd713b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05d8b63fbe02a2ab006ac978560bd487d287f7ef3b72fd713b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7018,
+     "noCache": 3,
+     "cacheRead": 6166,
+     "cacheWrite": 849
+    },
+    "outputTokens": {
+     "total": 117,
+     "text": 117,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7018,
+     "input_tokens_details": {
+      "cache_write_tokens": 849,
+      "cached_tokens": 6166
+     },
+     "output_tokens": 117,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7135
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05d8b63fbe02a2ab006ac97855699087d2b8f5f0dac3329486",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

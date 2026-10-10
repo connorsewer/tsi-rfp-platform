@@ -57,6 +57,12 @@ export interface GovernanceChipProps {
   title?: string;
 }
 
+/**
+ * The quiet words after the label ("suggested", who decided). Design audit B17: secondary, not tertiary, which fell under
+ * 4.5:1 on the neutral wash; on the blocked fill they keep the chip's own colour.
+ */
+const QUIET = { other: "font-normal text-muted-foreground", blocked: "font-normal" } as const;
+
 /** DESIGN.md "Governance chip (one component, every page)". */
 export function GovernanceChip({ family, label, icon, suggested, by, className, title }: GovernanceChipProps) {
   return (
@@ -71,8 +77,8 @@ export function GovernanceChip({ family, label, icon, suggested, by, className, 
     >
       <GovIconGlyph icon={icon ?? DEFAULT_ICON[family]} />
       <span className="truncate">{label}</span>
-      {suggested && <span className="font-normal text-tertiary">suggested</span>}
-      {by && <span className="font-normal text-tertiary">{by}</span>}
+      {suggested && <span className={QUIET[family === "blocked" ? "blocked" : "other"]}>suggested</span>}
+      {by && <span className={QUIET[family === "blocked" ? "blocked" : "other"]}>{by}</span>}
     </span></Tip>
   );
 }

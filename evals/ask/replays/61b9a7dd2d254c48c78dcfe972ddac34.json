@@ -1,0 +1,73 @@
+{
+ "key": "61b9a7dd2d254c48c78dcfe972ddac34",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_021ecd3dc8c211ab006ac976e25aa087d281336825d7bb0ecc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_021ecd3dc8c211ab006ac976e25aa087d281336825d7bb0ecc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_021ecd3dc8c211ab006ac976e25aa087d281336825d7bb0ecc",
+   "delta": "The remaining mandatory requirements are on [Requirements](/rfps/⟨id:1⟩/requirements?mandatory=mandatory)."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_021ecd3dc8c211ab006ac976e25aa087d281336825d7bb0ecc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_021ecd3dc8c211ab006ac976e25aa087d281336825d7bb0ecc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10112,
+     "noCache": 3,
+     "cacheRead": 9867,
+     "cacheWrite": 242
+    },
+    "outputTokens": {
+     "total": 44,
+     "text": 44,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10112,
+     "input_tokens_details": {
+      "cache_write_tokens": 242,
+      "cached_tokens": 9867
+     },
+     "output_tokens": 44,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10156
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_021ecd3dc8c211ab006ac976e1943087d2af74798c31c0c373",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

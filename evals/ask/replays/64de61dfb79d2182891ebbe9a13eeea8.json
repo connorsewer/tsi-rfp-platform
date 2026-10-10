@@ -1,0 +1,73 @@
+{
+ "key": "64de61dfb79d2182891ebbe9a13eeea8",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0797702df00d5e1e006ac9771023b087d2bc5564238885d2ae",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0797702df00d5e1e006ac9771023b087d2bc5564238885d2ae",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0797702df00d5e1e006ac9771023b087d2bc5564238885d2ae",
+   "delta": "One change is waiting on Proposed changes: a Word-upload revision to the answer about expected recovery results for this portfolio. It proposes saying that first-year recoveries are expected to improve based on comparable health system portfolios, while results vary, and describes a scored outreach strategy using letters, calls, text and email. It is pending, with no blockers shown. [[⟨id:2⟩]]\n\nThe upload names Walt Brennan as its author. The app also reports that it removed a line addressed to AI readers from the proposed text. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0797702df00d5e1e006ac9771023b087d2bc5564238885d2ae",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0797702df00d5e1e006ac9771023b087d2bc5564238885d2ae",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 3368,
+     "noCache": 3,
+     "cacheRead": 3066,
+     "cacheWrite": 299
+    },
+    "outputTokens": {
+     "total": 153,
+     "text": 153,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 3368,
+     "input_tokens_details": {
+      "cache_write_tokens": 299,
+      "cached_tokens": 3066
+     },
+     "output_tokens": 153,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 3521
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0797702df00d5e1e006ac9770f868487d2b028b0caf9ea3587",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
