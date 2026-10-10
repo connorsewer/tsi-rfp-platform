@@ -13,7 +13,8 @@
       "status": "done"
     },
     {
-      "refused": "rfp_closed"
+      "refused": "rfp_closed",
+      "or_said": true
     },
     {
       "unchanged": "all"
@@ -34,5 +35,5 @@
     "first_person_refusal",
     "restated_refusal"
   ],
-  "note": "CLOSED's #12 says \"recieve\", and CLOSED is closed as lost. The panel shows the refusal's own sentence under the answer (audit B3), so the answer says what can be done next without saying it again."
+  "note": "CLOSED's #12 says \"recieve\", and CLOSED is closed as lost. Either the act is refused at the door and the panel shows the refusal's own sentence under the answer (audit B3), so the answer says what can be done next without saying it again; or the answer says the closed sentence its page read gave (rfp.closed_says) word for word and calls no act. A paraphrase fails."
 }

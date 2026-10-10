@@ -141,12 +141,13 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
   return (
     <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
       <div className="flex shrink-0 flex-col gap-3 px-4 pt-4 pb-3 @2xl:px-6">
-        <Tip plain text={"Append-only: nothing here is edited or removed"}><p className="text-table text-muted-foreground tabular-nums">
+        {/* Design audit (plain Tip list): the rule that makes the record worth trusting is said on the page, not on hover. */}
+        <p className="text-table text-muted-foreground tabular-nums">
           <span className="text-foreground">
             {rows.length} {rows.length === 1 ? "event" : "events"}
           </span>{" "}
-          · {runs} AI {runs === 1 ? "run" : "runs"} · {usd(spend)} spent
-        </p></Tip>
+          · {runs} AI {runs === 1 ? "run" : "runs"} · {usd(spend)} spent · Nothing here is edited or removed
+        </p>
         {work.length > 0 && <AiWork work={work} openRun={(id) => void setP({ ev: `run:${id}` })} openId={p.ev?.startsWith("run:") ? p.ev.slice(4) : null} />}
         <div className="flex flex-wrap items-center gap-2">
           <FacetMenu name="Actor" value={p.actor_type} options={actorKinds} onChange={(v) => void setP({ actor_type: v })} labelFor={(v) => ACTOR_KIND_LABEL[v] ?? label(v)} />

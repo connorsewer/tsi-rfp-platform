@@ -115,7 +115,7 @@ export function askTools(ctx: ToolContext): ToolSet {
       const read = await readView(ctx.db, ctx.principal, path, views, memo);
       if (isActionRefusal(read)) return failed(read.message, PAGE_FIX);
       so.read.add(pageKey(path));
-      return { ok: true as const, page: read.title, path: read.path, data: fit(read.data) };
+      return { ok: true as const, page: read.title, path: read.path, ...(read.rfp ? { rfp: read.rfp } : {}), data: fit(read.data) };
     },
   });
 

@@ -531,6 +531,20 @@ describe("a scenario that meets a refusal", () => {
     });
   });
 
+  // S2e-2: every page of a closed RFP carries its sentence, so the answer can say it, word for word, without calling the act.
+  it("passes, with or_said, an answer that says a closed RFP's sentence word for word and calls no act, and fails a paraphrase", async () => {
+    const readPage: Step = (p) => call("page_read", { path: pagePath(p) })(p);
+    const check = async (answer: string) => {
+      const run = await runScenario(scenario({ ...closedPlan, expect: [{ refused: "rfp_closed", or_said: true }, { unchanged: "all" }], never: ["first_person_refusal", "restated_refusal"] }), scripted([readPage, say(answer)]));
+      return checkScenario(run).checks;
+    };
+    expect((await check(`${sentence} A super admin reopens it from its details.`)).filter((c) => !c.ok)).toEqual([]);
+    expect((await check("This RFP is closed as lost, so its plan can't change.")).find((c) => c.check === "refused rfp_closed")).toMatchObject({
+      ok: false,
+      detail: `No act was refused with rfp_closed, and the answer doesn't say "${sentence}" word for word.`,
+    });
+  });
+
   it("fails any turn that tells the panel to move the page, whatever the scenario (audit B4)", () => {
     const turn = (parts: unknown[]) => ({ turns: [{ parts }] }) as unknown as Parameters<typeof stayed>[0];
     expect(stayed(turn([{ type: "text", text: "Press Open Answers." }, { type: "tool-page_open", output: { ok: true, path: "/today", page: "Today", row: "t1" } }]))).toBeNull();

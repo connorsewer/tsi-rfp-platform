@@ -88,29 +88,9 @@ export const NOT_YET: readonly string[] = [
   "app/rfps/[rfp_id]/decision/actions.ts runTierRecommendation",
   "app/rfps/[rfp_id]/decision/actions.ts submitBidDecision",
   "app/rfps/[rfp_id]/decision/actions.ts submitPreDecisionAuthorization",
-  // app/rfps/[rfp_id]/drafting/actions.ts
-  "app/rfps/[rfp_id]/drafting/actions.ts applyDraftingNotesAction",
-  "app/rfps/[rfp_id]/drafting/actions.ts approveCleanAnswersAction",
-  "app/rfps/[rfp_id]/drafting/actions.ts checkConsistencyAction",
-  "app/rfps/[rfp_id]/drafting/actions.ts copySameAnswerAction",
-  "app/rfps/[rfp_id]/drafting/actions.ts decideRfpChange",
-  "app/rfps/[rfp_id]/drafting/actions.ts draftOneAnswer",
-  "app/rfps/[rfp_id]/drafting/actions.ts reviseAnswer",
-  "app/rfps/[rfp_id]/drafting/actions.ts saveDraftingNotes",
-  "app/rfps/[rfp_id]/drafting/actions.ts startFromLastTimeAction",
-  "app/rfps/[rfp_id]/drafting/actions.ts stopDraftingRun",
-  "app/rfps/[rfp_id]/drafting/actions.ts undoRevision",
-  "app/rfps/[rfp_id]/drafting/actions.ts unlinkSameQuestionAction",
-  // app/rfps/[rfp_id]/drafting/governance-actions.ts
-  "app/rfps/[rfp_id]/drafting/governance-actions.ts runGovernanceChecks",
   // app/rfps/[rfp_id]/drafting/library/actions.ts
   "app/rfps/[rfp_id]/drafting/library/actions.ts sendForReview",
   "app/rfps/[rfp_id]/drafting/library/actions.ts sendToOwners",
-  // app/rfps/[rfp_id]/drafting/owner-actions.ts
-  "app/rfps/[rfp_id]/drafting/owner-actions.ts assignOwnerGroup",
-  "app/rfps/[rfp_id]/drafting/owner-actions.ts assignQuestionOwner",
-  "app/rfps/[rfp_id]/drafting/owner-actions.ts fillOwnersFromDomains",
-  "app/rfps/[rfp_id]/drafting/owner-actions.ts undoOwnerGroup",
   // app/rfps/[rfp_id]/drafting/proposal/actions.ts
   "app/rfps/[rfp_id]/drafting/proposal/actions.ts saveProposalAct",
   // app/rfps/[rfp_id]/drafting/registry/actions.ts

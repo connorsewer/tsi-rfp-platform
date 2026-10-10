@@ -1,56 +1,30 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { getDb } from "@/lib/domain/db";
-import { gateway } from "@/lib/ai-gateway/index";
-import { draftResponse, draftVersions } from "@/lib/draft/draft";
-import { personNote, revisedFrom, revisionNotes } from "@/lib/draft/revise";
-import { restoreVersion } from "@/lib/review/states";
-import { checkInBackground } from "@/lib/draft/check-answer";
-import { eq } from "drizzle-orm";
-import { response_items } from "@/lib/domain/schema";
-import { stopDrafting } from "@/lib/draft/batch";
-import { startFromLastTime } from "@/lib/write/last-time";
-import { unlinkSameQuestion, copySameAnswer } from "@/lib/write/reworded";
-import { plainError } from "@/lib/ai-gateway/plain-error";
-import { approveCleanAnswers, cleanAnswerIds } from "@/lib/write/clean-approve";
-import { acting, me, writer } from "@/lib/shell/me";
-import { actorName } from "@/lib/shell/people";
-import { applyDraftingNotes, setDraftingNotes } from "@/lib/draft/notes";
-import { startConsistency } from "@/lib/draft/consistency";
-import { decideProposed, pageDecision, type DecisionInput } from "@/lib/changes/proposed";
-import { currentResponse } from "@/lib/domain/latest-version";
 import { serverAction } from "@/lib/actions/server";
-import { touchedEntries, type TouchedEntry } from "@/lib/library/change-home";
-import { touchedFacts, type TouchedFact } from "@/lib/facts/fact-home";
+import type { DecisionInput } from "@/lib/changes/proposed";
+import { getDb } from "@/lib/domain/db";
+import { response_items } from "@/lib/domain/schema";
+import { eq } from "drizzle-orm";
+
+/**
+ * The Draft page's buttons. Each act is defined once in `lib/draft/drafting-actions.ts` and
+ * `lib/draft/draft-actions.ts` (WO-ask step 2, S2e-2); these keep the arguments the page hands over
+ * and turn them into the definition's input.
+ */
 
 export interface DraftActionResult {
   ok: boolean;
   message: string;
 }
 
-/**
- * Draft one answer. The checks then read every claim back in the background (audit D-03), as
- * after an edit: the page shows them running and refreshes when they land.
- */
-export async function draftOneAnswer(rfp_id: string, requirement_id?: string): Promise<DraftActionResult> {
-  const gate = await writer();
-  if (!gate.ok) return gate;
-  if (!requirement_id) return { ok: false, message: "Pick a requirement first." };
-  const db = getDb();
-  const correlation_id = `draft-${requirement_id}-${Date.now()}`;
-  try {
-    const drafted = await draftResponse(db, gateway, { rfp_id, requirement_id, correlation_id });
-    revalidatePath(`/rfps/${rfp_id}/drafting`);
-    revalidatePath(`/rfps/${rfp_id}/requirements`);
-    if (drafted.status !== "ok" || !drafted.response_item) return { ok: false, message: drafted.reason ?? "No draft." };
-    checkInBackground(db, gateway, drafted.response_item.response_item_id);
-    return { ok: true, message: `Drafted version ${drafted.response_item.version}. The checks are reading each sentence against its sources now.` };
-  } catch (err) {
-    revalidatePath(`/rfps/${rfp_id}/drafting`);
-    return { ok: false, message: plainError(err) };
-  }
+/** The question and version a page's version id names, as the definitions take them. */
+function versionAt(response_item_id: string) {
+  const row = getDb().select({ requirement_id: response_items.requirement_id, version: response_items.version }).from(response_items).where(eq(response_items.response_item_id, response_item_id)).get();
+  return { requirement_id: row?.requirement_id ?? "", version: row?.version ?? null };
 }
+
+/** Draft one answer. The checks then read every claim back in the background (audit D-03). */
+export const draftOneAnswer = serverAction("answer_draft", (rfp_id: string, requirement_id?: string) => ({ rfp_id, requirement_id: requirement_id ?? "" }));
 
 /**
  * Starts drafting every question still without a draft and returns at once (audit W-04). The run
@@ -60,152 +34,40 @@ export async function draftOneAnswer(rfp_id: string, requirement_id?: string): P
 export const draftRemainingAnswers = serverAction("draft_all", (rfp_id: string) => ({ rfp_id }));
 
 /** W-04: ends the drafting run after the draft in progress. What it drafted stays. */
-export async function stopDraftingRun(rfp_id: string): Promise<DraftActionResult> {
-  const gate = await writer();
-  if (!gate.ok) return gate;
-  const stopped = stopDrafting(getDb(), rfp_id);
-  revalidatePath(`/rfps/${rfp_id}/drafting`);
-  return stopped ? { ok: true, message: "Stopping after the draft in progress. The drafts so far stay." } : { ok: false, message: "No drafting run is going." };
-}
+export const stopDraftingRun = serverAction("draft_all_stop", (rfp_id: string) => ({ rfp_id }));
 
 /** D-025: matched questions start from what was sent to this client last time. No model call. */
-export async function startFromLastTimeAction(rfp_id: string): Promise<DraftActionResult> {
-  const actor_id = await acting();
-  const db = getDb();
-  const before = new Set(db.select({ id: response_items.response_item_id }).from(response_items).where(eq(response_items.rfp_id, rfp_id)).all().map((r) => r.id));
-  const result = startFromLastTime(db, { rfp_id, actor_id });
-  // Answers carried over from last time are new versions here, so they are checked like any other.
-  for (const { id } of db.select({ id: response_items.response_item_id }).from(response_items).where(eq(response_items.rfp_id, rfp_id)).all()) {
-    if (!before.has(id)) checkInBackground(db, gateway, id);
-  }
-  revalidatePath(`/rfps/${rfp_id}`, "layout");
-  return result;
-}
+export const startFromLastTimeAction = serverAction("answer_reuse_last_time", (rfp_id: string) => ({ rfp_id }));
 
 /** Audit W-10. Approves every clean answer, each on its own record; re-read at the moment of approval. */
-export async function approveCleanAnswersAction(rfp_id: string): Promise<DraftActionResult> {
-  const db = getDb();
-  const ids = cleanAnswerIds(db, rfp_id);
-  if (!ids.length) return { ok: false, message: "No answer is clean right now. Each needs a read." };
-  const actor = await acting();
-  const { approved } = approveCleanAnswers(db, rfp_id, actor, ids);
-  revalidatePath(`/rfps/${rfp_id}`, "layout");
-  return approved
-    ? { ok: true, message: `Approved ${approved} clean ${approved === 1 ? "answer" : "answers"} as ${actorName(actor)}, each on its own record.` }
-    : { ok: false, message: "None could be approved. Open them one at a time." };
-}
+export const approveCleanAnswersAction = serverAction("answer_approve_clean", (rfp_id: string) => ({ rfp_id }));
 
-/**
- * D-115. Revise with a note: the next version of the answer as it stands, changing what the
- * notes on it ask (send-back, expert reply, buyer answer, the limit) and what the writer typed.
- * The checks read it after, as after a draft.
- */
-export async function reviseAnswer(rfp_id: string, fd: FormData): Promise<DraftActionResult & { response_item_id?: string }> {
-  const requirement_id = String(fd.get("requirement_id") ?? "");
-  if (!requirement_id) return { ok: false, message: "Pick a question first." };
-  const db = getDb();
-  try {
-    const actor_id = await acting();
-    const typed = personNote(String(fd.get("note") ?? ""), actor_id);
-    const notes = [...revisionNotes(db, requirement_id), ...(typed ? [typed] : [])];
-    if (!notes.length) return { ok: false, message: "Say what to change. Nothing on this answer asks for a change yet." };
-    const drafted = await draftResponse(db, gateway, { rfp_id, requirement_id, correlation_id: `revise-${requirement_id}-${Date.now()}`, revise: { notes } });
-    revalidatePath(`/rfps/${rfp_id}/drafting`);
-    if (drafted.status !== "ok" || !drafted.response_item) return { ok: false, message: drafted.reason ?? "No revision." };
-    checkInBackground(db, gateway, drafted.response_item.response_item_id);
-    return { ok: true, message: `Revised into version ${drafted.response_item.version}. The checks are reading it now; Undo puts the previous words back.`, response_item_id: drafted.response_item.response_item_id };
-  } catch (err) {
-    return { ok: false, message: plainError(err) };
-  }
-}
+/** D-115. Revise with a note: the next version of the answer as it stands. The checks read it after, as after a draft. */
+export const reviseAnswer = serverAction("answer_revise_version", (rfp_id: string, fd: FormData) => ({ rfp_id, requirement_id: String(fd.get("requirement_id") ?? ""), note: String(fd.get("note") ?? "") }));
 
 /** D-115. Undo a revision: the version it revised comes back as the next version. */
-export async function undoRevision(rfp_id: string, response_item_id: string): Promise<DraftActionResult> {
-  const db = getDb();
-  try {
-    const actor_id = await acting();
-    const item = db.select().from(response_items).where(eq(response_items.response_item_id, response_item_id)).get();
-    const from = item && revisedFrom(db, item.response_item_id);
-    if (!item || !from) return { ok: false, message: "This version isn't a revision." };
-    const older = draftVersions(db, rfp_id, item.requirement_id).find((v) => v.version === from.from_version);
-    if (!older) return { ok: false, message: `Version ${from.from_version} is gone.` };
-    const r = restoreVersion(db, { response_item_id: older.response_item_id, actor_id });
-    revalidatePath(`/rfps/${rfp_id}/drafting`);
-    if (!r.ok) return { ok: false, message: r.error };
-    checkInBackground(db, gateway, r.response_item.response_item_id);
-    return { ok: true, message: `Version ${from.from_version}'s words are back, as version ${r.response_item.version}.` };
-  } catch (err) {
-    return { ok: false, message: plainError(err) };
-  }
-}
+export const undoRevision = serverAction("answer_restore_version", (rfp_id: string, response_item_id: string) => ({ rfp_id, ...versionAt(response_item_id) }));
 
 /** D-124. This question's next version from the answer to the question it repeats. No model call. */
-export async function copySameAnswerAction(input: { rfp_id: string; requirement_id: string; open?: number }): Promise<DraftActionResult> {
-  const actor_id = await acting();
-  const db = getDb();
-  const r = copySameAnswer(db, { ...input, actor_id });
-  if (r.response_item) checkInBackground(db, gateway, r.response_item.response_item_id);
-  revalidatePath(`/rfps/${input.rfp_id}`, "layout");
-  return { ok: r.ok, message: r.message };
-}
+export const copySameAnswerAction = serverAction("answer_copy_same", (input: { rfp_id: string; requirement_id: string; open?: number }) => ({ rfp_id: input.rfp_id, requirement_id: input.requirement_id, open: input.open ?? null }));
 
 /** D-124. "Not the same": the question leaves its group for good. */
-export async function unlinkSameQuestionAction(input: { rfp_id: string; requirement_id: string }): Promise<DraftActionResult> {
-  const r = unlinkSameQuestion(getDb(), { ...input, actor_id: await acting() });
-  revalidatePath(`/rfps/${input.rfp_id}/drafting`);
-  return r;
-}
+export const unlinkSameQuestionAction = serverAction("requirement_unlink_same", (input: { rfp_id: string; requirement_id: string }) => ({ rfp_id: input.rfp_id, requirement_id: input.requirement_id }));
 
 /** D-178. The RFP's drafting notes: new drafts and revisions follow them. */
-export async function saveDraftingNotes(rfp_id: string, fd: FormData): Promise<DraftActionResult> {
-  const gate = await writer();
-  if (!gate.ok) return gate;
-  const r = setDraftingNotes(getDb(), { rfp_id, notes: String(fd.get("notes") ?? ""), actor_id: await acting() });
-  revalidatePath(`/rfps/${rfp_id}/drafting`);
-  return r;
-}
+export const saveDraftingNotes = serverAction("drafting_notes_save", (rfp_id: string, fd: FormData) => ({ rfp_id, notes: String(fd.get("notes") ?? "") }));
 
 /** D-178. The consistency pass: every drafted answer read together, edits proposed. Approved answers are read, never edited. */
-export async function checkConsistencyAction(rfp_id: string): Promise<DraftActionResult> {
-  const gate = await writer();
-  if (!gate.ok) return gate;
-  const r = startConsistency(getDb(), gateway, { rfp_id, actor_id: await acting() });
-  revalidatePath(`/rfps/${rfp_id}/drafting`);
-  return r;
-}
+export const checkConsistencyAction = serverAction("drafting_check_consistency", (rfp_id: string) => ({ rfp_id }));
 
 /** D-178. Brings the drafted answers in line with the notes, each as a change to review. Approved answers are left alone. */
-export async function applyDraftingNotesAction(rfp_id: string): Promise<DraftActionResult> {
-  const gate = await writer();
-  if (!gate.ok) return gate;
-  const r = applyDraftingNotes(getDb(), gateway, { rfp_id, actor_id: await acting() });
-  revalidatePath(`/rfps/${rfp_id}/drafting`);
-  return r;
-}
+export const applyDraftingNotesAction = serverAction("drafting_notes_apply", (rfp_id: string) => ({ rfp_id }));
 
 /**
  * Accept or reject one proposed change on this RFP, from Word, the drafting notes or the consistency pass. Accepting writes the next version.
- * Writer view W2: an accepted answer change also names the library entries whose words it changed, for "Where should the change live?".
+ * Each field is handed over on its own, and the page's RFP is the one decided on, whatever the request carries (oversight M1 on #387).
  */
-export async function decideRfpChange(rfp_id: string, sent: DecisionInput): Promise<DraftActionResult & { touched?: TouchedEntry[]; facts?: TouchedFact[] }> {
-  const input = pageDecision(sent);
-  if (!input) return { ok: false, message: "A change is accepted or rejected." };
-  const db = getDb();
-  const person = await me();
-  const who = { ids: [person.personId, person.actorId], role: person.role };
-  const result = decideProposed(db, { ...input, rfp_id, actor_id: await acting(), who });
-  let touched: TouchedEntry[] | undefined;
-  let facts: TouchedFact[] | undefined;
-  // An accepted answer is a new version: the checks read it, as after any edit.
-  if (result.ok && result.version && result.target.target_type === "response_item") {
-    const latest = currentResponse(db, result.target.target_id);
-    if (latest) checkInBackground(db, gateway, latest.response_item_id);
-    touched = touchedEntries(db, input.change_id, who);
-    facts = touchedFacts(db, input.change_id, who);
-  }
-  revalidatePath(`/rfps/${rfp_id}`, "layout");
-  return { ok: result.ok, message: result.message, ...(touched?.length ? { touched } : {}), ...(facts?.length ? { facts } : {}) };
-}
+export const decideRfpChange = serverAction("change_decide", (rfp_id: string, sent: DecisionInput) => ({ rfp_id, change_id: sent?.change_id, decision: sent?.decision, edited_text: sent?.edited_text, seen_version: sent?.seen_version }));
 
 /** Writer view W2: a new variant of the entry, or the entry's next version (sent to its owner when the person doesn't own it). */
 export const placeChangeAction = serverAction("library_place_change", (rfp_id: string, change_id: string, content_item_id: string, home: "variant" | "update") => ({ rfp_id, change_id, content_item_id, home }));

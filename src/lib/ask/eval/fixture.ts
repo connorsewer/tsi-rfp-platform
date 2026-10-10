@@ -606,6 +606,8 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
   });
   rfpEvent(PLAN, "extraction.requirements_recorded", "extract.run", at(-24 * 3), { actor_type: "system", metadata: { read: "RFP RC-26-019, every page" } });
   pursued(PLAN, "standard", -24 * 2);
+  // R2 (S2-24): one task on PLAN's schedule, W2's, with a due date, for a record pinned from Plan.
+  db.insert(S.tasks).values({ task_id: fixedId("task:PLAN:staffing"), rfp_id: PLAN, task_type: "drafting", title: "Draft the staffing section", owner_id: personIds.W2, owner_role: "proposal_writer", start_at: at(24), due_at: at(24 * 8) }).run();
 
   // ------------------------------------------------------------------ CLOSED: submitted, lost, debriefed
   const CLOSED = fixedId("rfp:CLOSED");

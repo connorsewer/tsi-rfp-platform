@@ -1,0 +1,73 @@
+{
+ "key": "f48b65e50b3150f7956b443b34296ce7",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03f818da35ba1b15006aca1ccd4c9887d2a12b1d17f88ce3ae",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03f818da35ba1b15006aca1ccd4c9887d2a12b1d17f88ce3ae",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03f818da35ba1b15006aca1ccd4c9887d2a12b1d17f88ce3ae",
+   "delta": "Last time, in the Lakeview proposal, we said TSI records every inbound and outbound call. Agents disclose the recording at the start, and in two-party consent states they do not continue without the patient’s consent, which they note on the account. That answer was approved. [[/rfps/⟨id:10⟩/drafting]]\n\nThe approved library wording says “consumer’s consent” and does not include the account-note detail. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03f818da35ba1b15006aca1ccd4c9887d2a12b1d17f88ce3ae",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03f818da35ba1b15006aca1ccd4c9887d2a12b1d17f88ce3ae",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7190,
+     "noCache": 3,
+     "cacheRead": 6194,
+     "cacheWrite": 993
+    },
+    "outputTokens": {
+     "total": 139,
+     "text": 139,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7190,
+     "input_tokens_details": {
+      "cache_write_tokens": 993,
+      "cached_tokens": 6194
+     },
+     "output_tokens": 139,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7329
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03f818da35ba1b15006aca1cccb43c87d2821d6b6389e2a8d3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

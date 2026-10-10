@@ -6,6 +6,8 @@ import { SUBMISSION_ACTIONS } from "@/lib/export/submission-actions";
 import { SECTION_ACTIONS } from "@/lib/write/section-actions";
 import { ANSWER_ACTIONS } from "@/lib/write/answer-actions";
 import { DRAFT_ACTIONS } from "@/lib/draft/draft-actions";
+import { DRAFTING_ACTIONS } from "@/lib/draft/drafting-actions";
+import { OWNER_ACTIONS } from "@/lib/write/owner-actions";
 import { GO_NO_GO_ACTIONS } from "@/lib/go-no-go/actions";
 import { SME_ACTIONS } from "@/lib/review/sme-actions";
 import type { GateSet } from "@/lib/shell/action-scan";
@@ -26,6 +28,8 @@ export const REGISTRY = {
   ...FACT_HOME_ACTIONS,
   ...ANSWER_ACTIONS,
   ...DRAFT_ACTIONS,
+  ...DRAFTING_ACTIONS,
+  ...OWNER_ACTIONS,
   ...GO_NO_GO_ACTIONS,
   ...SME_ACTIONS,
 };

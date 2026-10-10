@@ -105,6 +105,7 @@ const EVENT_LABEL: Record<string, string> = {
   "proposed_change.accepted": "Proposed change accepted",
   "proposed_change.rejected": "Proposed change rejected",
   "drafting.notes_saved": "Drafting notes saved",
+  "drafting.stopped": "Drafting run stopped",
   "export.xlsx_filled": "Questionnaire filled",
   "export.zoho_csv_created": "CRM CSV written",
   "crm.fields_written": "Written to the CRM",
