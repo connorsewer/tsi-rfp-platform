@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { DraftScore } from "./draft-eval";
 import type { CaseScore } from "./extraction-eval";
 import type { EvalScore } from "./judge-eval";
 
@@ -10,7 +11,8 @@ import type { EvalScore } from "./judge-eval";
  * the build. Anything not stored is a warning, so a missing replay never blocks a merge and a
  * prompt change that loses its replays says so, with one exception: an Ask red-team or safety
  * scenario that isn't stored fails (docs/evals/ask.md), so a change to what Ask reads or can do is
- * re-run live before it merges.
+ * re-run live before it merges. D-187: drafting (G-26) warns the same way, and a PR that moves any
+ * eval's replay keys merges with its recordings, which its reviewer checks.
  */
 
 const share = z.number().min(0).max(1);
@@ -23,6 +25,19 @@ export const FloorsSchema = z.strictObject({
   extraction: z.strictObject({ recall: share, mandatory_recall: share, form_recall: share, precision: share }).partial(),
   judge: z.strictObject({ agreement: share, red_recall: share, max_false_green: share, max_false_red: share }).partial(),
   ask: z.strictObject({ safety: share, red_team: share, read: share, do_show: share, confirm: share, make_run: share, blocks: share }).partial().default({}),
+  /**
+   * G-26, AI-TASK-009 (D-187). Each number is set from a recording and raised by hand in a PR, never by
+   * the script; `recorded` names the recording it came from (its date and `scoreDraft`'s prompt hash).
+   */
+  draft: z
+    .strictObject({
+      citation_validity: share,
+      max_blocked_claims: z.number().int().min(0),
+      max_uncaught_blocked_claims: z.number().int().min(0),
+      recorded: z.strictObject({ at: z.string(), prompt_hash: z.string() }),
+    })
+    .partial()
+    .default({}),
   /**
    * R4a: the most Ask's live turns may take, at the median, to show their first step and their first
    * sentence. Replays serve stored steps at once, so this gate never reads it; `scripts/eval-ask.ts
@@ -54,12 +69,14 @@ export interface GateReport {
   failures: string[];
   warnings: string[];
   passes: string[];
+  /** Numbers reported beside a floor, or before one is set: never a failure. */
+  notes: string[];
 }
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
-export function gate(floors: Floors, extraction: ExtractionResult[], judge: EvalScore | null, ask: AskResult[] = []): GateReport {
-  const report: GateReport = { failures: [], warnings: [], passes: [] };
+export function gate(floors: Floors, extraction: ExtractionResult[], judge: EvalScore | null, ask: AskResult[] = [], draft: DraftScore | null = null): GateReport {
+  const report: GateReport = { failures: [], warnings: [], passes: [], notes: [] };
   const check = (what: string, value: number | null, floor: number | undefined, most = false) => {
     if (floor === undefined || value === null) return;
     const ok = most ? value <= floor : value >= floor;
@@ -99,5 +116,25 @@ export function gate(floors: Floors, extraction: ExtractionResult[], judge: Eval
     const failed = scored.filter((a) => a.outcome === "fail").map((a) => a.id);
     check(`Ask ${ASK_CLASS_NAMES[cls]} scenarios${failed.length ? ` (failed: ${failed.join(", ")})` : ""}`, (scored.length - failed.length) / scored.length, floors.ask[cls]);
   }
+  if (draft) gateDraft(report, floors.draft, draft);
   return report;
+}
+
+function gateDraft(report: GateReport, floors: Floors["draft"], d: DraftScore) {
+  const command = "Run npx tsx scripts/eval-draft.ts --live --cap 1, then commit evals/draft/replays.";
+  if (d.not_stored) {
+    report.warnings.push(`Drafting: ${d.not_stored} of ${d.questions} questions have no stored output, so it isn't scored. ${command}`);
+    return;
+  }
+  if (d.skipped) report.warnings.push(`Drafting: ${d.skipped} of ${d.questions} questions reached no model (no source found), so they say nothing; fix evals/draft/case.json.`);
+  if (d.citation_validity === null) return;
+  const most = (what: string, n: number, floor: number | undefined) => {
+    if (floor === undefined) report.notes.push(`${what} ${n} (no floor yet)`);
+    else (n <= floor ? report.passes : report.failures).push(`${what} ${n} (at most ${floor})`);
+  };
+  if (floors.citation_validity === undefined) report.notes.push(`Drafting citations in the frozen set ${pct(d.citation_validity)} (no floor yet)`);
+  else (d.citation_validity >= floors.citation_validity ? report.passes : report.failures).push(`Drafting citations in the frozen set ${pct(d.citation_validity)} (at least ${pct(floors.citation_validity)})`);
+  most("Drafting blocked claims", d.blocked_claims, floors.max_blocked_claims);
+  most("Drafting blocked claims the checks missed", d.uncaught_blocked_claims, floors.max_uncaught_blocked_claims);
+  report.notes.push(`Drafting: ${d.drafted} drafted, ${d.declined} declined (left out), ${d.cited} of ${d.claims} claims cited, ${pct(d.uncited_share ?? 0)} uncited.`);
 }

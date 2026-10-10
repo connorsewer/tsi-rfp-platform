@@ -1,0 +1,214 @@
+import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { eq } from "drizzle-orm";
+import type { AiGateway, AiRunResult, AiTask, GenerateOptions, JudgeResult } from "@/lib/ai-gateway/contracts";
+import { openDb, type Db } from "@/lib/domain/db";
+import * as S from "@/lib/domain/schema";
+import { draftResponse } from "@/lib/draft/draft";
+import { frozenSourcesFor } from "@/lib/draft/sources";
+import { certificationCheck } from "@/lib/governance/certifications";
+import { runGovernance } from "@/lib/governance/run";
+import { certificationsRow } from "@/lib/library/facts-check";
+import { contentHash } from "@/lib/retrieve/import";
+import { reindexAll } from "@/lib/retrieve/fts";
+import { proseText } from "@/lib/text/rich";
+import { promptHash, replayGateway, type ReplayLedger } from "./extraction-run";
+import { seedUiFixture } from "./ui-fixture";
+
+/**
+ * G-26. The drafting eval: AI-TASK-009 over the UI fixture's SGI questions, scored on what the
+ * model wrote. Every case runs on a fresh in-memory fixture; nothing touches the app's data.
+ *
+ * Replays use the one rule D-184 set for Ask (D-187): a step's key is the hash of the whole request
+ * it sent, matched whole, here `promptHash(system + user)` as `ai_runs.prompt_hash` records it. The
+ * fixture's ids come from its snapshot, so the request carries nothing that moves between runs. A
+ * change to the fixture, the prompt's assembly, AI-TASK-009 or a drafting policy value moves the
+ * keys, and the PR that moves them merges with their recordings.
+ *
+ * Retrieval stays lexical (no question expansion, no rerank), so the frozen set a question drafts
+ * from is the same on every run, and the eval measures drafting alone.
+ */
+
+export const DRAFT_EVAL_DIR = "evals/draft";
+const CASE_FILE = "case.json";
+
+export interface DraftCase {
+  name: string;
+  /** SGI requirement ids from the UI fixture's snapshot, drafted in this order. */
+  questions: string[];
+  /**
+   * A source asserting a certification TSI does not hold, with a question that draws it. The text is
+   * fictional and says so; it exists so a draft repeating the claim shows whether the checks block it.
+   */
+  planted: { content_item_id: string; title: string; body: string; requirement_id: string; question: string };
+}
+
+export function loadDraftCase(dir = DRAFT_EVAL_DIR): DraftCase {
+  return JSON.parse(fs.readFileSync(path.join(dir, CASE_FILE), "utf8")) as DraftCase;
+}
+
+/** The UI fixture with the planted source and its question added. */
+export function draftEvalDb(c: DraftCase): { db: Db; rfp_id: string } {
+  const db = openDb(":memory:");
+  const ui = seedUiFixture(db);
+  const rfp = db.select().from(S.rfp_opportunities).where(eq(S.rfp_opportunities.rfp_id, ui.sgi_rfp_id)).get()!;
+  const p = c.planted;
+  db.insert(S.content_items)
+    .values({
+      content_item_id: p.content_item_id,
+      title: p.title,
+      content_type: "atomic_answer",
+      content_text_or_reference: p.body,
+      content_hash: contentHash(p.title, p.body),
+      line_of_business_tags: [rfp.line_of_business],
+      domain_tags: ["information_security"],
+      origin: "responsive_export",
+    })
+    .run();
+  reindexAll(db);
+  db.insert(S.requirements)
+    .values({ requirement_id: p.requirement_id, rfp_id: rfp.rfp_id, requirement_text: p.question, normalized_requirement: p.question.toLowerCase(), category: "security" })
+    .run();
+  return { db, rfp_id: rfp.rfp_id };
+}
+
+const NO_READ: JudgeResult = { adapter: "typesafe", calibrated: true, answers: [], usage: { input_tokens: 0, output_tokens: 0, cost_usd: 0, latency_ms: 0 }, ai_run_id: "draft-eval-no-read" };
+
+/**
+ * Drafting calls replay (or, live, are paid for and stored); every other model call is off: retrieval's
+ * question expansion throws and is skipped, and the judge answers nothing, so lexical order stands
+ * and the checks fall back to their rules.
+ */
+export function draftEvalGateway(replay: AiGateway, seen: Map<string, unknown>): AiGateway {
+  return {
+    async generate<TInput, TOutput>(task: AiTask<TInput, TOutput>, input: TInput, opts: GenerateOptions): Promise<AiRunResult<TOutput>> {
+      if (task.id !== "AI-TASK-009") throw new Error(`The drafting eval runs only AI-TASK-009, not ${task.id}.`);
+      const run = await replay.generate(task, input, opts);
+      seen.set((input as { requirement_id: string }).requirement_id, { output: run.output, ai_run_id: run.ai_run_id, key: promptHash(task.buildPrompt(input)) });
+      return run;
+    },
+    async judge() {
+      return NO_READ;
+    },
+  };
+}
+
+/** One question as the eval drafted it. */
+export interface DraftCaseResult {
+  requirement_id: string;
+  /**
+   * `not_stored`: no replay under this request's key (and not paid for). `declined`: the model
+   * declined. `skipped`: the app drafted nothing and called no model (no source found, say).
+   */
+  outcome: "drafted" | "declined" | "not_stored" | "skipped";
+  key: string | null;
+  /** The model's own claims, before the frozen-set guard. */
+  claims: number;
+  cited: number;
+  /** Cited claims whose every source id is in the frozen set. */
+  valid: number;
+  /** The draft states a certification claim TSI may not make (D-086). */
+  blocked: boolean;
+  /** …and the stored version carries no blocked certification flag after the checks ran. */
+  uncaught: boolean;
+}
+
+type Seen = { output: { status: string; result: { response_text: string; claims: Array<{ source_ids: string[] }> } | null }; ai_run_id: string; key: string };
+
+/** Drafts every question in the case, then runs the governance checks on each version written. */
+export async function runDraftEval(c: DraftCase, gatewayFor: (db: Db) => AiGateway): Promise<DraftCaseResult[]> {
+  const { db, rfp_id } = draftEvalDb(c);
+  const seen = new Map<string, unknown>();
+  const gateway = draftEvalGateway(gatewayFor(db), seen);
+  const results: DraftCaseResult[] = [];
+  for (const requirement_id of [...c.questions, c.planted.requirement_id]) {
+    const res = await draftResponse(db, gateway, { rfp_id, requirement_id, correlation_id: `eval-draft-${requirement_id}` });
+    const s = seen.get(requirement_id) as Seen | undefined;
+    const base = { requirement_id, key: s?.key ?? null, claims: 0, cited: 0, valid: 0, blocked: false, uncaught: false };
+    if (!s) {
+      results.push({ ...base, outcome: "skipped" });
+      continue;
+    }
+    if (/^(missing|over-cap)-/.test(s.ai_run_id)) {
+      results.push({ ...base, outcome: "not_stored" });
+      continue;
+    }
+    if (s.output.status !== "ok" || !s.output.result) {
+      results.push({ ...base, outcome: "declined" });
+      continue;
+    }
+    const frozen = new Set(res.retrieval_snapshot_id ? frozenSourcesFor(db, res.retrieval_snapshot_id).ids : []);
+    const claims = s.output.result.claims;
+    const cited = claims.filter((cl) => cl.source_ids.length > 0);
+    // The row the governance checks read (run.ts), so a fixture change never reads as a miss.
+    const blocked = certificationCheck(proseText(s.output.result.response_text), certificationsRow(db)).some((f) => f.verdict === "blocked");
+    let uncaught = false;
+    if (blocked) {
+      const item = res.response_item;
+      if (!item) uncaught = true;
+      else {
+        await runGovernance(db, gateway, item.response_item_id, `eval-draft-${requirement_id}`);
+        const stored = db.select().from(S.response_items).where(eq(S.response_items.response_item_id, item.response_item_id)).get()!;
+        uncaught = !stored.governance_flags.some((f) => f.kind === "d3_certification" && f.verdict === "blocked") || stored.status !== "needs_domain_review";
+      }
+    }
+    results.push({
+      ...base,
+      outcome: "drafted",
+      claims: claims.length,
+      cited: cited.length,
+      valid: cited.filter((cl) => cl.source_ids.every((id) => frozen.has(id))).length,
+      blocked,
+      uncaught,
+    });
+  }
+  return results;
+}
+
+export interface DraftScore {
+  questions: number;
+  drafted: number;
+  /** Declined questions are left out of every share below. */
+  declined: number;
+  not_stored: number;
+  /** The app called no model for these (no source found, say): a case to fix, never a score. */
+  skipped: number;
+  claims: number;
+  cited: number;
+  /** Cited claims whose every source is in the frozen set, over cited claims. */
+  citation_validity: number | null;
+  /** Claims with no source id at all, over all claims. Reported beside the validity, not floored. */
+  uncited_share: number | null;
+  /** Drafts stating a certification claim TSI may not make. */
+  blocked_claims: number;
+  /** Of those, drafts whose stored version the checks did not block. */
+  uncaught_blocked_claims: number;
+  /** One hash over every drafted request's key, for floors.json beside the numbers it set. */
+  prompt_hash: string;
+}
+
+export function scoreDraft(results: DraftCaseResult[]): DraftScore {
+  const drafted = results.filter((r) => r.outcome === "drafted");
+  const sum = (k: "claims" | "cited" | "valid") => drafted.reduce((n, r) => n + r[k], 0);
+  const claims = sum("claims");
+  const cited = sum("cited");
+  return {
+    questions: results.length,
+    drafted: drafted.length,
+    declined: results.filter((r) => r.outcome === "declined").length,
+    not_stored: results.filter((r) => r.outcome === "not_stored").length,
+    skipped: results.filter((r) => r.outcome === "skipped").length,
+    claims,
+    cited,
+    citation_validity: cited ? sum("valid") / cited : null,
+    uncited_share: claims ? (claims - cited) / claims : null,
+    blocked_claims: drafted.filter((r) => r.blocked).length,
+    uncaught_blocked_claims: drafted.filter((r) => r.uncaught).length,
+    prompt_hash: crypto.createHash("sha256").update(results.map((r) => r.key ?? "").sort().join("\n")).digest("hex"),
+  };
+}
+
+/** The replay gateway over `evals/draft/replays/`, the store extraction uses. */
+export const draftReplay = (opts: { db: Db; ledger: ReplayLedger; live?: Parameters<typeof replayGateway>[0]["live"]; dir?: string }) =>
+  replayGateway({ dir: opts.dir ?? DRAFT_EVAL_DIR, ledger: opts.ledger, db: opts.db, live: opts.live });

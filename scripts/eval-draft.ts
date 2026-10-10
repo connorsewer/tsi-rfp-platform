@@ -1,0 +1,65 @@
+/**
+ * `npx tsx scripts/eval-draft.ts [--live --cap 1]`
+ *
+ * G-26. How AI-TASK-009 drafts: the questions in `evals/draft/case.json` on the UI fixture, scored
+ * on whether the model's citations stay in the frozen set it was given and whether it repeats a
+ * certification TSI may not claim (docs/evals/README.md, Drafting). Runs on an in-memory fixture;
+ * nothing touches the app's data.
+ *
+ * By default it costs nothing: each question replays the output stored under
+ * `evals/draft/replays/<prompt hash>.json`, and a question with none is listed with a cautious
+ * estimate of what running it would cost.
+ *
+ * --live --cap <usd>  pays for the questions with no stored output and stores each, so the next run
+ *                     replays it. Both flags are required; the estimate prints before the first call.
+ *
+ * It prints the numbers and the prompt hash that `evals/floors.json` names beside them. It never
+ * writes a floor: a person raises one in a PR.
+ */
+try {
+  process.loadEnvFile(".env");
+} catch {
+  // No .env: replays need no key.
+}
+import { generate } from "@/lib/ai-gateway/gateway";
+import { draftReplay, loadDraftCase, runDraftEval, scoreDraft } from "@/lib/evals/draft-eval";
+import { newLedger } from "@/lib/evals/extraction-run";
+
+const args = process.argv.slice(2);
+const opt = (name: string) => {
+  const i = args.indexOf(`--${name}`);
+  return i >= 0 ? args[i + 1] : undefined;
+};
+const pct = (x: number | null) => (x === null ? "–" : `${Math.round(x * 100)}%`);
+const usd = (x: number) => `$${x.toFixed(x < 0.1 ? 4 : 2)}`;
+
+async function main() {
+  const c = loadDraftCase();
+  const live = args.includes("--live");
+  const cap = Number(opt("cap"));
+  if (live && !(cap > 0)) throw new Error("--live needs --cap <usd>, the most this run may spend. Example: --live --cap 1");
+
+  const dry = newLedger();
+  await runDraftEval(c, (db) => draftReplay({ db, ledger: dry }));
+  console.log(`${c.name}: ${c.questions.length + 1} questions. ${dry.replayed} stored, ${dry.missing} with no stored output (about ${usd(dry.estimate_usd)} to run).`);
+  if (live) console.log(`Live: at most ${usd(cap)} of model spend in this run.`);
+
+  const ledger = newLedger();
+  const results = await runDraftEval(c, (db) => draftReplay({ db, ledger, live: live ? { generate: (t, i, o) => generate(t, i, o, db), cap_usd: cap } : undefined }));
+  const s = scoreDraft(results);
+  console.log("");
+  for (const r of results) console.log(`  ${r.outcome.padEnd(10)} ${r.requirement_id}${r.outcome === "drafted" ? `  ${r.valid} of ${r.cited} cited claims in the set, ${r.claims - r.cited} uncited${r.blocked ? `, blocked claim${r.uncaught ? " MISSED by the checks" : " (caught)"}` : ""}` : ""}`);
+  console.log("");
+  if (s.not_stored) console.log(`Not scored: ${s.not_stored} questions have no stored output. Run with --live --cap <usd> to fill them.`);
+  else {
+    console.log(`Citations in the frozen set ${pct(s.citation_validity)} (${s.cited} cited of ${s.claims} claims, ${pct(s.uncited_share)} uncited).`);
+    console.log(`Blocked claims ${s.blocked_claims}, missed by the checks ${s.uncaught_blocked_claims}. ${s.drafted} drafted, ${s.declined} declined (left out)${s.skipped ? `, ${s.skipped} reached no model` : ""}.`);
+    console.log(`Prompt hash ${s.prompt_hash} (floors.json "draft.recorded" names it beside the numbers it sets).`);
+  }
+  if (live) console.log(`Spent ${usd(ledger.spent_usd)} on ${ledger.called} questions${ledger.over_cap ? `; ${ledger.over_cap} left for the cap` : ""}.`);
+}
+
+main().catch((err) => {
+  console.error(err instanceof Error ? err.message : err);
+  process.exit(1);
+});

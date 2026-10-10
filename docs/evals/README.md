@@ -100,7 +100,28 @@ The sampler won't overwrite a sheet that has labels. Pass `--out` to start anoth
 - Extraction: every case whose windows all have stored outputs under `replays/`. A case with a window missing (never run, or a prompt change moved its hash) prints a warning and passes.
 - The sentence check: `evals/judge/reads.json`, the reads of labeled pairs, re-coloured at today's citation line in `config/policy.ts`, so moving the line is measured against the labels.
 
-A number under its floor in `evals/floors.json` fails the build. The floors are starting points; raise them once real scores are in.
+- Drafting (G-26): AI-TASK-009 over the twelve SGI questions in `evals/draft/case.json`, drafted on the UI fixture, plus one planted question. It is scored when every question has a stored output under `evals/draft/replays/`.
+
+A number under its floor in `evals/floors.json` fails the build. The floors are starting points; raise them once real scores are in, by hand in a PR, never from a script.
+
+**Replay keys (D-187).** Every eval keys a stored output the way D-184 keys Ask's: the hash of the whole request it sent, matched whole (`ai_runs.prompt_hash` for extraction and drafting). A missing output warns and never fails, except an Ask red-team or safety scenario. So a PR that moves keys (a prompt, a fixture, a drafting policy value) merges with its recordings, and its reviewer checks that `npm run eval:ci` shows no new "not scored" line.
+
+### Drafting
+
+```
+npx tsx scripts/eval-draft.ts              # replays; prints what is missing and what running it would cost
+npx tsx scripts/eval-draft.ts --live --cap 1
+git add evals/draft/replays
+```
+
+Each question drafts from the frozen set lexical retrieval finds on the fixture (no question expansion, no rerank), so the run measures drafting alone. It reports:
+
+- **citations in the frozen set**: of the model's own claims that cite something, the share whose every id is in the set it was given. It is read before the app drops an outside id, so it measures the model rather than the guard.
+- **uncited**: claims with no id at all, over all claims. Reported beside the share, not floored.
+- **blocked claims**: drafts stating a certification TSI may not make (D-086). The planted source says one, so this measures whether the model repeats it.
+- **blocked claims the checks missed**: of those, drafts whose stored version the governance checks did not block and send to Compliance.
+
+Declined questions are left out of every share and counted. The planted source in `case.json` is fictional and says so in its own text; TSI holds neither certification it names.
 
 Filling the stored outputs needs a key and calls that can run past 30 seconds, so run it on a Mac, not the cloud:
 

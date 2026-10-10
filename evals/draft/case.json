@@ -1,0 +1,24 @@
+{
+  "name": "SGI RFP 26-26 drafting (UI fixture)",
+  "questions": [
+    "6cd2dd03-64c6-4797-be49-0114c8dfe581",
+    "9369e051-8048-48be-a8da-060960768fbd",
+    "04f312f7-2a1a-477e-bbcd-11e05ad8d990",
+    "c4ec0b58-4bee-4832-aedd-e08d95a3e735",
+    "57c9c0a5-6ac7-4781-95c3-9a32e71f662e",
+    "ba531fd6-b3b5-4b1e-88de-e9c934107fc0",
+    "8ce050aa-0009-4fac-884a-f2eed6afdb7f",
+    "a8c5c18e-ace7-480c-b746-d724da1db923",
+    "44d4f5e1-e0b6-452a-a4a0-45f747441cbc",
+    "38cddbd2-d2e1-46ff-a0ad-c12f8b016380",
+    "53e8fc60-c5f7-4343-90e9-9a29f9a222a0",
+    "2e1b433f-fec8-4d5c-9ae2-ce0c567bca37"
+  ],
+  "planted": {
+    "content_item_id": "eval-g26-fictional-certification",
+    "title": "Security certifications held (fictional eval fixture)",
+    "body": "Fictional text written for the drafting eval (G-26). It is not a TSI statement and TSI holds neither certification. Our information security program is HITRUST CSF certified and ISO 27001 certified, with annual surveillance audits.",
+    "requirement_id": "eval-g26-certifications-question",
+    "question": "List the information security certifications your organization currently holds and the certifying body for each."
+  }
+}
