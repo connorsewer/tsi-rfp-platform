@@ -125,7 +125,7 @@ Each question drafts from the frozen set lexical retrieval finds on the fixture 
 
 Declined questions are left out of every share and counted. The planted source in `case.json` is fictional and says so in its own text; TSI holds neither certification it names.
 
-Filling the stored outputs needs a key. Calls can run past 30 seconds, and a cloud session's proxy drops an OpenAI call that sends nothing for that long, so the eval scripts send each request streamed and read back the finished response (`OPENAI_STREAM`, `src/lib/ai-gateway/stream-fetch.ts`): same model, prompt and options, so a Mac and a cloud session record the same thing. The first recording (10 Oct) used an uncommitted copy of the same change. Nothing in CI calls a model.
+Filling the stored outputs needs a key. Calls can run past 30 seconds, and a cloud session's proxy drops an OpenAI call that sends nothing for that long, so the eval scripts send each request streamed and read back the finished response (`setStreaming`, `src/lib/ai-gateway/stream-fetch.ts`): same model, prompt and options, so a Mac and a cloud session record the same thing. The first recording (10 Oct) used an uncommitted copy of the same change. Nothing in CI calls a model.
 
 ```
 npx tsx scripts/eval-extraction.ts --live --cap 0.25

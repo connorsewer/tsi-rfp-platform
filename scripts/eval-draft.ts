@@ -24,6 +24,7 @@ try {
 import { generate } from "@/lib/ai-gateway/gateway";
 import { draftReplay, loadDraftCase, runDraftEval, scoreDraft } from "@/lib/evals/draft-eval";
 import { newLedger } from "@/lib/evals/extraction-run";
+import { setStreaming } from "@/lib/ai-gateway/stream-fetch";
 
 const args = process.argv.slice(2);
 const opt = (name: string) => {
@@ -35,8 +36,8 @@ const usd = (x: number) => `$${x.toFixed(x < 0.1 ? 4 : 2)}`;
 
 async function main() {
   // Recordings go through the streamed transport wherever they are made, so a cloud proxy's 30-second
-  // limit never decides what is recorded (lib/ai-gateway/stream-fetch.ts). OPENAI_STREAM=off opts out.
-  process.env.OPENAI_STREAM ??= "on";
+  // limit never decides what is recorded (lib/ai-gateway/stream-fetch.ts).
+  setStreaming(true);
   const c = loadDraftCase();
   const live = args.includes("--live");
   const cap = Number(opt("cap"));

@@ -30,6 +30,7 @@ import { generate } from "@/lib/ai-gateway/gateway";
 import { createExtractStubGateway } from "@/lib/extract/stub-gateway";
 import { scoreExtraction, totalScore, type CaseScore } from "@/lib/evals/extraction-eval";
 import { findCases, loadCase, newLedger, replayGateway, runCase, type CaseRun } from "@/lib/evals/extraction-run";
+import { setStreaming } from "@/lib/ai-gateway/stream-fetch";
 
 const args = process.argv.slice(2);
 const has = (name: string) => args.includes(`--${name}`);
@@ -43,8 +44,8 @@ const clip = (s: string, n = 110) => (s.length > n ? `${s.slice(0, n - 1)}…` :
 
 async function main() {
   // Recordings go through the streamed transport wherever they are made, so a cloud proxy's 30-second
-  // limit never decides what is recorded (lib/ai-gateway/stream-fetch.ts). OPENAI_STREAM=off opts out.
-  process.env.OPENAI_STREAM ??= "on";
+  // limit never decides what is recorded (lib/ai-gateway/stream-fetch.ts).
+  setStreaming(true);
   const root = "evals/extraction";
   const only = opt("case");
   const dirs = findCases(root).filter((d) => !only || path.basename(d) === only);
