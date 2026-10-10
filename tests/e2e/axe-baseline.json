@@ -11,14 +11,8 @@
     "/content": {
       "aria-toggle-field-name": 23
     },
-    "/rfps/[rfp_id]/decision": {
-      "link-in-text-block": 1
-    },
     "/rfps/[rfp_id]/review": {
       "color-contrast": 1
-    },
-    "/rfps/[rfp_id]/submission": {
-      "nested-interactive": 1
     }
   }
 }
