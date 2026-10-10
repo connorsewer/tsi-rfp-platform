@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { content_items, intake_events, rfp_opportunities } from "@/lib/domain/schema";
+import { content_items, intake_events, practice_rfps, rfp_opportunities } from "@/lib/domain/schema";
 
 /**
  * Design audit B17. A page for a record that was never there answers 404, not the not-found page
@@ -39,11 +39,21 @@ export function recordOf(pathname: string): { family: Family; id: string } | nul
   return { family: m[1] === "rfps" ? "rfp" : m[1] === "intake" ? "intake" : "content", id };
 }
 
-/** True when the path is a record's page and no row has that key. */
-export function missingRecord(db: Db, pathname: string): boolean {
+/**
+ * D-132. A practice RFP shows only to the person working it, and not to them once it is retired.
+ * To anyone else its pages read exactly as an RFP that was never there.
+ */
+export function hiddenRfp(db: Db, rfpId: string, actorId: string | null): boolean {
+  const p = db.select({ actor: practice_rfps.actor_id, retired: practice_rfps.retired_at }).from(practice_rfps).where(eq(practice_rfps.rfp_id, rfpId)).get();
+  return !!p && (!!p.retired || p.actor !== actorId);
+}
+
+/** True when the path is a record's page and no row has that key, or the row is a practice RFP this person can't see. */
+export function missingRecord(db: Db, pathname: string, actorId: string | null): boolean {
   const record = recordOf(pathname);
   if (!record) return false;
   const { family, id } = record;
+  if (family === "rfp" && hiddenRfp(db, id, actorId)) return true;
   const row =
     family === "rfp"
       ? db.select({ id: rfp_opportunities.rfp_id }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, id)).get()
