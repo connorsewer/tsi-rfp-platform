@@ -9,6 +9,8 @@ import type { Reverser } from "@/lib/actions/reverse";
 import { decideProposed } from "@/lib/changes/proposed";
 import { PLAN_REVERSERS } from "@/lib/decide/plan-undo";
 import { DRAFTING_REVERSERS } from "@/lib/draft/drafting-undo";
+import { PROPOSAL_REVERSERS } from "@/lib/export/proposal/proposal-undo";
+import { REGISTRY_REVERSERS } from "@/lib/facts/registry-undo";
 import { REQUIREMENT_REVERSERS } from "@/lib/extract/requirement-undo";
 import { withdrawDraftedQuestion } from "@/lib/review/sme";
 import { chargeOf, chargeTo } from "@/lib/domain/charge";
@@ -52,6 +54,8 @@ export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   ...PLAN_REVERSERS,
   ...REQUIREMENT_REVERSERS,
   ...DRAFTING_REVERSERS,
+  ...PROPOSAL_REVERSERS,
+  ...REGISTRY_REVERSERS,
   "section.marked_ready": reverseSectionEvent,
   "section.reopened": reverseSectionEvent,
   "response_item.drafted": withdrawDraft,
@@ -135,6 +139,10 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
       return m.owner_id ? `Assigned ${row}` : `Cleared the owner of ${row}`;
     case "drafting.notes_saved":
       return e.new_state ? "Saved the drafting notes" : "Cleared the drafting notes";
+    case "proposal.settings_saved":
+      return "Saved the branded proposal's details";
+    case "fact.owner_set":
+      return m.owner_id ? `Set the owner of ${quoted(m.label)}` : `Cleared the owner of ${quoted(m.label)}`;
     case "sme_question.drafted":
       return `Drafted a question${m.routing === "unassigned" || typeof m.recipient_name !== "string" ? "" : ` to ${m.recipient_name}`} about ${typeof m.requirement_id === "string" ? answer(m.requirement_id) : "an answer"}`;
     case "requirement.added":
@@ -184,9 +192,11 @@ function alsoOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
 /** What one change did, naming every event in it, oldest first: "Renamed “A” to “B” and moved its due date". `events` are newest first. */
 function whatOfChange(events: readonly WorkflowEventRow[], answer: (requirement_id: string) => string): string {
   const [first, ...rest] = [...events].reverse();
-  const also = [...new Set(rest.map((e) => alsoOf(e, answer)))];
-  if (!also.length) return whatOf(first, answer);
-  return `${whatOf(first, answer)}${also.length > 1 ? `, ${also.slice(0, -1).join(", ")}` : ""} and ${also.at(-1)}`;
+  const head = whatOf(first, answer);
+  // The same thing done twice reads once: two saves of the proposal's details are "Saved the branded proposal's details".
+  const also = [...new Set(rest.map((e) => alsoOf(e, answer)))].filter((a) => a !== head.replace(/^./, (c) => c.toLowerCase()));
+  if (!also.length) return head;
+  return `${head}${also.length > 1 ? `, ${also.slice(0, -1).join(", ")}` : ""} and ${also.at(-1)}`;
 }
 
 /** One change is the events one act wrote on one record: a new name and a new due date saved together count once. */

@@ -38,8 +38,12 @@ function setup(state: "drafting" | "won_closed" = "drafting") {
     .values([
       { person_id: "p-joanna", name: "Joanna Neal" },
       { person_id: "p-neil", name: "Neil Brooks" },
+      { person_id: "p-walt", name: "Walt Okafor" },
     ])
     .run();
+  // A fact added in the app, which Joanna keeps, checked yearly (S2e-3).
+  db.insert(S.facts_registry).values({ fact_id: "app-uptime", label: "Uptime", value_text: "99.9%", source: "app", governance: "verified", as_of: "2026-06-30" }).run();
+  db.insert(S.fact_stewardship).values({ fact_id: "app-uptime", owner_id: "p-joanna", review_every_days: 365, updated_at: "2026-07-01T00:00:00.000Z" }).run();
   const rfp = db
     .insert(S.rfp_opportunities)
     .values({
@@ -126,11 +130,11 @@ function rows(db: Db) {
   return snap;
 }
 
-/** What the pages the acts touch show Joanna, read through their own loaders. Activity is left out: it shows the undo. */
-async function pages(db: Db, rfp_id: string) {
+/** What the pages the acts touch show Joanna, read through their own loaders, and any a case adds. Activity is left out: it shows the undo. */
+async function pages(db: Db, rfp_id: string, more: readonly string[] = []) {
   const reader: Principal = { ...JOANNA, via: "ask", correlation_id: "read" };
   const out: Record<string, unknown> = {};
-  for (const path of [`/rfps/${rfp_id}`, `/rfps/${rfp_id}/plan`, `/rfps/${rfp_id}/drafting`, `/rfps/${rfp_id}/drafting/document`, `/rfps/${rfp_id}/requirements`, `/rfps/${rfp_id}/requirements?filter=artifacts`, "/today"]) {
+  for (const path of [`/rfps/${rfp_id}`, `/rfps/${rfp_id}/plan`, `/rfps/${rfp_id}/drafting`, `/rfps/${rfp_id}/drafting/document`, `/rfps/${rfp_id}/requirements`, `/rfps/${rfp_id}/requirements?filter=artifacts`, "/today", ...more]) {
     const read = await readView(db, reader, path);
     expect(read, path).toMatchObject({ ok: true });
     out[path] = (read as { data: unknown }).data;
@@ -147,9 +151,13 @@ const NEIL: Principal = { person_id: "p-neil", actor_id: "neil.brooks", role: "w
  * One case per act Undo this turn reverses: what the act is given, and anything that has to stand
  * before it (a section has to be ready before it is reopened). Every act with `undo: "reversed"` has
  * one; the guard below fails when a new one doesn't. `changes` is how many records one run changes,
- * when it is more than one: a join changes the row joined into and the row joined.
+ * when it is more than one: a join changes the row joined into and the row joined. `role` is Joanna's
+ * for an act only a super admin takes, and `pages` the pages beyond the RFP's that show the change.
  */
-const CASES: Record<string, { before?: (s: Setup, asAsk: Principal) => Promise<void>; input: (s: Setup) => Record<string, unknown>; changes?: number }> = {
+const CASES: Record<
+  string,
+  { before?: (s: Setup, asAsk: Principal) => Promise<void>; input: (s: Setup) => Record<string, unknown>; changes?: number; role?: Principal["role"]; pages?: (s: Setup) => string[] }
+> = {
   plan_assign_task: { input: (s) => ({ rfp_id: s.rfp_id, task_id: s.planned.task_id, owner_id: "p-neil" }) },
   plan_set_task_status: { input: (s) => ({ rfp_id: s.rfp_id, task_id: s.planned.task_id, status: "complete" }) },
   plan_add_task: { input: (s) => ({ rfp_id: s.rfp_id, title: "Send the questions", due: "2026-10-20" }) },
@@ -184,6 +192,13 @@ const CASES: Record<string, { before?: (s: Setup, asAsk: Principal) => Promise<v
   drafting_notes_save: { input: (s) => ({ rfp_id: s.rfp_id, notes: "Call the client the carrier throughout." }) },
   owner_assign: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, owner_id: "p-neil", reason: null }) },
   owner_assign_scope: { input: (s) => ({ rfp_id: s.rfp_id, group: "unassigned", owner_id: "p-neil", reason: "Neil has the security section." }), changes: 4 },
+  // Draft › Proposal and the registry (S2e-3). The details come back to the defaults; Joanna's fact to her, yearly, its last change and all.
+  proposal_save_choices: { input: (s) => ({ rfp_id: s.rfp_id, answers: "approved", fields: { buyer_name: "Dana Ruiz", salutation: "Ms. Ruiz" } }), pages: (s) => [`/rfps/${s.rfp_id}/drafting/proposal`] },
+  fact_set_owner: {
+    input: () => ({ fact_id: "app-uptime", owner_id: "p-walt", backup_id: "p-neil", review_every_days: 90 }),
+    role: "super_admin",
+    pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`],
+  },
 };
 
 /**
@@ -213,10 +228,13 @@ describe("verified reverse (WO-ask step 2: before S2c, every reverse puts back e
   for (const [name, c] of Object.entries(CASES)) {
     it(`${name}: Undo this turn puts back every row and every page as they were, with Ask's acts off, and only appends`, async () => {
       const s = setup();
-      const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+      const turn = turnOf(s.db, s.rfp_id);
+      const { turn_id } = turn;
+      const asAsk: Principal = { ...turn.asAsk, role: c.role ?? turn.asAsk.role };
       await c.before?.(s, asAsk);
+      const more = c.pages?.(s) ?? [];
       // A page read can keep a setting of its own (the first read writes it), so the pages are read first.
-      const pagesBefore = await pages(s.db, s.rfp_id);
+      const pagesBefore = await pages(s.db, s.rfp_id, more);
       const rowsBefore = rows(s.db);
       const logBefore = events(s.db);
 
@@ -231,11 +249,11 @@ describe("verified reverse (WO-ask step 2: before S2c, every reverse puts back e
 
       // Ask's acts go off; a person can still take back what Ask did.
       vi.stubEnv("ASK_ACTS", "");
-      const undone = undoTurn(s.db, atButton(), turn_id);
+      const undone = undoTurn(s.db, atButton(c.role), turn_id);
       expect(undone).toMatchObject({ ok: true, reversed: Array.from({ length: c.changes ?? 1 }, () => expect.any(String)), kept: [] });
 
       expect(diff(rowsBefore, rows(s.db))).toEqual([]);
-      expect(await pages(s.db, s.rfp_id)).toEqual(pagesBefore);
+      expect(await pages(s.db, s.rfp_id, more)).toEqual(pagesBefore);
 
       // Nothing in the record changed or went; each new event reverses one the act wrote, as Ask, and names no turn.
       const after = events(s.db);
@@ -630,6 +648,74 @@ describe("what a failed turn left behind", () => {
     expect(await press(s.db, { ...JOANNA, via: "ask", correlation_id: "press-2" }, { card_id: card.card_id, decision: "rejected" })).toMatchObject({ ok: true });
     expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: true });
     expect(failedWrote(s.db, JOANNA, [turn_id])).toEqual({ [turn_id]: "stays" });
+  });
+});
+
+describe("Undo this turn on Draft › Proposal and the registry (S2e-3)", () => {
+  const saves = (db: Db) => db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "proposal.settings_saved")).all();
+  const steward = (db: Db) => db.select().from(S.fact_stewardship).where(eq(S.fact_stewardship.fact_id, "app-uptime")).get();
+
+  it("puts back, word for word, the choices the save before left, never the defaults worked out again", async () => {
+    const s = setup();
+    // Neil's save, by hand; then the RFP's lead changes, which moves the contact's default.
+    await run(s.db, "proposal_save_choices", NEIL, { rfp_id: s.rfp_id, cover: "full_bleed", fields: { buyer_name: "Jordan Rivera" } });
+    const neils = saves(s.db)[0].metadata.choices;
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "proposal_save_choices", asAsk, { rfp_id: s.rfp_id, fields: { buyer_name: "Dana Ruiz" } });
+    await run(s.db, "proposal_save_choices", asAsk, { rfp_id: s.rfp_id, answers: "approved" });
+    // Each save keeps what Neil chose and changes only what it names.
+    expect(saves(s.db).at(-1)!.metadata.choices).toMatchObject({ cover: "full_bleed", answers: "approved", fields: { buyer_name: "Dana Ruiz" } });
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: true, reversed: ["Saved the branded proposal's details"] });
+    const after = saves(s.db);
+    expect(after).toHaveLength(5);
+    expect(after.at(-1)!.metadata.choices).toEqual(neils);
+    expect(after.at(-1)).toMatchObject({ reason: "Undo this turn in Ask put this back.", metadata: { reverses: after[1].event_id } });
+  });
+
+  it("leaves the details someone saved since, as they left them", async () => {
+    const s = setup();
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "proposal_save_choices", asAsk, { rfp_id: s.rfp_id, fields: { buyer_name: "Dana Ruiz" } });
+    await run(s.db, "proposal_save_choices", NEIL, { rfp_id: s.rfp_id, fields: { buyer_name: "Jordan Rivera" } });
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({
+      ok: false,
+      code: "moved_on",
+      kept: [{ what: "Saved the branded proposal's details", why: "The proposal's details were saved again since, so they stay as they are now." }],
+    });
+    expect(saves(s.db)).toHaveLength(2);
+  });
+
+  it("takes away a fact's row it made, and leaves an owner someone has changed since", async () => {
+    const s = setup();
+    s.db.delete(S.fact_stewardship).run();
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    const admin: Principal = { ...asAsk, role: "super_admin" };
+    await run(s.db, "fact_set_owner", admin, { fact_id: "app-uptime", owner_id: "p-walt", backup_id: null, review_every_days: null });
+    expect(steward(s.db)).toMatchObject({ owner_id: "p-walt", backup_id: null, review_every_days: 365 });
+    expect(undoTurn(s.db, atButton("super_admin"), turn_id)).toMatchObject({ ok: true, reversed: ["Set the owner of “Uptime”"] });
+    expect(steward(s.db)).toBeUndefined();
+
+    const again = turnOf(s.db, s.rfp_id);
+    await run(s.db, "fact_set_owner", { ...again.asAsk, role: "super_admin" }, { fact_id: "app-uptime", owner_id: "p-walt", backup_id: "p-neil", review_every_days: 90 });
+    await run(s.db, "fact_set_owner", { ...NEIL, role: "super_admin" }, { fact_id: "app-uptime", owner_id: "p-walt", backup_id: "none", review_every_days: 90 });
+    expect(undoTurn(s.db, atButton("super_admin"), again.turn_id)).toMatchObject({
+      ok: false,
+      code: "moved_on",
+      kept: [{ what: "Set the owner of “Uptime”", why: "Who keeps “Uptime” has changed since, so it stays as it is now." }],
+    });
+    expect(steward(s.db)).toMatchObject({ owner_id: "p-walt", backup_id: null, review_every_days: 90 });
+  });
+
+  it("keeps the backup and the interval a call leaves out, and clears one only for \"none\"", async () => {
+    const s = setup();
+    const { asAsk } = turnOf(s.db, s.rfp_id);
+    const admin: Principal = { ...asAsk, role: "super_admin" };
+    await run(s.db, "fact_set_owner", admin, { fact_id: "app-uptime", owner_id: null, backup_id: "p-neil", review_every_days: 180 });
+    expect(steward(s.db)).toMatchObject({ owner_id: "p-joanna", backup_id: "p-neil", review_every_days: 180 });
+    await run(s.db, "fact_set_owner", admin, { fact_id: "app-uptime", owner_id: "p-walt" });
+    expect(steward(s.db)).toMatchObject({ owner_id: "p-walt", backup_id: "p-neil", review_every_days: 180 });
+    await run(s.db, "fact_set_owner", admin, { fact_id: "app-uptime", owner_id: null, backup_id: "none" });
+    expect(steward(s.db)).toMatchObject({ owner_id: "p-walt", backup_id: null, review_every_days: 180 });
   });
 });
 

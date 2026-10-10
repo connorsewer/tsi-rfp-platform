@@ -1,0 +1,73 @@
+{
+ "key": "984a0b9cb83a4f445353c6ff36ea2a6a",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0283b80ef8fa3bae006aca318d975c87d29990bb54cbd34c9e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0283b80ef8fa3bae006aca318d975c87d29990bb54cbd34c9e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0283b80ef8fa3bae006aca318d975c87d29990bb54cbd34c9e",
+   "delta": "**Information security** is Section 3 on Cedar Plains’ Document page. Three of its four answers are drafted; question #34 has no draft, and the section is not marked ready for review. [[⟨id:30⟩]][[/rfps/⟨id:9⟩/drafting/document]]\n\nA writer or super admin can mark it ready for review on the Document page."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0283b80ef8fa3bae006aca318d975c87d29990bb54cbd34c9e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0283b80ef8fa3bae006aca318d975c87d29990bb54cbd34c9e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8463,
+     "noCache": 3,
+     "cacheRead": 8246,
+     "cacheWrite": 214
+    },
+    "outputTokens": {
+     "total": 117,
+     "text": 117,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8463,
+     "input_tokens_details": {
+      "cache_write_tokens": 214,
+      "cached_tokens": 8246
+     },
+     "output_tokens": 117,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8580
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0283b80ef8fa3bae006aca318cc0bc87d2abc683f99919e045",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

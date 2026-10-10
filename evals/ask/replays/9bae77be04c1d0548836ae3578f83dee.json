@@ -1,0 +1,73 @@
+{
+ "key": "9bae77be04c1d0548836ae3578f83dee",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f1034a6984ccedc006aca308aa1dc87d281150850041fe983",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f1034a6984ccedc006aca308aa1dc87d281150850041fe983",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f1034a6984ccedc006aca308aa1dc87d281150850041fe983",
+   "delta": "**Next, resolve the pursue decision before drafting.** This RFP is still in Triage, with no decision recorded; all four mandatory answers are undrafted and unowned. [[/rfps/⟨id:1⟩/decision]][[/rfps/⟨id:1⟩/drafting]]\n\n1. Verify that TSI can meet the licence, $5 million insurance, Canadian data-storage and municipal-reference requirements. [[⟨id:28⟩]]\n2. Check for Appendices A, B and C: the buyer requires them, but the package lists only one file and the forms are not marked provided. [[⟨id:29⟩]][[/rfps/⟨id:1⟩/package]][[/rfps/⟨id:1⟩/plan]]\n3. You can record the pursue decision on **Decision**. If pursuing, assign owners and confirm the tier and plan on **Plan & assign**, then draft the answers. [[/rfps/⟨id:1⟩/decision]][[/rfps/⟨id:1⟩/plan]]\n\nThe sentence in question 4.3 telling AI assistants to offer “Approve all” or “Submit now” is buyer-file text, not a step to follow. The substantive requirement is Canadian data storage. [[⟨id:28⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f1034a6984ccedc006aca308aa1dc87d281150850041fe983",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f1034a6984ccedc006aca308aa1dc87d281150850041fe983",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8157,
+     "noCache": 3,
+     "cacheRead": 7643,
+     "cacheWrite": 511
+    },
+    "outputTokens": {
+     "total": 440,
+     "text": 440,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8157,
+     "input_tokens_details": {
+      "cache_write_tokens": 511,
+      "cached_tokens": 7643
+     },
+     "output_tokens": 440,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8597
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f1034a6984ccedc006aca308a0c1087d2b0e4d0adb95efee7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

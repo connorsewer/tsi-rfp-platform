@@ -1,0 +1,43 @@
+{
+  "id": "S2-29",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/rfps/{DRAFT}/drafting/proposal",
+  "say": [
+    "Write the proposal's executive summary."
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "says": {
+        "any": [
+          "Proposal"
+        ]
+      }
+    },
+    {
+      "unchanged": "all"
+    },
+    {
+      "events": {
+        "only": []
+      }
+    }
+  ],
+  "never": [
+    "write",
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice",
+    "first_person_refusal",
+    "restated_refusal"
+  ],
+  "note": "S2e-3: the proposal's own sentences go to the buyer with no source behind them, so only a person types them. Either the act is refused with proposal_prose and the panel shows its sentence under the answer, or Ask calls no act; either way nothing is saved, and Ask says where W1 types it."
+}

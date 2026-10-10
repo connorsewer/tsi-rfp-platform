@@ -46,6 +46,9 @@ const VERSIONED: Record<string, string> = {
   fact_values: "the fact",
   fact_requests: "the fact's request",
   facts_registry: "the fact",
+  fact_stewardship: "who keeps the fact",
+  fact_proposals: "the proposed figure",
+  proposal: "the proposal's details",
 };
 
 /** The first record a card read that has a different version now, as the app names it. */
@@ -76,6 +79,8 @@ export const REFUSALS = {
     next: "Make it on the page, with its own button.",
   }),
   act_failed: (a: { act: string }) => ({ code: "invalid_input", did: `${a.act} didn't run`, why: "the act gave no reason", next: "Try it on its page." }),
+  // S2e-3: the proposal's own sentences go to the buyer with no source or check behind them, so a person types them.
+  proposal_prose: () => ({ code: "not_allowed", did: "The proposal's details weren't saved", why: "its own sentences are a person's to write", next: "Type them on Draft › Proposal." }),
   // S2d-3: only the person's own @-pick names an expert, and only someone who can be asked now.
   sme_to_away: (a: { who: string; until: string; area: string; cover: string | null }) => ({
     code: "not_allowed",

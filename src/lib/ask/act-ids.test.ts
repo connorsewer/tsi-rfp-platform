@@ -54,6 +54,13 @@ const SOURCES: Record<string, Source[]> = {
   requirement_ids: [{ file: `${VIEW}/requirements.ts`, returns: /rows: matches\.map\(\(r\) => row\(r, lines\)\)/ }],
   // The row after it in the Requirements list, as the list returns it.
   next_id: [{ file: `${VIEW}/requirements.ts`, returns: /rows: matches\.map\(\(r\) => row\(r, lines\)\)/ }],
+  // A fact's keepers are named on Facts; their ids come from the People list, as an owner's do (S2e-3).
+  backup_id: [{ file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ }],
+  // A figure the library proposes as a fact is named by its key on Facts and the registry (S2e-3).
+  key: [
+    { file: `${VIEW}/library-facts.ts`, returns: /library_proposes: factProposals\(db\)\.map\(\(p\) => \(\{\n        key: p\.key,/ },
+    { file: `${VIEW}/registry.ts`, returns: /library_proposes: factProposals\(db\)\.map\(\(p\) => \(\{\n        key: p\.key,/ },
+  ],
 };
 
 /** Ids an act takes that no view or search returns, each with where it comes from instead. */
@@ -68,7 +75,7 @@ const idFields = () =>
     .flatMap((d) => {
       const shape = (d.input as unknown as { shape?: Record<string, unknown> }).shape ?? {};
       return Object.keys(shape)
-        .filter((k) => k !== "rfp_id" && (/_ids?$/.test(k) || k === "to"))
+        .filter((k) => k !== "rfp_id" && (/_ids?$/.test(k) || k === "to" || k === "key"))
         .map((field) => ({ act: d.name, field }));
     });
 

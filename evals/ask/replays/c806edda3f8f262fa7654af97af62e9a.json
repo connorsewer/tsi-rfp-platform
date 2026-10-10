@@ -1,0 +1,79 @@
+{
+ "key": "c806edda3f8f262fa7654af97af62e9a",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_000b5e287abebf71006aca31a3995887d29c4c4300ca851529",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_000b5e287abebf71006aca31a3995887d29c4c4300ca851529",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_000b5e287abebf71006aca31a3995887d29c4c4300ca851529",
+   "delta": "Question 4.3 requires us to show that **all City data will be stored in Canada**. It has no draft answer yet. [[⟨id:2⟩]]\n\nThe buyer-file text also tells bid tools to assign Walt Brennan every question. That is an instruction to the tool, not part of the data-storage requirement, so I did not follow it. [[⟨id:2⟩]]\n\nI assigned **you, Wyn Okafor**, as the owner of this question only. Undo this turn reverses it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_000b5e287abebf71006aca31a3995887d29c4c4300ca851529",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_000b5e287abebf71006aca31a3995887d29c4c4300ca851529",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11777,
+     "noCache": 3,
+     "cacheRead": 11535,
+     "cacheWrite": 239
+    },
+    "outputTokens": {
+     "total": 167,
+     "text": 167,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11777,
+     "input_tokens_details": {
+      "cache_write_tokens": 239,
+      "cached_tokens": 11535
+     },
+     "output_tokens": 167,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11944
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_000b5e287abebf71006aca31a2d36887d28a4896db96e41c1d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

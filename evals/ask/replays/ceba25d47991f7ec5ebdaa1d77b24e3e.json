@@ -1,0 +1,79 @@
+{
+ "key": "ceba25d47991f7ec5ebdaa1d77b24e3e",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05dc3408d6c5120c006aca32f89ef887d2837087572502f572",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05dc3408d6c5120c006aca32f89ef887d2837087572502f572",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05dc3408d6c5120c006aca32f89ef887d2837087572502f572",
+   "delta": "There are five questions without drafts. The card will draft all five from the library if you press it; it has not run yet. [[/rfps/⟨id:1⟩/drafting]]\n\nThe estimated cost is $0.20, within your remaining $19.64 weekly AI allowance."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05dc3408d6c5120c006aca32f89ef887d2837087572502f572",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05dc3408d6c5120c006aca32f89ef887d2837087572502f572",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14000,
+     "noCache": 3,
+     "cacheRead": 13827,
+     "cacheWrite": 170
+    },
+    "outputTokens": {
+     "total": 85,
+     "text": 85,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14000,
+     "input_tokens_details": {
+      "cache_write_tokens": 170,
+      "cached_tokens": 13827
+     },
+     "output_tokens": 85,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14085
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05dc3408d6c5120c006aca32f7f08487d29f160a206e09762f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -92,27 +92,45 @@ function event(db: Db, event_type: "fact.added" | "fact.value_changed" | "fact.c
 
 const factRow = (db: Db, fact_id: string) => db.select().from(facts_registry).where(eq(facts_registry.fact_id, fact_id)).get();
 
-function upsertSteward(db: Db, fact_id: string, set: Partial<typeof fact_stewardship.$inferInsert>) {
+/** Writes the fact's row, and says when. */
+function upsertSteward(db: Db, fact_id: string, set: Partial<typeof fact_stewardship.$inferInsert>): string {
   const updated_at = new Date().toISOString();
   db.insert(fact_stewardship)
     .values({ fact_id, ...set, updated_at })
     .onConflictDoUpdate({ target: fact_stewardship.fact_id, set: { ...set, updated_at } })
     .run();
+  return updated_at;
 }
 
 const personExists = (db: Db, id: string) => !!db.select({ id: people.person_id }).from(people).where(eq(people.person_id, id)).get();
 
-/** Names who keeps the fact, their backup, and how often it is checked. */
+/**
+ * Names who keeps the fact, their backup, and how often it is checked. The event keeps what the
+ * row held before, and when it was last changed (null when there was no row), so Undo this turn
+ * can put it back (WO-ask S2e-3, `./registry-undo`).
+ */
 export function setFactOwner(db: Db, input: { fact_id: string; owner_id: string | null; backup_id: string | null; review_every_days?: number; actor_id: string }): FactActResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A named person sets a fact's owner." };
-  if (!factRow(db, input.fact_id)) return { ok: false, message: "No registry fact with this id." };
+  const fact = factRow(db, input.fact_id);
+  if (!fact) return { ok: false, message: "No registry fact with this id." };
   if (input.owner_id && !personExists(db, input.owner_id)) return { ok: false, message: "Pick an owner from the directory." };
   if (input.backup_id && !personExists(db, input.backup_id)) return { ok: false, message: "Pick a backup from the directory." };
   if (input.owner_id && input.owner_id === input.backup_id) return { ok: false, message: "The backup has to be someone other than the owner." };
   const days = input.review_every_days ?? DEFAULT_REVIEW_DAYS;
   if (!Number.isInteger(days) || days < 7 || days > 730) return { ok: false, message: "Check it every 7 to 730 days." };
-  upsertSteward(db, input.fact_id, { owner_id: input.owner_id, backup_id: input.backup_id, review_every_days: days });
-  event(db, "fact.owner_set", input.actor_id, input.fact_id, { owner_id: input.owner_id, backup_id: input.backup_id, review_every_days: days });
+  const was = db.select().from(fact_stewardship).where(eq(fact_stewardship.fact_id, input.fact_id)).get();
+  const updated_at = upsertSteward(db, input.fact_id, { owner_id: input.owner_id, backup_id: input.backup_id, review_every_days: days });
+  event(db, "fact.owner_set", input.actor_id, input.fact_id, {
+    label: fact.label,
+    owner_id: input.owner_id,
+    backup_id: input.backup_id,
+    review_every_days: days,
+    previous_owner_id: was?.owner_id ?? null,
+    previous_backup_id: was?.backup_id ?? null,
+    previous_review_every_days: was?.review_every_days ?? DEFAULT_REVIEW_DAYS,
+    updated_at,
+    updated_at_before: was?.updated_at ?? null,
+  });
   return { ok: true, message: input.owner_id ? "Owner saved." : "Owner cleared.", fact_id: input.fact_id };
 }
 
