@@ -143,8 +143,8 @@ export function sharedPart(role: "user" | "assistant", part: Part): Part | null 
   }
   if (p.type === "step-start") return { type: "step-start" } as Part;
   if (p.type === "data-cite") {
-    const ids = Array.isArray(p.data?.ids) ? (p.data.ids as unknown[]).filter((id): id is string => typeof id === "string") : [];
-    return { type: "data-cite", data: { ...p.data, ids } } as Part;
+    const strings = (v: unknown) => (Array.isArray(v) ? v.filter((id): id is string => typeof id === "string") : []);
+    return { type: "data-cite", data: { ids: strings(p.data?.ids), dropped: strings(p.data?.dropped) } } as Part;
   }
   if (p.type === "tool-ask_show") return { type: p.type, toolCallId: p.toolCallId, state: p.state, input: {}, output: p.output } as Part;
   if (p.type === "dynamic-tool" || p.type.startsWith("tool-")) return { type: p.type, toolCallId: p.toolCallId, state: p.state, input: {} } as Part;
@@ -170,8 +170,9 @@ export function sharedTurns(db: Db, shared: Shared, turns: readonly LoadedTurn[]
   );
   return turns.filter((t) => t.status !== "running").map((t) => ({
     turn_id: t.turn_id,
-    status: t.status,
-    note: t.note,
+    // A turn stopped at its owner's allowance reads as any other unfinished turn: the owner's spend isn't the reader's to know.
+    status: t.status === "over_allowance" ? "failed" : t.status,
+    note: t.status === "over_allowance" ? null : t.note,
     started_at: t.started_at,
     finished_at: t.finished_at,
     replaces_turn_id: t.replaces_turn_id,

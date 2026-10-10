@@ -49,8 +49,8 @@ describe("Share on the owner's row", () => {
     expect(SHARED_LINE).toBe("Link copied. Teammates who open it see this conversation as you saw it, read only.");
   });
 
-  it("is Share, and Stop sharing once shared, with the row's Shared mark spoken as a word, as Pinned is", () => {
-    expect(list).toContain("<DropdownMenuItem onClick={share}>Share</DropdownMenuItem>");
+  it("is Share, then Copy link and Stop sharing once shared, with the row's Shared mark spoken as a word, as Pinned is", () => {
+    expect(list).toContain('<DropdownMenuItem onClick={share}>{c.shared_at ? "Copy link" : "Share"}</DropdownMenuItem>');
     expect(list).toContain("{c.shared_at && <DropdownMenuItem");
     expect(list).toContain(">Stop sharing</DropdownMenuItem>");
     expect(list).toContain('<span className="sr-only">Shared</span>');

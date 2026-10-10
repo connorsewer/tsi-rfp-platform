@@ -245,6 +245,8 @@ describe("the reader's copy", () => {
       { type: "text", text: "Neil owns them." } as Part,
     ]);
     endTurn(s.db, t, "done", null);
+    // A turn stopped at the owner's allowance.
+    endTurn(s.db, s.turn(c, `/rfps/${s.a}/plan`, joanna, say("Draft the cover letter.")), "over_allowance", "Over the weekly allowance");
     // A turn still running is its owner's to follow.
     s.turn(c, `/rfps/${s.a}/plan`, joanna, say("And the dates?"));
     s.share(c);
@@ -258,13 +260,14 @@ describe("the reader's copy", () => {
     expect(Object.keys(copy).sort()).toEqual(["cards", "changes", "conversation", "earlier", "read_from", "shared", "sources", "turns", "undo"]);
     expect(copy).toMatchObject({ cards: {}, changes: {}, undo: {}, read_from: null, shared: { by: "Joanna Neal" } });
     expect(Object.keys(copy.conversation).sort()).toEqual(["conversation_id", "marked_at", "rfp_id", "scope", "title", "updated_at"]);
-    expect(copy.turns).toHaveLength(1);
-    const [turn] = copy.turns;
+    expect(copy.turns).toHaveLength(2);
+    const [turn, stopped] = copy.turns;
+    expect(stopped).toMatchObject({ status: "failed", note: null });
     expect(turn).not.toHaveProperty("spent_usd");
     expect(turn).not.toHaveProperty("wrote");
     expect(turn).not.toHaveProperty("context");
     const json = JSON.stringify(copy);
-    for (const leak of ["pinned words", "selected words", "secret page words", "the buyer's file words", "neil@example.com", "card-1", "thinking", "secret", "data-items", "p-neil"]) expect(json, leak).not.toContain(leak);
+    for (const leak of ["pinned words", "selected words", "secret page words", "the buyer's file words", "neil@example.com", "card-1", "thinking", "secret", "data-items", "p-neil", "over_allowance", "allowance"]) expect(json, leak).not.toContain(leak);
     expect(turn.parts.map((p) => p.part)).toEqual([
       { type: "text", text: "Who owns the gates?" },
       { type: "data-context", data: { path: `/rfps/${s.a}/plan`, rfp_id: s.a } },
@@ -274,7 +277,7 @@ describe("the reader's copy", () => {
       { type: "tool-file_read", toolCallId: "f1", state: "output-available", input: {} },
       { type: "tool-ask_show", toolCallId: "s1", state: "output-available", input: {}, output: { ok: true, block: { kind: "table", says: "A table" } } },
       { type: "tool-plan_task_rename", toolCallId: "a1", state: "output-available", input: {} },
-      { type: "data-cite", data: { ids: [s.a] } },
+      { type: "data-cite", data: { ids: [s.a], dropped: [] } },
       { type: "text", text: "Neil owns them." },
     ]);
     expect(copy.sources[s.a]).toMatchObject({ kind: "rfp", label: "Harbor County" });

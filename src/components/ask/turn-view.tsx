@@ -425,13 +425,11 @@ function Note({ children, action }: { children: React.ReactNode; action?: React.
 /**
  * R8b: how a turn in a teammate's shared conversation ended, for the reader. A turn waiting on its
  * owner (a card, a choice, a pause) says who it waits on; any other ending says what happened, with
- * nothing to press and no spend, which is the owner's.
+ * nothing to press. A turn stopped at the owner's allowance comes as failed (`sharedTurns`).
  */
 function SharedEnding({ turn, by }: { turn: ShownTurn; by: string }) {
   const waits = turn.waiting || turn.status === "needs_you" || turn.status === "paused";
   if (waits) return <Note>Waiting on {by}.</Note>;
-  // The allowance was the owner's, not the reader's.
-  if (turn.status === "over_allowance") return <Note>Ask stopped: {by}&rsquo;s AI allowance for that week was used up.</Note>;
   const words = endingWords(turn, null, "UTC");
   return words ? <Note>{words.says}</Note> : null;
 }

@@ -190,7 +190,7 @@ function Row({ c, zone, current, onStep, onPick, onReplace, onDeleted }: { c: It
     await done(r);
   };
   const leave = () => (setMode("idle"), setName(c.title ?? ""), setError(null));
-  // Share copies the link each time it's pressed; the toast says so, or gives the link when the clipboard refuses.
+  // Share shares it and copies the link; once shared, the same item is Copy link; the toast says so, or gives the link when the clipboard refuses.
   const share = () =>
     void act("PATCH", { shared: true }, async (r) => {
       if (r.conversation) onReplace(r.conversation);
@@ -273,7 +273,7 @@ function Row({ c, zone, current, onStep, onPick, onReplace, onDeleted }: { c: It
         <DropdownMenuContent align="end" className="w-64">
           <DropdownMenuItem onClick={() => setMode("rename")}>Rename</DropdownMenuItem>
           <DropdownMenuItem onClick={() => void act("PATCH", { pinned: !c.pinned_at }, (r) => r.conversation && onReplace(r.conversation))}>{c.pinned_at ? "Unpin" : "Pin"}</DropdownMenuItem>
-          <DropdownMenuItem onClick={share}>Share</DropdownMenuItem>
+          <DropdownMenuItem onClick={share}>{c.shared_at ? "Copy link" : "Share"}</DropdownMenuItem>
           {c.shared_at && <DropdownMenuItem onClick={() => void act("PATCH", { shared: false }, (r) => r.conversation && onReplace(r.conversation))}>Stop sharing</DropdownMenuItem>}
           {c.held ? <p className="px-1.5 py-1 text-meta text-pretty text-muted-foreground">{HELD_LINE[c.held]}</p> : <DropdownMenuItem variant="destructive" onClick={() => setMode("delete")}>Delete</DropdownMenuItem>}
         </DropdownMenuContent>
