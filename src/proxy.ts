@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { sessionPerson } from "@/lib/auth/accounts";
 import { getDb, type Db } from "@/lib/domain/db";
-import { SESSION_COOKIE, signInOn } from "@/lib/shell/actor";
+import { DEMO_ACTOR_ID, SESSION_COOKIE, signInOn } from "@/lib/shell/actor";
 import { CSP_REPORT_PATH, checkSiteGate, isAgentPath, isReviewPath, openWithoutSession } from "@/lib/shell/site-gate";
 import { cspHeaderName, cspMode, cspPolicy, newNonce, NONCE_HEADER } from "@/lib/shell/csp";
 import { missingRecord } from "@/lib/shell/missing";
@@ -27,7 +27,10 @@ export default async function proxy(request: NextRequest) {
   }
   if (signInOn()) {
     // D-089. Each person signs in; the site password is no longer asked for.
-    if (!openWithoutSession(pathname) && !sessionPerson(db, request.cookies.get(SESSION_COOKIE)?.value)) {
+    // Open paths aren't a record's page, so they need no person (and don't slide a session).
+    const open = openWithoutSession(pathname);
+    const person = open ? null : sessionPerson(db, request.cookies.get(SESSION_COOKIE)?.value);
+    if (!open && !person) {
       if (request.method === "GET" && (request.headers.get("accept") ?? "").includes("text/html")) {
         const to = new URL("/sign-in", request.url);
         if (pathname !== "/") to.searchParams.set("next", pathname + request.nextUrl.search);
@@ -35,7 +38,7 @@ export default async function proxy(request: NextRequest) {
       }
       return new NextResponse("Sign in to use the TSI RFX workspace.", { status: 401, headers: { "Content-Type": "text/plain; charset=utf-8" } });
     }
-    return next(request, pathname, address, review, db);
+    return next(request, pathname, address, review, db, person?.actorId ?? null);
   }
 
   const authorization = request.headers.get("authorization");
@@ -49,10 +52,11 @@ export default async function proxy(request: NextRequest) {
     });
   }
   if (gate === "allowed") counters.failedSignIns.reset(address);
-  return next(request, pathname, address, review, db);
+  // With sign-in off, everyone past the site password is the demo actor (shell/me.ts).
+  return next(request, pathname, address, review, db, DEMO_ACTOR_ID);
 }
 
-async function next(request: NextRequest, pathname: string, address: string, review: boolean, db: Db) {
+async function next(request: NextRequest, pathname: string, address: string, review: boolean, db: Db, actorId: string | null) {
   const refusal =
     crossSiteRefusal(request.method, request.headers, isAgentPath(pathname) || review || pathname === CSP_REPORT_PATH, signedIn(request)) ??
     rateRefusal(request.method, address, review, Date.now(), pathname === CSP_REPORT_PATH) ??
@@ -62,9 +66,9 @@ async function next(request: NextRequest, pathname: string, address: string, rev
   const headers = new Headers(request.headers);
   headers.set("x-pathname", pathname);
   // D-110: a nonce per page. Next.js reads the policy off the request to stamp its own scripts.
-  // Design audit B17: past the gates, a page for a record that was never there renders the not-found page with a real 404,
+  // Design audit B17: past the gates, a page for a record that was never there (or someone else's practice RFP, D-132) renders the not-found page with a real 404,
   // by a rewrite to a path no route matches. The address bar keeps the URL the person asked for.
-  const missing = (request.method === "GET" || request.method === "HEAD") && missingRecord(db, pathname);
+  const missing = (request.method === "GET" || request.method === "HEAD") && missingRecord(db, pathname, actorId);
   const pass = (init: { request: { headers: Headers } }) => (missing ? NextResponse.rewrite(new URL("/_missing", request.url), init) : NextResponse.next(init));
   const header = cspHeaderName(cspMode());
   if (!header) return pass({ request: { headers } });
