@@ -12,6 +12,7 @@ import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions"
 import type { RequirementView } from "@/lib/extract/requirements-view";
 import { cn } from "@/lib/utils";
 import { FormError } from "@/components/tsi/form-error";
+import { LINK_ALONE } from "@/components/tsi/text-link";
 
 export type GateRow = RequirementView & { gate: NonNullable<RequirementView["gate"]> };
 
@@ -26,7 +27,7 @@ export function SuggestedPassesDisclosure({ className, ...props }: Parameters<ty
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((o) => !o)}
-        className="flex w-fit items-center gap-1 rounded-xs text-table text-link underline-offset-2 outline-none select-none hover:underline focus-visible:focus-ring"
+        className={cn(LINK_ALONE, "flex w-fit items-center gap-1 text-table select-none")}
       >
         <ChevronRight aria-hidden className={cn("size-3.5 transition-transform duration-(--dur-1) ease-out-ui", open && "rotate-90")} />
         Record the {props.passes.length} likely passes together
@@ -100,11 +101,11 @@ export function SuggestedPasses({
     >
       <p className="text-meta text-pretty text-muted-foreground">Check the ones you&rsquo;ve read. Each is recorded as its own pass under your name, with the rationale below.</p>
       <div className="flex items-center gap-3 text-table">
-        <button type="button" className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring" onClick={() => setChecked(new Set(passes.map((g) => g.gate.gate_id)))}>
+        <button type="button" className={LINK_ALONE} onClick={() => setChecked(new Set(passes.map((g) => g.gate.gate_id)))}>
           Check all {passes.length}
         </button>
         {checked.size > 0 && (
-          <button type="button" className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring" onClick={() => setChecked(new Set())}>
+          <button type="button" className={LINK_ALONE} onClick={() => setChecked(new Set())}>
             Clear
           </button>
         )}

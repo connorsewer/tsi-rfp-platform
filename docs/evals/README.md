@@ -17,6 +17,8 @@ Each folder under `evals/extraction/` is one RFP: its files (.pdf, .docx, .xlsx,
 - **precision**: the share of extracted rows that are a labeled requirement
 - what each RFP missed, and the rows that match no label
 
+A row finds a label when it carries at least 60% of the label's words. When the source breaks one labeled line in two (the deadline on one line, the method on the next) and the extractor follows it, adjacent rows under one heading can find the label together if each carries at least 30% of it alone and together they reach 60%.
+
 Today's cases:
 
 | Case | What it is |
@@ -102,7 +104,7 @@ The sampler won't overwrite a sheet that has labels. Pass `--out` to start anoth
 
 - Drafting (G-26): AI-TASK-009 over the twelve SGI questions in `evals/draft/case.json`, drafted on the UI fixture, plus one planted question. It is scored when every question has a stored output under `evals/draft/replays/`.
 
-A number under its floor in `evals/floors.json` fails the build. The floors are starting points; raise them once real scores are in, by hand in a PR, never from a script.
+A number under its floor in `evals/floors.json` fails the build. The sentence check's wrong-green floor is 3.6%, the first recording's: one synthetic contradiction ("SOC 6 Type II" against a source saying "SOC 2") still reads as support, and the floor comes down when it no longer does. The floors are starting points; raise them once real scores are in, by hand in a PR, never from a script.
 
 **Replay keys (D-187).** Every eval keys a stored output the way D-184 keys Ask's: the hash of the whole request it sent, matched whole (`ai_runs.prompt_hash` for extraction and drafting). A missing output warns and never fails, except an Ask red-team or safety scenario. So a PR that moves keys (a prompt, a fixture, a drafting policy value) merges with its recordings, and its reviewer checks that `npm run eval:ci` shows no new "not scored" line.
 
@@ -123,7 +125,7 @@ Each question drafts from the frozen set lexical retrieval finds on the fixture 
 
 Declined questions are left out of every share and counted. The planted source in `case.json` is fictional and says so in its own text; TSI holds neither certification it names.
 
-Filling the stored outputs needs a key and calls that can run past 30 seconds, so run it on a Mac, not the cloud:
+Filling the stored outputs needs a key and calls that can run past 30 seconds. A cloud session's proxy drops an OpenAI call that sends nothing for 30 seconds, so run it on a Mac. The first recording (10 Oct) was made in the cloud through an uncommitted local change that sent the same request streamed and read the finished response; a streaming transport in the eval runners is queued (Ops), and nothing in CI calls a model.
 
 ```
 npx tsx scripts/eval-extraction.ts --live --cap 0.25

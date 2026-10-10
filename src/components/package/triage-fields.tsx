@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { SUBMISSION_METHOD } from "@/lib/domain/enums";
 import type { TriageDefaults } from "@/lib/ingest/stage-checks";
 import { cn } from "@/lib/utils";
+import { LINK_INLINE } from "@/components/tsi/text-link";
 
 const LABEL = "text-table";
 const words = (methods: readonly string[]) => methods.map((m) => label(m).toLowerCase()).join(" and ");
@@ -38,7 +39,7 @@ export function TriageFields({ idPrefix, defaults, gap, wide = false }: { idPref
               ? `Submitted by ${words(methods)}.`
               : `The files say this is submitted by ${words(methods)}; no portal checks.`}{" "}
           {!changing && (
-            <button type="button" onClick={() => setChanging(true)} className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+            <button type="button" onClick={() => setChanging(true)} className={LINK_INLINE}>
               {methods.length === 0 ? "Say how" : "Change"}
             </button>
           )}

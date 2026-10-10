@@ -5,7 +5,6 @@ import { KbdHint } from "@/components/tsi/kbd-hint";
 import { monthDay } from "@/lib/format/date";
 import { Segmented } from "@/components/tsi/sub-nav";
 import { ClockAlert, Copy } from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
 import { useId, useRef, useState, useTransition } from "react";
@@ -34,6 +33,7 @@ import { useZone } from "@/components/shell/zone";
 import { FormError } from "@/components/tsi/form-error";
 import { useCanWrite, WhoCan } from "@/components/shell/who-can";
 import { DatePicker } from "@/components/tsi/date-picker";
+import { TextLink, LINK_ALONE, LINK_INLINE } from "@/components/tsi/text-link";
 
 const FILTER_KEYS = SME_FILTERS.map((f) => f.key);
 
@@ -162,9 +162,9 @@ export function RecordAnswer({ rfpId, row, actorName: actor, record, focusRef }:
         {row.requirement_id ? (
           <>
             Approve it in{" "}
-            <Link href={`/rfps/${rfpId}/drafting?requirement=${row.requirement_id}`} className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link outline-none focus-visible:focus-ring rounded-xs">
+            <TextLink inline href={`/rfps/${rfpId}/drafting?requirement=${row.requirement_id}`}>
               its answer
-            </Link>
+            </TextLink>
             .
           </>
         ) : (
@@ -199,7 +199,7 @@ export function DueEditor({ rfpId, row, now, setDue }: { rfpId: string; row: Sme
           setError(null);
           setEditing(true);
         }}
-        className="rounded-xs text-meta text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring"
+        className={cn(LINK_ALONE, "text-meta")}
       >
         Change due date
       </button>
@@ -328,9 +328,9 @@ export function SmeQuestions({
       ) : rows.length === 0 ? (
         <p className="px-6 py-8 text-body text-muted-foreground">
           No expert questions on this RFP. Draft one from an answer&rsquo;s open questions in{" "}
-          <Link href={`/rfps/${rfpId}/drafting`} className="rounded-xs text-link underline decoration-link/40 underline-offset-2 outline-none hover:decoration-link focus-visible:focus-ring">
+          <TextLink inline href={`/rfps/${rfpId}/drafting`}>
             Answers
-          </Link>
+          </TextLink>
           .
         </p>
       ) : (
@@ -348,7 +348,7 @@ export function SmeQuestions({
               {shown.length === 0 && (
                 <li className="px-4 py-6 text-table text-muted-foreground">
                   {empty}{" "}
-                  <button type="button" onClick={() => void setP({ status: "all", q: null })} className="rounded-xs text-link underline decoration-link/40 underline-offset-2 outline-none hover:decoration-link focus-visible:focus-ring">
+                  <button type="button" onClick={() => void setP({ status: "all", q: null })} className={LINK_INLINE}>
                     Show all
                   </button>
                 </li>
@@ -429,9 +429,9 @@ export function SmeQuestions({
                     <p className="text-table text-muted-foreground">
                       On {open.requirement_label ?? "its requirement"}
                       {open.response_version ? `, version ${open.response_version}` : ""}{" "}
-                      <Link href={`/rfps/${rfpId}/drafting?requirement=${open.requirement_id}`} className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link outline-none focus-visible:focus-ring rounded-xs">
+                      <TextLink inline href={`/rfps/${rfpId}/drafting?requirement=${open.requirement_id}`}>
                         Open answer
-                      </Link>
+                      </TextLink>
                     </p>
                   )}
                 </div>

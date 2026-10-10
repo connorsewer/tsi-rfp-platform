@@ -7,6 +7,7 @@ import { SubmitButton } from "@/components/tsi/submit-button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
 import { FormError } from "@/components/tsi/form-error";
+import { LINK_ALONE } from "@/components/tsi/text-link";
 
 /**
  * D-102. "Ask the buyer" on a question in Write: when the RFP's wording leaves something open,
@@ -36,7 +37,7 @@ export function AskBuyer({
   });
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger render={<button type="button" className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring" />}>Ask the buyer</PopoverTrigger>
+      <PopoverTrigger render={<button type="button" className={LINK_ALONE} />}>Ask the buyer</PopoverTrigger>
       <PopoverContent align="start" className="w-80">
         <form className="flex flex-col gap-2.5" onKeyDown={submitOnModEnter} action={(fd) => run(fd, setError)}>
           <input type="hidden" name="requirement_id" value={requirementId} />

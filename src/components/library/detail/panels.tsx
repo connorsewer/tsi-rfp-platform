@@ -281,9 +281,9 @@ export function UsagePanel({ usage }: { usage: UsageRow[] }) {
         {usage.map((u) => (
           <TableRow key={u.retrieval_snapshot_id}>
             <TableCell className="truncate">
-              <Link href={`/rfps/${u.rfp_id}/drafting`} className="rounded-xs text-link outline-none hover:underline focus-visible:focus-ring">
+              <TextLink href={`/rfps/${u.rfp_id}/drafting`}>
                 {u.rfp ? rfpShortName(u.rfp) : "Unknown RFP"}
-              </Link>
+              </TextLink>
             </TableCell>
             <TableCell hide="xl" className="truncate" title={u.requirement_text ?? undefined}>
               {u.requirement_label && <span className="mr-1.5 font-mono text-meta">{u.requirement_label}</span>}

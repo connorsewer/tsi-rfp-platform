@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { TextLink } from "@/components/tsi/text-link";
 import { notFound } from "next/navigation";
 import { ChangesReview } from "@/components/export/changes-review";
 import { formatDateTime } from "@/components/rfp/dates";
@@ -24,9 +24,9 @@ export default async function LibraryChangesPage({ params }: PageProps<"/content
         meta={
           <>
             Uploaded by {view.import.uploaded_by_name} {formatDateTime(view.import.uploaded_at)} · {view.import.summary.found} {view.import.summary.found === 1 ? "entry" : "entries"} in the file, {view.import.summary.unchanged} unchanged ·{" "}
-            <Link href="/content" className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link outline-none focus-visible:focus-ring rounded-xs">
+            <TextLink inline href="/content">
               Back to the Library
-            </Link>
+            </TextLink>
           </>
         }
       />

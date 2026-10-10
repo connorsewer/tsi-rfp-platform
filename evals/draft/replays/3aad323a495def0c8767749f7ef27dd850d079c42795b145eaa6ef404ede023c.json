@@ -1,0 +1,58 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.6.0",
+  "prompt_hash": "3aad323a495def0c8767749f7ef27dd850d079c42795b145eaa6ef404ede023c",
+  "provider": "openai",
+  "recorded_at": "2026-10-10T00:12:28.170Z",
+  "cost_usd": 0.013301900000000002,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "We integrate security and privacy measures into our operations through policies and procedures disseminated and enforced throughout TSI. [a84c9493-34b6-4f46-89b2-2fa0869046de] We retain copies of debtor correspondence, financial transactions and other documentation pertinent to an account. We maintain payment transaction records for three years. [993272ea-1d07-4022-9ba1-a603e8142e79]",
+      "claims": [
+        {
+          "claim_text": "TSI integrates security and privacy measures into its operations through disseminated and enforced policies and procedures.",
+          "source_ids": [
+            "a84c9493-34b6-4f46-89b2-2fa0869046de"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI retains copies of debtor correspondence, financial transactions and other account documentation.",
+          "source_ids": [
+            "993272ea-1d07-4022-9ba1-a603e8142e79"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI maintains payment transaction records for three years.",
+          "source_ids": [
+            "993272ea-1d07-4022-9ba1-a603e8142e79"
+          ],
+          "support_class": "direct_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.7,
+        "requirement_coverage": 0.3,
+        "freshness": 0.4,
+        "promise_risk": 0.2,
+        "overall": 0.4
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Confirm current security, storage and archiving practices.",
+        "Confirm current retention periods and how records can support court proceedings."
+      ],
+      "open_questions": [
+        "What electronic system stores collection activity data, and what data elements does it store?",
+        "What data must SGI provide?",
+        "What records and processes can TSI provide to support evidence for court?",
+        "What are the storage and archiving policies and retention periods for records other than payment transactions?",
+        "Can TSI store debtor contact information, and which fields?",
+        "What is the intended remainder of the requirement after 'and ability'?"
+      ]
+    },
+    "failure": null
+  }
+}

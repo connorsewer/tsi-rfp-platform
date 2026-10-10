@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { FormError } from "@/components/tsi/form-error";
 import { useCanWrite } from "@/components/shell/who-can";
+import { LINK_INLINE } from "@/components/tsi/text-link";
+import { cn } from "@/lib/utils";
 
 type Result = { ok: boolean; message: string };
 
@@ -62,7 +64,7 @@ export function OwnerPicker({
       <div className="flex flex-col gap-1">
         <p className="flex flex-wrap items-baseline gap-x-2">
           <span>{ownerName ?? "No owner yet"}</span>
-          <button type="button" onClick={() => setOpen(true)} className="relative after:absolute after:-inset-x-1 after:-inset-y-1.5 after:content-[''] text-link underline-offset-2 hover:underline outline-none focus-visible:focus-ring">
+          <button type="button" onClick={() => setOpen(true)} className={cn(LINK_INLINE, "relative after:absolute after:-inset-x-1 after:-inset-y-1.5 after:content-['']")}>
             {ownerName ? "Change" : suggestion ? "Someone else" : "Assign"}
           </button>
         </p>
@@ -76,7 +78,7 @@ export function OwnerPicker({
               type="button"
               disabled={pending}
               onClick={() => submit(suggestion.person_id, `Suggested from the expert map: ${suggestion.subject}`)}
-              className="relative after:absolute after:-inset-x-1 after:-inset-y-1.5 after:content-[''] text-link underline-offset-2 hover:underline outline-none focus-visible:focus-ring disabled:opacity-60"
+              className={cn(LINK_INLINE, "relative after:absolute after:-inset-x-1 after:-inset-y-1.5 after:content-[''] disabled:opacity-60")}
             >
               Make owner
             </button>

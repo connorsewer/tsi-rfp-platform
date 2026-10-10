@@ -8,9 +8,11 @@ import type { CleanupStatus } from "@/lib/library/cleanup-run";
 import { countGrouped } from "@/lib/format/count";
 import { fmt, shortDate } from "./labels";
 import { FormError } from "@/components/tsi/form-error";
+import { LINK_ALONE } from "@/components/tsi/text-link";
+import { cn } from "@/lib/utils";
 
 // LI-10: a 24 px hit area around a one-line link (WCAG 2.5.8) without changing how it looks.
-const LINK = "relative after:absolute after:-inset-x-1 after:-inset-y-1.5 after:content-[''] rounded-xs text-link underline-offset-2 hover:underline focus-visible:focus-ring disabled:opacity-60";
+const LINK = cn(LINK_ALONE, "relative after:absolute after:-inset-x-1 after:-inset-y-1.5 after:content-[''] disabled:opacity-60");
 
 /**
  * D-070 (audit A-08). The end of the health line (beauty pass P7): what the AI passes have read at

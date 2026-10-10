@@ -13,6 +13,8 @@ import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow, TableRowHead } from "@/components/ui/table";
 import type { FactProposal } from "@/lib/facts/proposals";
 import { Tip } from "@/components/tsi/tip";
+import { LINK_INLINE } from "@/components/tsi/text-link";
+import { cn } from "@/lib/utils";
 
 type Result = { ok: boolean; message: string; admin?: true };
 
@@ -146,7 +148,7 @@ function AdoptDialog({
                 <span className="flex flex-wrap items-baseline gap-x-2">
                   The library says
                   {proposal.values.slice(0, 4).map((v) => (
-                    <button key={v.value} type="button" onClick={() => setValue(v.text)} className="rounded-xs text-link tabular-nums underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+                    <button key={v.value} type="button" onClick={() => setValue(v.text)} className={cn(LINK_INLINE, "tabular-nums")}>
                       {v.text}
                     </button>
                   ))}

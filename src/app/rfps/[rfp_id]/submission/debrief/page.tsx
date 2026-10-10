@@ -4,7 +4,7 @@ import { formatDateTime } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
 import { DebriefForm, MarkAnswerForm } from "@/components/submission/debrief-forms";
 import { SectionHeading } from "@/components/tsi/page-header";
-import { TextLink } from "@/components/tsi/text-link";
+import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { getDb } from "@/lib/domain/db";
 import { lastEvent } from "@/lib/export/paths";
 import { OutcomeForm, ResolveMismatchForm } from "@/components/submission/forms";
@@ -27,7 +27,7 @@ export const metadata = { title: "Debrief · TSI RFX" };
 export const dynamic = "force-dynamic";
 
 /** A disclosure that opens a form in place: reads as a quiet link, focuses like one. */
-const OPENER = "w-fit cursor-pointer list-none rounded-xs text-table text-link underline-offset-2 outline-none select-none hover:underline focus-visible:focus-ring [&::-webkit-details-marker]:hidden";
+const OPENER = cn(LINK_ALONE, "w-fit cursor-pointer list-none text-table select-none [&::-webkit-details-marker]:hidden");
 
 function Facts({ rows }: { rows: Array<[string, React.ReactNode]> }) {
   return (

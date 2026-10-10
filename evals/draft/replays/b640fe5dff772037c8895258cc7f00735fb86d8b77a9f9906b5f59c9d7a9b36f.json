@@ -1,0 +1,39 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.6.0",
+  "prompt_hash": "b640fe5dff772037c8895258cc7f00735fb86d8b77a9f9906b5f59c9d7a9b36f",
+  "provider": "openai",
+  "recorded_at": "2026-10-10T00:11:48.557Z",
+  "cost_usd": 0.0148369,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "Transworld Systems Canada Inc. provides third-party accounts receivable management services [1a1ac97e-ec63-422f-86f6-83c9c024ea93].",
+      "claims": [
+        {
+          "claim_text": "Transworld Systems Canada Inc. provides third-party accounts receivable management services.",
+          "source_ids": [
+            "1a1ac97e-ec63-422f-86f6-83c9c024ea93"
+          ],
+          "support_class": "direct_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.8,
+        "requirement_coverage": 0.05,
+        "freshness": 0.2,
+        "promise_risk": 0,
+        "overall": 0.2
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Canadian legal or regulatory review of debt-collection licensing in every province and territory",
+        "Confirmation of which legal entity would be the proponent and which entity holds each required authorization"
+      ],
+      "open_questions": [
+        "Is the proponent licensed or otherwise authorized to collect debt in every Canadian jurisdiction? Provide current jurisdiction-by-jurisdiction evidence, including any applicable exemptions."
+      ]
+    },
+    "failure": null
+  }
+}

@@ -10,6 +10,8 @@ import { Textarea } from "@/components/ui/textarea";
 import type { LossTheme } from "@/lib/outcomes/lessons";
 import { LOSS_THEME_LABEL, LOSS_THEME_ORDER, reasonWithThemes } from "@/lib/outcomes/loss-themes";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
+import { LINK_ALONE } from "@/components/tsi/text-link";
+import { cn } from "@/lib/utils";
 
 type Submit = (rfp_id: string, formData: FormData) => Promise<ActResult>;
 
@@ -443,7 +445,7 @@ export function NoArtifactsForm({ rfpId, actorName = "Nikki Parker", submit }: {
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="mt-1 block rounded-xs text-table text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+      <button type="button" onClick={() => setOpen(true)} className={cn(LINK_ALONE, "mt-1 block text-table")}>
         Confirm none are required
       </button>
     );

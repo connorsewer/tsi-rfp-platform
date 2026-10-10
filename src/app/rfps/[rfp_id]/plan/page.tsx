@@ -383,7 +383,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
               <summary className="flex w-fit cursor-pointer list-none items-baseline gap-2 rounded-xs outline-none select-none focus-visible:focus-ring [&::-webkit-details-marker]:hidden">
                 <h2 className="text-title-sm font-semibold">Kick-off questions</h2>
                 <span className="text-meta text-muted-foreground">
-                  Waived{waived ? `: ${waived}` : ""} <span className="text-link group-open/kickoff:hidden">Show</span>
+                  Waived{waived ? `: ${waived}` : ""} <span className="prose-link group-open/kickoff:hidden">Show</span>
                 </span>
               </summary>
               <div className="mt-3">{kickoffForm}</div>

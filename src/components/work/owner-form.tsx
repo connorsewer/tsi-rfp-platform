@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { assignOwner } from "@/app/work/actions";
 import { Recorder } from "@/components/shell/signed-in";
 import { FormError } from "@/components/tsi/form-error";
+import { LINK_ALONE } from "@/components/tsi/text-link";
 
 export interface OwnerFormProps {
   rfp_id: string;
@@ -154,7 +155,7 @@ export function OwnerForm({ rfp_id, actor_id, owner_id, lead_id, writer_id, rost
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       {controlled ? null : compact ? (
-        <DialogTrigger className="text-link underline-offset-2 hover:underline focus-visible:focus-ring">{owner_id ? "Change" : "Assign"}</DialogTrigger>
+        <DialogTrigger className={LINK_ALONE}>{owner_id ? "Change" : "Assign"}</DialogTrigger>
       ) : (
         <DialogTrigger render={<Button variant="outline" size="sm" />}>{owner_id ? "Change owner" : "Assign owner"}</DialogTrigger>
       )}

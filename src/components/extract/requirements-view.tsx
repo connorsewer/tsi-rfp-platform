@@ -32,6 +32,7 @@ import { ReadTheRfpAgain } from "./read-the-rfp-again";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useZone } from "@/components/shell/zone";
 import { WhoCan } from "@/components/shell/who-can";
+import { LINK_ALONE } from "@/components/tsi/text-link";
 
 const VIEWS = ["all", "gates", "artifacts"] as const;
 const BOX = "size-3.5 cursor-pointer after:hidden focus-visible:opacity-100 [&_svg]:size-3";
@@ -271,7 +272,7 @@ export function RequirementsView({
           <span aria-live="polite" className="truncate font-semibold">
             {picked.size} picked
           </span>
-          <button type="button" onClick={() => setPicked(new Set())} className="shrink-0 rounded-sm px-1 text-link hover:underline focus-visible:focus-ring">
+          <button type="button" onClick={() => setPicked(new Set())} className={cn(LINK_ALONE, "shrink-0 rounded-sm px-1")}>
             Clear
           </button>
           <span className="ml-auto">

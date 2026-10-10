@@ -2,7 +2,6 @@
 
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { ChevronDown, Inbox, Mail, Sparkles } from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -17,6 +16,7 @@ import { MAILBOX_CHANNELS, MAILBOX_CHANNEL_LABELS } from "@/lib/intake/mailbox/c
 import { classifyWaiting, type MailboxActionResult } from "@/app/intake/actions";
 import { FormError } from "@/components/tsi/form-error";
 import { Tip } from "@/components/tsi/tip";
+import { TextLink } from "@/components/tsi/text-link";
 
 
 const STATUS_WORD = { imported: "Imported", duplicate: "Already imported", failed: "Not imported" } as const;
@@ -153,9 +153,9 @@ export function MailboxActions({
                     <span>
                       {line.status === "failed" ? <FormError inline quiet>{STATUS_WORD[line.status]}:</FormError> : <span>{STATUS_WORD[line.status]}:</span>}{" "}
                       {line.intake_event_id ? (
-                        <Link href={`/intake/${line.intake_event_id}`} className="text-link underline underline-offset-2 outline-none focus-visible:focus-ring rounded-xs" onClick={() => setOpen(false)}>
+                        <TextLink inline href={`/intake/${line.intake_event_id}`} onClick={() => setOpen(false)}>
                           {line.detail}
-                        </Link>
+                        </TextLink>
                       ) : (
                         line.detail
                       )}

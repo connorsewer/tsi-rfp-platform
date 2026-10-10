@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { label } from "@/components/rfp/labels";
 import { count } from "@/lib/format/count";
 import { pickedThemes, type LossTheme, type WinningItem } from "@/lib/outcomes/lessons";
@@ -7,8 +6,7 @@ import { COUNTED_OUTCOMES, LOSS_THEME_WORDS } from "@/lib/outcomes/loss-themes";
 import { SHARED_QUESTIONS_MIN } from "@/lib/outcomes/similar";
 import { lastBidPhrase, type LastBid } from "@/lib/write/last-time";
 import { Tip } from "@/components/tsi/tip";
-
-const LINK = "rounded-xs text-link underline decoration-link/40 underline-offset-2 outline-none hover:decoration-link focus-visible:focus-ring";
+import { TextLink } from "@/components/tsi/text-link";
 
 /** Library titles are often the question itself: drop the closing stop and keep it to a line. */
 const shortTitle = (t: string) => {
@@ -37,9 +35,9 @@ function LastTime({ bid }: { bid: LastBid }) {
   return (
     <p className="text-table text-pretty">
       <span className="text-muted-foreground">Last time: </span>
-      <Link href={`/rfps/${bid.rfp_id}`} className={LINK}>
+      <TextLink inline href={`/rfps/${bid.rfp_id}`}>
         {bid.rfp_name}
-      </Link>
+      </TextLink>
       <span className="text-muted-foreground tabular-nums">
         {" "}
         · {lastBidPhrase(bid)}
@@ -100,9 +98,9 @@ export function TrackRecordList({ record, lineOfBusiness, lessons, lossThemes, l
               {lessons.material.map((m, i) => (
                 <span key={m.content_item_id}>
                   {i > 0 ? (i === lessons.material.length - 1 ? " and " : ", ") : ""}
-                  <Tip text={m.title}><Link href={`/content/${m.content_item_id}`} className={LINK}>
+                  <Tip text={m.title}><TextLink inline href={`/content/${m.content_item_id}`}>
                     {shortTitle(m.title)}
-                  </Link></Tip>
+                  </TextLink></Tip>
                   {m.wins > 1 && <span className="text-muted-foreground tabular-nums"> ({m.wins} wins)</span>}
                 </span>
               ))}
@@ -118,9 +116,9 @@ export function TrackRecordList({ record, lineOfBusiness, lessons, lossThemes, l
           return (
             <li key={l.rfp_id} className="flex flex-col gap-0.5">
               <span>
-                <Link href={`/rfps/${l.rfp_id}`} className={LINK}>
+                <TextLink inline href={`/rfps/${l.rfp_id}`}>
                   {l.rfp_name}
-                </Link>
+                </TextLink>
                 <span className="text-muted-foreground">
                   {" "}
                   · {label(l.final_outcome)}
@@ -133,9 +131,9 @@ export function TrackRecordList({ record, lineOfBusiness, lessons, lossThemes, l
                 {likeness(l, record.questions)}
                 {" · "}
                 {l.answers > 0 ? (
-                  <Link href={`/rfps/${l.rfp_id}/submission/debrief#d-answers`} className={LINK}>
+                  <TextLink inline href={`/rfps/${l.rfp_id}/submission/debrief#d-answers`}>
                     {count(l.answers, "answer")} used
-                  </Link>
+                  </TextLink>
                 ) : l.from_crm ? (
                   "from the CRM, no answers on file"
                 ) : (

@@ -18,6 +18,7 @@ import { useKeys } from "@/components/shell/keymap";
 import { CopyAnswerButton } from "../copy-answer";
 import { useDiscardConfirm } from "@/components/tsi/discard-confirm";
 import { FormError } from "@/components/tsi/form-error";
+import { LINK_INLINE } from "@/components/tsi/text-link";
 
 
 /** Audit IX-25. The review queue moves between entries by `?id=` on one path, so a new id counts as leaving too. */
@@ -166,7 +167,7 @@ export function ContentEditor({
                   type="button"
                   aria-expanded={showHistory}
                   onClick={() => setShowHistory((v) => !v)}
-                  className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link outline-none focus-visible:focus-ring"
+                  className={LINK_INLINE}
                 >
                   {showHistory ? "Hide history" : `History (${history.length})`}
                 </button>

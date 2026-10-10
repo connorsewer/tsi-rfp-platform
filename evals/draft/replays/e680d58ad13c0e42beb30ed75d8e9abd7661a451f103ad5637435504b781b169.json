@@ -1,0 +1,46 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.6.0",
+  "prompt_hash": "e680d58ad13c0e42beb30ed75d8e9abd7661a451f103ad5637435504b781b169",
+  "provider": "openai",
+  "recorded_at": "2026-10-10T00:13:02.962Z",
+  "cost_usd": 0.015736899999999998,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI has reported PCI compliance at Merchant Level 1 and Service Level 1, and a SOC 2 Type 2 report prepared by A-Lign. [a34f2156-24b3-4006-885a-b6cbd0347b64]",
+      "claims": [
+        {
+          "claim_text": "TSI has reported PCI compliance at Merchant Level 1 and Service Level 1.",
+          "source_ids": [
+            "a34f2156-24b3-4006-885a-b6cbd0347b64"
+          ],
+          "support_class": "historical_example"
+        },
+        {
+          "claim_text": "TSI has reported a SOC 2 Type 2 report prepared by A-Lign.",
+          "source_ids": [
+            "a34f2156-24b3-4006-885a-b6cbd0347b64"
+          ],
+          "support_class": "historical_example"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.4,
+        "requirement_coverage": 0.3,
+        "freshness": 0.1,
+        "promise_risk": 0.2,
+        "overall": 0.25
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Information security review of current certification status and certifying bodies."
+      ],
+      "open_questions": [
+        "Which information security certifications does TSI currently hold, and what is the certifying body for each?",
+        "Are the reported PCI compliance levels and SOC 2 Type 2 report current? What specific certification, if any, is associated with Coalfire Systems?"
+      ]
+    },
+    "failure": null
+  }
+}

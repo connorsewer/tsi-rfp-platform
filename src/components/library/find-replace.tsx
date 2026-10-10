@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 import { fmt } from "./labels";
 import { Recorder } from "@/components/shell/signed-in";
 import { FormError } from "@/components/tsi/form-error";
+import { LINK_ALONE } from "@/components/tsi/text-link";
 
 const entries = (n: number) => `${fmt(n)} ${n === 1 ? "entry" : "entries"}`;
 
@@ -156,7 +157,7 @@ function Body({ ids, scope, onClose }: { ids: string[]; scope: string; onClose: 
                 {fmt(preview.occurrences)} {preview.occurrences === 1 ? "place" : "places"} in {entries(preview.entries)}
                 {preview.matches.length < preview.entries ? `, first ${fmt(preview.matches.length)} shown` : ""}
               </span>
-              <button type="button" onClick={() => setOff(off.size ? new Set() : new Set(preview.matches.map((m) => m.id)))} className="ml-auto text-link hover:underline outline-none focus-visible:focus-ring rounded-xs">
+              <button type="button" onClick={() => setOff(off.size ? new Set() : new Set(preview.matches.map((m) => m.id)))} className={cn(LINK_ALONE, "ml-auto")}>
                 {off.size ? "Tick all" : "Untick all"}
               </button>
             </div>

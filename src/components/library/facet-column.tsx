@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { countGrouped } from "@/lib/format/count";
 import { FACET_TITLES, facetLabel, fmt } from "./labels";
 import { Tip } from "@/components/tsi/tip";
+import { LINK_ALONE } from "@/components/tsi/text-link";
 
 const TOP = 8;
 
@@ -41,7 +42,7 @@ function FacetGroup({
       <legend className="float-left mb-1 flex h-5 w-full items-center text-meta font-semibold text-muted-foreground" id={`${id}-legend`}>
         {FACET_TITLES[facet]}
         {selected.length > 0 ? (
-          <button type="button" onClick={onClear} className="ml-auto rounded-xs px-1 text-meta font-normal text-link hover:underline focus-visible:focus-ring">
+          <button type="button" onClick={onClear} className={cn(LINK_ALONE, "ml-auto px-1 text-meta font-normal")}>
             Clear
           </button>
         ) : (
@@ -76,7 +77,7 @@ function FacetGroup({
         })}
       </ul>
       {(hidden > 0 || all) && options.length > TOP && (
-        <button type="button" onClick={() => setAll((a) => !a)} className="mt-0.5 h-6 rounded-xs px-1 text-meta text-link hover:underline focus-visible:focus-ring">
+        <button type="button" onClick={() => setAll((a) => !a)} className={cn(LINK_ALONE, "mt-0.5 h-6 px-1 text-meta")}>
           {all ? "Show fewer" : `Show all ${fmt(options.length)}`}
         </button>
       )}
@@ -105,7 +106,7 @@ export function FacetColumn(props: FacetProps) {
       <button
         type="button"
         onClick={() => document.querySelector<HTMLElement>('table[aria-label="Library entries"] tbody a')?.focus()}
-        className="sr-only focus-visible:not-sr-only focus-visible:mb-2 focus-visible:block focus-visible:rounded-sm focus-visible:px-1 focus-visible:text-table focus-visible:text-link focus-visible:focus-ring"
+        className={cn(LINK_ALONE, "sr-only focus-visible:not-sr-only focus-visible:mb-2 focus-visible:block focus-visible:rounded-sm focus-visible:px-1 focus-visible:text-table")}
       >
         Skip to results
       </button>

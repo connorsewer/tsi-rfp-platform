@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { useMoveOn } from "@/components/tsi/human-act";
@@ -15,6 +14,7 @@ import { BeforeApproveBlock } from "@/components/library/before-approve";
 import { ActBar, DetailScroll } from "./act-parts";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import { TrustDecisionFields, trustMissing } from "@/components/library/trust-decision-form";
+import { TextLink } from "@/components/tsi/text-link";
 
 /**
  * library_review inline. The next library item in the act's order, its text and facts,
@@ -110,9 +110,9 @@ export function LibraryReviewForm({
           </div>
           <div className="flex flex-wrap items-center gap-2 text-table text-muted-foreground">
             Now <GovernanceChip family={trust.family} label={trust.label} icon={trust.icon} />
-            <Link href={`/content/${item.id}`} className="text-link underline-offset-2 hover:underline outline-none focus-visible:focus-ring rounded-xs">
+            <TextLink inline href={`/content/${item.id}`}>
               Open the item
-            </Link>
+            </TextLink>
           </div>
           <div className="max-h-64 overflow-y-auto rounded-sm border border-border bg-surface px-3 py-2 text-table leading-5 text-pretty">
             <RichBlocks text={item.body} blockClassName="mb-2 last:mb-0" />

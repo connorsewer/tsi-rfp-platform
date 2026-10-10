@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { useZone } from "@/components/shell/zone";
 import { FormError } from "@/components/tsi/form-error";
 import { Tip } from "@/components/tsi/tip";
+import { TextLink } from "@/components/tsi/text-link";
 
 function Section({ title, href, more, children }: { title: string; href?: string; more?: string; children: React.ReactNode }) {
   return (
@@ -21,10 +22,10 @@ function Section({ title, href, more, children }: { title: string; href?: string
       <div className="flex items-baseline justify-between gap-3">
         <h3 className="text-table font-semibold">{title}</h3>
         {href && (
-          <Link href={href} className="inline-flex items-center gap-1 rounded-xs text-meta text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+          <TextLink href={href} className="inline-flex items-center gap-1 text-meta">
             {more}
             <ArrowRight aria-hidden className="size-3" />
-          </Link>
+          </TextLink>
         )}
       </div>
       {children}
@@ -181,9 +182,9 @@ export function RfpDrawer({ rfpId, brief, read }: { rfpId: string; brief: RfpBri
                     <dt className="text-muted-foreground max-sm:mt-1.5 max-sm:first:mt-0 max-sm:text-meta">{f.label}</dt>
                     <dd className="min-w-0 break-words text-pretty">
                       {f.href ? (
-                        <a href={f.href} target="_blank" rel="noopener noreferrer" className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+                        <TextLink href={f.href} target="_blank" rel="noopener noreferrer">
                           {f.value}
-                        </a>
+                        </TextLink>
                       ) : (
                         f.value
                       )}

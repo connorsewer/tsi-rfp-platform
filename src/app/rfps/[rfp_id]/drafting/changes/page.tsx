@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { TextLink } from "@/components/tsi/text-link";
 import { notFound } from "next/navigation";
 import { ChangesReview } from "@/components/export/changes-review";
 import { SectionHeading } from "@/components/tsi/page-header";
@@ -26,9 +26,9 @@ export default async function ProposedChangesPage({ params }: PageProps<"/rfps/[
       <SectionHeading
         title="Proposed changes"
         actions={
-          <Link href={`/rfps/${rfp_id}/drafting`} className="rounded-xs text-table text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+          <TextLink href={`/rfps/${rfp_id}/drafting`} className="text-table">
             Back to Draft
-          </Link>
+          </TextLink>
         }
       />
       <ChangesReview rows={rows} decide={decideRfpChange.bind(null, rfp_id)} place={placeChangeAction.bind(null, rfp_id)} placeFact={placeFactAction.bind(null, rfp_id)} />

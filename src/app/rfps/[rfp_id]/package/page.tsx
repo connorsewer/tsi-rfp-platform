@@ -13,7 +13,7 @@ import { label } from "@/components/rfp/labels";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { SectionHeading } from "@/components/tsi/page-header";
 import { StatePill } from "@/components/tsi/state-pill";
-import { TextLink } from "@/components/tsi/text-link";
+import { LINK_INLINE, TextLink } from "@/components/tsi/text-link";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getDb } from "@/lib/domain/db";
 import { plainMissing } from "@/lib/ingest/missing";
@@ -93,9 +93,9 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                       <p className="text-muted-foreground">
                         Portal:{" "}
                         {checklist.portal_url ? (
-                          <a href={checklist.portal_url} target="_blank" rel="noreferrer" className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+                          <TextLink inline href={checklist.portal_url} target="_blank" rel="noopener noreferrer">
                             {checklist.portal_name || checklist.portal_url}
-                          </a>
+                          </TextLink>
                         ) : (
                           checklist.portal_name
                         )}
@@ -163,7 +163,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                           <span className="block text-meta text-muted-foreground">
                             {plain.look}{" "}
                             <details className="inline">
-                              <summary className="inline cursor-pointer list-none rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring [&::-webkit-details-marker]:hidden">Details</summary>
+                              <summary className={cn(LINK_INLINE, "inline cursor-pointer list-none [&::-webkit-details-marker]:hidden")}>Details</summary>
                               <span className="block">The reader noted: {name}</span>
                             </details>
                           </span>

@@ -14,7 +14,7 @@ import { label } from "@/components/rfp/labels";
 import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
 import { PageHeader } from "@/components/tsi/page-header";
 import { SubNav } from "@/components/tsi/sub-nav";
-import { TextLink } from "@/components/tsi/text-link";
+import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { StatePill, Tag } from "@/components/tsi/state-pill";
 import { eventLabel } from "@/lib/activity/events";
 import { getDb } from "@/lib/domain/db";
@@ -27,6 +27,7 @@ import { actorName } from "@/lib/shell/people";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { CrumbName } from "@/components/shell/crumb-name";
+import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -164,7 +165,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
                         );
                       return (
                         <li key={f.checksum}>
-                          <a href={href} target="_blank" rel="noreferrer" className="rounded-xs break-all text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+                          <a href={href} target="_blank" rel="noopener noreferrer" className={cn(LINK_ALONE, "break-all")}>
                             {f.original_filename}
                           </a>
                           <span className="block text-meta text-muted-foreground tabular-nums">
@@ -184,9 +185,9 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
                     <ul className="flex flex-col gap-2 text-table">
                       {documents.map((d) => (
                         <li key={d.url}>
-                          <a href={d.url} target="_blank" rel="noreferrer" className="rounded-xs break-all text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+                          <TextLink href={d.url} target="_blank" rel="noopener noreferrer" className="break-all">
                             {d.label}
-                          </a>
+                          </TextLink>
                         </li>
                       ))}
                     </ul>
@@ -304,7 +305,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
                 {route && <RouteStatusLine route={route} routeAgain={canWrite ? routeLinkAgain : undefined} />}
                 {canWrite && (
                   <details>
-                    <summary className="w-fit cursor-pointer rounded-xs text-table text-link underline-offset-2 outline-none select-none hover:underline focus-visible:focus-ring">Change outcome</summary>
+                    <summary className={cn(LINK_ALONE, "w-fit cursor-pointer text-table select-none")}>Change outcome</summary>
                     <div className="pt-3">
                       <IntakeDecisionForm item={item} rfps={rfps} people={routeTo} actorName={who(signed.actorId)} canAddPeople={canAddPeople} />
                     </div>

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { Optional } from "@/components/tsi/form-field";
 import { FitLine } from "@/components/radar/fit-line";
@@ -20,6 +19,7 @@ import { RFX_TYPE_OPTIONS } from "@/lib/rfp/rfx-type";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
 import { firstName } from "@/lib/text/first-name";
 import { DatePicker } from "@/components/tsi/date-picker";
+import { TextLink } from "@/components/tsi/text-link";
 
 
 export interface IntakeDecisionActions {
@@ -193,9 +193,9 @@ export function IntakeDecisionFields({
         {item.noticeFor && (
           <p className={`${HELP} mt-1.5`}>
             Reads as the award or regret notice for <span className="text-foreground">{item.noticeFor.rfp_name}</span>. {item.noticeFor.why}{" "}
-            <Link href={`/rfps/${item.noticeFor.rfp_id}/submission/debrief?notice=${item.id}`} className="text-link hover:underline outline-none focus-visible:focus-ring rounded-xs">
+            <TextLink inline href={`/rfps/${item.noticeFor.rfp_id}/submission/debrief?notice=${item.id}`}>
               Read it in Debrief
-            </Link>
+            </TextLink>
           </p>
         )}
       </fieldset>

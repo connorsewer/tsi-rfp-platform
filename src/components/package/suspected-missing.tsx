@@ -6,10 +6,11 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import type { PackageActionResult } from "@/app/rfps/[rfp_id]/package/actions";
 import { Tip } from "@/components/tsi/tip";
+import { LINK_ALONE } from "@/components/tsi/text-link";
 
 type Act = (rfp_id: string, formData: FormData) => Promise<PackageActionResult>;
 
-const LINK = "rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring";
+const LINK = LINK_ALONE;
 
 function useAct(rfpId: string, act: Act) {
   const [pending, start] = useTransition();

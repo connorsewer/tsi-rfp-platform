@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
 import { Tip } from "@/components/tsi/tip";
+import { LINK_ALONE, LINK_INLINE } from "@/components/tsi/text-link";
+import { cn } from "@/lib/utils";
 
 type Result = { ok: boolean; message: string };
 
@@ -19,7 +21,7 @@ export interface NoteLine {
   quote: string;
 }
 
-const LINK = "rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring";
+const LINK = LINK_ALONE;
 
 /** After an act: drop a pinned ?version= so the new latest shows, else refresh. */
 function useLand() {
@@ -142,7 +144,7 @@ export function RevisedLine({ rfpId, responseItemId, fromVersion, what, undo }: 
         variant="link"
         size="xs"
         pending={pending}
-        className="h-auto px-0 text-[length:inherit] font-normal"
+        className={cn(LINK_INLINE, "h-auto px-0 text-[length:inherit] font-normal")}
         onClick={() =>
           start(async () => {
             const r = await undo(rfpId, responseItemId);

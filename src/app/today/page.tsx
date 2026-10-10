@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { ArrowUpRight, ChevronLeft, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
+import { TextLink } from "@/components/tsi/text-link";
 import { Button } from "@/components/ui/button";
 import { formatDeadlineTime, tsiDeadlineTime } from "@/components/rfp/dates";
 import { currentStage, STAGES } from "@/components/rfp/stages";
@@ -416,28 +417,27 @@ function DoneDetail({ done, actor }: { done: DoneAct; actor: string }) {
 
 /** Audit SH-19: with nothing selected the pane says so and offers the one useful move (DESIGN.md Empty states). */
 function NothingOpen({ view, needs, first }: { view: TodayView; needs: number; first: string | null }) {
-  const link = "rounded-xs text-table text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring";
   // The needs view with rows beside it is missing a selection: one sentence, and the first row as its act (design audit B12).
   if (view === "needs" && needs > 0 && first)
     return (
       <div className="flex flex-1 flex-col items-start justify-center gap-2 px-6 py-10">
         <p className="text-table text-muted-foreground">Pick an act to read it.</p>
-        <Link href={first} scroll={false} replace className={link}>
+        <TextLink href={first} scroll={false} replace className="text-table">
           Open the first act
-        </Link>
+        </TextLink>
       </div>
     );
   return (
     <div className="flex flex-1 flex-col items-start justify-center gap-2 px-6 py-10">
       <p className="text-table text-muted-foreground">{view === "done" ? "Acts you record today collect here." : needs > 0 ? "Nothing open." : "Nothing waits on you."}</p>
       {needs > 0 ? (
-        <Link href={todayHref("needs")} className={link}>
+        <TextLink href={todayHref("needs")} className="text-table">
           {needs === 1 ? "1 act needs you" : `${needs} acts need you`}
-        </Link>
+        </TextLink>
       ) : (
-        <Link href="/rfps" className={link}>
+        <TextLink href="/rfps" className="text-table">
           Open RFPs
-        </Link>
+        </TextLink>
       )}
     </div>
   );
@@ -610,10 +610,10 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
       </section>
       <section aria-label={selected?.title ?? "Nothing selected"} className={cn("@container min-w-0 flex-1 flex-col @3xl/today:flex", picked ? "flex" : "hidden")}>
         {picked && (
-          <Link href={todayHref(view, null, facet)} scroll={false} replace className="flex h-10 shrink-0 items-center gap-1 border-b border-border px-4 text-table text-link @3xl/today:hidden outline-none focus-visible:focus-ring rounded-xs">
+          <TextLink href={todayHref(view, null, facet)} scroll={false} replace className="flex h-10 shrink-0 items-center gap-1 border-b border-border px-4 text-table @3xl/today:hidden">
             <ChevronLeft aria-hidden className="size-4" />
             All acts
-          </Link>
+          </TextLink>
         )}
         {selectedAct ? (
           <ActSettle key={selectedAct.id}>

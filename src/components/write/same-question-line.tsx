@@ -6,7 +6,9 @@ import { useTransition, useState } from "react";
 import { toast } from "sonner";
 import { clearEvidenceCache } from "@/components/evidence/evidence-panel";
 import { Button } from "@/components/ui/button";
+import { LINK_INLINE } from "@/components/tsi/text-link";
 import { Tip } from "@/components/tsi/tip";
+import { cn } from "@/lib/utils";
 
 type Result = { ok: boolean; message: string };
 
@@ -80,14 +82,14 @@ export function SameQuestionLine({ rfpId, requirementId, others, from, canUse, d
       {said ? ` ${said}` : ""}{" "}
       <span className="inline-flex gap-3">
         {canUse && (
-          <Button variant="link" size="xs" className="h-auto px-0 text-[length:inherit] font-normal" pending={pending && busy === "use"} disabled={pending && busy !== "use"} onClick={() => act("use")}>
+          <Button variant="link" size="xs" className={cn(LINK_INLINE, "h-auto px-0 text-[length:inherit] font-normal")} pending={pending && busy === "use"} disabled={pending && busy !== "use"} onClick={() => act("use")}>
             {behind ? "Use its new answer" : "Use its answer"}
           </Button>
         )}
         <Tip text={`Unlink this question from ${list(others.map((o) => o.label))}. Each keeps its own answer.`}><Button
           variant="link"
           size="xs"
-          className="h-auto px-0 text-[length:inherit] font-normal"
+          className={cn(LINK_INLINE, "h-auto px-0 text-[length:inherit] font-normal")}
           pending={pending && busy === "unlink"}
           disabled={pending && busy !== "unlink"}
           onClick={() => act("unlink")}

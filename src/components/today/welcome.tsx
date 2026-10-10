@@ -8,6 +8,7 @@ import { forgetTourAction, startPracticeAction, welcomedAction } from "@/app/onb
 import { Spinner } from "@/components/ui/spinner";
 import { TOUR_SEEN_KEY } from "@/components/shell/tour-card";
 import { withGuide } from "@/lib/tour/guide";
+import { TextLink } from "@/components/tsi/text-link";
 
 export interface WelcomeChapter {
   key: string;
@@ -147,9 +148,9 @@ export function TourResume({ href, where }: { href: string; where: string }) {
     <div className="flex items-center gap-2 border-b border-border px-4 py-2 text-table">
       <Compass aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
       <span className="min-w-0 flex-1 text-muted-foreground">
-        <Link href={href} className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+        <TextLink inline href={href}>
           Pick up the tour
-        </Link>{" "}
+        </TextLink>{" "}
         · {where}
       </span>
       <button

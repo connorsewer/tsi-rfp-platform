@@ -1,0 +1,47 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.6.0",
+  "prompt_hash": "2d6946fd160787657683f53dd9e0193e7a6fe1b5d2ebef36ec54d121c76dbaee",
+  "provider": "openai",
+  "recorded_at": "2026-10-10T00:12:43.979Z",
+  "cost_usd": 0.0113794,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "Our collection methodology combines TSI’s practices with your requirements [8ee19888-2b3e-4b2b-943e-f29acbd95d7f]. Our contingency fee is based on a percentage of collected debt [901409b7-69d5-47ac-b916-d87e778868fd].",
+      "claims": [
+        {
+          "claim_text": "TSI’s collection methodology combines its practices with client requirements.",
+          "source_ids": [
+            "8ee19888-2b3e-4b2b-943e-f29acbd95d7f"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI’s contingency fee is based on a percentage of collected debt.",
+          "source_ids": [
+            "901409b7-69d5-47ac-b916-d87e778868fd"
+          ],
+          "support_class": "direct_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.8,
+        "requirement_coverage": 0.15,
+        "freshness": 0.3,
+        "promise_risk": 0.1,
+        "overall": 0.25
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Finance and operations review of remittance and commission-invoice procedures"
+      ],
+      "open_questions": [
+        "How does TSI receive, account for, and remit all debt collected?",
+        "What timely and frequent remittance schedule can TSI propose for this buyer?",
+        "How are commission invoices issued and disputes handled?"
+      ]
+    },
+    "failure": null
+  }
+}

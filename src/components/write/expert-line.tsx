@@ -11,6 +11,8 @@ import { FormError } from "@/components/tsi/form-error";
 import { useCanWrite } from "@/components/shell/who-can";
 import { DatePicker } from "@/components/tsi/date-picker";
 import { Tip } from "@/components/tsi/tip";
+import { LINK_INLINE } from "@/components/tsi/text-link";
+import { cn } from "@/lib/utils";
 
 const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 
@@ -112,7 +114,7 @@ export function ExpertLine({
                 type="button"
                 disabled={pending}
                 onClick={() => (away ? send(null) : setEditing(true))}
-                className="text-meta text-link underline-offset-2 hover:underline focus-visible:focus-ring"
+                className={cn(LINK_INLINE, "text-meta")}
               >
                 {away ? "Mark back" : "Away?"}
               </button>
