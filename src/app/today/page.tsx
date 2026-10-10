@@ -452,7 +452,7 @@ function Empty({ view, nextDue }: { view: TodayView; nextDue: string | null }) {
       {(
         <p className="mt-1 text-muted-foreground">
           {view === "needs" ? (nextDue ? `Next due across RFPs: ${weekdayMonthDay(nextDue)}. ` : "No RFP has a date coming up. ") : null}
-          <Link href="/rfps" className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+          <Link href="/rfps" className="prose-link focus-visible:focus-ring">
             Open RFPs
           </Link>
         </p>
