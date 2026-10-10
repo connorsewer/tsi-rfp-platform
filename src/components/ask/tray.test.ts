@@ -62,6 +62,8 @@ describe("Add to Ask on the row menus", () => {
     const s = src("src/components/ask/ask-panel.tsx");
     const fresh = s.slice(s.indexOf("const newConversation"), s.indexOf("const newConversation") + 300);
     expect(fresh).toMatch(/setPins\(\[\]\)/);
-    expect(s).toMatch(/onPick=\{\(id\) => \{[^}]*if \(id !== askId\) \{\s*setPins\(\[\]\)/);
+    // R9: the popover and the full-size column pick through the same function.
+    expect(s).toMatch(/const pickConversation = \(id: string\) => \{[^}]*if \(id !== askId\) \{\s*setPins\(\[\]\)/);
+    expect(s.match(/onPick=\{pickConversation\}/g)).toHaveLength(2);
   });
 });

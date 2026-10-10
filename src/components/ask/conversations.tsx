@@ -17,8 +17,8 @@ import type { ConversationItem, ConversationView } from "@/lib/ask/conversations
  * conversations (titles and the questions in them), three views (This RFP on an RFP's pages,
  * Pinned, Recent) and, on each row, Rename, Pin and Delete. It adds no live region (the panel keeps
  * its one), no tablist (the views are a Segmented control) and no disabled control: a delete that
- * must wait says why in the menu instead. Built so R9 can set the same list down as the full-size
- * column.
+ * must wait says why in the menu instead. At full size with room (R9) the same list stands as the
+ * workspace's left column, `ConversationsColumn`, and the History button isn't drawn.
  */
 
 type Item = ConversationItem;
@@ -60,6 +60,20 @@ export function Conversations(props: ListProps & { open: boolean; onOpenChange: 
   );
 }
 
+/** R9: the list as full size's left column, always there; "g c" puts focus in its search. */
+export function ConversationsColumn({ version, ...list }: ListProps & { version: string }) {
+  return (
+    <nav aria-label="Your conversations" className="flex w-[264px] shrink-0 flex-col border-r border-border">
+      <div className="flex h-11 shrink-0 items-center border-b border-border px-4">
+        <h2 className="text-table font-semibold">Your conversations</h2>
+      </div>
+      <div className="flex min-h-0 flex-1 flex-col gap-2 p-2">
+        <List {...list} column version={version} onClose={() => {}} />
+      </div>
+    </nav>
+  );
+}
+
 interface ListProps {
   current: string | null;
   /** The RFP whose page this is, for This RFP; null elsewhere. */
@@ -70,8 +84,10 @@ interface ListProps {
   onDeleted: (conversation_id: string) => void;
 }
 
-function List({ current, rfpId, zone, onPick, onChanged, onDeleted, onClose }: ListProps & { onClose: () => void }) {
-  const [view, setView] = useState<ConversationView>(rfpId ? "rfp" : "recent");
+function List({ current, rfpId, zone, onPick, onChanged, onDeleted, onClose, column = false, version }: ListProps & { onClose: () => void; column?: boolean; version?: string }) {
+  const [chosen, setView] = useState<ConversationView>(rfpId ? "rfp" : "recent");
+  // The column stays as the person moves: off an RFP's pages, This RFP has nothing to show and Recent stands in.
+  const view: ConversationView = chosen === "rfp" && !rfpId ? "recent" : chosen;
   const [q, setQ] = useState("");
   const [rows, setRows] = useState<Item[] | null>(null);
   const [more, setMore] = useState(false);
@@ -96,7 +112,8 @@ function List({ current, rfpId, zone, onPick, onChanged, onDeleted, onClose }: L
     // A search waits for a pause in the typing; a view loads at once.
     const t = setTimeout(() => void fetchRows(null), q.trim() ? 200 : 0);
     return () => clearTimeout(t);
-  }, [fetchRows, q]);
+    // `version` moves when the open conversation is named or answered, so the column reads its rows again.
+  }, [fetchRows, q, version]);
 
   const replace = (c: Item) => {
     setRows((r) => (r ?? []).map((x) => (x.conversation_id === c.conversation_id ? c : x)).filter((x) => view !== "pinned" || q.trim() || x.pinned_at));
@@ -121,10 +138,10 @@ function List({ current, rfpId, zone, onPick, onChanged, onDeleted, onClose }: L
 
   return (
     <>
-      <Input ref={field} autoFocus value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => step(e, null)} placeholder="Search your conversations" aria-label="Search your conversations" className="h-8" />
+      <Input ref={field} autoFocus={!column} data-conversations-search value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => step(e, null)} placeholder="Search your conversations" aria-label="Search your conversations" className="h-8" />
       {!searching && <Segmented label="Which conversations" options={options} value={view} onValueChange={setView} wide />}
       {error && <FormError>{error}</FormError>}
-      <ul ref={list} aria-label="Your conversations" className="-mx-1 max-h-80 overflow-y-auto">
+      <ul ref={list} aria-label="Your conversations" className={cn("-mx-1 overflow-y-auto", column ? "min-h-0 flex-1" : "max-h-80")}>
         {rows?.length === 0 && <li className="px-2 py-1.5 text-meta text-tertiary">{empty}</li>}
         {rows?.map((c) => (
           <Row key={c.conversation_id} c={c} zone={zone} current={c.conversation_id === current} onStep={step} onPick={() => (onPick(c.conversation_id), onClose())} onReplace={replace} onDeleted={() => (setRows((r) => (r ?? []).filter((x) => x.conversation_id !== c.conversation_id)), field.current?.focus(), onDeleted(c.conversation_id))} />

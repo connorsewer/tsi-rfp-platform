@@ -100,7 +100,8 @@ export function dockKey({ open, inDock, back }: { open: boolean; inDock: boolean
   return back ? "back" : "none";
 }
 
-export function RightDock({ tabs, active, onActivate }: { tabs: DockTab[]; active: DockTabId | null; onActivate: (id: DockTabId) => void }) {
+/** `compact` (R9, Ask at full size): the strip hugs its labels at the left rather than stretching across the workspace. */
+export function RightDock({ tabs, active, onActivate, compact = false }: { tabs: DockTab[]; active: DockTabId | null; onActivate: (id: DockTabId) => void; compact?: boolean }) {
   const shown = shownTab(tabs, active);
   const root = useRef<HTMLDivElement>(null);
   // How the strip was last used, so a switch by click settles in and one by key doesn't.
@@ -127,7 +128,7 @@ export function RightDock({ tabs, active, onActivate }: { tabs: DockTab[]; activ
       {tabs.length > 1 && (
         <div className="shrink-0 border-b border-border px-3 py-2" onPointerDown={() => (via.current = "click")} onKeyDown={() => (via.current = "key")}>
           <Segmented
-            wide
+            wide={!compact}
             label="Dock"
             options={tabs.map((t) => ({ value: t.id, label: t.label }))}
             value={shown}
