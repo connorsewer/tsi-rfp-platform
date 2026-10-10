@@ -24,6 +24,7 @@ import { RouteStatusLine } from "@/components/intake/route-status";
 import type { RouteShare as RouteShareData } from "@/app/intake/actions";
 import { FormError } from "@/components/tsi/form-error";
 import { Copy } from "lucide-react";
+import { LINK_ALONE } from "@/components/tsi/text-link";
 
 /**
  * classify_intake inline. Today walks the whole queue in place, oldest first, with the same
@@ -244,7 +245,7 @@ export function IntakeInlineForm({
                 item.files.map((f, i) => (
                   <span key={f.checksum}>
                     {i > 0 && ", "}
-                    <a href={`/intake/${item.id}/file/${f.checksum}`} target="_blank" rel="noreferrer" className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+                    <a href={`/intake/${item.id}/file/${f.checksum}`} target="_blank" rel="noopener noreferrer" className={LINK_ALONE}>
                       {f.name}
                     </a>
                   </span>

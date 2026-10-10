@@ -1,6 +1,6 @@
-import Link from "next/link";
 import type { FactorLine } from "@/lib/decide/decision-view";
 import { cn } from "@/lib/utils";
+import { TextLink } from "@/components/tsi/text-link";
 
 /**
  * One numbered section of the Decision column (decide.md Layout). Focusable, so J and
@@ -42,14 +42,15 @@ export function Lines({ lines, empty, max = 8 }: { lines: FactorLine[]; empty: s
         <li key={i} className="text-pretty">
           <span className="text-muted-foreground">{l.kind}:</span> {l.text}
           {l.cites.map((c) => (
-            <Link
+            <TextLink
+              inline
               key={c.ev}
               href={`?ev=${encodeURIComponent(c.ev)}`}
               scroll={false}
-              className="ml-1.5 rounded-xs text-meta text-link underline decoration-link/40 underline-offset-2 outline-none hover:decoration-link focus-visible:focus-ring"
+              className="ml-1.5 text-meta"
             >
               {c.label}
-            </Link>
+            </TextLink>
           ))}
         </li>
       ))}

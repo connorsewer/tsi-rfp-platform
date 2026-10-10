@@ -1,7 +1,6 @@
 "use client";
 
 import { Search } from "lucide-react";
-import Link from "next/link";
 import { parseAsString, useQueryStates } from "nuqs";
 import { useRef, useState } from "react";
 import { useKeys } from "@/components/shell/keymap";
@@ -18,6 +17,7 @@ import type { FactLinkCount } from "@/lib/library/fact-links";
 import { FactProposals } from "./fact-proposals";
 import { cn } from "@/lib/utils";
 import { Tip } from "@/components/tsi/tip";
+import { TextLink, LINK_INLINE } from "@/components/tsi/text-link";
 
 
 /**
@@ -228,7 +228,7 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks }: { rf
                   ) : (
                     <>
                       Nothing matches.{" "}
-                      <button type="button" className="rounded-xs text-link underline decoration-link/40 underline-offset-2 outline-none hover:decoration-link focus-visible:focus-ring" onClick={() => void setP({ proof: null, q: null, used: "all" })}>
+                      <button type="button" className={LINK_INLINE} onClick={() => void setP({ proof: null, q: null, used: "all" })}>
                         Clear filters
                       </button>
                     </>
@@ -291,13 +291,14 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks }: { rf
                       {r.used.map((u) => {
                         const off = USE_WORD[u.verdict];
                         return (
-                          <Tip key={u.requirement_id} text={USE_TITLE[u.verdict](u.label)}><Link
+                          <Tip key={u.requirement_id} text={USE_TITLE[u.verdict](u.label)}><TextLink
+                            inline
                             href={`/rfps/${rfpId}/drafting?requirement=${u.requirement_id}`}
-                            className={cn("rounded-xs underline underline-offset-2 outline-none focus-visible:focus-ring", u.verdict === "red" || u.verdict === "blocked" ? "text-gov-contradicts decoration-gov-contradicts/40" : u.verdict === "amber" ? "text-gov-unverified decoration-gov-unverified/40" : "text-link decoration-link/40")}
+                            className={u.verdict === "red" || u.verdict === "blocked" ? "text-gov-contradicts decoration-gov-contradicts/40" : u.verdict === "amber" ? "text-gov-unverified decoration-gov-unverified/40" : undefined}
                           >
                             {u.label}
                             {off && <span className="text-meta"> {off}</span>}
-                          </Link></Tip>
+                          </TextLink></Tip>
                         );
                       })}
                     </span>
@@ -339,9 +340,9 @@ function Disagreeing({ count, answers, label }: { count: number; answers: Array<
         <ul className="mt-2 flex flex-col gap-1.5">
           {answers.map((a) => (
             <li key={a.id} className="min-w-0">
-              <Link href={`/content/${a.id}`} className="line-clamp-2 rounded-xs text-table text-link underline underline-offset-2 outline-none focus-visible:focus-ring">
+              <TextLink inline href={`/content/${a.id}`} className="line-clamp-2 text-table">
                 {a.title}
-              </Link>
+              </TextLink>
             </li>
           ))}
         </ul>

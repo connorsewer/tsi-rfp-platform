@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { SmeReplyNote } from "@/lib/review/sme-check";
 import { cn } from "@/lib/utils";
 import { useActs } from "./answer-acts";
+import { TextLink } from "@/components/tsi/text-link";
 
 export interface ExpertAsk {
   id: string;
@@ -61,9 +61,9 @@ function ReviewItem({ review: r }: { review: AnswerReview }) {
         <span className="font-semibold text-foreground">{r.person}</span>
         <span className={cn(r.attention ? "text-foreground" : "text-muted-foreground")}>· {r.state}</span>
         {r.older && <span className="text-muted-foreground">· on {r.older}</span>}
-        <Link href={r.href} className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link outline-none focus-visible:focus-ring rounded-xs">
+        <TextLink inline href={r.href}>
           Open
-        </Link>
+        </TextLink>
       </p>
       {r.reason && <blockquote className="border-l-2 border-border-strong pl-3 whitespace-pre-line text-pretty text-foreground">{r.reason}</blockquote>}
       {r.conditions && <p className="text-pretty text-muted-foreground">Conditions: {r.conditions}</p>}
@@ -81,9 +81,9 @@ function ExpertItem({ ask, hasDraft }: { ask: ExpertAsk; hasDraft: boolean }) {
         <span className="text-muted-foreground">{ask.answer ? "Expert reply" : "Asked"}</span>
         <span className="font-semibold text-foreground">{ask.person ?? "an expert"}</span>
         <span className={cn(ask.overdue ? "text-attention" : "text-muted-foreground")}>· {ask.state}</span>
-        <Link href={ask.href} className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link outline-none focus-visible:focus-ring rounded-xs">
+        <TextLink inline href={ask.href}>
           Open
-        </Link>
+        </TextLink>
       </p>
       {ask.answer && (
         <>

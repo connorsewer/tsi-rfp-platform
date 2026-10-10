@@ -1,6 +1,7 @@
-import Link from "next/link";
 import { POSITION_WORDS } from "@/components/write/contract-line";
 import type { ContractTerm } from "@/lib/write/contract-positions";
+import { TextLink, LINK_INLINE } from "@/components/tsi/text-link";
+import { cn } from "@/lib/utils";
 
 const ended = (o: string | null) => (o === "won" ? ", won" : o === "lost" ? ", lost" : "");
 
@@ -19,7 +20,7 @@ export function ContractTermsList({ rfpId, terms }: { rfpId: string; terms: Cont
       <p className="flex flex-wrap items-baseline gap-x-2 text-table">
         <span className="font-semibold">Contract terms</span>
         <span className="text-muted-foreground">· {known.length === terms.length ? `TSI has taken a position on all ${terms.length} before` : `${known.length} of ${terms.length} answered before`}</span>
-        <a href={`/rfps/${rfpId}/decision/exceptions`} className="ml-auto rounded-xs text-meta text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+        <a href={`/rfps/${rfpId}/decision/exceptions`} className={cn(LINK_INLINE, "ml-auto text-meta")}>
           Download exceptions table
         </a>
       </p>
@@ -27,9 +28,9 @@ export function ContractTermsList({ rfpId, terms }: { rfpId: string; terms: Cont
         <ul className="flex flex-col gap-1 text-table">
           {known.map((t) => (
             <li key={t.requirement_id} className="flex gap-3">
-              <Link href={`/rfps/${rfpId}/drafting?requirement=${t.requirement_id}`} className="w-12 shrink-0 font-mono text-link underline-offset-2 hover:underline outline-none focus-visible:focus-ring rounded-xs">
+              <TextLink href={`/rfps/${rfpId}/drafting?requirement=${t.requirement_id}`} className="w-12 shrink-0 font-mono">
                 {t.label ?? "Term"}
-              </Link>
+              </TextLink>
               <span className="min-w-0 flex-1 text-pretty">
                 {t.clause.label}
                 <span className="text-muted-foreground">

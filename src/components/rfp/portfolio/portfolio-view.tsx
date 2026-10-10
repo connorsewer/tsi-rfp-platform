@@ -13,7 +13,7 @@ import { EmptyState } from "@/components/tsi/empty-state";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { Segmented } from "@/components/tsi/sub-nav";
-import { TextLink } from "@/components/tsi/text-link";
+import { TextLink, LINK_ALONE } from "@/components/tsi/text-link";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
@@ -241,7 +241,7 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts, canWrite =
           className="border-t border-border pt-3"
           title={p.q ? `No RFP matches “${p.q}” in ${activeView.label}.` : stage ? `No ${activeView.label.toLowerCase()} RFP is at ${stage.label}.` : activeView.empty}
           action={
-            <button type="button" onClick={() => void setP({ view: null, q: null, stage: null })} className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+            <button type="button" onClick={() => void setP({ view: null, q: null, stage: null })} className={LINK_ALONE}>
               Show all
             </button>
           }

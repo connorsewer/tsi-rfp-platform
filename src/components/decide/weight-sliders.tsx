@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { label } from "@/components/rfp/labels";
 import { DIMENSIONS, weightedRecommendation, type DimensionName, type Weights } from "@/lib/decide/rank";
+import { LINK_INLINE } from "@/components/tsi/text-link";
 
 /**
  * decide.md What-if. The judge scored the package once; these sliders re-weight those
@@ -70,7 +71,7 @@ export function WeightSliders({
       <p className="flex flex-wrap items-center gap-3 text-meta text-muted-foreground">
         {judgeAdapter && `Scored by ${label(judgeAdapter)}.`}
         {moved && (
-          <button type="button" onClick={() => setWeights(initialWeights)} className="text-link underline underline-offset-2 focus-visible:focus-ring">
+          <button type="button" onClick={() => setWeights(initialWeights)} className={LINK_INLINE}>
             Back to the policy weights
           </button>
         )}

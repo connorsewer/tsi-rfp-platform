@@ -21,6 +21,8 @@ import { recordExpertAnswerAction, recordReviewAction } from "./actions";
 import { IntakeRouteView } from "./intake-route-view";
 import { FormError } from "@/components/tsi/form-error";
 import { GoNoGoLinkView } from "./go-no-go-view";
+import { LINK_INLINE } from "@/components/tsi/text-link";
+import { cn } from "@/lib/utils";
 
 /** A link that matched a request. */
 export type FoundLink = Exclude<LinkState, { state: "unknown" }>;
@@ -48,7 +50,7 @@ function FirstTouch({ who, kind }: { who: string; kind: "review" | "question" })
 function BackToList({ nav, recheck }: { nav: PacketNav; recheck: boolean }) {
   const done = nav.entries.filter((e) => e.link.state === "completed").length;
   return (
-    <a href={`/r/${nav.packet}`} className="self-start rounded-xs text-body text-link underline decoration-link/40 underline-offset-2 outline-none hover:decoration-link focus-visible:focus-ring">
+    <a href={`/r/${nav.packet}`} className={cn(LINK_INLINE, "self-start text-body")}>
       Back to your {recheck ? "recheck packet" : "review list"} ({done} of {nav.entries.length} done)
     </a>
   );

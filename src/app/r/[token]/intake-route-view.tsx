@@ -9,8 +9,7 @@ import { people } from "@/lib/domain/schema";
 import { eq } from "drizzle-orm";
 import { Frame, Notice, firstName, isPast } from "./frame";
 import { recordRouteAnswerAction } from "./actions";
-
-const LINK = "rounded-xs text-link underline decoration-link/40 underline-offset-2 outline-none hover:decoration-link focus-visible:focus-ring";
+import { LINK_INLINE, TextLink } from "@/components/tsi/text-link";
 
 /**
  * D-176. A routed intake item, for the person it went to: everything the team knows about it,
@@ -48,7 +47,7 @@ export function IntakeRouteView({ db, token, request, state }: { db: Db; token: 
     ["Came from", brief.where],
     ["Solicitation", brief.solicitation],
     ["Responses due", brief.due],
-    ["Notice", brief.notice_url ? <a href={brief.notice_url} target="_blank" rel="noreferrer" className={LINK}>Open the buyer&rsquo;s notice</a> : null],
+    ["Notice", brief.notice_url ? <TextLink inline href={brief.notice_url} target="_blank" rel="noopener noreferrer">Open the buyer&rsquo;s notice</TextLink> : null],
     ["Our read", brief.read],
     ["Past bids like this", brief.fit],
   ] as Array<[string, React.ReactNode]>).filter((f) => !!f[1]);
@@ -111,16 +110,16 @@ export function IntakeRouteView({ db, token, request, state }: { db: Db; token: 
           <ul className="flex flex-col gap-1.5 text-body">
             {brief.files.map((f) => (
               <li key={f.checksum}>
-                <a href={`/r/${token}/file/${f.checksum}`} target="_blank" rel="noreferrer" className={LINK}>
+                <a href={`/r/${token}/file/${f.checksum}`} target="_blank" rel="noopener noreferrer" className={LINK_INLINE}>
                   {f.name}
                 </a>
               </li>
             ))}
             {brief.portal_documents.map((d) => (
               <li key={d.url}>
-                <a href={d.url} target="_blank" rel="noreferrer" className={LINK}>
+                <TextLink inline href={d.url} target="_blank" rel="noopener noreferrer">
                   {d.label}
-                </a>{" "}
+                </TextLink>{" "}
                 <span className="text-muted-foreground">(on the buyer&rsquo;s portal)</span>
               </li>
             ))}

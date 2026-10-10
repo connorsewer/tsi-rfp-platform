@@ -22,6 +22,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { useZone } from "@/components/shell/zone";
 import { FormError } from "@/components/tsi/form-error";
 import { Tip } from "@/components/tsi/tip";
+import { TextLink, LINK_INLINE } from "@/components/tsi/text-link";
 
 const cache = new Map<string, Evidence>();
 // Bumped by clearEvidenceCache so an open panel refetches after a write.
@@ -74,23 +75,22 @@ export function clearEvidenceCache() {
 // anywhere else the Library holds the sources a claim or citation points at.
 function NothingCited() {
   const rfp = /^\/rfps\/([^/]+)/.exec(usePathname() ?? "")?.[1];
-  const link = "rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring";
   return (
     <p className="p-4 text-body text-muted-foreground">
       {rfp ? (
         <>
           Nothing cited yet. Open{" "}
-          <Link href={`/rfps/${rfp}/drafting`} className={link}>
+          <TextLink inline href={`/rfps/${rfp}/drafting`}>
             Answers
-          </Link>{" "}
+          </TextLink>{" "}
           to press a citation&rsquo;s number.
         </>
       ) : (
         <>
           Nothing cited yet. Open the{" "}
-          <Link href="/content" className={link}>
+          <TextLink inline href="/content">
             Library
-          </Link>{" "}
+          </TextLink>{" "}
           to see an entry&rsquo;s sources.
         </>
       )}
@@ -127,7 +127,7 @@ export function EvidencePanel({ ev, onClose, onSelect }: { ev: string | null; on
           {error && (
             <FormError quiet className="p-4 text-body">
               {error}{" "}
-              <button type="button" onClick={retry} className="rounded-sm text-link hover:underline focus-visible:focus-ring">
+              <button type="button" onClick={retry} className={cn(LINK_INLINE, "rounded-sm")}>
                 Retry
               </button>
             </FormError>
@@ -195,12 +195,12 @@ function EvidenceBody({ data, onSelect }: { data: Evidence; onSelect: (ev: strin
           {data.fact.note && <p className="text-table text-muted-foreground">{data.fact.note}</p>}
           {data.supersedes && (
             <p className="text-table">
-              Replaces the registry row, which says <Link href={`?ev=fact:${data.supersedes.fact_id}`} scroll={false} className="text-link underline underline-offset-2 outline-none focus-visible:focus-ring rounded-xs">{data.supersedes.value_text}</Link>. The number check reads this value until sign-off settles it.
+              Replaces the registry row, which says <TextLink inline href={`?ev=fact:${data.supersedes.fact_id}`} scroll={false}>{data.supersedes.value_text}</TextLink>. The number check reads this value until sign-off settles it.
             </p>
           )}
           {data.superseded_by && (
             <p className="text-table">
-              Replaced by <Link href={`?ev=fact:${data.superseded_by.fact_id}`} scroll={false} className="text-link underline underline-offset-2 outline-none focus-visible:focus-ring rounded-xs">{data.superseded_by.value_text}</Link>. An answer that uses this value comes back red.
+              Replaced by <TextLink inline href={`?ev=fact:${data.superseded_by.fact_id}`} scroll={false}>{data.superseded_by.value_text}</TextLink>. An answer that uses this value comes back red.
             </p>
           )}
           {!data.superseded_by && data.steward && <FactSteward data={data} />}
@@ -240,14 +240,14 @@ function EvidenceBody({ data, onSelect }: { data: Evidence; onSelect: (ev: strin
           )}
           <div className="flex flex-wrap gap-3 text-table">
             {data.home && (
-              <Link href={data.home.href} className="text-link underline underline-offset-2 outline-none focus-visible:focus-ring rounded-xs">
+              <TextLink inline href={data.home.href}>
                 Open in {data.home.stage}
-              </Link>
+              </TextLink>
             )}
             {data.run_id && (
-              <Link href={`?ev=run:${data.run_id}`} scroll={false} className="text-link underline underline-offset-2 outline-none focus-visible:focus-ring rounded-xs">
+              <TextLink inline href={`?ev=run:${data.run_id}`} scroll={false}>
                 Open the AI run
-              </Link>
+              </TextLink>
             )}
           </div>
         </div>
@@ -287,15 +287,13 @@ function PromptRef({ hash }: { hash: string }) {
     <span className="flex flex-wrap items-baseline gap-x-2">
       <span className="font-mono text-meta break-all">{hash.slice(0, 16)}</span>
       {role === "super_admin" && (
-        <a href={`/api/prompts/${hash}`} target="_blank" rel="noopener" className={TEXT_LINK}>
+        <a href={`/api/prompts/${hash}`} target="_blank" rel="noopener noreferrer" className={LINK_INLINE}>
           Show prompt
         </a>
       )}
     </span>
   );
 }
-
-const TEXT_LINK = "rounded-xs text-link underline decoration-link/40 underline-offset-2 outline-none hover:decoration-link focus-visible:focus-ring";
 
 /** AI plan phase 2. One run from Activity: what ran, on what, how it ended, and what people did with it after. */
 function RunCard({ data }: { data: RunEvidence }) {
@@ -316,9 +314,9 @@ function RunCard({ data }: { data: RunEvidence }) {
                   "On",
                   <span key="on" className="flex flex-col gap-0.5">
                     {d.on.map((s) => (
-                      <Link key={s.label} href={s.href} className={cn(TEXT_LINK, "w-fit")}>
+                      <TextLink inline key={s.label} href={s.href} className="w-fit">
                         {s.label}
-                      </Link>
+                      </TextLink>
                     ))}
                   </span>,
                 ],
@@ -365,9 +363,9 @@ function RunCard({ data }: { data: RunEvidence }) {
         </div>
       </details>
       {d.events_href && (
-        <Link href={d.events_href} className={cn(TEXT_LINK, "w-fit text-table")}>
+        <TextLink inline href={d.events_href} className="w-fit text-table">
           Show this run&apos;s events
-        </Link>
+        </TextLink>
       )}
     </div>
   );

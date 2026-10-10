@@ -17,10 +17,11 @@ import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
 import { useZone } from "@/components/shell/zone";
 import { Tip } from "@/components/tsi/tip";
+import { LINK_ALONE } from "@/components/tsi/text-link";
 
 type Result = { ok: boolean; message: string; admin?: true };
 
-const LINK = "rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring disabled:opacity-60";
+const LINK = cn(LINK_ALONE, "disabled:opacity-60");
 const NOBODY = "__none";
 
 /**

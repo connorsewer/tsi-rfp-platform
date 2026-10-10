@@ -1,5 +1,5 @@
 import { LibraryView } from "@/components/library/library-view";
-import Link from "next/link";
+import { TextLink } from "@/components/tsi/text-link";
 import { AddMenu } from "@/components/library/add-menu";
 import { documentImportsFor } from "@/lib/export/upload";
 import { addDocument, createEntry, runLibraryCleanup, uploadLibraryCopy } from "./actions";
@@ -46,9 +46,9 @@ export default async function LibraryPage({ searchParams }: PageProps<"/content"
       // Design C1: a viewer reads the library; adding and the Word changes to review are a writer's.
       newEntry={canWrite && [
         ...pending.slice(0, 1).map((u) => (
-          <Link key="pending" href={`/content/changes/${u.document_import_id}`} className="self-center rounded-xs text-table text-link underline-offset-2 hover:underline focus-visible:focus-ring">
+          <TextLink key="pending" href={`/content/changes/${u.document_import_id}`} className="self-center text-table">
             {u.pending} {u.pending === 1 ? "change" : "changes"} from Word to review
-          </Link>
+          </TextLink>
         )),
         <AddMenu key="add" create={createEntry} add={addDocument} upload={uploadLibraryCopy} />,
       ]}

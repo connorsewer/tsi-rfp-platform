@@ -9,6 +9,7 @@ import { countLocale } from "@/lib/format/count";
 import { previewPortalWatch, runPortalWatch, type PortalPreview } from "./actions";
 import { useZone } from "@/components/shell/zone";
 import { FormError } from "@/components/tsi/form-error";
+import { TextLink } from "@/components/tsi/text-link";
 
 /**
  * D-143. Read the portals and see what the watch would add, then add them. The first run is a
@@ -80,9 +81,9 @@ export function PortalWatchForm({ started }: { started: boolean }) {
               {preview.add.map((a) => (
                 <li key={a.ref} className="flex flex-col gap-0.5 py-2">
                   {a.url ? (
-                    <a href={a.url} target="_blank" rel="noreferrer" className="w-fit rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+                    <TextLink href={a.url} target="_blank" rel="noopener noreferrer" className="w-fit">
                       {a.title}
-                    </a>
+                    </TextLink>
                   ) : (
                     <span>{a.title}</span>
                   )}

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useTransition } from "react";
 import { toast } from "sonner";
@@ -9,6 +8,7 @@ import { workingWords } from "@/lib/chain/status-words";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 import { FormError } from "@/components/tsi/form-error";
+import { TextLink, LINK_ALONE } from "@/components/tsi/text-link";
 
 /**
  * D-067 (audit D-01, D-03). One quiet line in the stage bar: what the AI is working on, a
@@ -56,22 +56,21 @@ export function ChainLine({
     return () => clearInterval(id);
   }, [live, router]);
 
-  const link = "text-link underline-offset-2 hover:underline focus-visible:focus-ring";
   const failed = status.failed;
   // A5-08: a stopped step stays until a person retries or dismisses it.
   const fix = failed && (
     <span className="flex shrink-0 items-center gap-2">
       {pathname !== failed.href && (
-        <Link href={failed.href} className={link}>
+        <TextLink href={failed.href}>
           Open
-        </Link>
+        </TextLink>
       )}
       {act && (
         <>
-          <button type="button" disabled={pending} className={cn(link, "disabled:opacity-60")} onClick={() => press(act.retry)}>
+          <button type="button" disabled={pending} className={cn(LINK_ALONE, "disabled:opacity-60")} onClick={() => press(act.retry)}>
             Retry
           </button>
-          <button type="button" disabled={pending} className={cn(link, "disabled:opacity-60")} onClick={() => press(act.dismiss)}>
+          <button type="button" disabled={pending} className={cn(LINK_ALONE, "disabled:opacity-60")} onClick={() => press(act.dismiss)}>
             Dismiss
           </button>
         </>
@@ -109,9 +108,9 @@ export function ChainLine({
     body = (
       <span className="truncate" title={`Waiting on you: ${status.waiting.title}`}>
         <span className="text-muted-foreground">Waiting on you: </span>
-        <Link href={waitingHref(status.waiting.href, pathname)} className={link}>
+        <TextLink inline href={waitingHref(status.waiting.href, pathname)}>
           {status.waiting.title}
-        </Link>
+        </TextLink>
       </span>
     );
   }

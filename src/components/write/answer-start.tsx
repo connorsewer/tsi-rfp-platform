@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { toast } from "sonner";
 import { draftOneAnswer } from "@/app/rfps/[rfp_id]/drafting/actions";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { TextLink } from "@/components/tsi/text-link";
 
 /**
  * Writer view W2: an empty answer on the Document offers its start in place, with the cost on
@@ -31,9 +31,9 @@ export function AnswerStart({ rfpId, requirementId, cost, declined, answersHref 
           {pending ? "Drafting…" : declined ? "Try drafting again" : "Draft from the library"}
           {!pending && cost && <span className="text-tertiary">{cost}</span>}
         </Button>
-        <Link href={answersHref} className="text-link hover:underline focus-visible:focus-ring">
+        <TextLink href={answersHref}>
           Write it, or ask an expert
-        </Link>
+        </TextLink>
       </div>
     </div>
   );

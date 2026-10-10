@@ -12,6 +12,8 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import { Recorder } from "@/components/shell/signed-in";
+import { LINK_ALONE } from "@/components/tsi/text-link";
+import { cn } from "@/lib/utils";
 
 export interface OwnerPerson {
   id: string;
@@ -97,7 +99,7 @@ export function OwnerSheet({
         }}
       >
         {!controlled && (
-          <SheetTrigger className="shrink-0 text-link underline-offset-2 hover:underline focus-visible:focus-ring">Assign questions</SheetTrigger>
+          <SheetTrigger className={cn(LINK_ALONE, "shrink-0")}>Assign questions</SheetTrigger>
         )}
         <SheetContent side="right" className="gap-0 overflow-y-auto p-0">
           <SheetHeader className="border-b border-border px-5 py-4">

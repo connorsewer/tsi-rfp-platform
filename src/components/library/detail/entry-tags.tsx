@@ -7,12 +7,14 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useCanWrite } from "@/components/shell/who-can";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
+import { LINK_ALONE } from "@/components/tsi/text-link";
+import { cn } from "@/lib/utils";
 
 type Result = { ok: boolean; message: string };
 type Option = { value: string; label: string };
 type Field = "topic" | "lob" | "type";
 
-const LINK = "text-link underline-offset-2 hover:underline outline-none focus-visible:focus-ring disabled:opacity-60";
+const LINK = cn(LINK_ALONE, "disabled:opacity-60");
 
 /**
  * Audit L-13. An entry's topics, line of business and type, corrected in place. Each change is

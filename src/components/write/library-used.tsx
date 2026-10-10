@@ -4,7 +4,6 @@ import { Optional } from "@/components/tsi/form-field";
 import { count } from "@/lib/format/count";
 import { monthDay } from "@/lib/format/date";
 import { Copy, RotateCcw, Search } from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { parseAsString, useQueryStates } from "nuqs";
 import { useRef, useState, useTransition } from "react";
@@ -35,6 +34,7 @@ import { useZone } from "@/components/shell/zone";
 import { FormError } from "@/components/tsi/form-error";
 import { DatePicker } from "@/components/tsi/date-picker";
 import { Tip } from "@/components/tsi/tip";
+import { TextLink, LINK_INLINE } from "@/components/tsi/text-link";
 
 const trustWord = (t: string) => encode("trust", t).label;
 
@@ -373,9 +373,9 @@ export function LibraryUsedView({
     return (
       <p className="px-6 py-8 text-body text-muted-foreground">
         No answer cites a library item yet. Draft answers in{" "}
-        <Link href={`/rfps/${rfpId}/drafting`} className="rounded-xs text-link underline decoration-link/40 underline-offset-2 outline-none hover:decoration-link focus-visible:focus-ring">
+        <TextLink inline href={`/rfps/${rfpId}/drafting`}>
           Answers
-        </Link>
+        </TextLink>
         .
       </p>
     );
@@ -451,7 +451,7 @@ export function LibraryUsedView({
           {shown.length === 0 && (
             <TableEmpty colSpan={cols}>
               Nothing matches.{" "}
-              <button type="button" className="rounded-xs text-link underline decoration-link/40 underline-offset-2 outline-none hover:decoration-link focus-visible:focus-ring" onClick={() => void setP({ trust: null, topic: null, q: null })}>
+              <button type="button" className={LINK_INLINE} onClick={() => void setP({ trust: null, topic: null, q: null })}>
                 Clear filters
               </button>
             </TableEmpty>
@@ -503,9 +503,9 @@ export function LibraryUsedView({
                 <TableCell top hide="3xl" className="max-w-0">
                   <span className="flex flex-wrap gap-x-2 tabular-nums">
                     {r.cited_by.map((c) => (
-                      <Link key={c.requirement_id} href={`/rfps/${rfpId}/drafting?requirement=${c.requirement_id}`} className="rounded-xs text-link underline decoration-link/40 underline-offset-2 outline-none hover:decoration-link focus-visible:focus-ring">
+                      <TextLink inline key={c.requirement_id} href={`/rfps/${rfpId}/drafting?requirement=${c.requirement_id}`}>
                         {c.label}
-                      </Link>
+                      </TextLink>
                     ))}
                   </span>
                 </TableCell>

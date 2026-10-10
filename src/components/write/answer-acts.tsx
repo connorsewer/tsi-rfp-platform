@@ -1,7 +1,6 @@
 "use client";
 
 import { ChevronDown, History, MessageCircleQuestion, Pencil, Undo2 } from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -36,6 +35,7 @@ import { Morph } from "@/components/tsi/morph";
 import { DRAFTER_WORDS_LINE } from "@/lib/draft/authorship-words";
 import { FormError } from "@/components/tsi/form-error";
 import { Tip } from "@/components/tsi/tip";
+import { TextLink, LINK_INLINE } from "@/components/tsi/text-link";
 
 /** "1,240 characters of 1,000": over the limit it is an error, so it carries the icon (DESIGN.md Color). */
 function Count({ count, limit }: { count: number; limit: number | null }) {
@@ -785,9 +785,9 @@ export function AskExpertSheet({
             ) : (
               <p className="text-table text-muted-foreground">
                 Choose who to ask in{" "}
-                <Link href={`/rfps/${rfpId}/review?q=${drafted.id}`} className="text-link underline underline-offset-2 outline-none focus-visible:focus-ring rounded-xs">
+                <TextLink inline href={`/rfps/${rfpId}/review?q=${drafted.id}`}>
                   Expert questions
-                </Link>
+                </TextLink>
                 , then make the link there.
               </p>
             )}
@@ -846,13 +846,13 @@ export function AskExpertSheet({
                 // A question goes to a subject area's owner; with none on file there is nobody to ask yet.
                 <p id={did} className="text-table text-pretty text-muted-foreground">
                   No subject area has an owner yet, so there&rsquo;s nobody to route this to.{" "}
-                  <Link href="/settings/people" className="rounded-xs text-link underline decoration-link/40 underline-offset-2 outline-none hover:decoration-link focus-visible:focus-ring">
+                  <TextLink inline href="/settings/people">
                     Add owners in People
-                  </Link>
+                  </TextLink>
                   {reviewLink ? (
                     <>
                       , or{" "}
-                      <button type="button" onClick={() => setKind("review")} className="rounded-xs text-link underline decoration-link/40 underline-offset-2 outline-none hover:decoration-link focus-visible:focus-ring">
+                      <button type="button" onClick={() => setKind("review")} className={LINK_INLINE}>
                         ask a person to review the answer
                       </button>
                       .

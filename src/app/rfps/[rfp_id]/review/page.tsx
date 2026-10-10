@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { TextLink } from "@/components/tsi/text-link";
 import { notFound } from "next/navigation";
 import { dueInLabel } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
@@ -128,9 +129,9 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
                       ))}
                       {entry.evidence.length === 0 && <li>No source was recorded for this answer.</li>}
                     </ul>
-                    <Link href={`/rfps/${rfp_id}/drafting?requirement=${entry.requirement.requirement_id}`} className="self-start rounded-xs text-link underline decoration-link/40 underline-offset-2 outline-none hover:decoration-link focus-visible:focus-ring">
+                    <TextLink inline href={`/rfps/${rfp_id}/drafting?requirement=${entry.requirement.requirement_id}`} className="self-start">
                       Open in Answers
-                    </Link>
+                    </TextLink>
                   </article>
                 ))}
               </section>

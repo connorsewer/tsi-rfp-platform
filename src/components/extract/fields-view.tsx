@@ -10,7 +10,7 @@ import { formatDateTime, formatDeadlineTime } from "@/components/rfp/dates";
 import { fieldLabel } from "@/lib/today/fields";
 import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
 import { EmptyState } from "@/components/tsi/empty-state";
-import { TextLink } from "@/components/tsi/text-link";
+import { TextLink, LINK_INLINE } from "@/components/tsi/text-link";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
 import { Button } from "@/components/ui/button";
@@ -213,7 +213,7 @@ export function FieldsView({
                   {/* DESIGN.md Empty states: the sentence ends in its act. */}
                   <p className="text-table text-pretty text-muted-foreground">
                     {missing === 1 ? "1 more field isn\u2019t" : `${missing} more fields aren\u2019t`} in the package: {fields.filter((f) => f.status === "missing").map((f) => fieldLabel(f.name)).join(", ")}.{" "}
-                    <button type="button" onClick={() => setShowMissing(true)} className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+                    <button type="button" onClick={() => setShowMissing(true)} className={LINK_INLINE}>
                       Fill them in
                     </button>
                   </p>

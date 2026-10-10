@@ -3,7 +3,6 @@
 import { Optional } from "@/components/tsi/form-field";
 import { Checkbox } from "@base-ui/react/checkbox";
 import { Check, Copy, Minus } from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -24,6 +23,7 @@ import { ReviewRequestFields, reviewMissing } from "@/components/write/review-li
 import { useUndo } from "@/components/shell/undo";
 import { FormError } from "@/components/tsi/form-error";
 import { DatePicker } from "@/components/tsi/date-picker";
+import { TextLink, LINK_ALONE } from "@/components/tsi/text-link";
 
 export type BulkMode = "owner" | "topic" | "lob" | "date" | "review" | "decision";
 
@@ -111,7 +111,7 @@ function Picked({ items }: { items: LibraryRow[] }) {
         ))}
       </ul>
       {items.length > 5 && (
-        <button type="button" onClick={() => setAll(!all)} className="mt-1 text-meta text-link hover:underline outline-none focus-visible:focus-ring rounded-xs">
+        <button type="button" onClick={() => setAll(!all)} className={cn(LINK_ALONE, "mt-1 text-meta")}>
           {all ? "Show fewer" : `and ${fmt(items.length - 5)} more`}
         </button>
       )}
@@ -291,9 +291,9 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
         <ul className="flex flex-col gap-1 overflow-y-auto px-4 text-table">
           {held.map((h) => (
             <li key={h.id} className="flex items-baseline gap-2">
-              <Link href={`/content/${h.id}`} className="min-w-0 flex-1 truncate text-link hover:underline outline-none focus-visible:focus-ring rounded-xs" title={h.title}>
+              <TextLink href={`/content/${h.id}`} className="min-w-0 flex-1 truncate" title={h.title}>
                 {h.title}
-              </Link>
+              </TextLink>
               <span className="shrink-0 text-meta text-muted-foreground">{h.why}</span>
             </li>
           ))}

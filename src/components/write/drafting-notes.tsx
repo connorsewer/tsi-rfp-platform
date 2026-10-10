@@ -11,6 +11,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { count } from "@/lib/format/count";
 import { Tip } from "@/components/tsi/tip";
+import { LINK_ALONE } from "@/components/tsi/text-link";
 
 type Act = { ok: boolean; message: string };
 
@@ -26,7 +27,7 @@ export interface DraftingNotesView {
   consistency: { editable: number; running: boolean };
 }
 
-const LINK = "rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring";
+const LINK = LINK_ALONE;
 
 /**
  * D-178 (Nikki, 8 Oct). The whole-RFP line under the answer list: the drafting notes' first words,

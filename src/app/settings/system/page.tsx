@@ -2,6 +2,7 @@ import { monthDay } from "@/lib/format/date";
 import { usd } from "@/lib/format/money";
 import { CircleCheck, Gauge } from "lucide-react";
 import Link from "next/link";
+import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { monthDayTime, monthDayYear } from "@/lib/format/date";
 import { label } from "@/components/rfp/labels";
 import { rfpShortName } from "@/components/rfp/short-name";
@@ -44,6 +45,7 @@ import { runningVersion, versionLine } from "@/lib/settings/version";
 import { cspMode } from "@/lib/shell/csp";
 import { cspReportCounts } from "@/lib/shell/csp-report";
 import { Tip } from "@/components/tsi/tip";
+import { cn } from "@/lib/utils";
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const pctOr = (x: number | null) => (x === null ? "–" : pct(x));
@@ -129,7 +131,7 @@ export default async function SystemSettingsPage() {
         meta={
           <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
             <span>{label(working)} is the working provider</span>
-            {isSuperAdmin && <Link href="/settings/system/activity" className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">Activity across every RFP</Link>}
+            {isSuperAdmin && <TextLink inline href="/settings/system/activity">Activity across every RFP</TextLink>}
             {workingRow && workingRow.ceiling_usd > 0 && (
               <>
                 <Meter value={workingRow.spent_usd} max={workingRow.ceiling_usd} label={`${label(working)} spend against its ceiling`} valueText={`${usd(workingRow.spent_usd)} of ${usd(workingRow.ceiling_usd)}`} barClassName="w-16" />
@@ -262,12 +264,12 @@ export default async function SystemSettingsPage() {
             )}
             {labels.labeled > 0 && <ActButton act={measureAction}>Measure</ActButton>}
             {labels.labeled > 0 && (
-              <a href="/settings/system/labels/csv" download className="rounded-xs text-table text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+              <a href="/settings/system/labels/csv" download className={cn(LINK_ALONE, "text-table")}>
                 Download labels
               </a>
             )}
             {measured?.reads && (
-              <a href="/settings/system/labels/reads" download className="rounded-xs text-table text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+              <a href="/settings/system/labels/reads" download className={cn(LINK_ALONE, "text-table")}>
                 Download reads
               </a>
             )}
@@ -394,9 +396,9 @@ export default async function SystemSettingsPage() {
           description={
             <>
               The gateway refuses a call that would cross a ceiling. Each ceiling is a weekly allowance{view.window_start ? `, counted since ${monthDay(view.window_start)}` : ""}; it starts again on Monday. Work people start stops at {pct(1 - systemReserve())} of a ceiling and at each person&rsquo;s own allowance, so the app&rsquo;s own work keeps the rest. Ceilings, allowances and the Jev limit are set on{" "}
-              <Link href="/policy#spend.ceilings_usd" className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+              <TextLink inline href="/policy#spend.ceilings_usd">
                 Policy
-              </Link>
+              </TextLink>
               .
             </>
           }
@@ -563,9 +565,9 @@ export default async function SystemSettingsPage() {
                 {view.by_rfp.map((r) => (
                   <TableRow key={r.rfp_id}>
                     <TableCell className="max-w-0">
-                      <Link href={`/rfps/${r.rfp_id}/timeline?ai=1`} title={r.rfp_name} className="block truncate rounded-xs text-link outline-none hover:underline focus-visible:focus-ring">
+                      <TextLink href={`/rfps/${r.rfp_id}/timeline?ai=1`} title={r.rfp_name} className="block truncate">
                         {rfpShortName(r)}
-                      </Link>
+                      </TextLink>
                     </TableCell>
                     <TableCell numeric>{r.runs}</TableCell>
                     <TableCell numeric>{usd(r.total_usd)}</TableCell>

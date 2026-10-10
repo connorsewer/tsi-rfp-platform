@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { TextLink } from "@/components/tsi/text-link";
 import { notFound } from "next/navigation";
 import { ChangesReview } from "@/components/export/changes-review";
 import { formatDateTime } from "@/components/rfp/dates";
@@ -32,9 +32,9 @@ export default async function RfpChangesPage({ params }: PageProps<"/rfps/[rfp_i
         <SectionHeading title={<>Changes from {view.import.file_name}</>} />
         <p className="text-table text-muted-foreground">
           Uploaded by {view.import.uploaded_by_name} {formatDateTime(view.import.uploaded_at)} · {view.import.summary.found} {view.import.summary.found === 1 ? "answer" : "answers"} in the file, {view.import.summary.unchanged} unchanged ·{" "}
-          <Link href={`/rfps/${rfp_id}/export#s-word`} className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link outline-none focus-visible:focus-ring rounded-xs">
+          <TextLink inline href={`/rfps/${rfp_id}/export#s-word`}>
             Back to Export
-          </Link>
+          </TextLink>
         </p>
       </div>
       {extras && <AlsoInFile rfpId={rfp_id} extras={extras} />}
@@ -62,9 +62,9 @@ function AlsoInFile({ rfpId, extras }: { rfpId: string; extras: WordExtras & { l
   const answer = (id: string | null, words: string) => {
     const label = at(id);
     return label && id ? (
-      <Link href={`/rfps/${rfpId}/drafting?requirement=${encodeURIComponent(id)}`} className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link outline-none focus-visible:focus-ring rounded-xs">
+      <TextLink inline href={`/rfps/${rfpId}/drafting?requirement=${encodeURIComponent(id)}`}>
         {words} {label}
-      </Link>
+      </TextLink>
     ) : (
       <span>Before the first answer</span>
     );

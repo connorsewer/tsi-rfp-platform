@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { toast } from "sonner";
@@ -9,8 +8,10 @@ import { encode } from "@/components/tsi/governance-map";
 import { Meter } from "@/components/tsi/meter";
 import type { CoverageLevel } from "@/lib/library/coverage-words";
 import type { RequirementView, RequirementsData } from "@/lib/extract/requirements-view";
+import { TextLink, LINK_INLINE } from "@/components/tsi/text-link";
+import { cn } from "@/lib/utils";
 
-const LINK = "text-link underline decoration-link/40 underline-offset-2 hover:decoration-link outline-none focus-visible:focus-ring disabled:opacity-60";
+const LINK = cn(LINK_INLINE, "disabled:opacity-60");
 
 /**
  * D-069 (audit A-06). One line under the requirement counts: how many questions the library
@@ -112,9 +113,9 @@ export function LibraryDetail({ library }: { library: NonNullable<RequirementVie
         {b && library.level !== "none" && (
           <>
             {" "}
-            <Link href={`/content/${b.id}`} className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+            <TextLink inline href={`/content/${b.id}`}>
               {b.title}
-            </Link>{" "}
+            </TextLink>{" "}
             {chip && <GovernanceChip family={chip.family} label={chip.label} icon={chip.icon} />}
           </>
         )}

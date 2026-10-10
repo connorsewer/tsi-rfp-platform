@@ -16,6 +16,7 @@ import { BeforeApproveBlock } from "../before-approve";
 import { TrustDecisionForm, trustMissing } from "../trust-decision-form";
 import { useKeys } from "@/components/shell/keymap";
 import { useDiscardConfirm } from "@/components/tsi/discard-confirm";
+import { LINK_INLINE } from "@/components/tsi/text-link";
 
 export interface TrustDecisionSheetProps {
   contentItemId: string;
@@ -171,7 +172,7 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
                         {suggested.from} suggests <span className="text-foreground">{TRUST_CHOICE_SPEC[suggested.choice].label.toLowerCase()}</span>.
                       </span>
                       {choice !== suggested.choice && (
-                        <button type="button" onClick={applySuggestion} className="text-link underline-offset-2 hover:underline focus-visible:focus-ring">
+                        <button type="button" onClick={applySuggestion} className={LINK_INLINE}>
                           Use it
                         </button>
                       )}
@@ -217,7 +218,7 @@ function ReplacementPicker({
         <div className="mb-1.5 text-muted-foreground">Replaced by</div>
         <p className="flex flex-wrap items-baseline gap-x-2">
           <span className="min-w-0 break-words">{picked.title}</span>
-          <button type="button" onClick={() => onPick(null)} className="text-link underline-offset-2 hover:underline outline-none focus-visible:focus-ring">
+          <button type="button" onClick={() => onPick(null)} className={LINK_INLINE}>
             Change
           </button>
         </p>
