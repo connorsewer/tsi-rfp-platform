@@ -231,7 +231,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
     } else if (act === "into") {
       dockReturn.current = focus;
       const tab = root?.querySelector<HTMLElement>("[data-dock-tab]:not([hidden])");
-      (tab?.querySelector<HTMLElement>("[data-dock-focus]") ?? tab?.querySelector<HTMLElement>("a[href], button:not([disabled]), input, textarea, select, [tabindex]:not([tabindex='-1'])") ?? tab)?.focus({ preventScroll: true });
+      (tab?.querySelector<HTMLElement>("[data-dock-focus]") ?? tab?.querySelector<HTMLElement>("a[href], button:not([disabled]), input:not([type=hidden]), textarea, select, [tabindex]:not([tabindex='-1'])") ?? tab)?.focus({ preventScroll: true });
     }
   };
 

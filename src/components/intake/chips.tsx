@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { label } from "@/components/rfp/labels";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
+import { SuggestedTag } from "@/components/tsi/suggested-tag";
 import { Tip } from "@/components/tsi/tip";
-
-const SUGGESTED = "inline-flex h-5 max-w-full items-center gap-1 rounded-xs border border-dashed border-border-strong bg-surface px-1.5 text-meta whitespace-nowrap";
 
 /**
  * The classifier's reading, as a suggestion: dashed and neutral, never a verdict hue
@@ -13,9 +12,10 @@ export function ClassificationChip({ classification, unavailable }: { classifica
   if (unavailable) return <span className="text-meta text-muted-foreground">Not read</span>;
   if (classification === "unclassified") return <span className="text-meta text-muted-foreground">Not read</span>;
   return (
-    <span className={SUGGESTED}>
+    // Design audit B17: the shared dashed tag beside the reading, not a chip of its own.
+    <span className="inline-flex max-w-full items-center gap-1.5 text-meta whitespace-nowrap">
       <span className="truncate">{label(classification)}</span>
-      <span className="text-tertiary">suggested</span>
+      <SuggestedTag />
     </span>
   );
 }
