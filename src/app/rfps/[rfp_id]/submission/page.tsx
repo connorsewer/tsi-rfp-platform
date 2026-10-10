@@ -7,7 +7,7 @@ import { label } from "@/components/rfp/labels";
 import { AuthorizationForm, NoArtifactsForm, ReceiptForm } from "@/components/submission/forms";
 import { Meter } from "@/components/tsi/meter";
 import { PageFrame } from "@/components/tsi/page-header";
-import { TextLink } from "@/components/tsi/text-link";
+import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { buttonVariants } from "@/components/ui/button";
 import { RailBlock, StageColumns } from "@/components/rfp/stage-columns";
 import { SectionKeys } from "@/components/tsi/section-keys";
@@ -49,7 +49,7 @@ function Facts({ rows }: { rows: Array<[string, React.ReactNode]> }) {
 function Later({ open, summary, children }: { open: boolean; summary: string; children: React.ReactNode }) {
   return (
     <details open={open} className="group/later">
-      <summary className="w-fit cursor-pointer rounded-xs text-table text-link underline-offset-2 outline-none select-none group-open/later:mb-3 hover:underline focus-visible:focus-ring">{summary}</summary>
+      <summary className={cn(LINK_ALONE, "w-fit cursor-pointer text-table select-none group-open/later:mb-3")}>{summary}</summary>
       {children}
     </details>
   );

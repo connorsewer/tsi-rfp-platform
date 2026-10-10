@@ -2,11 +2,11 @@
 
 import { OutsideWords } from "@/components/tsi/outside-words";
 import { Bot } from "lucide-react";
-import Link from "next/link";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { decideRequestAction } from "@/app/settings/agents/actions";
+import { TextLink } from "@/components/tsi/text-link";
 
 export interface AgentRequestView {
   request_id: string;
@@ -50,9 +50,9 @@ export function AgentRequestCard({ r, actionsOnly = false }: { r: AgentRequestVi
           Mark done
         </Button>
       )}
-      <Link href={r.href} className="inline-flex h-7 items-center rounded-sm px-2.5 text-table text-link hover:underline outline-none focus-visible:focus-ring">
+      <TextLink href={r.href} className="inline-flex h-7 items-center rounded-sm px-2.5 text-table">
         {r.kind === "approve_answers" ? "Review first" : "Open"}
-      </Link>
+      </TextLink>
       <Button size="sm" variant="ghost" disabled={pending && !on("decline")} pending={on("decline")} onClick={() => act("decline")}>
         Decline
       </Button>

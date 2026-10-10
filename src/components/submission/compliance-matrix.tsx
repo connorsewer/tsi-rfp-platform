@@ -12,6 +12,7 @@ import type { MatrixRow } from "@/lib/export/compliance-matrix";
 import type { Placement, PlacementState } from "@/lib/export/compliance-suggest";
 import { cn } from "@/lib/utils";
 import { FormError } from "@/components/tsi/form-error";
+import { LINK_ALONE, LINK_INLINE } from "@/components/tsi/text-link";
 
 /**
  * D-030. The compliance matrix under Readiness: open rows first, the rest behind "Show all".
@@ -21,7 +22,7 @@ import { FormError } from "@/components/tsi/form-error";
 type Act = (rfp_id: string) => Promise<{ ok: boolean; message: string }>;
 type Confirm = (rfp_id: string, requirement_id: string, how: string) => Promise<{ ok: boolean; message: string }>;
 
-const LINK = "rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring disabled:opacity-60";
+const LINK = cn(LINK_INLINE, "disabled:opacity-60");
 const howFrom = (p: Placement) => (p.passage ? `${p.where}: "${p.passage}"` : p.where);
 
 export function ComplianceMatrix({
@@ -73,12 +74,12 @@ export function ComplianceMatrix({
           {shown.length === 0 && <li className="py-2 text-muted-foreground">Every row is met.</li>}
         </ul>
         {open.length < rows.length && (
-          <button type="button" className="w-full border-t border-border py-1.5 text-left text-link outline-none focus-visible:focus-ring" onClick={() => setAll((v) => !v)}>
+          <button type="button" className={cn(LINK_ALONE, "w-full border-t border-border py-1.5 text-left")} onClick={() => setAll((v) => !v)}>
             {all ? "Show only open rows" : `Show all ${rows.length}`}
           </button>
         )}
       </details>
-      <a href={downloadHref} className="absolute top-2 right-0 rounded-xs text-meta text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+      <a href={downloadHref} className={cn(LINK_ALONE, "absolute top-2 right-0 text-meta")}>
         Download .xlsx
       </a>
     </div>

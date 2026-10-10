@@ -1,6 +1,7 @@
 "use client";
 
 import { useQueryState } from "nuqs";
+import { LINK_INLINE } from "@/components/tsi/text-link";
 
 /**
  * Opens a locator in the evidence panel (`?ev=chunk:<package_item_id>:<locator>`)
@@ -22,7 +23,7 @@ export function Citation({
     <button
       type="button"
       onClick={() => void setEv(`chunk:${packageItemId}:${locator}`)}
-      className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link focus-visible:focus-ring"
+      className={LINK_INLINE}
     >
       {children ?? locator}
     </button>

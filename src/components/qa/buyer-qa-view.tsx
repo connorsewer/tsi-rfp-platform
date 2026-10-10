@@ -19,6 +19,8 @@ import type { BuyerSuggestion, SuggestionsState } from "@/lib/rfp/buyer-suggesti
 import type { OpenAddendumAnswer } from "@/lib/rfp/addendum-answers";
 import { FormError } from "@/components/tsi/form-error";
 import { useCanWrite, WhoCan } from "@/components/shell/who-can";
+import { LINK_INLINE } from "@/components/tsi/text-link";
+import { cn } from "@/lib/utils";
 
 type Act = (rfp_id: string, fd: FormData) => Promise<ActResult>;
 
@@ -330,7 +332,7 @@ function SuggestLine({ rfpId, state, suggest }: { rfpId: string; state: Suggesti
       <button
         type="button"
         disabled={pending}
-        className="inline-flex items-center gap-1 rounded-xs text-link underline-offset-2 hover:underline focus-visible:focus-ring disabled:opacity-60"
+        className={cn(LINK_INLINE, "inline-flex items-center gap-1 disabled:opacity-60")}
         onClick={() =>
           start(async () => {
             const r = await suggest(rfpId);

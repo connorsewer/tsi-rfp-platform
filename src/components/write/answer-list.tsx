@@ -20,6 +20,7 @@ import { confirmLeave } from "@/components/tsi/unsaved-guard";
 import { useKeys } from "@/components/shell/keymap";
 import { useHeldKeys } from "@/components/shell/undo";
 import { useSetMoving } from "./write-split";
+import { LINK_ALONE } from "@/components/tsi/text-link";
 
 const FILTER_LABEL: Record<AnswerFilter, string> = { all: "All", mine: "Needs me", todraft: "To draft", review: "To approve", flagged: "Flagged", approved: "Approved" };
 /** A narrow list (the evidence panel open) sets the filters in two rows of three, with shorter words. */
@@ -178,7 +179,7 @@ export function AnswerList({ rows: loaded, selectedId: shownId, basePath, header
     <nav aria-label="Answers" className="relative flex h-full min-h-0 flex-col border-r border-border bg-surface">
       <a
         href="#answer"
-        className="sr-only z-20 rounded-sm bg-surface px-3 py-1.5 text-table text-link shadow-raised focus-visible:not-sr-only focus-visible:absolute focus-visible:top-2 focus-visible:left-2 focus-visible:focus-ring"
+        className={cn(LINK_ALONE, "sr-only z-20 rounded-sm bg-surface px-3 py-1.5 text-table shadow-raised focus-visible:not-sr-only focus-visible:absolute focus-visible:top-2 focus-visible:left-2")}
       >
         Skip to the answer
       </a>

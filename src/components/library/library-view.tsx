@@ -1,7 +1,6 @@
 "use client";
 
 import { ChevronDown, FileOutput, Replace, Search } from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { parseAsArrayOf, parseAsString, parseAsStringLiteral, useQueryState, useQueryStates } from "nuqs";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -27,6 +26,7 @@ import { useKeys } from "@/components/shell/keymap";
 import { useCanWrite } from "@/components/shell/who-can";
 import { typingIn } from "./keys";
 import { Tip } from "@/components/tsi/tip";
+import { TextLink, LINK_ALONE, LINK_INLINE } from "@/components/tsi/text-link";
 
 /** The server builds this many snippets per ask (SNIPPET_BATCH in lib/library/search.ts). */
 const SNIPPET_BATCH = 200;
@@ -405,7 +405,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
                   {countGrouped(picked.size, "entry", "entries")} picked
                   {pickedHidden > 0 && <span className="font-normal text-muted-foreground"> · {fmt(pickedHidden)} not in this view</span>}
                 </span>
-                <button type="button" onClick={clearPicks} className="shrink-0 rounded-sm px-1 text-link hover:underline focus-visible:focus-ring">
+                <button type="button" onClick={clearPicks} className={cn(LINK_ALONE, "shrink-0 rounded-sm px-1")}>
                   Clear
                 </button>
                 <div className="ml-auto flex shrink-0 items-center gap-1.5">
@@ -453,7 +453,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
                 {failed ? (
                   <>
                     Search didn&rsquo;t load.{" "}
-                    <button type="button" onClick={retrySearch} className="rounded-sm px-1 text-link hover:underline focus-visible:focus-ring">
+                    <button type="button" onClick={retrySearch} className={cn(LINK_INLINE, "rounded-sm px-1")}>
                       Retry
                     </button>
                   </>
@@ -466,12 +466,12 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
               </span>
               {/* Audit 2 P4: Ask folded into search. The draft page reads the closest entries by meaning. Design audit B15: not offered on zero matches. */}
               {hitMap && p.q.trim() && view.length > 0 && (
-                <Link href={`/content/search?q=${encodeURIComponent(p.q.trim())}`} className="shrink-0 rounded-sm px-1 text-link hover:underline focus-visible:focus-ring">
+                <TextLink href={`/content/search?q=${encodeURIComponent(p.q.trim())}`} className="shrink-0 rounded-sm px-1">
                   Draft an answer from these
-                </Link>
+                </TextLink>
               )}
               {anyFilter && (
-                <button type="button" onClick={clearFilters} className="shrink-0 rounded-sm px-1 text-link hover:underline focus-visible:focus-ring">
+                <button type="button" onClick={clearFilters} className={cn(LINK_ALONE, "shrink-0 rounded-sm px-1")}>
                   Clear filters
                 </button>
               )}
@@ -505,12 +505,12 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
                 action={
                   <span className="flex gap-3">
                     {anyFilter && (
-                      <button type="button" onClick={clearFilters} className="text-link hover:underline focus-visible:focus-ring">
+                      <button type="button" onClick={clearFilters} className={LINK_ALONE}>
                         Clear filters
                       </button>
                     )}
                     {hitMap && (
-                      <button type="button" onClick={() => setText("")} className="text-link hover:underline focus-visible:focus-ring">
+                      <button type="button" onClick={() => setText("")} className={LINK_ALONE}>
                         Clear search
                       </button>
                     )}

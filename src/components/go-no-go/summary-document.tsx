@@ -1,8 +1,8 @@
-import Link from "next/link";
 import type { Cite } from "@/lib/decide/go-no-go";
 import { citeText, type Part, type Row, type SummaryWords } from "@/lib/go-no-go/words";
 import { cn } from "@/lib/utils";
 import { Tip } from "@/components/tsi/tip";
+import { TextLink } from "@/components/tsi/text-link";
 
 /**
  * The go/no-go summary as a document: one 68ch column, recommendation first, the words that leave
@@ -122,13 +122,14 @@ function Sources({ cites, mode }: { cites: Cite[]; mode: "link" | "plain" }) {
   return (
     <>
       {cites.map((c) => (
-        <Tip key={`${c.ev} ${c.label}`} text={citeText(c)}><Link
+        <Tip key={`${c.ev} ${c.label}`} text={citeText(c)}><TextLink
+          inline
           href={`?ev=${encodeURIComponent(c.ev)}`}
           scroll={false}
-          className="ml-1.5 rounded-xs font-sans text-meta text-link underline decoration-link/40 underline-offset-2 outline-none hover:decoration-link focus-visible:focus-ring"
+          className="ml-1.5 font-sans text-meta"
         >
           {c.label}
-        </Link></Tip>
+        </TextLink></Tip>
       ))}
     </>
   );

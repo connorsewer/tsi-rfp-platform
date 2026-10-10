@@ -19,6 +19,7 @@ import { readInstant } from "@/lib/time/zone";
 import { useZone } from "@/components/shell/zone";
 import { cn } from "@/lib/utils";
 import { ClassificationChip, DuplicateFlag } from "./chips";
+import { TextLink, LINK_INLINE } from "@/components/tsi/text-link";
 
 // TSI's clock, the same one the detail page shows (D-052), not the browser's.
 const day = (iso: string, zone: string) => readInstant(iso)?.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: zone }) ?? iso;
@@ -26,9 +27,9 @@ const day = (iso: string, zone: string) => readInstant(iso)?.toLocaleDateString(
 function State({ r }: { r: IntakeListRow }) {
   if (r.converted)
     return (
-      <Link href={`/rfps/${r.converted.id}`} className="block max-w-full truncate rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring" title={r.converted.name}>
+      <TextLink href={`/rfps/${r.converted.id}`} className="block max-w-full truncate" title={r.converted.name}>
         {r.converted.name}
-      </Link>
+      </TextLink>
     );
   if (r.review_outcome) return <StatePill done>{r.routed_to ? `Routed to ${r.routed_to}` : outcomeLabel(r.review_outcome)}</StatePill>;
   // Exceptions only (audit): "Needs a person" on every open row said nothing. The dot and weight
@@ -68,7 +69,7 @@ export function IntakeList({ rows, selectedId, compact = false }: { rows: Intake
           setQ("");
           void setShow("all");
         }}
-        className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring"
+        className={LINK_INLINE}
       >
         Show all
       </button>

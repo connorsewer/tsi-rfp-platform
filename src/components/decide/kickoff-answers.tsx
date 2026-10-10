@@ -8,6 +8,8 @@ import { RichTextEditor } from "@/components/tsi/rich-text-editor";
 import { Button } from "@/components/ui/button";
 import { KickoffQuestionsEditor, type QuestionsActResult } from "./kickoff-questions-editor";
 import { useCanWrite } from "@/components/shell/who-can";
+import { LINK_ALONE } from "@/components/tsi/text-link";
+import { cn } from "@/lib/utils";
 
 export interface KickoffSuggestionView {
   text: string;
@@ -180,7 +182,7 @@ export function KickoffAnswers({
         missing={missing}
         error={error}
         note={
-          <button type="button" onClick={() => setMode("read")} className="ml-3 text-link underline-offset-2 hover:underline focus-visible:focus-ring">
+          <button type="button" onClick={() => setMode("read")} className={cn(LINK_ALONE, "ml-3")}>
             Cancel
           </button>
         }

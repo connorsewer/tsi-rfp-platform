@@ -7,6 +7,8 @@ import { RECHECK_ASK, packetEntries, packetEntryPath, type PacketEntry } from "@
 import { Frame, Notice } from "./frame";
 import { ReviewEntry } from "./entry-view";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
+import { LINK_ALONE } from "@/components/tsi/text-link";
+import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 // The token is the credential: keep it out of search indexes and out of Referer headers.
@@ -68,7 +70,7 @@ function PacketIndex({ db, packet, entries }: { db: Db; packet: string; entries:
         {entries.map((e) => (
           <li key={e.index} className="flex items-center gap-3 px-4 py-3 text-body">
             <span className="w-5 shrink-0 text-tertiary tabular-nums">{e.index}</span>
-            <a href={packetEntryPath(packet, e.index)} className="min-w-0 flex-1 truncate rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+            <a href={packetEntryPath(packet, e.index)} className={cn(LINK_ALONE, "min-w-0 flex-1 truncate")}>
               {e.title}
             </a>
             <span className={state(e) === "Done" ? "text-foreground" : "text-muted-foreground"}>{state(e)}</span>

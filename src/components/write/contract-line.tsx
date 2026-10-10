@@ -1,5 +1,5 @@
-import Link from "next/link";
 import type { ContractTerm, Position } from "@/lib/write/contract-positions";
+import { TextLink } from "@/components/tsi/text-link";
 
 export const POSITION_WORDS: Record<Position, string> = {
   exception: "took an exception",
@@ -21,10 +21,10 @@ export function ContractLine({ term }: { term: ContractTerm }) {
   return (
     <p className="mt-1 text-table text-pretty text-muted-foreground">
       <span className="font-semibold text-foreground">{term.clause.label}.</span> Last time TSI {POSITION_WORDS[last.position]} (
-      <Link href={`/rfps/${last.rfp_id}/drafting?requirement=${last.requirement_id}`} className="text-link underline-offset-2 hover:underline outline-none focus-visible:focus-ring rounded-xs">
+      <TextLink inline href={`/rfps/${last.rfp_id}/drafting?requirement=${last.requirement_id}`}>
         {last.rfp_label}
         {last.label ? ` ${last.label}` : ""}
-      </Link>
+      </TextLink>
       {last.approved_by ? `, approved by ${last.approved_by}` : ""}
       {ended(last.outcome)}
       {others > 0 ? `; ${others} earlier ${others === 1 ? "answer" : "answers"}, ${term.exceptions} with an exception` : ""}): &ldquo;{last.excerpt}&rdquo;

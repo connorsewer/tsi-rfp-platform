@@ -10,6 +10,7 @@ import { useKeys } from "@/components/shell/keymap";
 import { byRank, citationOrder, citedIds, clipPieces, mapCitationMarkers, markPhrases, splitLastSentence, type CitationTarget, type MarkTone, type TextPiece } from "./citations";
 import { CitePill } from "@/components/evidence/cite-pill";
 import { citePassage } from "@/components/evidence/cited-passage";
+import { LINK_INLINE } from "@/components/tsi/text-link";
 
 export const itemRef = (contentItemId: string, responseItemId: string) => `item:${contentItemId}:${responseItemId}`;
 
@@ -199,7 +200,7 @@ export function EvButton({ ev: target, children, className }: { ev: string; chil
       type="button"
       onClick={() => void setEv(target)}
       aria-pressed={ev === target}
-      className={cn("text-link underline decoration-link/40 underline-offset-2 hover:decoration-link focus-visible:focus-ring", className)}
+      className={cn(LINK_INLINE, className)}
     >
       {children}
     </button>

@@ -19,6 +19,8 @@ import { SubmitButton } from "@/components/tsi/submit-button";
 import { ReadTheRfpAgain } from "@/components/extract/read-the-rfp-again";
 import { pickedBytes } from "@/lib/ingest/picked-files";
 import { isTicked, RequirementsTick, requirementsHelp, type Ticks } from "./requirements-choice";
+import { LINK_ALONE } from "@/components/tsi/text-link";
+import { cn } from "@/lib/utils";
 
 const TEXT_LINE: Record<string, string> = {
   read: "Text read",
@@ -77,7 +79,7 @@ export function AddFilesDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {asLink ? (
-        <DialogTrigger className="rounded-xs text-meta text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">Add files</DialogTrigger>
+        <DialogTrigger className={cn(LINK_ALONE, "text-meta")}>Add files</DialogTrigger>
       ) : (
         <DialogTrigger render={<Button variant="outline" />}>
           <FilePlus2 aria-hidden />

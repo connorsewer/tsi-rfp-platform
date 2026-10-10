@@ -3,6 +3,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { weekdayMonthDay } from "@/lib/format/date";
 import { usd } from "@/lib/format/money";
 import Link from "next/link";
+import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { notFound } from "next/navigation";
 import { label } from "@/components/rfp/labels";
 import { AutoRefresh } from "@/components/extract/auto-refresh";
@@ -118,12 +119,13 @@ export default async function WriteAnswersPage({
           Extraction fills this list with every requirement it reads as a
           question.
         </p>
-        <Link
+        <TextLink
+          inline
           href={attested ? `/rfps/${rfp_id}/requirements` : `/rfps/${rfp_id}/package`}
-          className="mt-3 inline-block text-table text-link underline underline-offset-2 outline-none focus-visible:focus-ring rounded-xs"
+          className="mt-3 inline-block text-table"
         >
           {attested ? "Open Requirements" : "Add the package files to extract questions"}
-        </Link>
+        </TextLink>
       </div>
     );
   }
@@ -367,9 +369,9 @@ export default async function WriteAnswersPage({
             {toDraft > 0 && filter !== "todraft" ? (
               <p className="mt-1 text-table text-muted-foreground">
                 {toDraft === 1 ? "1 question still needs" : `${toDraft} questions still need`} a draft.{" "}
-                <Link href={`${basePath}?filter=todraft`} className="text-link underline underline-offset-2 outline-none focus-visible:focus-ring rounded-xs">
+                <TextLink inline href={`${basePath}?filter=todraft`}>
                   Show them
-                </Link>
+                </TextLink>
               </p>
             ) : null}
           </div>
@@ -516,7 +518,7 @@ export default async function WriteAnswersPage({
                           <a
                             href={`/rfps/${rfp_id}/export/word?requirement=${r.requirement_id}`}
                             download
-                            className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring"
+                            className={LINK_ALONE}
                           >
                             Word copy
                           </a>

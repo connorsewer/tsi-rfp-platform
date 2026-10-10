@@ -2,7 +2,6 @@ import { monthDay } from "@/lib/format/date";
 import { SectionHeading } from "@/components/tsi/page-header";
 import { TextLink } from "@/components/tsi/text-link";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import Link from "next/link";
 import type { PersonLoad } from "@/lib/rfp/assignments";
 
 /**
@@ -43,9 +42,9 @@ export function WhoIsOnIt({
           <>
             {/* Audit 6 P5: one way to set the three roles, the header's Assign dialog; the cells only say who. */}
             {canChange && (
-            <Link href="?assign=1" scroll={false} className="rounded-xs text-table text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+            <TextLink href="?assign=1" scroll={false} className="text-table">
               {ownerId && leadId && writerIds.length ? "Change owner, lead or writer" : "Set owner, lead and writer"}
-            </Link>
+            </TextLink>
             )}
             {load.questions ? assign : null}
           </>

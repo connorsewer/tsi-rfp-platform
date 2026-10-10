@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { DismissWhy, decidedToast } from "./inbox-review";
 import { shortDate } from "./labels";
 import type { EditProposal } from "@/lib/library/edit-proposals";
+import { LINK_INLINE } from "@/components/tsi/text-link";
+import { cn } from "@/lib/utils";
 
 type Decide = (input: { proposal_id: string; as: "accept" | "dismiss"; note?: string }) => Promise<{ ok: boolean; message: string; id?: string; demoted?: boolean }>;
 
@@ -123,7 +125,7 @@ export function CompareEditsLine({ at, compare }: { at: string | null; compare: 
             router.refresh();
           })
         }
-        className="rounded-xs text-link underline-offset-2 hover:underline focus-visible:focus-ring disabled:opacity-60"
+        className={cn(LINK_INLINE, "disabled:opacity-60")}
       >
         {pending ? "Comparing…" : at ? "Compare again" : "Compare now"}
       </button>

@@ -14,11 +14,12 @@ import { Spinner } from "@/components/ui/spinner";
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { useUndo } from "@/components/shell/undo";
 import { undoBulk } from "@/app/content/bulk-actions";
+import { LINK_ALONE } from "@/components/tsi/text-link";
 
 type Accept = (person_id: string, content_item_ids?: string[]) => Promise<{ ok: boolean; message: string; batch_id?: string }>;
 type Load = (person_id: string) => Promise<SuggestedEntry[]>;
 
-const LINK = "rounded-xs text-link underline-offset-2 hover:underline outline-none focus-visible:focus-ring disabled:opacity-60";
+const LINK = cn(LINK_ALONE, "disabled:opacity-60");
 
 /** A map row with no subject area names the bare topic key; show it as the topic's name. */
 const subjectWords = (s: string) => (/^[a-z_]+$/.test(s) ? topicLabel(s) : s);

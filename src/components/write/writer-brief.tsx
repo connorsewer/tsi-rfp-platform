@@ -1,8 +1,7 @@
-import Link from "next/link";
 import { cn } from "@/lib/utils";
 import type { WriterBrief } from "@/lib/write/brief";
+import { TextLink } from "@/components/tsi/text-link";
 
-const LINK = "rounded-xs text-link hover:underline focus-visible:focus-ring";
 const HEAD = "text-meta font-semibold text-secondary-text";
 
 /**
@@ -45,9 +44,9 @@ export function WriterBriefCard({
       <div className="flex flex-col gap-1">
         <h3 className={HEAD}>Notes for every answer</h3>
         {brief.notes ? <p className="line-clamp-6 text-pretty whitespace-pre-line text-secondary-text">{brief.notes}</p> : <p className="text-tertiary">None yet.</p>}
-        <Link href={brief.notes_href} className={cn(LINK, "w-fit")}>
+        <TextLink href={brief.notes_href} className="w-fit">
           {brief.notes ? "Edit" : "Add notes"}
-        </Link>
+        </TextLink>
       </div>
       <div className="flex flex-col gap-1">
         <h3 className={HEAD}>
@@ -65,9 +64,9 @@ export function WriterBriefCard({
         ) : (
           <p className="text-tertiary">None yet.</p>
         )}
-        <Link href={brief.themes_href} className={cn(LINK, "w-fit")}>
+        <TextLink href={brief.themes_href} className="w-fit">
           {brief.themes_from === "kickoff" ? "Edit in the plan" : "Set them in the plan"}
-        </Link>
+        </TextLink>
       </div>
     </section>
   );

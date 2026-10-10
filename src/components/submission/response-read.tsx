@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useTransition } from "react";
 import { toast } from "sonner";
@@ -8,6 +7,8 @@ import { Spinner } from "@/components/ui/spinner";
 import { count } from "@/lib/format/count";
 import type { FindingKind, ResponseRead } from "@/lib/export/response-read";
 import { FormError } from "@/components/tsi/form-error";
+import { TextLink, LINK_INLINE } from "@/components/tsi/text-link";
+import { cn } from "@/lib/utils";
 
 const KIND: Record<FindingKind, string> = {
   conflict: "Answers disagree",
@@ -16,7 +17,7 @@ const KIND: Record<FindingKind, string> = {
   repeat: "Repeated paragraph",
 };
 
-const LINK = "rounded-xs text-link underline-offset-2 hover:underline focus-visible:focus-ring disabled:opacity-60";
+const LINK = cn(LINK_INLINE, "disabled:opacity-60");
 
 /**
  * D-119. The whole-response read on the final QA step: what an evaluator would notice across
@@ -86,9 +87,9 @@ export function ResponseReadPanel({ rfpId, read, when, readAgain }: { rfpId: str
               </p>
               <p className="flex flex-wrap gap-x-2 text-meta">
                 {f.questions.map((q) => (
-                  <Link key={q.requirement_id} href={`/rfps/${rfpId}/drafting?requirement=${q.requirement_id}`} className={LINK}>
+                  <TextLink key={q.requirement_id} href={`/rfps/${rfpId}/drafting?requirement=${q.requirement_id}`}>
                     {q.label}
-                  </Link>
+                  </TextLink>
                 ))}
               </p>
               {f.quotes.map((quote, j) => (

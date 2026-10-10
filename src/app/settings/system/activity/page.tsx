@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { TextLink } from "@/components/tsi/text-link";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
@@ -15,8 +15,6 @@ import { Tip } from "@/components/tsi/tip";
 export const metadata = { title: "Activity · System · Settings · TSI RFX" };
 export const dynamic = "force-dynamic";
 
-const LINK = "rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring";
-
 /**
  * G-10b. Every event on the record, across RFPs and outside them (sign-ins, settings, backups,
  * policy), newest first, two hundred at a time. Filters by person, kind of event, RFP and the
@@ -26,9 +24,9 @@ const LINK = "rounded-xs text-link underline-offset-2 outline-none hover:underli
 export default async function OrgActivityPage({ searchParams }: PageProps<"/settings/system/activity">) {
   await showViewerTimes();
   const back = (
-    <Link href="/settings/system" className={LINK}>
+    <TextLink href="/settings/system">
       Settings › System
-    </Link>
+    </TextLink>
   );
   if (!(await seesSuperAdminEdits())) {
     return (
@@ -95,9 +93,9 @@ export default async function OrgActivityPage({ searchParams }: PageProps<"/sett
           Show
         </button>
         {filtered && (
-          <Link href="/settings/system/activity" className={LINK}>
+          <TextLink href="/settings/system/activity">
             Clear filters
-          </Link>
+          </TextLink>
         )}
       </form>
 
@@ -135,9 +133,9 @@ export default async function OrgActivityPage({ searchParams }: PageProps<"/sett
                 </TableCell>
                 <TableCell hide="2xl" className="truncate">
                   {r.rfp_id && r.rfp_name ? (
-                    <Link href={`/rfps/${r.rfp_id}/timeline`} className={LINK}>
+                    <TextLink href={`/rfps/${r.rfp_id}/timeline`}>
                       {r.rfp_name}
-                    </Link>
+                    </TextLink>
                   ) : r.rfp_id ? (
                     <span className="text-muted-foreground">Removed RFP</span>
                   ) : (
@@ -158,14 +156,14 @@ export default async function OrgActivityPage({ searchParams }: PageProps<"/sett
           Newest first, {PAGE} at a time. A download holds every matching event, oldest first, up to {EXPORT_CAP.toLocaleString("en-US")}; narrow the dates for more.
         </span>
         {older && (
-          <Link href={older} className={LINK}>
+          <TextLink inline href={older}>
             Older events
-          </Link>
+          </TextLink>
         )}
         {filters.before && (
-          <Link href={`/settings/system/activity${queryOf(kept)}`} className={LINK}>
+          <TextLink inline href={`/settings/system/activity${queryOf(kept)}`}>
             Back to the newest
-          </Link>
+          </TextLink>
         )}
       </p>
     </PageFrame>

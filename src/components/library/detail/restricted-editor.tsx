@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { FormError } from "@/components/tsi/form-error";
+import { LINK_ALONE } from "@/components/tsi/text-link";
+import { cn } from "@/lib/utils";
 
 type Result = { ok: boolean; message: string };
 
@@ -42,7 +44,7 @@ export function RestrictedEditor({
       router.refresh();
     });
 
-  const link = "relative self-start text-meta text-link underline-offset-2 after:absolute after:-inset-x-1 after:-inset-y-1.5 after:content-[''] hover:underline outline-none focus-visible:focus-ring";
+  const link = cn(LINK_ALONE, "relative self-start text-meta after:absolute after:-inset-x-1 after:-inset-y-1.5 after:content-['']");
   if (!open) {
     return (
       <div className="flex flex-wrap gap-x-3">

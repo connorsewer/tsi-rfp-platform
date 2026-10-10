@@ -17,6 +17,7 @@ import { firstOpen } from "@/lib/write/document-start";
 import type { WriterBrief } from "@/lib/write/brief";
 import { WriterBriefCard } from "@/components/write/writer-brief";
 import { Tip } from "@/components/tsi/tip";
+import { TextLink, LINK_ALONE } from "@/components/tsi/text-link";
 
 type Mode = "writing" | "print";
 
@@ -103,7 +104,7 @@ export function DocumentView({
   if (total === 0) {
     return (
       <p className="mx-auto max-w-md py-16 text-center text-table text-pretty text-muted-foreground">
-        The document fills in as questions come from Requirements. <Link href={`/rfps/${rfpId}/requirements`} className="text-link hover:underline focus-visible:focus-ring">Open Requirements</Link>
+        The document fills in as questions come from Requirements. <TextLink inline href={`/rfps/${rfpId}/requirements`}>Open Requirements</TextLink>
       </p>
     );
   }
@@ -282,7 +283,7 @@ function Answer({
                   </Link></Tip>
                 ))}
               {a.item && onEdit && !editor ? (
-                <button type="button" onClick={onEdit} className="rounded-xs text-link hover:underline focus-visible:focus-ring">
+                <button type="button" onClick={onEdit} className={LINK_ALONE}>
                   Edit
                 </button>
               ) : (
@@ -290,9 +291,9 @@ function Answer({
                 canWrite &&
                 !editor &&
                 (a.item || !start) && (
-                  <Link href={edit} className="text-link hover:underline focus-visible:focus-ring">
+                  <TextLink href={edit}>
                     {a.item ? "Edit" : "Draft"}
-                  </Link>
+                  </TextLink>
                 )
               )}
             </span>

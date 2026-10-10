@@ -34,6 +34,7 @@ import type { Act, ActKind } from "@/lib/today/acts";
 import { CopyText } from "./copy-text";
 import { DetailScroll } from "./act-parts";
 import { RichBlocks } from "@/components/tsi/rich-text";
+import { TextLink } from "@/components/tsi/text-link";
 
 /**
  * The acts whose form already exists on a stage page and finishes the act in one submit.
@@ -297,9 +298,9 @@ export function LinkPreview({ db, act, actorId }: { db: Db; act: Act; actorId: s
         <ul className="flex flex-col text-table">
           {changes.map((c) => (
             <li key={c.response_item_id} className="flex items-baseline justify-between gap-3 border-b border-border py-1.5 last:border-0">
-              <a href={`/rfps/${c.rfp_id}/drafting?requirement=${c.requirement_id}`} className="min-w-0 truncate text-link underline-offset-2 hover:underline outline-none focus-visible:focus-ring rounded-xs">
+              <TextLink href={`/rfps/${c.rfp_id}/drafting?requirement=${c.requirement_id}`} className="min-w-0 truncate">
                 {c.label} · {c.rfp_name}
-              </a>
+              </TextLink>
               <span className="min-w-0 shrink truncate text-muted-foreground">
                 {c.kind === "retired" ? `${c.retired === 1 ? "1 source" : `${c.retired} sources`} archived or replaced` : `${c.title}, version ${c.version}`}
               </span>

@@ -10,6 +10,8 @@ import { PURSUIT_DECISION } from "@/lib/domain/enums";
 import type { DecideActionResult } from "@/app/rfps/[rfp_id]/decision/actions";
 import { ActFooter, FIELD_LABEL, HELP, LEGEND, RADIO, choiceClass, submitOnModEnter, typingInField, useActSubmit, CHOICE_INPUT } from "@/components/tsi/human-act";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
+import { LINK_ALONE } from "@/components/tsi/text-link";
+import { cn } from "@/lib/utils";
 
 /**
  * The vault's three decision lanes, mapped to `decision_source`. `committee_decision`
@@ -249,7 +251,7 @@ export function DecisionForm({
 
       {/* Audit RF-14 (P2): who, the decision and why are the act; the rest waits behind "Add detail". */}
       <details className="group/detail">
-        <summary className="w-fit cursor-pointer list-none rounded-xs text-table text-link underline-offset-2 outline-none select-none hover:underline focus-visible:focus-ring [&::-webkit-details-marker]:hidden">
+        <summary className={cn(LINK_ALONE, "w-fit cursor-pointer list-none text-table select-none [&::-webkit-details-marker]:hidden")}>
           <span className="group-open/detail:hidden">Add detail</span>
           <span className="hidden group-open/detail:inline">Hide detail</span>
           <span className="text-muted-foreground"> · next action, conditions, evidence</span>
