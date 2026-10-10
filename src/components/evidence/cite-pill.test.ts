@@ -8,6 +8,8 @@ describe("CitePill (design audit IX-05)", () => {
     const html = renderToStaticMarkup(createElement(CitePill, { label: "Healthcare RFP 2024", inert: true } as ComponentProps<typeof CitePill>, "2"));
     expect(html).not.toContain("<button");
     expect(html).not.toContain("disabled");
+    // selection-bar.tsx strips [data-cite] from copied text, so the inert pill keeps the mark.
+    expect(html).toMatch(/^<span data-cite=""/);
     expect(html).toContain('<span aria-hidden="true">2</span>');
     expect(html).toContain('<span class="sr-only">Healthcare RFP 2024</span>');
   });
