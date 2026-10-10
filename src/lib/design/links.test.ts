@@ -14,7 +14,6 @@ const OWNERS = new Set(["components/tsi/text-link.tsx", "components/ui/button.ts
 // The Ask window's own (sent to the Ask thread 10-10); whoever fixes one deletes its line.
 const ASK_PENDING = new Set([
   "components/ask/act-card.tsx",
-  "components/ask/blocks/table-block.tsx",
   "components/ask/work-line.tsx",
   "components/ask/answer.tsx",
   "components/ask/ask-button.tsx",

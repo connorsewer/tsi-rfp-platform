@@ -1,11 +1,11 @@
 "use client";
 
 import { Copy } from "lucide-react";
-import Link from "next/link";
 import { useQueryState } from "nuqs";
 import { Component, type ReactNode } from "react";
 import { useZone } from "@/components/shell/zone";
 import { StatePill } from "@/components/tsi/state-pill";
+import { TextLink } from "@/components/tsi/text-link";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow, type TableHide } from "@/components/ui/table";
 import { isOutsideCell, type Cell, type TableBlock } from "@/lib/ask/block-shape";
 import { plannedDay } from "@/lib/format/date";
@@ -22,8 +22,6 @@ import { tableTsv } from "../copy";
  * Links are the verbs: a row opens where the page opens it, and the header opens the page. Copy
  * puts the rows drawn on the clipboard, nothing more (R7).
  */
-
-const LINK = "rounded-xs text-link underline-offset-2 hover:underline focus-visible:focus-ring";
 
 /** Past the third column, columns drop as the panel narrows, so the table never scrolls sideways. */
 const HIDES: Array<TableHide | undefined> = [undefined, undefined, undefined, "xl", "2xl"];
@@ -60,9 +58,9 @@ export function TableBlockView({ block, say }: { block: TableBlock; say: (line: 
         <h3 className="min-w-0 flex-1 text-table font-semibold text-pretty">{block.title}</h3>
         {/* R7 §5: the rows drawn, as a sheet takes them, on a press. */}
         <CopyAction label="Copy the table" icon={<Copy />} text={() => tableTsv(block, zone)} say={say} className="self-center" />
-        <Link href={keepAsk(block.opens, ask)} className={`shrink-0 text-meta ${LINK}`}>
+        <TextLink href={keepAsk(block.opens, ask)} className="shrink-0 text-meta">
           Open on the page
-        </Link>
+        </TextLink>
       </header>
       <Table frameClassName="border-0">
         <TableCaption className="sr-only">
@@ -82,9 +80,9 @@ export function TableBlockView({ block, say }: { block: TableBlock; say: (line: 
             <TableRow key={r}>
               <TableCell numeric={first.type === "number"} className={WORDS.has(first.type) ? "max-w-0" : undefined}>
                 {row.href ? (
-                  <Link href={keepAsk(row.href, ask)} className={LINK}>
+                  <TextLink href={keepAsk(row.href, ask)}>
                     <CellView cell={row.cells[first.key] ?? null} type={first.type} zone={zone} />
-                  </Link>
+                  </TextLink>
                 ) : (
                   <CellView cell={row.cells[first.key] ?? null} type={first.type} zone={zone} />
                 )}
@@ -130,10 +128,9 @@ export function BlockSays({ says, opens }: { says: string; opens?: string | null
       {opens && (
         <>
           {" "}
-          {/* A link in running text is underlined at rest (DESIGN.md Colors). */}
-          <Link href={keepAsk(opens, ask)} className={`underline ${LINK}`}>
+          <TextLink inline href={keepAsk(opens, ask)}>
             Open on the page
-          </Link>
+          </TextLink>
         </>
       )}
     </p>

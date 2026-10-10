@@ -15,6 +15,7 @@ import { insertName, peopleFor, typingAt, type Person } from "./mentions";
 import { QueueItem, QueueItemAction, QueueItemActions, QueueItemContent, QueueItemIndicator, QueueList } from "./queue";
 import { caretAtEdge, recall, type Recalled } from "./recall";
 import type { ShownTurn } from "./use-ask";
+import { workflowsMatching, type WorkflowRow } from "./workflows";
 
 /** Send and Stop's shared place: a cross-fade, never a pulse. The global reduced-motion rule keeps opacity fades, so the swap sets its own duration to zero there. */
 const SWAP = "absolute right-2 bottom-2 transition-[opacity,scale] duration-(--dur-1) ease-out-ui motion-reduce:duration-0";
@@ -57,6 +58,8 @@ export function Composer({
   onGhost,
   people,
   onMention,
+  workflows,
+  onWorkflow,
 }: {
   full: boolean;
   /** The class that keeps the full-size composer to the conversation's column. */
@@ -92,22 +95,36 @@ export function Composer({
   people: readonly Person[] | null;
   /** A person picked from "@" into the words: only the person's own pick makes a mention. */
   onMention: (person: Person) => void;
+  /** R5b-2: the workflows "/" offers on this page; null until read. */
+  workflows: readonly WorkflowRow[] | null;
+  /** A workflow taken from "/": its words are sent as they are, by a press or Enter, never by Tab. */
+  onWorkflow: (workflow: WorkflowRow) => void;
 }) {
   const [recalled, setRecalled] = useState<Recalled | null>(null);
   const stopping = running && !draft.trim();
   const shown = ghost && !draft && !running && !editing ? ghost : null;
   const ghostId = useId();
-  // R5b: the "@" menu, read from the words before the caret. Esc closes it until the words change.
+  // R5b: the "@" and "/" menus, read from the words before the caret. Esc closes one until the words change.
   const menuId = useId();
   const [caret, setCaret] = useState(0);
   const [active, setActive] = useState(0);
   const [closedOn, setClosedOn] = useState<string | null>(null);
   const typing = typingAt(draft, caret);
-  const menu = typing?.menu === "@" && people && closedOn !== draft ? typing : null;
+  const open = typing && closedOn !== draft ? typing : null;
+  const menu = open?.menu === "@" && people ? open : null;
+  // A workflow is a message of its own, so editing a question offers none.
+  const slash = open?.menu === "/" && workflows && !editing ? open : null;
   const matches = menu && people ? peopleFor(people, menu.query) : [];
-  const at = Math.min(active, Math.max(0, matches.length - 1));
-  const pick = (field: HTMLTextAreaElement, person: Person) => {
-    if (!menu) return;
+  const flows = slash && workflows ? workflowsMatching(workflows, slash.query) : [];
+  const rows = menu ? matches.length : flows.length;
+  const at = Math.min(active, Math.max(0, rows - 1));
+  const take = (field: HTMLTextAreaElement, i: number) => {
+    if (slash) {
+      setActive(0);
+      return onWorkflow(flows[i]);
+    }
+    const person = matches[i];
+    if (!menu || !person) return;
     const put = insertName(draft, menu, caret, person.name);
     onMention(person);
     onDraft(put.text);
@@ -127,7 +144,7 @@ export function Composer({
         <QueueList aria-label="Waiting to send">
           <QueueItem>
             <QueueItemIndicator />
-            <span className="shrink-0 text-tertiary">Next</span>
+            <span className="shrink-0 text-tertiary">Queued</span>
             <QueueItemContent>{queued.message}</QueueItemContent>
             <QueueItemActions>
               <QueueItemAction aria-label="Don't send it" onClick={onUnqueue}>
@@ -164,7 +181,18 @@ export function Composer({
             rows={matches.map((p) => ({ key: p.person_id, words: p.name }))}
             active={at}
             empty="No one on People by that name."
-            onPick={(i) => inputRef.current && pick(inputRef.current, matches[i])}
+            onPick={(i) => inputRef.current && take(inputRef.current, i)}
+            onActive={setActive}
+          />
+        )}
+        {slash && (
+          <ComposerMenu
+            id={menuId}
+            label="Workflows"
+            rows={flows.map((w) => ({ key: w.slash, words: w.slash, detail: w.label }))}
+            active={at}
+            empty={workflows?.length ? "No workflow by that name here." : "No workflows on this page."}
+            onPick={(i) => inputRef.current && take(inputRef.current, i)}
             onActive={setActive}
           />
         )}
@@ -181,26 +209,27 @@ export function Composer({
           onSelect={(e) => setCaret(e.currentTarget.selectionStart)}
           role="combobox"
           aria-autocomplete="list"
-          aria-expanded={!!menu}
-          aria-controls={menu ? menuId : undefined}
-          aria-activedescendant={menu && matches.length ? `${menuId}-${at}` : undefined}
+          aria-expanded={!!(menu || slash)}
+          aria-controls={menu || slash ? menuId : undefined}
+          aria-activedescendant={(menu || slash) && rows ? `${menuId}-${at}` : undefined}
           onKeyDown={(e) => {
             if (e.nativeEvent.isComposing || e.shiftKey || e.altKey || e.metaKey || e.ctrlKey) return;
-            // An open menu takes its keys first: Esc closes it (and only it), ↑ and ↓ move, Enter or Tab picks.
-            if (menu) {
+            // An open menu takes its keys first: Esc closes it (and only it), ↑ and ↓ move, Enter picks.
+            if (menu || slash) {
               if (e.key === "Escape") {
                 e.preventDefault();
                 setClosedOn(draft);
                 return;
               }
-              if ((e.key === "ArrowUp" || e.key === "ArrowDown") && matches.length) {
+              if ((e.key === "ArrowUp" || e.key === "ArrowDown") && rows) {
                 e.preventDefault();
-                setActive((at + (e.key === "ArrowDown" ? 1 : matches.length - 1)) % matches.length);
+                setActive((at + (e.key === "ArrowDown" ? 1 : rows - 1)) % rows);
                 return;
               }
-              if ((e.key === "Enter" || e.key === "Tab") && matches.length) {
+              // Tab puts a name in the words; a workflow sends, so only Enter (or a press) takes one.
+              if ((e.key === "Enter" || (e.key === "Tab" && menu)) && rows) {
                 e.preventDefault();
-                pick(e.currentTarget, matches[at]);
+                take(e.currentTarget, at);
                 return;
               }
             }
@@ -261,7 +290,6 @@ export function Composer({
           type="submit"
           size="icon-sm"
           aria-label={running ? "Send next" : "Send"}
-          disabled={!draft.trim() || (running && !!queued)}
           inert={stopping}
           className={cn(SWAP, stopping && "opacity-0")}
         >
