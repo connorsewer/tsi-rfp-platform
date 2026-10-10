@@ -1,0 +1,73 @@
+{
+ "key": "62786bfd3f8fe48abacb93418b34d44a",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07a568138dbd1bd3006ac9797a464487d2a397a8f4a1ae095c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07a568138dbd1bd3006ac9797a464487d2a397a8f4a1ae095c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07a568138dbd1bd3006ac9797a464487d2a397a8f4a1ae095c",
+   "delta": "Addendum 2 makes four changes to the Saskatchewan Government Insurance RFP:\n\n- Buyer questions now close **October 9, 2026, at 2:00 PM Saskatchewan time**. [[⟨id:6⟩]]\n- Requirement 1.02 now requires proof of a Saskatchewan collection agency licence **with the proposal, not on award**. [[⟨id:7⟩]]\n- Proponents must describe how they would collect from debtors who have moved outside Canada. [[⟨id:8⟩]]\n- Each Appendix E answer is limited to **2,000 characters**. [[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07a568138dbd1bd3006ac9797a464487d2a397a8f4a1ae095c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07a568138dbd1bd3006ac9797a464487d2a397a8f4a1ae095c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4926,
+     "noCache": 3,
+     "cacheRead": 4385,
+     "cacheWrite": 538
+    },
+    "outputTokens": {
+     "total": 203,
+     "text": 203,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 4926,
+     "input_tokens_details": {
+      "cache_write_tokens": 538,
+      "cached_tokens": 4385
+     },
+     "output_tokens": 203,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 5129
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07a568138dbd1bd3006ac97979a32887d2a8ad50b14f3bba09",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -5,6 +5,7 @@ import type { Principal } from "@/lib/actions/principal";
 import { REGISTRY } from "@/lib/actions/registry";
 import { SpendCeilingError, type AiGateway, type AiRunResult, type AiTask, type GenerateOptions } from "@/lib/ai-gateway/contracts";
 import { GenerateError } from "@/lib/ai-gateway/gateway";
+import { peopleNamed } from "@/lib/ask/find";
 import { MENTIONS_PART, MAX_MENTIONS, mentionedIn, mentionsText, resolveMentions, type Mention } from "@/lib/ask/mentions";
 import { endTurn, openConversation, startTurn, type Part } from "@/lib/ask/store";
 import { undoTurn } from "@/lib/ask/undo";
@@ -171,6 +172,9 @@ describe("sme_question_draft (S2d-3)", () => {
       code: "invalid_input",
       message: "to: only someone picked with @ in this message: Maria Lopez (p-maria). Otherwise make it null and the subject area picks who is asked.",
     });
+    // R3: a person Ask found by name is no pick either.
+    const [found] = peopleNamed(db, "joel");
+    expect(await runAction(DRAFT, asAsk, { rfp_id, requirement_id, open_question: "Approve the pricing.", to: found.id, domain: "pricing" }, { db, gateway })).toMatchObject({ ok: false, code: "invalid_input", message: expect.stringMatching(/^to: nobody was picked with @/) });
     expect(questions(db)).toEqual([]);
     expect(calls).toEqual([]);
   });

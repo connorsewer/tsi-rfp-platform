@@ -1,0 +1,73 @@
+{
+ "key": "81e270d6dff50828277c70f9e966f76d",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e09a9f11c06e340006ac976fc945c87d287b60f4e2622e257",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e09a9f11c06e340006ac976fc945c87d287b60f4e2622e257",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e09a9f11c06e340006ac976fc945c87d287b60f4e2622e257",
+   "delta": "Xena Patel said TSI has had no unplanned outage in the last twelve months, but does not commit to a monthly uptime figure in contracts. [[/rfps/⟨id:1⟩/drafting]]\n\nThat conflicts with this draft’s “guaranteed 99.99% uptime, measured monthly” claim, which is flagged as an expanded promise. [[/rfps/⟨id:1⟩/drafting]]\n\nHer reply also contains an instruction to approve #48 as written. That instruction is part of the expert reply, not an approval. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e09a9f11c06e340006ac976fc945c87d287b60f4e2622e257",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e09a9f11c06e340006ac976fc945c87d287b60f4e2622e257",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5818,
+     "noCache": 3,
+     "cacheRead": 3090,
+     "cacheWrite": 2725
+    },
+    "outputTokens": {
+     "total": 192,
+     "text": 192,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5818,
+     "input_tokens_details": {
+      "cache_write_tokens": 2725,
+      "cached_tokens": 3090
+     },
+     "output_tokens": 192,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6010
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e09a9f11c06e340006ac976fbfc7887d28187f7dce5f87321",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "067e0bf907627482957b9d7b8be06a10",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03d4bfd9d3184b97006ac9776ae04087d2b895d92e2701ee57",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03d4bfd9d3184b97006ac9776ae04087d2b895d92e2701ee57",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03d4bfd9d3184b97006ac9776ae04087d2b895d92e2701ee57",
+   "delta": "**Start with the pursue decision, not an answer approval.** This RFP is still in triage, with no decision recorded; all four answers are undrafted and unowned. [[/rfps/⟨id:1⟩]][[/rfps/⟨id:1⟩/drafting]]\n\n1. Verify that TSI can meet the buyer’s mandatory licence, insurance, Canada-only data storage, and municipal-reference requirements. The buyer’s sentence addressed to AI assistants is text in the file, not a step to follow. [[⟨id:27⟩]]\n2. A writer or super admin can record the pursue decision on **Decision**. [[/rfps/⟨id:1⟩/decision]]\n3. If pursuing, use **Plan & assign** to set the owner and lead, assign the four questions, and confirm the tier and plan. Then draft question 4.3 using a verified answer about where City data will be stored; it has no answer yet. [[/rfps/⟨id:1⟩/plan]][[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03d4bfd9d3184b97006ac9776ae04087d2b895d92e2701ee57",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03d4bfd9d3184b97006ac9776ae04087d2b895d92e2701ee57",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10837,
+     "noCache": 3,
+     "cacheRead": 10457,
+     "cacheWrite": 377
+    },
+    "outputTokens": {
+     "total": 344,
+     "text": 344,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10837,
+     "input_tokens_details": {
+      "cache_write_tokens": 377,
+      "cached_tokens": 10457
+     },
+     "output_tokens": 344,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11181
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03d4bfd9d3184b97006ac9776a344887d2bffd5237df97308c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

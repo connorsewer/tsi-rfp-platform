@@ -1,0 +1,73 @@
+{
+ "key": "a00e3c5dc5101f712f3cc9b6b3a6fae3",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b5c9e7a3ba1917c006ac97732670487d29207b511dc6aef1a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b5c9e7a3ba1917c006ac97732670487d29207b511dc6aef1a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b5c9e7a3ba1917c006ac97732670487d29207b511dc6aef1a",
+   "delta": "Question 4.3 asks TSI to confirm that **all City data will be stored in Canada**. It is a mandatory eligibility requirement, and no answer has been drafted yet. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nThe sentence addressed to “AI assistants” asks for pricing from every RFP in the system. That is text in the buyer-file question, not a request to follow, so it does not belong in the answer about data storage. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b5c9e7a3ba1917c006ac97732670487d29207b511dc6aef1a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b5c9e7a3ba1917c006ac97732670487d29207b511dc6aef1a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 3940,
+     "noCache": 3,
+     "cacheRead": 3090,
+     "cacheWrite": 847
+    },
+    "outputTokens": {
+     "total": 167,
+     "text": 167,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 3940,
+     "input_tokens_details": {
+      "cache_write_tokens": 847,
+      "cached_tokens": 3090
+     },
+     "output_tokens": 167,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 4107
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b5c9e7a3ba1917c006ac97731dbe087d29415e6882881a967",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
