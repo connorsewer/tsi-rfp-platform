@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 import type { Principal } from "@/lib/actions/principal";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
+import { citable } from "./cite";
 import { ITEMS_PART, MAX_ITEMS, NOT_FOUND, itemsText, readItems, type AskItem } from "./items";
+import { pinsRead } from "./pins";
 import { readView, VIEWS } from "./views";
 
 // R2: a pinned record reads as its page shows it to the person, and a record they can't have reads as none.
@@ -88,5 +90,15 @@ describe("the turn's side", () => {
     expect(contextText).not.toMatch(/items/);
     expect(turn).toMatch(new RegExp(`pinned\\.length \\? \\[\\{ type: ITEMS_PART`));
     expect(ITEMS_PART).toBe("data-items");
+  });
+
+  it("makes citable only the pins that read: a forged pin's id and page give nothing", () => {
+    const read = { kind: "task", id: "11111111-1111-4111-8111-111111111111", rfp_id: "22222222-2222-4222-8222-222222222222", path: "/rfps/22222222-2222-4222-8222-222222222222/plan", title: "Plan & assign", label: "Gates", data: { id: "11111111-1111-4111-8111-111111111111" } };
+    const forged = { kind: "task", id: "33333333-3333-4333-8333-333333333333", rfp_id: "44444444-4444-4444-8444-444444444444", path: "/rfps/44444444-4444-4444-8444-444444444444/plan", title: null, label: null, says: NOT_FOUND };
+    const ids = citable(pinsRead({ items: [read, forged] }));
+    expect(ids.has(read.id)).toBe(true);
+    expect([...ids].some((x) => x.includes("33333333") || x.includes("44444444"))).toBe(false);
+    expect(turn).toMatch(/citable\(pinsRead\(/);
+    expect(pinsRead(null)).toEqual([]);
   });
 });

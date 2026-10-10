@@ -19,6 +19,7 @@ import { sha256Hex } from "@/lib/text/hash";
 import { stripPlanted } from "@/lib/ai-gateway/trust-boundary";
 import { citable, citations } from "./cite";
 import { ITEMS_PART, itemsText, readItems, type AskItem, type ReadItem } from "./items";
+import { pinsRead } from "./pins";
 import { manual, manualVersion } from "./manual";
 import { METER_PART, type Meter } from "./meter";
 import { MENTIONS_PART, mentionsText, resolveMentions, type Mention } from "./mentions";
@@ -130,8 +131,8 @@ function readSoFar(history: UIMessage[]): Set<string> {
   for (const m of history)
     for (const p of m.parts) {
       if (isToolPart(p) && "output" in p) citable(p.output, ids);
-      // R2: a pinned record was read as the person when its message was sent, so it can be cited like a page read.
-      else if (p.type === ITEMS_PART) citable((p as { data?: unknown }).data, ids);
+      // R2: a pinned record that read was read as the person when its message was sent, so it can be cited like a page read; one that didn't gives nothing.
+      else if (p.type === ITEMS_PART) citable(pinsRead((p as { data?: unknown }).data), ids);
     }
   return ids;
 }

@@ -6,6 +6,7 @@ import type { Db } from "@/lib/domain/db";
 import { ask_parts } from "@/lib/domain/schema";
 import { BLOCK_KINDS, type Cell, type TableBlock } from "./block-shape";
 import { appHref } from "./markdown";
+import { pinsRead } from "./pins";
 import { readWords, sourcesIn, UNTRUSTED_SOURCES, type Outside, type UntrustedSource } from "./untrusted";
 import { matchRoute, type ColumnType, type Memo, type View, type ViewList } from "./view";
 import { readView } from "./views";
@@ -229,7 +230,7 @@ export function turnSoFar(db: Db, turn_id: string): { shown: number; read: Set<s
     .from(ask_parts)
     .where(and(eq(ask_parts.turn_id, turn_id), sql`json_extract(${ask_parts.part}, '$.type') = 'data-items'`))
     .all()
-    .flatMap((r) => ((r.part as { data?: { items?: Array<{ path?: unknown; data?: unknown }> } }).data?.items ?? []).flatMap((i) => (typeof i.path === "string" && "data" in i ? [pageKey(i.path)] : [])));
+    .flatMap((r) => pinsRead((r.part as { data?: unknown }).data).map((i) => pageKey(i.path)));
   return {
     shown: parts.filter((p) => p.type === "tool-ask_show").length,
     read: new Set([...parts.flatMap((p) => (p.type === "tool-page_read" && typeof p.input?.path === "string" ? [pageKey(p.input.path)] : [])), ...pinned]),

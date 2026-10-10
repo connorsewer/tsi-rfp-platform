@@ -24,8 +24,8 @@ export interface AskItem {
 
 /** The most records one message carries. */
 export const MAX_ITEMS = 8;
-/** About how much of one record the model reads, so eight together stay well inside a page read's size. */
-const ITEM_CHARS = 6_000;
+/** About how much of one record the model reads, so a full tray of eight is about one page read's size. */
+const ITEM_CHARS = 3_000;
 
 /** The data part a message's pins ride on, as they read when it was sent. */
 export const ITEMS_PART = "data-items";

@@ -294,6 +294,8 @@ export function AskPanel({
     setMentioned([]);
     setAttached({});
     setEditing(null);
+    // R2: the line about a pin that came off is about the last press; the pins themselves stay.
+    setPinNote(null);
   };
 
   // R5b-2: a workflow from "/" sends its words exactly, naming itself so the server checks it's offered here (S2d-4).
@@ -302,6 +304,7 @@ export function AskPanel({
     setDraft("");
     setMentioned([]);
     setAttached({});
+    setPinNote(null);
   };
 
   // Review finding 2: the same actions every render, so a finished turn doesn't draw again while another streams.
