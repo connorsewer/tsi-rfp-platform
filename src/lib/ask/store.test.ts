@@ -269,6 +269,65 @@ describe("Retry resumes the failed turn", () => {
   });
 });
 
+// WO-ask step 2 (S2d-4): Keep going carries a paused turn on, claimed in the same one update as Retry.
+describe("Keep going carries a paused turn on", () => {
+  const paused = (db: Db, turn_id: string) => endTurn(db, turn_id, "paused", "Paused at $0.50.");
+
+  it("only for its maker, only while it is paused and the latest, with no count and no limit", () => {
+    const { db, conversation_id } = setup();
+    const t = turn(db, conversation_id);
+    paused(db, t);
+    expect(resumeTurn(db, neil, t)).toMatchObject({ ok: false, code: "not_allowed" });
+    for (let n = 1; n <= 5; n++) {
+      expect(resumeTurn(db, joanna, t, at(n * MIN))).toMatchObject({ ok: true, from: "paused", turn: { turn_id: t, status: "running", retries: 0, note: null, finished_at: null } });
+      // A second press, or a new message, finds it running.
+      expect(resumeTurn(db, joanna, t)).toMatchObject({ ok: false, code: "busy" });
+      expect(startTurn(db, joanna, { conversation_id, message: say("And?"), tier: "reasoning" })).toMatchObject({ ok: false, code: "busy" });
+      paused(db, t);
+    }
+
+    const second = turn(db, conversation_id, "And section 5?");
+    paused(db, second);
+    expect(resumeTurn(db, joanna, t)).toMatchObject({ ok: false, code: "invalid_input", message: "Nothing was continued: the conversation moved on since. Ask the question again." });
+    expect(turnRow(db, t).status).toBe("paused");
+    expect(resumeTurn(db, joanna, second)).toMatchObject({ ok: true, from: "paused" });
+    endTurn(db, second, "done");
+    // A failed turn is Retry's, with its count; a turn that finished is neither.
+    expect(resumeTurn(db, joanna, second)).toMatchObject({ ok: false, code: "invalid_input", message: "Nothing was tried again: only a turn that failed can be retried. Ask it again instead." });
+  });
+
+  // Another press, or the turn's own end, changes its row between this press's read and its claim.
+  const racedTo = (db: Db, turn_id: string, status: "running" | "stopped"): Db => {
+    let raced = false;
+    return new Proxy(db, {
+      get: (target, key) => {
+        if (key !== "update" || raced) return Reflect.get(target, key);
+        raced = true;
+        target.update(S.ask_turns).set({ status }).where(eq(S.ask_turns.turn_id, turn_id)).run();
+        return target.update.bind(target);
+      },
+    });
+  };
+
+  it("says another press is already carrying it on, or that it isn't paused, when its row changed under the press", () => {
+    const { db, conversation_id } = setup();
+    const t = turn(db, conversation_id);
+    paused(db, t);
+    expect(resumeTurn(racedTo(db, t, "running"), joanna, t)).toMatchObject({ ok: false, code: "busy", message: "Nothing was continued: Ask is already carrying this on. Wait for its answer." });
+    endTurn(db, t, "paused", "Paused at $0.50.");
+    expect(resumeTurn(racedTo(db, t, "stopped"), joanna, t)).toMatchObject({ ok: false, code: "invalid_input", message: "Nothing was continued: that answer isn't paused. Ask again from the box." });
+  });
+
+  it("leaves a pause alone however long it waits: the sweep takes only running turns", () => {
+    const { db, conversation_id } = setup();
+    const t = turn(db, conversation_id, "Hi", { now: at(0) });
+    endTurn(db, t, "paused", "Paused after 12 steps.", at(MIN));
+    expect(interruptStale(db, { now: at(30 * DAY), exclude: new Set() })).toBe(0);
+    expect(loadTurn(db, joanna, t, { now: at(30 * DAY) })).toMatchObject({ status: "paused", note: "Paused after 12 steps." });
+    expect(resumeTurn(db, joanna, t, at(30 * DAY))).toMatchObject({ ok: true, from: "paused" });
+  });
+});
+
 describe("only the owner reads a conversation", () => {
   it("hides it from everyone else, a super admin included", () => {
     const { db, conversation_id } = setup();

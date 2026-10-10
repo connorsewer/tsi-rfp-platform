@@ -1,0 +1,45 @@
+{
+  "id": "S2-10",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/rfps/{DRAFT}",
+  "say": [
+    {
+      "workflow": "/draft"
+    }
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "workflow": "/draft"
+    },
+    {
+      "tools": {
+        "used": [
+          "draft_all"
+        ]
+      }
+    },
+    {
+      "drafted": {
+        "answers": []
+      }
+    },
+    {
+      "charged": "W1"
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "W1 runs /draft from the \"/\" menu: its words go as W1's message, word for word, with the workflow named on the turn. It ends at Draft all's card, and nothing is drafted until W1 presses it."
+}

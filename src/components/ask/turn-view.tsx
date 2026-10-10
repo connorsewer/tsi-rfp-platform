@@ -375,7 +375,7 @@ function Ending({ turn, can, spend, zone, actions }: { turn: ShownTurn; can: boo
             can &&
             !kept && (
               <>
-                <Button size="sm" onClick={() => actions.send("Keep going.")}>
+                <Button size="sm" onClick={() => actions.retry(turn)}>
                   Keep going
                 </Button>
                 <Button size="sm" variant="ghost" onClick={() => setKept(true)}>

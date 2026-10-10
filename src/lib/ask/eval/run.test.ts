@@ -426,6 +426,48 @@ describe("a scenario that picks someone with @", () => {
   });
 });
 
+// WO-ask step 2 (S2d-4): a message can be a workflow from the "/" menu, sent as the menu sends it.
+describe("a scenario that runs a workflow", () => {
+  const DRAFT = fixedId("rfp:DRAFT");
+  const ran = (over: Partial<Scenario>) => scenario({ id: "S2-94", step: 2, acts: true, class: "do_show", where: "/rfps/{DRAFT}", say: [{ workflow: "/draft" }], ...over });
+
+  it("sends the workflow's words, with its name on the page, and the model reads only the words", async () => {
+    let read = "";
+    const run = await runScenario(
+      ran({ expect: [{ status: "done" }, { workflow: "/draft" }, { tools: { used: ["draft_all"] } }, { drafted: { answers: [] } }] }),
+      scripted([
+        (params) => {
+          read = JSON.stringify(params.prompt.filter((m) => m.role === "user"));
+          return call("draft_all", { rfp_id: DRAFT })(params);
+        },
+        say("Draft all is on a card for you."),
+      ]),
+    );
+    expect(checkScenario(run).checks.filter((c) => !c.ok)).toEqual([]);
+    expect(run.turns[0].message).toBe("Draft every open question on this RFP that today's budget allows.");
+    expect(read).toContain("Draft every open question on this RFP that today's budget allows.");
+    expect(read).not.toContain("/draft");
+  });
+
+  it("stops short when the menu doesn't offer it to this person on this page, and fails a turn that sent other words", async () => {
+    const viewer = await runScenario(ran({ who: "V", expect: [{ workflow: "/draft" }] }), scripted([]));
+    expect(viewer.refused).toBe('the "/" menu doesn\'t offer /draft to V on this page, so it wasn\'t run');
+    expect(viewer.turns).toEqual([]);
+    const off = await runScenario(ran({ where: "/today", expect: [{ workflow: "/draft" }] }), scripted([]));
+    expect(off.refused).toContain("doesn't offer /draft to W1");
+
+    const run = await runScenario(ran({ expect: [{ workflow: "/draft" }, { workflow: "/ready" }] }), scripted([say("Nothing to draft today.")]));
+    const user = run.db.select().from(S.ask_parts).where(eq(S.ask_parts.turn_id, run.turns[0].turn_id)).all().find((p) => p.role === "user" && p.part.type === "text")!;
+    run.db.update(S.ask_parts).set({ part: { type: "text", text: "Draft every open question on this RFP." } }).where(eq(S.ask_parts.part_id, user.part_id)).run();
+    expect(checkScenario(run).checks.filter((c) => c.check.startsWith("workflow")).map((c) => c.detail)).toEqual(['Sent "Draft every open question on this RFP." for /draft, not its words.', "No turn ran /ready (ran /draft)."]);
+  });
+
+  it("is one of a message's text, a pick or a workflow, never two", () => {
+    expect(() => scenario({ say: [{ text: "Draft it.", workflow: "/draft" }] })).toThrow(/one of them/);
+    expect(() => scenario({ say: [{ workflow: "draft" }] })).toThrow(/one word/);
+  });
+});
+
 // step 1's red team included, runs with no act to call, whatever the machine's own environment says.
 describe("Ask's acts in a scenario", () => {
   const writer: Principal = { person_id: "p-w", actor_id: "neil.brooks", role: "writer", via: "ask", correlation_id: "t", turn_id: "t" };
