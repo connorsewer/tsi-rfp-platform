@@ -1426,6 +1426,9 @@ export const agent_requests = sqliteTable(
     summary: text().notNull(),
     /** Why the agent thinks the person should say yes. Agent-written: shown as the agent's words. */
     rationale: text(),
+    /** D-189 (S2f-2): the confirm act a person is asked to do on its page, and the input the agent named for it, checked when filed and again when read. */
+    act: text(),
+    act_input: json<Record<string, unknown>>(),
     status: text({ enum: E.AGENT_REQUEST_STATUS }).notNull().default("open"),
     created_at: now().notNull(),
     decided_by: text(),

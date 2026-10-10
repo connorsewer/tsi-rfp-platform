@@ -329,7 +329,12 @@ function ActDetail({ act, now, actor, actorId, nextHref, canAddPeople = false }:
                 ? "Each answer is approved as you, with the usual checks. One that can't be approved is named back to the agent."
                 : request.act?.pressable
                   ? ACT_REQUEST_HINT
-                  : "Do this on its page, then mark it done here. The agent sees how it ended."}
+                  : (
+                    <>
+                      Do this on its page, then mark it done here. The agent sees how it ended.
+                      {request.act?.stale && <span className="mt-1 block">{request.act.stale}</span>}
+                    </>
+                  )}
             </p>
             {request.rationale && (
               <OutsideWords from="the agent's" className="mt-3">

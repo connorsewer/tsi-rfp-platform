@@ -1,0 +1,63 @@
+/**
+ * Where a person takes each defined act Ask doesn't run for everyone: the line and confirm acts, and
+ * a super admin's. By the page's route. Ask's manual lists it under Who does it, and an agent's
+ * request for a confirm act opens it (D-189). A new act of those kinds adds its line here.
+ */
+export const ACT_PAGE: Record<string, string> = {
+  plan_confirm: "/rfps/[rfp_id]/plan",
+  plan_set_kickoff_questions: "/rfps/[rfp_id]/plan",
+  submission_authorize: "/rfps/[rfp_id]/submission",
+  submission_record_receipt: "/rfps/[rfp_id]/submission",
+  go_no_go_link: "/rfps/[rfp_id]/decision/summary",
+  go_no_go_unlink: "/rfps/[rfp_id]/decision/summary",
+  go_no_go_note: "/rfps/[rfp_id]/decision/summary",
+  sme_question_draft: "/rfps/[rfp_id]/review",
+  gate_record: "/rfps/[rfp_id]/requirements",
+  gate_record_passes: "/rfps/[rfp_id]/requirements",
+  artifact_mark_provided: "/rfps/[rfp_id]/requirements",
+  answer_approve_clean: "/rfps/[rfp_id]/drafting",
+  answer_revise_version: "/rfps/[rfp_id]/drafting",
+  owner_undo_batch: "/rfps/[rfp_id]/drafting",
+  change_decide: "/rfps/[rfp_id]/drafting/changes",
+  // S2e-3: review links, and the registry's super-admin acts (listed for a writer too).
+  review_link_create: "/rfps/[rfp_id]/drafting",
+  review_link_send_entries: "/rfps/[rfp_id]/drafting/library",
+  review_link_send_to_owners: "/rfps/[rfp_id]/drafting/library",
+  review_link_withdraw: "/rfps/[rfp_id]/review",
+  fact_confirm: "/content/facts",
+  fact_set_owner: "/content/facts",
+  fact_change_value: "/content/facts",
+  fact_adopt_proposal: "/content/facts",
+  fact_dismiss_proposal: "/content/facts",
+};
+
+/**
+ * Each of those pages by the name the app gives it (Ask's view of the page says the same: a test
+ * holds them together), so a request names the page it opens. Kept here, not read from Ask's views,
+ * so nothing under lib/actions or lib/agent imports Ask's manual.
+ */
+const PAGE_NAME: Record<string, string> = {
+  "/rfps/[rfp_id]/plan": "Plan & assign",
+  "/rfps/[rfp_id]/submission": "Checklist",
+  "/rfps/[rfp_id]/decision/summary": "Go/no-go summary",
+  "/rfps/[rfp_id]/review": "Expert questions",
+  "/rfps/[rfp_id]/requirements": "Requirements",
+  "/rfps/[rfp_id]/drafting": "Answers",
+  "/rfps/[rfp_id]/drafting/changes": "Proposed changes",
+  "/rfps/[rfp_id]/drafting/library": "Library used",
+  "/content/facts": "Facts",
+};
+
+/** The name of the page an act is taken on, or null when it has none. */
+export function actPageName(name: string): string | null {
+  const route = ACT_PAGE[name];
+  return route ? (PAGE_NAME[route] ?? null) : null;
+}
+
+/** The page an act is taken on, for one RFP; null when it has none, or names an RFP and none is given. */
+export function actPagePath(name: string, rfp_id: string | null | undefined): string | null {
+  const route = ACT_PAGE[name];
+  if (!route) return null;
+  if (!route.includes("[rfp_id]")) return route;
+  return rfp_id ? route.replace("[rfp_id]", rfp_id) : null;
+}

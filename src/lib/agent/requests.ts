@@ -1,6 +1,8 @@
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { landsOnPath } from "@/lib/actions/cards";
-import type { ActionDef } from "@/lib/actions/define";
+import { actPageName, actPagePath } from "@/lib/actions/act-page";
+import { checkAction, type ActionDef } from "@/lib/actions/define";
+import { isActionRefusal } from "@/lib/actions/refusal";
 import { REGISTRY } from "@/lib/actions/registry";
 import type { Db } from "@/lib/domain/db";
 import { AGENT_REQUEST_KIND } from "@/lib/domain/enums";
@@ -94,6 +96,9 @@ export interface FileRequestInput {
   object_ids?: string[];
   summary: string;
   rationale?: string | null;
+  /** S2f-2: the confirm act a person is asked to do on its page, and its input, already checked by the act door (./acts.ts). */
+  act?: string;
+  act_input?: Record<string, unknown>;
 }
 
 export type FileRequestResult = { ok: true; request: AgentRequestRow; open_in_app: string } | { ok: false; error: string };
@@ -118,7 +123,11 @@ export function fileRequest(db: Db, input: FileRequestInput): FileRequestResult 
     if (found.length !== object_ids.length) return { ok: false, error: "Some of those answers don't exist." };
     if (input.rfp_id && found.some((f) => f.rfp_id !== input.rfp_id)) return { ok: false, error: "Every answer must belong to that RFP." };
   }
-  if (input.kind === "act") {
+  if (input.kind === "act" && input.act) {
+    // S2f-2: a writer's confirm act with a page, which the person does there; no card.
+    const def = defOf(input.act);
+    if (object_ids.length || !def || def.class !== "confirm" || def.who !== "writer" || !actPagePath(def.name, input.rfp_id ?? "rfp")) return { ok: false, error: "An act request names a confirm act a person does on its page." };
+  } else if (input.kind === "act") {
     // Filed only by the act door (./acts.ts), for the card it just made: one pending card, made by this agent.
     const card = object_ids.length === 1 ? db.select().from(proposed_changes).where(eq(proposed_changes.proposed_change_id, object_ids[0])).get() : undefined;
     if (!card?.action || card.decision !== "pending" || card.created_by !== `agent.${input.agent_name}`) return { ok: false, error: "An act request names the one card this agent just made." };
@@ -137,6 +146,7 @@ export function fileRequest(db: Db, input: FileRequestInput): FileRequestResult 
       object_ids,
       summary,
       rationale: input.rationale?.trim().slice(0, 2000) || null,
+      ...(input.kind === "act" && input.act ? { act: input.act, act_input: input.act_input ?? {} } : {}),
     })
     .returning()
     .get();
@@ -186,7 +196,8 @@ function leaveCard(db: Db, row: AgentRequestRow, actor_type: "user" | "system", 
 /**
  * D-189 (H1). An act request whose person can't act any more (their account turned off or gone, or
  * made a viewer) is declined, and its card left, the next time requests are read: nobody else may
- * press a card filed for them, so it would wait for ever and hold one of the agent's open slots.
+ * press a card filed for them, or close a confirm act asked of them (S2f-2), so it would wait for
+ * ever and hold one of the agent's open slots.
  * The system's housekeeping, written only when such a request is open. Returns how many.
  */
 export function settleActRequests(db: Db, now = new Date()): number {
@@ -207,7 +218,7 @@ export function settleActRequests(db: Db, now = new Date()): number {
   for (const row of open.filter((r) => gone.has(r.on_behalf_of))) {
     const closed = db
       .update(agent_requests)
-      .set({ status: "declined", decided_by: "system", decided_at: now.toISOString(), decision_note: "The person it was filed for can't act any more, so nobody can press it." })
+      .set({ status: "declined", decided_by: "system", decided_at: now.toISOString(), decision_note: "The person it was filed for can't act any more, so nobody else can do it." })
       .where(and(eq(agent_requests.request_id, row.request_id), eq(agent_requests.status, "open")))
       .returning()
       .get();
@@ -272,7 +283,7 @@ export function decideRequest(db: Db, input: DecideInput, now = new Date()): Dec
   if (row.status !== "open") return { ok: false, error: "That request is already closed." };
   const actor_id = input.actor_id.trim();
   if (!actor_id || actor_id.startsWith("agent.")) return { ok: false, error: "Only a person can close an agent's request." };
-  if (input.decision === "approve" && row.kind === "act") return { ok: false, error: "Press it on its card in Today, or decline it." };
+  if (input.decision === "approve" && row.kind === "act") return { ok: false, error: row.act ? "Do this on its page, then mark it done." : "Press it on its card in Today, or decline it." };
   if (input.decision === "approve" && row.kind !== "approve_answers") return { ok: false, error: "Do this one on its page, then mark it done." };
 
   let approved = 0;
@@ -305,10 +316,45 @@ export function decideRequest(db: Db, input: DecideInput, now = new Date()): Dec
   return { ok: true, approved, skipped };
 }
 
-/** What Today and Settings › Agents show of an act request: the card's own sentence and act, from the stored proposal (D-189). */
+const defOf = (name: string | null | undefined) => (name && Object.hasOwn(REGISTRY, name) ? (REGISTRY[name as keyof typeof REGISTRY] as unknown as ActionDef) : undefined);
+
+/**
+ * S2f-2 (H2): a confirm request's act, checked again as things are now, as the person it was filed
+ * for would take it at its page's button: the act's sentence now, or why it no longer applies. It
+ * only reads: it writes no row and no event, charges nothing, and never closes the request.
+ */
+function confirmNow(db: Db, row: AgentRequestRow, def: ActionDef): { says: string | null; stale: string | null } {
+  const person_id = db.select({ id: accounts.person_id }).from(accounts).where(eq(accounts.actor_id, row.on_behalf_of)).get()?.id ?? row.on_behalf_of;
+  const principal = { person_id, actor_id: row.on_behalf_of, role: "writer" as const, via: "button" as const, correlation_id: `agent-request-${row.request_id}` };
+  const checked = checkAction(def, principal, row.act_input ?? {}, db);
+  if (!checked.ok) return { says: null, stale: `No longer applies: ${checked.message}` };
+  const drawn = def.preview?.(checked.input, { db, principal });
+  // A preview that waits on a read is drawn on the page instead.
+  if (!drawn || drawn instanceof Promise) {
+    if (drawn instanceof Promise) drawn.catch(() => undefined);
+    return { says: null, stale: null };
+  }
+  return isActionRefusal(drawn) ? { says: null, stale: `No longer applies: ${drawn.message}` } : { says: drawn.says, stale: null };
+}
+
+/** What Today and Settings › Agents show of an act request: the card's own sentence and act, from the stored proposal (D-189), or a confirm act checked again now (S2f-2). */
 function actView(db: Db, row: AgentRequestRow) {
+  const asked = defOf(row.act);
+  if (row.act && asked) {
+    const now = confirmNow(db, row, asked);
+    return {
+      title: now.says ?? row.summary,
+      act_title: asked.title,
+      undo: asked.undo,
+      lasting: typeof asked.lasting === "string" ? asked.lasting : null,
+      pressable: false,
+      stale: now.stale,
+      page: actPageName(asked.name),
+      href: actPagePath(asked.name, row.rfp_id) ?? requestHref(row),
+    };
+  }
   const card = cardOf(db, row);
-  const def = card?.action && Object.hasOwn(REGISTRY, card.action) ? (REGISTRY[card.action as keyof typeof REGISTRY] as unknown as ActionDef) : undefined;
+  const def = defOf(card?.action);
   if (!card || !def) return null;
   const says = (card.preview as { says?: unknown } | null)?.says;
   return {
@@ -318,6 +364,8 @@ function actView(db: Db, row: AgentRequestRow) {
     lasting: def.undo === "none" && typeof def.lasting === "string" ? def.lasting : null,
     // With AGENT_ACTS off the card reads as a plain request: its page, Mark done and Decline (H8).
     pressable: agentActsOn() && card.decision === "pending",
+    stale: null,
+    page: null,
     href: landsOnPath(def, card.action_input, card.rfp_id) ?? requestHref(row),
   };
 }
@@ -348,7 +396,7 @@ export function openRequestViews(db: Db) {
       rfp_name: r.rfp_id ? (names.get(r.rfp_id) ?? null) : null,
       href: act?.href ?? requestHref(r),
       created_at: r.created_at,
-      ...(act ? { act: { title: act.title, undo: act.undo, lasting: act.lasting, pressable: act.pressable } } : {}),
+      ...(act ? { act: { title: act.title, undo: act.undo, lasting: act.lasting, pressable: act.pressable, stale: act.stale, page: act.page } } : {}),
     };
   });
 }

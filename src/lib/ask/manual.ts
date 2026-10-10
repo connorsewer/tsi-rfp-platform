@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import type { Who } from "@/lib/actions/define";
 import type { Principal } from "@/lib/actions/principal";
+import { ACT_PAGE } from "@/lib/actions/act-page";
 import { definitions } from "@/lib/actions/registry";
 import type { Role } from "@/lib/auth/accounts";
 import type { Db } from "@/lib/domain/db";
@@ -71,34 +72,7 @@ const tables = (views?: readonly View[]) => `
 - Never a table for one fact, and at most ${BLOCKS_PER_TURN} a turn. For anything more about the rows, read the page again.
 ${tableList(views)}`;
 
-/** Where a person takes each defined act Ask doesn't run for everyone: the line and confirm acts, and a super admin's. By the page's route. */
-export const ACT_PAGE: Record<string, string> = {
-  plan_confirm: "/rfps/[rfp_id]/plan",
-  plan_set_kickoff_questions: "/rfps/[rfp_id]/plan",
-  submission_authorize: "/rfps/[rfp_id]/submission",
-  submission_record_receipt: "/rfps/[rfp_id]/submission",
-  go_no_go_link: "/rfps/[rfp_id]/decision/summary",
-  go_no_go_unlink: "/rfps/[rfp_id]/decision/summary",
-  go_no_go_note: "/rfps/[rfp_id]/decision/summary",
-  sme_question_draft: "/rfps/[rfp_id]/review",
-  gate_record: "/rfps/[rfp_id]/requirements",
-  gate_record_passes: "/rfps/[rfp_id]/requirements",
-  artifact_mark_provided: "/rfps/[rfp_id]/requirements",
-  answer_approve_clean: "/rfps/[rfp_id]/drafting",
-  answer_revise_version: "/rfps/[rfp_id]/drafting",
-  owner_undo_batch: "/rfps/[rfp_id]/drafting",
-  change_decide: "/rfps/[rfp_id]/drafting/changes",
-  // S2e-3: review links, and the registry's super-admin acts (listed for a writer too).
-  review_link_create: "/rfps/[rfp_id]/drafting",
-  review_link_send_entries: "/rfps/[rfp_id]/drafting/library",
-  review_link_send_to_owners: "/rfps/[rfp_id]/drafting/library",
-  review_link_withdraw: "/rfps/[rfp_id]/review",
-  fact_confirm: "/content/facts",
-  fact_set_owner: "/content/facts",
-  fact_change_value: "/content/facts",
-  fact_adopt_proposal: "/content/facts",
-  fact_dismiss_proposal: "/content/facts",
-};
+export { ACT_PAGE } from "@/lib/actions/act-page";
 
 /**
  * The always-human acts no definition carries (D-181's line, GLOSSARY's "The line" and "Always-human
