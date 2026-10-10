@@ -10,6 +10,7 @@ import { takesWord } from "@/lib/export/takes-word";
 import { searchContent } from "@/lib/retrieve/search";
 import { searchPalette } from "@/lib/shell/palette";
 import type { PaletteEntry } from "@/lib/shell/palette-entries";
+import { hiddenRfp } from "@/lib/shell/missing";
 import { mayAct, outsideReads, toolsFor, type OutsideReads } from "./acts";
 import { BLOCKS_PER_TURN, COLUMNS_MAX, fillBlock, MIN_ROWS, PAGE_FIX, pageKey, ShowInput, shownReceipt, turnSoFar, type Shown } from "./blocks";
 import { onRfps, peopleNamed } from "./find";
@@ -58,6 +59,8 @@ const TEXT_CHARS = 4_000;
 const FILE_CHARS = 12_000;
 
 const failed = (error: string, fix: string) => ({ ok: false as const, error, fix });
+/** An RFP id no row carries. */
+const NO_RFP = "\u0000";
 
 /**
  * A copy of `value` short enough to send: long lists keep their first items and say how many
@@ -148,7 +151,8 @@ export function askTools(ctx: ToolContext): ToolSet {
       rfp_id: z.string().optional().describe("An RFP's id from an earlier result, to search its questions and answers."),
     }),
     execute: async ({ query, rfp_id }) => {
-      const r = searchPalette(ctx.db, { query, rfpId: rfp_id ?? null });
+      // D-132: someone else's practice RFP is searched as an id no RFP has, so it finds what a wrong id finds.
+      const r = searchPalette(ctx.db, { query, rfpId: rfp_id && hiddenRfp(ctx.db, rfp_id, ctx.principal.actor_id) ? NO_RFP : (rfp_id ?? null) });
       // R3: names to ids for acts, on the RFP named or else the palette's own recent open RFPs, each read through its page's view as the person.
       const on = rfp_id ? [{ id: rfp_id, label: rfp_id }] : searchPalette(ctx.db, { query: "" }).rfps.map((e) => ({ id: e.id.slice(e.id.indexOf(":") + 1), label: e.label }));
       const found = await onRfps(ctx.db, (path) => readView(ctx.db, ctx.principal, path, views, memo), on, query);

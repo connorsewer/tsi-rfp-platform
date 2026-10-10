@@ -6,6 +6,7 @@ import type { Db } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { rfpIs } from "@/lib/rfp/state-words";
+import { hiddenRfp } from "@/lib/shell/missing";
 import { matchRoute, turnMemo, type Memo, type View } from "../view";
 import { activityPageView } from "./activity";
 import { agentsView } from "./agents";
@@ -126,6 +127,8 @@ export async function readView(db: Db, principal: Principal, path: string, views
   const pathname = url.pathname.replace(/\/$/, "") || "/";
   const hit = viewAt(pathname, views);
   if (!hit) return refusal("page_unread", { path: pathname });
+  // D-132: someone else's practice RFP reads exactly as one that was never there, before its view reads anything, as its page 404s.
+  if (hit.params.rfp_id && hiddenRfp(db, hit.params.rfp_id, principal.actor_id)) return refusal("page_missing", { path: pathname });
   const data = await hit.view.read({ db, principal, params: hit.params, search: url.searchParams, memo });
   if (data === null || data === undefined) return refusal("page_missing", { path: pathname });
   // Read after the view, so an RFP the person can't see says nothing about itself.
