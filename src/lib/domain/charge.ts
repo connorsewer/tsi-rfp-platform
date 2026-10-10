@@ -20,6 +20,8 @@ export interface Charge {
   marked?: true;
   /** The Ask tool call the act runs for (its key, `<turn>:<call id>`, and the act), so a Retry can find what a lost step did from its events (S2d). */
   call?: { id: string; act: string };
+  /** An outside agent's person: the actor id of whom its key acts for, named on every event its work writes (S2f, D-189). */
+  for?: string;
 }
 
 export const SYSTEM_OWNER = "system";
@@ -33,8 +35,8 @@ export function currentCharge(): Charge {
 }
 
 /** The charge for an act a principal runs: the person, how it arrived, and the Ask turn, mark and tool call when it has them. */
-export function chargeOf(p: { actor_id: string; via: Via; turn_id?: string; marked?: true; call?: { id: string; act: string } }): Charge {
-  return { owner: p.actor_id, via: p.via, ...(p.turn_id ? { turn_id: p.turn_id } : {}), ...(p.marked ? { marked: true as const } : {}), ...(p.turn_id && p.call ? { call: { id: p.call.id, act: p.call.act } } : {}) };
+export function chargeOf(p: { actor_id: string; via: Via; turn_id?: string; marked?: true; call?: { id: string; act: string }; on_behalf_of?: string }): Charge {
+  return { owner: p.actor_id, via: p.via, ...(p.turn_id ? { turn_id: p.turn_id } : {}), ...(p.marked ? { marked: true as const } : {}), ...(p.turn_id && p.call ? { call: { id: p.call.id, act: p.call.act } } : {}), ...(p.on_behalf_of ? { for: p.on_behalf_of } : {}) };
 }
 
 /** Runs `work`, and everything it starts and awaits, charged to `charge`. */

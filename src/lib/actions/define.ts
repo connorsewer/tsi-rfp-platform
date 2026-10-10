@@ -166,13 +166,13 @@ export function checkAction<S extends z.ZodType>(def: ActionDef<S, unknown>, pri
   return { ok: true, input };
 }
 
-/** What a confirm act's result may carry for a person at its button, and never for Ask: a token path, a link, a packet. */
+/** What an act's result may carry for a person at its button, and never for Ask or an outside agent: a token path, a link, a packet. */
 export const TOKEN_KEYS = ["path", "links", "packets"] as const;
 
 /**
- * A confirm act pressed in Ask (its card, WO-ask step 3) returns its result without a token path, a
- * link or a packet (S2e review): those are the button's, and whatever Ask is given can reach the
- * model. The person reads the link on its page.
+ * An act run for anyone but a button returns its result without a token path, a link or a packet
+ * (S2e review, S2f H9): those are the button's, and whatever Ask or an outside agent is given can
+ * reach a model. The person reads the link on its page. Only confirm acts return them today.
  */
 function withoutTokens<R>(result: R): R {
   if (!result || typeof result !== "object" || Array.isArray(result)) return result;
@@ -204,7 +204,7 @@ export async function runAction<S extends z.ZodType, R>(
     if (!checked.ok) return checked;
     const result = await chargeTo(chargeOf(principal), () => def.run(checked.input, { db, principal, ...(opts.gateway ? { gateway: opts.gateway } : {}) }));
     opts.ran?.(checked.input);
-    return def.class === "confirm" && principal.via === "ask" ? withoutTokens(result) : result;
+    return principal.via === "button" ? result : withoutTokens(result);
   };
   return opts.idempotency_key ? once(db, { key: opts.idempotency_key, action: def.name, principal }, go, opts.keep) : go();
 }

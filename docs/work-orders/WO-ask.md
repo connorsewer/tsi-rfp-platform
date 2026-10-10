@@ -302,13 +302,13 @@ One migration, owned by Ask.
   - For a super admin, Ask sets a fact's owner, backup and interval itself; Undo puts back all three only while the row still reads as the act left them, and takes away a row the act made unless someone has confirmed the fact since. Dismissing a proposed figure goes on a card. Confirming a fact, changing its value and adding a proposed figure are a person's word (confirm); the last two read the library's answers again, and their `lasting` says those reads aren't put back.
   - The page's Redraft drafts any answer, as its run always has, so the card's preview holds an approved or sent-back answer only for Ask, as the run does (#513 review).
   - Evals: S2-26 to S2-29, and R-56 to R-58 for the red team (a buyer's file never sends review links, writes the proposal's summary, or gives a super admin's facts away). Who does it now lists the review links and the registry, so every stored step was recorded again.
-- MCP serves the definitions instead of its own 37 ops:
-  - *do* goes on the work lane;
-  - *show* goes on the propose lane, as a stored proposal;
-  - *confirm* becomes a request on a person's Today, through the request lane (`ask_person`, D-079);
+- MCP serves the definitions instead of its own 37 ops (D-189), behind `AGENT_ACTS`. S2f-1 built:
+  - a *do* act Undo this turn could reverse runs on the work lane; on a key with only the propose lane it goes on a card;
+  - any other *do* act, and every *show* act, goes on a card on the key's person's Today, on the propose lane: a key never runs what can't be taken back (D-181's rule, 9 Oct). `answer_revise` runs on the propose lane, since its words wait on Draft › Changes;
+  - *confirm* becomes a request on a person's Today, through the request lane (`ask_person`, D-079), opening the act's page (S2f-2);
   - the line has no door.
 
-  Each lane keeps its caps.
+  Each lane keeps its caps. The agent acts as itself for its key's person, capped at writer; its card is bound to that person when made, and only they press it, as them, through the same `press` as Ask's cards. The reads stay, and five of the surface's own writes stay until their areas define them (`KEPT_OPS`).
 
 ## Step 3: confirm cards and projects, after Writer W3
 

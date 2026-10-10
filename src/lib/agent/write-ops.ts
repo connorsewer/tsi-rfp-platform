@@ -287,7 +287,8 @@ export const ASK_OPS: Op[] = [
       "Files a request in the person's Today for an act only a person may do: approve answers, record the pursue decision, set the tier, promote library entries, send a review link or authorize the submission. The person does it; you can't. For approve_answers pass the response_item_ids; the person can approve them all from the card.",
     kind: "ask",
     input: {
-      kind: z.enum(AGENT_REQUEST_KIND),
+      // An `act` request is filed only with the card it names, by the act door (./acts.ts).
+      kind: z.enum(AGENT_REQUEST_KIND).exclude(["act"]),
       summary: z.string().min(5).max(200).describe("One line the person reads first, e.g. 'Approve 33 clean answers on Denver Health'."),
       rationale: z.string().max(2000).optional().describe("Why you think the person should say yes: checks run, flags left, what you changed."),
       rfp_id: z.string().optional(),

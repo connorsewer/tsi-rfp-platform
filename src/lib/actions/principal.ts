@@ -23,6 +23,8 @@ export interface Principal {
   marked?: true;
   /** The Ask tool call this act runs for, and the act: every event it writes names them, so Retry can find a call whose step was lost (S2d). */
   call?: ToolCall;
+  /** For an outside agent (`via: "mcp"`), the actor id of the person its key acts for: every event the act writes names them (S2f, D-189). */
+  on_behalf_of?: string;
 }
 
 /** One Ask tool call: its idempotency key (`<turn>:<call id>`) and the act it ran. */
