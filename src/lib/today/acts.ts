@@ -1217,7 +1217,8 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
       rfpName: r.rfp_name,
       dueAt: null,
       dueLabel: null,
-      evidenceSummary: r.rationale ?? `agent.${r.agent_name} asks you to do this. Only a person can.`,
+      // The agent's own reason is its words, so Today quotes it under the act (H4), never as "Why this is here".
+      evidenceSummary: `agent.${r.agent_name} asks you to do this. Only a person can.`,
       href: r.href,
       stage: REQUEST_STAGE[r.kind],
       formKind: "agent_request",

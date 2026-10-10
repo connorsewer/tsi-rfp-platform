@@ -29,10 +29,11 @@ export interface WorkflowEventInput extends Omit<typeof workflow_events.$inferIn
 function withVia(metadata: Record<string, unknown> | null | undefined, via: Via | undefined): Record<string, unknown> {
   const charge = currentCharge();
   const how = via ?? charge.via;
-  if (!how && !charge.turn_id) return metadata ?? {};
+  if (!how && !charge.turn_id && !charge.for) return metadata ?? {};
   return {
     ...(metadata ?? {}),
     ...(how ? { via: how } : {}),
+    ...(charge.for ? { on_behalf_of: charge.for } : {}),
     ...(charge.turn_id ? { turn_id: charge.turn_id } : {}),
     ...(charge.marked ? { marked: true } : {}),
     ...(charge.turn_id && charge.call ? { call: { id: charge.call.id, act: charge.call.act } } : {}),
@@ -48,6 +49,8 @@ function chained(db: Db | Tx, inputs: WorkflowEventInput[]) {
   return inputs.map(({ via, metadata, ...rest }) => {
     const row = {
       ...rest,
+      // An outside agent is an integration whoever writes its event (AGENTS.md, D-189): never a Person in Activity.
+      actor_type: rest.actor_id.startsWith("agent.") ? ("integration" as const) : rest.actor_type,
       sequence: next++,
       event_id: rest.event_id ?? crypto.randomUUID(),
       event_at: rest.event_at ?? new Date().toISOString(),

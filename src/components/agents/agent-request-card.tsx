@@ -19,17 +19,20 @@ export interface AgentRequestView {
   rfp_name: string | null;
   href: string;
   created_at: string;
+  /** An act the agent put on a card for the person (D-189): the card's own sentence, and whether it can be pressed now. */
+  act?: { title: string; undo: string; lasting: string | null; pressable: boolean };
 }
 
 /**
  * D-079. "Your agent asks": one request an agent filed for something only a person may do.
- * Answers are approved from the card, each as the person; everything else opens its page.
+ * Answers are approved from the card, each as the person; an act the agent put on a card is pressed
+ * from it, as the person (D-189); everything else opens its page.
  * The agent's own words are shown as a quote, never as the app's.
  */
 export function AgentRequestCard({ r, actionsOnly = false }: { r: AgentRequestView; actionsOnly?: boolean }) {
   const [pending, start] = useTransition();
   // The decision pressed, so its button alone shows the Spinner.
-  const [deciding, setDeciding] = useState<"approve" | "done" | "decline" | null>(null);
+  const [deciding, setDeciding] = useState<"approve" | "press" | "done" | "decline" | null>(null);
   const on = (d: NonNullable<typeof deciding>) => pending && deciding === d;
   const act = (decision: NonNullable<typeof deciding>) => {
     setDeciding(decision);
@@ -44,6 +47,11 @@ export function AgentRequestCard({ r, actionsOnly = false }: { r: AgentRequestVi
       {r.kind === "approve_answers" ? (
         <Button size="sm" disabled={pending && !on("approve")} pending={on("approve")} onClick={() => act("approve")}>
           Approve {r.objects} {r.objects === 1 ? "answer" : "answers"}
+        </Button>
+      ) : r.act?.pressable ? (
+        // Named by its act, as the card in Ask is: pressing runs it as the person, charged to their week.
+        <Button size="sm" disabled={pending && !on("press")} pending={on("press")} onClick={() => act("press")} className="h-auto min-h-7 py-1 text-left whitespace-normal">
+          {r.kind_label}
         </Button>
       ) : (
         <Button size="sm" variant="secondary" disabled={pending && !on("done")} pending={on("done")} onClick={() => act("done")}>
@@ -69,12 +77,22 @@ export function AgentRequestCard({ r, actionsOnly = false }: { r: AgentRequestVi
           </p>
           {/* The title is the app's words; what the agent wrote is marked as its own (design audit S1-06). */}
           <h3 className="text-table font-semibold text-pretty">
-            {r.kind === "approve_answers" ? `Approve ${r.objects} ${r.objects === 1 ? "answer" : "answers"}` : r.kind_label}
+            {r.kind === "approve_answers" ? `Approve ${r.objects} ${r.objects === 1 ? "answer" : "answers"}` : (r.act?.title ?? r.kind_label)}
           </h3>
-          <OutsideWords from={`the agent's`} className="mt-1">
-            {r.summary}
-            {r.rationale && `\n\n${r.rationale}`}
-          </OutsideWords>
+          {r.act?.lasting && <p className="text-table text-pretty text-muted-foreground">Can&apos;t be undone. {r.act.lasting}</p>}
+          {/* An act's sentence is the app's own preview; only the agent's reason is its words (D-189, H4). */}
+          {r.act ? (
+            r.rationale && (
+              <OutsideWords from={`the agent's`} className="mt-1">
+                {r.rationale}
+              </OutsideWords>
+            )
+          ) : (
+            <OutsideWords from={`the agent's`} className="mt-1">
+              {r.summary}
+              {r.rationale && `\n\n${r.rationale}`}
+            </OutsideWords>
+          )}
         </div>
       </div>
       {actions}

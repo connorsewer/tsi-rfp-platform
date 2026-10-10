@@ -65,8 +65,9 @@ import { stageCard, triageDefaults } from "@/lib/ingest/stage-checks";
 import { finalQaStatus } from "@/lib/export/final-qa";
 import { StageChecks } from "@/components/package/stage-checks";
 import { emailOn } from "@/lib/email/setting";
-import { openRequestViews } from "@/lib/agent/requests";
+import { ACT_REQUEST_HINT, openRequestViews } from "@/lib/agent/requests";
 import { AgentRequestCard } from "@/components/agents/agent-request-card";
+import { OutsideWords } from "@/components/tsi/outside-words";
 import { rfpFrame, type RfpFrame } from "@/lib/rfp/frame";
 import { me, myActs } from "@/lib/shell/me";
 import { signInOn } from "@/lib/shell/actor";
@@ -326,8 +327,15 @@ function ActDetail({ act, now, actor, actorId, nextHref, canAddPeople = false }:
             <p className="mt-4 text-table text-muted-foreground">
               {request.kind === "approve_answers"
                 ? "Each answer is approved as you, with the usual checks. One that can't be approved is named back to the agent."
-                : "Do this on its page, then mark it done here. The agent sees how it ended."}
+                : request.act?.pressable
+                  ? ACT_REQUEST_HINT
+                  : "Do this on its page, then mark it done here. The agent sees how it ended."}
             </p>
+            {request.rationale && (
+              <OutsideWords from="the agent's" className="mt-3">
+                {request.rationale}
+              </OutsideWords>
+            )}
           </DetailScroll>
           <ActBar actor={actor}>
             <AgentRequestCard r={request} actionsOnly />

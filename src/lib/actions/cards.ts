@@ -7,12 +7,13 @@ import { UNTRUSTED_SOURCES, type UntrustedSource } from "@/lib/ask/untrusted";
 import { decideProposed } from "@/lib/changes/proposed";
 import { chargeOf, chargeTo } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
-import { accounts, ask_conversations, ask_turns, people, proposed_changes, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { accounts, agent_requests, ask_conversations, ask_turns, people, proposed_changes, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import type { Tx } from "@/lib/domain/tx";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { rfpShortName } from "@/lib/rfp/short-name";
 import { actorName } from "@/lib/shell/people";
 import { sha256Hex } from "@/lib/text/hash";
+import { practiceIds } from "@/lib/tour/practice-scope";
 import { once } from "./calls";
 import { checkAction, refreshOf, runAction, type ActionDef, type ActionPreview, type Who } from "./define";
 import { appendEvent } from "./events";
@@ -166,6 +167,22 @@ function shared(db: Db, card: Pick<Card, "batch_id">): boolean {
   return !!db.select({ at: ask_conversations.shared_at }).from(ask_turns).innerJoin(ask_conversations, eq(ask_conversations.conversation_id, ask_turns.conversation_id)).where(eq(ask_turns.turn_id, card.batch_id)).get()?.at;
 }
 
+/** An outside agent made the card, through its key (D-189): `agent.<name>`. */
+const byAgent = (card: Pick<Card, "created_by">) => card.created_by.startsWith("agent.");
+
+/**
+ * D-189 (H1). Who an outside agent's card was filed for, and the request that holds it, as the
+ * request stored them when the card was made: never read from the key, which may have moved since.
+ */
+function filedFor(db: Db, card_id: string): { actor_id: string; request_id: string } | null {
+  const row = db
+    .select({ actor_id: agent_requests.on_behalf_of, request_id: agent_requests.request_id })
+    .from(agent_requests)
+    .where(and(eq(agent_requests.kind, "act"), sql`json_extract(${agent_requests.object_ids}, '$[0]') = ${card_id}`))
+    .get();
+  return row ?? null;
+}
+
 /**
  * Whether the card's conversation has read text from outside TSI (WO-ask step 2, D-181). A press
  * runs the act as Ask ran it, so what it writes says so, as an act Ask runs itself does (S2d-2).
@@ -229,13 +246,20 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
   }
 
   const card = row as Card;
-  const mine = card.created_by === principal.actor_id;
-  if (!mine && !shared(db, card)) return refusal("card_not_mine", { owner: makerOf(db, card.created_by) });
+  // D-189 (H1): an outside agent's card is pressed only by the person it was filed for, as its request holds them, at a page's
+  // button in Today, and on the request's correlation, so the request and the act it ran read as one. The agent makes any fresh one.
+  const agent = byAgent(card) ? filedFor(db, card.proposed_change_id) : null;
+  if (byAgent(card)) {
+    if (!agent || principal.via !== "button" || agent.actor_id !== principal.actor_id) return refusal("card_agent_theirs", { owner: agent ? nameOf(db, agent.actor_id, "the person it was filed for") : "the person it was filed for" });
+    if (body.decision === "fresh") return refusal("card_agent_fresh");
+  }
+  const mine = !agent && card.created_by === principal.actor_id;
+  if (!agent && !mine && !shared(db, card)) return refusal("card_not_mine", { owner: makerOf(db, card.created_by) });
   // A fresh card goes on the maker's turn, in the old one's place: only the maker makes one (audit B5).
   if (body.decision === "fresh" && !mine) return refusal("card_fresh_theirs", { owner: makerOf(db, card.created_by) });
   // The maker presses on the card's turn, so every event the press writes names that turn, as an act Ask ran does (oversight L1 on #381),
   // and a card from a conversation that read outside text says so on what it writes, whoever presses it.
-  const turned: Principal = mine ? { ...principal, correlation_id: card.batch_id, turn_id: card.batch_id } : principal;
+  const turned: Principal = agent ? { ...principal, correlation_id: `agent-request-${agent.request_id}` } : mine ? { ...principal, correlation_id: card.batch_id, turn_id: card.batch_id } : principal;
   const on: Principal = markedCard(db, card) ? { ...turned, marked: true } : turned;
   if (card.seal !== sealOf(card)) return refusal("card_sealed");
   const def = lookup(card.action);
@@ -276,7 +300,10 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
   const now = await def.preview?.(checked.input, { db, principal });
   // A preview that can't be drawn now (the record is gone, or the act would change nothing) is a card that moved on.
   if (now && isActionRefusal(now)) return refuse("moved_on", now.message);
-  if (!now || !sameVersions(card.versions_read, now.versions)) return movedOnFor(db, card, mine, movedOn(card.versions_read, now?.versions));
+  if (!now || !sameVersions(card.versions_read, now.versions)) {
+    const what = movedOn(card.versions_read, now?.versions);
+    return agent ? refusal("card_agent_moved_on", { what }) : movedOnFor(db, card, mine, what);
+  }
 
   const edits = body.edits ?? {};
   const changed = Object.keys(edits).filter((k) => canonical(edits[k]) !== canonical(input[k]));
@@ -284,6 +311,13 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
   const fixed = changed.filter((k) => !offered.includes(k));
   if (fixed.length) return refusal("card_fixed");
   const edited = { ...input, ...edits };
+  // D-189 (H2): an agent's card reached the person's button, but its input came from the agent, so it is held to what only a
+  // button sends, and to D-132's practice RFPs, as it was when the agent made it.
+  if (agent) {
+    const theirs = def.buttonOnly?.(edited as z.output<z.ZodType>);
+    if (theirs) return theirs;
+    if (card.rfp_id && practiceIds(db).has(card.rfp_id)) return refusal("card_gone");
+  }
 
   if (!decide("accepted")) return lost();
   // What the act writes from here, so a reader can tell later whether Undo this turn took it back (audit B5).

@@ -6,9 +6,11 @@ import type { Db } from "@/lib/domain/db";
 import { AGENT_LANE } from "@/lib/domain/enums";
 import { extracted_fields, requirements, response_items, sme_questions } from "@/lib/domain/schema";
 import { practiceIds } from "@/lib/tour/practice-scope";
+import { actOpFor, actOps, agentRole, KEPT_OPS, RETIRED_OPS } from "./acts";
 import { READ_OPS, type AgentIdentity, type Op, type OpContext, type OpKind } from "./ops";
 import { agentOwner, correlationPrefix, ensureAgentBudget } from "./spend";
 import { STAGE_READ_OPS } from "./stage-ops";
+import { agentActsOn } from "./switch";
 import { ASK_OPS, PROPOSE_OPS, WORK_OPS } from "./write-ops";
 
 /** Every op an agent can call. Nothing on the always-human list is here, in any lane. */
@@ -20,9 +22,46 @@ export function findOp(name: string): Op | undefined {
   return OPS.find((o) => o.name === name);
 }
 
-/** The ops this agent may see and call. */
+/** The ops this agent may see and call, of the surface's own (D-079). */
 export function opsFor(agent: AgentIdentity): Op[] {
   return OPS.filter((o) => agent.lanes.has(o.kind));
+}
+
+/** An op the surface keeps of its own while it serves the definitions: every read, and the few its areas haven't defined yet. */
+const kept = (op: Op) => op.kind === "read" || Object.hasOwn(KEPT_OPS, op.name);
+
+/**
+ * What the surface serves this agent, the MCP server and the CLI alike. With AGENT_ACTS off, the
+ * ops of D-079 exactly. On (D-189), the reads, the ops no definition serves yet, and the act tools
+ * for the key's lanes; a key whose person can't change anything gets the reads alone (H3).
+ */
+export function servedOps(db: Db, agent: AgentIdentity): Op[] {
+  if (!agentActsOn()) return opsFor(agent);
+  const writes = agentRole(db, agent) !== null;
+  return [...opsFor(agent).filter((o) => (writes ? kept(o) : o.kind === "read")), ...(writes ? actOps(agent.lanes) : [])];
+}
+
+/**
+ * The op a call names, before anything is read: the surface's own, or with AGENT_ACTS on an act
+ * tool for the key's lanes. Throws when there is none, or when it sits in a lane the key hasn't.
+ */
+function opFor(agent: AgentIdentity, name: string): Op {
+  if (!agentActsOn()) {
+    const op = findOp(name);
+    if (!op) throw new Error(`No operation named ${name}. Known: ${OPS.map((o) => o.name).join(", ")}.`);
+    if (!agent.lanes.has(op.kind)) throw new Error(`${name} is a ${op.kind} tool, and agent ${agent.name} may only use: ${[...agent.lanes].join(", ")}.`);
+    return op;
+  }
+  const own = findOp(name);
+  if (own && kept(own)) {
+    if (!agent.lanes.has(own.kind)) throw new Error(`${name} is a ${own.kind} tool, and agent ${agent.name} may only use: ${[...agent.lanes].join(", ")}.`);
+    return own;
+  }
+  const act = actOpFor(name, agent.lanes);
+  if (act) return act;
+  if (actOpFor(name, new Set(LANES))) throw new Error(`${name} needs the work or propose lane, and agent ${agent.name} may only use: ${[...agent.lanes].join(", ")}.`);
+  const instead = RETIRED_OPS[name];
+  throw new Error(instead ? `${name} is ${instead.join(" or ")} now.` : `No operation named ${name}. Known: ${[...OPS.filter(kept), ...actOps(new Set(LANES))].map((o) => o.name).join(", ")}.`);
 }
 
 /** The ids an op may name, and the table that says which RFP each belongs to. */
@@ -53,18 +92,17 @@ export function practiceRefusal(db: Db, args: Record<string, unknown>): { error:
   return null;
 }
 
-/** Validates the arguments, checks the lane and the daily cap, then runs the op, charged to the agent (D-182). */
+/** Checks the lane, validates the arguments, checks the daily cap, then runs the op, charged to the agent (D-182). */
 export async function runOp(ctx: Omit<OpContext, "correlation_id">, name: string, args: unknown): Promise<unknown> {
-  const op = findOp(name);
-  if (!op) throw new Error(`No operation named ${name}. Known: ${OPS.map((o) => o.name).join(", ")}.`);
-  if (!ctx.agent.lanes.has(op.kind)) throw new Error(`${name} is a ${op.kind} tool, and agent ${ctx.agent.name} may only use: ${[...ctx.agent.lanes].join(", ")}.`);
+  const op = opFor(ctx.agent, name);
   const parsed = z.object(op.input).parse(args ?? {});
   const refused = practiceRefusal(ctx.db, parsed as Record<string, unknown>);
   if (refused) return refused;
   const dry = (parsed as { dry_run?: boolean }).dry_run === true;
   if (op.kind === "work" && !dry) ensureAgentBudget(ctx.db, ctx.agent.name, ctx.agent.daily_cap_usd);
   const correlation_id = `${correlationPrefix(ctx.agent.name)}${name}:${randomUUID().slice(0, 8)}`;
-  return chargeTo({ owner: agentOwner(ctx.agent.name), via: "mcp" }, () => op.run({ ...ctx, correlation_id }, parsed));
+  // Every event the call writes names the person the key acts for (D-189, H6).
+  return chargeTo({ owner: agentOwner(ctx.agent.name), via: "mcp", for: ctx.agent.on_behalf_of }, () => op.run({ ...ctx, correlation_id }, parsed));
 }
 
 /** The local agent: whoever runs the MCP server or CLI on this computer. */

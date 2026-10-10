@@ -8,7 +8,9 @@ import { createAgentKey, revokeAgentKey } from "./keys";
 import { AGENT_PLAYBOOK, AGENT_REQUEST_KIND } from "@/lib/domain/enums";
 import { READ_OPS } from "./ops";
 import { OPS } from "./registry";
-import { PLAYBOOKS } from "./playbooks";
+import { instructionsOf, PLAYBOOKS } from "./playbooks";
+import { actOps, KEPT_OPS } from "./acts";
+import { LANES } from "./registry";
 import { fileRequest, decideRequest } from "./requests";
 import { nextFireAt, runRoutines, sendTest, setHook, setRoutine, type WakePayload } from "./routines";
 
@@ -333,6 +335,16 @@ describe("routines (D-103)", () => {
     for (const p of PLAYBOOKS) {
       const named = p.instructions.match(/\b[a-z]+(?:_[a-z]+)+\b/g) ?? [];
       expect(named.filter((n) => !known.has(n)), p.playbook).toEqual([]);
+    }
+  });
+
+  it("names only tools the surface serves with AGENT_ACTS on, and the D-079 ones with it off (D-189)", () => {
+    const served = new Set<string>([...OPS.filter((o) => o.kind === "read" || Object.hasOwn(KEPT_OPS, o.name)).map((o) => o.name), ...actOps(new Set(LANES)).map((o) => o.name), ...AGENT_REQUEST_KIND]);
+    for (const p of PLAYBOOKS) {
+      expect(instructionsOf(p, false), p.playbook).toBe(p.instructions);
+      const on = instructionsOf(p, true);
+      expect(on, p.playbook).toMatch(/ask_person/);
+      expect((on.match(/\b[a-z]+(?:_[a-z]+)+\b/g) ?? []).filter((n) => !served.has(n)), p.playbook).toEqual([]);
     }
   });
 

@@ -6,6 +6,8 @@ import { eq } from "drizzle-orm";
 import { createAgentKey, lanesProblem, mayRevoke, revokeAgentKey, updateAgentKey, type KeyChanges } from "@/lib/agent/keys";
 import { agent_keys } from "@/lib/domain/schema";
 import { decideRequest } from "@/lib/agent/requests";
+import { actRequestGate, pressActRequest } from "@/lib/agent/acts";
+import { principalFromRequest } from "@/lib/actions/server";
 import type { OpKind } from "@/lib/agent/ops";
 import type { Playbook } from "@/lib/agent/playbooks";
 import { removeHook, removeRoutine, sendTest, setHook, setRoutine } from "@/lib/agent/routines";
@@ -65,8 +67,22 @@ export async function updateKeyAction(input: { key_id: string; name?: string; la
   return { ok: true, message: moved.length ? `Changed the ${list(moved)} of ${result.row.name}.` : "Nothing to change." };
 }
 
-/** A person closes an agent's request: approve its answers, mark it done, or decline it. */
-export async function decideRequestAction(input: { request_id: string; decision: "approve" | "done" | "decline"; note?: string }): Promise<{ ok: boolean; message: string }> {
+/**
+ * A person closes an agent's request: approve its answers, mark it done, or decline it. An act
+ * request's card is pressed here too (D-189): as the person at the button, gated as its act needs.
+ */
+export async function decideRequestAction(input: { request_id: string; decision: "approve" | "done" | "decline" | "press"; note?: string }): Promise<{ ok: boolean; message: string }> {
+  if (input.decision === "press") {
+    const db = getDb();
+    const who = await principalFromRequest(actRequestGate(db, input.request_id), "agent-request");
+    if (!who.ok) return { ok: false, message: who.message };
+    const pressed = await pressActRequest(db, who.principal, input.request_id);
+    revalidatePath("/settings/agents");
+    revalidatePath("/today");
+    if (!pressed.ok) return { ok: false, message: pressed.message };
+    for (const path of pressed.refresh) revalidatePath(path, "layout");
+    return { ok: true, message: pressed.message };
+  }
   const result = decideRequest(getDb(), { request_id: input.request_id, decision: input.decision, note: input.note, actor_id: (await acting()) });
   revalidatePath("/settings/agents");
   revalidatePath("/today");

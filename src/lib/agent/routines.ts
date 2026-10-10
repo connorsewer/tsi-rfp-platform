@@ -7,7 +7,7 @@ import { questionApproval } from "@/lib/export/final-qa";
 import { eventLabel } from "@/lib/activity/events";
 import { dayInZone, teamZone, zonedWallToUtc } from "@/lib/time/zone";
 import { keyState, type AgentKeyRow } from "./keys";
-import { playbookSpec, type Playbook, type WakeEvent } from "./playbooks";
+import { instructionsOf, playbookSpec, type Playbook, type WakeEvent } from "./playbooks";
 import { practiceIds } from "@/lib/tour/practice-scope";
 import { recordEvent } from "@/lib/domain/events";
 import { needsSeal, openSecret, sealSecret } from "@/lib/shell/secrets";
@@ -369,7 +369,7 @@ function enqueue(
       ? {
           name: spec.playbook,
           title: spec.title,
-          instructions: spec.instructions,
+          instructions: instructionsOf(spec),
         }
       : null,
     events: parts.events,
