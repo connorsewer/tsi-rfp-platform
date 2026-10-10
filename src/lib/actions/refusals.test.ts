@@ -63,6 +63,7 @@ const ARGS: { [K in RefusalKey]: Parameters<(typeof REFUSALS)[K]> } = {
   page_path: [],
   page_unread: [{ path: "/settings/billing" }],
   page_missing: [{ path: "/rfps/x/plan" }],
+  item_unread: [],
 };
 
 const entries = (Object.keys(REFUSALS) as RefusalKey[]).map((key) => ({ key, entry: (REFUSALS[key] as (...a: unknown[]) => ReturnType<(typeof REFUSALS)[RefusalKey]>)(...ARGS[key]) }));

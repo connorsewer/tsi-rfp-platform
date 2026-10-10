@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useId, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import type { DecideActionResult } from "@/app/rfps/[rfp_id]/decision/actions";
+import { AddToAskItem, useRowMenu } from "@/components/ask/add-to-ask";
 import { useKeys } from "@/components/shell/keymap";
 import { StatePill } from "@/components/tsi/state-pill";
 import { SubmitButton } from "@/components/tsi/submit-button";
@@ -121,6 +122,8 @@ export function TaskRow({
   const cancel = () => setEditing(false);
   const submit = () => save(() => edit(task.task_id, title, due), () => setEditing(false));
   const rowRef = useEscToCancel<HTMLTableRowElement>(editing, cancel);
+  // R2: a viewer's menu holds only Add to Ask.
+  const menu = useRowMenu(canEdit);
 
   return (
     <TableRow ref={rowRef} data-row={task.task_id}>
@@ -155,13 +158,14 @@ export function TaskRow({
       <TableCell className="whitespace-nowrap">{editing ? null : plannedDay(task.due_at, zone)}</TableCell>
       {cells.after}
       <TableCell className="w-9 py-0 text-right">
-        {canEdit && !editing && (
+        {menu && !editing && (
           <>
             <DropdownMenu>
               <RowMenuTrigger label={`More for ${task.title}`} />
               <DropdownMenuContent align="end" className="w-auto min-w-44">
-                <DropdownMenuItem onClick={open}>Rename or change due date</DropdownMenuItem>
-                {task.removable && (
+                {canEdit && <DropdownMenuItem onClick={open}>Rename or change due date</DropdownMenuItem>}
+                <AddToAskItem pin={{ kind: "task", id: task.task_id, label: task.title }} />
+                {canEdit && task.removable && (
                   <>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem variant="destructive" onClick={() => setAsking(true)}>
@@ -279,6 +283,7 @@ export function MilestoneRow({
     setEditing(true);
   };
   const rowRef = useEscToCancel<HTMLLIElement>(editing, () => setEditing(false));
+  const menu = useRowMenu(canEdit);
 
   return (
     <li
@@ -324,23 +329,26 @@ export function MilestoneRow({
         </span>
       )}
       <span className="-my-1 self-center">
-        {canEdit && !editing && (
+        {menu && !editing && (
           <DropdownMenu>
             <RowMenuTrigger label={`More for ${m.title}`} />
             <DropdownMenuContent align="end" className="w-auto min-w-44">
-              <DropdownMenuItem onClick={open}>{m.source_deadline ? "Rename" : "Rename or change date"}</DropdownMenuItem>
-              <DropdownMenuSub>
-                <DropdownMenuSubTrigger>Status</DropdownMenuSubTrigger>
-                <DropdownMenuSubContent>
-                  <DropdownMenuRadioGroup value={m.status} onValueChange={(v: string) => v !== m.status && save(() => setStatus(m.milestone_id, v))}>
-                    {MILESTONE_STATUS_CHOICES.map((s) => (
-                      <DropdownMenuRadioItem key={s} value={s}>
-                        {PLAN_STATUS_WORDS[s]}
-                      </DropdownMenuRadioItem>
-                    ))}
-                  </DropdownMenuRadioGroup>
-                </DropdownMenuSubContent>
-              </DropdownMenuSub>
+              {canEdit && <DropdownMenuItem onClick={open}>{m.source_deadline ? "Rename" : "Rename or change date"}</DropdownMenuItem>}
+              <AddToAskItem pin={{ kind: "milestone", id: m.milestone_id, label: m.title }} />
+              {canEdit && (
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger>Status</DropdownMenuSubTrigger>
+                  <DropdownMenuSubContent>
+                    <DropdownMenuRadioGroup value={m.status} onValueChange={(v: string) => v !== m.status && save(() => setStatus(m.milestone_id, v))}>
+                      {MILESTONE_STATUS_CHOICES.map((s) => (
+                        <DropdownMenuRadioItem key={s} value={s}>
+                          {PLAN_STATUS_WORDS[s]}
+                        </DropdownMenuRadioItem>
+                      ))}
+                    </DropdownMenuRadioGroup>
+                  </DropdownMenuSubContent>
+                </DropdownMenuSub>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         )}

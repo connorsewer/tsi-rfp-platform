@@ -10,6 +10,7 @@ import type { TurnContext } from "@/lib/ask/turn";
 import type { FailedWrote, Kept, TurnUndo } from "@/lib/ask/undo";
 import type { ChangeRow } from "@/lib/export/changes-view";
 import type { TouchedFact } from "@/lib/facts/fact-home";
+import type { Pin } from "./open-ask";
 import type { TouchedEntry } from "@/lib/library/change-home";
 
 /**
@@ -43,10 +44,18 @@ export interface ShownTurn {
   wrote: FailedWrote | null;
   question: string;
   context: TurnContext | null;
+  /** R2: the records pinned on this message, as they read when it was sent; null until the server's copy is read. */
+  pinned?: Pinned[] | null;
   /** Ask's parts, step by step. */
   parts: Part[];
   /** Streaming now: its citations aren't checked yet, so none are drawn. */
   live: boolean;
+}
+
+/** A pinned record as its turn shows it: what it is, and its name, or none when it read as not found. */
+export interface Pinned {
+  kind: Pin["kind"];
+  label: string | null;
 }
 
 export interface ConversationRow {
@@ -122,6 +131,7 @@ function shown(t: SavedTurn): ShownTurn {
   const mine = t.parts.filter((p) => p.role === "user").map((p) => p.part);
   const text = mine.find((p) => p.type === "text");
   const context = mine.find((p) => p.type === "data-context") as { data?: TurnContext } | undefined;
+  const items = mine.find((p) => p.type === "data-items") as { data?: { items?: Array<{ kind: Pin["kind"]; label?: string | null }> } } | undefined;
   return {
     turn_id: t.turn_id,
     status: t.status,
@@ -134,6 +144,7 @@ function shown(t: SavedTurn): ShownTurn {
     wrote: t.wrote ?? null,
     question: text && "text" in text ? text.text : "",
     context: context?.data ?? null,
+    pinned: items?.data?.items?.map((i) => ({ kind: i.kind, label: i.label ?? null })) ?? [],
     parts: t.parts.filter((p) => p.role === "assistant").map((p) => p.part),
     live: false,
   };
@@ -382,6 +393,7 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
         wrote: null,
         question: message,
         context,
+        pinned: null,
         parts: [],
         live: true,
       };

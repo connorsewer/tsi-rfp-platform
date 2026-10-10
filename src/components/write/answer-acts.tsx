@@ -36,6 +36,7 @@ import { DRAFTER_WORDS_LINE } from "@/lib/draft/authorship-words";
 import { FormError } from "@/components/tsi/form-error";
 import { Tip } from "@/components/tsi/tip";
 import { TextLink, LINK_INLINE } from "@/components/tsi/text-link";
+import { AddToAskItem } from "@/components/ask/add-to-ask";
 
 /** "1,240 characters of 1,000": over the limit it is an error, so it carries the icon (DESIGN.md Color). */
 function Count({ count, limit }: { count: number; limit: number | null }) {
@@ -529,6 +530,7 @@ export function ActionBar(props: ActionBarProps) {
                       {checking ? "Checking now" : "Run checks"}
                     </DropdownMenuItem>
                   )}
+                  <AddToAskItem pin={{ kind: "question", id: props.requirementId, label: props.label ?? "This question" }} />
                 </DropdownMenuContent>
               </DropdownMenu>
             ))}

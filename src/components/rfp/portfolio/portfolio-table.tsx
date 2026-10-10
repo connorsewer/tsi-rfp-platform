@@ -4,6 +4,7 @@ import { columnVisibilityFeature, createColumnHelper, tableFeatures, useTable, t
 import { Clock, ClockAlert, Ellipsis, OctagonAlert } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
+import { AddToAskItem } from "@/components/ask/add-to-ask";
 import { dueInLabel, formatDeadlineTime } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
 import { LifecyclePill } from "@/components/rfp/lifecycle-pill";
@@ -92,6 +93,7 @@ function RowMenu({ row, acts }: { row: PortfolioRow; acts: RowActs }) {
           </DropdownMenuItem>
         )}
         <DropdownMenuItem onClick={() => acts.onCopyLink(row.rfp_id)}>Copy link</DropdownMenuItem>
+        <AddToAskItem pin={{ kind: "rfp", id: row.rfp_id, label: row.rfp_name }} />
       </DropdownMenuContent>
     </DropdownMenu>
   );

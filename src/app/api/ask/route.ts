@@ -7,6 +7,7 @@ import { refusal } from "@/lib/actions/refusals";
 import { mayAct } from "@/lib/ask/acts";
 import { turnChanges } from "@/lib/ask/changes";
 import { askOn } from "@/lib/ask/flag";
+import { ITEM_KINDS, MAX_ITEMS } from "@/lib/ask/items";
 import { withKeepalive } from "@/lib/ask/keepalive";
 import { MAX_MENTIONS } from "@/lib/ask/mentions";
 import { citedIds, sourcesFor } from "@/lib/ask/sources";
@@ -48,6 +49,8 @@ const Context = z.object({
   question_ids: z.array(z.string().max(100)).max(200).optional(),
   // S2d-4: the workflow run from the "/" menu, by its slash; the turn checks it's offered here and the message is its words.
   workflow: z.string().max(40).nullish(),
+  // R2: records pinned with "Add to Ask", by kind and id; the turn reads each through its page's view as the person.
+  items: z.array(z.object({ kind: z.enum(ITEM_KINDS), id: z.string().min(1).max(100), rfp_id: z.string().max(100).nullish() })).max(MAX_ITEMS).optional(),
 });
 
 const Ask = z.object({

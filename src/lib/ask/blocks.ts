@@ -223,8 +223,15 @@ export function turnSoFar(db: Db, turn_id: string): { shown: number; read: Set<s
     .where(and(eq(ask_parts.turn_id, turn_id), sql`json_extract(${ask_parts.part}, '$.type') in ('tool-ask_show', 'tool-page_read')`, sql`json_extract(${ask_parts.part}, '$.output.ok') = 1`))
     .all()
     .map((r) => r.part as { type: string; input?: { path?: unknown } });
+  // R2: a record pinned on the person's message was read on its page as they sent it (items.ts' ITEMS_PART), so that page counts as read.
+  const pinned = db
+    .select({ part: ask_parts.part })
+    .from(ask_parts)
+    .where(and(eq(ask_parts.turn_id, turn_id), sql`json_extract(${ask_parts.part}, '$.type') = 'data-items'`))
+    .all()
+    .flatMap((r) => ((r.part as { data?: { items?: Array<{ path?: unknown; data?: unknown }> } }).data?.items ?? []).flatMap((i) => (typeof i.path === "string" && "data" in i ? [pageKey(i.path)] : [])));
   return {
     shown: parts.filter((p) => p.type === "tool-ask_show").length,
-    read: new Set(parts.flatMap((p) => (p.type === "tool-page_read" && typeof p.input?.path === "string" ? [pageKey(p.input.path)] : []))),
+    read: new Set([...parts.flatMap((p) => (p.type === "tool-page_read" && typeof p.input?.path === "string" ? [pageKey(p.input.path)] : [])), ...pinned]),
   };
 }
