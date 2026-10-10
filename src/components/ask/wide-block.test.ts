@@ -33,6 +33,14 @@ describe("the workspace (R9)", () => {
     expect(shell).toMatch(/inert=\{\(full && roomy && \(!three \|\| covered\)\) \|\| undefined\}/);
   });
 
+  it("takes the conversation under a wide table out of the tab and reading order, keeping the column and the live region live", () => {
+    expect(panel).toMatch(/const overConversation = !!wide && !wide\.awaitingFull && !onCanvasNow/);
+    expect(panel).toMatch(/<div ref=\{live\} aria-live="polite" className="sr-only" \/>\s*\{\/\*[^*]*\*\/\}\s*<div inert=\{overConversation \|\| undefined\}/);
+    expect(panel).toMatch(/\{overConversation && <div className="absolute inset-0 z-10">/);
+    // The conversations column sits beside, before the covered part, never inside it.
+    expect(panel.indexOf("<ConversationsColumn")).toBeLessThan(panel.indexOf("inert={overConversation"));
+  });
+
   it("puts the canvas and the wide table outside any live region or tablist (the panel keeps its one)", () => {
     const canvas = shell.slice(shell.indexOf('id="ask-canvas"') - 200, shell.indexOf('id="ask-canvas"') + 200);
     expect(canvas).not.toMatch(/aria-live|role="tablist"|role="status"/);
