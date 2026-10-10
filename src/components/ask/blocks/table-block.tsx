@@ -55,20 +55,23 @@ function CellView({ cell, type, zone }: { cell: Cell; type: ColumnType; zone: st
  * D-191: the one control that puts this table on the person's Insights, filled again from its page
  * each time Insights opens, and takes it off again. It shows once the app knows which it is, so a
  * table already there never offers a second Add; with Ask's tables off or signed out it isn't drawn.
+ * Until the app knows, its place is held empty, so the control lands without moving the header.
  */
 function AddToInsights({ turn_id, call, say }: { turn_id: string; call: string; say: (line: string) => void }) {
   const insights = useInsightsAdd();
-  // undefined until the server says; null when it isn't on Insights; its id when it is.
-  const [table, setTable] = useState<string | null | undefined>(undefined);
+  // undefined until the server says; false when it couldn't; null when it isn't on Insights; its id when it is.
+  const [table, setTable] = useState<string | null | false | undefined>(undefined);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     let live = true;
-    void insights.added(turn_id).then((added) => live && setTable(added ? (added[call] ?? null) : undefined));
+    void insights.added(turn_id).then((added) => live && setTable(added ? (added[call] ?? null) : false));
     return () => {
       live = false;
     };
   }, [insights, turn_id, call]);
-  if (!insights.on || table === undefined) return null;
+  if (!insights.on || table === false) return null;
+  // The Action's own size (icon-xs), held empty and unseen: nothing a guessed Add would claim.
+  if (table === undefined) return <span aria-hidden data-held className="size-6 shrink-0 self-center" />;
 
   const press = async () => {
     if (busy) return;

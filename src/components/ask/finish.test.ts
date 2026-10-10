@@ -58,4 +58,12 @@ describe("Ask's finish pass", () => {
     expect(html).toContain(">Ask</h2>");
     expect(html).not.toContain("title=");
   });
+
+  it("holds Add to Insights' place empty until the app knows which it is, and draws nothing where it can't be added", () => {
+    const table = read("src/components/ask/blocks/table-block.tsx");
+    const add = table.slice(table.indexOf("function AddToInsights"), table.indexOf("export function TableBlockView"));
+    expect(add).toContain("if (!insights.on || table === false) return null;");
+    expect(add).toContain('if (table === undefined) return <span aria-hidden data-held className="size-6 shrink-0 self-center" />;');
+    expect(add).toContain("setTable(added ? (added[call] ?? null) : false)");
+  });
 });
