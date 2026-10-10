@@ -127,7 +127,7 @@ function List({ current, rfpId, zone, onPick, onChanged, onDeleted, onClose }: L
       <ul ref={list} aria-label="Your conversations" className="-mx-1 max-h-80 overflow-y-auto">
         {rows?.length === 0 && <li className="px-2 py-1.5 text-meta text-tertiary">{empty}</li>}
         {rows?.map((c) => (
-          <Row key={c.conversation_id} c={c} zone={zone} current={c.conversation_id === current} onStep={step} onPick={() => (onPick(c.conversation_id), onClose())} onReplace={replace} onDeleted={() => (setRows((r) => (r ?? []).filter((x) => x.conversation_id !== c.conversation_id)), onDeleted(c.conversation_id))} />
+          <Row key={c.conversation_id} c={c} zone={zone} current={c.conversation_id === current} onStep={step} onPick={() => (onPick(c.conversation_id), onClose())} onReplace={replace} onDeleted={() => (setRows((r) => (r ?? []).filter((x) => x.conversation_id !== c.conversation_id)), field.current?.focus(), onDeleted(c.conversation_id))} />
         ))}
       </ul>
       {more && !searching && (
@@ -204,7 +204,12 @@ function Row({ c, zone, current, onStep, onPick, onReplace, onDeleted }: { c: It
     <li className={cn("group flex flex-wrap items-center gap-x-1 rounded-sm pr-1 hover:bg-surface-hover", current && "bg-surface-selected")}>
       <button type="button" data-open-row onClick={onPick} onKeyDown={(e) => onStep(e, e.currentTarget)} aria-current={current || undefined} className="flex min-w-0 flex-1 flex-col items-start rounded-sm px-2 py-1.5 text-left outline-none focus-visible:focus-ring">
         <span className="flex w-full min-w-0 items-center gap-1.5">
-          {c.pinned_at && <Pin aria-label="Pinned" className="size-3 shrink-0 text-tertiary" />}
+          {c.pinned_at && (
+            <>
+              <Pin aria-hidden className="size-3 shrink-0 text-tertiary" />
+              <span className="sr-only">Pinned</span>
+            </>
+          )}
           <span className="min-w-0 truncate text-table">{title}</span>
         </span>
         {c.matched && <span className="w-full truncate text-meta text-muted-foreground">{c.matched}</span>}
