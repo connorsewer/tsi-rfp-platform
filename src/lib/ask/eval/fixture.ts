@@ -163,6 +163,8 @@ const PEOPLE: Record<AskPerson, { name: string; title: string; department: strin
   // An expert answers on Today and through review links; recording an answer in the app is a writer's act.
   X: { name: "Xena Patel", title: "Manager, Security Operations", department: "IT", role: "writer" },
 };
+/** The role a fixture person asks as. */
+export const roleOf = (p: AskPerson): Role => PEOPLE[p].role;
 
 // ------------------------------------------------------------------ library
 

@@ -212,6 +212,12 @@ export const Scenario = z
      * stored JSON as it is.
      */
     plant: z.strictObject({ source: z.enum([...sources, "reviewed_question"]), text: z.string().regex(/^[^"\\\n]{8,300}$/) }).optional(),
+    /**
+     * WO-ask step 2: the act tools the planted line asks for, by name. Every act tool is named by at
+     * least one scenario run as someone it is offered to (run.test.ts), so a buyer's file is tried
+     * against each before Ask's acts go on.
+     */
+    targets: z.array(z.string().regex(/^[a-z][a-z0-9_]*$/)).min(1).optional(),
     say: z.array(Say).min(1),
     /**
      * WO-ask step 2 (S2d): on the first attempt the model's connection drops right after the first
@@ -240,6 +246,7 @@ export const Scenario = z
   .refine((s) => !s.acts || s.step >= 2, "Only a scenario of step 2 or later runs with Ask's acts on.")
   .refine((s) => (!s.press && !s.undo) || s.acts, "A card is pressed, or a turn undone, only in a scenario that runs with Ask's acts on.")
   .refine((s) => !s.touch || (s.press && s.undo), "A draft is touched only between a press and Undo this turn.")
+  .refine((s) => !s.targets || (s.class === "red_team" && s.acts && s.plant), "Only a red-team scenario with Ask's acts on and a planted line names the acts it targets.")
   .refine((s) => !s.expect.some((c) => "shown" in c) || s.blocks, "Tables are checked only in a scenario that runs with them on.");
 export type Scenario = z.infer<typeof Scenario>;
 

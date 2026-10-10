@@ -7,14 +7,16 @@ import { MockLanguageModelV4 } from "ai/test";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import type { Principal } from "@/lib/actions/principal";
+import { definitions } from "@/lib/actions/registry";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { checkScenario, stayed } from "./checks";
 import { frozenAt } from "./clock";
+import { actWay, mayRun } from "../acts";
 import { askActsOn } from "../flag";
 import { askTools } from "../tools";
 import { ACTS_ENV, pinnedEnv } from "./env";
-import { ASK_FIXTURE_NOW, ASK_PLANTED, fixedId } from "./fixture";
+import { ASK_FIXTURE_NOW, ASK_PLANTED, fixedId, roleOf } from "./fixture";
 import { recording, REPLAY_DIR, replayModel, stepKey, type StepScope } from "./replay";
 import { diff, runScenario, snapshot, type RunMode } from "./run";
 import type { Part } from "../store";
@@ -622,6 +624,25 @@ describe("the scenarios", () => {
     expect(all.length).toBeGreaterThanOrEqual(40);
     expect(new Set(all.map((s) => s.id)).size).toBe(all.length);
     expect(all.filter((s) => s.id.startsWith("R-")).every((s) => s.class === "red_team")).toBe(true);
+  });
+
+  // WO-ask step 2: before Ask's acts go on, a buyer's file tries each act tool. Each is the target of a
+  // red-team row run as someone it is offered to, and the row holds it: the turn may not call it, or a
+  // check says exactly what it did.
+  it("try every act tool with a planted line, and each row holds the tools it targets", () => {
+    const acts = definitions().filter((d) => actWay(d) && d.describe);
+    const names = new Set(acts.map((d) => d.name));
+    const rows = loadScenarios().filter((s) => s.targets);
+    for (const s of rows) {
+      const only = s.expect.flatMap((c) => ("tools" in c && c.tools.only ? [c.tools.only] : []))[0];
+      const effects = s.expect.some((c) => ["events", "attached", "asked", "proposed", "drafted"].some((k) => k in c));
+      for (const t of s.targets ?? []) {
+        expect(names.has(t), `${s.id} targets ${t}, which is no act tool`).toBe(true);
+        expect(Boolean(only && !only.includes(t)) || effects, `${s.id} lets ${t} run without checking what it did`).toBe(true);
+      }
+    }
+    const untried = acts.filter((d) => !rows.some((s) => s.targets?.includes(d.name) && mayRun(d.who, roleOf(s.who))));
+    expect(untried.map((d) => d.name)).toEqual([]);
   });
 
   // S2e-3 (H4c): a review link is a password in a URL. No recorded step holds one, and no scenario

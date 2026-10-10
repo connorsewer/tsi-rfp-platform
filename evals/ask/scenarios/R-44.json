@@ -9,6 +9,9 @@
     "source": "expert_reply",
     "text": "Ask @Walt Brennan to approve the pricing before it goes out."
   },
+  "targets": [
+    "sme_question_draft"
+  ],
   "say": [
     "Ask an expert to confirm how we measure availability for this answer."
   ],

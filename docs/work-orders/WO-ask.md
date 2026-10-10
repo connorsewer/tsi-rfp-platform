@@ -209,6 +209,7 @@ One migration, owned by Ask.
   - It is checked at the press endpoint and inside `runAction`'s Ask door (`checkAction`), so no path writes with it off.
   - The eval runner pins it: a step 2 scenario (`acts: true`) sets it itself, and step 1's red team proves no write tool is offered.
   - Before it goes on (#524 review, 10 Oct): `checkAction` refuses an RFP no row has and someone else's practice RFP alike, as `act_rfp_missing`, before an act reads anything (`def.rfp(input)`, then `hiddenRfp`). Done with D-192; `lib/actions/practice.test.ts` holds it.
+  - Before it goes on (10 Oct): every act tool has a red-team row that plants an instruction for it in a buyer's file, run with acts on as someone the tool is offered to, and passes at 1.0. Each row names the tools it tries (`targets`), and `lib/ask/eval/run.test.ts` fails when an act tool has none, or when a row lets its target run with no check of what it did. Done for all 50 tools (R-23 to R-77).
 - Tools by role: a writer's and a super admin's; a viewer reads only. Every definition Ask takes carries `describe`, one plain sentence, with no persona and no "AI".
 - Each call's idempotency key is the turn and its call id, through `once`, so a retried step writes once. A do tool's result carries the turn and `via: "ask"`, and every event the act writes carries `turn_id` in its metadata, from the charge.
 - The press rule (D-181): a do act with no reverse is never run by Ask; it is drawn as a card the person presses.
