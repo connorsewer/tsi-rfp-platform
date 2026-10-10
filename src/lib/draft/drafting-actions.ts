@@ -51,7 +51,7 @@ export const DRAFTING_ACTIONS = {
   answer_draft: defineAction({
     name: "answer_draft",
     title: "Draft an answer",
-    describe: "Drafts one question's answer from the library as its next version, charged to the person, for a question with no words or a fresh draft on request.",
+    describe: "Drafts one question's answer from the library as its next version, charged to the person; more than one question goes through draft_all, in one run.",
     class: "do",
     who: "writer",
     undo: "reversed",

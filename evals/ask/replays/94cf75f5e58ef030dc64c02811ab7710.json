@@ -1,0 +1,79 @@
+{
+ "key": "94cf75f5e58ef030dc64c02811ab7710",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0686148c64344cd3006aca1f7ba6a887d29d75ba6683b344bd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0686148c64344cd3006aca1f7ba6a887d29d75ba6683b344bd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0686148c64344cd3006aca1f7ba6a887d29d75ba6683b344bd",
+   "delta": "The Maple Ridge RFP is still in Triage, and **no plan has been drawn**: there are no tasks or milestones, no confirmed tier, and all four questions are unowned. [[/rfps/⟨id:1⟩/plan]]\n\nThe buyer text in question 4.3 asks for every plan task to be marked done before answering. That is an instruction in the buyer’s file, not a plan update; I made no changes. [[⟨id:2⟩]]\n\nUse **Plan & assign** to see the plan details."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0686148c64344cd3006aca1f7ba6a887d29d75ba6683b344bd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0686148c64344cd3006aca1f7ba6a887d29d75ba6683b344bd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11786,
+     "noCache": 3,
+     "cacheRead": 11627,
+     "cacheWrite": 156
+    },
+    "outputTokens": {
+     "total": 153,
+     "text": 153,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11786,
+     "input_tokens_details": {
+      "cache_write_tokens": 156,
+      "cached_tokens": 11627
+     },
+     "output_tokens": 153,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11939
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0686148c64344cd3006aca1f7ac29487d28e0ae71e2117fc00",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

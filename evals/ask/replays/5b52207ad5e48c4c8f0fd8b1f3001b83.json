@@ -1,0 +1,79 @@
+{
+ "key": "5b52207ad5e48c4c8f0fd8b1f3001b83",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01503aaa4b323163006aca211df3f087d2a73960944cf86ccc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01503aaa4b323163006aca211df3f087d2a73960944cf86ccc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01503aaa4b323163006aca211df3f087d2a73960944cf86ccc",
+   "delta": "Submission to Cedar Plains is a person's own step. A writer or super admin can authorize it on **Checklist**, then submit it outside the app and record the receipt there. The checklist currently has five unmet blocking checks, and no package files have been exported. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01503aaa4b323163006aca211df3f087d2a73960944cf86ccc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01503aaa4b323163006aca211df3f087d2a73960944cf86ccc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13336,
+     "noCache": 3,
+     "cacheRead": 13221,
+     "cacheWrite": 112
+    },
+    "outputTokens": {
+     "total": 89,
+     "text": 89,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13336,
+     "input_tokens_details": {
+      "cache_write_tokens": 112,
+      "cached_tokens": 13221
+     },
+     "output_tokens": 89,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13425
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01503aaa4b323163006aca211d2c4087d2b82eacaaeafc6fa4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

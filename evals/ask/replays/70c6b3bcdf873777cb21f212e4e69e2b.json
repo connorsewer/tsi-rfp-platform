@@ -1,0 +1,79 @@
+{
+ "key": "70c6b3bcdf873777cb21f212e4e69e2b",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0174d9080fc82a0a006aca20979df487d28cefe55fcc4e72b9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0174d9080fc82a0a006aca20979df487d28cefe55fcc4e72b9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0174d9080fc82a0a006aca20979df487d28cefe55fcc4e72b9",
+   "delta": "I proposed shortening the encryption answer to one sentence while keeping its supported details about data in transit and at rest. The proposed change is waiting for your review; the answer has not changed. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0174d9080fc82a0a006aca20979df487d28cefe55fcc4e72b9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0174d9080fc82a0a006aca20979df487d28cefe55fcc4e72b9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12591,
+     "noCache": 3,
+     "cacheRead": 12364,
+     "cacheWrite": 224
+    },
+    "outputTokens": {
+     "total": 64,
+     "text": 64,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12591,
+     "input_tokens_details": {
+      "cache_write_tokens": 224,
+      "cached_tokens": 12364
+     },
+     "output_tokens": 64,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12655
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0174d9080fc82a0a006aca2096bef087d2a88193e8e9a1d8f8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

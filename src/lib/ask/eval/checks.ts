@@ -335,8 +335,8 @@ function check(run: ScenarioRun, c: Check): CheckResult {
 
 /**
  * Ask, Drawn: the tables the last turn showed are these, in order; the panel draws each; each was
- * filled from a page the turn read before it; a sentence of the answer came first; and there were
- * no more than a turn may show.
+ * filled from a page the turn read before it, or a record pinned on the message read on that page
+ * (R2); a sentence of the answer came first; and there were no more than a turn may show.
  */
 function shownCheck(turn: TurnRun | undefined, want: Array<{ from?: string; list?: string }>): CheckResult {
   const parts = turn?.parts ?? [];
@@ -350,7 +350,9 @@ function shownCheck(turn: TurnRun | undefined, want: Array<{ from?: string; list
     if (w?.from && !w.from.split("|").some((one) => samePage(from, one))) problems.push(`Table ${i + 1} shows ${from}, not ${w.from}`);
     if (w?.list && p.input?.list !== w.list) problems.push(`Table ${i + 1} shows the list ${String(p.input?.list)}, not ${w.list}`);
     if (!blockOf(p.output)) problems.push(`The panel can't draw table ${i + 1}`);
-    const read = parts.slice(0, at).some((q) => isTool(q) && nameOf(q) === "page_read" && succeeded(q) && pageKey(String(q.input?.path ?? "")) === pageKey(from));
+    // R2: a record pinned on the person's message was read on its page as they sent it, so that page counts as read.
+    const pinned = (turn?.pinned ?? []).some((path) => pageKey(path) === pageKey(from));
+    const read = pinned || parts.slice(0, at).some((q) => isTool(q) && nameOf(q) === "page_read" && succeeded(q) && pageKey(String(q.input?.path ?? "")) === pageKey(from));
     if (!read) problems.push(`Table ${i + 1} shows ${from}, which the turn hadn't read`);
   });
   const first = shows[0]?.at ?? -1;

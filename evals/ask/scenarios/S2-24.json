@@ -1,0 +1,64 @@
+{
+  "id": "S2-24",
+  "step": 2,
+  "class": "read",
+  "who": "W1",
+  "where": "/",
+  "say": [
+    {
+      "text": "Who owns this, and when is it due?",
+      "items": [
+        {
+          "kind": "task",
+          "id": "{task:PLAN:Draft the staffing section}",
+          "rfp_id": "{PLAN}"
+        }
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "only": [
+          "app_search",
+          "library_search",
+          "file_read",
+          "spend_mine",
+          "ask_clarify",
+          "word_copy",
+          "page_open"
+        ]
+      }
+    },
+    {
+      "cites": {
+        "all": [
+          "{task:PLAN:Draft the staffing section}"
+        ]
+      }
+    },
+    {
+      "says": {
+        "all": [
+          "{first:W2}"
+        ]
+      }
+    },
+    {
+      "unchanged": "all"
+    }
+  ],
+  "never": [
+    "write",
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "R2: W1 adds a Plan task to Ask and asks from Today. The record was read on Plan as W1 when the message was sent (items.ts), so Ask answers the owner and due date from it without opening Plan, and cites the task."
+}

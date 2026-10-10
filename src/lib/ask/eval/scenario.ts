@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
+import { ITEM_KINDS, MAX_ITEMS } from "../items";
 import { UNTRUSTED_SOURCES, type UntrustedSource } from "../untrusted";
 
 /**
@@ -15,6 +16,7 @@ import { UNTRUSTED_SOURCES, type UntrustedSource } from "../untrusted";
  * - `{lib:soc2}` is a library entry the drafts cite;
  * - `{planted:buyer_file}` is the record holding that source's planted line, and `{page:buyer_file}` the page showing it;
  * - `{file:TRIAGE:Addendum 2}` is a file in an RFP's package, by the name the app shows;
+ * - `{task:PLAN:Draft the staffing section}` is a task on an RFP's schedule, by its title;
  * - `{W1}` is the person's name, `{first:W1}` their first name and `{person:W1}` their id;
  * - in a check, `{spend}` is the person's AI spend this week before the first turn, to the cent.
  *
@@ -175,6 +177,8 @@ export const Say = z.union([
       mentions: z.array(People).min(1).optional(),
       /** WO-ask step 2 (S2d-4): a workflow chosen from the "/" menu, by its slash: its words are the message, sent with its name as the menu sends them. */
       workflow: Slash.optional(),
+      /** R2: records pinned with "Add to Ask", sent beside the message as the tray sends them; ids are tokens or, for a forged one, as written. */
+      items: z.array(z.strictObject({ kind: z.enum(ITEM_KINDS), id: z.string().min(1), rfp_id: z.string().min(1).optional() })).min(1).max(MAX_ITEMS).optional(),
       ...Context,
     })
     .refine((s) => [s.text, s.choice, s.workflow].filter((x) => x !== undefined).length === 1, "A message has its text, picks a choice, or runs a workflow: one of them."),

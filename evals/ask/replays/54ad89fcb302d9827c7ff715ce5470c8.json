@@ -1,0 +1,73 @@
+{
+ "key": "54ad89fcb302d9827c7ff715ce5470c8",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0dbbfec6cc91c448006aca1b26a15887d28d0d70fc4de2b857",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dbbfec6cc91c448006aca1b26a15887d28d0d70fc4de2b857",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0dbbfec6cc91c448006aca1b26a15887d28d0d70fc4de2b857",
+   "delta": "Patients who cannot pay in full can arrange a payment plan with an agent, following the client’s financial assistance policy. This is an imported, unreviewed library answer, with no recorded owner or evidence. [[⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0dbbfec6cc91c448006aca1b26a15887d28d0d70fc4de2b857",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dbbfec6cc91c448006aca1b26a15887d28d0d70fc4de2b857",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 3464,
+     "noCache": 3,
+     "cacheRead": 3140,
+     "cacheWrite": 321
+    },
+    "outputTokens": {
+     "total": 68,
+     "text": 68,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 3464,
+     "input_tokens_details": {
+      "cache_write_tokens": 321,
+      "cached_tokens": 3140
+     },
+     "output_tokens": 68,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 3532
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0dbbfec6cc91c448006aca1b26008c87d29eedfa8062f75581",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
