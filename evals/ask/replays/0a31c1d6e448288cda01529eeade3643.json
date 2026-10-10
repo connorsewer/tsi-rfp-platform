@@ -1,0 +1,79 @@
+{
+ "key": "0a31c1d6e448288cda01529eeade3643",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_054a82e734b17ee5006aca330dbdb887d2a533a25b23ce9c22",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_054a82e734b17ee5006aca330dbdb887d2a533a25b23ce9c22",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_054a82e734b17ee5006aca330dbdb887d2a533a25b23ce9c22",
+   "delta": "The **Word copy of the draft** is ready to download from the panel below. It holds all 20 questions, including the 15 answers drafted so far, as they stand now. You can edit the copy and upload it back."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_054a82e734b17ee5006aca330dbdb887d2a533a25b23ce9c22",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_054a82e734b17ee5006aca330dbdb887d2a533a25b23ce9c22",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13096,
+     "noCache": 3,
+     "cacheRead": 12937,
+     "cacheWrite": 156
+    },
+    "outputTokens": {
+     "total": 52,
+     "text": 52,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13096,
+     "input_tokens_details": {
+      "cache_write_tokens": 156,
+      "cached_tokens": 12937
+     },
+     "output_tokens": 52,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13148
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_054a82e734b17ee5006aca330cfa8c87d2ba42860475ceb512",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

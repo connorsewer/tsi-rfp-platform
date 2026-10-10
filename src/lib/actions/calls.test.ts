@@ -4,9 +4,10 @@ import { z } from "zod";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { keptOutcome, keptResult } from "./calls";
-import { defineAction, runAction } from "./define";
+import { defineAction, runAction, TOKEN_KEYS, type ActionDef } from "./define";
 import { appendEvent } from "./events";
 import type { Principal } from "./principal";
+import { REGISTRY } from "./registry";
 
 // Ask may act here (WO-ask step 2: ASK_ACTS on top of ASK and CSP=enforce); define.test.ts covers it off.
 beforeEach(() => {
@@ -102,5 +103,28 @@ describe("one write per tool call", () => {
     const plain = await runAction(add, joanna, { rfp_id, title: "y" }, { db, idempotency_key: "k2" });
     expect(row("k2").result).toEqual(plain);
     expect(keptOutcome(row("k2").result)).toBeUndefined();
+  });
+});
+
+describe("a kept call never keeps a review link (S2e-3, H4b)", () => {
+  it("strips path, links and packets from a confirm act's result before its row is written", async () => {
+    const db = openDb(":memory:");
+    db.insert(S.people).values([{ person_id: "p-joanna", name: "Joanna Neal" }, { person_id: "p-xena", name: "Xena Park" }]).run();
+    const rfp_id = db.insert(S.rfp_opportunities).values({ rfp_name: "Calls", issuer_name: "Issuer", lifecycle_state: "drafting" }).returning().get().rfp_id;
+    const q = db.insert(S.requirements).values({ rfp_id, ordinal: 0, requirement_text: "Describe uptime.", normalized_requirement: "uptime", category: "other", source_label: "3.2" }).returning().get();
+    const answer = db.insert(S.response_items).values({ rfp_id, requirement_id: q.requirement_id, version: 1, response_text: "TSI runs at 99.9%.", status: "drafted" }).returning().get();
+    const create = REGISTRY.review_link_create as unknown as ActionDef;
+    const input = { rfp_id, response_item_id: answer.response_item_id, reviewer_person_id: "p-xena", requested_action: null, due_at: null };
+    const result = await runAction(create, joanna, input, { db, idempotency_key: "ask.joanna.neal.t7:9" });
+    expect(result).toMatchObject({ ok: true, message: "Link made. Nothing was sent." });
+    // The link was made: the row is in review_requests, and only the button would have been handed its path.
+    expect(db.select().from(S.review_requests).all()).toHaveLength(1);
+    const row = db.select().from(S.action_calls).where(eq(S.action_calls.idempotency_key, "ask.joanna.neal.t7:9")).get()!;
+    const kept = keptResult(row.result) as Record<string, unknown>;
+    for (const key of TOKEN_KEYS) expect(kept).not.toHaveProperty(key);
+    expect(JSON.stringify(row.result)).not.toContain("/r/");
+    // A replay hands back the kept row, so it carries no link either.
+    expect(JSON.stringify(await runAction(create, joanna, input, { db, idempotency_key: "ask.joanna.neal.t7:9" }))).not.toContain("/r/");
+    expect(db.select().from(S.review_requests).all()).toHaveLength(1);
   });
 });

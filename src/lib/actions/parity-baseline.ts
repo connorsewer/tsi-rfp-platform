@@ -2,6 +2,11 @@
  * The server actions from before WO-ask step 0a that have no definition yet ("not yet"). This list only
  * shrinks: convert an area to definitions and take its lines off; a new action is defined, never added
  * here (`parity.test.ts` fails on both). Sorted, keyed as `shell/action-scan.ts` keys them.
+ *
+ * Two lines here are twins of acts already defined, waiting for their own area's conversion, not
+ * drift: `content/[id]` createItemReviewLink and `content/bulk-actions.ts` bulkSendForReview call the
+ * same link functions as `review_link_create` and `review_link_send_entries` (S2e-3), and the
+ * library area's conversion serves them from those definitions unchanged.
  */
 export const NOT_YET: readonly string[] = [
   // app/content/[id]/actions.ts
@@ -88,20 +93,6 @@ export const NOT_YET: readonly string[] = [
   "app/rfps/[rfp_id]/decision/actions.ts runTierRecommendation",
   "app/rfps/[rfp_id]/decision/actions.ts submitBidDecision",
   "app/rfps/[rfp_id]/decision/actions.ts submitPreDecisionAuthorization",
-  // app/rfps/[rfp_id]/drafting/library/actions.ts
-  "app/rfps/[rfp_id]/drafting/library/actions.ts sendForReview",
-  "app/rfps/[rfp_id]/drafting/library/actions.ts sendToOwners",
-  // app/rfps/[rfp_id]/drafting/proposal/actions.ts
-  "app/rfps/[rfp_id]/drafting/proposal/actions.ts saveProposalAct",
-  // app/rfps/[rfp_id]/drafting/registry/actions.ts
-  "app/rfps/[rfp_id]/drafting/registry/actions.ts adoptProposalAct",
-  "app/rfps/[rfp_id]/drafting/registry/actions.ts changeFactValueAct",
-  "app/rfps/[rfp_id]/drafting/registry/actions.ts confirmFactAct",
-  "app/rfps/[rfp_id]/drafting/registry/actions.ts dismissProposalAct",
-  "app/rfps/[rfp_id]/drafting/registry/actions.ts setFactOwnerAct",
-  // app/rfps/[rfp_id]/drafting/review-link-actions.ts
-  "app/rfps/[rfp_id]/drafting/review-link-actions.ts createReviewLink",
-  "app/rfps/[rfp_id]/drafting/review-link-actions.ts withdrawReviewLink",
   // app/rfps/[rfp_id]/export/actions.ts
   "app/rfps/[rfp_id]/export/actions.ts uploadEditedCopy",
   // app/rfps/[rfp_id]/extraction/actions.ts

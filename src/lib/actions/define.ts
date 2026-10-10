@@ -87,9 +87,16 @@ export interface ActionDef<S extends z.ZodType = z.ZodType, R = unknown> {
   /**
    * What stays once a do act with no reverse has run, the consequence its card names beside "Can't
    * be undone" (WO-ask step 2): "The plan's tasks and milestones are replaced." Every such act has one
-   * (`define.test.ts`); an act Undo this turn reverses has none.
+   * (`define.test.ts`); an act Undo this turn reverses has none. A confirm act may say one too, for its
+   * always-human card (step 3), when its run changes more than the record a person vouches for (S2e-3).
    */
   readonly lasting?: string;
+  /**
+   * Input only a person at the act's own button sends (S2e-3): a check on the parsed input that
+   * refuses every other caller, Ask, an outside agent and a background run alike. It runs in
+   * `checkAction`, so a card is never made for that input and no press or run gets past it.
+   */
+  readonly buttonOnly?: (input: z.output<S>) => ActionRefusal | undefined;
   /** The input fields a person may change on the card before pressing; every other field is fixed. */
   readonly editable?: readonly (keyof z.output<S> & string)[];
   /**
@@ -135,8 +142,8 @@ const withField: z.core.$ZodErrorMap = (iss) => {
 
 /**
  * The first steps of `runAction`, which a card also takes before it is made and again when it is
- * pressed: Ask may act at all, the input is parsed, `who` is checked, and a closed RFP is refused
- * unless the definition says `closedOk`.
+ * pressed: Ask may act at all, the input is parsed, `who` is checked, a closed RFP is refused
+ * unless the definition says `closedOk`, and input only a button sends is refused to anyone else.
  */
 export function checkAction<S extends z.ZodType>(def: ActionDef<S, unknown>, principal: Principal, raw: unknown, db: Db): { ok: true; input: z.output<S> } | ActionRefusal {
   // WO-ask step 2: Ask's door is open only while Ask may act (`askActsOn`). Checked here as well as by the
@@ -154,6 +161,8 @@ export function checkAction<S extends z.ZodType>(def: ActionDef<S, unknown>, pri
     const state = db.select({ s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()?.s;
     if (isClosed(state)) return closedRefusal(state);
   }
+  const theirs = principal.via === "button" ? undefined : def.buttonOnly?.(input);
+  if (theirs) return theirs;
   return { ok: true, input };
 }
 

@@ -88,6 +88,16 @@ export const ACT_PAGE: Record<string, string> = {
   answer_revise_version: "/rfps/[rfp_id]/drafting",
   owner_undo_batch: "/rfps/[rfp_id]/drafting",
   change_decide: "/rfps/[rfp_id]/drafting/changes",
+  // S2e-3: review links, and the registry's super-admin acts (listed for a writer too).
+  review_link_create: "/rfps/[rfp_id]/drafting",
+  review_link_send_entries: "/rfps/[rfp_id]/drafting/library",
+  review_link_send_to_owners: "/rfps/[rfp_id]/drafting/library",
+  review_link_withdraw: "/rfps/[rfp_id]/review",
+  fact_confirm: "/content/facts",
+  fact_set_owner: "/content/facts",
+  fact_change_value: "/content/facts",
+  fact_adopt_proposal: "/content/facts",
+  fact_dismiss_proposal: "/content/facts",
 };
 
 /**

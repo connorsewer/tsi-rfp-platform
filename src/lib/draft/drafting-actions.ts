@@ -56,7 +56,7 @@ export const DRAFTING_ACTIONS = {
     who: "writer",
     undo: "reversed",
     input: z.object({ rfp_id, requirement_id }),
-    preview: (i, { db }) => P.draftPreview(db, i),
+    preview: (i, { db, principal }) => P.draftPreview(db, i, principal),
     rfp: onRfp,
     refresh: rfpAndToday,
     run: async (i, { db, principal, gateway }): Promise<Said> => {

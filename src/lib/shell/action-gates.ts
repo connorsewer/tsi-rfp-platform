@@ -126,8 +126,8 @@ export const ACTION_GATES: Record<string, GateSet> = {
   // app/rfps/[rfp_id]/drafting/governance-actions.ts
   "app/rfps/[rfp_id]/drafting/governance-actions.ts runGovernanceChecks": ["writer"],
   // app/rfps/[rfp_id]/drafting/library/actions.ts
-  "app/rfps/[rfp_id]/drafting/library/actions.ts sendForReview": ["acting"],
-  "app/rfps/[rfp_id]/drafting/library/actions.ts sendToOwners": ["acting"],
+  "app/rfps/[rfp_id]/drafting/library/actions.ts sendForReview": ["writer"],
+  "app/rfps/[rfp_id]/drafting/library/actions.ts sendToOwners": ["writer"],
   // app/rfps/[rfp_id]/drafting/owner-actions.ts
   "app/rfps/[rfp_id]/drafting/owner-actions.ts assignOwnerGroup": ["writer"],
   "app/rfps/[rfp_id]/drafting/owner-actions.ts assignQuestionOwner": ["writer"],
@@ -144,8 +144,8 @@ export const ACTION_GATES: Record<string, GateSet> = {
   "app/rfps/[rfp_id]/drafting/registry/actions.ts dismissProposalAct": ["superAdmin"],
   "app/rfps/[rfp_id]/drafting/registry/actions.ts setFactOwnerAct": ["superAdmin"],
   // app/rfps/[rfp_id]/drafting/review-link-actions.ts
-  "app/rfps/[rfp_id]/drafting/review-link-actions.ts createReviewLink": ["acting"],
-  "app/rfps/[rfp_id]/drafting/review-link-actions.ts withdrawReviewLink": ["acting"],
+  "app/rfps/[rfp_id]/drafting/review-link-actions.ts createReviewLink": ["writer"],
+  "app/rfps/[rfp_id]/drafting/review-link-actions.ts withdrawReviewLink": ["writer"],
   // app/rfps/[rfp_id]/export/actions.ts
   "app/rfps/[rfp_id]/export/actions.ts uploadEditedCopy": ["acting"],
   // app/rfps/[rfp_id]/extraction/actions.ts

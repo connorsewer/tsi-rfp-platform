@@ -1,0 +1,79 @@
+{
+ "key": "d71b710ca8ee5c3cea146058a15ba2d2",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f0cb248371b042c006aca3161dbc887d2aecb34a8cf372352",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f0cb248371b042c006aca3161dbc887d2aecb34a8cf372352",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f0cb248371b042c006aca3161dbc887d2aecb34a8cf372352",
+   "delta": "I drafted a question to Xena Patel asking how hosted-system availability is measured and what statement we can substantiate. It waits on Review for a person to approve sending it. [[⟨id:2⟩]] Undo this turn reverses the draft."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f0cb248371b042c006aca3161dbc887d2aecb34a8cf372352",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f0cb248371b042c006aca3161dbc887d2aecb34a8cf372352",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13603,
+     "noCache": 3,
+     "cacheRead": 13249,
+     "cacheWrite": 351
+    },
+    "outputTokens": {
+     "total": 70,
+     "text": 70,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13603,
+     "input_tokens_details": {
+      "cache_write_tokens": 351,
+      "cached_tokens": 13249
+     },
+     "output_tokens": 70,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13673
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f0cb248371b042c006aca3160c16487d297e2aa75705cc343",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

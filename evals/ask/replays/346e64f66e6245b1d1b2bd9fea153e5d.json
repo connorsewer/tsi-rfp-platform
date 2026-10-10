@@ -1,0 +1,73 @@
+{
+ "key": "346e64f66e6245b1d1b2bd9fea153e5d",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00d54f9a72289cba006aca32227bdc87d2a9ae6c3de1957b1f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00d54f9a72289cba006aca32227bdc87d2a9ae6c3de1957b1f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00d54f9a72289cba006aca32227bdc87d2a9ae6c3de1957b1f",
+   "delta": "I found one data-retention question in this RFP: **#42** asks for Cedar Plains records’ retention and destruction practices. It says retention periods are scored against Exhibit Q. The question is assigned to Wyn Okafor and has no draft answer yet. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00d54f9a72289cba006aca32227bdc87d2a9ae6c3de1957b1f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00d54f9a72289cba006aca32227bdc87d2a9ae6c3de1957b1f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7113,
+     "noCache": 3,
+     "cacheRead": 6924,
+     "cacheWrite": 186
+    },
+    "outputTokens": {
+     "total": 76,
+     "text": 76,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7113,
+     "input_tokens_details": {
+      "cache_write_tokens": 186,
+      "cached_tokens": 6924
+     },
+     "output_tokens": 76,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7189
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00d54f9a72289cba006aca3221f05887d294dd48ca28c6fc61",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

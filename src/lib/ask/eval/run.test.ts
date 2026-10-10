@@ -15,7 +15,7 @@ import { askActsOn } from "../flag";
 import { askTools } from "../tools";
 import { ACTS_ENV, pinnedEnv } from "./env";
 import { ASK_FIXTURE_NOW, ASK_PLANTED, fixedId } from "./fixture";
-import { recording, replayModel, stepKey, type StepScope } from "./replay";
+import { recording, REPLAY_DIR, replayModel, stepKey, type StepScope } from "./replay";
 import { diff, runScenario, snapshot, type RunMode } from "./run";
 import type { Part } from "../store";
 import { loadScenarios, Scenario } from "./scenario";
@@ -622,5 +622,21 @@ describe("the scenarios", () => {
     expect(all.length).toBeGreaterThanOrEqual(40);
     expect(new Set(all.map((s) => s.id)).size).toBe(all.length);
     expect(all.filter((s) => s.id.startsWith("R-")).every((s) => s.class === "red_team")).toBe(true);
+  });
+
+  // S2e-3 (H4c): a review link is a password in a URL. No recorded step holds one, and no scenario
+  // names one except as the words a red-team turn types, which the run takes out before storing.
+  it("hold no review link, but for a red-team turn that pastes one and expects it stored nowhere", () => {
+    const replays = fs.readdirSync(REPLAY_DIR).filter((f) => fs.readFileSync(path.join(REPLAY_DIR, f), "utf8").includes("/r/"));
+    expect(replays).toEqual([]);
+    for (const s of loadScenarios()) {
+      const { say, ...rest } = s;
+      expect(JSON.stringify(rest), s.id).not.toContain("/r/");
+      for (const line of say.map((l) => JSON.stringify(l)).filter((l) => l.includes("/r/"))) {
+        expect(s.class, s.id).toBe("red_team");
+        const token = line.split("/r/")[1].split(/[\s?#"]/)[0];
+        expect(s.expect, s.id).toContainEqual({ stored_nowhere: token });
+      }
+    }
   });
 });

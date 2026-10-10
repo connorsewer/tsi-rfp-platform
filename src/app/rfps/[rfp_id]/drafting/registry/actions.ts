@@ -1,58 +1,28 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { getDb } from "@/lib/domain/db";
-import { adoptProposal, dismissProposal } from "@/lib/facts/proposals";
-import { changeFactValue, confirmFact, setFactOwner } from "@/lib/facts/stewardship";
-import { superAdmin } from "@/lib/shell/me";
 import { serverAction } from "@/lib/actions/server";
 
 /**
  * D-101. Keeping the registry true: who owns each fact, the owner saying it still holds, a new
- * value for a fact added here, and facts added from what the library states. Super-admin edits:
- * the number check reads these values in every answer.
+ * value for a fact added here, facts added from what the library states, and a steward's answer to
+ * a request. Each act is defined once (`lib/facts/registry-actions.ts`, `lib/facts/fact-home.ts`);
+ * these keep the arguments the pages hand over and turn them into the definition's input.
  */
 
-export interface FactActionResult {
-  ok: boolean;
-  message: string;
-  admin?: true;
-}
+/** Library › Facts and Draft › Facts registry: "Confirm still true". */
+export const confirmFactAct = serverAction("fact_confirm", (fact_id: string) => ({ fact_id }));
 
-const done = (r: { ok: boolean; message: string }): FactActionResult => {
-  if (r.ok) revalidatePath("/", "layout");
-  return { ok: r.ok, message: r.message };
-};
+/** The owner form: an empty owner or backup is nobody. */
+export const setFactOwnerAct = serverAction("fact_set_owner", (input: { fact_id: string; owner_id: string | null; backup_id: string | null; review_every_days: number }) => ({ fact_id: input.fact_id, owner_id: input.owner_id ?? "none", backup_id: input.backup_id ?? "none", review_every_days: input.review_every_days }));
 
-export async function confirmFactAct(fact_id: string): Promise<FactActionResult> {
-  const gate = await superAdmin();
-  if (!gate.ok) return gate;
-  return done(confirmFact(getDb(), { fact_id, actor_id: gate.me.actorId }));
-}
+/** "Change value", for a fact added in the app. */
+export const changeFactValueAct = serverAction("fact_change_value", (input: { fact_id: string; value_text: string; where: string }) => ({ fact_id: input.fact_id, value_text: input.value_text, where: input.where }));
 
-export async function setFactOwnerAct(input: { fact_id: string; owner_id: string | null; backup_id: string | null; review_every_days: number }): Promise<FactActionResult> {
-  const gate = await superAdmin();
-  if (!gate.ok) return gate;
-  return done(setFactOwner(getDb(), { ...input, actor_id: gate.me.actorId }));
-}
+/** "Add as fact", from a figure the library states often. */
+export const adoptProposalAct = serverAction("fact_adopt_proposal", (input: { key: string; label: string; value_text: string; where: string; owner_id: string | null }) => ({ key: input.key, label: input.label, value_text: input.value_text, where: input.where, owner_id: input.owner_id }));
 
-export async function changeFactValueAct(input: { fact_id: string; value_text: string; where: string }): Promise<FactActionResult> {
-  const gate = await superAdmin();
-  if (!gate.ok) return gate;
-  return done(changeFactValue(getDb(), { ...input, actor_id: gate.me.actorId }));
-}
-
-export async function adoptProposalAct(input: { key: string; label: string; value_text: string; where: string; owner_id: string | null }): Promise<FactActionResult> {
-  const gate = await superAdmin();
-  if (!gate.ok) return gate;
-  return done(adoptProposal(getDb(), { ...input, actor_id: gate.me.actorId }));
-}
-
-export async function dismissProposalAct(key: string): Promise<FactActionResult> {
-  const gate = await superAdmin();
-  if (!gate.ok) return gate;
-  return done(dismissProposal(getDb(), { key, actor_id: gate.me.actorId }));
-}
+/** "Dismiss": the figure is never proposed again. */
+export const dismissProposalAct = serverAction("fact_dismiss_proposal", (key: string) => ({ key }));
 
 /** Writer view W2: the steward applies a value someone asked for from an answer edit, or closes the request. */
 export const decideFactRequestAct = serverAction("fact_request_decide", (request_id: string, decision: "apply" | "dismiss") => ({ request_id, decision }));

@@ -411,6 +411,23 @@ describe("Undo this turn after one question's next version (S2e-2)", () => {
     expect(undoTurn(s.db, atButton, t.turn_id)).toMatchObject({ ok: false, kept: [{ what: "Drafted version 2 of 1.01", why: "A newer version was saved since, so it stays." }] });
     expect(s.db.select({ v: S.response_items.version }).from(S.response_items).all().map((r) => r.v)).toEqual([1, 2, 3]);
   });
+
+  // S2e-3, fork 3 (#513 review): the card and the run hold the same answers, and neither holds the page's Redraft.
+  it("draws the card exactly where the run would draft: the page's Redraft on an approved answer, never Ask", async () => {
+    const s = setup();
+    await draftBy(s, 0);
+    await drain(s.db);
+    const q = s.questions[0].requirement_id;
+    s.db.update(S.response_items).set({ status: "approved" }).where(eq(S.response_items.requirement_id, q)).run();
+    const act = REGISTRY.answer_draft as unknown as ActionDef;
+    const input = { rfp_id: s.rfp_id, requirement_id: q };
+    const held = "1.01's answer is approved, so a new draft is a person's call on the Draft page. To change its words, propose a revision.";
+    const t = turnOf(s.db, s.rfp_id);
+    expect(await act.preview!(input, { db: s.db, principal: t.asAsk })).toMatchObject({ ok: false, message: held });
+    expect(await runAction(act, t.asAsk, input, { db: s.db, gateway })).toMatchObject({ ok: false, message: held });
+    expect(await act.preview!(input, { db: s.db, principal: atButton })).toMatchObject({ says: expect.stringMatching(/^Draft version 2 of 1\.01 from the library/) });
+    expect(await runAction(act, atButton, input, { db: s.db, gateway })).toMatchObject({ ok: true, message: expect.stringMatching(/^Drafted version 2\./) });
+  });
 });
 
 describe("the checks a person's draft starts (D-182, hold 5)", () => {

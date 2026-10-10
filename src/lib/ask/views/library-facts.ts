@@ -39,6 +39,7 @@ export const libraryFactsView = defineView({
       values_set: factValues(db, null).map((v) => ({ fact: v.label, where: v.where, value: v.value_text, registry: v.registry, reason: v.reason, by: v.set_by, at: v.set_at })),
       requests: openFactRequests(db).map((q) => ({ fact: q.label, now: q.value_text, asked: q.asked, reason: q.reason, by: q.requested_by, at: q.requested_at, changes_in_kb_file: q.kb })),
       library_proposes: factProposals(db).map((p) => ({
+        key: p.key,
         label: p.label,
         unit: p.unit,
         answers: p.answers,
