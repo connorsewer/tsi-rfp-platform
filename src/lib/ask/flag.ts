@@ -1,3 +1,4 @@
+import type { Principal } from "@/lib/actions/principal";
 import { cspMode } from "@/lib/shell/csp";
 
 /**
@@ -18,6 +19,9 @@ export function askOn(ask = process.env.ASK, csp = process.env.CSP): boolean {
 export function askActsOn(acts = process.env.ASK_ACTS, ask = process.env.ASK, csp = process.env.CSP): boolean {
   return acts === "on" && askOn(ask, csp);
 }
+
+/** Whether Ask may act for this person at all: its acts are on, and they can write. */
+export const mayAct = (principal: Pick<Principal, "role">) => askActsOn() && (principal.role === "writer" || principal.role === "super_admin");
 
 /**
  * WO-ask step 2, oversight's decision B. In a conversation that read text from outside TSI (marked),

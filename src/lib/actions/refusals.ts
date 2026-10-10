@@ -135,6 +135,9 @@ export const REFUSALS = {
   retry_not_failed: () => ({ code: "invalid_input", did: "Nothing was tried again", why: "only a turn that failed can be retried", next: "Ask it again instead." }),
   retry_max: (a: { tries: number }) => ({ code: "invalid_input", did: "Nothing was tried again", why: `Ask has tried this ${a.tries} times`, next: "Ask it again in your own words." }),
   retry_moved_on: () => ({ code: "invalid_input", did: "Nothing was tried again", why: "the conversation has moved on since", next: "Ask it again." }),
+  // S2d-4: Keep going on a paused turn carries the same turn on.
+  continue_not_paused: () => ({ code: "invalid_input", did: "Nothing was continued", why: "that answer isn't paused", next: "Ask again from the box." }),
+  continue_moved_on: () => ({ code: "invalid_input", did: "Nothing was continued", why: "the conversation moved on since", next: "Ask the question again." }),
   undo_running: () => ({ code: "invalid_input", did: "Nothing was undone", why: "this turn is still running", next: "Stop it first, then undo it." }),
   undo_drafting: () => ({ code: "invalid_input", did: "Nothing was undone", why: "Draft all is still running", next: "Stop it first, then undo it." }),
   undo_nothing_left: () => ({ code: "moved_on", did: "Nothing was undone", why: "nothing from this turn is left to undo", next: "What it changed is already back as it was." }),
@@ -146,6 +149,7 @@ export const REFUSALS = {
   as_json: (a: { what: string }) => ({ code: "invalid_input", machine: `Send the ${a.what} as JSON.` }),
   request_shape: (a: { says: string }) => ({ code: "invalid_input", machine: a.says }),
   turn_needs_path: () => ({ code: "invalid_input", machine: "A turn says which page the person is on." }),
+  workflow_unknown: () => ({ code: "invalid_input", machine: "A workflow is one the \"/\" menu offers this person on this page, and its message is its words exactly." }),
   conversation_needs_rfp: () => ({ code: "invalid_input", machine: "A conversation about an RFP names the RFP." }),
   conversation_rfp_missing: () => ({ code: "invalid_input", machine: "That RFP can't be found." }),
   conversation_one_rfp: () => ({ code: "invalid_input", machine: "Only a conversation about one RFP is filed under it." }),
@@ -170,6 +174,7 @@ export function sentence(entry: Entry): string {
 export const NOTES = {
   busy_answering: { did: "Nothing was sent", why: "Ask is still answering in this conversation", next: "Wait for it, or stop it." },
   busy_retrying: { did: "Nothing was tried again", why: "Ask is already trying this again", next: "Wait for its answer." },
+  busy_continuing: { did: "Nothing was continued", why: "Ask is already carrying this on", next: "Wait for its answer." },
   over_allowance: { did: "Ask stopped", why: "your AI allowance for this week is used up", next: "It starts again on Monday." },
   spend_pool: { did: "Ask stopped", why: "the team's AI allowance for this week is used up", next: "Settings › System shows the week's spend; the allowance is set by policy." },
   spend_people: { did: "Ask stopped", why: "the share of this week's AI allowance for people is used up", next: "Settings › System shows the week's spend; the allowance is set by policy." },

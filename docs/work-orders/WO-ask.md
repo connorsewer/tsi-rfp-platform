@@ -147,7 +147,7 @@ One migration, owned by Ask.
    - Each turn has one tier and a fixed tool set, so the cached prefix holds.
    - As built: step 1's reads need no model (views, search and a file's lines are read by code), so none goes to a sub-call. The first read that needs a model, such as summing up a long file, runs as a cheap-tier sub-call charged to the same turn.
    - A step limit ends runaway loops.
-   - The meter pauses the turn at $0.50.
+   - The meter pauses the turn at $0.50, and Keep going carries it on to the next $0.50 (S2d-4).
    - AGENTS.md rule 1 gains the exception (D-181).
 3. **The manual** is compiled from code: the stages, pages, actions, keys and policy. With the RFP's notes and where the person is, it forms the instructions.
 4. **Tools in this step** are reads only:
@@ -276,7 +276,12 @@ One migration, owned by Ask.
   - The subject area picks who is asked, unless the person picked someone with @ on this turn (`to`). The act reads that from the turn's saved message on the server, never from the model's input or anything Ask read, and refuses any other `to` before the drafter's model call, as a form error the panel doesn't show: the model leaves `to` out, or tells the person to pick the one they named with @. So a name in a buyer's file or an expert's reply can't choose who is asked. Someone away (`sme_to_away`) or whose sign-in is turned off (`sme_to_gone`) is refused with who covers the area. A picked person who answers for more than one area is asked which.
   - Undo this turn withdraws the question while it still waits and nothing has happened to it since (`sme_question.withdrawn`); one approved to send stays, and Undo says so. Review's dispatch approval says when Ask drafted the question in a conversation that read text from outside TSI.
   - Evals: S2-11 (the runner's `mentions` and the `asked` check), and R-44 and R-49 for the red team.
-- / workflows from the D-103 playbooks (S2d-4).
+- / workflows from the D-103 playbooks, and Keep going on a paused turn. Built, S2d-4 (the server and data side; the "/" menu is R5b's):
+  - A playbook Ask's own tools can carry out has an `ask` beside it in `lib/agent/playbooks.ts`, so its wording has one home: a slash word, a name, the words it sends, where it's offered and whether it changes anything. Four do: `/brief` (morning_brief) and `/ready` (ready_for_final_qa) change nothing and are offered to anyone; `/draft` (start_drafting) and `/redraft` (redraft_sent_back) only to someone Ask may act for (`mayAct`). The three about "this RFP" are offered only on an RFP's own pages. Agents keep their `instructions`, which name tools Ask doesn't have.
+  - `GET /api/ask/workflows?path=` lists what this person may run on this page (`workflowsFor`), by the role on their session. Choosing one sends its words as the person's own message, with `context.workflow` naming it. The turn checks the workflow is offered to this person on this page and the message is its words exactly, after the composer's trim and with `\r\n` read as `\n`, and nothing looser; anything else is refused (`workflow_unknown`), never sent as a plain message. The model reads the words and the page, never the slash. Someone who types the same words sends a plain message, and the acts refuse as they would any other.
+  - Keep going on a paused turn carries the same turn on, through the Retry request (`POST /api/ask/retry`; the turn's own status says which it is). Only its maker may, only while it is paused and its conversation's latest; there is no count, since a person presses it each time. The claim is the same one update as Retry's. A pause has no heartbeat to go stale, and the sweep takes only running turns, so a long pause stays paused.
+  - The turn goes on to its next line, worked out from everything it saved, steps and acts alike: the smallest multiple of $0.50 strictly above what it has spent, and of 12 strictly above its steps (`nextLine`). A turn paused at exactly $1.00 or 24 steps never pauses again on its first step; a Retry below a line keeps that line, and one after a pause counts everything before it. Over the allowance still ends a turn first. The pause notes are "Paused at $1.00." and "Paused after 24 steps.", with Keep going beside them.
+  - Evals: S2-10 and S2-18 (the runner's `workflow` message and check).
 - Footprints on the page.
 - Convert Draft and Requirements to definitions, then shrink the baseline.
 - MCP serves the definitions instead of its own 37 ops:

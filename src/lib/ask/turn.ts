@@ -27,6 +27,7 @@ import { actSpend, turnSpend } from "./spend";
 import { askBlocksOn } from "./flag";
 import { CLARIFY, askTools } from "./tools";
 import type { View } from "./view";
+import { isWorkflowWords, workflowsFor } from "./workflows";
 
 /**
  * WO-ask step 1 items 1, 2 and 5. One turn: the person's message, then Ask's steps until it
@@ -40,12 +41,13 @@ import type { View } from "./view";
  * - The turn pauses at the meter ($0.50) or the step limit, and ends at one clarifying question.
  *   The meter counts what the turn's acts spent on model calls of their own (the drafter a
  *   proposal runs, S2b) as well as its steps, so a turn of proposals pauses where any turn does.
+ *   Keep going carries a paused turn on to the next line (S2d-4): each $0.50 and each 12 steps.
  * - The history is built from the saved turns, never from what a browser sends.
  */
 
 /** Its version on each run is the manual's (`manualVersion`, G-27a). */
 export const ASK_TASK = { id: "AI-TASK-035" } as const;
-/** A runaway loop ends here, as a pause the person can continue. */
+/** A runaway loop ends here, as a pause the person can continue: at each multiple of it. */
 export const MAX_STEPS = 12;
 const BEAT_MS = 60_000;
 const OUTPUT_TOKENS = 4_000;
@@ -58,6 +60,8 @@ export interface TurnContext {
   /** Text selected on the page, read as data, never as the person's words. */
   selection?: string | null;
   question_ids?: string[];
+  /** The workflow the person ran from the "/" menu (S2d-4), by its slash: the message is its words. */
+  workflow?: string | null;
 }
 
 export interface TurnRequest {
@@ -175,7 +179,16 @@ const costOf = (step: Pick<StepResult<ToolSet>, "usage">, price: PriceEntry | nu
     write: step.usage.inputTokenDetails?.cacheWriteTokens ?? 0,
   }) ?? 0;
 
-/** The meter: the turn stops taking steps once what it has spent, its steps and its acts' own model calls, reaches the pause. `before` is what a resumed turn spent before it failed. */
+/**
+ * S2d-4: the next line a turn pauses at, the smallest multiple of `every` strictly above where it
+ * is, for its spend ($0.50) and its steps (12) alike. A new turn's first lines are $0.50 and 12
+ * steps; one paused at exactly $1.00 or after 24 steps goes on to $1.50 or 36, so it never pauses
+ * again at the line it stopped on, and one retried below its line keeps that line. A hair of
+ * rounding (the database's sum against the meter's) is read as reaching the line, not short of it.
+ */
+export const nextLine = (at: number, every: number): number => (Math.floor(at / every + 1e-6) + 1) * every;
+
+/** The meter: the turn stops taking steps once what it has spent, its steps and its acts' own model calls, reaches the pause. `before` is what a resumed turn spent before it failed or paused. */
 const meterAt =
   (usd: number, price: PriceEntry | null, before: () => number): StopCondition<ToolSet> =>
   ({ steps }) =>
@@ -190,6 +203,11 @@ export async function startAskTurn(db: Db, who: Principal, req: TurnRequest, opt
   const message = req.message.trim();
   if (!message) return refusal("message_empty");
   if (!req.context.path.startsWith("/")) return refusal("turn_needs_path");
+  // S2d-4: a workflow is one offered to this person on this page, read here, and the message is its words; anything else is refused, never sent as a plain message.
+  if (req.context.workflow) {
+    const offered = workflowsFor(person, req.context.path).find((w) => w.slash === req.context.workflow);
+    if (!offered || !isWorkflowWords(req.message, offered)) return refusal("workflow_unknown");
+  }
 
   const now = opts.now ?? (() => new Date());
   const tier = req.tier ?? "reasoning";
@@ -219,7 +237,8 @@ export async function startAskTurn(db: Db, who: Principal, req: TurnRequest, opt
  * last step it saved (`resumeTurn`), so what it did before it failed is its history and nothing
  * runs twice. An act whose step was lost is put back first (`restoreLost`). It runs on the turn's
  * own page, selection and tier, and its meter counts what the turn spent before it failed. The
- * request names the turn and nothing else.
+ * request names the turn and nothing else. Keep going on a paused turn is the same call (S2d-4):
+ * its last step was saved whole, so nothing was lost, and it runs on to the next line.
  */
 export async function resumeAskTurn(db: Db, who: Principal, turn_id: string, opts: TurnOptions = {}): Promise<Started | ActionRefusal | Busy> {
   const person: Principal = { ...who, via: "ask" };
@@ -231,7 +250,7 @@ export async function resumeAskTurn(db: Db, who: Principal, turn_id: string, opt
 
   const resumed = resumeTurn(db, person, turn_id, now());
   if (!resumed.ok) return resumed;
-  restoreLost(db, { ...person, correlation_id: turn_id, turn_id }, turn_id, { lost: lostOutcome(db, turn_id), now: now() });
+  if (resumed.from === "failed") restoreLost(db, { ...person, correlation_id: turn_id, turn_id }, turn_id, { lost: lostOutcome(db, turn_id), now: now() });
   const turn = db.select().from(ask_turns).where(eq(ask_turns.turn_id, turn_id)).get()!;
   const context = turn.context as unknown as TurnContext;
   return runTurn(db, person, { turn_id, conversation_id: turn.conversation_id, context, tier: turn.tier, provider, model_id, price, saved: turn.steps }, opts);
@@ -283,16 +302,18 @@ async function runTurn(
     ),
   );
   const instructions = cachedCall(provider, ASK_TASK.id, system);
-  const pause = policy.ask.turn_pause_usd.value;
   const acted = () => actSpend(db, turn_id, ASK_TASK.id);
-  // A resumed turn's steps before it failed: the meter and the step limit count them too.
-  const stepsBefore = t.saved ? Math.max(0, (turnSpend(db, [turn_id]).get(turn_id) ?? 0) - acted()) : 0;
+  // What a resumed turn saved before it failed or paused, its steps and its acts: the meter and the step limit count it too.
+  const savedSpend = t.saved ? (turnSpend(db, [turn_id]).get(turn_id) ?? 0) : 0;
+  const stepsBefore = t.saved ? Math.max(0, savedSpend - acted()) : 0;
+  const pause = nextLine(savedSpend, policy.ask.turn_pause_usd.value);
+  const stepLine = nextLine(t.saved, MAX_STEPS);
   const agent = new ToolLoopAgent({
     model,
     instructions: instructions.instructions,
     providerOptions: "providerOptions" in instructions ? instructions.providerOptions : undefined,
     tools,
-    stopWhen: [stepCountIs(Math.max(1, MAX_STEPS - t.saved)), hasToolCall(CLARIFY), meterAt(pause, price, () => stepsBefore + acted())],
+    stopWhen: [stepCountIs(stepLine - t.saved), hasToolCall(CLARIFY), meterAt(pause, price, () => stepsBefore + acted())],
     maxOutputTokens: OUTPUT_TOKENS,
     maxRetries: 1,
   });
@@ -369,7 +390,7 @@ async function runTurn(
       clearInterval(beating);
       running.delete(turn_id);
     }
-    const end = ending({ failure, aborted, last, spent, pause });
+    const end = ending({ failure, aborted, last, spent, pause, steps });
     endTurn(db, turn_id, end.status, end.note, now());
     return { turn_id, ...end, steps, cost_usd: spent };
   })();
@@ -378,7 +399,7 @@ async function runTurn(
 }
 
 /** How a turn ended, from what its last step did. */
-function ending(t: { failure: unknown; aborted: boolean; last: StepResult<ToolSet> | null; spent: number; pause: number }): { status: Ended; note: string | null } {
+function ending(t: { failure: unknown; aborted: boolean; last: StepResult<ToolSet> | null; spent: number; pause: number; steps: number }): { status: Ended; note: string | null } {
   if (t.failure) {
     if (t.failure instanceof SpendCeilingError && t.failure.scope === "person") return { status: "over_allowance", note: note("over_allowance") };
     return { status: "failed", note: plain(t.failure) };
@@ -388,8 +409,9 @@ function ending(t: { failure: unknown; aborted: boolean; last: StepResult<ToolSe
   if (!last) return { status: "failed", note: note("no_answer") };
   if (last.toolCalls.some((c) => c.toolName === CLARIFY)) return { status: "done", note: null };
   if (last.finishReason === "tool-calls") {
-    if (t.spent >= t.pause) return { status: "paused", note: `Paused at $${t.pause.toFixed(2)}. Continue?` };
-    return { status: "paused", note: `Paused after ${MAX_STEPS} steps. Continue?` };
+    // One name per thing: the panel's Keep going stands beside the line the turn reached.
+    if (t.spent >= t.pause) return { status: "paused", note: `Paused at $${t.pause.toFixed(2)}.` };
+    return { status: "paused", note: `Paused after ${t.steps} steps.` };
   }
   return { status: "done", note: null };
 }

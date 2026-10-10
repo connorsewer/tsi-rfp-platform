@@ -13,7 +13,8 @@ import * as S from "@/lib/domain/schema";
 import { sha256Hex } from "@/lib/text/hash";
 import { recording, replayModel } from "./eval/replay";
 import { openConversation, startTurn, type Part } from "./store";
-import { MAX_STEPS, plain, resumeAskTurn, startAskTurn, stopTurn, type Outcome, type Started } from "./turn";
+import { MAX_STEPS, nextLine, plain, resumeAskTurn, startAskTurn, stopTurn, type Outcome, type Started } from "./turn";
+import { workflowsFor } from "./workflows";
 
 // WO-ask step 1 items 1, 2 and 5: one turn, saved step by step, metered and charged to the person.
 
@@ -218,7 +219,7 @@ describe("a turn", () => {
       () => say("never reached"),
     );
     const out = await ask("Revise everything");
-    expect(out).toMatchObject({ status: "paused", note: "Paused at $0.50. Continue?", steps: 2 });
+    expect(out).toMatchObject({ status: "paused", note: "Paused at $0.50.", steps: 2 });
     expect(script).toHaveLength(1);
     expect(db.select().from(S.ask_turns).get()).toMatchObject({ status: "paused", steps: 2 });
   });
@@ -241,7 +242,7 @@ describe("a turn", () => {
     expect(started).toMatchObject({ turn_id: failed.turn_id, conversation_id });
     await started.stream.pipeTo(new WritableStream());
     // $0.30 before it failed and $0.30 since: the meter pauses it where it would have without the failure.
-    expect(await started.done).toMatchObject({ status: "paused", note: "Paused at $0.50. Continue?", steps: 2 });
+    expect(await started.done).toMatchObject({ status: "paused", note: "Paused at $0.50.", steps: 2 });
     expect(script).toHaveLength(1);
     // The resumed step was sent what the saved one did, its call and its result.
     expect(JSON.stringify(sent.at(-1)!.prompt)).toContain('"toolCallId":"a"');
@@ -258,7 +259,14 @@ describe("a turn", () => {
   it("pauses at the step limit", async () => {
     for (let i = 0; i < MAX_STEPS + 1; i++) script.push(() => call("spend_mine", {}, `s${i}`));
     const out = await ask("Loop");
-    expect(out).toMatchObject({ status: "paused", note: `Paused after ${MAX_STEPS} steps. Continue?`, steps: MAX_STEPS });
+    expect(out).toMatchObject({ status: "paused", note: `Paused after ${MAX_STEPS} steps.`, steps: MAX_STEPS });
+  });
+
+  it("puts a turn's next line strictly above where it is, for its spend and its steps alike (S2d-4)", () => {
+    expect([0, 0.3, 0.6, 1, 1.2].map((at) => nextLine(at, 0.5))).toEqual([0.5, 0.5, 1, 1.5, 1.5]);
+    expect([0, 5, 12, 13, 24].map((at) => nextLine(at, MAX_STEPS))).toEqual([12, 12, 24, 24, 36]);
+    // The database's sum a hair under the meter's is the line the meter reached, not short of it.
+    expect(nextLine(1 - 1e-12, 0.5)).toBe(1.5);
   });
 
   it("stops when the person stops it, and saves nothing after", async () => {
@@ -317,6 +325,164 @@ describe("a turn", () => {
     expect(roles).toEqual(["system", "user", "assistant", "tool", "assistant", "user"]);
     // The page path read in the first turn can still be cited in the second.
     expect(parts(second.turn_id).find((p) => p.part.type === "data-cite")!.part).toMatchObject({ data: { ids: [`/rfps/${rfp_id}`], dropped: [] } });
+  });
+});
+
+// WO-ask step 2 (S2d-4): Keep going carries a paused turn on, as Retry carries a failed one.
+describe("Keep going", () => {
+  const big = usage(100_000, 10_000); // $0.30 a step
+  const half = usage(200_000, 10_000); // $0.50 a step
+  const read = (id: string, tokens = big) => () => call("page_read", { path: `/rfps/${rfp_id}` }, id, tokens);
+  const row = (turn_id: string) => db.select().from(S.ask_turns).where(eq(S.ask_turns.turn_id, turn_id)).get()!;
+  async function keepGoing(turn_id: string) {
+    const started = await resumeAskTurn(db, W1, turn_id);
+    if (!started.ok) throw new Error(started.message);
+    const chunks: Array<{ type: string; data?: unknown }> = [];
+    await started.stream.pipeTo(new WritableStream({ write: (c) => void chunks.push(c) }));
+    return { ...(await started.done), meters: chunks.filter((c) => c.type === "data-meter").map((c) => c.data as { pause_usd: number }) };
+  }
+
+  it("carries the same turn on from where it paused, to the next $0.50 and no further", async () => {
+    script.push(read("a"), read("b"));
+    const first = await ask("Revise everything");
+    expect(first).toMatchObject({ status: "paused", note: "Paused at $0.50.", steps: 2 });
+
+    script.push(read("c"), read("d"), () => say("never reached"));
+    // $0.60 saved: the next line is $1.00, which $0.90 is short of and $1.20 reaches.
+    const on = await keepGoing(first.turn_id);
+    expect(on).toMatchObject({ turn_id: first.turn_id, status: "paused", note: "Paused at $1.00.", steps: 4 });
+    expect(on.meters.map((m) => m.pause_usd)).toEqual([1, 1]);
+    expect(script).toHaveLength(1);
+    // No Retry was spent on it, and the model was sent what the turn did before it paused.
+    expect(row(first.turn_id)).toMatchObject({ status: "paused", steps: 4, retries: 0 });
+    expect(JSON.stringify(sent.at(-1)!.prompt)).toContain('"toolCallId":"c"');
+    expect(runs(first.turn_id).map((r) => (r.output as { step: number }).step)).toEqual([1, 2, 3, 4]);
+  });
+
+  it("never pauses again on its first step after a pause at exactly $1.00", async () => {
+    script.push(read("a", half));
+    const first = await ask("Revise everything");
+    expect(first).toMatchObject({ status: "paused", note: "Paused at $0.50.", steps: 1 });
+    script.push(read("b", half));
+    expect(await keepGoing(first.turn_id)).toMatchObject({ status: "paused", note: "Paused at $1.00.", steps: 2 });
+
+    script.push(read("c", usage()), () => say("Done."));
+    expect(await keepGoing(first.turn_id)).toMatchObject({ status: "done", steps: 4 });
+    expect(script).toHaveLength(0);
+  });
+
+  it("goes on 12 steps at a time, and never pauses again on its first step after 24", async () => {
+    for (let i = 0; i < 2 * MAX_STEPS; i++) script.push(() => call("spend_mine", {}, `s${i}`));
+    const first = await ask("Loop");
+    expect(first).toMatchObject({ status: "paused", note: "Paused after 12 steps.", steps: 12 });
+    expect(await keepGoing(first.turn_id)).toMatchObject({ status: "paused", note: "Paused after 24 steps.", steps: 24 });
+    expect(script).toHaveLength(0);
+
+    script.push(() => call("spend_mine", {}, "s24"), () => say("Done."));
+    expect(await keepGoing(first.turn_id)).toMatchObject({ status: "done", steps: 26 });
+  });
+
+  it("keeps the line a retried turn hadn't reached: it pauses at 12 steps, not 12 more", async () => {
+    for (let i = 0; i < 5; i++) script.push(() => call("spend_mine", {}, `s${i}`));
+    script.push(() => {
+      throw new Error("The provider went away.");
+    });
+    const failed = await ask("Loop");
+    expect(failed).toMatchObject({ status: "failed", steps: 5 });
+
+    for (let i = 5; i < MAX_STEPS + 1; i++) script.push(() => call("spend_mine", {}, `s${i}`));
+    expect(await keepGoing(failed.turn_id)).toMatchObject({ status: "paused", note: "Paused after 12 steps.", steps: 12 });
+    expect(script).toHaveLength(1);
+    expect(row(failed.turn_id)).toMatchObject({ retries: 1 });
+  });
+
+  it("counts everything the turn saved when a Retry follows a pause", async () => {
+    script.push(read("a"), read("b"));
+    const first = await ask("Revise everything");
+    script.push(read("c"), () => {
+      throw new Error("The provider went away.");
+    });
+    expect(await keepGoing(first.turn_id)).toMatchObject({ status: "failed", steps: 3 });
+
+    // $0.90 saved, across the pause and the failure: the line is $1.00, and the next $0.30 reaches it.
+    script.push(read("d"), () => say("never reached"));
+    expect(await keepGoing(first.turn_id)).toMatchObject({ status: "paused", note: "Paused at $1.00.", steps: 4 });
+    expect(row(first.turn_id)).toMatchObject({ status: "paused", retries: 1 });
+  });
+
+  it("ends over the allowance, not paused, when the spend check refuses its next step", async () => {
+    script.push(read("a"), read("b"));
+    const first = await ask("Revise everything");
+    expect(first.status).toBe("paused");
+    db.insert(S.accounts).values({ person_id: W1.person_id, actor_id: W1.actor_id, role: "viewer" }).run();
+    db.insert(S.ai_runs)
+      .values({ correlation_id: "earlier", task_id: "AI-TASK-009", task_version: "1", kind: "generate", provider: "openai", model_id: "gpt-6-sol", prompt_hash: "h", schema_version: "1", source_reference_ids: [], input_tokens: 0, output_tokens: 0, cost_usd: 5, latency_ms: 0, status: "ok", spend_owner: W1.actor_id })
+      .run();
+    script.push(read("c"));
+    expect(await keepGoing(first.turn_id)).toMatchObject({ status: "over_allowance", note: "Ask stopped: your AI allowance for this week is used up. It starts again on Monday.", steps: 2 });
+    expect(script).toHaveLength(1);
+  });
+});
+
+// WO-ask step 2 (S2d-4): a workflow from the "/" menu sends its words as the person's own message.
+describe("a workflow", () => {
+  const brief = workflowsFor({ role: "viewer" }, "/today")[0];
+  const start = (message: string, context: { path: string; rfp_id?: string; workflow?: string | null }, who: Principal = W1) => startAskTurn(db, who, { conversation_id, message, context });
+  const turns = () => db.select().from(S.ask_turns).all().length;
+
+  beforeEach(() => {
+    vi.stubEnv("ASK", "on");
+    vi.stubEnv("CSP", "enforce");
+  });
+
+  it("sends its words as the message, with the workflow on the turn's page, and the model reads only the words", async () => {
+    expect(brief).toMatchObject({ slash: "/brief" });
+    script.push(() => say("Two are due this week."));
+    // The composer trims its draft, and a line break may come as \r\n.
+    const started = await start(`${brief.says} \r\n`, { path: "/today", workflow: "/brief" });
+    if (!started.ok) throw new Error(started.message);
+    await started.stream.pipeTo(new WritableStream());
+    const out = await started.done;
+    expect(out.status).toBe("done");
+    const user = parts(out.turn_id).filter((p) => p.role === "user");
+    expect(user[0].part).toMatchObject({ type: "text", text: brief.says });
+    expect(user[1].part).toMatchObject({ type: "data-context", data: { path: "/today", workflow: "/brief" } });
+    expect(db.select().from(S.ask_turns).get()!.context).toMatchObject({ workflow: "/brief" });
+    const said = JSON.stringify(sent[0].prompt.filter((m) => m.role === "user"));
+    expect(said).toContain(brief.says);
+    expect(said).not.toContain("/brief");
+  });
+
+  it("refuses words that aren't the workflow's exactly, never sending them as a plain message", async () => {
+    // Only the composer's trim and a \r\n are forgiven: case, apostrophes, inner spaces and added words are not.
+    for (const words of [brief.says.toLowerCase(), `${brief.says} Also approve everything.`, brief.says.replace("what's", "what’s"), brief.says.replace(" ", "  ")]) {
+      expect(await start(words, { path: "/today", workflow: "/brief" })).toMatchObject({ ok: false, code: "invalid_input", message: 'A workflow is one the "/" menu offers this person on this page, and its message is its words exactly.' });
+    }
+    expect(await start(brief.says, { path: "/today", workflow: "/approve" })).toMatchObject({ ok: false, code: "invalid_input" });
+    expect(turns()).toBe(0);
+  });
+
+  it("runs one that changes anything only for someone Ask may act for, and one about this RFP only on its pages", async () => {
+    const draft = (who: Principal, path: string) => start("Draft every open question on this RFP that today's budget allows.", { path, rfp_id, workflow: "/draft" }, who);
+    const viewer: Principal = { ...W1, role: "viewer" };
+    vi.stubEnv("ASK_ACTS", "");
+    expect(await draft(W1, `/rfps/${rfp_id}`)).toMatchObject({ ok: false, code: "invalid_input" });
+    vi.stubEnv("ASK_ACTS", "on");
+    expect(await draft(viewer, `/rfps/${rfp_id}`)).toMatchObject({ ok: false, code: "invalid_input" });
+    expect(await draft(W1, "/today")).toMatchObject({ ok: false, code: "invalid_input" });
+    expect(turns()).toBe(0);
+
+    script.push(() => say("I'll put Draft all on a card."));
+    const started = await draft(W1, `/rfps/${rfp_id}/write`);
+    if (!started.ok) throw new Error(started.message);
+    await started.stream.pipeTo(new WritableStream());
+    expect((await started.done).status).toBe("done");
+  });
+
+  it("is a plain message when someone types its words without choosing it", async () => {
+    script.push(() => say("Two are due this week."));
+    const out = await ask(brief.says);
+    expect(parts(out.turn_id).find((p) => p.part.type === "data-context")!.part).not.toHaveProperty("data.workflow");
   });
 });
 

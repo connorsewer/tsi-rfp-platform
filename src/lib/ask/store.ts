@@ -161,34 +161,50 @@ export function startTurn(
  * conversation, and at most `MAX_RETRIES` times. The claim is one update, so two presses, or a
  * Retry racing a new message, can't both resume it; the database's one-running-turn rule holds too.
  * The turn's page, selection and questions are its own, as saved; a Retry carries nothing else.
+ *
+ * S2d-4: Keep going carries a paused turn on the same way, Retry's cousin: the turn's own status
+ * says which it is. A paused turn is claimed by the same one update, with no count and no limit (a
+ * person presses it each time); it goes on to the next line (turn.ts `nextLine`). A pause has no
+ * heartbeat to go stale: the sweep takes only running turns, so a long pause stays paused.
  */
-export function resumeTurn(db: Db, principal: Principal, turn_id: string, now: Date = new Date()): { ok: true; turn: Turn } | ActionRefusal | Busy {
+export function resumeTurn(db: Db, principal: Principal, turn_id: string, now: Date = new Date()): { ok: true; turn: Turn; from: "failed" | "paused" } | ActionRefusal | Busy {
   const row = db.select().from(ask_turns).where(eq(ask_turns.turn_id, turn_id)).get();
   if (!row || row.actor_id !== principal.actor_id || !owned(db, principal, row.conversation_id)) return refusal("turn_missing");
   interruptStale(db, { now, conversation_id: row.conversation_id });
+  const from = row.status === "paused" ? "paused" : "failed";
   const latest = sql`${ask_turns.ordinal} = (select max(t.ordinal) from ask_turns t where t.conversation_id = ${row.conversation_id})`;
+  const mine = and(eq(ask_turns.turn_id, turn_id), eq(ask_turns.actor_id, principal.actor_id), latest);
   let claimed: Turn | undefined;
   try {
-    claimed = db
-      .update(ask_turns)
-      .set({ status: "running", retries: sql`${ask_turns.retries} + 1`, note: null, finished_at: null, heartbeat_at: iso(now) })
-      .where(and(eq(ask_turns.turn_id, turn_id), eq(ask_turns.actor_id, principal.actor_id), eq(ask_turns.status, "failed"), lt(ask_turns.retries, MAX_RETRIES), latest))
-      .returning()
-      .get();
+    claimed =
+      from === "paused"
+        ? db
+            .update(ask_turns)
+            .set({ status: "running", note: null, finished_at: null, heartbeat_at: iso(now) })
+            .where(and(mine, eq(ask_turns.status, "paused")))
+            .returning()
+            .get()
+        : db
+            .update(ask_turns)
+            .set({ status: "running", retries: sql`${ask_turns.retries} + 1`, note: null, finished_at: null, heartbeat_at: iso(now) })
+            .where(and(mine, eq(ask_turns.status, "failed"), lt(ask_turns.retries, MAX_RETRIES)))
+            .returning()
+            .get();
   } catch (err) {
     if (/UNIQUE constraint failed: ask_turns\.conversation_id/.test(String(err))) return { ok: false, code: "busy", message: note("busy_answering") };
     throw err;
   }
   if (!claimed) {
     const after = db.select().from(ask_turns).where(eq(ask_turns.turn_id, turn_id)).get()!;
-    if (after.status === "running") return { ok: false, code: "busy", message: note("busy_retrying") };
+    if (after.status === "running") return { ok: false, code: "busy", message: note(from === "paused" ? "busy_continuing" : "busy_retrying") };
+    if (from === "paused") return after.status === "paused" ? refusal("continue_moved_on") : refusal("continue_not_paused");
     if (after.status !== "failed") return refusal("retry_not_failed");
     if (after.retries >= MAX_RETRIES) return refusal("retry_max", { tries: MAX_RETRIES });
     return refusal("retry_moved_on");
   }
   liveIn(db).add(turn_id);
   db.update(ask_conversations).set({ updated_at: iso(now) }).where(eq(ask_conversations.conversation_id, claimed.conversation_id)).run();
-  return { ok: true, turn: claimed };
+  return { ok: true, turn: claimed, from };
 }
 
 /** What a call found only by its events did, as its tool would have said: the act and the events it wrote. Null when it can't say. */

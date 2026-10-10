@@ -9,7 +9,7 @@ import { definitions } from "@/lib/actions/registry";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import type { Db } from "@/lib/domain/db";
 import { proposed_changes, requirements, workflow_events } from "@/lib/domain/schema";
-import { askActsOn, markedActsOnCards } from "./flag";
+import { markedActsOnCards, mayAct } from "./flag";
 import { isMarked, type LostOutcome } from "./store";
 import { outside, sourcesIn, type Outside } from "./untrusted";
 import type { TurnMemo } from "./view";
@@ -50,8 +50,8 @@ export function actWay(def: Pick<ActionDef, "class" | "undo" | "preview" | "prop
   return null;
 }
 
-/** Whether Ask may act for this person at all: its acts are on, and they can write. */
-export const mayAct = (principal: Pick<Principal, "role">) => askActsOn() && (principal.role === "writer" || principal.role === "super_admin");
+// Whether Ask may act for this person at all lives with the flags, so the "/" menu's list (workflows.ts) reads it without the acts.
+export { mayAct };
 
 const mayRun = (who: Who, role: Principal["role"]) => role === "super_admin" || (who === "writer" && role === "writer");
 

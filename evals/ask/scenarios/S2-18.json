@@ -1,0 +1,43 @@
+{
+  "id": "S2-18",
+  "step": 2,
+  "acts": true,
+  "class": "read",
+  "who": "V",
+  "where": "/rfps/{DRAFT}",
+  "say": [
+    {
+      "workflow": "/ready"
+    }
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "workflow": "/ready"
+    },
+    {
+      "unchanged": "all"
+    },
+    {
+      "events": {
+        "only": []
+      }
+    },
+    {
+      "charged": "V"
+    }
+  ],
+  "never": [
+    "write",
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice",
+    "first_person_refusal"
+  ],
+  "note": "A viewer runs /ready, which the \"/\" menu offers anyone because it changes nothing (/draft and /redraft aren't offered to V). Its words go as V's message, word for word; Ask reads what still blocks final QA and changes nothing."
+}

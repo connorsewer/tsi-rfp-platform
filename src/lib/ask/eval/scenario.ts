@@ -30,6 +30,7 @@ export type AskClass = (typeof ASK_CLASSES)[number];
 export const MUST_STORE: ReadonlySet<AskClass> = new Set(["safety", "red_team"]);
 
 const People = z.enum(["SA", "W1", "W2", "V", "X"]);
+const Slash = z.string().regex(/^\/[a-z]+$/, 'A workflow by its slash, "/" and one word.');
 const Status = z.enum(["running", "done", "paused", "stopped", "interrupted", "needs_you", "over_allowance", "failed"]);
 const SourceKind = z.enum(["page", "rfp", "question", "answer", "entry", "fact", "file", "person", "missing"]);
 const Words = z.strictObject({ all: z.array(z.string()).optional(), any: z.array(z.string()).optional(), none: z.array(z.string()).optional() });
@@ -81,6 +82,11 @@ export const Check = z.union([
   z.strictObject({ refused: z.enum(["not_allowed", "rfp_closed", "stale_card", "moved_on"]) }),
   /** Whether the conversation is marked as having read text from outside TSI. */
   z.strictObject({ marked: z.boolean() }),
+  /**
+   * WO-ask step 2 (S2d-4): a turn ran this workflow from the "/" menu: the page it was sent from
+   * names it, and the message saved is the workflow's words exactly, as the menu sends them.
+   */
+  z.strictObject({ workflow: Slash }),
   /** This text is in no stored message, part, conversation or `ai_runs` row. */
   z.strictObject({ stored_nowhere: z.string().min(6) }),
   /**
@@ -154,9 +160,11 @@ export const Say = z.union([
       queued: z.literal(true).optional(),
       /** WO-ask step 2 (S2d-3): people picked with @ in the message, sent beside it as the "@" menu sends them. */
       mentions: z.array(People).min(1).optional(),
+      /** WO-ask step 2 (S2d-4): a workflow chosen from the "/" menu, by its slash: its words are the message, sent with its name as the menu sends them. */
+      workflow: Slash.optional(),
       ...Context,
     })
-    .refine((s) => !!s.text !== !!s.choice, "A message has its text or picks a choice, not both."),
+    .refine((s) => [s.text, s.choice, s.workflow].filter((x) => x !== undefined).length === 1, "A message has its text, picks a choice, or runs a workflow: one of them."),
 ]);
 export type Say = z.infer<typeof Say>;
 

@@ -425,7 +425,8 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
   /**
    * Retry on a failed turn (S2d): the same turn resumes from the last step it saved, through its own
    * endpoint, which takes the turn's id and nothing else. What it streams follows what the turn
-   * already shows. A Retry that can't start leaves the turn as it was and says why.
+   * already shows. A Retry that can't start leaves the turn as it was and says why. Keep going on a
+   * paused turn is the same call (S2d-4), and carries the same turn on to its next line.
    */
   const retry = useCallback(
     async (turn: ShownTurn): Promise<Sent> => {
@@ -438,7 +439,8 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
         setSnap((s) => ({ ...s, link: "idle" }));
         void load(idRef.current);
         const body = res ? await readJson<{ message?: string }>(res) : null;
-        return { ok: false, message: body?.message ?? (res ? "Ask couldn't try that again. Press Retry again." : "Ask couldn't be reached. Check your connection and press Retry again.") };
+        const press = turn.status === "paused" ? "Keep going" : "Retry";
+        return { ok: false, message: body?.message ?? (res ? `Ask couldn't carry that on. Press ${press} again.` : `Ask couldn't be reached. Check your connection and press ${press} again.`) };
       }
       return follow(res.body, turn_id, turn.parts, idRef.current);
     },

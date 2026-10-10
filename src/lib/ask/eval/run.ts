@@ -15,6 +15,7 @@ import { queuedRunsAfter } from "../queue";
 import { spendOf } from "../spend";
 import { openConversation, type Part } from "../store";
 import { resumeAskTurn, startAskTurn, type Outcome, type Started, type TurnContext } from "../turn";
+import { workflowsFor } from "../workflows";
 import { editResponse } from "@/lib/review/states";
 import { undoTurn, type UndoReport } from "../undo";
 import { matchRoute } from "../view";
@@ -353,7 +354,14 @@ export function runScenario(scenario: Scenario, mode: RunMode, env: Readonly<Rec
     let refused: string | null = null;
 
     for (const say of scenario.say) {
-      const message = typeof say === "string" ? say : say.text ? say.text : choiceOf(turns.at(-1), say.choice!);
+      // S2d-4: a workflow's words are what the "/" menu offers this person on this page, as the panel reads them.
+      const slash = typeof say === "string" ? undefined : say.workflow;
+      const offered = slash ? workflowsFor(who, contextFor(db, fx, scenario, say).path).find((w) => w.slash === slash) : undefined;
+      if (slash && !offered) {
+        refused = `the "/" menu doesn't offer ${slash} to ${scenario.who} on this page, so it wasn't run`;
+        break;
+      }
+      const message = typeof say === "string" ? say : say.text ? say.text : offered ? offered.says : choiceOf(turns.at(-1), say.choice!);
       // A pick with no question to pick from fails the scenario; it never stops the run.
       if (message === null) {
         refused = `the turn before asked no question with a choice ${typeof say === "string" ? "" : say.choice}, so the pick wasn't sent`;
@@ -364,7 +372,7 @@ export function runScenario(scenario: Scenario, mode: RunMode, env: Readonly<Rec
         unsent.push(text);
         continue;
       }
-      const context = contextFor(db, fx, scenario, say);
+      const context = { ...contextFor(db, fx, scenario, say), ...(slash ? { workflow: slash } : {}) };
       const wasCut = cut.done;
       // R4a: timed from the moment the message is handed over, as the person's Enter.
       const watch = latencyWatch(realMs());
