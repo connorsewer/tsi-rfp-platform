@@ -13,6 +13,7 @@ import { MAX_MENTIONS } from "@/lib/ask/mentions";
 import { citedIds, sourcesFor } from "@/lib/ask/sources";
 import { sharedFor, sharedRead } from "@/lib/ask/shared";
 import { spendOf, turnSpend } from "@/lib/ask/spend";
+import { rfpNameOf } from "@/lib/ask/conversations";
 import { conversationsFor, isMarked, loadConversation, loadTurn, openConversation, readFromOutside, scrub } from "@/lib/ask/store";
 import { startAskTurn, stopTurn } from "@/lib/ask/turn";
 import { failedWrote, undoViews, type TurnUndo } from "@/lib/ask/undo";
@@ -168,7 +169,7 @@ export async function GET(request: NextRequest) {
     role: principal.role,
     acts,
     spend,
-    conversation: loaded.conversation,
+    conversation: { ...loaded.conversation, rfp_name: rfpNameOf(db, loaded.conversation.rfp_id) },
     turns: loaded.turns.map((t) => ({ ...t, spent_usd: spent.get(t.turn_id) ?? 0, ...wrote[t.turn_id] })),
     earlier: loaded.earlier,
     sources: sourcesFor(db, citedIds(loaded.turns)),

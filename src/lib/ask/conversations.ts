@@ -111,6 +111,12 @@ function rfpNames(db: Db, rows: readonly Row[]): Map<string, string[]> {
   return out;
 }
 
+/** R11: the name of the RFP a conversation is filed under, for its own header; null when there's none or it was deleted. */
+export function rfpNameOf(db: Db, rfp_id: string | null): string | null {
+  if (!rfp_id) return null;
+  return db.select({ name: rfp_opportunities.rfp_name }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()?.name ?? null;
+}
+
 function items(db: Db, rows: readonly Row[], matched?: Map<string, string>): ConversationItem[] {
   const names = rfpNames(db, rows);
   const held = heldFor(db, rows.map((r) => r.conversation_id));

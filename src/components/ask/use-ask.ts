@@ -67,6 +67,10 @@ export interface ConversationRow {
   rfp_id: string | null;
   marked_at: string | null;
   updated_at: string;
+  /** R11: the header's marks and, when it's filed under an RFP, that RFP's name. A teammate's shared copy carries none of them. */
+  pinned_at?: string | null;
+  shared_at?: string | null;
+  rfp_name?: string | null;
 }
 
 interface SavedTurn {

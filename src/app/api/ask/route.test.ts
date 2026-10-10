@@ -109,6 +109,8 @@ describe("/api/ask", () => {
     // The stream ends only once the turn's end is saved.
     const read = await (await GET(new NextRequest(`${url}?conversation=${conversation}`))).json();
     expect(read.turns).toMatchObject([{ turn_id: turn, status: "done", steps: 1, spent_usd: expect.any(Number) }]);
+    // R11: the header names the RFP it's filed under and carries the row's marks.
+    expect(read.conversation).toMatchObject({ rfp_id, rfp_name: "Harbor", pinned_at: null, shared_at: null });
     expect(read.turns[0].parts.map((p: { part: { type: string } }) => p.part.type)).toEqual(["text", "data-context", "step-start", "text"]);
   });
 

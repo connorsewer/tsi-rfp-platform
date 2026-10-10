@@ -1,6 +1,6 @@
 "use client";
 
-import { Maximize2, MessageSquare, Minimize2, Plus, X } from "lucide-react";
+import { Maximize2, MessageSquare, Minimize2, Pin as PinIcon, Plus, Users, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useQueryState } from "nuqs";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -8,7 +8,7 @@ import { createPortal } from "react-dom";
 import { useKeys } from "@/components/shell/keymap";
 import { useShellState } from "@/components/shell/shell-state";
 import { useZone } from "@/components/shell/zone";
-import { KbdHint, usePlatformKeys } from "@/components/tsi/kbd-hint";
+import { usePlatformKeys } from "@/components/tsi/kbd-hint";
 import { Button } from "@/components/ui/button";
 import { note } from "@/lib/actions/refusals";
 import { queuedRunsAfter } from "@/lib/ask/queue";
@@ -35,7 +35,7 @@ import { Marker, MarkerContent } from "./marker";
 import { markersBefore } from "./markers";
 import { askedBefore } from "./recall";
 import { Suggestion, Suggestions } from "./suggestion";
-import { useAsk, type ShownTurn } from "./use-ask";
+import { useAsk, type ConversationRow, type ShownTurn } from "./use-ask";
 import { WideBlock, type Wide } from "./wide-block";
 
 /** The one sentence for a message sent while Ask still answers, the server's own (audit B3). */
@@ -488,8 +488,7 @@ export function AskPanel({
         <div inert={overConversation || undefined} className="flex min-h-0 min-w-0 flex-1 flex-col">
           <div className="relative flex h-11 shrink-0 items-center gap-1 border-b border-border pr-2 pl-4">
             <MessageSquare aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-            <h2 className="ml-1 min-w-0 truncate text-table font-semibold">{ask.conversation?.title ?? "Ask"}</h2>
-            <KbdHint className="ml-auto">{full ? "⌘⇧J" : "⌘J"}</KbdHint>
+            <ConversationHead conversation={ask.conversation} pageRfp={shell.rfpId && shell.rfpId === rfpIn(shell.path) ? shell.rfpId : null} />
             {!columnShown && (
               <Conversations
                 open={listOpen}
@@ -694,13 +693,44 @@ function Missing({ message }: { message: string }) {
   );
 }
 
+/**
+ * R11: the panel's header names the conversation, with the row's own marks (Pinned, Shared, as the
+ * conversations list shows them) and, when it's filed under an RFP other than the page's, that
+ * RFP's name as plain words. It carries no control: rename, pin and share live on the row.
+ */
+export function ConversationHead({ conversation, pageRfp }: { conversation: ConversationRow | null; pageRfp: string | null }) {
+  const title = conversation?.title ?? "Ask";
+  const elsewhere = conversation?.rfp_id && conversation.rfp_id !== pageRfp ? conversation.rfp_name : null;
+  return (
+    <div className="ml-1 flex min-w-0 flex-1 items-center gap-1.5">
+      <h2 title={conversation?.title ?? undefined} className="min-w-0 truncate text-table font-semibold">
+        {title}
+      </h2>
+      {conversation?.pinned_at && (
+        <span data-mark="pinned" className="inline-flex shrink-0">
+          <PinIcon aria-hidden className="size-3 text-tertiary" />
+          <span className="sr-only">Pinned</span>
+        </span>
+      )}
+      {conversation?.shared_at && (
+        <span data-mark="shared" className="inline-flex shrink-0">
+          <Users aria-hidden className="size-3 text-tertiary" />
+          <span className="sr-only">Shared</span>
+        </span>
+      )}
+      {/* The title keeps its width first; the RFP name takes only what's left. */}
+      {elsewhere && <span data-mark="rfp" className="min-w-0 flex-1 basis-0 truncate text-meta text-tertiary">{elsewhere}</span>}
+    </div>
+  );
+}
+
 function Empty({ rfpName, viewer, acts, onPick }: { rfpName: string | null; viewer: boolean; acts: boolean; onPick: (text: string) => void }) {
   const moves = rfpName
     ? ["Where does this RFP stand?", "Which questions still need an answer?", "What's due this week?"]
     : ["What needs me today?", "Which RFPs are due next?", viewer ? "How have we answered SOC 2 questions before?" : "What's waiting on my review?"];
   return (
     <div className="my-auto flex flex-col gap-3 py-6">
-      <p className="font-reading text-figure text-balance">{rfpName ? `What should we do on ${rfpName}?` : "What should we look at?"}</p>
+      <p className="text-title font-semibold text-balance">{rfpName ? `What should we do on ${rfpName}?` : "What should we look at?"}</p>
       <Suggestions aria-label="Suggested questions">
         {moves.map((m) => (
           <Suggestion key={m} suggestion={m} onPick={onPick} />
