@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runAction } from "@/lib/actions/define";
 import type { Principal } from "@/lib/actions/principal";
 import type { CrmAdapter, CrmNoteModule } from "@/lib/crm/adapter";
@@ -16,6 +16,10 @@ import { summaryWords } from "./words";
 const ENV = { APP_URL: "https://app.example" };
 const RECORD = "7171038000000900001";
 const DEAL = "7171038000000800001";
+
+// The note names the day it was made, so the clock is held where the expected words were written.
+beforeEach(() => vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-10-09T12:00:00Z") }));
+afterEach(() => vi.useRealTimers());
 
 function setup(opts: { link?: "agree" | "disagree" | "none"; started?: boolean; deal?: boolean; state?: "decision_pending" | "no_pursue_closed" } = {}) {
   const db = openDb(":memory:");
