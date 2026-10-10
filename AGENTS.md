@@ -148,6 +148,12 @@ Only in `.env` (git-ignored) on a laptop and in Railway variables when hosted. N
   The app's words are in `docs/GLOSSARY.md`.
 - User-facing copy follows VoiceDNA, TSI's voice guide, which lives outside the repo; ask Connor for it. TSI, never "Transworld Systems Inc." except once in a footer.
 - Long commands run in the background.
+- **Usage** (Connor, 10 Oct: every thread shares one weekly Claude limit). Whatever a session reads stays in its context and is paid for again on every later step, so keep output out:
+  - Checks are already quiet when an agent runs them: vitest picks its minimal reporter (a passing full run prints about 1.7 KB), and tsc and eslint print only problems. Keep it that way: no `--reporter=verbose`, no piping logs into context. Iterate with the tests for what you touched (`npx vitest run <paths>`, or `npx vitest run --changed origin/main`), and run the whole suite once before you open or update a PR. Never paste a full run, a CI log or a long diff into a reply, a note or a file. Read long files in parts.
+  - Hand check runs and searches to the Haiku subagents in `.claude/agents/`: `test-runner` runs checks and returns only failures, and `scout` answers "where is X" read-only.
+  - At most four threads work at once; the coordinator queues the rest.
+  - A review reads the diff (`git diff origin/main...HEAD`) and the author's CI result, then runs typecheck and the tests for the changed files. It runs the full suite only when CI has not run on that head or the PR changes test setup.
+  - Models: Fable for coordination, review and design; Opus for implementation that touches a hotspot, a migration, Ask's tools or security; Sonnet for ordinary implementation, copy, docs, screenshots and fix-ups; Haiku for mechanical runs (re-running checks, listing files, regenerating snapshots).
 - **Migrations** (`drizzle/`): Drizzle skips a migration whose journal `when` is older than the last one applied on Railway. Number them in order, give each a fresh `when`, and merge them in number order. The coordinator hands out the number (Working in parallel).
 - **Event record** (G-10a): `workflow_events` is append-only and hash-chained. A migration or script that updates or deletes its rows must hold the flag (`declaredChange` in `src/lib/domain/event-chain.ts`) and list what it changed on the record, or the triggers refuse it and the weekly check reports a break.
 - **Decisions** go in `docs/DECISIONS.md` under the `D-NNN` the coordinator hands out; several threads add them.
