@@ -27,6 +27,7 @@ import { firstDock, nextDock, placeOf, type DockSeen, type Traversal } from "./k
 import { DockProvider, dockKey, evidenceCloseFocus, evidenceKey, frontTab, RightDock, shownTab, type DockState, type DockTab, type DockTabId } from "./right-dock";
 import { GuideDialog } from "./guide-dialog";
 import { PageHint } from "./page-hint";
+import { workspaceAt } from "@/lib/shell/workspace";
 import type { ShellState } from "@/lib/shell/state";
 import { SectionTabs } from "./section-tabs";
 
@@ -71,7 +72,9 @@ export interface AppShellProps {
  * The dock exists only while one of its tabs is open (`?ev=` for Evidence, `?ask=` for Ask), so
  * Back closes it and a link to evidence can be pasted into a message. Registers ⌘K, `[`, `]`, ⌘\, ⌘⇧D, G then T/R/L/I, 1 to 6 and ? with the keymap (docs/ui/interaction.md), and ⌘J and ⌘⇧J for Ask.
  * Ask at full size (`?askv=full`) is the same dock over the whole content area, with the page kept
- * mounted and inert behind it, so nothing on either side is lost going back.
+ * mounted and inert behind it, so nothing on either side is lost going back. With room enough
+ * (R9, lib/shell/workspace.ts) the dock takes the left 948 px instead and the page beside it stays
+ * live as the canvas, inert only while a table opened wide lies over it.
  */
 /** A dock tab opened by a click fades in from 8 px over dur-2 (DESIGN.md, motion); under reduced motion it only fades. */
 function fadeDockTab(id: DockTabId) {
@@ -140,6 +143,20 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
   const wide = useMediaQuery("(min-width: 1024px)", true);
   // Below 1280 px the evidence panel overlays the page instead of squeezing it (design audit UI-03).
   const roomy = useMediaQuery("(min-width: 1280px)", true);
+  // R9: the content area's width, measured after mount, picks full size's layout. Unmeasured it is "two", as the server drew it.
+  const [contentPx, setContentPx] = useState<number | null>(null);
+  useEffect(() => {
+    const area = content.current;
+    if (!area) return;
+    const watch = new ResizeObserver(([entry]) => setContentPx(Math.round(entry.contentRect.width)));
+    watch.observe(area);
+    return () => watch.disconnect();
+  }, []);
+  const workspace = workspaceAt(roomy, contentPx);
+  const three = full && workspace === "three";
+  // The canvas over the page panel, and whether a table opened wide lies on it now.
+  const [canvas, setCanvas] = useState<HTMLDivElement | null>(null);
+  const [covered, setCovered] = useState(false);
   const router = useRouter();
   // Audit RF-29: the rail keeps the person's choice on every page, so the header never jumps between stages.
   const railCollapsed = collapsed;
@@ -289,12 +306,12 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
 
   const tabs: DockTab[] = [
     ...(evShown ? [{ id: "evidence" as const, label: "Evidence", content: <EvidencePanel ev={ev} onClose={closePanel} onSelect={(next) => void setEv(next)} /> }] : []),
-    ...(askOpen ? [{ id: "ask" as const, label: "Ask", content: <AskPanel opening={opening} focusKey={focusAsk} full={full} onSize={sizeAsk} onClose={closeAsk} conversation={askId} /> }] : []),
+    ...(askOpen ? [{ id: "ask" as const, label: "Ask", content: <AskPanel opening={opening} focusKey={focusAsk} full={full} onSize={sizeAsk} onClose={closeAsk} conversation={askId} workspace={workspace} canvas={canvas} onCanvas={setCovered} /> }] : []),
   ];
   const docked = tabs.length > 0;
   const panel = (
     <DockProvider open={docked} showEvidence={showEvidence}>
-      <RightDock tabs={tabs} active={activeTab} onActivate={setActiveTab} />
+      <RightDock tabs={tabs} active={activeTab} onActivate={setActiveTab} compact={full} />
     </DockProvider>
   );
 
@@ -452,13 +469,24 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
           <AskLaunchProvider value={launch}>{topBar}</AskLaunchProvider>
         </div>
         <SectionTabs />
-        <Suspense>
-          <PageHint />
-        </Suspense>
-        <div ref={content} className="min-h-0 flex-1">
-          {/* The page panel stays mounted when the evidence panel opens, so form state survives a citation click. At Ask's full size the dock lies over it, and the page waits, inert, its own layers kept under the dock. */}
-          <Group orientation="horizontal" className={cn("h-full", full && "relative [&>[data-full]]:absolute [&>[data-full]]:inset-0 [&>[data-full]]:z-10")}>
-            <Panel id="page" minSize="480px" inert={(full && roomy) || undefined} className={full ? "isolate" : undefined}>
+        {/* R9: full size is a workspace, and the page's tip waits until it's back. */}
+        {!full && (
+          <Suspense>
+            <PageHint />
+          </Suspense>
+        )}
+        <div ref={content} className="relative min-h-0 flex-1">
+          {/* The page panel stays mounted when the evidence panel opens, so form state survives a citation click. At Ask's full size the dock lies over it, and the page waits, inert, its own layers kept under the dock.
+              R9, widest: the dock lies over the left 948 px only (conversations and the column; set by its insets, as the panel's own inline width is auto) and the page, moved over by a margin so no panel size changes, stays live beside it as the canvas. */}
+          <Group
+            orientation="horizontal"
+            className={cn(
+              "h-full",
+              full && "relative [&>[data-full]]:absolute [&>[data-full]]:z-10",
+              full && (three ? "[&>[data-full]]:inset-y-0 [&>[data-full]]:left-0 [&>[data-full]]:right-[calc(100%-948px)] [&>[data-full]]:border-r [&>[data-full]]:border-border" : "[&>[data-full]]:inset-0"),
+            )}
+          >
+            <Panel id="page" minSize="480px" inert={(full && roomy && (!three || covered)) || undefined} className={cn(full && "isolate", three && "ml-[948px]")}>
               <DockProvider open={docked} showEvidence={showEvidence}>
                 {page}
               </DockProvider>
@@ -487,6 +515,8 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
               </>
             )}
           </Group>
+          {/* R9: a table opened wide lies here, over the page, until Back; empty, it isn't there at all. */}
+          {three && roomy && <div ref={setCanvas} id="ask-canvas" className="absolute inset-y-0 right-0 left-[948px] z-20 empty:hidden" />}
         </div>
       </div>
       {!roomy && (

@@ -182,6 +182,8 @@ export interface TurnActions {
   decideChange: (input: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string; seen_version?: number }) => Promise<Decided>;
   /** Takes back what a turn changed (Undo this turn). */
   undo: (turn_id: string) => Promise<Undid>;
+  /** R9: sets a drawn table on full size's canvas, every column shown; `opener` gets focus back when it's put away. */
+  wide?: (block: TableBlock, turn: ShownTurn, opener: HTMLElement) => void;
 }
 
 export const TurnView = memo(function TurnView({
@@ -259,7 +261,7 @@ export const TurnView = memo(function TurnView({
           <WordLink key={i} copy={piece} />
         ) : piece.kind === "block" ? (
           <BlockBoundary key={i} fallback={<BlockSays says={piece.block.says} opens={piece.block.opens} />}>
-            <TableBlockView block={piece.block} say={actions.say} />
+            <TableBlockView block={piece.block} say={actions.say} onWide={actions.wide && ((opener) => actions.wide?.(piece.block, turn, opener))} />
           </BlockBoundary>
         ) : piece.kind === "block-says" ? (
           <BlockSays key={i} says={piece.says} />
