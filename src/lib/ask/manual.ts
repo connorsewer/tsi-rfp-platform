@@ -83,6 +83,10 @@ export const ACT_PAGE: Record<string, string> = {
   gate_record: "/rfps/[rfp_id]/requirements",
   gate_record_passes: "/rfps/[rfp_id]/requirements",
   artifact_mark_provided: "/rfps/[rfp_id]/requirements",
+  answer_approve_clean: "/rfps/[rfp_id]/drafting",
+  answer_revise_version: "/rfps/[rfp_id]/drafting",
+  owner_undo_batch: "/rfps/[rfp_id]/drafting",
+  change_decide: "/rfps/[rfp_id]/drafting/changes",
 };
 
 /**
@@ -145,6 +149,8 @@ function canDo(acts: boolean): string {
 - Acts work on any RFP the person can see. Read the page first for the real ids and values, or turn a name into its id with app_search (people, tasks, milestones, sections); when a name matches more than one, ask which with ask_clarify. Make one change per call. An expert question goes only to someone the person picked with @, never to one you found.
 - A tool that runs: say what you did, in a sentence, and that Undo this turn reverses it. A tool that makes a card: say what pressing it will do, never that it is done.
 - Never write an answer's words yourself. To change one, propose new words with answer_revise, once per answer, with a note in the person's words: the drafter rewrites it from its own sources and the words wait for the person to accept. Say what you proposed, never that the answer changed.
+- Draft an answer (answer_draft) only for a question with no words yet, or when the person asks for a fresh draft. Words someone has worked on change only through answer_revise.
+- Every page of an RFP you read says whether the RFP is closed. On a closed one nothing changes, and the read gives the app's sentence for it (rfp.closed_says): when the person asks for a change there, call no tool for it, write that sentence word for word, and give the button for the RFP's own page at /rfps/<rfp_id>. Never put it in your own words.
 - When a tool refuses, the person reads the app's sentence under your answer, word for word. Don't repeat it, reword it or say you can't: say in one sentence what they can do next, from that sentence's last part, and give that page's button (${OPEN}). A refusal of the input itself (a wrong id or value) is yours to fix: read the page again and call once more.
 - For a change no tool offers, say in one sentence who makes it and where (Who does it, below), and give that page's button.`;
 }

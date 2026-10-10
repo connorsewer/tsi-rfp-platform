@@ -4,7 +4,10 @@ import type { Db } from "@/lib/domain/db";
 import { getDb } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { getPrices, getTiers } from "@/lib/ai-gateway/settings";
-import { ai_runs, jobs, requirements, response_items } from "@/lib/domain/schema";
+import { ai_runs, jobs, requirements, response_items, workflow_events } from "@/lib/domain/schema";
+import type { Via } from "@/lib/domain/enums";
+import { recordEvent } from "@/lib/domain/events";
+import { txDb } from "@/lib/domain/tx";
 import { startJob, withExpiry, type JobRow } from "@/lib/extract/jobs";
 import { defineJobKind, enqueue } from "@/lib/chain/queue";
 import { plainError } from "@/lib/ai-gateway/plain-error";
@@ -243,15 +246,77 @@ defineJobKind("drafting", {
 
 /** Stop a drafting run between drafts. Its drafts so far stay. */
 export function stopDrafting(db: Db, rfp_id: string): boolean {
+  return stopRun(db, rfp_id) !== null;
+}
+
+/** How far a stopped run got: the drafts it wrote, which stay, and the questions it will no longer reach. */
+export interface Stopped {
+  job_id: string;
+  correlation_id: string;
+  previous_status: string;
+  started: boolean;
+  drafted: number;
+  left: number;
+}
+
+function stopRun(db: Db, rfp_id: string): Stopped | null {
   const job = latestDraftingJob(db, rfp_id);
-  if (!job || (job.status !== "running" && job.status !== "queued")) return false;
+  if (!job || (job.status !== "running" && job.status !== "queued")) return null;
   // A run still waiting its turn (AI plan 2.6) never starts; a running one ends after its current draft.
   const waiting = job.status === "queued";
+  const p = job.payload as DraftingPayload & { queued?: number };
+  // Drafting has begun once the run has set out its batch; before that it stops ahead of the first draft (`draftAll`).
+  const started = !waiting && typeof p.queued === "number";
+  const drafted = db
+    .select({ id: workflow_events.event_id })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.correlation_id, job.correlation_id), eq(workflow_events.event_type, "response_item.drafted")))
+    .all().length;
+  const planned = () => {
+    const open = requirementsNeedingDraft(db, rfp_id).filter((r) => !Array.isArray(p.only) || p.only.includes(r.requirement_id)).length;
+    return p.limit ? Math.min(open, p.limit) : open;
+  };
+  // The draft in progress still lands, so it isn't one left.
+  const left = started ? Math.max(0, draftsLeft(job) - 1) : planned();
   db.update(jobs)
     .set(waiting ? { status: "cancelled", progress_message: "Stopped before it started.", finished_at: new Date().toISOString() } : { status: "cancelled", progress_message: "Stopping after the draft in progress" })
     .where(eq(jobs.job_id, job.job_id))
     .run();
-  return true;
+  return { job_id: job.job_id, correlation_id: job.correlation_id, previous_status: job.status, started, drafted, left };
+}
+
+/** What a stop says, to the person who pressed it and on the record. */
+export function stoppedLine(s: Pick<Stopped, "started" | "drafted" | "left">): string {
+  const left = s.left ? ` ${s.left} ${s.left === 1 ? "question is" : "questions are"} left without a draft.` : "";
+  if (!s.started) return `Stopped before the first draft.${left}`;
+  const kept = s.drafted === 1 ? "The 1 answer drafted so far stays." : s.drafted ? `The ${s.drafted} answers drafted so far stay.` : "Nothing was drafted before it.";
+  return `Stopping after the draft in progress. ${kept}${left}`;
+}
+
+/**
+ * WO-ask S2e-2. A person stops the run, on the Draft page or Ask's card: the stop is theirs on the
+ * record, under the run's own correlation id so Activity reads it with the run, saying how far it got.
+ */
+export function stopDraftingAs(db: Db, rfp_id: string, by: { actor_type: "user" | "integration"; actor_id: string; via?: Via }): Stopped | null {
+  return db.transaction((tx) => {
+    const stopped = stopRun(txDb(tx), rfp_id);
+    if (!stopped) return null;
+    recordEvent(tx, {
+      correlation_id: stopped.correlation_id,
+      rfp_id,
+      event_type: "drafting.stopped",
+      actor_type: by.actor_type,
+      actor_id: by.actor_id,
+      ...(by.via ? { via: by.via } : {}),
+      previous_state: stopped.previous_status,
+      new_state: "cancelled",
+      related_object_type: "job",
+      related_object_id: stopped.job_id,
+      reason: stoppedLine(stopped),
+      metadata: { job_id: stopped.job_id, started: stopped.started, drafted: stopped.drafted, left: stopped.left },
+    });
+    return stopped;
+  });
 }
 
 /** A stale `running` row reads as failed. */

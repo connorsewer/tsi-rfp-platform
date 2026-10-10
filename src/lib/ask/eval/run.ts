@@ -445,6 +445,8 @@ export function runScenario(scenario: Scenario, mode: RunMode, env: Readonly<Rec
     }
     let undoneReport: ScenarioRun["undone"] = null;
     if (scenario.undo && !refused && !missing.length) {
+      // S2e-2: what the turn's acts started in the background (the checks after a draft) ends first, as Undo waits for it.
+      await drain(db);
       const undone = last ? undoTurn(db, { ...who, via: "button", correlation_id: `undo-${last.turn_id}` }, last.turn_id) : null;
       if (!undone) refused = "no turn ran, so there was nothing to undo";
       else if (!undone.ok) refused = `Undo this turn: ${undone.code}: ${undone.message}`;

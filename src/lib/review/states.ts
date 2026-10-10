@@ -5,6 +5,8 @@ import { currentResponse, savedMeanwhile, writeVersion } from "@/lib/domain/late
 import { requirements, response_items } from "@/lib/domain/schema";
 import { certificationCheck } from "@/lib/governance/certifications";
 import { recordEvent } from "@/lib/domain/events";
+import { turnPerson } from "@/lib/domain/charge";
+import { sha256Hex } from "@/lib/text/hash";
 
 /**
  * WO-review item 1. The only writers of `response_items.status` after drafting.
@@ -100,6 +102,17 @@ export function restoreVersion(db: Db, input: { response_item_id: string; actor_
 }
 
 /**
+ * WO-ask S2e-2. Words restored in an Ask turn record what Undo this turn checks before it withdraws
+ * them (`lib/ask/draft-undo.ts`): the text it left, and the question's status, which a restore
+ * leaves as it was, so there is no status to put back.
+ */
+function restoredInTurn(db: Db, row: ResponseItemRow): { text_sha256: string; requirement_status: string | null } | Record<string, never> {
+  if (!turnPerson()) return {};
+  const status = db.select({ status: requirements.status }).from(requirements).where(eq(requirements.requirement_id, row.requirement_id)).get()?.status;
+  return { text_sha256: sha256Hex(row.response_text), requirement_status: status ?? null };
+}
+
+/**
  * Writes the version after `latest` with these words. Everything else rides along from `from`,
  * the version the words came from: an edit's own version, or the older one a restore brings back.
  */
@@ -142,7 +155,7 @@ function nextVersion(
       from_version: latest.version,
       version: row.version,
       characters: row.response_text.length,
-      ...(input.restored ? { restored_from: from.version } : {}),
+      ...(input.restored ? { restored_from: from.version, ...restoredInTurn(db, row) } : {}),
     }, input.by);
     return row;
   });

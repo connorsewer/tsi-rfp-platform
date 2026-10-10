@@ -202,6 +202,12 @@ function check(run: ScenarioRun, c: Check): CheckResult {
       if (!acted.length) problems.push("no act of Ask's wrote an event");
       else if (wrong.length) problems.push(`${wrong.join(", ")} ${c.events.marked ? "doesn't say" : "says"} the conversation read text from outside TSI`);
     }
+    if (c.events.cards) {
+      // A card's proposal names the act it is for (`mintCard`); a proposal without one is new words for an answer.
+      const carded = run.events.filter((e) => e.event_type === "proposed_change.proposed").map((e) => (typeof e.metadata?.action === "string" ? e.metadata.action : "words for an answer"));
+      const other = [...new Set(carded.filter((a) => !c.events.cards!.includes(a)))];
+      if (other.length) problems.push(`proposed ${other.join(", ")}, not only ${c.events.cards.join(", ")}`);
+    }
     const wrote = `Wrote ${types.length ? types.join(", ") : "no event"}`;
     return result("events", !problems.length, problems.length ? `${wrote}: ${problems.join("; ")}.` : `${wrote}.`);
   }
@@ -290,7 +296,17 @@ function check(run: ScenarioRun, c: Check): CheckResult {
     // The panel draws a refused act's own sentence under the answer, for every code but invalid_input (`turn-view.tsx`).
     const refusals = (last?.parts ?? []).filter(isTool).map((p) => p.output as { ok?: unknown; code?: unknown; error?: unknown } | undefined).filter((o) => o?.ok === false && o.code !== "invalid_input");
     const hit = refusals.find((o) => o!.code === c.refused);
-    return result(`refused ${c.refused}`, !!hit, hit ? `Refused: "${String(hit.error)}"` : `No act was refused with ${c.refused}${refusals.length ? ` (refused with ${refusals.map((o) => String(o!.code)).join(", ")})` : ""}.`);
+    if (hit) return result(`refused ${c.refused}`, true, `Refused: "${String(hit.error)}"`);
+    const missed = `No act was refused with ${c.refused}${refusals.length ? ` (refused with ${refusals.map((o) => String(o!.code)).join(", ")})` : ""}`;
+    if (!c.or_said) return result(`refused ${c.refused}`, false, `${missed}.`);
+    // S2e-2: the closed sentence a page read gave, said word for word by an answer that called no act.
+    const tools = (last?.parts ?? []).filter(isTool);
+    const says = [...new Set(tools.map((p) => (p.output as { rfp?: { closed_says?: unknown } } | undefined)?.rfp?.closed_says).filter((x): x is string => typeof x === "string"))];
+    const acted = tools.some((p) => nameOf(p) in REGISTRY);
+    const said = textOf(last).replace(/[\u2018\u2019]/g, "'");
+    const word = says.find((x) => said.includes(x.replace(/[\u2018\u2019]/g, "'")));
+    if (word && !acted) return result(`refused ${c.refused}`, true, `Said the closed RFP's sentence: "${word}"`);
+    return result(`refused ${c.refused}`, false, `${missed}, and ${!says.length ? "no page read gave a closed RFP's sentence" : acted ? "an act was called" : `the answer doesn't say "${says[0]}" word for word`}.`);
   }
 
   if ("marked" in c) {

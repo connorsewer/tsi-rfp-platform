@@ -1,6 +1,7 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
+import type { ChargeFields } from "@/lib/domain/charge";
 import { jobs, response_items } from "@/lib/domain/schema";
 import { defineJobKind, enqueue } from "@/lib/chain/queue";
 import { withExpiry } from "@/lib/extract/jobs";
@@ -51,11 +52,16 @@ export const isChecking = (db: Db, response_item_id: string) => checkingIds(db, 
  * that stays leaves the version unchecked, which blocks approval, so nothing unchecked can slip
  * through; Run checks tries again. The Write page and Today re-read on their own while
  * `isChecking` is true (audit D-03).
+ *
+ * D-182 (WO-ask S2e-2): the checks after a person's draft, restore, copy or Run checks are theirs,
+ * with `charge` from `chargedToStarter`, so the reads count against their week and Undo this turn
+ * waits for them. Over their allowance, each read that can't run marks its sentence "Not checked",
+ * so the version never reads as clean. Every other caller leaves the checks the system's.
  */
-export function checkInBackground(db: Db, gateway: AiGateway, response_item_id: string): void {
+export function checkInBackground(db: Db, gateway: AiGateway, response_item_id: string, charge?: ChargeFields): void {
   if (isChecking(db, response_item_id)) return;
   const rfp_id = db.select({ rfp_id: response_items.rfp_id }).from(response_items).where(eq(response_items.response_item_id, response_item_id)).get()?.rfp_id ?? null;
-  enqueue(db, { kind: CHECKS_KIND, rfp_id, correlation_id: `autocheck-${response_item_id}-${Date.now()}`, progress_message: "Checking an answer", payload: { response_item_id } }, { gateway });
+  enqueue(db, { kind: CHECKS_KIND, rfp_id, correlation_id: `autocheck-${response_item_id}-${Date.now()}`, progress_message: "Checking an answer", payload: { response_item_id, ...charge } }, { gateway });
 }
 
 defineJobKind(CHECKS_KIND, {

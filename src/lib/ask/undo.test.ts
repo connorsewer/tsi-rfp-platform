@@ -130,7 +130,7 @@ function rows(db: Db) {
 async function pages(db: Db, rfp_id: string) {
   const reader: Principal = { ...JOANNA, via: "ask", correlation_id: "read" };
   const out: Record<string, unknown> = {};
-  for (const path of [`/rfps/${rfp_id}`, `/rfps/${rfp_id}/plan`, `/rfps/${rfp_id}/drafting/document`, `/rfps/${rfp_id}/requirements`, `/rfps/${rfp_id}/requirements?filter=artifacts`, "/today"]) {
+  for (const path of [`/rfps/${rfp_id}`, `/rfps/${rfp_id}/plan`, `/rfps/${rfp_id}/drafting`, `/rfps/${rfp_id}/drafting/document`, `/rfps/${rfp_id}/requirements`, `/rfps/${rfp_id}/requirements?filter=artifacts`, "/today"]) {
     const read = await readView(db, reader, path);
     expect(read, path).toMatchObject({ ok: true });
     out[path] = (read as { data: unknown }).data;
@@ -180,13 +180,25 @@ const CASES: Record<string, { before?: (s: Setup, asAsk: Principal) => Promise<v
     input: (s) => ({ rfp_id: s.rfp_id, required_artifact_id: s.coi.required_artifact_id }),
   },
   artifact_attach_people: { input: (s) => ({ rfp_id: s.rfp_id, required_artifact_id: s.resumes.required_artifact_id, content_item_ids: [s.neilsResume.content_item_id] }) },
+  // Drafting (S2e-2): the notes, and question owners, one or a group. Every question is without an owner here.
+  drafting_notes_save: { input: (s) => ({ rfp_id: s.rfp_id, notes: "Call the client the carrier throughout." }) },
+  owner_assign: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, owner_id: "p-neil", reason: null }) },
+  owner_assign_scope: { input: (s) => ({ rfp_id: s.rfp_id, group: "unassigned", owner_id: "p-neil", reason: "Neil has the security section." }), changes: 4 },
 };
 
 /**
  * Acts whose reverse is verified in a file of its own, because the act's work runs after it returns:
  * Draft all drafts in a background run, whose model calls and retrieval stay on the record (S2d-2).
  */
-const OWN_FILE: Record<string, string> = { draft_all: "draft-undo.test.ts", sme_question_draft: "../review/sme-actions.test.ts" };
+const OWN_FILE: Record<string, string> = {
+  draft_all: "draft-undo.test.ts",
+  sme_question_draft: "../review/sme-actions.test.ts",
+  // A version's checks read it in a background run after the act returns (S2e-2).
+  answer_draft: "draft-undo.test.ts",
+  answer_restore_version: "draft-undo.test.ts",
+  answer_copy_same: "draft-undo.test.ts",
+  answer_reuse_last_time: "draft-undo.test.ts",
+};
 
 describe("verified reverse (WO-ask step 2: before S2c, every reverse puts back exactly what its act changed)", () => {
   it("has a case for every act Undo this turn reverses, and a reverse for every event those acts write", () => {
@@ -288,6 +300,43 @@ describe("Undo this turn on Requirements (S2e-1)", () => {
     expect(reverserOf({ ...e, metadata: { source: "library", via: "ask" } })).toBeDefined();
     // An event written before the key moved says how under `via`.
     expect(reverserOf({ ...e, metadata: { via: "key_personnel" } })).toBeDefined();
+  });
+});
+
+describe("Undo this turn on Drafting (S2e-2)", () => {
+  it("names an owner and the notes as the Draft page does", async () => {
+    const s = setup();
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "owner_assign", asAsk, { rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, owner_id: "p-neil", reason: null });
+    await run(s.db, "drafting_notes_save", asAsk, { rfp_id: s.rfp_id, notes: "Call the client the carrier throughout." });
+    await run(s.db, "drafting_notes_save", asAsk, { rfp_id: s.rfp_id, notes: "" });
+    // The two saves are one change to the notes, taken back together.
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: true, reversed: ["Saved the drafting notes and cleared the drafting notes", "Assigned 4.2"] });
+    expect(s.db.select().from(S.rfp_opportunities).get()!.drafting_notes).toBeNull();
+  });
+
+  it("leaves an owner someone has changed since, as they left it", async () => {
+    const s = setup();
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "owner_assign", asAsk, { rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, owner_id: "p-neil", reason: null });
+    await run(s.db, "owner_assign", NEIL, { rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, owner_id: "p-joanna", reason: null });
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: false, code: "moved_on", kept: [{ what: "Assigned 4.2", why: "4.2 has a different owner since, so it stays as it is now." }] });
+    expect(s.db.select().from(S.requirements).where(eq(S.requirements.requirement_id, s.references.requirement_id)).get()!.proposed_domain_owner_id).toBe("p-joanna");
+  });
+
+  it("leaves the notes someone has rewritten since, as they left them", async () => {
+    const s = setup();
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "drafting_notes_save", asAsk, { rfp_id: s.rfp_id, notes: "Call the client the carrier throughout." });
+    await run(s.db, "drafting_notes_save", NEIL, { rfp_id: s.rfp_id, notes: "Call the client WR Berkley." });
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: false, code: "moved_on", kept: [{ what: "Saved the drafting notes", why: "The drafting notes changed since, so they stay as they are now." }] });
+    expect(s.db.select().from(S.rfp_opportunities).get()!.drafting_notes).toBe("Call the client WR Berkley.");
+  });
+
+  it("never takes back the owners a fill placed by its own reading", () => {
+    const e = { event_type: "requirement.owner_assigned", metadata: { rule: "domain_default", via: "ask" } } as unknown as Parameters<typeof reverserOf>[0];
+    expect(reverserOf(e)).toBeUndefined();
+    expect(reverserOf({ ...e, metadata: { rule: "manual", via: "ask" } })).toBeDefined();
   });
 });
 

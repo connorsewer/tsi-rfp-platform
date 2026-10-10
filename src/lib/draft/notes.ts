@@ -25,6 +25,9 @@ export const NOTES_KIND = "drafting-notes";
 /** The notes are direction, not an essay: twice a revision note. */
 export const NOTES_CHARS = NOTE_CHARS * 2;
 
+/** The notes' no-op, in the colon form every "nothing changed" refusal takes (WO-ask S2e). */
+export const NOTES_SAME = "Nothing changed: the drafting notes already read that way.";
+
 export type NotesResult = { ok: true; message: string } | { ok: false; message: string };
 
 export function setDraftingNotes(db: Db, input: { rfp_id: string; notes: string; actor_id: string }): NotesResult {
@@ -33,9 +36,10 @@ export function setDraftingNotes(db: Db, input: { rfp_id: string; notes: string;
   if (isClosed(rfp.lifecycle_state)) return { ok: false, message: "This RFP is closed." };
   const notes = input.notes.replace(/\r\n/g, "\n").trim();
   if (notes.length > NOTES_CHARS) return { ok: false, message: `Keep the notes under ${NOTES_CHARS.toLocaleString("en-US")} characters.` };
-  if (notes === (rfp.drafting_notes ?? "")) return { ok: false, message: "Nothing changed." };
+  if (notes === (rfp.drafting_notes ?? "")) return { ok: false, message: NOTES_SAME };
+  const at = new Date().toISOString();
   db.transaction((tx) => {
-    tx.update(rfp_opportunities).set({ drafting_notes: notes || null, updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).run();
+    tx.update(rfp_opportunities).set({ drafting_notes: notes || null, updated_at: at }).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).run();
     recordEvent(tx, {
       correlation_id: `drafting-notes-${input.rfp_id}`,
       rfp_id: input.rfp_id,
@@ -46,6 +50,8 @@ export function setDraftingNotes(db: Db, input: { rfp_id: string; notes: string;
       new_state: notes || null,
       related_object_type: "rfp_opportunity",
       related_object_id: input.rfp_id,
+      // So Undo this turn puts the RFP's last change back too, while nothing has changed it since (`drafting-undo.ts`).
+      metadata: { updated_at: at, updated_at_before: rfp.updated_at },
     });
   });
   return { ok: true, message: notes ? "Saved. New drafts follow the notes." : "Notes cleared." };
