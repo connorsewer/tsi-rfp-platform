@@ -21,12 +21,17 @@ export function TopBar({ staging = false }: { staging?: boolean }) {
         <Breadcrumb />
       </Suspense>
       <div className="ml-auto flex shrink-0 items-center gap-3">
-        {jobs.length > 0 && (
-          <span role="status" className="flex items-center gap-1.5 text-meta text-activity">
-            <Spinner tray className="size-3.5" />
-            <span className="max-w-[28ch] truncate" title={jobs.join("\n")}>{jobs.length === 1 ? jobs[0] : `${jobs.length} jobs running`}</span>
-          </span>
-        )}
+        {/* Design audit B10: the live region is always there, so the first job is heard; idle, it is visually hidden and out of the row's gap. */}
+        <span role="status" className={jobs.length > 0 ? "flex items-center gap-1.5 text-meta text-activity" : "sr-only"}>
+          {jobs.length > 0 && (
+            <>
+              <Spinner tray className="size-3.5" />
+              <span className="max-w-[28ch] truncate" title={jobs.join("\n")}>
+                {jobs.length === 1 ? jobs[0] : `${jobs.length} jobs running`}
+              </span>
+            </>
+          )}
+        </span>
         {/* Before the search, so ⌘K sits in the same place on every page (audit U3-09). */}
         {demo && settings && <Tag>Demo data</Tag>}
         <PaletteTrigger />

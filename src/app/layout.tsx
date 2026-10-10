@@ -92,7 +92,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body className="h-full overflow-hidden" data-role={signInOn() ? who.role : undefined}>
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-sm focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground"
+          className="sr-only outline-none focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-sm focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground focus-visible:focus-ring"
         >
           Skip to content
         </a>

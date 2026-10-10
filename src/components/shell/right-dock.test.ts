@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evidenceKey, frontTab, shownTab } from "./right-dock";
+import { dockKey, evidenceCloseFocus, evidenceKey, frontTab, shownTab } from "./right-dock";
 
 describe("right dock", () => {
   it("shows the tab asked for while it is open, else the first open one", () => {
@@ -35,5 +35,25 @@ describe("right dock", () => {
     expect(evidenceKey({ ev: null, shown: null, last: null })).toEqual({ act: "open-empty" });
     expect(evidenceKey({ ev: null, open: true, shown: "evidence", last: null })).toEqual({ act: "close" });
     expect(evidenceKey({ ev: null, open: true, shown: "ask", last: null })).toEqual({ act: "front" });
+  });
+
+  // Design audit B10: Esc from Evidence goes back to the citation that opened it.
+  it("gives focus back to the opener when Evidence closes from inside the dock, and leaves it where it is otherwise", () => {
+    expect(evidenceCloseFocus({ fromDock: true, lost: true, opener: true, askOpen: true })).toBe("opener");
+    expect(evidenceCloseFocus({ fromDock: true, lost: true, opener: false, askOpen: true })).toBe("composer");
+    expect(evidenceCloseFocus({ fromDock: true, lost: true, opener: false, askOpen: false })).toBe("main");
+    // ⌘\ pressed from the page, or the person already clicked elsewhere: focus stays.
+    expect(evidenceCloseFocus({ fromDock: false, lost: false, opener: true, askOpen: true })).toBe("stay");
+    // Back closed it and focus fell to the body: Ask behind takes it, as before.
+    expect(evidenceCloseFocus({ fromDock: false, lost: true, opener: true, askOpen: true })).toBe("composer");
+    expect(evidenceCloseFocus({ fromDock: false, lost: true, opener: true, askOpen: false })).toBe("stay");
+  });
+
+  it("moves into the dock with ] from the page and back from the dock, and only says so when nothing is open", () => {
+    expect(dockKey({ open: false, inDock: false, back: false })).toBe("say");
+    expect(dockKey({ open: true, inDock: false, back: false })).toBe("into");
+    expect(dockKey({ open: true, inDock: true, back: true })).toBe("back");
+    // Focus started in the dock: the first press does nothing.
+    expect(dockKey({ open: true, inDock: true, back: false })).toBe("none");
   });
 });
