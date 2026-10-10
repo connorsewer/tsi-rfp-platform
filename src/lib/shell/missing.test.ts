@@ -76,6 +76,11 @@ describe("a record that was never there (design audit B17)", () => {
     expect(missingRecord(db, page, null)).toBe(true);
     expect(missingRecord(db, page, "nikki.parker")).toBe(missingRecord(db, "/rfps/nope/drafting", "nikki.parker"));
     expect(hiddenRfp(db, rfp.rfp_id, "nikki.parker")).toBe(true);
+    // Its downloads too, which for an RFP that is there are left to their handlers.
+    for (const file of ["export/word", "export/questionnaire/q-1", "submission/matrix", "decision/exceptions"]) {
+      expect(missingRecord(db, `/rfps/${rfp.rfp_id}/${file}`, "nikki.parker")).toBe(true);
+      expect(missingRecord(db, `/rfps/${rfp.rfp_id}/${file}`, "dani.smathers")).toBe(false);
+    }
     db.update(practice_rfps).set({ retired_at: "2026-10-10T01:00:00Z" }).where(eq(practice_rfps.rfp_id, rfp.rfp_id)).run();
     expect(missingRecord(db, page, "dani.smathers")).toBe(true);
     // Ordinary RFPs are nobody's practice.
