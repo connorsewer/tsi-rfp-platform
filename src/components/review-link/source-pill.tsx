@@ -22,8 +22,8 @@ export function SourcePill({ source }: { source: PillSource }) {
   const trust = encode("trust", source.trust_status);
   return (
     <>
-      {/* Design audit B17: the page's and Ask's one citation pill; its hit area reaches past the box, so the thumb target stays 28 px. */}
-      <CitePill label={`Source ${source.rank}: ${source.title}`} pressed={open} onPress={() => setOpen(true)}>
+      {/* Design audit B17: the page's and Ask's one citation pill. On the expert's phone its hit area reaches 12 px above and below, a 44 px target. */}
+      <CitePill label={`Source ${source.rank}: ${source.title}`} pressed={open} onPress={() => setOpen(true)} className="after:-inset-y-3">
         {source.rank}
       </CitePill>
       <Sheet open={open} onOpenChange={setOpen}>
