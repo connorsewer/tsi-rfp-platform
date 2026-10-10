@@ -27,10 +27,13 @@ describe("agent lane gate", () => {
   });
 
   it("refuses every op outside the key's lanes before it runs", async () => {
+    // An op behind a switch (show_table, D-192) is held to the gate with its switch on.
+    for (const [key, value] of [["ASK", "on"], ["CSP", "enforce"], ["ASK_BLOCKS", "on"]]) vi.stubEnv(key, value);
     for (const op of OPS) {
       const others = LANES.filter((l) => l !== op.kind);
       await expect(runOp({ db, gateway, agent: agent(others) }, op.name, {}), op.name).rejects.toThrow(`${op.name} is a ${op.kind} tool`);
     }
+    vi.unstubAllEnvs();
   });
 
   it("refuses a tool that doesn't exist", async () => {

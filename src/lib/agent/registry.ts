@@ -10,21 +10,25 @@ import { actOpFor, actOps, agentRole, askPersonOp, KEPT_OPS, RETIRED_OPS } from 
 import { READ_OPS, type AgentIdentity, type Op, type OpContext, type OpKind } from "./ops";
 import { agentOwner, correlationPrefix, ensureAgentBudget } from "./spend";
 import { STAGE_READ_OPS } from "./stage-ops";
+import { SHOW_TABLE } from "./table-op";
 import { agentActsOn } from "./switch";
 import { ASK_OPS, PROPOSE_OPS, WORK_OPS } from "./write-ops";
 
 /** Every op an agent can call. Nothing on the always-human list is here, in any lane. */
-export const OPS: Op[] = [...READ_OPS, ...STAGE_READ_OPS, ...WORK_OPS, ...PROPOSE_OPS, ...ASK_OPS];
+export const OPS: Op[] = [...READ_OPS, SHOW_TABLE, ...STAGE_READ_OPS, ...WORK_OPS, ...PROPOSE_OPS, ...ASK_OPS];
 
 export const LANES: readonly OpKind[] = AGENT_LANE;
 
+/** An op whose switch is off is neither listed nor called (D-192). */
+const live = (op: Op) => op.when?.() ?? true;
+
 export function findOp(name: string): Op | undefined {
-  return OPS.find((o) => o.name === name);
+  return OPS.find((o) => o.name === name && live(o));
 }
 
 /** The ops this agent may see and call, of the surface's own (D-079). */
 export function opsFor(agent: AgentIdentity): Op[] {
-  return OPS.filter((o) => agent.lanes.has(o.kind));
+  return OPS.filter((o) => agent.lanes.has(o.kind) && live(o));
 }
 
 /** An op the surface keeps of its own while it serves the definitions: every read, and the few its areas haven't defined yet. */
@@ -50,7 +54,7 @@ export function servedOps(db: Db, agent: AgentIdentity): Op[] {
 function opFor(agent: AgentIdentity, name: string): Op {
   if (!agentActsOn()) {
     const op = findOp(name);
-    if (!op) throw new Error(`No operation named ${name}. Known: ${OPS.map((o) => o.name).join(", ")}.`);
+    if (!op) throw new Error(`No operation named ${name}. Known: ${OPS.filter(live).map((o) => o.name).join(", ")}.`);
     if (!agent.lanes.has(op.kind)) throw new Error(`${name} is a ${op.kind} tool, and agent ${agent.name} may only use: ${[...agent.lanes].join(", ")}.`);
     return op;
   }
@@ -63,7 +67,7 @@ function opFor(agent: AgentIdentity, name: string): Op {
   if (act) return act;
   if (actOpFor(name, new Set(LANES))) throw new Error(`${name} needs the work or propose lane, and agent ${agent.name} may only use: ${[...agent.lanes].join(", ")}.`);
   const instead = RETIRED_OPS[name];
-  throw new Error(instead ? `${name} is ${instead.join(" or ")} now.` : `No operation named ${name}. Known: ${[...OPS.filter(kept), ...actOps(new Set(LANES))].map((o) => o.name).join(", ")}.`);
+  throw new Error(instead ? `${name} is ${instead.join(" or ")} now.` : `No operation named ${name}. Known: ${[...OPS.filter((o) => live(o) && kept(o)), ...actOps(new Set(LANES))].map((o) => o.name).join(", ")}.`);
 }
 
 /** The ids an op may name, and the table that says which RFP each belongs to. */

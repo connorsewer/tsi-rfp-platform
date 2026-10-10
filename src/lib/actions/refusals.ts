@@ -65,6 +65,8 @@ export const REFUSALS = {
   ask_acts_off: () => ({ code: "not_allowed", did: "That change wasn't made", why: "Ask doesn't make changes here", next: "Make it on the page, with its own button." }),
   role_writer: () => ({ code: "not_allowed", did: "That change wasn't made", why: "your role reads this but doesn't change it", next: "A writer or a super admin can make it." }),
   role_super_admin: () => ({ code: "not_allowed", did: "That change wasn't made", why: "it's a super admin's to make", next: "A super admin can make it on its page." }),
+  // D-132: an RFP no row has and someone else's practice RFP read alike.
+  act_rfp_missing: () => ({ code: "invalid_input", did: "That change wasn't made", why: "that RFP can't be found", next: "Open it from RFPs and make the change there." }),
   closed: (a: { state: string | null | undefined }) => ({
     code: "rfp_closed",
     did: "Nothing on this RFP changes",
