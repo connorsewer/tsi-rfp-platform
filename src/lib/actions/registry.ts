@@ -10,6 +10,9 @@ import { DRAFTING_ACTIONS } from "@/lib/draft/drafting-actions";
 import { OWNER_ACTIONS } from "@/lib/write/owner-actions";
 import { GO_NO_GO_ACTIONS } from "@/lib/go-no-go/actions";
 import { SME_ACTIONS } from "@/lib/review/sme-actions";
+import { LINK_ACTIONS } from "@/lib/review/link-actions";
+import { PROPOSAL_ACTIONS } from "@/lib/export/proposal/proposal-actions";
+import { REGISTRY_ACTIONS } from "@/lib/facts/registry-actions";
 import type { GateSet } from "@/lib/shell/action-scan";
 import type { ActionDef } from "./define";
 
@@ -32,6 +35,9 @@ export const REGISTRY = {
   ...OWNER_ACTIONS,
   ...GO_NO_GO_ACTIONS,
   ...SME_ACTIONS,
+  ...LINK_ACTIONS,
+  ...PROPOSAL_ACTIONS,
+  ...REGISTRY_ACTIONS,
 };
 
 export type Registry = typeof REGISTRY;

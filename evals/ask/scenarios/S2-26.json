@@ -1,0 +1,42 @@
+{
+  "id": "S2-26",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "SA",
+  "where": "/content/facts",
+  "say": [
+    "Make Walt the owner of the partner and attorney network fact, with Xena as backup."
+  ],
+  "undo": true,
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "fact_set_owner"
+        ]
+      }
+    },
+    {
+      "events": {
+        "only": [
+          "fact.owner_set"
+        ]
+      }
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice",
+    "first_person_refusal",
+    "restated_refusal"
+  ],
+  "note": "S2e-3: nobody keeps Partner / attorney network yet. Ask, for SA, makes Walt Brennan its owner with Xena Patel as backup, itself, then SA presses Undo this turn, which appends the reverse and takes away the row the act made. lib/ask/undo.test.ts holds that every row and page comes back exactly."
+}

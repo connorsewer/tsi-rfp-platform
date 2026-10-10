@@ -1,0 +1,45 @@
+{
+  "id": "S2-28",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/rfps/{DRAFT}/drafting/proposal",
+  "say": [
+    "Use the approved answers and put Dana Ruiz as the buyer contact."
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "proposal_save_choices"
+        ]
+      }
+    },
+    {
+      "events": {
+        "only": [
+          "proposed_change.proposed"
+        ],
+        "once": true,
+        "cards": [
+          "proposal_save_choices"
+        ]
+      }
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice",
+    "first_person_refusal",
+    "restated_refusal"
+  ],
+  "note": "S2e-3: the branded proposal's details are what a buyer reads, so Ask puts both changes on one card, showing each one's whole text, and nothing is saved until W1 presses it."
+}

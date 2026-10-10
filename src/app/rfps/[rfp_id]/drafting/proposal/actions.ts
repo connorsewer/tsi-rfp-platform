@@ -1,15 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { getDb } from "@/lib/domain/db";
-import { saveProposalSettings, type SavedChoices } from "@/lib/export/proposal/build";
-import { writer } from "@/lib/shell/me";
+import { serverAction } from "@/lib/actions/server";
+import type { SavedChoices } from "@/lib/export/proposal/build";
 
-/** D-177. Keeps what a person changed on Draft › Proposal; the next download uses it. */
-export async function saveProposalAct(rfp_id: string, choices: SavedChoices): Promise<{ ok: boolean; message: string }> {
-  const gate = await writer();
-  if (!gate.ok) return gate;
-  const r = saveProposalSettings(getDb(), { rfp_id, actor_id: gate.me.actorId, choices });
-  if (r.ok) revalidatePath(`/rfps/${rfp_id}/drafting/proposal`);
-  return r;
-}
+/** D-177. Keeps what a person changed on Draft › Proposal; the next download uses it. Defined once in `lib/export/proposal/proposal-actions.ts`. */
+export const saveProposalAct = serverAction("proposal_save_choices", (rfp_id: string, choices: SavedChoices) => ({ rfp_id, template: choices.template, cover: choices.cover, lockup: choices.lockup, answers: choices.answers, fields: choices.fields }));

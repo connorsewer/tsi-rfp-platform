@@ -199,6 +199,8 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   owner_assign: { row: "the question", file: "src/components/write/answer-list.tsx", mark: "data-row={row.requirement_id}" },
   // The drafting notes are the RFP's, not a row's, so nothing lights; the Draft page shows them above the list.
   drafting_notes_save: null,
+  // A fact's owner lands on its row in the registry (S2e-3).
+  fact_set_owner: { row: "the fact", file: "src/components/write/facts-registry.tsx", mark: "data-row={r.fact_id}" },
 };
 
 describe("where an act Ask runs lands (audit B4)", () => {

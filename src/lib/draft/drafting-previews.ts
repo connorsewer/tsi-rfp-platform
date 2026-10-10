@@ -3,6 +3,7 @@ import type { ActionPreview } from "@/lib/actions/define";
 import { digest } from "@/lib/actions/preview";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import type { Db } from "@/lib/domain/db";
+import type { Via } from "@/lib/domain/enums";
 import { currentResponse } from "@/lib/domain/latest-version";
 import { requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import { REMOVED_STATUS } from "@/lib/extract/outline";
@@ -60,13 +61,14 @@ export function draftHeld(db: Db, q: Question, a: Answer | undefined): string | 
   return null;
 }
 
-export async function draftPreview(db: Db, i: { rfp_id: string; requirement_id: string }): Promise<Preview> {
+/** The card for one draft. A person at the page's Redraft may draft any answer, as the run lets them (#513 review), so only other callers are held. */
+export async function draftPreview(db: Db, i: { rfp_id: string; requirement_id: string }, by: { via: Via }): Promise<Preview> {
   const refusal = draftingRefusal(db, i.rfp_id);
   if (refusal) return nope(refusal);
   const q = questionOf(db, i.rfp_id, i.requirement_id);
   if (!q) return nope(NO_QUESTION);
   const a = currentResponse(db, q.requirement_id);
-  const held = draftHeld(db, q, a);
+  const held = by.via === "button" ? null : draftHeld(db, q, a);
   if (held) return nope(held);
   const each = await estimatedDraftCostUsd(db, i.rfp_id);
   const cost = each ? usdFine(each) : null;

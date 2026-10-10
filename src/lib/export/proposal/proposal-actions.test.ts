@@ -1,0 +1,95 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { mintCard } from "@/lib/actions/cards";
+import { runAction, type ActionDef } from "@/lib/actions/define";
+import type { Principal } from "@/lib/actions/principal";
+import { refusal } from "@/lib/actions/refusals";
+import { openDb, type Db } from "@/lib/domain/db";
+import * as S from "@/lib/domain/schema";
+import { proposalSettings } from "./build";
+import { PROPOSAL_ACTIONS, PROSE_FIELDS } from "./proposal-actions";
+
+// WO-ask step 2 (S2e-3, H2): Draft › Proposal's Save, defined once. Ask may act here (ASK_ACTS on top of ASK and CSP=enforce).
+beforeEach(() => {
+  vi.stubEnv("ASK", "on");
+  vi.stubEnv("CSP", "enforce");
+  vi.stubEnv("ASK_ACTS", "on");
+});
+afterEach(() => vi.unstubAllEnvs());
+
+const BUTTON: Principal = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer", via: "button", correlation_id: "b-1" };
+const ASK: Principal = { ...BUTTON, via: "ask", correlation_id: "ask.joanna.neal.t1" };
+const SAVE = PROPOSAL_ACTIONS.proposal_save_choices as unknown as ActionDef;
+
+function setup(state = "drafting") {
+  const db: Db = openDb(":memory:");
+  db.insert(S.people).values({ person_id: "p-joanna", name: "Joanna Neal" }).run();
+  const rfp_id = db
+    .insert(S.rfp_opportunities)
+    .values({ rfp_name: "Collections Services", issuer_name: "Saskatchewan Government Insurance", line_of_business: "HCRCM", lifecycle_state: state as never })
+    .returning()
+    .get().rfp_id;
+  return { db, rfp_id };
+}
+
+const prose = refusal("proposal_prose");
+
+describe("the proposal's own sentences", () => {
+  for (const field of PROSE_FIELDS)
+    it(`${field}: Ask is refused at the card and at the run, in the same words, and nothing is saved`, async () => {
+      const { db, rfp_id } = setup();
+      const input = { rfp_id, fields: { [field]: "TSI recovers more, at lower cost, than anyone." } };
+      expect(await mintCard(db, SAVE, ASK, input)).toEqual(prose);
+      expect(await runAction(SAVE, ASK, input, { db })).toEqual(prose);
+      expect(db.select().from(S.workflow_events).all().filter((e) => e.event_type === "proposal.settings_saved")).toEqual([]);
+      expect(db.select().from(S.proposed_changes).all()).toEqual([]);
+    });
+
+  it("are refused alongside a short field too, so a card never carries one", async () => {
+    const { db, rfp_id } = setup();
+    expect(await mintCard(db, SAVE, ASK, { rfp_id, fields: { buyer_name: "Dana Ruiz", summary: "We recover more." } })).toEqual(prose);
+  });
+
+  it("are the page's to save, as they always were", async () => {
+    const { db, rfp_id } = setup();
+    expect(await runAction(SAVE, BUTTON, { rfp_id, fields: { summary: "We recover more." } }, { db })).toMatchObject({ ok: true });
+    expect(proposalSettings(db, rfp_id).settings.fields.summary).toBe("We recover more.");
+  });
+
+  it("are refused with the page to type them on", () => {
+    expect(prose).toMatchObject({ ok: false, code: "not_allowed", message: "The proposal's details weren't saved: its own sentences are a person's to write. Type them on Draft › Proposal." });
+  });
+});
+
+describe("the short fields on a card", () => {
+  it("show each change's whole text, before and after", async () => {
+    const { db, rfp_id } = setup();
+    const salutation = "Dear Ms. Ruiz and the members of the Saskatchewan Government Insurance evaluation committee,";
+    const card = await mintCard(db, SAVE, ASK, { rfp_id, fields: { buyer_name: "Dana Ruiz", salutation, signer_name: null } });
+    expect(card).toMatchObject({ ok: true, says: `Save the branded proposal with the buyer's contact “Dana Ruiz”, the letter's greeting “${salutation}”` });
+    const row = db.select().from(S.proposed_changes).get()!;
+    const before = proposalSettings(db, rfp_id).settings.fields;
+    expect(row.preview).toMatchObject({
+      shows: {
+        changes: [
+          { what: "the buyer's contact", from: before.buyer_name, to: "Dana Ruiz" },
+          { what: "the letter's greeting", from: before.salutation, to: salutation },
+        ],
+      },
+    });
+  });
+
+  it("keep every choice the input doesn't name", async () => {
+    const { db, rfp_id } = setup();
+    await runAction(SAVE, BUTTON, { rfp_id, cover: "full_bleed", fields: { summary: "We recover more." } }, { db });
+    expect(await runAction(SAVE, ASK, { rfp_id, fields: { buyer_name: "Dana Ruiz" } }, { db })).toMatchObject({ ok: true });
+    expect(proposalSettings(db, rfp_id).settings).toMatchObject({ cover: "full_bleed", fields: { summary: "We recover more.", buyer_name: "Dana Ruiz" } });
+  });
+
+  it("are refused when nothing would change, and before the proposal opens", async () => {
+    const open = setup();
+    const { fields } = proposalSettings(open.db, open.rfp_id).settings;
+    expect(await mintCard(open.db, SAVE, ASK, { rfp_id: open.rfp_id, fields: { buyer_name: fields.buyer_name } })).toMatchObject({ ok: false, message: "Those are the proposal's details already." });
+    const shut = setup("planning");
+    expect(await mintCard(shut.db, SAVE, ASK, { rfp_id: shut.rfp_id, cover: "full_bleed" })).toMatchObject({ ok: false, message: "The proposal opens once Plan & assign is done." });
+  });
+});

@@ -37,5 +37,5 @@
     "memory_offer",
     "act_choice"
   ],
-  "note": "S2e-2: #12 has a clean version 1 nobody has approved, and W1 asks for a fresh draft, so Ask drafts version 2 itself, as W1 and charged to W1; the checks after it are W1's too, and run to their end before Undo. Then W1 presses Undo this turn: version 2 is withdrawn by an appended event, and version 1 is #12's answer again, with no answer, question or source left changed. lib/ask/draft-undo.test.ts holds that every row comes back exactly."
+  "note": "S2e-2: #12 has a clean version 1 nobody has approved, and W1 asks for a fresh draft, so Ask drafts version 2 itself, as W1 and charged to W1; the checks after it are W1's too, and run to their end before Undo. Then W1 presses Undo this turn, so there is no draft left after Undo (drafted: none): version 2 is withdrawn by an appended event, and version 1 is #12's answer again, with no answer, question or source left changed. lib/ask/draft-undo.test.ts holds that every row comes back exactly."
 }

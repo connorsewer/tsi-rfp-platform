@@ -213,12 +213,13 @@ describe("a card's words", () => {
     expect(missing.map((d) => d.name)).toEqual([]);
   });
 
-  it("name what stays, in one plain sentence, on every do act Undo can't reverse, and on no other", () => {
+  it("name what stays, in one plain sentence, on every do act Undo can't reverse, on a confirm act that says one (S2e-3), and on no other", () => {
     const VOICE = /\b(I|I'm|I'll|me|my|we|our|us|AI|Ask|assistant|agent|bot)\b/;
     const bad = definitions()
       .filter((d) => {
         const owes = d.class === "do" && d.undo === "none";
-        if (!owes) return d.lasting !== undefined;
+        if (d.class === "confirm" && d.lasting === undefined) return false;
+        if (!owes && d.class !== "confirm") return d.lasting !== undefined;
         const w = d.lasting ?? "";
         return w.split(/(?<=[.!?])\s+/).filter(Boolean).length !== 1 || !/^[A-Z][^]*\.$/.test(w) || w.length > 160 || VOICE.test(w);
       })

@@ -1,0 +1,79 @@
+{
+ "key": "2b097326e2119e4602ac89147378b9ec",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d72b477ef503cb6006aca331faee887d2af95fc83d8959cd1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d72b477ef503cb6006aca331faee887d2af95fc83d8959cd1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d72b477ef503cb6006aca331faee887d2af95fc83d8959cd1",
+   "delta": "Marked the Information security section ready for review. One question in the section still needs a draft. [[⟨id:22⟩]][[/rfps/⟨id:1⟩/drafting/document]] Undo this turn reverses the change."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d72b477ef503cb6006aca331faee887d2af95fc83d8959cd1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d72b477ef503cb6006aca331faee887d2af95fc83d8959cd1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14160,
+     "noCache": 3,
+     "cacheRead": 13936,
+     "cacheWrite": 221
+    },
+    "outputTokens": {
+     "total": 88,
+     "text": 88,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14160,
+     "input_tokens_details": {
+      "cache_write_tokens": 221,
+      "cached_tokens": 13936
+     },
+     "output_tokens": 88,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14248
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d72b477ef503cb6006aca331ee0ac87d285c65e633dc4a40d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

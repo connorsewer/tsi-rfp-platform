@@ -426,6 +426,8 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   fact_place_change: () => "/content/facts",
   fact_value_remove: () => "/content/facts",
   fact_request_decide: () => "/content/facts",
+  fact_dismiss_proposal: () => "/content/facts",
+  proposal_save_choices: (r) => r && `/rfps/${r}/drafting/proposal`,
   draft_all: (r) => r && `/rfps/${r}/drafting`,
   draft_all_stop: (r) => r && `/rfps/${r}/drafting`,
   answer_reuse_last_time: (r) => r && `/rfps/${r}/drafting`,
