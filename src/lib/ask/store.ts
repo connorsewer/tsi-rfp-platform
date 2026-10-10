@@ -14,6 +14,7 @@ import { MAX_RETRIES } from "./retry";
 import { linkRfps } from "./conversation-rfps";
 import type { Tx } from "@/lib/domain/tx";
 import { swapColumn, type Swap } from "@/lib/people/words";
+import { hiddenRfp } from "@/lib/shell/missing";
 
 /**
  * WO-ask step 0b (H4, H7). Where Ask keeps what was said. A conversation belongs to one person and
@@ -79,7 +80,8 @@ export function openConversation(
   const rfp_id = input.rfp_id ?? null;
   if (input.scope === "rfp") {
     if (!rfp_id) return refusal("conversation_needs_rfp");
-    if (!db.select({ id: rfp_opportunities.rfp_id }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()) return refusal("conversation_rfp_missing");
+    // D-132: someone else's practice RFP is one that can't be found.
+    if (!db.select({ id: rfp_opportunities.rfp_id }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get() || hiddenRfp(db, rfp_id, principal.actor_id)) return refusal("conversation_rfp_missing");
   } else if (rfp_id) return refusal("conversation_one_rfp");
   const conversation = db
     .insert(ask_conversations)
