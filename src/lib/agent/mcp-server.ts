@@ -12,7 +12,8 @@ export const MCP_INSTRUCTIONS =
   "Use dry_run to show a plan before changing anything. The prompts are TSI playbooks; a routine may wake you with one.";
 
 /** D-189: with the act tools served, what a card is, said once. */
-const CARDS = " An act you may not run yourself puts a card on the person's Today instead; it runs only if they press it, as them. Nothing you run has an undo for you.";
+const CARDS =
+  " An act you may not run yourself puts a card on the person's Today instead; it runs only if they press it, as them. An act only a person confirms you ask for by name with ask_person, and they do it on its page. Nothing you run has an undo for you.";
 
 /** One MCP server over the agent's lanes. The stdio script and the hosted endpoint both build it here. */
 export function buildMcpServer(ctx: { db: Db; gateway: AiGateway; agent: AgentIdentity }, version = "0.3.0"): McpServer {

@@ -1,22 +1,24 @@
 import { and, eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { activityView } from "@/lib/activity/activity-view";
+import { actPagePath } from "@/lib/actions/act-page";
 import type { ActionDef } from "@/lib/actions/define";
 import type { Principal } from "@/lib/actions/principal";
 import { definitions } from "@/lib/actions/registry";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { currentCharge } from "@/lib/domain/charge";
 import { openDb, type Db } from "@/lib/domain/db";
+import { SUPPORT_TIER } from "@/lib/domain/enums";
 import * as S from "@/lib/domain/schema";
 import { checkInBackground } from "@/lib/draft/check-answer";
 import { draftResponse } from "@/lib/draft/draft";
 import { openActs } from "@/lib/today/acts";
 import { assignQuestionOwners } from "@/lib/write/owners";
-import { agentDoor, KEPT_OPS, pressActRequest, RETIRED_OPS } from "./acts";
+import { agentDoor, askable, KEPT_OPS, pressActRequest, RETIRED_OPS } from "./acts";
 import { agentForKey, createAgentKey } from "./keys";
 import type { AgentIdentity, OpKind } from "./ops";
 import { LANES, runOp, servedOps } from "./registry";
-import { decideRequest, MAX_OPEN_REQUESTS_PER_AGENT, openRequestViews } from "./requests";
+import { decideRequest, fileRequest, MAX_OPEN_REQUESTS_PER_AGENT, openRequestViews } from "./requests";
 
 /**
  * D-189 (WO-ask step 2, S2f). An outside agent's key served the action definitions: which door each
@@ -25,6 +27,12 @@ import { decideRequest, MAX_OPEN_REQUESTS_PER_AGENT, openRequestViews } from "./
  * after a draft are spies, and the gateway fails the test if anything reaches it.
  */
 
+/** A preview a test puts in place of an act's own, by the act's name (the definitions themselves are frozen). */
+const previews = vi.hoisted(() => new Map<string, () => unknown>());
+vi.mock("@/lib/actions/registry", async (original) => {
+  const real = await original<typeof import("@/lib/actions/registry")>();
+  return { ...real, definitions: () => real.definitions().map((d) => (previews.has(d.name) ? { ...d, preview: previews.get(d.name) } : d)) };
+});
 vi.mock("@/lib/draft/check-answer", async (original) => ({ ...(await original<typeof import("@/lib/draft/check-answer")>()), checkInBackground: vi.fn() }));
 vi.mock("@/lib/draft/draft", async (original) => ({ ...(await original<typeof import("@/lib/draft/draft")>()), draftResponse: vi.fn() }));
 
@@ -170,9 +178,13 @@ describe("the tools a key is served (D-189, H3)", () => {
     for (const op of servedOps(db, key(db, [...LANES]))) expect(op.description, op.name).not.toMatch(/undo this turn|can be undone|can undo|undo it/i);
   });
 
-  it("never lets ask_person file an act request: only a card files one", async () => {
+  it("files an act request from ask_person only for an act it names: a card's request is the card's alone", async () => {
     const { db, rfp } = seed();
-    await expect(call(db, key(db, [...LANES]), "ask_person", { kind: "act", rfp_id: rfp.rfp_id, summary: "Press this." })).rejects.toThrow();
+    const agent = key(db, [...LANES]);
+    const both = { error: 'Pass kind "act" with act and input together.' };
+    expect(await call(db, agent, "ask_person", { kind: "act", rfp_id: rfp.rfp_id, summary: "Press this." })).toEqual(both);
+    expect(await call(db, agent, "ask_person", { kind: "other", act: "answer_approve_clean", input: { rfp_id: rfp.rfp_id }, summary: "Approve them." })).toEqual(both);
+    expect(rows(db).requests).toBe(0);
   });
 });
 
@@ -386,5 +398,189 @@ describe("practice and closed RFPs at every door (D-189, H10)", () => {
     expect(rows(db)).toMatchObject({ cards: 0, requests: 0 });
     expect(ownerOf(db, q.requirement_id)).toBeNull();
     expect(db.select().from(S.agent_requests).where(and(eq(S.agent_requests.kind, "act"))).all()).toEqual([]);
+  });
+});
+
+describe("a confirm act an agent asks its person to do on its page (D-189, S2f-2)", () => {
+  beforeEach(() => vi.stubEnv("AGENT_ACTS", "on"));
+  afterEach(() => vi.unstubAllEnvs());
+
+  /** An open link to the RFP's go/no-go summary, held by Joanna: what go_no_go_unlink withdraws. */
+  function linked() {
+    const s = seed();
+    const link = s.db
+      .insert(S.review_requests)
+      .values({ token_hash: "hash-1", target_type: "go_no_go_summary", target_id: s.rfp.rfp_id, rfp_id: s.rfp.rfp_id, reviewer_person_id: s.joanna.person_id, requested_by: NIKKI, expires_at: new Date(Date.now() + 7 * 86_400_000).toISOString() })
+      .returning()
+      .get();
+    return { ...s, link, agent: key(s.db, ["read", "ask"]) };
+  }
+  type Asked = { says: string; request_id: string; open_in_app: string };
+  const ask = (db: Db, agent: AgentIdentity, act: string, input: Record<string, unknown>, more: Record<string, unknown> = {}) =>
+    call(db, agent, "ask_person", { kind: "act", act, input, summary: "The link should go.", ...more });
+  const unlink = async (s: ReturnType<typeof linked>, more: Record<string, unknown> = {}) => (await ask(s.db, s.agent, "go_no_go_unlink", { rfp_id: s.rfp.rfp_id, review_id: s.link.review_id }, more)) as Asked;
+
+  it("serves ask_person every act a writer confirms on a page, by name, and nothing else", () => {
+    const { db } = seed();
+    const op = servedOps(db, key(db, ["read", "ask"])).find((o) => o.name === "ask_person");
+    expect(Object.keys(op?.input ?? {})).toEqual(expect.arrayContaining(["kind", "act", "input"]));
+    const named = definitions().filter(askable).map((d) => d.name);
+    for (const def of definitions()) expect(named.includes(def.name), def.name).toBe(def.class === "confirm" && def.who === "writer");
+    expect(named).toEqual(expect.arrayContaining(["answer_approve_clean", "go_no_go_unlink", "plan_confirm"]));
+    expect(op?.description).toContain(named.join(", "));
+  });
+
+  it("files it for the key's person in the app's words, opening its page, and changes nothing (H4, H9)", async () => {
+    const s = linked();
+    const { db, rfp, link } = s;
+    const asked = await unlink(s, { rationale: PLANTED });
+    const page = `/rfps/${rfp.rfp_id}/decision/summary`;
+    expect(asked).toEqual({ says: "Withdraw Joanna Neal's link to the summary", request_id: expect.any(String), open_in_app: page });
+    expect(db.select().from(S.review_requests).get()?.status).toBe("open");
+    expect(rows(db).cards).toBe(0);
+    expect(db.select().from(S.agent_requests).get()).toMatchObject({
+      request_id: asked.request_id,
+      kind: "act",
+      act: "go_no_go_unlink",
+      act_input: { rfp_id: rfp.rfp_id, review_id: link.review_id },
+      object_ids: [],
+      on_behalf_of: NIKKI,
+      rfp_id: rfp.rfp_id,
+      summary: asked.says,
+      rationale: `The link should go.\n\n${PLANTED}`,
+    });
+    expect(openRequestViews(db).find((r) => r.request_id === asked.request_id)).toMatchObject({ kind_label: "Withdraw a go/no-go summary link", href: page, act: { title: asked.says, pressable: false, stale: null, page: "Go/no-go summary" } });
+    const today = openActs(db, NIKKI).find((a) => a.id === `agent_request:${asked.request_id}`);
+    expect(today).toMatchObject({ title: asked.says, href: page });
+    expect(today?.evidenceSummary).not.toContain(PLANTED);
+  });
+
+  it("checks it again when it's read, says why it no longer applies, and writes nothing (H2)", async () => {
+    const s = linked();
+    const asked = await unlink(s);
+    const before = rows(s.db);
+    expect(openRequestViews(s.db).find((r) => r.request_id === asked.request_id)?.act?.stale).toBeNull();
+    s.db.update(S.review_requests).set({ status: "revoked" }).where(eq(S.review_requests.review_id, s.link.review_id)).run();
+    expect(openRequestViews(s.db).find((r) => r.request_id === asked.request_id)?.act).toMatchObject({ title: asked.says, pressable: false, stale: "No longer applies: Only an open link to this summary can be withdrawn." });
+    // The re-check only reads: the request stays open for Mark done or Decline.
+    expect(rows(s.db)).toEqual(before);
+    expect(s.db.select().from(S.agent_requests).get()?.status).toBe("open");
+  });
+
+  it("gives back only the sentence, the request and its page for every act it may ask for, whatever the act's preview holds (H9)", async () => {
+    const { db, rfp } = seed();
+    const agent = key(db, ["read", "ask"]);
+    const any = { rfp_id: rfp.rfp_id };
+    const inputs: Record<string, Record<string, unknown>> = {
+      plan_confirm: { ...any, tier: SUPPORT_TIER[0], override_reason: "", kickoff_waiver_reason: "" },
+      gate_record: { ...any, gate_id: "g-1", final_disposition: "pass", notes: "Settled." },
+      artifact_mark_provided: { ...any, required_artifact_id: "form-1" },
+      answer_approve_clean: any,
+      go_no_go_link: { ...any, person_id: "p-1", sequence: null },
+      go_no_go_unlink: { ...any, review_id: "r-1" },
+      go_no_go_note: { ...any, deal: true, sequence: null },
+      review_link_send_entries: { ...any, content_item_ids: ["c-1"], reviewer_person_id: "p-1", due_at: null, note: "Check it." },
+      review_link_send_to_owners: { ...any, content_item_ids: ["c-1"], fallback_person_id: null, due_at: null, note: "Check it." },
+      review_link_create: { ...any, response_item_id: "a-1", reviewer_person_id: "p-1", requested_action: null, due_at: null },
+      review_link_withdraw: { ...any, review_id: "r-1" },
+    };
+    const names = definitions().filter(askable).map((d) => d.name);
+    expect(names.sort()).toEqual(Object.keys(inputs).sort());
+    // Whatever a preview could carry: what it shows, a token path, links.
+    for (const def of definitions().filter((d) => askable(d) && d.preview)) previews.set(def.name, () => ({ says: `Do ${def.name}`, shows: { secret: "shown" }, path: "/r/token", links: ["/r/token"] }));
+    try {
+      for (const def of definitions().filter(askable)) {
+        const asked = (await ask(db, agent, def.name, inputs[def.name])) as Asked;
+        expect(asked, def.name).toEqual({ says: previews.has(def.name) ? `Do ${def.name}` : def.title, request_id: expect.any(String), open_in_app: actPagePath(def.name, rfp.rfp_id) });
+        // The page opens as it always does: nothing from the input rides in its address.
+        expect(asked.open_in_app, def.name).not.toMatch(/[?#]/);
+      }
+    } finally {
+      previews.clear();
+    }
+    expect(rows(db).requests).toBe(names.length);
+  });
+
+  it("refuses a second ask for the same act and input while the first waits, and names it (H4)", async () => {
+    const s = linked();
+    const first = await unlink(s);
+    expect(await call(s.db, key(s.db, ["read", "ask"]), "ask_person", { kind: "act", act: "go_no_go_unlink", input: { rfp_id: s.rfp.rfp_id, review_id: s.link.review_id }, summary: "Withdraw it." })).toEqual({
+      error: `Already waiting on ${NIKKI}'s Today: "${first.says}" (request ${first.request_id}). my_requests says how it ends.`,
+    });
+    expect(rows(s.db).requests).toBe(1);
+  });
+
+  it("counts toward the agent's 20 open requests (H3)", async () => {
+    const s = linked();
+    for (let i = 0; i < MAX_OPEN_REQUESTS_PER_AGENT; i++) s.db.insert(S.agent_requests).values({ agent_name: s.agent.name, on_behalf_of: NIKKI, kind: "other", summary: `Ask ${i}` }).run();
+    expect(await unlink(s)).toEqual({ error: expect.stringContaining(`${MAX_OPEN_REQUESTS_PER_AGENT} open requests`) });
+  });
+
+  it("reads as a plain request with the switch off: its page, Mark done and Decline (H6)", async () => {
+    const s = linked();
+    const asked = await unlink(s);
+    vi.stubEnv("AGENT_ACTS", "off");
+    expect(openRequestViews(s.db).find((r) => r.request_id === asked.request_id)).toMatchObject({ href: `/rfps/${s.rfp.rfp_id}/decision/summary`, act: { pressable: false, page: "Go/no-go summary" } });
+    expect(decideRequest(s.db, { request_id: asked.request_id, decision: "done", actor_id: NIKKI })).toMatchObject({ ok: true });
+  });
+
+  it("is done on its page: its press refuses, approve says so, and decline or done run nothing", async () => {
+    const s = linked();
+    const { db, nikki } = s;
+    const asked = await unlink(s);
+    expect(await pressActRequest(db, at(NIKKI, nikki.person_id), asked.request_id)).toMatchObject({ ok: false, message: "This one is done on its page: open it, then mark it done." });
+    expect(decideRequest(db, { request_id: asked.request_id, decision: "approve", actor_id: NIKKI })).toEqual({ ok: false, error: "Do this on its page, then mark it done." });
+    expect(decideRequest(db, { request_id: asked.request_id, decision: "decline", actor_id: NIKKI })).toMatchObject({ ok: true });
+    const again = await unlink(s);
+    expect(decideRequest(db, { request_id: again.request_id, decision: "done", actor_id: NIKKI })).toMatchObject({ ok: true });
+    expect(db.select({ status: S.agent_requests.status }).from(S.agent_requests).all().map((r) => r.status)).toEqual(["declined", "done"]);
+    expect(db.select().from(S.review_requests).get()?.status).toBe("open");
+  });
+
+  it("asks by name for no super admin's act, no line act, and no act with a tool of its own (H3)", async () => {
+    const { db, rfp, q, dani } = seed();
+    const agent = key(db, [...LANES]);
+    expect(await ask(db, agent, "fact_confirm", { fact_id: "f-1" })).toEqual({ error: expect.stringContaining("is a super admin's") });
+    expect(await ask(db, agent, "submission_authorize", { rfp_id: rfp.rfp_id })).toEqual({ error: expect.stringContaining("is a person's own") });
+    expect(await ask(db, agent, "owner_assign", { rfp_id: rfp.rfp_id, requirement_id: q.requirement_id, owner_id: dani.person_id })).toEqual({ error: "owner_assign is a tool of its own: call it, and it runs or goes on a card." });
+    expect(await ask(db, agent, "approve_everything", {})).toEqual({ error: "No act named approve_everything." });
+    expect(rows(db).requests).toBe(0);
+    // Nor does anything else file one: a request for an act names a writer's confirm act with a page.
+    expect(fileRequest(db, { agent_name: agent.name, on_behalf_of: NIKKI, kind: "act", act: "owner_assign", summary: "Assign it." })).toMatchObject({ ok: false });
+  });
+
+  it("checks the input, the act's own preview and a closed RFP before anything is filed (H2)", async () => {
+    const { db, rfp } = seed();
+    const agent = key(db, ["read", "ask"]);
+    expect(await ask(db, agent, "go_no_go_unlink", { rfp_id: rfp.rfp_id })).toMatchObject({ ok: false, code: "invalid_input" });
+    expect(await ask(db, agent, "answer_approve_clean", { rfp_id: rfp.rfp_id })).toMatchObject({ ok: false, message: "No answer is clean right now. Each needs a read." });
+    const closed = seed("won_closed");
+    expect(await ask(closed.db, key(closed.db, ["read", "ask"]), "artifact_mark_provided", { rfp_id: closed.rfp.rfp_id, required_artifact_id: "form-1" })).toMatchObject({ ok: false, code: "rfp_closed" });
+    expect(rows(db).requests + rows(closed.db).requests).toBe(0);
+  });
+
+  it("reads a practice RFP named in the act's input as missing (H10)", async () => {
+    const { db } = seed();
+    const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Practice: City of Fairview", issuer_name: "City of Fairview (practice)", lifecycle_state: "drafting" }).returning().get();
+    db.insert(S.practice_rfps).values({ rfp_id: rfp.rfp_id, actor_id: NIKKI }).run();
+    expect(await ask(db, key(db, ["read", "ask"]), "answer_approve_clean", { rfp_id: rfp.rfp_id })).toEqual({ error: `No RFP ${rfp.rfp_id}.` });
+    expect(rows(db).requests).toBe(0);
+  });
+
+  it("declines it the next time requests are read once its person can't act (H1)", async () => {
+    const s = linked();
+    const asked = await unlink(s);
+    s.db.update(S.accounts).set({ role: "viewer" }).where(eq(S.accounts.actor_id, NIKKI)).run();
+    expect(openRequestViews(s.db).map((r) => r.request_id)).not.toContain(asked.request_id);
+    expect(s.db.select().from(S.agent_requests).get()).toMatchObject({ status: "declined", decided_by: "system" });
+  });
+
+  it("serves ask_person as it was with the switch off, and refuses kind act", async () => {
+    vi.stubEnv("AGENT_ACTS", "off");
+    const { db, rfp } = seed();
+    const agent = key(db, ["read", "ask"]);
+    expect(Object.keys(servedOps(db, agent).find((o) => o.name === "ask_person")?.input ?? {})).not.toContain("act");
+    await expect(ask(db, agent, "answer_approve_clean", { rfp_id: rfp.rfp_id })).rejects.toThrow();
+    expect(rows(db).requests).toBe(0);
   });
 });

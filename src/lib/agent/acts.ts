@@ -1,5 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
+import { actPagePath } from "@/lib/actions/act-page";
 import { once } from "@/lib/actions/calls";
 import { cardable, mintCard, press, pressGate } from "@/lib/actions/cards";
 import { checkAction, runAction, type ActionDef } from "@/lib/actions/define";
@@ -9,6 +10,7 @@ import { isActionRefusal, refuse, type ActionRefusal } from "@/lib/actions/refus
 import { definitions } from "@/lib/actions/registry";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import type { Db } from "@/lib/domain/db";
+import { AGENT_REQUEST_KIND } from "@/lib/domain/enums";
 import { accounts, agent_requests, proposed_changes } from "@/lib/domain/schema";
 import { signInOn } from "@/lib/shell/actor";
 import { practiceIds } from "@/lib/tour/practice-scope";
@@ -253,11 +255,89 @@ export function actRequestGate(db: Db, request_id: string): ActionDef["who"] {
  */
 export async function pressActRequest(db: Db, principal: Principal, request_id: string, gateway?: AiGateway): Promise<{ ok: true; message: string; refresh: string[] } | ActionRefusal> {
   const row = db.select().from(agent_requests).where(eq(agent_requests.request_id, request_id)).get();
-  if (!row || row.kind !== "act" || !row.object_ids[0]) return refuse("invalid_input", "That request is gone.");
+  if (!row || row.kind !== "act") return refuse("invalid_input", "That request is gone.");
+  if (!row.object_ids[0]) return refuse("invalid_input", "This one is done on its page: open it, then mark it done.");
   if (row.status !== "open") return refuse("stale_card", "That request is already closed.");
   if (!agentActsOn()) return refuse("not_allowed", "Agents' cards are off. Do it on its page, then mark it done.");
   const pressed = await press(db, principal, { card_id: row.object_ids[0], decision: "accepted" }, undefined, gateway);
   if (!pressed.ok) return pressed;
   closeActRequest(db, row, principal.actor_id, "done", pressed.message);
   return { ok: true, message: pressed.message, refresh: pressed.refresh };
+}
+
+/**
+ * S2f-2 (D-189): the confirm acts an agent may ask its person to do. A writer's, with a page to do
+ * it on (`ACT_PAGE`): a confirm act is a person's word, so the request only opens that page. A super
+ * admin's act is never asked for by name (H3), and a line act never (it is a person's own).
+ */
+export function askable(def: Pick<ActionDef, "name" | "class" | "who" | "describe">): boolean {
+  return def.class === "confirm" && def.who === "writer" && !!def.describe && !!actPagePath(def.name, "rfp");
+}
+
+const ASK_ACT = (names: string[]) =>
+  ` To ask them for one of the app's acts only a person confirms, pass kind "act" with act (its name) and input (what it takes, as its page would): it is checked now, and the request names it in the app's words and opens its page, where the person does it. Acts you may ask for this way: ${names.join(", ")}. For anything else only a person does, pass one of the other kinds as before.`;
+
+/** ask_person as served while AGENT_ACTS is on: the same op, and a request for a confirm act by name (S2f-2). */
+export function askPersonOp(base: Op): Op {
+  const names = definitions().filter(askable).map((d) => d.name);
+  return {
+    ...base,
+    description: base.description + ASK_ACT(names),
+    input: {
+      ...base.input,
+      kind: z.enum(AGENT_REQUEST_KIND),
+      act: z.string().min(1).optional().describe('With kind "act": the act\'s name, one of those listed.'),
+      input: z.record(z.string(), z.unknown()).optional().describe('With kind "act": the act\'s input, every field it takes.'),
+    },
+    run: (ctx, args) => {
+      const a = args as { kind: string; act?: string; input?: Record<string, unknown>; summary: string; rationale?: string; rfp_id?: string };
+      if (a.kind !== "act" && a.act === undefined && a.input === undefined) return base.run(ctx, args);
+      return askForAct(ctx, a);
+    },
+  };
+}
+
+/**
+ * Files a request for a confirm act: checked as the agent's own act would be (its person's role,
+ * a closed or practice RFP, the input), its sentence drawn by the act's preview, and the request
+ * opening its page (H2, H3, H9, H10). The agent's words go only in the rationale (H4).
+ */
+async function askForAct(ctx: OpContext, a: { kind: string; act?: string; input?: Record<string, unknown>; summary: string; rationale?: string; rfp_id?: string }) {
+  const { db, agent } = ctx;
+  if (a.kind !== "act" || !a.act) return { error: 'Pass kind "act" with act and input together.' };
+  const def = definitions().find((d) => d.name === a.act);
+  if (!def) return { error: `No act named ${a.act}.` };
+  if (def.who === "super_admin") return { error: `${def.title} is a super admin's, and no agent asks for it by name. Say what you found with kind other.` };
+  if (def.class === "line") return { error: `${def.title} is a person's own, and no agent asks for it by name. Say what you found with kind other.` };
+  if (def.class !== "confirm") return { error: `${def.name} is a tool of its own: call it, and it runs or goes on a card.` };
+  if (!askable(def)) return { error: `${def.title} has no page to open, so ask in words with kind other.` };
+  const principal = agentPrincipal(db, agent, ctx.correlation_id);
+  if (!principal) return { error: `${agent.on_behalf_of} can't make changes, so agent ${agent.name} only reads.` };
+  const checked = checkAction(def, principal, a.input ?? {}, db);
+  if (!checked.ok) return checked;
+  const rfp_id = def.rfp?.(checked.input) ?? a.rfp_id ?? null;
+  if (rfp_id && practiceIds(db).has(rfp_id)) return { error: `No RFP ${rfp_id}.` };
+  const drawn = def.preview ? await def.preview(checked.input, { db, principal }) : null;
+  if (drawn && isActionRefusal(drawn)) return drawn;
+  // Only the sentence: never the before and after, or anything an act's page links to (H9).
+  const says = drawn?.says ?? def.title;
+  const act_input = checked.input as Record<string, unknown>;
+  const waiting = alreadyAsked(db, agent.on_behalf_of, def.name, act_input);
+  if (waiting) return { error: `Already waiting on ${agent.on_behalf_of}'s Today: "${waiting.summary}" (request ${waiting.request_id}). my_requests says how it ends.` };
+  const words = [a.summary.trim(), a.rationale?.trim()].filter(Boolean).join("\n\n");
+  const filed = fileRequest(db, { agent_name: agent.name, on_behalf_of: agent.on_behalf_of, kind: "act", rfp_id, summary: says, rationale: words || null, act: def.name, act_input });
+  if (!filed.ok) return { error: filed.error };
+  // The sentence, the request and its page: nothing the act shows, links to or would make (H9). The page opens as it always does, with nothing filled in from the input.
+  return { says: drawn?.from ? untrusted(says) : says, request_id: filed.request.request_id, open_in_app: actPagePath(def.name, rfp_id) ?? filed.open_in_app };
+}
+
+/** An open request for the same act with the same input, for the same person, by any agent (H4 of the S2f-2 review). */
+function alreadyAsked(db: Db, on_behalf_of: string, act: string, act_input: Record<string, unknown>) {
+  const same = JSON.stringify(act_input);
+  return db
+    .select()
+    .from(agent_requests)
+    .where(and(eq(agent_requests.kind, "act"), eq(agent_requests.status, "open"), eq(agent_requests.on_behalf_of, on_behalf_of), eq(agent_requests.act, act)))
+    .all()
+    .find((r) => JSON.stringify(r.act_input) === same);
 }

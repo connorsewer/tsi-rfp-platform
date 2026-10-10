@@ -20,7 +20,7 @@ export interface AgentRequestView {
   href: string;
   created_at: string;
   /** An act the agent put on a card for the person (D-189): the card's own sentence, and whether it can be pressed now. */
-  act?: { title: string; undo: string; lasting: string | null; pressable: boolean };
+  act?: { title: string; undo: string; lasting: string | null; pressable: boolean; stale: string | null; page: string | null };
 }
 
 /**
@@ -59,7 +59,7 @@ export function AgentRequestCard({ r, actionsOnly = false }: { r: AgentRequestVi
         </Button>
       )}
       <TextLink href={r.href} className="inline-flex h-7 items-center rounded-sm px-2.5 text-table">
-        {r.kind === "approve_answers" ? "Review first" : "Open"}
+        {r.kind === "approve_answers" ? "Review first" : r.act?.page ? `Open ${r.act.page}` : "Open"}
       </TextLink>
       <Button size="sm" variant="ghost" disabled={pending && !on("decline")} pending={on("decline")} onClick={() => act("decline")}>
         Decline
@@ -80,6 +80,8 @@ export function AgentRequestCard({ r, actionsOnly = false }: { r: AgentRequestVi
             {r.kind === "approve_answers" ? `Approve ${r.objects} ${r.objects === 1 ? "answer" : "answers"}` : (r.act?.title ?? r.kind_label)}
           </h3>
           {r.act?.lasting && <p className="text-table text-pretty text-muted-foreground">Can&apos;t be undone. {r.act.lasting}</p>}
+          {/* A confirm act asked for by name, checked again now: why it no longer applies; Mark done and Decline still close it (S2f-2). */}
+          {r.act?.stale && <p className="text-table text-pretty text-muted-foreground">{r.act.stale}</p>}
           {/* An act's sentence is the app's own preview; only the agent's reason is its words (D-189, H4). */}
           {r.act ? (
             r.rationale && (
