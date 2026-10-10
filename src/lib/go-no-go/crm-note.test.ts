@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runAction } from "@/lib/actions/define";
 import type { Principal } from "@/lib/actions/principal";
 import type { CrmAdapter, CrmNoteModule } from "@/lib/crm/adapter";
@@ -16,6 +16,11 @@ import { summaryWords } from "./words";
 const ENV = { APP_URL: "https://app.example" };
 const RECORD = "7171038000000900001";
 const DEAL = "7171038000000800001";
+
+// The note names the day the summary was made, and its event is stamped with the clock: hold the clock
+// on the day these tests expect, so they pass on any other day too.
+beforeEach(() => void vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-10-09T12:00:00.000Z") }));
+afterEach(() => void vi.useRealTimers());
 
 function setup(opts: { link?: "agree" | "disagree" | "none"; started?: boolean; deal?: boolean; state?: "decision_pending" | "no_pursue_closed" } = {}) {
   const db = openDb(":memory:");

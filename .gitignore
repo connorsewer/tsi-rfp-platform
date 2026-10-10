@@ -43,3 +43,7 @@ next-env.d.ts
 
 # local data
 /data/
+
+# browser checks (G-31)
+/test-results/
+/playwright-report/

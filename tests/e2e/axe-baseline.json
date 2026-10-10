@@ -1,0 +1,24 @@
+{
+  "note": "G-31. Today's axe violations by route pattern and rule (element counts). Only ever shrinks, by hand.",
+  "axe_core": "4.13.0",
+  "tags": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21aa",
+    "wcag22aa"
+  ],
+  "routes": {
+    "/content": {
+      "aria-toggle-field-name": 23
+    },
+    "/rfps/[rfp_id]/decision": {
+      "link-in-text-block": 1
+    },
+    "/rfps/[rfp_id]/review": {
+      "color-contrast": 1
+    },
+    "/rfps/[rfp_id]/submission": {
+      "nested-interactive": 1
+    }
+  }
+}
