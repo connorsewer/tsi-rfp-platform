@@ -43,7 +43,7 @@ export function FactProposals({ proposals, people }: { proposals: FactProposal[]
           <TableRow>
             <TableHead className="w-[220px] @max-2xl:w-2/5">Figure</TableHead>
             <TableHead className="w-auto">What the library says</TableHead>
-            <Tip plain text={"Library answers that state a figure of this kind"}><TableHead hide="2xl" numeric className="w-[96px]">
+            <Tip describes text={"Library answers that state a figure of this kind"}><TableHead hide="2xl" numeric className="w-[96px]">
               Answers
             </TableHead></Tip>
             <TableHead className="w-[232px]">

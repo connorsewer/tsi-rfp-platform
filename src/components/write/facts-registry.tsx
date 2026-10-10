@@ -210,11 +210,11 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks }: { rf
               <TableHead className="w-[180px] @max-2xl:w-32">
                 Proof
               </TableHead>
-              <Tip plain text={"Who keeps the fact true, and when they last said it holds"}><TableHead hide="3xl" className="w-[200px]">
+              <Tip describes text={"Who keeps the fact true, and when they last said it holds"}><TableHead hide="3xl" className="w-[200px]">
                 Owner
               </TableHead></Tip>
               {rfpId && (
-                <Tip plain text={"Answers on this RFP that state this fact"}><TableHead hide="3xl" className="w-[160px]">
+                <Tip describes text={"Answers on this RFP that state this fact"}><TableHead hide="3xl" className="w-[160px]">
                   Used in
                 </TableHead></Tip>
               )}
