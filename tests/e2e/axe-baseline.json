@@ -7,9 +7,5 @@
     "wcag21aa",
     "wcag22aa"
   ],
-  "routes": {
-    "/content": {
-      "aria-toggle-field-name": 23
-    }
-  }
+  "routes": {}
 }

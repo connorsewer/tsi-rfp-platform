@@ -50,7 +50,7 @@ function FacetGroup({
         )}
       </legend>
       <ul className="clear-both">
-        {shown.map((o) => {
+        {shown.map((o, i) => {
           const on = selected.includes(o.value);
           const text = facetLabel(facet, o.value, names);
           return (
@@ -63,13 +63,15 @@ function FacetGroup({
                   o.count === 0 && !on && "text-tertiary",
                 )}
               >
+                {/* Base UI's box is a span beside a hidden input; the label names only the input, so the box takes the words by id. */}
                 <Checkbox
                   data-facet-input
+                  aria-labelledby={`${id}-${i}`}
                   checked={on}
                   onCheckedChange={() => onToggle(o.value)}
                   className={cn("after:hidden focus-visible:outline-none!", roomy ? "size-4" : "size-3.5 [&_svg]:size-3")}
                 />
-                <span className="min-w-0 flex-1 truncate">{text}</span>
+                <span id={`${id}-${i}`} className="min-w-0 flex-1 truncate">{text}</span>
                 <span className="text-meta text-tertiary tabular-nums">{fmt(o.count)}</span>
               </label></Tip>
             </li>
