@@ -120,7 +120,7 @@ export function zohoAdapter(opts: { env?: Env; fetch?: Fetch; now?: () => number
     const perRecord = method !== "GET" && Array.isArray((json as { data?: unknown } | null)?.data);
     if (!res.ok && !perRecord) {
       const code = json?.code ?? `HTTP ${res.status}`;
-      if (code === "OAUTH_SCOPE_MISMATCH") throw new CrmError("The CRM token is missing a permission this needs (OAUTH_SCOPE_MISMATCH). Generate a new one with the scopes in the plan.");
+      if (code === "OAUTH_SCOPE_MISMATCH") throw new CrmError("The CRM token is missing a permission this needs (OAUTH_SCOPE_MISMATCH). Generate a new refresh token with the scopes in docs/DEPLOY.md (CRM_REFRESH_TOKEN) and replace it in Railway.");
       if (code === "NO_PERMISSION") throw new CrmError("The CRM user this connection acts as isn't allowed to do this (NO_PERMISSION).");
       throw new CrmError(`The CRM answered with an error (${code}).`);
     }
