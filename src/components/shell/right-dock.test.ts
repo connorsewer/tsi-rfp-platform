@@ -44,9 +44,9 @@ describe("right dock", () => {
     expect(evidenceCloseFocus({ fromDock: true, lost: true, opener: false, askOpen: false })).toBe("main");
     // ⌘\ pressed from the page, or the person already clicked elsewhere: focus stays.
     expect(evidenceCloseFocus({ fromDock: false, lost: false, opener: true, askOpen: true })).toBe("stay");
-    // Back closed it and focus fell to the body: Ask behind takes it, as before.
+    // Back closed it and focus fell to the body: Ask behind takes it, else the page.
     expect(evidenceCloseFocus({ fromDock: false, lost: true, opener: true, askOpen: true })).toBe("composer");
-    expect(evidenceCloseFocus({ fromDock: false, lost: true, opener: true, askOpen: false })).toBe("stay");
+    expect(evidenceCloseFocus({ fromDock: false, lost: true, opener: true, askOpen: false })).toBe("main");
   });
 
   it("moves into the dock with ] from the page and back from the dock, and only says so when nothing is open", () => {

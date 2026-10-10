@@ -25,7 +25,7 @@ def cr(f,b,t):
 pairs=[('text','surface',4.5),('text-secondary','surface',4.5),('text-tertiary','surface',4.5),('text-tertiary','surface-subtle',4.5),('text-secondary','bg',4.5),('link','surface',4.5),
  ('primary-foreground','primary',4.5),('gov-supports','gov-supports-bg',4.5),('gov-unverified','gov-unverified-bg',4.5),('gov-contradicts','gov-contradicts-bg',4.5),('on-gov-blocked','gov-blocked',4.5),('gov-neutral','gov-neutral-bg',4.5),
  ('gov-supports','surface',4.5),('gov-unverified','surface',4.5),('gov-contradicts','surface',4.5),('focus','surface',3),('focus','bg',3),('focus','surface-subtle',3),('focus','track',3),('focus','surface-selected',3),
- ('text-tertiary','gov-supports-bg',4.5),('text-tertiary','gov-unverified-bg',4.5),('text-tertiary','gov-contradicts-bg',4.5),('gov-supports-border','surface',1.5),('border','surface',1.1),('border-strong','surface',1.3),('gray-700','gray-100',4.5),('blue-700','blue-50',4.5),('activity','surface',4.5)]
+ ('text-tertiary','gov-supports-bg',4.5),('text-tertiary','gov-unverified-bg',4.5),('text-tertiary','gov-contradicts-bg',4.5),('text-secondary','gov-neutral-bg',4.5),('text-secondary','gov-supports-bg',4.5),('text-secondary','gov-unverified-bg',4.5),('text-secondary','gov-contradicts-bg',4.5),('gov-supports-border','surface',1.5),('border','surface',1.1),('border-strong','surface',1.3),('gray-700','gray-100',4.5),('blue-700','blue-50',4.5),('activity','surface',4.5)]
 low=0
 for name,t in (('light',light),('dark',dark)):
     print('==',name)

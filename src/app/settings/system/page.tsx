@@ -617,7 +617,7 @@ export default async function SystemSettingsPage() {
         </SettingsGroup>
 
         {demo && (
-          <SettingsGroup id="demo-data" title="Demo data" summary="Reload the three demo packages" description="Reads the three RFP packages from the source folder. Nothing outside this app is touched.">
+          <SettingsGroup id="demo-data" title="Demo data" summary="This workspace holds demo data; the numbers on Insights are not TSI's." description="Reads the three RFP packages from the source folder. Nothing outside this app is touched.">
             <DemoDataForm packages={["Saskatchewan", "Unity Health", "Denver Health"]} />
           </SettingsGroup>
         )}

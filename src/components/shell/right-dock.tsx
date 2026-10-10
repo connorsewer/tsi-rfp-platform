@@ -81,11 +81,12 @@ export function evidenceKey({ ev, open = false, shown, last }: { ev: string | nu
  * Design audit B10: where focus goes once Evidence closes. Closed from inside the dock (Esc, its
  * close button), focus goes back to what opened it while that is still on the page, else to Ask's
  * composer when Ask is behind, else to the page. Closed from anywhere else, focus stays where the
- * person put it, unless it fell to the body, when Ask's composer takes it if Ask is open.
+ * person put it, unless it fell to the body (Back closed it): then Ask's composer, else the page.
  */
 export function evidenceCloseFocus({ fromDock, lost, opener, askOpen }: { fromDock: boolean; lost: boolean; opener: boolean; askOpen: boolean }): "opener" | "composer" | "main" | "stay" {
   if (fromDock) return opener ? "opener" : askOpen ? "composer" : "main";
-  return lost && askOpen ? "composer" : "stay";
+  if (!lost) return "stay";
+  return askOpen ? "composer" : "main";
 }
 
 /**
