@@ -90,7 +90,7 @@ function setup(state: "drafting" | "won_closed" = "drafting") {
   const file = (title: string, metadata: Record<string, unknown>) =>
     db
       .insert(S.content_items)
-      .values({ title, content_type: "attachment", content_text_or_reference: title, content_hash: title, trust_status: "approved", origin: "document_library", metadata: { entity: "TSI", superseded_by: null, ...metadata } })
+      .values({ title, content_type: "attachment", content_text_or_reference: title, content_hash: title, trust_status: "approved_trusted", origin: "document_library", metadata: { entity: "TSI", superseded_by: null, ...metadata } })
       .returning()
       .get();
   const coiFile = file("COI - TSI - exp 2027-03-31", { doc_type: "insurance_certificate", valid_through: "2027-03-31" });

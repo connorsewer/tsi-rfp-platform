@@ -122,7 +122,7 @@ export const REFUSALS = {
   }),
 
   // ------------------------------------------------------------------ a background run a person starts and pays for (D-182, S2e)
-  run_over_allowance: () => ({ code: "over_allowance", did: "Nothing was started", why: "your AI allowance for this week is used up", next: "It starts again on Monday." }),
+  run_over_allowance: () => ({ code: "over_allowance", did: "Nothing was started", why: NOTES.over_allowance.why, next: NOTES.over_allowance.next }),
 
   // ------------------------------------------------------------------ jobs acting for a person
   job_no_actor: () => ({ code: "not_allowed", did: "Nothing was done", why: "nobody is named on this job, so it can't act for anyone", next: "Start it again from the page." }),

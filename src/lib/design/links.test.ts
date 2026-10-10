@@ -12,14 +12,7 @@ import { describe, expect, it } from "vitest";
  */
 const OWNERS = new Set(["components/tsi/text-link.tsx", "components/ui/button.tsx"]);
 // The Ask window's own (sent to the Ask thread 10-10); whoever fixes one deletes its line.
-const ASK_PENDING = new Set([
-  "components/ask/act-card.tsx",
-  "components/ask/blocks/table-block.tsx",
-  "components/ask/work-line.tsx",
-  "components/ask/answer.tsx",
-  "components/ask/ask-button.tsx",
-  "components/activity/activity-view.tsx",
-]);
+const ASK_PENDING = new Set(["components/ask/blocks/table-block.tsx"]);
 // Blue as a colour on something that isn't a link (a selected pill, a pressed citation, a tinted label inside a control), with how
 // many each file holds. A new link in one of these files still fails: the count is exact.
 const COLOUR_ONLY: Record<string, number> = {

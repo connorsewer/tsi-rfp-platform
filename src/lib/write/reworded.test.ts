@@ -107,7 +107,7 @@ describe("using the same answer", () => {
     expect(r.response_item!.change_history.at(-1)).toMatchObject({ action: COPIED_ACTION, from_response_item_id: first.response_item_id });
     const ev = db.select().from(S.workflow_events).where(eq(S.workflow_events.related_object_id, r.response_item!.response_item_id)).get()!;
     expect(ev).toMatchObject({ event_type: "response_item.drafted", actor_id: NIKKI });
-    expect(ev.metadata).toMatchObject({ via: "same_question", from_requirement_id: checks.requirement_id });
+    expect(ev.metadata).toMatchObject({ source: "same_question", from_requirement_id: checks.requirement_id });
     // Already the same words: nothing to write.
     expect(copySameAnswer(db, { rfp_id, requirement_id: hours.requirement_id, actor_id: NIKKI }).ok).toBe(false);
   });

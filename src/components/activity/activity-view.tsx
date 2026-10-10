@@ -13,7 +13,7 @@ import { Avatar } from "@/components/tsi/avatar";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { FacetMenu } from "@/components/tsi/facet-menu";
 import { KbdHint } from "@/components/tsi/kbd-hint";
-import { TextLink } from "@/components/tsi/text-link";
+import { LINK_ALONE, LINK_INLINE, TextLink } from "@/components/tsi/text-link";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableEmpty, TableGroupRow, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Toggle } from "@/components/ui/toggle";
@@ -26,7 +26,6 @@ import { useZone } from "@/components/shell/zone";
 import { FormError } from "@/components/tsi/form-error";
 import { Tip } from "@/components/tsi/tip";
 
-const LINK = "rounded-xs text-link outline-none hover:underline focus-visible:focus-ring";
 
 // Days on the viewer's clock (D-164), so an evening event groups under the same day in every browser.
 const dayKey = (iso: string, zone: string) => dayInZone(new Date(iso), zone);
@@ -213,7 +212,7 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
           {shown.length === 0 && (
             <TableEmpty colSpan={cols}>
               No event matches these filters.{" "}
-              <button type="button" className={LINK} onClick={() => void setP({ actor_type: null, family: null, correlation_id: null, q: null })}>
+              <button type="button" className={LINK_INLINE} onClick={() => void setP({ actor_type: null, family: null, correlation_id: null, q: null })}>
                 Clear filters
               </button>
             </TableEmpty>
@@ -278,22 +277,20 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
                   </TableCell>
                   <TableCell top hide={ai ? undefined : "2xl"}>
                     {r.home && (
-                      <Link href={r.home.href} className={LINK}>
-                        {r.home.stage}
-                      </Link>
+                      <TextLink href={r.home.href}>{r.home.stage}</TextLink>
                     )}
                   </TableCell>
                   {ai && (
                     <>
                       <TableCell top className="max-w-0">
-                        <button type="button" title="Show only this run (R)" onClick={() => void setP({ correlation_id: r.correlation_id })} className={cn(LINK, "block max-w-full truncate font-mono text-meta")}>
+                        <button type="button" title="Show only this run (R)" onClick={() => void setP({ correlation_id: r.correlation_id })} className={cn(LINK_ALONE, "block max-w-full truncate font-mono text-meta")}>
                           {r.correlation_id}
                         </button>
                       </TableCell>
                       <TableCell top className="max-w-0">
                         {r.run && (
                           <Link href={`?ev=run:${r.run.ai_run_id}`} scroll={false} className="block truncate rounded-xs outline-none focus-visible:focus-ring">
-                            <span className="text-link hover:underline">{label(r.run.provider)}</span>
+                            <span className={LINK_ALONE}>{label(r.run.provider)}</span>
                             <span className="block truncate font-mono text-meta text-muted-foreground">{r.run.model_id}</span>
                           </Link>
                         )}
@@ -399,7 +396,7 @@ function AiWork({ work, openRun, openId }: { work: AiWorkRow[]; openRun: (id: st
                         })}
                       </ul>
                       {w.runs.length > shown ? (
-                        <button type="button" onClick={() => setShown(w.runs.length)} className={cn(LINK, "mt-1 text-meta")}>
+                        <button type="button" onClick={() => setShown(w.runs.length)} className={cn(LINK_ALONE, "mt-1 text-meta")}>
                           Show {w.runs.length - shown} more
                         </button>
                       ) : (

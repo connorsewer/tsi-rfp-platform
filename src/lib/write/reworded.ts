@@ -422,7 +422,7 @@ export function copySameAnswer(
       metadata: {
         requirement_id: input.requirement_id,
         version: row.version,
-        via: "same_question",
+        source: "same_question",
         from_requirement_id: g.primary_id,
         from_response_item_id: from.response_item_id,
         from_version: from.version,

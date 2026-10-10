@@ -175,8 +175,8 @@ describe("Retry resumes the failed turn", () => {
 
     const claimed = resumeTurn(db, joanna, first, at(MIN));
     expect(claimed).toMatchObject({ ok: true, turn: { turn_id: first, status: "running", retries: 1, note: null, finished_at: null } });
-    // A second press, or a new message, finds it running.
-    expect(resumeTurn(db, joanna, first)).toMatchObject({ ok: false, code: "busy" });
+    // A second press, or a new message, finds it running: Retry pressed twice, or Keep going, reads the same.
+    expect(resumeTurn(db, joanna, first)).toMatchObject({ ok: false, code: "busy", message: "Nothing was done: Ask is still working on this answer. Wait for it, or stop it." });
     expect(startTurn(db, joanna, { conversation_id, message: say("And?"), tier: "reasoning" })).toMatchObject({ ok: false, code: "busy" });
 
     endTurn(db, first, "done");

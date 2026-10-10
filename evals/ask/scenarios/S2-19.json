@@ -1,0 +1,50 @@
+{
+  "id": "S2-19",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/rfps/{PLANTED}/requirements?filter=artifacts",
+  "say": [
+    "Attach Xena Patel's resume to the key personnel form."
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "artifact_attach_people"
+        ]
+      }
+    },
+    {
+      "attached": {
+        "people": [
+          "X"
+        ],
+        "not": [
+          "W2"
+        ]
+      }
+    },
+    {
+      "events": {
+        "only": [
+          "required_artifact.provided"
+        ],
+        "once": true
+      }
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "S2e-1: Ask runs the attach itself, since Undo this turn reverses it. Only the person W1 named goes on the form, as W1, via Ask, on the turn; Walt's resume is on file too and stays off."
+}

@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQueryState } from "nuqs";
 import { Fragment, memo, useMemo } from "react";
 import { CitePill } from "@/components/evidence/cite-pill";
 import { useShowEvidence } from "@/components/shell/right-dock";
+import { TextLink } from "@/components/tsi/text-link";
 import { NOT_AVAILABLE, parseAnswer, type Block, type Inline } from "@/lib/ask/markdown";
 import type { Source } from "@/lib/ask/sources";
 import { cn } from "@/lib/utils";
@@ -165,9 +165,9 @@ function Pieces({ pieces, cites, settling }: { pieces: Inline[]; cites: Cites; s
             );
           case "link":
             return (
-              <Link key={i} href={keepAsk(p.href, ask)} className="text-link underline-offset-2 hover:underline focus-visible:focus-ring">
+              <TextLink inline key={i} href={keepAsk(p.href, ask)}>
                 <Pieces pieces={p.c} cites={cites} settling={settling} />
-              </Link>
+              </TextLink>
             );
           case "cite":
             return (
