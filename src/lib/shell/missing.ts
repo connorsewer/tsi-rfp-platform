@@ -48,12 +48,25 @@ export function hiddenRfp(db: Db, rfpId: string, actorId: string | null): boolea
   return !!p && (!!p.retired || p.actor !== actorId);
 }
 
-/** True when the path is a record's page and no row has that key, or the row is a practice RFP this person can't see. */
+/** The RFP id a path under /rfps/<id> names, page or route handler alike. */
+function rfpSegment(pathname: string): string | null {
+  const m = /^\/rfps\/([^/]+)/.exec(pathname);
+  if (!m) return null;
+  try {
+    return decodeURIComponent(m[1]);
+  } catch {
+    return null;
+  }
+}
+
+/** True when the path is a record's page and no row has that key, or any path under a practice RFP this person can't see. */
 export function missingRecord(db: Db, pathname: string, actorId: string | null): boolean {
+  // A hidden practice RFP's downloads and exports answer the same 404 as its pages, before the handlers are left to their own.
+  const under = rfpSegment(pathname);
+  if (under !== null && hiddenRfp(db, under, actorId)) return true;
   const record = recordOf(pathname);
   if (!record) return false;
   const { family, id } = record;
-  if (family === "rfp" && hiddenRfp(db, id, actorId)) return true;
   const row =
     family === "rfp"
       ? db.select({ id: rfp_opportunities.rfp_id }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, id)).get()
