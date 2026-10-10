@@ -10,6 +10,15 @@ import { checkA11y } from "./axe";
  */
 const SGI = "5b693d30-acbe-468a-ab5b-bca094fb4b80";
 
+// Nothing a page runs may break the enforced script policy (D-110): every refusal the browser reports
+// on any page a test opens fails that test.
+const refused: string[] = [];
+test.beforeEach(async ({ page }) => {
+  await page.exposeFunction("e2eRefused", (what: string) => refused.push(what));
+  await page.addInitScript(() => document.addEventListener("securitypolicyviolation", (e) => (window as unknown as { e2eRefused(w: string): void }).e2eRefused(`${e.violatedDirective} ${e.blockedURI} on ${location.pathname}`)));
+});
+test.afterEach(() => expect(refused.splice(0), "the script policy refused something").toEqual([]));
+
 /** Opens a page and waits for what proves it rendered: its heading inside the main landmark. */
 async function visit(page: Page, url: string) {
   const response = await page.goto(url);

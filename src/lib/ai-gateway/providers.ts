@@ -4,6 +4,7 @@ import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { createOpenAI } from "@ai-sdk/openai";
 import type { LanguageModel } from "ai";
 import type { AiProvider } from "@/lib/domain/enums";
+import { streamingFetch, streamingOn } from "./stream-fetch";
 
 /**
  * Provider registry (work order item 1). Keys come from env only, read lazily
@@ -34,7 +35,7 @@ export function resolveModel(provider: AiProvider, modelId: string): Exclude<Lan
     case "openai": {
       const apiKey = process.env.OPENAI_API_KEY;
       if (!apiKey) throw new ProviderNotConfiguredError("openai", "OPENAI_API_KEY");
-      return createOpenAI({ apiKey })(modelId);
+      return createOpenAI({ apiKey, ...(streamingOn() ? { fetch: streamingFetch() } : {}) })(modelId);
     }
     case "azure": {
       const apiKey = process.env.AZURE_API_KEY;

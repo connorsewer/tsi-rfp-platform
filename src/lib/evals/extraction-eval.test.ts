@@ -77,6 +77,8 @@ describe("extraction eval scoring (AI plan 2.1)", () => {
     // Not adjacent, or under different headings: still a miss and two extras.
     expect(scoreExtraction([label], [deadline, late, method]).found).toBe(0);
     expect(scoreExtraction([label], [deadline, { ...method, parent_ref: "other" }]).found).toBe(0);
+    // A heading carrying part of the label never opens or joins a run.
+    expect(scoreExtraction([label], [row("k", "Proposal submission deadline: October 30, 2026", { parent_ref: "h", kind: "heading" }), method]).found).toBe(0);
   });
 
   it("adds cases up by label and row", () => {
