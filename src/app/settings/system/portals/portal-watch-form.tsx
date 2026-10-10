@@ -97,9 +97,14 @@ export function PortalWatchForm({ started }: { started: boolean }) {
           )}
           <span className="inline-flex flex-wrap items-center gap-3">
             {/* The first run starts the morning watch, so it runs even with nothing to add. */}
-            <Button type="button" disabled={n === 0 && started} pending={adding} onClick={add}>
-              {n > 0 ? `Add ${n} to Intake` : started ? "Nothing to add" : "Start watching"}
-            </Button>
+            {/* IX-05: once started, with nothing new there is no act, only the line. */}
+            {n === 0 && started ? (
+              <span className="text-table text-muted-foreground">Nothing to add.</span>
+            ) : (
+              <Button type="button" pending={adding} onClick={add}>
+                {n > 0 ? `Add ${n} to Intake` : "Start watching"}
+              </Button>
+            )}
             <Button type="button" variant="ghost" disabled={adding} onClick={() => setPreview(null)}>
               Cancel
             </Button>
