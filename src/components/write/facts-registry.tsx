@@ -340,7 +340,7 @@ function Disagreeing({ count, answers, label }: { count: number; answers: Array<
         <ul className="mt-2 flex flex-col gap-1.5">
           {answers.map((a) => (
             <li key={a.id} className="min-w-0">
-              <TextLink inline href={`/content/${a.id}`} className="line-clamp-2 text-table">
+              <TextLink href={`/content/${a.id}`} className="line-clamp-2 text-table">
                 {a.title}
               </TextLink>
             </li>
