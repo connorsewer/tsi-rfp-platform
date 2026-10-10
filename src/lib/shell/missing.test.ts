@@ -41,6 +41,13 @@ describe("a record that was never there (design audit B17)", () => {
     expect(shelves.filter((d) => recordOf(`/content/${d}`) !== null)).toEqual([]);
   });
 
+  // A static page beside the id would read as a missing record; /rfps and /intake hold only the record's segment.
+  it("finds nothing but the record's own segment under /rfps and /intake", () => {
+    for (const family of ["rfps", "intake"]) {
+      expect(readdirSync(join(app, family)).filter((d) => statSync(join(app, family, d)).isDirectory() && !d.startsWith("["))).toEqual([]);
+    }
+  });
+
   it("calls a key missing only when no row has it", () => {
     const db = openDb(":memory:");
     const f = seedUiFixture(db);
