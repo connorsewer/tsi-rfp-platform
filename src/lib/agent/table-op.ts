@@ -41,12 +41,13 @@ const LISTS = TABLE_VIEWS.map((v) =>
 /**
  * Who the op reads as (review H1): the agent itself, for its person, with the person's own role
  * capped at writer (G-04), so a super admin's key reads as a writer and a viewer's as a viewer.
- * Someone with no account reads as a writer only while sign-in is off. Null when the person is turned off.
+ * Null when the person is turned off or, while sign-in is on, has no account, as `agentRole` reads
+ * them; with sign-in off, someone with no account reads as a writer.
  */
 export function agentReader(db: Db, agent: AgentIdentity, correlation_id: string): Principal | null {
   const a = db.select({ person_id: accounts.person_id, role: accounts.role, off: accounts.turned_off_at }).from(accounts).where(eq(accounts.actor_id, agent.on_behalf_of)).get();
-  if (a?.off) return null;
-  const role = a ? (a.role === "viewer" ? "viewer" : "writer") : signInOn() ? "viewer" : "writer";
+  if (a ? a.off : signInOn()) return null;
+  const role = a?.role === "viewer" ? "viewer" : "writer";
   return { person_id: a?.person_id ?? agent.on_behalf_of, actor_id: agent.actor_id, role, via: "mcp", correlation_id, on_behalf_of: agent.on_behalf_of };
 }
 
@@ -110,7 +111,7 @@ export const SHOW_TABLE: Op = define({
     const rfp_id = matchRoute(view.route, pathname)?.rfp_id;
     if (rfp_id && practiceIds(db).has(rfp_id)) return { error: `No RFP ${rfp_id}.` };
     const reader = agentReader(db, agent, correlation_id);
-    if (!reader) return { error: `${agent.on_behalf_of} is turned off, so agent ${agent.name} reads nothing as them.` };
+    if (!reader) return { error: `${agent.on_behalf_of} is turned off or has no account, so agent ${agent.name} reads nothing as them.` };
     const opens = appHref(page);
     if (!opens) return { error: "A table shows a page in this app.", fix: `Pages: ${PAGES}.` };
 

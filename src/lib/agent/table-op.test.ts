@@ -62,12 +62,12 @@ describe("show_table", () => {
     for (const r of rows) expect(r.cells.text).toMatchObject({ untrusted: true, source: "buyer_file", text: expect.any(String) });
   });
 
-  it("reads as the person's own role capped at writer: a super admin's key as a writer, a viewer's as a viewer, a turned-off person's not at all", () => {
+  it("reads as the person's own role capped at writer: a super admin's key as a writer, a viewer's as a viewer, no account's not at all while sign-in is on", () => {
     const role = (who: AskPerson) => agentReader(db, agentFor(who), "c")?.role;
     expect([role("SA"), role("W1"), role("V")]).toEqual(["writer", "writer", "viewer"]);
     expect(agentReader(db, agentFor("W2"), "c")).toMatchObject({ actor_id: "agent.probe-w2", on_behalf_of: fx.people.W2.actor_id, person_id: fx.people.W2.person_id, via: "mcp" });
     const nobody = { ...agentFor("W2"), on_behalf_of: "no.account" };
-    expect(agentReader(db, nobody, "c")?.role).toBe("viewer");
+    expect(agentReader(db, nobody, "c")).toBeNull();
     vi.stubEnv("SIGN_IN", "off");
     expect(agentReader(db, nobody, "c")?.role).toBe("writer");
   });
@@ -77,9 +77,11 @@ describe("show_table", () => {
     expect(await show("V", { ...ROWS, page: requirements() })).toEqual(await asAsk({ ...principalFor(fx, "V"), via: "mcp" }, requirements()));
   });
 
-  it("refuses a turned-off person's key", async () => {
+  it("refuses a turned-off person's key, and while sign-in is on a key whose person has no account", async () => {
     db.update(accounts).set({ turned_off_at: "2026-10-01T00:00:00Z" }).where(eq(accounts.actor_id, fx.people.X.actor_id)).run();
-    expect(await show("X", { ...ROWS, page: requirements() })).toEqual({ error: `${fx.people.X.actor_id} is turned off, so agent probe-x reads nothing as them.` });
+    expect(await show("X", { ...ROWS, page: requirements() })).toEqual({ error: `${fx.people.X.actor_id} is turned off or has no account, so agent probe-x reads nothing as them.` });
+    const nobody = { ...agentFor("W2"), name: "probe-nobody", on_behalf_of: "no.account" };
+    expect(await runOp({ db, gateway, agent: nobody }, "show_table", { ...ROWS, page: requirements() })).toEqual({ error: "no.account is turned off or has no account, so agent probe-nobody reads nothing as them." });
   });
 
   it("never shows a practice RFP, its own person's included, refused before reading and again by the read", async () => {
