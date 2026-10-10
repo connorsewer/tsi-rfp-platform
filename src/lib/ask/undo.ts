@@ -351,14 +351,28 @@ class Stays extends Error {
  * quiet reads as stopped.
  */
 export function stillWriting(db: Db, turn_id: string): "drafting" | "run" | null {
-  const live = db
-    .select()
-    .from(jobs)
-    .where(and(eq(sql`json_extract(${jobs.payload}, '$.turn_id')`, turn_id), isNull(jobs.finished_at)))
-    .all()
-    .filter((job) => isJobLive(withExpiry(job.kind === "drafting" && job.status === "cancelled" ? { ...job, status: "running" } : job)));
+  const live = liveJobs(db, [turn_id]);
   if (live.some((job) => job.kind === "drafting")) return "drafting";
   return live.length ? "run" : null;
+}
+
+/** Of these turns, the ones a background run they started is still writing for: `stillWriting` for a page of them at once (R10, Conversations' Delete). */
+export function writingTurns(db: Db, turn_ids: readonly string[]): Set<string> {
+  return new Set(liveJobs(db, turn_ids).map((job) => job.turn_id));
+}
+
+const jobTurn = sql<string>`json_extract(${jobs.payload}, '$.turn_id')`;
+
+/** The unfinished background runs these turns started that are still live. A cancelled drafting run counts until its writer stops. */
+function liveJobs(db: Db, turn_ids: readonly string[]) {
+  if (!turn_ids.length) return [];
+  return db
+    .select({ job: jobs, turn_id: jobTurn })
+    .from(jobs)
+    .where(and(inArray(jobTurn, [...turn_ids]), isNull(jobs.finished_at)))
+    .all()
+    .filter(({ job }) => isJobLive(withExpiry(job.kind === "drafting" && job.status === "cancelled" ? { ...job, status: "running" } : job)))
+    .map(({ job, turn_id }) => ({ kind: job.kind, turn_id }));
 }
 
 const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;

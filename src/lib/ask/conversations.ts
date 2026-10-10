@@ -6,7 +6,7 @@ import type { Db } from "@/lib/domain/db";
 import { txDb } from "@/lib/domain/tx";
 import { ask_conversation_rfps, ask_conversations, ask_parts, ask_turns, practice_rfps, proposed_changes, rfp_opportunities } from "@/lib/domain/schema";
 import { clipAtWord } from "@/lib/text/clip";
-import { stillWriting } from "./undo";
+import { writingTurns } from "./undo";
 
 /**
  * R8 (D-188). The person's own conversations, for Conversations: a view of them (this RFP's,
@@ -50,17 +50,34 @@ function owned(db: Db, p: Principal, conversation_id: string): Row | null {
   return c && c.actor_id === p.actor_id ? c : null;
 }
 
-/** Why a conversation's delete waits: a turn running in it or a background run one of its turns started, or a card from it nobody decided. */
-function heldBy(db: Db, conversation_id: string): "running" | "card" | null {
-  const turns = db.select({ turn_id: ask_turns.turn_id, status: ask_turns.status }).from(ask_turns).where(eq(ask_turns.conversation_id, conversation_id)).all();
-  if (turns.some((t) => t.status === "running" || stillWriting(db, t.turn_id))) return "running";
-  if (!turns.length) return null;
-  const card = db
-    .select({ id: proposed_changes.proposed_change_id })
+type Held = "running" | "card" | null;
+
+/**
+ * Why each conversation's delete waits: a turn running in it or a background run one of its turns
+ * started, or a card from it nobody decided. Three reads for a whole page, whatever its length.
+ */
+function heldFor(db: Db, conversation_ids: readonly string[]): Map<string, Held> {
+  const out = new Map<string, Held>(conversation_ids.map((id) => [id, null]));
+  if (!conversation_ids.length) return out;
+  const turns = db
+    .select({ turn_id: ask_turns.turn_id, conversation_id: ask_turns.conversation_id, status: ask_turns.status })
+    .from(ask_turns)
+    .where(inArray(ask_turns.conversation_id, [...conversation_ids]))
+    .all();
+  for (const t of turns) if (t.status === "running") out.set(t.conversation_id, "running");
+  const unheld = () => turns.filter((t) => out.get(t.conversation_id) === null);
+  const writing = writingTurns(db, unheld().map((t) => t.turn_id));
+  for (const t of unheld()) if (writing.has(t.turn_id)) out.set(t.conversation_id, "running");
+  const rest = unheld();
+  if (!rest.length) return out;
+  const conversationOf = new Map(rest.map((t) => [t.turn_id, t.conversation_id]));
+  const cards = db
+    .selectDistinct({ batch_id: proposed_changes.batch_id })
     .from(proposed_changes)
-    .where(and(inArray(proposed_changes.batch_id, turns.map((t) => t.turn_id)), eq(proposed_changes.decision, "pending")))
-    .get();
-  return card ? "card" : null;
+    .where(and(inArray(proposed_changes.batch_id, [...conversationOf.keys()]), eq(proposed_changes.decision, "pending")))
+    .all();
+  for (const { batch_id } of cards) out.set(conversationOf.get(batch_id)!, "card");
+  return out;
 }
 
 /** The names of the RFPs each conversation touched: its own RFP and every linked one, practice and deleted left out. */
@@ -92,6 +109,7 @@ function rfpNames(db: Db, rows: readonly Row[]): Map<string, string[]> {
 
 function items(db: Db, rows: readonly Row[], matched?: Map<string, string>): ConversationItem[] {
   const names = rfpNames(db, rows);
+  const held = heldFor(db, rows.map((r) => r.conversation_id));
   return rows.map((r) => ({
     conversation_id: r.conversation_id,
     title: r.title,
@@ -101,15 +119,26 @@ function items(db: Db, rows: readonly Row[], matched?: Map<string, string>): Con
     pinned_at: r.pinned_at,
     updated_at: r.updated_at,
     rfps: names.get(r.conversation_id) ?? [],
-    held: heldBy(db, r.conversation_id),
+    held: held.get(r.conversation_id) ?? null,
     ...(matched?.has(r.conversation_id) ? { matched: matched.get(r.conversation_id) } : {}),
   }));
 }
 
 /**
+ * Where "Show older" picks up: the last row's `<updated_at>|<conversation_id>`, so two conversations
+ * touched in the same millisecond at a page's edge both show, once each. An ISO time holds no "|".
+ * A bare time (a list left open across the deploy that brought this) still pages the old way.
+ */
+function olderThan(before: string) {
+  const [at, id] = before.split("|");
+  if (!id) return lt(ask_conversations.updated_at, at);
+  return or(lt(ask_conversations.updated_at, at), and(eq(ask_conversations.updated_at, at), lt(ask_conversations.conversation_id, id)));
+}
+
+/**
  * One view of the person's conversations, newest first, `PAGE` at a time: "Show older" passes the
- * last row's `updated_at` as `before`. This RFP's are those opened on it or whose turns touched it.
- * `more` says whether older ones remain.
+ * last row's place as `before` (`olderThan`). This RFP's are those opened on it or whose turns
+ * touched it. `more` says whether older ones remain, on the same order.
  */
 export function listConversations(db: Db, p: Principal, opts: { view: ConversationView; rfp_id?: string | null; before?: string | null }): { conversations: ConversationItem[]; more: boolean } {
   if (opts.view === "rfp" && !opts.rfp_id) return { conversations: [], more: false };
@@ -126,10 +155,10 @@ export function listConversations(db: Db, p: Principal, opts: { view: Conversati
         mine(p),
         opts.view === "pinned" ? isNotNull(ask_conversations.pinned_at) : undefined,
         opts.view === "rfp" ? touched(opts.rfp_id!) : undefined,
-        opts.before ? lt(ask_conversations.updated_at, opts.before) : undefined,
+        opts.before ? olderThan(opts.before) : undefined,
       ),
     )
-    .orderBy(desc(ask_conversations.updated_at))
+    .orderBy(desc(ask_conversations.updated_at), desc(ask_conversations.conversation_id))
     .limit(PAGE + 1)
     .all();
   return { conversations: items(db, rows.slice(0, PAGE)), more: rows.length > PAGE };
@@ -198,7 +227,7 @@ export function deleteConversation(db: Db, p: Principal, conversation_id: string
   if (!owned(db, p, conversation_id)) return refusal("conversation_missing");
   // The check and the delete in one transaction, so a turn starting between them can't land on a deleted conversation.
   return db.transaction((tx) => {
-    const held = heldBy(txDb(tx), conversation_id);
+    const held = heldFor(txDb(tx), [conversation_id]).get(conversation_id);
     if (held === "running") return refusal("conversation_running");
     if (held === "card") return refusal("conversation_card_waiting");
     tx.delete(ask_conversations).where(and(eq(ask_conversations.conversation_id, conversation_id), mine(p))).run();

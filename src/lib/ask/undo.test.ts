@@ -14,7 +14,7 @@ import { doneToday } from "@/lib/today/acts";
 import { readySections, sectionStates } from "@/lib/write/sections";
 import { diff, snapshot } from "./eval/run";
 import { endTurn, openConversation, startTurn } from "./store";
-import { answerName, failedWrote, reverserOf, undoTurn, undoViews } from "./undo";
+import { answerName, failedWrote, reverserOf, stillWriting, undoTurn, undoViews, writingTurns } from "./undo";
 import { readView } from "./views";
 
 // WO-ask step 2 (S2c): Undo this turn. Ask acts here (ASK_ACTS on top of ASK and CSP=enforce); each undo runs with the switch off.
@@ -642,5 +642,26 @@ describe("what Undo calls a question", () => {
     expect(answerName(db, q(3, "4.01"))).toBe("4.01");
     expect(answerName(db, q(39, null))).toBe("#40");
     expect(answerName(db, "gone")).toBe("an answer");
+  });
+});
+
+describe("the background runs still writing for a turn", () => {
+  it("reads the same for a page of turns at once as for each alone (R10, Conversations' Delete)", () => {
+    const db = openDb(":memory:");
+    const rfp_id = db.insert(S.rfp_opportunities).values({ rfp_name: "Harbor County", issuer_name: "Issuer", lifecycle_state: "drafting" }).returning().get().rfp_id;
+    const now = new Date().toISOString();
+    const old = new Date(Date.now() - 24 * 3600_000).toISOString();
+    const job = (turn_id: string, values: Partial<typeof S.jobs.$inferInsert>) =>
+      db.insert(S.jobs).values({ kind: "drafting", rfp_id, correlation_id: `j-${turn_id}`, status: "running", payload: { spend_owner: "joanna.neal", via: "ask", turn_id }, started_at: now, heartbeat_at: now, ...values }).run();
+    job("t-drafting", {});
+    job("t-run", { kind: "extraction" });
+    job("t-cancelled", { status: "cancelled" });
+    job("t-finished", { status: "succeeded", finished_at: now });
+    job("t-quiet", { heartbeat_at: old, started_at: old });
+    const turns = ["t-drafting", "t-run", "t-cancelled", "t-finished", "t-quiet", "t-none"];
+    const page = writingTurns(db, turns);
+    for (const t of turns) expect(page.has(t), t).toBe(stillWriting(db, t) !== null);
+    expect(page.has("t-drafting") && page.has("t-run") && !page.has("t-finished") && !page.has("t-none")).toBe(true);
+    expect(writingTurns(db, [])).toEqual(new Set());
   });
 });

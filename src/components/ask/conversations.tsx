@@ -40,6 +40,9 @@ async function call(method: "PATCH" | "DELETE", body: Record<string, unknown>): 
 }
 
 /** The meta line under a title: its day, then the RFPs it touched, two by name. */
+/** Where "Show older" picks up: the last row's time and id, as the list reads it (conversations.ts `olderThan`). */
+const placeOf = (last: Pick<Item, "updated_at" | "conversation_id"> | undefined) => (last ? `${last.updated_at}|${last.conversation_id}` : null);
+
 export function metaLine(c: Pick<Item, "updated_at" | "rfps">, zone: string): string {
   const names = c.rfps.length > 2 ? `${c.rfps.slice(0, 2).join(", ")} and ${c.rfps.length - 2} more` : c.rfps.join(", ");
   return [monthDay(c.updated_at, zone), names].filter(Boolean).join(" · ");
@@ -148,7 +151,7 @@ function List({ current, rfpId, zone, onPick, onChanged, onDeleted, onClose, col
         ))}
       </ul>
       {more && !searching && (
-        <Button variant="ghost" size="sm" className="self-start" onClick={() => void fetchRows(rows?.at(-1)?.updated_at ?? null)}>
+        <Button variant="ghost" size="sm" className="self-start" onClick={() => void fetchRows(placeOf(rows?.at(-1)))}>
           Show older
         </Button>
       )}

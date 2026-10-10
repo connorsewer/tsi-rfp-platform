@@ -10,6 +10,7 @@ import { rfpsIn } from "./conversation-rfps";
 import { deleteConversation, findConversations, listConversations, PAGE, pinConversation, renameConversation } from "./conversations";
 import { NOT_FOUND } from "./items";
 import { endTurn, openConversation, prune, saveStep, startTurn, type Part } from "./store";
+import { stillWriting } from "./undo";
 
 // R8 (D-188): which RFPs a conversation touched, and the person's own list of conversations.
 
@@ -128,6 +129,71 @@ describe("Conversations", () => {
     const next = listConversations(s.db, joanna, { view: "recent", before: first.conversations.at(-1)!.updated_at });
     expect(next.conversations.map((c) => c.title)).toEqual(["C1", "C0"]);
     expect(next.more).toBe(false);
+  });
+
+  // R10: a bare time is how a list left open across the deploy still asks (above); the list itself now sends time and id.
+  it("pages past conversations touched in the same millisecond at a page's edge, each once", () => {
+    const place = (c: { updated_at: string; conversation_id: string }) => `${c.updated_at}|${c.conversation_id}`;
+    // Rows by their place newest first (0 = newest); the rows named share one time.
+    const all = (tied: number[]) => {
+      const s = setup();
+      const n = PAGE + 3;
+      for (let j = 0; j < n; j++) {
+        const id = s.open(joanna, null, `C${j}`);
+        const at = tied.includes(j) ? Date.UTC(2026, 9, 1, 0, n - tied[0]) : Date.UTC(2026, 9, 1, 0, n - j);
+        s.db.update(S.ask_conversations).set({ updated_at: new Date(at).toISOString() }).where(eq(S.ask_conversations.conversation_id, id)).run();
+      }
+      const seen: string[] = [];
+      let page = listConversations(s.db, joanna, { view: "recent" });
+      seen.push(...page.conversations.map((c) => c.title!));
+      while (page.more) {
+        page = listConversations(s.db, joanna, { view: "recent", before: place(page.conversations.at(-1)!) });
+        seen.push(...page.conversations.map((c) => c.title!));
+      }
+      return { seen, n };
+    };
+    // Two on either side of the edge.
+    const edge = all([PAGE - 1, PAGE]);
+    expect([...edge.seen].sort()).toEqual(Array.from({ length: edge.n }, (_, j) => `C${j}`).sort());
+    expect(new Set(edge.seen).size).toBe(edge.n);
+    // Both past the edge share the time of the full page's last row.
+    const three = all([PAGE - 1, PAGE, PAGE + 1]);
+    expect([...three.seen].sort()).toEqual(Array.from({ length: three.n }, (_, j) => `C${j}`).sort());
+    expect(new Set(three.seen).size).toBe(three.n);
+  });
+
+  it("says why each delete would wait for a whole page as it does for one alone", () => {
+    // The rule as it was, one conversation at a time: the oracle for the page's three reads.
+    const heldBy = (db: typeof s.db, conversation_id: string) => {
+      const turns = db.select({ turn_id: S.ask_turns.turn_id, status: S.ask_turns.status }).from(S.ask_turns).where(eq(S.ask_turns.conversation_id, conversation_id)).all();
+      if (turns.some((t) => t.status === "running" || stillWriting(db, t.turn_id))) return "running";
+      const card = turns.find((t) => db.select().from(S.proposed_changes).where(eq(S.proposed_changes.batch_id, t.turn_id)).all().some((p) => p.decision === "pending"));
+      return card ? "card" : null;
+    };
+    const s = setup();
+    const now = new Date().toISOString();
+    const running = s.open(joanna, null, "Running");
+    s.turn(joanna, running, say("Go"));
+    const writing = s.open(joanna, null, "Writing");
+    const w = s.turn(joanna, writing, say("Draft all"));
+    endTurn(s.db, w, "done");
+    s.db.insert(S.jobs).values({ kind: "drafting", rfp_id: s.a, correlation_id: "d-1", status: "running", payload: { spend_owner: "joanna.neal", via: "ask", turn_id: w }, started_at: now, heartbeat_at: now }).run();
+    const carded = s.open(joanna, null, "Card");
+    const c1 = s.turn(joanna, carded, say("Change it"));
+    endTurn(s.db, c1, "done");
+    endTurn(s.db, s.turn(joanna, carded, say("And after")), "done");
+    s.db.insert(S.proposed_changes).values({ source: "chat", batch_id: c1, target_type: "response_item", target_id: "r1", base_version: 1, base_text: "Old.", current_version: 1, proposed_text: "New.", decision: "pending", created_by: "joanna.neal" }).run();
+    const decided = s.open(joanna, null, "Decided");
+    const d1 = s.turn(joanna, decided, say("Change it"));
+    endTurn(s.db, d1, "done");
+    s.db.insert(S.proposed_changes).values({ source: "chat", batch_id: d1, target_type: "response_item", target_id: "r2", base_version: 1, base_text: "Old.", current_version: 1, proposed_text: "New.", decision: "rejected", created_by: "joanna.neal" }).run();
+    const quiet = s.open(joanna, null, "Quiet");
+    s.open(joanna, null, "Empty");
+    endTurn(s.db, s.turn(joanna, quiet, say("Hi")), "done");
+    const rows = listConversations(s.db, joanna, { view: "recent" }).conversations;
+    expect(rows).toHaveLength(6);
+    for (const r of rows) expect(r.held, r.title!).toBe(heldBy(s.db, r.conversation_id));
+    expect(Object.fromEntries(rows.map((r) => [r.title, r.held]))).toEqual({ Running: "running", Writing: "running", Card: "card", Decided: null, Quiet: null, Empty: null });
   });
 
   it("finds by title or by a question asked, the person's own only, with % and _ taken literally", () => {
