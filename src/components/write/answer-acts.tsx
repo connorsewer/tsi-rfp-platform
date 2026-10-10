@@ -280,9 +280,12 @@ export function ActionBar(props: ActionBarProps) {
   const { rfpId, responseItemId, version, latestVersion, status, overrides, nextHref } = props;
   const { mode, setMode, text, original, asking, ask, closeAsk, editorEscapeRef } = useActs();
   const [reason, setReason] = useState("");
+  // IX-05: Save stays live; pressed with nothing changed, it says so until there's something to save.
+  const [early, setEarly] = useState(false);
   const idle = useCallback(() => {
     setMode("idle");
     setReason("");
+    setEarly(false);
   }, [setMode]);
   const act = useAct(idle);
   const { hold } = useUndo();
@@ -384,10 +387,16 @@ export function ActionBar(props: ActionBarProps) {
   }, [checking, props.checked, versionKey, mode, approve]);
   const primary = needsChecks ? checkAndApprove : approve;
 
+  // IX-05: Send back stays live; pressed with no reason, the field says what it needs (as Approve's reason does).
+  const sendBack = useCallback(() => {
+    if (!reason.trim()) return act.setError("Say what's missing first; the drafter reads it.");
+    act.run(props.sendBack, { response_item_id: responseItemId, reason });
+  }, [reason, act, props.sendBack, responseItemId]);
+
   const save = useCallback(() => {
-    if (!dirty) return idle();
+    if (!dirty) return setEarly(true);
     act.run(props.save, { response_item_id: responseItemId, response_text: text });
-  }, [dirty, idle, act, props.save, responseItemId, text]);
+  }, [dirty, act, props.save, responseItemId, text]);
 
   const restore = useCallback(() => {
     if (canRestore) act.run(props.restore!, { response_item_id: responseItemId });
@@ -421,7 +430,7 @@ export function ActionBar(props: ActionBarProps) {
         run: (e) => {
           if (typingElsewhere(e, barRef.current)) return false;
           if (mode === "edit") save();
-          else if (mode === "sendback") act.run(props.sendBack, { response_item_id: responseItemId, reason });
+          else if (mode === "sendback") sendBack();
           else if (mode === "idle") primary();
           else approve();
         },
@@ -486,9 +495,9 @@ export function ActionBar(props: ActionBarProps) {
           <InlineForm bare label="Why this can ship as written" value={reason} onChange={setReason} error={act.error} />
         </div>
       )}
-      {mode === "edit" && act.error && (
+      {mode === "edit" && (act.error || (early && !dirty)) && (
         <FormError className="border-b border-border px-6 py-2">
-          {act.error}
+          {act.error ?? "Change the words first."}
         </FormError>
       )}
       <div className="flex flex-wrap items-center gap-2 px-6 py-2.5 @max-xl/acts:px-4">
@@ -578,7 +587,7 @@ export function ActionBar(props: ActionBarProps) {
             <Button variant="ghost" onClick={leave}>
               Cancel
             </Button>
-            <Button onClick={save} disabled={!dirty} pending={act.pending}>
+            <Button onClick={save} pending={act.pending}>
               Save as version {nextVersion}
               <KbdHint className={HINT} onDark>⌘↵</KbdHint>
             </Button>
@@ -591,8 +600,7 @@ export function ActionBar(props: ActionBarProps) {
               Cancel
             </Button>
             <Button
-              onClick={() => act.run(props.sendBack, { response_item_id: responseItemId, reason })}
-              disabled={!reason.trim()}
+              onClick={sendBack}
               pending={act.pending}
             >
               Send back
@@ -605,7 +613,7 @@ export function ActionBar(props: ActionBarProps) {
             <Button variant="ghost" onClick={leave}>
               Cancel
             </Button>
-            <Button onClick={approve} disabled={!reason.trim()} pending={act.pending}>
+            <Button onClick={approve} pending={act.pending}>
               {overrideCount > 0 ? `Approve over ${overrideCount} ${overrideCount === 1 ? "flag" : "flags"}` : "Approve with this reason"}
               <KbdHint className={HINT} onDark>⌘↵</KbdHint>
             </Button>

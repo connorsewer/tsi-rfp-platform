@@ -419,7 +419,14 @@ export function LibraryUsedView({
                   Send {chosen.length} for review <KbdHint onDark>S</KbdHint>
                 </Button>
               ) : (
-                <Tip plain text={"X picks the row, Shift+X picks every row that needs review"}><span className="text-meta text-tertiary">Select entries to send</span></Tip>
+                // B17: the keys are on screen where there's a keyboard to press them, not behind a hover.
+                <span className="flex items-center gap-1.5 text-meta text-tertiary">
+                  Select entries to send
+                  <span className="flex items-center gap-1.5 max-md:hidden pointer-coarse:hidden">
+                    <span aria-hidden>·</span>
+                    <KbdHint announce>X</KbdHint> picks a row, <KbdHint announce>⇧X</KbdHint> every row that needs review
+                  </span>
+                </span>
               ))}
           </div>
         </div>

@@ -19,7 +19,8 @@ const SETTLED = new Set(["found", "human_confirmed"]);
 export interface RfpBrief {
   /** Acts on this RFP that live on Files, Fields or Requirements: what needs a person. */
   confirm: { title: string; detail: string; href: string }[];
-  fields: { label: string; value: string; confirmed: boolean }[];
+  /** `confirmedBy`: who confirmed the value, for the named decision chip (DESIGN.md Color). */
+  fields: { label: string; value: string; confirmed: boolean; confirmedBy: string | null }[];
   fieldsOpen: number;
   files: { name: string; type: string }[];
   attested: boolean;
@@ -42,7 +43,7 @@ export function rfpBrief(db: Db, rfp_id: string, acts: Act[]): RfpBrief {
   const fields = KEY_FIELDS.flatMap((name) => {
     const f = byName.get(name);
     const value = f && SETTLED.has(f.status) ? (f.human_value ?? f.normalized_value ?? f.extracted_value) : null;
-    return value ? [{ label: fieldLabel(name), value, confirmed: f!.status === "human_confirmed" }] : [];
+    return value ? [{ label: fieldLabel(name), value, confirmed: f!.status === "human_confirmed", confirmedBy: f!.status === "human_confirmed" ? f!.confirmed_by : null }] : [];
   });
   const files = db
     .select({ name: package_items.normalized_display_name, file: package_items.original_filename, type: package_items.document_type })

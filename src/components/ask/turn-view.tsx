@@ -1,6 +1,6 @@
 "use client";
 
-import { Copy, Download, Pencil, RotateCcw } from "lucide-react";
+import { Check, Copy, Download, Pencil, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useQueryState } from "nuqs";
@@ -194,6 +194,7 @@ export const TurnView = memo(function TurnView({
   decideHere,
   readFrom,
   undo,
+  answered,
   actions,
 }: {
   turn: ShownTurn;
@@ -212,6 +213,8 @@ export const TurnView = memo(function TurnView({
   readFrom: string | null;
   /** Where this turn's changes stand for Undo this turn; none when it changed nothing Undo takes back. */
   undo: TurnUndo | undefined;
+  /** The question asked next, after this turn: on an earlier turn, the choice it took, if it was one. */
+  answered: string | null;
   actions: TurnActions;
 }) {
   const zone = useZone();
@@ -233,6 +236,8 @@ export const TurnView = memo(function TurnView({
     <article className="group/turn flex flex-col gap-2.5" aria-label="A question and its answer">
       <div className="flex flex-col gap-1.5 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1">
         {turn.context?.selection && <blockquote className="border-l-2 border-activity pl-2.5 font-reading text-table text-pretty text-muted-foreground italic">{turn.context.selection}</blockquote>}
+        {/* R5b-2: a workflow run from "/" shows its name over the words it sent, so nothing it said is hidden. */}
+        {turn.context?.workflow && <p className="text-meta text-tertiary">{turn.context.workflow}</p>}
         <div className="flex items-start gap-2">
           <p className="min-w-0 flex-1 text-body font-semibold text-pretty whitespace-pre-wrap">{turn.question}</p>
         </div>
@@ -265,21 +270,7 @@ export const TurnView = memo(function TurnView({
         ) : piece.kind === "open" ? (
           <OpenLink key={i} href={piece.href} page={piece.page} row={piece.row} />
         ) : (
-          <div key={i} className="flex flex-col gap-2 rounded-md border border-dashed border-border-strong p-3">
-            <p className="text-body text-pretty">{piece.q.asked}</p>
-            <div className="flex flex-wrap gap-1.5">
-              {piece.q.choices.map((c) => (
-                <Button key={c} variant="outline" size="sm" disabled={!can} onClick={() => actions.send(c)} className="h-auto min-h-7 py-1 text-left whitespace-normal">
-                  {c}
-                </Button>
-              ))}
-            </div>
-            {piece.q.skip && (
-              <Button variant="ghost" size="sm" disabled={!can} onClick={() => actions.send(`Skip, ${piece.q.skip}.`)} className="self-start">
-                Skip, {piece.q.skip}
-              </Button>
-            )}
-          </div>
+          <ClarifyView key={i} q={piece.q} latest={latest} idle={idle} answered={answered} send={actions.send} />
         ),
       )}
 
@@ -297,6 +288,54 @@ export const TurnView = memo(function TurnView({
 });
 
 const NO_ROWS: ChangeRow[] = [];
+
+/**
+ * Ask's clarifying question. On the latest turn its choices are presses that send the words, held
+ * only while a turn runs (a pending lock, IX-05). On an earlier turn the question has been answered,
+ * so the choices are its record: plain words, the one sent next marked as taken.
+ */
+function ClarifyView({ q, latest, idle, answered, send }: { q: Clarify; latest: boolean; idle: boolean; answered: string | null; send: (message: string) => void }) {
+  const skipSays = q.skip ? `Skip, ${q.skip}.` : null;
+  if (!latest) {
+    const rows = [...q.choices.map((c) => ({ words: c, sends: c })), ...(skipSays ? [{ words: `Skip, ${q.skip}`, sends: skipSays }] : [])];
+    return (
+      <div className="flex flex-col gap-1.5 rounded-md border border-dashed border-border-strong p-3">
+        <p className="text-body text-pretty">{q.asked}</p>
+        <ul className="flex flex-col gap-0.5 text-table text-muted-foreground">
+          {rows.map((r) => {
+            const taken = r.sends === answered;
+            return (
+              <li key={r.sends} className={cn("flex items-baseline gap-1.5", taken && "text-foreground")}>
+                {taken ? <Check aria-hidden className="size-3.5 shrink-0 self-center" /> : <span aria-hidden className="size-3.5 shrink-0" />}
+                <span className="text-pretty">
+                  {taken && <span className="sr-only">Chosen: </span>}
+                  {r.words}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    );
+  }
+  return (
+    <div className="flex flex-col gap-2 rounded-md border border-dashed border-border-strong p-3">
+      <p className="text-body text-pretty">{q.asked}</p>
+      <div className="flex flex-wrap gap-1.5">
+        {q.choices.map((c) => (
+          <Button key={c} variant="outline" size="sm" disabled={!idle} onClick={() => send(c)} className="h-auto min-h-7 py-1 text-left whitespace-normal">
+            {c}
+          </Button>
+        ))}
+      </div>
+      {skipSays && (
+        <Button variant="ghost" size="sm" disabled={!idle} onClick={() => send(skipSays)} className="self-start">
+          Skip, {q.skip}
+        </Button>
+      )}
+    </div>
+  );
+}
 
 /**
  * R7 §1: the quiet actions under a settled answer. Copy the answer copies what the turn drew (and

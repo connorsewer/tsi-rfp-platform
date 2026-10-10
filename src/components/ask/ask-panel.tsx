@@ -25,6 +25,7 @@ import { escapeDoes } from "./escape";
 import { useGhost } from "./ghost";
 import { mentionsIn, type Mention, type Person } from "./mentions";
 import { usePeople } from "./people";
+import { useWorkflows, type WorkflowRow } from "./workflows";
 import { Marker, MarkerContent } from "./marker";
 import { markersBefore } from "./markers";
 import { askedBefore } from "./recall";
@@ -254,22 +255,43 @@ export function AskPanel({
     [send],
   );
 
-  const submit = () => {
-    const message = draft.trim();
-    if (!message) return;
-    const context = contextNow();
-    // R5b: only the people picked from "@" whose names are still in the words (S2d-3 resolves them again).
-    const mentions = mentionsIn(message, mentioned);
+  /** Sends a message now, or queues it behind the running turn; false when it can't go yet and stays in the field. */
+  const dispatch = (message: string, context: TurnContext, mentions: Mention[]): boolean => {
     if (running) {
+      // One message waits at a time: the field keeps the next words while "Queued" shows the first (IX-05: a state, never a refusal).
+      if (queued) {
+        composer.current?.focus();
+        return false;
+      }
       // A turn this panel didn't start (the page reloaded mid-turn) has no stream here to queue behind.
-      if (queued || ask.link === "reconnecting") return setError(queued ? null : BUSY);
+      if (ask.link === "reconnecting") {
+        setError(BUSY);
+        return false;
+      }
       queue({ message, context, mentions });
     } else void start(message, context, editing?.turn_id ?? null, mentions);
+    return true;
+  };
+
+  const submit = () => {
+    const message = draft.trim();
+    // IX-05: Send on an empty field is live and puts the person in the field; it needs no sentence.
+    if (!message) return composer.current?.focus();
+    // R5b: only the people picked from "@" whose names are still in the words (S2d-3 resolves them again).
+    if (!dispatch(message, contextNow(), mentionsIn(message, mentioned))) return;
     setDraft("");
     // A pick rides on the message it was made in; a later message that only types the name mentions no one.
     setMentioned([]);
     setAttached({});
     setEditing(null);
+  };
+
+  // R5b-2: a workflow from "/" sends its words exactly, naming itself so the server checks it's offered here (S2d-4).
+  const runWorkflow = (w: WorkflowRow) => {
+    if (!dispatch(w.says, { ...contextNow(), workflow: w.slash }, [])) return;
+    setDraft("");
+    setMentioned([]);
+    setAttached({});
   };
 
   // Review finding 2: the same actions every render, so a finished turn doesn't draw again while another streams.
@@ -339,6 +361,7 @@ export function AskPanel({
   const column = full ? "px-[max(2rem,calc((100%-620px)/2))]" : "px-4";
   const rfpName = shell.rfpId && shell.rfpId === rfpIn(shell.path) ? shell.rfpName : null;
   const people = usePeople();
+  const workflows = useWorkflows(shell.path);
   const ghost = useGhost(shell.rfpId && shell.rfpId === rfpIn(shell.path) ? shell.rfpId : null, running);
   const page = [rfpName, title].filter(Boolean).join(" · ");
 
@@ -441,6 +464,7 @@ export function AskPanel({
                         decideHere={ask.acts}
                         readFrom={ask.read_from}
                         undo={ask.undo[t.turn_id]}
+                        answered={ask.turns[i + 1]?.question ?? null}
                         actions={actions}
                       />
                     </Lands>
@@ -484,6 +508,8 @@ export function AskPanel({
         ghost={ghost}
         people={people}
         onMention={(person) => setMentioned((m) => (m.some((p) => p.person_id === person.person_id) ? m : [...m, person]))}
+        workflows={workflows}
+        onWorkflow={runWorkflow}
         onGhost={(text) => {
           setPicked(text);
           setDraft(text);
