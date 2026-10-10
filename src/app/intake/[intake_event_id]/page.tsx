@@ -127,7 +127,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
                 {detail.portal.source_name} notice from {detail.portal.buyer}, posted {monthDayYear(/^\d{4}-\d{2}-\d{2}$/.test(detail.portal.posted) ? `${detail.portal.posted}T12:00:00Z` : detail.portal.posted)}
                 {detail.portal.due ? `, responses due ${formatDateTime(detail.portal.due)}` : ""}.{" "}
                 {detail.portal.url && (
-                  <a href={detail.portal.url} target="_blank" rel="noreferrer" className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+                  <a href={detail.portal.url} target="_blank" rel="noreferrer" className="prose-link focus-visible:focus-ring">
                     Open the notice
                   </a>
                 )}
@@ -200,7 +200,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
                         {noticeUrl && (
                           <>
                             {" "}
-                            <a href={noticeUrl} target="_blank" rel="noreferrer" className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+                            <a href={noticeUrl} target="_blank" rel="noreferrer" className="prose-link focus-visible:focus-ring">
                               Open the notice
                             </a>{" "}
                             to see what it has.

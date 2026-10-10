@@ -278,7 +278,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
           </h2>
           {!triageAttested(db, rfp_id) && (
             <Quiet>
-              A pursue waits on the Triage checks. Confirm them on <TextLink href={`/rfps/${rfp_id}/package`}>Triage › Files and checks</TextLink>; a no-pursue doesn&rsquo;t.
+              A pursue waits on the Triage checks. Confirm them on <TextLink inline href={`/rfps/${rfp_id}/package`}>Triage › Files and checks</TextLink>; a no-pursue doesn&rsquo;t.
             </Quiet>
           )}
           {canWrite ? (
@@ -366,7 +366,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
             {pkgRun && (
               <>
                 {" · "}
-                <TextLink href={`?ev=run:${pkgRun.id}`} scroll={false}>
+                <TextLink inline href={`?ev=run:${pkgRun.id}`} scroll={false}>
                   Show the run
                 </TextLink>
               </>

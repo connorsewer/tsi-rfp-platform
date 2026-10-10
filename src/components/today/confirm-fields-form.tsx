@@ -165,7 +165,7 @@ export function ConfirmFieldsForm({
           <p className="mt-3 flex items-center gap-2 text-table text-muted-foreground">
             <CircleCheck aria-hidden className="size-4" />
             {settledLine}
-            <Link href={fieldsHref} className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+            <Link href={fieldsHref} className="prose-link focus-visible:focus-ring">
               Show
             </Link>
           </p>
