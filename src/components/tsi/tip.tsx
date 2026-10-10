@@ -1,4 +1,4 @@
-import { cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
+import { cloneElement, isValidElement, useId, type ReactElement, type ReactNode } from "react";
 import { TipTooltip } from "./tip-tooltip";
 
 /**
@@ -10,14 +10,40 @@ import { TipTooltip } from "./tip-tooltip";
  * A button or a link can carry a tooltip alone: it takes focus. A `plain` element (a chip, a
  * span, a cell, a header) can't, so its words also sit inside it, visually hidden, for a screen
  * reader; a pointer still gets the tooltip. It never gets a tabIndex to make it reachable.
+ * `describes` keeps those words out of the element's name and makes them its description instead:
+ * for a column header, whose name a screen reader repeats on every cell.
  *
  * Not a client module: on a server page the element is still an element here, so the hidden words
  * go in before it crosses to the client, where it arrives as a reference that can't be read.
  */
-export function Tip({ text, plain = false, side = "top", children }: { text: ReactNode; plain?: boolean; side?: "top" | "bottom" | "left" | "right"; children: ReactElement<{ children?: ReactNode }> }) {
+export function Tip({
+  text,
+  plain = false,
+  describes = false,
+  side = "top",
+  children,
+}: {
+  text: ReactNode;
+  plain?: boolean;
+  describes?: boolean;
+  side?: "top" | "bottom" | "left" | "right";
+  children: ReactElement<{ children?: ReactNode; "aria-describedby"?: string }>;
+}) {
+  const id = useId();
   if (text === null || text === undefined || text === false || text === "") return children;
   const trigger =
-    plain && isValidElement(children)
+    describes && isValidElement(children)
+      ? cloneElement(
+          children,
+          { "aria-describedby": id },
+          <>
+            {children.props.children}
+            <span id={id} aria-hidden className="sr-only">
+              {text}
+            </span>
+          </>,
+        )
+      : plain && isValidElement(children)
       ? cloneElement(
           children,
           undefined,

@@ -53,28 +53,34 @@ export function CitePill({
 }) {
   const id = useId();
   const words = tip ? [tip.title, tip.detail, tip.quote && quoted(tip.quote)].filter((w): w is string => !!w) : [];
+  const look = cn(
+    "relative mx-px inline-flex h-5 min-w-5 -translate-y-px items-center justify-center rounded-xs border px-1 align-middle font-sans text-label-xs leading-none font-medium tabular-nums",
+    "border-border-strong bg-surface text-muted-foreground",
+    muted && "text-tertiary italic",
+  );
+  // Design audit IX-05: a pill that presses nothing is no control, so it is a span that holds its place and number, never a
+  // dimmed button. Its words are read, not its number.
+  if (inert)
+    return (
+      <span data-cite="" className={cn(look, className)}>
+        <span aria-hidden>{children}</span>
+        <span className="sr-only">{label}</span>
+      </span>
+    );
   const pill = (
     <button
       type="button"
-      onClick={inert ? undefined : onPress}
-      disabled={inert}
+      onClick={onPress}
       aria-label={label}
       aria-describedby={words.length ? id : undefined}
       // A pill that opens nothing ("Not available to you") is no toggle.
-      aria-pressed={inert || !onPress ? undefined : pressed}
+      aria-pressed={!onPress ? undefined : pressed}
       onPointerEnter={onPoint && (() => onPoint(true))}
       onPointerLeave={onPoint && (() => onPoint(false))}
       onFocus={onPoint && (() => onPoint(true))}
       onBlur={onPoint && (() => onPoint(false))}
       data-cite=""
-      className={cn(
-        "relative mx-px inline-flex h-5 min-w-5 -translate-y-px items-center justify-center rounded-xs border px-1 align-middle font-sans text-label-xs leading-none font-medium tabular-nums after:absolute after:-inset-1 after:content-['']",
-        "border-border-strong bg-surface text-muted-foreground",
-        !inert && "hover:border-link hover:text-link focus-visible:focus-ring",
-        muted && "text-tertiary italic",
-        pressed && !inert && "border-link bg-selection text-link",
-        className,
-      )}
+      className={cn(look, "after:absolute after:-inset-1 after:content-[''] hover:border-link hover:text-link focus-visible:focus-ring", pressed && "border-link bg-selection text-link", className)}
     >
       {children}
       {/* The tip stays the pill's description for screen readers; the tooltip is its visible twin. */}
@@ -85,7 +91,7 @@ export function CitePill({
       )}
     </button>
   );
-  if (!words.length || inert) return pill;
+  if (!words.length) return pill;
   // Audit CS3-23: the shared tooltip closes on Esc or any key, and sits at popover elevation.
   return (
     <Tooltip>
