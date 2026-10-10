@@ -42,6 +42,9 @@ const flag = (name: string) => {
 const pct = (x: number) => `${(x * 100).toFixed(0)}%`;
 
 async function main() {
+  // Recordings go through the streamed transport wherever they are made, so a cloud proxy's 30-second
+  // limit never decides what is recorded (lib/ai-gateway/stream-fetch.ts). OPENAI_STREAM=off opts out.
+  process.env.OPENAI_STREAM ??= "on";
   const db = openDb(process.env.DATABASE_PATH ?? "./data/rfp.sqlite");
   const out = flag("out") ?? "./data/evals";
   fs.mkdirSync(out, { recursive: true });

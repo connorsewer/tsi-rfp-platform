@@ -34,6 +34,9 @@ const pct = (x: number | null) => (x === null ? "–" : `${Math.round(x * 100)}%
 const usd = (x: number) => `$${x.toFixed(x < 0.1 ? 4 : 2)}`;
 
 async function main() {
+  // Recordings go through the streamed transport wherever they are made, so a cloud proxy's 30-second
+  // limit never decides what is recorded (lib/ai-gateway/stream-fetch.ts). OPENAI_STREAM=off opts out.
+  process.env.OPENAI_STREAM ??= "on";
   const c = loadDraftCase();
   const live = args.includes("--live");
   const cap = Number(opt("cap"));

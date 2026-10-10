@@ -4,7 +4,7 @@
  * nothing back for 30 seconds; a streamed one sends events from the start. Same model, prompt and
  * options: only `stream: true` is added, so what is recorded is what a plain request would get.
  *
- * Opt in with OPENAI_STREAM=on (the eval scripts' --live runs in the cloud). Off, nothing changes.
+ * On with OPENAI_STREAM=on, which the eval scripts set for their recordings. The app never sets it.
  */
 export const streamingOn = () => process.env.OPENAI_STREAM === "on";
 

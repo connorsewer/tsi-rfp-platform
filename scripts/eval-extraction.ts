@@ -42,6 +42,9 @@ const usd = (x: number) => `$${x.toFixed(x < 0.1 ? 4 : 2)}`;
 const clip = (s: string, n = 110) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 
 async function main() {
+  // Recordings go through the streamed transport wherever they are made, so a cloud proxy's 30-second
+  // limit never decides what is recorded (lib/ai-gateway/stream-fetch.ts). OPENAI_STREAM=off opts out.
+  process.env.OPENAI_STREAM ??= "on";
   const root = "evals/extraction";
   const only = opt("case");
   const dirs = findCases(root).filter((d) => !only || path.basename(d) === only);
