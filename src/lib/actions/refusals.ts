@@ -161,6 +161,11 @@ export const REFUSALS = {
   undo_nothing_left: () => ({ code: "moved_on", did: "Nothing was undone", why: "nothing from this turn is left to undo", next: "What it changed is already back as it was." }),
   undo_all_kept: () => ({ code: "moved_on", did: "Nothing was undone", why: "nothing this turn changed can be undone from here", next: "Each change below says why. Change it on its page instead." }),
 
+  // ------------------------------------------------------------------ Ask's tables kept on Insights (D-191)
+  insight_full: (a: { max: number }) => ({ code: "invalid_input", did: "That table wasn't added", why: `Insights holds ${a.max} of your tables`, next: "Remove one first." }),
+  insight_unshown: (a: { says: string }) => ({ code: "invalid_input", did: "That table wasn't added", why: "its page can't show it now", next: a.says }),
+  insight_missing: () => ({ code: "not_allowed", did: "That table wasn't removed", why: "it isn't one of yours, or it's already gone", next: "Open Insights again to see your tables." }),
+
   // ------------------------------------------------------------------ requests and tool answers no person reads
   ask_off: () => ({ code: "not_allowed", machine: "Ask isn't on here." }),
   ask_acts_route_off: () => ({ code: "not_allowed", machine: "Ask can't act here." }),
@@ -176,6 +181,8 @@ export const REFUSALS = {
   page_missing: (a: { path: string }) => ({ code: "invalid_input", machine: `There's no such page: ${a.path}.` }),
   // R2: a pinned record that's forged, missing or not the person's to see reads the same.
   item_unread: () => ({ code: "invalid_input", machine: "Not found or not yours to see." }),
+  // D-191: only a table Ask drew, from the person's own turn, is added; the client names the call, never the question.
+  insight_not_table: () => ({ code: "invalid_input", machine: "Only a table Ask drew can be added to Insights." }),
 } satisfies Record<string, (...args: never[]) => Entry>;
 
 export type RefusalKey = keyof typeof REFUSALS;

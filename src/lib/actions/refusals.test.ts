@@ -72,6 +72,10 @@ const ARGS: { [K in RefusalKey]: Parameters<(typeof REFUSALS)[K]> } = {
   conversation_card_waiting: [],
   conversation_title: [],
   conversation_share_practice: [],
+  insight_full: [{ max: 12 }],
+  insight_unshown: [{ says: "Requirements has only 2 questions there, too few for a table." }],
+  insight_missing: [],
+  insight_not_table: [],
 };
 
 const entries = (Object.keys(REFUSALS) as RefusalKey[]).map((key) => ({ key, entry: (REFUSALS[key] as (...a: unknown[]) => ReturnType<(typeof REFUSALS)[RefusalKey]>)(...ARGS[key]) }));
@@ -96,7 +100,7 @@ describe("refusals: the copy table", () => {
       const where = `${s.key}: ${s.did}: ${s.why}. ${s.next}`;
       expect(s.did, where).toMatch(/^[A-Z][^.:]*[^.:\s]$/);
       // Why runs on from the colon, lower case unless it starts with the app's own name for something.
-      expect(s.why, where).toMatch(/^([a-z]|Ask |Draft all )[^]*[^.\s]$/);
+      expect(s.why, where).toMatch(/^([a-z]|Ask |Draft all |Insights )[^]*[^.\s]$/);
       expect(s.next, where).toMatch(/^[A-Z][^]*\.$/);
       for (const [what, re] of NEVER) expect(re.test(`${s.did} ${s.why} ${s.next}`), `${where} has ${what}`).toBe(false);
     }
