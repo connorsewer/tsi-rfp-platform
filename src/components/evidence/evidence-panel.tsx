@@ -240,12 +240,12 @@ function EvidenceBody({ data, onSelect }: { data: Evidence; onSelect: (ev: strin
           )}
           <div className="flex flex-wrap gap-3 text-table">
             {data.home && (
-              <TextLink inline href={data.home.href}>
+              <TextLink href={data.home.href}>
                 Open in {data.home.stage}
               </TextLink>
             )}
             {data.run_id && (
-              <TextLink inline href={`?ev=run:${data.run_id}`} scroll={false}>
+              <TextLink href={`?ev=run:${data.run_id}`} scroll={false}>
                 Open the AI run
               </TextLink>
             )}
@@ -314,7 +314,7 @@ function RunCard({ data }: { data: RunEvidence }) {
                   "On",
                   <span key="on" className="flex flex-col gap-0.5">
                     {d.on.map((s) => (
-                      <TextLink inline key={s.label} href={s.href} className="w-fit">
+                      <TextLink key={s.label} href={s.href} className="w-fit">
                         {s.label}
                       </TextLink>
                     ))}
@@ -363,7 +363,7 @@ function RunCard({ data }: { data: RunEvidence }) {
         </div>
       </details>
       {d.events_href && (
-        <TextLink inline href={d.events_href} className="w-fit text-table">
+        <TextLink href={d.events_href} className="w-fit text-table">
           Show this run&apos;s events
         </TextLink>
       )}

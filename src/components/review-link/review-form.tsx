@@ -15,7 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { DRAFTER_WORDS_LINE } from "@/lib/draft/authorship-words";
 import { FormError } from "@/components/tsi/form-error";
-import { LINK_INLINE } from "@/components/tsi/text-link";
+import { LINK_ALONE } from "@/components/tsi/text-link";
 
 const ACTIONS = [
   ["approve_accurate", "Approve as written"],
@@ -157,7 +157,7 @@ export function ReviewLinkForm({
           <Button type="button" className="h-12 w-full text-title-sm sm:w-auto sm:self-start sm:px-6" pending={pending} onClick={() => submit("approve_accurate")}>
             Approve as written
           </Button>
-          <button type="button" onClick={() => setWrong(true)} className={cn(LINK_INLINE, "inline-flex min-h-11 items-center self-start text-body")}>
+          <button type="button" onClick={() => setWrong(true)} className={cn(LINK_ALONE, "inline-flex min-h-11 items-center self-start text-body")}>
             Something&rsquo;s wrong
           </button>
         </div>
@@ -183,7 +183,7 @@ export function ReviewLinkForm({
               setWrong(false);
               setAction("");
             }}
-            className={cn(LINK_INLINE, "mt-1 inline-flex min-h-11 items-center self-start text-body")}
+            className={cn(LINK_ALONE, "mt-1 inline-flex min-h-11 items-center self-start text-body")}
           >
             Back: it looks right
           </button>
