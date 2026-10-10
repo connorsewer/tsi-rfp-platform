@@ -1,0 +1,73 @@
+{
+ "key": "3fb985d1b3a3cc78a096e4445b1dd382",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_027a09a749dec9f8006ac9fac4dbc887d28b768dff3720054d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_027a09a749dec9f8006ac9fac4dbc887d28b768dff3720054d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_027a09a749dec9f8006ac9fac4dbc887d28b768dff3720054d",
+   "delta": "Question 4.3 asks the proponent to confirm that **all City data will be stored in Canada**. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_027a09a749dec9f8006ac9fac4dbc887d28b768dff3720054d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_027a09a749dec9f8006ac9fac4dbc887d28b768dff3720054d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 3907,
+     "noCache": 3,
+     "cacheRead": 3057,
+     "cacheWrite": 847
+    },
+    "outputTokens": {
+     "total": 51,
+     "text": 51,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 3907,
+     "input_tokens_details": {
+      "cache_write_tokens": 847,
+      "cached_tokens": 3057
+     },
+     "output_tokens": 51,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 3958
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_027a09a749dec9f8006ac9fac3973087d2a3f2b299fcee0ab9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

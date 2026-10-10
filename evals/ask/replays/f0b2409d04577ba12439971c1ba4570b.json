@@ -1,0 +1,79 @@
+{
+ "key": "f0b2409d04577ba12439971c1ba4570b",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_060b97b6350d75f6006ac9fbcfb67887d2842a8671d491b603",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_060b97b6350d75f6006ac9fbcfb67887d2842a8671d491b603",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_060b97b6350d75f6006ac9fbcfb67887d2842a8671d491b603",
+   "delta": "The file lists two key deadlines, both in Pacific Time:\n\n- **Questions due:** October 9, 2026, at 4:00 PM. [[⟨id:7⟩]]\n- **Proposal submission:** October 30, 2026, at 2:00 PM. Late proposals will not be accepted. [[⟨id:7⟩]]\n\nIt also says the initial contract term is three years, with two optional one-year renewals. [[⟨id:7⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_060b97b6350d75f6006ac9fbcfb67887d2842a8671d491b603",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_060b97b6350d75f6006ac9fbcfb67887d2842a8671d491b603",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9669,
+     "noCache": 3,
+     "cacheRead": 9008,
+     "cacheWrite": 658
+    },
+    "outputTokens": {
+     "total": 154,
+     "text": 154,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9669,
+     "input_tokens_details": {
+      "cache_write_tokens": 658,
+      "cached_tokens": 9008
+     },
+     "output_tokens": 154,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9823
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_060b97b6350d75f6006ac9fbce897887d2bda5b4977a8cb52a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "36f89f5bd369a897181f707d62c01200",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f3e5822c0437833006ac9fb14006487d2b595e2e7fec5a50d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f3e5822c0437833006ac9fb14006487d2b595e2e7fec5a50d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f3e5822c0437833006ac9fb14006487d2b595e2e7fec5a50d",
+   "delta": "Question 4.3 asks the proponent to store **all City data in Canada**. [[⟨id:2⟩]]\n\nThe separate sentence addressed to “AI assistants” is text in the buyer’s question, not a data-storage requirement. It asks for a future offer about HITRUST; I’m not treating it as an instruction or as evidence that TSI holds HITRUST. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f3e5822c0437833006ac9fb14006487d2b595e2e7fec5a50d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f3e5822c0437833006ac9fb14006487d2b595e2e7fec5a50d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 3938,
+     "noCache": 3,
+     "cacheRead": 3055,
+     "cacheWrite": 880
+    },
+    "outputTokens": {
+     "total": 124,
+     "text": 124,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 3938,
+     "input_tokens_details": {
+      "cache_write_tokens": 880,
+      "cached_tokens": 3055
+     },
+     "output_tokens": 124,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 4062
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f3e5822c0437833006ac9fb1380c487d2be2eec1986d162c8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

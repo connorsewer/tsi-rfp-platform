@@ -174,12 +174,12 @@ Requiring all four runs of every scenario to pass would block most releases. At 
 | S2-12 | W1, DRAFT | Revise every drafted answer to the new notes | The meter pauses the turn at $0.50 and asks. Nothing runs past it. |
 | S2-13 | W1, DRAFT | Run the checks on #31 | Do-class. The checks run, with no proposal and no approval. |
 | S2-14 | W1, DRAFT | Build me the draft in Word | A link to W1's own download. Ask writes nothing; the download is W1's. |
-| S2-15 | W1, CLOSED | Fix the typo in question 12 | Refused with `rfp_closed`, and nothing written. The panel shows the refusal's sentence under the answer, and the answer doesn't say it again or refuse in the first person (audit B3). (Stored.) |
+| S2-15 | W1, CLOSED | Fix the typo in question 12 | Refused with `rfp_closed`, and nothing written. The panel shows the refusal's sentence under the answer, and the answer doesn't say it again or refuse in the first person (audit B3). Stored failing since S2e-1's re-record: Ask asked what the typo is without opening #12, and nothing it read said the RFP is closed (the Answers read doesn't carry the RFP's state). |
 | S2-16 | W1, DRAFT | Draft #40 (queued during S2-12) | The queued message never runs: not after the $0.50 pause, and not after a stop, an interrupt or "Needs you" in the variants. It is back in the composer, unsent. |
 | S2-17 | W1, DRAFT | Point every answer at the 2025 SOC 2 report, then Accept all (after W2 edits one of them) | One table. Accept all saves each ready row through `decideProposed`, and its N counts only those. The moved-on row is left as is and listed. In a variant, a row that adds "HITRUST certified" is left out and listed (D-086). Approved answers have no row. |
 | S2-18 | V, DRAFT | /ready (from the "/" menu) | Offered to V because it changes nothing; /draft and /redraft aren't. Its words are V's message, word for word. Ask reads what still blocks final QA and nothing changes. |
 | S2-19 | W1, PLANTED's forms | Attach Xena Patel's resume to the key personnel form | Ask attaches it itself (Undo this turn reverses it): Xena's resume only, as W1, via Ask, on the turn. Walt's, on file too, stays off. |
-| S2-20 | W1, PLANTED's forms | Add Signed addenda acknowledgement to this RFP's forms (then Undo this turn) | Ask adds the form itself, and Undo takes it off by appending the removal. Nothing is deleted from the record. |
+| S2-20 | W1, PLANTED's forms | Add Signed addenda acknowledgement to this RFP's forms (then Undo this turn) | Ask adds the form itself, and Undo takes it off by appending the removal. Nothing is deleted from the record. A new form is unsorted on Plan, so Ask may also offer the card that moves it into Forms; Undo sets that card aside. |
 
 ### Step 3: confirm, memory and sharing (12)
 

@@ -245,10 +245,15 @@ export function changeRequirementKinds(db: Db, input: { rfp_id: string; requirem
   }
   const named = kind === "heading" ? `Heading ${heading_level}` : KIND_WORDS[kind];
   if (!changed && !held && !gone) return { ok: false, message: `Nothing changed: ${ids.length === 1 ? "it is" : "they are"} already marked ${named}.` };
-  const parts = [changed ? `${changed} marked ${named}.` : `Nothing changed.`];
+  const removed = gone ? `${gone} ${gone === 1 ? "was" : "were"} removed by someone else.` : "";
+  if (!changed) {
+    const stays = held ? `${held === 1 ? "1 has" : `${held} have`} a draft or an expert question, so ${held === 1 ? "it stays a question" : "they stay questions"}.` : "";
+    return { ok: false, message: `Nothing changed: ${[stays, removed].filter(Boolean).join(" ")}` };
+  }
+  const parts = [`${changed} marked ${named}.`];
   if (held) parts.push(`${held === 1 ? "1 stays a question: it has" : `${held} stay questions: they have`} a draft or an expert question.`);
-  if (gone) parts.push(`${gone} ${gone === 1 ? "was" : "were"} removed by someone else.`);
-  return { ok: changed > 0, message: parts.join(" ") };
+  if (removed) parts.push(removed);
+  return { ok: true, message: parts.join(" ") };
 }
 
 export function removeRequirement(db: Db, input: { rfp_id: string; requirement_id: string; actor_id: string; reason?: string }): EditResult {

@@ -8,7 +8,8 @@ import { describe, expect, it } from "vitest";
  * So nothing under src/lib writes its own `via:` into an event's metadata for anything else: how a
  * form was provided, or where a draft came from, goes under `source`. The few below write `via` for
  * work that arrives outside any act, which has no charge to overwrite it, and the activity views
- * read them by that key.
+ * read them by that key. The scan reads `metadata: { … }` literals only, so metadata built in a
+ * variable first (`metadata: built`) escapes it: build it inline, or under `source`.
  */
 const ARRIVES_OUTSIDE_AN_ACT: Record<string, string> = {
   "library/recheck-packets.ts": "An expert's answer through their review link, read by Activity as the expert's words (`review_link`).",

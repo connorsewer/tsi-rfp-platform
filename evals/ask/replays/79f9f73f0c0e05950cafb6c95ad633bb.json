@@ -1,0 +1,73 @@
+{
+ "key": "79f9f73f0c0e05950cafb6c95ad633bb",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01d29f1aae2bc119006ac9fc82528087d29b3db34c18b23028",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01d29f1aae2bc119006ac9fc82528087d29b3db34c18b23028",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01d29f1aae2bc119006ac9fc82528087d29b3db34c18b23028",
+   "delta": "The time zone is set for the team on **Team**, not on The RFP. It’s currently **America/Chicago**; a super admin can change it there. [[/settings]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01d29f1aae2bc119006ac9fc82528087d29b3db34c18b23028",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01d29f1aae2bc119006ac9fc82528087d29b3db34c18b23028",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7411,
+     "noCache": 3,
+     "cacheRead": 7240,
+     "cacheWrite": 168
+    },
+    "outputTokens": {
+     "total": 43,
+     "text": 43,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7411,
+     "input_tokens_details": {
+      "cache_write_tokens": 168,
+      "cached_tokens": 7240
+     },
+     "output_tokens": 43,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7454
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01d29f1aae2bc119006ac9fc81ca3c87d2af02ec338f7d66ff",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
