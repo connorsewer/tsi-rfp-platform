@@ -13,8 +13,13 @@ import type { RfpBrief } from "@/lib/rfp/brief";
 import { cn } from "@/lib/utils";
 import { useZone } from "@/components/shell/zone";
 import { FormError } from "@/components/tsi/form-error";
+import { GovernanceChip } from "@/components/tsi/governance-chip";
+import { encode } from "@/components/tsi/governance-map";
 import { Tip } from "@/components/tsi/tip";
 import { TextLink } from "@/components/tsi/text-link";
+
+/** A field a person confirmed: the solid neutral chip with their name, as on Fields. */
+const CONFIRMED = encode("extracted_field", "human_confirmed");
 
 function Section({ title, href, more, children }: { title: string; href?: string; more?: string; children: React.ReactNode }) {
   return (
@@ -125,9 +130,11 @@ export function RfpDrawer({ rfpId, brief, read }: { rfpId: string; brief: RfpBri
                 {brief.fields.map((f) => (
                   <div key={f.label} className="contents">
                     <dt className="text-muted-foreground max-sm:mt-1.5 max-sm:first:mt-0 max-sm:text-meta">{f.label}</dt>
-                    <Tip plain text={f.confirmed ? "Confirmed by a person" : "As the package states it"}><dd className="min-w-0 break-words">
+                    {/* B17: a person's confirmation is on screen as the named decision chip; a value as the package states it stays plain. */}
+                    <dd className="min-w-0 break-words">
                       {f.value}
-                    </dd></Tip>
+                      {f.confirmed && <GovernanceChip family="neutral" label={CONFIRMED.label} icon={CONFIRMED.icon} by={f.confirmedBy ?? undefined} className="ml-1.5 align-middle" />}
+                    </dd>
                   </div>
                 ))}
               </dl>

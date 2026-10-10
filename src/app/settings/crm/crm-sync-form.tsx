@@ -114,9 +114,14 @@ export function CrmSyncForm({ started }: { started: boolean }) {
           <PlanView preview={preview} />
           <span className="inline-flex flex-wrap items-center gap-3">
             {/* The first sync starts the five-minute timer, so it runs even when nothing changes. */}
-            <Button type="button" disabled={writes === 0 && started} pending={syncing} onClick={sync}>
-              {writes > 0 ? `Sync ${countLocale(writes, "record")}` : started ? "Nothing to sync" : "Start syncing"}
-            </Button>
+            {/* IX-05: once started, with nothing to write there is no act, only the line. */}
+            {writes === 0 && started ? (
+              <span className="text-table text-muted-foreground">Nothing to sync.</span>
+            ) : (
+              <Button type="button" pending={syncing} onClick={sync}>
+                {writes > 0 ? `Sync ${countLocale(writes, "record")}` : "Start syncing"}
+              </Button>
+            )}
             <Button type="button" variant="ghost" disabled={syncing} onClick={() => setPreview(null)}>
               Cancel
             </Button>

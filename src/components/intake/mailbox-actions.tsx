@@ -15,6 +15,7 @@ import { usd } from "@/lib/format/money";
 import { MAILBOX_CHANNELS, MAILBOX_CHANNEL_LABELS } from "@/lib/intake/mailbox/channels";
 import { classifyWaiting, type MailboxActionResult } from "@/app/intake/actions";
 import { FormError } from "@/components/tsi/form-error";
+import { focusMissing } from "@/components/tsi/submit-button";
 import { Tip } from "@/components/tsi/tip";
 import { TextLink } from "@/components/tsi/text-link";
 
@@ -182,7 +183,9 @@ export function MailboxActions({
               className="grid gap-4"
               onSubmit={(event) => {
                 event.preventDefault();
-                if (tooBig || pending) return;
+                if (pending) return;
+                // IX-05: Import stays live; over the limit, the line under the files already says why and focus goes to them.
+                if (tooBig) return void focusMissing(event.currentTarget);
                 const formData = new FormData(event.currentTarget);
                 start(async () => {
                   const next = await importEmails(formData);
@@ -224,7 +227,7 @@ export function MailboxActions({
                 </FormError>
               )}
               <DialogFooter>
-                <Button type="submit" disabled={tooBig} pending={pending}>
+                <Button type="submit" pending={pending}>
                   Import emails
                 </Button>
               </DialogFooter>

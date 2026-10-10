@@ -95,9 +95,14 @@ export function CrmImportForm() {
           <PlanView preview={preview} />
 
           <span className="inline-flex flex-wrap items-center gap-3">
-            <Button type="button" disabled={writes === 0} pending={importing} onClick={run}>
-              {writes === 0 ? "Nothing to import" : `Import ${countLocale(writes, "record")}`}
-            </Button>
+            {/* IX-05: with nothing to write there is no act, only the line. */}
+            {writes === 0 ? (
+              <span className="text-table text-muted-foreground">Nothing to import.</span>
+            ) : (
+              <Button type="button" pending={importing} onClick={run}>
+                Import {countLocale(writes, "record")}
+              </Button>
+            )}
             <Button type="button" variant="ghost" disabled={importing} onClick={() => input.current?.click()}>
               Choose another file
             </Button>

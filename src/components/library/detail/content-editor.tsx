@@ -78,6 +78,8 @@ export function ContentEditor({
   const [draftBody, setDraftBody] = useState(body);
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
+  // IX-05: Save stays live; pressed with nothing changed, it says so until there's something to save.
+  const [early, setEarly] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [pending, start] = useTransition();
   // Which of the two saves is running, so its button alone shows the Spinner.
@@ -90,6 +92,7 @@ export function ContentEditor({
     setDraftBody(body);
     setNote("");
     setError(null);
+    setEarly(false);
     setEditing(true);
   }, [title, body]);
 
@@ -111,7 +114,8 @@ export function ContentEditor({
   }, [dirty, ask]);
 
   const submit = useCallback((approve = false) => {
-    if (!dirty || pending) return;
+    if (pending) return;
+    if (!dirty) return setEarly(true);
     setApproving(approve);
     start(async () => {
       const r = await (approve && saveAndApprove ? saveAndApprove : save)({ title: draftTitle, body: draftBody, note: note.trim() || undefined, base_version: version });
@@ -212,9 +216,9 @@ export function ContentEditor({
             </label>
             <Input id={ids.note} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Updated the SOC 2 report date." />
           </div>
-          {error && (
+          {(error || (early && !dirty)) && (
             <FormError>
-              {error}
+              {error ?? "Change the question or the answer first."}
             </FormError>
           )}
           <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
@@ -227,16 +231,16 @@ export function ContentEditor({
             </Button>
             {approved && saveAndApprove ? (
               <>
-                <Button type="submit" variant="outline" disabled={!dirty || (pending && approving)} pending={pending && !approving}>
+                <Button type="submit" variant="outline" disabled={pending && approving} pending={pending && !approving}>
                   Save for review
                   <KbdHint>⌘↵</KbdHint>
                 </Button>
-                <Button type="button" disabled={!dirty || (pending && !approving)} pending={pending && approving} onClick={() => submit(true)}>
+                <Button type="button" disabled={pending && !approving} pending={pending && approving} onClick={() => submit(true)}>
                   Save and approve
                 </Button>
               </>
             ) : (
-              <Button type="submit" disabled={!dirty} pending={pending}>
+              <Button type="submit" pending={pending}>
                 Save as version {version + 1}
                 <KbdHint onDark>⌘↵</KbdHint>
               </Button>

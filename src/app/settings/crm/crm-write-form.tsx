@@ -100,9 +100,11 @@ export function CrmWriteForm({ started, canWrite, off, whoCan }: { started: bool
             </div>
           )}
           <span className="inline-flex flex-wrap items-center gap-3">
-            {canWrite && !off ? (
-              <Button type="button" disabled={plan.counts.fields === 0} pending={writing} onClick={write}>
-                {plan.counts.fields > 0 ? `Write ${countLocale(plan.counts.fields, "field")}` : "Nothing to write"}
+            {canWrite && !off && plan.counts.fields === 0 ? (
+              <span className="text-table text-muted-foreground">Nothing to write.</span>
+            ) : canWrite && !off ? (
+              <Button type="button" pending={writing} onClick={write}>
+                Write {countLocale(plan.counts.fields, "field")}
               </Button>
             ) : (
               <span className="text-table text-muted-foreground">{off ? "Writing to the CRM is off, so nothing is written." : `${whoCan.charAt(0).toUpperCase()}${whoCan.slice(1)} starts writing to the CRM.`}</span>
