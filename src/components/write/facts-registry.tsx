@@ -144,9 +144,8 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks }: { rf
   return (
     <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
       <div className="flex shrink-0 flex-col gap-2 px-6 pt-4 pb-3">
-        <Tip plain text={"The only place a reusable number comes from. A number that isn't here comes back amber: not wrong, not verified."}><p className="text-table text-muted-foreground">
-          {facts.join(" · ")}
-        </p></Tip>
+        <p className="text-meta text-pretty text-muted-foreground">Reusable numbers come from here; a number from anywhere else shows amber in Draft, unverified rather than wrong.</p>
+        <p className="text-table text-muted-foreground">{facts.join(" · ")}</p>
         <div className="flex flex-wrap items-center gap-2">
           <FacetMenu name="Proof" value={p.proof} options={proofs} onChange={(v) => void setP({ proof: v, view: null })} labelFor={(k) => PROOF_WORD[k as ProofKind] ?? k} />
           <FacetMenu name="Check" value={p.check} options={checks} onChange={(v) => void setP({ check: v, view: null })} labelFor={(k) => CHECK_WORD[k as StewardState] ?? k} />

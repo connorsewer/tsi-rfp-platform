@@ -76,7 +76,7 @@ None on this page. Sign-off of a pending fact (Budish on headcount and certifica
 
 ## Copy
 - Sub-nav label: "Facts registry".
-- Help line under the title (tooltip on the facts line): "The only place a reusable number comes from. A number that isn't here comes back amber: not wrong, not verified."
+- Rule line above the facts line, on screen (design audit B17): "Reusable numbers come from here; a number from anywhere else shows amber in Draft, unverified rather than wrong."
 - Proof labels: "Verified", "External-safe", "Needs verification", "Pending approval: Budish".
 
 ## Open questions

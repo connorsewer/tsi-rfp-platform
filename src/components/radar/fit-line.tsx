@@ -1,22 +1,22 @@
 import type { FitText } from "@/lib/radar/fit";
 import { COUNTED_OUTCOMES } from "@/lib/outcomes/loss-themes";
 import { cn } from "@/lib/utils";
-import { Tip } from "@/components/tsi/tip";
 
-/** What the counts include, for the tooltip: the same words the similar-bids list uses. */
+/** What the counts include, for the cell's title: the same words the similar-bids list uses. */
 const FIT_SCOPE = `${COUNTED_OUTCOMES} Read from TSI's own records; no model.`;
 
 /**
  * Opportunity radar (docs/design/opportunity-radar.md): one quiet line where triage happens,
  * on Intake. Decide doesn't show it: its similar-bids list is the same read in full (D-109).
  * Neutral text only. A track record is not a governance verdict, so it takes no verdict color.
+ * No tooltip on the line (design audit B17): what the counts include is on screen in Decide's track record.
  */
 export function FitLine({ fit, className }: { fit: FitText | null; className?: string }) {
   if (!fit) return null;
   return (
-    <Tip plain text={FIT_SCOPE}><p className={cn("text-meta text-pretty text-muted-foreground", className)}>
+    <p className={cn("text-meta text-pretty text-muted-foreground", className)}>
       <span className="text-foreground">Past bids like this:</span> {fit.full}.
-    </p></Tip>
+    </p>
   );
 }
 
