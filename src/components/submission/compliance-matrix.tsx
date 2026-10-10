@@ -55,29 +55,33 @@ export function ComplianceMatrix({
   const shown = all ? [...open, ...rows.filter((r) => r.state === "met")] : open;
   if (rows.length === 0) return null;
   return (
-    <details className="group/matrix mt-2 border-t border-border text-table" open={open.length > 0 && open.length <= 10}>
-      <summary className="flex min-h-9 cursor-pointer items-center gap-2 rounded-xs outline-none select-none focus-visible:focus-ring">
-        <span className="font-semibold">Compliance matrix</span>
-        <span className="text-meta text-muted-foreground tabular-nums">
-          {met} of {rows.length} met
-        </span>
-        <a href={downloadHref} className="ml-auto rounded-xs text-meta text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring" onClick={(e) => e.stopPropagation()}>
-          Download .xlsx
-        </a>
-      </summary>
-      {canWrite && placements.open > 0 && <SuggestLine rfpId={rfpId} state={placements} suggest={suggest} />}
-      <ul className="flex flex-col border-t border-border">
-        {shown.map((r) => (
-          <MatrixLine key={r.id} rfpId={rfpId} row={r} confirm={canWrite ? confirm : null} placement={canWrite ? (placements.suggested[r.id] ?? null) : null} />
-        ))}
-        {shown.length === 0 && <li className="py-2 text-muted-foreground">Every row is met.</li>}
-      </ul>
-      {open.length < rows.length && (
-        <button type="button" className="w-full border-t border-border py-1.5 text-left text-link outline-none focus-visible:focus-ring" onClick={() => setAll((v) => !v)}>
-          {all ? "Show only open rows" : `Show all ${rows.length}`}
-        </button>
-      )}
-    </details>
+    // Design audit B10 (axe nested-interactive): the download sits beside the summary, not inside it, so it stays a link of its own and
+    // shows with the matrix closed.
+    <div className="relative mt-2 border-t border-border text-table">
+      <details className="group/matrix" open={open.length > 0 && open.length <= 10}>
+        <summary className="flex min-h-9 cursor-pointer items-center gap-2 rounded-xs pr-28 outline-none select-none focus-visible:focus-ring">
+          <span className="font-semibold">Compliance matrix</span>
+          <span className="text-meta text-muted-foreground tabular-nums">
+            {met} of {rows.length} met
+          </span>
+        </summary>
+        {canWrite && placements.open > 0 && <SuggestLine rfpId={rfpId} state={placements} suggest={suggest} />}
+        <ul className="flex flex-col border-t border-border">
+          {shown.map((r) => (
+            <MatrixLine key={r.id} rfpId={rfpId} row={r} confirm={canWrite ? confirm : null} placement={canWrite ? (placements.suggested[r.id] ?? null) : null} />
+          ))}
+          {shown.length === 0 && <li className="py-2 text-muted-foreground">Every row is met.</li>}
+        </ul>
+        {open.length < rows.length && (
+          <button type="button" className="w-full border-t border-border py-1.5 text-left text-link outline-none focus-visible:focus-ring" onClick={() => setAll((v) => !v)}>
+            {all ? "Show only open rows" : `Show all ${rows.length}`}
+          </button>
+        )}
+      </details>
+      <a href={downloadHref} className="absolute top-2 right-0 rounded-xs text-meta text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+        Download .xlsx
+      </a>
+    </div>
   );
 }
 

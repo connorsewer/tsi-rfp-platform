@@ -14,6 +14,14 @@ import { makeGoNoGo } from "./store";
 import { summaryWords } from "./words";
 
 const ENV = { APP_URL: "https://app.example" };
+
+// The summary's version takes its time from the event row, which reads the clock: hold the clock on the day the tests name.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-10-09T12:00:00Z") });
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 const RECORD = "7171038000000900001";
 const DEAL = "7171038000000800001";
 
