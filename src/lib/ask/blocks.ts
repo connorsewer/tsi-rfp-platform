@@ -9,7 +9,7 @@ import { appHref } from "./markdown";
 import { pinsRead } from "./pins";
 import { readWords, sourcesIn, UNTRUSTED_SOURCES, type Outside, type UntrustedSource } from "./untrusted";
 import { matchRoute, type ColumnType, type Memo, type View, type ViewList } from "./view";
-import { readView } from "./views";
+import { readView, type ViewRead } from "./views";
 
 /**
  * Ask, Drawn (generative UI slice 1, behind ASK_BLOCKS): `ask_show` turns a list Ask read into a
@@ -132,6 +132,31 @@ export async function fillBlock(db: Db, principal: Principal, input: ShowInput, 
 
   const read = await readView(db, principal, input.from, opts.views, opts.memo);
   if (isActionRefusal(read)) return failed(read.message, PAGE_FIX);
+  return fillRead(read, input, { views: opts.views, title, opens });
+}
+
+/** What a table asks of its page: everything `ask_show` names but the kind and the title. */
+export type TableAsk = Pick<ShowInput, "from" | "list" | "columns" | "sort" | "limit">;
+
+/**
+ * D-191 (H2): a table named in the app's words, as a block's sentence names its list and its page
+ * ("Acts on Today", or the page alone where the list is the page), with the RFP's name when the
+ * page has one: "Requirements, Acme RFP", cut to a title's length. Never a title the model chose;
+ * an RFP name that isn't plain words leaves the list and the page alone.
+ */
+export function listTitle(label: string, read: Pick<ViewRead, "title" | "rfp">): string {
+  const page = label === read.title ? read.title : `${label} on ${read.title}`;
+  const named = read.rfp ? plainTitle(`${page}, ${read.rfp.name}`) : null;
+  return !named ? page : named.length <= TITLE_MAX ? named : `${named.slice(0, TITLE_MAX - 1).trimEnd()}…`;
+}
+
+/**
+ * The fill itself, from a page already read for the person: Ask's turn reads it above, Insights'
+ * render reads it as the viewer (lib/insights/kept.ts, D-191). The same lists, filters, columns,
+ * typed cells and outside marks either way. Without `title`, the table is named by `listTitle`.
+ */
+export function fillRead(read: ViewRead, input: TableAsk, opts: { views: readonly View[]; title?: string; opens: string }): Shown {
+  const { opens } = opts;
   const view = opts.views.find((v) => v.route === read.route);
   const lists = view?.lists;
   if (!view || !lists) return failed(`${read.title} has no list Ask can show as a table.`, SENTENCES);
@@ -194,6 +219,7 @@ export async function fillBlock(db: Db, principal: Principal, input: ShowInput, 
   const planted = body.flatMap((r) => Object.values(r.cells)).reduce<number>((n, c) => n + (c && typeof c === "object" ? (c.planted_lines_removed ?? 0) : 0), 0);
   const quoted = sources.length ? `Quoted from ${readWords(sources)}.${planted ? ` ${planted === 1 ? "1 planted line" : `${planted} planted lines`} left out.` : ""}` : null;
 
+  const title = opts.title ?? listTitle(list.label, read);
   return {
     ok: true,
     block: {

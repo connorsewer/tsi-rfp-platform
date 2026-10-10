@@ -2,7 +2,9 @@
 
 import { Copy, Maximize2 } from "lucide-react";
 import { useQueryState } from "nuqs";
-import { Component, type ReactNode } from "react";
+import { Component, useEffect, useState, type ReactNode } from "react";
+import { TABLES_ROUTE, useInsightsAdd } from "@/components/insights/add-provider";
+import { ChartColumn } from "@/components/shell/icons";
 import { useZone } from "@/components/shell/zone";
 import { StatePill } from "@/components/tsi/state-pill";
 import { TextLink } from "@/components/tsi/text-link";
@@ -49,7 +51,75 @@ function CellView({ cell, type, zone }: { cell: Cell; type: ColumnType; zone: st
   }
 }
 
-export function TableBlockView({ block, say, onWide, wide = false }: { block: TableBlock; say: (line: string) => void; onWide?: (opener: HTMLElement) => void; wide?: boolean }) {
+/**
+ * D-191: the one control that puts this table on the person's Insights, filled again from its page
+ * each time Insights opens, and takes it off again. It shows once the app knows which it is, so a
+ * table already there never offers a second Add; with Ask's tables off or signed out it isn't drawn.
+ */
+function AddToInsights({ turn_id, call, say }: { turn_id: string; call: string; say: (line: string) => void }) {
+  const insights = useInsightsAdd();
+  // undefined until the server says; null when it isn't on Insights; its id when it is.
+  const [table, setTable] = useState<string | null | undefined>(undefined);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void insights.added(turn_id).then((added) => live && setTable(added ? (added[call] ?? null) : undefined));
+    return () => {
+      live = false;
+    };
+  }, [insights, turn_id, call]);
+  if (!insights.on || table === undefined) return null;
+
+  const press = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const res = await fetch(TABLES_ROUTE, {
+        method: table ? "DELETE" : "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(table ? { table_id: table } : { turn_id, call }),
+      });
+      const body = (await res.json().catch(() => null)) as { ok?: boolean; table_id?: string; message?: string } | null;
+      // A table already taken off Insights elsewhere is off it now either way.
+      if (table && (body?.ok || res.status === 404)) {
+        setTable(null);
+        insights.mark(turn_id, call, null);
+        say("Removed from Insights.");
+      } else if (!table && body?.ok && body.table_id) {
+        setTable(body.table_id);
+        insights.mark(turn_id, call, body.table_id);
+        say("Added to Insights.");
+      } else say(body?.message ?? "That didn't change. Try again.");
+    } catch {
+      say("That didn't change. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Action label={table ? "Remove from Insights" : "Add to Insights"} onClick={() => void press()} className={table ? "self-center text-foreground" : "self-center"}>
+      <ChartColumn />
+    </Action>
+  );
+}
+
+export function TableBlockView({
+  block,
+  say,
+  onWide,
+  wide = false,
+  add,
+  remove,
+}: {
+  block: TableBlock;
+  say: (line: string) => void;
+  onWide?: (opener: HTMLElement) => void;
+  wide?: boolean;
+  /** D-191: the turn and tool call that drew this table, in the person's own conversation; without it, no Add. */
+  add?: { turn_id: string; call: string };
+  /** D-191: on Insights, the same control, taking the table off. */
+  remove?: () => void;
+}) {
   const [ask] = useQueryState("ask");
   const zone = useZone();
   const [first, ...rest] = block.columns;
@@ -64,6 +134,12 @@ export function TableBlockView({ block, say, onWide, wide = false }: { block: Ta
         {onWide && !wide && (
           <Action label="Open wide" onClick={(e) => onWide(e.currentTarget)} className="self-center">
             <Maximize2 />
+          </Action>
+        )}
+        {add && !wide && <AddToInsights turn_id={add.turn_id} call={add.call} say={say} />}
+        {remove && (
+          <Action label="Remove from Insights" onClick={remove} className="self-center text-foreground">
+            <ChartColumn />
           </Action>
         )}
         <TextLink href={keepAsk(block.opens, ask)} className="shrink-0 text-meta">

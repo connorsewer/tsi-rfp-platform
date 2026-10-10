@@ -5,7 +5,7 @@ import type { Tx } from "@/lib/domain/tx";
 import { erase as eraseEntries, refDigest, removeFiles } from "@/lib/library/delete";
 import { libraryDocuments } from "@/lib/library/artifact-match";
 import { sameName } from "@/lib/library/key-personnel";
-import { accounts, agent_keys, ask_turns, content_items, domain_owners, fact_stewardship, people, requirements, review_requests, rfp_opportunities, sessions, sme_questions, tasks, workflow_events } from "@/lib/domain/schema";
+import { accounts, agent_keys, ask_turns, content_items, domain_owners, fact_stewardship, insight_tables, people, requirements, review_requests, rfp_opportunities, sessions, sme_questions, tasks, workflow_events } from "@/lib/domain/schema";
 import { declaredChange, storedHashes } from "@/lib/domain/event-chain";
 import { recordEvent } from "@/lib/domain/events";
 import { revokeKeysFor } from "@/lib/agent/keys";
@@ -69,6 +69,7 @@ export const ACTOR_COLUMNS: ReadonlyArray<readonly [table: string, column: strin
   ["fact_stewardship", "owner_id"],
   ["fact_stewardship", "confirmed_by"],
   ["fact_values", "set_by"],
+  ["insight_tables", "actor_id"],
   ["intake_events", "recommended_owner_id"],
   ["intake_events", "reviewed_by"],
   ["jev_cases", "labeled_by"],
@@ -324,6 +325,7 @@ export function erasePerson(
     if (account) {
       revokeKeysFor(tx, account.actor_id, input.actor_id, "erased", now);
       tx.delete(sessions).where(eq(sessions.person_id, p.person_id)).run();
+      tx.delete(insight_tables).where(eq(insight_tables.actor_id, account.actor_id)).run();
       tx.update(accounts)
         .set({ turned_off_at: account.turned_off_at ?? now.toISOString(), password_hash: null, password_set_at: null, invite_hash: null, invite_expires_at: null })
         .where(eq(accounts.person_id, p.person_id))
