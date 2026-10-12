@@ -29,6 +29,12 @@ export const ACT_PAGE: Record<string, string> = {
   fact_change_value: "/content/facts",
   fact_adopt_proposal: "/content/facts",
   fact_dismiss_proposal: "/content/facts",
+  // Conversion slice D: an RFP's header and Today.
+  rfp_save_details: "/rfps/[rfp_id]",
+  rfp_close: "/rfps/[rfp_id]",
+  rfp_reopen: "/rfps/[rfp_id]",
+  rfp_settle_past_deadline: "/rfps/[rfp_id]",
+  recheck_packet_make: "/today",
 };
 
 /**
@@ -46,6 +52,8 @@ const PAGE_NAME: Record<string, string> = {
   "/rfps/[rfp_id]/drafting/changes": "Proposed changes",
   "/rfps/[rfp_id]/drafting/library": "Library used",
   "/content/facts": "Facts",
+  "/rfps/[rfp_id]": "The RFP",
+  "/today": "Today",
 };
 
 /** The name of the page an act is taken on, or null when it has none. */

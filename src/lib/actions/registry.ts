@@ -13,6 +13,8 @@ import { SME_ACTIONS } from "@/lib/review/sme-actions";
 import { LINK_ACTIONS } from "@/lib/review/link-actions";
 import { PROPOSAL_ACTIONS } from "@/lib/export/proposal/proposal-actions";
 import { REGISTRY_ACTIONS } from "@/lib/facts/registry-actions";
+import { WORK_ACTIONS } from "@/lib/rfp/work-actions";
+import { DIRECTORY_ACTIONS } from "@/lib/people/directory-actions";
 import type { GateSet } from "@/lib/shell/action-scan";
 import type { ActionDef } from "./define";
 
@@ -38,6 +40,8 @@ export const REGISTRY = {
   ...LINK_ACTIONS,
   ...PROPOSAL_ACTIONS,
   ...REGISTRY_ACTIONS,
+  ...WORK_ACTIONS,
+  ...DIRECTORY_ACTIONS,
 };
 
 export type Registry = typeof REGISTRY;

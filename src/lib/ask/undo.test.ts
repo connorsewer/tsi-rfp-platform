@@ -44,6 +44,8 @@ function setup(state: "drafting" | "won_closed" = "drafting") {
   // A fact added in the app, which Joanna keeps, checked yearly (S2e-3).
   db.insert(S.facts_registry).values({ fact_id: "app-uptime", label: "Uptime", value_text: "99.9%", source: "app", governance: "verified", as_of: "2026-06-30" }).run();
   db.insert(S.fact_stewardship).values({ fact_id: "app-uptime", owner_id: "p-joanna", review_every_days: 365, updated_at: "2026-07-01T00:00:00.000Z" }).run();
+  // A subject area Neil owns, with no backup yet (conversion slice D).
+  db.insert(S.domain_owners).values({ person_id: "p-neil", domain: "claims", subdomain: "Medical billing", role_type: "primary" }).run();
   const rfp = db
     .insert(S.rfp_opportunities)
     .values({
@@ -120,7 +122,7 @@ const atButton = (role: Principal["role"] = "writer"): Principal => ({ ...JOANNA
 
 const run = async (db: Db, name: keyof typeof REGISTRY, principal: Principal, input: unknown) => {
   const result = await runAction(REGISTRY[name] as unknown as ActionDef, principal, input, { db });
-  expect(result).toMatchObject({ ok: true });
+  expect(result, JSON.stringify(result)).toMatchObject({ ok: true });
 };
 
 /** Every row outside Ask's own records and the event log, which only grows. */
@@ -199,6 +201,11 @@ const CASES: Record<
     role: "super_admin",
     pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`],
   },
+  // Conversion slice D: the RFP header and the expert directory.
+  rfp_assign_owner: { input: (s) => ({ rfp_id: s.rfp_id, owner_id: "p-neil", lead_id: null, writer_id: "p-walt" }), pages: () => ["/rfps"] },
+  rfp_save_details: { input: (s) => ({ rfp_id: s.rfp_id, rfp_name: "WR Berkley RFP 2027", submission_deadline: "2026-11-02T17:00" }), role: "super_admin", pages: () => ["/rfps"] },
+  person_set_away: { input: () => ({ person_id: "p-walt", until: "2099-01-15" }), pages: () => ["/people"] },
+  directory_name_person: { input: () => ({ domain: "claims", subject: "Medical billing", line_of_business: null, role: "backup", person_id: "p-walt" }), pages: () => ["/people"] },
 };
 
 /**
@@ -749,5 +756,56 @@ describe("the background runs still writing for a turn", () => {
     for (const t of turns) expect(page.has(t), t).toBe(stillWriting(db, t) !== null);
     expect(page.has("t-drafting") && page.has("t-run") && !page.has("t-finished") && !page.has("t-none")).toBe(true);
     expect(writingTurns(db, [])).toEqual(new Set());
+  });
+});
+
+describe("Undo this turn on an RFP's header and the expert directory (conversion slice D)", () => {
+  const rfpRow = (s: Setup) => s.db.select().from(S.rfp_opportunities).where(eq(S.rfp_opportunities.rfp_id, s.rfp_id)).get()!;
+
+  it("leaves an RFP's owners someone changed since, as they left them", async () => {
+    const s = setup();
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "rfp_assign_owner", asAsk, { rfp_id: s.rfp_id, owner_id: "p-neil", lead_id: null, writer_id: null });
+    await run(s.db, "rfp_assign_owner", NEIL, { rfp_id: s.rfp_id, owner_id: "p-walt", lead_id: null, writer_id: null });
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: false, code: "moved_on", kept: [{ what: "Set the RFP's owners", why: "“WR Berkley RFP”'s owners have changed since, so they stay as they are now." }] });
+    expect(rfpRow(s).opportunity_owner_id).toBe("p-walt");
+  });
+
+  it("leaves an RFP's details someone changed since, as they left them", async () => {
+    const s = setup();
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "rfp_save_details", { ...asAsk, role: "super_admin" }, { rfp_id: s.rfp_id, rfp_name: "WR Berkley RFP 2027" });
+    await run(s.db, "rfp_save_details", { ...NEIL, role: "super_admin" }, { rfp_id: s.rfp_id, rfp_name: "WR Berkley renewal" });
+    expect(undoTurn(s.db, atButton("super_admin"), turn_id)).toMatchObject({ ok: false, code: "moved_on", kept: [{ what: "Changed the RFP's details" }] });
+    expect(rfpRow(s).rfp_name).toBe("WR Berkley renewal");
+  });
+
+  it("refuses a save of the details that changes nothing, for Ask, and says so at the button", async () => {
+    const s = setup();
+    const { asAsk } = turnOf(s.db, s.rfp_id);
+    const def = REGISTRY.rfp_save_details as unknown as ActionDef;
+    s.db.update(S.rfp_opportunities).set({ entity: "TSI" }).where(eq(S.rfp_opportunities.rfp_id, s.rfp_id)).run();
+    expect(await runAction(def, { ...asAsk, role: "super_admin" }, { rfp_id: s.rfp_id, rfp_name: "WR Berkley RFP" }, { db: s.db })).toMatchObject({ ok: false, code: "invalid_input" });
+    expect(await runAction(def, { ...NEIL, role: "super_admin" }, { rfp_id: s.rfp_id, rfp_name: "WR Berkley RFP" }, { db: s.db })).toMatchObject({ ok: true, message: "Nothing changed." });
+  });
+
+  it("leaves someone's away dates someone changed since, and a named backup someone replaced", async () => {
+    const s = setup();
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "person_set_away", asAsk, { person_id: "p-walt", until: "2099-01-15" });
+    await run(s.db, "directory_name_person", asAsk, { domain: "claims", subject: "Medical billing", line_of_business: null, role: "backup", person_id: "p-walt" });
+    await run(s.db, "person_set_away", NEIL, { person_id: "p-walt", until: "2099-02-01" });
+    s.db.update(S.domain_owners).set({ effective_to: "2026-10-12T00:00:00.000Z" }).where(eq(S.domain_owners.person_id, "p-walt")).run();
+    const undone = undoTurn(s.db, atButton(), turn_id);
+    expect(undone).toMatchObject({ ok: false, code: "moved_on", kept: [{ what: "Named Walt Okafor the backup for Medical billing", why: "Walt Okafor no longer covers that area, so there is nothing to take back." }, { what: "Marked Walt Okafor away through 2099-01-15" }] });
+    expect(s.db.select().from(S.people).where(eq(S.people.person_id, "p-walt")).get()!.away_until).toBe("2099-02-01");
+  });
+
+  it("refuses a person who isn't on People, before anything is written", async () => {
+    const s = setup();
+    const { asAsk } = turnOf(s.db, s.rfp_id);
+    const before = rfpRow(s);
+    expect(await runAction(REGISTRY.rfp_assign_owner as unknown as ActionDef, asAsk, { rfp_id: s.rfp_id, owner_id: "p-nobody" }, { db: s.db })).toMatchObject({ ok: false, code: "invalid_input" });
+    expect(rfpRow(s)).toEqual(before);
   });
 });

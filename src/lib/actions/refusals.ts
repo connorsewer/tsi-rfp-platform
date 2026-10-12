@@ -39,6 +39,16 @@ const VERSIONED: Record<string, string> = {
   kickoff: "the kick-off",
   policy_values: "the policy",
   rfp_opportunities: "the RFP's deadline",
+  // Conversion slice D.
+  rfps: "the RFP list",
+  rfp_owners: "the RFP's owners",
+  rfp_details: "the RFP's details",
+  rfp_state: "the RFP's stage",
+  crm_match: "the CRM match",
+  people: "the person",
+  domain_owners: "the subject area",
+  leaver: "the leaver's questions",
+  recheck: "the entries due",
   section: "the section",
   drafting: "the questions to draft",
   content_items: "the library entry",
@@ -67,6 +77,8 @@ export const REFUSALS = {
   role_super_admin: () => ({ code: "not_allowed", did: "That change wasn't made", why: "it's a super admin's to make", next: "A super admin can make it on its page." }),
   // D-132: an RFP no row has and someone else's practice RFP read alike.
   act_rfp_missing: () => ({ code: "invalid_input", did: "That change wasn't made", why: "that RFP can't be found", next: "Open it from RFPs and make the change there." }),
+  // Conversion slice D: a person an act names who isn't on People.
+  person_missing: () => ({ code: "invalid_input", did: "That change wasn't made", why: "that person isn't on People", next: "Open People and pick them there." }),
   closed: (a: { state: string | null | undefined }) => ({
     code: "rfp_closed",
     did: "Nothing on this RFP changes",

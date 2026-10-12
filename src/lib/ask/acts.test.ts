@@ -201,6 +201,12 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   drafting_notes_save: null,
   // A fact's owner lands on its row in the registry (S2e-3).
   fact_set_owner: { row: "the fact", file: "src/components/write/facts-registry.tsx", mark: "data-row={r.fact_id}" },
+  // Conversion slice D. The RFP's owners and details are its header's, not a row's, so nothing lights; the header shows them.
+  rfp_assign_owner: null,
+  rfp_save_details: null,
+  // No page marks a person's or a subject area's row yet, so these light nothing; Today and People show the change.
+  person_set_away: null,
+  directory_name_person: null,
 };
 
 describe("where an act Ask runs lands (audit B4)", () => {

@@ -188,19 +188,6 @@ export const NOT_YET: readonly string[] = [
   // app/settings/zone-actions.ts
   "app/settings/zone-actions.ts saveMyZoneAction",
   "app/settings/zone-actions.ts saveTeamZoneAction",
-  // app/today/directory-actions.ts
-  "app/today/directory-actions.ts moveLeaverWork",
-  "app/today/directory-actions.ts nameDirectoryPerson",
-  "app/today/directory-actions.ts setPersonAway",
-  // app/today/recheck-actions.ts
-  "app/today/recheck-actions.ts makeRecheckPacket",
-  // app/work/actions.ts
-  "app/work/actions.ts assignOwner",
-  "app/work/actions.ts createRfp",
-  "app/work/actions.ts decideCrmMatchAction",
-  "app/work/actions.ts saveRfpDetails",
-  "app/work/actions.ts setRfpClosed",
-  "app/work/actions.ts settlePastDeadlineAction",
   // app/work/delete-actions.ts
   "app/work/delete-actions.ts deleteContentAction",
   "app/work/delete-actions.ts deleteRfpAction",
