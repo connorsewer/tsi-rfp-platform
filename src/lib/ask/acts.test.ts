@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { keptOutcome } from "@/lib/actions/calls";
-import { defineAction, type ActionDef } from "@/lib/actions/define";
+import { contextInput, defineAction, type ActionDef } from "@/lib/actions/define";
 import { appendEvent } from "@/lib/actions/events";
 import type { Principal } from "@/lib/actions/principal";
 import { LANDS_ON_ACTS, landsOnPath } from "@/lib/actions/cards";
@@ -150,9 +150,11 @@ describe("which acts Ask may take", () => {
     // What null means, not a bare mention: "or null for the newest", "null when it is", "Null only with `to`".
     const saysNull = /\b(?:or\s+)?null\s+(?:for|to|when|if|only|means)\b/i;
     for (const bare of ["Never send null.", "The id; not null.", "null"]) expect(saysNull.test(bare)).toBe(false);
+    // What the model sees: an always-human act's person fields wait on its card, so its tool never offers them.
     const wrong = definitions().flatMap((d) => {
-      if (!(d.input instanceof z.ZodObject)) return [`${d.name}: its input isn't one object`];
-      return Object.entries(d.input.shape as Record<string, z.ZodType>).flatMap(([key, field]) => {
+      const input = contextInput(d);
+      if (!(input instanceof z.ZodObject)) return [`${d.name}: its input isn't one object`];
+      return Object.entries(input.shape as Record<string, z.ZodType>).flatMap(([key, field]) => {
         if (!field.safeParse(undefined).success) return [];
         if (!field.safeParse(null).success) return [`${d.name}.${key} can be left out but not null`];
         return saysNull.test(field.description ?? "") ? [] : [`${d.name}.${key} doesn't say what null means`];

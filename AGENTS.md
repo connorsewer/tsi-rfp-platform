@@ -112,7 +112,7 @@ src/components/  what pages draw; pure helpers live in src/lib and are re-export
 9. **Policy values live in `src/config/policy.ts`** with `status: pending_approval`, shown as such in the UI. A super admin approves or changes one on /policy; `lib/policy/values.ts` lays those decisions over `policy` when the database opens, so read `policy.x.y.value` at call time, never into a module-level constant (D-090).
 10. **Model tiering:** `fast` for extraction and classification, `reasoning` for drafting, triage synthesis, verification.
 11. **Cost telemetry** per run and per RFP from day one.
-12. **The always-human list stays human:** pursue decision, executive override, tier override, pre-decision work authorization, pricing exceptions, legal exceptions, high-risk compliance and certification claims, content promotion to trusted, final submission authorization, outcome mismatch resolution. Each is a form a person submits, recorded with actor and rationale.
+12. **The always-human list stays human:** pursue decision, executive override, tier override, pre-decision work authorization, pricing exceptions, legal exceptions, high-risk compliance and certification claims, content promotion to trusted, final submission authorization, outcome mismatch resolution. Each is a form a person submits, recorded with actor and rationale. AI never approves or submits on its own; a person may do an always-human act from a confirm card in Ask, with their own rationale, recorded as theirs via Ask.
 
 ## Provider usage (plan §8b, amended by D-011, D-178 and D-182)
 

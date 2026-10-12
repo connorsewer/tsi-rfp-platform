@@ -84,7 +84,8 @@ export const NO_CONFIRM_CARD: readonly string[] = ["library_bulk_decide_trust"];
  * the press alone is the person's word) and draws a preview. Only Ask makes one, in a person's own conversation: `cardable`
  * is the outside agent's door (`lib/agent/acts.ts`) and stays show and do, so an agent never makes one (D-189).
  */
-export const confirmable = (def: Pick<ActionDef, "class" | "person" | "preview" | "name">) => def.class === "confirm" && !!def.person && !!def.preview && !NO_CONFIRM_CARD.includes(def.name);
+export const confirmable = (def: Pick<ActionDef, "class" | "preview"> & { name?: string; person?: readonly PersonField[] }) =>
+  def.class === "confirm" && !!def.person && !!def.preview && !NO_CONFIRM_CARD.includes(def.name ?? "");
 
 /** The person fields Ask's call named, which only the person fills: a card is never made holding one. */
 function personIn(def: ActionDef, raw: unknown): string[] {

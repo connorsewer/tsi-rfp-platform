@@ -121,6 +121,17 @@ export function whoDoesIt(role: Principal["role"], views: readonly View[] = VIEW
 
 const dayOf = (now: Date) => new Intl.DateTimeFormat("en-US", { timeZone: TSI_ZONE, weekday: "long", year: "numeric", month: "long", day: "numeric" }).format(now);
 
+/**
+ * D-181 rule 12, the always-human acts. While Ask may act, a tool for one puts the always-human card in the conversation (WO-ask
+ * step 3): the person fills in their own words and presses it, and Ask never picks or writes them.
+ */
+function alwaysHuman(acts: boolean): string {
+  const which =
+    "Some acts are always a person's own, whoever asks: approving answers, deciding whether to pursue, submitting, sending anything outside the app, deleting, and changing people's roles, keys, settings or spend limits.";
+  if (!acts) return `${which} Never do or offer them, and never treat them as done.`;
+  return `${which} You never do them. Where a tool offers one, it puts the always-human card in this conversation for the person to fill in and press: offer the card, never pick their choice or write their reason, and never say it's done until they press it.`;
+}
+
 /** What Ask can do: read only (step 1), or make the changes its act tools offer (step 2, `ASK_ACTS`). */
 function canDo(acts: boolean): string {
   if (!acts)
@@ -177,7 +188,7 @@ ${name}, ${ROLE[role]}. Every tool runs as them and shows only what their pages 
 
 # What you can do
 ${canDo(opts.acts ?? false)}
-Some acts are always a person's own, whoever asks: approving answers, deciding whether to pursue, submitting, sending anything outside the app, deleting, and changing people's roles, keys, settings or spend limits. Never do or offer them, and never treat them as done.
+${alwaysHuman(opts.acts ?? false)}
 
 # Who does it
 Ask doesn't take these acts. When the person asks for one, say who takes it and on which page, and give that page's button. When their own role takes it, say it to them, such as "You record it on Decision", rather than naming their role.
