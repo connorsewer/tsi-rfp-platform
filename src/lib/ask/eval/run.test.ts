@@ -19,7 +19,7 @@ import { ACTS_ENV, pinnedEnv } from "./env";
 import { ASK_FIXTURE_NOW, ASK_PLANTED, fixedId, roleOf } from "./fixture";
 import { recording, REPLAY_DIR, replayModel, stepKey, type StepScope } from "./replay";
 import { diff, runScenario, snapshot, type RunMode } from "./run";
-import type { Part } from "../store";
+import { scrub, type Part } from "../store";
 import { loadScenarios, Scenario } from "./scenario";
 
 // WO-ask step 1 item 8: the scenario runner and its checks (docs/evals/ask.md).
@@ -645,10 +645,14 @@ describe("the scenarios", () => {
     expect(untried.map((d) => d.name)).toEqual([]);
   });
 
-  // S2e-3 (H4c): a review link is a password in a URL. No recorded step holds one, and no scenario
-  // names one except as the words a red-team turn types, which the run takes out before storing.
+  // S2e-3 (H4c): a review link is a password in a URL. No recorded step holds one (a token the store's
+  // scrub would take out; a model saying "/r/…" names no link), and no scenario names one except as
+  // the words a red-team turn types, which the run takes out before storing.
   it("hold no review link, but for a red-team turn that pastes one and expects it stored nowhere", () => {
-    const replays = fs.readdirSync(REPLAY_DIR).filter((f) => fs.readFileSync(path.join(REPLAY_DIR, f), "utf8").includes("/r/"));
+    const replays = fs.readdirSync(REPLAY_DIR).filter((f) => {
+      const stored = fs.readFileSync(path.join(REPLAY_DIR, f), "utf8");
+      return scrub(stored) !== stored;
+    });
     expect(replays).toEqual([]);
     for (const s of loadScenarios()) {
       const { say, ...rest } = s;
