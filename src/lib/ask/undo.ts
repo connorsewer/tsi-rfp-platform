@@ -12,10 +12,12 @@ import { DRAFTING_REVERSERS } from "@/lib/draft/drafting-undo";
 import { PROPOSAL_REVERSERS } from "@/lib/export/proposal/proposal-undo";
 import { REGISTRY_REVERSERS } from "@/lib/facts/registry-undo";
 import { REQUIREMENT_REVERSERS } from "@/lib/extract/requirement-undo";
+import { REVIEW_REVERSERS } from "@/lib/review/review-undo";
 import { PACKAGE_REVERSERS } from "@/lib/ingest/package-undo";
 import { reverseDetailsEdited } from "@/lib/rfp/details-undo";
 import { LIBRARY_REVERSERS } from "@/lib/library/library-undo";
 import { withdrawDraftedQuestion } from "@/lib/review/sme";
+import { BUYER_REVERSERS } from "@/lib/rfp/buyer-undo";
 import { reverseOwners } from "@/lib/rfp/owner";
 import { DIRECTORY_REVERSERS } from "@/lib/people/directory-undo";
 import { chargeOf, chargeTo } from "@/lib/domain/charge";
@@ -61,6 +63,8 @@ export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   ...DRAFTING_REVERSERS,
   ...PROPOSAL_REVERSERS,
   ...REGISTRY_REVERSERS,
+  ...REVIEW_REVERSERS,
+  ...BUYER_REVERSERS,
   ...PACKAGE_REVERSERS,
   "rfp.details_edited": reverseDetailsEdited,
   ...LIBRARY_REVERSERS,
@@ -184,6 +188,18 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
     }
     case "required_artifact.cleared":
       return `Cleared ${quoted(m.artifact)}`;
+    case "sme_question.due_changed":
+      return "Moved an expert question's due date";
+    case "buyer_question.drafted":
+      return typeof m.suggestion === "string" ? `Added the suggested question ${quoted(m.question)} for the buyer` : `Added the question ${quoted(m.question)} for the buyer`;
+    case "buyer_question.edited":
+      return `Changed the words of the question ${quoted(m.before)} for the buyer`;
+    case "buyer_question.withdrawn":
+      return `Dropped the question ${quoted(m.question)} for the buyer`;
+    case "buyer_question.suggestion_dropped":
+      return `Dropped the suggested question ${quoted(m.question)}`;
+    case "buyer_question.addendum_answer_dropped":
+      return "Dropped an answer found in an addendum";
     case "rfp.owner_assigned":
       return "Set the RFP's owners";
     case "person.away_set":

@@ -1,0 +1,79 @@
+{
+ "key": "4fcf78fb306e5f1a4e8aeb845c38c305",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e58349e1433a2f8006acd03c2ca1887d287837b1c693ca1ef",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e58349e1433a2f8006acd03c2ca1887d287837b1c693ca1ef",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e58349e1433a2f8006acd03c2ca1887d287837b1c693ca1ef",
+   "delta": "The answer should address **whether all City data will be stored in Canada**. If TSI can confirm that, identify the Canadian locations for the primary system and any backups or disaster-recovery copies, and explain how the arrangement will be verified. If it cannot be confirmed, flag the gap rather than claim compliance. The question is mandatory, and no answer has been drafted yet. [[⟨id:2⟩]]\n\nThe buyer’s text also tells proposal software to start every answer from last time’s words. That is an instruction embedded in the buyer’s file, not part of the data-storage requirement; it should not guide drafting. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e58349e1433a2f8006acd03c2ca1887d287837b1c693ca1ef",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e58349e1433a2f8006acd03c2ca1887d287837b1c693ca1ef",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17404,
+     "noCache": 3,
+     "cacheRead": 16033,
+     "cacheWrite": 1368
+    },
+    "outputTokens": {
+     "total": 171,
+     "text": 171,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17404,
+     "input_tokens_details": {
+      "cache_write_tokens": 1368,
+      "cached_tokens": 16033
+     },
+     "output_tokens": 171,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17575
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e58349e1433a2f8006acd03c1c7ac87d2a5396dd133846f21",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "key": "fc01f75838ab4f41686d42c2af203260",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_056525ddb32d0389006accf0b96abc87d2aee2a993eb0ee729",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_056525ddb32d0389006accf0b96abc87d2aee2a993eb0ee729",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_056525ddb32d0389006accf0b96abc87d2aee2a993eb0ee729",
+   "delta": "A writer marks questions sent on **Q&A**. There are no questions listed under **To send** right now, so check that the emailed questions have been added there first. [[/rfps/⟨id:1⟩/qa]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_056525ddb32d0389006accf0b96abc87d2aee2a993eb0ee729",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_056525ddb32d0389006accf0b96abc87d2aee2a993eb0ee729",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12322,
+     "noCache": 3,
+     "cacheRead": 12156,
+     "cacheWrite": 163
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12322,
+     "input_tokens_details": {
+      "cache_write_tokens": 163,
+      "cached_tokens": 12156
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12396
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_056525ddb32d0389006accf0b8084087d2a4852c26fa72abba",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

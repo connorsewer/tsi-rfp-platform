@@ -374,6 +374,16 @@ const VERSIONS: Record<string, { asked_twice?: true; before?: (s: Setup) => Prom
     input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.questions[0].requirement_id, version: null }),
     what: "Brought back version 1's words for 1.01",
   },
+  // Answers' Restore on an earlier version (conversion slice A): the same withdrawal as taking a revision back.
+  answer_restore: {
+    before: async (s) => {
+      await draftBy(s, 0);
+      s.db.update(S.response_items).set({ response_text: "TSI asks remote users for a second factor." }).where(eq(S.response_items.requirement_id, s.questions[0].requirement_id)).run();
+      await draftBy(s, 0, "Name the product.");
+    },
+    input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.questions[0].requirement_id, version: 1 }),
+    what: "Brought back version 1's words for 1.01",
+  },
   answer_copy_same: { asked_twice: true, before: (s) => draftBy(s, 0), input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.questions[3].requirement_id, open: null }), what: "Copied the same answer into 1.04" },
   answer_reuse_last_time: { before: (s) => lastBidOf(s), input: (s) => ({ rfp_id: s.rfp_id }), what: "Started 1.01 from the 2024 submission" },
 };

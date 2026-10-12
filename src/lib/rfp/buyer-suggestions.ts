@@ -2,8 +2,10 @@ import { randomUUID } from "node:crypto";
 import { and, asc, desc, eq, inArray, ne, notInArray } from "drizzle-orm";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { buyerQuestionProposerTask } from "@/lib/ai-gateway/tasks/buyer-question-proposer";
+import { withoutReversed } from "@/lib/actions/reverse";
 import { defineJobKind, enqueue } from "@/lib/chain/queue";
 import { emit } from "@/lib/decide/context";
+import { chargedToStarter } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
 import { buyer_questions, extracted_fields, jobs, requirement_gates, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { isJobLive, withExpiry } from "@/lib/extract/jobs";
@@ -36,7 +38,7 @@ const MAX_REQUIREMENT_CHARS = 700;
 
 const deadlinePassed = (due: string | null, now = new Date()) => !!due && new Date(due).getTime() < now.getTime();
 
-function lastSuggested(db: Db, rfp_id: string) {
+export function lastSuggested(db: Db, rfp_id: string) {
   return db
     .select()
     .from(workflow_events)
@@ -50,13 +52,17 @@ export function openSuggestions(db: Db, rfp_id: string): BuyerSuggestion[] {
   const last = lastSuggested(db, rfp_id);
   const all = ((last?.metadata as { suggestions?: BuyerSuggestion[] } | undefined)?.suggestions ?? []) as BuyerSuggestion[];
   if (!all.length) return [];
+  // A keep or a drop Undo this turn took back reads as never made, so the suggestion is open again (WO-ask, slice A).
+  // The reverse of a keep removes the question, so its event is read too.
+  const handled = db
+    .select({ event_id: workflow_events.event_id, metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, rfp_id), inArray(workflow_events.event_type, ["buyer_question.drafted", "buyer_question.suggestion_dropped", "buyer_question.withdrawn"])))
+    .orderBy(asc(workflow_events.sequence))
+    .all();
   const used = new Set(
-    db
-      .select({ m: workflow_events.metadata })
-      .from(workflow_events)
-      .where(and(eq(workflow_events.rfp_id, rfp_id), inArray(workflow_events.event_type, ["buyer_question.drafted", "buyer_question.suggestion_dropped"])))
-      .all()
-      .map((e) => (e.m as { suggestion?: string }).suggestion)
+    withoutReversed(handled)
+      .map((e) => (e.metadata as { suggestion?: string } | null)?.suggestion)
       .filter((k): k is string => !!k),
   );
   return all.filter((s) => !used.has(s.key));
@@ -194,13 +200,15 @@ export function dropSuggestion(db: Db, input: { rfp_id: string; key: string; act
  * Starts a suggestion run in the background: not twice at once, and not once the questions
  * deadline has passed. `onlyFirst` is for the chain: it runs only if nothing was ever suggested.
  */
-export function startBuyerSuggestions(db: Db, gateway: AiGateway, rfp_id: string, opts: { onlyFirst?: boolean } = {}): { ok: boolean; message: string } {
+export function startBuyerSuggestions(db: Db, gateway: AiGateway, rfp_id: string, opts: { onlyFirst?: boolean; actor_id?: string } = {}): { ok: boolean; message: string } {
   const rfp = db.select({ due: rfp_opportunities.questions_deadline }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) return { ok: false, message: "No such RFP." };
   if (deadlinePassed(rfp.due)) return { ok: false, message: "The questions deadline has passed." };
   if (isJobLive(latestJob(db, rfp_id))) return { ok: false, message: "Already suggesting questions." };
   if (opts.onlyFirst && lastSuggested(db, rfp_id)) return { ok: false, message: "Questions were already suggested." };
-  enqueue(db, { kind: SUGGEST_KIND, rfp_id, correlation_id: `buyer-suggest-${rfp_id}-${Date.now()}`, progress_message: "Suggesting questions for the buyer", payload: {} }, { gateway });
+  // A person who starts it pays for it, from the page or from Ask (D-182); the run after extraction is the system's.
+  const payload = opts.actor_id ? chargedToStarter(opts.actor_id) : {};
+  enqueue(db, { kind: SUGGEST_KIND, rfp_id, correlation_id: `buyer-suggest-${rfp_id}-${Date.now()}`, progress_message: "Suggesting questions for the buyer", payload }, { gateway });
   return { ok: true, message: "Suggesting questions for the buyer." };
 }
 

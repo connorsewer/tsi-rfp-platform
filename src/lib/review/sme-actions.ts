@@ -7,11 +7,15 @@ import { refusal } from "@/lib/actions/refusals";
 import { SpendCeilingError } from "@/lib/ai-gateway/contracts";
 import { mentionedIn } from "@/lib/ask/mentions";
 import type { Db } from "@/lib/domain/db";
-import { accounts, domain_owners, people, requirements, response_items } from "@/lib/domain/schema";
+import { accounts, domain_owners, people, requirements, response_items, sme_questions } from "@/lib/domain/schema";
+import { emailLink, linkNote } from "@/lib/email/send";
+import { monthDay } from "@/lib/format/date";
 import { coverFor, isAway, rfpLob } from "@/lib/people/directory";
 import { label } from "@/lib/rfp/labels";
-import { dayInZone, teamZone } from "@/lib/time/zone";
-import { draftSmeQuestion, ownedDomains, routeToOwner } from "./sme";
+import { dayInZone, endOfDayOrNull, teamZone } from "@/lib/time/zone";
+import { createReviewRequest } from "./review-links";
+import { approveDispatch, draftSmeQuestion, ownedDomains, recordAnswer, routeToOwner, setQuestionDue } from "./sme";
+import { readSmeReply } from "./sme-check";
 
 /**
  * WO-ask step 2 (S2d-3): drafting a question to an expert, defined once. Ask runs it, as the person,
@@ -33,7 +37,7 @@ const rfp_id = z.string().min(1).describe("The RFP's id.");
 const Input = z.object({
   rfp_id,
   requirement_id: z.string().min(1).describe("The question's id, from the RFP's requirements, Document or Answers page."),
-  open_question: z.string().trim().min(5).max(600).describe("What the expert needs to settle, in the person's words."),
+  open_question: z.string().trim().min(5, { error: "Say what the expert needs to settle." }).max(600).describe("What the expert needs to settle, in the person's words."),
   // Nullable, not only optional: the model fills every field it is given, so null is how it leaves one out.
   domain: z
     .string()
@@ -128,6 +132,8 @@ export const SME_ACTIONS = {
     who: "writer",
     undo: "reversed",
     input: Input,
+    // Audit E-01: the page's sheet goes straight on to the question's link; Ask never reads the drafter's words.
+    buttonResult: ["question"],
     rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}/review`],
     // A marked conversation may put it on a card (ASK_ACTS_MARKED=cards): the card says who it goes to, read as the press will.
@@ -174,7 +180,147 @@ export const SME_ACTIONS = {
       if (!drafted.ok) return refusal("act_failed", { act: "Draft a question to an expert" });
       const to = drafted.recipient.person_id ? `to ${drafted.recipient.name} ` : "";
       const who = drafted.recipient.person_id ? "approve sending it" : "pick who to ask and approve sending it";
-      return { ok: true as const, message: `Drafted a question ${to}about ${nameOf(requirement)}. It waits on Review for a person to ${who}.` };
+      const q = drafted.question;
+      return {
+        ok: true as const,
+        message: `Drafted a question ${to}about ${nameOf(requirement)}. It waits on Review for a person to ${who}.`,
+        question: { id: q.sme_question_id, subject: q.subject, body: q.body, to: drafted.recipient.person_id ? drafted.recipient.name : null },
+      };
+    },
+  }),
+
+  /**
+   * AE-2: a question's due date moves, before or after its link is made. An open link carries the new
+   * date; its expiry stays, so the message says when a link stops before the due day. Undo this turn
+   * puts the earlier date back (`./review-undo`).
+   */
+  sme_question_due_set: defineAction({
+    name: "sme_question_due_set",
+    title: "Move an expert question's due date",
+    describe: "Moves when an expert question is due, and the date its open link shows.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id,
+      sme_question_id: z.string().min(1).describe("The question's id, from the RFP's Expert questions page (questions[].id)."),
+      due: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { error: "Pick a due date." }).describe("The new due day, as YYYY-MM-DD in TSI time: today or later."),
+    }),
+    preview: (i, { db }) => {
+      const q = questionOn(db, i);
+      if (!q) return refuse("invalid_input", NO_SME_QUESTION);
+      if (q.status === "answered" || q.status === "withdrawn") return refuse("invalid_input", `This question is ${q.status}, so it has no due date to move.`);
+      if (i.due < today()) return refuse("invalid_input", "Pick today or a later day.");
+      if (q.due_at === endOfDayOrNull(i.due)) return refuse("invalid_input", "That's already the due date.");
+      return {
+        says: `Make the expert question ${aboutOf(db, q)} due ${day(i.due)}`,
+        shows: { question: aboutOf(db, q), from: q.due_at, due: i.due },
+        versions: { [`sme_questions:${q.sme_question_id}`]: digest(q.status, q.due_at) },
+      };
+    },
+    rfp: (i) => i.rfp_id,
+    refresh: (i) => [`/rfps/${i.rfp_id}`, "/today"],
+    run: (i, { db, principal }) => {
+      if (!questionOn(db, i)) return { ok: false, message: NO_SME_QUESTION };
+      const result = setQuestionDue(db, { sme_question_id: i.sme_question_id, due: i.due, actor_id: principal.actor_id });
+      if (!result.ok) return { ok: false, message: result.error };
+      if (!result.changed) return { ok: true, message: "That's already the due date." };
+      const due = Date.parse(result.question.due_at ?? "");
+      const short = result.links.find((l) => Date.parse(l.expires_at) < due);
+      const link = result.links.length ? " The link shows the new date too." : "";
+      const warn = short ? ` The link stops working ${monthDay(short.expires_at)}, before it's due. Make a new link if they need the time.` : "";
+      return { ok: true, message: `Due date saved.${link}${warn}` };
+    },
+  }),
+
+  /**
+   * Audit E-01. Approving a question makes its review link: the expert opens the question on any
+   * device and answers under their own name. With email on (D-142) the expert gets it by email;
+   * either way the link is shown once for the approver to copy, under `path`, which `runAction`
+   * keeps for the button (`TOKEN_KEYS`). An already approved question gets a new link. Sending
+   * anything outside the app is a person's own act (confirm).
+   */
+  sme_question_send: defineAction({
+    name: "sme_question_send",
+    title: "Approve sending a question to an expert",
+    describe: "Approves sending a drafted expert question and makes the expert's review link, emailed when email is on and shown once.",
+    class: "confirm",
+    who: "writer",
+    undo: "none",
+    input: z.object({ rfp_id, sme_question_id: z.string().min(1), sme_person_id: z.string().nullish().describe("The person on the People list to ask when the question names no one yet, or null for the one it names.") }),
+    rfp: (i) => i.rfp_id,
+    refresh: (i) => [`/rfps/${i.rfp_id}`, "/today"],
+    run: async (i, { db, principal }) => {
+      const existing = questionOn(db, i);
+      if (!existing) return { ok: false, message: "No such question." };
+      if (existing.status === "pending_dispatch_approval") {
+        const approved = approveDispatch(db, { sme_question_id: existing.sme_question_id, approved_by: principal.actor_id, sme_person_id: i.sme_person_id || null });
+        if (!approved.ok) return { ok: false, message: approved.error };
+      } else if (existing.status === "answered" || existing.status === "withdrawn") {
+        return { ok: false, message: `This question is ${existing.status}. It needs no link.` };
+      }
+      const q = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, existing.sme_question_id)).get()!;
+      if (!q.sme_person_id) return { ok: false, message: "Choose who to ask first." };
+      const link = createReviewRequest(db, { target_type: "sme_question", target_id: q.sme_question_id, reviewer_person_id: q.sme_person_id, requested_by: principal.actor_id, requested_action: q.subject, due_at: q.due_at });
+      if (!link.ok) return { ok: false, message: `Approved, but the link failed: ${link.message}` };
+      // D-142: with email on, the expert gets the approved question and the link by email.
+      const mailed = await emailLink(db, {
+        kind: "expert_question",
+        person_id: q.sme_person_id,
+        path: link.path,
+        requested_by: link.request.requested_by,
+        review_ids: [link.request.review_id],
+        rfp_id: q.rfp_id,
+        due_at: q.due_at,
+        expires_at: link.request.expires_at,
+        topic: q.subject,
+        body: q.body,
+      });
+      return {
+        ok: true,
+        message: `Link made. ${linkNote(mailed, "Nothing was sent: paste it into your own email or text.")}`,
+        path: link.path,
+        expires_at: link.request.expires_at,
+        emailed_to: mailed.sent ? mailed.to : null,
+      };
+    },
+  }),
+
+  /** What the expert said, pasted by a person. D-037: the reply is read against the question and its draft before it is recorded. */
+  sme_answer_record: defineAction({
+    name: "sme_answer_record",
+    title: "Record an expert's answer",
+    describe: "Records an expert's reply to their question, read first against the question and its draft.",
+    class: "confirm",
+    who: "writer",
+    undo: "none",
+    input: z.object({ rfp_id, sme_question_id: z.string().min(1), answer_text: z.string() }),
+    rfp: (i) => i.rfp_id,
+    refresh: (i) => [`/rfps/${i.rfp_id}`, "/today"],
+    run: async (i, { db, principal, gateway }) => {
+      const question = questionOn(db, i);
+      if (!question) return { ok: false, message: "No such question." };
+      const g = gateway ?? (await import("@/lib/ai-gateway/index")).gateway;
+      const reply_read = i.answer_text.trim() ? await readSmeReply(db, g, question, i.answer_text, `sme-reply-${question.sme_question_id}-${Date.now()}`) : null;
+      const result = recordAnswer(db, { sme_question_id: question.sme_question_id, answer_text: i.answer_text, actor_id: principal.actor_id, reply_read });
+      return result.ok ? { ok: true, message: "Answer recorded." } : { ok: false, message: result.error };
     },
   }),
 };
+
+const NO_SME_QUESTION = "That expert question isn't on this RFP. Read Expert questions again for its id.";
+
+/** One of this RFP's expert questions. */
+const questionOn = (db: Db, i: { rfp_id: string; sme_question_id: string }) =>
+  db
+    .select()
+    .from(sme_questions)
+    .where(and(eq(sme_questions.sme_question_id, i.sme_question_id), eq(sme_questions.rfp_id, i.rfp_id)))
+    .get();
+
+/** An expert question as a card names it, in TSI's words: who it went to and the question it's about ("to Neil Carter about 4.2"). */
+function aboutOf(db: Db, q: typeof sme_questions.$inferSelect): string {
+  const who = q.sme_person_id ? db.select({ name: people.name }).from(people).where(eq(people.person_id, q.sme_person_id)).get()?.name : null;
+  const r = q.requirement_id ? db.select({ source_label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(eq(requirements.requirement_id, q.requirement_id)).get() : null;
+  return [who ? `to ${who}` : `on ${area(q.domain)}`, r ? `about ${nameOf(r)}` : null].filter(Boolean).join(" ");
+}

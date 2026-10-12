@@ -466,6 +466,8 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   go_no_go_make: (r) => r && `/rfps/${r}/decision`,
   rfp_read_again: (r) => r && `/rfps/${r}/requirements`,
   requirement_read_coverage: (r) => r && `/rfps/${r}/requirements`,
+  answer_send_back: (r) => r && `/rfps/${r}/drafting`,
+  buyer_questions_suggest: (r) => r && `/rfps/${r}/qa`,
   // Conversion slice D.
   rfp_create: () => "/rfps",
   crm_match_decide: () => "/today",
