@@ -156,15 +156,24 @@ export function DebriefForm({
           <p id={`${ids}-price-help`} className={HELP}>
             The price or fee with its unit in words, as the notice says it: 18% contingency, $4.10 per account.
           </p>
-          {from && (
-            <p className="text-meta text-muted-foreground">
-              From{" "}
-              <TextLink inline href={from.href} scroll={false}>
-                {from.label}
-              </TextLink>
-            </p>
-          )}
-          {suggested && filled && from && <p className={HELP}>Filled from the pasted {from.kind}. Check and record.</p>}
+          {from &&
+            (suggested && filled ? (
+              // C14: filled values say so once, naming the read they came from (C12).
+              <p className={HELP}>
+                Filled from the{" "}
+                <TextLink inline href={from.href} scroll={false}>
+                  {from.label.replace(/^Pasted/, "pasted")}
+                </TextLink>
+                . Check and record.
+              </p>
+            ) : (
+              <p className="text-meta text-muted-foreground">
+                From{" "}
+                <TextLink inline href={from.href} scroll={false}>
+                  {from.label}
+                </TextLink>
+              </p>
+            ))}
         </div>
       </details>
       <ActFooter

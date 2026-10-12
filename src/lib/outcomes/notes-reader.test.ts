@@ -133,3 +133,15 @@ describe("award details on the debrief (D-194 3c)", () => {
     expect(retyped.ok && retyped.value.award_source_event_id).toBeNull();
   });
 });
+
+describe("the award in the words other pages use (D-194 3c)", () => {
+  it("reads price first, and says who won at what", async () => {
+    const { awardLine, awardedPhrase } = await import("./outcomes");
+    expect(awardLine({ award_value: "$1.2M over 3 years", award_price: "18% contingency", award_bidders: 4 })).toBe("18% contingency · $1.2M over 3 years · 4 bidders");
+    expect(awardLine({ award_value: null, award_price: null, award_bidders: 1 })).toBe("1 bidder");
+    expect(awardLine({ award_value: null, award_price: null, award_bidders: null })).toBeNull();
+    expect(awardedPhrase("Transworld", "18% contingency")).toBe("awarded to Transworld at 18% contingency");
+    expect(awardedPhrase(null, "18%")).toBe("awarded at 18%");
+    expect(awardedPhrase(null, null)).toBeNull();
+  });
+});
