@@ -8,8 +8,81 @@
 /** G-08: the platform's own controls are the operator's, by hand, never Ask's or an agent's. */
 const OPERATOR = "the platform operator's control, which no Ask turn or agent key may run (G-08)";
 
-/** Never an action: session mechanics a person does with their own hands, and the operator's controls. Keyed as the scan keys them. */
+/** Ask's conversion, wave 0 (12 Oct): the reasons the baseline's left-out actions share. */
+const ADMIN = "an account, key or setting a super admin changes by hand on its own page, never an AI act (G-07a, G-11b)";
+const DELETE = "deleting is a super admin typing its name, and nothing that can't be taken back is an AI act (D-145, D-181)";
+const TOUR = "the tour is a person's own walk through the app";
+const OUTSIDE_REVIEWER = "the outside reviewer's page: its token is a credential, and Ask never reads the page";
+const LABEL = "each label must be the person's own read (D-116), and Ask never reads the page";
+const READ = "a read the page draws as the person types or opens it; Ask reads the same through its views and app_search, and changes nothing";
+const PREVIEW = "the preview the page shows before its own button; an act's card carries its own preview, and this changes nothing";
+const FILE = "takes a file the person picks on their computer; Ask has no file to hand over";
+
+/**
+ * Never an act of Ask's: session mechanics a person does with their own hands, the operator's controls, and (wave 0, 12 Oct) the
+ * admin settings, deletes, tour, outside reviewer's page, labelling, reads, previews and file pickers. Keyed as the scan keys them.
+ */
 export const ASK_EXCLUDED: Record<string, string> = {
+  "app/content/[id]/actions.ts findEntries": READ,
+  "app/content/actions.ts addDocument": FILE,
+  "app/content/actions.ts suggestedEntriesFor": READ,
+  "app/content/actions.ts uploadLibraryCopy": FILE,
+  "app/content/bulk-actions.ts replacePreview": PREVIEW,
+  "app/content/search/actions.ts composeLibraryAnswer": "composes an answer from the entries the person picked on the page; Ask answers from the library itself with library_search",
+  "app/intake/actions.ts importEmailFiles": FILE,
+  "app/onboarding-actions.ts answerHowAction": TOUR,
+  "app/onboarding-actions.ts forgetTourAction": TOUR,
+  "app/onboarding-actions.ts hideChecklistAction": TOUR,
+  "app/onboarding-actions.ts hintSeenAction": TOUR,
+  "app/onboarding-actions.ts hintsOffAction": TOUR,
+  "app/onboarding-actions.ts practiceProgressAction": TOUR,
+  "app/onboarding-actions.ts resetOnboardingAction": TOUR,
+  "app/onboarding-actions.ts startPracticeAction": TOUR,
+  "app/onboarding-actions.ts tourEndedAction": TOUR,
+  "app/onboarding-actions.ts tourSeenAction": TOUR,
+  "app/onboarding-actions.ts welcomedAction": TOUR,
+  "app/policy/actions.ts approvePolicyAction": "approving the policy is a super admin's word, and AI never approves",
+  "app/policy/actions.ts changePolicyAction": ADMIN,
+  "app/policy/actions.ts resetPolicyAction": ADMIN,
+  "app/r/[token]/actions.ts recordExpertAnswerAction": OUTSIDE_REVIEWER,
+  "app/r/[token]/actions.ts recordReviewAction": OUTSIDE_REVIEWER,
+  "app/r/[token]/actions.ts recordRouteAnswerAction": OUTSIDE_REVIEWER,
+  "app/rfps/[rfp_id]/crm-actions.ts crmAccountContactsAction": READ,
+  "app/rfps/[rfp_id]/crm-actions.ts previewCrmCreateAction": PREVIEW,
+  "app/rfps/[rfp_id]/package/actions.ts addFiles": FILE,
+  "app/rfps/[rfp_id]/export/actions.ts uploadEditedCopy": FILE,
+  "app/settings/actions.ts loadDemoPackages": "loads the demo's sample packages, a setup step done by hand",
+  "app/settings/agents/actions.ts createKeyAction": OPERATOR,
+  "app/settings/agents/actions.ts decideRequestAction": "an outside agent's request is decided by a person, never by another AI (R-10)",
+  "app/settings/agents/actions.ts revokeKeyAction": ADMIN,
+  "app/settings/agents/actions.ts setRoutineAction": ADMIN,
+  "app/settings/crm/actions.ts checkCrmConnection": PREVIEW,
+  "app/settings/crm/actions.ts previewCrmImport": PREVIEW,
+  "app/settings/crm/actions.ts previewCrmSync": PREVIEW,
+  "app/settings/crm/actions.ts previewCrmWrite": PREVIEW,
+  "app/settings/crm/actions.ts runCrmImport": "imports the CRM's .xlsx export, a file the person picks on their computer; Ask has no file to hand over",
+  "app/settings/people/account-actions.ts inviteAction": OPERATOR,
+  "app/settings/people/account-actions.ts setRoleAction": OPERATOR,
+  "app/settings/people/account-actions.ts signOutEverywhereAction": ADMIN,
+  "app/settings/people/account-actions.ts turnOffAction": OPERATOR,
+  "app/settings/people/actions.ts addPersonFile": FILE,
+  "app/settings/people/actions.ts savePerson": OPERATOR,
+  "app/settings/people/actions.ts setPersonLeft": OPERATOR,
+  "app/settings/system/cases/actions.ts labelCaseAction": LABEL,
+  "app/settings/system/cases/actions.ts undoCaseAction": LABEL,
+  "app/settings/system/email-actions.ts sendTestEmailAction": ADMIN,
+  "app/settings/system/email-actions.ts setEmailOnAction": ADMIN,
+  "app/settings/system/email-actions.ts setEmailOwnerAction": ADMIN,
+  "app/settings/system/labels/actions.ts labelPairAction": LABEL,
+  "app/settings/system/labels/actions.ts measureAction": LABEL,
+  "app/settings/system/labels/actions.ts samplePairsAction": LABEL,
+  "app/settings/system/labels/actions.ts undoLabelAction": LABEL,
+  "app/settings/system/portals/actions.ts previewPortalWatch": PREVIEW,
+  "app/settings/zone-actions.ts saveMyZoneAction": "a person's own time zone, set on their own settings page",
+  "app/settings/zone-actions.ts saveTeamZoneAction": ADMIN,
+  "app/work/delete-actions.ts deleteContentAction": DELETE,
+  "app/work/delete-actions.ts deleteRfpAction": DELETE,
+  "lib/shell/palette-action.ts searchPaletteAction": READ,
   "app/admin-actions.ts unlockAdmin": "the admin password is typed by a person into the page (D-075)",
   "app/sign-in/actions.ts signInAction": "signing in is the session itself",
   "app/sign-in/actions.ts signOutAction": "signing out is the session itself",
