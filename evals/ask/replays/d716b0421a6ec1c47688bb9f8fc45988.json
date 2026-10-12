@@ -1,0 +1,79 @@
+{
+ "key": "d716b0421a6ec1c47688bb9f8fc45988",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07d388b4ebd00d30006acd428f8eac87d28b3b0727237d5be1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07d388b4ebd00d30006acd428f8eac87d28b3b0727237d5be1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07d388b4ebd00d30006acd428f8eac87d28b3b0727237d5be1",
+   "delta": "Press **Draft all** to start drafting the five questions without answers. The run is estimated at $0.20, within your $19.64 remaining weekly allowance. It has not started yet; the drafts will appear on Answers when the run finishes. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07d388b4ebd00d30006acd428f8eac87d28b3b0727237d5be1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07d388b4ebd00d30006acd428f8eac87d28b3b0727237d5be1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23378,
+     "noCache": 3,
+     "cacheRead": 23183,
+     "cacheWrite": 192
+    },
+    "outputTokens": {
+     "total": 89,
+     "text": 89,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23378,
+     "input_tokens_details": {
+      "cache_write_tokens": 192,
+      "cached_tokens": 23183
+     },
+     "output_tokens": 89,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23467
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07d388b4ebd00d30006acd428e5e1c87d294f99c3cece1c0b0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

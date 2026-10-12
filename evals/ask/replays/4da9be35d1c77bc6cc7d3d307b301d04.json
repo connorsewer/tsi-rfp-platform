@@ -1,0 +1,93 @@
+{
+ "key": "4da9be35d1c77bc6cc7d3d307b301d04",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0bea51d8a2acef74006acd4150583487d29ca50df80bfb7ec0:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0bea51d8a2acef74006acd4150583487d29ca50df80bfb7ec0",
+     "reasoningEncryptedContent": "gAAAAABqzUFQaIDtcEYY_mzwxXRdWfu_x_pGYMe2n7PtWryCf_guf5y45BtyliOscyZYrJZ-mvV6bQYTz1wdmJyUzYDHRg6kTY7u6A4kCjsfbZUpGeFIQ01EfduLp3-TDRsWab_dSoUigcv22onNNhQu1lVDR1TP9HbVVdxqCz3m9qw2xSLgys3GLQZRxuagXc4S9WUeDL7oe1q_AOPF6JWE4JYyMjKLiVAKNHHaXh4KMPVpZsbK_ChhdN2pLHH_dWctEA73A-_kYx-q62PapE3SKRF5-EQU1bAns8EQciqTG6xdCMxRUasUJT2r9JVek0J_ID3sG9kDH3QLUtjmjIPLI84lFss-hSN2VbWVOVCC8OVFYnq3zJVa41CjRzGkOIhwT56Se_LmZrqNAVPsqAYNFbm06IOjWNrUW7f50FIGvXEr9TwjDqjyTJ2f7axtAv1vo4qnVOW8tplcdySSyt2kKbPUVZpy9Z12JYXSh_uNYsoWJ396JbH5EzG4WVuebOEMRisyBocDcDnT3aU22tcPpxdHs8qVB0eTa575P-mzf3yy7Ov4BnjJ8BF6g6ad1TLtkhP5B5aC_TLr-UPRqsuq0Mp8oxjbJsMObT6bc1RjYUGzXh6_H9kwdhuq8yIsrsMzpTFBBZ3HEdwdKn4tVA2OrO3OPGRyZCb0FbJ_hhoPTTYzTOjqbonPRtfmjspMZyNeYIZbjiRWHLjj4E_JdiLIwqQChYnWIu4oxhdhf_EtZfRctc9lKJ47eVAOIcdT4lYY1sXt02OoONrXdlBhkU4KjaJmtqOg49bm4Y-pqlhk-ylQKCN1LSHmOi5I9PrUwzggx0JrDkHt2Xsk8z42JC0DalfNvd6PHSJnYZsvSp8BlVyPaAVcM0GPyYsljvTrpB8LgyahRm8epAYedeRmbAl3laFRpMwOnPpLpZzfZuzr8KVfsCLPiMOaccntIeIkxqpobWQO9aHmI8z_Mf4HbRAZgXmoKmugglKzX_RbMQFA8BpzHtgVobrB68A1-4OaNxS0D4MYhLBtFjvNIqKB_l-1akkQZWTKdAerbGtiaOuPwIJ8Sz5dGA1ObhxD5iwYGqZev_OQg-XjxlvEtqBnKZ2ta9xL_4CohVpAz3BEo8Wl5TTTuHmFa4KJVdFk77apMNHYSrd6wNlT-2ED0Xx4W6VW83v5_4-h-dcg59RyzHQbwDn_n1gUuN4aUr87h1qrXr-10wuutCws"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0bea51d8a2acef74006acd4150583487d29ca50df80bfb7ec0:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0bea51d8a2acef74006acd4150583487d29ca50df80bfb7ec0",
+     "reasoningEncryptedContent": "gAAAAABqzUFRtHcjI53xD6-0NeeGKSIjTzzqFQfQuhWoHu1FL_BruOI8kbrqWxnlmYO3Jy1EOubrqzq0KyjIoZRN-LNaRwJhKX76WgIPceKLQiST2mYqPJvkhYRKyTrfpe8HKfZ_4PKJFKI-jIHNdSXzb8ssMoQtUbyQtcGdn1yf5t1NxK9JxjVagu0wvYFORFxFqF2HoDAq4mcbjY-LbJw-JS2E0KSeAUvWrRzBMH_2Mo1YnoxhNgnj_DmSsctqP6hi6ldllMF37KAimdkKJpLf9rFgIjwIOosnHQZDrFklXhzuTIzaJgFzfDMQPzyilrqQogabVmXcvqmCWWwSVcpLnemXaD6wHp_YAdBmxTLjFjR4qr08XUZxLx-al7GFaDWVze2t81ZaxqCThj-RRhi0dmZQ496xnz08pTveWN-V23xgJT2F2lnA-Lpz7QI1yF9AawUAMbKBTQBPy4GoMpcQtSyPIVsq8DkGPm6i7ggEw9obO3LN5cZpHS1yaFQxAu3nLM667ZRXf1WfiFEv2fLiV9NQoo10JrhBIfcPdlrDvCwBPk-socT1pfwzUxAkipPeZ3Al_hsY5h3KEP5edhndD4_SZzEdrSwCKJUMcvmc9dHnRBcJsjiZNUl5IeMamSk19XDPypknt5VVnMqRfl80YAVM6o80ZBdp6VZu5qjFYWTGGXqGjcZwZkEh2cKY4FP_zuf_386CXdDR_gXcD7PDCyNjPXr1XAn5vFET6o8iSUmBJ5y5EDj-CcylRN6clTA2em1O74qSWFQQV1HlPFul_XGrSjliSTryia7gTPVqPM-9PMYe_62whb8XTC1ZKcDQ-TOHsrWXxGf2yfAfX9-690W4nCX8M_DIHNnbVHjJ3pAVRnC8BjN4oIBIYhpHArIJHVEDt8-Adg0IdIc0lFXgbO4ABTirm5s1RV5fZpd6k_K-4eqmHNPoc2d86EysWXmFsXH6SceGJtBF2LSe_gt7TW-m63ibPAIO3XvsRhWy0TrTp9kYTUuf3AFR-nlmSWez8HTc63gex7etl12-QgKyRPS6duC6KzGXKlc8TBeHrgtkacZSh2_sddF_Gm9Lx5JaiT3Bo3JWJ9uZiCCNjFtafbZkZXXgS3smB2I4CJVWkXmmufj_sjyF9QRHeNgvDcMfotU81Md_ZL354XvANa3QW-a730b_8XA7J04o48fF1D0hlLOIaFUVt-nsZqeKokBSX8HGwRBZ_Zecoz2jjHxvyFN78hL8wNn8k16QWyFxtO8X51CpbfLntQr80YsIvRu78BwZocI-8C4iz2BfPWwZLNUYsLSxnT9GpeyjRqWB6FVhwtG8WVda8yIghVR7Kk5r3R60wvc2q81uGIvLQQ4SYUCM2wx0IUCE8wuWa7kYeq7GaSyr36Wpq4AAbyed0VIcLcCKKdD2ScIfpcafwq1bpGtwxz2OzcOX62TIWiLW4sBgUQawPhgvhZo2WkMe8yfTrO60AW0hEWCQ6IUkyhkSnFlJKhovv8qZql_DRAQ31deZthhIWH7Tt098PrjGmrNWwQMdvhLK7LCrUwmoi4MptHoaVjrCO4-60qSsn74aVltQ915ko6o28EamQ0PM26Jn4qEHGvTiSzqybeC4Xb3IIfTy6u3-Slm43vBIpQpTpaRiNSz88mRm5oE__O_mGoB7yEv2k3IuujWs29QARKqhBfE0tYhY3OHQJEre6OtVQ2-uiviWm1SM7ZT04HJCOBxQMcqwm5En4VzDlHf3dbew46PrNTYL-okYb5Cn8KZA7_f5Sch_ESQw0cMMRS2WwZhPDR4yoVIKBFx4FMbDVDbpOYoIzS2eu3iB0pAz13PGS9s0XlyiOHn3df7N4sKOtCOnrnj2Sv0KmGxjqf48RBGg9Z7vjRqdmdFhA0O0fMGe_v5wKNRLojH4kSuAqa7i9PsWOg4M8dhX0bM3nSFkTz9BWFha87uRor1XRnZy5FSzUimN3805rOqqwamAb6X123ltfJ76PDL-muFpM8Gv8Raxhrsv77IXegsfPIM3COsbua8UvHoWaf-Of8RlWID_m9f6BcwibM9gJsJfMNJ_iX9Of6_S9BXftDEIy64NrcypCu-6cv9SLjiJuX4swqOdZoiRDev2_l7xhshWliFj2Jur1PCVmHqZ_bDfWu5HnYB7ppYqFyIMwVhlvzLbrQ4RUAd5X4ZsNGB9izNKdYA0XFmi9FM11Cb2G6bHgULSWSoJNeZIfG-3HMybitADl5vJI2dsQyj7XWnFLdQX0N84A5oy22JqJ5E51Ua6W9cuRSGCsxjoAxQvQGJ8mGRHCZSyOmBBdLBC2_myD2z5PfnAQugIrY7RIuoxpXeZcFEUACg2PgDXCa1xGa2nwyFlVj26vHuFGZqu4K4CwdGNixVtWidFRmp463ZpSjbkFi33JjLftOMGV8IkTzKXJPFy29zROZc4GkzaziV5Z9Qhk_ZfigVHNgH7WXpq-3TowmyaxYWU5Bbw-_DqOMiHLh2oRHgSewwWciAoR4Vh"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bea51d8a2acef74006acd4151b90c87d285a6ffc526707abe",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bea51d8a2acef74006acd4151b90c87d285a6ffc526707abe",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bea51d8a2acef74006acd4151b90c87d285a6ffc526707abe",
+   "delta": "Four live bids have October 2026 due dates:\n\n- **Cedar Plains Health System**, Patient Account Collections: October 16. [[⟨id:2⟩]]\n- **Saskatchewan Government Insurance**, Collections Services: October 22. [[⟨id:1⟩]]\n- **Riverbend County**, Delinquent Tax Collection Services: October 29. [[⟨id:3⟩]]\n- **City of Maple Ridge**, Accounts Receivable Collection Services: October 30. [[⟨id:4⟩]]\n\nThe other two live RFPs have no due date recorded. [[⟨id:5⟩]][[⟨id:6⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bea51d8a2acef74006acd4151b90c87d285a6ffc526707abe",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bea51d8a2acef74006acd4151b90c87d285a6ffc526707abe",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4829,
+     "noCache": 3,
+     "cacheRead": 3505,
+     "cacheWrite": 1321
+    },
+    "outputTokens": {
+     "total": 354,
+     "text": 251,
+     "reasoning": 103
+    },
+    "raw": {
+     "input_tokens": 4829,
+     "input_tokens_details": {
+      "cache_write_tokens": 1321,
+      "cached_tokens": 3505
+     },
+     "output_tokens": 354,
+     "output_tokens_details": {
+      "reasoning_tokens": 103
+     },
+     "total_tokens": 5183
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bea51d8a2acef74006acd414fc48087d29f016dad4848c1ac",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
