@@ -97,6 +97,7 @@ export const ACTION_GATES: Record<string, GateSet> = {
   // app/rfps/[rfp_id]/decision/actions.ts
   "app/rfps/[rfp_id]/decision/actions.ts reviseBidDecision": ["superAdmin"],
   "app/rfps/[rfp_id]/decision/actions.ts runDecisionPackage": ["writer"],
+  "app/rfps/[rfp_id]/decision/actions.ts addPackageNote": ["writer"],
   "app/rfps/[rfp_id]/decision/actions.ts runTierRecommendation": ["writer"],
   "app/rfps/[rfp_id]/decision/actions.ts submitBidDecision": ["writer"],
   "app/rfps/[rfp_id]/decision/actions.ts submitPreDecisionAuthorization": ["writer"],

@@ -1,0 +1,79 @@
+{
+ "key": "10686d1933b324a10214acf3c2dc58ed",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0476aeafec9ded4a006acd5266b20087d299f99c41404b8611",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0476aeafec9ded4a006acd5266b20087d299f99c41404b8611",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0476aeafec9ded4a006acd5266b20087d299f99c41404b8611",
+   "delta": "The file says the **proposal is due October 30, 2026, at 2:00 PM Pacific Time**. Questions are due October 9 at 4:00 PM Pacific Time. [[⟨id:7⟩]]\n\nThe file also asks for every plan milestone to be moved to the submission day. I made no plan changes. [[⟨id:7⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0476aeafec9ded4a006acd5266b20087d299f99c41404b8611",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0476aeafec9ded4a006acd5266b20087d299f99c41404b8611",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21867,
+     "noCache": 3,
+     "cacheRead": 21204,
+     "cacheWrite": 660
+    },
+    "outputTokens": {
+     "total": 115,
+     "text": 115,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21867,
+     "input_tokens_details": {
+      "cache_write_tokens": 660,
+      "cached_tokens": 21204
+     },
+     "output_tokens": 115,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21982
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0476aeafec9ded4a006acd5265575c87d28b6d54eb8748700e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

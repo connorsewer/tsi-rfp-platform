@@ -38,7 +38,11 @@ import { isJobLive } from "@/lib/extract/jobs";
 import { monthDay } from "@/lib/format/date";
 import { actorName } from "@/lib/shell/people";
 import { triageAttested } from "@/lib/ingest/stage-checks";
-import { runDecisionPackage, runTierRecommendation, reviseBidDecision, submitBidDecision, submitPreDecisionAuthorization } from "./actions";
+import { addPackageNote, runDecisionPackage, runTierRecommendation, reviseBidDecision, submitBidDecision, submitPreDecisionAuthorization } from "./actions";
+import { AddPackageNote } from "@/components/decide/add-package-note";
+import { TeamNoteList } from "@/components/decide/team-notes";
+import { notesAfter, TEAM_NOTE_MAX, teamNotes } from "@/lib/decide/team-notes";
+import { teamNoteWords } from "@/lib/go-no-go/words";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { seesRfpEdits } from "@/lib/shell/who-can";
 
@@ -73,7 +77,7 @@ interface Summary {
  * act that is open now (design plan: the act never sits below the reading).
  */
 export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]/decision">) {
-  await showViewerTimes();
+  const zone = await showViewerTimes();
   const signed = await me();
   // Design C1: a viewer sees the record, not the acts; one line says who can.
   const { rfp_id } = await params;
@@ -86,6 +90,32 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
   const { rfp, pkg, decisions, auth, tiers, tierRec, runs, events, gateCount } = v;
   const roster = new Map(v.roster.map((p) => [p.id, p.name] as const));
   const who = (id: string | null | undefined) => actorName(id, roster);
+  const notes = teamNotes(db, rfp_id);
+  const closed = rfp.lifecycle_state.endsWith("_closed");
+
+  /**
+   * D-194 "From the team" (design audit C1, C2, C9): above the package, the team's notes in their own
+   * words, and the one link that adds one. Not drawn when there is nothing to show and nothing to add.
+   */
+  const fromTheTeam = (after: string | null) => {
+    const canAdd = canWrite && !closed;
+    if (!notes.length && !canAdd) return null;
+    const late = after ? notesAfter(notes, after) : 0;
+    return (
+      <section aria-labelledby="team-h" className="flex flex-col gap-3">
+        <h2 id="team-h" className="text-title-sm font-semibold">
+          From the team
+        </h2>
+        <TeamNoteList notes={notes.map((n) => teamNoteWords(n, who, zone))} />
+        {late > 0 && (
+          <Quiet>
+            {late === notes.length ? (late === 1 ? "This note came" : "These notes came") : `${late} of these notes came`} after this version of the package. Generate a new version for the package to weigh {late === 1 ? "it" : "them"}.
+          </Quiet>
+        )}
+        {canAdd && <AddPackageNote rfpId={rfp_id} actorName={signed.name} max={TEAM_NOTE_MAX} add={addPackageNote} />}
+      </section>
+    );
+  };
 
   const canDecide = rfp.lifecycle_state === "decision_pending" || rfp.lifecycle_state === "work_started_decision_pending";
   const canAuthorize = rfp.lifecycle_state === "decision_pending";
@@ -130,6 +160,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
             action={canWrite ? generate : <WhoCan action="app/rfps/[rfp_id]/decision/actions.ts runDecisionPackage" act="generate the package" />}
           />
         )}
+        {fromTheTeam(null)}
         {canPass && (
           <details className="group/pass border-t border-border pt-5">
             <summary className="w-fit cursor-pointer rounded-xs text-table font-semibold outline-none select-none focus-visible:focus-ring">Record no pursue now</summary>
@@ -377,6 +408,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
       />
 
       <StageColumns rail={rail} railLabel="Recommendation and decision">
+          {fromTheTeam(pkg.generated_at)}
           <div className="border-t border-border">
             <Section n={1} id="s-recommendation" title="Summary" ev={runEv}>
               {pkg.executive_summary ? <p className="max-w-[72ch] text-body text-pretty">{pkg.executive_summary}</p> : <Quiet>The package came back without a summary.</Quiet>}

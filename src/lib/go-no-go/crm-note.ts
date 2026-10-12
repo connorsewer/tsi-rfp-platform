@@ -64,6 +64,7 @@ const rowText = (r: Row) => `- ${r.label}: ${r.value}${r.note ? ` (${r.note})` :
 /** The note's words, plain text, from the same sentences the page and the Word file use. */
 export function goNoGoNoteText(w: SummaryWords, input: { url: string | null; made_on: string }): { title: string; body: string } {
   const lines: string[] = [`${w.title}`, w.about, "", w.headline, ...(w.sub ? [w.sub] : []), ...w.conditions.map((c) => `- ${c}`), ...(w.rationale ? [`"${w.rationale}"`] : [])];
+  if (w.team.length) lines.push("", "From the team", ...w.team.map((n) => `- ${n.text} (${n.who})`));
   if (w.glance.length) lines.push("", "At a glance", ...w.glance.map(rowText));
   for (const p of w.parts) {
     const nothing = !p.rows.length && !p.lines.length && !p.items.length;

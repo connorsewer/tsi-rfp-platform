@@ -20,6 +20,8 @@ import {
 } from "./context";
 import { DIMENSIONS, type DimensionName } from "./rank";
 import { trackRecord, trackRecordSummary } from "@/lib/outcomes/outcomes";
+import { actorName } from "@/lib/shell/people";
+import { packageNotes, teamNotes } from "./team-notes";
 
 /**
  * WO-decide item 1. AI-TASK-006 writes the decision package; one `judge` call
@@ -119,16 +121,18 @@ export async function generateDecisionPackage(
     };
   }
 
+  // D-194: what the team said, weighed as their judgment; the words go fenced like the RFP's own.
+  const notes = packageNotes(teamNotes(db, rfp_id), (id) => actorName(id));
   const taskInput: TriageDecisionPackageInput = {
     package_completeness_summary: packageCompletenessSummary(inputs),
     extracted_fields_summary: fieldsSummary(inputs),
     // D-069: what the library already answers, when the read has run.
     requirements_and_gates_summary: [requirementsAndGatesSummary(inputs), coverageSummary(db, rfp_id)].filter(Boolean).join("\n\n"),
-    owner_input: null,
+    owner_input: notes.owner_input,
     capacity_snapshot: capacitySnapshot(inputs),
     track_record: trackRecordSummary(trackRecord(db, rfp_id), inputs.rfp.line_of_business),
     decision_model_configuration: decisionModelConfiguration(),
-    client_text: clientTextSegments(inputs),
+    client_text: [...clientTextSegments(inputs), ...notes.segments],
   };
 
   const run = await gateway.generate(triageDecisionPackageGeneratorTask, taskInput, {

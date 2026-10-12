@@ -422,7 +422,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "extraction.run_started", "extraction.field_recorded", "extraction.field_confirmed", "extraction.requirements_recorded",
   "requirement_gate.disposition_recorded", "requirement.owner_assigned", "requirement.compliance_confirmed", "requirement.compliance_reopened", "requirement.compliance_suggested", "required_artifact.provided", "required_artifact.cleared", "required_artifact.none_confirmed",
   "requirement.added", "requirement.edited", "requirement.removed", "requirements.reread", "requirement.reworded_unlinked", "required_artifact.added", "required_artifact.removed", "required_artifact.sorted", "required_artifact.kind_changed", "package_item.corrected",
-  "decision_package.generated", "bid_decision.recorded", "bid_decision.revised", "predecision_work.authorized", "support_tier.assigned", "support_tier.overridden",
+  "decision_package.generated", "bid_decision.recorded", "bid_decision.revised", "predecision_work.authorized", "support_tier.assigned", "support_tier.overridden", "decision.team_note_added", "decision.team_note_withdrawn",
   "project_plan.generated", "milestone.status_changed", "kickoff.waived", "kickoff.answers_recorded", "kickoff.questions_changed", "task.owner_assigned", "task.status_changed",
   "task.added", "task.renamed", "task.due_changed", "task.removed", "milestone.renamed", "milestone.date_changed",
   "retrieval.snapshot_created", "response_item.drafted", "response_item.written", "response_item.governance_checked", "response_item.edited", "response_item.approved", "response_item.sent_back", "response_item.draft_declined", "response_item.renumbered", "response_item.draft_withdrawn",

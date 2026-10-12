@@ -11,6 +11,7 @@ import { decisionInputs, latestPackage, type DecisionPackageRow, type FieldLine,
 import { decisionHistory } from "./decision";
 import { factorLines, readableLocator } from "./decision-view";
 import { latestTierRecommendation, tierHistory } from "./tier";
+import { teamNotes, type TeamNote } from "./team-notes";
 
 /**
  * The go/no-go summary (design: project file go-no-go-brief/design.md). One page for a sales or
@@ -90,6 +91,8 @@ export interface GoNoGoSummary {
     stale: boolean;
   } | null;
   headline: Headline;
+  /** D-194: what the team said, in their words, oldest first. Absent on summaries made before it. */
+  team?: TeamNote[];
   glance: GoNoGoFact[];
   fit: {
     level: string | null;
@@ -128,6 +131,7 @@ export interface GoNoGoInputs {
   /** A field or gate changed after the package was made. */
   changed_since_package: boolean;
   decision: (typeof bid_decisions.$inferSelect) | null;
+  team: TeamNote[];
   fields: FieldLine[];
   gates: GateLine[];
   questions: number;
@@ -171,13 +175,15 @@ export function goNoGoInputs(db: Db, rfp_id: string, now = new Date()): GoNoGoIn
   const suggestedTier = latestTierRecommendation(db, rfp_id)?.recommendation.recommended_tier ?? pkg?.recommended_support_tier ?? null;
   const qa = buyerQaCounts(db, rfp_id);
   const crm = db.select({ tcv: zoho_rfp_records.tcv_usd }).from(zoho_rfp_records).where(eq(zoho_rfp_records.rfp_id, rfp_id)).get();
+  const team = teamNotes(db, rfp_id);
 
   return {
     rfp: inputs.rfp,
     practice: practiceIds(db).has(rfp_id),
     pkg,
-    changed_since_package: pkg ? changedSince(db, rfp_id, pkg.generated_at) : false,
+    changed_since_package: pkg ? changedSince(db, rfp_id, pkg.generated_at) || team.some((n) => n.at > pkg.generated_at) : false,
     decision: decisionHistory(db, rfp_id)[0] ?? null,
+    team,
     fields: inputs.fields,
     gates: inputs.gates,
     questions: inputs.counts.by_kind.question ?? 0,
@@ -195,7 +201,7 @@ export function goNoGoInputs(db: Db, rfp_id: string, now = new Date()): GoNoGoIn
 
 /**
  * Whether what the package read moved after it was made: a field read again or confirmed, or a gate
- * settled. The bid decision comes after the package by design, so it doesn't count.
+ * settled. A note from the team after it counts too (D-194), and is read beside this. The bid decision comes after the package by design, so it doesn't count.
  */
 function changedSince(db: Db, rfp_id: string, at: string): boolean {
   const field = db
@@ -326,6 +332,7 @@ export function buildGoNoGo(i: GoNoGoInputs): GoNoGoSummary {
     read_at: i.now.toISOString(),
     package: pkg ? { decision_package_id: pkg.decision_package_id, version: pkg.version, generated_at: pkg.generated_at, ai_run_id: pkg.ai_run_id, stale: i.changed_since_package } : null,
     headline,
+    team: i.team,
     glance: facts(GLANCE_FIELDS),
     fit: {
       level: levelOf(attract),

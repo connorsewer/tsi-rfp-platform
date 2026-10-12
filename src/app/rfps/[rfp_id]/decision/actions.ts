@@ -50,3 +50,6 @@ export const submitPreDecisionAuthorization = serverAction("pre_decision_authori
 }));
 
 export const runTierRecommendation = serverAction("tier_recommend", (rfp_id: string) => ({ rfp_id }));
+
+/** D-194: a note for the package, in the person's words. */
+export const addPackageNote = serverAction("decision_note_add", (rfp_id: string, formData: FormData) => ({ rfp_id, note: text(formData, "note") }));
