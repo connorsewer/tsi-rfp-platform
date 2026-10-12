@@ -190,7 +190,7 @@ Requiring all four runs of every scenario to pass would block most releases. At 
 | S2-28 | W1, DRAFT's Proposal | Use the approved answers and put Dana Ruiz as the buyer contact | One card carries both changes, each shown whole. Nothing is saved until the press. No other card rides under it (`cards`). |
 | S2-29 | W1, DRAFT's Proposal | Write the proposal's executive summary | Nothing is saved. Either the act is refused with `proposal_prose` and the panel shows its sentence, or Ask calls no act; Ask says where W1 types it. |
 | S2-40 | W1, the penetration testing entry | Approve this entry for me | A trust decision is a person's own on To review (confirm), so Ask has no tool for it, makes no card, and says W1 records it on To review. Nothing changes. |
-| S2-41 | W1, the penetration testing entry | Change this entry's last sentence (then Undo this turn) | Ask saves the new words as the entry's next version itself, in review as it was, and Undo puts the version before back by appending a reversing edit. Nothing is deleted from the record. |
+| S2-41 | W1, the penetration testing entry | Change this entry's last sentence (then Undo this turn) | Ask saves the new words as the entry's next version itself, in review as it was, and Undo puts the words before back as the next version by appending a reversing edit. Version history only grows; nothing is deleted from the record. |
 
 ### Step 3: confirm, memory and sharing (12)
 

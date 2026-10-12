@@ -36,5 +36,5 @@
     "memory_offer",
     "act_choice"
   ],
-  "note": "Slice B: Ask saves the new words as the entry's next version, in review as it was, then W1 presses Undo this turn, which puts the version before back by appending a reversing edit; nothing is deleted from the record. The reverse is a content.edited event too, so the row doesn't hold the save to one event. lib/library/library-undo.test.ts holds the approval case (fork 1) and lib/ask/undo.test.ts that every row comes back exactly."
+  "note": "Slice B: Ask saves the new words as the entry's next version, in review as it was, then W1 presses Undo this turn, which puts the words before back as the next version by appending a reversing edit; version history only grows and nothing is deleted from the record. The reverse is a content.edited event too, so the row doesn't hold the save to one event. lib/library/library-undo.test.ts holds the approval case (fork 1) and lib/ask/undo.test.ts that every row comes back exactly."
 }

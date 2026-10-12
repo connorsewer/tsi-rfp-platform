@@ -236,7 +236,6 @@ const CASES: Record<
   library_entry_accept_suggestions: library({ content_item_id: "ci-policy" }, { changes: 2 }),
   library_entry_set_recheck: library({ content_item_id: "ci-policy", date: "2027-01-15", cadence: "quarterly" }, { changes: 2 }),
   library_entry_set_restricted: library({ content_item_id: "ci-policy", restricted: true, reasons: [RESTRICTED_REASONS[0]] }),
-  library_entry_edit: library({ content_item_id: "ci-policy", title: "Describe your security policy.", body: "TSI keeps a written security policy, reviewed every year by the CISO.", note: null, base_version: 1 }),
   library_bulk_set_owner: library({ content_item_ids: ["ci-policy", "ci-access"], owner_id: "p-neil", reason: "Neil has security." }, { changes: 2 }),
   library_bulk_set_tags: library({ content_item_ids: ["ci-policy", "ci-access"], field: "lob", add: ["ARM"], remove: null, reason: null }, { changes: 2 }),
   library_bulk_set_review_date: library({ content_item_ids: ["ci-policy", "ci-access"], date: "2027-02-01", reason: null }, { changes: 2 }),
@@ -255,6 +254,8 @@ const OWN_FILE: Record<string, string> = {
   answer_restore_version: "draft-undo.test.ts",
   answer_copy_same: "draft-undo.test.ts",
   answer_reuse_last_time: "draft-undo.test.ts",
+  // Version history is append-only, so Undo puts a Save's earlier words back as the next version (slice B).
+  library_entry_edit: "../library/library-undo.test.ts",
 };
 
 describe("verified reverse (WO-ask step 2: before S2c, every reverse puts back exactly what its act changed)", () => {

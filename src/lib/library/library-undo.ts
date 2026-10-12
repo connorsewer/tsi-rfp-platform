@@ -1,4 +1,4 @@
-import { and, eq, gt, gte, inArray, ne, sql } from "drizzle-orm";
+import { and, eq, gt, gte, ne, sql } from "drizzle-orm";
 import { appendEvent } from "@/lib/actions/events";
 import { canonical } from "@/lib/actions/preview";
 import { reverses, UNDID, type Reversal, type Reverser } from "@/lib/actions/reverse";
@@ -14,7 +14,7 @@ import type { EntryCadence } from "./review-cadence";
  * (`@/lib/actions/reverse`): its owner, topics, line of business, type, next recheck date, cadence,
  * restricted mark, and the words a person saved on its page. Each puts back exactly what the event
  * says was there, the mark a person's change leaves on a field an import also writes included, and
- * appends the same kind of event with before and after swapped. Each runs only while the entry still
+ * appends the same kind of event with before and after swapped; a Save's words come back as a new version. Each runs only while the entry still
  * holds what the act left; otherwise the change stays, and says so.
  *
  * Every writer of these events but the Save is a run Undo may reverse, so those reversers take every
@@ -169,7 +169,7 @@ const reverseRestricted: Reverser = (db, e, by) => {
 
 type Saved = {
   version?: unknown;
-  entry_save?: { title?: unknown; history_made?: unknown; trust_before?: unknown; metadata_before?: Record<string, unknown> };
+  entry_save?: { title?: unknown; trust_before?: unknown; metadata_before?: Record<string, unknown> };
 };
 
 /** Why a Save's words stay, or null when the entry is exactly as the Save left it and nothing has happened to it since. */
@@ -199,9 +199,9 @@ function touched(db: Db, e: WorkflowEventRow, item: Item, m: Saved, demotion: Wo
 }
 
 /**
- * The words a person saved on the entry's page come off: the version the Save wrote goes, with the
- * first version it made of the words an import wrote, and the entry reads the words before it again,
- * byte for byte. When the Save sent an approved entry back to review, the approval comes back with
+ * The words a person saved on the entry's page come off. Version history is append-only, so the
+ * words before the Save come back as the next version, byte for byte, and both versions stay on
+ * the record. When the Save sent an approved entry back to review, the approval comes back with
  * those words, as the person's own reversing ledger row (D-049, as a decision undone straight after
  * is): the approval covered exactly these words. Nothing here approves anything else.
  */
@@ -222,28 +222,30 @@ const reverseSave: Reverser = (db, e, by) => {
 
   const before = db.select().from(content_item_versions).where(and(eq(content_item_versions.content_item_id, item.content_item_id), eq(content_item_versions.version, m.version - 1))).get();
   if (!before) return stays(`${named(e, item.title)} has no earlier words to put back, so it stays.`);
-  const gone_versions = saved.history_made === true ? [m.version, m.version - 1] : [m.version];
-  db.delete(content_item_versions).where(and(eq(content_item_versions.content_item_id, item.content_item_id), inArray(content_item_versions.version, gone_versions))).run();
+  const version = item.version + 1;
+  db.insert(content_item_versions)
+    .values({ content_item_id: item.content_item_id, version, title: before.title, body: before.body, content_hash: before.content_hash, actor_id: by.principal.actor_id, via: "app", note: `Undo this turn put back the words of version ${before.version}.` })
+    .run();
 
   const { refine: _r, refine_before_edit: _b, edited_in_app: _e, ...rest } = item.metadata as Meta;
   const was = saved.metadata_before ?? {};
   const metadata: Meta = { ...rest, ...Object.fromEntries(Object.entries(was).filter(([, v]) => v !== null && v !== undefined)) };
   const back = demotion?.previous_state ?? null;
   db.update(content_items)
-    .set({ title: before.title, content_text_or_reference: before.body, content_hash: before.content_hash, version: before.version, metadata, ...(back ? { trust_status: back as Item["trust_status"] } : {}) })
+    .set({ title: before.title, content_text_or_reference: before.body, content_hash: before.content_hash, version, metadata, ...(back ? { trust_status: back as Item["trust_status"] } : {}) })
     .where(eq(content_items.content_item_id, item.content_item_id))
     .run();
   appendEvent(db, by.principal, {
     event_type: "content.edited",
     previous_state: String(item.version),
-    new_state: String(before.version),
+    new_state: String(version),
     reason: UNDID,
     related_object_type: "content_item",
     related_object_id: item.content_item_id,
-    metadata: { from_version: item.version, version: before.version, title: before.title, title_changed: before.title !== item.title, characters: before.body.length, ...reverses(e, by) },
+    metadata: { from_version: item.version, version, restored_from: before.version, title: before.title, title_changed: before.title !== item.title, characters: before.body.length, ...reverses(e, by) },
   });
   if (demotion && back) {
-    const note = `Undo this turn put back the words of version ${before.version}, so the approval that covered them covers them again.`;
+    const note = `Undo this turn put back the words of version ${before.version} as version ${version}, so the approval that covered them covers them again.`;
     const ledger = db
       .insert(verification_ledger)
       .values({ content_item_id: item.content_item_id, from_trust_status: item.trust_status, to_trust_status: back as Item["trust_status"], actor_id: by.principal.actor_id, note })

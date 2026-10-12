@@ -129,8 +129,15 @@ describe("a Save that sent an approved entry back to review (fork 1)", () => {
 
     // The words the approval covered, byte for byte, at the version it covered.
     const back = entry(s.db);
-    expect(back).toMatchObject({ trust_status: "approved_trusted", version: 1, title: "Describe your information security policy.", content_text_or_reference: WORDS, content_hash: contentHash(TITLE, WORDS) });
-    expect(s.db.select().from(S.content_item_versions).where(eq(S.content_item_versions.content_item_id, "ci-policy")).all()).toEqual([]);
+    expect(back).toMatchObject({ trust_status: "approved_trusted", version: 3, title: TITLE, content_text_or_reference: WORDS, content_hash: contentHash(TITLE, WORDS) });
+    // History only grows: the import's words, the Save's, and the import's again as version 3.
+    const versions = s.db.select().from(S.content_item_versions).where(eq(S.content_item_versions.content_item_id, "ci-policy")).orderBy(S.content_item_versions.version).all();
+    expect(versions.map((v) => [v.version, v.content_hash])).toEqual([
+      [1, contentHash(TITLE, WORDS)],
+      [2, contentHash(save.title, save.body)],
+      [3, contentHash(TITLE, WORDS)],
+    ]);
+    expect(versions[2]).toMatchObject({ title: TITLE, body: WORDS, actor_id: "joanna.neal" });
 
     // Joanna's reversing ledger row, from review back to approved, and the event naming it.
     const rows = ledger(s.db);
@@ -150,7 +157,13 @@ describe("a Save that sent an approved entry back to review (fork 1)", () => {
     const s = setup("review_needed");
     await run(s.db, "library_entry_edit", s.asAsk, save);
     expect(undoTurn(s.db, atButton, s.turn_id)).toMatchObject({ ok: true, kept: [] });
-    expect(entry(s.db)).toMatchObject({ trust_status: "review_needed", version: 1, content_text_or_reference: WORDS });
+    const saveEvent = events(s.db).find((e) => e.event_type === "content.edited")!;
+    expect(entry(s.db)).toMatchObject({ trust_status: "review_needed", version: 3, title: TITLE, content_text_or_reference: WORDS, content_hash: contentHash(TITLE, WORDS) });
+    // The reverse is one appended edit, from the Save's version to the next, as Ask, naming no turn.
+    const reverse = events(s.db).at(-1)!;
+    expect(reverse).toMatchObject({ event_type: "content.edited", actor_id: "joanna.neal", previous_state: "2", new_state: "3" });
+    expect(reverse.metadata).toMatchObject({ from_version: 2, version: 3, restored_from: 1, reverses: saveEvent.event_id, reverses_type: "content.edited", via: "ask", undoes_turn: s.turn_id });
+    expect(reverse.metadata.turn_id).toBeUndefined();
     expect(ledger(s.db)).toEqual([]);
     expect(events(s.db).filter((e) => e.event_type === "content.trust_status_changed")).toEqual([]);
   });

@@ -151,7 +151,7 @@ export function editContentItem(
         related_object_id: input.related_object_id ?? null,
         ...(input.candidate ? { candidate: input.candidate } : {}),
         ...(input.batch_id ? { batch_id: input.batch_id } : {}),
-        ...(input.entry_save ? { entry_save: { title: item.title, history_made: !hasHistory, trust_before: item.trust_status, metadata_before: { refine: refine ?? null, refine_before_edit: kept.refine_before_edit ?? null, edited_in_app: kept.edited_in_app ?? null } } } : {}),
+        ...(input.entry_save ? { entry_save: { title: item.title, trust_before: item.trust_status, metadata_before: { refine: refine ?? null, refine_before_edit: kept.refine_before_edit ?? null, edited_in_app: kept.edited_in_app ?? null } } } : {}),
       },
     });
 
