@@ -8,6 +8,8 @@ import { RAIL_RFPS, railRfps } from "./rail-rfps";
 
 const NIKKI = "nikki.parker";
 const NOW = new Date("2026-10-12T15:00:00.000Z");
+/** Nikki signed in as a writer. A bare "nikki.parker" is the team queue (sign-in off), which keeps every RFP. */
+const ME = { ids: ["p-nikki", NIKKI], keeper: false };
 
 function setup() {
   const db = openDb(":memory:");
@@ -39,7 +41,7 @@ describe("railRfps", () => {
     rfp("Owned", { opportunity_owner_id: NIKKI });
     rfp("Written", { proposal_writer_ids: ["someone", NIKKI] });
     rfp("Theirs", { rfp_lead_id: "neil.brooks" });
-    expect(names(railRfps(db, NIKKI, [], NOW)).sort()).toEqual(["Led", "Owned", "Written"]);
+    expect(names(railRfps(db, ME, [], NOW)).sort()).toEqual(["Led", "Owned", "Written"]);
   });
 
   it("counts an RFP with an open act of the person's, but not one that waits on someone else or isn't theirs", () => {
@@ -47,7 +49,7 @@ describe("railRfps", () => {
     const acted = rfp("Acted");
     const waits = rfp("Waits");
     const others = rfp("Others");
-    const rows = railRfps(db, NIKKI, [act(acted, "later"), act(waits, "waiting"), act(others, "due_today", { mine: false })], NOW);
+    const rows = railRfps(db, ME, [act(acted, "later"), act(waits, "waiting"), act(others, "due_today", { mine: false })], NOW);
     expect(names(rows)).toEqual(["Acted"]);
   });
 
@@ -61,10 +63,10 @@ describe("railRfps", () => {
     const todayA = rfp("A today", { rfp_lead_id: NIKKI, submission_deadline: "2026-10-30T17:00:00.000Z" });
     const todayEarly = rfp("Z today, due first", { rfp_lead_id: NIKKI, submission_deadline: "2026-10-20T17:00:00.000Z" });
     const acts = [act(anytime, "anytime"), act(week, "this_week"), act(week, "later"), act(overdue, "overdue"), act(todayB, "due_today"), act(todayA, "due_today"), act(todayEarly, "due_today")];
-    const rows = railRfps(db, NIKKI, acts, NOW);
+    const rows = railRfps(db, ME, acts, NOW);
     expect(rows).toHaveLength(RAIL_RFPS);
     expect(names(rows)).toEqual(["Overdue", "Z today, due first", "A today", "B today", "This week"]);
-    expect(names(railRfps(db, NIKKI, [], NOW))).toEqual(["No act, sooner", "Z today, due first", "A today", "B today", "Anytime"]);
+    expect(names(railRfps(db, ME, [], NOW))).toEqual(["No act, sooner", "Z today, due first", "A today", "B today", "Anytime"]);
   });
 
   it("dots only an RFP with an overdue or due-today act, and says its deadline in Today's words", () => {
@@ -72,7 +74,7 @@ describe("railRfps", () => {
     const now = rfp("Now", { rfp_lead_id: NIKKI, submission_deadline: "2026-10-12T20:00:00.000Z" });
     const soon = rfp("Soon", { rfp_lead_id: NIKKI, submission_deadline: "2026-10-16T17:00:00.000Z" });
     rfp("Open", { rfp_lead_id: NIKKI });
-    const rows = railRfps(db, NIKKI, [act(now, "due_today"), act(soon, "this_week")], NOW);
+    const rows = railRfps(db, ME, [act(now, "due_today"), act(soon, "this_week")], NOW);
     expect(rows.map((r) => [r.name, r.due, r.waiting])).toEqual([
       ["Now", "Today", true],
       ["Soon", "Fri, Oct 16", false],
@@ -87,7 +89,7 @@ describe("railRfps", () => {
       rfp(state, { rfp_lead_id: NIKKI, lifecycle_state: state });
     }
     const ids = db.select().from(S.rfp_opportunities).all().map((r) => r.rfp_id);
-    expect(names(railRfps(db, NIKKI, ids.map((id) => act(id, "overdue")), NOW))).toEqual(["Live"]);
+    expect(names(railRfps(db, ME, ids.map((id) => act(id, "overdue")), NOW))).toEqual(["Live"]);
   });
 
   it("shows a person's own practice RFP only to them, and only while they're working it (D-132)", () => {
@@ -100,7 +102,7 @@ describe("railRfps", () => {
       { rfp_id: retired, actor_id: NIKKI, retired_at: "2026-10-01T00:00:00.000Z" },
       { rfp_id: theirs, actor_id: "dani.smathers" },
     ]).run();
-    expect(names(railRfps(db, NIKKI, [], NOW))).toEqual(["My practice"]);
+    expect(names(railRfps(db, ME, [], NOW))).toEqual(["My practice"]);
     expect(names(railRfps(db, "dani.smathers", [], NOW))).toEqual(["Dani's practice"]);
   });
 
@@ -108,5 +110,21 @@ describe("railRfps", () => {
     const { db, rfp } = setup();
     rfp("Someone's", { rfp_lead_id: "neil.brooks" });
     expect(railRfps(db, { ids: ["p-expert", "expert.one"], keeper: false, role: "viewer" }, [], NOW)).toEqual([]);
+  });
+
+  it("gives a super admin every live RFP, still without someone else's practice RFP or a sent, closed or duplicate bid", () => {
+    const { db, rfp } = setup();
+    rfp("Neil's", { rfp_lead_id: "neil.brooks", submission_deadline: "2026-10-20T17:00:00.000Z" });
+    rfp("Nobody's");
+    rfp("Duplicate", { lifecycle_state: "cancelled_closed" });
+    rfp("Sent", { lifecycle_state: "submitted" });
+    const practice = rfp("Dani's practice");
+    const own = rfp("My practice");
+    db.insert(S.practice_rfps).values([
+      { rfp_id: practice, actor_id: "dani.smathers" },
+      { rfp_id: own, actor_id: NIKKI },
+    ]).run();
+    const admin = { ids: ["p-nikki", NIKKI], keeper: true, role: "super_admin" as const };
+    expect(names(railRfps(db, admin, [], NOW))).toEqual(["Neil's", "My practice", "Nobody's"]);
   });
 });

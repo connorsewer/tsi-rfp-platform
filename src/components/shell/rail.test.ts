@@ -82,4 +82,10 @@ describe("the rail's groups", () => {
     expect(html).toContain('<nav aria-label="Main" class="flex min-h-0 flex-1 flex-col">');
     expect(html).toMatch(/class="-mx-2 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-2 py-1"/);
   });
+
+  it("names a super admin's group for what it holds: every live RFP", () => {
+    const html = render({ rfpsAll: true });
+    expect(html).toContain('<ul aria-label="Live RFPs"');
+    expect(html).not.toContain("Your RFPs");
+  });
 });

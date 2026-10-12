@@ -8,7 +8,8 @@ import { hiddenPractice } from "@/lib/tour/practice-scope";
 /**
  * Sidebar v2 (docs/ui/pages/shell.md, Rail rows). "Your RFPs": the live RFPs that are this
  * person's (they lead it, own it, write on it, or have an open act of theirs on it), sorted by
- * what needs them. Links only: no counts, stages or badges (H4).
+ * what needs them. A super admin (a keeper) oversees every bid, so theirs is every live RFP
+ * (Connor, 2026-10-12). Links only: no counts, stages or badges (H4).
  */
 export interface RailRfp {
   id: string;
@@ -46,7 +47,7 @@ export function railRfps(db: Db, who: string | Viewer, acts: Act[], now: Date = 
     .all()
     // The RFPs count's own live rule (D-088): a sent, closed or duplicate bid leaves the rail.
     .filter((r) => isLive(r.lifecycle_state) && !hidden.has(r.rfp_id))
-    .filter((r) => rank.has(r.rfp_id) || isMe(r.rfp_lead_id) || isMe(r.opportunity_owner_id) || r.proposal_writer_ids.some(isMe))
+    .filter((r) => viewer.keeper || rank.has(r.rfp_id) || isMe(r.rfp_lead_id) || isMe(r.opportunity_owner_id) || r.proposal_writer_ids.some(isMe))
     .map((r) => ({ r, name: rfpShortName(r), rank: rank.get(r.rfp_id) ?? NO_ACT, at: r.submission_deadline ? new Date(r.submission_deadline).getTime() : Infinity }));
   rows.sort((a, b) => a.rank - b.rank || a.at - b.at || a.name.localeCompare(b.name));
   return rows.slice(0, RAIL_RFPS).map(({ r, name }) => ({ id: r.rfp_id, name, due: dueWords(r.submission_deadline, now), waiting: dueNow.has(r.rfp_id) }));

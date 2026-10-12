@@ -56,7 +56,7 @@ function useMediaQuery(query: string, initial: boolean) {
 }
 
 export interface AppShellProps {
-  rail: Omit<RailProps, "counts" | "rfps" | "conversations" | "collapsed" | "density" | "onToggleCollapsed" | "onToggleDensity" | "onNavigate" | "inSheet">;
+  rail: Omit<RailProps, "counts" | "rfps" | "rfpsAll" | "conversations" | "collapsed" | "density" | "onToggleCollapsed" | "onToggleDensity" | "onNavigate" | "inSheet">;
   /** Counts, crumb names and jobs for the first paint; kept live after that (audit T-08). */
   initialState: ShellState;
   initialCollapsed: boolean;
@@ -97,7 +97,7 @@ export function AppShell({ initialState, ...props }: AppShellProps) {
 
 function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvidenceWidth, ask = false, topBar, children }: Omit<AppShellProps, "initialState">) {
   const shellState = useShellState();
-  const rail = { ...railProps, counts: shellState.counts, rfps: shellState.railRfps, conversations: ask ? shellState.railConversations : [] };
+  const rail = { ...railProps, counts: shellState.counts, rfps: shellState.railRfps, rfpsAll: shellState.railRfpsAll, conversations: ask ? shellState.railConversations : [] };
   // Audit B1: while something in Ask waits on the person, opening Ask (the button with its dot, or ⌘J) opens that conversation.
   const waiting = shellState.askWaiting;
   const palette = usePalette();

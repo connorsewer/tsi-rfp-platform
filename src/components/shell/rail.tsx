@@ -21,6 +21,8 @@ export interface RailProps {
   counts: Record<RailCountKey, number>;
   /** Sidebar v2: the person's RFPs and Ask conversations, under the places. Each group shows only with rows, and only in the expanded rail. */
   rfps?: RailRfp[];
+  /** The RFPs are every live one (a super admin's), so the group is "Live RFPs", not "Your RFPs". */
+  rfpsAll?: boolean;
   conversations?: RailConversation[];
   actorName: string;
   /**
@@ -44,7 +46,7 @@ function isActive(item: NavItem, pathname: string, search: string) {
 }
 
 /** docs/ui/pages/shell.md Rail: light, 224 px, collapses to 52 px with [. */
-export function Rail({ counts, rfps = [], conversations = [], actorName, account, collapsed, density, onToggleCollapsed, onToggleDensity, onNavigate, inSheet }: RailProps) {
+export function Rail({ counts, rfps = [], rfpsAll = false, conversations = [], actorName, account, collapsed, density, onToggleCollapsed, onToggleDensity, onNavigate, inSheet }: RailProps) {
   const pathname = usePathname();
   const search = useSearchParams().toString();
   const narrow = collapsed && !inSheet;
@@ -123,7 +125,7 @@ export function Rail({ counts, rfps = [], conversations = [], actorName, account
             </div>
           ))}
           {!narrow && rfps.length > 0 && (
-            <RailGroup label={RAIL_GROUPS.rfps}>
+            <RailGroup label={rfpsAll ? RAIL_GROUPS.allRfps : RAIL_GROUPS.rfps}>
               {rfps.map((r) => (
                 <RailRow key={r.id} href={`/rfps/${r.id}`} name={r.name} meta={r.due} waiting={r.waiting} current={r.id === rowRfp} onNavigate={onNavigate} />
               ))}

@@ -40,7 +40,7 @@ export const NAV_PLACES: NavPlace[] = [
 ];
 
 /** Sidebar v2: the rail's two groups under the places, each shown only when it has a row. */
-export const RAIL_GROUPS = { rfps: "Your RFPs", conversations: "Conversations" } as const;
+export const RAIL_GROUPS = { rfps: "Your RFPs", allRfps: "Live RFPs", conversations: "Conversations" } as const;
 
 /** Sidebar v2, audit condition 5: a dotted row's words, the Ask button's own. */
 export const WAITING_WORDS = "something is waiting for you";

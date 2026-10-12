@@ -3,7 +3,7 @@ import { label } from "@/lib/rfp/labels";
 import { rfpShortName } from "@/lib/rfp/short-name";
 import type { Db } from "@/lib/domain/db";
 import { content_items, jobs, rfp_opportunities } from "@/lib/domain/schema";
-import type { Act, Viewer } from "@/lib/today/acts";
+import { asViewer, type Act, type Viewer } from "@/lib/today/acts";
 import { railActs, railCounts, type RailCounts } from "./counts";
 import { railRfps, type RailRfp } from "./rail-rfps";
 import { isDemoMode } from "./demo";
@@ -48,6 +48,8 @@ export interface ShellState {
   askEnded: AskEnded | null;
   /** Sidebar v2: the rail's "Your RFPs", sorted by what needs the person (rail-rfps.ts). */
   railRfps: RailRfp[];
+  /** Whether those are every live RFP (a super admin's) rather than the person's own: the group's name says which. */
+  railRfpsAll: boolean;
   /** Sidebar v2: the rail's "Conversations", the person's last few, pinned first. Empty while Ask is off (H5). */
   railConversations: RailConversation[];
 }
@@ -114,6 +116,7 @@ export function shellState(db: Db, path: string, actorId: string | Viewer, acts?
     askRunning: asking ? askRunning(db, me.actorId) : null,
     askEnded: asking && watch ? askEnded(db, me.actorId, watch) : null,
     railRfps: railRfps(db, actorId, mine, now),
+    railRfpsAll: asViewer(actorId).keeper,
     railConversations: asking ? railConversations(db, me.actorId, waiting) : [],
   };
 }
