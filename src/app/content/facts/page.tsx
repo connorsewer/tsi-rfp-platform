@@ -32,8 +32,9 @@ export default async function LibraryFactsPage() {
   return (
     <PageFrame width="wide" className="gap-0">
       <PageHeader title="Facts" />
-      {/* The registry view brings its own 24 px gutter (it fills the RFP pane edge to edge), so it bleeds to the frame's edge here, as the RFP list does. Design audit B14. */}
-      <div className="-mx-6 flex min-h-0 flex-1 flex-col">
+      {/* The registry view brings its own 24 px gutter (it fills the RFP pane edge to edge), so it bleeds to the frame's edge here, as the RFP list does. Design audit B14.
+          The bleed matches #main's own gutter (app-shell), 16 px on a phone, so the page never scrolls sideways there. */}
+      <div className="-mx-4 flex sm:-mx-6 min-h-0 flex-1 flex-col">
         <FactsRegistryView rfpId={null} rows={rows} proposals={factProposals(db)} people={roster} asks={<FactAsks key="asks" requests={openFactRequests(db)} values={factValues(db, null)} />} />
       </div>
     </PageFrame>

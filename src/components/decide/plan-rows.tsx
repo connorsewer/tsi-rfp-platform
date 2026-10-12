@@ -132,14 +132,14 @@ export function TaskRow({
         // is no wider than the rows around it and the table never scrolls sideways.
         <TableCell className="py-1.5 align-top">
           <form
-            className="flex min-w-40 flex-wrap items-center gap-1.5"
+            className="flex min-w-0 flex-wrap items-center gap-1.5"
             onSubmit={(e) => {
               e.preventDefault();
               if (!pending) submit();
             }}
           >
             <Input aria-label="Task name" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus maxLength={200} className="h-7 w-full px-1.5" />
-            <DatePicker aria-label="Due date" value={due} max={lastDay} onChange={setDue} className="h-7 w-36 px-1.5" />
+            <DatePicker aria-label="Due date" value={due} max={lastDay} onChange={setDue} className="h-7 w-36 max-w-full px-1.5" />
             <SubmitButton missing={needs(title, due, "task")} pending={pending} keys={null} primary={false} variant="outline" className="h-6 gap-1 px-2 text-meta" hintClassName="order-last basis-full">
               Save
             </SubmitButton>
@@ -149,13 +149,14 @@ export function TaskRow({
           </form>
         </TableCell>
       ) : (
-        <TableCell className="max-w-[10rem] truncate font-semibold @2xl:max-w-[360px]" title={task.title}>
+        <TableCell className="truncate font-semibold" title={task.title}>
           {task.title}
         </TableCell>
       )}
       {cells.middle}
       {/* While the row is edited its date is in the form, under the name. */}
-      <TableCell className="whitespace-nowrap">{editing ? null : plannedDay(task.due_at, zone)}</TableCell>
+      {/* Drops with the page's Due header (plan/page.tsx DROP) below a 36rem table; the date stays in the edit form. */}
+      <TableCell hide="xl" className="whitespace-nowrap">{editing ? null : plannedDay(task.due_at, zone)}</TableCell>
       {cells.after}
       <TableCell className="w-9 py-0 text-right">
         {menu && !editing && (

@@ -276,8 +276,8 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                 <TableRow>
                   <TableHead>File</TableHead>
                   <TableHead hide="xl">Type</TableHead>
-                  {showVersion && <TableHead>Version</TableHead>}
-                  {showRequired && <TableHead>Required</TableHead>}
+                  {showVersion && <TableHead hide="xl">Version</TableHead>}
+                  {showRequired && <TableHead hide="xl">Required</TableHead>}
                   <TableHead>Requirements</TableHead>
                   {showPages && (
                     <TableHead hide="2xl" numeric>
@@ -306,19 +306,19 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                   const fixNote = fix ? `Corrected by ${actorName(fix.by, roster)}` : undefined;
                   return (
                     <TableRow key={item.package_item_id} className={cn(superseded && "text-muted-foreground")}>
-                      <TableCell className="max-w-[12rem] truncate font-semibold @2xl:max-w-[320px]" title={item.checksum ? `${name}\nsha256 ${item.checksum}` : name}>
+                      <TableCell className="max-w-0 truncate font-semibold @2xl:max-w-[320px]" title={item.checksum ? `${name}\nsha256 ${item.checksum}` : name}>
                         {name}
                       </TableCell>
                       <Tip plain text={fix?.fields.has("document_type") ? fixNote : undefined}><TableCell hide="xl" className={cn("whitespace-nowrap", notInventoried.has(item.package_item_id) && !fix?.fields.has("document_type") && "text-tertiary")}>
                         {notInventoried.has(item.package_item_id) && !fix?.fields.has("document_type") ? "Not inventoried yet" : label(item.document_type)}
                       </TableCell></Tip>
                       {showVersion && (
-                        <Tip plain text={superseded ? "A later file with the same name replaces this one. Both are kept." : fix?.fields.has("version_status") ? fixNote : undefined}><TableCell className="whitespace-nowrap">
+                        <Tip plain text={superseded ? "A later file with the same name replaces this one. Both are kept." : fix?.fields.has("version_status") ? fixNote : undefined}><TableCell hide="xl" className="whitespace-nowrap">
                           {superseded ? "Superseded" : item.version_status === "unknown" ? <span className="text-tertiary">Unknown</span> : label(item.version_status)}
                         </TableCell></Tip>
                       )}
                       {showRequired && (
-                        <Tip plain text={fix?.fields.has("required_for_response") ? fixNote : undefined}><TableCell className="whitespace-nowrap">
+                        <Tip plain text={fix?.fields.has("required_for_response") ? fixNote : undefined}><TableCell hide="xl" className="whitespace-nowrap">
                           {item.required_for_response ? "Required" : ""}
                         </TableCell></Tip>
                       )}

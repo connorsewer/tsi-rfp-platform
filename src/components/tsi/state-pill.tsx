@@ -11,13 +11,14 @@ export function StatePill({ state, mine, done, className, children }: { state?: 
   return (
     <span
       className={cn(
-        "inline-flex h-5 items-center gap-1.5 rounded-full px-[7px] text-meta whitespace-nowrap",
+        // max-w-full: in a narrow column the words end in an ellipsis inside the pill instead of running out of it.
+        "inline-flex h-5 max-w-full min-w-0 items-center gap-1.5 rounded-full px-[7px] text-meta whitespace-nowrap",
         mine ? "bg-surface-selected text-link" : "bg-tag text-tag-foreground",
         className,
       )}
     >
       <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", mine ? "bg-activity" : closed ? "bg-fill-strong" : "bg-tertiary")} />
-      {children ?? label(state)}
+      <span className="min-w-0 truncate">{children ?? label(state)}</span>
     </span>
   );
 }

@@ -1,0 +1,124 @@
+import { expect, test, type Page } from "@playwright/test";
+import { E2E } from "../../playwright.config";
+import { findBreaks, type Break } from "./overflow";
+
+/**
+ * Every page at the narrowest pane it gets: Ask docked at its widest beside it (a 1,280 px window,
+ * rail open, dock at 560 px, about 495 px of page; the live page beside Ask at full size is 480),
+ * and a phone. Nothing may scroll sideways, paint over its neighbour or lose its words at an edge
+ * (overflow.ts says what counts). The fixture carries worst-case rows for this (seed-worst-case.ts):
+ * buyers' long names, deadlines on the longest zone names, a long person's name.
+ *
+ * A page that fails names the box and the words. The fix is in the layout (wrap, truncate on purpose,
+ * drop a column with `hide`), never a wider pane or `data-overflow-ok` on something a person reads.
+ */
+const SGI = "5b693d30-acbe-468a-ab5b-bca094fb4b80";
+// Not the RFP's own address: it sends the person on to the stage that needs them, which is on this list.
+const STAGES = ["decision", "decision/summary", "requirements", "extraction", "plan", "drafting", "drafting/document", "drafting/library", "drafting/registry", "drafting/proposal", "drafting/changes", "review", "review/approve", "review/final-qa", "qa", "package", "export", "submission", "submission/debrief", "timeline"];
+const PAGES = [
+  "/today",
+  "/rfps",
+  "/intake",
+  "/insights",
+  "/insights?view=library",
+  "/insights?view=team",
+  "/insights?view=mine",
+  "/content",
+  "/content/search?q=security",
+  "/content/facts",
+  "/content/review",
+  "/content/owners",
+  "/content/inbox",
+  "/people",
+  "/policy",
+  "/settings",
+  "/settings/people",
+  "/settings/crm",
+  "/settings/agents",
+  "/settings/system",
+  "/settings/system/activity",
+  "/settings/system/cases",
+  "/settings/system/labels",
+  ...STAGES.map((s) => `/rfps/${SGI}/${s}`),
+];
+
+const PANES = [
+  { name: "Ask docked", viewport: { width: 1280, height: 900 }, ask: true },
+  { name: "phone", viewport: { width: 390, height: 844 }, ask: false },
+] as const;
+
+/** Opens a page and waits for it to settle: a page can replace its own URL once (a default tab, Ask's keys put back). */
+async function open(page: Page, url: string) {
+  for (let tries = 0; ; tries++) {
+    try {
+      const response = await page.goto(url, { waitUntil: "load" });
+      expect(response?.status(), `${url} answered`).toBeLessThan(400);
+      break;
+    } catch (e) {
+      if (tries === 2 || !/interrupted by another navigation|ERR_ABORTED/.test(String(e))) throw e;
+    }
+  }
+  await expect(page.locator("#main")).toBeVisible();
+  // Widths are read once the faces have loaded and the tables have measured which columns show.
+  await settle(page);
+}
+
+/**
+ * Every face the page declares loaded (a weight first used late would swap in after the read), and
+ * every table measured: until it has, a full-width row counts a dropped column (table.tsx).
+ */
+async function settle(page: Page) {
+  for (let tries = 0; ; tries++) {
+    try {
+      await page.waitForFunction(() => !document.querySelector('[data-slot="table-container"]:not([data-measured])'));
+      await page.evaluate(async () => {
+        await Promise.all(Array.from(document.fonts).map((face) => face.load().catch(() => null)));
+        await document.fonts.ready;
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      });
+      return;
+    } catch (e) {
+      // A page that sends the person on (an RFP to its current stage, a deep link put in the URL) moves after it loads: settle where it lands.
+      if (tries === 2 || !/Execution context was destroyed/.test(String(e))) throw e;
+      await page.waitForLoadState("load");
+      await expect(page.locator("#main")).toBeVisible();
+    }
+  }
+}
+
+const say = (url: string, b: Break) => `${url}: ${b.kind} by ${b.by}px at ${b.where}${b.text ? ` ("${b.text}")` : ""}`;
+
+for (const pane of PANES) {
+  test(`every page fits its pane: ${pane.name}`, async ({ browser }) => {
+    test.setTimeout(PAGES.length * 15_000);
+    const context = await browser.newContext({ storageState: E2E.storageState, viewport: pane.viewport, reducedMotion: "reduce" });
+    // The widest dock and the rail open: the least room the page ever gets beside Ask.
+    await context.addCookies([
+      { name: "tsi_ev_width", value: "560", url: E2E.baseURL },
+      { name: "tsi_rail", value: "expanded", url: E2E.baseURL },
+    ]);
+    const page = await context.newPage();
+    // Library entry and intake item pages: the first of each the lists link to.
+    await open(page, "/content");
+    const entry = await page.locator('#main a[href^="/content/"]').evaluateAll((as) => as.map((a) => a.getAttribute("href")!).find((h) => /^\/content\/[0-9a-z-]{8,}$/i.test(h)));
+    await open(page, "/intake");
+    const intake = await page.locator('#main a[href^="/intake/"]').evaluateAll((as) => as.map((a) => a.getAttribute("href")!).find((h) => /^\/intake\/[0-9a-z-]{8,}$/i.test(h)));
+    const broke: string[] = [];
+    for (const path of [...PAGES, ...(entry ? [entry] : []), ...(intake ? [intake] : [])]) {
+      await test.step(path, async () => {
+        await open(page, path);
+        if (pane.ask) {
+          // ⌘J, as a person docks it; by a key it opens with no motion. Pressed again until the page has hydrated and takes it.
+          await expect(async () => {
+            if (!(await page.getByRole("button", { name: "Close Ask" }).isVisible())) await page.keyboard.press("ControlOrMeta+j");
+            await expect(page.getByRole("button", { name: "Close Ask" }), "Ask is docked").toBeVisible({ timeout: 1_000 });
+          }).toPass();
+          await settle(page);
+        }
+        broke.push(...(await findBreaks(page)).map((b) => say(path, b)));
+      });
+    }
+    await context.close();
+    expect(broke, "pages that break at this width").toEqual([]);
+  });
+}

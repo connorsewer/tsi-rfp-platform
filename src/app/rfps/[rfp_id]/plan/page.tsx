@@ -63,7 +63,9 @@ export const dynamic = "force-dynamic";
 
 /** On a phone the task table keeps the task, its owner, its due date and its status. */
 // A narrow pane drops these first (IX-47), so Task, Owner, Due and Status keep their room.
-const DROP: Record<string, TableHide> = { Type: "3xl", Starts: "2xl", Effort: "4xl" };
+const DROP: Record<string, TableHide> = { Type: "3xl", Starts: "2xl", Effort: "4xl", Due: "xl" };
+/** Fixed widths, so the owner and status pickers truncate inside their columns and the task name keeps the rest. On a narrow pane they take shares instead. */
+const WIDTH: Record<string, string> = { Type: "w-28", Owner: "w-[30%] @3xl:w-40", Starts: "w-24", Due: "w-24", Effort: "w-28", Status: "w-[28%] @3xl:w-36" };
 
 /**
  * docs/ui/pages/decide.md Plan (WO-UI-24). Sections follow `Project Plan for Kick-off
@@ -143,15 +145,15 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
   const tasksSection = (
     <section aria-labelledby="tasks-h" className="flex flex-col gap-3">
       <SectionHeading id="tasks-h" title="Proposal gaps and assignments" meta={tasksDone ? `${tasksDone} of ${tasks.length} done` : tasks.length} />
-      <Table frameClassName="border-t border-border" aria-label="Tasks with owner, dates, effort range and status">
+      <Table fixed frameClassName="border-t border-border" aria-label="Tasks with owner, dates, effort range and status">
         <TableHeader>
           <TableRow>
             {["Task", "Type", "Owner", "Starts", "Due", "Effort", "Status"].map((h) => (
-              <TableHead key={h} numeric={h === "Effort"} hide={DROP[h]}>
+              <TableHead key={h} numeric={h === "Effort"} hide={DROP[h]} className={WIDTH[h]}>
                 {h}
               </TableHead>
             ))}
-            <TableHead className="w-9">
+            <TableHead className="w-13">
               <span className="sr-only">Row actions</span>
             </TableHead>
           </TableRow>

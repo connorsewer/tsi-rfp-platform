@@ -147,9 +147,11 @@ function DueTable({ rows }: { rows: DueRow[] }) {
                   {r.short_name}
                 </Link>
               </TableCell>
-              <TableCell className="whitespace-nowrap">
-                {formatDeadline(r.submission_deadline, r.submission_timezone)}
-                <span className={cn("block text-meta", late ? "font-semibold text-foreground" : "text-muted-foreground")}>
+              <TableCell className="max-w-0">
+                <span className="block truncate" title={formatDeadline(r.submission_deadline, r.submission_timezone)}>
+                  {formatDeadline(r.submission_deadline, r.submission_timezone)}
+                </span>
+                <span className={cn("block truncate text-meta", late ? "font-semibold text-foreground" : "text-muted-foreground")}>
                   {late ? `Overdue by ${-r.days} ${r.days === -1 ? "day" : "days"}` : r.days === 0 ? "Today" : `In ${r.days} ${r.days === 1 ? "day" : "days"}`}
                 </span>
               </TableCell>
