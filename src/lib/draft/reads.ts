@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { prompts, rfp_opportunities, sme_questions } from "@/lib/domain/schema";
-import { kickoffAnswers } from "@/lib/decide/kickoff";
+import { kickoffAnswers, kickoffWaiver } from "@/lib/decide/kickoff";
 import { kickoffQuestions } from "@/lib/decide/kickoff-questions";
 import { latestWinThemes } from "@/lib/decide/win-themes";
 import { KICKOFF_NOT_FOR_DRAFTING } from "./bid-context";
@@ -18,6 +18,8 @@ export interface DrafterReads {
   notes: boolean;
   /** Drafted win themes standing in for the themes answer; 0 once a person saved it. */
   themes: number;
+  /** The kick-off was waived when the plan was confirmed, so nobody is asked to record it first. */
+  waived: boolean;
 }
 
 const THEMES = "themes";
@@ -35,6 +37,7 @@ export function drafterReads(db: Db, rfp_id: string): DrafterReads | null {
     kickoff: { answered, of: questions.length },
     notes: !!rfp.notes?.trim(),
     themes: themesSaved ? 0 : (latestWinThemes(db, rfp_id)?.themes.length ?? 0),
+    waived: kickoffWaiver(db, rfp_id) !== null,
   };
 }
 
@@ -53,7 +56,7 @@ export function drafterReadsWords(r: DrafterReads): { reads: string; advice: { b
   const notes = r.notes ? "the drafting notes" : "no drafting notes";
   const parts = [kickoff, themes, notes].filter((p): p is string => !!p);
   const reads = `They'll read ${list(parts)}.`;
-  return { reads, advice: of > 0 && answered < of ? { before: "Record the ", link: "kick-off", after: " first so the drafts read it." } : null };
+  return { reads, advice: of > 0 && answered < of && !r.waived ? { before: "Record the ", link: "kick-off", after: " first so the drafts read it." } : null };
 }
 
 /** The same sentence as plain words, for Ask's Plan view. */
@@ -90,7 +93,7 @@ export function draftRunReads(db: Db, run: { task_id: string; rfp_id: string | n
   const at = (path: string) => `/rfps/${run.rfp_id}${path}`;
   return [
     { label: "Kick-off answers", count: of("kickoff_answer").length, href: at("/plan#kickoff-h") },
-    ...(themes ? [{ label: "Win themes", count: themes.text.split("\n").filter((l) => l.startsWith("- ")).length, href: at("/plan") }] : []),
+    ...(themes ? [{ label: "Win themes", count: themes.text.split("\n").filter((l) => l.startsWith("- ")).length, href: at("/plan#kickoff-h") }] : []),
     { label: "Drafting notes", count: of("drafting_notes").length, presence: true, href: at("/drafting?notes=open") },
     { label: "Buyer answers", count: of("buyer_answer_this_question").length + of("buyer_answer_whole_rfp").length, href: at("/qa") },
     { label: "Expert replies", count: of("expert_reply").length, href: at(requirement ? `/drafting?requirement=${encodeURIComponent(requirement)}` : "/drafting") },

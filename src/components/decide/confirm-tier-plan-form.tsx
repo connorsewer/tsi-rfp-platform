@@ -111,7 +111,7 @@ export function ConfirmTierPlanForm({
           The plan was drafted for {label(plannedTier).toLowerCase()}. This records {label(tier).toLowerCase()} and redraws the plan for it; you confirm the new plan here.
         </p>
       ) : held ? (
-        <p className={HELP}>The kick-off answers are on the record. Confirming moves the RFP into drafting. {firstDrafts ?? "First drafts start on what the library covers."}</p>
+        <p className={HELP}>Kick-off answers are on the record. Confirming moves the RFP into drafting. {firstDrafts ?? "First drafts start on what the library covers."}</p>
       ) : (
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`${ids}-waiver`} className={FIELD_LABEL}>

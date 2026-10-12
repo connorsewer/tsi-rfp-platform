@@ -23,10 +23,14 @@ describe("what the drafts will read (D-194 3d)", () => {
     recordKickoffAnswers(db, { rfp_id, actor_id: "nikki.parker", answers: { problem: "Wait times.", solution: "Local staff.", competitors: "Acme" } });
     db.insert(S.workflow_events).values({ correlation_id: "c", rfp_id, event_type: "project_plan.generated", actor_type: "system", actor_id: "ai", metadata: { win_themes: [{ theme: "A", drawn_from: "x" }, { theme: "B", drawn_from: "y" }, { theme: "C", drawn_from: "z" }] } }).run();
     const r = drafterReads(db, rfp_id)!;
-    expect(r).toEqual({ kickoff: { answered: 2, of }, notes: false, themes: 3 });
+    expect(r).toEqual({ kickoff: { answered: 2, of }, notes: false, themes: 3, waived: false });
     const w = drafterReadsWords(r);
     expect(w.reads).toBe(`They'll read 2 of ${of} kick-off answers, 3 win themes and no drafting notes.`);
     expect(w.advice?.link).toBe("kick-off");
+
+    // A kick-off waived at confirm isn't asked for again.
+    db.insert(S.workflow_events).values({ correlation_id: "c", rfp_id, event_type: "kickoff.waived", actor_type: "user", actor_id: "nikki.parker", reason: null }).run();
+    expect(drafterReadsWords(drafterReads(db, rfp_id)!).advice).toBeNull();
   });
 
   it("reads the kick-off as a whole once every answer is in, and drops the drafted themes once the themes answer is saved", () => {
