@@ -6,6 +6,7 @@ import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventType } from "@/lib/domain/enums";
 import { recordEvent, type WorkflowEventInput } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
+import { wrapUntrusted } from "@/lib/ai-gateway/trust-boundary";
 import { reindexAll } from "@/lib/retrieve/fts";
 import { fixtureRegistryRows } from "@/lib/retrieve/import/facts-registry";
 
@@ -243,6 +244,21 @@ export function seedUiFixture(db: Db): UiFixture {
   const draftRun = crypto.randomUUID();
   db.insert(S.ai_runs)
     .values({ ai_run_id: draftRun, rfp_id: SGI, correlation_id: "fixture", task_id: "AI-TASK-009", task_version: "1", kind: "generate", provider: "openai", model_id: "gpt-6-sol", tier: "reasoning", prompt_hash: "fixture-draft", schema_version: "1", retrieval_snapshot_id: snapId, input_tokens: 14200, output_tokens: 1900, cost_usd: 0.1, latency_ms: 31000, status: "ok" } as never)
+    .run();
+  // D-194 3d: the prompt it was sent, so the run's evidence lists what the draft read.
+  db.insert(S.prompts)
+    .values({
+      prompt_hash: "fixture-draft",
+      task_id: "AI-TASK-009",
+      task_version: "1",
+      system_hash: "fixture",
+      user: wrapUntrusted([
+        { source_object_type: "kickoff_answer", source_object_id: "kickoff-problem", text: "What problem are we solving?\nClaims staff can't see who changed a policy record." },
+        { source_object_type: "kickoff_answer", source_object_id: "kickoff-solution", text: "What is our solution?\nRole-based access with quarterly reviews." },
+        { source_object_type: "win_themes", source_object_id: "win-themes", text: "- Canadian data residency\n- Audited access reviews\n- Local support hours" },
+        { source_object_type: "buyer_answer_whole_rfp", source_object_id: "fixture-buyer-answer", text: "TSI asked: Is pricing in CAD?\nThe buyer answered: Yes." },
+      ]),
+    })
     .run();
   const v1Text = (A.text as string).split(/\n\n/).filter((p: string) => !/4,900|HITRUST/.test(p)).join("\n\n");
   const cited = [...new Set((A.claims as Array<{ source_ids: string[] }>).flatMap((c) => c.source_ids))];

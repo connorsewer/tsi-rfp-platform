@@ -328,6 +328,21 @@ function RunCard({ data }: { data: RunEvidence }) {
           ["When", monthDayTime(run.generated_at, zone)],
         ]}
       />
+      {data.read && (
+        <section className="flex flex-col gap-1.5 border-t border-border pt-3">
+          <h3 className="text-table text-muted-foreground">What this draft read</h3>
+          <ul className="flex flex-col gap-1 text-table">
+            {data.read.map((l) => (
+              <li key={l.label} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3">
+                <TextLink href={l.href} className="w-fit">
+                  {l.label}
+                </TextLink>
+                {l.count ? <span className="tabular-nums">{l.count}</span> : <span className="text-tertiary">None</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {d.on.length > 0 && (
         <section className="flex flex-col gap-1.5 border-t border-border pt-3">
           <h3 className="text-table text-muted-foreground">What people did after</h3>

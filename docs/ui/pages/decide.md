@@ -68,7 +68,7 @@ Decision, with the pursue form open (SGI after the fact: recorded pursue over a 
 | Plan | Tasks | `DataTable` | plan page | `planFor().tasks`: title, task_type, owner_role, start_at, due_at, effort range, status | SGI: 21 tasks, all not started |
 | Plan | Required forms, approvals | lists with `StatePill` | plan page | `required_artifacts`, `REQUIRED_APPROVALS` | "Not recorded" is a neutral pill (was amber) |
 | Plan | Timeline | milestone list | plan page | `project_milestones` (8 for SGI) | Deadline row: bold + `flag` icon + "Deadline", not the blocked slab. "Past the deadline" is a neutral warning with icon |
-| Plan | Confirm tier and plan | `HumanActForm` inline | `components/decide/confirm-tier-plan-form.tsx` | `submitTierAndPlan`: tier, confirmed_by, override_reason, kickoff_waiver_reason | AI plan 3.5: one act. No preselected tier; override reason on a differing tier; a tier other than the plan's records the tier and redraws the plan |
+| Plan | Confirm tier and plan | `HumanActForm` inline | `components/decide/confirm-tier-plan-form.tsx` | `submitTierAndPlan`: tier, confirmed_by, override_reason, kickoff_waiver_reason | AI plan 3.5: one act. No preselected tier; override reason on a differing tier; a tier other than the plan's records the tier and redraws the plan. The first-drafts line ends with what the drafts will read (D-194 3d, `DrafterReads`) |
 
 ## States
 | State | What renders |
