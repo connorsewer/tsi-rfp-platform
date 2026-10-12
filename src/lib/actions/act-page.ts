@@ -41,6 +41,14 @@ export const ACT_PAGE: Record<string, string> = {
   bid_decision_record: "/rfps/[rfp_id]/decision",
   bid_decision_revise: "/rfps/[rfp_id]/decision",
   pre_decision_authorize: "/rfps/[rfp_id]/decision",
+  intake_review: "/intake/[intake_event_id]",
+  intake_route_link_again: "/intake/[intake_event_id]",
+  // A super admin's, so Who does it names the page for a writer.
+  person_add: "/people",
+  area_create: "/people",
+  area_set_cover: "/people",
+  area_rename: "/people",
+  area_remove: "/people",
 };
 
 /**
@@ -62,6 +70,8 @@ const PAGE_NAME: Record<string, string> = {
   "/today": "Today",
   "/rfps/[rfp_id]/package": "Files and checks",
   "/rfps/[rfp_id]/decision": "Decision",
+  "/intake/[intake_event_id]": "Intake item",
+  "/people": "People",
 };
 
 /** The name of the page an act is taken on, or null when it has none. */

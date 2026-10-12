@@ -478,6 +478,20 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   // The status line shows on every RFP page; Files and checks says what reading is doing (its view's `reading`).
   chain_step_retry: (r) => r && `/rfps/${r}/package`,
   chain_step_dismiss: (r) => r && `/rfps/${r}/package`,
+  intake_create: () => "/intake",
+  intake_classify: () => "/intake",
+  intake_classify_waiting: () => "/intake",
+  intake_check_mailbox: () => "/intake",
+  intake_add_to_rfp: (r) => r && `/rfps/${r}/package`,
+  intake_convert: () => "/rfps",
+  portal_watch_run: () => "/intake",
+  person_add: () => "/people",
+  area_create: () => "/people",
+  area_set_cover: () => "/people",
+  area_remove: () => "/people",
+  // The CRM link is the RFP header's; its timeline records the new record.
+  crm_create_record: (r) => r && `/rfps/${r}/timeline`,
+  crm_sync: () => "/rfps",
 };
 
 /** Where a card's act lands: its own page from `LANDS_ON`, else its first refresh path. */

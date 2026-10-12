@@ -1,9 +1,9 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
 import { crm } from "@/lib/crm/zoho";
-import { createCrmRecord, crmAccountContacts, previewCrmCreate, type CrmCreateInput, type CrmCreatePreview, type Result } from "@/lib/crm/create";
+import { crmAccountContacts, previewCrmCreate, type CrmCreateInput, type CrmCreatePreview, type Result } from "@/lib/crm/create";
+import { serverAction } from "@/lib/actions/server";
 import type { CrmPick } from "@/lib/crm/adapter";
 import { writer } from "@/lib/shell/me";
 
@@ -22,16 +22,15 @@ export async function crmAccountContactsAction(account_id: string): Promise<Resu
   return crmAccountContacts(crm(), account_id);
 }
 
-/** D-180. Creates the record the person saw. Any writer: whoever converted the item knows its buyer. */
-export async function createCrmRecordAction(input: Omit<CrmCreateInput, "actor_id">): Promise<Result<{ record_id: string; made: string[]; existing: boolean }>> {
-  const gate = await writer();
-  if (!gate.ok) return { ok: false, message: gate.message };
-  const id = (v: string | null) => v === null || /^\d{5,25}$/.test(v);
-  if (!id(input.owner_id) || !id(input.lead_id) || ("id" in input.account && !id(input.account.id)) || ("id" in input.contact && !id(input.contact.id))) {
-    return { ok: false, message: "That isn't a CRM record." };
-  }
-  const r = await createCrmRecord(getDb(), crm(), { ...input, actor_id: gate.me.actorId });
-  if (!r.ok) return r;
-  revalidatePath("/", "layout");
-  return { ok: true, value: { record_id: r.value.record_id, made: r.value.made, existing: r.value.existing } };
-}
+/** D-180. Creates the record the person saw. Any writer: whoever converted the item knows its buyer. Defined once in `lib/crm/crm-actions.ts`. */
+export const createCrmRecordAction = serverAction("crm_create_record", (input: Omit<CrmCreateInput, "actor_id">) => ({
+  rfp_id: input.rfp_id,
+  crm_account_id: "id" in input.account ? input.account.id : null,
+  new_account: "new" in input.account ? input.account.new : null,
+  crm_contact_id: "id" in input.contact ? input.contact.id : null,
+  contact_first_name: "new" in input.contact ? input.contact.new.first_name : null,
+  contact_last_name: "new" in input.contact ? input.contact.new.last_name : null,
+  contact_email: "new" in input.contact ? input.contact.new.email : null,
+  crm_owner_id: input.owner_id,
+  crm_lead_id: input.lead_id,
+}));

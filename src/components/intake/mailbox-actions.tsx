@@ -45,7 +45,8 @@ export function MailboxActions({
   /** From the server: where Check mailbox reads, or why it can't yet. */
   source: { ready: boolean; detail: string; env: string[] };
   importEmails: (formData: FormData) => Promise<MailboxActionResult>;
-  checkMailbox: () => Promise<MailboxActionResult>;
+  /** A refusal (a viewer, say) carries no lines; it reads as the mailbox not being read. */
+  checkMailbox: () => Promise<MailboxActionResult | { ok: false; error?: string }>;
   /** Open items with no reading yet, including ones the provider refused. */
   unread?: number;
   /** What one classifier read costs, about. */
@@ -73,7 +74,7 @@ export function MailboxActions({
   function runCheck() {
     startCheck(async () => {
       const next = await checkMailbox();
-      if (!next.ok) {
+      if (!next.ok || !("lines" in next)) {
         toast(source.ready ? (next.error ?? "The mailbox couldn't be read.") : `${source.detail}. It will read ${source.env.join(", ")}.`);
         return;
       }
@@ -92,7 +93,7 @@ export function MailboxActions({
   function readUnread() {
     startRead(async () => {
       const r = await classifyWaiting();
-      toast(r.notice ?? "Reading.");
+      toast(("notice" in r ? r.notice : undefined) ?? "Reading.");
       window.setTimeout(() => router.refresh(), 4000);
     });
   }

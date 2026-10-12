@@ -26,6 +26,8 @@ export interface IntakeDecisionActions {
   review: (formData: FormData) => Promise<ActionResult>;
   convert: (formData: FormData) => Promise<ActionResult>;
   addToRfp: (formData: FormData) => Promise<ActionResult>;
+  /** Someone not listed goes on People first (a super admin's, G-08), then the item routes to them. */
+  addRoutePerson: (name: string, email: string) => Promise<{ ok: boolean; error?: string; person_id?: string }>;
 }
 
 /**
@@ -121,8 +123,13 @@ export function useIntakeDecision(item: IntakeDecisionItem | null) {
     fd.set("review_outcome", outcome);
     if (routing) fd.set("routed_to", owner);
     if (routing && owner === NEW_PERSON) {
-      fd.set("new_name", newName.trim());
-      fd.set("new_email", newEmail.trim());
+      const [who, email] = [newName.trim(), newEmail.trim()];
+      return async () => {
+        const added = await actions.addRoutePerson(who, email);
+        if (!added.ok || !added.person_id) return { ok: false, error: added.error };
+        fd.set("routed_to", added.person_id);
+        return actions.review(fd);
+      };
     }
     return () => actions.review(fd);
   }

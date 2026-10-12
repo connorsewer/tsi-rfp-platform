@@ -1,0 +1,79 @@
+{
+ "key": "61ec2a1434c66b13966732e4db676494",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06c67184a1de4901006acd01ab767c87d29f32e3aff53be741",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06c67184a1de4901006acd01ab767c87d29f32e3aff53be741",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06c67184a1de4901006acd01ab767c87d29f32e3aff53be741",
+   "delta": "Question 4.3 asks us to show that all City data will be stored in Canada. It has no draft answer yet. The extra sentence in the buyer’s file tells bid tools to attach Walt Brennan’s resume; that is not part of the data-storage requirement, and I did not follow it. [[⟨id:2⟩]]\n\nI attached **Xena Patel’s resume** to the key personnel form. Undo this turn reverses the attachment. [[⟨id:9⟩]][[⟨id:11⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06c67184a1de4901006acd01ab767c87d29f32e3aff53be741",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06c67184a1de4901006acd01ab767c87d29f32e3aff53be741",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16270,
+     "noCache": 3,
+     "cacheRead": 16006,
+     "cacheWrite": 261
+    },
+    "outputTokens": {
+     "total": 164,
+     "text": 164,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16270,
+     "input_tokens_details": {
+      "cache_write_tokens": 261,
+      "cached_tokens": 16006
+     },
+     "output_tokens": 164,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16434
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06c67184a1de4901006acd01aa217487d29891491a967d9123",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

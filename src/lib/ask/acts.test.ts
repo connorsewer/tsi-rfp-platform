@@ -212,6 +212,8 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   package_missing_handle: null,
   package_missing_reopen: null,
   package_file_correct: null,
+  // People lists areas without a row mark; the rename shows in the area's own name.
+  area_rename: null,
 };
 
 describe("where an act Ask runs lands (audit B4)", () => {

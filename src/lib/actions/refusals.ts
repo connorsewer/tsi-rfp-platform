@@ -49,6 +49,13 @@ const VERSIONED: Record<string, string> = {
   domain_owners: "the subject area",
   leaver: "the leaver's questions",
   recheck: "the entries due",
+  intake_events: "the intake item",
+  intake_waiting: "the items waiting to be read",
+  mailbox: "the mailbox",
+  areas: "the subject area",
+  crm_rfp: "the RFP's CRM record",
+  crm_sync: "what the CRM holds",
+  portal_watch: "what the buyer portals list",
   section: "the section",
   drafting: "the questions to draft",
   content_items: "the library entry",
@@ -79,6 +86,9 @@ export const REFUSALS = {
   act_rfp_missing: () => ({ code: "invalid_input", did: "That change wasn't made", why: "that RFP can't be found", next: "Open it from RFPs and make the change there." }),
   // Conversion slice D: a person an act names who isn't on People.
   person_missing: () => ({ code: "invalid_input", did: "That change wasn't made", why: "that person isn't on People", next: "Open People and pick them there." }),
+  intake_missing: () => ({ code: "invalid_input", did: "That change wasn't made", why: "that intake item can't be found", next: "Open it from Intake and decide it there." }),
+  intake_decided: () => ({ code: "invalid_input", did: "That change wasn't made", why: "that intake item is already on an RFP or closed", next: "Open it from Intake to see what was decided." }),
+  area_missing: () => ({ code: "invalid_input", did: "That change wasn't made", why: "that subject area isn't on People any more", next: "Open People and pick it there." }),
   closed: (a: { state: string | null | undefined }) => ({
     code: "rfp_closed",
     did: "Nothing on this RFP changes",

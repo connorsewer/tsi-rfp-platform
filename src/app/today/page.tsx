@@ -46,7 +46,7 @@ import { TodayKeys } from "@/components/today/today-keys";
 import { confirmExtractedField } from "@/app/rfps/[rfp_id]/extraction/actions";
 import { attest, confirmChecks, setMethodAction } from "@/app/rfps/[rfp_id]/package/actions";
 import { recordTrustDecision } from "@/app/content/[id]/actions";
-import { addToRfp, convert, review, routeLinkAgain } from "@/app/intake/actions";
+import { addRoutePerson, addToRfp, convert, review, routeLinkAgain } from "@/app/intake/actions";
 import { seesSuperAdminEdits } from "@/lib/shell/me";
 import { openRfps } from "@/lib/intake/addenda";
 import { routeChoices } from "@/lib/intake/intake-view";
@@ -311,7 +311,7 @@ function ActDetail({ act, now, actor, actorId, nextHref, canAddPeople = false }:
     return <DirectoryGapsForm gaps={directoryGaps(db)} leavers={leaversWithWork(db)} people={roster} actorName={actor} head={head} name={nameDirectoryPerson} move={moveLeaverWork} />;
   }
   if (act.formKind === "classify_intake") {
-    return <IntakeInlineForm items={act.kind === "routed_intake" ? intakeQueue(db, [act.id.slice("routed_intake:".length)]) : intakeQueue(db)} rfps={openRfps(db)} people={routeChoices(db)} actorName={actor} nextHref={nextHref} head={head} actions={{ review, convert, addToRfp }} canAddPeople={canAddPeople} routeAgain={routeLinkAgain} />;
+    return <IntakeInlineForm items={act.kind === "routed_intake" ? intakeQueue(db, [act.id.slice("routed_intake:".length)]) : intakeQueue(db)} rfps={openRfps(db)} people={routeChoices(db)} actorName={actor} nextHref={nextHref} head={head} actions={{ review, convert, addToRfp, addRoutePerson }} canAddPeople={canAddPeople} routeAgain={routeLinkAgain} />;
   }
   if (act.formKind === "stage_form") {
     const form = StageActDetail({ db, act, actor, actorId, nextHref, head });

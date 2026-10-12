@@ -2,11 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
-import { addPerson, addSubjectArea, markLeft, markRejoined, removeSubjectArea, renameSubjectArea, setAreaPerson, updatePerson, type AreaKey } from "@/lib/people/directory";
+import { addPerson, markLeft, markRejoined, updatePerson, type AreaKey } from "@/lib/people/directory";
+import { serverAction } from "@/lib/actions/server";
 import { addLibraryDocument } from "@/lib/library/document-upload";
 import { turnOff } from "@/lib/auth/accounts";
-import { bulkAssignOwner } from "@/lib/library/bulk";
-import { areaEntries } from "@/lib/library/owner";
 import { operator, superAdmin } from "@/lib/shell/me";
 import { emailTouchesList, operatorEmails, personEmail, personOnList } from "@/lib/shell/operator";
 
@@ -54,16 +53,9 @@ export async function savePerson(fd: FormData): Promise<PeopleActionResult> {
 /**
  * Someone new, named from a picker (the RFP's owner, lead and writer): they go on the roster with
  * just a name, and their title and email can be added on People later. Hands back their id so
- * the picker can assign them in the same save.
+ * the picker can assign them in the same save. Defined once in `lib/people/area-actions.ts`.
  */
-export async function addPersonFromPicker(fd: FormData): Promise<PeopleActionResult & { person_id?: string }> {
-  const gate = await superAdmin();
-  if (!gate.ok) return gate;
-  const r = addPerson(getDb(), { name: field(fd, "name"), actor_id: gate.me.actorId });
-  if (!r.ok) return r;
-  revalidatePath("/", "layout");
-  return { ok: true, message: r.message, person_id: r.person_id };
-}
+export const addPersonFromPicker = serverAction("person_add", (fd: FormData) => ({ name: field(fd, "name") }));
 
 export async function setPersonLeft(fd: FormData): Promise<PeopleActionResult> {
   const gate = await superAdmin();
@@ -80,40 +72,14 @@ export async function setPersonLeft(fd: FormData): Promise<PeopleActionResult> {
   return refresh(r);
 }
 
-export async function setAreaCover(fd: FormData): Promise<PeopleActionResult> {
-  const gate = await superAdmin();
-  if (!gate.ok) return gate;
-  const role = field(fd, "role");
-  if (role !== "primary" && role !== "backup") return { ok: false, message: "Choose owner or backup." };
-  const db = getDb();
-  const a = area(fd);
-  const person_id = field(fd, "person_id") || null;
-  const r = setAreaPerson(db, { ...a, role, person_id, actor_id: gate.me.actorId });
-  // Audit A5-20: a new owner can take over the topic's entries the old owner held, or nobody did.
-  if (!r.ok || role !== "primary" || !person_id || field(fd, "move_entries") !== "1") return refresh(r);
-  const ids = areaEntries(db).of(a.domain, field(fd, "move_from") || null);
-  if (!ids.length) return refresh(r);
-  const moved = bulkAssignOwner(db, { ids, owner_id: person_id, actor_id: gate.me.actorId, reason: `New owner of ${a.subject ?? a.domain.replace(/_/g, " ")} on People.` });
-  return refresh({ ok: true, message: moved.ok ? `${r.message} ${moved.message}` : r.message });
-}
+/** The subject-area acts, each defined once in `lib/people/area-actions.ts` (WO-ask, conversion slice D). */
+export const setAreaCover = serverAction("area_set_cover", (fd: FormData) => ({ ...area(fd), role: field(fd, "role"), person_id: field(fd, "person_id") || null, move_entries: field(fd, "move_entries") === "1", move_from: field(fd, "move_from") || null }));
 
-export async function createSubjectArea(fd: FormData): Promise<PeopleActionResult> {
-  const gate = await superAdmin();
-  if (!gate.ok) return gate;
-  return refresh(addSubjectArea(getDb(), { ...area(fd), owner_id: field(fd, "owner_id"), backup_id: field(fd, "backup_id") || null, actor_id: gate.me.actorId }));
-}
+export const createSubjectArea = serverAction("area_create", (fd: FormData) => ({ ...area(fd), subject: field(fd, "subject"), owner_id: field(fd, "owner_id"), backup_id: field(fd, "backup_id") || null }));
 
-export async function renameArea(fd: FormData): Promise<PeopleActionResult> {
-  const gate = await superAdmin();
-  if (!gate.ok) return gate;
-  return refresh(renameSubjectArea(getDb(), { ...area(fd), to: field(fd, "to"), actor_id: gate.me.actorId }));
-}
+export const renameArea = serverAction("area_rename", (fd: FormData) => ({ ...area(fd), subject: field(fd, "subject"), to: field(fd, "to") }));
 
-export async function removeArea(fd: FormData): Promise<PeopleActionResult> {
-  const gate = await superAdmin();
-  if (!gate.ok) return gate;
-  return refresh(removeSubjectArea(getDb(), { ...area(fd), actor_id: gate.me.actorId }));
-}
+export const removeArea = serverAction("area_remove", (fd: FormData) => area(fd));
 
 /** D-097. A resume or bio for one person, filed on the People shelf where key personnel packs look. */
 export async function addPersonFile(fd: FormData): Promise<PeopleActionResult & { id?: string }> {

@@ -71,6 +71,7 @@ const SOURCES: Record<string, Source[]> = {
   writer_id: [{ file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ }],
   proposal_writer_ids: [{ file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ }],
   person_id: [{ file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ }],
+  intake_event_id: [{ file: `${VIEW}/intake.ts`, returns: /items: rows[^]*?return \{\n            id: r\.id,/ }],
 };
 
 /** Ids an act takes that no view or search returns, each with where it comes from instead. */
@@ -80,6 +81,11 @@ const ELSEWHERE: Record<string, string> = {
   // Conversion slice D.
   zoho_record_id: "Today's button sends it; Ask sends null, which takes the RFP's one open \"same RFP?\" question, named on the RFP's page.",
   job_id: "Only the status line's own buttons send it; Ask leaves it out and the act takes the step stopped on the line (slice C).",
+  // Conversion slice D, part 2. The CRM's own ids, never the app's: only the RFP page's CRM preview lists them.
+  crm_account_id: "The RFP page's CRM preview lists the buyer's accounts; Ask sends null and names a new account, or says to pick one there.",
+  crm_contact_id: "The RFP page's CRM preview lists the account's contacts; Ask sends null and gives a new contact's name, or says to pick one there.",
+  crm_owner_id: "A CRM user, picked in the RFP page's CRM preview; Ask sends null and the CRM's default owner takes it.",
+  crm_lead_id: "A CRM user, picked in the RFP page's CRM preview; Ask sends null and the record has no RFP lead.",
 };
 
 const idFields = () =>

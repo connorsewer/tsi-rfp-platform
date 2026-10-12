@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import type { RfpChoice } from "@/lib/intake/addenda";
 import type { IntakeDecisionItem, PersonChoice } from "@/lib/intake/intake-view";
 import { INTAKE_DECISIONS } from "@/lib/intake/outcomes";
-import { addToRfp, classify, convert, review, type RouteShare as RouteShareData } from "@/app/intake/actions";
+import { addRoutePerson, addToRfp, classify, convert, review, type RouteShare as RouteShareData } from "@/app/intake/actions";
 import { RouteShare } from "./route-share";
 import { IntakeDecisionFields, useIntakeDecision } from "./intake-decision";
 import { Recorder } from "@/components/shell/signed-in";
@@ -127,7 +127,7 @@ export function IntakeDecisionForm({
         if (d.missing || pending) return;
         setError(null);
         start(async () => {
-          const r = await d.submit({ review, convert, addToRfp }, item.id);
+          const r = await d.submit({ review, convert, addToRfp, addRoutePerson }, item.id);
           if (!r.ok) {
             setError(r.error ?? "The outcome wasn't recorded.");
             return;

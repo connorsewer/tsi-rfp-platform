@@ -220,6 +220,7 @@ const CASES: Record<
   },
   package_file_correct: { before: async (s) => packageFiles(s), input: (s) => ({ rfp_id: s.rfp_id, package_item_id: "pi-rfp", document_type: "addendum", required_for_response: true }), pages: PACKAGE_PAGE },
   package_set_method: { input: (s) => ({ rfp_id: s.rfp_id, method: "email" }), pages: PACKAGE_PAGE },
+  area_rename: { input: () => ({ domain: "claims", subject: "Medical billing", line_of_business: null, to: "Billing and claims" }), role: "super_admin", pages: () => ["/people"] },
 };
 
 /** Files and checks, for slice C's cases. */
@@ -833,6 +834,26 @@ describe("Undo this turn on an RFP's header and the expert directory (conversion
     const undone = undoTurn(s.db, atButton(), turn_id);
     expect(undone).toMatchObject({ ok: false, code: "moved_on", kept: [{ what: "Named Walt Okafor the backup for Medical billing", why: "Walt Okafor no longer covers that area, so there is nothing to take back." }, { what: "Marked Walt Okafor away through 2099-01-15" }] });
     expect(s.db.select().from(S.people).where(eq(S.people.person_id, "p-walt")).get()!.away_until).toBe("2099-02-01");
+  });
+
+  it("keeps a renamed subject area's name once another area has taken the old one", async () => {
+    const s = setup();
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    const admin = { ...asAsk, role: "super_admin" as const };
+    await run(s.db, "area_rename", admin, { domain: "claims", subject: "Medical billing", line_of_business: null, to: "Billing and claims" });
+    s.db.insert(S.domain_owners).values({ person_id: "p-walt", domain: "claims", subdomain: "Medical billing", role_type: "primary" }).run();
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: false, code: "moved_on", kept: [{ what: "Renamed “Medical billing” to “Billing and claims”", why: "Another subject area is called Medical billing now, so this one keeps its new name." }] });
+    expect(s.db.select().from(S.domain_owners).where(eq(S.domain_owners.person_id, "p-neil")).get()!.subdomain).toBe("Billing and claims");
+  });
+
+  it("refuses a rename of an area that is gone, or to the name it has", async () => {
+    const s = setup();
+    const { asAsk } = turnOf(s.db, s.rfp_id);
+    const admin = { ...asAsk, role: "super_admin" as const };
+    const rename = REGISTRY.area_rename as unknown as ActionDef;
+    expect(await runAction(rename, admin, { domain: "claims", subject: "Dental", line_of_business: null, to: "Teeth" }, { db: s.db })).toMatchObject({ ok: false, code: "invalid_input", message: expect.stringContaining("isn't on People any more") });
+    expect(await runAction(rename, admin, { domain: "claims", subject: "Medical billing", line_of_business: null, to: "Medical billing" }, { db: s.db })).toMatchObject({ ok: false, code: "invalid_input" });
+    expect(await runAction(rename, asAsk, { domain: "claims", subject: "Medical billing", line_of_business: null, to: "Billing" }, { db: s.db })).toMatchObject({ ok: false, code: "not_allowed" });
   });
 
   it("refuses a person who isn't on People, before anything is written", async () => {

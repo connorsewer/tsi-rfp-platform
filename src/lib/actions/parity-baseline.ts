@@ -43,17 +43,6 @@ export const NOT_YET: readonly string[] = [
   "app/content/bulk-actions.ts undoBulk",
   // app/content/review/actions.ts
   "app/content/review/actions.ts recordReview",
-  // app/intake/actions.ts
-  "app/intake/actions.ts addToRfp",
-  "app/intake/actions.ts checkMailbox",
-  "app/intake/actions.ts classify",
-  "app/intake/actions.ts classifyWaiting",
-  "app/intake/actions.ts convert",
-  "app/intake/actions.ts createIntake",
-  "app/intake/actions.ts review",
-  "app/intake/actions.ts routeLinkAgain",
-  // app/rfps/[rfp_id]/crm-actions.ts
-  "app/rfps/[rfp_id]/crm-actions.ts createCrmRecordAction",
   // app/rfps/[rfp_id]/extraction/actions.ts
   "app/rfps/[rfp_id]/extraction/actions.ts confirmExtractedField",
   // app/rfps/[rfp_id]/qa/actions.ts
@@ -91,14 +80,4 @@ export const NOT_YET: readonly string[] = [
   "app/rfps/[rfp_id]/submission/debrief/actions.ts readNotesAction",
   "app/rfps/[rfp_id]/submission/debrief/actions.ts submitAnswerMark",
   "app/rfps/[rfp_id]/submission/debrief/actions.ts submitDebrief",
-  // app/settings/crm/actions.ts
-  "app/settings/crm/actions.ts runCrmSync",
-  // app/settings/people/actions.ts
-  "app/settings/people/actions.ts addPersonFromPicker",
-  "app/settings/people/actions.ts createSubjectArea",
-  "app/settings/people/actions.ts removeArea",
-  "app/settings/people/actions.ts renameArea",
-  "app/settings/people/actions.ts setAreaCover",
-  // app/settings/system/portals/actions.ts
-  "app/settings/system/portals/actions.ts runPortalWatch",
 ];
