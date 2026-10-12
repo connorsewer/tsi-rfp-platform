@@ -321,7 +321,7 @@ One migration, owned by Ask.
   - *confirm* becomes a request on a person's Today, through the request lane: `ask_person` names a writer's confirm act and its input, checked when filed and again when read, and the request opens the act's page, where the person does it (S2f-2);
   - the line has no door.
 
-  Each lane keeps its caps. The agent acts as itself for its key's person, capped at writer; its card is bound to that person when made, and only they press it, as them, through the same `press` as Ask's cards. The reads stay, and five of the surface's own writes stay until their areas define them (`KEPT_OPS`).
+  Each lane keeps its caps. The agent acts as itself for its key's person, capped at writer; its card is bound to that person when made, and only they press it, as them, through the same `press` as Ask's cards. The reads stay, and four of the surface's own writes stay until their areas define them (`KEPT_OPS`); confirming a field retired to a request for `extracted_field_confirm` (slice C).
 
 ## Step 3: confirm cards and projects, after Writer W3
 
