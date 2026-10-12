@@ -367,4 +367,18 @@ describe("an expert question's due date, link and answer", () => {
     expect(JSON.stringify(again)).not.toContain("/r/");
     expect(again).not.toHaveProperty("path");
   });
+
+  it("says on Ask's always-human card what approving sends and to whom, and refuses a question that needs no link (WO-ask step 3)", async () => {
+    const s = await drafted();
+    const { asAsk } = turnOf(s.db, s.rfp_id);
+    expect(SEND.person).toEqual([]);
+    expect(await SEND.preview!({ rfp_id: s.rfp_id, sme_question_id: s.id, sme_person_id: null }, { db: s.db, principal: asAsk })).toMatchObject({
+      says: "Approve sending the expert question to Neil Brooks about 4.2, under your name, and make their review link, shown once to paste",
+      versions: { [`sme_questions:${s.id}`]: expect.any(String) },
+    });
+    await runAction(SEND, atButton, { rfp_id: s.rfp_id, sme_question_id: s.id, sme_person_id: null }, { db: s.db });
+    expect(await SEND.preview!({ rfp_id: s.rfp_id, sme_question_id: s.id, sme_person_id: null }, { db: s.db, principal: asAsk })).toMatchObject({ says: "Make a new review link for the expert question to Neil Brooks about 4.2, shown once to paste" });
+    s.db.update(S.sme_questions).set({ status: "withdrawn" }).run();
+    expect(await SEND.preview!({ rfp_id: s.rfp_id, sme_question_id: s.id, sme_person_id: null }, { db: s.db, principal: asAsk })).toMatchObject({ ok: false, message: "This question is withdrawn. It needs no link." });
+  });
 });

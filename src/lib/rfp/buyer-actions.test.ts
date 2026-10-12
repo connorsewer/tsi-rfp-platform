@@ -115,6 +115,22 @@ describe("Q&A's acts", () => {
     expect(await act("addendum_answer_drop").preview!({ rfp_id: s.rfp_id, key: "a9" }, ctx)).toMatchObject({ ok: false, message: expect.stringMatching(/^That answer was already recorded or dropped/) });
   });
 
+  it("list each draft on Ask's always-human card for the person to uncheck, and refuse one already sent (WO-ask step 3)", async () => {
+    const s = setup();
+    for (const question of ["May references be from 2024?", "Is pricing fixed?"]) await runAction(act("buyer_question_add"), atButton, { rfp_id: s.rfp_id, requirement_id: null, question }, { db: s.db });
+    const [a, b] = s.db.select().from(S.buyer_questions).all();
+    const ctx = { db: s.db, principal: asAsk };
+    const sent = act("buyer_questions_mark_sent");
+    expect(sent.items).toBe("buyer_question_ids");
+    expect(await sent.preview!({ rfp_id: s.rfp_id, buyer_question_ids: [a.buyer_question_id, b.buyer_question_id] }, ctx)).toMatchObject({
+      says: "Record that 2 questions for the buyer went to the buyer outside the app, under your name",
+      shows: { items: [{ id: a.buyer_question_id, label: "May references be from 2024?" }, { id: b.buyer_question_id, label: "Is pricing fixed?" }] },
+    });
+    s.db.update(S.buyer_questions).set({ status: "sent" }).run();
+    expect(await sent.preview!({ rfp_id: s.rfp_id, buyer_question_ids: [a.buyer_question_id] }, ctx)).toMatchObject({ ok: false, message: "Those were already sent. Read Q&A again to see where they stand." });
+    expect(await sent.preview!({ rfp_id: s.rfp_id, buyer_question_ids: [] }, ctx)).toMatchObject({ ok: false, message: "Pick the questions you sent." });
+  });
+
   it("refuse a question on another RFP as if it weren't there", async () => {
     const s = setup();
     await runAction(act("buyer_question_add"), atButton, { rfp_id: s.rfp_id, requirement_id: null, question: "May references be from 2024?" }, { db: s.db });
