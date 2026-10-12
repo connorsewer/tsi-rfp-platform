@@ -11,7 +11,8 @@ export function formatDeadline(iso: string | null, timezone: string | null): str
   // The zone as people say it ("EDT"), never its id (DESIGN.md Voice); a label no clock reads stays as the buyer wrote it.
   const own = validZone(timezone);
   const said = own && new Intl.DateTimeFormat("en-US", { timeZone: own, timeZoneName: "short" }).formatToParts(d).find((p) => p.type === "timeZoneName")?.value;
-  return `${date} ${said || timezone}`;
+  // An offset zone ("GMT-3") wraps as one word: its sign takes a hyphen no line breaks at.
+  return `${date} ${said ? said.replace(/[-\u2212]/g, "\u2011") : timezone}`;
 }
 
 /** True once the deadline's moment has gone by, even on the day itself. */

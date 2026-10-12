@@ -64,6 +64,8 @@ describe("deadline display and countdowns", () => {
     // The zone as people say it, never its id; a label no clock reads stays as written.
     expect(formatDeadline(LATE_OCT_15, "America/Los_Angeles")).toBe("Oct 15, 2026 PDT");
     expect(formatDeadline(LATE_OCT_15, "local time")).toBe("Oct 15, 2026 local time");
+    // A zone with no name of its own says its offset, and wraps as one word.
+    expect(formatDeadline(LATE_OCT_15, "America/Argentina/Buenos_Aires")).toBe("Oct 16, 2026 GMT\u20113");
     // No zone named: the team's clock, Central by default (D-164).
     expect(formatDeadlineTime(LATE_OCT_15, null)).toBe("Oct 15, 10:59 PM CDT");
     expect(formatDeadlineTime("2026-10-03T19:00:00.000Z", "CST")).toBe("Oct 3, 2:00 PM CDT");
