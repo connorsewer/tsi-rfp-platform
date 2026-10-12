@@ -42,26 +42,30 @@ function actsStamp(db: Db): string {
   return Object.values(r ?? {}).join("|");
 }
 
-const todays = new WeakMap<Db, Map<string, { key: string; n: number }>>();
+const memo = new WeakMap<Db, Map<string, { key: string; acts: Act[] }>>();
 
 /**
- * Audit N3. The rail's Today count, worked out once per viewer until something is written or the
- * minute turns (acts go due and overdue with the clock), not on every page and every shell poll,
- * as `inboxCount` does. So the rail can trail the clock by up to a minute. The Today page itself
- * still reads its acts fresh.
+ * Audit N3. A viewer's Today acts for the rail, worked out once per viewer until something is
+ * written or the minute turns (acts go due and overdue with the clock), not on every page and every
+ * shell poll, as `inboxCount` does. So the rail can trail the clock by up to a minute. The Today
+ * page itself still reads its acts fresh. The Today count and the rail's own RFPs (rail-rfps.ts)
+ * both read it, so one shell read works the acts out at most once.
  */
-export function todayCount(db: Db, who: string | Viewer, now: Date = new Date()): number {
+export function railActs(db: Db, who: string | Viewer, now: Date = new Date()): Act[] {
   const viewer = asViewer(who);
   const whoKey = `${viewer.keeper ? "keeper" : "-"}:${viewer.ids.join(",")}`;
   const key = `${actsStamp(db)}|${now.toISOString().slice(0, 16)}`;
-  let byViewer = todays.get(db);
-  if (!byViewer) todays.set(db, (byViewer = new Map()));
+  let byViewer = memo.get(db);
+  if (!byViewer) memo.set(db, (byViewer = new Map()));
   const hit = byViewer.get(whoKey);
-  if (hit && hit.key === key) return hit.n;
-  const n = dueCount(openActs(db, viewer, now));
-  byViewer.set(whoKey, { key, n });
-  return n;
+  if (hit && hit.key === key) return hit.acts;
+  const acts = openActs(db, viewer, now);
+  byViewer.set(whoKey, { key, acts });
+  return acts;
 }
+
+/** The rail's Today count, from `railActs`. */
+export const todayCount = (db: Db, who: string | Viewer, now: Date = new Date()): number => dueCount(railActs(db, who, now));
 
 /** `acts` is the request's own Today list when the caller already has it (audit T-07). */
 export function railCounts(db: Db, actorId: string | Viewer, now: Date = new Date(), acts?: Act[]): RailCounts {

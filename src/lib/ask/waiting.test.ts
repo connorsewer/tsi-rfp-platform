@@ -4,7 +4,7 @@ import type { Principal } from "@/lib/actions/principal";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { endTurn, openConversation, startTurn, type Part } from "./store";
-import { askWaiting } from "./waiting";
+import { askWaiting, waitingConversations } from "./waiting";
 
 // Ask UI, Needs you: the top bar's Ask button carries a blue dot while something in Ask waits on the person.
 
@@ -90,5 +90,22 @@ describe("whether Ask waits on the person", () => {
     expect(askWaiting(db, "neil.brooks")).toBe(conversation_id);
     turn(neil, conversation_id, "done");
     expect(askWaiting(db, "neil.brooks")).toBeNull();
+  });
+});
+
+describe("waitingConversations (sidebar v2's dots)", () => {
+  it("names every conversation that waits on the person, newest first, and the first is askWaiting's", () => {
+    const { db, convo, turn, card } = setup();
+    const stopped = convo(neil);
+    turn(neil, stopped, "needs_you");
+    const carded = conversationOf(db, card(neil));
+    const answered = convo(neil);
+    turn(neil, answered, "needs_you");
+    turn(neil, answered, "done");
+    const theirs = convo(joanna);
+    turn(joanna, theirs, "needs_you");
+    const all = waitingConversations(db, "neil.brooks");
+    expect(new Set(all)).toEqual(new Set([stopped, carded]));
+    expect(all[0]).toBe(askWaiting(db, "neil.brooks"));
   });
 });

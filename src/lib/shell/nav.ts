@@ -39,6 +39,12 @@ export const NAV_PLACES: NavPlace[] = [
   },
 ];
 
+/** Sidebar v2: the rail's two groups under the places, each shown only when it has a row. */
+export const RAIL_GROUPS = { rfps: "Your RFPs", conversations: "Conversations" } as const;
+
+/** Sidebar v2, audit condition 5: a dotted row's words, the Ask button's own. */
+export const WAITING_WORDS = "something is waiting for you";
+
 /** Library pages the palette can open by name, now that they are tabs rather than rail items. */
 export const LIBRARY_PAGES: Array<{ href: string; label: string }> = [
   { href: "/content/review", label: "Library review queue" },

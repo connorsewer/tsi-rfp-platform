@@ -4,7 +4,8 @@ import { rfpShortName } from "@/lib/rfp/short-name";
 import type { Db } from "@/lib/domain/db";
 import { content_items, jobs, rfp_opportunities } from "@/lib/domain/schema";
 import type { Act, Viewer } from "@/lib/today/acts";
-import { railCounts, type RailCounts } from "./counts";
+import { railActs, railCounts, type RailCounts } from "./counts";
+import { railRfps, type RailRfp } from "./rail-rfps";
 import { isDemoMode } from "./demo";
 import { QUIET_KINDS } from "@/lib/chain/queue";
 import { hintFor } from "@/lib/tour/hints";
@@ -13,7 +14,8 @@ import type { Me, Role } from "@/lib/auth/accounts";
 import { tourSampleRfp } from "@/lib/tour/sample";
 import { tourHref } from "@/lib/tour/steps";
 import { askOn } from "@/lib/ask/flag";
-import { askWaiting } from "@/lib/ask/waiting";
+import { waitingConversations } from "@/lib/ask/waiting";
+import { conversationsFor } from "@/lib/ask/store";
 import { askEnded, askRunning } from "./away";
 import type { AskEnded, AskRunning } from "./away-words";
 
@@ -44,6 +46,30 @@ export interface ShellState {
   askRunning: AskRunning | null;
   /** R10: how the turn the browser watched running came out (`watch`), matched by its id. Null until it ends, and while Ask is off. */
   askEnded: AskEnded | null;
+  /** Sidebar v2: the rail's "Your RFPs", sorted by what needs the person (rail-rfps.ts). */
+  railRfps: RailRfp[];
+  /** Sidebar v2: the rail's "Conversations", the person's last few, pinned first. Empty while Ask is off (H5). */
+  railConversations: RailConversation[];
+}
+
+/** A conversation row in the rail: its name, and whether something in it waits on the person (`askWaiting`'s rule). */
+export interface RailConversation {
+  id: string;
+  title: string;
+  waiting: boolean;
+}
+
+/** At most this many conversations show in the rail. */
+export const RAIL_CONVERSATIONS = 4;
+
+function railConversations(db: Db, actor_id: string, waitingIds: string[]): RailConversation[] {
+  const waiting = new Set(waitingIds);
+  return conversationsFor(db, { actor_id }, RAIL_CONVERSATIONS, { pinnedFirst: true }).map((c) => ({
+    id: c.conversation_id,
+    // Ask's own list says the same of a conversation with no name yet (conversations.tsx).
+    title: c.title ?? "A conversation",
+    waiting: waiting.has(c.conversation_id),
+  }));
 }
 
 /** The page hint for this person on this path, with "Show me" pointed at the page's tour card. */
@@ -70,9 +96,13 @@ export function shellState(db: Db, path: string, actorId: string | Viewer, acts?
     .where(and(inArray(jobs.status, ["queued", "running"]), notInArray(jobs.kind, [...QUIET_KINDS])))
     .all()
     .filter((j) => !rfpId || j.rfp_id !== rfpId);
+  const now = new Date();
+  // One Today computation serves the count and the RFP rows: the request's own, or the rail's memo (audit N3, T-07).
+  const mine = acts ?? railActs(db, actorId, now);
+  const waiting = asking ? waitingConversations(db, me.actorId) : [];
   return {
     path,
-    counts: railCounts(db, actorId, new Date(), acts),
+    counts: railCounts(db, actorId, now, mine),
     rfpId,
     rfpName: rfp ? rfpShortName(rfp) : null,
     itemId,
@@ -80,8 +110,10 @@ export function shellState(db: Db, path: string, actorId: string | Viewer, acts?
     jobs: running.map((j) => j.progress_message ?? `${label(j.kind)} running`),
     demo: isDemoMode(),
     onboarding: { role: me?.role ?? "viewer", chaptersDone: started.chaptersDone, hint: me ? pageHint(db, path, started.hintsSeen) : null },
-    askWaiting: asking ? askWaiting(db, me.actorId) : null,
+    askWaiting: waiting[0] ?? null,
     askRunning: asking ? askRunning(db, me.actorId) : null,
     askEnded: asking && watch ? askEnded(db, me.actorId, watch) : null,
+    railRfps: railRfps(db, actorId, mine, now),
+    railConversations: asking ? railConversations(db, me.actorId, waiting) : [],
   };
 }
