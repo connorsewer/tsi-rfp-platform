@@ -16,6 +16,8 @@ import { REGISTRY_ACTIONS } from "@/lib/facts/registry-actions";
 import { PACKAGE_ACTIONS } from "@/lib/ingest/package-actions";
 import { DECISION_ACTIONS } from "@/lib/decide/decision-actions";
 import { STEP_ACTIONS } from "@/lib/chain/step-actions";
+import { DEBRIEF_ACTIONS } from "@/lib/outcomes/debrief-actions";
+import { FIELD_ACTIONS } from "@/lib/extract/field-actions";
 import type { GateSet } from "@/lib/shell/action-scan";
 import type { ActionDef } from "./define";
 
@@ -44,6 +46,8 @@ export const REGISTRY = {
   ...PACKAGE_ACTIONS,
   ...DECISION_ACTIONS,
   ...STEP_ACTIONS,
+  ...DEBRIEF_ACTIONS,
+  ...FIELD_ACTIONS,
 };
 
 export type Registry = typeof REGISTRY;

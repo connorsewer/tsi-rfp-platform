@@ -55,6 +55,8 @@ const SOURCES: Record<string, Source[]> = {
     { file: `${VIEW}/package.ts`, returns: /files: p\.items\.map\(\(i\) => \{[^]*?return \{\n          id: i\.package_item_id,/ },
     { file: `${VIEW}/package.ts`, returns: /addenda_to_check: p\.addenda\.map\(\(a\) => \(\{\n        id: a\.package_item_id,/ },
   ],
+  // A debrief to correct, by the id Debrief lists it under (slice C).
+  debrief_id: [{ file: `${VIEW}/debrief.ts`, returns: /debriefs: p\.all\.map\(\(d\) => \(\{ id: d\.debrief_id,/ }],
   // Several rows at once, as the Requirements list returns them.
   requirement_ids: [{ file: `${VIEW}/requirements.ts`, returns: /rows: matches\.map\(\(r\) => row\(r, lines\)\)/ }],
   // The row after it in the Requirements list, as the list returns it.

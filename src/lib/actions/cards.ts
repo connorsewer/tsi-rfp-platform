@@ -474,6 +474,14 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   // The status line shows on every RFP page; Files and checks says what reading is doing (its view's `reading`).
   chain_step_retry: (r) => r && `/rfps/${r}/package`,
   chain_step_dismiss: (r) => r && `/rfps/${r}/package`,
+  // Slice C, Submit: Final QA's start and read on Final QA, the placements on the Checklist's matrix, the debrief on Debrief.
+  final_qa_start: (r) => r && `/rfps/${r}/review/final-qa`,
+  response_read_again: (r) => r && `/rfps/${r}/review/final-qa`,
+  placements_suggest: (r) => r && `/rfps/${r}/submission`,
+  debrief_record: (r) => r && `/rfps/${r}/submission/debrief`,
+  debrief_edit: (r) => r && `/rfps/${r}/submission/debrief`,
+  debrief_mark_answer: (r) => r && `/rfps/${r}/submission/debrief`,
+  debrief_read_notes: (r) => r && `/rfps/${r}/submission/debrief`,
 };
 
 /** Where a card's act lands: its own page from `LANDS_ON`, else its first refresh path. */

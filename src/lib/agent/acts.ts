@@ -87,7 +87,7 @@ export const KEPT_OPS: Readonly<Record<string, string>> = {
   edit_answer: "Draft's own edit (review/actions.ts saveEdit) is still on the parity baseline.",
   write_answer: "Writing an answer by hand (writeAnswer) is still on the parity baseline.",
   record_sme_reply: "Recording an expert's reply (recordQuestionAnswer) is still on the parity baseline.",
-  confirm_field: "Confirming a field (confirmExtractedField) is still on the parity baseline.",
+  confirm_field: "Confirming a field is defined now (extracted_field_confirm) but as a person's word with no tool, so the agent keeps its own op until the Ask thread decides (slice C).",
   ask_person: "The request lane itself (D-079).",
 };
 
