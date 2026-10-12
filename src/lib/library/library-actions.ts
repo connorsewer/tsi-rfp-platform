@@ -1,0 +1,997 @@
+import { randomUUID } from "node:crypto";
+import { eq, inArray } from "drizzle-orm";
+import { z } from "zod";
+import { defineAction, type ActionPreview } from "@/lib/actions/define";
+import { digest, quoted } from "@/lib/actions/preview";
+import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
+import { judge } from "@/lib/ai-gateway/judge";
+import { decideProposed, pageDecision } from "@/lib/changes/proposed";
+import type { Db } from "@/lib/domain/db";
+import { content_items, people } from "@/lib/domain/schema";
+import { APPROVED_TRUST } from "@/lib/retrieve/trust";
+import { isRetired } from "@/lib/domain/trust-sets";
+import { emailLink, linkNote } from "@/lib/email/send";
+import { emailOn } from "@/lib/email/setting";
+import { decideFactEdits, factEdits } from "@/lib/facts/edits";
+import { domainTagsFor } from "@/lib/retrieve/domains";
+import { keepSeparate } from "@/lib/retrieve/refine";
+import { createReviewRequest } from "@/lib/review/review-links";
+import { endOfDayOrNull } from "@/lib/time/zone";
+import { bulkAssignOwner, bulkRetag, bulkSetReviewDate, bulkTrustDecision, undoBulkChange, BULK_TRUST_CHOICES, BULK_TRUST_SPEC, TAG_FIELDS, type TagField } from "./bulk";
+import { TAG_VALUES } from "./bulk-choices";
+import { cleanupStatus, latestCleanupJob, startCleanup } from "./cleanup-run";
+import { comparePair, resolvePair } from "./compare";
+import { createContentItem, editContentItem } from "./edit";
+import { decideEditProposal, editProposals, lastEditSweep, runEditProposalSweep } from "./edit-proposals";
+import { acceptSuggestions, editAndApprove, openSuggestions, replaceEntry, setEntryRecheck, setEntryTags, setEntryType, SETTABLE_TYPES } from "./entry-acts";
+import { decideCandidate, inboxReadEstimate, libraryInbox, readInboxMatches } from "./inbox";
+import { assignContentOwner } from "./owner";
+import { acceptOwnerSuggestions, suggestedEntries } from "./owner-suggest";
+import { createReviewPacket } from "./recheck-packets";
+import { applyReplace, previewReplace } from "./replace";
+import { RESTRICTED_REASONS, restrictedOf, restrictedWords, setRestricted } from "./restricted";
+import { ENTRY_CADENCES, isEntryCadence } from "./review-cadence";
+import { isJobLive } from "@/lib/extract/jobs";
+import { reviewDateIso } from "./bulk";
+import { ENTRY_CHOICES, entryChoiceSpec } from "./trust-decision";
+import { recordTrustDecisionCore } from "./trust-decision-record";
+
+/**
+ * The Library's acts, defined once (WO-ask, conversion slice B): an entry's page, the Library's bulk
+ * changes, its Inbox, owners and review queue. None belongs to an RFP, so none has a closed check.
+ *
+ * - An entry's own fields (owner, topics, line of business, type, recheck, restricted mark, words)
+ *   and the bulk changes of owner, tags and review date run, and Undo this turn takes them back
+ *   (`./library-undo`).
+ * - What can't be taken back goes on a card a person presses: a new entry, a fold undone, the edit
+ *   sweep, the Inbox's decisions, find and replace, and the two paid reads (cleanup, Jev's read).
+ * - Every trust decision is a person's word on the ledger (rule 12: AI never approves), so it is a
+ *   confirm act, and so is a review link, which a person opens with no account.
+ * - Deciding a proposed change and the bulk toast's own Undo are a person's, never Ask's.
+ */
+
+type Preview = ActionPreview | ActionRefusal;
+type Item = typeof content_items.$inferSelect;
+type Said = { ok: true; message: string };
+
+const nope = (message: string) => refuse("invalid_input", message);
+/** A library function's own refusal, in the one shape: a missing entry or a change that changes nothing refuses, never reads as done (H6). */
+const said = <R extends { ok: boolean; message: string }>(r: R): R | ActionRefusal => (r.ok ? r : nope(r.message));
+
+const content_item_id = z.string().min(1).describe("The library entry's id, from the Library, the entry's page or app_search.");
+const content_item_ids = z.array(z.string().min(1)).min(1, { error: "Pick the entries to change." }).describe("The library entries' ids, from the Library or app_search.");
+const person_id = z.string().min(1).describe("A person's id, from the People list or app_search.");
+const reason = z.string().nullish().describe("Why, in the person's words, or null for none.");
+const due_at = z.string().nullish().describe("The date it's due, as YYYY-MM-DD, or null for none.");
+
+const entryOf = (db: Db, id: string): Item | undefined => db.select().from(content_items).where(eq(content_items.content_item_id, id)).get();
+const entriesOf = (db: Db, ids: readonly string[]): Item[] => {
+  const unique = [...new Set(ids)];
+  const out: Item[] = [];
+  for (let i = 0; i < unique.length; i += 500) out.push(...db.select().from(content_items).where(inArray(content_items.content_item_id, unique.slice(i, i + 500))).all());
+  return out;
+};
+const nameOf = (db: Db, id: string) => db.select({ name: people.name }).from(people).where(eq(people.person_id, id)).get()?.name;
+const MISSING = "No such library item.";
+
+/** An entry's title is a document's words until someone has reviewed it, so a card's sentence that names it comes back labelled. */
+const fromOf = (items: readonly { trust_status: string }[]) => (items.some((i) => i.trust_status === "imported_unreviewed") ? { from: "library_import" as const } : {});
+const entries = (n: number) => `${n.toLocaleString("en-US")} ${n === 1 ? "entry" : "entries"}`;
+const titled = (i: Pick<Item, "title">) => quoted(i.title.trim());
+const isApproved = (trust: string) => (APPROVED_TRUST as readonly string[]).includes(trust);
+const entryPages = (id: string) => ["/content", `/content/${id}`];
+const library = () => ["/content"];
+
+/** Each picked entry at the fields a bulk change reads, so a press refuses `moved_on` once any of them moved. */
+const versionsOf = (rows: readonly Item[], fields: (r: Item) => unknown[]) => Object.fromEntries(rows.map((r) => [`content_items:${r.content_item_id}`, digest(...fields(r))]));
+/** The first few titles a bulk card names. */
+const sample = (rows: readonly Item[]) => rows.slice(0, 12).map((r) => r.title);
+
+// ------------------------------------------------------------------ previews: an entry's own fields
+
+function ownerPreview(db: Db, i: { content_item_id: string; owner_id: string | null }): Preview {
+  const item = entryOf(db, i.content_item_id);
+  if (!item) return nope(MISSING);
+  const owner = i.owner_id?.trim() || null;
+  const name = owner ? nameOf(db, owner) : null;
+  if (owner && !name) return nope("That person isn't in the roster.");
+  if ((item.owner_id ?? null) === owner) return nope("That's already the owner.");
+  return {
+    says: owner ? `Make ${name} the owner of ${titled(item)}` : `Clear the owner of ${titled(item)}`,
+    shows: { entry: item.title, before: item.owner_id ? (nameOf(db, item.owner_id) ?? item.owner_id) : null, after: name },
+    versions: { [`content_items:${item.content_item_id}`]: digest(item.owner_id) },
+    ...fromOf([item]),
+  };
+}
+
+const FIELD_WORDS: Record<TagField, string> = { topic: "topics", lob: "line of business" };
+
+function tagsPreview(db: Db, i: { content_item_id: string; field: TagField; values: string[] }): Preview {
+  const item = entryOf(db, i.content_item_id);
+  if (!item) return nope(MISSING);
+  const want = [...new Set(i.values)];
+  const unknown = want.find((v) => !TAG_VALUES[i.field].includes(v));
+  if (unknown) return nope(`"${unknown}" isn't one of the ${i.field === "topic" ? "topics" : "lines of business"}.`);
+  const before = item[TAG_FIELDS[i.field]] ?? [];
+  if (want.length === before.length && want.every((v) => before.includes(v))) return nope("Nothing changed.");
+  return {
+    says: `Set the ${FIELD_WORDS[i.field]} of ${titled(item)} to ${want.length ? want.join(", ") : "none"}`,
+    shows: { entry: item.title, before, after: want },
+    versions: { [`content_items:${item.content_item_id}`]: digest(before) },
+    ...fromOf([item]),
+  };
+}
+
+function typePreview(db: Db, i: { content_item_id: string; content_type: string }): Preview {
+  const item = entryOf(db, i.content_item_id);
+  if (!item) return nope(MISSING);
+  if (!(SETTABLE_TYPES as readonly string[]).includes(item.content_type)) return nope("A document's type comes from its file.");
+  if (item.content_type === i.content_type) return nope("Nothing changed.");
+  return {
+    says: `Make ${titled(item)} a ${i.content_type.replace(/_/g, " ")}`,
+    shows: { entry: item.title, before: item.content_type, after: i.content_type },
+    versions: { [`content_items:${item.content_item_id}`]: digest(item.content_type) },
+    ...fromOf([item]),
+  };
+}
+
+function suggestionsPreview(db: Db, i: { content_item_id: string }): Preview {
+  const item = entryOf(db, i.content_item_id);
+  if (!item) return nope(MISSING);
+  const s = openSuggestions(item);
+  if (!s.topic && !s.lob) return nope("No suggestions left to take.");
+  const what = [s.topic ? `the topic ${s.topic}` : null, s.lob ? `the line of business ${s.lob}` : null].filter(Boolean).join(" and ");
+  return {
+    says: `Add the tagging pass's suggestion to ${titled(item)}: ${what}`,
+    shows: { entry: item.title, topic: s.topic, lob: s.lob },
+    versions: { [`content_items:${item.content_item_id}`]: digest(item.domain_tags, item.line_of_business_tags) },
+    ...fromOf([item]),
+  };
+}
+
+/** "none" clears a field; null or left out keeps it (the fact owner's convention). */
+const NONE = "none";
+const keepOrClear = (v: string | null | undefined) => (v === null || v === undefined ? undefined : v === NONE || v === "" ? null : v);
+
+function recheckPreview(db: Db, i: { content_item_id: string; date?: string | null; cadence?: string | null }): Preview {
+  const item = entryOf(db, i.content_item_id);
+  if (!item) return nope(MISSING);
+  if (item.content_type === "attachment") return nope("A document renews from its valid-through date.");
+  const date = keepOrClear(i.date);
+  const cadence = keepOrClear(i.cadence);
+  if (cadence && !isEntryCadence(cadence)) return nope("Pick how often it's rechecked.");
+  if (date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(new Date(reviewDateIso(date)).getTime()))) return nope("Pick a date.");
+  const next = date === undefined ? undefined : date ? reviewDateIso(date) : null;
+  const dateChanges = next !== undefined && next !== (item.next_review_due_at ?? null);
+  const cadenceChanges = cadence !== undefined && cadence !== (item.review_cadence ?? null);
+  if (!dateChanges && !cadenceChanges) return nope("Nothing changed.");
+  const parts = [dateChanges ? (date ? `next recheck on ${date}` : "no next recheck date") : null, cadenceChanges ? (cadence ? `rechecked ${cadence.replace(/_/g, " ")}` : "rechecked on its topics' cadence") : null];
+  return {
+    says: `Set ${titled(item)} to ${parts.filter(Boolean).join(", ")}`,
+    shows: { entry: item.title, before: { date: item.next_review_due_at, cadence: item.review_cadence }, after: { date: next ?? item.next_review_due_at, cadence: cadence === undefined ? item.review_cadence : cadence } },
+    versions: { [`content_items:${item.content_item_id}`]: digest(item.next_review_due_at, item.review_cadence) },
+    ...fromOf([item]),
+  };
+}
+
+function restrictedPreview(db: Db, i: { content_item_id: string; restricted: boolean; reasons?: string[] | null }): Preview {
+  const item = entryOf(db, i.content_item_id);
+  if (!item) return nope(MISSING);
+  const before = restrictedOf(item.metadata);
+  const reasons = (i.reasons ?? []) as (typeof RESTRICTED_REASONS)[number][];
+  if (i.restricted && !reasons.length) return nope("Pick what it holds.");
+  if (!i.restricted && !before) return nope("It isn't restricted.");
+  if (i.restricted && before && before.reasons.length === reasons.length && reasons.every((r) => before.reasons.includes(r))) return nope("It's already restricted.");
+  const m = item.metadata as Record<string, unknown>;
+  return {
+    says: i.restricted ? `Mark ${titled(item)} restricted: it holds ${restrictedWords({ reasons })}` : `Lift the restriction on ${titled(item)}, so drafts that cite it no longer say it's restricted`,
+    shows: { entry: item.title, before: before?.reasons ?? [], after: i.restricted ? reasons : [] },
+    versions: { [`content_items:${item.content_item_id}`]: digest(m.restricted ?? null, m.restricted_lifted ?? null) },
+    ...fromOf([item]),
+  };
+}
+
+function editPreview(db: Db, i: { content_item_id: string; title?: string | null; body: string; base_version?: number | null }, approving = false): Preview {
+  const item = entryOf(db, i.content_item_id);
+  if (!item) return nope(MISSING);
+  if (i.base_version != null && i.base_version !== item.version) return nope(`Someone saved version ${item.version} while you were editing. Reload to see it, then edit again.`);
+  const body = i.body.replace(/\r\n/g, "\n").trim();
+  if (!body) return nope("An entry needs text.");
+  const title = i.title?.trim() || item.title;
+  if (title === item.title && body === item.content_text_or_reference) return nope("Nothing changed, so no version was written.");
+  if (approving && !isApproved(item.trust_status)) return nope("Only an approved entry can be saved and approved in one step.");
+  const back = !approving && isApproved(item.trust_status) ? ", and send it back to review until someone approves the new words" : "";
+  return {
+    says: `${approving ? "Save and approve" : "Save"} new words for ${titled(item)} as version ${item.version + 1}${back}`,
+    shows: { entry: item.title, before: item.content_text_or_reference, after: body, ...(title !== item.title ? { title } : {}) },
+    versions: { [`content_items:${item.content_item_id}`]: item.version },
+    ...fromOf([item]),
+  };
+}
+
+// ------------------------------------------------------------------ previews: bulk changes
+
+function bulkOwnerPreview(db: Db, i: { content_item_ids: string[]; owner_id: string | null }): Preview {
+  const owner = i.owner_id?.trim() || null;
+  const name = owner ? nameOf(db, owner) : null;
+  if (owner && !name) return nope("That person isn't in the roster.");
+  const rows = entriesOf(db, i.content_item_ids);
+  if (!rows.length) return nope(MISSING);
+  const todo = rows.filter((r) => (r.owner_id ?? null) !== owner);
+  if (!todo.length) return nope(owner ? `${name} already owns ${rows.length === 1 ? "it" : "all of them"}.` : "None of them has an owner to clear.");
+  return {
+    says: owner ? `Make ${name} the owner of ${entries(todo.length)}` : `Clear the owner of ${entries(todo.length)}`,
+    shows: { entries: sample(todo), more: Math.max(0, todo.length - 12), left: rows.length - todo.length },
+    versions: versionsOf(rows, (r) => [r.owner_id]),
+    ...fromOf(todo),
+  };
+}
+
+function bulkTagsPreview(db: Db, i: { content_item_ids: string[]; field: TagField; add?: string[] | null; remove?: string[] | null }): Preview {
+  const add = [...new Set(i.add ?? [])];
+  const remove = new Set(i.remove ?? []);
+  if (!add.length && !remove.size) return nope("Pick what to add or remove.");
+  const unknown = [...add, ...remove].find((v) => !TAG_VALUES[i.field].includes(v));
+  if (unknown) return nope(`"${unknown}" isn't one of the ${i.field === "topic" ? "topics" : "lines of business"}.`);
+  if (add.some((v) => remove.has(v))) return nope("The same value can't be added and removed.");
+  const rows = entriesOf(db, i.content_item_ids);
+  if (!rows.length) return nope(MISSING);
+  const column = TAG_FIELDS[i.field];
+  const todo = rows.filter((r) => {
+    const before = r[column] ?? [];
+    return add.some((v) => !before.includes(v)) || before.some((v) => remove.has(v));
+  });
+  if (!todo.length) return nope("Nothing changed: every entry already reads that way.");
+  const what = [add.length ? `add ${add.join(", ")}` : null, remove.size ? `take off ${[...remove].join(", ")}` : null].filter(Boolean).join(" and ");
+  return {
+    says: `On ${entries(todo.length)}, ${what} as ${FIELD_WORDS[i.field]}`,
+    shows: { entries: sample(todo), more: Math.max(0, todo.length - 12), add, remove: [...remove] },
+    versions: versionsOf(rows, (r) => [r[column]]),
+    ...fromOf(todo),
+  };
+}
+
+function bulkDatePreview(db: Db, i: { content_item_ids: string[]; date: string | null }): Preview {
+  if (i.date !== null && (!/^\d{4}-\d{2}-\d{2}$/.test(i.date) || Number.isNaN(new Date(reviewDateIso(i.date)).getTime()))) return nope("Pick a date.");
+  const next = i.date ? reviewDateIso(i.date) : null;
+  const rows = entriesOf(db, i.content_item_ids);
+  if (!rows.length) return nope(MISSING);
+  const todo = rows.filter((r) => (r.next_review_due_at ?? null) !== next);
+  if (!todo.length) return nope("Nothing changed: every entry already has that date.");
+  return {
+    says: i.date ? `Set the next review date of ${entries(todo.length)} to ${i.date}` : `Clear the next review date of ${entries(todo.length)}`,
+    shows: { entries: sample(todo), more: Math.max(0, todo.length - 12) },
+    versions: versionsOf(rows, (r) => [r.next_review_due_at]),
+    ...fromOf(todo),
+  };
+}
+
+function suggestedPreview(db: Db, i: { person_id: string; content_item_ids?: string[] | null }): Preview {
+  const name = nameOf(db, i.person_id);
+  if (!name) return nope("That person isn't in the roster.");
+  if (i.content_item_ids && !i.content_item_ids.length) return nope("Pick at least one entry.");
+  const only = i.content_item_ids ? new Set(i.content_item_ids) : null;
+  const picked = suggestedEntries(db, i.person_id).filter((s) => !only || only.has(s.id));
+  if (!picked.length) return nope("Nothing left to assign to them.");
+  return {
+    says: `Make ${name} the owner of ${entries(picked.length)} the expert map suggests for them`,
+    shows: { entries: picked.slice(0, 12).map((p) => p.title), more: Math.max(0, picked.length - 12) },
+    versions: Object.fromEntries(picked.map((p) => [`content_items:${p.id}`, digest(null)])),
+    ...fromOf(entriesOf(db, picked.map((p) => p.id))),
+  };
+}
+
+// ------------------------------------------------------------------ previews: cards
+
+function keepSeparatePreview(db: Db, i: { content_item_id: string }): Preview {
+  const item = entryOf(db, i.content_item_id);
+  if (!item) return nope(MISSING);
+  const of = (item.metadata as { refine?: { duplicate_of?: string } }).refine?.duplicate_of;
+  if (!of) return nope("This entry isn't folded into another.");
+  const into = entryOf(db, of);
+  return {
+    says: `Keep ${titled(item)} separate from ${into ? titled(into) : "the answer it was folded into"}, so drafting can use it again`,
+    versions: { [`content_items:${item.content_item_id}`]: digest(item.metadata.refine ?? null) },
+    ...fromOf([item, ...(into ? [into] : [])]),
+  };
+}
+
+const SOURCE_WORDS = { approved_answer: "approved answer", shipped_answer: "answer from a sent proposal", sme_answer: "expert's answer" } as const;
+
+function inboxPreview(db: Db, i: { candidate_id: string; as: "new" | "update" | "dismiss"; text?: string | null; title?: string | null }): Preview {
+  const c = libraryInbox(db).open.find((x) => x.id === i.candidate_id);
+  if (!c) return nope("That answer was already decided, or it is no longer approved.");
+  if (i.as === "update" && !c.match) return nope("There is no close entry to update. Add it as a new entry.");
+  const what = SOURCE_WORDS[c.source];
+  const says =
+    i.as === "dismiss"
+      ? `Reject the ${what} for ${quoted(c.question)}; the library stays as it is`
+      : i.as === "update"
+        ? `Save the ${what} as version ${c.match!.version + 1} of ${quoted(c.match!.title)}, in review`
+        : `Add the ${what} to the library as a new entry, ${quoted(i.title?.trim() || c.question)}, unreviewed`;
+  return {
+    says,
+    shows: { question: c.question, words: i.text ?? c.text, ...(i.as === "update" ? { entry: c.match!.title, before: c.match!.body } : {}) },
+    versions: { [`inbox:${c.id}`]: digest(c.text, c.match?.content_item_id ?? null), ...(c.match ? { [`content_items:${c.match.content_item_id}`]: c.match.version } : {}) },
+    ...(c.source === "sme_answer" ? { from: "expert_reply" as const } : {}),
+  };
+}
+
+function repeatedPreview(db: Db, i: { proposal_id: string; as: "accept" | "dismiss" }): Preview {
+  const p = editProposals(db).proposals.find((x) => x.id === i.proposal_id);
+  if (!p) return nope("That edit was already decided, or the entry no longer reads that way.");
+  return {
+    says: i.as === "accept" ? `Change ${quoted(p.from)} to ${quoted(p.to)} in ${quoted(p.title)}, saved as version ${p.version + 1}` : `Reject the edit to ${quoted(p.title)}; the entry stays as it is`,
+    shows: { entry: p.title, from: p.from, to: p.to, answers: p.answers, rfps: p.rfps },
+    versions: { [`content_items:${p.content_item_id}`]: p.version, [`inbox:${p.id}`]: digest(p.from, p.to) },
+    ...(p.trust_status === "imported_unreviewed" ? { from: "library_import" as const } : {}),
+  };
+}
+
+function factEditsPreview(db: Db, i: { ids: string[]; as: "accept" | "dismiss" }): Preview {
+  const byId = new Map(factEdits(db).flatMap((g) => g.edits.map((e) => [e.id, { e, g }] as const)));
+  const picked = i.ids.map((id) => byId.get(id)).filter((x): x is NonNullable<typeof x> => !!x);
+  if (!picked.length) return nope("Those edits were already decided, or the answers no longer say that.");
+  const g = picked[0].g;
+  return {
+    says:
+      i.as === "accept"
+        ? `Update ${picked.length === 1 ? quoted(picked[0].e.title) : `${picked.length} answers`} to the registry's value for ${g.label}, ${g.value_text}, each as its next version`
+        : `Reject ${picked.length === 1 ? "the edit" : `${picked.length} edits`} to the registry's value for ${g.label}; the answers stay as they are`,
+    shows: { fact: g.label, value: g.value_text, edits: picked.map(({ e }) => ({ entry: e.title, from: e.from, to: e.to })) },
+    versions: Object.fromEntries(picked.map(({ e }) => [`content_items:${e.content_item_id}`, e.version])),
+    ...(picked.some(({ e }) => e.trust_status === "imported_unreviewed") ? { from: "library_import" as const } : {}),
+  };
+}
+
+function replacePreviewCard(db: Db, i: { find: string; replace: string; matchCase?: boolean | null; wholeWord?: boolean | null; titles?: boolean | null; items: Array<{ id: string; version: number }> }): Preview {
+  const opts = { find: i.find, replace: i.replace, matchCase: !!i.matchCase, wholeWord: !!i.wholeWord, titles: !!i.titles };
+  const p = previewReplace(db, { ...opts, ids: i.items.map((x) => x.id) });
+  if ("error" in p) return nope(p.error);
+  const wanted = new Map(i.items.map((x) => [x.id, x.version]));
+  const hits = p.matches.filter((m) => wanted.has(m.id));
+  if (!hits.length) return nope("Nothing changed.");
+  const back = hits.filter((m) => m.approved).length;
+  const summary = i.replace.trim() ? `Replace ${quoted(i.find.trim())} with ${quoted(i.replace.trim())}` : `Remove ${quoted(i.find.trim())}`;
+  return {
+    says: `${summary} in ${entries(hits.length)}, each as its next version${back ? `; ${entries(back)} approved go back to review` : ""}`,
+    shows: { matches: hits.slice(0, 12).map((m) => ({ entry: m.title, ...m.context })), more: Math.max(0, hits.length - 12) },
+    // The versions the person picked from: an entry saved since reads as moved on at the press (H5).
+    versions: Object.fromEntries(i.items.map((x) => [`content_items:${x.id}`, x.version])),
+    ...fromOf(hits.map((m) => ({ trust_status: m.trust }))),
+  };
+}
+
+// ------------------------------------------------------------------ previews: confirm acts
+
+function trustPreview(db: Db, i: { content_item_id: string; choice: string }): Preview {
+  const item = entryOf(db, i.content_item_id);
+  if (!item) return nope(MISSING);
+  const spec = entryChoiceSpec(i.choice as (typeof ENTRY_CHOICES)[number]);
+  if (item.trust_status === spec.to) return nope("Nothing changed: it already has that status.");
+  return { says: `${spec.act}: ${titled(item)}`, versions: { [`content_items:${item.content_item_id}`]: digest(item.trust_status, item.version) }, ...fromOf([item]) };
+}
+
+function bulkTrustPreview(db: Db, i: { content_item_ids: string[]; choice: string }): Preview {
+  const rows = entriesOf(db, i.content_item_ids);
+  if (!rows.length) return nope(MISSING);
+  const spec = BULK_TRUST_SPEC[i.choice as (typeof BULK_TRUST_CHOICES)[number]];
+  const todo = rows.filter((r) => r.trust_status !== spec.to);
+  if (!todo.length) return nope("Nothing changed: every entry already has that status.");
+  return { says: `${spec.act}: ${entries(todo.length)}`, shows: { entries: sample(todo) }, versions: versionsOf(rows, (r) => [r.trust_status, r.version]), ...fromOf(todo) };
+}
+
+function replacePreviewEntry(db: Db, i: { content_item_id: string; replacement_id: string }): Preview {
+  if (i.content_item_id === i.replacement_id) return nope("Pick a different entry: an entry can't replace itself.");
+  const item = entryOf(db, i.content_item_id);
+  const newer = entryOf(db, i.replacement_id);
+  if (!item || !newer) return nope(MISSING);
+  if (isRetired(newer.trust_status)) return nope("That entry is retired itself. Pick one in use.");
+  return { says: `Retire ${titled(item)} as replaced by ${titled(newer)}`, versions: { [`content_items:${item.content_item_id}`]: digest(item.trust_status), [`content_items:${newer.content_item_id}`]: digest(newer.trust_status) }, ...fromOf([item, newer]) };
+}
+
+function pairPreview(db: Db, i: { a: string; b: string; act: string }): Preview {
+  const c = comparePair(db, i.a, i.b);
+  if (!c) return nope("Those two entries can't be compared.");
+  if (c.retired) return nope("One of these entries is already retired. Open it to change its trust status.");
+  const [a, b] = [quoted(c.a.title), quoted(c.b.title)];
+  const says = { keep_a: `Keep ${a} and retire ${b} as replaced by it`, keep_b: `Keep ${b} and retire ${a} as replaced by it`, keep_both: `Keep both ${a} and ${b}, no longer paired`, merge: `Merge ${b} into ${a} and retire ${b}` }[i.act] ?? "Settle the pair";
+  return { says, versions: { [`content_items:${c.a.id}`]: c.a.version, [`content_items:${c.b.id}`]: c.b.version } };
+}
+
+function linkPreview(db: Db, i: { content_item_ids: string[]; reviewer_person_id: string }): Preview {
+  const rows = entriesOf(db, i.content_item_ids);
+  if (!rows.length) return nope("Pick the entries to send.");
+  const who = nameOf(db, i.reviewer_person_id);
+  if (!who) return nope("Choose a reviewer from the roster.");
+  return {
+    says: `Send ${rows.length === 1 ? titled(rows[0]) : entries(rows.length)} to ${who} for review, one link, ${emailOn(db) ? "emailed" : "to paste"}`,
+    shows: { reviewer: who, entries: sample(rows) },
+    versions: versionsOf(rows, (r) => [r.version]),
+    ...fromOf(rows),
+  };
+}
+
+// ------------------------------------------------------------------ the definitions
+
+const tagField = z.enum(["topic", "lob"]).describe("topic for the entry's topics, lob for its line of business.");
+const words = {
+  title: z.string().nullish().describe("The question or heading, or null to keep it."),
+  body: z.string().describe("The entry's words, whole, as they should read."),
+  note: z.string().nullish().describe("What changed and why, in the person's words, or null for none."),
+  base_version: z.number().int().nullish().describe("The version the words were edited from, from the entry's page, or null for its current version."),
+};
+const trustChoice = { note: z.string().nullish().describe("The note the decision needs, in the person's words, or null for none."), conditions: z.string().nullish().describe("The conditions, for an approval with conditions, or null for none.") };
+
+export const LIBRARY_ACTIONS = {
+  library_entry_set_owner: defineAction({
+    name: "library_entry_set_owner",
+    title: "Set a library entry's owner",
+    describe: "Names the person who owns a library entry and keeps it true, or clears its owner.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({ content_item_id, owner_id: z.string().min(1).nullable().describe("The owner's id, from the People list or app_search, or null for no owner."), reason }),
+    refresh: (i) => [...entryPages(i.content_item_id), "/content/owners"],
+    preview: (i, { db }) => ownerPreview(db, i),
+    run: (i, { db, principal }) => {
+      const r = assignContentOwner(db, { content_item_id: i.content_item_id, owner_id: i.owner_id, actor_id: principal.actor_id, reason: i.reason ?? undefined });
+      return r.ok ? ({ ok: true, message: r.owner_id ? "Owner saved." : "Owner cleared." } satisfies Said) : nope(r.message);
+    },
+  }),
+
+  library_entry_set_tags: defineAction({
+    name: "library_entry_set_tags",
+    title: "Set a library entry's topics or line of business",
+    describe: "Sets a library entry's topics, or its line of business, to exactly the values given; the entry stays where it is in review.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({ content_item_id, field: tagField, values: z.array(z.string()).describe("Every value it should carry, from the Library's filters; an empty list for none.") }),
+    refresh: (i) => entryPages(i.content_item_id),
+    preview: (i, { db }) => tagsPreview(db, i),
+    run: (i, { db, principal }) => said(setEntryTags(db, { ...i, actor_id: principal.actor_id })),
+  }),
+
+  library_entry_set_type: defineAction({
+    name: "library_entry_set_type",
+    title: "Set a library entry's type",
+    describe: "Sets what kind of answer a library entry is; a document's type comes from its file and isn't changed.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({ content_item_id, content_type: z.enum(SETTABLE_TYPES as unknown as [string, ...string[]]).describe("The entry's type.") }),
+    refresh: (i) => entryPages(i.content_item_id),
+    preview: (i, { db }) => typePreview(db, i),
+    run: (i, { db, principal }) => said(setEntryType(db, { ...i, actor_id: principal.actor_id })),
+  }),
+
+  library_entry_accept_suggestions: defineAction({
+    name: "library_entry_accept_suggestions",
+    title: "Take a library entry's suggested tags",
+    describe: "Adds the topic and line of business the library's tagging pass suggested for an entry.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({ content_item_id }),
+    refresh: (i) => entryPages(i.content_item_id),
+    preview: (i, { db }) => suggestionsPreview(db, i),
+    run: (i, { db, principal }) => said(acceptSuggestions(db, { ...i, actor_id: principal.actor_id })),
+  }),
+
+  library_entry_set_recheck: defineAction({
+    name: "library_entry_set_recheck",
+    title: "Set when a library entry is rechecked",
+    describe: "Sets a library entry's next recheck date, how often it comes round, or both.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      content_item_id,
+      date: z.string().nullish().describe(`The next recheck date as YYYY-MM-DD, "${NONE}" to clear it, or null to keep it.`),
+      cadence: z.enum([NONE, ...ENTRY_CADENCES] as unknown as [string, ...string[]]).nullish().describe(`How often it's rechecked, "${NONE}" for its topics' cadence, or null to keep it.`),
+    }),
+    refresh: (i) => entryPages(i.content_item_id),
+    preview: (i, { db }) => recheckPreview(db, i),
+    run: (i, { db, principal }) => said(setEntryRecheck(db, { content_item_id: i.content_item_id, date: keepOrClear(i.date), cadence: keepOrClear(i.cadence), actor_id: principal.actor_id })),
+  }),
+
+  library_entry_set_restricted: defineAction({
+    name: "library_entry_set_restricted",
+    title: "Mark a library entry restricted, or lift the mark",
+    describe: "Marks a library entry restricted, saying what it holds, so every draft that cites it says so; or lifts the mark.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      content_item_id,
+      restricted: z.boolean().describe("true to mark it restricted, false to lift the mark."),
+      reasons: z.array(z.enum(RESTRICTED_REASONS)).nullish().describe("What it holds, when marking it; null when lifting."),
+    }),
+    refresh: (i) => entryPages(i.content_item_id),
+    preview: (i, { db }) => restrictedPreview(db, i),
+    run: (i, { db, principal }) => {
+      const reasons = i.reasons ?? [];
+      if (i.restricted && !reasons.length) return nope("Pick what it holds.");
+      return said(setRestricted(db, { content_item_id: i.content_item_id, restricted: i.restricted, reasons, actor_id: principal.actor_id }));
+    },
+  }),
+
+  library_entry_edit: defineAction({
+    name: "library_entry_edit",
+    title: "Save new words for a library entry",
+    describe: "Saves new words for a library entry as its next version; new words on an approved entry send it back to review.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({ content_item_id, ...words }),
+    refresh: (i) => entryPages(i.content_item_id),
+    preview: (i, { db }) => editPreview(db, i),
+    run: (i, { db, principal }) => {
+      const r = editContentItem(db, { content_item_id: i.content_item_id, title: i.title ?? undefined, body: i.body, note: i.note ?? undefined, base_version: i.base_version ?? undefined, actor_id: principal.actor_id, entry_save: true });
+      if (!r.ok) return nope(r.message);
+      return { ok: true, message: r.demoted ? `Saved as version ${r.version}. It's back in review, since the approval covered the old words.` : `Saved as version ${r.version}.` } satisfies Said;
+    },
+  }),
+
+  library_bulk_set_owner: defineAction({
+    name: "library_bulk_set_owner",
+    title: "Set the owner of several library entries",
+    describe: "Names one owner for several library entries at once, or clears their owner.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({ content_item_ids, owner_id: z.string().min(1).nullable().describe("The owner's id, from the People list or app_search, or null for no owner."), reason }),
+    refresh: library,
+    preview: (i, { db }) => bulkOwnerPreview(db, i),
+    run: (i, { db, principal }) => {
+      const r = bulkAssignOwner(db, { ids: i.content_item_ids, owner_id: i.owner_id, reason: i.reason ?? undefined, actor_id: principal.actor_id });
+      return r.ok ? { ok: true as const, message: r.message, batch_id: r.batch_id, undoable: true } : nope(r.message);
+    },
+  }),
+
+  library_bulk_set_tags: defineAction({
+    name: "library_bulk_set_tags",
+    title: "Add or take off topics on several library entries",
+    describe: "Adds or takes off topics, or lines of business, on several library entries at once.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      content_item_ids,
+      field: tagField,
+      add: z.array(z.string()).nullish().describe("Values to add, or null for none."),
+      remove: z.array(z.string()).nullish().describe("Values to take off, or null for none."),
+      reason,
+    }),
+    refresh: library,
+    preview: (i, { db }) => bulkTagsPreview(db, i),
+    run: (i, { db, principal }) => {
+      const r = bulkRetag(db, { ids: i.content_item_ids, field: i.field, add: i.add ?? [], remove: i.remove ?? [], reason: i.reason ?? undefined, actor_id: principal.actor_id });
+      return r.ok ? { ok: true as const, message: r.message, batch_id: r.batch_id, undoable: true } : nope(r.message);
+    },
+  }),
+
+  library_bulk_set_review_date: defineAction({
+    name: "library_bulk_set_review_date",
+    title: "Set the next review date of several library entries",
+    describe: "Sets, or clears, the next review date of several library entries at once.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({ content_item_ids, date: z.string().nullable().describe("The date as YYYY-MM-DD, or null to clear it."), reason }),
+    refresh: library,
+    preview: (i, { db }) => bulkDatePreview(db, i),
+    run: (i, { db, principal }) => {
+      const r = bulkSetReviewDate(db, { ids: i.content_item_ids, date: i.date, reason: i.reason ?? undefined, actor_id: principal.actor_id });
+      return r.ok ? { ok: true as const, message: r.message, batch_id: r.batch_id, undoable: true } : nope(r.message);
+    },
+  }),
+
+  library_owners_accept_suggestions: defineAction({
+    name: "library_owners_accept_suggestions",
+    title: "Take the expert map's owners for a person",
+    describe: "Makes a person the owner of the unowned library entries the expert map suggests for them, or only the ones named.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({ person_id, content_item_ids: z.array(z.string().min(1)).nullish().describe("Only these suggested entries, from the Owners page, or null for every one.") }),
+    refresh: () => ["/content", "/content/owners"],
+    preview: (i, { db }) => suggestedPreview(db, i),
+    run: (i, { db, principal }) => {
+      const r = acceptOwnerSuggestions(db, { person_id: i.person_id, actor_id: principal.actor_id, content_item_ids: i.content_item_ids ?? undefined });
+      return r.ok ? { ok: true as const, message: `${entries(r.assigned)} assigned.`, batch_id: r.batch_id } : nope(r.message);
+    },
+  }),
+
+  // ---------------------------------------------------------------- cards
+
+  library_entry_create: defineAction({
+    name: "library_entry_create",
+    title: "Add a library entry",
+    describe: "Adds a hand-written entry to the library, unreviewed, with topics read from its words.",
+    class: "do",
+    who: "writer",
+    undo: "none",
+    input: z.object({ title: z.string().describe("The question or heading."), body: z.string().describe("The entry's words.") }),
+    editable: ["title", "body"],
+    refresh: library,
+    preview: (i) => {
+      if (!i.title.trim()) return nope("Give the entry a question or heading.");
+      if (!i.body.trim()) return nope("An entry needs text.");
+      return { says: `Add ${quoted(i.title.trim())} to the library, unreviewed`, shows: { title: i.title.trim(), words: i.body.trim() }, versions: { "content_items:new": digest(i.title.trim(), i.body.trim()) } };
+    },
+    lasting: "The new entry stays in the library, unreviewed; only a super admin deletes an entry.",
+    run: (i, { db, principal }) => {
+      const r = createContentItem(db, { title: i.title, body: i.body, domain_tags: domainTagsFor("", `${i.title} ${i.body}`), actor_id: principal.actor_id });
+      if (!r.ok) return nope(r.message);
+      return { ok: true as const, message: "Entry saved as version 1. It's unreviewed until its owner records trust.", id: r.item.content_item_id };
+    },
+  }),
+
+  library_entry_keep_separate: defineAction({
+    name: "library_entry_keep_separate",
+    title: "Keep a folded library entry separate",
+    describe: "Takes a library entry back out of the answer it was folded into as a duplicate, so drafting can use it again.",
+    class: "do",
+    who: "writer",
+    undo: "none",
+    input: z.object({ content_item_id }),
+    refresh: () => ["/content"],
+    preview: (i, { db }) => keepSeparatePreview(db, i),
+    lasting: "The library's fold pass runs again over every answer, and what it folds or unfolds stays.",
+    run: async (i, { db, principal }) => {
+      const r = await keepSeparate(db, { content_item_id: i.content_item_id, actor_id: principal.actor_id });
+      return r.ok ? ({ ok: true, message: "Kept separate. Drafting can use this answer again." } satisfies Said) : nope(r.message);
+    },
+  }),
+
+  library_compare_edits: defineAction({
+    name: "library_compare_edits",
+    title: "Compare drafted answers with people's edits",
+    describe: "Compares drafted answers with the words people left on them, now, and lists the edits worth making in the library entries they came from.",
+    class: "do",
+    who: "writer",
+    undo: "none",
+    input: z.object({}),
+    refresh: () => ["/content", "/content/inbox"],
+    preview: (_i, { db }) => ({ says: "Compare drafted answers with the words people left on them, now", versions: { "jobs:library_edit_sweep": digest(lastEditSweep(db)?.job_id ?? null) } }),
+    lasting: "The edits it finds wait in the Inbox for a person to accept or reject.",
+    run: async (_i, { db }) => ({ ok: true as const, message: (await runEditProposalSweep(db)).message }),
+  }),
+
+  library_inbox_decide: defineAction({
+    name: "library_inbox_decide",
+    title: "Decide an answer offered to the library",
+    describe: "Adds an approved answer waiting in the library's Inbox as a new entry, saves it as the next version of the close entry, or rejects it.",
+    class: "do",
+    who: "writer",
+    undo: "none",
+    input: z.object({
+      candidate_id: z.string().min(1).describe("The answer's id, from the library's Inbox."),
+      as: z.enum(["new", "update", "dismiss"]).describe("new to add it, update to save it as the close entry's next version, dismiss to reject it."),
+      text: z.string().nullish().describe("Its words as they should go in, with any client's name taken out, or null for its words as they are."),
+      title: z.string().nullish().describe("A new entry's question or heading, or null for the question it answered."),
+      note: z.string().nullish().describe("Why it was rejected, or null for none."),
+    }),
+    editable: ["text", "title", "note"],
+    refresh: () => ["/content", "/content/inbox"],
+    preview: (i, { db }) => inboxPreview(db, i),
+    lasting: "An added entry or a new version stays in the library, in review, and a rejected answer stays rejected.",
+    run: (i, { db, principal }) => {
+      const decision = i.as === "dismiss" ? ({ as: "dismiss", note: i.note ?? undefined } as const) : i.as === "update" ? ({ as: "update" } as const) : ({ as: "new" } as const);
+      const r = decideCandidate(db, { candidate_id: i.candidate_id, decision, actor_id: principal.actor_id, text: i.text ?? undefined, title: i.title ?? undefined });
+      return r.ok ? { ok: true as const, message: r.message, id: r.content_item_id, demoted: r.demoted } : nope(r.message);
+    },
+  }),
+
+  library_repeated_edit_decide: defineAction({
+    name: "library_repeated_edit_decide",
+    title: "Decide an edit people keep making",
+    describe: "Accepts an edit people made to the same library words on several RFPs, as the entry's next version, or rejects it.",
+    class: "do",
+    who: "writer",
+    undo: "none",
+    input: z.object({
+      proposal_id: z.string().min(1).describe("The edit's id, from the library's Inbox."),
+      as: z.enum(["accept", "dismiss"]).describe("accept to save it in the entry, dismiss to reject it."),
+      note: z.string().nullish().describe("Why it was rejected, or null for none."),
+    }),
+    editable: ["note"],
+    refresh: () => ["/content", "/content/inbox"],
+    preview: (i, { db }) => repeatedPreview(db, i),
+    lasting: "An accepted edit is the entry's next version, in review, and a rejected one stays rejected.",
+    run: (i, { db, principal }) => {
+      const decision = i.as === "dismiss" ? ({ as: "dismiss", note: i.note ?? undefined } as const) : ({ as: "accept" } as const);
+      const r = decideEditProposal(db, { proposal_id: i.proposal_id, decision, actor_id: principal.actor_id });
+      return r.ok ? { ok: true as const, message: r.message, id: r.content_item_id, demoted: r.demoted } : nope(r.message);
+    },
+  }),
+
+  library_fact_edits_decide: defineAction({
+    name: "library_fact_edits_decide",
+    title: "Decide answers that state a fact differently",
+    describe: "Updates library answers that state a registry fact differently to the registry's value, each as its next version, or rejects the edits.",
+    class: "do",
+    who: "writer",
+    undo: "none",
+    input: z.object({
+      ids: z.array(z.string().min(1)).min(1, { error: "Pick the edits." }).describe("The edits' ids, from the library's Inbox."),
+      as: z.enum(["accept", "dismiss"]).describe("accept to update the answers, dismiss to reject the edits."),
+      note: z.string().nullish().describe("Why they were rejected, or null for none."),
+    }),
+    editable: ["note"],
+    refresh: () => ["/content", "/content/inbox"],
+    preview: (i, { db }) => factEditsPreview(db, i),
+    lasting: "Each updated answer is its entry's next version, in review, and rejected edits stay rejected.",
+    run: (i, { db, principal }) => {
+      const decision = i.as === "dismiss" ? ({ as: "dismiss", note: i.note ?? undefined } as const) : ({ as: "accept" } as const);
+      return said(decideFactEdits(db, { ids: i.ids, decision, actor_id: principal.actor_id }));
+    },
+  }),
+
+  library_replace_apply: defineAction({
+    name: "library_replace_apply",
+    title: "Find and replace words across library entries",
+    describe: "Replaces words in the chosen library entries, each as its next version; approved entries that change go back to review.",
+    class: "do",
+    who: "writer",
+    undo: "none",
+    input: z.object({
+      find: z.string().describe("The words to find."),
+      replace: z.string().describe("The words to put in their place; empty to take them out."),
+      matchCase: z.boolean().nullish().describe("true to match capitals exactly, or null to ignore them."),
+      wholeWord: z.boolean().nullish().describe("true to match whole words only, or null to match inside words too."),
+      titles: z.boolean().nullish().describe("true to change questions and headings too, or null for the words only."),
+      items: z.array(z.object({ id: z.string().min(1), version: z.number().int() })).min(1, { error: "Pick the entries to change." }).describe("Each entry's id and the version it was read at, from the Library."),
+      note: z.string().nullish().describe("Why, in the person's words, or null for none."),
+    }),
+    refresh: library,
+    preview: (i, { db }) => replacePreviewCard(db, i),
+    lasting: "Each changed entry keeps its new words as its next version, and approved ones stay in review until someone approves them.",
+    run: (i, { db, principal }) => {
+      const r = applyReplace(db, { find: i.find, replace: i.replace, matchCase: !!i.matchCase, wholeWord: !!i.wholeWord, titles: !!i.titles, items: i.items, note: i.note ?? undefined, actor_id: principal.actor_id });
+      return r.ok ? { ok: true as const, message: r.message, batch_id: r.batch_id } : nope(r.message);
+    },
+  }),
+
+  library_cleanup_run: defineAction({
+    name: "library_cleanup_run",
+    title: "Run the library cleanup",
+    describe: "Starts the library's capped cleanup in the background: duplicates and answers that disagree, tags for changed entries, and dates flagged out of date.",
+    class: "do",
+    who: "writer",
+    undo: "none",
+    input: z.object({}),
+    refresh: library,
+    preview: async (_i, { db }) => {
+      if (isJobLive(latestCleanupJob(db))) return nope("Library cleanup is already running.");
+      const s = await cleanupStatus(db);
+      const cost = s.next.usd === null ? "" : `, about ${s.next.usd < 0.01 ? "under $0.01" : `$${s.next.usd.toFixed(2)}`}`;
+      return {
+        says: `Run the library cleanup: check for duplicates, tag ${entries(s.next.entries)}${cost}, and read flagged dates again`,
+        shows: { entries: s.next.entries, usd: s.next.usd, reread: s.reread },
+        versions: { "jobs:library_cleanup": digest(latestCleanupJob(db)?.job_id ?? null) },
+      };
+    },
+    lasting: "What the cleanup folds, tags and reads stays, and what it spends counts against your week.",
+    run: (_i, { db, principal }) => said(startCleanup(db, undefined, principal.actor_id)),
+  }),
+
+  library_inbox_read: defineAction({
+    name: "library_inbox_read",
+    title: "Have Jev read the Inbox's close matches",
+    describe: "Has the fact checker read the Inbox's close matches that word overlap can't settle, up to 100 at a time.",
+    class: "do",
+    who: "writer",
+    undo: "none",
+    input: z.object({}),
+    refresh: () => ["/content/inbox"],
+    preview: (_i, { db }) => {
+      const est = inboxReadEstimate(db);
+      if (!est.calls) return nope("Nothing to read: every close match has been read.");
+      return { says: `Have the fact checker read ${est.calls} close ${est.calls === 1 ? "match" : "matches"}, about $${est.usd.toFixed(2)}`, shows: est, versions: { "inbox:unread": libraryInbox(db).unread } };
+    },
+    lasting: "Each read is kept and reused, and what it spends counts against your week.",
+    run: async (_i, { db }) => {
+      const failed = nope("The fact checker couldn't read them just now. Try again in a minute.");
+      try {
+        const r = await readInboxMatches(db, (state, questions, opts) => judge(state, questions, opts, db), `inbox-read-${randomUUID()}`);
+        if (!r.read && r.failed) return failed;
+        return { ok: true as const, message: `Read ${r.read} close ${r.read === 1 ? "match" : "matches"}.${r.left ? ` ${r.left} left; read again to continue.` : ""}` };
+      } catch {
+        return failed;
+      }
+    },
+  }),
+
+  // ---------------------------------------------------------------- confirm: a person's word on the ledger, or a link
+
+  library_entry_decide_trust: defineAction({
+    name: "library_entry_decide_trust",
+    title: "Record a trust decision on a library entry",
+    describe: "Records a person's trust decision on a library entry: approve, approve with conditions, send back to review, keep for reference, retire or reject.",
+    class: "confirm",
+    who: "writer",
+    undo: "none",
+    input: z.object({ content_item_id, choice: z.enum(ENTRY_CHOICES).describe("The decision."), ...trustChoice }),
+    refresh: (i) => [...entryPages(i.content_item_id), "/content/review"],
+    preview: (i, { db }) => trustPreview(db, i),
+    run: (i, { db, principal }) => {
+      const r = recordTrustDecisionCore(db, { content_item_id: i.content_item_id, choice: i.choice, actor_id: principal.actor_id, note: i.note, conditions: i.conditions });
+      return { ok: r.ok, message: r.message };
+    },
+  }),
+
+  library_entry_edit_approve: defineAction({
+    name: "library_entry_edit_approve",
+    title: "Record new words on an approved entry with their approval",
+    describe: "Saves new words for an approved library entry and records the person's approval of them in the same act.",
+    class: "confirm",
+    who: "writer",
+    undo: "none",
+    input: z.object({ content_item_id, ...words }),
+    refresh: (i) => [...entryPages(i.content_item_id), "/content/review"],
+    preview: (i, { db }) => editPreview(db, i, true),
+    run: (i, { db, principal }) => {
+      const r = editAndApprove(db, { content_item_id: i.content_item_id, title: i.title ?? undefined, body: i.body, note: i.note ?? undefined, base_version: i.base_version ?? undefined, actor_id: principal.actor_id });
+      return { ok: r.ok, message: r.message };
+    },
+  }),
+
+  library_review_record: defineAction({
+    name: "library_review_record",
+    title: "Record a decision from the review queue",
+    describe: "Records a person's trust decision on the library entry they are reading in the review queue.",
+    class: "confirm",
+    who: "writer",
+    undo: "none",
+    input: z.object({ content_item_id, choice: z.enum(BULK_TRUST_CHOICES).describe("The decision."), ...trustChoice }),
+    refresh: (i) => [...entryPages(i.content_item_id), "/content/review"],
+    preview: (i, { db }) => trustPreview(db, i),
+    run: (i, { db, principal }) => {
+      const r = bulkTrustDecision(db, { ids: [i.content_item_id], choice: i.choice, note: i.note ?? undefined, conditions: i.conditions ?? undefined, actor_id: principal.actor_id, hold: false });
+      return r.ok ? { ok: true as const, message: r.message.replace(/ 1 entry\./, "."), batch_id: r.batch_id } : { ok: false as const, message: r.message };
+    },
+  }),
+
+  library_bulk_decide_trust: defineAction({
+    name: "library_bulk_decide_trust",
+    title: "Record a trust decision on several library entries",
+    describe: "Records one trust decision on several library entries at once; entries the checks flag are left for their own page.",
+    class: "confirm",
+    who: "writer",
+    undo: "none",
+    input: z.object({ content_item_ids, choice: z.enum(BULK_TRUST_CHOICES).describe("The decision."), ...trustChoice }),
+    refresh: library,
+    preview: (i, { db }) => bulkTrustPreview(db, i),
+    run: (i, { db, principal }) => {
+      const r = bulkTrustDecision(db, { ids: i.content_item_ids, choice: i.choice, note: i.note ?? undefined, conditions: i.conditions ?? undefined, actor_id: principal.actor_id });
+      return r.ok ? { ok: true as const, message: r.message, batch_id: r.batch_id, held: r.held, undoable: true } : { ok: false as const, message: r.message };
+    },
+  }),
+
+  library_entry_replace: defineAction({
+    name: "library_entry_replace",
+    title: "Record a library entry as replaced by a newer one",
+    describe: "Retires a library entry as replaced by a newer entry, so drafting uses the newer one.",
+    class: "confirm",
+    who: "writer",
+    undo: "none",
+    input: z.object({ content_item_id, replacement_id: z.string().min(1).describe("The newer entry's id."), note: z.string().nullish().describe("Why, in the person's words, or null for none.") }),
+    refresh: (i) => [...entryPages(i.content_item_id), `/content/${i.replacement_id}`],
+    preview: (i, { db }) => replacePreviewEntry(db, i),
+    run: (i, { db, principal }) => {
+      const r = replaceEntry(db, { content_item_id: i.content_item_id, replacement_id: i.replacement_id, note: i.note ?? undefined, actor_id: principal.actor_id });
+      return { ok: r.ok, message: r.message };
+    },
+  }),
+
+  library_pair_resolve: defineAction({
+    name: "library_pair_resolve",
+    title: "Record how two compared entries are settled",
+    describe: "Settles two library entries compared side by side: keep one and retire the other, keep both, or merge them.",
+    class: "confirm",
+    who: "writer",
+    undo: "none",
+    input: z.object({
+      a: z.string().min(1).describe("The entry the comparison was opened from."),
+      b: z.string().min(1).describe("The entry it was compared with."),
+      act: z.enum(["keep_a", "keep_b", "keep_both", "merge"]).describe("How to settle them."),
+      merged_text: z.string().nullish().describe("The merged words, for a merge, or null for the other acts."),
+      base_version: z.number().int().nullish().describe("The version of the first entry the merge was written against, or null for the other acts."),
+    }),
+    refresh: (i) => ["/content", `/content/${i.a}`, `/content/${i.b}`],
+    preview: (i, { db }) => pairPreview(db, i),
+    run: async (i, { db, principal }) => {
+      const r = await resolvePair(db, { a: i.a, b: i.b, act: i.act, merged_text: i.merged_text ?? undefined, base_version: i.base_version ?? undefined, actor_id: principal.actor_id });
+      return { ok: r.ok, message: r.message };
+    },
+  }),
+
+  /** D-018: one entry's review link at its current version; with email on (D-142) the reviewer gets it by email. Trust doesn't change. */
+  library_entry_review_link: defineAction({
+    name: "library_entry_review_link",
+    title: "Make a review link for a library entry",
+    describe: "Makes a review link to one library entry at its current version for one reviewer, emailed when email is on; it never changes its trust.",
+    class: "confirm",
+    who: "writer",
+    undo: "none",
+    input: z.object({
+      content_item_id,
+      reviewer_person_id: z.string().min(1, { error: "Choose a reviewer." }).describe("The reviewer's id, from the People list."),
+      requested_action: z.string().nullish().describe("What the reviewer should check, in the person's words, or null for a plain review."),
+      due_at,
+    }),
+    refresh: (i) => [`/content/${i.content_item_id}`],
+    preview: (i, { db }) => linkPreview(db, { content_item_ids: [i.content_item_id], reviewer_person_id: i.reviewer_person_id }),
+    run: async (i, { db, principal }) => {
+      const result = createReviewRequest(db, { target_type: "content_item", target_id: i.content_item_id, reviewer_person_id: i.reviewer_person_id, requested_by: principal.actor_id, requested_action: i.requested_action ?? undefined, due_at: endOfDayOrNull(i.due_at) });
+      if (!result.ok) return { ok: false as const, message: result.message };
+      const r = result.request;
+      const title = entryOf(db, i.content_item_id)?.title;
+      const mailed = await emailLink(db, { kind: "library_review", person_id: r.reviewer_person_id, path: result.path, requested_by: r.requested_by, review_ids: [r.review_id], due_at: r.due_at, expires_at: r.expires_at, topic: title });
+      // The link is the button's alone, under `path` (TOKEN_KEYS): `runAction` strips it for anyone else.
+      return { ok: true as const, message: `Link made. ${linkNote(mailed, "Nothing was sent.")}`, path: result.path, expires_at: r.expires_at, emailed_to: mailed.sent ? mailed.to : null };
+    },
+  }),
+
+  /** D-048: one packet link for one reviewer over every picked entry; with email on (D-142) it goes by email. */
+  library_review_packet_send: defineAction({
+    name: "library_review_packet_send",
+    title: "Send library entries to one reviewer",
+    describe: "Sends several library entries to one reviewer as one review link, emailed when email is on; it never changes their trust.",
+    class: "confirm",
+    who: "writer",
+    undo: "none",
+    input: z.object({
+      content_item_ids,
+      reviewer_person_id: z.string().min(1, { error: "Choose a reviewer." }).describe("The reviewer's id, from the People list."),
+      note: z.string().describe("What the reviewer should check, in the person's words."),
+      due_at,
+    }),
+    refresh: library,
+    preview: (i, { db }) => (i.note.trim() ? linkPreview(db, i) : nope("Say what the reviewer should check.")),
+    run: async (i, { db, principal }) => {
+      const note = i.note.trim().replace(/\.?$/, ".");
+      if (note === ".") return { ok: false as const, message: "Say what the reviewer should check." };
+      const due = endOfDayOrNull(i.due_at);
+      const r = createReviewPacket(db, { content_item_ids: i.content_item_ids, reviewer_person_id: i.reviewer_person_id, requested_by: principal.actor_id, ask: (n, of) => `${note} It is ${n} of ${of} in this review.`, due_at: due });
+      if (!r.ok) return { ok: false as const, message: r.message };
+      const mailed = await emailLink(db, { kind: "library_review", person_id: i.reviewer_person_id, path: r.path, requested_by: principal.actor_id, review_ids: r.review_ids, count: r.count, due_at: due, expires_at: r.expires_at });
+      return { ok: true as const, message: `One link for ${entries(r.count)}. ${linkNote(mailed, "Nothing was emailed.")}`, path: r.path, emailed_to: mailed.sent ? mailed.to : null };
+    },
+  }),
+
+  // ---------------------------------------------------------------- lines: a person's own
+
+  /** Accepting or rejecting a proposed change to a library entry is the person's side of every show act, as `change_decide` is. */
+  library_change_decide: defineAction({
+    name: "library_change_decide",
+    title: "Decide a proposed change to a library entry",
+    class: "line",
+    who: "writer",
+    undo: "none",
+    // The page's fields are picked one by one (`pageDecision`), so nothing else a request carries reaches the record.
+    input: z.object({ change_id: z.string(), decision: z.string(), edited_text: z.unknown().optional().describe("The words as the person edited them, or null for the proposal as written."), seen_version: z.unknown().optional().describe("The version the person saw the proposal against, or null when not known.") }),
+    refresh: library,
+    run: (i, { db, principal }) => {
+      const input = pageDecision(i);
+      if (!input) return { ok: false, message: "A change is accepted or rejected." };
+      const r = decideProposed(db, { ...input, rfp_id: null, actor_id: principal.actor_id, who: { ids: [principal.person_id, principal.actor_id], role: principal.role } });
+      return { ok: r.ok, message: r.message };
+    },
+  }),
+
+  /** The bulk toast's own Undo, straight after a bulk change; Ask's is Undo this turn. It puts back trust decisions too. */
+  library_bulk_undo: defineAction({
+    name: "library_bulk_undo",
+    title: "Undo a bulk change to the library",
+    class: "line",
+    who: "writer",
+    undo: "none",
+    input: z.object({ batch_id: z.string().min(1) }),
+    refresh: library,
+    run: (i, { db, principal }) => undoBulkChange(db, { batch_id: i.batch_id, actor_id: principal.actor_id }),
+  }),
+};

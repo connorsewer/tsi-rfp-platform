@@ -201,6 +201,18 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   drafting_notes_save: null,
   // A fact's owner lands on its row in the registry (S2e-3).
   fact_set_owner: { row: "the fact", file: "src/components/write/facts-registry.tsx", mark: "data-row={r.fact_id}" },
+  // Slice B: a library act lands on the Library, on the entry's row.
+  library_entry_set_owner: { row: "the entry", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
+  library_entry_set_tags: { row: "the entry", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
+  library_entry_set_type: { row: "the entry", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
+  library_entry_accept_suggestions: { row: "the entry", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
+  library_entry_set_recheck: { row: "the entry", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
+  library_entry_set_restricted: { row: "the entry", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
+  library_entry_edit: { row: "the entry", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
+  library_bulk_set_owner: { row: "the first entry changed", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
+  library_bulk_set_tags: { row: "the first entry changed", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
+  library_bulk_set_review_date: { row: "the first entry changed", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
+  library_owners_accept_suggestions: { row: "the first entry changed", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
 };
 
 describe("where an act Ask runs lands (audit B4)", () => {

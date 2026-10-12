@@ -14,8 +14,10 @@ import type { Db } from "@/lib/domain/db";
  * Ranking: `bm25(content_fts, 10.0, 1.0, 3.0)` — title above tags above body.
  */
 
+/** The connection under a database or a transaction on it (a transaction has no `$client`; its session holds the same connection). */
 export function rawClient(db: Db): BetterSqlite3.Database {
-  return (db as unknown as { $client: BetterSqlite3.Database }).$client;
+  const d = db as unknown as { $client?: BetterSqlite3.Database; session?: { client: BetterSqlite3.Database } };
+  return (d.$client ?? d.session?.client)!;
 }
 
 /** Lower is better (FTS5 bm25 returns negative scores). */

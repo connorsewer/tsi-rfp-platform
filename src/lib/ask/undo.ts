@@ -12,6 +12,7 @@ import { DRAFTING_REVERSERS } from "@/lib/draft/drafting-undo";
 import { PROPOSAL_REVERSERS } from "@/lib/export/proposal/proposal-undo";
 import { REGISTRY_REVERSERS } from "@/lib/facts/registry-undo";
 import { REQUIREMENT_REVERSERS } from "@/lib/extract/requirement-undo";
+import { LIBRARY_REVERSERS } from "@/lib/library/library-undo";
 import { withdrawDraftedQuestion } from "@/lib/review/sme";
 import { chargeOf, chargeTo } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
@@ -56,6 +57,7 @@ export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   ...DRAFTING_REVERSERS,
   ...PROPOSAL_REVERSERS,
   ...REGISTRY_REVERSERS,
+  ...LIBRARY_REVERSERS,
   "section.marked_ready": reverseSectionEvent,
   "section.reopened": reverseSectionEvent,
   "response_item.drafted": withdrawDraft,
@@ -163,6 +165,20 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
     }
     case "required_artifact.cleared":
       return `Cleared ${quoted(m.artifact)}`;
+    case "content.owner_assigned":
+      return m.owner_id ? `Set the owner of ${t}` : `Cleared the owner of ${t}`;
+    case "content.retagged":
+      return m.field === "content_type" ? `Changed the type of ${t}` : `Changed the ${m.field === "domain_tags" ? "topics" : "line of business"} of ${t}`;
+    case "content.review_date_set":
+      return `Set the recheck date of ${t}`;
+    case "content.review_cadence_set":
+      return `Set how often ${t} is rechecked`;
+    case "content.restricted_set":
+      return Array.isArray(m.after) && m.after.length ? `Marked ${t} restricted` : `Lifted the restriction on ${t}`;
+    case "content.edited": {
+      const save = (m.entry_save ?? {}) as Record<string, unknown>;
+      return `Saved version ${typeof m.version === "number" ? m.version : "a new version"} of ${quoted(save.title)}`;
+    }
     default:
       return "A change";
   }

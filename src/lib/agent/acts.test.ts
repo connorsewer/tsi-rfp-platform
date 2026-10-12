@@ -483,6 +483,15 @@ describe("a confirm act an agent asks its person to do on its page (D-189, S2f-2
       review_link_send_to_owners: { ...any, content_item_ids: ["c-1"], fallback_person_id: null, due_at: null, note: "Check it." },
       review_link_create: { ...any, response_item_id: "a-1", reviewer_person_id: "p-1", requested_action: null, due_at: null },
       review_link_withdraw: { ...any, review_id: "r-1" },
+      // The library's confirm acts (slice B): no RFP, so their page is the Library's own.
+      library_entry_decide_trust: { content_item_id: "c-1", choice: "approve_trusted", note: null, conditions: null },
+      library_entry_edit_approve: { content_item_id: "c-1", title: null, body: "New words.", note: null, base_version: null },
+      library_review_record: { content_item_id: "c-1", choice: "approve_trusted", note: null, conditions: null },
+      library_bulk_decide_trust: { content_item_ids: ["c-1"], choice: "approve_trusted", note: null, conditions: null },
+      library_entry_replace: { content_item_id: "c-1", replacement_id: "c-2", note: null },
+      library_pair_resolve: { a: "c-1", b: "c-2", act: "keep_both", merged_text: null, base_version: null },
+      library_entry_review_link: { content_item_id: "c-1", reviewer_person_id: "p-1", requested_action: null, due_at: null },
+      library_review_packet_send: { content_item_ids: ["c-1"], reviewer_person_id: "p-1", note: "Check it.", due_at: null },
     };
     const names = definitions().filter(askable).map((d) => d.name);
     expect(names.sort()).toEqual(Object.keys(inputs).sort());

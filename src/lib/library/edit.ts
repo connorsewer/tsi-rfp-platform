@@ -42,7 +42,20 @@ const reindex = (db: Db, item: ContentItemRow) => {
  */
 export function editContentItem(
   db: Db,
-  input: { content_item_id: string; title?: string; body: string; actor_id: string; via?: Exclude<Via, "import">; note?: string; related_object_id?: string; base_version?: number; candidate?: string; batch_id?: string },
+  input: {
+    content_item_id: string;
+    title?: string;
+    body: string;
+    actor_id: string;
+    via?: Exclude<Via, "import">;
+    note?: string;
+    related_object_id?: string;
+    base_version?: number;
+    candidate?: string;
+    batch_id?: string;
+    /** A person's own Save on the entry's page (WO-ask slice B): the one edit Undo this turn takes back, so its event keeps what to put back. */
+    entry_save?: true;
+  },
 ): EditContentResult {
   const actor = input.actor_id.trim();
   if (!actor) return { ok: false, message: "A person has to make this change." };
@@ -129,7 +142,17 @@ export function editContentItem(
       reason: input.note?.trim() || null,
       related_object_type: "content_item",
       related_object_id: item.content_item_id,
-      metadata: { from_version: item.version, version, via: input.via ?? "app", title_changed: title !== item.title, characters: body.length, related_object_id: input.related_object_id ?? null, ...(input.candidate ? { candidate: input.candidate } : {}), ...(input.batch_id ? { batch_id: input.batch_id } : {}) },
+      metadata: {
+        from_version: item.version,
+        version,
+        via: input.via ?? "app",
+        title_changed: title !== item.title,
+        characters: body.length,
+        related_object_id: input.related_object_id ?? null,
+        ...(input.candidate ? { candidate: input.candidate } : {}),
+        ...(input.batch_id ? { batch_id: input.batch_id } : {}),
+        ...(input.entry_save ? { entry_save: { title: item.title, history_made: !hasHistory, trust_before: item.trust_status, metadata_before: { refine: refine ?? null, refine_before_edit: kept.refine_before_edit ?? null, edited_in_app: kept.edited_in_app ?? null } } } : {}),
+      },
     });
 
     if (demoted) {

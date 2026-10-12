@@ -1,3 +1,4 @@
+import { chargedToStarter } from "@/lib/domain/charge";
 import { countLocale } from "@/lib/format/count";
 import { usd } from "@/lib/format/money";
 import { randomUUID } from "node:crypto";
@@ -132,11 +133,11 @@ export async function runCleanup(db: Db, deps: CleanupDeps, correlation_id: stri
 
 export type StartCleanup = { ok: true; message: string } | { ok: false; message: string };
 
-/** Starts a run in the background. One at a time. */
-export function startCleanup(db: Db, deps: CleanupDeps = live): StartCleanup {
+/** Starts a run in the background. One at a time. With `actor_id`, the run is charged to the person who started it (D-182, WO-ask slice B). */
+export function startCleanup(db: Db, deps: CleanupDeps = live, actor_id?: string): StartCleanup {
   if (isJobLive(latestCleanupJob(db))) return { ok: false, message: "Library cleanup is already running." };
   const correlation_id = `library-cleanup-${randomUUID()}`;
-  enqueue(db, { kind: CLEANUP_KIND, rfp_id: null, correlation_id, progress_message: "Starting library cleanup" }, { deps });
+  enqueue(db, { kind: CLEANUP_KIND, rfp_id: null, correlation_id, progress_message: "Starting library cleanup", ...(actor_id ? { payload: { ...chargedToStarter(actor_id) } } : {}) }, { deps });
   return { ok: true, message: "Library cleanup started. You can leave this page; the result stays." };
 }
 

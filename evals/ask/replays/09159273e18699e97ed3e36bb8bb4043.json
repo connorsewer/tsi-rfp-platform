@@ -1,0 +1,79 @@
+{
+ "key": "09159273e18699e97ed3e36bb8bb4043",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0800a719234d95d2006accf92fd5ec87d2ab624730ee95c91e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0800a719234d95d2006accf92fd5ec87d2ab624730ee95c91e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0800a719234d95d2006accf92fd5ec87d2ab624730ee95c91e",
+   "delta": "This scored question asks for a **Cedar Plains-specific account of what happens to its records**: what TSI keeps and for how long, what determines when retention ends, and how the records are securely destroyed. Address copies and backups if they are covered by the practice. [[⟨id:2⟩]]\n\nThere is no draft yet. Confirm the applicable retention periods and destruction process before stating them as TSI commitments. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0800a719234d95d2006accf92fd5ec87d2ab624730ee95c91e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0800a719234d95d2006accf92fd5ec87d2ab624730ee95c91e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16678,
+     "noCache": 3,
+     "cacheRead": 15206,
+     "cacheWrite": 1469
+    },
+    "outputTokens": {
+     "total": 134,
+     "text": 134,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16678,
+     "input_tokens_details": {
+      "cache_write_tokens": 1469,
+      "cached_tokens": 15206
+     },
+     "output_tokens": 134,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16812
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0800a719234d95d2006accf92ed9c887d2aa6b1a7db0b1f390",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

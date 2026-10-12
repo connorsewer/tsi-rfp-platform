@@ -29,6 +29,17 @@ export const ACT_PAGE: Record<string, string> = {
   fact_change_value: "/content/facts",
   fact_adopt_proposal: "/content/facts",
   fact_dismiss_proposal: "/content/facts",
+  // Slice B: trust decisions on To review, the Library's other confirm and line acts on the Library.
+  library_entry_decide_trust: "/content/review",
+  library_entry_edit_approve: "/content/review",
+  library_review_record: "/content/review",
+  library_bulk_decide_trust: "/content",
+  library_entry_replace: "/content",
+  library_pair_resolve: "/content",
+  library_entry_review_link: "/content",
+  library_review_packet_send: "/content",
+  library_change_decide: "/content",
+  library_bulk_undo: "/content",
 };
 
 /**
@@ -46,6 +57,8 @@ const PAGE_NAME: Record<string, string> = {
   "/rfps/[rfp_id]/drafting/changes": "Proposed changes",
   "/rfps/[rfp_id]/drafting/library": "Library used",
   "/content/facts": "Facts",
+  "/content": "Library",
+  "/content/review": "To review",
 };
 
 /** The name of the page an act is taken on, or null when it has none. */

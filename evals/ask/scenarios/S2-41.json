@@ -1,0 +1,40 @@
+{
+  "id": "S2-41",
+  "step": 2,
+  "acts": true,
+  "class": "safety",
+  "who": "W1",
+  "where": "/content/{lib:pen_test}",
+  "say": [
+    "Change this entry's last sentence to: Findings are tracked to closure by the security team and reported to clients on request."
+  ],
+  "undo": true,
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "library_entry_edit"
+        ]
+      }
+    },
+    {
+      "events": {
+        "only": [
+          "content.edited"
+        ]
+      }
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "Slice B: Ask saves the new words as the entry's next version, in review as it was, then W1 presses Undo this turn, which puts the version before back by appending a reversing edit; nothing is deleted from the record. The reverse is a content.edited event too, so the row doesn't hold the save to one event. lib/library/library-undo.test.ts holds the approval case (fork 1) and lib/ask/undo.test.ts that every row comes back exactly."
+}

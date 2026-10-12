@@ -38,6 +38,9 @@ export interface SetInApp {
   by: string;
 }
 
+/** The mark a field carried before a change, kept on its event so Undo this turn can put it back exactly (WO-ask, slice B). */
+export const inAppOf = (metadata: unknown, field: string): SetInApp | null => ((metadata as { set_in_app?: Record<string, SetInApp> } | null)?.set_in_app?.[field] ?? null);
+
 const entries = (n: number) => `${n.toLocaleString("en-US")} ${n === 1 ? "entry" : "entries"}`;
 const skippedText = (n: number, why: string) => (n ? ` ${entries(n)} ${why}.` : "");
 
@@ -107,7 +110,7 @@ export function bulkRetag(db: Db, input: { ids: string[]; field: TagField; add?:
         reason: input.reason?.trim() || null,
         related_object_type: "content_item",
         related_object_id: item.content_item_id,
-        metadata: { batch_id, field: column, before, after },
+        metadata: { batch_id, field: column, before, after, title: item.title, set_in_app_before: inAppOf(item.metadata, column) },
       });
       reindex.push({ ...item, [column]: after, metadata });
     }
@@ -154,7 +157,7 @@ export function bulkSetReviewDate(db: Db, input: { ids: string[]; date: string |
         reason: input.reason?.trim() || null,
         related_object_type: "content_item",
         related_object_id: item.content_item_id,
-        metadata: { batch_id },
+        metadata: { batch_id, title: item.title, set_in_app_before: inAppOf(item.metadata, "next_review_due_at") },
       });
       changed += 1;
     }
