@@ -1,0 +1,99 @@
+{
+ "key": "bb4ccb82dd740ffee3cd769d29b324fa",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0c953b0b22f2de1f006accfae13ac087d2b2aef3a854cc03de:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0c953b0b22f2de1f006accfae13ac087d2b2aef3a854cc03de",
+     "reasoningEncryptedContent": "gAAAAABqzPrhwS0Zw1Hd1_n_M9829tH957gG1g1pcGmLbficXthFTLfSOXeRfxq9eRGSDOWAj-pC-41JWzvGoRRhZTS5u7UlTgvuq-hOT7C6cnOe5I7ocbVNcxKGJZK-V4GH0yq8K5OKUX4ufWZ3xchiJJT8Xu2VvI8ofsnvhoBHb2WUnq5IAe1Hnz8nWfMb9Gv7FUxVEVkr8FVtOHsVPO3nYpFKys5GwV-f3cg-Ry2JudtlCXS5F273NAIs0hHZtJ7gkPEosL5cDG4yStiMb9v-rwx1JR9ehEgWEfwJzJETwRH7L58tDWUZwraBQ0Tjd1SfLX_Mt3oqyv7UutPhkq4C7W5qzWpFPdCzNZjgzRPfnZkouPEkZr-CLT4ORJ6B6RU--DZiZV9qKoNuw_Zq7njChQXinQddPgWWIThymJHEpP5bF9_SCaRUZ757cx8a2fC0cpyC__52bvJ7b2BiGRY5WbUNAW5koSrFYs48SLW_AlDjpgloYSZok_R_jSf7UqScmjgKq0E1_Pr9s-wQ9drdQDXSglZsWUBVglhwpZjJUL9ZXWhYxoKX3xQUxJ5a5X5ZTavtxVA4_f3lyy6XeNllJNcOfFg7cFxROO-DxDg9-WYZ0_jIHgp-MCeskMCB3CmLWO8rtl24vKhmpptjU_Ak_EPxtPUOgIX2sJFIgiht8ZiveRzemNw1tCeMUtbR2ZGNp9y55RWqc8I7fopEwKCOX-urB2H9tRS5Q6JjD5lGwl6fL_pHlqq5jRWC_EuLvieLBLiPhLF0eDORiUbrQ5dhZTFNJrUE89CeSXTS3KpyeOxJNrkZ5GUIbr6bRl9ZXRk8qTVKb0FhLzN8ORHpDkhb6Phj6T7E5IsyhQIIlssGZvaNKzL_7lTpmzxO5o23tW6Cw12xE0C0ClryS0zNWV8HLPCoHAsk3JfJD9UFqzQ0PnMFfAIVZbsYD3sBsES8JrZtCSka3u3htTIRdYQdx1JCQGlpDU_1eQnYXGdnQi0295oNYStlcviCRzQtcAa6yI16-NzFnuQiQIpADMoqN1_jlPMXhOMMP2pb2AGPxXzn2-APwYIQXEtxL9K9xwtHbeAdjz2oHxCNgU_kbgtkjg7ZaJ33IgEEa9rfyHvjSw9R80ekifGvSuMHE-PlGR8kfyyqfYf4Wv3Mf8QJlsvv_vCrGukfrkenY1kNsEuOZqWcnnCPeOzJk7-bYUi887l1-A4hBTS12Ct0"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0c953b0b22f2de1f006accfae13ac087d2b2aef3a854cc03de:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0c953b0b22f2de1f006accfae13ac087d2b2aef3a854cc03de",
+     "reasoningEncryptedContent": "gAAAAABqzPrhQMIzzeofnkIXmZtXlvl_-gbFTrMAIF3ivtbWFhKgNtFdkzS_J-ylTHOe2uHzCFel1AOejenzGwpY0zcSgatcQz_F6G7j1AjKg6Jy1IAI5Cq8oqEVwGEdYg_Nj5Fh6YdPVZ8_FTWTwqnWoePrOQ4g16B1EMHlZ2GY4gFtcAlsJFulUayavz3ofjgIRoPJVxCIlC__tMaz3DGmtA54eRmCLyfvp4E2DruoBw5j56Yve87rRNVmjPB7G1FBczdaYr_nLFaV2xMByo9BayhZsnTvfvgx6WxSg8XDIMl7-UBEWlvSsvMXtg9fgN7x8MkRcrFCIbzy05IABauXnXFh3DoRZR6Txv5-zPu5MTs7ozlzwKLNTbqIQKZlvoaP3YMiByPXShNnXAVkN8Y6eVL-doz9_z8NRgIWOvYyKeglCQ0Y0EAE7vpCElSKffCEiNnVBdOdteR0M10OS3y7h6ra7K5jw_T1qbBUMXz1zn66SQdbfhKAl7MXYinxDu-8lF0_D2nChiTzUmHjelUWztB_FV2Skd8EkQetFGSoyuhFRDblIqwP_dmUsKirUgLiVsJp2qgts_20QeLFl_a1aXgY_92E4pIPf27_TIpxhe_xBkE-NaKC4furcIcnWdB6wXKU_UzNQHVF1E0f7w7FML_l_IPB5n-E9TDtrKvCaNMId0mw0fjErakLdnSd07nxv_SQs8nPUDqGdkzRXfHcQmBg-1vdJ8KOXk5KmID3DDszhdNMaLefi1G_qsFiLvYcoh2U9lB1Hn05qJw8Lf2MQE1b_3PV1dLwoGIYVWkmhJZuS_O9fTJIB2A_dgbz6UYdxuP6_cJiXmD5aIpwrW4HNVnssd378EBNFBDJlACfiFPenBsaBp0VM26eu1gv3n5Jz_P2YCUXDq4InKfj4wH5EehPJO7TFJ_9nuwiJLU_McrlCH_KpOIgyOXgMTONIdo0XvH0CB7YYfo1o_-vzaFRqR6zMUJ2wA6ZoOMQhTE2l-mqS494Dl2X1ZC3TgB7kMqolFjhBq2jHZ7248Y-nQvuZ-WJOQ8UsrTlaMWCsYXHKKSPrQwixvCE5TNZCScKn6UvBI7pOFd3RM68lN8zxLUA8JN6lbxclZgfTdfc53kNsRoXy0wMZuwDLpbGrfu0d7uvdXG_PLKYMBy7SYUtpZcg-QEuNU_wvIhOhOMwuMscJOfp_SoA9b4ReMpblpxKZCO84AB64mIXkyuYquNavaDjDYxGOcnaBa2fUF0QVczVinlAtmihZMwc2U1-v6y0t9OicJDhIlqwq-G3FDf1Nx3qElJQapWxenHUEOJq6WuhXiKEWy2U0y_5vyL8TeRVDjs7w0xzOnBxvWvD-sENSq6NloDfFKzFQMqmqg_HDHl0GsAWUgvSU06BNp8ekS9E7OFBvXVFIzEHrFKiwJdb_q7ESQ03YAoIWQrRou2nVhtS0z5RJVfDy0388bTrCdTj_m5RcaSwiMmEEdNNrxWPhriAzeuOhdt5GfeiEEGuXC4ZrQATeBHcQtUmrO90jpXgj73JO-Kat-ZxwEP28k_VHOMLv0lb4Zx8oTDLLWjs4Em-fvpON1jug3mMODb5MgjpQyFNh_7wCLmIs9N31haAE9ivrmy9Z6cZSzi16TDwRKZNBmxbB2eOxdaXyNIU33R_Q_1f1OeyZWCdIH1VQk8oa7BNmj-vuzsSeCVFutHD4pPwXIjbDNlDuw6fbXhm7uthiTKf7GmcV_8Y0Xr6HVj4XL8twmZf9g1QthkGci9EWYMSXYkc5seOYflKfgpr_tUny1TkmGNhFStQ78HafEdWLW9vE4vyuMoMPcqNcT5X4ab9bkPHyLxFCs9Kmb62YHbcsa-7bvg6LywgikYor03eIYN-waQtd6WykaGhdoXl3os1PZUtJ-WnqKitQCu-u4z7A2D15UmA7QZLY_oGf7OAZTcBwBW7ZNANXM6ZwlpQqhrKSi3aJErG5Cc="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_8Xn6cVjuZbVeNGvRYRa1s0IA",
+   "toolName": "sme_question_draft"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_8Xn6cVjuZbVeNGvRYRa1s0IA",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"open_question\":\"Please confirm how availability for the hosted systems is measured for this answer, including the measurement period and treatment of planned maintenance. Clarify what measurement we can state without implying a monthly uptime commitment.\",\"domain\":\"information_security\",\"to\":null}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_8Xn6cVjuZbVeNGvRYRa1s0IA"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_8Xn6cVjuZbVeNGvRYRa1s0IA",
+   "toolName": "sme_question_draft",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"open_question\":\"Please confirm how availability for the hosted systems is measured for this answer, including the measurement period and treatment of planned maintenance. Clarify what measurement we can state without implying a monthly uptime commitment.\",\"domain\":\"information_security\",\"to\":null}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0c953b0b22f2de1f006accfae1c01887d28578a7c49e76fab7"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15606,
+     "noCache": 3,
+     "cacheRead": 12842,
+     "cacheWrite": 2761
+    },
+    "outputTokens": {
+     "total": 164,
+     "text": 126,
+     "reasoning": 38
+    },
+    "raw": {
+     "input_tokens": 15606,
+     "input_tokens_details": {
+      "cache_write_tokens": 2761,
+      "cached_tokens": 12842
+     },
+     "output_tokens": 164,
+     "output_tokens_details": {
+      "reasoning_tokens": 38
+     },
+     "total_tokens": 15770
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c953b0b22f2de1f006accfae03f2487d2b4595594dc368594",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

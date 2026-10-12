@@ -1,0 +1,73 @@
+{
+ "key": "21b45815e935eda81acdc478991189d4",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_gaBrxm5X4GwFFFuUc3o9fzr6",
+   "toolName": "app_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_gaBrxm5X4GwFFFuUc3o9fzr6",
+   "delta": "{\"query\":\"Information security\",\"rfp_id\":\"⟨id:9⟩\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_gaBrxm5X4GwFFFuUc3o9fzr6"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_gaBrxm5X4GwFFFuUc3o9fzr6",
+   "toolName": "app_search",
+   "input": "{\"query\":\"Information security\",\"rfp_id\":\"⟨id:9⟩\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0bc9e4c3327eea9e006accfb16b8d087d286ea10c45a5238fe"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5951,
+     "noCache": 3,
+     "cacheRead": 3170,
+     "cacheWrite": 2778
+    },
+    "outputTokens": {
+     "total": 50,
+     "text": 50,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5951,
+     "input_tokens_details": {
+      "cache_write_tokens": 2778,
+      "cached_tokens": 3170
+     },
+     "output_tokens": 50,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6001
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bc9e4c3327eea9e006accfb15f48887d2a65d580fd19dbbdf",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
