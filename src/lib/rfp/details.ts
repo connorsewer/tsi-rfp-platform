@@ -168,7 +168,7 @@ export function updateRfpDetails(db: Db, input: RfpDetailsInput, now: Date = new
     related_object_type: "rfp_opportunity",
     related_object_id: rfp.rfp_id,
     // WO-ask (slice D): the row's stamp before the save, so Undo this turn leaves the row exactly as it was.
-    metadata: { before: plan.before, after, previous_updated_at: rfp.updated_at, updated_at: now.toISOString() },
+    metadata: { before: plan.before, after, updated_at_before: rfp.updated_at, updated_at: now.toISOString() },
   });
   return { ok: true, message: "Saved the RFP details.", changed };
 }

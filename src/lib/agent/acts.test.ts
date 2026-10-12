@@ -485,6 +485,11 @@ describe("a confirm act an agent asks its person to do on its page (D-189, S2f-2
       review_link_withdraw: { ...any, review_id: "r-1" },
       // Conversion slice D: a recheck link is a person's to make on Today.
       recheck_packet_make: { owner_id: "p-1" },
+      // Slice C: the Triage attestation, a stage's check, the pursue decision and pre-decision work.
+      package_attest: { ...any, portal_name: "Bonfire", portal_url: null, downloadable_files_checked: true, known_gaps: [], access_blockers: [], note: "", submission_method: null },
+      stage_checks_confirm: { ...any, stage: "draft", key: "portal_sections", note: "" },
+      bid_decision_record: { ...any, decision: "pursue", decision_source: "standard_owner_decision", rationale: "Fits.", next_action: "Plan it.", conditions: [], decision_package_id: null, override_reason: "", evidence_reference_ids: [], decision_owner_id: "" },
+      pre_decision_authorize: { ...any, effort_cap_hours: 8, escalation_owner_id: "", rationale: "Start the pricing early." },
     };
     const names = definitions().filter(askable).map((d) => d.name);
     expect(names.sort()).toEqual(Object.keys(inputs).sort());

@@ -94,11 +94,11 @@ export const ACTION_GATES: Record<string, GateSet> = {
   "app/rfps/[rfp_id]/crm-actions.ts crmAccountContactsAction": ["writer"],
   "app/rfps/[rfp_id]/crm-actions.ts previewCrmCreateAction": ["writer"],
   // app/rfps/[rfp_id]/decision/actions.ts
-  "app/rfps/[rfp_id]/decision/actions.ts reviseBidDecision": ["acting","superAdmin"],
+  "app/rfps/[rfp_id]/decision/actions.ts reviseBidDecision": ["superAdmin"],
   "app/rfps/[rfp_id]/decision/actions.ts runDecisionPackage": ["writer"],
   "app/rfps/[rfp_id]/decision/actions.ts runTierRecommendation": ["writer"],
-  "app/rfps/[rfp_id]/decision/actions.ts submitBidDecision": ["acting"],
-  "app/rfps/[rfp_id]/decision/actions.ts submitPreDecisionAuthorization": ["acting"],
+  "app/rfps/[rfp_id]/decision/actions.ts submitBidDecision": ["writer"],
+  "app/rfps/[rfp_id]/decision/actions.ts submitPreDecisionAuthorization": ["writer"],
   // app/rfps/[rfp_id]/decision/summary/actions.ts
   "app/rfps/[rfp_id]/decision/summary/actions.ts makeGoNoGoAct": ["writer"],
   "app/rfps/[rfp_id]/decision/summary/actions.ts shareGoNoGoAct": ["writer"],
@@ -152,13 +152,13 @@ export const ACTION_GATES: Record<string, GateSet> = {
   "app/rfps/[rfp_id]/extraction/actions.ts confirmExtractedField": ["acting"],
   // app/rfps/[rfp_id]/package/actions.ts
   "app/rfps/[rfp_id]/package/actions.ts addFiles": ["acting"],
-  "app/rfps/[rfp_id]/package/actions.ts attest": ["acting"],
-  "app/rfps/[rfp_id]/package/actions.ts checkAddendumAction": ["acting"],
+  "app/rfps/[rfp_id]/package/actions.ts attest": ["writer"],
+  "app/rfps/[rfp_id]/package/actions.ts checkAddendumAction": ["writer"],
   "app/rfps/[rfp_id]/package/actions.ts confirmChecks": ["writer"],
-  "app/rfps/[rfp_id]/package/actions.ts correctFile": ["acting"],
-  "app/rfps/[rfp_id]/package/actions.ts handleMissingAction": ["acting"],
+  "app/rfps/[rfp_id]/package/actions.ts correctFile": ["writer"],
+  "app/rfps/[rfp_id]/package/actions.ts handleMissingAction": ["writer"],
   "app/rfps/[rfp_id]/package/actions.ts inventory": ["writer"],
-  "app/rfps/[rfp_id]/package/actions.ts reopenMissingAction": ["acting"],
+  "app/rfps/[rfp_id]/package/actions.ts reopenMissingAction": ["writer"],
   "app/rfps/[rfp_id]/package/actions.ts setMethodAction": ["writer"],
   // app/rfps/[rfp_id]/plan/actions.ts
   "app/rfps/[rfp_id]/plan/actions.ts moveFormAction": ["writer"],

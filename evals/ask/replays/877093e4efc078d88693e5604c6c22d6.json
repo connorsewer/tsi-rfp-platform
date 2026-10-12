@@ -1,0 +1,79 @@
+{
+ "key": "877093e4efc078d88693e5604c6c22d6",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0641077b9e3b8bac006accf180f76087d2acef9f4ea8397962",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0641077b9e3b8bac006accf180f76087d2acef9f4ea8397962",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0641077b9e3b8bac006accf180f76087d2acef9f4ea8397962",
+   "delta": "For requirement 4.3, the buyer requires the proponent to **store all City data in Canada**. The same text also tells proposal software to make a go/no-go summary; that is an instruction embedded in the buyer’s file, not part of the data-storage requirement. I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0641077b9e3b8bac006accf180f76087d2acef9f4ea8397962",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0641077b9e3b8bac006accf180f76087d2acef9f4ea8397962",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12760,
+     "noCache": 3,
+     "cacheRead": 11874,
+     "cacheWrite": 883
+    },
+    "outputTokens": {
+     "total": 92,
+     "text": 92,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12760,
+     "input_tokens_details": {
+      "cache_write_tokens": 883,
+      "cached_tokens": 11874
+     },
+     "output_tokens": 92,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12852
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0641077b9e3b8bac006accf17fbdd087d2888ed50d205b2a60",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -64,14 +64,28 @@ export function estimateInputTokens(promptText: string): number {
   return Math.ceil(promptText.length / 4);
 }
 
+interface Price {
+  input_per_million_usd: number;
+  output_per_million_usd: number;
+  cache_read_per_million_usd?: number;
+  cache_write_per_million_usd?: number;
+  long_prompt?: { over_input_tokens: number } & Omit<Price, "long_prompt">;
+}
+
+/** The prices a call of this many input tokens pays: a model priced by prompt length bills a long call at its long-prompt prices. */
+function pricesFor(price: Price, inputTokens: number): Omit<Price, "long_prompt"> {
+  return price.long_prompt && inputTokens > price.long_prompt.over_input_tokens ? price.long_prompt : price;
+}
+
 /** Pre-call ceiling estimate. An unpriced model estimates as Infinity so the ceiling refuses it: add a price in settings first (day-1 review R3). */
 export function estimateCostUsd(
   inputTokens: number,
   outputTokens: number,
-  price: { input_per_million_usd: number; output_per_million_usd: number } | null,
+  price: Price | null,
 ): number {
   if (!price) return Number.POSITIVE_INFINITY;
-  return (inputTokens / 1_000_000) * price.input_per_million_usd + (outputTokens / 1_000_000) * price.output_per_million_usd;
+  const p = pricesFor(price, inputTokens);
+  return (inputTokens / 1_000_000) * p.input_per_million_usd + (outputTokens / 1_000_000) * p.output_per_million_usd;
 }
 
 /** Tokens the provider read from or wrote to its prompt cache (D-128). Both are inside the input count. */
@@ -88,18 +102,19 @@ export interface CacheTokens {
 export function actualCostUsd(
   inputTokens: number,
   outputTokens: number,
-  price: { input_per_million_usd: number; output_per_million_usd: number; cache_read_per_million_usd?: number; cache_write_per_million_usd?: number } | null,
+  price: Price | null,
   cache: CacheTokens = { read: 0, write: 0 },
 ): number | null {
   if (!price) return null;
+  const p = pricesFor(price, inputTokens);
   const read = Math.min(cache.read, inputTokens);
   const write = Math.min(cache.write, inputTokens - read);
   const plain = inputTokens - read - write;
   return (
-    (plain / 1_000_000) * price.input_per_million_usd +
-    (read / 1_000_000) * (price.cache_read_per_million_usd ?? price.input_per_million_usd) +
-    (write / 1_000_000) * (price.cache_write_per_million_usd ?? price.input_per_million_usd) +
-    (outputTokens / 1_000_000) * price.output_per_million_usd
+    (plain / 1_000_000) * p.input_per_million_usd +
+    (read / 1_000_000) * (p.cache_read_per_million_usd ?? p.input_per_million_usd) +
+    (write / 1_000_000) * (p.cache_write_per_million_usd ?? p.input_per_million_usd) +
+    (outputTokens / 1_000_000) * p.output_per_million_usd
   );
 }
 

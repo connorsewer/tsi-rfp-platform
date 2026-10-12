@@ -52,28 +52,10 @@ export const NOT_YET: readonly string[] = [
   "app/intake/actions.ts createIntake",
   "app/intake/actions.ts review",
   "app/intake/actions.ts routeLinkAgain",
-  // app/rfps/[rfp_id]/chain-actions.ts
-  "app/rfps/[rfp_id]/chain-actions.ts dismissStepAction",
-  "app/rfps/[rfp_id]/chain-actions.ts retryStepAction",
   // app/rfps/[rfp_id]/crm-actions.ts
   "app/rfps/[rfp_id]/crm-actions.ts createCrmRecordAction",
-  // app/rfps/[rfp_id]/decision/actions.ts
-  "app/rfps/[rfp_id]/decision/actions.ts reviseBidDecision",
-  "app/rfps/[rfp_id]/decision/actions.ts runDecisionPackage",
-  "app/rfps/[rfp_id]/decision/actions.ts runTierRecommendation",
-  "app/rfps/[rfp_id]/decision/actions.ts submitBidDecision",
-  "app/rfps/[rfp_id]/decision/actions.ts submitPreDecisionAuthorization",
   // app/rfps/[rfp_id]/extraction/actions.ts
   "app/rfps/[rfp_id]/extraction/actions.ts confirmExtractedField",
-  // app/rfps/[rfp_id]/package/actions.ts
-  "app/rfps/[rfp_id]/package/actions.ts attest",
-  "app/rfps/[rfp_id]/package/actions.ts checkAddendumAction",
-  "app/rfps/[rfp_id]/package/actions.ts confirmChecks",
-  "app/rfps/[rfp_id]/package/actions.ts correctFile",
-  "app/rfps/[rfp_id]/package/actions.ts handleMissingAction",
-  "app/rfps/[rfp_id]/package/actions.ts inventory",
-  "app/rfps/[rfp_id]/package/actions.ts reopenMissingAction",
-  "app/rfps/[rfp_id]/package/actions.ts setMethodAction",
   // app/rfps/[rfp_id]/qa/actions.ts
   "app/rfps/[rfp_id]/qa/actions.ts askBuyerAction",
   "app/rfps/[rfp_id]/qa/actions.ts dropAddendumAnswerAction",

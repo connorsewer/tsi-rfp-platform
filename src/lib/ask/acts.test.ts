@@ -207,6 +207,11 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   // No page marks a person's or a subject area's row yet, so these light nothing; Today and People show the change.
   person_set_away: null,
   directory_name_person: null,
+  // Slice C: Files and checks marks no row for a file, a missing item or the submission method, so nothing lights.
+  package_set_method: null,
+  package_missing_handle: null,
+  package_missing_reopen: null,
+  package_file_correct: null,
 };
 
 describe("where an act Ask runs lands (audit B4)", () => {

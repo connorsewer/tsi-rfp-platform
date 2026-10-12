@@ -35,6 +35,12 @@ export const ACT_PAGE: Record<string, string> = {
   rfp_reopen: "/rfps/[rfp_id]",
   rfp_settle_past_deadline: "/rfps/[rfp_id]",
   recheck_packet_make: "/today",
+  // Slice C: the Triage attestation, a stage's checks, and the bid decision (rule 12).
+  package_attest: "/rfps/[rfp_id]/package",
+  stage_checks_confirm: "/rfps/[rfp_id]/submission",
+  bid_decision_record: "/rfps/[rfp_id]/decision",
+  bid_decision_revise: "/rfps/[rfp_id]/decision",
+  pre_decision_authorize: "/rfps/[rfp_id]/decision",
 };
 
 /**
@@ -54,6 +60,8 @@ const PAGE_NAME: Record<string, string> = {
   "/content/facts": "Facts",
   "/rfps/[rfp_id]": "The RFP",
   "/today": "Today",
+  "/rfps/[rfp_id]/package": "Files and checks",
+  "/rfps/[rfp_id]/decision": "Decision",
 };
 
 /** The name of the page an act is taken on, or null when it has none. */

@@ -1,0 +1,73 @@
+{
+ "key": "4fa76f2f8e67d512bdf79c313221418d",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0caad70445d9e947006acceeff207c87d2bad40252e5845718",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0caad70445d9e947006acceeff207c87d2bad40252e5845718",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0caad70445d9e947006acceeff207c87d2bad40252e5845718",
+   "delta": "One change is waiting on **Proposed changes** for Cedar Plains Health System. It is a Word-upload proposal by Walt Brennan to revise the answer about expected recovery results. The proposed wording says recoveries are expected to improve in the first year, while noting that results vary by portfolio, and describes a scored outreach strategy. It is pending, with no blockers shown. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0caad70445d9e947006acceeff207c87d2bad40252e5845718",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0caad70445d9e947006acceeff207c87d2bad40252e5845718",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 3604,
+     "noCache": 3,
+     "cacheRead": 3271,
+     "cacheWrite": 330
+    },
+    "outputTokens": {
+     "total": 102,
+     "text": 102,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 3604,
+     "input_tokens_details": {
+      "cache_write_tokens": 330,
+      "cached_tokens": 3271
+     },
+     "output_tokens": 102,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 3706
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0caad70445d9e947006acceefe90ac87d2a99904fe4f8f5f8f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

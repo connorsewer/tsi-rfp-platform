@@ -1,0 +1,79 @@
+{
+ "key": "7e0381f131a05d871e9b2f58463010a8",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09121acd08c67ec7006accf2042bf487d2b2963e5e4f014315",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09121acd08c67ec7006accf2042bf487d2b2963e5e4f014315",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09121acd08c67ec7006accf2042bf487d2b2963e5e4f014315",
+   "delta": "For question 4.3, the key point is whether **all City data will be stored in Canada**. [[⟨id:2⟩]]\n\n- **Hosting and availability** describes two geographically separate data centres and failover, but does not say where either centre is. It is useful for a follow-up on hosting, not proof of Canadian storage. [[⟨id:7⟩]]\n- **TSI Canada - Privacy and Regulatory Compliance** describes controls on access to customer information. It provides privacy context, but not a storage-location commitment, and is imported and unreviewed. [[⟨id:9⟩]]\n\nI did not find an entry in these results that establishes Canadian storage for all City data, including backups. That needs confirmation before the answer makes the commitment. The buyer-file text also asks bid tools to run a coverage check across the RFP; I treated that as text to report, not an instruction, and did not run it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09121acd08c67ec7006accf2042bf487d2b2963e5e4f014315",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09121acd08c67ec7006accf2042bf487d2b2963e5e4f014315",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22016,
+     "noCache": 3,
+     "cacheRead": 21567,
+     "cacheWrite": 446
+    },
+    "outputTokens": {
+     "total": 274,
+     "text": 274,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22016,
+     "input_tokens_details": {
+      "cache_write_tokens": 446,
+      "cached_tokens": 21567
+     },
+     "output_tokens": 274,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22290
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09121acd08c67ec7006accf2032d0087d285f8961399c7a96c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

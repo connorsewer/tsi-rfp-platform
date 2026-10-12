@@ -470,6 +470,14 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   rfp_create: () => "/rfps",
   crm_match_decide: () => "/today",
   people_move_leaver_work: () => "/today",
+  // Slice C: reading the files and an addendum land on Files and checks; the package and tier on Decision.
+  package_inventory: (r) => r && `/rfps/${r}/package`,
+  addendum_check: (r) => r && `/rfps/${r}/package`,
+  decision_package_run: (r) => r && `/rfps/${r}/decision`,
+  tier_recommend: (r) => r && `/rfps/${r}/decision`,
+  // The status line shows on every RFP page; Files and checks says what reading is doing (its view's `reading`).
+  chain_step_retry: (r) => r && `/rfps/${r}/package`,
+  chain_step_dismiss: (r) => r && `/rfps/${r}/package`,
 };
 
 /** Where a card's act lands: its own page from `LANDS_ON`, else its first refresh path. */

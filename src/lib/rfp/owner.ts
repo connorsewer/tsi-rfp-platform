@@ -66,7 +66,7 @@ export function assignRfpOwners(db: Db, c: OwnerChoice, now: Date = new Date()):
       rfp_lead_id: after.rfp_lead_id,
       ...(writer ? { previous_writer_ids: before.proposal_writer_ids, writer_id: writer === "none" ? null : writer, writer_ids: after.proposal_writer_ids } : {}),
       // WO-ask (slice D): the row's stamp before and after, so Undo this turn leaves the row exactly as it was.
-      previous_updated_at: before.updated_at,
+      updated_at_before: before.updated_at,
       updated_at: stamp,
     },
   });
@@ -93,7 +93,7 @@ export const reverseOwners: Reverser = Object.assign(
       ...(writers ? { proposal_writer_ids: (m.previous_writer_ids as string[]) ?? [] } : {}),
     };
     db.update(rfp_opportunities)
-      .set({ ...back, updated_at: m.previous_updated_at as string })
+      .set({ ...back, updated_at: m.updated_at_before as string })
       .where(eq(rfp_opportunities.rfp_id, rfp.rfp_id))
       .run();
     appendEvent(db, by.principal, {
@@ -108,12 +108,12 @@ export const reverseOwners: Reverser = Object.assign(
         opportunity_owner_id: back.opportunity_owner_id,
         rfp_lead_id: back.rfp_lead_id,
         ...(writers ? { previous_writer_ids: rfp.proposal_writer_ids, writer_ids: back.proposal_writer_ids } : {}),
-        previous_updated_at: rfp.updated_at,
-        updated_at: m.previous_updated_at,
+        updated_at_before: rfp.updated_at,
+        updated_at: m.updated_at_before,
         ...reverses(e, by),
       },
     });
     return { ok: true };
   }) as Reverser,
-  { takes: (e: { metadata: unknown }) => typeof (e.metadata as Record<string, unknown> | null)?.previous_updated_at === "string" && (!Object.hasOwn((e.metadata ?? {}) as object, "writer_id") || Object.hasOwn((e.metadata ?? {}) as object, "writer_ids")) },
+  { takes: (e: { metadata: unknown }) => typeof (e.metadata as Record<string, unknown> | null)?.updated_at_before === "string" && (!Object.hasOwn((e.metadata ?? {}) as object, "writer_id") || Object.hasOwn((e.metadata ?? {}) as object, "writer_ids")) },
 );
