@@ -30,6 +30,7 @@ export async function goNoGoDocx(w: SummaryWords): Promise<Buffer> {
     ...w.conditions.map(bullet),
     ...(w.rationale ? [para(`“${w.rationale}”`, { italics: true, after: 120 })] : []),
   ];
+  if (w.team.length) body.push(heading("From the team", 2), ...w.team.flatMap((n) => [para(n.text, { after: 20 }), para(n.who, { size: 18, color: GREY, after: 100 })]));
   if (w.glance.length) body.push(heading("At a glance", 2), ...w.glance.map(row));
   for (const p of w.parts) {
     const nothing = !p.rows.length && !p.lines.length && !p.items.length;
