@@ -433,7 +433,7 @@ export const FACT_HOME_ACTIONS = {
     name: "fact_propose",
     title: "Propose a fact on a gate",
     describe:
-      "Proposes a fact TSI's registry doesn't have, on a certification, insurance, licensing or security gate the system can't read as met, for a super admin to confirm on Facts. Says what holds it: TSI, a TSI platform or system, or a vendor or partner. Nothing changes until it is confirmed.",
+      "Proposes a fact TSI's registry doesn't have, on a certification, insurance, licensing, security, compliance, privacy or auditing gate the system can't read as met, for a super admin to confirm on Facts. Says what holds it: TSI, a TSI platform or system, or a vendor or partner. Nothing changes until it is confirmed.",
     class: "do",
     who: "writer",
     undo: "reversed",

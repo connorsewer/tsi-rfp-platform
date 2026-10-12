@@ -67,7 +67,7 @@ export function FactAsks({ requests: all, values, canAdd = false }: { requests: 
             {proposed.map((r) => (
               <li key={r.request_id} className="flex flex-col gap-1">
                 <span className="text-table text-pretty">
-                  {r.asked} <span className="text-muted-foreground">· holds it: {r.proposed!.holder_words.charAt(0).toLowerCase()}{r.proposed!.holder_words.slice(1)} · {r.requested_by}{r.proposed!.said_by ? `, who heard it from ${r.proposed!.said_by}` : ""}</span>
+                  {r.asked} <span className="text-muted-foreground">· holds it: {r.proposed!.holder === "tsi" ? "TSI" : `a${r.proposed!.holder_words.slice(1)}`} · {r.requested_by}{r.proposed!.said_by ? `, who heard it from ${r.proposed!.said_by}` : ""}</span>
                 </span>
                 {r.reason && <span className="text-meta text-muted-foreground text-pretty">{r.reason.split(". ")[0]}</span>}
                 {canAdd && (

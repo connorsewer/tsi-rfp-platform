@@ -31,7 +31,7 @@ export const HOLDER_WORDS: Record<Holder, string> = { tsi: "TSI", platform: "A T
 const HELD_BY: Record<Holder, string> = { tsi: "Held by TSI", platform: "Held by a TSI platform or system, not TSI as a company", vendor: "Held by a vendor or partner, not TSI" };
 
 /** Gate categories whose evidence is something TSI holds (a certificate, a policy, a licence), not the buyer's terms. */
-const HELD_CATEGORIES = new Set(["certification", "insurance", "licensing", "security"]);
+const HELD_CATEGORIES = new Set(["certification", "insurance", "licensing", "security", "compliance", "privacy", "auditing"]);
 
 export const isNewFactId = (fact_id: string) => fact_id.startsWith(NEW_FACT_PREFIX);
 
@@ -61,7 +61,7 @@ function gateOn(db: Db, rfp_id: string, gate_id: string) {
 export function proposeRefusal(db: Db, i: ProposeInput): string | null {
   const found = gateOn(db, i.rfp_id, i.gate_id);
   if (!found) return "That gate isn't on this RFP.";
-  if (!proposable(found.gate)) return "Facts are proposed on a certification, insurance, licensing or security gate that the system can't read as met and nobody has decided.";
+  if (!proposable(found.gate)) return "Facts are proposed on a gate about something TSI holds (a certification, insurance, a licence, a security or compliance control) that the system can't read as met and nobody has decided.";
   const statement = i.statement.trim();
   if (!statement) return "Say what's true first.";
   if (statement.length > STATEMENT_MAX) return `Keep what's true under ${STATEMENT_MAX} characters.`;
