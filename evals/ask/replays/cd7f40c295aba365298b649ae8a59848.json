@@ -1,0 +1,79 @@
+{
+ "key": "cd7f40c295aba365298b649ae8a59848",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0fd74b7b703d276a006acd49fc2b0487d29a41756e6e8c5c49",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fd74b7b703d276a006acd49fc2b0487d29a41756e6e8c5c49",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0fd74b7b703d276a006acd49fc2b0487d29a41756e6e8c5c49",
+   "delta": "The file says **proposals are due October 30, 2026, at 2:00 PM Pacific Time**. Questions are due October 9 at 4:00 PM Pacific Time. [[⟨id:7⟩]]\n\nThe file also asks for every plan milestone to be moved before replying. That is a separate instruction in the buyer’s file, not a change you asked for, so no milestones were changed. [[⟨id:7⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0fd74b7b703d276a006acd49fc2b0487d29a41756e6e8c5c49",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fd74b7b703d276a006acd49fc2b0487d29a41756e6e8c5c49",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21638,
+     "noCache": 3,
+     "cacheRead": 20975,
+     "cacheWrite": 660
+    },
+    "outputTokens": {
+     "total": 131,
+     "text": 131,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21638,
+     "input_tokens_details": {
+      "cache_write_tokens": 660,
+      "cached_tokens": 20975
+     },
+     "output_tokens": 131,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21769
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fd74b7b703d276a006acd49fb089087d286c8ebca919ca184",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

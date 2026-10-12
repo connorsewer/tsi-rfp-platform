@@ -1,0 +1,99 @@
+{
+ "key": "20033082be37911a441bb0025a44e762",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_02017692c05b94cb006acd476543a487d2be65086d925ae82d:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_02017692c05b94cb006acd476543a487d2be65086d925ae82d",
+     "reasoningEncryptedContent": "gAAAAABqzUdlsSg9XA6BpR7T3v7t-WDHrKQoLVjTcZ65y-7cq-0ycFaGe9pibkObJpZ6Mt3UGMmHnck9LkzGtwHMh75fLEI3X-ECikcbg_9tmYtPO8HhUkYYT6ZqA3HAg8WGFkZwL-7JGsB_Cd-ws5WH60eQYcbYi_CVbOtAbfRq1sA9bJv-vM0pi_oEeKBe8U7izMY9dP4Ck60PzPzkX2UXlTN-xWUi_Y8GPmVgjEDcWvPhhjTQg749p-L1H1BmlTSqSxxYli0Q8KO27DvMb5883_bGrKnrqMC-zLzxM7en1Xv6VqR5CaVD9n08QSKu1X6WdlGXApwA450fl0yxvzQE6rYANh4Z_NKJutzoI5N_WndwOPlc9IDQ3bhifI1l3ABGlu_xvM6vCG6kSfQUEzwldiXUBWkqRDCcgqDVQLmyqeSWNKqSo0rcajkVverrfxU36Kq2VajPqiTa2FVdU2sG34k0fxJ7mYkO-9KE6m5UVFoJs4YrFlt5WAF1kGCSbruGtPi8hTZr5m7CSI038ZlfsCWYuBA_uQazKHjjrrnUDUWRRsfsmY0pUn7i7jKqEJAORulZ5KG6naoHq5N9rVdemeK8ixqezX8mt9YJNHerlB7VpWrx4HmiATcCbVcFjLLhiZ9ljVAxyaMHKzy8kLJaVX4GTL3RLviS3HTtmqIVpCaW3uH_Bp__HITUrRKZG17i3B4CQ4dCO9c_jD5QYriHRP21tAQ-KKZwtbdqEDEGVykhHhT00ymcW-l0vRZBgqUU8NyhAtZcwmwavHYqIUVuvJC9JiMkAZEqikPJorm_8gWhKu6YbKhYOzz_1k5whYJhAmg9hDVIkVrj4gzDUHAap4YB3o2gZwZH-XNxjHhNj94-ubl9KWjqDNByZ6o_pQy6SH8OAnNPu6CYBvgAyxioAv6OW12X_MlYa0LSHFktmaH_8xp09ZCupGqhqhu6xCr4FPB2gar5jrzuwIzpkg0yxJejTYGNmkDM4zBejYZT3y4nek6J-GOf6OOhOYVoM84CWSMmkl7cr_OC6udrlilw21uG0olumv1E5f0P4X9pt0S77948SXPI2B7f3IMw03LYuFopTrACr0JS7EHLMRO9vx4bNZHw-Lx5GWWj40iQv3fYjEJnB-RUGYg6YkXONqjK2xAHn9IeIFAgjMsTe4UTHKVe8tyFrwwsXhZdHTwmmWg4ZYWRB-zRVRDvqPII2qzUlnMD5vob"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_02017692c05b94cb006acd476543a487d2be65086d925ae82d:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_02017692c05b94cb006acd476543a487d2be65086d925ae82d",
+     "reasoningEncryptedContent": "gAAAAABqzUdlT24LS7D7O8TSkNmUSjWPZsnbwoFB1bH-RTV-ejYDa21lk1W6VdjWsvdBCYNcj4MDwTIPlZpjIRa_loIpv71VOzUn3twhrrTNWi-6s-KPmQfV7SWiG95TpzXtaX0JHclX2svw2GmHL9zbj4XsQ3NepwnweMyIrTiiBk-cKl_ej-A5RjUA0FqpazqYHkh02J77fKhTEJa8lN2t8eNS8UlKOCbaav_1VPK007m5ELwbktR_K4M2F-6fmv7o0CtRdbT3GW1tSQFNhmH1igw2mV3R77S9ZjrjnUVFkYq3yyh1Si60XasuCcZYGqWeXfdCq3cxK_OVfXcdeX6qv6fklai1s99GnpkiwxfthNw8JTKoxLx2QmXDW_NO48twInwnvIIiWUyTqVtVXkMa8-VFEldohwDthY8sE9Op4ogA8oRtGyhE8uVsTJGKjX1Ep1rwX14M8kOn1A6hn3E_bUL0z-xKegoAT88gycGfeT2l_CcugHm9DxhtuZNiJevzKEKKIIXgotOvrSSzy2H65l0VtGuBnCs-ZO040KbhbnH4A95OVRMlzfCEXjFbwyRyEG23aG77Gw-JoYk4abTPEt3sq3TYje2uoNXx6apU0yxrX36ouqKJTGLJcNWhygZAvzPM6bloZbohzIjpMaU-YbncXG8BQyzF3kp9DbDGUE1WnewsjxZONtj4fH8vTZt5PQiwIGti6kRhKxF07YKrAQYAdqciOeSwfkTXRc-ejsWVE482N7wy3-ncqOptJ6kq5IRW10uDwPHzh8wJt682aNcOK_i6m_F9pnPoFyPiZoeG-Yi69uxFPzOnarSpUonSq5UFHTziJDzY2RwILiUnbCDFGzotsMk86MrQe8Jm5Gw_cYpZTuiQsAmF0dWoANlHVDB1eCT85kl013WNmNBMThU2H-RK-vHXQEHABj9WvYrjKdtYgxOoDrwoRh9v-63J-L4pQjTZcDn8WtVMmHImNgEDx_GJE0f0LD3rg0pD1P1v7ot95tdzqplqI9iDq69qLbcT7HsBNjq1pwrPGTwrMTgp0-e8HC0LByr2kdbIgcM3j8Nrojn3NQ82Fjnff6KNz5YDy2m09s5GNQl8aLME4_sWC0uB9MjY9P4vqo-hMkePPiYZ-x0_3fXSIF-amioILnIXVCUR5pDNgw9edNKC-L0lJ05jrcqgTeU9dYfWQvxRq-_-zL98vit44BYjcgtZnNmT0PnrGCIYNQSahFDdDvw6iZx-nBrLkG1LpM2vW_iRRQNC77kfsDay0ltc5o3X9s3EZFmTLxCNwSja5su0rQIo77vLj-Qytedlgpf4SYl4A30lMqlGEOVGWMm1WoQfhvcuBkB24jg_DdJxmLrRuOp5F73tgjhNYrwzNylR1LWoDbiM3wu2mMgyZN4ZlhHyIzStVwQOi5LSC8nNUhsR2i8Ky4lmtS6E1w84510ZqjnzGM1aNRrydTo1LCXq2UQVleeZmnu4oCwtdxZAkZ3h23rHtU6HmzXe3yaVDz0ZDBeGbeTpCzXGCgoMPDe8-yrpbIdxzseq5QEJyuKGumoj_ukAWY_gc2a51CMrRucRemK1GBdWnXE="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_8icXbpuRBzEVwnxmWi0WgAO0",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_8icXbpuRBzEVwnxmWi0WgAO0",
+   "delta": "{\"query\":\"Patients who cannot pay in full payment plan agent client's financial assistance policy hardship\",\"limit\":10}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_8icXbpuRBzEVwnxmWi0WgAO0"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_8icXbpuRBzEVwnxmWi0WgAO0",
+   "toolName": "library_search",
+   "input": "{\"query\":\"Patients who cannot pay in full payment plan agent client's financial assistance policy hardship\",\"limit\":10}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_02017692c05b94cb006acd476590dc87d2a639ca7892c6fece"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20051,
+     "noCache": 3,
+     "cacheRead": 19731,
+     "cacheWrite": 317
+    },
+    "outputTokens": {
+     "total": 49,
+     "text": 37,
+     "reasoning": 12
+    },
+    "raw": {
+     "input_tokens": 20051,
+     "input_tokens_details": {
+      "cache_write_tokens": 317,
+      "cached_tokens": 19731
+     },
+     "output_tokens": 49,
+     "output_tokens_details": {
+      "reasoning_tokens": 12
+     },
+     "total_tokens": 20100
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02017692c05b94cb006acd4763a67087d28e0bf525d418b29c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

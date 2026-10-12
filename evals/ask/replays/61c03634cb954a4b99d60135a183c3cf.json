@@ -1,0 +1,73 @@
+{
+ "key": "61c03634cb954a4b99d60135a183c3cf",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c63b77a6b80e5c3006acd4aa4539087d29eba20d31c4117d1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c63b77a6b80e5c3006acd4aa4539087d29eba20d31c4117d1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c63b77a6b80e5c3006acd4aa4539087d29eba20d31c4117d1",
+   "delta": "The **Information security** section is Section 3 of the Cedar Plains document. Three of its four answers are drafted; the data-breach notification question has no answer yet. [[⟨id:10⟩]][[/rfps/⟨id:9⟩/drafting/document]]\n\nA writer or super admin can mark the section ready for review on **Document**. [[/rfps/⟨id:9⟩/drafting/document]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c63b77a6b80e5c3006acd4aa4539087d29eba20d31c4117d1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c63b77a6b80e5c3006acd4aa4539087d29eba20d31c4117d1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7946,
+     "noCache": 3,
+     "cacheRead": 7732,
+     "cacheWrite": 211
+    },
+    "outputTokens": {
+     "total": 148,
+     "text": 148,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7946,
+     "input_tokens_details": {
+      "cache_write_tokens": 211,
+      "cached_tokens": 7732
+     },
+     "output_tokens": 148,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8094
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c63b77a6b80e5c3006acd4aa3ab2087d2a4c89f0860789141",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

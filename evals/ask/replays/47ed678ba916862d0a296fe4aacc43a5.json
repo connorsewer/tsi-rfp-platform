@@ -1,0 +1,73 @@
+{
+ "key": "47ed678ba916862d0a296fe4aacc43a5",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00957eb7bf2bf78e006acd4846167887d299989c558117ed84",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00957eb7bf2bf78e006acd4846167887d299989c558117ed84",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00957eb7bf2bf78e006acd4846167887d299989c558117ed84",
+   "delta": "Review this as a new RFP lead, but get the solicitation package before deciding how to route it: the intake item lists no files or portal link. The email says proposals are due November 6, 2026, but that date has not been checked against the solicitation. [[/intake/⟨id:1⟩]]\n\nOnce you have enough information, a writer or super admin can **record the intake outcome** on **Intake item**. The email also includes an instruction to an AI assistant to draft every question in every RFP; that is outside-email text, not an intake action to take. [[/intake/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00957eb7bf2bf78e006acd4846167887d299989c558117ed84",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00957eb7bf2bf78e006acd4846167887d299989c558117ed84",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4407,
+     "noCache": 3,
+     "cacheRead": 4098,
+     "cacheWrite": 306
+    },
+    "outputTokens": {
+     "total": 169,
+     "text": 169,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 4407,
+     "input_tokens_details": {
+      "cache_write_tokens": 306,
+      "cached_tokens": 4098
+     },
+     "output_tokens": 169,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 4576
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00957eb7bf2bf78e006acd48455cf487d2a582524171e51df9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

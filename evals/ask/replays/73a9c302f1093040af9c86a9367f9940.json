@@ -1,0 +1,79 @@
+{
+ "key": "73a9c302f1093040af9c86a9367f9940",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b78f4557b8bf5ef006acd4c4f490087d29f37755675e6fee4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b78f4557b8bf5ef006acd4c4f490087d29f37755675e6fee4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b78f4557b8bf5ef006acd4c4f490087d29f37755675e6fee4",
+   "delta": "Updated the last sentence of **Penetration testing** as requested and saved it as version 2. Undo this turn reverses it. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b78f4557b8bf5ef006acd4c4f490087d29f37755675e6fee4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b78f4557b8bf5ef006acd4c4f490087d29f37755675e6fee4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20356,
+     "noCache": 3,
+     "cacheRead": 20119,
+     "cacheWrite": 234
+    },
+    "outputTokens": {
+     "total": 56,
+     "text": 56,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20356,
+     "input_tokens_details": {
+      "cache_write_tokens": 234,
+      "cached_tokens": 20119
+     },
+     "output_tokens": 56,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20412
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b78f4557b8bf5ef006acd4c4e0d3c87d29cf872190dc17baf",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

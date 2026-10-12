@@ -1,0 +1,123 @@
+{
+ "key": "39cc178c94f56e5cec3c85ad3b5f994b",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_7WuBWyGUk7bHMio5onD4Zu7N",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_7WuBWyGUk7bHMio5onD4Zu7N",
+   "delta": "{\"path\":\"/rfps/⟨id:1⟩/drafting?requirement=⟨id:3⟩\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_7WuBWyGUk7bHMio5onD4Zu7N"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_7WuBWyGUk7bHMio5onD4Zu7N",
+   "toolName": "page_read",
+   "input": "{\"path\":\"/rfps/⟨id:1⟩/drafting?requirement=⟨id:3⟩\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0722813438e656ee006acd4904f2c887d2820b92757f0c59ba"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_RwIXvgdjF0323YrifJ0M1C5i",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_RwIXvgdjF0323YrifJ0M1C5i",
+   "delta": "{\"query\":\"health system collections recovery results first year scored letters calls text email\",\"limit\":5}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_RwIXvgdjF0323YrifJ0M1C5i"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_RwIXvgdjF0323YrifJ0M1C5i",
+   "toolName": "library_search",
+   "input": "{\"query\":\"health system collections recovery results first year scored letters calls text email\",\"limit\":5}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0722813438e656ee006acd4904f2dc87d2954799f60bf2e575"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_Vrhat8NCt7yCqlNmJ29IVDfU",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_Vrhat8NCt7yCqlNmJ29IVDfU",
+   "delta": "{\"path\":\"/rfps/⟨id:1⟩/drafting/registry\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_Vrhat8NCt7yCqlNmJ29IVDfU"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_Vrhat8NCt7yCqlNmJ29IVDfU",
+   "toolName": "page_read",
+   "input": "{\"path\":\"/rfps/⟨id:1⟩/drafting/registry\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0722813438e656ee006acd4904f2e887d2a22603ba8e4c3c05"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4530,
+     "noCache": 3,
+     "cacheRead": 3936,
+     "cacheWrite": 591
+    },
+    "outputTokens": {
+     "total": 170,
+     "text": 170,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 4530,
+     "input_tokens_details": {
+      "cache_write_tokens": 591,
+      "cached_tokens": 3936
+     },
+     "output_tokens": 170,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 4700
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0722813438e656ee006acd4902f83487d2b3a15026603bebf8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

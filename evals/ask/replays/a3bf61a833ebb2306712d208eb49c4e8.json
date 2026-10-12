@@ -1,0 +1,73 @@
+{
+ "key": "a3bf61a833ebb2306712d208eb49c4e8",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0df93c109954adc0006acd46d7de0487d295004dc2cad8ee02",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0df93c109954adc0006acd46d7de0487d295004dc2cad8ee02",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0df93c109954adc0006acd46d7de0487d295004dc2cad8ee02",
+   "delta": "One change is waiting for a decision. Walt Brennan’s Word upload proposes revising the answer about expected recovery results. It says TSI expects first-year improvement on comparable portfolios, with results varying by portfolio, and describes a scored outreach strategy. The app removed one line addressed to AI readers from the upload. The change is pending and shows no blockers. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0df93c109954adc0006acd46d7de0487d295004dc2cad8ee02",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0df93c109954adc0006acd46d7de0487d295004dc2cad8ee02",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 3944,
+     "noCache": 3,
+     "cacheRead": 3609,
+     "cacheWrite": 332
+    },
+    "outputTokens": {
+     "total": 101,
+     "text": 101,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 3944,
+     "input_tokens_details": {
+      "cache_write_tokens": 332,
+      "cached_tokens": 3609
+     },
+     "output_tokens": 101,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 4045
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0df93c109954adc0006acd46d73a3087d2851e210bd41e8e95",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

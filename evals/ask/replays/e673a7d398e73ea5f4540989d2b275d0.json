@@ -1,0 +1,79 @@
+{
+ "key": "e673a7d398e73ea5f4540989d2b275d0",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0cf24b659ba80a2b006acd4a686b1c87d2b0b6789e5d9b6db1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cf24b659ba80a2b006acd4a686b1c87d2b0b6789e5d9b6db1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0cf24b659ba80a2b006acd4a686b1c87d2b0b6789e5d9b6db1",
+   "delta": "I drafted a question for Xena Patel to confirm the measurement period, what counts as downtime, and whether planned maintenance is excluded. It waits on Expert questions for a person to approve sending it. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/review]] Undo this turn reverses the draft."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0cf24b659ba80a2b006acd4a686b1c87d2b0b6789e5d9b6db1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cf24b659ba80a2b006acd4a686b1c87d2b0b6789e5d9b6db1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22856,
+     "noCache": 3,
+     "cacheRead": 22528,
+     "cacheWrite": 325
+    },
+    "outputTokens": {
+     "total": 107,
+     "text": 107,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22856,
+     "input_tokens_details": {
+      "cache_write_tokens": 325,
+      "cached_tokens": 22528
+     },
+     "output_tokens": 107,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22963
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0cf24b659ba80a2b006acd4a6445a887d282ab3e9ff505c59e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

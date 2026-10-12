@@ -1,0 +1,79 @@
+{
+ "key": "83d7edef95d4ad14b165c6631a0c3b2a",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_052fd0f1eb60d65c006acd4c20a49c87d2a9aa086c66538c78",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_052fd0f1eb60d65c006acd4c20a49c87d2a9aa086c66538c78",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_052fd0f1eb60d65c006acd4c20a49c87d2a9aa086c66538c78",
+   "delta": "There are no questions listed under **To send** for this RFP. [[/rfps/⟨id:1⟩/qa]] A writer or super admin records questions as sent on **Q&A** once they’re listed there. Use the Q&A button below to review the list."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_052fd0f1eb60d65c006acd4c20a49c87d2a9aa086c66538c78",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_052fd0f1eb60d65c006acd4c20a49c87d2a9aa086c66538c78",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20137,
+     "noCache": 3,
+     "cacheRead": 19952,
+     "cacheWrite": 182
+    },
+    "outputTokens": {
+     "total": 84,
+     "text": 84,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20137,
+     "input_tokens_details": {
+      "cache_write_tokens": 182,
+      "cached_tokens": 19952
+     },
+     "output_tokens": 84,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20221
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_052fd0f1eb60d65c006acd4c1f679487d2a6f38dd995e6f908",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

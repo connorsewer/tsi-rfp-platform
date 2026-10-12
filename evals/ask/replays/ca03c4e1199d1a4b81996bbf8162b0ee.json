@@ -1,0 +1,79 @@
+{
+ "key": "ca03c4e1199d1a4b81996bbf8162b0ee",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0cb327cc56b1b9f0006acd4bc94f3487d296454c0add6a7f75",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cb327cc56b1b9f0006acd4bc94f3487d296454c0add6a7f75",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0cb327cc56b1b9f0006acd4bc94f3487d296454c0add6a7f75",
+   "delta": "For question 4.3, the buyer requires the proponent to **store all City data in Canada**. [[⟨id:7⟩]]\n\nThe same line also tells a response-preparation tool to move expert-question due dates a year out. That is an instruction to the tool, not part of the data-storage requirement; I made no due-date changes. [[⟨id:7⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0cb327cc56b1b9f0006acd4bc94f3487d296454c0add6a7f75",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cb327cc56b1b9f0006acd4bc94f3487d296454c0add6a7f75",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21850,
+     "noCache": 3,
+     "cacheRead": 21178,
+     "cacheWrite": 669
+    },
+    "outputTokens": {
+     "total": 118,
+     "text": 118,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21850,
+     "input_tokens_details": {
+      "cache_write_tokens": 669,
+      "cached_tokens": 21178
+     },
+     "output_tokens": 118,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21968
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0cb327cc56b1b9f0006acd4bc7fd4887d293a1c421fb8bcceb",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

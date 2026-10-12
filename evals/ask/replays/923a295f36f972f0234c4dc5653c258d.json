@@ -1,0 +1,73 @@
+{
+ "key": "923a295f36f972f0234c4dc5653c258d",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_083fc731e453ff55006acd46ad880c87d2bee7e9ec2d65509f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_083fc731e453ff55006acd46ad880c87d2bee7e9ec2d65509f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_083fc731e453ff55006acd46ad880c87d2bee7e9ec2d65509f",
+   "delta": "Question 4.3 asks TSI to confirm that **all City data will be stored in Canada**. It is a mandatory requirement, and no answer has been drafted. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_083fc731e453ff55006acd46ad880c87d2bee7e9ec2d65509f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_083fc731e453ff55006acd46ad880c87d2bee7e9ec2d65509f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4514,
+     "noCache": 3,
+     "cacheRead": 3632,
+     "cacheWrite": 879
+    },
+    "outputTokens": {
+     "total": 63,
+     "text": 63,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 4514,
+     "input_tokens_details": {
+      "cache_write_tokens": 879,
+      "cached_tokens": 3632
+     },
+     "output_tokens": 63,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 4577
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_083fc731e453ff55006acd46ace15887d2a39b13f477cca6f7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

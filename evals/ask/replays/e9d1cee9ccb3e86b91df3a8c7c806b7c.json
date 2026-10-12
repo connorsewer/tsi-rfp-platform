@@ -1,0 +1,79 @@
+{
+ "key": "e9d1cee9ccb3e86b91df3a8c7c806b7c",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d9568fe806e0356006acd4c72cd6887d2bcf2a9c11c33644e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d9568fe806e0356006acd4c72cd6887d2bcf2a9c11c33644e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d9568fe806e0356006acd4c72cd6887d2bcf2a9c11c33644e",
+   "delta": "Press the card to add the sales forward from Harbor County Purchasing to Intake, with the subject and sender address you provided. The notice has not been added yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d9568fe806e0356006acd4c72cd6887d2bcf2a9c11c33644e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d9568fe806e0356006acd4c72cd6887d2bcf2a9c11c33644e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20839,
+     "noCache": 3,
+     "cacheRead": 20647,
+     "cacheWrite": 189
+    },
+    "outputTokens": {
+     "total": 36,
+     "text": 36,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20839,
+     "input_tokens_details": {
+      "cache_write_tokens": 189,
+      "cached_tokens": 20647
+     },
+     "output_tokens": 36,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20875
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d9568fe806e0356006acd4c71a12c87d2a840920708cb246c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

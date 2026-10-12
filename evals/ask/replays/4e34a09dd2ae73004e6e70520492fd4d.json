@@ -1,0 +1,79 @@
+{
+ "key": "4e34a09dd2ae73004e6e70520492fd4d",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03a12f85dafaa00d006acd4c33154c87d2a8d222c81e523114",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03a12f85dafaa00d006acd4c33154c87d2a8d222c81e523114",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03a12f85dafaa00d006acd4c33154c87d2a8d222c81e523114",
+   "delta": "Added “What insurance coverage limits are required for this RFP?” to Q&A as a draft for the buyer. It has not been sent. Undo this turn reverses the addition."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03a12f85dafaa00d006acd4c33154c87d2a8d222c81e523114",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03a12f85dafaa00d006acd4c33154c87d2a8d222c81e523114",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20192,
+     "noCache": 3,
+     "cacheRead": 19951,
+     "cacheWrite": 238
+    },
+    "outputTokens": {
+     "total": 41,
+     "text": 41,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20192,
+     "input_tokens_details": {
+      "cache_write_tokens": 238,
+      "cached_tokens": 19951
+     },
+     "output_tokens": 41,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20233
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03a12f85dafaa00d006acd4c31ebd487d2b24bd191a8727091",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
