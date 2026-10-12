@@ -58,6 +58,8 @@ const SOURCES: Record<string, Source[]> = {
     { file: `${VIEW}/package.ts`, returns: /files: p\.items\.map\(\(i\) => \{[^]*?return \{\n          id: i\.package_item_id,/ },
     { file: `${VIEW}/package.ts`, returns: /addenda_to_check: p\.addenda\.map\(\(a\) => \(\{\n        id: a\.package_item_id,/ },
   ],
+  // A gate to propose a fact on, by the id the opened row's gate carries (D-194 3e).
+  gate_id: [{ file: `${VIEW}/requirements.ts`, returns: /gate: g\n      \? \{\n          id: g\.gate_id,/ }],
   // A debrief to correct, by the id Debrief lists it under (slice C).
   debrief_id: [{ file: `${VIEW}/debrief.ts`, returns: /debriefs: p\.all\.map\(\(d\) => \(\{ id: d\.debrief_id,/ }],
   // Several rows at once, as the Requirements list returns them.
