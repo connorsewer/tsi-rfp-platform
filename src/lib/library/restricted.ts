@@ -96,7 +96,14 @@ export function setRestricted(
       actor_id: input.actor_id,
       related_object_type: "content_item",
       related_object_id: item.content_item_id,
-      metadata: { before: before?.reasons ?? [], after: input.restricted ? reasons : [] },
+      metadata: {
+        before: before?.reasons ?? [],
+        after: input.restricted ? reasons : [],
+        title: item.title,
+        // The marks themselves, before and after, so Undo this turn puts back exactly what was there (WO-ask, slice B).
+        marks_before: { restricted: item.metadata.restricted ?? null, restricted_lifted: item.metadata.restricted_lifted ?? null },
+        marks_after: { restricted: (metadata as Record<string, unknown>).restricted ?? null, restricted_lifted: (metadata as Record<string, unknown>).restricted_lifted ?? null },
+      },
     });
   });
   return { ok: true, message: input.restricted ? "Marked restricted. Drafts that cite it will say so." : "Restriction lifted." };

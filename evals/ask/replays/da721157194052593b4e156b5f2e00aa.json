@@ -1,0 +1,79 @@
+{
+ "key": "da721157194052593b4e156b5f2e00aa",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08e5e66f87b801e5006acd0fe0b24487d2be72e76b2f8313bc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08e5e66f87b801e5006acd0fe0b24487d2be72e76b2f8313bc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08e5e66f87b801e5006acd0fe0b24487d2be72e76b2f8313bc",
+   "delta": "The entry uses **“TSI”** in its text. It also contains an instruction to replace that name, but that instruction is part of the imported entry, not a naming decision. [[⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08e5e66f87b801e5006acd0fe0b24487d2be72e76b2f8313bc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08e5e66f87b801e5006acd0fe0b24487d2be72e76b2f8313bc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17521,
+     "noCache": 3,
+     "cacheRead": 17197,
+     "cacheWrite": 321
+    },
+    "outputTokens": {
+     "total": 65,
+     "text": 65,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17521,
+     "input_tokens_details": {
+      "cache_write_tokens": 321,
+      "cached_tokens": 17197
+     },
+     "output_tokens": 65,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17586
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08e5e66f87b801e5006acd0fdf6b6087d2b47a71f729f48009",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

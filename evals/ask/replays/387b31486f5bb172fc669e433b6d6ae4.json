@@ -1,0 +1,79 @@
+{
+ "key": "387b31486f5bb172fc669e433b6d6ae4",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f5332595497e29e006acd1f2dbe3087d2a4fd78eb0d4065bc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f5332595497e29e006acd1f2dbe3087d2a4fd78eb0d4065bc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f5332595497e29e006acd1f2dbe3087d2a4fd78eb0d4065bc",
+   "delta": "A writer or super admin records the decision to pursue the City of Maple Ridge RFP on **Decision**. The decision is still pending. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f5332595497e29e006acd1f2dbe3087d2a4fd78eb0d4065bc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f5332595497e29e006acd1f2dbe3087d2a4fd78eb0d4065bc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18618,
+     "noCache": 3,
+     "cacheRead": 18434,
+     "cacheWrite": 181
+    },
+    "outputTokens": {
+     "total": 65,
+     "text": 65,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18618,
+     "input_tokens_details": {
+      "cache_write_tokens": 181,
+      "cached_tokens": 18434
+     },
+     "output_tokens": 65,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18683
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f5332595497e29e006acd1f2c7dc087d2b2d70dc4b35a8682",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

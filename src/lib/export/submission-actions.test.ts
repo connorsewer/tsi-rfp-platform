@@ -18,8 +18,8 @@ const authorize = (rfp_id: string, over: Record<string, unknown> = {}) => ({ rfp
 const receipt = (rfp_id: string) => ({ rfp_id, submission_method: "portal", confirmation_type: "portal_screen", confirmation_identifier: "", evidence_references: [] });
 
 describe("submission definitions", () => {
-  it("are on the line", () => {
-    expect(Object.values(SUBMISSION_ACTIONS).map((d) => d.class)).toEqual(["line", "line"]);
+  it("put authorizing and the receipt on the line", () => {
+    expect([SUBMISSION_ACTIONS.submission_authorize.class, SUBMISSION_ACTIONS.submission_record_receipt.class]).toEqual(["line", "line"]);
   });
 
   it("refuse a closed RFP (C3)", async () => {

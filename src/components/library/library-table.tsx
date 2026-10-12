@@ -343,6 +343,7 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
           return (
             <TableRow
               key={row.id}
+              data-row={row.id}
               data-index={index}
               ref={virtual ? virtualizer.measureElement : undefined}
               selected={selected}

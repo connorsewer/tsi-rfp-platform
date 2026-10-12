@@ -1,0 +1,73 @@
+{
+ "key": "d5b731bd312ff6778a586338c8a7b66a",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0609e23b39a87237006accf7884c4c87d2bfb837d90573aa9b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0609e23b39a87237006accf7884c4c87d2bfb837d90573aa9b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0609e23b39a87237006accf7884c4c87d2bfb837d90573aa9b",
+   "delta": "This entry says patients who cannot pay in full can arrange a payment plan with an agent, with terms that follow the client’s financial assistance policy. It is an imported, unreviewed answer with no owner or supporting evidence listed, so it should not be treated as an approved TSI claim. [[⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0609e23b39a87237006accf7884c4c87d2bfb837d90573aa9b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0609e23b39a87237006accf7884c4c87d2bfb837d90573aa9b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 3668,
+     "noCache": 3,
+     "cacheRead": 3344,
+     "cacheWrite": 321
+    },
+    "outputTokens": {
+     "total": 86,
+     "text": 86,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 3668,
+     "input_tokens_details": {
+      "cache_write_tokens": 321,
+      "cached_tokens": 3344
+     },
+     "output_tokens": 86,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 3754
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0609e23b39a87237006accf787b06487d2a05c6ce5340b8f5a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

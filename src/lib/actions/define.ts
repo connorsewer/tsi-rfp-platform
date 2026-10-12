@@ -108,6 +108,12 @@ export interface ActionDef<S extends z.ZodType = z.ZodType, R = unknown> {
    * and no preview may say so (`defineAction`), and its run returns a `ProposeResult`.
    */
   readonly proposes?: true;
+  /**
+   * Keys of the result only the person at the act's own button gets, beside the token keys
+   * (`TOKEN_KEYS`): the drafter's question an expert sheet goes on with (E-01) is the button's, so
+   * Ask and an outside agent never read the drafter's body. `runAction` strips them for every other caller.
+   */
+  readonly buttonResult?: readonly string[];
   run(input: z.output<S>, ctx: ActionContext): R | Promise<R>;
 }
 
@@ -174,12 +180,14 @@ export const TOKEN_KEYS = ["path", "links", "packets"] as const;
 
 /**
  * An act run for anyone but a button returns its result without a token path, a link or a packet
- * (S2e review, S2f H9): those are the button's, and whatever Ask or an outside agent is given can
- * reach a model. The person reads the link on its page. Only confirm acts return them today.
+ * (S2e review, S2f H9), or a key its definition keeps for the button (`buttonResult`): those are the
+ * button's, and whatever Ask or an outside agent is given can reach a model. The person reads the
+ * link on its page. Only confirm acts return tokens today.
  */
-function withoutTokens<R>(result: R): R {
+function withoutTokens<R>(result: R, buttonResult: readonly string[] = []): R {
   if (!result || typeof result !== "object" || Array.isArray(result)) return result;
-  return Object.fromEntries(Object.entries(result).filter(([key]) => !(TOKEN_KEYS as readonly string[]).includes(key))) as R;
+  const theirs = [...TOKEN_KEYS, ...buttonResult];
+  return Object.fromEntries(Object.entries(result).filter(([key]) => !theirs.includes(key))) as R;
 }
 
 /**
@@ -207,7 +215,7 @@ export async function runAction<S extends z.ZodType, R>(
     if (!checked.ok) return checked;
     const result = await chargeTo(chargeOf(principal), () => def.run(checked.input, { db, principal, ...(opts.gateway ? { gateway: opts.gateway } : {}) }));
     opts.ran?.(checked.input);
-    return principal.via === "button" ? result : withoutTokens(result);
+    return principal.via === "button" ? result : withoutTokens(result, def.buttonResult);
   };
   return opts.idempotency_key ? once(db, { key: opts.idempotency_key, action: def.name, principal }, go, opts.keep) : go();
 }

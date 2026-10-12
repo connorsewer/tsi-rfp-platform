@@ -1,0 +1,73 @@
+{
+ "key": "53ee98ef1c15b8438bffc213aef49f3b",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0099e50d4177b0e2006acd0317504487d2b3860832cc40821f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0099e50d4177b0e2006acd0317504487d2b3860832cc40821f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0099e50d4177b0e2006acd0317504487d2b3860832cc40821f",
+   "delta": "**Information security** is section 3 of the Cedar Plains Document. It is not marked ready for review: three of its four answers are drafted, and the data-breach notification question has no answer. [[⟨id:18⟩]][[/rfps/⟨id:9⟩/drafting/document]]\n\nA writer or super admin can mark the section ready for review on **Document**. [[/rfps/⟨id:9⟩/drafting/document?section=3]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0099e50d4177b0e2006acd0317504487d2b3860832cc40821f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0099e50d4177b0e2006acd0317504487d2b3860832cc40821f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10353,
+     "noCache": 3,
+     "cacheRead": 10164,
+     "cacheWrite": 186
+    },
+    "outputTokens": {
+     "total": 158,
+     "text": 158,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10353,
+     "input_tokens_details": {
+      "cache_write_tokens": 186,
+      "cached_tokens": 10164
+     },
+     "output_tokens": 158,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10511
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0099e50d4177b0e2006acd0316860c87d2a7b2eb910c63c6aa",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

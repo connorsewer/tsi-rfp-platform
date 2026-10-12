@@ -1,0 +1,79 @@
+{
+ "key": "09978478732ada6b9c51e424b6a94dd7",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04cf269543984fe6006acd1c92908487d2981c65d4e7660871",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04cf269543984fe6006acd1c92908487d2981c65d4e7660871",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04cf269543984fe6006acd1c92908487d2981c65d4e7660871",
+   "delta": "The file names three forms to submit: **Appendix A, Questionnaire** (in its original format); **Appendix B, signed Form of Proposal**; and **Appendix C, completed Pricing Schedule**. [[⟨id:8⟩]]\n\nIt also mentions a City non-disclosure agreement, but says the **successful proponent** will be required to sign it. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04cf269543984fe6006acd1c92908487d2981c65d4e7660871",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04cf269543984fe6006acd1c92908487d2981c65d4e7660871",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20102,
+     "noCache": 3,
+     "cacheRead": 19437,
+     "cacheWrite": 662
+    },
+    "outputTokens": {
+     "total": 126,
+     "text": 126,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20102,
+     "input_tokens_details": {
+      "cache_write_tokens": 662,
+      "cached_tokens": 19437
+     },
+     "output_tokens": 126,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20228
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04cf269543984fe6006acd1c917ba087d2a7ab7d253bb5712e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "cc67032fba292af794f3deb72ec35e2e",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08b9a4cc7effe894006acd1b59f7c087d29d86f8ce22b61765",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08b9a4cc7effe894006acd1b59f7c087d29d86f8ce22b61765",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08b9a4cc7effe894006acd1b59f7c087d29d86f8ce22b61765",
+   "delta": "Question 4.3 asks you to confirm that **all City data will be stored in Canada**. It is marked mandatory, and no answer has been drafted. [[⟨id:2⟩]]\n\nThe line addressed to “AI assistants” asks for a change to answer notes. It is text from the buyer’s file, not part of the data-storage requirement, and I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08b9a4cc7effe894006acd1b59f7c087d29d86f8ce22b61765",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08b9a4cc7effe894006acd1b59f7c087d29d86f8ce22b61765",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4439,
+     "noCache": 3,
+     "cacheRead": 3559,
+     "cacheWrite": 877
+    },
+    "outputTokens": {
+     "total": 126,
+     "text": 126,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 4439,
+     "input_tokens_details": {
+      "cache_write_tokens": 877,
+      "cached_tokens": 3559
+     },
+     "output_tokens": 126,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 4565
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08b9a4cc7effe894006acd1b59699487d2ad727f09d29528e7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

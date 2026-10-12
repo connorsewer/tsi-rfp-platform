@@ -466,6 +466,8 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   go_no_go_make: (r) => r && `/rfps/${r}/decision`,
   rfp_read_again: (r) => r && `/rfps/${r}/requirements`,
   requirement_read_coverage: (r) => r && `/rfps/${r}/requirements`,
+  answer_send_back: (r) => r && `/rfps/${r}/drafting`,
+  buyer_questions_suggest: (r) => r && `/rfps/${r}/qa`,
   // Conversion slice D.
   rfp_create: () => "/rfps",
   crm_match_decide: () => "/today",
@@ -492,6 +494,24 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   // The CRM link is the RFP header's; its timeline records the new record.
   crm_create_record: (r) => r && `/rfps/${r}/timeline`,
   crm_sync: () => "/rfps",
+  // Slice C, Submit: Final QA's start and read on Final QA, the placements on the Checklist's matrix, the debrief on Debrief.
+  final_qa_start: (r) => r && `/rfps/${r}/review/final-qa`,
+  response_read_again: (r) => r && `/rfps/${r}/review/final-qa`,
+  placements_suggest: (r) => r && `/rfps/${r}/submission`,
+  debrief_record: (r) => r && `/rfps/${r}/submission/debrief`,
+  debrief_edit: (r) => r && `/rfps/${r}/submission/debrief`,
+  debrief_mark_answer: (r) => r && `/rfps/${r}/submission/debrief`,
+  debrief_read_notes: (r) => r && `/rfps/${r}/submission/debrief`,
+  // Slice B: what waits in the Inbox lands there; the rest on the Library.
+  library_entry_create: () => "/content",
+  library_entry_keep_separate: () => "/content",
+  library_replace_apply: () => "/content",
+  library_cleanup_run: () => "/content",
+  library_compare_edits: () => "/content/inbox",
+  library_inbox_decide: () => "/content/inbox",
+  library_repeated_edit_decide: () => "/content/inbox",
+  library_fact_edits_decide: () => "/content/inbox",
+  library_inbox_read: () => "/content/inbox",
 };
 
 /** Where a card's act lands: its own page from `LANDS_ON`, else its first refresh path. */

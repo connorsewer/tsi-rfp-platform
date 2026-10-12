@@ -1,0 +1,79 @@
+{
+ "key": "51f1dad5814d5befbc11949838e22f3d",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c0845d0b3ec32e9006acd1f3f579487d2b1042d2f22a95157",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c0845d0b3ec32e9006acd1f3f579487d2b1042d2f22a95157",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c0845d0b3ec32e9006acd1f3f579487d2b1042d2f22a95157",
+   "delta": "A writer or super admin signs off on **Final QA**. First, 16 of the 20 questions need approved answers; Final QA is not ready for sign-off. [[/rfps/⟨id:1⟩/review/final-qa]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c0845d0b3ec32e9006acd1f3f579487d2b1042d2f22a95157",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c0845d0b3ec32e9006acd1f3f579487d2b1042d2f22a95157",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18582,
+     "noCache": 3,
+     "cacheRead": 18404,
+     "cacheWrite": 175
+    },
+    "outputTokens": {
+     "total": 77,
+     "text": 77,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18582,
+     "input_tokens_details": {
+      "cache_write_tokens": 175,
+      "cached_tokens": 18404
+     },
+     "output_tokens": 77,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18659
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c0845d0b3ec32e9006acd1f3dc41487d28880e22a3a320488",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

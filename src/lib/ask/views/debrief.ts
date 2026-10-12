@@ -27,7 +27,7 @@ export const debriefView = defineView({
         : null,
       // An outcome is recorded here once a receipt is on the Checklist.
       outcome_can_be_recorded: !o && !!p.receipt,
-      debriefs: p.all.map((d) => ({ what_worked: d.what_worked, what_to_change: d.what_to_change, awarded_to: d.awarded_to, by: name(d.recorded_by), at: d.recorded_at })),
+      debriefs: p.all.map((d) => ({ id: d.debrief_id, what_worked: d.what_worked, what_to_change: d.what_to_change, awarded_to: d.awarded_to, by: name(d.recorded_by), at: d.recorded_at })),
       answers: p.answers.map((a) => ({
         requirement_id: a.requirement_id,
         label: a.label,

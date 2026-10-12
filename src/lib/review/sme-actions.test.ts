@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import type { ToolSet } from "ai";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runAction, type ActionDef } from "@/lib/actions/define";
 import type { Principal } from "@/lib/actions/principal";
@@ -6,9 +7,11 @@ import { REGISTRY } from "@/lib/actions/registry";
 import { SpendCeilingError, type AiGateway, type AiRunResult, type AiTask, type GenerateOptions } from "@/lib/ai-gateway/contracts";
 import { GenerateError } from "@/lib/ai-gateway/gateway";
 import { peopleNamed } from "@/lib/ask/find";
+import { toolsFor, type ActResult } from "@/lib/ask/acts";
 import { MENTIONS_PART, MAX_MENTIONS, mentionedIn, mentionsText, resolveMentions, type Mention } from "@/lib/ask/mentions";
 import { endTurn, openConversation, startTurn, type Part } from "@/lib/ask/store";
 import { undoTurn } from "@/lib/ask/undo";
+import { turnMemo } from "@/lib/ask/view";
 import { currentCharge } from "@/lib/domain/charge";
 import { openDb, type Db } from "@/lib/domain/db";
 import type { WorkflowEventType } from "@/lib/domain/enums";
@@ -284,5 +287,84 @@ describe("Undo this turn on an expert question (S2d-3)", () => {
     expect(undoTurn(db, atButton, turn_id)).toMatchObject({ kept: [{ what: "Drafted a question to Neil Brooks about 4.2", why: "It was approved to send, so it stays." }] });
     expect(questions(db)).toMatchObject([{ status: "awaiting_response" }]);
     expect(eventsOf(db, "sme_question.withdrawn")).toEqual([]);
+  });
+});
+
+// Conversion slice A (H3): the page's sheet serves sme_question_draft too, and the drafted question is the button's alone.
+describe("the drafted question an expert sheet goes on with", () => {
+  const BODY = "Which rate card applies to TSI Canada?";
+  const exec = (tools: ToolSet, name: string, args: unknown, toolCallId: string) =>
+    (tools[name] as unknown as { execute: (i: unknown, o: unknown) => Promise<ActResult> }).execute(args, { toolCallId, messages: [], context: {} });
+
+  it("goes whole to the page's button, so the sheet goes straight on to its link", async () => {
+    const { db, rfp_id, requirement_id } = setup();
+    const pressed = await runAction(DRAFT, atButton, { rfp_id, requirement_id, open_question: "Which rate card applies?", domain: "pricing", to: null }, { db, gateway });
+    expect(pressed).toEqual({
+      ok: true,
+      message: "Drafted a question to Neil Brooks about 4.2. It waits on Review for a person to approve sending it.",
+      question: { id: questions(db)[0].sme_question_id, subject: "Rate card for the Canadian line", body: BODY, to: "Neil Brooks" },
+    });
+  });
+
+  it("never reaches Ask: the tool's result, the call it keeps and its replay hold the message alone, as they always have", async () => {
+    const { db, rfp_id, requirement_id } = setup();
+    const { turn_id, asAsk } = turnOf(db, rfp_id);
+    const conversation_id = db.select().from(S.ask_turns).where(eq(S.ask_turns.turn_id, turn_id)).get()!.conversation_id;
+    const tools = toolsFor({ db, principal: asAsk, turn_id, conversation_id, memo: turnMemo(), defs: [DRAFT], gateway });
+    const args = { rfp_id, requirement_id, open_question: "Which rate card applies?", domain: "pricing", to: null };
+    const result = await exec(tools, "sme_question_draft", args, "c1");
+    expect(Object.keys(result).sort()).toEqual(["did", "lands", "ok", "opens", "recorded", "said", "undo"]);
+    expect(result).toMatchObject({ ok: true, said: "Drafted a question to Neil Brooks about 4.2. It waits on Review for a person to approve sending it." });
+    expect(JSON.stringify(result)).not.toContain(BODY);
+    expect(JSON.stringify(db.select().from(S.action_calls).all())).not.toContain(BODY);
+    expect(await exec(tools, "sme_question_draft", args, "c1")).toEqual(result);
+    expect(questions(db)).toHaveLength(1);
+    // Any caller but the button, an outside agent's key included.
+    const viaAgent = await runAction(DRAFT, { ...asAsk, via: "mcp" }, args, { db, gateway });
+    expect(viaAgent).not.toHaveProperty("question");
+  });
+});
+
+// Conversion slice A: the expert question's other acts, defined once for Expert questions' buttons.
+describe("an expert question's due date, link and answer", () => {
+  const DUE = REGISTRY.sme_question_due_set as unknown as ActionDef;
+  const SEND = REGISTRY.sme_question_send as unknown as ActionDef;
+
+  async function drafted() {
+    const s = setup();
+    await runAction(DRAFT, atButton, { rfp_id: s.rfp_id, requirement_id: s.requirement_id, open_question: "Which rate card applies?", domain: "pricing", to: null }, { db: s.db, gateway });
+    return { ...s, id: questions(s.db)[0].sme_question_id };
+  }
+
+  it("moves the due date, says so as the page does, and refuses a past day and an answered question", async () => {
+    const s = await drafted();
+    const { asAsk } = turnOf(s.db, s.rfp_id);
+    expect(await DUE.preview!({ rfp_id: s.rfp_id, sme_question_id: s.id, due: "2027-03-15" }, { db: s.db, principal: asAsk })).toMatchObject({ says: "Make the expert question to Neil Brooks about 4.2 due Mar 15" });
+    expect(await runAction(DUE, asAsk, { rfp_id: s.rfp_id, sme_question_id: s.id, due: "2027-03-15" }, { db: s.db })).toMatchObject({ ok: true });
+    // The same day again changes nothing and says so, as the page always has; a card for it is refused.
+    expect(await runAction(DUE, asAsk, { rfp_id: s.rfp_id, sme_question_id: s.id, due: "2027-03-15" }, { db: s.db })).toEqual({ ok: true, message: "That's already the due date." });
+    expect(eventsOf(s.db, "sme_question.due_changed")).toHaveLength(1);
+    expect(await DUE.preview!({ rfp_id: s.rfp_id, sme_question_id: s.id, due: "2027-03-15" }, { db: s.db, principal: asAsk })).toMatchObject({ ok: false, message: "That's already the due date." });
+    expect(await runAction(DUE, asAsk, { rfp_id: s.rfp_id, sme_question_id: s.id, due: "2020-01-01" }, { db: s.db })).toMatchObject({ ok: false, message: "Pick today or a later day." });
+    s.db.update(S.sme_questions).set({ status: "answered", answer_text: "Rate card B." }).run();
+    expect(await runAction(DUE, asAsk, { rfp_id: s.rfp_id, sme_question_id: s.id, due: "2027-03-20" }, { db: s.db })).toMatchObject({ ok: false });
+  });
+
+  it("refuses a question on another RFP as if it weren't there", async () => {
+    const s = await drafted();
+    const other = s.db.insert(S.rfp_opportunities).values({ rfp_name: "Other", issuer_name: "Other", lifecycle_state: "drafting" }).returning().get().rfp_id;
+    const { asAsk } = turnOf(s.db, other);
+    expect(await runAction(DUE, asAsk, { rfp_id: other, sme_question_id: s.id, due: "2027-03-15" }, { db: s.db })).toMatchObject({ ok: false });
+    expect(questions(s.db)[0].due_at).not.toBe("2027-03-15");
+  });
+
+  it("makes the expert's link at the person's button, under path alone, and gives no other caller the link", async () => {
+    const s = await drafted();
+    const pressed = await runAction(SEND, atButton, { rfp_id: s.rfp_id, sme_question_id: s.id, sme_person_id: null }, { db: s.db });
+    expect(pressed).toMatchObject({ ok: true, path: expect.stringMatching(/^\/r\//), expires_at: expect.any(String), emailed_to: null });
+    expect(questions(s.db)).toMatchObject([{ status: "awaiting_response", dispatch_approved_by: "joanna.neal" }]);
+    const again = await runAction(SEND, { ...atButton, via: "mcp" }, { rfp_id: s.rfp_id, sme_question_id: s.id, sme_person_id: null }, { db: s.db });
+    expect(JSON.stringify(again)).not.toContain("/r/");
+    expect(again).not.toHaveProperty("path");
   });
 });

@@ -3,7 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { CONTENT_TYPE } from "@/lib/domain/enums";
 import { content_items, verification_ledger } from "@/lib/domain/schema";
 import { promoteContentItem } from "@/lib/domain/trust";
-import { bulkRetag, bulkSetReviewDate, reviewDateIso, type SetInApp } from "./bulk";
+import { bulkRetag, bulkSetReviewDate, inAppOf, reviewDateIso, type SetInApp } from "./bulk";
 import { isEntryCadence, type EntryCadence } from "./review-cadence";
 import { TAG_VALUES, type TagField } from "./bulk-choices";
 import { beforeApprove } from "./before-approve";
@@ -64,7 +64,7 @@ export function setEntryType(db: Db, input: { content_item_id: string; content_t
       actor_id: input.actor_id,
       related_object_type: "content_item",
       related_object_id: item.content_item_id,
-      metadata: { field: "content_type", before: [item.content_type], after: [input.content_type] },
+      metadata: { field: "content_type", before: [item.content_type], after: [input.content_type], title: item.title, set_in_app_before: inAppOf(item.metadata, "content_type") },
     });
   });
   return { ok: true, message: "Type saved." };
@@ -108,7 +108,7 @@ export function setEntryRecheck(db: Db, input: { content_item_id: string; date?:
         actor_id: input.actor_id,
         related_object_type: "content_item",
         related_object_id: item.content_item_id,
-        metadata: { before: item.review_cadence ?? null, after: cadence },
+        metadata: { before: item.review_cadence ?? null, after: cadence, title: item.title, set_in_app_before: inAppOf(fresh.metadata, "review_cadence") },
       });
     }
   });

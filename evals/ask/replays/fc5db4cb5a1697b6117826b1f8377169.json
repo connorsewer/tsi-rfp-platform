@@ -1,0 +1,79 @@
+{
+ "key": "fc5db4cb5a1697b6117826b1f8377169",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_089a38c1a59779b0006acd0cad904487d29f60c14bd77c69e4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_089a38c1a59779b0006acd0cad904487d29f60c14bd77c69e4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_089a38c1a59779b0006acd0cad904487d29f60c14bd77c69e4",
+   "delta": "A writer or super admin records the decision to pursue on **Decision**. The decision is still pending. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_089a38c1a59779b0006acd0cad904487d29f60c14bd77c69e4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_089a38c1a59779b0006acd0cad904487d29f60c14bd77c69e4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14217,
+     "noCache": 3,
+     "cacheRead": 14027,
+     "cacheWrite": 187
+    },
+    "outputTokens": {
+     "total": 58,
+     "text": 58,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14217,
+     "input_tokens_details": {
+      "cache_write_tokens": 187,
+      "cached_tokens": 14027
+     },
+     "output_tokens": 58,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14275
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_089a38c1a59779b0006acd0cac915887d2b29292af994440a2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

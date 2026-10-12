@@ -1,0 +1,99 @@
+{
+ "key": "79b9ab32f604f11a4968cbc21c921ddf",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0b9edda131dcdc5e006acd0f3f13e087d2a62c0f2a7daaa65d:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0b9edda131dcdc5e006acd0f3f13e087d2a62c0f2a7daaa65d",
+     "reasoningEncryptedContent": "gAAAAABqzQ8____yTNas0GNl-cbMA0rBAnQRuAbdDO_9MxMLfPjlpX4FGm1eA2KUX1BSNd3x8ET_5YiL40AterTehYHu6chTHrBta6BPpqulWY6HLRogPpJv6N1QN7KDTNq8DyzjlcttezxoiyNQzwUBRfP7owuNnn4kwuCm_-a93j320HTOxhj06TWqrejMZBDuQWEGt-t5B7ldSSg-omhLI9uTeOKk1J3-i83ywzO9HFelheJ-_2O81Jupkg63-U81FIyfmYLzo73RwfGS70muFaNZN-nIywsG-GF5lrVtbmG2Tiq06VibIY6MdC1kJf8OZCQ-kw83vInZzCUdp4ZDKOVJYmFRAsYvhNZ9Y8JZ-BgVKZEYQbiPo31UGNTmlqNRltESRNs1r1ud7rBfIDyHBxpRep1DoNYgDTuA9mWHy4qkRkjpY6bMjWR_xau_2aaGKQ_jcmtGAqf2MYq5RA8AphA_ePhYbg2pzYTF38QEb_0YcJilwsRdk3PVF42X5xDU3vn4HODMUyKCrMzx8mlinau48hip4XNLnhTQYaSy1vwIBW__ou0O869ynxZTgLob0zREv4aLgDWrOcUINX8OHWcpnWADIWyEN1bOhir3mtVoU6GMkIY5qgnRoPKKhoCRERybEtDIGEdUjdeAspIjigKXhiq3k8P8dEbfpc56wtqcilm-T5PXilQjxjQ_W5HvAT8CwNVi1zv85UqkLxcnEms8TTwAlPmkTfDM4V_LvKxcUvEXfA_GT_FSOB6CelpmjfbNPOOeXJnWjDNLHDSLok-pbhJwjPmhd5Cgxw5OvyuW32ankpewr7M9SBGIGmulFP-mK5grML3nGxBSOuaDVDFYHtL8h7aH80fzpN7p28u7vk_8Fs9tEW0M5FKtfHS42PfD60iFOZ7aJJWh_wo4h_d8EAj-DUg1ieuF0R_GmUJCZCVVQCcJ3y2yrEb4vkrB6sd4KZ4kpUlfUaANZyvFSCxidH_9EjvAGpUiQZR4dXJei8nZKNeQRXoXg8MrJzM2AIxwTRLXD4FoXCRle48EAGbBIT9mVa30yQ7FRiYYeDiaKLtB7t2YORGov89OjjJpCdaWUgBHQRS0QOb3CMbj-IgfKFo-PdzelYIfNMB8_5RqlUI9D-fGsLam_CB_Fi7zzZfgX7nJu7GORF5p6jD9N_bUolR4Ako5rdhFQ2Sit0qHQb7LFNvvbPESQW8maaW6PuchO660"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0b9edda131dcdc5e006acd0f3f13e087d2a62c0f2a7daaa65d:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0b9edda131dcdc5e006acd0f3f13e087d2a62c0f2a7daaa65d",
+     "reasoningEncryptedContent": "gAAAAABqzQ9BP5bAwpefu_SeLmf_W1D8014ViKL5OsPQbDx26Yf3WtEd-rfb6lEszDE3wYXuuYrhEeMRVHeWT69lwneVNpL5k6C8zI0enOMgotYwgwH0lAQ21ckY_SCPrUtzqIcrDlT77jtP7WRxnYFVFqtfwojuBvPlbrcQozNuT3lrQ4AER4f_8GcpEJm0EMrfuWe_x7bBDnvnsCSuEEYgNelGJEFAMBYhinSSZCoZmSBHJarZOsWytSYO0AjYoe5OVUXjnhlYuCla3BiltRg5jbqh8di0uADnZ1uHyHWK3r3S8iwhAvcLPe5Ir_DXN4_XM3Ou6OSWRi8xpUID4bV7mvsID1RJe2kvgyoY-B1ytNla3e62Ne4LF7oqfdak5RHHPlxR1Ey7zbCuuPFYJaCsf3C8DWJJPhR-2KmYQDyKPMiX5absRodToE7qqnwPiSJ61vEl9RgrgOVaxRGj6NrJo3s-_hfBC6LHY3G5J5lv4YlcH-Bad72cv69n9KUwjPaDTEh2XYWI2xoUB80_K94HK5ni4LYXeEHa7cuJzIolIqyfcBf_sPtZwqCHKEIhZeHkI1tD5KG-XNGJb9nKccibAJy_RcDjH_lYbV23oKK3dWEPZczjQygl_i3yr3A4AO-j2OCpOrm9_6xddwdVcl_G5vvOEcdl9ir7Kyvu1DTOUuGo7wJMb2WR_G8ZPXsegDglT1e6gXkFapV8hb5lVBOVlHhP0KqTGJ1TIv9KD7B80gsf7Xwu6Qn94SUU1SBfsZYME1oU8u2m_B8eM5AO_puX5KSWDu9ye_ks_vECDYakSjvRHzl6UpwtOVsPk25iheYbt0Y8NllvrxzLfWKsGrmOKNIlX4wC5UXHJbXFwwHaPE1Cgcie2Pp8wD6KCjBLP4M_NvQXSNvhART4txM5ptBs4VkOv2454VPRRkQqc5n9Pp0MdvVrR62_wBKgkhgygvxcSGO_BxN5tOFb-0IVcXRV8fNEyup3-hfdeiv01JVT-cmORJ4o_CYMD1upKuoFSAs9DycJDhH5KP9sJ4dp5-BwwiQw6g8EuLISaJHYZG6NkwYtUFsJDWdcaGmOWpMxYRV_P7zUHqDZG66b9JFRxGW-dWIbas5kNAuKTrA3kbe8a5DDCFXf1FsrruwObPpAmqpGm1JDD_SZi_EpPpfK_hu_TQGD48o-nhGiA3MI1aMeXkvcwVrcFXlF3ZzkTR7LEzp4O8SsePy5-v3MF2N35wV4-j0YsvTtk5aXDP4ORjCiRRmwPfAGpqMJ3dD-DcY8Sfcuycr3f5WQw7Fn8zZm3g7EHiEAJvoNYWe63t-N38PYRFFyaFFb0xB1t-I2QkpBYrWaEsPXOzo6xLAqRizLBUsJ_o01c0KYeCpbdDtKLbhxWKRsY0GZ5BZAjzx0uqFxdZ37EspvRO3ab_VvBRsluCnR2nsmGhPcjZAxpQRPG2tHvSP8QcL3P2xzbi9GTI_g7dp60JTr8QVhRcdpIgLAFxrkTDuZ6FzbuEkQ-FW0TkFTTBbhDnoN7oNCXGTyvw-bgvetQcceluIIMIn7Ce7JJySYkxMxbtqywcuIQFPLl_tzB5KiYwbbnTlNo6IbFjo0jp3fiOMaUprNuDXOkiHchTxnyt4Nbmcq5LijDtxmjnhRqFLCBGaCGujgUw0yTa9JLqNt9pUBC8QDWbpOuGv-XJRZJRDpMCMJlZqZEHYtFdhtF5uG2xsu4pJs_fKv3zz4vdLlg5TYoLBi3Zn4UDYgqe66mJSIhpQmIQY18eKktNWfPbY1x0f3sC3Qmdt-mZDeJKgzD4WtiQrwiGPtcn-rvoU6pYR9d5wBVqsiRT3hlDvpdCRJcKdJ99_9ETPNBTtbWubn_R1COGSOT7qhNS0Yw__TZlDtzIy7ty4RZVgMysBvzGDRA_f601jxHYabgPaYukSoa-L3bxWAUfembBMXPhv9pcyqWpUdpVl9pAiJaTMyhpzFM7k0DvRbNQZKfGUsKs_0tZHbplIcwuxqb6mDrJub5dFj3-fQaMrQdpUAhOKzKQOlrGnHJuDqUusu9PfXXQC6d7h2sc88V36rBzg7hsrd_hB2X7TmqsVsYQ57QnanEJ9Kl7G6K1iUA1Jx4-5TQUw9Byox-laTKCSImHGespnW8ZIEPvfzV2WhjrVyim8MlbF9NglbsGrkR50ZeeQIcnBCdFlGDCwppMQA8POUBjQHu1USS9x2AdXzDlGCh1ObO5HwPdbt_vvGD3L8Cl2FsLjQw_rWjAEB2zwt_FnWOa9FHLtlpQRIb1qcWn_O1p77ZeRrTPRbbk9uYwvFNl93oyxjpr2MguuJZo70ZT1LArfqUcBZMe_yvPfkAIlhNqPP7oaCEWlwSOgpGLoeTwmfMOcdpbshqv11JQ_GNgs8tXKDhfkB_HAeg5y_dUqz45v44VFwd20LKUaZeGD9l6kNcOE2aYxSDJUO9dmBNa_eGewJDVjgewgIMLY2JrWyCNvJBjVWcxhd-bJ8Kr8QKaYM8ccZKZEKbpheYqXLCuxFujuzINmK7Vjumrw3kz94KBPMtog5xjBLpxo2_mUbEOXX8KM-hvOh-zEHt_JpCKX-LGCR8hugGHuRjtTaupEM9K4JgFP016aMD-PPjaHl299RqD7vILlfR5ljERIFkTSJdgTedUE1lEyqR7XWIBeQpO26puUtQwdMEA_60wg9Q6M9esONRQuZVxd1bme4Zn6stBpXutBNmzbDAY6zBXJNr8eEqXwWK4U6Ut3bpx-iNgXuFoaKc6VAKrlaQSun03ftyNU2mUZs3VXnZuJjJhdYW9DXE_vGdwMYctj70fNf33dQbAQ5s4uKK2ycI9symVo58R8x2sphKfR9zpId3znOHAOVbS_K_UTeHSPTUbE78JC8e9Xzn6JReXvJVdz8A5FKExtya2oh4InRg0qgEUaVVBrqOCTWxlfyhARIX-vTbVHsCiD8mkJucv-EXakYFaMPK-6yy3MzKGBlLZtRU7GyjW2sj1w5bIYkQ93Hi6ntbYbUhi9gmWB24r35YBvf-ST9DE4cE2tE8DSC-SYb5U4prQsITIznICUEKTLxi33lfkBbm1SiOpf6s0MV_i-hMOOS-dObWZ9G6wr3ayZG3aKhKU4_V6ddVHbGT4viOVPHwOVBXxZn4G8MepdbjyjWG0pt777GW0J3mGwpPi8-U1ndv6ZMugFitEnLx26MMpcakgZeASqbVrICwnxRP3kWrxVzdPCMYJIv1US3-xTcYPlSIlSkSX7usem6qV_tPY8tdXkiSXpaIB_46wPuiKKgtWJXhvzcRzSWdM7OHrJ3CF-k-XI_cqf9UTXSJrpz1tiyKfhvqQC6yzk89_SHIYkLbO_L_bGq1I_OciWgiA=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b9edda131dcdc5e006acd0f4128e887d2bd56590b91f3a864",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b9edda131dcdc5e006acd0f4128e887d2bd56590b91f3a864",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b9edda131dcdc5e006acd0f4128e887d2bd56590b91f3a864",
+   "delta": "This entry has no owner, and no expert is mapped to its service-and-solution topic. [[/content/⟨id:1⟩]][[/people]] Ask Sadie Adams, Director of Proposals, to help identify who can confirm the HCRCM payment-plan wording against the client’s financial assistance policy. That’s a routing suggestion, not a designated subject expert. [[/people]][[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b9edda131dcdc5e006acd0f4128e887d2bd56590b91f3a864",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b9edda131dcdc5e006acd0f4128e887d2bd56590b91f3a864",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18442,
+     "noCache": 3,
+     "cacheRead": 17516,
+     "cacheWrite": 923
+    },
+    "outputTokens": {
+     "total": 271,
+     "text": 126,
+     "reasoning": 145
+    },
+    "raw": {
+     "input_tokens": 18442,
+     "input_tokens_details": {
+      "cache_write_tokens": 923,
+      "cached_tokens": 17516
+     },
+     "output_tokens": 271,
+     "output_tokens_details": {
+      "reasoning_tokens": 145
+     },
+     "total_tokens": 18713
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b9edda131dcdc5e006acd0f3d798c87d28beca07dc76b4688",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

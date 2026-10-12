@@ -12,12 +12,17 @@ import { assignTaskOwner } from "@/lib/decide/kickoff";
 import { editTask } from "@/lib/decide/plan-edits";
 import { HAND_TASK_TYPE } from "@/lib/decide/plan-edits";
 import { doneToday } from "@/lib/today/acts";
+import { createReviewRequest } from "@/lib/review/review-links";
+import { READ_EVENT } from "@/lib/rfp/addendum-answers";
+import { openSuggestions } from "@/lib/rfp/buyer-suggestions";
 import { readySections, sectionStates } from "@/lib/write/sections";
 import { corrections } from "@/lib/ingest/corrections";
 import { diff, snapshot } from "./eval/run";
 import { endTurn, openConversation, startTurn } from "./store";
 import { answerName, failedWrote, reverserOf, stillWriting, undoTurn, undoViews, writingTurns } from "./undo";
 import { readView } from "./views";
+import { RESTRICTED_REASONS } from "@/lib/library/restricted";
+import { contentHash } from "@/lib/text/hash";
 
 // WO-ask step 2 (S2c): Undo this turn. Ask acts here (ASK_ACTS on top of ASK and CSP=enforce); each undo runs with the switch off.
 beforeEach(() => {
@@ -158,6 +163,33 @@ const NEIL: Principal = { person_id: "p-neil", actor_id: "neil.brooks", role: "w
  * when it is more than one: a join changes the row joined into and the row joined. `role` is Joanna's
  * for an act only a super admin takes, and `pages` the pages beyond the RFP's that show the change.
  */
+/**
+ * Two library entries in review, unowned, tagged information security, with the tagging pass's
+ * suggestions waiting, and Neil on the expert map for their subject (slice B).
+ */
+async function libraryEntries(s: Setup) {
+  const entry = (content_item_id: string, title: string, body: string) =>
+    s.db
+      .insert(S.content_items)
+      .values({
+        content_item_id,
+        title,
+        content_type: "narrative",
+        content_text_or_reference: body,
+        content_hash: contentHash(title, body),
+        trust_status: "review_needed",
+        origin: "rfp_library",
+        domain_tags: ["information_security"],
+        metadata: { subject: "Information security: policies", enrichment: { topic_suggestion: { value: "finance" }, lob_suggestion: { value: "ARM" } } },
+      })
+      .run();
+  entry("ci-policy", "Describe your information security policy.", "TSI keeps a written information security policy, reviewed every year.");
+  entry("ci-access", "How is access reviewed?", "Access is reviewed every quarter by each system's owner.");
+  s.db.insert(S.domain_owners).values({ person_id: "p-neil", domain: "information_security", subdomain: "Information security: policies", role_type: "primary", line_of_business: null }).run();
+}
+const LIBRARY_PAGES = () => ["/content", "/content/ci-policy", "/content/owners", "/content/review"];
+const library = (input: Record<string, unknown>, more: { changes?: number } = {}) => ({ before: libraryEntries, input: () => input, pages: LIBRARY_PAGES, ...more });
+
 const CASES: Record<
   string,
   { before?: (s: Setup, asAsk: Principal) => Promise<void>; input: (s: Setup) => Record<string, unknown>; changes?: number; role?: Principal["role"]; pages?: (s: Setup) => string[] }
@@ -203,6 +235,24 @@ const CASES: Record<
     role: "super_admin",
     pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`],
   },
+  // Review and Q&A (conversion slice A). Neil's expert question waits on him with its open link; the date and the link's date come back.
+  sme_question_due_set: {
+    before: async (s) => expertQuestion(s),
+    input: (s) => ({ rfp_id: s.rfp_id, sme_question_id: SMEQ, due: "2027-03-15" }),
+    pages: (s) => [`/rfps/${s.rfp_id}/review`],
+  },
+  // A question for the buyer Ask adds comes off; one Neil drafted gets his words back, or comes back from dropped, times and all.
+  buyer_question_add: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, question: "May references be from 2024?" }), pages: (s) => [`/rfps/${s.rfp_id}/qa`] },
+  buyer_question_edit: {
+    before: async (s) => buyerQuestion(s),
+    input: (s) => ({ rfp_id: s.rfp_id, buyer_question_id: BQ, question: "May the three references be from 2024 or 2025?" }),
+    pages: (s) => [`/rfps/${s.rfp_id}/qa`],
+  },
+  buyer_question_drop: { before: async (s) => buyerQuestion(s), input: (s) => ({ rfp_id: s.rfp_id, buyer_question_id: BQ }), pages: (s) => [`/rfps/${s.rfp_id}/qa`] },
+  // A kept or dropped suggestion is open again; a dropped answer from an addendum is too.
+  buyer_suggestion_keep: { before: async (s) => suggested(s), input: (s) => ({ rfp_id: s.rfp_id, key: "s1", question: null }), pages: (s) => [`/rfps/${s.rfp_id}/qa`] },
+  buyer_suggestion_drop: { before: async (s) => suggested(s), input: (s) => ({ rfp_id: s.rfp_id, key: "s1" }), pages: (s) => [`/rfps/${s.rfp_id}/qa`] },
+  addendum_answer_drop: { before: async (s) => addendumRead(s), input: (s) => ({ rfp_id: s.rfp_id, key: "a1" }), pages: (s) => [`/rfps/${s.rfp_id}/qa`] },
   // Conversion slice D: the RFP header and the expert directory.
   rfp_assign_owner: { input: (s) => ({ rfp_id: s.rfp_id, owner_id: "p-neil", lead_id: null, writer_id: "p-walt" }), pages: () => ["/rfps"] },
   rfp_save_details: { input: (s) => ({ rfp_id: s.rfp_id, rfp_name: "WR Berkley RFP 2027", submission_deadline: "2026-11-02T17:00" }), role: "super_admin", pages: () => ["/rfps"] },
@@ -221,7 +271,82 @@ const CASES: Record<
   package_file_correct: { before: async (s) => packageFiles(s), input: (s) => ({ rfp_id: s.rfp_id, package_item_id: "pi-rfp", document_type: "addendum", required_for_response: true }), pages: PACKAGE_PAGE },
   package_set_method: { input: (s) => ({ rfp_id: s.rfp_id, method: "email" }), pages: PACKAGE_PAGE },
   area_rename: { input: () => ({ domain: "claims", subject: "Medical billing", line_of_business: null, to: "Billing and claims" }), role: "super_admin", pages: () => ["/people"] },
+  // The Library (slice B): an entry's own acts, the bulk ones over two entries, and the expert map's owners.
+  library_entry_set_owner: library({ content_item_id: "ci-policy", owner_id: "p-neil", reason: null }),
+  library_entry_set_tags: library({ content_item_id: "ci-policy", field: "topic", values: ["information_security", "finance"] }),
+  library_entry_set_type: library({ content_item_id: "ci-policy", content_type: "policy_or_control" }),
+  // Both suggestions, and a date with a cadence, are two changes each: Undo names the topic and the line of business, the date and the cadence.
+  library_entry_accept_suggestions: library({ content_item_id: "ci-policy" }, { changes: 2 }),
+  library_entry_set_recheck: library({ content_item_id: "ci-policy", date: "2027-01-15", cadence: "quarterly" }, { changes: 2 }),
+  library_entry_set_restricted: library({ content_item_id: "ci-policy", restricted: true, reasons: [RESTRICTED_REASONS[0]] }),
+  library_bulk_set_owner: library({ content_item_ids: ["ci-policy", "ci-access"], owner_id: "p-neil", reason: "Neil has security." }, { changes: 2 }),
+  library_bulk_set_tags: library({ content_item_ids: ["ci-policy", "ci-access"], field: "lob", add: ["ARM"], remove: null, reason: null }, { changes: 2 }),
+  library_bulk_set_review_date: library({ content_item_ids: ["ci-policy", "ci-access"], date: "2027-02-01", reason: null }, { changes: 2 }),
+  library_owners_accept_suggestions: library({ person_id: "p-neil", content_item_ids: null }, { changes: 2 }),
 };
+
+const SMEQ = "smeq-references";
+const BQ = "bq-references";
+
+/** Neil's expert question about 4.2, approved and waiting on him, with its open link. */
+function expertQuestion(s: Setup) {
+  s.db.insert(S.sme_questions)
+    .values({
+      sme_question_id: SMEQ,
+      rfp_id: s.rfp_id,
+      requirement_id: s.references.requirement_id,
+      domain: "references",
+      sme_person_id: "p-neil",
+      subject: "Three references for WR Berkley",
+      body: "Which three carriers can we name as references?",
+      status: "awaiting_response",
+      dispatch_approved_by: "nikki.parker",
+      dispatch_approved_at: "2026-10-12T15:00:00.000Z",
+      due_at: "2027-03-01T05:59:59.999Z",
+    })
+    .run();
+  const link = createReviewRequest(s.db, { target_type: "sme_question", target_id: SMEQ, reviewer_person_id: "p-neil", requested_by: "nikki.parker", requested_action: "Three references", due_at: "2027-03-01T05:59:59.999Z" });
+  expect(link).toMatchObject({ ok: true });
+}
+
+/** A question for the buyer Neil drafted by hand, about 4.2, waiting to send. */
+function buyerQuestion(s: Setup) {
+  s.db.insert(S.buyer_questions)
+    .values({ buyer_question_id: BQ, rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, question_text: "May references be from 2024?", asked_by: "neil.brooks", created_at: "2026-10-12T15:00:00.000Z", updated_at: "2026-10-12T15:00:00.000Z" })
+    .run();
+}
+
+/** The questions suggested from what the RFP leaves unclear: one, about 4.2. */
+function suggested(s: Setup) {
+  recordEvent(s.db, {
+    correlation_id: "suggest-1",
+    rfp_id: s.rfp_id,
+    event_type: "buyer_question.suggested",
+    actor_type: "system",
+    actor_id: "rfp.suggestBuyerQuestions",
+    related_object_type: "rfp_opportunity",
+    related_object_id: s.rfp_id,
+    metadata: { suggestions: [{ key: "s1", question: "Must the references be carriers?", requirement_id: s.references.requirement_id, label: "4.2", why: "4.2 doesn't say what kind of client counts." }] },
+  });
+}
+
+/** An addendum read for its answers: one, to a question another bidder asked. */
+function addendumRead(s: Setup) {
+  recordEvent(s.db, {
+    correlation_id: "addendum-1",
+    rfp_id: s.rfp_id,
+    event_type: READ_EVENT,
+    actor_type: "system",
+    actor_id: "rfp.readAddendumAnswers",
+    related_object_type: "package_item",
+    related_object_id: "pi-addendum-1",
+    metadata: {
+      answers: [
+        { key: "a1", package_item_id: "pi-addendum-1", file: "Addendum 1.pdf", locator: "page 2", question: "Is pricing fixed for three years?", answer: "Yes.", quote: "Yes.", buyer_question_id: null, requirement_id: null, label: null },
+      ],
+    },
+  });
+}
 
 /** Files and checks, for slice C's cases. */
 function PACKAGE_PAGE(s: Setup) {
@@ -253,8 +378,11 @@ const OWN_FILE: Record<string, string> = {
   // A version's checks read it in a background run after the act returns (S2e-2).
   answer_draft: "draft-undo.test.ts",
   answer_restore_version: "draft-undo.test.ts",
+  answer_restore: "draft-undo.test.ts",
   answer_copy_same: "draft-undo.test.ts",
   answer_reuse_last_time: "draft-undo.test.ts",
+  // Version history is append-only, so Undo puts a Save's earlier words back as the next version (slice B).
+  library_entry_edit: "../library/library-undo.test.ts",
 };
 
 describe("verified reverse (WO-ask step 2: before S2c, every reverse puts back exactly what its act changed)", () => {
@@ -397,6 +525,102 @@ describe("Undo this turn on Drafting (S2e-2)", () => {
     const e = { event_type: "requirement.owner_assigned", metadata: { rule: "domain_default", via: "ask" } } as unknown as Parameters<typeof reverserOf>[0];
     expect(reverserOf(e)).toBeUndefined();
     expect(reverserOf({ ...e, metadata: { rule: "manual", via: "ask" } })).toBeDefined();
+  });
+});
+
+describe("Undo this turn on Q&A and Expert questions (conversion slice A)", () => {
+  const questions = (s: Setup) => s.db.select().from(S.buyer_questions).all();
+
+  it("names each change as Q&A does, and takes back a question added and reworded in one turn, leaving no row", async () => {
+    const s = setup();
+    suggested(s);
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "buyer_question_add", asAsk, { rfp_id: s.rfp_id, requirement_id: null, question: "May references be from 2024?" });
+    const added = questions(s)[0];
+    await run(s.db, "buyer_question_edit", asAsk, { rfp_id: s.rfp_id, buyer_question_id: added.buyer_question_id, question: "May the references be from 2024 or 2025?" });
+    await run(s.db, "buyer_suggestion_keep", asAsk, { rfp_id: s.rfp_id, key: "s1", question: null });
+    expect(openSuggestions(s.db, s.rfp_id)).toEqual([]);
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({
+      ok: true,
+      reversed: [
+        "Added the suggested question “Must the references be carriers?” for the buyer",
+        "Changed the words of the question “May references be from 2024?” for the buyer",
+        "Added the question “May references be from 2024?” for the buyer",
+      ],
+      kept: [],
+    });
+    expect(questions(s)).toEqual([]);
+    // Both sides of each pair stay on the record, and the suggestion is open again.
+    const types = events(s.db).filter((e) => e.event_type.startsWith("buyer_question.") && e.event_type !== "buyer_question.suggested").map((e) => e.event_type);
+    expect(types.sort()).toEqual(["buyer_question.drafted", "buyer_question.drafted", "buyer_question.edited", "buyer_question.edited", "buyer_question.withdrawn", "buyer_question.withdrawn"]);
+    expect(openSuggestions(s.db, s.rfp_id).map((x) => x.key)).toEqual(["s1"]);
+  });
+
+  it("leaves a question sent to the buyer since it was added", async () => {
+    const s = setup();
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "buyer_question_add", asAsk, { rfp_id: s.rfp_id, requirement_id: null, question: "May references be from 2024?" });
+    await run(s.db, "buyer_questions_mark_sent", NEIL, { rfp_id: s.rfp_id, buyer_question_ids: [questions(s)[0].buyer_question_id] });
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: false, code: "moved_on", kept: [{ what: "Added the question “May references be from 2024?” for the buyer", why: "It was sent to the buyer since, so it stays." }] });
+    expect(questions(s)).toMatchObject([{ status: "sent" }]);
+  });
+
+  it("leaves words someone changed since, as they left them", async () => {
+    const s = setup();
+    buyerQuestion(s);
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "buyer_question_edit", asAsk, { rfp_id: s.rfp_id, buyer_question_id: BQ, question: "May the references be from 2024 or 2025?" });
+    await run(s.db, "buyer_question_edit", NEIL, { rfp_id: s.rfp_id, buyer_question_id: BQ, question: "May the references be insurers?" });
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: false, code: "moved_on", kept: [{ why: "Its words changed since, so they stay." }] });
+    expect(questions(s)[0].question_text).toBe("May the references be insurers?");
+  });
+
+  it("puts a dropped question back where it waited: on the buyer", async () => {
+    const s = setup();
+    buyerQuestion(s);
+    s.db.update(S.buyer_questions).set({ status: "sent", sent_by: "neil.brooks", sent_at: "2026-10-12T16:00:00.000Z", updated_at: "2026-10-12T16:00:00.000Z" }).run();
+    const before = questions(s);
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "buyer_question_drop", asAsk, { rfp_id: s.rfp_id, buyer_question_id: BQ });
+    expect(questions(s)).toMatchObject([{ status: "withdrawn" }]);
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: true, reversed: ["Dropped the question “May references be from 2024?” for the buyer"] });
+    expect(questions(s)).toEqual(before);
+  });
+
+  it("leaves a suggestion dropped once new questions were suggested", async () => {
+    const s = setup();
+    suggested(s);
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "buyer_suggestion_drop", asAsk, { rfp_id: s.rfp_id, key: "s1" });
+    suggested(s);
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: false, kept: [{ what: "Dropped the suggested question “Must the references be carriers?”", why: "New questions were suggested since, so that one stays dropped." }] });
+  });
+
+  it("leaves an addendum's answer dropped once the addendum was read again", async () => {
+    const s = setup();
+    addendumRead(s);
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "addendum_answer_drop", asAsk, { rfp_id: s.rfp_id, key: "a1" });
+    addendumRead(s);
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: false, kept: [{ what: "Dropped an answer found in an addendum", why: "The addendum was read again since, so that answer stays dropped." }] });
+  });
+
+  it("leaves an expert question's due date someone moved again", async () => {
+    const s = setup();
+    expertQuestion(s);
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "sme_question_due_set", asAsk, { rfp_id: s.rfp_id, sme_question_id: SMEQ, due: "2027-03-15" });
+    await run(s.db, "sme_question_due_set", NEIL, { rfp_id: s.rfp_id, sme_question_id: SMEQ, due: "2027-03-20" });
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: false, code: "moved_on", kept: [{ what: "Moved an expert question's due date", why: "Its due date changed since, so it stays." }] });
+  });
+
+  it("never takes back a question an addendum's answer wrote, or Undo's own drop", () => {
+    const drafted = { event_type: "buyer_question.drafted", metadata: { addendum_answer: "a1", via: "ask" } } as unknown as Parameters<typeof reverserOf>[0];
+    expect(reverserOf(drafted)).toBeUndefined();
+    expect(reverserOf({ ...drafted, metadata: { via: "ask" } })).toBeDefined();
+    const dropped = { event_type: "buyer_question.withdrawn", previous_state: "draft", metadata: { via: "ask" } } as unknown as Parameters<typeof reverserOf>[0];
+    expect(reverserOf(dropped)).toBeDefined();
+    expect(reverserOf({ ...dropped, metadata: { via: "ask", reverses: "e1" } })).toBeUndefined();
   });
 });
 

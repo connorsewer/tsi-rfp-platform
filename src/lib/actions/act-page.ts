@@ -29,6 +29,15 @@ export const ACT_PAGE: Record<string, string> = {
   fact_change_value: "/content/facts",
   fact_adopt_proposal: "/content/facts",
   fact_dismiss_proposal: "/content/facts",
+  // Conversion slice A: an answer's approval and its words, an expert question's link and answer, and Q&A's records of what the buyer was sent and said.
+  answer_approve: "/rfps/[rfp_id]/drafting",
+  answer_edit: "/rfps/[rfp_id]/drafting",
+  answer_write: "/rfps/[rfp_id]/drafting",
+  sme_question_send: "/rfps/[rfp_id]/review",
+  sme_answer_record: "/rfps/[rfp_id]/review",
+  buyer_questions_mark_sent: "/rfps/[rfp_id]/qa",
+  buyer_answer_record: "/rfps/[rfp_id]/qa",
+  addendum_answer_record: "/rfps/[rfp_id]/qa",
   // Conversion slice D: an RFP's header and Today.
   rfp_save_details: "/rfps/[rfp_id]",
   rfp_close: "/rfps/[rfp_id]",
@@ -49,6 +58,24 @@ export const ACT_PAGE: Record<string, string> = {
   area_set_cover: "/people",
   area_rename: "/people",
   area_remove: "/people",
+  // Slice C, Submit: Final QA's sign-off, an instruction's place, "no forms required", the outcome, and a field's value.
+  final_qa_sign_off: "/rfps/[rfp_id]/review/final-qa",
+  instruction_confirm: "/rfps/[rfp_id]/submission",
+  submission_no_artifacts: "/rfps/[rfp_id]/submission",
+  outcome_record: "/rfps/[rfp_id]/submission/debrief",
+  outcome_resolve_mismatch: "/rfps/[rfp_id]/submission/debrief",
+  extracted_field_confirm: "/rfps/[rfp_id]/extraction",
+  // Slice B: trust decisions on To review, the Library's other confirm and line acts on the Library.
+  library_entry_decide_trust: "/content/review",
+  library_entry_edit_approve: "/content/review",
+  library_review_record: "/content/review",
+  library_bulk_decide_trust: "/content",
+  library_entry_replace: "/content",
+  library_pair_resolve: "/content",
+  library_entry_review_link: "/content",
+  library_review_packet_send: "/content",
+  library_change_decide: "/content",
+  library_bulk_undo: "/content",
 };
 
 /**
@@ -66,12 +93,18 @@ const PAGE_NAME: Record<string, string> = {
   "/rfps/[rfp_id]/drafting/changes": "Proposed changes",
   "/rfps/[rfp_id]/drafting/library": "Library used",
   "/content/facts": "Facts",
+  "/rfps/[rfp_id]/qa": "Q&A",
   "/rfps/[rfp_id]": "The RFP",
   "/today": "Today",
   "/rfps/[rfp_id]/package": "Files and checks",
   "/rfps/[rfp_id]/decision": "Decision",
   "/intake/[intake_event_id]": "Intake item",
   "/people": "People",
+  "/rfps/[rfp_id]/review/final-qa": "Final QA",
+  "/rfps/[rfp_id]/submission/debrief": "Debrief",
+  "/rfps/[rfp_id]/extraction": "Fields",
+  "/content": "Library",
+  "/content/review": "To review",
 };
 
 /** The name of the page an act is taken on, or null when it has none. */

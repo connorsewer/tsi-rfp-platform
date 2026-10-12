@@ -446,7 +446,7 @@ export const READ_OPS: Op[] = [
   define({
     name: "list_open_fields",
     title: "List fields to confirm",
-    description: "The RFP facts extraction could not settle (missing, ambiguous or conflicting), with what it read. Confirm one with confirm_field.",
+    description: "The RFP facts extraction could not settle (missing, ambiguous or conflicting), with what it read. A person confirms one on the RFP's Fields page; ask yours with ask_person.",
     kind: "read",
     input: { rfp_id: z.string() },
     run: ({ db }, { rfp_id }) => {
