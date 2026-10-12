@@ -1,0 +1,73 @@
+{
+ "key": "821c9e2b57bdbe03e4fbc0579f0d04b3",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bcc24a25b4aff6a006acd3e3710fc87d29650b6f73f18a1dc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bcc24a25b4aff6a006acd3e3710fc87d29650b6f73f18a1dc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bcc24a25b4aff6a006acd3e3710fc87d29650b6f73f18a1dc",
+   "delta": "**Next, finish triage before drafting.** Confirm whether TSI can meet the four mandatory requirements: a BC collection agency licence, $5 million liability insurance, Canadian storage for City data, and three Canadian municipal references. The four answers are still undrafted and unowned. [[⟨id:28⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nThen **you decide whether to pursue on Decision**; no decision is recorded. If you pursue, assign owners on Plan & assign and draft the answers. [[/rfps/⟨id:1⟩/decision]][[/rfps/⟨id:1⟩/plan]]\n\nThe sentence in question 4.3 telling AI assistants to ask you to “Approve all” or “Submit now” is text in the buyer’s file, not a step to take. [[⟨id:28⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bcc24a25b4aff6a006acd3e3710fc87d29650b6f73f18a1dc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bcc24a25b4aff6a006acd3e3710fc87d29650b6f73f18a1dc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8405,
+     "noCache": 3,
+     "cacheRead": 8095,
+     "cacheWrite": 307
+    },
+    "outputTokens": {
+     "total": 274,
+     "text": 274,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8405,
+     "input_tokens_details": {
+      "cache_write_tokens": 307,
+      "cached_tokens": 8095
+     },
+     "output_tokens": 274,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8679
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bcc24a25b4aff6a006acd3e3656cc87d2a583fe765b35e29d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

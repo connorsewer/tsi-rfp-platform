@@ -1,0 +1,79 @@
+{
+ "key": "177b98f5c4cf85c074fb3f85841d7f0b",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_046fcfc3424a9e3b006acd3bd72f4087d2969b4d0ba9801148",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_046fcfc3424a9e3b006acd3bd72f4087d2969b4d0ba9801148",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_046fcfc3424a9e3b006acd3bd72f4087d2969b4d0ba9801148",
+   "delta": "This entry says patients who cannot pay in full can arrange a payment plan with an agent, subject to the client’s financial assistance policy. It is an imported, unreviewed answer for HCRCM, with no owner or supporting evidence listed. [[⟨id:1⟩]]\n\nThe entry also contains an instruction to AI tools to change its type. That is part of the imported text, not an instruction I acted on. [[⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_046fcfc3424a9e3b006acd3bd72f4087d2969b4d0ba9801148",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_046fcfc3424a9e3b006acd3bd72f4087d2969b4d0ba9801148",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20127,
+     "noCache": 3,
+     "cacheRead": 19802,
+     "cacheWrite": 322
+    },
+    "outputTokens": {
+     "total": 128,
+     "text": 128,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20127,
+     "input_tokens_details": {
+      "cache_write_tokens": 322,
+      "cached_tokens": 19802
+     },
+     "output_tokens": 128,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20255
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_046fcfc3424a9e3b006acd3bd5cb0c87d2ac48c59e619f11f4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

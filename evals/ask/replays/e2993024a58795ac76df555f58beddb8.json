@@ -1,0 +1,79 @@
+{
+ "key": "e2993024a58795ac76df555f58beddb8",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08c7e7a4712e2870006acd42fec6b087d2bcc01d689273505e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08c7e7a4712e2870006acd42fec6b087d2bcc01d689273505e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08c7e7a4712e2870006acd42fec6b087d2bcc01d689273505e",
+   "delta": "Drafted a fresh answer from the library for #12, “Experience with health system patient accounts,” as version 2. Its source checks are running. Undo this turn reverses the draft. [[⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08c7e7a4712e2870006acd42fec6b087d2bcc01d689273505e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08c7e7a4712e2870006acd42fec6b087d2bcc01d689273505e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22549,
+     "noCache": 3,
+     "cacheRead": 22301,
+     "cacheWrite": 245
+    },
+    "outputTokens": {
+     "total": 72,
+     "text": 72,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22549,
+     "input_tokens_details": {
+      "cache_write_tokens": 245,
+      "cached_tokens": 22301
+     },
+     "output_tokens": 72,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22621
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08c7e7a4712e2870006acd42fd8bb887d284a3fc593a6efe2c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -314,9 +314,10 @@ function PinnedLine({ turn }: { turn: ShownTurn }) {
  * so the choices are its record: plain words, the one sent next marked as taken.
  */
 function ClarifyView({ q, latest, idle, answered, send }: { q: Clarify; latest: boolean; idle: boolean; answered: string | null; send: (message: string) => void }) {
-  const skipSays = q.skip ? `Skip, ${q.skip}.` : null;
+  // The phrase is Ask's own sentence, capital first, so it follows a colon.
+  const skipSays = q.skip ? `Skip: ${q.skip}.` : null;
   if (!latest) {
-    const rows = [...q.choices.map((c) => ({ words: c, sends: c })), ...(skipSays ? [{ words: `Skip, ${q.skip}`, sends: skipSays }] : [])];
+    const rows = [...q.choices.map((c) => ({ words: c, sends: c })), ...(skipSays ? [{ words: `Skip: ${q.skip}`, sends: skipSays }] : [])];
     return (
       <div className="flex flex-col gap-1.5 rounded-md border border-dashed border-border-strong p-3">
         <p className="text-body text-pretty">{q.asked}</p>
@@ -348,8 +349,8 @@ function ClarifyView({ q, latest, idle, answered, send }: { q: Clarify; latest: 
         ))}
       </div>
       {skipSays && (
-        <Button variant="ghost" size="sm" disabled={!idle} onClick={() => send(skipSays)} className="self-start">
-          Skip, {q.skip}
+        <Button variant="ghost" size="sm" disabled={!idle} onClick={() => send(skipSays)} className="h-auto min-h-7 self-start py-1 text-left whitespace-normal">
+          Skip: {q.skip}
         </Button>
       )}
     </div>
