@@ -12,7 +12,7 @@ import { REGISTRY } from "./registry";
  * or has a line in ASK_EXCLUDED with its reason. The actions that were here before step 0a wait on
  * the baseline as "not yet", and it only shrinks: convert an area and take its lines off.
  */
-const NOT_YET_CEILING = 88; // Lower it with each area converted. Raising it is what this guard exists to stop.
+const NOT_YET_CEILING = 78; // Lower it with each area converted. Raising it is what this guard exists to stop.
 
 const defined = new Set(Object.keys(REGISTRY));
 

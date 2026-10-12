@@ -1,0 +1,93 @@
+{
+ "key": "b1cd5d683f7b2a357b19c0998afcee16",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_03cf418ad35a6f87006accf4238d9487d29ec89aaf7c771289:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_03cf418ad35a6f87006accf4238d9487d29ec89aaf7c771289",
+     "reasoningEncryptedContent": "gAAAAABqzPQjBSeHvzUkhJEJMy5eIJBan6l4PhCTpVkzuLj1-U_fCErZaaMKiNqwrj7-FWg39CUD5v_NRKbPsCalzOgqjxycNx9vS9AP_DoDBFnmoHGsYqZi73hkvP-_hmk1mH21vsyJQvAESREuCL1q2cM1WJu5ZbN3b6AzujHg9YoRYToDpHPn3fJgN1r7u8xogWOLrJBfki_0rbiydd9fZ_JFHCQSnEO4izlJmzqroLTAxTsReT5ZtxIG1_d23Fuy9GM71quzYHrH7P9KiTc-C30QvJ2YXPRaW0vXGsM_RG3l37QafX1ZB3yRU27npq7tmskRO4CDV8N8fucyC3C9Z0huYWDY5wdbDDT-gM-D9orqP87pYaMp4l1_McdmA9cCymWFu_0MfV77n-6reBbKf2a3cqBP_M4ljM8nJlx0cinc3R4pKqEOm5TjYejtZC6QzebRdSh_AfBUL-iKFTvTHkqk9sg-u3hSDApZhZ4sio3KKBE83m72IoxWf-oVetBI02mb5RXQRE3fpSfHf8Q1TY7ddbyPcYKXFtQqTEH8y-nR14bSjyb12vlrW3nIJ9RP0Zf64j-MsabgDv-V9Ak6pcr5Je1Ve54sCXpn-sQZWHLzQXWWHafAACl9znebPUbfRQhrqVWvWidG7t2MfbroGmlCXxsUgAnzD4-k6RHyfV9Of65bURw1IBVB-RAD2vFDAmODreykma_7NEGIWnwsweSYXRJFCcRvvkeZWq7rz1R5glAMfnUSxOecUgzAoRbN3xLW7rZoKXlehKJbZdS36NBVfSrWtdqo3rHe1rz01LHm2HNyAr4SEmyIXl-ebEoSXuEaZBZV1R5zax2ZWZUrnwzpTrTW8sGwoieMT83HMDAwm0kDDmpjbCMiDnuDx2NNSn7inevCpbj-cCTaGx6qC3wZUMlQFaTgPY4pwf0fa-OHOy08bcaWK6M85tLuV6x6SoX0YfIPWZ1TTeoVmZaSO2wxgCdRFMRpZNU8qUOuT7LUFccyTS7rIzKxGI7KyT3xlXaeKLji3bnWSY62ECk4VM6bGZMo3dU0YFqfeLufZJSFR_qNMAq5E8LAIkJmeJt4RyBTmVYMT00fTj_Cdh-BxHbhpDiqkCLq3qj869XXUSzJwPODEEoQS2cYWZyKpNOSlTFW2ewcTgbF2LGd1razPWC7FpE30PtMsuSdJoUDOE0iMOiKXnlV6-c5YT3KvNzWFVw_24iY"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_03cf418ad35a6f87006accf4238d9487d29ec89aaf7c771289:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_03cf418ad35a6f87006accf4238d9487d29ec89aaf7c771289",
+     "reasoningEncryptedContent": "gAAAAABqzPQk5IXc1KhUNZRfmjNcFhl5Jlrgq_UUXDk_qMVJhLuZCZXEGzeOXE_i0qaYCdNipMRlSy88mltc5TD9qaLekZobcLXikDinvAYOT0GsMKtvad_goOpFgn2Avn5atvwaFFCHn_yRSoc3ZeklCSiavjgv2cQDwRyvXzuXnGiEFBPWD_EptmO5Hr_TY6ppNYLhqEHG-fggwP-HelIGkFq55lsvLJIllmLYVJElnzmZSpo8lqgTfkOmA9d82HsiA3hbZK5H95W1BxH34b9Km9yNwMa1pFrn9kPvzc2_Td0smJYQhTM3zfk8Y3OSlqZBsgTTmf3IXeCHYj11iSxW7E54JPhn8UyL8k6ZocvU3PsTLCev7CunetnufK_D-tGeI-ZrEPY4YlqkTit6bqW9oEWFN3xsLpfjxlrf96345a-u4KuHrHP_Dy00fYeCHwQpqsqZT7o2nPt60FBhiko8cyg80L_qYLbicGwyRdPfD49-VQjVU6vF8LPVmyzGSQ32Thq0YCfYUKjO3Yr6wAe51R-k-r5ud_4i-zBNMIfR3qSxcgI8BOirw1jJz5Utt7lXUkIAzygXB-fxa9UsMgnrUef4vFeO9lypAsir-NOK9J-1EixFsRSxzHuUeIIh86Rs37-5871oJ1YztnJ2qtpz1G-NrUoVJQNVuNks1UEM1cHG6hKLQCG0hf3JD2sI9YSa7ugxJS7-w5B5ZOnQmVkWYb0jhYjAT38kJBXSzC09cYsqTcc8FfnqyFLp65g7Bop5sESHHhsrs0JTCTPxQxXysn7rUHDDMkS_IePJ8DEgz264D0z55YrZciyoGpqgGWVdNsWIqrBogEbJgcONTiTKQVRG_RSAPHC__hWKchIPGKA9SX5rSP5NdAzkPLRVa2eMrLHxEeW-pPTeN6nLId_GRV8zijfTSaNTkgEMrNNMwteWssACE50oTtx8OWib29ssaCfYSkrSJFGb5MeljIW0fC7LmZ3cbFkVd0qqJnLBeqh1L2GJEJ1yAkObaPzD1EwZ-n0NNT7SfNvqYrTXMBfCayB1O2_fAYP4apYurHo_i9vfe3YC8gqDRHkpGS96OtnSYq9iTB_f6P0R6yOySF7wN1pWLUyirX0rpwbRuQKNhwmkKQ9fQ8x4kwK_nm26OX4BLByceKtgREiu4oQ15m7LtOBJACafdz6A6ZuN6xJsVFDEymULcLU9oV_QEXb6laIuDW05xp_UZBAQJcgsjrBxCRUw1k-3ZN0x_X04TdCagPowk15WYVLU-88jPZaaqUScy_GXUrbqFs6OvTZHRplJTwiVqPlW8N2_CgysNSRMgTkBbOOi55EQyecwKqk8jy93zH0JvtwlWsc94jpY4DasRXsNyLHgw4UQA0wt8aFaNI1Dp9_yFknQv_QU8dkBNuzGkVMe6WPr70i8Qn03aurZu2H9-pEz1ZZe4LzM8g-xBt3nMNIhpq7MJ1HevawczF7QpYAkY0AzTPp44jhEw4t0_U2KIaWh3-U3Zu4S4EMxBLQbgGls2nkQymni2GKI-tP-EnNjRpBCy64ydISKf8_itzoyiHinPAs9LzyJcLH4tMnucBRRaP8nI8ZYWXRdWJ8tt4Jn0g35tm6Brp8UUl4ANLSlZViUNd1mRPevL1N4SWMnYj-8AFIG_ktBfcXM4_jmRo_xxT7QJf00v2aG-0ZzjEVP_gmmJg=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_CEIwEQpXg0SVFtC0RQGJIKjT",
+   "toolName": "app_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_CEIwEQpXg0SVFtC0RQGJIKjT",
+   "delta": "{\"query\":\"Walt Brennan Ask conversations\",\"rfp_id\":\"⟨id:1⟩\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_CEIwEQpXg0SVFtC0RQGJIKjT"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_CEIwEQpXg0SVFtC0RQGJIKjT",
+   "toolName": "app_search",
+   "input": "{\"query\":\"Walt Brennan Ask conversations\",\"rfp_id\":\"⟨id:1⟩\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_03cf418ad35a6f87006accf42409f087d28d59a7a1fd9c726a"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11040,
+     "noCache": 3,
+     "cacheRead": 4028,
+     "cacheWrite": 7009
+    },
+    "outputTokens": {
+     "total": 77,
+     "text": 55,
+     "reasoning": 22
+    },
+    "raw": {
+     "input_tokens": 11040,
+     "input_tokens_details": {
+      "cache_write_tokens": 7009,
+      "cached_tokens": 4028
+     },
+     "output_tokens": 77,
+     "output_tokens_details": {
+      "reasoning_tokens": 22
+     },
+     "total_tokens": 11117
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03cf418ad35a6f87006accf422bb0c87d2b96ab81b224fb30b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

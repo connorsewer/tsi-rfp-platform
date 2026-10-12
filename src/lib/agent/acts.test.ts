@@ -483,6 +483,8 @@ describe("a confirm act an agent asks its person to do on its page (D-189, S2f-2
       review_link_send_to_owners: { ...any, content_item_ids: ["c-1"], fallback_person_id: null, due_at: null, note: "Check it." },
       review_link_create: { ...any, response_item_id: "a-1", reviewer_person_id: "p-1", requested_action: null, due_at: null },
       review_link_withdraw: { ...any, review_id: "r-1" },
+      // Conversion slice D: a recheck link is a person's to make on Today.
+      recheck_packet_make: { owner_id: "p-1" },
       // Slice C: the Triage attestation, a stage's check, the pursue decision and pre-decision work.
       package_attest: { ...any, portal_name: "Bonfire", portal_url: null, downloadable_files_checked: true, known_gaps: [], access_blockers: [], note: "", submission_method: null },
       stage_checks_confirm: { ...any, stage: "draft", key: "portal_sections", note: "" },

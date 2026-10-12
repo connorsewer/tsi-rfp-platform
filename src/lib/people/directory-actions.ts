@@ -1,0 +1,163 @@
+import { and, eq, isNull } from "drizzle-orm";
+import { z } from "zod";
+import { defineAction, type ActionPreview } from "@/lib/actions/define";
+import { digest } from "@/lib/actions/preview";
+import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
+import { refusal } from "@/lib/actions/refusals";
+import type { Db } from "@/lib/domain/db";
+import { domain_owners, people, rfp_opportunities } from "@/lib/domain/schema";
+import { emailLink, linkNote } from "@/lib/email/send";
+import { createRecheckPacket, packetsToSend } from "@/lib/library/recheck-packets";
+import { isClosed } from "@/lib/rfp/lifecycle";
+import { hiddenRfp } from "@/lib/shell/missing";
+import { assignQuestionOwners } from "@/lib/write/owners";
+import { leaversWithWork, nameSubjectPerson, setAway } from "./directory";
+
+/**
+ * The expert directory's acts on Today (D-022, D-029), defined once (WO-ask, conversion slice D).
+ * The buttons serve these through `serverAction` in `app/today/directory-actions.ts` and
+ * `recheck-actions.ts`; Ask runs the same definitions. Routing reads the directory everywhere, so
+ * each act refreshes every page. Away and a named owner Ask sets itself, and Undo this turn takes
+ * them back (`./directory-undo`); moving a leaver's work goes on a card; a recheck link is a person's.
+ */
+type Said = { ok: boolean; message: string };
+type Preview = ActionPreview | ActionRefusal;
+
+const nope = (message: string) => refuse("invalid_input", message);
+const everywhere = () => ["/"];
+const person_id = z.string().min(1).describe("The person's id, from People.");
+const personRow = (db: Db, id: string) => db.select().from(people).where(eq(people.person_id, id)).get();
+const what = (a: { domain: string; subject: string | null }) => a.subject ?? a.domain.replace(/_/g, " ");
+
+/** A leaver's open questions, by the RFP each is on, and the RFPs that can't take them now: closed, or someone's practice RFP. */
+function leaverPlan(db: Db, person: string, actor_id: string) {
+  const leaver = leaversWithWork(db).find((l) => l.person_id === person);
+  if (!leaver) return null;
+  const byRfp = new Map<string, string[]>();
+  for (const q of leaver.questions) byRfp.set(q.rfp_id, [...(byRfp.get(q.rfp_id) ?? []), q.requirement_id]);
+  const rfps = [...byRfp.keys()].map((id) => db.select({ id: rfp_opportunities.rfp_id, name: rfp_opportunities.rfp_name, state: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, id)).get()!);
+  const skipped = rfps.filter((r) => isClosed(r.state) || hiddenRfp(db, r.id, actor_id));
+  const moving = rfps.filter((r) => !skipped.includes(r));
+  return { leaver, byRfp, moving, skipped };
+}
+
+export const DIRECTORY_ACTIONS = {
+  person_set_away: defineAction({
+    name: "person_set_away",
+    title: "Mark someone away",
+    describe: "Marks a person away through a day, so their questions go to the backup, or back when the day is null.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({ person_id, until: z.string().nullish().describe("Their last day away, as YYYY-MM-DD, or null when they are back.") }),
+    refresh: everywhere,
+    preview: (i, { db }): Preview => {
+      const p = personRow(db, i.person_id);
+      if (!p) return refusal("person_missing");
+      const until = i.until?.trim() || null;
+      if ((p.away_until ?? null) === until) return nope(until ? `${p.name} is already away through then.` : `${p.name} isn't marked away.`);
+      return { says: until ? `Mark ${p.name} away through ${until}` : `Mark ${p.name} back`, versions: { [`people:${p.person_id}`]: digest(p.away_until) } };
+    },
+    run: (i, { db, principal }): Said => setAway(db, { person_id: i.person_id, until: i.until?.trim() || null, actor_id: principal.actor_id }),
+  }),
+
+  directory_name_person: defineAction({
+    name: "directory_name_person",
+    title: "Name an owner or backup for a subject area",
+    describe: "Names the owner or backup for a subject area that has none, from Today's directory gaps.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      domain: z.string().min(1).describe("The area's domain, from Today's directory gap."),
+      subject: z.string().nullish().describe("The subject area's name, or null for the whole domain."),
+      line_of_business: z.string().nullish().describe("The line of business it covers, or null for every line."),
+      role: z.enum(["primary", "backup"], { error: "Choose owner or backup." }).describe("primary for the owner, backup for the backup."),
+      person_id: z.string().min(1, { error: "Choose a person." }).describe("The person's id, from People."),
+    }),
+    refresh: everywhere,
+    preview: (i, { db }): Preview => {
+      const p = personRow(db, i.person_id);
+      if (!p) return refusal("person_missing");
+      const area = db
+        .select()
+        .from(domain_owners)
+        .where(and(eq(domain_owners.domain, i.domain), isNull(domain_owners.effective_to)))
+        .all()
+        .filter((r) => (r.subdomain ?? null) === (i.subject ?? null) && (r.line_of_business ?? null) === (i.line_of_business ?? null));
+      if (area.some((r) => r.role_type === i.role)) return nope(`That subject area already has ${i.role === "primary" ? "an owner" : "a backup"}.`);
+      return { says: `Name ${p.name} the ${i.role === "primary" ? "owner" : "backup"} for ${what({ domain: i.domain, subject: i.subject ?? null })}`, versions: { [`domain_owners:${i.domain}|${i.subject ?? ""}|${i.line_of_business ?? ""}`]: digest(area.map((r) => r.domain_owner_id).sort()) } };
+    },
+    run: (i, { db, principal }): Said => nameSubjectPerson(db, { domain: i.domain, subject: i.subject ?? null, line_of_business: i.line_of_business ?? null, role: i.role, person_id: i.person_id, actor_id: principal.actor_id }),
+  }),
+
+  /** A leaver's open questions go to whoever covers their area now, one owner change per RFP. */
+  people_move_leaver_work: defineAction({
+    name: "people_move_leaver_work",
+    title: "Move a leaver's questions",
+    describe: "Gives every open question a person who left still owns to whoever covers their area now.",
+    class: "do",
+    who: "writer",
+    undo: "none",
+    input: z.object({ person_id }),
+    refresh: everywhere,
+    preview: (i, { db, principal }): Preview => {
+      const plan = leaverPlan(db, i.person_id, principal.actor_id);
+      if (!plan) return nope("Nothing of theirs is open any more.");
+      const { leaver, moving, skipped, byRfp } = plan;
+      if (!leaver.successor) return nope(`Nobody covers ${leaver.name}'s area yet. Name an owner or backup first.`);
+      const count = moving.reduce((n, r) => n + (byRfp.get(r.id)?.length ?? 0), 0);
+      if (!count) return nope(`None of ${leaver.name}'s questions is on an RFP that can take a new owner.`);
+      const skip = skipped.length ? `, leaving ${skipped.length === 1 ? "1 closed RFP" : `${skipped.length} closed RFPs`} as they are` : "";
+      return {
+        says: `Give ${count} ${count === 1 ? "question" : "questions"} of ${leaver.name}'s to ${leaver.successor.name} across ${moving.length === 1 ? "1 RFP" : `${moving.length} RFPs`}${skip}`,
+        shows: { from: leaver.name, to: leaver.successor.name, rfps: moving.map((r) => r.name), skipped: skipped.map((r) => r.name) },
+        versions: { [`leaver:${leaver.person_id}`]: digest(leaver.questions, leaver.successor.person_id) },
+      };
+    },
+    lasting: "Each question's owner changes on its RFP; giving one back is done on its Draft page.",
+    run: (i, { db, principal }): Said => {
+      const plan = leaverPlan(db, i.person_id, principal.actor_id);
+      if (!plan) return { ok: false, message: "Nothing of theirs is open any more. Reload to see." };
+      const { leaver, moving, byRfp } = plan;
+      if (!leaver.successor) return { ok: false, message: `Nobody covers ${leaver.name}'s area yet. Name an owner or backup first.` };
+      let moved = 0;
+      for (const rfp of moving) {
+        const r = assignQuestionOwners(db, {
+          rfp_id: rfp.id,
+          scope: { kind: "questions", requirement_ids: byRfp.get(rfp.id) ?? [] },
+          owner_id: leaver.successor.person_id,
+          actor_id: principal.actor_id,
+          reason: `${leaver.name} has left; ${leaver.successor.name} covers their area.`,
+        });
+        if (r.ok) moved += r.changed;
+      }
+      return { ok: true, message: `Moved ${moved} ${moved === 1 ? "question" : "questions"} from ${leaver.name} to ${leaver.successor.name}.` };
+    },
+  }),
+
+  /** D-029: one recheck link for one owner. A person's to make: the link is returned once, and emailed when email is on (D-142). */
+  recheck_packet_make: defineAction({
+    name: "recheck_packet_make",
+    title: "Make a recheck link",
+    describe: "Makes one recheck link for one owner over every library entry of theirs that is due, emailed when email is on.",
+    class: "confirm",
+    who: "writer",
+    undo: "none",
+    input: z.object({ owner_id: z.string().min(1).describe("The owner's person id, from Today's recheck list.") }),
+    refresh: everywhere,
+    preview: (i, { db }): Preview => {
+      const packet = packetsToSend(db).find((p) => p.owner_id === i.owner_id);
+      if (!packet) return nope("Nothing of theirs is due for a recheck, or it's already out on a link.");
+      return { says: `Make a recheck link for ${packet.owner_name} over ${packet.items.length} ${packet.items.length === 1 ? "entry" : "entries"}`, versions: { [`recheck:${packet.owner_id}`]: digest(packet.items.map((x) => x.content_item_id)) } };
+    },
+    run: async (i, { db, principal }): Promise<Said & { path?: string; emailed_to?: string | null }> => {
+      const requested_by = principal.actor_id;
+      const r = createRecheckPacket(db, { owner_id: i.owner_id, requested_by });
+      if (!r.ok) return r;
+      const mailed = await emailLink(db, { kind: "recheck", person_id: i.owner_id, path: r.path, requested_by, review_ids: r.review_ids, count: r.count, expires_at: r.expires_at, due_at: new Date(Date.now() + 7 * 86_400_000).toISOString() });
+      // The link is the button's alone (TOKEN_KEYS): Ask and an agent never get `path`.
+      return { ok: true, message: `Link made for ${r.count} ${r.count === 1 ? "entry" : "entries"}. ${linkNote(mailed, "Nothing was sent.")}`, path: r.path, emailed_to: mailed.sent ? mailed.to : null };
+    },
+  }),
+};

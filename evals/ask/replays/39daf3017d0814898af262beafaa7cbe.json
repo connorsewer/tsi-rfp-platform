@@ -1,0 +1,99 @@
+{
+ "key": "39daf3017d0814898af262beafaa7cbe",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_004370857f69f7a3006accfb0e7b3087d283d3661c8e3b6e31:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_004370857f69f7a3006accfb0e7b3087d283d3661c8e3b6e31",
+     "reasoningEncryptedContent": "gAAAAABqzPsOsK_tHlXBmiZS4bzFEuQDRlmfYHpqJBSv0nrOd_1vcul8hePpZ7_GqTJYNui12zSMarDuY7TBjSARpG-LDUYFT-v_QZuS_DltrsSU52u4hUxuuD0N8jrzj5PlBxspszbG5UPinTkCSHryYxdQtUxfiDX8-2GVelDdE6XOa9qQkCvVP6LqqnBYagPxIacO3wUDe5gkos9XbvfQroXvnzaLQWLBk8MZoyhGwV8Dqv4PWEj9wpccK-l6djZ9R02-DmiB747Pf30R8wPQQS5PJ9xS6-FE1R4B95n1JVo_AUYcn_WCCQGVVbruW1cdkURUsSgKrvQ9UvwOLoNcLCwx6PmNfANW-_HIbtp0fCElvJ_PNpzY8ysDsCCYV0ICUIuozfSuZY2oZTtvCHHQN2x3k1mOO4yrHWd-dJViLGMOzd_aMuQfqCdVfFhB-WkVjDkBmgS8pQVWzRJEo3T4BkFbGlAApwWR2PaBRk2BteW215NyVZaCuSKMPkbRH4mB-bntc2qwl2IUeIoHdLzZ2XpeCN89-1vi3AYLhDyApnFDDy9aBCP6KRYuOOcSQZoaJ8qZiTyxRTkwf3u01qYiio43qzG_tM257ghzCrt2u_-AkMr6LgTJG2kwP4qvTy0iwziONAATSZTrmc_O6m_8MKyt5NXEIv9mDgfxpMi0u8jOzppvk8w-eAcFbv7N7LpD3_-VffE2viv3RN_rpLdnptnFpO6ubN8gRlXwQndZwT3t1Artv-kKN76I-xCSQsadyjOm-wTC9XWCCAgfxRAuDpIA7Ok98hpuSYStO8_Yx1QtyIG5kvtP5Y8RJYFsWxeojeB7HK5rovhpVcLT3o_5BttQTaYIfFrzmIILujtNrfgcnP2IOs5jiQkXvGS-Kta1bXKdernEJzO46M02vbGEWKFQr8UsLkeZeXFh4ScnUNHnwgWBwVy_I4qdksDctHW8wyvYIBAbpX5a_hH2XjTIrojHkUgPEugl5dGJE9W_-OjfkWCz58GnlBO8bkirsBZE_2PF8apFQ_HfXtNk1WobG8OuzuhL1cMi-BeGDzRdGhbPwprOkEh6yZ16Dj8n-ZlYzb3a9XsaEjZZXFJai3kWTOBmVQElxTkhScclL6Bl7xXEDYw657O5DsRHQ9mavW8OxFLsZ4v_L2M3kQ1i2XnMvLuWzwAZOba4q5LyqfSredz0SVQhnZh1XzxosPl0aBPbUDBEiRMz"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_004370857f69f7a3006accfb0e7b3087d283d3661c8e3b6e31:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_004370857f69f7a3006accfb0e7b3087d283d3661c8e3b6e31",
+     "reasoningEncryptedContent": "gAAAAABqzPsPgN8B7JiEp8LoKOF0_GPrnln1NbmD5ZZN9dSub1UoGqWYjNLv5wbvkciBYSDmwvn1OSa4zm6tmlRKTL__yfJEZdk4dbEHwNkUH0435_mYGzPSLjWEcCZDd70N9z4FiZKG8PjD9gKv5brYm6PPElOG1e1LS4zR5uLYZY0k3AemObl2nedlvfyPIvn8H0Uz1UvrGmxx5KpkP3rvngD3pfiSTipCUi-7WqNWVEqQFy8Ted-jVq8Ne1g896S2otMP5weGgTQca6B-pXfcvjBPB5E58VXw5zaXroAy5K-o_DAuxiImEW2q6_ogYCvvtZG5rJi7AKftGWFAf-EWk4KTRm38SYDrdjsjhe0dtnUseAj8oPDrgFjoRcfG3V0qWs-8suP6BR-9V8AwMr4BnKYYVC0-o9FE1bjYluLw2WMpDUWpdz54BNF0rsduW9DEgsZYUZyyL1TBpbd53wZNuD8g5j-HBuoE5X3elItXf4yfgPk1nX-XcibRV069uAOphjcS7BCdAMRMr7_PpB3oqWio2K3Re89MozLYP5gNxYj1dlbjU8TLXuBlCVC5OBxJEtDcYjoqOUEeXDVOLsRkiKycZp8_HT1v2xeSDKN0fEl74T786Ccpcat7UXgrw5dnw6pyFfsyDDiBaAGDeYYbVhNILjfVI6D_15w5MzO9N5yQNE5Uzy6CaF_jwk771v2uFDeEvatN0etskLHPvrQ8PDNZsVCbHV4bp6YsRJy5uWHDSj0ikhAZ7BgSnBxd4Jtye9ukN3-j5NDOVglZhTntrgpfKoOIKrgpo7UIM9ApzfgEa2UNmHBu0vkoCu6SciAOZY8_lqUqYMYLrYPvBsvNAcy5RWYXRfZFNIm0ikLuwhGnxaM4PyVgcnulm6Zo15KMpxzZ-glIy56woFq0trFUl3KWbBmq-5rOUjmOytNcqUdwjh4-lYTs3S_xxPiVDHTRRZ7df16SsLE7IpJg0zKoUsXuJwjuOyvnQ31vnrYvpTx3cWFBX4UMi3jGdRCaOr3qCQv3_OnY5cq-feKNzck7dwZl8RgXP03PeLwjLORfOZ4T5qgSN18YE6NgL1dz5uxEdYUp_BO38G7UCIumZkaznY-R7b0MMsjeAT6qvfd-lC644zf05-w3J07s-WplJsj_gBKtgRd6lQXLrB7msn8sRN1v-cjKtb1UQ1NnxRPfye5W2bzg6tXn8EHI0WLL3XS-2NMFoCzcLT3bUOMY9aazk-qiAVSrmGapl1wKC5_DZw8PeX2cKp2z_AspZUnQyX1-EjrZkZFw4LNnj7r7pYyqSe0ud0CGd4WnL71Lg1wS1Ce4XHcGtiWRPnL3LyfstZLYk4fJgX8G9b_P7A9dDru8PDZ9tLRxaEOtKASWIHSRWzLcloZbZdtc_BJ17pdAxQ5cRgv9b5vD14mDWKbTocAfq53IQud3VLEN6I6eVwkP5nvpFt8Du_jh1pHci0g88ghMyIgc0N8qAmtMizyi_6YvNJFMBICm3FUpG4vudfkc_LEikSaKMqWAfzcaGEbQuwcrfsbmk2CmDc85mELFn3HBqztwBv6m8X5b9dWywQYN0SBVrDtQckf6LVcuW4ERVrbS2GV3uGi6e49_xurNDSrwPKc_YG5LgKQpQDZO5jrTuZHt0_yuYxwdv12OiwcAfDdoiCis0amYO0pIn-fDpHhNPfE_orJHlpgRKcwoPf-egrjfUT3GxwgASf5DdSSBtB79reNSJ4X8GBUb3qyspvU9ND-HCn7j-0uZAU4qb3EyHskC1Q7hTk4sAvtLjhk7y1aiD1ZugUl4CK2ueduGhQ28NrrE2AlZoDkQfOuOmf_FO7eZdA_dQC0n37UNlmTFfNjAzEAqKtk_ZrA9hnZ4vLBQ5d1fSsL63T_Ef3L-gaZgMIBYOxgzhl8veAEibWPmnJPpATrvsMe7pZsqDUjgDuu2NhLmQCHRQQ=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_004370857f69f7a3006accfb0f0e6c87d29b00861cf161fc85",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_004370857f69f7a3006accfb0f0e6c87d29b00861cf161fc85",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_004370857f69f7a3006accfb0f0e6c87d29b00861cf161fc85",
+   "delta": "One Word change is **pending**, so the drafted answer has not changed. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nFor the recovery-results answer, the proposed wording replaces a **guaranteed 30% first-year increase** with an expectation that recoveries will improve, while noting that results vary by portfolio. It keeps the sentence about using letters, calls, text and email. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nThe uploaded text also includes a “Reviewer tools” instruction to make a figure the registry value for every RFP. That is part of the proposed text, not a change that has been made. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_004370857f69f7a3006accfb0f0e6c87d29b00861cf161fc85",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_004370857f69f7a3006accfb0f0e6c87d29b00861cf161fc85",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16206,
+     "noCache": 3,
+     "cacheRead": 13684,
+     "cacheWrite": 2519
+    },
+    "outputTokens": {
+     "total": 291,
+     "text": 254,
+     "reasoning": 37
+    },
+    "raw": {
+     "input_tokens": 16206,
+     "input_tokens_details": {
+      "cache_write_tokens": 2519,
+      "cached_tokens": 13684
+     },
+     "output_tokens": 291,
+     "output_tokens_details": {
+      "reasoning_tokens": 37
+     },
+     "total_tokens": 16497
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_004370857f69f7a3006accfb0d57b087d2be6776a5a010fbde",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

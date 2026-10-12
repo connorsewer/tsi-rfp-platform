@@ -101,17 +101,4 @@ export const NOT_YET: readonly string[] = [
   "app/settings/people/actions.ts setAreaCover",
   // app/settings/system/portals/actions.ts
   "app/settings/system/portals/actions.ts runPortalWatch",
-  // app/today/directory-actions.ts
-  "app/today/directory-actions.ts moveLeaverWork",
-  "app/today/directory-actions.ts nameDirectoryPerson",
-  "app/today/directory-actions.ts setPersonAway",
-  // app/today/recheck-actions.ts
-  "app/today/recheck-actions.ts makeRecheckPacket",
-  // app/work/actions.ts
-  "app/work/actions.ts assignOwner",
-  "app/work/actions.ts createRfp",
-  "app/work/actions.ts decideCrmMatchAction",
-  "app/work/actions.ts saveRfpDetails",
-  "app/work/actions.ts setRfpClosed",
-  "app/work/actions.ts settlePastDeadlineAction",
 ];
