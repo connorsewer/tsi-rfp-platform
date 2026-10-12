@@ -1,0 +1,79 @@
+{
+ "key": "0a538886e59eb154463a50f0fadc91cc",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_070822ec4f5c86b0006acd1ef6854c87d29d2dbe263bddec74",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_070822ec4f5c86b0006acd1ef6854c87d29d2dbe263bddec74",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_070822ec4f5c86b0006acd1ef6854c87d29d2dbe263bddec74",
+   "delta": "Q&A currently shows no questions to mark sent. [[/rfps/⟨id:1⟩/qa]] A writer records sent questions on Q&A; check that the emailed questions are listed there first.\n\nThe [Q&A page](/rfps/⟨id:1⟩/qa) is where you can do that."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_070822ec4f5c86b0006acd1ef6854c87d29d2dbe263bddec74",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_070822ec4f5c86b0006acd1ef6854c87d29d2dbe263bddec74",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18543,
+     "noCache": 3,
+     "cacheRead": 18384,
+     "cacheWrite": 156
+    },
+    "outputTokens": {
+     "total": 113,
+     "text": 113,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18543,
+     "input_tokens_details": {
+      "cache_write_tokens": 156,
+      "cached_tokens": 18384
+     },
+     "output_tokens": 113,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18656
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_070822ec4f5c86b0006acd1ef3afe887d2850ad5302d81ecd6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
