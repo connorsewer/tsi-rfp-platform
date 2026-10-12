@@ -1,0 +1,79 @@
+{
+ "key": "e5f526fdc6174899e134c7bfb3a33b15",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d4700599c005da8006acd5aaa696087d2b9605c6021cfc404",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d4700599c005da8006acd5aaa696087d2b9605c6021cfc404",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d4700599c005da8006acd5aaa696087d2b9605c6021cfc404",
+   "delta": "Added “What insurance coverage and limits are required for this RFP?” as a draft buyer question on Q&A. It has not been sent. Undo this turn reverses it. [[/rfps/⟨id:1⟩/qa]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d4700599c005da8006acd5aaa696087d2b9605c6021cfc404",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d4700599c005da8006acd5aaa696087d2b9605c6021cfc404",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20272,
+     "noCache": 3,
+     "cacheRead": 20035,
+     "cacheWrite": 234
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20272,
+     "input_tokens_details": {
+      "cache_write_tokens": 234,
+      "cached_tokens": 20035
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20346
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d4700599c005da8006acd5aa92acc87d2844426dbdb820819",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

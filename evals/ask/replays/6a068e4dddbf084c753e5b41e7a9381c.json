@@ -1,0 +1,79 @@
+{
+ "key": "6a068e4dddbf084c753e5b41e7a9381c",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01e8f766f7f4e502006acd5abc628487d2a258afed18de33e1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01e8f766f7f4e502006acd5abc628487d2a258afed18de33e1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01e8f766f7f4e502006acd5abc628487d2a258afed18de33e1",
+   "delta": "You record the trust decision for **Penetration testing** on **To review**. It is currently marked “review needed.” [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01e8f766f7f4e502006acd5abc628487d2a258afed18de33e1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01e8f766f7f4e502006acd5abc628487d2a258afed18de33e1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20314,
+     "noCache": 3,
+     "cacheRead": 20185,
+     "cacheWrite": 126
+    },
+    "outputTokens": {
+     "total": 54,
+     "text": 54,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20314,
+     "input_tokens_details": {
+      "cache_write_tokens": 126,
+      "cached_tokens": 20185
+     },
+     "output_tokens": 54,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20368
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01e8f766f7f4e502006acd5abab0c487d2b2d9ed966d8b19ba",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

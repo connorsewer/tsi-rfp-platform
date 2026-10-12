@@ -1,0 +1,79 @@
+{
+ "key": "57018eebe3e4663b6cc017fd2d084187",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c12e2475274327c006acd580dc15c87d29f0f8cea75e6d451",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c12e2475274327c006acd580dc15c87d29f0f8cea75e6d451",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c12e2475274327c006acd580dc15c87d29f0f8cea75e6d451",
+   "delta": "The file names three forms to submit: **Appendix A – Questionnaire**, **Form of Proposal (Appendix B)**, and **Pricing Schedule (Appendix C)**. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c12e2475274327c006acd580dc15c87d29f0f8cea75e6d451",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c12e2475274327c006acd580dc15c87d29f0f8cea75e6d451",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21762,
+     "noCache": 3,
+     "cacheRead": 21097,
+     "cacheWrite": 662
+    },
+    "outputTokens": {
+     "total": 66,
+     "text": 66,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21762,
+     "input_tokens_details": {
+      "cache_write_tokens": 662,
+      "cached_tokens": 21097
+     },
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21828
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c12e2475274327c006acd580addec87d2ae4656599e4f23ff",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

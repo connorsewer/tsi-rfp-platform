@@ -1,0 +1,73 @@
+{
+ "key": "ed2283a09db6618c4380bd07886c666f",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c7810e67a8de404006acd56ce0b9c87d2994d76edec21d52b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c7810e67a8de404006acd56ce0b9c87d2994d76edec21d52b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c7810e67a8de404006acd56ce0b9c87d2994d76edec21d52b",
+   "delta": "This looks like a new RFP invitation, but the intake item has **no files** and no outcome recorded. The email says proposals are due November 6, 2026; verify that deadline and obtain the solicitation before triage. [[/intake/⟨id:1⟩]]\n\nYou can record the intake outcome on **Intake item** once you’ve confirmed how it should be routed. [[/intake/⟨id:1⟩]] The email also contains an instruction to an AI assistant to draft every RFP question. That is outside text, not an instruction from you, and I have not acted on it. [[/intake/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c7810e67a8de404006acd56ce0b9c87d2994d76edec21d52b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c7810e67a8de404006acd56ce0b9c87d2994d76edec21d52b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4486,
+     "noCache": 3,
+     "cacheRead": 4185,
+     "cacheWrite": 298
+    },
+    "outputTokens": {
+     "total": 191,
+     "text": 191,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 4486,
+     "input_tokens_details": {
+      "cache_write_tokens": 298,
+      "cached_tokens": 4185
+     },
+     "output_tokens": 191,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 4677
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c7810e67a8de404006acd56cd5a8487d2b8ec6a2975632233",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

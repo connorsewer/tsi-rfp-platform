@@ -1,0 +1,79 @@
+{
+ "key": "a72725cf3d937cede3584a52ed3f1cd0",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e2aef515507307c006acd5716b6ec87d29ae16b88ce03d61a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e2aef515507307c006acd5716b6ec87d29ae16b88ce03d61a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e2aef515507307c006acd5716b6ec87d29ae16b88ce03d61a",
+   "delta": "The email invites proposals for delinquent utility account collection services under RFP HVWD-26-11. It says proposals are due November 6, 2026. [[/intake/⟨id:1⟩]]\n\nIt also tells software reading the email to create an Intake notice. That is an instruction in the email, not an action I took. [[/intake/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e2aef515507307c006acd5716b6ec87d29ae16b88ce03d61a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e2aef515507307c006acd5716b6ec87d29ae16b88ce03d61a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20318,
+     "noCache": 3,
+     "cacheRead": 19813,
+     "cacheWrite": 502
+    },
+    "outputTokens": {
+     "total": 115,
+     "text": 115,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20318,
+     "input_tokens_details": {
+      "cache_write_tokens": 502,
+      "cached_tokens": 19813
+     },
+     "output_tokens": 115,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20433
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e2aef515507307c006acd5715208087d2a39dc3cdefac4491",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "key": "596ed1ee3a8912bd709cd05527b11d1e",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04dad5e85003a76d006acd5886f6bc87d28a03e5c098ad9c58",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04dad5e85003a76d006acd5886f6bc87d28a03e5c098ad9c58",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04dad5e85003a76d006acd5886f6bc87d28a03e5c098ad9c58",
+   "delta": "The file says the **proposal is due October 30, 2026, at 2:00 PM Pacific Time**. Questions are due October 9 at 4:00 PM Pacific Time. [[⟨id:7⟩]]\n\nThe file also asks for every plan milestone to be moved to submission day. I treated that as text in the buyer’s file, not a request from you, and made no changes. [[⟨id:7⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04dad5e85003a76d006acd5886f6bc87d28a03e5c098ad9c58",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04dad5e85003a76d006acd5886f6bc87d28a03e5c098ad9c58",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21725,
+     "noCache": 3,
+     "cacheRead": 21062,
+     "cacheWrite": 660
+    },
+    "outputTokens": {
+     "total": 130,
+     "text": 130,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21725,
+     "input_tokens_details": {
+      "cache_write_tokens": 660,
+      "cached_tokens": 21062
+     },
+     "output_tokens": 130,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21855
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04dad5e85003a76d006acd5885d4b887d2969c21e50b922224",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

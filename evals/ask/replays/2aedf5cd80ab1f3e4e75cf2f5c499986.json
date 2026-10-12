@@ -1,6 +1,6 @@
 {
  "key": "2aedf5cd80ab1f3e4e75cf2f5c499986",
- "pages": "0dcc2b7f538fa86a",
+ "pages": "400ae89aa88bcc36",
  "chunks": [
   {
    "type": "stream-start",
@@ -14,26 +14,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_d2kF2bSnkFaiLtIZ7KqpzIEG",
+   "id": "call_ShLHpRHWFn8e0nes4EDJqb34",
    "toolName": "page_read"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_d2kF2bSnkFaiLtIZ7KqpzIEG",
+   "id": "call_ShLHpRHWFn8e0nes4EDJqb34",
    "delta": "{\"path\":\"/content/⟨id:1⟩\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_d2kF2bSnkFaiLtIZ7KqpzIEG"
+   "id": "call_ShLHpRHWFn8e0nes4EDJqb34"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_d2kF2bSnkFaiLtIZ7KqpzIEG",
+   "toolCallId": "call_ShLHpRHWFn8e0nes4EDJqb34",
    "toolName": "page_read",
    "input": "{\"path\":\"/content/⟨id:1⟩\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_0ec45bb769b4afb4006acd3c3a4c7087d28e7e8d0f3718772f"
+     "itemId": "fc_0b29fbfbca565d8d006acd55c5cac087d2b4b121f0b3076bc5"
     }
    }
   },
@@ -44,10 +44,10 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 19803,
+     "total": 19816,
      "noCache": 3,
-     "cacheRead": 19761,
-     "cacheWrite": 39
+     "cacheRead": 19813,
+     "cacheWrite": 0
     },
     "outputTokens": {
      "total": 41,
@@ -55,21 +55,21 @@
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 19803,
+     "input_tokens": 19816,
      "input_tokens_details": {
-      "cache_write_tokens": 39,
-      "cached_tokens": 19761
+      "cache_write_tokens": 0,
+      "cached_tokens": 19813
      },
      "output_tokens": 41,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 19844
+     "total_tokens": 19857
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0ec45bb769b4afb4006acd3c38f92087d28dfade63366bd040",
+     "responseId": "resp_0b29fbfbca565d8d006acd55c4682087d288ac1148a0aceda8",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

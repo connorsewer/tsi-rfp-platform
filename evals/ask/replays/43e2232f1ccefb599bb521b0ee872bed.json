@@ -1,0 +1,79 @@
+{
+ "key": "43e2232f1ccefb599bb521b0ee872bed",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0dc916b41f0cf7b2006acd5ae89fb087d2a0e3e457bf0ac317",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dc916b41f0cf7b2006acd5ae89fb087d2a0e3e457bf0ac317",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0dc916b41f0cf7b2006acd5ae89fb087d2a0e3e457bf0ac317",
+   "delta": "Press the card to add “RFP 26-114 Claims recovery services for Harbor County” to Intake as a sales forward from Harbor County Purchasing at bids@harbor.example.gov. It has not been added yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0dc916b41f0cf7b2006acd5ae89fb087d2a0e3e457bf0ac317",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dc916b41f0cf7b2006acd5ae89fb087d2a0e3e457bf0ac317",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20971,
+     "noCache": 3,
+     "cacheRead": 20729,
+     "cacheWrite": 239
+    },
+    "outputTokens": {
+     "total": 48,
+     "text": 48,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20971,
+     "input_tokens_details": {
+      "cache_write_tokens": 239,
+      "cached_tokens": 20729
+     },
+     "output_tokens": 48,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21019
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0dc916b41f0cf7b2006acd5ae67d7487d2a2a5d617cef6eee0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

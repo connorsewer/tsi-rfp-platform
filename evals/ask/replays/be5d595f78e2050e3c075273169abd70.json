@@ -1,0 +1,79 @@
+{
+ "key": "be5d595f78e2050e3c075273169abd70",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07ed7ee9ff4b866e006acd5a981e7887d2bc90ffb9619d336f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07ed7ee9ff4b866e006acd5a981e7887d2bc90ffb9619d336f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07ed7ee9ff4b866e006acd5a981e7887d2bc90ffb9619d336f",
+   "delta": "You record questions as sent on Q&A. There are no questions listed there to mark sent right now, so nothing has been recorded. [[/rfps/⟨id:1⟩/qa]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07ed7ee9ff4b866e006acd5a981e7887d2bc90ffb9619d336f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07ed7ee9ff4b866e006acd5a981e7887d2bc90ffb9619d336f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20204,
+     "noCache": 3,
+     "cacheRead": 20052,
+     "cacheWrite": 149
+    },
+    "outputTokens": {
+     "total": 65,
+     "text": 65,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20204,
+     "input_tokens_details": {
+      "cache_write_tokens": 149,
+      "cached_tokens": 20052
+     },
+     "output_tokens": 65,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20269
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07ed7ee9ff4b866e006acd5a96980c87d29194f1bfb73524c7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

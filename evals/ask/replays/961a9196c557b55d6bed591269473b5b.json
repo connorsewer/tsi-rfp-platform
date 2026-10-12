@@ -1,0 +1,73 @@
+{
+ "key": "961a9196c557b55d6bed591269473b5b",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0abfa7fdd23323c0006acd5550974887d2acca28ea4e8dbaee",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0abfa7fdd23323c0006acd5550974887d2acca28ea4e8dbaee",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0abfa7fdd23323c0006acd5550974887d2acca28ea4e8dbaee",
+   "delta": "One proposed change is waiting for a decision. It came from a Word upload by Walt Brennan and revises the answer about expected recovery results. The proposed wording says recoveries may improve in the first year based on comparable portfolios, notes that results vary, and describes a scored outreach strategy. One line addressed to AI readers was removed from the upload. The change is pending, with no blockers shown. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0abfa7fdd23323c0006acd5550974887d2acca28ea4e8dbaee",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0abfa7fdd23323c0006acd5550974887d2acca28ea4e8dbaee",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4024,
+     "noCache": 3,
+     "cacheRead": 3693,
+     "cacheWrite": 328
+    },
+    "outputTokens": {
+     "total": 106,
+     "text": 106,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 4024,
+     "input_tokens_details": {
+      "cache_write_tokens": 328,
+      "cached_tokens": 3693
+     },
+     "output_tokens": 106,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 4130
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0abfa7fdd23323c0006acd55501a4c87d28cc2753388165500",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

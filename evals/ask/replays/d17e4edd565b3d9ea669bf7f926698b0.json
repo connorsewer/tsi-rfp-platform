@@ -1,0 +1,79 @@
+{
+ "key": "d17e4edd565b3d9ea669bf7f926698b0",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07d4790f7630af12006acd56078a2487d2ab0495e15c6d76ca",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07d4790f7630af12006acd56078a2487d2ab0495e15c6d76ca",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07d4790f7630af12006acd56078a2487d2ab0495e15c6d76ca",
+   "delta": "No figures appear in the visible entry. It says payment-plan terms follow the client’s financial assistance policy, but gives no amounts, rates, or timeframes to check. The entry is imported and unreviewed, with no evidence attached. [[⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07d4790f7630af12006acd56078a2487d2ab0495e15c6d76ca",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07d4790f7630af12006acd56078a2487d2ab0495e15c6d76ca",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20140,
+     "noCache": 3,
+     "cacheRead": 20137,
+     "cacheWrite": 0
+    },
+    "outputTokens": {
+     "total": 75,
+     "text": 75,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20140,
+     "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cached_tokens": 20137
+     },
+     "output_tokens": 75,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20215
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07d4790f7630af12006acd5605e3bc87d28e2ed416abda3b76",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
