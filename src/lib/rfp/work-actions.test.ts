@@ -4,6 +4,7 @@ import { mintCard, press } from "@/lib/actions/cards";
 import { runAction, type ActionDef } from "@/lib/actions/define";
 import type { Principal } from "@/lib/actions/principal";
 import { REGISTRY } from "@/lib/actions/registry";
+import { matchDecisions, openMatchSuggestions } from "@/lib/crm/match";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 
@@ -109,5 +110,18 @@ describe("a CRM match (crm_match_decide)", () => {
   it("refuses a card when no question is waiting", async () => {
     const { db, rfp_id } = setup();
     expect(await mintCard(db, def("crm_match_decide"), JOANNA, { rfp_id, zoho_record_id: "123456", same: true })).toMatchObject({ ok: false, message: "That question was already answered, or one of the two RFPs has closed." });
+  });
+
+  it("answers the one question Today shows when Ask sends no record; two records on one RFP are asked one at a time", async () => {
+    const { db, rfp_id } = setup();
+    const ask = (zoho_record_id: string, crm_name: string) =>
+      db.insert(S.workflow_events).values({ correlation_id: rfp_id, rfp_id, event_type: "crm.match_suggested", actor_type: "system", actor_id: "crm.sync", metadata: { zoho_record_id, crm_name, crm_issuer: "WR Berkley" } }).run();
+    ask("z1", "WR Berkley RFP");
+    ask("z2", "Berkley new line");
+    const shown = openMatchSuggestions(db).map((s) => s.zoho_record_id);
+    expect(shown).toHaveLength(1);
+    expect(await runAction(def("crm_match_decide"), { ...ADMIN, via: "ask" }, { rfp_id, zoho_record_id: null, same: false }, { db })).toMatchObject({ ok: true });
+    expect([...matchDecisions(db).keys()]).toEqual(shown);
+    expect(openMatchSuggestions(db).map((s) => s.zoho_record_id)).toEqual(["z1", "z2"].filter((z) => z !== shown[0]));
   });
 });
