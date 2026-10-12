@@ -18,6 +18,13 @@ describe("bucket config", () => {
     });
     expect(bucketConfig({ BUCKET: "b", ENDPOINT: "https://s3.example", ACCESS_KEY_ID: "k", SECRET_ACCESS_KEY: "s", REGION: "us-east-1", BUCKET_URL_STYLE: "path" })).toMatchObject({ region: "us-east-1", style: "path" });
   });
+
+  it("reads the AWS SDK preset's names too, and a plain name wins", () => {
+    const aws = { AWS_S3_BUCKET_NAME: "b", AWS_ENDPOINT_URL: "https://s3.example", AWS_ACCESS_KEY_ID: "k", AWS_SECRET_ACCESS_KEY: "s", AWS_DEFAULT_REGION: "auto" };
+    expect(bucketConfig(aws)).toEqual({ bucket: "b", endpoint: "https://s3.example", region: "auto", accessKeyId: "k", secretAccessKey: "s", style: "virtual" });
+    expect(bucketConfig({ ...aws, AWS_SECRET_ACCESS_KEY: undefined })).toBeNull();
+    expect(bucketConfig({ ...aws, BUCKET: "plain" })).toMatchObject({ bucket: "plain" });
+  });
 });
 
 describe("signature version 4", () => {

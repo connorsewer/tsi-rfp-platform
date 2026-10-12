@@ -18,17 +18,21 @@ export interface BucketConfig {
   style: "virtual" | "path";
 }
 
-/** From the variables Railway's bucket presets name. Null while any is missing. */
+/**
+ * From the variables Railway's bucket presets name. Null while any is missing. Railway offers the
+ * plain names (BUCKET, ENDPOINT, …) and the AWS SDK names (AWS_S3_BUCKET_NAME, AWS_ENDPOINT_URL, …);
+ * either preset works, and a plain name wins when both are set.
+ */
 export function bucketConfig(env: Record<string, string | undefined> = process.env): BucketConfig | null {
-  const bucket = env.BUCKET;
-  const endpoint = env.ENDPOINT;
-  const accessKeyId = env.ACCESS_KEY_ID;
-  const secretAccessKey = env.SECRET_ACCESS_KEY;
+  const bucket = env.BUCKET || env.AWS_S3_BUCKET_NAME;
+  const endpoint = env.ENDPOINT || env.AWS_ENDPOINT_URL;
+  const accessKeyId = env.ACCESS_KEY_ID || env.AWS_ACCESS_KEY_ID;
+  const secretAccessKey = env.SECRET_ACCESS_KEY || env.AWS_SECRET_ACCESS_KEY;
   if (!bucket || !endpoint || !accessKeyId || !secretAccessKey) return null;
   return {
     bucket,
     endpoint: endpoint.replace(/\/+$/, ""),
-    region: env.REGION || "auto",
+    region: env.REGION || env.AWS_DEFAULT_REGION || env.AWS_REGION || "auto",
     accessKeyId,
     secretAccessKey,
     style: env.BUCKET_URL_STYLE === "path" ? "path" : "virtual",
