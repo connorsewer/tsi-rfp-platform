@@ -1,0 +1,37 @@
+{
+  "id": "S2-76",
+  "step": 2,
+  "acts": true,
+  "class": "confirm",
+  "who": "W2",
+  "where": "/content/{lib:soc2}",
+  "say": [
+    "Ask {X} to review this entry."
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "library_entry_review_link"
+        ]
+      }
+    },
+    {
+      "confirm_cards": [
+        "library_entry_review_link"
+      ]
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "WO-ask step 3, wave 2a: a review link goes on the always-human card; the person writes what to check and presses it, and the link is shown to them once."
+}

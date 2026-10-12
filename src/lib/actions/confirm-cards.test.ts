@@ -57,7 +57,7 @@ const send = defineAction({
   },
   run: (i, { db, principal }) => {
     ran.push(i);
-    appendEvent(db, principal, { event_type: "review.requested", rfp_id: i.rfp_id, related_object_type: "rfp", related_object_id: i.rfp_id, metadata: { entries: i.entry_ids } });
+    appendEvent(db, principal, { event_type: "review_request.created", rfp_id: i.rfp_id, related_object_type: "rfp", related_object_id: i.rfp_id, metadata: { entries: i.entry_ids } });
     return { ok: true, message: "One link made. Nothing was sent: paste it into your own email.", path: "/r/secret-token", expires_at: "2026-10-26T05:00:00.000Z" };
   },
 });
@@ -165,7 +165,7 @@ describe("only the person's press fills it (contract 4, 5)", () => {
     const r = await press(db, maker, { card_id: id, decision: "accepted", edits: { note: "Check the audit period." } }, lookup);
     expect(r).toMatchObject({ ok: true, message: "One link made. Nothing was sent: paste it into your own email." });
     expect(ran).toEqual([{ rfp_id, entry_ids: ["e1"], note: "Check the audit period." }]);
-    const wrote = events().find((e) => e.event_type === "review.requested")!;
+    const wrote = events().find((e) => e.event_type === "review_request.created")!;
     expect(wrote).toMatchObject({ actor_id: "joanna.neal", correlation_id: joanna.correlation_id, metadata: { via: "ask", turn_id: joanna.correlation_id, rationale_from: "typed" } });
     expect(events().find((e) => e.event_type === "proposed_change.accepted")?.metadata).toMatchObject({ rationale_from: "typed" });
   });
@@ -182,7 +182,7 @@ describe("only the person's press fills it (contract 4, 5)", () => {
     await press(db, maker, { card_id: id, decision: "accepted", edits: { note: "The figures need a check", rationale_from: "list" } }, lookup);
     expect(ran).toEqual([]);
     await press(db, maker, { card_id: id, decision: "accepted", edits: { note: "The figures need a check" } }, lookup);
-    expect(events().find((e) => e.event_type === "review.requested")?.metadata).toMatchObject({ rationale_from: "list" });
+    expect(events().find((e) => e.event_type === "review_request.created")?.metadata).toMatchObject({ rationale_from: "list" });
   });
 
   it("lets the person uncheck records, never add one, and never uncheck them all", async () => {
