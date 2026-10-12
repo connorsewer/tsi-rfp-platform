@@ -215,7 +215,10 @@ function RailGroup({ label, children }: { label: string; children: ReactNode }) 
   );
 }
 
-/** A truncated name gets its full words as a tooltip; one that fits doesn't. Measured as the pointer or focus arrives, so nothing runs per render. */
+/**
+ * A truncated name gets its full words as a tooltip; one that fits doesn't. Measured as the pointer or focus arrives, so nothing runs per render.
+ * The title is set on the element on purpose, not through state: whether a name is cut depends on layout, which React can't know at render.
+ */
 function fullNameWhenCut(e: PointerEvent<HTMLAnchorElement> | FocusEvent<HTMLAnchorElement>) {
   const link = e.currentTarget;
   const text = link.querySelector<HTMLElement>("[data-rail-name]");
