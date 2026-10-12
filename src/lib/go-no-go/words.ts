@@ -4,6 +4,7 @@ import { usdCompact } from "@/lib/format/money";
 import { formatDateTime } from "@/lib/rfp/dates";
 import { label } from "@/lib/rfp/labels";
 import { RFX_TYPE_CRM, type RfxType } from "@/lib/domain/enums";
+import { NOTE_SOURCE_WORDS, type TeamNote } from "@/lib/decide/team-notes";
 
 /**
  * A frozen summary in words, once, so the page, the link, the Word file and the CRM note say the
@@ -44,6 +45,8 @@ export interface SummaryWords {
   conditions: string[];
   /** The decider's own words, quoted. */
   rationale: string | null;
+  /** D-194: the team's notes, each in the person's words with who, where and when. */
+  team: TeamNoteWords[];
   glance: Row[];
   parts: Part[];
   footer: string[];
@@ -52,6 +55,17 @@ export interface SummaryWords {
 }
 
 type Name = (actor_id: string) => string;
+
+/** One note from the team as a reader sees it: the words, then "Barb Lucas · Answer to a routed link · Oct 11". */
+export interface TeamNoteWords {
+  text: string;
+  who: string;
+}
+
+/** The one shape Decision and the summary draw a note in. */
+export function teamNoteWords(n: Pick<TeamNote, "text" | "by" | "source" | "at" | "via_ask">, name: Name, zone: string): TeamNoteWords {
+  return { text: n.text, who: [`${name(n.by)}${n.via_ask ? " via Ask" : ""}`, NOTE_SOURCE_WORDS[n.source], monthDay(n.at, zone)].join(" · ") };
+}
 
 const lower = (v: string) => label(v).toLowerCase();
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -155,6 +169,7 @@ export function summaryWords(s: GoNoGoSummary, made: { at: string; by: string },
     title: s.rfp.name,
     about: [s.rfp.buyer, label(s.rfp.line_of_business), rfx].filter(Boolean).join(" · "),
     ...headlineOf(s, name, zone),
+    team: (s.team ?? []).filter((n) => said(n.text)).map((n) => teamNoteWords(n, name, zone)),
     glance: [...(deadline ? [deadline] : []), ...s.glance.filter((f) => said(f.value)).map(factRow)],
     parts,
     footer,

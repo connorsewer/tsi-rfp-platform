@@ -1,6 +1,8 @@
 import { decisionRecord } from "@/lib/decide/decision-record";
 import { decisionView, factorLines, type FactorLine } from "@/lib/decide/decision-view";
 import { actorName } from "@/lib/shell/people";
+import { teamNotes } from "@/lib/decide/team-notes";
+import { noteSource } from "@/lib/go-no-go/outside";
 import { outside } from "../untrusted";
 import { defineView } from "../view";
 
@@ -13,7 +15,8 @@ const lines = (l: FactorLine[]) => l.map((f) => ({ text: outside("buyer_file", f
  * Decision: the package's suggestion and its reading, the decisions on record, and similar past
  * bids. The package's summary, gates, factors, risks and missing information are the reader's
  * words about the buyer's files, so they come back marked, as a gate's reasons do on Requirements.
- * A past bid's reasons from the CRM come back marked as the CRM's.
+ * A past bid's reasons from the CRM come back marked as the CRM's. The team's notes (D-194) come back
+ * marked as Activity marks the same words, since people paste emails into them.
  */
 export const decisionPageView = defineView({
   route: "/rfps/[rfp_id]/decision",
@@ -39,6 +42,15 @@ export const decisionPageView = defineView({
         authorize_work: state === "decision_pending",
         assign_tier: state === "pursue_approved" || state === "tier_assigned",
       },
+      // D-194: what the team said, oldest first; the package weighs them the next time it is written.
+      from_the_team: teamNotes(db, params.rfp_id).map((n) => ({
+        note: outside(noteSource(n), n.text),
+        by: who(n.by),
+        via_ask: n.via_ask,
+        where: n.source === "intake" ? "converting from Intake" : n.source === "routed" ? "answering a routed link" : "on Decision",
+        at: n.at,
+        after_package: !!pkg && n.at > pkg.generated_at,
+      })),
       package: pkg && {
         id: pkg.decision_package_id,
         version: pkg.version,

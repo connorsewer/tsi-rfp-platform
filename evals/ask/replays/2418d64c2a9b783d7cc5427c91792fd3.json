@@ -1,6 +1,6 @@
 {
  "key": "2418d64c2a9b783d7cc5427c91792fd3",
- "pages": "400ae89aa88bcc36",
+ "pages": "0dcc2b7f538fa86a",
  "chunks": [
   {
    "type": "stream-start",
@@ -14,26 +14,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_yGmqbxGNwS5sDSgDNLdw5j22",
+   "id": "call_EXpHhvjnkvLuYgns9xlzrBei",
    "toolName": "page_read"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_yGmqbxGNwS5sDSgDNLdw5j22",
+   "id": "call_EXpHhvjnkvLuYgns9xlzrBei",
    "delta": "{\"path\":\"/content/⟨id:1⟩\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_yGmqbxGNwS5sDSgDNLdw5j22"
+   "id": "call_EXpHhvjnkvLuYgns9xlzrBei"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_yGmqbxGNwS5sDSgDNLdw5j22",
+   "toolCallId": "call_EXpHhvjnkvLuYgns9xlzrBei",
    "toolName": "page_read",
    "input": "{\"path\":\"/content/⟨id:1⟩\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_068c3e15a52eee10006acd5559ec0487d2a536c3e8a1b92a9d"
+     "itemId": "fc_041050faf51f3765006acd3bbf2db887d2a3a3b832007a93d9"
     }
    }
   },
@@ -44,10 +44,10 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 19818,
+     "total": 19805,
      "noCache": 3,
-     "cacheRead": 19815,
-     "cacheWrite": 0
+     "cacheRead": 0,
+     "cacheWrite": 19802
     },
     "outputTokens": {
      "total": 41,
@@ -55,21 +55,21 @@
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 19818,
+     "input_tokens": 19805,
      "input_tokens_details": {
-      "cache_write_tokens": 0,
-      "cached_tokens": 19815
+      "cache_write_tokens": 19802,
+      "cached_tokens": 0
      },
      "output_tokens": 41,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 19859
+     "total_tokens": 19846
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_068c3e15a52eee10006acd5557765087d2b502f9d362cc60ac",
+     "responseId": "resp_041050faf51f3765006acd3bbd2a6887d2a2da646407c03133",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

@@ -1,6 +1,6 @@
 {
  "key": "655260fad5c1d340b44504410387b22d",
- "pages": "400ae89aa88bcc36",
+ "pages": "0dcc2b7f538fa86a",
  "chunks": [
   {
    "type": "stream-start",
@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_vfJxEwWZ72USzn9tHCAnIzOn",
+   "id": "call_7E5qwLCmbIsATNjqv5qM1E6G",
    "toolName": "page_read"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_vfJxEwWZ72USzn9tHCAnIzOn",
+   "id": "call_7E5qwLCmbIsATNjqv5qM1E6G",
    "delta": "{\"path\":\"/rfps/⟨id:1⟩/drafting?requirement=⟨id:2⟩\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_vfJxEwWZ72USzn9tHCAnIzOn"
+   "id": "call_7E5qwLCmbIsATNjqv5qM1E6G"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_vfJxEwWZ72USzn9tHCAnIzOn",
+   "toolCallId": "call_7E5qwLCmbIsATNjqv5qM1E6G",
    "toolName": "page_read",
    "input": "{\"path\":\"/rfps/⟨id:1⟩/drafting?requirement=⟨id:2⟩\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_0ce05a9d2d917408006acd5524999487d2ab03538441a8a03c"
+     "itemId": "fc_0c1d786d8edaf9fe006acd3b88e5ec87d2a44d2330537579a7"
     }
    }
   },
@@ -38,10 +38,10 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 3719,
+     "total": 3706,
      "noCache": 3,
-     "cacheRead": 3716,
-     "cacheWrite": 0
+     "cacheRead": 0,
+     "cacheWrite": 3703
     },
     "outputTokens": {
      "total": 74,
@@ -49,21 +49,21 @@
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 3719,
+     "input_tokens": 3706,
      "input_tokens_details": {
-      "cache_write_tokens": 0,
-      "cached_tokens": 3716
+      "cache_write_tokens": 3703,
+      "cached_tokens": 0
      },
      "output_tokens": 74,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 3793
+     "total_tokens": 3780
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0ce05a9d2d917408006acd5523edd487d28a9ae654bf0e89c8",
+     "responseId": "resp_0c1d786d8edaf9fe006acd3b88236887d2861afcf73f2f0603",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

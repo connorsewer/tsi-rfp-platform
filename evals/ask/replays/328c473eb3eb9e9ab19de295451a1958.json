@@ -1,0 +1,79 @@
+{
+ "key": "328c473eb3eb9e9ab19de295451a1958",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ab601c62c10fc47006acd545e950087d28a894983ec4ebcfd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ab601c62c10fc47006acd545e950087d28a894983ec4ebcfd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ab601c62c10fc47006acd545e950087d28a894983ec4ebcfd",
+   "delta": "Q&A currently shows no questions waiting to be sent. [[/rfps/⟨id:1⟩/qa]] You record questions as sent on **Q&A**; none were marked sent here."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ab601c62c10fc47006acd545e950087d28a894983ec4ebcfd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ab601c62c10fc47006acd545e950087d28a894983ec4ebcfd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20355,
+     "noCache": 3,
+     "cacheRead": 20161,
+     "cacheWrite": 191
+    },
+    "outputTokens": {
+     "total": 66,
+     "text": 66,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20355,
+     "input_tokens_details": {
+      "cache_write_tokens": 191,
+      "cached_tokens": 20161
+     },
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20421
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ab601c62c10fc47006acd545d2fb887d2b5fbf5f268dc53cb",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 {
  "key": "f7222bfcea7eef8cd8b5233cc09f5174",
- "pages": "400ae89aa88bcc36",
+ "pages": "0dcc2b7f538fa86a",
  "chunks": [
   {
    "type": "stream-start",
@@ -14,26 +14,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_dKl2Fk7T3sTDv6Y9CVjZdgkQ",
+   "id": "call_TNj0bdIqCy8IsjqV3vEXyNph",
    "toolName": "page_read"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_dKl2Fk7T3sTDv6Y9CVjZdgkQ",
+   "id": "call_TNj0bdIqCy8IsjqV3vEXyNph",
    "delta": "{\"path\":\"/rfps/⟨id:1⟩/decision\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_dKl2Fk7T3sTDv6Y9CVjZdgkQ"
+   "id": "call_TNj0bdIqCy8IsjqV3vEXyNph"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_dKl2Fk7T3sTDv6Y9CVjZdgkQ",
+   "toolCallId": "call_TNj0bdIqCy8IsjqV3vEXyNph",
    "toolName": "page_read",
    "input": "{\"path\":\"/rfps/⟨id:1⟩/decision\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_09ecbaec98b52037006acd575574a887d297472b45113f3c0a"
+     "itemId": "fc_0fd75e9174327f75006acd3dd1a0f087d2810af50690725845"
     }
    }
   },
@@ -44,10 +44,10 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 19822,
+     "total": 19809,
      "noCache": 3,
-     "cacheRead": 19819,
-     "cacheWrite": 0
+     "cacheRead": 19761,
+     "cacheWrite": 45
     },
     "outputTokens": {
      "total": 43,
@@ -55,21 +55,21 @@
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 19822,
+     "input_tokens": 19809,
      "input_tokens_details": {
-      "cache_write_tokens": 0,
-      "cached_tokens": 19819
+      "cache_write_tokens": 45,
+      "cached_tokens": 19761
      },
      "output_tokens": 43,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 19865
+     "total_tokens": 19852
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_09ecbaec98b52037006acd5753fad887d2bec6bb1eef5d91af",
+     "responseId": "resp_0fd75e9174327f75006acd3dcfef6887d292fa7f99e2ad190a",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

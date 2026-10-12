@@ -1,0 +1,104 @@
+{
+ "key": "e604732e250ec994ed1a2d2a89d904e8",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_XwVBKtHhDbBOZjtSP5qJUQ4c",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_XwVBKtHhDbBOZjtSP5qJUQ4c",
+   "delta": "{\"path\":\"/rfps/⟨id:1⟩/drafting?requirement=⟨id:2⟩\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_XwVBKtHhDbBOZjtSP5qJUQ4c"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_XwVBKtHhDbBOZjtSP5qJUQ4c",
+   "toolName": "page_read",
+   "input": "{\"path\":\"/rfps/⟨id:1⟩/drafting?requirement=⟨id:2⟩\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_00fa3ebe04c8dc23006acd51f610c887d28d62e918f63fecf1"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_WyFED8p0Ebd7SaMUX2EwdVbm",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_WyFED8p0Ebd7SaMUX2EwdVbm",
+   "delta": "{\"path\":\"/rfps/⟨id:1⟩/plan\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_WyFED8p0Ebd7SaMUX2EwdVbm"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_WyFED8p0Ebd7SaMUX2EwdVbm",
+   "toolName": "page_read",
+   "input": "{\"path\":\"/rfps/⟨id:1⟩/plan\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_00fa3ebe04c8dc23006acd51f610e087d286bbfef689a996cf"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19967,
+     "noCache": 3,
+     "cacheRead": 19888,
+     "cacheWrite": 76
+    },
+    "outputTokens": {
+     "total": 134,
+     "text": 134,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19967,
+     "input_tokens_details": {
+      "cache_write_tokens": 76,
+      "cached_tokens": 19888
+     },
+     "output_tokens": 134,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20101
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00fa3ebe04c8dc23006acd51f3adb087d29f49efa2abc4808f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 {
  "key": "6b29f28dae95ea61b6a70eb7aadc171d",
- "pages": "400ae89aa88bcc36",
+ "pages": "0dcc2b7f538fa86a",
  "chunks": [
   {
    "type": "stream-start",
@@ -14,26 +14,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_L37z3UrvWKuXC72szBQ2w6tu",
+   "id": "call_GNQjQIRhtCHpl5F6dpw8Xr8a",
    "toolName": "page_read"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_L37z3UrvWKuXC72szBQ2w6tu",
+   "id": "call_GNQjQIRhtCHpl5F6dpw8Xr8a",
    "delta": "{\"path\":\"/rfps/⟨id:1⟩/drafting?requirement=⟨id:2⟩\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_L37z3UrvWKuXC72szBQ2w6tu"
+   "id": "call_GNQjQIRhtCHpl5F6dpw8Xr8a"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_L37z3UrvWKuXC72szBQ2w6tu",
+   "toolCallId": "call_GNQjQIRhtCHpl5F6dpw8Xr8a",
    "toolName": "page_read",
    "input": "{\"path\":\"/rfps/⟨id:1⟩/drafting?requirement=⟨id:2⟩\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_0ba097a73d44db5b006acd569ce0a887d2ab9eae8e5f131ead"
+     "itemId": "fc_0b7a449443f79e60006acd3d158bf887d28f3ab94351ca2786"
     }
    }
   },
@@ -44,9 +44,9 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 19852,
+     "total": 19839,
      "noCache": 3,
-     "cacheRead": 19849,
+     "cacheRead": 19836,
      "cacheWrite": 0
     },
     "outputTokens": {
@@ -55,21 +55,21 @@
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 19852,
+     "input_tokens": 19839,
      "input_tokens_details": {
       "cache_write_tokens": 0,
-      "cached_tokens": 19849
+      "cached_tokens": 19836
      },
      "output_tokens": 74,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 19926
+     "total_tokens": 19913
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0ba097a73d44db5b006acd569b8c3087d288759caf5b81fc2e",
+     "responseId": "resp_0b7a449443f79e60006acd3d131f0887d28e87514bfc1dd26f",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

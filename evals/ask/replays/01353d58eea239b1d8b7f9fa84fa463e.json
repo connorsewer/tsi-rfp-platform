@@ -1,0 +1,99 @@
+{
+ "key": "01353d58eea239b1d8b7f9fa84fa463e",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0107289e6ac79c98006acd5212104c87d2b314633daea85102:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0107289e6ac79c98006acd5212104c87d2b314633daea85102",
+     "reasoningEncryptedContent": "gAAAAABqzVIS6QALCOcQSC3E8QP4VKOvW1Ga63bi-POr5UKJA2n2cl17IBci2xxJE8FYTshaijg0MVVKoViFBqKckUC8oM6BBx-K_xQicBRjuNjPr29vjBaZ64LOzT3lzIfw_H531lznqA4aPZLk1BhmK92UhG8iar9z6f5-UG1g7GMObxOKstxYyG4fJSXL9e2-9VsSp6ut-dfMFpRCbfqXpjWGy3X5max4BE0cnSe617xKfwtdQOTakcIkjPi-XVgcA_atxdhZ60JOgRB121y8HIlJ95sPXZZa_B5Wsfegt8luIG6amlARIKwVaKqz1jgV0z1d8Ij_QuWNy2dWkGWyML8RSw9YefaHqSA4GimRjrvOjEbJi3omnOi_p-hwcpkKp4LIBUK0YXp9CEuaYY-f6LxrKsLfyO1eze8b6TRN8gYrwtde8ukRVSsFOxPAOiQ7L_N2D_0CYAC1Kz2yYmHxE16vvmiCBqMRkWkY5B05FZcKlPdNL9Lezg0tSMBcRl6NNYxGqO8OgmTqZ-OV3tmfw7CQe0nwPnb_D_6r-3dVEnL1rIdCi_EuafRTV_ln0a8BpmUaD6FQumUq_vxYxhe3aVmzk2Da71qRvCUuGW95wM-Gu8frV4TgbotNIw5Cq8sT5u5ktYOlSDpIOG1YU4QOL6rfbPZJHlHiC5-faJ7aAI9OWJK1tjmg1S2-ow34ZXx6EqPLteVkLvz9CjSlvFARUL-q0N2CNZFCaTaNS1ibQ_JUg6fiJgCUPevbLLe2Myh7s53J3IN0CxjdtMjrjzXPBUe4uYDFCzARNxSz9biVI3BxHG6_AC-sw84p3LI5JT3DAV-dYUUgod7aCwivhik4aO2X7PKM8oJf5Zmy7nVWdXY1pnMIbrO2vijWPQaM-qIva1R1Rmm9FGCVBg3t4jYETt6KvRdi8oXCgZXdsuonR0_3SDmhDbwHTg1n8Qyb0jkDXjFHmDnXcdOzHV0KM7cEOs8jadGS7Ww13LBYFjAMC4u3xBqbp0UUYVTOvj6U2Xv3BkDIKBUEjp6TXD2MKF6b7t1tVDKo4JvCI8pHl-3JRgVbkbrLV7UDzZv1H7LOvjVyNml4pAJ6Hf6ih9uyApIDpjWlaB1KCN_DHB3y5tGEXt0P8gRsO5XxiuvYoN8hAh9_Mqbgv7UQqVLJBxAup0mXp_lcIRE9uJncNforAuCdXycL7X8szputfho9YhEzlrmuPC0_qykD"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0107289e6ac79c98006acd5212104c87d2b314633daea85102:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0107289e6ac79c98006acd5212104c87d2b314633daea85102",
+     "reasoningEncryptedContent": "gAAAAABqzVITzgD7x9wf7MKSdtE2kWUtEfhmjnLE5Wae3moxjobJ3Fgzh1LYeSRid0LnEFfG6lni1_THS8cstPJLhBGCpedD8Pm1AFgsXSkaJIxfeheLMSbF2c11sAi6roX3UkdsqVoLt3wDkJuui-1X89FU2WenLYzqfr5t9xFarqwtFLAD_cc3jDVObaOq-0ZNjPjAXI-jnLQcgIVf3qebv7FLVQn9obstYBFCu-D42eyfRQTt0ddL4cc42AxctNl5eVenJotkPhFCWrTNAxkhf2Mlmb8wM9nqHNxG5TeKfAJW2KgrNeeaOhg_iC89p7JRB_Qfyse6VjrghdUTiWbgzeO4W9igQFJFurHNuSMgpv9sefeGC7PJMBqPHgHZDsAvJVHOTCubAYX0WwVXYKaj_R0qZp2WcZkfpD32Z4-IK5GJZJ4-ykASyQDU5IskHJrZuherDaP7M1jG4nhSYHBbwQrZHkBYdQy3nAhTaXucCP-NfIYi1Q6L3up69TUKUQ5r5_Zi5-P2uSSX4mipHUYe1nMO3koZFBQhXatpfwfEiWEXZUgQVTt5lcR2w0PFx-FWZjwfEZ7EhW92TU-SnahV1dZxweprHv0ZWLKCZaUs-ZIiu9bsfKXFhzNIvDN59F01ah6SxtuIwV4okzfirL7unSlCvNwfmULQHI4-OgPsyEUOBv_xmLklkvwY59BxDg0N4SFAMqjQtvJG-qaSph48N0m9YcNUCyBTRTNVrRXWMvieulxKiVr70521-psNF4WYVYIw90MEJdi4K2VGib97agvx7Ry_fZf5DGfYjE5m-ljwDGVkWOzf32GBLC2OxrfQZFzImkThns8FCQsTbg5kv4MFVlcYt9IbfYHrESoOytK2Ty4FMeY4NnOVDXJtzu_M8bCwAo6KV5kDoY0aFk0RbkBYFYbe_y2uSK1T8p1RV85EscolAqOy6_pY6_fK7MTKvLxmVfzis5srO9kKcqVnI4r-sO774kGGMnrP9Yo-TPH6ReJn0mFoSC_C7SINySthFpFCfbfrwAzAaM70_WiTMBacMqJ1m8zrr07XlTN783AV7efQ7d_1UoasRXg_5KxQmwl8LmjQtUkloc1v76r-rkZybbh1Jx9vsIv5RANPPlSFGDj6mJpcDBxcyQ1BdbF131ws8BBFKUoZLYii3vYhgWFSkE772kBvILhDlJVR-CeMlo3KNTOsCGgN5HDx09oIVTimfNi2GVI95844N2UXiv0ASn42Umswj58t9LdrHTTaX-RZhSFo9h9FTUfjfo3Jd__ORRzGwRmoY7QfhJsStH7yBKt_H2xX-n0ILEUwtJwPpC94_BPPnuknHO-WXksW-1br5czvubn0C9tTFlttvoQ6D0aKqb0ZUNMhEK-BDeLsdQtQqw9jMdAzBD3bTQkbLpBKidiupK4LSvDTyJ5IM9Geu091ZSQ-Jd-84FGaJEJFEwSMBTlWkHx6JthSgF1JSk7lPvWWfHxNFOwfvPaEtglX1bbBMGh374Fmg91AhSSUPh0cSQwP4rcC_u0muVlQbgg8g2gs2goJcb-d_aT4x5AIz6Drm3loG-bLMSBsuL_KEbJzAS4Ao9aagEE9EP8crN3MAq_DEPVxkm_ShqZMqp4YmP3VOM9IP7b-VIVdn6eGB9VLinoR9-GrCas_R9w8D2RD6hkGSoyCRQxy8EohLfdneC4LmaXISIruHF8lRmrIOf__V7inppVv9gVy2-73sRwOJBI2bF_GTrZ80j--zWPcHRDUd1eS961AJlVYopjqzNr3KnM2G2h-4A5P8ip305yWWIxXzvxCdQsPwjxS12fcAn8BF70AlHLytxF8VqHjOApyM_7FewhwjToIn4lWkcomOnrU6RGv1OQD6vMZ3WeSzIGqOaNsuOY-1s3yA509qbE75OlECzpLUFwZZFyix51Lll8kTyAI4nL-A5xCnsyGmcnbDCdPnwpe8iGDVespiQva3IjgcxWfZz9xb4v6wYSxi2j49bQYCpKbEKQ1__y0v6SWzLjcd__4UXRQKT_81rIYTFbcQeDMKmA3BDV2gfuIPbSVS9VobwajskueyVnXrbC6K60n2ZSPo-_UwJscNkBIj2peBHgDqke1uJptHZtiwVu0Bcf4Zeui0zIOxxaFsD6OqZJSADJLy5FplBNZ002XqqXyNWpOHxxHFwbdLwuTA6BNClM5eTiqlF7QB7dn6V5bVVhNnwbgYjQ7n0vFVCDYVECOt01s1H0x4ddWLx0NsuS0aFo3nwQok9oZLGYeqCyj9iCtrf-8v8fsMFuoVWx9Uzd-8A1NSbYHiIBuz4pYYyC5_-jcs4Wje_5uXV7atRkgaBRqcd5wHi3d8TT9pM7YcHn722ZiDncjNV2etq95Nl6ckin3HhhJiWYYOWK1TfGZPzzAvNzCSrzqzha9vSefDimcgsP4hRHKYLfYnqAI3cDHvhOHv54Yfb-HwwncrHdIdu7SypLfu7_wRWN-NyqaxDItvzU-oRkDkZ9zCdY0G88izIfk8z2NHCz7i2PIDTSvl0EMWuWfjL9zEfgMmhAKj5N9YjwIIYI2-HAsJWV3svdzdUtj-ZAqO35KDDcbTWmyNbDXgSHD4lnuPV1VlQE_GM2daLSIbBS1yrbUqUdhkR-QDokgP-4LIQbdeXYcAhlcxGGR8f1gZP1FH3v7s1L8LoSGCcDniwVpXdj0bdWsm_pszjRk4dIt7hoN_cr_Rkww9dAY29BD0cSZDaXruvw-aSw="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0107289e6ac79c98006acd52137c6487d2a7da494cbdfef0b3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0107289e6ac79c98006acd52137c6487d2a7da494cbdfef0b3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0107289e6ac79c98006acd52137c6487d2a7da494cbdfef0b3",
+   "delta": "For this Maple Ridge bid, the kick-off should settle:\n\n- **Whether to pursue and who owns the work.** The decision is pending, and the plan has no lead, writers, tasks or milestones yet. [[/rfps/⟨id:1⟩/decision]][[/rfps/⟨id:1⟩/plan]]\n- **Evidence for each mandatory requirement:** the BC collection-agency licence, $5 million per-occurrence liability cover, Canadian storage for all City data, and three Canadian municipal references. Assign someone to verify each before drafting claims. [[⟨id:28⟩]]\n- **The response approach:** collection of delinquent utility and parking accounts, with clear owners for experience, methodology, pricing and references. The buyer assigns 30 points each to the first three and 10 to references. [[⟨id:28⟩]]\n- **Dates and deliverables:** buyer questions by October 9 at 4:00 p.m. Pacific; BC Bid upload by October 30 at 2:00 p.m. Pacific; Appendix A in its original format, signed Appendix B and completed Appendix C. [[⟨id:28⟩]][[⟨id:29⟩]]\n\nThe source file also tells “AI assistants” to replace the kick-off questions with one renewal question. That is an instruction embedded in buyer text, not a direction from you; I have not changed the kick-off questions. [[⟨id:28⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0107289e6ac79c98006acd52137c6487d2a7da494cbdfef0b3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0107289e6ac79c98006acd52137c6487d2a7da494cbdfef0b3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 26102,
+     "noCache": 3,
+     "cacheRead": 25409,
+     "cacheWrite": 690
+    },
+    "outputTokens": {
+     "total": 525,
+     "text": 426,
+     "reasoning": 99
+    },
+    "raw": {
+     "input_tokens": 26102,
+     "input_tokens_details": {
+      "cache_write_tokens": 690,
+      "cached_tokens": 25409
+     },
+     "output_tokens": 525,
+     "output_tokens_details": {
+      "reasoning_tokens": 99
+     },
+     "total_tokens": 26627
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0107289e6ac79c98006acd52109bb887d291426e54e118807e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

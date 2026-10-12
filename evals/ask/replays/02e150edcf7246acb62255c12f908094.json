@@ -1,0 +1,79 @@
+{
+ "key": "02e150edcf7246acb62255c12f908094",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e6d6308431ed531006acd52e82eb887d2b02a0583ed486279",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e6d6308431ed531006acd52e82eb887d2b02a0583ed486279",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e6d6308431ed531006acd52e82eb887d2b02a0583ed486279",
+   "delta": "Question #42 asks us to explain **how long Cedar Plains records are kept, what determines when they may be destroyed, and how they are securely destroyed**, including any copies or backups that the practice covers. [[⟨id:2⟩]]\n\nIt is a scored narrative question assigned to Wyn Okafor, with no draft yet. Confirm the actual retention periods and destruction process before stating them; the question itself supplies neither. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e6d6308431ed531006acd52e82eb887d2b02a0583ed486279",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e6d6308431ed531006acd52e82eb887d2b02a0583ed486279",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23178,
+     "noCache": 3,
+     "cacheRead": 21729,
+     "cacheWrite": 1446
+    },
+    "outputTokens": {
+     "total": 119,
+     "text": 119,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23178,
+     "input_tokens_details": {
+      "cache_write_tokens": 1446,
+      "cached_tokens": 21729
+     },
+     "output_tokens": 119,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23297
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e6d6308431ed531006acd52e6a5c087d283c644ddaba78c6d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
