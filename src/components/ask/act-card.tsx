@@ -82,7 +82,7 @@ export function ActCard({
   const waiting = !card || card.decision === "pending";
   const stale = waiting ? (card?.stale ?? null) : null;
   const held = waiting ? (card?.held ?? stopped) : null;
-  // A list with every record unchecked has nothing to run on; the list says so beside it.
+  // A list with every record unchecked has nothing to run on: a press says so, as a field left empty does.
   const none = !!card?.items && unchecked.size >= card.items.list.length;
 
   // A fresh card drawn in this one's place starts clean, with its button to press.
@@ -108,6 +108,10 @@ export function ActCard({
 
   const go = async (decision: "accepted" | "rejected" | "fresh") => {
     if (!card || busy) return;
+    if (decision === "accepted" && none) {
+      setFailed(NONE_CHECKED);
+      return;
+    }
     setBusy(true);
     setFailed(null);
     try {
@@ -176,7 +180,7 @@ export function ActCard({
             dismiss && <div className="flex flex-wrap gap-1.5">{dismiss}</div>
           ) : (
             <div className="flex flex-wrap gap-1.5">
-              <Button ref={act} size="sm" disabled={busy || !idle || none} data-pending={busy || undefined} onClick={() => void go("accepted")} className="h-auto min-h-7 py-1 text-left whitespace-normal">
+              <Button ref={act} size="sm" disabled={busy || !idle} data-pending={busy || undefined} onClick={() => void go("accepted")} className="h-auto min-h-7 py-1 text-left whitespace-normal">
                 {card.title}
               </Button>
               {dismiss}
@@ -197,6 +201,9 @@ export function ActCard({
     </section>
   );
 }
+
+/** A press with every record unchecked: the button stays live (only a press in flight locks it) and says why it can't run. */
+const NONE_CHECKED = "Every one is unchecked. Check at least one, or dismiss the card.";
 
 const toggled = (set: ReadonlySet<string>, id: string): ReadonlySet<string> => {
   const next = new Set(set);
@@ -298,7 +305,7 @@ function ItemList({ items, unchecked, disabled, toggle }: { items: NonNullable<C
   return (
     <fieldset className="flex min-w-0 flex-col gap-1">
       <legend className={cn(FIELD_LABEL, "mb-1")}>{items.leave_out ? "Uncheck any to leave it out" : "Uncheck any to leave it off"}</legend>
-      <ul className="flex max-h-48 min-w-0 flex-col gap-1 overflow-y-auto">
+      <ul className="-mx-1 flex max-h-48 min-w-0 flex-col gap-1 overflow-y-auto px-1 py-0.5">
         {items.list.map((i) => (
           <li key={i.id} className="min-w-0">
             <label className="flex items-start gap-2 text-table">
@@ -308,7 +315,7 @@ function ItemList({ items, unchecked, disabled, toggle }: { items: NonNullable<C
           </li>
         ))}
       </ul>
-      {unchecked.size > 0 && <p className={HELP}>{unchecked.size === items.list.length ? "Every one is unchecked. Check at least one, or dismiss the card." : `${items.list.length - unchecked.size} of ${items.list.length} checked.`}</p>}
+      {unchecked.size > 0 && <p className={HELP}>{`${items.list.length - unchecked.size} of ${items.list.length} checked.`}</p>}
     </fieldset>
   );
 }
