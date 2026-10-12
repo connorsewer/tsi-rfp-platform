@@ -274,7 +274,8 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
             <Table className="border-t border-border" aria-label="Package files">
               <TableHeader>
                 <TableRow>
-                  <TableHead>File</TableHead>
+                  {/* A share of a narrow pane, so the name shows past its first word beside Requirements and Show text. */}
+                  <TableHead className="w-[45%] @2xl:w-auto">File</TableHead>
                   <TableHead hide="xl">Type</TableHead>
                   {showVersion && <TableHead hide="xl">Version</TableHead>}
                   {showRequired && <TableHead hide="xl">Required</TableHead>}

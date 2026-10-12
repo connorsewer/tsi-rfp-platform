@@ -103,8 +103,11 @@ export function TaskRow({
   canEdit: boolean;
   /** The deadline day ("2026-11-20"), the latest a date picker offers. */
   lastDay: string | null;
-  /** The row's cells between the name and the due date, and after it, in column order. */
-  cells: { middle: React.ReactNode; after: React.ReactNode };
+  /**
+   * The row's cells between the name and the due date, and after it, in column order; and what shows
+   * under the name once the pane is too narrow for its column (the owner picker, dropped below 36rem).
+   */
+  cells: { middle: React.ReactNode; after: React.ReactNode; under?: React.ReactNode };
   edit: (task_id: string, title: string, due: string) => Promise<DecideActionResult>;
   remove: (task_id: string) => Promise<DecideActionResult>;
 }) {
@@ -149,8 +152,11 @@ export function TaskRow({
           </form>
         </TableCell>
       ) : (
-        <TableCell className="truncate font-semibold" title={task.title}>
-          {task.title}
+        <TableCell className="font-semibold">
+          <div className="truncate" title={task.title}>
+            {task.title}
+          </div>
+          {cells.under && <div className="-ml-1 font-normal @xl:hidden">{cells.under}</div>}
         </TableCell>
       )}
       {cells.middle}

@@ -148,7 +148,7 @@ function DueTable({ rows }: { rows: DueRow[] }) {
                 </Link>
               </TableCell>
               <TableCell className="max-w-0">
-                <span className="block truncate" title={formatDeadline(r.submission_deadline, r.submission_timezone)}>
+                <span className="block">
                   {formatDeadline(r.submission_deadline, r.submission_timezone)}
                 </span>
                 <span className={cn("block truncate text-meta", late ? "font-semibold text-foreground" : "text-muted-foreground")}>
