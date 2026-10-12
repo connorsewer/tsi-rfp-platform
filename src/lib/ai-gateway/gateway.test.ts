@@ -6,8 +6,8 @@ import { ai_runs } from "@/lib/domain/schema";
 import { SpendCeilingError } from "./contracts";
 import { NoObjectGeneratedError } from "ai";
 import { GenerateError, MODEL_CALL_MAX_RETRIES, generate } from "./gateway";
-import { DEFAULT_PRICES, modelMismatch } from "./settings";
-import { actualCostUsd } from "./spend";
+import { DEFAULT_PRICES, MODEL_CATALOG, modelMismatch } from "./settings";
+import { actualCostUsd, estimateCostUsd } from "./spend";
 import { metadataExtractorTask } from "./tasks/metadata-extractor";
 import { TASK_SCHEMA_VERSION } from "./task-schemas";
 
@@ -145,6 +145,14 @@ describe("prompt caching (D-128)", () => {
     const price = { input_per_million_usd: 2, output_per_million_usd: 10 };
     expect(actualCostUsd(1_000_000, 0, price, { read: 500_000, write: 0 })).toBe(2);
     expect(actualCostUsd(1_000_000, 0, { ...price, cache_write_per_million_usd: 2.5 }, { read: 0, write: 1_000_000 })).toBe(2.5);
+  });
+
+  it("bills a long prompt at the long-prompt prices on a model priced by prompt length", () => {
+    const haiku = MODEL_CATALOG.anthropic.find((m) => m.model_id === "claude-haiku-5-5")!;
+    expect(actualCostUsd(100_000, 1_000_000, haiku)).toBeCloseTo(0.01 + 0.5);
+    expect(actualCostUsd(200_000, 1_000_000, haiku)).toBeCloseTo(0.1 + 2.5);
+    expect(actualCostUsd(200_000, 0, haiku, { read: 200_000, write: 0 })).toBeCloseTo(0.01);
+    expect(estimateCostUsd(200_000, 1_000_000, haiku)).toBeCloseTo(0.1 + 2.5);
   });
 });
 

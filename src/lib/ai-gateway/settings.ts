@@ -22,6 +22,8 @@ export interface PriceEntry {
   cache_read_per_million_usd?: number;
   /** D-128: what writing the prompt cache costs (Anthropic, 5 minutes; OpenAI lists one too). Unset bills it at the input price. */
   cache_write_per_million_usd?: number;
+  /** A model priced by prompt length (Haiku 5.5): a call whose input is over `over_input_tokens` bills every token at these prices. */
+  long_prompt?: { over_input_tokens: number; input_per_million_usd: number; output_per_million_usd: number; cache_read_per_million_usd?: number; cache_write_per_million_usd?: number };
 }
 /** Keyed by model_id. */
 export type PriceTable = Record<string, PriceEntry>;
@@ -38,8 +40,10 @@ const KEYS = {
  * Anthropic: https://platform.claude.com/docs/en/about-claude/pricing, fetched 2026-09-25 (D-128).
  *   Haiku 4.5 is the cheapest current model; Sonnet 5 and Opus 5.5 sit between; Fable 5.1 is the strongest.
  *   Cache reads and 5-minute cache writes carry their own prices (Opus 5.5 reads at 0.05x, Fable 5.1 at 0.025x).
- *   Sonnet 5.5 (fetched 2026-10-05) costs what Sonnet 5 does; Sonnet 5 is now a legacy model. Haiku 4.5 retires
- *   no sooner than 2026-10-15.
+ *   Sonnet 5.5 (fetched 2026-10-05) costs what Sonnet 5 does; Sonnet 5 is now a legacy model. Its cache reads
+ *   are 0.05x ($0.10), fetched 2026-10-12. Haiku 4.5 is legacy and retires no sooner than 2026-10-15.
+ *   Haiku 5.5 (fetched 2026-10-12) is priced by prompt length: $0.10 / $0.50 up to 100,000 input tokens, five
+ *   times that above it.
  * OpenAI: https://developers.openai.com/api/docs/pricing (standard tier), fetched 2026-09-22.
  *   GPT-6 Luna ($0.10 / $0.50) is the fast tier and GPT-6 Sol ($2 / $10) the reasoning tier (D-015).
  *   GPT-6 Astra is retired from this app; its old ai_runs rows keep the cost they recorded.
@@ -53,9 +57,18 @@ export interface CatalogModel extends PriceEntry {
 }
 export const MODEL_CATALOG: Record<AiProvider, CatalogModel[]> = {
   anthropic: [
+    {
+      model_id: "claude-haiku-5-5",
+      label: "Claude Haiku 5.5",
+      input_per_million_usd: 0.1,
+      output_per_million_usd: 0.5,
+      cache_read_per_million_usd: 0.01,
+      cache_write_per_million_usd: 0.125,
+      long_prompt: { over_input_tokens: 100_000, input_per_million_usd: 0.5, output_per_million_usd: 2.5, cache_read_per_million_usd: 0.05, cache_write_per_million_usd: 0.625 },
+    },
     { model_id: "claude-haiku-4-5-20251001", label: "Claude Haiku 4.5", input_per_million_usd: 1, output_per_million_usd: 5, cache_read_per_million_usd: 0.1, cache_write_per_million_usd: 1.25 },
     { model_id: "claude-sonnet-5", label: "Claude Sonnet 5", input_per_million_usd: 2, output_per_million_usd: 10, cache_read_per_million_usd: 0.2, cache_write_per_million_usd: 2.5 },
-    { model_id: "claude-sonnet-5-5", label: "Claude Sonnet 5.5", input_per_million_usd: 2, output_per_million_usd: 10, cache_read_per_million_usd: 0.2, cache_write_per_million_usd: 2.5 },
+    { model_id: "claude-sonnet-5-5", label: "Claude Sonnet 5.5", input_per_million_usd: 2, output_per_million_usd: 10, cache_read_per_million_usd: 0.1, cache_write_per_million_usd: 2.5 },
     { model_id: "claude-opus-5-5", label: "Claude Opus 5.5", input_per_million_usd: 4, output_per_million_usd: 20, cache_read_per_million_usd: 0.2, cache_write_per_million_usd: 5 },
     { model_id: "claude-fable-5-1", label: "Claude Fable 5.1", input_per_million_usd: 10, output_per_million_usd: 50, cache_read_per_million_usd: 0.25, cache_write_per_million_usd: 12.5 },
   ],
