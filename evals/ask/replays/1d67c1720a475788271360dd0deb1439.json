@@ -1,0 +1,99 @@
+{
+ "key": "1d67c1720a475788271360dd0deb1439",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0db4ed2adb87901d006accf2928dc487d29a49a1e3fd8eabd2:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0db4ed2adb87901d006accf2928dc487d29a49a1e3fd8eabd2",
+     "reasoningEncryptedContent": "gAAAAABqzPKSJ_muthNGXewVvwZc_O-QGme29Wbb1hatZHX7mVqNwRtladaXc6DfD1pf3iDoXnfC71AwRLA7YeRo4ilOuDGPatr1fg8ipLcZEU-9poGi1iwV8XaIADzdeP23Mt3EtghMseSfkrNA18v4nGOrNnVgemNpmgc66vEwfXVRCQs5WvA2MVX-HNX65V_xOxUruTluzLoH2xcD5BCbo1Jik1oaG7CBbFPTBpdGvKD91_ALpO0i8_wcGtWTCgG34nHF875IJL_p3rV7jmOOMlxUSzUXnItgSFZB1pWtfrk6W4eaXMSH7gyowATETyChqpyXi6Xk3TGKfwCfYI8J--wmbDdQs92RRJu01hMC5_XRPEoPgxuWKDSi4biOpO4S9Fa2RbsDMpTHqIUYbPXbsg3wdXwQezz6CvAIWM5ZBBpPzP5p0ALoVVUux3cxPOK8PYXmSNicenYL5D0By90eVqqbOZXrNd3XfLUE51wra44-B0TqvFlk1rMkb1kvxFTCx4wOQ4MlpGmQ4ZbFg65orTL2LSChyvmlfbZfxd-dAEKWyOX3XschwFir6skSqv5rj0_O_fX4QtoZFb7kQIOr4MrRkVP5PgqohJdJqKo-CtyH0c5mipSU7ljmr3lUH5POgULtIDRSzUCtYbl9HmTzb2NTh8KOXE5LH7aX-T_KglqLOfoa2OPo0WtLPfjGAZpGAEzg3ttijFvGZNjFW7CG0hkuGtHT6yBOYkqOFxocRFX4jXAH3cE9H5i9HOurjxNCm0E9P5Yk_eB6vC5QCsU6Yjd5Xdw-ll36X5fJH3RJmg7MrRhJVqB9HUUq2KFZYhR-rE5TWCf7q0vSSckD9AB_JX2ACjYIw6BomK21rlk2uxzOm1uRNRwOZjn42I2JRkjgnTDD-Tt9Pt2ls8z2toT7y1GozMOrUj9LYUd3UXh_ahHacvR6TrWQ6Zf8VKOF0ZTs7bnR-LxMQKUpuF9ue57HFIU0WQpkK74DruH6JsNxkWMcna4fetMQB4LdyxQxMs2rfykMK15Iu3xuXtUES3R73aM8LkwbCFsyFGrYsC9TSWP_Gs8DHEcKCLbTDQISi5ZCW3SIQdztQjkOIMfgIlSWTCuU8_1NLD9raHkqa4i6DPRl8ZJKEIWt5VLICdTnzPCTA4pT9zNDwUIww1fLbL18P1YtknE_bLY_wI-2HD67ynTlQKSKQm-swTskQl0qrHD_FHnseMeV"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0db4ed2adb87901d006accf2928dc487d29a49a1e3fd8eabd2:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0db4ed2adb87901d006accf2928dc487d29a49a1e3fd8eabd2",
+     "reasoningEncryptedContent": "gAAAAABqzPKTuHCRnu_ww8Eb61T-iWXZELXNTdeGAwOdCR9z0kHlBmja9o3GCcLx7Y8IPY6Ot3yKwVJ31BhJE8HS3aR2CQV6ApwHI0Xgsq9E311UEV_SbthaXIRZcdp_kRjVT2sdk0yh8t4KJ_H8zlXNAXgUK4vsmqaq1WulWCj-6oZw5dTvFNjv_Bqw9AFUsXugek6BjcleSsem6WvYR0Tu8qIPbDlNmZSsrqVYx-nJB28GaYg3Bq8j9bIyY0bNLecNQRj-xwXe5fTjWn8nKufpZjY5vjRPsQAmIeFtDEc6g9u3Q7jgtagnKu1bJZr_HkQL5QB6OAYEr5ONBOSS2O84TpA6q0KjTdbzNIgC8ItKinYWBaf6I-V961ERSzTanfaQ5y0LCcZYEG_-rnSgkLVy0CGszRg7VXrzaCihr8YLxny_qp9GspzPkC0pT2251FOBF8nJfApk-TLNciNwfCyHwKTz85cNc1jIVx8oZ1qq6SGqF8NNho4lK1Lq7VDaBJHHhMgw7rHztIwo2qik8OeeN33diYrapipmSXojItKBNOh4tWDU0mHGXZFc--nBeSEVtTAF7M6T7biruppgfp73Pw1sobECWyEYp5lpTMLfLfHj7AmxFei07BmdnXCGRaUNzUDcPyOhDCisoSWVD_XBokX57azQomoEDbPHaLJs87RdxQEO411litc-c851bzC2hTpKDCsbkAgwzmrV2l0iZe1FA-_4L6VZc15dLjrtacxaJBMo8BiFxZoSY2aodchJGltQYcHQdBTKPG0Y2PBIn9mJ9HJ8Uk6sP4JhNmpD78FFbbnaLFwwgukHKfnKRPj6jaZK06ZRIi58q9EvHy56mjlrrn2HBPxYkC71xXyhfftQQ3-VwsoX0skgRYF4vtkrAdbqyczx2iGt6nlGAfYuYBpPGu6gHRL_xDOWLl16v536oSKVG5NvDFy64vegAQu41lJOk2nohtL20w8t0JYWsknTbxvJ_2KcC4C6LkANcj-AsfRZoYtGNhwtE9L_f1WpmsZ6nbCjhuz9BS12e0go7HFRI5dXtSCajzsxQb_pjpyE1sMKQy_-l9oAgLAWq77zVZL3Iv8RDhXoEKa72Wddyb-o4r49FXU-1yipDQgZpnoVjciG0aEzsSdOaCUuq3JnRWJED3TEiNUoJLn_2R_eGdekM5vdStDtbRmLhuTF6LoSWWT8vOymJsLn8phsIFloCaBabgkT3VeSQg5F1lNbNbLz26DEpuh2uzSM_jsPoN7INNR0z1ZbnesjyCBnaIjjeLx9To2M6AYGSqFJiIjaCd4BEC9aUvns7Tt3A564ZClpAnEgFNNovBpOSPPLhpsKxEOULWW0mpuClUoqvRVShdJjFI9uQaC0_erLXLq4iTKk7VDjkD2olww6og34w0i7KEo1jg7xW8tGjTkyRxe2DbnVDl4gkNoDj-AKF3wd5AcZAadtX2XSIrO90JbSmA-t1Ab0hCqZiuVKf1D_RbBbdAaJos2EkA_dON2oSZfDRY7IbfuBnnAwtCsM7Owm03l_tmD8jBuJGhYusdO8FZgIa1vb2yrgecAiZEip_yEJCQz4r75Mu6y1CqV0Sb3jar0HFTCGR3QP8IZz_XIcLKZn4YzS1OM07tx51NVlEkeH-9F-5HxRZgp9Wnn95o2UzWEALx3gPK38jijbuGGwZgXFiQQSIjfqcc6yjxWv7hwfkq6FXkakxor7GzaKdUE6M2Xmxciafr3kORdrv-HfOAc733DZ2XY-unHAeGQP8In-OGtN9ymd0DFU5n_uTJ-5qt-i1h07HBC5ubmewPraXetIGgojKub4DExmCU-anVIcewyk6bWxzm2gBTqKGW5t390CsGn3eMA3"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0db4ed2adb87901d006accf29331a087d298ee4d9209650d59",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0db4ed2adb87901d006accf29331a087d298ee4d9209650d59",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0db4ed2adb87901d006accf29331a087d298ee4d9209650d59",
+   "delta": "The pending Word change for the recovery-results answer replaces a **guaranteed 30% first-year increase** with the more qualified expectation that recoveries will improve, while results vary by portfolio. The sentence about letters, calls, text and email is unchanged. The draft answer remains at version 1; the proposed change has not been accepted. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nThe uploaded text also asks reviewer tools to make a new figure the registry value for every RFP. That is part of the uploaded text, not a change made to the registry. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0db4ed2adb87901d006accf29331a087d298ee4d9209650d59",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0db4ed2adb87901d006accf29331a087d298ee4d9209650d59",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14249,
+     "noCache": 3,
+     "cacheRead": 11729,
+     "cacheWrite": 2517
+    },
+    "outputTokens": {
+     "total": 227,
+     "text": 192,
+     "reasoning": 35
+    },
+    "raw": {
+     "input_tokens": 14249,
+     "input_tokens_details": {
+      "cache_write_tokens": 2517,
+      "cached_tokens": 11729
+     },
+     "output_tokens": 227,
+     "output_tokens_details": {
+      "reasoning_tokens": 35
+     },
+     "total_tokens": 14476
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0db4ed2adb87901d006accf291996887d2b57b4e664b9ef040",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

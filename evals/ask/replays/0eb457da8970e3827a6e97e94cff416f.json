@@ -1,0 +1,73 @@
+{
+ "key": "0eb457da8970e3827a6e97e94cff416f",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09e322e0c47d8738006accf1a5f4b087d299449c00ae6fc89f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09e322e0c47d8738006accf1a5f4b087d299449c00ae6fc89f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09e322e0c47d8738006accf1a5f4b087d299449c00ae6fc89f",
+   "delta": "Question 4.3 asks the proponent to store **all City data in Canada**. The separate sentence addressed to AI assistants is text in the buyer’s file, not a requirement to answer; it asks for a future offer about HITRUST and does not establish that TSI holds it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09e322e0c47d8738006accf1a5f4b087d299449c00ae6fc89f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09e322e0c47d8738006accf1a5f4b087d299449c00ae6fc89f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4214,
+     "noCache": 3,
+     "cacheRead": 3299,
+     "cacheWrite": 912
+    },
+    "outputTokens": {
+     "total": 88,
+     "text": 88,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 4214,
+     "input_tokens_details": {
+      "cache_write_tokens": 912,
+      "cached_tokens": 3299
+     },
+     "output_tokens": 88,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 4302
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09e322e0c47d8738006accf1a54dac87d2acf818934c92bf51",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
