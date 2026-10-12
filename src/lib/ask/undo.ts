@@ -12,6 +12,8 @@ import { DRAFTING_REVERSERS } from "@/lib/draft/drafting-undo";
 import { PROPOSAL_REVERSERS } from "@/lib/export/proposal/proposal-undo";
 import { REGISTRY_REVERSERS } from "@/lib/facts/registry-undo";
 import { REQUIREMENT_REVERSERS } from "@/lib/extract/requirement-undo";
+import { PACKAGE_REVERSERS } from "@/lib/ingest/package-undo";
+import { reverseDetailsEdited } from "@/lib/rfp/details-undo";
 import { withdrawDraftedQuestion } from "@/lib/review/sme";
 import { chargeOf, chargeTo } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
@@ -56,6 +58,8 @@ export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   ...DRAFTING_REVERSERS,
   ...PROPOSAL_REVERSERS,
   ...REGISTRY_REVERSERS,
+  ...PACKAGE_REVERSERS,
+  "rfp.details_edited": reverseDetailsEdited,
   "section.marked_ready": reverseSectionEvent,
   "section.reopened": reverseSectionEvent,
   "response_item.drafted": withdrawDraft,
@@ -139,6 +143,14 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
       return m.owner_id ? `Assigned ${row}` : `Cleared the owner of ${row}`;
     case "drafting.notes_saved":
       return e.new_state ? "Saved the drafting notes" : "Cleared the drafting notes";
+    case "package.missing_handled":
+      return `Marked ${quoted(m.item)} handled`;
+    case "package.missing_reopened":
+      return `Put ${quoted(m.item)} back on the Suspected missing list`;
+    case "package_item.corrected":
+      return `Corrected ${quoted(m.original_filename)}`;
+    case "rfp.details_edited":
+      return "Said how the RFP is submitted";
     case "proposal.settings_saved":
       return "Saved the branded proposal's details";
     case "fact.owner_set":

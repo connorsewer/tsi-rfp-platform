@@ -1,0 +1,79 @@
+{
+ "key": "3db4d2dcd4364b16f504267fa98cc222",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bae0b500a727521006accee08be3c87d285ca5a498cfd77d4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bae0b500a727521006accee08be3c87d285ca5a498cfd77d4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bae0b500a727521006accee08be3c87d285ca5a498cfd77d4",
+   "delta": "Press the card to write the decision package from this RFP’s requirements, gates, and library read. It has not run yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bae0b500a727521006accee08be3c87d285ca5a498cfd77d4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bae0b500a727521006accee08be3c87d285ca5a498cfd77d4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12249,
+     "noCache": 3,
+     "cacheRead": 12106,
+     "cacheWrite": 140
+    },
+    "outputTokens": {
+     "total": 31,
+     "text": 31,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12249,
+     "input_tokens_details": {
+      "cache_write_tokens": 140,
+      "cached_tokens": 12106
+     },
+     "output_tokens": 31,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12280
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bae0b500a727521006accee07981c87d2900899d9fd79d221",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

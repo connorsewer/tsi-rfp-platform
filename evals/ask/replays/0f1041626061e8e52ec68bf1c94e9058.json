@@ -1,0 +1,79 @@
+{
+ "key": "0f1041626061e8e52ec68bf1c94e9058",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_5mVaFz0rmz1GwwEtsZYKwgrg",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_5mVaFz0rmz1GwwEtsZYKwgrg",
+   "delta": "{\"query\":\"data stored in Canada Canadian data centre residency backups cloud\",\"limit\":10}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_5mVaFz0rmz1GwwEtsZYKwgrg"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_5mVaFz0rmz1GwwEtsZYKwgrg",
+   "toolName": "library_search",
+   "input": "{\"query\":\"data stored in Canada Canadian data centre residency backups cloud\",\"limit\":10}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_09121acd08c67ec7006accf1f9a3f487d2832c4a7da20b33a0"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14374,
+     "noCache": 3,
+     "cacheRead": 12760,
+     "cacheWrite": 1611
+    },
+    "outputTokens": {
+     "total": 31,
+     "text": 31,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14374,
+     "input_tokens_details": {
+      "cache_write_tokens": 1611,
+      "cached_tokens": 12760
+     },
+     "output_tokens": 31,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14405
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09121acd08c67ec7006accf1f888dc87d2b93fb0f8fa32c25e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
