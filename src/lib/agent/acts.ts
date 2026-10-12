@@ -84,7 +84,6 @@ export function agentPrincipal(db: Db, agent: AgentIdentity, correlation_id: str
  */
 export const KEPT_OPS: Readonly<Record<string, string>> = {
   ask_library: "A library search that spends: Ask reads the library through a page view, and an agent keeps this read.",
-  confirm_field: "Confirming a field (confirmExtractedField) is still on the parity baseline.",
   ask_person: "The request lane itself (D-079).",
 };
 
@@ -97,6 +96,8 @@ export const RETIRED_OPS: Readonly<Record<string, readonly string[]>> = {
   run_checks: ["answer_run_checks"],
   draft_sme_question: ["sme_question_draft"],
   set_question_owner: ["owner_assign", "owner_assign_scope"],
+  // A person's word now (slice C): an agent asks its person for it with ask_person, naming the act.
+  confirm_field: ["extracted_field_confirm"],
   // Conversion slice A: a person's own words are theirs (line acts), so an agent proposes words instead, and asks its person to record an expert's reply on its page.
   edit_answer: ["answer_revise"],
   write_answer: ["answer_draft"],

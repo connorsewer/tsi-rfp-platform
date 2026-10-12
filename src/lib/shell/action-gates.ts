@@ -149,7 +149,7 @@ export const ACTION_GATES: Record<string, GateSet> = {
   // app/rfps/[rfp_id]/export/actions.ts
   "app/rfps/[rfp_id]/export/actions.ts uploadEditedCopy": ["acting"],
   // app/rfps/[rfp_id]/extraction/actions.ts
-  "app/rfps/[rfp_id]/extraction/actions.ts confirmExtractedField": ["acting"],
+  "app/rfps/[rfp_id]/extraction/actions.ts confirmExtractedField": ["writer"],
   // app/rfps/[rfp_id]/package/actions.ts
   "app/rfps/[rfp_id]/package/actions.ts addFiles": ["acting"],
   "app/rfps/[rfp_id]/package/actions.ts attest": ["writer"],
@@ -212,21 +212,21 @@ export const ACTION_GATES: Record<string, GateSet> = {
   "app/rfps/[rfp_id]/review/actions.ts sendAnswerBack": ["writer"],
   "app/rfps/[rfp_id]/review/actions.ts writeAnswer": ["writer"],
   // app/rfps/[rfp_id]/submission/actions.ts
-  "app/rfps/[rfp_id]/submission/actions.ts confirmInstructionAction": ["acting"],
-  "app/rfps/[rfp_id]/submission/actions.ts readResponseAgain": ["acting"],
+  "app/rfps/[rfp_id]/submission/actions.ts confirmInstructionAction": ["writer"],
+  "app/rfps/[rfp_id]/submission/actions.ts readResponseAgain": ["writer"],
   "app/rfps/[rfp_id]/submission/actions.ts submitAuthorization": ["writer"],
-  "app/rfps/[rfp_id]/submission/actions.ts submitMismatchResolution": ["acting"],
-  "app/rfps/[rfp_id]/submission/actions.ts submitNoArtifacts": ["acting"],
-  "app/rfps/[rfp_id]/submission/actions.ts submitOutcome": ["acting"],
+  "app/rfps/[rfp_id]/submission/actions.ts submitMismatchResolution": ["writer"],
+  "app/rfps/[rfp_id]/submission/actions.ts submitNoArtifacts": ["writer"],
+  "app/rfps/[rfp_id]/submission/actions.ts submitOutcome": ["writer"],
   "app/rfps/[rfp_id]/submission/actions.ts submitReceipt": ["writer"],
-  "app/rfps/[rfp_id]/submission/actions.ts submitSignOffFinalQa": ["acting"],
-  "app/rfps/[rfp_id]/submission/actions.ts submitStartFinalQa": ["acting"],
-  "app/rfps/[rfp_id]/submission/actions.ts suggestPlacementsAction": ["acting"],
+  "app/rfps/[rfp_id]/submission/actions.ts submitSignOffFinalQa": ["writer"],
+  "app/rfps/[rfp_id]/submission/actions.ts submitStartFinalQa": ["writer"],
+  "app/rfps/[rfp_id]/submission/actions.ts suggestPlacementsAction": ["writer"],
   // app/rfps/[rfp_id]/submission/debrief/actions.ts
-  "app/rfps/[rfp_id]/submission/debrief/actions.ts editDebriefAction": ["acting"],
-  "app/rfps/[rfp_id]/submission/debrief/actions.ts readNotesAction": ["acting"],
-  "app/rfps/[rfp_id]/submission/debrief/actions.ts submitAnswerMark": ["acting"],
-  "app/rfps/[rfp_id]/submission/debrief/actions.ts submitDebrief": ["acting"],
+  "app/rfps/[rfp_id]/submission/debrief/actions.ts editDebriefAction": ["writer"],
+  "app/rfps/[rfp_id]/submission/debrief/actions.ts readNotesAction": ["writer"],
+  "app/rfps/[rfp_id]/submission/debrief/actions.ts submitAnswerMark": ["writer"],
+  "app/rfps/[rfp_id]/submission/debrief/actions.ts submitDebrief": ["writer"],
   // app/settings/actions.ts
   "app/settings/actions.ts loadDemoPackages": ["writer"],
   "app/settings/actions.ts saveTiers": ["operator"],

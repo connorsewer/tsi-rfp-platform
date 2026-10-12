@@ -50,6 +50,13 @@ export const ACT_PAGE: Record<string, string> = {
   bid_decision_record: "/rfps/[rfp_id]/decision",
   bid_decision_revise: "/rfps/[rfp_id]/decision",
   pre_decision_authorize: "/rfps/[rfp_id]/decision",
+  // Slice C, Submit: Final QA's sign-off, an instruction's place, "no forms required", the outcome, and a field's value.
+  final_qa_sign_off: "/rfps/[rfp_id]/review/final-qa",
+  instruction_confirm: "/rfps/[rfp_id]/submission",
+  submission_no_artifacts: "/rfps/[rfp_id]/submission",
+  outcome_record: "/rfps/[rfp_id]/submission/debrief",
+  outcome_resolve_mismatch: "/rfps/[rfp_id]/submission/debrief",
+  extracted_field_confirm: "/rfps/[rfp_id]/extraction",
   // Slice B: trust decisions on To review, the Library's other confirm and line acts on the Library.
   library_entry_decide_trust: "/content/review",
   library_entry_edit_approve: "/content/review",
@@ -83,6 +90,9 @@ const PAGE_NAME: Record<string, string> = {
   "/today": "Today",
   "/rfps/[rfp_id]/package": "Files and checks",
   "/rfps/[rfp_id]/decision": "Decision",
+  "/rfps/[rfp_id]/review/final-qa": "Final QA",
+  "/rfps/[rfp_id]/submission/debrief": "Debrief",
+  "/rfps/[rfp_id]/extraction": "Fields",
   "/content": "Library",
   "/content/review": "To review",
 };

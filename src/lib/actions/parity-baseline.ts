@@ -19,22 +19,6 @@ export const NOT_YET: readonly string[] = [
   "app/intake/actions.ts routeLinkAgain",
   // app/rfps/[rfp_id]/crm-actions.ts
   "app/rfps/[rfp_id]/crm-actions.ts createCrmRecordAction",
-  // app/rfps/[rfp_id]/extraction/actions.ts
-  "app/rfps/[rfp_id]/extraction/actions.ts confirmExtractedField",
-  // app/rfps/[rfp_id]/submission/actions.ts
-  "app/rfps/[rfp_id]/submission/actions.ts confirmInstructionAction",
-  "app/rfps/[rfp_id]/submission/actions.ts readResponseAgain",
-  "app/rfps/[rfp_id]/submission/actions.ts submitMismatchResolution",
-  "app/rfps/[rfp_id]/submission/actions.ts submitNoArtifacts",
-  "app/rfps/[rfp_id]/submission/actions.ts submitOutcome",
-  "app/rfps/[rfp_id]/submission/actions.ts submitSignOffFinalQa",
-  "app/rfps/[rfp_id]/submission/actions.ts submitStartFinalQa",
-  "app/rfps/[rfp_id]/submission/actions.ts suggestPlacementsAction",
-  // app/rfps/[rfp_id]/submission/debrief/actions.ts
-  "app/rfps/[rfp_id]/submission/debrief/actions.ts editDebriefAction",
-  "app/rfps/[rfp_id]/submission/debrief/actions.ts readNotesAction",
-  "app/rfps/[rfp_id]/submission/debrief/actions.ts submitAnswerMark",
-  "app/rfps/[rfp_id]/submission/debrief/actions.ts submitDebrief",
   // app/settings/crm/actions.ts
   "app/settings/crm/actions.ts runCrmSync",
   // app/settings/people/actions.ts

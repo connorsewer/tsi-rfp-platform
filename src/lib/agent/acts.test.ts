@@ -505,6 +505,13 @@ describe("a confirm act an agent asks its person to do on its page (D-189, S2f-2
       stage_checks_confirm: { ...any, stage: "draft", key: "portal_sections", note: "" },
       bid_decision_record: { ...any, decision: "pursue", decision_source: "standard_owner_decision", rationale: "Fits.", next_action: "Plan it.", conditions: [], decision_package_id: null, override_reason: "", evidence_reference_ids: [], decision_owner_id: "" },
       pre_decision_authorize: { ...any, effort_cap_hours: 8, escalation_owner_id: "", rationale: "Start the pricing early." },
+      // Slice C, Submit: Final QA's sign-off, an instruction's place, "no forms required", the outcome, a field's value.
+      final_qa_sign_off: { ...any, note: "Read every answer against the RFP." },
+      instruction_confirm: { ...any, requirement_id: "q-1", how: "Cover letter, page 2" },
+      submission_no_artifacts: { ...any, note: "Section 5 lists no forms." },
+      outcome_record: { ...any, deal_status: null, final_outcome: "won", outcome_reason: "", client_feedback: "" },
+      outcome_resolve_mismatch: { ...any, final_outcome: "won", rationale: "The award letter says so." },
+      extracted_field_confirm: { ...any, extracted_field_id: "f-1", human_value: "City of Regina" },
       // The library's confirm acts (slice B): no RFP, so their page is the Library's own.
       library_entry_decide_trust: { content_item_id: "c-1", choice: "approve_trusted", note: null, conditions: null },
       library_entry_edit_approve: { content_item_id: "c-1", title: null, body: "New words.", note: null, base_version: null },
@@ -521,7 +528,7 @@ describe("a confirm act an agent asks its person to do on its page (D-189, S2f-2
     for (const def of definitions().filter((d) => askable(d) && d.preview)) previews.set(def.name, () => ({ says: `Do ${def.name}`, shows: { secret: "shown" }, path: "/r/token", links: ["/r/token"] }));
     try {
       for (const def of definitions().filter(askable)) {
-        // A key of its own for each act: one agent's open requests are capped (MAX_OPEN_REQUESTS_PER_AGENT), and there are more acts than that.
+        // A key each, since an agent holds at most MAX_OPEN_REQUESTS_PER_AGENT open requests and the acts outnumber it.
         const asked = (await ask(db, key(db, ["read", "ask"]), def.name, inputs[def.name])) as Asked;
         expect(asked, def.name).toEqual({ says: previews.has(def.name) ? `Do ${def.name}` : def.title, request_id: expect.any(String), open_in_app: actPagePath(def.name, rfp.rfp_id) });
         // The page opens as it always does: nothing from the input rides in its address.

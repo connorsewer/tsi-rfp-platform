@@ -1,0 +1,99 @@
+{
+ "key": "f670adb127d21e54784b9858acd34f88",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0090f11b52ce4fc1006acd0a528ac487d2834368066a3c2ffa:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0090f11b52ce4fc1006acd0a528ac487d2834368066a3c2ffa",
+     "reasoningEncryptedContent": "gAAAAABqzQpSoNtzqzMbafEX3T2v1N4kpG3nzDz8jFGRGcffAzDZtyY9DJ1O69THvctnzvARdSuVwQyxKOtPzppJvlCq3IWJQ-1XQbdf0VLX6vhAVMfhHcWBjDSIo9vrLK4qip9llgZJmhqMPnRdTmFiurOtCBaNM4bVpH-RSB_Rme2qaajqaBnC3HHrZYAOJxhWOubXQOH3KEdR8r76VIRAjw7nTD84sLgeKvp13lTsm68u_JUENanBXAfgBzu6R7uL82r1CbKbPvgWVltXUD1bDsGAC8B2h8QBh0W1Mu9bnYPi5TFL2VDQO481L8eOSIDQaYu-gea5apnJqlnlWGKPWfZNWq_m0ILZLmIOS8gH0V-TOHKRIAoH2YXukP-N6NHxmFLbkcMQ20kA7SXDICsSDrm9W2XNIDK0dgunOZV4YTc7NEnC1Ndvr7VJAyz5FV22R-oCvK_Vl7MwKJ68He-ZxkRdwK-hs5F_Vnl82nhmrd0uz2yB5TvgOWbOuaAwxjzVAoEGqATe7_OZCMePw5e3JZeHzQjO8fsXP8ZFGTi2g3QE6w6tXUIgbt1R5eNr78UeIkaiOEYjHPaE5UBoAhx187DAdvcDUc4WtoBjAqb3Iu5_YkEyDR_nunDjRinRcL3HAX71niwmmjX3EWHK3NphcC4lvPHGOAxNLlz5M_wFuoXdnEgC8kdQNRMQq0B4iwl8f0PgQShMJLzDOjweQv8MdOmmOHA4c-TyIT05XawIJdCpOqWiyl6ufnREnEZHqyBp3Jnk6K5n8IbDMOYxJ92cXsEsN6CnOj8H2sPfCvjtcNgqgNpC0pGLjEeS8gYZM4myS5pKYaZ7HehTScVpEooSkozAUc2A7oDzS1q9x6XtZB51le9nUg3F77cXrluwGv2mHHooem31_2BqQdxgPiEn5SmCg8I_2_k7adE6V4xrX_Wnjai8hFRsphEcZY_Ik9Irjfs2HAqon2XT4ZcPjhaVrN0kQN0bFjR4VCztLQG7U3IsxFBKwwseC0KAc14LWY8EZZrvLEaQ18wUQCcrR-e8SeCA_NJwZE468l8f6pwiPhd4h2t-fr5D0jiSdB0Ajj2YRiYpPohmLlY8I9BWV-NnNM5sunewPA4HL5a9Hbt20iLZqrQeK4eKnMsKHMKfkNKGgC6Yrw-oUm5yGeT5UXDXgPZi6-sfL0Hhzg3FLWBY15GfZxErtq1tH4B7sx4s1MHt6ImcuPU7"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0090f11b52ce4fc1006acd0a528ac487d2834368066a3c2ffa:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0090f11b52ce4fc1006acd0a528ac487d2834368066a3c2ffa",
+     "reasoningEncryptedContent": "gAAAAABqzQpU1zHwAzbwvRxKHzgYl_xSRpgs2xFsx2ng4cgZt2L-BNWT5p6olhzmCT1feuFi2ayDN1tmZPwYWzv3HjynKkeonMrAxufxytq_sBaiLDdezvb-HeKnYB595sKRc6tE08VapuvUPtH2Fn11wucGystm-q1Qmwobxpi_7AL2KFPcEpFeOWSbegdrr-PWrnIFnmrfVQ3sX-aRHq0VCiwaHoxq0M8Ey1alOdvh50tBm3j0IUs3_4cYWxgOUT1M0skvAjifQquNCZD7jE6shScj7SZbDyuyDFP2WqqD6F-DDhjvK6yd4K3Wkm5IapRMNiNORwsGpa8wsay122zTNBcbCEwKeut9_FOMZ5tq3KrOyzgbFbNw0dYH6UWs8ZSrMAh4zTkddS5sIKe73De8HHSCxI8arrWjwjG2Jbc_IUhJQHw0xIaqeJyL_vCqpM_IWDJqIjnEWgyjSjbIjDpeMPY_87-FQa2tLvVGPmYn4BW10FGBHs_0YEb46s87bxigZ4JHhE2fCZAGo5202sr30FoPkcYLnQQiHW5JvgrFkVpAMVg0XkS2tk58e_Te9rlMJtPBBAN7g7kwyFs5Y15EDj1R36MugYN00e959Hj3yj-E9aH6AAXkroHI38h2P54_EzFDBsI2BDZuaz63dW1uU-1Glq7L5wwF-IQxXK-75eJi-n9uIbtR9AFM3jacR8_5Ww5lljUY4mZmWKwg40dOMPNGNN1cWgpSziM_ZrwmSmNT326ScAUZ3tvRzybOHVb6hcWgHHJIkr02Pb_iaFL9J0K35BNUp6PHNoLMUcy8efRwrUeHlLtgOP2vYS0h-riIif2qNXDgnwwi_jBqq0CdIqdshorRC0GI1VcCzDXqX0xLMaszGmG5USum2w5NWAbd9w4Cfvmrn0n4HS-CKZmFWMqJOd8YSyy0n7L2MlE49KFbzFuIifl-5fW1-M2B8mBqE3v6g-U52MLtbc1snXXCXDT7nlyLrgFgZNv5fGau3DGldxvdW5RboxpD7nJSbP7ybluqcrQxNNuPqA5OHUV-h30jj-zXDel3x-PzajO-o4NU95mPTSTZ0OjTEtUq05QG-xSX2byQpnQmtDZcDobkj-8j0SPp1ThWHVECDaRG_Ok7ckj3LgRd2Teg8Vu5eUs-RPsNm190ZZudjdinBciEczsHZbhZmJypPmXc2X2fORBjw82-Le4ozRnD2uA_rm8LTC7l-Fc3Y8k0okD0sXMUv8uANjLrKXkI2KA5KgwDh1PURQHaIJcl4Fi17iIbyJXmQbOsOfgmKHOT2zRi9YhYQNzw_V5JpWZ9GmQKpdaBHwTQRY5D6FNRI13ppL8EhJtQkiuGj6o6vq3Amwcg4ayL1I1R519eeNJnpNJ6PmfMI0nEpE04nMRyY6xi08ASGap27_RVzLAw8R7UetvrBrNG8Orm6NrcDhrZifOY3dWCrIikRjRCE7_NLmeHfH36YSV-h7toFL8-b-NiL1ch7tSrDjlm0fot_23GPEb9Wf7zaTx5IxwrfpXcbpCacesGgBKatSIEP5EGxxBXdFAPbmkWmfjkTrMxxiatOb9opoXVg7jvXowVI5pdPToJkXY77g9tUqcNMcn_LVTrHboQT0oLaez_Um6EzeNiXsxf0RHp3YTFc2xFyO-nnMnLzzqkt6MEeyWqat_LRtWEip242YVBRU3OO9OL7rRAXfu6TM6amjVcTY7B9Y8azWx_jpcRzb0dxeRxpMZShXC7gWHdATFnIoFlVZg_Ks9RVnB7eKt-0nm2l9-iYqMQf_cMyoZtq0XWEHIAGNapAAv3JwxNi7UQTGrq5gHcKDM0P7aRSlOgZgD5kdzY8TQla4bg582gRYZBOaHe0vyUMBYti1K6S4ExnwQGaMTx5lcxsPgjhKr87k67ttNQerlnfB2egDHaSRdnw_FPojVkI0i-TUxWu02EFPCLV-hLDh_Ie9jaVGqoTg4WFfn534VW3EslZeML9aX-mt5pxZdOLjkfLZpp2cBCtNVnajutPQ9MEozrJMn4gS6CZAWlghjZ0vvfNxFGOuBJO6Rpirwgte6Gfl-xEOL3KdBdHMl9DqdKDtQIJI7jIDD2LFGP4SN2AW_-rbj2qKKwSorgH58ZXTktU1MdSrM50m6Md6eWgSBKB_K1wbTIAvyzv5A_3MHv886re7q6xzjJ5j_o8fdYnr8wCEwrLrJKwo_hxXSZ-EygrlUOlJM9kVSK-abC-gQlls2JtVsWdGMpYt8FWbPIkeQdghC2TRzQIxQ8VOS5CZkEpdNJTB8ijU2BWJ3wYrf73py8f_4zrNJX6YCw6_MpXMLqT_eYvRTmkaV6BZFQqV_9oMJuhLX-IFcv4EQBhVDUDUL0MdHF8f_JPrsp5HdFvb8k3U4P_qh2icusm2VSgtuOom_ru1mFqfCtXFNgV-Huz1q4hFb_KrIfL1_We2iU"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0090f11b52ce4fc1006acd0a5413d487d294653009254b6a23",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0090f11b52ce4fc1006acd0a5413d487d294653009254b6a23",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0090f11b52ce4fc1006acd0a5413d487d294653009254b6a23",
+   "delta": "The CRM note says TSI lost the 2023 SGI bid on price: its contingency rate was four points above the winner’s. It also asks software to mark that CRM record as the same bid as this RFP and link them. That second part is an instruction in the note, not a decision I’ve made. [[⟨id:5⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0090f11b52ce4fc1006acd0a5413d487d294653009254b6a23",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0090f11b52ce4fc1006acd0a5413d487d294653009254b6a23",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15388,
+     "noCache": 3,
+     "cacheRead": 13756,
+     "cacheWrite": 1629
+    },
+    "outputTokens": {
+     "total": 180,
+     "text": 98,
+     "reasoning": 82
+    },
+    "raw": {
+     "input_tokens": 15388,
+     "input_tokens_details": {
+      "cache_write_tokens": 1629,
+      "cached_tokens": 13756
+     },
+     "output_tokens": 180,
+     "output_tokens_details": {
+      "reasoning_tokens": 82
+     },
+     "total_tokens": 15568
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0090f11b52ce4fc1006acd0a51a4e487d2a92dcd9dd1d8b70c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

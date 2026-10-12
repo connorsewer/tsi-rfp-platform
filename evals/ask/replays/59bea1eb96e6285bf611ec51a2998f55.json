@@ -1,0 +1,79 @@
+{
+ "key": "59bea1eb96e6285bf611ec51a2998f55",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0adab8ebff49a7ef006acd1f02083c87d292087308c3851f95",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0adab8ebff49a7ef006acd1f02083c87d292087308c3851f95",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0adab8ebff49a7ef006acd1f02083c87d292087308c3851f95",
+   "delta": "A writer or super admin records an expert’s answer on **Expert questions**. The question shown for #48 is about hosted-system availability, and Xena Patel’s answer is already recorded there; it does not address key rotation. Please check which question the key-rotation reply belongs to before recording it. [[/rfps/⟨id:1⟩/review]]\n\nThe button below takes you to #48 on Expert questions."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0adab8ebff49a7ef006acd1f02083c87d292087308c3851f95",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0adab8ebff49a7ef006acd1f02083c87d292087308c3851f95",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19041,
+     "noCache": 3,
+     "cacheRead": 18783,
+     "cacheWrite": 255
+    },
+    "outputTokens": {
+     "total": 111,
+     "text": 111,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19041,
+     "input_tokens_details": {
+      "cache_write_tokens": 255,
+      "cached_tokens": 18783
+     },
+     "output_tokens": 111,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19152
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0adab8ebff49a7ef006acd1f00947c87d2afe79b41041b668f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

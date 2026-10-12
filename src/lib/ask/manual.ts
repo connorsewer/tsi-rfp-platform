@@ -80,7 +80,6 @@ export { ACT_PAGE } from "@/lib/actions/act-page";
  * has it (`shell/action-gates.ts`).
  */
 export const ALWAYS_HUMAN: readonly { act: string; route: string; who: Who }[] = [
-  { act: "Record an RFP's outcome", route: "/rfps/[rfp_id]/submission", who: "writer" },
   { act: "Delete an RFP", route: "/rfps/[rfp_id]", who: "super_admin" },
   { act: "Delete a library entry", route: "/content/[id]", who: "super_admin" },
   { act: "Invite people and change their roles", route: "/settings", who: "super_admin" },

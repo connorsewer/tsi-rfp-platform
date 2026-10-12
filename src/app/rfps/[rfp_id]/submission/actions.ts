@@ -1,29 +1,15 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { getDb } from "@/lib/domain/db";
-import * as E from "@/lib/domain/enums";
-import { confirmNoArtifacts, recordOutcome, resolveOutcomeMismatch, type Result } from "@/lib/export/submission";
-import { signOffFinalQa, startFinalQa, type FinalQaResult } from "@/lib/export/final-qa";
-import { confirmInstruction } from "@/lib/export/compliance-matrix";
-import { acting } from "@/lib/shell/me";
 import { serverAction } from "@/lib/actions/server";
-import { gateway } from "@/lib/ai-gateway/index";
-import { readLossOnRecord } from "@/lib/outcomes/loss-judge";
-import { startResponseRead } from "@/lib/export/response-read";
-import { startPlacements } from "@/lib/export/compliance-suggest";
-import { label } from "@/lib/rfp/labels";
 
+/**
+ * Submit's acts, defined once in `lib/export/submission-actions.ts` (WO-ask step 2, slice C). Final
+ * QA's sign-off, an instruction's place, "no forms required" and the outcome are a person's word;
+ * starting final QA, reading the response again and suggesting places go on a card from Ask.
+ */
 export interface SubmissionActionResult {
   ok: boolean;
   message: string;
-}
-
-function finish<T>(rfp_id: string, result: Result<T>, message: (value: T) => string): SubmissionActionResult {
-  if (!result.ok) return { ok: false, message: result.error };
-  revalidatePath(`/rfps/${rfp_id}`, "layout");
-  revalidatePath("/today");
-  return { ok: true, message: message(result.value) };
 }
 
 const text = (fd: FormData, key: string) => String(fd.get(key) ?? "").trim();
@@ -32,42 +18,18 @@ const lines = (value: FormDataEntryValue | null) =>
     .split("\n")
     .map((line) => line.trim())
     .filter(Boolean);
-const oneOf = <T extends readonly string[]>(list: T, value: string): value is T[number] => (list as readonly string[]).includes(value);
 
-const fromQa = (r: FinalQaResult): Result<FinalQaResult & { ok: true }> => (r.ok ? { ok: true, value: r } : r);
-
-/** Final QA, start: allowed once every question is approved. Moves the RFP to final_qa. */
-export async function submitStartFinalQa(rfp_id: string, formData: FormData): Promise<SubmissionActionResult> {
-  const db = getDb();
-  const started_by = await acting();
-  const r = fromQa(startFinalQa(db, { rfp_id, started_by, note: text(formData, "note") }));
-  // D-119: the whole response is read once as QA starts; the result shows on this step.
-  if (r.ok) startResponseRead(db, gateway, rfp_id, started_by);
-  // D-121: and the open instructions on the compliance matrix get suggested places.
-  if (r.ok) startPlacements(db, gateway, rfp_id, started_by);
-  return finish(rfp_id, r, () => "Final QA started. The whole response is being read for conflicts.");
-}
+/** Final QA, start: allowed once every question is approved. Moves the RFP to final_qa and starts the two reads (D-119, D-121). */
+export const submitStartFinalQa = serverAction("final_qa_start", (rfp_id: string, formData: FormData) => ({ rfp_id, note: text(formData, "note") }));
 
 /** D-119: read the whole response again, after edits or when the last read didn't finish. */
-export async function readResponseAgain(rfp_id: string): Promise<SubmissionActionResult> {
-  startResponseRead(getDb(), gateway, rfp_id, await acting());
-  revalidatePath(`/rfps/${rfp_id}`, "layout");
-  return { ok: true, message: "Reading the whole response." };
-}
+export const readResponseAgain = serverAction("response_read_again", (rfp_id: string) => ({ rfp_id }));
 
 /** D-121: suggest where each open instruction on the compliance matrix is met. */
-export async function suggestPlacementsAction(rfp_id: string): Promise<SubmissionActionResult> {
-  const r = startPlacements(getDb(), gateway, rfp_id, await acting());
-  revalidatePath(`/rfps/${rfp_id}/submission`);
-  return r;
-}
+export const suggestPlacementsAction = serverAction("placements_suggest", (rfp_id: string) => ({ rfp_id }));
 
 /** Final QA, sign-off with a note. The RFP stays at final_qa until the submission is authorized. */
-export async function submitSignOffFinalQa(rfp_id: string, formData: FormData): Promise<SubmissionActionResult> {
-  const note = text(formData, "note");
-  if (!note) return { ok: false, message: "Say what final QA checked." };
-  return finish(rfp_id, fromQa(signOffFinalQa(getDb(), { rfp_id, signed_off_by: (await acting()), note })), () => "Final QA signed off. Authorizing the submission is next.");
-}
+export const submitSignOffFinalQa = serverAction("final_qa_sign_off", (rfp_id: string, formData: FormData) => ({ rfp_id, note: text(formData, "note") }));
 
 /** submit.md "Authorize the submission". On the line (D-181), defined in `lib/export/submission-actions.ts`. */
 export const submitAuthorization = serverAction("submission_authorize", (rfp_id: string, formData: FormData) => ({
@@ -87,56 +49,24 @@ export const submitReceipt = serverAction("submission_record_receipt", (rfp_id: 
   evidence_references: lines(formData.get("evidence_references")),
 }));
 
-export async function submitOutcome(rfp_id: string, formData: FormData): Promise<SubmissionActionResult> {
-  const final_outcome = text(formData, "final_outcome");
-  if (!oneOf(E.FINAL_OUTCOME, final_outcome)) return { ok: false, message: "Pick the final outcome." };
-  const db = getDb();
-  const result = finish(
-    rfp_id,
-    recordOutcome(db, {
-      rfp_id,
-      deal_status: text(formData, "deal_status") || null,
-      final_outcome,
-      outcome_reason: text(formData, "outcome_reason"),
-      confirmed_by: (await acting()),
-      client_feedback: text(formData, "client_feedback"),
-    }),
-    (row) =>
-      row.reconciliation_status === "mismatch"
-        ? "Recorded as a mismatch: the CRM and this record disagree. Resolve it below."
-        : row.reconciliation_status === "pending_confirmation"
-          ? `Outcome recorded: ${label(row.final_outcome ?? "unknown")}. The RFP closes once the CRM's disposition is recorded and matches.`
-          : `Outcome recorded: ${label(row.final_outcome ?? "unknown")}.`,
-  );
-  if (result.ok) void readLossOnRecord(db, gateway, rfp_id);
-  return result;
-}
+/** BR-010, rule 12: the final outcome beside the CRM's disposition. A match closes the RFP. */
+export const submitOutcome = serverAction("outcome_record", (rfp_id: string, formData: FormData) => ({
+  rfp_id,
+  deal_status: text(formData, "deal_status") || null,
+  final_outcome: text(formData, "final_outcome"),
+  outcome_reason: text(formData, "outcome_reason"),
+  client_feedback: text(formData, "client_feedback"),
+}));
 
 /** Rule 12 "outcome mismatch resolution": a person picks the final outcome over two disagreeing sources. */
-export async function submitMismatchResolution(rfp_id: string, formData: FormData): Promise<SubmissionActionResult> {
-  const final_outcome = text(formData, "final_outcome");
-  if (!oneOf(E.FINAL_OUTCOME, final_outcome)) return { ok: false, message: "Pick the final outcome." };
-  const db = getDb();
-  const result = finish(
-    rfp_id,
-    resolveOutcomeMismatch(db, { rfp_id, final_outcome, reason: text(formData, "rationale"), resolved_by: (await acting()) }),
-    (row) => `Mismatch resolved: ${label(row.final_outcome ?? "unknown")}. Both sources stay on the record.`,
-  );
-  if (result.ok) void readLossOnRecord(db, gateway, rfp_id);
-  return result;
-}
+export const submitMismatchResolution = serverAction("outcome_resolve_mismatch", (rfp_id: string, formData: FormData) => ({
+  rfp_id,
+  final_outcome: text(formData, "final_outcome"),
+  rationale: text(formData, "rationale"),
+}));
 
 /** D-030: a person says where the response meets a mandatory instruction. */
-export async function confirmInstructionAction(rfp_id: string, requirement_id: string, how: string): Promise<SubmissionActionResult> {
-  const r = confirmInstruction(getDb(), { rfp_id, requirement_id, how, actor_id: (await acting()) });
-  if (r.ok) {
-    revalidatePath(`/rfps/${rfp_id}`, "layout");
-    revalidatePath("/today");
-  }
-  return r;
-}
+export const confirmInstructionAction = serverAction("instruction_confirm", (rfp_id: string, requirement_id: string, how: string) => ({ rfp_id, requirement_id, how }));
 
 /** S-01. A person says the solicitation asks for no separate artifacts, and what they checked. */
-export async function submitNoArtifacts(rfp_id: string, formData: FormData): Promise<SubmissionActionResult> {
-  return finish(rfp_id, confirmNoArtifacts(getDb(), { rfp_id, actor_id: (await acting()), note: text(formData, "note") }), () => "Recorded: no forms or exhibits are required.");
-}
+export const submitNoArtifacts = serverAction("submission_no_artifacts", (rfp_id: string, formData: FormData) => ({ rfp_id, note: text(formData, "note") }));
