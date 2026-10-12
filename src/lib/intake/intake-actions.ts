@@ -1,6 +1,6 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
-import { defineAction, type ActionContext, type ActionPreview } from "@/lib/actions/define";
+import { defineAction, seesLink, type ActionContext, type ActionPreview } from "@/lib/actions/define";
 import type { Principal } from "@/lib/actions/principal";
 import { digest, quoted } from "@/lib/actions/preview";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
@@ -44,9 +44,18 @@ export interface IntakeResult {
   rfp_id?: string;
   /** D-176: a routed item's link and note, shown once to the router at the button. */
   share?: RouteShare;
+  /** The link alone, for the maker pressing their Ask card (`linkFor`). */
+  path?: string;
+  expires_at?: string;
 }
 
 type Preview = ActionPreview | ActionRefusal;
+
+/**
+ * A routed item's link for the person who made an Ask card and pressed it (WO-ask step 3, review H1), as its button shows it
+ * once; nobody else's result holds it. `path` is a token key, so `runAction` takes it out for anyone else too.
+ */
+const linkFor = (ctx: ActionContext, share: RouteShare): { path?: string; expires_at?: string } => (seesLink(ctx) ? { path: share.path, expires_at: share.expires_at } : {});
 
 const nope = (message: string) => refuse("invalid_input", message);
 /** Intake feeds Today, RFPs and the shell's counts, so every intake act refreshes every page. */
@@ -370,7 +379,8 @@ export const INTAKE_ACTIONS = {
       return { says: OUTCOME_SAYS[i.review_outcome](row, to), versions: itemVersion(row), from: row.source_channel === "portal_notification" ? "portal_listing" : "intake_email" };
     },
     lasting: "Routing makes a link the person answers with no account, emailed to them when email is on.",
-    run: async (i, { db, principal }): Promise<IntakeResult> => {
+    run: async (i, ctx): Promise<IntakeResult> => {
+      const { db, principal } = ctx;
       const bad = reviewProblem(db, i);
       if (bad) return bad;
       const reviewed_by = principal.actor_id;
@@ -384,7 +394,7 @@ export const INTAKE_ACTIONS = {
       const share = await shareRoute(db, i.intake_event_id, reviewed_by);
       if ("error" in share) return { ok: true, intake_event_id: i.intake_event_id, notice: `Routed. ${share.error}` };
       // The link's token is the button's alone: whatever else ran this hears that it went.
-      return principal.via === "button" ? { ok: true, intake_event_id: i.intake_event_id, share } : { ok: true, intake_event_id: i.intake_event_id, notice: share.emailed_to ? `Routed, and the link was emailed to ${share.emailed_to}.` : `Routed. The link and note are on the item's page.` };
+      return principal.via === "button" ? { ok: true, intake_event_id: i.intake_event_id, share } : { ok: true, intake_event_id: i.intake_event_id, notice: share.emailed_to ? `Routed, and the link was emailed to ${share.emailed_to}.` : `Routed. The link and note are on the item's page.`, ...linkFor(ctx, share) };
     },
   }),
 
@@ -404,10 +414,11 @@ export const INTAKE_ACTIONS = {
       if (row.review_outcome !== "routed") return nope(`${named(row)} isn't routed to anyone, so it has no link to send again.`);
       return { says: `Make a fresh link for ${named(row)}, so the old one stops working`, versions: itemVersion(row), from: row.source_channel === "portal_notification" ? "portal_listing" : "intake_email" };
     },
-    run: async (i, { db, principal }): Promise<IntakeResult> => {
+    run: async (i, ctx): Promise<IntakeResult> => {
+      const { db, principal } = ctx;
       const share = await shareRoute(db, i.intake_event_id, principal.actor_id);
       if ("error" in share) return { ok: false, error: share.error };
-      return principal.via === "button" ? { ok: true, intake_event_id: i.intake_event_id, share } : { ok: true, intake_event_id: i.intake_event_id, notice: share.emailed_to ? `A fresh link was emailed to ${share.emailed_to}.` : "A fresh link and note are on the item's page." };
+      return principal.via === "button" ? { ok: true, intake_event_id: i.intake_event_id, share } : { ok: true, intake_event_id: i.intake_event_id, notice: share.emailed_to ? `A fresh link was emailed to ${share.emailed_to}.` : "A fresh link and note are on the item's page.", ...linkFor(ctx, share) };
     },
   }),
 };

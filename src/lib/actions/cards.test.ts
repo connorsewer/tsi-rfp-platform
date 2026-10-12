@@ -98,11 +98,11 @@ describe("mintCard (H2)", () => {
     expect(runs).toBe(0);
   });
 
-  it("gives a show act and a do act a card; a confirm act waits for the always-human form, and the line has none", async () => {
+  it("gives a show act and a do act a card; a confirm act only with its person fields (step 3), and the line has none", async () => {
     const { db, rfp_id } = setup();
     for (const cls of ["confirm", "line"] as const) {
       const def = defineAction({ ...rename, name: `test_${cls}_act`, class: cls });
-      await expect(mintCard(db, def, joanna, { rfp_id, task_id: "t1", title: "x" })).rejects.toThrow(/only a show or do act gets a card/);
+      await expect(mintCard(db, def, joanna, { rfp_id, task_id: "t1", title: "x" })).rejects.toThrow(/only a show or do act, or a confirm act with its person fields, gets a card/);
     }
     const final = defineAction({ ...rename, name: "test_final_act", class: "do", undo: "none" });
     expect(await mintCard(db, final, joanna, { rfp_id, task_id: "t1", title: "x" })).toMatchObject({ ok: true, says: 'Rename "Call the buyer" to "x"' });
@@ -385,6 +385,8 @@ describe("cardViews", () => {
         fresh: false,
         dismiss: true,
         replaced_by: null,
+        person: null,
+        items: null,
       },
     });
   });
