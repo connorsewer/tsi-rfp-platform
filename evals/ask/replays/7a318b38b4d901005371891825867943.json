@@ -1,0 +1,79 @@
+{
+ "key": "7a318b38b4d901005371891825867943",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0509be33682aa459006acd2ab324e887d2a6ad4c48e1e8c0d1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0509be33682aa459006acd2ab324e887d2a6ad4c48e1e8c0d1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0509be33682aa459006acd2ab324e887d2a6ad4c48e1e8c0d1",
+   "delta": "Marked the RC-26-019 RFP file as required for the response. [[⟨id:2⟩]] Undo this turn reverses the change."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0509be33682aa459006acd2ab324e887d2a6ad4c48e1e8c0d1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0509be33682aa459006acd2ab324e887d2a6ad4c48e1e8c0d1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20393,
+     "noCache": 3,
+     "cacheRead": 20145,
+     "cacheWrite": 245
+    },
+    "outputTokens": {
+     "total": 49,
+     "text": 49,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20393,
+     "input_tokens_details": {
+      "cache_write_tokens": 245,
+      "cached_tokens": 20145
+     },
+     "output_tokens": 49,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20442
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0509be33682aa459006acd2ab1c8e087d2a52a9a3b14522bc4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

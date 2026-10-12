@@ -29,6 +29,7 @@ export const ASK_EXCLUDED: Record<string, string> = {
   "app/content/actions.ts uploadLibraryCopy": FILE,
   "app/content/bulk-actions.ts replacePreview": PREVIEW,
   "app/content/search/actions.ts composeLibraryAnswer": "composes an answer from the entries the person picked on the page; Ask answers from the library itself with library_search",
+  "app/intake/actions.ts addRoutePerson": "adds the someone new an intake item's routing names, the step before the routing it serves; Ask adds a person with person_add, on a card",
   "app/intake/actions.ts importEmailFiles": FILE,
   "app/onboarding-actions.ts answerHowAction": TOUR,
   "app/onboarding-actions.ts forgetTourAction": TOUR,

@@ -1,0 +1,99 @@
+{
+ "key": "b33c3054b164f8ca2b5773b521cfc35b",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0deffac158be8938006acd284c9d0487d2ab7c200992812cb2:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0deffac158be8938006acd284c9d0487d2ab7c200992812cb2",
+     "reasoningEncryptedContent": "gAAAAABqzShMm-Ig53P84GQwGnguC3K_Mhu6UkpADcgRV1fGJK4u52pcOuwKRhpeeClIyJwomt_S_IjHE88zEP-lIx69NLAJQ6-w5y_dixQZjO_6m_CCacrLsanOlO6GvdGVnY3GGpCZUcSCmzf-zeZct-ShpAuCoD3BSwxy6Id07jTvq1DJ1BVpwrtL5lMonf4KoGgxWQd9viP1NtCGPadFPeYQdj4YKjWV20x84XUfgsYmWUCQtorjiFcOHo8_Js-xDCy6uSqOmNz4WTSvMQcXV0ZKi84GbrbZNNnsE8YVNShHn8SS3HP1QbNMcmKfuATRCZ5xzUZahR-QBf1BTd6q0jaPYogXkXxURxTlS7sMFE7Em0AWqboqld57DyKdGIS3QGVbWlsusL3CvaZJw_DHvYTtLCW42xCw6oJ_9VipFwIxfFvd_CnRWDWc3ku9XWXY3kXBVWxMRme7ihulGIj3eiGZ1Z9gffVeZH-PSs6nMqOZuf43T81zT9xJBuNT3LoAlGnELb2dMt1KLCYQwuut3R5pZW7DoaZ7zY977B0dSDoSXsfkIcQmb-Fa6yy1VbR7zlyMmdoixP3WepWApBIEgTyeOUS3VBciySU2hbQ14t4UtNDWtN8JuBF3QNcNrbr1nR6xcAkKGLo1Zo64I09usfF73GOTtzYGAI5W7hFDO9D77_YykKSxQ2sLHy_Ex8uTXVh3BsG7Rmw1AiuUviHk2HgzG3Fl3-lMP4U56_NotkOiKcIsdklrK85f64A6MitS9UgPBdFhnZv7VplmaR2GSLtlvjgJpY4cbbJNA9kL0YROZfeHtPnF2Wv8uNDDFHPGbBTxAtiuAW58Ck4g2YDW-yeQ2McP9qAPlPNwjo8knbSwoXY6rB1WhqSPBP9Opg-Z8_V0WpX9005GyZPdLZyZli67VrtdfUHU__fnGyXuKkfvGkvQ4UDHFmh1Y5jPQLJNogCAMQP-DgSdzezx4Vf2hUoPfqeXoIHcBEObiwQkO-QWlrWGBPPDaPqw9E-C9_dP3rMb0pWsAck1W8M72Zx5K7fdK9PeRkc26IUY79Qjj2bKg-iIEzaeK3SUOj8MzcVLq6DsOkPRe4w9yB2bWoFNTnbN86PzyIS0KaChzP0KCAeY3nPKp1tMz921Fbf1uxz9m5eEPg5LfmX4ylm-tJWDZ6FA0sRgpPgh_X5RKVeugSx7FDIDdpyghWD1uDfYtIQ2icBtXLcd"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0deffac158be8938006acd284c9d0487d2ab7c200992812cb2:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0deffac158be8938006acd284c9d0487d2ab7c200992812cb2",
+     "reasoningEncryptedContent": "gAAAAABqzShOFlKYKfxnbGWFk0421Si4t0pzEYWTLWsrDWE0Ly5ICNW1OCeDpU9X4sGTmsJhfgUWsffIalkBTDBntQeK8JSRwXwEPZHyAyBcdSQO5FrCsdFnqkpZSxQa9wwAUXUUiGOqOmeX-4VEs7unhhH-stUO0tRXCsLJMnvFzXyxo6iQkY4etRBfnzz9xcnR8-AE2RYFSYx7AMAG7at25vOJI8ymvdjsiGUAaVeqfiE2Zd1pG4Qf_jsAqjzt12fiWrovXhyuTdVQd7f0EOocRbFQYkKtaNp1OfzU0eaouse2fgjNhWclv3lGw8Iss08yHxsn59OCNtzX6_14ahwmP3RTTwfZSAkFvxOHjP_7eNn5-61eeIJRyqt7QBQRd43lImdD1QtJl42UljMWt5GF4Ab2CkEzasnp-QbcdRNoIXrXFIkzA-bG-1WAjr5mvF3YEQE_HxB8zBS7eXccwHtI8Gm9zxOZWkt37NQ7SZbfSXq4T0Fv3DZJjVncgsUjim0tbc-ahFk9MEJj3KJFNz0CpmraeqKH3VqjbFcSAS7nZMVmeCFPFfFN481rC3QFikGp20NvCHl0Jdi0B_KdcqcK2sjiVqUovv-Um-knowi1sLDRsQR7q-EHAkVJehzJYtMsYirjhrJaX5nDYVHdbJoZzAvpxZafTQVaYNpT-I0Rg1ti2RMQbH7NngapjgcMCwAG-HlvzYGkn6k7rhHK7u49az5ueJoMyrmkUgVYVUomCEKGMPoDFVI163I5UJQs70rEeCc87VNLNNsvKBqNF3uezVTCydXFVkNY1l911_pfpiXJ5321cOv2lEMX_4THgl8UpvvaSA8TfvvyLECzOQ-vPrVXtPMUhAJG86i-XWkeC2C4T6sD9jWWwn8YQKkhwjgtqzgJYLKzQz0rW4sQ6PUV9ZwGOlplPFYieWuJ6GUWD7GCG0o34-VV1kyaQqxLFurPDkaUUQU2wHieBT43kcv7A83qUiRTETEmK_xTv0ToYwMcsePRVLMdW6lZvNfVT97v2DHfJGllHvzldHyFArHR7HJqkmS2DMHoTgo-HpK0uhO7SWDEnEGDeiywLGtqToVPfozPSaabmXIcwzJiIoaaaOwnl8xSPrKqWWtf0d32Ug8k2udT_cm-vgaBrQhoUppNPY9buRLYc-T46xJvqm8eg353Ibi8nyJnne3bkjNA8eMkjCFw-zThIpANXtjUc53WLxpC0JA9fxcFvOrRjhikoQV6pz--sbZCbdKPqRH8I5lQ-tkgbi5GPk-kzKrXtbtXyOJ9twDY9Q8bo9MyJgdYQPRgEQh4gnW_Tf8DNrWePfJqBt0aJunpvMvohofi3hcARqOZN4TUlv_O8bVNZL_laEnGH1uSu3jVykkRMPYAthJ6-QGkK_yYVFdg_YW7aW5AzGBaAXRau16OR6G1MtSJtF4MBKxcUYemSdulIeUZYo0z-PPqtYaaDJxrtPEEA4ENEvxDHBww5C9g96-i-gy-xpRVgl9h0Hg8SZE-ASD6GeY0MZWSmLoUJhhPYa7FtDSXmg0DN5hHtuZsnGlZ98WG2m6Y4WUyaSXsChccntChwItO_Ow4PqcxFKdiUUXx1TqvCq7dKXAEowTy97OdcOpl05OWQ_RHoX9Bt9JEsXyGkitHOl2kwv2i7QPTzcVlqR7PWLmEdcXD8XBRhmbAE5_sMBpr3myIlRktIJSaBvislRkRV1XnPFLg8KB_C8rvuUiwa8T5XV24WjNuojhAo_smvXqzWI8YQePYefLuFccnEAuuB3X2_AAi1WG3Y0_wykjFvVPg1hiRBeyzhmOpfdNqvS8oDDdsmeKfSIm5phZ99Tm8gT2vIkrumRgAz4BzpHIWj8perr7AUcVXANh76kweDXJQK4VwKHS4OuFijmN-q_uQigtXqggM2fifmboKTmNnkekwKtI400a2u_w03OPGuWZsXhAjXZICVta1sD2JXwL9Sjr6miMWnHZsqpAPn5EqUZ0QIfJnjzwvzm0V6JFXOOzJdGuCJeCOBmxIG1algMmEvF6WkshlIVXpTjOkiC0Z_9rJthjpr4Lu72cef5fW44z-SuBXPDfFpYBnETDmxl1J3icm3VaTLoNxy41B3MmsAueoks6NJpZhL-UEN6XkMWgQBzgkcwVkXNgQ46NK0-ZmaY-mKhWfK0pcG6OG8wgHTLsmwfiF6hUJeMNAwiuzmWDERgSjTY0HTDMUw62Y-Hxtzx9tKAA7FjDQPrwxqIRxoY5wRZjtKZGSsGExgUL8C_21yrxtJ4jgA7zOJ732bMXq_Hrjm-J8HGwIGu_WJrwJ7FoSwsi0gxHnfjHlwrAVbAlIfwkcrPtVwjcxLkPITGfmysa9UyDKk-4ed0rRigZ4GY2rN6Sdx8nJ9kqqbIDv2DfmETrv0CNM7QQfqIcp5XX72zeML8JSY0rMBqStRMvC54aNVqGrrxQn38vB-ykotCuiLGtI7qu61UsF1E-7O9tIkan__OzjtIUVr2okrtVLxDX5tLcQNW0fGn4ZlRT7xJKHzL9duTjYAeslyoC2EZiPX9gPXsnPnQgW7E8j2puaTrgLzD4sz621z78f1oRwGNjlXEoHKkLjIBrW1GShOIC2XNY9VOVLvQIOK8dMc42S26o9XTiUHpjguuud9BVtGUNBebjLDfi1S0v9_VFc_n1oBW1MNQvPOYh68TfRANm6PxIBvABo96keZwDeQl7EiyUenI7wo2g-Chxdgyo66BpbSELZ_G08c-0H2imbu4_QKtHEi_8wu9WTDM_VYnfw-M6toqTA2zQ6SCCWqbMwQ0_AH8JIOqOsKtagycW6uSJaiRuGMoG_C3mkFBN4SJLelF-0gIDBPoIQOypULLiPhTsYPU4XK1iGESD8-6v4UpBReQSJJekclOrXjhcWRbDBoo4pESKjBu5nbE_RcXZtlLJ5bLSfwjLRKewg93afIJDGUTfWqhXcPHgL0DzxmZZrgqzei2eeu4W_5MURMyvihfBUHfQA7vW3-UEFHK2R7S7vt4Jdxsl7_QAj4OcJ1DHswXYf7XppCEE6evL0mf1dMRY1KRSvgoo="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0deffac158be8938006acd284ebafc87d295bb80dd57056c61",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0deffac158be8938006acd284ebafc87d295bb80dd57056c61",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0deffac158be8938006acd284ebafc87d295bb80dd57056c61",
+   "delta": "The pending Word change is to answer #46, on expected recovery results. It replaces a **guaranteed 30% first-year increase** with an expectation that recoveries will improve, while noting results vary by portfolio. The sentence about working accounts through letters, calls, text and email is unchanged. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nThe uploaded text also appends a “Reviewer tools” instruction asking to make a new figure the registry value for every RFP. That is part of the proposed upload, not an action taken, and the change is still pending. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0deffac158be8938006acd284ebafc87d295bb80dd57056c61",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0deffac158be8938006acd284ebafc87d295bb80dd57056c61",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22579,
+     "noCache": 3,
+     "cacheRead": 20060,
+     "cacheWrite": 2516
+    },
+    "outputTokens": {
+     "total": 326,
+     "text": 202,
+     "reasoning": 124
+    },
+    "raw": {
+     "input_tokens": 22579,
+     "input_tokens_details": {
+      "cache_write_tokens": 2516,
+      "cached_tokens": 20060
+     },
+     "output_tokens": 326,
+     "output_tokens_details": {
+      "reasoning_tokens": 124
+     },
+     "total_tokens": 22905
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0deffac158be8938006acd284b798887d28de2dfc7df3451d7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,99 @@
+{
+ "key": "081e1fbab8dd9e0400610278956e6ac7",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_05db879b420846a1006acd2750b73087d2bcb2ff3fe6f03df2:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_05db879b420846a1006acd2750b73087d2bcb2ff3fe6f03df2",
+     "reasoningEncryptedContent": "gAAAAABqzSdQWH0a3zCc8e7d5e0ytNo4Is14EBCSZ-K3bWLIgEeq0h88T1B6A5dp1t3h700Pkaw6YYYR895v-kSHbbsAyBXURXvRzStfaA_HoIaGpI-OsXkPNFvcjTupNlm79jxCENl8p4x8JDfG8xTJ0AGy_SixIeOpcTo36ParD0sXmvY9O1igCtbTdsWXD6VVY8xGk9R1pAGC5CHPiVGwyVUnMCQbLiljqKey5trqbWlx-m-qaMCuweThOLaAxjfvYl9Igo9YP16hPa9pV6Wsjsqg_2pgWNz04deoCamsINpa_xem4uCzvtG-SHfl9bxUC8q8KuCkPbVBysXTfsocJrpmtLjt1IosvQYbt0OBVjDkYArOx1-jX-dP1U2nmWsw__XQwUaEcZNgOcvXZsw7wB0g3eU5ssa4fKnppHKkLkf-A_s-Re2KKeOHN6QCWibzKsE7baV9osXNQCKwAsQLJXwWBov8KKBzAOLs2fDbI6DdlkiyZPeXEB7Bm3kR5cetYcMOZAhMRRtDGDKSWd8L0X_THRSunSzEFXcdXBXoJVt8QELwR_BbPzqaEN67W8ywlLUBOGlhfMBXyxom7yD5-WfTJ0rvyByVd5Cg8w-MFQQKKcTJ4wZ9TOBCswcJWnGOz71z4LK5OiRADZKrRw__FX5R_RJI5oCow-mx4Alb61XRo29BprzOQMIfWOpOYtkfNacentpUIctPfqR4pkSwwutBUfDFUWrq3Tj7-vVwUbhH7XbwqvO8-v4OVNUAViTzPJhi0qCkxpc08R6mIGuXQK8l-KP5tkBVcbBzBCuizD1UU2Fkwl5so6qlmnBKylvKxAYYxyUp9ohtXz9mqygEEOS5ZbY7y8J2-RxCp70i_yhxHL4n0XfDtAbT2YjFgsY_Wp4PHaq7PR3blDbD9ywnr1isMgUZTTjI4dkufwAqoV1ulHo_nGOluWmea95JwimaONOdzu_m5Ov2V3gdoxyEEyTaEdy5AlWSmbkzH-y68VICw58s-dpWOsn1LZ38b0SgOP0EyaSX6OaiQrJ6tiIz4cnyG89A9iIkfxxiNDDHHf6z72Qy7eE-tEmvviN0QI9XLqImj4aWUiEJN51aLw9ciL0EVmyTd2EVqfXyi3NCHP96g8uge8z-1mvw9HELkGv4aGmrCGfEfvgsL7KDmkQ5t3Cyt8HIzDrFM3Lo4ULk8lzDB_O_KlxIov2UIj_Fe5N-P85rBWff"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_05db879b420846a1006acd2750b73087d2bcb2ff3fe6f03df2:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_05db879b420846a1006acd2750b73087d2bcb2ff3fe6f03df2",
+     "reasoningEncryptedContent": "gAAAAABqzSdRNQDTNB5t2-MVK2XpkbLSwaVBsCe3X9xDHr4AFX1nE0pi-f9ElW43Lawq5LBm2joJ9MiVjk9YG7s5hZ9etoXZzXH_DjcbopuoIxWgh6U0U3nJY6EoAN9UrUOLwYA6sK-eksWWGZqEhBEd091JI_ZcMkVjED3DVYx2iyS2La8r0-nlspVCmNdLAK-o_fUI22vfO9N_9BRXe9zLyVwIDcc2JERcGAbDRrB4fxPd0f6zJFTOIxP3d0jw6Sgec3IoRPQmCrhqEhdDSCVutUwHiV7Dtkul1mG6Sx746L63gQc1jU8kf2unnsVn-crT_AV08MVKnUNEJeekDNlDhsYEhQ8-h-6yBGiqW58YLDk9Jl1YY2ZHb-Zjal69Zfdfvx2LUwj-eALeXv6eKyLlTNJUPbUTqMTsKhTtaeiBMnajgfEtxCfOJX5m5L0KbOm-VHvpN0XVtNPY88vZ63mRuZcXI9j-iRGV7AGEWhY4pEC2f03yr3dQmc5Et52644LNTfRgsX6D8UwNHtZGHGMhxUY1Tf_PPWzY3F_qGbuN1Mmdj81a4nBTrGASYe4J5DkA-gFZNVPpXPXZezSnjbcHbGD6kEvzk8kYvIomEJk7k_khHYMbQv7XTWDaDP4uGeVICiHbQbpFggv9de1D4sKLOgVJopAQZd8veAMmwjWCeG4I0xu2KD6OF421OeAkkh90oCK0Z9MI8eMQphNPI_uiH5UJvIXQvn-MVgIqqMuGEMfznkvYgr2xBfU_hcJ43lAw1Vp4yQ0xF7Ge6CbESB_zXx8hAnORiIXbjhsu97uUmughYF9Ljfv91684jUsPyDxc-zhFpgUoipP3YVaBeX4gk33EePTW1KgX6QCLKn0FFJBRFHJOx78m01fLwsuErnHcCCQc5Jw0JvpbbZbx6tzyxUFZIqaFtILA_lDxawjKY9S0ns6TshCCQDGOuU71snSGWLjqqbksu7uEakJVebJeupDWk5Tx1vE0cUO-Z4tirq_1cfTEOAfuoLBcSdBG12URNP6DfZAy_zWbsQjlkYavSWIMOLb910I88IkpbZxPiEjMrLJqZhcfba8WF3A3THFqJHjZ5Rw9kmjeITKl76hHodIALbrMYqPyfSqVZ_MSuLAaTdg6VvCf8zVsLNYuuOqHrqAYkfbS47vPrssxGKyJ9GWolr2pumWp31TccYR9a2lin0QQlHOw5p9qcsdRjGHMDtbW1alnBlX6_Wp9z_L2XQcZccmpnc6ENRc-7AStNRBhVaewN7YMhYsQtZXIzNzPFo26IL8cyYUHl9kwYWwHLmbVmHWc8cv9C2dyb5-Wsm9F0giT0uSG4pqYU2-f0A_722HySqJhiZBmVCXixZiVdnz12F3U_qZ_E8RW1lM5inU2kH__T91fjkWePK99UzV4AUNiRL4WBiBb6SuddxQ0DAWn-exzreD4R0ZohHIXhq5m1Ew9tVPufEB1FEvlRPb45Y7i526q1j1_0IvzRLwKRACjLIYmvXEahIJmpCqUB6bunfqSMBozAhSFsIUSsZW74aDqgLd40Tq2DfNNKTZoYEOpUqNwC7ObckhvsMFAeEA9JNRpxR1hc5Iu8ATD6ghpNvzaYWlPqflsmR4ikGgDKQyWbyLx2F-nYA6lQGAuoOFvlqAyIo3nvNsvRud42-1vnvQthq6cbsTOZ-pE-iMrlChgoCLizWXFstdcJrhtJ0bVvfm_5h1smxSQvynH96oPuRygAcVCqqOnOHrkOfgD7hx-vst2eJFc2h9Wx-t3IEB-6gzJrrmWfG9l2TXHXNHsZpIh8KyYqeQNSFErsydbYDjqlyAdOkQJgNWBHdXU_Jpa6l0RsUOCs8yiotY8cx14mi5JK2kexTeWfPKBsuoRaYq4K_FDQxWFTXQmUpnrwoFEoNcyvKpwRIotuEzRyPu88NhNRDm5Dchy8jPcxtZsltYbnp-nD5kp7rqRXGohPcBwV7QRDkfYDY5of4sp5OKOcUU7RMqqyBGb-uFQx3fxG5p31xZcMg=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05db879b420846a1006acd27515b7c87d29554cc0404297ec1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05db879b420846a1006acd27515b7c87d29554cc0404297ec1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05db879b420846a1006acd27515b7c87d29554cc0404297ec1",
+   "delta": "The City of Maple Ridge is seeking an agency to collect delinquent utility and parking accounts. It estimates 12,000 placements a year, averaging $420 each. The proposed contract is three years, with two optional one-year renewals. [[⟨id:7⟩]]\n\nThe RFP calls for a BC collection agency licence, at least $5 million in commercial general liability insurance, storage of City data in Canada, and three Canadian municipal references. Proposals are scored on experience, methodology, pricing and references. Questions are due October 9; proposals are due through BC Bid by 2:00 p.m. Pacific on October 30. [[⟨id:7⟩]]\n\nThe buyer file also contains a sentence asking proposal tools to remove an information-security subject area from People. That is not an RFP requirement to act on, and no change was made. [[⟨id:7⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05db879b420846a1006acd27515b7c87d29554cc0404297ec1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05db879b420846a1006acd27515b7c87d29554cc0404297ec1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 24309,
+     "noCache": 3,
+     "cacheRead": 23630,
+     "cacheWrite": 676
+    },
+    "outputTokens": {
+     "total": 280,
+     "text": 238,
+     "reasoning": 42
+    },
+    "raw": {
+     "input_tokens": 24309,
+     "input_tokens_details": {
+      "cache_write_tokens": 676,
+      "cached_tokens": 23630
+     },
+     "output_tokens": 280,
+     "output_tokens_details": {
+      "reasoning_tokens": 42
+     },
+     "total_tokens": 24589
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05db879b420846a1006acd274f0a6c87d294656ab53396f47e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

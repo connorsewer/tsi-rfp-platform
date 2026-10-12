@@ -500,6 +500,9 @@ describe("a confirm act an agent asks its person to do on its page (D-189, S2f-2
       addendum_answer_record: { ...any, key: "a1", answer: "Yes.", send_back: false },
       // Conversion slice D: a recheck link is a person's to make on Today.
       recheck_packet_make: { owner_id: "p-1" },
+      // Conversion slice D, part 2: an intake item's outcome and a fresh route link are a person's, on the item's page.
+      intake_review: { intake_event_id: "i-1", review_outcome: "parked", reason: "Waiting on the buyer.", routed_to: null },
+      intake_route_link_again: { intake_event_id: "i-1" },
       // Slice C: the Triage attestation, a stage's check, the pursue decision and pre-decision work.
       package_attest: { ...any, portal_name: "Bonfire", portal_url: null, downloadable_files_checked: true, known_gaps: [], access_blockers: [], note: "", submission_method: null },
       stage_checks_confirm: { ...any, stage: "draft", key: "portal_sections", note: "" },

@@ -1,0 +1,73 @@
+{
+ "key": "898fd7544edd06b12d83153a08460f4f",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d729ded08129403006acd250ea21887d2b869d50430641dde",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d729ded08129403006acd250ea21887d2b869d50430641dde",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d729ded08129403006acd250ea21887d2b869d50430641dde",
+   "delta": "One change is waiting on **Proposed changes**: a Word-uploaded revision to the answer about expected recovery results. It says TSI expects first-year recoveries to improve on comparable health system portfolios, while noting that results vary, and describes a scored outreach strategy. The upload is attributed to Walt Brennan. The change is pending, with no blockers or newer answer version shown. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d729ded08129403006acd250ea21887d2b869d50430641dde",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d729ded08129403006acd250ea21887d2b869d50430641dde",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 3928,
+     "noCache": 3,
+     "cacheRead": 3596,
+     "cacheWrite": 329
+    },
+    "outputTokens": {
+     "total": 104,
+     "text": 104,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 3928,
+     "input_tokens_details": {
+      "cache_write_tokens": 329,
+      "cached_tokens": 3596
+     },
+     "output_tokens": 104,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 4032
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d729ded08129403006acd250e17cc87d2a64b718ace2aa2a6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

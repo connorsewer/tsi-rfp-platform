@@ -1,0 +1,79 @@
+{
+ "key": "e4141a08eeb16762c73a4cafd91b9564",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0fb65e4cda43c76a006acd2a7c82cc87d29ff758b7340af7b7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fb65e4cda43c76a006acd2a7c82cc87d29ff758b7340af7b7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0fb65e4cda43c76a006acd2a7c82cc87d29ff758b7340af7b7",
+   "delta": "Added “What insurance limits are required for this RFP?” to Q&A as a draft for the buyer. It has not been sent. [[/rfps/⟨id:1⟩/qa]] Undo this turn reverses it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0fb65e4cda43c76a006acd2a7c82cc87d29ff758b7340af7b7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fb65e4cda43c76a006acd2a7c82cc87d29ff758b7340af7b7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20174,
+     "noCache": 3,
+     "cacheRead": 19938,
+     "cacheWrite": 233
+    },
+    "outputTokens": {
+     "total": 73,
+     "text": 73,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20174,
+     "input_tokens_details": {
+      "cache_write_tokens": 233,
+      "cached_tokens": 19938
+     },
+     "output_tokens": 73,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20247
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fb65e4cda43c76a006acd2a7b584087d2899c9c4944a26fdc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

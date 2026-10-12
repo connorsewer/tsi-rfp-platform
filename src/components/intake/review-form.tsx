@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import type { RfpChoice } from "@/lib/intake/addenda";
 import type { IntakeDecisionItem, PersonChoice } from "@/lib/intake/intake-view";
 import { INTAKE_DECISIONS } from "@/lib/intake/outcomes";
-import { addToRfp, classify, convert, review, type RouteShare as RouteShareData } from "@/app/intake/actions";
+import { addRoutePerson, addToRfp, classify, convert, review, type RouteShare as RouteShareData } from "@/app/intake/actions";
 import { RouteShare } from "./route-share";
 import { IntakeDecisionFields, useIntakeDecision } from "./intake-decision";
 import { Recorder } from "@/components/shell/signed-in";
@@ -38,7 +38,7 @@ export function ClassifyButton({ intake_event_id, retry = false }: { intake_even
           start(async () => {
             setNotice(null);
             const r = await classify(intake_event_id);
-            if (!r.ok) setNotice(r.error ?? "The classifier didn't run.");
+            if (!r.ok) setNotice(("message" in r ? r.message : undefined) ?? r.error ?? "The classifier didn't run.");
             else if (r.notice) setNotice(r.notice);
             else toast("Read. The suggestion is marked; you still pick the outcome.");
             router.refresh();
@@ -127,7 +127,7 @@ export function IntakeDecisionForm({
         if (d.missing || pending) return;
         setError(null);
         start(async () => {
-          const r = await d.submit({ review, convert, addToRfp }, item.id);
+          const r = await d.submit({ review, convert, addToRfp, addRoutePerson }, item.id);
           if (!r.ok) {
             setError(r.error ?? "The outcome wasn't recorded.");
             return;

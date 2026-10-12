@@ -7,7 +7,8 @@ import { acting, operator, writer } from "@/lib/shell/me";
 import { crmWriteSwitch, setCrmWriteOff } from "@/lib/crm/write-switch";
 import { applyZohoImport, planZohoImport, readZohoExport, type CrmImportPlan } from "@/lib/rfp/zoho-import";
 import { crm } from "@/lib/crm/zoho";
-import { previewCrmSync as planSync, runCrmSync as applySync, summary } from "@/lib/crm/sync";
+import { previewCrmSync as planSync } from "@/lib/crm/sync";
+import { serverAction } from "@/lib/actions/server";
 import { applyCrmWriteBack, planCrmWriteBack, writeSummary, type CrmWritePlan } from "@/lib/crm/write-back";
 
 /** What the preview shows: the plan without each record's full row. */
@@ -85,16 +86,8 @@ export async function previewCrmSync(): Promise<{ ok: true; preview: CrmImportPr
   }
 }
 
-/** D-136. Only from the preview's Sync button. Reads the CRM again and writes it in one go. */
-export async function runCrmSync(): Promise<{ ok: boolean; message: string }> {
-  try {
-    const r = await applySync(getDb(), crm(), await acting());
-    for (const path of ["/rfps", "/insights", "/today", "/settings/crm"]) revalidatePath(path);
-    return { ok: true, message: summary(r) };
-  } catch (error) {
-    return { ok: false, message: plainError(error, "The CRM") };
-  }
-}
+/** D-136. Only from the preview's Sync button. Reads the CRM again and writes it in one go. Defined once in `lib/crm/crm-actions.ts`. */
+export const runCrmSync = serverAction("crm_sync", () => ({}));
 
 /** D-139. What writing back would do: reads the CRM now and compares. Writes nothing. */
 export async function previewCrmWrite(): Promise<{ ok: true; plan: CrmWritePlan } | { ok: false; message: string }> {

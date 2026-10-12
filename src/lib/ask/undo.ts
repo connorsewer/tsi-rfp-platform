@@ -20,6 +20,7 @@ import { withdrawDraftedQuestion } from "@/lib/review/sme";
 import { BUYER_REVERSERS } from "@/lib/rfp/buyer-undo";
 import { reverseOwners } from "@/lib/rfp/owner";
 import { DIRECTORY_REVERSERS } from "@/lib/people/directory-undo";
+import { reverseRename } from "@/lib/people/area-undo";
 import { chargeOf, chargeTo } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventType } from "@/lib/domain/enums";
@@ -76,6 +77,7 @@ export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   // Conversion slice D: the RFP header and the expert directory.
   "rfp.owner_assigned": reverseOwners,
   ...DIRECTORY_REVERSERS,
+  "subject_area.renamed": reverseRename,
 };
 
 /** The reverser for one event, when Undo this turn takes it: one of a kind it reverses, and one its reverser takes. */
@@ -206,6 +208,8 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
       return e.new_state ? `Marked ${typeof m.name === "string" ? m.name : "someone"} away through ${e.new_state}` : `Marked ${typeof m.name === "string" ? m.name : "someone"} back`;
     case "domain_owner.named":
       return `Named ${typeof m.name === "string" ? m.name : "someone"} the ${m.role === "primary" ? "owner" : "backup"} for ${typeof m.subject === "string" ? m.subject : String(m.domain ?? "a subject area").replace(/_/g, " ")}`;
+    case "subject_area.renamed":
+      return `Renamed ${e.previous_state ? quoted(e.previous_state) : "a subject area"} to ${quoted(e.new_state ?? "")}`;
     case "content.owner_assigned":
       return m.owner_id ? `Set the owner of ${t}` : `Cleared the owner of ${t}`;
     case "content.retagged":
