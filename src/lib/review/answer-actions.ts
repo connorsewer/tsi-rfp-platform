@@ -6,7 +6,7 @@ import { chargedToStarter } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
 import { currentResponse } from "@/lib/domain/latest-version";
 import { checkInBackground, isChecking } from "@/lib/draft/check-answer";
-import { answerVersion, named, versionOf } from "@/lib/draft/drafting-previews";
+import { answerVersion, named, NO_QUESTION, versionOf } from "@/lib/draft/drafting-previews";
 import { checkedVersions } from "@/lib/governance/run";
 import { approveResponse, editResponse, restoreVersion, sendBack, writeResponse } from "./states";
 
@@ -22,7 +22,8 @@ import { approveResponse, editResponse, restoreVersion, sendBack, writeResponse 
 type Said = { ok: boolean; message: string };
 
 const rfp_id = z.string().min(1).describe("The RFP's id.");
-const requirement_id = z.string().min(1).describe("The question's id, from the RFP's Answers or Draft page.");
+// A button whose answer is gone since hands over no question; it is refused in a sentence, not a schema's words.
+const requirement_id = z.string().min(1, NO_QUESTION).describe("The question's id, from the RFP's Answers or Draft page.");
 const onRfp = (i: { rfp_id: string }) => i.rfp_id;
 /** The RFP's pages and Today, which lists the answers waiting on someone. */
 const rfpAndToday = (i: { rfp_id: string }) => [`/rfps/${i.rfp_id}`, "/today"];
@@ -166,8 +167,8 @@ export const REVIEW_ANSWER_ACTIONS = {
       if (typeof found === "string") return { ok: false, message: found };
       const r = editResponse(db, { response_item_id: found.a.response_item_id, response_text: i.response_text, actor_id: principal.actor_id });
       if (!r.ok) return { ok: false, message: r.error };
-      // Connor, 2026-09-24: checks run by themselves after every edit, sentence by sentence.
-      checkInBackground(db, await gatewayOf(gateway), r.response_item.response_item_id);
+      // Connor, 2026-09-24: checks run by themselves after every edit, sentence by sentence, charged to whoever saved it.
+      checkInBackground(db, await gatewayOf(gateway), r.response_item.response_item_id, chargedToStarter(principal.actor_id));
       return { ok: true, message: `Saved as version ${r.response_item.version}. Checking the new words now.` };
     },
   }),
@@ -185,7 +186,7 @@ export const REVIEW_ANSWER_ACTIONS = {
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       const r = writeResponse(db, { rfp_id: i.rfp_id, requirement_id: i.requirement_id, response_text: i.response_text, actor_id: principal.actor_id });
       if (!r.ok) return { ok: false, message: r.error };
-      checkInBackground(db, await gatewayOf(gateway), r.response_item.response_item_id);
+      checkInBackground(db, await gatewayOf(gateway), r.response_item.response_item_id, chargedToStarter(principal.actor_id));
       return { ok: true, message: "Saved as version 1. Checking it now." };
     },
   }),

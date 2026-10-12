@@ -109,5 +109,24 @@ describe("an answer's acts", () => {
     });
     const q = s.db.insert(S.requirements).values({ rfp_id: s.rfp_id, ordinal: 1, requirement_text: "Give your fees.", normalized_requirement: "give your fees.", category: "pricing", kind: "question", source_label: "4.3" }).returning().get();
     expect(await runAction(act("answer_write"), atButton, { rfp_id: s.rfp_id, requirement_id: q.requirement_id, response_text: "Contingency, 18%." }, { db: s.db, gateway })).toEqual({ ok: true, message: "Saved as version 1. Checking it now." });
+    // The checks after each are charged to whoever saved the words.
+    expect(s.db.select().from(S.jobs).where(eq(S.jobs.kind, CHECKS_KIND)).all().map((j) => j.payload)).toEqual([
+      { response_item_id: expect.any(String), spend_owner: "joanna.neal", via: "button" },
+      { response_item_id: expect.any(String), spend_owner: "joanna.neal", via: "button" },
+    ]);
+  });
+
+  it("refuse in a sentence an answer a button showed that is gone since", async () => {
+    const s = setup();
+    // What the page's button hands over when its answer no longer exists (review/actions.ts versionAt).
+    const gone = { rfp_id: s.rfp_id, requirement_id: "", version: null };
+    for (const [name, more] of [
+      ["answer_send_back", { reason: "Name the carriers." }],
+      ["answer_approve", { override_reason: null }],
+      ["answer_restore", {}],
+      ["answer_edit", { response_text: "New words." }],
+    ] as const) {
+      expect(await runAction(act(name), atButton, { ...gone, ...more }, { db: s.db, gateway }), name).toMatchObject({ ok: false, message: expect.stringContaining("That question isn't on this RFP.") });
+    }
   });
 });
