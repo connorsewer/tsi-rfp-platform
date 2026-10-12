@@ -3,6 +3,7 @@ import { and, asc, desc, eq } from "drizzle-orm";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { responseConsistencyReaderTask } from "@/lib/ai-gateway/tasks/response-consistency-reader";
 import { defineJobKind, enqueue } from "@/lib/chain/queue";
+import type { ChargeFields } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
 import { COMPANY, TSI_COMPANIES } from "@/lib/rfp/entity";
 import { latestResponses } from "@/lib/domain/latest-version";
@@ -179,10 +180,10 @@ export async function readWholeResponse(db: Db, gateway: Pick<AiGateway, "genera
   return { at: e.event_at, by: actor_id, hash, answers: answers.length, findings };
 }
 
-/** Starts a read in the background unless one is already waiting or running. */
-export function startResponseRead(db: Db, gateway: AiGateway, rfp_id: string, actor_id: string): void {
+/** Starts a read in the background unless one is already waiting or running.With `charge`, a person who pressed for it pays (D-182); without, the app does. */
+export function startResponseRead(db: Db, gateway: AiGateway, rfp_id: string, actor_id: string, charge?: ChargeFields): void {
   if (isJobLive(latestJob(db, rfp_id))) return;
-  enqueue(db, { kind: READ_KIND, rfp_id, correlation_id: `final-qa-read-${rfp_id}-${Date.now()}`, progress_message: "Reading the whole response", payload: { actor_id } }, { gateway });
+  enqueue(db, { kind: READ_KIND, rfp_id, correlation_id: `final-qa-read-${rfp_id}-${Date.now()}`, progress_message: "Reading the whole response", payload: { actor_id, ...charge } }, { gateway });
 }
 
 defineJobKind(READ_KIND, {

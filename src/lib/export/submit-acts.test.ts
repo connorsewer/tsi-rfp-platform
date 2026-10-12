@@ -103,6 +103,16 @@ describe("Final QA", () => {
     expect(await preview(db, "final_qa_start", { rfp_id, note: "" })).toMatchObject({ ok: false, message: "1 of 1 question has no approved answer. Final QA starts when every question is approved." });
   });
 
+  it("charges a read or search pressed for to the presser (D-182)", async () => {
+    const { db, rfp_id } = seed("final_qa");
+    expect(await run(db, "response_read_again", { rfp_id }, BUTTON)).toMatchObject({ ok: true, message: "Reading the whole response." });
+    db.update(S.jobs).set({ status: "succeeded" }).run();
+    expect(await run(db, "placements_suggest", { rfp_id }, BUTTON)).toMatchObject({ ok: true });
+    const started = db.select().from(S.jobs).all();
+    expect(started.map((j) => j.kind)).toEqual([READ_KIND, PLACE_KIND]);
+    for (const j of started) expect(j.payload, j.kind).toMatchObject({ actor_id: "joanna.neal", spend_owner: "joanna.neal", via: "button" });
+  });
+
   it("refuses a second read or search while one is running", async () => {
     const { db, rfp_id } = seed("final_qa");
     expect(await preview(db, "response_read_again", { rfp_id })).toMatchObject({ says: "Read the whole response again: 1 approved answer, for conflicts" });

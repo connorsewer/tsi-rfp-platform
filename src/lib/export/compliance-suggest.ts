@@ -5,6 +5,7 @@ import { mapLimit } from "@/lib/concurrency";
 import { policy } from "@/config/policy";
 import { compliancePlacementTask } from "@/lib/ai-gateway/tasks/compliance-placement";
 import { defineJobKind, enqueue } from "@/lib/chain/queue";
+import type { ChargeFields } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
 import { jobs, workflow_events } from "@/lib/domain/schema";
 import { isJobLive, withExpiry } from "@/lib/extract/jobs";
@@ -142,11 +143,11 @@ export async function suggestPlacements(db: Db, gateway: Pick<AiGateway, "genera
   return placements;
 }
 
-/** Starts a run in the background unless one is waiting or running, or nothing is open. */
-export function startPlacements(db: Db, gateway: AiGateway, rfp_id: string, actor_id: string): { ok: boolean; message: string } {
+/** Starts a run in the background unless one is waiting or running, or nothing is open.With `charge`, a person who pressed for it pays (D-182); without, the app does. */
+export function startPlacements(db: Db, gateway: AiGateway, rfp_id: string, actor_id: string, charge?: ChargeFields): { ok: boolean; message: string } {
   if (isJobLive(latestJob(db, rfp_id))) return { ok: false, message: "Already looking." };
   if (!openInstructions(db, rfp_id).length) return { ok: false, message: "Every instruction is confirmed." };
-  enqueue(db, { kind: PLACE_KIND, rfp_id, correlation_id: `compliance-place-${rfp_id}-${Date.now()}`, progress_message: "Finding where instructions are met", payload: { actor_id } }, { gateway });
+  enqueue(db, { kind: PLACE_KIND, rfp_id, correlation_id: `compliance-place-${rfp_id}-${Date.now()}`, progress_message: "Finding where instructions are met", payload: { actor_id, ...charge } }, { gateway });
   return { ok: true, message: "Finding where each instruction is met." };
 }
 

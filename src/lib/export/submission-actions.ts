@@ -4,7 +4,9 @@ import { defineAction, type ActionPreview } from "@/lib/actions/define";
 import { digest } from "@/lib/actions/preview";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import { refusal } from "@/lib/actions/refusals";
+import { allowanceUsedUp } from "@/lib/ask/spend";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
+import { chargedToStarter } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
 import { CONFIRMATION_TYPE, FINAL_OUTCOME, SUBMISSION_METHOD } from "@/lib/domain/enums";
 import { rfp_opportunities } from "@/lib/domain/schema";
@@ -25,7 +27,8 @@ import { authorizeSubmission, confirmNoArtifacts, recordOutcome, recordReceipt, 
  * Slice C (WO-ask step 2) adds the rest of Submit. Final QA's sign-off, an instruction's place, "no
  * forms required" and the outcome are a person's word (rule 12), so they are confirm acts with no
  * tool. Starting final QA, reading the response again and suggesting places set off background
- * runs, so they go on a card the person presses. Those runs stay the app's, as they were.
+ * runs, so they go on a card the person presses. Final QA's own two reads stay the app's; reading
+ * again or suggesting places on a press is charged to the presser (D-182).
  */
 type Said = { ok: boolean; message: string };
 
@@ -165,10 +168,11 @@ export const SUBMISSION_ACTIONS = {
     undo: "none",
     input: z.object({ rfp_id }),
     preview: (i, { db }) => readPreview(db, i.rfp_id),
-    lasting: "The read runs a model on the app's own allowance, not yours, and its findings replace the last read's on Final QA.",
+    lasting: "The read runs a model, charged to you, and its findings replace the last read's on Final QA.",
     rfp: onRfp,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
-      startResponseRead(db, await gatewayOf(gateway), i.rfp_id, principal.actor_id);
+      if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance");
+      startResponseRead(db, await gatewayOf(gateway), i.rfp_id, principal.actor_id, chargedToStarter(principal.actor_id));
       return { ok: true, message: "Reading the whole response." };
     },
   }),
@@ -183,10 +187,13 @@ export const SUBMISSION_ACTIONS = {
     undo: "none",
     input: z.object({ rfp_id }),
     preview: (i, { db }) => placementsPreview(db, i.rfp_id),
-    lasting: "The search runs a model on the app's own allowance, not yours, and its suggestions replace the last ones on the Checklist.",
+    lasting: "The search runs a model, charged to you, and its suggestions replace the last ones on the Checklist.",
     rfp: onRfp,
     refresh: (i) => [`/rfps/${i.rfp_id}/submission`],
-    run: async (i, { db, principal, gateway }): Promise<Said> => startPlacements(db, await gatewayOf(gateway), i.rfp_id, principal.actor_id),
+    run: async (i, { db, principal, gateway }): Promise<Said> => {
+      if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance");
+      return startPlacements(db, await gatewayOf(gateway), i.rfp_id, principal.actor_id, chargedToStarter(principal.actor_id));
+    },
   }),
 
   /** Final QA's sign-off with a note. The RFP stays at final_qa until the submission is authorized. */
