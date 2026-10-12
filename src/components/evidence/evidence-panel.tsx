@@ -337,7 +337,7 @@ function RunCard({ data }: { data: RunEvidence }) {
                 <TextLink href={l.href} className="w-fit">
                   {l.label}
                 </TextLink>
-                {l.count ? <span className="tabular-nums">{l.count}</span> : <span className="text-tertiary">None</span>}
+                {l.count ? <span className="tabular-nums">{l.presence ? "Yes" : l.count}</span> : <span className="text-tertiary">None</span>}
               </li>
             ))}
           </ul>

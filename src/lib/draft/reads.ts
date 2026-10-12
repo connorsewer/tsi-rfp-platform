@@ -66,6 +66,8 @@ export function drafterReadsSentence(r: DrafterReads): string {
 export interface DraftReadLine {
   label: string;
   count: number;
+  /** Read as Yes or None rather than a count. */
+  presence?: true;
   href: string;
 }
 
@@ -89,7 +91,7 @@ export function draftRunReads(db: Db, run: { task_id: string; rfp_id: string | n
   return [
     { label: "Kick-off answers", count: of("kickoff_answer").length, href: at("/plan#kickoff-h") },
     ...(themes ? [{ label: "Win themes", count: themes.text.split("\n").filter((l) => l.startsWith("- ")).length, href: at("/plan") }] : []),
-    { label: "Drafting notes", count: of("drafting_notes").length, href: at("/drafting?notes=open") },
+    { label: "Drafting notes", count: of("drafting_notes").length, presence: true, href: at("/drafting?notes=open") },
     { label: "Buyer answers", count: of("buyer_answer_this_question").length + of("buyer_answer_whole_rfp").length, href: at("/qa") },
     { label: "Expert replies", count: of("expert_reply").length, href: at(requirement ? `/drafting?requirement=${encodeURIComponent(requirement)}` : "/drafting") },
   ];
