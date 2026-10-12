@@ -6,6 +6,7 @@ import { factProposals } from "@/lib/facts/proposals";
 import { factStewardship } from "@/lib/facts/stewardship";
 import { factValues, openFactRequests } from "@/lib/facts/fact-home";
 import { FactAsks } from "@/components/write/fact-asks";
+import { me } from "@/lib/shell/me";
 import { proofOf, registryOverlayView } from "@/lib/governance/registry";
 import { disagreeingAnswers, factLinkCounts, maybeRefreshFactLinks } from "@/lib/library/fact-links";
 import { peopleWhoLeft } from "@/lib/people/directory";
@@ -35,7 +36,7 @@ export default async function LibraryFactsPage() {
       {/* The registry view brings its own 24 px gutter (it fills the RFP pane edge to edge), so it bleeds to the frame's edge here, as the RFP list does. Design audit B14.
           The bleed matches #main's own gutter (app-shell), 16 px on a phone, so the page never scrolls sideways there. */}
       <div className="-mx-4 flex sm:-mx-6 min-h-0 flex-1 flex-col">
-        <FactsRegistryView rfpId={null} rows={rows} proposals={factProposals(db)} people={roster} asks={<FactAsks key="asks" requests={openFactRequests(db)} values={factValues(db, null)} />} />
+        <FactsRegistryView rfpId={null} rows={rows} proposals={factProposals(db)} people={roster} asks={<FactAsks key="asks" canAdd={(await me()).role === "super_admin"} requests={openFactRequests(db)} values={factValues(db, null)} />} />
       </div>
     </PageFrame>
   );

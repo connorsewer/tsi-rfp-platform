@@ -2,7 +2,7 @@ import { RequirementsView } from "@/components/extract/requirements-view";
 import { getDb } from "@/lib/domain/db";
 import { requirementsView } from "@/lib/extract/requirements-view";
 import { me } from "@/lib/shell/me";
-import { addArtifactAction, addRequirementAction, changeKindsAction, editRequirementAction, joinWithNextAction, readLibraryCoverage, recordGateDisposition, recordSuggestedPasses, removeRequirementAction, rereadAction } from "./actions";
+import { addArtifactAction, addRequirementAction, changeKindsAction, editRequirementAction, joinWithNextAction, proposeFactAction, readLibraryCoverage, recordGateDisposition, recordSuggestedPasses, removeRequirementAction, rereadAction } from "./actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { seesRfpEdits } from "@/lib/shell/who-can";
 
@@ -25,7 +25,7 @@ export default async function RequirementsPage({ params }: PageProps<"/rfps/[rfp
       recordPasses={canWrite ? recordSuggestedPasses : undefined}
       readCoverage={canWrite ? readLibraryCoverage : undefined}
       // AE-2, design C1: a viewer sees the list without the acts (the acts refuse a viewer anyway).
-      edit={!canWrite ? undefined : { add: addRequirementAction, save: editRequirementAction, remove: removeRequirementAction, addArtifact: addArtifactAction, kinds: changeKindsAction, join: joinWithNextAction, reread: rereadAction }}
+      edit={!canWrite ? undefined : { add: addRequirementAction, save: editRequirementAction, remove: removeRequirementAction, addArtifact: addArtifactAction, kinds: changeKindsAction, join: joinWithNextAction, reread: rereadAction, propose: proposeFactAction }}
     />
   );
 }

@@ -43,7 +43,7 @@ export const registryView = defineView({
         };
       }),
       values_here: factValues(db, rfp_id).map((v) => ({ fact: v.label, where: v.where, value: v.value_text, registry: v.registry, reason: v.reason, by: actorName(v.set_by), at: v.set_at })),
-      requests: openFactRequests(db).map((q) => ({ fact: q.label, now: q.value_text, asked: q.asked, reason: q.reason, by: actorName(q.requested_by), at: q.requested_at, changes_in_kb_file: q.kb })),
+      requests: openFactRequests(db).map((q) => ({ fact: q.label, now: q.value_text, asked: q.asked, reason: q.reason, by: actorName(q.requested_by), at: q.requested_at, changes_in_kb_file: q.kb, proposed_fact: q.proposed && { holds_it: q.proposed.holder_words, said_by: q.proposed.said_by } })),
       library_proposes: factProposals(db).map((p) => ({
         key: p.key,
         label: p.label,

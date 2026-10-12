@@ -159,10 +159,10 @@ export function useMoveOn<D = undefined>(restore?: (data: D) => void) {
  * DESIGN.md always-human act (design call B13): who an act records as, said in one place, on the line
  * above its button, in every form that records a person's act.
  */
-export function RecordsAs({ actorName, note, className }: { actorName: string; note?: React.ReactNode; className?: string }) {
+export function RecordsAs({ actorName, note, className, verb = "Records as" }: { actorName: string; note?: React.ReactNode; className?: string; verb?: string }) {
   return (
     <p className={cn("text-table text-muted-foreground", className)}>
-      Records as <span className="text-foreground"><Recorder fallback={actorName} /></span>
+      {verb} <span className="text-foreground"><Recorder fallback={actorName} /></span>
       {note}
     </p>
   );
@@ -176,9 +176,12 @@ export function ActFooter({
   missing,
   error,
   note,
+  verb,
 }: {
   act: string;
   actorName: string;
+  /** "Records as" unless the act is a proposal ("Proposed as", design audit C11). */
+  verb?: string;
   pending: boolean;
   /** What the act still needs, in words. */
   missing: string | null;
@@ -193,7 +196,7 @@ export function ActFooter({
         </FormError>
       )}
       <div className="flex flex-col items-start gap-2.5">
-        <RecordsAs actorName={actorName} note={note} />
+        <RecordsAs actorName={actorName} note={note} verb={verb} />
         <SubmitButton missing={missing} pending={pending}>
           {act}
         </SubmitButton>

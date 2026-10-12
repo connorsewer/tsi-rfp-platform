@@ -12,13 +12,15 @@ import type { FactRequestRow, FactValueRow } from "@/lib/facts/fact-home";
  * Writer view W2. What answer edits asked of the registry: a new value waiting on whoever keeps
  * the fact, and the values one RFP or line of business reads in place of the registry's.
  */
-export function FactAsks({ requests, values }: { requests: FactRequestRow[]; values: FactValueRow[] }) {
+export function FactAsks({ requests: all, values, canAdd = false }: { requests: FactRequestRow[]; values: FactValueRow[]; /** A super admin, who adds a proposed fact (D-194 3e). */ canAdd?: boolean }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [busy, setBusy] = useState<string | null>(null);
   // Design C1: a viewer reads the asks; deciding them is a writer's.
   const canWrite = useCanWrite();
-  if (!requests.length && !values.length) return null;
+  const requests = all.filter((r) => !r.proposed);
+  const proposed = all.filter((r) => r.proposed);
+  if (!all.length && !values.length) return null;
   const run = (key: string, act: () => Promise<{ ok: boolean; message: string }>) => {
     setBusy(key);
     start(async () => {
@@ -53,6 +55,31 @@ export function FactAsks({ requests, values }: { requests: FactRequestRow[]; val
                   </Button>
                   {r.kb && <span className="text-meta text-muted-foreground">This fact comes from the KB registry file, so the new value goes in there; close the request once it has.</span>}
                 </div>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {proposed.length > 0 && (
+        <section aria-label="Proposed facts" className="flex flex-col gap-1.5">
+          <p className="text-table font-semibold">Proposed facts</p>
+          <ul className="flex flex-col gap-2">
+            {proposed.map((r) => (
+              <li key={r.request_id} className="flex flex-col gap-1">
+                <span className="text-table text-pretty">
+                  {r.asked} <span className="text-muted-foreground">· holds it: {r.proposed!.holder_words.charAt(0).toLowerCase()}{r.proposed!.holder_words.slice(1)} · {r.requested_by}{r.proposed!.said_by ? `, who heard it from ${r.proposed!.said_by}` : ""}</span>
+                </span>
+                {r.reason && <span className="text-meta text-muted-foreground text-pretty">{r.reason.split(". ")[0]}</span>}
+                {canAdd && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button size="sm" variant="outline" disabled={pending && !on(`${r.request_id}:apply`)} pending={on(`${r.request_id}:apply`)} onClick={() => run(`${r.request_id}:apply`, () => decideFactRequestAct(r.request_id, "apply"))}>
+                      Add to the registry
+                    </Button>
+                    <Button size="sm" variant="ghost" disabled={pending && !on(`${r.request_id}:dismiss`)} pending={on(`${r.request_id}:dismiss`)} onClick={() => run(`${r.request_id}:dismiss`, () => decideFactRequestAct(r.request_id, "dismiss"))}>
+                      Don&apos;t add it
+                    </Button>
+                  </div>
+                )}
               </li>
             ))}
           </ul>

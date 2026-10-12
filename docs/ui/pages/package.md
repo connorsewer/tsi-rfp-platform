@@ -62,6 +62,7 @@ Requirements with the Gates filter on, a gate open in the side sheet and a citat
 | Reqs | Gate column | `GovernanceChip` dashed "suggested", or solid with name | `CLASSIFICATION_VERDICT`, `DISPOSITION_VERDICT` | `requirement_gates.system_classification`, `final_disposition`, `decided_by` | Solid chip replaces the suggestion once decided |
 | Gate sheet | Record gate disposition | `HumanActForm` in `Sheet` | `components/extract/gate-form.tsx` | `recordGateDisposition`: gate_id, final_disposition, notes, decided_by | `RadioGroup`, no default (today defaults to current value). Rationale required |
 | Gate sheet | Evidence summary | text + `CitationRef` + `ConfidenceMeter` | requirements page gates list | `system_rationale`, `gate_category`, `confidence`, citations | |
+| Gate sheet | Propose a fact (D-194 3e) | link standing alone, then a form | `components/extract/propose-fact.tsx` | `proposeFactAction` (`fact_propose`): gate_id, statement, holder, said_by | Only on a certification, insurance, licensing or security gate the system reads as unresolved or likely fail and nobody has decided (`proposable()`). What's true; What holds it (TSI, a TSI platform or system, a vendor or partner; no default); Who said so (optional); "Proposed as" above "Send for confirmation". Waits on Facts under Proposed facts for a super admin to add |
 | Reqs | Artifacts | rows under the Artifacts filter | submission artifacts panel | `required_artifacts`: name, provided, citations | SGI has 0; empty copy below |
 
 ## States

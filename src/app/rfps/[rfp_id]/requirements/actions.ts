@@ -67,3 +67,12 @@ export const removeArtifactAction = serverAction("artifact_remove", (rfp_id: str
 
 /** D-069: reads the library against every question, in the background. Jev only; nothing is drafted. */
 export const readLibraryCoverage = serverAction("requirement_read_coverage", (rfp_id: string) => ({ rfp_id }));
+
+/** D-194 3e: a fact someone heard, proposed on a gate, for a super admin to confirm on Facts. */
+export const proposeFactAction = serverAction("fact_propose", (rfp_id: string, formData: FormData) => ({
+  rfp_id,
+  gate_id: field(formData, "gate_id"),
+  statement: field(formData, "statement"),
+  holder: field(formData, "holder"),
+  said_by: field(formData, "said_by") || null,
+}));

@@ -1,3 +1,4 @@
+import { proposable } from "@/lib/facts/propose";
 import { readableLocator } from "@/lib/decide/decision-view";
 import { eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
@@ -36,6 +37,8 @@ export interface GateView {
   decided_at: string | null;
   notes: string | null;
   citations: CitationRef[];
+  /** D-194 3e: unmet for lack of TSI evidence, so a person can propose the fact. */
+  proposable: boolean;
 }
 
 export interface RequirementView {
@@ -195,6 +198,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
             decided_at: g.decided_at,
             notes: g.decision_notes,
             citations: cite(g.source_reference_ids),
+            proposable: proposable(g),
           }
         : null,
     };

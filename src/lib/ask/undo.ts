@@ -22,6 +22,7 @@ import { reverseOwners } from "@/lib/rfp/owner";
 import { DIRECTORY_REVERSERS } from "@/lib/people/directory-undo";
 import { reverseRename } from "@/lib/people/area-undo";
 import { TEAM_NOTE_REVERSERS } from "@/lib/decide/team-notes";
+import { PROPOSE_REVERSERS } from "@/lib/facts/propose";
 import { chargeOf, chargeTo } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventType } from "@/lib/domain/enums";
@@ -81,6 +82,7 @@ export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   "subject_area.renamed": reverseRename,
   // D-194: a note for the decision package.
   ...TEAM_NOTE_REVERSERS,
+  ...PROPOSE_REVERSERS,
 };
 
 /** The reverser for one event, when Undo this turn takes it: one of a kind it reverses, and one its reverser takes. */
@@ -229,6 +231,8 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
     }
     case "decision.team_note_added":
       return "Added a note for the decision package";
+    case "fact.new_proposed":
+      return `Proposed ${quoted(m.statement)} as a new fact`;
     default:
       return "A change";
   }

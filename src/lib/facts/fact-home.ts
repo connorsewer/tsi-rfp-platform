@@ -7,13 +7,14 @@ import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import type { Role } from "@/lib/auth/accounts";
 import type { Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
-import { fact_requests, fact_stewardship, fact_values, facts_registry, people, proposed_changes, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
+import { fact_requests, fact_stewardship, fact_values, facts_registry, people, proposed_changes, requirement_gates, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import { stripMarkers } from "@/lib/export/word-tags";
 import { candidatesFor, effectiveFacts, extractNumbers, factsForRfp, matchesFact, normalizeUnit, type NumberMention } from "@/lib/governance/numbers";
 import { editChanges } from "@/lib/library/edit-proposals";
 import { lobLabel } from "@/lib/library/labels";
 import { actorName } from "@/lib/shell/people";
-import { APP_SOURCE, changeFactValue } from "./stewardship";
+import { addFact, APP_SOURCE, changeFactValue } from "./stewardship";
+import { HOLDER_WORDS, HOLDERS, isNewFactId, newFactRow, proposalOf, proposeFact, proposeRefusal, SAID_BY_MAX, STATEMENT_MAX, type Holder } from "./propose";
 
 /**
  * Writer view W2, the facts half of "Where should the change live?" An accepted answer change
@@ -211,6 +212,8 @@ export interface FactRequestRow {
   requested_at: string;
   /** The fact changes in the KB file, not here. */
   kb: boolean;
+  /** D-194 3e: a fact nobody has registered yet, proposed on a gate, and what holds it. */
+  proposed: { holder: Holder; holder_words: string; said_by: string | null } | null;
 }
 
 /** Requests waiting on the people who keep the facts, oldest first, for the Facts page. */
@@ -219,10 +222,15 @@ export function openFactRequests(db: Db): FactRequestRow[] {
   if (!rows.length) return [];
   const facts = new Map(db.select().from(facts_registry).where(inArray(facts_registry.fact_id, rows.map((r) => r.fact_id))).all().map((f) => [f.fact_id, f]));
   const names = roster(db);
-  return rows.flatMap((r) => {
+  return rows.flatMap((r): FactRequestRow[] => {
     const f = facts.get(r.fact_id);
-    if (!f) return [];
-    return [{ request_id: r.request_id, fact_id: r.fact_id, label: f.label, value_text: f.value_text, asked: r.value_text, reason: r.reason, requested_by: actorName(r.requested_by, names), requested_at: r.requested_at, kb: f.source !== APP_SOURCE }];
+    const row = { request_id: r.request_id, fact_id: r.fact_id, asked: r.value_text, reason: r.reason, requested_by: actorName(r.requested_by, names), requested_at: r.requested_at };
+    if (!f) {
+      // A proposed fact has no registry row until a super admin adds it.
+      const p = proposalOf(db, r.fact_id);
+      return p ? [{ ...row, label: "New fact", value_text: "", kb: false, proposed: { ...p, holder_words: HOLDER_WORDS[p.holder] } }] : [];
+    }
+    return [{ ...row, label: f.label, value_text: f.value_text, kb: f.source !== APP_SOURCE, proposed: null }];
   });
 }
 
@@ -230,8 +238,14 @@ export function openFactRequests(db: Db): FactRequestRow[] {
 export function decideFactRequest(db: Db, input: { request_id: string; decision: "apply" | "dismiss"; actor_id: string; ids: readonly string[]; role: Role }): FactHomeResult {
   const r = db.select().from(fact_requests).where(eq(fact_requests.request_id, input.request_id)).get();
   if (!r || r.status !== "open") return { ok: false, message: "That request was already answered." };
-  if (!keeps(db, r.fact_id, input)) return { ok: false, message: "The person who keeps this fact, or a super admin, answers it." };
-  if (input.decision === "apply") {
+  if (!keeps(db, r.fact_id, input)) return { ok: false, message: isNewFactId(r.fact_id) ? "A super admin adds a proposed fact." : "The person who keeps this fact, or a super admin, answers it." };
+  const proposed = proposalOf(db, r.fact_id);
+  if (input.decision === "apply" && proposed) {
+    // D-194 3e: the person's words become the fact's name; what holds it, its value.
+    const row = newFactRow(r.value_text, proposed.holder);
+    const made = addFact(db, { ...row, where: r.reason ?? "Proposed on a gate", owner_id: null, actor_id: input.actor_id });
+    if (!made.ok) return made;
+  } else if (input.decision === "apply") {
     const changed = changeFactValue(db, { fact_id: r.fact_id, value_text: r.value_text, where: r.reason ?? "Asked for from an answer edit", actor_id: input.actor_id });
     if (!changed.ok) return changed;
   }
@@ -242,6 +256,7 @@ export function decideFactRequest(db: Db, input: { request_id: string; decision:
       .run();
     recordEvent(tx, { correlation_id: randomUUID(), event_type: "fact.request_decided", actor_type: "user", actor_id: input.actor_id, rfp_id: r.rfp_id, related_object_type: "fact", related_object_id: r.fact_id, metadata: { request_id: r.request_id, decision: input.decision, value_text: r.value_text } });
   });
+  if (proposed) return { ok: true, message: input.decision === "apply" ? `Added ${newFactRow(r.value_text, proposed.holder).label} to the registry. Gates read it the next time they are read.` : "Closed the proposal. Nothing was added." };
   return { ok: true, message: input.decision === "apply" ? `Changed to ${r.value_text}.` : "Closed the request. The fact keeps its value." };
 }
 
@@ -354,7 +369,17 @@ export function removeValuePreview(db: Db, input: { fact_id: string; scope: "rfp
 export function requestPreview(db: Db, input: { request_id: string; decision: "apply" | "dismiss" }, who: { ids: readonly string[]; role: Role }): Preview {
   const r = db.select().from(fact_requests).where(eq(fact_requests.request_id, input.request_id)).get();
   if (!r || r.status !== "open") return nope("That request was already answered.");
-  if (!keeps(db, r.fact_id, who)) return nope("The person who keeps this fact, or a super admin, answers it.");
+  if (!keeps(db, r.fact_id, who)) return nope(isNewFactId(r.fact_id) ? "A super admin adds a proposed fact." : "The person who keeps this fact, or a super admin, answers it.");
+  const proposed = proposalOf(db, r.fact_id);
+  if (proposed) {
+    const asker = actorName(r.requested_by, roster(db));
+    const row = newFactRow(r.value_text, proposed.holder);
+    return {
+      says: input.decision === "apply" ? `Add “${row.label}” to the registry (${row.value_text.toLowerCase()}), as ${asker} proposed` : `Close ${asker}'s proposal of “${row.label}”, adding nothing`,
+      shows: { fact: row.label, holds_it: HOLDER_WORDS[proposed.holder], said_by: proposed.said_by, proposed_by: asker, why: r.reason },
+      versions: { [`fact_requests:${r.request_id}`]: digest(r.status, r.value_text) },
+    };
+  }
   const fact = db.select().from(facts_registry).where(eq(facts_registry.fact_id, r.fact_id)).get();
   if (!fact) return nope("No registry fact with this id.");
   if (input.decision === "apply" && fact.source !== APP_SOURCE) return nope(`${fact.label} comes from the KB registry file. Change it there, then close the request.`);
@@ -402,6 +427,39 @@ export const FACT_HOME_ACTIONS = {
     preview: (i, { db, principal }) => removeValuePreview(db, i, { ids: ids(principal), role: principal.role }),
     lasting: "The kept value is gone; keeping it again starts from an answer's edit.",
     run: (i, { db, principal }) => removeFactValue(db, { ...i, actor_id: principal.actor_id, ids: ids(principal), role: principal.role }),
+  }),
+  /** D-194 3e: a fact someone heard, proposed on a gate that reads unmet for lack of TSI evidence. */
+  fact_propose: defineAction({
+    name: "fact_propose",
+    title: "Propose a fact on a gate",
+    describe:
+      "Proposes a fact TSI's registry doesn't have, on a certification, insurance, licensing or security gate the system can't read as met, for a super admin to confirm on Facts. Says what holds it: TSI, a TSI platform or system, or a vendor or partner. Nothing changes until it is confirmed.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id: z.string().min(1).describe("The RFP's id."),
+      gate_id: z.string().min(1).describe("The gate's id, from the RFP's Requirements page."),
+      statement: z.string().trim().min(1).max(STATEMENT_MAX).describe("What's true, in the person's words, naming what holds it: for example \"The Genesis contact center platform is FedRAMP Moderate authorized.\""),
+      holder: z.enum(HOLDERS).describe("What holds it: tsi for TSI itself, platform for a TSI platform or system, vendor for a vendor or partner."),
+      said_by: z.string().trim().max(SAID_BY_MAX).nullish().describe("Who said so and when, or null when the person didn't say."),
+    }),
+    editable: ["statement", "said_by"],
+    rfp: (i) => i.rfp_id,
+    refresh: (i) => [`/rfps/${i.rfp_id}/requirements`, "/content/facts"],
+    preview: (i, { db }) => {
+      const why = proposeRefusal(db, i);
+      if (why) return nope(why);
+      return {
+        says: `Propose “${i.statement.trim()}” (${HOLDER_WORDS[i.holder].toLowerCase()} holds it) for a super admin to confirm on Facts`,
+        shows: { statement: i.statement.trim(), holds_it: HOLDER_WORDS[i.holder], said_by: i.said_by?.trim() || null },
+        versions: { [`requirement_gates:${i.gate_id}`]: digest(db.select({ d: requirement_gates.final_disposition }).from(requirement_gates).where(eq(requirement_gates.gate_id, i.gate_id)).get()?.d ?? null) },
+      };
+    },
+    run: (i, { db, principal }): FactHomeResult => {
+      const r = proposeFact(db, principal, i);
+      return r.ok ? { ok: true, message: "Sent to a super admin to confirm on Facts. Nothing changes until they do." } : r;
+    },
   }),
   fact_request_decide: defineAction({
     name: "fact_request_decide",
