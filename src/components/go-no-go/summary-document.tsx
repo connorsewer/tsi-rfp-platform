@@ -3,6 +3,7 @@ import { citeText, type Part, type Row, type SummaryWords } from "@/lib/go-no-go
 import { cn } from "@/lib/utils";
 import { Tip } from "@/components/tsi/tip";
 import { TextLink } from "@/components/tsi/text-link";
+import { TeamNoteList } from "@/components/decide/team-notes";
 
 /**
  * The go/no-go summary as a document: one 68ch column, recommendation first, the words that leave
@@ -35,6 +36,15 @@ export function SummaryDocument({ words, cites, className }: { words: SummaryWor
         )}
         {words.rationale && <blockquote className="font-reading text-reading text-pretty text-secondary-text">&ldquo;{words.rationale}&rdquo;</blockquote>}
       </section>
+
+      {words.team.length > 0 && (
+        <section aria-labelledby="gng-team" className="flex flex-col gap-3">
+          <h2 id="gng-team" className="text-title-sm font-semibold">
+            From the team
+          </h2>
+          <TeamNoteList notes={words.team} />
+        </section>
+      )}
 
       {words.glance.length > 0 && (
         <section aria-labelledby="gng-glance" className="flex flex-col gap-3">

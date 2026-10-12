@@ -14,6 +14,7 @@ import { rfpIs } from "@/lib/rfp/state-words";
 import { latestPackage } from "./context";
 import { recordBidDecision } from "./decision";
 import { authorizePreDecisionWork } from "./predecision";
+import { addTeamNote, TEAM_NOTE_MAX } from "./team-notes";
 
 /**
  * The bid decision, defined once (WO-ask step 2, slice C). The page's buttons serve these through
@@ -104,7 +105,38 @@ function decide(revises: boolean) {
   };
 }
 
+const note = z
+  .string()
+  .trim()
+  .min(1, { error: "Write the note first." })
+  .max(TEAM_NOTE_MAX, { error: `Keep the note under ${TEAM_NOTE_MAX.toLocaleString("en-US")} characters.` });
+
 export const DECISION_ACTIONS = {
+  /** D-194: what a person knows that the RFP doesn't say, for the package to weigh. Undo appends its withdrawal. */
+  decision_note_add: defineAction({
+    name: "decision_note_add",
+    title: "Add a note for the decision package",
+    describe: "Adds a person's note to the RFP's Decision page, in their words, for the decision package to weigh the next time it is written.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({ rfp_id, note: note.describe("The note, in the person's own words: what they know about this bid that the RFP doesn't say.") }),
+    editable: ["note"],
+    preview: (i, { db }) => ({
+      says: `Add a note for the decision package: “${i.note}”`,
+      shows: { note: i.note },
+      versions: { [`decision:${i.rfp_id}`]: digest(latestPackage(db, i.rfp_id)?.decision_package_id ?? null) },
+    }),
+    rfp: onRfp,
+    refresh: (i) => [`/rfps/${i.rfp_id}/decision`],
+    run: (i, { db, principal }): Said =>
+      attempt(() => {
+        addTeamNote(db, principal, { rfp_id: i.rfp_id, text: i.note });
+        return latestPackage(db, i.rfp_id) ? "Note added. Generate a new version of the package for it to weigh the note." : "Note added. The decision package will weigh it when it's written.";
+      }),
+  }),
+
+
   /** D-067: the package runs as a background job; the stage bar carries its progress. */
   decision_package_run: defineAction({
     name: "decision_package_run",
