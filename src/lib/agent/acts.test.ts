@@ -483,6 +483,8 @@ describe("a confirm act an agent asks its person to do on its page (D-189, S2f-2
       review_link_send_to_owners: { ...any, content_item_ids: ["c-1"], fallback_person_id: null, due_at: null, note: "Check it." },
       review_link_create: { ...any, response_item_id: "a-1", reviewer_person_id: "p-1", requested_action: null, due_at: null },
       review_link_withdraw: { ...any, review_id: "r-1" },
+      // Conversion slice D: a recheck link is a person's to make on Today.
+      recheck_packet_make: { owner_id: "p-1" },
     };
     const names = definitions().filter(askable).map((d) => d.name);
     expect(names.sort()).toEqual(Object.keys(inputs).sort());

@@ -61,12 +61,19 @@ const SOURCES: Record<string, Source[]> = {
     { file: `${VIEW}/library-facts.ts`, returns: /library_proposes: factProposals\(db\)\.map\(\(p\) => \(\{\n        key: p\.key,/ },
     { file: `${VIEW}/registry.ts`, returns: /library_proposes: factProposals\(db\)\.map\(\(p\) => \(\{\n        key: p\.key,/ },
   ],
+  // Conversion slice D: an RFP's lead and writers, and the person an expert-directory act names, come from the People list.
+  lead_id: [{ file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ }],
+  writer_id: [{ file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ }],
+  proposal_writer_ids: [{ file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ }],
+  person_id: [{ file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ }],
 };
 
 /** Ids an act takes that no view or search returns, each with where it comes from instead. */
 const ELSEWHERE: Record<string, string> = {
   scope_id: "A fact value's scope is an RFP's id or a line of business, both read on Facts beside the value.",
   to: "Only a person picked with @ in the person's own message (S2d-3); a found or read id is refused.",
+  // Conversion slice D.
+  zoho_record_id: "Today's button sends it; Ask sends null, which takes the RFP's one open \"same RFP?\" question, named on the RFP's page.",
 };
 
 const idFields = () =>

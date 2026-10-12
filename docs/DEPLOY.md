@@ -95,7 +95,7 @@ Railway's Hobby plan has no volume backups, so the app makes its own. Each night
 ### One-time setup (Connor)
 
 1. Railway › TSI RFX Platform › production › **Create › Bucket**. Any name and region.
-2. Open the bucket › **Credentials**. Under the presets, pick the one that adds its variables to the **tsi-rfp-platform** service (`BUCKET`, `ENDPOINT`, `ACCESS_KEY_ID`, `SECRET_ACCESS_KEY`, `REGION`). If the tab says the bucket uses path-style URLs, also add `BUCKET_URL_STYLE` = `path` to the service.
+2. Open the bucket › **Credentials**. Under the presets, pick the one that adds its variables to the **tsi-rfp-platform** service (`BUCKET`, `ENDPOINT`, `ACCESS_KEY_ID`, `SECRET_ACCESS_KEY`, `REGION`, or the AWS SDK preset's `AWS_S3_BUCKET_NAME`, `AWS_ENDPOINT_URL`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION`; either works). If the tab says the bucket uses path-style URLs, also add `BUCKET_URL_STYLE` = `path` to the service.
 3. Deploy the staged changes. Then in the app, Settings › System › Backups › **Back up now**, then **Test the latest backup**. The test downloads the newest backup, opens it to the side and counts its RFPs, library entries and files; the site is never touched.
 
 ### Restoring

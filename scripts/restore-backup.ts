@@ -20,7 +20,7 @@ import { bucketConfig, getFile, list } from "@/lib/backup/s3";
 async function main() {
   const [command, day] = process.argv.slice(2);
   const cfg = bucketConfig();
-  if (!cfg) throw new Error("No backup bucket is set up: BUCKET, ENDPOINT, ACCESS_KEY_ID and SECRET_ACCESS_KEY must be on the service.");
+  if (!cfg) throw new Error("No backup bucket is set up: BUCKET, ENDPOINT, ACCESS_KEY_ID and SECRET_ACCESS_KEY (or their AWS_ preset names) must be on the service.");
 
   if (command === "list") {
     const objects = (await list(cfg, PREFIX)).sort((a, b) => a.key.localeCompare(b.key));

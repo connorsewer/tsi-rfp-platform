@@ -39,6 +39,9 @@ const personName = (db: Db, id: string | null) => (id ? (db.select({ name: peopl
 /** A person's choice, as the header sends it: an id, "none" to clear, blank to keep. Ask's null keeps too. */
 const choice = (what: string) => z.string().nullish().describe(`The ${what}'s person id, from People, "none" to clear it, or null to keep who it is.`);
 
+/** The RFP's open "same RFP?" question: the one Today's button names, or, from Ask, its only one. */
+const openMatch = (db: Db, i: { rfp_id: string; zoho_record_id?: string | null }) => openMatchSuggestions(db).find((s) => s.rfp_id === i.rfp_id && (!i.zoho_record_id || s.zoho_record_id === i.zoho_record_id));
+
 function ownerPreview(db: Db, i: { rfp_id: string; owner_id?: string | null; lead_id?: string | null; writer_id?: string | null }): Preview {
   const rfp = rfpRow(db, i.rfp_id);
   if (!rfp) return refusal("act_rfp_missing");
@@ -288,23 +291,29 @@ export const WORK_ACTIONS = {
     undo: "none",
     input: z.object({
       rfp_id,
-      zoho_record_id: z.string().min(1).describe("The CRM record's id, from the RFP's \"same RFP?\" question on Today."),
+      zoho_record_id: z.string().nullish().describe("The CRM record's id, as Today's question sends it, or null for the RFP's one open \"same RFP?\" question."),
       same: z.boolean({ error: "Pick whether they're the same RFP." }).describe("true when they are the same bid."),
     }),
     rfp: onRfp,
     refresh: everywhere,
     preview: (i, { db }): Preview => {
-      const open = openMatchSuggestions(db).find((s) => s.zoho_record_id === i.zoho_record_id && s.rfp_id === i.rfp_id);
+      const open = openMatch(db, i);
       if (!open) return nope("That question was already answered, or one of the two RFPs has closed.");
-      const copy = i.same ? copyHolding(db, i.zoho_record_id) : null;
+      const copy = i.same ? copyHolding(db, open.zoho_record_id) : null;
       const closes = copy && copy.rfp_id !== i.rfp_id ? `, and close ${copy.rfp_name}, the copy the CRM sync added, as a duplicate` : "";
       return {
         says: i.same ? `Tie the CRM record ${quoted(open.crm_name)} to ${open.rfp_name}${closes}` : `Keep the CRM record ${quoted(open.crm_name)} apart from ${open.rfp_name}`,
         shows: { crm: open.crm_name, crm_issuer: open.crm_issuer, rfp: open.rfp_name, same: i.same },
-        versions: { [`crm_match:${i.zoho_record_id}`]: digest(open.rfp_id, copy?.rfp_id ?? null, copy?.lifecycle_state ?? null) },
+        versions: { [`crm_match:${open.zoho_record_id}`]: digest(open.rfp_id, copy?.rfp_id ?? null, copy?.lifecycle_state ?? null) },
+        // The record's name and buyer are the CRM's words.
+        from: "crm_note",
       };
     },
     lasting: "Nobody is asked again: tied, the next sync links the record here, and kept apart, it comes in as its own RFP.",
-    run: (i, { db, principal }): Said => decideMatch(db, { zoho_record_id: i.zoho_record_id, rfp_id: i.rfp_id, same: i.same, actor_id: principal.actor_id }),
+    run: (i, { db, principal }): Said => {
+      const zoho_record_id = i.zoho_record_id || openMatch(db, i)?.zoho_record_id;
+      if (!zoho_record_id) return { ok: false, message: "That question was already answered, or one of the two RFPs has closed." };
+      return decideMatch(db, { zoho_record_id, rfp_id: i.rfp_id, same: i.same, actor_id: principal.actor_id });
+    },
   }),
 };
