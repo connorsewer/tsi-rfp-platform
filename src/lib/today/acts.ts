@@ -217,6 +217,9 @@ function dueTextFor(dueAt: string | null, dueLabel: string | null, now: Date): {
   return { dueText: weekdayDate(dueAt), dueNow: false };
 }
 
+/** Sidebar v2: an RFP's deadline in Today's own due words ("Today", "Overdue", "Fri, Oct 16"), so the rail and Today never disagree. Null with no deadline. */
+export const dueWords = (dueAt: string | null, now: Date): string | null => (dueAt ? dueTextFor(dueAt, null, now).dueText : null);
+
 /** The nearest submission deadline among some RFPs, or null. */
 function earliestDeadline(db: Db, rfpIds: string[]): string | null {
   if (!rfpIds.length) return null;

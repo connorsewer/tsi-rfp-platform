@@ -455,8 +455,10 @@ export function loadTurn(db: Db, principal: Principal, turn_id: string, opts: { 
 }
 
 /** This person's conversations, most recent first, for the panel's list. Nobody else's. */
-export function conversationsFor(db: Db, principal: Principal, limit = 30): Conversation[] {
-  return db.select().from(ask_conversations).where(eq(ask_conversations.actor_id, principal.actor_id)).orderBy(desc(ask_conversations.updated_at)).limit(limit).all();
+export function conversationsFor(db: Db, principal: Pick<Principal, "actor_id">, limit = 30, { pinnedFirst = false } = {}): Conversation[] {
+  // Sidebar v2: the rail lists pinned conversations first among the person's last few.
+  const order = pinnedFirst ? [sql`${ask_conversations.pinned_at} is null`, desc(ask_conversations.updated_at)] : [desc(ask_conversations.updated_at)];
+  return db.select().from(ask_conversations).where(eq(ask_conversations.actor_id, principal.actor_id)).orderBy(...order).limit(limit).all();
 }
 
 /** A tool call's part is history once it has an outcome; one cut off mid-call is left out, so the model never sees a call without its result. */

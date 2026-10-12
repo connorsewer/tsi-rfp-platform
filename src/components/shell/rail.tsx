@@ -4,17 +4,26 @@ import { PanelLeft, Rows3, Rows4 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
+import type { FocusEvent, PointerEvent, ReactNode } from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { Avatar } from "@/components/tsi/avatar";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { NAV_GROUPS, type NavItem, type RailCountKey } from "./nav";
+import { RAIL_GROUPS, WAITING_WORDS } from "@/lib/shell/nav";
+import type { RailRfp } from "@/lib/shell/rail-rfps";
+import type { RailConversation } from "@/lib/shell/state";
 import type { Density } from "./prefs";
 import { PersonMenu } from "./person-menu";
 import { ThemeMenu } from "./theme-menu";
 
 export interface RailProps {
   counts: Record<RailCountKey, number>;
+  /** Sidebar v2: the person's RFPs and Ask conversations, under the places. Each group shows only with rows, and only in the expanded rail. */
+  rfps?: RailRfp[];
+  /** The RFPs are every live one (a super admin's), so the group is "Live RFPs", not "Your RFPs". */
+  rfpsAll?: boolean;
+  conversations?: RailConversation[];
   actorName: string;
   /**
    * D-089. The person menu: their role and the act that signs them out (both null with sign-in
@@ -37,19 +46,22 @@ function isActive(item: NavItem, pathname: string, search: string) {
 }
 
 /** docs/ui/pages/shell.md Rail: light, 224 px, collapses to 52 px with [. */
-export function Rail({ counts, actorName, account, collapsed, density, onToggleCollapsed, onToggleDensity, onNavigate, inSheet }: RailProps) {
+export function Rail({ counts, rfps = [], rfpsAll = false, conversations = [], actorName, account, collapsed, density, onToggleCollapsed, onToggleDensity, onNavigate, inSheet }: RailProps) {
   const pathname = usePathname();
   const search = useSearchParams().toString();
   const narrow = collapsed && !inSheet;
+  // Audit condition 2: one aria-current in Main. On an RFP with a row of its own, the row is current and the RFPs place isn't.
+  const onRfp = /^\/rfps\/([^/]+)/.exec(pathname)?.[1] ?? null;
+  const rowRfp = !narrow && onRfp && rfps.some((r) => r.id === onRfp) ? onRfp : null;
 
   return (
-    <div className={cn("flex h-full flex-col gap-0.5 bg-surface-subtle px-2 py-3", !inSheet && "border-r border-border", narrow ? "w-[52px]" : "w-[224px]")}>
+    <div className={cn("flex h-full min-h-0 flex-col gap-0.5 bg-surface-subtle px-2 py-3", !inSheet && "border-r border-border", narrow ? "w-[52px]" : "w-[224px]")}>
       {/* Design audit B10: the logo is the first link of the Main landmark, not loose content above it. */}
-      <nav aria-label="Main" className="flex flex-col gap-0.5">
+      <nav aria-label="Main" className="flex min-h-0 flex-1 flex-col">
         <Link
           href="/today"
           onClick={onNavigate}
-          className={cn("mb-2 flex h-7 items-center gap-2 rounded-sm px-2 focus-visible:focus-ring", narrow && "justify-center px-0")}
+          className={cn("mb-1 flex h-7 shrink-0 items-center gap-2 rounded-sm px-2 focus-visible:focus-ring", narrow && "justify-center px-0")}
         >
           {narrow ? (
             <Image src="/brand/tsi-symbol.png" alt="TSI RFX, Today" width={18} height={18} className="size-[18px] object-contain" />
@@ -62,14 +74,15 @@ export function Rail({ counts, actorName, account, collapsed, density, onToggleC
           )}
         </Link>
 
-        <div className="flex flex-col gap-0.5">
+        {/* Audit condition 1: the places and groups scroll; the logo and footer stay. The scroller spans the rail's padding, so a focus ring (2 px out, 2 px offset) is never clipped (DESIGN.md Colors). */}
+        <div className="-mx-2 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-2 py-1">
           {NAV_GROUPS.map((group, gi) => (
             <div key={group.label ?? gi} className="flex flex-col gap-0.5">
               {group.label && !narrow && <p className="px-2 pt-3 pb-1 text-label-xs font-medium text-tertiary">{group.label}</p>}
               {group.label && narrow && <div aria-hidden className="mx-2 my-2 h-px bg-border" />}
               <ul aria-label={group.label ?? "Work"} className="flex flex-col gap-0.5">
                 {group.items.map((item) => {
-                  const active = isActive(item, pathname, search);
+                  const active = !(rowRfp && item.href === "/rfps") && isActive(item, pathname, search);
                   const count = item.count ? counts[item.count] : undefined;
                   const showCount = count !== undefined && (count > 0 || item.count === "review");
                   const Icon = item.icon;
@@ -111,6 +124,21 @@ export function Rail({ counts, actorName, account, collapsed, density, onToggleC
               </ul>
             </div>
           ))}
+          {!narrow && rfps.length > 0 && (
+            <RailGroup label={rfpsAll ? RAIL_GROUPS.allRfps : RAIL_GROUPS.rfps}>
+              {rfps.map((r) => (
+                <RailRow key={r.id} href={`/rfps/${r.id}`} name={r.name} meta={r.due} waiting={r.waiting} current={r.id === rowRfp} onNavigate={onNavigate} />
+              ))}
+            </RailGroup>
+          )}
+          {!narrow && conversations.length > 0 && (
+            <RailGroup label={RAIL_GROUPS.conversations}>
+              {conversations.map((c) => (
+                // C3: a conversation opens in the dock and the page stays where it is.
+                <RailRow key={c.id} href={withAsk(pathname, search, c.id)} name={c.title} waiting={c.waiting} scroll={false} onNavigate={onNavigate} />
+              ))}
+            </RailGroup>
+          )}
         </div>
       </nav>
 
@@ -168,5 +196,84 @@ export function Rail({ counts, actorName, account, collapsed, density, onToggleC
         </div>
       </div>
     </div>
+  );
+}
+
+/** The page as it is, with `ask` naming the conversation (keep-dock.ts reads it; `askv` keeps Ask's size). */
+function withAsk(pathname: string, search: string, id: string): string {
+  const q = new URLSearchParams(search);
+  q.set("ask", id);
+  return `${pathname}?${q.toString()}`;
+}
+
+function RailGroup({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-0.5">
+      <p className="px-2 pt-3 pb-1 text-label-xs font-medium text-tertiary">{label}</p>
+      <ul aria-label={label} className="flex flex-col gap-0.5">
+        {children}
+      </ul>
+    </div>
+  );
+}
+
+/**
+ * A truncated name gets its full words as a tooltip; one that fits doesn't. Measured as the pointer or focus arrives, so nothing runs per render.
+ * The title is set on the element on purpose, not through state: whether a name is cut depends on layout, which React can't know at render.
+ */
+function fullNameWhenCut(e: PointerEvent<HTMLAnchorElement> | FocusEvent<HTMLAnchorElement>) {
+  const link = e.currentTarget;
+  const text = link.querySelector<HTMLElement>("[data-rail-name]");
+  if (!text) return;
+  if (text.scrollWidth > text.clientWidth) link.title = text.textContent ?? "";
+  else link.removeAttribute("title");
+}
+
+/**
+ * Sidebar v2: one row in "Your RFPs" or "Conversations". A link and nothing else (H4). The blue dot
+ * is the rail's one marker: something here is the person's to do now. Its words are the Ask
+ * button's, so the row reads "Denver Health, Today, something is waiting for you".
+ */
+function RailRow({
+  href,
+  name,
+  meta,
+  waiting,
+  current,
+  scroll,
+  onNavigate,
+}: {
+  href: string;
+  name: string;
+  meta?: string | null;
+  waiting: boolean;
+  current?: boolean;
+  scroll?: boolean;
+  onNavigate?: () => void;
+}) {
+  return (
+    <li>
+      <Link
+        href={href}
+        scroll={scroll}
+        onClick={onNavigate}
+        onPointerEnter={fullNameWhenCut}
+        onFocus={fullNameWhenCut}
+        aria-current={current ? "page" : undefined}
+        aria-label={[name, meta, waiting && WAITING_WORDS].filter(Boolean).join(", ")}
+        className={cn(
+          "flex h-7 items-center gap-2 rounded-sm px-2 text-table text-muted-foreground transition-colors duration-(--dur-1) hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring",
+          current && "bg-surface font-medium text-foreground shadow-raised ring-1 ring-border hover:bg-surface",
+        )}
+      >
+        <span aria-hidden className="grid size-4 shrink-0 place-items-center">
+          {waiting && <span data-waiting className="size-1.5 rounded-full bg-activity" />}
+        </span>
+        <span data-rail-name className="min-w-0 flex-1 truncate">
+          {name}
+        </span>
+        {meta && <span className="shrink-0 text-meta text-tertiary tabular-nums">{meta}</span>}
+      </Link>
+    </li>
   );
 }
