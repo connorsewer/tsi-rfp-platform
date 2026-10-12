@@ -5,6 +5,7 @@ import { IntakeList } from "@/components/intake/intake-list";
 import { ClassifyButton, IntakeDecisionForm } from "@/components/intake/review-form";
 import { RouteStatusLine } from "@/components/intake/route-status";
 import { routeLinkAgain } from "@/app/intake/actions";
+import { isAskReference } from "@/lib/intake/intake-actions";
 import { seesSuperAdminEdits } from "@/lib/shell/me";
 import { seesWriterEdits } from "@/lib/shell/who-can";
 import { WhoCan } from "@/components/shell/who-can";
@@ -335,7 +336,9 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
                   ["How it arrived", label(row.source_channel)],
                   ["Source", row.source_name === DEMO_SOURCE_NAME ? "Seeded demo row" : (row.source_name ?? "Not recorded")],
                   ...(row.portal_name ? ([["Portal", <>{row.portal_name}{row.portal_url && <span className="block text-meta break-all text-muted-foreground">{row.portal_url}</span>}</>]] as Array<[string, React.ReactNode]>) : []),
-                  ...(row.raw_message_reference
+                  ...(isAskReference(row.raw_message_reference)
+                    ? ([["Added", "From Ask, in the words of whoever added it"]] as Array<[string, React.ReactNode]>)
+                    : row.raw_message_reference
                     ? ([
                         [
                           "Message ID",

@@ -13,7 +13,7 @@ import type { GateKind } from "./action-scan";
  * the act itself; the branch says its own refusal when it is reached.
  */
 const BRANCH_ONLY: Record<string, { gates: GateKind[]; why: string }> = {
-  "app/intake/actions.ts review": { gates: ["superAdmin", "operator"], why: "only when routing to someone new who isn't on the list yet" },
+  // Intake's review had one (adding someone new to route to); that is `addRoutePerson` now (WO-ask, slice D).
 };
 
 const WHO: Record<Exclude<GateKind, "reader">, string> = {

@@ -419,6 +419,12 @@ export interface AreaKey {
 const sameArea = (r: OwnerRow, a: AreaKey) => r.domain === a.domain && (r.subdomain ?? null) === (a.subject ?? null) && (r.line_of_business ?? null) === (a.line_of_business ?? null);
 const areaName = (a: AreaKey) => a.subject ?? a.domain.replace(/_/g, " ");
 
+/** A subject area's current rows (owner and backup), for an act that names it (WO-ask, slice D). */
+export const areaRows = (db: Db, a: AreaKey): OwnerRow[] => currentRows(db, a.domain).filter((r) => sameArea(r, a));
+/** Whether another current area under the same line already holds this name, as rename and add refuse. */
+export const areaNameTaken = (db: Db, name: string, line_of_business: string | null, besides: readonly OwnerRow[] = []) =>
+  currentRows(db).some((r) => !besides.some((b) => b.domain_owner_id === r.domain_owner_id) && (r.subdomain ?? "").toLowerCase() === name.toLowerCase() && (r.line_of_business ?? null) === (line_of_business ?? null));
+
 /**
  * Change who owns or backs up a subject area, or clear the backup (`person_id: null`). Naming
  * the current backup as owner moves them up and leaves the backup open. The replaced row is
@@ -486,7 +492,7 @@ export function renameSubjectArea(db: Db, input: AreaKey & { to: string; actor_i
   if (currentRows(db).some((r) => !rows.includes(r) && (r.subdomain ?? "").toLowerCase() === to.toLowerCase() && (r.line_of_business ?? null) === (input.line_of_business ?? null)))
     return { ok: false, message: `${to} is already a subject area.` };
   db.update(domain_owners).set({ subdomain: to }).where(inArray(domain_owners.domain_owner_id, rows.map((r) => r.domain_owner_id))).run();
-  logEvent(db, { event_type: "subject_area.renamed", actor_id: input.actor_id, previous_state: input.subject, new_state: to, related_object_type: "subject_area", related_object_id: rows[0].domain_owner_id, metadata: { domain: input.domain, line_of_business: input.line_of_business } });
+  logEvent(db, { event_type: "subject_area.renamed", actor_id: input.actor_id, previous_state: input.subject, new_state: to, related_object_type: "subject_area", related_object_id: rows[0].domain_owner_id, metadata: { domain: input.domain, line_of_business: input.line_of_business, ids: rows.map((r) => r.domain_owner_id) } });
   return { ok: true, message: `Renamed to ${to}.` };
 }
 

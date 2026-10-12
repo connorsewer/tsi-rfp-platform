@@ -20,6 +20,10 @@ import { DIRECTORY_ACTIONS } from "@/lib/people/directory-actions";
 import { PACKAGE_ACTIONS } from "@/lib/ingest/package-actions";
 import { DECISION_ACTIONS } from "@/lib/decide/decision-actions";
 import { STEP_ACTIONS } from "@/lib/chain/step-actions";
+import { INTAKE_ACTIONS } from "@/lib/intake/intake-actions";
+import { AREA_ACTIONS } from "@/lib/people/area-actions";
+import { CRM_ACTIONS } from "@/lib/crm/crm-actions";
+import { PORTAL_ACTIONS } from "@/lib/portals/portal-actions";
 import { DEBRIEF_ACTIONS } from "@/lib/outcomes/debrief-actions";
 import { FIELD_ACTIONS } from "@/lib/extract/field-actions";
 import { LIBRARY_ACTIONS } from "@/lib/library/library-actions";
@@ -55,6 +59,10 @@ export const REGISTRY = {
   ...PACKAGE_ACTIONS,
   ...DECISION_ACTIONS,
   ...STEP_ACTIONS,
+  ...INTAKE_ACTIONS,
+  ...AREA_ACTIONS,
+  ...CRM_ACTIONS,
+  ...PORTAL_ACTIONS,
   ...DEBRIEF_ACTIONS,
   ...FIELD_ACTIONS,
   ...LIBRARY_ACTIONS,

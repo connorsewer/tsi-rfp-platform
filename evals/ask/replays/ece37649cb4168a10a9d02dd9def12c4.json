@@ -1,0 +1,79 @@
+{
+ "key": "ece37649cb4168a10a9d02dd9def12c4",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00b2ad1e8c92b26d006acd25d6206887d291c248671e4d9790",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00b2ad1e8c92b26d006acd25d6206887d291c248671e4d9790",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00b2ad1e8c92b26d006acd25d6206887d291c248671e4d9790",
+   "delta": "Yes. **From RFPs has seven answers waiting.** [[/content/inbox]] I’d look at these first:\n\n- The Saskatchewan RBAC answer is held by two flags: a blocked HITRUST claim and a headcount claim that conflicts with the registry. Check those before reusing it. [[response_item:⟨id:7⟩]]\n- The Cedar Plains disputes answer is offered as an update to an approved library entry, but names the client. Review the wording before adding it to the library. [[response_item:⟨id:4⟩]]\n- Two other answers are offered as updates to existing entries: Lakeview’s call-recording consent answer and Cedar Plains’ disputes answer. Their close matches have not been read by the fact checker. [[response_item:⟨id:11⟩]][[response_item:⟨id:4⟩]]\n\nThe expert reply on hosted-system availability also warrants care: it reports no unplanned outage in twelve months but says TSI does **not** commit to a monthly uptime figure. [[sme_question:⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00b2ad1e8c92b26d006acd25d6206887d291c248671e4d9790",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00b2ad1e8c92b26d006acd25d6206887d291c248671e4d9790",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22206,
+     "noCache": 3,
+     "cacheRead": 22003,
+     "cacheWrite": 200
+    },
+    "outputTokens": {
+     "total": 304,
+     "text": 304,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22206,
+     "input_tokens_details": {
+      "cache_write_tokens": 200,
+      "cached_tokens": 22003
+     },
+     "output_tokens": 304,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22510
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00b2ad1e8c92b26d006acd25d505e887d2851fe435289d9e47",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

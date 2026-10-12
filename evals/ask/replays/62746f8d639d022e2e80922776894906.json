@@ -1,0 +1,79 @@
+{
+ "key": "62746f8d639d022e2e80922776894906",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_007ae603fb496b89006acd016bde3c87d2a3124f5eab53a46b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_007ae603fb496b89006acd016bde3c87d2a3124f5eab53a46b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_007ae603fb496b89006acd016bde3c87d2a3124f5eab53a46b",
+   "delta": "Drafted a question to Xena Patel asking how hosted-system availability is measured, including the period, calculation, and exclusions. It is waiting on Review for a person to approve sending it. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/review]] Undo this turn reverses the draft."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_007ae603fb496b89006acd016bde3c87d2a3124f5eab53a46b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_007ae603fb496b89006acd016bde3c87d2a3124f5eab53a46b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17493,
+     "noCache": 3,
+     "cacheRead": 17142,
+     "cacheWrite": 348
+    },
+    "outputTokens": {
+     "total": 106,
+     "text": 106,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17493,
+     "input_tokens_details": {
+      "cache_write_tokens": 348,
+      "cached_tokens": 17142
+     },
+     "output_tokens": 106,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17599
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_007ae603fb496b89006acd016a9d0887d2a980387dec848014",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

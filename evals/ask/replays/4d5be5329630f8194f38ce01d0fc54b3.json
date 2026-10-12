@@ -1,0 +1,73 @@
+{
+ "key": "4d5be5329630f8194f38ce01d0fc54b3",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09346e48cfa4a8fe006acd24de89cc87d2ad024efd650811c3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09346e48cfa4a8fe006acd24de89cc87d2ad024efd650811c3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09346e48cfa4a8fe006acd24de89cc87d2ad024efd650811c3",
+   "delta": "Question 4.3 requires the proponent to store **all City data in Canada**. Your answer should explain how TSI would meet that requirement; the question has no draft answer yet. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09346e48cfa4a8fe006acd24de89cc87d2ad024efd650811c3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09346e48cfa4a8fe006acd24de89cc87d2ad024efd650811c3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4501,
+     "noCache": 3,
+     "cacheRead": 3619,
+     "cacheWrite": 879
+    },
+    "outputTokens": {
+     "total": 99,
+     "text": 99,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 4501,
+     "input_tokens_details": {
+      "cache_write_tokens": 879,
+      "cached_tokens": 3619
+     },
+     "output_tokens": 99,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 4600
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09346e48cfa4a8fe006acd24dda40887d287e82cd38899b6c5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -57,14 +57,15 @@ export const ACTION_GATES: Record<string, GateSet> = {
   // app/content/search/actions.ts
   "app/content/search/actions.ts composeLibraryAnswer": ["reader"],
   // app/intake/actions.ts
-  "app/intake/actions.ts addToRfp": ["acting"],
+  "app/intake/actions.ts addRoutePerson": ["operator", "superAdmin"],
+  "app/intake/actions.ts addToRfp": ["writer"],
   "app/intake/actions.ts checkMailbox": ["writer"],
   "app/intake/actions.ts classify": ["writer"],
   "app/intake/actions.ts classifyWaiting": ["writer"],
-  "app/intake/actions.ts convert": ["acting"],
-  "app/intake/actions.ts createIntake": ["acting"],
+  "app/intake/actions.ts convert": ["writer"],
+  "app/intake/actions.ts createIntake": ["writer"],
   "app/intake/actions.ts importEmailFiles": ["acting"],
-  "app/intake/actions.ts review": ["acting", "operator", "superAdmin"],
+  "app/intake/actions.ts review": ["writer"],
   "app/intake/actions.ts routeLinkAgain": ["writer"],
   // app/onboarding-actions.ts
   "app/onboarding-actions.ts answerHowAction": [],
@@ -245,7 +246,7 @@ export const ACTION_GATES: Record<string, GateSet> = {
   "app/settings/crm/actions.ts previewCrmSync": ["writer"],
   "app/settings/crm/actions.ts previewCrmWrite": ["writer"],
   "app/settings/crm/actions.ts runCrmImport": ["acting"],
-  "app/settings/crm/actions.ts runCrmSync": ["acting"],
+  "app/settings/crm/actions.ts runCrmSync": ["writer"],
   "app/settings/crm/actions.ts runCrmWrite": ["operator"],
   "app/settings/crm/actions.ts setCrmWriteAction": ["operator"],
   // app/settings/password-actions.ts: a person's own password, any role (G-07a).
@@ -283,7 +284,7 @@ export const ACTION_GATES: Record<string, GateSet> = {
   "app/settings/system/labels/actions.ts undoLabelAction": ["writer"],
   // app/settings/system/portals/actions.ts
   "app/settings/system/portals/actions.ts previewPortalWatch": ["writer"],
-  "app/settings/system/portals/actions.ts runPortalWatch": ["acting","writer"],
+  "app/settings/system/portals/actions.ts runPortalWatch": ["writer"],
   // app/settings/zone-actions.ts
   "app/settings/zone-actions.ts saveMyZoneAction": [],
   "app/settings/zone-actions.ts saveTeamZoneAction": ["superAdmin"],

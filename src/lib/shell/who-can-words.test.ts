@@ -27,9 +27,11 @@ describe("who can (design audit B6 review)", () => {
     expect(whoCanLine("app/rfps/[rfp_id]/submission/actions.ts submitOutcome", "record outcomes")).toBe("Only writers and super admins can record outcomes.");
   });
 
-  it("names who can take an act whose stricter gate guards one branch, not the branch's people", () => {
-    expect(ACTION_GATES["app/intake/actions.ts review"]).toEqual(expect.arrayContaining(["acting", "superAdmin"]));
+  it("names who can take an act, and the stricter branch it once had is an act of its own", () => {
+    // Intake's review routed to someone new behind a super admin's gate; adding them is its own act now (slice D).
+    expect(ACTION_GATES["app/intake/actions.ts review"]).toEqual(["writer"]);
     expect(whoCan("app/intake/actions.ts review")).toBe("writers and super admins");
+    expect(whoCan("app/intake/actions.ts addRoutePerson")).toBe("a super admin");
   });
 
   it("refuses an act it has no gate for, or one every reader may take", () => {

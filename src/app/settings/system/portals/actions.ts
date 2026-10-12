@@ -1,13 +1,11 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 import { label } from "@/components/rfp/labels";
-import { gateway } from "@/lib/ai-gateway/index";
 import { getDb } from "@/lib/domain/db";
-import { classifyInBackground } from "@/lib/intake/auto-classify";
-import { applyPortalWatch, planPortalWatch, portalSources, watchSummary, type SourceRead, type WatchPlan } from "@/lib/portals/watch";
-import { acting, writer } from "@/lib/shell/me";
+import { planPortalWatch, portalSources, type SourceRead, type WatchPlan } from "@/lib/portals/watch";
+import { writer } from "@/lib/shell/me";
+import { serverAction } from "@/lib/actions/server";
 
 /** What the preview shows: each notice in a line, without its full text. */
 export interface PortalPreview {
@@ -44,18 +42,5 @@ export async function previewPortalWatch(): Promise<{ ok: true; preview: PortalP
   }
 }
 
-/** D-143. Only from the preview's button. Reads the portals again, adds what's new to Intake and starts the morning watch. */
-export async function runPortalWatch(): Promise<{ ok: boolean; message: string }> {
-  const gate = await writer();
-  if (!gate.ok) return gate;
-  try {
-    const db = getDb();
-    const plan = await planPortalWatch(db, portalSources());
-    const ids = applyPortalWatch(db, plan, { id: await acting(), type: "user" });
-    if (ids.length) classifyInBackground(db, gateway, ids);
-    for (const path of ["/intake", "/today", "/settings/system"]) revalidatePath(path);
-    return { ok: true, message: watchSummary(plan.sources, ids.length) };
-  } catch (error) {
-    return { ok: false, message: plainError(error, "The buyer portal") };
-  }
-}
+/** D-143. Only from the preview's button. Reads the portals again, adds what's new to Intake and starts the morning watch. Defined once in `lib/portals/portal-actions.ts`. */
+export const runPortalWatch = serverAction("portal_watch_run", () => ({}));

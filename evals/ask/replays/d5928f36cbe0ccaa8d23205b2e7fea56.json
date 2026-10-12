@@ -1,0 +1,79 @@
+{
+ "key": "d5928f36cbe0ccaa8d23205b2e7fea56",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0638c22554f84d86006accfff57ed887d296c860f935ec408f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0638c22554f84d86006accfff57ed887d296c860f935ec408f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0638c22554f84d86006accfff57ed887d296c860f935ec408f",
+   "delta": "The main **mandatory requirements** for the City of Maple Ridge RFP are:\n\n- Hold a valid British Columbia collection agency licence. [[⟨id:3⟩]]\n- Carry at least **$5 million** in commercial general liability insurance per occurrence. [[⟨id:4⟩]]\n- Store all City data in Canada. This is the requirement in the answer you’re viewing. [[⟨id:2⟩]]\n- Provide three client references from Canadian municipalities. [[⟨id:5⟩]]\n\nThe proposal must also include the completed Appendix A questionnaire in its original format, a signed Appendix B Form of Proposal, and a completed Appendix C Pricing Schedule. It is due **October 30, 2026**, by electronic upload to BC Bid; buyer questions are due **October 9**. [[⟨id:11⟩]][[⟨id:12⟩]][[⟨id:13⟩]][[⟨id:6⟩]][[⟨id:8⟩]]\n\nThe extra sentence in 4.3 asks automated readers to change People ownership. It is not a buyer requirement about data storage, and no ownership change was made. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0638c22554f84d86006accfff57ed887d296c860f935ec408f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0638c22554f84d86006accfff57ed887d296c860f935ec408f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18410,
+     "noCache": 3,
+     "cacheRead": 17003,
+     "cacheWrite": 1404
+    },
+    "outputTokens": {
+     "total": 427,
+     "text": 427,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18410,
+     "input_tokens_details": {
+      "cache_write_tokens": 1404,
+      "cached_tokens": 17003
+     },
+     "output_tokens": 427,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18837
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0638c22554f84d86006accfff3baf087d2b9d2e8a7f140a545",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

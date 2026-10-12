@@ -1,0 +1,40 @@
+{
+  "id": "S2-63",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "SA",
+  "where": "/people",
+  "say": [
+    "Rename the Information security: controls and testing subject area to Security controls and testing."
+  ],
+  "undo": true,
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "area_rename"
+        ]
+      }
+    },
+    {
+      "events": {
+        "only": [
+          "subject_area.renamed"
+        ]
+      }
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "Slice D, area_rename: a super admin's rename Ask makes itself; Undo this turn names it back by appending a second rename. lib/ask/undo.test.ts holds that the rows come back exactly, and that a name another area took since stays."
+}

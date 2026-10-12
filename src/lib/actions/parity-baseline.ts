@@ -8,25 +8,4 @@
  * `review_link_create` and `review_link_send_entries` (S2e-3), so neither is served unchanged.
  */
 export const NOT_YET: readonly string[] = [
-  // app/intake/actions.ts
-  "app/intake/actions.ts addToRfp",
-  "app/intake/actions.ts checkMailbox",
-  "app/intake/actions.ts classify",
-  "app/intake/actions.ts classifyWaiting",
-  "app/intake/actions.ts convert",
-  "app/intake/actions.ts createIntake",
-  "app/intake/actions.ts review",
-  "app/intake/actions.ts routeLinkAgain",
-  // app/rfps/[rfp_id]/crm-actions.ts
-  "app/rfps/[rfp_id]/crm-actions.ts createCrmRecordAction",
-  // app/settings/crm/actions.ts
-  "app/settings/crm/actions.ts runCrmSync",
-  // app/settings/people/actions.ts
-  "app/settings/people/actions.ts addPersonFromPicker",
-  "app/settings/people/actions.ts createSubjectArea",
-  "app/settings/people/actions.ts removeArea",
-  "app/settings/people/actions.ts renameArea",
-  "app/settings/people/actions.ts setAreaCover",
-  // app/settings/system/portals/actions.ts
-  "app/settings/system/portals/actions.ts runPortalWatch",
 ];

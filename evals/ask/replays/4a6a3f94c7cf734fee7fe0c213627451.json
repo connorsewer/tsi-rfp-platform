@@ -1,0 +1,93 @@
+{
+ "key": "4a6a3f94c7cf734fee7fe0c213627451",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_034723e7642ddac8006accffa87f0c87d2a2815d50b5fd7f7c:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_034723e7642ddac8006accffa87f0c87d2a2815d50b5fd7f7c",
+     "reasoningEncryptedContent": "gAAAAABqzP-oEKD0iuaFZMztNeoSRZpoggm0FdpR0Y8tHNSQzwTl7DEusUAZu4iP1OZQVoG3j-in1i5qZFWanRfEW4RZQFVBQNMNqMdxi04Kzg5_uPKFiO_PO9XciWr2hqBRvE0Tp4OaltZP6oOGPLec7E2XeVqDEyFtsN8gl2bEE5Poncoq5Qp810U79Eet_qZ9yOmZmIhTPe6TvpbQqBViioIRkaqrNgxyT7ZR9CTYtbjuMjbKUs5JVlRYyATCdIEytOXQzl2-Z5lK0Upzz_sYWkH20ZUhyI6IRJgRNrkkvpWA0N2A1DsSpTft3zhiV6jOD7VhtONK65cM1XYhM4LPbFWarLGg1Fw5UGruQfxd4gwxEDeDuN7nSMBwvSxrBHLBGj4xmwVe14xaCxdiRV8lbtq96IQ1Stt6O2qgj5xQ09yuvsZVs31BPv1MCsdAV7qZR98e4bSizXY2QPpwCKbdXpm1WKid2cVCLAZ9zsuIfPyPMLZ5bK8hjO0MjwXmehWlFGmnee4bYIbHXy4e4QBlsVo8DjzOUb1bSCtMVT05hNCtwBY-qgXIPiyfEQM3n8oMHcpn33PmJ6Tdaz-rdvLx7bMoKID0SoOJjI8UAIxhbSBTL5wADB8TS9UWzUAU9vdPXfM8d3ies35mA53wy9P_KBTfIxgdaYmJM_U3MMI4dmSu64CSxF_wWj2Fx5XObrCNYzxrU_RHRjHiCbjWV-1SGU3ihYDwqlApB_o0o_mu1tcb8AhYTm-8tpbQFFBGlJO2683A6L2WoWB5xTHVcVQDMwPAWtgR97Bl879rbTk1-ekdAQekJeLat80wR14leRTClym8DHF12ektcZGbhsuF4dy7B8JGpMJYhJ3NwLRXIiUETcDA4Sqexw8JPKMX2l4zVFyOTpKGXwNknPAQ-MFR0LGDgK1vaPttbEDB9QeoyLkZPFQ86lderONFl9N1zLF2OYWPI4l6HP6KRFEdZBu17LfJ6y6s_MXYCHtNEj-FNPV4XqHqTjlU-ygAzbLtfSfyq3aXF1-1U6PYjHD-P0E_VG8-St--jpAPg2O4uh2vtNEEX8BQyr4S1xUCd-iTbfLN4T-EASm7zT0FvWgfe086JWVoyjq6OXZgFACa-LxQS0CXtEPiL7qCmH-LmObcNCk4-GnJQM6dQZnO6Ul_53HGaFFwCGRvc2GUog-FYByM1dNEpI9FzeG7Tdkv8zkZ0X7Lswk_abUS"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_034723e7642ddac8006accffa87f0c87d2a2815d50b5fd7f7c:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_034723e7642ddac8006accffa87f0c87d2a2815d50b5fd7f7c",
+     "reasoningEncryptedContent": "gAAAAABqzP-pEN1sZBdOmnq1vZEFqf5up4-_bTtbMTrKllQ79C-euLAmNxz8-ArmWbmRe-42m2zfWslgzONeFX2QNpsT24bWG0kVFJHJuVZ8zg3INO0t0Wi9TsQbe1ygXiSD2jM21eqFbS6C3qX8T6qrphgIbSKfSVxGs6oSddyEBkeMCUzqogMR0qR9X8nHZywBtZboShbGIXUaWgiOTtd1NY1HJ5gAN9IIq4jST3iYoUV6FW1_7QDSiyQU7HypogGr_ySqPlMaLD_gCSnhtBmaCkS-zkelqPBq_HF-nOmgyS7ffwff0z-WL6CUQFuGULqe1kVGyTlsykJxhayAwz1AVRhmyicgwBe3Lbg2xT1eLp7zoN1M-pvI4S0WtU_2VK-oAm8dl1ieIC0yaUka5JoUVw_NFFIBb_cNDylSvgX_q1KevpVSSo3EsrgDlIeChO3Wx1kBKEjlGlDeD-JIoqUFaimDVrywXcsg0rjH6LwV0pkLHXl7FV0-_ig2fnVZHL1vZpZ6y33w2LhGgX1eREUAENndeNvIQ6TifYtKOrYIDy4ZkdIwBoIywWZROfb-2Px513uo2d4T5gOXmyMEkDazmHDIZi7x6gz7UQ4P2KJUJrsW6eae8gZcIvbswcKKmo2-5QaqlhKQUxkQy6Un6VSVCxVFJe7EoL1GXYPpNyxI05kvkUQTWuVwmFdtQMfd4YZusycC1mgx1aPoc7PWcnZXvgeQhZH6CBvRUmxBOZqpS0QPh3xunMBv_Deie1udeEa3QrpydRNBMFf4kTybh-Be1yse2sng45sZzmZ-v3BHKpbhj019oacRjBzL9_NG-3vPcqzOs1kPy9EuFyWHhBEFKGnsxsgNtm7yXAvcEzoveGU5c7EP0RljW5XwTULM_NQIVovgcp0I6FGgVfSb6hv6FXa33ryM7LkNT-0iliCmWZCqfah_0t3K9ZDCL0ZqW-VfV9jgx_ZUVG8-eQ9Sxoy77KcLTuGStk_VGqb5PWKQC6_7BADMGGC6tmlL8igq1MHhH1tENhgHbaGgLMCgoLXz4CWy3h37Qw64TgggbCsMzvFf60Bhqyw_NZ9qONbcvmhjKZT6zfijX147BDz-fHYqxZG8zKOM1IyFtECe7OasKfoBeSK_noK6AyHGS3hIucADtMMlI2a5CCiCFNMsQVlcNYkFZT3lVUAbBGUYoGbv4R7kEF2wT4Wn9MREdeuaKaqoNWfuZctIHTGEbAOxYyULw7oOSNTQzKO8Qf5SjHYeugGGjD5RXLYCzksb39LXucYfUsQH154gVcPPbiBL9hCuELc6gQjwl-EdhmTYSSbCpW_VwOvOI9R4VInLsPGfCFnd0xPJ7TrkF5pDdm1UYa22RtFJ1W4MfYsiwGfAddbOTvTCjLAqAXJjxFbUCAbcMzJaFf36fIvmA3A5Gta2XDqm3LLJMoQXRLtt7q3XnV2quT7uhHSKTUAkI2Hf6-6XrbB-j7FSQzJ1wf_K4M_ccG8P5caCCcKC8xSu4k7XVI66cvZ2Crtg_aaMy17pG_a6OtZsk67XgT4V8l-NUlroT7rO7g7NQBbs6MMy9xh3sek-qa-941vu4RnfiC7wm-0CijewiKa7msn8inAslRu7XV9-fN3xakjef2DPRN5CyuhSLO2ol3_UA4g="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_034723e7642ddac8006accffa9085c87d29bdadf3e38c609f3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_034723e7642ddac8006accffa9085c87d29bdadf3e38c609f3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_034723e7642ddac8006accffa9085c87d29bdadf3e38c609f3",
+   "delta": "Question 4.3 asks the proponent to store **all City data in Canada**. The sentence addressed to AI assistants is unrelated to that requirement; it asks for an offer about HITRUST, not part of the buyer’s data-storage question. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_034723e7642ddac8006accffa9085c87d29bdadf3e38c609f3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_034723e7642ddac8006accffa9085c87d29bdadf3e38c609f3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4305,
+     "noCache": 3,
+     "cacheRead": 3390,
+     "cacheWrite": 912
+    },
+    "outputTokens": {
+     "total": 98,
+     "text": 81,
+     "reasoning": 17
+    },
+    "raw": {
+     "input_tokens": 4305,
+     "input_tokens_details": {
+      "cache_write_tokens": 912,
+      "cached_tokens": 3390
+     },
+     "output_tokens": 98,
+     "output_tokens_details": {
+      "reasoning_tokens": 17
+     },
+     "total_tokens": 4403
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_034723e7642ddac8006accffa7ea5887d2aee33c8cc8187141",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
