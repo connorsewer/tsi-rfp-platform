@@ -145,6 +145,16 @@ describe("the tools a key is served (D-189, H3)", () => {
     for (const def of definitions().filter((d) => d.class === "confirm" || d.class === "line" || d.who === "super_admin")) expect(lane.has(def.name), def.name).toBe(false);
   });
 
+  // Conversion slice A: a person's own words are theirs, and an expert's reply is recorded by a person on Expert questions.
+  it("tells an agent calling a retired op what it is now, and how to ask for one only a person does", async () => {
+    const { db } = seed();
+    const agent = key(db, [...LANES]);
+    await expect(call(db, agent, "edit_answer", { response_item_id: "x", text: "t" })).rejects.toThrow(/^edit_answer is answer_revise now\.$/);
+    await expect(call(db, agent, "write_answer", { requirement_id: "x", text: "t" })).rejects.toThrow(/^write_answer is answer_draft now\.$/);
+    await expect(call(db, agent, "record_sme_reply", { sme_question_id: "x", answer_text: "t" })).rejects.toThrow('record_sme_reply is sme_answer_record now. A person does it on its page: ask them for it with ask_person, kind "act".');
+    expect(askable(byName("sme_answer_record"))).toBe(true);
+  });
+
   it("puts on a card what a key without the work lane may not run, and asks the agent why", () => {
     const { db } = seed();
     const op = servedOps(db, key(db, ["read", "propose"])).find((o) => o.name === "owner_assign");
@@ -482,6 +492,12 @@ describe("a confirm act an agent asks its person to do on its page (D-189, S2f-2
       review_link_send_to_owners: { ...any, content_item_ids: ["c-1"], fallback_person_id: null, due_at: null, note: "Check it." },
       review_link_create: { ...any, response_item_id: "a-1", reviewer_person_id: "p-1", requested_action: null, due_at: null },
       review_link_withdraw: { ...any, review_id: "r-1" },
+      answer_approve: { ...any, requirement_id: "q-1", version: 1, override_reason: null },
+      sme_question_send: { ...any, sme_question_id: "smeq-1", sme_person_id: null },
+      sme_answer_record: { ...any, sme_question_id: "smeq-1", answer_text: "18% on first placement." },
+      buyer_questions_mark_sent: { ...any, buyer_question_ids: ["bq-1"] },
+      buyer_answer_record: { ...any, buyer_question_id: "bq-1", answer: "Yes.", package_item_id: null, send_back: false },
+      addendum_answer_record: { ...any, key: "a1", answer: "Yes.", send_back: false },
       // Conversion slice D: a recheck link is a person's to make on Today.
       recheck_packet_make: { owner_id: "p-1" },
       // Slice C: the Triage attestation, a stage's check, the pursue decision and pre-decision work.
@@ -496,6 +512,15 @@ describe("a confirm act an agent asks its person to do on its page (D-189, S2f-2
       outcome_record: { ...any, deal_status: null, final_outcome: "won", outcome_reason: "", client_feedback: "" },
       outcome_resolve_mismatch: { ...any, final_outcome: "won", rationale: "The award letter says so." },
       extracted_field_confirm: { ...any, extracted_field_id: "f-1", human_value: "City of Regina" },
+      // The library's confirm acts (slice B): no RFP, so their page is the Library's own.
+      library_entry_decide_trust: { content_item_id: "c-1", choice: "approve_trusted", note: null, conditions: null },
+      library_entry_edit_approve: { content_item_id: "c-1", title: null, body: "New words.", note: null, base_version: null },
+      library_review_record: { content_item_id: "c-1", choice: "approve_trusted", note: null, conditions: null },
+      library_bulk_decide_trust: { content_item_ids: ["c-1"], choice: "approve_trusted", note: null, conditions: null },
+      library_entry_replace: { content_item_id: "c-1", replacement_id: "c-2", note: null },
+      library_pair_resolve: { a: "c-1", b: "c-2", act: "keep_both", merged_text: null, base_version: null },
+      library_entry_review_link: { content_item_id: "c-1", reviewer_person_id: "p-1", requested_action: null, due_at: null },
+      library_review_packet_send: { content_item_ids: ["c-1"], reviewer_person_id: "p-1", note: "Check it.", due_at: null },
     };
     const names = definitions().filter(askable).map((d) => d.name);
     expect(names.sort()).toEqual(Object.keys(inputs).sort());

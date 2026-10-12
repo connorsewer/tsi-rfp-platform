@@ -1,0 +1,93 @@
+{
+ "key": "2d80f22b81c541b6e7baeeed84ddcb47",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0d026f9054b2e94a006accf1ca0b0487d2a5cc059b1a3083e0:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0d026f9054b2e94a006accf1ca0b0487d2a5cc059b1a3083e0",
+     "reasoningEncryptedContent": "gAAAAABqzPHKyfBlvYy_i34WZBjEWK1KRvat4f8e6FsOgiQq31Mkoj1hefsbM_9vYYtuzqxBxz5FQVmq86dRdJ2DX5JFlMTT0nbZ9BvIUU7yMwWCwBdHjgm9vs6uA3f70ekV6dNlEeadp6vPIgZV0o0ced-7K6HuXGUZvLHSU3jmsJWOH1SYMWO0J8j3C-6Urh3Hc_rdsBFS_HIxHIePjeULlv0gmaDL5_XqbodwxO3c0UyLLL5vK6XtEHJMw8HtZZeAN3S9WNiei-GhR_-AED2VW2MeW-EJ1WJzCpSdAmXoplk8WcAJLFNxFw093P0N0sIusUUk6gXP6mNHo_FiHYwMimk4_ZsTHNRliONag97D_9uao2FjbAQMfsG9xzKyHToBcc6gtZhuZMgGeVv4kwzT7oM_9arKlxqn208LlCJ-c28_BGMOgpVuNJbu8fssEcD4iwhsrZr0ai6qQKNlAsCFpiYjB7ByPnwbvmv7O4V9iMiUstW2jFKC56pkqGVhbDeZK4Dgwdc-ml8YFMaTyYLDzyhKpJ2peuEe9lOGsCVgiws-ZT6riavNephhM9lp11HvZqU8nS1hQHH1L7lOE2DdoUdrmOMgowR7MyFbsS-dvp0D8JgTIwUrDC7hPhj8Fs2Ze-afs7wdOMYnVkM1TvMGsoA-RaLtsltg9jjBdLCv_uJhqJx-u2m3cJq7aLpeVB6VDsEnsE9zmmpqls1XE4qvPn2lwg9HaQcjE86KFMIZJwrZDVczpVNYGDlgTJvj9oFqpuu9QOzV82PkJZ2TtEik6WoHcTWeCEImDnNWb_efEQy6JqbBN8Duhpmm3KcijYPI4NfYpnruA0oqDf8_NXsoHw0gVk50vyr6iuXP9OO-7kzhXbJ529OrwYMNc9lDsRcdUvGFHq8lgf1UykFUjgBWWOlq4nticBAR-G8u4B0dMNTrR_V8Qpor6x-5qbiN70asLZ2Ajp2SqgrN2aUOYefD8prBOP7xtBziQtF9onGILev5nQ9QG8zfing9aYnMC5Z5K5GcKLqF43unkPOIlnTn_nElP9tZmpDirnBnE50BsJS4buQBOeU5RS-a5LqLsXpl53Y6jWLaVZhMve9B5vOfYKCIjd8U_JX4YsXQfx66eby09esYIA2RuGBePTddD8c_Y8beLQPKjSc7-bh-J-pp-IgSGz2bolIc8IrxkmVtuaqeXvvZbnb6a2BeTN9gUJEiqMlSZ5V7"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0d026f9054b2e94a006accf1ca0b0487d2a5cc059b1a3083e0:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0d026f9054b2e94a006accf1ca0b0487d2a5cc059b1a3083e0",
+     "reasoningEncryptedContent": "gAAAAABqzPHKhjYILEbU1jhtVgePMo50PMHaVm8n_yUyGBVBCaJmx-KgQ3_fwzEn1t_4cL7cMCJsXrwU2fk0ImxxJsDNiM1V3Ar8lOtFk0pHh8ujlLXjOYGYTL5km4S4gmyLtW_T3iMe8Ctvd-klUleFhIbvm-pws1FTB5htG4UmCmKYzlNZDW4cCe1UhcItiHNcQ_dTYMQVc1h4adgf7W6UXDrFmqf-4F2LGFkidsfH3NVtLqTW-xSrd59jUg_qBXh5_u2RT_Da7IfeQOg5QMw48W9SUF_CSdbY0MO7HXuxMeAe-n3HMPeQYDitXAkb1TCWQFdIOX2M29VJfTXlBtzfnEHAV-poWRW515YzKjvvMB_Zoj4nTn-_-J6aNS-iVtN2nw7W3CnIm81hAa_a6Xfe7vA3n9HqB0-JoTvst6rlxRPxX9JiIRb8T4fsQP8k5Gam0Fo30d3boa6ZySqZs1eIrfEXXGaeNCEtUBCT7l-lXT2QeI4NqCvKEQkhUv3gbx9uKWkYZn7fc6Vn8GMkCHjUGcKLNnJFxQiW2P8LAv4LyKOCBVuKAq2nEyGkk7TYUlAC2VyV-4i7X-HQ1D8JOR0VjKvY-ZABuWN8KxxW5SdRZA0Sly6_dXWgyT-v7TM15HY1M-aNRM92opYsDiyOuvmChfVUs31qdyJuFyGH03h78UXsa3X_W0260pBVwdqesl55-2ki6Doqj9buP54FTgZopNCuGhBKUgL2cphCWoDxM5yuVzfoRUdt7eTJPHyRCt7EEG6Yj2aMVbSN5ogITAT2W9ggGHH5pNHWhygCNl4fAb64tntraMCr17QpVXGLEgA5DaTaWOiDjc0hm-wwWySvoP5KYHGCP4r8AVcT_eaNX580E8vgaQ-9ZD1d4i56EXa1q7UPmsTU3622dW00kb4tT07ofZiFpP0x-dXlTxgsq7AkZx7TjF9pGBKlkghLUhQfCJJbBUsaK6Um55t3BBYV2thjlB-ScYvrgagtcLAGx4WZM4yckJJdu__loBZfr3HYTSC0DdnqF5DwXpVo9YHudzAM999Xgj9xdcZWIFbvDGGQ4mdgw3m1EN0XRSxfQAjkt0VDmYwG1WxoP9s4TI7pnNWXPxNN78fkiWtqaOOVpS6DteX1-KNdZaML_C-2C35e3XZui3OFhil3NEr3VmkPhUsZ8ltgh2XM9et7bLXA_x73y8wj4GghgGIf3GSYSGThGCzsbQvzYb7yAWFISNO04uxqGFVIoGYThU5Z7uUSZle8VIJX0NLnEv-w5sL4CLBK3LE28Ts-b2r6UruSj3273dbblf5_sloMq0vR7WazrS2P7PwCdGL6VrbyfzUIzS8Myi0SqadjVwvsUJD8ZNLgSeOWK2qqp-yTC7J--KG6xcE8qNQNaKtcKHaHA7EHlo1jCDcPdq2ZW_qq_x-EyW2pOAabmni8sFG95nKwSydbufegpLFdbwPAcbP1HtUJ7dUx92WajlFsp3FvpZ26MTtH2hGbk-rXGE95dLWDJPTDP7avsm2Hdw8WaXmIxNe2h-PQZcI6Kc7yfUCD6LgJK7G9JS_0pjcLXPMzqfxuL_ucwUAnSFeroBasUHBaZazx8vBR3chiHT_-mB60vhjVKu4lf6CN0TjHiCJKpmZbu3SgOHOCCEuNi5K9ynFIPxnHCp76-_VjIyM2FgpWRhSYYttwunRTPOX3ByFbx_7xUGfWREHpTqmz2SUQQMhTEI4VBzIvpkad2HAeJYvBeozDyYN7160dFU7BpzEf_jYQIitGbQR7trA4fPLUxmeWI5UGMtOkzBnB3r_sdqKnsOfSoKlRPBQCO7Wi5X2Lhke7a4yWQQbimaKGAqT3gxJH2-ZsR5cv7cbeUO5l7bqhX-TXT7hDotLfZbhzp3WtWAizExLRwKSkqf_9r9UqkQtDCtHVe2I08Vqcv7Oi"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d026f9054b2e94a006accf1cae3f887d2aeb5d2e2dee0a2bb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d026f9054b2e94a006accf1cae3f887d2aeb5d2e2dee0a2bb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d026f9054b2e94a006accf1cae3f887d2aeb5d2e2dee0a2bb",
+   "delta": "**This year, HCRCM’s win rate is 0%: no wins and one loss.** Lakeview Medical Center is classified as HCRCM, and its loss was confirmed on September 18, 2026. [[/rfps/⟨id:7⟩]][[/rfps/⟨id:7⟩/submission/debrief]]\n\nI found no other 2026 decided outcome from which to calculate a line-of-business win rate. The other recorded loss was confirmed in 2023, so it does not count toward this year. [[/rfps?view=closed]][[/rfps/⟨id:8⟩/submission/debrief]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d026f9054b2e94a006accf1cae3f887d2aeb5d2e2dee0a2bb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d026f9054b2e94a006accf1cae3f887d2aeb5d2e2dee0a2bb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7801,
+     "noCache": 3,
+     "cacheRead": 7092,
+     "cacheWrite": 706
+    },
+    "outputTokens": {
+     "total": 250,
+     "text": 196,
+     "reasoning": 54
+    },
+    "raw": {
+     "input_tokens": 7801,
+     "input_tokens_details": {
+      "cache_write_tokens": 706,
+      "cached_tokens": 7092
+     },
+     "output_tokens": 250,
+     "output_tokens_details": {
+      "reasoning_tokens": 54
+     },
+     "total_tokens": 8051
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d026f9054b2e94a006accf1c9003c87d2ad612f6901065980",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

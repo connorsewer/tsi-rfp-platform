@@ -35,7 +35,7 @@ export function assignContentOwner(
       reason: input.reason?.trim() || null,
       related_object_type: "content_item",
       related_object_id: item.content_item_id,
-      metadata: { previous_owner_id: item.owner_id ?? null, owner_id: ownerId, ...(input.batch_id ? { batch_id: input.batch_id } : {}) },
+      metadata: { previous_owner_id: item.owner_id ?? null, owner_id: ownerId, title: item.title, ...(input.batch_id ? { batch_id: input.batch_id } : {}) },
     });
     return { ok: true, owner_id: ownerId } as const;
   });

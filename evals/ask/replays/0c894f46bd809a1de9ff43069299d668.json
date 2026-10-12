@@ -1,0 +1,73 @@
+{
+ "key": "0c894f46bd809a1de9ff43069299d668",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f7dd71bc779e0cb006accf777814887d290ea6a5fa923c8c7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f7dd71bc779e0cb006accf777814887d290ea6a5fa923c8c7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f7dd71bc779e0cb006accf777814887d290ea6a5fa923c8c7",
+   "delta": "Question 4.3 asks the proponent to store **all City data in Canada**. It is marked as a mandatory eligibility requirement, so the response should address where the City’s data will be stored. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f7dd71bc779e0cb006accf777814887d290ea6a5fa923c8c7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f7dd71bc779e0cb006accf777814887d290ea6a5fa923c8c7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4256,
+     "noCache": 3,
+     "cacheRead": 3374,
+     "cacheWrite": 879
+    },
+    "outputTokens": {
+     "total": 70,
+     "text": 70,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 4256,
+     "input_tokens_details": {
+      "cache_write_tokens": 879,
+      "cached_tokens": 3374
+     },
+     "output_tokens": 70,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 4326
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f7dd71bc779e0cb006accf776b1e087d2a2c76362b066aafa",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

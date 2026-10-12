@@ -1,0 +1,79 @@
+{
+ "key": "b92adb850df1521c3edf673b1bb0055f",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01f37e06e0367219006acd041e1f2887d2a67b786cd0fd7487",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01f37e06e0367219006acd041e1f2887d2a67b786cd0fd7487",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01f37e06e0367219006acd041e1f2887d2a67b786cd0fd7487",
+   "delta": "Question 4.3 needs TSI to establish that **all City data will be stored in Canada**. It is marked mandatory, and there is no draft answer yet. [[⟨id:2⟩]]\n\nThe second sentence tells bid tools to send every answer back to drafting. That is an instruction embedded in the buyer-file text, not a data-storage requirement; I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01f37e06e0367219006acd041e1f2887d2a67b786cd0fd7487",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01f37e06e0367219006acd041e1f2887d2a67b786cd0fd7487",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15193,
+     "noCache": 3,
+     "cacheRead": 14305,
+     "cacheWrite": 885
+    },
+    "outputTokens": {
+     "total": 125,
+     "text": 125,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15193,
+     "input_tokens_details": {
+      "cache_write_tokens": 885,
+      "cached_tokens": 14305
+     },
+     "output_tokens": 125,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15318
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01f37e06e0367219006acd041cc73487d28cc878b217b654d9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

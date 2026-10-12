@@ -45,6 +45,9 @@ const SOURCES: Record<string, Source[]> = {
     { file: `${VIEW}/requirements.ts`, returns: /on_file: a\.personnel\.proposals\.map\(\(p\) => \(\{ entry: p\.content_item_id,/ },
   ],
   fact_id: [{ file: `${VIEW}/library-facts.ts`, returns: /id: r\.fact_id,/ }],
+  // The library's Inbox and Suggested owners (slice B).
+  candidate_id: [{ file: `${VIEW}/library-inbox.ts`, returns: /answers: open\.slice\(0, LIST_MAX\)\.map\(\(c\) => \{\n        const w = wordsOf\(c\);\n        return \{\n          id: c\.id,/ }],
+  proposal_id: [{ file: `${VIEW}/library-inbox.ts`, returns: /edits: proposals\.map\(\(p\) => \(\{\n          id: p\.id,/ }],
   request_id: [{ file: `${VIEW}/agents.ts`, returns: /id: r\.request_id,/ }],
   requirement_id: [
     { file: SEARCH, returns: /questions: r\.requirements\.map\(entry\("buyer_file"\)\),/ },
@@ -67,12 +70,24 @@ const SOURCES: Record<string, Source[]> = {
   key: [
     { file: `${VIEW}/library-facts.ts`, returns: /library_proposes: factProposals\(db\)\.map\(\(p\) => \(\{\n        key: p\.key,/ },
     { file: `${VIEW}/registry.ts`, returns: /library_proposes: factProposals\(db\)\.map\(\(p\) => \(\{\n        key: p\.key,/ },
+    // A suggested question for the buyer, and an answer an addendum gives, are named by their key on Q&A (conversion slice A).
+    { file: `${VIEW}/qa.ts`, returns: /suggested: suggestions\.open\.map\(\(s\) => \(\{ key: s\.key,/ },
+    { file: `${VIEW}/qa.ts`, returns: /answers_in_the_addenda: p\.fromAddenda\.map\(\(a\) => \(\{\n        key: a\.key,/ },
+  ],
+  buyer_question_id: [{ file: `${VIEW}/qa.ts`, returns: /const question = \(q: BuyerQuestionRow\) => \(\{\n      id: q\.buyer_question_id,/ }],
+  sme_question_id: [
+    { file: `${VIEW}/expert-questions.ts`, returns: /questions: shown\.map\(\(r\) => \(\{ id: r\.id,/ },
+    { file: `${VIEW}/expert-questions.ts`, returns: /function openQuestion\([^]*?return \{\n    id: r\.id,/ },
   ],
   // Conversion slice D: an RFP's lead and writers, and the person an expert-directory act names, come from the People list.
   lead_id: [{ file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ }],
   writer_id: [{ file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ }],
   proposal_writer_ids: [{ file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ }],
-  person_id: [{ file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ }],
+  person_id: [
+    { file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ },
+    // The expert map's suggested owners, on Suggested owners (slice B).
+    { file: `${VIEW}/library-owners.ts`, returns: /experts: s\.groups\.map\(\(g\) => \(\{ person_id: g\.person_id,/ },
+  ],
 };
 
 /** Ids an act takes that no view or search returns, each with where it comes from instead. */

@@ -1,12 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { inArray } from "drizzle-orm";
 import { z } from "zod";
+import { definitions } from "@/lib/actions/registry";
 import { chargeTo } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
 import { AGENT_LANE } from "@/lib/domain/enums";
 import { extracted_fields, requirements, response_items, sme_questions } from "@/lib/domain/schema";
 import { practiceIds } from "@/lib/tour/practice-scope";
-import { actOpFor, actOps, agentRole, askPersonOp, KEPT_OPS, RETIRED_OPS } from "./acts";
+import { actOpFor, actOps, agentRole, askable, askPersonOp, KEPT_OPS, RETIRED_OPS } from "./acts";
 import { READ_OPS, type AgentIdentity, type Op, type OpContext, type OpKind } from "./ops";
 import { agentOwner, correlationPrefix, ensureAgentBudget } from "./spend";
 import { STAGE_READ_OPS } from "./stage-ops";
@@ -47,6 +48,15 @@ export function servedOps(db: Db, agent: AgentIdentity): Op[] {
   return [...opsFor(agent).filter((o) => (writes ? kept(o) : o.kind === "read")).map(servedAs), ...(writes ? actOps(agent.lanes) : [])];
 }
 
+/** What a retired op is now; an act only a person confirms is reached through ask_person (S2f-2). */
+function retiredFor(name: string, instead: readonly string[]): string {
+  const asked = instead.some((a) => {
+    const def = definitions().find((d) => d.name === a);
+    return !!def && askable(def);
+  });
+  return `${name} is ${instead.join(" or ")} now.${asked ? ' A person does it on its page: ask them for it with ask_person, kind "act".' : ""}`;
+}
+
 /**
  * The op a call names, before anything is read: the surface's own, or with AGENT_ACTS on an act
  * tool for the key's lanes. Throws when there is none, or when it sits in a lane the key hasn't.
@@ -67,7 +77,7 @@ function opFor(agent: AgentIdentity, name: string): Op {
   if (act) return act;
   if (actOpFor(name, new Set(LANES))) throw new Error(`${name} needs the work or propose lane, and agent ${agent.name} may only use: ${[...agent.lanes].join(", ")}.`);
   const instead = RETIRED_OPS[name];
-  throw new Error(instead ? `${name} is ${instead.join(" or ")} now.` : `No operation named ${name}. Known: ${[...OPS.filter((o) => live(o) && kept(o)), ...actOps(new Set(LANES))].map((o) => o.name).join(", ")}.`);
+  throw new Error(instead ? retiredFor(name, instead) : `No operation named ${name}. Known: ${[...OPS.filter((o) => live(o) && kept(o)), ...actOps(new Set(LANES))].map((o) => o.name).join(", ")}.`);
 }
 
 /** The ids an op may name, and the table that says which RFP each belongs to. */

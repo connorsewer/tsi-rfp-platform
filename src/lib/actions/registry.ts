@@ -13,6 +13,8 @@ import { SME_ACTIONS } from "@/lib/review/sme-actions";
 import { LINK_ACTIONS } from "@/lib/review/link-actions";
 import { PROPOSAL_ACTIONS } from "@/lib/export/proposal/proposal-actions";
 import { REGISTRY_ACTIONS } from "@/lib/facts/registry-actions";
+import { REVIEW_ANSWER_ACTIONS } from "@/lib/review/answer-actions";
+import { BUYER_ACTIONS } from "@/lib/rfp/buyer-actions";
 import { WORK_ACTIONS } from "@/lib/rfp/work-actions";
 import { DIRECTORY_ACTIONS } from "@/lib/people/directory-actions";
 import { PACKAGE_ACTIONS } from "@/lib/ingest/package-actions";
@@ -20,6 +22,7 @@ import { DECISION_ACTIONS } from "@/lib/decide/decision-actions";
 import { STEP_ACTIONS } from "@/lib/chain/step-actions";
 import { DEBRIEF_ACTIONS } from "@/lib/outcomes/debrief-actions";
 import { FIELD_ACTIONS } from "@/lib/extract/field-actions";
+import { LIBRARY_ACTIONS } from "@/lib/library/library-actions";
 import type { GateSet } from "@/lib/shell/action-scan";
 import type { ActionDef } from "./define";
 
@@ -45,6 +48,8 @@ export const REGISTRY = {
   ...LINK_ACTIONS,
   ...PROPOSAL_ACTIONS,
   ...REGISTRY_ACTIONS,
+  ...REVIEW_ANSWER_ACTIONS,
+  ...BUYER_ACTIONS,
   ...WORK_ACTIONS,
   ...DIRECTORY_ACTIONS,
   ...PACKAGE_ACTIONS,
@@ -52,6 +57,7 @@ export const REGISTRY = {
   ...STEP_ACTIONS,
   ...DEBRIEF_ACTIONS,
   ...FIELD_ACTIONS,
+  ...LIBRARY_ACTIONS,
 };
 
 export type Registry = typeof REGISTRY;

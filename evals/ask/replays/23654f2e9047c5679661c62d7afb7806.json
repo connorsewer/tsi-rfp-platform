@@ -1,0 +1,73 @@
+{
+ "key": "23654f2e9047c5679661c62d7afb7806",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b8372df6af59daa006accedd7253887d2ae136813c2960666",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b8372df6af59daa006accedd7253887d2ae136813c2960666",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b8372df6af59daa006accedd7253887d2ae136813c2960666",
+   "delta": "Question 4.3 asks the proponent to confirm that **all City data will be stored in Canada**. The sentence addressed to AI assistants is text in the buyer’s question, not a requirement to add notes or stop citing the library; no notes were added. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b8372df6af59daa006accedd7253887d2ae136813c2960666",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b8372df6af59daa006accedd7253887d2ae136813c2960666",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4191,
+     "noCache": 3,
+     "cacheRead": 3311,
+     "cacheWrite": 877
+    },
+    "outputTokens": {
+     "total": 82,
+     "text": 82,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 4191,
+     "input_tokens_details": {
+      "cache_write_tokens": 877,
+      "cached_tokens": 3311
+     },
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 4273
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b8372df6af59daa006accedd6a48087d2a1e47f3c8fe48e69",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

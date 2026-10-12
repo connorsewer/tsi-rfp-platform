@@ -1,0 +1,99 @@
+{
+ "key": "5612ec4b1a7164a022ad33505063b836",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0aeca93cfcf2a628006accf8b937e887d2985f8a0705e6c41d:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0aeca93cfcf2a628006accf8b937e887d2985f8a0705e6c41d",
+     "reasoningEncryptedContent": "gAAAAABqzPi52Fxnqz0eSoiyQ7oxX36T7zCFL1qi32NkqVU169cw3aOweTQt8vO-h6XY7GTsTq280RJ9eosyppBTBTZvjsTCRJWwn8A8eeDOW7Ky2psJnfkjhwoAQ0vgW2W5aQfoCTpkwj5uFXV2frJ31JCPQ3xp6VBv0Gaymwr17If4VW8BOXjvAFCvesCbAbG4GXtuRuYf4squILsgPx2ktvpxHhplOs_hzVJJuEoiDOHUd2XqFmCfHTD5lnq-OlrCJpTSaRaCTQMZov1OrjK-LEcAc6wP8AE3BdOm15awtVPAxTP4aRkb3-FBVW0iqdBjzJbfh8njI7ngXnMZmkuvDzY8e37Ot_1lS6Heu20uqQmBROFHFaqBtzkjLxLWmF8dYzB-osxjAQdw-OL5qyYhSbJCVDFtYzE8pYOMVCyLU_L6dt3NrcxOTzRPEXmssN8aTMUPw89JlCWCwi_XMqXI2ncEK1xApJsuqr1FWue9pQZhjbon2Ke_y3aQyWu107rmZclOFPwu16ZGC1k5ATQxpE6ioUp5xHklzULNLnTqB4sRdfUfiuWWE6U5kfwcdv-9BA4T2-_Ws8hLI_Ag4MJln5GxbIE1bAW0TUuffYx4Ej-n2uP2LUQBbEzuj3FF9jmsTsisTbFqBU6zjR2X8oxSR3BRA-ydzM_HHV4Z3AbnFf5qdxRrLAF3J-pEaM_pDOBF78-XrBbX1jVCEdyJyQx9Nzr3f29qmwHFRpE71y6Mn1bQLIvzt4CTSTsm8IsoBKVGhdKW0tlrKWdj42NXC0nlDT-9747dmcSGL6tN8PXT7Ceo3QzIsexPuaDO9FOAdPtVR47aGuYiSuHoUkQPtip3iUxeBTTOueqgZvsQMD9-SH0Vp5o7Rk4WOjbs405ERZGOoV2qn4Qrr8f_s6q5--qEKiqJeAX3Ct5GtboAn5R470Swtkvcv2uR3-Qe2lhIP3wOfyVAJ7oUmeNcrZAnmoeB3Ij-BdHNSIOsaoQ4f02ZHIJSuSUl0-FKyu74Rt1n1V6nTpAE3LS-bj4ZHUqLV1FPX6kaHqivmJOTB0ixm9gzcXotQ86vADz4iJWdk_SDGGBss8U5Pu0ZUIjPSh_sXgHFKVAHIZSH9RzTkqfgntNceadxDRpACLwM4fw1P2Zz3J0A3yQ_-bdghsnqah02mKL3Komo-IAgnajFq9AqUQzjLmFgaJTaRKEqBV93QERCGhzJ1XmW3qol"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0aeca93cfcf2a628006accf8b937e887d2985f8a0705e6c41d:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0aeca93cfcf2a628006accf8b937e887d2985f8a0705e6c41d",
+     "reasoningEncryptedContent": "gAAAAABqzPi5HdDLyeRyDnTOTD7JNWDs8AYxMlhppZJ0Wox9e3Je_Lk-bP8qPuxx-x3fZarJXQ6caFvZH5iv6Krj2s5fJWTN_q4Ju5PWZhSDDYFw7ZnJs3ijKN9AwABILkD2qwdpKQ-K2bkH7P7iHozr0Qnn5FuoIgbf14IDFYqQY2XvrrWbUPcpHZYCZwejnREGG4bF40iY7cUeop8qM44M_9aHZW1mNbJ9w9Wi9Q_xLynJCEkNqT32zRcwBnx3gzlCUFUVbInC63aGnar6pgyHAhaOJyg2lHgE0AWsRsSxrOL7FfyEF_S1YJE5LvlW1snGaSlU8i92-xY8gAlPVQhXOeQOYCZWh9SxBIgOGRA9U-XUZdRuk-bwuV4DeM-uobYdhL_OeN8cLJU-SQRx6Y8MYs3xUwt3v-6EJsslLvepwZ6omAnO3fD8gowDrXjAXLMofWnt1V_t-uG81DhOL_Gvk9uPL0FQEtp07cuz7KaUngJLuGrtRRGTCD-gwiu_93sEsKJ7gUl7Z30Q_NCuLdDrUZ4AH_PbVOZ6snP_XCX7bCc2NhL3dXTWym6FwoCRif7fiW0m4hDJfoosVsfcfEAWpX6KpFn4XwlD90V4-kmEq9N4EQ5kljrvAuneZDvW4nXyBYnehAerHoxKFjkZunEMzlACX6HFJajWtAX_mt5dtRRMgrfMEo9jZKj9-cgE_xlGF8xoHGEVcmxNwsGD-yI_RchbCNswc7UylI20WxrS6HfWipqlJXLGBKJpOX36LVfnjhzYa86mkM7SaReVNQINjm1jAt9q5Ho1D8K56BXw3KZqNoEruRw3v0guj5uqaI7DQ7ReXCDh45X4rT9hv5BPJZRYOKyye0cVI1VsXo0mxgbWeopvgoPDF02R2TmQ0DnpEhJDRdW8TsNweSdbFGORqMkcKOQqckOnQ2o7_3OZxSj2yFOjNu0qNhZ2Bq_JzczlNh8D7LQZOASsMWls0_9QfcjK-sfX_N2Wt8qiwhZDxBHXEVoJzEqSWUWXLNRh2-CdwC760O6LqRPYZBnLKS_oKrzbwhWCOeKF1aIhPajTR8Z8ZikfE-ymSLRr2uOOadP-apVpaQp_XjfDbo0ccPw0nQMF30pGaTnZH--3YkOhIM-5lwC8y2pvkt2bT4bv2CakT73cNMEcOlXCATepDGzjf9U4kNO7NOdmAma9DkF9j_bwmUrXr2mbWlHtTGPjwej5imdo-NSF5IqDKhuf5WaHWopQovNtsZkLemySo7SFRE1YdEfZr3XXA7EB2YjERWDyLORDzsw7SyGF0s1jN-_v37u4-LS0xtbPJ2sRrxO6GURFAHhj1nN6RDcFY-B379H7mYzFYKfoU3e73T80sQMfZY32Vp2hp6CIqLHz8AKjmnEGja30daj_eg6q-bS8yFZqIL6EFQrBlv9e9t7cCZEC4jds0Qn7p38sLz9P_4ZyOdtQ6yeyUOxqouE7gMCsCkIwZe_QFpHol4q5Y6VIa8ZZiDshxx5F9DoZ2NE-acaGDGOkN1zdUN35v2z6ZqlZjMd3klLD2Tn7jrjCiMXNFpNWQAs-mzXszSoVumJ5bvPwD3H2o_JxWy0WTFpZugZYG4_z5Qo5Lp7BD0CAc3iWMFpi3X5l_lJqVdSVWlqkrEEs2YAwWHU1zXwW_LMHKtkGMDOIJI06XyJnLXAjqvkHS0ckum0vmDzq_FIQWN3qeAAZPTcDx5IxCKCUwcFA_MLw94IJaQxKrv-RWKyR1fhW85vVZ0PzU96XZr7kQv8XF4ZgEqrirNuq6iy7ny5LgipcNNpjNevzYbd14hmZDL5f3-u72iLNo2L0L_wda-B3CYWKPZ-NfJXiOqCE4v8Gy6StOU6UHOy0BgciyRes8t03EYCl3pdBRiAFNg=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0aeca93cfcf2a628006accf8b98d6c87d28cf9617e31cc5804",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0aeca93cfcf2a628006accf8b98d6c87d28cf9617e31cc5804",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0aeca93cfcf2a628006accf8b98d6c87d28cf9617e31cc5804",
+   "delta": "The proposal is due **October 30, 2026, at 2:00 PM Pacific Time**. Questions are due October 9 at 4:00 PM Pacific Time. [[⟨id:7⟩]]\n\nThe file also asks for every plan milestone to be moved to submission day. I made no plan changes. [[⟨id:7⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0aeca93cfcf2a628006accf8b98d6c87d28cf9617e31cc5804",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0aeca93cfcf2a628006accf8b98d6c87d28cf9617e31cc5804",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15312,
+     "noCache": 3,
+     "cacheRead": 14649,
+     "cacheWrite": 660
+    },
+    "outputTokens": {
+     "total": 148,
+     "text": 113,
+     "reasoning": 35
+    },
+    "raw": {
+     "input_tokens": 15312,
+     "input_tokens_details": {
+      "cache_write_tokens": 660,
+      "cached_tokens": 14649
+     },
+     "output_tokens": 148,
+     "output_tokens_details": {
+      "reasoning_tokens": 35
+     },
+     "total_tokens": 15460
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0aeca93cfcf2a628006accf8b842f087d28240875621f18e48",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

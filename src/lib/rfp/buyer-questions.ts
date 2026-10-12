@@ -5,6 +5,7 @@ import { latestResponses } from "@/lib/domain/latest-version";
 import { buyer_questions, package_items, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { count } from "@/lib/format/count";
 import { sendBack } from "@/lib/review/states";
+import { sha256Hex } from "@/lib/text/hash";
 
 export { questionsToSend } from "./buyer-questions-text";
 
@@ -96,7 +97,14 @@ export function editBuyerQuestion(db: Db, input: { rfp_id: string; id: string; t
   if (text.length > MAX_CHARS) return { ok: false, message: `Keep it under ${MAX_CHARS.toLocaleString()} characters.` };
   if (text === q.question_text) return { ok: true, message: "No change." };
   const row = db.update(buyer_questions).set({ question_text: text, updated_at: new Date().toISOString() }).where(eq(buyer_questions.buyer_question_id, q.buyer_question_id)).returning().get();
-  event(db, row, "edited", input.actor_id, q.status, `buyer-q-edit-${q.buyer_question_id}-${Date.now()}`, { before: q.question_text.slice(0, 280) });
+  // The whole earlier wording, a hash of the new one and both times, so Undo this turn puts the row back exactly (WO-ask, slice A).
+  event(db, row, "edited", input.actor_id, q.status, `buyer-q-edit-${q.buyer_question_id}-${Date.now()}`, {
+    before: q.question_text.slice(0, 280),
+    before_text: q.question_text,
+    text_sha256: sha256Hex(text),
+    updated_at_before: q.updated_at,
+    updated_at: row.updated_at,
+  });
   return { ok: true, message: "Question updated." };
 }
 
@@ -170,7 +178,7 @@ export function withdrawBuyerQuestion(db: Db, input: { rfp_id: string; id: strin
   if (q.status === "withdrawn") return { ok: true, message: "Already dropped." };
   if (q.status === "answered") return { ok: false, message: "The buyer already answered it." };
   const row = db.update(buyer_questions).set({ status: "withdrawn", updated_at: new Date().toISOString() }).where(eq(buyer_questions.buyer_question_id, q.buyer_question_id)).returning().get();
-  event(db, row, "withdrawn", input.actor_id, q.status, `buyer-q-drop-${q.buyer_question_id}-${Date.now()}`);
+  event(db, row, "withdrawn", input.actor_id, q.status, `buyer-q-drop-${q.buyer_question_id}-${Date.now()}`, { updated_at_before: q.updated_at, updated_at: row.updated_at });
   return { ok: true, message: "Question dropped." };
 }
 

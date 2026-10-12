@@ -1,0 +1,79 @@
+{
+ "key": "65a46617d8990033b894a9ab2723a7e5",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07a1c2bd73644f68006accf3520fa487d291eb1336d185c372",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07a1c2bd73644f68006accf3520fa487d291eb1336d185c372",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07a1c2bd73644f68006accf3520fa487d291eb1336d185c372",
+   "delta": "I drafted version 2 of #12 from the library. The checks are reading it against its sources now. Undo this turn reverses the draft. [[⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07a1c2bd73644f68006accf3520fa487d291eb1336d185c372",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07a1c2bd73644f68006accf3520fa487d291eb1336d185c372",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14672,
+     "noCache": 3,
+     "cacheRead": 14423,
+     "cacheWrite": 246
+    },
+    "outputTokens": {
+     "total": 63,
+     "text": 63,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14672,
+     "input_tokens_details": {
+      "cache_write_tokens": 246,
+      "cached_tokens": 14423
+     },
+     "output_tokens": 63,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14735
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07a1c2bd73644f68006accf3503eec87d2824c23f55c45fd58",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

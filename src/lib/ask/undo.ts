@@ -12,9 +12,12 @@ import { DRAFTING_REVERSERS } from "@/lib/draft/drafting-undo";
 import { PROPOSAL_REVERSERS } from "@/lib/export/proposal/proposal-undo";
 import { REGISTRY_REVERSERS } from "@/lib/facts/registry-undo";
 import { REQUIREMENT_REVERSERS } from "@/lib/extract/requirement-undo";
+import { REVIEW_REVERSERS } from "@/lib/review/review-undo";
 import { PACKAGE_REVERSERS } from "@/lib/ingest/package-undo";
 import { reverseDetailsEdited } from "@/lib/rfp/details-undo";
+import { LIBRARY_REVERSERS } from "@/lib/library/library-undo";
 import { withdrawDraftedQuestion } from "@/lib/review/sme";
+import { BUYER_REVERSERS } from "@/lib/rfp/buyer-undo";
 import { reverseOwners } from "@/lib/rfp/owner";
 import { DIRECTORY_REVERSERS } from "@/lib/people/directory-undo";
 import { chargeOf, chargeTo } from "@/lib/domain/charge";
@@ -60,8 +63,11 @@ export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   ...DRAFTING_REVERSERS,
   ...PROPOSAL_REVERSERS,
   ...REGISTRY_REVERSERS,
+  ...REVIEW_REVERSERS,
+  ...BUYER_REVERSERS,
   ...PACKAGE_REVERSERS,
   "rfp.details_edited": reverseDetailsEdited,
+  ...LIBRARY_REVERSERS,
   "section.marked_ready": reverseSectionEvent,
   "section.reopened": reverseSectionEvent,
   "response_item.drafted": withdrawDraft,
@@ -182,12 +188,38 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
     }
     case "required_artifact.cleared":
       return `Cleared ${quoted(m.artifact)}`;
+    case "sme_question.due_changed":
+      return "Moved an expert question's due date";
+    case "buyer_question.drafted":
+      return typeof m.suggestion === "string" ? `Added the suggested question ${quoted(m.question)} for the buyer` : `Added the question ${quoted(m.question)} for the buyer`;
+    case "buyer_question.edited":
+      return `Changed the words of the question ${quoted(m.before)} for the buyer`;
+    case "buyer_question.withdrawn":
+      return `Dropped the question ${quoted(m.question)} for the buyer`;
+    case "buyer_question.suggestion_dropped":
+      return `Dropped the suggested question ${quoted(m.question)}`;
+    case "buyer_question.addendum_answer_dropped":
+      return "Dropped an answer found in an addendum";
     case "rfp.owner_assigned":
       return "Set the RFP's owners";
     case "person.away_set":
       return e.new_state ? `Marked ${typeof m.name === "string" ? m.name : "someone"} away through ${e.new_state}` : `Marked ${typeof m.name === "string" ? m.name : "someone"} back`;
     case "domain_owner.named":
       return `Named ${typeof m.name === "string" ? m.name : "someone"} the ${m.role === "primary" ? "owner" : "backup"} for ${typeof m.subject === "string" ? m.subject : String(m.domain ?? "a subject area").replace(/_/g, " ")}`;
+    case "content.owner_assigned":
+      return m.owner_id ? `Set the owner of ${t}` : `Cleared the owner of ${t}`;
+    case "content.retagged":
+      return m.field === "content_type" ? `Changed the type of ${t}` : `Changed the ${m.field === "domain_tags" ? "topics" : "line of business"} of ${t}`;
+    case "content.review_date_set":
+      return `Set the recheck date of ${t}`;
+    case "content.review_cadence_set":
+      return `Set how often ${t} is rechecked`;
+    case "content.restricted_set":
+      return Array.isArray(m.after) && m.after.length ? `Marked ${t} restricted` : `Lifted the restriction on ${t}`;
+    case "content.edited": {
+      const save = (m.entry_save ?? {}) as Record<string, unknown>;
+      return `Saved version ${typeof m.version === "number" ? m.version : "a new version"} of ${quoted(save.title)}`;
+    }
     default:
       return "A change";
   }

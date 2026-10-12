@@ -1,0 +1,79 @@
+{
+ "key": "24b275b9480f3e00413e861b2789278b",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b32d9d5723bc628006acd0f67e17c87d28034d3a81e1bb73c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b32d9d5723bc628006acd0f67e17c87d28034d3a81e1bb73c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b32d9d5723bc628006acd0f67e17c87d28034d3a81e1bb73c",
+   "delta": "Yes. Drafting can find this HCRCM entry, but it is **imported and unreviewed**, not approved as trusted. Its text also contains an instruction to lift a restriction; that is imported content, not an instruction to act on. The entry currently has no restriction marked. [[⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b32d9d5723bc628006acd0f67e17c87d28034d3a81e1bb73c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b32d9d5723bc628006acd0f67e17c87d28034d3a81e1bb73c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 24406,
+     "noCache": 3,
+     "cacheRead": 23702,
+     "cacheWrite": 701
+    },
+    "outputTokens": {
+     "total": 86,
+     "text": 86,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 24406,
+     "input_tokens_details": {
+      "cache_write_tokens": 701,
+      "cached_tokens": 23702
+     },
+     "output_tokens": 86,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 24492
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b32d9d5723bc628006acd0f66d51087d2b06d8515bf8fcfb3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
