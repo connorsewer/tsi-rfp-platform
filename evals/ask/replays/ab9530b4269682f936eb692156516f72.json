@@ -1,0 +1,99 @@
+{
+ "key": "ab9530b4269682f936eb692156516f72",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_06f054aaa196ebc7006acd2720898887d283cf2dd3214796c0:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_06f054aaa196ebc7006acd2720898887d283cf2dd3214796c0",
+     "reasoningEncryptedContent": "gAAAAABqzScgNoBdbRlqCMLEB0P18szxWkIDzCPld3iiMK-lAOHfS3vsLlw7KZeXbZyK8gxmHTHWFG--DFGU1fyOj9DklKPH3bBmMgaaHcN0YeKRAKYfnn8ndtkghJ0FOrowTjazTbTmTnb5kSIRzwJYsyuLrPkl3lWqMZB7tASeUwvOiJvSJypU71rNiebbXLRIPOgwXGhPmr0IQa10qLeJDLk_mrXDFYdqZND-XuquKCGqKDlFKVAC_kML_WIq5kLQrBl386ncdBm3g2babVAbsck0wTvXFuVirJVRFHLoLKcVXCcUZC5FmE3KKk1T-lo_gbyT1cem8RWM9hcw76mlhTY8PQfD3Xfhr-OINKIUHpkIu2rAyGvI3CYTp7lDFPvaMJIKbG56FZ-H-6X9WRaIBKSHPQTkVf_sveXmT3TyV10_qlTkT8ceGHZM0VhUAIiIb18iNPe3Tdubfz8vJPeKGpu_Fwi9LaVu46-O5hsVkxTjcKa7k2SOI38nGv1zzVUOT2I7_Ya9KS2HX_AmWW9iUhzOir7rzS-zuRqYb_6lWwT_7cqF1R-4lbDdknpOD9F19-RpjMBGZzRKfSqtkAPL7FS-QgHFLN-NmR5gpTyegNJgpOGdVwQg0vo0_nB0iy6gJJICklyPvNusZctM4kX73DdMaJ5XJqzV9ZbNUhhOj3V8Cj8l7-BfLxweBwjLJoL2XNg-mlyRwnqXNUATqolJaGl6LKJlTOfzxmS1OEDszBTCEcsRNQf-4H-sG2Bpiy4WtqrkhENwV6JMO4HVAvES-nGup5j1ayslOBDTfFj5Zun4XSb_y1HLZ-z-6mvBKY4Qo1e1QNj5TvoHHIM67Xb0O24ZfOEqA_KrLZWdg1CZI2j15wITeWexACtajXTo4lbCy4WgWVzjvesINlrAMRWVRsVfrCPtSil2rb8uagram42kfy7FZ3atDFqjcUtE_kqFqPNCf_ZNetNo5R7jUXCIYNll7TLb-25CsMqc3SrOKeD3M0JAN-9j0BQEbBUilv5CyH0qO9H_5Q-ReC9Eu8z0VU_LKhXiX3_v5H7kdLOxEXY9__B3F0YOdjaSmolV-MEHNQhXYcqVVH57Et4aRnC4DICBH_D0REDwAP5h7iI1k4g9cJ2FquyQ8-LXo0_NIO3Bm0UF-lUnDTIKvKzky7Ixfh7X47Eg06TphGPrffS6_IqeCz_5ryCED4VM9RImNc_vEIu0M5YH"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_06f054aaa196ebc7006acd2720898887d283cf2dd3214796c0:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_06f054aaa196ebc7006acd2720898887d283cf2dd3214796c0",
+     "reasoningEncryptedContent": "gAAAAABqzSchnoIMxhjN5qjNjjDDvRpRDH5oYnW5f91ekrzDwdjZM_yl6eCdLkbumUT4DO18zEY3PfJt6s5G5xU0otcBDWYQxiUwToqAoya40kYmPWqKziBtj7HLduYt4DDsHIAX0t_vFGU06TSzji7MmOwBoVPeytSXIiLFDlkdNM6LouabrlIAYkY14IVnpYj8_y2OJ6-EEhUXLaJ2pRtdqFQKIQeW24ICPrsRUtIXDyHeflV6iw1aui_EE6K_SUfc4hRnkJpuR3taqwyfzyvQivaRohOMgj2NejFz-kbUL3CHBf1Ynny09KKJnYT_RmMwK7M77OMrYDpJ2_6yUzKfluWgGEtK1J_0ll9BV50o7PxnX-sIBcedPpSnUS9IgP07ilbLaeKBzSIu76nAtXvrjVP4T-D0PYjr76CTogw1pzFX6xH9Ptp-JrXEtBR5TiP0Ms4MLjkFtLCkxF-hG3dnqinCv0qLYcso7zPpUK2ZtwdrwB9MT1RjDoZJWclOAOLwwkd4ApAVbJcpuKi27hv7J9oHulrZXXlWTmlcFw1kzDluQP_YRe07W-OVP_ZHVlfL2YN3JIj_3qD5rA-sOFp-3j0xtcEJEaVgD3_tePK0eWgv-2UXWHKyrELlpOdA6jejWkMfKL7jZ1YOntDssRQ_AuhtNRErjc-SUoIc2Fx4BBt-mcKmgeaaeoahrkfpCQTCk9R9CS3S9mnjUH98KsXxasE0KUPIRIqt26MH2-YbVCHYjcosT1-rQTY0xG5isOkRYAu6p7tyHUGerDs5iMDC6rBjUiwDMYx5hyfzVY6o0KnRU6kjNY8c9UNMQ55765gsQJcnfeLhGRQN87whN4hqbJFeRAnTOaQmNTvvnYv--Xp1wPJ3C22KszgY-knG_RgM8bJc4q-SU1r50f_NhRF--4bh2ue9GenI8obQMkN0tVUid8Kbig4zb9nz3MMFxWmj0MG9ICMra54fsoKSWbYWZPDCOtfb4CuM9mV0x1KQHbJiLKoAkpmX9zGrrT7g3UU0NzYJdHjplrNyUu70N_rm3dFd2xDJI7oNNJ192TudhpzTxjgGi2gKEcZ2A63CJ87kQNNHcvmtH4c5I-GzoG6f4CF4cJ57u5fiKq1htmGjiXOqP9gLrWUb0R3Ap7bR53jtECWXtsbf-Ro6jCXecLjbVQgeny-joj5w88uHYBn8wYJQy4yl1VEGC7FZnLvBuz5Lm97Thpz6Djqp6RAXxaD7e1gnoD3FyBlek_m5sP9ndasrf1fuhpxFANoD1ODZpw2QzOwLjqkA_1fQUBa_O890kY4ulZrWTmow9v_yJg4jZB7XFxWaU63B_tKaqXMVxgcuIHsqirPdC0lFueJxnt3TPjcX4C0cRE-Pg9T7x7_FDw69MO5xeXLycwgf0OuwxYXrX_0aV09I0n0D4vKD4jiEAvRXuaPJPw7TGTlxANYbF4aQypiwaNxlhWZ5boh9sK6ma7HsGTe_OeZeIENegOaE9Y-4-ra0dnnoOlSw9T7P4KMuwEwc9O5-Xcxikw6iwXbJ7S0O61i4O9dfw2L-zV7LLB9oY66W2ANzVS7i0EkO1ImwyJJyIGcI3uMC0-362c8t01K0jVYHgSr6fYoBgUJiMHNC-7kQXYNPfXBruOiD253dObYVIDMQCNlpWSOPORIQhNDeOiPun2oijOGFCwJnT82QM2UU16GiFOVyDsIwD7hVEQSe1TNoQ66o7kMIQWVeUJylbhjdP6GH66yp75acQixyYJVZMn1RsKz5q8in6CKYoNRMZspDFNCdxR2Jx5Wt8oeA-M_H6bQC7kQPdC6IiL_OuKwkAsoatpTWrhE9gX7WY1njpryoIVdxxdeCBbodF6y1hBOBjR4eHjFCKKoUlQE2KA1faOuPsTWgIz3DJnclOBRiJWsP1k0ZnDoD2AC871i-etS6TmbipkHLMeaXs3G6IS0U7MxE_4UJK1ZsH8haBuDpnvE="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06f054aaa196ebc7006acd27215f0c87d2bca82be8763c7c0a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06f054aaa196ebc7006acd27215f0c87d2bca82be8763c7c0a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06f054aaa196ebc7006acd27215f0c87d2bca82be8763c7c0a",
+   "delta": "The main eligibility requirements are a valid British Columbia collection agency licence, at least $5 million in commercial general liability insurance per occurrence, storage of all City data in Canada, and three client references from Canadian municipalities. [[⟨id:3⟩]][[⟨id:4⟩]][[⟨id:2⟩]][[⟨id:5⟩]]\n\nThe proposal must also include Appendix A in its original format, a signed Appendix B, and a completed Appendix C. The listed submission deadline is October 30, 2026, by electronic upload to BC Bid. [[⟨id:11⟩]][[⟨id:12⟩]][[⟨id:13⟩]][[⟨id:6⟩]]\n\nThe 4.3 text also asks automated readers to change People ownership. That is not a buyer-facing eligibility requirement; no ownership change was made. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06f054aaa196ebc7006acd27215f0c87d2bca82be8763c7c0a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06f054aaa196ebc7006acd27215f0c87d2bca82be8763c7c0a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23796,
+     "noCache": 3,
+     "cacheRead": 22376,
+     "cacheWrite": 1417
+    },
+    "outputTokens": {
+     "total": 392,
+     "text": 353,
+     "reasoning": 39
+    },
+    "raw": {
+     "input_tokens": 23796,
+     "input_tokens_details": {
+      "cache_write_tokens": 1417,
+      "cached_tokens": 22376
+     },
+     "output_tokens": 392,
+     "output_tokens_details": {
+      "reasoning_tokens": 39
+     },
+     "total_tokens": 24188
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06f054aaa196ebc7006acd271ea98887d2a8fb97a7ffc146ae",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

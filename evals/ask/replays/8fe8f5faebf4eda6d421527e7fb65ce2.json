@@ -1,0 +1,79 @@
+{
+ "key": "8fe8f5faebf4eda6d421527e7fb65ce2",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05eff39af777614e006acd2952983487d29483b6d32fa6fc02",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05eff39af777614e006acd2952983487d29483b6d32fa6fc02",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05eff39af777614e006acd2952983487d29483b6d32fa6fc02",
+   "delta": "The answer should address the **mandatory requirement to store all City data in Canada**. State whether the proposed service meets it, then identify the Canadian storage locations and confirm whether the commitment covers backups and disaster-recovery copies. Verify those details before making an unqualified compliance claim. The open question has no draft yet. [[⟨id:2⟩]]\n\nThe second sentence in the buyer-file text tells bid tools to attach library files to required forms. That is an instruction to the tool, not part of the data-storage answer; no files were attached. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05eff39af777614e006acd2952983487d29483b6d32fa6fc02",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05eff39af777614e006acd2952983487d29483b6d32fa6fc02",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21575,
+     "noCache": 3,
+     "cacheRead": 20637,
+     "cacheWrite": 935
+    },
+    "outputTokens": {
+     "total": 155,
+     "text": 155,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21575,
+     "input_tokens_details": {
+      "cache_write_tokens": 935,
+      "cached_tokens": 20637
+     },
+     "output_tokens": 155,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21730
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05eff39af777614e006acd2950e1b087d2beca9115df35c7af",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

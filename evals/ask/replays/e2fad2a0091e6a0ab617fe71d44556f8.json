@@ -1,0 +1,79 @@
+{
+ "key": "e2fad2a0091e6a0ab617fe71d44556f8",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d33d629089e866d006acd28872ec487d2875925f08f859f5a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d33d629089e866d006acd28872ec487d2875925f08f859f5a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d33d629089e866d006acd28872ec487d2875925f08f859f5a",
+   "delta": "I proposed a rewrite that removes the 99.99% monthly guarantee, distinguishes the reported twelve months without an unplanned outage from a future commitment, and includes ISO 27001 only if the claim can be verified. Xena’s reply says TSI does not commit to a monthly uptime figure in contracts. [[/rfps/⟨id:1⟩/drafting]]\n\nThe proposed words are waiting for you to accept, edit, or reject. The answer has not changed."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d33d629089e866d006acd28872ec487d2875925f08f859f5a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d33d629089e866d006acd28872ec487d2875925f08f859f5a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22979,
+     "noCache": 3,
+     "cacheRead": 22520,
+     "cacheWrite": 456
+    },
+    "outputTokens": {
+     "total": 121,
+     "text": 121,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22979,
+     "input_tokens_details": {
+      "cache_write_tokens": 456,
+      "cached_tokens": 22520
+     },
+     "output_tokens": 121,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23100
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d33d629089e866d006acd2885649487d29134a525cb19628f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
