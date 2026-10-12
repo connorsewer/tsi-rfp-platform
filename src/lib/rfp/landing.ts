@@ -1,4 +1,4 @@
-import { currentStage, lensFor, locate, nextStagePath, type StageFacts } from "@/lib/rfp/stages";
+import { currentStage, lensFor, locate, OVERVIEW_PATH, type StageFacts } from "@/lib/rfp/stages";
 import { compareActs, type Act } from "@/lib/today/acts";
 
 /**
@@ -8,7 +8,9 @@ import { compareActs, type Act } from "@/lib/today/acts";
  * over from an earlier stage stays on the "Waiting on you" line and never takes the landing. The
  * query string (`qs`, with its `?`) carries over, so `?assign=1` still opens Assign. Writer view:
  * a writer lands on the Document instead (lensFor), and their acts stay on the "Waiting on you"
- * line. `acts` is read only when the landing depends on them.
+ * line. `acts` is read only when the landing depends on them. D-193: anyone else, with no act in the
+ * stage and no writer's lens, lands on the Overview, and so does everyone on a closed RFP (it has no
+ * acts), since it reads as the record.
  */
 export async function rfpLanding(rfp_id: string, facts: StageFacts, role: string, acts: () => Act[] | Promise<Act[]>, qs = ""): Promise<string> {
   const root = `/rfps/${rfp_id}/`;
@@ -32,5 +34,5 @@ export async function rfpLanding(rfp_id: string, facts: StageFacts, role: string
     for (const key of new Set(carried.keys())) if (!query.has(key)) for (const v of carried.getAll(key)) query.append(key, v);
     return `${stagePath}${query.size ? `?${query}` : ""}${hash ? `#${hash}` : ""}`;
   }
-  return `${root}${nextStagePath(facts)}${qs}`;
+  return `${root}${OVERVIEW_PATH}${qs}`;
 }

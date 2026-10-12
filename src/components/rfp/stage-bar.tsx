@@ -1,13 +1,13 @@
 "use client";
 
-import { CircleCheck, History } from "lucide-react";
+import { CircleCheck, History, LayoutDashboard } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SubNav } from "@/components/tsi/sub-nav";
 import { STAGE_ACTIONS_ID } from "./stage-actions";
 import { cn } from "@/lib/utils";
-import { ACTIVITY_PATH, currentStage, locate, stageProgress, STAGES, type StageFacts } from "./stages";
+import { ACTIVITY_PATH, currentStage, locate, OVERVIEW_PATH, stageProgress, STAGES, type StageFacts } from "./stages";
 import { Tip } from "@/components/tsi/tip";
 
 export interface SubCounts {
@@ -33,7 +33,8 @@ const TAB =
 /**
  * Flow review Phase 2 (FX-01). Nikki's stages in order: a check on the stages that are done, a
  * dot on the one the RFP is in, the stage on screen underlined, and the stage's views on the
- * right. Activity sits apart at the end: it is the record, not a step. Writer view W1: a stage the
+ * right. The Overview sits apart at the start and Activity at the end (D-193): each is a reading of
+ * the record, not a step, so neither carries a check, a dot or a count. Writer view W1: a stage the
  * writer's lens reads as background (lensFor: Triage and Plan once drafting starts) folds to its
  * marker, named in its title, still one click away; on screen it opens out again.
  */
@@ -46,6 +47,7 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
   // Audit A5-11: the dot sits on the stage the lifecycle says, the one the RFPs list and Today name too.
   const here = STAGES.findIndex((s) => s.key === currentStage(facts));
   const onActivity = rest[0] === ACTIVITY_PATH;
+  const onOverview = rest[0] === OVERVIEW_PATH;
   // Audit RF-28: on a phone the tabs scroll sideways; the stage on screen is scrolled into view.
   const navRef = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -74,6 +76,15 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
     <>
       <div className="flex min-w-0 flex-wrap items-end gap-x-4 border-b border-border px-4 @xl:px-rfp">
         <nav ref={navRef} aria-label="Stages" className="relative -mb-px flex min-w-0 snap-x items-center gap-0.5 overflow-x-auto [scrollbar-width:none] @max-xl:-mx-4 @max-xl:px-2">
+          <Link
+            href={`/rfps/${rfpId}/${OVERVIEW_PATH}`}
+            aria-current={onOverview ? "page" : undefined}
+            className={cn(TAB, "font-normal", onOverview ? cn("text-foreground", line ? "border-transparent" : "border-foreground") : "border-transparent text-muted-foreground hover:text-foreground")}
+          >
+            <LayoutDashboard aria-hidden className="size-3.5" />
+            Overview
+          </Link>
+          <span aria-hidden className="mx-1.5 h-4 w-px shrink-0 bg-border" />
           <ol className="flex items-center gap-0.5">
             {STAGES.map((s, i) => {
               const on = s.key === active?.key;

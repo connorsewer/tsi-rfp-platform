@@ -24,7 +24,8 @@ const NO_PAGE = new Set(["changes", "compare"]);
  */
 function rfpPlace(rfpHref: string, rest: string[], search: string): Crumb[] {
   const { stage, sub } = locate(rest, search);
-  if (!stage && !sub) return [{ label: "Activity", href: `${rfpHref}/${rest.join("/")}`, last: true }];
+  // The views beside the stages: Overview (D-193) and Activity.
+  if (!stage && !sub) return [{ label: SEGMENT_LABELS[rest[0]] ?? "Activity", href: `${rfpHref}/${rest.join("/")}`, last: true }];
   const here = `${rfpHref}/${rest.join("/")}${search ? `?${search}` : ""}`;
   const showSub = sub && (!stage || stage.sub.length > 1);
   const head = stage ? { label: stage.label, href: `${rfpHref}/${stage.sub[0].path}` } : { label: "The RFP", href: `${rfpHref}/${sub!.path}` };

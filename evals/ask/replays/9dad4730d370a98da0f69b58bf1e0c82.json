@@ -1,0 +1,99 @@
+{
+ "key": "9dad4730d370a98da0f69b58bf1e0c82",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_02227be153d59e00006acd6b96328c87d2aff5b65f0f3347ae:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_02227be153d59e00006acd6b96328c87d2aff5b65f0f3347ae",
+     "reasoningEncryptedContent": "gAAAAABqzWuWuQridjJkB7j8bqEu4pYTYZDuTupYZ02kbVUjWVzuESNvnjlhAI3fOe4bAdjxpHleHMcSvdCnHBXS_5MASrihyNZf-DvCTwbCe1S9JkOdxkvrGmGulft7JwMSO13DpDv4Y_tJwPiEyT7EHfp-R-YIbHsKdu3ezI8ZtfA7TRusgjVRtZhBgzu1kcONZR3VHZrweVgVRcWiuY6CuZPprWmOMKggfJ1LKyjJR6NgIuuwGwjzDWnqklpcaG3tYay2H7KEPBWhurGdw-JKkuqhntni0I5ZLU7Nmh90XVxtxD4XkE1vTXm0vpFr9PdS4DxlsmzQX9qj1a8hdTR1Di_wOkN0oQWNDyElWMvKJyokw7_cNKzQN0HWBsWQ1CBKqnktZADpFrFRN7E9PQ7cqtXr23GzphfkicRVETfm12NKbNjGK4psvXCbG9R64mWR8_qOr0DO_DdBVLeJ0iGGvu13Z-WmdmyVHGO3hd-2gABiVMNH5VBF3pD7lRCm3bPATZUl4g1mIayPit9nAl9HPG6VBaIYvpUcm6yj-vEktBn8WdQlDEoZ66UH7e8S_yfM3sfKpRA-J8YhDl72hGqFGeyxWQnKu6hTFb5JCtkojDuBqhU0OyjJ3wkCVHaKH_Y2hCAaIMwGXkQak7SGg6EHmhQPGfQI70yxYAGSszWNHIlri1zh_TkZA6wDQXd0V1c7Xcq7NKu46Nl5ius4un7v1b4eYyA9VBxLa4FIMvZTqOMx0wXUEj_vsSIF3B0VpnK2T_XCihX2uS4yKca7Ft6Z_Qv4VzDoMPH5K_Deh6CHxLVqs81-DGyuA-5xYQE5oNDFiVwF6JIMpjzMNE9da8mhHkHelZwOZICIYVWvGdTbHhyyzddESxASSGqs7g_56K69xpeArp8dRZZREybD53LUzf2jLmasohpoT6oDbgKajQfd7ATU6g62Jqm2yM8jIEzLvp293A_yPL9Jy4ITXiJIhxlv7ffb7RkPAFC0woe9abG2DZF9FjBiib_dDiPbIKhSnLuoQ8JdCb-_x5cVRakiT9UPnMGgfQhQ7zcoGPXvT7j2g9uRvg1SqrIcSy3jytmsuw3TIUQ3q-0KgOQC6zd4K5zhvZzahWSB8St6GOhGOqZYF9mGlTKb_V1VEIKynbUxKfZJRk4kGz0dH_S5v7rxOD63QrrNJ9chNQbI5i6-ZyEz2h0uHkJxd0QJRHNtX1mps7BQkiC6"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_02227be153d59e00006acd6b96328c87d2aff5b65f0f3347ae:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_02227be153d59e00006acd6b96328c87d2aff5b65f0f3347ae",
+     "reasoningEncryptedContent": "gAAAAABqzWuW4kcPVXETLeADkXfqyE3t7Z1hnF6sa2p7sdHc1-G3kZ1kYYNDz3SrdNaIl-yG5_kpk5SPhZwMEIZ7NmbCRRHdTzVTRjniqRk0zfwXDB4azXkpaeS2qOl2NB2q8wtCVddUdirLrinm6QpXKyl5gpPb76_pYWJ2GjaEj_i19FBOniA77HB0WzyjmSbNZk6Mck9xC2IYtqP0j9vJ-HHpZJXz9XqiXy6hVFOkXvURvqdQDpMjFu_1uPRuY4hc34k_Fz1ONBvPkJEFmQYcm6cqDNr9KoNqwEVmKAaM6lqvetD4gRHoQjacYl3GC0Eei5Gg8tqealYlse3v15ikh2qyMRfjy4nOL2FoiJwWW5wxN2e1wdTGF6pXrXqtT7uQiCPv4XtzF6m_wnTTCO7hLNuWGliTuYrshzeGoUnzjNQaD6mFRuF5lb4IbcCX13mHC_nP2_sUFkc3-WoAPm71jnqL6-PNP9HV9Ag8N0f_GSMmbYxYau4vMoup_1OJEFCOOi8f6-eNMl-ZPw9805UGq_cS2gLRb8DzxofmksK08RkSAHK7Fg5HrQJBeXaGBWmlVXSKZSnm-cbngScX6QqNW8FQDHq-6m6RaBUqmuazwqVCDrG3tb4qBvy6tK3pzhSoa0XtSAXoqPr9PrRc-Z7BqruzfDb78ReWrnJJWyu6YTfbXaTVI35-FZThkbqNAnm5K-xlE6DX90iJ3Zt3jIRoxrjiPO43zh1McET9SvzrrP_ponI58fKE1FAY54AZnwyN3_QTEOAPIUP-KoHkMSTzDFAJFmiIJ4LIsIZ3drEazRoezae_cKdP7F_196nCg8EdmjAyNK6DJo1uNj2DePUfVXulfaxC38S2flm8PK-oVJgWup7WevswpPgdAXso8TFBFplG5XHgBoGs2x8feQTmO7AyQkG18Lj5ic0xQQqImNIusHEVyknwd9Hk2oetm5O7wrWMHAvMaLBQH7f_HTn7W9zrG0T4xISWxi0EU5l0CPQSb70lqa4rwnfJm8IaMD-hvrhwHDISG-DPijv-X0I1XcFVzC_S9AB1ykw7Q373f2S-xPo20XtnWUI9hCMpfAeda4a20M8WeEO_Ush5_GuxDFLc0N7u5x1TjYW09JDVd7panX5UFvM451JXgJ8iy7Tz89zunITLr-VSa1vU7Lh6jsmzwEChN9P-t4vjVjqV4t8v-txCMiQ54FpGqrRk6b-ptYdxtc17USppB3qnFJSJbyU-4Y1vp13591ZDhC8haAExOTigyMgmw0YsYUhv4p4U8aHw1oTIGs69mEna9M7RDn0LBgUq0aNORASvlv2uyrFhee7iKCWwLuSA9R1XlSMztRhXr6RZaf9AEsh9GTRm_PcSOqmHapDLaHYzKU3dgfuAJM8eyQ_cK1BPyZSsOim92mBZ3ZuLBVlEjQ4oGUZ6rg8IUkC-_RODwVH9ve7UGyWxQcsBdQwYYoxahMHmMWVkjoW0pgEUiZEaj5mxKupTYs1GoIxUaa2RNjC7YRIKswBzGoqNaOHDL9j5tAupGj31P-0hNhMtrZlvf76qrKq7GoDhWAAAIEb-yN9Mirmpuy7BMXflX-4utl53g_StO-ZYyVFi2jdM"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_5rfg44N6ISdIuYAwSqJ3BswT",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_5rfg44N6ISdIuYAwSqJ3BswT",
+   "delta": "{\"query\":\"Canadian data residency storage City data Canada hosting processing backups collection services\",\"limit\":10}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_5rfg44N6ISdIuYAwSqJ3BswT"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_5rfg44N6ISdIuYAwSqJ3BswT",
+   "toolName": "library_search",
+   "input": "{\"query\":\"Canadian data residency storage City data Canada hosting processing backups collection services\",\"limit\":10}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_02227be153d59e00006acd6b966db487d2b1ee669f20af7768"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20869,
+     "noCache": 3,
+     "cacheRead": 19975,
+     "cacheWrite": 891
+    },
+    "outputTokens": {
+     "total": 48,
+     "text": 35,
+     "reasoning": 13
+    },
+    "raw": {
+     "input_tokens": 20869,
+     "input_tokens_details": {
+      "cache_write_tokens": 891,
+      "cached_tokens": 19975
+     },
+     "output_tokens": 48,
+     "output_tokens_details": {
+      "reasoning_tokens": 13
+     },
+     "total_tokens": 20917
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02227be153d59e00006acd6b94e44487d2ab7508afdc63f10b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

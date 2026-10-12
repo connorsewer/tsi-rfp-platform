@@ -68,6 +68,8 @@ export const rfpView = defineView({
       }),
       counts: frame.counts,
       lands_on: await rfpLanding(rfp_id, facts, principal.role, () => acts),
+      // A closed RFP lands on its Overview (D-193), but its outcome and debrief are still recorded on Debrief.
+      still_open_when_closed: closed ? { what: "Record the outcome and the debrief", opens: `/rfps/${rfp_id}/submission/debrief` } : null,
       // The stage bar's line: a step running or stopped, drafting, checks, or the act it waits on.
       now: {
         running: status.running ? { step: status.running.name, message: status.running.message } : null,

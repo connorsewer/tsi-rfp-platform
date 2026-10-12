@@ -17,3 +17,22 @@ describe("rfpLanding's query", () => {
     expect(await lands("/rfps/r-1/drafting?filter=mine", "")).toBe("/rfps/r-1/drafting?filter=mine");
   });
 });
+
+describe("rfpLanding's last clause (D-193)", () => {
+  it("lands on the Overview when no act waits in the stage the RFP is in and no lens decides", async () => {
+    expect(await rfpLanding("r-1", F, "super_admin", () => [])).toBe("/rfps/r-1/overview");
+    expect(await rfpLanding("r-1", F, "viewer", () => [], "?ask=c-1")).toBe("/rfps/r-1/overview?ask=c-1");
+    // An act left over from an earlier stage never takes the landing.
+    expect(await rfpLanding("r-1", F, "super_admin", () => [act("/rfps/r-1/extraction")])).toBe("/rfps/r-1/overview");
+  });
+
+  it("keeps the writer's lens and an act in the stage first", async () => {
+    expect(await rfpLanding("r-1", F, "writer", () => [])).toBe("/rfps/r-1/drafting/document#start");
+    expect(await rfpLanding("r-1", F, "super_admin", () => [act("/rfps/r-1/drafting")])).toBe("/rfps/r-1/drafting");
+  });
+
+  it("lands everyone on the Overview once the RFP is closed", async () => {
+    const closed = { ...F, state: "won_closed", hasOutcome: true, submitted: true };
+    for (const role of ["super_admin", "writer", "viewer"]) expect(await rfpLanding("r-1", closed, role, () => [])).toBe("/rfps/r-1/overview");
+  });
+});
