@@ -1229,6 +1229,16 @@ export const debriefs = sqliteTable(
     what_to_change: text(),
     /** Who won, when TSI didn't and the client said. */
     awarded_to: text(),
+    /**
+     * D-194 3c. What the award was, as the notice or tabulation words it: text now, numbers once
+     * there are enough records to see the shapes. The price or fee carries its unit in words
+     * ("18% contingency", "$4.10 per account").
+     */
+    award_value: text(),
+    award_price: text(),
+    award_bidders: integer(),
+    /** The `outcome.notes_read` event the award details were filled from, or null when typed. */
+    award_source_event_id: text(),
     recorded_by: text().notNull(),
     recorded_at: now().notNull(),
   },

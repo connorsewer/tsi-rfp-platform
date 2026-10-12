@@ -11,6 +11,8 @@ import { OutcomeForm, ResolveMismatchForm } from "@/components/submission/forms"
 import * as E from "@/lib/domain/enums";
 import { submitMismatchResolution, submitOutcome } from "../actions";
 import { debriefPage } from "@/lib/outcomes/debrief-page";
+import { awardLine } from "@/lib/outcomes/outcomes";
+import { hasAward, type AwardRead } from "@/lib/outcomes/notes-reader";
 import { me as signedIn } from "@/lib/shell/me";
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
@@ -56,13 +58,15 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
   const canEdit = signed.role !== "viewer";
   const page = debriefPage(db, rfp_id, canEdit);
   if (!page) notFound();
-  const { roster, outcome, resolution, all, debrief, answers, marked, receipt, notes, leftToFill, outcomeOnly } = page;
+  const { roster, outcome, resolution, all, awardReads, debrief, answers, marked, receipt, notes, leftToFill, outcomeOnly } = page;
   const who = (id: string | null | undefined) => actorName(id, roster);
   const me = who(signed.actorId);
   const p = notes?.proposal;
   const readKey = p?.read_at ?? "none";
   // D-126: "Read it in Debrief" from an intake notice opens the paste box with the notice in it.
   const noticeWords = canEdit && typeof notice === "string" ? noticeText(db, notice, rfp_id) : null;
+  // D-194 3c (C12): the read an award came from, named and opened in the evidence panel.
+  const fromRead = (r: AwardRead | null | undefined) => r && { label: `Pasted ${r.kind}, ${formatDateTime(r.at)}`, href: `?ev=${encodeURIComponent(`event:${r.sequence}`)}`, kind: r.kind };
   const ev = (type: Parameters<typeof lastEvent>[2]) => {
     const e = lastEvent(db, rfp_id, type);
     return e ? `event:${e.sequence}` : undefined;
@@ -172,19 +176,38 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
                   ...(d.what_worked ? ([["What worked", d.what_worked]] as Array<[string, string]>) : []),
                   ...(d.what_to_change ? ([["What to change", d.what_to_change]] as Array<[string, string]>) : []),
                   ...(d.awarded_to ? ([["Awarded to", d.awarded_to]] as Array<[string, string]>) : []),
+                  ...(awardLine(d)
+                    ? ([
+                        [
+                          "Award",
+                          <>
+                            <span className="tabular-nums">{awardLine(d)}</span>
+                            {awardReads.get(d.debrief_id) && (
+                              <span className="text-meta text-muted-foreground">
+                                {" · From "}
+                                <TextLink inline href={fromRead(awardReads.get(d.debrief_id))!.href} scroll={false}>
+                                  {fromRead(awardReads.get(d.debrief_id))!.label}
+                                </TextLink>
+                              </span>
+                            )}
+                          </>,
+                        ],
+                      ] as Array<[string, React.ReactNode]>)
+                    : []),
                   ["Recorded by", `${who(d.recorded_by)}, ${formatDateTime(d.recorded_at)}`],
                 ]}
               />
               {canEdit && (
                 // Keyed by its words, so a saved edit closes the form and shows the new text.
-                <details key={[d.what_worked, d.what_to_change, d.awarded_to].join("|")} className="group/later">
+                <details key={[d.what_worked, d.what_to_change, d.awarded_to, d.award_value, d.award_price, d.award_bidders].join("|")} className="group/later">
                   <summary className={cn(OPENER, "group-open/later:mb-3")}>Edit this debrief</summary>
                   <DebriefForm
                     rfpId={rfp_id}
                     actorName={me}
                     won={outcome?.final_outcome === "won"}
                     submit={editDebriefAction}
-                    initial={{ debrief_id: d.debrief_id, what_worked: d.what_worked, what_to_change: d.what_to_change, awarded_to: d.awarded_to }}
+                    initial={{ debrief_id: d.debrief_id, what_worked: d.what_worked, what_to_change: d.what_to_change, awarded_to: d.awarded_to, award_value: d.award_value, award_price: d.award_price, award_bidders: d.award_bidders }}
+                    from={fromRead(awardReads.get(d.debrief_id)) ?? undefined}
                   />
                 </details>
               )}
@@ -202,7 +225,12 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
                 actorName={me}
                 won={outcome.final_outcome === "won"}
                 submit={submitDebrief}
-                suggested={notes?.debrief && p ? { what_worked: p.what_worked || null, what_to_change: p.what_to_change || null, awarded_to: p.awarded_to } : undefined}
+                suggested={
+                  notes?.debrief && p
+                    ? { what_worked: p.what_worked || null, what_to_change: p.what_to_change || null, awarded_to: p.awarded_to, award_value: p.award_value ?? null, award_price: p.award_price ?? null, award_bidders: p.award_bidders ?? null }
+                    : undefined
+                }
+                from={notes?.debrief && p && hasAward(p) ? (fromRead(notes.read) ?? undefined) : undefined}
               />
             </details>
           ) : (

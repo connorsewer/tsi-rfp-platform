@@ -3,7 +3,7 @@ import { openDb } from "@/lib/domain/db";
 import { requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import type { AiGateway, AiTask } from "@/lib/ai-gateway/contracts";
 import { recordOutcome } from "@/lib/export/submission";
-import { markAnswer, recordDebrief } from "./outcomes";
+import { editDebrief, markAnswer, recordDebrief } from "./outcomes";
 import { pendingNotes, readOutcomeNotes } from "./notes-reader";
 
 const PROFILE = { source_support: 0.9, requirement_coverage: 0.9, freshness: 0.9, promise_risk: 0.9, overall: 0.9 };
@@ -45,6 +45,9 @@ const read = (over: Record<string, unknown> = {}) => ({
   what_worked: "The security section.",
   what_to_change: "",
   answer_marks: [],
+  award_value: null,
+  award_price: null,
+  award_bidders: null,
   ...over,
 });
 
@@ -95,5 +98,38 @@ describe("reading a notice or the debrief notes (D-118)", () => {
     recordDebrief(db, { rfp_id, what_worked: "Security.", recorded_by: "nikki.parker" });
     markAnswer(db, { rfp_id, requirement_id: pricing, mark: "rework", note: "Too high.", marked_by: "nikki.parker" });
     expect(pendingNotes(db, rfp_id)).toBeNull();
+  });
+});
+
+describe("award details on the debrief (D-194 3c)", () => {
+  const TAB = "Bid tabulation, RFP 26-114. Transworld Systems 18% contingency. TSI 21%. Acme 24%. Globex 26%. Estimated contract value $1.2M over 3 years.";
+
+  it("reads the award a tabulation states, and keeps no figure the text doesn't have", async () => {
+    const { db, rfp_id } = setup();
+    const r = await readOutcomeNotes(db, reader(read({ award_value: "$1.2M over 3 years", award_price: "18% contingency", award_bidders: 4 })), { rfp_id, text: TAB, actor_id: "nikki.parker", correlation_id: "c" });
+    expect(r.ok && r.proposal).toMatchObject({ award_value: "$1.2M over 3 years", award_price: "18% contingency", award_bidders: 4 });
+    const made = await readOutcomeNotes(db, reader(read({ award_value: "$7M", award_price: "about a fifth", award_bidders: 400 })), { rfp_id, text: TAB, actor_id: "nikki.parker", correlation_id: "c" });
+    expect(made.ok && made.proposal).toMatchObject({ award_value: null, award_price: null, award_bidders: null });
+  });
+
+  it("records the award with the read it came from; typed details name none; an award alone is a debrief", async () => {
+    const { db, rfp_id } = setup();
+    recordOutcome(db, { rfp_id, deal_status: "Lost", final_outcome: "lost", confirmed_by: "nikki.parker" });
+    expect(recordDebrief(db, { rfp_id, recorded_by: "nikki.parker" })).toMatchObject({ ok: false, error: "Write what worked, what to change, or the award." });
+    expect(recordDebrief(db, { rfp_id, award_bidders: 0, recorded_by: "nikki.parker" })).toMatchObject({ ok: false });
+    const typed = recordDebrief(db, { rfp_id, award_price: " 18% contingency ", award_bidders: 4, recorded_by: "nikki.parker" });
+    expect(typed.ok && typed.value).toMatchObject({ award_price: "18% contingency", award_bidders: 4, award_value: null, award_source_event_id: null });
+
+    await readOutcomeNotes(db, reader(read({ award_value: "$1.2M over 3 years", award_price: "18% contingency", award_bidders: 4 })), { rfp_id, text: TAB, actor_id: "nikki.parker", correlation_id: "c" });
+    const read_ev = db.select().from(workflow_events).all().find((e) => e.event_type === "outcome.notes_read")!;
+    const from = recordDebrief(db, { rfp_id, awarded_to: "Transworld Systems", award_value: "$1.2M over 3 years", award_price: "18% contingency", award_bidders: 4, recorded_by: "nikki.parker" });
+    if (!from.ok) throw new Error(from.error);
+    expect(from.value.award_source_event_id).toBe(read_ev.event_id);
+
+    // Corrected in a part, it still names the read; retyped in every part, it names none.
+    const fixed = editDebrief(db, { rfp_id, debrief_id: from.value.debrief_id, awarded_to: "Transworld Systems", award_value: "$1.2M over 3 years", award_price: "18% contingency", award_bidders: 5, actor_id: "nikki.parker" });
+    expect(fixed.ok && fixed.value.award_source_event_id).toBe(read_ev.event_id);
+    const retyped = editDebrief(db, { rfp_id, debrief_id: from.value.debrief_id, awarded_to: "Transworld Systems", award_value: "$1.3M", award_price: "19%", award_bidders: 5, actor_id: "nikki.parker" });
+    expect(retyped.ok && retyped.value.award_source_event_id).toBeNull();
   });
 });

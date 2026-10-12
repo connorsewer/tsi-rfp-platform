@@ -5,6 +5,8 @@ import { useId, useState } from "react";
 import { ActFooter, FIELD_LABEL, HELP, choiceClass, RADIO, LEGEND, submitOnModEnter, useActSubmit, type ActResult } from "@/components/tsi/human-act";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
+import { cn } from "@/lib/utils";
 
 type Submit = (rfp_id: string, formData: FormData) => Promise<ActResult>;
 
@@ -15,6 +17,16 @@ export interface DebriefDraft {
   what_worked: string | null;
   what_to_change: string | null;
   awarded_to: string | null;
+  /** D-194 3c: the award, as the notice or tabulation words it. */
+  award_value: string | null;
+  award_price: string | null;
+  award_bidders: number | null;
+}
+
+/** Where the award details came from: the pasted read, opened in the evidence panel. Never an input (C12). */
+export interface AwardFrom {
+  label: string;
+  href: string;
 }
 
 /** Post-mortem notes. Either box is enough; both is better. With `initial`, it edits that debrief. */
@@ -25,6 +37,7 @@ export function DebriefForm({
   submit,
   initial,
   suggested,
+  from,
 }: {
   rfpId: string;
   actorName?: string;
@@ -33,21 +46,45 @@ export function DebriefForm({
   initial?: DebriefDraft;
   /** D-118: a new debrief filled in from the notes a person pasted. */
   suggested?: Omit<DebriefDraft, "debrief_id">;
+  /** The read the award details were filled from, with what it was ("notice", "notes"). */
+  from?: AwardFrom & { kind: string };
 }) {
   const ids = useId();
   const start = initial ?? suggested;
   const [worked, setWorked] = useState(start?.what_worked ?? "");
   const [change, setChange] = useState(start?.what_to_change ?? "");
   const [awarded, setAwarded] = useState(start?.awarded_to ?? "");
+  const [value, setValue] = useState(start?.award_value ?? "");
+  const [price, setPrice] = useState(start?.award_price ?? "");
+  const [bidders, setBidders] = useState(start?.award_bidders?.toString() ?? "");
   const [error, setError] = useState<string | null>(null);
   const { pending, run } = useActSubmit(rfpId, submit, () => {
     if (initial) return;
     setWorked("");
     setChange("");
     setAwarded("");
+    setValue("");
+    setPrice("");
+    setBidders("");
   });
-  const same = !!initial && worked.trim() === (initial.what_worked ?? "") && change.trim() === (initial.what_to_change ?? "") && awarded.trim() === (initial.awarded_to ?? "");
-  const missing = !worked.trim() && !change.trim() ? "Write what worked, what to change, or both." : same ? "Change something to save." : null;
+  const filled = !!(start?.award_value || start?.award_price || start?.award_bidders);
+  const count = bidders.trim();
+  const badCount = !!count && !/^[1-9]\d?$/.test(count);
+  const same =
+    !!initial &&
+    worked.trim() === (initial.what_worked ?? "") &&
+    change.trim() === (initial.what_to_change ?? "") &&
+    awarded.trim() === (initial.awarded_to ?? "") &&
+    value.trim() === (initial.award_value ?? "") &&
+    price.trim() === (initial.award_price ?? "") &&
+    count === (initial.award_bidders?.toString() ?? "");
+  const missing = badCount
+    ? "Bidders is a whole number from 1 to 99."
+    : !worked.trim() && !change.trim() && !awarded.trim() && !value.trim() && !price.trim() && !count
+      ? "Write what worked, what to change, or the award."
+      : same
+        ? "Change something to save."
+        : null;
 
   return (
     <form
@@ -62,6 +99,9 @@ export function DebriefForm({
         fd.set("what_worked", worked);
         fd.set("what_to_change", change);
         fd.set("awarded_to", awarded);
+        fd.set("award_value", value);
+        fd.set("award_price", price);
+        fd.set("award_bidders", count);
         run(fd, setError);
       }}
     >
@@ -87,6 +127,46 @@ export function DebriefForm({
           <Input id={`${ids}-awarded`} value={awarded} onChange={(e) => setAwarded(e.target.value)} autoComplete="off" placeholder="Who won, if the client said" />
         </div>
       )}
+      {/* D-194 3c: folded under who won, and open when it has something in it. Text with the unit in words (C13). */}
+      <details open={filled} className="group/award">
+        <summary className={cn(LINK_ALONE, "w-fit cursor-pointer list-none text-table select-none [&::-webkit-details-marker]:hidden")}>
+          Award details <Optional />
+        </summary>
+        <div className="mt-3 flex flex-col gap-3">
+          <div className="grid gap-3 @xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_6rem]">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor={`${ids}-value`} className={FIELD_LABEL}>
+                Award value
+              </label>
+              <Input id={`${ids}-value`} value={value} onChange={(e) => setValue(e.target.value)} autoComplete="off" maxLength={120} placeholder="$1.2M over 3 years" />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor={`${ids}-price`} className={FIELD_LABEL}>
+                Winning price or fee
+              </label>
+              <Input id={`${ids}-price`} value={price} onChange={(e) => setPrice(e.target.value)} autoComplete="off" maxLength={120} placeholder="18% contingency" aria-describedby={`${ids}-price-help`} />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor={`${ids}-bidders`} className={FIELD_LABEL}>
+                Bidders
+              </label>
+              <Input id={`${ids}-bidders`} value={bidders} onChange={(e) => setBidders(e.target.value)} autoComplete="off" inputMode="numeric" className="tabular-nums" aria-invalid={badCount || undefined} />
+            </div>
+          </div>
+          <p id={`${ids}-price-help`} className={HELP}>
+            The price or fee with its unit in words, as the notice says it: 18% contingency, $4.10 per account.
+          </p>
+          {from && (
+            <p className="text-meta text-muted-foreground">
+              From{" "}
+              <TextLink inline href={from.href} scroll={false}>
+                {from.label}
+              </TextLink>
+            </p>
+          )}
+          {suggested && filled && from && <p className={HELP}>Filled from the pasted {from.kind}. Check and record.</p>}
+        </div>
+      </details>
       <ActFooter
         act={initial ? "Save debrief" : "Record debrief"}
         actorName={actorName}

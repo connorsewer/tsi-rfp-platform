@@ -1,3 +1,4 @@
+import { awardLine } from "@/lib/outcomes/outcomes";
 import { debriefPage } from "@/lib/outcomes/debrief-page";
 import { actorName } from "@/lib/shell/people";
 import { outside } from "../untrusted";
@@ -27,7 +28,15 @@ export const debriefView = defineView({
         : null,
       // An outcome is recorded here once a receipt is on the Checklist.
       outcome_can_be_recorded: !o && !!p.receipt,
-      debriefs: p.all.map((d) => ({ id: d.debrief_id, what_worked: d.what_worked, what_to_change: d.what_to_change, awarded_to: d.awarded_to, by: name(d.recorded_by), at: d.recorded_at })),
+      debriefs: p.all.map((d) => ({ id: d.debrief_id,
+        what_worked: d.what_worked,
+        what_to_change: d.what_to_change,
+        awarded_to: d.awarded_to,
+        // D-194 3c: the award as recorded, and the pasted read it was filled from when it was.
+        award: awardLine(d) && { value: d.award_value, price_or_fee: d.award_price, bidders: d.award_bidders, from_read: p.awardReads.get(d.debrief_id)?.kind ?? null },
+        by: name(d.recorded_by),
+        at: d.recorded_at,
+      })),
       answers: p.answers.map((a) => ({
         requirement_id: a.requirement_id,
         label: a.label,

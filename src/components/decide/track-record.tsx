@@ -1,7 +1,7 @@
 import { label } from "@/components/rfp/labels";
 import { count } from "@/lib/format/count";
 import { pickedThemes, type LossTheme, type WinningItem } from "@/lib/outcomes/lessons";
-import type { TrackRecord, TrackRecordLine } from "@/lib/outcomes/outcomes";
+import { awardedPhrase, type TrackRecord, type TrackRecordLine } from "@/lib/outcomes/outcomes";
 import { COUNTED_OUTCOMES, LOSS_THEME_WORDS } from "@/lib/outcomes/loss-themes";
 import { SHARED_QUESTIONS_MIN } from "@/lib/outcomes/similar";
 import { lastBidPhrase, type LastBid } from "@/lib/write/last-time";
@@ -41,7 +41,7 @@ function LastTime({ bid }: { bid: LastBid }) {
       <span className="text-muted-foreground tabular-nums">
         {" "}
         · {lastBidPhrase(bid)}
-        {bid.awarded_to ? ` · awarded to ${bid.awarded_to}` : ""}
+        {awardedPhrase(bid.awarded_to, bid.award_price) ? ` · ${awardedPhrase(bid.awarded_to, bid.award_price)}` : ""}
       </span>
     </p>
   );
@@ -124,7 +124,7 @@ export function TrackRecordList({ record, lineOfBusiness, lessons, lossThemes, l
                   · {label(l.final_outcome)}
                   {themes.length > 0 && ` on ${listed(themes.map((t) => LOSS_THEME_WORDS[t]))}`}
                   {l.at ? ` · ${l.at.slice(0, 4)}` : ""}
-                  {l.awarded_to ? ` · awarded to ${l.awarded_to}` : ""}
+                  {awardedPhrase(l.awarded_to, l.award_price) ? ` · ${awardedPhrase(l.awarded_to, l.award_price)}` : ""}
                 </span>
               </span>
               <span className="text-meta text-muted-foreground">
