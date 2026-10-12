@@ -7,6 +7,7 @@ import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import type { Db } from "@/lib/domain/db";
 import { document_chunks, package_items } from "@/lib/domain/schema";
 import { takesWord } from "@/lib/export/takes-word";
+import { toldBuyer } from "@/lib/library/past-bids";
 import { searchContent } from "@/lib/retrieve/search";
 import { searchPalette } from "@/lib/shell/palette";
 import type { PaletteEntry } from "@/lib/shell/palette-entries";
@@ -192,6 +193,38 @@ export function askTools(ctx: ToolContext): ToolSet {
     }),
   });
 
+  // D-194 3f (from D-154): what TSI sent one buyer in shipped proposals, in full, for "what have we told Denver Health?".
+  const told_buyer = tool({
+    description:
+      "Everything TSI sent one buyer in past shipped proposals, newest first: each piece is the buyer's question and TSI's answer, with the bid and when it went. Pass words to keep only pieces containing all of them. Use it for what TSI has told a buyer before; use library_search for what TSI may say now. Cite a piece by its entry id, as [[id]], when it has one; otherwise name the bid and date.",
+    inputSchema: z.object({
+      buyer: z.string().min(2).max(200).describe("The buyer's name, or part of it."),
+      words: z.string().max(200).optional().describe("Words every piece must contain."),
+      limit: z.number().int().min(1).max(50).optional(),
+    }),
+    execute: async ({ buyer, words, limit = 20 }) => {
+      // Someone else's practice RFP stays out, as it does everywhere (D-132).
+      const r = toldBuyer(ctx.db, buyer, words, 500);
+      const list = r.list.filter((p) => !p.rfp_id || !hiddenRfp(ctx.db, p.rfp_id, ctx.principal.actor_id));
+      return {
+        ok: true as const,
+        pieces: list.length,
+        bids: new Set(list.map((p) => p.bid_key)).size,
+        list: list.slice(0, limit).map((p) => ({
+          bid: p.bid_key,
+          buyer: outside("buyer_file", p.buyer),
+          shipped_on: p.shipped_on,
+          outcome: p.outcome,
+          entry: p.content_item_id,
+          rfp_id: p.rfp_id,
+          // The buyer's question, and the answer as the shipped file has it: a document's words, not the library's.
+          question: outside("buyer_file", p.question),
+          answer: outside("library_import", p.answer_text.length > 2000 ? `${p.answer_text.slice(0, 2000)}…` : p.answer_text),
+        })),
+      };
+    },
+  });
+
   const file_read = tool({
     description:
       "Read a file in an RFP's package as the app stored its text, a line (a page, paragraph or sheet row) at a time: an addendum, the RFP itself, a form. Find the file's id on the RFP's Files and checks page (/rfps/<rfp_id>/package). A long file comes in parts; pass `from` to read on. Cite each line you use by its id, as [[id]].",
@@ -292,7 +325,7 @@ export function askTools(ctx: ToolContext): ToolSet {
   });
 
   // A Word copy is a writer's or a super admin's to take, as the routes hold it (oversight L1 on #390): nobody else is offered one.
-  const reads = { page_read, page_open, app_search, library_search, file_read, ...(takesWord(ctx.principal.role) ? { word_copy } : {}), spend_mine, ask_clarify, ...(blocks ? { ask_show } : {}) };
+  const reads = { page_read, page_open, app_search, library_search, told_buyer, file_read, ...(takesWord(ctx.principal.role) ? { word_copy } : {}), spend_mine, ask_clarify, ...(blocks ? { ask_show } : {}) };
   if (!ctx.conversation_id || !mayAct(ctx.principal)) return reads;
   // An act in the same step as a read that returns outside text is marked too (oversight M1).
   const read = outsideReads();

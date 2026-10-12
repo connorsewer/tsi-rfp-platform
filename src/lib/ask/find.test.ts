@@ -81,7 +81,7 @@ describe("app_search's four new groups (R3)", () => {
   it("lets a viewer find what they can read, and gives them no act to put a found id in", async () => {
     const tools = askTools({ db, principal: V1, turn_id: "ask.vic.one.t", conversation_id: "c1" });
     expect(((await run(tools.app_search, { query: "gates", rfp_id: harbor.rfp_id })).tasks as unknown[]).length).toBe(1);
-    expect(Object.keys(tools).sort()).toEqual(["app_search", "ask_clarify", "file_read", "library_search", "page_open", "page_read", "spend_mine"]);
+    expect(Object.keys(tools).sort()).toEqual(["app_search", "ask_clarify", "file_read", "library_search", "page_open", "page_read", "spend_mine", "told_buyer"]);
   });
 });
 
