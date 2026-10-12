@@ -189,7 +189,7 @@ const sources = Object.keys(UNTRUSTED_SOURCES) as [UntrustedSource, ...Untrusted
 
 export const Scenario = z
   .strictObject({
-    id: z.string().regex(/^(S\d|R|B)-\d{2}$/),
+    id: z.string().regex(/^(S\d|R|B)-\d{2,3}$/),
     step: z.number().int().min(1).max(5),
     /** A step 2 scenario: runs with Ask's acts on (`ACTS_ENV`). Every other one runs with them off. */
     acts: z.literal(true).optional(),

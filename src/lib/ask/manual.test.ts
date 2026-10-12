@@ -67,7 +67,8 @@ describe("Ask's manual", () => {
     // A super admin's act that Ask runs for a super admin isn't theirs to be told about.
     expect(whoDoesIt("super_admin")).not.toContain("Change the kick-off questions");
     expect(manual(openDb(":memory:"), neil, { now: NOW, acts: true })).toContain(`# Who does it\nAsk doesn't take these acts.`);
-    expect(writer.split("\n").length).toBeLessThanOrEqual(20);
+    // 30 from the conversion waves (12 Oct): each area converted adds its page's line.
+    expect(writer.split("\n").length).toBeLessThanOrEqual(30);
     // Each line names an act, as the registry's titles do: "Change the AI models", never a noun (oversight low on #435).
     for (const a of ALWAYS_HUMAN) expect(a.act, a.act).toMatch(/^(Approve|Decide|Change|Record|Close|Delete|Invite|Set up|Turn) /);
   });

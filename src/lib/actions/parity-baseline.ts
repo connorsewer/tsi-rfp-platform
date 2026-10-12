@@ -13,7 +13,6 @@ export const NOT_YET: readonly string[] = [
   "app/content/[id]/actions.ts acceptSuggestionsAction",
   "app/content/[id]/actions.ts assignOwner",
   "app/content/[id]/actions.ts createItemReviewLink",
-  "app/content/[id]/actions.ts findEntries",
   "app/content/[id]/actions.ts keepSeparateEntry",
   "app/content/[id]/actions.ts recordTrustDecision",
   "app/content/[id]/actions.ts replaceWith",
@@ -26,7 +25,6 @@ export const NOT_YET: readonly string[] = [
   "app/content/[id]/actions.ts setRestrictedAction",
   // app/content/actions.ts
   "app/content/actions.ts acceptSuggestedOwners",
-  "app/content/actions.ts addDocument",
   "app/content/actions.ts compareEdits",
   "app/content/actions.ts createEntry",
   "app/content/actions.ts decideFactEditsAction",
@@ -35,8 +33,6 @@ export const NOT_YET: readonly string[] = [
   "app/content/actions.ts decideRepeatedEdit",
   "app/content/actions.ts readInboxWithJev",
   "app/content/actions.ts runLibraryCleanup",
-  "app/content/actions.ts suggestedEntriesFor",
-  "app/content/actions.ts uploadLibraryCopy",
   // app/content/bulk-actions.ts
   "app/content/bulk-actions.ts bulkDecision",
   "app/content/bulk-actions.ts bulkOwner",
@@ -44,12 +40,9 @@ export const NOT_YET: readonly string[] = [
   "app/content/bulk-actions.ts bulkSendForReview",
   "app/content/bulk-actions.ts bulkTags",
   "app/content/bulk-actions.ts replaceApply",
-  "app/content/bulk-actions.ts replacePreview",
   "app/content/bulk-actions.ts undoBulk",
   // app/content/review/actions.ts
   "app/content/review/actions.ts recordReview",
-  // app/content/search/actions.ts
-  "app/content/search/actions.ts composeLibraryAnswer",
   // app/intake/actions.ts
   "app/intake/actions.ts addToRfp",
   "app/intake/actions.ts checkMailbox",
@@ -57,48 +50,22 @@ export const NOT_YET: readonly string[] = [
   "app/intake/actions.ts classifyWaiting",
   "app/intake/actions.ts convert",
   "app/intake/actions.ts createIntake",
-  "app/intake/actions.ts importEmailFiles",
   "app/intake/actions.ts review",
   "app/intake/actions.ts routeLinkAgain",
-  // app/onboarding-actions.ts
-  "app/onboarding-actions.ts answerHowAction",
-  "app/onboarding-actions.ts forgetTourAction",
-  "app/onboarding-actions.ts hideChecklistAction",
-  "app/onboarding-actions.ts hintSeenAction",
-  "app/onboarding-actions.ts hintsOffAction",
-  "app/onboarding-actions.ts practiceProgressAction",
-  "app/onboarding-actions.ts resetOnboardingAction",
-  "app/onboarding-actions.ts startPracticeAction",
-  "app/onboarding-actions.ts tourEndedAction",
-  "app/onboarding-actions.ts tourSeenAction",
-  "app/onboarding-actions.ts welcomedAction",
-  // app/policy/actions.ts
-  "app/policy/actions.ts approvePolicyAction",
-  "app/policy/actions.ts changePolicyAction",
-  "app/policy/actions.ts resetPolicyAction",
-  // app/r/[token]/actions.ts
-  "app/r/[token]/actions.ts recordExpertAnswerAction",
-  "app/r/[token]/actions.ts recordReviewAction",
-  "app/r/[token]/actions.ts recordRouteAnswerAction",
   // app/rfps/[rfp_id]/chain-actions.ts
   "app/rfps/[rfp_id]/chain-actions.ts dismissStepAction",
   "app/rfps/[rfp_id]/chain-actions.ts retryStepAction",
   // app/rfps/[rfp_id]/crm-actions.ts
   "app/rfps/[rfp_id]/crm-actions.ts createCrmRecordAction",
-  "app/rfps/[rfp_id]/crm-actions.ts crmAccountContactsAction",
-  "app/rfps/[rfp_id]/crm-actions.ts previewCrmCreateAction",
   // app/rfps/[rfp_id]/decision/actions.ts
   "app/rfps/[rfp_id]/decision/actions.ts reviseBidDecision",
   "app/rfps/[rfp_id]/decision/actions.ts runDecisionPackage",
   "app/rfps/[rfp_id]/decision/actions.ts runTierRecommendation",
   "app/rfps/[rfp_id]/decision/actions.ts submitBidDecision",
   "app/rfps/[rfp_id]/decision/actions.ts submitPreDecisionAuthorization",
-  // app/rfps/[rfp_id]/export/actions.ts
-  "app/rfps/[rfp_id]/export/actions.ts uploadEditedCopy",
   // app/rfps/[rfp_id]/extraction/actions.ts
   "app/rfps/[rfp_id]/extraction/actions.ts confirmExtractedField",
   // app/rfps/[rfp_id]/package/actions.ts
-  "app/rfps/[rfp_id]/package/actions.ts addFiles",
   "app/rfps/[rfp_id]/package/actions.ts attest",
   "app/rfps/[rfp_id]/package/actions.ts checkAddendumAction",
   "app/rfps/[rfp_id]/package/actions.ts confirmChecks",
@@ -142,52 +109,16 @@ export const NOT_YET: readonly string[] = [
   "app/rfps/[rfp_id]/submission/debrief/actions.ts readNotesAction",
   "app/rfps/[rfp_id]/submission/debrief/actions.ts submitAnswerMark",
   "app/rfps/[rfp_id]/submission/debrief/actions.ts submitDebrief",
-  // app/settings/actions.ts
-  "app/settings/actions.ts loadDemoPackages",
-  // app/settings/agents/actions.ts
-  "app/settings/agents/actions.ts createKeyAction",
-  "app/settings/agents/actions.ts decideRequestAction",
-  "app/settings/agents/actions.ts revokeKeyAction",
-  "app/settings/agents/actions.ts setRoutineAction",
   // app/settings/crm/actions.ts
-  "app/settings/crm/actions.ts checkCrmConnection",
-  "app/settings/crm/actions.ts previewCrmImport",
-  "app/settings/crm/actions.ts previewCrmSync",
-  "app/settings/crm/actions.ts previewCrmWrite",
-  "app/settings/crm/actions.ts runCrmImport",
   "app/settings/crm/actions.ts runCrmSync",
-  // app/settings/people/account-actions.ts
-  "app/settings/people/account-actions.ts inviteAction",
-  "app/settings/people/account-actions.ts setRoleAction",
-  "app/settings/people/account-actions.ts signOutEverywhereAction",
-  "app/settings/people/account-actions.ts turnOffAction",
   // app/settings/people/actions.ts
-  "app/settings/people/actions.ts addPersonFile",
   "app/settings/people/actions.ts addPersonFromPicker",
   "app/settings/people/actions.ts createSubjectArea",
   "app/settings/people/actions.ts removeArea",
   "app/settings/people/actions.ts renameArea",
-  "app/settings/people/actions.ts savePerson",
   "app/settings/people/actions.ts setAreaCover",
-  "app/settings/people/actions.ts setPersonLeft",
-  // app/settings/system/cases/actions.ts
-  "app/settings/system/cases/actions.ts labelCaseAction",
-  "app/settings/system/cases/actions.ts undoCaseAction",
-  // app/settings/system/email-actions.ts
-  "app/settings/system/email-actions.ts sendTestEmailAction",
-  "app/settings/system/email-actions.ts setEmailOnAction",
-  "app/settings/system/email-actions.ts setEmailOwnerAction",
-  // app/settings/system/labels/actions.ts
-  "app/settings/system/labels/actions.ts labelPairAction",
-  "app/settings/system/labels/actions.ts measureAction",
-  "app/settings/system/labels/actions.ts samplePairsAction",
-  "app/settings/system/labels/actions.ts undoLabelAction",
   // app/settings/system/portals/actions.ts
-  "app/settings/system/portals/actions.ts previewPortalWatch",
   "app/settings/system/portals/actions.ts runPortalWatch",
-  // app/settings/zone-actions.ts
-  "app/settings/zone-actions.ts saveMyZoneAction",
-  "app/settings/zone-actions.ts saveTeamZoneAction",
   // app/today/directory-actions.ts
   "app/today/directory-actions.ts moveLeaverWork",
   "app/today/directory-actions.ts nameDirectoryPerson",
@@ -201,9 +132,4 @@ export const NOT_YET: readonly string[] = [
   "app/work/actions.ts saveRfpDetails",
   "app/work/actions.ts setRfpClosed",
   "app/work/actions.ts settlePastDeadlineAction",
-  // app/work/delete-actions.ts
-  "app/work/delete-actions.ts deleteContentAction",
-  "app/work/delete-actions.ts deleteRfpAction",
-  // lib/shell/palette-action.ts
-  "lib/shell/palette-action.ts searchPaletteAction",
 ];
