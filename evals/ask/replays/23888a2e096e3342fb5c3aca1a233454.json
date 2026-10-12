@@ -1,0 +1,79 @@
+{
+ "key": "23888a2e096e3342fb5c3aca1a233454",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_038234949188f659006acd4394e42887d2a4215228a1c36fc7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_038234949188f659006acd4394e42887d2a4215228a1c36fc7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_038234949188f659006acd4394e42887d2a4215228a1c36fc7",
+   "delta": "You record the decision to pursue on Decision. The decision is still pending. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_038234949188f659006acd4394e42887d2a4215228a1c36fc7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_038234949188f659006acd4394e42887d2a4215228a1c36fc7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20265,
+     "noCache": 3,
+     "cacheRead": 20073,
+     "cacheWrite": 189
+    },
+    "outputTokens": {
+     "total": 52,
+     "text": 52,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20265,
+     "input_tokens_details": {
+      "cache_write_tokens": 189,
+      "cached_tokens": 20073
+     },
+     "output_tokens": 52,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20317
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_038234949188f659006acd4392fc1487d2948d116acec2dc14",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

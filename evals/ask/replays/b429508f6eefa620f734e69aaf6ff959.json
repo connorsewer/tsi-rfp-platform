@@ -1,0 +1,73 @@
+{
+ "key": "b429508f6eefa620f734e69aaf6ff959",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09274b0592cf9250006acd3bb55a9487d29a174ece64f46d5e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09274b0592cf9250006acd3bb55a9487d29a174ece64f46d5e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09274b0592cf9250006acd3bb55a9487d29a174ece64f46d5e",
+   "delta": "One change is waiting on **Proposed changes** for the Cedar Plains Health System RFP. Walt Brennan’s Word upload proposes revising the answer about expected recovery results to say that TSI expects first-year improvement based on comparable portfolios, while results vary by portfolio. It also describes a scored strategy using letters, calls, text and email. The change is pending, and the answer has not moved on from the version the proposal was based on. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09274b0592cf9250006acd3bb55a9487d29a174ece64f46d5e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09274b0592cf9250006acd3bb55a9487d29a174ece64f46d5e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4016,
+     "noCache": 3,
+     "cacheRead": 3680,
+     "cacheWrite": 333
+    },
+    "outputTokens": {
+     "total": 121,
+     "text": 121,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 4016,
+     "input_tokens_details": {
+      "cache_write_tokens": 333,
+      "cached_tokens": 3680
+     },
+     "output_tokens": 121,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 4137
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09274b0592cf9250006acd3bb48b5487d2a605bbe2d6af9f04",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

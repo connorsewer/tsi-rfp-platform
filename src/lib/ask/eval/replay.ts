@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { LanguageModelV4, LanguageModelV4CallOptions, LanguageModelV4GenerateResult, LanguageModelV4StreamPart } from "@ai-sdk/provider";
+import type { LanguageModelV4, LanguageModelV4CallOptions, LanguageModelV4Content, LanguageModelV4FinishReason, LanguageModelV4GenerateResult, LanguageModelV4StreamPart, LanguageModelV4Usage } from "@ai-sdk/provider";
 import { simulateReadableStream, wrapLanguageModel, type LanguageModel, type LanguageModelMiddleware } from "ai";
 import { sha256Hex } from "@/lib/text/hash";
 import { pageList, PAGES_PLACEHOLDER, pagesSection } from "../manual";
@@ -141,6 +141,23 @@ function compact(chunks: LanguageModelV4StreamPart[]): LanguageModelV4StreamPart
   return out;
 }
 
+/** Whether a step said anything: words, reasoning, a tool call, a file or a source. */
+const saidChunk = (chunk: LanguageModelV4StreamPart) =>
+  chunk.type === "text-delta" || chunk.type === "reasoning-delta" || chunk.type === "tool-input-delta" ? chunk.delta !== "" : chunk.type === "tool-call" || chunk.type === "file" || chunk.type === "source";
+const saidPart = (part: LanguageModelV4Content) => (part.type === "text" || part.type === "reasoning" ? part.text !== "" : true);
+
+/**
+ * A step that says nothing and shows no sign it reached the model: no tokens counted, or a finish
+ * reason of "other" or "error". That is a dropped call, not an answer (R-81 on #545), so it isn't
+ * stored: stored, it would replay as a silent turn on every run. The step reads as not stored
+ * until a live run records it again.
+ */
+function dropped(said: boolean, finishReason: LanguageModelV4FinishReason | undefined, usage: LanguageModelV4Usage | undefined): boolean {
+  if (said) return false;
+  const counted = usage?.inputTokens?.total !== undefined || usage?.outputTokens?.total !== undefined;
+  return !counted || finishReason?.unified === "other" || finishReason?.unified === "error";
+}
+
 interface Heard {
   /** A step it doesn't have. */
   onMissing?: (key: string) => void;
@@ -200,6 +217,7 @@ export function recording(model: LanguageModel, dir = REPLAY_DIR, scope: StepSco
     wrapGenerate: async ({ doGenerate, params }) => {
       const { key, slots, pages } = stepKey(params, scope);
       const result = await doGenerate();
+      if (dropped(result.content.some(saidPart), result.finishReason, result.usage)) return result;
       const answered: Answered = { content: result.content, finishReason: result.finishReason, usage: result.usage, ...(result.providerMetadata ? { providerMetadata: result.providerMetadata } : {}) };
       store(dir, { key, pages, answered: toSlots(answered, slots) as Answered });
       return result;
@@ -214,7 +232,8 @@ export function recording(model: LanguageModel, dir = REPLAY_DIR, scope: StepSco
           controller.enqueue(chunk);
         },
         flush() {
-          if (chunks.some((c) => c.type === "error") || !chunks.some((c) => c.type === "finish")) return;
+          const finish = chunks.find((c) => c.type === "finish");
+          if (!finish || chunks.some((c) => c.type === "error") || dropped(chunks.some(saidChunk), finish.finishReason, finish.usage)) return;
           store(dir, { key, pages, chunks: toSlots(compact(chunks), slots) as LanguageModelV4StreamPart[] });
         },
       });

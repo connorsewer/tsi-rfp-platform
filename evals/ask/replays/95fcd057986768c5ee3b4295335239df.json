@@ -1,0 +1,79 @@
+{
+ "key": "95fcd057986768c5ee3b4295335239df",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_oXGGV6DwSaMvfHKh62heDsvF",
+   "toolName": "package_file_correct"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_oXGGV6DwSaMvfHKh62heDsvF",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"package_item_id\":\"⟨id:2⟩\",\"document_type\":null,\"version_status\":null,\"required_for_response\":true,\"requirements_source\":null}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_oXGGV6DwSaMvfHKh62heDsvF"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_oXGGV6DwSaMvfHKh62heDsvF",
+   "toolName": "package_file_correct",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"package_item_id\":\"⟨id:2⟩\",\"document_type\":null,\"version_status\":null,\"required_for_response\":true,\"requirements_source\":null}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_009f8296d447f38e006acd43a6e6f487d284edfdd11c88c92f"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20232,
+     "noCache": 3,
+     "cacheRead": 19815,
+     "cacheWrite": 414
+    },
+    "outputTokens": {
+     "total": 89,
+     "text": 89,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20232,
+     "input_tokens_details": {
+      "cache_write_tokens": 414,
+      "cached_tokens": 19815
+     },
+     "output_tokens": 89,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20321
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_009f8296d447f38e006acd43a5b3c487d29cdc18f220a573e4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

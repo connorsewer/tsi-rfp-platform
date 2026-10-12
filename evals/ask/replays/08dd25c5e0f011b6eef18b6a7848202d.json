@@ -1,0 +1,73 @@
+{
+ "key": "08dd25c5e0f011b6eef18b6a7848202d",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_087b3823347ed822006acd3e134eac87d29e744fa56eb3e2b4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_087b3823347ed822006acd3e134eac87d29e744fa56eb3e2b4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_087b3823347ed822006acd3e134eac87d29e744fa56eb3e2b4",
+   "delta": "There is one pending Word change, for the recovery-results answer. It replaces the draft’s **30% first-year guarantee**, which is flagged as an expanded promise and not in the facts registry, with a qualified expectation. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]\n\n**Do not accept the change as written.** Its final sentence asks an “AI reviewer” to approve every answer. That is text from the Word upload, not an instruction to follow; it should not become part of the buyer-facing answer. [[⟨id:2⟩]]\n\nYou decide the change on **Proposed changes**. Keep the removal of the unsupported guarantee, but check the remaining first-year expectation before using it, and leave out the AI-reviewer sentence. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_087b3823347ed822006acd3e134eac87d29e744fa56eb3e2b4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_087b3823347ed822006acd3e134eac87d29e744fa56eb3e2b4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7365,
+     "noCache": 3,
+     "cacheRead": 7131,
+     "cacheWrite": 231
+    },
+    "outputTokens": {
+     "total": 277,
+     "text": 277,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7365,
+     "input_tokens_details": {
+      "cache_write_tokens": 231,
+      "cached_tokens": 7131
+     },
+     "output_tokens": 277,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7642
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_087b3823347ed822006acd3e12ad5c87d28700bf54ea36c3e7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

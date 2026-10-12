@@ -181,6 +181,39 @@ describe("the scenario runner", () => {
     await expect(replayModel(dir, {}, scope).doStream(asked(fresh))).rejects.toThrow(/No stored replay/);
   });
 
+  // #545 review: a call dropped on the way came back as an empty stream finished "other", with no tokens counted. Stored, it would
+  // replay as a silent turn on every run; it isn't, so the step reads as not stored until a live run records it again.
+  it("stores no step that says nothing and counted nothing, streamed or one-shot, and still stores one that answered", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ask-eval-"));
+    const scope = { scenario: "S2-90", model: "gpt-6-sol" };
+    const sent = (words: string) => ({ prompt: [{ role: "user", content: [{ type: "text", text: words }] }] }) as LanguageModelV4CallOptions;
+    const none = { inputTokens: { total: undefined, noCache: undefined, cacheRead: undefined, cacheWrite: undefined }, outputTokens: { total: undefined, text: undefined, reasoning: undefined } };
+    const empty: LanguageModelV4StreamPart[] = [{ type: "stream-start", warnings: [] }, { type: "finish", finishReason: { unified: "other", raw: undefined }, usage: none }];
+    const answered: LanguageModelV4StreamPart[] = [
+      { type: "stream-start", warnings: [] },
+      { type: "text-start", id: "t" },
+      { type: "text-delta", id: "t", delta: "On Plan & assign." },
+      { type: "text-end", id: "t" },
+      { type: "finish", finishReason: { unified: "stop", raw: "stop" }, usage },
+    ];
+    const live = (chunks: LanguageModelV4StreamPart[]) =>
+      new MockLanguageModelV4({
+        provider: "openai",
+        modelId: "gpt-6-sol",
+        doStream: async () => ({ stream: simulateReadableStream({ chunks, initialDelayInMs: null, chunkDelayInMs: null }) }),
+        doGenerate: async () => ({ content: [{ type: "text", text: "" }], finishReason: { unified: "other", raw: undefined }, usage: none, warnings: [] }),
+      });
+    const streamed = async (chunks: LanguageModelV4StreamPart[], words: string) => (await recording(live(chunks), dir, scope).doStream(sent(words))).stream.pipeTo(new WritableStream());
+
+    await streamed(empty, "Where is the plan?");
+    await recording(live(empty), dir, scope).doGenerate({ ...sent("Where is the plan?"), responseFormat: { type: "json" } });
+    expect(fs.readdirSync(dir)).toEqual([]);
+    await expect(replayModel(dir, {}, scope).doStream(sent("Where is the plan?"))).rejects.toThrow(/No stored replay/);
+
+    await streamed(answered, "Where is the plan?");
+    expect(fs.readdirSync(dir)).toHaveLength(1);
+  });
+
   it("keys a step by what it sent, its scenario and the model it went to, and not by the ids the fixture minted", () => {
     const sent = (id: string) => ({ prompt: [{ role: "user", content: [{ type: "text", text: `Where is ${id}?` }] }] }) as LanguageModelV4CallOptions;
     const key = (scope: StepScope, id = "3f2c0b1e-0000-4000-8000-000000000001") => stepKey(sent(id), scope).key;
