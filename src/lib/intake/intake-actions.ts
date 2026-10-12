@@ -408,6 +408,7 @@ export const INTAKE_ACTIONS = {
     undo: "none",
     input: z.object({ intake_event_id }),
     refresh: everywhere,
+    person: [],
     preview: (i, { db }): Preview => {
       const row = itemOf(db, i.intake_event_id);
       if (!row) return refusal("intake_missing");

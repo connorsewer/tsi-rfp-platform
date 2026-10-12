@@ -376,6 +376,14 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
     if (!kept || kept.some((v) => !listed.includes(canonical(v)))) return refusal("card_fixed");
     if (!kept.length) return refusal("card_items_none");
   }
+  // A list the person leaves records out of names only records the card listed, and never all of them (D-181: the clean answers).
+  const leaving = confirm ? (def.person ?? []).find((f) => f.kind === "leave_out") : undefined;
+  if (leaving && changed.includes(leaving.name)) {
+    const listed = (itemsOf(now) ?? []).map((i) => i.id);
+    const left = edited[leaving.name];
+    if (!Array.isArray(left) || left.some((v) => typeof v !== "string" || !listed.includes(v))) return refusal("card_fixed");
+    if (new Set(left).size >= listed.length) return refusal("card_items_none");
+  }
   const missing = confirm ? (def.person ?? []).find((f) => f.required && !filled(edited[f.name])) : undefined;
   if (missing) return refusal("card_person_missing", { field: missing.label });
   const from = confirm ? rationaleFrom(def.person ?? [], edited) : null;
@@ -643,17 +651,30 @@ export interface CardView {
    * WO-ask step 3: an always-human card's own fields, empty, in the order the act asks for them, for the person to fill before
    * pressing (D-181 rule 12); null for an act card. An empty list when the press alone is the person's word.
    */
-  person: Array<{ name: string; label: string; kind: "line" | "words" | "leave_out"; required: boolean; reasons: readonly string[] }> | null;
-  /** The records the card's act runs on, as its preview listed them, each one the person may uncheck; null when it takes one. */
-  items: Array<{ id: string; label: string }> | null;
+  person: Array<{ name: string; label: string; kind: "line" | "words"; required: boolean; reasons: readonly string[] }> | null;
+  /**
+   * The records the card's act runs on, as its preview listed them, all checked, each one the person may uncheck; null when it
+   * takes one. A press sends `name` with the records still checked, or, for a `leave_out` list, the ones unchecked.
+   */
+  items: { name: string; leave_out: boolean; label: string | null; list: Array<{ id: string; label: string }> } | null;
 }
 
-/** The records a preview listed for an act over several (`shows.items`), as the card stored it. */
-function itemsOf(preview: unknown): CardView["items"] {
+type Listed = Array<{ id: string; label: string }>;
+
+/** The records a preview listed for an act over several (`shows.items`), as the card stored it or the press drew it again. */
+function itemsOf(preview: unknown): Listed | null {
   const items = ((preview as { shows?: { items?: unknown } } | null)?.shows as { items?: unknown } | undefined)?.items;
   if (!Array.isArray(items)) return null;
   const listed = items.filter((i): i is { id: string; label: string } => !!i && typeof (i as { id?: unknown }).id === "string" && typeof (i as { label?: unknown }).label === "string");
   return listed.length ? listed.map(({ id, label }) => ({ id, label })) : null;
+}
+
+/** An always-human card's list, when its act takes several records the person may uncheck (`items`) or leave out (`leave_out`). */
+function listOf(def: ActionDef, preview: unknown): CardView["items"] {
+  const leaving = (def.person ?? []).find((f) => f.kind === "leave_out");
+  const name = leaving?.name ?? def.items;
+  const list = name ? itemsOf(preview) : null;
+  return name && list ? { name, leave_out: !!leaving, label: leaving?.label ?? null, list } : null;
 }
 
 /** The outside source a card's stored preview names, in the app's words, when it names a known one. */
@@ -787,8 +808,11 @@ export async function cardViews(
       // Leaving a card needs what a press needs, short of an open RFP and a card that still reads as made.
       dismiss: waiting && !!def && onCard(def) && askActsOn() && writes && (def.who !== "super_admin" || principal.role === "super_admin") && mine,
       replaced_by,
-      person: def && confirmable(def) ? (def.person ?? []).map((f) => ({ name: f.name, label: f.label, kind: f.kind ?? "words", required: !!f.required, reasons: f.reasons ?? [] })) : null,
-      items: def && confirmable(def) ? itemsOf(row.preview) : null,
+      person:
+        def && confirmable(def)
+          ? (def.person ?? []).flatMap((f) => (f.kind === "leave_out" ? [] : [{ name: f.name, label: f.label, kind: f.kind ?? "words", required: !!f.required, reasons: f.reasons ?? [] }]))
+          : null,
+      items: def && confirmable(def) ? listOf(def, row.preview) : null,
     };
   }
   return out;

@@ -406,7 +406,8 @@ function linkPreview(db: Db, i: { content_item_ids: string[]; reviewer_person_id
   if (!who) return nope("Choose a reviewer from the roster.");
   return {
     says: `Send ${rows.length === 1 ? titled(rows[0]) : entries(rows.length)} to ${who} for review, one link, ${emailOn(db) ? "emailed" : "to paste"}`,
-    shows: { reviewer: who, entries: sample(rows) },
+    // Every entry, for the card to list each one the person may uncheck (WO-ask step 3).
+    shows: { reviewer: who, entries: sample(rows), items: rows.map((r) => ({ id: r.content_item_id, label: r.title })) },
     versions: versionsOf(rows, (r) => [r.version]),
     ...fromOf(rows),
   };
@@ -924,6 +925,7 @@ export const LIBRARY_ACTIONS = {
       due_at,
     }),
     refresh: (i) => [`/content/${i.content_item_id}`],
+    person: [{ name: "requested_action", label: "What the reviewer should check" }],
     preview: (i, { db }) => linkPreview(db, { content_item_ids: [i.content_item_id], reviewer_person_id: i.reviewer_person_id }),
     run: async (i, { db, principal }) => {
       const result = createReviewRequest(db, { target_type: "content_item", target_id: i.content_item_id, reviewer_person_id: i.reviewer_person_id, requested_by: principal.actor_id, requested_action: i.requested_action ?? undefined, due_at: endOfDayOrNull(i.due_at) });
@@ -951,7 +953,10 @@ export const LIBRARY_ACTIONS = {
       due_at,
     }),
     refresh: library,
-    preview: (i, { db }) => (i.note.trim() ? linkPreview(db, i) : nope("Say what the reviewer should check.")),
+    person: [{ name: "note", label: "What the reviewer should check", required: true }],
+    items: "content_item_ids",
+    // What the reviewer should check is the person's (`person`): the card is drawn without it, and the run refuses it empty.
+    preview: (i, { db }) => linkPreview(db, i),
     run: async (i, { db, principal }) => {
       const note = i.note.trim().replace(/\.?$/, ".");
       if (note === ".") return { ok: false as const, message: "Say what the reviewer should check." };

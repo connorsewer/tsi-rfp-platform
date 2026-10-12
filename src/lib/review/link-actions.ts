@@ -91,29 +91,31 @@ function byOwner(rows: { id: string; owner_id: string | null }[], fallback: stri
   return { groups, skipped };
 }
 
-function sendPreview(db: Db, i: { content_item_ids: string[]; reviewer_person_id: string; note: string }): Preview {
+/** The entries a card lists, each for the person to uncheck (WO-ask step 3). */
+const listed = (rows: { id: string; title: string }[]) => rows.map((r) => ({ id: r.id, label: r.title }));
+
+/** What the reviewer should check is the person's to write (`person`), so the card is drawn without it; the run refuses it empty. */
+function sendPreview(db: Db, i: { content_item_ids: string[]; reviewer_person_id: string }): Preview {
   const rows = entriesOf(db, i.content_item_ids);
   if (!rows.length) return nope("Select items to send.");
   const who = personName(db, i.reviewer_person_id);
   if (!who) return nope("Choose a reviewer from the roster.");
-  if (!i.note.trim()) return nope("Say what the reviewer should check.");
   return {
     says: `Send ${count(rows.length, "library entry", "library entries")} to ${who} for review, one link each, ${delivery(db)}`,
-    shows: { reviewer: who, entries: rows.map((r) => r.title), ask: i.note.trim() },
+    shows: { reviewer: who, items: listed(rows) },
     versions: entryVersions(rows),
   };
 }
 
-function ownersPreview(db: Db, i: { content_item_ids: string[]; fallback_person_id?: string | null; note: string }): Preview {
+function ownersPreview(db: Db, i: { content_item_ids: string[]; fallback_person_id?: string | null }): Preview {
   const rows = entriesOf(db, i.content_item_ids);
   if (!rows.length) return nope("Select items to send.");
-  if (!i.note.trim()) return nope("Say what the owners should check.");
   const { groups, skipped } = byOwner(rows, i.fallback_person_id ?? null);
   if (!groups.size) return nope("None of these has an owner. Choose someone to send them to.");
   const names = [...groups.keys()].map((id) => personName(db, id) ?? "an owner");
   return {
     says: `Send ${count(rows.length - skipped, "entry", "entries")} to ${count(groups.size, "owner", "owners")} for review, one link each, ${delivery(db)}`,
-    shows: { owners: names, entries: rows.map((r) => r.title), left_out: skipped, ask: i.note.trim() },
+    shows: { owners: names, items: listed(rows), left_out: skipped },
     versions: entryVersions(rows),
   };
 }
@@ -161,6 +163,8 @@ export const LINK_ACTIONS = {
     }),
     rfp: onRfp,
     refresh: (i) => [`/rfps/${i.rfp_id}/drafting/library`, `/rfps/${i.rfp_id}`],
+    person: [{ name: "note", label: "What the reviewer should check", required: true }],
+    items: "content_item_ids",
     preview: (i, { db }) => sendPreview(db, i),
     run: async (i, { db, principal }): Promise<SendResult> => {
       const note = i.note.trim();
@@ -210,6 +214,8 @@ export const LINK_ACTIONS = {
     }),
     rfp: onRfp,
     refresh: (i) => [`/rfps/${i.rfp_id}/drafting/library`, `/rfps/${i.rfp_id}`],
+    person: [{ name: "note", label: "What the owners should check", required: true }],
+    items: "content_item_ids",
     preview: (i, { db }) => ownersPreview(db, i),
     run: async (i, { db, principal }): Promise<SendResult> => {
       const note = i.note.trim().replace(/\.?$/, ".");
@@ -260,6 +266,7 @@ export const LINK_ACTIONS = {
     }),
     rfp: onRfp,
     refresh: (i) => [`/rfps/${i.rfp_id}/review`],
+    person: [{ name: "requested_action", label: "What the reviewer should check" }],
     preview: (i, { db }) => createPreview(db, i),
     run: async (i, { db, principal }): Promise<LinkResult> => {
       if (!answerOf(db, i.rfp_id, i.response_item_id)) return { ok: false, message: "No such answer on this RFP." };
@@ -290,6 +297,7 @@ export const LINK_ACTIONS = {
     input: z.object({ rfp_id, review_id: z.string().min(1).describe("The link's id, from the RFP's Review page.") }),
     rfp: onRfp,
     refresh: (i) => [`/rfps/${i.rfp_id}/review`],
+    person: [],
     preview: (i, { db }) => withdrawPreview(db, i),
     run: (i, { db, principal }): LinkResult => {
       if (!openLink(db, i.rfp_id, i.review_id)) return { ok: false, message: "Only an open link on this RFP can be withdrawn." };
