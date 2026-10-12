@@ -505,6 +505,15 @@ describe("a confirm act an agent asks its person to do on its page (D-189, S2f-2
       stage_checks_confirm: { ...any, stage: "draft", key: "portal_sections", note: "" },
       bid_decision_record: { ...any, decision: "pursue", decision_source: "standard_owner_decision", rationale: "Fits.", next_action: "Plan it.", conditions: [], decision_package_id: null, override_reason: "", evidence_reference_ids: [], decision_owner_id: "" },
       pre_decision_authorize: { ...any, effort_cap_hours: 8, escalation_owner_id: "", rationale: "Start the pricing early." },
+      // The library's confirm acts (slice B): no RFP, so their page is the Library's own.
+      library_entry_decide_trust: { content_item_id: "c-1", choice: "approve_trusted", note: null, conditions: null },
+      library_entry_edit_approve: { content_item_id: "c-1", title: null, body: "New words.", note: null, base_version: null },
+      library_review_record: { content_item_id: "c-1", choice: "approve_trusted", note: null, conditions: null },
+      library_bulk_decide_trust: { content_item_ids: ["c-1"], choice: "approve_trusted", note: null, conditions: null },
+      library_entry_replace: { content_item_id: "c-1", replacement_id: "c-2", note: null },
+      library_pair_resolve: { a: "c-1", b: "c-2", act: "keep_both", merged_text: null, base_version: null },
+      library_entry_review_link: { content_item_id: "c-1", reviewer_person_id: "p-1", requested_action: null, due_at: null },
+      library_review_packet_send: { content_item_ids: ["c-1"], reviewer_person_id: "p-1", note: "Check it.", due_at: null },
     };
     const names = definitions().filter(askable).map((d) => d.name);
     expect(names.sort()).toEqual(Object.keys(inputs).sort());

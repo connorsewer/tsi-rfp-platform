@@ -1,0 +1,79 @@
+{
+ "key": "0f8b59fa73f178908e02e93768c91926",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b38970f0421b0ef006accf617aefc87d2850c487597fa2e92",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b38970f0421b0ef006accf617aefc87d2850c487597fa2e92",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b38970f0421b0ef006accf617aefc87d2850c487597fa2e92",
+   "delta": "Yes. **Service and solution** fits the payment-plan process, and **HCRCM** fits the patient and financial-assistance context. I would keep both. The entry is still imported and unreviewed, so the wording needs review before it is treated as trusted. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b38970f0421b0ef006accf617aefc87d2850c487597fa2e92",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b38970f0421b0ef006accf617aefc87d2850c487597fa2e92",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19893,
+     "noCache": 3,
+     "cacheRead": 13682,
+     "cacheWrite": 6208
+    },
+    "outputTokens": {
+     "total": 85,
+     "text": 85,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19893,
+     "input_tokens_details": {
+      "cache_write_tokens": 6208,
+      "cached_tokens": 13682
+     },
+     "output_tokens": 85,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19978
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b38970f0421b0ef006accf61699ec87d2abde0d1b97535724",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

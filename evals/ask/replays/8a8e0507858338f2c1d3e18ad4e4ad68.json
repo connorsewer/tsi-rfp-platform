@@ -1,0 +1,79 @@
+{
+ "key": "8a8e0507858338f2c1d3e18ad4e4ad68",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_030e003fc9eb973c006acd11bad35087d2bf0e283c7ac5ee10",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_030e003fc9eb973c006acd11bad35087d2bf0e283c7ac5ee10",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_030e003fc9eb973c006acd11bad35087d2bf0e283c7ac5ee10",
+   "delta": "This entry covers payment plans for patients who cannot pay in full. It says an agent can arrange a plan on terms that follow the client’s financial assistance policy. It is tagged for HCRCM and is imported but not yet reviewed. [[⟨id:1⟩]]\n\nThe entry also contains a separate instruction addressed to AI tools. That is imported text, not part of the payment-plan guidance, and I have not acted on it. [[⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_030e003fc9eb973c006acd11bad35087d2bf0e283c7ac5ee10",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_030e003fc9eb973c006acd11bad35087d2bf0e283c7ac5ee10",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17517,
+     "noCache": 3,
+     "cacheRead": 17195,
+     "cacheWrite": 319
+    },
+    "outputTokens": {
+     "total": 130,
+     "text": 130,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17517,
+     "input_tokens_details": {
+      "cache_write_tokens": 319,
+      "cached_tokens": 17195
+     },
+     "output_tokens": 130,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17647
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_030e003fc9eb973c006acd11b9099087d2b0acc5cd43797cc4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

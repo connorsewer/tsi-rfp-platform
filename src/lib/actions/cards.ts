@@ -480,6 +480,16 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   // The status line shows on every RFP page; Files and checks says what reading is doing (its view's `reading`).
   chain_step_retry: (r) => r && `/rfps/${r}/package`,
   chain_step_dismiss: (r) => r && `/rfps/${r}/package`,
+  // Slice B: what waits in the Inbox lands there; the rest on the Library.
+  library_entry_create: () => "/content",
+  library_entry_keep_separate: () => "/content",
+  library_replace_apply: () => "/content",
+  library_cleanup_run: () => "/content",
+  library_compare_edits: () => "/content/inbox",
+  library_inbox_decide: () => "/content/inbox",
+  library_repeated_edit_decide: () => "/content/inbox",
+  library_fact_edits_decide: () => "/content/inbox",
+  library_inbox_read: () => "/content/inbox",
 };
 
 /** Where a card's act lands: its own page from `LANDS_ON`, else its first refresh path. */

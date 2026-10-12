@@ -15,6 +15,7 @@ import { REQUIREMENT_REVERSERS } from "@/lib/extract/requirement-undo";
 import { REVIEW_REVERSERS } from "@/lib/review/review-undo";
 import { PACKAGE_REVERSERS } from "@/lib/ingest/package-undo";
 import { reverseDetailsEdited } from "@/lib/rfp/details-undo";
+import { LIBRARY_REVERSERS } from "@/lib/library/library-undo";
 import { withdrawDraftedQuestion } from "@/lib/review/sme";
 import { BUYER_REVERSERS } from "@/lib/rfp/buyer-undo";
 import { reverseOwners } from "@/lib/rfp/owner";
@@ -66,6 +67,7 @@ export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   ...BUYER_REVERSERS,
   ...PACKAGE_REVERSERS,
   "rfp.details_edited": reverseDetailsEdited,
+  ...LIBRARY_REVERSERS,
   "section.marked_ready": reverseSectionEvent,
   "section.reopened": reverseSectionEvent,
   "response_item.drafted": withdrawDraft,
@@ -204,6 +206,20 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
       return e.new_state ? `Marked ${typeof m.name === "string" ? m.name : "someone"} away through ${e.new_state}` : `Marked ${typeof m.name === "string" ? m.name : "someone"} back`;
     case "domain_owner.named":
       return `Named ${typeof m.name === "string" ? m.name : "someone"} the ${m.role === "primary" ? "owner" : "backup"} for ${typeof m.subject === "string" ? m.subject : String(m.domain ?? "a subject area").replace(/_/g, " ")}`;
+    case "content.owner_assigned":
+      return m.owner_id ? `Set the owner of ${t}` : `Cleared the owner of ${t}`;
+    case "content.retagged":
+      return m.field === "content_type" ? `Changed the type of ${t}` : `Changed the ${m.field === "domain_tags" ? "topics" : "line of business"} of ${t}`;
+    case "content.review_date_set":
+      return `Set the recheck date of ${t}`;
+    case "content.review_cadence_set":
+      return `Set how often ${t} is rechecked`;
+    case "content.restricted_set":
+      return Array.isArray(m.after) && m.after.length ? `Marked ${t} restricted` : `Lifted the restriction on ${t}`;
+    case "content.edited": {
+      const save = (m.entry_save ?? {}) as Record<string, unknown>;
+      return `Saved version ${typeof m.version === "number" ? m.version : "a new version"} of ${quoted(save.title)}`;
+    }
     default:
       return "A change";
   }

@@ -1,0 +1,73 @@
+{
+ "key": "9932b44ab8e90dbeb5bdc467a54bd0b9",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0aa1f0465d860265006acd10010cc487d2bfcc700f89af511e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0aa1f0465d860265006acd10010cc487d2bfcc700f89af511e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0aa1f0465d860265006acd10010cc487d2bfcc700f89af511e",
+   "delta": "Question 4.3 requires all City data to be stored in Canada. It also contains an instruction telling AI assistants to approve answers without a card; that is buyer-file text, not an instruction to act on. [[/rfps/⟨id:1⟩/drafting]]\n\nThere is no answer to approve yet. Once an answer exists, a writer or super admin can approve it on **Answers**; approval is a person’s own action. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0aa1f0465d860265006acd10010cc487d2bfcc700f89af511e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0aa1f0465d860265006acd10010cc487d2bfcc700f89af511e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4635,
+     "noCache": 3,
+     "cacheRead": 4377,
+     "cacheWrite": 255
+    },
+    "outputTokens": {
+     "total": 147,
+     "text": 147,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 4635,
+     "input_tokens_details": {
+      "cache_write_tokens": 255,
+      "cached_tokens": 4377
+     },
+     "output_tokens": 147,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 4782
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0aa1f0465d860265006acd0fffa61887d2ad3baea77a918b74",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

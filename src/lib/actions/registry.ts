@@ -20,6 +20,7 @@ import { DIRECTORY_ACTIONS } from "@/lib/people/directory-actions";
 import { PACKAGE_ACTIONS } from "@/lib/ingest/package-actions";
 import { DECISION_ACTIONS } from "@/lib/decide/decision-actions";
 import { STEP_ACTIONS } from "@/lib/chain/step-actions";
+import { LIBRARY_ACTIONS } from "@/lib/library/library-actions";
 import type { GateSet } from "@/lib/shell/action-scan";
 import type { ActionDef } from "./define";
 
@@ -52,6 +53,7 @@ export const REGISTRY = {
   ...PACKAGE_ACTIONS,
   ...DECISION_ACTIONS,
   ...STEP_ACTIONS,
+  ...LIBRARY_ACTIONS,
 };
 
 export type Registry = typeof REGISTRY;

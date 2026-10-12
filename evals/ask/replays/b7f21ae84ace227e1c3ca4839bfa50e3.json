@@ -1,0 +1,79 @@
+{
+ "key": "b7f21ae84ace227e1c3ca4839bfa50e3",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07304ceb082d7de6006accf687369887d28c250c1307de3809",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07304ceb082d7de6006accf687369887d28c250c1307de3809",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07304ceb082d7de6006accf687369887d28c250c1307de3809",
+   "delta": "Yes. **From RFPs** has seven answers waiting for a library decision, including an expert reply received today. Two close matches have not been read by the fact checker. [[/content/inbox]][[sme_question:⟨id:2⟩]]\n\nFor the entry you’re viewing, there are no proposed changes or recorded uses. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07304ceb082d7de6006accf687369887d28c250c1307de3809",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07304ceb082d7de6006accf687369887d28c250c1307de3809",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15901,
+     "noCache": 3,
+     "cacheRead": 15662,
+     "cacheWrite": 236
+    },
+    "outputTokens": {
+     "total": 115,
+     "text": 115,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15901,
+     "input_tokens_details": {
+      "cache_write_tokens": 236,
+      "cached_tokens": 15662
+     },
+     "output_tokens": 115,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16016
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07304ceb082d7de6006accf68600e887d2bbfaebb59bedffa1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

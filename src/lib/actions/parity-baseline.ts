@@ -3,46 +3,11 @@
  * shrinks: convert an area to definitions and take its lines off; a new action is defined, never added
  * here (`parity.test.ts` fails on both). Sorted, keyed as `shell/action-scan.ts` keys them.
  *
- * Two lines here are twins of acts already defined, waiting for their own area's conversion, not
- * drift: `content/[id]` createItemReviewLink and `content/bulk-actions.ts` bulkSendForReview call the
- * same link functions as `review_link_create` and `review_link_send_entries` (S2e-3), and the
- * library area's conversion serves them from those definitions unchanged.
+ * The library's two link twins (createItemReviewLink, bulkSendForReview) took their own definitions
+ * in slice B, `library_entry_review_link` and `library_review_packet_send`: their inputs differ from
+ * `review_link_create` and `review_link_send_entries` (S2e-3), so neither is served unchanged.
  */
 export const NOT_YET: readonly string[] = [
-  // app/content/[id]/actions.ts
-  "app/content/[id]/actions.ts acceptSuggestionsAction",
-  "app/content/[id]/actions.ts assignOwner",
-  "app/content/[id]/actions.ts createItemReviewLink",
-  "app/content/[id]/actions.ts keepSeparateEntry",
-  "app/content/[id]/actions.ts recordTrustDecision",
-  "app/content/[id]/actions.ts replaceWith",
-  "app/content/[id]/actions.ts resolvePairAction",
-  "app/content/[id]/actions.ts saveAndApprove",
-  "app/content/[id]/actions.ts saveContentEdit",
-  "app/content/[id]/actions.ts setEntryRecheckAction",
-  "app/content/[id]/actions.ts setEntryTagsAction",
-  "app/content/[id]/actions.ts setEntryTypeAction",
-  "app/content/[id]/actions.ts setRestrictedAction",
-  // app/content/actions.ts
-  "app/content/actions.ts acceptSuggestedOwners",
-  "app/content/actions.ts compareEdits",
-  "app/content/actions.ts createEntry",
-  "app/content/actions.ts decideFactEditsAction",
-  "app/content/actions.ts decideInboxCandidate",
-  "app/content/actions.ts decideLibraryChange",
-  "app/content/actions.ts decideRepeatedEdit",
-  "app/content/actions.ts readInboxWithJev",
-  "app/content/actions.ts runLibraryCleanup",
-  // app/content/bulk-actions.ts
-  "app/content/bulk-actions.ts bulkDecision",
-  "app/content/bulk-actions.ts bulkOwner",
-  "app/content/bulk-actions.ts bulkReviewDate",
-  "app/content/bulk-actions.ts bulkSendForReview",
-  "app/content/bulk-actions.ts bulkTags",
-  "app/content/bulk-actions.ts replaceApply",
-  "app/content/bulk-actions.ts undoBulk",
-  // app/content/review/actions.ts
-  "app/content/review/actions.ts recordReview",
   // app/intake/actions.ts
   "app/intake/actions.ts addToRfp",
   "app/intake/actions.ts checkMailbox",

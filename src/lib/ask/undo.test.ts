@@ -21,6 +21,8 @@ import { diff, snapshot } from "./eval/run";
 import { endTurn, openConversation, startTurn } from "./store";
 import { answerName, failedWrote, reverserOf, stillWriting, undoTurn, undoViews, writingTurns } from "./undo";
 import { readView } from "./views";
+import { RESTRICTED_REASONS } from "@/lib/library/restricted";
+import { contentHash } from "@/lib/text/hash";
 
 // WO-ask step 2 (S2c): Undo this turn. Ask acts here (ASK_ACTS on top of ASK and CSP=enforce); each undo runs with the switch off.
 beforeEach(() => {
@@ -161,6 +163,33 @@ const NEIL: Principal = { person_id: "p-neil", actor_id: "neil.brooks", role: "w
  * when it is more than one: a join changes the row joined into and the row joined. `role` is Joanna's
  * for an act only a super admin takes, and `pages` the pages beyond the RFP's that show the change.
  */
+/**
+ * Two library entries in review, unowned, tagged information security, with the tagging pass's
+ * suggestions waiting, and Neil on the expert map for their subject (slice B).
+ */
+async function libraryEntries(s: Setup) {
+  const entry = (content_item_id: string, title: string, body: string) =>
+    s.db
+      .insert(S.content_items)
+      .values({
+        content_item_id,
+        title,
+        content_type: "narrative",
+        content_text_or_reference: body,
+        content_hash: contentHash(title, body),
+        trust_status: "review_needed",
+        origin: "rfp_library",
+        domain_tags: ["information_security"],
+        metadata: { subject: "Information security: policies", enrichment: { topic_suggestion: { value: "finance" }, lob_suggestion: { value: "ARM" } } },
+      })
+      .run();
+  entry("ci-policy", "Describe your information security policy.", "TSI keeps a written information security policy, reviewed every year.");
+  entry("ci-access", "How is access reviewed?", "Access is reviewed every quarter by each system's owner.");
+  s.db.insert(S.domain_owners).values({ person_id: "p-neil", domain: "information_security", subdomain: "Information security: policies", role_type: "primary", line_of_business: null }).run();
+}
+const LIBRARY_PAGES = () => ["/content", "/content/ci-policy", "/content/owners", "/content/review"];
+const library = (input: Record<string, unknown>, more: { changes?: number } = {}) => ({ before: libraryEntries, input: () => input, pages: LIBRARY_PAGES, ...more });
+
 const CASES: Record<
   string,
   { before?: (s: Setup, asAsk: Principal) => Promise<void>; input: (s: Setup) => Record<string, unknown>; changes?: number; role?: Principal["role"]; pages?: (s: Setup) => string[] }
@@ -241,6 +270,18 @@ const CASES: Record<
   },
   package_file_correct: { before: async (s) => packageFiles(s), input: (s) => ({ rfp_id: s.rfp_id, package_item_id: "pi-rfp", document_type: "addendum", required_for_response: true }), pages: PACKAGE_PAGE },
   package_set_method: { input: (s) => ({ rfp_id: s.rfp_id, method: "email" }), pages: PACKAGE_PAGE },
+  // The Library (slice B): an entry's own acts, the bulk ones over two entries, and the expert map's owners.
+  library_entry_set_owner: library({ content_item_id: "ci-policy", owner_id: "p-neil", reason: null }),
+  library_entry_set_tags: library({ content_item_id: "ci-policy", field: "topic", values: ["information_security", "finance"] }),
+  library_entry_set_type: library({ content_item_id: "ci-policy", content_type: "policy_or_control" }),
+  // Both suggestions, and a date with a cadence, are two changes each: Undo names the topic and the line of business, the date and the cadence.
+  library_entry_accept_suggestions: library({ content_item_id: "ci-policy" }, { changes: 2 }),
+  library_entry_set_recheck: library({ content_item_id: "ci-policy", date: "2027-01-15", cadence: "quarterly" }, { changes: 2 }),
+  library_entry_set_restricted: library({ content_item_id: "ci-policy", restricted: true, reasons: [RESTRICTED_REASONS[0]] }),
+  library_bulk_set_owner: library({ content_item_ids: ["ci-policy", "ci-access"], owner_id: "p-neil", reason: "Neil has security." }, { changes: 2 }),
+  library_bulk_set_tags: library({ content_item_ids: ["ci-policy", "ci-access"], field: "lob", add: ["ARM"], remove: null, reason: null }, { changes: 2 }),
+  library_bulk_set_review_date: library({ content_item_ids: ["ci-policy", "ci-access"], date: "2027-02-01", reason: null }, { changes: 2 }),
+  library_owners_accept_suggestions: library({ person_id: "p-neil", content_item_ids: null }, { changes: 2 }),
 };
 
 const SMEQ = "smeq-references";
@@ -339,6 +380,8 @@ const OWN_FILE: Record<string, string> = {
   answer_restore: "draft-undo.test.ts",
   answer_copy_same: "draft-undo.test.ts",
   answer_reuse_last_time: "draft-undo.test.ts",
+  // Version history is append-only, so Undo puts a Save's earlier words back as the next version (slice B).
+  library_entry_edit: "../library/library-undo.test.ts",
 };
 
 describe("verified reverse (WO-ask step 2: before S2c, every reverse puts back exactly what its act changed)", () => {
