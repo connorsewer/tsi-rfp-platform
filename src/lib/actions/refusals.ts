@@ -163,6 +163,11 @@ export const REFUSALS = {
   undo_nothing_left: () => ({ code: "moved_on", did: "Nothing was undone", why: "nothing from this turn is left to undo", next: "What it changed is already back as it was." }),
   undo_all_kept: () => ({ code: "moved_on", did: "Nothing was undone", why: "nothing this turn changed can be undone from here", next: "Each change below says why. Change it on its page instead." }),
 
+  // Slice C (Package, Submission, Decision): an act that would change nothing, and a background step's state.
+  act_no_change: (a: { what: string }) => ({ code: "invalid_input", did: "Nothing was changed", why: `${a.what.replace(/^./, (c) => c.toLowerCase())} already reads that way`, next: "Say what should be different." }),
+  step_running: (a: { step: string }) => ({ code: "invalid_input", did: "Nothing was started", why: `${a.step.replace(/^The /, "the ")} is already running`, next: "Its result shows on the RFP when it's back." }),
+  step_not_stopped: () => ({ code: "invalid_input", did: "Nothing was changed", why: "no step is stopped on this RFP's status line", next: "The status line shows what is running now." }),
+
   // ------------------------------------------------------------------ Ask's tables kept on Insights (D-191)
   insight_full: (a: { max: number }) => ({ code: "invalid_input", did: "That table wasn't added", why: `Insights holds ${a.max} of your tables`, next: "Remove one first." }),
   insight_unshown: (a: { says: string }) => ({ code: "invalid_input", did: "That table wasn't added", why: "its page can't show it now", next: a.says }),

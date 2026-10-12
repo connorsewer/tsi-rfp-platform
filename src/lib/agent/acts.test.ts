@@ -479,7 +479,6 @@ describe("a confirm act an agent asks its person to do on its page (D-189, S2f-2
 
   it("gives back only the sentence, the request and its page for every act it may ask for, whatever the act's preview holds (H9)", async () => {
     const { db, rfp } = seed();
-    const agent = key(db, ["read", "ask"]);
     const any = { rfp_id: rfp.rfp_id };
     const inputs: Record<string, Record<string, unknown>> = {
       plan_confirm: { ...any, tier: SUPPORT_TIER[0], override_reason: "", kickoff_waiver_reason: "" },
@@ -499,6 +498,11 @@ describe("a confirm act an agent asks its person to do on its page (D-189, S2f-2
       buyer_questions_mark_sent: { ...any, buyer_question_ids: ["bq-1"] },
       buyer_answer_record: { ...any, buyer_question_id: "bq-1", answer: "Yes.", package_item_id: null, send_back: false },
       addendum_answer_record: { ...any, key: "a1", answer: "Yes.", send_back: false },
+      // Slice C: the Triage attestation, a stage's check, the pursue decision and pre-decision work.
+      package_attest: { ...any, portal_name: "Bonfire", portal_url: null, downloadable_files_checked: true, known_gaps: [], access_blockers: [], note: "", submission_method: null },
+      stage_checks_confirm: { ...any, stage: "draft", key: "portal_sections", note: "" },
+      bid_decision_record: { ...any, decision: "pursue", decision_source: "standard_owner_decision", rationale: "Fits.", next_action: "Plan it.", conditions: [], decision_package_id: null, override_reason: "", evidence_reference_ids: [], decision_owner_id: "" },
+      pre_decision_authorize: { ...any, effort_cap_hours: 8, escalation_owner_id: "", rationale: "Start the pricing early." },
     };
     const names = definitions().filter(askable).map((d) => d.name);
     expect(names.sort()).toEqual(Object.keys(inputs).sort());
@@ -506,7 +510,8 @@ describe("a confirm act an agent asks its person to do on its page (D-189, S2f-2
     for (const def of definitions().filter((d) => askable(d) && d.preview)) previews.set(def.name, () => ({ says: `Do ${def.name}`, shows: { secret: "shown" }, path: "/r/token", links: ["/r/token"] }));
     try {
       for (const def of definitions().filter(askable)) {
-        const asked = (await ask(db, agent, def.name, inputs[def.name])) as Asked;
+        // A key of its own for each act: one agent's open requests are capped (MAX_OPEN_REQUESTS_PER_AGENT), and there are more acts than that.
+        const asked = (await ask(db, key(db, ["read", "ask"]), def.name, inputs[def.name])) as Asked;
         expect(asked, def.name).toEqual({ says: previews.has(def.name) ? `Do ${def.name}` : def.title, request_id: expect.any(String), open_in_app: actPagePath(def.name, rfp.rfp_id) });
         // The page opens as it always does: nothing from the input rides in its address.
         expect(asked.open_in_app, def.name).not.toMatch(/[?#]/);

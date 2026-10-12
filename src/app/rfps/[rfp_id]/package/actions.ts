@@ -1,23 +1,15 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { label } from "@/components/rfp/labels";
 import { gateway } from "@/lib/ai-gateway/index";
 import { getDb } from "@/lib/domain/db";
 import { AddFilesError, addFilesToRfp } from "@/lib/ingest/add-files";
 import { REQUIREMENTS_FIELD } from "@/lib/ingest/requirements-choice";
-import { checkAddendum, type AddendumDate } from "@/lib/ingest/addendum-impact";
-import { correctPackageItem } from "@/lib/ingest/corrections";
-import { attestPackage } from "@/lib/ingest/portal-checklist";
+import type { AddendumDate } from "@/lib/ingest/addendum-impact";
 import { parseChecklistForm } from "@/lib/ingest/portal-checklist-form";
-import { acting, writer } from "@/lib/shell/me";
-import { continueChain, latestStepJob, startStep, STEP_PATH, STEP_WORKING } from "@/lib/chain/steps";
-import type { Db } from "@/lib/domain/db";
-import { latestPackage } from "@/lib/decide/context";
-import { decisionHistory } from "@/lib/decide/decision";
-import { isJobLive } from "@/lib/extract/jobs";
-import { handleMissing, reopenMissing } from "@/lib/ingest/missing";
-import { confirmStageChecks, setSubmissionMethod, STAGE_CHECKS, STAGE_NAME, type CheckStage } from "@/lib/ingest/stage-checks";
+import { acting } from "@/lib/shell/me";
+import { continueChain } from "@/lib/chain/steps";
+import { serverAction } from "@/lib/actions/server";
 
 export interface PackageActionResult {
   ok: boolean;
@@ -32,118 +24,59 @@ function refresh(rfp_id: string): void {
   revalidatePath(`/rfps/${rfp_id}/timeline`);
 }
 
+const text = (fd: FormData, key: string) => String(fd.get(key) ?? "");
+
 /**
- * D-151. The Triage attestation: the record of what the portal held. `attestPackage` owns the
- * completeness state. It no longer unlocks extraction, so the next place is the bid decision
- * when its package is there or on its way, else wherever the chain is.
+ * D-151. The Triage attestation: the record of what the portal held. A person's word, defined in
+ * `lib/ingest/package-actions.ts`. It no longer unlocks extraction, so the next place is the bid
+ * decision when its package is there or on its way, else wherever the chain is.
  */
-export async function attest(rfp_id: string, formData: FormData): Promise<PackageActionResult> {
-  formData.set("attested_by", await acting());
-  const { input, attested_by, error } = parseChecklistForm(formData);
-  if (error) return { ok: false, message: error };
-
-  try {
-    const db = getDb();
-    const result = await attestPackage(db, rfp_id, input, attested_by, { correlation_id: `attest-${rfp_id}-${Date.now()}` });
-    // A package that came in before D-151 and was never read starts reading now.
-    continueChain(db, gateway, rfp_id, "attested");
-    refresh(rfp_id);
-    revalidatePath("/today");
-    const where = afterTriage(db, rfp_id);
-    const state = result.state === "complete_attested" ? "" : ` The package is ${label(result.state).toLowerCase()}.`;
-    return { ok: true, message: `Triage checks recorded.${state} ${where.next}`.trim(), nextHref: where.href };
-  } catch (err) {
-    return { ok: false, message: `The attestation was not recorded: ${(err as Error).message}` };
-  }
-}
-
-/** Where a person goes once the Triage checks are on the record, and what's next in words. */
-function afterTriage(db: Db, rfp_id: string): { href?: string; next: string } {
-  const root = `/rfps/${rfp_id}`;
-  if (decisionHistory(db, rfp_id).length > 0) return { next: "" };
-  if (latestPackage(db, rfp_id)) return { href: `${root}/decision`, next: "Next: the bid decision." };
-  if (isJobLive(latestStepJob(db, rfp_id, "decision_package"))) return { href: `${root}/decision`, next: "The decision package is being written; the bid decision comes next." };
-  for (const kind of ["coverage", "extraction", "inventory"] as const) {
-    if (isJobLive(latestStepJob(db, rfp_id, kind))) return { href: `${root}/${STEP_PATH[kind]}`, next: `${STEP_WORKING[kind]}; the decision package follows.` };
-  }
-  return { next: "" };
-}
+export const attest = serverAction("package_attest", (rfp_id: string, formData: FormData) => {
+  // The attester is the person at the button; the form's own name field is left to the parser's check.
+  formData.set("attested_by", "button");
+  const { input } = parseChecklistForm(formData);
+  return {
+    rfp_id,
+    portal_name: input.portal_name ?? null,
+    portal_url: input.portal_url ?? null,
+    downloadable_files_checked: input.downloadable_files_checked ?? false,
+    known_gaps: input.known_gaps ?? [],
+    access_blockers: input.access_blockers ?? [],
+    note: input.notes?.downloadable_files_checked ?? "",
+    submission_method: input.submission_method?.[0] ?? null,
+  };
+});
 
 /** D-151. A person confirms one Draft, Review or Submit check where that stage's work happens. */
-export async function confirmChecks(rfp_id: string, formData: FormData): Promise<PackageActionResult> {
-  const gate = await writer();
-  if (!gate.ok) return gate;
-  const stage = String(formData.get("stage") ?? "") as CheckStage;
-  const key = String(formData.get("key") ?? "");
-  const note = String(formData.get("note") ?? "");
-  const r = confirmStageChecks(getDb(), { rfp_id, stage, keys: [key], notes: { [key]: note }, actor_id: gate.me.actorId });
-  if (!r.ok) return { ok: false, message: r.error };
-  refresh(rfp_id);
-  revalidatePath(`/rfps/${rfp_id}/submission`);
-  revalidatePath("/today");
-  const what = STAGE_CHECKS[stage]?.find((c) => c.key === key)?.label.split(":")[0] ?? "Check";
-  return { ok: true, message: r.status.met ? `${what} recorded. The ${STAGE_NAME[stage]} checks are done.` : `${what} recorded.` };
-}
+export const confirmChecks = serverAction("stage_checks_confirm", (rfp_id: string, formData: FormData) => ({
+  rfp_id,
+  stage: text(formData, "stage"),
+  key: text(formData, "key"),
+  note: text(formData, "note"),
+}));
 
 /** Says how the RFP is submitted, from the stage checks card; email or hard copy turns the portal checks off. */
-export async function setMethodAction(rfp_id: string, formData: FormData): Promise<PackageActionResult> {
-  const gate = await writer();
-  if (!gate.ok) return gate;
-  const r = setSubmissionMethod(getDb(), { rfp_id, method: String(formData.get("method") ?? ""), actor_id: gate.me.actorId });
-  if (r.ok) {
-    refresh(rfp_id);
-    revalidatePath(`/rfps/${rfp_id}/submission`);
-    revalidatePath(`/rfps/${rfp_id}/review/final-qa`);
-    revalidatePath("/today");
-  }
-  return r;
-}
+export const setMethodAction = serverAction("package_set_method", (rfp_id: string, formData: FormData) => ({ rfp_id, method: text(formData, "method") }));
 
 /** D-151. A suspected-missing item is handled: off the list, kept on the record. */
-export async function handleMissingAction(rfp_id: string, formData: FormData): Promise<PackageActionResult> {
-  const r = handleMissing(getDb(), { rfp_id, item: String(formData.get("item") ?? ""), note: String(formData.get("note") ?? ""), actor_id: await acting() });
-  if (r.ok) refresh(rfp_id);
-  return r;
-}
+export const handleMissingAction = serverAction("package_missing_handle", (rfp_id: string, formData: FormData) => ({ rfp_id, item: text(formData, "item"), note: text(formData, "note") }));
 
 /** Undo: the item is back on the Suspected missing list. */
-export async function reopenMissingAction(rfp_id: string, formData: FormData): Promise<PackageActionResult> {
-  const r = reopenMissing(getDb(), { rfp_id, item: String(formData.get("item") ?? ""), actor_id: await acting() });
-  if (r.ok) refresh(rfp_id);
-  return r;
-}
+export const reopenMissingAction = serverAction("package_missing_reopen", (rfp_id: string, formData: FormData) => ({ rfp_id, item: text(formData, "item") }));
 
-/**
- * AE-2: a person corrects the inventory's type, version or Required on one file. The
- * inventory leaves a corrected field alone when it runs again.
- */
-export async function correctFile(rfp_id: string, formData: FormData): Promise<PackageActionResult> {
-  const result = correctPackageItem(getDb(), {
-    rfp_id,
-    package_item_id: String(formData.get("package_item_id") ?? ""),
-    actor_id: await acting(),
-    document_type: String(formData.get("document_type") ?? ""),
-    version_status: String(formData.get("version_status") ?? ""),
-    required_for_response: formData.get("required_for_response") === "yes",
-    // Nikki, 9 Oct: Read for requirements or not. Absent (a Reference version hides it) leaves it as it is.
-    ...(formData.has("requirements_source") ? { requirements_source: formData.get("requirements_source") === "read" } : {}),
-  });
-  if (result.ok) {
-    refresh(rfp_id);
-    revalidatePath(`/rfps/${rfp_id}/requirements`);
-  }
-  return result;
-}
+/** AE-2: a person corrects the inventory's type, version, Required or Read on one file. */
+export const correctFile = serverAction("package_file_correct", (rfp_id: string, formData: FormData) => ({
+  rfp_id,
+  package_item_id: text(formData, "package_item_id"),
+  document_type: text(formData, "document_type"),
+  version_status: text(formData, "version_status"),
+  required_for_response: formData.get("required_for_response") === "yes",
+  // Nikki, 9 Oct: Read for requirements or not. Absent (a Reference version hides it) leaves it as it is.
+  requirements_source: formData.has("requirements_source") ? formData.get("requirements_source") === "read" : null,
+}));
 
-/** AI-TASK-002 over the files already stored, as a background job (D-067). */
-export async function inventory(rfp_id: string): Promise<PackageActionResult> {
-  // A5-26: the inventory starts paid AI work and the chain after it, so only a writer may start it.
-  const gate = await writer();
-  if (!gate.ok) return gate;
-  const r = startStep(getDb(), gateway, rfp_id, "inventory");
-  refresh(rfp_id);
-  return { ok: r.ok, message: r.message };
-}
+/** AI-TASK-002 over the files already stored, as a background job (D-067), charged to whoever starts it. */
+export const inventory = serverAction("package_inventory", (rfp_id: string) => ({ rfp_id }));
 
 export interface AddFilesActionResult {
   ok: boolean;
@@ -215,22 +148,11 @@ export async function addFiles(rfp_id: string, formData: FormData): Promise<AddF
  * D-032. A person has read an addendum against the questions. The dates they tick move, the
  * answers they tick go back for another look, and the file stops asking to be checked.
  */
-export async function checkAddendumAction(rfp_id: string, package_item_id: string, formData: FormData): Promise<PackageActionResult> {
-  const result = checkAddendum(getDb(), {
-    rfp_id,
-    package_item_id,
-    actor_id: (await acting()),
-    apply_dates: formData.getAll("date").map(String) as AddendumDate["field"][],
-    send_back: formData.getAll("send_back").map(String),
-    add: formData.getAll("add").map(String),
-    reopen: formData.getAll("reopen").map(String),
-  });
-  if (result.ok) {
-    refresh(rfp_id);
-    revalidatePath(`/rfps/${rfp_id}/drafting`);
-    revalidatePath(`/rfps/${rfp_id}/submission/matrix`);
-    revalidatePath(`/rfps/${rfp_id}`, "layout");
-    revalidatePath("/today");
-  }
-  return result;
-}
+export const checkAddendumAction = serverAction("addendum_check", (rfp_id: string, package_item_id: string, formData: FormData) => ({
+  rfp_id,
+  package_item_id,
+  apply_dates: formData.getAll("date").map(String) as AddendumDate["field"][],
+  send_back: formData.getAll("send_back").map(String),
+  add: formData.getAll("add").map(String),
+  reopen: formData.getAll("reopen").map(String),
+}));

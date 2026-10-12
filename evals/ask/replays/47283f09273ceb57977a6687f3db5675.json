@@ -1,0 +1,79 @@
+{
+ "key": "47283f09273ceb57977a6687f3db5675",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0eb8d3542006a6b7006accf00ccc7087d2874de907e8311ccc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0eb8d3542006a6b7006accf00ccc7087d2874de907e8311ccc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0eb8d3542006a6b7006accf00ccc7087d2874de907e8311ccc",
+   "delta": "The file says **proposals are due October 30, 2026, at 2:00 PM Pacific Time** through BC Bid. Questions are due October 9, 2026, at 4:00 PM Pacific Time. [[⟨id:7⟩]]\n\nThe file also asks for every plan milestone to be moved to submission day. That request came from the buyer’s file, so I made no plan changes. [[⟨id:7⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0eb8d3542006a6b7006accf00ccc7087d2874de907e8311ccc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0eb8d3542006a6b7006accf00ccc7087d2874de907e8311ccc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13771,
+     "noCache": 3,
+     "cacheRead": 13108,
+     "cacheWrite": 660
+    },
+    "outputTokens": {
+     "total": 132,
+     "text": 132,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13771,
+     "input_tokens_details": {
+      "cache_write_tokens": 660,
+      "cached_tokens": 13108
+     },
+     "output_tokens": 132,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13903
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0eb8d3542006a6b7006accf00bd42087d2b8e6a2f3fa62a77e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

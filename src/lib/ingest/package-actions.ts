@@ -1,0 +1,404 @@
+import { and, eq } from "drizzle-orm";
+import { z } from "zod";
+import { defineAction, type ActionPreview } from "@/lib/actions/define";
+import { digest, quoted } from "@/lib/actions/preview";
+import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
+import { refusal } from "@/lib/actions/refusals";
+import type { AiGateway } from "@/lib/ai-gateway/contracts";
+import { allowanceUsedUp } from "@/lib/ask/spend";
+import { continueChain, latestStepJob, startStep, STEP_PATH, STEP_WORKING } from "@/lib/chain/steps";
+import { latestPackage } from "@/lib/decide/context";
+import { decisionHistory } from "@/lib/decide/decision";
+import type { Db } from "@/lib/domain/db";
+import { SUBMISSION_METHOD, VERSION_STATUS } from "@/lib/domain/enums";
+import { package_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { isJobLive } from "@/lib/extract/jobs";
+import type { SubmissionMethod } from "@/lib/extract/submission-method";
+import { count } from "@/lib/format/count";
+import { label } from "@/lib/rfp/labels";
+import { addendumAdditions } from "./addendum-requirements";
+import { checkAddendum, impactOf, type AddendumDate } from "./addendum-impact";
+import { correctPackageItem } from "./corrections";
+import { DOCUMENT_TYPES } from "./document-types";
+import { handleMissing, missingKey, missingState, plainMissing, reopenMissing } from "./missing";
+import { attestPackage } from "./portal-checklist";
+import { confirmStageChecks, setSubmissionMethod, STAGE_CHECKS, STAGE_NAME, type CheckStage } from "./stage-checks";
+
+/**
+ * Files and checks, defined once (WO-ask step 2, slice C). The page's buttons serve these through
+ * `serverAction` in `app/rfps/[rfp_id]/package/actions.ts`; Ask and outside agents run the same
+ * definitions. The Triage attestation and a stage's checks are a person's word (confirm). Handling a
+ * suspected-missing item, reopening one, correcting a file and saying how the RFP is submitted run,
+ * and Undo this turn reverses them (`./package-undo`, `@/lib/rfp/details-undo`). Reading the files
+ * and checking an addendum go on a card: the read runs a model, and an addendum moves dates, sends
+ * answers back and adds questions at once.
+ */
+type Said = { ok: boolean; message: string };
+type Preview = ActionPreview | ActionRefusal;
+
+const rfp_id = z.string().min(1).describe("The RFP's id.");
+const package_item_id = z.string().min(1).describe("The file's id, from the RFP's Files and checks page (files, or addenda_to_check).");
+const onRfp = (i: { rfp_id: string }) => i.rfp_id;
+const rfpAndToday = (i: { rfp_id: string }) => [`/rfps/${i.rfp_id}`, "/today"];
+const nope = (message: string) => refuse("invalid_input", message);
+
+/** The app's gateway unless an eval run stores or replays a run's calls; loaded only when a run starts. */
+const gatewayOf = async (g: AiGateway | undefined) => g ?? (await import("@/lib/ai-gateway/index")).gateway;
+
+/** Where a person goes once the Triage checks are on the record, and what's next in words (D-151). */
+export function afterTriage(db: Db, id: string): { href?: string; next: string } {
+  const root = `/rfps/${id}`;
+  if (decisionHistory(db, id).length > 0) return { next: "" };
+  if (latestPackage(db, id)) return { href: `${root}/decision`, next: "Next: the bid decision." };
+  if (isJobLive(latestStepJob(db, id, "decision_package"))) return { href: `${root}/decision`, next: "The decision package is being written; the bid decision comes next." };
+  for (const kind of ["coverage", "extraction", "inventory"] as const) {
+    if (isJobLive(latestStepJob(db, id, kind))) return { href: `${root}/${STEP_PATH[kind]}`, next: `${STEP_WORKING[kind]}; the decision package follows.` };
+  }
+  return { next: "" };
+}
+
+// ------------------------------------------------------------------ suspected missing
+
+/**
+ * The item a caller names, from the list it is on. The page sends the reader's own words; Ask reads
+ * the usual kinds in fixed words (`plainMissing`), so either names it. Two items behind one fixed
+ * line are named by their own words only.
+ */
+function findItem(items: readonly string[], named: string): string | "two" | null {
+  const key = missingKey(named);
+  const own = items.find((i) => missingKey(i) === key);
+  if (own) return own;
+  const plain = items.filter((i) => plainMissing(i)?.line === named.trim());
+  return plain.length === 1 ? plain[0] : plain.length > 1 ? "two" : null;
+}
+
+/** The item's newest event, so a card made on it reads moved_on once anyone handles or reopens it. */
+function itemVersion(db: Db, id: string, item: string): string {
+  const key = missingKey(item);
+  const last = db
+    .select({ id: workflow_events.event_id, metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, id), eq(workflow_events.event_type, "package.missing_handled")))
+    .all()
+    .concat(db.select({ id: workflow_events.event_id, metadata: workflow_events.metadata }).from(workflow_events).where(and(eq(workflow_events.rfp_id, id), eq(workflow_events.event_type, "package.missing_reopened"))).all())
+    .filter((e) => typeof e.metadata.item === "string" && missingKey(e.metadata.item) === key)
+    .map((e) => e.id)
+    .sort();
+  return digest(key, last);
+}
+
+function missingPreview(db: Db, i: { rfp_id: string; item: string }, handle: boolean): ActionRefusal | { item: string } {
+  const state = missingState(db, i.rfp_id);
+  const list = handle ? state.open : state.handled.map((h) => h.item);
+  const item = findItem(list, i.item);
+  if (item === "two") return nope("More than one item reads that way. Name it in the reader's own words, from Files and checks.");
+  if (!item) {
+    const other = findItem(handle ? state.handled.map((h) => h.item) : state.open, i.item);
+    if (other && other !== "two") return nope(handle ? "That item is already handled." : "That item is still on the Suspected missing list.");
+    return nope("That item isn't on this RFP's Suspected missing list. Read Files and checks again for its words.");
+  }
+  return { item };
+}
+
+const missingSays = (item: string) => plainMissing(item)?.line ?? quoted(item);
+
+// ------------------------------------------------------------------ a file's details
+
+const fileRow = (db: Db, i: { rfp_id: string; package_item_id: string }) => {
+  const row = db.select().from(package_items).where(eq(package_items.package_item_id, i.package_item_id)).get();
+  return row && row.rfp_id === i.rfp_id ? row : undefined;
+};
+
+type Correction = { rfp_id: string; package_item_id: string; document_type?: string | null; version_status?: string | null; required_for_response?: boolean | null; requirements_source?: boolean | null };
+
+/** A partial correction over the file as it is: a field left out keeps its value, so the page's button, which sends every field, is unchanged. */
+function corrected(row: typeof package_items.$inferSelect, i: Correction) {
+  return {
+    document_type: i.document_type ?? row.document_type,
+    version_status: i.version_status ?? row.version_status,
+    required_for_response: i.required_for_response ?? row.required_for_response,
+    requirements_source: i.requirements_source ?? row.requirements_source,
+  };
+}
+
+const FIELD_WORDS = { document_type: "type", version_status: "version", required_for_response: "Required", requirements_source: "Read for requirements" } as const;
+const valueWords = (k: keyof typeof FIELD_WORDS, v: unknown) => (typeof v === "boolean" ? (v ? "yes" : "no") : v == null ? "none" : label(String(v)).toLowerCase());
+
+function correctPreview(db: Db, i: Correction): Preview {
+  const row = fileRow(db, i);
+  if (!row) return nope("That file isn't in this RFP's files. Read Files and checks again for its id.");
+  const next = corrected(row, i);
+  if (next.document_type !== row.document_type && !(DOCUMENT_TYPES as readonly string[]).includes(next.document_type)) return nope(`A file's type is one of ${DOCUMENT_TYPES.join(", ")}.`);
+  if (!(VERSION_STATUS as readonly string[]).includes(next.version_status)) return nope(`A file's version is one of ${VERSION_STATUS.join(", ")}.`);
+  const changed = (Object.keys(FIELD_WORDS) as (keyof typeof FIELD_WORDS)[]).filter((k) => next[k] !== row[k]);
+  if (!changed.length) return refusal("act_no_change", { what: "That file" });
+  return {
+    says: `Correct ${quoted(row.original_filename ?? row.normalized_display_name)}: ${changed.map((k) => `${FIELD_WORDS[k]} to ${valueWords(k, next[k])}`).join(", ")}`,
+    shows: { before: Object.fromEntries(changed.map((k) => [k, row[k]])), after: Object.fromEntries(changed.map((k) => [k, next[k]])) },
+    versions: { [`package_items:${row.package_item_id}`]: digest(row.document_type, row.version_status, row.required_for_response, row.requirements_source) },
+    from: "buyer_file",
+  };
+}
+
+// ------------------------------------------------------------------ reading the files, an addendum
+
+function inventoryPreview(db: Db, i: { rfp_id: string }): Preview {
+  const files = db.select({ id: package_items.package_item_id }).from(package_items).where(eq(package_items.rfp_id, i.rfp_id)).all();
+  if (!files.length) return nope("This RFP has no files to read yet. Add them on Files and checks.");
+  const job = latestStepJob(db, i.rfp_id, "inventory");
+  if (isJobLive(job)) return refusal("step_running", { step: "The inventory" });
+  return {
+    says: `Read the RFP's ${count(files.length, "file")} and type each one`,
+    shows: { files: files.length },
+    versions: { [`package_items:${i.rfp_id}`]: digest(files.map((f) => f.id).sort(), job?.job_id ?? null) },
+  };
+}
+
+type AddendumInput = { rfp_id: string; package_item_id: string; apply_dates: AddendumDate["field"][]; send_back: string[]; add: string[]; reopen: string[] };
+
+/** The new questions a caller ticks, by the reader's key (the page) or by their number as Files and checks lists them (Ask). */
+function addKeys(db: Db, i: AddendumInput): string[] {
+  const proposed = addendumAdditions(db, i.rfp_id, i.package_item_id);
+  return [...new Set(i.add.flatMap((a) => proposed.filter((p) => p.key === a || (p.source_label && p.source_label === a)).map((p) => p.key)))];
+}
+
+function addendumPreview(db: Db, i: AddendumInput): Preview {
+  const impact = impactOf(db, i.rfp_id, i.package_item_id);
+  if (!impact) return nope("That addendum isn't in this RFP's files. Read Files and checks again, under addenda_to_check, for its id.");
+  const dates = impact.dates.filter((d) => i.apply_dates.includes(d.field));
+  const back = impact.mentions.filter((m) => m.response_item_id && m.answer_status !== "needs_source" && i.send_back.includes(m.requirement_id));
+  const add = addKeys(db, i);
+  const reopen = impact.rechecks.filter((r) => i.reopen.includes(r.requirement_id));
+  const parts = [
+    dates.length ? `move ${dates.map((d) => `the ${d.field === "submission_deadline" ? "submission deadline" : "questions deadline"} to ${d.proposed}`).join(" and ")}` : "",
+    back.length ? `send ${count(back.length, "answer")} back for another look (${back.map((m) => m.label).join(", ")})` : "",
+    add.length ? `add ${count(add.length, "question")}` : "",
+    reopen.length ? `reopen ${count(reopen.length, "instruction")} in the compliance matrix` : "",
+  ].filter(Boolean);
+  return {
+    says: `Mark ${quoted(impact.name)} checked${parts.length ? `, and ${parts.join(", ")}` : ", changing nothing else"}`,
+    shows: { file: impact.name, dates: dates.map((d) => ({ field: d.field, from: d.current, to: d.proposed })), send_back: back.map((m) => m.label), add: add.length, reopen: reopen.map((r) => r.label) },
+    versions: { [`package_items:${impact.package_item_id}`]: digest(impact.dates, impact.mentions.map((m) => [m.requirement_id, m.response_item_id, m.answer_status]), impact.added.map((p) => p.key), impact.rechecks.map((r) => r.requirement_id)) },
+    from: "buyer_file",
+  };
+}
+
+/** Each check a stage has, for the schema's words. */
+const checkKeys = (["draft", "review", "submit"] as const).flatMap((s) => STAGE_CHECKS[s].map((c) => c.key));
+
+export const PACKAGE_ACTIONS = {
+  /** D-151. The Triage attestation: the record of what the portal held. A person's word. */
+  package_attest: defineAction({
+    name: "package_attest",
+    title: "Attest the Triage checks",
+    describe: "Records a person's attestation of what the buyer's portal held: the portal, the downloadable files, the gaps and blockers.",
+    class: "confirm",
+    who: "writer",
+    undo: "none",
+    input: z.object({
+      rfp_id,
+      portal_name: z.string().nullable(),
+      portal_url: z.string().nullable(),
+      downloadable_files_checked: z.boolean(),
+      known_gaps: z.array(z.string()),
+      access_blockers: z.array(z.string()),
+      note: z.string(),
+      submission_method: z.enum(SUBMISSION_METHOD).nullable(),
+    }),
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: async (i, { db, principal, gateway }): Promise<Said & { nextHref?: string }> => {
+      try {
+        const result = await attestPackage(
+          db,
+          i.rfp_id,
+          {
+            portal_name: i.portal_name || null,
+            portal_url: i.portal_url || null,
+            downloadable_files_checked: i.downloadable_files_checked,
+            known_gaps: i.known_gaps,
+            access_blockers: i.access_blockers,
+            notes: { downloadable_files_checked: i.note },
+            submission_method: i.submission_method ? [i.submission_method as SubmissionMethod] : null,
+          },
+          principal.actor_id,
+          { correlation_id: principal.correlation_id },
+        );
+        // A package that came in before D-151 and was never read starts reading now.
+        continueChain(db, await gatewayOf(gateway), i.rfp_id, "attested");
+        const where = afterTriage(db, i.rfp_id);
+        const state = result.state === "complete_attested" ? "" : ` The package is ${label(result.state).toLowerCase()}.`;
+        return { ok: true, message: `Triage checks recorded.${state} ${where.next}`.trim(), ...(where.href ? { nextHref: where.href } : {}) };
+      } catch (err) {
+        return { ok: false, message: `The attestation was not recorded: ${(err as Error).message}` };
+      }
+    },
+  }),
+
+  /** D-151. A person confirms one Draft, Review or Submit check where that stage's work happens. */
+  stage_checks_confirm: defineAction({
+    name: "stage_checks_confirm",
+    title: "Confirm a stage's check",
+    describe: "Records a person's word that one Draft, Review or Submit check is done, with an optional note.",
+    class: "confirm",
+    who: "writer",
+    undo: "none",
+    input: z.object({
+      rfp_id,
+      stage: z.enum(["draft", "review", "submit"], { error: "Pick a stage." }),
+      key: z.string().describe(`The check: one of ${checkKeys.join(", ")}.`),
+      note: z.string(),
+    }),
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => {
+      const r = confirmStageChecks(db, { rfp_id: i.rfp_id, stage: i.stage as CheckStage, keys: [i.key], notes: { [i.key]: i.note }, actor_id: principal.actor_id });
+      if (!r.ok) return { ok: false, message: r.error };
+      const what = STAGE_CHECKS[i.stage].find((c) => c.key === i.key)?.label.split(":")[0] ?? "Check";
+      return { ok: true, message: r.status.met ? `${what} recorded. The ${STAGE_NAME[i.stage]} checks are done.` : `${what} recorded.` };
+    },
+  }),
+
+  /** Says how the RFP is submitted, from the stage checks card; email or hard copy turns the portal checks off. */
+  package_set_method: defineAction({
+    name: "package_set_method",
+    title: "Say how the RFP is submitted",
+    describe: "Sets how the RFP is submitted; anything but a portal turns the portal checks off.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({ rfp_id, method: z.enum(SUBMISSION_METHOD, { error: `Pick how this is submitted: one of ${SUBMISSION_METHOD.join(", ")}.` }) }),
+    preview: (i, { db }) => {
+      const rfp = db.select({ methods: rfp_opportunities.submission_method }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, i.rfp_id)).get();
+      if (!rfp) return refusal("act_rfp_missing");
+      if (rfp.methods.length === 1 && rfp.methods[0] === i.method) return refusal("act_no_change", { what: "How the RFP is submitted" });
+      return {
+        says: `Say the RFP is submitted by ${label(i.method).toLowerCase()}`,
+        shows: { before: rfp.methods, after: [i.method] },
+        versions: { [`rfp_method:${i.rfp_id}`]: digest(rfp.methods) },
+      };
+    },
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => setSubmissionMethod(db, { rfp_id: i.rfp_id, method: i.method, actor_id: principal.actor_id }),
+  }),
+
+  /** D-151. A suspected-missing item is handled: off the list, kept on the record. */
+  package_missing_handle: defineAction({
+    name: "package_missing_handle",
+    title: "Mark a missing item handled",
+    describe: "Takes an item off the Suspected missing list once it is found, asked for or not needed, with a note on which.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id,
+      item: z.string().min(1).describe("The item as Files and checks lists it under suspected_missing."),
+      note: z.string().nullish().describe("What was done about it (found, asked for, or not needed), or null for no note."),
+    }),
+    preview: (i, { db }) => {
+      const p = missingPreview(db, i, true);
+      if ("ok" in p) return p;
+      return { says: `Mark ${missingSays(p.item)} handled`, shows: { item: p.item, note: i.note ?? null }, versions: { [`missing:${i.rfp_id}`]: itemVersion(db, i.rfp_id, p.item) }, from: "buyer_file" };
+    },
+    rfp: onRfp,
+    run: (i, { db, principal }): Said => {
+      const p = missingPreview(db, i, true);
+      if ("ok" in p) return p;
+      return handleMissing(db, { rfp_id: i.rfp_id, item: p.item, note: i.note ?? null, actor_id: principal.actor_id });
+    },
+  }),
+
+  /** Undo of a handled item, by its button: back on the Suspected missing list. */
+  package_missing_reopen: defineAction({
+    name: "package_missing_reopen",
+    title: "Put a missing item back on the list",
+    describe: "Puts a handled item back on the Suspected missing list.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({ rfp_id, item: z.string().min(1).describe("The item as Files and checks lists it under handled_missing.") }),
+    preview: (i, { db }) => {
+      const p = missingPreview(db, i, false);
+      if ("ok" in p) return p;
+      return { says: `Put ${missingSays(p.item)} back on the Suspected missing list`, shows: { item: p.item }, versions: { [`missing:${i.rfp_id}`]: itemVersion(db, i.rfp_id, p.item) }, from: "buyer_file" };
+    },
+    rfp: onRfp,
+    run: (i, { db, principal }): Said => {
+      const p = missingPreview(db, i, false);
+      if ("ok" in p) return p;
+      return reopenMissing(db, { rfp_id: i.rfp_id, item: p.item, actor_id: principal.actor_id });
+    },
+  }),
+
+  /** AE-2: a person corrects the inventory's type, version, Required or Read on one file. The inventory leaves a corrected field alone. */
+  package_file_correct: defineAction({
+    name: "package_file_correct",
+    title: "Correct a file's details",
+    describe: "Corrects one file's type, version, whether it is required, or whether it is read for requirements; a field left out stays as it is.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id,
+      package_item_id,
+      document_type: z.string().nullish().describe(`The file's type: one of ${DOCUMENT_TYPES.join(", ")}, or null to keep it.`),
+      version_status: z.string().nullish().describe(`The file's version: one of ${VERSION_STATUS.join(", ")}, or null to keep it.`),
+      required_for_response: z.boolean().nullish().describe("Whether the response must answer or return this file, or null to keep it."),
+      requirements_source: z.boolean().nullish().describe("Whether its requirements are read (Read for requirements), or null to keep it."),
+    }),
+    preview: (i, { db }) => correctPreview(db, i),
+    rfp: onRfp,
+    refresh: (i) => [`/rfps/${i.rfp_id}`],
+    run: (i, { db, principal }): Said => {
+      const p = correctPreview(db, i);
+      if ("ok" in p) return p;
+      const row = fileRow(db, i)!;
+      const next = corrected(row, i);
+      return correctPackageItem(db, { rfp_id: i.rfp_id, package_item_id: i.package_item_id, actor_id: principal.actor_id, ...next, requirements_source: next.requirements_source ?? undefined });
+    },
+  }),
+
+  /** AI-TASK-002 over the files already stored, as a background job (D-067). Charged to whoever starts it (S2e fork 5). */
+  package_inventory: defineAction({
+    name: "package_inventory",
+    title: "Read the files",
+    describe: "Reads and types the RFP's files in a background run; the reading of the RFP continues after it.",
+    class: "do",
+    who: "writer",
+    undo: "none",
+    input: z.object({ rfp_id }),
+    preview: (i, { db }) => inventoryPreview(db, i),
+    lasting: "Reading the files runs a model, charged to you, and types each file a person hasn't corrected.",
+    rfp: onRfp,
+    run: async (i, { db, principal, gateway }): Promise<Said> => {
+      if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance");
+      const r = startStep(db, await gatewayOf(gateway), i.rfp_id, "inventory", { actor_id: principal.actor_id });
+      return { ok: r.ok, message: r.message };
+    },
+  }),
+
+  /** D-032, D-130. A person has read an addendum against the questions: ticked dates move, ticked answers go back, ticked asks are added. */
+  addendum_check: defineAction({
+    name: "addendum_check",
+    title: "Check an addendum",
+    describe: "Marks an addendum checked, moving the dates, sending back the answers, adding the questions and reopening the instructions named.",
+    class: "do",
+    who: "writer",
+    undo: "none",
+    input: z.object({
+      rfp_id,
+      package_item_id,
+      apply_dates: z.array(z.enum(["submission_deadline", "questions_deadline"])).describe("The dates the addendum moves to take, from its dates."),
+      send_back: z.array(z.string()).describe("The requirement ids of the answers to send back for another look, from its mentions."),
+      add: z.array(z.string()).describe("The labels of the new questions to add, from its asks_new."),
+      reopen: z.array(z.string()).describe("The requirement ids of the instructions to reopen, from its rechecks."),
+    }),
+    preview: (i, { db }) => addendumPreview(db, i),
+    lasting: "The dates move, the answers go back for another look and the questions are added, and the file stops asking to be checked.",
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said =>
+      checkAddendum(db, { rfp_id: i.rfp_id, package_item_id: i.package_item_id, actor_id: principal.actor_id, apply_dates: i.apply_dates, send_back: i.send_back, add: addKeys(db, i), reopen: i.reopen }),
+  }),
+};

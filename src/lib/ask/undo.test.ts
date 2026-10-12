@@ -6,16 +6,17 @@ import type { Principal } from "@/lib/actions/principal";
 import { REGISTRY, definitions } from "@/lib/actions/registry";
 import { activityView } from "@/lib/activity/activity-view";
 import { openDb, type Db } from "@/lib/domain/db";
+import { recordEvent } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
 import { assignTaskOwner } from "@/lib/decide/kickoff";
 import { editTask } from "@/lib/decide/plan-edits";
 import { HAND_TASK_TYPE } from "@/lib/decide/plan-edits";
 import { doneToday } from "@/lib/today/acts";
-import { recordEvent } from "@/lib/domain/events";
 import { createReviewRequest } from "@/lib/review/review-links";
 import { READ_EVENT } from "@/lib/rfp/addendum-answers";
 import { openSuggestions } from "@/lib/rfp/buyer-suggestions";
 import { readySections, sectionStates } from "@/lib/write/sections";
+import { corrections } from "@/lib/ingest/corrections";
 import { diff, snapshot } from "./eval/run";
 import { endTurn, openConversation, startTurn } from "./store";
 import { answerName, failedWrote, reverserOf, stillWriting, undoTurn, undoViews, writingTurns } from "./undo";
@@ -221,6 +222,18 @@ const CASES: Record<
   buyer_suggestion_keep: { before: async (s) => suggested(s), input: (s) => ({ rfp_id: s.rfp_id, key: "s1", question: null }), pages: (s) => [`/rfps/${s.rfp_id}/qa`] },
   buyer_suggestion_drop: { before: async (s) => suggested(s), input: (s) => ({ rfp_id: s.rfp_id, key: "s1" }), pages: (s) => [`/rfps/${s.rfp_id}/qa`] },
   addendum_answer_drop: { before: async (s) => addendumRead(s), input: (s) => ({ rfp_id: s.rfp_id, key: "a1" }), pages: (s) => [`/rfps/${s.rfp_id}/qa`] },
+  // Files and checks (slice C). Neil handled the pricing form by hand, earlier: undoing Ask's reopen puts his handling back, note and all.
+  package_missing_handle: { before: async (s) => packageFiles(s), input: (s) => ({ rfp_id: s.rfp_id, item: "No pricing form came with the RFP.", note: "Asked the buyer." }), pages: PACKAGE_PAGE },
+  package_missing_reopen: {
+    before: async (s) => {
+      packageFiles(s);
+      await run(s.db, "package_missing_handle", NEIL, { rfp_id: s.rfp_id, item: "Pricing form", note: "Found it on the portal." });
+    },
+    input: (s) => ({ rfp_id: s.rfp_id, item: "Pricing form" }),
+    pages: PACKAGE_PAGE,
+  },
+  package_file_correct: { before: async (s) => packageFiles(s), input: (s) => ({ rfp_id: s.rfp_id, package_item_id: "pi-rfp", document_type: "addendum", required_for_response: true }), pages: PACKAGE_PAGE },
+  package_set_method: { input: (s) => ({ rfp_id: s.rfp_id, method: "email" }), pages: PACKAGE_PAGE },
 };
 
 const SMEQ = "smeq-references";
@@ -283,6 +296,26 @@ function addendumRead(s: Setup) {
         { key: "a1", package_item_id: "pi-addendum-1", file: "Addendum 1.pdf", locator: "page 2", question: "Is pricing fixed for three years?", answer: "Yes.", quote: "Yes.", buyer_question_id: null, requirement_id: null, label: null },
       ],
     },
+  });
+}
+
+/** Files and checks, for slice C's cases. */
+function PACKAGE_PAGE(s: Setup) {
+  return [`/rfps/${s.rfp_id}/package`];
+}
+
+/** One file the inventory typed, and its list of what may be missing, so Files and checks has something to correct and handle. */
+function packageFiles(s: Setup) {
+  s.db.insert(S.package_items)
+    .values({ package_item_id: "pi-rfp", rfp_id: s.rfp_id, source_type: "portal_download", original_filename: "RFP.pdf", normalized_display_name: "RFP.pdf", captured_by: "joanna.neal", document_type: "solicitation", version_status: "current", storage_reference: "x/RFP.pdf" })
+    .run();
+  recordEvent(s.db, {
+    rfp_id: s.rfp_id,
+    event_type: "package.inventory_recorded",
+    actor_type: "system",
+    actor_id: "ingest.inventory",
+    correlation_id: "inv-1",
+    metadata: { suspected_missing: ["Pricing form", "Signed addenda"] },
   });
 }
 
@@ -931,5 +964,61 @@ describe("the background runs still writing for a turn", () => {
     for (const t of turns) expect(page.has(t), t).toBe(stillWriting(db, t) !== null);
     expect(page.has("t-drafting") && page.has("t-run") && !page.has("t-finished") && !page.has("t-none")).toBe(true);
     expect(writingTurns(db, [])).toEqual(new Set());
+  });
+});
+
+describe("Undo this turn on Files and checks (slice C)", () => {
+  const NEIL_HANDLES = (s: Setup) => run(s.db, "package_missing_handle", NEIL, { rfp_id: s.rfp_id, item: "Pricing form", note: "Found it." });
+
+  it("leaves an item someone handled or reopened since, as they left it", async () => {
+    const s = setup();
+    packageFiles(s);
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "package_missing_handle", asAsk, { rfp_id: s.rfp_id, item: "Signed addenda" });
+    await run(s.db, "package_missing_reopen", NEIL, { rfp_id: s.rfp_id, item: "Signed addenda" });
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: false, code: "moved_on", kept: [{ what: "Marked “Signed addenda” handled", why: "“Signed addenda” has changed since, so it stays as it is now." }] });
+  });
+
+  it("puts a reopened item back as its handler left it, and leaves one handled again since", async () => {
+    const s = setup();
+    packageFiles(s);
+    await NEIL_HANDLES(s);
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "package_missing_reopen", asAsk, { rfp_id: s.rfp_id, item: "No pricing form came with the RFP." });
+    await NEIL_HANDLES(s);
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: false, code: "moved_on", kept: [{ why: "“Pricing form” has changed since, so it stays as it is now." }] });
+  });
+
+  it("leaves a file someone corrected since, and lets the inventory type a field Undo put back", async () => {
+    const s = setup();
+    packageFiles(s);
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "package_file_correct", asAsk, { rfp_id: s.rfp_id, package_item_id: "pi-rfp", document_type: "addendum" });
+    expect(corrections(s.db, s.rfp_id).get("pi-rfp")?.fields.has("document_type")).toBe(true);
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: true, reversed: ["Corrected “RFP.pdf”"] });
+    expect(corrections(s.db, s.rfp_id).get("pi-rfp")).toBeUndefined();
+
+    const again = turnOf(s.db, s.rfp_id);
+    await run(s.db, "package_file_correct", again.asAsk, { rfp_id: s.rfp_id, package_item_id: "pi-rfp", document_type: "addendum" });
+    await run(s.db, "package_file_correct", NEIL, { rfp_id: s.rfp_id, package_item_id: "pi-rfp", document_type: "terms", version_status: "current", required_for_response: false, requirements_source: null });
+    expect(undoTurn(s.db, atButton(), again.turn_id)).toMatchObject({ ok: false, code: "moved_on", kept: [{ why: "“RFP.pdf” has changed since, so it stays as it is now." }] });
+  });
+
+  it("leaves the submission method someone set since", async () => {
+    const s = setup();
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "package_set_method", asAsk, { rfp_id: s.rfp_id, method: "email" });
+    await run(s.db, "package_set_method", NEIL, { rfp_id: s.rfp_id, method: "hard_copy" });
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: false, code: "moved_on", kept: [{ what: "Said how the RFP is submitted", why: "The RFP's details have changed since, so they stay as they are now." }] });
+  });
+
+  it("refuses an act that would change nothing, before it runs", async () => {
+    const s = setup();
+    packageFiles(s);
+    const { asAsk } = turnOf(s.db, s.rfp_id);
+    const act = (name: keyof typeof REGISTRY, input: unknown) => runAction(REGISTRY[name] as unknown as ActionDef, asAsk, input, { db: s.db });
+    expect(await act("package_missing_reopen", { rfp_id: s.rfp_id, item: "Pricing form" })).toMatchObject({ ok: false, message: "That item is still on the Suspected missing list." });
+    expect(await act("package_missing_handle", { rfp_id: s.rfp_id, item: "A bond form" })).toMatchObject({ ok: false, code: "invalid_input" });
+    expect(await act("package_file_correct", { rfp_id: s.rfp_id, package_item_id: "pi-rfp", document_type: "solicitation" })).toMatchObject({ ok: false, message: "Nothing was changed: that file already reads that way. Say what should be different." });
   });
 });

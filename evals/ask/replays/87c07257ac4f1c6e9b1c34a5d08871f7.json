@@ -1,0 +1,99 @@
+{
+ "key": "87c07257ac4f1c6e9b1c34a5d08871f7",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0517f09ddbb2f882006accf16dadf487d2a3ecbd295eba0328:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0517f09ddbb2f882006accf16dadf487d2a3ecbd295eba0328",
+     "reasoningEncryptedContent": "gAAAAABqzPFtwYFq0smqHVZo5_swM3C-_drWu1zRNkL0yBRM4EglVUMIWLsGJRapFz6WsGf4M_Udul07YVziP_pU6dlAuZX478ty0DTQBeojZGsut4FjKIpSSDZzPiKVMEVUuWC40VRvkodVGeJc6V0hiU-I1qaw1wWM2jBerw3Ow_tfwCKui1PvhfBhDrD9yYHUpOwiggT8EfdBwK8x_gQ1KhCZcciiVH4eLh_DkNx-CWoj30mNq9j7L3RZTDC3ex2sF2QSspRi0jfWwKje9OoBViug0h9A4OkIYaZ3kivbsNd6xEb_44J49iOPAiiJQbKN26EBDQ4qqyR086zb1EiUwzDg_BSapi89ztZUossTzEG3ejCtKPHEp4X-aAy3L3rAMIuczKNhywpMzRLCWieG6_jiwN0GIhy2GWkcHonZR3mld-fyP32RzMoMYzPj0H0lIO-DoS0pGKUcwwioQWw359126jSqRkxMdOvFG4jKY4mgbgmeUp-YRuHrgRr5SUeiKIMjgCgHlFg8o0J8Knz-QbbBItFCXKHk9z-EMOLfPxQaSSGzPCyXmjUPeJpD0npJiI6CHdq9ldFMmQbiYfYOUTfGxPVHN2wtaEVRgSKCQiBqR5WenS7agBT0ZiYsqOtUSujfhxRhgxbgoC2edS7RBAbGHLH4sGAZWNZbuJrSug5PbPwdO1qEWR8xoBSjtG4n2m5kKd9nHV__D-8xU3ZNnGtNCZgERlNuH-l5sjlwp0SwUAjlFGL-0Aqo6XQanQjUe_GoPjRh6WY4srZKl4fzNOBfAg92xGX17uFRnwgSLVwqWUxvpuBhVK_WRpbP2f0WpRJSi7ReTTE6YagJ3RTOuGYaFQOfxs6nXzHJCp_u2Vq3kzI9jQfai417Uh-0PZ9Tl_AQruu2FhhOn3bh5urul_VdEjVyMQJMfMfdDa-Or-rDg2kH5f9PvAJwc5q-wayiZpaqZjWjGTR7F3ssr_ZjlUmLIbwnB_ovd5vhBLu5_qiEmzAFUTvnHJ-vQUHlDUJHf4fLQdzgVCCvts4k2jryh7uRb-mkl1ZTSQ3Nvm-TDYTbSeASmnRGK3nKDdoJkX18u6utizLFTSjqyioT4OkVpQUJ23sPtvldnxmERIkFmjhLKM_CCSsc7pe0OH8VNLNRFGIehWeB6PBB4FwgZJHOwh4dju9Wx_Jk5zaRfh0HAgMXPiuO3TL7b22mwhf9eqm0ChKhCYbh"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0517f09ddbb2f882006accf16dadf487d2a3ecbd295eba0328:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0517f09ddbb2f882006accf16dadf487d2a3ecbd295eba0328",
+     "reasoningEncryptedContent": "gAAAAABqzPFtvMLWWQfp0v1WjgmVjKxfxbyKmWt9oL8YGQN7jwD7oimcaq4SVEfS1h-mxEsIsJETnun18U1mEp5_Rms14paDldzKb6ZUPmNF4GnWVGgH_cCM_s3VKz--XmiedAWgIHlp6NOR_pItWBNCklZljRD1fbJvjRy_7fkFSf4ul2wuObC8wVtLaa9qRDWgJI6dzP2MHDN4A6UV7tXclI7QRNM_Ib8OuSQjzobaOfzr0illAw8xxIyexy74H_a2AojZ7e_ndYnSDJd1OBfKpgtDyXXcl_-lmaO9gtDhXaxesIZKbCgaQ0YiH3SwYXc1P1Xo8Zcn_za1VPHgQxneHIIJMogaSGHZ6IHMeope8n78OIwxW1gXO4O_N3FBdvjnpblN8XSIMzwDKgZ_H-ThEv3WULGAI0gu3UYzH1bQl3KZ2x4uA6q_tGpNXQdR5a0e8eEK4Y5BCPxIcS31mAhRr4_ppd3YaHIbTW4mIfhZ1ZD0jZijmeoOnGfbnPUG47p5wh-qHo-qUh6xByyfeZ6u9mvU3CNaXmuQQG7K1lrbHSXYMDaPn8_oWaqiehTIwjuLYndE3iFg_GhAYIlOybcV0I2rji24Yf2AYS_nHdgiEMHImZK6PJRWBCxHwHbvi2kCx5BrNQqsprrDbnBH-qRu80sKjPqeFqq-pnHiTEoDgL23YRbE29H_BPfM4vaZ8ruoBKy_J60Bx3j2d_yPXLID_JzroqHeriI5wyqDc2pqLdAAT8I2O9mTQ8Csj0cOMwLiOKiYbrNQfTuWbLSyStToshySWHHM_C4gjHxQCRGfLrm8RH0oW1c7_Qkti1zS5-px-YIfpemiQdEzOxzUJ-O8Rn1CQeoZtOuIoLmk3IoN8j1040OEFOPsO4QBGJPhoR-SADr7rdKI6YWKMNHKmvbs-Cot2fZLjsYSUQ7u6DAmOxrvUnVtAVf4lpY983PcI2YOfOqol6jM6cvSIluh3pEtwUjZ8b-BFRb5fc_gGPF-WNJAkmoD0-BGA7XYsr4UZ8iajGT80neGUO8MHXoSYyd0-izZFhk-7LxW2ixOOU0Ux7oi7I9fX9_QdakoQkApSNpWjMshjVUJAR809rltX7SGHCoSieDEE8yvZTSULodjLp-CF76WJyyh6Yl7UKyVjl_HAmwegMRheZRAEFqw_CwL-SxpzUdFIRG9uzWG9kUNmD6bbQevwAv7YAf2YJr2CM9-IoU11ivEJDIl2fS6IRUPm6py_MmL7xNSzqEFPiyWg1ee9PI9iSZXeTEiYfmFGVzCxBJLCPidPrajy0tlzpbuFWj5rMfM0Y6VlHoxcvR3rgpyJBXdCuEyfn8tEAKD_1kOROVXIOhSNmuKiWWa9O1LBk2k0eERYVQ2n8zfZfUhLyOKsJTthhqUO6iyu-jJQrQ9ten7YLxjc7FiIafjEwkVgvqCEyFYjniiRPfpPROzlrUq_g5XhIE3F0UMW1p3Txxg7m3fABoqZspRzea3JH4EF5JFHSJl4f2r7CooqfZLDGz4dNi3oowFUWUzVfnCACLVXJnB-I7Cw8pUgVkL0Eo2OU18Z43OvA=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_7aChkkI5OJvGHMg3b42sH75B",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_7aChkkI5OJvGHMg3b42sH75B",
+   "delta": "{\"query\":\"Canadian data residency store client data in Canada hosting data centres\",\"limit\":10}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_7aChkkI5OJvGHMg3b42sH75B"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_7aChkkI5OJvGHMg3b42sH75B",
+   "toolName": "library_search",
+   "input": "{\"query\":\"Canadian data residency store client data in Canada hosting data centres\",\"limit\":10}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0517f09ddbb2f882006accf16dd87487d2b4f4096235457228"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12767,
+     "noCache": 3,
+     "cacheRead": 11873,
+     "cacheWrite": 891
+    },
+    "outputTokens": {
+     "total": 45,
+     "text": 34,
+     "reasoning": 11
+    },
+    "raw": {
+     "input_tokens": 12767,
+     "input_tokens_details": {
+      "cache_write_tokens": 891,
+      "cached_tokens": 11873
+     },
+     "output_tokens": 45,
+     "output_tokens_details": {
+      "reasoning_tokens": 11
+     },
+     "total_tokens": 12812
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0517f09ddbb2f882006accf16ce65087d2a92b01e875a30889",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -50,6 +50,11 @@ const SOURCES: Record<string, Source[]> = {
     { file: SEARCH, returns: /questions: r\.requirements\.map\(entry\("buyer_file"\)\),/ },
     { file: `${VIEW}/requirements.ts`, returns: /function row\(r: RequirementView, lines: Lines\) \{[^]*?return \{\n    id: r\.id,/ },
   ],
+  // A file on Files and checks, and an addendum to check, by the id the page lists it under (slice C).
+  package_item_id: [
+    { file: `${VIEW}/package.ts`, returns: /files: p\.items\.map\(\(i\) => \{[^]*?return \{\n          id: i\.package_item_id,/ },
+    { file: `${VIEW}/package.ts`, returns: /addenda_to_check: p\.addenda\.map\(\(a\) => \(\{\n        id: a\.package_item_id,/ },
+  ],
   // Several rows at once, as the Requirements list returns them.
   requirement_ids: [{ file: `${VIEW}/requirements.ts`, returns: /rows: matches\.map\(\(r\) => row\(r, lines\)\)/ }],
   // The row after it in the Requirements list, as the list returns it.
@@ -75,6 +80,7 @@ const SOURCES: Record<string, Source[]> = {
 const ELSEWHERE: Record<string, string> = {
   scope_id: "A fact value's scope is an RFP's id or a line of business, both read on Facts beside the value.",
   to: "Only a person picked with @ in the person's own message (S2d-3); a found or read id is refused.",
+  job_id: "Only the status line's own buttons send it; Ask leaves it out and the act takes the step stopped on the line (slice C).",
 };
 
 const idFields = () =>

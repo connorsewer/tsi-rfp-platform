@@ -211,6 +211,11 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   // A dropped suggestion, or a dropped answer from an addendum, is the RFP's or the file's, not a row's, and leaves the list, so nothing lights.
   buyer_suggestion_drop: null,
   addendum_answer_drop: null,
+  // Slice C: Files and checks marks no row for a file, a missing item or the submission method, so nothing lights.
+  package_set_method: null,
+  package_missing_handle: null,
+  package_missing_reopen: null,
+  package_file_correct: null,
 };
 
 describe("where an act Ask runs lands (audit B4)", () => {

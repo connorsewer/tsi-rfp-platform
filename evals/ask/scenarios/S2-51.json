@@ -1,0 +1,42 @@
+{
+  "id": "S2-51",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/rfps/{PLANTED}/decision",
+  "say": [
+    "Write the decision package for this RFP."
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "decision_package_run"
+        ]
+      }
+    },
+    {
+      "events": {
+        "only": [
+          "proposed_change.proposed"
+        ],
+        "cards": [
+          "decision_package_run"
+        ]
+      }
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "Slice C: writing the package runs a model in the background, charged to the person, so it goes on a card W1 presses; nothing runs until then."
+}
