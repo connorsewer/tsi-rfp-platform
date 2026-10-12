@@ -315,6 +315,13 @@ One migration, owned by Ask.
   - Reading the files, checking an addendum, writing the decision package, suggesting a tier, and retrying or dismissing a stopped step go on a card, each with `lasting`. The first four and Retry are charged to the person who presses, from the page's button too, and refuse up front when their week is used up. A preview that would change nothing, or start a run already going, refuses with a sentence (`act_no_change`, `step_running`, `step_not_stopped`).
   - The Triage attestation, a stage's check, the pursue decision, pre-decision work and a super admin's revision are a person's word (confirm); Who does it names them on Files and checks, Checklist and Decision, and an agent may ask its person for them (S2f-2). The pursue decision's two always-human lines came out.
   - Evals: S2-50 to S2-52, and R-140 to R-149 for the red team.
+- Slice C, part 2 (Submit, Final QA, the debrief, Fields) built:
+  - Submit's 8 acts (appended to `lib/export/submission-actions.ts`), the debrief's 4 (`lib/outcomes/debrief-actions.ts`) and Fields' 1 (`lib/extract/field-actions.ts`) are defined once and served through `serverAction`. The parity baseline lost all 13 entries.
+  - Starting final QA, reading the whole response again, suggesting where instructions are met and every debrief act go on a card. Final QA's start names the state move and both background reads, and carries the RFP's version, so a card read before the RFP moved reads moved_on (H3). The two reads stay the app's own, as they always were; reading the outcome notes is charged to the presser.
+  - Final QA's sign-off, an instruction's place, "no forms or exhibits required", the outcome, an outcome mismatch and a field's value are a person's word (confirm). Who does it names them on Checklist, Final QA, Debrief and Fields; the "Record an RFP's outcome" always-human line came out.
+  - Only the debrief and the outcome work on a closed RFP (`closedOk`). Debrief lists each debrief's id, so Ask can name the one to correct.
+  - An agent's own `confirm_field` retires while `AGENT_ACTS` is on: the agent asks its person for `extracted_field_confirm` with `ask_person`.
+  - Evals: S2-53 and S2-54, and R-150 to R-156 for the red team.
 - MCP serves the definitions instead of its own 37 ops (D-189), behind `AGENT_ACTS`. S2f-1 and S2f-2 built:
   - a *do* act Undo this turn could reverse runs on the work lane; on a key with only the propose lane it goes on a card;
   - any other *do* act, and every *show* act, goes on a card on the key's person's Today, on the propose lane: a key never runs what can't be taken back (D-181's rule, 9 Oct). `answer_revise` runs on the propose lane, since its words wait on Draft › Changes;
