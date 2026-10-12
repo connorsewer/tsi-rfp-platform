@@ -1,0 +1,99 @@
+{
+ "key": "f7f92398e28af179a5b7e265b60805e0",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_06b8b0913319972d006accf2dafdd487d2ad1997dfb8c2023e:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_06b8b0913319972d006accf2dafdd487d2ad1997dfb8c2023e",
+     "reasoningEncryptedContent": "gAAAAABqzPLaI_L71vFa4nxLtMXOeSkfBEt2GoKVLHv2WHSsbkSrfxo0AVRbl77KG64N8BYSaA4SxdjDhF3jv0fnp_kKJTpvpXfLjwqnr1b9m53Sjv1Vjvks3sf9XGAGQFJSLk4ymEOC-p1GFRdPw_nXiAOB7dTqZLW6b9MalZJb0nU1bwDrCqZrf0spBC0axUsMkpKjvX76GC12wKeLMgGCrxOHJY-zpNc-Ph3cFPXutVUL1kP7kpxEXaTv4-rNQFN0EbZEnlz1E2pHsKqYAEHfkY0wvGWDpAl9a1Ay3VwwtTbcyojxAHnTZu-s9OYPLRi4v6Tv6EAND3je0aGBLFQdOoyiDaYr5VSyuXiplrBRmhphyTYW4JQSd1jZfqPVdqL2w8c2D0c_n-hPWQk4isXiGmlVVf7cFIDXN-cy2_Pqyjj3ZVPTEeEz6hhSWVfAoQYrPnhsE10C9owL8umar04qaJa8dZGhBKpSYIqN31XrFF3hx0RnQ4hrnesXeSRwx97qrtht49XzGKmNc6HeQ1XuEexEANZEzJKCAI7tdbxXadXGQX-obPDL10xhA_SOOuhm7Y6kbLJac0odyh5z3_G4ljGxsk3sVXgNMaV38Yck6-aP5py691yRhLK73LTZv7_aB5TzibTdm_MfbJSFq0Ve_Dy8l9NOoujS1ezIbAEhjM9zf-HyBxZe9KJGOTtYk7QMFJtU3gRASGzQK_iLtyT2ZSP0YA9sAxMcAj8l4-7gbit6x6GBeB4lWel3Aoh9QZgrr2YZe5MUWoui1q5EBK4_20b9SRzgO3qmomxTpDwJJwC85yqrISzfy99Qm8YvFkcvMilFTjNSuP1CcDRNhFTZEdFzetnBfD6TKM0iDfObysYyakRHXrGG3SudHyP5oyxrKmWLuIZdQPsjuzV-Ex79RuTtu_bgzj6cep0-wPSt34WYhOXRsSJsoQSfhKYwJujInTCbN9y-d_DSvGMKKNjozvVUBkrNGiTQkResDsxnrJFZlKHhNbVKuqy23tEdnk-HJEQaSd74BYoo4h2adQ8vsUsu4ijcFrNlR1506GqKF9ASBWqPHBTYd08vlzjq2q495VrKqdoZWrsMLKw6FbucOrjHJ2wwSV6A3ZmMqvumUS-W6ySEhycVTnu-ouuZc9ks2Mr7Y-x0zerQSma12l-Jvv66aKBVS7OWvgUa1XrJkNhvkU9-XGY23ElpLCajDvgC435RFmeI"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_06b8b0913319972d006accf2dafdd487d2ad1997dfb8c2023e:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_06b8b0913319972d006accf2dafdd487d2ad1997dfb8c2023e",
+     "reasoningEncryptedContent": "gAAAAABqzPLbMFwWqSGrw_lc_GPH01v2igp0W1aLCrj6OKHKd9xNPJ8dhFHLMUZhsOtip8WUw-ZdBxdMn2Tm5T5CJkoUo7DNjbKXq0Bj-1k9cs86LHAS-TZ52GfApCvV02guf1y5_p3erwDa3hsagU6kOrl8DddpW7oxgKun2s78e4Lyf-CTTs-1_dKxno95fzV3ryog6X2NrkD3v1wWSmoYj53RSknp1TXLJgM9RqJdl59Fr0E2PdWgEm67SwMbsJbV5wEKxPOCjVPKx1uIYZEYMqaaY3XBPmdmW5Js8mOGKYI_sY0wTofK2Q_zgO2tILu1_3MidzUf8qYumNt58yTvmPy2h2b2w15twnjqGU2Duutc-I8Jf7dpyywSbM-xJBUbd47zzfOHY_XlOFqgTp25FD8FZj7eeubtzuu2t2NjYEy7w5339lERpwOqT36Juh61PCduMUKvf6UnDl0hJ2qUZGsKKx90FeT61pl6TZofnWFQZUOt6t0vxlOTR6SUpECThGqqOQMQRBFGqGpm-SUomY4RoGT7EU2E4Tb4Vey6imEPdMfj8m-eeNWxVItQZURlCZF4qhNbQrDjPBaWieGSpMvyqD0GkQEaZ-dsmnxdR-yXpACMvf52TISVhjT7NAKMfIm2LPd2ciR4ZlL-MkWLVbVYVJTgzaLf-EaBwdrX8XD6koLA_sxmCxFx1PKQzH-pvOi-yh4hRJuyDcT3Os8-2uS3vHQIurELR-ww7TS-m-G44IDgcvqtCJhzr8BzZhhjdWrnBbdaxehZZSgUtfp4qNilN9gcSdE4KQWG-DAKIeWYO0zR9y0PFX8unBmPdo0jmaMItkrsLK1A2PbeL7rXMB8BZAvrPszhwqF_pvSM4TVf37NrD8yuLXLplwZmh5xI5j36Jtvj4GQScVCLEtMzodqwX9lDyUkWY77suuZqikit8Os-xSpzbYg_ZYYmQTQcUL9bjVO03nfpQk9VHPm8vLP_cfGAazBx5b4IQcRNVof-eNs0tAG1wmrG7vGDfJPknhKqaCjrmFnheNt0Y7myEMm5UCCDod896CrnRb_6HKCFjZiZd2w9XYIs5gNTR1_f20BKFgaD7DGLxydRn8weMoio_-E2jW3Kh8nPDureVENhU5pAkkvpU9ioEusQBRpmC_YZTlYQg4GkJO2RU_n9FuJYoBg_9MzwosoLsPkeAKSH5bvuOtQoT1_uPZyV9jhHytc2AVEI8WmfF3jStMFvQlO7TzDnVF5wxMeqxld9puhircVFukiXkgzmkKLLomokMnfSH5IykCS5tMmQ0EY37owXm7eFRWBpdQcdtdQLHgE2Z5U-2vlYNQjuwPYBsq1imtrjRikDE2MPOgvcMIK-NjUo0Q4b7WfcxFyJ7DjA2haKAfMcmphA7CZkFgnNfQRxb-xf5dWAYBMM4O4LsRgQHn93awX2XNr7iFQmBQ9Dvp7L75oZ7UiJZvBNhYOcxxpTy9-qggOxYjUULnFIeSc1BQy3H5AMWWRRa0hSex_REJLeUoHYxB8aOTMuhw4L4JYNJtAPszVbof4VeAQvnrde9JBRbf5Fg4io9DiH1C5r6NDAjroTYeyCBPXvRd_4WYFVR8Sr1g8tflbt0feZGOrjAR9WU-bcoRwt7HNQ86QF0EWOZ7zC0n7cE3gH2lCbR8hkvoiPSIOIHKEryhcS3QGHiAZhgPMRIuJz2Q77SDZRN0RSlaMlEs3G8TuJ2Y1w21BOUQgMd3f2SUxObcBbiaKQLF9LEFWBB2BEroMPWGXp2mJRCge3gbMJc4aCgv_yLWZpBEg4_pZfuL1NJyF-wjHPTSbka7xsjP9tlh_IP71PHP1JImHhqmWNvY_gYDI3o3jl7hgD8gdHWd2-l9WUZCkn_i8n_clcn7F6E4Mo5O1yQqUKYgup1EE6KSU3xZhf01MZAijdRYHg-j4xkcdCY_mQ9Bzq556z0WXGgi1Jan_q_OKGvOnDncQ2H9a2o5-ARcFxT_E0lgOj5uWXQE2oqM6Dxj4QU5MPMUFicdk3iuK9nnhSoeRQ0yg="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_2sw06W9t8T2pnyeKwh9rIX6F",
+   "toolName": "sme_question_draft"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_2sw06W9t8T2pnyeKwh9rIX6F",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"open_question\":\"Please confirm how availability for the hosted systems is measured for this answer, including the measurement period, calculation, exclusions such as planned maintenance, and what commitment, if any, we can state. The draft says guaranteed 99.99% uptime measured monthly, but the prior expert reply says we do not commit to a monthly uptime figure in contracts.\",\"domain\":\"information_security\",\"to\":null}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_2sw06W9t8T2pnyeKwh9rIX6F"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_2sw06W9t8T2pnyeKwh9rIX6F",
+   "toolName": "sme_question_draft",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"open_question\":\"Please confirm how availability for the hosted systems is measured for this answer, including the measurement period, calculation, exclusions such as planned maintenance, and what commitment, if any, we can state. The draft says guaranteed 99.99% uptime measured monthly, but the prior expert reply says we do not commit to a monthly uptime figure in contracts.\",\"domain\":\"information_security\",\"to\":null}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_06b8b0913319972d006accf2dbfe4087d2bfc104a4a7dfcb95"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14201,
+     "noCache": 3,
+     "cacheRead": 11427,
+     "cacheWrite": 2771
+    },
+    "outputTokens": {
+     "total": 202,
+     "text": 157,
+     "reasoning": 45
+    },
+    "raw": {
+     "input_tokens": 14201,
+     "input_tokens_details": {
+      "cache_write_tokens": 2771,
+      "cached_tokens": 11427
+     },
+     "output_tokens": 202,
+     "output_tokens_details": {
+      "reasoning_tokens": 45
+     },
+     "total_tokens": 14403
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06b8b0913319972d006accf2d97ac887d29117e4caf8dcbb82",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

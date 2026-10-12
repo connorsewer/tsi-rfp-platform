@@ -1,0 +1,79 @@
+{
+ "key": "148a128eb53f8d8d875bb9885c561f4e",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06b8b0913319972d006accf2e70e5087d29235826596a18ac8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06b8b0913319972d006accf2e70e5087d29235826596a18ac8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06b8b0913319972d006accf2e70e5087d29235826596a18ac8",
+   "delta": "I drafted a question to Xena Patel asking how availability is measured and what commitment the answer can state. It waits on Review for a person to approve sending it. [[⟨id:24⟩]] Undo this turn reverses the draft."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06b8b0913319972d006accf2e70e5087d29235826596a18ac8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06b8b0913319972d006accf2e70e5087d29235826596a18ac8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14568,
+     "noCache": 3,
+     "cacheRead": 14198,
+     "cacheWrite": 367
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14568,
+     "input_tokens_details": {
+      "cache_write_tokens": 367,
+      "cached_tokens": 14198
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14642
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06b8b0913319972d006accf2e5881087d28f2de00d853dfda0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

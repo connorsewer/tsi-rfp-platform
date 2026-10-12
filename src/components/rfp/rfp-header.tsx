@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { cn } from "@/lib/utils";
 import { PageHint } from "@/components/shell/page-hint";
 import { OwnerForm } from "@/components/work/owner-form";
-import { saveRfpDetails, setRfpClosed } from "@/app/work/actions";
+import { closeRfpAction, reopenRfpAction, saveRfpDetails } from "@/app/work/actions";
 import { addPersonFromPicker } from "@/app/settings/people/actions";
 import { ENTITY } from "@/lib/domain/enums";
 import { wallInput } from "@/lib/rfp/details";
@@ -116,7 +116,7 @@ export function RfpHeader({
             save={saveRfpDetails}
           />
         )}
-        <RfpMoreMenu rfpId={rfp.rfp_id} rfpName={rfp.rfp_name} close={canEdit ? setRfpClosed : null} closeState={closeState} duplicates={duplicates} remove={remove} />
+        <RfpMoreMenu rfpId={rfp.rfp_id} rfpName={rfp.rfp_name} close={canEdit ? { close: closeRfpAction, reopen: reopenRfpAction } : null} closeState={closeState} duplicates={duplicates} remove={remove} />
         {/* U3-18: the stage bar's dot already names the stage, so the pill shows only a closed RFP's outcome. Audit C-01: neutral. */}
         {/* Design audit B8: the facts line reads "Closed <date> · Lost"; folded, the pill keeps the outcome on the name row. */}
         {closed && <LifecyclePill state={rfp.lifecycle_state} className="hidden shrink-0 @xl:group-data-condensed/head:inline-flex" />}

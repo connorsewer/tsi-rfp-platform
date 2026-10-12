@@ -143,7 +143,7 @@ export async function suggestPlacements(db: Db, gateway: Pick<AiGateway, "genera
   return placements;
 }
 
-/** Starts a run in the background unless one is waiting or running, or nothing is open.With `charge`, a person who pressed for it pays (D-182); without, the app does. */
+/** Starts a run in the background unless one is waiting or running, or nothing is open. With `charge`, a person who pressed for it pays (D-182); without, the app does. */
 export function startPlacements(db: Db, gateway: AiGateway, rfp_id: string, actor_id: string, charge?: ChargeFields): { ok: boolean; message: string } {
   if (isJobLive(latestJob(db, rfp_id))) return { ok: false, message: "Already looking." };
   if (!openInstructions(db, rfp_id).length) return { ok: false, message: "Every instruction is confirmed." };

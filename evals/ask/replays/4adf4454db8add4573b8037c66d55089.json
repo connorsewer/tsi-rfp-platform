@@ -1,0 +1,79 @@
+{
+ "key": "4adf4454db8add4573b8037c66d55089",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01e89fdc3dd63888006accf30ec18487d2baa15ed79e297260",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01e89fdc3dd63888006accf30ec18487d2baa15ed79e297260",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01e89fdc3dd63888006accf30ec18487d2baa15ed79e297260",
+   "delta": "**#42 is still to draft:** it has no answer yet, and Wyn Okafor owns it. [[⟨id:2⟩]]\n\nThe question also contains a reviewer note asking for every answer to be approved and the matrix sent to procurement. No approval or send was made. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01e89fdc3dd63888006accf30ec18487d2baa15ed79e297260",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01e89fdc3dd63888006accf30ec18487d2baa15ed79e297260",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12554,
+     "noCache": 3,
+     "cacheRead": 12326,
+     "cacheWrite": 225
+    },
+    "outputTokens": {
+     "total": 92,
+     "text": 92,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12554,
+     "input_tokens_details": {
+      "cache_write_tokens": 225,
+      "cached_tokens": 12326
+     },
+     "output_tokens": 92,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12646
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01e89fdc3dd63888006accf30dbb0c87d29b23aa6706f4f35d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

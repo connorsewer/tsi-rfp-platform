@@ -9,22 +9,39 @@ import { rfp_opportunities } from "@/lib/domain/schema";
  * WO-ask step 2: the one reverse of `rfp.details_edited`, for Undo this turn (`@/lib/actions/reverse`).
  * Every column the event's `before` names goes back, by the same kind of event with the sides
  * swapped, while each still holds what `after` says the act left. Slices share it (waves, fork 2):
- * `takes` names the exact sets of `after` columns an act Undo reverses writes, and a slice whose act
- * writes another set adds it to `REVERSED_SETS`, never a second reverser for the type.
+ * `takes` names the columns it puts back, and an act that saves another column widens `COLUMNS`,
+ * never a second reverser for the type.
  */
 
 type Rfp = typeof rfp_opportunities.$inferSelect;
-type Column = keyof Rfp;
+type Column = keyof Rfp & string;
 
-/** The column sets of the details edits Undo reverses, each sorted: slice C's Submission method, from the stage checks. */
-export const REVERSED_SETS: readonly (readonly string[])[] = [["submission_method"]];
+/** The columns a details save may change, all of which this reverse can put back. */
+const COLUMNS = new Set<Column>([
+  "rfp_name",
+  "issuer_name",
+  "solicitation_number",
+  "line_of_business",
+  "entity",
+  "submission_timezone",
+  "submission_deadline",
+  "rfx_type",
+  "questions_deadline",
+  "account_type",
+  "estimated_annual_value_usd",
+  "estimated_total_value_usd",
+  "strategic_value",
+  "complexity_candidate",
+  "service_scope",
+  "proposal_writer_ids",
+  "submission_method",
+  "value_source",
+]);
 
 const sides = (e: WorkflowEventRow) => {
   const m = (e.metadata ?? {}) as { before?: Record<string, unknown>; after?: Record<string, unknown> };
   return { before: m.before ?? {}, after: m.after ?? {} };
 };
-const setOf = (after: Record<string, unknown>) => Object.keys(after).sort().join();
-const SETS = new Set(REVERSED_SETS.map((s) => [...s].sort().join()));
 
 export const reverseDetailsEdited: Reverser = Object.assign(
   ((db, e, by) => {
@@ -51,5 +68,10 @@ export const reverseDetailsEdited: Reverser = Object.assign(
     });
     return { ok: true };
   }) as Reverser,
-  { takes: (e: WorkflowEventRow) => SETS.has(setOf(sides(e).after)) },
+  {
+    takes: (e: WorkflowEventRow) => {
+      const keys = Object.keys(sides(e).after);
+      return keys.length > 0 && keys.every((k) => COLUMNS.has(k as Column));
+    },
+  },
 );

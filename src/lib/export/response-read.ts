@@ -180,7 +180,7 @@ export async function readWholeResponse(db: Db, gateway: Pick<AiGateway, "genera
   return { at: e.event_at, by: actor_id, hash, answers: answers.length, findings };
 }
 
-/** Starts a read in the background unless one is already waiting or running.With `charge`, a person who pressed for it pays (D-182); without, the app does. */
+/** Starts a read in the background unless one is already waiting or running. With `charge`, a person who pressed for it pays (D-182); without, the app does. */
 export function startResponseRead(db: Db, gateway: AiGateway, rfp_id: string, actor_id: string, charge?: ChargeFields): void {
   if (isJobLive(latestJob(db, rfp_id))) return;
   enqueue(db, { kind: READ_KIND, rfp_id, correlation_id: `final-qa-read-${rfp_id}-${Date.now()}`, progress_message: "Reading the whole response", payload: { actor_id, ...charge } }, { gateway });

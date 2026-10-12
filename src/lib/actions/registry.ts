@@ -13,6 +13,8 @@ import { SME_ACTIONS } from "@/lib/review/sme-actions";
 import { LINK_ACTIONS } from "@/lib/review/link-actions";
 import { PROPOSAL_ACTIONS } from "@/lib/export/proposal/proposal-actions";
 import { REGISTRY_ACTIONS } from "@/lib/facts/registry-actions";
+import { WORK_ACTIONS } from "@/lib/rfp/work-actions";
+import { DIRECTORY_ACTIONS } from "@/lib/people/directory-actions";
 import { PACKAGE_ACTIONS } from "@/lib/ingest/package-actions";
 import { DECISION_ACTIONS } from "@/lib/decide/decision-actions";
 import { STEP_ACTIONS } from "@/lib/chain/step-actions";
@@ -43,6 +45,8 @@ export const REGISTRY = {
   ...LINK_ACTIONS,
   ...PROPOSAL_ACTIONS,
   ...REGISTRY_ACTIONS,
+  ...WORK_ACTIONS,
+  ...DIRECTORY_ACTIONS,
   ...PACKAGE_ACTIONS,
   ...DECISION_ACTIONS,
   ...STEP_ACTIONS,

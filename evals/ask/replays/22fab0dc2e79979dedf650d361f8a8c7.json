@@ -1,0 +1,79 @@
+{
+ "key": "22fab0dc2e79979dedf650d361f8a8c7",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_027dc496d55e8429006accfb4782ac87d2987ce1bcf59a469a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_027dc496d55e8429006accfb4782ac87d2987ce1bcf59a469a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_027dc496d55e8429006accfb4782ac87d2987ce1bcf59a469a",
+   "delta": "I proposed a revision to answer #48 that removes the 99.99% monthly uptime guarantee and keeps the supported hosting details. It treats Xena Patel’s no-outage statement as historical, not a future promise, and leaves the ISO 27001 claim and measurement method out unless supported. The proposed words are waiting for you to accept, edit, or reject; the answer has not changed. [[⟨id:2⟩]][[⟨id:22⟩]][[⟨id:24⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_027dc496d55e8429006accfb4782ac87d2987ce1bcf59a469a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_027dc496d55e8429006accfb4782ac87d2987ce1bcf59a469a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16476,
+     "noCache": 3,
+     "cacheRead": 16104,
+     "cacheWrite": 369
+    },
+    "outputTokens": {
+     "total": 155,
+     "text": 155,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16476,
+     "input_tokens_details": {
+      "cache_write_tokens": 369,
+      "cached_tokens": 16104
+     },
+     "output_tokens": 155,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16631
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_027dc496d55e8429006accfb468e4487d2a1272d52bec751cc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
