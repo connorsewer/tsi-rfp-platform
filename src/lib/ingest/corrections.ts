@@ -4,6 +4,7 @@ import type { Db } from "@/lib/domain/db";
 import { VERSION_STATUS } from "@/lib/domain/enums";
 import { package_items, workflow_events } from "@/lib/domain/schema";
 import { DOCUMENT_TYPES } from "./document-types";
+import { withoutReversed } from "@/lib/actions/reverse";
 import { recordEvent } from "@/lib/domain/events";
 
 /**
@@ -78,12 +79,13 @@ export function correctPackageItem(db: Db, input: CorrectionInput): CorrectionRe
 export function corrections(db: Db, rfp_id: string): Map<string, { fields: Set<CorrectableField>; by: string }> {
   const out = new Map<string, { fields: Set<CorrectableField>; by: string }>();
   const events = db
-    .select({ id: workflow_events.related_object_id, actor_id: workflow_events.actor_id, metadata: workflow_events.metadata })
+    .select({ event_id: workflow_events.event_id, id: workflow_events.related_object_id, actor_id: workflow_events.actor_id, metadata: workflow_events.metadata })
     .from(workflow_events)
     .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "package_item.corrected")))
     .orderBy(asc(workflow_events.sequence))
     .all();
-  for (const e of events) {
+  // A correction Undo this turn took back reads as never made, so the inventory may type that field again.
+  for (const e of withoutReversed(events)) {
     if (!e.id) continue;
     const hit = out.get(e.id) ?? { fields: new Set<CorrectableField>(), by: e.actor_id };
     for (const f of (e.metadata.changed as string[] | undefined) ?? []) if ((CORRECTABLE as readonly string[]).includes(f)) hit.fields.add(f as CorrectableField);

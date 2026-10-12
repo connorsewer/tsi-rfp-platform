@@ -1,30 +1,15 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { getDb } from "@/lib/domain/db";
-import { gateway } from "@/lib/ai-gateway/index";
-import { dismissStep, retryStep } from "@/lib/chain/steps";
-import { writer } from "@/lib/shell/me";
+import { serverAction } from "@/lib/actions/server";
 
+/** The status line's acts on a stopped step (A5-08), defined once in `lib/chain/step-actions.ts`. */
 export interface ChainActionResult {
   ok: boolean;
   message: string;
 }
 
 /** A5-08: Retry on the status line runs the stopped step again. */
-export async function retryStepAction(rfp_id: string, job_id: string): Promise<ChainActionResult> {
-  const gate = await writer();
-  if (!gate.ok) return gate;
-  const r = retryStep(getDb(), gateway, rfp_id, job_id, gate.me.actorId);
-  revalidatePath(`/rfps/${rfp_id}`, "layout");
-  return { ok: r.ok, message: r.message };
-}
+export const retryStepAction = serverAction("chain_step_retry", (rfp_id: string, job_id: string) => ({ rfp_id, job_id }));
 
 /** A5-08: Dismiss takes a stopped step off the status line. */
-export async function dismissStepAction(rfp_id: string, job_id: string): Promise<ChainActionResult> {
-  const gate = await writer();
-  if (!gate.ok) return gate;
-  const r = dismissStep(getDb(), rfp_id, job_id, gate.me.actorId);
-  revalidatePath(`/rfps/${rfp_id}`, "layout");
-  return r;
-}
+export const dismissStepAction = serverAction("chain_step_dismiss", (rfp_id: string, job_id: string) => ({ rfp_id, job_id }));

@@ -201,6 +201,11 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   drafting_notes_save: null,
   // A fact's owner lands on its row in the registry (S2e-3).
   fact_set_owner: { row: "the fact", file: "src/components/write/facts-registry.tsx", mark: "data-row={r.fact_id}" },
+  // Slice C: Files and checks marks no row for a file, a missing item or the submission method, so nothing lights.
+  package_set_method: null,
+  package_missing_handle: null,
+  package_missing_reopen: null,
+  package_file_correct: null,
 };
 
 describe("where an act Ask runs lands (audit B4)", () => {

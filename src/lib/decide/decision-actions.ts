@@ -1,0 +1,194 @@
+import { z } from "zod";
+import { defineAction, type ActionPreview } from "@/lib/actions/define";
+import { digest } from "@/lib/actions/preview";
+import type { ActionRefusal } from "@/lib/actions/refusal";
+import { refusal } from "@/lib/actions/refusals";
+import type { AiGateway } from "@/lib/ai-gateway/contracts";
+import { plainError } from "@/lib/ai-gateway/plain-error";
+import { allowanceUsedUp } from "@/lib/ask/spend";
+import { latestStepJob, startStep, STEP_NAME } from "@/lib/chain/steps";
+import type { Db } from "@/lib/domain/db";
+import { DECISION_SOURCE, PURSUIT_DECISION } from "@/lib/domain/enums";
+import { isJobLive } from "@/lib/extract/jobs";
+import { rfpIs } from "@/lib/rfp/state-words";
+import { latestPackage } from "./context";
+import { recordBidDecision } from "./decision";
+import { authorizePreDecisionWork } from "./predecision";
+
+/**
+ * The bid decision, defined once (WO-ask step 2, slice C). The page's buttons serve these through
+ * `serverAction` in `app/rfps/[rfp_id]/decision/actions.ts`. The pursue decision, its revision and
+ * pre-decision work are rule 12's, so they are confirm acts with no tool: Ask names the Decision
+ * page. Writing the decision package and suggesting a tier run a model in the background, so they go
+ * on a card the person presses, charged to them (S2e fork 5).
+ */
+type Said = { ok: boolean; message: string };
+
+const rfp_id = z.string().min(1).describe("The RFP's id.");
+const onRfp = (i: { rfp_id: string }) => i.rfp_id;
+// The header, stage bar and every Decide page read these rows, and Today lists the decision waiting.
+const rfpAndToday = (i: { rfp_id: string }) => [`/rfps/${i.rfp_id}`, "/today"];
+
+const gatewayOf = async (g: AiGateway | undefined) => g ?? (await import("@/lib/ai-gateway/index")).gateway;
+
+/** Wraps a write so a guard's message reaches the form instead of a stack trace. */
+function attempt(run: () => string): Said {
+  try {
+    return { ok: true, message: run() };
+  } catch (err) {
+    return { ok: false, message: plainError(err) };
+  }
+}
+
+function stepPreview(db: Db, id: string, kind: "decision_package" | "tier_recommendation"): ActionPreview | ActionRefusal {
+  const job = latestStepJob(db, id, kind);
+  if (isJobLive(job)) return refusal("step_running", { step: STEP_NAME[kind] });
+  const last = latestPackage(db, id);
+  return {
+    says:
+      kind === "decision_package"
+        ? `${last ? "Write the decision package again" : "Write the decision package"} from the RFP's requirements, gates and library read`
+        : "Suggest a support tier from the decision package",
+    shows: { last_package_at: last?.generated_at ?? null },
+    versions: { [`decision:${id}`]: digest(last?.decision_package_id ?? null, job?.job_id ?? null) },
+  };
+}
+
+function runStep(kind: "decision_package" | "tier_recommendation") {
+  return async (i: { rfp_id: string }, { db, principal, gateway }: { db: Db; principal: { actor_id: string }; gateway?: AiGateway }): Promise<Said> => {
+    if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance");
+    const r = startStep(db, await gatewayOf(gateway), i.rfp_id, kind, { actor_id: principal.actor_id });
+    return { ok: r.ok, message: r.message };
+  };
+}
+
+const decisionInput = z.object({
+  rfp_id,
+  decision: z.enum(PURSUIT_DECISION, { error: "Pick a decision." }),
+  decision_source: z.enum(DECISION_SOURCE, { error: "Choose the lane: standard, owner pre-decided or executive override." }),
+  rationale: z.string().trim().min(1, { error: "Say why. The rationale stays on the record with the decision." }),
+  next_action: z.string().trim().min(1, { error: "Say what happens next." }),
+  conditions: z.array(z.string()),
+  decision_package_id: z.string().nullable(),
+  override_reason: z.string(),
+  evidence_reference_ids: z.array(z.string()),
+  /** The executive who overrode, named on the form; otherwise the decider is the person acting. */
+  decision_owner_id: z.string(),
+});
+
+function decide(revises: boolean) {
+  return async (i: z.output<typeof decisionInput>, { db, principal, gateway }: { db: Db; principal: { actor_id: string; correlation_id: string }; gateway?: AiGateway }): Promise<Said> => {
+    let result: ReturnType<typeof recordBidDecision>;
+    try {
+      result = recordBidDecision(db, {
+        rfp_id: i.rfp_id,
+        decision: i.decision,
+        decision_source: i.decision_source,
+        decision_owner_id: i.decision_source === "executive_override" && i.decision_owner_id.trim() ? i.decision_owner_id.trim() : principal.actor_id,
+        rationale: i.rationale,
+        conditions: i.conditions,
+        decision_package_id: i.decision_package_id || null,
+        override_reason: i.override_reason,
+        evidence_reference_ids: i.evidence_reference_ids.filter(Boolean),
+        next_action: i.next_action,
+        correlation_id: principal.correlation_id,
+        revises,
+      });
+    } catch (err) {
+      return { ok: false, message: plainError(err) };
+    }
+    const moved = result.new_state === result.previous_state ? "The RFP stays where it is." : `The RFP is now ${rfpIs(result.new_state)}.`;
+    // AI plan 3.5: a pursued RFP gets its tier suggestion and a plan drafted for it in one background step.
+    const next = result.new_state === "pursue_approved" && startStep(db, await gatewayOf(gateway), i.rfp_id, "plan", { after: "pursued" }).ok ? " A tier suggestion and a plan for it are on their way to Plan & assign." : "";
+    return { ok: true, message: `Decision ${revises ? "revised" : "recorded"}${result.override_flag ? " as an override" : ""}. ${moved}${next}` };
+  };
+}
+
+export const DECISION_ACTIONS = {
+  /** D-067: the package runs as a background job; the stage bar carries its progress. */
+  decision_package_run: defineAction({
+    name: "decision_package_run",
+    title: "Write the decision package",
+    describe: "Writes the RFP's decision package, the read the bid decision is made from, in a background run.",
+    class: "do",
+    who: "writer",
+    undo: "none",
+    input: z.object({ rfp_id }),
+    preview: (i, { db }) => stepPreview(db, i.rfp_id, "decision_package"),
+    lasting: "Writing the package runs a model, charged to you, and the bid decision reads the new package from then on.",
+    rfp: onRfp,
+    run: runStep("decision_package"),
+  }),
+
+  tier_recommend: defineAction({
+    name: "tier_recommend",
+    title: "Suggest a support tier",
+    describe: "Suggests the RFP's support tier from its decision package, in a background run; a person confirms the tier.",
+    class: "do",
+    who: "writer",
+    undo: "none",
+    input: z.object({ rfp_id }),
+    preview: (i, { db }) => stepPreview(db, i.rfp_id, "tier_recommendation"),
+    lasting: "The suggestion runs a model, charged to you, and replaces the tier suggestion the Decision page shows.",
+    rfp: onRfp,
+    run: runStep("tier_recommendation"),
+  }),
+
+  /** The pursue decision (rule 12). A person, a rationale, and an override reason when it differs. */
+  bid_decision_record: defineAction({
+    name: "bid_decision_record",
+    title: "Decide whether to pursue an RFP",
+    describe: "Records a person's pursue decision with their rationale and what happens next.",
+    class: "confirm",
+    who: "writer",
+    undo: "none",
+    input: decisionInput,
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: decide(false),
+  }),
+
+  /** D-091. A super admin revises the decision in force: a new row, the old one kept. */
+  bid_decision_revise: defineAction({
+    name: "bid_decision_revise",
+    title: "Change a pursue decision already recorded",
+    describe: "Records a super admin's revision of the pursue decision in force, keeping the earlier one on the record.",
+    class: "confirm",
+    who: "super_admin",
+    undo: "none",
+    input: decisionInput,
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: decide(true),
+  }),
+
+  /** Rule 12 "pre-decision work authorization": work starts before the decision, under a cap in hours. */
+  pre_decision_authorize: defineAction({
+    name: "pre_decision_authorize",
+    title: "Authorize work before the decision",
+    describe: "Records a person's authorization to start work before the bid decision, under a cap in hours.",
+    class: "confirm",
+    who: "writer",
+    undo: "none",
+    input: z.object({
+      rfp_id,
+      effort_cap_hours: z.number({ error: "Enter a cap in hours, above zero." }).positive({ error: "Enter a cap in hours, above zero." }),
+      escalation_owner_id: z.string(),
+      rationale: z.string().trim().min(1, { error: "Say why the work starts before the decision." }),
+    }),
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said =>
+      attempt(() => {
+        const result = authorizePreDecisionWork(db, {
+          rfp_id: i.rfp_id,
+          authorized_by: principal.actor_id,
+          effort_cap_hours: i.effort_cap_hours,
+          escalation_owner_id: i.escalation_owner_id || undefined,
+          rationale: i.rationale,
+          correlation_id: principal.correlation_id,
+        });
+        return `${result.authorization.effort_cap_hours} hours authorized. The RFP now reads work started, decision pending.`;
+      }),
+  }),
+};
