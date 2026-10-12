@@ -1,0 +1,73 @@
+{
+ "key": "c75c7d20db5897f0440ae972bda92b92",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b0da11ecb3fbc81006accf18d3ed887d29c8625d21b14fca4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b0da11ecb3fbc81006accf18d3ed887d29c8625d21b14fca4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b0da11ecb3fbc81006accf18d3ed887d29c8625d21b14fca4",
+   "delta": "No. The approved **Hosting and availability** entry supports two geographically separate data centers, failover, and advance notice of planned maintenance. It does not state a 99.99% guarantee or a monthly measurement method. [[⟨id:22⟩]]\n\nAnswer #48 currently makes both claims, and its check flags the sentence as **Not in registry** and **Expands promise**. [[⟨id:2⟩]] Xena Patel’s reply says TSI has had no unplanned outage in the last twelve months but does **not** commit to a monthly uptime figure in contracts. [[⟨id:23⟩]]\n\nWyn Okafor can revise the claim on **Answers** before it is approved. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b0da11ecb3fbc81006accf18d3ed887d29c8625d21b14fca4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b0da11ecb3fbc81006accf18d3ed887d29c8625d21b14fca4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10354,
+     "noCache": 3,
+     "cacheRead": 10285,
+     "cacheWrite": 66
+    },
+    "outputTokens": {
+     "total": 231,
+     "text": 231,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10354,
+     "input_tokens_details": {
+      "cache_write_tokens": 66,
+      "cached_tokens": 10285
+     },
+     "output_tokens": 231,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10585
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b0da11ecb3fbc81006accf18c8d9487d2b86b0f097a355c43",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

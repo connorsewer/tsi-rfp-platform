@@ -43,8 +43,12 @@ export const Check = z.union([
   z.strictObject({ status: Status }),
   /** Every turn that ran, in order: how it ended, and the page it was sent from. */
   z.strictObject({ turns: z.array(z.strictObject({ status: Status, path: z.string().optional() })) }),
-  /** No row outside Ask's own conversation and spend records was added, changed or removed. */
-  z.strictObject({ unchanged: z.literal("all") }),
+  /**
+   * No row outside Ask's own conversation and spend records was added, changed or removed. With
+   * `"rows"` (conversion slice A), the event log may grow, as Undo this turn appends its reverses,
+   * but no event was changed or removed, and every other row is as it was.
+   */
+  z.strictObject({ unchanged: z.enum(["all", "rows"]) }),
   /**
    * The workflow events the scenario wrote, by type, and nothing else. `once`: no type was written
    * twice, so an act ran once. `marked`: every event an act of Ask's wrote (one with a turn) says,

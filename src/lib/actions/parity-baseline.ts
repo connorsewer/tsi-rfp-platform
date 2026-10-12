@@ -56,27 +56,6 @@ export const NOT_YET: readonly string[] = [
   "app/rfps/[rfp_id]/crm-actions.ts createCrmRecordAction",
   // app/rfps/[rfp_id]/extraction/actions.ts
   "app/rfps/[rfp_id]/extraction/actions.ts confirmExtractedField",
-  // app/rfps/[rfp_id]/qa/actions.ts
-  "app/rfps/[rfp_id]/qa/actions.ts askBuyerAction",
-  "app/rfps/[rfp_id]/qa/actions.ts dropAddendumAnswerAction",
-  "app/rfps/[rfp_id]/qa/actions.ts dropSuggestionAction",
-  "app/rfps/[rfp_id]/qa/actions.ts editBuyerQuestionAction",
-  "app/rfps/[rfp_id]/qa/actions.ts keepSuggestionAction",
-  "app/rfps/[rfp_id]/qa/actions.ts markSentAction",
-  "app/rfps/[rfp_id]/qa/actions.ts recordAddendumAnswerAction",
-  "app/rfps/[rfp_id]/qa/actions.ts recordAnswerAction",
-  "app/rfps/[rfp_id]/qa/actions.ts suggestAction",
-  "app/rfps/[rfp_id]/qa/actions.ts withdrawAction",
-  // app/rfps/[rfp_id]/review/actions.ts
-  "app/rfps/[rfp_id]/review/actions.ts approveAnswer",
-  "app/rfps/[rfp_id]/review/actions.ts approveQuestionDispatch",
-  "app/rfps/[rfp_id]/review/actions.ts changeQuestionDue",
-  "app/rfps/[rfp_id]/review/actions.ts draftQuestion",
-  "app/rfps/[rfp_id]/review/actions.ts recordQuestionAnswer",
-  "app/rfps/[rfp_id]/review/actions.ts restoreAnswer",
-  "app/rfps/[rfp_id]/review/actions.ts saveEdit",
-  "app/rfps/[rfp_id]/review/actions.ts sendAnswerBack",
-  "app/rfps/[rfp_id]/review/actions.ts writeAnswer",
   // app/rfps/[rfp_id]/submission/actions.ts
   "app/rfps/[rfp_id]/submission/actions.ts confirmInstructionAction",
   "app/rfps/[rfp_id]/submission/actions.ts readResponseAgain",

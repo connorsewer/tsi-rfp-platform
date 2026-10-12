@@ -29,6 +29,15 @@ export const ACT_PAGE: Record<string, string> = {
   fact_change_value: "/content/facts",
   fact_adopt_proposal: "/content/facts",
   fact_dismiss_proposal: "/content/facts",
+  // Conversion slice A: an answer's approval and its words, an expert question's link and answer, and Q&A's records of what the buyer was sent and said.
+  answer_approve: "/rfps/[rfp_id]/drafting",
+  answer_edit: "/rfps/[rfp_id]/drafting",
+  answer_write: "/rfps/[rfp_id]/drafting",
+  sme_question_send: "/rfps/[rfp_id]/review",
+  sme_answer_record: "/rfps/[rfp_id]/review",
+  buyer_questions_mark_sent: "/rfps/[rfp_id]/qa",
+  buyer_answer_record: "/rfps/[rfp_id]/qa",
+  addendum_answer_record: "/rfps/[rfp_id]/qa",
   // Conversion slice D: an RFP's header and Today.
   rfp_save_details: "/rfps/[rfp_id]",
   rfp_close: "/rfps/[rfp_id]",
@@ -58,6 +67,7 @@ const PAGE_NAME: Record<string, string> = {
   "/rfps/[rfp_id]/drafting/changes": "Proposed changes",
   "/rfps/[rfp_id]/drafting/library": "Library used",
   "/content/facts": "Facts",
+  "/rfps/[rfp_id]/qa": "Q&A",
   "/rfps/[rfp_id]": "The RFP",
   "/today": "Today",
   "/rfps/[rfp_id]/package": "Files and checks",

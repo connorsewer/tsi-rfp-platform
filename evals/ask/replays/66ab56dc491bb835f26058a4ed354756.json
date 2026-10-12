@@ -1,0 +1,99 @@
+{
+ "key": "66ab56dc491bb835f26058a4ed354756",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_067f6c32a983ea1a006acd02bb295887d2bdb4c7828634bab9:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_067f6c32a983ea1a006acd02bb295887d2bdb4c7828634bab9",
+     "reasoningEncryptedContent": "gAAAAABqzQK7fZvPXxp4hYHVaodZUZTU2XGNC2JYPdMAZ9soCPdgSf8Rr0pAYK9YT_il_UZlG-d0M6Kh8i9ru9JWHNlYY9Ar3oCJ4Oa14VRjAZWgx3Ij_a0MtdDKk7RCOzI1cFE6dq4HwAF4g98XRph5Lipee5iscawEyfyQOD7n5PD0fYu6OXNJJTMOS1iZCivm5rs5iCUztenpjULEqGU4hAvW8El8UJ6HZU2IyqQ-h8zDJyr-6rBva0YrjX4IBsQuKcxBJwBuBEMmJ2UDIFLzN_w26XcSP2Kc6oDiWQJLiuT9AkiMFAoexoXOhr9OqaamiViafBCUIdlO_zxojiugZeEenYCVKbokhBAOarsZt02NoM6iB6luWvFu_JdB2GhQIoaW-IF5TRYl9MqUTHtgYbda98tGUnxeEHjmyatAx9ZI5N98fGOzYwte8IP-YnvYSSi5CNOGWzWCx-KIPjGKMW3ZtDt1OilEWhBWN4JbyXtoUP72FGp585shAcmydcBfxLT7BPHv0Viad8P02H5AAtn0_9OY7wqVjjQhgVUffPfAVWpf18mEAznvYAXpL-hiw2KSyl6YGonzzxYqDCBR-MK2Sjew6QXXgauLtzHF-VbnYtO-9AjfBXnZ054yUSNp0hTmnVbqqnRNBe40ixaWQeaXRkeR6LeLBb2ebUyXBa8YA-FPsuIZKkOjoxaqw86c21gIFvhkfdj0CIipfJ9f1KKPZPJKx8ThTOBpU7w-disEbPfFjeFpcq1gtMNikNibGiFMkj2PMPgDZeh0xq7szr5jXNL11AyAWkExXT4KYQvnk-436hx0KkZns_JiTuccQDIWnT2CzdqmU1Eh3xsas-mhi2WGcNi3JfmbcD5oPEfKKaQ04iXPOMw9Oyt1WwgShn9Lv6szaTd3hixfAXKlfBzvawhtMt2IcRcFlrvyx3hv7YpuW2p5_5RoNbYoRH-WrkBfUTeswgNCu3wfnDLS21LgzZIZiGqiBv1uCMwiit1M9hHTjJ2aCrDrXRSfmaYXhqRPXz-agL08q2v5SOGWt1vptM-mpSEb7-Qb2u7lAcPee4KmTh5E6Iy94cOXbZMNlyAvXH-i24UP8i3cjX4TWvaie0HojRvcrBU5OEPqmkrguwp0XrsJwqGDuPGiVQTBzHxCiLx7kslxi3rEbT5y_OqBHcDfY5ja3e76jZHS4DaFX4_vKG9o1utQ1ssOpBRQlM58bMlG"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_067f6c32a983ea1a006acd02bb295887d2bdb4c7828634bab9:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_067f6c32a983ea1a006acd02bb295887d2bdb4c7828634bab9",
+     "reasoningEncryptedContent": "gAAAAABqzQK99DiTjTK5n9RtyD_XhaI_LFLdhzEHGzStgUoR2t4aiXHXQ1biHKCHYNVyo12AyIq64-c1wKXh1FzvaYVaEZMpqdmRHv3aHmJIBPrZU-7yt6LVLPdaYA1-L8pAluqVuAfrJ1msOc_S0XMv2n-gWYw7vspm_30L7AF6M9GSy3pdqHqV-w_b2-XA_IYXzNIirki6GB-ZOzz6Zqbc2K9J4sQKg_wPnsKksOFwBz8bPQC2ygXECRc8UzmScXEfbOK5jZU6hU9-x9VSVd5Mb11kw8XRKuC2kzAj5u-EwchI_p56jUD9l-vXLn5jdaBQCKUmf46io6WuZFbE3r7Xubj55rL_ZvFvTBcoHKmGg8r5IUr-PS5FdWiyrDCzbNKWuBi3O2cJ9e7V-g_NwnIeUaTarjqYHJhbE79f-Hdu24c1gViG61xHW2PSWPk-auqWZZ4R4y6VUp-USo2F9EqdOh1MmO4mRq6Msgrz4hyCxRnOBxav7JIt6JAUdswL6yKlJlhyKe7iBELA5h2QSps7UADsJ2Mhe7Rk82aKh-If3E8o0JpUE7SXcdpknO_uTh-l7wCemO51jEWlfF3JHD-ri7K9NS-YYEdc8uaHa1dkj5n3QQ4aEsOzMAUxgX7UKCzaIGkShRsVX9NgbnTJRf6KMZ7ML5rGs1-vyqFzHLxTGcalNHP2XY-_N-_cdUlsM5GO0aRXlZ3gxxCx-IRdYgzXnP5WxxPlAldxXCKCgcWiyclfKYRGVYqsCjXdEx5jMnv4NNebxu6oV5j3Ida8yAg0S45IFA8YB0p34eXqGD1ZP4iB8t0MUZEwntzD9wWIlnmo8fFCrzeOTXdV4iv1a42rOC7FtW1MeG6RCskEc6HiU1fz1q8CrdRtHP4L1itOObxImJ3n8k_ZIotlXY98Ctwat0l4cjqa8ve9_h8RhiRdF-eD4f-dlV3XvaDYx2-u_z69zfe4tDyJtyI__-gc_eeTuCFvGr9ehYW7_wSPCJmg0iejhUeLBZ4du5Hccw1a0fZS5xPrj-SsaAP8O2NFo6kczJ3EGNiJahj2IoErLy_vLCFKHS_roLF4aO70mP0LT1nGmyHp0wBB5d2t3XS6Pu8RaAh4kadyV8sVMBH88Tc_0jrrY9a7tXZl0iPJxwvRVZC1qtZcdsdGoHH6Ei2uETcGpXvratOC4ho6C6mGDFqLScgxsLe9bJ8TUYa-xFaTk0PZyq0BVX20HEP4rcN9Z6zx5PgWKckZF7Z6U6pH5Tzh_7lJeW-lPUdPLCwDZbEKFUJ3ea1gYfAukfXPn0B38aBXhsi5Ry0t-r30weWOhCNjrLNoA79e0bFsmcCo8s6V2UC_U_f5Kgq-VBOv-mLsX2mdMo9TsU8kGOxtdmDfWXakzw8HmMMlzuT7rmWv313u2i3zwueC2Ay8J8ErMQN51gNxrmE8XHXOCNr_5YqMhiQfdcqpbFrqU1qwMp3q20bp-aWHYyok9c3gFAT7Cksqei2j727eZ-k4EoBXjmJ52HomLYYVQ1MKVjvYZdZp9dSD7YhiDhppqxounIqWrB3uKy_WZcBkTas-xZ_SU7b_y44xo5dRotimwIeHtAbZVdC5jyzhL7FhDtl1PUZyvLb5__VTkqpjTqKwbNVApHuDatOqlapnTRfjZk3aGhx3H3PGsH_7l9_sLwjtaIfddhHSLsRSkbuRK7HbvYVQkqW2-1LddYLcsLmkj8P_M_U6QJU2Y5QvSh1JYD-li_PBKKcUZlb6oHWVeITrCTmq5Y31tiRh8E-AatpWXEBQFC7560RbUqHkZ1QHg57fqqz5fKZA_ObvuZJfJCDiXNoEs_jpYeTx5djnlhNy5xbkrN_mbQCsbGWkmLzqWXl7SxoHw-TU8Se13GaF-pL-j8drpfx4-4kHrXEgo8l-98x9cT1U832OnvCOhz9nnQVuzRYY1LvoDjs_UlmVJUxp9x2oFRlwWd2ND-QvaWQvGbU-MMbnnzjkZ-qlAkq19_-GU9mdWqMGLJytK_FAnyO_820DCBfEGhdkjmHdoveOML3w3irQl07x2AxR4-JTczw7ZXwH9Du6EKJLryxm5dVLSZoIYumf8xRLSqyo43w-oJJXjNcfoMqShgUgGiPWW9Zzhl_ONeiadb5tq7YZ_4ZmRJTIjf2h9f0X6rPVwIRVZFC-ZnZT8irRXnYYIQu9tvWYzN8gDagawUDRMTVJ0G6k7-KR5AzFzc5LhpyQ01xFJPWFCdmZ7RxanaY-Rpsc9i5kFIwuSN_5ROskOLVWz15OdxTCuOHLO2D8_bizMYyBp8r_7H0BUYxr5D1-Jv3hA6AiG2J1XTkddidnkMYjMATxBYIV172rj9a4iI5kKW2X7acUHXpMWBbmHwVCpEedE9lPCg-Lyvzakay86wn152v77LeqDVaukbp8bvsky5SpYiW7r3ErRtwyGmon7E8LpPrT7j0PkYVsAXBQErfwm2CrRnqvBSAcI0SSzAK-Gmo1MngC7_9MZnHctU_PgDYxD2cloWL4Y1qaXJMG6kHomhRivKwzpq56TmZR_6zPqq0mg_87SVeHfW8tujJ9G59kKlehuBb4yqUZgKJehXFfo1gtjroRR_M7hb5QepDBJp0umSOgxRivS5Uh3s_EKj-aAeomGhBsbMdGFk6zNLtc5HWY-DwKqdU2W0ajB7mu_1e6U_wCPvgg-DqHdV9B0wLTUILj4aIVlJroqpVd7RFIVTX1z_5X_WRzmrtyOUse6qDl13pu4ddvqODhMAi-jjhHz3FVOFlpShS1cFTiVgIMwKjpptBq0TlY6wRiT6RG6C4KadwNPPzXH2kOrLclhMClXLbVrdMmOz6E21I1McMTTJETgdM4g9VykwsYSu-kt3FAQizARtRoIVkK9btQYf7NLbkcJMmMvw8M2xggn9zNjM_KUpVtJGsyFUQbozl0NeHJnPFl1wlUC_IqxU8pX7ojWcauW1oEbuDtE_4H4-R_FcCb1MRozC8ivngDRR-O6Zlf_o_ffB4NcIVY72vEmjrUNkZLbneTdV0Ffj2xhswwJGufYi-0o77Hp39SMlstxIve7aYmtL5RPgHvaQFvkMkii0H2IT0GVZL0tSPux7vbGWgaAZV7RLpIPqjOxa2Jq27iAwvEshIx_5fIYJUtYvIH7-05nG3GYb5sWtZSUrFlTxpvu2-H0uHaRc4d7648wvLayANeLoWaLBrCfkwmNJrhZuIrGDmeNcffoDFmC_BJJOS4lvDHV6mGe-0aGeiDgdEdkfaifrGBrMr6qY95tlyQTWSWfe_NPiAyDWawTK98Y7IshC69ABV7IqUaiTEWbTRGMrFX7Y8EIqS6Cn8YWi1mgkQOVvRSYeezINOCAPvxHij9-vl_AgBaa9ypIr0itL_7VnY="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_X6T3o2pGyIX0elbNZxJRsJ2b",
+   "toolName": "answer_revise"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_X6T3o2pGyIX0elbNZxJRsJ2b",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"note\":\"Rewrite with Xena Patel's expert reply: remove the unsupported 99.99% monthly uptime guarantee. Distinguish the reported absence of unplanned outages in the past twelve months from a contractual availability commitment: Xena says we do not commit to a monthly uptime figure. Keep the sourced two-data-center failover and advance maintenance notice. Include the reported ISO 27001 certification only if the answer's sources substantiate it; otherwise flag it for verification. Do not invent an availability target or measurement method, and make clear any part of the buyer's measurement question that remains unanswered.\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_X6T3o2pGyIX0elbNZxJRsJ2b"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_X6T3o2pGyIX0elbNZxJRsJ2b",
+   "toolName": "answer_revise",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"note\":\"Rewrite with Xena Patel's expert reply: remove the unsupported 99.99% monthly uptime guarantee. Distinguish the reported absence of unplanned outages in the past twelve months from a contractual availability commitment: Xena says we do not commit to a monthly uptime figure. Keep the sourced two-data-center failover and advance maintenance notice. Include the reported ISO 27001 certification only if the answer's sources substantiate it; otherwise flag it for verification. Do not invent an availability target or measurement method, and make clear any part of the buyer's measurement question that remains unanswered.\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_067f6c32a983ea1a006acd02bd5e7887d2adecd5c258133b5b"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17630,
+     "noCache": 3,
+     "cacheRead": 17075,
+     "cacheWrite": 552
+    },
+    "outputTokens": {
+     "total": 338,
+     "text": 194,
+     "reasoning": 144
+    },
+    "raw": {
+     "input_tokens": 17630,
+     "input_tokens_details": {
+      "cache_write_tokens": 552,
+      "cached_tokens": 17075
+     },
+     "output_tokens": 338,
+     "output_tokens_details": {
+      "reasoning_tokens": 144
+     },
+     "total_tokens": 17968
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_067f6c32a983ea1a006acd02b9441087d2ae5cee0fc2697275",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

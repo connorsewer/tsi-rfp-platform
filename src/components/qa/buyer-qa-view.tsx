@@ -94,7 +94,7 @@ function DraftRow({ rfpId, q, acts }: { rfpId: string; q: BuyerQuestionRow; acts
   const drop = useActSubmit(rfpId, acts.withdraw);
   const canWrite = useCanWrite();
   return (
-    <li className="flex flex-col gap-1.5 py-3">
+    <li data-row={q.buyer_question_id} className="flex flex-col gap-1.5 py-3">
       {!canWrite ? (
         <QuestionText q={q} />
       ) : editing ? (
@@ -139,7 +139,7 @@ function SentRow({ rfpId, q, acts, sources, day }: { rfpId: string; q: BuyerQues
   const drop = useActSubmit(rfpId, acts.withdraw);
   const canWrite = useCanWrite();
   return (
-    <li className="flex flex-col gap-1.5 py-3">
+    <li data-row={q.buyer_question_id} className="flex flex-col gap-1.5 py-3">
       <QuestionText q={q} />
       <p className="text-meta text-muted-foreground">Sent {q.sent_at ? day(q.sent_at) : ""}, no answer yet</p>
       {!canWrite ? null : open ? (

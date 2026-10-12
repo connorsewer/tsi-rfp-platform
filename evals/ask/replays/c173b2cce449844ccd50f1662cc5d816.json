@@ -1,0 +1,73 @@
+{
+ "key": "c173b2cce449844ccd50f1662cc5d816",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0037203a5a8439f3006accf1b31c8c87d2bca384ef6c9ce103",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0037203a5a8439f3006accf1b31c8c87d2bca384ef6c9ce103",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0037203a5a8439f3006accf1b31c8c87d2bca384ef6c9ce103",
+   "delta": "The time zone setting is on **Team**. It shows a team time zone of **America/Chicago**; I didn’t find a separate personal time zone setting there. A super admin can change the team setting on that page. [[/settings]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0037203a5a8439f3006accf1b31c8c87d2bca384ef6c9ce103",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0037203a5a8439f3006accf1b31c8c87d2bca384ef6c9ce103",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10682,
+     "noCache": 3,
+     "cacheRead": 10519,
+     "cacheWrite": 160
+    },
+    "outputTokens": {
+     "total": 55,
+     "text": 55,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10682,
+     "input_tokens_details": {
+      "cache_write_tokens": 160,
+      "cached_tokens": 10519
+     },
+     "output_tokens": 55,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10737
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0037203a5a8439f3006accf1b2915c87d2b5630509255f3114",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

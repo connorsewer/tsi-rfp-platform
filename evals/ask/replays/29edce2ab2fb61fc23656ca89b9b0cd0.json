@@ -1,0 +1,79 @@
+{
+ "key": "29edce2ab2fb61fc23656ca89b9b0cd0",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0feb7d0a03aaf669006acd04785fc487d2a2e65259d5a3f258",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0feb7d0a03aaf669006acd04785fc487d2a2e65259d5a3f258",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0feb7d0a03aaf669006acd04785fc487d2a2e65259d5a3f258",
+   "delta": "Q&A shows no questions waiting to be sent. [[/rfps/⟨id:1⟩/qa]] A writer records questions as sent on Q&A once they’re listed there."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0feb7d0a03aaf669006acd04785fc487d2a2e65259d5a3f258",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0feb7d0a03aaf669006acd04785fc487d2a2e65259d5a3f258",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14666,
+     "noCache": 3,
+     "cacheRead": 14494,
+     "cacheWrite": 169
+    },
+    "outputTokens": {
+     "total": 63,
+     "text": 63,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14666,
+     "input_tokens_details": {
+      "cache_write_tokens": 169,
+      "cached_tokens": 14494
+     },
+     "output_tokens": 63,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14729
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0feb7d0a03aaf669006acd0476eb5087d29673aa85224c47f5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

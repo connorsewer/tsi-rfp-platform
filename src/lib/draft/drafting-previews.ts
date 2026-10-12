@@ -47,7 +47,7 @@ export function questionOf(db: Db, rfp_id: string, requirement_id: string): Ques
 }
 
 /** A question and its newest answer, as a card read them. */
-const answerVersion = (q: Question, a: Answer | undefined) => ({ [`requirements:${q.requirement_id}`]: digest(q.status, q.proposed_domain_owner_id, a?.response_item_id ?? null, a?.status ?? null) });
+export const answerVersion = (q: Question, a: Answer | undefined) => ({ [`requirements:${q.requirement_id}`]: digest(q.status, q.proposed_domain_owner_id, a?.response_item_id ?? null, a?.status ?? null) });
 
 /**
  * Why a new draft of this answer is a person's call on the Draft page, when it is: approved or

@@ -1,0 +1,73 @@
+{
+ "key": "b8b214c7f4d50c29fae768fe478af599",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b42ea547363225f006accf2119a7087d28d346970f047f999",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b42ea547363225f006accf2119a7087d28d346970f047f999",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b42ea547363225f006accf2119a7087d28d346970f047f999",
+   "delta": "I found no answers mentioning **HITRUST** in this RFP’s Answers search. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b42ea547363225f006accf2119a7087d28d346970f047f999",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b42ea547363225f006accf2119a7087d28d346970f047f999",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13282,
+     "noCache": 3,
+     "cacheRead": 12451,
+     "cacheWrite": 828
+    },
+    "outputTokens": {
+     "total": 57,
+     "text": 57,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13282,
+     "input_tokens_details": {
+      "cache_write_tokens": 828,
+      "cached_tokens": 12451
+     },
+     "output_tokens": 57,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13339
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b42ea547363225f006accf210e84887d280d672a0bd663d1b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
