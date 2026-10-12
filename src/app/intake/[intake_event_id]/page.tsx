@@ -5,7 +5,7 @@ import { IntakeList } from "@/components/intake/intake-list";
 import { ClassifyButton, IntakeDecisionForm } from "@/components/intake/review-form";
 import { RouteStatusLine } from "@/components/intake/route-status";
 import { routeLinkAgain } from "@/app/intake/actions";
-import { isAskReference } from "@/lib/intake/intake-actions";
+import { isAgentReference, isAskReference } from "@/lib/intake/intake-actions";
 import { seesSuperAdminEdits } from "@/lib/shell/me";
 import { seesWriterEdits } from "@/lib/shell/who-can";
 import { WhoCan } from "@/components/shell/who-can";
@@ -338,6 +338,8 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
                   ...(row.portal_name ? ([["Portal", <>{row.portal_name}{row.portal_url && <span className="block text-meta break-all text-muted-foreground">{row.portal_url}</span>}</>]] as Array<[string, React.ReactNode]>) : []),
                   ...(isAskReference(row.raw_message_reference)
                     ? ([["Added", "From Ask, in the words of whoever added it"]] as Array<[string, React.ReactNode]>)
+                    : isAgentReference(row.raw_message_reference)
+                    ? ([["Added", "From an outside agent's request, in its words, pressed by whoever added it"]] as Array<[string, React.ReactNode]>)
                     : row.raw_message_reference
                     ? ([
                         [

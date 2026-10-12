@@ -71,9 +71,21 @@ function openItem(db: Db, id: string): Item | ActionRefusal {
 }
 const isRefusal = (r: Item | ActionRefusal): r is ActionRefusal => "code" in r;
 
-/** An item a person made from Ask: the turn it came from, so its page and record say where it came from. */
-const askReference = (p: Principal) => (p.turn_id ? `ask-turn:${p.turn_id}` : p.via === "button" ? null : `ask-turn:${p.correlation_id}`);
+/** The press of an outside agent's card runs under its request (`cards.ts`): `agent-request-<id>`. */
+const AGENT_REQUEST = /^agent-request-(.+)$/;
+
+/**
+ * An item a person made from Ask or from an outside agent's card: the turn or request it came from,
+ * so its page and record say where it came from. A plain button press has none.
+ */
+function askReference(p: Principal): string | null {
+  if (p.turn_id) return `ask-turn:${p.turn_id}`;
+  const agent = AGENT_REQUEST.exec(p.correlation_id);
+  if (agent) return `agent-request:${agent[1]}`;
+  return p.via === "button" ? null : `ask-turn:${p.correlation_id}`;
+}
 export const isAskReference = (ref: string | null | undefined) => Boolean(ref?.startsWith("ask-turn:"));
+export const isAgentReference = (ref: string | null | undefined) => Boolean(ref?.startsWith("agent-request:"));
 
 /** I-01: new items are read as they arrive. The page shows the suggestion on its next load. */
 function readOnArrival(db: Db, ctx: ActionContext, ids: string[]) {

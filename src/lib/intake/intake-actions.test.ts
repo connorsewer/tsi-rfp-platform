@@ -8,6 +8,7 @@ import { outside } from "@/lib/ask/untrusted";
 import { intakeView } from "@/lib/ask/views/intake";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
+import { isAgentReference, isAskReference } from "./intake-actions";
 import { NEW_PERSON } from "./outcomes";
 
 // Reading on arrival calls the model in the background; these tests read what the acts write, not that.
@@ -147,5 +148,19 @@ describe("reads charged to the presser (intake_classify, intake_classify_waiting
     expect(await runAction(def("intake_classify"), BUTTON, { intake_event_id: id }, { db })).toMatchObject({ ok: false, code: "over_allowance" });
     expect(await runAction(def("intake_classify_waiting"), BUTTON, {}, { db })).toMatchObject({ ok: false, code: "over_allowance" });
     expect(itemOf()).toEqual(before);
+  });
+});
+
+describe("a notice from an outside agent's card (intake_create)", () => {
+  it("marks the item with the agent's request, as the press of its card runs it", async () => {
+    const { db } = setup();
+    // The principal `press` builds for an outside agent's card (lib/actions/cards.ts).
+    const pressed: Principal = { ...BUTTON, correlation_id: "agent-request-req-9" };
+    const r = (await runAction(def("intake_create"), pressed, NOTICE, { db })) as { ok: boolean; intake_event_id: string };
+    expect(r).toMatchObject({ ok: true });
+    const row = db.select().from(S.intake_events).where(eq(S.intake_events.intake_event_id, r.intake_event_id)).get()!;
+    expect(row.raw_message_reference).toBe("agent-request:req-9");
+    expect(isAgentReference(row.raw_message_reference)).toBe(true);
+    expect(isAskReference(row.raw_message_reference)).toBe(false);
   });
 });
