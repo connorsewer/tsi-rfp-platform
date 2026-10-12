@@ -178,8 +178,9 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   plan_set_milestone_status: { row: "the milestone", file: "src/components/decide/plan-rows.tsx", mark: "data-row={m.milestone_id}" },
   section_mark_ready: { row: "the section's heading", file: "src/components/write/document-view.tsx", mark: "data-row={print ? undefined : (s.requirement_id ?? undefined)}" },
   section_reopen: { row: "the section's heading", file: "src/components/write/document-view.tsx", mark: "data-row={print ? undefined : (s.requirement_id ?? undefined)}" },
-  // No page marks an expert question's row, so it lights nothing; it refreshes Review (oversight on S2d-3).
-  sme_question_draft: null,
+  // An expert question lands on its row on Expert questions (slice A).
+  sme_question_draft: { row: "the expert question", file: "src/components/write/sme-questions.tsx", mark: "data-row={r.id}" },
+  sme_question_due_set: { row: "the expert question", file: "src/components/write/sme-questions.tsx", mark: "data-row={r.id}" },
   requirement_add: { row: "the new requirement", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   requirement_edit: { row: "the requirement", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   requirement_set_kinds: { row: "the first requirement marked", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
@@ -196,11 +197,20 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   answer_draft: { row: "the question", file: "src/components/write/answer-list.tsx", mark: "data-row={row.requirement_id}" },
   answer_restore_version: { row: "the question", file: "src/components/write/answer-list.tsx", mark: "data-row={row.requirement_id}" },
   answer_copy_same: { row: "the question copied into", file: "src/components/write/answer-list.tsx", mark: "data-row={row.requirement_id}" },
+  answer_restore: { row: "the question", file: "src/components/write/answer-list.tsx", mark: "data-row={row.requirement_id}" },
   owner_assign: { row: "the question", file: "src/components/write/answer-list.tsx", mark: "data-row={row.requirement_id}" },
   // The drafting notes are the RFP's, not a row's, so nothing lights; the Draft page shows them above the list.
   drafting_notes_save: null,
   // A fact's owner lands on its row in the registry (S2e-3).
   fact_set_owner: { row: "the fact", file: "src/components/write/facts-registry.tsx", mark: "data-row={r.fact_id}" },
+  // A question for the buyer lands on its row on Q&A (slice A); a dropped one leaves the list, so nothing lights.
+  buyer_question_add: { row: "the new question", file: "src/components/qa/buyer-qa-view.tsx", mark: "data-row={q.buyer_question_id}" },
+  buyer_question_edit: { row: "the question", file: "src/components/qa/buyer-qa-view.tsx", mark: "data-row={q.buyer_question_id}" },
+  buyer_suggestion_keep: { row: "the new question", file: "src/components/qa/buyer-qa-view.tsx", mark: "data-row={q.buyer_question_id}" },
+  buyer_question_drop: { row: "the question", file: "src/components/qa/buyer-qa-view.tsx", mark: "data-row={q.buyer_question_id}" },
+  // A dropped suggestion, or a dropped answer from an addendum, is the RFP's or the file's, not a row's, and leaves the list, so nothing lights.
+  buyer_suggestion_drop: null,
+  addendum_answer_drop: null,
 };
 
 describe("where an act Ask runs lands (audit B4)", () => {

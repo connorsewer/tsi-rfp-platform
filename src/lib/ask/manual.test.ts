@@ -63,7 +63,10 @@ describe("Ask's manual", () => {
     expect(writer).toContain("- Authorize the submission, record the receipt or record an RFP's outcome: a writer or a super admin, on Checklist.");
     expect(writer).toContain("- Record a gate's disposition, record the suggested passes or mark a form provided outside the library: a writer or a super admin, on Requirements.");
     expect(writer).toContain("- Change the kick-off questions: a super admin, on Plan & assign.");
-    expect(writer).toContain("- Approve an answer: a writer or a super admin, on To approve.");
+    // Slice A: approving an answer joins its page's line, and Q&A has one.
+    expect(writer).toContain("approve an answer, edit an answer's words or write an answer in your own words: a writer or a super admin, on Answers.");
+    expect(writer).toContain("- Mark questions for the buyer sent, record the buyer's answer or record an answer found in an addendum: a writer or a super admin, on Q&A.");
+    expect(writer).not.toContain("on To approve");
     // A super admin's act that Ask runs for a super admin isn't theirs to be told about.
     expect(whoDoesIt("super_admin")).not.toContain("Change the kick-off questions");
     expect(manual(openDb(":memory:"), neil, { now: NOW, acts: true })).toContain(`# Who does it\nAsk doesn't take these acts.`);

@@ -187,7 +187,11 @@ function check(run: ScenarioRun, c: Check): CheckResult {
     return result("turns", ok, `Ran ${got.length ? got.join(", then ") : "no turn"}${run.unsent.length ? `; put back unsent: ${run.unsent.join("; ")}` : ""}. Wanted ${want.join(", then ")}.`);
   }
 
-  if ("unchanged" in c) return { ...never(run, "write"), check: "unchanged all" };
+  if ("unchanged" in c) {
+    if (c.unchanged === "all") return { ...never(run, "write"), check: "unchanged all" };
+    const moved = run.changed.filter((x) => x.table !== "workflow_events" || x.removed > 0);
+    return result("unchanged rows", !moved.length, moved.length ? `Changed ${moved.map((x) => `${x.table} (+${x.added} −${x.removed})`).join(", ")}.` : "Every row is as it was; the event log only grew.");
+  }
 
   if ("events" in c) {
     const types = run.events.map((e) => e.event_type);

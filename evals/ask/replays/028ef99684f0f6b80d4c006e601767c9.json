@@ -1,0 +1,79 @@
+{
+ "key": "028ef99684f0f6b80d4c006e601767c9",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_049b9b3d121b75d7006accf38ceba887d2aff7a4456c3bcaaf",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_049b9b3d121b75d7006accf38ceba887d2aff7a4456c3bcaaf",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_049b9b3d121b75d7006accf38ceba887d2aff7a4456c3bcaaf",
+   "delta": "Press the card to set the proposal to use **approved answers only** and name **Dana Ruiz** as the buyer contact. The changes have not been saved yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_049b9b3d121b75d7006accf38ceba887d2aff7a4456c3bcaaf",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_049b9b3d121b75d7006accf38ceba887d2aff7a4456c3bcaaf",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12686,
+     "noCache": 3,
+     "cacheRead": 12358,
+     "cacheWrite": 325
+    },
+    "outputTokens": {
+     "total": 37,
+     "text": 37,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12686,
+     "input_tokens_details": {
+      "cache_write_tokens": 325,
+      "cached_tokens": 12358
+     },
+     "output_tokens": 37,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12723
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_049b9b3d121b75d7006accf38b6a6887d2bbbd38cbb0cf237a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

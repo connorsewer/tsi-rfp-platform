@@ -1,104 +1,45 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import type { ActResult } from "@/components/tsi/human-act";
-import { getDb } from "@/lib/domain/db";
-import { askBuyer, editBuyerQuestion, markBuyerQuestionsSent, recordBuyerAnswer, withdrawBuyerQuestion } from "@/lib/rfp/buyer-questions";
-import { writer } from "@/lib/shell/me";
-import { gateway } from "@/lib/ai-gateway/index";
-import { dropSuggestion, keepSuggestion, startBuyerSuggestions } from "@/lib/rfp/buyer-suggestions";
-import { dropAddendumAnswer, recordAddendumAnswer } from "@/lib/rfp/addendum-answers";
+import { serverAction } from "@/lib/actions/server";
 
-/** D-102. The buyer Q&A acts. Each records one event under the actor's name; nothing sends. */
-
-function refresh(rfp_id: string): void {
-  revalidatePath(`/rfps/${rfp_id}/qa`);
-  revalidatePath(`/rfps/${rfp_id}/drafting`);
-  revalidatePath(`/rfps/${rfp_id}/timeline`);
-  revalidatePath("/today");
-}
+/**
+ * D-102. The buyer Q&A acts, each defined once in `lib/rfp/buyer-actions.ts` (WO-ask step 2,
+ * conversion slice A); these keep the arguments the page hands over. Each records one event under
+ * the person's name; nothing sends.
+ */
 
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "");
-/** Who is acting, or the refusal a viewer reads inline. */
-async function actor(): Promise<{ id: string } | ActResult> {
-  const g = await writer();
-  return g.ok ? { id: g.me.actorId } : { ok: false, message: g.message };
-}
 
-const done = (rfp_id: string, r: { ok: boolean; message: string }): ActResult => {
-  if (r.ok) refresh(rfp_id);
-  return { ok: r.ok, message: r.message };
-};
+export const askBuyerAction = serverAction("buyer_question_add", (rfp_id: string, fd: FormData) => ({ rfp_id, requirement_id: str(fd, "requirement_id") || null, question: str(fd, "question") }));
 
-export async function askBuyerAction(rfp_id: string, fd: FormData): Promise<ActResult> {
-  const a = await actor();
-  if (!("id" in a)) return a;
-  return done(rfp_id, askBuyer(getDb(), { rfp_id, requirement_id: str(fd, "requirement_id") || null, text: str(fd, "question"), actor_id: a.id }));
-}
+export const editBuyerQuestionAction = serverAction("buyer_question_edit", (rfp_id: string, fd: FormData) => ({ rfp_id, buyer_question_id: str(fd, "id"), question: str(fd, "question") }));
 
-export async function editBuyerQuestionAction(rfp_id: string, fd: FormData): Promise<ActResult> {
-  const a = await actor();
-  if (!("id" in a)) return a;
-  return done(rfp_id, editBuyerQuestion(getDb(), { rfp_id, id: str(fd, "id"), text: str(fd, "question"), actor_id: a.id }));
-}
+export const markSentAction = serverAction("buyer_questions_mark_sent", (rfp_id: string, fd: FormData) => ({ rfp_id, buyer_question_ids: fd.getAll("id").map(String) }));
 
-export async function markSentAction(rfp_id: string, fd: FormData): Promise<ActResult> {
-  const a = await actor();
-  if (!("id" in a)) return a;
-  return done(rfp_id, markBuyerQuestionsSent(getDb(), { rfp_id, ids: fd.getAll("id").map(String), actor_id: a.id }));
-}
+export const recordAnswerAction = serverAction("buyer_answer_record", (rfp_id: string, fd: FormData) => ({
+  rfp_id,
+  buyer_question_id: str(fd, "id"),
+  answer: str(fd, "answer"),
+  package_item_id: str(fd, "source") || null,
+  send_back: fd.get("send_back") === "on",
+}));
 
-export async function recordAnswerAction(rfp_id: string, fd: FormData): Promise<ActResult> {
-  const a = await actor();
-  if (!("id" in a)) return a;
-  return done(
-    rfp_id,
-    recordBuyerAnswer(getDb(), {
-      rfp_id,
-      id: str(fd, "id"),
-      answer: str(fd, "answer"),
-      package_item_id: str(fd, "source") || null,
-      send_back: fd.get("send_back") === "on",
-      actor_id: a.id,
-    }),
-  );
-}
-
-export async function withdrawAction(rfp_id: string, fd: FormData): Promise<ActResult> {
-  const a = await actor();
-  if (!("id" in a)) return a;
-  return done(rfp_id, withdrawBuyerQuestion(getDb(), { rfp_id, id: str(fd, "id"), actor_id: a.id }));
-}
+export const withdrawAction = serverAction("buyer_question_drop", (rfp_id: string, fd: FormData) => ({ rfp_id, buyer_question_id: str(fd, "id") }));
 
 /** D-120: a suggested question joins the ones to send, with the person's wording if they changed it. */
-export async function keepSuggestionAction(rfp_id: string, fd: FormData): Promise<ActResult> {
-  const a = await actor();
-  if (!("id" in a)) return a;
-  return done(rfp_id, keepSuggestion(getDb(), { rfp_id, key: str(fd, "key"), text: str(fd, "question"), actor_id: a.id }));
-}
+export const keepSuggestionAction = serverAction("buyer_suggestion_keep", (rfp_id: string, fd: FormData) => ({ rfp_id, key: str(fd, "key"), question: str(fd, "question").trim() || null }));
 
-export async function dropSuggestionAction(rfp_id: string, fd: FormData): Promise<ActResult> {
-  const a = await actor();
-  if (!("id" in a)) return a;
-  return done(rfp_id, dropSuggestion(getDb(), { rfp_id, key: str(fd, "key"), actor_id: a.id }));
-}
+export const dropSuggestionAction = serverAction("buyer_suggestion_drop", (rfp_id: string, fd: FormData) => ({ rfp_id, key: str(fd, "key") }));
 
-/** D-120: suggest questions again, from the RFP as it reads now. */
-export async function suggestAction(rfp_id: string): Promise<ActResult> {
-  const a = await actor();
-  if (!("id" in a)) return a;
-  return done(rfp_id, startBuyerSuggestions(getDb(), gateway, rfp_id));
-}
+/** D-120: suggest questions again, from the RFP as it reads now, charged to the person who asks. */
+export const suggestAction = serverAction("buyer_questions_suggest", (rfp_id: string) => ({ rfp_id }));
 
 /** AG-14: an answer an addendum gives goes into the log, in the person's wording if they changed it. */
-export async function recordAddendumAnswerAction(rfp_id: string, fd: FormData): Promise<ActResult> {
-  const a = await actor();
-  if (!("id" in a)) return a;
-  return done(rfp_id, recordAddendumAnswer(getDb(), { rfp_id, key: str(fd, "key"), answer: str(fd, "answer"), send_back: fd.get("send_back") === "on", actor_id: a.id }));
-}
+export const recordAddendumAnswerAction = serverAction("addendum_answer_record", (rfp_id: string, fd: FormData) => ({
+  rfp_id,
+  key: str(fd, "key"),
+  answer: str(fd, "answer"),
+  send_back: fd.get("send_back") === "on",
+}));
 
-export async function dropAddendumAnswerAction(rfp_id: string, fd: FormData): Promise<ActResult> {
-  const a = await actor();
-  if (!("id" in a)) return a;
-  return done(rfp_id, dropAddendumAnswer(getDb(), { rfp_id, key: str(fd, "key"), actor_id: a.id }));
-}
+export const dropAddendumAnswerAction = serverAction("addendum_answer_drop", (rfp_id: string, fd: FormData) => ({ rfp_id, key: str(fd, "key") }));

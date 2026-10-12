@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { and, desc, eq, inArray, ne } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, ne } from "drizzle-orm";
+import { withoutReversed } from "@/lib/actions/reverse";
 import type { AiGateway, JudgeQuestion } from "@/lib/ai-gateway/contracts";
 import { advisory, readNoul } from "@/lib/ai-gateway/judge-read";
 import { policy } from "@/config/policy";
@@ -200,13 +201,16 @@ export function openAddendumAnswers(db: Db, rfp_id: string): OpenAddendumAnswer[
   for (const r of reads) if (r.item && !latest.has(r.item)) latest.set(r.item, ((r.metadata as { answers?: AddendumAnswer[] } | null)?.answers ?? []) as AddendumAnswer[]);
   const all = [...latest.values()].flat();
   if (!all.length) return [];
+  // A drop Undo this turn took back reads as never made, so the answer is open again (WO-ask, slice A).
+  const handled = db
+    .select({ event_id: workflow_events.event_id, metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, rfp_id), inArray(workflow_events.event_type, ["buyer_question.answered", "buyer_question.drafted", DROP_EVENT])))
+    .orderBy(asc(workflow_events.sequence))
+    .all();
   const used = new Set(
-    db
-      .select({ m: workflow_events.metadata })
-      .from(workflow_events)
-      .where(and(eq(workflow_events.rfp_id, rfp_id), inArray(workflow_events.event_type, ["buyer_question.answered", "buyer_question.drafted", DROP_EVENT])))
-      .all()
-      .map((e) => (e.m as { addendum_answer?: string } | null)?.addendum_answer)
+    withoutReversed(handled)
+      .map((e) => (e.metadata as { addendum_answer?: string } | null)?.addendum_answer)
       .filter((k): k is string => !!k),
   );
   const log = db
