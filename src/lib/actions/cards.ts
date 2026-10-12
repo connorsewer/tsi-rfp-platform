@@ -54,7 +54,11 @@ export type Pressed = {
   target?: { target_type: string; target_id: string };
   card_id?: string;
   link?: { path: string; expires_at: string | null };
+  /** The links an act made one per record (`links`) or one per owner (`packets`), each named, for the card's maker alone (review H1). */
+  links?: PressedLink[];
 };
+/** One of several links a press made, shown once in the maker's browser and stored nowhere. `label` names its record or its owner. */
+export type PressedLink = { path: string; expires_at: string | null; label: string | null };
 /**
  * `seen_version` is the version of an answer or entry the person read a text change against; an act card has none.
  * "fresh" makes a stale act card again as things are now, in its place (audit B5).
@@ -106,11 +110,18 @@ export function rationaleFrom(person: readonly PersonField[], values: Record<str
 }
 
 /** A link the act made, out of its result: for the card's maker alone, and never left in what the result says elsewhere. */
-function splitLink(result: unknown): { link: Pressed["link"] | null; rest: unknown } {
-  if (!result || typeof result !== "object" || Array.isArray(result)) return { link: null, rest: result };
+function splitLink(result: unknown, labels: ReadonlyMap<string, string> = new Map()): { link: Pressed["link"] | null; links: PressedLink[]; rest: unknown } {
+  if (!result || typeof result !== "object" || Array.isArray(result)) return { link: null, links: [], rest: result };
   const r = result as Record<string, unknown>;
   const link = typeof r.path === "string" ? { path: r.path, expires_at: typeof r.expires_at === "string" ? r.expires_at : null } : null;
-  return { link, rest: Object.fromEntries(Object.entries(r).filter(([key]) => !(TOKEN_KEYS as readonly string[]).includes(key))) };
+  // An act that makes a link per record, or a packet per owner, shows each once: by the record the card listed, or by its owner.
+  const rows = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is Record<string, unknown> & { path: string } => !!x && typeof x === "object" && typeof (x as { path?: unknown }).path === "string") : []);
+  const at = (x: Record<string, unknown>) => (typeof x.expires_at === "string" ? x.expires_at : null);
+  const links: PressedLink[] = [
+    ...rows(r.links).map((l) => ({ path: l.path, expires_at: at(l), label: typeof l.content_item_id === "string" ? (labels.get(l.content_item_id) ?? null) : null })),
+    ...rows(r.packets).map((p) => ({ path: p.path, expires_at: at(p), label: typeof p.reviewer === "string" ? (typeof p.count === "number" ? `${p.reviewer} · ${p.count === 1 ? "1 entry" : `${p.count} entries`}` : p.reviewer) : null })),
+  ];
+  return { link, links, rest: Object.fromEntries(Object.entries(r).filter(([key]) => !(TOKEN_KEYS as readonly string[]).includes(key))) };
 }
 
 /** Whether a card of this act can still be pressed: an act card, or Ask's always-human card. */
@@ -425,8 +436,8 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
         .map((e) => e.id)
     : [];
   record("accepted", { edited: changed, said, ...(wrote.length ? { wrote } : {}), ...(from ? { rationale_from: from } : {}) });
-  const { link, rest } = splitLink(result);
-  return { ok: true, message: said, refresh: refreshOf(def, edited as z.output<z.ZodType>), result: rest, ...(link && mine ? { link } : {}) };
+  const { link, links, rest } = splitLink(result, new Map((itemsOf(now) ?? []).map((i) => [i.id, i.label] as const)));
+  return { ok: true, message: said, refresh: refreshOf(def, edited as z.output<z.ZodType>), result: rest, ...(link && mine ? { link } : {}), ...(links.length && mine ? { links } : {}) };
 }
 
 /** A card whose records moved on, in the sentence its reader can act on: the maker makes a fresh one, anyone else hears who can (audit B5). */

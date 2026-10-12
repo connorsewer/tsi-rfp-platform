@@ -177,7 +177,7 @@ export interface TurnActions {
   /** Says a line once through the panel's one polite region ("Copied."). */
   say: (line: string) => void;
   /** Presses a card, leaves it, or makes a fresh one in its place. */
-  press: (card_id: string, decision: "accepted" | "rejected" | "fresh") => Promise<Pressed>;
+  press: (card_id: string, decision: "accepted" | "rejected" | "fresh", edits?: Record<string, unknown>) => Promise<Pressed>;
   /** Accepts or rejects new words a turn proposed, with the person's edit when they made one. */
   decideChange: (input: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string; seen_version?: number }) => Promise<Decided>;
   /** Takes back what a turn changed (Undo this turn). */

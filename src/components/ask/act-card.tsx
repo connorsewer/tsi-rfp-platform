@@ -1,6 +1,6 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { Check, Copy } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useQueryState } from "nuqs";
 import { useEffect, useId, useRef, useState } from "react";
@@ -14,7 +14,7 @@ import { LinkBox } from "@/components/write/link-box";
 import type { CardView } from "@/lib/actions/cards";
 import { cn } from "@/lib/utils";
 import { keepAsk } from "./answer";
-import { FORM_CODES, type Pressed, type PressedLink } from "./use-ask";
+import { FORM_CODES, type Pressed, type PressedLink, type PressedLinks } from "./use-ask";
 
 /**
  * WO-ask step 2, the do-card (D-181's press rule), with audit B5's anatomy (DESIGN, "A card is the
@@ -73,6 +73,8 @@ export function ActCard({
   const [unchecked, setUnchecked] = useState<ReadonlySet<string>>(new Set());
   /** A link the press made, shown once to the card's maker (review H1). */
   const [link, setLink] = useState<PressedLink | null>(null);
+  /** The links a press made one per record or per owner, each shown once to the card's maker. */
+  const [links, setLinks] = useState<PressedLinks>([]);
   const outcome = useRef<HTMLParagraphElement>(null);
   const act = useRef<HTMLButtonElement>(null);
   const shown = useRef(card?.id);
@@ -113,6 +115,7 @@ export function ActCard({
       if (r.ok) {
         setSent(true);
         if (r.link) setLink(r.link);
+        if (r.links) setLinks(r.links);
       }
       else if (!r.code || FORM_CODES.has(r.code)) setFailed(r.message);
       else setStopped(r.message);
@@ -190,6 +193,7 @@ export function ActCard({
         </p>
       )}
       {link && <LinkBox path={link.path} expiresAt={link.expires_at} emailedTo={link.emailed_to} />}
+      {links.length > 0 && <LinkList links={links} />}
     </section>
   );
 }
@@ -218,6 +222,48 @@ function editsOf(card: CardView, values: Record<string, string>, unchecked: Read
     else if (left.length) edits[card.items.name] = card.items.list.filter((i) => !unchecked.has(i.id)).map((i) => i.id);
   }
   return edits;
+}
+
+/** Several links a press made, one per record or per owner, as Library used shows them: each named, with Copy, shown this once. */
+function LinkList({ links }: { links: PressedLinks }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <p className="text-table text-pretty">Copy each link and send it yourself. They&rsquo;re shown once.</p>
+      <ul className="flex flex-col gap-1.5">
+        {links.map((l) => (
+          <li key={l.path} className="flex items-center gap-2">
+            <span className="min-w-0 flex-1 truncate text-table" title={l.label ?? undefined}>
+              {l.label ?? "A review link"}
+            </span>
+            <CopyLink path={l.path} label={l.label} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function CopyLink({ path, label }: { path: string; label: string | null }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <Button
+      type="button"
+      size="sm"
+      variant="outline"
+      aria-label={label ? `Copy the link for ${label}` : "Copy the link"}
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(`${window.location.origin}${path}`);
+          setCopied(true);
+        } catch {
+          setCopied(false);
+        }
+      }}
+    >
+      <Copy aria-hidden />
+      {copied ? "Copied" : "Copy link"}
+    </Button>
+  );
 }
 
 /** One of the person's own fields on an always-human card: empty, with the act's short list to pick from when it has one. */

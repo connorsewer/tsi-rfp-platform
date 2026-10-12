@@ -80,7 +80,30 @@ const approve = defineAction({
   },
 });
 
-const defs: Record<string, ActionDef> = { test_send_packet: send as unknown as ActionDef, test_approve_clean: approve as unknown as ActionDef };
+/** Entries sent one link each, as Library used sends them, or one packet per owner: every link is the maker's, named, once. */
+const sendEach = defineAction({
+  name: "test_send_each",
+  title: "Send each entry for review",
+  class: "confirm",
+  who: "writer",
+  undo: "none",
+  input: z.object({ rfp_id: z.string().min(1), entry_ids: z.array(z.string()).min(1), note: z.string() }),
+  person: [{ name: "note", label: "What the reviewer should check", required: true }],
+  items: "entry_ids",
+  rfp: (i) => i.rfp_id,
+  preview: (i) => {
+    const listed = entries.filter((e) => i.entry_ids.includes(e.id));
+    return { says: `Send ${listed.length} entries for review, one link each`, shows: { items: listed.map(({ id, label }) => ({ id, label })) }, versions: Object.fromEntries(listed.map((e) => [`content_items:${e.id}`, e.version])) };
+  },
+  run: (i) => ({
+    ok: true,
+    message: `${i.entry_ids.length} sent for review. Nothing was emailed.`,
+    links: i.entry_ids.map((id) => ({ content_item_id: id, path: `/r/token-for-${id}` })),
+    packets: [{ reviewer: "Dani Smathers", path: "/r/token-for-dani", count: 2 }],
+  }),
+});
+
+const defs: Record<string, ActionDef> = { test_send_packet: send as unknown as ActionDef, test_approve_clean: approve as unknown as ActionDef, test_send_each: sendEach as unknown as ActionDef };
 const lookup = (name: string) => defs[name];
 
 function setup() {
@@ -228,6 +251,21 @@ describe("a link the press makes reaches the card's maker alone (contract 8, H4)
     expect(r.ok && r.result).not.toHaveProperty("path");
     expect(JSON.stringify(card(id))).not.toContain("secret-token");
     expect(JSON.stringify(events())).not.toContain("secret-token");
+  });
+
+  it("brings every link an act makes per record or per owner, each named, to the maker and nowhere else", async () => {
+    const { db, rfp_id, card, events } = setup();
+    const id = await minted(db, sendEach as unknown as ActionDef, { rfp_id, entry_ids: ["e1", "e2", "e3"] });
+    const r = await press(db, maker, { card_id: id, decision: "accepted", edits: { note: "Check the dates.", entry_ids: ["e1", "e3"] } }, lookup);
+    expect(r.ok && r.links).toEqual([
+      { path: "/r/token-for-e1", expires_at: null, label: "SOC 2 Type II report" },
+      { path: "/r/token-for-e3", expires_at: null, label: "Cyber insurance certificate" },
+      { path: "/r/token-for-dani", expires_at: null, label: "Dani Smathers · 2 entries" },
+    ]);
+    expect(r.ok && r.result).not.toHaveProperty("links");
+    expect(r.ok && r.result).not.toHaveProperty("packets");
+    expect(JSON.stringify(card(id))).not.toContain("token-for");
+    expect(JSON.stringify(events())).not.toContain("token-for");
   });
 
   it("is stripped from a run Ask makes for anyone who isn't at the button or the card's maker", async () => {
