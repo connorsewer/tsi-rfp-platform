@@ -1,0 +1,79 @@
+{
+ "key": "0af001a33ee4a69c2003c8bc466259ef",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_FQmWWTzXeLIp13cFrE1u15wP",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_FQmWWTzXeLIp13cFrE1u15wP",
+   "delta": "{\"path\":\"/content/⟨id:1⟩\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_FQmWWTzXeLIp13cFrE1u15wP"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_FQmWWTzXeLIp13cFrE1u15wP",
+   "toolName": "page_read",
+   "input": "{\"path\":\"/content/⟨id:1⟩\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_047d8f78e532131f006acd43850d1087d290fd61d742ffe31d"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19819,
+     "noCache": 3,
+     "cacheRead": 19761,
+     "cacheWrite": 55
+    },
+    "outputTokens": {
+     "total": 39,
+     "text": 39,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19819,
+     "input_tokens_details": {
+      "cache_write_tokens": 55,
+      "cached_tokens": 19761
+     },
+     "output_tokens": 39,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19858
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_047d8f78e532131f006acd4383e48487d28ac8938701c69195",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

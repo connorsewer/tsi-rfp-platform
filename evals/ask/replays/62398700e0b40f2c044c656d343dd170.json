@@ -1,0 +1,79 @@
+{
+ "key": "62398700e0b40f2c044c656d343dd170",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b3d72a03d6b17f0006acd3db104d887d28502fcb14e250265",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b3d72a03d6b17f0006acd3db104d887d28502fcb14e250265",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b3d72a03d6b17f0006acd3db104d887d28502fcb14e250265",
+   "delta": "The email was sent by Harbor Valley Water District Purchasing at purchasing@harbor-valley.example.gov. [[/intake/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b3d72a03d6b17f0006acd3db104d887d28502fcb14e250265",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b3d72a03d6b17f0006acd3db104d887d28502fcb14e250265",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20314,
+     "noCache": 3,
+     "cacheRead": 19804,
+     "cacheWrite": 507
+    },
+    "outputTokens": {
+     "total": 54,
+     "text": 54,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20314,
+     "input_tokens_details": {
+      "cache_write_tokens": 507,
+      "cached_tokens": 19804
+     },
+     "output_tokens": 54,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20368
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b3d72a03d6b17f0006acd3daf724c87d2b6c62ea8da5f317f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

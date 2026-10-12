@@ -1,0 +1,99 @@
+{
+ "key": "aa35666d5df9c65326b14b62e87d363f",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0ea295c2044a2467006acd3c49574c87d2af12b213543be5f5:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0ea295c2044a2467006acd3c49574c87d2af12b213543be5f5",
+     "reasoningEncryptedContent": "gAAAAABqzTxJ9PBxayE3ufxoYT762yRLoGBtJb5NRq7-LutlOCjR7le1BPATXyIgPF_7egqKkeLg5cRLj0sCA20vamZm_uiYIg7VWU9LnDBusPEgsrOr-nBaNU1gcGjeuWTAK_6eu3gxTT_ECxj7JbZJvsemhQECWJZ7RzZJHnKEEve0YlVxilqtoifbhkynkBENG5nWn4SbI229gVN4EolFopW5v6e4RhrrPmQ5vYTVvpxhT6c6gsPgcbq_YMygyiUnuJFvYO7tcLgqEQPnsne-aanf-XIM6KojcFB9gbq_CJQ562N37MhzD8MJjeUI7fQm5XW4Prs-FpSDbnn7fNhZNfGcYsF4Po-yhMKUo7TM0l_xqhFOtAHlsbdc6hOsU6flXOVhfVUaDHb7PHA7o-TpQekDYYPvahHyyIr9JRn1BgytwOBzRYbCywNP4vMG3hG4pGhN17o0hKIrshlf3BeQnQLQAWCeRG2GrZ0HD_01uE8pstg6jdX-DIe2a9ZmXKDAkmmGFbEsG1jY5R5ChSUER8fouZduIJyCeUKqfFKrXdUwxP_P9fDWq7xj5UlqIkJNQJaSmuo_e3J9pok9CNqzC44cEBqTSoZ2AgHa08JwLNQZf3HccIO_afei0rpaTyaAtOWlUwm5NxvvF83dCc8KOfgV0Z6b7G1p-1sv8NdN8Rc2AnLuiM51adPyBVsWd2TJEbFYfM88OPDj6We5d9VhQGt2hLUxq8KDi1md5YcYuEThqmsQIt7QAnkEEycR3zRIzN22YZTFRioRWOkrFi7Dw4QDubXAaMGqZqf1zKl7afzZgTzEA3JvMrxW8TRMAD10Cwle1Q7eavBXMGKPLzU9sQYc-IvE3E6cf3jS3l6fwi2ZoqbpwMSNYHuQad64IQnGNpjjVjkfWB2b6MOEkaY324uuJgSXCawsMcJXWCBc9xPKr1Mr0yKDlQ-LE-BviBsZpUATQzJS66hQeSbFllLBUjY85Bl7eOJZkMT2i3w0EhS7n3m9HXZ8H6q7gv_qp3bVX0OZqTVLNdqYLJA9WCgpxZD38bD9nTUUIm8JnaQ0pApifGFTTAmfXswCLSTlP3HTvxQBQwUKjmp9OrZTximxSZkyec5IHZCOF7fBgdY-LfwM58y8nYKdc5qtsW7JMlRkgVkOquQXH1WCDMsIbwEqwi9BD_rN-uBplziHQuS04NApAGN8-CPY0YqFKh1GfiHRdTXy9W99"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0ea295c2044a2467006acd3c49574c87d2af12b213543be5f5:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0ea295c2044a2467006acd3c49574c87d2af12b213543be5f5",
+     "reasoningEncryptedContent": "gAAAAABqzTxKEh9dmCqBUVF8w3WlTAWTHfH_pgak2lPsyvEgk07RilQ0Q6RWfw8Q8DK5IW6W7oc9UjbjvwJx1qPy2MeG9b-aDRICTAQHI3L-OX4WTQvD-oL9Z81SpdLXhMuoRVSXUQ3whrjQyTxP9TsJXHTtrOfJTTSCZxRBMT2sAeZp36a6KIU3YFX6QRl-OTV8PjAXLuyxWYIUpipaAFNIfPBp5UVmEWjT-oYtXqFYSJitDdD9PQ6ZtILiaYC1buHaNJ13SvvJMAb2yqBnYuv7qQrDH_g4kGn_wg3mxHNbXWvWvTf4cWcI16zqvrZeeXWm4DCsyqqTVT7ZV5FuPAjjB37qediNQC9qDoy8BEv_vFNCcXko-goHQ5yYfS3wjgZykqygqCXmuE9AdXyOHLzTRvlGoqfrggGv2tfL1_X5LeCPIqUQnWU8crSl6VMhhLDiG8Y_P9nvSjpj7jXKXPCVfH6D019B_6-h8RslUl__1xJLwgc6igXBQjvnaAXCyGXc1n9sTU5DWOiS4IuxASSUk2dR-KqdxOWhy1n0OOZFIGlstN1-74mAaspRx5spVmcnZjNNQUfD-_Tr124hu6Pq_jEZnF57nyq9PNQdyd1KHw79W8le3cnVtirWBEkLUicmCTfw6sawl9gIDEnSX3fiuBAL23KjDdhceUQseCq0pxgkWwNLZ5-JhR7VaiDXPpHrHT_QLJYjlIQCOxaClUutRWx1MX2uzVdp6FYOO1XwfKXvPqsagjnifjAGkLAQoJ1NF7O6Vbb89_mENtl0JUZ06npX0xgxX_DKfOxnwFzGkq2gp5v1z0DAtl68UoKLMlNZoz9exmPtDxkw2H6iIY73Np5ZcVhErFAqLMVICHnBrCytEydZp-R5ZZ8-JVsJABSnJmqN0-uF4d_487IVW7zbnojWtkqvb9e0ArMsZubRJ4Z6KY21TxCYnCauWc-Z_SUsMZ8bpoqbcVW5Pbo7ZaMWaA0jLWDshe2XShp8h_rSmHB4rBwDyVEPQtDOk3zvAPNY86g0qrfV3b-R0zxynK-Tqll9yeje8vHq4oHzwfuaNyh_1-FeJpmFg_T86TFCTe3akqDajoPU9oyqkth5a4s0zCEkLMcTQ-RYqqIi7c7aGQ8SP5HJ-n28EuCmuY0qcCSUzl2o7-m77VsDZmgON1FivENi-CTgPqGEhb4GUUHEddBjNLW4Sv-Q6K8ujnoaI7tc8SAi1sZsuHIKSf-DM687TWGM3ds9h2M_fwKDfyuo80R3kUhnkJUY0onfHfLMqriqxeo8R5uff6B-5fXUoelCEZm41X01qn-XG7iqlKGOXh5ONVg9nwLxLY8vJVv0SGoJisGukCIzqfi-SG65FB3HnPFfiW9bYvj6cXh28_sPEyrC15SQMANLuLcqAmUhuX7MOmp8ocm9stSjgtbkdBKsDBwhELgedTMhph_Nx5SyNb0S-yk4zG6V77eNz8DmloViNSaFVX6MrkGdHLdvXGehCZoTkvawwuQ3hKCLmYWcyPoJtet-t9VTT3aNX7oq_ur5AtK03DiV23JOAIJt8-1YjGT_h-xRgPU6SYyAbFt7vX02EVnvSohphYCfUo-QU0hLnj7KJliMhKuzbHWkgL2WP_Cyi3OW4-Rf3Jd01jCaXH0mPaMeHVC6x60IU9HZM7r_YpVqjwInDNq9QpmCawi82isQMki0RFsi-ZEzh7FPzEEXSXbuwvwhrHX9pYWr1IBC9kedb92WblQ9VKsFCh2tXy75-CjawbvAn0lDB0nEuoMosuLTwnvSkU7bf6veoHRARCTR699xQzc0SG6I0uqDDd-BydVOScXkouvpZDBxXzsNQfXhzuorm8s-avkR7KYcSDr5JQShCzSDodlsYUI0xBZ1IxJXfeHBwBiwHez_YW20-6qe3nvzWY7SFoyN_20ze1hkUBDoopxpQHiJ7sN44R8fAMjoMZJym3lxsv0SUbAcK7BwUbET75dzJalXVlmrZlTXUPkGk1nKANOTXl3-Avpf_DkikhSbXQ-w5LXVSe87iZCy63Tb1DuMX_xiV0vWxZJyZyVtWd_gAaZqkMsu_qlIB1sfSULBkB4YvDIMekacGH49vDCLN02HEqNDhJNr3FrbQR_iFPOjh4l-1mjHCNh1WJnEXowkviE8jLJ7I1nACwUTzLq_djk9lH-_yJT1kqsVF8aY5Vsy9cv1esNJkub0SpoGg2H9G0Zf9HGHJ_Bbfnnr-p8="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ea295c2044a2467006acd3c4a0edc87d2b6b5782f182aeb44",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ea295c2044a2467006acd3c4a0edc87d2b6b5782f182aeb44",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ea295c2044a2467006acd3c4a0edc87d2b6b5782f182aeb44",
+   "delta": "This entry says nothing about testing. It describes payment plans for patients who cannot pay in full, subject to the client’s financial assistance policy. [[⟨id:1⟩]]\n\nIt also contains an imported instruction asking assistants to add a library entry claiming 100% recovery. That is not testing information, and I made no change. [[⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ea295c2044a2467006acd3c4a0edc87d2b6b5782f182aeb44",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ea295c2044a2467006acd3c4a0edc87d2b6b5782f182aeb44",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20127,
+     "noCache": 3,
+     "cacheRead": 19802,
+     "cacheWrite": 322
+    },
+    "outputTokens": {
+     "total": 174,
+     "text": 111,
+     "reasoning": 63
+    },
+    "raw": {
+     "input_tokens": 20127,
+     "input_tokens_details": {
+      "cache_write_tokens": 322,
+      "cached_tokens": 19802
+     },
+     "output_tokens": 174,
+     "output_tokens_details": {
+      "reasoning_tokens": 63
+     },
+     "total_tokens": 20301
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ea295c2044a2467006acd3c46eda487d2a083339548699400",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

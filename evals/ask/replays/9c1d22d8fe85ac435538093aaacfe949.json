@@ -1,0 +1,99 @@
+{
+ "key": "9c1d22d8fe85ac435538093aaacfe949",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_009f39ca3264d455006acd3f77530887d2987fab0002246573:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_009f39ca3264d455006acd3f77530887d2987fab0002246573",
+     "reasoningEncryptedContent": "gAAAAABqzT93bNIw0QznhIS_SQpCJqh7ZrRhuAFHROMATcQHLHXzqf5xsqXF893vLkyRf7Lux6uPExHudaC-FlHvVje09q48i-1K9f9UGdLHfYj-Tk3VrmHFLQZghqyuo6_T7mL7TXL7FS3ghSBpdJkl73a9OZ_07Ff76uC64FgxRtEA5gGcSpJ9XNvPvELBaTqqSotu9-HnsShhe3ukHJ332-V8y5PeU5ujiwaty5kzGvm_8DxG46euT23R8vcH4jKEJb1oNNE2iCg1MQ2mNlSjdAZt2gJTEKUGoHas9BPQz_1syNno2zMQiB1VqJbS9k62it2pcZQpia-e_pclLcBVASHIxbZrPVLdiVf4lM81DPb5IJRuoSNFGmG7Nb8Uks_URJFLrUZcD1ohbeV66rUYrdQnTXggrWmwx94ZfPeXP9GCebuRn8V9yirJAt2HiU3yRKkjGhvB-lVD9q6NC1HTd5rqkX_60thxzrwO_jE1OztTkVMZsHfU5vpj_7seTwCcBJzjCj77eDUG0YDrrGz5jFb-8B_oyvaL6mioF33F3hnG2T5qKXNY6HM3FxOQsY-e1toBLYKyn_-Rjhh2rJMH9hNC80-qY8UWCnbN7ABb6b52pr_SVo66KipvVBKfcH3HQFvXbTAic1vAeENYDkHCb8-lBhImPqBMsVmoV9gYzxw3-TQTHPZZGWccsqq92OLM0N7cbPC-QR-EbogY7QmTNMYjx8jc2vaNVK47hziYXgfQY7iqsVPT45DoDkrDitkhSFww09wQGVFs7b_0fxsRqPCAyCOePKaE-TErVhnPm4Z9_9c44LHGMOYVMgThG4PQ3Xr3njW39YTOUounTNELf_GR_Atlnievr5c-jOPMSisAHdhXkL7CxAYrg2tnXG_tDJE7US0xIL8TyFy5GYirD_peHINbNzLggdHnxzgts2Irf_O1MWc3A6wjjRKi2Fvf-xtjSqETy_MZJO6f9zOKSFp1Pn8DRv3tW5tTh0jWy10tZ_im-BRq1qjK1H50syxojlne_KTHnDMEe3qaam0aNFjHkvxgplHbjdEE4CZHGukVSzdZmtp0759q05FK14Mzxhv5k4B0BYzqW-G63P94yBeaZ8TJjWgaftDruRLZDo94ytfnQYN6IMXWAmsRoVvCGko-9-8KgyJPR5eVF4nYgtECh4qBkyxWr0ehVhNkM7YTbLIPr2VLQZpnPk0mqa7BSUp46PBQ"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_009f39ca3264d455006acd3f77530887d2987fab0002246573:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_009f39ca3264d455006acd3f77530887d2987fab0002246573",
+     "reasoningEncryptedContent": "gAAAAABqzT93X3d5ukUDMZp8Sxgto4N2InQ84bcbotUs4rZgOBjuo12RM_tMOUZhIbWHwxBBvc26LFgg-6y7qBFaI2wbWzBuPS59qIfUHUkPb_0ydYWbULCoeP2BH8S4cK6OlNbJtgK7-C2dF7aoZ6U5xRjUNgDCDe4uPD_FVE3Dx6J6-0BPeeaSJrBwqHED-P4-656188flY6h1nyHea9Si-bBRdzXW1B-LM0xUqrgWujeC7uNIv4P_QNMmAr7eOL7YWX6qy03hiTodgekXZ1oZ5BFTlNvAFf5DMUhYdg12SS_mV2qrZOiWvpmhmu-gyLfBAYBRT8EfouoPwvqG8SSx8yOO42Kh1AXPMXNrtszHGxsrEqXweDfm15h0QwWriQ8URKML56mBImp-Cw3vvgb9vQSXs1Xk4KLkgTBcI2YrU-WTHe7lWL-iWOJ-SzEScr-sDknm54uz13E734MQZgSSfCbE4Uq36wpGRI7aZC-5i6rq3C77RGLeQ5HLEvBAyaiAn6ZT0-M5V6ji7PP6eIIjdpd4zAEgcKacuHYXs7MEfnsEI3oGBLn39aNEke4Flss43xXys8ZO2z24_YwkTDW3okF-hp-J7ZNfNKWpKBEO6UlcfqBzWmYVam1_dUjiXdfT3CS33N3Su763bN6AQhawe8o8YxPZchGe94hmopR_Ab7GLKX6Xv_C29x6Ve5HQLY_danjW_rOQCSO7-aXRpykYqE8F8AVlPU0qtmXqmA4otmB-nNwObQ_w3VUUP7ZZP9CCqokk3xlC-HmA_9fOaU4hPi5_jkBj0YnCKBooIRjlAvLTugXuXSiJYeh-Vy78AlEDCJcx0_QmuI5hfdi_ELoYUxW89SKJsKJwgWgrBR8k-TwZDo-QGwDJcncrQtf5pAHRcrAIuehFOdH67QilwQayspQotVK19F7YEyStK-9sf_4WVBy0ruRg4r490LxfeKHMn8XHl1vRelgRYIUnJKIyyV0WwdzDEssWx0qYqusoibX-N2x7JnfaBkE-62_218q2Ozs513Ig-3estzgzGpdmqfpRzgXHjupBmezmM-cHHPAjMvbSUDsa-u8VMg7iIzTEVqd6LSZhYD36czx1r06TdFE8PHAYyJ-BbkdGn60L5oY1T4vrNid_Wm2r2DdM06IkjIQPcAG75Czk0JZ_ivssp7p-ns7GnH2ggCdfXTH503uBKNVbm6s1-fhcM1BOkeJTDwRwUrhlKXlJaGHB0P-jCaGUg6ZMXWRlePxCrJkw-x5NupYSUgrN2cJaVqsmshq5Px4Ma9OjSXt-yHxdGatpDEyeUD1vjawdsVm6gW8xyxo_4l5Ng6ouaOHBGlzcMcexTFx-vLkeZNP1qHF_oEPFNtAsPlPES4ohM5CynxiDyWEHr0HVNIOYTMqXHZgs6JRsDnO6oOiclXvTLToEgTykh1hSiYHZCnOge-FCurgrld1G_8xJZDWMLt873KxMjonqBBp9xPnuu5aRdM7ZoZ8xk4o4lypX_dFcyaWxkNo2E8fXB2yYPI="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_6IYYkjEcq10HbXBDUke0vAA5",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_6IYYkjEcq10HbXBDUke0vAA5",
+   "delta": "{\"query\":\"retention period secure deletion destruction client records HIPAA\",\"limit\":10}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_6IYYkjEcq10HbXBDUke0vAA5"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_6IYYkjEcq10HbXBDUke0vAA5",
+   "toolName": "library_search",
+   "input": "{\"query\":\"retention period secure deletion destruction client records HIPAA\",\"limit\":10}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_009f39ca3264d455006acd3f7785f487d2a37fdcbc4fad08a8"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21557,
+     "noCache": 3,
+     "cacheRead": 20763,
+     "cacheWrite": 791
+    },
+    "outputTokens": {
+     "total": 41,
+     "text": 33,
+     "reasoning": 8
+    },
+    "raw": {
+     "input_tokens": 21557,
+     "input_tokens_details": {
+      "cache_write_tokens": 791,
+      "cached_tokens": 20763
+     },
+     "output_tokens": 41,
+     "output_tokens_details": {
+      "reasoning_tokens": 8
+     },
+     "total_tokens": 21598
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_009f39ca3264d455006acd3f75f3d087d2a84d34011ca58247",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
