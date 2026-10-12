@@ -73,8 +73,10 @@ export function wallInput(iso: string | null | undefined, zone: string | null | 
   return `${dayInZone(at, z)}T${timeInZone(at, z).slice(0, 5)}`;
 }
 
-export function updateRfpDetails(db: Db, input: RfpDetailsInput, now: Date = new Date()): RfpDetailsResult {
-  if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
+/** What a save would change, column by column, without writing anything: Ask's card shows it before anyone presses. */
+export type RfpDetailsPlan = { ok: true; rfp: typeof rfp_opportunities.$inferSelect; before: Record<string, unknown>; after: Record<string, unknown> } | { ok: false; message: string };
+
+export function planRfpDetails(db: Db, input: Omit<RfpDetailsInput, "actor_id">): RfpDetailsPlan {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get();
   if (!rfp) return { ok: false, message: "That RFP doesn't exist." };
   const rfp_name = clean(input.rfp_name);
@@ -145,6 +147,14 @@ export function updateRfpDetails(db: Db, input: RfpDetailsInput, now: Date = new
     before[k] = cur;
     after[k] = v;
   }
+  return { ok: true, rfp, before, after };
+}
+
+export function updateRfpDetails(db: Db, input: RfpDetailsInput, now: Date = new Date()): RfpDetailsResult {
+  if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
+  const plan = planRfpDetails(db, input);
+  if (!plan.ok) return plan;
+  const { rfp, after } = plan;
   const changed = Object.keys(after);
   if (!changed.length) return { ok: true, message: "Nothing changed.", changed };
   db.update(rfp_opportunities).set({ ...after, updated_at: now.toISOString() }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
@@ -157,7 +167,8 @@ export function updateRfpDetails(db: Db, input: RfpDetailsInput, now: Date = new
     reason: "Details edited from the RFP header.",
     related_object_type: "rfp_opportunity",
     related_object_id: rfp.rfp_id,
-    metadata: { before, after },
+    // WO-ask (slice D): the row's stamp before the save, so Undo this turn leaves the row exactly as it was.
+    metadata: { before: plan.before, after, updated_at_before: rfp.updated_at, updated_at: now.toISOString() },
   });
   return { ok: true, message: "Saved the RFP details.", changed };
 }

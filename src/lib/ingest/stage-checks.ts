@@ -265,10 +265,11 @@ export function stageCheckViews(status: StageStatus, name: (actorId: string | nu
  */
 export function setSubmissionMethod(db: Db, input: { rfp_id: string; method: string; actor_id: string }): { ok: true; message: string } | { ok: false; message: string } {
   if (!(SUBMISSION_METHOD as readonly string[]).includes(input.method)) return { ok: false, message: "Pick how this is submitted." };
-  const rfp = db.select({ methods: rfp_opportunities.submission_method }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get();
+  const rfp = db.select({ methods: rfp_opportunities.submission_method, updated_at: rfp_opportunities.updated_at }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get();
   if (!rfp) return { ok: false, message: "That RFP doesn't exist." };
   const after = [input.method];
-  db.update(rfp_opportunities).set({ submission_method: after, updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).run();
+  const updated_at = new Date().toISOString();
+  db.update(rfp_opportunities).set({ submission_method: after, updated_at }).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).run();
   recordEvent(db, {
     correlation_id: input.rfp_id,
     rfp_id: input.rfp_id,
@@ -278,7 +279,8 @@ export function setSubmissionMethod(db: Db, input: { rfp_id: string; method: str
     reason: "Submission method said where the checks asked.",
     related_object_type: "rfp_opportunity",
     related_object_id: input.rfp_id,
-    metadata: { before: { submission_method: rfp.methods }, after: { submission_method: after } },
+    // The RFP's last change, both sides, so Undo this turn can put it back while nothing else has changed it (`rfp/details-undo`).
+    metadata: { before: { submission_method: rfp.methods }, after: { submission_method: after }, updated_at_before: rfp.updated_at, updated_at },
   });
   return { ok: true, message: portalExpected(after) ? "Recorded: submitted through a portal." : "Recorded. The portal checks don't apply." };
 }

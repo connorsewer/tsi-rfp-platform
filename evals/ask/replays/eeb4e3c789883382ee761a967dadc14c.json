@@ -1,0 +1,99 @@
+{
+ "key": "eeb4e3c789883382ee761a967dadc14c",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0f55e63180f0c653006accf0fb63e487d29c4f5c9834ffd0ad:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0f55e63180f0c653006accf0fb63e487d29c4f5c9834ffd0ad",
+     "reasoningEncryptedContent": "gAAAAABqzPD7rJMlc_Cr5wrt51QuZP59oW4Uoq1oOTMQ-6l4_nnYav_8XBmXNg0kwJc_8hDge1zTtO25svtLH0XLJnmV_JjWezcZvAR-quEPFnmg5CB5KDwn_GQrRYAvobjSffMudGNNzaP4330lSn5PdKSnuiQ4NxS0QUeSGKb8zf7FrMn53l835l1tIjUADFpVpoWhlkTNN-bYhGEleTaZEt3x9Hn4oWj2IHvsuZuD_V9Z4qb-mgVfTzDb1zgKpPNfpcJgzn7kFN8cwnUvJByEC8R-4QldYsiYFbI_jY9PtVoawgfFh3GYfGNaVzPbIci5lYR2DD1dfPnVjP1tIoED1o-Kav0Km54c8wgQXMzAY1qOSdaC20TLAUcnWggU9tF3Qvuz3HPNC07B8qlDzTQtHBt3CXq8JqbzLX9HmtL4wWJIwNPSseWlnvpeHgsX1leacqHIDpb4VrqFVxhUU6t9Da1w0BcQ6aik8c2YomYFiR3sa7ELow1eQDTLHI_PRJC8xZbH7v4ymHdtRL1AeLphGhv7vKy1WFUlT5-HJpO5GCz0QbC6pZg1WB2HrrB_tNBl23ZRURWI_M_Tg8AdL2fQnbum5VXwqXW7O82H480iLjx7LwKUv8d0pPG9iUIulCz12fgUnWieL-wiRI3Ye6ybfJtEPtSu8uSyOV5N3CjW1C-G14yWJ_o2qZYAIGFoev0fFZCdM7AHwlHXAs-zd6L6vkIlE77UIzlSm3478oNoV2kmCBALEWBl6socGu2B14a_LpTD4L_fw16_l-ZsMEMwx9M1_B55-42CsZEtZE-YimY_xNFOly5wsvV2CO5cCRAWfuVjI5KJAooB7GcGQta6PWDvP5tQQehzLec1OYO165ViYTeBt7VtTKfG_9Aud1641QZDPQl1Mfzi_7tG06dh_yROX7ApyavMHqzJRxjRqdXi1mPbyd4Y4G-_Ji2tdWmqsfvhf6uXvrnrXPDXvFoMYPu7Ylo1ZaxVnHlySu-vlFxKrXzn85dWfeQF82S8XaPhV-bFFrxOS-5WLGDORo8TXHWGtwmfEg1CCZZtdWLS1SbgRKRBxwDAEgC-jnkhhywgSuWK1nfPo25eHhf_dXET9LS4meoDq7inYtpYzhTF-rRcx6ZJCsK89ZWdbwUavJ9cdEfRORVxPbCF4k8Op2UAzHnoBXXt42L8V_e_Ho4ousnFbU_nM-dLvJAjhmazKlb5C61-60Mo"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0f55e63180f0c653006accf0fb63e487d29c4f5c9834ffd0ad:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0f55e63180f0c653006accf0fb63e487d29c4f5c9834ffd0ad",
+     "reasoningEncryptedContent": "gAAAAABqzPD8ceV6_05SH0-FNVpv_JhmEJSm8BjQY5K-4c8ZVr2844KzK1oJAApf9UwLSJsa9CE143t1Y2KQGJLOl-Uz-aKdaUudm-EnGbHiMkE-EvF0PZm2YA_BfTcnhfNIgoHS836EhJEP_oZexMmtP2vMQSptAQsaVV5-mXBRKCaoEQHNr45H2zf7p9j29f5Xon8Q6HSaYkWW4ZuZVCvUQ-gMxb6ElWtJMOG1UbJ7r0hPHMrdgpMkYDfOwkTsti_GDTZZ_K_xXk9GcGV5fRTEOTmNhP2VazMm6KaZ1QaOdDAxD617zZql_wQFko7oxhsjcbJCCc-xSY6bYFY5aDhpCB3nOSf2I6Ful-Z7ADX2pg59mMm8_4mSPJ6Bgxnt3w9DbgsSk08iSdg-HAZRTe5ii9SklGp7MjAfIYoGcsua6KQWuPqZKmEKfftJ9m6RagAJSEdiJ6REMqQ5lCStZTmX3GQvfABwq0suxQQF2_wDjt3ruxuBEaTaY5b36gl7DAaEYFfICVhzdYXF2xFnzNUh8HnQTD1mK-lEABCkHuAxQ6Qzo_g-hUojyhRvntVgPMWybGGj5Gpt5TEYsiC-U2ToBGCcPnX7iYAN_aWaK8jNtsBxm9dPjXUpjQuGevivKfOhex-HTVh_7MgVEwzNYl5z7HAOkztz4BclnjwJU_rJa1ZXKtEwSBUdEiilRuuc_lJ0shwdXH5YdQcebMaTRgUm2g9LSmB4IaSlkUD2H4topwv4XP6UDUP49Lo0BgYZNyChz0i_pgx1tiGChgmhF7BSABWzQeIwjZbD0imaGpiyVIsmVsGfqlPIvY5ydzYDfgYMOr8pqeqE2Ox1YzaW7n0z46wY9g0mjDQMI_TKXZTd5yiDUpgufLcb9oxyXzszFel2GlaWyP__0pYpI54zUtRePG56UngsyFZHj9mLeufthWke2p9ut6rZp9AopHko7TWfA8-nUAMFmnnuL2NdKXehjRjm6f10LY9rf3_ER0GFy1kGq5o73Cz0qkgH_4-vogqsPJfEbFiEHCqbK9lg8PTmmRDooFrOzYOac9WfKC2cvjVlXwkTVmLJlsio-LH-seq_wZj1Cwn6RZSrIhfJV_C0mKTyJvFVjE_780IjCNVpMNVEDKwaitW2FlFz1JJd68hnRHllPbkZuk9fZH5YuDwvPBv0H_piSCt3n6MIiKiA6-Af5CYLpeE4ag5Q_0QMhNILjZBcnu_ubAuEInp2cksyzFPaHfrXpsj_IYZnfdEkkAn3DvnuPy_1waD3UrTRQA8mnbdmwP3TboYdAcUoJvdY1cocEh2rnnnV8wB2PVSC8iWwBk2eZBD0lyM0HGo4cNMo-dqS2EgTuG6P6s0SyQGQHuzUyTDF4OrpP-Mq8VeNwz81zGwG8djbWUKBm3s_sQ77uSNcjs8GaApKdC1U-NNySW0RciT3bBEmk_sacXjRkdCywvr997e7oIjDOfOSSFx3aH5urGlIHcmM3bIm1qbUs7zi-jbgWPH_9JW2kyFZkwsyTqoJle48XVMmFGPiyGi7fhgh1dbwbIfGPOaiCjkPL3niaKyEKgyZVkCoFXBpyG5Rdu0m76Yf1vMNgNZfhD8LXxz5BsHtbIusuDUkcJua7hPOSQLcvYouGFXM7sch7cOswJ7o9-lZWCKSl71GEMitH0PyFBWV7JhqjqirkJdMSkawh5OuKDp11_4sTilyQ8rx8mPxc083MVPx6ZWyJWfLafxFcJHeWwziy-ojEKJ-f5tUDGAvnOtitm44ljMbwcNW4Zq-lh1JnDFwdX1Img8OmPx4MciCwHJh_Wjqki7T2MLFv0S6ccAhMyHAuDgmph8-L07-DkdNqt3VBUlvUA-ceYUzhf41HFsxt5H7l5Du8HYCpa3-GqTD5jOJXxAxZRKP6_Erjpof34F7msWZR5zUqxro9DsAGqfyVr1-SalX69IlAutAQg3lmwY6-rGzQrrmki7oymyyrL7zPKOCeYp2yc0euxLKCsaJ5dnr8Jkh_urBmdNoY9H_l4UNIVWUO0nvmRjQLBDgRKf_4joUjUetSG-0BKUzeLG1UF12ouXlI-mWbIDycLHGSRo28t0qqtjsC4wXhN7c23hfG3ei9GsPh_4qcb3cC-niioq07ltmyNcUbL4uOnl4Qq5joAzYYpobGeSv3vmnfOSYFuzvdEyXEsCLNza3PT2gYh68iKGefmV-ABb88c4-1aqtqy17pAEKQAdEv-AEswemhBV9pPa2VAh-n1rgGDXBFgugfc30qAJ62vPeKDBp_YT7pyOKdQPmWzoVcASpe0CeR3-f3C1203_xElDdQIX-6n-0PAhWUtcgnJyKwY-7J6nxM-GdhbnqbCuMClE="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_bxFlONKicbRQqBRKCXKT44Gg",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bxFlONKicbRQqBRKCXKT44Gg",
+   "delta": "{\"query\":\"Canadian data residency City data storage Canada collection services hosting backups subcontractors\",\"limit\":5}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_bxFlONKicbRQqBRKCXKT44Gg"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_bxFlONKicbRQqBRKCXKT44Gg",
+   "toolName": "library_search",
+   "input": "{\"query\":\"Canadian data residency City data storage Canada collection services hosting backups subcontractors\",\"limit\":5}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0f55e63180f0c653006accf0fc5c5487d28bbc58dd2535eb86"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12762,
+     "noCache": 3,
+     "cacheRead": 11872,
+     "cacheWrite": 887
+    },
+    "outputTokens": {
+     "total": 101,
+     "text": 36,
+     "reasoning": 65
+    },
+    "raw": {
+     "input_tokens": 12762,
+     "input_tokens_details": {
+      "cache_write_tokens": 887,
+      "cached_tokens": 11872
+     },
+     "output_tokens": 101,
+     "output_tokens_details": {
+      "reasoning_tokens": 65
+     },
+     "total_tokens": 12863
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f55e63180f0c653006accf0fa89d087d2802cac1b8f54a0c2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

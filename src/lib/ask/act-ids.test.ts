@@ -48,11 +48,15 @@ const SOURCES: Record<string, Source[]> = {
   // The library's Inbox and Suggested owners (slice B).
   candidate_id: [{ file: `${VIEW}/library-inbox.ts`, returns: /answers: open\.slice\(0, LIST_MAX\)\.map\(\(c\) => \{\n        const w = wordsOf\(c\);\n        return \{\n          id: c\.id,/ }],
   proposal_id: [{ file: `${VIEW}/library-inbox.ts`, returns: /edits: proposals\.map\(\(p\) => \(\{\n          id: p\.id,/ }],
-  person_id: [{ file: `${VIEW}/library-owners.ts`, returns: /experts: s\.groups\.map\(\(g\) => \(\{ person_id: g\.person_id,/ }],
   request_id: [{ file: `${VIEW}/agents.ts`, returns: /id: r\.request_id,/ }],
   requirement_id: [
     { file: SEARCH, returns: /questions: r\.requirements\.map\(entry\("buyer_file"\)\),/ },
     { file: `${VIEW}/requirements.ts`, returns: /function row\(r: RequirementView, lines: Lines\) \{[^]*?return \{\n    id: r\.id,/ },
+  ],
+  // A file on Files and checks, and an addendum to check, by the id the page lists it under (slice C).
+  package_item_id: [
+    { file: `${VIEW}/package.ts`, returns: /files: p\.items\.map\(\(i\) => \{[^]*?return \{\n          id: i\.package_item_id,/ },
+    { file: `${VIEW}/package.ts`, returns: /addenda_to_check: p\.addenda\.map\(\(a\) => \(\{\n        id: a\.package_item_id,/ },
   ],
   // Several rows at once, as the Requirements list returns them.
   requirement_ids: [{ file: `${VIEW}/requirements.ts`, returns: /rows: matches\.map\(\(r\) => row\(r, lines\)\)/ }],
@@ -65,12 +69,24 @@ const SOURCES: Record<string, Source[]> = {
     { file: `${VIEW}/library-facts.ts`, returns: /library_proposes: factProposals\(db\)\.map\(\(p\) => \(\{\n        key: p\.key,/ },
     { file: `${VIEW}/registry.ts`, returns: /library_proposes: factProposals\(db\)\.map\(\(p\) => \(\{\n        key: p\.key,/ },
   ],
+  // Conversion slice D: an RFP's lead and writers, and the person an expert-directory act names, come from the People list.
+  lead_id: [{ file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ }],
+  writer_id: [{ file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ }],
+  proposal_writer_ids: [{ file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ }],
+  person_id: [
+    { file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ },
+    // The expert map's suggested owners, on Suggested owners (slice B).
+    { file: `${VIEW}/library-owners.ts`, returns: /experts: s\.groups\.map\(\(g\) => \(\{ person_id: g\.person_id,/ },
+  ],
 };
 
 /** Ids an act takes that no view or search returns, each with where it comes from instead. */
 const ELSEWHERE: Record<string, string> = {
   scope_id: "A fact value's scope is an RFP's id or a line of business, both read on Facts beside the value.",
   to: "Only a person picked with @ in the person's own message (S2d-3); a found or read id is refused.",
+  // Conversion slice D.
+  zoho_record_id: "Today's button sends it; Ask sends null, which takes the RFP's one open \"same RFP?\" question, named on the RFP's page.",
+  job_id: "Only the status line's own buttons send it; Ask leaves it out and the act takes the step stopped on the line (slice C).",
 };
 
 const idFields = () =>

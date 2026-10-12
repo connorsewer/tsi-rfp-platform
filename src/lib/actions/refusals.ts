@@ -39,6 +39,16 @@ const VERSIONED: Record<string, string> = {
   kickoff: "the kick-off",
   policy_values: "the policy",
   rfp_opportunities: "the RFP's deadline",
+  // Conversion slice D.
+  rfps: "the RFP list",
+  rfp_owners: "the RFP's owners",
+  rfp_details: "the RFP's details",
+  rfp_state: "the RFP's stage",
+  crm_match: "the CRM match",
+  people: "the person",
+  domain_owners: "the subject area",
+  leaver: "the leaver's questions",
+  recheck: "the entries due",
   section: "the section",
   drafting: "the questions to draft",
   content_items: "the library entry",
@@ -67,6 +77,8 @@ export const REFUSALS = {
   role_super_admin: () => ({ code: "not_allowed", did: "That change wasn't made", why: "it's a super admin's to make", next: "A super admin can make it on its page." }),
   // D-132: an RFP no row has and someone else's practice RFP read alike.
   act_rfp_missing: () => ({ code: "invalid_input", did: "That change wasn't made", why: "that RFP can't be found", next: "Open it from RFPs and make the change there." }),
+  // Conversion slice D: a person an act names who isn't on People.
+  person_missing: () => ({ code: "invalid_input", did: "That change wasn't made", why: "that person isn't on People", next: "Open People and pick them there." }),
   closed: (a: { state: string | null | undefined }) => ({
     code: "rfp_closed",
     did: "Nothing on this RFP changes",
@@ -162,6 +174,11 @@ export const REFUSALS = {
   undo_run_going: () => ({ code: "invalid_input", did: "Nothing was undone", why: "a run this turn started is still going", next: "Undo it once that finishes." }),
   undo_nothing_left: () => ({ code: "moved_on", did: "Nothing was undone", why: "nothing from this turn is left to undo", next: "What it changed is already back as it was." }),
   undo_all_kept: () => ({ code: "moved_on", did: "Nothing was undone", why: "nothing this turn changed can be undone from here", next: "Each change below says why. Change it on its page instead." }),
+
+  // Slice C (Package, Submission, Decision): an act that would change nothing, and a background step's state.
+  act_no_change: (a: { what: string }) => ({ code: "invalid_input", did: "Nothing was changed", why: `${a.what.replace(/^./, (c) => c.toLowerCase())} already reads that way`, next: "Say what should be different." }),
+  step_running: (a: { step: string }) => ({ code: "invalid_input", did: "Nothing was started", why: `${a.step.replace(/^The /, "the ")} is already running`, next: "Its result shows on the RFP when it's back." }),
+  step_not_stopped: () => ({ code: "invalid_input", did: "Nothing was changed", why: "no step is stopped on this RFP's status line", next: "The status line shows what is running now." }),
 
   // ------------------------------------------------------------------ Ask's tables kept on Insights (D-191)
   insight_full: (a: { max: number }) => ({ code: "invalid_input", did: "That table wasn't added", why: `Insights holds ${a.max} of your tables`, next: "Remove one first." }),

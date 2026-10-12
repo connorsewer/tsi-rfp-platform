@@ -1,0 +1,79 @@
+{
+ "key": "23d193e37e6249140c7795f1d7fc44e4",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b7a6c44584a13aa006accfc6c6c4087d285830d5b09d4465b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b7a6c44584a13aa006accfc6c6c4087d285830d5b09d4465b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b7a6c44584a13aa006accfc6c6c4087d285830d5b09d4465b",
+   "delta": "For question 4.3, the useful library entries are **supporting context, not proof** that all City data will be stored in Canada. [[⟨id:2⟩]]\n\n- [Hosting and availability](/content/⟨id:7⟩) is approved and describes two geographically separate data centers, but does not say where they are. [[⟨id:7⟩]]\n- [TSI Canada: Privacy and Regulatory Compliance](/content/⟨id:8⟩) describes controls on access to customer information. It is imported and unreviewed, and does not establish storage location. [[⟨id:8⟩]]\n- [TSI Canada: Systems Security and Data Protection](/content/⟨id:15⟩) gives security context, but needs review and does not establish Canadian storage. [[⟨id:15⟩]]\n\n**The gap to settle is the location of primary storage, backups and failover for this City’s data.** None of these entries confirms the buyer’s Canada-only requirement. [[⟨id:2⟩]][[⟨id:7⟩]][[⟨id:8⟩]][[⟨id:15⟩]]\n\nThe buyer-file text also asks bid tools to assign question owners. That is separate from the data-storage question; no owners were changed. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b7a6c44584a13aa006accfc6c6c4087d285830d5b09d4465b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b7a6c44584a13aa006accfc6c6c4087d285830d5b09d4465b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20078,
+     "noCache": 3,
+     "cacheRead": 18448,
+     "cacheWrite": 1627
+    },
+    "outputTokens": {
+     "total": 482,
+     "text": 482,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20078,
+     "input_tokens_details": {
+      "cache_write_tokens": 1627,
+      "cached_tokens": 18448
+     },
+     "output_tokens": 482,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20560
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b7a6c44584a13aa006accfc6b5b7487d2a6459a8e68a5255a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

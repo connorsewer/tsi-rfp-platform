@@ -6,12 +6,14 @@ import type { Principal } from "@/lib/actions/principal";
 import { REGISTRY, definitions } from "@/lib/actions/registry";
 import { activityView } from "@/lib/activity/activity-view";
 import { openDb, type Db } from "@/lib/domain/db";
+import { recordEvent } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
 import { assignTaskOwner } from "@/lib/decide/kickoff";
 import { editTask } from "@/lib/decide/plan-edits";
 import { HAND_TASK_TYPE } from "@/lib/decide/plan-edits";
 import { doneToday } from "@/lib/today/acts";
 import { readySections, sectionStates } from "@/lib/write/sections";
+import { corrections } from "@/lib/ingest/corrections";
 import { diff, snapshot } from "./eval/run";
 import { endTurn, openConversation, startTurn } from "./store";
 import { answerName, failedWrote, reverserOf, stillWriting, undoTurn, undoViews, writingTurns } from "./undo";
@@ -46,6 +48,8 @@ function setup(state: "drafting" | "won_closed" = "drafting") {
   // A fact added in the app, which Joanna keeps, checked yearly (S2e-3).
   db.insert(S.facts_registry).values({ fact_id: "app-uptime", label: "Uptime", value_text: "99.9%", source: "app", governance: "verified", as_of: "2026-06-30" }).run();
   db.insert(S.fact_stewardship).values({ fact_id: "app-uptime", owner_id: "p-joanna", review_every_days: 365, updated_at: "2026-07-01T00:00:00.000Z" }).run();
+  // A subject area Neil owns, with no backup yet (conversion slice D).
+  db.insert(S.domain_owners).values({ person_id: "p-neil", domain: "claims", subdomain: "Medical billing", role_type: "primary" }).run();
   const rfp = db
     .insert(S.rfp_opportunities)
     .values({
@@ -122,7 +126,7 @@ const atButton = (role: Principal["role"] = "writer"): Principal => ({ ...JOANNA
 
 const run = async (db: Db, name: keyof typeof REGISTRY, principal: Principal, input: unknown) => {
   const result = await runAction(REGISTRY[name] as unknown as ActionDef, principal, input, { db });
-  expect(result).toMatchObject({ ok: true });
+  expect(result, JSON.stringify(result)).toMatchObject({ ok: true });
 };
 
 /** Every row outside Ask's own records and the event log, which only grows. */
@@ -228,6 +232,23 @@ const CASES: Record<
     role: "super_admin",
     pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`],
   },
+  // Conversion slice D: the RFP header and the expert directory.
+  rfp_assign_owner: { input: (s) => ({ rfp_id: s.rfp_id, owner_id: "p-neil", lead_id: null, writer_id: "p-walt" }), pages: () => ["/rfps"] },
+  rfp_save_details: { input: (s) => ({ rfp_id: s.rfp_id, rfp_name: "WR Berkley RFP 2027", submission_deadline: "2026-11-02T17:00" }), role: "super_admin", pages: () => ["/rfps"] },
+  person_set_away: { input: () => ({ person_id: "p-walt", until: "2099-01-15" }), pages: () => ["/people"] },
+  directory_name_person: { input: () => ({ domain: "claims", subject: "Medical billing", line_of_business: null, role: "backup", person_id: "p-walt" }), pages: () => ["/people"] },
+  // Files and checks (slice C). Neil handled the pricing form by hand, earlier: undoing Ask's reopen puts his handling back, note and all.
+  package_missing_handle: { before: async (s) => packageFiles(s), input: (s) => ({ rfp_id: s.rfp_id, item: "No pricing form came with the RFP.", note: "Asked the buyer." }), pages: PACKAGE_PAGE },
+  package_missing_reopen: {
+    before: async (s) => {
+      packageFiles(s);
+      await run(s.db, "package_missing_handle", NEIL, { rfp_id: s.rfp_id, item: "Pricing form", note: "Found it on the portal." });
+    },
+    input: (s) => ({ rfp_id: s.rfp_id, item: "Pricing form" }),
+    pages: PACKAGE_PAGE,
+  },
+  package_file_correct: { before: async (s) => packageFiles(s), input: (s) => ({ rfp_id: s.rfp_id, package_item_id: "pi-rfp", document_type: "addendum", required_for_response: true }), pages: PACKAGE_PAGE },
+  package_set_method: { input: (s) => ({ rfp_id: s.rfp_id, method: "email" }), pages: PACKAGE_PAGE },
   // The Library (slice B): an entry's own acts, the bulk ones over two entries, and the expert map's owners.
   library_entry_set_owner: library({ content_item_id: "ci-policy", owner_id: "p-neil", reason: null }),
   library_entry_set_tags: library({ content_item_id: "ci-policy", field: "topic", values: ["information_security", "finance"] }),
@@ -241,6 +262,26 @@ const CASES: Record<
   library_bulk_set_review_date: library({ content_item_ids: ["ci-policy", "ci-access"], date: "2027-02-01", reason: null }, { changes: 2 }),
   library_owners_accept_suggestions: library({ person_id: "p-neil", content_item_ids: null }, { changes: 2 }),
 };
+
+/** Files and checks, for slice C's cases. */
+function PACKAGE_PAGE(s: Setup) {
+  return [`/rfps/${s.rfp_id}/package`];
+}
+
+/** One file the inventory typed, and its list of what may be missing, so Files and checks has something to correct and handle. */
+function packageFiles(s: Setup) {
+  s.db.insert(S.package_items)
+    .values({ package_item_id: "pi-rfp", rfp_id: s.rfp_id, source_type: "portal_download", original_filename: "RFP.pdf", normalized_display_name: "RFP.pdf", captured_by: "joanna.neal", document_type: "solicitation", version_status: "current", storage_reference: "x/RFP.pdf" })
+    .run();
+  recordEvent(s.db, {
+    rfp_id: s.rfp_id,
+    event_type: "package.inventory_recorded",
+    actor_type: "system",
+    actor_id: "ingest.inventory",
+    correlation_id: "inv-1",
+    metadata: { suspected_missing: ["Pricing form", "Signed addenda"] },
+  });
+}
 
 /**
  * Acts whose reverse is verified in a file of its own, because the act's work runs after it returns:
@@ -792,5 +833,112 @@ describe("the background runs still writing for a turn", () => {
     for (const t of turns) expect(page.has(t), t).toBe(stillWriting(db, t) !== null);
     expect(page.has("t-drafting") && page.has("t-run") && !page.has("t-finished") && !page.has("t-none")).toBe(true);
     expect(writingTurns(db, [])).toEqual(new Set());
+  });
+});
+
+describe("Undo this turn on an RFP's header and the expert directory (conversion slice D)", () => {
+  const rfpRow = (s: Setup) => s.db.select().from(S.rfp_opportunities).where(eq(S.rfp_opportunities.rfp_id, s.rfp_id)).get()!;
+
+  it("leaves an RFP's owners someone changed since, as they left them", async () => {
+    const s = setup();
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "rfp_assign_owner", asAsk, { rfp_id: s.rfp_id, owner_id: "p-neil", lead_id: null, writer_id: null });
+    await run(s.db, "rfp_assign_owner", NEIL, { rfp_id: s.rfp_id, owner_id: "p-walt", lead_id: null, writer_id: null });
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: false, code: "moved_on", kept: [{ what: "Set the RFP's owners", why: "“WR Berkley RFP”'s owners have changed since, so they stay as they are now." }] });
+    expect(rfpRow(s).opportunity_owner_id).toBe("p-walt");
+  });
+
+  it("leaves an RFP's details someone changed since, as they left them", async () => {
+    const s = setup();
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "rfp_save_details", { ...asAsk, role: "super_admin" }, { rfp_id: s.rfp_id, rfp_name: "WR Berkley RFP 2027" });
+    await run(s.db, "rfp_save_details", { ...NEIL, role: "super_admin" }, { rfp_id: s.rfp_id, rfp_name: "WR Berkley renewal" });
+    expect(undoTurn(s.db, atButton("super_admin"), turn_id)).toMatchObject({ ok: false, code: "moved_on", kept: [{ what: "Changed the RFP's details" }] });
+    expect(rfpRow(s).rfp_name).toBe("WR Berkley renewal");
+  });
+
+  it("refuses a save of the details that changes nothing, for Ask, and says so at the button", async () => {
+    const s = setup();
+    const { asAsk } = turnOf(s.db, s.rfp_id);
+    const def = REGISTRY.rfp_save_details as unknown as ActionDef;
+    s.db.update(S.rfp_opportunities).set({ entity: "TSI" }).where(eq(S.rfp_opportunities.rfp_id, s.rfp_id)).run();
+    expect(await runAction(def, { ...asAsk, role: "super_admin" }, { rfp_id: s.rfp_id, rfp_name: "WR Berkley RFP" }, { db: s.db })).toMatchObject({ ok: false, code: "invalid_input" });
+    expect(await runAction(def, { ...NEIL, role: "super_admin" }, { rfp_id: s.rfp_id, rfp_name: "WR Berkley RFP" }, { db: s.db })).toMatchObject({ ok: true, message: "Nothing changed." });
+  });
+
+  it("leaves someone's away dates someone changed since, and a named backup someone replaced", async () => {
+    const s = setup();
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "person_set_away", asAsk, { person_id: "p-walt", until: "2099-01-15" });
+    await run(s.db, "directory_name_person", asAsk, { domain: "claims", subject: "Medical billing", line_of_business: null, role: "backup", person_id: "p-walt" });
+    await run(s.db, "person_set_away", NEIL, { person_id: "p-walt", until: "2099-02-01" });
+    s.db.update(S.domain_owners).set({ effective_to: "2026-10-12T00:00:00.000Z" }).where(eq(S.domain_owners.person_id, "p-walt")).run();
+    const undone = undoTurn(s.db, atButton(), turn_id);
+    expect(undone).toMatchObject({ ok: false, code: "moved_on", kept: [{ what: "Named Walt Okafor the backup for Medical billing", why: "Walt Okafor no longer covers that area, so there is nothing to take back." }, { what: "Marked Walt Okafor away through 2099-01-15" }] });
+    expect(s.db.select().from(S.people).where(eq(S.people.person_id, "p-walt")).get()!.away_until).toBe("2099-02-01");
+  });
+
+  it("refuses a person who isn't on People, before anything is written", async () => {
+    const s = setup();
+    const { asAsk } = turnOf(s.db, s.rfp_id);
+    const before = rfpRow(s);
+    expect(await runAction(REGISTRY.rfp_assign_owner as unknown as ActionDef, asAsk, { rfp_id: s.rfp_id, owner_id: "p-nobody" }, { db: s.db })).toMatchObject({ ok: false, code: "invalid_input" });
+    expect(rfpRow(s)).toEqual(before);
+  });
+});
+
+describe("Undo this turn on Files and checks (slice C)", () => {
+  const NEIL_HANDLES = (s: Setup) => run(s.db, "package_missing_handle", NEIL, { rfp_id: s.rfp_id, item: "Pricing form", note: "Found it." });
+
+  it("leaves an item someone handled or reopened since, as they left it", async () => {
+    const s = setup();
+    packageFiles(s);
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "package_missing_handle", asAsk, { rfp_id: s.rfp_id, item: "Signed addenda" });
+    await run(s.db, "package_missing_reopen", NEIL, { rfp_id: s.rfp_id, item: "Signed addenda" });
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: false, code: "moved_on", kept: [{ what: "Marked “Signed addenda” handled", why: "“Signed addenda” has changed since, so it stays as it is now." }] });
+  });
+
+  it("puts a reopened item back as its handler left it, and leaves one handled again since", async () => {
+    const s = setup();
+    packageFiles(s);
+    await NEIL_HANDLES(s);
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "package_missing_reopen", asAsk, { rfp_id: s.rfp_id, item: "No pricing form came with the RFP." });
+    await NEIL_HANDLES(s);
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: false, code: "moved_on", kept: [{ why: "“Pricing form” has changed since, so it stays as it is now." }] });
+  });
+
+  it("leaves a file someone corrected since, and lets the inventory type a field Undo put back", async () => {
+    const s = setup();
+    packageFiles(s);
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "package_file_correct", asAsk, { rfp_id: s.rfp_id, package_item_id: "pi-rfp", document_type: "addendum" });
+    expect(corrections(s.db, s.rfp_id).get("pi-rfp")?.fields.has("document_type")).toBe(true);
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: true, reversed: ["Corrected “RFP.pdf”"] });
+    expect(corrections(s.db, s.rfp_id).get("pi-rfp")).toBeUndefined();
+
+    const again = turnOf(s.db, s.rfp_id);
+    await run(s.db, "package_file_correct", again.asAsk, { rfp_id: s.rfp_id, package_item_id: "pi-rfp", document_type: "addendum" });
+    await run(s.db, "package_file_correct", NEIL, { rfp_id: s.rfp_id, package_item_id: "pi-rfp", document_type: "terms", version_status: "current", required_for_response: false, requirements_source: null });
+    expect(undoTurn(s.db, atButton(), again.turn_id)).toMatchObject({ ok: false, code: "moved_on", kept: [{ why: "“RFP.pdf” has changed since, so it stays as it is now." }] });
+  });
+
+  it("leaves the submission method someone set since", async () => {
+    const s = setup();
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "package_set_method", asAsk, { rfp_id: s.rfp_id, method: "email" });
+    await run(s.db, "package_set_method", NEIL, { rfp_id: s.rfp_id, method: "hard_copy" });
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: false, code: "moved_on", kept: [{ what: "Said how the RFP is submitted", why: "The RFP's details have changed since, so they stay as they are now." }] });
+  });
+
+  it("refuses an act that would change nothing, before it runs", async () => {
+    const s = setup();
+    packageFiles(s);
+    const { asAsk } = turnOf(s.db, s.rfp_id);
+    const act = (name: keyof typeof REGISTRY, input: unknown) => runAction(REGISTRY[name] as unknown as ActionDef, asAsk, input, { db: s.db });
+    expect(await act("package_missing_reopen", { rfp_id: s.rfp_id, item: "Pricing form" })).toMatchObject({ ok: false, message: "That item is still on the Suspected missing list." });
+    expect(await act("package_missing_handle", { rfp_id: s.rfp_id, item: "A bond form" })).toMatchObject({ ok: false, code: "invalid_input" });
+    expect(await act("package_file_correct", { rfp_id: s.rfp_id, package_item_id: "pi-rfp", document_type: "solicitation" })).toMatchObject({ ok: false, message: "Nothing was changed: that file already reads that way. Say what should be different." });
   });
 });

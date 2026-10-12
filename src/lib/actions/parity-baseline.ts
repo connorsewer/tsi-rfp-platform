@@ -17,28 +17,10 @@ export const NOT_YET: readonly string[] = [
   "app/intake/actions.ts createIntake",
   "app/intake/actions.ts review",
   "app/intake/actions.ts routeLinkAgain",
-  // app/rfps/[rfp_id]/chain-actions.ts
-  "app/rfps/[rfp_id]/chain-actions.ts dismissStepAction",
-  "app/rfps/[rfp_id]/chain-actions.ts retryStepAction",
   // app/rfps/[rfp_id]/crm-actions.ts
   "app/rfps/[rfp_id]/crm-actions.ts createCrmRecordAction",
-  // app/rfps/[rfp_id]/decision/actions.ts
-  "app/rfps/[rfp_id]/decision/actions.ts reviseBidDecision",
-  "app/rfps/[rfp_id]/decision/actions.ts runDecisionPackage",
-  "app/rfps/[rfp_id]/decision/actions.ts runTierRecommendation",
-  "app/rfps/[rfp_id]/decision/actions.ts submitBidDecision",
-  "app/rfps/[rfp_id]/decision/actions.ts submitPreDecisionAuthorization",
   // app/rfps/[rfp_id]/extraction/actions.ts
   "app/rfps/[rfp_id]/extraction/actions.ts confirmExtractedField",
-  // app/rfps/[rfp_id]/package/actions.ts
-  "app/rfps/[rfp_id]/package/actions.ts attest",
-  "app/rfps/[rfp_id]/package/actions.ts checkAddendumAction",
-  "app/rfps/[rfp_id]/package/actions.ts confirmChecks",
-  "app/rfps/[rfp_id]/package/actions.ts correctFile",
-  "app/rfps/[rfp_id]/package/actions.ts handleMissingAction",
-  "app/rfps/[rfp_id]/package/actions.ts inventory",
-  "app/rfps/[rfp_id]/package/actions.ts reopenMissingAction",
-  "app/rfps/[rfp_id]/package/actions.ts setMethodAction",
   // app/rfps/[rfp_id]/qa/actions.ts
   "app/rfps/[rfp_id]/qa/actions.ts askBuyerAction",
   "app/rfps/[rfp_id]/qa/actions.ts dropAddendumAnswerAction",
@@ -84,17 +66,4 @@ export const NOT_YET: readonly string[] = [
   "app/settings/people/actions.ts setAreaCover",
   // app/settings/system/portals/actions.ts
   "app/settings/system/portals/actions.ts runPortalWatch",
-  // app/today/directory-actions.ts
-  "app/today/directory-actions.ts moveLeaverWork",
-  "app/today/directory-actions.ts nameDirectoryPerson",
-  "app/today/directory-actions.ts setPersonAway",
-  // app/today/recheck-actions.ts
-  "app/today/recheck-actions.ts makeRecheckPacket",
-  // app/work/actions.ts
-  "app/work/actions.ts assignOwner",
-  "app/work/actions.ts createRfp",
-  "app/work/actions.ts decideCrmMatchAction",
-  "app/work/actions.ts saveRfpDetails",
-  "app/work/actions.ts setRfpClosed",
-  "app/work/actions.ts settlePastDeadlineAction",
 ];

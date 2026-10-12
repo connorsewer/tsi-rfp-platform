@@ -3,6 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { recordEvent } from "@/lib/domain/events";
+import { withoutReversed } from "@/lib/actions/reverse";
 
 /**
  * D-151. The inventory's "Suspected missing" list, and a person clearing an item once it is handled
@@ -71,12 +72,15 @@ export function missingState(db: Db, rfp_id: string): MissingState {
     .get();
   const suspected = ((inventory?.metadata.suspected_missing as string[] | undefined) ?? []).filter((s) => typeof s === "string" && s.trim());
   const latest = new Map<string, typeof workflow_events.$inferSelect>();
-  for (const e of db
-    .select()
-    .from(workflow_events)
-    .where(and(eq(workflow_events.rfp_id, rfp_id), inArray(workflow_events.event_type, ["package.missing_handled", "package.missing_reopened"])))
-    .orderBy(asc(workflow_events.sequence))
-    .all()) {
+  // A handling or reopening Undo this turn took back reads as never made, so the item is as it was before it.
+  for (const e of withoutReversed(
+    db
+      .select()
+      .from(workflow_events)
+      .where(and(eq(workflow_events.rfp_id, rfp_id), inArray(workflow_events.event_type, ["package.missing_handled", "package.missing_reopened"])))
+      .orderBy(asc(workflow_events.sequence))
+      .all(),
+  )) {
     const item = e.metadata.item;
     if (typeof item === "string") latest.set(missingKey(item), e);
   }

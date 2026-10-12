@@ -483,6 +483,13 @@ describe("a confirm act an agent asks its person to do on its page (D-189, S2f-2
       review_link_send_to_owners: { ...any, content_item_ids: ["c-1"], fallback_person_id: null, due_at: null, note: "Check it." },
       review_link_create: { ...any, response_item_id: "a-1", reviewer_person_id: "p-1", requested_action: null, due_at: null },
       review_link_withdraw: { ...any, review_id: "r-1" },
+      // Conversion slice D: a recheck link is a person's to make on Today.
+      recheck_packet_make: { owner_id: "p-1" },
+      // Slice C: the Triage attestation, a stage's check, the pursue decision and pre-decision work.
+      package_attest: { ...any, portal_name: "Bonfire", portal_url: null, downloadable_files_checked: true, known_gaps: [], access_blockers: [], note: "", submission_method: null },
+      stage_checks_confirm: { ...any, stage: "draft", key: "portal_sections", note: "" },
+      bid_decision_record: { ...any, decision: "pursue", decision_source: "standard_owner_decision", rationale: "Fits.", next_action: "Plan it.", conditions: [], decision_package_id: null, override_reason: "", evidence_reference_ids: [], decision_owner_id: "" },
+      pre_decision_authorize: { ...any, effort_cap_hours: 8, escalation_owner_id: "", rationale: "Start the pricing early." },
       // The library's confirm acts (slice B): no RFP, so their page is the Library's own.
       library_entry_decide_trust: { content_item_id: "c-1", choice: "approve_trusted", note: null, conditions: null },
       library_entry_edit_approve: { content_item_id: "c-1", title: null, body: "New words.", note: null, base_version: null },
@@ -498,8 +505,11 @@ describe("a confirm act an agent asks its person to do on its page (D-189, S2f-2
     // Whatever a preview could carry: what it shows, a token path, links.
     for (const def of definitions().filter((d) => askable(d) && d.preview)) previews.set(def.name, () => ({ says: `Do ${def.name}`, shows: { secret: "shown" }, path: "/r/token", links: ["/r/token"] }));
     try {
-      for (const def of definitions().filter(askable)) {
-        const asked = (await ask(db, agent, def.name, inputs[def.name])) as Asked;
+      // More acts than one agent may hold open at once (the conversion waves): a fresh key for each 20.
+      let holder = agent;
+      for (const [i, def] of definitions().filter(askable).entries()) {
+        if (i && i % MAX_OPEN_REQUESTS_PER_AGENT === 0) holder = key(db, ["read", "ask"]);
+        const asked = (await ask(db, holder, def.name, inputs[def.name])) as Asked;
         expect(asked, def.name).toEqual({ says: previews.has(def.name) ? `Do ${def.name}` : def.title, request_id: expect.any(String), open_in_app: actPagePath(def.name, rfp.rfp_id) });
         // The page opens as it always does: nothing from the input rides in its address.
         expect(asked.open_in_app, def.name).not.toMatch(/[?#]/);

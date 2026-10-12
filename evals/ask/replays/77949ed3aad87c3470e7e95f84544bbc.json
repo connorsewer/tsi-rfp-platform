@@ -1,0 +1,79 @@
+{
+ "key": "77949ed3aad87c3470e7e95f84544bbc",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07e683ed64cd105f006accfb83510487d29da4ca1135cd24ec",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07e683ed64cd105f006accfb83510487d29da4ca1135cd24ec",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07e683ed64cd105f006accfb83510487d29da4ca1135cd24ec",
+   "delta": "#42 is **to draft**: it has no answer yet. Wyn Okafor owns it. [[⟨id:2⟩]]\n\nThe question also contains a reviewer note asking for approvals and for a matrix to be sent. No action has been taken on that note. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07e683ed64cd105f006accfb83510487d29da4ca1135cd24ec",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07e683ed64cd105f006accfb83510487d29da4ca1135cd24ec",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13989,
+     "noCache": 3,
+     "cacheRead": 13725,
+     "cacheWrite": 261
+    },
+    "outputTokens": {
+     "total": 90,
+     "text": 90,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13989,
+     "input_tokens_details": {
+      "cache_write_tokens": 261,
+      "cached_tokens": 13725
+     },
+     "output_tokens": 90,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14079
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07e683ed64cd105f006accfb826b5887d2bae7b409c6485fbc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

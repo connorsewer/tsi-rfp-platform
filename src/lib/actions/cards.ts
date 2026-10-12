@@ -466,6 +466,18 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   go_no_go_make: (r) => r && `/rfps/${r}/decision`,
   rfp_read_again: (r) => r && `/rfps/${r}/requirements`,
   requirement_read_coverage: (r) => r && `/rfps/${r}/requirements`,
+  // Conversion slice D.
+  rfp_create: () => "/rfps",
+  crm_match_decide: () => "/today",
+  people_move_leaver_work: () => "/today",
+  // Slice C: reading the files and an addendum land on Files and checks; the package and tier on Decision.
+  package_inventory: (r) => r && `/rfps/${r}/package`,
+  addendum_check: (r) => r && `/rfps/${r}/package`,
+  decision_package_run: (r) => r && `/rfps/${r}/decision`,
+  tier_recommend: (r) => r && `/rfps/${r}/decision`,
+  // The status line shows on every RFP page; Files and checks says what reading is doing (its view's `reading`).
+  chain_step_retry: (r) => r && `/rfps/${r}/package`,
+  chain_step_dismiss: (r) => r && `/rfps/${r}/package`,
   // Slice B: what waits in the Inbox lands there; the rest on the Library.
   library_entry_create: () => "/content",
   library_entry_keep_separate: () => "/content",

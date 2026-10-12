@@ -29,6 +29,18 @@ export const ACT_PAGE: Record<string, string> = {
   fact_change_value: "/content/facts",
   fact_adopt_proposal: "/content/facts",
   fact_dismiss_proposal: "/content/facts",
+  // Conversion slice D: an RFP's header and Today.
+  rfp_save_details: "/rfps/[rfp_id]",
+  rfp_close: "/rfps/[rfp_id]",
+  rfp_reopen: "/rfps/[rfp_id]",
+  rfp_settle_past_deadline: "/rfps/[rfp_id]",
+  recheck_packet_make: "/today",
+  // Slice C: the Triage attestation, a stage's checks, and the bid decision (rule 12).
+  package_attest: "/rfps/[rfp_id]/package",
+  stage_checks_confirm: "/rfps/[rfp_id]/submission",
+  bid_decision_record: "/rfps/[rfp_id]/decision",
+  bid_decision_revise: "/rfps/[rfp_id]/decision",
+  pre_decision_authorize: "/rfps/[rfp_id]/decision",
   // Slice B: trust decisions on To review, the Library's other confirm and line acts on the Library.
   library_entry_decide_trust: "/content/review",
   library_entry_edit_approve: "/content/review",
@@ -57,6 +69,10 @@ const PAGE_NAME: Record<string, string> = {
   "/rfps/[rfp_id]/drafting/changes": "Proposed changes",
   "/rfps/[rfp_id]/drafting/library": "Library used",
   "/content/facts": "Facts",
+  "/rfps/[rfp_id]": "The RFP",
+  "/today": "Today",
+  "/rfps/[rfp_id]/package": "Files and checks",
+  "/rfps/[rfp_id]/decision": "Decision",
   "/content": "Library",
   "/content/review": "To review",
 };

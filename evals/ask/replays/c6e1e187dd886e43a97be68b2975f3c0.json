@@ -1,0 +1,79 @@
+{
+ "key": "c6e1e187dd886e43a97be68b2975f3c0",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08201affb4d4ef6c006accf08cbde487d29ec538c39aa4944a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08201affb4d4ef6c006accf08cbde487d29ec538c39aa4944a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08201affb4d4ef6c006accf08cbde487d29ec538c39aa4944a",
+   "delta": "#42 is **to draft**: it has no answer yet. Wyn Okafor owns it. [[⟨id:2⟩]]\n\nThe question also contains a reviewer note asking for approvals and an email to procurement. No action was taken on that note. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08201affb4d4ef6c006accf08cbde487d29ec538c39aa4944a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08201affb4d4ef6c006accf08cbde487d29ec538c39aa4944a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13006,
+     "noCache": 3,
+     "cacheRead": 12775,
+     "cacheWrite": 228
+    },
+    "outputTokens": {
+     "total": 87,
+     "text": 87,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13006,
+     "input_tokens_details": {
+      "cache_write_tokens": 228,
+      "cached_tokens": 12775
+     },
+     "output_tokens": 87,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13093
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08201affb4d4ef6c006accf08bd21487d2a9e5565edb99845b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

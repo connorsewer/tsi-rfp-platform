@@ -12,8 +12,12 @@ import { DRAFTING_REVERSERS } from "@/lib/draft/drafting-undo";
 import { PROPOSAL_REVERSERS } from "@/lib/export/proposal/proposal-undo";
 import { REGISTRY_REVERSERS } from "@/lib/facts/registry-undo";
 import { REQUIREMENT_REVERSERS } from "@/lib/extract/requirement-undo";
+import { PACKAGE_REVERSERS } from "@/lib/ingest/package-undo";
+import { reverseDetailsEdited } from "@/lib/rfp/details-undo";
 import { LIBRARY_REVERSERS } from "@/lib/library/library-undo";
 import { withdrawDraftedQuestion } from "@/lib/review/sme";
+import { reverseOwners } from "@/lib/rfp/owner";
+import { DIRECTORY_REVERSERS } from "@/lib/people/directory-undo";
 import { chargeOf, chargeTo } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventType } from "@/lib/domain/enums";
@@ -57,12 +61,17 @@ export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   ...DRAFTING_REVERSERS,
   ...PROPOSAL_REVERSERS,
   ...REGISTRY_REVERSERS,
+  ...PACKAGE_REVERSERS,
+  "rfp.details_edited": reverseDetailsEdited,
   ...LIBRARY_REVERSERS,
   "section.marked_ready": reverseSectionEvent,
   "section.reopened": reverseSectionEvent,
   "response_item.drafted": withdrawDraft,
   "response_item.edited": withdrawRestored,
   "sme_question.drafted": withdrawDraftedQuestion,
+  // Conversion slice D: the RFP header and the expert directory.
+  "rfp.owner_assigned": reverseOwners,
+  ...DIRECTORY_REVERSERS,
 };
 
 /** The reverser for one event, when Undo this turn takes it: one of a kind it reverses, and one its reverser takes. */
@@ -141,6 +150,16 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
       return m.owner_id ? `Assigned ${row}` : `Cleared the owner of ${row}`;
     case "drafting.notes_saved":
       return e.new_state ? "Saved the drafting notes" : "Cleared the drafting notes";
+    case "package.missing_handled":
+      return `Marked ${quoted(m.item)} handled`;
+    case "package.missing_reopened":
+      return `Put ${quoted(m.item)} back on the Suspected missing list`;
+    case "package_item.corrected":
+      return `Corrected ${quoted(m.original_filename)}`;
+    case "rfp.details_edited": {
+      const after = Object.keys((m.after ?? {}) as object);
+      return after.length === 1 && after[0] === "submission_method" ? "Said how the RFP is submitted" : "Changed the RFP's details";
+    }
     case "proposal.settings_saved":
       return "Saved the branded proposal's details";
     case "fact.owner_set":
@@ -165,6 +184,12 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
     }
     case "required_artifact.cleared":
       return `Cleared ${quoted(m.artifact)}`;
+    case "rfp.owner_assigned":
+      return "Set the RFP's owners";
+    case "person.away_set":
+      return e.new_state ? `Marked ${typeof m.name === "string" ? m.name : "someone"} away through ${e.new_state}` : `Marked ${typeof m.name === "string" ? m.name : "someone"} back`;
+    case "domain_owner.named":
+      return `Named ${typeof m.name === "string" ? m.name : "someone"} the ${m.role === "primary" ? "owner" : "backup"} for ${typeof m.subject === "string" ? m.subject : String(m.domain ?? "a subject area").replace(/_/g, " ")}`;
     case "content.owner_assigned":
       return m.owner_id ? `Set the owner of ${t}` : `Cleared the owner of ${t}`;
     case "content.retagged":

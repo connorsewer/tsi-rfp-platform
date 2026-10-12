@@ -49,8 +49,8 @@ export function RfpMoreMenu({
 }: {
   rfpId: string;
   rfpName: string;
-  /** Null when the viewer can't close or reopen. */
-  close: Act | null;
+  /** Null when the viewer can't close or reopen. Closing and reopening are two acts (WO-ask, slice D). */
+  close: { close: Act; reopen: Act } | null;
   /** "open" offers Close; "by_hand" offers Reopen; "outcome" (closed by an outcome) offers neither. */
   closeState: "open" | "by_hand" | "outcome";
   /** D-144. RFPs this one may copy: the same buyer or number. `crm` marks one linked to the CRM. */
@@ -70,7 +70,7 @@ export function RfpMoreMenu({
     if (!close) return;
     setError(null);
     start(async () => {
-      const r = await withAdmin(close)(fd);
+      const r = await withAdmin(fd.get("reopen") === "1" ? close.reopen : close.close)(fd);
       if (!r.ok) {
         if (!done) toast.error(r.message);
         return setError(r.message);
