@@ -1,0 +1,79 @@
+{
+ "key": "2c5f10543787f0087ffa68e9e789ceb5",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_059d2795067f96cc006acd5759e0b487d2b413c24ac0042773",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_059d2795067f96cc006acd5759e0b487d2b413c24ac0042773",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_059d2795067f96cc006acd5759e0b487d2b413c24ac0042773",
+   "delta": "I added **Signed addenda acknowledgement** to the RFP’s required items. Undo this turn reverses that addition. [[⟨id:8⟩]]\n\nIt is not sorted into Forms yet. Press the card below to move it there; that move has not run. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_059d2795067f96cc006acd5759e0b487d2b413c24ac0042773",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_059d2795067f96cc006acd5759e0b487d2b413c24ac0042773",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22760,
+     "noCache": 3,
+     "cacheRead": 22579,
+     "cacheWrite": 178
+    },
+    "outputTokens": {
+     "total": 107,
+     "text": 107,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22760,
+     "input_tokens_details": {
+      "cache_write_tokens": 178,
+      "cached_tokens": 22579
+     },
+     "output_tokens": 107,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22867
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_059d2795067f96cc006acd57572d5487d29f9ed7391fdc2d58",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

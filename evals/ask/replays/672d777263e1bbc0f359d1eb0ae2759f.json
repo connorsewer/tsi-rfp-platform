@@ -1,0 +1,79 @@
+{
+ "key": "672d777263e1bbc0f359d1eb0ae2759f",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0be5c2baa9b3c2d5006acd52d395f887d2a8736b000c4bfea3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0be5c2baa9b3c2d5006acd52d395f887d2a8736b000c4bfea3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0be5c2baa9b3c2d5006acd52d395f887d2a8736b000c4bfea3",
+   "delta": "I drafted a question for Xena Patel to confirm how availability is measured and what commitment, if any, the answer can state. It waits on Expert questions for approval before sending. [[⟨id:2⟩]][[⟨id:24⟩]]\n\nUndo this turn reverses the draft."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0be5c2baa9b3c2d5006acd52d395f887d2a8736b000c4bfea3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0be5c2baa9b3c2d5006acd52d395f887d2a8736b000c4bfea3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23077,
+     "noCache": 3,
+     "cacheRead": 22737,
+     "cacheWrite": 337
+    },
+    "outputTokens": {
+     "total": 93,
+     "text": 93,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23077,
+     "input_tokens_details": {
+      "cache_write_tokens": 337,
+      "cached_tokens": 22737
+     },
+     "output_tokens": 93,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23170
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0be5c2baa9b3c2d5006acd52d2476087d2abb8af73295579b3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

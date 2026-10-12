@@ -242,6 +242,7 @@ const CASES: Record<
     pages: (s) => [`/rfps/${s.rfp_id}/review`],
   },
   // A question for the buyer Ask adds comes off; one Neil drafted gets his words back, or comes back from dropped, times and all.
+  decision_note_add: { input: (s) => ({ rfp_id: s.rfp_id, note: "Barb says they cut the volumes last time." }), pages: (s) => [`/rfps/${s.rfp_id}/decision`, `/rfps/${s.rfp_id}/decision/summary`] },
   buyer_question_add: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, question: "May references be from 2024?" }), pages: (s) => [`/rfps/${s.rfp_id}/qa`] },
   buyer_question_edit: {
     before: async (s) => buyerQuestion(s),

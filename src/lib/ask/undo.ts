@@ -21,6 +21,7 @@ import { BUYER_REVERSERS } from "@/lib/rfp/buyer-undo";
 import { reverseOwners } from "@/lib/rfp/owner";
 import { DIRECTORY_REVERSERS } from "@/lib/people/directory-undo";
 import { reverseRename } from "@/lib/people/area-undo";
+import { TEAM_NOTE_REVERSERS } from "@/lib/decide/team-notes";
 import { chargeOf, chargeTo } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventType } from "@/lib/domain/enums";
@@ -78,6 +79,8 @@ export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   "rfp.owner_assigned": reverseOwners,
   ...DIRECTORY_REVERSERS,
   "subject_area.renamed": reverseRename,
+  // D-194: a note for the decision package.
+  ...TEAM_NOTE_REVERSERS,
 };
 
 /** The reverser for one event, when Undo this turn takes it: one of a kind it reverses, and one its reverser takes. */
@@ -224,6 +227,8 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
       const save = (m.entry_save ?? {}) as Record<string, unknown>;
       return `Saved version ${typeof m.version === "number" ? m.version : "a new version"} of ${quoted(save.title)}`;
     }
+    case "decision.team_note_added":
+      return "Added a note for the decision package";
     default:
       return "A change";
   }
