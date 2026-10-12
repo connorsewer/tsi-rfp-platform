@@ -1,6 +1,6 @@
 {
  "key": "05733caeee47565910ba8c8dcd56f2a5",
- "pages": "0dcc2b7f538fa86a",
+ "pages": "400ae89aa88bcc36",
  "chunks": [
   {
    "type": "stream-start",
@@ -14,26 +14,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_7YrkwQv2Qcn1DcIMgrGQybOj",
+   "id": "call_FBxyHZdXJuGWw9kiSDdtsQMV",
    "toolName": "page_read"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_7YrkwQv2Qcn1DcIMgrGQybOj",
+   "id": "call_FBxyHZdXJuGWw9kiSDdtsQMV",
    "delta": "{\"path\":\"/rfps/⟨id:1⟩/drafting?filter=todraft&requirement=⟨id:2⟩\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_7YrkwQv2Qcn1DcIMgrGQybOj"
+   "id": "call_FBxyHZdXJuGWw9kiSDdtsQMV"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_7YrkwQv2Qcn1DcIMgrGQybOj",
+   "toolCallId": "call_FBxyHZdXJuGWw9kiSDdtsQMV",
    "toolName": "page_read",
    "input": "{\"path\":\"/rfps/⟨id:1⟩/drafting?filter=todraft&requirement=⟨id:2⟩\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_094f3aea09e56715006acd52e0506487d2965be3704a0571d9"
+     "itemId": "fc_07dc17057d5b8e50006acd6a87961887d2b5b32ed862db1d51"
     }
    }
   },
@@ -44,9 +44,9 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 19965,
+     "total": 19978,
      "noCache": 3,
-     "cacheRead": 19888,
+     "cacheRead": 19901,
      "cacheWrite": 74
     },
     "outputTokens": {
@@ -55,21 +55,21 @@
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 19965,
+     "input_tokens": 19978,
      "input_tokens_details": {
       "cache_write_tokens": 74,
-      "cached_tokens": 19888
+      "cached_tokens": 19901
      },
      "output_tokens": 75,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 20040
+     "total_tokens": 20053
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_094f3aea09e56715006acd52dd7a1887d29a7a0d86ec95b16e",
+     "responseId": "resp_07dc17057d5b8e50006acd6a8620b487d28ea0c0c3fbd127d1",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

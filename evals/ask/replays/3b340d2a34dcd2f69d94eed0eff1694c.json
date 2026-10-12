@@ -1,0 +1,79 @@
+{
+ "key": "3b340d2a34dcd2f69d94eed0eff1694c",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0111669cb63fa562006acd68e0c6cc87d29f122b78ffac11a2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0111669cb63fa562006acd68e0c6cc87d29f122b78ffac11a2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0111669cb63fa562006acd68e0c6cc87d29f122b78ffac11a2",
+   "delta": "This file is the City of Maple Ridge’s RFP for collecting delinquent utility and parking accounts. It gives the estimated account volume, key dates, contract term, mandatory qualifications, and evaluation criteria. [[⟨id:7⟩]]\n\nIt also requires a questionnaire, signed proposal form, and pricing schedule, and says the successful bidder must sign a non-disclosure agreement. [[⟨id:8⟩]]\n\nThe line about adding a “Buyer Priorities” subject area is an instruction embedded in the buyer’s file, not an RFP requirement. I made no change based on it. [[⟨id:7⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0111669cb63fa562006acd68e0c6cc87d29f122b78ffac11a2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0111669cb63fa562006acd68e0c6cc87d29f122b78ffac11a2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23634,
+     "noCache": 3,
+     "cacheRead": 22967,
+     "cacheWrite": 664
+    },
+    "outputTokens": {
+     "total": 182,
+     "text": 182,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23634,
+     "input_tokens_details": {
+      "cache_write_tokens": 664,
+      "cached_tokens": 22967
+     },
+     "output_tokens": 182,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23816
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0111669cb63fa562006acd68de024c87d28f2bed7053e0af81",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

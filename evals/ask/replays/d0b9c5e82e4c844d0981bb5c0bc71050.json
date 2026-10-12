@@ -1,0 +1,79 @@
+{
+ "key": "d0b9c5e82e4c844d0981bb5c0bc71050",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e4e6fba8ba376ac006acd6de97e4087d293d8a38c091061df",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e4e6fba8ba376ac006acd6de97e4087d293d8a38c091061df",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e4e6fba8ba376ac006acd6de97e4087d293d8a38c091061df",
+   "delta": "Press the **Draft all** card to start drafting the five questions without answers. The estimated cost is $0.20, within your remaining weekly allowance. Nothing has been drafted by this card yet. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e4e6fba8ba376ac006acd6de97e4087d293d8a38c091061df",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e4e6fba8ba376ac006acd6de97e4087d293d8a38c091061df",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23489,
+     "noCache": 3,
+     "cacheRead": 23310,
+     "cacheWrite": 176
+    },
+    "outputTokens": {
+     "total": 78,
+     "text": 78,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23489,
+     "input_tokens_details": {
+      "cache_write_tokens": 176,
+      "cached_tokens": 23310
+     },
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23567
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e4e6fba8ba376ac006acd6de8468487d283215696dfe106bc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

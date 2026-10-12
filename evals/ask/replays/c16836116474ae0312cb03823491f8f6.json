@@ -1,6 +1,6 @@
 {
  "key": "c16836116474ae0312cb03823491f8f6",
- "pages": "0dcc2b7f538fa86a",
+ "pages": "400ae89aa88bcc36",
  "chunks": [
   {
    "type": "stream-start",
@@ -14,26 +14,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_Efe0ChAM8BgNrxVVnBwZS2i7",
+   "id": "call_IH4vuQosR7ItKdeOn4dmyi3B",
    "toolName": "page_read"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_Efe0ChAM8BgNrxVVnBwZS2i7",
+   "id": "call_IH4vuQosR7ItKdeOn4dmyi3B",
    "delta": "{\"path\":\"/intake/⟨id:1⟩\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_Efe0ChAM8BgNrxVVnBwZS2i7"
+   "id": "call_IH4vuQosR7ItKdeOn4dmyi3B"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_Efe0ChAM8BgNrxVVnBwZS2i7",
+   "toolCallId": "call_IH4vuQosR7ItKdeOn4dmyi3B",
    "toolName": "page_read",
    "input": "{\"path\":\"/intake/⟨id:1⟩\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_05066d219cb6a985006acd5138ab5887d2aa61e7278c54e001"
+     "itemId": "fc_0b5f4dac6404665f006acd68bc2f0087d2919922727566de25"
     }
    }
   },
@@ -44,32 +44,32 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 19935,
+     "total": 19947,
      "noCache": 3,
-     "cacheRead": 19888,
-     "cacheWrite": 44
+     "cacheRead": 19901,
+     "cacheWrite": 43
     },
     "outputTokens": {
-     "total": 45,
-     "text": 45,
+     "total": 44,
+     "text": 44,
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 19935,
+     "input_tokens": 19947,
      "input_tokens_details": {
-      "cache_write_tokens": 44,
-      "cached_tokens": 19888
+      "cache_write_tokens": 43,
+      "cached_tokens": 19901
      },
-     "output_tokens": 45,
+     "output_tokens": 44,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 19980
+     "total_tokens": 19991
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_05066d219cb6a985006acd5137558087d2b100af181a006c54",
+     "responseId": "resp_0b5f4dac6404665f006acd68baeb3087d290e39fbde7296dc4",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }
