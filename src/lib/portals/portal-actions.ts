@@ -42,7 +42,7 @@ export const PORTAL_ACTIONS = {
         return nope(plainError(error, "The buyer portal"));
       }
     },
-    lasting: "Each notice becomes an intake item for a person to decide, read on arrival, and the morning watch carries on from here.",
+    lasting: "Each notice becomes an intake item to decide, read on arrival and charged to whoever presses, and the morning watch carries on from here.",
     run: async (_i, ctx) => {
       const { db, principal } = ctx;
       try {

@@ -136,3 +136,16 @@ describe("the other intake cards", () => {
     expect(await mintCard(db, def("intake_classify_waiting"), JOANNA, {})).toMatchObject({ ok: false, message: "Nothing is waiting to be read." });
   });
 });
+
+describe("reads charged to the presser (intake_classify, intake_classify_waiting, intake_check_mailbox)", () => {
+  it("refuses to read once the presser's week is used up, before anything is read", async () => {
+    const { db, id, itemOf } = setup();
+    db.insert(S.ai_runs)
+      .values({ correlation_id: "spent", task_id: "AI-TASK-001", task_version: "1", kind: "generate", provider: "openai", model_id: "gpt-6-sol", prompt_hash: "h", schema_version: "1", status: "ok", cost_usd: 25, spend_owner: JOANNA.actor_id, via: "ask" })
+      .run();
+    const before = itemOf();
+    expect(await runAction(def("intake_classify"), BUTTON, { intake_event_id: id }, { db })).toMatchObject({ ok: false, code: "over_allowance" });
+    expect(await runAction(def("intake_classify_waiting"), BUTTON, {}, { db })).toMatchObject({ ok: false, code: "over_allowance" });
+    expect(itemOf()).toEqual(before);
+  });
+});
