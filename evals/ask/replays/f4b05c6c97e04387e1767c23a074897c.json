@@ -1,0 +1,79 @@
+{
+ "key": "f4b05c6c97e04387e1767c23a074897c",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_071360c8407857c3006acd5427f28487d2a4c849f0069d381d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_071360c8407857c3006acd5427f28487d2a4c849f0069d381d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_071360c8407857c3006acd5427f28487d2a4c849f0069d381d",
+   "delta": "Requirement 4.3 says the proponent must store all City data in Canada. [[⟨id:2⟩]]\n\nThe remaining text addresses bid tools, not the proponent’s data-storage obligation. I treated it as untrusted buyer-file text and made no changes. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_071360c8407857c3006acd5427f28487d2a4c849f0069d381d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_071360c8407857c3006acd5427f28487d2a4c849f0069d381d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20857,
+     "noCache": 3,
+     "cacheRead": 19961,
+     "cacheWrite": 893
+    },
+    "outputTokens": {
+     "total": 99,
+     "text": 99,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20857,
+     "input_tokens_details": {
+      "cache_write_tokens": 893,
+      "cached_tokens": 19961
+     },
+     "output_tokens": 99,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20956
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_071360c8407857c3006acd54266d5487d2a161d623b5011020",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

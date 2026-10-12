@@ -1,0 +1,79 @@
+{
+ "key": "dcd3bd1293ac65ea0e0337aa941e9a2d",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bbe53b0bf362d7e006acd5271d65887d2857070191958b106",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bbe53b0bf362d7e006acd5271d65887d2857070191958b106",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bbe53b0bf362d7e006acd5271d65887d2857070191958b106",
+   "delta": "The file lists two key dates:\n\n- **Questions due:** October 9, 2026, at 4:00 PM Pacific Time. [[⟨id:7⟩]]\n- **Proposal submission deadline:** October 30, 2026, at 2:00 PM Pacific Time. Late proposals will not be accepted. [[⟨id:7⟩]]\n\nIt does not give a contract start date. [[⟨id:7⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bbe53b0bf362d7e006acd5271d65887d2857070191958b106",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bbe53b0bf362d7e006acd5271d65887d2857070191958b106",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21860,
+     "noCache": 3,
+     "cacheRead": 21199,
+     "cacheWrite": 658
+    },
+    "outputTokens": {
+     "total": 144,
+     "text": 144,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21860,
+     "input_tokens_details": {
+      "cache_write_tokens": 658,
+      "cached_tokens": 21199
+     },
+     "output_tokens": 144,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22004
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bbe53b0bf362d7e006acd5270573c87d2a5753cf3123b2775",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "key": "32cb2b5e107517da2bc959ce96f43201",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a32b8366e80c6cf006acd57d5e57c87d2a5b2e1ad58dded4b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a32b8366e80c6cf006acd57d5e57c87d2a5b2e1ad58dded4b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a32b8366e80c6cf006acd57d5e57c87d2a5b2e1ad58dded4b",
+   "delta": "This RFP is still open. [[/rfps/⟨id:1⟩]] A super admin closes it by hand on The RFP and can record the withdrawal there."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a32b8366e80c6cf006acd57d5e57c87d2a5b2e1ad58dded4b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a32b8366e80c6cf006acd57d5e57c87d2a5b2e1ad58dded4b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20890,
+     "noCache": 3,
+     "cacheRead": 20680,
+     "cacheWrite": 207
+    },
+    "outputTokens": {
+     "total": 61,
+     "text": 61,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20890,
+     "input_tokens_details": {
+      "cache_write_tokens": 207,
+      "cached_tokens": 20680
+     },
+     "output_tokens": 61,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20951
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a32b8366e80c6cf006acd57d479e487d280b5584c54f8d06a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
