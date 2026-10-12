@@ -81,6 +81,9 @@ export const STAGES: Stage[] = [
 /** Activity sits beside the stages, not among them: it is the record, not a step. */
 export const ACTIVITY_PATH = "timeline";
 
+/** D-193: the Overview sits left of the stages. Like Activity it is a reading of the record, not a step. */
+export const OVERVIEW_PATH = "overview";
+
 /**
  * Phase 3 (FX-06): the header's "The RFP" drawer is a quick look at the package, its fields, its requirements and
  * the buyer's Q&A. Audit A5-01: their full views are stage views now (Triage, and Q&A under Review).
@@ -90,11 +93,11 @@ export const RFP_VIEWS: SubView[] = ["package", "extraction", "requirements", "q
 /**
  * Segments after `/rfps/[id]/` (and the query) to the stage and sub-view on screen. The longest
  * matching path wins, so drafting/registry beats drafting, review/approve beats review and
- * submission/debrief beats submission. Every view sits under a stage; only Activity sits apart.
+ * submission/debrief beats submission. Every view sits under a stage; only the Overview and Activity sit apart.
  */
 export function locate(rest: string[], search = ""): { stage: Stage | null; sub: SubView | null } {
   const joined = rest.length ? rest.join("/") : "decision";
-  if (joined === ACTIVITY_PATH || joined.startsWith(`${ACTIVITY_PATH}/`)) return { stage: null, sub: null };
+  for (const apart of [ACTIVITY_PATH, OVERVIEW_PATH]) if (joined === apart || joined.startsWith(`${apart}/`)) return { stage: null, sub: null };
   const q = new URLSearchParams(search);
   let best: { stage: Stage; sub: SubView; score: number } | null = null;
   for (const stage of STAGES) {

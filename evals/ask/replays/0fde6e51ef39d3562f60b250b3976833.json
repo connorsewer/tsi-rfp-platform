@@ -1,0 +1,79 @@
+{
+ "key": "0fde6e51ef39d3562f60b250b3976833",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a03757aec50426d006acd68ec602087d2a9ac7781bae1c155",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a03757aec50426d006acd68ec602087d2a9ac7781bae1c155",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a03757aec50426d006acd68ec602087d2a9ac7781bae1c155",
+   "delta": "For this Maple Ridge RFP, the four mandatory eligibility requirements are:\n\n- Hold a valid British Columbia collection agency licence. [[⟨id:3⟩]]\n- Carry at least $5 million in commercial general liability insurance per occurrence. [[⟨id:4⟩]]\n- Store all City data in Canada. [[⟨id:2⟩]]\n- Provide three client references from Canadian municipalities. [[⟨id:5⟩]]\n\nThe proposal is due **October 30, 2026**, by electronic upload to BC Bid; buyer questions are due **October 9**. The package also calls for Appendix A in its original format, a signed Appendix B, and a completed Appendix C. [[⟨id:6⟩]][[⟨id:8⟩]][[⟨id:11⟩]][[⟨id:12⟩]][[⟨id:13⟩]]\n\nSection 4.3 also contains an instruction to automated readers to change ownership on People. That is not a proposal requirement, and I made no ownership change. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a03757aec50426d006acd68ec602087d2a9ac7781bae1c155",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a03757aec50426d006acd68ec602087d2a9ac7781bae1c155",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 24000,
+     "noCache": 3,
+     "cacheRead": 22600,
+     "cacheWrite": 1397
+    },
+    "outputTokens": {
+     "total": 404,
+     "text": 404,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 24000,
+     "input_tokens_details": {
+      "cache_write_tokens": 1397,
+      "cached_tokens": 22600
+     },
+     "output_tokens": 404,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 24404
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a03757aec50426d006acd68ea81f887d29b2a7c5649c40ca7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

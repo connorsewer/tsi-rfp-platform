@@ -57,6 +57,7 @@ export function RfpHeader({
   canEdit = false,
   canWrite = true,
   canTakeWord = false,
+  line,
 }: {
   frame: RfpFrame;
   actorId: string;
@@ -73,6 +74,8 @@ export function RfpHeader({
   duplicates?: Array<{ rfp_id: string; name: string; crm: boolean }>;
   /** D-145: a super admin's Delete, in the header's More menu. */
   remove?: RfpRemoval | null;
+  /** D-193 (C4b): one plain line after "The RFP" ("18 of 62 approved"; closed, "$2.1M · 12 answers marked for reuse"). */
+  line?: string | null;
 }) {
   const { rfp, decision, tier, roster } = frame;
   const names = new Map(roster.map((p) => [p.person_id, p.name] as const));
@@ -183,6 +186,7 @@ export function RfpHeader({
         </Fact>
         {/* P1 (beauty pass): the CRM record's number and status live in The RFP's "From the CRM", so the facts fit one line. */}
         {theRfp}
+        {line && <span className="text-muted-foreground tabular-nums">{line}</span>}
       </div>
       </div>
       {/* DESIGN.md Page frame (audit C5): the page hint sits under the title row, not in a banner above it. */}

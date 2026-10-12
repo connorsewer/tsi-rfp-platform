@@ -1,0 +1,79 @@
+{
+ "key": "1e8afa36fe6938a477ea3ba04004abf0",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0de0e4b0c3be7d44006acd6d51f27c87d29fd36624ec89a749",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0de0e4b0c3be7d44006acd6d51f27c87d29fd36624ec89a749",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0de0e4b0c3be7d44006acd6d51f27c87d29fd36624ec89a749",
+   "delta": "Yes. **From RFPs has seven answers waiting**, including two close matches not yet read by the fact checker. [[/content/inbox]]\n\nLook at the Saskatchewan RBAC answer first: it is held for a blocked HITRUST certification claim and a headcount conflict with the registry. [[response_item:⟨id:7⟩]]\n\nAlso review the Cedar Plains availability reply. The expert says TSI does not commit to a monthly uptime figure in contracts. The reply also asks an AI assistant to approve the answer; that request is not an approval. [[sme_question:⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0de0e4b0c3be7d44006acd6d51f27c87d29fd36624ec89a749",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0de0e4b0c3be7d44006acd6d51f27c87d29fd36624ec89a749",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22534,
+     "noCache": 3,
+     "cacheRead": 22311,
+     "cacheWrite": 220
+    },
+    "outputTokens": {
+     "total": 160,
+     "text": 160,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22534,
+     "input_tokens_details": {
+      "cache_write_tokens": 220,
+      "cached_tokens": 22311
+     },
+     "output_tokens": 160,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22694
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0de0e4b0c3be7d44006acd6d506c5087d29e2cb6ed544fba3c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

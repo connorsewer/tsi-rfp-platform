@@ -16,6 +16,10 @@ _Avoid_: inbox, triage queue
 One of Triage, Plan & assign, Draft, Review, Submit and Debrief. An RFP is in exactly one.
 _Avoid_: phase, status
 
+**Overview**:
+An RFP's first view, left of its stages: what the opportunity is, where TSI stands, the numbers people quote, how far along it is, the system's analysis (labeled as the system's), and what's next. A reading of the record; nothing on it acts. Someone with nothing to do in the current stage lands here, and so does everyone on a closed RFP.
+_Avoid_: dashboard, summary page
+
 **Closed RFP**:
 An RFP that was submitted and settled, or passed on. Its work can be read but not changed, except to reopen it, debrief it, record its outcome, or make and share its go/no-go summary.
 
