@@ -3,14 +3,18 @@
 import { Check } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useQueryState } from "nuqs";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { CHECKBOX, FIELD_LABEL, HELP } from "@/components/tsi/human-act";
 import { FormError } from "@/components/tsi/form-error";
 import { TextLink } from "@/components/tsi/text-link";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { LinkBox } from "@/components/write/link-box";
 import type { CardView } from "@/lib/actions/cards";
 import { cn } from "@/lib/utils";
 import { keepAsk } from "./answer";
-import { FORM_CODES, type Pressed } from "./use-ask";
+import { FORM_CODES, type Pressed, type PressedLink } from "./use-ask";
 
 /**
  * WO-ask step 2, the do-card (D-181's press rule), with audit B5's anatomy (DESIGN, "A card is the
@@ -22,9 +26,10 @@ import { FORM_CODES, type Pressed } from "./use-ask";
  * preselected and no shortcut presses it. Every press goes through the one endpoint, which checks
  * the card and the person again and draws the preview again before anything runs.
  *
- * This is the container. When step 3's confirm acts arrive, the decision form inside it is the
- * page's own component for that decision (one decision, one form), with its rationale; the card
- * keeps only the lines around it.
+ * This is the container. A confirm act's card is the always-human form (WO-ask step 3, D-181 rule
+ * 12): the same lines around the act's own fields, empty until the person fills them, and the
+ * records it runs on, all checked, for the person to uncheck any. Ask never fills them. A link the
+ * press makes is shown once, here, to the person who made the card, with Copy.
  *
  * A dashed edge while it waits; solid once decided, with one line naming who recorded or dismissed
  * it, the same after a reload. A stale card says why in neutral text, never red, offers "Make a
@@ -53,7 +58,7 @@ export function ActCard({
   readFrom: string | null;
   /** No turn is running, so a press can't cross one. */
   idle: boolean;
-  press: (card_id: string, decision: "accepted" | "rejected" | "fresh") => Promise<Pressed>;
+  press: (card_id: string, decision: "accepted" | "rejected" | "fresh", edits?: Record<string, unknown>) => Promise<Pressed>;
 }) {
   const [busy, setBusy] = useState(false);
   /** A press refused for how things stand, said in place until the card is read again. */
@@ -62,6 +67,12 @@ export function ActCard({
   const [failed, setFailed] = useState<string | null>(null);
   /** A press went through, so the buttons go while the card is read again. */
   const [sent, setSent] = useState(false);
+  /** An always-human card's own fields, as the person fills them; empty to start, never filled by Ask. */
+  const [values, setValues] = useState<Record<string, string>>({});
+  /** The records the person unchecked on the card's list. */
+  const [unchecked, setUnchecked] = useState<ReadonlySet<string>>(new Set());
+  /** A link the press made, shown once to the card's maker (review H1). */
+  const [link, setLink] = useState<PressedLink | null>(null);
   const outcome = useRef<HTMLParagraphElement>(null);
   const act = useRef<HTMLButtonElement>(null);
   const shown = useRef(card?.id);
@@ -69,6 +80,8 @@ export function ActCard({
   const waiting = !card || card.decision === "pending";
   const stale = waiting ? (card?.stale ?? null) : null;
   const held = waiting ? (card?.held ?? stopped) : null;
+  // A list with every record unchecked has nothing to run on; the list says so beside it.
+  const none = !!card?.items && unchecked.size >= card.items.list.length;
 
   // A fresh card drawn in this one's place starts clean, with its button to press.
   useEffect(() => {
@@ -78,6 +91,8 @@ export function ActCard({
     setStopped(null);
     setFailed(null);
     setSent(false);
+    setValues({});
+    setUnchecked(new Set());
     if (replaced) act.current?.focus({ preventScroll: true });
   }, [card]);
 
@@ -94,8 +109,11 @@ export function ActCard({
     setBusy(true);
     setFailed(null);
     try {
-      const r = await press(card.id, decision);
-      if (r.ok) setSent(true);
+      const r = await press(card.id, decision, decision === "accepted" ? editsOf(card, values, unchecked) : undefined);
+      if (r.ok) {
+        setSent(true);
+        if (r.link) setLink(r.link);
+      }
       else if (!r.code || FORM_CODES.has(r.code)) setFailed(r.message);
       else setStopped(r.message);
     } finally {
@@ -118,7 +136,11 @@ export function ActCard({
       {read.length > 0 && <ReadLine read={read} />}
       <p className="text-body text-pretty">{card?.says ?? says}</p>
       {card?.source && <p className="text-meta text-pretty text-tertiary">Some of its words come from {card.source}.</p>}
-      {waiting && card?.lasting && <p className="text-table text-pretty text-muted-foreground">Can&apos;t be undone. {card.lasting}</p>}
+      {waiting && card?.person ? (
+        <p className="text-table text-pretty text-muted-foreground">Can&apos;t be undone. Stays when you undo this turn.{card.lasting ? ` ${card.lasting}` : ""}</p>
+      ) : (
+        waiting && card?.lasting && <p className="text-table text-pretty text-muted-foreground">Can&apos;t be undone. {card.lasting}</p>
+      )}
       {waiting && readFrom && <p className="text-meta text-pretty text-tertiary">This conversation read {readFrom}.</p>}
 
       {waiting && card && !sent && (
@@ -128,7 +150,13 @@ export function ActCard({
               {stale ?? held}
             </p>
           ) : (
-            <p className="text-meta text-pretty text-muted-foreground">Records as {card.records_as}</p>
+            <>
+              {card.items && <ItemList items={card.items} unchecked={unchecked} disabled={busy} toggle={(id) => setUnchecked((u) => toggled(u, id))} />}
+              {card.person?.map((f) => (
+                <PersonField key={f.name} field={f} value={values[f.name] ?? ""} disabled={busy} set={(v) => setValues((was) => ({ ...was, [f.name]: v }))} />
+              ))}
+              <p className="text-meta text-pretty text-muted-foreground">Records as {card.records_as}</p>
+            </>
           )}
           {stale ? (
             (card.fresh || card.dismiss) && (
@@ -145,7 +173,7 @@ export function ActCard({
             dismiss && <div className="flex flex-wrap gap-1.5">{dismiss}</div>
           ) : (
             <div className="flex flex-wrap gap-1.5">
-              <Button ref={act} size="sm" disabled={busy || !idle} data-pending={busy || undefined} onClick={() => void go("accepted")} className="h-auto min-h-7 py-1 text-left whitespace-normal">
+              <Button ref={act} size="sm" disabled={busy || !idle || none} data-pending={busy || undefined} onClick={() => void go("accepted")} className="h-auto min-h-7 py-1 text-left whitespace-normal">
                 {card.title}
               </Button>
               {dismiss}
@@ -161,7 +189,81 @@ export function ActCard({
           {card.decided.line}
         </p>
       )}
+      {link && <LinkBox path={link.path} expiresAt={link.expires_at} emailedTo={link.emailed_to} />}
     </section>
+  );
+}
+
+const toggled = (set: ReadonlySet<string>, id: string): ReadonlySet<string> => {
+  const next = new Set(set);
+  if (next.has(id)) next.delete(id);
+  else next.add(id);
+  return next;
+};
+
+/**
+ * What a press sends from an always-human card: each field the person filled, in their words, and the records they kept, or,
+ * for a list they leave records out of, the ones they unchecked. Nothing for an act card.
+ */
+function editsOf(card: CardView, values: Record<string, string>, unchecked: ReadonlySet<string>): Record<string, unknown> | undefined {
+  if (!card.person && !card.items) return undefined;
+  const edits: Record<string, unknown> = {};
+  for (const f of card.person ?? []) {
+    const v = (values[f.name] ?? "").trim();
+    if (v) edits[f.name] = v;
+  }
+  if (card.items) {
+    const left = card.items.list.filter((i) => unchecked.has(i.id)).map((i) => i.id);
+    if (card.items.leave_out) edits[card.items.name] = left;
+    else if (left.length) edits[card.items.name] = card.items.list.filter((i) => !unchecked.has(i.id)).map((i) => i.id);
+  }
+  return edits;
+}
+
+/** One of the person's own fields on an always-human card: empty, with the act's short list to pick from when it has one. */
+function PersonField({ field, value, disabled, set }: { field: NonNullable<CardView["person"]>[number]; value: string; disabled: boolean; set: (value: string) => void }) {
+  const id = useId();
+  return (
+    <div className="flex flex-col gap-1">
+      <label htmlFor={id} className={FIELD_LABEL}>
+        {field.label}
+        {!field.required && <span className="text-muted-foreground"> (optional)</span>}
+      </label>
+      {field.reasons.length > 0 && (
+        <div role="group" aria-label={`Pick a reason for ${field.label.toLowerCase()}`} className="flex flex-wrap gap-1">
+          {field.reasons.map((r) => (
+            <Button key={r} type="button" size="sm" variant="outline" disabled={disabled} aria-pressed={value === r} onClick={() => set(r)} className="h-auto min-h-7 py-1 text-left whitespace-normal">
+              {r}
+            </Button>
+          ))}
+        </div>
+      )}
+      {field.kind === "line" ? (
+        <Input id={id} value={value} disabled={disabled} onChange={(e) => set(e.currentTarget.value)} />
+      ) : (
+        <Textarea id={id} rows={2} value={value} disabled={disabled} onChange={(e) => set(e.currentTarget.value)} />
+      )}
+    </div>
+  );
+}
+
+/** The records an always-human card runs on, each checked, for the person to uncheck any before pressing. */
+function ItemList({ items, unchecked, disabled, toggle }: { items: NonNullable<CardView["items"]>; unchecked: ReadonlySet<string>; disabled: boolean; toggle: (id: string) => void }) {
+  return (
+    <fieldset className="flex min-w-0 flex-col gap-1">
+      <legend className={cn(FIELD_LABEL, "mb-1")}>{items.leave_out ? "Uncheck any to leave it out" : "Uncheck any to leave it off"}</legend>
+      <ul className="flex max-h-48 min-w-0 flex-col gap-1 overflow-y-auto">
+        {items.list.map((i) => (
+          <li key={i.id} className="min-w-0">
+            <label className="flex items-start gap-2 text-table">
+              <input type="checkbox" className={cn(CHECKBOX, "mt-0.5")} checked={!unchecked.has(i.id)} disabled={disabled} onChange={() => toggle(i.id)} />
+              <span className="min-w-0 text-pretty break-words">{i.label}</span>
+            </label>
+          </li>
+        ))}
+      </ul>
+      {unchecked.size > 0 && <p className={HELP}>{unchecked.size === items.list.length ? "Every one is unchecked. Check at least one, or dismiss the card." : `${items.list.length - unchecked.size} of ${items.list.length} checked.`}</p>}
+    </fieldset>
   );
 }
 
