@@ -293,17 +293,18 @@ export const ACTION_GATES: Record<string, GateSet> = {
   "app/sign-in/actions.ts signInAction": [],
   "app/sign-in/actions.ts signOutAction": [],
   // app/today/directory-actions.ts
-  "app/today/directory-actions.ts moveLeaverWork": ["acting"],
-  "app/today/directory-actions.ts nameDirectoryPerson": ["acting"],
-  "app/today/directory-actions.ts setPersonAway": ["acting"],
+  "app/today/directory-actions.ts moveLeaverWork": ["writer"],
+  "app/today/directory-actions.ts nameDirectoryPerson": ["writer"],
+  "app/today/directory-actions.ts setPersonAway": ["writer"],
   // app/today/recheck-actions.ts
-  "app/today/recheck-actions.ts makeRecheckPacket": ["acting"],
+  "app/today/recheck-actions.ts makeRecheckPacket": ["writer"],
   // app/work/actions.ts
-  "app/work/actions.ts assignOwner": ["acting"],
-  "app/work/actions.ts createRfp": ["acting"],
+  "app/work/actions.ts assignOwner": ["writer"],
+  "app/work/actions.ts closeRfpAction": ["superAdmin"],
+  "app/work/actions.ts createRfp": ["writer"],
   "app/work/actions.ts decideCrmMatchAction": ["writer"],
+  "app/work/actions.ts reopenRfpAction": ["superAdmin"],
   "app/work/actions.ts saveRfpDetails": ["superAdmin"],
-  "app/work/actions.ts setRfpClosed": ["superAdmin"],
   "app/work/actions.ts settlePastDeadlineAction": ["superAdmin"],
   // app/work/delete-actions.ts
   "app/work/delete-actions.ts deleteContentAction": ["superAdmin"],

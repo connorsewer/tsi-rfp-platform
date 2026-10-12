@@ -38,6 +38,12 @@ export const ACT_PAGE: Record<string, string> = {
   buyer_questions_mark_sent: "/rfps/[rfp_id]/qa",
   buyer_answer_record: "/rfps/[rfp_id]/qa",
   addendum_answer_record: "/rfps/[rfp_id]/qa",
+  // Conversion slice D: an RFP's header and Today.
+  rfp_save_details: "/rfps/[rfp_id]",
+  rfp_close: "/rfps/[rfp_id]",
+  rfp_reopen: "/rfps/[rfp_id]",
+  rfp_settle_past_deadline: "/rfps/[rfp_id]",
+  recheck_packet_make: "/today",
   // Slice C: the Triage attestation, a stage's checks, and the bid decision (rule 12).
   package_attest: "/rfps/[rfp_id]/package",
   stage_checks_confirm: "/rfps/[rfp_id]/submission",
@@ -62,6 +68,8 @@ const PAGE_NAME: Record<string, string> = {
   "/rfps/[rfp_id]/drafting/library": "Library used",
   "/content/facts": "Facts",
   "/rfps/[rfp_id]/qa": "Q&A",
+  "/rfps/[rfp_id]": "The RFP",
+  "/today": "Today",
   "/rfps/[rfp_id]/package": "Files and checks",
   "/rfps/[rfp_id]/decision": "Decision",
 };

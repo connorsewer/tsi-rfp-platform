@@ -498,6 +498,8 @@ describe("a confirm act an agent asks its person to do on its page (D-189, S2f-2
       buyer_questions_mark_sent: { ...any, buyer_question_ids: ["bq-1"] },
       buyer_answer_record: { ...any, buyer_question_id: "bq-1", answer: "Yes.", package_item_id: null, send_back: false },
       addendum_answer_record: { ...any, key: "a1", answer: "Yes.", send_back: false },
+      // Conversion slice D: a recheck link is a person's to make on Today.
+      recheck_packet_make: { owner_id: "p-1" },
       // Slice C: the Triage attestation, a stage's check, the pursue decision and pre-decision work.
       package_attest: { ...any, portal_name: "Bonfire", portal_url: null, downloadable_files_checked: true, known_gaps: [], access_blockers: [], note: "", submission_method: null },
       stage_checks_confirm: { ...any, stage: "draft", key: "portal_sections", note: "" },

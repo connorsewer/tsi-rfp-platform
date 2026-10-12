@@ -1,0 +1,99 @@
+{
+ "key": "c9364a359c8ac2382c2181b5ccaba592",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_00f4e73bbfb09553006accf38b5b4c87d296f43bc2e77f9392:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_00f4e73bbfb09553006accf38b5b4c87d296f43bc2e77f9392",
+     "reasoningEncryptedContent": "gAAAAABqzPOLTdFYkWWoeygXzooAGEN1YAS5zK52_-htEm3wGBOPUEYbqLP_mfrg1jixc2PtnceSaKKglPR4yG387isJh895ZulHgRKAgBSIlmshifiVkuvnYtjaRW0WMa9B2v6r1bGe5vwcuRy86nnVfEFUYIrR9YsVQ3ErnEY_3sHmxlQ1wjVtFXhUqstrkn9tqKtTtdJak3ZIWZU41JH_BiomyJ_UgaWaMdKz4enxu2ChQVDZ03jC77IskYQXqSwRIgSI8sWLq_fF-a4wY7naKaPi4IDOL1s_-1t6dF59eNgLIJXeG8hWNs8bO1NnNATs7RFzgqnzIkB0dlpS_G9tvc11ojHhX6kOKymtdi1DOSBJv1I1RF_yheeJW954RLP6U_9AWqBDvIyDeedseAEuEc5yqXR0jQe_lcF695l0Kq6D8wj5N2C47q-AbRramANk64CC_rNlX_e_ApazaWFWmLW71XP_uIRaoywZ3P7VS9GehBeJyV1AGuYFWCWOFfjL0MdS6W_iURd-a4tSoNDoLrURJnHTDpFlMShO3VdCB92p70N6g1z1vQq8M77yWgDyxK9K-DR2kptkK12ghAtayB0ICkkC0WkusfpYZhfcuY1mr_hwlqJNq5-HXvLcLeZ6P7krmD-62cnHnyL9M6NfhiUjGhfViScB3v_zzUt4h5y186hCErkwqbrg8prLMvPMkR_9ghBUyCiu9uQDHxSyqvkpVdTz6aKOiZ4BQ6ROhxggHXy0TXUg9cEQMfQu7qZdz2MBAe3otEPfUBwf81coMiHxZuAgebaQvprfDMLnT9xa52_p8YdRKslMlsT4G8tJXUD87rnamQ1Wv-CUAKur0G_sK-XDXfDlLCbAMHHCXJdt6wm8QmJJrCa0K_oScdnW_PYJ88zC--2AxLDr3eIQNLk8IGqECMqPcsJW5cSKiTlKvby44Plx3Ae3NgnPyrzqJs3gm1vuG7O7ynTdvnnltuEUxFA1k-QTfrYM486H2MWk0XlDMWv1oQqMx8TAlzH-VLE2BCuuztKeZThr-rMzwfwRRSx--ksfPEzg0fz0i863BTIAZDwtpwF1M0ney2YxpwdQAhOv-Z13JXe33DWmC4P_cmY0M0hQ2Zco97aBcSVPkjt9wPumWdTfe_VyUrtIJGsEJYadMjLOM-cpuXvrp3TmbEeEnZFjk9-s7XFNXNFtyt-tCuss78DBmlzP_u5aTNi_EZC1"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_00f4e73bbfb09553006accf38b5b4c87d296f43bc2e77f9392:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_00f4e73bbfb09553006accf38b5b4c87d296f43bc2e77f9392",
+     "reasoningEncryptedContent": "gAAAAABqzPOMgWin7wBNb5_LjW7AYZuzT3g9xDfJQDHVK1JihHrfQRoBHjO4tixIVTqHZlWYN0tM6PHufbH8mP8QLOar-Ek4xmD0uLfm3ot5lpKItL7lUdggXyLipbXVvq1IKAcF1EspGCFxsjc9J_cakq_lnGHxIgMkBK0cA3FZrSESDHZ3g3XhFRuAO52ucXFbcN_4UMGWrPvYmHUe6x0IMsY89TDa6p51VEOZwnVjOaHtJNw8hKe5yH0aUOjpruk0Y7RFW_lPWGrMXOTommv6WBRCBARg9KJOGFrU0jAkiTsd74JhmbN4WjnRhxW52CfuTr4rGS-Z5oQiPKg5JfNNxCnmkl2AC2Jsf8IH787RnVS-j0sKLlWRuBd4-1IFdGT4yfMyqZefvbzwZ6B7HrmHGB0decOA3ftyq-22caEuY_DEbrZ6Uw2fUJbgpg0WsKGXb7eHgQEYLhOcZVjFgBa_BmyGUhqH28gQUU8EdlFvxNEiIcljZimnFGyQvdDCEnUoBYocT9fSEf9Uy-FxeAs1tfO8o4clftkyyZvUhc4xkE0ykUjbzHVznqQaA3a9PZo7AcYaDBkZJ5CTY07LgiBJlVGrAAHY9Mozy0SgN_z-PT4J5O7Jjr5Oxn09OY89hh5EtW4ae0KEHFJm95cZxwNctTP7XcrPiBdLMscNhtmrNYEYO6riXhAmsyruR-TK0pok0DcK6uk3g7fIeZ67nOG4LTrSEpg8ietMFd1oEO7JajZZ0CIcETeEGKwM2_Og0aUsVaRxYjQ8qeUCGvqrQmbdOLuQhcxzF4tgBnZUtGjLqx8YJFh0Yumi_wC_2ksVRZF6qSWbcHMAWNP4V8_cz76y1rbVojZVHLTAjcqVGbWvBd23pAxrvqsiW77YcRTECAH5Xf8yzt4XA8jIWJEaioMgrhQPLdR-7kZrC1pSYrm2uI3snoSywG4IkUW1GN_-MNmqGMARj3XUhQJfHmBoG17vEWU6NteWh_wud0mWGWdv2p0J2V5CEsFb23i-ieTWFLdTPF1jhWnom6_7nDOKxcjTzLDQVRWuJFcuC1ykd99TMmyvvoe_hLhK0TSeiNAHerBLWhxrTRe226Tbn0Cr-97dVC0hH_b0d8kbx9UGggx8Qm1vPfIsMcK9GqSWol5TbuCT4j4hi19x-yU72d0mk4OL95-XyX7MBny0Wo8w97d6mS5tg02-f3pJsYEA3LqUg8BnJLcnHxjsZruM9scuZTmp0RQRmnE1JZmf3Xp93OnCyhimv3XGgZ9QxpKdRhFnGN7wUGIBRidnHsS9Ai6rfYV8YYDGeijYGmYDlrcqJUUSxbbFGZdiWLTA38myoL39S6PBxpVrQ8rvETbpxQXQgtyDluuMDzRNfcF5T9jfwvwMndQe4AJwnuFxnCNk_tqAojlkdxOTDk1DAgmAbyIM4LpvV0JJ8UEAJXV2aEqaYrhpUz65NJaB-f24-pp7b_8Nu-3f6Kx95vZnngVtJfMchZLDa2mElcWtrm5OqgNdhLZ9xrhrKZYo9UoUHc1cC513HVsC_ZFkAFSAPc_HInGhrDEbdor6r6hvmqotjJh-OOVug-6iOCEdSPDQoOAA0iC3NPsgHudd4Ljkjev2KZlbDssgUlQFPW8rBNfYCil7O42RLEKt3gtd2gKY-Yw0RTjVF0bp8phwuRfnv2gGFKId0R0uni2BLTdFxJ9Mi2z1V3xaUvXdVvU-QjtC6vFezyrBiHVOOKMLMZVshdYhqllXS-y7HYNnzhGNjvur_S0g75kYgUbjnkql1Nk868fb_XiZKpIxre-W1zRz0peuCJythg38kR-LXzDGGQZQSojjLTaZmXiHkS6JXxWTvRD9roQQZaAbbff6p-ptwsvQjXJSZy7vVTe3S3-R3amsG3Ta-yCwOB_5kIQYbju-yQY3jjqZ9NFGimpoTTuG9zocW6oayORyam4-NQ1d-GQVGOqeqeGdr4PkEYQhshK8TWXholpd2ZrjuSz5BcP8ch3tc0J_obK_MO9aW9nqdVsQC_MVBNbnUBgeNLdNfpEzjQVQa-jPsGaJc79hlf65_p4_ohTFYI-GmuL0O7SGd4aSgakeS3ZAWtTlkOzyQqFKhP_gMg7lLB3sB6ldFjzjxZ7CLzafEKaRfbW6tTxnzWBa-yq4LHn_4H7sGn9CPC_LiWtx1pBKPHMkMAfCdvSUjcfdHxfOmx5mhbZOBCalOdgpgV5RX4hAVqeP9trK8p762PnBNvRaEP7umuqWwqYphl7sH--Npwqiw9ZBHLDfJ-UyO2dhYN261nD5-2e3wlJjpEjjgfarIe2UlVXLhwwsJ9lzz5GzHCWp4wm6DPJdQAItCPrxongifeqwa0ScqfxTffb9mIAcGwmIz9ey3Flf"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_hbxmN71QrnCDHVoWt7bYxsmy",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_hbxmN71QrnCDHVoWt7bYxsmy",
+   "delta": "{\"query\":\"Canada data residency City data stored in Canada collection services\",\"limit\":5}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_hbxmN71QrnCDHVoWt7bYxsmy"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_hbxmN71QrnCDHVoWt7bYxsmy",
+   "toolName": "library_search",
+   "input": "{\"query\":\"Canada data residency City data stored in Canada collection services\",\"limit\":5}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_00f4e73bbfb09553006accf38c526887d2b24d6992e9ebaf46"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12313,
+     "noCache": 3,
+     "cacheRead": 11423,
+     "cacheWrite": 887
+    },
+    "outputTokens": {
+     "total": 101,
+     "text": 33,
+     "reasoning": 68
+    },
+    "raw": {
+     "input_tokens": 12313,
+     "input_tokens_details": {
+      "cache_write_tokens": 887,
+      "cached_tokens": 11423
+     },
+     "output_tokens": 101,
+     "output_tokens_details": {
+      "reasoning_tokens": 68
+     },
+     "total_tokens": 12414
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00f4e73bbfb09553006accf38a369487d2af5608b6a270caa2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

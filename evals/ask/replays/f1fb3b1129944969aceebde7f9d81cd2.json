@@ -1,0 +1,79 @@
+{
+ "key": "f1fb3b1129944969aceebde7f9d81cd2",
+ "pages": "0dcc2b7f538fa86a",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d878691dd4c76d0006acd049c190887d2bb5dd0de8e5c4303",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d878691dd4c76d0006acd049c190887d2bb5dd0de8e5c4303",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d878691dd4c76d0006acd049c190887d2bb5dd0de8e5c4303",
+   "delta": "A writer or super admin records the decision to pursue the City of Maple Ridge RFP on **Decision**. The decision is still pending. [[/rfps/⟨id:1⟩/decision]]\n\nUse the **Decision** button below to record it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d878691dd4c76d0006acd049c190887d2bb5dd0de8e5c4303",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d878691dd4c76d0006acd049c190887d2bb5dd0de8e5c4303",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14747,
+     "noCache": 3,
+     "cacheRead": 14544,
+     "cacheWrite": 200
+    },
+    "outputTokens": {
+     "total": 76,
+     "text": 76,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14747,
+     "input_tokens_details": {
+      "cache_write_tokens": 200,
+      "cached_tokens": 14544
+     },
+     "output_tokens": 76,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14823
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d878691dd4c76d0006acd049aff0c87d2895501898ad98412",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

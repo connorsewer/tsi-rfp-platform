@@ -211,6 +211,12 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   // A dropped suggestion, or a dropped answer from an addendum, is the RFP's or the file's, not a row's, and leaves the list, so nothing lights.
   buyer_suggestion_drop: null,
   addendum_answer_drop: null,
+  // Conversion slice D. The RFP's owners and details are its header's, not a row's, so nothing lights; the header shows them.
+  rfp_assign_owner: null,
+  rfp_save_details: null,
+  // No page marks a person's or a subject area's row yet, so these light nothing; Today and People show the change.
+  person_set_away: null,
+  directory_name_person: null,
   // Slice C: Files and checks marks no row for a file, a missing item or the submission method, so nothing lights.
   package_set_method: null,
   package_missing_handle: null,
