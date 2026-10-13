@@ -351,8 +351,9 @@ export function AskPanel({
   // A press that ran changed the page under the panel, and the top bar's Needs you dot: the server's copy is read again.
   const { press, undoTurn, decideChange } = ask;
   const pressCard = useCallback(
-    async (card_id: string, decision: "accepted" | "rejected" | "fresh") => {
-      const pressed = await press(card_id, decision);
+    async (card_id: string, decision: "accepted" | "rejected" | "fresh", edits?: Record<string, unknown>) => {
+      // An always-human card's press carries the person's own fields and the records they kept (WO-ask step 3).
+      const pressed = await press(card_id, decision, edits);
       // A fresh card changes nothing on the page (audit B5).
       if (pressed.ok && decision !== "fresh") router.refresh();
       return pressed;
@@ -390,7 +391,7 @@ export function AskPanel({
         setMentioned([]);
         composer.current?.focus();
       },
-      press: (card_id, decision) => latest.current.pressCard(card_id, decision),
+      press: (card_id, decision, edits) => latest.current.pressCard(card_id, decision, edits),
       // The review refreshes the page under the panel itself once a decision lands.
       decideChange: (input) => latest.current.decideChange(input),
       undo: (turn_id) => latest.current.takeBack(turn_id),

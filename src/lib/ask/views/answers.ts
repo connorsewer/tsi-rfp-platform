@@ -88,6 +88,8 @@ async function readAnswers({ db, principal, params, search }: ViewContext, defau
           declined: p.decline ? declineWords(p.decline) : null,
           answer: item
             ? {
+                // The version's own id, which a review link to it takes (`review_link_create`).
+                response_item_id: item.response_item_id,
                 version: item.version,
                 latest_version: detail.latestVersion,
                 versions: detail.versions,

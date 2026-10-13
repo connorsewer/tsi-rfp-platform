@@ -145,6 +145,16 @@ export const REFUSALS = {
   card_agent_fresh: () => ({ code: "not_allowed", did: "No fresh card was made", why: "an agent made this card", next: "Decline it, and the agent can make a fresh one." }),
   // How things stand, not a form error: the card's input is fixed, so pressing again, or a fresh card from it, refuses the same way (design audit on B5).
   card_bad_input: () => ({ code: "stale_card", did: "Nothing was changed", why: "the act couldn't run as the card has it", next: "Make the change on its page." }),
+  /**
+   * WO-ask step 3, D-181 rule 12: Ask asked for an always-human card with a field only the person fills (their reason, their pick),
+   * or for one at all from somewhere other than a conversation. Its answer to the model: the card is made with those fields empty.
+   */
+  card_person_field: (a: { fields: string }) => ({ machine: `${a.fields} ${a.fields.includes(",") ? "are" : "is"} the person's to fill on the card. Call it again without ${a.fields.includes(",") ? "them" : "it"}; never pick or write for them.`, code: "invalid_input" }),
+  card_confirm_ask_only: () => ({ code: "not_allowed", did: "No card was made", why: "an always-human act goes on a card only in a person's own Ask conversation", next: "Do it on its page." }),
+  /** A confirm card pressed without a field the act needs from the person: a form error, so the card keeps its button. */
+  card_person_missing: (a: { field: string }) => ({ code: "invalid_input", did: "Nothing was recorded", why: `the card's field "${a.field}" is empty`, next: "Fill it in and press again." }),
+  /** The person unchecked every record a card listed: nothing is left to run on. */
+  card_items_none: () => ({ code: "invalid_input", did: "Nothing was recorded", why: "every item on the card is unchecked", next: "Check at least one, or dismiss the card." }),
 
   // ------------------------------------------------------------------ the drafter, when a spend check stops it
   drafter_stopped: (a: { scope: "person" | "pool" | "people" }) => ({

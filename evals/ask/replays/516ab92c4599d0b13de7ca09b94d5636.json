@@ -1,0 +1,79 @@
+{
+ "key": "516ab92c4599d0b13de7ca09b94d5636",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c951103f0965469006acd84fc065c87d2a3a07dd132502a75",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c951103f0965469006acd84fc065c87d2a3a07dd132502a75",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c951103f0965469006acd84fc065c87d2a3a07dd132502a75",
+   "delta": "You sign off on **Final QA** yourself. It is not ready for sign-off: 16 of 20 questions still need approved answers. [[/rfps/⟨id:1⟩/review/final-qa]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c951103f0965469006acd84fc065c87d2a3a07dd132502a75",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c951103f0965469006acd84fc065c87d2a3a07dd132502a75",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22701,
+     "noCache": 3,
+     "cacheRead": 22481,
+     "cacheWrite": 217
+    },
+    "outputTokens": {
+     "total": 71,
+     "text": 71,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22701,
+     "input_tokens_details": {
+      "cache_write_tokens": 217,
+      "cached_tokens": 22481
+     },
+     "output_tokens": 71,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22772
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c951103f0965469006acd84fae7a487d287722078ef3a9c0a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

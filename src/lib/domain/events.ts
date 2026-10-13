@@ -12,7 +12,8 @@ import type { Tx } from "./tx";
  * arrived, `via` in the metadata (WO-ask: a stored field, never a prefix on the correlation id).
  * An event written inside an act takes its `via` from the act (`./charge`) unless it names one, and
  * an act Ask ran adds its `turn_id`, `marked` when the conversation read text from outside TSI, and
- * the tool call it ran for (`call`), so a Retry finds what a step it lost did (S2d).
+ * the tool call it ran for (`call`), so a Retry finds what a step it lost did (S2d). An always-human
+ * act pressed on Ask's card adds where its reason came from (`rationale_from`, WO-ask step 3).
  * `events.test.ts` guards that nothing else inserts a row.
  */
 export type WorkflowEventRow = typeof workflow_events.$inferSelect;
@@ -37,6 +38,7 @@ function withVia(metadata: Record<string, unknown> | null | undefined, via: Via 
     ...(charge.turn_id ? { turn_id: charge.turn_id } : {}),
     ...(charge.marked ? { marked: true } : {}),
     ...(charge.turn_id && charge.call ? { call: { id: charge.call.id, act: charge.call.act } } : {}),
+    ...(charge.rationale_from ? { rationale_from: charge.rationale_from } : {}),
   };
 }
 

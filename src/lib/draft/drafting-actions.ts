@@ -119,7 +119,10 @@ export const DRAFTING_ACTIONS = {
     },
   }),
 
-  /** Audit W-10. Approves every clean answer, each on its own record; re-read at the moment of approval. A person's claim (rule 12). */
+  /**
+   * Audit W-10. Approves every clean answer, each on its own record; re-read at the moment of approval. A person's claim (rule 12).
+   * On Ask's always-human card the person may leave any of them out (`leave_out`, WO-ask step 3); the page's button approves all.
+   */
   answer_approve_clean: defineAction({
     name: "answer_approve_clean",
     title: "Approve the clean answers",
@@ -127,13 +130,16 @@ export const DRAFTING_ACTIONS = {
     class: "confirm",
     who: "writer",
     undo: "none",
-    input: z.object({ rfp_id }),
+    input: z.object({ rfp_id, leave_out: z.array(z.string()).default([]).describe("The answers the person left out, which only they choose.") }),
+    person: [{ name: "leave_out", label: "Answers to leave out", kind: "leave_out" }],
     preview: (i, { db }) => P.approveCleanPreview(db, i),
     rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => {
-      const ids = cleanAnswerIds(db, i.rfp_id);
-      if (!ids.length) return { ok: false, message: "No answer is clean right now. Each needs a read." };
+      const clean = cleanAnswerIds(db, i.rfp_id);
+      if (!clean.length) return { ok: false, message: "No answer is clean right now. Each needs a read." };
+      const ids = clean.filter((id) => !i.leave_out.includes(id));
+      if (!ids.length) return { ok: false, message: "Every clean answer is left out, so nothing was approved." };
       const { approved } = approveCleanAnswers(db, i.rfp_id, principal.actor_id, ids);
       return approved
         ? { ok: true, message: `Approved ${approved} clean ${approved === 1 ? "answer" : "answers"} as ${actorName(principal.actor_id)}, each on its own record.` }

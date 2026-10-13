@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { people, rfp_opportunities } from "@/lib/domain/schema";
 import { canMakeGoNoGo } from "@/lib/decide/go-no-go";
 import { outsideIn } from "@/lib/go-no-go/outside";
+import { goNoGoLinks } from "@/lib/go-no-go/share";
 import { latestGoNoGo } from "@/lib/go-no-go/store";
 import { actorName } from "@/lib/shell/people";
 import { defineView } from "../view";
@@ -9,7 +10,9 @@ import { defineView } from "../view";
 /**
  * Triage › Decision › Go/no-go summary: the newest frozen version, read back from its event and
  * never rebuilt, so Ask reads what was made and shared. The buyer's and the CRM's words in it come
- * back marked (`outsideIn`). Before the first version it says whether one can be made.
+ * back marked (`outsideIn`). Before the first version it says whether one can be made. Its links
+ * are listed as the page lists them, by id and person, never with the link itself: the link is the
+ * reviewer's credential.
  */
 export const goNoGoView = defineView({
   route: "/rfps/[rfp_id]/decision/summary",
@@ -34,6 +37,7 @@ export const goNoGoView = defineView({
       made: true,
       version: { sequence: latest.sequence, made_at: latest.made_at, made_by: who(latest.made_by) },
       summary: { ...summary, headline },
+      links: goNoGoLinks(db, params.rfp_id).map((l) => ({ id: l.review_id, to: l.person, version: l.sequence, made_by: who(l.made_by), state: l.state, open_until: l.state === "open" ? l.expires_at : null })),
     };
   },
 });

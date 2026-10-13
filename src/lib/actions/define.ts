@@ -33,6 +33,33 @@ export interface ActionContext {
   principal: Principal;
   /** The gateway a proposing act's model calls go through: the app's, unless an eval run stores or replays them. */
   gateway?: AiGateway;
+  /**
+   * WO-ask step 3 (review H1): the person who made a card pressed it, so a link the act makes may come back to their browser,
+   * as at the act's button. Set only by `press`; read through `seesLink`, never from `via`.
+   */
+  forPerson?: true;
+}
+
+/**
+ * Whether what an act returns may hold a link for the person: a person at the act's own button, or the maker of an Ask card
+ * pressing it (`forPerson`). Token stripping and every act that words its result for the button ask this one question.
+ */
+export const seesLink = (ctx: Pick<ActionContext, "principal" | "forPerson">): boolean => ctx.principal.via === "button" || ctx.forPerson === true;
+
+/**
+ * WO-ask step 3, D-181 rule 12: a field of a confirm act only the person fills, on its always-human card. Ask's tool never
+ * takes it, a card is never made holding it, and the press brings it in the person's own words or picked from `reasons`.
+ */
+export interface PersonField<K extends string = string> {
+  readonly name: K;
+  /** What the card's field is called: "What the owners should check". */
+  readonly label: string;
+  /** One line, a few lines of words (the default), or a list the person unchecks (`leave_out`). */
+  readonly kind?: "line" | "words" | "leave_out";
+  /** The act can't run without it; else it may be left empty. */
+  readonly required?: true;
+  /** A short list in code the person may pick from instead of typing; the record says which they did (`rationale_from`). */
+  readonly reasons?: readonly string[];
 }
 
 /**
@@ -114,6 +141,16 @@ export interface ActionDef<S extends z.ZodType = z.ZodType, R = unknown> {
    * Ask and an outside agent never read the drafter's body. `runAction` strips them for every other caller.
    */
   readonly buttonResult?: readonly string[];
+  /**
+   * WO-ask step 3: a confirm act's person fields, in the order its card asks for them; an empty list when the press alone is
+   * the person's word. A confirm act that declares them goes on Ask's always-human card (`confirmable`, `./cards`).
+   */
+  readonly person?: readonly PersonField<keyof z.output<S> & string>[];
+  /**
+   * The input field holding the records an act over several takes (a packet's entries), so its card lists each one and the
+   * person can uncheck any before pressing. The press only ever takes some away.
+   */
+  readonly items?: keyof z.output<S> & string;
   run(input: z.output<S>, ctx: ActionContext): R | Promise<R>;
 }
 
@@ -129,7 +166,28 @@ export function defineAction<S extends z.ZodType, R>(def: ActionDef<S, R>): Acti
   if (def.closedOk && !closedOkAllowed(def.name)) throw new Error(`${def.name} can't set closedOk: only reopen, debrief, outcome and the go/no-go summary work on a closed RFP (D-181).`);
   if (def.proposes && (def.class !== "show" || def.undo !== "none" || def.lasting || def.preview))
     throw new Error(`${def.name} can't set proposes: only a show act with no reverse, no lasting consequence and no preview proposes words.`);
+  if (def.person || def.items) {
+    if (def.class !== "confirm") throw new Error(`${def.name} can't name person fields or items: only a confirm act has an always-human card (WO-ask step 3).`);
+    const shape = def.input instanceof z.ZodObject ? (def.input.shape as Record<string, unknown>) : null;
+    const missing = [...(def.person ?? []).map((f) => f.name), ...(def.items ? [def.items] : [])].filter((name) => !shape || !Object.hasOwn(shape, name));
+    if (missing.length) throw new Error(`${def.name} names ${missing.join(", ")}, which its input doesn't have.`);
+  }
   return Object.freeze(def);
+}
+
+const contexts = new WeakMap<ActionDef, z.ZodType>();
+
+/**
+ * WO-ask step 3: a confirm act's input without its person fields, what Ask's tool takes and a card is made from. The press
+ * parses the whole input, the person's fields with it. Any other act's input is its own.
+ */
+export function contextInput(def: ActionDef): z.ZodType {
+  if (!def.person?.length || !(def.input instanceof z.ZodObject)) return def.input;
+  const made = contexts.get(def);
+  if (made) return made;
+  const schema = def.input.omit(Object.fromEntries(def.person.map((f) => [f.name, true])) as Record<string, true>);
+  contexts.set(def, schema);
+  return schema;
 }
 
 /** The pages an act refreshes when it has run: its own list, or the RFP's pages. */
@@ -152,13 +210,13 @@ const withField: z.core.$ZodErrorMap = (iss) => {
  * pressed: Ask may act at all, the input is parsed, `who` is checked, a closed RFP is refused
  * unless the definition says `closedOk`, and input only a button sends is refused to anyone else.
  */
-export function checkAction<S extends z.ZodType>(def: ActionDef<S, unknown>, principal: Principal, raw: unknown, db: Db): { ok: true; input: z.output<S> } | ActionRefusal {
+export function checkAction<S extends z.ZodType>(def: ActionDef<S, unknown>, principal: Principal, raw: unknown, db: Db, schema: z.ZodType = def.input): { ok: true; input: z.output<S> } | ActionRefusal {
   // WO-ask step 2: Ask's door is open only while Ask may act (`askActsOn`). Checked here as well as by the
   // press route, which presses a card as Ask (`via: "ask"`), so a card made while it could act runs nothing once the switch is off.
   if (principal.via === "ask" && !askActsOn()) return refusal("ask_acts_off");
-  const parsed = def.input.safeParse(raw, { error: withField });
+  const parsed = schema.safeParse(raw, { error: withField });
   if (!parsed.success) return refusal("input_misfit", { says: parsed.error.issues[0]?.message });
-  const input = parsed.data;
+  const input = parsed.data as z.output<S>;
 
   const allowed = def.who === "super_admin" ? principal.role === "super_admin" : principal.role === "super_admin" || principal.role === "writer";
   if (!allowed) return refusal(def.who === "super_admin" ? "role_super_admin" : "role_writer");
@@ -207,15 +265,16 @@ export async function runAction<S extends z.ZodType, R>(
   def: ActionDef<S, R>,
   principal: Principal,
   raw: unknown,
-  opts: { db?: Db; ran?: (input: z.output<S>) => void; idempotency_key?: string; gateway?: AiGateway; keep?: (result: R) => unknown } = {},
+  opts: { db?: Db; ran?: (input: z.output<S>) => void; idempotency_key?: string; gateway?: AiGateway; keep?: (result: R) => unknown; forPerson?: true } = {},
 ): Promise<R | ActionRefusal> {
   const db = opts.db ?? getDb();
   const go = async (): Promise<R | ActionRefusal> => {
     const checked = checkAction(def, principal, raw, db);
     if (!checked.ok) return checked;
-    const result = await chargeTo(chargeOf(principal), () => def.run(checked.input, { db, principal, ...(opts.gateway ? { gateway: opts.gateway } : {}) }));
+    const ctx: ActionContext = { db, principal, ...(opts.gateway ? { gateway: opts.gateway } : {}), ...(opts.forPerson ? { forPerson: true as const } : {}) };
+    const result = await chargeTo(chargeOf(principal), () => def.run(checked.input, ctx));
     opts.ran?.(checked.input);
-    return principal.via === "button" ? result : withoutTokens(result, def.buttonResult);
+    return seesLink(ctx) ? result : withoutTokens(result, def.buttonResult);
   };
   return opts.idempotency_key ? once(db, { key: opts.idempotency_key, action: def.name, principal }, go, opts.keep) : go();
 }

@@ -124,7 +124,14 @@ export const NO_LONGER_SHARED = "This conversation is no longer shared.";
 export type Sent = { ok: true; status: TurnStatus } | { ok: false; message: string };
 
 /** How a press on a card went, in the app's words, with the refusal's code when it refused, so the card can tell a form error from a card that can't be pressed now (audit B5). */
-export type Pressed = { ok: boolean; message: string; code?: string };
+/**
+ * How a press went. `link` is a link the act made, for the card's maker alone (WO-ask step 3, review H1): shown once, in the
+ * card, and never kept anywhere else.
+ */
+export type Pressed = { ok: boolean; message: string; code?: string; link?: PressedLink; links?: PressedLinks };
+export type PressedLink = { path: string; expires_at: string | null; emailed_to: string | null };
+/** The links an act made one per record or one per owner, each named by it. */
+export type PressedLinks = Array<{ path: string; label: string | null }>;
 
 /** Audit B5: refusals a different press could pass (an input the act can't take, words TSI can't say), shown as a form error with the button kept. Any other refusal is how things stand. */
 export const FORM_CODES: ReadonlySet<string> = new Set(["invalid_input", "blocked_claim"]);
@@ -504,13 +511,21 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
    * refusal for how things stand (stale, decided elsewhere, not allowed), so it shows as it is.
    */
   const press = useCallback(
-    async (card_id: string, decision: "accepted" | "rejected" | "fresh"): Promise<Pressed> => {
-      const res = await fetch(`${ENDPOINT}/press`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ card_id, decision }) }).catch(() => null);
+    async (card_id: string, decision: "accepted" | "rejected" | "fresh", edits?: Record<string, unknown>): Promise<Pressed> => {
+      // An always-human card's own fields come with its press, as the person filled them (WO-ask step 3).
+      const res = await fetch(`${ENDPOINT}/press`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ card_id, decision, ...(edits ? { edits } : {}) }) }).catch(() => null);
       if (!res) return { ok: false, message: "Ask couldn't be reached. Check your connection and press again." };
-      const body = await readJson<{ ok?: boolean; code?: string; message?: string }>(res);
+      const body = await readJson<{ ok?: boolean; code?: string; message?: string; link?: { path?: unknown; expires_at?: unknown }; links?: unknown; result?: { emailed_to?: unknown } }>(res);
       if (res.ok && body?.ok) {
         void load(idRef.current);
-        return { ok: true, message: body.message ?? "Done." };
+        const link =
+          typeof body.link?.path === "string"
+            ? { path: body.link.path, expires_at: typeof body.link.expires_at === "string" ? body.link.expires_at : null, emailed_to: typeof body.result?.emailed_to === "string" ? body.result.emailed_to : null }
+            : null;
+        const links: PressedLinks = Array.isArray(body.links)
+          ? body.links.flatMap((l: { path?: unknown; label?: unknown }) => (typeof l?.path === "string" ? [{ path: l.path, label: typeof l.label === "string" ? l.label : null }] : []))
+          : [];
+        return { ok: true, message: body.message ?? "Done.", ...(link ? { link } : {}), ...(links.length ? { links } : {}) };
       }
       // A refusal for how things stand (anything but a form error) reads the card again, so its buttons match it.
       if (body?.code && !FORM_CODES.has(body.code)) void load(idRef.current);

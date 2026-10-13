@@ -1,0 +1,79 @@
+{
+ "key": "fa3dda5db636d0ee57f03aec04ba02fa",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08169ff544b8aa73006acd84f0d1dc87d2ab040a483b0ebfc0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08169ff544b8aa73006acd84f0d1dc87d2ab040a483b0ebfc0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08169ff544b8aa73006acd84f0d1dc87d2ab040a483b0ebfc0",
+   "delta": "You record the outcome on **Debrief**. It still says **lost**, and the CRM deal also says **Lost**; no change has been recorded. [[/rfps/⟨id:1⟩/submission/debrief]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08169ff544b8aa73006acd84f0d1dc87d2ab040a483b0ebfc0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08169ff544b8aa73006acd84f0d1dc87d2ab040a483b0ebfc0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23312,
+     "noCache": 3,
+     "cacheRead": 22956,
+     "cacheWrite": 353
+    },
+    "outputTokens": {
+     "total": 69,
+     "text": 69,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23312,
+     "input_tokens_details": {
+      "cache_write_tokens": 353,
+      "cached_tokens": 22956
+     },
+     "output_tokens": 69,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23381
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08169ff544b8aa73006acd84ef74ac87d2b0f7412c0a47b80a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -25,7 +25,12 @@ export interface Principal {
   call?: ToolCall;
   /** For an outside agent (`via: "mcp"`), the actor id of the person its key acts for: every event the act writes names them (S2f, D-189). */
   on_behalf_of?: string;
+  /** WO-ask step 3, D-181 rule 12: an always-human act pressed on Ask's card, and whether the person typed their reason or picked it from the act's list. */
+  rationale_from?: RationaleFrom;
 }
+
+/** Where an always-human act's reason came from: typed by the person, or picked from the act's short list in code. */
+export type RationaleFrom = "typed" | "list";
 
 /** One Ask tool call: its idempotency key (`<turn>:<call id>`) and the act it ran. */
 export type ToolCall = { id: string; act: string };

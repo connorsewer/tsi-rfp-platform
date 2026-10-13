@@ -1,0 +1,79 @@
+{
+ "key": "a6fe319bc47d91431d29bfafab158200",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ba5754d2bebf0bf006acd84b6dc6887d29e3c1ea9ccaa095d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ba5754d2bebf0bf006acd84b6dc6887d29e3c1ea9ccaa095d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ba5754d2bebf0bf006acd84b6dc6887d29e3c1ea9ccaa095d",
+   "delta": "The Word copy holds all 20 questions, including the 15 answers drafted so far, as they stand now. Use the download link below to edit it and upload it back."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ba5754d2bebf0bf006acd84b6dc6887d29e3c1ea9ccaa095d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ba5754d2bebf0bf006acd84b6dc6887d29e3c1ea9ccaa095d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 24944,
+     "noCache": 3,
+     "cacheRead": 24779,
+     "cacheWrite": 162
+    },
+    "outputTokens": {
+     "total": 40,
+     "text": 40,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 24944,
+     "input_tokens_details": {
+      "cache_write_tokens": 162,
+      "cached_tokens": 24779
+     },
+     "output_tokens": 40,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 24984
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ba5754d2bebf0bf006acd84b53a6887d28afab6cf151a5220",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

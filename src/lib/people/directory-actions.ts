@@ -146,6 +146,7 @@ export const DIRECTORY_ACTIONS = {
     undo: "none",
     input: z.object({ owner_id: z.string().min(1).describe("The owner's person id, from Today's recheck list.") }),
     refresh: everywhere,
+    person: [],
     preview: (i, { db }): Preview => {
       const packet = packetsToSend(db).find((p) => p.owner_id === i.owner_id);
       if (!packet) return nope("Nothing of theirs is due for a recheck, or it's already out on a link.");

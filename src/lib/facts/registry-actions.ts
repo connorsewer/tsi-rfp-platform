@@ -125,6 +125,7 @@ export const REGISTRY_ACTIONS = {
     undo: "none",
     input: z.object({ fact_id }),
     refresh: everywhere,
+    person: [],
     preview: (i, { db }) => confirmPreview(db, i),
     lasting: "The fact reads as checked today, under the person's name, until its next check falls due.",
     run: (i, { db, principal }): Said => confirmFact(db, { fact_id: i.fact_id, actor_id: principal.actor_id }),

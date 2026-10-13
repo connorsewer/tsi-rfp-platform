@@ -1,0 +1,73 @@
+{
+ "key": "808c5d1f039dec4ce2c591cc61bf723c",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c7d249b9fe7a6a2006acd82ed0b4c87d298bfe2da4d4c7b71",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c7d249b9fe7a6a2006acd82ed0b4c87d298bfe2da4d4c7b71",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c7d249b9fe7a6a2006acd82ed0b4c87d298bfe2da4d4c7b71",
+   "delta": "The table lays out all 15 items needing attention. Today also shows 1 item waiting on others and 11 done; those aren’t included in the table. [[/today]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c7d249b9fe7a6a2006acd82ed0b4c87d298bfe2da4d4c7b71",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c7d249b9fe7a6a2006acd82ed0b4c87d298bfe2da4d4c7b71",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7302,
+     "noCache": 3,
+     "cacheRead": 6978,
+     "cacheWrite": 321
+    },
+    "outputTokens": {
+     "total": 41,
+     "text": 41,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7302,
+     "input_tokens_details": {
+      "cache_write_tokens": 321,
+      "cached_tokens": 6978
+     },
+     "output_tokens": 41,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7343
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c7d249b9fe7a6a2006acd82eb7d5087d28a4c315a13b0ea3d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

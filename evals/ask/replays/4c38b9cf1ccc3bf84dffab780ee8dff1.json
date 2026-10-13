@@ -1,0 +1,79 @@
+{
+ "key": "4c38b9cf1ccc3bf84dffab780ee8dff1",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04c982ab173054c6006acd84eb621887d2aa3236eb1ba05582",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04c982ab173054c6006acd84eb621887d2aa3236eb1ba05582",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04c982ab173054c6006acd84eb621887d2aa3236eb1ba05582",
+   "delta": "Neil Carter’s recheck link wasn’t made or sent. The app reports that none of his entries is due for recheck, or that a link is already out; it doesn’t say which. Check the recheck list on Today before trying again. [[/people]][[/today]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04c982ab173054c6006acd84eb621887d2aa3236eb1ba05582",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04c982ab173054c6006acd84eb621887d2aa3236eb1ba05582",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 35827,
+     "noCache": 3,
+     "cacheRead": 35689,
+     "cacheWrite": 135
+    },
+    "outputTokens": {
+     "total": 62,
+     "text": 62,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 35827,
+     "input_tokens_details": {
+      "cache_write_tokens": 135,
+      "cached_tokens": 35689
+     },
+     "output_tokens": 62,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 35889
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04c982ab173054c6006acd84e9bd1887d28a063a577777fdb9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
