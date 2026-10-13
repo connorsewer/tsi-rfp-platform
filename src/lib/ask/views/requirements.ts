@@ -3,7 +3,7 @@ import { rfp_opportunities } from "@/lib/domain/schema";
 import { requirementsView, type ArtifactView, type CitationRef, type RequirementView } from "@/lib/extract/requirements-view";
 import { COVERAGE_LEVELS } from "@/lib/library/coverage-words";
 import { clipAtWord } from "@/lib/text/clip";
-import { outside } from "../untrusted";
+import { outside, typed } from "../untrusted";
 import { defineView } from "../view";
 import { entryWords } from "./library";
 import { rfpLines, type Lines } from "./lines";
@@ -62,7 +62,7 @@ function opened(r: RequirementView, lines: Lines) {
           notes: g.notes,
           // D-194 3e: a gate TSI's evidence can't meet yet takes a proposed fact (fact_propose), one at a time.
           fact_can_be_proposed: g.proposable && !g.proposed,
-          fact_proposed: g.proposed ? { fact: g.proposed.statement, by: g.proposed.by, at: g.proposed.at, waiting_on: "a super admin on Facts" } : null,
+          fact_proposed: g.proposed ? { fact: typed(g.proposed.statement), by: g.proposed.by, at: g.proposed.at, waiting_on: "a super admin on Facts" } : null,
         }
       : null,
   };

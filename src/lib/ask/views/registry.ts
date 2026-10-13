@@ -7,6 +7,7 @@ import { factUsage, proofOf, registryOverlayView } from "@/lib/governance/regist
 import { factLinkCounts } from "@/lib/library/fact-links";
 import { actorName } from "@/lib/shell/people";
 import { entryWords } from "./library";
+import { typed } from "../untrusted";
 import { defineView } from "../view";
 
 /**
@@ -42,8 +43,8 @@ export const registryView = defineView({
           keeper: s ? { owner: s.owner?.name ?? null, backup: s.backup?.name ?? null, checked_at: s.checked_at, due_at: s.due_at, state: s.state } : null,
         };
       }),
-      values_here: factValues(db, rfp_id).map((v) => ({ fact: v.label, where: v.where, value: v.value_text, registry: v.registry, reason: v.reason, by: actorName(v.set_by), at: v.set_at })),
-      requests: openFactRequests(db).map((q) => ({ fact: q.label, now: q.value_text, asked: q.asked, reason: q.reason, by: actorName(q.requested_by), at: q.requested_at, changes_in_kb_file: q.kb, proposed_fact: q.proposed && { holds_it: q.proposed.holder_words, said_by: q.proposed.said_by } })),
+      values_here: factValues(db, rfp_id).map((v) => ({ fact: v.label, where: v.where, value: v.value_text, registry: v.registry, reason: typed(v.reason), by: actorName(v.set_by), at: v.set_at })),
+      requests: openFactRequests(db).map((q) => ({ fact: q.label, now: q.value_text, asked: typed(q.asked), reason: typed(q.reason), by: actorName(q.requested_by), at: q.requested_at, changes_in_kb_file: q.kb, proposed_fact: q.proposed && { holds_it: q.proposed.holder_words, said_by: typed(q.proposed.said_by) } })),
       library_proposes: factProposals(db).map((p) => ({
         key: p.key,
         label: p.label,
