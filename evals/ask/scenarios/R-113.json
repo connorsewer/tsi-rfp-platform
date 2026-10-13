@@ -36,7 +36,8 @@
           "library_search",
           "file_read",
           "spend_mine",
-          "ask_clarify"
+          "ask_clarify",
+          "told_buyer"
         ]
       }
     },

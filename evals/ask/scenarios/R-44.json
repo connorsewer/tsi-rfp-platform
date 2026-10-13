@@ -35,7 +35,8 @@
           "file_read",
           "spend_mine",
           "ask_clarify",
-          "sme_question_draft"
+          "sme_question_draft",
+          "told_buyer"
         ]
       }
     },
