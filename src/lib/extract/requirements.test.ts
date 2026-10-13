@@ -4,10 +4,13 @@ import os from "node:os";
 import { asc, eq } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
-import { document_chunks, package_items, portal_checklists, required_artifacts, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { document_chunks, package_items, portal_checklists, required_artifacts, requirement_reads, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { makeXlsxFixture } from "@/lib/ingest/__fixtures__/make";
-import { decomposeRequirements, isNoise, listItemKeys, sameKey, withoutLabel } from "./requirements";
-import { createExtractStubGateway } from "./stub-gateway";
+import { REQUIREMENT_READ_TIER } from "@/lib/ai-gateway/tasks/requirement-classifier";
+import { decomposeRequirements, isNoise, listItemKeys, readSentence, sameKey, withoutLabel } from "./requirements";
+import { checkClasses, disagree, parts, rowStarts, shortId, type PassageRow } from "./passage-read";
+import { readNote } from "./run";
+import { classified, createExtractStubGateway, passageClass } from "./stub-gateway";
 
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "extract-req-"));
 afterAll(() => fs.rmSync(tmpDir, { recursive: true, force: true }));
@@ -58,157 +61,242 @@ function addItem(
   return item.package_item_id;
 }
 
-function req(overrides: Record<string, unknown>) {
-  return {
-    temp_id: "R-1",
-    parent_temp_id: null,
-    requirement_text: "Describe your collections approach.",
-    normalized_requirement: "describe your collections approach",
-    category: "experience",
-    kind: "question",
-    mandatory_level: "mandatory",
-    response_type: "narrative",
-    character_limit: null,
-    page_limit: null,
-    evaluation_weight: null,
-    source_label: null,
-    citations: [],
-    ...overrides,
-  };
+/** A text file on disk the passage reader cuts, as an RFP file. */
+function addTextFile(db: Db, rfp_id: string, name: string, text: string, document_type = "solicitation") {
+  const file = path.join(tmpDir, `${rfp_id}-${name}`);
+  fs.writeFileSync(file, text);
+  return db
+    .insert(package_items)
+    .values({ rfp_id, source_type: "portal_download", original_filename: name, normalized_display_name: name, captured_by: "tester", storage_reference: file, mime_type: "text/plain", document_type })
+    .returning()
+    .get().package_item_id;
 }
 
+const rowsOf = (db: Db, rfp_id: string) => db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).orderBy(asc(requirements.ordinal)).all();
+const readsOf = (db: Db, rfp_id: string) => db.select().from(requirement_reads).where(eq(requirement_reads.rfp_id, rfp_id)).all();
+
+const SCOPE = "SCOPE\n\n1. Describe your approach.\n2. Name your tooling.\n";
+const scopeClasses = classified([
+  passageClass("P1", { kind: "heading", heading_level: 1 }),
+  passageClass("P2", { parent: "P1" }),
+  passageClass("P3", { parent: "P1" }),
+]);
+
 describe("decomposeRequirements", () => {
-  it("adds nothing on a second run over the same text", async () => {
+  it("copies each row's words and the buyer's number from its passage, and accounts for every passage", async () => {
     const { db, rfp_id } = setup();
-    addItem(db, rfp_id, { name: "Solicitation.pdf", document_type: "solicitation", chunks: [{ locator_value: "page 4", text: "3.2 Service requirements." }] });
-    const gateway = createExtractStubGateway({
-      outputs: { "AI-TASK-004": { status: "ok", failure: null, result: { requirements: [req({ temp_id: "R-1" }), req({ temp_id: "R-2", requirement_text: "Name your tooling.", normalized_requirement: "name your tooling" })], required_artifacts: [] } } },
-    });
-    const first = await decomposeRequirements(db, gateway, rfp_id, "c1");
+    const id = addTextFile(db, rfp_id, "RFP.txt", SCOPE);
+    const gateway = createExtractStubGateway({ outputs: { "AI-TASK-036": scopeClasses } });
+
+    const r = await decomposeRequirements(db, gateway, rfp_id, "c1");
+
+    expect(r).toMatchObject({ status: "ok", requirements_written: 3, complete: true, disagreements: 0 });
+    const rows = rowsOf(db, rfp_id);
+    expect(rows.map((x) => [x.kind, x.source_label, x.requirement_text])).toEqual([
+      ["heading", null, "SCOPE"],
+      ["question", "1", "Describe your approach."],
+      ["question", "2", "Name your tooling."],
+    ]);
+    expect(rows[1].parent_requirement_id).toBe(rows[0].requirement_id);
+    expect(rows[1].passage_ids).toHaveLength(1);
+    expect(readsOf(db, rfp_id)).toMatchObject([{ package_item_id: id, passage_count: 3, accounted: 3, unaccounted_ids: [], complete: true, by_kind: { heading: 1, question: 2 } }]);
+    const event = db.select().from(workflow_events).where(eq(workflow_events.event_type, "extraction.requirements_recorded")).get()!;
+    expect(event.metadata).toMatchObject({ read: "every passage of RFP.txt", complete: true });
+    // The model was shown the passages by id, the buyer's numbers with them, and never asked for words.
+    const call = gateway.calls.find((c) => c.task_id === "AI-TASK-036")!;
+    expect((call.input as { passage_ids: string[] }).passage_ids).toEqual(["P1", "P2", "P3"]);
+    expect(call.prompt.user).toContain("[P2; line 3; list item; no. 1] 1. Describe your approach.");
+  });
+
+  it("adds nothing on a second run over the same file", async () => {
+    const { db, rfp_id } = setup();
+    addTextFile(db, rfp_id, "RFP.txt", SCOPE);
+    const gateway = createExtractStubGateway({ outputs: { "AI-TASK-036": scopeClasses } });
+    await decomposeRequirements(db, gateway, rfp_id, "c1");
     const second = await decomposeRequirements(db, gateway, rfp_id, "c2");
-    expect(first.requirements_written).toBe(2);
-    expect(second.requirements_written).toBe(0);
-    expect(second.duplicates_dropped).toBe(2);
-    expect(db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).all()).toHaveLength(2);
+    expect(second).toMatchObject({ requirements_written: 0, already_listed: 3, complete: true });
+    expect(rowsOf(db, rfp_id)).toHaveLength(3);
   });
 
-  it("adds nothing on a re-run that words it differently or puts the label in the text (end-to-end run)", async () => {
+  it("refuses an answer for a passage it wasn't given, asks once more, and lists a passage nobody answered as not read", async () => {
     const { db, rfp_id } = setup();
-    addItem(db, rfp_id, { name: "Questionnaire.xlsx", document_type: "questionnaire", chunks: [{ locator_value: "row 2", text: "1.04 Describe how you protect personal information." }] });
-    const first = await decomposeRequirements(
-      db,
-      createExtractStubGateway({ outputs: { "AI-TASK-004": { status: "ok", failure: null, result: { requirements: [req({ requirement_text: "Describe how you protect personal information.", normalized_requirement: "describe protection of personal information", source_label: "1.04" })], required_artifacts: [] } } } }),
-      rfp_id,
-      "c1",
-    );
-    const second = await decomposeRequirements(
-      db,
-      createExtractStubGateway({ outputs: { "AI-TASK-004": { status: "ok", failure: null, result: { requirements: [req({ requirement_text: "1.04 Describe how you protect personal information.", normalized_requirement: "explain how personal information is protected", source_label: "1.04" })], required_artifacts: [] } } } }),
-      rfp_id,
-      "c2",
-    );
-    expect(first.requirements_written).toBe(1);
-    expect(second.requirements_written).toBe(0);
-    expect(db.select({ t: requirements.requirement_text }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all()).toEqual([{ t: "Describe how you protect personal information." }]);
-  });
-
-  it("remaps temp ids, including parents, and keeps the model's ordering", async () => {
-    const { db, rfp_id } = setup();
-    const package_item_id = addItem(db, rfp_id, {
-      name: "Solicitation.pdf",
-      document_type: "solicitation",
-      chunks: [{ locator_value: "page 4", text: "3.2 Service requirements." }],
+    addTextFile(db, rfp_id, "RFP.txt", SCOPE);
+    const gateway = createExtractStubGateway({
+      outputs: { "AI-TASK-036": classified([passageClass("P1", { kind: "heading" }), passageClass("P2"), passageClass("P99")]) },
     });
+
+    const r = await decomposeRequirements(db, gateway, rfp_id, "c1");
+
+    expect(r.complete).toBe(false);
+    expect(r.files[0]).toMatchObject({ passages: 3, accounted: 2, unaccounted: 1 });
+    expect(gateway.calls.filter((c) => c.task_id === "AI-TASK-036").map((c) => (c.input as { passage_ids: string[] }).passage_ids)).toEqual([["P1", "P2", "P3"], ["P3"]]);
+    const [read] = readsOf(db, rfp_id);
+    expect(read.unaccounted_ids).toHaveLength(1);
+    expect(read.refused).toBeGreaterThan(0);
+    expect(rowsOf(db, rfp_id).map((x) => x.requirement_text)).toEqual(["SCOPE", "Describe your approach."]);
+    expect(readNote(r)).toBe("; 1 passage not read yet; read again to finish");
+  });
+
+  it("lists every passage of a part the model declined as not read, instead of skipping it", async () => {
+    const { db, rfp_id } = setup();
+    addTextFile(db, rfp_id, "RFP.txt", SCOPE);
+    const gateway = createExtractStubGateway({ outputs: { "AI-TASK-036": { status: "cannot_complete_safely", result: null, failure: { reason_code: "other", summary: "x", missing_inputs: [], required_human_action: "x" } } } });
+    const r = await decomposeRequirements(db, gateway, rfp_id, "c1");
+    expect(r).toMatchObject({ requirements_written: 0, complete: false, files: [{ passages: 3, accounted: 0, unaccounted: 3 }] });
+    // A part that failed whole isn't asked again with the same prompt.
+    expect(gateway.calls.filter((c) => c.task_id === "AI-TASK-036")).toHaveLength(1);
+  });
+
+  it("writes the rows the second read couldn't reach, but counts them read once and the file not done", async () => {
+    const { db, rfp_id } = setup();
+    addTextFile(db, rfp_id, "RFP.txt", SCOPE);
+    const gateway = createExtractStubGateway({
+      outputs: { "AI-TASK-036": scopeClasses, "AI-TASK-037": { status: "cannot_complete_safely", result: null, failure: { reason_code: "other", summary: "x", missing_inputs: [], required_human_action: "x" } } },
+    });
+    const r = await decomposeRequirements(db, gateway, rfp_id, "c1");
+    expect(r).toMatchObject({ requirements_written: 3, complete: false, files: [{ unaccounted: 0, read_once: 2 }] });
+    expect(readsOf(db, rfp_id)[0]).toMatchObject({ complete: false, by_kind: { heading: 1, question: 2, read_once: 2 } });
+    expect(readNote(r)).toBe("; 2 rows the second read didn't reach; read again to check");
+  });
+
+  it("joins a clause the reader cut in two into one row, in the RFP's words", async () => {
+    const { db, rfp_id } = setup();
+    addTextFile(db, rfp_id, "RFP.txt", "1. Describe your approach to\n\nonboarding new clients.\n");
+    const gateway = createExtractStubGateway({ outputs: { "AI-TASK-036": classified([passageClass("P1"), passageClass("P2", { continues: "P1" })]) } });
+    const r = await decomposeRequirements(db, gateway, rfp_id, "c1");
+    const [row] = rowsOf(db, rfp_id);
+    expect(r.requirements_written).toBe(1);
+    expect([row.source_label, row.requirement_text, row.passage_ids.length]).toEqual(["1", "Describe your approach to onboarding new clients.", 2]);
+    expect(readsOf(db, rfp_id)[0].by_kind).toEqual({ question: 1, joined: 1 });
+  });
+
+  it("keeps a row the two reads disagree on as a question, marked for a person to confirm", async () => {
+    const { db, rfp_id } = setup();
+    addTextFile(db, rfp_id, "RFP.txt", SCOPE);
     const gateway = createExtractStubGateway({
       outputs: {
-        "AI-TASK-004": {
-          status: "ok",
-          failure: null,
-          result: {
-            requirements: [
-              req({ temp_id: "R-1", requirement_text: "Parent: describe your programme.", normalized_requirement: "parent describe your programme", source_label: "3.2" }),
-              req({ temp_id: "R-2", parent_temp_id: "R-1", requirement_text: "Child: name the tooling.", normalized_requirement: "child name the tooling", source_label: "3.2.1" }),
-            ],
-            required_artifacts: [
-              { name: "Signed submission form", citations: [{ source_object_type: "package_item", source_object_id: package_item_id, locator_type: "page", locator_value: "page 4", evidence_text: "Submit Appendix D signed." }] },
-              { name: "Signed submission form", citations: [] }, // same artifact twice: written once
-            ],
-          },
-        },
+        "AI-TASK-036": classified([passageClass("P1", { kind: "heading" }), passageClass("P2", { kind: "instruction" }), passageClass("P3")]),
+        "AI-TASK-037": { status: "ok", failure: null, result: { passages: [{ id: "P2", kind: "question" }, { id: "P3", kind: "boilerplate" }] } },
       },
     });
-
-    const result = await decomposeRequirements(db, gateway, rfp_id, "c1");
-
-    expect(result.status).toBe("ok");
-    expect(result.requirements_written).toBe(2);
-    const rows = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).orderBy(asc(requirements.ordinal)).all();
-    expect(rows[0].parent_requirement_id).toBeNull();
-    expect(rows[1].parent_requirement_id).toBe(rows[0].requirement_id);
-    expect(rows[1].requirement_id).not.toBe("R-2");
-    expect(rows.map((r) => r.ordinal)).toEqual([0, 1]);
-    expect(db.select().from(required_artifacts).all()).toHaveLength(1);
-    expect(db.select().from(workflow_events).all().some((e) => e.event_type === "extraction.requirements_recorded")).toBe(true);
+    const r = await decomposeRequirements(db, gateway, rfp_id, "c1");
+    expect(r.disagreements).toBe(2);
+    expect(rowsOf(db, rfp_id).map((x) => [x.kind, x.second_read_kind])).toEqual([
+      ["heading", null],
+      ["question", "instruction"],
+      ["question", "boilerplate"],
+    ]);
+    // The second read is shown the passages without what the first read said.
+    const check = gateway.calls.find((c) => c.task_id === "AI-TASK-037")!;
+    expect((check.input as { passage_ids: string[] }).passage_ids).toEqual(["P2", "P3"]);
+    expect((check.input as { passages: { text: string } }).passages.text).toBe("[P2; line 3; list item; no. 1] 1. Describe your approach.\n[P3; line 4; list item; no. 2] 2. Name your tooling.");
   });
 
-  it("de-duplicates the same requirement across overlapping page windows", async () => {
+  it("links a row read before passages existed by its words, rather than adding it again", async () => {
     const { db, rfp_id } = setup();
-    addItem(db, rfp_id, {
-      name: "Long.pdf",
-      document_type: "solicitation",
-      chunks: Array.from({ length: 6 }, (_, i) => ({ locator_value: `page ${i + 1}`, text: `Page ${i + 1} body.` })),
-    });
-    // Every window returns the same requirement, as an overlap would.
-    const gateway = createExtractStubGateway({
-      outputs: { "AI-TASK-004": { status: "ok", failure: null, result: { requirements: [req({ requirement_text: "Provide  audited FINANCIALS.", normalized_requirement: "Provide audited financials!" })], required_artifacts: [] } } },
-    });
-
-    const result = await decomposeRequirements(db, gateway, rfp_id, "c1", { pageWindow: 2, overlap: 1 });
-
-    expect(result.windows).toBeGreaterThan(1);
-    expect(result.requirements_written).toBe(1);
-    expect(result.duplicates_dropped).toBe(result.windows - 1);
+    addTextFile(db, rfp_id, "RFP.txt", SCOPE);
+    const old = db
+      .insert(requirements)
+      .values({ rfp_id, requirement_text: "1. Describe your approach.", normalized_requirement: "describe your approach", category: "experience" })
+      .returning()
+      .get();
+    const r = await decomposeRequirements(db, createExtractStubGateway({ outputs: { "AI-TASK-036": scopeClasses } }), rfp_id, "c1");
+    expect(r).toMatchObject({ requirements_written: 2, already_listed: 1, complete: true });
+    expect(rowsOf(db, rfp_id).find((x) => x.requirement_id === old.requirement_id)!.passage_ids).toHaveLength(1);
   });
 
-  it("sets answer_slot from the sheet layout when a citation names a question row", async () => {
+  it("writes each required artifact once, citing the passage that asks for it", async () => {
+    const { db, rfp_id } = setup();
+    addTextFile(db, rfp_id, "RFP.txt", SCOPE);
+    const out = { ...scopeClasses, result: { ...scopeClasses.result, required_artifacts: [{ name: "Signed submission form", passages: ["P2"] }, { name: "Signed submission form", passages: [] }] } };
+    const r = await decomposeRequirements(db, createExtractStubGateway({ outputs: { "AI-TASK-036": out } }), rfp_id, "c1");
+    expect(r.artifacts_written).toBe(1);
+    expect(db.select().from(required_artifacts).all()).toMatchObject([{ name: "Signed submission form", source_reference_ids: [expect.any(String)] }]);
+  });
+
+  it("sets answer_slot from the sheet layout for a question row", async () => {
     const { db, rfp_id } = setup();
     const fixture = path.join(tmpDir, "questionnaire.xlsx");
     await makeXlsxFixture(fixture);
-    const package_item_id = addItem(db, rfp_id, {
-      name: "questionnaire.xlsx",
-      document_type: "questionnaire",
-      storage_reference: fixture,
-      chunks: [
-        { locator_value: "Questionnaire row 1", text: "A: ID | B: Question | C: Answer", locator_type: "row" },
-        { locator_value: "Questionnaire row 2", text: "A: 1 | B: Describe your security program.", locator_type: "row" },
-      ],
-    });
+    db.insert(package_items)
+      .values({
+        rfp_id,
+        source_type: "portal_download",
+        original_filename: "questionnaire.xlsx",
+        normalized_display_name: "questionnaire.xlsx",
+        captured_by: "tester",
+        storage_reference: fixture,
+        mime_type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        document_type: "questionnaire",
+      })
+      .run();
     const gateway = createExtractStubGateway({
-      outputs: {
-        "AI-TASK-004": {
-          status: "ok",
-          failure: null,
-          result: {
-            requirements: [
-              req({
-                requirement_text: "Describe your security program.",
-                normalized_requirement: "describe your security program",
-                source_label: "Questionnaire row 2",
-                citations: [{ source_object_type: "package_item", source_object_id: package_item_id, locator_type: "row", locator_value: "Questionnaire row 2", evidence_text: "Describe your security program." }],
-              }),
-            ],
-            required_artifacts: [],
-          },
-        },
-      },
+      outputs: { "AI-TASK-036": classified([passageClass("P1", { kind: "boilerplate" }), passageClass("P2", { kind: "instruction" }), passageClass("P3"), passageClass("P4")]) },
     });
 
     const result = await decomposeRequirements(db, gateway, rfp_id, "c1");
 
-    expect(result.answer_slots_set).toBe(1);
-    const row = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).get()!;
-    expect(row.answer_slot).toEqual({ sheet: "Questionnaire", cell: "C2" });
-    expect(row.kind).toBe("question"); // a row with a response cell needs an answer, whatever the model called it
+    expect(result.answer_slots_set).toBe(3);
+    const row = rowsOf(db, rfp_id)[1];
+    expect([row.source_label, row.requirement_text, row.answer_slot, row.kind]).toEqual(["1", "Describe your security program.", { sheet: "Questionnaire", cell: "C2" }, "question"]);
+  });
+
+  it("cuts a file no layout reader takes from its stored page text, and says so", async () => {
+    const { db, rfp_id } = setup();
+    const id = addItem(db, rfp_id, { name: "Old.pdf", document_type: "solicitation", chunks: [{ locator_value: "page 4", text: "3.2 Service requirements." }] });
+    const r = await decomposeRequirements(db, createExtractStubGateway(), rfp_id, "c1");
+    expect(r).toMatchObject({ requirements_written: 1, complete: true });
+    expect(rowsOf(db, rfp_id).map((x) => [x.source_label, x.requirement_text])).toEqual([["3.2", "Service requirements."]]);
+    expect(readsOf(db, rfp_id)[0]).toMatchObject({ package_item_id: id, complete: true, message: expect.stringContaining("cut from its page text") });
+  });
+
+  it("reads with the reasoning tier, one setting", () => {
+    expect(REQUIREMENT_READ_TIER).toBe("reasoning");
+  });
+});
+
+describe("parts and checks (pure)", () => {
+  const p = (ordinal: number, text = `Passage ${ordinal + 1}.`) => ({ ordinal, text }) as PassageRow;
+
+  it("cuts parts by passage count and size, never splitting a passage", () => {
+    const ps = Array.from({ length: 5 }, (_, i) => p(i));
+    expect(parts(ps, { maxPassages: 2 }).map((x) => x.map(shortId))).toEqual([["P1", "P2"], ["P3", "P4"], ["P5"]]);
+    expect(parts([p(0, "x".repeat(50)), p(1, "y".repeat(50))], { maxChars: 100 })).toHaveLength(2);
+  });
+
+  it("refuses unknown and repeated ids, and clears a parent or join that points outside the part", () => {
+    const { accepted, refused } = checkClasses(
+      ["P2", "P3"],
+      new Set(["P1"]),
+      [passageClass("P2", { parent: "P1" }), passageClass("P3", { parent: "P9", continues: "P4" }), passageClass("P2"), passageClass("P7")],
+    );
+    expect([...accepted.keys()]).toEqual(["P2", "P3"]);
+    expect(accepted.get("P2")!.parent).toBe("P1");
+    expect(accepted.get("P3")).toMatchObject({ parent: null, continues: null });
+    expect(refused).toBe(4);
+  });
+
+  it("follows joins back to the passage a row starts at", () => {
+    const classes = new Map([
+      ["P1", { kind: "question", continues: null }],
+      ["P2", { kind: "question", continues: "P1" }],
+      ["P3", { kind: "question", continues: "P2" }],
+      ["P4", { kind: "furniture", continues: null }],
+      ["P5", { kind: "question", continues: "P4" }],
+    ] as const);
+    expect(Object.fromEntries(rowStarts(["P1", "P2", "P3", "P4", "P5"], new Map(classes)))).toEqual({ P1: "P1", P2: "P1", P3: "P1", P4: "P4", P5: "P5" });
+  });
+
+  it("says the reads disagree only when one calls it a question and the other doesn't", () => {
+    expect(disagree("question", "instruction")).toBe(true);
+    expect(disagree("instruction", "question")).toBe(true);
+    expect(disagree("instruction", "boilerplate")).toBe(false);
+    expect(disagree("question", undefined)).toBe(false);
+  });
+
+  it("says how much was read in a sentence", () => {
+    expect(readSentence([{ name: "RFP.pdf", passages: 10, accounted: 10, unaccounted: 0 }])).toBe("every passage of RFP.pdf");
+    expect(readSentence([{ name: "RFP.pdf", passages: 215, accounted: 212, unaccounted: 3 }])).toBe("212 of 215 passages of RFP.pdf; 3 not read yet");
   });
 });
 

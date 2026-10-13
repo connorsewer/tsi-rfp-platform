@@ -50,7 +50,7 @@ describe("FAU ITN through the passage reader", () => {
       expect(p, `condition ${n}`).toBeDefined();
       expect(squash(p!.text), `condition ${n}`).toBe(squash(words));
     }
-    // And the ones on page 5 the yardstick file doesn't cover: 17 to 30 (Bonfire skips 20 and 31).
+    // And the ones on page 5 the yardstick file doesn't cover: 17 to 30 (the PDF numbers 19 then 21 and 30 then 32, checked with pdftotext).
     const labels = conditions.map((c) => Number(c.label));
     expect(labels).toEqual([...Array.from({ length: 19 }, (_, k) => k + 1), ...Array.from({ length: 10 }, (_, k) => k + 21), 32]);
     expect(conditions.find((c) => c.label === "25")!.style.lead).toBe("WAGE, HOUR AND LEGISLATIVE CHANGES:");

@@ -1,9 +1,10 @@
 import { asc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { document_passages, document_reads, package_items } from "@/lib/domain/schema";
+import { document_chunks, document_passages, document_reads, package_items } from "@/lib/domain/schema";
 import { log } from "@/lib/log/logger";
 import { sha256Hex } from "@/lib/text/hash";
 import { readerForMime } from "./readers";
+import { pageTextPassages, PAGE_TEXT_READER } from "./office";
 import type { LayoutReader, Passage } from "./types";
 
 /** One file's passage read and whether it took everything: the coverage count (parsing step 1). */
@@ -139,4 +140,23 @@ export function passageCoverage(db: Db, rfp_id: string): FileCoverage[] {
 /** One file's passages in reading order. */
 export function passagesOf(db: Db, package_item_id: string) {
   return db.select().from(document_passages).where(eq(document_passages.package_item_id, package_item_id)).orderBy(asc(document_passages.ordinal)).all();
+}
+
+/**
+ * Parsing step 2: the file's passages, read now if it never was (a file stored before passages
+ * existed). When no layout reader can take it but its page text is stored, the passages are cut
+ * from that text instead, and the read says so, so a file extraction could read before is never
+ * left out.
+ */
+export async function ensurePassages(db: Db, package_item_id: string): Promise<FileCoverage> {
+  const stored = db.select().from(document_reads).where(eq(document_reads.package_item_id, package_item_id)).get();
+  const first = stored ? coverageOf(stored) : await readPassages(db, package_item_id);
+  if (first.status === "read") return first;
+  const chunks = db.select({ locator_value: document_chunks.locator_value, text: document_chunks.text }).from(document_chunks).where(eq(document_chunks.package_item_id, package_item_id)).orderBy(asc(document_chunks.ordinal)).all();
+  if (!chunks.length) return first;
+  const why = first.message ?? "No layout reader takes this file";
+  const cov = await readPassages(db, package_item_id, { reader: { name: PAGE_TEXT_READER, read: async () => pageTextPassages(chunks) } });
+  const message = `${why.replace(/[.\s]+$/, "")}. Its passages were cut from its page text instead.`;
+  db.update(document_reads).set({ message }).where(eq(document_reads.package_item_id, package_item_id)).run();
+  return { ...cov, message };
 }

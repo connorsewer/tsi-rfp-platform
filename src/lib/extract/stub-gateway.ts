@@ -2,11 +2,13 @@ import type { AiGateway, AiRunResult, AiTask, AiTaskId, GenerateOptions, JudgeRe
 import { stubRun } from "@/lib/ai-gateway/stub-run";
 import type { MetadataExtractorInput } from "@/lib/ai-gateway/tasks/metadata-extractor";
 import type { RequirementDecomposerInput } from "@/lib/ai-gateway/tasks/requirement-decomposer";
+import type { RequirementClassifierInput } from "@/lib/ai-gateway/tasks/requirement-classifier";
+import type { QuestionCheckerInput } from "@/lib/ai-gateway/tasks/question-checker";
 import type { GateAssessorInput } from "@/lib/ai-gateway/tasks/gate-assessor";
 import type { RequiredFormsReaderInput } from "@/lib/ai-gateway/tasks/required-forms-reader";
 
 /**
- * Deterministic stand-in for AI-TASK-003/004/005. Tests script exact outputs;
+ * Deterministic stand-in for AI-TASK-003/004/005/033/036/037. Tests script exact outputs;
  * the self-check falls back to the derived defaults below when no provider has
  * credit. Every output still goes through the task's Zod schema in the real
  * gateway, so shapes here match the contract exactly.
@@ -47,6 +49,8 @@ function defaultOutput(task_id: AiTaskId, input: unknown): unknown {
   if (task_id === "AI-TASK-004") return stubRequirements(input as RequirementDecomposerInput);
   if (task_id === "AI-TASK-005") return stubGates(input as GateAssessorInput);
   if (task_id === "AI-TASK-033") return stubFormsSort(input as RequiredFormsReaderInput);
+  if (task_id === "AI-TASK-036") return stubClasses(input as RequirementClassifierInput);
+  if (task_id === "AI-TASK-037") return stubCheck(input as QuestionCheckerInput);
   throw new Error(`extract stub gateway: no stub for ${task_id}`);
 }
 
@@ -155,4 +159,48 @@ function stubFormsSort(input: RequiredFormsReaderInput) {
     failure: null,
     result: { forms: input.forms.map((f) => ({ id: f.id, kind: "form" as const, timing: "with_bid" as const, condition: null, same_as: null })) },
   };
+}
+
+/** One answer per passage id, filled in for a test: a question unless `kind` says otherwise. */
+export function passageClass(id: string, over: Record<string, unknown> = {}) {
+  return {
+    id,
+    kind: "question" as const,
+    heading_level: null,
+    parent: null,
+    continues: null,
+    mandatory_level: "mandatory" as const,
+    response_type: "narrative" as const,
+    character_limit: null,
+    page_limit: null,
+    evaluation_weight: null,
+    category: "experience",
+    ...over,
+  };
+}
+
+/** The classifier's output for `passages`, for a test to script. */
+export function classified(passages: Array<ReturnType<typeof passageClass>>, required_artifacts: Array<{ name: string; passages: string[] }> = []) {
+  return { status: "ok" as const, failure: null, result: { passages, required_artifacts } };
+}
+
+/** Parsing step 2: a heading passage is a heading, everything else a question. */
+function stubClasses(input: RequirementClassifierInput) {
+  const shape = new Map<string, string>();
+  for (const line of input.passages.text.split("\n")) {
+    const m = /^\[(P\d+); [^;\]]+; ([a-z ]+)/.exec(line);
+    if (m) shape.set(m[1], m[2]);
+  }
+  return classified(
+    input.passage_ids.map((id, i) =>
+      shape.get(id) === "heading"
+        ? passageClass(id, { kind: "heading", heading_level: 1, category: "other", mandatory_level: "informational" })
+        : passageClass(id, { mandatory_level: i % 3 === 0 ? "mandatory" : "scored", category: i % 5 === 0 ? "security" : "experience" }),
+    ),
+  );
+}
+
+/** The second read agrees: every passage it is shown is a question. */
+function stubCheck(input: QuestionCheckerInput) {
+  return { status: "ok" as const, failure: null, result: { passages: input.passage_ids.map((id) => ({ id, kind: "question" as const })) } };
 }

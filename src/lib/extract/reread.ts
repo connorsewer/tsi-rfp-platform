@@ -9,6 +9,7 @@ import { isClosed } from "@/lib/rfp/lifecycle";
 import { count } from "@/lib/format/count";
 import { decomposeRequirements, sameKey } from "./requirements";
 import { assessGates } from "./gates";
+import { readNote } from "./run";
 import { rowsFromUnreadFiles } from "./sources";
 
 /**
@@ -23,6 +24,8 @@ import { rowsFromUnreadFiles } from "./sources";
  */
 
 export interface RereadResult {
+  /** What the read left to do: passages not read yet, rows the two reads disagree on ("" when none). */
+  note?: string;
   replaced: number;
   kept: number;
   written: number;
@@ -97,10 +100,12 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
 
   let written: number;
   let seenAgain: Map<string, number>;
+  let note: string;
   try {
     const read = await decomposeRequirements(db, gateway, rfp_id, correlation_id, { replacing });
     written = read.requirements_written;
     seenAgain = read.seen_again ?? new Map();
+    note = readNote(read);
   } catch (err) {
     // Take back what this read wrote, so the old list stands whole.
     const had = new Set(before);
@@ -132,7 +137,7 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
 
   const questions = rows.filter((r) => r.kind === "question").length;
   const from_unread = [...rowsFromUnreadFiles(db, rfp_id).values()].reduce((n, c) => n + c, 0);
-  const result = { replaced: gone.length, kept: before.length - gone.length, written, questions, from_unread };
+  const result = { replaced: gone.length, kept: before.length - gone.length, written, questions, from_unread, ...(note ? { note } : {}) };
   recordEvent(db, {
     rfp_id,
     event_type: "requirements.reread",
@@ -184,5 +189,6 @@ export function rereadSentence(r: RereadResult): string {
   const unread = r.from_unread
     ? ` ${r.from_unread === r.kept ? (r.kept === 1 ? "It comes" : "They come") : `${r.from_unread} of them come${r.from_unread === 1 ? "s" : ""}`} from files no longer read for requirements; Files lists them.`
     : "";
-  return `Read again: ${count(r.written, "requirement")}, ${count(r.questions, "question")} to answer.${kept}${unread}`;
+  const left = r.note ? ` ${r.note.replace(/^; /, "").replace(/^./, (c) => c.toUpperCase())}.` : "";
+  return `Read again: ${count(r.written, "requirement")}, ${count(r.questions, "question")} to answer.${kept}${unread}${left}`;
 }

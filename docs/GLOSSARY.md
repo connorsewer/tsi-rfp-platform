@@ -48,7 +48,10 @@ One piece of an RFP file, cut by the app, never by a model: a heading, a list it
 _Avoid_: chunk (the page text extraction reads today); "passage" of a library entry (the slices retrieval matches, D-084) is a different thing
 
 **Coverage**:
-Whether a file's passages hold every character the reader took from it, with every page read. A read that falls short is not done.
+Whether a file's passages hold every character the reader took from it, with every page read. A read that falls short is not done. The requirements read has its own count: every passage of a file is a row's, page furniture, or "not read yet", and the read isn't done while any is left (D-195).
+
+**Confirm kind**:
+A requirement the two independent reads of the RFP disagree on: one read it as a question, the other as an instruction or boilerplate. It stays a question until a person saves it or marks its kind (D-195).
 
 **Document**:
 The answers of an RFP read as one proposal, in order under the RFP's headings, on Draft › Document. Writers land there. "As it prints" shows it in the brand's face.

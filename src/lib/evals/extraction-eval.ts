@@ -2,7 +2,7 @@ import { z } from "zod";
 import { contentWords } from "@/lib/draft/sentences";
 
 /**
- * AI plan phase 2.1. How much of an RFP requirement extraction (AI-TASK-004) finds. A case is a
+ * AI plan phase 2.1. How much of an RFP requirement extraction (the passages read, AI-TASK-036 and 037) finds. A case is a
  * folder under `evals/extraction/` with the RFP's files and a `labels.json` a person wrote: every
  * requirement, question and form a proposal team would need to act on, in the RFP's own words.
  *
@@ -21,6 +21,11 @@ import { contentWords } from "@/lib/draft/sentences";
  * solicitation. `mandatory` marks a pass/fail requirement, `form` a document or form to submit
  * (found in the requirements or in the required artifacts), and `optional` a line the extractor
  * may list or leave out (a date, context) without it counting either way.
+ *
+ * Parsing step 2 adds two optional fields for the exact match: `label`, the number the buyer printed
+ * in front of it ("1.1.1"; null when it has none), and `kind`, what the list should call it
+ * (question, instruction, boilerplate or heading). A label is matched exactly when a row starts with
+ * its words, in order (words the label leaves out may sit between), and carries its label and kind.
  */
 
 const ExtractionLabelSchema = z.object({
@@ -29,6 +34,8 @@ const ExtractionLabelSchema = z.object({
   mandatory: z.boolean().optional(),
   form: z.boolean().optional(),
   optional: z.boolean().optional(),
+  label: z.string().min(1).nullable().optional(),
+  kind: z.enum(["question", "instruction", "boilerplate", "heading"]).optional(),
 });
 export type ExtractionLabel = z.infer<typeof ExtractionLabelSchema>;
 
@@ -66,6 +73,8 @@ export interface ExtractedItem {
   kind: string;
   parent_ref?: string | null;
   artifact?: boolean;
+  /** The two reads differed on whether it is a question, so it waits for a person (parsing step 2). */
+  to_confirm?: boolean;
 }
 
 /** Share of a label's content words found in a row. Plurals count as the singular. */
@@ -99,8 +108,32 @@ function score(label: ExtractionLabel, item: ExtractedItem): number {
   return c >= MATCH_AT || (sameId(item.source_label, label.id) && c >= MATCH_WITH_ID) ? c : 0;
 }
 
+/** Words in order, lower case, punctuation aside: what an exact match compares. */
+const wordsOf = (s: string) => s.toLowerCase().normalize("NFKD").match(/[\p{L}\p{N}$%]+/gu) ?? [];
+
+/**
+ * Parsing step 2. The row is the label's requirement in the RFP's own words: it starts with the
+ * label's first word and holds every one of its words in order, and it carries the buyer's number
+ * and the kind the label names (each only when the label gives it). Pure.
+ */
+export function exactMatch(label: ExtractionLabel, item: ExtractedItem): boolean {
+  if (item.artifact) return false;
+  const want = wordsOf(label.text);
+  const have = wordsOf(item.text);
+  if (!want.length || have[0] !== want[0]) return false;
+  let i = 0;
+  for (const w of have) if (w === want[i] && ++i === want.length) break;
+  if (i < want.length) return false;
+  const number = item.source_label ? item.source_label.trim().replace(/[.):]+$/, "") : null;
+  if (label.label !== undefined && number !== label.label) return false;
+  return label.kind === undefined || item.kind === label.kind;
+}
+
 export interface CaseScore {
   labeled: number;
+  /** Labels a row matches exactly: the RFP's words, the buyer's number and the kind (`exactMatch`). */
+  exact: { labeled: number; found: number; missed: ExtractionLabel[] };
+  exact_match: number | null;
   found: number;
   mandatory: { labeled: number; found: number };
   forms: { labeled: number; found: number };
@@ -127,7 +160,7 @@ export interface CaseScore {
 
 /**
  * Scores what the extractor wrote against a case's labels. Each label is found by at most one
- * row (best matches first), so one row covering two requirements finds one of them. Precision
+ * row (counted labels first, then best matches first), so one row covering two requirements finds one of them. Precision
  * reads only requirement rows: artifacts repeat forms the requirements already list.
  */
 export function scoreExtraction(labels: ExtractionLabel[], items: ExtractedItem[]): CaseScore {
@@ -139,7 +172,9 @@ export function scoreExtraction(labels: ExtractionLabel[], items: ExtractedItem[
       if (s > 0) pairs.push({ label, item, s });
     }
   }
-  pairs.sort((a, b) => b.s - a.s || Number(!!a.item.artifact) - Number(!!b.item.artifact));
+  // A counted label picks before an optional one: a passage that carries both ("Proposals must be
+  // submitted through SaskTenders. Late proposals will not be accepted.") finds the one that counts.
+  pairs.sort((a, b) => Number(!!a.label.optional) - Number(!!b.label.optional) || b.s - a.s || Number(!!a.item.artifact) - Number(!!b.item.artifact));
   const matches: Record<string, string> = {};
   const used = new Set<string>();
   for (const p of pairs) {
@@ -162,8 +197,11 @@ export function scoreExtraction(labels: ExtractionLabel[], items: ExtractedItem[
   const extra = rows.filter((r) => !matchedRefs.has(r.ref) && !parts.includes(r));
   const share = (n: number, d: number) => (d ? n / d : null);
 
+  const exactMissed = counted.filter((l) => !items.some((i) => exactMatch(l, i)));
   return {
     labeled: counted.length,
+    exact: { labeled: counted.length, found: counted.length - exactMissed.length, missed: exactMissed },
+    exact_match: share(counted.length - exactMissed.length, counted.length),
     found: found.length,
     mandatory: { labeled: mandatory.length, found: mandatory.filter((l) => matches[l.id]).length },
     forms: { labeled: forms.length, found: forms.filter((l) => matches[l.id]).length },

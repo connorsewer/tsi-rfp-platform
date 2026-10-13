@@ -1,5 +1,5 @@
 {
-  "extraction": { "recall": 0.9, "mandatory_recall": 0.95, "form_recall": 0.9, "precision": 0.8 },
+  "extraction": { "recall": 0.9, "mandatory_recall": 0.95, "form_recall": 0.9, "precision": 0.8, "exact_match_pdf": 0.95 },
   "judge": { "agreement": 0.8, "red_recall": 0.8, "max_false_green": 0.036, "max_false_red": 0.05 },
   "draft": {
     "citation_validity": 1.0,

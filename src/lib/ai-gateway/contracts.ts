@@ -34,6 +34,8 @@ const AI_TASK_IDS = [
   "AI-TASK-033", // required_forms_reader (D-150: each required form's kind, when it is due, and its duplicates)
   "AI-TASK-034", // drafting_consistency_editor (D-178: drafted answers made to agree, as proposed changes)
   "AI-TASK-035", // conversation (D-181: Ask's turns, gateway.converse; WO-ask step 1)
+  "AI-TASK-036", // requirement_classifier (parsing step 2: what each passage of a file is, by id; the app copies the words)
+  "AI-TASK-037", // question_checker (parsing step 2: the independent second read of which passages are questions)
 ] as const;
 export type AiTaskId = (typeof AI_TASK_IDS)[number];
 

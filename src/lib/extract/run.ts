@@ -10,6 +10,7 @@ import { sortRequiredForms, unsortedForms, type SortResult } from "./required-fo
 import { failJobIfOpen, startJob } from "./jobs";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 import { recordEvent } from "@/lib/domain/events";
+import { count } from "@/lib/format/count";
 
 /**
  * WO-extract item 6. metadata -> requirements -> gates, with a `jobs` row the
@@ -89,6 +90,23 @@ export function markPackageReady(db: Db, rfp_id: string, correlation_id: string,
   return true;
 }
 
+/**
+ * Parsing step 2: what the job line adds when the requirements read isn't whole. A passage no read gave
+ * a kind is never dropped quietly, and a row the two reads disagree on waits for a person.
+ */
+export function readNote(r: Pick<DecomposeResult, "status" | "files" | "disagreements">): string {
+  if (r.status !== "ok") return "";
+  const unread = r.files.reduce((n, f) => n + f.unaccounted, 0);
+  const once = r.files.reduce((n, f) => n + f.read_once, 0);
+  const notes = [
+    unread ? `${count(unread, "passage")} not read yet; read again to finish` : "",
+    once ? `${count(once, "row")} the second read didn't reach; read again to check` : "",
+    r.files.some((f) => !f.unaccounted && !f.read_once && !f.complete) ? "a file wasn't read whole; Requirements says which" : "",
+    r.disagreements ? `${count(r.disagreements, "row")} the two reads disagree on, to confirm` : "",
+  ].filter(Boolean);
+  return notes.length ? `; ${notes.join("; ")}` : "";
+}
+
 export async function runExtraction(
   db: Db,
   gateway: AiGateway,
@@ -163,7 +181,7 @@ export async function runExtraction(
       gates: gates.gates_written,
       cost_usd,
     };
-    finish({ status: "succeeded", progress: 1, progress_message: `${result.requirements} requirements, ${result.gates} gates${forms?.status === "failed" ? "; the required forms weren't sorted" : ""}`, result });
+    finish({ status: "succeeded", progress: 1, progress_message: `${result.requirements} requirements, ${result.gates} gates${readNote(requirementsResult)}${forms?.status === "failed" ? "; the required forms weren't sorted" : ""}`, result });
     return { ok: true, job_id: job.job_id, metadata, requirements: requirementsResult, gates, forms, cost_usd };
   } catch (err) {
     const plain = plainError(err);

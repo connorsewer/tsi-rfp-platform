@@ -62,7 +62,7 @@ const DEFAULT_MAX_CHARS = 180_000;
 /** Questionnaire and solicitation first; TSI's own prior responses trimmed first. */
 const PRIORITY = ["questionnaire", "solicitation", "submission_form", "pricing_form", "addendum", "terms", "attachment"];
 
-function priorityOf(document_type: string, filename: string | null): number {
+export function priorityOf(document_type: string, filename: string | null): number {
   if (isSpreadsheet(filename)) return 0; // a workbook is the questionnaire whatever the inventory called it
   const i = PRIORITY.indexOf(document_type);
   if (i >= 0) return i;

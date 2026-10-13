@@ -14,6 +14,14 @@ describe("the eval step in CI (D-116)", () => {
     expect(gate(floors, [scored(0.85, 0.85)], null).failures).toEqual(["Extraction c recall 85% (at least 90%)"]);
   });
 
+  it("holds a PDF case, and only a PDF case, to the exact-match floor (parsing step 2)", () => {
+    const f = FloorsSchema.parse({ extraction: { exact_match_pdf: 0.9 }, judge: {} });
+    const c = (pdf: boolean, exact_match: number): ExtractionResult => ({ slug: "c", pdf, windows: 1, windows_not_run: 0, score: { recall: 1, precision: 1, mandatory_recall: null, form_recall: null, exact_match } });
+    expect(gate(f, [c(true, 0.8)], null).failures).toEqual(["Extraction c exact match 80% (at least 90%)"]);
+    expect(gate(f, [c(true, 0.9)], null).failures).toEqual([]);
+    expect(gate(f, [c(false, 0.1)], null).failures).toEqual([]);
+  });
+
   it("warns, never fails, on what isn't stored", () => {
     const r = gate(floors, [{ slug: "c", windows: 2, windows_not_run: 1, score: null }], null);
     expect(r.failures).toEqual([]);

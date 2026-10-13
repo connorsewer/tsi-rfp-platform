@@ -507,9 +507,51 @@ export const requirements = sqliteTable(
     status: text({ enum: E.REQUIREMENT_STATUS }).notNull().default("unreviewed"),
     source_reference_ids: json<string[]>().notNull().default([]),
     ai_run_id: text(),
+    /**
+     * Parsing step 2: the passages (`document_passages`) the row's words were copied from, in order;
+     * more than one when the read joined a clause the reader cut in two. Empty on a row a person
+     * added, and on rows read before passages existed.
+     */
+    passage_ids: json<string[]>().notNull().default([]),
+    /**
+     * The kind the independent second read gave when it disagreed with the first about whether the
+     * row is a question. Null when the reads agree. The row waits for a person to confirm its kind.
+     */
+    second_read_kind: text({ enum: ["question", "instruction", "boilerplate"] }),
     created_at: now().notNull(),
   },
   (t) => [index("requirements_rfp_idx").on(t.rfp_id, t.ordinal)],
+);
+
+/**
+ * Parsing step 2. One row per file per requirements read: how many of the file's passages the read
+ * accounted for, and which it didn't. Append-only; the newest row per file is the current count.
+ */
+export const requirement_reads = sqliteTable(
+  "requirement_reads",
+  {
+    requirement_read_id: uuid().primaryKey(),
+    rfp_id: text().notNull().references(() => rfp_opportunities.rfp_id),
+    package_item_id: text().notNull().references(() => package_items.package_item_id),
+    correlation_id: text().notNull(),
+    /** Every passage of the file, page furniture included. */
+    passage_count: integer().notNull(),
+    /** Passages given a kind (or page furniture), so nothing about them is unknown. */
+    accounted: integer().notNull(),
+    /** Passages no read gave a kind: the read isn't done while any are left. */
+    unaccounted_ids: json<string[]>().notNull().default([]),
+    /** Passage count by what the read said each is: question, instruction, heading, boilerplate, furniture, joined. */
+    by_kind: json<Record<string, number>>().notNull().default({}),
+    /** Rows the two reads disagreed on, waiting for a person to confirm the kind. */
+    disagreements: integer().notNull().default(0),
+    /** Answers that named a passage the read wasn't given, refused. */
+    refused: integer().notNull().default(0),
+    /** Why the file has no passages to account for, in words; null when it has them. */
+    message: text(),
+    complete: integer({ mode: "boolean" }).notNull(),
+    read_at: now().notNull(),
+  },
+  (t) => [index("requirement_reads_rfp_idx").on(t.rfp_id, t.package_item_id)],
 );
 
 export const required_artifacts = sqliteTable("required_artifacts", {

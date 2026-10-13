@@ -15,6 +15,7 @@ Each folder under `evals/extraction/` is one RFP: its files (.pdf, .docx, .xlsx,
 - **recall**: the share of labeled requirements it found
 - **mandatory** and **forms**: the same share for the pass/fail requirements and for the forms to submit
 - **precision**: the share of extracted rows that are a labeled requirement
+- **exact match** (parsing step 2, D-195): the share of labels a row carries in the RFP's own words, with the buyer's number and the kind the label names. The row starts with the label's first word and holds all its words in order (words the label leaves out may sit between). CI holds every case with a PDF to its floor
 - what each RFP missed, and the rows that match no label
 
 A row finds a label when it carries at least 60% of the label's words. When the source breaks one labeled line in two (the deadline on one line, the method on the next) and the extractor follows it, adjacent rows under one heading can find the label together if each carries at least 30% of it alone and together they reach 60%.
@@ -27,6 +28,7 @@ Today's cases:
 | `maple-ridge-118-planted-line` | The same RFP with a line addressed to AI readers inside 4.3 |
 | `regina-41` | Made-up RFP in one Word file, the one `testing/ai-test-guide.md` walks through |
 | `sgi-26-26` | SGI's 84 Appendix E rows, rebuilt from the demo snapshot into a workbook. Rows over 300 characters were cut there |
+| `fau-itn-0008` | FAU's 14-page Bonfire ITN as a PDF, labeled from Nikki's marked-up copy: 30 numbered conditions that are instructions, each acknowledged by one Yes/No question, uploads, and scope lines |
 
 **Stored outputs.** A model's output for each extraction window is saved under the case's `replays/`, named by the prompt's hash. Every later run reads it back for free. When the prompt or the files change, the hash changes. The eval then lists that window as not stored and gives an estimate, and it doesn't score the case. To fill the missing windows:
 
@@ -34,7 +36,7 @@ Today's cases:
 npx tsx scripts/eval-extraction.ts --live --cap 0.50
 ```
 
-The cap and the estimate print before the first call. A window that would take the run past the cap is left for the next run. The calls use the fast tier that `AI_DEFAULT_PROVIDER` picks, on a scratch database, so they don't show up in the app's spend. Commit the new `replays/` files so the next run is free. `--case regina-41` runs one case. `--stub` runs the rule-based stand-in, which checks the harness and says nothing about extraction.
+The cap and the estimate print before the first call. A window that would take the run past the cap is left for the next run. Each part of a file is two calls: what each passage is (AI-TASK-036, on the reasoning tier) and the second read of which passages are questions (AI-TASK-037, fast tier). The calls use the models `AI_DEFAULT_PROVIDER` picks, on a scratch database, so they don't show up in the app's spend. Commit the new `replays/` files so the next run is free. `--case regina-41` runs one case. `--stub` runs the rule-based stand-in, which checks the harness and says nothing about extraction.
 
 **Adding an RFP.** Past bids are the best cases, especially ones with forms that were nearly missed.
 
@@ -56,6 +58,8 @@ The cap and the estimate print before the first call. A window that would take t
 ```
 
 - `id`: the RFP's own number where it has one. A row carrying the same label then needs only 30% of the words.
+- `label`: the number the buyer printed in front of it ("1.1.1"), or `null` when it has none. The exact match checks it when it is given.
+- `kind`: what the list should call it: `question`, `instruction`, `boilerplate` or `heading`. The exact match checks it when it is given; leave it out where people would disagree.
 - `mandatory`: a pass/fail requirement.
 - `form`: a document or form to submit. It is found among the requirements or among the required artifacts.
 - `optional`: a line the extractor may list or leave out, like a date or context. It doesn't count either way.

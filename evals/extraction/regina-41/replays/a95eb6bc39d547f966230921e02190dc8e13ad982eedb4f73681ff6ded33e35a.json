@@ -1,0 +1,92 @@
+{
+  "task_id": "AI-TASK-037",
+  "task_version": "1.0.0",
+  "prompt_hash": "a95eb6bc39d547f966230921e02190dc8e13ad982eedb4f73681ff6ded33e35a",
+  "provider": "openai",
+  "recorded_at": "2026-10-13T21:49:18.162Z",
+  "cost_usd": 0.00041655,
+  "output": {
+    "status": "ok",
+    "result": {
+      "passages": [
+        {
+          "id": "P6",
+          "kind": "instruction"
+        },
+        {
+          "id": "P7",
+          "kind": "instruction"
+        },
+        {
+          "id": "P8",
+          "kind": "instruction"
+        },
+        {
+          "id": "P9",
+          "kind": "instruction"
+        },
+        {
+          "id": "P11",
+          "kind": "question"
+        },
+        {
+          "id": "P12",
+          "kind": "question"
+        },
+        {
+          "id": "P13",
+          "kind": "question"
+        },
+        {
+          "id": "P14",
+          "kind": "question"
+        },
+        {
+          "id": "P15",
+          "kind": "question"
+        },
+        {
+          "id": "P17",
+          "kind": "question"
+        },
+        {
+          "id": "P18",
+          "kind": "question"
+        },
+        {
+          "id": "P19",
+          "kind": "question"
+        },
+        {
+          "id": "P20",
+          "kind": "question"
+        },
+        {
+          "id": "P21",
+          "kind": "question"
+        },
+        {
+          "id": "P22",
+          "kind": "question"
+        },
+        {
+          "id": "P23",
+          "kind": "question"
+        },
+        {
+          "id": "P24",
+          "kind": "question"
+        },
+        {
+          "id": "P26",
+          "kind": "instruction"
+        },
+        {
+          "id": "P28",
+          "kind": "instruction"
+        }
+      ]
+    },
+    "failure": null
+  }
+}

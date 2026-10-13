@@ -228,3 +228,26 @@ export function textPassages(raw: string): PassageRead {
   flush();
   return read(out, countChars(raw), TEXT_READER);
 }
+
+// ------------------------------------------------------------- page text
+
+export const PAGE_TEXT_READER = "page-text-lines@1";
+
+/**
+ * The passages of a file no layout reader could take, cut from the page text extraction already
+ * stored for it (`document_chunks`): each chunk split like a text file, keeping the chunk's
+ * locator. Structure is only what the text's own numbers and blank lines show.
+ */
+export function pageTextPassages(chunks: Array<{ locator_value: string; text: string }>): PassageRead {
+  const out: Passage[] = [];
+  let source = 0;
+  for (const c of chunks) {
+    source += countChars(c.text);
+    const page = /^page (\d+)$/i.exec(c.locator_value);
+    for (const p of textPassages(c.text).passages) {
+      const n = page ? Number(page[1]) : null;
+      out.push({ ...p, locator: c.locator_value, page: n, page_end: n });
+    }
+  }
+  return read(out, source, PAGE_TEXT_READER);
+}
