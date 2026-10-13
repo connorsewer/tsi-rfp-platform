@@ -1,11 +1,12 @@
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { people, rfp_opportunities } from "@/lib/domain/schema";
+import { rfp_opportunities } from "@/lib/domain/schema";
 import { complianceMatrix } from "@/lib/export/compliance-matrix";
 import { placementState } from "@/lib/export/compliance-suggest";
 import { finalQaStatus } from "@/lib/export/final-qa";
 import { latestAuthorization, latestOutcome, latestReceipt, packageChecksum, submissionChecklist } from "@/lib/export/submission";
 import { stageCard } from "@/lib/ingest/stage-checks";
+import { peopleNames } from "@/lib/people/roster";
 
 /** The next act around submission, in order; null once the outcome is on the record. */
 export type SubmissionNext = "start_final_qa" | "sign_off_final_qa" | "clear_blocking" | "authorize" | "record_receipt" | "record_outcome";
@@ -17,7 +18,7 @@ export type SubmissionNext = "start_final_qa" | "sign_off_final_qa" | "clear_blo
 export function submissionPage(db: Db, rfp_id: string) {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) return null;
-  const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const roster = peopleNames(db);
   const checklist = submissionChecklist(db, rfp_id);
   const matrix = complianceMatrix(db, rfp_id);
   const placements = placementState(db, rfp_id);

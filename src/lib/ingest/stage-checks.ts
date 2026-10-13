@@ -1,12 +1,13 @@
 import { and, desc, eq, ne, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { extracted_fields, intake_events, package_items, people, portal_checklists, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { extracted_fields, intake_events, package_items, portal_checklists, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { actorName } from "@/lib/shell/people";
 import { firstUrlIn } from "@/lib/extract/submission-method";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { monthDay } from "@/lib/format/date";
 import { SUBMISSION_METHOD } from "@/lib/domain/enums";
 import { recordEvent } from "@/lib/domain/events";
+import { peopleNames } from "@/lib/people/roster";
 
 /**
  * D-151. The portal checks, by the stage whose work they belong to (Nikki, 29 Sep): what was in the
@@ -287,7 +288,7 @@ export function setSubmissionMethod(db: Db, input: { rfp_id: string; method: str
 export function stageCard(db: Db, rfp_id: string, stage: Exclude<CheckStage, "triage">) {
   const status = stageStatus(db, rfp_id, stage);
   if (status.met) return null;
-  const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const roster = peopleNames(db);
   return {
     stage,
     title: `${STAGE_NAME[stage]} checks`,

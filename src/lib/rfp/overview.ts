@@ -5,7 +5,6 @@ import {
   answer_outcome_marks,
   extracted_fields,
   package_items,
-  people,
   proposed_changes,
   requirement_gates,
   requirements,
@@ -40,6 +39,7 @@ import { actorName } from "@/lib/shell/people";
 import { clipAtWord } from "@/lib/text/clip";
 import { daysLeft, dayInZone, teamZone } from "@/lib/time/zone";
 import { compareActs, openActs, type Act, type ActGroup } from "@/lib/today/acts";
+import { peopleNames } from "@/lib/people/roster";
 
 /**
  * D-193. The RFP Overview: the record read for someone walking in cold (leadership first), in the
@@ -267,7 +267,7 @@ export function rfpOverview(db: Db, rfp_id: string, opts: OverviewOptions = {}):
   const now = opts.now ?? new Date();
   const { rfp, facts } = frame;
   const closed = CLOSED_STATES.has(rfp.lifecycle_state);
-  const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const roster = peopleNames(db);
   const who = (id: string | null | undefined) => actorName(id, roster);
   const events = db.select().from(workflow_events).where(eq(workflow_events.rfp_id, rfp_id)).orderBy(asc(workflow_events.sequence)).all();
   const pkg = latestPackage(db, rfp_id);

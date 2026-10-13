@@ -26,6 +26,7 @@ import { isRetired } from "@/lib/domain/trust-sets";
 import { lastAppEdits, trueAsOf } from "./shipped";
 import { libraryStamp } from "./fingerprint";
 import { recordEvent } from "@/lib/domain/events";
+import { peopleNames } from "@/lib/people/roster";
 
 /**
  * The library's way back in (D-028). An answer a person approved on an RFP, or an answer an expert
@@ -169,7 +170,7 @@ function approvedAnswers(db: Db): Raw[] {
     .where(and(eq(ranked.n, 1), inArray(response_items.status, ["approved", "final"])))
     .orderBy(desc(response_items.version), desc(response_items.created_at))
     .all();
-  const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const roster = peopleNames(db);
   return rows
     .map(({ r, q, rfp }) => ({
       id: `response_item:${r.response_item_id}`,

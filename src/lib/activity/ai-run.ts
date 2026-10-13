@@ -3,7 +3,6 @@ import type { Db } from "@/lib/domain/db";
 import {
   ai_runs,
   extracted_fields,
-  people,
   project_milestones,
   requirement_gates,
   requirements,
@@ -16,6 +15,7 @@ import {
 import { actorName } from "@/lib/shell/people";
 import { aiWorkKey, aiWorkName } from "./events";
 import { shownLabel } from "./undid";
+import { peopleNames } from "@/lib/people/roster";
 
 /**
  * AI plan phase 2: one AI run, read from Activity. What ran, on what (linked), on which tier,
@@ -228,7 +228,7 @@ export function runDetail(db: Db, run: Run): RunDetail {
         .all()
         .filter((e) => (e.related_object_id && objects.includes(e.related_object_id)) || followers.includes(e.event_type))
     : [];
-  const roster = after.length ? new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const)) : undefined;
+  const roster = after.length ? peopleNames(db) : undefined;
   const outcome = runOutcome(run);
   return {
     name: aiWorkName(aiWorkKey(run.task_id, run.kind)),

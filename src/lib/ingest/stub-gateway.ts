@@ -1,4 +1,5 @@
 import type { AiGateway, AiRunResult, AiTask, GenerateOptions, JudgeResult } from "@/lib/ai-gateway/contracts";
+import { stubRun } from "@/lib/ai-gateway/stub-run";
 import type { PackageInventoryInput } from "@/lib/ai-gateway/tasks/package-inventory-analyzer";
 
 /**
@@ -11,24 +12,7 @@ export function createStubGateway(): AiGateway {
     async generate<TInput, TOutput>(task: AiTask<TInput, TOutput>, input: TInput, opts: GenerateOptions): Promise<AiRunResult<TOutput>> {
       if (task.id !== "AI-TASK-002") throw new Error(`stub gateway: no stub for ${task.id}`);
       const output = stubPackageInventory(input as unknown as PackageInventoryInput) as unknown as TOutput;
-      const generated_at = new Date().toISOString();
-      return {
-        ai_run_id: `stub-${task.id}-${Math.random().toString(36).slice(2, 10)}`,
-        output,
-        provenance: {
-          task_id: task.id,
-          task_version: task.version,
-          provider: opts.provider ?? "anthropic",
-          model_id: "stub-deterministic",
-          prompt_hash: "stub",
-          schema_version: "1.0.0",
-          retrieval_snapshot_id: opts.retrieval_snapshot_id ?? null,
-          source_reference_ids: opts.source_reference_ids ?? [],
-          generated_at,
-          human_confirmed: false,
-        },
-        usage: { input_tokens: 0, output_tokens: 0, cost_usd: 0, latency_ms: 0 },
-      };
+      return stubRun(task, output, opts, { ai_run_id: `stub-${task.id}-${Math.random().toString(36).slice(2, 10)}`, retrieval_snapshot_id: opts.retrieval_snapshot_id });
     },
     async judge(): Promise<JudgeResult> {
       throw new Error("stub gateway: judge() is not used by the ingest module");

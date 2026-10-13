@@ -1,8 +1,9 @@
 import { and, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { content_items, people, requirements, response_items, retrieval_snapshots, review_requests } from "@/lib/domain/schema";
+import { content_items, requirements, response_items, retrieval_snapshots, review_requests } from "@/lib/domain/schema";
 import { inLossesOnly, outcomeSignals } from "@/lib/outcomes/signals";
 import { APPROVED_TRUST, type LibraryUsedRow } from "./library-used-rows";
+import { peopleNames } from "@/lib/people/roster";
 
 /**
  * write-library-used.md (WO-UI-25). Every library item the RFP's current answers cite,
@@ -49,7 +50,7 @@ export function libraryUsed(db: Db, rfp_id: string): LibraryUsed {
   }
   const ids = [...citedBy.keys()];
   const items = db.select().from(content_items).where(inArray(content_items.content_item_id, ids)).all();
-  const names = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const names = peopleNames(db);
   const open = new Map(
     db
       .select({ target: review_requests.target_id, due_at: review_requests.due_at, reviewer: review_requests.reviewer_person_id })

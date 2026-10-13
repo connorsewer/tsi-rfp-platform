@@ -8,8 +8,7 @@ import { rawClient } from "@/lib/retrieve/fts";
 import { candidatePairs, jaccard, normalize, shingles } from "@/lib/retrieve/refine";
 import { readNoul } from "@/lib/ai-gateway/judge-read";
 import { plainText } from "@/lib/text/rich";
-import { isRetired } from "@/lib/domain/trust-sets";
-import { APPROVED_TRUST } from "@/lib/domain/trust-sets";
+import { APPROVED_TRUST, isRetired } from "@/lib/domain/trust-sets";
 
 /**
  * D-051. Answer families: the answers in the library that respond to the same buyer question in

@@ -1,10 +1,11 @@
 import { asc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { ai_runs, people, workflow_events } from "@/lib/domain/schema";
+import { ai_runs, workflow_events } from "@/lib/domain/schema";
 import { actorName } from "@/lib/shell/people";
 import { aiRunRows, type AiRunRow } from "./ai-run";
 import { aiWorkKey, aiWorkName, familyOf, objectHome } from "./events";
 import { shownLabel } from "./undid";
+import { peopleNames } from "@/lib/people/roster";
 
 export interface ActivityRun {
   ai_run_id: string;
@@ -83,7 +84,7 @@ export function activityView(db: Db, rfp_id: string): ActivityView {
   const events = db.select().from(workflow_events).where(eq(workflow_events.rfp_id, rfp_id)).orderBy(asc(workflow_events.sequence)).all();
   const runList = db.select().from(ai_runs).where(eq(ai_runs.rfp_id, rfp_id)).all();
   const runs = new Map(runList.map((r) => [r.ai_run_id, r] as const));
-  const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const roster = peopleNames(db);
 
   const rows = events.map((e): ActivityRow => {
     const meta = (e.metadata ?? {}) as Record<string, unknown>;

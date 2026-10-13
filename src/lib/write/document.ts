@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { people, response_items } from "@/lib/domain/schema";
+import { response_items } from "@/lib/domain/schema";
 import { headingPaths, headingsToWrite, inDocumentOrder, isHeading, levelOf } from "@/lib/extract/outline";
 import { frozenSourcesForMany } from "@/lib/draft/sources";
 import { labelFixer } from "@/lib/rfp/source-label";
@@ -13,6 +13,7 @@ import { answerNotes, notesContext } from "./answer-notes";
 import { declineWords } from "./starts";
 import { sectionStates } from "./sections";
 import { coverLookup } from "./owners";
+import { peopleNames } from "@/lib/people/roster";
 
 export type NoteTone = "blocked" | "contradicts" | "unbacked";
 
@@ -125,7 +126,7 @@ export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sec
   for (const d of db.select().from(response_items).where(eq(response_items.rfp_id, rfpId)).all()) {
     if ((latest.get(d.requirement_id)?.version ?? 0) < d.version) latest.set(d.requirement_id, d);
   }
-  const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const roster = peopleNames(db);
   const fix = labelFixer(db, rfpId);
   const states = sectionStates(db, rfpId);
   const declines = draftDeclines(db, rfpId);

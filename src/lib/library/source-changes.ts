@@ -1,10 +1,11 @@
 import { and, desc, eq, inArray, ne, notInArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { RfpLifecycleState } from "@/lib/domain/enums";
-import { content_item_versions, content_items, people, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
+import { content_item_versions, content_items, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import { DONE_STATES, states } from "@/lib/rfp/lifecycle";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
+import { peopleNames } from "@/lib/people/roster";
 
 /**
  * D-029. When library text changes (a hand edit, a reviewer's edit, an accepted Word edit:
@@ -82,7 +83,7 @@ export function sourceChanges(db: Db, opts: { rfp_id?: string } = {}): SourceCha
 
   const titled = [...new Set([...newest.keys(), ...retiredIds])];
   const titles = new Map(db.select({ id: content_items.content_item_id, title: content_items.title, version: content_items.version }).from(content_items).where(inArray(content_items.content_item_id, titled)).all().map((c) => [c.id, c] as const));
-  const names = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const names = peopleNames(db);
   const reqs = new Map(
     db
       .select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal, owner: requirements.proposed_domain_owner_id })

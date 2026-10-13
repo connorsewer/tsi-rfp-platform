@@ -5,6 +5,7 @@ import { isClosed, isLive, WENT_OUT_STATES } from "@/lib/rfp/lifecycle";
 import { median } from "./leadership";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { notDuplicate } from "@/lib/rfp/duplicates";
+import { peopleNames } from "@/lib/people/roster";
 
 /**
  * Insights › Team. What is waiting on each function, and how fast SMEs answer. Work is grouped
@@ -43,7 +44,7 @@ const SENT = WENT_OUT_STATES;
  * work first. Only people who hold a live bid or sent one this year are listed.
  */
 export function bidLoad(db: Db, now = new Date()): BidLoad[] {
-  const names = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const names = peopleNames(db);
   const soon = now.getTime() + 14 * DAY;
   const yearAgo = now.getTime() - 365 * DAY;
   const load = new Map<string, BidLoad>();

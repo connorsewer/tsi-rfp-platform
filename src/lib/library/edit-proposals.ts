@@ -2,7 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { diffWords } from "diff";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { content_items, jobs, people, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
+import { content_items, jobs, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import type { DiffPart } from "@/lib/export/changes-view";
 import { citedOrder, stripMarkers } from "@/lib/export/word-tags";
 import { countGrouped } from "@/lib/format/count";
@@ -12,6 +12,7 @@ import { editContentItem } from "./edit";
 import { decidedIds, issuerNamedIn } from "./inbox";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { recordEvent } from "@/lib/domain/events";
+import { peopleNames } from "@/lib/people/roster";
 
 /**
  * AI plan 4.3: learn from edits, as proposals only. When people keep making the same change to
@@ -359,7 +360,7 @@ export function editProposals(db: Db, now: Date = new Date()): { proposals: Edit
   const decided = decidedIds(db);
   const live = last.groups.filter((g) => g.expires_at > at && !decided.has(g.id));
   const entries = new Map(usableEntries(db, [...new Set(live.map((g) => g.content_item_id))]).map((e) => [e.content_item_id, e] as const));
-  const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const roster = peopleNames(db);
   const proposals: EditProposal[] = [];
   for (const g of live) {
     const e = entries.get(g.content_item_id);

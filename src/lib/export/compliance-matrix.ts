@@ -2,7 +2,7 @@ import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import ExcelJS from "exceljs";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
-import { people, requirement_gates, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { requirement_gates, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { artifactLibraryStates } from "@/lib/library/artifact-match";
 import { onlyWhen } from "@/lib/extract/listed-forms";
 import { personnelStates } from "@/lib/library/key-personnel";
@@ -11,6 +11,7 @@ import { plainText } from "@/lib/text/rich";
 import { recordEvent } from "./paths";
 import { textForMode } from "./word-tags";
 import { labelFixer } from "@/lib/rfp/source-label";
+import { peopleNames } from "@/lib/people/roster";
 
 /**
  * D-030. The compliance matrix: every mandatory requirement and required document, where it
@@ -65,7 +66,7 @@ export function complianceMatrix(db: Db, rfp_id: string, now: Date = new Date())
     .all();
   const latest = latestResponses(db, rfp_id);
   const gates = new Map(db.select().from(requirement_gates).where(eq(requirement_gates.rfp_id, rfp_id)).all().map((g) => [g.requirement_id, g] as const));
-  const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const roster = peopleNames(db);
   const confirmed = confirmations(db, rfp_id);
 
   const fix = labelFixer(db, rfp_id);

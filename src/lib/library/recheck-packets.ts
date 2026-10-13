@@ -1,11 +1,12 @@
 import { and, eq, inArray } from "drizzle-orm";
 import { createHmac, randomBytes } from "node:crypto";
 import type { Db } from "@/lib/domain/db";
-import { content_items, people, review_requests } from "@/lib/domain/schema";
+import { content_items, review_requests } from "@/lib/domain/schema";
 import { createReviewRequest, hashToken, resolveReviewLink, reviewPath, type LinkState, type ReviewRequestRow } from "@/lib/review/review-links";
 import { REVIEW_LINK_MAX } from "./bulk-choices";
 import { nextRecheckAfter, rechecksDue, type RecheckItem } from "./review-cadence";
 import { recordEvent } from "@/lib/domain/events";
+import { peopleNames } from "@/lib/people/roster";
 
 /**
  * D-029. Recheck packets. Instead of the library holder rechecking every answer that comes
@@ -60,7 +61,7 @@ export function packetsToSend(db: Db, now: Date = new Date()): OwnerPacket[] {
       .filter((r) => r.action?.startsWith(RECHECK_ASK) && r.expires_at > now.toISOString())
       .map((r) => r.target_id),
   );
-  const names = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const names = peopleNames(db);
   const byOwner = new Map<string, OwnerPacket>();
   for (const item of due) {
     const id = item.owner_id!;

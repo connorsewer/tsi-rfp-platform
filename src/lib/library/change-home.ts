@@ -4,7 +4,7 @@ import { defineAction, type ActionPreview } from "@/lib/actions/define";
 import { digest, quoted } from "@/lib/actions/preview";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import type { Db } from "@/lib/domain/db";
-import { content_items, people, proposed_changes, rfp_opportunities } from "@/lib/domain/schema";
+import { content_items, proposed_changes, rfp_opportunities } from "@/lib/domain/schema";
 import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
 import type { Role } from "@/lib/auth/accounts";
 import { citedOrder, stripMarkers } from "@/lib/export/word-tags";
@@ -12,6 +12,7 @@ import { actorName } from "@/lib/shell/people";
 import { mayDecide as decideRule, propose, type Decider, type TextChange } from "@/lib/changes/proposed";
 import { createContentItem, editContentItem } from "./edit";
 import { applyChange, editChanges } from "./edit-proposals";
+import { peopleNames } from "@/lib/people/roster";
 
 /**
  * Writer view W2: "Where should the change live?" Accepting a change to an answer can change
@@ -75,7 +76,7 @@ const isOwner = (owner: string | null, ids: readonly string[]) => !!owner && ids
 export function touchedEntries(db: Db, change_id: string, who: { ids: readonly string[]; role: Role }): TouchedEntry[] {
   const found = acceptedChange(db, change_id);
   if (!found?.rows.length) return [];
-  const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const roster = peopleNames(db);
   return found.rows.map((e) => ({
     content_item_id: e.content_item_id,
     title: e.title,
@@ -140,7 +141,7 @@ export function placeChange(db: Db, input: { change_id: string; content_item_id:
     actor_id: input.actor_id,
     proposals: [{ target_type: "content_item", target_id: entry.content_item_id, base_version: entry.version, base_text: entry.body, current_version: entry.version, proposed_text: entry.next, reason: why, authors: [input.actor_id] }],
   });
-  const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const roster = peopleNames(db);
   return { ok: true, message: `Sent to ${entry.owner_id ? actorName(entry.owner_id, roster) : "the Library"} to accept. The entry stays as it is until then.`, content_item_id: entry.content_item_id };
 }
 
@@ -171,7 +172,7 @@ export function placeChangePreview(db: Db, input: { rfp_id: string; change_id: s
   const entry = found.rows.find((e) => e.content_item_id === input.content_item_id);
   if (!entry) return refuse("invalid_input", "The entry doesn't read the words this change replaced.");
   const trust = db.select({ trust: content_items.trust_status }).from(content_items).where(eq(content_items.content_item_id, entry.content_item_id)).get()?.trust ?? null;
-  const owner = entry.owner_id ? actorName(entry.owner_id, new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const))) : null;
+  const owner = entry.owner_id ? actorName(entry.owner_id, peopleNames(db)) : null;
   const says =
     input.home === "variant"
       ? `Add a variant of ${quoted(entry.title)} with the answer's words, starting unreviewed`

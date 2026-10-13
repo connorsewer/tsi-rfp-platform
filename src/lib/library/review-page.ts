@@ -1,8 +1,8 @@
 import type { Db } from "@/lib/domain/db";
-import { people } from "@/lib/domain/schema";
 import { beforeApprove } from "./before-approve";
 import { loadContentDetail, mustAlsoReview } from "./detail";
 import { isReviewView, reviewQueue } from "./review-queue";
+import { peopleNames } from "@/lib/people/roster";
 
 /** Rows the queue column lists around the open card; the rest are counted. */
 export const REVIEW_WINDOW = 60;
@@ -16,7 +16,7 @@ export function reviewPage(db: Db, query: { v?: unknown; owner?: unknown; id?: u
   const view = isReviewView(query.v) ? query.v : "all";
   const owner = typeof query.owner === "string" && query.owner ? query.owner : null;
   const queue = reviewQueue(db, view, undefined, { owner });
-  const names = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name]));
+  const names = peopleNames(db);
   const ids = queue.rows.map((r) => r.id);
   const requested = typeof query.id === "string" ? query.id : null;
   const at = requested ? ids.indexOf(requested) : 0;

@@ -1,9 +1,10 @@
 import { and, asc, eq, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { people, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { openAddendumAnswers } from "./addendum-answers";
 import { buyerQa } from "./buyer-questions";
 import { suggestionsState } from "./buyer-suggestions";
+import { peopleNames } from "@/lib/people/roster";
 
 /**
  * What the RFP › Q&A shows (D-102, WO-ask step 0b item 6): the page renders it, and Ask reads it
@@ -21,7 +22,7 @@ export function qaPage(db: Db, rfp_id: string, now = new Date()) {
     .where(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "question")))
     .orderBy(asc(requirements.ordinal))
     .all();
-  const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const roster = peopleNames(db);
   return { rfp, qa, questions, roster, suggestions: suggestionsState(db, rfp_id, now), fromAddenda: openAddendumAnswers(db, rfp_id) };
 }
 

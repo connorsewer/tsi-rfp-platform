@@ -1,4 +1,5 @@
 import type { AiGateway, AiRunResult, AiTask, AiTaskId, GenerateOptions, JudgeQuestion, JudgeResult } from "@/lib/ai-gateway/contracts";
+import { stubRun } from "@/lib/ai-gateway/stub-run";
 import type { KickoffAndProjectPlanInput } from "@/lib/ai-gateway/tasks/kickoff-and-project-plan-generator";
 import type { SupportTierRecommenderInput } from "@/lib/ai-gateway/tasks/support-tier-recommender";
 
@@ -37,23 +38,7 @@ export function createDecideStubGateway(script: DecideStubScript = {}): DecideSt
       if (fail) throw new Error(fail);
       const scripted = script.outputs?.[task.id];
       const output = (typeof scripted === "function" ? (scripted as (i: unknown) => unknown)(input) : (scripted ?? defaultOutput(task.id, input))) as TOutput;
-      return {
-        ai_run_id: `stub-${task.id}-${calls.length}`,
-        output,
-        provenance: {
-          task_id: task.id,
-          task_version: task.version,
-          provider: opts.provider ?? "anthropic",
-          model_id: "stub-deterministic",
-          prompt_hash: "stub",
-          schema_version: "1.0.0",
-          retrieval_snapshot_id: null,
-          source_reference_ids: opts.source_reference_ids ?? [],
-          generated_at: new Date().toISOString(),
-          human_confirmed: false,
-        },
-        usage: { input_tokens: 0, output_tokens: 0, cost_usd: script.cost_usd ?? 0, latency_ms: 0 },
-      };
+      return stubRun(task, output, opts, { ai_run_id: `stub-${task.id}-${calls.length}`, cost_usd: script.cost_usd });
     },
     async judge(state, questions): Promise<JudgeResult> {
       judgeCalls.push({ state, questions });

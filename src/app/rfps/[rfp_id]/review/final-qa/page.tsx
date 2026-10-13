@@ -10,7 +10,7 @@ import { SectionKeys } from "@/components/tsi/section-keys";
 import { StatePill } from "@/components/tsi/state-pill";
 import { TextLink } from "@/components/tsi/text-link";
 import { getDb } from "@/lib/domain/db";
-import { people, rfp_opportunities } from "@/lib/domain/schema";
+import { rfp_opportunities } from "@/lib/domain/schema";
 import { finalQaStatus } from "@/lib/export/final-qa";
 import { lastEvent } from "@/lib/export/paths";
 import { responseRead } from "@/lib/export/response-read";
@@ -20,6 +20,7 @@ import { actorName } from "@/lib/shell/people";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { confirmChecks, setMethodAction } from "../../package/actions";
 import { readResponseAgain, submitSignOffFinalQa, submitStartFinalQa } from "../../submission/actions";
+import { peopleNames } from "@/lib/people/roster";
 
 export const metadata = { title: "Final QA · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -36,7 +37,7 @@ export default async function FinalQaPage({ params }: PageProps<"/rfps/[rfp_id]/
   const db = getDb();
   if (!db.select({ id: rfp_opportunities.rfp_id }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()) notFound();
 
-  const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const roster = peopleNames(db);
   const who = (id: string | null | undefined) => actorName(id, roster);
   const me = who(signed.actorId);
   const qa = finalQaStatus(db, rfp_id);
