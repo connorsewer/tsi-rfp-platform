@@ -1,0 +1,79 @@
+{
+ "key": "30706d350208dffd387dc8abd2a76c7a",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_n3ejH0MGwijbFfEL1VsN8oaM",
+   "toolName": "sme_question_draft"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_n3ejH0MGwijbFfEL1VsN8oaM",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:12⟩\",\"open_question\":\"How quickly must we notify Cedar Plains of a data breach, and what notification process should we describe for question 34?\",\"domain\":\"information_security\",\"to\":\"⟨id:2⟩\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_n3ejH0MGwijbFfEL1VsN8oaM"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_n3ejH0MGwijbFfEL1VsN8oaM",
+   "toolName": "sme_question_draft",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:12⟩\",\"open_question\":\"How quickly must we notify Cedar Plains of a data breach, and what notification process should we describe for question 34?\",\"domain\":\"information_security\",\"to\":\"⟨id:2⟩\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0ff057ee38c3e74b006acdc68a64bc87d2ba272a4227269a3d"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 26059,
+     "noCache": 3,
+     "cacheRead": 25444,
+     "cacheWrite": 612
+    },
+    "outputTokens": {
+     "total": 138,
+     "text": 138,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 26059,
+     "input_tokens_details": {
+      "cache_write_tokens": 612,
+      "cached_tokens": 25444
+     },
+     "output_tokens": 138,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 26197
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ff057ee38c3e74b006acdc68924d887d2a26cd1b2ee13602b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

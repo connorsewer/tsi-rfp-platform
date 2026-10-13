@@ -51,6 +51,8 @@ export interface LastBid {
   outcome: "won" | "lost" | "withdrawn" | "cancelled" | "no_decision" | "unknown" | null;
   reason: string | null;
   awarded_to: string | null;
+  /** D-194 3c: the winning price or fee the debrief recorded, with its unit in words. */
+  award_price: string | null;
 }
 
 /** The most recent other RFP from the same client that TSI submitted, or null. */
@@ -90,6 +92,7 @@ export function lastBid(db: Db, rfp_id: string): LastBid | null {
     outcome: outcome?.final_outcome ?? fromState,
     reason: outcome?.outcome_reason?.trim() || null,
     awarded_to: debrief?.awarded_to?.trim() || null,
+    award_price: debrief?.award_price?.trim() || null,
   };
 }
 

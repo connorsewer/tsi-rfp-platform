@@ -1,0 +1,79 @@
+{
+ "key": "46244cb4caa12cfa70c6d0ba90e14f0b",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07e7edc2becbe2bd006acdc6c7b0fc87d284397857ecc2f277",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07e7edc2becbe2bd006acdc6c7b0fc87d284397857ecc2f277",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07e7edc2becbe2bd006acdc6c7b0fc87d284397857ecc2f277",
+   "delta": "I added **Signed addenda acknowledgement** to the required documents. Undo this turn reverses that addition. [[⟨id:16⟩]]\n\nIt is not yet under Forms. Press the card to move it there. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07e7edc2becbe2bd006acdc6c7b0fc87d284397857ecc2f277",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07e7edc2becbe2bd006acdc6c7b0fc87d284397857ecc2f277",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25774,
+     "noCache": 3,
+     "cacheRead": 25594,
+     "cacheWrite": 177
+    },
+    "outputTokens": {
+     "total": 95,
+     "text": 95,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25774,
+     "input_tokens_details": {
+      "cache_write_tokens": 177,
+      "cached_tokens": 25594
+     },
+     "output_tokens": 95,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25869
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07e7edc2becbe2bd006acdc6c689a087d29817d8db662632a6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

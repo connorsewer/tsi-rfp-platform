@@ -1,0 +1,99 @@
+{
+ "key": "78ae0404e7cc550848461a8aa193b445",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0bbe64519558434e006acdc03bd64487d2b0945ec1fc6c6abd:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0bbe64519558434e006acdc03bd64487d2b0945ec1fc6c6abd",
+     "reasoningEncryptedContent": "gAAAAABqzcA7XGEIeg_-_nmLJk8HfGUyujx2Yx4-0jJhsxhwnmclrhDQF_-lPSqRrzQ_kUX1nmF5C-WRkDudrkFsva8Z9MyYaQuUfnm8R18ZnoyDk9EtFNzwTrP399Acwtt6eFESCXhchlvZx9bVyuBVILPom-IfsRxSVkn4mVNlIYf2iFfERG3r-_DuXT_gMQeDU2sDGblt9bRGhtrehPXurozoFKQOOFtpIrElVj2eLmlRmr3elaGkM-2oGZkdU3GpAGQZt_bs3P2HgireXYpVufm5-I4kC8NX9gnLBsRqlH5ku1aNnQ758Dgoy2BdMfhqS2rqrrNQ6pyF7OQnkhwt-7_Z8t0tGaNthzNw-CqHkGk4hgVE_6k99hlhLuNvUSLW7Kcc-gMRGmZ19_3oFDoPJVSNO8lc5HJBdrdbHmcYpnSDxcwTYRjMnmncfCxD4chkmpmkSA73WY1O_0bMzLQla_PSMX4d72u-pWsxfXabks2ovBbBWnsxs8B0hMyJVoAC8C2Z-SrTRRU7WiXHFJ1za9WlUn5K_mcBusmnz_vyPQc38Y1rVLDb90pe6bEqKEfdGZxz0TyhcXwhjo-NuZE_CzIlcrJwiKfooXALxk2gXQPx1K7ZImoP0XyWdgkuvxPHrqjOqKPoJUrBNXiPK3yzrhczgsQWoscI9cfPflHY7vgPLKW619rQUagI43N9ZJNUflQoB-nFnm_jNT1IRIQUXwdxPqcIxdapTUoyEID94rN6rSk-o5SsztC_gAGYWfM8fLxZFgVLTwrKmqoiE0k_YTzXnpVLM4Htu7bQr5hIe7pMBrwKf0cPcZYRrc6fMg-Mg1ZkMqFxQ-xJKo0Nhm7kdXPcPLbNz6q1egDcmkRpK2qdbSiA_vmo5GzCDjZYGu25neB1swl1pRYleKwEvEgCK3rBODk4ZV51wECywcmqgGRh5H7eyFAa-VA8BMlgJu0I7WlUqzSayamk3CHBrF4k6JRxJ8BjynLoE4TNecC7JxN-omEdc5I-1_Gb7Elt6mFvtHAnpilXxC4Yz31zoTqdwTLUOvYXm6_x-jwUNwDFN9U9_F50NoF7Y2VwDk7ZiHZPpu5Zc4S4ylsj3rNrtTL85i1s0jYGGn2Ul8eJS9TuCfD8g-zxEF1bJ_xfkvXWPI5uiaCUqcITal86lDr8zthn3qGDcvPN4pEUevr1rqUmLCyYW65w7t5d00H2T0B7Ed-oHbf4qix3"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0bbe64519558434e006acdc03bd64487d2b0945ec1fc6c6abd:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0bbe64519558434e006acdc03bd64487d2b0945ec1fc6c6abd",
+     "reasoningEncryptedContent": "gAAAAABqzcA8l2VZmjSnR0TjTwNhVkwtEvyT-rHrxzjk44Kf2AOxqbeRpf_hyxgLBOhwquGDYKunU2xwzD4K8NELcPBRhtxMeweo3Tmzc8fzHQS0CuuyHpVeRfyGIn2ZgEz2ZfEc3hVVs6B5GE6BZOoQopN0JPPkTH7IMlLPOw-FVaQHM9T7MtR2pFDID_01o_1D5oBGL8zbMXZyNgtPdP5w5gLOTwTCRyPO5a2b0iXwtUAQwsQzqzHy0p0NePTBc2k49b6Jm35t7oQTfsgEgcDbHKh0XVdtok-gBFj77ipeYjjkbg4dGLPadSK9K4vuwUEg5ZmBJxra0mKXuJVoycLkzsSk2v_D5KeYt_oZ2FijX38EU2KqOvlHJWYMAYK9kGduxvh6UOeO882CguzZxwPGmjUy8enjAyOiUAr6qGGl6ZnwHeFvHEcNbweWq5atX4vv2tvfE6s9wCnb4FMsyGl_SWMniNot7XFY3V7mXks1zWVxfX2RdnZIuuyi9MH8rKMFPFzm098WOosozbDlL35xVWJXB0DT59mIQUafOg0rDxas3JsBfCck1k1mb5hwTpaNnSqwvNYy5JyhiU_kGcOtwTguUMzq7Z8Gu6C3Rs0mNpFgDtjDfAZJs6ZPMs1c1VzTgM2jujDkeYjhQQmIdSu0ZKmCvCOOmvhoNC3Ncky69zXDwwIufuCOHQ59yRZk-WgDbhIyX_LyCnKHy79CWW8lL21vUCthITLFbGdWmj3Y5fOyloRYraWUWqUxbID71x5bvrKwMlGa4wZIVes1f6ZkNOMmAeCUlnvHtD5hr0k0_VO6mx2rIWcMqUFck9glosy5AkAsbhNBiFO33gxcXp5OKZpvol88WF_6CrCVMSFxmM1dtOc8sxzRYiYTpksjnqc7Ci-VfdJFJcfe5YnhokplaHJFiWmFiuL1YaIL5Q6BmnI-5xK7SaKTgVpO15XGJEHJO34CIhOZKHJ1INnxqqvlvCYCMMkPvtWdv2nVsGmfJNl97-tXF55_G79hoL0DCbTKndIqXdMGFBG-LOyQ7xYY8coWf8s_RgJLUmJd1gpx4pgoowaRUNe5leZ2k9k6QsJhgKCAWwG61uVIYia42nxRhjA1IE2XdmDxTtoO5js08GnS03WY-Qb5ecpIDVY4rAgYRjVEJ9r-ws84dNjHZTKS2rDak4s05aapF2k11LGIQbJ51ji66ZJQ6zwiRDzkw3W3GPMNfR5BZwda8M8arVQrWG4YFOe5lxtsmRR-uXg2laHSc5jA3sPvb0RGCjmp1PBLaIoVrcWR4OqDadcvWSIUUG3P-iYj3uWswOvHLntccPp0V41iz2cNbR3f4-k4kwLbMseztUnzW20GJI3YeKH9ESkK537TJG6GYlb5iF4wJDNGIRvGk8lT3oOqOx6WXO9vUs5FcwH4H94kM5y6L_8N9GTuBo1sjq9BTemkNAV4qpIB12h3L_84HYfPPO5ZD4X2R1FZzYUIHL11YrJdXA6bMS3VJmifvIUAzRwbWPVE8am9UddLdvutSrKgLUao2Q02jdedH6JsTQ-ByLNsM2B-KLcni37nDKaFK56fkA0QvgduUkIif_vX0gsTgTAs9T58BaV2WsDulagtYnUOQA6ht7hvc-0W1jiWVFS3lmcSdE68KksBigMgKSMWkdnEEeZw3kwun-ibFO-OcSKFVc6SfGihN7UetaYN8_LXOVDsdLrrLcFb9aPPqvr1gjkXjFmWnOjPDQvtRH2N5dlKFE5gUqlnyOMxh_6qD5fsgNcFf4QejQnqAAXiodwj_4UFkOQIx0lAnOCKyGVZR7DsMbMwr-XdE2t_WWpNTks_UvuCcDt0PieaPrTBl79uTwa9S1r_uPKEYb-ozCaW13xr-4NBFIB9PtNWnmQwCpBhEYc_JPZCmPSLN1u7nc515uYvqq_l7pmOPHu5QCKq28ECREBW0R_F7iqGw2dF8Pz5layNmIKo2ErrI5-JM7ZFUmVjjvUUEKqaUc6HGKOoj2eTCWjHMaY-M5iXinr5hTtexCzxUMFLMynury9eqikFSIx70KGqdj8lxu7yN100swh_A-rj0tDzETL1Y4nZuAyM0njn1fB6yjluvLoYzkfTLu9aWGXxuO-x1AngDDWx0ooJsyiJbggGKHowz7oJIUYreuu0GXz0J7e1KDZNO5K6_18_Cr5mZIkXKD8xs4D_zs_fGzri1D8CH4Hnzx5nTYmYTcXwND8w-hcf6MM82b0Ycet_Vf8sxFNL72tTy5Ute_KygoZQusYom28yYUkkvy4mobPcFIY4ENA4ac0="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bbe64519558434e006acdc03c5db087d2b6bb7ba059d5edf1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bbe64519558434e006acdc03c5db087d2b6bb7ba059d5edf1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bbe64519558434e006acdc03c5db087d2b6bb7ba059d5edf1",
+   "delta": "None of the 41 information-security library entries has an assigned owner. [[/content?topic=information_security]] Xena Patel is the suggested owner for all 41, but that assignment has not been made. [[/content/owners]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bbe64519558434e006acdc03c5db087d2b6bb7ba059d5edf1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bbe64519558434e006acdc03c5db087d2b6bb7ba059d5edf1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30714,
+     "noCache": 3,
+     "cacheRead": 23191,
+     "cacheWrite": 7520
+    },
+    "outputTokens": {
+     "total": 121,
+     "text": 55,
+     "reasoning": 66
+    },
+    "raw": {
+     "input_tokens": 30714,
+     "input_tokens_details": {
+      "cache_write_tokens": 7520,
+      "cached_tokens": 23191
+     },
+     "output_tokens": 121,
+     "output_tokens_details": {
+      "reasoning_tokens": 66
+     },
+     "total_tokens": 30835
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bbe64519558434e006acdc039e23c87d2ade6212cc7f3902f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

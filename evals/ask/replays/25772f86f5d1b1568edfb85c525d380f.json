@@ -1,0 +1,79 @@
+{
+ "key": "25772f86f5d1b1568edfb85c525d380f",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02d41c51544c1cf6006acdc2a5876c87d28b10b2dbe57390e1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02d41c51544c1cf6006acdc2a5876c87d28b10b2dbe57390e1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02d41c51544c1cf6006acdc2a5876c87d28b10b2dbe57390e1",
+   "delta": "The file names three forms to submit: **Appendix A – Questionnaire**, **Form of Proposal (Appendix B)**, and **Pricing Schedule (Appendix C)**. [[⟨id:8⟩]]\n\nIt also says the successful proponent will be required to sign the City’s non-disclosure agreement. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02d41c51544c1cf6006acdc2a5876c87d28b10b2dbe57390e1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02d41c51544c1cf6006acdc2a5876c87d28b10b2dbe57390e1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 24809,
+     "noCache": 3,
+     "cacheRead": 24144,
+     "cacheWrite": 662
+    },
+    "outputTokens": {
+     "total": 113,
+     "text": 113,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 24809,
+     "input_tokens_details": {
+      "cache_write_tokens": 662,
+      "cached_tokens": 24144
+     },
+     "output_tokens": 113,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 24922
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02d41c51544c1cf6006acdc2a4794887d299d16c259770eb94",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

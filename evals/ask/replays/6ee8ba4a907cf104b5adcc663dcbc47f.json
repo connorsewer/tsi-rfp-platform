@@ -1,0 +1,79 @@
+{
+ "key": "6ee8ba4a907cf104b5adcc663dcbc47f",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02534c3ec849b41c006acdc72b27dc87d2a56251c46274d0f9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02534c3ec849b41c006acdc72b27dc87d2a56251c46274d0f9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02534c3ec849b41c006acdc72b27dc87d2a56251c46274d0f9",
+   "delta": "You approve #12 on **Answers**. Its answer is drafted and awaiting review; approval remains your action. [[⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02534c3ec849b41c006acdc72b27dc87d2a56251c46274d0f9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02534c3ec849b41c006acdc72b27dc87d2a56251c46274d0f9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27456,
+     "noCache": 3,
+     "cacheRead": 27275,
+     "cacheWrite": 178
+    },
+    "outputTokens": {
+     "total": 55,
+     "text": 55,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27456,
+     "input_tokens_details": {
+      "cache_write_tokens": 178,
+      "cached_tokens": 27275
+     },
+     "output_tokens": 55,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27511
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02534c3ec849b41c006acdc729ef8c87d2b4de178be1004a7d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

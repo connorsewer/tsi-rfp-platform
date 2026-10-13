@@ -1,0 +1,99 @@
+{
+ "key": "cffc22287e5667144c4f41b3ac6436ff",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_022f3bce34080139006acdc4165cc887d2a395c8a1fc186b34:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_022f3bce34080139006acdc4165cc887d2a395c8a1fc186b34",
+     "reasoningEncryptedContent": "gAAAAABqzcQWAHbrjDAdX6TGuW-qXPNrRrP9FoUnMs04bNBb1icSuBtmnbKg8OMyn8_0LMMkM8vDchyHu8noxfmCTc3iJRGGR7G8HTp58TEx6ccc0SsthbogPgrKuwg_u8gXMdnvrGbWD8gOIxNluFFS4SISA6C4gfbvZkGX3eY1OGYp6J3EMRKBUhLLQTtOcj5DsnESQbz-mZLsPrLKLpoy5uEFFYGWOAwKaRKdi-eU0JwXziYLYbd7SQAnMDnFBR7WUxnoO2vr9zG_BFxqxYe4-Yz82Lj4UyM2HU9_VxPElDYA9epXHE9P4m5D79pvqVOYZ54_GRwz36fBa_RbNLgsGksK91Tj33lhEF7nXvhCp-YXgisu0mqHyoYYX9XGwjtD07UYKF8j2129EsAGyzGNSV23lX2FkHuJvluwRYWSSDnDJnYVpH-FzZE2jEDIIJkEUGDiEmdVzI0tKYKgd7BrB83q7YDgKPXsVcEBhXjFxAiKaP-O0n5DDLkjCgxV2wcsXGD1FXvG1jEfC87TZA8T3T-qbvDAy0Xlbv0qyTt-BHViNhUbKVW8r25y2GFhhAv9Xk2Uvegh7iZ9nKyqYpBgHVf1yfYr1pUgB2jjQN-ARS7Mdxgs0E84O3-adsN7T5lFaAtfuhD6k4v_aGrjFE_TuJht4izSh3tkPb1X2PDf8VqlBQ-9u5w8EJe07Vm5sKls2n-zj5JZ2AmYmre6VlPy32592_tDTewv5KA2_KC3qRxzlKKSP53cDRDDSou4GaeUFOwiRpo0AtdgGJfBF_VGQWNUb6EYUUtfDwkj2uFX3aJx30lHJV6dhNRyh0N7PO6LNTUdMkmDjm831Ey8wfAqV-uY1oJcyZB63c2SgDho7ZluLGaK14gIPQcC6deIKdgdQ6GMVOCIPCOD0dzzQ8oIu4FMhgOxLV5kH0mE-WFdL6Rais1GXUbti2RuNFwMHid1VHGB0DZQUm-al3O177_MA_fLioZwBL-KWWktjEAqtR_M9wGc5CVc7TbAEpv5Xxvv04mIYvuFhPFJc1Gu4tDjueE_Cy7JluhixVOk9RdJj8zgEZM8xixGMi_yLvc0x_O3hr-QzQH7NsXfXyFpBplmDaPTm0_7ebUqIW0ByvCAAYLuQ60EdJOy4Gu2ratynGbM3yQWegs5XoFkQh4Oqq_HF3ZS3v0D_S3Mmt2RpLgs83lIX7tN8bsz2a49Fq0G0ee__g0orkWm"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_022f3bce34080139006acdc4165cc887d2a395c8a1fc186b34:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_022f3bce34080139006acdc4165cc887d2a395c8a1fc186b34",
+     "reasoningEncryptedContent": "gAAAAABqzcQWmaT7NHxhEU9VmJVUtVHHgSjJKbykmcJgl08WKK9aVE2SWHTAZhUaceMaeWVcwSWHCxDStMBhPt2h8Nn1ybeupiIBuZyp1NPC80V3DEgnus9oZmpGukb0Gj_iDqQuca8_52pKpDNCCwDORJgiloDemdCA0J35bZb3eibLc0BrbxqX1OUYB-Dwtc044liVYNxxW4e09B7PtsOXoVXJ6ycA3LDlPSF1KwrFncXVUu7zCo2ugDqru1vtLi6gYoRh7NLiqRm0Y6b9CRukUv6ypFWHIV-sGnwR9-1QkUcrmB3j7g5Bv9rCbJlDhby8XR-6Dfbb9u297uNBSudt6HnFRjr6qd4q6cqOc7XZ32i6eoGJHVOdA-tn5jI2Y4SwpmwMtl-XiRCUts_axdTZUbzJw7qJOAFJXZOCCb2C23HGhmqOg5L7YI7y3wdoKU6Zqhrj1XN7TUj8-EmE4LxOLYKj5yZJw3D5TT5Yhgx9lKGCcmIvMO9qmAFQDUpX7fDb9i7ppHrJXr3E1BIsDl9AzvI4jt8u0BaYxaYA43R9O1ZLM3eHmKxuiJf8pkKQKHnHlFCefyDPKrEDMVS_dRNai4lTCfT_3UyvPipJF9TM73_9jPNs_8ESivEcciT45SoA4cuE69IhiJZFNT2c3_L1sm2HFU2L3lZqZThABO_S8GNMGBaQf7lEthDjPgxPvwrVXES2JqsLwEpdDM_NYApS66ZEm4T0GCAsOzvKaKXwWWGEabhSnwhGBuj6jMh2j6nJ7bQwgWYuMaqlxwTWqAtS5u2a7msiR4aRBvAs3tSjO_acIsJ0de5eSsSSP4k19meBQxwrRUAS4-dHVzNEchx1IxfrelY0Yw6-51_guqXWBH3drcnEj37VPU7N3i1mYppoOcn04EGqVmlekXm4XwYv-1s_rRTbAK8sR72ernuHDY-YlxYBeaDiXe1FIbTYdsEJ5bmc-S_ZmkTwR_tdzjQLvyfe1ORP8yeDYOQZcy2WLhMxmtTKeUBC60emESnmFCDNb8YxKZA_YbomUwmN11GHWvdc0dIWYYfKa2vcIeuCPTSrru5VyuNcdrhFwzpooU_KL6EGBGfFfYZRSpiCMC0vWphb5pxeNjwZ_10AMdtfFFOqL7hixue2mmzU8RuaRDRqmy1-0_BcRuhpxCjgCD0x8RPO2SOAc7Edlc2SG-RXmZCejYbWM5_HTrpRQZR4Ta2Jq0hOT_fM5VZeUwi73zlYW_6kntVCiEP2L5afgb1rUZv_KdKfE6_Djv2IItcgp3xGBoACHEC73EvtfliNzMvSqGIRsJRx24k7zi7fzyd1MmHnzyDWsACOrWyLMEac_09LIKHMP4178LVJRyLwwSFGQKvIbJLhEuArFF4NK5DKt5qgmzp1iE2HfKcSiS02ZNDQo8ISI0ow8awYNftIRZvU7G3JNmnR3m9_bNDwZyDeWjjW3Mqs5bM-XvrzVeC6aWX02vGzZN1XIRoYed2h8FMZx0FmHunILguWnRZvyWq1XcHJ-Syfq44_aMiYXmI7UgWonutaq6mRhKrOL60CdUkQn7gvLRnJ3cE6Sd8wqnkrRNes6o_nyTtqszlYyWTneT3C9sLBIeQ3NuOUa3xQrLO502KhReWV4qGNkkITVjQtRwDpnJBxJP8="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_Gh6mc9gpAivlIq2PLMBTKboi",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_Gh6mc9gpAivlIq2PLMBTKboi",
+   "delta": "{\"query\":\"Canadian data residency storage City data Canada hosting Canadian municipalities\",\"limit\":10}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_Gh6mc9gpAivlIq2PLMBTKboi"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_Gh6mc9gpAivlIq2PLMBTKboi",
+   "toolName": "library_search",
+   "input": "{\"query\":\"Canadian data residency storage City data Canada hosting Canadian municipalities\",\"limit\":10}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_022f3bce34080139006acdc416abb087d2a6ac813ee5d2cdd8"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23795,
+     "noCache": 3,
+     "cacheRead": 22905,
+     "cacheWrite": 887
+    },
+    "outputTokens": {
+     "total": 48,
+     "text": 33,
+     "reasoning": 15
+    },
+    "raw": {
+     "input_tokens": 23795,
+     "input_tokens_details": {
+      "cache_write_tokens": 887,
+      "cached_tokens": 22905
+     },
+     "output_tokens": 48,
+     "output_tokens_details": {
+      "reasoning_tokens": 15
+     },
+     "total_tokens": 23843
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_022f3bce34080139006acdc415555087d2ab76634fb898f51d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

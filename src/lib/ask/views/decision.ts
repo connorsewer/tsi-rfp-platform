@@ -86,7 +86,7 @@ export const decisionPageView = defineView({
         bids: r.record.lines.map((l) => {
           // A bid imported from the CRM carries the CRM's words for why it went the way it did.
           const said = (text: string | null) => (l.from_crm ? outside("crm_note", text) : text);
-          return { rfp_id: l.rfp_id, name: l.rfp_name, client: l.issuer_name, outcome: l.final_outcome, at: l.at, reason: said(l.reason), what_to_change: said(l.what_to_change), awarded_to: l.awarded_to, lost_on: r.themesByBid[l.rfp_id] ?? [] };
+          return { rfp_id: l.rfp_id, name: l.rfp_name, client: l.issuer_name, outcome: l.final_outcome, at: l.at, reason: said(l.reason), what_to_change: said(l.what_to_change), awarded_to: l.awarded_to, award: l.award, lost_on: r.themesByBid[l.rfp_id] ?? [] };
         }),
         lost_on: r.lessons.themes,
         winning_material: r.lessons.material,

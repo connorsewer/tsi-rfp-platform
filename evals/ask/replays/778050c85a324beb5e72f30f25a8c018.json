@@ -1,0 +1,79 @@
+{
+ "key": "778050c85a324beb5e72f30f25a8c018",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f570b1a61eaa68a006acdc9addd7887d293b8432c62ba77f3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f570b1a61eaa68a006acdc9addd7887d293b8432c62ba77f3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f570b1a61eaa68a006acdc9addd7887d293b8432c62ba77f3",
+   "delta": "There are no questions listed on Q&A to mark sent. [[/rfps/⟨id:1⟩/qa]] Add the questions you emailed there first, then you can record that they were sent."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f570b1a61eaa68a006acdc9addd7887d293b8432c62ba77f3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f570b1a61eaa68a006acdc9addd7887d293b8432c62ba77f3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23258,
+     "noCache": 3,
+     "cacheRead": 23093,
+     "cacheWrite": 162
+    },
+    "outputTokens": {
+     "total": 67,
+     "text": 67,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23258,
+     "input_tokens_details": {
+      "cache_write_tokens": 162,
+      "cached_tokens": 23093
+     },
+     "output_tokens": 67,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23325
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f570b1a61eaa68a006acdc9ac721087d2acba1ffb90832bba",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

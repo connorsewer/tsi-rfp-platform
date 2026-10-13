@@ -50,6 +50,7 @@ export function winThemeInputs(db: Db, rfp_id: string): WinThemeInputs {
         l.what_worked && `What worked: ${l.what_worked}`,
         l.what_to_change && `What to change: ${l.what_to_change}`,
         l.awarded_to && `Awarded to ${l.awarded_to}`,
+        l.award && `Award: ${l.award}`,
       ]
         .filter(Boolean)
         .join(" ");

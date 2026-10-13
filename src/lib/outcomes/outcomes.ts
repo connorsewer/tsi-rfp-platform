@@ -2,7 +2,7 @@ import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type * as E from "@/lib/domain/enums";
 import { latestResponses } from "@/lib/domain/latest-version";
-import { answer_outcome_marks, debriefs, requirements, rfp_opportunities, zoho_rfp_records } from "@/lib/domain/schema";
+import { answer_outcome_marks, debriefs, requirements, rfp_opportunities, workflow_events, zoho_rfp_records } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/export/paths";
 import { latestOutcome, type Result } from "@/lib/export/submission";
 import { countedOutcomes, latestOutcomes, type CountedOutcome } from "./signals";
@@ -30,13 +30,78 @@ export function latestDebrief(db: Db, rfp_id: string): DebriefRow | undefined {
   return db.select().from(debriefs).where(eq(debriefs.rfp_id, rfp_id)).orderBy(desc(debriefs.recorded_at)).get();
 }
 
-export interface DebriefInput {
+/**
+ * D-194 3c. What the buyer awarded, as the notice or tabulation words it. Text with its unit in
+ * words, not numbers: the shapes differ across ARM, healthcare and CX, and numbers can come once
+ * there are enough records to see them.
+ */
+export interface AwardInput {
+  award_value?: string | null;
+  award_price?: string | null;
+  award_bidders?: number | null;
+}
+export const AWARD_WORDS_MAX = 120;
+export const BIDDERS_MAX = 99;
+const AWARD_FIELDS = ["award_value", "award_price", "award_bidders"] as const;
+
+/** The award as stored: trimmed words, a whole bidder count, or null for each part not given. */
+export function cleanAward(a: AwardInput): Result<{ award_value: string | null; award_price: string | null; award_bidders: number | null }> {
+  const award_value = clean(a.award_value);
+  const award_price = clean(a.award_price);
+  if ((award_value?.length ?? 0) > AWARD_WORDS_MAX || (award_price?.length ?? 0) > AWARD_WORDS_MAX) return { ok: false, error: `Keep the award value and the price or fee under ${AWARD_WORDS_MAX} characters each.` };
+  const b = a.award_bidders ?? null;
+  if (b !== null && (!Number.isInteger(b) || b < 1 || b > BIDDERS_MAX)) return { ok: false, error: `Bidders is a whole number from 1 to ${BIDDERS_MAX}.` };
+  return { ok: true, value: { award_value, award_price, award_bidders: b } };
+}
+
+/**
+ * The read the award details came from: the latest pasted notice or notes whose award matches what
+ * is being recorded in at least one part. Typed details have no source. Never taken from the input,
+ * so the "From" line only ever names a read that happened.
+ */
+export function awardSource(db: Db, rfp_id: string, award: { award_value: string | null; award_price: string | null; award_bidders: number | null }): string | null {
+  if (!award.award_value && !award.award_price && award.award_bidders === null) return null;
+  const e = db
+    .select({ id: workflow_events.event_id, metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "outcome.notes_read")))
+    .orderBy(desc(workflow_events.sequence))
+    .get();
+  const read = (e?.metadata as { proposal?: Partial<Record<(typeof AWARD_FIELDS)[number], string | number | null>> } | undefined)?.proposal;
+  if (!e || !read) return null;
+  return AWARD_FIELDS.some((k) => award[k] !== null && read[k] !== null && read[k] !== undefined && read[k] === award[k]) ? e.id : null;
+}
+
+export interface DebriefInput extends AwardInput {
   rfp_id: string;
   what_worked?: string | null;
   what_to_change?: string | null;
   awarded_to?: string | null;
   recorded_by: string;
 }
+
+/** A debrief says something: what worked, what to change, or what the buyer awarded. */
+export const DEBRIEF_EMPTY = "Write what worked, what to change, or the award.";
+/** The award in one line, price first: "18% contingency · $1.2M over 3 years · 4 bidders". Null with none on record. */
+export function awardLine(d: { award_value: string | null; award_price: string | null; award_bidders: number | null }): string | null {
+  const parts = [d.award_price, d.award_value, d.award_bidders !== null ? `${d.award_bidders} ${d.award_bidders === 1 ? "bidder" : "bidders"}` : null].filter(Boolean);
+  return parts.length ? parts.join(" · ") : null;
+}
+
+/** "awarded to Transworld at 18% contingency": who won and at what, as far as the debrief says. Null with neither. */
+export function awardedPhrase(awarded_to: string | null, award_price: string | null): string | null {
+  if (awarded_to) return `awarded to ${awarded_to}${award_price ? ` at ${award_price}` : ""}`;
+  return award_price ? `awarded at ${award_price}` : null;
+}
+
+/** Why a debrief can't be recorded as given, or null: the same check the record and its preview make. */
+export function debriefInputError(i: AwardInput & { what_worked?: string | null; what_to_change?: string | null; awarded_to?: string | null }): string | null {
+  const award = cleanAward(i);
+  if (!award.ok) return award.error;
+  return saysSomething({ what_worked: clean(i.what_worked), what_to_change: clean(i.what_to_change), awarded_to: clean(i.awarded_to), ...award.value }) ? null : DEBRIEF_EMPTY;
+}
+const saysSomething = (d: { what_worked: string | null; what_to_change: string | null; awarded_to: string | null; award_value: string | null; award_price: string | null; award_bidders: number | null }) =>
+  !!(d.what_worked || d.what_to_change || d.awarded_to || d.award_value || d.award_price || d.award_bidders !== null);
 
 /** A person's debrief. It hangs off the latest outcome, so the outcome comes first. */
 export function recordDebrief(db: Db, input: DebriefInput): Result<DebriefRow> {
@@ -47,7 +112,10 @@ export function recordDebrief(db: Db, input: DebriefInput): Result<DebriefRow> {
   if (!outcome) return { ok: false, error: "Record the outcome first. The debrief is about that result." };
   const what_worked = clean(input.what_worked);
   const what_to_change = clean(input.what_to_change);
-  if (!what_worked && !what_to_change) return { ok: false, error: "Write what worked, what to change, or both." };
+  const awarded_to = clean(input.awarded_to);
+  const award = cleanAward(input);
+  if (!award.ok) return award;
+  if (!saysSomething({ what_worked, what_to_change, awarded_to, ...award.value })) return { ok: false, error: DEBRIEF_EMPTY };
 
   const row = db
     .insert(debriefs)
@@ -56,7 +124,9 @@ export function recordDebrief(db: Db, input: DebriefInput): Result<DebriefRow> {
       outcome_record_id: outcome.outcome_record_id,
       what_worked,
       what_to_change,
-      awarded_to: clean(input.awarded_to),
+      awarded_to,
+      ...award.value,
+      award_source_event_id: awardSource(db, input.rfp_id, award.value),
       recorded_by: input.recorded_by.trim(),
     })
     .returning()
@@ -70,7 +140,12 @@ export function recordDebrief(db: Db, input: DebriefInput): Result<DebriefRow> {
     reason: what_to_change ?? what_worked,
     related_object_type: "debrief",
     related_object_id: row.debrief_id,
-    metadata: { outcome_record_id: outcome.outcome_record_id, final_outcome: outcome.final_outcome, awarded_to: row.awarded_to },
+    metadata: {
+      outcome_record_id: outcome.outcome_record_id,
+      final_outcome: outcome.final_outcome,
+      awarded_to: row.awarded_to,
+      ...(saysAward(row) ? { award: { value: row.award_value, price: row.award_price, bidders: row.award_bidders, source_event_id: row.award_source_event_id } } : {}),
+    },
   });
   return { ok: true, value: row };
 }
@@ -80,10 +155,12 @@ export function listDebriefs(db: Db, rfp_id: string): DebriefRow[] {
   return db.select().from(debriefs).where(eq(debriefs.rfp_id, rfp_id)).orderBy(desc(debriefs.recorded_at)).all();
 }
 
-const DEBRIEF_FIELDS = ["what_worked", "what_to_change", "awarded_to"] as const;
+const saysAward = (d: Pick<DebriefRow, "award_value" | "award_price" | "award_bidders">) => !!(d.award_value || d.award_price || d.award_bidders !== null);
+
+const DEBRIEF_FIELDS = ["what_worked", "what_to_change", "awarded_to", "award_value", "award_price", "award_bidders"] as const;
 type DebriefFields = Pick<DebriefRow, (typeof DEBRIEF_FIELDS)[number]>;
 
-export interface DebriefEditInput {
+export interface DebriefEditInput extends AwardInput {
   rfp_id: string;
   debrief_id: string;
   what_worked?: string | null;
@@ -100,14 +177,18 @@ export function editDebrief(db: Db, input: DebriefEditInput): Result<DebriefRow>
   if (!input.actor_id.trim()) return { ok: false, error: "A person has to make this change." };
   const row = db.select().from(debriefs).where(eq(debriefs.debrief_id, input.debrief_id)).get();
   if (!row || row.rfp_id !== input.rfp_id) return { ok: false, error: "No such debrief on this RFP." };
-  const next: DebriefFields = { what_worked: clean(input.what_worked), what_to_change: clean(input.what_to_change), awarded_to: clean(input.awarded_to) };
-  if (!next.what_worked && !next.what_to_change) return { ok: false, error: "Write what worked, what to change, or both." };
+  const award = cleanAward(input);
+  if (!award.ok) return award;
+  const next: DebriefFields = { what_worked: clean(input.what_worked), what_to_change: clean(input.what_to_change), awarded_to: clean(input.awarded_to), ...award.value };
+  if (!saysSomething(next)) return { ok: false, error: DEBRIEF_EMPTY };
   const changed = DEBRIEF_FIELDS.filter((k) => (row[k] ?? null) !== next[k]);
   if (!changed.length) return { ok: false, error: "Nothing changed." };
   const before = Object.fromEntries(changed.map((k) => [k, row[k] ?? null]));
   const after = Object.fromEntries(changed.map((k) => [k, next[k]]));
+  // A corrected award keeps the read it came from while it still matches that read in some part.
+  const source = AWARD_FIELDS.some((k) => changed.includes(k)) ? (row.award_source_event_id && awardSource(db, input.rfp_id, award.value) === row.award_source_event_id ? row.award_source_event_id : null) : row.award_source_event_id;
   return db.transaction(() => {
-    const value = db.update(debriefs).set(next).where(eq(debriefs.debrief_id, row.debrief_id)).returning().get();
+    const value = db.update(debriefs).set({ ...next, award_source_event_id: source }).where(eq(debriefs.debrief_id, row.debrief_id)).returning().get();
     recordEvent(db, {
       rfp_id: input.rfp_id,
       event_type: "outcome.debrief_edited",
@@ -244,6 +325,9 @@ export interface CountedBid {
   what_to_change: string | null;
   what_worked: string | null;
   awarded_to: string | null;
+  /** D-194 3c: the winning price or fee, and the whole award in one line, from the debrief. */
+  award_price: string | null;
+  award: string | null;
   /** When the outcome came (the CRM's submission date for an imported bid). Null when nobody said. */
   at: string | null;
   /** The bid came in from the CRM's RFP module (D-082). */
@@ -291,6 +375,8 @@ export function countedBids(db: Db): CountedBid[] {
         what_to_change: d?.what_to_change ?? null,
         what_worked: d?.what_worked ?? null,
         awarded_to: d?.awarded_to ?? null,
+        award_price: d?.award_price ?? null,
+        award: d ? awardLine(d) : null,
         at: o.confirmed_at ?? z?.at ?? null,
         from_crm: !!z,
       };
@@ -366,6 +452,8 @@ export function trackRecord(db: Db, rfp_id: string, limit = 6): TrackRecord {
       what_to_change: b.what_to_change,
       what_worked: b.what_worked,
       awarded_to: b.awarded_to,
+      award_price: b.award_price,
+      award: b.award,
       at: b.at,
       from_crm: b.from_crm,
       same_issuer: s.same_buyer,
@@ -399,7 +487,7 @@ export function trackRecordSummary(t: TrackRecord, lineOfBusiness: string): stri
     `Similar bids${t.since ? ` since ${t.since}` : ""}: ${count(t.all)}. Same issuer: ${count(t.issuer)}. Same line of business (${lineOfBusiness}): ${count(t.line_of_business)}.`,
     ...t.lines.map(
       (l) =>
-        `- ${l.rfp_name} (${l.issuer_name}): ${l.final_outcome}${l.reason ? `. Why: ${l.reason}` : ""}${l.awarded_to ? `. Awarded to ${l.awarded_to}` : ""}${l.what_to_change ? `. Debrief, what to change: ${l.what_to_change}` : ""}`,
+        `- ${l.rfp_name} (${l.issuer_name}): ${l.final_outcome}${l.reason ? `. Why: ${l.reason}` : ""}${l.awarded_to ? `. Awarded to ${l.awarded_to}` : ""}${l.award ? `. Award: ${l.award}` : ""}${l.what_to_change ? `. Debrief, what to change: ${l.what_to_change}` : ""}`,
     ),
   ].join("\n");
 }
