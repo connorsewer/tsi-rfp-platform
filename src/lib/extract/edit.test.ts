@@ -2,10 +2,10 @@ import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import { document_chunks, package_items, portal_checklists, required_artifacts, requirement_gates, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
-import { addRequiredArtifact, addRequirement, editRequirement, removeRequiredArtifact, removeRequirement } from "./edit";
+import { addRequiredArtifact, addRequirement, changeRequirementKinds, editRequirement, removeRequiredArtifact, removeRequirement } from "./edit";
 import { decomposeRequirements } from "./requirements";
 import { requirementsView } from "./requirements-view";
-import { createExtractStubGateway } from "./stub-gateway";
+import { classified, createExtractStubGateway, passageClass } from "./stub-gateway";
 
 function setup() {
   const db = openDb(":memory:");
@@ -27,35 +27,9 @@ function withPackage(db: Db, rfp_id: string) {
   db.insert(document_chunks).values({ package_item_id: item.package_item_id, rfp_id, ordinal: 0, locator_type: "page", locator_value: "page 1", text: "3.1 Describe your approach.", char_count: 27 }).run();
 }
 
-const decomposed = (text: string, artifacts: string[] = []) =>
-  createExtractStubGateway({
-    outputs: {
-      "AI-TASK-004": {
-        status: "ok",
-        failure: null,
-        result: {
-          requirements: [
-            {
-              temp_id: "R-1",
-              parent_temp_id: null,
-              requirement_text: text,
-              normalized_requirement: text.toLowerCase(),
-              category: "experience",
-              kind: "question",
-              mandatory_level: "mandatory",
-              response_type: "narrative",
-              character_limit: null,
-              page_limit: null,
-              evaluation_weight: null,
-              source_label: "3.1",
-              citations: [],
-            },
-          ],
-          required_artifacts: artifacts.map((name) => ({ name, citations: [] })),
-        },
-      },
-    },
-  });
+/** The read of withPackage's one passage ("3.1 Describe your approach."): a question, and the forms it names. */
+const decomposed = (_text: string, artifacts: string[] = []) =>
+  createExtractStubGateway({ outputs: { "AI-TASK-036": classified([passageClass("P1")], artifacts.map((name) => ({ name, passages: ["P1"] }))) } });
 
 const events = (db: Db, type: string) => db.select().from(workflow_events).all().filter((e) => e.event_type === type);
 
@@ -117,6 +91,33 @@ describe("editRequirement", () => {
     const again = await decomposeRequirements(db, decomposed("Describe your aproach."), rfp_id, "c2");
     expect(again.requirements_written).toBe(0);
     expect(db.select({ t: requirements.requirement_text }).from(requirements).all()).toEqual([{ t: "Describe your approach to collections." }]);
+  });
+});
+
+describe("a row the two reads disagree on (parsing step 2)", () => {
+  const marked = (db: Db, rfp_id: string) => {
+    const { requirement_id } = addRequirement(db, { rfp_id, actor_id: "a.b", text: "Vendor acknowledges the conditions.", label: "1.1.1", mandatory_level: "mandatory", kind: "question" });
+    db.update(requirements).set({ second_read_kind: "instruction" }).where(eq(requirements.requirement_id, requirement_id!)).run();
+    return requirement_id!;
+  };
+  const row = (db: Db, id: string) => db.select().from(requirements).where(eq(requirements.requirement_id, id)).get()!;
+
+  it("is settled when a person saves it, even unchanged", () => {
+    const { db, rfp_id } = setup();
+    const id = marked(db, rfp_id);
+    const r = editRequirement(db, { rfp_id, requirement_id: id, actor_id: "nikki.parker", text: "Vendor acknowledges the conditions.", label: "1.1.1", mandatory_level: "mandatory", kind: "question" });
+    expect(r.ok).toBe(true);
+    expect(row(db, id)).toMatchObject({ kind: "question", second_read_kind: null });
+    expect(events(db, "requirement.edited")[0].metadata).toMatchObject({ changed: ["second_read_kind"], before: { second_read_kind: "instruction" }, after: { second_read_kind: null } });
+  });
+
+  it("is settled when a person marks its kind, even as what it already is", () => {
+    const { db, rfp_id } = setup();
+    const id = marked(db, rfp_id);
+    expect(changeRequirementKinds(db, { rfp_id, requirement_ids: [id], kind: "question", actor_id: "nikki.parker" }).ok).toBe(true);
+    expect(row(db, id).second_read_kind).toBeNull();
+    // Once settled, marking it the same again changes nothing.
+    expect(changeRequirementKinds(db, { rfp_id, requirement_ids: [id], kind: "question", actor_id: "nikki.parker" }).ok).toBe(false);
   });
 });
 

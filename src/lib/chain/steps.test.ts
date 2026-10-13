@@ -177,8 +177,8 @@ describe("Read the RFP again (A5-05)", () => {
       .values({ rfp_id, source_type: "portal_download", original_filename: "RFP.pdf", normalized_display_name: "RFP", captured_by: "tester", storage_reference: "unused", document_type: "solicitation" })
       .returning()
       .get();
-    const text = "[page 1] RFP-2026-77 Describe your platform.\n[page 2] Describe your migration approach.";
-    db.insert(document_chunks).values({ package_item_id: item.package_item_id, rfp_id, ordinal: 0, locator_type: "page", locator_value: "page 1", text, char_count: text.length }).run();
+    for (const [ordinal, text] of ["RFP-2026-77 Describe your platform.", "Describe your migration approach."].entries())
+      db.insert(document_chunks).values({ package_item_id: item.package_item_id, rfp_id, ordinal, locator_type: "page", locator_value: `page ${ordinal + 1}`, text, char_count: text.length }).run();
     // The deadline a person confirmed stays as they confirmed it.
     db.update(extracted_fields).set({ status: "human_confirmed", human_value: DEADLINE }).where(eq(extracted_fields.rfp_id, rfp_id)).run();
     const gateway = createExtractStubGateway({ outputs: { "AI-TASK-002": { status: "cannot_complete_safely", failure: { reason_code: "stub", message: "stub" }, result: null } } });

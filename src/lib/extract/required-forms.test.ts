@@ -7,7 +7,7 @@ import { runExtraction } from "./run";
 import { around, applyFormSort, formWords, mergeOrder, preMerges, sameFormByName, setFormKind, sortRequiredForms, staleKindForms, versionBefore } from "./required-forms";
 import { requiredFormsView } from "./required-forms-view";
 import { whenDue } from "./listed-forms";
-import { createExtractStubGateway } from "./stub-gateway";
+import { classified, createExtractStubGateway, passageClass } from "./stub-gateway";
 
 function setup() {
   const db = openDb(":memory:");
@@ -246,14 +246,13 @@ describe("required forms: after extraction", () => {
       .returning()
       .get();
     db.insert(document_chunks).values({ package_item_id: item.package_item_id, rfp_id: rfp.rfp_id, ordinal: 0, locator_type: "page", locator_value: "page 1", text: "[page 1] Submit a signed Purchasing Affidavit.", char_count: 40 }).run();
-    const cite = { source_object_type: "package_item" as const, source_object_id: item.package_item_id, locator_type: "page" as const, locator_value: "page 1", evidence_text: "Submit a signed Purchasing Affidavit." };
-    const decomposed = { status: "ok", failure: null, result: { requirements: [], required_artifacts: [{ name: "Purchasing Affidavit", citations: [cite] }] } };
+    const decomposed = classified([passageClass("P1", { kind: "instruction" })], [{ name: "Purchasing Affidavit", passages: ["P1"] }]);
     return { db, rfp_id: rfp.rfp_id, decomposed };
   }
 
   it("sorts the forms it found", async () => {
     const { db, rfp_id, decomposed } = attested();
-    const r = await runExtraction(db, createExtractStubGateway({ outputs: { "AI-TASK-004": decomposed } }), rfp_id, "c-1");
+    const r = await runExtraction(db, createExtractStubGateway({ outputs: { "AI-TASK-036": decomposed } }), rfp_id, "c-1");
     expect(r.ok).toBe(true);
     expect(r.forms?.status).toBe("ok");
     expect(db.select().from(required_artifacts).get()).toMatchObject({ kind: "form", timing: "with_bid" });
@@ -263,7 +262,7 @@ describe("required forms: after extraction", () => {
     const { db, rfp_id, decomposed } = attested();
     const gateway = createExtractStubGateway({
       outputs: {
-        "AI-TASK-004": decomposed,
+        "AI-TASK-036": decomposed,
         "AI-TASK-033": () => {
           throw new Error("down");
         },

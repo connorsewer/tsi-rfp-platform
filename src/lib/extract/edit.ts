@@ -176,14 +176,16 @@ export function editRequirement(db: Db, input: RequirementInput & { rfp_id: stri
   const label = cleanLabel(input.label);
   const next = { requirement_text: text, source_label: label, mandatory_level: input.mandatory_level as MandatoryLevel, kind: input.kind as RequirementKind, heading_level: levelFor(input.kind, input.heading_level) ?? null };
   const before = { requirement_text: r.requirement_text, source_label: r.source_label, mandatory_level: r.mandatory_level, kind: r.kind, heading_level: r.heading_level };
-  const changed = (Object.keys(next) as Array<keyof typeof next>).filter((k) => next[k] !== before[k]);
+  const changed: string[] = (Object.keys(next) as Array<keyof typeof next>).filter((k) => next[k] !== before[k]);
+  // Parsing step 2: the two reads differed on this row; a person saving it decides, even unchanged.
+  if (r.second_read_kind) changed.push("second_read_kind");
   if (changed.length === 0) return { ok: false, message: "Nothing changed: it already reads that way." };
   if (r.kind === "question" && next.kind !== "question") {
     const why = hangsOff(requirementDependents(db, r.requirement_id));
     if (why) return { ok: false, message: `${why}, so it has to stay a question.` };
   }
   const normalized_requirement = next.requirement_text !== r.requirement_text ? text : r.normalized_requirement;
-  db.update(requirements).set({ ...next, normalized_requirement }).where(eq(requirements.requirement_id, r.requirement_id)).run();
+  db.update(requirements).set({ ...next, normalized_requirement, second_read_kind: null }).where(eq(requirements.requirement_id, r.requirement_id)).run();
   recordEvent(db, {
     rfp_id: input.rfp_id,
     event_type: "requirement.edited",
@@ -193,7 +195,7 @@ export function editRequirement(db: Db, input: RequirementInput & { rfp_id: stri
     related_object_type: "requirement",
     related_object_id: r.requirement_id,
     // The earlier wording stays on the record, and a re-run of extraction reads it as already seen.
-    metadata: { changed, before: { ...before, normalized_requirement: r.normalized_requirement }, after: { ...next, normalized_requirement } },
+    metadata: { changed, before: { ...before, normalized_requirement: r.normalized_requirement, second_read_kind: r.second_read_kind }, after: { ...next, normalized_requirement, second_read_kind: null } },
   });
   return { ok: true, message: `${label ?? itemWord(next.kind, next.heading_level)} saved.`, requirement_id: r.requirement_id };
 }
@@ -224,12 +226,13 @@ export function changeRequirementKinds(db: Db, input: { rfp_id: string; requirem
       gone++;
       continue;
     }
-    if (r.kind === kind && r.heading_level === heading_level) continue;
+    // A row the two reads differed on is settled by a person marking it, even as what it already is.
+    if (r.kind === kind && r.heading_level === heading_level && !r.second_read_kind) continue;
     if (r.kind === "question" && kind !== "question" && hangsOff(requirementDependents(db, r.requirement_id))) {
       held++;
       continue;
     }
-    db.update(requirements).set({ kind, heading_level }).where(eq(requirements.requirement_id, r.requirement_id)).run();
+    db.update(requirements).set({ kind, heading_level, second_read_kind: null }).where(eq(requirements.requirement_id, r.requirement_id)).run();
     const before = { requirement_text: r.requirement_text, source_label: r.source_label, mandatory_level: r.mandatory_level, kind: r.kind, heading_level: r.heading_level };
     recordEvent(db, {
       rfp_id: input.rfp_id,
@@ -239,7 +242,11 @@ export function changeRequirementKinds(db: Db, input: { rfp_id: string; requirem
       correlation_id,
       related_object_type: "requirement",
       related_object_id: r.requirement_id,
-      metadata: { changed: ["kind"], before: { ...before, normalized_requirement: r.normalized_requirement }, after: { ...before, kind, heading_level, normalized_requirement: r.normalized_requirement } },
+      metadata: {
+        changed: r.second_read_kind ? ["kind", "second_read_kind"] : ["kind"],
+        before: { ...before, normalized_requirement: r.normalized_requirement, second_read_kind: r.second_read_kind },
+        after: { ...before, kind, heading_level, normalized_requirement: r.normalized_requirement, second_read_kind: null },
+      },
     });
     changed++;
   }

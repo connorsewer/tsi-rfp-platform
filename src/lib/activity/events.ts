@@ -287,6 +287,8 @@ const AI_WORK_NAME: Record<string, string> = {
   "AI-TASK-033": "Sorting the required forms",
   "AI-TASK-034": "Making answers agree",
   "AI-TASK-035": "Ask",
+  "AI-TASK-036": "Reading what each passage asks",
+  "AI-TASK-037": "Second read of the questions",
   JUDGE: "Checks and ranking",
 };
 

@@ -1,8 +1,8 @@
 import { openProposalsByGate, proposable } from "@/lib/facts/propose";
 import { readableLocator } from "@/lib/decide/decision-view";
-import { eq, inArray } from "drizzle-orm";
+import { desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { package_items, required_artifacts, requirement_gates, source_references } from "@/lib/domain/schema";
+import { document_passages, package_items, required_artifacts, requirement_gates, requirement_reads, source_references } from "@/lib/domain/schema";
 import { artifactLibraryStates, type AttachedDoc } from "@/lib/library/artifact-match";
 import { personnelStates, type PersonnelState } from "@/lib/library/key-personnel";
 import { actorName } from "@/lib/shell/people";
@@ -60,6 +60,11 @@ export interface RequirementView {
   parent_label: string | null;
   citations: CitationRef[];
   gate: GateView | null;
+  /**
+   * Parsing step 2: what the second, independent read called this row when the two reads differ
+   * on whether it is a question. Listed as a question until a person settles it; null otherwise.
+   */
+  reads_differ: string | null;
   /** D-069: what the library read found for a question, with its best answer. */
   library: { level: CoverageLevel; best: { id: string; title: string; trust_status: string; score: number } | null } | null;
 }
@@ -95,8 +100,29 @@ export interface ArtifactView {
   citations: CitationRef[];
 }
 
+/** Parsing step 2: how much of a file the latest requirements read accounted for. */
+export interface FileReadView {
+  name: string;
+  passages: number;
+  accounted: number;
+  /** The passages no read gave a kind, where they are and how they start. */
+  unaccounted: Array<{ where: string; text: string }>;
+  /** Passages not read beyond the ones listed. */
+  more_unread: number;
+  /** Passages the read called page furniture and listed no row for, where they are and how they start. */
+  furniture: Array<{ where: string; text: string }>;
+  more_furniture: number;
+  /** Rows the second read didn't reach. */
+  read_once: number;
+  complete: boolean;
+  /** Why the file had no passages to read, in words. */
+  message: string | null;
+}
+
 export interface RequirementsData {
   rows: RequirementView[];
+  /** The latest requirements read of each file, files not read whole first; empty before the first read on passages. */
+  reads: FileReadView[];
   artifacts: ArtifactView[];
   facts: { requirements: number; questions: number; slots: number; gates: number; unresolved: number };
   /** D-069: the library read's counts, whether one is running, and when it last ran. */
@@ -187,6 +213,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
       slot: r.answer_slot ? `${r.answer_slot.sheet} ${r.answer_slot.cell}` : null,
       parent_label: r.parent_requirement_id ? (labelById.get(r.parent_requirement_id) ?? null) : null,
       citations: cite(r.source_reference_ids),
+      reads_differ: r.second_read_kind ?? null,
       library: (() => {
         const c = libraryByReq.get(r.requirement_id);
         return c ? { level: c.level, best: c.best ? { id: c.best.content_item_id, title: c.best.title, trust_status: c.best.trust_status, score: c.best.score } : null } : null;
@@ -219,6 +246,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
 
   return {
     rows,
+    reads: fileReads(db, rfp_id),
     artifacts: artifacts.map((a) => {
       const lib = libraryStates.get(a.required_artifact_id);
       return {
@@ -248,6 +276,50 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
         ? { counts: read?.counts ?? { approved: 0, unreviewed_only: 0, partial: 0, none: 0 }, at: read?.at ?? null, running: isJobLive(coverageJob) }
         : null,
   };
+}
+
+/** How many passages a "not read" list names before it says how many more. */
+const UNREAD_SHOWN = 20;
+
+/** The latest requirements read of each file still in the package, files not read whole first. */
+export function fileReads(db: Db, rfp_id: string): FileReadView[] {
+  const latest = new Map<string, typeof requirement_reads.$inferSelect>();
+  for (const r of db.select().from(requirement_reads).where(eq(requirement_reads.rfp_id, rfp_id)).orderBy(desc(requirement_reads.read_at)).all()) if (!latest.has(r.package_item_id)) latest.set(r.package_item_id, r);
+  if (!latest.size) return [];
+  const names = new Map(
+    db
+      .select({ id: package_items.package_item_id, name: package_items.original_filename, display: package_items.normalized_display_name })
+      .from(package_items)
+      .where(inArray(package_items.package_item_id, [...latest.keys()]))
+      .all()
+      .map((f) => [f.id, f.name ?? f.display] as const),
+  );
+  const unreadIds = [...latest.values()].flatMap((r) => [...r.unaccounted_ids.slice(0, UNREAD_SHOWN), ...r.furniture_ids.slice(0, UNREAD_SHOWN)]);
+  const passages = new Map(unreadIds.length ? db.select().from(document_passages).where(inArray(document_passages.passage_id, unreadIds)).all().map((p) => [p.passage_id, p] as const) : []);
+  return [...latest.values()]
+    .filter((r) => names.has(r.package_item_id))
+    .map((r) => {
+      const listed = (ids: string[]) =>
+        ids.slice(0, UNREAD_SHOWN).flatMap((id) => {
+          const p = passages.get(id);
+          return p ? [{ where: p.page ? `page ${p.page}` : readableLocator(p.locator), text: p.text.length > 140 ? `${p.text.slice(0, 139)}…` : p.text }] : [];
+        });
+      const shown = listed(r.unaccounted_ids);
+      const furniture = listed(r.furniture_ids);
+      return {
+        name: names.get(r.package_item_id)!,
+        passages: r.passage_count,
+        accounted: r.accounted,
+        unaccounted: shown,
+        more_unread: r.unaccounted_ids.length - shown.length,
+        furniture,
+        more_furniture: r.furniture_ids.length - furniture.length,
+        read_once: r.by_kind.read_once ?? 0,
+        complete: r.complete,
+        message: r.message,
+      };
+    })
+    .sort((a, b) => Number(a.complete) - Number(b.complete) || a.name.localeCompare(b.name));
 }
 
 const fileView = (d: AttachedDoc): ArtifactFileView => ({ content_item_id: d.content_item_id, title: d.title, trust_status: d.trust_status, valid_through: d.valid_through, state: d.state });

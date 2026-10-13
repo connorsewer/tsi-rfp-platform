@@ -1,0 +1,160 @@
+{
+  "task_id": "AI-TASK-036",
+  "task_version": "1.0.0",
+  "prompt_hash": "a1206300137ca4b818d9f693d8dbc3dc0f1340b06fbca55ecacfba9dc6c01294",
+  "provider": "openai",
+  "recorded_at": "2026-10-13T21:48:19.267Z",
+  "cost_usd": 0.009761,
+  "output": {
+    "status": "ok",
+    "result": {
+      "passages": [
+        {
+          "id": "P1",
+          "kind": "boilerplate",
+          "heading_level": null,
+          "parent": null,
+          "continues": null,
+          "mandatory_level": "informational",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "category": "other"
+        },
+        {
+          "id": "P2",
+          "kind": "question",
+          "heading_level": null,
+          "parent": null,
+          "continues": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "category": "experience"
+        },
+        {
+          "id": "P3",
+          "kind": "question",
+          "heading_level": null,
+          "parent": null,
+          "continues": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "category": "experience"
+        },
+        {
+          "id": "P4",
+          "kind": "question",
+          "heading_level": null,
+          "parent": null,
+          "continues": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "category": "operations"
+        },
+        {
+          "id": "P5",
+          "kind": "question",
+          "heading_level": null,
+          "parent": null,
+          "continues": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "category": "privacy"
+        },
+        {
+          "id": "P6",
+          "kind": "question",
+          "heading_level": null,
+          "parent": null,
+          "continues": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "category": "reporting"
+        },
+        {
+          "id": "P7",
+          "kind": "question",
+          "heading_level": null,
+          "parent": null,
+          "continues": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "category": "operations"
+        },
+        {
+          "id": "P8",
+          "kind": "question",
+          "heading_level": null,
+          "parent": null,
+          "continues": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "category": "references"
+        },
+        {
+          "id": "P9",
+          "kind": "question",
+          "heading_level": null,
+          "parent": null,
+          "continues": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "category": "implementation"
+        },
+        {
+          "id": "P10",
+          "kind": "question",
+          "heading_level": null,
+          "parent": null,
+          "continues": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "category": "operations"
+        },
+        {
+          "id": "P11",
+          "kind": "question",
+          "heading_level": null,
+          "parent": null,
+          "continues": null,
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "category": "operations"
+        }
+      ],
+      "required_artifacts": []
+    },
+    "failure": null
+  }
+}

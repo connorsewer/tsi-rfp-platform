@@ -32,6 +32,7 @@ import { GateForm } from "./gate-form";
 import { gateFormProps } from "@/lib/extract/gate-choices";
 import { AddArtifact, JoinWithNext, MarkPickedAs, RemoveRequirement, RequirementDialog } from "./requirement-edit";
 import { ReadTheRfpAgain } from "./read-the-rfp-again";
+import { ReadCoverage } from "./read-coverage";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useZone } from "@/components/shell/zone";
 import { WhoCan } from "@/components/shell/who-can";
@@ -66,6 +67,8 @@ const PARAMS = {
   mandatory: parseAsString,
   q: parseAsString.withDefault(""),
   library: parseAsStringLiteral(COVERAGE_LEVELS),
+  /** Parsing step 2: only the rows the two reads differ on. */
+  check: parseAsStringLiteral(["differ"] as const),
   req: parseAsString,
 };
 
@@ -106,6 +109,9 @@ function common<T>(values: T[]): T | undefined {
  * package.md Requirements. The table fills the page; a row opens its detail docked under it,
  * so the evidence panel stays free for the citation. A gate row carries the disposition form.
  */
+/** What the other read called a row that stays a question, as words in "the other as …". */
+const OTHER_READ: Record<string, string> = { instruction: "an instruction", boilerplate: "boilerplate", heading: "a heading", furniture: "page furniture" };
+
 export function RequirementsView({
   rfpId,
   data,
@@ -140,9 +146,10 @@ export function RequirementsView({
         (!p.kind || r.kind === p.kind) &&
         (!p.mandatory || r.mandatory === p.mandatory) &&
         (!p.library || r.library?.level === p.library) &&
+        (!p.check || r.reads_differ) &&
         words.every((w) => `${r.label} ${r.text} ${r.category}`.toLowerCase().includes(w)),
     );
-  }, [data.rows, p.filter, p.kind, p.mandatory, p.library, p.q]);
+  }, [data.rows, p.filter, p.kind, p.mandatory, p.library, p.check, p.q]);
 
   const pickedShown = matches.reduce((n, r) => n + (picked.has(r.id) ? 1 : 0), 0);
   const togglePick = (id: string) =>
@@ -203,6 +210,7 @@ export function RequirementsView({
   ]);
 
   const f = data.facts;
+  const toConfirm = data.rows.filter((r) => r.reads_differ).length;
   const counts = { all: data.rows.length, gates: f.gates, artifacts: data.artifacts.length };
   const usual = useMemo(() => ({ kind: common(data.rows.map((r) => r.kind)), mandatory: common(data.rows.map((r) => r.mandatory)), response: common(data.rows.map((r) => r.response)) }), [data.rows]);
   // Audit RF-36: a column where every row says the same thing is left out.
@@ -218,6 +226,20 @@ export function RequirementsView({
         <p className="text-table text-muted-foreground tabular-nums">
           {/* Audit RF-36: counts a reader acts on, in plain words. */}
           {f.requirements} requirements · {f.questions} to answer ·{" "}
+          {/* Parsing step 2: rows the two reads differ on wait for a person; the count filters to them. */}
+          {(toConfirm > 0 || p.check) && (
+            <>
+              <button
+                type="button"
+                aria-pressed={!!p.check}
+                onClick={() => void setP({ check: p.check ? null : "differ", filter: null })}
+                className="rounded-xs font-semibold text-gov-unverified underline decoration-dotted underline-offset-4 outline-none focus-visible:focus-ring"
+              >
+                {p.check ? "Show every row" : `${toConfirm} to confirm`}
+              </button>{" "}
+              ·{" "}
+            </>
+          )}
           {/* Audit FX-04c, U3-24: what a gate is sits on the count itself rather than a paragraph under it. */}
           <Tooltip>
             <TooltipTrigger className={cn("rounded-xs underline decoration-dotted underline-offset-4 outline-none focus-visible:focus-ring", f.unresolved > 0 && "font-semibold text-foreground")}>
@@ -228,6 +250,7 @@ export function RequirementsView({
             </TooltipContent>
           </Tooltip>
         </p>
+        <ReadCoverage reads={data.reads} canReread={!!edit} />
         {f.questions > 0 && <LibraryCoverage rfpId={rfpId} coverage={data.coverage} read={readCoverage} onPick={(level) => void setP({ library: level, filter: null })} />}
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <Segmented
@@ -379,9 +402,11 @@ export function RequirementsView({
                   </TableCell>
                   {/* Audit U3-25: narrow panes clamp the requirement to two lines instead of cutting it to a few words. */}
                   <TableCell className="max-w-0 @2xl:whitespace-nowrap">
-                    <span className="flex min-w-0 items-baseline gap-2">
+                    <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 @2xl:flex-nowrap">
                       {/* D-174: a heading reads as one, and boilerplate steps back, so the questions stand out. */}
                       <span className={cn("line-clamp-2 min-w-0 flex-1 @2xl:line-clamp-none @2xl:truncate", r.kind === "heading" && "font-semibold", r.kind === "boilerplate" && "text-muted-foreground")} title={r.text}>{r.text}</span>
+                      {/* Below @2xl the marker drops under the clamped text rather than squeezing it (design review, #576). */}
+                      {r.reads_differ && <span className="shrink-0 text-meta font-semibold text-gov-unverified @max-2xl:order-last @max-2xl:basis-full">Confirm kind</span>}
                       <LibraryMark library={r.library} />
                     </span>
                   </TableCell>
@@ -455,6 +480,12 @@ function Detail({
         <div className="flex min-w-0 flex-col gap-3">
           <p className="max-w-measure font-reading text-reading text-pretty">{row.text}</p>
           <p className="text-meta text-muted-foreground">{meta.join(" · ")}</p>
+          {row.reads_differ && (
+            <p className="max-w-measure border-l-2 border-gov-unverified-border pl-3 text-table text-pretty">
+              <b className="font-semibold text-gov-unverified">Confirm its kind.</b> The two reads of the RFP differ: one read this as a question to answer, the other as {OTHER_READ[row.reads_differ] ?? label(row.reads_differ).toLowerCase()}. It stays a question
+              until someone {edit ? "saves it or marks its kind" : "who can edit confirms it"}.
+            </p>
+          )}
           {edit && (
             <div className="-ml-2 flex items-center gap-1">
               <RequirementDialog rfpId={rfpId} save={edit.save} requirementId={row.id} values={{ text: row.text, label: row.source_label ?? "", mandatory_level: row.mandatory, kind: row.kind, heading_level: String(row.heading_level ?? 1) }} />

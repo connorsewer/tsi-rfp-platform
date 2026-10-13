@@ -5,7 +5,7 @@ import { buyer_questions, document_chunks, package_items, portal_checklists, req
 import { addRequirement, changeRequirementKinds } from "./edit";
 import { decomposeRequirements } from "./requirements";
 import { rereadRefusal, rereadRequirements } from "./reread";
-import { createExtractStubGateway } from "./stub-gateway";
+import { classified, createExtractStubGateway, passageClass } from "./stub-gateway";
 
 const LIST = ["Areas to Cover in Your Proposal", "- Areas to Cover", "- Proposed platform", "- Functional capabilities mapped to Berkley requirements", "- Migration approach", "- Migration", "- Q one", "- Q two"].join("\n");
 
@@ -26,32 +26,30 @@ function setup() {
   return { db, rfp_id: rfp.rfp_id };
 }
 
-/** The reader's output: one row per [text, kind], the later ones under the first. */
-const reads = (rows: Array<[string, "question" | "instruction" | "boilerplate"]>) =>
+type Kind = "question" | "instruction" | "boilerplate";
+
+/**
+ * The reader's output by passage of LIST: P1 its lead-in, P2 to P8 its items ("- Areas to Cover" is
+ * P2, "- Proposed platform" P3, "- Functional capabilities…" P4, "- Migration approach" P5,
+ * "- Migration" P6, "- Q one" P7, "- Q two" P8). A passage left out is page furniture, so no row.
+ * `["P3", "instruction"]` joins a passage onto the one before it.
+ */
+const classesFor = (spec: Record<string, Kind | [string, Kind]>) => (input: unknown) => {
+  const ids = (input as { passage_ids: string[] }).passage_ids;
+  return classified(
+    ids.map((id) => {
+      const k = spec[id];
+      if (!k) return passageClass(id, { kind: "furniture" });
+      const [continues, kind] = Array.isArray(k) ? k : [null, k];
+      return passageClass(id, { kind, continues, parent: id === "P1" ? null : "P1", category: "implementation", mandatory_level: "requested" });
+    }),
+  );
+};
+const reads = (spec: Record<string, Kind | [string, Kind]>) =>
   createExtractStubGateway({
     outputs: {
-      "AI-TASK-004": {
-        status: "ok",
-        failure: null,
-        result: {
-          requirements: rows.map(([text, kind], i) => ({
-            temp_id: `R-${i}`,
-            parent_temp_id: i === 0 ? null : "R-0",
-            requirement_text: text,
-            normalized_requirement: text.toLowerCase(),
-            category: "implementation",
-            kind,
-            mandatory_level: "requested",
-            response_type: "narrative",
-            character_limit: null,
-            page_limit: null,
-            evaluation_weight: null,
-            source_label: null,
-            citations: [],
-          })),
-          required_artifacts: [],
-        },
-      },
+      "AI-TASK-036": classesFor(spec),
+      "AI-TASK-037": (input: unknown) => ({ status: "ok", failure: null, result: { passages: (input as { passage_ids: string[] }).passage_ids.map((id) => ({ id, kind: [spec[id]].flat().at(-1) ?? "boilerplate" })) } }),
       "AI-TASK-005": { status: "ok", failure: null, result: { gates: [] } },
     },
   });
@@ -61,7 +59,7 @@ const rows = (db: Db) => db.select({ text: requirements.requirement_text, kind: 
 describe("changeRequirementKinds", () => {
   it("marks several at once, one edit event each, and says how many", async () => {
     const { db, rfp_id } = setup();
-    await decomposeRequirements(db, reads([["Areas to Cover", "boilerplate"], ["Proposed platform", "instruction"], ["Migration approach", "instruction"]]), rfp_id, "c1");
+    await decomposeRequirements(db, reads({ P2: "boilerplate", P3: "instruction", P5: "instruction" }), rfp_id, "c1");
     const ids = db.select({ id: requirements.requirement_id }).from(requirements).orderBy(asc(requirements.ordinal)).all().map((r) => r.id);
     const r = changeRequirementKinds(db, { rfp_id, requirement_ids: ids.slice(1), kind: "question", actor_id: "nikki.parker" });
     expect(r).toEqual({ ok: true, message: "2 marked Question to answer." });
@@ -94,7 +92,7 @@ describe("rereadRequirements", () => {
   it("replaces the rows nobody touched with the new reading, keeps a person's, and records it", async () => {
     const { db, rfp_id } = setup();
     expect(rereadRefusal(db, rfp_id)).toBe("Nothing has been read yet. Read the files on Files first.");
-    await decomposeRequirements(db, reads([["Areas to Cover", "boilerplate"], ["Proposed platform Functional capabilities mapped", "instruction"], ["Migration", "instruction"]]), rfp_id, "c1");
+    await decomposeRequirements(db, reads({ P2: "boilerplate", P3: "instruction", P4: ["P3", "instruction"], P6: "instruction" }), rfp_id, "c1");
     const [, merged, migration] = db.select().from(requirements).orderBy(asc(requirements.ordinal)).all();
     changeRequirementKinds(db, { rfp_id, requirement_ids: [migration.requirement_id], kind: "question", actor_id: "nikki.parker" });
     db.insert(requirement_gates).values({ rfp_id, requirement_id: merged.requirement_id, gate_category: "implementation", system_classification: "unresolved", system_rationale: "r", confidence: 0.5 }).run();
@@ -102,12 +100,12 @@ describe("rereadRequirements", () => {
 
     const r = await rereadRequirements(
       db,
-      reads([["Areas to Cover in Your Proposal", "boilerplate"], ["Proposed platform", "question"], ["Functional capabilities mapped to Berkley requirements", "question"], ["Migration", "question"]]),
+      reads({ P1: "boilerplate", P3: "question", P4: "question", P6: "question" }),
       rfp_id,
       "c2",
       "nikki.parker",
     );
-    // "Migration" is the kept row's wording, so it isn't added twice.
+    // "Migration" is the kept row's passage, so it isn't added twice.
     expect(r).toEqual({ replaced: 2, kept: 1, written: 3, questions: 3, from_unread: 0 });
     expect(rows(db)).toEqual([
       { text: "Areas to Cover in Your Proposal", kind: "boilerplate", ordinal: 0 },
@@ -124,8 +122,8 @@ describe("rereadRequirements", () => {
 
   it("leaves the list as it was when the read fails", async () => {
     const { db, rfp_id } = setup();
-    await decomposeRequirements(db, reads([["Proposed platform", "instruction"]]), rfp_id, "c1");
-    const failing = reads([["Proposed platform", "question"]]);
+    await decomposeRequirements(db, reads({ P3: "instruction" }), rfp_id, "c1");
+    const failing = reads({ P3: "question" });
     failing.generate = async () => {
       throw new Error("Bad Gateway");
     };
@@ -135,7 +133,7 @@ describe("rereadRequirements", () => {
 
   it("refuses a closed RFP", async () => {
     const { db, rfp_id } = setup();
-    await decomposeRequirements(db, reads([["Proposed platform", "instruction"]]), rfp_id, "c1");
+    await decomposeRequirements(db, reads({ P3: "instruction" }), rfp_id, "c1");
     db.update(rfp_opportunities).set({ lifecycle_state: "no_pursue_closed" }).run();
     expect(rereadRefusal(db, rfp_id)).toMatch(/closed/);
   });
@@ -144,13 +142,13 @@ describe("rereadRequirements", () => {
 describe("Read again keeps hand edits where they stood (Nikki, 8 Oct)", () => {
   it("keeps a heading added by hand between the rows it sat between, and an edited row in reading order", async () => {
     const { db, rfp_id } = setup();
-    await decomposeRequirements(db, reads([["Areas to Cover", "boilerplate"], ["Proposed platform", "instruction"], ["Migration approach", "instruction"], ["Q one", "question"]]), rfp_id, "c1");
+    await decomposeRequirements(db, reads({ P2: "boilerplate", P3: "instruction", P5: "instruction", P7: "question" }), rfp_id, "c1");
     const id = (text: string) => db.select().from(requirements).all().find((r) => r.requirement_text === text)!.requirement_id;
     // A heading the reader missed, just under "Proposed platform", and a kind change on "Migration approach".
     addRequirement(db, { rfp_id, actor_id: "nikki.parker", text: "Partner Expectations", mandatory_level: "mandatory", kind: "heading", heading_level: "2", after: id("Proposed platform") });
     changeRequirementKinds(db, { rfp_id, requirement_ids: [id("Migration approach")], kind: "question", actor_id: "nikki.parker" });
 
-    await rereadRequirements(db, reads([["Areas to Cover", "boilerplate"], ["Proposed platform", "question"], ["Migration approach", "instruction"], ["Q one", "question"]]), rfp_id, "c2", "nikki.parker");
+    await rereadRequirements(db, reads({ P2: "boilerplate", P3: "question", P5: "instruction", P7: "question" }), rfp_id, "c2", "nikki.parker");
 
     expect(rows(db).map((r) => [r.text, r.kind])).toEqual([
       ["Areas to Cover", "boilerplate"],
@@ -173,42 +171,16 @@ describe("rereadRequirements after a file is marked Not read (Nikki, 9 Oct: FAU'
       .returning()
       .get().package_item_id;
     db.insert(document_chunks).values({ package_item_id: qa, rfp_id, ordinal: 0, locator_type: "paragraph", locator_value: "paragraph 1", text: "Q&A: answers to vendor questions", char_count: 32 }).run();
-    const byFile = (input: unknown) => {
-      const qaText = JSON.stringify(input).includes("Q&A: answers");
-      return {
-        status: "ok",
-        failure: null,
-        result: {
-          requirements: [
-            {
-              temp_id: "R-0",
-              parent_temp_id: null,
-              requirement_text: qaText ? "When are site visits?" : "Describe your platform.",
-              normalized_requirement: qaText ? "when are site visits" : "describe your platform",
-              category: "implementation",
-              kind: "question",
-              mandatory_level: "requested",
-              response_type: "narrative",
-              character_limit: null,
-              page_limit: null,
-              evaluation_weight: null,
-              source_label: null,
-              citations: [],
-            },
-          ],
-          required_artifacts: [],
-        },
-      };
-    };
-    const gateway = createExtractStubGateway({ outputs: { "AI-TASK-004": byFile, "AI-TASK-005": { status: "ok", failure: null, result: { gates: [] } } } });
+    const byFile = (input: unknown) => ((input as { file: { name: string } }).file.name === "FAU Q&A.docx" ? classesFor({ P1: "question" }) : classesFor({ P3: "question" }))(input);
+    const gateway = createExtractStubGateway({ outputs: { "AI-TASK-036": byFile, "AI-TASK-005": { status: "ok", failure: null, result: { gates: [] } } } });
     await decomposeRequirements(db, gateway, rfp_id, "c1");
-    expect(rows(db).map((r) => r.text)).toEqual(["When are site visits?"]);
+    expect(rows(db).map((r) => r.text)).toEqual(["Q&A: answers to vendor questions"]);
 
     // Nikki marks the Q&A Not read and the RFP Read, then reads the RFP again.
     db.update(package_items).set({ requirements_source: true }).run();
     db.update(package_items).set({ requirements_source: false }).where(eq(package_items.package_item_id, qa)).run();
     const r = await rereadRequirements(db, gateway, rfp_id, "c2", "nikki.parker");
-    expect(rows(db).map((x) => x.text)).toEqual(["Describe your platform."]);
+    expect(rows(db).map((x) => x.text)).toEqual(["Proposed platform"]);
     expect(r).toMatchObject({ replaced: 1, kept: 0, written: 1 });
   });
 });

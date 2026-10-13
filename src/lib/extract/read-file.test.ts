@@ -7,6 +7,7 @@ import { dropAddendumAnswer, openAddendumAnswers } from "@/lib/rfp/addendum-answ
 import { readFilePlan, readOneFile } from "./read-file";
 import { rereadRequirements } from "./reread";
 import { fileReadOf, rowsFromFile } from "./sources";
+import { classified, passageClass } from "./stub-gateway";
 
 const NIKKI = "nikki.parker";
 
@@ -63,8 +64,16 @@ function gatewayOf(opts: { rows?: string[]; answers?: unknown[] }): AiGateway & 
     shown: [] as string[],
     async generate<I, O>(task: AiTask<I, O>, input: I) {
       const doc = (input as { documents?: Array<{ text: string }>; document?: { text: string } }).documents?.[0] ?? (input as { document?: { text: string } }).document;
-      g.shown.push(doc?.text.match(/(\S+\.(?:pdf|docx|xlsx))/)?.[1] ?? "?");
-      const result = task.id === "AI-TASK-004"
+      // The requirements read (AI-TASK-036) names its file; its second read (037) is shown as "?".
+      const passageRead = input as { file?: { name: string }; passage_ids?: string[] };
+      g.shown.push(task.id === "AI-TASK-036" ? passageRead.file!.name : (doc?.text.match(/(\S+\.(?:pdf|docx|xlsx))/)?.[1] ?? "?"));
+      // Every passage is a question when the test wants rows; when it wants none, the read answers nothing.
+      const ids = opts.rows?.length ? passageRead.passage_ids! : [];
+      const result = task.id === "AI-TASK-036"
+        ? classified(ids.map((id) => passageClass(id))).result
+        : task.id === "AI-TASK-037"
+          ? { passages: ids.map((id) => ({ id, kind: "question" })) }
+          : task.id === "AI-TASK-004"
         ? {
             requirements: (opts.rows ?? []).map((text, i) => ({
               temp_id: `R-${i}`, parent_temp_id: null, requirement_text: text, normalized_requirement: text.toLowerCase(), category: "experience", kind: "question", mandatory_level: "mandatory",
@@ -129,7 +138,7 @@ describe("rowsFromFile", () => {
 describe("rereadRequirements for one file", () => {
   it("reads only that file and replaces only its untouched rows", async () => {
     const { db, rfp_id } = setup();
-    const a = addFile(db, rfp_id, "A.docx", { document_type: "solicitation", extracted: false });
+    const a = addFile(db, rfp_id, "A.docx", { document_type: "solicitation", extracted: false, text: "1.1 Describe your new approach to the work" });
     const b = addFile(db, rfp_id, "B.xlsx", { document_type: "questionnaire", extracted: false });
     addRow(db, rfp_id, "Describe your old approach to the work", a, 0);
     const worked = addRow(db, rfp_id, "Describe your staffing plan for the work", a, 1);

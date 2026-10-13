@@ -34,6 +34,6 @@ describe("extraction on the queue", () => {
     expect(db.select().from(extracted_fields).where(eq(extracted_fields.rfp_id, rfp.rfp_id)).all().length).toBeGreaterThan(0);
     expect(db.select().from(requirements).where(eq(requirements.rfp_id, rfp.rfp_id)).all().length).toBeGreaterThan(0);
     expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).get()!.lifecycle_state).toBe("analysis_in_progress");
-    expect(gateway.calls.map((c) => c.task_id)).toEqual(expect.arrayContaining(["AI-TASK-003", "AI-TASK-004"]));
+    expect(gateway.calls.map((c) => c.task_id)).toEqual(expect.arrayContaining(["AI-TASK-003", "AI-TASK-036", "AI-TASK-037"]));
   });
 });

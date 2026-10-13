@@ -3,7 +3,8 @@ import os from "node:os";
 import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
-import { coverage, parseCaseLabels, scoreExtraction, totalScore, type ExtractedItem, type ExtractionLabel } from "./extraction-eval";
+import { coverage, exactMatch, parseCaseLabels, scoreExtraction, totalScore, type ExtractedItem, type ExtractionLabel } from "./extraction-eval";
+import { classified, passageClass } from "@/lib/extract/stub-gateway";
 import { findCases, loadCase, newLedger, replayGateway, runCase, stableId } from "./extraction-run";
 
 const labels: ExtractionLabel[] = [
@@ -81,6 +82,18 @@ describe("extraction eval scoring (AI plan 2.1)", () => {
     expect(scoreExtraction([label], [row("k", "Proposal submission deadline: October 30, 2026", { parent_ref: "h", kind: "heading" }), method]).found).toBe(0);
   });
 
+  it("lets a counted label pick a row before an optional one that matches it better", () => {
+    const s = scoreExtraction(
+      [
+        { id: "submit", text: "Proposals must be submitted electronically through SaskTenders by October 21", mandatory: true },
+        { id: "late", text: "Late proposals will not be accepted", optional: true },
+      ],
+      [row("m", "Proposals must be submitted electronically through SaskTenders. Late proposals will not be accepted.")],
+    );
+    expect(s.matches).toEqual({ submit: "m" });
+    expect(s.found).toBe(1);
+  });
+
   it("adds cases up by label and row", () => {
     const a = scoreExtraction(labels, [row("a", "hold a valid collection agency licence in British Columbia")]);
     const b = scoreExtraction(labels, [row("b", "store all City data in Canada"), row("n", "noise row about nothing")]);
@@ -89,6 +102,29 @@ describe("extraction eval scoring (AI plan 2.1)", () => {
     expect(t.labeled).toBe(8);
     expect(t.mandatory_recall).toBeCloseTo(2 / 6);
     expect(t.precision).toBeCloseTo(2 / 3);
+  });
+});
+
+describe("exact match (parsing step 2)", () => {
+  const fau: ExtractionLabel = { id: "1", label: "1", kind: "instruction", text: "EXECUTION OF PROPOSAL: All responses must be submitted using the Florida Atlantic University electronic sourcing system" };
+  const words = "EXECUTION OF PROPOSAL: All responses must be submitted using the Florida Atlantic University (“FAU” or “University”) electronic sourcing system. All costs…";
+
+  it("takes the RFP's words in order, with the buyer's number and the kind", () => {
+    expect(exactMatch(fau, row("a", words, { source_label: "1.", kind: "instruction" }))).toBe(true);
+    // The model's rewording, the wrong number, the wrong kind, or words out of order: not exact.
+    expect(exactMatch(fau, row("b", "Submit all responses through FAU's electronic sourcing system.", { source_label: "1", kind: "instruction" }))).toBe(false);
+    expect(exactMatch(fau, row("c", words, { source_label: "2", kind: "instruction" }))).toBe(false);
+    expect(exactMatch(fau, row("d", words, { source_label: "1", kind: "question" }))).toBe(false);
+    expect(exactMatch(fau, row("e", `Note: ${words}`, { source_label: "1", kind: "instruction" }))).toBe(false);
+  });
+
+  it("checks the number and the kind only where the label gives them, and a null number means none", () => {
+    const bullet: ExtractionLabel = { id: "sow", label: null, text: "Review submitted charges for completeness and accuracy" };
+    expect(exactMatch(bullet, row("a", "Review submitted charges for completeness and accuracy.", { source_label: null, kind: "instruction" }))).toBe(true);
+    expect(exactMatch(bullet, row("b", "Review submitted charges for completeness and accuracy.", { source_label: "a" }))).toBe(false);
+    const s = scoreExtraction([fau, bullet], [row("x", words, { source_label: "1", kind: "instruction" })]);
+    expect(s.exact).toMatchObject({ labeled: 2, found: 1 });
+    expect(s.exact_match).toBe(0.5);
   });
 });
 
@@ -117,28 +153,10 @@ describe("extraction replay (AI plan 2.1)", () => {
   fs.writeFileSync(path.join(dir, "rfp.txt"), "CITY OF TEST\n\n4.1 The proponent must hold a licence.\n\n4.2 Describe your complaint handling process.\n");
   fs.writeFileSync(path.join(dir, "labels.json"), JSON.stringify({ name: "Tiny", requirements: [{ id: "4.1", text: "hold a licence", mandatory: true }, { id: "4.2", text: "Describe your complaint handling process" }] }));
 
-  const output = {
-    status: "ok",
-    failure: null,
-    result: {
-      requirements: ["The proponent must hold a licence.", "Describe your complaint handling process."].map((t, i) => ({
-        temp_id: `R-${i}`,
-        parent_temp_id: null,
-        requirement_text: t,
-        normalized_requirement: t.toLowerCase(),
-        category: "licensing",
-        kind: "question",
-        heading_level: null,
-        mandatory_level: "mandatory",
-        response_type: "narrative",
-        character_limit: null,
-        page_limit: null,
-        evaluation_weight: null,
-        source_label: `4.${i + 1}`,
-        citations: [],
-      })),
-      required_artifacts: [],
-    },
+  // The tiny RFP's passages: the city's name, then 4.1 and 4.2.
+  const outputs: Record<string, unknown> = {
+    "AI-TASK-036": classified([passageClass("P1", { kind: "boilerplate" }), passageClass("P2", { category: "licensing" }), passageClass("P3")]),
+    "AI-TASK-037": { status: "ok", failure: null, result: { passages: [{ id: "P1", kind: "boilerplate" }, { id: "P2", kind: "question" }, { id: "P3", kind: "question" }] } },
   };
 
   it("ids repeat, so prompts repeat", () => {
@@ -157,9 +175,9 @@ describe("extraction replay (AI plan 2.1)", () => {
 
     // A cap below the estimate stops the call before it is made.
     let calls = 0;
-    const fake: AiGateway["generate"] = async () => {
+    const fake: AiGateway["generate"] = async (task) => {
       calls++;
-      return { ai_run_id: "live", output: output as never, provenance: {} as never, usage: { input_tokens: 1, output_tokens: 1, cost_usd: 0.001, latency_ms: 1 } } as never;
+      return { ai_run_id: "live", output: outputs[task.id] as never, provenance: {} as never, usage: { input_tokens: 1, output_tokens: 1, cost_usd: 0.001, latency_ms: 1 } } as never;
     };
     const capped = newLedger();
     await runCase(c, (db) => replayGateway({ dir, ledger: capped, db, live: { generate: fake, cap_usd: 1e-9 } }), capped);
@@ -168,14 +186,19 @@ describe("extraction replay (AI plan 2.1)", () => {
 
     const live = newLedger();
     const paid = await runCase(c, (db) => replayGateway({ dir, ledger: live, db, live: { generate: fake, cap_usd: 1 } }), live);
-    expect(calls).toBe(1);
-    expect(live.spent_usd).toBeCloseTo(0.001);
-    expect(paid.items).toHaveLength(2);
-    expect(fs.readdirSync(path.join(dir, "replays"))).toHaveLength(1);
+    // Both reads: what each passage is, and the second read of which ones are questions.
+    expect(calls).toBe(2);
+    expect(live.spent_usd).toBeCloseTo(0.002);
+    expect(paid.items.map((i) => [i.source_label, i.text])).toEqual([
+      [null, "CITY OF TEST"],
+      ["4.1", "The proponent must hold a licence."],
+      ["4.2", "Describe your complaint handling process."],
+    ]);
+    expect(fs.readdirSync(path.join(dir, "replays"))).toHaveLength(2);
 
     const again = newLedger();
     const replayed = await runCase(c, (db) => replayGateway({ dir, ledger: again, db }), again);
-    expect(again.replayed).toBe(1);
+    expect(again.replayed).toBe(2);
     expect(again.missing).toBe(0);
     expect(scoreExtraction(c.labels.requirements, replayed.items).recall).toBe(1);
   });

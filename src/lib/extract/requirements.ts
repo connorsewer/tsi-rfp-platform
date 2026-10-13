@@ -1,41 +1,67 @@
 import { log } from "@/lib/log/logger";
 import { and, asc, eq, inArray } from "drizzle-orm";
-import type { z } from "zod";
 import type { Db } from "@/lib/domain/db";
-import { required_artifacts, requirements, workflow_events } from "@/lib/domain/schema";
-import type { AiGateway } from "@/lib/ai-gateway/contracts";
-import type { DecomposedRequirementSchema } from "@/lib/ai-gateway/task-schemas";
-import { requirementDecomposerTask } from "@/lib/ai-gateway/tasks/requirement-decomposer";
+import { package_items, required_artifacts, requirement_reads, requirements, workflow_events } from "@/lib/domain/schema";
+import type { AiGateway, AiTask } from "@/lib/ai-gateway/contracts";
+import type { PassageClass } from "@/lib/ai-gateway/task-schemas";
+import { requirementClassifierTask } from "@/lib/ai-gateway/tasks/requirement-classifier";
+import { questionCheckerTask } from "@/lib/ai-gateway/tasks/question-checker";
 import { canStartExtraction } from "@/lib/ingest/portal-checklist";
 import { questionnaireLayout, type QuestionnaireLayout } from "@/lib/ingest/text/xlsx";
-import { buildDocumentContext, contextWindows, writeSourceReferences, type ContextItem } from "./context";
+import { ensurePassages, passagesOf, type FileCoverage } from "@/lib/ingest/passages/store";
+import { isSpreadsheet, priorityOf, writeSourceReferences } from "./context";
+import { checkClasses, checkKinds, disagree, openHeading, parts, renderPart, rowStarts, shortId, type InForce, type PassageRow } from "./passage-read";
 import { NONE_MARKED, requirementFiles } from "./sources";
 import { recordEvent } from "@/lib/domain/events";
 import { withoutReversed } from "@/lib/actions/reverse";
+import { count } from "@/lib/format/count";
 
 /**
- * WO-extract item 4. AI-TASK-004 per questionnaire or solicitation item, in
- * page windows for long PDFs, de-duplicated by normalized text. temp_ids from
- * the model are remapped to minted uuids (plan §5b rule 3).
+ * WO-extract item 4, rebuilt for parsing step 2 (plan of 13 Oct, "the app owns the words"). Each file
+ * read for requirements is cut into passages by code (step 1); AI-TASK-036 says what each passage is,
+ * by id, and the app copies the row's words and the buyer's number from the passage, so they are the
+ * RFP's own. Every passage is accounted for: a row, page furniture, or listed as not read yet, never
+ * dropped. AI-TASK-037 reads the same passages again on its own; where the two differ on whether a
+ * passage is a question, the row says so and waits for a person (`second_read_kind`).
  */
 
 export const CAPTURED_BY = "extract.requirements";
 
-type Decomposed = z.infer<typeof DecomposedRequirementSchema>;
+/** One file's count after a read: what `requirement_reads` keeps. */
+export interface FileAccount {
+  package_item_id: string;
+  name: string;
+  passages: number;
+  accounted: number;
+  /** Passages no read gave a kind. The read isn't done while any are left. */
+  unaccounted: number;
+  disagreements: number;
+  /** Rows the second read couldn't reach: read once, so the file isn't done. */
+  read_once: number;
+  refused: number;
+  complete: boolean;
+  message: string | null;
+}
 
 export interface DecomposeResult {
   status: "ok" | "skipped";
   reason?: string;
   requirements_written: number;
   by_kind: Record<string, number>;
-  duplicates_dropped: number;
-  /** Headers, footers, page numbers and title rows the model still emitted. */
-  noise_dropped: number;
+  /** Passages that rows already on the list hold, so no row was written for them again. */
+  already_listed: number;
   artifacts_written: number;
   answer_slots_set: number;
+  /** Model calls, first and second reads. */
   windows: number;
   ai_run_ids: string[];
   cost_usd: number;
+  /** Per file: every passage, how many the read accounted for, and whether that is all of them. */
+  files: FileAccount[];
+  /** Every passage of every file read is accounted for. */
+  complete: boolean;
+  /** Rows the two reads disagreed on, marked for a person to confirm. */
+  disagreements: number;
   /**
    * A re-read only: rows from before that the reader read again, and the place in its reading
    * order where it found each, so a kept row stands where the RFP has it (reread.ts).
@@ -43,179 +69,370 @@ export interface DecomposeResult {
   seen_again?: Map<string, number>;
 }
 
+/** A failed or declined part is asked once more for the passages it left out. */
+const TRIES = 2;
+
 export async function decomposeRequirements(
   db: Db,
   gateway: AiGateway,
   rfp_id: string,
   correlation_id: string,
   /**
-   * `replacing`: rows a re-read is about to replace, so their wording doesn't count as already seen.
+   * `replacing`: rows a re-read is about to replace, so the passages they hold don't count as already
+   * listed. `maxChars`: the self-check's cap on what is read; what it leaves out is counted unread.
    * `package_item_ids`: read only these files (Read this file), not the ones requirements are read from.
    */
-  opts: { maxChars?: number; pageWindow?: number; overlap?: number; replacing?: ReadonlySet<string>; package_item_ids?: string[] } = {},
+  opts: { maxChars?: number; replacing?: ReadonlySet<string>; package_item_ids?: string[] } = {},
 ): Promise<DecomposeResult> {
-  const empty = { requirements_written: 0, by_kind: {}, duplicates_dropped: 0, noise_dropped: 0, artifacts_written: 0, answer_slots_set: 0, windows: 0, ai_run_ids: [], cost_usd: 0 };
+  const empty = { requirements_written: 0, by_kind: {}, already_listed: 0, artifacts_written: 0, answer_slots_set: 0, windows: 0, ai_run_ids: [], cost_usd: 0, files: [], complete: false, disagreements: 0 };
   if (!canStartExtraction(db, rfp_id)) {
     return { status: "skipped", reason: "This RFP is closed, so its package isn't read again.", ...empty };
   }
 
-  // Same budget as metadata (D-012): the fast tier reads about 40 pages a minute,
-  // so a 287-page package would take ten minutes of windows. What is trimmed is
-  // reported in the event and on the extraction page.
   // Only the files requirements are read from (sources.ts): a person's choice, else the RFP's questions by
   // type, else (before the inventory has typed anything) every file nobody marked Not read.
   const files = requirementFiles(db, rfp_id);
-  const read = (ids: string[]) => buildDocumentContext(db, rfp_id, { maxChars: opts.maxChars, package_item_ids: ids });
-  let context = read(opts.package_item_ids ?? files.chosen);
-  if (!opts.package_item_ids && context.items.length === 0 && files.fallback.length > 0) context = read(files.fallback);
-  const items = context.items;
-  if (items.length === 0) {
+  let items = await readable(db, rfp_id, opts.package_item_ids ?? files.chosen);
+  if (!opts.package_item_ids && !items.some((i) => i.passages.length) && files.fallback.length > 0) items = await readable(db, rfp_id, files.fallback);
+  if (!items.some((i) => i.passages.length)) {
     return { status: "skipped", reason: files.none_marked ? NONE_MARKED : "No questionnaire or solicitation text to decompose.", ...empty };
   }
 
-  // Text key -> requirement_id, seeded with what a previous run wrote so a re-run adds nothing twice.
-  // Both the source text and the model's normalized wording count: the wording changes between runs.
-  const keys = (r: { requirement_text: string; normalized_requirement: string | null }) => [sameKey(r.requirement_text), r.normalized_requirement ? sameKey(r.normalized_requirement) : ""].filter(Boolean);
-  // A person's correction counts too: the wording they replaced maps to their row, so it isn't added back.
-  const seen = new Map<string, string>(
-    [
-      ...replacedWordings(db, rfp_id),
-      ...db
-        .select({ requirement_id: requirements.requirement_id, requirement_text: requirements.requirement_text, normalized_requirement: requirements.normalized_requirement })
-        .from(requirements)
-        .where(eq(requirements.rfp_id, rfp_id))
-        .all()
-        .filter((r) => !opts.replacing?.has(r.requirement_id)),
-    ].flatMap((r) => keys(r).map((k) => [k, r.requirement_id] as const)),
-  );
+  // Which row already holds each passage, so a re-run adds nothing twice and a row a person removed
+  // or changed isn't added back. Rows read before passages existed are matched by their words.
+  const rows = db
+    .select({ requirement_id: requirements.requirement_id, requirement_text: requirements.requirement_text, normalized_requirement: requirements.normalized_requirement, passage_ids: requirements.passage_ids })
+    .from(requirements)
+    .where(eq(requirements.rfp_id, rfp_id))
+    .all()
+    .filter((r) => !opts.replacing?.has(r.requirement_id));
+  const owner = new Map<string, string>(rows.flatMap((r) => r.passage_ids.map((p) => [p, r.requirement_id] as const)));
+  const byWords = new Map<string, string>();
+  for (const r of [...replacedWordings(db, rfp_id), ...rows.filter((r) => r.passage_ids.length === 0)])
+    for (const k of [sameKey(r.requirement_text), r.normalized_requirement ? sameKey(r.normalized_requirement) : ""]) if (k && !byWords.has(k)) byWords.set(k, r.requirement_id);
+
   const removedArtifacts = removedArtifactNames(db, rfp_id);
   const ai_run_ids: string[] = [];
   const by_kind: Record<string, number> = {};
+  const accounts: FileAccount[] = [];
   let requirements_written = 0;
-  let duplicates_dropped = 0;
-  let noise_dropped = 0;
+  let already_listed = 0;
   let artifacts_written = 0;
   let answer_slots_set = 0;
   let windows = 0;
   let cost_usd = 0;
+  let disagreements = 0;
   let ordinal = nextOrdinal(db, rfp_id);
+  let budget = opts.maxChars ?? Infinity;
   const seen_again = new Map<string, number>();
-  const writtenNow = new Set<string>();
+
+  const call = async <I, O>(task: AiTask<I, O>, input: I) => {
+    windows++;
+    const run = await gateway.generate(task, input, { rfp_id, correlation_id });
+    ai_run_ids.push(run.ai_run_id);
+    cost_usd += run.usage.cost_usd ?? 0;
+    return run;
+  };
 
   for (const item of items) {
-    const layouts = await layoutsFor(db, item);
-    for (const window of contextWindows(item, { pageWindow: opts.pageWindow, overlap: opts.overlap })) {
-      windows++;
-      const run = await gateway.generate(
-        requirementDecomposerTask,
-        { documents: [window.untrusted], package_attested_complete: true },
-        { rfp_id, correlation_id },
-      );
-      ai_run_ids.push(run.ai_run_id);
-      cost_usd += run.usage.cost_usd ?? 0;
-      if (run.output.status !== "ok" || !run.output.result) continue;
-
-      // Pass 1: mint an id per temp_id in this window, dropping duplicates by normalized text.
-      const minted = new Map<string, string>();
-      const kept: Array<{ req: Decomposed; requirement_id: string; again?: true }> = [];
-      const listed = listItemKeys(window.untrusted.text);
-      for (const req of run.output.result.requirements) {
-        // A short list item ("Migration approach") is a requirement, not a stray header.
-        // D-174: a section heading is short by nature, so only the page furniture test applies to it.
-        const noise = req.kind === "heading" ? isPageFurniture(req.requirement_text) : isNoise(req.requirement_text) && !listed.has(sameKey(withoutLabel(req.requirement_text, req.source_label)));
-        if (noise) {
-          noise_dropped++;
-          continue;
-        }
-        const reqKeys = keys(req);
-        const existing = reqKeys.map((k) => seen.get(k)).find(Boolean);
-        if (existing) {
-          duplicates_dropped++;
-          // A row from before, met again: it takes this place in the reading order (pass 2).
-          if (opts.replacing && !writtenNow.has(existing) && !seen_again.has(existing)) {
-            seen_again.set(existing, -1);
-            kept.push({ req, requirement_id: existing, again: true });
-          }
-          minted.set(req.temp_id, existing); // a child of a duplicate still hangs off the kept row
-          continue;
-        }
-        const requirement_id = crypto.randomUUID();
-        minted.set(req.temp_id, requirement_id);
-        writtenNow.add(requirement_id);
-        for (const k of reqKeys) seen.set(k, requirement_id);
-        kept.push({ req, requirement_id }); // the id travels with the row: a model may reuse a temp_id
+    const file = { name: item.name, type: item.document_type };
+    const all = item.passages;
+    const byShort = new Map(all.map((p) => [shortId(p), p] as const));
+    // Page furniture the reader marked is accounted for as it is; everything else is read.
+    let candidates = all.filter((p) => p.shape !== "furniture");
+    if (budget !== Infinity) {
+      const kept: PassageRow[] = [];
+      for (const p of candidates) {
+        if (p.text.length > budget) break;
+        budget -= p.text.length;
+        kept.push(p);
       }
-
-      // Pass 2: write, with parents remapped inside this window.
-      for (const { req, requirement_id, again } of kept) {
-        if (again) {
-          seen_again.set(requirement_id, ordinal++);
-          continue;
-        }
-        const source_reference_ids = writeSourceReferences(db, req.citations, CAPTURED_BY);
-        const answer_slot = answerSlotFor(req, layouts);
-        if (answer_slot) answer_slots_set++;
-        // A questionnaire row with a response cell needs an answer, however it is phrased.
-        const kind = answer_slot ? "question" : req.kind;
-        const heading_level = kind === "heading" ? Math.min(Math.max(req.heading_level ?? 1, 1), 4) : null;
-        db.insert(requirements)
-          .values({
-            requirement_id,
-            rfp_id,
-            parent_requirement_id: req.parent_temp_id ? minted.get(req.parent_temp_id) ?? null : null,
-            ordinal: ordinal++,
-            requirement_text: withoutLabel(req.requirement_text, req.source_label),
-            normalized_requirement: withoutLabel(req.normalized_requirement, req.source_label),
-            category: req.category,
-            kind,
-            heading_level,
-            mandatory_level: req.mandatory_level,
-            response_type: req.response_type,
-            character_limit: req.character_limit,
-            page_limit: req.page_limit,
-            evaluation_weight: req.evaluation_weight,
-            source_label: req.source_label,
-            answer_slot,
-            source_reference_ids,
-            ai_run_id: run.ai_run_id,
-          })
-          .run();
-        requirements_written++;
-        by_kind[kind] = (by_kind[kind] ?? 0) + 1;
-      }
-
-      for (const artifact of run.output.result.required_artifacts) {
-        const name = artifact.name.trim();
-        if (!name || removedArtifacts.has(normalize(name)) || artifactExists(db, rfp_id, name)) continue;
-        db.insert(required_artifacts)
-          .values({ rfp_id, name, source_reference_ids: writeSourceReferences(db, artifact.citations, CAPTURED_BY), ai_run_id: run.ai_run_id })
-          .run();
-        artifacts_written++;
-      }
+      candidates = kept;
     }
+
+    // The first read: what each passage is, part by part, with the headings in force carried over.
+    const classes = new Map<string, PassageClass>();
+    const runOf = new Map<string, string>();
+    const artifacts: Array<{ name: string; ids: string[]; ai_run_id: string }> = [];
+    let refused = 0;
+    let inForce: InForce[] = [];
+    // A part asked again is only one the model answered but left passages out of: a call that failed
+    // whole failed after the gateway's own retries, and asking the same prompt again buys nothing.
+    const failed = new Set<string>();
+    let left = candidates;
+    for (let attempt = 0; attempt < TRIES && left.length; attempt++) {
+      for (const part of parts(left)) {
+        const ids = part.map(shortId);
+        const above = new Set(inForce.map((h) => h.id));
+        const run = await call(requirementClassifierTask, {
+          file,
+          passage_ids: ids,
+          passages: { source_object_type: "package_item", source_object_id: item.package_item_id, text: renderPart(part, inForce) },
+        });
+        const out = run.output;
+        if (out.status !== "ok" || !out.result) {
+          for (const id of ids) failed.add(id);
+          continue;
+        }
+        const checked = checkClasses(ids, above, out.result.passages, new Map(part.map((p) => [shortId(p), p.label] as const)));
+        refused += checked.refused;
+        for (const id of ids) {
+          const c = checked.accepted.get(id);
+          if (!c) continue;
+          classes.set(id, c);
+          runOf.set(id, run.ai_run_id);
+          if (c.kind === "heading") inForce = openHeading(inForce, { id, level: c.heading_level ?? 1, text: byShort.get(id)!.text.slice(0, 160) });
+        }
+        for (const a of out.result.required_artifacts) {
+          const named = a.passages.filter((id) => ids.includes(id));
+          refused += a.passages.length - named.length;
+          artifacts.push({ name: a.name, ids: named, ai_run_id: run.ai_run_id });
+        }
+      }
+      left = left.filter((p) => !classes.has(shortId(p)) && !failed.has(shortId(p)));
+    }
+
+    // The second read, on its own: which passages the response must answer. It reads every passage the
+    // reader didn't mark as page furniture, so one the first read called furniture or a heading still
+    // becomes a row when the second read calls it a question (overnight review, #576).
+    const second = new Map<string, string>();
+    let toCheck = candidates.filter((p) => classes.has(shortId(p)));
+    const checkFailed = new Set<string>();
+    for (let attempt = 0; attempt < TRIES && toCheck.length; attempt++) {
+      for (const part of parts(toCheck, { maxPassages: 200 })) {
+        const ids = part.map(shortId);
+        const run = await call(questionCheckerTask, { file, passage_ids: ids, passages: { source_object_type: "package_item", source_object_id: item.package_item_id, text: renderPart(part, []) } });
+        const out = run.output;
+        if (out.status !== "ok" || !out.result) {
+          for (const id of ids) checkFailed.add(id);
+          continue;
+        }
+        const checked = checkKinds(ids, out.result.passages);
+        refused += checked.refused;
+        for (const [id, a] of checked.accepted) second.set(id, a.kind);
+      }
+      toCheck = toCheck.filter((p) => !second.has(shortId(p)) && !checkFailed.has(shortId(p)));
+    }
+
+    // One row per requirement: a passage, with the passages that carry it on. Ids first, so a parent
+    // further down the file still resolves.
+    const order = candidates.map(shortId);
+    const starts = rowStarts(order, classes);
+    const groups = new Map<string, string[]>();
+    for (const id of order) {
+      const s = starts.get(id);
+      if (s && (classes.get(s)!.kind !== "furniture" || second.get(s) === "question")) groups.set(s, [...(groups.get(s) ?? []), id]);
+    }
+    const rowOf = new Map<string, string>();
+    // Places in the reading order are given here, in the file's order, so a kept row met again stands among the new ones.
+    const plan: Array<{ start: string; ids: string[]; requirement_id: string; fresh: boolean; at: number }> = [];
+    for (const [start, ids] of groups) {
+      const passage_ids = ids.map((id) => byShort.get(id)!.passage_id);
+      const held = passage_ids.map((p) => owner.get(p)).find(Boolean);
+      const words = held ? undefined : byWords.get(sameKey(bodyOf(ids.map((id) => byShort.get(id)!))));
+      const existing = held ?? words;
+      if (existing) {
+        already_listed += ids.length;
+        if (words) {
+          byWords.delete(sameKey(bodyOf(ids.map((id) => byShort.get(id)!))));
+          db.update(requirements).set({ passage_ids }).where(eq(requirements.requirement_id, existing)).run();
+        }
+        for (const p of passage_ids) owner.set(p, existing);
+        for (const id of ids) rowOf.set(id, existing);
+        // A row from before, met again: it takes this place in the reading order.
+        if (opts.replacing && !seen_again.has(existing)) seen_again.set(existing, ordinal++);
+        plan.push({ start, ids, requirement_id: existing, fresh: false, at: -1 });
+        continue;
+      }
+      const requirement_id = crypto.randomUUID();
+      for (const id of ids) rowOf.set(id, requirement_id);
+      for (const p of passage_ids) owner.set(p, requirement_id);
+      plan.push({ start, ids, requirement_id, fresh: true, at: ordinal++ });
+    }
+
+    const layouts = await layoutsFor(db, item.package_item_id, item.name);
+    let fileDisagreements = 0;
+    let readOnce = 0;
+    for (const { start, ids, requirement_id, fresh, at } of plan) {
+      if (!fresh) continue;
+      const c = classes.get(start)!;
+      const ps = ids.map((id) => byShort.get(id)!);
+      const head = ps[0];
+      const other = second.get(start);
+      if (other === undefined) readOnce++;
+      const split = disagree(c.kind, other);
+      if (split) fileDisagreements++;
+      // Where the reads differ, the row is a question until a person says otherwise: a question left
+      // off Draft costs more than one a writer skips.
+      const answer_slot = answerSlotFor([...ps.map((p) => p.locator), head.label ?? ""], layouts);
+      if (answer_slot) answer_slots_set++;
+      const kind = answer_slot || split ? "question" : c.kind === "furniture" ? "boilerplate" : c.kind;
+      const text = bodyOf(ps);
+      db.insert(requirements)
+        .values({
+          requirement_id,
+          rfp_id,
+          parent_requirement_id: c.parent ? (rowOf.get(c.parent) ?? null) : null,
+          ordinal: at,
+          requirement_text: text,
+          normalized_requirement: text,
+          category: c.category,
+          kind,
+          heading_level: kind === "heading" ? Math.min(Math.max(c.heading_level ?? 1, 1), 4) : null,
+          mandatory_level: c.mandatory_level,
+          response_type: c.response_type,
+          character_limit: c.character_limit,
+          page_limit: c.page_limit,
+          evaluation_weight: c.evaluation_weight,
+          source_label: head.label,
+          answer_slot,
+          source_reference_ids: writeSourceReferences(db, ps.map((p) => citation(item.package_item_id, p)), CAPTURED_BY),
+          ai_run_id: runOf.get(start) ?? null,
+          passage_ids: ps.map((p) => p.passage_id),
+          second_read_kind: split ? ((c.kind === "question" ? other : c.kind) as (typeof requirements.$inferInsert)["second_read_kind"]) : null,
+        })
+        .run();
+      requirements_written++;
+      by_kind[kind] = (by_kind[kind] ?? 0) + 1;
+    }
+    disagreements += fileDisagreements;
+
+    for (const a of artifacts) {
+      const name = a.name.trim();
+      if (!name || removedArtifacts.has(normalize(name)) || artifactExists(db, rfp_id, name)) continue;
+      const cited = a.ids.map((id) => byShort.get(id)!);
+      db.insert(required_artifacts)
+        .values({ rfp_id, name, source_reference_ids: writeSourceReferences(db, cited.map((p) => citation(item.package_item_id, p)), CAPTURED_BY), ai_run_id: a.ai_run_id })
+        .run();
+      artifacts_written++;
+    }
+
+    // The count: every passage is furniture, a row's, or not read yet.
+    // Passages the first read called furniture and no row took, whether the second read reached them or
+    // not: kept by id so a person can see them, never hidden.
+    const furniture: string[] = [];
+    for (const id of order) {
+      if (classes.get(id)?.kind !== "furniture" || groups.has(id)) continue;
+      furniture.push(byShort.get(id)!.passage_id);
+      if (!second.has(id)) readOnce++;
+    }
+    const passageKinds: Record<string, number> = {};
+    const tally = (k: string) => (passageKinds[k] = (passageKinds[k] ?? 0) + 1);
+    const unaccounted: string[] = [];
+    for (const p of all) {
+      const id = shortId(p);
+      const c = classes.get(id);
+      if (p.shape === "furniture") tally("furniture");
+      else if (!c) unaccounted.push(p.passage_id);
+      else tally(starts.get(id) !== id ? "joined" : c.kind);
+    }
+    if (readOnce) passageKinds.read_once = readOnce;
+    const complete = unaccounted.length === 0 && readOnce === 0 && item.coverage.complete;
+    const account: FileAccount = {
+      package_item_id: item.package_item_id,
+      name: item.name,
+      passages: all.length,
+      accounted: all.length - unaccounted.length,
+      unaccounted: unaccounted.length,
+      disagreements: fileDisagreements,
+      read_once: readOnce,
+      refused,
+      complete,
+      message: item.coverage.message,
+    };
+    accounts.push(account);
+    db.insert(requirement_reads)
+      .values({ rfp_id, package_item_id: item.package_item_id, correlation_id, passage_count: all.length, accounted: account.accounted, unaccounted_ids: unaccounted, furniture_ids: furniture, by_kind: passageKinds, disagreements: fileDisagreements, refused, message: item.coverage.message, complete })
+      .run();
   }
 
+  const complete = accounts.every((a) => a.complete);
   recordEvent(db, {
     correlation_id,
     rfp_id,
     event_type: "extraction.requirements_recorded",
     actor_type: "system",
     actor_id: "extract.decomposeRequirements",
-    metadata: { requirements_written, by_kind, duplicates_dropped, noise_dropped, artifacts_written, answer_slots_set, windows, ai_run_ids, trimmed: context.trimmed },
+    metadata: {
+      read: readSentence(accounts),
+      requirements_written,
+      by_kind,
+      already_listed,
+      artifacts_written,
+      answer_slots_set,
+      windows,
+      ai_run_ids,
+      complete,
+      disagreements,
+      files: accounts.map((a) => ({ file: a.name, passages: a.passages, accounted: a.accounted, unaccounted: a.unaccounted, complete: a.complete })),
+    },
   });
 
   return {
     status: "ok",
     requirements_written,
     by_kind,
-    duplicates_dropped,
-    noise_dropped,
+    already_listed,
     artifacts_written,
     answer_slots_set,
     windows,
     ai_run_ids,
     cost_usd,
+    files: accounts,
+    complete,
+    disagreements,
     ...(opts.replacing ? { seen_again } : {}),
+  };
+}
+
+/** "every passage of RFP.pdf and Appendix A.xlsx" or "212 of 215 passages of RFP.pdf; 3 not read yet". Pure. */
+export function readSentence(files: Array<Pick<FileAccount, "name" | "passages" | "accounted" | "unaccounted">>): string {
+  const names = (fs: typeof files) => fs.map((f) => f.name).join(", ");
+  const short = files.filter((f) => f.unaccounted > 0);
+  if (!short.length) return `every passage of ${names(files)}`;
+  const passages = files.reduce((n, f) => n + f.passages, 0);
+  const accounted = files.reduce((n, f) => n + f.accounted, 0);
+  return `${accounted.toLocaleString()} of ${count(passages, "passage")} of ${names(files)}; ${(passages - accounted).toLocaleString()} not read yet`;
+}
+
+interface ReadableFile {
+  package_item_id: string;
+  name: string;
+  document_type: string;
+  coverage: FileCoverage;
+  passages: PassageRow[];
+}
+
+/** The files to read, questionnaire and solicitation first, each with its passages (read now if never read). */
+async function readable(db: Db, rfp_id: string, ids: string[]): Promise<ReadableFile[]> {
+  if (!ids.length) return [];
+  const rows = db.select().from(package_items).where(and(eq(package_items.rfp_id, rfp_id), inArray(package_items.package_item_id, ids))).all();
+  rows.sort((a, b) => priorityOf(a.document_type, a.original_filename) - priorityOf(b.document_type, b.original_filename) || a.normalized_display_name.localeCompare(b.normalized_display_name));
+  const out: ReadableFile[] = [];
+  for (const r of rows) {
+    const coverage = await ensurePassages(db, r.package_item_id);
+    out.push({ package_item_id: r.package_item_id, name: r.original_filename ?? r.normalized_display_name, document_type: r.document_type, coverage, passages: coverage.status === "read" ? passagesOf(db, r.package_item_id) : [] });
+  }
+  return out;
+}
+
+/** A row's words: the first passage after the buyer's number (the Label column shows it), then the passages that carry it on. Pure. */
+export function bodyOf(ps: Array<Pick<PassageRow, "text" | "body_start">>): string {
+  return ps
+    .map((p, i) => (i === 0 ? p.text.slice(p.body_start) : p.text).trim())
+    .filter(Boolean)
+    .join(" ");
+}
+
+/** Where a row's words are: the page for a PDF, the sheet row or paragraph otherwise, with the words themselves. */
+function citation(package_item_id: string, p: PassageRow) {
+  const sheet = /\brow \d+$/i.test(p.locator);
+  return {
+    source_object_type: "package_item" as const,
+    source_object_id: package_item_id,
+    locator_type: p.page ? ("page" as const) : sheet ? ("row" as const) : ("paragraph" as const),
+    locator_value: p.page ? `page ${p.page}` : p.locator,
+    evidence_text: p.text.slice(0, 600),
   };
 }
 
@@ -326,21 +543,21 @@ export function withoutLabel<T extends string | null>(text: T, label: string | n
 }
 
 /** XLSX items only: the sheet layouts that hold the answer columns. */
-async function layoutsFor(db: Db, item: ContextItem): Promise<QuestionnaireLayout[]> {
-  const isSpreadsheet = item.display_name.toLowerCase().endsWith(".xlsx") || item.locators.some((l) => l.locator_type === "row");
-  if (!isSpreadsheet) return [];
+
+/** XLSX files only: the sheet layouts that hold the answer columns. */
+async function layoutsFor(db: Db, package_item_id: string, name: string): Promise<QuestionnaireLayout[]> {
+  if (!isSpreadsheet(name)) return [];
   try {
-    return await questionnaireLayout(db, item.package_item_id);
+    return await questionnaireLayout(db, package_item_id);
   } catch (err) {
-    log.warn("extract", "no sheet layout", { file: item.display_name, err });
+    log.warn("extract", "no sheet layout", { file: name, err });
     return [];
   }
 }
 
-/** "Mandatory Requirements row 12" or a source_label of "row 12" -> {sheet, cell: "D12"}. */
-function answerSlotFor(req: Decomposed, layouts: QuestionnaireLayout[]): { sheet: string; cell: string } | null {
+/** "Mandatory Requirements row 12" or a label of "row 12" -> {sheet, cell: "D12"}. */
+function answerSlotFor(candidates: string[], layouts: QuestionnaireLayout[]): { sheet: string; cell: string } | null {
   if (layouts.length === 0) return null;
-  const candidates = [...req.citations.map((c) => c.locator_value), req.source_label ?? ""];
   for (const candidate of candidates) {
     const row = rowNumber(candidate);
     if (row === null) continue;

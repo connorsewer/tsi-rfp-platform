@@ -57,7 +57,7 @@ src/lib/
   chain/         the background job queue (claims, retries, recovery after a restart), the extraction chain
   intake/        mailbox import, AI-TASK-001 classification, triage, review outcomes, convert or add to an RFP
   ingest/        package upload and inventory, PDF/DOCX/XLSX text with locators -> document_chunks; every file cut into passages with the buyer's numbers and a coverage count -> document_passages, document_reads (`passages/`, parsing step 1)
-  extract/       AI tasks 003, 004, 005 (metadata, requirements, gates) -> rows with source_references
+  extract/       AI tasks 003, 005 (metadata, gates); requirements read on passages by 036 (what each passage is, by id) and 037 (a second read of the questions), rows copied verbatim from the passage, every passage accounted for -> requirements, requirement_reads (D-195); 004 reads addenda only
   decide/        AI tasks 006, 007, 008; bid decision, tier assignment, pre-decision auth, plan
   retrieve/      FTS5 + embeddings over content_items, passages, facts registry; two-phase retrieval -> retrieval_snapshots
   draft/         AI task 009 from a frozen snapshot; confidence profile; sources; notes; the closed-RFP refusal

@@ -18,8 +18,12 @@ import { helpAnswererTask } from "./help-answerer";
 import { addendumAnswerReaderTask } from "./addendum-answer-reader";
 import { requiredFormsReaderTask } from "./required-forms-reader";
 import { draftingConsistencyEditorTask } from "./drafting-consistency-editor";
+import { requirementClassifierTask } from "./requirement-classifier";
+import { questionCheckerTask } from "./question-checker";
 
 export {
+  requirementClassifierTask,
+  questionCheckerTask,
   intakeClassifierTask,
   packageInventoryAnalyzerTask,
   metadataExtractorTask,
@@ -84,4 +88,6 @@ export const TASKS = {
   "AI-TASK-032": addendumAnswerReaderTask,
   "AI-TASK-033": requiredFormsReaderTask,
   "AI-TASK-034": draftingConsistencyEditorTask,
+  "AI-TASK-036": requirementClassifierTask,
+  "AI-TASK-037": questionCheckerTask,
 } as const;
