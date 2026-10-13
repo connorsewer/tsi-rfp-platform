@@ -221,9 +221,11 @@ export function AddFilesDialog({
                   value={round}
                   onChange={(e) => setRound(e.target.value)}
                   className="w-28"
+                  placeholder="2023"
+                  aria-describedby="add-files-round-help"
                   autoComplete="off"
                 />
-                <p className="text-meta text-muted-foreground">Asked once for this batch. The Version column shows it, like Earlier round · 2023.</p>
+                <p id="add-files-round-help" className="text-meta text-muted-foreground">Asked once for this batch. The Version column shows it, like Earlier round · 2023.</p>
               </div>
             )}
             <div className="grid gap-1.5">

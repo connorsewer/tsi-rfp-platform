@@ -24,13 +24,15 @@ export function KindPick({ file, kind, open, onChange }: { file: File; kind: str
     <>
       <input type="hidden" name={KIND_FIELD} value={kind} />
       {open && (
+        <div className="order-last basis-full pb-1">
         <ChoiceSelect
           value={kind || PART_OF_RFP}
           onValueChange={(v) => onChange(v === PART_OF_RFP ? "" : v)}
           options={OPTIONS}
           aria-label={`What ${file.name} is`}
-          className="h-7 w-44 shrink-0 text-meta"
+          className="h-7 w-full text-meta"
         />
+        </div>
       )}
     </>
   );

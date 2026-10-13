@@ -104,6 +104,18 @@ describe("adding background files", () => {
     expect(addendaToCheck(db, rfp_id).map((a) => a.name)).toEqual(["New addendum.txt"]);
   });
 
+  it("stops asking to check a file made background by the pencil after it arrived", async () => {
+    await addFilesToRfp(db, rfp_id, { files: [file("RFP.txt", "The vendor must submit a plan.")], added_by: "nikki.parker" });
+    db.insert(requirements).values({ rfp_id, requirement_text: "Submit a plan.", normalized_requirement: "submit a plan.", category: "experience" }).run();
+    await new Promise((r) => setTimeout(r, 5));
+    await addFilesToRfp(db, rfp_id, { files: [file("Report.txt", "A report that names a plan deadline.")], added_by: "nikki.parker" });
+    expect(addendaToCheck(db, rfp_id).map((a) => a.name)).toEqual(["Report.txt"]);
+    const id = byName("Report.txt")[0].package_item_id;
+    correctPackageItem(db, { rfp_id, package_item_id: id, actor_id: "joanna", document_type: "buyer_report", version_status: "reference", required_for_response: false });
+    expect(addendaToCheck(db, rfp_id)).toEqual([]);
+    expect(packageChanges(db, rfp_id).since_inventory.map((f) => f.original_filename)).toEqual(["RFP.txt"]);
+  });
+
   it("never lets a background file and an RFP document of the same name supersede each other", async () => {
     await addFilesToRfp(db, rfp_id, { files: [file("Questions.txt", "The first RFP's questions.")], added_by: "nikki.parker" });
     await addFilesToRfp(db, rfp_id, { files: [file("Questions.txt", "Last round's questions.", { kind: "earlier_round", round: 2023 })], added_by: "nikki.parker" });
