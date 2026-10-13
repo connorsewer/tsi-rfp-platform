@@ -202,7 +202,7 @@ describe("approving a version on Ask's always-human card (WO-ask step 3, 2b)", (
     const id = await minted(s);
     expect(s.db.select().from(S.proposed_changes).where(eq(S.proposed_changes.proposed_change_id, id)).get()?.action_input).toEqual(at(s));
     const view = (await cardViews(s.db, asAsk, [asAsk.turn_id!]))[id];
-    expect(view.person?.map((f) => [f.name, f.label, f.kind, f.required])).toEqual([["override_reason", "Why this can ship as written", "words", false]]);
+    expect(view.person?.map((f) => [f.name, f.label, f.kind, f.required])).toEqual([["override_reason", "Why this can ship as written", "words", true]]);
   });
 
   it("records the approval over a contradicted claim as the person's, via Ask, with their reason", async () => {
@@ -210,6 +210,9 @@ describe("approving a version on Ask's always-human card (WO-ask step 3, 2b)", (
     checked(s);
     flagged(s, "red");
     const id = await minted(s);
+    // The page asks why before Approve goes through over a contradicted claim, and so does the card.
+    expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: {} })).toMatchObject({ ok: false, code: "invalid_input", message: expect.stringContaining('"Why this can ship as written" is empty') });
+    expect(approvedEvents(s)).toEqual([]);
     expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { override_reason: "Initech Re confirmed it in writing." } })).toMatchObject({ ok: true, message: "Approved version 2." });
     expect(item(s, 2)).toMatchObject({ status: "approved", owner_approved_by: "joanna.neal" });
     expect(approvedEvents(s)).toEqual([

@@ -169,7 +169,8 @@ export const REVIEW_ANSWER_ACTIONS = {
       override_reason: z.string().trim().nullish().describe("Why it is approved though a check blocks it, or null when no check blocks it."),
     }),
     // WO-ask step 3 (2b): the press is the person's approval; the reason why it can ship is theirs, asked only over a contradicted claim.
-    person: [{ name: "override_reason", label: "Why this can ship as written" }],
+    // The page asks it before Approve goes through, so the card does too, while a contradicted claim stands.
+    person: [{ name: "override_reason", label: "Why this can ship as written", required: true }],
     preview: (i, { db }) => approvePreview(db, i),
     rfp: onRfp,
     refresh: rfpAndToday,
