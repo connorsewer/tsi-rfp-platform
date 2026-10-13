@@ -220,7 +220,7 @@ export function funnel(db: Db, now = new Date()): Funnel {
 
   const passedIds = new Set(rfps.filter((r) => r.lifecycle_state === "no_pursue_closed").map((r) => r.rfp_id));
   const latest = new Map<string, string>();
-  for (const d of db.select().from(bid_decisions).orderBy(bid_decisions.decided_at).all()) {
+  for (const d of db.select().from(bid_decisions).orderBy(bid_decisions.decided_at, sql`rowid`).all()) {
     if (passedIds.has(d.rfp_id)) latest.set(d.rfp_id, d.decision === "no_pursue" ? d.rationale : "");
   }
   const reasons = new Map<string, number>();

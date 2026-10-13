@@ -23,7 +23,7 @@ export function rfpFrame(db: Db, rfpId: string) {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfpId)).get();
   if (!rfp) return null;
   const roster = pickerRoster(db);
-  const decision = db.select().from(bid_decisions).where(eq(bid_decisions.rfp_id, rfpId)).orderBy(desc(bid_decisions.decided_at)).get() ?? null;
+  const decision = db.select().from(bid_decisions).where(eq(bid_decisions.rfp_id, rfpId)).orderBy(desc(bid_decisions.decided_at), sql`rowid desc`).get() ?? null;
   const tier = db.select().from(support_tier_assignments).where(eq(support_tier_assignments.rfp_id, rfpId)).orderBy(desc(support_tier_assignments.assigned_at)).get() ?? null;
   const deadlineField = db
     .select()
