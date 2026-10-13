@@ -3,16 +3,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { isServerActionFile, scanProblems, scanServerActions, servedDefinitions, unreadExports } from "@/lib/shell/action-scan";
-import { NOT_YET } from "./parity-baseline";
 import { ASK_EXCLUDED, parityProblems } from "./parity";
 import { REGISTRY } from "./registry";
 
 /**
  * D-181: parity is a build rule. Every exported server action serves a definition (`serverAction("name", …)`),
- * or has a line in ASK_EXCLUDED with its reason. The actions that were here before step 0a wait on
- * the baseline as "not yet", and it only shrinks: convert an area and take its lines off.
+ * or has a line in ASK_EXCLUDED with its reason. There is no "not yet" any more: the baseline the
+ * actions from before step 0a waited on emptied with the conversion waves (12 Oct) and is gone.
  */
-const NOT_YET_CEILING = 0; // Lower it with each area converted. Raising it is what this guard exists to stop.
 
 const defined = new Set(Object.keys(REGISTRY));
 
@@ -60,27 +58,21 @@ describe("Ask parity (WO-ask step 0a)", () => {
     expect(scanProblems(dir)).toEqual([expect.stringContaining("app/actions.ts: export default async function a()"), expect.stringContaining('app/page.tsx: "use server" inside a function')]);
   });
 
-  it("gives every exported action a definition, a stated reason to leave it out, or a baseline line", () => {
-    expect(parityProblems({ actions, defined, excluded: ASK_EXCLUDED, notYet: NOT_YET })).toEqual([]);
+  it("gives every exported action a definition or a stated reason to leave it out", () => {
+    expect(parityProblems({ actions, defined, excluded: ASK_EXCLUDED })).toEqual([]);
   });
 
   it("fails an action with no definition", () => {
-    const problems = parityProblems({ actions: { "app/x/actions.ts newThing": null }, defined, excluded: {}, notYet: [] });
+    const problems = parityProblems({ actions: { "app/x/actions.ts newThing": null }, defined, excluded: {} });
     expect(problems).toEqual([expect.stringContaining("app/x/actions.ts newThing has no definition")]);
   });
 
   it("fails an action that names a definition nobody registered", () => {
-    expect(parityProblems({ actions: { "app/x/actions.ts a": "no_such_action" }, defined, excluded: {}, notYet: [] })).toEqual([expect.stringContaining('"no_such_action"')]);
+    expect(parityProblems({ actions: { "app/x/actions.ts a": "no_such_action" }, defined, excluded: {} })).toEqual([expect.stringContaining('"no_such_action"')]);
   });
 
-  it("fails a baseline line for an action that is gone or now defined, so the list shrinks", () => {
-    expect(parityProblems({ actions: { "app/x/actions.ts a": "plan_add_task" }, defined, excluded: {}, notYet: ["app/x/actions.ts a", "app/x/actions.ts gone"] })).toHaveLength(2);
-  });
-
-  it("never lets the baseline grow", () => {
-    expect([...NOT_YET].sort()).toEqual([...NOT_YET]);
-    expect(new Set(NOT_YET).size).toBe(NOT_YET.length);
-    expect(NOT_YET.length).toBe(NOT_YET_CEILING);
+  it("fails an exclusion for an action that is gone or now defined", () => {
+    expect(parityProblems({ actions: { "app/x/actions.ts a": "plan_add_task" }, defined, excluded: { "app/x/actions.ts a": "a reason", "app/x/actions.ts gone": "a reason" } })).toHaveLength(2);
   });
 
   it("sees `export const x = serverAction(…)`, which the old pattern couldn't (H3)", () => {
