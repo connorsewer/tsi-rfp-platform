@@ -17,6 +17,7 @@ import type { SubmissionMethod } from "@/lib/extract/submission-method";
 import { count } from "@/lib/format/count";
 import { label } from "@/lib/rfp/labels";
 import { rfpShortName } from "@/lib/rfp/short-name";
+import { actorName } from "@/lib/shell/people";
 import { addendumAdditions } from "./addendum-requirements";
 import { checkAddendum, impactOf, type AddendumDate } from "./addendum-impact";
 import { correctPackageItem } from "./corrections";
@@ -24,7 +25,7 @@ import { DOCUMENT_TYPES } from "./document-types";
 import { handleMissing, missingKey, missingState, plainMissing, reopenMissing } from "./missing";
 import { attestedOf } from "./package-page";
 import { attestPackage } from "./portal-checklist";
-import { confirmStageChecks, latestChecklist, setSubmissionMethod, STAGE_CHECKS, STAGE_NAME, triageDefaults, type CheckStage } from "./stage-checks";
+import { confirmStageChecks, latestChecklist, setSubmissionMethod, STAGE_CHECKS, STAGE_NAME, stageStatus, triageDefaults, type CheckStage } from "./stage-checks";
 
 /**
  * Files and checks, defined once (WO-ask step 2, slice C). The page's buttons serve these through
@@ -221,6 +222,29 @@ function attestPreview(db: Db, i: { rfp_id: string }): Preview {
 /** Each check a stage has, for the schema's words. */
 const checkKeys = (["draft", "review", "submit"] as const).flatMap((s) => STAGE_CHECKS[s].map((c) => c.key));
 
+/**
+ * D-151: one of a stage's checks, named by its label, offered as the stage's card offers its Done (WO-ask step 3): a check of that
+ * stage, not yet on the record, and one that applies. A Triage check is recorded with the attestation, never here.
+ */
+function stageCheckPreview(db: Db, i: { rfp_id: string; stage: Exclude<CheckStage, "triage">; key: string }): Preview {
+  const rfp = db.select({ name: rfp_opportunities.rfp_name }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, i.rfp_id)).get();
+  if (!rfp) return refusal("act_rfp_missing");
+  const check = stageStatus(db, i.rfp_id, i.stage).checks.find((c) => c.key === i.key);
+  if (!check) {
+    const other = (Object.keys(STAGE_CHECKS) as CheckStage[]).find((s) => STAGE_CHECKS[s].some((c) => c.key === i.key));
+    if (other === "triage") return nope("The Triage checks are recorded with the attestation on Triage › Files and checks.");
+    if (other) return nope(`That check is one of the ${STAGE_NAME[other]} checks, not the ${STAGE_NAME[i.stage]} ones.`);
+    return nope(`There is no ${STAGE_NAME[i.stage]} check by that key. Its checks are ${STAGE_CHECKS[i.stage].map((c) => `${c.key} (${c.label})`).join(", ")}.`);
+  }
+  if (check.not_applicable) return nope(`${check.label} doesn't apply: this RFP isn't submitted through a portal.`);
+  if (check.done) return nope(`${check.label} is already on the record${check.by ? `, confirmed by ${actorName(check.by)}` : ""}.`);
+  return {
+    says: `Confirm the ${STAGE_NAME[i.stage]} check ${quoted(check.label)} on ${rfp.name}, under your name`,
+    shows: { stage: STAGE_NAME[i.stage], check: check.label },
+    versions: { [`stage_checks:${i.rfp_id}`]: digest(i.stage, check.key, check.done, check.not_applicable) },
+  };
+}
+
 export const PACKAGE_ACTIONS = {
   /** D-151. The Triage attestation: the record of what the portal held. A person's word. */
   package_attest: defineAction({
@@ -292,10 +316,13 @@ export const PACKAGE_ACTIONS = {
     undo: "none",
     input: z.object({
       rfp_id,
-      stage: z.enum(["draft", "review", "submit"], { error: "Pick a stage." }),
-      key: z.string().describe(`The check: one of ${checkKeys.join(", ")}.`),
+      stage: z.enum(["draft", "review", "submit"], { error: "Pick a stage." }).describe("The check's stage, as the list it is on gives it: Final QA's checks_first (draft or review), or the Checklist's submit_checks."),
+      key: z.string().describe(`The check's key, from the same list: one of ${checkKeys.join(", ")}.`),
       note: z.string(),
     }),
+    // WO-ask step 3: what they found is the person's own line beside the check's Done, and may stay empty.
+    person: [{ name: "note", label: "What you found", kind: "line" }],
+    preview: (i, { db }) => stageCheckPreview(db, i),
     rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => {

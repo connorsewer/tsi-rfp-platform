@@ -107,6 +107,30 @@ export function startFinalQa(db: Db, input: { rfp_id: string; started_by: string
 }
 
 /**
+ * Why final QA can't be signed off now, in the sign-off's own words, or null when it can: the RFP is in final QA and not
+ * signed off, every question is still approved, the Review checks are confirmed and no mandatory row is open on the compliance
+ * matrix. The sign-off asks it, and so does its always-human card on Ask (WO-ask step 3), so the card offers only what the page does.
+ */
+export function signOffRefusal(db: Db, rfp_id: string): string | null {
+  const rfp = db.select({ state: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  if (!rfp) return "No such RFP.";
+  if (rfp.state !== "final_qa") return `This RFP is ${rfpIs(rfp.state)}. Sign-off happens in final QA.`;
+  if (finalQaStatus(db, rfp_id).state === "signed_off") return "Final QA is already signed off.";
+  const { questions, unapproved } = questionApproval(db, rfp_id);
+  if (unapproved > 0) return `${unapproved} of ${count(questions, "question")} lost ${unapproved === 1 ? "its" : "their"} approval during final QA. Approve ${unapproved === 1 ? "it" : "them"} again, then sign off.`;
+  // D-151: Q&A, addenda and the portal's own limits were checked before the sign-off.
+  const reviewChecks = stageRefusal(stageStatus(db, rfp_id, "review"));
+  if (reviewChecks) return reviewChecks;
+  // D-030: every mandatory requirement has to show where the response meets it.
+  const { blocking } = complianceMatrix(db, rfp_id);
+  if (blocking.length > 0) {
+    const refs = blocking.slice(0, 5).map((r) => r.ref).join(", ");
+    return `The compliance matrix has ${count(blocking.length, "open mandatory row")} (${refs}${blocking.length > 5 ? ", ..." : ""}). Close ${blocking.length === 1 ? "it" : "them"}, then sign off.`;
+  }
+  return null;
+}
+
+/**
  * A person signs final QA off with a note saying what they checked. Only from final QA,
  * and only while every question is still approved: an edit during QA reopens that
  * question, and the sign-off waits for it. The RFP stays at final_qa.
@@ -118,22 +142,10 @@ export function signOffFinalQa(db: Db, input: { rfp_id: string; signed_off_by: s
   if (!signed_off_by) return { ok: false, error: "Name the person signing off." };
   const note = input.note.trim();
   if (!note) return { ok: false, error: "Say what final QA checked. The note stays on the record." };
-  if (rfp.lifecycle_state !== "final_qa") return { ok: false, error: `This RFP is ${rfpIs(rfp.lifecycle_state)}. Sign-off happens in final QA.` };
+  const refused = signOffRefusal(db, input.rfp_id);
+  if (refused) return { ok: false, error: refused };
   const status = finalQaStatus(db, input.rfp_id);
-  if (status.state === "signed_off") return { ok: false, error: "Final QA is already signed off." };
-  const { questions, unapproved } = questionApproval(db, input.rfp_id);
-  if (unapproved > 0) {
-    return { ok: false, error: `${unapproved} of ${count(questions, "question")} lost ${unapproved === 1 ? "its" : "their"} approval during final QA. Approve ${unapproved === 1 ? "it" : "them"} again, then sign off.` };
-  }
-  // D-151: Q&A, addenda and the portal's own limits were checked before the sign-off.
-  const reviewChecks = stageRefusal(stageStatus(db, input.rfp_id, "review"));
-  if (reviewChecks) return { ok: false, error: reviewChecks };
-  // D-030: every mandatory requirement has to show where the response meets it.
-  const { blocking } = complianceMatrix(db, input.rfp_id);
-  if (blocking.length > 0) {
-    const refs = blocking.slice(0, 5).map((r) => r.ref).join(", ");
-    return { ok: false, error: `The compliance matrix has ${count(blocking.length, "open mandatory row")} (${refs}${blocking.length > 5 ? ", ..." : ""}). Close ${blocking.length === 1 ? "it" : "them"}, then sign off.` };
-  }
+  const { questions } = questionApproval(db, input.rfp_id);
 
   recordEvent(db, {
     rfp_id: input.rfp_id,
