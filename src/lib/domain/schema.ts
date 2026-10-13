@@ -557,6 +557,28 @@ export const requirement_reads = sqliteTable(
   (t) => [index("requirement_reads_rfp_idx").on(t.rfp_id, t.package_item_id)],
 );
 
+/**
+ * Parsing step 3 (D-196): a person's word that a file's requirements list matches the RFP, given
+ * beside the page. One row per confirm, never changed: the latest for a file is the one that counts,
+ * and only while it names that file's latest requirements read. A later read asks for a fresh one.
+ */
+export const requirement_confirmations = sqliteTable(
+  "requirement_confirmations",
+  {
+    requirement_confirmation_id: uuid().primaryKey(),
+    rfp_id: text().notNull().references(() => rfp_opportunities.rfp_id),
+    package_item_id: text().notNull().references(() => package_items.package_item_id),
+    /** The read the person confirmed the list of. */
+    requirement_read_id: text().notNull().references(() => requirement_reads.requirement_read_id),
+    confirmed_by: text().notNull(),
+    confirmed_at: now().notNull(),
+    /** The file's rows when it was confirmed, and how many of them were questions. */
+    rows: integer().notNull(),
+    questions: integer().notNull(),
+  },
+  (t) => [index("requirement_confirmations_rfp_idx").on(t.rfp_id, t.package_item_id)],
+);
+
 export const required_artifacts = sqliteTable("required_artifacts", {
   required_artifact_id: uuid().primaryKey(),
   rfp_id: text().notNull().references(() => rfp_opportunities.rfp_id),

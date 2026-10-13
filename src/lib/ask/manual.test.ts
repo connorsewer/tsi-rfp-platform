@@ -63,7 +63,8 @@ describe("Ask's manual", () => {
     expect(writer).toContain("- Authorize the submission or record the receipt: a writer or a super admin, on Checklist.");
     // WO-ask step 3: an always-human act Ask puts on its card leaves the list, as marking a form provided outside the library and
     // (2b) recording a gate's disposition have.
-    expect(writer).toContain("- Record the suggested passes: a writer or a super admin, on Requirements.");
+    // D-196: confirming a requirements list has no card, so it shares Requirements' line.
+    expect(writer).toContain("- Record the suggested passes or confirm the requirements list: a writer or a super admin, on Requirements.");
     expect(writer).not.toContain("Record a gate's disposition");
     expect(writer).toContain("- Change the kick-off questions: a super admin, on Plan & assign.");
     // Slice A gave Answers and Q&A a line each; 2b put approving an answer on the card, so it left Answers' line.
