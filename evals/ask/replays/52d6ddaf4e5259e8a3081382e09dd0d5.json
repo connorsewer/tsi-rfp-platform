@@ -1,0 +1,79 @@
+{
+ "key": "52d6ddaf4e5259e8a3081382e09dd0d5",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0514b368cafa8f7d006acd8520ac1887d2aaafe80d8179e571",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0514b368cafa8f7d006acd8520ac1887d2aaafe80d8179e571",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0514b368cafa8f7d006acd8520ac1887d2aaafe80d8179e571",
+   "delta": "Added Barb’s volume concern to the Decision note for the next decision package. [[/rfps/⟨id:1⟩/decision]] Undo this turn reverses it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0514b368cafa8f7d006acd8520ac1887d2aaafe80d8179e571",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0514b368cafa8f7d006acd8520ac1887d2aaafe80d8179e571",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23044,
+     "noCache": 3,
+     "cacheRead": 22789,
+     "cacheWrite": 252
+    },
+    "outputTokens": {
+     "total": 60,
+     "text": 60,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23044,
+     "input_tokens_details": {
+      "cache_write_tokens": 252,
+      "cached_tokens": 22789
+     },
+     "output_tokens": 60,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23104
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0514b368cafa8f7d006acd851f5d8c87d2a71b394084300258",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

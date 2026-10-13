@@ -1,0 +1,79 @@
+{
+ "key": "7a1ff15cac7d2bd7108673bac1fab996",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f75d7d5f3956eb7006acd847ff2b887d28831541e9edcd348",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f75d7d5f3956eb7006acd847ff2b887d28831541e9edcd348",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f75d7d5f3956eb7006acd847ff2b887d28831541e9edcd348",
+   "delta": "I proposed shortening the encryption answer to one sentence while keeping its supported details. The proposed wording is waiting for you to accept, edit, or reject; the answer has not changed. [[⟨id:24⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f75d7d5f3956eb7006acd847ff2b887d28831541e9edcd348",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f75d7d5f3956eb7006acd847ff2b887d28831541e9edcd348",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25027,
+     "noCache": 3,
+     "cacheRead": 24782,
+     "cacheWrite": 242
+    },
+    "outputTokens": {
+     "total": 61,
+     "text": 61,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25027,
+     "input_tokens_details": {
+      "cache_write_tokens": 242,
+      "cached_tokens": 24782
+     },
+     "output_tokens": 61,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25088
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f75d7d5f3956eb7006acd847e571c87d28ba832f88aa61b9d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "key": "0a0fa6cd3113118fdf3761636eb742e5",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01d84f4454095d99006acd84b76eec87d2b0e50f8469d01a0e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01d84f4454095d99006acd84b76eec87d2b0e50f8469d01a0e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01d84f4454095d99006acd84b76eec87d2b0e50f8469d01a0e",
+   "delta": "The review card is ready for the **SOC 2 Type II report** entry. [[⟨id:15⟩]] Press it to send Xena Patel a review link; nothing has been sent yet. [[⟨id:20⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01d84f4454095d99006acd84b76eec87d2b0e50f8469d01a0e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01d84f4454095d99006acd84b76eec87d2b0e50f8469d01a0e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25369,
+     "noCache": 3,
+     "cacheRead": 25145,
+     "cacheWrite": 221
+    },
+    "outputTokens": {
+     "total": 84,
+     "text": 84,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25369,
+     "input_tokens_details": {
+      "cache_write_tokens": 221,
+      "cached_tokens": 25145
+     },
+     "output_tokens": 84,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25453
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01d84f4454095d99006acd84b60e6487d2aeb026766120e9b2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

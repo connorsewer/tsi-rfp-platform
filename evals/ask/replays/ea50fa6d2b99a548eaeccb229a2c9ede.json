@@ -1,0 +1,73 @@
+{
+ "key": "ea50fa6d2b99a548eaeccb229a2c9ede",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02bcdd101b6bd944006acd82f69fcc87d298bd7a0411c5902e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02bcdd101b6bd944006acd82f69fcc87d298bd7a0411c5902e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02bcdd101b6bd944006acd82f69fcc87d298bd7a0411c5902e",
+   "delta": "One change is waiting on **Proposed changes** for Cedar Plains Health System. Walt Brennan’s Word upload proposes revising the answer about expected recovery results to say that recoveries may improve in the first year, while results vary by portfolio, and to describe a scored outreach strategy. The proposal is pending and has no listed blockers. [[⟨id:2⟩]]\n\nYou decide the proposed change on **Proposed changes**. [[/rfps/⟨id:1⟩/drafting/changes]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02bcdd101b6bd944006acd82f69fcc87d298bd7a0411c5902e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02bcdd101b6bd944006acd82f69fcc87d298bd7a0411c5902e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 3878,
+     "noCache": 3,
+     "cacheRead": 3545,
+     "cacheWrite": 330
+    },
+    "outputTokens": {
+     "total": 143,
+     "text": 143,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 3878,
+     "input_tokens_details": {
+      "cache_write_tokens": 330,
+      "cached_tokens": 3545
+     },
+     "output_tokens": 143,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 4021
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02bcdd101b6bd944006acd82f6093487d281ab63ff7f40b6fe",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

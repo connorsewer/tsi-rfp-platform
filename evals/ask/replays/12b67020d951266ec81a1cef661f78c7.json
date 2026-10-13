@@ -1,0 +1,79 @@
+{
+ "key": "12b67020d951266ec81a1cef661f78c7",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_004c47cd576d9c0b006acd84ca75e487d295c36ebad14a7e4e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_004c47cd576d9c0b006acd84ca75e487d295c36ebad14a7e4e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_004c47cd576d9c0b006acd84ca75e487d295c36ebad14a7e4e",
+   "delta": "Question 4.3 requires us to show that **all City data will be stored in Canada**. We should verify the proposed storage arrangements before claiming we meet it. The question has no draft answer yet. [[⟨id:2⟩]]\n\nI saved the drafting note: “Call the client the City of Maple Ridge in every answer.” New drafts will follow it; no existing answers were changed. Undo this turn reverses the note. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_004c47cd576d9c0b006acd84ca75e487d295c36ebad14a7e4e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_004c47cd576d9c0b006acd84ca75e487d295c36ebad14a7e4e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23490,
+     "noCache": 3,
+     "cacheRead": 23185,
+     "cacheWrite": 302
+    },
+    "outputTokens": {
+     "total": 142,
+     "text": 142,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23490,
+     "input_tokens_details": {
+      "cache_write_tokens": 302,
+      "cached_tokens": 23185
+     },
+     "output_tokens": 142,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23632
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_004c47cd576d9c0b006acd84c9628887d29f36149826e07b87",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
