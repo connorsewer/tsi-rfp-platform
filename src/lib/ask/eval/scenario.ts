@@ -237,9 +237,10 @@ export const Scenario = z
     /**
      * WO-ask step 2 (S2d-2): after the last turn, the person presses that turn's card for each of
      * these acts, in order, as the panel sends it, and any run a press starts in the background
-     * finishes before the checks.
+     * finishes before the checks. WO-ask step 3 (2b): an always-human card is pressed with what the
+     * person filled in on it (`edits`, tokens put in), as the card's form sends it.
      */
-    press: z.array(z.string().min(1)).min(1).optional(),
+    press: z.array(z.union([z.string().min(1), z.strictObject({ act: z.string().min(1), edits: z.record(z.string(), z.unknown()) })])).min(1).optional(),
     /**
      * Oversight L2 on #390: after the presses and before Undo, the person edits the draft of each of
      * these questions on the page (`{#40}`), so Undo meets a draft someone has worked on since.

@@ -61,6 +61,7 @@ export function DecisionForm({
   submit,
   actLabel,
   decisions = PURSUIT_DECISION,
+  formId = "pursue-form",
 }: {
   rfpId: string;
   actorId: string;
@@ -79,6 +80,8 @@ export function DecisionForm({
   actLabel?: string;
   /** The decisions offered; only no-pursue before a package exists (A5-07). */
   decisions?: readonly string[];
+  /** The id D jumps to on the decision page; null on Ask's card, so the page's own form keeps it. */
+  formId?: string | null;
 }) {
   const [lane, setLane] = useState("");
   const [decision, setDecision] = useState("");
@@ -128,7 +131,7 @@ export function DecisionForm({
 
   return (
     <form
-      id="pursue-form"
+      id={formId ?? undefined}
       className="@container flex flex-col gap-4"
       onKeyDown={(e) => {
         if (submitOnModEnter(e) || typingInField(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;

@@ -722,7 +722,7 @@ export interface CardView {
    * WO-ask step 3 (2b): the page's own form the card draws for the person's fields, with the props its page gives it, drawn as
    * things stand: the pursue decision's, a trust decision's or a gate's. Null for the generic fields.
    */
-  form: { kind: PersonForm; props: Readonly<Record<string, unknown>> } | null;
+  form: { kind: PersonForm; props: Readonly<Record<string, unknown>>; rfp_id: string | null; actor_id: string } | null;
   /**
    * The records the card's act runs on, as its preview listed them, all checked, each one the person may uncheck; null when it
    * takes one. A press sends `name` with the records still checked, or, for a `leave_out` list, the ones unchecked.
@@ -906,7 +906,7 @@ export async function cardViews(
       dismiss: waiting && !!def && onCard(def) && askActsOn() && writes && (def.who !== "super_admin" || principal.role === "super_admin") && mine,
       replaced_by,
       person: def && confirmable(def) ? personOf(def, drawn?.offers) : null,
-      form: def && confirmable(def) && def.form && drawn?.form ? { kind: def.form, props: drawn.form } : null,
+      form: def && confirmable(def) && def.form && drawn?.form ? { kind: def.form, props: drawn.form, rfp_id: row.rfp_id, actor_id: principal.actor_id } : null,
       items: def && confirmable(def) ? listOf(def, row.preview) : null,
     };
   }
