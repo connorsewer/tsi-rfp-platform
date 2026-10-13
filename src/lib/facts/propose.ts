@@ -2,6 +2,8 @@ import { randomUUID } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import type { Principal } from "@/lib/actions/principal";
 import { appendEvent } from "@/lib/actions/events";
+import type { ActionRefusal } from "@/lib/actions/refusal";
+import { refusal } from "@/lib/actions/refusals";
 import { reverses, UNDID, type Reverser } from "@/lib/actions/reverse";
 import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventRow } from "@/lib/domain/events";
@@ -138,8 +140,18 @@ export function proposeFact(db: Db, principal: Principal, i: ProposeInput): Prop
   return { ok: true, request_id, fact_id };
 }
 
-/** What a new-fact request holds: its holder, from the proposal's event. Null for a request on an existing fact. */
-export function proposalOf(db: Db, fact_id: string): { holder: Holder; said_by: string | null } | null {
+/** What a new-fact request holds: its holder, from the proposal's event. */
+export interface Proposal {
+  holder: Holder;
+  said_by: string | null;
+}
+
+/**
+ * The proposal behind a new-fact request. Null for a request on an existing fact. A proposal whose
+ * event is gone or names no known holder refuses (`proposal_holder_missing`): what holds it is never
+ * guessed, so a vendor's authorization can't be added as TSI's.
+ */
+export function proposalOf(db: Db, fact_id: string): Proposal | ActionRefusal | null {
   if (!isNewFactId(fact_id)) return null;
   const e = db
     .select({ metadata: workflow_events.metadata })
@@ -147,8 +159,8 @@ export function proposalOf(db: Db, fact_id: string): { holder: Holder; said_by: 
     .where(and(eq(workflow_events.event_type, PROPOSED), eq(workflow_events.related_object_id, fact_id)))
     .get();
   const m = (e?.metadata ?? {}) as { holder?: unknown; said_by?: unknown };
-  const holder = (HOLDERS as readonly unknown[]).includes(m.holder) ? (m.holder as Holder) : "tsi";
-  return { holder, said_by: typeof m.said_by === "string" ? m.said_by : null };
+  if (!(HOLDERS as readonly unknown[]).includes(m.holder)) return refusal("proposal_holder_missing");
+  return { holder: m.holder as Holder, said_by: typeof m.said_by === "string" ? m.said_by : null };
 }
 
 /** The registry row a confirmed proposal becomes: the person's words as its name, and whose it is as its value. */

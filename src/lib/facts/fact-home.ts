@@ -3,7 +3,7 @@ import { and, asc, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { defineAction, type ActionPreview } from "@/lib/actions/define";
 import { digest } from "@/lib/actions/preview";
-import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
+import { isActionRefusal, refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import type { Role } from "@/lib/auth/accounts";
 import type { Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
@@ -214,7 +214,7 @@ export interface FactRequestRow {
   /** The fact changes in the KB file, not here. */
   kb: boolean;
   /** D-194 3e: a fact nobody has registered yet, proposed on a gate, and what holds it. */
-  proposed: { holder: Holder; holder_words: string; /** "Held by TSI": the words the registry will keep. */ held_by: string; said_by: string | null } | null;
+  proposed: { /** Null when the proposal's record doesn't say; it can only be closed then. */ holder: Holder | null; holder_words: string; /** "Held by TSI": the words the registry will keep. */ held_by: string; said_by: string | null } | null;
 }
 
 /** Requests waiting on the people who keep the facts, oldest first, for the Facts page. */
@@ -229,7 +229,10 @@ export function openFactRequests(db: Db): FactRequestRow[] {
     if (!f) {
       // A proposed fact has no registry row until a super admin adds it.
       const p = proposalOf(db, r.fact_id);
-      return p ? [{ ...row, label: "New fact", value_text: "", kb: false, proposed: { ...p, holder_words: HOLDER_WORDS[p.holder], held_by: HELD_BY[p.holder] } }] : [];
+      if (!p) return [];
+      // A proposal that doesn't say what holds it stays listed, so a super admin can close it; adding it refuses.
+      const proposed = isActionRefusal(p) ? { holder: null, holder_words: "Not recorded", held_by: "What holds it wasn't recorded", said_by: null } : { ...p, holder_words: HOLDER_WORDS[p.holder], held_by: HELD_BY[p.holder] };
+      return [{ ...row, label: "New fact", value_text: "", kb: false, proposed }];
     }
     return [{ ...row, label: f.label, value_text: f.value_text, kb: f.source !== APP_SOURCE, proposed: null }];
   });
@@ -241,9 +244,11 @@ export function decideFactRequest(db: Db, input: { request_id: string; decision:
   if (!r || r.status !== "open") return { ok: false, message: "That request was already answered." };
   if (!keeps(db, r.fact_id, input)) return { ok: false, message: isNewFactId(r.fact_id) ? "A super admin adds a proposed fact." : "The person who keeps this fact, or a super admin, answers it." };
   const proposed = proposalOf(db, r.fact_id);
-  if (input.decision === "apply" && proposed) {
+  if (input.decision === "apply" && proposed && isActionRefusal(proposed)) return proposed;
+  const known = proposed && !isActionRefusal(proposed) ? proposed : null;
+  if (input.decision === "apply" && known) {
     // D-194 3e: the person's words become the fact's name; what holds it, its value.
-    const row = newFactRow(r.value_text, proposed.holder);
+    const row = newFactRow(r.value_text, known.holder);
     const made = addFact(db, { ...row, where: r.reason ?? "Proposed on a gate", owner_id: null, actor_id: input.actor_id });
     if (!made.ok) return made;
   } else if (input.decision === "apply") {
@@ -257,7 +262,7 @@ export function decideFactRequest(db: Db, input: { request_id: string; decision:
       .run();
     recordEvent(tx, { correlation_id: randomUUID(), event_type: "fact.request_decided", actor_type: "user", actor_id: input.actor_id, rfp_id: r.rfp_id, related_object_type: "fact", related_object_id: r.fact_id, metadata: { request_id: r.request_id, decision: input.decision, value_text: r.value_text } });
   });
-  if (proposed) return { ok: true, message: input.decision === "apply" ? `Added ${newFactRow(r.value_text, proposed.holder).label} to the registry. Gates read it the next time they are read.` : "Closed the proposal. Nothing was added." };
+  if (proposed) return { ok: true, message: input.decision === "apply" && known ? `Added ${newFactRow(r.value_text, known.holder).label} to the registry. Gates read it the next time they are read.` : "Closed the proposal. Nothing was added." };
   return { ok: true, message: input.decision === "apply" ? `Changed to ${r.value_text}.` : "Closed the request. The fact keeps its value." };
 }
 
@@ -372,12 +377,14 @@ export function requestPreview(db: Db, input: { request_id: string; decision: "a
   if (!r || r.status !== "open") return nope("That request was already answered.");
   if (!keeps(db, r.fact_id, who)) return nope(isNewFactId(r.fact_id) ? "A super admin adds a proposed fact." : "The person who keeps this fact, or a super admin, answers it.");
   const proposed = proposalOf(db, r.fact_id);
+  if (proposed && isActionRefusal(proposed) && input.decision === "apply") return proposed;
   if (proposed) {
     const asker = actorName(r.requested_by, roster(db));
-    const row = newFactRow(r.value_text, proposed.holder);
+    const known = isActionRefusal(proposed) ? null : proposed;
+    const label = known ? newFactRow(r.value_text, known.holder).label : r.value_text.replace(/\.$/, "");
     return {
-      says: input.decision === "apply" ? `Add “${row.label}” to the registry (${row.value_text.toLowerCase()}), as ${asker} proposed` : `Close ${asker}'s proposal of “${row.label}”, adding nothing`,
-      shows: { fact: row.label, holds_it: HOLDER_WORDS[proposed.holder], said_by: proposed.said_by, proposed_by: asker, why: r.reason },
+      says: input.decision === "apply" && known ? `Add “${label}” to the registry (${HELD_BY[known.holder].toLowerCase()}), as ${asker} proposed` : `Close ${asker}'s proposal of “${label}”, adding nothing`,
+      shows: { fact: label, holds_it: known ? HOLDER_WORDS[known.holder] : null, said_by: known?.said_by ?? null, proposed_by: asker, why: r.reason },
       versions: { [`fact_requests:${r.request_id}`]: digest(r.status, r.value_text) },
     };
   }
