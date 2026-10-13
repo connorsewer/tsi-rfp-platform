@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import type { MatrixRow } from "@/lib/export/compliance-matrix";
 import type { Placement, PlacementState } from "@/lib/export/compliance-suggest";
+import { howFrom } from "@/lib/export/placement-words";
 import { cn } from "@/lib/utils";
 import { FormError } from "@/components/tsi/form-error";
 import { LINK_ALONE, LINK_INLINE } from "@/components/tsi/text-link";
@@ -23,7 +24,6 @@ type Act = (rfp_id: string) => Promise<{ ok: boolean; message: string }>;
 type Confirm = (rfp_id: string, requirement_id: string, how: string) => Promise<{ ok: boolean; message: string }>;
 
 const LINK = cn(LINK_INLINE, "disabled:opacity-60");
-const howFrom = (p: Placement) => (p.passage ? `${p.where}: "${p.passage}"` : p.where);
 
 export function ComplianceMatrix({
   rfpId,

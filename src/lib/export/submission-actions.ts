@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-import { defineAction, type ActionPreview } from "@/lib/actions/define";
-import { digest } from "@/lib/actions/preview";
+import { defineAction, type ActionPreview, type PersonOption } from "@/lib/actions/define";
+import { digest, quoted } from "@/lib/actions/preview";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import { refusal } from "@/lib/actions/refusals";
 import { allowanceUsedUp } from "@/lib/ask/spend";
@@ -9,15 +9,35 @@ import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { chargedToStarter } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
 import { CONFIRMATION_TYPE, FINAL_OUTCOME, SUBMISSION_METHOD } from "@/lib/domain/enums";
-import { rfp_opportunities } from "@/lib/domain/schema";
+import { requirements, rfp_opportunities } from "@/lib/domain/schema";
+import { named } from "@/lib/extract/requirement-previews";
+import { artifactLibraryStates } from "@/lib/library/artifact-match";
+import { CRM_DISPOSITIONS } from "@/lib/outcomes/crm-dispositions";
 import { readLossOnRecord } from "@/lib/outcomes/loss-judge";
+import { pendingNotes } from "@/lib/outcomes/notes-reader";
+import { crmLine } from "@/lib/rfp/crm-tracked";
 import { label } from "@/lib/rfp/labels";
+import { actorName } from "@/lib/shell/people";
 import { count } from "@/lib/format/count";
-import { confirmInstruction } from "./compliance-matrix";
+import { monthDay } from "@/lib/format/date";
+import { clipAtWord } from "@/lib/text/clip";
+import { complianceMatrix, confirmInstruction } from "./compliance-matrix";
 import { placementState, startPlacements } from "./compliance-suggest";
-import { finalQaStatus, signOffFinalQa, startFinalQa } from "./final-qa";
+import { finalQaStatus, questionApproval, signOffFinalQa, signOffRefusal, startFinalQa } from "./final-qa";
+import { howFrom } from "./placement-words";
 import { responseRead, startResponseRead } from "./response-read";
-import { authorizeSubmission, confirmNoArtifacts, recordOutcome, recordReceipt, resolveOutcomeMismatch, type Result } from "./submission";
+import {
+  authorizeSubmission,
+  confirmNoArtifacts,
+  latestOutcome,
+  latestReceipt,
+  mismatchResolution,
+  noArtifactsConfirmation,
+  recordOutcome,
+  recordReceipt,
+  resolveOutcomeMismatch,
+  type Result,
+} from "./submission";
 
 /**
  * Submission, on the line (D-181: "authorizing or recording a submission"). Line acts are defined
@@ -25,12 +45,15 @@ import { authorizeSubmission, confirmNoArtifacts, recordOutcome, recordReceipt, 
  * for them: it prepares everything up to the act and takes the person to the page.
  *
  * Slice C (WO-ask step 2) adds the rest of Submit. Final QA's sign-off, an instruction's place, "no
- * forms required" and the outcome are a person's word (rule 12), so they are confirm acts with no
- * tool. Starting final QA, reading the response again and suggesting places set off background
- * runs, so they go on a card the person presses. Final QA's own two reads stay the app's; reading
- * again or suggesting places on a press is charged to the presser (D-182).
+ * forms required" and the outcome are a person's word (rule 12), so they are confirm acts: Ask
+ * offers each on its always-human card (WO-ask step 3), drawn from the RFP alone, and only the
+ * person's press fills in their choice and their words. Starting final QA, reading the response
+ * again and suggesting places set off background runs, so they go on a card the person presses.
+ * Final QA's own two reads stay the app's; reading again or suggesting places on a press is
+ * charged to the presser (D-182).
  */
 type Said = { ok: boolean; message: string };
+type Preview = ActionPreview | ActionRefusal;
 
 const rfp_id = z.string().min(1).describe("The RFP's id.");
 const onRfp = (i: { rfp_id: string }) => i.rfp_id;
@@ -79,6 +102,113 @@ function placementsPreview(db: Db, id: string): ActionPreview | ActionRefusal {
     says: `Suggest where the response meets ${count(p.open, "open instruction")}`,
     shows: { open: p.open, last_at: p.last_at },
     versions: { [`placements:${id}`]: digest(p.last_at) },
+  };
+}
+
+// ------------------------------------------------------------------ the always-human cards (WO-ask step 3)
+
+/** The RFP as its pages title it. */
+const rfpName = (db: Db, id: string) => db.select({ name: rfp_opportunities.rfp_name }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, id)).get()?.name;
+
+/** Final QA's sign-off, offered only when the sign-off would take it (`signOffRefusal`), as Final QA offers its form. */
+function signOffPreview(db: Db, id: string): Preview {
+  const name = rfpName(db, id);
+  if (!name) return refusal("act_rfp_missing");
+  const refused = signOffRefusal(db, id);
+  if (refused) return nope(refused);
+  const qa = finalQaStatus(db, id);
+  const started = qa.state === "in_qa" ? { by: qa.started_by, at: qa.started_at } : { by: null, at: null };
+  const { questions } = questionApproval(db, id);
+  return {
+    says: `Sign off final QA on ${name} under your name`,
+    shows: { questions_approved: questions, started_by: started.by ? actorName(started.by) : null, started_at: started.at },
+    versions: { ...rfpVersion(db, id), [`final_qa:${id}`]: digest(started.by, started.at, questions) },
+  };
+}
+
+/** S-01's "Confirm none are required", offered only while extraction found no forms or exhibits and nobody has said so yet. */
+function noArtifactsPreview(db: Db, id: string): Preview {
+  const name = rfpName(db, id);
+  if (!name) return refusal("act_rfp_missing");
+  const listed = artifactLibraryStates(db, id);
+  if (listed.length) return nope("This RFP has required artifacts now. Provide those instead.");
+  const said = noArtifactsConfirmation(db, id);
+  if (said) return nope(`${actorName(said.actor_id)} already checked the solicitation on ${monthDay(said.event_at)}: none are required.`);
+  return {
+    says: `Confirm ${name} asks for no separate forms or exhibits, under your name`,
+    // No form listed and nobody's word yet: a form extracted since, or someone saying so first, refuses the press.
+    versions: { [`required_artifacts:${id}`]: digest(listed.map((a) => a.required_artifact_id), said ?? null) },
+  };
+}
+
+const NO_INSTRUCTION = "That instruction isn't on this RFP's compliance matrix. Read Submit › Checklist again for its id, under compliance_matrix.";
+
+/**
+ * D-030: an open instruction on the compliance matrix, named as the matrix names it, with the place D-121 suggested for it as the
+ * app's suggestion, as the matrix shows it beside Use. An instruction a gate settles, or one already met, has nothing to confirm.
+ */
+function instructionPreview(db: Db, i: { rfp_id: string; requirement_id: string }): Preview {
+  const r = db.select({ rfp_id: requirements.rfp_id, kind: requirements.kind, source_label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(eq(requirements.requirement_id, i.requirement_id)).get();
+  if (!r || r.rfp_id !== i.rfp_id) return nope(NO_INSTRUCTION);
+  if (r.kind === "question") return nope(`${named(r)} is a question: its approved answer meets it, so there is nothing to confirm.`);
+  const row = complianceMatrix(db, i.rfp_id).rows.find((m) => m.id === i.requirement_id && m.type === "Instruction");
+  if (!row) return nope(r.kind === "instruction" ? "That instruction isn't mandatory, so the compliance matrix doesn't list it and there is nothing to confirm." : NO_INSTRUCTION);
+  if (row.state === "met") return nope(`${row.ref} is already met: ${row.where}, ${row.note.charAt(0).toLowerCase()}${row.note.slice(1)}.`);
+  if (row.state === "issue") return nope(`${row.ref}'s gate decides it (${row.note}), on Triage › Requirements.`);
+  const placed = placementState(db, i.rfp_id).suggested[row.id];
+  return {
+    says: `Confirm where the response meets ${row.ref}, ${quoted(clipAtWord(row.requirement, 80))}, under your name`,
+    shows: { ref: row.ref, requirement: row.requirement, limit: row.limit, note: row.note, suggested: placed ? { where: placed.where, passage: placed.passage } : null },
+    versions: { [`requirements:${row.id}`]: digest(row.requirement, row.state, row.note), [`placement:${row.id}`]: digest(placed?.where ?? null, placed?.passage ?? null) },
+    ...(placed ? { offers: { how: { suggested: howFrom(placed) } } } : {}),
+    from: "buyer_file",
+  };
+}
+
+/** The outcomes a person picks from, in the outcome form's order and words: "Unknown" decides nothing, so it isn't offered. */
+const OUTCOME_OPTIONS: readonly PersonOption[] = FINAL_OUTCOME.filter((o) => o !== "unknown").map((o) => ({ value: o, label: label(o) }));
+
+/** The outcome as it stands on the record, and the CRM's side of it. */
+const outcomeVersion = (o: ReturnType<typeof latestOutcome>) => digest(o?.outcome_record_id ?? null, o?.final_outcome ?? null, o?.rfp_disposition ?? null, o?.deal_status ?? null, o?.reconciliation_status ?? null, o?.confirmed_at ?? null);
+
+/**
+ * BR-010: the outcome, offered as Debrief offers its form: once the receipt is in, and again once one is on the record. Before
+ * one is, an award or regret notice read from pasted notes (D-118) suggests the outcome, as the form fills it in.
+ */
+function outcomePreview(db: Db, id: string): Preview {
+  const name = rfpName(db, id);
+  if (!name) return refusal("act_rfp_missing");
+  const o = latestOutcome(db, id);
+  if (!o && !latestReceipt(db, id)) return nope("No outcome yet: it's recorded on Debrief once the receipt is in. Record the receipt on Submit › Checklist first.");
+  const crm = crmLine(db, id)?.disposition ?? null;
+  const read = o ? null : pendingNotes(db, id);
+  const suggested = read?.outcome && OUTCOME_OPTIONS.some((x) => x.value === read.proposal.final_outcome) ? read.proposal.final_outcome : null;
+  return {
+    says: o ? `Record the outcome of ${name} again, under your name` : `Record the outcome of ${name}, under your name`,
+    shows: {
+      on_record: o ? { outcome: o.final_outcome, crm: o.deal_status, agrees: o.reconciliation_status === "aligned" ? true : o.reconciliation_status === "mismatch" ? false : null } : null,
+      crm_record: crm,
+    },
+    versions: { [`outcome_records:${id}`]: outcomeVersion(o), [`crm_rfp:${id}`]: digest(crm), [`outcome_notes:${id}`]: digest(suggested) },
+    ...(suggested ? { offers: { final_outcome: { suggested } } } : {}),
+  };
+}
+
+/** Rule 12 "outcome mismatch resolution", offered while the record and the CRM disagree and nobody has resolved it. */
+function mismatchPreview(db: Db, id: string): Preview {
+  const name = rfpName(db, id);
+  if (!name) return refusal("act_rfp_missing");
+  const o = latestOutcome(db, id);
+  if (!o || o.reconciliation_status !== "mismatch") return nope("There is no outcome mismatch to resolve on this RFP.");
+  const resolved = mismatchResolution(db, o.outcome_record_id);
+  if (resolved) return nope(`Mismatch resolved by ${actorName(resolved.actor_id)}. Both sources stay on the record; record the outcome again on Debrief to change it.`);
+  // The resolve form's own two sides: "The CRM says Won. This record says Lost."
+  const ours = o.rfp_disposition ?? label(o.final_outcome ?? "unknown");
+  const theirs = o.deal_status ?? "nothing";
+  return {
+    says: `Resolve the outcome mismatch on ${name}, where this record says ${ours} and the CRM says ${theirs}, under your name`,
+    shows: { this_record: ours, crm: o.deal_status },
+    versions: { [`outcome_records:${id}`]: outcomeVersion(o) },
   };
 }
 
@@ -205,6 +335,9 @@ export const SUBMISSION_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, note: z.string().trim().min(1, { error: "Say what final QA checked." }) }),
+    // WO-ask step 3: the note is the record of what was checked, the sign-off form's one field.
+    person: [{ name: "note", label: "What you checked", required: true }],
+    preview: (i, { db }) => signOffPreview(db, i.rfp_id),
     rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => {
@@ -221,7 +354,14 @@ export const SUBMISSION_ACTIONS = {
     class: "confirm",
     who: "writer",
     undo: "none",
-    input: z.object({ rfp_id, requirement_id: z.string().min(1), how: z.string() }),
+    input: z.object({
+      rfp_id,
+      requirement_id: z.string().min(1).describe("The instruction's id, from the RFP's Checklist: a compliance_matrix row of type Instruction whose state is open."),
+      how: z.string(),
+    }),
+    // WO-ask step 3: where the response meets it is the person's words, the matrix's Confirm field.
+    person: [{ name: "how", label: "Where the response meets it", kind: "line", required: true }],
+    preview: (i, { db }) => instructionPreview(db, i),
     rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => confirmInstruction(db, { rfp_id: i.rfp_id, requirement_id: i.requirement_id, how: i.how, actor_id: principal.actor_id }),
@@ -236,6 +376,9 @@ export const SUBMISSION_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, note: z.string() }),
+    // WO-ask step 3: what they checked is the record; confirmNoArtifacts refuses it empty.
+    person: [{ name: "note", label: "What you checked", required: true }],
+    preview: (i, { db }) => noArtifactsPreview(db, i.rfp_id),
     rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => said(confirmNoArtifacts(db, { rfp_id: i.rfp_id, actor_id: principal.actor_id, note: i.note }), () => "Recorded: no forms or exhibits are required."),
@@ -250,7 +393,15 @@ export const SUBMISSION_ACTIONS = {
     who: "writer",
     undo: "none",
     closedOk: true,
-    input: z.object({ rfp_id, deal_status: z.string().nullable(), final_outcome: outcome, outcome_reason: z.string(), client_feedback: z.string() }),
+    input: z.object({ rfp_id, deal_status: z.string().nullish(), final_outcome: outcome, outcome_reason: z.string(), client_feedback: z.string() }),
+    // WO-ask step 3: every field is the person's, in the outcome form's order and words; the CRM's side is theirs to pick or leave unset.
+    person: [
+      { name: "final_outcome", label: "Final outcome", kind: "choice", required: true, options: OUTCOME_OPTIONS },
+      { name: "deal_status", label: "CRM disposition", kind: "choice", options: CRM_DISPOSITIONS.map((d) => ({ value: d, label: d })) },
+      { name: "outcome_reason", label: "Why", kind: "words" },
+      { name: "client_feedback", label: "Client feedback", kind: "words" },
+    ],
+    preview: (i, { db }) => outcomePreview(db, i.rfp_id),
     rfp: onRfp,
     refresh: rfpAndToday,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
@@ -280,6 +431,12 @@ export const SUBMISSION_ACTIONS = {
     undo: "none",
     closedOk: true,
     input: z.object({ rfp_id, final_outcome: outcome, rationale: z.string() }),
+    // WO-ask step 3: the pick and why, as the resolve form asks them; resolveOutcomeMismatch refuses an empty why.
+    person: [
+      { name: "final_outcome", label: "Final outcome", kind: "choice", required: true, options: OUTCOME_OPTIONS },
+      { name: "rationale", label: "Why", required: true },
+    ],
+    preview: (i, { db }) => mismatchPreview(db, i.rfp_id),
     rfp: onRfp,
     refresh: rfpAndToday,
     run: async (i, { db, principal, gateway }): Promise<Said> => {

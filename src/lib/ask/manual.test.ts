@@ -60,7 +60,7 @@ describe("Ask's manual", () => {
   it("lists who takes each act Ask doesn't, on which page, by its title", () => {
     const writer = whoDoesIt("writer");
     // One line per page and who, naming each act (S2e F1).
-    expect(writer).toContain("- Authorize the submission, record the receipt, confirm where an instruction is met, say no forms or exhibits are required or confirm a stage's check: a writer or a super admin, on Checklist.");
+    expect(writer).toContain("- Authorize the submission or record the receipt: a writer or a super admin, on Checklist.");
     // WO-ask step 3: an always-human act Ask puts on its card leaves the list, as marking a form provided outside the library has.
     expect(writer).toContain("- Record a gate's disposition or record the suggested passes: a writer or a super admin, on Requirements.");
     expect(writer).toContain("- Change the kick-off questions: a super admin, on Plan & assign.");
