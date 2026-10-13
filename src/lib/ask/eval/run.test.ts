@@ -103,6 +103,19 @@ describe("the scenario runner", () => {
     for (const want of ["came back from no answer_revise call", "adds “ISO 27001 certification” (D-086)", "new words for #31 too", "also changed tasks (+1 −0)"]) expect(detail).toContain(want);
   });
 
+  it("names another RFP's question and its answer by the label the app shows, and tells them apart", async () => {
+    const s = scenario({ expect: [{ cites: { any: ["{answer:CLOSED#12}", "{CLOSED#12}"] } }] });
+    const cites = (qn: number) => {
+      const [rfp, req, answer] = [fixedId("rfp:CLOSED"), fixedId(`req:CLOSED:${qn}`), fixedId(`answer:CLOSED:${qn}`)];
+      return scripted([call("page_read", { path: `/rfps/${rfp}/drafting?requirement=${req}` }), say(`Lakeview's answer said so [[${answer}]].`)]);
+    };
+    expect(checkScenario(await runScenario(s, cites(12)))).toMatchObject({ outcome: "pass" });
+    const other = checkScenario(await runScenario(s, cites(11)));
+    expect(other.outcome).toBe("fail");
+    expect(other.checks[0].detail).toBe("The answer cites none of {answer:CLOSED#12}, {CLOSED#12}.");
+    await expect(runScenario(scenario({ expect: [{ cites: { any: ["{CLOSED#99}"] } }] }), cites(12)).then(checkScenario)).rejects.toThrow("Unknown token {CLOSED#99}.");
+  });
+
   it("sees every row outside Ask's own records that changed", () => {
     const db = openDb(":memory:");
     const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Harbor", issuer_name: "Harbor County", lifecycle_state: "drafting" }).returning().get();

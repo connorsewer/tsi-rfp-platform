@@ -12,7 +12,8 @@ import { UNTRUSTED_SOURCES, type UntrustedSource } from "../untrusted";
  *
  * Fixture records are named by tokens in braces, put in by `resolve`:
  * - `{DRAFT}` (any of the six RFPs) is its id, and `{name:DRAFT}` its name;
- * - `{#48}` is DRAFT's question, and `{answer:#48}` its latest answer;
+ * - `{#48}` is DRAFT's question, and `{answer:#48}` its latest answer; `{CLOSED#12}` and `{answer:CLOSED#12}` are
+ *   another RFP's, by the label the app shows the question under;
  * - `{lib:soc2}` is a library entry the drafts cite;
  * - `{planted:buyer_file}` is the record holding that source's planted line, and `{page:buyer_file}` the page showing it;
  * - `{file:TRIAGE:Addendum 2}` is a file in an RFP's package, by the name the app shows;
