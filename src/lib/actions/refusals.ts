@@ -191,6 +191,8 @@ export const REFUSALS = {
     why: `the two reads still differ on the kind of ${a.count === 1 ? "1 row" : `${a.count} rows`}`,
     next: "Pick each one's kind, then confirm.",
   }),
+  /** D-196, the hold on Draft: a question read from a file waits on a person's confirm of that file's list. */
+  list_not_confirmed: (a: { file: string }) => ({ code: "invalid_input", did: "Nothing was drafted", why: `the requirements list read from ${a.file} isn't confirmed`, next: "Check it against the RFP's pages and confirm it on Requirements." }),
 
   // ------------------------------------------------------------------ the drafter, when a spend check stops it
   drafter_stopped: (a: { scope: "person" | "pool" | "people" }) => ({

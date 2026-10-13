@@ -1,6 +1,7 @@
 import { RequirementsView } from "@/components/extract/requirements-view";
 import { getDb } from "@/lib/domain/db";
 import { requirementsView } from "@/lib/extract/requirements-view";
+import { draftHolds } from "@/lib/extract/list-gate";
 import { me } from "@/lib/shell/me";
 import { addArtifactAction, addRequirementAction, changeKindsAction, confirmListAction, editRequirementAction, joinWithNextAction, proposeFactAction, readLibraryCoverage, recordGateDisposition, recordSuggestedPasses, removeRequirementAction, rereadAction } from "./actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
@@ -25,6 +26,7 @@ export default async function RequirementsPage({ params }: PageProps<"/rfps/[rfp
       recordPasses={canWrite ? recordSuggestedPasses : undefined}
       readCoverage={canWrite ? readLibraryCoverage : undefined}
       confirm={canWrite ? confirmListAction : undefined}
+      gated={draftHolds(getDb(), rfp_id)}
       // AE-2, design C1: a viewer sees the list without the acts (the acts refuse a viewer anyway).
       edit={!canWrite ? undefined : { add: addRequirementAction, save: editRequirementAction, remove: removeRequirementAction, addArtifact: addArtifactAction, kinds: changeKindsAction, join: joinWithNextAction, reread: rereadAction, propose: proposeFactAction }}
     />

@@ -38,7 +38,7 @@ const DEMO_RFP_NAMES = [
 
 /** Every table with an rfp_id column except rfp_opportunities itself and ai_runs (kept). */
 const RFP_TABLES = [
-  "answer_outcome_marks", "bid_decisions", "debriefs", "document_chunks", "document_passages", "document_reads", "document_imports", "extracted_fields", "jobs", "outcome_records", "package_items", "portal_checklists",
+  "answer_outcome_marks", "bid_decisions", "debriefs", "document_chunks", "draft_gate_exempt", "document_passages", "document_reads", "document_imports", "extracted_fields", "jobs", "outcome_records", "package_items", "portal_checklists",
   "pre_decision_work_authorizations", "project_milestones", "required_artifacts", "requirement_confirmations", "requirement_gates", "requirement_reads", "requirements",
   "response_items", "retrieval_snapshots", "review_requests", "sme_questions", "submission_authorizations", "submission_receipts",
   "support_tier_assignments", "tasks", "triage_decision_packages", "workflow_events",

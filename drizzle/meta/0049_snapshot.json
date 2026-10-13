@@ -2968,6 +2968,51 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
+    "draft_gate_exempt": {
+      "name": "draft_gate_exempt",
+      "columns": {
+        "rfp_id": {
+          "name": "rfp_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "lifecycle_state": {
+          "name": "lifecycle_state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "recorded_at": {
+          "name": "recorded_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "draft_gate_exempt_rfp_id_rfp_opportunities_rfp_id_fk": {
+          "name": "draft_gate_exempt_rfp_id_rfp_opportunities_rfp_id_fk",
+          "tableFrom": "draft_gate_exempt",
+          "tableTo": "rfp_opportunities",
+          "columnsFrom": [
+            "rfp_id"
+          ],
+          "columnsTo": [
+            "rfp_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
     "extracted_fields": {
       "name": "extracted_fields",
       "columns": {

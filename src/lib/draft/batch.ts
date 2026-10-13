@@ -16,6 +16,7 @@ import { checkAnswer } from "./check-answer";
 import { byWeight, scoringWeights } from "./bid-context";
 import { summaryKind } from "./summary";
 import { linkReworded, sameAnswerSource, copySameAnswer } from "@/lib/write/reworded";
+import { heldByList } from "@/lib/extract/list-gate";
 
 /**
  * WO-draft item 5. Sequential on purpose: one laptop, one SQLite file, and a
@@ -64,7 +65,9 @@ export interface DraftAllResult {
  */
 export function requirementsNeedingDraft(db: Db, rfp_id: string) {
   const declined = draftDeclines(db, rfp_id);
-  return requirementsWithoutAnswer(db, rfp_id).filter((r) => !declined.has(r.requirement_id));
+  // D-196: a question whose list waits on a person's confirm isn't drafted with the rest.
+  const held = heldByList(db, rfp_id);
+  return requirementsWithoutAnswer(db, rfp_id).filter((r) => !declined.has(r.requirement_id) && !held.has(r.requirement_id));
 }
 
 function requirementsWithoutAnswer(db: Db, rfp_id: string) {

@@ -20,6 +20,7 @@ import { sentBackNote } from "@/lib/write/answers";
 import { cleanAnswerIds } from "@/lib/write/clean-approve";
 import { lastTime } from "@/lib/write/last-time";
 import { sameAnswerSource, sameQuestions } from "@/lib/write/reworded";
+import { heldByList, listHold } from "@/lib/extract/list-gate";
 
 /**
  * WO-ask step 2 (S2e-2): what each Drafting act's card says before anyone presses it, and what it
@@ -63,7 +64,7 @@ export function draftHeld(db: Db, q: Question, a: Answer | undefined): string | 
 
 /** The card for one draft. A person at the page's Redraft may draft any answer, as the run lets them (#513 review), so only other callers are held. */
 export async function draftPreview(db: Db, i: { rfp_id: string; requirement_id: string }, by: { via: Via }): Promise<Preview> {
-  const refusal = draftingRefusal(db, i.rfp_id);
+  const refusal = draftingRefusal(db, i.rfp_id) ?? (currentResponse(db, i.requirement_id) ? null : listHold(db, i.rfp_id, i.requirement_id));
   if (refusal) return nope(refusal);
   const q = questionOf(db, i.rfp_id, i.requirement_id);
   if (!q) return nope(NO_QUESTION);
@@ -94,7 +95,8 @@ export function reusePreview(db: Db, i: { rfp_id: string }): Preview {
   if (refusal) return nope(refusal);
   const lt = lastTime(db, i.rfp_id);
   if (!lt) return nope("TSI hasn't submitted to this client before.");
-  const todo = lt.matches.filter((m) => m.sent && !m.rework && !m.drafted).map((m) => m.requirement_id);
+  const held = heldByList(db, i.rfp_id);
+  const todo = lt.matches.filter((m) => m.sent && !m.rework && !m.drafted && !held.has(m.requirement_id)).map((m) => m.requirement_id);
   if (!todo.length) return nope("Every question that matches the last submission already has a draft.");
   return {
     says: `Start ${count(todo.length, "question")} from what was sent in ${lt.bid.rfp_name} (${lt.bid.year}), each as a draft that is checked and approved like any other`,
@@ -133,7 +135,7 @@ export function restorePreview(db: Db, i: { rfp_id: string; requirement_id: stri
 }
 
 export function copyPreview(db: Db, i: { rfp_id: string; requirement_id: string }): Preview {
-  const refusal = draftingRefusal(db, i.rfp_id);
+  const refusal = draftingRefusal(db, i.rfp_id) ?? listHold(db, i.rfp_id, i.requirement_id);
   if (refusal) return nope(refusal);
   const q = questionOf(db, i.rfp_id, i.requirement_id);
   if (!q) return nope(NO_QUESTION);
