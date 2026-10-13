@@ -3,6 +3,7 @@ import { Meter } from "@/components/tsi/meter";
 import { TextLink } from "@/components/tsi/text-link";
 import { monthDay } from "@/lib/format/date";
 import type { OverviewAnalysis } from "@/lib/rfp/overview";
+import { cn } from "@/lib/utils";
 import { SystemMark } from "./system-mark";
 
 /**
@@ -26,7 +27,7 @@ export function Analysis({ analysis, rfpId }: { analysis: OverviewAnalysis; rfpI
         <p className="text-meta text-muted-foreground">
           {analysis.made_at && <>From the decision package, {monthDay(analysis.made_at)}. </>}
           {analysis.stale && <>Fields or gates changed since. </>}
-          <TextLink href={decision} className="underline">
+          <TextLink href={decision} inline>
             Open Decision
           </TextLink>
         </p>
@@ -39,7 +40,8 @@ export function Analysis({ analysis, rfpId }: { analysis: OverviewAnalysis; rfpI
                 <span className="text-meta text-muted-foreground">{d.name}</span>
                 {d.level && <span className="text-title-sm font-semibold">{d.level}</span>}
                 {d.gate && <GovernanceChip family={d.gate.family} label={d.gate.text} className="w-fit" />}
-                {d.reason && <p className="line-clamp-3 text-table text-pretty text-muted-foreground">{d.reason}</p>}
+                {/* With no level, the reason takes the level's place and reads in the foreground, not alone and muted. */}
+                {d.reason && <p className={cn("line-clamp-3 text-table text-pretty", d.level && "text-muted-foreground")}>{d.reason}</p>}
                 {d.score !== null && <Meter value={d.score} max={5} label={`${d.name} score`} valueText={`Score ${d.score.toFixed(1)} of 5`} barClassName="w-14" className="mt-auto pt-1" />}
               </li>
             ))}

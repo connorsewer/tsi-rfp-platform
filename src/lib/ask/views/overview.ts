@@ -48,7 +48,7 @@ export const overviewView = defineView({
             win_themes: analysis.themes.map((t) => outside("buyer_file", t)),
           }
         : null,
-      system_noticed: ov.noticed.map((f) => ({ finding: outside("buyer_file", f.text), rests_on: f.sources, at: f.at, where: f.where, opens: f.href })),
+      system_noticed: ov.noticed.map((f) => ({ id: f.key, finding: outside("buyer_file", f.text), rests_on: f.sources, at: f.at, where: f.where, opens: f.href })),
       next_up: {
         acts: ov.next.items.map((a) => ({ act: outside("buyer_file", a.title), detail: outside("buyer_file", a.detail), when: a.when, where: a.where, yours: a.yours, opens: a.href })),
         waiting_on_others: outside("buyer_file", ov.next.waiting),

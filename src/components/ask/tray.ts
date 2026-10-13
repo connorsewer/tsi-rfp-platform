@@ -9,7 +9,7 @@ import type { Pin } from "./open-ask";
 export const TRAY_MAX = 8;
 
 /** What each kind's chip calls it. */
-export const KIND_WORD: Record<Pin["kind"], string> = { rfp: "RFP", task: "Task", milestone: "Milestone", question: "Question", library: "Library" };
+export const KIND_WORD: Record<Pin["kind"], string> = { rfp: "RFP", task: "Task", milestone: "Milestone", question: "Question", library: "Library", finding: "Finding" };
 
 /** The tray with `added` in it: a record already there stays where it is; past the cap the oldest comes off, and is returned. */
 export function pinInto(tray: readonly Pin[], added: readonly Pin[]): { tray: Pin[]; dropped: Pin[] } {

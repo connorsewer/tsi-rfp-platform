@@ -22,7 +22,7 @@ export interface AskOpening {
 
 /** A record pinned to Ask (R2): its kind and id, its RFP for the kinds on one, and the name its chip shows (never sent). */
 export interface Pin {
-  kind: "rfp" | "task" | "milestone" | "question" | "library";
+  kind: "rfp" | "task" | "milestone" | "question" | "library" | "finding";
   id: string;
   rfp_id?: string;
   label: string;
