@@ -1,5 +1,6 @@
 import { answeredCount } from "@/lib/decide/kickoff";
 import { planPage } from "@/lib/decide/plan-page";
+import { drafterReads, drafterReadsSentence } from "@/lib/draft/reads";
 import type { FormLine } from "@/lib/extract/required-forms-view";
 import { actorName } from "@/lib/shell/people";
 import { outside } from "../untrusted";
@@ -13,6 +14,7 @@ export const planView = defineView({
     const p = planPage(db, params.rfp_id, viewerOf(db, principal));
     if (!p) return null;
     const { rfp } = p;
+    const reads = drafterReads(db, params.rfp_id);
     const name = (id: string | null) => (id ? actorName(id, p.names) : null);
     // A form's name and condition are the buyer's words, read from the RFP's files.
     const form = (f: FormLine) => ({ id: f.id, name: outside("buyer_file", f.name), provided: f.provided, only_if: outside("buyer_file", f.condition) });
@@ -50,6 +52,8 @@ export const planView = defineView({
         read_as_requirements: p.forms.requirements.map(form),
       },
       kickoff: p.kickoff ? { answered: answeredCount(p.kickoff.answers), of: p.questions.length, recorded_by: name(p.kickoff.recorded_by), recorded_at: p.kickoff.recorded_at } : { waived: p.waived },
+      // D-194 3d: the page's own sentence on what the next drafts will read about the bid.
+      drafts_will_read: reads && drafterReadsSentence(reads),
     };
   },
 });
