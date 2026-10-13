@@ -21,6 +21,7 @@ import { flagPhrase, stripMarkers, unbackedSentences } from "@/components/write/
 import { AnswerList } from "@/components/write/answer-list";
 import { type OwnerPerson } from "@/components/write/owner-sheet";
 import { ListActs } from "@/components/write/list-acts";
+import { DrafterReads } from "@/components/write/drafter-reads";
 import { WriteSplit } from "@/components/write/write-split";
 import { OwnerPicker } from "@/components/library/detail/owner-picker";
 import { ExpertLine } from "@/components/write/expert-line";
@@ -339,6 +340,7 @@ export default async function WriteAnswersPage({
               status={`${remainingHint} · ${unassigned === 0 ? "every question has an owner" : `${rows.length - unassigned} of ${rows.length} with an owner`}`}
               remaining={remaining}
               cost={perDraft ? `about ${usd(perDraft * remaining)}` : null}
+              reads={<DrafterReads db={db} rfpId={rfp_id} />}
               running={drafting}
               draftAll={draftRemainingAnswers}
               stop={stopDraftingRun}

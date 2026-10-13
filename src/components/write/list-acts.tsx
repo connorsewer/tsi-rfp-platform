@@ -32,6 +32,7 @@ export function ListActs({
   status,
   remaining,
   cost,
+  reads,
   running,
   draftAll,
   stop,
@@ -47,6 +48,8 @@ export function ListActs({
   remaining: number;
   /** Audit M24: what Draft all spends, "about $8.20", asked before it starts. */
   cost?: string | null;
+  /** D-194 3d: what the drafts will read about the bid (DrafterReads), asked beside the cost. */
+  reads?: React.ReactNode;
   running: boolean;
   draftAll: Run;
   stop: Run;
@@ -138,6 +141,7 @@ export function ListActs({
             <AlertDialogTitle>Draft all {remaining}?</AlertDialogTitle>
             <AlertDialogDescription>
               {cost ? `This spends ${cost}. ` : ""}Every question without a draft gets one, and the checks read each draft as it lands. Nothing is approved.
+              {reads && <> {reads}</>}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
