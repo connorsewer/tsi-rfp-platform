@@ -16,7 +16,9 @@ import { tourHref } from "@/lib/tour/steps";
 import { askOn } from "@/lib/ask/flag";
 import { waitingConversations } from "@/lib/ask/waiting";
 import { conversationsFor } from "@/lib/ask/store";
+import { overviewMoves } from "@/lib/rfp/overview";
 import { askEnded, askRunning } from "./away";
+import { hiddenRfp } from "./missing";
 import type { AskEnded, AskRunning } from "./away-words";
 
 /**
@@ -29,6 +31,8 @@ export interface ShellState {
   counts: RailCounts;
   rfpId: string | null;
   rfpName: string | null;
+  /** The RFP's whole name, for a pane wide enough to show it (Ask's empty state at full size). */
+  rfpFullName: string | null;
   itemId: string | null;
   itemTitle: string | null;
   jobs: string[];
@@ -46,6 +50,8 @@ export interface ShellState {
   askRunning: AskRunning | null;
   /** R10: how the turn the browser watched running came out (`watch`), matched by its id. Null until it ends, and while Ask is off. */
   askEnded: AskEnded | null;
+  /** D-193: Ask's empty-state suggestions for this page, where it has its own (the RFP's Overview). Null elsewhere, and while Ask is off. */
+  askMoves: string[] | null;
   /** Sidebar v2: the rail's "Your RFPs", sorted by what needs the person (rail-rfps.ts). */
   railRfps: RailRfp[];
   /** Whether those are every live RFP (a super admin's) rather than the person's own: the group's name says which. */
@@ -107,6 +113,7 @@ export function shellState(db: Db, path: string, actorId: string | Viewer, acts?
     counts: railCounts(db, actorId, now, mine),
     rfpId,
     rfpName: rfp ? rfpShortName(rfp) : null,
+    rfpFullName: rfp?.rfp_name ?? null,
     itemId,
     itemTitle: item ? (item.title.length > 60 ? `${item.title.slice(0, 58).trimEnd()}…` : item.title) : null,
     jobs: running.map((j) => j.progress_message ?? `${label(j.kind)} running`),
@@ -115,6 +122,7 @@ export function shellState(db: Db, path: string, actorId: string | Viewer, acts?
     askWaiting: waiting[0] ?? null,
     askRunning: asking ? askRunning(db, me.actorId) : null,
     askEnded: asking && watch ? askEnded(db, me.actorId, watch) : null,
+    askMoves: asking && rfpId && /^\/rfps\/[^/?#]+\/overview(?:[?#]|$)/.test(path) && !hiddenRfp(db, rfpId, me.actorId) ? overviewMoves(db, rfpId) : null,
     railRfps: railRfps(db, actorId, mine, now),
     railRfpsAll: asViewer(actorId).keeper,
     railConversations: asking ? railConversations(db, me.actorId, waiting) : [],

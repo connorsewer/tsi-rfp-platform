@@ -1,0 +1,79 @@
+{
+ "key": "b0b47b14a4f043d7bb0a7154c6035610",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0150717a73b09c26006acd83c53abc87d2a58507a7c7c96489",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0150717a73b09c26006acd83c53abc87d2a58507a7c7c96489",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0150717a73b09c26006acd83c53abc87d2a58507a7c7c96489",
+   "delta": "The RFP asks for three forms with the bid: **Appendix A Questionnaire** in its original format, a **signed Form of Proposal (Appendix B)**, and a **completed Pricing Schedule (Appendix C)**. [[⟨id:22⟩]]\n\nRequirements also lists **resumes of key personnel** as an item to provide, but the submission requirements in the RFP file do not name them among those three forms. [[⟨id:9⟩]][[⟨id:22⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0150717a73b09c26006acd83c53abc87d2a58507a7c7c96489",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0150717a73b09c26006acd83c53abc87d2a58507a7c7c96489",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 26090,
+     "noCache": 3,
+     "cacheRead": 25859,
+     "cacheWrite": 228
+    },
+    "outputTokens": {
+     "total": 163,
+     "text": 163,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 26090,
+     "input_tokens_details": {
+      "cache_write_tokens": 228,
+      "cached_tokens": 25859
+     },
+     "output_tokens": 163,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 26253
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0150717a73b09c26006acd83c3445087d2af238eeb76b43c69",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

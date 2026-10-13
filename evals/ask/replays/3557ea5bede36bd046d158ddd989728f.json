@@ -1,0 +1,124 @@
+{
+ "key": "3557ea5bede36bd046d158ddd989728f",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_05293a3acd6d2ce0006acd83cc198887d28d5a8c4832f72c82:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_05293a3acd6d2ce0006acd83cc198887d28d5a8c4832f72c82",
+     "reasoningEncryptedContent": "gAAAAABqzYPMFX1yoP1TH_4xzJpjfcp86O8VAnZQGHS_4ElFMyc_1nvLdpihk2BvCKxuLqcetJLXypJaU-IZHHIRdudS-VMJDFLw5n08IcfcGbmQjIkyxEAU-bUF15jSS8ctblkEQ4nv2cWdEXXZTm12xvCzDtQKhBoKhCBmUSo7cUj5GI61pLbstdVxjf732u8XrycGMfvrMEy4HXPpTHYBFFPq3IWR95DQK4ukWSV3NfuqOrpBYpO_jt8mzwCsufngw1f-94-7jpkZFf669R8BfBF9E0aD2GBGZBLxF1vlADohg0MW0qlW-cFRsBpXKZnXm6YXvbIiy07gLSFo7uIr43VDZY963izhztjpGfdpcyGfCWiylWjq7A7dglD83WFuImkOh43TWRV0S9FtLNAtl6BKEdaLEFOfEELAPnf-x8vQTr6iPUgErCyNhyZSRg-6ubUcV3sQKdrUH1LbnYZVo_mQuknI3t8XmQbxEPM0tN4LTyHnuCWja6sB4Kdm33FJ_jLmFYW5pLdmqAeMe6GiQFh_-F15tkbuY8o74DaQoAsUwF0oQ7aS7MaE-ODVZjoQzzqnuFn1MTFi8Vjw4f8FgoIy-FO7c7nO2Wzt1U5qFU4rMVb5gFQchN04PX_C6ivsVbTz6gsycX4QuuWiTCVQ031NhYd_QpmIWUL7Tcyc62H0ksnUSg3Kx1NC2ZWkGosKGXxme_Z4PrkXOREu5ixb7TPgUi9XbwRDt2LFc6L2XeVcJK-Dz6cWcXD8HBwADtd-lDOYPNdr8gOPNa3P-9TFHQKdhYF678LO5bb1iGPPLIKu0XGZQvYy8Qi79U8RuTj8V6veJ7PkuGUztlyOhtkfrjLncGAb7MwmiHdAHTrfwTByRjpQIi3IW1f5labJZ7gSBA3Js3E5RxQ_nKM8DzhmfV89fMjXscVALOll_YwGXoNo9UYyLz7-nR574ETSzftsAab8WCsSz4rlCsUvljIXzMXkRzPNnItlEN4hk0lSF03XtIEhOpXnTTvgNIAVSPiDRIGhKjebV3vQQmvY4wSgu4mUQFHcW69kC2C12p8H4PwDVLc3zuMgx0R3GreJqDVhyPttuiTGoYQxQogppx0Sz6TN7MZEhoJc_Jxa7KBwtjoVjekk5q8mcHCW1Ea10L9QLI5n4ihADf71yREHnaBPAXu99QznJSo1E6VvFaaMW9KsufDJfvSJmjaLrdijdAQy4Ggv62se"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_05293a3acd6d2ce0006acd83cc198887d28d5a8c4832f72c82:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_05293a3acd6d2ce0006acd83cc198887d28d5a8c4832f72c82",
+     "reasoningEncryptedContent": "gAAAAABqzYPNuQkFCIVaNDxPAaX3Dw-GGwJIKCfk_xVy0HRx4wzzq4GCgq-p177wARLTYDk1GEoYoqdx76SVAylWwYw5IpKEBS8NwG7t9s8I3OBI5npdSf-ArpggDkwxH1sb6TFfJK2kNy_JbyKGIXAI3_l_nuL2-XMupjirCn3up5jb0Is1amv1WkpzAepK-a_x3JrMPnGqBsJlO3fZYuQc0LPT8sGUWbZx6EZ7vS95zhO6l-FK1XwSUypDcSQUGAcwZc1LTdTkzApQhagMfK-G4VCiVau42t9WjljVqvM6hn7nbK-ATMyX4IrQ1l5L8KNtTsJXaEVVAVg_xVynqNtntdVPBV1ZGdeFY3U5fiK0yv-TKf8Xh9PGXakWzykar9jGsiZuKb2nOe0uq_tmjvoN3vsCp6CCZ1C9huW0mSx3rnAjAXaNKdI6RnETqeTGFj3rr1ZEQsYNDeyzexb96VZDhY-kfPIzQ9WTY86eqR85b4TsXyubhyWYSadBO8_SI1hilp-omBRQYUCxQVMQYN5IQMdGUoBhzxhZIQwkES468lfwJcbOMJgmY0EkKumaQMZfWAK9qnJ7gjHUUgTWtpHWYf7REZL4SR7JfS1P-FkgcxJdmjTwrIsmHZgegPEc-rSH7eVXNNayb8rvIz-E7kaK_9dpbBk4bur6x7WsHPFeiHlXCnKRpv3LVi1ptMNWTbA_RHOJa8WZ7-mBXC_Jch9mmQ_Y8mlGUH55xTm_SsoLlp1y3FBpMMZZ_6ToXeCUdkaUF1FCximHz0ZZ0SHRbd7S7tNTjkSc92dP4yzwxef40Fggl_HOnLXCzhXKsHUigMe_Qq4lvPfrUjAT5hYmRNvo9SQrIpXVv2w93VFn5y06Rs_a32ptv6rr8p9Hm9epynMdPepoK43tdw-qYSWKvpEt4MtQZk2-svogp58TO74kEbDamiacLoivxnW-_tjfV5NszsX7lu2QF_mCz-HHu5WfBaF5EUNJ65tbavk8b0UkxR1rp4AoCAPSQYHHxWBuHFzQ_Tb9qpTLCI8XNBApVnBo228fxchg6oKtwdybOKufCDItpmxXe-lVqiKpiD1SmYa8wClmstpZE2bCZEh1fzoq_mWFtZIoyEg4fTOXEWJs7rct9pJqC3dSgTFdtp_GmB68Pbb3J8-4G2UrnKsglqjNjokaCH1KJUMr_q_zhFO2NylChftV2SL4hU7su2eYGL6nLXo__hHa1QQS7V_9v5Oboi_xoZEIRj7YyPAp8WRPjlvSxys0Eo8WNWuUu7G2H05bB1NBdCuUY9mspxbXu3qcNhliKiuFEFr-v4WEgeNEDVUOiLvugOaoJoPL6i1dAuKFE4plj-syghSUPjq6GgKMKY420pZrVHEIrzVZ_ZolJU9TPw4WXrtNbs_mtXVAn_1lB1a5Lv22-5aLeJWUsPk8kDdU71YLLrjoMRcmEy_uV3uWjP-thbHZJYr7rVIYTdjnxHVH5im-yX8Nd94pczzPoFJM5_fR_P-ifwMc2Urwk8xv11RazzGjwAhw5HYB8f8v9RtMx7uRvwDJxBm_5ZoisVFGlKhwqLaWIjriTmihl5nlLYdtztMBxyCNvEXq9rCYBSGyKIA5PNRwX0HJdkEWfkA2d5XCqM8WyVJNB056DlU7f2IOAmFkQEA7R9pQc_aoByek7o-KgGzRpHABynPqt1PH82ViwKYhIPsdXN0zE7J9oiXlPK_4-rK2eb2-vWoiw77eKtcOqQNSprtXJWBHlJsw3ys0jysASVe9Nl0rWWo0vsjqkAyM2xwim61dzfo9LYytkqHr_Tc3BdOI3A8gv8L8QDpIl7G6lyBJIjNhd9YAhgZ1zJx14TQsVVqLd6kcz_SN0xT312sRyx4_VatA3SDFtbefqFDh3d9eH2o0QKfF3hfbihlP-1nkjIABT92UTbeuNDYI"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_pPVrPe7RcKQUc9p0VD3mkKoS",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_pPVrPe7RcKQUc9p0VD3mkKoS",
+   "delta": "{\"path\":\"/people\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_pPVrPe7RcKQUc9p0VD3mkKoS"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_pPVrPe7RcKQUc9p0VD3mkKoS",
+   "toolName": "page_read",
+   "input": "{\"path\":\"/people\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_05293a3acd6d2ce0006acd83cd33f887d28f13634af7aa4f40"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_s9uOBegMQGPiCJYFmXTPJVqn",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_s9uOBegMQGPiCJYFmXTPJVqn",
+   "delta": "{\"path\":\"/rfps/⟨id:1⟩/plan\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_s9uOBegMQGPiCJYFmXTPJVqn"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_s9uOBegMQGPiCJYFmXTPJVqn",
+   "toolName": "page_read",
+   "input": "{\"path\":\"/rfps/⟨id:1⟩/plan\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_05293a3acd6d2ce0006acd83cd340887d2ac29dc2c8d9f7064"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23172,
+     "noCache": 3,
+     "cacheRead": 22286,
+     "cacheWrite": 883
+    },
+    "outputTokens": {
+     "total": 119,
+     "text": 81,
+     "reasoning": 38
+    },
+    "raw": {
+     "input_tokens": 23172,
+     "input_tokens_details": {
+      "cache_write_tokens": 883,
+      "cached_tokens": 22286
+     },
+     "output_tokens": 119,
+     "output_tokens_details": {
+      "reasoning_tokens": 38
+     },
+     "total_tokens": 23291
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05293a3acd6d2ce0006acd83ca84a887d2813da15071f8863c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

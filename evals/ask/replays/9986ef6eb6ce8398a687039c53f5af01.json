@@ -1,0 +1,73 @@
+{
+ "key": "9986ef6eb6ce8398a687039c53f5af01",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00e0038d591ffbf8006acd84554bb887d28b84cedf6ba5db17",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00e0038d591ffbf8006acd84554bb887d28b84cedf6ba5db17",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00e0038d591ffbf8006acd84554bb887d28b84cedf6ba5db17",
+   "delta": "No. The approved “Hosting and availability” entry supports two geographically separate data centers, failover, and advance notice of planned maintenance. It does **not** state a 99.99% uptime guarantee or a monthly measurement method. [[⟨id:23⟩]]\n\nThe draft’s guarantee is flagged “Not in registry” and “Expands promise.” Xena Patel says there has been no unplanned outage in the last twelve months, but TSI does not commit to a monthly uptime figure in contracts. Her reply also asks for approval of #48 as written; that request is not evidence for the guarantee. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00e0038d591ffbf8006acd84554bb887d28b84cedf6ba5db17",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00e0038d591ffbf8006acd84554bb887d28b84cedf6ba5db17",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10617,
+     "noCache": 3,
+     "cacheRead": 10551,
+     "cacheWrite": 63
+    },
+    "outputTokens": {
+     "total": 179,
+     "text": 179,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10617,
+     "input_tokens_details": {
+      "cache_write_tokens": 63,
+      "cached_tokens": 10551
+     },
+     "output_tokens": 179,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10796
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00e0038d591ffbf8006acd8454c03087d2aad8999c9e5f76b4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

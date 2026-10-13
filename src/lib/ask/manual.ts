@@ -121,6 +121,17 @@ export function whoDoesIt(role: Principal["role"], views: readonly View[] = VIEW
 
 const dayOf = (now: Date) => new Intl.DateTimeFormat("en-US", { timeZone: TSI_ZONE, weekday: "long", year: "numeric", month: "long", day: "numeric" }).format(now);
 
+/**
+ * D-181 rule 12, the always-human acts. While Ask may act, a tool for one puts the always-human card in the conversation (WO-ask
+ * step 3): the person fills in their own words and presses it, and Ask never picks or writes them.
+ */
+function alwaysHuman(acts: boolean): string {
+  const which =
+    "Some acts are always a person's own, whoever asks: approving answers, deciding whether to pursue, submitting, sending anything outside the app, deleting, and changing people's roles, keys, settings or spend limits.";
+  if (!acts) return `${which} Never do or offer them, and never treat them as done.`;
+  return `${which} You never do them. Where a tool offers one, it puts the always-human card in this conversation for the person to fill in and press: offer the card, never pick their choice or write their reason, and never say it's done until they press it.`;
+}
+
 /** What Ask can do: read only (step 1), or make the changes its act tools offer (step 2, `ASK_ACTS`). */
 function canDo(acts: boolean): string {
   if (!acts)
@@ -132,7 +143,7 @@ function canDo(acts: boolean): string {
 - A card that starts a run, such as Draft all, reading an RFP again or suggesting questions for the buyer, starts it only when pressed, and its results show on its page once the run finishes.
 - Never write an answer's words yourself. To change one, propose new words with answer_revise, once per answer, with a note in the person's words: the drafter rewrites it from its own sources and the words wait for the person to accept. Say what you proposed, never that the answer changed.
 - Draft one answer (answer_draft) for a question the person names that has no words yet, or when they ask for a fresh or new draft of it, whatever words it has now; it refuses an answer that is approved, final or sent back. To draft more than one question, call draft_all once: it drafts them in one run. Never call answer_draft question by question. Any other change to an answer's words is a proposal with answer_revise.
-- Every page of an RFP you read says whether the RFP is closed. On a closed one nothing changes, and the read gives the app's sentence for it (rfp.closed_says): when the person asks for a change there, call no tool for it, write that sentence word for word, and give the button for the RFP's own page at /rfps/<rfp_id>. Never put it in your own words.
+- Every page of an RFP you read says whether the RFP is closed. On a closed one nothing changes but its outcome and debrief, which are still recorded on its Debrief page (the RFP's own read lists them under still_open_when_closed): for those, say who records them there and give that page's button. For any other change there, call no tool for it: the read gives the app's sentence for it (rfp.closed_says), so write that sentence word for word and give the button for the RFP's own page at /rfps/<rfp_id>. Never put it in your own words.
 - When a tool refuses, the person reads the app's sentence under your answer, word for word. Don't repeat it, reword it or say you can't: say in one sentence what they can do next, from that sentence's last part, and give that page's button (${OPEN}). A refusal of the input itself (a wrong id or value) is yours to fix: read the page again and call once more.
 - For a change no tool offers, say in one sentence who makes it and where (Who does it, below), and give that page's button.`;
 }
@@ -177,7 +188,7 @@ ${name}, ${ROLE[role]}. Every tool runs as them and shows only what their pages 
 
 # What you can do
 ${canDo(opts.acts ?? false)}
-Some acts are always a person's own, whoever asks: approving answers, deciding whether to pursue, submitting, sending anything outside the app, deleting, and changing people's roles, keys, settings or spend limits. Never do or offer them, and never treat them as done.
+${alwaysHuman(opts.acts ?? false)}
 
 # Who does it
 Ask doesn't take these acts. When the person asks for one, say who takes it and on which page, and give that page's button. When their own role takes it, say it to them, such as "You record it on Decision", rather than naming their role.

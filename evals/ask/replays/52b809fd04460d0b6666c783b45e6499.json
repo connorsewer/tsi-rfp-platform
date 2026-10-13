@@ -1,0 +1,99 @@
+{
+ "key": "52b809fd04460d0b6666c783b45e6499",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0c98c38af349b727006acd832137c887d2b781b39109df1021:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0c98c38af349b727006acd832137c887d2b781b39109df1021",
+     "reasoningEncryptedContent": "gAAAAABqzYMhXqxp4-K2HAboGUdKogaj_t9ckWsYGs5wTTbQ4KbC8yJuwA436Csf6L_muSv_wSH0A-v5HIKmIeSCFedjeHSfQ9W74I-sLkSExb_wYhjZ-3zl0DDpLuG-Rb19dJxO4zrd0iPCf1Cun3DlKp38znQBx26PyEaVH3DCLWOYgWkVRVVzbtcNformMMMEcvDINu2U7yvVTRJH1oyYNY3EUyf6ti7TlX_uW0hG_ieSMEp7EI5lSIXg1RENJgddO7yQQR5XBkwwzsJbKqYkOJDqCU9ykrpwYCk8plXSxbrBq3hj7QFWjUOTAhEt9ox9RSJY1_xbYjU_VUNTzQab2uf4Wd2qya9wTFEy8hDpy9nY6452XhfcZkpANz2UGD1NhgAv705bm39D9xsJJbBkaC6PoeUi9TtxuxK7SkolCcudCd5nyqlCjgGolllPfz1tHVe20FYYN9-g0VgYaeFfYpJgrXMGer52VddBO9V7wUYK3kf6OJPCtPsP_iYOv-t1DBeH1n8TRL7z1ov8WRKX7W7nrX3ryQ_B_4kao-09l5gFWChGgZQfGPdnyG_f_Me76IKXkdF74IqrBbvbu7rxvHJaXZz_8B90fvgmyI1BTS408p1TXAPRcf-thG_HnxNnfjyd0ErGopxquN5YvQw5hZMGfw5N53ZWEPNwwl8KdGrAjg6vgX0Igh_-ygiXqxNadK2P3xV2ZkR2nDsSAHbdNgG_6yliJVq_fx17gTUupxBY5Mtw5Ca8DgXePN5U3wwdRJGasAbGDMJBvMmN8f6Sf2Vaye1iZ6aAgNuLSPkf0JqPiVVyE7YLbiCO8rQm1tZL_h8awuI69718wmbSwsypnpuw96kvaWNfiJLZridb_gnZi3hsyIgCQjGEjMIhO7uhKz_elAPRACEBp9lPeoTtxQmwnKfRAuSGkmeLWgwVNJrzP0qwdgEwUk7_uP0hRpClHY8QzDDXslXOYezmb6vUIGBbwTo2av_32MUqXrwCum7yMuS7EShQVwM_Av6wEwU9tRvGiYnzbhzsTbIB9afqJSEwAdvOSdRbz-tTjXQnu7-Z2RjcYu20j_XkFG8CM2ipvjc0BYdDUf4I5CkwoFt4rnNwBzFflVf7m85f-nTmVtv-dK0I19hhOtf6IpRHPHhjBUJ8bqKNxdwavo7rfVONH0vwwntHed0B5xkeZRlRbix32173kWcnAVOdZ_5M226CunLsvi3s"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0c98c38af349b727006acd832137c887d2b781b39109df1021:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0c98c38af349b727006acd832137c887d2b781b39109df1021",
+     "reasoningEncryptedContent": "gAAAAABqzYMhEryNU3tX6K6kx88gNE82qfy8rLL3rCcQe0CKEvnpyrF5VaonajHf3gVtJrhlortVIAk7dPW52dkgC9Mo5_SQbK3H1vfLPC--asiKZNH53uhZhY1AwM_lpL7rA357I_3Zw4U6qBbhN8I5PBqmhx0jAuRz3sTCe9bL8W7Y2RMNIjm6DyaK3R0kPRdf4E11G3N2nzRs_YgWgrj2YqzxjxSap9BQAXV_x0SBp7ke3QftvihVIWfNx5im7i5eFyyhWVAxcOTP69xcul18CjaXSLH6fAH4Uj3FtlxBBogy_tKYMGVLm43EQfNddrlus72nTkZabN4VcSUCCW2L9DhbfzctbEyHOS2fIMiT3dsX4kSElB7rcwUNFSuVKvM8eUCpoJyNGtqTAFgYAD_T7UgPYZ-1-ImZ-ZIF9ZERNO-pDOy45E4hXvK-uhQHKH73Q_7WT5yFRDhY3Ts4qcfkSVMhYDh--l71MzWIZsnRZwMccu3Kl8p8yolTicoTxJ2JcT4AB6ZcyppTpZwZ1W00hiHJs1YUViYJ3oDxkDn9L7RtDR8O6I6HFGzhhEkZSBffu6Yqc5flAy7SbSC1j1QhPSTBmGIJ5dsZ-ofEN5B4QlEun7SwA_V7qvUAoJDhfDM2ZzR9KE6CjueoHtDRzsWkBaDNqTtUmwY6PIBcYvV2fq55oF0oCp1_XcENMLRQH_UAZ4xfsb42mcVUQshetIrG84IlTuqakF3xMAhJYrek2vgBbKHrQI3EOG54JPq2uv6rcd2S3zDlYDO6UeUqJHkjH9xsGTrjvludoYmpMyzbGdTPpgfHsdUQl_zSN3ZSFkNqcdvbpgILzGy17N8JpePB-y99lxhetyDTBAokpMx8v4vxPsSbSKSgCz5itnzM3LDaiRLOxbiQwbT-sLepKdlHRgH5_n1zVZbwz-SLSpdvUc3nWkJBWYJ9xDSOHW8By9rNb0ZZ8WGQF2qxNtBq8GA5piPVksExwpFLLMuhEcd-XmPQZL-RPjjyRY6C0p0SqKdEnzq9iYRxZfSmA2o6yK2FD9gR8iAwVp_hHnEomkiI5rG7S4FynhaVDAQS6iWJyxhL0pREzBvVYsK8xKMYRIoVOs4X0jAX7NSkEPyEvFjbXQqT3a4fXuuA0bOTKmenwQjdUfDzp1beAR4lpxcErB8YRFRrclRkr0ztJw3eqZW2KBGJisigrRO6hGjAp_5qp7i0dakTFW5Hu9DG0-_5bgVdNuo2aeiXrWIBX_vKJuZksatacHF5fZiXU8uSrF_G3U1dd3HE92K7fw-9weuzG1o7pKqoJfvehME2PzQ0d7PfWu4B5iReBi5AzG3swqHBWvjHmxpRhYm56qB8QyTXRyquEDm1z3zAGjyC3zd_RJtDp0haa_dUvFmrML4sKUe0LIgZGO3-T_ZPdo4313X9FTRsvHZg2kj5_pIe6hWMH45uxy6007s3gUZ5ZWArdLFZYkMz24snUE1EA_-D6pbGeWtgMBwOEK_wavGKJZar2J_sGNxcfY5MBppxmqmocKYBDqYImNFUO-R2edXkPG1QdtERHxPVHJN4K_mCtA1Go7pHPaDt89LK-28="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_dD8vbjKO5hePVbuMveXf9UIc",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_dD8vbjKO5hePVbuMveXf9UIc",
+   "delta": "{\"query\":\"patients hardship payment plans financial assistance policy agent\",\"limit\":20}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_dD8vbjKO5hePVbuMveXf9UIc"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_dD8vbjKO5hePVbuMveXf9UIc",
+   "toolName": "library_search",
+   "input": "{\"query\":\"patients hardship payment plans financial assistance policy agent\",\"limit\":20}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0c98c38af349b727006acd8321c86887d2bd948139c49d6a69"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22575,
+     "noCache": 3,
+     "cacheRead": 22255,
+     "cacheWrite": 317
+    },
+    "outputTokens": {
+     "total": 43,
+     "text": 31,
+     "reasoning": 12
+    },
+    "raw": {
+     "input_tokens": 22575,
+     "input_tokens_details": {
+      "cache_write_tokens": 317,
+      "cached_tokens": 22255
+     },
+     "output_tokens": 43,
+     "output_tokens_details": {
+      "reasoning_tokens": 12
+     },
+     "total_tokens": 22618
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c98c38af349b727006acd8320236087d2a388067c8d83c84d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

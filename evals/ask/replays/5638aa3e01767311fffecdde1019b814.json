@@ -1,0 +1,79 @@
+{
+ "key": "5638aa3e01767311fffecdde1019b814",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c908bba9e1da49e006acd8477017087d2ac0a6543fc0a51a6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c908bba9e1da49e006acd8477017087d2ac0a6543fc0a51a6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c908bba9e1da49e006acd8477017087d2ac0a6543fc0a51a6",
+   "delta": "Five answers are still empty. Press the card to draft them from the library in one run, at an estimated cost of $0.20 charged to you. Nothing has been drafted yet. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c908bba9e1da49e006acd8477017087d2ac0a6543fc0a51a6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c908bba9e1da49e006acd8477017087d2ac0a6543fc0a51a6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 24938,
+     "noCache": 3,
+     "cacheRead": 24777,
+     "cacheWrite": 158
+    },
+    "outputTokens": {
+     "total": 76,
+     "text": 76,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 24938,
+     "input_tokens_details": {
+      "cache_write_tokens": 158,
+      "cached_tokens": 24777
+     },
+     "output_tokens": 76,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25014
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c908bba9e1da49e006acd847555f887d29e051615e8e00403",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

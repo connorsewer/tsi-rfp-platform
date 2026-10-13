@@ -1,7 +1,8 @@
 import { tool, type ToolSet } from "ai";
 import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
-import { cardable, mintCard, type Minted } from "@/lib/actions/cards";
-import { refreshOf, runAction, type ActionDef, type ProposeResult, type Who } from "@/lib/actions/define";
+import { keptOutcome } from "@/lib/actions/calls";
+import { cardable, confirmable, mintCard, type Minted } from "@/lib/actions/cards";
+import { contextInput, refreshOf, runAction, type ActionDef, type PersonField, type ProposeResult, type Who } from "@/lib/actions/define";
 import type { Principal, ToolCall } from "@/lib/actions/principal";
 import { isActionRefusal, refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import { refusal } from "@/lib/actions/refusals";
@@ -22,8 +23,10 @@ import type { TurnMemo } from "./view";
  * D-181's press rule: a do act with no reverse is never run by Ask; it is drawn as a card the person
  * presses. So Ask runs an act itself only when Undo this turn can reverse it (`undo: "reversed"`).
  * Every other do act, and every show act, goes on a card: the act still runs exactly as defined, but
- * a person pressed it. A card needs a preview, so an act without one has no tool yet. Confirm acts
- * wait for step 3's always-human card, and line acts have no tool: Ask takes the person to the page.
+ * a person pressed it. A card needs a preview, so an act without one has no tool yet. A confirm act
+ * that names its person fields goes on the always-human card (step 3, `confirmable`): its tool takes
+ * only the context, and the person fills their own fields and presses. Line acts have no tool: Ask
+ * takes the person to the page.
  *
  * An act that proposes words (`proposes`, S2b) changes nothing: its run leaves a proposed change the
  * person reads in the conversation, can edit, and accepts or rejects there, as on Draft › Changes.
@@ -38,15 +41,20 @@ import type { TurnMemo } from "./view";
  * The turn's memo is cleared before and after each act, so a page read after it sees what it did.
  */
 
-/** How Ask may take an act: run it, put it on a card for the person to press, propose words for the person to decide, or not at all. */
-export type ActWay = "runs" | "card" | "proposes" | null;
+/**
+ * How Ask may take an act: run it, put it on a card for the person to press, put it on the always-human card for the person to
+ * fill and press (`confirm`), propose words for the person to decide, or not at all.
+ */
+export type ActWay = "runs" | "card" | "confirm" | "proposes" | null;
 
-export function actWay(def: Pick<ActionDef, "class" | "undo" | "preview" | "proposes">): ActWay {
+export function actWay(def: Pick<ActionDef, "class" | "undo" | "preview" | "proposes"> & { name?: string; person?: readonly PersonField[] }): ActWay {
   if (def.class === "do" && def.undo === "reversed") return "runs";
   // What it proposes waits for a person in the review, so it is called directly; `defineAction` holds it to a show act with no reverse.
   if (def.proposes) return "proposes";
   // A card shows what pressing does before anyone presses it, so an act needs a preview to go on one.
   if (cardable(def) && def.preview) return "card";
+  // D-181 rule 12: AI never approves or submits on its own; the person does it from the always-human card, in their own words.
+  if (confirmable(def)) return "confirm";
   return null;
 }
 
@@ -74,6 +82,10 @@ const PROPOSES =
   "It changes nothing: the new words wait as a proposed change the person reads in this conversation, can edit, and accepts or rejects. Say what you proposed and that it waits for them; never say the answer changed.";
 const CARD = (def: ActionDef) =>
   `It doesn't run: it puts a card in the conversation saying what it will do, and runs only if the person presses it${def.undo === "none" ? ". The card says it can't be undone" : ""}. Say what it will do, never that it is done.`;
+const CONFIRM = (def: ActionDef) =>
+  `It is always the person's own act, so it doesn't run: it puts the always-human card in the conversation, where the person ${
+    def.person?.some((f) => f.kind !== "leave_out") ? "writes their own words and " : ""
+  }presses it, recorded as theirs via Ask. It can't be undone. Never pick or write what the card leaves to them, and never say it is done.`;
 
 /**
  * What this turn's reads have brought back from outside TSI (oversight M1 on #381). The conversation
@@ -131,6 +143,15 @@ export type ActResult =
   | { ok: true; proposed: { change_id: string; label: string }; waits: string; recorded: { turn_id: string; via: "ask"; marked?: true } }
   | { ok: true; left: { label: string; why: string } };
 
+/**
+ * Whether an act call's kept row (`action_calls.result`) says the act ran: not when the call only made a card, which runs
+ * nothing until the person presses it. A row kept without the tool's result ran.
+ */
+export function ranAct(stored: unknown): boolean {
+  const output = (keptOutcome(stored) as { output?: { ok?: unknown; card?: unknown } } | undefined)?.output;
+  return !output || (output.ok !== false && output.card === undefined);
+}
+
 /** The act tools for one turn: one per definition the person's role may run and Ask may take (`actWay`). */
 export function toolsFor(ctx: ActContext): ToolSet {
   const out: ToolSet = {};
@@ -139,8 +160,9 @@ export function toolsFor(ctx: ActContext): ToolSet {
     const way = actWay(def);
     if (!way || !def.describe || !mayRun(def.who, ctx.principal.role)) continue;
     out[def.name] = tool<unknown, ActResult, Record<string, unknown>>({
-      description: `${def.describe} ${way === "runs" ? RUNS : way === "proposes" ? PROPOSES : CARD(def)}`,
-      inputSchema: def.input,
+      description: `${def.describe} ${way === "runs" ? RUNS : way === "proposes" ? PROPOSES : way === "confirm" ? CONFIRM(def) : CARD(def)}`,
+      // An always-human act's tool takes no field only the person fills (D-181 rule 12): those wait on the card.
+      inputSchema: way === "confirm" ? contextInput(def) : def.input,
       execute: async (input, { toolCallId }) => {
         ctx.memo.clear();
         try {
@@ -180,6 +202,7 @@ export function landsOf(db: Db, actor_id: string, call_id: string): string | nul
 }
 
 const WAITS_CARD = "The person presses the card to run it. Say what it will do; don't say it is done.";
+const WAITS_CONFIRM = "The person fills in the card's own fields, if it has any, and presses it themselves. Say what it will do once they press it; don't pick or write what it leaves to them, and don't say it is done.";
 const WAITS_PROPOSED = "The person reads the proposed words in this conversation and accepts, edits or rejects them. Say what you proposed; don't say the answer changed.";
 
 async function act(ctx: ActContext, def: ActionDef, way: Exclude<ActWay, null>, input: unknown, call: ToolCall): Promise<ActResult> {
@@ -192,7 +215,7 @@ async function act(ctx: ActContext, def: ActionDef, way: Exclude<ActWay, null>, 
   // What the tool returns is kept in the act's own call row, as the model read it, for a Retry after this step is lost (S2d).
   const keep = (output: ActResult) => ({ input, output });
   // A proposal already waits for the person, so a marked conversation's cards rule leaves it as it is.
-  const carded = way === "card" || (way === "runs" && marked && markedActsOnCards());
+  const carded = way === "card" || way === "confirm" || (way === "runs" && marked && markedActsOnCards());
   const failed = (r: ActionRefusal): ActResult => ({ ok: false, code: r.code, error: r.message, fix: FIX[r.code] ?? "Tell the person what stopped it." });
 
   if (carded) {
@@ -200,7 +223,7 @@ async function act(ctx: ActContext, def: ActionDef, way: Exclude<ActWay, null>, 
     const shown = (minted: Minted): ActResult => {
       // A card's sentence can carry a buyer's words (a form's name), which Ask reads labelled, as on the page.
       const says = minted.from ? outside(minted.from, minted.says) : minted.says;
-      return { ok: true, card: { id: minted.card_id, says, undo: def.undo }, waits: WAITS_CARD };
+      return { ok: true, card: { id: minted.card_id, says, undo: def.undo }, waits: way === "confirm" ? WAITS_CONFIRM : WAITS_CARD };
     };
     const minted = await mintCard(ctx.db, def, principal, input, { idempotency_key, keep: (m) => keep(shown(m)) });
     return isActionRefusal(minted) ? failed(minted) : shown(minted);

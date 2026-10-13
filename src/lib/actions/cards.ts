@@ -15,10 +15,10 @@ import { actorName } from "@/lib/shell/people";
 import { sha256Hex } from "@/lib/text/hash";
 import { practiceIds } from "@/lib/tour/practice-scope";
 import { once } from "./calls";
-import { checkAction, refreshOf, runAction, type ActionDef, type ActionPreview, type Who } from "./define";
+import { checkAction, contextInput, refreshOf, runAction, TOKEN_KEYS, type ActionDef, type ActionPreview, type PersonField, type Who } from "./define";
 import { appendEvent } from "./events";
 import { canonical } from "./preview";
-import type { Principal } from "./principal";
+import type { Principal, RationaleFrom } from "./principal";
 import { isActionRefusal, refuse, type ActionRefusal } from "./refusal";
 import { closedRefusal, movedOn, refusal } from "./refusals";
 import { REGISTRY } from "./registry";
@@ -34,14 +34,31 @@ import { REGISTRY } from "./registry";
  *
  * A `show` act gets a card, and so does a `do` act with no reverse (step 2): D-181's do runs with
  * Undo, so one Undo this turn couldn't reverse waits for a person's press instead, and the card says
- * it can't be undone. A `confirm` card is the always-human form (AGENTS.md rule 12, DESIGN.md:326),
- * with its rationale and unpreselected choice, and arrives with it in step 3.
+ * it can't be undone. A `confirm` card is the always-human form (AGENTS.md rule 12, DESIGN.md:326,
+ * WO-ask step 3): Ask makes it with the act's person fields empty (`confirmable`), and only the
+ * person's press fills them, in their own words or picked from the act's list.
  */
 
 export type Card = typeof proposed_changes.$inferSelect & { action: string };
 export type Minted = { ok: true; card_id: string; says: string; from?: ActionPreview["from"] };
-/** `card_id` names the fresh card a "fresh" press made in the old one's place (audit B5). */
-export type Pressed = { ok: true; message: string; refresh: string[]; result?: unknown; version?: number | null; target?: { target_type: string; target_id: string }; card_id?: string };
+/**
+ * `card_id` names the fresh card a "fresh" press made in the old one's place (audit B5). `link` is a link the act made, for the
+ * card's maker alone, shown once as its button shows it (WO-ask step 3, review H1); `result` never holds one.
+ */
+export type Pressed = {
+  ok: true;
+  message: string;
+  refresh: string[];
+  result?: unknown;
+  version?: number | null;
+  target?: { target_type: string; target_id: string };
+  card_id?: string;
+  link?: { path: string; expires_at: string | null };
+  /** The links an act made one per record (`links`) or one per owner (`packets`), each named, for the card's maker alone (review H1). */
+  links?: PressedLink[];
+};
+/** One of several links a press made, shown once in the maker's browser and stored nowhere. `label` names its record or its owner. */
+export type PressedLink = { path: string; expires_at: string | null; label: string | null };
 /**
  * `seen_version` is the version of an answer or entry the person read a text change against; an act card has none.
  * "fresh" makes a stale act card again as things are now, in its place (audit B5).
@@ -60,6 +77,56 @@ const sealOf = (c: Sealed) => sha256Hex(canonical([c.proposed_change_id, c.actio
  */
 export const cardable = (def: Pick<ActionDef, "class" | "proposes">) => !def.proposes && (def.class === "show" || def.class === "do");
 
+/**
+ * D-181: a batch of always-human decisions comes only from the clean answers, so the Library's bulk trust decision has no card;
+ * Ask makes one card per entry, or gives the bulk bar.
+ */
+export const NO_CONFIRM_CARD: readonly string[] = ["library_bulk_decide_trust"];
+
+/**
+ * WO-ask step 3: a confirm act that goes on Ask's always-human card. It names its person fields (`person`, an empty list when
+ * the press alone is the person's word) and draws a preview. Only Ask makes one, in a person's own conversation: `cardable`
+ * is the outside agent's door (`lib/agent/acts.ts`) and stays show and do, so an agent never makes one (D-189).
+ */
+export const confirmable = (def: Pick<ActionDef, "class" | "preview"> & { name?: string; person?: readonly PersonField[] }) =>
+  def.class === "confirm" && !!def.person && !!def.preview && !NO_CONFIRM_CARD.includes(def.name ?? "");
+
+/** The person fields Ask's call named, which only the person fills: a card is never made holding one. */
+function personIn(def: ActionDef, raw: unknown): string[] {
+  const given = (raw ?? {}) as Record<string, unknown>;
+  return (def.person ?? []).map((f) => f.name).filter((name) => given[name] !== undefined);
+}
+
+const filled = (value: unknown) => (Array.isArray(value) ? value.length > 0 : typeof value === "string" ? value.trim() !== "" : value !== undefined && value !== null);
+
+/**
+ * D-181 rule 12: where an always-human act's reason came from, worked out here and never taken from the press: picked from the
+ * act's list when every reason the person gave is one of its `reasons` word for word, else typed. None when they gave no words.
+ */
+export function rationaleFrom(person: readonly PersonField[], values: Record<string, unknown>): RationaleFrom | null {
+  const given = person.filter((f) => f.kind !== "leave_out" && typeof values[f.name] === "string" && (values[f.name] as string).trim() !== "");
+  if (!given.length) return null;
+  return given.every((f) => f.reasons?.includes((values[f.name] as string).trim())) ? "list" : "typed";
+}
+
+/** A link the act made, out of its result: for the card's maker alone, and never left in what the result says elsewhere. */
+function splitLink(result: unknown, labels: ReadonlyMap<string, string> = new Map()): { link: Pressed["link"] | null; links: PressedLink[]; rest: unknown } {
+  if (!result || typeof result !== "object" || Array.isArray(result)) return { link: null, links: [], rest: result };
+  const r = result as Record<string, unknown>;
+  const link = typeof r.path === "string" ? { path: r.path, expires_at: typeof r.expires_at === "string" ? r.expires_at : null } : null;
+  // An act that makes a link per record, or a packet per owner, shows each once: by the record the card listed, or by its owner.
+  const rows = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is Record<string, unknown> & { path: string } => !!x && typeof x === "object" && typeof (x as { path?: unknown }).path === "string") : []);
+  const at = (x: Record<string, unknown>) => (typeof x.expires_at === "string" ? x.expires_at : null);
+  const links: PressedLink[] = [
+    ...rows(r.links).map((l) => ({ path: l.path, expires_at: at(l), label: typeof l.content_item_id === "string" ? (labels.get(l.content_item_id) ?? null) : null })),
+    ...rows(r.packets).map((p) => ({ path: p.path, expires_at: at(p), label: typeof p.reviewer === "string" ? (typeof p.count === "number" ? `${p.reviewer} · ${p.count === 1 ? "1 entry" : `${p.count} entries`}` : p.reviewer) : null })),
+  ];
+  return { link, links, rest: Object.fromEntries(Object.entries(r).filter(([key]) => !(TOKEN_KEYS as readonly string[]).includes(key))) };
+}
+
+/** Whether a card of this act can still be pressed: an act card, or Ask's always-human card. */
+const onCard = (def: ActionDef) => cardable(def) || confirmable(def);
+
 const sameVersions = (a: Record<string, number | string> | null, b: Record<string, number | string>) => canonical(a ?? {}) === canonical(b);
 
 /**
@@ -75,13 +142,20 @@ export async function mintCard<S extends z.ZodType>(
   raw: unknown,
   opts: { idempotency_key?: string; reason?: string; keep?: (minted: Minted) => unknown } = {},
 ): Promise<Minted | ActionRefusal> {
-  if (!cardable(def))
-    throw new Error(`${def.name} is a ${def.class} act; only a show or do act gets a card${def.class === "confirm" ? " until the always-human form arrives (WO-ask step 3)" : ""}.`);
+  const confirm = confirmable(def as ActionDef);
+  if (!cardable(def) && !confirm)
+    throw new Error(`${def.name} is a ${def.class} act; only a show or do act, or a confirm act with its person fields, gets a card.`);
   if (!def.preview) throw new Error(`${def.name} has no preview, so it can't be put on a card.`);
   const preview = def.preview;
 
   const mint = async (): Promise<Minted | ActionRefusal> => {
-    const checked = checkAction(def, principal, raw, db);
+    if (confirm) {
+      // D-181 rule 12: only a person's own conversation makes the always-human card, and never with the person's own fields filled.
+      if (principal.via !== "ask") return refusal("card_confirm_ask_only");
+      const held = personIn(def as ActionDef, raw);
+      if (held.length) return refusal("card_person_field", { fields: held.join(", ") });
+    }
+    const checked = checkAction(def, principal, raw, db, confirm ? contextInput(def as ActionDef) : def.input);
     if (!checked.ok) return checked;
     const input = checked.input as Record<string, unknown>;
     const drawn = await preview(checked.input, { db, principal });
@@ -250,12 +324,15 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
   // A fresh card goes on the maker's turn, in the old one's place: only the maker makes one (audit B5).
   if (body.decision === "fresh" && !mine) return refusal("card_fresh_theirs", { owner: makerOf(db, card.created_by) });
   // The maker presses on the card's turn, so every event the press writes names that turn, as an act Ask ran does (oversight L1 on #381),
-  // and a card from a conversation that read outside text says so on what it writes, whoever presses it.
-  const turned: Principal = agent ? { ...principal, correlation_id: `agent-request-${agent.request_id}` } : mine ? { ...principal, correlation_id: card.batch_id, turn_id: card.batch_id } : principal;
+  // and a card from a conversation that read outside text says so on what it writes, whoever presses it. A card Ask made is Ask's
+  // whatever surface presses it, so its press always runs via Ask (WO-ask step 3, review H1); an outside agent's keeps D-189's record.
+  const turned: Principal = agent ? { ...principal, correlation_id: `agent-request-${agent.request_id}` } : { ...principal, via: "ask", correlation_id: card.batch_id, turn_id: card.batch_id };
   const on: Principal = markedCard(db, card) ? { ...turned, marked: true } : turned;
   if (card.seal !== sealOf(card)) return refusal("card_sealed");
   const def = lookup(card.action);
-  if (!def || !cardable(def)) return refusal("card_uncardable");
+  // An always-human card is only ever Ask's: an outside agent's card is never a confirm act's (`confirmable`).
+  const confirm = !!def && !agent && confirmable(def);
+  if (!def || !(cardable(def) || confirm)) return refusal("card_uncardable");
   const input = card.action_input ?? {};
 
   const decide = (decision: "accepted" | "rejected") =>
@@ -286,7 +363,8 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
     return { ok: true, message: DECIDED.dismissed(deciderOf(db, principal.actor_id)), refresh: refreshOf(def, input as z.output<z.ZodType>) };
   }
 
-  const checked = checkAction(def, principal, input, db);
+  // An always-human card holds only what Ask gave it: the person's own fields arrive with the press, below.
+  const checked = checkAction(def, principal, input, db, confirm ? contextInput(def) : def.input);
   // The card's own input no longer passing is how things stand, as the card already says (`staleOf`); an edit that doesn't pass is the form's.
   if (!checked.ok) return checked.code === "invalid_input" ? refusal("card_bad_input") : checked;
   const now = await def.preview?.(checked.input, { db, principal });
@@ -299,10 +377,28 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
 
   const edits = body.edits ?? {};
   const changed = Object.keys(edits).filter((k) => canonical(edits[k]) !== canonical(input[k]));
-  const offered: readonly string[] = def.editable ?? [];
+  // An always-human card offers the person's own fields, and the records it lists, which a press may only take some away from.
+  const offered: readonly string[] = [...(def.editable ?? []), ...(confirm ? [...(def.person ?? []).map((f) => f.name), ...(def.items ? [def.items] : [])] : [])];
   const fixed = changed.filter((k) => !offered.includes(k));
   if (fixed.length) return refusal("card_fixed");
   const edited = { ...input, ...edits };
+  if (confirm && def.items && changed.includes(def.items)) {
+    const listed = Array.isArray(input[def.items]) ? (input[def.items] as unknown[]).map((v) => canonical(v)) : [];
+    const kept = Array.isArray(edited[def.items]) ? (edited[def.items] as unknown[]) : null;
+    if (!kept || kept.some((v) => !listed.includes(canonical(v)))) return refusal("card_fixed");
+    if (!kept.length) return refusal("card_items_none");
+  }
+  // A list the person leaves records out of names only records the card listed, and never all of them (D-181: the clean answers).
+  const leaving = confirm ? (def.person ?? []).find((f) => f.kind === "leave_out") : undefined;
+  if (leaving && changed.includes(leaving.name)) {
+    const listed = (itemsOf(now) ?? []).map((i) => i.id);
+    const left = edited[leaving.name];
+    if (!Array.isArray(left) || left.some((v) => typeof v !== "string" || !listed.includes(v))) return refusal("card_fixed");
+    if (new Set(left).size >= listed.length) return refusal("card_items_none");
+  }
+  const missing = confirm ? (def.person ?? []).find((f) => f.required && !filled(edited[f.name])) : undefined;
+  if (missing) return refusal("card_person_missing", { field: missing.label });
+  const from = confirm ? rationaleFrom(def.person ?? [], edited) : null;
   // D-189 (H2): an agent's card reached the person's button, but its input came from the agent, so it is held to what only a
   // button sends, and to D-132's practice RFPs, as it was when the agent made it.
   if (agent) {
@@ -316,7 +412,8 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
   const before = db.select({ at: sql<number>`coalesce(max(${workflow_events.sequence}), 0)` }).from(workflow_events).get()?.at ?? 0;
   let result: unknown;
   try {
-    result = await runAction(def, on, edited, { db, ...(gateway ? { gateway } : {}) });
+    // A link the act makes comes back for the card's maker, a person, as at its button, and for nobody else (review H1).
+    result = await runAction(def, from ? { ...on, rationale_from: from } : on, edited, { db, ...(gateway ? { gateway } : {}), ...(mine ? { forPerson: true as const } : {}) });
   } catch (err) {
     reopen(db, card.proposed_change_id);
     throw err;
@@ -326,7 +423,8 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
     reopen(db, card.proposed_change_id);
     return refusalOf(result);
   }
-  const message = (result as { message?: unknown } | null)?.message;
+  // An intake act words its result as a notice.
+  const message = (result as { message?: unknown; notice?: unknown } | null)?.message ?? (result as { notice?: unknown } | null)?.notice;
   const said = typeof message === "string" && message.trim() ? message : "Done.";
   // Only the maker's press is on the card's turn, so only it is Undo this turn's to take back.
   const wrote = mine
@@ -337,8 +435,9 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
         .all()
         .map((e) => e.id)
     : [];
-  record("accepted", { edited: changed, said, ...(wrote.length ? { wrote } : {}) });
-  return { ok: true, message: said, refresh: refreshOf(def, edited as z.output<z.ZodType>), result };
+  record("accepted", { edited: changed, said, ...(wrote.length ? { wrote } : {}), ...(from ? { rationale_from: from } : {}) });
+  const { link, links, rest } = splitLink(result, new Map((itemsOf(now) ?? []).map((i) => [i.id, i.label] as const)));
+  return { ok: true, message: said, refresh: refreshOf(def, edited as z.output<z.ZodType>), result: rest, ...(link && mine ? { link } : {}), ...(links.length && mine ? { links } : {}) };
 }
 
 /** A card whose records moved on, in the sentence its reader can act on: the maker makes a fresh one, anyone else hears who can (audit B5). */
@@ -355,7 +454,7 @@ function movedOnFor(db: Db, card: Card, mine: boolean, what: string): ActionRefu
  * out. An act that can't be drawn now refuses with its own sentence, and the old card waits.
  */
 async function fresh(db: Db, on: Principal, principal: Principal, card: Card, def: ActionDef, lost: () => ActionRefusal): Promise<Pressed | ActionRefusal> {
-  const checked = checkAction(def, principal, card.action_input ?? {}, db);
+  const checked = checkAction(def, principal, card.action_input ?? {}, db, contextInput(def));
   if (!checked.ok) return checked.code === "invalid_input" ? refusal("card_bad_input") : checked;
   const drawn = await def.preview?.(checked.input, { db, principal });
   if (!drawn) return refusal("card_uncardable");
@@ -560,6 +659,34 @@ export interface CardView {
   dismiss: boolean;
   /** The fresh card made in its place, which the panel draws here instead. */
   replaced_by: string | null;
+  /**
+   * WO-ask step 3: an always-human card's own fields, empty, in the order the act asks for them, for the person to fill before
+   * pressing (D-181 rule 12); null for an act card. An empty list when the press alone is the person's word.
+   */
+  person: Array<{ name: string; label: string; kind: "line" | "words"; required: boolean; reasons: readonly string[] }> | null;
+  /**
+   * The records the card's act runs on, as its preview listed them, all checked, each one the person may uncheck; null when it
+   * takes one. A press sends `name` with the records still checked, or, for a `leave_out` list, the ones unchecked.
+   */
+  items: { name: string; leave_out: boolean; label: string | null; list: Array<{ id: string; label: string }> } | null;
+}
+
+type Listed = Array<{ id: string; label: string }>;
+
+/** The records a preview listed for an act over several (`shows.items`), as the card stored it or the press drew it again. */
+function itemsOf(preview: unknown): Listed | null {
+  const items = ((preview as { shows?: { items?: unknown } } | null)?.shows as { items?: unknown } | undefined)?.items;
+  if (!Array.isArray(items)) return null;
+  const listed = items.filter((i): i is { id: string; label: string } => !!i && typeof (i as { id?: unknown }).id === "string" && typeof (i as { label?: unknown }).label === "string");
+  return listed.length ? listed.map(({ id, label }) => ({ id, label })) : null;
+}
+
+/** An always-human card's list, when its act takes several records the person may uncheck (`items`) or leave out (`leave_out`). */
+function listOf(def: ActionDef, preview: unknown): CardView["items"] {
+  const leaving = (def.person ?? []).find((f) => f.kind === "leave_out");
+  const name = leaving?.name ?? def.items;
+  const list = name ? itemsOf(preview) : null;
+  return name && list ? { name, leave_out: !!leaving, label: leaving?.label ?? null, list } : null;
 }
 
 /** The outside source a card's stored preview names, in the app's words, when it names a known one. */
@@ -576,7 +703,7 @@ function sourceOf(preview: unknown): string | null {
  */
 async function staleOf(db: Db, principal: Principal, card: Card, def: ActionDef, mine: boolean): Promise<{ stale: string; fresh: boolean } | null> {
   if (!def.preview) return null;
-  const checked = checkAction(def, principal, card.action_input ?? {}, db);
+  const checked = checkAction(def, principal, card.action_input ?? {}, db, contextInput(def));
   if (!checked.ok) return { stale: checked.code === "invalid_input" ? refusal("card_bad_input").message : checked.message, fresh: false };
   const now = await def.preview(checked.input, { db, principal });
   if (isActionRefusal(now)) return { stale: now.message, fresh: false };
@@ -645,7 +772,7 @@ export async function cardViews(
     const waiting = row.decision === "pending";
     const held = !waiting
       ? null
-      : ((!def || !cardable(def)
+      : ((!def || !onCard(def)
           ? refusal("card_uncardable")
           : !askActsOn()
             ? refusal("ask_acts_off")
@@ -691,8 +818,13 @@ export async function cardViews(
       stale: now?.stale ?? null,
       fresh: !!now?.fresh,
       // Leaving a card needs what a press needs, short of an open RFP and a card that still reads as made.
-      dismiss: waiting && !!def && cardable(def) && askActsOn() && writes && (def.who !== "super_admin" || principal.role === "super_admin") && mine,
+      dismiss: waiting && !!def && onCard(def) && askActsOn() && writes && (def.who !== "super_admin" || principal.role === "super_admin") && mine,
       replaced_by,
+      person:
+        def && confirmable(def)
+          ? (def.person ?? []).flatMap((f) => (f.kind === "leave_out" ? [] : [{ name: f.name, label: f.label, kind: f.kind ?? "words", required: !!f.required, reasons: f.reasons ?? [] }]))
+          : null,
+      items: def && confirmable(def) ? listOf(def, row.preview) : null,
     };
   }
   return out;

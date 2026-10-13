@@ -5,6 +5,7 @@ import { digest } from "@/lib/actions/preview";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import type { Db } from "@/lib/domain/db";
 import { buyer_questions, requirements } from "@/lib/domain/schema";
+import { count } from "@/lib/format/count";
 import { dropAddendumAnswer, openAddendumAnswers, recordAddendumAnswer } from "./addendum-answers";
 import { askBuyer, editBuyerQuestion, markBuyerQuestionsSent, recordBuyerAnswer, withdrawBuyerQuestion } from "./buyer-questions";
 import { dropSuggestion, keepSuggestion, lastSuggested, openSuggestions, startBuyerSuggestions, suggestionsState } from "./buyer-suggestions";
@@ -69,6 +70,21 @@ function addPreview(db: Db, i: { rfp_id: string; requirement_id?: string | null;
     says: `Add a question for the buyer${about}: “${i.question}”`,
     shows: { about: r ? (r.source_label ?? `#${r.ordinal + 1}`) : null, question: i.question },
     versions: r ? { [`requirements:${r.requirement_id}`]: digest(r.status) } : { [`rfp_opportunities:${i.rfp_id}`]: digest(i.rfp_id) },
+  };
+}
+
+/** The drafts a person says went to the buyer, each listed on the card for them to uncheck any that didn't (WO-ask step 3). */
+function sentPreview(db: Db, i: { rfp_id: string; buyer_question_ids: string[] }): Preview {
+  const ids = [...new Set(i.buyer_question_ids)];
+  if (!ids.length) return nope("Pick the questions you sent.");
+  const drafts = ids.map((id) => questionOn(db, i.rfp_id, id)).filter((q): q is typeof buyer_questions.$inferSelect => q?.status === "draft");
+  if (!drafts.length) return nope("Those were already sent. Read Q&A again to see where they stand.");
+  const fromFile = questionsFromAddenda(db, i.rfp_id);
+  return {
+    says: `Record that ${count(drafts.length, "question")} for the buyer went to the buyer outside the app, under your name`,
+    shows: { items: drafts.map((q) => ({ id: q.buyer_question_id, label: q.question_text })) },
+    versions: Object.assign({}, ...drafts.map(atVersion)),
+    ...(drafts.some((q) => fromFile.has(q.buyer_question_id)) ? { from: "buyer_file" as const } : {}),
   };
 }
 
@@ -244,6 +260,10 @@ export const BUYER_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, buyer_question_ids: z.array(z.string()) }),
+    // WO-ask step 3: the press is the person's word that these went out; the card lists each draft to uncheck.
+    person: [],
+    items: "buyer_question_ids",
+    preview: (i, { db }) => sentPreview(db, i),
     rfp: onRfp,
     refresh: qaPages,
     run: (i, { db, principal }): Said => said(markBuyerQuestionsSent(db, { rfp_id: i.rfp_id, ids: i.buyer_question_ids, actor_id: principal.actor_id })),

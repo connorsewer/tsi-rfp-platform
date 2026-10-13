@@ -9,6 +9,7 @@ import { mentionedIn } from "@/lib/ask/mentions";
 import type { Db } from "@/lib/domain/db";
 import { accounts, domain_owners, people, requirements, response_items, sme_questions } from "@/lib/domain/schema";
 import { emailLink, linkNote } from "@/lib/email/send";
+import { emailOn } from "@/lib/email/setting";
 import { monthDay } from "@/lib/format/date";
 import { coverFor, isAway, rfpLob } from "@/lib/people/directory";
 import { label } from "@/lib/rfp/labels";
@@ -248,6 +249,25 @@ export const SME_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, sme_question_id: z.string().min(1), sme_person_id: z.string().nullish().describe("The person on the People list to ask when the question names no one yet, or null for the one it names.") }),
+    // WO-ask step 3: the press alone is the person's word; the card names the question, who it goes to and how.
+    person: [],
+    preview: (i, { db }) => {
+      const q = questionOn(db, i);
+      if (!q) return refuse("invalid_input", NO_SME_QUESTION);
+      if (q.status === "answered" || q.status === "withdrawn") return refuse("invalid_input", `This question is ${q.status}. It needs no link.`);
+      const picked = !q.sme_person_id && i.sme_person_id ? db.select({ id: people.person_id }).from(people).where(eq(people.person_id, i.sme_person_id)).get()?.id : null;
+      if (!q.sme_person_id && !picked) return refuse("invalid_input", "Choose who to ask first.");
+      const about = aboutOf(db, q, q.sme_person_id ?? picked ?? null);
+      const how = emailOn(db) ? "emailed" : "shown once to paste";
+      return {
+        says:
+          q.status === "pending_dispatch_approval"
+            ? `Approve sending the expert question ${about}, under your name, and make their review link, ${how}`
+            : `Make a new review link for the expert question ${about}, ${how}`,
+        shows: { question: about },
+        versions: { [`sme_questions:${q.sme_question_id}`]: digest(q.status, q.sme_person_id) },
+      };
+    },
     rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}`, "/today"],
     run: async (i, { db, principal }) => {
@@ -318,9 +338,12 @@ const questionOn = (db: Db, i: { rfp_id: string; sme_question_id: string }) =>
     .where(and(eq(sme_questions.sme_question_id, i.sme_question_id), eq(sme_questions.rfp_id, i.rfp_id)))
     .get();
 
-/** An expert question as a card names it, in TSI's words: who it went to and the question it's about ("to Neil Carter about 4.2"). */
-function aboutOf(db: Db, q: typeof sme_questions.$inferSelect): string {
-  const who = q.sme_person_id ? db.select({ name: people.name }).from(people).where(eq(people.person_id, q.sme_person_id)).get()?.name : null;
+/**
+ * An expert question as a card names it, in TSI's words: who it went to and the question it's about ("to Neil Carter about 4.2").
+ * `person_id` names someone else to ask, for a question that names no one yet.
+ */
+function aboutOf(db: Db, q: typeof sme_questions.$inferSelect, person_id: string | null = q.sme_person_id): string {
+  const who = person_id ? db.select({ name: people.name }).from(people).where(eq(people.person_id, person_id)).get()?.name : null;
   const r = q.requirement_id ? db.select({ source_label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(eq(requirements.requirement_id, q.requirement_id)).get() : null;
   return [who ? `to ${who}` : `on ${area(q.domain)}`, r ? `about ${nameOf(r)}` : null].filter(Boolean).join(" ");
 }

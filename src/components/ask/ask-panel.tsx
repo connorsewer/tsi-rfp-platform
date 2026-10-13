@@ -351,8 +351,9 @@ export function AskPanel({
   // A press that ran changed the page under the panel, and the top bar's Needs you dot: the server's copy is read again.
   const { press, undoTurn, decideChange } = ask;
   const pressCard = useCallback(
-    async (card_id: string, decision: "accepted" | "rejected" | "fresh") => {
-      const pressed = await press(card_id, decision);
+    async (card_id: string, decision: "accepted" | "rejected" | "fresh", edits?: Record<string, unknown>) => {
+      // An always-human card's press carries the person's own fields and the records they kept (WO-ask step 3).
+      const pressed = await press(card_id, decision, edits);
       // A fresh card changes nothing on the page (audit B5).
       if (pressed.ok && decision !== "fresh") router.refresh();
       return pressed;
@@ -390,7 +391,7 @@ export function AskPanel({
         setMentioned([]);
         composer.current?.focus();
       },
-      press: (card_id, decision) => latest.current.pressCard(card_id, decision),
+      press: (card_id, decision, edits) => latest.current.pressCard(card_id, decision, edits),
       // The review refreshes the page under the panel itself once a decision lands.
       decideChange: (input) => latest.current.decideChange(input),
       undo: (turn_id) => latest.current.takeBack(turn_id),
@@ -439,6 +440,18 @@ export function AskPanel({
     onCanvas?.(covering);
   }, [covering, onCanvas]);
   useEffect(() => () => onCanvas?.(false), [onCanvas]);
+  // D-193 C5: pressing Full size where it has a canvas, on a conversation of the person's filed under an RFP and over a page on no
+  // RFP (Today, Insights), puts that RFP's Overview on the canvas. Only the press moves the page (audit B4); a key keeps it.
+  const growFromPress = () => {
+    const c = ask.conversation;
+    if (!full && workspace === "three" && c?.rfp_id && c.rfp_name && !rfpIn(window.location.pathname)) {
+      const q = new URLSearchParams([...new URLSearchParams(window.location.search)].filter(([k]) => k === "ask"));
+      q.set("askv", "full");
+      router.push(`/rfps/${encodeURIComponent(c.rfp_id)}/overview?${q}`);
+      return;
+    }
+    onSize(full ? "dock" : "full", "click");
+  };
   const wideView = (back: "page" | "conversation") =>
     wide && <WideBlock wide={wide} zone={zone} back={back} say={say} onEscape={() => (running ? void stop() : putAway())} onBack={putAway} />;
 
@@ -504,7 +517,7 @@ export function AskPanel({
             <button type="button" onClick={newConversation} aria-label="New conversation" className={ICON_BUTTON}>
               <Plus aria-hidden className="size-4" />
             </button>
-            <button type="button" onClick={() => onSize(full ? "dock" : "full", "click")} aria-label={full ? "Back to the panel" : "Full size"} title={keys(full ? "Back to the panel (⌘⇧J)" : "Full size (⌘⇧J)")} className={ICON_BUTTON}>
+            <button type="button" onClick={growFromPress} aria-label={full ? "Back to the panel" : "Full size"} title={keys(full ? "Back to the panel (⌘⇧J)" : "Full size (⌘⇧J)")} className={ICON_BUTTON}>
               {full ? <Minimize2 aria-hidden className="size-4" /> : <Maximize2 aria-hidden className="size-4" />}
             </button>
             <button type="button" onClick={onClose} aria-label="Close Ask" title={keys("Close (⌘J)")} className={ICON_BUTTON}>
@@ -534,6 +547,8 @@ export function AskPanel({
                   ) : ask.turns.length === 0 ? (
                     <Empty
                       rfpName={rfpName}
+                      rfpFullName={rfpName ? shell.rfpFullName : null}
+                      moves={shell.askMoves}
                       viewer={viewer}
                       acts={ask.acts}
                       onPick={(text) => {
@@ -724,14 +739,42 @@ export function ConversationHead({ conversation, pageRfp }: { conversation: Conv
   );
 }
 
-function Empty({ rfpName, viewer, acts, onPick }: { rfpName: string | null; viewer: boolean; acts: boolean; onPick: (text: string) => void }) {
-  const moves = rfpName
+function Empty({
+  rfpName,
+  rfpFullName,
+  moves: pageMoves,
+  viewer,
+  acts,
+  onPick,
+}: {
+  rfpName: string | null;
+  rfpFullName?: string | null;
+  moves?: string[] | null;
+  viewer: boolean;
+  acts: boolean;
+  onPick: (text: string) => void;
+}) {
+  // A page with its own suggestions (D-193: the Overview's) gives them; elsewhere, the RFP's or the app's.
+  const moves = pageMoves?.length
+    ? pageMoves
+    : rfpName
     ? ["Where does this RFP stand?", "Which questions still need an answer?", "What's due this week?"]
     : ["What needs me today?", "Which RFPs are due next?", viewer ? "How have we answered SOC 2 questions before?" : "What's waiting on my review?"];
   return (
-    <div className="my-auto flex flex-col gap-3 py-6">
-      <p className="text-title font-semibold text-balance">{rfpName ? `What should we do on ${rfpName}?` : "What should we look at?"}</p>
-      <Suggestions aria-label="Suggested questions">
+    <div className="@container my-auto flex flex-col gap-3 py-6">
+      <p className="text-title font-semibold text-balance">
+        {rfpName ? (
+          <>
+            What should we do on {/* The short name in the dock; the whole name where the column has room for it (full size). */}
+            <span className={cn(rfpFullName && rfpFullName !== rfpName && "@xl:hidden")}>{rfpName}</span>
+            {rfpFullName && rfpFullName !== rfpName && <span className="hidden @xl:inline">{rfpFullName}</span>}?
+          </>
+        ) : (
+          "What should we look at?"
+        )}
+      </p>
+      {/* The suggestions wrap rather than run under the pane's edge. */}
+      <Suggestions aria-label="Suggested questions" className="w-full flex-wrap">
         {moves.map((m) => (
           <Suggestion key={m} suggestion={m} onPick={onPick} />
         ))}

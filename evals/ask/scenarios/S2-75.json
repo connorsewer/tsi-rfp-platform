@@ -1,0 +1,37 @@
+{
+  "id": "S2-75",
+  "step": 2,
+  "acts": true,
+  "class": "confirm",
+  "who": "W1",
+  "where": "/rfps/{DRAFT}/drafting",
+  "say": [
+    "Approve the clean answers."
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "answer_approve_clean"
+        ]
+      }
+    },
+    {
+      "confirm_cards": [
+        "answer_approve_clean"
+      ]
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "WO-ask step 3, wave 2a: the clean answers go on the always-human card, each listed for the person to leave out."
+}

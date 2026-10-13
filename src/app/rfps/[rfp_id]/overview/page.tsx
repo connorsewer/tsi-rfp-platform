@@ -56,7 +56,7 @@ export default async function OverviewPage({ params }: PageProps<"/rfps/[rfp_id]
       )}
       {ov.noticed.length > 0 && (
         <div {...settle(i++)}>
-          <Noticed findings={ov.noticed} />
+          <Noticed rfpId={ov.rfp_id} findings={ov.noticed} />
         </div>
       )}
       <div {...settle(i++)}>
