@@ -160,6 +160,7 @@ export const ACTION_GATES: Record<string, GateSet> = {
   "app/rfps/[rfp_id]/package/actions.ts correctFile": ["writer"],
   "app/rfps/[rfp_id]/package/actions.ts handleMissingAction": ["writer"],
   "app/rfps/[rfp_id]/package/actions.ts inventory": ["writer"],
+  "app/rfps/[rfp_id]/package/actions.ts readFileAction": ["writer"],
   "app/rfps/[rfp_id]/package/actions.ts reopenMissingAction": ["writer"],
   "app/rfps/[rfp_id]/package/actions.ts setMethodAction": ["writer"],
   // app/rfps/[rfp_id]/plan/actions.ts

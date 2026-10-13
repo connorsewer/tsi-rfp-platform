@@ -48,8 +48,11 @@ export async function decomposeRequirements(
   gateway: AiGateway,
   rfp_id: string,
   correlation_id: string,
-  /** `replacing`: rows a re-read is about to replace, so their wording doesn't count as already seen. */
-  opts: { maxChars?: number; pageWindow?: number; overlap?: number; replacing?: ReadonlySet<string> } = {},
+  /**
+   * `replacing`: rows a re-read is about to replace, so their wording doesn't count as already seen.
+   * `package_item_ids`: read only these files (Read this file), not the ones requirements are read from.
+   */
+  opts: { maxChars?: number; pageWindow?: number; overlap?: number; replacing?: ReadonlySet<string>; package_item_ids?: string[] } = {},
 ): Promise<DecomposeResult> {
   const empty = { requirements_written: 0, by_kind: {}, duplicates_dropped: 0, noise_dropped: 0, artifacts_written: 0, answer_slots_set: 0, windows: 0, ai_run_ids: [], cost_usd: 0 };
   if (!canStartExtraction(db, rfp_id)) {
@@ -63,8 +66,8 @@ export async function decomposeRequirements(
   // type, else (before the inventory has typed anything) every file nobody marked Not read.
   const files = requirementFiles(db, rfp_id);
   const read = (ids: string[]) => buildDocumentContext(db, rfp_id, { maxChars: opts.maxChars, package_item_ids: ids });
-  let context = read(files.chosen);
-  if (context.items.length === 0 && files.fallback.length > 0) context = read(files.fallback);
+  let context = read(opts.package_item_ids ?? files.chosen);
+  if (!opts.package_item_ids && context.items.length === 0 && files.fallback.length > 0) context = read(files.fallback);
   const items = context.items;
   if (items.length === 0) {
     return { status: "skipped", reason: files.none_marked ? NONE_MARKED : "No questionnaire or solicitation text to decompose.", ...empty };

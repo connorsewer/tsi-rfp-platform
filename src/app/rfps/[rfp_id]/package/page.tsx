@@ -5,6 +5,10 @@ import { ReadTheRfpAgain } from "@/components/extract/read-the-rfp-again";
 import { AddFilesDialog } from "@/components/package/add-files-dialog";
 import { AddendumCheck } from "@/components/package/addendum-check";
 import { FileCorrection } from "@/components/package/file-correction";
+import { ReadThisFile } from "@/components/package/read-this-file";
+import { fileReadOf } from "@/lib/extract/sources";
+import { latestStepJob } from "@/lib/chain/steps";
+import { isJobLive } from "@/lib/extract/jobs";
 import { AttestSheet } from "@/components/package/attest-sheet";
 import { MissingHandled, MissingUndo } from "@/components/package/suspected-missing";
 import { Citation } from "@/components/rfp/citation";
@@ -22,7 +26,7 @@ import { formatBytes } from "@/lib/ingest/upload-limits";
 import { me } from "@/lib/shell/me";
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
-import { addFiles, attest, checkAddendumAction, correctFile, handleMissingAction, inventory, reopenMissingAction } from "./actions";
+import { addFiles, attest, checkAddendumAction, correctFile, handleMissingAction, inventory, readFileAction, reopenMissingAction } from "./actions";
 import { rereadAction } from "../requirements/actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { WhoCan } from "@/components/shell/who-can";
@@ -62,6 +66,8 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
   if (!page) notFound();
   const { items, chunkStats, checklist, attestedBy, missing, changes, addenda, notInventoried, roster, corrected, unread, firstRead, reading, state, pillAgrees, filesSinceAttest, defaults, readsRequirements, fromUnread, markedSinceRead } = page;
   const nameOf = new Map(items.map((i) => [i.package_item_id, i.original_filename ?? i.normalized_display_name] as const));
+  // Another read of the files would collide with one that's running, so each row's button waits (the act refuses it too).
+  const readingFiles = reading || (["reread", "extraction"] as const).some((k) => isJobLive(latestStepJob(db, rfp_id, k)));
   const addProps = { hasRequirements: !unread, reread: rereadAction };
   // The attestation is one button; its sheet opens on its own only while a gap is being noted.
   const attestOpen = !!gap;
@@ -339,6 +345,11 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                             <span className="text-tertiary">No text</span>
                           )}
                           {canEdit && (
+                            <span className="flex items-center gap-1">
+                            {(() => {
+                              const plan = fileReadOf(db, rfp_id, item.package_item_id);
+                              return plan.kind ? <ReadThisFile rfpId={rfp_id} packageItemId={item.package_item_id} name={name} kind={plan.kind} read={readFileAction} busy={readingFiles} /> : null;
+                            })()}
                             <FileCorrection
                               rfpId={rfp_id}
                               save={correctFile}
@@ -353,6 +364,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                                 reads_requirements: readsRequirements.has(item.package_item_id),
                               }}
                             />
+                            </span>
                           )}
                         </span>
                       </TableCell>

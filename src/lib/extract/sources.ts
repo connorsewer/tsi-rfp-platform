@@ -65,7 +65,17 @@ export function rowsFromUnreadFiles(db: Db, rfp_id: string): Map<string, number>
   const unread = new Set(rows.filter((r) => !read.has(r.package_item_id)).map((r) => r.package_item_id));
   const out = new Map<string, number>();
   if (unread.size === 0) return out;
+  for (const { file } of rowsByFile(db, rfp_id)) if (file && unread.has(file)) out.set(file, (out.get(file) ?? 0) + 1);
+  return out;
+}
 
+/** The ids of the live requirements that came only from this one file (Read this file replaces the untouched ones). */
+export function rowsFromFile(db: Db, rfp_id: string, package_item_id: string): string[] {
+  return rowsByFile(db, rfp_id).filter((r) => r.file === package_item_id).map((r) => r.id);
+}
+
+/** Each live requirement whose citations all point at one file: its id and that file. A row a person added cites nothing and is left out. */
+function rowsByFile(db: Db, rfp_id: string): Array<{ id: string; file: string }> {
   const reqs = db
     .select({ id: requirements.requirement_id, refs: requirements.source_reference_ids, status: requirements.status })
     .from(requirements)
@@ -73,7 +83,7 @@ export function rowsFromUnreadFiles(db: Db, rfp_id: string): Map<string, number>
     .all()
     .filter((r) => r.status !== REMOVED_STATUS && r.refs.length > 0);
   const refIds = [...new Set(reqs.flatMap((r) => r.refs))];
-  if (refIds.length === 0) return out;
+  if (refIds.length === 0) return [];
   const fileOf = new Map<string, string | null>();
   for (let i = 0; i < refIds.length; i += 500) {
     for (const ref of db
@@ -83,13 +93,29 @@ export function rowsFromUnreadFiles(db: Db, rfp_id: string): Map<string, number>
       .all())
       fileOf.set(ref.id, ref.type === "package_item" ? ref.object : null);
   }
+  const out: Array<{ id: string; file: string }> = [];
   for (const r of reqs) {
     const files = new Set(r.refs.map((id) => fileOf.get(id) ?? null));
     if (files.size !== 1) continue;
     const [file] = files;
-    if (file && unread.has(file)) out.set(file, (out.get(file) ?? 0) + 1);
+    if (file) out.push({ id: r.id, file });
   }
   return out;
+}
+
+/** What "Read this file" does for one file, or why it can't: an addendum gets the addendum read, a file read for requirements gets the requirements read. */
+export type FileRead = { kind: "addendum" | "requirements"; refusal?: undefined } | { kind?: undefined; refusal: string };
+
+export function fileReadOf(db: Db, rfp_id: string, package_item_id: string): FileRead {
+  const rows = db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all();
+  const item = rows.find((r) => r.package_item_id === package_item_id);
+  if (!item) return { refusal: "No such file on this RFP." };
+  if (rows.some((r) => r.supersedes_package_item_id === package_item_id)) return { refusal: "A later file with the same name replaces this one, so it isn't read." };
+  if (item.version_status === "reference") return { refusal: "A reference file isn't read for anything." };
+  if (!item.text_extracted_at) return { refusal: "This file has no text yet. Read the files first." };
+  if (item.document_type === "addendum") return { kind: "addendum" };
+  if (requirementFilesOf(rows).chosen.includes(package_item_id)) return { kind: "requirements" };
+  return { refusal: "This file isn't read for requirements. Mark it Read first (the pencil on its row)." };
 }
 
 /** When requirements were last read for this RFP (a first read or Read the RFP again that finished), or null. */

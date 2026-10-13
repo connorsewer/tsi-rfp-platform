@@ -9,7 +9,7 @@ import { isClosed } from "@/lib/rfp/lifecycle";
 import { count } from "@/lib/format/count";
 import { decomposeRequirements, sameKey } from "./requirements";
 import { assessGates } from "./gates";
-import { rowsFromUnreadFiles } from "./sources";
+import { rowsFromFile, rowsFromUnreadFiles } from "./sources";
 
 /**
  * Read an RFP's requirements again with the current reader (WR Berkley, 6 Oct: its Word lists
@@ -77,7 +77,11 @@ export function touchedRequirementIds(db: Db, rfp_id: string): Set<string> {
   return ids;
 }
 
-export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: string, correlation_id: string, actor_id: string): Promise<RereadResult> {
+/**
+ * `file`: Read this file. Only that file is read, and only the untouched rows that came only from it
+ * are replaced; every other row, from other files or worked on, stays as it is.
+ */
+export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: string, correlation_id: string, actor_id: string, opts: { file?: string } = {}): Promise<RereadResult> {
   const refusal = rereadRefusal(db, rfp_id);
   if (refusal) throw new Error(refusal);
 
@@ -85,7 +89,7 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
   const files = db
     .select({ id: package_items.package_item_id })
     .from(package_items)
-    .where(and(eq(package_items.rfp_id, rfp_id), isNotNull(package_items.text_extracted_at)))
+    .where(and(eq(package_items.rfp_id, rfp_id), isNotNull(package_items.text_extracted_at), ...(opts.file ? [eq(package_items.package_item_id, opts.file)] : [])))
     .all();
   for (const f of files) await extractText(db, f.id, { correlation_id, actor_type: "system" });
 
@@ -93,14 +97,17 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
   // Every row, removed ones too, in the order the RFP read before.
   const old = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).orderBy(asc(requirements.ordinal), sql`rowid`).all();
   const before = old.map((r) => r.requirement_id);
-  const replacing = new Set(before.filter((id) => !touched.has(id)));
+  const ofFile = opts.file ? new Set(rowsFromFile(db, rfp_id, opts.file)) : null;
+  const replacing = new Set(before.filter((id) => !touched.has(id) && (!ofFile || ofFile.has(id))));
 
   let written: number;
   let seenAgain: Map<string, number>;
   try {
-    const read = await decomposeRequirements(db, gateway, rfp_id, correlation_id, { replacing });
+    const read = await decomposeRequirements(db, gateway, rfp_id, correlation_id, { replacing, ...(opts.file ? { package_item_ids: [opts.file] } : {}) });
     written = read.requirements_written;
     seenAgain = read.seen_again ?? new Map();
+    // One file's read that finds nothing where it found rows before has failed; its rows stay as they were.
+    if (opts.file && replacing.size > 0 && written === 0 && seenAgain.size === 0) throw new Error(read.reason ?? "The read found no requirements in this file, so the rows from it stay as they were.");
   } catch (err) {
     // Take back what this read wrote, so the old list stands whole.
     const had = new Set(before);
@@ -141,7 +148,7 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
     correlation_id,
     related_object_type: "rfp",
     related_object_id: rfp_id,
-    metadata: { ...result },
+    metadata: { ...result, ...(opts.file ? { package_item_id: opts.file } : {}) },
   });
   return result;
 }
