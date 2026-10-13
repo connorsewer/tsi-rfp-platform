@@ -1,0 +1,79 @@
+{
+ "key": "8b40f0393756d31738371a0c4bf329c3",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00df7a0613b13958006ace801bf93487d28d775eb36e4f3cd8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00df7a0613b13958006ace801bf93487d28d775eb36e4f3cd8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00df7a0613b13958006ace801bf93487d28d775eb36e4f3cd8",
+   "delta": "Checklist still shows instruction #41 as open, with no place confirmed. [[⟨id:2⟩]] Fill in and press the card below to record, under your name, where the response meets the portal instruction. It has not been confirmed yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00df7a0613b13958006ace801bf93487d28d775eb36e4f3cd8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00df7a0613b13958006ace801bf93487d28d775eb36e4f3cd8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 26380,
+     "noCache": 3,
+     "cacheRead": 26113,
+     "cacheWrite": 264
+    },
+    "outputTokens": {
+     "total": 70,
+     "text": 70,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 26380,
+     "input_tokens_details": {
+      "cache_write_tokens": 264,
+      "cached_tokens": 26113
+     },
+     "output_tokens": 70,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 26450
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00df7a0613b13958006ace801a324487d2aca2dab109a504c3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

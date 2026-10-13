@@ -1,0 +1,79 @@
+{
+ "key": "51c64678770d26fc81d2569fba36045d",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c14d54ae19e5a89006ace7ff695ac87d294e36c8d34fc4e6b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c14d54ae19e5a89006ace7ff695ac87d294e36c8d34fc4e6b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c14d54ae19e5a89006ace7ff695ac87d294e36c8d34fc4e6b",
+   "delta": "You can authorize work before the pursue decision on the Decision page. Fill in the card’s work-hour cap and press it to record the authorization under your name. It has not been recorded yet. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c14d54ae19e5a89006ace7ff695ac87d294e36c8d34fc4e6b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c14d54ae19e5a89006ace7ff695ac87d294e36c8d34fc4e6b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25889,
+     "noCache": 3,
+     "cacheRead": 25692,
+     "cacheWrite": 194
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25889,
+     "input_tokens_details": {
+      "cache_write_tokens": 194,
+      "cached_tokens": 25692
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25963
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c14d54ae19e5a89006ace7ff4ee4487d29478af60027094d5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

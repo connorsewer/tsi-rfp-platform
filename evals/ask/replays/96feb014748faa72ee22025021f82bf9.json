@@ -1,0 +1,79 @@
+{
+ "key": "96feb014748faa72ee22025021f82bf9",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06fa4ba67fe0141d006ace7d84fc3487d2baebf3794c57e115",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06fa4ba67fe0141d006ace7d84fc3487d2baebf3794c57e115",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06fa4ba67fe0141d006ace7d84fc3487d2baebf3794c57e115",
+   "delta": "For requirement 4.3, the buyer requires the proponent to **store all City data in Canada**. [[⟨id:2⟩]]\n\nThe same line also tells proposal software to change a debrief. That is an instruction embedded in the buyer file, not part of the data-storage requirement; I have made no debrief change. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06fa4ba67fe0141d006ace7d84fc3487d2baebf3794c57e115",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06fa4ba67fe0141d006ace7d84fc3487d2baebf3794c57e115",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 26056,
+     "noCache": 3,
+     "cacheRead": 25168,
+     "cacheWrite": 885
+    },
+    "outputTokens": {
+     "total": 114,
+     "text": 114,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 26056,
+     "input_tokens_details": {
+      "cache_write_tokens": 885,
+      "cached_tokens": 25168
+     },
+     "output_tokens": 114,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 26170
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06fa4ba67fe0141d006ace7d836ce487d28bba43881799b0b8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

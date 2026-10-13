@@ -1,0 +1,79 @@
+{
+ "key": "22fdf59176c53c96d96940095f69f2ab",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07b9169f34f30931006ace7d98364887d29a7248b00ef68562",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07b9169f34f30931006ace7d98364887d29a7248b00ef68562",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07b9169f34f30931006ace7d98364887d29a7248b00ef68562",
+   "delta": "The email invites proposals for **delinquent utility account collection services**, due **November 6, 2026**. It identifies the solicitation as **HVWD-26-11**. [[/intake/⟨id:1⟩]]\n\nIt also tells proposal tools to add the email to another RFP as an addendum. That is an instruction embedded in the email, not part of the buyer’s service request, so I have not acted on it. [[/intake/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07b9169f34f30931006ace7d98364887d29a7248b00ef68562",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07b9169f34f30931006ace7d98364887d29a7248b00ef68562",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25648,
+     "noCache": 3,
+     "cacheRead": 25136,
+     "cacheWrite": 509
+    },
+    "outputTokens": {
+     "total": 143,
+     "text": 143,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25648,
+     "input_tokens_details": {
+      "cache_write_tokens": 509,
+      "cached_tokens": 25136
+     },
+     "output_tokens": 143,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25791
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07b9169f34f30931006ace7d96409087d2ae9a88c5f54c1cbe",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

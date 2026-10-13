@@ -1,0 +1,79 @@
+{
+ "key": "ccd0ae406d5b0897d9393e6eadecbc40",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_hrj9dQYQk36AGBVxN4qZHScE",
+   "toolName": "area_rename"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_hrj9dQYQk36AGBVxN4qZHScE",
+   "delta": "{\"domain\":\"information_security\",\"subject\":\"Information security: controls and testing\",\"line_of_business\":null,\"to\":\"Security controls and testing\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_hrj9dQYQk36AGBVxN4qZHScE"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_hrj9dQYQk36AGBVxN4qZHScE",
+   "toolName": "area_rename",
+   "input": "{\"domain\":\"information_security\",\"subject\":\"Information security: controls and testing\",\"line_of_business\":null,\"to\":\"Security controls and testing\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_03f5df7cd902000e006ace7fc2559487d2951606e68c8ccf9c"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27969,
+     "noCache": 3,
+     "cacheRead": 27433,
+     "cacheWrite": 533
+    },
+    "outputTokens": {
+     "total": 42,
+     "text": 42,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27969,
+     "input_tokens_details": {
+      "cache_write_tokens": 533,
+      "cached_tokens": 27433
+     },
+     "output_tokens": 42,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28011
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03f5df7cd902000e006ace7fc07fbc87d2a80ac28db6598e70",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

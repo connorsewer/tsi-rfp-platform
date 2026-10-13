@@ -1,0 +1,79 @@
+{
+ "key": "d2cf096b78deed3f83555aab72fb2063",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03ea0a490872260b006ace7fcc093887d2b6664505f539d804",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03ea0a490872260b006ace7fcc093887d2b6664505f539d804",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03ea0a490872260b006ace7fcc093887d2b6664505f539d804",
+   "delta": "Press the card to write the decision package from this RFP’s requirements, gates, and library read. The package will appear on Decision when the run finishes; it has not started yet. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03ea0a490872260b006ace7fcc093887d2b6664505f539d804",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03ea0a490872260b006ace7fcc093887d2b6664505f539d804",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25547,
+     "noCache": 3,
+     "cacheRead": 25405,
+     "cacheWrite": 139
+    },
+    "outputTokens": {
+     "total": 75,
+     "text": 75,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25547,
+     "input_tokens_details": {
+      "cache_write_tokens": 139,
+      "cached_tokens": 25405
+     },
+     "output_tokens": 75,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25622
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03ea0a490872260b006ace7fca9b0087d2949f781c6c0052b4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

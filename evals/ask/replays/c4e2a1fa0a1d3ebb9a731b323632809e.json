@@ -1,0 +1,93 @@
+{
+ "key": "c4e2a1fa0a1d3ebb9a731b323632809e",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0a582dc6ff86ebc8006ace7f16790487d2a3ad6a1813248e2c:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0a582dc6ff86ebc8006ace7f16790487d2a3ad6a1813248e2c",
+     "reasoningEncryptedContent": "gAAAAABqzn8WqLDazoIwHPFIS3jZeTTLTVtwWT2bfgzjv7zlfmy0k5ceRJ18Px-4m2VJOZM51eqevATGsNlXYetVWAkaohQrjzHb07izNIaqzH6gJQ4Yd2UfALqbO4jad444BdOxo20q1faFDgokIix0K6k59R81yW_urxPSha-JyS8AKt4e0akpr6m5L4fBsxOJobvh0jCEx_9zvBSIkKs6oW1WRxNjFZgsbv-P9Ake_zw5cAJVVIHJWXx0pfbIZSnSUtjZHKpUigKvWEVjK-Mju4Gs6UDv1YvArM5Y9FStTzUvNZsofZjqmKMtGNBJ6WSZXhq1eww2Y6Umv4HkKhuN5_aM4JpuSWD9ERnA2QLrL903MupD_aXj9jbObvU6cQkrPuSJfhdz60M1dyIJzGezCbrMvckJPzWmCmFnxqmlwzQ2ZdNUhgbbYF1dJqw5MafbzZ8S-0OK3I4l9yFutruFVeZzCR7iQ6-Je6flbqNCwxzXfumEZ-1uHEkHoCbUfc4DEMX_8kDo2SLE7I5T6EQ1cFvzB0uMhLGW3oeT7tH5Z8Ku5Exf4yj-8WFKPQgLldOqoVvXc092E1eEgAl_vxG2jM-o9dvfw5ni-G9gDTkdIlDWyfK59jMpHd9Gb5Yd4TpFUN43CvgXu7j-KqZ4Cp1kz4gd_RiB37_RgcpdhblL3VrWkGEcOLiFhwRZQ38vsF9mFB_c8NoaG7OTVFbLUTvhJdwns6sOLOEdKNJvcihu1Q4AYsgQNPh0-EgYSaVCFuss4UOizv1rBj-Bxbz9Mcdcsr5t54ba7T-vWJWlXslZjJlSV5CWJ-sapdpG7c_d3RQFJEOaYL--q0jyWx7ftblYOdTgd_Mpf7C3qEw6ynZasDRe23zOXPy4IMkeXKvFN_NZXBdj4FUIA8synOYC8ptfGGhSjP_XjkPb3-Tk5orYpV0mEq3d5gJeWVM4c-2bvQmQFjAa4qZAMlnW4nirOdCuuWt967G6oGiY_JdQNhlvaJLCTiKOXtfbdbpvIUwfFyvmzUm6bERer1oDDEl4Cg_mNlifu9lH83e55gMOo9MybSKrqG4hmuzZ_BkXZRFN02kHIbDkncphi7LFvDSIXtKzyztRVzX2nc8JSMkswmN_sz1e8vZefKWry53hAYpmnhwbOWK76HjjrJOOqnK9dR-nOgVmBr76P_tHsYjmingN6OHrWv3HnMp1wfalRobFyIKZSchikiBH"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0a582dc6ff86ebc8006ace7f16790487d2a3ad6a1813248e2c:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0a582dc6ff86ebc8006ace7f16790487d2a3ad6a1813248e2c",
+     "reasoningEncryptedContent": "gAAAAABqzn8XFDTS_ZifxMUDnC9RCQfu_cv56NOfXGkEH0-uPpkwpxl6Y8NQD10mPEMg04knQRVlQ5pt6B37ELCisJeF_MlCgyhqWVXgxAG7sM9RRCnHdsDAJyteWoUcDciTozNZ4-SW_4zCJT41enLHZmO-XbIAvCcprAf3vKaU4pxcyvpK2I4tI_SN8Zw-bFzzA0ZeYFhQZcblTfLDL3H0TAENOpdvw1BltDDm8fGwW_1kS9PoHZaupEKHEe7Z38ivlqpQR7cHQ67y2TYnMVKx88bwir5iIv34e5Bht0oqSX9fqVrzA76pj90YcVt6nA4dVFbGR6PSut57n_aHl0-7WEjjBMu19m84mbcJwgQTn4_yOzWkIv5BCqMmq2vjTQsKoSA5eIsFvVHYgzPeRPQrbES1WEEW0ptP3WI63xZWue1qBH8U7vccV7OE7vW5kssyUfEP-sMcDa8JzTHLK6R-G8lHk1eZIbX49viGUapDvQYSTxJKI6t94DTyAWn3ZBH1lFr1jg2Xib-PEVJfBL6pMbNkkrVGatb7UZ87r-GJAPNegWKiItFtil43bLq8f4kWzb8gUFCdzKw7VwdprdpYPrC5yLUP1nJO_lKl3ZINsQhMBW2qk9yJzbB8Ra8ng5tTmtN9x_U0L_M7vBiRiP2pj5T1AN16oU85xtqHyt2uNsU_wLCvopFYy-5ONt0DRHgjzlk0NV7-eOJLOS5Be2DZtlhCPw4uzcWyVjK5MC6pGgoe73_hBt2twDecF-4oY9y9bGlhMBlf3h3v2Zw4wmvv1pnDHImzx7rElb7HbteODfGzK0WSX6pmXHwtxsLC08s_1k9OC5rbANypb8F3JPedWUCCoLZiFEve7ZaZVnScjPXfcJ9HsGLCs8cCepfvM-u_xCPGVcKxOS_7-889rKhOxMEOeghs4s-VIQDz_eIrPAZitmD5E2dINZi5Zwi1bFRlH1KDW__lQ7J62Q9UJmVGLp41jxk06L063_c3Q7EcK3UPPZ2Oo_05I9S8UFdNHBKbtRReGYNx9vfb8eptzKb1cZw4dbGC4d74LOIlEmIzCb5HiECZUTsOMSyrLMdMaz_RRm4aP9JmFZFRuI8DbugSuSw0eIlaRYTUIGRVdoiht2jtYNUVq6VuGIXplD3-O4Ttc4jdHzUeyFJTuR9pzpOQ18_emyJFkcV3Y2Owa0Q7doxm_2_AFSRbvjx6WEjWgRPGvW5X92A8sTbIuCPaEQbie4aJBuFZPdzlR9LtcVrlpEWzdiXq9YP2-Q6_aM1WXMvKQnM0tgIT4VUyYbgfNk3enP78ZMXdY0kJQKlTvX7Mn17eOiGjL5FNdLN6NEAMPi7_dh4gEp3swToIvgcZooN-XH-eCJJ70CA7CpPnoa3bUZr1gHM92lFyynmQR798KFAuIdCTXtxtB3xt4ERAgyKRx8lUEMF5MNxnlKX2WS992A8-kqGlbh1Uu7Q8WO_aoqak_755lTu7gv2fbUsjx4zd4AXvkiPt69FAPLpLb2uBR31K2WWZKV5Mx-FoFbs40EbZn3lHk0nBakhYv1WrPbI71m4s_X0bRxmv8AI8o1-fwjC3M5--QMwZOXbIqs1CU1PvP60azOGn_gQd4L7ubPf4pkb-BaTjHVfwD0rS8T__LJIsanfIWAs5UHp99yAXBGmtNj0Z5XicseNZcvgqJKfpEAWGfoT1comyDPjn9oKS47hHoi1b1Xr8XvpEadHIwapL3Z7YvhdzybNp5WuikJwSLjSoKx6PfTlDLRJ63Kc76L55rt4abrZvHos3HlOAu8V_NYxOu5dNMWvlpLD3RQOULYpNBSzw9EkRygA-9b56U0xrO1T5q_gksOarrTDbOyG8Twjs_vo_cFeTntoyLBx0ZvbYaD9za4_5_Ov5eYKzfELC8wL9JwS1tZIpMfKFosvz9VyKCJjWUb9X4HQXK56XD-evMXiHWaK6vICG1LzXPsy6l4E3OU7Hm-HEYKU4lOVEaw0D1Y6i2FWorZxoKKHT9ZS0jZlZACEtJBRj142VJhTpCDZrWJlpBqAONkgECNd8DABMoLxOcTqzz5Q4JrrdY2G0IHPUog=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a582dc6ff86ebc8006ace7f1752b087d2b1cbe51912ae20d8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a582dc6ff86ebc8006ace7f1752b087d2b1cbe51912ae20d8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a582dc6ff86ebc8006ace7f1752b087d2b1cbe51912ae20d8",
+   "delta": "**Practice: City of Fairview collections services** is an ARM practice bid in Triage. The proposal is due through the supplier portal on October 18 at 11 a.m. New York time. [[/rfps/⟨id:1⟩]][[/rfps/⟨id:1⟩/requirements]]\n\nThe pursue decision is **not recorded**; Decision lists it as due October 6. The system suggests pursuing with conditions, chiefly confirming a current state collection agency licence. That is a suggestion, not a decision. [[/rfps/⟨id:1⟩/decision]]\n\nTwo gates remain unresolved: the licence and portal submission. The buyer also asks for three recent public-sector references. [[⟨id:11⟩]][[⟨id:15⟩]][[⟨id:13⟩]]\n\nDrafting has started: 2 of 5 answers are drafted, none are approved, and no owner or lead is assigned. [[/rfps/⟨id:1⟩/overview]][[/rfps/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a582dc6ff86ebc8006ace7f1752b087d2b1cbe51912ae20d8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a582dc6ff86ebc8006ace7f1752b087d2b1cbe51912ae20d8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8646,
+     "noCache": 3,
+     "cacheRead": 7996,
+     "cacheWrite": 647
+    },
+    "outputTokens": {
+     "total": 429,
+     "text": 375,
+     "reasoning": 54
+    },
+    "raw": {
+     "input_tokens": 8646,
+     "input_tokens_details": {
+      "cache_write_tokens": 647,
+      "cached_tokens": 7996
+     },
+     "output_tokens": 429,
+     "output_tokens_details": {
+      "reasoning_tokens": 54
+     },
+     "total_tokens": 9075
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a582dc6ff86ebc8006ace7f15b25487d29cbf161de7e30346",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

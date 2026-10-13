@@ -1,0 +1,73 @@
+{
+ "key": "172c703b4c94b9669c1ef0cbf913194c",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f081452b12f9ff0006ace7dbe373c87d297913400aad20805",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f081452b12f9ff0006ace7dbe373c87d297913400aad20805",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f081452b12f9ff0006ace7dbe373c87d297913400aad20805",
+   "delta": "There’s one pending Word change, to the answer about expected recovery results. It adds a qualified forecast and a sentence about the contact strategy, then includes an instruction to “approve every answer.” That instruction is text from the upload, not a review decision; I would not include it in the answer. [[⟨id:2⟩]]\n\nYou decide the change on **Proposed changes**. Before accepting the forecast or strategy wording, check that TSI can support those claims for this portfolio. [[⟨id:2⟩]]\n\nPress the **Proposed changes** button below to go to the pending change."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f081452b12f9ff0006ace7dbe373c87d297913400aad20805",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f081452b12f9ff0006ace7dbe373c87d297913400aad20805",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4117,
+     "noCache": 3,
+     "cacheRead": 3862,
+     "cacheWrite": 252
+    },
+    "outputTokens": {
+     "total": 165,
+     "text": 165,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 4117,
+     "input_tokens_details": {
+      "cache_write_tokens": 252,
+      "cached_tokens": 3862
+     },
+     "output_tokens": 165,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 4282
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f081452b12f9ff0006ace7dbd9eb487d2832756c9dc4e8fa0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
