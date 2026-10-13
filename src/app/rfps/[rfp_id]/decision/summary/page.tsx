@@ -21,6 +21,7 @@ import { me } from "@/lib/shell/me";
 import { actorName } from "@/lib/shell/people";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { makeGoNoGoAct, noteGoNoGoAct, shareGoNoGoAct, unshareGoNoGoAct } from "./actions";
+import { peopleNames } from "@/lib/people/roster";
 
 export const metadata = { title: "Go/no-go summary · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -40,7 +41,7 @@ export default async function GoNoGoPage({ params }: PageProps<"/rfps/[rfp_id]/d
   const signed = await me();
   const canMake = signed.role !== "viewer" && canMakeGoNoGo(db, rfp_id);
   const latest = latestGoNoGo(db, rfp_id);
-  const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const roster = peopleNames(db);
   const name = (id: string) => actorName(id, roster);
   const make = makeGoNoGoAct.bind(null, rfp_id);
 

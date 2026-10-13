@@ -7,7 +7,7 @@ import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import type { Role } from "@/lib/auth/accounts";
 import type { Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
-import { fact_requests, fact_stewardship, fact_values, facts_registry, people, proposed_changes, requirement_gates, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
+import { fact_requests, fact_stewardship, fact_values, facts_registry, proposed_changes, requirement_gates, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import { stripMarkers } from "@/lib/export/word-tags";
 import { candidatesFor, effectiveFacts, extractNumbers, factsForRfp, matchesFact, normalizeUnit, type NumberMention } from "@/lib/governance/numbers";
 import { editChanges } from "@/lib/library/edit-proposals";
@@ -15,6 +15,7 @@ import { lobLabel } from "@/lib/library/labels";
 import { actorName } from "@/lib/shell/people";
 import { addFact, APP_SOURCE, changeFactValue } from "./stewardship";
 import { HELD_BY, HOLDER_WORDS, HOLDERS, isNewFactId, newFactRow, proposalOf, proposeFact, proposeRefusal, SAID_BY_MAX, STATEMENT_MAX, type Holder } from "./propose";
+import { peopleNames } from "@/lib/people/roster";
 
 /**
  * Writer view W2, the facts half of "Where should the change live?" An accepted answer change
@@ -94,7 +95,7 @@ function acceptedChange(db: Db, change_id: string): Found | null {
   return { change, rfp_id: change.rfp_id, lob: lob && lob !== "OTHER" ? lob : null, facts };
 }
 
-const roster = (db: Db) => new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+const roster = (db: Db) => peopleNames(db);
 
 function stewardOf(db: Db, fact_id: string) {
   return db.select({ owner_id: fact_stewardship.owner_id, backup_id: fact_stewardship.backup_id }).from(fact_stewardship).where(eq(fact_stewardship.fact_id, fact_id)).get() ?? null;

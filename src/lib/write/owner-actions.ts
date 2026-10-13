@@ -14,6 +14,7 @@ import { isJobLive } from "@/lib/extract/jobs";
 import { count } from "@/lib/format/count";
 import { actorName } from "@/lib/shell/people";
 import { assignQuestionOwners, questionsInScope, undoOwnerBatch, type OwnerScope } from "./owners";
+import { peopleNames } from "@/lib/people/roster";
 
 /**
  * Question owners, defined once (WO-ask step 2, S2e-2): the Draft page's owner picker, Plan's bulk
@@ -39,7 +40,7 @@ const nope = (message: string) => refuse("invalid_input", message);
 function nameOf(db: Db, owner: string | null, principal: Pick<Principal, "actor_id" | "person_id">): string {
   if (!owner) return "nobody";
   if (owner === principal.actor_id || owner === principal.person_id) return "you";
-  const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const roster = peopleNames(db);
   return actorName(owner, roster);
 }
 

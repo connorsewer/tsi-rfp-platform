@@ -8,9 +8,8 @@ import type { JudgeFeature, JudgeQuestion, JudgeResult } from "@/lib/ai-gateway/
 import { ensureFts, indexContentItem, metadataTagText, rawClient, tagText } from "./fts";
 import { readNoul } from "@/lib/ai-gateway/judge-read";
 import { plainText } from "@/lib/text/rich";
-import { isRetired } from "@/lib/domain/trust-sets";
+import { APPROVED_TRUST, isRetired } from "@/lib/domain/trust-sets";
 import { recordEvent } from "@/lib/domain/events";
-import { APPROVED_TRUST } from "@/lib/domain/trust-sets";
 
 /**
  * D-047. A person says a folded answer is not a duplicate. It is kept apart from every answer in

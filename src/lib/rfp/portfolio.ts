@@ -1,7 +1,7 @@
 import { and, inArray, notInArray, sql } from "drizzle-orm";
 import { rfpShortName } from "@/lib/rfp/short-name";
 import type { Db } from "@/lib/domain/db";
-import { jobs, people, rfp_opportunities } from "@/lib/domain/schema";
+import { jobs, rfp_opportunities } from "@/lib/domain/schema";
 import { rfpSignalCounts } from "@/lib/intake/intake";
 import { compareActs, type Act } from "@/lib/today/acts";
 import { handoffCard, prioritize, priorityLevel, riskLevel } from "@/lib/shell/prioritize";
@@ -10,6 +10,7 @@ import { trackedOnlyRfpIds } from "./crm-tracked";
 import { isDone } from "./lifecycle";
 import { QUIET_KINDS } from "@/lib/chain/queue";
 import { hiddenPractice } from "@/lib/tour/practice-scope";
+import { peopleNames } from "@/lib/people/roster";
 
 const NO_SIGNALS = { open_gate_count: 0, at_risk_milestone_count: 0, awaiting_sme_count: 0 };
 
@@ -23,7 +24,7 @@ export function portfolioRows(db: Db, now = new Date(), acts: readonly Act[] = [
   // D-132: a practice RFP shows only to the person working it; with no viewer, to nobody.
   const hidden = hiddenPractice(db, viewer);
   const all = db.select().from(rfp_opportunities).all().filter((r) => !hidden.has(r.rfp_id));
-  const names = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const names = peopleNames(db);
   const signals = rfpSignalCounts(db);
   const spend = new Map(
     db.all<{ rfp_id: string; usd: number }>(sql`select rfp_id, coalesce(sum(cost_usd), 0) as usd from ai_runs where rfp_id is not null group by rfp_id`).map((r) => [r.rfp_id, Number(r.usd)] as const),

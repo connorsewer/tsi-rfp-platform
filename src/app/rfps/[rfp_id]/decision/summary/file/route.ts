@@ -1,5 +1,4 @@
 import { getDb } from "@/lib/domain/db";
-import { people } from "@/lib/domain/schema";
 import { docxResponse } from "@/lib/export/download";
 import { wordRefused } from "@/lib/export/takes-word";
 import { cleanedIn } from "@/lib/go-no-go/outside";
@@ -9,6 +8,7 @@ import { summaryWords } from "@/lib/go-no-go/words";
 import { writer } from "@/lib/shell/me";
 import { actorName } from "@/lib/shell/people";
 import { viewerZone } from "@/lib/shell/viewer-zone";
+import { peopleNames } from "@/lib/people/roster";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +29,7 @@ export async function GET(request: Request, ctx: RouteContext<"/rfps/[rfp_id]/de
   const version = sequence === null ? latestGoNoGo(db, rfp_id) : goNoGoVersion(db, rfp_id, sequence);
   if (!version) return new Response("No go/no-go summary has been made for this RFP yet.", { status: 404 });
 
-  const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const roster = peopleNames(db);
   const words = summaryWords(cleanedIn(version.summary), { at: version.made_at, by: version.made_by }, (id) => actorName(id, roster), await viewerZone());
   const buffer = await goNoGoDocx(words);
   recordGoNoGoExport(db, { rfp_id, actor_id: gate.me.actorId, version, format: "docx" });

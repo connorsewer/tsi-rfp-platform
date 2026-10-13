@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { restrictedIds, restrictedWords } from "@/lib/library/restricted";
 import type { Db } from "@/lib/domain/db";
-import { content_items, people, requirements, response_items, workflow_events, type GovernanceFlag } from "@/lib/domain/schema";
+import { content_items, requirements, response_items, workflow_events, type GovernanceFlag } from "@/lib/domain/schema";
 import { citedPassages } from "@/lib/draft/sentences";
 import { plainText } from "@/lib/text/rich";
 import { draftVersions, openQuestionsFor } from "@/lib/draft/draft";
@@ -13,6 +13,7 @@ import { encodeFlag } from "@/lib/tsi/governance-map";
 import { byLabel, labelFixer } from "@/lib/rfp/source-label";
 import { headingPaths, inDocumentOrder, isHeading } from "@/lib/extract/outline";
 import { filterOf, matchesFilter, type AnswerFilter, type AnswerRow } from "./answer-filters";
+import { peopleNames } from "@/lib/people/roster";
 
 /**
  * WO-UI-07. One read for Write › Answers: the list rows with their latest state,
@@ -87,7 +88,7 @@ export function answerRows(db: Db, rfpId: string, ids: readonly string[], ranks:
   for (const d of db.select().from(response_items).where(eq(response_items.rfp_id, rfpId)).all()) {
     if ((latest.get(d.requirement_id)?.version ?? 0) < d.version) latest.set(d.requirement_id, d);
   }
-  const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const roster = peopleNames(db);
   const fix = labelFixer(db, rfpId);
   const outline = outlineFor(db, rfpId);
   const ordered = outline.headed ? [...questions].sort((a, b) => (outline.place.get(a.requirement_id) ?? 0) - (outline.place.get(b.requirement_id) ?? 0)) : byLabel(questions, (q) => fix(q.source_label), (q) => q.ordinal);

@@ -2,7 +2,7 @@ import { openProposalsByGate, proposable } from "@/lib/facts/propose";
 import { readableLocator } from "@/lib/decide/decision-view";
 import { eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { package_items, people, required_artifacts, requirement_gates, source_references } from "@/lib/domain/schema";
+import { package_items, required_artifacts, requirement_gates, source_references } from "@/lib/domain/schema";
 import { artifactLibraryStates, type AttachedDoc } from "@/lib/library/artifact-match";
 import { personnelStates, type PersonnelState } from "@/lib/library/key-personnel";
 import { actorName } from "@/lib/shell/people";
@@ -107,6 +107,7 @@ const NATURAL = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
 
 export { restoreLabels } from "@/lib/rfp/source-label";
 import { restoreLabels } from "@/lib/rfp/source-label";
+import { peopleNames } from "@/lib/people/roster";
 
 /**
  * Loads the source references behind `ids` (and their files) once, and returns a lookup that
@@ -147,7 +148,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
 
   const cite = citer(db, [...reqs, ...gates, ...artifacts].flatMap((r) => r.source_reference_ids));
 
-  const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const roster = peopleNames(db);
   const gateByReq = new Map(gates.map((g) => [g.requirement_id, g] as const));
   const read = latestCoverage(db, rfp_id);
   const libraryByReq = new Map((read?.rows ?? []).map((r) => [r.requirement_id, r] as const));

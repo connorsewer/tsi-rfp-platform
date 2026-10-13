@@ -5,7 +5,7 @@ import { crmCreateBlocked } from "@/lib/crm/create";
 import { crmWriteStarted } from "@/lib/crm/write-back";
 import type { Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
-import { people, rfp_opportunities, workflow_events, zoho_rfp_records } from "@/lib/domain/schema";
+import { rfp_opportunities, workflow_events, zoho_rfp_records } from "@/lib/domain/schema";
 import { siteUrl } from "@/lib/email/mailer";
 import { monthDayYear } from "@/lib/format/date";
 import { isClosed } from "@/lib/rfp/lifecycle";
@@ -15,6 +15,7 @@ import { teamZone } from "@/lib/time/zone";
 import { cleanedIn } from "./outside";
 import { goNoGoVersion, latestGoNoGo, type GoNoGoVersion } from "./store";
 import { citeText, summaryWords, type Row, type SummaryWords } from "./words";
+import { peopleNames } from "@/lib/people/roster";
 
 /**
  * D-179. The go/no-go summary as a note on the RFP's CRM record, and on its deal when a person
@@ -108,7 +109,7 @@ export function previewGoNoGoNote(db: Db, input: { rfp_id: string; sequence?: nu
   const version = input.sequence == null ? latestGoNoGo(db, input.rfp_id) : goNoGoVersion(db, input.rfp_id, input.sequence);
   if (!version) return { ok: false, message: "Make the summary first. A note carries one version of it." };
   const zone = teamZone();
-  const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const roster = peopleNames(db);
   const words = summaryWords(cleanedIn(version.summary), { at: version.made_at, by: version.made_by }, (id) => actorName(id, roster), zone);
   const base = siteUrl(input.env);
   const made_on = monthDayYear(version.made_at, zone);
