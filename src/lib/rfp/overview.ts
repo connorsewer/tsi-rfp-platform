@@ -195,6 +195,7 @@ export interface OverviewAnalysis {
 }
 
 export interface Finding {
+  /** Short and stable while the finding stands: what "Ask about this" pins (`read:1`, `consistency`, …). */
   key: string;
   text: string;
   sources: string[];
@@ -308,7 +309,9 @@ function brief(db: Db, frame: RfpFrame): OverviewBrief {
   const tcv = db.select({ tcv: zoho_rfp_records.tcv_usd }).from(zoho_rfp_records).where(eq(zoho_rfp_records.rfp_id, rfp.rfp_id)).get()?.tcv ?? null;
   const annual = rfp.estimated_annual_value_usd;
   const total = rfp.estimated_total_value_usd ?? tcv;
-  if (annual != null) facts.push({ label: "Estimated value", value: `${usdCompact(annual)} a year`, sub: total != null ? `${usdCompact(total)} over the term` : null });
+  // Won, the value is the one the header gives (C4b), named as what TSI won rather than an estimate.
+  if (rfp.lifecycle_state === "won_closed" && total != null) facts.push({ label: "Won", value: usdCompact(total), sub: annual != null ? `${usdCompact(annual)} a year` : "over the term" });
+  else if (annual != null) facts.push({ label: "Estimated value", value: `${usdCompact(annual)} a year`, sub: total != null ? `${usdCompact(total)} over the term` : null });
   else if (total != null) facts.push({ label: "Estimated value", value: usdCompact(total), sub: "over the term" });
   const term = fieldValue("contract_term");
   if (term) facts.push({ label: "Term", value: clipAtWord(term, 40), sub: null });
@@ -749,8 +752,11 @@ function noticed(db: Db, frame: RfpFrame, now: Date): Finding[] {
 
   const read = responseRead(db, rfp_id);
   if (read.read && !read.read.stale)
-    for (const f of read.findings.filter((x) => x.kind !== "repeat").slice(0, 2))
-      out.push({ key: `read:${f.summary}`, text: f.summary, sources: f.questions.map((q) => q.label).slice(0, 3), at: read.read.at, href: `${root}/review/final-qa`, where: "Review › Final QA" });
+    for (const [i, f] of read.findings
+      .filter((x) => x.kind !== "repeat")
+      .slice(0, 2)
+      .entries())
+      out.push({ key: `read:${i + 1}`, text: f.summary, sources: f.questions.map((q) => q.label).slice(0, 3), at: read.read.at, href: `${root}/review/final-qa`, where: "Review › Final QA" });
 
   const pending = db
     .select({ target: proposed_changes.target_id, at: proposed_changes.created_at })
@@ -909,4 +915,25 @@ export function overviewLine(db: Db, frame: RfpFrame): string | null {
   const draftOn = STAGES.findIndex((s) => s.key === currentStage(facts)) >= STAGES.findIndex((s) => s.key === "draft");
   if (facts.questions > 0 && (facts.drafted > 0 || draftOn)) return `${facts.approved} of ${facts.questions} approved`;
   return null;
+}
+
+/**
+ * D-193 section 4: what Ask's empty state suggests on the Overview, for where the RFP stands. The
+ * second asks after the decision a person recorded, or what would move the system's suggestion
+ * before one, or the outcome once closed; a closed RFP has no deadline left to worry about.
+ */
+export function overviewMoves(db: Db, rfp_id: string): string[] | null {
+  const frame = rfpFrame(db, rfp_id);
+  if (!frame) return null;
+  const { rfp, decision } = frame;
+  const state = rfp.lifecycle_state;
+  const why =
+    state === "won_closed"
+      ? "What won it for us?"
+      : state === "lost_closed"
+        ? "What cost us the award?"
+        : decision
+          ? `Why did we decide ${lower(decision.decision)}?`
+          : "What would change the recommendation?";
+  return ["Brief me in three sentences", why, CLOSED_STATES.has(state) ? "What should we reuse next time?" : "What could stop us submitting on time?"];
 }

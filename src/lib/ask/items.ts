@@ -12,7 +12,7 @@ import type { ViewRead } from "./views";
  * nothing a pin carries gives a right to act, and every act checks the record itself.
  */
 
-export const ITEM_KINDS = ["rfp", "task", "milestone", "question", "library"] as const;
+export const ITEM_KINDS = ["rfp", "task", "milestone", "question", "library", "finding"] as const;
 export type ItemKind = (typeof ITEM_KINDS)[number];
 
 /** A pin as `POST /api/ask` takes it: what it is and its id, with its RFP for the kinds that live on one. */
@@ -44,6 +44,7 @@ function pathOf(item: AskItem): string {
   if (item.kind === "rfp") return `/rfps/${enc(item.id)}`;
   if (item.kind === "library") return `/content/${enc(item.id)}`;
   const rfp = enc(item.rfp_id ?? "");
+  if (item.kind === "finding") return `/rfps/${rfp}/overview`;
   return item.kind === "question" ? `/rfps/${rfp}/drafting?requirement=${enc(item.id)}` : `/rfps/${rfp}/plan`;
 }
 
@@ -66,6 +67,11 @@ function rowOf(item: AskItem, data: unknown): { row: unknown; label: string | nu
     case "milestone": {
       const row = ((d[`${item.kind}s`] as Row[] | undefined) ?? []).find((r) => r.id === item.id);
       return row ? { row, label: text(row.title) } : null;
+    }
+    case "finding": {
+      // D-193: one of what the system noticed on the Overview, as the page shows it now; handled since, it isn't there.
+      const row = ((d.system_noticed as Row[] | undefined) ?? []).find((r) => r.id === item.id);
+      return row ? { row, label: text(row.finding) } : null;
     }
     case "question": {
       const open = d.open as { question?: Row } | null | undefined;

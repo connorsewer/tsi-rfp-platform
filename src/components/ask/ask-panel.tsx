@@ -123,7 +123,15 @@ export function AskPanel({
   const zone = useZone();
   const title = usePageTitle();
   const keys = usePlatformKeys();
-  const named = useCallback((id: string) => void setAskId(id), [setAskId]);
+  // A conversation started in this panel: it was named here, so it never moves the page under its first answer (D-193 C5 below).
+  const madeHere = useRef(new Set<string>());
+  const named = useCallback(
+    (id: string) => {
+      madeHere.current.add(id);
+      void setAskId(id);
+    },
+    [setAskId],
+  );
   const ask = useAsk(askId, named);
   const { send, stop } = ask;
 
@@ -439,6 +447,17 @@ export function AskPanel({
     onCanvas?.(covering);
   }, [covering, onCanvas]);
   useEffect(() => () => onCanvas?.(false), [onCanvas]);
+  // D-193 C5: at full size beside the canvas, a conversation of the person's filed under an RFP, opened (not started here) over a page
+  // on no RFP (Today, Insights), puts that RFP's Overview on the canvas: once for each conversation, so a move back off it stays put.
+  const overviewed = useRef<string | null>(null);
+  useEffect(() => {
+    const c = ask.conversation;
+    if (!onCanvasNow || !c?.rfp_id || !c.rfp_name || overviewed.current === c.conversation_id || madeHere.current.has(c.conversation_id)) return;
+    overviewed.current = c.conversation_id;
+    if (rfpIn(window.location.pathname)) return;
+    const q = new URLSearchParams([...new URLSearchParams(window.location.search)].filter(([k]) => k === "ask" || k === "askv"));
+    router.push(`/rfps/${encodeURIComponent(c.rfp_id)}/overview${q.size ? `?${q}` : ""}`);
+  }, [onCanvasNow, ask.conversation, router]);
   const wideView = (back: "page" | "conversation") =>
     wide && <WideBlock wide={wide} zone={zone} back={back} say={say} onEscape={() => (running ? void stop() : putAway())} onBack={putAway} />;
 
@@ -534,6 +553,7 @@ export function AskPanel({
                   ) : ask.turns.length === 0 ? (
                     <Empty
                       rfpName={rfpName}
+                      moves={shell.askMoves}
                       viewer={viewer}
                       acts={ask.acts}
                       onPick={(text) => {
@@ -724,8 +744,11 @@ export function ConversationHead({ conversation, pageRfp }: { conversation: Conv
   );
 }
 
-function Empty({ rfpName, viewer, acts, onPick }: { rfpName: string | null; viewer: boolean; acts: boolean; onPick: (text: string) => void }) {
-  const moves = rfpName
+function Empty({ rfpName, moves: pageMoves, viewer, acts, onPick }: { rfpName: string | null; moves?: string[] | null; viewer: boolean; acts: boolean; onPick: (text: string) => void }) {
+  // A page with its own suggestions (D-193: the Overview's) gives them; elsewhere, the RFP's or the app's.
+  const moves = pageMoves?.length
+    ? pageMoves
+    : rfpName
     ? ["Where does this RFP stand?", "Which questions still need an answer?", "What's due this week?"]
     : ["What needs me today?", "Which RFPs are due next?", viewer ? "How have we answered SOC 2 questions before?" : "What's waiting on my review?"];
   return (
