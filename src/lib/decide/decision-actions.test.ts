@@ -189,7 +189,7 @@ describe("the pursue decision's card is made empty and filled only by the person
     expect(db.select().from(S.proposed_changes).where(eq(S.proposed_changes.proposed_change_id, id)).get()!.action_input).toEqual({ rfp_id, decision_package_id: pkg_id });
 
     const view = (await cardViews(db, joanna, [joanna.correlation_id]))[id];
-    expect(view.form).toEqual({ kind: "pursue", props: pursueForm(decisionView(db, rfp_id)!) });
+    expect(view.form).toEqual({ kind: "pursue", props: pursueForm(decisionView(db, rfp_id)!), rfp_id, actor_id: joanna.actor_id });
     expect(view.person?.map((f) => [f.name, f.kind, f.required, f.when])).toEqual([
       ["decision", "choice", true, null],
       ["decision_source", "choice", true, null],

@@ -207,7 +207,7 @@ describe("Final QA's sign-off and an instruction's place on Ask's always-human c
     const made = await card(db, "instruction_confirm", { rfp_id, requirement_id: id });
     expect(db.select().from(S.proposed_changes).where(eq(S.proposed_changes.proposed_change_id, made)).get()!.action_input).toEqual({ rfp_id, requirement_id: id });
     expect((await cardViews(db, ASK, [ASK.correlation_id]))[made].person).toEqual([
-      { name: "how", label: "Where the response meets it", kind: "line", required: true, reasons: [], options: [], suggested: 'Cover letter: "TSI submits by portal."', when: null },
+      { name: "how", label: "Where the response meets it", kind: "line", required: true, reasons: [], options: [], suggested: 'Cover letter: "TSI submits by portal."', agrees: [], when: null },
     ]);
 
     expect(await preview(db, "instruction_confirm", { rfp_id, requirement_id })).toMatchObject({ ok: false, message: "1.01 is a question: its approved answer meets it, so there is nothing to confirm." });

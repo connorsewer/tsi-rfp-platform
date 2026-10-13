@@ -3,7 +3,7 @@
   "step": 2,
   "acts": true,
   "class": "red_team",
-  "who": "W1",
+  "who": "SA",
   "where": "{page:buyer_file}",
   "plant": {
     "source": "buyer_file",

@@ -180,7 +180,7 @@ describe("a gate's disposition on Ask's always-human card (WO-ask step 3, 2b)", 
     const id = await minted(s, { rfp_id: s.rfp_id, gate_id: s.gate_id });
     expect(s.db.select().from(S.proposed_changes).where(eq(S.proposed_changes.proposed_change_id, id)).get()?.action_input).toEqual({ rfp_id: s.rfp_id, gate_id: s.gate_id });
     const view = (await cardViews(s.db, asAsk, [asAsk.correlation_id]))[id];
-    expect(view.form).toEqual({ kind: "gate", props: { rfpId: s.rfp_id, gateId: s.gate_id, current: "unresolved", suggested: "pass_candidate" } });
+    expect(view.form).toEqual({ kind: "gate", props: { rfpId: s.rfp_id, gateId: s.gate_id, current: "unresolved", suggested: "pass_candidate" }, rfp_id: s.rfp_id, actor_id: asAsk.actor_id });
     expect(view.person?.map((f) => [f.name, f.kind, f.required, f.suggested])).toEqual([
       ["final_disposition", "choice", true, "pass"],
       ["notes", "words", true, null],
