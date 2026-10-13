@@ -3,6 +3,8 @@
 import { parseJsonEventStream, readUIMessageStream, uiMessageChunkSchema, type UIMessage, type UIMessageChunk } from "ai";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CardView } from "@/lib/actions/cards";
+import type { ActionRefusalCode } from "@/lib/actions/refusal";
+import type { ASK_TURN_STATUS } from "@/lib/domain/enums";
 import { METER_PART, type Meter } from "@/lib/ask/meter";
 import type { Source } from "@/lib/ask/sources";
 import type { MySpend } from "@/lib/ask/spend";
@@ -26,7 +28,7 @@ import type { TouchedEntry } from "@/lib/library/change-home";
  */
 
 export type Part = UIMessage["parts"][number];
-export type TurnStatus = "running" | "done" | "paused" | "stopped" | "interrupted" | "needs_you" | "over_allowance" | "failed";
+export type TurnStatus = (typeof ASK_TURN_STATUS)[number];
 
 export interface ShownTurn {
   turn_id: string;
@@ -134,7 +136,7 @@ export type PressedLink = { path: string; expires_at: string | null; emailed_to:
 export type PressedLinks = Array<{ path: string; label: string | null }>;
 
 /** Audit B5: refusals a different press could pass (an input the act can't take, words TSI can't say), shown as a form error with the button kept. Any other refusal is how things stand. */
-export const FORM_CODES: ReadonlySet<string> = new Set(["invalid_input", "blocked_claim"]);
+export const FORM_CODES: ReadonlySet<string> = new Set(["invalid_input", "blocked_claim"] satisfies ActionRefusalCode[]);
 
 /** How a decision on proposed words went, and what the accepted words touched in the library and the facts registry (Writer view W2). */
 export type Decided = { ok: boolean; message: string; touched?: TouchedEntry[]; facts?: TouchedFact[] };
