@@ -27,8 +27,8 @@ export const SAID_BY_MAX = 200;
 export const HOLDERS = ["tsi", "platform", "vendor"] as const;
 export type Holder = (typeof HOLDERS)[number];
 export const HOLDER_WORDS: Record<Holder, string> = { tsi: "TSI", platform: "A TSI platform or system", vendor: "A vendor or partner" };
-/** How the registry keeps the holder in the fact's value, so the gate assessor reads whose it is. */
-const HELD_BY: Record<Holder, string> = { tsi: "Held by TSI", platform: "Held by a TSI platform or system, not TSI as a company", vendor: "Held by a vendor or partner, not TSI" };
+/** How the registry keeps the holder in the fact's value, so the gate assessor reads whose it is. Facts reads the same words. */
+export const HELD_BY: Record<Holder, string> = { tsi: "Held by TSI", platform: "Held by a TSI platform or system, not TSI as a company", vendor: "Held by a vendor or partner, not TSI" };
 
 /** Gate categories whose evidence is something TSI holds (a certificate, a policy, a licence), not the buyer's terms. */
 const HELD_CATEGORIES = new Set(["certification", "insurance", "licensing", "security", "compliance", "privacy", "auditing"]);
@@ -38,6 +38,38 @@ export const isNewFactId = (fact_id: string) => fact_id.startsWith(NEW_FACT_PREF
 /** A gate a person can answer with a fact: a held-evidence gate the system can't read as met, and nobody has decided. */
 export function proposable(g: Pick<typeof requirement_gates.$inferSelect, "gate_category" | "system_classification" | "final_disposition">): boolean {
   return HELD_CATEGORIES.has(g.gate_category.toLowerCase()) && (g.system_classification === "unresolved" || g.system_classification === "likely_fail_candidate") && g.final_disposition === "unresolved";
+}
+
+/** A proposal still waiting on a super admin, as the gate it was made on shows it. */
+export interface OpenProposal {
+  statement: string;
+  by: string;
+  at: string;
+}
+
+/** The open proposals on an RFP, by the gate they were made on. A gate with one offers no second until it's decided. */
+export function openProposalsByGate(db: Db, rfp_id: string): Map<string, OpenProposal> {
+  const open = new Map(
+    db
+      .select({ request_id: fact_requests.request_id, statement: fact_requests.value_text, by: fact_requests.requested_by, at: fact_requests.requested_at })
+      .from(fact_requests)
+      .where(and(eq(fact_requests.rfp_id, rfp_id), eq(fact_requests.status, "open")))
+      .all()
+      .map((r) => [r.request_id, r] as const),
+  );
+  const out = new Map<string, OpenProposal>();
+  if (!open.size) return out;
+  const events = db
+    .select({ metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, PROPOSED)))
+    .all();
+  for (const e of events) {
+    const m = (e.metadata ?? {}) as { request_id?: unknown; gate_id?: unknown };
+    const r = typeof m.request_id === "string" ? open.get(m.request_id) : undefined;
+    if (r && typeof m.gate_id === "string") out.set(m.gate_id, { statement: r.statement, by: r.by, at: r.at });
+  }
+  return out;
 }
 
 export interface ProposeInput {
@@ -62,6 +94,7 @@ export function proposeRefusal(db: Db, i: ProposeInput): string | null {
   const found = gateOn(db, i.rfp_id, i.gate_id);
   if (!found) return "That gate isn't on this RFP.";
   if (!proposable(found.gate)) return "Facts are proposed on a gate about something TSI holds (a certification, insurance, a licence, a security or compliance control) that the system can't read as met and nobody has decided.";
+  if (openProposalsByGate(db, i.rfp_id).has(i.gate_id)) return "A fact proposed on this gate is already waiting for a super admin on Facts.";
   const statement = i.statement.trim();
   if (!statement) return "Say what's true first.";
   if (statement.length > STATEMENT_MAX) return `Keep what's true under ${STATEMENT_MAX} characters.`;

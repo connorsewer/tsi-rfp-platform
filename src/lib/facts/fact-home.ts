@@ -14,7 +14,7 @@ import { editChanges } from "@/lib/library/edit-proposals";
 import { lobLabel } from "@/lib/library/labels";
 import { actorName } from "@/lib/shell/people";
 import { addFact, APP_SOURCE, changeFactValue } from "./stewardship";
-import { HOLDER_WORDS, HOLDERS, isNewFactId, newFactRow, proposalOf, proposeFact, proposeRefusal, SAID_BY_MAX, STATEMENT_MAX, type Holder } from "./propose";
+import { HELD_BY, HOLDER_WORDS, HOLDERS, isNewFactId, newFactRow, proposalOf, proposeFact, proposeRefusal, SAID_BY_MAX, STATEMENT_MAX, type Holder } from "./propose";
 
 /**
  * Writer view W2, the facts half of "Where should the change live?" An accepted answer change
@@ -213,7 +213,7 @@ export interface FactRequestRow {
   /** The fact changes in the KB file, not here. */
   kb: boolean;
   /** D-194 3e: a fact nobody has registered yet, proposed on a gate, and what holds it. */
-  proposed: { holder: Holder; holder_words: string; said_by: string | null } | null;
+  proposed: { holder: Holder; holder_words: string; /** "Held by TSI": the words the registry will keep. */ held_by: string; said_by: string | null } | null;
 }
 
 /** Requests waiting on the people who keep the facts, oldest first, for the Facts page. */
@@ -228,7 +228,7 @@ export function openFactRequests(db: Db): FactRequestRow[] {
     if (!f) {
       // A proposed fact has no registry row until a super admin adds it.
       const p = proposalOf(db, r.fact_id);
-      return p ? [{ ...row, label: "New fact", value_text: "", kb: false, proposed: { ...p, holder_words: HOLDER_WORDS[p.holder] } }] : [];
+      return p ? [{ ...row, label: "New fact", value_text: "", kb: false, proposed: { ...p, holder_words: HOLDER_WORDS[p.holder], held_by: HELD_BY[p.holder] } }] : [];
     }
     return [{ ...row, label: f.label, value_text: f.value_text, kb: f.source !== APP_SOURCE, proposed: null }];
   });

@@ -33,7 +33,7 @@ import { ReadTheRfpAgain } from "./read-the-rfp-again";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useZone } from "@/components/shell/zone";
 import { WhoCan } from "@/components/shell/who-can";
-import { LINK_ALONE } from "@/components/tsi/text-link";
+import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 
 const VIEWS = ["all", "gates", "artifacts"] as const;
 const BOX = "size-3.5 cursor-pointer after:hidden focus-visible:opacity-100 [&_svg]:size-3";
@@ -488,7 +488,15 @@ function Detail({
                 {g.notes && <span className="block text-muted-foreground">&ldquo;{g.notes}&rdquo;</span>}
               </p>
             )}
-            {edit?.propose && g.proposable && <ProposeFact rfpId={rfpId} gateId={g.gate_id} actorName={actorName} propose={edit.propose} />}
+            {g.proposed ? (
+              <p className="text-meta text-muted-foreground">
+                Proposed by {g.proposed.by}, {formatDateTime(g.proposed.at, zone)}: &lsquo;{g.proposed.statement}&rsquo; Waiting on a super admin on{" "}
+                <TextLink inline href="/content/facts">
+                  Facts
+                </TextLink>
+                .
+              </p>
+            ) : edit?.propose && g.proposable && <ProposeFact rfpId={rfpId} gateId={g.gate_id} actorName={actorName} propose={edit.propose} />}
             {edit ? (
               <GateForm rfpId={rfpId} gateId={g.gate_id} current={g.disposition} suggested={g.classification} actorId={actorId} record={record} keys />
             ) : (

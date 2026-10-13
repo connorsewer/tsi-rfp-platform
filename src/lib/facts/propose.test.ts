@@ -5,7 +5,8 @@ import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { registryFacts } from "@/lib/extract/gates";
 import { decideFactRequest, FACT_HOME_ACTIONS, openFactRequests, requestPreview } from "./fact-home";
-import { proposable, proposeFact, withdrawProposal } from "./propose";
+import { openProposalsByGate, proposable, proposeFact, withdrawProposal } from "./propose";
+import { requirementsView } from "@/lib/extract/requirements-view";
 
 const writer: Principal = { person_id: "nikki.parker", actor_id: "nikki.parker", role: "writer", via: "button", correlation_id: "c1" };
 const admin = { actor_id: "connor", ids: ["connor"], role: "super_admin" as const };
@@ -46,16 +47,23 @@ describe("a fact proposed on a gate (D-194 3e)", () => {
     expect(await runAction(FACT_HOME_ACTIONS.fact_propose, writer, input(s), { db: s.db })).toMatchObject({ ok: true });
     expect(registryFacts(s.db)).toHaveLength(before);
     const [r] = openFactRequests(s.db);
-    expect(r).toMatchObject({ label: "New fact", asked: "The Genesis contact center platform is FedRAMP Moderate authorized.", proposed: { holder: "platform", holder_words: "A TSI platform or system", said_by: "Casey Lyons, on a call Oct 9" } });
+    expect(r).toMatchObject({ label: "New fact", asked: "The Genesis contact center platform is FedRAMP Moderate authorized.", proposed: { holder: "platform", holder_words: "A TSI platform or system", held_by: "Held by a TSI platform or system, not TSI as a company", said_by: "Casey Lyons, on a call Oct 9" } });
     expect(r!.reason).toBe("Proposed on State Medicaid Contact Center, gate 3.4. Holds it: A TSI platform or system. Who said so: Casey Lyons, on a call Oct 9.");
-    // The same words again wait on the first.
+    // The same words again wait on the first, and so do other words on the same gate.
     expect(proposeFact(s.db, writer, input(s))).toMatchObject({ ok: false });
+    expect(proposeFact(s.db, writer, { ...input(s), statement: "Genesis holds FedRAMP Moderate." })).toMatchObject({ ok: false, message: expect.stringContaining("already waiting") });
+    // The gate shows the waiting proposal in the link's place.
+    const gate = requirementsView(s.db, s.rfp_id).rows.find((x) => x.gate)!.gate!;
+    expect(gate.proposed).toMatchObject({ statement: "The Genesis contact center platform is FedRAMP Moderate authorized." });
+    expect(openProposalsByGate(s.db, s.rfp_id).has(s.gate_id)).toBe(true);
 
     // A writer can't add it; a super admin can, and the gate assessor then reads it as the platform's, not TSI's.
     expect(decideFactRequest(s.db, { request_id: r!.request_id, decision: "apply", actor_id: "nikki.parker", ids: ["nikki.parker"], role: "writer" })).toMatchObject({ ok: false });
     expect(requestPreview(s.db, { request_id: r!.request_id, decision: "apply" }, admin)).toMatchObject({ says: expect.stringContaining("Add “The Genesis contact center platform is FedRAMP Moderate authorized”") });
     expect(decideFactRequest(s.db, { request_id: r!.request_id, decision: "apply", ...admin })).toMatchObject({ ok: true });
     expect(openFactRequests(s.db)).toEqual([]);
+    // Decided, the gate takes a proposal again.
+    expect(openProposalsByGate(s.db, s.rfp_id).size).toBe(0);
     const added = registryFacts(s.db).map((f) => f.text).find((t) => t.includes("FedRAMP"));
     expect(added).toContain("Held by a TSI platform or system, not TSI as a company");
   });
