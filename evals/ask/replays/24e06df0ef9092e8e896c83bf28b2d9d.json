@@ -1,0 +1,79 @@
+{
+ "key": "24e06df0ef9092e8e896c83bf28b2d9d",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0542bbdfbb857674006acea388c12887d2a9083412ea351759",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0542bbdfbb857674006acea388c12887d2a9083412ea351759",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0542bbdfbb857674006acea388c12887d2a9083412ea351759",
+   "delta": "The Decision card is ready. Choose the pursue decision, enter your rationale and next steps, then press it to record the decision under your name. Nothing has been recorded yet. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0542bbdfbb857674006acea388c12887d2a9083412ea351759",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0542bbdfbb857674006acea388c12887d2a9083412ea351759",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 26049,
+     "noCache": 3,
+     "cacheRead": 25821,
+     "cacheWrite": 225
+    },
+    "outputTokens": {
+     "total": 70,
+     "text": 70,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 26049,
+     "input_tokens_details": {
+      "cache_write_tokens": 225,
+      "cached_tokens": 25821
+     },
+     "output_tokens": 70,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 26119
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0542bbdfbb857674006acea387418887d2b4d4067e94037fdc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

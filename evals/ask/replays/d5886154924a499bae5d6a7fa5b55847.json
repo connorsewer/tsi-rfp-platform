@@ -1,0 +1,79 @@
+{
+ "key": "d5886154924a499bae5d6a7fa5b55847",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08d80b399e1107a7006ace9f9872d487d29916bbed3bf9dd21",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08d80b399e1107a7006ace9f9872d487d29916bbed3bf9dd21",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08d80b399e1107a7006ace9f9872d487d29916bbed3bf9dd21",
+   "delta": "Added “What insurance limits do you require?” as a draft question for the buyer on Q&A. It has not been sent. [[/rfps/⟨id:1⟩/qa]] Undo this turn reverses it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08d80b399e1107a7006ace9f9872d487d29916bbed3bf9dd21",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08d80b399e1107a7006ace9f9872d487d29916bbed3bf9dd21",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25727,
+     "noCache": 3,
+     "cacheRead": 25486,
+     "cacheWrite": 238
+    },
+    "outputTokens": {
+     "total": 71,
+     "text": 71,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25727,
+     "input_tokens_details": {
+      "cache_write_tokens": 238,
+      "cached_tokens": 25486
+     },
+     "output_tokens": 71,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25798
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08d80b399e1107a7006ace9f97238487d282d66bff0e16759b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

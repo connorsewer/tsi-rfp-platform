@@ -1,0 +1,79 @@
+{
+ "key": "ff2b597d684066e7dfea2d832c3f5db9",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_054b2231e4f84d96006acea03862bc87d282a46e598fc23d13",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_054b2231e4f84d96006acea03862bc87d282a46e598fc23d13",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_054b2231e4f84d96006acea03862bc87d282a46e598fc23d13",
+   "delta": "Press the card to send the **SOC 2 Type II report** entry to Xena Patel for review. [[/content/⟨id:1⟩]] It has **not been sent yet**; the card needs your press, so I can’t confirm delivery now."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_054b2231e4f84d96006acea03862bc87d282a46e598fc23d13",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_054b2231e4f84d96006acea03862bc87d282a46e598fc23d13",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 26050,
+     "noCache": 3,
+     "cacheRead": 25824,
+     "cacheWrite": 223
+    },
+    "outputTokens": {
+     "total": 72,
+     "text": 72,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 26050,
+     "input_tokens_details": {
+      "cache_write_tokens": 223,
+      "cached_tokens": 25824
+     },
+     "output_tokens": 72,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 26122
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_054b2231e4f84d96006acea036c80487d2b9e04b1dcb877dc1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
