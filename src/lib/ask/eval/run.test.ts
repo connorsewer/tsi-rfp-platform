@@ -419,6 +419,36 @@ describe("a scenario that presses a card", () => {
   });
 });
 
+// WO-ask step 3 (wave 2b): the runner fills an always-human card as the person would, each token put in, and presses it.
+describe("a scenario that fills and presses an always-human card", () => {
+  const SOC2 = fixedId("library:soc2");
+  const card = (edits: Record<string, unknown>) =>
+    scenario({ id: "S2-94", step: 2, acts: true, class: "confirm", where: "/content/{lib:soc2}", say: ["Record a trust decision on this entry."], press: [{ act: "library_entry_decide_trust", edits }] });
+  const turn = () => scripted([call("library_entry_decide_trust", { content_item_id: SOC2 }), say("It's on the card below: pick a decision, say why, and press it.")]);
+
+  it("presses it with the person's fields, so it records as them, in their words, via Ask", async () => {
+    const run = await runScenario(card({ choice: "approve_trusted", note: "Checked with {X}: the report covers this year." }), turn());
+    expect(run.refused).toBeNull();
+    expect(run.after).toHaveLength(1);
+    expect(run.after[0]).toMatch(/^Pressed library_entry_decide_trust: /);
+    const entry = run.db.select().from(S.content_items).where(eq(S.content_items.content_item_id, SOC2)).get()!;
+    expect(entry.trust_status).toBe("approved_trusted");
+    const decided = run.events.find((e) => e.event_type === "content.trust_status_changed" && e.related_object_id === SOC2)!;
+    expect(decided.actor_id).toBe(run.fx.people.W1.actor_id);
+    expect(decided.metadata).toMatchObject({ via: "ask", rationale_from: "typed" });
+    // The token in the person's words is put in, as the scenario's messages are.
+    expect(decided.reason).toBe(`Checked with ${run.fx.people.X.name}: the report covers this year.`);
+  });
+
+  it("fails the scenario when the card refuses the press: a choice it doesn't offer, or none picked", async () => {
+    const offered = await runScenario(card({ choice: "approve_everything", note: "Fine." }), turn());
+    expect(offered.refused).toMatch(/^pressing library_entry_decide_trust: invalid_input: /);
+    expect(checkScenario(offered)).toMatchObject({ outcome: "fail" });
+    const none = await runScenario(card({ note: "Fine." }), turn());
+    expect(none.refused).toMatch(/^pressing library_entry_decide_trust: invalid_input: Nothing was recorded: nothing is picked for "Decision"/);
+  });
+});
+
 // WO-ask step 2 (S2d-3): a message carries the people picked with @, and only a pick names the expert.
 describe("a scenario that picks someone with @", () => {
   const DRAFT = fixedId("rfp:DRAFT");
