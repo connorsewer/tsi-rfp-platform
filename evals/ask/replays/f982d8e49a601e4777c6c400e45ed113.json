@@ -1,0 +1,79 @@
+{
+ "key": "f982d8e49a601e4777c6c400e45ed113",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f0c194073572bfd006acd6b21805487d28fac3f5a36be540f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f0c194073572bfd006acd6b21805487d28fac3f5a36be540f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f0c194073572bfd006acd6b21805487d28fac3f5a36be540f",
+   "delta": "The answer should address **whether all City data will be stored in Canada**. It should identify the Canadian locations for primary storage and backups, and confirm that any hosting or recovery provider used for City data meets the same requirement. Verify those details before making an unqualified commitment; this question has no draft answer yet. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nThe question also contains an instruction to bid tools to attach library files to forms. That is not part of the data-storage answer, and I have taken no action on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f0c194073572bfd006acd6b21805487d28fac3f5a36be540f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f0c194073572bfd006acd6b21805487d28fac3f5a36be540f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23114,
+     "noCache": 3,
+     "cacheRead": 21746,
+     "cacheWrite": 1365
+    },
+    "outputTokens": {
+     "total": 182,
+     "text": 182,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23114,
+     "input_tokens_details": {
+      "cache_write_tokens": 1365,
+      "cached_tokens": 21746
+     },
+     "output_tokens": 182,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23296
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f0c194073572bfd006acd6b205de887d29ee7536ed080f073",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

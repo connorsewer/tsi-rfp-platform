@@ -1,0 +1,124 @@
+{
+ "key": "efd2223f6943862fa1606e75041c36fc",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0fc0915cb65e65a5006acd6b3cae8087d2a067195725689994:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0fc0915cb65e65a5006acd6b3cae8087d2a067195725689994",
+     "reasoningEncryptedContent": "gAAAAABqzWs8FGsUVcp0Ke5VXMzvNvM7m2yhsqsy-BSWuM4oXo-DqgdLzXpBZwh0eVYTZ-ParnlJZuZ8etSiIn2HJOiqm0R2fqJX-rArLnWMJomZdYOdrpkOm4aX-304zVdfXlGh1E7BRbmmv8x6sZkwgwuE-dpxKJTmvCkvHv0w1uuGqbnjnsCauisQnpWk0HMB7bZfwuSHjmlylOzIHGbEgn72Rkk1OmnMnpStWfG6wp8vpYxZLDp1BcxLEPbuwVjlSDhKllynx8MmTseTttRPSgZE1JvnECZuQuBAmWocUyFN9fH85qEVvBUmjK1aSt-jHCnSYvolAWAPQOMK5JOEW_3YWqLehpXb1AL8ZW9zjiuCZBbmNoQOuVHbHPfgtq_-VoXmQuz5QDinHI1yyw8XuRlmeM0wWKgS5Sq6Ecm1G8bah-HVNEuE35gpd_MFh7WH95stDM23v7Om062MwpzhH62EKvYJ2JxxhvofYNPto67gU2vcmEk9Wp_l23HPmsueUYmwxAPVUbmjOCkjc7HxP_FjM91O0riTvex_bO5zBUW0zIR02pECgCHsOeUt218EEPPCaAng0NxMLCPSuKA35KoxuzguVXRnzdBmZyJeKRZZwAwrSnHEjG6dcCnQlSR_f44U3_aoR_iK5rWr-FAFnrRLOGSMyFarMlZcf5uRKVicCIqEIZ01qWwlHLdvy4Boh5VVXamOBuXAt97WziEB0BQkGNZ5zHvbH7mZ5k18-VSwAk9vjn79JPp7uy9O4lLT9egIya-qye8XyscSDunc01Q-ZIYZ9Swor5MDqifxXROzvWLfx-jkcbwuhTPrlcT91FklBAHSoNe2eTZUcXR3Tg3ydxX-6IQXTWQX-hDoeMzMnTETWKJWzrxPArwg2cYHRJcajjz37h-Js5KiuPTMZdHWyrKgtmI6-yKEW4h3q96gKIbH66NUNv5YN9mIl_xQ50Z2nqzG9bQ1qoeCjPz2JqgDZKtM56lscCEiXmaNXCtg_Jz3H6308YgqIiovkRz3p0ni1nEw8ac8Abh-gTBy7DWkNWc9odtKp7uXNEATi8y5B9XRfSqD1CiWsGK_sKvAf53pcIYyrMVn2pG5-jpB7UbJqOTbCE8HkO1ppUQhAtKTNNi1IDpD9WBTmSJuWMPCRa7XAvupSKS0ynUM6u0dFJbQXtlwGMtqWlXdNBY69EUkTUhhi-GDJBhTpD6Sp2FY9llD3Q0f"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0fc0915cb65e65a5006acd6b3cae8087d2a067195725689994:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0fc0915cb65e65a5006acd6b3cae8087d2a067195725689994",
+     "reasoningEncryptedContent": "gAAAAABqzWs9L3xxoB1KPfz7OJHj5FYMkoTR1ehM34quUT-RALLGicEFw8epFEN1NQ_P4Ts7OjnbKA2ch13lJeiFpyeKirSQfvk1cFC6HDxEBcf7dN3ozp_A3B5oPcBdIDyhNoCZgKO_RyDi1XJJ6spxPdgNHy-U4qq3eBxjW_I4EaWIEqhJ1unQFNKSlWgoU2OqFHaXxMbEN79N0Te0kyVj3qxT-ngrNpwEytvylRFVaLnCRFwXBwpi1dh-K1OU9ClJVOPNodicQvecaBnXd66Ja1zObkTJfj7a6Hr89rX05YKMBw6Y4yjqNJrCqaDh9x7hZ3KUqlCB9TqHOPtrlAqRSbQDw1aqcFp-8QhR9QkhkqtmAHKSiCIIXL4ux4Z3AJH3nCbKih0_rlYKn6jF9KYTltzpAp2GLti8xy0RcKcxZoyHnL_iTy-kfnnCX0kmz2xRtGQhwp0MXQ4ro9BH8g7XnYOQ85p7mqXomf-xtcyqMbUVEABDc8NDqn2XqJX63aAgDiYFY8Wb2xhTmy_eY69ucE7alvShXOZFxirWKLxC6FZdXZoDJh7uf4qee3EBszCZkdt2QYp-1n8dPVAMdXsA43_mlgKuqyVOWrlDIo5Sm9O8icThTsMZGTe94p_h0exwmIRqOKeytH_7v0cZaqwOmN1bAeXhHz_V9O2T9jRDDzN7xRP4M-8waYPLS0swW23yHpDkU4wIoJNX006sp7gHwZQqVTDOQeE5gXrZ-QVxWMDeNS1yeb3FMWXYKFNj5bbSYI2ujIHIZ8tgVqZsUHxIq67w0C7wHoAN8hbVT1U1OmGFkB6asxtrjFPu2WpJ8ufsP_6W80mFVq9XwLu-xx0537K3GKw66wRmsDfm8aXpdu3yFihnpOhRVPMdc1S787nt-vdVCaqiqhZHXDXbyHwvK2_ueMgI9UqOx2AwZeTaYH99JIOMlOAZFyUy0KPPb9IFOCJh6AIJQx0tsyQyjEMjzAZuZpQXQePreyBcNVxfzeXTy89J-Xi4YOnh8BWxfzMlRjOwOI7f0-xh9lvO2hcGMC4-hLZxXk99zLZyAr9jaDxHjWcZLhU1wFmHzsInD8797cRGeXPj7IgkA-tRKN7gePcLdhspgnomDhKZ5sJRi2oPze9qCd84E0KjakJIOHXQTSiRdF5Kj82Xq7gbFK8CE2kMS12SKzSGEHu2CaSIZZ7jN00xyWLR4sDaVGRfNzrIfwDIDgUSKlgf7RyvlLfS9hQiCGR1p8DQa6ZwIZt88pVja1GbU5joriHEoe7M4EXEMnHW0FnvWLYH7Hea-Mq7QOc2suPDRhsgV8z63e2PFTcTWBZkiilLBmn3nP857tBFgeju4L3GRotWsO3mIcsl5NLtvZABQbUCYUHnqgondekrEpkgtcr_Us6V8KRb5FnnfTluYkaYMGXJXBnZinZzGze6Jrk4LBF654guEX8eVgF4hXoCcN6cU5jIWX4KIwYrIFeDW_H5XMOC4vnX_CcygGDa3HeDnX8aG4XY-hjtxDvF37oDzQ25uF0gUinH0KS8pG3VDso0YhfMb_RFbBHD9SCeJwBrK0sdjvqXffA6XtIpjpMOegahN5NXSo_xho15iaU6adOkceciqLTnNvOVEfh77O19d6tK5DW3vl61btA41ug-ccc="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_c38SnEYoUR0AkJq1NYh2969D",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_c38SnEYoUR0AkJq1NYh2969D",
+   "delta": "{\"query\":\"Canada data residency Canadian data storage hosting collection services\",\"limit\":10}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_c38SnEYoUR0AkJq1NYh2969D"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_c38SnEYoUR0AkJq1NYh2969D",
+   "toolName": "library_search",
+   "input": "{\"query\":\"Canada data residency Canadian data storage hosting collection services\",\"limit\":10}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0fc0915cb65e65a5006acd6b3daa1487d28cff17c6fa466191"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_eOCa0BwAJi3kcESdsgDXwvr2",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_eOCa0BwAJi3kcESdsgDXwvr2",
+   "delta": "{\"query\":\"City data stored in Canada Canadian data sovereignty\",\"limit\":10}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_eOCa0BwAJi3kcESdsgDXwvr2"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_eOCa0BwAJi3kcESdsgDXwvr2",
+   "toolName": "library_search",
+   "input": "{\"query\":\"City data stored in Canada Canadian data sovereignty\",\"limit\":10}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0fc0915cb65e65a5006acd6b3daa2c87d29d52132c620e4496"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20865,
+     "noCache": 3,
+     "cacheRead": 19975,
+     "cacheWrite": 887
+    },
+    "outputTokens": {
+     "total": 90,
+     "text": 73,
+     "reasoning": 17
+    },
+    "raw": {
+     "input_tokens": 20865,
+     "input_tokens_details": {
+      "cache_write_tokens": 887,
+      "cached_tokens": 19975
+     },
+     "output_tokens": 90,
+     "output_tokens_details": {
+      "reasoning_tokens": 17
+     },
+     "total_tokens": 20955
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fc0915cb65e65a5006acd6b3b78fc87d2af77c2377aca3773",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

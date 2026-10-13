@@ -33,6 +33,7 @@ export function goToEntries(pathname: string): PaletteEntry[] {
         ...RFP_VIEWS.map((v) => ({ id: `go:rfp:${v.path}`, label: v.label, detail: `This RFP · ${locate(v.path.split("/")).stage?.label}`, href: `/rfps/${rfpId}/${v.path}` })),
         // Views besides the stages. Their ids say "view", never "stage": the Review stage is go:stage:review,
         // and Expert questions sharing that id was a duplicate React key in the palette (design audit S1-03).
+        { id: "go:view:overview", label: SEGMENT_LABELS.overview, detail: "This RFP · the brief, the analysis, how far along", href: `/rfps/${rfpId}/overview` },
         { id: "go:view:timeline", label: SEGMENT_LABELS.timeline, detail: "This RFP", href: `/rfps/${rfpId}/timeline` },
         { id: "go:view:experts", label: SEGMENT_LABELS.review, detail: "This RFP", href: `/rfps/${rfpId}/review` },
         { id: "go:view:registry", label: SEGMENT_LABELS.registry, detail: "This RFP", href: `/rfps/${rfpId}/drafting/registry` },

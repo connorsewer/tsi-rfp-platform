@@ -49,9 +49,9 @@ describe("the RFP's view", () => {
     const r = await read("");
     expect(r.title).toBe("The RFP");
     expect(r.data).toMatchObject({ rfp: { name: "Harbor County", state: "drafting", closed: false }, stage: "draft", requirements: { questions: 1 }, files: [{ name: { untrusted: true, source: "buyer_file", text: "RFP 2026-14.pdf" } }], more_files: 0 });
-    // Writer view: a writer lands on the Document; anyone else on the stage the RFP is in.
+    // Writer view: a writer lands on the Document; anyone with nothing to do here lands on the Overview (D-193).
     expect(r.data).toMatchObject({ lands_on: `/rfps/${rfp.rfp_id}/drafting/document#start` });
-    expect((await read("", { ...nikki, role: "viewer" })).data).toMatchObject({ lands_on: expect.stringMatching(new RegExp(`^/rfps/${rfp.rfp_id}/drafting`)) });
+    expect((await read("", { ...nikki, role: "viewer" })).data).toMatchObject({ lands_on: `/rfps/${rfp.rfp_id}/overview` });
     const facts = JSON.stringify((r.data as { key_facts: unknown }).key_facts);
     expect(facts).toContain("RFP 2026-14");
     expect(facts).not.toContain("strong fit");

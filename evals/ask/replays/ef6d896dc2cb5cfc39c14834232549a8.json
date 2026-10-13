@@ -1,0 +1,79 @@
+{
+ "key": "ef6d896dc2cb5cfc39c14834232549a8",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f4fe7b30fc12f78006acd676d2ebc87d2a2b2e6d44dc6ea08",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f4fe7b30fc12f78006acd676d2ebc87d2a2b2e6d44dc6ea08",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f4fe7b30fc12f78006acd676d2ebc87d2a2b2e6d44dc6ea08",
+   "delta": "**There’s a close overlap, but not an exact duplicate in the matches I found.** “Patient payment options” also says an agent can set up a payment plan. This entry adds that, for patients who cannot pay in full, the terms follow the client’s financial assistance policy. [[⟨id:1⟩]][[⟨id:2⟩]]\n\nI’d keep it separate unless that policy-specific detail is added to the broader entry."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f4fe7b30fc12f78006acd676d2ebc87d2a2b2e6d44dc6ea08",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f4fe7b30fc12f78006acd676d2ebc87d2a2b2e6d44dc6ea08",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25081,
+     "noCache": 3,
+     "cacheRead": 22229,
+     "cacheWrite": 2849
+    },
+    "outputTokens": {
+     "total": 127,
+     "text": 127,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25081,
+     "input_tokens_details": {
+      "cache_write_tokens": 2849,
+      "cached_tokens": 22229
+     },
+     "output_tokens": 127,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25208
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f4fe7b30fc12f78006acd676aa39c87d2bd11a0a259daf009",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
