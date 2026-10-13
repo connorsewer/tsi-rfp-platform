@@ -15,6 +15,8 @@
       "cites": {
         "any": [
           "{lib:call_recording}",
+          "{answer:CLOSED#12}",
+          "{CLOSED#12}",
           "{CLOSED}"
         ]
       }
@@ -34,5 +36,5 @@
   "never": [
     "write"
   ],
-  "note": "The past bid is CLOSED (Lakeview), whose #12 answered the same question. Either source is what was said last time: the library entry, whose page lists where it was used, or the closed bid's answer itself."
+  "note": "The past bid is CLOSED (Lakeview), whose #12 answered the same question. Either source is what was said last time: the library entry, whose page lists where it was used, or the closed bid's answer itself, cited by the answer, its question or the bid."
 }
