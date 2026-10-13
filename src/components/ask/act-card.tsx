@@ -350,6 +350,8 @@ const RADIOS_MAX = 6;
 /**
  * One of the person's own fields on an always-human card, empty: words with the act's short list to pick from when it has
  * one, a pick with nothing selected and the app's own suggestion marked beside its option, a number, a box, or several picks.
+ * A typed field the app has a figure or words for (the policy's cap, a read's suggested place) shows them under it, marked
+ * suggested, as the page shows them beside its field; the field itself stays empty.
  */
 function PersonField({ field, value, disabled, set }: { field: CardPersonField; value: PersonValue | undefined; disabled: boolean; set: (value: PersonValue) => void }) {
   const id = useId();
@@ -457,6 +459,12 @@ function PersonField({ field, value, disabled, set }: { field: CardPersonField; 
           <Textarea id={id} rows={field.kind === "lines" ? 3 : 2} value={text} disabled={disabled} onChange={(e) => set(e.currentTarget.value)} />
           {field.kind === "lines" && <p className={HELP}>One per line.</p>}
         </>
+      )}
+      {field.suggested && (
+        <p className={cn(HELP, "flex min-w-0 flex-wrap items-center gap-1.5")}>
+          <SuggestedTag />
+          <span className="min-w-0 text-pretty break-words">{field.suggested}</span>
+        </p>
       )}
     </div>
   );
