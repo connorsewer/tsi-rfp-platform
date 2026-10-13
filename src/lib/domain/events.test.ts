@@ -45,12 +45,28 @@ describe("recordEvent", () => {
     expect(write("integration", "zoho")).toBe("integration");
   });
 
+  // src and scripts both: a script opens the same database. Aliased references (`schema.workflow_events`) and raw SQL count too.
+  const code = () => [...sources(join(process.cwd(), "src")), ...sources(join(process.cwd(), "scripts"))].filter((file) => !/\.test\.tsx?$/.test(file));
+  const at = (file: string) => relative(process.cwd(), file);
+  const INSERTS = [/\binsert\(\s*(?:[\w$]+\.)?workflow_events\s*\)/, /\binsert\s+into\s+["`]?workflow_events\b/i];
+  const CHANGES = [/\b(?:update|delete)\(\s*(?:[\w$]+\.)?workflow_events\s*\)/, /\b(?:update|delete\s+from)\s+["`]?workflow_events\b/i];
+
   it("is the only place that inserts a workflow event", () => {
-    const src = join(process.cwd(), "src");
-    const offenders = sources(src)
-      .filter((file) => relative(src, file) !== join("lib", "domain", "events.ts"))
-      .filter((file) => /insert\(\s*workflow_events\s*\)/.test(readFileSync(file, "utf8")))
-      .map((file) => relative(src, file));
+    const offenders = code()
+      .filter((file) => at(file) !== join("src", "lib", "domain", "events.ts"))
+      .filter((file) => INSERTS.some((re) => re.test(readFileSync(file, "utf8"))))
+      .map(at);
+    expect(offenders).toEqual([]);
+  });
+
+  it("changes a written event only inside a declared change, or to fill the chain's hashes", () => {
+    const offenders = code()
+      .filter((file) => at(file) !== join("src", "lib", "domain", "event-chain.ts"))
+      .filter((file) => {
+        const text = readFileSync(file, "utf8");
+        return CHANGES.some((re) => re.test(text)) && !/\bdeclaredChange\(/.test(text);
+      })
+      .map(at);
     expect(offenders).toEqual([]);
   });
 });
