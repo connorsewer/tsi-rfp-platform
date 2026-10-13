@@ -153,6 +153,9 @@ export const REFUSALS = {
   card_confirm_ask_only: () => ({ code: "not_allowed", did: "No card was made", why: "an always-human act goes on a card only in a person's own Ask conversation", next: "Do it on its page." }),
   /** A confirm card pressed without a field the act needs from the person: a form error, so the card keeps its button. */
   card_person_missing: (a: { field: string }) => ({ code: "invalid_input", did: "Nothing was recorded", why: `the card's field "${a.field}" is empty`, next: "Fill it in and press again." }),
+  /** The same, for a choice nothing is picked in, or a box the act needs ticked (WO-ask step 3, 2b). */
+  card_person_unpicked: (a: { field: string }) => ({ code: "invalid_input", did: "Nothing was recorded", why: `nothing is picked for "${a.field}"`, next: "Pick one and press again." }),
+  card_person_unticked: (a: { field: string }) => ({ code: "invalid_input", did: "Nothing was recorded", why: `the box "${a.field}" isn't ticked`, next: "Tick it if it's so, and press again." }),
   /** The person unchecked every record a card listed: nothing is left to run on. */
   card_items_none: () => ({ code: "invalid_input", did: "Nothing was recorded", why: "every item on the card is unchecked", next: "Check at least one, or dismiss the card." }),
 
