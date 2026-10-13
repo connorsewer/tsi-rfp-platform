@@ -83,7 +83,7 @@ describe("the words a card's wording came from", () => {
   it("are read from the record Ask names, or from the person's own message, never from Ask's text", () => {
     const { db, line, file } = setup();
     expect(resolveSource(db, line, TURN)).toMatchObject({ words: "Proposals are due October 30 at 2 p.m. Central.", label: "Addendum 2.pdf", detail: "page 3", outside: "buyer_file", ref: { source_object_type: "package_item", source_object_id: file, locator_type: "page", locator_value: "3" } });
-    expect(resolveSource(db, MESSAGE, TURN)).toMatchObject({ words: "Dana says the pilot starts in March. Record it.", label: "Your message" });
+    expect(resolveSource(db, MESSAGE, TURN)).toMatchObject({ words: "Dana says the pilot starts in March. Record it.", label: "your message" });
     expect(resolveSource(db, MESSAGE, TURN)).not.toHaveProperty("outside");
     expect(resolveSource(db, "no-such-record", TURN)).toBeNull();
     expect(resolveSource(db, MESSAGE, "another-turn")).toBeNull();
@@ -110,8 +110,9 @@ describe("Ask's wording goes on the card only beside its source (H2a)", () => {
     expect(view.quotes).toHaveLength(1);
     // The person's own field stays empty; the source's name is only suggested beside it (review addition 3).
     expect(view.person).toEqual([expect.objectContaining({ name: "where", suggested: "Addendum 2.pdf, page 3" })]);
+    // From the person's own message, nothing is suggested: their own name doesn't say where the value comes from.
     const fromMessage = await minted(db, { rfp_id, words: "The pilot starts in March." }, MESSAGE);
-    expect((await cardViews(db, joanna, [TURN], lookup))[fromMessage].person?.[0].suggested).toBe("Joanna Neal");
+    expect((await cardViews(db, joanna, [TURN], lookup))[fromMessage].person?.[0].suggested).toBeNull();
   });
 });
 

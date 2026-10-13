@@ -77,6 +77,11 @@ export function ActCard({
   const [unchecked, setUnchecked] = useState<ReadonlySet<string>>(new Set());
   /** What the person made of the fields Ask worded (2c): Ask's wording until they change it. */
   const [worded, setWorded] = useState<Readonly<Record<string, string>>>({});
+  /** A change to what the card will record: a refusal about its input no longer stands once the person starts fixing it. */
+  const edit = (change: () => void) => {
+    setFailed(null);
+    change();
+  };
   /** A link the press made, shown once to the card's maker (review H1). */
   const [link, setLink] = useState<PressedLink | null>(null);
   /** The links a press made one per record or per owner, each shown once to the card's maker. */
@@ -182,9 +187,9 @@ export function ActCard({
           ) : (
             <>
               {card.wording && card.quotes && (
-                <CardWording quotes={card.quotes} wording={card.wording} values={worded} disabled={busy} set={(name, v) => setWorded((was) => ({ ...was, [name]: v }))} />
+                <CardWording quotes={card.quotes} wording={card.wording} values={worded} disabled={busy} set={(name, v) => edit(() => setWorded((was) => ({ ...was, [name]: v })))} />
               )}
-              {card.items && <ItemList items={card.items} unchecked={unchecked} disabled={busy} toggle={(id) => setUnchecked((u) => toggled(u, id))} />}
+              {card.items && <ItemList items={card.items} unchecked={unchecked} disabled={busy} toggle={(id) => edit(() => setUnchecked((u) => toggled(u, id)))} />}
               {card.form ? (
                 // The page's own form, whose footer names the act and who it records as; its submit is this card's press.
                 <CardForm form={card.form} person={card.person ?? []} recordsAs={card.records_as} disabled={!idle} press={(edits) => pressForm(edits)} />
@@ -193,7 +198,7 @@ export function ActCard({
                   {card.person
                     ?.filter((f) => askedOn(f, values, card.person!))
                     .map((f) => (
-                      <PersonField key={f.name} field={f} value={values[f.name]} disabled={busy} set={(v) => setValues((was) => ({ ...was, [f.name]: v }))} />
+                      <PersonField key={f.name} field={f} value={values[f.name]} disabled={busy} set={(v) => edit(() => setValues((was) => ({ ...was, [f.name]: v })))} />
                     ))}
                   <p className="text-meta text-pretty text-muted-foreground">Records as {card.records_as}</p>
                 </>

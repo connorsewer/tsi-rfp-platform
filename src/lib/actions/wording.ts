@@ -14,7 +14,7 @@ import { clipAtWord } from "@/lib/text/clip";
 export interface SourceQuote {
   /** The words, as the record holds them. */
   words: string;
-  /** What holds them, as the app names it: a file, a question, an entry, "Your message". */
+  /** What holds them, as the app names it: a file, a question, an entry, "your message" (it finishes "From …"). */
   label: string;
   /** Where in it: "page 3", "Library". */
   detail?: string;
@@ -50,7 +50,7 @@ export function resolveSource(db: Db, source: string, turn_id: string | undefine
       .map((p) => p.text as string)
       .join("\n");
     const words = clipped(said);
-    return words ? { words, label: "Your message", ref: { source_object_type: "other", source_object_id: turn_id, locator_type: "record_field", locator_value: "message" } } : null;
+    return words ? { words, label: "your message", ref: { source_object_type: "other", source_object_id: turn_id, locator_type: "record_field", locator_value: "message" } } : null;
   }
   const id = source.toLowerCase();
 

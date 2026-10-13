@@ -1,14 +1,16 @@
 "use client";
 
 import { useQueryState } from "nuqs";
-import { useId } from "react";
+import { useId, useState } from "react";
 import { FIELD_LABEL } from "@/components/tsi/human-act";
 import { OutsideWords } from "@/components/tsi/outside-words";
 import { TextLink } from "@/components/tsi/text-link";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { CardView } from "@/lib/actions/cards";
 import type { UntrustedSource } from "@/lib/ask/untrusted";
+import { cn } from "@/lib/utils";
 import { keepAsk } from "./answer";
 
 type Quote = NonNullable<CardView["quotes"]>[number];
@@ -51,10 +53,16 @@ export function CardWording({
   );
 }
 
+/** Past about six lines in the panel, a source's words are clamped there, with "Show all" (design review). */
+const longWords = (words: string) => words.length > 320 || words.split("\n").length > 6;
+
 /** One place the wording came from: "From <file>, page 3" with a link to it, then its words. */
 function SourceWords({ quote }: { quote: Quote }) {
   const [ask] = useQueryState("ask");
+  const [all, setAll] = useState(false);
   const where = quote.detail ? `${quote.label}, ${quote.detail}` : quote.label;
+  const long = longWords(quote.words);
+  const clamp = long && !all && "line-clamp-6";
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <p className="text-meta text-pretty text-tertiary">
@@ -68,9 +76,16 @@ function SourceWords({ quote }: { quote: Quote }) {
         )}
       </p>
       {quote.outside ? (
-        <OutsideWords from={WHOSE[quote.outside] ?? "outside TSI's"}>{quote.words}</OutsideWords>
+        <OutsideWords from={WHOSE[quote.outside] ?? "outside TSI's"}>
+          <span className={cn("block break-words", clamp)}>{quote.words}</span>
+        </OutsideWords>
       ) : (
-        <blockquote className="border-l-2 border-border pl-2.5 text-table text-pretty break-words whitespace-pre-line text-muted-foreground">{quote.words}</blockquote>
+        <blockquote className={cn("border-l-2 border-border pl-2.5 text-table text-pretty break-words whitespace-pre-line text-muted-foreground", clamp)}>{quote.words}</blockquote>
+      )}
+      {long && (
+        <Button size="sm" variant="ghost" className="self-start" aria-expanded={all} onClick={() => setAll((v) => !v)}>
+          {all ? "Show less" : "Show all"}
+        </Button>
       )}
     </div>
   );

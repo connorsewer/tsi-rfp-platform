@@ -859,12 +859,13 @@ function personOf(def: ActionDef, offers: ActionPreview["offers"], from: string 
 
 /**
  * The name of what a card's wording came from, for a field the person fills with where a value comes from (2c, review
- * addition 3): the first source's name and place, or, for the person's own message, the person. Never Ask's text.
+ * addition 3): the first source's name and place. Never Ask's text, and nothing for the person's own message: their own
+ * name says nothing about where the value comes from, which only they can say (design review).
  */
-function sourceName(quotes: readonly SourceQuote[], maker: string): string | null {
+function sourceName(quotes: readonly SourceQuote[]): string | null {
   const q = quotes[0];
   if (!q) return null;
-  if (q.ref.source_object_type === "other" && q.ref.locator_value === MESSAGE) return maker;
+  if (q.ref.source_object_type === "other" && q.ref.locator_value === MESSAGE) return null;
   return q.detail && q.detail !== "Library" ? `${q.label}, ${q.detail}` : q.label;
 }
 
@@ -979,7 +980,7 @@ export async function cardViews(
       // Leaving a card needs what a press needs, short of an open RFP and a card that still reads as made.
       dismiss: waiting && !!def && onCard(def) && askActsOn() && writes && (def.who !== "super_admin" || principal.role === "super_admin") && mine,
       replaced_by,
-      person: def && confirmable(def) ? personOf(def, drawn?.offers, def.wording ? sourceName(storedWording(row.preview).quotes, name(row.created_by)) : null) : null,
+      person: def && confirmable(def) ? personOf(def, drawn?.offers, def.wording ? sourceName(storedWording(row.preview).quotes) : null) : null,
       form: def && confirmable(def) && def.form && drawn?.form ? { kind: def.form, props: drawn.form, rfp_id: row.rfp_id, actor_id: principal.actor_id } : null,
       items: def && confirmable(def) ? listOf(def, row.preview) : null,
       wording: def && confirmable(def) && def.wording ? wordingOf(def, row.action_input) : null,

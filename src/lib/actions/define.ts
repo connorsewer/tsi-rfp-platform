@@ -74,7 +74,7 @@ export interface PersonField<K extends string = string> {
   readonly when?: { readonly field: K; readonly is?: readonly string[]; readonly differs?: true };
   /**
    * WO-ask step 3 (2c, review addition 3): the card suggests the name of what its wording came from (a file's name and place, a
-   * library entry's title, or the person for their own message), never Ask's text. The field itself stays the person's.
+   * library entry's title; nothing for the person's own message), never Ask's text. The field itself stays the person's.
    */
   readonly fromSource?: true;
 }
