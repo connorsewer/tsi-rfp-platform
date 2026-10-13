@@ -49,7 +49,7 @@ export function buyerContext(db: Db, rfp_id: string): UntrustedText[] {
 }
 
 const squash = (s: string) => s.replace(/[\s ]+/g, " ").trim();
-export const VERBIAGE_MAX = 6;
+const VERBIAGE_MAX = 6;
 
 /**
  * What the app keeps of the model's drafts: nothing without buyer text to rest on, each answer

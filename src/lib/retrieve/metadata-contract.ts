@@ -8,7 +8,7 @@ import { z } from "zod";
  * list is what every `'$.…'` read of these keys must use (metadata-contract.test.ts scans the code).
  * Every object is loose: other keys may sit beside these.
  */
-export const RetrievalMetadata = z
+const RetrievalMetadata = z
   .object({
     /** D-027 refine pass (refine.ts RefineState). */
     refine: z

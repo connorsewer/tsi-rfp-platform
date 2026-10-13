@@ -77,7 +77,7 @@ export function headingsToWrite<T extends OutlineRow>(path: T[], written: Set<st
 }
 
 /** "3.2.1", "#70" or "Q 12" as numbers to compare, or null when it holds none. Pure. */
-export function labelNumbers(label: string | null | undefined): number[] | null {
+function labelNumbers(label: string | null | undefined): number[] | null {
   const parts = (label ?? "").match(/\d+/g);
   return parts ? parts.map(Number) : null;
 }

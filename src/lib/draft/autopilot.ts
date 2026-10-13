@@ -37,10 +37,10 @@ export interface AutopilotPlan {
   fits: number;
 }
 
-export const autopilotOn = () => process.env.AUTOPILOT !== "off";
+const autopilotOn = () => process.env.AUTOPILOT !== "off";
 
 /** The policy's cap, or AUTOPILOT_CAP_USD when set (a smaller trial run, or a bigger RFP). */
-export const autopilotCapUsd = () => {
+const autopilotCapUsd = () => {
   const env = Number(process.env.AUTOPILOT_CAP_USD);
   return Number.isFinite(env) && env > 0 ? env : policy.drafting.autopilot_cap_usd.value;
 };

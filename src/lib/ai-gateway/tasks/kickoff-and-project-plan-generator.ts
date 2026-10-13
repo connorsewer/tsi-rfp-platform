@@ -33,7 +33,7 @@ export interface KickoffAndProjectPlanInput {
   buyer_context?: UntrustedText[];
 }
 
-export const WinThemeSchema = z.object({
+const WinThemeSchema = z.object({
   /** One line the response should keep coming back to. */
   theme: z.string(),
   /** The input it rests on, in a few words. */
@@ -41,7 +41,7 @@ export const WinThemeSchema = z.object({
 });
 
 /** D-117. Kick-off answers drafted from the buyer's own text; "" (or []) where it doesn't say. */
-export const KickoffDraftsSchema = z.object({
+const KickoffDraftsSchema = z.object({
   problem: z.string(),
   pain_points: z.string(),
   solution: z.string(),
@@ -50,7 +50,7 @@ export const KickoffDraftsSchema = z.object({
 });
 export type KickoffDrafts = z.infer<typeof KickoffDraftsSchema>;
 
-export const ProjectPlanWithThemesOutput = taskOutput(ProjectPlanSchema.extend({ win_themes: z.array(WinThemeSchema), kickoff_drafts: KickoffDraftsSchema }));
+const ProjectPlanWithThemesOutput = taskOutput(ProjectPlanSchema.extend({ win_themes: z.array(WinThemeSchema), kickoff_drafts: KickoffDraftsSchema }));
 export type ProjectPlanOutputT = z.infer<typeof ProjectPlanWithThemesOutput>;
 
 export const kickoffAndProjectPlanGeneratorTask: AiTask<KickoffAndProjectPlanInput, ProjectPlanOutputT> = {

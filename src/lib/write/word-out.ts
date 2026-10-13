@@ -53,7 +53,7 @@ export function wordNotes(sections: readonly DocumentSection[]): Map<string, str
   return out;
 }
 
-export const OUT_DAYS = 7;
+const OUT_DAYS = 7;
 
 export interface OutWith {
   actor_id: string;

@@ -30,7 +30,7 @@ const slug = (s: string) =>
 const SCALE: Record<string, number> = { k: 1e3, m: 1e6, b: 1e9, t: 1e12 };
 
 /** Leading number of a value string, with its scale suffix applied. Null when the value does not start with a number. */
-export function leadingNumber(value: string): { n: number; unit: string | null } | null {
+function leadingNumber(value: string): { n: number; unit: string | null } | null {
   const m = /^\s*([~+-])?\s*(\$)?\s*(\d[\d,]*(?:\.\d+)?)\s*([kmbt])?\b\s*(%)?/i.exec(value);
   if (!m) return null;
   const [, sign, dollar, digits, scale, percent] = m;

@@ -10,7 +10,7 @@ import type { Embedder } from "./embedding-model";
 
 // ---------------------------------------------------------------- tasks
 
-export const AI_TASK_IDS = [
+const AI_TASK_IDS = [
   "AI-TASK-001", // intake_classifier
   "AI-TASK-002", // package_inventory_analyzer
   "AI-TASK-003", // metadata_extractor

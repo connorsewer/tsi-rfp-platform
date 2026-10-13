@@ -113,7 +113,7 @@ const LOB_WORDS: Record<string, string> = {
  * D-045. A title that is a pasted requirement or heading, not a question, gets the summarizer's
  * plain question instead. The original stays as an alternate question.
  */
-export function needsRetitle(title: string): boolean {
+function needsRetitle(title: string): boolean {
   const t = title.trim();
   return !t.endsWith("?") || t.length > 150;
 }
@@ -182,7 +182,7 @@ function best(r: JudgeResult, id: string): { value: string; probability: number 
 }
 
 /** The SME map's subject areas, for the subject question. Empty when no map is loaded. */
-export function smeSubjects(db: Db): string[] {
+function smeSubjects(db: Db): string[] {
   const rows = db
     .selectDistinct({ subject: domain_owners.subdomain })
     .from(domain_owners)

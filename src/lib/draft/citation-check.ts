@@ -39,7 +39,7 @@ export const NOT_CHECKED = "Not checked: the read of this claim against its sour
 const JUDGE_CONCURRENCY = 4;
 
 /** Best-matching sources read per sentence. Two catches a disagreement without paying for every source. */
-export const SOURCES_PER_SENTENCE = 2;
+const SOURCES_PER_SENTENCE = 2;
 
 export const CITATION_JUDGE_QUESTION: JudgeQuestion = {
   kind: "choice",

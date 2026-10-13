@@ -31,7 +31,7 @@ function firstChars(db: Db, package_item_id: string, n: number): string {
  * text, and the file is left out only when Jev agrees at or above the policy line. Without a read,
  * the file stays in: reading a file too many costs a little text; missing one costs answers.
  */
-export const REFERENCE_QUESTION: JudgeQuestion = {
+const REFERENCE_QUESTION: JudgeQuestion = {
   kind: "noul",
   id: "reference",
   question:

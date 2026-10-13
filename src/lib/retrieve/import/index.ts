@@ -49,12 +49,12 @@ export { CONTENT_DOMAIN_KEYWORDS, domainTagsFor } from "../domains";
  * own copy of the same folders (audit DT-3). Single documents also go in through Library › Add
  * document (D-097).
  */
-export const DEMO_DATA_ROOT =
+const DEMO_DATA_ROOT =
   process.env.RFX_DATA_ROOT ||
   "/Users/connorlaughlin/Documents/Claude Cowork/TSI Marketing/projects/2026-06_rfp-tool/source/nikki-provided/2026-09-22_onedrive/00 - 2026 RFPs";
 const KNOWLEDGE_ROOT = process.env.RFX_KNOWLEDGE_ROOT || "/Users/connorlaughlin/Documents/Claude Cowork/TSI Marketing/knowledge";
 
-export const DEFAULT_PATHS = {
+const DEFAULT_PATHS = {
   libraryDoc: `${DEMO_DATA_ROOT}/Library Content Used 3X times used after 7-1-25.docx`,
   responsive: [
     `${KNOWLEDGE_ROOT}/kb/data/raw/responsive_entries_2026-06-17/Responsive entries - 1 of 3 (6.17.26).xlsx`,
@@ -74,7 +74,7 @@ export const DEFAULT_PATHS = {
  * Responsive/library `Collections` value -> line of business. Unknown collections
  * fall through to OTHER. A cell may hold several collections on separate lines.
  */
-export const COLLECTION_TO_LOB: Record<string, LineOfBusiness> = {
+const COLLECTION_TO_LOB: Record<string, LineOfBusiness> = {
   "tsi arm": "ARM",
   "tsi arm - third-party": "ARM",
   "tsi arm - first party": "ARM",

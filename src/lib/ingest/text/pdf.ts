@@ -5,19 +5,19 @@ import { Worker } from "node:worker_threads";
 import type { ExtractedChunk } from "./types";
 
 /** WO-ingest step 2: cap big PDFs (the 22 MB Denver response) at 600 pages. */
-export const MAX_PDF_PAGES = 600;
+const MAX_PDF_PAGES = 600;
 /** Uploads stop at 50 MB a batch; library documents come off a disk, so their ceiling is higher. */
 export const MAX_PDF_BYTES = 100 * 1024 * 1024;
 /** A dense page is under 10,000 characters. More than this on one page is a damaged or planted file. */
-export const MAX_PDF_PAGE_CHARS = 100_000;
+const MAX_PDF_PAGE_CHARS = 100_000;
 /** About 2,000 dense pages of text; reading stops there and the file is marked capped. */
-export const MAX_PDF_TOTAL_CHARS = 20_000_000;
+const MAX_PDF_TOTAL_CHARS = 20_000_000;
 /**
  * How much the process may grow while one PDF is read. A real 600-page package stays well
  * under it; a file whose streams unpack to gigabytes (1.4 GB in the adversarial review) hits it.
  */
-export const PDF_MEMORY_LIMIT_MB = 512;
-export const PDF_TIME_LIMIT_MS = 3 * 60 * 1000;
+const PDF_MEMORY_LIMIT_MB = 512;
+const PDF_TIME_LIMIT_MS = 3 * 60 * 1000;
 
 export interface PdfExtractionResult {
   chunks: ExtractedChunk[];

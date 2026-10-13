@@ -22,7 +22,7 @@ import { policy } from "@/config/policy";
  * saves starting from zero, and the answer is still written and approved by a person.
  */
 
-export const CLAUSES = [
+const CLAUSES = [
   ["form_of_agreement", "Form of agreement", /\b(form of (agreement|contract)|terms and conditions|without material changes|accepts? the terms|standard (agreement|contract))\b/i],
   ["indemnity", "Indemnity", /\bindemni\w*|hold harmless/i],
   ["liability_cap", "Limitation of liability", /\blimitation of liability|liability (cap|limit)|consequential damages/i],
@@ -58,7 +58,7 @@ const EXCEPTION = /\b(takes? (an )?exceptions?|exceptions? to|propos\w+ (to|that
 const ACCEPTED = /\b(accepts?|agrees?|will comply|complies|confirms?|acknowledges?|maintains?|carries|currently holds?|is insured)\b/i;
 
 /** The keyword guess: took an exception, accepted the term, or only described what it does. */
-export function keywordPosition(text: string): Position {
+function keywordPosition(text: string): Position {
   if (EXCEPTION.test(text)) return "exception";
   if (ACCEPTED.test(text)) return "accepted";
   return "stated";
@@ -73,7 +73,7 @@ export function keywordPosition(text: string): Position {
  */
 const POSITIONS: Position[] = ["exception", "accepted", "stated"];
 
-export const POSITION_QUESTION: JudgeQuestion = {
+const POSITION_QUESTION: JudgeQuestion = {
   kind: "choice",
   id: "position",
   question: "This is TSI's answer to a contract term in an RFP. What position does it take on the term?",
@@ -89,7 +89,7 @@ const ANSWER_CHARS = 3_000;
 const positionState = (text: string) => ({ answer: proseText(withoutMarkers(text)).replace(/\s+/g, " ").trim().slice(0, ANSWER_CHARS) });
 
 /** Jev's stored read of these words, when it clears the line; else null. */
-export function storedPosition(db: Db, text: string): Position | null {
+function storedPosition(db: Db, text: string): Position | null {
   const read = storedJudgeRead(db, positionState(text), [POSITION_QUESTION]);
   if (!read?.calibrated) return null;
   const a = readChoice(read, "position");

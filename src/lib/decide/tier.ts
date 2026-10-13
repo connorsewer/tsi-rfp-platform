@@ -25,7 +25,7 @@ export type TierAssignmentRow = typeof support_tier_assignments.$inferSelect;
  */
 // 1.1.0 (Connor, 2026-09-25): the kick-off is generated for every bid and can be waived; a live
 // call is mainly for white glove, which gets the higher touch from Nikki's team.
-export const SERVICE_PACKAGE_VERSION = "proposed-1.1.0";
+const SERVICE_PACKAGE_VERSION = "proposed-1.1.0";
 export const TIER_DELIVERABLES: Record<SupportTier, string[]> = {
   white_glove: [
     "Live kick-off call with Nikki's team",
@@ -255,7 +255,7 @@ export function tierHistory(db: Db, rfp_id: string): TierAssignmentRow[] {
 }
 
 /** Thresholds as configuration, marked unapproved, exactly as the prompt must see them. */
-export function tierPolicySummary(): string {
+function tierPolicySummary(): string {
   const t = policy.tiers;
   return [
     `Tier policy version ${SERVICE_PACKAGE_VERSION}, approval status proposed. Do not treat these as approved rules.`,

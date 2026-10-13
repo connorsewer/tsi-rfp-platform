@@ -148,7 +148,7 @@ export interface GoNoGoInputs {
   now: Date;
 }
 
-export function goNoGoInputs(db: Db, rfp_id: string, now = new Date()): GoNoGoInputs {
+function goNoGoInputs(db: Db, rfp_id: string, now = new Date()): GoNoGoInputs {
   const inputs = decisionInputs(db, rfp_id, now);
   const pkg = latestPackage(db, rfp_id);
 
@@ -276,7 +276,7 @@ function fact(f: FieldLine | undefined, refs: GoNoGoInputs["refs"]): GoNoGoFact 
   return { key: f.field_name, label: fieldLabel(f.field_name), value: f.value.trim(), confirmed, cites };
 }
 
-export function buildGoNoGo(i: GoNoGoInputs): GoNoGoSummary {
+function buildGoNoGo(i: GoNoGoInputs): GoNoGoSummary {
   const { rfp, pkg, decision } = i;
   const byName = new Map(i.fields.map((f) => [f.field_name, f] as const));
   const facts = (names: readonly string[]) => names.map((n) => fact(byName.get(n), i.refs)).filter((f): f is GoNoGoFact => !!f);

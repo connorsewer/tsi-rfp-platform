@@ -23,7 +23,7 @@ export const onlyWhen = (condition: string | null) => {
 };
 
 /** D-167: what a sorted row is called. Kind "document" is an exhibit. Pure. */
-export const kindWord = (kind: RequiredFormKind | null) => (kind === "document" ? "Exhibit" : kind === "form" ? "Form" : null);
+const kindWord = (kind: RequiredFormKind | null) => (kind === "document" ? "Exhibit" : kind === "form" ? "Form" : null);
 
 /** What it is and when it is due: "Form · With the bid", "Exhibit · Only if bidding an alternate brand". Null while not sorted. Pure. */
 export function whenDue(a: { kind: RequiredFormKind | null; timing: RequiredFormTiming | null; condition: string | null }): string | null {

@@ -89,9 +89,9 @@ export function segmentWords(question: string): string {
 }
 
 /** More than this share of live answers missing at once reads as a partial or unreadable export, not deletions. */
-export const RETIRE_MAX_SHARE = 0.1;
+const RETIRE_MAX_SHARE = 0.1;
 /** Below this many missing answers the share rule does not apply (a small library can lose a few). */
-export const RETIRE_MIN_REFUSE = 25;
+const RETIRE_MIN_REFUSE = 25;
 
 /**
  * Answers the export no longer has. When the full export is loaded, an unreviewed answer whose

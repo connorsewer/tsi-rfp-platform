@@ -25,7 +25,7 @@ export interface SmePerson {
 }
 
 /** Content taxonomy domain -> phrases that mean it, matched against `RFP Responsibility` + `Department`. */
-export const DOMAIN_KEYWORDS: Record<string, string[]> = {
+const DOMAIN_KEYWORDS: Record<string, string[]> = {
   information_security: ["infosec", "data security", "it security", "security questionnaire", "security technical", "cyber", "security"],
   compliance: ["compliance", "complaint", "litigation history", "regulatory", "audit"],
   legal: ["legal", "terms and conditions", "contract", "insurance", "bonding", "notarization", "signature", "bankruptcy", "attorney"],

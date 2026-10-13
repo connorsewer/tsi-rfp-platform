@@ -233,7 +233,7 @@ export function isNoise(text: string): boolean {
 }
 
 /** A page number, a "Page" line or a confidentiality banner: never a requirement or a heading. Pure. */
-export function isPageFurniture(text: string): boolean {
+function isPageFurniture(text: string): boolean {
   const t = text.trim();
   return !t || /P\s?a\s?g\s?e\b|^proprietary and confidential\b|\bpage \d+ of \d+\b/i.test(t) || /^\d+$/.test(t);
 }
@@ -281,7 +281,7 @@ export function replacedWordings(db: Db, rfp_id: string): Array<{ requirement_id
 }
 
 /** Required artifacts a person took off the list, by normalized name, so a re-run doesn't add them back. */
-export function removedArtifactNames(db: Db, rfp_id: string): Set<string> {
+function removedArtifactNames(db: Db, rfp_id: string): Set<string> {
   const events = db
     .select({ event_id: workflow_events.event_id, type: workflow_events.event_type, metadata: workflow_events.metadata })
     .from(workflow_events)
@@ -335,7 +335,7 @@ async function layoutsFor(db: Db, item: ContextItem): Promise<QuestionnaireLayou
 }
 
 /** "Mandatory Requirements row 12" or a source_label of "row 12" -> {sheet, cell: "D12"}. */
-export function answerSlotFor(req: Decomposed, layouts: QuestionnaireLayout[]): { sheet: string; cell: string } | null {
+function answerSlotFor(req: Decomposed, layouts: QuestionnaireLayout[]): { sheet: string; cell: string } | null {
   if (layouts.length === 0) return null;
   const candidates = [...req.citations.map((c) => c.locator_value), req.source_label ?? ""];
   for (const candidate of candidates) {

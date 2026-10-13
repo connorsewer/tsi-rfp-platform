@@ -30,7 +30,7 @@ export type TaskRow = typeof tasks.$inferSelect;
 export const PLANNABLE_STATES = ["pursue_approved", "tier_assigned", "kickoff_pending", "planning", "drafting"] as const;
 
 /** The submission milestone is the deadline itself and is never moved by a model. */
-export const SUBMISSION_MILESTONE_TYPE = "submission";
+const SUBMISSION_MILESTONE_TYPE = "submission";
 
 export interface GeneratePlanResult {
   status: "ok" | "skipped";
@@ -47,7 +47,7 @@ export interface GeneratePlanResult {
 }
 
 /** The tier a plan is drafted for: the assigned one, else the suggestion (AI-TASK-007, then the package's). */
-export function tierForPlan(db: Db, rfp_id: string): { tier: SupportTier; assigned: boolean } | null {
+function tierForPlan(db: Db, rfp_id: string): { tier: SupportTier; assigned: boolean } | null {
   const rfp = loadRfp(db, rfp_id);
   const assigned = rfp.support_tier ?? tierHistory(db, rfp_id)[0]?.assigned_tier;
   if (assigned) return { tier: assigned, assigned: true };
@@ -393,7 +393,7 @@ function requirementsSummary(inputs: DecisionInputs): string {
 }
 
 /** Owner roles the plan needs, derived from the requirement categories present. */
-export function smeDomainRoles(inputs: DecisionInputs): string[] {
+function smeDomainRoles(inputs: DecisionInputs): string[] {
   const roles = new Set<string>(["rfp_lead", "proposal_writer"]);
   for (const category of Object.keys(inputs.counts.by_category)) {
     if (/secur|infosec|privacy/i.test(category)) roles.add("sme_infosec");

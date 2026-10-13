@@ -47,7 +47,7 @@ export function indexContentItem(db: Db, row: FtsRow): void {
 }
 
 /** Bulk index, one transaction. Used by the importer and after a schema reset. */
-export function indexContentItems(db: Db, rows: Iterable<FtsRow>): number {
+function indexContentItems(db: Db, rows: Iterable<FtsRow>): number {
   const client = rawClient(db);
   const del = client.prepare(`DELETE FROM content_fts WHERE content_item_id = ?`);
   const ins = client.prepare(`INSERT INTO content_fts (content_item_id, title, body, tags) VALUES (?, ?, ?, ?)`);
@@ -150,7 +150,7 @@ export interface FtsQueryOptions {
 }
 
 /** The query's terms, each quoted: phrases first, then the words, the last as a prefix when asked. */
-export function ftsTerms(text: string, opts: FtsQueryOptions = {}): string[] {
+function ftsTerms(text: string, opts: FtsQueryOptions = {}): string[] {
   const phrases: string[] = [];
   const rest = text.replace(/"([^"]+)"/g, (_, phrase: string) => {
     const cleaned = phrase.replace(/["]/g, " ").trim();

@@ -20,7 +20,7 @@ import { recordEvent } from "@/lib/domain/events";
  * shows the last one.
  */
 
-export const SWEEP_EVERY_DAYS = 7;
+const SWEEP_EVERY_DAYS = 7;
 const DAY = 86_400_000;
 
 export interface SweepReport {

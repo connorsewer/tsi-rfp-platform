@@ -13,7 +13,7 @@ import { latestTierRecommendation, tierHistory } from "./tier";
 
 const DAY = 86_400_000;
 
-export const DECIDE_EVENTS = [
+const DECIDE_EVENTS = [
   "decision_package.generated",
   "predecision_work.authorized",
   "bid_decision.recorded",

@@ -39,7 +39,7 @@ export interface TeamNote {
 export const TEAM_NOTE_MAX = 2_000;
 
 export const NOTE_ADDED = "decision.team_note_added" as const;
-export const NOTE_WITHDRAWN = "decision.team_note_withdrawn" as const;
+const NOTE_WITHDRAWN = "decision.team_note_withdrawn" as const;
 
 /** Where a note was written, in a few words, for the line under it. */
 export const NOTE_SOURCE_WORDS: Record<TeamNoteSource, string> = {

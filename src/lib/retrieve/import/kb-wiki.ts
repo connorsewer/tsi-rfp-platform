@@ -26,7 +26,7 @@ function unquote(s: string): string {
   return t;
 }
 
-export function parseScalar(raw: string): FrontMatterValue {
+function parseScalar(raw: string): FrontMatterValue {
   const t = raw.trim();
   if (t === "null" || t === "~" || t === "") return null;
   if (t.startsWith("[")) {
@@ -56,7 +56,7 @@ export function parseScalar(raw: string): FrontMatterValue {
 }
 
 /** `---` delimited front matter plus the markdown after it. */
-export function parseFrontMatter(text: string): { front_matter: Record<string, FrontMatterValue>; body: string } {
+function parseFrontMatter(text: string): { front_matter: Record<string, FrontMatterValue>; body: string } {
   if (!text.startsWith("---")) return { front_matter: {}, body: text };
   const end = text.indexOf("\n---", 3);
   if (end === -1) return { front_matter: {}, body: text };
@@ -72,7 +72,7 @@ export function parseFrontMatter(text: string): { front_matter: Record<string, F
 }
 
 /** Recursive walk that follows symlinks (`find -L` semantics). */
-export function walkMarkdown(dir: string, out: string[] = [], seen = new Set<string>()): string[] {
+function walkMarkdown(dir: string, out: string[] = [], seen = new Set<string>()): string[] {
   const real = fs.realpathSync(dir);
   if (seen.has(real)) return out;
   seen.add(real);

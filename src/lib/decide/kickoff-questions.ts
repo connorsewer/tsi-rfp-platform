@@ -35,9 +35,9 @@ export const DEFAULT_KICKOFF_QUESTIONS: readonly KickoffQuestion[] = [
 ];
 
 /** Where the list is kept: a path /policy never lists, since it isn't a value in policy.ts. */
-export const KICKOFF_QUESTIONS_PATH = "lists.kickoff_questions";
-export const MAX_KICKOFF_QUESTIONS = 30;
-export const MAX_QUESTION_CHARS = 300;
+const KICKOFF_QUESTIONS_PATH = "lists.kickoff_questions";
+const MAX_KICKOFF_QUESTIONS = 30;
+const MAX_QUESTION_CHARS = 300;
 
 const isQuestion = (v: unknown): v is KickoffQuestion =>
   !!v && typeof v === "object" && typeof (v as KickoffQuestion).id === "string" && typeof (v as KickoffQuestion).text === "string";

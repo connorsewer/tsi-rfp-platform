@@ -58,7 +58,7 @@ export function extractionRefusal(db: Db, rfp_id: string): string | null {
 }
 
 /** Whether this RFP's package was ever read: a finished run, or fields or requirements it left. */
-export function extractionRan(db: Db, rfp_id: string): boolean {
+function extractionRan(db: Db, rfp_id: string): boolean {
   return (
     !!db.select({ id: jobs.job_id }).from(jobs).where(and(eq(jobs.rfp_id, rfp_id), eq(jobs.kind, "extraction"), eq(jobs.status, "succeeded"))).limit(1).get() ||
     !!db.select({ id: extracted_fields.extracted_field_id }).from(extracted_fields).where(eq(extracted_fields.rfp_id, rfp_id)).limit(1).get() ||

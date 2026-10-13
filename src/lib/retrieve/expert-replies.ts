@@ -19,7 +19,7 @@ import type { SearchHit } from "./search";
 export const EXPERT_REPLY_PREFIX = "sme_reply_";
 export const EXPERT_REPLY_ORIGIN = "sme_reply";
 /** An expert reply is unreviewed until it is filed and its owner records trust. */
-export const EXPERT_REPLY_TRUST = "imported_unreviewed";
+const EXPERT_REPLY_TRUST = "imported_unreviewed";
 const MAX_REPLIES = 3;
 
 export const expertReplyId = (sme_question_id: string) => `${EXPERT_REPLY_PREFIX}${sme_question_id}`;

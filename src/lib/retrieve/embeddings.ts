@@ -19,20 +19,20 @@ import { PASSAGE_MIN, entryPassages, passageEmbeddingText } from "./passages";
  */
 
 /** Refresh reads at most this many entries per run; the next run carries on. */
-export const REFRESH_MAX = 5_000;
+const REFRESH_MAX = 5_000;
 /** How long an in-memory copy of the vectors serves before it is read again. */
 const INDEX_TTL_MS = 30_000;
 
 /** The words a vector is made from: the question and the answer, as drafting reads them. */
-export function embeddingText(title: string, body: string): string {
+function embeddingText(title: string, body: string): string {
   return `${title}\n${plainText(body)}`.slice(0, MAX_EMBED_CHARS);
 }
 
-export function toBlob(v: Float32Array): Buffer {
+function toBlob(v: Float32Array): Buffer {
   return Buffer.from(v.buffer, v.byteOffset, v.byteLength);
 }
 
-export function fromBlob(b: Buffer): Float32Array {
+function fromBlob(b: Buffer): Float32Array {
   const copy = new Uint8Array(b.byteLength);
   copy.set(b);
   return new Float32Array(copy.buffer);
