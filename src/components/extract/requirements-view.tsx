@@ -247,7 +247,7 @@ export function RequirementsView({
             </TooltipContent>
           </Tooltip>
         </p>
-        <ReadCoverage reads={data.reads} />
+        <ReadCoverage reads={data.reads} canReread={!!edit} />
         {f.questions > 0 && <LibraryCoverage rfpId={rfpId} coverage={data.coverage} read={readCoverage} onPick={(level) => void setP({ library: level, filter: null })} />}
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <Segmented
@@ -399,10 +399,11 @@ export function RequirementsView({
                   </TableCell>
                   {/* Audit U3-25: narrow panes clamp the requirement to two lines instead of cutting it to a few words. */}
                   <TableCell className="max-w-0 @2xl:whitespace-nowrap">
-                    <span className="flex min-w-0 items-baseline gap-2">
+                    <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 @2xl:flex-nowrap">
                       {/* D-174: a heading reads as one, and boilerplate steps back, so the questions stand out. */}
                       <span className={cn("line-clamp-2 min-w-0 flex-1 @2xl:line-clamp-none @2xl:truncate", r.kind === "heading" && "font-semibold", r.kind === "boilerplate" && "text-muted-foreground")} title={r.text}>{r.text}</span>
-                      {r.reads_differ && <span className="shrink-0 text-meta font-semibold text-gov-unverified">Confirm kind</span>}
+                      {/* Below @2xl the marker drops under the clamped text rather than squeezing it (design review, #576). */}
+                      {r.reads_differ && <span className="shrink-0 text-meta font-semibold text-gov-unverified @max-2xl:order-last @max-2xl:basis-full">Confirm kind</span>}
                       <LibraryMark library={r.library} />
                     </span>
                   </TableCell>

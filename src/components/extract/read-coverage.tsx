@@ -9,7 +9,7 @@ import { count } from "@/lib/format/count";
  * passage is never missing from the list without anyone knowing. Nothing shows when every file was
  * read whole. Neutral, not a verdict hue: an unfinished read is the work's state, not a judgment of the RFP.
  */
-export function ReadCoverage({ reads }: { reads: FileReadView[] }) {
+export function ReadCoverage({ reads, canReread }: { reads: FileReadView[]; canReread: boolean }) {
   const short = reads.filter((r) => !r.complete);
   if (!short.length) return null;
   return (
@@ -23,7 +23,7 @@ export function ReadCoverage({ reads }: { reads: FileReadView[] }) {
         return (
           <details key={r.name} className="group">
             <summary className="cursor-pointer rounded-xs outline-none marker:text-tertiary focus-visible:focus-ring">
-              <span className="font-semibold">{r.name}</span> wasn&rsquo;t read whole: {parts.join("; ")}. Read the RFP again to finish.
+              <span className="font-semibold">{r.name}</span> wasn&rsquo;t read whole: {parts.join("; ")}.{canReread ? " Read the RFP again to finish." : ""}
             </summary>
             {r.unaccounted.length > 0 && (
               <ul className="mt-1 ml-4 flex max-w-measure flex-col gap-0.5 text-muted-foreground">
