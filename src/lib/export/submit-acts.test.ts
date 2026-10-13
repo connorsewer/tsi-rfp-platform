@@ -66,9 +66,8 @@ describe("how Submit's acts reach Ask", () => {
   it("cards the background runs and the debrief, and gives no tool to a person's word", () => {
     const way = (n: Name) => actWay(def(n));
     for (const n of ["final_qa_start", "response_read_again", "placements_suggest", "debrief_record", "debrief_edit", "debrief_mark_answer", "debrief_read_notes"] as const) expect(way(n), n).toBe("card");
-    // WO-ask step 3: a person's word goes on the always-human card, which only their press fills (2b); a field's value waits for 2c.
-    for (const n of ["final_qa_sign_off", "instruction_confirm", "submission_no_artifacts", "outcome_record", "outcome_resolve_mismatch"] as const) expect(way(n), n).toBe("confirm");
-    expect(way("extracted_field_confirm")).toBeNull();
+    // WO-ask step 3: a person's word goes on the always-human card, which only their press fills (2b); a field's value goes there beside the words it came from (2c).
+    for (const n of ["final_qa_sign_off", "instruction_confirm", "submission_no_artifacts", "outcome_record", "outcome_resolve_mismatch", "extracted_field_confirm"] as const) expect(way(n), n).toBe("confirm");
   });
 
   it("lets only the debrief and the outcome work on a closed RFP", () => {

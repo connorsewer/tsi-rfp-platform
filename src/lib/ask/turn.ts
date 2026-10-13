@@ -283,7 +283,9 @@ async function runTurn(
   const principal: Principal = { ...person, correlation_id: turn_id, turn_id };
 
   const history = historyFor(db, principal, req.conversation_id) ?? [];
-  const tools = askTools({ db, principal, turn_id, conversation_id: req.conversation_id, now, views: opts.views, gateway: opts.gateway });
+  // What the conversation has read so far, which each saved step adds to: citations and a card's source name only these.
+  const read = readSoFar(history);
+  const tools = askTools({ db, principal, turn_id, conversation_id: req.conversation_id, now, views: opts.views, gateway: opts.gateway, read });
   // With the tools, a stored table reaches the model as what it showed, never its rows again (ask_show's toModelOutput).
   const messages = await convertToModelMessages(history, {
     tools,
@@ -296,7 +298,6 @@ async function runTurn(
             ? { type: "text", text: itemsText((part.data as { items: ReadItem[] }).items) }
             : undefined,
   });
-  const read = readSoFar(history);
   const rfp_id = req.context.rfp_id ?? null;
 
   // G-27a: each run names the manual it ran under and hashes the instructions it was sent.

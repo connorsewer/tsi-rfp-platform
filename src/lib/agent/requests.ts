@@ -1,6 +1,6 @@
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { landsOnPath } from "@/lib/actions/cards";
-import { actPageName, actPagePath } from "@/lib/actions/act-page";
+import { ACT_PAGE, actPageName, actPagePath } from "@/lib/actions/act-page";
 import { checkAction, type ActionDef } from "@/lib/actions/define";
 import { isActionRefusal } from "@/lib/actions/refusal";
 import { REGISTRY } from "@/lib/actions/registry";
@@ -126,7 +126,7 @@ export function fileRequest(db: Db, input: FileRequestInput): FileRequestResult 
   if (input.kind === "act" && input.act) {
     // S2f-2: a writer's confirm act with a page, which the person does there; no card.
     const def = defOf(input.act);
-    if (object_ids.length || !def || def.class !== "confirm" || def.who !== "writer" || !actPagePath(def.name, input.rfp_id ?? "rfp")) return { ok: false, error: "An act request names a confirm act a person does on its page." };
+    if (object_ids.length || !def || def.class !== "confirm" || def.who !== "writer" || !ACT_PAGE[def.name]) return { ok: false, error: "An act request names a confirm act a person does on its page." };
   } else if (input.kind === "act") {
     // Filed only by the act door (./acts.ts), for the card it just made: one pending card, made by this agent.
     const card = object_ids.length === 1 ? db.select().from(proposed_changes).where(eq(proposed_changes.proposed_change_id, object_ids[0])).get() : undefined;
@@ -350,7 +350,7 @@ function actView(db: Db, row: AgentRequestRow) {
       pressable: false,
       stale: now.stale,
       page: actPageName(asked.name),
-      href: actPagePath(asked.name, row.rfp_id) ?? requestHref(row),
+      href: actPagePath(asked.name, { ...(row.act_input ?? {}), rfp_id: row.rfp_id }) ?? requestHref(row),
     };
   }
   const card = cardOf(db, row);

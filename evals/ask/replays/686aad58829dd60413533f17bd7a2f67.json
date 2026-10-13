@@ -1,0 +1,79 @@
+{
+ "key": "686aad58829dd60413533f17bd7a2f67",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0680bd8e5159db51006aceb2d1d6d887d2bb3761f12e8e2afd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0680bd8e5159db51006aceb2d1d6d887d2bb3761f12e8e2afd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0680bd8e5159db51006aceb2d1d6d887d2bb3761f12e8e2afd",
+   "delta": "The trust-decision card for **Penetration testing** is ready. Choose **Approve** and press it yourself to record the decision under your name; it has not been approved yet. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0680bd8e5159db51006aceb2d1d6d887d2bb3761f12e8e2afd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0680bd8e5159db51006aceb2d1d6d887d2bb3761f12e8e2afd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27156,
+     "noCache": 3,
+     "cacheRead": 26989,
+     "cacheWrite": 164
+    },
+    "outputTokens": {
+     "total": 66,
+     "text": 66,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27156,
+     "input_tokens_details": {
+      "cache_write_tokens": 164,
+      "cached_tokens": 26989
+     },
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27222
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0680bd8e5159db51006aceb2cfbc6087d299bfc6597f6f83e5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

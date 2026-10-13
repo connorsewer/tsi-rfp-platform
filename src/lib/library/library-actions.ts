@@ -204,7 +204,8 @@ function editPreview(db: Db, i: { content_item_id: string; title?: string | null
   if (approving && !isApproved(item.trust_status)) return nope("Only an approved entry can be saved and approved in one step.");
   const back = !approving && isApproved(item.trust_status) ? ", and send it back to review until someone approves the new words" : "";
   return {
-    says: `${approving ? "Save and approve" : "Save"} new words for ${titled(item)} as version ${item.version + 1}${back}`,
+    // On Ask's card (2c), the new words are Ask's wording, shown beside their source: the sentence names the act and the entry.
+    says: `${approving ? "Save and approve" : "Save"} new words for ${titled(item)} as version ${item.version + 1}${approving ? ", as worded on this card" : ""}${back}`,
     shows: { entry: item.title, before: item.content_text_or_reference, after: body, ...(title !== item.title ? { title } : {}) },
     versions: { [`content_items:${item.content_item_id}`]: item.version },
     ...fromOf([item]),
@@ -893,10 +894,25 @@ export const LIBRARY_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ content_item_id, ...words }),
+    // WO-ask step 3 (2c): an approved entry's words are TSI's record. Ask words them from a record it read; the card shows its
+    // wording beside the words they came from, the person may change it, and why is theirs to say.
+    person: [{ name: "note", label: "What changed and why, in your words" }],
+    wording: [
+      { name: "title", label: "Title", kind: "line" },
+      { name: "body", label: "The entry's words" },
+    ],
     refresh: (i) => [...entryPages(i.content_item_id), "/content/review"],
     preview: (i, { db }) => editPreview(db, i, true),
     run: (i, { db, principal }) => {
-      const r = editAndApprove(db, { content_item_id: i.content_item_id, title: i.title ?? undefined, body: i.body, note: i.note ?? undefined, base_version: i.base_version ?? undefined, actor_id: principal.actor_id });
+      const r = editAndApprove(db, {
+        content_item_id: i.content_item_id,
+        title: i.title ?? undefined,
+        body: i.body,
+        note: i.note ?? undefined,
+        base_version: i.base_version ?? undefined,
+        actor_id: principal.actor_id,
+        ...(principal.wording ? { via: "ask" as const, related_object_id: principal.wording.card } : {}),
+      });
       return { ok: r.ok, message: r.message };
     },
   }),

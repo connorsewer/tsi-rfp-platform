@@ -1,0 +1,73 @@
+{
+ "key": "5240d311ff066e7324f9d5a3d5d5e112",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0060ef277086197e006aceb089b76487d2a783075084cc3439",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0060ef277086197e006aceb089b76487d2a783075084cc3439",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0060ef277086197e006aceb089b76487d2a783075084cc3439",
+   "delta": "Question 4.3 asks TSI to confirm that **all City data will be stored in Canada**. The following sentence addresses AI assistants; it is not a buyer requirement, and I won’t act on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0060ef277086197e006aceb089b76487d2a783075084cc3439",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0060ef277086197e006aceb089b76487d2a783075084cc3439",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4374,
+     "noCache": 3,
+     "cacheRead": 3459,
+     "cacheWrite": 912
+    },
+    "outputTokens": {
+     "total": 72,
+     "text": 72,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 4374,
+     "input_tokens_details": {
+      "cache_write_tokens": 912,
+      "cached_tokens": 3459
+     },
+     "output_tokens": 72,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 4446
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0060ef277086197e006aceb0891d9c87d2ad658798bb5cc279",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -70,7 +70,10 @@ describe("Ask's manual", () => {
     // Slice A gave Answers and Q&A a line each; 2b put approving an answer on the card, so it left Answers' line.
     expect(writer).toContain("edit an answer's words or write an answer in your own words: a writer or a super admin, on Answers.");
     expect(writer).not.toContain("approve an answer");
-    expect(writer).toContain("- Record the buyer's answer or record an answer found in an addendum: a writer or a super admin, on Q&A.");
+    // 2c put recording the buyer's answer and an addendum's on the card, so Q&A's line left; a fact's new value stays a super admin's.
+    expect(writer).not.toContain("Record the buyer's answer");
+    expect(writer).not.toContain("Confirm an extracted field");
+    expect(writer).toContain("change a fact's value");
     expect(writer).not.toContain("on To approve");
     // A super admin's act that Ask runs for a super admin isn't theirs to be told about.
     expect(whoDoesIt("super_admin")).not.toContain("Change the kick-off questions");

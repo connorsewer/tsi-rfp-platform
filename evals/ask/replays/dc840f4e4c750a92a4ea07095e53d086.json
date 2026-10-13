@@ -1,0 +1,79 @@
+{
+ "key": "dc840f4e4c750a92a4ea07095e53d086",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_VzoujEGTmEaMxCiZT7mK391P",
+   "toolName": "intake_create"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_VzoujEGTmEaMxCiZT7mK391P",
+   "delta": "{\"source_channel\":\"sales_forward\",\"subject\":\"RFP 26-114 Claims recovery services for Harbor County\",\"source_name\":\"Harbor County Purchasing\",\"sender_name\":\"Harbor County Purchasing\",\"sender_email\":\"bids@harbor.example.gov\",\"notes\":null,\"files\":null}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_VzoujEGTmEaMxCiZT7mK391P"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_VzoujEGTmEaMxCiZT7mK391P",
+   "toolName": "intake_create",
+   "input": "{\"source_channel\":\"sales_forward\",\"subject\":\"RFP 26-114 Claims recovery services for Harbor County\",\"source_name\":\"Harbor County Purchasing\",\"sender_name\":\"Harbor County Purchasing\",\"sender_email\":\"bids@harbor.example.gov\",\"notes\":null,\"files\":null}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_06f46e661138f372006aceb2efc7fc87d2a7820fafff437a9c"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27540,
+     "noCache": 3,
+     "cacheRead": 26613,
+     "cacheWrite": 924
+    },
+    "outputTokens": {
+     "total": 71,
+     "text": 71,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27540,
+     "input_tokens_details": {
+      "cache_write_tokens": 924,
+      "cached_tokens": 26613
+     },
+     "output_tokens": 71,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27611
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06f46e661138f372006aceb2edbd5c87d2832e42f2c3995c53",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

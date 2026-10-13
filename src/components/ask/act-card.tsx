@@ -17,6 +17,7 @@ import type { CardPersonField, CardView } from "@/lib/actions/cards";
 import { cn } from "@/lib/utils";
 import { keepAsk } from "./answer";
 import { CardForm } from "./card-forms";
+import { CardWording, wordingEdits } from "./card-wording";
 import { FORM_CODES, type Pressed, type PressedLink, type PressedLinks } from "./use-ask";
 
 /**
@@ -74,6 +75,13 @@ export function ActCard({
   const [values, setValues] = useState<PersonValues>({});
   /** The records the person unchecked on the card's list. */
   const [unchecked, setUnchecked] = useState<ReadonlySet<string>>(new Set());
+  /** What the person made of the fields Ask worded (2c): Ask's wording until they change it. */
+  const [worded, setWorded] = useState<Readonly<Record<string, string>>>({});
+  /** A change to what the card will record: a refusal about its input no longer stands once the person starts fixing it. */
+  const edit = (change: () => void) => {
+    setFailed(null);
+    change();
+  };
   /** A link the press made, shown once to the card's maker (review H1). */
   const [link, setLink] = useState<PressedLink | null>(null);
   /** The links a press made one per record or per owner, each shown once to the card's maker. */
@@ -98,6 +106,7 @@ export function ActCard({
     setSent(false);
     setValues({});
     setUnchecked(new Set());
+    setWorded({});
     if (replaced) act.current?.focus({ preventScroll: true });
   }, [card]);
 
@@ -118,7 +127,7 @@ export function ActCard({
     setBusy(true);
     setFailed(null);
     try {
-      const r = await press(card.id, decision, decision === "accepted" ? editsOf(card, values, unchecked) : undefined);
+      const r = await press(card.id, decision, decision === "accepted" ? editsOf(card, values, unchecked, worded) : undefined);
       if (r.ok) {
         setSent(true);
         if (r.link) setLink(r.link);
@@ -177,7 +186,10 @@ export function ActCard({
             </p>
           ) : (
             <>
-              {card.items && <ItemList items={card.items} unchecked={unchecked} disabled={busy} toggle={(id) => setUnchecked((u) => toggled(u, id))} />}
+              {card.wording && card.quotes && (
+                <CardWording quotes={card.quotes} wording={card.wording} values={worded} disabled={busy} set={(name, v) => edit(() => setWorded((was) => ({ ...was, [name]: v })))} />
+              )}
+              {card.items && <ItemList items={card.items} unchecked={unchecked} disabled={busy} toggle={(id) => edit(() => setUnchecked((u) => toggled(u, id)))} />}
               {card.form ? (
                 // The page's own form, whose footer names the act and who it records as; its submit is this card's press.
                 <CardForm form={card.form} person={card.person ?? []} recordsAs={card.records_as} disabled={!idle} press={(edits) => pressForm(edits)} />
@@ -186,7 +198,7 @@ export function ActCard({
                   {card.person
                     ?.filter((f) => askedOn(f, values, card.person!))
                     .map((f) => (
-                      <PersonField key={f.name} field={f} value={values[f.name]} disabled={busy} set={(v) => setValues((was) => ({ ...was, [f.name]: v }))} />
+                      <PersonField key={f.name} field={f} value={values[f.name]} disabled={busy} set={(v) => edit(() => setValues((was) => ({ ...was, [f.name]: v })))} />
                     ))}
                   <p className="text-meta text-pretty text-muted-foreground">Records as {card.records_as}</p>
                 </>
@@ -210,7 +222,7 @@ export function ActCard({
             dismiss && <div className="flex flex-wrap gap-1.5">{dismiss}</div>
           ) : (
             <div className="flex flex-wrap gap-1.5">
-              <Button ref={act} size="sm" disabled={busy || !idle} data-pending={busy || undefined} onClick={() => void go("accepted")} className="h-auto min-h-7 py-1 text-left whitespace-normal">
+              <Button ref={act} size="sm" disabled={busy || !idle} data-pending={busy || undefined} onClick={() => void go("accepted")} className="h-auto min-h-7 max-w-full py-1 text-left whitespace-normal">
                 {card.title}
               </Button>
               {dismiss}
@@ -243,12 +255,13 @@ const toggled = (set: ReadonlySet<string>, id: string): ReadonlySet<string> => {
 };
 
 /**
- * What a press sends from an always-human card: each field the person filled, in their words, and the records they kept, or,
- * for a list they leave records out of, the ones they unchecked. Nothing for an act card.
+ * What a press sends from an always-human card: each field the person filled, in their words, each of Ask's wordings they
+ * changed (2c), and the records they kept, or, for a list they leave records out of, the ones they unchecked. Nothing for an
+ * act card.
  */
-function editsOf(card: CardView, values: PersonValues, unchecked: ReadonlySet<string>): Record<string, unknown> | undefined {
+function editsOf(card: CardView, values: PersonValues, unchecked: ReadonlySet<string>, worded: Readonly<Record<string, string>>): Record<string, unknown> | undefined {
   if (!card.person && !card.items) return undefined;
-  const edits: Record<string, unknown> = {};
+  const edits: Record<string, unknown> = { ...wordingEdits(card.wording, worded) };
   for (const f of card.person ?? []) {
     // A field the card doesn't ask for now isn't sent, whatever the person typed in it before changing their pick.
     if (!askedOn(f, values, card.person ?? [])) continue;

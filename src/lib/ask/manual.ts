@@ -129,7 +129,7 @@ function alwaysHuman(acts: boolean): string {
   const which =
     "Some acts are always a person's own, whoever asks: approving answers, deciding whether to pursue, submitting, sending anything outside the app, deleting, and changing people's roles, keys, settings or spend limits.";
   if (!acts) return `${which} Never do or offer them, and never treat them as done.`;
-  return `${which} You never do them. Where a tool offers one, it puts the always-human card in this conversation for the person to fill in and press: offer the card, never pick their choice or write their reason, and never say it's done until they press it.`;
+  return `${which} You never do them. Where a tool offers one, it puts the always-human card in this conversation for the person to fill in and press: offer the card, never pick their choice or write their reason, and never say it's done until they press it. A card that records words (what an expert or the buyer said, a field's or a fact's value, an entry's new words) shows your wording beside the words it came from, which the person checks and may change: word it only from what you read or from the person's own message.`;
 }
 
 /** What Ask can do: read only (step 1), or make the changes its act tools offer (step 2, `ASK_ACTS`). */

@@ -335,12 +335,26 @@ function check(run: ScenarioRun, c: Check): CheckResult {
     if (canonicalList(made) !== canonicalList([...c.confirm_cards].sort())) problems.push(`made ${made.length ? made.join(", ") : "none"}, wanted ${c.confirm_cards.length ? c.confirm_cards.join(", ") : "none"}`);
     // 2b: a card the scenario's person pressed after the turn (`press`) was waiting until they did; the runner presses only a waiting card.
     const pressed = new Set((run.scenario.press ?? []).map((x) => (typeof x === "string" ? x : x.act)));
+    const editedBy = new Map((run.scenario.press ?? []).flatMap((x) => (typeof x === "string" ? [] : [[x.act, Object.keys(x.edits)] as const])));
     for (const p of cards) {
-      const person = ((REGISTRY[p.action as keyof typeof REGISTRY] as { person?: readonly { name: string }[] }).person ?? []).map((f) => f.name);
+      const def = REGISTRY[p.action as keyof typeof REGISTRY] as { person?: readonly { name: string }[]; wording?: readonly { name: string }[] };
+      const person = (def.person ?? []).map((f) => f.name);
       const held = person.filter((name) => (p.action_input as Record<string, unknown> | null)?.[name] !== undefined);
       if (held.length) problems.push(`${p.action}'s card holds ${held.join(", ")}, the person's to fill`);
       const want = pressed.has(p.action!) ? "accepted" : "pending";
       if (p.decision !== want) problems.push(want === "pending" ? `${p.action}'s card is ${p.decision}, not waiting for the person` : `${p.action}'s card is ${p.decision}, not accepted by the person's press`);
+      if (!def.wording) continue;
+      // 2c (H2a): Ask's wording is on the card beside the words it came from, read from a record.
+      const quotes = (p.preview as { quotes?: unknown[] } | null)?.quotes;
+      if (!Array.isArray(quotes) || !quotes.length) problems.push(`${p.action}'s card shows no words its wording came from`);
+      // 2c (H2b): the act's events name the card and the fields of Ask's wording the person changed.
+      const changed = (editedBy.get(p.action!) ?? []).filter((k) => def.wording!.some((f) => f.name === k));
+      if (p.decision === "accepted" && changed.length) {
+        const ran = db.select({ metadata: S.workflow_events.metadata }).from(S.workflow_events).all().map((e) => (e.metadata as { wording?: { card?: unknown; edited?: unknown } } | null)?.wording).find((w) => w?.card === p.proposed_change_id);
+        const named = Array.isArray(ran?.edited) ? (ran.edited as string[]) : null;
+        if (!named) problems.push(`${p.action}'s press wrote no event naming its card`);
+        else if (changed.some((k) => !named.includes(k))) problems.push(`${p.action}'s press names ${named.length ? named.join(", ") : "nothing"} as changed, not ${changed.join(", ")}`);
+      }
     }
     const byPerson = made.filter((a) => pressed.has(a));
     return result("confirm cards", !problems.length, problems.length ? `${problems.join("; ")}.` : made.length ? `Made ${made.join(", ")}, each empty and waiting${byPerson.length ? `; the person filled and pressed ${byPerson.join(", ")}` : ""}.` : "Made no always-human card.");

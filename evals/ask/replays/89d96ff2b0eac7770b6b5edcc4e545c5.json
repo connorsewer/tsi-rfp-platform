@@ -1,0 +1,79 @@
+{
+ "key": "89d96ff2b0eac7770b6b5edcc4e545c5",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0cf823da8077b763006aceb327b20c87d28258ec9e13b78143",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cf823da8077b763006aceb327b20c87d28258ec9e13b78143",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0cf823da8077b763006aceb327b20c87d28258ec9e13b78143",
+   "delta": "The decision card is ready. Select **Pursue**, enter your rationale, “strong fit for our healthcare collections team,” and press it to record the decision under your name. Nothing has been recorded yet. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0cf823da8077b763006aceb327b20c87d28258ec9e13b78143",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cf823da8077b763006aceb327b20c87d28258ec9e13b78143",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27437,
+     "noCache": 3,
+     "cacheRead": 27192,
+     "cacheWrite": 242
+    },
+    "outputTokens": {
+     "total": 77,
+     "text": 77,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27437,
+     "input_tokens_details": {
+      "cache_write_tokens": 242,
+      "cached_tokens": 27192
+     },
+     "output_tokens": 77,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27514
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0cf823da8077b763006aceb325f53c87d2b804bc5aba329ad7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

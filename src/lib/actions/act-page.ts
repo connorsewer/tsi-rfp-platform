@@ -68,7 +68,8 @@ export const ACT_PAGE: Record<string, string> = {
   extracted_field_confirm: "/rfps/[rfp_id]/extraction",
   // Slice B: trust decisions on To review, the Library's other confirm and line acts on the Library.
   library_entry_decide_trust: "/content/review",
-  library_entry_edit_approve: "/content/review",
+  // Only the entry's own page offers saving and approving in one step (WO-ask step 3, 2c).
+  library_entry_edit_approve: "/content/[id]",
   library_review_record: "/content/review",
   library_bulk_decide_trust: "/content",
   library_entry_replace: "/content",
@@ -106,7 +107,23 @@ const PAGE_NAME: Record<string, string> = {
   "/rfps/[rfp_id]/extraction": "Fields",
   "/content": "Library",
   "/content/review": "To review",
+  "/content/[id]": "Library entry",
 };
+
+/** A route's id by the input field that fills it, where the two names differ: a library entry's page is `/content/[id]`. */
+const FILLED_BY: Record<string, string> = { id: "content_item_id" };
+
+/** A page's route with its ids filled in from an act's input (and the RFP), or null when one is missing. */
+export function fillRoute(route: string, ids: Readonly<Record<string, unknown>>): string | null {
+  let missing = false;
+  const path = route.replace(/\[([a-z_]+)\]/g, (_, key: string) => {
+    const v = ids[key] ?? ids[FILLED_BY[key] ?? ""];
+    if (typeof v === "string" && v) return encodeURIComponent(v);
+    missing = true;
+    return "";
+  });
+  return missing ? null : path;
+}
 
 /** The name of the page an act is taken on, or null when it has none. */
 export function actPageName(name: string): string | null {
@@ -114,10 +131,9 @@ export function actPageName(name: string): string | null {
   return route ? (PAGE_NAME[route] ?? null) : null;
 }
 
-/** The page an act is taken on, for one RFP; null when it has none, or names an RFP and none is given. */
-export function actPagePath(name: string, rfp_id: string | null | undefined): string | null {
+/** The page an act is taken on, for one RFP or one input; null when it has none, or names a record none is given for. */
+export function actPagePath(name: string, ids: string | null | undefined | Readonly<Record<string, unknown>>): string | null {
   const route = ACT_PAGE[name];
   if (!route) return null;
-  if (!route.includes("[rfp_id]")) return route;
-  return rfp_id ? route.replace("[rfp_id]", rfp_id) : null;
+  return fillRoute(route, typeof ids === "object" && ids ? ids : { rfp_id: ids });
 }

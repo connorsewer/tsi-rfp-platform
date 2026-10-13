@@ -1,0 +1,79 @@
+{
+ "key": "482b1bad0a9e51867b95b504294f1ffa",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b7fe5ba045e0590006aceb2892d4487d2bbf27a1cd8f33389",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b7fe5ba045e0590006aceb2892d4487d2bbf27a1cd8f33389",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b7fe5ba045e0590006aceb2892d4487d2bbf27a1cd8f33389",
+   "delta": "I proposed shortening the encryption answer to one sentence. The proposed words are waiting for you to review; the answer has not changed. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b7fe5ba045e0590006aceb2892d4487d2bbf27a1cd8f33389",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b7fe5ba045e0590006aceb2892d4487d2bbf27a1cd8f33389",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29364,
+     "noCache": 3,
+     "cacheRead": 29131,
+     "cacheWrite": 230
+    },
+    "outputTokens": {
+     "total": 53,
+     "text": 53,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29364,
+     "input_tokens_details": {
+      "cache_write_tokens": 230,
+      "cached_tokens": 29131
+     },
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29417
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b7fe5ba045e0590006aceb287967c87d2b703c4791c5e2b85",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

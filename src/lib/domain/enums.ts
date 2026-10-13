@@ -346,7 +346,8 @@ export const REVIEW_TARGET_TYPE = ["response_item", "content_item"] as const;
 /** Audit E-01: a review link can also carry a drafted expert question; the expert answers it in their own words. */
 export const REVIEW_LINK_TARGET_TYPE = [...REVIEW_TARGET_TYPE, "sme_question", "intake_event", "go_no_go_summary"] as const;
 /** Where a library text version came from (content_item_versions.via). */
-export const CONTENT_VERSION_VIA = ["import", "app", "review_link", "document_import"] as const;
+/** How a library version's words arrived. `ask`: pressed on Ask's always-human card, the version naming the card (WO-ask step 3, 2c). */
+export const CONTENT_VERSION_VIA = ["import", "app", "review_link", "document_import", "ask"] as const;
 /** A change read from an uploaded document waits for a person to accept or reject it. */
 export const DOCUMENT_CHANGE_DECISION = ["pending", "accepted", "rejected"] as const;
 /** D-178. Where a proposed change came from: a Word copy back, the RFP's drafting notes, the consistency pass, or chat. */

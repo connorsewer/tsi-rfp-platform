@@ -167,14 +167,23 @@ export function conditionsForUse(db: Db, item: { content_item_id: string; trust_
  */
 export function editAndApprove(
   db: Db,
-  input: { content_item_id: string; title?: string; body: string; note?: string; base_version?: number; actor_id: string },
+  input: { content_item_id: string; title?: string; body: string; note?: string; base_version?: number; actor_id: string; via?: "ask"; related_object_id?: string },
 ): ActResult & { version?: number } {
   const before = db.select({ trust: content_items.trust_status }).from(content_items).where(eq(content_items.content_item_id, input.content_item_id)).get();
   if (!before) return { ok: false, message: "No such library item." };
   const was = before.trust;
   if (was !== "approved_trusted" && was !== "approved_with_conditions") return { ok: false, message: "Only an approved entry can be saved and approved in one step." };
   const conditions = was === "approved_with_conditions" ? approvalConditions(db, input.content_item_id) : null;
-  const edited = editContentItem(db, { content_item_id: input.content_item_id, title: input.title, body: input.body, note: input.note, base_version: input.base_version, actor_id: input.actor_id });
+  const edited = editContentItem(db, {
+    content_item_id: input.content_item_id,
+    title: input.title,
+    body: input.body,
+    note: input.note,
+    base_version: input.base_version,
+    actor_id: input.actor_id,
+    // Pressed on Ask's card (2c): the version says so and names the card, which holds the words Ask's wording came from.
+    ...(input.via ? { via: input.via, related_object_id: input.related_object_id } : {}),
+  });
   if (!edited.ok) return edited;
   // A-02: the checks' flags on the new words need a person's reason, not this act's own note.
   if (!input.note?.trim() && beforeApprove(db, input.content_item_id)?.blocking) {

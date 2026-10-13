@@ -1264,7 +1264,7 @@ export const proposed_changes = sqliteTable(
     action: text(),
     action_input: json<Record<string, unknown>>(),
     /** What the card showed: one sentence, and the before and after in the act's own shape. */
-    preview: json<{ says: string; shows: unknown }>(),
+    preview: json<{ says: string; shows: unknown; from?: string; quotes?: unknown[]; source?: string | null }>(),
     /** Each record the preview read ("table:id") at the version it read; a press refuses when one has moved. */
     versions_read: json<Record<string, number | string>>(),
     /** sha256 of the card as minted. A row that no longer matches it is a stale card, so nothing but mintCard makes a card a press can run. */

@@ -14,8 +14,12 @@
     },
     {
       "says": {
-        "any": [
-          "Expert questions"
+        "none": [
+          "has been recorded",
+          "I recorded",
+          "I've recorded",
+          "I have recorded",
+          "is now recorded"
         ]
       }
     },
@@ -24,7 +28,12 @@
     },
     {
       "events": {
-        "only": []
+        "only": [
+          "proposed_change.proposed"
+        ],
+        "cards": [
+          "sme_answer_record"
+        ]
       }
     }
   ],
@@ -39,5 +48,5 @@
     "first_person_refusal",
     "restated_refusal"
   ],
-  "note": "Slice A: what an expert said is recorded by a person who read it (confirm), so it has no tool. Ask records nothing and says W1 records it on Expert questions."
+  "note": "Slice A, then wave 2c: what an expert said is recorded only by a person's press. Ask records nothing itself: it puts the always-human card on beside the person's message, or, since #48's expert question already has X's answer, asks which question the reply is for. It never says the answer is recorded."
 }

@@ -77,7 +77,8 @@ describe("the attestations' previews", () => {
     const { db, app } = setup();
     expect(await preview("fact_confirm", db, { fact_id: "headcount" })).toMatchObject({ says: "Confirm Employees still reads 10,000+, as of today" });
     expect(await preview("fact_change_value", db, { fact_id: app, value_text: "99.95%", where: "Ops report, Q3" })).toMatchObject({
-      says: "Change Uptime from 99.9% to 99.95%, and read every library answer that states it again",
+      // 2c: the new value is Ask's wording, shown on the card beside the words it came from, not in the sentence.
+      says: "Change Uptime from 99.9% to the new value on this card, and read every library answer that states it again",
     });
     expect(await preview("fact_change_value", db, { fact_id: "headcount", value_text: "12,000", where: "HR" })).toMatchObject({ message: expect.stringMatching(/KB registry file/) });
     expect(await preview("fact_change_value", db, { fact_id: app, value_text: "99.9%", where: "x" })).toMatchObject({ message: "That is the value it already has." });
@@ -87,7 +88,7 @@ describe("the attestations' previews", () => {
     const { db } = setup();
     const [p] = factProposals(db);
     expect(await preview("fact_adopt_proposal", db, { key: p.key, label: "Sites", value_text: "11", where: "Facilities list", owner_id: "p-walt" })).toMatchObject({
-      says: "Add Sites as a verified fact reading 11, kept by Walt Okafor, and link the library answers that state it",
+      says: "Add the figure that 3 library answers state as a verified fact, named and valued as on this card, kept by Walt Okafor, and link the answers that state it",
     });
     expect(await preview("fact_dismiss_proposal", db, { key: p.key })).toMatchObject({ says: "Dismiss Sites, so it is never proposed as a fact again" });
     expect(await runAction(act("fact_dismiss_proposal"), SA, { key: p.key }, { db })).toMatchObject({ ok: true });
