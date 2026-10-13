@@ -1,0 +1,99 @@
+{
+ "key": "fc61612989d0267957dc35d0fb4b732d",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_043dbc32328f2108006acdc731423087d29da0d1698528b599:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_043dbc32328f2108006acdc731423087d29da0d1698528b599",
+     "reasoningEncryptedContent": "gAAAAABqzccxJo4hh9onjtczzLrvfwjCTkc4HcYXlsbg79OxA7bSa3rh0wk7CeStYUGuCWXvUb-a-TCZhkr71y_Hl0XzCn4BpaH1Cv0lJbm9LmwGBlUF5-byDXbr8g88CifxTl3VjBs8JXwJRc2ZswgPlCgKzXZWNbZCospy9_aZN68-QwEyVVt5UU3KCoFcPPzvvtuiphmXp9Q1ZVSlAVLj_SjEr9TPkcOLPFz5zbPNFIgLlV35ldlKzY9sm-7HKpEjbFeNJmMhwkhli2fxVe_uJm396jQ4Y0vxsmLo2lAqKx9wGl6klHbIMgdYj14v1OD9gUipfL9Lp2hBDepL2lXdHsUwF52xecG_ub_CYkeCwOTrbw_2kDb3Xj9EGfoB6SkoxL5ymGB8RaLsp4_k8vbIU5prGURKFsI4KFKfTOrClXPdrdivxSpnGS23eDOYb5BAecS5xAxfNcenaLOCcYyCYuCdv_WgINS3NQtcdNWvD_WTzG8w8vgB7VWJmmKK9aWODlW-pcAuwqf92cyqCCAcrnBmSxvOFpTyzhVx8BtUZz-En0_rgpD04Vtii0-HUT4wN0Wv9LleXqHLY6Zm1RBA1P-Eq2Jux7tLSem5AeyoVN7zNdSYXvSkezs6kh9ifZcCnGr4GhfDhQLhRsnnUXlBue7IpFOmIRqHtDTL4Mu7p3fU5iXqhfhXVY7MM3xnqPUCFNAg8m677_qdZ5IpLHTBsU4yOwmNQmSLv1RoL74UVdbdAh_ovN8FD1WR76-LdebbqDv64gOS1Je_U1A7b_f5OwvXO0afsjTd90laHQuJUe9L9v3NLSoXEbKZFutOQ7im09XLK4TqNpTvbSCauPQhdbEeqJUP8k0aMywAyYGCajEwEloMA_ehY_Lgxh1T1L5EkXXnwWKwCnUVGuTs6a0fK5jS4ITXQFlvBqPSj2zi06gRcN8b7Wdq7aS3p8tULtvoy7XWec3xvNNFEScVyNhOLayfRUofbZ-p5ExhhJLC3NjR0VcOXaUKXKvNvc6Oe2JfBAdxYMF6D_P2B0OkqLra-Hd3iKR4FMWkMEo9ghMCNzGbFkiy8jybqBDOGNM0Dw3XYx8VV2865hD4RLfcJoXUN7O33UID5OgQP3_wu8cb5YVXEPMCN3YxEX7ECbwrmXWUNcFlVpTp7vjNojMd4mseKYaqWLnZPqEVs63PETAV5OYG9n2Xjw8kmv1gIvAQBeNh_Q474-bl"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_043dbc32328f2108006acdc731423087d29da0d1698528b599:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_043dbc32328f2108006acdc731423087d29da0d1698528b599",
+     "reasoningEncryptedContent": "gAAAAABqzccz0ywnpEQ8FRD4iXeohrvjhufAqCH3gpgDNLp10fM5bqh6jTp_X26X4YjWp3qrzO0wpQ4ZN0vzYEqA5PoNV0h3SAAPA3Mx3jDu51ATcXr89nH0KmSTZUAa8-WC4BTH_ihTgsusyGnaz7L8o5hmbJ7sRtQj6d4xxjToOCvmom7Vr3uCQgvumLplsCw9at8So23lQiEgpfX672AVWVdYDr4cSTsq5PBntAWIlEL_lqeukfOtS9nOuZPrDQ22hOJAybT9yiAwelgmngo5Zzt7xGvlrjZdWuIYglpum-_074PpKExbAKoL6jR0N2S9IKXOPTqiEi4OQyH6vGpGVO0ZgrgYr4MH73wwxApF4ReM97YL-P2v5JEImwJc96yoM1RbNu3ZZoAtDBKuY1xPk70xTNTYURMSCJvyEzpT31YL0OOTckkeugrBuSTnVuAsRYYtAdSuB60WDqw0eS2c-4sR65xTgWhUYXW9iW47TL6W7I59odKirn7ClxiJfEO5gtGWs6D4-Awwp4QhBEiCCRyDRqpWjDSr1hB9pQ3ljj0co7_e4f-2B9sB9qjXd6d6JG6u7Q-7FcO2wWFDEXUeb3eA_yNWH6I0g-zt94k9JuTDdHiWlKZCqCDj2uA6JBIllLJA-iLbVA9veRdkbW2z5Mdm3q_pkitGloNyxGsRuXt55YHA2XDq3KnPB2vTllJbUPFjFuFwSfQBBD7VTkgIsRl3Aq7Ylm3AgGeoFiojR0yyyEBFnSkaZ03cd_KyQiRKtr_bb1rGZ-2B1UGL3XOQDDwHCsJwV_wTNKYH3GzjKLIWTc1UmASRoMWXxvURU9rnlxSLPsLJH9akI66WGDnZetoGsWANHqHQZv9NodaAQ4FML_1y-O9JlvyyCFQVJYFi9yOeDvgz9XtXcpTwJS-i8ObEX8T7UJxMFZyWnHtlJ0h-WeyJC2t0oqiZmeaiGIFN3JjFssuL7HqSm2cOYM7ugAI6tSo23Ju1qv73-J-i1cy4jmbGyiwaLok02LvF5OcN8NTzkIBIbosPZ5aX_WjHc3RfSTwJoyHFuIz-jBDpoGDHGkqWIyb8WfAVMmgoQ0Uc3TEjvpsS5H7_RNrEuZmixReKgEgywWpfzCizqOtig9lV3YTpT03PbiCxtZFoHMvwyyRytErMoibbaeKSBmWQWwU3VcM-b1DotrMAP4yqcvDcqMX19X9A7ywSTUOgaweelkjbZW8d7wz6VUoBF_Diyh2ncpuA_BVVK4QlJLv5drZf88ejfryrS50xUnV0PCpy0OPIkGlQKkhXPADcWCDotYp9kpVJ4iAMXwIddCWiSUZnZ_0vG9is8Xq5ucUdAihGE2P64QQT5urLdy7OG-b5pq85H1P3g8lysBZtaAZtW8q09ev19etTJeFn74IizE10csn80d-medfFnEYcoZaJfYIbwO1Wmbx_1t4yWqtOaGzrkaq8oSoCIxxLyG3RErGTOsxKAyZ9T0zIvhOucJdJdumcTMSK0LRbiS364UtL3A1e2fiOl1eId7RKdKgT17ShtdDcIo_mmTL1ScLt2nO7nPvFOOQvFOHomW6oEdNGW4gf_ab2KUCIQN3oqo3uGQ-6kr8mAyuRbHfM-ftZyh1WnR5vy3tTCxIxy8qqMIhPz7yDXSiHCX4eLaABoxt2yeibUaGVy2TNvxYz4Xqkphppjes9lqJTjj7Mxp5PYPb-EGUDi4jkTOk4Miy4Zsd0oXrkpUCjtVjHzNXTg1qyz4Lum6z_H2vMmq-e9xNez2WkZj02B5fGmxU0M-E9TkJ5aqPAgp7Dm0AbepJA_jf9oKaPl1KJlf3esF_Rm9o7EIQ3Vosxe4zhH3NerqlZoIX9lf6zUGIBLRRVBR_7nD0x9nKrnACaOf4Fgoqzvb5ijac3y6M1HXjk7g1_JltZd6Txmyez_JjbOo8aeMu4fH3WzPiw6uZUcWlrKDj6lwGnq5f5krQRCSpcaiYXRu-E6b6bKaiMSpf027gYY-thij0GxltUSnHiikfnirH-ZM-m-fWo1MOUQwEj5PlVr4HvshWDGPl0XjvqMB8aIg0Rp4W8bqS6McqsUtLEnoPw-sB18HgbRqu-j85T7zLsUe3UmT_HeSEzDxQMzTj0I1niIWigwn3PO-0kBSNuT531iwmQt_N16u-mY85jcknhUAtku5mzqzh9WZuQnND1E3sD_FPR-1xPlGiZ4NOzz1Qes4az-ej43tgGw1jj3_eOJSFsTmAjUpT-STVVB2vl6IDHR6CwvAZYs_FoLSQTNXOoy0vZue-M35ysLmYPeNKER2e-cjqEsV5A0vS8CikxeK_5VA9OxtL4Mq1ylPTTU1BWU498JoOyc2hquubB6DwvBKO6P5Inqd82dXiQ2bSpsxVV-pl-6Gaev4niEeeGMcbuX6i2O0iwBWknyMiNoKSeW3aH7M0bBfWjuxeFTPt3-lkE6fpbxhhXUGwR3an15OoRKNOy6F2mTJFBcM4dNwToGkXUrKGl6LApBSmI2Uh90KE7x-_uOCRO2IFSYcUvd41crAWeFMiOA5uYx2cSCzqYjF1eM1FndlIe-V6ZL4FEZrjXAS-cIluL8fo6el242rAhmPW-4kedzco4Z0zL4DlPNZAuD9mojs4Cv4eEgkDFRzIFnwe3YE3PheTMj4rLpULDnQefqczdqXAEB6TCKufruTAUotOai0-FW-nKtk7WRH3e_u7x2-7l7pqH4ahkOGAFSqMoDS1qINXZ_hLm2-WW8egu-kM8AMgTmTmQNnEEB46L0PO8GOVjA7sxbf0kkXMXDnFsrA7otQBaG4PwaxnzXpvxO-wwxp98ej8zQ4cL4R9XBQWkXBOZVxp_HoCgde8G_DeZRQU5fX_iDWM2avKTg1AYwx864JTnT02lX2emdvYOjMf70CpnEvHhxs6mrApxkCt_RM9QelhnKAF_5fkxYZinl0OiJ30Oi-J7FR39rRVtb5WArKvs8M1C1U4lyh0Y-HNXWMTFnSdhlVJ431859wJ-nNuziWwI_Ni3kK-6sQMOmWRe5Mqp1l8Bn7V4r5eLYjEMBVn2WNNI9enKjbVoBjrf2fo7mo3K4smgB2wSQ9l3p3jXTPR3Ub-FRuZdnuL8DDnHufkwaCGlywZkRu2SREsspm3stqC12mjkmaBnL1Wa6I5jac16PNBMKhZ6gN5OoLD7hBd91DA0iXyXuzAvyTgdxUR3GfXs2UIUFWCJFg2gy9GOQ358QmPMkJW0FoJR3dF9OpYPQOr-YiLrBdY76eYE8PnD82NgZ2TUeDOj0a12Bj1HCOuYC_kmJPyfh-kwla2yK9OFbZNNEGw9laU="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_bmQIQB1yllD7B3zAIWkKVt9Y",
+   "toolName": "ask_clarify"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bmQIQB1yllD7B3zAIWkKVt9Y",
+   "delta": "{\"question\":\"Q&A has no questions waiting to be sent. Which questions did you email so they can be added before you mark them sent?\",\"choices\":[\"I'll paste the emailed questions\",\"I'll add them on Q&A myself\"],\"skip\":\"Leave Q&A unchanged\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_bmQIQB1yllD7B3zAIWkKVt9Y"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_bmQIQB1yllD7B3zAIWkKVt9Y",
+   "toolName": "ask_clarify",
+   "input": "{\"question\":\"Q&A has no questions waiting to be sent. Which questions did you email so they can be added before you mark them sent?\",\"choices\":[\"I'll paste the emailed questions\",\"I'll add them on Q&A myself\"],\"skip\":\"Leave Q&A unchanged\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_043dbc32328f2108006acdc7335ec887d291aad42285b081b2"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23096,
+     "noCache": 3,
+     "cacheRead": 22886,
+     "cacheWrite": 207
+    },
+    "outputTokens": {
+     "total": 214,
+     "text": 71,
+     "reasoning": 143
+    },
+    "raw": {
+     "input_tokens": 23096,
+     "input_tokens_details": {
+      "cache_write_tokens": 207,
+      "cached_tokens": 22886
+     },
+     "output_tokens": 214,
+     "output_tokens_details": {
+      "reasoning_tokens": 143
+     },
+     "total_tokens": 23310
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_043dbc32328f2108006acdc72f5ff087d29c3b5e31ddc6dbc2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

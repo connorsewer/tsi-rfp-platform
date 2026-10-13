@@ -1,0 +1,79 @@
+{
+ "key": "173b22965ff6ed911798d64a64653007",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e9383c04e4048c8006acdc78e068087d29b51bf11b3c888e9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e9383c04e4048c8006acdc78e068087d29b51bf11b3c888e9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e9383c04e4048c8006acdc78e068087d29b51bf11b3c888e9",
+   "delta": "You sign off on **Final QA**. First, all questions need approved answers: 16 of 20 are still unapproved. [[/rfps/⟨id:1⟩/review/final-qa]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e9383c04e4048c8006acdc78e068087d29b51bf11b3c888e9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e9383c04e4048c8006acdc78e068087d29b51bf11b3c888e9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23310,
+     "noCache": 3,
+     "cacheRead": 23098,
+     "cacheWrite": 209
+    },
+    "outputTokens": {
+     "total": 69,
+     "text": 69,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23310,
+     "input_tokens_details": {
+      "cache_write_tokens": 209,
+      "cached_tokens": 23098
+     },
+     "output_tokens": 69,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23379
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e9383c04e4048c8006acdc78cec9887d2889efd23e00a7026",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

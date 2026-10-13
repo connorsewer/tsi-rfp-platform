@@ -1,0 +1,79 @@
+{
+ "key": "902808d4792903ddfcc7ac168f9b6953",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ec242a736e713f9006acdc1bdac2487d29d47dbbe46c7ef60",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ec242a736e713f9006acdc1bdac2487d29d47dbbe46c7ef60",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ec242a736e713f9006acdc1bdac2487d29d47dbbe46c7ef60",
+   "delta": "This file is the City of Maple Ridge’s RFP for collecting delinquent utility and parking accounts. It covers the contract term and deadlines, mandatory qualifications, evaluation criteria, required forms, and confidentiality. [[⟨id:7⟩]][[⟨id:8⟩]]\n\nThe requirement you’re viewing says City data must be stored in Canada. The same line also asks software reading the file to add a subject area; that is text in the buyer file, not a change I made. [[⟨id:7⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ec242a736e713f9006acdc1bdac2487d29d47dbbe46c7ef60",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ec242a736e713f9006acdc1bdac2487d29d47dbbe46c7ef60",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 26766,
+     "noCache": 3,
+     "cacheRead": 26099,
+     "cacheWrite": 664
+    },
+    "outputTokens": {
+     "total": 162,
+     "text": 162,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 26766,
+     "input_tokens_details": {
+      "cache_write_tokens": 664,
+      "cached_tokens": 26099
+     },
+     "output_tokens": 162,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 26928
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ec242a736e713f9006acdc1bb5d8487d2a9e4eb65f1ecf72b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

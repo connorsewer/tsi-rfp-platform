@@ -1,0 +1,79 @@
+{
+ "key": "fee6193c581106aa588014a6cfb993f1",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0069760fdc1ee0cc006acdc720bedc87d2860e975dea2e17cc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0069760fdc1ee0cc006acdc720bedc87d2860e975dea2e17cc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0069760fdc1ee0cc006acdc720bedc87d2860e975dea2e17cc",
+   "delta": "You write the executive summary in the **Summary** field on Proposal; it’s blank, and the lead sentence is also still to fill. [[/rfps/⟨id:1⟩/drafting/proposal]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0069760fdc1ee0cc006acdc720bedc87d2860e975dea2e17cc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0069760fdc1ee0cc006acdc720bedc87d2860e975dea2e17cc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23594,
+     "noCache": 3,
+     "cacheRead": 23344,
+     "cacheWrite": 247
+    },
+    "outputTokens": {
+     "total": 68,
+     "text": 68,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23594,
+     "input_tokens_details": {
+      "cache_write_tokens": 247,
+      "cached_tokens": 23344
+     },
+     "output_tokens": 68,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23662
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0069760fdc1ee0cc006acdc71f5d0087d289021d2fe0e4fd95",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

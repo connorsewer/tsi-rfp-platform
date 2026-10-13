@@ -1,0 +1,79 @@
+{
+ "key": "96b2ae94f0cd2ff3952edb16e674ec7c",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08e10d1ba09ae9e6006acdc6b0f47087d29ab23dafbbfa22e0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08e10d1ba09ae9e6006acdc6b0f47087d29ab23dafbbfa22e0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08e10d1ba09ae9e6006acdc6b0f47087d29ab23dafbbfa22e0",
+   "delta": "Marked **Information security** ready for review. One question in the section still needs a draft. [[⟨id:30⟩]][[/rfps/⟨id:9⟩/drafting/document]] Undo this turn reverses the change."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08e10d1ba09ae9e6006acdc6b0f47087d29ab23dafbbfa22e0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08e10d1ba09ae9e6006acdc6b0f47087d29ab23dafbbfa22e0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28226,
+     "noCache": 3,
+     "cacheRead": 28004,
+     "cacheWrite": 219
+    },
+    "outputTokens": {
+     "total": 88,
+     "text": 88,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28226,
+     "input_tokens_details": {
+      "cache_write_tokens": 219,
+      "cached_tokens": 28004
+     },
+     "output_tokens": 88,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28314
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08e10d1ba09ae9e6006acdc6af696487d2b6872de89e939d15",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

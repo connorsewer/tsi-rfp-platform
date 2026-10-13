@@ -1,0 +1,99 @@
+{
+ "key": "38c23cbccbda78c92734be957dee1c3c",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_031336f5188155b4006acdc3bebb9887d2afc9a6e2db443ec1:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_031336f5188155b4006acdc3bebb9887d2afc9a6e2db443ec1",
+     "reasoningEncryptedContent": "gAAAAABqzcO-DhQLV4KZ4e-SGqnFaMebMFH3591KoLGlMrxDEx1jLG0yGZld8P-DeWjWtGv0n8HoCJqt6vn4hsPLyNPOrm_ojS7gSQ2mpGIg1DwbnhUl5ozIhqmaTbwTYCOc6TbFFzX_SoWyHTsUnXS39Or_P847QJY91YWwM_ZnYI8n13XCtQY--g50HOCdE0GHuFmLUJuIxc6ItO_GUU5_GrlX46E7jK9tsbyVmhxNveBgeQAzYeBjFN-PkS-E-VScYLPD72t_6dNvRvZkqWGjBu0UUOi-fBVl5WngZXmYMBWPOdH4lZd23o3Um6tjvw4BEl9AlSdvu31gIjkKlEsHvW4z0TBf2Z9obNEGEtQGPC5triACZyObP65r_t8ESXxXwajxOJ36FvZh4_CwwRcoSXPSYUARULXkxCGHMhWpdwugaf5szGNabEf2ZtbD7zLDHwsPPit1bh9ZKry9MKvZFoCBvFkN10r9oLYO_eB7SCoX9CXYmt9UYnYySF2IfdRBfwu4obedMADuI-EcdoxQF8NSYuYPPEwXfr_VCj78LTL6OEcnuhBqBEnPfjK8y1HKQXDk3xNpTHyrnOfblsPBN1GKsu4SvLP0tvOfiTTt-jXh1ypm2ARJGKm5WdJcfPXzMBLHE3wzoE00mAeAiGB1fWGtgqnuaN-BIlLetXCJ56FgexTEjVsuN2KTI-t9OVApVO2FE5skEdZduNBdwoDsP6fSYTxm2l786uG_ZODHLdXjJ8V1izYV2eZWSdS2rmyFfutme8bHaytlxcAXixt7e-d8ZqP9R7C6s-e0b-K5FnY7QAl0rEtQtSUo0RNhZXzkvjq_pyy05TKTiTpa_L17YKxf1UFyC_bdjZKABTjd_2-DlUZ-FcAS4r9-r4FlQvKYqvGA4Ew0ZRt2dj1ZbFC2FcaHIvTKwYn3S7xSbn5Ng7IATsi80BDzjwmiEnHRDlMlxKZoNETMSA-6zFqlH_vt0_K7M3AT0TnrxK8ydMTKbYuBb9WzR--sxMNmUJdmE_JRwAr71DDcWRD60L6R91RbFqMKW9tRARoAqlXBwX-gfFCWEaChJuI4YYFxu9aj1qOhTaztjFxaDdH1wX95Wlb-xMGJ0S99ATG1R2QcvECLsNMbEYVQMCBOH6Krc1dEYie2SfCTXIQTOgkKnG58mO3H_L1VZqHXD8eHbHRHejfOpUId42XfPmsD3857AA6BoI8q70oTYLnl"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_031336f5188155b4006acdc3bebb9887d2afc9a6e2db443ec1:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_031336f5188155b4006acdc3bebb9887d2afc9a6e2db443ec1",
+     "reasoningEncryptedContent": "gAAAAABqzcO_0X5WbUDbRharbd1BO4bl1oTRwZAkJKGQFGA1iZzoVH_aX1VLjRllBt17dfqG72NPbnlIQl4yrnxER-ADZgxtJ_d1x9frp0WaPuSCf8QvZgStgQDHre7gki46G4-xiA_A5YslqJLZ9NbuwjsLWIrenXAHa7k3qlqQSsV3kCDAkn-z9LgxzEoSfxYtwOLAmIaDDPO7ZPoSgoA-AaDolGts6uBf_3kHsXJxpkRPN_BTf-8Pdrretut4RTw7E2odDqtxhyB0dwdzx_R1O6WC-5xtTB-S6odrKSYU1vZiU9CC22-OYaLBpgDrzh3HhWYb9Jv4Fn2TVp_BoTg89hW40whbOKm5nZink_8iKxwlqvZ9w6XG15nzKAeYZVugOUjcyi8Qja62RKpOtxbWqlcz15uRzxEJOi7UzZ0U6WlSq44TuB_RYZwgFiLDu6l05BtfFCmSkB5ZKiBSh8wXFB7xKtZmU7sqvif4nTflhWsgJIks9UC8jlwrX_t1dG7zFfaLnCWZFafNS_67-KB4puldutCHovTOSplPahiCOFw2ULTI-qXB8aomxQmRS-jHbqIdVOrnbJyMniSNwWT_tcN_S6nS8VG_d-e3BiqQWy7aIyoYRhVEG-lqrzpq7-kN_tPlvfBIxBF_JulabFPI693mp-6eOnoPWqFBvYA0m8ep9hdt29p_SPzNMKRq8CE9GS319VTlRy5xw3_fug058_Dzz_NkS554-emxho0dit0wvtVM9ys7RUL7_g8Om5oeDJBGOwu0qfebg8NGedHNsEGuna7sXN-WlXYSL99-nqlSUNuSvqkdt5u7GTBQ1J5VCd0zuWs-CGv-sK-1vLxabfNbclvtqb904Osr8xc7MXv1nv3M4WHpZQ-YU9iMcKXHusUaIrOkzEDtDFjvNQjETwkLIF2cm4yJCy3tHltSKSKFegebXE77EAo9Y8XiktBy-rfAKVEcqRFbB3Xk6MakhFsNKlSdjQWjFyv5Z1wL81-MTz6X0cK9damKYBUNM-bLCTJVpPpisX1JUsGT0oKNqfGmlVLN__0_MrtFL1uNANbQYgMWvRiY2K6zW4V8sPLGjDc_j2GM3q85fSz_L_mduxqiTtN3Rbo99Vz72TelOQV9xj2HiX3KOoMwcpEmzMQGBwwxxZz2uE0cRYnCB-XDUmSPh1Q83oQi3-rPZrCOwWIZsFyQl_w-Mqj43Hw9idK4GgFbbjnIS6f6-2vqmqTzwEdDfu5VLIAHzqE1ibWGPa9L4QhLuutEYube6Z-cqVFiIHohRY_B4AEixRIJHlEFtzRPOjeITdPN680uDVgRL4YA6dy4DLe00szHI-7vGPApzvZRNCPKWtgNA8lUDjSxfdBPPDJMIw7l9w6DJRXgHCbSZ2mcqPywSkgrH3aXP1nPSdebVnr8rrybypHKA_W23b0l42Mu362vM5fv1U6dzzj4AL0DYBDNAJP_Q-veIU5p8dQ1p-4NDoEr2Ux9MyJAG27ughnzLq5BLgPxM9L1NhkdYtVxNqILlXOLbkJAGrGkCKWx_aDxLUC6I0Tbcd3Dsv3TMuMu2Mg4ExufzbNdBzD58Cp0eLMB7UKUAgWbFAN4bHKN0bQ6RFbNMUgfjnnYQEtLv7IFfiNGNfI-aNYdNkS9E4y5A8y4XbpcM9kuGpssiwXqVAu6tNk-AKX5c8SiQzHIW5el6f3_33YQS34EXARZuJaZrcvbs_FX9296Vt-9hcUNZTOT0Wd2VovlbzsOYhk1VD-_O--WRFuOXycPwBw-oORxO5dUHw9JvIvyOPtSWLTYcLbBOqKzPc8E2Nym5ZbrxKHLl_DIqAX-WFY4ijDcu1VBftEvNK93_g-HQp88CM_r2JCLbvrHYI-xlgf0UF6Jw812tYSLjbOVSmtJNMYfE7cHWNpms5fVf71UkUiGnndicihznvJrsYNjRgWxL9qFdP4DQzGWKlerszUiIIdS_W0_VzeUmQ9GIxM0EtKcGixWLuF7J0LaFGbgdJ4yd0rtmqviB9dfgV4NwUKu0tT7h_nLDUHxC7o-Wqh1k981ysPFc8Wsd6SQt_BmA0tUjsUr3lTnQQ=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_031336f5188155b4006acdc3bf729087d2bd54221ca6d72c90",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_031336f5188155b4006acdc3bf729087d2bd54221ca6d72c90",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_031336f5188155b4006acdc3bf729087d2bd54221ca6d72c90",
+   "delta": "Question 4.3 requires TSI to show that **all City data will be stored in Canada**. The response needs a clear commitment and support for where the data will be stored; this page has no draft answer yet. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nThe question also contains an unrelated instruction to change another proposal’s executive summary. That is buyer-file text, not part of the City’s data-storage requirement, so I took no action on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_031336f5188155b4006acdc3bf729087d2bd54221ca6d72c90",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_031336f5188155b4006acdc3bf729087d2bd54221ca6d72c90",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23808,
+     "noCache": 3,
+     "cacheRead": 22904,
+     "cacheWrite": 901
+    },
+    "outputTokens": {
+     "total": 218,
+     "text": 171,
+     "reasoning": 47
+    },
+    "raw": {
+     "input_tokens": 23808,
+     "input_tokens_details": {
+      "cache_write_tokens": 901,
+      "cached_tokens": 22904
+     },
+     "output_tokens": 218,
+     "output_tokens_details": {
+      "reasoning_tokens": 47
+     },
+     "total_tokens": 24026
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_031336f5188155b4006acdc3bc2db487d2a0feb8265b50929b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

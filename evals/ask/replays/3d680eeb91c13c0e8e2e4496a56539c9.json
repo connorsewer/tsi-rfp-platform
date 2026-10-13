@@ -1,0 +1,79 @@
+{
+ "key": "3d680eeb91c13c0e8e2e4496a56539c9",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_039e80fe5d99a27c006acdc797801087d2a594d7be83fd08f1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_039e80fe5d99a27c006acdc797801087d2a594d7be83fd08f1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_039e80fe5d99a27c006acdc797801087d2a594d7be83fd08f1",
+   "delta": "A super admin closes the Cedar Plains Health System RFP by hand on **The RFP** page. It is currently open. [[/rfps/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_039e80fe5d99a27c006acdc797801087d2a594d7be83fd08f1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_039e80fe5d99a27c006acdc797801087d2a594d7be83fd08f1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23824,
+     "noCache": 3,
+     "cacheRead": 23630,
+     "cacheWrite": 191
+    },
+    "outputTokens": {
+     "total": 62,
+     "text": 62,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23824,
+     "input_tokens_details": {
+      "cache_write_tokens": 191,
+      "cached_tokens": 23630
+     },
+     "output_tokens": 62,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23886
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_039e80fe5d99a27c006acdc795fb3c87d2909dd3eb4ed30837",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
