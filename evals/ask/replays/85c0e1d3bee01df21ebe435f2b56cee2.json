@@ -1,0 +1,79 @@
+{
+ "key": "85c0e1d3bee01df21ebe435f2b56cee2",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0de686b41d657762006aceb2ab1b7887d2bf7dd3d6ff5f6407",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0de686b41d657762006aceb2ab1b7887d2bf7dd3d6ff5f6407",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0de686b41d657762006aceb2ab1b7887d2bf7dd3d6ff5f6407",
+   "delta": "Marked the Information security section ready for review. One question in the section still needs a draft. [[⟨id:22⟩]][[⟨id:2⟩]] Undo this turn reverses the change."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0de686b41d657762006aceb2ab1b7887d2bf7dd3d6ff5f6407",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0de686b41d657762006aceb2ab1b7887d2bf7dd3d6ff5f6407",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30339,
+     "noCache": 3,
+     "cacheRead": 30116,
+     "cacheWrite": 220
+    },
+    "outputTokens": {
+     "total": 81,
+     "text": 81,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 30339,
+     "input_tokens_details": {
+      "cache_write_tokens": 220,
+      "cached_tokens": 30116
+     },
+     "output_tokens": 81,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30420
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0de686b41d657762006aceb2a9a5b487d28374c01099987744",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

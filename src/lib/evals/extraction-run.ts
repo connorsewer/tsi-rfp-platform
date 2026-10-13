@@ -113,7 +113,7 @@ function extractedItems(db: Db, rfp_id: string): ExtractedItem[] {
   const reqs = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).all();
   const arts = db.select().from(required_artifacts).where(eq(required_artifacts.rfp_id, rfp_id)).all();
   return [
-    ...reqs.map((r) => ({ ref: r.requirement_id, text: r.requirement_text, source_label: r.source_label, kind: r.kind, parent_ref: r.parent_requirement_id })),
+    ...reqs.map((r) => ({ ref: r.requirement_id, text: r.requirement_text, source_label: r.source_label, kind: r.kind, parent_ref: r.parent_requirement_id, to_confirm: r.second_read_kind !== null })),
     ...arts.map((a) => ({ ref: `artifact:${a.name}`, text: a.name, kind: "artifact", artifact: true })),
   ];
 }

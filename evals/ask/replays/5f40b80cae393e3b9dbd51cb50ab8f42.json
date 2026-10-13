@@ -1,0 +1,79 @@
+{
+ "key": "5f40b80cae393e3b9dbd51cb50ab8f42",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0919a5e39260c9b1006aceb2d9654087d28d3b2c00e5df2650",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0919a5e39260c9b1006aceb2d9654087d28d3b2c00e5df2650",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0919a5e39260c9b1006aceb2d9654087d28d3b2c00e5df2650",
+   "delta": "Added “What insurance coverage types and minimum limits are required for this RFP?” to Q&A as a draft question for the buyer. It has not been sent. [[⟨id:2⟩]] Undo this turn reverses the addition."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0919a5e39260c9b1006aceb2d9654087d28d3b2c00e5df2650",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0919a5e39260c9b1006aceb2d9654087d28d3b2c00e5df2650",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27065,
+     "noCache": 3,
+     "cacheRead": 26824,
+     "cacheWrite": 238
+    },
+    "outputTokens": {
+     "total": 71,
+     "text": 71,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27065,
+     "input_tokens_details": {
+      "cache_write_tokens": 238,
+      "cached_tokens": 26824
+     },
+     "output_tokens": 71,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27136
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0919a5e39260c9b1006aceb2d7817887d2b13f4245d7eac354",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "6d1a5cef864d1282c12d68d1e32cfe68",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0781b026350dcb3d006aceb1a6dd3887d28c44f07b79f4e403",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0781b026350dcb3d006aceb1a6dd3887d28c44f07b79f4e403",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0781b026350dcb3d006aceb1a6dd3887d28c44f07b79f4e403",
+   "delta": "The requirements table is shown below. It includes all 13 items on Requirements. [[/rfps/⟨id:1⟩/requirements]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0781b026350dcb3d006aceb1a6dd3887d28c44f07b79f4e403",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0781b026350dcb3d006aceb1a6dd3887d28c44f07b79f4e403",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6756,
+     "noCache": 3,
+     "cacheRead": 6487,
+     "cacheWrite": 266
+    },
+    "outputTokens": {
+     "total": 53,
+     "text": 53,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6756,
+     "input_tokens_details": {
+      "cache_write_tokens": 266,
+      "cached_tokens": 6487
+     },
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6809
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0781b026350dcb3d006aceb1a60c1087d2965e3abfec15b538",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

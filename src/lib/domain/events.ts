@@ -39,6 +39,7 @@ function withVia(metadata: Record<string, unknown> | null | undefined, via: Via 
     ...(charge.marked ? { marked: true } : {}),
     ...(charge.turn_id && charge.call ? { call: { id: charge.call.id, act: charge.call.act } } : {}),
     ...(charge.rationale_from ? { rationale_from: charge.rationale_from } : {}),
+    ...(charge.wording ? { wording: { card: charge.wording.card, source: charge.wording.source, edited: [...charge.wording.edited] } } : {}),
   };
 }
 

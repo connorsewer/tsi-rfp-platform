@@ -86,6 +86,11 @@ const VERSIONED: Record<string, string> = {
   stage_checks: "the stage's checks",
   outcome_records: "the recorded outcome",
   outcome_notes: "the outcome read from the buyer's notice",
+  // WO-ask step 3 (2c): the records whose words an always-human card's wording records.
+  sme_questions: "the expert question",
+  buyer_questions: "the question for the buyer",
+  addendum_answers: "the addendum's answer",
+  extracted_fields: "the field",
 };
 
 /** The first record a card read that has a different version now, as the app names it. */
@@ -172,6 +177,18 @@ export const REFUSALS = {
    * or for one at all from somewhere other than a conversation. Its answer to the model: the card is made with those fields empty.
    */
   card_person_field: (a: { fields: string }) => ({ machine: `${a.fields} ${a.fields.includes(",") ? "are" : "is"} the person's to fill on the card. Call it again without ${a.fields.includes(",") ? "them" : "it"}; never pick or write for them.`, code: "invalid_input" }),
+  /**
+   * WO-ask step 3 (2c, review H2a): Ask asked for a card whose wording is the record without naming words it read that the
+   * wording came from, or named a record that holds none. Ask's words never go on a card alone.
+   */
+  card_no_source: (a: { own?: boolean } = {}) => ({
+    machine: a.own
+      ? "The record holds no words this value came from, so this card can't show them. Make no card: give the person its page with page_open."
+      : 'This card shows your wording only beside the words it came from. Call it again with `source`: the id of the record you read them in this conversation, or "message" when they are in the person\'s message this turn. If nothing you read holds them, ask the person where they come from and make no card.',
+    code: "invalid_input",
+  }),
+  /** The same, for a fresh card: the record the card's wording came from holds no words any more. */
+  card_source_gone: () => ({ code: "moved_on", did: "No fresh card was made", why: "the words this card's wording came from are gone", next: "Make the change on its page." }),
   card_confirm_ask_only: () => ({ code: "not_allowed", did: "No card was made", why: "an always-human act goes on a card only in a person's own Ask conversation", next: "Do it on its page." }),
   /** A confirm card pressed without a field the act needs from the person: a form error, so the card keeps its button. */
   card_person_missing: (a: { field: string }) => ({ code: "invalid_input", did: "Nothing was recorded", why: `the card's field "${a.field}" is empty`, next: "Fill it in and press again." }),

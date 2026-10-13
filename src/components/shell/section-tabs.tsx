@@ -16,7 +16,7 @@ export function SectionTabs() {
   const settings = /^\/(settings|policy)(\/|$)/.test(pathname);
   const tabs = settings ? <SettingsNav /> : <Suspense><LibraryTabs /><InsightsTabs /></Suspense>;
   if (!settings && !LIBRARY_PATHS.has(pathname) && pathname !== "/insights") return null;
-  return <div className="shrink-0 border-b border-border bg-surface px-4 sm:px-6">{tabs}</div>;
+  return <div className="shrink-0 border-b border-border bg-surface px-(--page-gutter)">{tabs}</div>;
 }
 
 const LIBRARY_PATHS = new Set(["/content", "/content/review", "/content/inbox", "/content/facts", "/content/owners"]);

@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
-import { actPagePath } from "@/lib/actions/act-page";
+import { ACT_PAGE, actPagePath } from "@/lib/actions/act-page";
 import { once } from "@/lib/actions/calls";
 import { cardable, mintCard, press, pressGate } from "@/lib/actions/cards";
 import { checkAction, runAction, type ActionDef } from "@/lib/actions/define";
@@ -273,7 +273,7 @@ export async function pressActRequest(db: Db, principal: Principal, request_id: 
  * admin's act is never asked for by name (H3), and a line act never (it is a person's own).
  */
 export function askable(def: Pick<ActionDef, "name" | "class" | "who" | "describe">): boolean {
-  return def.class === "confirm" && def.who === "writer" && !!def.describe && !!actPagePath(def.name, "rfp");
+  return def.class === "confirm" && def.who === "writer" && !!def.describe && !!ACT_PAGE[def.name];
 }
 
 const ASK_ACT = (names: string[]) =>
@@ -330,7 +330,7 @@ async function askForAct(ctx: OpContext, a: { kind: string; act?: string; input?
   const filed = fileRequest(db, { agent_name: agent.name, on_behalf_of: agent.on_behalf_of, kind: "act", rfp_id, summary: says, rationale: words || null, act: def.name, act_input });
   if (!filed.ok) return { error: filed.error };
   // The sentence, the request and its page: nothing the act shows, links to or would make (H9). The page opens as it always does, with nothing filled in from the input.
-  return { says: drawn?.from ? untrusted(says) : says, request_id: filed.request.request_id, open_in_app: actPagePath(def.name, rfp_id) ?? filed.open_in_app };
+  return { says: drawn?.from ? untrusted(says) : says, request_id: filed.request.request_id, open_in_app: actPagePath(def.name, { ...act_input, rfp_id }) ?? filed.open_in_app };
 }
 
 /** An open request for the same act with the same input, for the same person, by any agent (H4 of the S2f-2 review). */

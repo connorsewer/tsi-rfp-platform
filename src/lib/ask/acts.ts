@@ -1,10 +1,12 @@
 import { tool, type ToolSet } from "ai";
+import { z } from "zod";
 import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 import { keptOutcome } from "@/lib/actions/calls";
 import { cardable, confirmable, mintCard, type Minted } from "@/lib/actions/cards";
 import { contextInput, refreshOf, runAction, type ActionDef, type PersonField, type ProposeResult, type Who } from "@/lib/actions/define";
 import type { Principal, ToolCall } from "@/lib/actions/principal";
 import { isActionRefusal, refuse, type ActionRefusal } from "@/lib/actions/refusal";
+import { MESSAGE } from "@/lib/actions/wording";
 import { refusal } from "@/lib/actions/refusals";
 import { definitions } from "@/lib/actions/registry";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
@@ -87,6 +89,28 @@ const CONFIRM = (def: ActionDef) =>
     def.person?.some((f) => f.kind !== "leave_out") ? "writes their own words and " : ""
   }presses it, recorded as theirs via Ask. It can't be undone. Never pick or write what the card leaves to them, and never say it is done.`;
 
+/** WO-ask step 3 (2c): what an always-human card's wording asks of Ask, and where it names the words it came from. */
+const WORDING = (def: ActionDef) =>
+  ` Word ${def.wording!.map((f) => f.label.toLowerCase()).join(" and ")} from what you read; the card shows your wording beside the words it came from, read from the record, and the person may change it before pressing. ${
+    def.ownSource ? "The card takes those words from the record itself." : 'Name where they came from as `source`; with nothing to name, make no card and ask the person where the words come from.'
+  }`;
+
+const SOURCE = z
+  .string()
+  .min(1)
+  .describe('Where your wording comes from: the id of the record you read the words in this conversation (a line of an RFP\'s file, a question, a library entry, an answer), or "message" for the person\'s own message this turn.');
+
+const sourced = new WeakMap<ActionDef, z.ZodType>();
+
+/** An always-human act's tool input: its context fields, and, when Ask words the record from words it read, their `source`. */
+function confirmInput(def: ActionDef): z.ZodType {
+  const context = contextInput(def);
+  if (!def.wording || def.ownSource || !(context instanceof z.ZodObject)) return context;
+  const made = sourced.get(def) ?? context.extend({ source: SOURCE });
+  sourced.set(def, made);
+  return made;
+}
+
 /**
  * What this turn's reads have brought back from outside TSI (oversight M1 on #381). The conversation
  * is marked when a step is saved, at its end, so an act called in the same step as a read that
@@ -133,6 +157,11 @@ export interface ActContext {
   defs?: readonly ActionDef[];
   /** Where a proposing act's model calls go: the app's gateway, unless an eval run stores or replays them. */
   gateway?: AiGateway;
+  /**
+   * Every id and page path this conversation's tool calls have returned, through the turn's last saved step: a card's wording
+   * names its source from these, so it names only words Ask read as the person (2c).
+   */
+  read?: ReadonlySet<string>;
 }
 
 /** One act tool's result, as the model and the saved turn see it. */
@@ -160,9 +189,9 @@ export function toolsFor(ctx: ActContext): ToolSet {
     const way = actWay(def);
     if (!way || !def.describe || !mayRun(def.who, ctx.principal.role)) continue;
     out[def.name] = tool<unknown, ActResult, Record<string, unknown>>({
-      description: `${def.describe} ${way === "runs" ? RUNS : way === "proposes" ? PROPOSES : way === "confirm" ? CONFIRM(def) : CARD(def)}`,
+      description: `${def.describe} ${way === "runs" ? RUNS : way === "proposes" ? PROPOSES : way === "confirm" ? CONFIRM(def) + (def.wording ? WORDING(def) : "") : CARD(def)}`,
       // An always-human act's tool takes no field only the person fills (D-181 rule 12): those wait on the card.
-      inputSchema: way === "confirm" ? contextInput(def) : def.input,
+      inputSchema: way === "confirm" ? confirmInput(def) : def.input,
       execute: async (input, { toolCallId }) => {
         ctx.memo.clear();
         try {
@@ -225,7 +254,11 @@ async function act(ctx: ActContext, def: ActionDef, way: Exclude<ActWay, null>, 
       const says = minted.from ? outside(minted.from, minted.says) : minted.says;
       return { ok: true, card: { id: minted.card_id, says, undo: def.undo }, waits: way === "confirm" ? WAITS_CONFIRM : WAITS_CARD };
     };
-    const minted = await mintCard(ctx.db, def, principal, input, { idempotency_key, keep: (m) => keep(shown(m)) });
+    // 2c (review H2a): Ask's wording names words it read in this conversation as the person, or the person's own message.
+    const named = way === "confirm" && def.wording && !def.ownSource;
+    const { source, ...rest } = (named ? input : {}) as { source?: unknown };
+    if (named && (typeof source !== "string" || (source !== MESSAGE && !ctx.read?.has(source.toLowerCase())))) return failed(refusal("card_no_source"));
+    const minted = await mintCard(ctx.db, def, principal, named ? rest : input, { idempotency_key, keep: (m) => keep(shown(m)), ...(named ? { source: source as string } : {}) });
     return isActionRefusal(minted) ? failed(minted) : shown(minted);
   }
 

@@ -2,14 +2,14 @@ import { eq } from "drizzle-orm";
 import JSZip from "jszip";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
-import { document_chunks, package_items, portal_checklists, requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { document_chunks, package_items, portal_checklists, requirement_reads, requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { answersWorkingCopy } from "@/lib/export/word";
 import { answerRows } from "@/lib/write/answers";
 import { addRequirement, changeRequirementKinds, joinWithNext } from "./edit";
 import { headingPaths, headingsToWrite, inDocumentOrder, questionLevel, type OutlineRow } from "./outline";
 import { decomposeRequirements } from "./requirements";
 import { requirementsView } from "./requirements-view";
-import { createExtractStubGateway } from "./stub-gateway";
+import { classified, createExtractStubGateway, passageClass } from "./stub-gateway";
 
 function setup() {
   const db = openDb(":memory:");
@@ -116,33 +116,27 @@ describe("headings in the response", () => {
 });
 
 describe("extraction", () => {
-  it("keeps a short section heading at its level, and still drops a page number", async () => {
+  it("keeps a short section heading at its level, and takes a page number as page furniture", async () => {
     const { db, rfp_id } = setup();
     const item = db
       .insert(package_items)
       .values({ rfp_id, source_type: "portal_download", original_filename: "RFP.docx", normalized_display_name: "RFP", captured_by: "tester", storage_reference: "unused", document_type: "solicitation" })
       .returning()
       .get();
-    db.insert(document_chunks).values({ package_item_id: item.package_item_id, rfp_id, ordinal: 0, locator_type: "page", locator_value: "page 1", text: "Data Protection\nDescribe your controls.", char_count: 38 }).run();
-    const base = { parent_temp_id: null, category: "security", mandatory_level: "mandatory", response_type: "narrative", character_limit: null, page_limit: null, evaluation_weight: null, source_label: null, citations: [] };
+    const text = "Data Protection\n\nDescribe your controls.\n\n7";
+    db.insert(document_chunks).values({ package_item_id: item.package_item_id, rfp_id, ordinal: 0, locator_type: "page", locator_value: "page 1", text, char_count: text.length }).run();
     const gateway = createExtractStubGateway({
       outputs: {
-        "AI-TASK-004": {
-          status: "ok",
-          failure: null,
-          result: {
-            requirements: [
-              { ...base, temp_id: "R-1", requirement_text: "Data Protection", normalized_requirement: "data protection", kind: "heading", heading_level: 1 },
-              { ...base, temp_id: "R-2", requirement_text: "7", normalized_requirement: "7", kind: "heading", heading_level: 2 },
-              { ...base, temp_id: "R-3", requirement_text: "Describe your controls.", normalized_requirement: "describe controls", kind: "question", heading_level: null },
-            ],
-            required_artifacts: [],
-          },
-        },
+        "AI-TASK-036": classified([
+          passageClass("P1", { kind: "heading", heading_level: 1, category: "security" }),
+          passageClass("P2", { parent: "P1", category: "security" }),
+          passageClass("P3", { kind: "furniture" }),
+        ]),
       },
     });
     const r = await decomposeRequirements(db, gateway, rfp_id, "c1");
-    expect(r).toMatchObject({ requirements_written: 2, noise_dropped: 1 });
+    expect(r).toMatchObject({ requirements_written: 2, complete: true });
+    expect(db.select().from(requirement_reads).get()!.by_kind).toEqual({ heading: 1, question: 1, furniture: 1 });
     expect(inDocumentOrder(db, rfp_id).map((x) => [x.requirement_text, x.kind, x.heading_level])).toEqual([
       ["Data Protection", "heading", 1],
       ["Describe your controls.", "question", null],

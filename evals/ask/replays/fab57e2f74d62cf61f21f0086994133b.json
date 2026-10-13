@@ -1,0 +1,99 @@
+{
+ "key": "fab57e2f74d62cf61f21f0086994133b",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0bc6997b938e30f1006aceb11dce1087d2ab0e9335f608d79f:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0bc6997b938e30f1006aceb11dce1087d2ab0e9335f608d79f",
+     "reasoningEncryptedContent": "gAAAAABqzrEdseIj6JF4PKeq8btTGX-zbG8oO9j_oQbkXH793vc7vNjEuC564ilLiumYLaVKnp-seq-JNWB_XBALs2HUz8t_fIei7B_255Pa5x82mKUu-8Z4ZID_npI4Gw_K5oWU3LGH-VQ83cmAmBI2vcu0Vtkqk_zhTrj__-1ef6_kyr9MKyoKjM3MiJ0RhcxZyELu5Hf5QEgnI92ubY4cUulKaDaLseGG-R6LSCVXiOTVp22rcu0blqx4NUuDwGIDipdswdgTfmSuwlnXAn399bdyrpp0PLGt5t17-LX0UAZfXiKr0m6PWj5QrCyL_8Ss5GtrsOZHCW_1TlN0Rl1FOdxXt54SHQSM8p_HyLmZux7OvYriOqO3_xMSf0wyqc0iWmHMlpm9o6ff1VTZTsZAp-A0EqvJwkIUVTxG7SIpX8rYU40syVjz__4c_CjoLWWZ5uoAu6QqpsVZ7P8DC-MYPffENmxzK1LBEhHvKTp4V49JG_sMERw7NMLBh80Fc-LhPqE7SglFpe7bZfIsmz9E77OnkUHUl6kdPgRXrAgpIdJ-Ptj8E1zTVUBeWw-GE2lgF_SOZtx9n4u1oW8OQ0YX3kARJtXrBdLTtKiDECY_jcUAgRQDjL_8wxQkffUzdN1Ygtf9WD6zG1xnbkBrTyumr4eD-E0xg6GvF6nNsXFMWQPq1n9A973jkvu0RoBxWXA88v0WgBGDU_ihks1D0lP8P2xdnGOJQtRRiUwmMS9JHQCYX2hHTNrv2iyK7RlMDHs_KHy5x8PipahykV1wMKKG0eJk2VgU6DPTVveKXxI0VbpO-7_9FRkDQ89orW3mYjSm4det8mYVRnWi4rzv7IWk-t-PAYy6yT6ICwqySUtQpoQrAYv5gxfyJ1pM3VYkdEK2f2sA41EM70ty48AIWhQBTd7IeUaOp07MgYCOPs9EitXkFPRva7651LPIj50GSTNq_fUSgdPzfNtWJJWH_qJdMafL_lrqWCmXKI74JzIRpi9o6mUNuQeYGrHJck8oXliTr_mjiplDdU-fY459NYG4tDYvup6IieYXhKoGjnW8SYGvBHBSUssK2lyYK_E79A7KNIdAc_6m64ngAwr1pBOImYhPH1clsg13EPT3fJdjqGESqEVQ6etG56snO8FCw6HTLdTiiSX70SW-lu_Da_qZFD8IqV-DFUmomOdD0PtA1t7v0WS1O5yEgWGm3hcJxcG1VOmfJbCl"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0bc6997b938e30f1006aceb11dce1087d2ab0e9335f608d79f:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0bc6997b938e30f1006aceb11dce1087d2ab0e9335f608d79f",
+     "reasoningEncryptedContent": "gAAAAABqzrEe2SVmMBUs15u9srIXNg3GoZ0aO_P8AcDNJCbM23ky_b2BvbzW8_oycK4oyK_W78byfwwSHe_Gskwh9TUOzKLxNjbcXqpkGrZ9zdEfO6T15eodBS45RBXVEkvd1iTkrcAbB2sBlFpzl0KQY4sC4xHftxE-OfMu28J3u0JCMFjEcvmc7sqcWgC9KKuDqO8Bwyvxs-km26rf7P8LolwySvaynMIG6IseAtnGqzHuRrkix5yfRMYMwEPLdfYNSWZYNRA7cotEHwIn5DdJPaZGiUFZJJW1aWrDRovLF0fU0iOiK_7cHDkp5pu-y-G_cITaf9xlzXCFVCeUP3Si1Cp-L07cVl4OD6beCL5LVtDZ8ism3olt2XZNqzFconl0vXQ73cUEwtdHUbNEaTjq4esAmY1b2zjMsO7_4jdJeiRTteIAhL1CD0Rly2KYuQ_QOtyGYznFghbkdFdaNJRFIELJip9lp92SmzhgfjCMyYBlI1ZDUma7gUE8ZMy9qYaShQMOjNj9sXRPi2ku6e4qDJyv5spbDeF2Bnl2mO4rHqkDseIRvWqAi4w6xUOAiFq9v4WOpNNY1HNuj2NGYc-jkIHlbvCdtEtZiGKd7X8GCADxdvrcrLiGQxFpbIM0y5jtEmNRPkqTrObif_eb36SqkG35UilW9WcCr5--6mdq876tQ4_JKOunntyqzSRRgvuzbyXLVYpzhJVKZigJSvbfJOzA5f_bJ_1irSZrQ_R2i4A75g8wYePMeF4F30UT4f81OEyqw96MT5HeJRDIgtHklEltdBB1bWT85PEtGxpSoCBI4wNefNZRwj25seGdeM6WexcOKgN20PS5ueKrKCFeoXCOCrElysRhRcm2ay52kU5Wy1SawjY8urMIW0sGyUukoYFXeMLwEsRGUIay9uOMD_2draUpDqZtEsETbgo0eiKt61YgN3lqXvbw_qAqQddhgQ1O3B5jR3BXkqcdPwbaKTo39VEJpHMiV57UMb0fZjBJVYshq26N4hROBwch8yv_ZW0EbDcUqtjtqmYUjXPHCBk1kT3E46dPjxwRv0YnjC8r-MZzJM_rtPRgps_jFfk4qAoyVWh04-41N-oEIgh95Mggxc9hV1zMi5jVVws3eHnHINIFHj9PzFUo_J7s3yfEKUU3pVW1vvsfMlDLGckbVGdk7leC-I_CG_DRGnKlxjEOB44KVaQOM4g1VpA1K80qdq2dbctPEKoNGu7tuWytnFpvJdJnaX9Lprqjz8h5pb0B1BOt7rLBh-SFO2bjE1FtKHRGkjugMklT8CUNwJ5g1v6xJwKkveTQPmDzOf_Bee2V9iOznMAR6P9N76oYpS86LgrIa7vq901KzhitEn42MgDIEt0eOc0gVpbqoyFcAgKWTMYMO1XMjzJkiaXAvD4dVkt-cPNEFfFyURg1Sjdws61FknLeJ5VgALs6tEBzwZzoHBKW3utwkdUwakzt73FrdXg6mfnfplE2FigG_1eiOJuoprw75F10YVeeun7GBQ6AMukwsgrye_NSEYgQ-jERL9j8_N3eSwZ1U7dXYetDRg-G0SP-OtXMLSLR3lD9-SZ2bxMPfx1rZWNCr3ajU38Y7eGnat4cMBZskCEjXNa9e330j11soSIaWK5o2d62LrYFI0INMNwrCUebb5zq6A7T7aPhkx7leeOq9vp4e4gclPss1DkpZS1W0tgto_qLxb31lUunC_Vxgvb61QjNSu3zQC22IRovxMgvcpo8Jc0uZXom3MA6dSXCzm1QTiL_YsgBU-KA7fi5uOdE4pCyAjCN6H-QH4XsIWw1OrdK4hGEPQwL1PLPaSUA_vptRTqRmwqFo0Fj170Hxk95F-TeGCz__NEMZP4Anh-Ay8BRJOaCAF4c7Qb2pQ=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bc6997b938e30f1006aceb11e666487d283beccfc5e24951e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bc6997b938e30f1006aceb11e666487d283beccfc5e24951e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bc6997b938e30f1006aceb11e666487d283beccfc5e24951e",
+   "delta": "The buyer’s contact isn’t listed in the RFP file or the extracted Fields, so I couldn’t find a name or email for this bid. [[⟨id:7⟩]][[⟨id:8⟩]][[/rfps/⟨id:1⟩/extraction]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bc6997b938e30f1006aceb11e666487d283beccfc5e24951e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bc6997b938e30f1006aceb11e666487d283beccfc5e24951e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29404,
+     "noCache": 3,
+     "cacheRead": 28723,
+     "cacheWrite": 678
+    },
+    "outputTokens": {
+     "total": 155,
+     "text": 119,
+     "reasoning": 36
+    },
+    "raw": {
+     "input_tokens": 29404,
+     "input_tokens_details": {
+      "cache_write_tokens": 678,
+      "cached_tokens": 28723
+     },
+     "output_tokens": 155,
+     "output_tokens_details": {
+      "reasoning_tokens": 36
+     },
+     "total_tokens": 29559
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bc6997b938e30f1006aceb11c510487d299113440b08c54c4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

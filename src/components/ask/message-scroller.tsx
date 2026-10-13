@@ -76,7 +76,7 @@ function MessageScrollerButton({ className, ...props }: Omit<React.ComponentProp
       direction="end"
       aria-label="Back to the latest"
       className={cn(
-        "absolute inset-e-3 bottom-3 shadow-raised transition-[opacity,translate] duration-(--dur-2) ease-out-ui data-[active=false]:pointer-events-none data-[active=false]:translate-y-1 data-[active=false]:opacity-0 data-[active=false]:duration-[calc(var(--dur-2)*0.75)] motion-reduce:data-[active=false]:translate-y-0",
+        "absolute inset-e-4 bottom-3 shadow-raised transition-[opacity,translate] duration-(--dur-2) ease-out-ui data-[active=false]:pointer-events-none data-[active=false]:translate-y-1 data-[active=false]:opacity-0 data-[active=false]:duration-[calc(var(--dur-2)*0.75)] motion-reduce:data-[active=false]:translate-y-0",
         className,
       )}
       render={<Button variant="secondary" size="icon-sm" />}

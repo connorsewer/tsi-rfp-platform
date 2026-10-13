@@ -1,0 +1,79 @@
+{
+ "key": "8cc53ba4114cb5114dc4175c80e33f79",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_098042fbef463c22006aceb304392887d29d7cf2843e49f8f9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_098042fbef463c22006aceb304392887d29d7cf2843e49f8f9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_098042fbef463c22006aceb304392887d29d7cf2843e49f8f9",
+   "delta": "Renamed **Information security: controls and testing** to **Security controls and testing** on People. [[/people]] Undo this turn reverses the change."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_098042fbef463c22006aceb304392887d29d7cf2843e49f8f9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_098042fbef463c22006aceb304392887d29d7cf2843e49f8f9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30061,
+     "noCache": 3,
+     "cacheRead": 29906,
+     "cacheWrite": 152
+    },
+    "outputTokens": {
+     "total": 36,
+     "text": 36,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 30061,
+     "input_tokens_details": {
+      "cache_write_tokens": 152,
+      "cached_tokens": 29906
+     },
+     "output_tokens": 36,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30097
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_098042fbef463c22006aceb302d7fc87d2b039fd34a283a91a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -278,17 +278,8 @@ describe("a link the press makes reaches the card's maker alone (contract 8, H4)
   });
 });
 
-/** WO-ask step 3's last part: the 7 acts whose words are the record (2c). Each leaves as its part lands. */
-const NOT_YET = new Set([
-  // 2c
-  "sme_answer_record",
-  "buyer_answer_record",
-  "addendum_answer_record",
-  "extracted_field_confirm",
-  "fact_change_value",
-  "fact_adopt_proposal",
-  "library_entry_edit_approve",
-]);
+/** WO-ask step 3's last part (2c): the acts whose words are the record, on the card with Ask's wording beside its source. */
+const WORDED = ["sme_answer_record", "buyer_answer_record", "addendum_answer_record", "extracted_field_confirm", "fact_change_value", "fact_adopt_proposal", "library_entry_edit_approve"];
 
 /** A field named like a reason, a choice or a note: only the person fills it on an always-human card (contract 1). */
 const REASON_LIKE = /^(rationale|note|notes|.+_note|reason|.+_reason|how|choice|decision|final_.+|tier|review_outcome|act|leave_out)$/;
@@ -300,12 +291,18 @@ describe("every confirm act's card (guards)", () => {
     expect(confirms.length).toBe(45);
   });
 
-  it("names the person's fields on every confirm act but those still to come, and the bulk trust decision gets no card", () => {
-    const missing = confirms.filter((d) => !d.person && !NOT_YET.has(d.name) && !NO_CONFIRM_CARD.includes(d.name)).map((d) => d.name);
+  it("names the person's fields on every confirm act, and the bulk trust decision gets no card", () => {
+    const missing = confirms.filter((d) => !d.person && !NO_CONFIRM_CARD.includes(d.name)).map((d) => d.name);
     expect(missing).toEqual([]);
-    // A part that lands takes its acts off the list.
-    expect(confirms.filter((d) => d.person && NOT_YET.has(d.name)).map((d) => d.name)).toEqual([]);
-    expect(confirms.filter((d) => confirmable(d)).length).toBe(37);
+    expect(confirms.filter((d) => confirmable(d)).length).toBe(44);
+  });
+
+  it("words the record only on the acts whose words are the record, never in a field like a reason (2c)", () => {
+    expect(confirms.filter((d) => d.wording).map((d) => d.name).sort()).toEqual([...WORDED].sort());
+    for (const d of confirms.filter((c) => c.wording)) {
+      expect(confirmable(d), d.name).toBe(true);
+      for (const f of d.wording!) expect(REASON_LIKE.test(f.name), `${d.name}.${f.name}`).toBe(false);
+    }
   });
 
   it("leaves no field named like a reason out of the person's fields", () => {
@@ -324,7 +321,7 @@ describe("every confirm act's card (guards)", () => {
         const shape = (tools[d.name].inputSchema as unknown as z.ZodObject).shape;
         for (const f of d.person!) expect(Object.keys(shape), `${d.name}.${f.name}`).not.toContain(f.name);
       }
-      expect(Object.keys(tools).filter((name) => NO_CONFIRM_CARD.includes(name) || NOT_YET.has(name))).toEqual([]);
+      expect(Object.keys(tools).filter((name) => NO_CONFIRM_CARD.includes(name))).toEqual([]);
     }
   });
 });

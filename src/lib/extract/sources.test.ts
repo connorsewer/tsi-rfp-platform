@@ -42,36 +42,13 @@ function addFile(db: Db, rfp_id: string, name: string, opts: { document_type?: s
   return id;
 }
 
-const ok = (requirement_text: string) => ({
-  "AI-TASK-004": {
-    status: "ok",
-    failure: null,
-    result: {
-      requirements: [
-        {
-          temp_id: "R-1",
-          parent_temp_id: null,
-          requirement_text,
-          normalized_requirement: requirement_text.toLowerCase(),
-          category: "experience",
-          kind: "question",
-          mandatory_level: "mandatory",
-          response_type: "narrative",
-          character_limit: null,
-          page_limit: null,
-          evaluation_weight: null,
-          source_label: null,
-          citations: [],
-        },
-      ],
-      required_artifacts: [],
-    },
-  },
-});
+/** Every passage a question: the stub's own reading. */
+const ok = (_requirement_text: string) => ({});
 
 /** The files a stub gateway was shown, by the name each document segment opens with. */
-const shown = (gateway: ReturnType<typeof createExtractStubGateway>) =>
-  gateway.calls.flatMap((c) => ((c.input as { documents: Array<{ text: string }> }).documents ?? []).map((d) => d.text.match(/(\S+\.(?:pdf|docx|xlsx))/)?.[1]));
+const shown = (gateway: ReturnType<typeof createExtractStubGateway>) => [
+  ...new Set(gateway.calls.filter((c) => c.task_id === "AI-TASK-036").map((c) => (c.input as { file: { name: string } }).file.name)),
+];
 
 const row = (name: string, over: Partial<Parameters<typeof requirementFilesOf>[0][number]> = {}) => ({
   package_item_id: name,

@@ -1,0 +1,79 @@
+{
+ "key": "f4b6c944dd301f6d34794f5d8750e4a1",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02ec79572e40ce30006aceb0297ba887d281bd72f6dff035d0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02ec79572e40ce30006aceb0297ba887d281bd72f6dff035d0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02ec79572e40ce30006aceb0297ba887d281bd72f6dff035d0",
+   "delta": "This entry is tagged for **HCRCM** only. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02ec79572e40ce30006aceb0297ba887d281bd72f6dff035d0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02ec79572e40ce30006aceb0297ba887d281bd72f6dff035d0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 26931,
+     "noCache": 3,
+     "cacheRead": 26605,
+     "cacheWrite": 323
+    },
+    "outputTokens": {
+     "total": 42,
+     "text": 42,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 26931,
+     "input_tokens_details": {
+      "cache_write_tokens": 323,
+      "cached_tokens": 26605
+     },
+     "output_tokens": 42,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 26973
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02ec79572e40ce30006aceb027b15c87d28161c03a3b8824a9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

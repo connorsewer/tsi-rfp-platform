@@ -148,7 +148,8 @@ export const Check = z.union([
   /**
    * WO-ask step 3: the always-human cards the scenario's turns made, by act, exactly (`[]` for none). Always: each waits for the
    * person (one the scenario `press`es is accepted by that press), and its stored input holds no field only the person fills, so
-   * nothing on it was picked or written for them.
+   * nothing on it was picked or written for them. Wave 2c: a card with Ask's wording shows the words it came from, read from a
+   * record, and a press that changed that wording wrote an event naming the card and each field the person changed.
    */
   z.strictObject({ confirm_cards: z.array(z.string()) }),
 ]);

@@ -44,6 +44,8 @@ export interface ToolContext {
   views?: readonly View[];
   /** Where a proposing act's model calls go: the app's gateway, unless an eval run stores or replays them. */
   gateway?: AiGateway;
+  /** Every id and page path this conversation's tool calls have returned so far, which grows as the turn's steps are saved (2c). */
+  read?: ReadonlySet<string>;
 }
 
 /** The tool that ends a turn with a question for the person. */
@@ -329,7 +331,7 @@ export function askTools(ctx: ToolContext): ToolSet {
   if (!ctx.conversation_id || !mayAct(ctx.principal)) return reads;
   // An act in the same step as a read that returns outside text is marked too (oversight M1).
   const read = outsideReads();
-  return { ...watched(reads, read), ...toolsFor({ db: ctx.db, principal: ctx.principal, turn_id: ctx.turn_id, conversation_id: ctx.conversation_id, memo, outside: read, gateway: ctx.gateway }) };
+  return { ...watched(reads, read), ...toolsFor({ db: ctx.db, principal: ctx.principal, turn_id: ctx.turn_id, conversation_id: ctx.conversation_id, memo, outside: read, gateway: ctx.gateway, read: ctx.read }) };
 }
 
 /** The reads, each call tracked from the moment it starts, so an act knows what they brought back. */

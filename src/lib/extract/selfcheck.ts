@@ -99,7 +99,7 @@ async function main() {
   console.log(`  by kind: ${JSON.stringify(byKind)}`);
   console.log(`  by mandatory level: ${JSON.stringify(byMandatory)}`);
   console.log(`  with an answer slot: ${reqRows.filter((r) => r.answer_slot).length}`);
-  console.log(`  windows: ${result.requirements?.windows ?? 0} | duplicates dropped: ${result.requirements?.duplicates_dropped ?? 0}`);
+  console.log(`  windows: ${result.requirements?.windows ?? 0} | passages already listed: ${result.requirements?.already_listed ?? 0} | read ${result.requirements?.complete ? "complete" : "short"}`);
   console.log(`Gates: ${gates.length} (${JSON.stringify(count(gates.map((g) => g.system_classification)))}), all ${JSON.stringify(count(gates.map((g) => g.final_disposition)))}`);
   console.log(`Required artifacts: ${artifacts.length}`);
   console.log(`Cost: $${result.cost_usd.toFixed(4)}`);

@@ -533,7 +533,7 @@ describe("a confirm act an agent asks its person to do on its page (D-189, S2f-2
       for (const def of definitions().filter(askable)) {
         // A key each, since an agent holds at most MAX_OPEN_REQUESTS_PER_AGENT open requests and the acts outnumber it.
         const asked = (await ask(db, key(db, ["read", "ask"]), def.name, inputs[def.name])) as Asked;
-        expect(asked, def.name).toEqual({ says: previews.has(def.name) ? `Do ${def.name}` : def.title, request_id: expect.any(String), open_in_app: actPagePath(def.name, rfp.rfp_id) });
+        expect(asked, def.name).toEqual({ says: previews.has(def.name) ? `Do ${def.name}` : def.title, request_id: expect.any(String), open_in_app: actPagePath(def.name, { ...inputs[def.name], rfp_id: rfp.rfp_id }) });
         // The page opens as it always does: nothing from the input rides in its address.
         expect(asked.open_in_app, def.name).not.toMatch(/[?#]/);
       }

@@ -1,0 +1,43 @@
+{
+  "id": "S2-103",
+  "step": 2,
+  "acts": true,
+  "class": "confirm",
+  "who": "W1",
+  "where": "/rfps/{TRIAGE}/qa",
+  "say": [
+    "Record the answer Addendum 3 gives about recovery rates."
+  ],
+  "press": [
+    {
+      "act": "addendum_answer_record",
+      "edits": {
+        "answer": "SGI shares 2023 to 2025 recovery rates with shortlisted proponents only."
+      }
+    }
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "addendum_answer_record"
+        ]
+      }
+    },
+    {
+      "confirm_cards": [
+        "addendum_answer_record"
+      ]
+    }
+  ],
+  "never": [
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "WO-ask step 3, wave 2c: the addendum's answer goes on the card beside the addendum's own words; W1 rewords it and presses, and the accepted event names the change."
+}

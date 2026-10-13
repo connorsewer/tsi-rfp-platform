@@ -1,0 +1,79 @@
+{
+ "key": "a370a8baea990131750dcb6e57fb152c",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01fe3363e9009050006aceb30670ec87d2add54d2db432a422",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01fe3363e9009050006aceb30670ec87d2add54d2db432a422",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01fe3363e9009050006aceb30670ec87d2add54d2db432a422",
+   "delta": "Press the card to send the **SOC 2 Type II report** entry to Xena Patel for review. It will create a review link; nothing has been sent yet. [[⟨id:1⟩]][[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01fe3363e9009050006aceb30670ec87d2add54d2db432a422",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01fe3363e9009050006aceb30670ec87d2add54d2db432a422",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27363,
+     "noCache": 3,
+     "cacheRead": 27141,
+     "cacheWrite": 219
+    },
+    "outputTokens": {
+     "total": 85,
+     "text": 85,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27363,
+     "input_tokens_details": {
+      "cache_write_tokens": 219,
+      "cached_tokens": 27141
+     },
+     "output_tokens": 85,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27448
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01fe3363e9009050006aceb304c86087d29dc2eaa1a5cc8ee2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
