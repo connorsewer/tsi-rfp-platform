@@ -172,6 +172,8 @@
 }
 
 :root {
+  /* The page gutter: <main>'s side padding, 16 px on a phone and 24 px from sm up. A page that bleeds to the frame's edge uses the same value negated. */
+  --page-gutter: 1rem;
   /* Neutrals: cool gray on TSI's blue hue (257), very low chroma */
   --gray-0: oklch(1 0 0);
   --gray-25: oklch(0.988 0.002 257);
@@ -549,6 +551,12 @@ body:has([data-pulse]:not([hidden] *)) [data-slot="skeleton"] {
 @utility row-selected {
   background-color: var(--surface-selected);
   box-shadow: inset 2px 0 0 var(--activity);
+}
+
+@media (min-width: 40rem) {
+  :root {
+    --page-gutter: 1.5rem;
+  }
 }
 
 /*

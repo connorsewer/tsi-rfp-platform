@@ -364,7 +364,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
   const launch = useMemo(() => (ask ? { open: askOpen, toggle: clickAsk, working: away.working, waiting: blue } : null), [ask, askOpen, clickAsk, away.working, blue]);
   // R2: the page reads whether Ask is on too, so a row menu's "Add to Ask" shows only then.
   const page = (
-    <main id="main" tabIndex={-1} className="@container relative h-full min-w-0 overflow-y-auto px-4 pt-5 pb-10 outline-none sm:px-6 has-[[data-bleed]]:p-0">
+    <main id="main" tabIndex={-1} className="@container relative h-full min-w-0 overflow-y-auto px-(--page-gutter) pt-5 pb-10 outline-none has-[[data-bleed]]:p-0">
       <AskLaunchProvider value={launch}>{children}</AskLaunchProvider>
     </main>
   );
