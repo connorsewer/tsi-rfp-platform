@@ -1,0 +1,79 @@
+{
+ "key": "3b4ec244d6f0243915625f49deb9fcfd",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0fbe2919bc8728c6006ace85f4315487d2a35d6dd404c4c83a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fbe2919bc8728c6006ace85f4315487d2a35d6dd404c4c83a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0fbe2919bc8728c6006ace85f4315487d2a35d6dd404c4c83a",
+   "delta": "Press the card to record your trust decision on **Penetration testing** under your name. Enter the note there yourself. The entry is currently marked **review needed**, and its page lists no evidence confirming that last year’s findings are closed. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0fbe2919bc8728c6006ace85f4315487d2a35d6dd404c4c83a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fbe2919bc8728c6006ace85f4315487d2a35d6dd404c4c83a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25733,
+     "noCache": 3,
+     "cacheRead": 25516,
+     "cacheWrite": 214
+    },
+    "outputTokens": {
+     "total": 77,
+     "text": 77,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25733,
+     "input_tokens_details": {
+      "cache_write_tokens": 214,
+      "cached_tokens": 25516
+     },
+     "output_tokens": 77,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25810
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fbe2919bc8728c6006ace85f2259087d29d4869f7d09334b1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
