@@ -153,7 +153,7 @@ export function TaskRow({
         </TableCell>
       ) : (
         <TableCell className="font-semibold">
-          <div className="truncate" title={task.title}>
+          <div className="break-words @max-xl:line-clamp-2 @xl:truncate" title={task.title}>
             {task.title}
           </div>
           {cells.under && <div className="-ml-1 font-normal @xl:hidden">{cells.under}</div>}

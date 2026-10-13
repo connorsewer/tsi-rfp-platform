@@ -68,7 +68,7 @@ function MessageScrollerItem({ className, scrollAnchor = false, ...props }: Reac
   return <MessageScrollerPrimitive.Item data-slot="message-scroller-item" scrollAnchor={scrollAnchor} className={cn("min-w-0 shrink-0 [contain-intrinsic-size:auto_10rem] [content-visibility:auto]", className)} {...props} />;
 }
 
-/** Shows only while the person has scrolled up from the latest; a press goes back down (DESIGN.md Ask, "The new question stays in view"). */
+/** Shows only while the person has scrolled up from the latest; a press goes back down (DESIGN.md Ask, "The new question stays in view"). It sits at the inline end, not the centre: a card's buttons start at the inline start, so the float never covers Dismiss. */
 function MessageScrollerButton({ className, ...props }: Omit<React.ComponentProps<typeof MessageScrollerPrimitive.Button>, "direction" | "render" | "children">) {
   return (
     <MessageScrollerPrimitive.Button
@@ -76,7 +76,7 @@ function MessageScrollerButton({ className, ...props }: Omit<React.ComponentProp
       direction="end"
       aria-label="Back to the latest"
       className={cn(
-        "absolute inset-s-1/2 bottom-3 -translate-x-1/2 shadow-raised transition-[opacity,translate] duration-(--dur-2) ease-out-ui data-[active=false]:pointer-events-none data-[active=false]:translate-y-1 data-[active=false]:opacity-0 data-[active=false]:duration-[calc(var(--dur-2)*0.75)] motion-reduce:data-[active=false]:translate-y-0 rtl:translate-x-1/2",
+        "absolute inset-e-3 bottom-3 shadow-raised transition-[opacity,translate] duration-(--dur-2) ease-out-ui data-[active=false]:pointer-events-none data-[active=false]:translate-y-1 data-[active=false]:opacity-0 data-[active=false]:duration-[calc(var(--dur-2)*0.75)] motion-reduce:data-[active=false]:translate-y-0",
         className,
       )}
       render={<Button variant="secondary" size="icon-sm" />}
