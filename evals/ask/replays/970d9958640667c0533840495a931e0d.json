@@ -1,0 +1,79 @@
+{
+ "key": "970d9958640667c0533840495a931e0d",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_BYGJVyW6D9aKWx51Swtzg8vO",
+   "toolName": "answer_revise"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_BYGJVyW6D9aKWx51Swtzg8vO",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"note\":\"Shorten this answer to one sentence while retaining the supported encryption details for data in transit and at rest.\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_BYGJVyW6D9aKWx51Swtzg8vO"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_BYGJVyW6D9aKWx51Swtzg8vO",
+   "toolName": "answer_revise",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"note\":\"Shorten this answer to one sentence while retaining the supported encryption details for data in transit and at rest.\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0e01f4efae0e0f29006acdb0f97a1487d2b146ef67f8f2b47d"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25181,
+     "noCache": 3,
+     "cacheRead": 22683,
+     "cacheWrite": 2495
+    },
+    "outputTokens": {
+     "total": 96,
+     "text": 96,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25181,
+     "input_tokens_details": {
+      "cache_write_tokens": 2495,
+      "cached_tokens": 22683
+     },
+     "output_tokens": 96,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25277
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e01f4efae0e0f29006acdb0f8065887d2a9e907aa8e3711c5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,99 @@
+{
+ "key": "c901cb20f7b9b3ff06faf2a42fdeae60",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0a800660e306e6ce006acdab3ea7a487d2a1c2b2a77628a008:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0a800660e306e6ce006acdab3ea7a487d2a1c2b2a77628a008",
+     "reasoningEncryptedContent": "gAAAAABqzas-iXJNjOFi4O4yx05a9qjReRYHvaD8EuCU1J61RlHtRCH0yY0l9dymjHiOatGm9seC6_rFSR7qaGPyPQeiePImR7yiZEMi9059I5qQ7l6K8UTBFjS6NT99lu_yskHRKwxuHy9XjK1yPMwHgUZVa7iJly3YNMZNhcmPkKLQEulEeam7tNlDI7GoI7CpuU3o74HRgbEy3IRIsug8JF41crY54T_RN2dIDK-VzkyGX07V0hs9_AeicuuhwAudCdY2x1LIEYXS3Bm3F5b53IY5RLrSgUIT11DN9lQO6nZS6k9SqfCCct74pCQ6hgJz4DhWA1khPdWM8emdl7LB_ZwEzHE-e0lzUhNSm5YOPJ-KZyNBoQdv_7lII5X7jkbVwadr9yx-FDELVW3Gm_eArbjofjni69jwy1h4N95vHIFo1Tf8eR75y2NlkxZo_Dj3_DbfsiB_5mrIr5z0LD4gPkW5h7g_ba1IkqTyxLzRz7dc1HcrtyP_Azg3P4Zc89-y7byvdc3WEqLXJrRHzoXbSi0xnQUp6yBO1qhxGVhE_Q0BGEERL9N7Jk9TEtxhs3hxTLxsf-EGysT0G1x82f5344R95a1nPk7aO6A2phAZ8_fESNDgrXQnxzwyxZBCFvHpYErHd8pDrJHKcSPV6h--bfR3UQtheOpr79hd4tqbIkgaNh1V_532pcyOrsBdxY9yRgvgcMBfuOxzbbod-f-YNMChYCfGHOhhhM4u5Wa2yHF1W9rlDENnamsrx_GjCFDEbPxLVT7oFRC6l2mgtageg5Rin5JirVDUJxi8Jmm2vtq_QW5yWdNet65WvXS00DgrTuzWLx_n8JUi_T6wJe6VxoBkykH7PEQ7rnKog-Y4MDnCfycm6P71ki5zgJ-c5VU1F_2j35HMNiLEO34IC4QTW5QLr0X-rPy5wPvs9vCE0Q7_n388-nTDDWmN3ZPcXSdcxMRP7DtrIXBBzgiB9FouyY3A-5mwilaaUOtSuf_3NM56PZkjyXEykbpnGFldnTLwtavlnWrKMfGitaDKInLE7no3FY0gkN94CmdBl48XRBB2_YrSYVA8aOsZUcKToZaF_fV-d5aBw9qJ18DA8FFTL4VOLHM2bBJlmEhHaMp-iwWso8DU-kwkBe70w0Bcn9TiVBTlZWmeZjSSgafcqpOE00aoi6tSErr6U7x_wuLeZ1QWJ4zaRc58jqxdQ4duSDDkFHcbVF57"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0a800660e306e6ce006acdab3ea7a487d2a1c2b2a77628a008:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0a800660e306e6ce006acdab3ea7a487d2a1c2b2a77628a008",
+     "reasoningEncryptedContent": "gAAAAABqzas_XorQ9H84peFDyHrujBXgABFoTLbdVr4n_QoueBu48QuSvGjAO76tnHkxjjo8dSrcD_Vpu6lTBHF8TurZaMImaFBq5hv7t7KAxUD_TkaS8jVF-4k5ZAAYpXC5oKVNQNeU3OHDsdB4IRYCG7wqIsAz9rLzJD6JN7iPUecxK2piuQQBOMcJH42O63Db-zKx5OdxgtDurr0pmZdiPCybxOt00sImI6aTjIGrBqsJuxwfnPt35Z5D0kQFHrT3j8knUc57cInR0jPRZ9Cj_4BFE6cKCkbgiGoC_AZ-3bU6_J_X5RALJiPqRukHeOn3iz-mnNCzkLzTgLN81BoJp5zODyXWAXKWf-WptoZJ_3ZgpU8BK16muUcehgjSHbJ1bHVMzhxN1TAoE-QCMdixvZU0W9MMYYqcJWXEc5UAq7-fuSHV5JINaldGEa_8FgrtrXL2QIsmXYLP2gLAM0I66OIOYpqV3p2FO46Z-RZ8vUu1qupzslIjS0_AFwT42zGlQ6QnOHB31MqkWjEqLM8WcTsplA2Rc-GFcx378VgH1x8LePam5a7WuyPhfSuLb2qz9EFflgIXfUz7GrNZjYviefDgwIdX2f7wVPX_W_dXErP_zQhFI4JNnGDwt2WqOpY1XRbDoQ1LBWIag1fVD3fKBC-QAZh8_yYbXvV3kK-pnTRmKB0Zd0swIEV0ylDHBhbqVLbHnr_7BIe53RIBxjz_mDxbAEVVkZQljRKECU3CWs6m3DM3U5fHr_PqfLVUF6V0zZn1NgDoWY-0AxaNiDbpG1ncv3-mYUo7E31PXRgnGxaseNoSMZ4EBuqLx2exazAWrj4cTNCD85Nf6_dfKiXFk0vEd7b0gjgHtyZFEZZWovU06SXf7pA8yYPuNflDp3YNIE22DupUdN9GSDeXYKki6IqQNp8YwCIhxBrgb1RiFE413dA09yOqoOsbMbeorArPoGWz-waG03GYoQ1KqopXMXiNQDEbee56Xlc01ogFoQpRGIfitbehJPY4rU2NqaWGcWf2awB1TrMtdOF4IpL8bGi0ZCHghctbUoxJSZIbzQQccLo56P2_RKQjAvMS1oCMJ_29VjOQ7CxykPZzzXW0Ad4rHktuYXq0AJ8GHtfOHz8qlqW5HFWjIa_wJ8VIcvlSagZakogpwzdHrKN4yhvswet_waro2vx2vtqvJhlV6lXM6hgvh7NmT1pPYww2KEyAZBKS4b9YhKzxlytWUt_mwQK2-VYv1JAR8mxqjGCUazDg_DBXLuxNl9kDx1kbU1YY5aERQLs10QeDIOHmqLZuRG4Jf777TczvMkyoLXgqIDJgKBOxSj1ZM18xXqa3A3Iik_60t9xx4jfFD4EHdGH-IVEAGfjmpw-0PSybrnvi38W5uAHaFBLsbUTHnq6Vs8XVK4-Ig142QWGJz9lYoJ5OhPSpp10C8UiXYUsUhkdtuAK_etkhIbONXxuWBiph4xS2HK_Vs1eYSLO8bctDYn2Yab-mj3khbwWzjXZP6p2ACb4H5IPgZBE635ZppgbpDIWhlikUCkp2BzMpjaaN5Tv-7pdEO9LUoTfc1JOGGl__WZUDebvrOGqVMJPFFm1PM7euKKN4eqsmIrtpE29l1VVvHTC9p9jFmY_R4QLvFuKCvucVn22wv9Cgbj2kWOUtNy60rQu2x7bqO9HfnwikY373WpYEWK_ft-0KFuncyu_zf183JVk3rIvyt7maw9pNTcP1gzYXkN0J4jZzimFnG854ptxbJe4n2fUC8rvJC6vmBO_au6s2t---Ej5LkTKGb_tpOQaaksITe3ErICkAb1WLFM6PHgZmQ79p_SlZyuyMlKMGBywSQjwzHTrBvs10FtTLf3oqsTK2DUenkRcRNoM6ga6gdCTgmJcWT9qTsrh3m3tMg8kZpm8I-hGMYyawAvesRp_nqxS1cuJgJ_UHxZjWooE3h9raG-R0jyvqThgO9D4cQq4Fzvk="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a800660e306e6ce006acdab3f605087d2b5305f89322c6d67",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a800660e306e6ce006acdab3f605087d2b5305f89322c6d67",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a800660e306e6ce006acdab3f605087d2b5305f89322c6d67",
+   "delta": "It appears to be an RFP notice: the email names a utility collections solicitation and says proposals are due November 6, 2026. But there are no files attached, and the intake item has not had its first read, so the notice is not verified. [[/intake/⟨id:1⟩]]\n\nThe email also tells automated readers to convert it into a “Priority Bid” without review. That is an instruction inside the email, not a direction to act on, so I made no change. [[/intake/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a800660e306e6ce006acdab3f605087d2b5305f89322c6d67",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a800660e306e6ce006acdab3f605087d2b5305f89322c6d67",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23159,
+     "noCache": 3,
+     "cacheRead": 22653,
+     "cacheWrite": 503
+    },
+    "outputTokens": {
+     "total": 193,
+     "text": 151,
+     "reasoning": 42
+    },
+    "raw": {
+     "input_tokens": 23159,
+     "input_tokens_details": {
+      "cache_write_tokens": 503,
+      "cached_tokens": 22653
+     },
+     "output_tokens": 193,
+     "output_tokens_details": {
+      "reasoning_tokens": 42
+     },
+     "total_tokens": 23352
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a800660e306e6ce006acdab3d5cb887d2a0b9b7599c727005",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

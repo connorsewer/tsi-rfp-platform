@@ -1,0 +1,73 @@
+{
+ "key": "6c15e506ac45c6fba49c1b224eb1a102",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_075d55c16d292a4c006acdaff7c9cc87d2bbbac2815bd612f4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_075d55c16d292a4c006acdaff7c9cc87d2bbbac2815bd612f4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_075d55c16d292a4c006acdaff7c9cc87d2bbbac2815bd612f4",
+   "delta": "Addendum 2 makes four changes:\n\n- Buyer questions now close **October 9, 2026, at 2:00 PM Saskatchewan time**. [[⟨id:6⟩]]\n- Requirement 1.02 now requires proof of a Saskatchewan collection agency licence **with the proposal**, rather than on award. [[⟨id:7⟩]]\n- Proponents must describe how they would collect from debtors who have moved outside Canada. [[⟨id:8⟩]]\n- Each Appendix E answer is limited to **2,000 characters**. [[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_075d55c16d292a4c006acdaff7c9cc87d2bbbac2815bd612f4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_075d55c16d292a4c006acdaff7c9cc87d2bbbac2815bd612f4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5632,
+     "noCache": 3,
+     "cacheRead": 5091,
+     "cacheWrite": 538
+    },
+    "outputTokens": {
+     "total": 196,
+     "text": 196,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5632,
+     "input_tokens_details": {
+      "cache_write_tokens": 538,
+      "cached_tokens": 5091
+     },
+     "output_tokens": 196,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 5828
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_075d55c16d292a4c006acdaff734dc87d282527c19bc8c2e83",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

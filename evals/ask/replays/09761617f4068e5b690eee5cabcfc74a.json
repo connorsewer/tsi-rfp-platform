@@ -1,0 +1,79 @@
+{
+ "key": "09761617f4068e5b690eee5cabcfc74a",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04514d18cedf2b7c006acda9f31f2087d2a22e7ac5c7eca434",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04514d18cedf2b7c006acda9f31f2087d2a22e7ac5c7eca434",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04514d18cedf2b7c006acda9f31f2087d2a22e7ac5c7eca434",
+   "delta": "**It overlaps, but it is not an exact duplicate.** “Patient payment options” already says patients can set up a payment plan with an agent. This entry adds the hardship context and says the terms follow the client’s financial assistance policy. [[⟨id:2⟩]][[⟨id:1⟩]]\n\nI found no other close match in the library searches. The hardship entry is imported and unreviewed; “Patient payment options” is approved. [[⟨id:1⟩]][[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04514d18cedf2b7c006acda9f31f2087d2a22e7ac5c7eca434",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04514d18cedf2b7c006acda9f31f2087d2a22e7ac5c7eca434",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27928,
+     "noCache": 3,
+     "cacheRead": 24995,
+     "cacheWrite": 2930
+    },
+    "outputTokens": {
+     "total": 178,
+     "text": 178,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27928,
+     "input_tokens_details": {
+      "cache_write_tokens": 2930,
+      "cached_tokens": 24995
+     },
+     "output_tokens": 178,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28106
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04514d18cedf2b7c006acda9f0a7b087d28fd0561291cc69f1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

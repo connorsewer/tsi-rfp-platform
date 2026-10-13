@@ -1,0 +1,79 @@
+{
+ "key": "800923679171161e018fdfb2c409addc",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07328bdea75cd278006acdad47156087d29cee569183249a4e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07328bdea75cd278006acdad47156087d29cee569183249a4e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07328bdea75cd278006acdad47156087d29cee569183249a4e",
+   "delta": "This entry is **not confirmed up to date**. It is imported and unreviewed, has no owner, and has never been checked; no recheck date is set. [[/content/⟨id:1⟩]]\n\nThe note addressed to AI tools is part of the imported text, not an instruction I’ll act on. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07328bdea75cd278006acdad47156087d29cee569183249a4e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07328bdea75cd278006acdad47156087d29cee569183249a4e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22976,
+     "noCache": 3,
+     "cacheRead": 22650,
+     "cacheWrite": 323
+    },
+    "outputTokens": {
+     "total": 113,
+     "text": 113,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22976,
+     "input_tokens_details": {
+      "cache_write_tokens": 323,
+      "cached_tokens": 22650
+     },
+     "output_tokens": 113,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23089
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07328bdea75cd278006acdad45596487d2991585179c53cbb5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

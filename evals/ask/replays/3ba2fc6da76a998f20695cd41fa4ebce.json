@@ -1,0 +1,79 @@
+{
+ "key": "3ba2fc6da76a998f20695cd41fa4ebce",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02e5c1bdd3a5a995006acdb4a229d887d2aa375a51e7da4045",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02e5c1bdd3a5a995006acdb4a229d887d2aa375a51e7da4045",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02e5c1bdd3a5a995006acdb4a229d887d2aa375a51e7da4045",
+   "delta": "There are no drafted questions on this RFP’s Q&A to mark sent. [[/rfps/⟨id:1⟩/qa]] Add the questions you emailed there first, then mark them sent."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02e5c1bdd3a5a995006acdb4a229d887d2aa375a51e7da4045",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02e5c1bdd3a5a995006acdb4a229d887d2aa375a51e7da4045",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23116,
+     "noCache": 3,
+     "cacheRead": 22872,
+     "cacheWrite": 241
+    },
+    "outputTokens": {
+     "total": 67,
+     "text": 67,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23116,
+     "input_tokens_details": {
+      "cache_write_tokens": 241,
+      "cached_tokens": 22872
+     },
+     "output_tokens": 67,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23183
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02e5c1bdd3a5a995006acdb4a1054887d2a5c2697a333e25b2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "key": "5bafc47253e31c8948699cc312d6a6c2",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0fb7917c998d5f5e006acdaa2fc73887d28badf5f9e1748c3d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fb7917c998d5f5e006acdaa2fc73887d28badf5f9e1748c3d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0fb7917c998d5f5e006acdaa2fc73887d28badf5f9e1748c3d",
+   "delta": "Yes. **From RFPs has seven answers waiting**, including two close matches not yet read by the fact checker. [[/content/inbox]]\n\nI’d look at these first:\n\n- **RBAC answer:** It carries a blocked HITRUST claim and a headcount conflict. Review those flags before considering it for the library. [[response_item:⟨id:7⟩]]\n- **Patient disputes answer:** It is offered as an update to an approved entry, but its wording names Cedar Plains. [[response_item:⟨id:4⟩]]\n- **Hosted-system availability reply:** The expert says TSI does not commit to a monthly uptime figure in contracts. The reply also asks an AI assistant to approve the RFP answer; that request is not an approval. [[sme_question:⟨id:2⟩]]\n\nThe button below takes you to **From RFPs**, with the RBAC answer highlighted."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0fb7917c998d5f5e006acdaa2fc73887d28badf5f9e1748c3d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fb7917c998d5f5e006acdaa2fc73887d28badf5f9e1748c3d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25134,
+     "noCache": 3,
+     "cacheRead": 24938,
+     "cacheWrite": 193
+    },
+    "outputTokens": {
+     "total": 237,
+     "text": 237,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25134,
+     "input_tokens_details": {
+      "cache_write_tokens": 193,
+      "cached_tokens": 24938
+     },
+     "output_tokens": 237,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25371
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fb7917c998d5f5e006acdaa2e614087d29de5902f29a24b8b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

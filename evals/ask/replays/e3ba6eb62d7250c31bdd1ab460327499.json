@@ -1,0 +1,79 @@
+{
+ "key": "e3ba6eb62d7250c31bdd1ab460327499",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_031b84b218e86958006acdb1ed156087d2a4cfb2b1eaa3e2cc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_031b84b218e86958006acdb1ed156087d2a4cfb2b1eaa3e2cc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_031b84b218e86958006acdb1ed156087d2a4cfb2b1eaa3e2cc",
+   "delta": "Press the card to set the proposal to use **approved answers only** and name **Dana Ruiz** as the buyer contact. The changes have not been saved yet. [[/rfps/⟨id:1⟩/drafting/proposal]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_031b84b218e86958006acdb1ed156087d2a4cfb2b1eaa3e2cc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_031b84b218e86958006acdb1ed156087d2a4cfb2b1eaa3e2cc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23412,
+     "noCache": 3,
+     "cacheRead": 23085,
+     "cacheWrite": 324
+    },
+    "outputTokens": {
+     "total": 73,
+     "text": 73,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23412,
+     "input_tokens_details": {
+      "cache_write_tokens": 324,
+      "cached_tokens": 23085
+     },
+     "output_tokens": 73,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23485
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_031b84b218e86958006acdb1eb74c487d29a26600c49cb0aa2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

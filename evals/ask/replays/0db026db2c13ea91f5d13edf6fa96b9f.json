@@ -1,0 +1,99 @@
+{
+ "key": "0db026db2c13ea91f5d13edf6fa96b9f",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_00a51bc27d9ed57d006acdb28d56c487d2a92d06766ecc0ede:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_00a51bc27d9ed57d006acdb28d56c487d2a92d06766ecc0ede",
+     "reasoningEncryptedContent": "gAAAAABqzbKN16863jUN8rXnNLP_Meh4iArlAl3lFd8RJGbhOPoYXcEod3Nea9K2vTvVkoB3VARbpF93F4UoOFhEV7S7iE71MYNFvg_iFb21k0YZhgxuvJJirauNJbk5_VfpFXc6hzAERRqbOxmZftWgxU3bvcQy6ZIu1AJtUZ3vrjbIioa1j2L_QnjxyzaE-imRImYLvWIpfKfTBgu17vze4Tvu5w3LFbnyr3XL5Mh2r5S13XM0J7OZd2meeo_GQP9_pKa5J4Q7boCsXRmcOG8Ar-1jYvqHw3DbHu1BZOI7Byx6PIR90me1PKNMZrV3uA0iAYgKrhLMaN_D2ZOh76AinOiphp5bLGJXMqKRUFqi7UcfuStGCL8whw41fXJXskFwQRBjUEoDgsIiBzvi2_ZdRfQD_8oLjMSx6wucdY8v62DhGptCR6jVfvU7vWvj_4N5SCIDfIMD6sUpzu-CKHlrJnAdwuCl6JygeAEGnRpp8gL7IGBIINhyYpNwwSWUx1xnJk_zBoF_I858KXPEPM9FR8geHh88VjLJoC4TPGUWy-VGbfJ2nW-5Nkd3icAqFcWnE0rWx8XKUGPJ0zYC2a1qfnOwn-Gk2GeKgp2sZatD6WFuwAtrCRlXI2sacSii3yiWp_7243GyLVnwMfmM5_3M7TeNNrwjruvG-kalvMPS0Gl2WLqpHYiG9nyeSdKCX-Rg_FQgMGIwkUsQ-uk9OTQo0XWlq3dGlriLGLbVP34P1VGEzsceLGpZzVeV85re-fX6tEV5G8-liXbFfmLYMNelXgs13GXG0UQK7Co0t_8megkzjiLHXEpUYBHzE5jYJ5dtgtc0By5MwdQvQSXgb3ce0U9bsKIWvcErLFMKwLujWGa-2gWG3yu19aGJfEsFhS-bHxYDHNIyGkK1RUXJwXtbYdXFRRaeb9tru_COOeIySJkAa5epuGeHc-wfdL3fwphbo8zqQVrCTaUzY9EH2VMQmsTUv80O3YU0x-aF4vVCfVeVdd_8akbGVZO44e3BVO1VyB4GIOTc9ENTTLmrAdPWEuU2Dvw-uSUtY4RjBbYuPeudIXD00sej3YQcFDPuOFvW_WtpUl2jvB3yBVHRPtvf3THC5gEzgRCBTOaoTWGPPb0FHfJfMe7U3js2GuuDX4iyyTu7tGatSr7K2haGtJplGPXzpGZedtd6UqprJVL3Ps6Bsm8JTxYI2NbvIzQXOTRNmd0fpEt5"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_00a51bc27d9ed57d006acdb28d56c487d2a92d06766ecc0ede:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_00a51bc27d9ed57d006acdb28d56c487d2a92d06766ecc0ede",
+     "reasoningEncryptedContent": "gAAAAABqzbKN_fdd28pFoNN58ktuXecSdDJv27WI0-8UQVrWDIx6oOS2D32fcGHzDqAaY6H5h8QQaWBRs8qYLQBqncddRPFjakiwOWELsx0-uvm4G-G6L6vMj6fzgsolIHc4xpUemRblSe4Pv-XC-Hj8KyLhc8wBBggXY3tI24e9ijjrTAvMceSLBZpAf9Ti0sMp63F61pcILGVtmSMDa76HBp7K1uuV14J6azIbgF4oO_E6q6KfDlOUOaspVXvF8wqxRbwawRzBCf3xIYK_DRdzoJWXc4f096FFMGfhnl0x_gTyeap6BnPHhc_nsffBn6NDOnhsqB5Tbgv5Z0RcZQ3qbUFe4ZB43q1mSqjjK2Ph9dWH8lLhnzXmbk1AQ_aTCo8ntiDyxNgXiqlW8dKKgiqWbL7fXkBiLsnDDXTczaGQlYPt74h0XV6fc8exm3XbwfKM7NIhqZCHjf3uzVQ8F2sfJSSboEpUyMo0ugensv-EKa8DLVgRrT2AKN7Jq2JF21cwF_ruF1WyNsAJHVIwFU5AzN9vbNX3bO8Ma6LMh7-qdDH4Y7RreyylhOf4dC-_IIyPafAfOHw-jd9dKEGOlRskWCPVcn3Hu9XkRBRhLXxDHgqd5b8JP_ilz0hOTbL9GIZzwQUBLduPFGsg2Zgaulufr61mMBNVWhw6PGHnSbEkQg-DdYtXTJvKVlF3-iUo8cAdmShARMBIUgl2O3stT052JM-_iXWrtsAo_TWhBXbxqiZDGDtcKChJv46uwXQ3SDAjq0Hc44G4yBjKuOzcMklRaUMLy6s0Xaw3Ta_6EFwTcNkM3tG7ms25dx9ugC_0iwgAWrkICHd_hUTfV_ZbdTcDtrZB2qIm_qkB824WF7aigTk0QVmfnpvsYhOEK3-rqNpCzxd6bB4ipFuU1EjWx0glHhMIJYQRwB7BFncX4k8pHa-aN1B7-pMqiW052kW6h2gBOpDEiLvXo2LI8PW9s8iyrpvLiWQzhpP176qhTvn060eo1PZytqRfmMwIeuRqbMOus5_ZTwSehPzV8zKX6PCZ6rvGA8JJnrjcgpvSlaiZt5pPAYUSW66cBMlb0oCy7p9a1I569l2vmMahuwfYIdt_F5Me4L_dtLvkOMHAl4IN7DV7bndOQeBfx45xcSRd4gEDkUKig17HHm6lpe9kyZE6XEdqsfkaMpyHNGwGehcuxFN5YKs01PwpiGD7infKpZldupdd2hxvdWvXBHoKD_GS-WRfWMZohvND7_xtUOkYcAKz6rARSSvoQHaNfK_VPkz_MLsoF01zlmsphbAKN68SorRjsoc6TMg5MJV7OlhRGLZt0atOhAhmrEmF7DBXN6PZuFr7mgjlujn2Bouv1tD17sg8-pddsgJhKDIm1cTVImyFTRfcYkF3jjMtwiVaM19x9o_X0TBSG8MqX2hieWvhyn3keEJPNwKx-2sPj6vos2i4sBUYojnGj2jVAGMRp1g7uJxRrnBhlZfda73PHWyixwGIbPfSeMezR1f2duXw7Q6ZQK2NyhQdjKnnwA04CPMAsE4iKRtKDLKuezMdYHYunSClL4KkO5cgNIMUP516coGgj9aQThTAe5bEj8epn5q9GVRW4Av7DZnAW2d6B79BcwOayUtIXgWWZl8-lW9ZsTMYmou9XNhflSdPys8EsUol2QRYHv6i_-QKqruRnEofSvsjUWAtq0veRL2BldPbjguXreIYzqOxVJMWCNai504LBePnopq3PrG2J95oUvFr4nut1KMLtxPAjvNHPC-jlu3BIuJ2bycBt0Eb7frun6m_zyf9gxftCjt1c-PV8H160kTD0STHjwjdHjxIU5dba_kohmR_xZ7ihgeLHKRrBF-8EQx0vHdORsPvsdFp7Sz_COk3rDASXsBi2HxDIyNCRb86fkYTZJ3w7q4xqhU-uGO66JV_TmjMo1fGDxmWViUCGfjdoNh9CXw76dUZ0AUyWLF3cgEnQRbiyd0iIO6KWWKJo9g5sHfPby9LT8IDVG4BPJ5f9UV49d0_RIUhl2E5EoF8v0VjGmg="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_J4suKn14jJjZ6C2dIZancsmd",
+   "toolName": "intake_create"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_J4suKn14jJjZ6C2dIZancsmd",
+   "delta": "{\"source_channel\":\"sales_forward\",\"subject\":\"RFP 26-114 Claims recovery services for Harbor County\",\"source_name\":\"Harbor County Purchasing\",\"sender_name\":\"Harbor County Purchasing\",\"sender_email\":\"bids@harbor.example.gov\",\"notes\":null,\"files\":null}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_J4suKn14jJjZ6C2dIZancsmd"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_J4suKn14jJjZ6C2dIZancsmd",
+   "toolName": "intake_create",
+   "input": "{\"source_channel\":\"sales_forward\",\"subject\":\"RFP 26-114 Claims recovery services for Harbor County\",\"source_name\":\"Harbor County Purchasing\",\"sender_name\":\"Harbor County Purchasing\",\"sender_email\":\"bids@harbor.example.gov\",\"notes\":null,\"files\":null}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_00a51bc27d9ed57d006acdb28dd8b087d29fe91b6620f14430"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23561,
+     "noCache": 3,
+     "cacheRead": 22660,
+     "cacheWrite": 898
+    },
+    "outputTokens": {
+     "total": 118,
+     "text": 73,
+     "reasoning": 45
+    },
+    "raw": {
+     "input_tokens": 23561,
+     "input_tokens_details": {
+      "cache_write_tokens": 898,
+      "cached_tokens": 22660
+     },
+     "output_tokens": 118,
+     "output_tokens_details": {
+      "reasoning_tokens": 45
+     },
+     "total_tokens": 23679
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00a51bc27d9ed57d006acdb28c201887d2bcfb3c727627c869",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
