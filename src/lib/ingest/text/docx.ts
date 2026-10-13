@@ -6,7 +6,7 @@ import { checkZip, DOCX_LIMITS } from "../zip-guard";
 import type { ExtractedChunk } from "./types";
 
 /** mammoth builds the whole document in memory; past this much text it can exhaust the heap, which no catch survives (D-054). */
-const MAMMOTH_MAX_BYTES = 32 * 1024 * 1024;
+export const MAMMOTH_MAX_BYTES = 32 * 1024 * 1024;
 /** Neil's largest export file has about 14,000 blocks; three million tiny ones held a gigabyte (D-054). */
 const MAX_BLOCKS = 200_000;
 
@@ -69,7 +69,7 @@ async function extractWithMammoth(filePath: string): Promise<ExtractedChunk[]> {
 }
 
 /** Depth-tracked scan for direct-child block elements matching `tagPattern`. Safe against nested same-name tags (e.g. a table inside a table cell). */
-function topLevelBlocks(html: string, tagPattern: RegExp): { tag: string; inner: string }[] {
+export function topLevelBlocks(html: string, tagPattern: RegExp): { tag: string; inner: string }[] {
   // Names may carry a namespace ("w:p"): without the colon the raw-XML fallback found no blocks at all.
   const tagRe = /<(\/?)([a-zA-Z][\w:.-]*)\b[^>]*?(\/?)>/g;
   const VOID = new Set(["br", "img", "hr", "meta", "link", "input"]);
@@ -138,7 +138,7 @@ function htmlTableToText(tableHtml: string): string {
 }
 
 const HTML_ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
-function stripHtml(html: string): string {
+export function stripHtml(html: string): string {
   return html
     .replace(/<[^>]+>/g, " ")
     .replace(/&(#\d+|#x[0-9a-f]+|[a-z]+);/gi, (_m, code: string) => {
@@ -190,7 +190,7 @@ function extractFromDocumentXml(xml: string): ExtractedChunk[] {
 }
 
 const XML_ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
-function wordRunsToText(xml: string): string {
+export function wordRunsToText(xml: string): string {
   const parts: string[] = [];
   for (const t of matchAll(xml, /<w:t\b[^>]*>([\s\S]*?)<\/w:t>/g)) {
     parts.push(t[1].replace(/&(#\d+|#x[0-9a-f]+|[a-z]+);/gi, (m, code: string) => XML_ENTITIES[code.toLowerCase()] ?? m));
@@ -202,7 +202,7 @@ function wordRunsToText(xml: string): string {
 // No new dependency. DOCX is a plain (non-zip64, non-encrypted) zip archive;
 // this reads just the one entry we need via the central directory.
 // ponytail: no zip64 support — fine for the office documents this module handles.
-function readZipEntryText(buf: Buffer, entryName: string): string | null {
+export function readZipEntryText(buf: Buffer, entryName: string): string | null {
   const EOCD_SIG = 0x06054b50;
   const CENTRAL_SIG = 0x02014b50;
   let eocd = -1;
