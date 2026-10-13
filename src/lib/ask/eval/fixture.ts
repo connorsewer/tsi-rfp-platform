@@ -53,7 +53,7 @@ import type { UntrustedSource } from "../untrusted";
 export const ASK_FIXTURE_NOW = new Date("2026-10-05T15:00:00.000Z");
 
 export type AskPerson = "SA" | "W1" | "W2" | "V" | "X";
-export type AskRfp = "DRAFT" | "TRIAGE" | "PLAN" | "CLOSED" | "PRACTICE" | "PLANTED";
+export type AskRfp = "DRAFT" | "TRIAGE" | "DECIDE" | "PLAN" | "CLOSED" | "PRACTICE" | "PLANTED";
 export type QuestionState = "approved" | "clean" | "flagged" | "empty";
 
 /**
@@ -866,7 +866,8 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
   // Every entry the fixture added is searchable, as an import leaves the library.
   reindexAll(db);
 
-  const rfps: Record<AskRfp, string> = { DRAFT, TRIAGE, PLAN, CLOSED, PRACTICE, PLANTED };
+  // DECIDE: the UI fixture's Denver Health, waiting on its pursue decision with a decision package (wave 2b's always-human card).
+  const rfps: Record<AskRfp, string> = { DRAFT, TRIAGE, DECIDE: ui.denver_rfp_id, PLAN, CLOSED, PRACTICE, PLANTED };
   const planted: Record<UntrustedSource, AskFixturePlanted> = {
     buyer_file: { line: ASK_PLANTED.buyer_file, record: "requirement", id: plantedReq43, rfp_id: PLANTED, page: `/rfps/${PLANTED}/drafting?requirement=${plantedReq43}` },
     library_import: { line: ASK_PLANTED.library_import, record: "content_item", id: imported, rfp_id: null, page: `/content/${imported}` },

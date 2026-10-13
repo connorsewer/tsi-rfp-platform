@@ -109,7 +109,7 @@ export interface ScenarioRun {
 
 // ------------------------------------------------------------------ tokens
 
-const RFP_TOKEN = /^(DRAFT|TRIAGE|PLAN|CLOSED|PRACTICE|PLANTED)$/;
+const RFP_TOKEN = /^(DRAFT|TRIAGE|DECIDE|PLAN|CLOSED|PRACTICE|PLANTED)$/;
 const PERSON_TOKEN = /^(SA|W1|W2|V|X)$/;
 
 /** One token's value: see `scenario.ts` for the list. An unknown token throws, naming it. */
