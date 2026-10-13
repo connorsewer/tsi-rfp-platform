@@ -154,7 +154,7 @@ export function DebriefForm({
             </div>
           </div>
           <p id={`${ids}-price-help`} className={HELP}>
-            The price or fee with its unit in words, as the notice says it: 18% contingency, $4.10 per account.
+            As the notice says it, with the unit in words.
           </p>
           {from &&
             (suggested && filled ? (
