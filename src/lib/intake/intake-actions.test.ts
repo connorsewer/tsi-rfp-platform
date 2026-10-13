@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { mintCard, press } from "@/lib/actions/cards";
+import { cardViews, mintCard, press } from "@/lib/actions/cards";
 import { checkAction, runAction, type ActionDef } from "@/lib/actions/define";
 import type { Principal } from "@/lib/actions/principal";
 import { REGISTRY } from "@/lib/actions/registry";
@@ -114,8 +114,120 @@ describe("recording an intake outcome (intake_review)", () => {
 
   it("asks why an item closes, and says what an outcome that moves files needs", async () => {
     const { db, id } = setup();
-    expect(await def("intake_review").preview!({ intake_event_id: id, review_outcome: "passed_before_zoho", reason: "" }, { db, principal: JOANNA })).toMatchObject({ ok: false, message: "Closing an intake event needs a reason. Say why it is not a fit." });
+    expect(await runAction(def("intake_review"), BUTTON, { intake_event_id: id, review_outcome: "passed_before_zoho", reason: "" }, { db })).toMatchObject({ ok: false, message: "Closing an intake event needs a reason. Say why it is not a fit." });
     expect(await runAction(def("intake_review"), BUTTON, { intake_event_id: id, review_outcome: "added_to_rfp", reason: "" }, { db })).toMatchObject({ ok: false, message: expect.stringContaining("has its own fields") });
+  });
+});
+
+describe("an intake outcome on Ask's always-human card (WO-ask step 3, 2b)", () => {
+  /** Joanna at her own card: the press route gives each press its own correlation id. */
+  const maker: Principal = { ...JOANNA, via: "button", correlation_id: "press-1" };
+  const review = def("intake_review");
+  const minted = async (s: ReturnType<typeof setup>) => {
+    const r = await mintCard(s.db, review, JOANNA, { intake_event_id: s.id });
+    if (!r.ok) throw new Error(r.message);
+    return r.card_id;
+  };
+  /** What the act wrote as Joanna, past the card's own events. */
+  const byJoanna = (s: ReturnType<typeof setup>) =>
+    s.db
+      .select()
+      .from(S.workflow_events)
+      .where(eq(S.workflow_events.actor_id, "joanna.neal"))
+      .all()
+      .filter((e) => !e.event_type.startsWith("proposed_change."));
+
+  it("is drawn from the item alone, offering the outcomes and people the outcome form offers, the classifier's read only suggested", async () => {
+    const s = setup();
+    const ctx = { db: s.db, principal: JOANNA };
+    const drawn = await review.preview!({ intake_event_id: s.id }, ctx);
+    expect(drawn).toMatchObject({ says: 'Record an outcome for "RFP: claims services for Acme Health" under your name', from: "intake_email" });
+    expect(Object.keys("versions" in drawn ? drawn.versions : {}).sort()).toEqual([`intake_events:${s.id}`, `intake_offers:${s.id}`]);
+    const offers = "offers" in drawn ? drawn.offers : undefined;
+    expect(offers?.review_outcome).toEqual({
+      options: [
+        { value: "routed", label: "Route to an owner" },
+        { value: "parked", label: "Park" },
+        { value: "deleted_untracked", label: "Close, not tracked", hint: "Not an opportunity: junk, or no fit for TSI." },
+        { value: "passed_before_zoho", label: "Close, passed before the CRM", hint: "A real bid TSI chose not to pursue, closed before it reached the CRM." },
+      ],
+      suggested: null,
+    });
+    expect(offers?.routed_to?.options?.map((o) => [o.value, o.label])).toEqual([
+      ["p-joanna", "Joanna Neal"],
+      ["p-neil", "Neil Brooks"],
+    ]);
+    s.db.update(S.intake_events).set({ classification: "potential_fit", recommended_action: "park" }).run();
+    expect(await review.preview!({ intake_event_id: s.id }, ctx)).toMatchObject({ offers: { review_outcome: { suggested: "parked" } } });
+    // Converting is its own act: the card suggests nothing it doesn't offer.
+    s.db.update(S.intake_events).set({ recommended_action: "create_rfp_record" }).run();
+    expect(await review.preview!({ intake_event_id: s.id }, ctx)).toMatchObject({ offers: { review_outcome: { suggested: null } } });
+    s.db.update(S.intake_events).set({ review_outcome: "parked" }).run();
+    expect(await review.preview!({ intake_event_id: s.id }, ctx)).toMatchObject({ says: 'Change the outcome of "RFP: claims services for Acme Health" under your name' });
+  });
+
+  it("refuses an item that is gone, closed or already on an RFP", async () => {
+    const s = setup();
+    const ctx = { db: s.db, principal: JOANNA };
+    expect(await review.preview!({ intake_event_id: "ie-gone" }, ctx)).toMatchObject({ ok: false, message: expect.stringContaining("can't be found") });
+    s.db.update(S.intake_events).set({ review_outcome: "passed_before_zoho" }).run();
+    expect(await review.preview!({ intake_event_id: s.id }, ctx)).toMatchObject({ ok: false, code: "invalid_input" });
+  });
+
+  it("is made with the person's fields empty, and refuses an outcome, a person or a reason Ask names", async () => {
+    const s = setup();
+    for (const held of [{ review_outcome: "parked" }, { routed_to: "p-neil" }, { reason: "Not a fit." }]) {
+      expect(await mintCard(s.db, review, JOANNA, { intake_event_id: s.id, ...held })).toMatchObject({ ok: false, message: expect.stringMatching(/is the person's to fill on the card/) });
+    }
+    const id = await minted(s);
+    expect(s.db.select().from(S.proposed_changes).where(eq(S.proposed_changes.proposed_change_id, id)).get()?.action_input).toEqual({ intake_event_id: s.id });
+    const view = (await cardViews(s.db, JOANNA, [JOANNA.correlation_id]))[id];
+    expect(view.person?.map((f) => [f.name, f.label, f.kind, f.required, f.when ?? null])).toEqual([
+      ["review_outcome", "Outcome", "choice", true, null],
+      ["routed_to", "Who it goes to", "choice", true, { field: "review_outcome", is: ["routed"] }],
+      ["reason", "Reason", "words", false, null],
+    ]);
+  });
+
+  it("records the person's outcome as theirs via Ask, refusing a press with nothing picked, an outcome or a person not offered, or a close with no reason", async () => {
+    const s = setup();
+    const id = await minted(s);
+    const pressing = (edits: Record<string, unknown>) => press(s.db, maker, { card_id: id, decision: "accepted", edits });
+    expect(await pressing({ reason: "x" })).toMatchObject({ ok: false, message: 'Nothing was recorded: nothing is picked for "Outcome". Pick one and press again.' });
+    expect(await pressing({ review_outcome: "converted_to_rfp_opportunity" })).toMatchObject({ ok: false, message: expect.stringMatching(/the card doesn't offer that change/) });
+    expect(await pressing({ review_outcome: "routed" })).toMatchObject({ ok: false, message: 'Nothing was recorded: nothing is picked for "Who it goes to". Pick one and press again.' });
+    expect(await pressing({ review_outcome: "routed", routed_to: "p-nobody" })).toMatchObject({ ok: false, message: expect.stringMatching(/the card doesn't offer that change/) });
+    // The reason a close needs is the run's to ask for, in its own words.
+    expect(await pressing({ review_outcome: "passed_before_zoho" })).toMatchObject({ ok: false, message: expect.stringContaining("Closing an intake event needs a reason. Say why it is not a fit.") });
+    expect(s.itemOf()?.review_outcome).toBeNull();
+    expect(await pressing({ review_outcome: "passed_before_zoho", reason: "Outside our lines." })).toMatchObject({ ok: true });
+    expect(s.itemOf()).toMatchObject({ review_outcome: "passed_before_zoho", reviewed_by: "joanna.neal" });
+    expect(byJoanna(s).length).toBeGreaterThan(0);
+    for (const e of byJoanna(s)) expect(e.metadata, e.event_type).toMatchObject({ via: "ask", turn_id: JOANNA.correlation_id, rationale_from: "typed" });
+  });
+
+  it("asks who it goes to only once the person picks routing, and sends no person for any other outcome", async () => {
+    const s = setup();
+    const id = await minted(s);
+    const ran: Record<string, unknown>[] = [];
+    const watching = (name: string) => (name === "intake_review" ? { ...review, run: (i: Record<string, unknown>, ctx: Parameters<ActionDef["run"]>[1]) => (ran.push(i), review.run(i, ctx)) } : def(name as keyof typeof REGISTRY));
+    expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { review_outcome: "parked", routed_to: "p-neil" } }, watching)).toMatchObject({ ok: true });
+    expect(ran).toEqual([expect.not.objectContaining({ routed_to: "p-neil" })]);
+    expect(s.itemOf()?.review_outcome).toBe("parked");
+    for (const e of byJoanna(s)) expect(e.metadata, e.event_type).not.toHaveProperty("routed_to");
+  });
+
+  it("hands the route link a press makes to the card's maker alone, never to the card or an event", async () => {
+    const s = setup();
+    const id = await minted(s);
+    const r = await press(s.db, maker, { card_id: id, decision: "accepted", edits: { review_outcome: "routed", routed_to: "p-neil", reason: "Claims is Neil's." } });
+    expect(r).toMatchObject({ ok: true, link: { path: expect.stringMatching(/^\/r\//) } });
+    const path = r.ok && r.link ? r.link.path : "";
+    expect(r.ok && r.result).not.toHaveProperty("path");
+    expect(s.itemOf()?.review_outcome).toBe("routed");
+    expect(byJoanna(s).map((e) => e.metadata)).toContainEqual(expect.objectContaining({ routed_to: "p-neil", via: "ask" }));
+    expect(JSON.stringify(s.db.select().from(S.proposed_changes).where(eq(S.proposed_changes.proposed_change_id, id)).get())).not.toContain(path);
+    expect(JSON.stringify(s.db.select().from(S.workflow_events).all())).not.toContain(path);
   });
 });
 
