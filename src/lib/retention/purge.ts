@@ -6,7 +6,7 @@ import { policy, type PolicyValue } from "@/config/policy";
 import { defineJobKind, enqueue } from "@/lib/chain/queue";
 import type { Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
-import { ai_runs, document_chunks, intake_events, jobs, prompts, review_requests, rfp_opportunities, sessions, settings } from "@/lib/domain/schema";
+import { ai_runs, document_chunks, document_passages, intake_events, jobs, prompts, review_requests, rfp_opportunities, sessions, settings } from "@/lib/domain/schema";
 import { prune as pruneAsk } from "@/lib/ask/store";
 import { CLOSED_STATES } from "@/lib/rfp/lifecycle";
 import { dayInZone, teamZone, zonedWallToUtc } from "@/lib/time/zone";
@@ -89,7 +89,12 @@ function category(db: Db, c: Category, cutoff: string, dirs: { exports: string; 
         .from(rfp_opportunities)
         .where(and(inArray(rfp_opportunities.lifecycle_state, [...CLOSED_STATES] as (typeof rfp_opportunities.$inferSelect.lifecycle_state)[]), lt(rfp_opportunities.updated_at, cutoff)));
       const where = inArray(document_chunks.rfp_id, closed);
-      return { count: () => countOf(db, document_chunks, where), remove: () => db.delete(document_chunks).where(where).run().changes };
+      // The passages a file was cut into (parsing step 1) hold the same words, so they go with it.
+      const passages = inArray(document_passages.rfp_id, closed);
+      return {
+        count: () => countOf(db, document_chunks, where) + countOf(db, document_passages, passages),
+        remove: () => db.delete(document_chunks).where(where).run().changes + db.delete(document_passages).where(passages).run().changes,
+      };
     }
     case "export_files": {
       const old = () => oldFiles(dirs.exports, new Date(cutoff).getTime());

@@ -35,17 +35,32 @@ const mb = (bytes: number) => Math.round(bytes / (1024 * 1024));
  * is ended when the process grows past `memoryLimitMb` or the read passes `timeoutMs`, so a
  * decompression bomb is refused in words instead of exhausting the server.
  */
-export async function extractPdfText(filePath: string, opts: { memoryLimitMb?: number; timeoutMs?: number } = {}): Promise<PdfExtractionResult> {
+export async function extractPdfText(filePath: string, opts: PdfWorkerLimits = {}): Promise<PdfExtractionResult> {
+  const m = await runPdfWorker<{ chunks: ExtractedChunk[]; page_count: number; capped: boolean }>(WORKER, filePath, opts);
+  return { chunks: m.chunks, page_count: m.page_count, capped: m.capped };
+}
+
+export interface PdfWorkerLimits {
+  memoryLimitMb?: number;
+  timeoutMs?: number;
+}
+
+/**
+ * Runs a PDF-reading script (`worker`, a plain .mjs beside this file's) on `filePath` in a worker
+ * thread under this file's limits: size, pages, characters, memory and time. The script posts one
+ * message, `{ ok: true, ...result }` or `{ ok: false, message }`. The passage reader uses it too.
+ */
+export async function runPdfWorker<T>(worker: string, filePath: string, opts: PdfWorkerLimits = {}): Promise<T> {
   const size = fs.statSync(filePath).size;
   if (size > MAX_PDF_BYTES) throw new Error(`This PDF is ${mb(size)} MB. The app reads PDFs up to ${mb(MAX_PDF_BYTES)} MB; split it and add the parts.`);
   const limitMb = opts.memoryLimitMb ?? PDF_MEMORY_LIMIT_MB;
   const timeoutMs = opts.timeoutMs ?? PDF_TIME_LIMIT_MS;
 
-  return new Promise<PdfExtractionResult>((resolve, reject) => {
+  return new Promise<T>((resolve, reject) => {
     const baseline = process.memoryUsage.rss();
     // The thread imports the file as is from src/. Handed a path, the Next build bundles it, and
     // bundled pdfjs-dist can't find the files it loads at run time.
-    const worker = new Worker(`import(${JSON.stringify(pathToFileURL(WORKER).href)})`, {
+    const thread = new Worker(`import(${JSON.stringify(pathToFileURL(worker).href)})`, {
       eval: true,
       workerData: { filePath, maxPages: MAX_PDF_PAGES, maxPageChars: MAX_PDF_PAGE_CHARS, maxTotalChars: MAX_PDF_TOTAL_CHARS },
       // The heap ceiling catches runaway objects; the watch below catches unpacked buffers, which live outside it.
@@ -59,7 +74,7 @@ export async function extractPdfText(filePath: string, opts: { memoryLimitMb?: n
       clearTimeout(timer);
       fn();
     };
-    const refuse = (message: string) => finish(() => void worker.terminate().finally(() => reject(new Error(message))));
+    const refuse = (message: string) => finish(() => void thread.terminate().finally(() => reject(new Error(message))));
     const tooBig = "This PDF unpacks to more than the app can read safely, so it wasn't read. It may be damaged. Save it again as a new PDF (Print to PDF works) and add that copy.";
 
     const watch = setInterval(() => {
@@ -67,14 +82,14 @@ export async function extractPdfText(filePath: string, opts: { memoryLimitMb?: n
     }, 20);
     const timer = setTimeout(() => refuse(`This PDF took more than ${Math.round(timeoutMs / 60_000) || 1} minutes to read, so it wasn't read. Split it and add the parts.`), timeoutMs);
 
-    worker.on("message", (m: { ok: true; chunks: ExtractedChunk[]; page_count: number; capped: boolean } | { ok: false; message: string }) =>
+    thread.on("message", (m: ({ ok: true } & T) | { ok: false; message: string }) =>
       finish(() => {
-        void worker.terminate();
-        if (m.ok) resolve({ chunks: m.chunks, page_count: m.page_count, capped: m.capped });
+        void thread.terminate();
+        if (m.ok) resolve(m);
         else reject(new Error(m.message));
       }),
     );
-    worker.on("error", (err: Error & { code?: string }) => finish(() => reject(err.code === "ERR_WORKER_OUT_OF_MEMORY" ? new Error(tooBig) : err)));
-    worker.on("exit", (code) => finish(() => reject(new Error(`The PDF reader stopped (exit ${code}) before it finished.`))));
+    thread.on("error", (err: Error & { code?: string }) => finish(() => reject(err.code === "ERR_WORKER_OUT_OF_MEMORY" ? new Error(tooBig) : err)));
+    thread.on("exit", (code) => finish(() => reject(new Error(`The PDF reader stopped (exit ${code}) before it finished.`))));
   });
 }

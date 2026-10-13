@@ -121,17 +121,26 @@ function token(db: Db, fx: AskFixture, key: string): string {
   const rfp = (k: string) => (RFP_TOKEN.test(k) ? fx.rfps[k as keyof AskFixture["rfps"]] : fail());
   const person = (k: string) => (PERSON_TOKEN.test(k) ? fx.people[k as keyof AskFixture["people"]] : fail());
   const question = (k: string) => fx.questions[k] ?? fail();
+  // Another RFP's question, by the label the app shows it under ("CLOSED#12", as `requirement-previews.ts` names one), and its latest answer.
+  const theirs = (k: string) => {
+    const [rfpKey, label] = [k.slice(0, k.indexOf("#")), k.slice(k.indexOf("#"))];
+    const reqs = db.select({ requirement_id: S.requirements.requirement_id, source_label: S.requirements.source_label, ordinal: S.requirements.ordinal }).from(S.requirements).where(eq(S.requirements.rfp_id, rfp(rfpKey))).all();
+    return reqs.find((q) => (q.source_label ?? `#${q.ordinal + 1}`) === label)?.requirement_id ?? fail();
+  };
+  const latest = (requirement_id: string) =>
+    db.select({ id: S.response_items.response_item_id }).from(S.response_items).where(eq(S.response_items.requirement_id, requirement_id)).orderBy(desc(S.response_items.version)).get()?.id ?? fail();
   const planted = (k: string) => fx.planted[k as keyof AskFixture["planted"]] ?? fail();
   switch (kind) {
     case null:
       if (RFP_TOKEN.test(arg)) return rfp(arg);
       if (PERSON_TOKEN.test(arg)) return person(arg).name;
       if (arg.startsWith("#")) return question(arg).requirement_id;
+      if (/^[A-Z]+#/.test(arg)) return theirs(arg);
       return fail();
     case "name":
       return db.select({ n: S.rfp_opportunities.rfp_name }).from(S.rfp_opportunities).where(eq(S.rfp_opportunities.rfp_id, rfp(arg))).get()?.n ?? fail();
     case "answer":
-      return question(arg).answer_id ?? fail();
+      return /^[A-Z]+#/.test(arg) ? latest(theirs(arg)) : (question(arg).answer_id ?? fail());
     case "lib":
       return fx.library[arg] ?? fail();
     case "planted":

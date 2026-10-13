@@ -8,18 +8,22 @@ import { extractXlsxText } from "./text/xlsx";
 import { extractPlainText } from "./text/plain";
 import type { ExtractedChunk } from "./text/types";
 import { recordEvent } from "@/lib/domain/events";
+import { readPassages, type FileCoverage } from "./passages/store";
 
 export interface ExtractTextResult {
   chunk_count: number;
   method?: string;
   page_count?: number;
   capped?: boolean;
+  /** Parsing step 1: the file cut into passages, and whether they hold every character read. */
+  passages: FileCoverage;
 }
 
 /**
  * WO-ingest step 5. Dispatches by mime type, writes `document_chunks`, sets
  * `text_extracted_at`, and appends `package_item.text_extracted`. Idempotent:
- * rerunning deletes and rewrites this item's chunks.
+ * rerunning deletes and rewrites this item's chunks. Then cuts the file into passages
+ * (`passages/store.ts`); that read never fails this one, and its outcome rides on the event.
  */
 export async function extractText(
   db: Db,
@@ -67,6 +71,8 @@ export async function extractText(
       .run();
   }
 
+  const passages = await readPassages(db, package_item_id);
+
   const text_extracted_at = new Date().toISOString();
   db.update(package_items)
     .set({ text_extracted_at, ...(page_count != null ? { page_count } : {}) })
@@ -85,8 +91,9 @@ export async function extractText(
       chunk_count: chunks.length,
       ...(method ? { method } : {}),
       ...(capped ? { capped: true } : {}),
+      passages: { status: passages.status, count: passages.passage_count, complete: passages.complete, ...(passages.message ? { message: passages.message } : {}) },
     },
   });
 
-  return { chunk_count: chunks.length, method, page_count, capped };
+  return { chunk_count: chunks.length, method, page_count, capped, passages };
 }

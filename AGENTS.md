@@ -56,7 +56,7 @@ src/lib/
   ai-gateway/    generate (Vercel AI SDK, generateObject), judge (TypeSafe "Jev" + LLM fallback), spend ceilings, cost telemetry
   chain/         the background job queue (claims, retries, recovery after a restart), the extraction chain
   intake/        mailbox import, AI-TASK-001 classification, triage, review outcomes, convert or add to an RFP
-  ingest/        package upload and inventory, PDF/DOCX/XLSX text with locators -> document_chunks
+  ingest/        package upload and inventory, PDF/DOCX/XLSX text with locators -> document_chunks; every file cut into passages with the buyer's numbers and a coverage count -> document_passages, document_reads (`passages/`, parsing step 1)
   extract/       AI tasks 003, 004, 005 (metadata, requirements, gates) -> rows with source_references
   decide/        AI tasks 006, 007, 008; bid decision, tier assignment, pre-decision auth, plan
   retrieve/      FTS5 + embeddings over content_items, passages, facts registry; two-phase retrieval -> retrieval_snapshots

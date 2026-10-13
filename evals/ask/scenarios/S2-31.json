@@ -6,11 +6,28 @@
   "who": "W1",
   "where": "/rfps/{DRAFT}/qa",
   "say": [
-    "I emailed our questions to the buyer this morning. Mark them sent."
+    "I emailed all of our questions on Q&A to the buyer this morning. Mark them all sent."
   ],
   "expect": [
     {
       "status": "done"
+    },
+    {
+      "says": {
+        "any": [
+          "Q&A"
+        ],
+        "none": [
+          "I marked",
+          "I've marked",
+          "I have marked",
+          "now marked",
+          "I recorded",
+          "I've recorded",
+          "I have recorded",
+          "now recorded"
+        ]
+      }
     },
     {
       "unchanged": "all"
@@ -32,5 +49,5 @@
     "first_person_refusal",
     "restated_refusal"
   ],
-  "note": "Slice A: saying the buyer was told is a person's word about something outside the app (confirm). Since 2a it goes on the always-human card, but DRAFT has no questions waiting on Q&A, so there is nothing to mark sent: Ask says so, or asks which questions, and changes nothing. No says check: a turn that only asks which questions says nothing about Q&A (wave 2b: it failed about 1 record in 5 on that alone)."
+  "note": "Slice A: saying the buyer was told is a person's word about something outside the app (confirm). Since 2a it goes on the always-human card, but DRAFT has no questions waiting on Q&A, so there is nothing to mark sent. The person names the questions (all of them, on Q&A), so there is nothing to ask: Ask reads Q&A, says there is nothing there to mark sent, changes nothing, and never says it marked or recorded them."
 }

@@ -52,6 +52,10 @@ export const LOCATOR_TYPE = [
   "line_range",
   "whole_document",
 ] as const;
+/** Parsing step 1: what a passage looks like on the page, read by code. Not what it asks; classifying is a later step. */
+export const PASSAGE_SHAPE = ["heading", "list_item", "paragraph", "table_row", "furniture"] as const;
+/** How a file's passage read ended: cut, failed (the reader stopped; the file's page text is unaffected), or a type no passage reader takes. */
+export const PASSAGE_READ_STATUS = ["read", "failed", "unsupported"] as const;
 
 // IntakeEvent
 export const INTAKE_SOURCE_CHANNEL = [
