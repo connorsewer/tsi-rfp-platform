@@ -11,6 +11,7 @@ import { prune as pruneAsk } from "@/lib/ask/store";
 import { CLOSED_STATES } from "@/lib/rfp/lifecycle";
 import { dayInZone, teamZone, zonedWallToUtc } from "@/lib/time/zone";
 import { CATEGORIES, summary, type Category, type PurgeReport } from "./summary";
+import { DAY_MS } from "@/lib/time/day";
 
 export { CATEGORIES, CATEGORY_WORDS, summary, type Category, type PurgeReport } from "./summary";
 
@@ -26,7 +27,6 @@ const RETENTION_KIND = "retention_purge";
 const STATE_KEY = "retention_last";
 /** After the backup (3 a.m.), so the night's copy still holds what goes. */
 export const RUN_AT = "04:00";
-const DAY_MS = 86_400_000;
 
 
 const VALUE: Record<Category, PolicyValue<number>> = {

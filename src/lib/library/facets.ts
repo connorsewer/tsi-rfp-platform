@@ -9,6 +9,7 @@
  */
 
 import { RETIRED_TRUST } from "./cleanup";
+import { DAY_MS } from "@/lib/time/day";
 
 export const FACET_KEYS = ["shelf", "trust", "cleanup", "lob", "topic", "owner", "type", "origin"] as const;
 export type FacetKey = (typeof FACET_KEYS)[number];
@@ -56,7 +57,6 @@ export const SORT_LABELS: Record<LibrarySort, string> = {
   reviewed: "Least recently reviewed",
 };
 
-const DAY = 86_400_000;
 export const EXPIRING_DAYS = 30;
 
 function facetValues(row: LibraryRow, key: FacetKey): string[] {
@@ -85,7 +85,7 @@ function facetValues(row: LibraryRow, key: FacetKey): string[] {
 function isExpiring(row: LibraryRow, now: Date): boolean {
   if (!row.nextReview) return false;
   const due = new Date(row.nextReview).getTime();
-  return !Number.isNaN(due) && due <= now.getTime() + EXPIRING_DAYS * DAY;
+  return !Number.isNaN(due) && due <= now.getTime() + EXPIRING_DAYS * DAY_MS;
 }
 
 /**

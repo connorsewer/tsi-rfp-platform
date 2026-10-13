@@ -3,6 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { content_items, response_items, type GovernanceFlag } from "@/lib/domain/schema";
 import { expertReply, isExpertReplyId } from "@/lib/retrieve/expert-replies";
 import { restrictedIds, restrictedWords } from "@/lib/library/restricted";
+import { APPROVED_TRUST } from "@/lib/domain/trust-sets";
 
 /**
  * WO-governance item 3. What the cited library items' trust status means for this
@@ -10,7 +11,7 @@ import { restrictedIds, restrictedWords } from "@/lib/library/restricted";
  * (BR-013, always-human list).
  */
 
-const GREEN = new Set(["approved_trusted", "approved_with_conditions"]);
+const GREEN = new Set<string>(APPROVED_TRUST);
 const RED = new Set(["stale", "superseded", "archived", "rejected"]);
 
 export function trustFlags(db: Db, response_item: typeof response_items.$inferSelect): GovernanceFlag[] {

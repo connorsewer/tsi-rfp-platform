@@ -24,6 +24,7 @@ import { Tip } from "@/components/tsi/tip";
 type Item = ContentDetail["item"];
 
 import { TrustChip } from "../trust-chip";
+import { APPROVED_TRUST } from "@/lib/domain/trust-sets";
 
 export { TrustChip };
 
@@ -33,7 +34,7 @@ function dateTime(iso: string): string {
   return d.toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: shownZone() });
 }
 
-const APPROVED = new Set(["approved_trusted", "approved_with_conditions"]);
+const APPROVED = new Set<string>(APPROVED_TRUST);
 
 /**
  * What the old "Can I use it?" cell said that the trust chip doesn't: the conditions, and

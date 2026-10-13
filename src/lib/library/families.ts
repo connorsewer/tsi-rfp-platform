@@ -9,6 +9,7 @@ import { candidatePairs, jaccard, normalize, shingles } from "@/lib/retrieve/ref
 import { readNoul } from "@/lib/ai-gateway/judge-read";
 import { plainText } from "@/lib/text/rich";
 import { isRetired } from "@/lib/domain/trust-sets";
+import { APPROVED_TRUST } from "@/lib/domain/trust-sets";
 
 /**
  * D-051. Answer families: the answers in the library that respond to the same buyer question in
@@ -28,7 +29,7 @@ const ANSWER_FLOOR = 0.3;
 const JUDGE_CHARS = 700;
 
 const ANSWER_TYPES = ["atomic_answer", "past_response_example"] as const;
-const APPROVED = new Set(["approved_trusted", "approved_with_conditions"]);
+const APPROVED = new Set<string>(APPROVED_TRUST);
 
 const STOP = new Set(
   "a an and are as at be by can do does for from has have how i if in include including is it its of on or our please provide describe detail details explain list the their this to us we what when where which who will with would you your tsi company organization organizations firm vendor proposer bidder offeror contractor clientname".split(

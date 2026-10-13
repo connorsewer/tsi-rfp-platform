@@ -7,6 +7,7 @@ import { fanOutFactChanges } from "@/lib/library/fact-links";
 import { factEdits } from "./edits";
 import { APP_SOURCE, DEFAULT_REVIEW_DAYS } from "./terms";
 import { recordEvent } from "@/lib/domain/events";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * D-101. Every registry fact has a person who keeps it true and a date they last said it still
@@ -38,8 +39,6 @@ export interface FactActResult {
   fact_id?: string;
 }
 
-const DAY = 86_400_000;
-
 /** A date-only as_of ("2026-06-30") or an ISO time, as epoch ms. */
 const at = (s: string | null | undefined) => {
   const t = s ? Date.parse(s.length === 10 ? `${s}T00:00:00Z` : s) : NaN;
@@ -51,7 +50,7 @@ function stewardshipOf(fact: Pick<FactRow, "fact_id" | "as_of">, row: typeof fac
   const confirmed = at(row?.confirmed_at);
   const dated = at(fact.as_of);
   const checked = confirmed ?? dated;
-  const due = checked === null ? null : checked + review_every_days * DAY;
+  const due = checked === null ? null : checked + review_every_days * DAY_MS;
   const person = (id: string | null | undefined) => (id && names.has(id) ? { person_id: id, name: names.get(id)! } : null);
   const owner = person(row?.owner_id);
   return {

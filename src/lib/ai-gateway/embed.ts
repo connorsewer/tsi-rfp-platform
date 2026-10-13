@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { createOpenAI } from "@ai-sdk/openai";
 import { embedMany } from "ai";
 import type { Db } from "@/lib/domain/db";
@@ -8,6 +7,7 @@ import { ai_runs } from "@/lib/domain/schema";
 import { ProviderNotConfiguredError } from "./providers";
 import { chargeOf, ensureSpendAllowed, estimateInputTokens } from "./spend";
 import { callLimits } from "./gateway";
+import { sha256Hex } from "@/lib/text/hash";
 
 /**
  * D-083. Meaning vectors through the Vercel AI SDK (`embedMany`), with the same spend check and
@@ -23,8 +23,6 @@ export { EMBEDDING, MAX_EMBED_CHARS, type EmbedContext, type Embedder } from "./
 /** One API call carries at most this many texts. */
 const BATCH = 96;
 
-const sha256 = (text: string) => createHash("sha256").update(text, "utf8").digest("hex");
-
 /** Embeds texts in batches. Throws SpendCeilingError before a call the ceiling refuses. */
 export async function embedTexts(texts: string[], ctx: EmbedContext, db: Db = getDb()): Promise<Float32Array[]> {
   const apiKey = process.env.OPENAI_API_KEY;
@@ -34,7 +32,7 @@ export async function embedTexts(texts: string[], ctx: EmbedContext, db: Db = ge
   const charge = chargeOf({});
   for (let i = 0; i < texts.length; i += BATCH) {
     const values = texts.slice(i, i + BATCH).map((t) => t.slice(0, MAX_EMBED_CHARS) || " ");
-    const promptHash = sha256(values.join("\u0000"));
+    const promptHash = sha256Hex(values.join("\u0000"));
     const estimate = (estimateInputTokens(values.join(" ")) / 1_000_000) * EMBEDDING.input_per_million_usd;
     const base = { rfp_id: ctx.rfp_id, correlation_id: ctx.correlation_id, task_id: "AI-TASK-014", task_version: "1.0.0", kind: "embed" as const, model_id: EMBEDDING.model_id, prompt_hash: promptHash, schema_version: `dims-${EMBEDDING.dimensions}`, ...charge };
     await ensureSpendAllowed(EMBEDDING.provider, estimate, base, db);

@@ -4,6 +4,7 @@ import { rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { isLive } from "@/lib/rfp/lifecycle";
 import { closeRfp } from "@/lib/rfp/close";
 import { recordEvent } from "@/lib/domain/events";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * D-148. An RFP someone started in the app (from Intake, or Add RFP) and the record someone typed
@@ -14,7 +15,6 @@ import { recordEvent } from "@/lib/domain/events";
  * so nobody is asked twice. Nothing here calls a model or the CRM.
  */
 
-const DAY = 86_400_000;
 /**
  * Words that say nothing about which bid it is. TSI's own line of work is in here too: nearly
  * every bid it sees is for "tertiary debt collection services", so those words can't tell two
@@ -120,7 +120,7 @@ export function sameBidScore(a: MatchSide, b: MatchSide): number {
   const named = overlap >= 0.3;
   const ta = a.submission_deadline ? new Date(a.submission_deadline).getTime() : NaN;
   const tb = b.submission_deadline ? new Date(b.submission_deadline).getTime() : NaN;
-  const close = Number.isFinite(ta) && Number.isFinite(tb) && Math.abs(ta - tb) <= 14 * DAY;
+  const close = Number.isFinite(ta) && Number.isFinite(tb) && Math.abs(ta - tb) <= 14 * DAY_MS;
   // A buyer named only in common words ("Department of Health Facilities") still counts when
   // nearly all of it matches, but then both the name and the date have to agree.
   const same = shared === 0 ? buyerOverlap(a.issuer_name, b.issuer_name) >= 0.75 && named && close : shared === 1 ? named : named || close;

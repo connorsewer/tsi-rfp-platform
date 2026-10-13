@@ -29,6 +29,7 @@ import { Input } from "@/components/ui/input";
 import { createKeyAction, revokeKeyAction, updateKeyAction } from "./actions";
 import { FormError } from "@/components/tsi/form-error";
 import { Tip } from "@/components/tsi/tip";
+import { DAY_MS } from "@/lib/time/day";
 
 const LANE_CHOICES = [
   { lane: "propose", label: "Propose", hint: "Edit and write answers as new versions, record expert replies, set owners, confirm fields." },
@@ -190,7 +191,6 @@ export interface KeyRowView {
   note?: string;
 }
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const dayWord = (ms: number) => monthDay(new Date(ms).toISOString());
 
 /**
