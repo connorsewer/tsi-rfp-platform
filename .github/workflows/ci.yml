@@ -1,6 +1,10 @@
 # Every pull request that is ready for review, and every push to main, is type-checked, linted, tested
 # and built. A draft PR runs nothing: threads check locally while they iterate (AGENTS.md "Usage"), and
 # marking the PR ready starts the full run. GitHub won't merge a draft, so no PR merges unchecked.
+# A draft shows check and security as skipped, by design. When main gets a branch rule, it requires
+# check and security: marking a draft ready always starts a new run on that commit, and its result
+# (green, failed, or cancelled) replaces the skipped one. Never add a required job that drafts skip
+# unless the ready run also runs it.
 # Railway deploys main to the staging copy on its own; Promote to live (promote.yml) needs this green.
 #
 # Actions minutes are paid for past the plan's allowance, so `check` does the full run only when it
