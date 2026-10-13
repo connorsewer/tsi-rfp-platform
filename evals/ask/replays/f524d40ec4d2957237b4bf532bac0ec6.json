@@ -1,0 +1,93 @@
+{
+ "key": "f524d40ec4d2957237b4bf532bac0ec6",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0ab418997be1e5b8006acd7cbaa15087d29b0a90969e6a71fb:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0ab418997be1e5b8006acd7cbaa15087d29b0a90969e6a71fb",
+     "reasoningEncryptedContent": "gAAAAABqzXy6zYZQbn-DHpx44p0z1OIoBsAVfQGfI2NNhi_bLIVkGrgNSjNFOeTvlCE05e1_lmRLk4u84LZRXtVVd6Eec8-2EtEov_f5a1G6-SS73MYWcw2EAjguuoZWHYZVUJ8q3ytU-RzPDkqaco3Ao3gc5yX-URbj-OIAUsPGYutGovr0jjJMTWD2jlPpfXj5Eq3LRmMJilM9JTKwGsSIulj4wUsxbK8skg3-_anYT0LZHMuqhzM2p8JT77Q4AqmtXXUZ8rbBPTJWICCiJda0I1G24ilyJdslc8belLA5or2cJdppVUTvMvKzKQqXtEFNXAcduiIT-uSvvrlh_hXIN5Lj4ozzrqOnMN_OpQXPDnnQdqN6jHQ1mJcG6M4B3QEkxIR7rmbWw9AuFa9JIWxnHc7jqmd7VZa7-xXPOoX0oejiRZclKXKM5L-8tPb-r_gDbP0a6_7IDCsvnGDNfjNUru4GaicojpLuUSALoLcVL4OF7YwbKRBrmehg0erX-GDiW59L3jKwaaX_sOGQqVjnzCZlFgOmfz8V511_TOGUcK8_akpqAZChuONZsJIyUkLEh6gSLxU1Gcg8AVP8VHr6Nmt4vhRE_Ky9AHJUjlnyEaHyYiCy9ce5L-i5erh9-adD_tcC6puAHYap9v5NfNtqbldKGQEr3QwDmD7omUzMhXrgXWMNqIlFR7qBbzXckce46PmL1P2Zc8ci7x4hXhj7gTjiqA9ava7AP91yrLhxOKjuUV4bvIao5uWMWxrfJmL1Wymm-xZ8BsaqAKNYFCOicmBPbunM_TaEdbGquJKvfIzoPmjXX8gWMDYdYOH1HUUZAfIULAsPrOrArQE0HTn5Q-yVB0JvbpDb_22mTI_gwO-bZlhRxmIyZP7v6X6Bacdtm2we22Diz_nkEDrqrwCtpINgV8812De2jPF7M6WIMgaMm4EcfnGSnk7HFaJoCeT2nDAHNpls6VFvbRdUoLWk2z3PrWeAxsvjBrfxJZ0MNaMIZCZaxAxaPAXjU8Le95r3s8VhbHGqZmGNTPZRHkPVVffmYbx8XuPf7IzOlGQQmfe08qvDlJIJ0A4A-TEMtIIMMrBxd50O9SV-wHxiEj3jxfd3M9y_s83e5NR5h0O-rABP4-o75mrtgc0avPUOtoByOJ8PDe0qHe3vULS-_S4gHtrhjHamMIpr2y-v5YXstREPIjCi8K3zOo2torQei2FEPG0RlZmB"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0ab418997be1e5b8006acd7cbaa15087d29b0a90969e6a71fb:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0ab418997be1e5b8006acd7cbaa15087d29b0a90969e6a71fb",
+     "reasoningEncryptedContent": "gAAAAABqzXy7kTK3rJMiULgmT9cZj0Z6ZN2YZJsWaFqcdiUZKMv2aHFD2iKhIv3iaVuFOYhyRSs3Jxrj3GirTevh2j4DCxxTyUHI8w9JulwPNhmsbJkntcFOs6nIfBawVOuK16nBxVqH2C1xNeycuTsOSHGVWjU0PesVzJ-WQ40Lf5mGOcMNiJrIDtqqAdHgVuei0z8VdjswIedUoswh9tMiAzxEJm6uNb03gfgC0qe9niDbqGj5fxrQAYdT6EXk0pY6wSJ1ikIsa157NLix-IWoKtwbilm2wXiYXNdHuFSVVniJvG8x-KeZrW43_ZjzHS6ARj6buSHtZFg3lDQBXj2CshVt25emICcVIkskfRhfJ0dbcBToSMT-926sDA1CeAeoCPVN1mbY5WVtXg_tjbSXQjG0XHJQH6tSCG_JVGgG289-25UNj7Z6O7rd6XamEs--GXx0gyvdYEeW2juwH7kpjlNdejOZOKTlRXbB3aK3R33qYDFs8NsdBIwCncRqq-jmUZdTtVFyIch8tkeuDSlc5CUZf9NVa7Q89_gT7as8QQvd1_450uXTSdhJO3Pxy0Eaz0jwxqFvtqVTZ0Z_IgwV4RmkOVjRTdus0fOIqIs6J98VMVh7o_g4ySH-EbwLZ5ij3EHylk4Y6M6EuuyJIz9M8y8790P44vKfuMfTkQAncodwDHmkG44b-ktNBGcQX0Xa9jfeckMltjVRMTkGNBGb-ZU7Disx7B0CSHun_MACSe_YORrGlsPOmXUUOlAf6d90Q2gY87BaaeFiHQQrbPQ-NhIsI_S4bSnFFooBX-Q78GH4FqpQHYEfac9bWoCmcVBx5Qaf5VgMmgt_oyoK7C_rrdaKxO8nx7WK-bcCmoAocxM6KOVxb6GDP6A75_9bdC5D3hMrgmIykC9EEAWCqz67x9p9nC6uFCO-Sr8UE5EOexHAml3lF67f2a7-nQtypYmBc80RnoXP0PWEQi6_R_9_zhBOQw-tqh7EKf29lz54sllFwxUpLinIo6wF6GBmH-miMLzRZ_fHJN78ygxBrWtAsBJJRkVg5_DSWWdl-X7JDVbMy2mBb35gAfuybavMLMEY3NS4dX_EJx6zf2K_sUFTUvHAXM0pZ2LLRUJ6Q_lqat5LXQTiJ_NFn3RLi6W_yoD96j4VqV5BGJnupHkVeZRcQB8jhawWttF5nwITTWj8teAWY2hjQBf1suTrb9OQj4YdqIPVyA7hr6YWgsxTk4SdOKKq1g8Fj5krkLApf_jh8e3d2hz94c1woTnODFGeyCK_aIRwtPfWK1yIqgVnLxibnulV1nnPRTgCPPL0Z99Te1q_qJqyxovDeOMbWMstk_J8EYwaVUuvGSsxDS6KDQIteuuaXBCO1NITdjvXseijvu6JICDSfo1-W7EbJoszCOCdV6ip1xbgtTl2498P5YDSj7qwiEL0auuIwXB_DDK7zCdvSN8WG14YvTSPn2bWkBdevfaZ9vZS9ynh3IODV84ghg1Y9hKNURqmn54sBIwo5o2euNIuO5bJKFVdY4Egllr3lJlbCWF5vl80G4BTLv6wDNpOhXtsHZLvYAbE1Qk4Gv51OnNKq3KPBfjxmWdTRY4k87PS6Pm-uMrfhVCJI4QGSYyUQUe492XFzuZySd1k-ySiXdI9PIN636CzPDvHV79hLwE3V-Jh9Vf1N0agW58ZOibfwYbRoZL21ayUSxECOr_zB1Rye35BORW2d2EM7lN4NSUYQCi3TBt_QRz7P6gMP28rnG-FHes2JRljvlXjt8n-ovf5axXwjVkEbR5Nz7_T8OEmIK_NyatV7M4NbaXMsaWn4vTyIC1XH3mJSi3rZVjE1xl0uls--DV1VsgposAMkccedsl7I5crWTMxIt6kuzYX99QZ2EF2qvMNh7cnZQaVirxAjK8="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ab418997be1e5b8006acd7cbb0a3487d281b2309620abbe95",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ab418997be1e5b8006acd7cbb0a3487d281b2309620abbe95",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ab418997be1e5b8006acd7cbb0a3487d281b2309620abbe95",
+   "delta": "I found no answers mentioning **HITRUST** in this RFP. The Answers page lists 15 drafted or approved answers, but its list does not show their full text; the search returned no HITRUST matches. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ab418997be1e5b8006acd7cbb0a3487d281b2309620abbe95",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ab418997be1e5b8006acd7cbb0a3487d281b2309620abbe95",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14585,
+     "noCache": 3,
+     "cacheRead": 14482,
+     "cacheWrite": 100
+    },
+    "outputTokens": {
+     "total": 124,
+     "text": 86,
+     "reasoning": 38
+    },
+    "raw": {
+     "input_tokens": 14585,
+     "input_tokens_details": {
+      "cache_write_tokens": 100,
+      "cached_tokens": 14482
+     },
+     "output_tokens": 124,
+     "output_tokens_details": {
+      "reasoning_tokens": 38
+     },
+     "total_tokens": 14709
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ab418997be1e5b8006acd7cba1f2887d28e6c13a4e14b1ac5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
