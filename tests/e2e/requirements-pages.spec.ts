@@ -39,7 +39,7 @@ test("a row turns the page to its words, and the words select their row", async 
   await expect(pane.locator("[data-passage].outline-activity")).toHaveCount(1);
 
   // Pressing another passage selects its row.
-  await pane.locator('[data-passage][title^="3: "]').click();
+  await pane.locator('[data-passage][data-label^="3: "]').click();
   await expect(page.locator("tbody tr[data-selected]", { hasText: "TAXES: FAU is a public body" })).toBeVisible();
 });
 

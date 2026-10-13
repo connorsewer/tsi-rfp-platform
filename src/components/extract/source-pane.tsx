@@ -65,8 +65,8 @@ function overlaysOf(src: SourcePages, rows: ReadonlyMap<string, RequirementView>
   return src.passages.map((p) => {
     const r = p.row ? rows.get(p.row) : undefined;
     const mark: PassageMark = r ? (r.reads_differ ? "confirm" : (KIND_MARK[r.kind] ?? "boilerplate")) : p.mark === "unread" ? "unread" : "unlisted";
-    const title = r ? `${r.label}: ${r.reads_differ ? "confirm its kind" : wordFor(r.kind).toLowerCase()}` : mark === "unread" ? "Not read yet" : "Not in the list";
-    return { id: p.id, mark, boxes: p.boxes, row: r ? r.id : null, title };
+    const says = r ? `${r.label}: ${r.reads_differ ? "confirm its kind" : wordFor(r.kind).toLowerCase()}` : mark === "unread" ? "Not read yet" : "Not in the list";
+    return { id: p.id, mark, boxes: p.boxes, row: r ? r.id : null, says };
   });
 }
 
@@ -110,7 +110,7 @@ function TextPassages({ src, overlays, active, onPick }: { src: SourcePages; ove
           <li
             key={o.id}
             data-passage={o.id}
-            title={o.title}
+            data-label={o.says}
             onClick={row ? () => onPick(row) : undefined}
             className={cn("rounded-[2px] px-2 py-1 text-table text-pretty", MARK_CLASS[o.mark], o.mark === "unlisted" && "text-muted-foreground", row && "cursor-pointer", active.has(o.id) && "outline-2 outline-offset-1 outline-solid outline-activity")}
           >

@@ -52,8 +52,8 @@ export interface Overlay {
   mark: PassageMark;
   boxes: Array<[number, number, number, number, number]>;
   row: string | null;
-  /** What a pointer over it says: the row's label, or why it isn't in the list. */
-  title: string;
+  /** What it is, in words: the row's label and kind, or why it isn't in the list. */
+  says: string;
 }
 
 /** How each kind reads on the page; furniture and passages not read yet stay untinted. */
@@ -164,7 +164,7 @@ export function PdfPage({
                   <div
                     key={`${o.id}-${i}`}
                     data-passage={o.id}
-                    title={o.title}
+                    data-label={o.says}
                     onClick={row && onPick ? () => onPick(row) : undefined}
                     className={cn("absolute rounded-[2px] mix-blend-multiply", MARK_CLASS[o.mark], row && onPick && "cursor-pointer", on && "outline-2 outline-offset-1 outline-solid outline-activity")}
                     style={{ left: r.left - 2, top: r.top - 1, width: r.width + 4, height: r.height + 2 }}
