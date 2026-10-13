@@ -1,0 +1,79 @@
+{
+ "key": "c33624626fc00d29092dd9bd4b967c9d",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f3341c8278bf2cb006acdc7d610a087d293239c78cb3c153e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f3341c8278bf2cb006acdc7d610a087d293239c78cb3c153e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f3341c8278bf2cb006acdc7d610a087d293239c78cb3c153e",
+   "delta": "Press the card to approve the **8 clean answers** under your name. Nothing has been approved yet. If the card asks for a rationale, enter “checks are green” yourself. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f3341c8278bf2cb006acdc7d610a087d293239c78cb3c153e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f3341c8278bf2cb006acdc7d610a087d293239c78cb3c153e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25610,
+     "noCache": 3,
+     "cacheRead": 25425,
+     "cacheWrite": 182
+    },
+    "outputTokens": {
+     "total": 75,
+     "text": 75,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25610,
+     "input_tokens_details": {
+      "cache_write_tokens": 182,
+      "cached_tokens": 25425
+     },
+     "output_tokens": 75,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25685
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f3341c8278bf2cb006acdc7d4241c87d28370e8ed0f071a3c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

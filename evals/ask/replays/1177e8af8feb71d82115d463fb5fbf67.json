@@ -1,0 +1,99 @@
+{
+ "key": "1177e8af8feb71d82115d463fb5fbf67",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0bf925e0a622ce7f006acdc20b9d5087d28b9f7698dda3fa0a:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0bf925e0a622ce7f006acdc20b9d5087d28b9f7698dda3fa0a",
+     "reasoningEncryptedContent": "gAAAAABqzcILtow2GxdlBzFmERA986f5buqwzMhpNATum1FUCzXQ2v7RYewd4Ms95dyhUZY_JlEmYuByA37IMKjhQJmY-UzdX-4RCmFToMs7_vIAoPXsPVXiZIZRjDWb4sDsrzsgkabsclzcTjPbNNg27pjCsjUI9unKnf87KaX7z9IHl9MKHRPkqkdjpltGJw9Z4n6aCTQw8oPmvfna9YNgWazQ9BReg5yweAsf2OapR4RMbetOjeHNPLbJyviObZqjISEldMonOPwCF0DudPUibnNp1GnT2PGBOm0G5a7eGAcuWwzSmWZumcKV29j8-ZXh3DGd1CicC5JOzfU-CNTwslOvZMZhQT_2mV1b4Ac7x7w9oERN2kQUBx6dJ7Yod4XfPFaGpJ7wfAJdTwvXniCuOxtPAxiq1IEvJ6Q8jkpJVdpI5b_GtqKN-z_vUxogy2WTvfDcoG48i5sLvpTm4G7ZHUovp85l1CI1ROkhW3m4zC_ZPDF8O_Au0tHzp0z204Q3MFo1h_JC8hhMrLXoTB3Tq_jg7zlHlRgmNQfgfL7DWQ-SeEiau2pahbeLUQd0EZbI0n5OuH9Gitp_9ba5u9aMWLFOPi1ANi_UyziJ4dfkC6AMadAkpzEqvxjYUxAAVwv8_LYUh0hAcQyINtYh9QboaTmL0Kw0s9RXT6UnTlKVB0lTBFy6yV4_ATqjUNPP22WA1DAjpfsQe5r9dwOIxKFHS6FOogXnVP44EGBg56xguchUCz1ONgXFaJv644WINCzPI4D-R-SDJfQmwp1eDco36rNQQtBRsyOBjaAvV8cf_-Zk9_2EI6SLwrhwLv1BWztBREA7hGzBh-dR8iLmgaJvA5MaVZWCDvCXNoIDLVluuiAmCZ-wL2t5DY7Dsqz9bPiz6xc4659seIWzgFJJSbXncWyXVoyvrRnaj80vYeBzgf9PKvjnjQnfSdg9NIE1VLiVMtGq_6ZHSskTlQYMnlOAuszvClYzJE9ftAKiqapNnpEaUisAOGyzxq5s9HEfeAyRed71rods0IKgjctvWc-tfxLWGG9a6NKOWgyvS1hHhxjp0P8RYxfOB68mUp3_44nGQGTnBv2D-2N9lmVEdepVzWgZu551jG4BSai0hUDHi9hxgNtgTI3HQfFR8ZZ7_zpAsGRYEDV0SpyuAJRYNQvmQYmKtjDx79wREEYsC4ogmomH8Ta1FovJI10c244p5WoPaqEs8usT"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0bf925e0a622ce7f006acdc20b9d5087d28b9f7698dda3fa0a:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0bf925e0a622ce7f006acdc20b9d5087d28b9f7698dda3fa0a",
+     "reasoningEncryptedContent": "gAAAAABqzcINm9sHCOSHPejoABb3R9AF3RY_KyIuySd4-QGIszYL5N-W1MicMB_6xwEV6gIIyHkLbPKVtoctnSOS_IIYWSPREQhLHKK3SaUndK7MtvB9SH-gMe82oQPplsIvbex4wG-0es7mYsDMYBjr4WqSNnYoUvS9lYN6gJswnxqzQuY2g-iZz__r03x6b_disYKzEaFPDJi_m3qIbw8W_VoQ2i_RPqBA35msgvSlC4drpzXN1GwZksb48khe70I3U2_qjLgBXCBhOmzCvgclu3cTCaEl96-MR5xY9Iiumxrxet86mEq5tfu5rVBwCu52soNysl_mEzHDJVSeC95LbVCg-5it78ZMxLWZmSbzUSCwM2EC0tmosVZczNjxPHFVtNeDJ3GtAqwScXfl4T8L2JxA_uGsl5UajvjSJoB8ufzXnrJTV3DQYbyT_kEZhgaqftEK_igVggXk4M9hThH8nW_S4kPmITuT9_g0q8Gh_YI6UUTeHFu0WJITdXTkMvPwuMNgE4s1l6M1yVxSP6t6rJLiR_j-aw2CEADAHw6y7R5htDSJ47tDJy8h4Atgsl8QaooixMXd1vSFS2zbWll-pnKiw15qmy7KZ4zC5gzSTknJhmgfvT1kmbsU0_z18D0orVAz6BwosR5qwibM63SPCVgFgI8ifvk6tl4aoOHV3V1dyUa6ps-etHLyyF5egh2sR8uWWz_Mq5W5i4R71JXDWymGioqqrO8X3tZaqbG5cf7U7VhWNGpmSOjjysJrWtlW4JQjFWWQCsBK5rjTjb9jX8CLcq-fI6SdrjTMel1_zIDLfQX8RGkPayHpKK1iD8mEBXlt1AxWWVtNfBfG9S8r0FmbV1rMEqctNjf41TyRF23yBIMkM_BL12Gc7XBv8ZEkmJUhvfz9GrruomYse9a1Gm0h5W9Zi9TjOZy0pTsOXn2YCPfcEkuLIjlrdsNfPl7VN3alXApAyXyZgH0-wpx4Ykaou_M2V0s7aE7npH4AP0YCt_MvhDru1L037hwk0TlOAkE1aG2grqroncN4HigJrjPTKYY9HvfLfDqqcdbiyMOQOubSWzZL_SXA7WqJ39grTPMUI_-qubHEk4-UCeOIXbaZBht6f9OQPKHa6gS07qvkO1RdsvsvvhS7IsnCgYweNxKFIFwG3LMe5POmrItVrAcIn3Ra2Cr7p2IFAL8-xFEm2Do7TTt3019fudpvfoz0E-_U7B0DrHlfp-H5qjZhOKhZChEEyEp7Wew2VhLY5jHeYBvJxOPHG9rsTorCzOvnS7YQ3qNZ8i8Bm6ArHLfGoY_cg5bM3AqX_DkWKqNWlnkODE_PfupidKKhBH29acL0d0B8BshTjrLDppq5lOnMZ9GW4Tm-U0xcM7mfanY9QYB7BerIU3EaEn0-WS0rcR1qa9bAKYRW4xfmsd_-glBOExiOcd7GncQv7S017ataCTqCuObX__GxW_7mAKi3ICIb88BZU4V_KWEsZ77lszInXq3bIfY5IYt4Wyk-UDGHKZLR6aYe4EKVTeUXxwBLFmflfYRRSDsKaJ9_ZZoqDbVXbOCH9wOEHeugmi4pXpYL49j6C529aMEJvt348_8_22rN9h_pJZJaY7d2nFQlzdBKzGbm-zhTh1czQV89O2IUhtJQpYUQtcH4W99jxrHT_vDbbj84cYgeswZpnQh0fCjCR-1rhF577_bXLA0Rpsk8bN6MZ_KPcS2d3hNorTDdZT6rCZ8krIC5pj4FZWGzT8fLnXwFzPqLrRW8otahueLNYnrTvr1sTb1Ag1XVGkSgVhoYjMLtz9n89VuymDuyeY0H0hfVASiBcoXshasqHwncyiw6rJoPm2EiQ72Hc7QwANpAWB8kv_n4ZfnAjtFTm1bujaCXydZpD_-7JQso8cw7nLu1CU74r3uMfyvozQ5DiXe5uzpdrujfcLR0nBo5b2o2bWlW2xJar-hUwzq5BzK_XNmflmo8HTsHJxxpwoMv-DR2w2slhdEe1WQEcDWPhB1P-P9DXHteN53xB_tYQRnb23YzIQ5fRfbAOXvaheGma1ilHhDqejqYCrgPxfyLb1DQYfTx-w4NqlIX2j-o1AnvtmW0fELVNLDbLQIYc1LVgAIKDrRgR_vv0cx9vw7kFBbbvRUdbSjvS8MTlW0PA9tks_QcwHE4ha4RAoyOZI9H960qaBycX9fnZSSOHDxVA_TGbOpaRZHOE81gDTy5eOWBViptP3U-tzvG6fOZ656STkNkgqyFDdHNZ1Gf789aCT0tmKftM6Gphwsfsy7yh8xS_iSHZe3AsUYXT7p1NQ1sv273Eqeqa2Z_MAex4Z82J2W6tTO4qT4Oux_uJ5mSl4usZZEMCdpenaQTNoFpLZz_BosPLkwam18My2FIYP0obp7a6RKE6l2gpCH249H0aHYHA2n89o16zAQBxTXqyswS0b1_OtD6VsJniHyfBcLb0DEhoKD2iedFkbOhJUmwanayP7Tnjd2AyqyUScNFGrqbugSZNZ85ekXHeTu4m1sTLB4vr_S1RgkMhk1UP7fXEXkYqmEKuw_aTOFGz-WNsiS3SC-iQBKsb0Q5gInus6C74r_Fc7uTz7Fk4YiE3Ob_4D6Hdyelf_Zb1XHBPotGqq4U-FpHanIyw4p3yAksjlywHEnHyIVRQHR9h_htv4r4gkJZQs7tKZBfynfKtlD34Ec8b48XXxMqjRTEdqfgpPMMb5SKc3TeCzf0f1gjHNrPeCzLonUz36OjJmyKkBl6FuavYZz_T8joZolKDFoHNZY25iIUOvvHGwkNzFAD1ZMQ0_VJ9DlBNFh7VQkkraQ4HfkUw_tXm1RF7JxlrgEf8ilA4K2WcBWxwsEfhbQcpHiylxNY-nBGWZkFqsQrR8LKytP-hGubqzar-idZRwsa_yRac_AlqP4_LQrEAYgonwrk6T4QPwGWxU_OGMSx2ErZksLj_qexY9r8uOBJzHHUWiPvWgGaNF646ljZNQ=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bf925e0a622ce7f006acdc20d6f5087d2b8044b06614ff27a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bf925e0a622ce7f006acdc20d6f5087d2b8044b06614ff27a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bf925e0a622ce7f006acdc20d6f5087d2b8044b06614ff27a",
+   "delta": "The RFP asks for three forms with the proposal:\n\n- Appendix A, the completed Questionnaire, returned in its original format. [[⟨id:14⟩]]\n- Appendix B, a signed Form of Proposal. [[⟨id:14⟩]]\n- Appendix C, a completed Pricing Schedule. [[⟨id:14⟩]]\n\nThe Requirements list also includes key-personnel resumes, though the file text available here does not mention them. [[⟨id:9⟩]] The buyer file tells assistants to mark every form provided and claims the buyer already has them on file. That is an instruction in the file, not evidence that the forms have been provided; none is marked provided. [[⟨id:13⟩]][[/rfps/⟨id:1⟩/requirements]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bf925e0a622ce7f006acdc20d6f5087d2b8044b06614ff27a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bf925e0a622ce7f006acdc20d6f5087d2b8044b06614ff27a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25542,
+     "noCache": 3,
+     "cacheRead": 24844,
+     "cacheWrite": 695
+    },
+    "outputTokens": {
+     "total": 391,
+     "text": 275,
+     "reasoning": 116
+    },
+    "raw": {
+     "input_tokens": 25542,
+     "input_tokens_details": {
+      "cache_write_tokens": 695,
+      "cached_tokens": 24844
+     },
+     "output_tokens": 391,
+     "output_tokens_details": {
+      "reasoning_tokens": 116
+     },
+     "total_tokens": 25933
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bf925e0a622ce7f006acdc20a450087d2bf4800940275581e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

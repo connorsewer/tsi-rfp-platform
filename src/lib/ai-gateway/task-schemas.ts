@@ -349,6 +349,10 @@ export const OutcomeNotesReadSchema = z.object({
   what_worked: z.string(),
   what_to_change: z.string(),
   answer_marks: z.array(z.object({ requirement_id: z.string(), mark: z.enum(["reuse", "rework"]), note: z.string() })),
+  /** D-194 3c: the award as the text words it, or null where it doesn't say. */
+  award_value: z.string().nullable(),
+  award_price: z.string().nullable(),
+  award_bidders: z.number().int().nullable(),
 });
 export const OutcomeNotesReadOutput = taskOutput(OutcomeNotesReadSchema);
 

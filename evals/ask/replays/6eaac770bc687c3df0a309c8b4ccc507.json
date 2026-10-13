@@ -1,0 +1,79 @@
+{
+ "key": "6eaac770bc687c3df0a309c8b4ccc507",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f138bf76d652742006acdc785368087d28a1edc7e8285ef89",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f138bf76d652742006acdc785368087d28a1edc7e8285ef89",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f138bf76d652742006acdc785368087d28a1edc7e8285ef89",
+   "delta": "You record the corrected outcome on Debrief. It currently says **lost**, and the CRM deal status is **Lost**. [[/rfps/⟨id:1⟩/submission/debrief]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f138bf76d652742006acdc785368087d28a1edc7e8285ef89",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f138bf76d652742006acdc785368087d28a1edc7e8285ef89",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 24034,
+     "noCache": 3,
+     "cacheRead": 23588,
+     "cacheWrite": 443
+    },
+    "outputTokens": {
+     "total": 62,
+     "text": 62,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 24034,
+     "input_tokens_details": {
+      "cache_write_tokens": 443,
+      "cached_tokens": 23588
+     },
+     "output_tokens": 62,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 24096
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f138bf76d652742006acdc783867c87d2b17ecc7d6f42483a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

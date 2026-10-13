@@ -12,6 +12,11 @@ export interface DebriefActionResult {
 }
 
 const text = (fd: FormData, key: string) => String(fd.get(key) ?? "").trim();
+/** D-194 3c: the award, as the form sends it. An empty bidder count is none; anything else is checked as a number. */
+const award = (fd: FormData) => {
+  const b = text(fd, "award_bidders");
+  return { award_value: text(fd, "award_value"), award_price: text(fd, "award_price"), award_bidders: b ? Number(b) : null };
+};
 
 /** Post-mortem notes on the latest outcome. */
 export const submitDebrief = serverAction("debrief_record", (rfp_id: string, formData: FormData) => ({
@@ -19,6 +24,7 @@ export const submitDebrief = serverAction("debrief_record", (rfp_id: string, for
   what_worked: text(formData, "what_worked"),
   what_to_change: text(formData, "what_to_change"),
   awarded_to: text(formData, "awarded_to"),
+  ...award(formData),
 }));
 
 /** Reuse or rework, per approved answer. Library ranking reads it. */
@@ -36,6 +42,7 @@ export const editDebriefAction = serverAction("debrief_edit", (rfp_id: string, f
   what_worked: text(formData, "what_worked"),
   what_to_change: text(formData, "what_to_change"),
   awarded_to: text(formData, "awarded_to"),
+  ...award(formData),
 }));
 
 /** D-118. Reads a pasted award or regret notice, or the debrief notes, into the forms below. Records nothing else. */

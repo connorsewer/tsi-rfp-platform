@@ -14,8 +14,8 @@ import { debriefs } from "@/lib/domain/schema";
 import { latestOutcome } from "@/lib/export/submission";
 import { label } from "@/lib/rfp/labels";
 import { readLossOnRecord } from "./loss-judge";
-import { readOutcomeNotes, NOTES_MAX, NOTES_MIN } from "./notes-reader";
-import { currentMarks, editDebrief, markAnswer, recordDebrief } from "./outcomes";
+import { hasAward, readOutcomeNotes, NOTES_MAX, NOTES_MIN } from "./notes-reader";
+import { BIDDERS_MAX, currentMarks, debriefInputError, editDebrief, markAnswer, recordDebrief } from "./outcomes";
 
 /**
  * The debrief, defined once (WO-ask step 2, slice C). Its RFP is usually closed by the time anyone
@@ -30,35 +30,51 @@ const nope = (message: string) => refuse("invalid_input", message);
 const gatewayOf = async (g: AiGateway | undefined) => g ?? (await import("@/lib/ai-gateway/index")).gateway;
 const clean = (s: string | null | undefined) => s?.trim() || null;
 
-const FIELDS = ["what_worked", "what_to_change", "awarded_to"] as const;
-const FIELD_NAME: Record<(typeof FIELDS)[number], string> = { what_worked: "What worked", what_to_change: "What to change", awarded_to: "Awarded to" };
+const FIELDS = ["what_worked", "what_to_change", "awarded_to", "award_value", "award_price", "award_bidders"] as const;
+const FIELD_NAME: Record<(typeof FIELDS)[number], string> = {
+  what_worked: "What worked",
+  what_to_change: "What to change",
+  awarded_to: "Awarded to",
+  award_value: "Award value",
+  award_price: "Winning price or fee",
+  award_bidders: "Bidders",
+};
 const words = {
   what_worked: z.string().describe("What worked, or an empty string."),
   what_to_change: z.string().describe("What to change next time, or an empty string."),
   awarded_to: z.string().describe("Who the buyer awarded it to, or an empty string."),
+  // D-194 3c: the award as the notice or tabulation words it. Text with the unit in words, not numbers.
+  award_value: z.string().nullish().describe("The award's total value as the notice words it (\"$1.2M over 3 years\"), or null when nobody said."),
+  award_price: z.string().nullish().describe("The winning price or fee with its unit in words (\"18% contingency\", \"$4.10 per account\"), or null when nobody said."),
+  award_bidders: z.number({ error: `Bidders is a whole number from 1 to ${BIDDERS_MAX}.` }).int({ error: `Bidders is a whole number from 1 to ${BIDDERS_MAX}.` }).min(1, { error: `Bidders is a whole number from 1 to ${BIDDERS_MAX}.` }).max(BIDDERS_MAX, { error: `Bidders is a whole number from 1 to ${BIDDERS_MAX}.` }).nullish().describe("How many firms bid, or null when the notice doesn't say."),
 };
+type Words = { what_worked: string; what_to_change: string; awarded_to: string; award_value?: string | null; award_price?: string | null; award_bidders?: number | null };
+const awardOf = (i: Words) => ({ award_value: i.award_value, award_price: i.award_price, award_bidders: i.award_bidders });
+const stored = (v: string | number | null | undefined) => (typeof v === "string" ? clean(v) : (v ?? null));
 
-function recordPreview(db: Db, i: { rfp_id: string; what_worked: string; what_to_change: string; awarded_to: string }): ActionPreview | ActionRefusal {
+function recordPreview(db: Db, i: { rfp_id: string } & Words): ActionPreview | ActionRefusal {
   const outcome = latestOutcome(db, i.rfp_id);
   if (!outcome) return nope("Record the outcome first. The debrief is about that result.");
-  if (!clean(i.what_worked) && !clean(i.what_to_change)) return nope("Write what worked, what to change, or both.");
+  const why = debriefInputError(i);
+  if (why) return nope(why);
   return {
     says: `Record the debrief on the ${label(outcome.final_outcome ?? "unknown").toLowerCase()} outcome`,
-    shows: { what_worked: clean(i.what_worked), what_to_change: clean(i.what_to_change), awarded_to: clean(i.awarded_to) },
+    shows: Object.fromEntries(FIELDS.map((k) => [k, stored(i[k])]).filter(([, v]) => v !== null)),
     versions: { [`outcome:${i.rfp_id}`]: digest(outcome.outcome_record_id) },
   };
 }
 
-function editPreview(db: Db, i: { rfp_id: string; debrief_id: string; what_worked: string; what_to_change: string; awarded_to: string }): ActionPreview | ActionRefusal {
+function editPreview(db: Db, i: { rfp_id: string; debrief_id: string } & Words): ActionPreview | ActionRefusal {
   const row = db.select().from(debriefs).where(eq(debriefs.debrief_id, i.debrief_id)).get();
   if (!row || row.rfp_id !== i.rfp_id) return nope("No such debrief on this RFP.");
-  if (!clean(i.what_worked) && !clean(i.what_to_change)) return nope("Write what worked, what to change, or both.");
-  const changed = FIELDS.filter((k) => (row[k] ?? null) !== clean(i[k]));
+  const why = debriefInputError(i);
+  if (why) return nope(why);
+  const changed = FIELDS.filter((k) => (row[k] ?? null) !== stored(i[k]));
   if (!changed.length) return refusal("act_no_change", { what: "The debrief" });
   return {
     says: `Correct the debrief: ${changed.map((k) => FIELD_NAME[k]).join(", ")}`,
-    shows: { before: Object.fromEntries(changed.map((k) => [k, row[k] ?? null])), after: Object.fromEntries(changed.map((k) => [k, clean(i[k])])) },
-    versions: { [`debriefs:${row.debrief_id}`]: digest(row.what_worked, row.what_to_change, row.awarded_to) },
+    shows: { before: Object.fromEntries(changed.map((k) => [k, row[k] ?? null])), after: Object.fromEntries(changed.map((k) => [k, stored(i[k])])) },
+    versions: { [`debriefs:${row.debrief_id}`]: digest(row.what_worked, row.what_to_change, row.awarded_to, row.award_value, row.award_price, row.award_bidders) },
   };
 }
 
@@ -80,7 +96,7 @@ export const DEBRIEF_ACTIONS = {
   debrief_record: defineAction({
     name: "debrief_record",
     title: "Record the debrief",
-    describe: "Records what worked, what to change and who won, on the RFP's latest outcome.",
+    describe: "Records what worked, what to change, who won and the award (its value, the winning price or fee, the bidders), on the RFP's latest outcome.",
     class: "do",
     who: "writer",
     undo: "none",
@@ -90,7 +106,7 @@ export const DEBRIEF_ACTIONS = {
     lasting: "The debrief stays on the record, and the next decision package for this buyer and line of business reads it.",
     rfp: onRfp,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
-      const r = recordDebrief(db, { rfp_id: i.rfp_id, what_worked: i.what_worked, what_to_change: i.what_to_change, awarded_to: i.awarded_to, recorded_by: principal.actor_id });
+      const r = recordDebrief(db, { rfp_id: i.rfp_id, what_worked: i.what_worked, what_to_change: i.what_to_change, awarded_to: i.awarded_to, ...awardOf(i), recorded_by: principal.actor_id });
       if (!r.ok) return { ok: false, message: r.error };
       void readLossOnRecord(db, await gatewayOf(gateway), i.rfp_id);
       return { ok: true, message: "Debrief recorded. The next decision package for this issuer or line of business will show it." };
@@ -111,7 +127,7 @@ export const DEBRIEF_ACTIONS = {
     lasting: "The debrief's words change in place under your name, and who first recorded it stays on it.",
     rfp: onRfp,
     run: (i, { db, principal }): Said => {
-      const r = editDebrief(db, { rfp_id: i.rfp_id, debrief_id: i.debrief_id, what_worked: i.what_worked, what_to_change: i.what_to_change, awarded_to: i.awarded_to, actor_id: principal.actor_id });
+      const r = editDebrief(db, { rfp_id: i.rfp_id, debrief_id: i.debrief_id, what_worked: i.what_worked, what_to_change: i.what_to_change, awarded_to: i.awarded_to, ...awardOf(i), actor_id: principal.actor_id });
       return r.ok ? { ok: true, message: "Debrief saved under your name. It keeps its original recorder." } : { ok: false, message: r.error };
     },
   }),
@@ -166,7 +182,7 @@ export const DEBRIEF_ACTIONS = {
         const r = await readOutcomeNotes(db, await gatewayOf(gateway), { rfp_id: i.rfp_id, text: i.notes, actor_id: principal.actor_id, correlation_id: `outcome-notes-${i.rfp_id}-${Date.now()}` });
         if (!r.ok) return { ok: false, message: r.error };
         const p = r.proposal;
-        const filled = [p.final_outcome && "the outcome", (p.what_worked || p.what_to_change) && "the debrief", p.marks.length && `${p.marks.length} ${p.marks.length === 1 ? "mark" : "marks"}`].filter(Boolean) as string[];
+        const filled = [p.final_outcome && "the outcome", (p.what_worked || p.what_to_change) && "the debrief", hasAward(p) && "the award details", p.marks.length && `${p.marks.length} ${p.marks.length === 1 ? "mark" : "marks"}`].filter(Boolean) as string[];
         return {
           ok: true,
           message: filled.length ? `Filled in ${filled.length > 1 ? `${filled.slice(0, -1).join(", ")} and ${filled.at(-1)}` : filled[0]}. Check them, then record.` : "Read it, but it doesn't say the outcome or give debrief points.",

@@ -1,0 +1,79 @@
+{
+ "key": "6b72545f3ea4f5d613f11ed14a198e37",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_YbaIBLP6YZ0DuqWLAkxnGkQg",
+   "toolName": "artifact_add"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_YbaIBLP6YZ0DuqWLAkxnGkQg",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"name\":\"Signed addenda acknowledgement\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_YbaIBLP6YZ0DuqWLAkxnGkQg"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_YbaIBLP6YZ0DuqWLAkxnGkQg",
+   "toolName": "artifact_add",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"name\":\"Signed addenda acknowledgement\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_07e7edc2becbe2bd006acdc6c0df2487d2ba0758fbecb562f9"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 24489,
+     "noCache": 3,
+     "cacheRead": 23572,
+     "cacheWrite": 914
+    },
+    "outputTokens": {
+     "total": 52,
+     "text": 52,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 24489,
+     "input_tokens_details": {
+      "cache_write_tokens": 914,
+      "cached_tokens": 23572
+     },
+     "output_tokens": 52,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 24541
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07e7edc2becbe2bd006acdc6bf1d1487d295bd00643fc2f736",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

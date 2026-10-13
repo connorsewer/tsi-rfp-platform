@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { people, rfp_opportunities } from "@/lib/domain/schema";
 import { latestOutcome, latestReceipt, mismatchResolution } from "@/lib/export/submission";
-import { pendingNotes } from "@/lib/outcomes/notes-reader";
+import { awardRead, pendingNotes } from "@/lib/outcomes/notes-reader";
 import { debriefAnswers, listDebriefs } from "@/lib/outcomes/outcomes";
 
 /**
@@ -18,6 +18,11 @@ export function debriefPage(db: Db, rfp_id: string, canEdit: boolean) {
   // Audit A5-13: the outcome is recorded only here, so the CRM's disposition and the mismatch fix sit here too.
   const resolution = outcome?.reconciliation_status === "mismatch" ? mismatchResolution(db, outcome.outcome_record_id) : undefined;
   const all = listDebriefs(db, rfp_id);
+  // D-194 3c: the read each recorded award was filled from, for its "From" line.
+  const awardReads = new Map(all.flatMap((d) => {
+    const r = awardRead(db, d.award_source_event_id);
+    return r ? [[d.debrief_id, r] as const] : [];
+  }));
   const debrief = all[0];
   const answers = debriefAnswers(db, rfp_id);
   const marked = answers.filter((a) => a.mark).length;
@@ -27,7 +32,7 @@ export function debriefPage(db: Db, rfp_id: string, canEdit: boolean) {
   const leftToFill = !outcome || !debrief || answers.some((a) => !a.mark);
   // Audit RF-40: before an outcome the rest of the debrief has nothing to hold.
   const outcomeOnly = !outcome && !debrief && marked === 0;
-  return { rfp, roster, outcome, resolution, all, debrief, answers, marked, receipt, notes, leftToFill, outcomeOnly };
+  return { rfp, roster, outcome, resolution, all, awardReads, debrief, answers, marked, receipt, notes, leftToFill, outcomeOnly };
 }
 
 export type DebriefPage = NonNullable<ReturnType<typeof debriefPage>>;

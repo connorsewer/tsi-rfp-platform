@@ -1,0 +1,79 @@
+{
+ "key": "67921a5bb9d376b2f90e9ab6bdc326e8",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04c4ae5fede5c912006acdc378236087d280e60ba038f52afb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04c4ae5fede5c912006acdc378236087d280e60ba038f52afb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04c4ae5fede5c912006acdc378236087d280e60ba038f52afb",
+   "delta": "Question #42 needs a **narrative description of how TSI retains Cedar Plains records and how it destroys them**. Cover the applicable retention period or rule, what happens when that period ends, and the destruction process, using practices TSI can verify rather than assuming a timeframe or method. It is a scored question, and no answer has been drafted yet. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04c4ae5fede5c912006acdc378236087d280e60ba038f52afb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04c4ae5fede5c912006acdc378236087d280e60ba038f52afb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25912,
+     "noCache": 3,
+     "cacheRead": 23833,
+     "cacheWrite": 2076
+    },
+    "outputTokens": {
+     "total": 129,
+     "text": 129,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25912,
+     "input_tokens_details": {
+      "cache_write_tokens": 2076,
+      "cached_tokens": 23833
+     },
+     "output_tokens": 129,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 26041
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04c4ae5fede5c912006acdc376e95887d2adf0553afe4dd095",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

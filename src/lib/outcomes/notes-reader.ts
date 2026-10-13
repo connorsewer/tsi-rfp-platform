@@ -8,7 +8,7 @@ import { outcomeNotesReaderTask } from "@/lib/ai-gateway/tasks/outcome-notes-rea
 import { recordEvent } from "@/lib/export/paths";
 import { LOSS_THEME_LABEL, LOSS_THEME_ORDER } from "./loss-themes";
 import type { LossTheme } from "./lessons";
-import { debriefAnswers } from "./outcomes";
+import { AWARD_WORDS_MAX, BIDDERS_MAX, debriefAnswers } from "./outcomes";
 
 /**
  * D-118 (AI gaps item 7). The award or regret notice arrives by mail and the debrief call's notes
@@ -52,6 +52,10 @@ export interface NotesProposal {
   what_worked: string;
   what_to_change: string;
   marks: Array<{ requirement_id: string; mark: "reuse" | "rework"; note: string }>;
+  /** D-194 3c. Absent on reads made before the award was read. */
+  award_value?: string | null;
+  award_price?: string | null;
+  award_bidders?: number | null;
   read_at: string;
 }
 
@@ -62,6 +66,15 @@ const clip = (s: string | null | undefined, n: number) => {
   return t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t;
 };
 const squash = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
+const figures = (s: string) => s.match(/\d[\d,.]*/g)?.map((f) => f.replace(/[,.]+$/, "").replace(/,/g, "")) ?? [];
+/** The words, clipped, when every figure in them is a figure in the text; null otherwise or when empty. */
+function inText(words: string | null | undefined, text: string): string | null {
+  const w = clip(words, AWARD_WORDS_MAX);
+  if (!w) return null;
+  const said = new Set(figures(text));
+  const own = figures(w);
+  return own.length && own.every((f) => said.has(f)) ? w : null;
+}
 
 /** One read of a notice or the debrief notes. Records that it was read and what it proposed. */
 export async function readOutcomeNotes(db: Db, gateway: AiGateway, input: { rfp_id: string; text: string; actor_id: string; correlation_id: string }): Promise<ReadNotesResult> {
@@ -133,12 +146,38 @@ export function keepProposal(
     what_worked: clip(raw.what_worked, 1_200),
     what_to_change: clip(raw.what_to_change, 1_200),
     marks,
+    // An award value or price is kept only when its figures are in the text: a suggestion a person checks, never a guess.
+    award_value: inText(raw.award_value, text),
+    award_price: inText(raw.award_price, text),
+    award_bidders: Number.isInteger(raw.award_bidders) && raw.award_bidders! >= 1 && raw.award_bidders! <= BIDDERS_MAX ? raw.award_bidders : null,
     read_at: new Date().toISOString(),
   };
 }
 
+export const hasAward = (p: Pick<NotesProposal, "award_value" | "award_price" | "award_bidders">) => !!(p.award_value || p.award_price || p.award_bidders);
+
+/** What a read was, in the words "Filled from the pasted …" and the "From" line use. */
+export const READ_KIND_WORDS: Record<NotesProposal["kind"], string> = { award_notice: "award notice", regret_notice: "regret notice", debrief_notes: "debrief notes", other: "text" };
+
+/** A read the award came from, for the "From" line: what it was, when, and the event the evidence panel opens. */
+export interface AwardRead {
+  event_id: string;
+  sequence: number;
+  at: string;
+  kind: string;
+}
+
+export function awardRead(db: Db, event_id: string | null): AwardRead | null {
+  if (!event_id) return null;
+  const e = db.select().from(workflow_events).where(eq(workflow_events.event_id, event_id)).get();
+  const kind = (e?.metadata as { proposal?: NotesProposal } | undefined)?.proposal?.kind;
+  return e && kind ? { event_id: e.event_id, sequence: e.sequence, at: e.event_at, kind: READ_KIND_WORDS[kind] ?? "text" } : null;
+}
+
 export interface PendingNotes {
   proposal: NotesProposal;
+  /** The read itself, for the award's "From" line. */
+  read: AwardRead;
   /** The outcome form still has nothing on record since the read. */
   outcome: boolean;
   /** No debrief recorded since the read. */
@@ -150,7 +189,7 @@ export interface PendingNotes {
 /** The latest read, for the parts nobody has recorded since. Null when it's all been used or there's none. */
 export function pendingNotes(db: Db, rfp_id: string): PendingNotes | null {
   const ev = db
-    .select({ at: workflow_events.event_at, metadata: workflow_events.metadata })
+    .select({ id: workflow_events.event_id, sequence: workflow_events.sequence, at: workflow_events.event_at, metadata: workflow_events.metadata })
     .from(workflow_events)
     .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "outcome.notes_read")))
     .orderBy(desc(workflow_events.sequence))
@@ -158,10 +197,11 @@ export function pendingNotes(db: Db, rfp_id: string): PendingNotes | null {
   const proposal = (ev?.metadata as { proposal?: NotesProposal } | undefined)?.proposal;
   if (!ev || !proposal) return null;
   const outcome = !!proposal.final_outcome && !db.select({ id: outcome_records.outcome_record_id }).from(outcome_records).where(and(eq(outcome_records.rfp_id, rfp_id), gt(outcome_records.confirmed_at, ev.at))).get();
-  const debrief = !!(proposal.what_worked || proposal.what_to_change) && !db.select({ id: debriefs.debrief_id }).from(debriefs).where(and(eq(debriefs.rfp_id, rfp_id), gt(debriefs.recorded_at, ev.at))).get();
+  const debrief = !!(proposal.what_worked || proposal.what_to_change || hasAward(proposal)) && !db.select({ id: debriefs.debrief_id }).from(debriefs).where(and(eq(debriefs.rfp_id, rfp_id), gt(debriefs.recorded_at, ev.at))).get();
   const markedSince = new Set(
     db.select({ id: answer_outcome_marks.requirement_id }).from(answer_outcome_marks).where(and(eq(answer_outcome_marks.rfp_id, rfp_id), gt(answer_outcome_marks.marked_at, ev.at))).all().map((r) => r.id),
   );
   const marks = new Map(proposal.marks.filter((m) => !markedSince.has(m.requirement_id)).map((m) => [m.requirement_id, { mark: m.mark, note: m.note }] as const));
-  return outcome || debrief || marks.size ? { proposal, outcome, debrief, marks } : null;
+  const read = { event_id: ev.id, sequence: ev.sequence, at: ev.at, kind: READ_KIND_WORDS[proposal.kind] ?? "text" };
+  return outcome || debrief || marks.size ? { proposal, read, outcome, debrief, marks } : null;
 }

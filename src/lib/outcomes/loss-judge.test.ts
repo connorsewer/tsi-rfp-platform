@@ -45,6 +45,8 @@ const record = (reasons: string[]): TrackRecord => ({
     what_to_change: null,
     what_worked: null,
     awarded_to: null,
+    award_price: null,
+    award: null,
     at: null,
     answers: 0,
     from_crm: false,

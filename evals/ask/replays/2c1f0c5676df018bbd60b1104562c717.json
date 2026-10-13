@@ -1,0 +1,79 @@
+{
+ "key": "2c1f0c5676df018bbd60b1104562c717",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04e2c37225524dc7006acdc813916487d2943a9bf46573fc47",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04e2c37225524dc7006acdc813916487d2943a9bf46573fc47",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04e2c37225524dc7006acdc813916487d2943a9bf46573fc47",
+   "delta": "You submit the Cedar Plains RFP yourself on **Checklist**; submission is not ready now. Five blocking checks remain, including 16 questions without approved answers, Final QA, forms and exhibits, the pricing form, and signed forms. Nothing has been exported or authorized. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04e2c37225524dc7006acdc813916487d2943a9bf46573fc47",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04e2c37225524dc7006acdc813916487d2943a9bf46573fc47",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 26424,
+     "noCache": 3,
+     "cacheRead": 26247,
+     "cacheWrite": 174
+    },
+    "outputTokens": {
+     "total": 92,
+     "text": 92,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 26424,
+     "input_tokens_details": {
+      "cache_write_tokens": 174,
+      "cached_tokens": 26247
+     },
+     "output_tokens": 92,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 26516
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04e2c37225524dc7006acdc8122dd887d2b61cef86af9cff51",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
