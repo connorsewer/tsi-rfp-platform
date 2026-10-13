@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import type { ActionPreview } from "@/lib/actions/define";
 import { digest } from "@/lib/actions/preview";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
@@ -203,13 +203,24 @@ export function applyNotesPreview(db: Db, i: { rfp_id: string }): Preview {
   };
 }
 
+/**
+ * The clean answers, each listed for the person to leave out (WO-ask step 3, D-181: the one batch of always-human decisions).
+ * The card reads the list and each answer's version, so a list or an answer that moved makes it stale.
+ */
 export function approveCleanPreview(db: Db, i: { rfp_id: string }): Preview {
   const ids = cleanAnswerIds(db, i.rfp_id);
   if (!ids.length) return nope("No answer is clean right now. Each needs a read.");
+  const rows = db
+    .select({ id: response_items.response_item_id, version: response_items.version, source_label: requirements.source_label, ordinal: requirements.ordinal })
+    .from(response_items)
+    .innerJoin(requirements, eq(requirements.requirement_id, response_items.requirement_id))
+    .where(inArray(response_items.response_item_id, ids))
+    .all()
+    .sort((a, b) => a.ordinal - b.ordinal);
   return {
     says: `Approve ${count(ids.length, "clean answer")} under your name, each on its own record`,
-    shows: { answers: ids.length },
-    versions: { [`clean:${i.rfp_id}`]: digest([...ids].sort()) },
+    shows: { answers: ids.length, items: rows.map((r) => ({ id: r.id, label: `${named(r)}, version ${r.version}` })) },
+    versions: { [`clean:${i.rfp_id}`]: digest([...ids].sort()), ...Object.fromEntries(rows.map((r) => [`response_items:${r.id}`, r.version])) },
   };
 }
 

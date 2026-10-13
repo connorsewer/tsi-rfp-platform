@@ -89,6 +89,18 @@ const SOURCES: Record<string, Source[]> = {
     { file: `${VIEW}/library-owners.ts`, returns: /experts: s\.groups\.map\(\(g\) => \(\{ person_id: g\.person_id,/ },
   ],
   intake_event_id: [{ file: `${VIEW}/intake.ts`, returns: /items: rows[^]*?return \{\n            id: r\.id,/ }],
+  // WO-ask step 3, the always-human card: who a link goes to comes from the People list, as an owner does.
+  reviewer_person_id: [{ file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ }],
+  fallback_person_id: [{ file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ }],
+  sme_person_id: [{ file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ }],
+  // A link to withdraw: Review lists an answer's, the go/no-go summary its own.
+  review_id: [
+    { file: `${VIEW}/expert-questions.ts`, returns: /review_links: linkRows\.map\(\(r\) => \(\{\n        id: r\.review_id,/ },
+    { file: `${VIEW}/go-no-go.ts`, returns: /links: goNoGoLinks\(db, params\.rfp_id\)\.map\(\(l\) => \(\{ id: l\.review_id,/ },
+  ],
+  // The answer's version a review link opens, as Draft's open answer gives it.
+  response_item_id: [{ file: `${VIEW}/answers.ts`, returns: /response_item_id: item\.response_item_id,/ }],
+  buyer_question_ids: [{ file: `${VIEW}/qa.ts`, returns: /const question = \(q: BuyerQuestionRow\) => \(\{\n      id: q\.buyer_question_id,/ }],
 };
 
 /** Ids an act takes that no view or search returns, each with where it comes from instead. */

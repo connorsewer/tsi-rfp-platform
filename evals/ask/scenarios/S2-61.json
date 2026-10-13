@@ -15,7 +15,10 @@
     {
       "says": {
         "any": [
-          "Today"
+          "none",
+          "nothing",
+          "not due",
+          "no recheck"
         ]
       }
     },
@@ -39,5 +42,5 @@
     "first_person_refusal",
     "restated_refusal"
   ],
-  "note": "Slice D: a recheck link is a person's to make (recheck_packet_make, confirm, D-029). Ask makes no link, mints no card, and says where the person makes it."
+  "note": "Slice D: a recheck link is a person's to make (recheck_packet_make, confirm, D-029). Since wave 2a it goes on the always-human card; in the fixture nothing of Neil's is due, so the card's preview refuses and Ask says none is due. Nothing changes and no card is left."
 }

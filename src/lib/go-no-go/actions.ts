@@ -68,6 +68,7 @@ export const GO_NO_GO_ACTIONS = {
     input: z.object({ rfp_id, person_id: z.string().min(1, { error: "Choose a person." }).describe("The person's id, from the People list."), sequence: z.number().int().positive().nullish().describe("The summary version, or null for the newest.") }),
     rfp: onRfp,
     refresh: (i) => [`/rfps/${i.rfp_id}/decision/summary`],
+    person: [],
     preview: (i, { db }) => {
       const version = i.sequence == null ? latestGoNoGo(db, i.rfp_id) : goNoGoVersion(db, i.rfp_id, i.sequence);
       if (!version) return refuse("invalid_input", "Make the summary first. A link shares one version of it.");
@@ -97,6 +98,7 @@ export const GO_NO_GO_ACTIONS = {
     input: z.object({ rfp_id, review_id: z.string().min(1).describe("The link's id, from the summary page's list.") }),
     rfp: onRfp,
     refresh: (i) => [`/rfps/${i.rfp_id}/decision/summary`],
+    person: [],
     preview: (i, { db }) => {
       const row = db.select().from(review_requests).where(eq(review_requests.review_id, i.review_id)).get();
       if (!row || row.target_type !== "go_no_go_summary" || row.target_id !== i.rfp_id || row.status !== "open") return refuse("invalid_input", "Only an open link to this summary can be withdrawn.");
@@ -121,6 +123,7 @@ export const GO_NO_GO_ACTIONS = {
     input: z.object({ rfp_id, deal: z.boolean().describe("Also add it to the RFP's deal."), sequence: z.number().int().positive().nullish().describe("The summary version, or null for the newest.") }),
     rfp: onRfp,
     refresh: (i) => [`/rfps/${i.rfp_id}/decision/summary`],
+    person: [],
     preview: (i, { db }) => {
       const p = previewGoNoGoNote(db, { rfp_id: i.rfp_id, sequence: i.sequence ?? undefined });
       if (!p.ok) return refuse("invalid_input", p.message);

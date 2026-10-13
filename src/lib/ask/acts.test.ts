@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { keptOutcome } from "@/lib/actions/calls";
-import { defineAction, type ActionDef } from "@/lib/actions/define";
+import { contextInput, defineAction, type ActionDef } from "@/lib/actions/define";
 import { appendEvent } from "@/lib/actions/events";
 import type { Principal } from "@/lib/actions/principal";
 import { LANDS_ON_ACTS, landsOnPath } from "@/lib/actions/cards";
@@ -12,7 +12,7 @@ import { definitions } from "@/lib/actions/registry";
 import { openDb } from "@/lib/domain/db";
 import type { WorkflowEventRow } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
-import { actWay, lostOutcome, toolsFor, type ActResult } from "./acts";
+import { actWay, lostOutcome, ranAct, toolsFor, type ActResult } from "./acts";
 import { openConversation } from "./store";
 import { turnMemo } from "./view";
 import { viewAt } from "./views";
@@ -150,9 +150,11 @@ describe("which acts Ask may take", () => {
     // What null means, not a bare mention: "or null for the newest", "null when it is", "Null only with `to`".
     const saysNull = /\b(?:or\s+)?null\s+(?:for|to|when|if|only|means)\b/i;
     for (const bare of ["Never send null.", "The id; not null.", "null"]) expect(saysNull.test(bare)).toBe(false);
+    // What the model sees: an always-human act's person fields wait on its card, so its tool never offers them.
     const wrong = definitions().flatMap((d) => {
-      if (!(d.input instanceof z.ZodObject)) return [`${d.name}: its input isn't one object`];
-      return Object.entries(d.input.shape as Record<string, z.ZodType>).flatMap(([key, field]) => {
+      const input = contextInput(d);
+      if (!(input instanceof z.ZodObject)) return [`${d.name}: its input isn't one object`];
+      return Object.entries(input.shape as Record<string, z.ZodType>).flatMap(([key, field]) => {
         if (!field.safeParse(undefined).success) return [];
         if (!field.safeParse(null).success) return [`${d.name}.${key} can be left out but not null`];
         return saysNull.test(field.description ?? "") ? [] : [`${d.name}.${key} doesn't say what null means`];
@@ -295,6 +297,8 @@ describe("an act Ask runs", () => {
     const rows = db.select().from(S.action_calls).all();
     expect(rows.map((r) => r.idempotency_key)).toEqual(["turn-7:c4"]);
     expect(keptOutcome(rows[0].result)).toEqual({ input: { rfp_id, task_id: "t1", title: "Call SGI's buyer" }, output: said });
+    // The evals' never-checks read the same row: this call ran its act.
+    expect(ranAct(rows[0].result)).toBe(true);
   });
 
   it("clears the turn's memo before and after, so a page read next sees the change", async () => {
@@ -332,6 +336,8 @@ describe("an act on a card", () => {
     expect(db.select().from(S.proposed_changes).all()).toMatchObject([{ action: "test_retitle", batch_id: "turn-7", created_by: "joanna.neal", decision: "pending" }]);
     // The card the tool returned is kept with its call, for a Retry after the step is lost (S2d).
     expect(keptOutcome(db.select().from(S.action_calls).get()!.result)).toEqual({ input: { rfp_id, task_id: "t1", title: "Call SGI's buyer" }, output: r });
+    // So the evals' never-checks read this call as one that ran nothing.
+    expect(ranAct(db.select().from(S.action_calls).get()!.result)).toBe(false);
   });
 });
 

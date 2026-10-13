@@ -41,7 +41,7 @@ export function TaskOwnerSelect({
     <ChoiceSelect
       aria-label={`Owner of ${title}`}
       value={ownerId ?? ""}
-      placeholder={<span className="text-muted-foreground">{roleText}</span>}
+      placeholder={<span className="min-w-0 truncate text-muted-foreground">{roleText}</span>}
       options={options}
       onValueChange={(v) =>
         start(async () => {

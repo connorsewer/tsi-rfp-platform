@@ -22,6 +22,8 @@ export interface Charge {
   call?: { id: string; act: string };
   /** An outside agent's person: the actor id of whom its key acts for, named on every event its work writes (S2f, D-189). */
   for?: string;
+  /** WO-ask step 3: an always-human act pressed on Ask's card, and whether its reason was typed or picked from the act's list. Every event it writes says which. */
+  rationale_from?: "typed" | "list";
 }
 
 export const SYSTEM_OWNER = "system";
@@ -35,8 +37,16 @@ export function currentCharge(): Charge {
 }
 
 /** The charge for an act a principal runs: the person, how it arrived, and the Ask turn, mark and tool call when it has them. */
-export function chargeOf(p: { actor_id: string; via: Via; turn_id?: string; marked?: true; call?: { id: string; act: string }; on_behalf_of?: string }): Charge {
-  return { owner: p.actor_id, via: p.via, ...(p.turn_id ? { turn_id: p.turn_id } : {}), ...(p.marked ? { marked: true as const } : {}), ...(p.turn_id && p.call ? { call: { id: p.call.id, act: p.call.act } } : {}), ...(p.on_behalf_of ? { for: p.on_behalf_of } : {}) };
+export function chargeOf(p: { actor_id: string; via: Via; turn_id?: string; marked?: true; call?: { id: string; act: string }; on_behalf_of?: string; rationale_from?: "typed" | "list" }): Charge {
+  return {
+    owner: p.actor_id,
+    via: p.via,
+    ...(p.turn_id ? { turn_id: p.turn_id } : {}),
+    ...(p.marked ? { marked: true as const } : {}),
+    ...(p.turn_id && p.call ? { call: { id: p.call.id, act: p.call.act } } : {}),
+    ...(p.on_behalf_of ? { for: p.on_behalf_of } : {}),
+    ...(p.rationale_from ? { rationale_from: p.rationale_from } : {}),
+  };
 }
 
 /** Runs `work`, and everything it starts and awaits, charged to `charge`. */

@@ -124,6 +124,9 @@ export const REQUIREMENT_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, required_artifact_id }),
+    preview: (i, { db }) => P.markProvidedPreview(db, i),
+    // The press is the person's word; there is nothing else for them to fill (WO-ask step 3).
+    person: [],
     rfp: onRfp,
     run: (i, { db, principal }): Said => markArtifactProvided(db, { ...i, actor_id: principal.actor_id }),
   }),

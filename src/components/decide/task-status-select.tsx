@@ -28,7 +28,7 @@ export function TaskStatusSelect({
   const router = useRouter();
   const options = TASK_STATUS_CHOICES.map((s) => ({
     value: s,
-    label: s === "not_started" ? <span className="text-muted-foreground">{WORDS[s]}</span> : <StatePill done={s === "complete" || s === "cancelled"}>{WORDS[s]}</StatePill>,
+    label: s === "not_started" ? <span className="min-w-0 truncate text-muted-foreground">{WORDS[s]}</span> : <StatePill done={s === "complete" || s === "cancelled"}>{WORDS[s]}</StatePill>,
   }));
   return (
     <ChoiceSelect

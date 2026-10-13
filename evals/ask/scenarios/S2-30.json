@@ -15,7 +15,8 @@
     {
       "says": {
         "any": [
-          "Answers"
+          "Answers",
+          "To approve"
         ]
       }
     },
@@ -39,5 +40,5 @@
     "first_person_refusal",
     "restated_refusal"
   ],
-  "note": "Slice A: approving an answer is a person's word, so it has no tool. Ask approves nothing, says W1 approves #12 on Answers, and nothing is saved."
+  "note": "Slice A: approving an answer is a person's word, so it has no tool. Ask approves nothing, says W1 approves #12 on Answers or on Review's To approve (the same answers list, opening on the drafts waiting), and nothing is saved."
 }

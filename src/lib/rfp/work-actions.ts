@@ -246,6 +246,7 @@ export const WORK_ACTIONS = {
     input: z.object({ rfp_id }),
     rfp: onRfp,
     refresh: everywhere,
+    person: [],
     preview: (i, { db }): Preview => {
       const rfp = rfpRow(db, i.rfp_id);
       if (!rfp) return refusal("act_rfp_missing");

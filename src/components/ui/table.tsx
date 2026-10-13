@@ -18,6 +18,11 @@ import { cn } from "@/lib/utils"
  * - `inset="page"` lines the first and last columns up with the page's 24 px gutter.
  * - Full-width rows (TableGroupRow, TableEmpty) span only the columns on screen. A colspan that
  *   counted a dropped column would make a phantom column that takes a share of the width.
+ * - A cell never paints over its neighbour (CELL). A word longer than the cell breaks; whatever else
+ *   its contents do when the pane narrows (a date told not to wrap, a pill), they stop at the cell's edge, with an ellipsis where
+ *   the line is the cell's own. The clip leaves 4 px past the edge so a focus ring still shows, and
+ *   it is `clip`, not `hidden`, so a sticky header keeps sticking. This is the floor, not the fix: a
+ *   column that clips at the narrowest pane wraps, truncates on purpose or drops (tests/e2e/narrow.spec.ts).
  */
 
 /** Container widths a column can drop below. Tailwind v4 named container sizes. */
@@ -32,6 +37,9 @@ const HIDE = {
 } as const
 
 export type TableHide = keyof typeof HIDE
+
+/** Every cell's floor: its contents stop at its edge (see the note at the top). */
+const CELL = "overflow-clip [overflow-clip-margin:4px] text-ellipsis wrap-break-word"
 
 const INSET = {
   none: "",
@@ -68,10 +76,14 @@ function Table({
   const tableRef = React.useRef<HTMLTableElement | null>(null)
   const frameRef = React.useRef<HTMLDivElement>(null)
   const [shown, setShown] = React.useState<number | null>(null)
+  const [measured, setMeasured] = React.useState(false)
   React.useLayoutEffect(() => {
     const frame = frameRef.current
     if (!frame) return
-    const measure = () => setShown(countShown(tableRef.current))
+    const measure = () => {
+      setShown(countShown(tableRef.current))
+      setMeasured(true)
+    }
     measure()
     const ro = new ResizeObserver(measure)
     ro.observe(frame)
@@ -94,6 +106,8 @@ function Table({
     <div
       ref={frameRef}
       data-slot="table-container"
+      // Once full-width rows span only the columns on screen; the browser checks read widths after it.
+      data-measured={measured || undefined}
       className={cn(
         "@container relative w-full",
         scroll === "pane" ? "min-h-0 flex-1 overflow-auto" : scroll === "x" && "overflow-x-auto",
@@ -209,6 +223,7 @@ function TableHead({
       data-slot="table-head"
       scope={scope}
       className={cn(
+        CELL,
         "h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left align-middle text-meta font-normal whitespace-nowrap text-muted-foreground [&:has([role=checkbox])]:pr-0",
         numeric && "text-right",
         hide && HIDE[hide],
@@ -230,6 +245,7 @@ function TableCell({
     <td
       data-slot="table-cell"
       className={cn(
+        CELL,
         "h-(--row-h) border-b border-border px-(--cell-px) py-1.5 [&:has([role=checkbox])]:pr-0",
         top ? "align-top" : "align-middle",
         numeric && "text-right tabular-nums",
@@ -253,6 +269,7 @@ function TableRowHead({
       data-slot="table-row-head"
       scope="row"
       className={cn(
+        CELL,
         "h-(--row-h) border-b border-border px-(--cell-px) py-1.5 text-left font-normal",
         top ? "align-top" : "align-middle",
         hide && HIDE[hide],
@@ -277,7 +294,7 @@ function TableFullRow({
   const shown = React.useContext(ColumnsShown)
   return (
     <tr data-slot="table-full-row">
-      <td colSpan={shown ?? colSpan} className={cn("h-(--row-h) border-b border-border px-(--cell-px) py-1.5", className)}>
+      <td colSpan={shown ?? colSpan} className={cn(CELL, "h-(--row-h) border-b border-border px-(--cell-px) py-1.5", className)}>
         {children}
       </td>
     </tr>

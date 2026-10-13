@@ -174,11 +174,11 @@ function UsedTable({ rows }: { rows: UsedAnswer[] }) {
     <Table fixed aria-label="Most used answers">
       <TableHeader>
         <TableRow>
-          <TableHead className="w-[48%]">Answer</TableHead>
+          <TableHead className="w-[44%]">Answer</TableHead>
           <TableHead hide="xl" className="w-[18%]">
             Trust
           </TableHead>
-          <TableHead numeric className="w-[12%]">
+          <TableHead numeric className="w-[16%]">
             Times used
           </TableHead>
           <TableHead hide="2xl" className="w-[22%]">

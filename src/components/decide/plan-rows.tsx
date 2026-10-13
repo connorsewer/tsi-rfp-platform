@@ -103,8 +103,11 @@ export function TaskRow({
   canEdit: boolean;
   /** The deadline day ("2026-11-20"), the latest a date picker offers. */
   lastDay: string | null;
-  /** The row's cells between the name and the due date, and after it, in column order. */
-  cells: { middle: React.ReactNode; after: React.ReactNode };
+  /**
+   * The row's cells between the name and the due date, and after it, in column order; and what shows
+   * under the name once the pane is too narrow for its column (the owner picker, dropped below 36rem).
+   */
+  cells: { middle: React.ReactNode; after: React.ReactNode; under?: React.ReactNode };
   edit: (task_id: string, title: string, due: string) => Promise<DecideActionResult>;
   remove: (task_id: string) => Promise<DecideActionResult>;
 }) {
@@ -132,14 +135,14 @@ export function TaskRow({
         // is no wider than the rows around it and the table never scrolls sideways.
         <TableCell className="py-1.5 align-top">
           <form
-            className="flex min-w-40 flex-wrap items-center gap-1.5"
+            className="flex min-w-0 flex-wrap items-center gap-1.5"
             onSubmit={(e) => {
               e.preventDefault();
               if (!pending) submit();
             }}
           >
             <Input aria-label="Task name" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus maxLength={200} className="h-7 w-full px-1.5" />
-            <DatePicker aria-label="Due date" value={due} max={lastDay} onChange={setDue} className="h-7 w-36 px-1.5" />
+            <DatePicker aria-label="Due date" value={due} max={lastDay} onChange={setDue} className="h-7 w-36 max-w-full px-1.5" />
             <SubmitButton missing={needs(title, due, "task")} pending={pending} keys={null} primary={false} variant="outline" className="h-6 gap-1 px-2 text-meta" hintClassName="order-last basis-full">
               Save
             </SubmitButton>
@@ -149,13 +152,17 @@ export function TaskRow({
           </form>
         </TableCell>
       ) : (
-        <TableCell className="max-w-[10rem] truncate font-semibold @2xl:max-w-[360px]" title={task.title}>
-          {task.title}
+        <TableCell className="font-semibold">
+          <div className="truncate" title={task.title}>
+            {task.title}
+          </div>
+          {cells.under && <div className="-ml-1 font-normal @xl:hidden">{cells.under}</div>}
         </TableCell>
       )}
       {cells.middle}
       {/* While the row is edited its date is in the form, under the name. */}
-      <TableCell className="whitespace-nowrap">{editing ? null : plannedDay(task.due_at, zone)}</TableCell>
+      {/* Drops with the page's Due header (plan/page.tsx DROP) below a 36rem table; the date stays in the edit form. */}
+      <TableCell hide="xl" className="whitespace-nowrap">{editing ? null : plannedDay(task.due_at, zone)}</TableCell>
       {cells.after}
       <TableCell className="w-9 py-0 text-right">
         {menu && !editing && (

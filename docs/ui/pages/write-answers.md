@@ -56,7 +56,7 @@ List of requirements with answer state. Answer column in reading width. Evidence
 | Bar | Run checks | button + `JobStatus` | existing | `runGovernanceChecks` (`drafting/governance-actions.ts`) | `pending` while running: Spinner before the fixed label (interaction.md Feedback) |
 | Bar | Edit answer | inline editor (textarea in Wave 1, Tiptap in Wave 2) | existing | `saveEdit` | Save writes a new version and clears an approval; the button says so on hover |
 | Bar | Approve answer | `HumanActForm` inline | existing | `approveAnswer` | Primary only when the latest version isn't approved. With blocked or red flags present, the form requires an override reason and names each flag it overrides |
-| Header | Draft all remaining | button in the list header, with cost line | existing | `draftRemainingAnswers` (runs detached per D-014) | "82 without a draft · about $0.98 for the next 10" |
+| Header | Draft all remaining | button in the list header, with cost line | existing | `draftRemainingAnswers` (runs detached per D-014) | "82 without a draft · about $0.98 for the next 10". The confirm says what the drafts will read (D-194 3d, `DrafterReads`) |
 | Panel | Source tab | `LibraryCard` (full) | custom | snapshot entry + `content_items` | Trust chip, "Cited by claims 3 and 5", LOB, owner, used count, frozen hash, excerpt |
 | Panel | Frozen set tab | list | custom | `retrieval_snapshots.source_set` | Rank, title, cited check mark; selected row highlighted |
 | Panel | Registry tab | list | custom | `facts_registry` rows matched by the number check | Shows the fact behind a red number: value, source, `PendingApproval` when the overlay is pending |

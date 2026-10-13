@@ -174,6 +174,19 @@ export function formRemovePreview(db: Db, i: { rfp_id: string; required_artifact
   return { says: `Take ${quoted(a.name)} off the list of forms and exhibits`, shows: { name: a.name }, versions: formVersion(a), from: "buyer_file" };
 }
 
+/** WO-ask step 3: a person's word that a form is provided some other way (D-021), on Ask's always-human card. */
+export function markProvidedPreview(db: Db, i: { rfp_id: string; required_artifact_id: string }): Preview {
+  const a = formOf(db, i.rfp_id, i.required_artifact_id);
+  if (!a) return nope(NO_FORM);
+  if (a.provided && !a.content_item_id) return nope(`Nothing changed: ${quoted(a.name)} is already marked provided outside the library${a.provided_by ? ` by ${actorName(a.provided_by)}` : ""}.`);
+  return {
+    says: `Mark ${quoted(a.name)} provided outside the library${a.content_item_id ? ", in place of its library file" : ""}`,
+    shows: { form: a.name },
+    versions: formVersion(a),
+    from: "buyer_file",
+  };
+}
+
 export function attachFilePreview(db: Db, i: { rfp_id: string; required_artifact_id: string; content_item_id: string }, now: Date = new Date()): Preview {
   const a = formOf(db, i.rfp_id, i.required_artifact_id);
   if (!a) return nope(NO_FORM);

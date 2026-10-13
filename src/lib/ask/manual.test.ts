@@ -61,11 +61,12 @@ describe("Ask's manual", () => {
     const writer = whoDoesIt("writer");
     // One line per page and who, naming each act (S2e F1).
     expect(writer).toContain("- Authorize the submission, record the receipt, confirm where an instruction is met, say no forms or exhibits are required or confirm a stage's check: a writer or a super admin, on Checklist.");
-    expect(writer).toContain("- Record a gate's disposition, record the suggested passes or mark a form provided outside the library: a writer or a super admin, on Requirements.");
+    // WO-ask step 3: an always-human act Ask puts on its card leaves the list, as marking a form provided outside the library has.
+    expect(writer).toContain("- Record a gate's disposition or record the suggested passes: a writer or a super admin, on Requirements.");
     expect(writer).toContain("- Change the kick-off questions: a super admin, on Plan & assign.");
     // Slice A: approving an answer joins its page's line, and Q&A has one.
     expect(writer).toContain("approve an answer, edit an answer's words or write an answer in your own words: a writer or a super admin, on Answers.");
-    expect(writer).toContain("- Mark questions for the buyer sent, record the buyer's answer or record an answer found in an addendum: a writer or a super admin, on Q&A.");
+    expect(writer).toContain("- Record the buyer's answer or record an answer found in an addendum: a writer or a super admin, on Q&A.");
     expect(writer).not.toContain("on To approve");
     // A super admin's act that Ask runs for a super admin isn't theirs to be told about.
     expect(whoDoesIt("super_admin")).not.toContain("Change the kick-off questions");

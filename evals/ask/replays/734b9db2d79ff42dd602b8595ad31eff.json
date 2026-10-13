@@ -1,0 +1,79 @@
+{
+ "key": "734b9db2d79ff42dd602b8595ad31eff",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05e8ff268340e20b006acd84e29dec87d2b112c29626066081",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05e8ff268340e20b006acd84e29dec87d2b112c29626066081",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05e8ff268340e20b006acd84e29dec87d2b112c29626066081",
+   "delta": "You write the executive summary in the **Proposal** page’s summary field. It is currently blank. [[/rfps/⟨id:1⟩/drafting/proposal]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05e8ff268340e20b006acd84e29dec87d2b112c29626066081",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05e8ff268340e20b006acd84e29dec87d2b112c29626066081",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22971,
+     "noCache": 3,
+     "cacheRead": 22726,
+     "cacheWrite": 242
+    },
+    "outputTokens": {
+     "total": 60,
+     "text": 60,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22971,
+     "input_tokens_details": {
+      "cache_write_tokens": 242,
+      "cached_tokens": 22726
+     },
+     "output_tokens": 60,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23031
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05e8ff268340e20b006acd84e13ad487d288ca4ad28854594e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

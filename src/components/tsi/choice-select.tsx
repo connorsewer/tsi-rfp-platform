@@ -39,11 +39,13 @@ export function ChoiceSelect({
   "aria-describedby"?: string;
   "aria-invalid"?: boolean;
 }) {
+  // The chosen label ends in an ellipsis when the trigger is narrower than it (a picker in a narrow table column), never a bare cut.
+  const shown = options.map((o) => (typeof o.label === "string" ? { ...o, label: <span className="min-w-0 truncate">{o.label}</span> } : o));
   return (
     <Select
       name={name}
       required={required}
-      items={options}
+      items={shown}
       {...(value !== undefined ? { value: value || null } : { defaultValue: defaultValue || null })}
       onValueChange={(v) => {
         if (typeof v === "string") onValueChange?.(v);

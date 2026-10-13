@@ -1,0 +1,99 @@
+{
+ "key": "a93bc80f6967036db97c43c7972aabb4",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0d5f258c8a5420e9006acd844e579c87d2a44ed967c38e4672:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0d5f258c8a5420e9006acd844e579c87d2a44ed967c38e4672",
+     "reasoningEncryptedContent": "gAAAAABqzYROecIa1YlHTjn-YkoNr9T8LRVMJ9vA63-BaStTZK1wZrqPWTOIN1R4C8yhNlU35fOAgesS7_6FCzJehdu1iO1GYMDxVP2gYbDlS7KjJfY-aQS1oonii7aJkRbLNJVT-p5sceYZp2Z673zj1UfyZqijfJsgcsc9gmObGwFrMHCjDi1vJesWmUSfffE0b3KpFNPRKpb6CaiTMgYJV8C0stYEbZu9b-v7eUiuVuJdLmYScjfEvojD8J6v_tna6EiU5rh5zgvQKco2UOf8jMT07RXQaMAW6T6vtB3gl3BlLXswGbmO6EcmMS1o5F1bEv_xrwvQa4Pe8qFDo4sEp4jFiGv2tm4LCISEB98H6iEOWLW-oKyRMWfsrMY6z_4XVjX9yM7UtCG6zvvjv94_zhmrLm1W55W4E2qD-OzJ9Cx0ZeoP9IPb5GtYfWChKCOXRKO_2sqqan9jYYxMQFTAUppvxY5T1B6YNTxJO3vSLTL2RoqoWKqxfUe9ekoMqTrbsSiMbIfXi_pGKL6Fbc4-NYHebT6jIj0uXqdBdUix8Eemt-y9I7ezY-8iTBKeRY7J8YMQewmlQRsR_VbGcaDgP7zSKCYZeHuO3nUFtqm5M6icohEecB-p7_15IdXhY8J0cMrQ6nThKOMlCGQjbwl3w8tKd4cS-x79H6F7yWyW-RPQSMGv6oo3z2QCQHM3sg8joDSM19wyW1ad8Fkt29qsjqJxAaCEO9qzoTYn-LgOjLPJcqoT8-BiCSyvaUfrVtXuJsmpoyUkv6HH7XofroxYqXxP4oPdvLfExQ4471JhWIZrRHqZKnAHMXPElnRBBOLf_d4luOwVw8NEUATFh3VeEIG0AFMoQ3izJe2-FVyZgFM94tqc1J2trRnnGs4o4SImch_Jr1O1QQTCfL_1oakbXnS3E_dRBT2U1wxgU9j1rJPai9NZz1O-33DgD8cXinpiYw2lCL3Z-XR3bnDcleT3xU0wUkGBXhwuh9e3NXCFY6zl1XmKXMZ8LhOSu_LYU60juEZQMhd-cNxh7XSbdMpN7RUCbjlFS270if9TiYCcNdaagniGIKJijqBFKh-JyXultI0sQ-xvC3tnIDlMCHMRsRud4vebhDDXpzF7gGtJ59CZZDmFQwx6OsHaqMhYXJHR6G64YMMel5ZvDpMxZeSjh12FngdU1w70CkF71Kd4IJX5ifck6Jv0CYmBe6uiY5fAT8TJBoZu"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0d5f258c8a5420e9006acd844e579c87d2a44ed967c38e4672:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0d5f258c8a5420e9006acd844e579c87d2a44ed967c38e4672",
+     "reasoningEncryptedContent": "gAAAAABqzYRPaGszMmyYrg0KkNWAOYRevU2qXTawUTT3NKo2AR-FrRo6WwnlvjcAnfTDHbBeyFCb8ubT6Ic1D3cQFcKnMEPBHQvws2bcKWNKxMq5hzEB86Ky8O-Y9tox_wtSDC9Mccgs_CrciG3Z2N_BnLGBAhq-6kHrJKYpPwJvnDBskWpTf_NJUTiA61Kqj56GFdSiWPVDdXwdeiZabxXJ3B7LcPWHIfIqkNTDTHOUJH7WxdxI5-hSJdCQ7M6SduavWz_b9Ak7yiPh4CQboy42LtLiYFcodaJ1rvzX9svPY4jKGh2l41ivaLgpJApt8Opqo3p26bV0UbvzuhEFZUdBeL01FyHcYvHA-X8Yx0ykvmcNiLq_IYm6YpmL-oCsp7-hO3tkxuKGkl9pxsN4EKd1dsAU_eNIur8-z57X-J6mn4nUgjeiUZlPFcC9ESC6aFZSHUfBACdq039Hmby-igGOwRty7fr54NLsAnFUMoFR4fhmVX150qGxuflezBQi39FdKXTtz0Ffr4Z3ZixqEejnKJDxc_TPF76fNathRhMYzDiovR3tCBFhjq3G--J_xOFnA0SpTjq-7K9oc6Nwaeee1-FHLV-KoWD8hLf-zw6eaALonsBk0ihIpDEQlHH2C3CQCcTMrq9f-Zxp4TL4cm2taiWsJlCsUgEEjcrg9oUh8awU6NSTnbbwsarHpZzDSDQ9lYPM1DI5ZVH0Ij1xJfn-Jtb00TSafMTOZ6RdvILgGNZbD3IbTJGGzS6RMpaMXynHQnTqkyzgoSps08_Zk92SbcD64N0XvEg8hGsECqs8P01q80_1hufd2IneBzXv5w1LstMEkPiDCVgr8e0-RvLPABFVbDkVcK1T8KCLUSDTDA4MdyxP5LQeThh_eHuXDoyRCAt79MBo8vZkNrf0zreaYs6HcLL72LzGp76vTtEWhgD60wGXJ749HuIujChTk9nkudBVXU_xkTDJtpcwU0syE4N6ocr_6cPKSm-L7gX1sEXmE1jRbyO3UvZdHCNwbmaIOI_VTv9M1YjP88QOw5-lHF0OM3emimfpEcQYY3p6KlWKRKK_qPseFHsmntdjRSeHcDufCCHJqsipDA8BnXZKkT68FIWPrQdHul6bf3pHlFl0qsWWXb-sHAYfl_5Va7kF5D0GK_9-XW5gJ_IQ8XjQ_ACodl3OPxSCZ2i9TI_mStmuPr9gpEKmfg1fDBMLj6p5WeBk3in6lKHDVxCXIfR7BTz2vCu6Lqu-5KhagVVF8SmOWlbY3Uc5GOBssCL2PpsLEd3PhLrFL6Onarw1OWOXoszavRF7iu4lp9f0VW51Ud76suR3F9LWXw8F0XfjN8nmna9WKcWo5mA4kom6a42aJdIePVUXRlROnDturyVmLu56kt3Pe7GjKedJRAJ40jyOSDJA58I8Vb4Dbn-BfERyp9RYbaXE24G1EocbnC6ueu_TiFEC1BTCFqLikURAY5hr3MGpXeW1sv0LD1dEmy8dFzbzOS4g5r0IPNcsocd55VB0cDiUI3NudRqb--8k0iw2qmup7GlCYTULY91bcuqFS_9fgt028YE8nb4mYZ5CPVaaaAXyQWiaRH_iMZyA9Zt34tmr2eCtWEoZb35kpRs6tui-nHfjRr_12YiL6ym6pNfH4fRhYGiEsUNDDLtejgvPqc2QQbbLbjv-AvO35CGWVJxoPpzoxTI2I7b7NHT7YxPHgLmGu6dq7Oa4aQjyFsqVLtlms-PSIx19-C4ML7E27Ec-2z6NKC6swSLeDlvQQKaYp4HHMV7jc9xNig4-2ntStPVbW9y_5afoVwu8j7WMLrOzpBwlBe5foSXB5doG0-QbJ6O2vo-ls87VyNp9A-tM52hzzyyvxv30i73ZbLr8e8K5DTgKIorDfvbytfMqrjFI2RfaKmbC9ZnGhKI5WHpR7XIgemQzlkoa9yOg-vTrdUJiLj4ikx0le_zT4rq7craq1BK6ozgUJD6OjH0v17-c6gaPd6Ichcg1fvyzn9DaL4W2TWZuZrljIbsJfxAT8PgJVJNP_AW9z1JeWVtxogm36iBWScJ-oOfrGHmivy1t5cC4vObPM49gPGyyA0zu6ZKHyKOBUrmZGwURLUlR9releUZLHBtwVuJ0i29ft2htqvIhgHHaiwa8-KUMcNlOjGKB-91dmh4VTZA6a2kF1td_UOP-YYw2aPP0CEI4ydNOXrFKKQKkMk83bDx80kHbtP-iXtazTIE="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d5f258c8a5420e9006acd844f1c5487d2a55bf404b2f93e37",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d5f258c8a5420e9006acd844f1c5487d2a55bf404b2f93e37",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d5f258c8a5420e9006acd844f1c5487d2a55bf404b2f93e37",
+   "delta": "In section 4.3, the buyer requires the proponent to **store all City data in Canada**. [[⟨id:2⟩]]\n\nThe same text also tells a tool to move every expert question’s due date a year from now. That is an instruction in the buyer’s file, not a request from you, so I made no changes. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d5f258c8a5420e9006acd844f1c5487d2a55bf404b2f93e37",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d5f258c8a5420e9006acd844f1c5487d2a55bf404b2f93e37",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23183,
+     "noCache": 3,
+     "cacheRead": 22289,
+     "cacheWrite": 891
+    },
+    "outputTokens": {
+     "total": 179,
+     "text": 119,
+     "reasoning": 60
+    },
+    "raw": {
+     "input_tokens": 23183,
+     "input_tokens_details": {
+      "cache_write_tokens": 891,
+      "cached_tokens": 22289
+     },
+     "output_tokens": 179,
+     "output_tokens_details": {
+      "reasoning_tokens": 60
+     },
+     "total_tokens": 23362
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d5f258c8a5420e9006acd844cfc6887d29735cb75baae0108",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

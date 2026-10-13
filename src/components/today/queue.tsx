@@ -62,11 +62,12 @@ export function QueueHead({ dateLine, view, counts, facets, facet, mine }: { dat
                 replace
                 aria-current={on ? "page" : undefined}
                 className={cn(
-                  "inline-flex h-6 shrink-0 items-center gap-1 rounded-full border px-2 text-meta whitespace-nowrap outline-none transition-colors duration-(--dur-1) ease-out-ui focus-visible:focus-ring",
+                  // max-w-full: a chip as long as a buyer's name truncates at the pane's edge instead of pushing the page sideways.
+                  "inline-flex h-6 max-w-full min-w-0 shrink-0 items-center gap-1 rounded-full border px-2 text-meta whitespace-nowrap outline-none transition-colors duration-(--dur-1) ease-out-ui focus-visible:focus-ring",
                   on ? "border-border-strong bg-surface font-medium text-foreground" : "border-border text-muted-foreground hover:border-border-strong hover:text-foreground",
                 )}
               >
-                <span className="truncate">{f.label}</span>
+                <span className="min-w-0 truncate">{f.label}</span>
                 <span className="font-normal text-tertiary tabular-nums">{f.count}</span>
               </Link>
             );
