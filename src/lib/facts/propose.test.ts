@@ -2,10 +2,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { runAction } from "@/lib/actions/define";
 import type { Principal } from "@/lib/actions/principal";
 import { openDb } from "@/lib/domain/db";
+import { recordEvent } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
 import { registryFacts } from "@/lib/extract/gates";
 import { decideFactRequest, FACT_HOME_ACTIONS, openFactRequests, requestPreview } from "./fact-home";
-import { openProposalsByGate, proposable, proposeFact, withdrawProposal } from "./propose";
+import { openProposalsByGate, proposable, proposalOf, proposeFact, withdrawProposal } from "./propose";
 import { requirementsView } from "@/lib/extract/requirements-view";
 
 const writer: Principal = { person_id: "nikki.parker", actor_id: "nikki.parker", role: "writer", via: "button", correlation_id: "c1" };
@@ -90,5 +91,31 @@ describe("a fact proposed on a gate (D-194 3e)", () => {
     expect(decideFactRequest(s.db, { request_id: again.request_id, decision: "dismiss", ...admin })).toMatchObject({ ok: true, message: "Closed the proposal. Nothing was added." });
     const e2 = s.db.select().from(S.workflow_events).all().filter((x) => x.event_type === "fact.new_proposed").at(-1)!;
     expect(withdrawProposal(s.db, e2, { principal: writer, undoes_turn: "t2" })).toMatchObject({ ok: false });
+  });
+
+  it("never guesses what holds a proposal whose record doesn't say: adding it refuses, closing it works", () => {
+    const s = setup();
+    const before = registryFacts(s.db).length;
+    // One request whose proposal event is missing, and one whose event names no known holder.
+    s.db.insert(S.fact_requests).values({ request_id: "q-none", fact_id: "new-none", value_text: "Genesis is FedRAMP Moderate authorized.", rfp_id: s.rfp_id, requested_by: "nikki.parker" }).run();
+    s.db.insert(S.fact_requests).values({ request_id: "q-odd", fact_id: "new-odd", value_text: "Genesis is SOC 2 Type II audited.", rfp_id: s.rfp_id, requested_by: "nikki.parker" }).run();
+    recordEvent(s.db, { correlation_id: "c-odd", rfp_id: s.rfp_id, event_type: "fact.new_proposed", actor_type: "user", actor_id: "nikki.parker", related_object_type: "fact", related_object_id: "new-odd", metadata: { request_id: "q-odd", holder: "someone" } });
+    expect(proposalOf(s.db, "new-none")).toMatchObject({ ok: false, code: "invalid_input", message: expect.stringContaining("doesn't say what holds it") });
+    expect(proposalOf(s.db, "new-odd")).toMatchObject({ ok: false, code: "invalid_input" });
+    expect(proposalOf(s.db, "fact-existing")).toBeNull();
+
+    // Both stay on Facts so a super admin can close them, with the holder shown as not recorded.
+    expect(openFactRequests(s.db).map((r) => [r.request_id, r.proposed])).toEqual([
+      ["q-none", { holder: null, holder_words: "Not recorded", held_by: "What holds it wasn't recorded", said_by: null }],
+      ["q-odd", { holder: null, holder_words: "Not recorded", held_by: "What holds it wasn't recorded", said_by: null }],
+    ]);
+    for (const request_id of ["q-none", "q-odd"]) {
+      expect(requestPreview(s.db, { request_id, decision: "apply" }, admin)).toMatchObject({ ok: false, code: "invalid_input" });
+      expect(decideFactRequest(s.db, { request_id, decision: "apply", ...admin })).toMatchObject({ ok: false, code: "invalid_input" });
+    }
+    expect(registryFacts(s.db)).toHaveLength(before);
+    expect(requestPreview(s.db, { request_id: "q-none", decision: "dismiss" }, admin)).toMatchObject({ says: "Close Nikki Parker's proposal of “Genesis is FedRAMP Moderate authorized”, adding nothing", shows: { holds_it: null } });
+    expect(decideFactRequest(s.db, { request_id: "q-none", decision: "dismiss", ...admin })).toMatchObject({ ok: true, message: "Closed the proposal. Nothing was added." });
+    expect(openFactRequests(s.db).map((r) => r.request_id)).toEqual(["q-odd"]);
   });
 });

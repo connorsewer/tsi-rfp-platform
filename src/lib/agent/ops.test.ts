@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { definitions } from "@/lib/actions/registry";
 import { openDb } from "@/lib/domain/db";
-import { content_items, practice_rfps, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
+import { content_items, practice_rfps, requirements, response_items, rfp_opportunities, shipped_answers } from "@/lib/domain/schema";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { openReadOnly } from "./open";
 import { untrusted } from "./ops";
@@ -63,6 +63,13 @@ describe("agent ops", () => {
     expect(await runOp(ctx, "edit_answer", { response_item_id: answer.response_item_id, text: "New.", dry_run: true })).toEqual({ error: `No answer ${answer.response_item_id}.` });
     const events = (await runOp(ctx, "activity_since", {})) as { events: Array<{ rfp_id: string | null }> };
     expect(events.events.map((e) => e.rfp_id)).toEqual([real.rfp_id]);
+    // What TSI shipped from a practice RFP stays out of past bids and what we told a buyer, too.
+    const shipped = (rfp_id: string, bid_key: string) => ({ rfp_id, bid_key, buyer: "Fairview", shipped_on: "2026-08-01", kind: "question" as const, question: "Describe your hours.", section: "", answer_text: "Eight to eight.", piece_hash: bid_key, source_file: `${bid_key}.docx`, ordinal: 1 });
+    db.insert(shipped_answers).values([shipped(real.rfp_id, "Real/Fairview"), shipped(rfp.rfp_id, "Practice/Fairview")]).run();
+    const told = (await runOp(ctx, "what_we_told_buyer", { buyer: "Fairview" })) as { pieces: number; list: Array<{ bid_key: string }> };
+    expect([told.pieces, told.list.map((p) => p.bid_key)]).toEqual([1, ["Real/Fairview"]]);
+    const past = (await runOp(ctx, "count_past_bids", { words: "hours" })) as { bids: number; list: Array<{ bid_key: string }> };
+    expect([past.bids, past.list.map((b) => b.bid_key)]).toEqual([1, ["Real/Fairview"]]);
   });
 
   it("stops work at the agent's daily cap but still allows a dry run", async () => {

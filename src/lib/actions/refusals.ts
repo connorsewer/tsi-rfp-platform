@@ -105,6 +105,8 @@ export const REFUSALS = {
   act_failed: (a: { act: string }) => ({ code: "invalid_input", did: `${a.act} didn't run`, why: "the act gave no reason", next: "Try it on its page." }),
   // S2e-3: the proposal's own sentences go to the buyer with no source or check behind them, so a person types them.
   proposal_prose: () => ({ code: "not_allowed", did: "The proposal's details weren't saved", why: "its own sentences are a person's to write", next: "Type them on Draft › Proposal." }),
+  // D-194 3e: a proposal whose record doesn't say what holds the fact is never added as TSI's.
+  proposal_holder_missing: () => ({ code: "invalid_input", did: "That fact wasn't added", why: "its proposal doesn't say what holds it", next: "Don't add it, and propose it again on its gate." }),
   // S2d-3: only the person's own @-pick names an expert, and only someone who can be asked now.
   sme_to_away: (a: { who: string; until: string; area: string; cover: string | null }) => ({
     code: "not_allowed",

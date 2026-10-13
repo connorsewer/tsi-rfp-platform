@@ -23,6 +23,7 @@ const ARGS: { [K in RefusalKey]: Parameters<(typeof REFUSALS)[K]> } = {
   outside_no_card: [],
   act_failed: [{ act: "Add a task" }],
   proposal_prose: [],
+  proposal_holder_missing: [],
   sme_to_away: [{ who: "Neil Brooks", until: "Oct 14", area: "pricing", cover: "Maria Lopez" }],
   sme_to_gone: [{ who: "Neil Brooks", area: "pricing", cover: null }],
   input_misfit: [],
