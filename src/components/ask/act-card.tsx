@@ -4,16 +4,19 @@ import { Check, Copy } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useQueryState } from "nuqs";
 import { useEffect, useId, useRef, useState } from "react";
-import { CHECKBOX, FIELD_LABEL, HELP } from "@/components/tsi/human-act";
+import { CHECKBOX, FIELD_LABEL, HELP, LEGEND, RADIO, choiceClass } from "@/components/tsi/human-act";
+import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { FormError } from "@/components/tsi/form-error";
+import { SuggestedTag } from "@/components/tsi/suggested-tag";
 import { TextLink } from "@/components/tsi/text-link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { LinkBox } from "@/components/write/link-box";
-import type { CardView } from "@/lib/actions/cards";
+import type { CardPersonField, CardView } from "@/lib/actions/cards";
 import { cn } from "@/lib/utils";
 import { keepAsk } from "./answer";
+import { CardForm } from "./card-forms";
 import { FORM_CODES, type Pressed, type PressedLink, type PressedLinks } from "./use-ask";
 
 /**
@@ -68,7 +71,7 @@ export function ActCard({
   /** A press went through, so the buttons go while the card is read again. */
   const [sent, setSent] = useState(false);
   /** An always-human card's own fields, as the person fills them; empty to start, never filled by Ask. */
-  const [values, setValues] = useState<Record<string, string>>({});
+  const [values, setValues] = useState<PersonValues>({});
   /** The records the person unchecked on the card's list. */
   const [unchecked, setUnchecked] = useState<ReadonlySet<string>>(new Set());
   /** A link the press made, shown once to the card's maker (review H1). */
@@ -128,6 +131,22 @@ export function ActCard({
     }
   };
 
+  /**
+   * A page form's submit, as this card's press: a refusal the form can fix (a field, the words) comes back to show under its
+   * button; one for how things stand stops the card, as a press from its own button would.
+   */
+  const pressForm = async (edits: Record<string, unknown>): Promise<{ ok: boolean; message: string }> => {
+    if (!card) return { ok: false, message: "" };
+    setFailed(null);
+    const r = await press(card.id, "accepted", edits);
+    if (r.ok) {
+      setSent(true);
+      return { ok: true, message: r.message };
+    }
+    if (r.code && !FORM_CODES.has(r.code)) setStopped(r.message);
+    return { ok: false, message: r.message };
+  };
+
   const dismiss = card?.dismiss && (
     <Button size="sm" variant="ghost" disabled={busy || !idle} onClick={() => void go("rejected")}>
       Dismiss
@@ -159,10 +178,19 @@ export function ActCard({
           ) : (
             <>
               {card.items && <ItemList items={card.items} unchecked={unchecked} disabled={busy} toggle={(id) => setUnchecked((u) => toggled(u, id))} />}
-              {card.person?.map((f) => (
-                <PersonField key={f.name} field={f} value={values[f.name] ?? ""} disabled={busy} set={(v) => setValues((was) => ({ ...was, [f.name]: v }))} />
-              ))}
-              <p className="text-meta text-pretty text-muted-foreground">Records as {card.records_as}</p>
+              {card.form ? (
+                // The page's own form, whose footer names the act and who it records as; its submit is this card's press.
+                <CardForm form={card.form} person={card.person ?? []} recordsAs={card.records_as} disabled={!idle} press={(edits) => pressForm(edits)} />
+              ) : (
+                <>
+                  {card.person
+                    ?.filter((f) => askedOn(f, values, card.person!))
+                    .map((f) => (
+                      <PersonField key={f.name} field={f} value={values[f.name]} disabled={busy} set={(v) => setValues((was) => ({ ...was, [f.name]: v }))} />
+                    ))}
+                  <p className="text-meta text-pretty text-muted-foreground">Records as {card.records_as}</p>
+                </>
+              )}
             </>
           )}
           {stale ? (
@@ -177,6 +205,8 @@ export function ActCard({
               </div>
             )
           ) : held ? (
+            dismiss && <div className="flex flex-wrap gap-1.5">{dismiss}</div>
+          ) : card.form ? (
             dismiss && <div className="flex flex-wrap gap-1.5">{dismiss}</div>
           ) : (
             <div className="flex flex-wrap gap-1.5">
@@ -216,12 +246,14 @@ const toggled = (set: ReadonlySet<string>, id: string): ReadonlySet<string> => {
  * What a press sends from an always-human card: each field the person filled, in their words, and the records they kept, or,
  * for a list they leave records out of, the ones they unchecked. Nothing for an act card.
  */
-function editsOf(card: CardView, values: Record<string, string>, unchecked: ReadonlySet<string>): Record<string, unknown> | undefined {
+function editsOf(card: CardView, values: PersonValues, unchecked: ReadonlySet<string>): Record<string, unknown> | undefined {
   if (!card.person && !card.items) return undefined;
   const edits: Record<string, unknown> = {};
   for (const f of card.person ?? []) {
-    const v = (values[f.name] ?? "").trim();
-    if (v) edits[f.name] = v;
+    // A field the card doesn't ask for now isn't sent, whatever the person typed in it before changing their pick.
+    if (!askedOn(f, values, card.person ?? [])) continue;
+    const v = sent(f, values[f.name]);
+    if (v !== undefined) edits[f.name] = v;
   }
   if (card.items) {
     const left = card.items.list.filter((i) => unchecked.has(i.id)).map((i) => i.id);
@@ -229,6 +261,45 @@ function editsOf(card: CardView, values: Record<string, string>, unchecked: Read
     else if (left.length) edits[card.items.name] = card.items.list.filter((i) => !unchecked.has(i.id)).map((i) => i.id);
   }
   return edits;
+}
+
+/** What the person has put in one of the card's fields: words, a pick, a box, or several picks. */
+type PersonValue = string | boolean | readonly string[];
+type PersonValues = Readonly<Record<string, PersonValue>>;
+
+/** A field's value as the press sends it, by its kind; nothing when the person left it empty. */
+function sent(f: CardPersonField, v: PersonValue | undefined): unknown {
+  switch (f.kind) {
+    case "choice":
+      return typeof v === "string" && v ? v : undefined;
+    case "picks":
+      return Array.isArray(v) && v.length ? [...v] : undefined;
+    case "check":
+      return v === true ? true : undefined;
+    case "number": {
+      const n = typeof v === "string" && v.trim() ? Number(v) : Number.NaN;
+      return Number.isFinite(n) ? n : undefined;
+    }
+    case "lines": {
+      const lines = typeof v === "string" ? v.split("\n").map((l) => l.trim()).filter(Boolean) : [];
+      return lines.length ? lines : undefined;
+    }
+    default:
+      return typeof v === "string" && v.trim() ? v.trim() : undefined;
+  }
+}
+
+/**
+ * Whether the card asks for a field now, as the press works it out (`askedNow`, lib/actions/cards.ts): the choice it waits on
+ * holds one of its values, or differs from the app's suggestion.
+ */
+export function askedOn(field: CardPersonField, values: PersonValues, person: readonly CardPersonField[]): boolean {
+  if (!field.when) return true;
+  const picked = values[field.when.field];
+  if (typeof picked !== "string" || !picked) return false;
+  if (field.when.is) return field.when.is.includes(picked);
+  const choice = person.find((f) => f.name === field.when!.field);
+  return !!field.when.differs && !!choice?.suggested && picked !== choice.suggested && !choice.agrees.includes(picked);
 }
 
 /** Several links a press made, one per record or per owner, as Library used shows them: each named, with Copy, shown this once. */
@@ -273,28 +344,129 @@ function CopyLink({ path, label }: { path: string; label: string | null }) {
   );
 }
 
-/** One of the person's own fields on an always-human card: empty, with the act's short list to pick from when it has one. */
-function PersonField({ field, value, disabled, set }: { field: NonNullable<CardView["person"]>[number]; value: string; disabled: boolean; set: (value: string) => void }) {
+/** A choice with more options than this is a list to pick from, as the pages pick a person; fewer are radios. */
+const RADIOS_MAX = 6;
+
+/**
+ * One of the person's own fields on an always-human card, empty: words with the act's short list to pick from when it has
+ * one, a pick with nothing selected and the app's own suggestion marked beside its option, a number, a box, or several picks.
+ * A typed field the app has a figure or words for (the policy's cap, a read's suggested place) shows them under it, marked
+ * suggested, as the page shows them beside its field; the field itself stays empty.
+ */
+function PersonField({ field, value, disabled, set }: { field: CardPersonField; value: PersonValue | undefined; disabled: boolean; set: (value: PersonValue) => void }) {
   const id = useId();
+  const optional = !field.required && <span className="text-muted-foreground"> (optional)</span>;
+  if (field.kind === "choice" && field.options.length <= RADIOS_MAX) {
+    // A row with a hint under its label grows to hold it, and so does every row beside it, so they stay one height.
+    const tall = field.options.some((o) => o.hint);
+    return (
+      <fieldset className="min-w-0">
+        <legend className={LEGEND}>
+          {field.label}
+          {optional}
+        </legend>
+        <div className="flex flex-col gap-1.5">
+          {field.options.map((o) => (
+            <label key={o.value} className={cn(choiceClass(value === o.value), "items-start", tall && "h-auto min-h-8 py-1.5")}>
+              <input type="radio" name={id} value={o.value} checked={value === o.value} disabled={disabled} onChange={() => set(o.value)} className={cn(RADIO, "mt-0.5")} />
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="flex min-w-0 flex-wrap items-center gap-1.5">
+                  <span className="text-pretty">{o.label}</span>
+                  {o.value === field.suggested && <SuggestedTag />}
+                </span>
+                {o.hint && <span className={HELP}>{o.hint}</span>}
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    );
+  }
+  if (field.kind === "choice") {
+    return (
+      <div className="flex flex-col gap-1">
+        <label htmlFor={id} className={FIELD_LABEL}>
+          {field.label}
+          {optional}
+        </label>
+        <ChoiceSelect
+          id={id}
+          value={typeof value === "string" ? value : ""}
+          onValueChange={set}
+          placeholder="Choose one"
+          options={field.options.map((o) => ({ value: o.value, label: o.value === field.suggested ? `${o.label} (suggested)` : o.label }))}
+          className="max-w-sm"
+        />
+      </div>
+    );
+  }
+  if (field.kind === "picks") {
+    const picked = Array.isArray(value) ? value : [];
+    return (
+      <fieldset className="min-w-0">
+        <legend className={LEGEND}>
+          {field.label}
+          {optional}
+        </legend>
+        <div className="flex flex-wrap gap-x-4 gap-y-1.5">
+          {field.options.map((o) => (
+            <label key={o.value} className="flex items-center gap-1.5 text-table">
+              <input
+                type="checkbox"
+                className={CHECKBOX}
+                checked={picked.includes(o.value)}
+                disabled={disabled}
+                onChange={() => set(picked.includes(o.value) ? picked.filter((p) => p !== o.value) : [...picked, o.value])}
+              />
+              {o.label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    );
+  }
+  if (field.kind === "check") {
+    return (
+      <label className="flex items-start gap-2 text-table">
+        <input type="checkbox" className={cn(CHECKBOX, "mt-0.5")} checked={value === true} disabled={disabled} onChange={(e) => set(e.currentTarget.checked)} />
+        <span className="min-w-0 text-pretty">
+          {field.label}
+          {optional}
+        </span>
+      </label>
+    );
+  }
+  const text = typeof value === "string" ? value : "";
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={id} className={FIELD_LABEL}>
         {field.label}
-        {!field.required && <span className="text-muted-foreground"> (optional)</span>}
+        {optional}
       </label>
       {field.reasons.length > 0 && (
         <div role="group" aria-label={`Pick a reason for ${field.label.toLowerCase()}`} className="flex flex-wrap gap-1">
           {field.reasons.map((r) => (
-            <Button key={r} type="button" size="sm" variant="outline" disabled={disabled} aria-pressed={value === r} onClick={() => set(r)} className="h-auto min-h-7 py-1 text-left whitespace-normal">
+            <Button key={r} type="button" size="sm" variant="outline" disabled={disabled} aria-pressed={text === r} onClick={() => set(r)} className="h-auto min-h-7 py-1 text-left whitespace-normal">
               {r}
             </Button>
           ))}
         </div>
       )}
       {field.kind === "line" ? (
-        <Input id={id} value={value} disabled={disabled} onChange={(e) => set(e.currentTarget.value)} />
+        <Input id={id} value={text} disabled={disabled} onChange={(e) => set(e.currentTarget.value)} />
+      ) : field.kind === "number" ? (
+        <Input id={id} type="number" inputMode="decimal" min={0} step="any" value={text} disabled={disabled} onChange={(e) => set(e.currentTarget.value)} className="max-w-32" />
       ) : (
-        <Textarea id={id} rows={2} value={value} disabled={disabled} onChange={(e) => set(e.currentTarget.value)} />
+        <>
+          <Textarea id={id} rows={field.kind === "lines" ? 3 : 2} value={text} disabled={disabled} onChange={(e) => set(e.currentTarget.value)} />
+          {field.kind === "lines" && <p className={HELP}>One per line.</p>}
+        </>
+      )}
+      {field.suggested && (
+        <p className={cn(HELP, "flex min-w-0 flex-wrap items-center gap-1.5")}>
+          <SuggestedTag />
+          <span className="min-w-0 text-pretty break-words">{field.suggested}</span>
+        </p>
       )}
     </div>
   );

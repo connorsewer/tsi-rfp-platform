@@ -250,7 +250,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
 }
 
 /** The latest "the solicitation asks for no separate artifacts" from a person (S-01). */
-function noArtifactsConfirmation(db: Db, rfp_id: string) {
+export function noArtifactsConfirmation(db: Db, rfp_id: string) {
   return db
     .select()
     .from(workflow_events)

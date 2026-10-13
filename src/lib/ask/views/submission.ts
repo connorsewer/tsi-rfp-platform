@@ -37,6 +37,11 @@ export const submissionView = defineView({
         placements_running: p.placements.running,
       },
       final_qa: { state: qa.state, signed_off_by: qa.state === "signed_off" ? name(qa.signed_off_by) : null, signed_off_at: qa.state === "signed_off" ? qa.signed_off_at : null },
+      // D-151: the Submit checks under Readiness, until the submission is authorized, each by the key and stage that confirm it.
+      submit_checks:
+        p.submitCard && !a
+          ? { stage: p.submitCard.stage, title: p.submitCard.title, ask_how_submitted: p.submitCard.ask_method, checks: p.submitCard.checks.map((c) => ({ key: c.key, label: c.label, done: c.done, not_applicable: c.not_applicable, by: c.who, note: c.note })) }
+          : null,
       authorization: a
         ? { by: name(a.authorized_by), at: a.authorized_at, method: a.submission_method, package_version: a.package_version, checksum: a.package_checksum, conditions: a.conditions }
         : null,

@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { contextInput } from "@/lib/actions/define";
 import { definitions } from "@/lib/actions/registry";
 import { actWay } from "./acts";
 
@@ -7,7 +8,9 @@ import { actWay } from "./acts";
  * R3's guard: every id an act Ask may take asks for, other than the RFP's own, is one Ask can get:
  * a view returns it, or app_search finds it by name. Each source is checked in its file, so a view
  * that stops returning an id fails here, and so does a new act whose id nothing returns. An id that
- * comes from elsewhere is listed below with the sentence that says where.
+ * comes from elsewhere is listed below with the sentence that says where. An always-human card's
+ * own fields (a person picked, the evidence considered) are the person's, picked from what the card
+ * offers, so only the context Ask passes is checked.
  */
 
 type Source = { file: string; returns: RegExp };
@@ -102,6 +105,13 @@ const SOURCES: Record<string, Source[]> = {
   ],
   // The answer's version a review link opens, as Draft's open answer gives it.
   response_item_id: [{ file: `${VIEW}/answers.ts`, returns: /response_item_id: item\.response_item_id,/ }],
+  // Wave 2b: the package a pursue decision is recorded from, as Decision gives it.
+  decision_package_id: [{ file: `${VIEW}/decision.ts`, returns: /package: pkg && \{\n        id: pkg\.decision_package_id,/ }],
+  // Wave 2b: the newer entry a library entry is retired as replaced by, found by its words.
+  replacement_id: [
+    { file: SEARCH, returns: /library: r\.library\.map\(entry\(null\)\),/ },
+    { file: `${VIEW}/library-search.ts`, returns: /entries: result\.hits\.map\(\(h\) => \(\{ id: h\.content_item_id,/ },
+  ],
   buyer_question_ids: [{ file: `${VIEW}/qa.ts`, returns: /const question = \(q: BuyerQuestionRow\) => \(\{\n      id: q\.buyer_question_id,/ }],
 };
 
@@ -123,7 +133,7 @@ const idFields = () =>
   definitions()
     .filter((d) => actWay(d) !== null)
     .flatMap((d) => {
-      const shape = (d.input as unknown as { shape?: Record<string, unknown> }).shape ?? {};
+      const shape = (contextInput(d) as unknown as { shape?: Record<string, unknown> }).shape ?? {};
       return Object.keys(shape)
         .filter((k) => k !== "rfp_id" && (/_ids?$/.test(k) || k === "to" || k === "key"))
         .map((field) => ({ act: d.name, field }));

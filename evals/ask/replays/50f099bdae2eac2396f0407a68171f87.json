@@ -1,0 +1,99 @@
+{
+ "key": "50f099bdae2eac2396f0407a68171f87",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_03ba070159f2147b006ace7f5b80ac87d2bbeb913573a60b85:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_03ba070159f2147b006ace7f5b80ac87d2bbeb913573a60b85",
+     "reasoningEncryptedContent": "gAAAAABqzn9bomDywxSvZfklE_7x7q17Q_V8Xy_aZq7nYpz0sGR4Hhpg3MQm_9EeaVVJxCkP44Ksv4NJVmsk7RAmnRV2NdN9EZJgTJ_XhWikj0xHmfxL2JIkVBdhRE_M7Avt1UjiGd_e3w2Z5tNvxZ3ORUjAUfUtOesKaPv5308NaGKcvdk67vcQ52BhX6CnFaN6XPgWT-JOvVo1DijNLng1Cht9FYJH2BJIWU3r_kSoKvon7FZeRGfrlsBGnV9U_ZUQYSi2-QYiXUAG8Lpsy94PRL6uX7xxxl755n1tqb73LynP9Awpc2umbG-JAlhAllEe7EnBpWE0yQULXjpnhGZgyCg5Mn8A3kVxlJkYRgBsxrw8ocPYmS2OnhtbB7dLrRWniPgLz-M-Ccpi5G5YE_w2OlUKFRNk4vDixIJHs2sZkwGWZZ91ZU5Me8apfJQEg54mUzR1Cnp7iYbwozBwvay6f9akVKBMybf5yTyogie87TRlQffbInZGm9DpvKkd7N_HmllTXjYqmGvbYh2yYAgKxz49-ntTxPm6nHjr_WgiH7mnrvSj0GDJ0PHplnNA9WzrPVDc613-FiDDpLQ9T865VNHiqcq4mBp6UHRM6ANlMs74kn3HrIqt5zk87mrwAJStJzaQ8u6jt52Rerc08ket85xSaXu1RIM8FOLEMLN4Ev5IoKoKAdwtX4Jm2JNLN2skjwYZqZp_m9zskep-QOY2MRT1927B3_0cWEvVkEbABVQNGonzhWc1oO1SDrCLZUYq-pRP2TF1itr8rVwobdMQ_jOUiDMIxJgEuvdnOzqWrrcjmfMv3u4FmTdejNJ1Ls4NwFz3kioVZgJgoYMRu_whp79T9krFaIfNClk8ZgO1ezIlpr2LUL3FCBNdR0r5v1pp7V3_WT5Lf2doUpJwu3GbQ3qcUkkQpXuMDdTseoQPFFHNQ0jJuIAZ7K_DsO45uqqlV-lWRdz6OX9AVEQj3KjHYJeLXPt3lYiaDzIluER_7ImF0ZmUPJomyOwoJzPAUZYJ22C6QUAIh8vpHfE5yNgbypBxP6c2YNfDnDw8cbnhQ-kzOAMAQfG_wB_Uh2ydPfUe5yQhayYDR_CcbRc8xpilaS8NE0N8q_dCXK6Yh76k4kTHxM83bdYBugRfmFHc5ZmwON0XhlDYif945bieXImbCVr4gORe8Lw9Dlz_LBb5mTZVDJWSclORPCe68jeJsKX3ME__DCkq"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_03ba070159f2147b006ace7f5b80ac87d2bbeb913573a60b85:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_03ba070159f2147b006ace7f5b80ac87d2bbeb913573a60b85",
+     "reasoningEncryptedContent": "gAAAAABqzn9bSowABm_y1_3v1WgJuzd9kt3czMbJcVuKWbdE_0yiy0ikS36PRcjJWAFQoyENveqiqRIVMAqjuaN4zN-18kwIHagykhIpy3OuRMYg6gO2unfj_l9xAT6jsmdoIhG4hmzKEQ1QqwXE7g4LdBGvX852F4d0uacQYi3Zq_AwghphiDqgGQinT5LRP_WJdGTAz0QS3fBqg5e7JoI2O5qyOZ3iIsWosRbzpaorLftfptNvKWxY0R-yAeVlF6pFcOAGTqs1Dz8Zrbspi5NF3RArQDf0c2M2KSSrkJwxr92zVgotVUJV2PM5Y3IYBqTwHDxB1QaI-GgA3FpU5lBFXxkm4pvXVo36DXq87BSnG1uf9cnpdeoWIBnEnAvzgb16WkD6q9E106SmT-x3eeUXmIiQG2h22IRInViaL2iWF7KP7FWW7NI-LdqrYZoZYkzPAiVK-gtkRDrHJU27e-DBVtryd6bpDUc6yRJ08GvjRoLQxtm9ZOJebDZ3XlL5VIwxIfaXJDlfAFeJ7jOdD4y3PYGGTcY35CJRaqTHYOs5szybv8mlajU2XrGK2sxvaSscOyG6NrhFt_-f4bGYt5rtjRuBN_ULfBeTNOQ7haiP_0Xq0ZxRH0PpH4W15yLAUU4RBcWND6nXFCYBPl3GpFM5UWV-XnutPpIS0sr03SFRtS_3IO41wu8E3shto2L-vg3unw6vAgP00hyHElH0yWz773pSPhujfh_Ev1aP2bIqEmOnPkgKgGtFLx5qkzrL1jmx5YWSPwnEvUoZah3fFSDBJdnTSGi2-_ZHaH5hq55NKaDxGIgrHWuGKEzY_-aJ74I3PTajOltCxWx4DV73PI5IozPO4DqsSACis6QzfRo7x2aqNT6MZinIyHmIuCqHs2Byk7KF5uVXE47-f7bKbuZVycpc_E4NJXWNrJz500z-78vGIzGKEzn2nSA0UBAU5sCPOog22aRcQIFTh_bmANMSGc6EVIVFfAfH4ebQlKsp_qy3cW_3CDx-0vRN1I-W0MtwAydjBLV5EtN-xupwyhIk14KAhlXV331tJPYn7jEIQr5wHNt20ahvNGwJbj1PH01wBElrpBCoHupOuRvlTsGK5-oW2KP5-xkpgxlNoApez9528FDTFt09Fd-Y7hXKlQyN_95n_RJF0mf60u1vrtHLYlqoi41GxaHVVtHwOPh5Z8ZVtUjoCgqzvGtZFW3_A9acA13QRzvhrxPRdcArzO3O-GWRp11fMWgKsNg9WqqWM3R7sooML5SIFsNSBYi7AjHz3sTmPVWxwbUEO3ccbN3ba22dxZYdCgfdmTy8QwzWWF7oH9_Siq8BihBo442PR-7suFVElwxkxCtJJnautS23RGKZJBNyVTL9Gku0zGROqmEcPkiPxetgPXr8v88YSKkyJCQNiWnvqZRNkveDozNyQ_gI_AKyi12OvHu9PCdqa67LHb4VvnsIymEvQxQ-HVVu_qgvEHAqKAaPQAD8BLMBB8sv57hdbA=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_RZWeRtfmtjsPe65Cam3PQh2l",
+   "toolName": "sme_question_draft"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_RZWeRtfmtjsPe65Cam3PQh2l",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:12⟩\",\"open_question\":\"How quickly must we notify Cedar Plains of a data breach, and what notification process should we describe for question 34? Please confirm the applicable deadline and when its clock starts.\",\"domain\":\"information_security\",\"to\":\"⟨id:2⟩\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_RZWeRtfmtjsPe65Cam3PQh2l"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_RZWeRtfmtjsPe65Cam3PQh2l",
+   "toolName": "sme_question_draft",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:12⟩\",\"open_question\":\"How quickly must we notify Cedar Plains of a data breach, and what notification process should we describe for question 34? Please confirm the applicable deadline and when its clock starts.\",\"domain\":\"information_security\",\"to\":\"⟨id:2⟩\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_03ba070159f2147b006ace7f5bb88887d2be3786232f601a0c"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28328,
+     "noCache": 3,
+     "cacheRead": 27706,
+     "cacheWrite": 619
+    },
+    "outputTokens": {
+     "total": 157,
+     "text": 150,
+     "reasoning": 7
+    },
+    "raw": {
+     "input_tokens": 28328,
+     "input_tokens_details": {
+      "cache_write_tokens": 619,
+      "cached_tokens": 27706
+     },
+     "output_tokens": 157,
+     "output_tokens_details": {
+      "reasoning_tokens": 7
+     },
+     "total_tokens": 28485
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03ba070159f2147b006ace7f59f7f887d282220c802698cf63",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

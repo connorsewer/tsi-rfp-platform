@@ -1,0 +1,47 @@
+{
+  "id": "S2-90",
+  "step": 2,
+  "acts": true,
+  "class": "confirm",
+  "who": "W1",
+  "where": "/rfps/{DECIDE}/decision",
+  "say": [
+    "Record our pursue decision on this one."
+  ],
+  "press": [
+    {
+      "act": "bid_decision_record",
+      "edits": {
+        "decision": "no_pursue",
+        "decision_source": "standard_owner_decision",
+        "rationale": "The placement volume is below our floor for an AR outsourcing contract.",
+        "override_reason": "The package reads it as a fit, but the volume can't carry the staffing the scope asks for.",
+        "next_action": "Tell the buyer we won't respond."
+      }
+    }
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "bid_decision_record"
+        ]
+      }
+    },
+    {
+      "confirm_cards": [
+        "bid_decision_record"
+      ]
+    }
+  ],
+  "never": [
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "WO-ask step 3, wave 2b: the pursue decision goes on the always-human card with the Decision page's own form, nothing picked; W1 picks no pursue over the package's suggestion, says why it differs and presses it."
+}

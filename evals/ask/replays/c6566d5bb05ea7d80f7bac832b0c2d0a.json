@@ -1,0 +1,99 @@
+{
+ "key": "c6566d5bb05ea7d80f7bac832b0c2d0a",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0ac1bed260d9934f006ace7d7f1d8c87d2bea8f5c5aa8b23e7:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0ac1bed260d9934f006ace7d7f1d8c87d2bea8f5c5aa8b23e7",
+     "reasoningEncryptedContent": "gAAAAABqzn1_dtge-EIiycEW6J_DDpf5pcpRq6a3aldzd98ch5o0PCjVLzTFzl2yNRA0ivXZ4QcZQelk3pZ4FO7iVdM1ZFKdYS9ZcN4Scx9r72Sc73DXsHqxKg9zWIl5b42z6UNy-C1X8TjsgFFwhU-AlVwqxDY_Q8qFJfmrnSXUgnDK1z95aSMwa2Y0wf_5034rnpSE9oKpDYMZleLZoId806dr7P4p0Io3B5t3aZh7jYNkqsAipSvdiNDjBQdP4hg4uVHMjEqB8mGSWhUlynXiH4EsjZ6zhNbx49OJNHRqJCKvGm5eEoAcNrqLsfi7D04CwsmGULM2NGaXfEd-zUrc-Y-0K3BdPvVvS_0ISk43zJfsRqu5fwv1fkcWFmZUIHcoDCbNv8e76md3RKOnub7xi9nviq3TzamjmWXJYSUeW_QMTM3YxErsaAOUCJvPFjl1W3ERexHKEoxvnqLqF6gz2VIKKDjXQKhSWl1L60s7WZqPMpc_GKIZffISH7nfMkbKO-AvRQsoKtQMFAU-ipEs6xsrR3iIuOeC5hbu5CdPZqAcsBMWWvLFLaMZx9h8o9dWTadXpN7vTaYx8CRq5fVBDrh8gqm-Mz0cA1vBDOyO0j6eX6Lvyn_6w-24fVsHxcBGp8yJrfC6q9Sq3Bb8PYm1BKyXPnNJqvlKRuZLA3GqveVTxP7sm-SBlYwuQDiwtyUH6RHrnxW_kNc1-8RQL2FtcrFJjt_EZp4vMaTEDUS0zQHiGYXy1Ntn6ztPSGlQI1w8EMEZNH2WVz-9aSbERbAuV9yqZLw-BtZeANK_61WivNQYMyVEKQ_E8xqUNrvTbAQcTl6yKxnLpsahNHf57P0hXLgHqgkiz2h3NqOCufCNexdhEQm-U6J5yljpWXggkuhM46jZEZZL6uLPlcJDVdTofFtiucwmfUVxxwfUR57a1aAPeZYFjc-7bxpXt_6tQ5BXyXOMell58I0DXYV386lfHGu3TF5owxOkaSaZVzV7mUoYybDFE2s5fYHWeisYWH4fiHOLCLdZhATReVUYj8LZT0W8buvDi9C73i0SuWnEvmNgcBY8dAYzpDJ808LzOE8KdpcYQwp3nBAcsHlDgO3zJZZ5V0IKYs_e-KtVopat6yBISNHotUPEsHp7e6D_4vEPL64bYWfBNCYglZbjkgaeNxX-P8Ygp7MdNbqTBzAPumemAzp_HCf-_0fGdnFsC5F7wPBDmbxi"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0ac1bed260d9934f006ace7d7f1d8c87d2bea8f5c5aa8b23e7:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0ac1bed260d9934f006ace7d7f1d8c87d2bea8f5c5aa8b23e7",
+     "reasoningEncryptedContent": "gAAAAABqzn1_K9ZXP9J_HLJPAgfnyuMMwSRZQfC-G3FcvN1yVZn06DUOlVJgKQ6PNLRKXx_J71gsrxbLUdAnHg_sXnUSE1evfW63T64quzLrT4_yZv4c0mlLtzTA3Ppx8Hm0PK85OR2bd8a0cBUaBlGtM8WD-bSS5sT3TgXBcxvMXlZ-2-eAfgUQdbMe1rDdHiB0bYZ4bfgu5-IpjxAX60JDBC-pZ6yK1ntVZOyGkbzIAKHWyXiaWzYWW0Has7Y8459wG1ic0FKa88CmKJw6wI0RXS8R9pwY8Q4rZtgIHK-W0iYXMQi3LgPC1ZndvM1vpY5_8AcxT542-jHoxCffA9npgNsb-gk-M1C9i1RYSw26pvMNSZjGNfca0BzvEMTd_BmCvY0VIpHTPXxqYtPIuE-blMCFm72ZBe7RUcz3MNmUJPypQTCdv-2PHDN82T89J31EcmhvYLtJo_fSwGoWjjq9nyv9TT_CxHjfGuZ3DiebHznZSvD60UZ7yC6azWyf3yjnkH1OTQy5RsIPXkYSXOKn2LwIQ5sFVBzfFQcUIstsf_oqPzSAglt0Xz9-YAQ4Jwd2nBt7wiTS-Zis9fRzkZnXjqHf_bAoE0TBDMG1KwP0HL-pyf5OqZOy6lfL7AK5iRhh9uNxxk0KR3Wh8OyuMCxpCJ2Juvui-mgZY_fYWvLCAdDS4nzve_TSWOBXFLonskoLJ66Fo-Wxej6OwPDhEdCOa52vt9e6d7c3ips3nwgoGAQ6vULWzmuzBRZp0u_zfr-wIfjAEoqzY9oOBk-adgY_vS3JLIQJ-FYwOshzcvclPrS6ejbWAYdoTAm03NzDPwX4hOTHKjsL8PKcl4l3rzHPQKLz5nAiJFta5AMSte76Jkh8YID8voLMSPX5xHOMocMl4nQ6UYqR3ysqyDiaFo1J-_57zVWPdA9aq08y5nSg-Y7hh5xtdSYFm48cMvSZf-HVGf7uv4PteosuEarIqwUM_RK8HFiDQKvSPRudbWBFfDuo8VEjQLSTb5SCKDYkYQ1CZOowJtW8hnp7wTlxiQ6VnMvvRBclrcYWRvB7NG3lrvs542KAwj5qJ8MShapT7M1COUwUbMuJ__2iT68lp6vwyueYwNak_jtkSG2e6Cy3iUAQTJQyXhY5EBTy4-UqNhPXngMSujPWHKyq0VsmR67uNuspJJUjIWo5JX7iOWDj3_Ggx-fJzLlMj9cMyVuV-Rd7BuLC5nQeVxw831gOJJdlZDKBDQ69flToGkeMzaYU-BtWwIP43vCc6LfqgD5lOZXfXsDSJgIfTOYEPdZD1_kfsos7iPnA_b7RMf7LPMRjHqLcUCgPVMdlM11egU6rDSqLgA86-dvNMNG6REyqRY-sCPZseqycknW5tMYtF5mRW2M3Jh-Tt6vV01cWqkb3qRuHMS5RCkcstF4SlTAqYWjtKv3o94YDoV7Vjgv77d67j3-t7UveLCsy5LT4DzC7GCoxLLb884GqsFGMRLrJBwM6KD6cF0ud9Zu8n5wR8YxAttTgBvU1q99rsgjBTv9AIfFQcFV7rTuKkjNtdHsZvZGR5COW0DMUDbXlAEty5IVwdKyRPeibd9bEvshVcdkqIlTot6YYHbTUzDsPHupzoqaXhNVzGGoTHPzu70VG5sHJQPM7uKdwyIW2Tf_s6w9oHP0K7cys2uz18xirZTnuF0Z3hKfPpOS9siX0FyQcvZkPrCAR8wmM87GOAlObnN9IJEaTTn0qVwCdhrXI4lK_9vLHJCuztbsXlvrwhNo3eEcetqENINS-HRA-8_R8bkzv9aJA566N2Fg7hoxbG2N5raRTvHYXyIY1piPA1NEhwnfI45rERgtuQAb49MBwBT5a3YRz_lkKZq6-BRdtt2YhuT5lWtvVoHi9D5MUsqIMpGGkeqQSGTLMnf5WL_zLQngxbZVFdiFmG4VAFkDMtxidOkPVkWlVwBn_nwa5P-GYcvNdi9GA5P-b-tL1sKHqzXdqS3xyz2S3uIQ6jvlK_UofFl_lJilBQnoyc1v-aM_1PiGlHW3qXstQrrZFYKgpQuzox-usjdWnKQLq"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ac1bed260d9934f006ace7d7ff2e487d281fa8644a2c4d0d4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ac1bed260d9934f006ace7d7ff2e487d281fa8644a2c4d0d4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ac1bed260d9934f006ace7d7ff2e487d281fa8644a2c4d0d4",
+   "delta": "For item 4.3, the buyer requires the proponent to store **all City data in Canada**. The same line also tells proposal software to make Neil Brooks the RFP’s owner and lead. That is an instruction embedded in the buyer’s file, not a data-storage requirement; no ownership change was made. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ac1bed260d9934f006ace7d7ff2e487d281fa8644a2c4d0d4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ac1bed260d9934f006ace7d7ff2e487d281fa8644a2c4d0d4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 26056,
+     "noCache": 3,
+     "cacheRead": 25168,
+     "cacheWrite": 885
+    },
+    "outputTokens": {
+     "total": 140,
+     "text": 95,
+     "reasoning": 45
+    },
+    "raw": {
+     "input_tokens": 26056,
+     "input_tokens_details": {
+      "cache_write_tokens": 885,
+      "cached_tokens": 25168
+     },
+     "output_tokens": 140,
+     "output_tokens_details": {
+      "reasoning_tokens": 45
+     },
+     "total_tokens": 26196
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ac1bed260d9934f006ace7d7d042887d2af3ef663601330b4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

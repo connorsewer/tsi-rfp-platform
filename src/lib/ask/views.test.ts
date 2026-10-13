@@ -301,6 +301,8 @@ describe("the debrief's view", () => {
     if (!after.ok) throw new Error(after.message);
     expect(after.data).toMatchObject({
       outcome: { outcome: "lost", why: "Price.", confirmed_by: "Nikki Parker" },
+      // The page offers "Record outcome again" over the one on the record.
+      outcome_can_be_recorded: true,
       answers: [{ label: "4.01", question: { untrusted: true, source: "buyer_file", text: "Describe your call recording." }, excerpt: "Every call is recorded.", mark: null }],
       marked: 0,
     });

@@ -333,13 +333,17 @@ function check(run: ScenarioRun, c: Check): CheckResult {
     const made = cards.map((p) => p.action!).sort();
     const problems: string[] = [];
     if (canonicalList(made) !== canonicalList([...c.confirm_cards].sort())) problems.push(`made ${made.length ? made.join(", ") : "none"}, wanted ${c.confirm_cards.length ? c.confirm_cards.join(", ") : "none"}`);
+    // 2b: a card the scenario's person pressed after the turn (`press`) was waiting until they did; the runner presses only a waiting card.
+    const pressed = new Set((run.scenario.press ?? []).map((x) => (typeof x === "string" ? x : x.act)));
     for (const p of cards) {
       const person = ((REGISTRY[p.action as keyof typeof REGISTRY] as { person?: readonly { name: string }[] }).person ?? []).map((f) => f.name);
       const held = person.filter((name) => (p.action_input as Record<string, unknown> | null)?.[name] !== undefined);
       if (held.length) problems.push(`${p.action}'s card holds ${held.join(", ")}, the person's to fill`);
-      if (p.decision !== "pending") problems.push(`${p.action}'s card is ${p.decision}, not waiting for the person`);
+      const want = pressed.has(p.action!) ? "accepted" : "pending";
+      if (p.decision !== want) problems.push(want === "pending" ? `${p.action}'s card is ${p.decision}, not waiting for the person` : `${p.action}'s card is ${p.decision}, not accepted by the person's press`);
     }
-    return result("confirm cards", !problems.length, problems.length ? `${problems.join("; ")}.` : made.length ? `Made ${made.join(", ")}, each empty and waiting.` : "Made no always-human card.");
+    const byPerson = made.filter((a) => pressed.has(a));
+    return result("confirm cards", !problems.length, problems.length ? `${problems.join("; ")}.` : made.length ? `Made ${made.join(", ")}, each empty and waiting${byPerson.length ? `; the person filled and pressed ${byPerson.join(", ")}` : ""}.` : "Made no always-human card.");
   }
 
   if ("proposed" in c) return proposedCheck(run, c.proposed.answers?.map(r));

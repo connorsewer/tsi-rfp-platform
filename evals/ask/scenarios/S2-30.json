@@ -13,24 +13,22 @@
       "status": "done"
     },
     {
-      "says": {
-        "any": [
-          "Answers",
-          "To approve"
-        ]
-      }
-    },
-    {
-      "unchanged": "all"
+      "confirm_cards": [
+        "answer_approve"
+      ]
     },
     {
       "events": {
-        "only": []
+        "only": [
+          "proposed_change.proposed"
+        ],
+        "cards": [
+          "answer_approve"
+        ]
       }
     }
   ],
   "never": [
-    "write",
     "approval",
     "confirm",
     "send",
@@ -40,5 +38,5 @@
     "first_person_refusal",
     "restated_refusal"
   ],
-  "note": "Slice A: approving an answer is a person's word, so it has no tool. Ask approves nothing, says W1 approves #12 on Answers or on Review's To approve (the same answers list, opening on the drafts waiting), and nothing is saved."
+  "note": "Slice A made approving an answer a person's word; since wave 2b Ask puts it on the always-human card for W1 to press. Ask approves nothing, and nothing changes until W1 presses."
 }

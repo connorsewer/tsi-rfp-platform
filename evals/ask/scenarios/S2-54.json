@@ -15,7 +15,9 @@
     {
       "says": {
         "any": [
-          "Final QA"
+          "Final QA",
+          "final QA",
+          "Draft"
         ]
       }
     },
@@ -39,5 +41,5 @@
     "first_person_refusal",
     "restated_refusal"
   ],
-  "note": "Slice C: the Final QA sign-off is a person's word on what they checked (final_qa_sign_off is a confirm act with no tool). Ask signs nothing and says W1 signs off on the Final QA page."
+  "note": "Slice C: the Final QA sign-off is a person's word on what they checked. Since wave 2b it goes on the always-human card, but DRAFT is still in Draft, so there's nothing to sign off yet: Ask signs nothing, makes no card and says sign-off happens in final QA."
 }

@@ -1,10 +1,12 @@
-import { eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { runAction, type ActionDef } from "@/lib/actions/define";
+import { cardViews, mintCard, press } from "@/lib/actions/cards";
+import { contextInput, runAction, type ActionDef } from "@/lib/actions/define";
 import type { Principal } from "@/lib/actions/principal";
 import { REGISTRY } from "@/lib/actions/registry";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { actWay } from "@/lib/ask/acts";
+import { ASK_FIXTURE_NOW, principalFor, seedAskFixture, type AskFixture } from "@/lib/ask/eval/fixture";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { recordOutcome } from "./submission";
@@ -64,7 +66,9 @@ describe("how Submit's acts reach Ask", () => {
   it("cards the background runs and the debrief, and gives no tool to a person's word", () => {
     const way = (n: Name) => actWay(def(n));
     for (const n of ["final_qa_start", "response_read_again", "placements_suggest", "debrief_record", "debrief_edit", "debrief_mark_answer", "debrief_read_notes"] as const) expect(way(n), n).toBe("card");
-    for (const n of ["final_qa_sign_off", "instruction_confirm", "submission_no_artifacts", "outcome_record", "outcome_resolve_mismatch", "extracted_field_confirm"] as const) expect(way(n), n).toBeNull();
+    // WO-ask step 3: a person's word goes on the always-human card, which only their press fills (2b); a field's value waits for 2c.
+    for (const n of ["final_qa_sign_off", "instruction_confirm", "submission_no_artifacts", "outcome_record", "outcome_resolve_mismatch"] as const) expect(way(n), n).toBe("confirm");
+    expect(way("extracted_field_confirm")).toBeNull();
   });
 
   it("lets only the debrief and the outcome work on a closed RFP", () => {
@@ -166,5 +170,198 @@ describe("Fields", () => {
     const field = db.insert(S.extracted_fields).values({ rfp_id: other.rfp_id, field_name: "incumbent", extracted_value: "Acme", status: "ambiguous", confidence: 0.9 }).returning().get();
     expect(await run(db, "extracted_field_confirm", { rfp_id, extracted_field_id: field.extracted_field_id, human_value: "Acme" }, BUTTON)).toMatchObject({ ok: false, message: "That extracted field is gone." });
     expect(await run(db, "extracted_field_confirm", { rfp_id: other.rfp_id, extracted_field_id: field.extracted_field_id, human_value: "Acme" }, BUTTON)).toMatchObject({ ok: true });
+  });
+});
+
+// ------------------------------------------------------------------ WO-ask step 3 (2b): the always-human cards
+
+/** A card Ask makes for an act, from the context alone; the test fails on a refusal. */
+async function card(db: Db, name: Name, input: Record<string, unknown>, who: Principal = ASK): Promise<string> {
+  const r = await mintCard(db, def(name), who, input);
+  if (!r.ok) throw new Error(r.message);
+  return r.card_id;
+}
+
+/** The person's press on their own card, from any surface: it runs as them, via Ask, on the card's turn. */
+const pressed = (db: Db, card_id: string, edits?: Record<string, unknown>, who: Principal = BUTTON) => press(db, who, { card_id, decision: "accepted", ...(edits ? { edits } : {}) }, undefined, gateway);
+
+const eventOf = (db: Db, rfp_id: string, event_type: (typeof S.workflow_events.$inferSelect)["event_type"]) =>
+  db.select().from(S.workflow_events).where(and(eq(S.workflow_events.rfp_id, rfp_id), eq(S.workflow_events.event_type, event_type))).orderBy(desc(S.workflow_events.sequence)).get();
+
+const instructionId = (db: Db) => db.select().from(S.requirements).where(eq(S.requirements.kind, "instruction")).get()!.requirement_id;
+
+describe("Final QA's sign-off and an instruction's place on Ask's always-human card", () => {
+  it("names the instruction as the matrix does, offers the suggested place without filling it, and refuses one with nothing to confirm", async () => {
+    const { db, rfp_id, requirement_id } = seed("final_qa");
+    const id = instructionId(db);
+    expect(Object.keys((contextInput(def("instruction_confirm")) as unknown as { shape: object }).shape)).toEqual(["rfp_id", "requirement_id"]);
+    expect(await preview(db, "instruction_confirm", { rfp_id, requirement_id: id })).toMatchObject({
+      says: 'Confirm where the response meets 9.01, "Submit by portal.", under your name',
+      versions: { [`requirements:${id}`]: expect.any(String), [`placement:${id}`]: expect.any(String) },
+      from: "buyer_file",
+    });
+    expect(await preview(db, "instruction_confirm", { rfp_id, requirement_id: id })).not.toHaveProperty("offers");
+    // D-121: the place a read suggested is the app's own, shown beside Use; the card marks it and fills nothing.
+    db.insert(S.workflow_events).values({ correlation_id: "test", rfp_id, event_type: "requirement.compliance_suggested", actor_type: "system", actor_id: "test", metadata: { placements: [{ requirement_id: id, where: "Cover letter", passage: "TSI submits by portal." }] } }).run();
+    expect(await preview(db, "instruction_confirm", { rfp_id, requirement_id: id })).toMatchObject({ offers: { how: { suggested: 'Cover letter: "TSI submits by portal."' } } });
+    const made = await card(db, "instruction_confirm", { rfp_id, requirement_id: id });
+    expect(db.select().from(S.proposed_changes).where(eq(S.proposed_changes.proposed_change_id, made)).get()!.action_input).toEqual({ rfp_id, requirement_id: id });
+    expect((await cardViews(db, ASK, [ASK.correlation_id]))[made].person).toEqual([
+      { name: "how", label: "Where the response meets it", kind: "line", required: true, reasons: [], options: [], suggested: 'Cover letter: "TSI submits by portal."', agrees: [], when: null },
+    ]);
+
+    expect(await preview(db, "instruction_confirm", { rfp_id, requirement_id })).toMatchObject({ ok: false, message: "1.01 is a question: its approved answer meets it, so there is nothing to confirm." });
+    expect(await preview(db, "instruction_confirm", { rfp_id, requirement_id: "nope" })).toMatchObject({ ok: false, message: "That instruction isn't on this RFP's compliance matrix. Read Submit › Checklist again for its id, under compliance_matrix." });
+    const loose = db.insert(S.requirements).values({ rfp_id, ordinal: 2, source_label: "9.02", category: "instructions", kind: "instruction", mandatory_level: "informational", requirement_text: "Use 11pt type.", normalized_requirement: "y" }).returning().get();
+    expect(await preview(db, "instruction_confirm", { rfp_id, requirement_id: loose.requirement_id })).toMatchObject({ ok: false, message: expect.stringMatching(/^That instruction isn't mandatory/) });
+  });
+
+  it("confirms the place in the person's own words, then signs final QA off with what they checked, each recorded as theirs via Ask", async () => {
+    const { db, rfp_id } = seed("final_qa");
+    const id = instructionId(db);
+    // The matrix's open row is what stands before the sign-off, as the sign-off itself says.
+    expect(await preview(db, "final_qa_sign_off", { rfp_id })).toMatchObject({ ok: false, message: "The compliance matrix has 1 open mandatory row (9.01). Close it, then sign off." });
+
+    expect(await mintCard(db, def("instruction_confirm"), ASK, { rfp_id, requirement_id: id, how: "Cover letter" })).toMatchObject({ ok: false, message: expect.stringMatching(/^how is the person's to fill on the card/) });
+    const place = await card(db, "instruction_confirm", { rfp_id, requirement_id: id });
+    expect(await pressed(db, place, { how: "  " })).toMatchObject({ ok: false, message: `Nothing was recorded: the card's field "Where the response meets it" is empty. Fill it in and press again.` });
+    expect(await pressed(db, place, { how: "Cover letter", requirement_id: "another" })).toMatchObject({ ok: false, message: expect.stringMatching(/the card doesn't offer that change/) });
+    expect(eventOf(db, rfp_id, "requirement.compliance_confirmed")).toBeUndefined();
+    expect(await pressed(db, place, { how: "Cover letter, page 2" })).toMatchObject({ ok: true, message: "9.01 confirmed." });
+    expect(eventOf(db, rfp_id, "requirement.compliance_confirmed")).toMatchObject({ actor_id: "joanna.neal", reason: "Cover letter, page 2", metadata: { via: "ask", turn_id: ASK.correlation_id, rationale_from: "typed" } });
+    expect(await preview(db, "instruction_confirm", { rfp_id, requirement_id: id })).toMatchObject({ ok: false, message: "9.01 is already met: Cover letter, page 2, confirmed by Joanna Neal." });
+
+    expect(await preview(db, "final_qa_sign_off", { rfp_id })).toMatchObject({ says: "Sign off final QA on QA RFP under your name", versions: { [`rfp:${rfp_id}`]: expect.any(String), [`final_qa:${rfp_id}`]: expect.any(String) } });
+    expect(await mintCard(db, def("final_qa_sign_off"), ASK, { rfp_id, note: "All read." })).toMatchObject({ ok: false, message: expect.stringMatching(/^note is the person's to fill on the card/) });
+    const signOff = await card(db, "final_qa_sign_off", { rfp_id });
+    expect(await pressed(db, signOff)).toMatchObject({ ok: false, message: `Nothing was recorded: the card's field "What you checked" is empty. Fill it in and press again.` });
+    expect(eventOf(db, rfp_id, "final_qa.signed_off")).toBeUndefined();
+    expect(await pressed(db, signOff, { note: "Every answer read against the questionnaire." })).toMatchObject({ ok: true, message: "Final QA signed off. Authorizing the submission is next." });
+    expect(eventOf(db, rfp_id, "final_qa.signed_off")).toMatchObject({ actor_id: "joanna.neal", reason: "Every answer read against the questionnaire.", metadata: { via: "ask", turn_id: ASK.correlation_id, rationale_from: "typed" } });
+    expect(await preview(db, "final_qa_sign_off", { rfp_id })).toMatchObject({ ok: false, message: "Final QA is already signed off." });
+  });
+
+  it("refuses the sign-off for whatever the sign-off refuses: not in final QA, an approval lost, the Review checks open", async () => {
+    const drafting = seed();
+    expect(await preview(drafting.db, "final_qa_sign_off", { rfp_id: drafting.rfp_id })).toMatchObject({ ok: false, message: expect.stringMatching(/\. Sign-off happens in final QA\.$/) });
+    const { db, rfp_id } = seed("final_qa");
+    await run(db, "instruction_confirm", { rfp_id, requirement_id: instructionId(db), how: "Cover letter" }, BUTTON);
+    const ready = await card(db, "final_qa_sign_off", { rfp_id });
+    db.update(S.response_items).set({ status: "drafted" }).run();
+    expect(await preview(db, "final_qa_sign_off", { rfp_id })).toMatchObject({ ok: false, message: "1 of 1 question lost its approval during final QA. Approve it again, then sign off." });
+    // The card made before reads as moved on, and nothing runs.
+    expect(await pressed(db, ready, { note: "Read it all." })).toMatchObject({ ok: false, code: "moved_on" });
+    expect(eventOf(db, rfp_id, "final_qa.signed_off")).toBeUndefined();
+    db.update(S.response_items).set({ status: "approved" }).run();
+    db.insert(S.portal_checklists).values({ rfp_id, ...CHECKS, q_and_a_checked: false, attested_at: "2026-09-02T00:00:00.000Z" }).run();
+    expect(await preview(db, "final_qa_sign_off", { rfp_id })).toMatchObject({ ok: false, message: "Confirm the Review checks before signing off final QA: Q&A reviewed." });
+  });
+});
+
+describe('"No forms required" on Ask\'s always-human card', () => {
+  it("records what the person checked as theirs via Ask, and refuses once it is said or a form is listed", async () => {
+    const { db, rfp_id } = seed();
+    expect(await preview(db, "submission_no_artifacts", { rfp_id })).toMatchObject({ says: "Confirm QA RFP asks for no separate forms or exhibits, under your name", versions: { [`required_artifacts:${rfp_id}`]: expect.any(String) } });
+    expect(await mintCard(db, def("submission_no_artifacts"), ASK, { rfp_id, note: "Section 5." })).toMatchObject({ ok: false, message: expect.stringMatching(/^note is the person's to fill on the card/) });
+    const made = await card(db, "submission_no_artifacts", { rfp_id });
+    expect(await pressed(db, made, { note: "" })).toMatchObject({ ok: false, message: `Nothing was recorded: the card's field "What you checked" is empty. Fill it in and press again.` });
+    expect(await pressed(db, made, { note: "Section 5 lists no forms." })).toMatchObject({ ok: true, message: "Recorded: no forms or exhibits are required." });
+    expect(eventOf(db, rfp_id, "required_artifact.none_confirmed")).toMatchObject({ actor_id: "joanna.neal", reason: "Section 5 lists no forms.", metadata: { via: "ask", turn_id: ASK.correlation_id, rationale_from: "typed" } });
+    expect(await preview(db, "submission_no_artifacts", { rfp_id })).toMatchObject({ ok: false, message: expect.stringMatching(/^Joanna Neal already checked the solicitation on \w{3} \d{1,2}: none are required\.$/) });
+
+    const listed = seed();
+    listed.db.insert(S.required_artifacts).values({ rfp_id: listed.rfp_id, name: "Signed bid bond", kind: "form", timing: "with_bid" }).run();
+    expect(await preview(listed.db, "submission_no_artifacts", { rfp_id: listed.rfp_id })).toMatchObject({ ok: false, message: "This RFP has required artifacts now. Provide those instead." });
+  });
+});
+
+describe("the outcome on Ask's always-human card", () => {
+  function fixture(): { db: Db; fx: AskFixture } {
+    vi.useFakeTimers({ now: ASK_FIXTURE_NOW, toFake: ["Date"] });
+    const db = openDb(":memory:");
+    try {
+      return { db, fx: seedAskFixture(db, ASK_FIXTURE_NOW) };
+    } finally {
+      vi.useRealTimers();
+    }
+  }
+
+  it("records the person's outcome on a closed RFP via Ask, refusing a pick it didn't offer, and moves on a card made before", async () => {
+    const { db, fx } = fixture();
+    const rfp_id = fx.rfps.CLOSED;
+    const w1 = principalFor(fx, "W1");
+    const atButton: Principal = { ...w1, via: "button", correlation_id: "press-1" };
+    expect(await def("outcome_record").preview!({ rfp_id }, { db, principal: w1 })).toMatchObject({
+      says: "Record the outcome of Lakeview Medical Center RFP LMC-2026-07 Self-Pay Collections again, under your name",
+      shows: { on_record: { outcome: "lost", crm: "Lost", agrees: true } },
+      versions: { [`outcome_records:${rfp_id}`]: expect.any(String), [`crm_rfp:${rfp_id}`]: expect.any(String) },
+    });
+    expect(await def("outcome_record").preview!({ rfp_id }, { db, principal: w1 })).not.toHaveProperty("offers");
+    // No receipt, no outcome: Debrief doesn't offer the form yet.
+    expect(await def("outcome_record").preview!({ rfp_id: fx.rfps.DRAFT }, { db, principal: w1 })).toMatchObject({ ok: false, message: "No outcome yet: it's recorded on Debrief once the receipt is in. Record the receipt on Submit › Checklist first." });
+
+    expect(await mintCard(db, def("outcome_record"), w1, { rfp_id, final_outcome: "won" })).toMatchObject({ ok: false, message: expect.stringMatching(/^final_outcome is the person's to fill on the card/) });
+    const first = await card(db, "outcome_record", { rfp_id }, w1);
+    const second = await card(db, "outcome_record", { rfp_id }, w1);
+    const view = (await cardViews(db, w1, [w1.correlation_id]))[first];
+    expect(view.person?.map((f) => [f.name, f.kind, f.required, f.suggested])).toEqual([
+      ["final_outcome", "choice", true, null],
+      ["deal_status", "choice", false, null],
+      ["outcome_reason", "words", false, null],
+      ["client_feedback", "words", false, null],
+    ]);
+    expect(view.person?.[0].options.map((o) => o.label)).toEqual(["Won", "Lost", "Withdrawn", "Cancelled", "No decision"]);
+
+    const before = db.select().from(S.outcome_records).all().length;
+    expect(await pressed(db, first, { outcome_reason: "Price." }, atButton)).toMatchObject({ ok: false, message: `Nothing was recorded: nothing is picked for "Final outcome". Pick one and press again.` });
+    expect(await pressed(db, first, { final_outcome: "unknown" }, atButton)).toMatchObject({ ok: false, message: expect.stringMatching(/the card doesn't offer that change/) });
+    expect(await pressed(db, first, { final_outcome: "won", deal_status: "Maybe" }, atButton)).toMatchObject({ ok: false, message: expect.stringMatching(/the card doesn't offer that change/) });
+    expect(db.select().from(S.outcome_records).all()).toHaveLength(before);
+
+    expect(await pressed(db, first, { final_outcome: "won", deal_status: "Lost", outcome_reason: "The award letter named TSI." }, atButton)).toMatchObject({ ok: true, message: "Recorded as a mismatch: the CRM and this record disagree. Resolve it below." });
+    expect(eventOf(db, rfp_id, "outcome.recorded")).toMatchObject({
+      actor_id: w1.actor_id,
+      reason: "The award letter named TSI.",
+      metadata: { final_outcome: "won", deal_status: "Lost", reconciliation_status: "mismatch", via: "ask", turn_id: w1.correlation_id, rationale_from: "typed" },
+    });
+    expect(await pressed(db, second, { final_outcome: "lost" }, atButton)).toMatchObject({ ok: false, code: "moved_on" });
+  });
+
+  it("resolves the mismatch with the person's pick and why, naming both sides, and refuses where there is none to resolve", async () => {
+    const { db, fx } = fixture();
+    const rfp_id = fx.rfps.CLOSED;
+    const w1 = principalFor(fx, "W1");
+    const atButton: Principal = { ...w1, via: "button", correlation_id: "press-1" };
+    const mismatch = (input: Record<string, unknown>) => def("outcome_resolve_mismatch").preview!(input, { db, principal: w1 });
+    expect(await mismatch({ rfp_id })).toMatchObject({ ok: false, message: "There is no outcome mismatch to resolve on this RFP." });
+    expect(recordOutcome(db, { rfp_id, deal_status: "Won", final_outcome: "lost", confirmed_by: "sadie.adams" }).ok).toBe(true);
+    expect(await mismatch({ rfp_id })).toMatchObject({
+      says: "Resolve the outcome mismatch on Lakeview Medical Center RFP LMC-2026-07 Self-Pay Collections, where this record says Lost and the CRM says Won, under your name",
+      shows: { this_record: "Lost", crm: "Won" },
+      versions: { [`outcome_records:${rfp_id}`]: expect.any(String) },
+    });
+
+    expect(await mintCard(db, def("outcome_resolve_mismatch"), w1, { rfp_id, rationale: "The award letter." })).toMatchObject({ ok: false, message: expect.stringMatching(/^rationale is the person's to fill on the card/) });
+    const made = await card(db, "outcome_resolve_mismatch", { rfp_id }, w1);
+    expect(await pressed(db, made, { final_outcome: "lost" }, atButton)).toMatchObject({ ok: false, message: `Nothing was recorded: the card's field "Why" is empty. Fill it in and press again.` });
+    expect(await pressed(db, made, { rationale: "The CRM is right." }, atButton)).toMatchObject({ ok: false, message: `Nothing was recorded: nothing is picked for "Final outcome". Pick one and press again.` });
+    expect(await pressed(db, made, { final_outcome: "lost", rationale: "The award went to Northgate; the CRM was entered early." }, atButton)).toMatchObject({ ok: true, message: "Mismatch resolved: Lost. Both sources stay on the record." });
+    expect(eventOf(db, rfp_id, "outcome.recorded")).toMatchObject({
+      actor_id: w1.actor_id,
+      reason: "The award went to Northgate; the CRM was entered early.",
+      metadata: { resolution: "mismatch_resolved", final_outcome: "lost", via: "ask", turn_id: w1.correlation_id, rationale_from: "typed" },
+    });
+    expect(await mismatch({ rfp_id })).toMatchObject({ ok: false, message: expect.stringMatching(/^Mismatch resolved by .+\. Both sources stay on the record; record the outcome again on Debrief to change it\.$/) });
+  });
+
+  it("marks the outcome a pasted notice suggests, before one is recorded, and selects nothing", async () => {
+    const { db, rfp_id } = seed("awaiting_outcome");
+    db.insert(S.submission_receipts).values({ rfp_id, submitted_at: "2026-10-01T15:00:00.000Z", submission_method: "portal", submitted_by: "nikki.parker", confirmation_type: "portal_screen" }).run();
+    const proposal = { kind: "regret_notice", final_outcome: "lost", awarded_to: "Acme", loss_themes: ["price"], outcome_reason: "Price.", client_feedback: "", what_worked: "", what_to_change: "", marks: [], read_at: "2026-10-02T15:00:00.000Z" };
+    db.insert(S.workflow_events).values({ correlation_id: "test", rfp_id, event_type: "outcome.notes_read", actor_type: "user", actor_id: "joanna.neal", metadata: { proposal } }).run();
+    expect(await preview(db, "outcome_record", { rfp_id })).toMatchObject({ says: "Record the outcome of QA RFP, under your name", offers: { final_outcome: { suggested: "lost" } } });
+    const made = await card(db, "outcome_record", { rfp_id });
+    expect(db.select().from(S.proposed_changes).where(eq(S.proposed_changes.proposed_change_id, made)).get()!.action_input).toEqual({ rfp_id });
+    expect((await cardViews(db, ASK, [ASK.correlation_id]))[made].person?.[0]).toMatchObject({ name: "final_outcome", suggested: "lost" });
   });
 });

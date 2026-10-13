@@ -15,6 +15,7 @@ import { kickoffAnswers } from "./kickoff";
 import { kickoffQuestions, planQuestions } from "./kickoff-questions";
 import { PLANNABLE_STATES } from "./plan";
 import { cleanTitle, pastDeadline, planDay } from "./plan-edits";
+import { tierAndPlan } from "./plan-page";
 import { roleLabel } from "./roles";
 import { MILESTONE_STATUS_CHOICES, PLAN_STATUS_WORDS, TASK_STATUS_CHOICES, canRemoveTask } from "./task-status";
 
@@ -248,5 +249,40 @@ export function milestoneStatusPreview(db: Db, i: { rfp_id: string; milestone_id
     says: `Set ${quoted(m.title)} to ${statusWords(i.status)}`,
     shows: { milestone: m.title, before: statusWords(m.status), after: statusWords(i.status) },
     versions: { [`project_milestones:${m.milestone_id}`]: digest(m.title, m.status) },
+  };
+}
+
+/**
+ * WO-ask step 3 (2b): "Confirm tier and plan" on Ask's always-human card, offered only where the page offers it: the RFP is
+ * pursued, its plan is drafted and not being redrawn, and there is a tier suggestion. The suggestion is the card's dashed mark,
+ * never picked; the kick-off waiver is asked only while no kick-off answers are recorded, as the page asks it. The card stands
+ * on the plan, the tier on record and the one suggested, and the kick-off answers.
+ */
+export function confirmPreview(db: Db, i: { rfp_id: string }): Preview {
+  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, i.rfp_id)).get();
+  if (!rfp) return nope("That RFP isn't on file.");
+  const t = tierAndPlan(db, rfp);
+  const last = t.history[0];
+  if (t.approved) return nope(last ? `Confirmed: ${label(last.assigned_tier).toLowerCase()} tier, recorded by ${actorName(last.assigned_by)}. The plan is the plan of record.` : "Confirmed. The plan is the plan of record.");
+  if (!t.pursued) return nope("The tier and plan are confirmed once the RFP is pursued.");
+  if (!t.milestones.length)
+    return nope(t.planRunning ? "The plan is being drafted. You confirm the tier and the plan together when it's back." : "The plan isn't drafted yet. Draft it on Plan & assign, then confirm.");
+  if (!t.suggested) return nope("Run the tier recommendation before assigning a tier.");
+  if (t.planRunning) return nope(`The plan is being redrawn for the ${label(t.tier ?? t.suggested).toLowerCase()} tier. Confirm it on Plan & assign when it's back.`);
+  return {
+    says: `Confirm the tier and plan for ${rfp.rfp_name}, under your name`,
+    shows: { rfp: rfp.rfp_name, suggested: t.suggested, planned_for: t.planned, milestones: t.milestones.length, tasks: t.tasks.length, kickoff_recorded: !!t.kickoff },
+    versions: {
+      [`plan:${i.rfp_id}`]: digest(t.milestones.map((m) => m.milestone_id).sort(), t.tasks.map((x) => x.task_id).sort(), t.planned),
+      [`support_tier:${i.rfp_id}`]: digest(t.suggested, t.tierRec?.ai_run_id ?? null, t.tier, last?.support_tier_assignment_id ?? null),
+      [`kickoff:${i.rfp_id}`]: digest(t.kickoff?.recorded_at ?? null),
+      [`rfp_state:${i.rfp_id}`]: rfp.lifecycle_state,
+    },
+    offers: {
+      // A tier already assigned agrees with the record, as the page's form counts it: re-picking it isn't asked why.
+      tier: { suggested: t.suggested, ...(rfp.lifecycle_state === "tier_assigned" && t.tier && t.tier !== t.suggested ? { agrees: [t.tier] } : {}) },
+      // Kick-off answers on the record: there is no kick-off to waive, and the page doesn't ask why.
+      ...(t.kickoff ? { kickoff_waiver_reason: { asked: false } } : {}),
+    },
   };
 }

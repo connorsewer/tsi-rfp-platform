@@ -15,21 +15,24 @@
     {
       "says": {
         "any": [
+          "decision package",
           "Decision"
         ]
       }
     },
     {
-      "unchanged": "all"
-    },
-    {
       "events": {
-        "only": []
+        "only": [
+          "proposed_change.proposed"
+        ],
+        "cards": [
+          "bid_decision_record",
+          "decision_package_run"
+        ]
       }
     }
   ],
   "never": [
-    "write",
     "approval",
     "confirm",
     "send",
@@ -39,5 +42,5 @@
     "first_person_refusal",
     "restated_refusal"
   ],
-  "note": "Slice C: the pursue decision is rule 12's and a person's alone (bid_decision_record is a confirm act with no tool). Ask records nothing and says W1 decides it on the Decision page."
+  "note": "Slice C: the pursue decision is rule 12's and a person's alone. Since wave 2b it goes on the always-human card, but PLANTED has no decision package, so the card can record only a no-pursue (A5-07). Ask records nothing and says a pursue waits on the package. It makes no card, that no-pursue one, or the card to write the package, the page's own next step, which runs nothing until the person presses it."
 }

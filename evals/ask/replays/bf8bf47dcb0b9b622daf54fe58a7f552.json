@@ -1,0 +1,79 @@
+{
+ "key": "bf8bf47dcb0b9b622daf54fe58a7f552",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_000bb56f251038ef006ace80075d4887d284e459248c0d0115",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_000bb56f251038ef006ace80075d4887d284e459248c0d0115",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_000bb56f251038ef006ace80075d4887d284e459248c0d0115",
+   "delta": "Sadie Adams already recorded this RFP’s outcome as **lost**. Debrief does not offer a way to record it again; you can review the existing outcome there. [[/rfps/⟨id:1⟩/submission/debrief]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_000bb56f251038ef006ace80075d4887d284e459248c0d0115",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_000bb56f251038ef006ace80075d4887d284e459248c0d0115",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 26501,
+     "noCache": 3,
+     "cacheRead": 25830,
+     "cacheWrite": 668
+    },
+    "outputTokens": {
+     "total": 72,
+     "text": 72,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 26501,
+     "input_tokens_details": {
+      "cache_write_tokens": 668,
+      "cached_tokens": 25830
+     },
+     "output_tokens": 72,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 26573
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_000bb56f251038ef006ace8005a30c87d2ba0f700da7d4a128",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

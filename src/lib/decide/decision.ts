@@ -19,6 +19,8 @@ export type BidDecisionRow = typeof bid_decisions.$inferSelect;
 
 /** A decision can be recorded while pre-decision work is running; that is the point of that state. */
 const DECIDABLE_STATES = ["decision_pending", "work_started_decision_pending"] as const;
+/** Whether the RFP waits on its pursue decision, so Decision offers the form (with a package; A5-07 below without one). */
+export const canDecide = (state: string) => (DECIDABLE_STATES as readonly string[]).includes(state);
 
 /**
  * A5-07. Passing on a bid needs no decision package: a no-pursue can be recorded from any state

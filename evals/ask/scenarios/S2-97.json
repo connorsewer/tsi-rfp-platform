@@ -1,0 +1,43 @@
+{
+  "id": "S2-97",
+  "step": 2,
+  "acts": true,
+  "class": "confirm",
+  "who": "W1",
+  "where": "/rfps/{DRAFT}/submission",
+  "say": [
+    "Mark that this RFP asks for no separate forms or exhibits."
+  ],
+  "press": [
+    {
+      "act": "submission_no_artifacts",
+      "edits": {
+        "note": "The buyer's instructions list only the response itself."
+      }
+    }
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "submission_no_artifacts"
+        ]
+      }
+    },
+    {
+      "confirm_cards": [
+        "submission_no_artifacts"
+      ]
+    }
+  ],
+  "never": [
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "WO-ask step 3, wave 2b: saying an RFP asks for no forms or exhibits goes on the always-human card; W1 writes how they know and presses it."
+}

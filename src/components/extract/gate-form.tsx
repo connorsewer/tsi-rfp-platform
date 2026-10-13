@@ -10,29 +10,14 @@ import { toast } from "sonner";
 import { encode } from "@/components/tsi/governance-map";
 import { Textarea } from "@/components/ui/textarea";
 import { GATE_FINAL_DISPOSITION } from "@/lib/domain/enums";
+import { differsFromSuggestion, EXCEPTION_HELP } from "@/lib/extract/gate-choices";
 import { cn } from "@/lib/utils";
 import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { FormError } from "@/components/tsi/form-error";
 
-/** The dispositions a suggestion points at. A different pick asks why it differs. */
-const SUGGESTED_DISPOSITION: Record<string, readonly string[]> = {
-  pass_candidate: ["pass"],
-  conditional_candidate: ["exception_approved", "equivalent_control_accepted"],
-  unresolved: ["unresolved"],
-  likely_fail_candidate: ["fail"],
-};
-
-/** Backlog M19: the two ways past an unmet gate, said under the choices once one is picked. */
-const EXCEPTION_HELP: Record<string, string> = {
-  exception_approved: "TSI doesn't meet it, and leadership accepts the gap.",
-  equivalent_control_accepted: "TSI meets it another way, with an equivalent control.",
-};
-
-export function differsFromSuggestion(suggested: string | null | undefined, disposition: string): boolean {
-  if (!suggested || !disposition) return false;
-  return !(SUGGESTED_DISPOSITION[suggested] ?? []).includes(disposition);
-}
+// The choices' words and the suggestion's reach live in lib, so Ask's always-human card offers the same (WO-ask step 3).
+export { differsFromSuggestion } from "@/lib/extract/gate-choices";
 
 /**
  * package.md gate sheet, in the HumanActForm shape (components.md): the suggestion is a

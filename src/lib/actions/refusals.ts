@@ -66,6 +66,26 @@ const VERSIONED: Record<string, string> = {
   fact_stewardship: "who keeps the fact",
   fact_proposals: "the proposed figure",
   proposal: "the proposal's details",
+  // WO-ask step 3 (2b): what Decision's and Plan & assign's always-human cards stand on.
+  triage_decision_packages: "the decision package",
+  bid_decisions: "the pursue decision",
+  pre_decision_work_authorizations: "the work authorized before the decision",
+  support_tier: "the support tier",
+  // The rest of wave 2b's always-human cards: a gate, an answer, Files and checks, closing, intake, Submit and Debrief.
+  requirement_gates: "the gate",
+  requirements: "the requirement",
+  response_items: "the answer",
+  package_items: "the RFP's files",
+  portal_checklists: "the Triage checks",
+  submission_method: "how it's submitted",
+  rfp_duplicates: "the RFPs it may duplicate",
+  intake_offers: "what the intake item offers",
+  rfp: "the RFP's stage",
+  final_qa: "final QA",
+  placement: "where the response meets it",
+  stage_checks: "the stage's checks",
+  outcome_records: "the recorded outcome",
+  outcome_notes: "the outcome read from the buyer's notice",
 };
 
 /** The first record a card read that has a different version now, as the app names it. */
@@ -155,6 +175,9 @@ export const REFUSALS = {
   card_confirm_ask_only: () => ({ code: "not_allowed", did: "No card was made", why: "an always-human act goes on a card only in a person's own Ask conversation", next: "Do it on its page." }),
   /** A confirm card pressed without a field the act needs from the person: a form error, so the card keeps its button. */
   card_person_missing: (a: { field: string }) => ({ code: "invalid_input", did: "Nothing was recorded", why: `the card's field "${a.field}" is empty`, next: "Fill it in and press again." }),
+  /** The same, for a choice nothing is picked in, or a box the act needs ticked (WO-ask step 3, 2b). */
+  card_person_unpicked: (a: { field: string }) => ({ code: "invalid_input", did: "Nothing was recorded", why: `nothing is picked for "${a.field}"`, next: "Pick one and press again." }),
+  card_person_unticked: (a: { field: string }) => ({ code: "invalid_input", did: "Nothing was recorded", why: `the box "${a.field}" isn't ticked`, next: "Tick it if it's so, and press again." }),
   /** The person unchecked every record a card listed: nothing is left to run on. */
   card_items_none: () => ({ code: "invalid_input", did: "Nothing was recorded", why: "every item on the card is unchecked", next: "Check at least one, or dismiss the card." }),
 

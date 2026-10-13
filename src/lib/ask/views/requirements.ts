@@ -24,7 +24,8 @@ function row(r: RequirementView, lines: Lines) {
     mandatory: r.mandatory,
     response: r.response,
     category: r.category,
-    gate: r.gate ? { category: r.gate.category, suggested: r.gate.classification, decided: r.gate.disposition, by: r.gate.decided_by } : null,
+    // The gate's id, which recording its disposition takes (gate_record), as the opened row's gate carries it.
+    gate: r.gate ? { id: r.gate.gate_id, category: r.gate.category, suggested: r.gate.classification, decided: r.gate.disposition, by: r.gate.decided_by } : null,
     library: r.library?.level ?? null,
   };
 }

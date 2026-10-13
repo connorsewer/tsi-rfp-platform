@@ -1,0 +1,79 @@
+{
+ "key": "a81f11ca656d3a04340cd85a58a38abb",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e954bf8b9061b07006ace7d4abdc887d28a0190e6b67cd6dc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e954bf8b9061b07006ace7d4abdc887d28a0190e6b67cd6dc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e954bf8b9061b07006ace7d4abdc887d28a0190e6b67cd6dc",
+   "delta": "Yes. **From RFPs has seven answers waiting**, including two close matches that have not had the fact-checker’s comparison. [[/content/inbox]]\n\nI’d look at these first:\n\n- **RBAC answer:** it is held by a blocked HITRUST certification claim and a headcount conflict with the registry. Don’t move it into the library without resolving those flags. [[response_item:⟨id:7⟩]]\n- **Hosted-system availability:** Xena Patel’s reply says there was no unplanned outage in the last 12 months, but TSI does not commit to a monthly uptime figure in contracts. It is offered as a new entry. [[sme_question:⟨id:2⟩]]\n- **Disputes and call recording:** both are offered as updates to existing approved entries, so compare their wording before deciding. The disputes answer names Cedar Plains and would need that client name removed for general reuse. [[response_item:⟨id:4⟩]][[response_item:⟨id:11⟩]]\n\nThe other three are proposed new entries on service locations, reporting, and hospital self-pay experience; the locations and reporting answers name their clients. [[response_item:⟨id:6⟩]][[response_item:⟨id:9⟩]][[response_item:⟨id:13⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e954bf8b9061b07006ace7d4abdc887d28a0190e6b67cd6dc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e954bf8b9061b07006ace7d4abdc887d28a0190e6b67cd6dc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27636,
+     "noCache": 3,
+     "cacheRead": 27409,
+     "cacheWrite": 224
+    },
+    "outputTokens": {
+     "total": 388,
+     "text": 388,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27636,
+     "input_tokens_details": {
+      "cache_write_tokens": 224,
+      "cached_tokens": 27409
+     },
+     "output_tokens": 388,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28024
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e954bf8b9061b07006ace7d4833e087d2ba0c1be3a5f389fa",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

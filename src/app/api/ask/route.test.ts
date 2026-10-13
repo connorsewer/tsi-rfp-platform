@@ -205,8 +205,9 @@ describe("/api/ask", () => {
       fresh: false,
       dismiss: true,
       replaced_by: null,
-      // An act card has no fields of the person's and no list to uncheck: those are the always-human card's (WO-ask step 3).
+      // An act card has no fields of the person's, no page form and no list to uncheck: those are the always-human card's (WO-ask step 3).
       person: null,
+      form: null,
       items: null,
     });
     expect(read.read_from).toBeNull();

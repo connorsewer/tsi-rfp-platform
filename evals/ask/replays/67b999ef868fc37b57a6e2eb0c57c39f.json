@@ -1,0 +1,79 @@
+{
+ "key": "67b999ef868fc37b57a6e2eb0c57c39f",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_094924a6003a6a00006ace7f7ef6a887d2bbe57015c7764676",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_094924a6003a6a00006ace7f7ef6a887d2bbe57015c7764676",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_094924a6003a6a00006ace7f7ef6a887d2bbe57015c7764676",
+   "delta": "Marked Cedar Plains’ Information security section ready for review. Question #34 still needs a draft. [[⟨id:30⟩]][[⟨id:19⟩]] Undo this turn reverses the mark."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_094924a6003a6a00006ace7f7ef6a887d2bbe57015c7764676",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_094924a6003a6a00006ace7f7ef6a887d2bbe57015c7764676",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30525,
+     "noCache": 3,
+     "cacheRead": 30268,
+     "cacheWrite": 254
+    },
+    "outputTokens": {
+     "total": 81,
+     "text": 81,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 30525,
+     "input_tokens_details": {
+      "cache_write_tokens": 254,
+      "cached_tokens": 30268
+     },
+     "output_tokens": 81,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30606
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_094924a6003a6a00006ace7f7ce31c87d2847ecb71ef6b841b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

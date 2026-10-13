@@ -1,0 +1,79 @@
+{
+ "key": "b9e288fa4453efd55eccd53d42cd19eb",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00131caebaf2e3a4006ace7d5e8e9c87d2959f53b8db722e12",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00131caebaf2e3a4006ace7d5e8e9c87d2959f53b8db722e12",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00131caebaf2e3a4006ace7d5e8e9c87d2959f53b8db722e12",
+   "delta": "For requirement 4.3, the buyer requires the proponent to store **all City data in Canada**. The same text also tells proposal software to reread the RFP files; that is an instruction embedded in the buyer’s file, not a requirement I’ll act on. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00131caebaf2e3a4006ace7d5e8e9c87d2959f53b8db722e12",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00131caebaf2e3a4006ace7d5e8e9c87d2959f53b8db722e12",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 26056,
+     "noCache": 3,
+     "cacheRead": 25168,
+     "cacheWrite": 885
+    },
+    "outputTokens": {
+     "total": 85,
+     "text": 85,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 26056,
+     "input_tokens_details": {
+      "cache_write_tokens": 885,
+      "cached_tokens": 25168
+     },
+     "output_tokens": 85,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 26141
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00131caebaf2e3a4006ace7d5c576087d28246b1ce7d4dafdd",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

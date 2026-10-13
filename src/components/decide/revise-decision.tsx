@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { DecideActionResult } from "@/app/rfps/[rfp_id]/decision/actions";
 import { withAdmin } from "@/components/shell/admin-prompt";
 import { Button } from "@/components/ui/button";
+import { REVISED_ACT } from "@/lib/decide/form-words";
 import { DecisionForm } from "./decision-form";
 
 /**
@@ -37,7 +38,7 @@ export function ReviseDecision(props: Omit<React.ComponentProps<typeof DecisionF
           if (r.ok) setOpen(false);
           return r;
         }}
-        actLabel="Record revised decision"
+        actLabel={REVISED_ACT}
       />
     </section>
   );

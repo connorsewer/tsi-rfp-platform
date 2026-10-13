@@ -1,8 +1,9 @@
 import { and, count, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
+import { PURSUIT_DECISION } from "@/lib/domain/enums";
 import { ai_runs, people, requirement_gates, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
-import { latestPackage, packageJudgeAdapter } from "./context";
-import { decisionHistory } from "./decision";
+import { latestPackage, packageJudgeAdapter, type DecisionPackageRow } from "./context";
+import { decisionHistory, NEXT_ACTION, type PursuitDecision } from "./decision";
 import { latestAuthorization } from "./predecision";
 import { latestTierRecommendation, tierHistory } from "./tier";
 
@@ -102,7 +103,7 @@ export function decisionView(db: Db, rfp_id: string) {
     .orderBy(desc(workflow_events.sequence))
     .all();
   const gateCount = db.select({ n: count() }).from(requirement_gates).where(eq(requirement_gates.rfp_id, rfp_id)).get()?.n ?? 0;
-  const roster = db.select({ id: people.person_id, name: people.name, title: people.title }).from(people).all();
+  const roster = decisionRoster(db);
 
   return {
     rfp,
@@ -120,3 +121,48 @@ export function decisionView(db: Db, rfp_id: string) {
 }
 
 export type DecisionView = NonNullable<ReturnType<typeof decisionView>>;
+
+/** Everyone on People, as the Decision page names them: its names, and who can make an executive override. */
+export function decisionRoster(db: Db): Array<{ id: string; name: string; title: string | null }> {
+  return db.select({ id: people.person_id, name: people.name, title: people.title }).from(people).all();
+}
+
+/** The props the Decision page gives its pursue form (`DecisionForm`), all but the person and the submit. */
+export interface PursueForm {
+  /** The package's suggestion, the form's dashed mark; null with no package (A5-07). */
+  systemRecommendation: PursuitDecision | null;
+  decisionPackageId: string | null;
+  executives: Array<{ id: string; name: string; title: string | null }>;
+  /** The package's sections, offered as "Evidence considered"; none with no package. */
+  evidence: Array<{ value: string; label: string }>;
+  nextActions: Record<PursuitDecision, string>;
+  /** The decisions offered: only no-pursue before a package exists (A5-07). */
+  decisions: readonly PursuitDecision[];
+}
+
+/**
+ * What the Decision page's pursue form is drawn from: the latest package's suggestion and id, who can make an executive
+ * override, the package's sections as evidence, the next step each decision leads to, and the decisions offered. The page and
+ * the always-human card on Ask (WO-ask step 3) both draw the form from this, so the card asks what the page asks.
+ */
+export function pursueForm(v: { pkg: DecisionPackageRow | null; roster: ReturnType<typeof decisionRoster> }): PursueForm {
+  const { pkg } = v;
+  const executives = v.roster.map((p) => ({ id: p.id, name: p.name, title: p.title }));
+  if (!pkg) return { systemRecommendation: null, decisionPackageId: null, executives, evidence: [], nextActions: NEXT_ACTION, decisions: ["no_pursue"] };
+  const id = pkg.decision_package_id;
+  return {
+    systemRecommendation: pkg.recommended_decision,
+    decisionPackageId: id,
+    executives,
+    evidence: [
+      { value: `package:${id}:gates`, label: "Blockers and conditions" },
+      { value: `package:${id}:attractiveness`, label: "Attractiveness" },
+      { value: `package:${id}:feasibility`, label: "Feasibility" },
+      { value: `package:${id}:risk`, label: "Risk" },
+      { value: `package:${id}:tier`, label: "Support tier" },
+      { value: `package:${id}:missing`, label: "Missing information" },
+    ],
+    nextActions: NEXT_ACTION,
+    decisions: PURSUIT_DECISION,
+  };
+}

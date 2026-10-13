@@ -45,6 +45,8 @@ const ARGS: { [K in RefusalKey]: Parameters<(typeof REFUSALS)[K]> } = {
   card_person_field: [{ fields: "rationale" }],
   card_confirm_ask_only: [],
   card_person_missing: [{ field: "What the reviewer should check" }],
+  card_person_unpicked: [{ field: "Decision" }],
+  card_person_unticked: [{ field: "Every downloadable file was checked" }],
   card_items_none: [],
   drafter_stopped: [{ scope: "person" }],
   run_over_allowance: [],

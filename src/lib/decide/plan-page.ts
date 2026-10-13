@@ -26,14 +26,9 @@ const APPROVED_STATES = ["planning", "drafting", "owner_review", "domain_review"
 export function planPage(db: Db, rfp_id: string, viewer: Pick<Me, "actorId" | "name" | "role">, frame: typeof rfpFrame = rfpFrame) {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) return null;
-  const { milestones, tasks } = planFor(db, rfp_id);
+  const { milestones, tasks, history, tier, tierRec, suggested, planned, pursued, approved, planRunning, canConfirm, questions, kickoff } = tierAndPlan(db, rfp);
   const tasksDone = tasks.filter((t) => t.status === "complete").length;
   const forms = requiredFormsView(db, rfp_id);
-  const history = tierHistory(db, rfp_id);
-  const tier = rfp.support_tier ?? history[0]?.assigned_tier ?? null;
-  const tierRec = latestTierRecommendation(db, rfp_id);
-  const suggested = tierRec?.recommendation.recommended_tier ?? latestPackage(db, rfp_id)?.recommended_support_tier ?? null;
-  const planned = planTier(db, rfp_id) ?? tier;
   const shownTier = tier ?? planned ?? suggested;
   // The header's reading of the deadline, offset included, so the two never disagree.
   const deadlineSource = frame(db, rfp_id)?.deadlineSource ?? null;
@@ -43,13 +38,6 @@ export function planPage(db: Db, rfp_id: string, viewer: Pick<Me, "actorId" | "n
   const lastDay = deadlineAt ? dayInZone(deadlineAt, zoneOr(rfp.submission_timezone)) : null;
   // A viewer sees the plan without the row menus; the acts refuse them anyway.
   const canEdit = viewer.role !== "viewer";
-  const pursued = rfp.lifecycle_state === "pursue_approved" || rfp.lifecycle_state === "tier_assigned";
-  const approved = APPROVED_STATES.includes(rfp.lifecycle_state);
-  const planRunning = isJobLive(latestStepJob(db, rfp_id, "plan"));
-  const canConfirm = pursued && milestones.length > 0 && !!suggested;
-  // D-113: the questions every plan asks; a super admin changes them on the page.
-  const questions = kickoffQuestions(db);
-  const kickoff = kickoffAnswers(db, rfp_id, questions);
   // Nikki 8 Oct: a waived kick-off folds to one line; the questions stay one click away.
   const waived = kickoff ? null : kickoffWaiver(db, rfp_id);
   const roster = db.select({ id: people.person_id, name: people.name, department: people.department }).from(people).orderBy(people.name).all();
@@ -111,3 +99,25 @@ export function planPage(db: Db, rfp_id: string, viewer: Pick<Me, "actorId" | "n
 }
 
 export type PlanPage = NonNullable<ReturnType<typeof planPage>>;
+
+/**
+ * What "Confirm tier and plan" stands on (AI plan 3.5): the plan, the tier on record and the one suggested, the tier the plan
+ * was drafted for, whether it can be confirmed now, and the kick-off answers. Plan & assign and the act's always-human card on
+ * Ask (WO-ask step 3) both read it here, so the card offers what the page offers.
+ */
+export function tierAndPlan(db: Db, rfp: typeof rfp_opportunities.$inferSelect) {
+  const { milestones, tasks } = planFor(db, rfp.rfp_id);
+  const history = tierHistory(db, rfp.rfp_id);
+  const tier = rfp.support_tier ?? history[0]?.assigned_tier ?? null;
+  const tierRec = latestTierRecommendation(db, rfp.rfp_id);
+  const suggested = tierRec?.recommendation.recommended_tier ?? latestPackage(db, rfp.rfp_id)?.recommended_support_tier ?? null;
+  const planned = planTier(db, rfp.rfp_id) ?? tier;
+  const pursued = rfp.lifecycle_state === "pursue_approved" || rfp.lifecycle_state === "tier_assigned";
+  const approved = APPROVED_STATES.includes(rfp.lifecycle_state);
+  const planRunning = isJobLive(latestStepJob(db, rfp.rfp_id, "plan"));
+  const canConfirm = pursued && milestones.length > 0 && !!suggested;
+  // D-113: the questions every plan asks; a super admin changes them on the page.
+  const questions = kickoffQuestions(db);
+  const kickoff = kickoffAnswers(db, rfp.rfp_id, questions);
+  return { milestones, tasks, history, tier, tierRec, suggested, planned, pursued, approved, planRunning, canConfirm, questions, kickoff };
+}

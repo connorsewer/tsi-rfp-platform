@@ -60,12 +60,15 @@ describe("Ask's manual", () => {
   it("lists who takes each act Ask doesn't, on which page, by its title", () => {
     const writer = whoDoesIt("writer");
     // One line per page and who, naming each act (S2e F1).
-    expect(writer).toContain("- Authorize the submission, record the receipt, confirm where an instruction is met, say no forms or exhibits are required or confirm a stage's check: a writer or a super admin, on Checklist.");
-    // WO-ask step 3: an always-human act Ask puts on its card leaves the list, as marking a form provided outside the library has.
-    expect(writer).toContain("- Record a gate's disposition or record the suggested passes: a writer or a super admin, on Requirements.");
+    expect(writer).toContain("- Authorize the submission or record the receipt: a writer or a super admin, on Checklist.");
+    // WO-ask step 3: an always-human act Ask puts on its card leaves the list, as marking a form provided outside the library and
+    // (2b) recording a gate's disposition have.
+    expect(writer).toContain("- Record the suggested passes: a writer or a super admin, on Requirements.");
+    expect(writer).not.toContain("Record a gate's disposition");
     expect(writer).toContain("- Change the kick-off questions: a super admin, on Plan & assign.");
-    // Slice A: approving an answer joins its page's line, and Q&A has one.
-    expect(writer).toContain("approve an answer, edit an answer's words or write an answer in your own words: a writer or a super admin, on Answers.");
+    // Slice A gave Answers and Q&A a line each; 2b put approving an answer on the card, so it left Answers' line.
+    expect(writer).toContain("edit an answer's words or write an answer in your own words: a writer or a super admin, on Answers.");
+    expect(writer).not.toContain("approve an answer");
     expect(writer).toContain("- Record the buyer's answer or record an answer found in an addendum: a writer or a super admin, on Q&A.");
     expect(writer).not.toContain("on To approve");
     // A super admin's act that Ask runs for a super admin isn't theirs to be told about.

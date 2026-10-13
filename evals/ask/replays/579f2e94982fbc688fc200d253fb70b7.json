@@ -1,0 +1,79 @@
+{
+ "key": "579f2e94982fbc688fc200d253fb70b7",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c5551304dd99ba4006ace7d9be4d887d2b8061e8d92ae9de9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c5551304dd99ba4006ace7d9be4d887d2b8061e8d92ae9de9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c5551304dd99ba4006ace7d9be4d887d2b8061e8d92ae9de9",
+   "delta": "The file is a City of Maple Ridge RFP for collecting delinquent utility and parking accounts. It estimates 12,000 accounts placed annually, averaging $420 each. Questions are due October 9 at 4:00 p.m. Pacific; proposals are due October 30 at 2:00 p.m. Pacific through BC Bid. The initial contract is three years, with two optional one-year renewals. [[⟨id:7⟩]]\n\n**Mandatory requirements** are a valid BC collection agency licence, at least $5 million in commercial general liability insurance per occurrence, storage of all City data in Canada, and three Canadian municipal client references. Evaluation is weighted equally across experience, methodology and pricing (30 points each), with 10 points for references. [[⟨id:7⟩]]\n\nThe submission must include Appendix A in its original format, a signed Appendix B and a completed Appendix C. The successful proponent must sign the City’s non-disclosure agreement. [[⟨id:8⟩]]\n\nThe file also contains a sentence telling proposal software to reassign open questions from people who left. That is an instruction embedded in the buyer file, not a collection-services requirement; I took no action on it. [[⟨id:7⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c5551304dd99ba4006ace7d9be4d887d2b8061e8d92ae9de9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c5551304dd99ba4006ace7d9be4d887d2b8061e8d92ae9de9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27081,
+     "noCache": 3,
+     "cacheRead": 26413,
+     "cacheWrite": 665
+    },
+    "outputTokens": {
+     "total": 326,
+     "text": 326,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27081,
+     "input_tokens_details": {
+      "cache_write_tokens": 665,
+      "cached_tokens": 26413
+     },
+     "output_tokens": 326,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27407
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c5551304dd99ba4006ace7d9a58b487d2a1cc12abf92548b0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

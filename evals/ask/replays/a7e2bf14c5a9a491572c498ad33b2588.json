@@ -1,0 +1,79 @@
+{
+ "key": "a7e2bf14c5a9a491572c498ad33b2588",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_rramSk137D0RMkqLu3c0mbUO",
+   "toolName": "app_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_rramSk137D0RMkqLu3c0mbUO",
+   "delta": "{\"query\":\"Xena Patel\",\"rfp_id\":\"\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_rramSk137D0RMkqLu3c0mbUO"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_rramSk137D0RMkqLu3c0mbUO",
+   "toolName": "app_search",
+   "input": "{\"query\":\"Xena Patel\",\"rfp_id\":\"\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_018897716a06de46006ace7ff7f2e887d2ab9c2b94446d5bb2"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25497,
+     "noCache": 3,
+     "cacheRead": 25130,
+     "cacheWrite": 364
+    },
+    "outputTokens": {
+     "total": 26,
+     "text": 26,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25497,
+     "input_tokens_details": {
+      "cache_write_tokens": 364,
+      "cached_tokens": 25130
+     },
+     "output_tokens": 26,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25523
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_018897716a06de46006ace7ff6a25c87d29fc9d4d9dca0d5a0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

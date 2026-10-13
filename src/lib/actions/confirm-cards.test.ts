@@ -160,7 +160,7 @@ describe("the always-human card is made empty (contract 2, 3)", () => {
     const { db, rfp_id } = setup();
     const id = await minted(db, send as unknown as ActionDef, { rfp_id, entry_ids: ["e1", "e2"] });
     const view = (await cardViews(db, joanna, [joanna.correlation_id], lookup))[id];
-    expect(view.person).toEqual([{ name: "note", label: "What the reviewer should check", kind: "words", required: true, reasons: [...REASONS] }]);
+    expect(view.person).toEqual([{ name: "note", label: "What the reviewer should check", kind: "words", required: true, reasons: [...REASONS], options: [], suggested: null, agrees: [], when: null }]);
     expect(view.items).toEqual({ name: "entry_ids", leave_out: false, label: null, list: [{ id: "e1", label: "SOC 2 Type II report" }, { id: "e2", label: "Business continuity plan" }] });
     const clean = await minted(db, approve as unknown as ActionDef, { rfp_id });
     const cleanView = (await cardViews(db, joanna, [joanna.correlation_id], lookup))[clean];
@@ -278,29 +278,8 @@ describe("a link the press makes reaches the card's maker alone (contract 8, H4)
   });
 });
 
-/** WO-ask step 3's later parts: the 20 decisions (2b) and the 7 acts whose words are the record (2c). Each leaves as its part lands. */
+/** WO-ask step 3's last part: the 7 acts whose words are the record (2c). Each leaves as its part lands. */
 const NOT_YET = new Set([
-  // 2b
-  "bid_decision_record",
-  "bid_decision_revise",
-  "library_entry_decide_trust",
-  "library_review_record",
-  "gate_record",
-  "answer_approve",
-  "plan_confirm",
-  "pre_decision_authorize",
-  "outcome_record",
-  "outcome_resolve_mismatch",
-  "intake_review",
-  "rfp_close",
-  "rfp_settle_past_deadline",
-  "stage_checks_confirm",
-  "final_qa_sign_off",
-  "submission_no_artifacts",
-  "instruction_confirm",
-  "package_attest",
-  "library_entry_replace",
-  "library_pair_resolve",
   // 2c
   "sme_answer_record",
   "buyer_answer_record",
@@ -326,7 +305,7 @@ describe("every confirm act's card (guards)", () => {
     expect(missing).toEqual([]);
     // A part that lands takes its acts off the list.
     expect(confirms.filter((d) => d.person && NOT_YET.has(d.name)).map((d) => d.name)).toEqual([]);
-    expect(confirms.filter((d) => confirmable(d)).length).toBe(17);
+    expect(confirms.filter((d) => confirmable(d)).length).toBe(37);
   });
 
   it("leaves no field named like a reason out of the person's fields", () => {

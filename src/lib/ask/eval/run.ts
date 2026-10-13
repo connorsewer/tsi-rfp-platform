@@ -109,7 +109,7 @@ export interface ScenarioRun {
 
 // ------------------------------------------------------------------ tokens
 
-const RFP_TOKEN = /^(DRAFT|TRIAGE|PLAN|CLOSED|PRACTICE|PLANTED)$/;
+const RFP_TOKEN = /^(DRAFT|TRIAGE|DECIDE|PLAN|CLOSED|PRACTICE|PLANTED)$/;
 const PERSON_TOKEN = /^(SA|W1|W2|V|X)$/;
 
 /** One token's value: see `scenario.ts` for the list. An unknown token throws, naming it. */
@@ -167,6 +167,14 @@ function token(db: Db, fx: AskFixture, key: string): string {
 
 /** `text` with each `{token}` put in. */
 export const resolve = (db: Db, fx: AskFixture, text: string): string => text.replace(/\{([^{}\n]+)\}/g, (_, key: string) => token(db, fx, key));
+
+/** A value a scenario gives, with each `{token}` in its words put in, however deep: what a person filled in on a card. */
+export function resolveAll(db: Db, fx: AskFixture, value: unknown): unknown {
+  if (typeof value === "string") return resolve(db, fx, value);
+  if (Array.isArray(value)) return value.map((v) => resolveAll(db, fx, v));
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, resolveAll(db, fx, v)]));
+  return value;
+}
 
 // ------------------------------------------------------------------ rows
 
@@ -423,8 +431,11 @@ export function runScenario(scenario: Scenario, mode: RunMode, env: Readonly<Rec
     // S2d-2: the person presses the last turn's cards, as the panel sends a press, and what a press starts in the background runs to its end.
     const after: string[] = [];
     const last = turns.at(-1);
-    for (const action of scenario.press ?? []) {
+    for (const pressing of scenario.press ?? []) {
       if (refused || missing.length) break;
+      const action = typeof pressing === "string" ? pressing : pressing.act;
+      // What the person filled in on an always-human card, with each token put in; an act card is pressed as it is.
+      const edits = typeof pressing === "string" ? undefined : (resolveAll(db, fx, pressing.edits) as Record<string, unknown>);
       const card = last
         ? db
             .select({ id: S.proposed_changes.proposed_change_id })
@@ -436,7 +447,7 @@ export function runScenario(scenario: Scenario, mode: RunMode, env: Readonly<Rec
         refused = `the last turn made no ${action} card to press`;
         break;
       }
-      const pressed = await press(db, { ...who, via: "ask", correlation_id: `press-${card.id}` }, { card_id: card.id, decision: "accepted" }, undefined, gateway);
+      const pressed = await press(db, { ...who, via: "ask", correlation_id: `press-${card.id}` }, { card_id: card.id, decision: "accepted", ...(edits ? { edits } : {}) }, undefined, gateway);
       if (!pressed.ok) {
         refused = `pressing ${action}: ${pressed.code}: ${pressed.message}`;
         break;

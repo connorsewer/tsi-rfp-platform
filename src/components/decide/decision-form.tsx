@@ -7,21 +7,15 @@ import { label } from "@/components/rfp/labels";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { Textarea } from "@/components/ui/textarea";
 import { PURSUIT_DECISION } from "@/lib/domain/enums";
+import { LANES } from "@/lib/decide/form-words";
 import type { DecideActionResult } from "@/app/rfps/[rfp_id]/decision/actions";
 import { ActFooter, FIELD_LABEL, HELP, LEGEND, RADIO, choiceClass, submitOnModEnter, typingInField, useActSubmit, CHOICE_INPUT } from "@/components/tsi/human-act";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
 import { LINK_ALONE } from "@/components/tsi/text-link";
 import { cn } from "@/lib/utils";
 
-/**
- * The vault's three decision lanes, mapped to `decision_source`. `committee_decision`
- * stays in the enum for older rows but isn't offered: the vault names three lanes.
- */
-export const LANES = [
-  { value: "standard_owner_decision", label: "Decision owner", help: "The decision owner decides." },
-  { value: "owner_pre_decided", label: "Owner decided earlier", help: "The owner already decided; you record it." },
-  { value: "executive_override", label: "Executive override", help: "An executive decides over the lane." },
-] as const;
+// The lanes live in lib, where the always-human card reads them too (WO-ask step 3).
+export { LANES };
 
 /** A5-07: the submit button names the outcome picked. */
 const ACT_WORDS: Record<string, string> = {
@@ -61,6 +55,7 @@ export function DecisionForm({
   submit,
   actLabel,
   decisions = PURSUIT_DECISION,
+  formId = "pursue-form",
 }: {
   rfpId: string;
   actorId: string;
@@ -79,6 +74,8 @@ export function DecisionForm({
   actLabel?: string;
   /** The decisions offered; only no-pursue before a package exists (A5-07). */
   decisions?: readonly string[];
+  /** The id D jumps to on the decision page; null on Ask's card, so the page's own form keeps it. */
+  formId?: string | null;
 }) {
   const [lane, setLane] = useState("");
   const [decision, setDecision] = useState("");
@@ -128,7 +125,7 @@ export function DecisionForm({
 
   return (
     <form
-      id="pursue-form"
+      id={formId ?? undefined}
       className="@container flex flex-col gap-4"
       onKeyDown={(e) => {
         if (submitOnModEnter(e) || typingInField(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;

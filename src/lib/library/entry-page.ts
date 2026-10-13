@@ -6,7 +6,8 @@ import { changeRows } from "@/lib/export/changes-view";
 import { waitingOnEntry } from "@/lib/library/change-home";
 import { loadContentDetail, mustAlsoReview } from "@/lib/library/detail";
 import { openSuggestions } from "@/lib/library/entry-acts";
-import { openVerdict, verdictsFor } from "@/lib/library/expert-verdicts";
+import { verdictsFor } from "@/lib/library/expert-verdicts";
+import { entryVerdict } from "@/lib/library/trust-lead";
 import { cadenceMonths, recheckDue } from "@/lib/library/review-cadence";
 import { shippedEvidence } from "@/lib/library/shipped";
 import { outcomeSignals } from "@/lib/outcomes/outcomes";
@@ -31,7 +32,7 @@ export function entryPage(db: Db, id: string) {
   const verdicts = verdictsFor(db, id);
   // Writer view W2: changes sent from an answer, or an edited copy from Word, wait here for the owner.
   const waiting = retired ? [] : changeRows(db, waitingOnEntry(db, id));
-  const verdict = retired ? null : openVerdict(verdicts);
+  const verdict = entryVerdict(item, verdicts);
   const due = recheckDue(item);
   const cadence = { months: cadenceMonths(item.domain_tags, item.review_cadence), due: approved ? due : null, overdue: approved && !!due && due < new Date().toISOString() };
   const open = openSuggestions(item);

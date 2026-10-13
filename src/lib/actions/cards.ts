@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { and, desc, eq, gt, inArray, isNotNull, sql } from "drizzle-orm";
-import type { z } from "zod";
+import { z } from "zod";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { askActsOn } from "@/lib/ask/flag";
 import { UNTRUSTED_SOURCES, type UntrustedSource } from "@/lib/ask/untrusted";
@@ -15,7 +15,8 @@ import { actorName } from "@/lib/shell/people";
 import { sha256Hex } from "@/lib/text/hash";
 import { practiceIds } from "@/lib/tour/practice-scope";
 import { once } from "./calls";
-import { checkAction, contextInput, refreshOf, runAction, TOKEN_KEYS, type ActionDef, type ActionPreview, type PersonField, type Who } from "./define";
+import { ACT_PAGE } from "./act-page";
+import { checkAction, contextInput, refreshOf, runAction, TOKEN_KEYS, type ActionDef, type ActionPreview, type PersonField, type PersonForm, type PersonKind, type PersonOffer, type PersonOption, type Who } from "./define";
 import { appendEvent } from "./events";
 import { canonical } from "./preview";
 import type { Principal, RationaleFrom } from "./principal";
@@ -97,17 +98,42 @@ function personIn(def: ActionDef, raw: unknown): string[] {
   return (def.person ?? []).map((f) => f.name).filter((name) => given[name] !== undefined);
 }
 
-const filled = (value: unknown) => (Array.isArray(value) ? value.length > 0 : typeof value === "string" ? value.trim() !== "" : value !== undefined && value !== null);
+const filled = (value: unknown) =>
+  Array.isArray(value) ? value.length > 0 : typeof value === "string" ? value.trim() !== "" : typeof value === "boolean" ? value : value !== undefined && value !== null;
+
+/** The fields a person writes words in: only these can carry a reason, so only these say where it came from. */
+const WORDS: ReadonlySet<PersonKind> = new Set(["words", "line"]);
 
 /**
  * D-181 rule 12: where an always-human act's reason came from, worked out here and never taken from the press: picked from the
- * act's list when every reason the person gave is one of its `reasons` word for word, else typed. None when they gave no words.
+ * act's list when every reason the person gave is one of its `reasons` word for word, else typed. None when they gave no words:
+ * a pick, a number or a ticked box is the person's choice, never a reason.
  */
 export function rationaleFrom(person: readonly PersonField[], values: Record<string, unknown>): RationaleFrom | null {
-  const given = person.filter((f) => f.kind !== "leave_out" && typeof values[f.name] === "string" && (values[f.name] as string).trim() !== "");
+  const given = person.filter((f) => WORDS.has(f.kind ?? "words") && typeof values[f.name] === "string" && (values[f.name] as string).trim() !== "");
   if (!given.length) return null;
   return given.every((f) => f.reasons?.includes((values[f.name] as string).trim())) ? "list" : "typed";
 }
+
+/** A field's options on the card: the preview's, drawn from the record, else the act's own. */
+const optionsOf = (f: PersonField, offers: ActionPreview["offers"]): readonly PersonOption[] | null => offers?.[f.name]?.options ?? f.options ?? null;
+
+/**
+ * Whether the card asks for this field now (WO-ask step 3, 2b): the preview didn't leave it off, and any other choice it waits
+ * on holds one of its values, or differs from the app's suggestion. A field not asked is never sent, and never required.
+ */
+export function askedNow(f: PersonField, values: Record<string, unknown>, offers: ActionPreview["offers"]): boolean {
+  if (offers?.[f.name]?.asked === false) return false;
+  if (!f.when) return true;
+  const picked = values[f.when.field];
+  if (typeof picked !== "string" || picked === "") return false;
+  if (f.when.is) return f.when.is.includes(picked);
+  const suggested = offers?.[f.when.field]?.suggested;
+  return !!f.when.differs && !!suggested && picked !== suggested && !(offers?.[f.when.field]?.agrees ?? []).includes(picked);
+}
+
+/** What a field the person left empty, or wasn't asked, is sent to the act as, when its input needs a value: none of their words. */
+const EMPTY: Partial<Record<PersonKind, unknown>> = { words: "", line: "", lines: [], check: false, picks: [], leave_out: [] };
 
 /** A link the act made, out of its result: for the card's maker alone, and never left in what the result says elsewhere. */
 function splitLink(result: unknown, labels: ReadonlyMap<string, string> = new Map()): { link: Pressed["link"] | null; links: PressedLink[]; rest: unknown } {
@@ -396,8 +422,28 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
     if (!Array.isArray(left) || left.some((v) => typeof v !== "string" || !listed.includes(v))) return refusal("card_fixed");
     if (new Set(left).size >= listed.length) return refusal("card_items_none");
   }
-  const missing = confirm ? (def.person ?? []).find((f) => f.required && !filled(edited[f.name])) : undefined;
-  if (missing) return refusal("card_person_missing", { field: missing.label });
+  if (confirm) {
+    const shape = def.input instanceof z.ZodObject ? (def.input.shape as Record<string, z.ZodType>) : {};
+    for (const f of def.person ?? []) {
+      if (f.kind === "leave_out") continue;
+      // A field the card doesn't ask for now isn't the person's to send: what they typed before switching their pick is dropped.
+      if (!askedNow(f, edited, now.offers)) delete edited[f.name];
+      const value = edited[f.name];
+      const kind = f.kind ?? "words";
+      if (value === undefined && Object.hasOwn(EMPTY, kind) && !shape[f.name]?.safeParse(undefined).success) edited[f.name] = EMPTY[kind];
+      // A pick is one the card offered: a person, an RFP or a choice the record didn't offer can't be pressed in.
+      const options = f.kind === "choice" || f.kind === "picks" ? optionsOf(f, now.offers) : null;
+      const picked = f.kind === "picks" ? (Array.isArray(value) ? value : []) : [value];
+      if (options && picked.some((v) => typeof v === "string" && v !== "" && !options.some((o) => o.value === v))) return refusal("card_fixed");
+    }
+    const missing = (def.person ?? []).find((f) => f.required && f.kind !== "leave_out" && askedNow(f, edited, now.offers) && !filled(edited[f.name]));
+    if (missing)
+      return missing.kind === "choice" || missing.kind === "picks"
+        ? refusal("card_person_unpicked", { field: missing.label })
+        : missing.kind === "check"
+          ? refusal("card_person_unticked", { field: missing.label })
+          : refusal("card_person_missing", { field: missing.label });
+  }
   const from = confirm ? rationaleFrom(def.person ?? [], edited) : null;
   // D-189 (H2): an agent's card reached the person's button, but its input came from the agent, so it is held to what only a
   // button sends, and to D-132's practice RFPs, as it was when the agent made it.
@@ -613,10 +659,19 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   library_inbox_read: () => "/content/inbox",
 };
 
-/** Where a card's act lands: its own page from `LANDS_ON`, else its first refresh path. */
+/**
+ * Where a card's act lands: its own page from `LANDS_ON`; for an always-human card, the page the act is taken on (`ACT_PAGE`),
+ * its ids filled from the card; else its first refresh path.
+ */
 export function landsOnPath(def: ActionDef, input: Record<string, unknown> | null, rfp_id: string | null): string | null {
   const own = LANDS_ON[def.name];
   if (own) return own(rfp_id);
+  const page = confirmable(def) ? ACT_PAGE[def.name] : undefined;
+  if (page) {
+    const ids: Record<string, unknown> = { ...(input ?? {}), rfp_id };
+    const path = page.replace(/\[([a-z_]+)\]/g, (_, key: string) => (typeof ids[key] === "string" && ids[key] ? encodeURIComponent(ids[key] as string) : "\u0000"));
+    if (!path.includes("\u0000")) return path;
+  }
   try {
     return refreshOf(def, (input ?? {}) as z.output<z.ZodType>)[0] ?? null;
   } catch {
@@ -663,12 +718,34 @@ export interface CardView {
    * WO-ask step 3: an always-human card's own fields, empty, in the order the act asks for them, for the person to fill before
    * pressing (D-181 rule 12); null for an act card. An empty list when the press alone is the person's word.
    */
-  person: Array<{ name: string; label: string; kind: "line" | "words"; required: boolean; reasons: readonly string[] }> | null;
+  person: CardPersonField[] | null;
+  /**
+   * WO-ask step 3 (2b): the page's own form the card draws for the person's fields, with the props its page gives it, drawn as
+   * things stand: the pursue decision's, a trust decision's or a gate's. Null for the generic fields.
+   */
+  form: { kind: PersonForm; props: Readonly<Record<string, unknown>>; rfp_id: string | null; actor_id: string } | null;
   /**
    * The records the card's act runs on, as its preview listed them, all checked, each one the person may uncheck; null when it
    * takes one. A press sends `name` with the records still checked, or, for a `leave_out` list, the ones unchecked.
    */
   items: { name: string; leave_out: boolean; label: string | null; list: Array<{ id: string; label: string }> } | null;
+}
+
+/**
+ * One of the person's own fields as an always-human card draws it, empty: its options and the app's suggestion where its page
+ * shows one (drawn as things stand, never selected), and the choice it waits on when it's asked only `when` another is picked.
+ */
+export interface CardPersonField {
+  name: string;
+  label: string;
+  kind: Exclude<PersonKind, "leave_out">;
+  required: boolean;
+  reasons: readonly string[];
+  options: readonly PersonOption[];
+  suggested: string | null;
+  /** Picks the page counts as agreeing with the suggestion, such as a tier already assigned (`PersonOffer.agrees`). */
+  agrees: readonly string[];
+  when: PersonField["when"] | null;
 }
 
 type Listed = Array<{ id: string; label: string }>;
@@ -701,14 +778,23 @@ function sourceOf(preview: unknown): string | null {
  * that can't be drawn now says why in its own sentence, and nobody can. The sentence is the one a
  * press on it would refuse with, so the card says the same before and after a press.
  */
-async function staleOf(db: Db, principal: Principal, card: Card, def: ActionDef, mine: boolean): Promise<{ stale: string; fresh: boolean } | null> {
-  if (!def.preview) return null;
+async function staleOf(db: Db, principal: Principal, card: Card, def: ActionDef, mine: boolean): Promise<{ stale: string | null; fresh: boolean; drawn: ActionPreview | null }> {
+  if (!def.preview) return { stale: null, fresh: false, drawn: null };
   const checked = checkAction(def, principal, card.action_input ?? {}, db, contextInput(def));
-  if (!checked.ok) return { stale: checked.code === "invalid_input" ? refusal("card_bad_input").message : checked.message, fresh: false };
+  if (!checked.ok) return { stale: checked.code === "invalid_input" ? refusal("card_bad_input").message : checked.message, fresh: false, drawn: null };
   const now = await def.preview(checked.input, { db, principal });
-  if (isActionRefusal(now)) return { stale: now.message, fresh: false };
-  if (sameVersions(card.versions_read, now.versions)) return null;
-  return { stale: movedOnFor(db, card, mine, movedOn(card.versions_read, now.versions)).message, fresh: mine };
+  if (isActionRefusal(now)) return { stale: now.message, fresh: false, drawn: null };
+  if (sameVersions(card.versions_read, now.versions)) return { stale: null, fresh: false, drawn: now };
+  return { stale: movedOnFor(db, card, mine, movedOn(card.versions_read, now.versions)).message, fresh: mine, drawn: null };
+}
+
+/** An always-human card's own fields, empty, as the records stand now (`offers`); a field the preview leaves off isn't drawn. */
+function personOf(def: ActionDef, offers: ActionPreview["offers"]): CardPersonField[] {
+  return (def.person ?? []).flatMap((f): CardPersonField[] => {
+    if (f.kind === "leave_out" || offers?.[f.name]?.asked === false) return [];
+    const offer: PersonOffer | undefined = offers?.[f.name];
+    return [{ name: f.name, label: f.label, kind: f.kind ?? "words", required: !!f.required, reasons: f.reasons ?? [], options: optionsOf(f, offers) ?? [], suggested: offer?.suggested ?? null, agrees: offer?.agrees ?? [], when: f.when ?? null }];
+  });
 }
 
 /**
@@ -782,11 +868,13 @@ export async function cardViews(
                 ? refusal("role_super_admin")
                 : !mine
                   ? refusal("card_not_mine", { owner: makerOf(db, row.created_by) })
-                  : rfp && isClosed(rfp.lifecycle_state)
+                  : rfp && isClosed(rfp.lifecycle_state) && !def.closedOk
                     ? closedRefusal(rfp.lifecycle_state)
                     : null
         )?.message ?? null);
     const now = waiting && !held && def ? await staleOf(db, principal, row, def, mine) : null;
+    // The fields and the page's form are drawn from the preview as things stand, so a choice offers what the record offers now.
+    const drawn = now?.drawn ?? null;
 
     const last = lastDecision.get(row.proposed_change_id);
     const replaced_by = row.decision === "rejected" && typeof last?.metadata.replaced_by === "string" ? last.metadata.replaced_by : null;
@@ -820,10 +908,8 @@ export async function cardViews(
       // Leaving a card needs what a press needs, short of an open RFP and a card that still reads as made.
       dismiss: waiting && !!def && onCard(def) && askActsOn() && writes && (def.who !== "super_admin" || principal.role === "super_admin") && mine,
       replaced_by,
-      person:
-        def && confirmable(def)
-          ? (def.person ?? []).flatMap((f) => (f.kind === "leave_out" ? [] : [{ name: f.name, label: f.label, kind: f.kind ?? "words", required: !!f.required, reasons: f.reasons ?? [] }]))
-          : null,
+      person: def && confirmable(def) ? personOf(def, drawn?.offers) : null,
+      form: def && confirmable(def) && def.form && drawn?.form ? { kind: def.form, props: drawn.form, rfp_id: row.rfp_id, actor_id: principal.actor_id } : null,
       items: def && confirmable(def) ? listOf(def, row.preview) : null,
     };
   }

@@ -386,6 +386,7 @@ describe("cardViews", () => {
         dismiss: true,
         replaced_by: null,
         person: null,
+        form: null,
         items: null,
       },
     });

@@ -11,7 +11,7 @@ import { isEditable, versionLines } from "@/components/library/detail/version-li
 import { lobLabel, shortDate, topicLabel, typeLabel } from "@/components/library/labels";
 import { getDb } from "@/lib/domain/db";
 import { entryPage } from "@/lib/library/entry-page";
-import { beforeApprove } from "@/lib/library/before-approve";
+import { trustLead } from "@/lib/library/trust-lead";
 import { me, seesSuperAdminEdits } from "@/lib/shell/me";
 import { ChangesReview } from "@/components/export/changes-review";
 import { DeleteRecord } from "@/components/shell/delete-record";
@@ -103,6 +103,8 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
   const { detail, outcomes, shipped, decided, approved, retired, replacedBy, verdicts, waiting, verdict, cadence, open, alsoReview } = page;
   const { item, ledger, sources, usage, roster } = detail;
   const history = versionLines(db, item, roster);
+  // The trust sheet's checks and an expert's suggestion, read as Ask's card for the same decision reads them.
+  const lead = trustLead(db, item.content_item_id, verdict);
   // Design C1: a viewer reads the entry; editing, review and trust decisions are a writer's.
   const canWrite = signed.role !== "viewer";
   const editable = canWrite && isEditable(item);
@@ -161,11 +163,11 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
                     trustStatus={item.trust_status}
                     actorName={signed.name}
                     historyCount={ledger.length}
-                    checks={beforeApprove(db, item.content_item_id)}
+                    checks={lead.checks}
                     action={recordTrustDecision}
                     replace={retired ? undefined : replaceWith.bind(null, item.content_item_id)}
                     find={retired ? undefined : findEntries.bind(null, item.content_item_id)}
-                    suggested={verdict ? { ...verdict.suggestion, from: verdict.reviewer } : null}
+                    suggested={lead.suggested}
                   />
                 </>
                 )

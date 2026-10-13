@@ -1,0 +1,79 @@
+{
+ "key": "ed03769f1c47b0ae6b17d482821f59db",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a29ef20c3a72f62006ace7feba85887d292919369ad834625",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a29ef20c3a72f62006ace7feba85887d292919369ad834625",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a29ef20c3a72f62006ace7feba85887d292919369ad834625",
+   "delta": "Press the card to record your pursue decision on the Decision page. Enter your rationale there; it has not been recorded yet. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a29ef20c3a72f62006ace7feba85887d292919369ad834625",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a29ef20c3a72f62006ace7feba85887d292919369ad834625",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25954,
+     "noCache": 3,
+     "cacheRead": 25706,
+     "cacheWrite": 245
+    },
+    "outputTokens": {
+     "total": 60,
+     "text": 60,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25954,
+     "input_tokens_details": {
+      "cache_write_tokens": 245,
+      "cached_tokens": 25706
+     },
+     "output_tokens": 60,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 26014
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a29ef20c3a72f62006ace7fea493887d28749431f2af78091",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

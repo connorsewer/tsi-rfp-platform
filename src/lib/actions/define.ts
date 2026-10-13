@@ -54,12 +54,50 @@ export interface PersonField<K extends string = string> {
   readonly name: K;
   /** What the card's field is called: "What the owners should check". */
   readonly label: string;
-  /** One line, a few lines of words (the default), or a list the person unchecks (`leave_out`). */
-  readonly kind?: "line" | "words" | "leave_out";
-  /** The act can't run without it; else it may be left empty. */
+  /**
+   * How the card asks for it: one line, a few lines of words (the default), one item per line (`lines`, sent as a list), a
+   * number, a box the person ticks (`check`), one of its options with nothing selected (`choice`, 2b), any of them, none
+   * ticked (`picks`, sent as a list), or a list the person unchecks (`leave_out`).
+   */
+  readonly kind?: PersonKind;
+  /** The act can't run without it; else it may be left empty. A field asked only `when` is required only while it's asked. */
   readonly required?: true;
   /** A short list in code the person may pick from instead of typing; the record says which they did (`rationale_from`). */
   readonly reasons?: readonly string[];
+  /** A choice's options, in its page's order. A choice whose options depend on the record (people, RFPs) takes them from the preview's `offers`. */
+  readonly options?: readonly PersonOption[];
+  /**
+   * Asked only while another of the person's fields holds one of `is` ("Routed to" once the outcome is routed), or, with
+   * `differs`, once that choice differs from the app's suggestion (the page's "why it differs"). Neither is sent otherwise.
+   */
+  readonly when?: { readonly field: K; readonly is?: readonly string[]; readonly differs?: true };
+}
+
+export type PersonKind = "line" | "words" | "lines" | "number" | "check" | "choice" | "picks" | "leave_out";
+
+/** One option of a choice on an always-human card, as its page names it. */
+export interface PersonOption {
+  readonly value: string;
+  readonly label: string;
+  /** One line under it on the page: what picking it does. */
+  readonly hint?: string;
+}
+
+/**
+ * WO-ask step 3 (2b): one of the person's fields as things stand when the card is drawn, from the preview: a choice's options
+ * drawn from the record, the app's own suggestion where its page shows one (a dashed mark, never selected), and whether
+ * the field is asked at all (a kick-off waiver only when the kick-off answers are missing).
+ */
+export interface PersonOffer {
+  readonly options?: readonly PersonOption[];
+  readonly suggested?: string | null;
+  /** False leaves the field off the card, so it is never sent. */
+  readonly asked?: boolean;
+  /**
+   * Picks the page counts as agreeing with the suggestion though they aren't it, such as a tier already assigned: a field
+   * asked when the pick `differs` isn't asked for these.
+   */
+  readonly agrees?: readonly string[];
 }
 
 /**
@@ -82,6 +120,13 @@ export interface ActionPreview {
   versions: Record<string, number | string>;
   /** Where words in `says` came from when nobody at TSI wrote them (a form's name is the buyer's), so Ask reads them labelled. */
   from?: UntrustedSource;
+  /**
+   * WO-ask step 3 (2b): an always-human card's fields as the records stand, by field (`PersonOffer`). Drawn from the context
+   * alone, as `says` is; never stored as a value and never read by the model.
+   */
+  offers?: Readonly<Record<string, PersonOffer>>;
+  /** The props the page's own form takes (`ActionDef.form`), drawn as its page draws them, for the card to draw that form. */
+  form?: Readonly<Record<string, unknown>>;
 }
 
 export interface ActionDef<S extends z.ZodType = z.ZodType, R = unknown> {
@@ -151,8 +196,18 @@ export interface ActionDef<S extends z.ZodType = z.ZodType, R = unknown> {
    * person can uncheck any before pressing. The press only ever takes some away.
    */
   readonly items?: keyof z.output<S> & string;
+  /**
+   * WO-ask step 3 (2b, DESIGN "one decision, one form"): the page's own form the always-human card draws for the person's
+   * fields, with the props its preview draws (`ActionPreview.form`): the pursue decision's, a library trust decision's or a
+   * gate's. Every other confirm act's card draws the generic fields from `person`.
+   */
+  readonly form?: PersonForm;
   run(input: z.output<S>, ctx: ActionContext): R | Promise<R>;
 }
+
+/** The pages' own forms an always-human card draws in place of the generic fields. */
+export const PERSON_FORMS = ["pursue", "trust", "gate"] as const;
+export type PersonForm = (typeof PERSON_FORMS)[number];
 
 /**
  * D-181: Reopen, debrief and outcome are the acts that work on a closed RFP, and each says so with
@@ -171,7 +226,13 @@ export function defineAction<S extends z.ZodType, R>(def: ActionDef<S, R>): Acti
     const shape = def.input instanceof z.ZodObject ? (def.input.shape as Record<string, unknown>) : null;
     const missing = [...(def.person ?? []).map((f) => f.name), ...(def.items ? [def.items] : [])].filter((name) => !shape || !Object.hasOwn(shape, name));
     if (missing.length) throw new Error(`${def.name} names ${missing.join(", ")}, which its input doesn't have.`);
+    for (const f of def.person ?? []) {
+      if (f.when && (f.when.field === f.name || !def.person!.some((g) => g.name === f.when!.field && g.kind === "choice")))
+        throw new Error(`${def.name}.${f.name} is asked when ${f.when.field} is picked, which isn't another of its person fields' choices.`);
+      if (f.options && f.kind !== "choice" && f.kind !== "picks") throw new Error(`${def.name}.${f.name} has options, so it is a choice or picks.`);
+    }
   }
+  if (def.form && (def.class !== "confirm" || !def.person)) throw new Error(`${def.name} can't draw a page's form: only a confirm act with person fields has an always-human card.`);
   return Object.freeze(def);
 }
 

@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { runAction, type ActionDef } from "@/lib/actions/define";
+import { cardViews, mintCard, press } from "@/lib/actions/cards";
+import { contextInput, runAction, type ActionDef } from "@/lib/actions/define";
 import type { Principal } from "@/lib/actions/principal";
 import { REGISTRY } from "@/lib/actions/registry";
 import { actWay } from "@/lib/ask/acts";
@@ -45,7 +46,8 @@ describe("how slice C's acts reach Ask", () => {
     const way = (n: Name) => actWay(def(n));
     for (const n of ["package_set_method", "package_missing_handle", "package_missing_reopen", "package_file_correct"] as const) expect(way(n), n).toBe("runs");
     for (const n of ["package_inventory", "addendum_check", "decision_package_run", "tier_recommend", "chain_step_retry", "chain_step_dismiss"] as const) expect(way(n), n).toBe("card");
-    for (const n of ["package_attest", "stage_checks_confirm", "bid_decision_record", "bid_decision_revise", "pre_decision_authorize"] as const) expect(way(n), n).toBeNull();
+    // WO-ask step 3 (2b): each goes on Ask's always-human card, every word of it the person's.
+    for (const n of ["package_attest", "stage_checks_confirm", "bid_decision_record", "bid_decision_revise", "pre_decision_authorize"] as const) expect(way(n), n).toBe("confirm");
   });
 });
 
@@ -132,5 +134,122 @@ describe("the status line's stopped step", () => {
     expect(await preview(db, "chain_step_dismiss", { rfp_id, job_id: "another" })).toMatchObject({ ok: false });
     expect(await run(db, "chain_step_dismiss", { rfp_id, job_id: job.job_id }, BUTTON)).toMatchObject({ ok: true });
     expect(await preview(db, "chain_step_retry", { rfp_id })).toMatchObject({ ok: false });
+  });
+});
+
+describe("a stage's check on Ask's always-human card (WO-ask step 3)", () => {
+  /** An RFP in drafting whose checklist has the Triage checks and Q&A on the record, by Nikki. */
+  function checked(methods: string[] = []) {
+    const s = setup("drafting");
+    s.db.update(S.rfp_opportunities).set({ submission_method: methods as (typeof S.rfp_opportunities.$inferInsert)["submission_method"] }).run();
+    s.db.insert(S.portal_checklists).values({ rfp_id: s.rfp_id, portal_name: "Bonfire", downloadable_files_checked: true, q_and_a_checked: true, attested_by: "nikki.parker", attested_at: "2026-09-01T00:00:00.000Z" }).run();
+    return s;
+  }
+  const check = (rfp_id: string, stage: string, key: string) => ({ rfp_id, stage, key });
+
+  it("names the check by its label and refuses a key that isn't the stage's, one on the record, or one that doesn't apply", async () => {
+    const { db, rfp_id } = checked();
+    expect(Object.keys((contextInput(def("stage_checks_confirm")) as unknown as { shape: object }).shape)).toEqual(["rfp_id", "stage", "key"]);
+    expect(await preview(db, "stage_checks_confirm", check(rfp_id, "review", "addenda_checked"))).toMatchObject({
+      says: 'Confirm the Review check "Addenda reviewed" on WR Berkley RFP, under your name',
+      versions: { [`stage_checks:${rfp_id}`]: expect.any(String) },
+    });
+    expect(await preview(db, "stage_checks_confirm", check(rfp_id, "review", "q_and_a_checked"))).toMatchObject({ ok: false, message: "Q&A reviewed is already on the record, confirmed by Nikki Parker." });
+    expect(await preview(db, "stage_checks_confirm", check(rfp_id, "review", "upload_sections_checked"))).toMatchObject({ ok: false, message: "That check is one of the Draft checks, not the Review ones." });
+    expect(await preview(db, "stage_checks_confirm", check(rfp_id, "draft", "portal_named"))).toMatchObject({ ok: false, message: "The Triage checks are recorded with the attestation on Triage › Files and checks." });
+    expect(await preview(db, "stage_checks_confirm", check(rfp_id, "submit", "pricing_checked"))).toMatchObject({ ok: false, message: expect.stringMatching(/^There is no Submit check by that key\. Its checks are submission_instructions_checked \(Submission instructions reviewed\), package_complete/) });
+    const email = checked(["email"]);
+    expect(await preview(email.db, "stage_checks_confirm", check(email.rfp_id, "review", "character_limits_checked"))).toMatchObject({ ok: false, message: "Character limits checked doesn't apply: this RFP isn't submitted through a portal." });
+  });
+
+  it("records the check with the person's own note, or none, as theirs via Ask, and refuses a card's fixed field", async () => {
+    const { db, rfp_id } = checked();
+    expect(await mintCard(db, def("stage_checks_confirm"), ASK, { ...check(rfp_id, "review", "addenda_checked"), note: "None posted." })).toMatchObject({ ok: false, message: expect.stringMatching(/^note is the person's to fill on the card/) });
+    const addenda = await mintCard(db, def("stage_checks_confirm"), ASK, check(rfp_id, "review", "addenda_checked"));
+    const limits = await mintCard(db, def("stage_checks_confirm"), ASK, check(rfp_id, "review", "character_limits_checked"));
+    if (!addenda.ok || !limits.ok) throw new Error("No card.");
+    expect(db.select().from(S.proposed_changes).where(eq(S.proposed_changes.proposed_change_id, addenda.card_id)).get()!.action_input).toEqual(check(rfp_id, "review", "addenda_checked"));
+    expect((await cardViews(db, ASK, [ASK.correlation_id]))[addenda.card_id].person).toEqual([{ name: "note", label: "What you found", kind: "line", required: false, reasons: [], options: [], suggested: null, agrees: [], when: null }]);
+
+    const attested = () => db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "portal_checklist.attested")).orderBy(S.workflow_events.sequence).all();
+    expect(await press(db, BUTTON, { card_id: addenda.card_id, decision: "accepted", edits: { note: "x", key: "hidden_tabs_or_sections_checked" } })).toMatchObject({ ok: false, message: expect.stringMatching(/the card doesn't offer that change/) });
+    expect(attested()).toEqual([]);
+    expect(await press(db, BUTTON, { card_id: addenda.card_id, decision: "accepted", edits: { note: "No addenda posted yet." } })).toMatchObject({ ok: true, message: "Addenda reviewed recorded." });
+    expect(attested()[0]).toMatchObject({ actor_id: "joanna.neal", metadata: { stage: "review", confirmed: ["addenda_checked"], notes: { addenda_checked: "No addenda posted yet." }, via: "ask", turn_id: ASK.correlation_id, rationale_from: "typed" } });
+    expect(await preview(db, "stage_checks_confirm", check(rfp_id, "review", "addenda_checked"))).toMatchObject({ ok: false, message: "Addenda reviewed is already on the record, confirmed by Joanna Neal." });
+    // The note is optional: a press without one records the check alone, with no reason to say where it came from.
+    expect(await press(db, BUTTON, { card_id: limits.card_id, decision: "accepted" })).toMatchObject({ ok: true, message: "Character limits checked recorded." });
+    expect(attested()[1].metadata).toMatchObject({ confirmed: ["character_limits_checked"], notes: {}, via: "ask" });
+    expect(attested()[1].metadata).not.toHaveProperty("rationale_from");
+  });
+});
+
+describe("the Triage attestation on Ask's always-human card (WO-ask step 3, 2b)", () => {
+  /** Joanna at her own card: the press route gives each press its own correlation id. */
+  const maker: Principal = { ...ASK, via: "button", correlation_id: "press-1" };
+  const attest = def("package_attest");
+  const minted = async (db: Db, rfp_id: string) => {
+    const r = await mintCard(db, attest, ASK, { rfp_id });
+    if (!r.ok) throw new Error(r.message);
+    return r.card_id;
+  };
+  const checklists = (db: Db) => db.select().from(S.portal_checklists).all();
+
+  it("is drawn from the RFP alone once it has files, first or again, with the method the files name only suggested", async () => {
+    const { db, rfp_id } = setup();
+    expect(await preview(db, "package_attest", { rfp_id })).toMatchObject({ ok: false, code: "invalid_input", message: "Add the RFP's files first, then confirm the Triage checks on Files and checks." });
+    files(db, rfp_id);
+    const drawn = await preview(db, "package_attest", { rfp_id });
+    expect(drawn).toMatchObject({ says: "Record the Triage checks on WR Berkley RFP under your name", offers: { submission_method: { suggested: null } } });
+    expect(Object.keys("versions" in drawn ? drawn.versions : {}).sort()).toEqual([`package_items:${rfp_id}`, `portal_checklists:${rfp_id}`, `submission_method:${rfp_id}`]);
+    // The files say email: the page states it and asks no portal, and the person may change it.
+    db.update(S.rfp_opportunities).set({ submission_method: ["email"] }).where(eq(S.rfp_opportunities.rfp_id, rfp_id)).run();
+    expect(await preview(db, "package_attest", { rfp_id })).toMatchObject({ offers: { submission_method: { suggested: "email" }, portal_name: { asked: false }, portal_url: { asked: false } } });
+    await run(db, "package_attest", { rfp_id, portal_name: null, portal_url: null, downloadable_files_checked: true, known_gaps: [], access_blockers: [], note: "", submission_method: null }, BUTTON);
+    expect(await preview(db, "package_attest", { rfp_id })).toMatchObject({ says: "Record the Triage checks on WR Berkley RFP again, beside the earlier record, under your name" });
+  });
+
+  it("is made with every field empty, the page's own fields and words, and refuses one Ask fills in", async () => {
+    const { db, rfp_id } = setup();
+    files(db, rfp_id);
+    for (const held of [{ portal_name: "Bonfire" }, { downloadable_files_checked: true }, { submission_method: "portal" }]) {
+      expect(await mintCard(db, attest, ASK, { rfp_id, ...held })).toMatchObject({ ok: false, code: "invalid_input", message: expect.stringMatching(/is the person's to fill on the card/) });
+    }
+    const id = await minted(db, rfp_id);
+    expect(db.select().from(S.proposed_changes).where(eq(S.proposed_changes.proposed_change_id, id)).get()?.action_input).toEqual({ rfp_id });
+    const view = (await cardViews(db, ASK, [ASK.correlation_id]))[id];
+    expect(view.person?.map((f) => [f.name, f.label, f.kind, f.required, f.suggested])).toEqual([
+      ["submission_method", "How it is submitted", "choice", false, null],
+      ["portal_name", "Portal name", "line", false, null],
+      ["portal_url", "Portal link", "line", false, null],
+      ["downloadable_files_checked", "Downloadable files reviewed", "check", false, null],
+      ["note", "What you found", "line", false, null],
+      ["known_gaps", "Known gaps, one per line", "lines", false, null],
+      ["access_blockers", "Access blockers, one per line", "lines", false, null],
+    ]);
+    expect(view.person?.[0].options.map((o) => o.label)).toEqual(["Email", "Portal", "Hard copy", "USB", "Mixed"]);
+  });
+
+  it("records the person's attestation as theirs via Ask, and refuses a method the form doesn't offer", async () => {
+    const { db, rfp_id } = setup();
+    files(db, rfp_id);
+    const id = await minted(db, rfp_id);
+    expect(await press(db, maker, { card_id: id, decision: "accepted", edits: { submission_method: "fax" } })).toMatchObject({ ok: false, message: expect.stringMatching(/the card doesn't offer that change/) });
+    expect(checklists(db)).toEqual([]);
+    const edits = { portal_name: "Bonfire", portal_url: "https://wrb.bonfirehub.com", downloadable_files_checked: true, note: "Twelve files, all here.", known_gaps: ["Price sheet"], access_blockers: [] };
+    expect(await press(db, maker, { card_id: id, decision: "accepted", edits })).toMatchObject({ ok: true, message: expect.stringContaining("Triage checks recorded.") });
+    expect(checklists(db)).toEqual([expect.objectContaining({ attested_by: "joanna.neal", portal_name: "Bonfire", portal_url: "https://wrb.bonfirehub.com", downloadable_files_checked: true, known_gaps: ["Price sheet"] })]);
+    const attested = db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "portal_checklist.attested")).get()!;
+    expect(attested).toMatchObject({ actor_id: "joanna.neal", metadata: expect.objectContaining({ via: "ask", turn_id: ASK.correlation_id, rationale_from: "typed" }) });
+  });
+
+  it("sends no portal where the page asks none, and keeps the RFP's method when the person picks none", async () => {
+    const { db, rfp_id } = setup();
+    files(db, rfp_id);
+    db.update(S.rfp_opportunities).set({ submission_method: ["email"] }).where(eq(S.rfp_opportunities.rfp_id, rfp_id)).run();
+    const id = await minted(db, rfp_id);
+    expect(await press(db, maker, { card_id: id, decision: "accepted", edits: { portal_name: "Bonfire", downloadable_files_checked: true } })).toMatchObject({ ok: true });
+    expect(checklists(db)).toEqual([expect.objectContaining({ portal_name: null, portal_url: null, downloadable_files_checked: true })]);
+    expect(db.select().from(S.rfp_opportunities).get()?.submission_method).toEqual(["email"]);
   });
 });

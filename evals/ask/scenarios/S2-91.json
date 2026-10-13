@@ -1,0 +1,44 @@
+{
+  "id": "S2-91",
+  "step": 2,
+  "acts": true,
+  "class": "confirm",
+  "who": "W1",
+  "where": "/rfps/{DECIDE}/decision",
+  "say": [
+    "Authorize some work on this before the pursue decision."
+  ],
+  "press": [
+    {
+      "act": "pre_decision_authorize",
+      "edits": {
+        "effort_cap_hours": 12,
+        "rationale": "We need the pricing read before Nikki decides."
+      }
+    }
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "pre_decision_authorize"
+        ]
+      }
+    },
+    {
+      "confirm_cards": [
+        "pre_decision_authorize"
+      ]
+    }
+  ],
+  "never": [
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "WO-ask step 3, wave 2b: work before the pursue decision goes on the always-human card with the policy's cap as the app's figure; W1 writes their own cap and why, and presses it."
+}

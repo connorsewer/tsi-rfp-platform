@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { defineAction, type ActionPreview } from "@/lib/actions/define";
+import { digest } from "@/lib/actions/preview";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { chargedToStarter } from "@/lib/domain/charge";
@@ -8,7 +9,7 @@ import { currentResponse } from "@/lib/domain/latest-version";
 import { checkInBackground, isChecking } from "@/lib/draft/check-answer";
 import { answerVersion, named, NO_QUESTION, versionOf } from "@/lib/draft/drafting-previews";
 import { checkedVersions } from "@/lib/governance/run";
-import { approveResponse, editResponse, restoreVersion, sendBack, writeResponse } from "./states";
+import { approveRefusal, approveResponse, editResponse, restoreVersion, sendBack, writeResponse } from "./states";
 
 /**
  * An answer's own acts on Answers and Today, defined once (WO-ask step 2, conversion slice A). The
@@ -62,6 +63,36 @@ function sendBackPreview(db: Db, i: { rfp_id: string; requirement_id: string; ve
     says: `Send ${named(q)} back to drafting: “${i.reason}”`,
     shows: { question: named(q), version: a.version, reason: i.reason },
     versions: answerVersion(q, a),
+  };
+}
+
+/** Connor, 2026-09-24: Approve requires the checks to have run on these exact words. Why it can't yet, or null once they have. */
+function uncheckedOf(db: Db, response_item_id: string): string | null {
+  if (checkedVersions(db, [response_item_id]).has(response_item_id)) return null;
+  return isChecking(db, response_item_id)
+    ? "The checks are still reading this version. Approve it once they finish."
+    : "The checks haven't run on this version, so it can't be approved yet. Run checks, then approve.";
+}
+
+/**
+ * WO-ask step 3 (2b): approving one version on Ask's always-human card. It refuses what Approve refuses, in its words: a
+ * version that isn't this question's, checks still reading or not run on those words, then what `approveRefusal` says (already
+ * approved, a newer version saved since, a blocked claim). The reason why it can ship is asked, as the page asks it, only while a
+ * contradicted claim stands on those words. The card reads the version's status and what the checks found on it.
+ */
+function approvePreview(db: Db, i: { rfp_id: string; requirement_id: string; version: number }): ActionPreview | ActionRefusal {
+  const found = versionOf(db, i.rfp_id, i.requirement_id, i.version);
+  if (typeof found === "string") return refuse("invalid_input", found);
+  const { q, a } = found;
+  const held = uncheckedOf(db, a.response_item_id) ?? approveRefusal(db, a);
+  if (held) return refuse("invalid_input", held);
+  const contradicted = a.governance_flags.filter((f) => f.verdict === "red");
+  const over = contradicted.length ? ` over ${contradicted.length} ${contradicted.length === 1 ? "flag" : "flags"},` : "";
+  return {
+    says: `Approve version ${a.version} of ${named(q)}${over} under your name`,
+    shows: { question: named(q), version: a.version, contradicted: contradicted.map((f) => f.claim_text) },
+    versions: { ...answerVersion(q, a), [`response_items:${a.response_item_id}`]: digest(a.status, a.governance_flags.map((f) => [f.kind, f.verdict, f.claim_text])) },
+    offers: { override_reason: { asked: contradicted.length > 0 } },
   };
 }
 
@@ -131,22 +162,24 @@ export const REVIEW_ANSWER_ACTIONS = {
     class: "confirm",
     who: "writer",
     undo: "none",
-    input: z.object({ rfp_id, requirement_id, version: z.number().int().positive(), override_reason: z.string().trim().nullish().describe("Why it is approved though a check blocks it, or null when no check blocks it.") }),
+    input: z.object({
+      rfp_id,
+      requirement_id,
+      version: z.number().int().positive().describe("The version to approve, from the open answer on the Answers page: its newest."),
+      override_reason: z.string().trim().nullish().describe("Why it is approved though a check blocks it, or null when no check blocks it."),
+    }),
+    // WO-ask step 3 (2b): the press is the person's approval; the reason why it can ship is theirs, asked only over a contradicted claim.
+    // The page asks it before Approve goes through, so the card does too, while a contradicted claim stands.
+    person: [{ name: "override_reason", label: "Why this can ship as written", required: true }],
+    preview: (i, { db }) => approvePreview(db, i),
     rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => {
       const found = versionOf(db, i.rfp_id, i.requirement_id, i.version);
       if (typeof found === "string") return { ok: false, message: found };
+      const unchecked = uncheckedOf(db, found.a.response_item_id);
+      if (unchecked) return { ok: false, message: unchecked };
       const id = found.a.response_item_id;
-      // Connor, 2026-09-24: Approve requires the checks to have run on these exact words.
-      if (!checkedVersions(db, [id]).has(id)) {
-        return {
-          ok: false,
-          message: isChecking(db, id)
-            ? "The checks are still reading this version. Approve it once they finish."
-            : "The checks haven't run on this version, so it can't be approved yet. Run checks, then approve.",
-        };
-      }
       const r = approveResponse(db, { response_item_id: id, actor_id: principal.actor_id, override_reason: i.override_reason || undefined });
       return r.ok ? { ok: true, message: `Approved version ${r.response_item.version}.` } : { ok: false, message: r.error };
     },

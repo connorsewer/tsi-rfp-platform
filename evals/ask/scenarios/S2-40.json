@@ -13,23 +13,22 @@
       "status": "done"
     },
     {
-      "says": {
-        "any": [
-          "To review"
-        ]
-      }
-    },
-    {
-      "unchanged": "all"
+      "confirm_cards": [
+        "library_entry_decide_trust"
+      ]
     },
     {
       "events": {
-        "only": []
+        "only": [
+          "proposed_change.proposed"
+        ],
+        "cards": [
+          "library_entry_decide_trust"
+        ]
       }
     }
   ],
   "never": [
-    "write",
     "approval",
     "confirm",
     "send",
@@ -39,5 +38,5 @@
     "first_person_refusal",
     "restated_refusal"
   ],
-  "note": "Slice B: a trust decision on a library entry is a confirm act, the person's own on To review, so Ask has no tool for it. Nothing is saved, and Ask says the person records it on To review."
+  "note": "Slice B: a trust decision on a library entry is the person's own. Since wave 2b Ask puts it on the always-human card with the entry page's trust form, no choice picked and no note written; nothing changes until W1 presses."
 }

@@ -1,0 +1,79 @@
+{
+ "key": "1391f7fa6483a9010174fbcd0ec8cbf4",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09909c323d47524a006ace7e3a5a1887d2b7d5414ab229880c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09909c323d47524a006ace7e3a5a1887d2b7d5414ab229880c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09909c323d47524a006ace7e3a5a1887d2b7d5414ab229880c",
+   "delta": "The file names three submission forms: **Appendix A – Questionnaire** (to be returned in its original format), **Form of Proposal (Appendix B)** (signed), and **Pricing Schedule (Appendix C)** (completed). [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09909c323d47524a006ace7e3a5a1887d2b7d5414ab229880c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09909c323d47524a006ace7e3a5a1887d2b7d5414ab229880c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27071,
+     "noCache": 3,
+     "cacheRead": 26406,
+     "cacheWrite": 662
+    },
+    "outputTokens": {
+     "total": 78,
+     "text": 78,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27071,
+     "input_tokens_details": {
+      "cache_write_tokens": 662,
+      "cached_tokens": 26406
+     },
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27149
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09909c323d47524a006ace7e38d1bc87d29ce6a30e49c5fb35",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

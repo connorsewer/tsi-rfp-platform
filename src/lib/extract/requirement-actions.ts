@@ -10,6 +10,7 @@ import { requirement_gates } from "@/lib/domain/schema";
 import { attachLibraryDocument, clearArtifact, markArtifactProvided } from "@/lib/library/artifacts";
 import { attachKeyPersonnel } from "@/lib/library/key-personnel";
 import { addRequiredArtifact, addRequirement, changeRequirementKinds, editRequirement, joinWithNext, KINDS, removeRequiredArtifact, removeRequirement } from "./edit";
+import { GATE_DISPOSITION_OPTIONS } from "./gate-choices";
 import { GATE_BATCH_PREFIX, decideGate, type GateFinalDisposition } from "./gates";
 import * as P from "./requirement-previews";
 
@@ -27,6 +28,7 @@ type Said = { ok: boolean; message: string };
 const rfp_id = z.string().min(1).describe("The RFP's id.");
 const requirement_id = z.string().min(1).describe("The requirement's id, from the RFP's Requirements page.");
 const required_artifact_id = z.string().min(1).describe("The form or exhibit's id, from the RFP's Requirements page on ?filter=artifacts.");
+const gate_id = z.string().min(1).describe("The gate's id, from its row's gate on the RFP's Requirements page (?filter=gates lists every gate).");
 const onRfp = (i: { rfp_id: string }) => i.rfp_id;
 /** The RFP's pages and Today, which lists the questions and gates waiting on someone. */
 const rfpAndToday = (i: { rfp_id: string }) => [`/rfps/${i.rfp_id}`, "/today"];
@@ -52,7 +54,14 @@ export const REQUIREMENT_ACTIONS = {
     class: "confirm",
     who: "writer",
     undo: "none",
-    input: z.object({ rfp_id, gate_id: z.string().min(1), final_disposition: z.string(), notes: z.string() }),
+    input: z.object({ rfp_id, gate_id, final_disposition: z.string(), notes: z.string() }),
+    // WO-ask step 3 (2b): the disposition and its rationale are the person's, on Ask's card drawn as the page's gate form.
+    person: [
+      { name: "final_disposition", label: "Disposition", kind: "choice", required: true, options: GATE_DISPOSITION_OPTIONS },
+      { name: "notes", label: "Rationale", required: true },
+    ],
+    form: "gate",
+    preview: (i, { db }) => P.gatePreview(db, i),
     rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => {

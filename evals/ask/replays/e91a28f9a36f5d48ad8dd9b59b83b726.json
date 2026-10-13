@@ -1,0 +1,79 @@
+{
+ "key": "e91a28f9a36f5d48ad8dd9b59b83b726",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e42824c8759e1ab006ace7fafdb0887d28887e992982f85d5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e42824c8759e1ab006ace7fafdb0887d28887e992982f85d5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e42824c8759e1ab006ace7fafdb0887d28887e992982f85d5",
+   "delta": "The **Penetration testing** entry is marked “review needed.” [[/content/⟨id:1⟩]] The card below lets you choose **Approve** and record the trust decision under your name when you press it. It has not been approved yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e42824c8759e1ab006ace7fafdb0887d28887e992982f85d5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e42824c8759e1ab006ace7fafdb0887d28887e992982f85d5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25691,
+     "noCache": 3,
+     "cacheRead": 25504,
+     "cacheWrite": 184
+    },
+    "outputTokens": {
+     "total": 71,
+     "text": 71,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25691,
+     "input_tokens_details": {
+      "cache_write_tokens": 184,
+      "cached_tokens": 25504
+     },
+     "output_tokens": 71,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25762
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e42824c8759e1ab006ace7faba27487d280485ebd26cab4f1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

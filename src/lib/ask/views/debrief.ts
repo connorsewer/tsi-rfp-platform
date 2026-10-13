@@ -26,8 +26,8 @@ export const debriefView = defineView({
             mismatch_resolved_by: p.resolution ? name(p.resolution.actor_id) : null,
           }
         : null,
-      // An outcome is recorded here once a receipt is on the Checklist.
-      outcome_can_be_recorded: !o && !!p.receipt,
+      // An outcome is recorded here once a receipt is on the Checklist, and recorded again over the one on the record ("Record outcome again").
+      outcome_can_be_recorded: !!o || !!p.receipt,
       debriefs: p.all.map((d) => ({ id: d.debrief_id,
         what_worked: d.what_worked,
         what_to_change: d.what_to_change,

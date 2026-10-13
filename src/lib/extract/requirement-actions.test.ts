@@ -1,4 +1,6 @@
+import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cardViews, mintCard, press } from "@/lib/actions/cards";
 import { runAction, type ActionDef } from "@/lib/actions/define";
 import type { Principal } from "@/lib/actions/principal";
 import { REGISTRY } from "@/lib/actions/registry";
@@ -6,6 +8,7 @@ import { endTurn, openConversation, startTurn } from "@/lib/ask/store";
 import { undoTurn } from "@/lib/ask/undo";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
+import { REMOVED_STATUS } from "./edit";
 
 // WO-ask step 2, S2e-1: Requirements' acts, run through their definitions as a page's button and as Ask.
 beforeEach(() => {
@@ -102,5 +105,110 @@ describe("Undo this turn and a run the turn started", () => {
     expect(undoTurn(s.db, atButton, t.turn_id)).toMatchObject({ ok: false, code: "invalid_input", message: "Nothing was undone: a run this turn started is still going. Undo it once that finishes." });
     s.db.update(S.jobs).set({ payload: { ...job.payload, turn_id: "another-turn" } }).run();
     expect(undoTurn(s.db, atButton, t.turn_id)).toMatchObject({ ok: false, message: "Nothing was undone: nothing from this turn is left to undo. What it changed is already back as it was." });
+  });
+});
+
+describe("a gate's disposition on Ask's always-human card (WO-ask step 3, 2b)", () => {
+  const asAsk: Principal = { ...JOANNA, via: "ask", correlation_id: "ask.joanna.t1" };
+  /** Joanna at her own card: the press route gives each press its own correlation id. */
+  const maker: Principal = { ...JOANNA, via: "button", correlation_id: "press-1" };
+  const gateRecord = REGISTRY.gate_record as unknown as ActionDef;
+
+  /** 2.1's insurance gate on the RFP, which the system suggests passes. */
+  function gated(classification: "pass_candidate" | "conditional_candidate" = "pass_candidate") {
+    const s = setup();
+    const gate = s.db
+      .insert(S.requirement_gates)
+      .values({ rfp_id: s.rfp_id, requirement_id: s.question.requirement_id, gate_category: "insurance", system_classification: classification, system_rationale: "The RFP asks for $5M.", confidence: 0.8 })
+      .returning()
+      .get();
+    const gateOf = () => s.db.select().from(S.requirement_gates).where(eq(S.requirement_gates.gate_id, gate.gate_id)).get()!;
+    return { ...s, gate_id: gate.gate_id, gateOf };
+  }
+  const minted = async (s: Setup, input: Record<string, unknown>) => {
+    const r = await mintCard(s.db, gateRecord, asAsk, input);
+    if (!r.ok) throw new Error(r.message);
+    return r.card_id;
+  };
+
+  beforeEach(() => {
+    vi.stubEnv("ASK", "on");
+    vi.stubEnv("CSP", "enforce");
+    vi.stubEnv("ASK_ACTS", "on");
+  });
+
+  it("is drawn from the gate alone, as the page's gate form with the props the page gives it, the system's read only suggested", async () => {
+    const s = gated();
+    const drawn = await gateRecord.preview!({ rfp_id: s.rfp_id, gate_id: s.gate_id }, { db: s.db, principal: asAsk });
+    expect(drawn).toMatchObject({
+      says: "Record a disposition on 2.1's insurance gate under your name",
+      offers: { final_disposition: { suggested: "pass" } },
+      from: "buyer_file",
+    });
+    expect("form" in drawn && drawn.form).toEqual({ rfpId: s.rfp_id, gateId: s.gate_id, current: "unresolved", suggested: "pass_candidate" });
+    expect(Object.keys("versions" in drawn ? drawn.versions : {}).sort()).toEqual([`requirement_gates:${s.gate_id}`, `requirements:${s.question.requirement_id}`]);
+    // A conditional gate passes by an exception or an equivalent control: only the person knows which.
+    const conditional = gated("conditional_candidate");
+    expect(await gateRecord.preview!({ rfp_id: conditional.rfp_id, gate_id: conditional.gate_id }, { db: conditional.db, principal: asAsk })).toMatchObject({ offers: { final_disposition: { suggested: null } } });
+  });
+
+  it("offers a decided gate again, beside the disposition recorded now, as the page does", async () => {
+    const s = gated();
+    await run(s, "gate_record", atPage, { rfp_id: s.rfp_id, gate_id: s.gate_id, final_disposition: "pass", notes: "Cover is on file." });
+    expect(await gateRecord.preview!({ rfp_id: s.rfp_id, gate_id: s.gate_id }, { db: s.db, principal: asAsk })).toMatchObject({
+      says: "Record a disposition on 2.1's insurance gate, beside the pass recorded now, under your name",
+      form: { current: "pass" },
+    });
+  });
+
+  it("refuses a gate that is gone, on another RFP, or on a requirement taken off the list", async () => {
+    const s = gated();
+    const NO_GATE = "That gate isn't on this RFP's list. Read Requirements again, on ?filter=gates, for its id.";
+    const ctx = { db: s.db, principal: asAsk };
+    expect(await gateRecord.preview!({ rfp_id: s.rfp_id, gate_id: "gone" }, ctx)).toMatchObject({ ok: false, code: "invalid_input", message: NO_GATE });
+    expect(await gateRecord.preview!({ rfp_id: s.rfp_id, gate_id: s.otherGate.gate_id }, ctx)).toMatchObject({ ok: false, message: NO_GATE });
+    s.db.update(S.requirements).set({ status: REMOVED_STATUS }).where(eq(S.requirements.requirement_id, s.question.requirement_id)).run();
+    expect(await gateRecord.preview!({ rfp_id: s.rfp_id, gate_id: s.gate_id }, ctx)).toMatchObject({ ok: false, message: NO_GATE });
+  });
+
+  it("is made with the person's fields empty, and refuses a disposition or a rationale Ask names", async () => {
+    const s = gated();
+    for (const held of [{ final_disposition: "pass" }, { notes: "Cover is on file." }]) {
+      const refused = await mintCard(s.db, gateRecord, asAsk, { rfp_id: s.rfp_id, gate_id: s.gate_id, ...held });
+      expect(refused).toMatchObject({ ok: false, code: "invalid_input", message: expect.stringMatching(/is the person's to fill on the card/) });
+    }
+    const id = await minted(s, { rfp_id: s.rfp_id, gate_id: s.gate_id });
+    expect(s.db.select().from(S.proposed_changes).where(eq(S.proposed_changes.proposed_change_id, id)).get()?.action_input).toEqual({ rfp_id: s.rfp_id, gate_id: s.gate_id });
+    const view = (await cardViews(s.db, asAsk, [asAsk.correlation_id]))[id];
+    expect(view.form).toEqual({ kind: "gate", props: { rfpId: s.rfp_id, gateId: s.gate_id, current: "unresolved", suggested: "pass_candidate" }, rfp_id: s.rfp_id, actor_id: asAsk.actor_id });
+    expect(view.person?.map((f) => [f.name, f.kind, f.required, f.suggested])).toEqual([
+      ["final_disposition", "choice", true, "pass"],
+      ["notes", "words", true, null],
+    ]);
+    expect(view.person?.[0].options.map((o) => o.label)).toEqual(["Pass", "Exception approved", "Equivalent control", "Unresolved", "Fail", "Not a gate"]);
+  });
+
+  it("records the person's disposition and rationale as theirs via Ask, and refuses a press missing either or a disposition the form doesn't offer", async () => {
+    const s = gated();
+    const id = await minted(s, { rfp_id: s.rfp_id, gate_id: s.gate_id });
+    expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { notes: "Cover is on file." } })).toMatchObject({ ok: false, message: 'Nothing was recorded: nothing is picked for "Disposition". Pick one and press again.' });
+    expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { final_disposition: "pass" } })).toMatchObject({ ok: false, message: 'Nothing was recorded: the card\'s field "Rationale" is empty. Fill it in and press again.' });
+    expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { final_disposition: "maybe", notes: "x" } })).toMatchObject({ ok: false, code: "invalid_input", message: expect.stringMatching(/the card doesn't offer that change/) });
+    expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { gate_id: s.otherGate.gate_id, final_disposition: "pass", notes: "x" } })).toMatchObject({ ok: false, message: expect.stringMatching(/the card doesn't offer that change/) });
+    expect(s.gateOf().final_disposition).toBe("unresolved");
+    expect(s.db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "requirement_gate.disposition_recorded")).all()).toEqual([]);
+
+    expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { final_disposition: "fail", notes: "Our cover tops out at $2M." } })).toMatchObject({ ok: true, message: "Disposition recorded." });
+    expect(s.gateOf()).toMatchObject({ final_disposition: "fail", decided_by: "joanna.neal", decision_notes: "Our cover tops out at $2M." });
+    const recorded = s.db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "requirement_gate.disposition_recorded")).get()!;
+    expect(recorded).toMatchObject({ actor_id: "joanna.neal", new_state: "fail", reason: "Our cover tops out at $2M.", metadata: { via: "ask", turn_id: asAsk.correlation_id, rationale_from: "typed" } });
+  });
+
+  it("goes stale once someone records a disposition on the gate", async () => {
+    const s = gated();
+    const id = await minted(s, { rfp_id: s.rfp_id, gate_id: s.gate_id });
+    await run(s, "gate_record", atPage, { rfp_id: s.rfp_id, gate_id: s.gate_id, final_disposition: "pass", notes: "Cover is on file." });
+    expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { final_disposition: "fail", notes: "x" } })).toMatchObject({ ok: false, code: "moved_on" });
+    expect(s.gateOf().final_disposition).toBe("pass");
   });
 });

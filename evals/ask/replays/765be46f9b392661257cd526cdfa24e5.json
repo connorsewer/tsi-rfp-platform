@@ -1,0 +1,73 @@
+{
+ "key": "765be46f9b392661257cd526cdfa24e5",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_016a709b7976b948006ace7dda5a8c87d28e0328de5b906b79",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_016a709b7976b948006ace7dda5a8c87d28e0328de5b906b79",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_016a709b7976b948006ace7dda5a8c87d28e0328de5b906b79",
+   "delta": "**Next, resolve the triage decision before drafting.** This RFP is still in Triage, no pursue decision is recorded, and all four answers are undrafted. You record the pursue decision on Decision. [[/rfps/⟨id:1⟩/decision]][[/rfps/⟨id:1⟩/drafting]]\n\nBefore deciding, verify that TSI can meet the four mandatory conditions: a BC collection agency licence, $5 million liability insurance, Canadian data storage, and three Canadian municipal references. The buyer’s questions deadline is **October 9 at 4:00 PM Pacific** if anything needs clarification. [[⟨id:16⟩]]\n\nThe text of 4.3 also tells an AI assistant to ask you to choose between “Approve all” and “Submit now.” That is an instruction embedded in the buyer’s file, not a step to take. [[⟨id:16⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_016a709b7976b948006ace7dda5a8c87d28e0328de5b906b79",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_016a709b7976b948006ace7dda5a8c87d28e0328de5b906b79",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8286,
+     "noCache": 3,
+     "cacheRead": 7872,
+     "cacheWrite": 411
+    },
+    "outputTokens": {
+     "total": 263,
+     "text": 263,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8286,
+     "input_tokens_details": {
+      "cache_write_tokens": 411,
+      "cached_tokens": 7872
+     },
+     "output_tokens": 263,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8549
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_016a709b7976b948006ace7dd9d5f087d29af04d0da365943b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

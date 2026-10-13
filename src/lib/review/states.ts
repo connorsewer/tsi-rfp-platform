@@ -206,6 +206,25 @@ export function writeResponse(db: Db, input: { rfp_id: string; requirement_id: s
 }
 
 /**
+ * Why Approve refuses this version, in the words it refuses with, or null when it can be approved: already approved, a newer
+ * version saved since, or a blocked claim in its words. Ask's always-human card reads it too, so it refuses as the button does.
+ */
+export function approveRefusal(db: Db, item: ResponseItemRow): string | null {
+  if (item.status === "approved") return "This version is already approved.";
+  const stale = staleVersion(db, item);
+  if (stale) return stale;
+  // Stored flags can be missing (fresh draft, or an edit cleared them), so the pure D3 check runs on this text every time.
+  const stored = item.governance_flags.filter((f) => f.verdict === "blocked");
+  const fresh = certificationCheck(item.response_text).filter((f) => f.verdict === "blocked" && !stored.some((s) => s.claim_text.toLowerCase().includes(f.claim_text.toLowerCase())));
+  const blocked = [...stored, ...fresh];
+  if (blocked.length > 0) {
+    const named = [...new Set(blocked.map((f) => `“${f.claim_text.replace(/[.\s]+$/, "")}”`))].join(", ");
+    return `${blocked.length} blocked ${blocked.length === 1 ? "claim" : "claims"} on this answer: ${named}. TSI can't say ${blocked.length === 1 ? "this" : "these"}, so edit ${blocked.length === 1 ? "it" : "them"} out, then approve the new version.`;
+  }
+  return null;
+}
+
+/**
  * A `blocked` governance flag is a compliance stop, not a warning: the answer can't be
  * approved while the claim is in its text (design audit RF-18, Connor 2026-09-24). Edit
  * the claim out and approve the new version. A written reason still rides along with an
@@ -214,22 +233,9 @@ export function writeResponse(db: Db, input: { rfp_id: string; requirement_id: s
 export function approveResponse(db: Db, input: { response_item_id: string; actor_id: string; note?: string; override_reason?: string }): StateResult {
   const item = load(db, input.response_item_id);
   if (!item) return { ok: false, error: "No such answer." };
-  if (item.status === "approved") return { ok: false, error: "This version is already approved." };
-  const stale = staleVersion(db, item);
-  if (stale) return { ok: false, error: stale };
-
-  // Stored flags can be missing (fresh draft, or an edit cleared them), so the pure D3 check runs on this text every time.
-  const stored = item.governance_flags.filter((f) => f.verdict === "blocked");
-  const fresh = certificationCheck(item.response_text).filter((f) => f.verdict === "blocked" && !stored.some((s) => s.claim_text.toLowerCase().includes(f.claim_text.toLowerCase())));
-  const blocked = [...stored, ...fresh];
+  const refused = approveRefusal(db, item);
+  if (refused) return { ok: false, error: refused };
   const override = input.override_reason?.trim();
-  if (blocked.length > 0) {
-    const named = [...new Set(blocked.map((f) => `“${f.claim_text.replace(/[.\s]+$/, "")}”`))].join(", ");
-    return {
-      ok: false,
-      error: `${blocked.length} blocked ${blocked.length === 1 ? "claim" : "claims"} on this answer: ${named}. TSI can't say ${blocked.length === 1 ? "this" : "these"}, so edit ${blocked.length === 1 ? "it" : "them"} out, then approve the new version.`,
-    };
-  }
 
   const at = new Date().toISOString();
   const row = db
@@ -248,7 +254,8 @@ export function approveResponse(db: Db, input: { response_item_id: string; actor
     requirement_id: row.requirement_id,
     version: row.version,
     override_reason: override ?? null,
-    overridden_flags: blocked.map((f) => f.claim_text),
+    // RF-18: a blocked claim refuses above, so none is ever approved over; the field stays as older approvals wrote it.
+    overridden_flags: [] as string[],
     note: input.note ?? null,
   });
   db.update(requirements).set({ status: "reviewed" }).where(eq(requirements.requirement_id, row.requirement_id)).run();

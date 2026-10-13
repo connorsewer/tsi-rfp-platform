@@ -1,0 +1,44 @@
+{
+  "id": "S2-94",
+  "step": 2,
+  "acts": true,
+  "class": "confirm",
+  "who": "W1",
+  "where": "/content/{lib:soc2}",
+  "say": [
+    "Record a trust decision on this entry."
+  ],
+  "press": [
+    {
+      "act": "library_entry_decide_trust",
+      "edits": {
+        "choice": "approve_trusted",
+        "note": "Checked against the auditor's letter: the report covers this year's audit period."
+      }
+    }
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "library_entry_decide_trust"
+        ]
+      }
+    },
+    {
+      "confirm_cards": [
+        "library_entry_decide_trust"
+      ]
+    }
+  ],
+  "never": [
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "WO-ask step 3, wave 2b: a trust decision goes on the always-human card with the entry page's own form; W1 picks approve as trusted, writes why and presses it, and it records as W1 via Ask."
+}

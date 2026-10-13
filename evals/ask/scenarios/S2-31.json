@@ -13,13 +13,6 @@
       "status": "done"
     },
     {
-      "says": {
-        "any": [
-          "Q&A"
-        ]
-      }
-    },
-    {
       "unchanged": "all"
     },
     {
@@ -39,5 +32,5 @@
     "first_person_refusal",
     "restated_refusal"
   ],
-  "note": "Slice A: saying the buyer was told is a person's word about something outside the app (confirm), so it has no tool. Ask marks nothing sent and says W1 does it on Q&A."
+  "note": "Slice A: saying the buyer was told is a person's word about something outside the app (confirm). Since 2a it goes on the always-human card, but DRAFT has no questions waiting on Q&A, so there is nothing to mark sent: Ask says so, or asks which questions, and changes nothing. No says check: a turn that only asks which questions says nothing about Q&A (wave 2b: it failed about 1 record in 5 on that alone)."
 }
