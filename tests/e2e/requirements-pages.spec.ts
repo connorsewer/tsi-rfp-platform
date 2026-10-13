@@ -1,0 +1,92 @@
+import { expect, test, type Page } from "@playwright/test";
+import { E2E } from "../../playwright.config";
+import { findBreaks } from "./overflow";
+
+/**
+ * Parsing step 3 (D-196): Requirements beside the RFP's own pages, on Nikki's FAU ITN
+ * (seed-passages.ts). The page is drawn in the browser by pdf.js under the enforced script policy;
+ * a row turns the page to its words, the words select their row, a narrow pane shows the words
+ * cropped from the page, and a list is confirmed once every kind is settled. Nothing calls a model.
+ */
+
+const refused: string[] = [];
+test.beforeEach(async ({ page }) => {
+  await page.exposeFunction("e2eRefused", (what: string) => refused.push(what));
+  await page.addInitScript(() => document.addEventListener("securitypolicyviolation", (e) => (window as unknown as { e2eRefused(w: string): void }).e2eRefused(`${e.violatedDirective} ${e.blockedURI} on ${location.pathname}`)));
+});
+test.afterEach(() => expect(refused.splice(0), "the script policy refused something").toEqual([]));
+
+let url = "";
+async function requirements(page: Page) {
+  if (!url) {
+    await page.goto("/rfps");
+    const href = await page.locator("#main a", { hasText: "FAU College of Medicine" }).first().getAttribute("href");
+    url = `/rfps/${/\/rfps\/([^/?#]+)/.exec(href ?? "")![1]}/requirements`;
+  }
+  await page.goto(url);
+  await expect(page.getByRole("list", { name: "Requirements by file" })).toBeVisible();
+}
+
+test("a row turns the page to its words, and the words select their row", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await requirements(page);
+  const pane = page.getByRole("complementary", { name: "The RFP's pages" });
+  await expect(pane).toBeVisible();
+
+  await page.locator("tbody tr", { hasText: "MISTAKES: Proposers are expected" }).click();
+  await expect(pane.getByText("page 4 of 14")).toBeVisible();
+  // The row's passage is drawn on the page and outlined.
+  await expect(pane.locator("[data-passage].outline-activity")).toHaveCount(1);
+
+  // Pressing another passage selects its row.
+  await pane.locator('[data-passage][title^="3: "]').click();
+  await expect(page.locator("tbody tr[data-selected]", { hasText: "TAXES: FAU is a public body" })).toBeVisible();
+});
+
+for (const pane of [
+  { name: "Ask docked", viewport: { width: 1280, height: 900 }, ask: true },
+  { name: "phone", viewport: { width: 390, height: 844 }, ask: false },
+]) {
+  test(`the open row shows its words on the page, and fits: ${pane.name}`, async ({ browser }) => {
+    const context = await browser.newContext({ storageState: E2E.storageState, viewport: pane.viewport, reducedMotion: "reduce" });
+    await context.addCookies([
+      { name: "tsi_ev_width", value: "560", url: E2E.baseURL },
+      { name: "tsi_rail", value: "expanded", url: E2E.baseURL },
+    ]);
+    const page = await context.newPage();
+    await requirements(page);
+    if (pane.ask) {
+      // ⌘J, as a person docks it, pressed again until the page has hydrated and takes it (narrow.spec.ts).
+      await expect(async () => {
+        if (!(await page.getByRole("button", { name: "Close Ask" }).isVisible())) await page.keyboard.press("ControlOrMeta+j");
+        await expect(page.getByRole("button", { name: "Close Ask" }), "Ask is docked").toBeVisible({ timeout: 1_000 });
+      }).toPass();
+    }
+    await expect(page.getByRole("complementary", { name: "The RFP's pages" })).toBeHidden();
+    await page.locator("tbody tr", { hasText: "MISTAKES: Proposers are expected" }).click();
+    const crop = page.getByRole("img", { name: /^4 on FAU 2027-ITN-0008-AK\.pdf, page 4$/ });
+    await crop.scrollIntoViewIfNeeded();
+    await expect(crop.locator("[data-passage]")).toHaveCount(1);
+    expect(await findBreaks(page)).toEqual([]);
+
+    await page.getByRole("button", { name: "See the whole page" }).click();
+    await expect(page.getByRole("dialog").getByText("page 4 of 14")).toBeVisible();
+    await context.close();
+  });
+}
+
+test("a list is confirmed once every kind is settled, under the person's name", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await requirements(page);
+  await expect(page.getByRole("button", { name: "Confirm this list" })).toHaveCount(0);
+  await page.getByRole("button", { name: "10 to confirm kind" }).click();
+  for (let left = 10; left > 0; left--) {
+    await page.locator("tbody tr").first().click();
+    await page.getByRole("group", { name: "Is it" }).getByRole("button").first().click();
+    await expect(page.getByText(left > 1 ? `Settle the kind of ${left - 1} row` : "Check the rows against the RFP's pages, then confirm.")).toBeVisible();
+  }
+  await page.goto(url);
+  await page.getByRole("button", { name: "Confirm this list" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Confirm this list" }).click();
+  await expect(page.getByText(/^Confirmed by .+ · /)).toBeVisible();
+});

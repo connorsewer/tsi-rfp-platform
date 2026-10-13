@@ -108,6 +108,8 @@ export interface ArtifactView {
 export interface FileReadView {
   package_item_id: string;
   name: string;
+  /** When the file was last read for requirements. */
+  read_at: string;
   /** A PDF, whose pages Requirements draws beside the list; any other file shows its passages. */
   pdf: boolean;
   /** The file's rows, headings left out, and the rows the two reads differ on. */
@@ -326,6 +328,7 @@ export function fileReads(db: Db, rfp_id: string, roster = peopleNames(db)): Fil
     return {
       package_item_id: s.package_item_id,
       name: s.name,
+      read_at: s.read_at,
       pdf: pdfs.has(s.package_item_id),
       rows: s.rows,
       to_confirm: s.to_confirm,
