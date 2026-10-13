@@ -60,6 +60,7 @@ export function correctPackageItem(db: Db, input: CorrectionInput): CorrectionRe
   const roundBefore = roundOf(db, input.rfp_id, item.package_item_id);
   if (input.round != null && !validRound(input.round)) return { ok: false, message: "The year is four digits, like 2023." };
   const roundAfter = next.document_type === "earlier_round" ? (input.round === undefined ? roundBefore : input.round) : null;
+  if (next.document_type === "earlier_round" && roundAfter === null) return { ok: false, message: "An earlier round needs its year, like 2023." };
   const roundChanged = roundAfter !== roundBefore;
   if (changed.length === 0 && !roundChanged) return { ok: true, message: "Nothing changed." };
 

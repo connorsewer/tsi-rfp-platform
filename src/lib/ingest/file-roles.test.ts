@@ -155,6 +155,10 @@ describe("changing the role later", () => {
     expect(fix(id, { document_type: "contract", version_status: "reference", required_for_response: false }).ok).toBe(true);
     expect(roundOf(db, rfp_id, id)).toBeNull();
     expect(fix(id, { document_type: "earlier_round", version_status: "reference", required_for_response: false, round: 99 }).ok).toBe(false);
+    // An earlier round always has its year.
+    const other = byName("Plan.txt")[0].package_item_id;
+    expect(fix(other, { document_type: "contract", version_status: "reference", required_for_response: false }).ok).toBe(true);
+    expect(fix(other, { document_type: "earlier_round", version_status: "reference", required_for_response: false })).toMatchObject({ ok: false, message: expect.stringMatching(/year/) });
   });
 
   it("types a file again after it goes back to Part of this RFP", async () => {

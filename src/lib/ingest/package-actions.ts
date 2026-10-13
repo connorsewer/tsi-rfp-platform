@@ -137,6 +137,7 @@ function correctPreview(db: Db, i: Correction): Preview {
   if (i.round != null && !validRound(i.round)) return nope("The year of an earlier round is four digits, like 2023.");
   const year = roundOf(db, i.rfp_id, row.package_item_id);
   const yearNext = next.document_type === "earlier_round" ? (i.round ?? year) : null;
+  if (next.document_type === "earlier_round" && yearNext === null) return nope("An earlier round needs its year, like 2023. Say which year.");
   const yearChanged = yearNext !== year;
   if (!changed.length && !yearChanged) return refusal("act_no_change", { what: "That file" });
   const words = [...changed.map((k) => `${FIELD_WORDS[k]} to ${valueWords(k, next[k])}`), ...(yearChanged ? [yearNext ? `year to ${yearNext}` : "no year"] : [])];
