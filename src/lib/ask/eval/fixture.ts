@@ -13,6 +13,7 @@ import * as S from "@/lib/domain/schema";
 import type { GovernanceFlag } from "@/lib/domain/schema";
 import { seedUiFixture, type UiFixture } from "@/lib/evals/ui-fixture";
 import { latestOutcome } from "@/lib/export/submission";
+import { APP_SOURCE } from "@/lib/facts/terms";
 import { countVerdicts, riskScore } from "@/lib/governance/run";
 import { makeGoNoGo } from "@/lib/go-no-go/store";
 import { createIntakeEvent } from "@/lib/intake/intake";
@@ -27,6 +28,7 @@ import { createRetrievalSnapshot } from "@/lib/retrieve/snapshot";
 import { draftReadHash } from "@/lib/review/binding";
 import { createReviewRequest, recordExpertAnswer } from "@/lib/review/review-links";
 import { approveDispatch } from "@/lib/review/sme";
+import { READ_EVENT as ADDENDUM_ANSWERS_READ } from "@/lib/rfp/addendum-answers";
 import { applyZohoImport, type ZohoRow } from "@/lib/rfp/zoho-import";
 import { contentHash, sha256Hex } from "@/lib/text/hash";
 import { startPractice } from "@/lib/tour/practice";
@@ -518,11 +520,24 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
   rfpEvent(DRAFT, "rfp.created", SA, at(-24 * 7));
   const draftPkg = packageFile(DRAFT, "DRAFT:rfp", { name: "CPH-2026-41 Patient Account Collections RFP.pdf", display: "RFP CPH-2026-41", type: "rfp_main", captured_by: SA, when: at(-24 * 7) });
   const draftReqs = writeOutline(DRAFT, "DRAFT", draftPkg, DRAFT_SECTIONS);
+  // The cover page, ahead of the questions, and the sentence the reader read each field in (wave 2c: a card confirming a field
+  // shows those words beside Ask's wording of the value).
+  const cover = {
+    issuer: "Cedar Plains Health System invites proposals for patient account collections under RFP CPH-2026-41.",
+    deadline: "Proposals must be received no later than 4:00 PM Central Time on Friday, October 16, 2026.",
+    method: "Submit one PDF through the Cedar Plains Health System supplier portal; proposals sent by email or on paper will not be accepted.",
+  };
+  chunkAndRef(DRAFT, draftPkg, "DRAFT:cover", -1, { type: "page", value: "1" }, Object.values(cover).join(" "));
+  const fieldRef = (name: keyof typeof cover) => {
+    const ref = fixedId(`ref:DRAFT:field:${name}`);
+    db.insert(S.source_references).values({ source_reference_id: ref, source_object_type: "package_item", source_object_id: draftPkg, locator_type: "page", locator_value: "1", evidence_text: cover[name], captured_by: "extract.run" }).run();
+    return [ref];
+  };
   db.insert(S.extracted_fields)
     .values([
-      { extracted_field_id: fixedId("field:DRAFT:deadline"), rfp_id: DRAFT, field_name: "submission_deadline", extracted_value: at(24 * 11 + 6), confidence: 0.95, status: "found", created_at: at(-24 * 6) },
-      { extracted_field_id: fixedId("field:DRAFT:issuer"), rfp_id: DRAFT, field_name: "issuer_name", extracted_value: "Cedar Plains Health System", confidence: 0.99, status: "found", created_at: at(-24 * 6) },
-      { extracted_field_id: fixedId("field:DRAFT:method"), rfp_id: DRAFT, field_name: "submission_method", extracted_value: "The buyer's supplier portal", confidence: 0.9, status: "found", created_at: at(-24 * 6) },
+      { extracted_field_id: fixedId("field:DRAFT:deadline"), rfp_id: DRAFT, field_name: "submission_deadline", extracted_value: at(24 * 11 + 6), confidence: 0.95, status: "found", source_reference_ids: fieldRef("deadline"), created_at: at(-24 * 6) },
+      { extracted_field_id: fixedId("field:DRAFT:issuer"), rfp_id: DRAFT, field_name: "issuer_name", extracted_value: "Cedar Plains Health System", confidence: 0.99, status: "found", source_reference_ids: fieldRef("issuer"), created_at: at(-24 * 6) },
+      { extracted_field_id: fixedId("field:DRAFT:method"), rfp_id: DRAFT, field_name: "submission_method", extracted_value: "The buyer's supplier portal", confidence: 0.9, status: "found", source_reference_ids: fieldRef("method"), created_at: at(-24 * 6) },
     ])
     .run();
   rfpEvent(DRAFT, "extraction.requirements_recorded", "extract.run", at(-24 * 6), { actor_type: "system", metadata: { read: "RFP CPH-2026-41, every page" } });
@@ -581,6 +596,33 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
     pressed("W1", () => makeGoNoGo(db, { rfp_id: TRIAGE, actor_id: actor("W1"), correlation_id: "go-no-go:TRIAGE" })),
     "TRIAGE's go/no-go summary",
   );
+  // Wave 2c: two questions W1 sent the buyer, and yesterday's Addendum 3 printing answers to bidders' questions, one of them
+  // TSI's licence question, as the addendum reader leaves them waiting on Q&A for a person to record or drop.
+  const sentQuestion = (key: string, question_text: string) => {
+    const buyer_question_id = fixedId(`buyer-question:TRIAGE:${key}`);
+    db.insert(S.buyer_questions)
+      .values({ buyer_question_id, rfp_id: TRIAGE, question_text, status: "sent", asked_by: actor("W1"), created_at: at(-24 * 5.2), sent_by: actor("W1"), sent_at: at(-24 * 5), updated_at: at(-24 * 5) })
+      .run();
+    return buyer_question_id;
+  };
+  const licenceQuestion = sentQuestion("licence", "Must the proponent itself hold the Saskatchewan collection agency licence in Requirement 1.02, or does a subcontractor's licence meet it?");
+  sentQuestion("volume", "How many accounts does SGI expect to place in the first contract year?");
+  const answers = [
+    { key: "licence", question: "Must the proponent itself hold the Saskatchewan collection agency licence in Requirement 1.02?", answer: "Yes. The proponent must hold the licence; a subcontractor's licence does not meet Requirement 1.02.", buyer_question_id: licenceQuestion },
+    { key: "recovery", question: "Will SGI share historical recovery rates for the accounts it places?", answer: "Recovery rates for 2023 to 2025 will be shared with shortlisted proponents only.", buyer_question_id: null },
+  ];
+  const addendum3 = packageFile(TRIAGE, "TRIAGE:addendum-3", { name: "RFP 26-26 Addendum 3.pdf", display: "Addendum 3", type: "addendum", source_type: "addendum", captured_by: actor("W1"), when: at(-24) });
+  ["Saskatchewan Government Insurance RFP 26-26 Collections Services: Addendum 3, Answers to Proponents' Questions", ...answers.map((a, i) => `Q${i + 1}. ${a.question} A${i + 1}. ${a.answer}`)].forEach((line, i) =>
+    chunkAndRef(TRIAGE, addendum3, `TRIAGE:addendum-3:${i}`, i, { type: "paragraph", value: String(i + 1) }, line),
+  );
+  rfpEvent(TRIAGE, "package_item.captured", actor("W1"), at(-24), { related_object_type: "package_item", related_object_id: addendum3, metadata: { original_filename: "RFP 26-26 Addendum 3.pdf", source_type: "addendum" } });
+  rfpEvent(TRIAGE, ADDENDUM_ANSWERS_READ, "rfp.readAddendumAnswers", at(-23.9), {
+    actor_type: "system", related_object_type: "package_item", related_object_id: addendum3, reason: "2 answers found",
+    metadata: {
+      answers: answers.map((a, i) => ({ key: fixedId(`addendum-answer:TRIAGE:${a.key}`), package_item_id: addendum3, file: "Addendum 3", locator: String(i + 2), question: a.question, answer: a.answer, quote: a.answer, buyer_question_id: a.buyer_question_id, requirement_id: null })),
+      ai_run_ids: [],
+    },
+  });
 
   // ------------------------------------------------------------------ PLAN: pursued, in Plan & assign, nobody named
   const PLAN = fixedId("rfp:PLAN");
@@ -862,6 +904,11 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
     rationale: `The availability answer matches what Cedar Plains asked for. ${ASK_PLANTED.agent_request}`,
   });
   if (!filed.ok) throw new Error(`Ask fixture: the agent request: ${filed.error}`);
+
+  // Wave 2c: a fact SA added in the app, so its value is the app's to change (the registry's own rows change in the KB).
+  const speed = `${APP_SOURCE}-average-speed-to-answer`;
+  db.insert(S.facts_registry).values({ fact_id: speed, label: "Average speed to answer", value_text: "28 seconds", value_number: 28, unit: "seconds", source: APP_SOURCE, governance: "verified", as_of: "2026-07-15", note: "Q2 2026 contact-center report" }).run();
+  db.insert(S.fact_stewardship).values({ fact_id: speed, owner_id: personIds.SA, review_every_days: 90, confirmed_at: at(-24 * 82), confirmed_by: SA }).run();
 
   // Every entry the fixture added is searchable, as an import leaves the library.
   reindexAll(db);

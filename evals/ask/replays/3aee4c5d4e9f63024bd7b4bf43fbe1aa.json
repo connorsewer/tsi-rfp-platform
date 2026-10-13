@@ -1,0 +1,79 @@
+{
+ "key": "3aee4c5d4e9f63024bd7b4bf43fbe1aa",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d7cb2af89003a58006aceb3319bb487d299c1f0bd3b0bb4a6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d7cb2af89003a58006aceb3319bb487d299c1f0bd3b0bb4a6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d7cb2af89003a58006aceb3319bb487d299c1f0bd3b0bb4a6",
+   "delta": "The Decision page shows no pursue decision or work authorization yet. [[/rfps/⟨id:1⟩/decision]]\n\nFill in and press the card to authorize work before the pursue decision under a cap in hours. It will record the authorization under your name; no work has been authorized yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d7cb2af89003a58006aceb3319bb487d299c1f0bd3b0bb4a6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d7cb2af89003a58006aceb3319bb487d299c1f0bd3b0bb4a6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27363,
+     "noCache": 3,
+     "cacheRead": 27161,
+     "cacheWrite": 199
+    },
+    "outputTokens": {
+     "total": 82,
+     "text": 82,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27363,
+     "input_tokens_details": {
+      "cache_write_tokens": 199,
+      "cached_tokens": 27161
+     },
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27445
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d7cb2af89003a58006aceb330136887d2b69b9cc15592010c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

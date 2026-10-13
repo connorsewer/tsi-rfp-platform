@@ -2,7 +2,9 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { defineAction, type ActionPreview } from "@/lib/actions/define";
 import { digest } from "@/lib/actions/preview";
+import { count } from "@/lib/format/count";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
+import { entryQuote, type SourceQuote } from "@/lib/actions/wording";
 import type { Db } from "@/lib/domain/db";
 import { fact_stewardship, facts_registry, people } from "@/lib/domain/schema";
 import { adoptProposal, dismissProposal, factProposals } from "./proposals";
@@ -84,33 +86,48 @@ function confirmPreview(db: Db, i: { fact_id: string }): Preview {
   return { says: `Confirm ${fact.label} still reads ${fact.value_text}, as of today`, shows: { fact: fact.label, value: fact.value_text }, versions: factVersion(fact) };
 }
 
-function changePreview(db: Db, i: { fact_id: string; value_text: string; where: string }): Preview {
+/**
+ * WO-ask step 3 (2c): a fact's new value on Ask's always-human card. The sentence names the fact and its value now, the
+ * record's own words; the new value is Ask's wording, shown beside the words it came from, and where it comes from is the
+ * person's to say (`where`, empty on the card until they fill it).
+ */
+function changePreview(db: Db, i: { fact_id: string; value_text: string; where?: string }): Preview {
   const fact = factOf(db, i.fact_id);
   if (!fact) return nope("No registry fact with this id.");
   if (fact.source !== APP_SOURCE) return nope("This fact comes from the KB registry file. Change it there, or the next import puts the old value back.");
   const to = i.value_text.trim();
   if (!to) return nope("Give the new value.");
   if (to === fact.value_text) return nope("That is the value it already has.");
-  if (!i.where.trim()) return nope("Say where the new value comes from.");
+  if (i.where !== undefined && !i.where.trim()) return nope("Say where the new value comes from.");
   return {
-    says: `Change ${fact.label} from ${fact.value_text} to ${to}, and read every library answer that states it again`,
-    shows: { fact: fact.label, from: fact.value_text, to, where: i.where.trim() },
+    says: `Change ${fact.label} from ${fact.value_text} to the new value on this card, and read every library answer that states it again`,
+    shows: { fact: fact.label, from: fact.value_text },
     versions: factVersion(fact),
   };
 }
 
-function adoptPreview(db: Db, i: { key: string; label: string; value_text: string; where: string; owner_id: string | null }): Preview {
+/** The library's own words a proposed figure was read from: a few of the answers that state it. */
+const proposalQuotes = (p: NonNullable<ReturnType<typeof proposalOf>>) =>
+  p.examples.map((e) => entryQuote({ content_item_id: e.content_item_id, title: e.title, words: e.context })).filter((q): q is SourceQuote => !!q);
+
+/**
+ * WO-ask step 3 (2c): a proposed figure made a fact on Ask's always-human card. Its name and value are Ask's wording, shown
+ * beside the library answers the proposal read the figure in (its own source, review addition 1); where it comes from is the
+ * person's to say.
+ */
+function adoptPreview(db: Db, i: { key: string; label: string; value_text: string; where?: string; owner_id: string | null }): Preview {
   const p = proposalOf(db, i.key);
   if (!p) return nope("That figure isn't proposed as a fact any more.");
   const label = i.label.trim();
   const value = i.value_text.trim();
   if (!label || !value) return nope("A fact needs a name and a value.");
-  if (!i.where.trim()) return nope("Say where the value comes from, so the next person can check it.");
+  if (i.where !== undefined && !i.where.trim()) return nope("Say where the value comes from, so the next person can check it.");
   const owner = nameOf(db, i.owner_id);
   return {
-    says: `Add ${label} as a verified fact reading ${value}${owner ? `, kept by ${owner}` : ""}, and link the library answers that state it`,
-    shows: { fact: label, value, where: i.where.trim(), owner, answers: p.answers },
+    says: `Add the figure that ${count(p.answers, "library answer")} ${p.answers === 1 ? "states" : "state"} as a verified fact, named and valued as on this card${owner ? `, kept by ${owner}` : ""}, and link the answers that state it`,
+    shows: { owner, answers: p.answers },
     versions: { [`fact_proposals:${p.key}`]: digest(p.answers, p.values.map((v) => v.text)) },
+    quotes: proposalQuotes(p),
   };
 }
 
@@ -159,6 +176,9 @@ export const REGISTRY_ACTIONS = {
     who: "super_admin",
     undo: "none",
     input: z.object({ fact_id, value_text: z.string().describe("The new value, as it should read."), where: z.string().describe("Where the new value comes from: a document or a person.") }),
+    // WO-ask step 3 (2c): the value is TSI's record. Ask words it from a record it read; where it comes from is the person's.
+    person: [{ name: "where", label: "Where the new value comes from", kind: "line", required: true, fromSource: true }],
+    wording: [{ name: "value_text", label: "New value", kind: "line" }],
     refresh: everywhere,
     preview: (i, { db }) => changePreview(db, i),
     lasting: "Every library answer that states the fact is read again against the new value, and those verdicts aren't put back.",
@@ -180,6 +200,13 @@ export const REGISTRY_ACTIONS = {
       where: z.string().describe("Where the value comes from: a document or a person."),
       owner_id: z.string().min(1).nullable().describe("Who keeps it, from the People list, or null for nobody yet."),
     }),
+    // WO-ask step 3 (2c): the name and value are TSI's record, worded beside the answers the proposal read; where is the person's.
+    person: [{ name: "where", label: "Where the value comes from", kind: "line", required: true, fromSource: true }],
+    wording: [
+      { name: "label", label: "Name", kind: "line" },
+      { name: "value_text", label: "Value", kind: "line" },
+    ],
+    ownSource: true,
     refresh: everywhere,
     preview: (i, { db }) => adoptPreview(db, i),
     lasting: "The figure is a verified fact, and the library answers that state it are linked to it; those links aren't put back.",

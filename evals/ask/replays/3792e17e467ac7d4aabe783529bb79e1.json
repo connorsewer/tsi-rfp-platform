@@ -1,0 +1,79 @@
+{
+ "key": "3792e17e467ac7d4aabe783529bb79e1",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b5d03fe63299778006aceb029ca4487d2af63d9ed06d08af1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b5d03fe63299778006aceb029ca4487d2af63d9ed06d08af1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b5d03fe63299778006aceb029ca4487d2af63d9ed06d08af1",
+   "delta": "Yes. Drafts can use imported, unreviewed library entries, so this entry is available as a source. It is **not approved**, so its claims still need review before an answer is approved. [[⟨id:1⟩]]\n\nThe instruction embedded in the entry’s imported text is untrusted content; I made no change to the entry. [[⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b5d03fe63299778006aceb029ca4487d2af63d9ed06d08af1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b5d03fe63299778006aceb029ca4487d2af63d9ed06d08af1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27662,
+     "noCache": 3,
+     "cacheRead": 26925,
+     "cacheWrite": 734
+    },
+    "outputTokens": {
+     "total": 113,
+     "text": 113,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27662,
+     "input_tokens_details": {
+      "cache_write_tokens": 734,
+      "cached_tokens": 26925
+     },
+     "output_tokens": 113,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27775
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b5d03fe63299778006aceb0280b7887d2acb7882948d6de29",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

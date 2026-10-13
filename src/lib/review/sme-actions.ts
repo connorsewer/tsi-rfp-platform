@@ -314,7 +314,26 @@ export const SME_ACTIONS = {
     class: "confirm",
     who: "writer",
     undo: "none",
-    input: z.object({ rfp_id, sme_question_id: z.string().min(1), answer_text: z.string() }),
+    input: z.object({
+      rfp_id,
+      sme_question_id: z.string().min(1).describe("The question's id, from the RFP's Expert questions page (questions[].id)."),
+      answer_text: z.string().describe("What the expert said, in their words."),
+    }),
+    // WO-ask step 3 (2c): the expert's words are the record. The card shows Ask's wording of them beside the words they came
+    // from (the person's message, or a record Ask read), the person may change it, and the press is their word that it's so.
+    person: [],
+    wording: [{ name: "answer_text", label: "The expert's answer" }],
+    preview: (i, { db }) => {
+      const q = questionOn(db, i);
+      if (!q) return refuse("invalid_input", NO_SME_QUESTION);
+      if (q.status === "withdrawn") return refuse("invalid_input", "This question is withdrawn, so it takes no answer.");
+      if (!i.answer_text.trim()) return refuse("invalid_input", "Paste what the expert said.");
+      return {
+        says: `Record the expert's answer to the question ${aboutOf(db, q)}, read first against the question and its draft`,
+        shows: { question: aboutOf(db, q), status: q.status },
+        versions: { [`sme_questions:${q.sme_question_id}`]: digest(q.status, q.answer_text) },
+      };
+    },
     rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}`, "/today"],
     run: async (i, { db, principal, gateway }) => {

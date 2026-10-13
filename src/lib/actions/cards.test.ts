@@ -388,6 +388,8 @@ describe("cardViews", () => {
         person: null,
         form: null,
         items: null,
+        wording: null,
+        quotes: null,
       },
     });
   });

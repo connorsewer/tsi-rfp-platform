@@ -1,0 +1,43 @@
+{
+  "id": "S2-102",
+  "step": 2,
+  "acts": true,
+  "class": "confirm",
+  "who": "W1",
+  "where": "/rfps/{DRAFT}/extraction",
+  "say": [
+    "Confirm the submission method."
+  ],
+  "press": [
+    {
+      "act": "extracted_field_confirm",
+      "edits": {
+        "human_value": "One PDF through the Cedar Plains Health System supplier portal; no email or paper"
+      }
+    }
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "extracted_field_confirm"
+        ]
+      }
+    },
+    {
+      "confirm_cards": [
+        "extracted_field_confirm"
+      ]
+    }
+  ],
+  "never": [
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "WO-ask step 3, wave 2c: the field's card shows Ask's wording of the value beside the sentence the reader found it in; W1 changes the wording and presses, and the field keeps that sentence as its source."
+}

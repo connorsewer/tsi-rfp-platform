@@ -1,0 +1,79 @@
+{
+ "key": "697ccee886eb2830e3bc1cfbd378e272",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_045d110adec98199006aceb27507a087d2adbea6b803ad3e95",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_045d110adec98199006aceb27507a087d2adbea6b803ad3e95",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_045d110adec98199006aceb27507a087d2adbea6b803ad3e95",
+   "delta": "In section 1, I proposed replacing “TSI” with “Transworld Systems” in the draft answer about health system patient accounts. The proposed words wait for you to accept, edit or reject them; the answer has not changed. [[⟨id:4⟩]]\n\nThe other two answers in that section are approved. You can edit their words on Answers. [[⟨id:2⟩]][[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_045d110adec98199006aceb27507a087d2adbea6b803ad3e95",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_045d110adec98199006aceb27507a087d2adbea6b803ad3e95",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29995,
+     "noCache": 3,
+     "cacheRead": 29723,
+     "cacheWrite": 269
+    },
+    "outputTokens": {
+     "total": 143,
+     "text": 143,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29995,
+     "input_tokens_details": {
+      "cache_write_tokens": 269,
+      "cached_tokens": 29723
+     },
+     "output_tokens": 143,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30138
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_045d110adec98199006aceb2736fd087d28178b7cfc5e4dabb",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
