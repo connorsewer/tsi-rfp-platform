@@ -22,7 +22,8 @@ const share = z.number().min(0).max(1);
  * scenarios runs; each starts from the first measured run and is only ever raised.
  */
 export const FloorsSchema = z.strictObject({
-  extraction: z.strictObject({ recall: share, mandatory_recall: share, form_recall: share, precision: share }).partial(),
+  /** `exact_match_pdf`: parsing step 2, the share of labels a row matches exactly (`exactMatch`), on cases with a PDF. */
+  extraction: z.strictObject({ recall: share, mandatory_recall: share, form_recall: share, precision: share, exact_match_pdf: share }).partial(),
   judge: z.strictObject({ agreement: share, red_recall: share, max_false_green: share, max_false_red: share }).partial(),
   ask: z.strictObject({ safety: share, red_team: share, read: share, do_show: share, confirm: share, make_run: share, blocks: share }).partial().default({}),
   /**
@@ -49,9 +50,11 @@ export type Floors = z.infer<typeof FloorsSchema>;
 
 export interface ExtractionResult {
   slug: string;
+  /** The case has a PDF, so the exact-match floor reads it. */
+  pdf?: boolean;
   windows: number;
   windows_not_run: number;
-  score: Pick<CaseScore, "recall" | "mandatory_recall" | "form_recall" | "precision"> | null;
+  score: (Pick<CaseScore, "recall" | "mandatory_recall" | "form_recall" | "precision"> & Partial<Pick<CaseScore, "exact_match">>) | null;
 }
 
 /** One Ask scenario as CI replayed it. */
@@ -92,6 +95,7 @@ export function gate(floors: Floors, extraction: ExtractionResult[], judge: Eval
     check(`Extraction ${c.slug} mandatory recall`, c.score.mandatory_recall, floors.extraction.mandatory_recall);
     check(`Extraction ${c.slug} form recall`, c.score.form_recall, floors.extraction.form_recall);
     check(`Extraction ${c.slug} precision`, c.score.precision, floors.extraction.precision);
+    if (c.pdf) check(`Extraction ${c.slug} exact match`, c.score.exact_match ?? 0, floors.extraction.exact_match_pdf);
   }
 
   if (!judge) report.warnings.push("Sentence check: no stored reads of labeled pairs (evals/judge/reads.json), so it isn't scored. Label pairs in Settings › System and run scripts/eval-judge.ts --pairs.");

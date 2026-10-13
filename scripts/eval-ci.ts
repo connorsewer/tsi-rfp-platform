@@ -43,7 +43,7 @@ async function main() {
     const c = loadCase(dir);
     const ledger = newLedger();
     const run = await runCase(c, (db) => replayGateway({ dir: c.dir, ledger, db }), ledger);
-    extraction.push({ slug: c.slug, windows: run.result.windows, windows_not_run: run.windows_not_run, score: run.windows_not_run ? null : scoreExtraction(c.labels.requirements, run.items) });
+    extraction.push({ slug: c.slug, pdf: c.files.some((f) => /\.pdf$/i.test(f)), windows: run.result.windows, windows_not_run: run.windows_not_run, score: run.windows_not_run ? null : scoreExtraction(c.labels.requirements, run.items) });
   }
 
   let judge = null;

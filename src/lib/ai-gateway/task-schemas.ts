@@ -175,6 +175,44 @@ const RequirementDecompositionSchema = z.object({
 });
 export const RequirementDecompositionOutput = taskOutput(RequirementDecompositionSchema);
 
+// ------------------------------------------- AI-TASK-036 requirement_classifier
+/**
+ * Parsing step 2. The app cuts the file into passages; the model only says what each one is, by the
+ * passage id it was given ("P12"). It never writes a requirement's words: the app copies them from
+ * the passage, so an id the input didn't hold is refused.
+ */
+export const PASSAGE_KIND = ["question", "instruction", "heading", "boilerplate", "furniture"] as const;
+const PassageClassSchema = z.object({
+  id: z.string(),
+  kind: z.enum(PASSAGE_KIND),
+  /** For kind heading: 1 for a top-level section, 2 under it, and so on. Null for every other kind. */
+  heading_level: z.number().int().min(1).max(4).nullable(),
+  /** The heading or lead-in passage this one sits under, by id; null at the top. */
+  parent: z.string().nullable(),
+  /** An earlier passage whose requirement this one carries on (one clause the app cut in two); null otherwise. */
+  continues: z.string().nullable(),
+  mandatory_level: z.enum(MANDATORY_LEVEL),
+  response_type: z.enum(RESPONSE_TYPE),
+  character_limit: z.number().int().min(0).nullable(),
+  page_limit: z.number().min(0).nullable(),
+  evaluation_weight: z.number().min(0).max(100).nullable(),
+  category: z.string(),
+});
+export type PassageClass = z.infer<typeof PassageClassSchema>;
+const RequirementClassificationSchema = z.object({
+  passages: z.array(PassageClassSchema),
+  /** Submission artifacts the passages name (signed forms, pricing sheet), with the passages that name them. */
+  required_artifacts: z.array(z.object({ name: z.string(), passages: z.array(z.string()) })),
+});
+export const RequirementClassificationOutput = taskOutput(RequirementClassificationSchema);
+
+// ---------------------------------------------------- AI-TASK-037 question_checker
+/** Parsing step 2. The independent second read: is each passage something the response must answer? */
+const QuestionCheckSchema = z.object({
+  passages: z.array(z.object({ id: z.string(), kind: z.enum(["question", "instruction", "boilerplate"]) })),
+});
+export const QuestionCheckOutput = taskOutput(QuestionCheckSchema);
+
 // ----------------------------------------------------- AI-TASK-005 gate_assessor
 const GateAssessmentSchema = z.object({
   /** requirement_id from the input list. */
@@ -503,4 +541,6 @@ export const TASK_OUTPUT_SCHEMAS = {
   "AI-TASK-032": AddendumAnswersOutput,
   "AI-TASK-033": RequiredFormsSortOutput,
   "AI-TASK-034": ConsistencyEditOutput,
+  "AI-TASK-036": RequirementClassificationOutput,
+  "AI-TASK-037": QuestionCheckOutput,
 } as const;

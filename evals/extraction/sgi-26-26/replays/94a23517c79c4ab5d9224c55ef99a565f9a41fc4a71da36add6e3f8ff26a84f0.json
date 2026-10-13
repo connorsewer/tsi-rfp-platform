@@ -1,0 +1,356 @@
+{
+  "task_id": "AI-TASK-037",
+  "task_version": "1.0.0",
+  "prompt_hash": "94a23517c79c4ab5d9224c55ef99a565f9a41fc4a71da36add6e3f8ff26a84f0",
+  "provider": "openai",
+  "recorded_at": "2026-10-13T22:21:31.050Z",
+  "cost_usd": 0.001256675,
+  "output": {
+    "status": "ok",
+    "result": {
+      "passages": [
+        {
+          "id": "P1",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P2",
+          "kind": "question"
+        },
+        {
+          "id": "P3",
+          "kind": "question"
+        },
+        {
+          "id": "P4",
+          "kind": "question"
+        },
+        {
+          "id": "P5",
+          "kind": "question"
+        },
+        {
+          "id": "P6",
+          "kind": "question"
+        },
+        {
+          "id": "P7",
+          "kind": "question"
+        },
+        {
+          "id": "P8",
+          "kind": "question"
+        },
+        {
+          "id": "P9",
+          "kind": "question"
+        },
+        {
+          "id": "P10",
+          "kind": "question"
+        },
+        {
+          "id": "P11",
+          "kind": "question"
+        },
+        {
+          "id": "P12",
+          "kind": "question"
+        },
+        {
+          "id": "P13",
+          "kind": "question"
+        },
+        {
+          "id": "P14",
+          "kind": "question"
+        },
+        {
+          "id": "P15",
+          "kind": "question"
+        },
+        {
+          "id": "P16",
+          "kind": "question"
+        },
+        {
+          "id": "P17",
+          "kind": "question"
+        },
+        {
+          "id": "P18",
+          "kind": "question"
+        },
+        {
+          "id": "P19",
+          "kind": "question"
+        },
+        {
+          "id": "P20",
+          "kind": "question"
+        },
+        {
+          "id": "P21",
+          "kind": "question"
+        },
+        {
+          "id": "P22",
+          "kind": "question"
+        },
+        {
+          "id": "P23",
+          "kind": "question"
+        },
+        {
+          "id": "P24",
+          "kind": "question"
+        },
+        {
+          "id": "P25",
+          "kind": "question"
+        },
+        {
+          "id": "P26",
+          "kind": "question"
+        },
+        {
+          "id": "P27",
+          "kind": "question"
+        },
+        {
+          "id": "P28",
+          "kind": "question"
+        },
+        {
+          "id": "P29",
+          "kind": "question"
+        },
+        {
+          "id": "P30",
+          "kind": "question"
+        },
+        {
+          "id": "P31",
+          "kind": "question"
+        },
+        {
+          "id": "P32",
+          "kind": "question"
+        },
+        {
+          "id": "P33",
+          "kind": "question"
+        },
+        {
+          "id": "P34",
+          "kind": "question"
+        },
+        {
+          "id": "P35",
+          "kind": "question"
+        },
+        {
+          "id": "P36",
+          "kind": "question"
+        },
+        {
+          "id": "P37",
+          "kind": "question"
+        },
+        {
+          "id": "P38",
+          "kind": "question"
+        },
+        {
+          "id": "P39",
+          "kind": "question"
+        },
+        {
+          "id": "P40",
+          "kind": "question"
+        },
+        {
+          "id": "P41",
+          "kind": "question"
+        },
+        {
+          "id": "P42",
+          "kind": "question"
+        },
+        {
+          "id": "P43",
+          "kind": "question"
+        },
+        {
+          "id": "P44",
+          "kind": "question"
+        },
+        {
+          "id": "P45",
+          "kind": "question"
+        },
+        {
+          "id": "P46",
+          "kind": "question"
+        },
+        {
+          "id": "P47",
+          "kind": "question"
+        },
+        {
+          "id": "P48",
+          "kind": "question"
+        },
+        {
+          "id": "P49",
+          "kind": "question"
+        },
+        {
+          "id": "P50",
+          "kind": "question"
+        },
+        {
+          "id": "P51",
+          "kind": "question"
+        },
+        {
+          "id": "P52",
+          "kind": "question"
+        },
+        {
+          "id": "P53",
+          "kind": "question"
+        },
+        {
+          "id": "P54",
+          "kind": "question"
+        },
+        {
+          "id": "P55",
+          "kind": "question"
+        },
+        {
+          "id": "P56",
+          "kind": "question"
+        },
+        {
+          "id": "P57",
+          "kind": "question"
+        },
+        {
+          "id": "P58",
+          "kind": "question"
+        },
+        {
+          "id": "P59",
+          "kind": "question"
+        },
+        {
+          "id": "P60",
+          "kind": "question"
+        },
+        {
+          "id": "P61",
+          "kind": "question"
+        },
+        {
+          "id": "P62",
+          "kind": "question"
+        },
+        {
+          "id": "P63",
+          "kind": "question"
+        },
+        {
+          "id": "P64",
+          "kind": "question"
+        },
+        {
+          "id": "P65",
+          "kind": "question"
+        },
+        {
+          "id": "P66",
+          "kind": "question"
+        },
+        {
+          "id": "P67",
+          "kind": "question"
+        },
+        {
+          "id": "P68",
+          "kind": "question"
+        },
+        {
+          "id": "P69",
+          "kind": "question"
+        },
+        {
+          "id": "P70",
+          "kind": "question"
+        },
+        {
+          "id": "P71",
+          "kind": "question"
+        },
+        {
+          "id": "P72",
+          "kind": "question"
+        },
+        {
+          "id": "P73",
+          "kind": "question"
+        },
+        {
+          "id": "P74",
+          "kind": "question"
+        },
+        {
+          "id": "P75",
+          "kind": "question"
+        },
+        {
+          "id": "P76",
+          "kind": "question"
+        },
+        {
+          "id": "P77",
+          "kind": "question"
+        },
+        {
+          "id": "P78",
+          "kind": "question"
+        },
+        {
+          "id": "P79",
+          "kind": "question"
+        },
+        {
+          "id": "P80",
+          "kind": "question"
+        },
+        {
+          "id": "P81",
+          "kind": "question"
+        },
+        {
+          "id": "P82",
+          "kind": "question"
+        },
+        {
+          "id": "P83",
+          "kind": "question"
+        },
+        {
+          "id": "P84",
+          "kind": "question"
+        },
+        {
+          "id": "P85",
+          "kind": "question"
+        }
+      ]
+    },
+    "failure": null
+  }
+}

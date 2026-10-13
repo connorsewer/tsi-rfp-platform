@@ -337,6 +337,13 @@
       "when": 1791924501122,
       "tag": "0047_document_passages",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "6",
+      "when": 1791929578910,
+      "tag": "0048_requirement_reads",
+      "breakpoints": true
     }
   ]
 }
