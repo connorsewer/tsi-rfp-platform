@@ -546,6 +546,7 @@ export function AskPanel({
                   ) : ask.turns.length === 0 ? (
                     <Empty
                       rfpName={rfpName}
+                      rfpFullName={rfpName ? shell.rfpFullName : null}
                       moves={shell.askMoves}
                       viewer={viewer}
                       acts={ask.acts}
@@ -737,7 +738,21 @@ export function ConversationHead({ conversation, pageRfp }: { conversation: Conv
   );
 }
 
-function Empty({ rfpName, moves: pageMoves, viewer, acts, onPick }: { rfpName: string | null; moves?: string[] | null; viewer: boolean; acts: boolean; onPick: (text: string) => void }) {
+function Empty({
+  rfpName,
+  rfpFullName,
+  moves: pageMoves,
+  viewer,
+  acts,
+  onPick,
+}: {
+  rfpName: string | null;
+  rfpFullName?: string | null;
+  moves?: string[] | null;
+  viewer: boolean;
+  acts: boolean;
+  onPick: (text: string) => void;
+}) {
   // A page with its own suggestions (D-193: the Overview's) gives them; elsewhere, the RFP's or the app's.
   const moves = pageMoves?.length
     ? pageMoves
@@ -745,9 +760,20 @@ function Empty({ rfpName, moves: pageMoves, viewer, acts, onPick }: { rfpName: s
     ? ["Where does this RFP stand?", "Which questions still need an answer?", "What's due this week?"]
     : ["What needs me today?", "Which RFPs are due next?", viewer ? "How have we answered SOC 2 questions before?" : "What's waiting on my review?"];
   return (
-    <div className="my-auto flex flex-col gap-3 py-6">
-      <p className="text-title font-semibold text-balance">{rfpName ? `What should we do on ${rfpName}?` : "What should we look at?"}</p>
-      <Suggestions aria-label="Suggested questions">
+    <div className="@container my-auto flex flex-col gap-3 py-6">
+      <p className="text-title font-semibold text-balance">
+        {rfpName ? (
+          <>
+            What should we do on {/* The short name in the dock; the whole name where the column has room for it (full size). */}
+            <span className={cn(rfpFullName && rfpFullName !== rfpName && "@xl:hidden")}>{rfpName}</span>
+            {rfpFullName && rfpFullName !== rfpName && <span className="hidden @xl:inline">{rfpFullName}</span>}?
+          </>
+        ) : (
+          "What should we look at?"
+        )}
+      </p>
+      {/* The suggestions wrap rather than run under the pane's edge. */}
+      <Suggestions aria-label="Suggested questions" className="w-full flex-wrap">
         {moves.map((m) => (
           <Suggestion key={m} suggestion={m} onPick={onPick} />
         ))}

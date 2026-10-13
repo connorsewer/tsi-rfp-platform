@@ -31,6 +31,8 @@ export interface ShellState {
   counts: RailCounts;
   rfpId: string | null;
   rfpName: string | null;
+  /** The RFP's whole name, for a pane wide enough to show it (Ask's empty state at full size). */
+  rfpFullName: string | null;
   itemId: string | null;
   itemTitle: string | null;
   jobs: string[];
@@ -111,6 +113,7 @@ export function shellState(db: Db, path: string, actorId: string | Viewer, acts?
     counts: railCounts(db, actorId, now, mine),
     rfpId,
     rfpName: rfp ? rfpShortName(rfp) : null,
+    rfpFullName: rfp?.rfp_name ?? null,
     itemId,
     itemTitle: item ? (item.title.length > 60 ? `${item.title.slice(0, 58).trimEnd()}…` : item.title) : null,
     jobs: running.map((j) => j.progress_message ?? `${label(j.kind)} running`),
