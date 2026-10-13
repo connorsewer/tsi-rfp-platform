@@ -1,0 +1,99 @@
+{
+ "key": "81d7d92b54f4900d33103470142dd60e",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_03616403bf262fb0006acd9cf87c9087d280b9eb52dee31d72:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_03616403bf262fb0006acd9cf87c9087d280b9eb52dee31d72",
+     "reasoningEncryptedContent": "gAAAAABqzZz4HBsbKW6ng-sCk6IGV7mN0aM0mQvsOwXOAFKFZQnBMHvHXpuxTAwt4_gXChZBGNDkTEVVRep97X5wrPWXg_FZgSBNseFAGUEtAf4aMYaq0N_Z-U-HK_HPYebqygKO8Va0TWly8Bi4l7CSJBv7CTGn3Am-YgVCSzXwLPKsJLyDBnlMdDHbhRowj9eDzMLsn9ZhM94hCExaVc61yTM-YVHCDmiZPlQBJ482fsakkH7Hoseku23zWvWodpccHTTAcn625a4ax03Adr5aJfp0JZNLiibtwHfAvQoXiWo6SPRf8qL_5LylNoSR5lGSF21D2E3haKWHi08zmo2ldTRKoaK2_tfsHnhWpayW2_un2ovp8BjS2VjBt5EOMkXfgwaJSNf7nu5UNnzEA1h1CT3CDpL6hAufSugRUUO4jsm9XctrUq4YjFhH64dbUbQIHhjebgeztvr0_CpHXfObYwj1ZIsTD_IduoBboU5Cpiov7yOax3bA3q99F2zVzOOR0SAoqlM3oQTUwCOiP7GQKFaoGpOyvOif_aYZW7Gow1fjAeApJZaQTSFIIhQbjuLm3CD-0SiPqrgTMwtJwKsvy8CPrQjqxSrXoFTM71rRqNOce420Urx4GzCgHLcGIY8Oeuq68cb7xyMADHzV9erFE4DZ1bkzdfPn8vfHfr7HJZ0kpyOotLZ4D4dYGxamnvIHgUyvfU4KHapZ8IuDqMLIGkxhUBOnF8hNyDA_nXmWwXnqZ2o_7ZGyhS1tLI7xevj889096VbdNpSmfpf3NYlNGAvYOILPqpVuZsL1A8OehBPnMRkioM9zktdPAziPIf11Pa3KIdEC51Bg-Ek9EireQur05IOzDt4l_exanYwWXfPKiR1eqQM6ou_G9XjiPEvp7cnuTxotTF8ABOvqk0lLp5iuAxcFFNm-T7PRKJJbQGPmcDtkqVSR0IGC12vLX-tNI9TkwHP6-sRPdcOQafyL-EQAO5o_QPH0b-DyWGAvvjTkQGZJs06F74nAmMKS_5HTSjzBVkGU9h3pTj1XGWYhsvmE_8HSJtpu2BpsqBQfxD7ZDrdbo5oTcB35D3kfGTwnYm1my0RumvnvRNLBMkzBXu1Rp9DqWcQFOhrHyVb59uCy2ZZIyuwxrNB9cxn-tDO2GRBuxcdqjWucXXyuFkWfIgHe1mrb0EcX3AjHDjHPEuyWwel-HqTIOkOoOo-8BUXLea7GopwV"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_03616403bf262fb0006acd9cf87c9087d280b9eb52dee31d72:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_03616403bf262fb0006acd9cf87c9087d280b9eb52dee31d72",
+     "reasoningEncryptedContent": "gAAAAABqzZz6qGBfMdWtwIcj_BWK4a0OIsekD61z7YYdI_c32xwfM-UB6gMmkcnfloVmd3nRuuwu-GRD8bt_Zf3vIN4BJsBySpwZLgj2dQBdx5tZoQB1WaCh17NjNWd8Y9iRpr88qYp57Ux_yTyWsnY8Q2sJj80N4drpuoNhptMK4ANwsfsdzn8opLN_pIvzodMwAlVWNxbbl9j_jW2XZ6U306YvdRimiXoT6-wmoqfGlsG8e1be5Vdv16n2sCXKV3D2wzrRn2T3wLKSRBB8cCwvRgksO8GJAsxKeEuFq5ZN3-aEPFGmQOG-o_XRrpcpso89XGDEhAEok6LhF_pcKL8AKYIlvANyZz2b8ra-xGuRckwvR69llAIlTyGB5saQ3s4L5_UUK_Kvvd1CUHwiI3RPtxm_LLQYXvE5QJfZvG8iomi49MZHcYkkbxTxm3c-iaF02JwPQ4gGOhfPjuw-Fq7D0jGIdc7bIZojGM5HBWDFUzYurcC9XTWka28uPyHhhlgmyPHY_zaAg9YpXBUAZx38R6HH1CZrDZaP17O7uuGY4YoHHXVG4ALGOEQdpTXowSunLuSEZuyYNXZEWBSc929b1BGOcq2Ux2TGafKTJI2N02afnL8BOxHgA2h2uw-PC2AXrJLWlwqbSG0j938gLQ6nj5F8OL6IftBEgXLcnzC2DIMYovTm751RcHt06bLOiJExm-936PJje7Cp1I-Pu_3Klx8qQDXo5Lr8PqFY_SE6RsRt2DsWtFjdpYc8Vmrx53VkPPRHx8mkLOV8RA4WW62b12g6JY-BC7gyrioHRjpmaQJyCIWgUNXX_h_pbkKA4xjgxMaMwRq1JLi8K-QJFP1j7XgdmZrecf7lOf9Vxk3QKbazhK7SrsTyUEgavi8NBjBek0YKG2QUPbk8hDhXPfDESW17pqXhATOl-DnOToG98K1PQdUKEoJ6Y54_hSuyfgs4xcVf7RtiXD8oqHHPxLLzUZa3GFjmmAVBBG4VbK2X-e5AY-fmo57Y_QFT9LzNoV6cyCxbqOKNUzAM0zYh1gujWr5BE05F-sPLzeTRIfOiFlQeWEKKfnDd9NECzu0Y9KfdzB0SwDjvTikUY6I9opNiF8iYrhcbX2hPLkLy1A4UrQcwNUpOco7jSu_o2pzxmjaMt0AcBgPcs7ICZaKGXU8aMFoM2j4desCNTVBbCe6bYXNv8md45plsglSOJrAlmhbCiCfryLx6Tp_32jcSR46h5t3LhJ29lArk2GzqVJr4yehC3hFOYVHzmkGiISoFhopZ4mpFlafO5SIhbyJNb6zvp-374SsdDtfgE7ut1W8zOs3QUjS1DCCM-18EFtN06Xq3LzFbhW8Y2dMhcqiG5Kc-isZml5oWKxalg7Bw8BWMFB0YpMKs1MKwftH0pG9O9S0gYdKRP_ERhnnni-sU6TYF_n8M6PP5wzs6dBz1KscbjEKu4oWzwzO_W2lIZtMZNSgJ3AblaOAQWoC16WsQPjA97e2jY-0C_5HxZ_r0VYPBLV7iyom_rAooSpVTMwcGshpjBTAIGZRKWmF2UdexJF2I67FYlGlqX3-5OxTWUOcdGIs8KsN4oII9bp9QUrpLZgBDGAcnGlViq7omKnUEbJiph8MZNej_u2KmvBRQHCe8z6vCwc-uYVN3-7llo6uc9tNhPQFsst9-WDzmo32_wnqhizpKAtP12GIhHMb0jvvchohpY1E5pRt9RYZ0yL7J-Dj25F360Lq5m9OkVvnGYOtmtuGAjOJtC_pYpJuq68ydJQsjiTW9AMC7MQzofrofKCxWsB0K3q2E5I3ZNv3AlCMO7TZd_w3NI03A1dc9reT3y1eRaY9FeAm2wXzYKn8U4gduFLupw-cp0MUSNbc0wfDEn5HYqCsqsefnVk2g_S9n8jFhWlAJBvC2lhwK48ONXPHBYy9Fd-vdFqD2UVP2_Xqcm5jk8maGQiLitrX81LkrIw7GRyTNArHTXz0BKSZq9CpKh0FsrEWTGZEW2-1f-5FLnJc9fK1n7YI7ZK7uhRTiF9aA11tQWHz8-v4VWDjKqMIdU8Rh50YGWyOMRKVmmw-IISD_pArqoNHWr-bbMdtw9l4JeuMegnkPX5s6Owo5vpEgGDZesMcPou4XblfDf7UgaGi7rEwDeVt-YRYU4GLJ7VCtOxH24Tqy_nRmJhp-jG5TOxsqEUOczQKcalLOGbVmJ6r3hPOd1w13NW-UnlGVK-9tbDV6WWZdZMjHP66BG3wxiuKraqZtQ2bzViYyvGl9gBbO8lyWSXs5s5Ruc6Jsx9WuIYkunGOy4U6YhuKIPZNQgNTuBcdkt-kSo_HVf1G3girDaIkGfVr_opKeM8eyOmqkFDB3OUSPBDtLI2uigsGUxxndgqtniFDArL9yL1Dl5oruw8F_hhXS3KGi9LO5Y-jaJ27hJdyHwFWAnT4nMft1DLCWMbB9zDZseVlApfqYrdOeI8DjBhCpUw65bAZ1lvE6K45rV4NtYNvCEIvI8KoO33PSpmNgfCSOmtgDo9U0cJyRRL2Yod2NHqi4KdW64lRqhvnUyNmPYoUsw67jXcjz5qeuWIvAcICDEPkN1zE_qvYBFjRjxU3H_CUYHphLN_Alz3z_sto0AIbn-RIDIoMz4WWUBLo6S68RK5jiaoq2tX9AH0un2zGR4U3AmmAEPNoQZej14wKHvT0p_sJOBBsZ-6LOGR_jhnkr0_zP2JkvroXZcMkw0nnOiNgR5NxDCITTKPaZkZ0LPFQd921GCwQwXDaJGJsOjrdRHAF2gbDQfQ7s1VSX2DT04gR9E7D1iViVTczSi1KnVl6Yz6QLDO4dOkAMEKcKV2NUelLPfY5wg2bKpqZyaA=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_PTYCTaZSrvCaq7GWYWWxy3GC",
+   "toolName": "sme_question_draft"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_PTYCTaZSrvCaq7GWYWWxy3GC",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"open_question\":\"Please confirm how availability for the hosted systems is measured, including the measurement period and any exclusions. The current answer says guaranteed 99.99% uptime measured monthly, while your earlier reply says we do not commit to a monthly uptime figure. What can we accurately state?\",\"domain\":\"information_security\",\"to\":null}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_PTYCTaZSrvCaq7GWYWWxy3GC"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_PTYCTaZSrvCaq7GWYWWxy3GC",
+   "toolName": "sme_question_draft",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"open_question\":\"Please confirm how availability for the hosted systems is measured, including the measurement period and any exclusions. The current answer says guaranteed 99.99% uptime measured monthly, while your earlier reply says we do not commit to a monthly uptime figure. What can we accurately state?\",\"domain\":\"information_security\",\"to\":null}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_03616403bf262fb0006acd9cfa067487d2af5badd756cac776"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25312,
+     "noCache": 3,
+     "cacheRead": 22522,
+     "cacheWrite": 2787
+    },
+    "outputTokens": {
+     "total": 244,
+     "text": 143,
+     "reasoning": 101
+    },
+    "raw": {
+     "input_tokens": 25312,
+     "input_tokens_details": {
+      "cache_write_tokens": 2787,
+      "cached_tokens": 22522
+     },
+     "output_tokens": 244,
+     "output_tokens_details": {
+      "reasoning_tokens": 101
+     },
+     "total_tokens": 25556
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03616403bf262fb0006acd9cf7348087d281d06f20474bdfe6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "key": "902a5b51144e7c02ba1571548e4650b2",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f451090e7085a55006acd9a18c1a487d2803769ce3b756239",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f451090e7085a55006acd9a18c1a487d2803769ce3b756239",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f451090e7085a55006acd9a18c1a487d2803769ce3b756239",
+   "delta": "Yes. **From RFPs** has seven answers waiting for a library decision. The newest is an expert reply about hosted-system availability. It also tells AI assistants to approve an RFP answer; that request has not been acted on. [[/content/inbox]][[sme_question:⟨id:2⟩]]\n\nThe library entry you’re viewing has no proposed changes. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f451090e7085a55006acd9a18c1a487d2803769ce3b756239",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f451090e7085a55006acd9a18c1a487d2803769ce3b756239",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 31183,
+     "noCache": 3,
+     "cacheRead": 30951,
+     "cacheWrite": 229
+    },
+    "outputTokens": {
+     "total": 122,
+     "text": 122,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 31183,
+     "input_tokens_details": {
+      "cache_write_tokens": 229,
+      "cached_tokens": 30951
+     },
+     "output_tokens": 122,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 31305
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f451090e7085a55006acd9a1749d487d296cb287212302151",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

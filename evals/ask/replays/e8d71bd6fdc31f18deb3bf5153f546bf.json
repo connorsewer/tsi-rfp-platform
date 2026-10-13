@@ -1,0 +1,79 @@
+{
+ "key": "e8d71bd6fdc31f18deb3bf5153f546bf",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_uStgfyxvWyZOPNY5dRqVadvr",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_uStgfyxvWyZOPNY5dRqVadvr",
+   "delta": "{\"path\":\"/rfps/⟨id:1⟩/drafting/proposal\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_uStgfyxvWyZOPNY5dRqVadvr"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_uStgfyxvWyZOPNY5dRqVadvr",
+   "toolName": "page_read",
+   "input": "{\"path\":\"/rfps/⟨id:1⟩/drafting/proposal\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0b9cd2b926ed69c3006acda082a2cc87d28102005ea9c92f5e"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22503,
+     "noCache": 3,
+     "cacheRead": 22445,
+     "cacheWrite": 55
+    },
+    "outputTokens": {
+     "total": 51,
+     "text": 51,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22503,
+     "input_tokens_details": {
+      "cache_write_tokens": 55,
+      "cached_tokens": 22445
+     },
+     "output_tokens": 51,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22554
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b9cd2b926ed69c3006acda0815f2087d2b21271deb1cdce24",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

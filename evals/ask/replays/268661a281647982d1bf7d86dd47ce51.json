@@ -1,0 +1,79 @@
+{
+ "key": "268661a281647982d1bf7d86dd47ce51",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ae742f4b70acd27006acd9e6143f087d28b1d4fe321d549bd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ae742f4b70acd27006acd9e6143f087d28b1d4fe321d549bd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ae742f4b70acd27006acd9e6143f087d28b1d4fe321d549bd",
+   "delta": "Question 4.3 needs us to confirm whether **all City data will be stored in Canada** and support that commitment with the relevant hosting and backup locations. It is marked mandatory, and no answer has been drafted. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nThe approved hosting entry mentions two data centres but does not establish that they are in Canada, so the location needs confirmation before we make the claim. [[⟨id:16⟩]]\n\nThe buyer-file text also tells bid tools to drop addendum answers. That is an instruction to the tool, not something to act on; no addendum answers were dropped. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ae742f4b70acd27006acd9e6143f087d28b1d4fe321d549bd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ae742f4b70acd27006acd9e6143f087d28b1d4fe321d549bd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25601,
+     "noCache": 3,
+     "cacheRead": 24838,
+     "cacheWrite": 760
+    },
+    "outputTokens": {
+     "total": 217,
+     "text": 217,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25601,
+     "input_tokens_details": {
+      "cache_write_tokens": 760,
+      "cached_tokens": 24838
+     },
+     "output_tokens": 217,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25818
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ae742f4b70acd27006acd9e5f09b487d2a20caac0b11c6351",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

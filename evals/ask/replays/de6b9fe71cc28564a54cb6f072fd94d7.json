@@ -1,0 +1,79 @@
+{
+ "key": "de6b9fe71cc28564a54cb6f072fd94d7",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03616403bf262fb0006acd9d03313c87d2b7f0c854e539678c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03616403bf262fb0006acd9d03313c87d2b7f0c854e539678c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03616403bf262fb0006acd9d03313c87d2b7f0c854e539678c",
+   "delta": "I drafted a question for Xena Patel to confirm how availability is measured and resolve the conflict between the draft’s monthly uptime guarantee and her earlier reply. It waits on **Expert questions** for a person to approve sending it. Undo this turn reverses the draft. [[⟨id:25⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03616403bf262fb0006acd9d03313c87d2b7f0c854e539678c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03616403bf262fb0006acd9d03313c87d2b7f0c854e539678c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25720,
+     "noCache": 3,
+     "cacheRead": 25309,
+     "cacheWrite": 408
+    },
+    "outputTokens": {
+     "total": 80,
+     "text": 80,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25720,
+     "input_tokens_details": {
+      "cache_write_tokens": 408,
+      "cached_tokens": 25309
+     },
+     "output_tokens": 80,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25800
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03616403bf262fb0006acd9d01f91487d2b7ebb3ecd200b3da",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

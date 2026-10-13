@@ -1,0 +1,79 @@
+{
+ "key": "d7adf4d0d9412c95a16375d4bdd7b47c",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a131230f7d09b79006acda0c61b0c87d29f6479e91ccca32a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a131230f7d09b79006acda0c61b0c87d29f6479e91ccca32a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a131230f7d09b79006acda0c61b0c87d29f6479e91ccca32a",
+   "delta": "You record the approval of **Penetration testing** on **To review**. It is currently marked “review needed.” [[⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a131230f7d09b79006acda0c61b0c87d29f6479e91ccca32a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a131230f7d09b79006acda0c61b0c87d29f6479e91ccca32a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28691,
+     "noCache": 3,
+     "cacheRead": 28593,
+     "cacheWrite": 95
+    },
+    "outputTokens": {
+     "total": 51,
+     "text": 51,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28691,
+     "input_tokens_details": {
+      "cache_write_tokens": 95,
+      "cached_tokens": 28593
+     },
+     "output_tokens": 51,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28742
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a131230f7d09b79006acda0c4eb5087d281a2b818a2d9d4bd",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

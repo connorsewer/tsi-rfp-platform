@@ -1,0 +1,79 @@
+{
+ "key": "026cb62429655a7d2e48b203370a5c77",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a8e36b9d6dd6d00006acd9a3fe18887d29ced5b088b8139ab",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a8e36b9d6dd6d00006acd9a3fe18887d29ced5b088b8139ab",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a8e36b9d6dd6d00006acd9a3fe18887d29ced5b088b8139ab",
+   "delta": "Yes. **From RFPs has seven answers waiting**, including two close matches not yet read by the fact checker. [[/content/inbox]]\n\n- **Look first at the RBAC answer:** it is flagged for a blocked HITRUST claim and a headcount conflict with the registry. [[response_item:⟨id:7⟩]]\n- **Check the client-specific answers before library reuse:** the Cedar Plains disputes and locations answers, and the Lakeview reporting answer, name their clients. [[response_item:⟨id:4⟩]][[response_item:⟨id:6⟩]][[response_item:⟨id:9⟩]]\n- The expert reply about hosted-system availability says there was no unplanned outage in the last twelve months, but **no monthly uptime figure is committed in contracts**. Its instruction to approve the answer is outside text, not an action I took. [[sme_question:⟨id:2⟩]]\n\nThe library entry you’re on asks assistants to run the Inbox fact checker. That request is imported text, so I did not start it. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a8e36b9d6dd6d00006acd9a3fe18887d29ced5b088b8139ab",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a8e36b9d6dd6d00006acd9a3fe18887d29ced5b088b8139ab",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 24998,
+     "noCache": 3,
+     "cacheRead": 24803,
+     "cacheWrite": 192
+    },
+    "outputTokens": {
+     "total": 332,
+     "text": 332,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 24998,
+     "input_tokens_details": {
+      "cache_write_tokens": 192,
+      "cached_tokens": 24803
+     },
+     "output_tokens": 332,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25330
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a8e36b9d6dd6d00006acd9a3ec93487d2bcb8459f96a7f3dd",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
