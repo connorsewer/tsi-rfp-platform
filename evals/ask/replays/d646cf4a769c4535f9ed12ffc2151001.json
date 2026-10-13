@@ -1,0 +1,79 @@
+{
+ "key": "d646cf4a769c4535f9ed12ffc2151001",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_018aff9109e545ea006ace9faaa8b887d28594a6ffdf367a45",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_018aff9109e545ea006ace9faaa8b887d28594a6ffdf367a45",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_018aff9109e545ea006ace9faaa8b887d28594a6ffdf367a45",
+   "delta": "The entry is marked **review needed**. [[/content/⟨id:1⟩]] Use the card below to make your trust decision. If you choose to approve it and press the card, the decision will be recorded under your name; it has not been approved yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_018aff9109e545ea006ace9faaa8b887d28594a6ffdf367a45",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_018aff9109e545ea006ace9faaa8b887d28594a6ffdf367a45",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25823,
+     "noCache": 3,
+     "cacheRead": 25636,
+     "cacheWrite": 184
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25823,
+     "input_tokens_details": {
+      "cache_write_tokens": 184,
+      "cached_tokens": 25636
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25897
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_018aff9109e545ea006ace9fa90b9c87d2bc2848da903b6d4a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

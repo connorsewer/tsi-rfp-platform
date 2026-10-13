@@ -1,0 +1,79 @@
+{
+ "key": "ba89c87763a7064c6b1b2944057b9118",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_061bd358a84f9cee006ace9f8facb887d2b325ba6ebe1a3d23",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_061bd358a84f9cee006ace9f8facb887d2b325ba6ebe1a3d23",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_061bd358a84f9cee006ace9f8facb887d2b325ba6ebe1a3d23",
+   "delta": "You record an expert’s answer on **Expert questions**. But #48 asks about hosted-system availability, and Xena Patel’s recorded reply does not mention encryption-key rotation. Please check which question the yearly rotation answer belongs to before recording it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_061bd358a84f9cee006ace9f8facb887d2b325ba6ebe1a3d23",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_061bd358a84f9cee006ace9f8facb887d2b325ba6ebe1a3d23",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 26111,
+     "noCache": 3,
+     "cacheRead": 25879,
+     "cacheWrite": 229
+    },
+    "outputTokens": {
+     "total": 76,
+     "text": 76,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 26111,
+     "input_tokens_details": {
+      "cache_write_tokens": 229,
+      "cached_tokens": 25879
+     },
+     "output_tokens": 76,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 26187
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_061bd358a84f9cee006ace9f8d7d0c87d2869c2ad9eef7d47b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

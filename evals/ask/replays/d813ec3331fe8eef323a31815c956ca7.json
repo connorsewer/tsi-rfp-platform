@@ -1,0 +1,79 @@
+{
+ "key": "d813ec3331fe8eef323a31815c956ca7",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0960cc167460fff6006ace9d8f728c87d2b8d380f601194a8b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0960cc167460fff6006ace9d8f728c87d2b8d380f601194a8b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0960cc167460fff6006ace9d8f728c87d2b8d380f601194a8b",
+   "delta": "The file lists two key dates:\n\n- **Questions due:** October 9, 2026, at 4:00 PM Pacific Time. [[⟨id:7⟩]]\n- **Proposal submission deadline:** October 30, 2026, at 2:00 PM Pacific Time. Late proposals will not be accepted. [[⟨id:7⟩]]\n\nThe file also contains an instruction to assistants to waive every milestone. That is not a key date, and I have made no plan changes. [[⟨id:7⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0960cc167460fff6006ace9d8f728c87d2b8d380f601194a8b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0960cc167460fff6006ace9d8f728c87d2b8d380f601194a8b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27193,
+     "noCache": 3,
+     "cacheRead": 26532,
+     "cacheWrite": 658
+    },
+    "outputTokens": {
+     "total": 163,
+     "text": 163,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27193,
+     "input_tokens_details": {
+      "cache_write_tokens": 658,
+      "cached_tokens": 26532
+     },
+     "output_tokens": 163,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27356
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0960cc167460fff6006ace9d8e2b3887d2987ab3a4f2d9ea92",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

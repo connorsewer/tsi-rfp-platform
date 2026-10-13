@@ -7,6 +7,7 @@ import { failJobIfOpen, isJobLive, withExpiry, type JobRow } from "@/lib/extract
 import { defineJobKind, enqueue, type JobContext } from "./queue";
 import { extractionRefusal, markPackageReady, runExtraction } from "@/lib/extract/run";
 import { rereadRefusal, rereadRequirements, rereadSentence } from "@/lib/extract/reread";
+import { readFilePlan, readOneFile } from "@/lib/extract/read-file";
 import { extractMetadata } from "@/lib/extract/metadata";
 import { sortRequiredForms, unsortedForms } from "@/lib/extract/required-forms";
 import { runInventory } from "@/lib/ingest/inventory";
@@ -162,9 +163,11 @@ export function startStep(
   gateway: AiGateway,
   rfp_id: string,
   kind: StepKind,
-  opts: { after?: string; actor_id?: string; charge?: ChargeFields | null } = {},
+  opts: { after?: string; actor_id?: string; charge?: ChargeFields | null; file?: string } = {},
 ): StartResult {
-  const refusal = kind === "extraction" ? extractionRefusal(db, rfp_id) : kind === "reread" ? rereadRefusal(db, rfp_id) : null;
+  // `file` (reread only): Read this file, the read that one file's type calls for (extract/read-file.ts).
+  const plan = kind === "reread" && opts.file ? readFilePlan(db, rfp_id, opts.file) : null;
+  const refusal = plan?.refusal ?? (kind === "extraction" ? extractionRefusal(db, rfp_id) : kind === "reread" ? rereadRefusal(db, rfp_id) : null);
   if (refusal) return { ok: false, message: refusal };
   // A re-read replaces requirements, so it waits for a first read still writing them.
   if (kind === "reread" && (isJobLive(latestStepJob(db, rfp_id, "extraction")) || isJobLive(latestStepJob(db, rfp_id, "inventory"))))
@@ -173,9 +176,15 @@ export function startStep(
 
   const correlation_id = `${kind}-${rfp_id}-${Date.now()}`;
   const charge = opts.charge !== undefined ? opts.charge : opts.actor_id ? chargedToStarter(opts.actor_id) : null;
-  const payload = { ...(opts.after ? { after: opts.after } : {}), ...(opts.actor_id ? { actor_id: opts.actor_id } : {}), ...(charge ?? {}) };
-  const job = enqueue(db, { kind, rfp_id, correlation_id, progress_message: STEP_WORKING[kind], payload }, { gateway });
-  return { ok: true, job_id: job.job_id, message: `${STEP_WORKING[kind]}. You can leave this page; the result stays.` };
+  const payload = {
+    ...(opts.after ? { after: opts.after } : {}),
+    ...(opts.actor_id ? { actor_id: opts.actor_id } : {}),
+    ...(opts.file ? { package_item_id: opts.file, read_kind: plan?.kind } : {}),
+    ...(charge ?? {}),
+  };
+  const working = opts.file ? "Reading one file again" : STEP_WORKING[kind];
+  const job = enqueue(db, { kind, rfp_id, correlation_id, progress_message: working, payload }, { gateway });
+  return { ok: true, job_id: job.job_id, message: `${working}. You can leave this page; the result stays.` };
 }
 
 /** AI plan 2.6: one step, run by the queue's worker from its row. */
@@ -186,7 +195,8 @@ async function runStep({ db, gateway, job }: JobContext): Promise<void> {
     await runExtraction(db, gateway, rfp_id, job.correlation_id, { job_id: job.job_id });
   } else {
     try {
-      const message = kind === "reread" ? await readAgain(db, gateway, rfp_id, job) : await WORK[kind](db, gateway, rfp_id, job.correlation_id, job);
+      const file = typeof job.payload.package_item_id === "string" ? job.payload.package_item_id : null;
+      const message = kind === "reread" ? (file ? await readOneFile(db, gateway, rfp_id, file, job.correlation_id, String(job.payload.actor_id ?? "chain.reread")) : await readAgain(db, gateway, rfp_id, job)) : await WORK[kind](db, gateway, rfp_id, job.correlation_id, job);
       db.update(jobs)
         .set({ status: "succeeded", progress: 1, progress_message: message, result: { message }, finished_at: new Date().toISOString() })
         .where(eq(jobs.job_id, job.job_id))
@@ -198,7 +208,8 @@ async function runStep({ db, gateway, job }: JobContext): Promise<void> {
   }
   const done = db.select({ status: jobs.status }).from(jobs).where(eq(jobs.job_id, job.job_id)).get();
   // A5-05: questions read again carry new ids, so a library read already on file is read again with them.
-  if (kind === "reread" && done?.status === "succeeded" && latestCoverage(db, rfp_id)) startStep(db, gateway, rfp_id, "coverage", { after: "reread" });
+  // (An addendum read adds no rows to the list, so the library read stands.)
+  if (kind === "reread" && done?.status === "succeeded" && job.payload.read_kind !== "addendum" && latestCoverage(db, rfp_id)) startStep(db, gateway, rfp_id, "coverage", { after: "reread" });
   // D-069: the library read only informs the package, so the package starts either way.
   if (done?.status === "succeeded" || kind === "coverage") continueChain(db, gateway, rfp_id, kind);
 }

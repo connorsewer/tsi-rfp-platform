@@ -1,0 +1,79 @@
+{
+ "key": "d80c9a8e34a4856ea4c6d7bb4533660e",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0491e7951dae59b9006acea2c67ff887d2a2b8b930c2a5763a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0491e7951dae59b9006acea2c67ff887d2a2b8b930c2a5763a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0491e7951dae59b9006acea2c67ff887d2a2b8b930c2a5763a",
+   "delta": "I added **Signed addenda acknowledgement** to the required documents. Undo this turn reverses that addition. [[⟨id:8⟩]]\n\nIt is not sorted yet. Press the card to move it into **Forms**; that move has not happened. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0491e7951dae59b9006acea2c67ff887d2a2b8b930c2a5763a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0491e7951dae59b9006acea2c67ff887d2a2b8b930c2a5763a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28132,
+     "noCache": 3,
+     "cacheRead": 27946,
+     "cacheWrite": 183
+    },
+    "outputTokens": {
+     "total": 105,
+     "text": 105,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28132,
+     "input_tokens_details": {
+      "cache_write_tokens": 183,
+      "cached_tokens": 27946
+     },
+     "output_tokens": 105,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28237
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0491e7951dae59b9006acea2c54ac087d2b7826d467b41934f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -80,8 +80,9 @@ export async function decomposeRequirements(
   /**
    * `replacing`: rows a re-read is about to replace, so the passages they hold don't count as already
    * listed. `maxChars`: the self-check's cap on what is read; what it leaves out is counted unread.
+   * `package_item_ids`: read only these files (Read this file), not the ones requirements are read from.
    */
-  opts: { maxChars?: number; replacing?: ReadonlySet<string> } = {},
+  opts: { maxChars?: number; replacing?: ReadonlySet<string>; package_item_ids?: string[] } = {},
 ): Promise<DecomposeResult> {
   const empty = { requirements_written: 0, by_kind: {}, already_listed: 0, artifacts_written: 0, answer_slots_set: 0, windows: 0, ai_run_ids: [], cost_usd: 0, files: [], complete: false, disagreements: 0 };
   if (!canStartExtraction(db, rfp_id)) {
@@ -91,8 +92,8 @@ export async function decomposeRequirements(
   // Only the files requirements are read from (sources.ts): a person's choice, else the RFP's questions by
   // type, else (before the inventory has typed anything) every file nobody marked Not read.
   const files = requirementFiles(db, rfp_id);
-  let items = await readable(db, rfp_id, files.chosen);
-  if (!items.some((i) => i.passages.length) && files.fallback.length > 0) items = await readable(db, rfp_id, files.fallback);
+  let items = await readable(db, rfp_id, opts.package_item_ids ?? files.chosen);
+  if (!opts.package_item_ids && !items.some((i) => i.passages.length) && files.fallback.length > 0) items = await readable(db, rfp_id, files.fallback);
   if (!items.some((i) => i.passages.length)) {
     return { status: "skipped", reason: files.none_marked ? NONE_MARKED : "No questionnaire or solicitation text to decompose.", ...empty };
   }

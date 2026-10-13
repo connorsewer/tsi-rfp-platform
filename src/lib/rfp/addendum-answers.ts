@@ -99,10 +99,18 @@ const hasRead = (db: Db, package_item_id: string) =>
  * Reads each addendum not read yet for the buyer's answers (one fast call per window) and
  * stores them, checked against the file, as one event per addendum. Returns how many it read.
  */
-export async function readAddendumAnswers(db: Db, gateway: Pick<AiGateway, "generate" | "judge">, rfp_id: string, package_item_ids: string[], correlation_id: string): Promise<number> {
+export async function readAddendumAnswers(
+  db: Db,
+  gateway: Pick<AiGateway, "generate" | "judge">,
+  rfp_id: string,
+  package_item_ids: string[],
+  correlation_id: string,
+  /** `again`: a person asked for this file's read (Read this file), so a read already on file doesn't stop it. */
+  opts: { again?: boolean } = {},
+): Promise<number> {
   let read = 0;
   for (const package_item_id of package_item_ids) {
-    if (hasRead(db, package_item_id)) continue;
+    if (!opts.again && hasRead(db, package_item_id)) continue;
     const item = buildDocumentContext(db, rfp_id, { package_item_ids: [package_item_id] }).items[0];
     if (!item || !QA_HINT.test(item.pieces.join("\n"))) continue;
     const logged = openLogged(db, rfp_id);
@@ -116,6 +124,8 @@ export async function readAddendumAnswers(db: Db, gateway: Pick<AiGateway, "gene
         .all()
         .flatMap((r) => (r.label ? [[r.label.trim().toLowerCase(), r] as const, [fix(r.label)!.trim().toLowerCase(), r] as const] : [])),
     );
+    // Read again: an answer found before keeps its key, so one a person dropped or recorded stays handled.
+    const before = opts.again ? previousKeys(db, package_item_id) : new Map<string, string>();
     const answers: AddendumAnswer[] = [];
     const claimed = new Set<string>();
     const seen = new Set<string>();
@@ -148,7 +158,7 @@ export async function readAddendumAnswers(db: Db, gateway: Pick<AiGateway, "gene
         if (buyer_question_id) claimed.add(buyer_question_id);
         const req = a.about ? reqByLabel.get(a.about.trim().toLowerCase()) : undefined;
         answers.push({
-          key: randomUUID(),
+          key: before.get(k) ?? randomUUID(),
           package_item_id,
           file: item.display_name,
           locator: a.locator && locators.has(a.locator.trim()) ? a.locator.trim() : null,
@@ -187,6 +197,18 @@ export async function readAddendumAnswers(db: Db, gateway: Pick<AiGateway, "gene
     read++;
   }
   return read;
+}
+
+/** The questions of the latest read of one addendum, by their same-key, with the key each answer was given. */
+function previousKeys(db: Db, package_item_id: string): Map<string, string> {
+  const ev = db
+    .select({ metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.event_type, READ_EVENT), eq(workflow_events.related_object_id, package_item_id)))
+    .orderBy(desc(workflow_events.sequence))
+    .get();
+  const answers = (ev?.metadata as { answers?: AddendumAnswer[] } | undefined)?.answers ?? [];
+  return new Map(answers.map((a) => [sameKey(a.question), a.key] as const));
 }
 
 /** The answers the addenda give that nobody has recorded or dropped, newest file first. */

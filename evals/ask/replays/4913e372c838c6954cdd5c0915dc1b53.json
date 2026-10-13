@@ -1,0 +1,79 @@
+{
+ "key": "4913e372c838c6954cdd5c0915dc1b53",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_003f80efeb8408a3006acea28bbfd887d2992e48319979cdca",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_003f80efeb8408a3006acea28bbfd887d2992e48319979cdca",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_003f80efeb8408a3006acea28bbfd887d2992e48319979cdca",
+   "delta": "I drafted a question to Xena Patel about the breach-notification deadline and process for Cedar Plains question 34. It waits on Expert questions for you to approve sending it. [[⟨id:12⟩]][[/rfps/⟨id:1⟩/review]] Undo this turn reverses the draft."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_003f80efeb8408a3006acea28bbfd887d2992e48319979cdca",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_003f80efeb8408a3006acea28bbfd887d2992e48319979cdca",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28794,
+     "noCache": 3,
+     "cacheRead": 28450,
+     "cacheWrite": 341
+    },
+    "outputTokens": {
+     "total": 107,
+     "text": 107,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28794,
+     "input_tokens_details": {
+      "cache_write_tokens": 341,
+      "cached_tokens": 28450
+     },
+     "output_tokens": 107,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28901
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_003f80efeb8408a3006acea28a920087d28bba733f468f35a9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

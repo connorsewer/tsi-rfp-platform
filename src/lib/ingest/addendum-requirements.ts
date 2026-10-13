@@ -54,10 +54,18 @@ const hasRead = (db: Db, package_item_id: string) =>
  * stores what it asks that the RFP lacks. A label already on file is a change, which the
  * label match reports; boilerplate asks nothing. Returns how many files were read.
  */
-export async function readAddendumRequirements(db: Db, gateway: Pick<AiGateway, "generate">, rfp_id: string, package_item_ids: string[], correlation_id: string): Promise<number> {
+export async function readAddendumRequirements(
+  db: Db,
+  gateway: Pick<AiGateway, "generate">,
+  rfp_id: string,
+  package_item_ids: string[],
+  correlation_id: string,
+  /** `again`: a person asked for this file's read (Read this file), so a read already on file doesn't stop it. */
+  opts: { again?: boolean } = {},
+): Promise<number> {
   let read = 0;
   for (const package_item_id of package_item_ids) {
-    if (hasRead(db, package_item_id) || chosenFor(db, package_item_id)) continue;
+    if ((!opts.again && hasRead(db, package_item_id)) || chosenFor(db, package_item_id)) continue;
     const context = buildDocumentContext(db, rfp_id, { package_item_ids: [package_item_id] });
     const item = context.items[0];
     if (!item) continue;
