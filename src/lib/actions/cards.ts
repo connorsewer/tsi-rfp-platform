@@ -868,7 +868,7 @@ export async function cardViews(
                 ? refusal("role_super_admin")
                 : !mine
                   ? refusal("card_not_mine", { owner: makerOf(db, row.created_by) })
-                  : rfp && isClosed(rfp.lifecycle_state)
+                  : rfp && isClosed(rfp.lifecycle_state) && !def.closedOk
                     ? closedRefusal(rfp.lifecycle_state)
                     : null
         )?.message ?? null);

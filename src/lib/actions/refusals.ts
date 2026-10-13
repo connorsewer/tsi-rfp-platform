@@ -71,6 +71,21 @@ const VERSIONED: Record<string, string> = {
   bid_decisions: "the pursue decision",
   pre_decision_work_authorizations: "the work authorized before the decision",
   support_tier: "the support tier",
+  // The rest of wave 2b's always-human cards: a gate, an answer, Files and checks, closing, intake, Submit and Debrief.
+  requirement_gates: "the gate",
+  requirements: "the requirement",
+  response_items: "the answer",
+  package_items: "the RFP's files",
+  portal_checklists: "the Triage checks",
+  submission_method: "how it's submitted",
+  rfp_duplicates: "the RFPs it may duplicate",
+  intake_offers: "what the intake item offers",
+  rfp: "the RFP's stage",
+  final_qa: "final QA",
+  placement: "where the response meets it",
+  stage_checks: "the stage's checks",
+  outcome_records: "the recorded outcome",
+  outcome_notes: "the outcome read from the buyer's notice",
 };
 
 /** The first record a card read that has a different version now, as the app names it. */
