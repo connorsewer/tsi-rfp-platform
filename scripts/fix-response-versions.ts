@@ -19,6 +19,7 @@
  */
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
+import { recordEvent } from "@/lib/domain/events";
 import * as schema from "@/lib/domain/schema";
 
 function flag(name: string): string | null {
@@ -109,21 +110,19 @@ function main() {
         ...migrated.map((m) => ({ ...m, kept_response_item_id: null, reason: `The versions migration moved this answer from version ${m.from_version} to ${m.to_version}, because another row held version ${m.from_version}.` })),
       ];
       for (const e of events) {
-        db.insert(schema.workflow_events)
-          .values({
-            correlation_id: `review-${e.response_item_id}`,
-            rfp_id: e.rfp_id,
-            event_type: "response_item.renumbered",
-            actor_type: flag("actor") ? "user" : "system",
-            actor_id: actor,
-            previous_state: `version ${e.from_version}`,
-            new_state: `version ${e.to_version}`,
-            reason: e.reason,
-            related_object_type: "response_item",
-            related_object_id: e.response_item_id,
-            metadata: { requirement_id: e.requirement_id, from_version: e.from_version, version: e.to_version, kept_response_item_id: e.kept_response_item_id },
-          })
-          .run();
+        recordEvent(db, {
+          correlation_id: `review-${e.response_item_id}`,
+          rfp_id: e.rfp_id,
+          event_type: "response_item.renumbered",
+          actor_type: flag("actor") ? "user" : "system",
+          actor_id: actor,
+          previous_state: `version ${e.from_version}`,
+          new_state: `version ${e.to_version}`,
+          reason: e.reason,
+          related_object_type: "response_item",
+          related_object_id: e.response_item_id,
+          metadata: { requirement_id: e.requirement_id, from_version: e.from_version, version: e.to_version, kept_response_item_id: e.kept_response_item_id },
+        });
       }
     })();
   }

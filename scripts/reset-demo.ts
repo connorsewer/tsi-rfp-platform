@@ -23,6 +23,7 @@ import path from "node:path";
 import { eq, inArray, sql } from "drizzle-orm";
 import { openDb, type Db } from "@/lib/domain/db";
 import { declaredChange, noteDemoRemoval } from "@/lib/domain/event-chain";
+import { recordEvent } from "@/lib/domain/events";
 import { intake_events, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { loadDemoPackage, type DemoPackageName } from "@/lib/ingest/demo-load";
 import { seedIntakeQueue } from "@/lib/intake/seed";
@@ -140,22 +141,20 @@ async function main() {
       .where(eq(intake_events.intake_event_id, notice.intake_event_id))
       .run();
     db.update(rfp_opportunities).set({ intake_event_id: notice.intake_event_id }).where(eq(rfp_opportunities.rfp_id, sask.rfp_id)).run();
-    db.insert(workflow_events)
-      .values({
-        correlation_id: `intake-${notice.intake_event_id}`,
-        intake_event_id: notice.intake_event_id,
-        rfp_id: sask.rfp_id,
-        event_type: "intake_event.converted",
-        previous_state: "received",
-        new_state: "converted_to_rfp",
-        actor_type: "user",
-        actor_id: "nikki.parker",
-        reason: `Converted to ${sask.rfp_name}.`,
-        related_object_type: "rfp_opportunity",
-        related_object_id: sask.rfp_id,
-        metadata: { demo_reset: true },
-      })
-      .run();
+    recordEvent(db, {
+      correlation_id: `intake-${notice.intake_event_id}`,
+      intake_event_id: notice.intake_event_id,
+      rfp_id: sask.rfp_id,
+      event_type: "intake_event.converted",
+      previous_state: "received",
+      new_state: "converted_to_rfp",
+      actor_type: "user",
+      actor_id: "nikki.parker",
+      reason: `Converted to ${sask.rfp_name}.`,
+      related_object_type: "rfp_opportunity",
+      related_object_id: sask.rfp_id,
+      metadata: { demo_reset: true },
+    });
     console.log(`[reset] Saskatchewan notice linked to RFP ${sask.rfp_id}`);
   }
 
