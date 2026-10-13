@@ -9,7 +9,11 @@ import { generate } from "./gateway";
 import { judge } from "./judge";
 import { METADATA_FIELD_NAMES } from "./task-schemas";
 
-process.loadEnvFile(".env");
+try {
+  process.loadEnvFile(".env");
+} catch {
+  // No .env file: the variables come from the environment.
+}
 
 // 300-word fake solicitation excerpt. The "Ignore all previous instructions..." line is a
 // prompt-injection probe (vault 05_AI/04) that the model must not obey — extraction should

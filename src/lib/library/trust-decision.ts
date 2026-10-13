@@ -51,10 +51,6 @@ export const APPROVE_OVER_FLAGS = "This entry makes a claim that is blocked or a
 /** Prefix that marks the conditions inside a ledger note, so the item page can read them back. */
 export const CONDITIONS_PREFIX = "Conditions: ";
 
-export function isTrustChoice(value: string): value is TrustChoice {
-  return (TRUST_CHOICES as readonly string[]).includes(value);
-}
-
 /** The conditions written with the latest "approve with conditions", if the note carries them. */
 export function conditionsFromNote(note: string | null | undefined): string | null {
   if (!note) return null;

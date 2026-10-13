@@ -4,7 +4,6 @@
  * record them. AGENTS.md rule 12: actor and rationale on every human decision.
  */
 export const DEMO_ACTOR_ID = "nikki.parker";
-export const DEMO_ACTOR_TYPE = "user" as const;
 
 /**
  * The scope that sees the whole team's queue on Today (every act, the keeper's library and
