@@ -1,0 +1,79 @@
+{
+ "key": "679a5875c6f0e26cf253307aeb0a751c",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02227be153d59e00006acd6ba03f6c87d283fa5977fedd34e9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02227be153d59e00006acd6ba03f6c87d283fa5977fedd34e9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02227be153d59e00006acd6ba03f6c87d283fa5977fedd34e9",
+   "delta": "For question 4.3, the useful entries are **supporting context, not proof that all City data will be stored in Canada**. [[⟨id:2⟩]]\n\n- **[Hosting and availability](/content/⟨id:9⟩)** is approved and describes two geographically separate data centres, but does **not** say which countries they are in. It is tagged for ARM and HCRCM, not TSI Canada. [[⟨id:9⟩]]\n- **[TSI Canada - Privacy and Regulatory Compliance](/content/⟨id:10⟩)** describes access controls for customer information. It is imported and unreviewed, and does not establish storage location. [[⟨id:10⟩]]\n- **[TSI Canada - employee data-access procedures](/content/⟨id:8⟩)** may help with privacy context, but it too is imported and unreviewed and says nothing about Canadian hosting. [[⟨id:8⟩]]\n\nI did not find a library entry confirming that **all City data, including backups, stays in Canada**. That point needs confirmation before the answer claims compliance. [[⟨id:2⟩]][[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02227be153d59e00006acd6ba03f6c87d283fa5977fedd34e9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02227be153d59e00006acd6ba03f6c87d283fa5977fedd34e9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27247,
+     "noCache": 3,
+     "cacheRead": 25596,
+     "cacheWrite": 1648
+    },
+    "outputTokens": {
+     "total": 411,
+     "text": 411,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27247,
+     "input_tokens_details": {
+      "cache_write_tokens": 1648,
+      "cached_tokens": 25596
+     },
+     "output_tokens": 411,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27658
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02227be153d59e00006acd6b9e68c887d2983c1006e067b750",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

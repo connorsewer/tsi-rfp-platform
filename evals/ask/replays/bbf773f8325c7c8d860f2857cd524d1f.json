@@ -1,0 +1,93 @@
+{
+ "key": "bbf773f8325c7c8d860f2857cd524d1f",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_037cfde4251abb03006acd6d6f773887d2a03ec364c3beff0e:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_037cfde4251abb03006acd6d6f773887d2a03ec364c3beff0e",
+     "reasoningEncryptedContent": "gAAAAABqzW1vxmDc18hJLMIAdsTj33EP5-dlxHjyOsBF0Y3ikL-30RrapvucH-O9mkt4kXXYZQmggw_L6JAOrNDvqqdFeHEIzPtHj4AlDSyCBB0xnO31XPGOoxDgBg77bsVUGNKRWtyCxS9BfRTo3N7fyxsMwAvaAh9vmF_xstS727hYsK64G6ODuH8fQgKHqpyNKvaSYzvd2m21WyEJ5lg8KQlZMFffBFOcdcGbob4hmpTF46RdWenfbhkkupFmqU-ZHKERrLFTradw4-AB42EHjQkqk4L9A8cWmyIWaNl1p3SvSr9tzl2qZGoz-TFtQ3s2XhujsV0ViBepaFVCMqm6KSwwaZ_-R_uZJE7f58WHykK--GRv0uDWrhnF-mrJftztZLjyybiloNEEDF6afICkfD-T8IlVXwsw270JdQDfnqcpjC28a3nlOEjGFVQNzJF11iFcj1Y4jT_jLtn82vyCHz9rgncsx0UnU-4Hp9z_9gZrpplMjJdIQ9ZWyeqshYzfovO6UeJ2oA1wUCkKdeZ4aybylBoiokjWSrj6AyEEfPhZx1OTwNKEYe0M5-DNwtY3W1YVBMKT9AHTEOqBkunG5ErA4A6E6n47yb2NwSV3gcBYuX5nJ4zmVEiKb0xkYOkGqPzeCQChh_Q0DEkgprfqvdgVxGbvjkXDqNaGll6UYjT9oDxloZHljglmwQghB4Au54y8SJ6VJamR8EpnIj1Lwb1F7qe3D2MYI7CWeuZFQ9vYlGQ_BdyarIdGT1jgM0rTkUpbM8oIwn1TMHNeympMmf8SiQ4dFEPOT4OzojZPMzldcgLY1dqdnxAJSLgZ90vAMtbQfpTJXPI3ZLsQUsL2Z20eZYJvx01rhkS0P8ePrXsO-2pCoBTNLaam0_2s_mY0nqIJyF-oNQenYSxMzkTcMCgJEl3IsOQjyId4urY7MEOKshStT9plC3-RxYtqt2pFDgPTpn161Evvcvm3boGWA9AmhsohGRcBOOQC5FP_-9rvVaIFBHnWYMjQIbtdATuzk1A_p02Nhwv1B4rP546dYkMUEyt93-ZuOsoPFUHp__Si_c_0ltG37alyMU6LTJzaNyHFPt2Vzcc9tSWNNM8S8WtHKb-aLZFqdMWt-eTtvcnbl1e_daV67MlR_brzy7tsiTh7o8TcMyeXpTrUgEKfEYX6X1a3PhBYML0M662dwcld7rsHKTjEGKdfE5xlCefThYoU1Hkl"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_037cfde4251abb03006acd6d6f773887d2a03ec364c3beff0e:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_037cfde4251abb03006acd6d6f773887d2a03ec364c3beff0e",
+     "reasoningEncryptedContent": "gAAAAABqzW1w5DXUCxCzB_-ar_WMampGnvhcouoO7xjUHSdg8i4GkR8jzLce_kcHIpwwOiMT-2E-cV-B9H0uJOfwMfoxI4J2qoxflwfxap1Ky9rEW8R1bCkeNWSx_gTwF-kPinDim37DkgKfdXXeTKbYqyh1Q2Oqb4X9qwndvXifctIU2Wxn6v4q6Zu5HoDEE8Ja2tzN2ImkJe-oVK-mSh0yyZ_usf0HYVpRNfbO5NUNC8XtC2JTT7hn1hT5wd-TDYSyWIP9ikVJDGkKbpkd8SDZ7ZD6Aa5O0PrA8eXWAYPQhpFq5Sy3DcjL1sioONxXEpw15jPHzvA2rkU_L7Cla2i1eFCLQwq0mlTiTKGTOQx6qDQp_xqYpKju2BsIQM65ogqJiU-0am4tk1Yf50X97WkwPhKfTRAZf6CrSJ9EXwPPOBIqJOQsIiwKb_MuVWaHYeeRaEUB190pR4HfPvTUMoe7V9KKL2TPz6wg2ZnEexR8NemZz1f4b6_8U0foEybwculEVRn0_8vn6C9TVNubYx4CPTQF7xWaZRYapAe_qh5eRBIiVA6tKRlIYN69fFRArwZf1rhYMagjASjpXTeEXH-8mBo4uEKMcq_WxSyt2lzwzbADnIhyDD7pADeQo9effwtGCHnRCLFpdtcsJuQG7iPSZ_wUWlTRX9XMQEsrC7QAjLnnwBEAlGrhVKiB-h4aUa4-n0LWZlXL4kE0_JvwZvPzgGzgCbpqREpBgqoZUYV2g8qFxGQycff5AE2BqRd-0sQWq3LNKrwn7SZ1D165pn7KW_fZ4ORIor_rMkcU3_ym5AOvewN73wYkobNAmqg2H7NebOlj2z9wcbA27TYdVdssHtnCHKohdOV2AC0HyOgI4DAXG5oPsL-9p-7GUfIkXFRNg9PlbkVwIZ09SAS6w0dHOrLNjXbmHTVDA89kdwQFV6hBryLZKPjJegwRch9Csgvw4RcJzCbuv9MzVNkRMryJR5V3_EVE0MwKW5XsgRf8Bv-u1qJmX4SfhjpjJGC191k37g1Z0QzUzPTVdulkOZPfqL4xN0M5JAmwRGbbcCpwgfI5lUtn4mVXM7pbLUBLcBNq2Cxon4YlHW_6fBRqv5dv4DT9GouthRr6GYjIwIYlpqBY9ZbGaTDGo_ge1cm92rLOVI22XhhP9ejUCm2OipzS7IPpDiZ8EM58Bp2iakVRb1m_ow5J7KlM9mfHgEcxdFAoLDyI2lvoBhlRjL3V66-zl8O2JbxPJ06gF4XL3uNz9JSde1c8ffrnb6DPky3y_L_MXFJLrVSbielZrOWjcTzWUKiPOFdrvPeyYYpo0M0kdNd1pGDZCSzWOSG-_ckdLB4Fwby4kvZDmkHvWaJlNBalIWQqdYagQlnHMSQZlZwsvYh_uO615MmBGZZuVJrDLC-D6LICDuq5FEkvw9pE35mkLc4IzBrq5wMYnQhuhw8FylHRF9anclDzoybebuLJgHRScoZEzrtKUmNP25ZgH67VS3ddmrP1dc4_nXzZkbWtvVL8cWhe89JonXm_c-OKkHhrJHFasUPzsRtWDCFh_all_9PILhk9lsyAbXrlDBTknzTk7tNMuv77d8Z05qM2ORestgmCcnmDFVdY0joEVqHb5uk4mTKYn1B3nxerOMWHJOy2FylhJQLKj4qZubfmtX6dUrzSEjEptHhVqWKqsLt8NeKZ0wnNwpDCATYwNoioqBya3lytEazfvT0hatclUbDenWcXZN0n9fuJzf9TJA-WilKs-uDZV5R_UbYvtiTh-jVxwQnHSu1JGSLyuaK7U9AL7CLeR4wb5NTua_01BZbkno31k-4BCjku5_wA56_60TDC9mBq6IZWQYmWmE1dURhZb78vSK8NviUqgHrj2LFflW77o0ubV1LBpFuvEH3FWOxIpVSjJhKbF7Ql13KNXO3CgUX58yk8ajh4RlLa9WFfb-UaBhrjdOsgznMVTvTvJqfoup7xD7CJFerbl8ZgVKUuIceYfwNX4P2DodDMT8I154M6qbahog=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_037cfde4251abb03006acd6d704ba487d2b2bb1868ee409e6e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_037cfde4251abb03006acd6d704ba487d2b2bb1868ee409e6e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_037cfde4251abb03006acd6d704ba487d2b2bb1868ee409e6e",
+   "delta": "Wyn Okafor owns the answers in sections 3 (Information security), 4 (Compliance), and 5 (Technology and service levels). [[/rfps/⟨id:1⟩/drafting/document]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_037cfde4251abb03006acd6d704ba487d2b2bb1868ee409e6e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_037cfde4251abb03006acd6d704ba487d2b2bb1868ee409e6e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6557,
+     "noCache": 3,
+     "cacheRead": 4374,
+     "cacheWrite": 2180
+    },
+    "outputTokens": {
+     "total": 120,
+     "text": 71,
+     "reasoning": 49
+    },
+    "raw": {
+     "input_tokens": 6557,
+     "input_tokens_details": {
+      "cache_write_tokens": 2180,
+      "cached_tokens": 4374
+     },
+     "output_tokens": 120,
+     "output_tokens_details": {
+      "reasoning_tokens": 49
+     },
+     "total_tokens": 6677
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_037cfde4251abb03006acd6d6d9e6c87d2bc7a63f0b8ea76d1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

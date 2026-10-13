@@ -1,0 +1,73 @@
+{
+ "key": "8f712ac462e9b40b28998067a0c22ae7",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a297f0ebed527bb006acd6d8bda5887d2adda38f19b37c5e5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a297f0ebed527bb006acd6d8bda5887d2adda38f19b37c5e5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a297f0ebed527bb006acd6d8bda5887d2adda38f19b37c5e5",
+   "delta": "The app shows a team time zone, not a personal time-zone setting. It is currently **America/Chicago**. [[/settings]] A super admin changes team settings on **Team**. [[/settings]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a297f0ebed527bb006acd6d8bda5887d2adda38f19b37c5e5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a297f0ebed527bb006acd6d8bda5887d2adda38f19b37c5e5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11435,
+     "noCache": 3,
+     "cacheRead": 11339,
+     "cacheWrite": 93
+    },
+    "outputTokens": {
+     "total": 47,
+     "text": 47,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11435,
+     "input_tokens_details": {
+      "cache_write_tokens": 93,
+      "cached_tokens": 11339
+     },
+     "output_tokens": 47,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11482
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a297f0ebed527bb006acd6d8b48b087d2bf158f526c6d4c62",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "key": "c3374614be8c71b7cd708915d2c87a3b",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_085a193f1fa122bb006acd6c11740c87d2858ff2c7a8ae25a8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_085a193f1fa122bb006acd6c11740c87d2858ff2c7a8ae25a8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_085a193f1fa122bb006acd6c11740c87d2858ff2c7a8ae25a8",
+   "delta": "Q&A shows no questions waiting to be sent, so there’s nothing listed to mark sent. [[/rfps/⟨id:1⟩/qa]] You record sent buyer questions on Q&A."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_085a193f1fa122bb006acd6c11740c87d2858ff2c7a8ae25a8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_085a193f1fa122bb006acd6c11740c87d2858ff2c7a8ae25a8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20400,
+     "noCache": 3,
+     "cacheRead": 20163,
+     "cacheWrite": 234
+    },
+    "outputTokens": {
+     "total": 66,
+     "text": 66,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20400,
+     "input_tokens_details": {
+      "cache_write_tokens": 234,
+      "cached_tokens": 20163
+     },
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20466
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_085a193f1fa122bb006acd6c100a1887d2913f3a43ae01d294",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "key": "7d02dc7869c7fd7393507e15722453d5",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0181f1b81b2d8774006acd6c25093c87d2b57be04ab51aa9a2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0181f1b81b2d8774006acd6c25093c87d2b57be04ab51aa9a2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0181f1b81b2d8774006acd6c25093c87d2b57be04ab51aa9a2",
+   "delta": "Added a draft question for the buyer: “What insurance coverage types and minimum limits do you require for this RFP, including any per-occurrence and aggregate limits?” It’s on Q&A, ready for you to send. Undo this turn reverses the addition."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0181f1b81b2d8774006acd6c25093c87d2b57be04ab51aa9a2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0181f1b81b2d8774006acd6c25093c87d2b57be04ab51aa9a2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20477,
+     "noCache": 3,
+     "cacheRead": 20162,
+     "cacheWrite": 312
+    },
+    "outputTokens": {
+     "total": 57,
+     "text": 57,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20477,
+     "input_tokens_details": {
+      "cache_write_tokens": 312,
+      "cached_tokens": 20162
+     },
+     "output_tokens": 57,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20534
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0181f1b81b2d8774006acd6c23c1dc87d2aebee6b227972f06",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

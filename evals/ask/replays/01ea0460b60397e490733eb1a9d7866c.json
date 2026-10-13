@@ -1,0 +1,79 @@
+{
+ "key": "01ea0460b60397e490733eb1a9d7866c",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08c54b2ec880ba60006acd6727751887d2a8e4d9c0a73be692",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08c54b2ec880ba60006acd6727751887d2a8e4d9c0a73be692",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08c54b2ec880ba60006acd6727751887d2a8e4d9c0a73be692",
+   "delta": "None of the 41 information-security library entries has an assigned owner. Xena Patel is the suggested owner for those entries, but that assignment has not been made. [[/content?topic=information_security]][[/content/owners]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08c54b2ec880ba60006acd6727751887d2a8e4d9c0a73be692",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08c54b2ec880ba60006acd6727751887d2a8e4d9c0a73be692",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 26188,
+     "noCache": 3,
+     "cacheRead": 20980,
+     "cacheWrite": 5205
+    },
+    "outputTokens": {
+     "total": 51,
+     "text": 51,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 26188,
+     "input_tokens_details": {
+      "cache_write_tokens": 5205,
+      "cached_tokens": 20980
+     },
+     "output_tokens": 51,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 26239
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08c54b2ec880ba60006acd6725bbc487d289291995b3dbdc68",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
