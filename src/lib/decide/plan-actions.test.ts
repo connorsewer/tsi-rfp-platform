@@ -167,10 +167,11 @@ describe("Confirm tier and plan on Ask's always-human card", () => {
           { value: "automated", label: "Automated", hint: "An asynchronous kickoff, lead oversight only, and template design." },
         ],
         suggested: "standard",
+        agrees: [],
         when: null,
       },
-      { name: "override_reason", label: "Why this differs from the suggestion", kind: "words", required: true, reasons: [], options: [], suggested: null, when: { field: "tier", differs: true } },
-      { name: "kickoff_waiver_reason", label: "Why there was no kick-off", kind: "line", required: false, reasons: [], options: [], suggested: null, when: null },
+      { name: "override_reason", label: "Why this differs from the suggestion", kind: "words", required: true, reasons: [], options: [], suggested: null, agrees: [], when: { field: "tier", differs: true } },
+      { name: "kickoff_waiver_reason", label: "Why there was no kick-off", kind: "line", required: false, reasons: [], options: [], suggested: null, agrees: [], when: null },
     ]);
   });
 

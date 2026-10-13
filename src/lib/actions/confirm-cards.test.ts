@@ -160,7 +160,7 @@ describe("the always-human card is made empty (contract 2, 3)", () => {
     const { db, rfp_id } = setup();
     const id = await minted(db, send as unknown as ActionDef, { rfp_id, entry_ids: ["e1", "e2"] });
     const view = (await cardViews(db, joanna, [joanna.correlation_id], lookup))[id];
-    expect(view.person).toEqual([{ name: "note", label: "What the reviewer should check", kind: "words", required: true, reasons: [...REASONS], options: [], suggested: null, when: null }]);
+    expect(view.person).toEqual([{ name: "note", label: "What the reviewer should check", kind: "words", required: true, reasons: [...REASONS], options: [], suggested: null, agrees: [], when: null }]);
     expect(view.items).toEqual({ name: "entry_ids", leave_out: false, label: null, list: [{ id: "e1", label: "SOC 2 Type II report" }, { id: "e2", label: "Business continuity plan" }] });
     const clean = await minted(db, approve as unknown as ActionDef, { rfp_id });
     const cleanView = (await cardViews(db, joanna, [joanna.correlation_id], lookup))[clean];

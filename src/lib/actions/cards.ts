@@ -129,7 +129,7 @@ export function askedNow(f: PersonField, values: Record<string, unknown>, offers
   if (typeof picked !== "string" || picked === "") return false;
   if (f.when.is) return f.when.is.includes(picked);
   const suggested = offers?.[f.when.field]?.suggested;
-  return !!f.when.differs && !!suggested && picked !== suggested;
+  return !!f.when.differs && !!suggested && picked !== suggested && !(offers?.[f.when.field]?.agrees ?? []).includes(picked);
 }
 
 /** What a field the person left empty, or wasn't asked, is sent to the act as, when its input needs a value: none of their words. */
@@ -429,7 +429,8 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
       // A field the card doesn't ask for now isn't the person's to send: what they typed before switching their pick is dropped.
       if (!askedNow(f, edited, now.offers)) delete edited[f.name];
       const value = edited[f.name];
-      if (value === undefined && f.kind && Object.hasOwn(EMPTY, f.kind) && !shape[f.name]?.safeParse(undefined).success) edited[f.name] = EMPTY[f.kind];
+      const kind = f.kind ?? "words";
+      if (value === undefined && Object.hasOwn(EMPTY, kind) && !shape[f.name]?.safeParse(undefined).success) edited[f.name] = EMPTY[kind];
       // A pick is one the card offered: a person, an RFP or a choice the record didn't offer can't be pressed in.
       const options = f.kind === "choice" || f.kind === "picks" ? optionsOf(f, now.offers) : null;
       const picked = f.kind === "picks" ? (Array.isArray(value) ? value : []) : [value];
@@ -742,6 +743,8 @@ export interface CardPersonField {
   reasons: readonly string[];
   options: readonly PersonOption[];
   suggested: string | null;
+  /** Picks the page counts as agreeing with the suggestion, such as a tier already assigned (`PersonOffer.agrees`). */
+  agrees: readonly string[];
   when: PersonField["when"] | null;
 }
 
@@ -790,7 +793,7 @@ function personOf(def: ActionDef, offers: ActionPreview["offers"]): CardPersonFi
   return (def.person ?? []).flatMap((f): CardPersonField[] => {
     if (f.kind === "leave_out" || offers?.[f.name]?.asked === false) return [];
     const offer: PersonOffer | undefined = offers?.[f.name];
-    return [{ name: f.name, label: f.label, kind: f.kind ?? "words", required: !!f.required, reasons: f.reasons ?? [], options: optionsOf(f, offers) ?? [], suggested: offer?.suggested ?? null, when: f.when ?? null }];
+    return [{ name: f.name, label: f.label, kind: f.kind ?? "words", required: !!f.required, reasons: f.reasons ?? [], options: optionsOf(f, offers) ?? [], suggested: offer?.suggested ?? null, agrees: offer?.agrees ?? [], when: f.when ?? null }];
   });
 }
 

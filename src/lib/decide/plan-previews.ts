@@ -279,7 +279,8 @@ export function confirmPreview(db: Db, i: { rfp_id: string }): Preview {
       [`rfp_state:${i.rfp_id}`]: rfp.lifecycle_state,
     },
     offers: {
-      tier: { suggested: t.suggested },
+      // A tier already assigned agrees with the record, as the page's form counts it: re-picking it isn't asked why.
+      tier: { suggested: t.suggested, ...(rfp.lifecycle_state === "tier_assigned" && t.tier && t.tier !== t.suggested ? { agrees: [t.tier] } : {}) },
       // Kick-off answers on the record: there is no kick-off to waive, and the page doesn't ask why.
       ...(t.kickoff ? { kickoff_waiver_reason: { asked: false } } : {}),
     },

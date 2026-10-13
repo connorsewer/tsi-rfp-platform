@@ -93,6 +93,11 @@ export interface PersonOffer {
   readonly suggested?: string | null;
   /** False leaves the field off the card, so it is never sent. */
   readonly asked?: boolean;
+  /**
+   * Picks the page counts as agreeing with the suggestion though they aren't it, such as a tier already assigned: a field
+   * asked when the pick `differs` isn't asked for these.
+   */
+  readonly agrees?: readonly string[];
 }
 
 /**

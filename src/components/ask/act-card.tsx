@@ -298,8 +298,8 @@ export function askedOn(field: CardPersonField, values: PersonValues, person: re
   const picked = values[field.when.field];
   if (typeof picked !== "string" || !picked) return false;
   if (field.when.is) return field.when.is.includes(picked);
-  const suggested = person.find((f) => f.name === field.when!.field)?.suggested;
-  return !!field.when.differs && !!suggested && picked !== suggested;
+  const choice = person.find((f) => f.name === field.when!.field);
+  return !!field.when.differs && !!choice?.suggested && picked !== choice.suggested && !choice.agrees.includes(picked);
 }
 
 /** Several links a press made, one per record or per owner, as Library used shows them: each named, with Copy, shown this once. */

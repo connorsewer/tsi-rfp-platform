@@ -11,6 +11,7 @@ const field = (name: string, kind: CardPersonField["kind"], extra: Partial<CardP
   reasons: [],
   options: [],
   suggested: null,
+  agrees: [],
   when: null,
   ...extra,
 });
@@ -72,6 +73,8 @@ describe("which fields the card asks for now", () => {
     expect(askedOn(override, {}, person)).toBe(false);
     expect(askedOn(override, { decision: "pursue" }, person)).toBe(false);
     expect(askedOn(override, { decision: "no_pursue" }, person)).toBe(true);
+    // A pick the page counts as agreeing (a tier already assigned) isn't asked why.
+    expect(askedOn(override, { decision: "no_pursue" }, [{ ...decision, agrees: ["no_pursue"] }, owner, override])).toBe(false);
     // No suggestion: nothing to differ from.
     expect(askedOn(override, { decision: "no_pursue" }, [{ ...decision, suggested: null }, owner, override])).toBe(false);
   });
