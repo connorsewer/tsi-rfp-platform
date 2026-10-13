@@ -331,7 +331,8 @@ export const READ_OPS: Op[] = [
       limit: z.number().int().min(1).max(200).optional(),
     },
     run: ({ db }, { limit = 50, ...filters }) => {
-      const r = countPastBids(db, filters, limit);
+      // D-132: a practice RFP's shipped pieces are never an agent's.
+      const r = countPastBids(db, { ...filters, noPractice: true }, limit);
       return {
         bids: r.bids,
         matching_pieces: r.pieces,
@@ -348,7 +349,8 @@ export const READ_OPS: Op[] = [
     kind: "read",
     input: { buyer: z.string().min(2), words: z.string().optional(), limit: z.number().int().min(1).max(200).optional() },
     run: ({ db }, { buyer, words, limit = 50 }) => {
-      const r = toldBuyer(db, buyer, words, limit);
+      // D-132: a practice RFP's shipped pieces are never an agent's, as in every other agent read.
+      const r = toldBuyer(db, buyer, words, limit, { noPractice: true });
       return {
         pieces: r.pieces,
         bids: r.bids,

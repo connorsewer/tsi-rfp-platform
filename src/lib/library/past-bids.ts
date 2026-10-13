@@ -1,6 +1,7 @@
 import type { Db } from "@/lib/domain/db";
 import type { Entity, LineOfBusiness } from "@/lib/domain/enums";
 import { rawClient } from "@/lib/retrieve/fts";
+import { notPracticeRaw } from "@/lib/tour/practice-scope";
 import { clientKey } from "@/lib/write/last-time";
 
 /**
@@ -20,6 +21,8 @@ export interface PastBidFilters {
   /** YYYY-MM-DD, inclusive. */
   since?: string;
   until?: string;
+  /** D-132: leave out pieces from every practice RFP, as an outside agent reads (`agent/ops.ts`). */
+  noPractice?: boolean;
 }
 
 export interface PastBid {
@@ -85,6 +88,7 @@ function rows(db: Db, f: PastBidFilters): Row[] {
   if (f.line_of_business) add(`${LOB_OF} = ?`, f.line_of_business);
   if (f.since) add(`s.shipped_on >= ?`, f.since);
   if (f.until) add(`s.shipped_on <= ?`, f.until);
+  if (f.noPractice) where.push(`(s.rfp_id IS NULL OR ${notPracticeRaw("s.rfp_id")})`);
   const all = rawClient(db)
     .prepare(
       `SELECT s.shipped_answer_id, s.rfp_id, s.content_item_id, s.bid_key, s.buyer, ${ENTITY_OF} AS entity, ${LOB_OF} AS line_of_business, s.shipped_on, s.question, s.answer_text,
@@ -117,7 +121,7 @@ export function countPastBids(db: Db, f: PastBidFilters, listLimit = 50): PastBi
 }
 
 /** Everything TSI sent one buyer, newest first, with the filters' words if given. */
-export function toldBuyer(db: Db, buyer: string, words?: string, limit = 100) {
-  const all = rows(db, { buyer, words });
+export function toldBuyer(db: Db, buyer: string, words?: string, limit = 100, scope: Pick<PastBidFilters, "noPractice"> = {}) {
+  const all = rows(db, { buyer, words, ...scope });
   return { pieces: all.length, bids: new Set(all.map((r) => r.bid_key)).size, list: all.slice(0, limit) };
 }
