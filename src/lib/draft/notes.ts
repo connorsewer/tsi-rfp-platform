@@ -131,8 +131,3 @@ defineJobKind(NOTES_KIND, {
     return left.length ? { ...job.payload, only: left } : null;
   },
 });
-
-/** The latest apply run's batch, for "Review N changes". */
-export function latestNotesBatch(db: Db, rfp_id: string): string | null {
-  return latestJob(db, rfp_id)?.correlation_id ?? null;
-}

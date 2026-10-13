@@ -32,20 +32,6 @@ export const PLANNABLE_STATES = ["pursue_approved", "tier_assigned", "kickoff_pe
 /** The submission milestone is the deadline itself and is never moved by a model. */
 export const SUBMISSION_MILESTONE_TYPE = "submission";
 
-/**
- * Sections of `Project Plan for Kick-off Call.dotx`, in the template's order.
- * The plan page renders in this order so Nikki reads the screen the way she
- * reads the document.
- */
-export const KICKOFF_SECTIONS = [
-  "Project plan for kick-off",
-  "Kick-off questions",
-  "Proposal gaps and assignments",
-  "Required forms",
-  "Required approvals",
-  "Timeline",
-] as const;
-
 export interface GeneratePlanResult {
   status: "ok" | "skipped";
   reason?: string;

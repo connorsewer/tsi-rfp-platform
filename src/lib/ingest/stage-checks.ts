@@ -76,8 +76,6 @@ export const STAGE_CHECKS: Record<CheckStage, readonly StageCheckDef[]> = {
   ],
 };
 
-export const stageOfCheck = (key: StageCheckKey): CheckStage => CHECK_STAGES.find((s) => STAGE_CHECKS[s].some((c) => c.key === key))!;
-
 /**
  * Whether the portal checks apply. Only a method the RFP names without a portal turns them off:
  * nothing recorded yet, a portal or a mix of ways all keep them.

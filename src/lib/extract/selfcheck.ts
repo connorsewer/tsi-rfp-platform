@@ -9,10 +9,15 @@
  *   - unset — nothing external is called. Prints the built context sizes, then
  *     runs the deterministic stub so the tables and counts still print.
  */
-process.loadEnvFile?.(".env"); // AGENTS.md: keys live only in .env; standalone tsx scripts load it themselves.
+// AGENTS.md: keys live only in .env; standalone tsx scripts load it themselves.
+try {
+  process.loadEnvFile(".env");
+} catch {
+  // No .env file: the variables come from the environment.
+}
 import { desc, eq, like } from "drizzle-orm";
 import { openDb, type Db } from "@/lib/domain/db";
-import { extracted_fields, package_items, required_artifacts, requirement_gates, requirements, rfp_opportunities } from "@/lib/domain/schema";
+import { extracted_fields, required_artifacts, requirement_gates, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import type { AiGateway, AiTask, GenerateOptions } from "@/lib/ai-gateway/contracts";
 import type { AiProvider } from "@/lib/domain/enums";
 import { attestPackage } from "@/lib/ingest/portal-checklist";
@@ -130,11 +135,6 @@ function band(value: number): string {
 
 function count(values: string[]): Record<string, number> {
   return values.reduce<Record<string, number>>((acc, v) => ({ ...acc, [v]: (acc[v] ?? 0) + 1 }), {});
-}
-
-/** Package items are listed so a reader can see what the context was built from. */
-export function packageSummary(db: Db, rfp_id: string) {
-  return db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all();
 }
 
 main().catch((err) => {

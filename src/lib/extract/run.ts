@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { document_chunks, extracted_fields, jobs, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { isClosed, isLive } from "@/lib/rfp/lifecycle";
@@ -7,7 +7,7 @@ import { extractMetadata, type ExtractMetadataResult } from "./metadata";
 import { decomposeRequirements, type DecomposeResult } from "./requirements";
 import { assessGates, type AssessGatesResult } from "./gates";
 import { sortRequiredForms, unsortedForms, type SortResult } from "./required-forms";
-import { failJobIfOpen, startJob, withExpiry } from "./jobs";
+import { failJobIfOpen, startJob } from "./jobs";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 import { recordEvent } from "@/lib/domain/events";
 
@@ -173,16 +173,4 @@ export async function runExtraction(
   } finally {
     failJobIfOpen(db, job.job_id, "Extraction stopped without finishing.");
   }
-}
-
-/** Latest extraction job for the RFP, for the page's progress line. A stale `running` row reads as failed. */
-export function latestExtractionJob(db: Db, rfp_id: string) {
-  return withExpiry(
-    db
-      .select()
-      .from(jobs)
-      .where(and(eq(jobs.rfp_id, rfp_id), eq(jobs.kind, "extraction")))
-      .orderBy(desc(jobs.created_at))
-      .get(),
-  );
 }
