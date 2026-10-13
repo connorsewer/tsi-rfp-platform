@@ -12,6 +12,7 @@ import { CLOSED_STATES } from "@/lib/rfp/lifecycle";
 import { dayInZone, teamZone, zonedWallToUtc } from "@/lib/time/zone";
 import { CATEGORIES, summary, type Category, type PurgeReport } from "./summary";
 import { DAY_MS } from "@/lib/time/day";
+import { putSetting } from "@/lib/settings/put";
 
 export { CATEGORIES, CATEGORY_WORDS, summary, type Category, type PurgeReport } from "./summary";
 
@@ -165,10 +166,7 @@ export function purge(db: Db, opts: { now?: Date; dataDir?: string } = {}): Purg
   const ask = pruneAsk(db, now);
   const report: PurgeReport = { at: iso(now), removed, waiting, ask };
   const prior = state(db);
-  db.insert(settings)
-    .values({ key: STATE_KEY, value: { last: report, first_at: prior.first_at ?? report.at }, updated_at: report.at })
-    .onConflictDoUpdate({ target: settings.key, set: { value: { last: report, first_at: prior.first_at ?? report.at }, updated_at: report.at } })
-    .run();
+  putSetting(db, STATE_KEY, { last: report, first_at: prior.first_at ?? report.at }, report.at);
   const anything = Object.keys(removed).length || ask.turns || ask.conversations || ask.calls;
   if (anything)
     recordEvent(db, {
@@ -191,7 +189,7 @@ export function state(db: Db): State {
 /** A run that threw still counts as tonight's try, so a broken purge retries the next night, not every half hour. */
 export function noteFailedPurge(db: Db, now = new Date()): void {
   const value = { ...state(db), failed_at: iso(now) };
-  db.insert(settings).values({ key: STATE_KEY, value, updated_at: iso(now) }).onConflictDoUpdate({ target: settings.key, set: { value, updated_at: iso(now) } }).run();
+  putSetting(db, STATE_KEY, value, iso(now));
 }
 
 

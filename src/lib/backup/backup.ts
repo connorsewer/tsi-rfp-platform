@@ -10,6 +10,7 @@ import { recordEvent } from "@/lib/domain/events";
 import { settings, workflow_events } from "@/lib/domain/schema";
 import { dayInZone, teamZone, zonedWallToUtc } from "@/lib/time/zone";
 import { bucketConfig, getFile, list, putFile, remove, type BucketConfig } from "./s3";
+import { putSetting } from "@/lib/settings/put";
 
 const run = promisify(execFile);
 
@@ -121,7 +122,7 @@ export function backupState(db: Db): State {
 function saveState(db: Db, patch: State, now = new Date()) {
   const value = { ...backupState(db), ...patch };
   const at = now.toISOString();
-  db.insert(settings).values({ key: STATE_KEY, value, updated_at: at }).onConflictDoUpdate({ target: settings.key, set: { value, updated_at: at } }).run();
+  putSetting(db, STATE_KEY, value, at);
 }
 
 /** Whether tonight's run is due: past 3 a.m. on the team's clock and nothing made since. */

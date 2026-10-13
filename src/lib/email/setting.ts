@@ -3,6 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { people, settings } from "@/lib/domain/schema";
 import { mailer, siteUrl, type Env, type Mailer } from "./mailer";
 import { recordEvent } from "@/lib/domain/events";
+import { putSetting } from "@/lib/settings/put";
 
 /**
  * D-142. Whether the app emails people. One setting with an owner: Joana by default, changed by a
@@ -63,10 +64,7 @@ export function ownsEmail(db: Db, person_id: string): boolean {
 }
 
 function save(db: Db, next: Stored, actor_id: string, previous: Stored, what: string, now: Date) {
-  db.insert(settings)
-    .values({ key: KEY, value: next, updated_at: now.toISOString() })
-    .onConflictDoUpdate({ target: settings.key, set: { value: next, updated_at: now.toISOString() } })
-    .run();
+  putSetting(db, KEY, next, now.toISOString());
   recordEvent(db, {
     correlation_id: `email-${crypto.randomUUID()}`,
     actor_type: "user",
