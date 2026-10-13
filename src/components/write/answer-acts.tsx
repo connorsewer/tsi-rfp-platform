@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { ChevronDown, History, MessageCircleQuestion, Pencil, Undo2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
@@ -910,6 +911,7 @@ export function DraftThisAnswer({
   write,
   characterLimit,
   declined,
+  held,
 }: {
   rfpId: string;
   requirementId: string;
@@ -924,6 +926,8 @@ export function DraftThisAnswer({
   characterLimit: number | null;
   /** The saved decline, in words: why drafting stopped and when. */
   declined?: string | null;
+  /** D-196: the file whose requirements list waits on a person's confirm; drafting waits with it. */
+  held?: string | null;
 }) {
   const router = useRouter();
   const { asking, ask, closeAsk, seed, clearSeed } = useActs();
@@ -946,7 +950,7 @@ export function DraftThisAnswer({
     pending || writing
       ? []
       : [
-          { id: "draft", label: declined ? "Draft this answer again" : "Draft this answer", shortcut: "D", run: draft },
+          ...(held ? [] : [{ id: "draft", label: declined ? "Draft this answer again" : "Draft this answer", shortcut: "D", run: draft }]),
           { id: "write", label: "Write it yourself", shortcut: "W", run: () => setWriting(true) },
           { id: "ask", label: "Ask an expert", run: askNow },
         ],
@@ -957,7 +961,7 @@ export function DraftThisAnswer({
       {
         keys: "d",
         label: declined ? "Draft this answer again (press twice)" : "Draft this answer (press twice)",
-        enabled: !pending && !writing,
+        enabled: !pending && !writing && !held,
         run: () => twice("d", `Press D again to draft this answer${declined ? " again" : ""}.${costLine ? ` ${costLine}` : ""}`, draft),
       },
       { keys: "w", label: "Write it yourself", enabled: !pending && !writing, run: () => setWriting(true) },
@@ -987,6 +991,35 @@ export function DraftThisAnswer({
       Drafting: retrieving sources, then writing
     </p>
   );
+
+  // D-196: the question waits on a confirmed list, so Draft isn't offered; a person can still write it or ask.
+  if (held)
+    return (
+      <div>
+        <EmptyState
+          variant="panel"
+          className="py-6"
+          title="Drafting waits on the requirements list"
+          body={`This question was read from ${held}. It is drafted once someone confirms that file's list against the RFP. You can still write it yourself or ask an expert.`}
+          action={
+            <div className="flex flex-wrap items-center gap-2">
+              <Button variant="outline" render={<Link href={`/rfps/${rfpId}/requirements`} />} nativeButton={false}>
+                Confirm the list on Requirements
+              </Button>
+              <Button variant="outline" onClick={() => setWriting(true)}>
+                <Pencil aria-hidden />
+                Write it yourself
+                <KbdHint>W</KbdHint>
+              </Button>
+              <Button variant="outline" onClick={askNow}>
+                Ask an expert
+              </Button>
+            </div>
+          }
+        />
+        {sheet}
+      </div>
+    );
 
   if (declined)
     return (

@@ -77,7 +77,14 @@ for (const pane of [
 
 test("a list is confirmed once every kind is settled, under the person's name", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
+  // Draft waits for the list: no draft button on a held question, and a line saying why.
   await requirements(page);
+  const drafting = url.replace(/requirements$/, "drafting");
+  await page.goto(drafting);
+  await expect(page.getByText("Drafting waits on the requirements list.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Draft this answer" })).toHaveCount(0);
+
+  await page.goto(url);
   await expect(page.getByRole("button", { name: "Confirm this list" })).toHaveCount(0);
   await page.getByRole("button", { name: "10 to confirm kind" }).click();
   for (let left = 10; left > 0; left--) {
@@ -89,4 +96,7 @@ test("a list is confirmed once every kind is settled, under the person's name", 
   await page.getByRole("button", { name: "Confirm this list" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Confirm this list" }).click();
   await expect(page.getByText(/^Confirmed by .+ · /)).toBeVisible();
+  await page.goto(drafting);
+  await expect(page.getByRole("button", { name: "Draft this answer" })).toBeVisible();
+  await expect(page.getByText("Drafting waits on the requirements list.")).toHaveCount(0);
 });

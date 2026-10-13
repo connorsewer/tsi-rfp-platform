@@ -66,7 +66,7 @@ export async function answersPage(db: Db, rfp_id: string, viewer: { personId: st
   // D-196: the questions without a draft that wait on a person's confirm of their file's list.
   const holding = heldByList(db, rfp_id);
   const waitingRows = rows.filter((r) => filterOf(r) === "todraft" && holding.has(r.requirement_id));
-  const held = { count: waitingRows.length, files: [...new Set(waitingRows.map((r) => holding.get(r.requirement_id)!))] };
+  const held = { count: waitingRows.length, files: [...new Set(waitingRows.map((r) => holding.get(r.requirement_id)!))], selected: holding.get(selectedId) ?? null };
   const clean = cleanAnswerIds(db, rfp_id).length;
   const declines = draftDeclines(db, rfp_id);
   const perDraft = await estimatedDraftCostUsd(db, rfp_id);

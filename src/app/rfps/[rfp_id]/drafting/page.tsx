@@ -148,7 +148,9 @@ export default async function WriteAnswersPage({
     drafting && job
       ? `${(job.payload as { autopilot?: boolean }).autopilot ? "First drafts, started when the plan was approved: " : ""}${job.progress_message ?? "Starting"} (${Math.round(job.progress * 100)}%)`
       : remaining === 0
-        ? `Every question the library can answer has a draft${tail}`
+        ? held.count > 0
+          ? `${held.count === 1 ? "1 question waits" : `${held.count} questions wait`} on the requirements list${tail}`
+          : `Every question the library can answer has a draft${tail}`
         : `${remaining} without a draft${perDraft ? ` · about ${usd(perDraft * remaining)} for all` : ""}${tail}`;
 
   const r = detail.requirement;
@@ -465,6 +467,7 @@ export default async function WriteAnswersPage({
                     domains={domains}
                     askTo={askTo}
                     declined={declinedLine}
+                    held={held.selected}
                     askExpert={draftQuestion.bind(null, rfp_id)}
                     linkQuestion={approveQuestionDispatch.bind(null, rfp_id)}
                     write={writeAnswer.bind(null, rfp_id)}
