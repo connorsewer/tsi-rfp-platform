@@ -326,6 +326,7 @@ export async function runEditProposalSweep(db: Db, now: Date = new Date()): Prom
   const open = groups.filter((g) => g.expires_at > at).length;
   const message = `Compared ${countGrouped(answers.length, "edited answer")}. ${open ? `${countGrouped(open, "edit")} made again in more than one RFP.` : "No edit repeats across RFPs yet."}`;
   const record: SweepRecord = { message, compared: answers.length, groups };
+  // A finished row that holds the sweep's result, not work for the queue, so not `enqueue`.
   db.insert(jobs)
     .values({ kind: EDIT_SWEEP_KIND, rfp_id: null, correlation_id: `library-edit-sweep-${randomUUID()}`, status: "succeeded", progress: 1, progress_message: message, result: record, created_at: at, started_at: at, finished_at: at })
     .run();

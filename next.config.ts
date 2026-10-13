@@ -3,7 +3,9 @@ import type { NextConfig } from "next";
 /**
  * Sent with every response (D-052). Review links carry their token in the address, so no page
  * passes its address on to a site it links to, and no other site can frame a page to trick a
- * click. A full script policy waits until it can be tested against every page.
+ * click. The script policy is set per request by `src/lib/shell/csp.ts` (D-110). The static
+ * Content-Security-Policy here is a second header on purpose: its four directives stay enforced
+ * even while `CSP` is report-only, so turning reports on never loosens framing or form posts.
  */
 const SECURITY_HEADERS = [
   { key: "Referrer-Policy", value: "no-referrer" },

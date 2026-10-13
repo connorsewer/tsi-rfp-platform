@@ -1,8 +1,8 @@
 /**
  * D-181: parity is a build rule. Every exported server action serves a definition, so Ask, the
- * page and an outside agent run the same act, or it is left out here with the reason. Actions from
- * before WO-ask step 0a wait in `parity-baseline.ts` as "not yet"; `parity.test.ts` holds the tree
- * to all three lists.
+ * page and an outside agent run the same act, or it is left out here with the reason; `parity.test.ts`
+ * holds the tree to both. The "not yet" baseline the actions from before WO-ask step 0a waited on
+ * emptied with the conversion waves (12 Oct) and is gone: a new action is defined or excluded.
  */
 
 /** G-08: the platform's own controls are the operator's, by hand, never Ask's or an agent's. */
@@ -107,20 +107,18 @@ export const ASK_EXCLUDED: Record<string, string> = {
  * What the guard finds wrong, in words that say what to do. `actions` is the scan
  * (`scanServerActions`): each exported action, keyed "file name", with the definition it serves.
  */
-export function parityProblems(input: { actions: Record<string, string | null>; defined: ReadonlySet<string>; excluded: Record<string, string>; notYet: readonly string[] }): string[] {
-  const { actions, defined, excluded, notYet } = input;
-  const waiting = new Set(notYet);
+export function parityProblems(input: { actions: Record<string, string | null>; defined: ReadonlySet<string>; excluded: Record<string, string> }): string[] {
+  const { actions, defined, excluded } = input;
   const problems: string[] = [];
   for (const [key, served] of Object.entries(actions)) {
     if (served && !defined.has(served)) problems.push(`${key} serves "${served}", which no definition in lib/actions/registry.ts has.`);
-    if (served && (excluded[key] || waiting.has(key))) problems.push(`${key} is defined now: take it off ${excluded[key] ? "ASK_EXCLUDED" : "the baseline"}.`);
-    if (!served && !excluded[key] && !waiting.has(key))
+    if (served && excluded[key]) problems.push(`${key} is defined now: take it off ASK_EXCLUDED.`);
+    if (!served && !excluded[key])
       problems.push(`${key} has no definition. Define it with defineAction in lib/ and export it with serverAction("name", …), or list it in ASK_EXCLUDED with the reason.`);
   }
   for (const [key, reason] of Object.entries(excluded)) {
     if (!(key in actions)) problems.push(`${key} is in ASK_EXCLUDED but no longer exists.`);
     if (!reason.trim()) problems.push(`${key} is in ASK_EXCLUDED without a reason.`);
   }
-  for (const key of notYet) if (!(key in actions)) problems.push(`${key} is on the baseline but no longer exists: take it off.`);
   return problems;
 }

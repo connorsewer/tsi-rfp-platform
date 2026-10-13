@@ -104,6 +104,7 @@ function store(db: Db, rfp_id: string, record: Stored, message: string): void {
   const at = new Date().toISOString();
   db.transaction(() => {
     db.delete(jobs).where(and(eq(jobs.kind, REWORDED_KIND), eq(jobs.rfp_id, rfp_id))).run();
+    // A finished row that holds the result, not work for the queue, so not `enqueue`.
     db.insert(jobs)
       .values({ kind: REWORDED_KIND, rfp_id, correlation_id: `reworded-${randomUUID()}`, status: "succeeded", progress: 1, progress_message: message, result: record, created_at: at, started_at: at, finished_at: at })
       .run();
