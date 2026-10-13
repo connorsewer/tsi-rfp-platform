@@ -10,6 +10,7 @@ import { useKeys } from "@/components/shell/keymap";
 import { SuggestedPassesDisclosure, type GateRow } from "./suggested-passes";
 import { CitationList, Dock, RowLink } from "@/components/package/dock";
 import { formatDateTime } from "@/components/rfp/dates";
+import { monthDay } from "@/lib/format/date";
 import { label } from "@/components/rfp/labels";
 import { usePaletteActs } from "@/components/shell/palette-context";
 import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
@@ -490,7 +491,7 @@ function Detail({
             )}
             {g.proposed ? (
               <p className="text-meta text-muted-foreground">
-                Proposed by {g.proposed.by}, {formatDateTime(g.proposed.at, zone)}: &lsquo;{g.proposed.statement}&rsquo; Waiting on a super admin on{" "}
+                Proposed by {g.proposed.by}, {monthDay(g.proposed.at, zone)}: &lsquo;{g.proposed.statement}&rsquo; Waiting on a super admin on{" "}
                 <TextLink inline href="/content/facts">
                   Facts
                 </TextLink>
