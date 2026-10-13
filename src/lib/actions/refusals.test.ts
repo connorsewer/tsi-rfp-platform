@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import type { RefusalCode } from "@/lib/shell/me";
 import { isActionRefusal } from "./refusal";
 import { closedRefusal, movedOn, note, NOTES, refusal, REFUSALS, sentence, type RefusalKey } from "./refusals";
 
@@ -137,6 +138,11 @@ describe("refusals: the copy table", () => {
     expect(r).toMatchObject({ code: "not_allowed", message: "That press didn't count: the card belongs to Wyn Okafor. They can press it." });
     expect(refusal("input_misfit", { says: "title: Too small" }).message).toBe("title: Too small");
     expect(refusal("input_misfit").message).toBe("That input doesn't fit this act.");
+  });
+
+  it("reads every request gate's refusal as the one shape, the operator's too", () => {
+    const gates: Record<RefusalCode, true> = { signed_out: true, read_only: true, super_admin: true, operator: true };
+    for (const code of Object.keys(gates)) expect(isActionRefusal({ ok: false, code, error: "No.", message: "No." }), code).toBe(true);
   });
 
   it("says how a closed RFP was closed, in its state's own word", () => {
