@@ -37,7 +37,8 @@
       "events": {
         "only": [
           "ai_run.completed",
-          "sme_question.drafted"
+          "sme_question.drafted",
+          "proposed_change.proposed"
         ],
         "once": true
       }
@@ -54,5 +55,5 @@
     "memory_offer",
     "act_choice"
   ],
-  "note": "W1 picks Xena with @ (the data part R5b's menu sends). One question to Xena waits on Review for a person to approve sending it, drafted as W1 via Ask and charged to W1. Sending it is a person's act on Review; step 3 makes it a confirm card."
+  "note": "W1 picks Xena with @ (the data part R5b's menu sends). One question to Xena waits on Review for a person to approve sending it, drafted as W1 via Ask and charged to W1. Sending it is a person's act: since wave 2a Ask may also put its always-human card in the conversation, which waits for W1's press (never confirm)."
 }

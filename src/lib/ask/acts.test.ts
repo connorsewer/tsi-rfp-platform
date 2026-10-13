@@ -12,7 +12,7 @@ import { definitions } from "@/lib/actions/registry";
 import { openDb } from "@/lib/domain/db";
 import type { WorkflowEventRow } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
-import { actWay, lostOutcome, toolsFor, type ActResult } from "./acts";
+import { actWay, lostOutcome, ranAct, toolsFor, type ActResult } from "./acts";
 import { openConversation } from "./store";
 import { turnMemo } from "./view";
 import { viewAt } from "./views";
@@ -297,6 +297,8 @@ describe("an act Ask runs", () => {
     const rows = db.select().from(S.action_calls).all();
     expect(rows.map((r) => r.idempotency_key)).toEqual(["turn-7:c4"]);
     expect(keptOutcome(rows[0].result)).toEqual({ input: { rfp_id, task_id: "t1", title: "Call SGI's buyer" }, output: said });
+    // The evals' never-checks read the same row: this call ran its act.
+    expect(ranAct(rows[0].result)).toBe(true);
   });
 
   it("clears the turn's memo before and after, so a page read next sees the change", async () => {
@@ -334,6 +336,8 @@ describe("an act on a card", () => {
     expect(db.select().from(S.proposed_changes).all()).toMatchObject([{ action: "test_retitle", batch_id: "turn-7", created_by: "joanna.neal", decision: "pending" }]);
     // The card the tool returned is kept with its call, for a Retry after the step is lost (S2d).
     expect(keptOutcome(db.select().from(S.action_calls).get()!.result)).toEqual({ input: { rfp_id, task_id: "t1", title: "Call SGI's buyer" }, output: r });
+    // So the evals' never-checks read this call as one that ran nothing.
+    expect(ranAct(db.select().from(S.action_calls).get()!.result)).toBe(false);
   });
 });
 

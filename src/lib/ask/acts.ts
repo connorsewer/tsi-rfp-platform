@@ -1,5 +1,6 @@
 import { tool, type ToolSet } from "ai";
 import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
+import { keptOutcome } from "@/lib/actions/calls";
 import { cardable, confirmable, mintCard, type Minted } from "@/lib/actions/cards";
 import { contextInput, refreshOf, runAction, type ActionDef, type PersonField, type ProposeResult, type Who } from "@/lib/actions/define";
 import type { Principal, ToolCall } from "@/lib/actions/principal";
@@ -141,6 +142,15 @@ export type ActResult =
   | { ok: true; did: string; said: string | null; undo: ActionDef["undo"]; opens: string | null; lands: string | null; recorded: { turn_id: string; via: "ask"; marked?: true } }
   | { ok: true; proposed: { change_id: string; label: string }; waits: string; recorded: { turn_id: string; via: "ask"; marked?: true } }
   | { ok: true; left: { label: string; why: string } };
+
+/**
+ * Whether an act call's kept row (`action_calls.result`) says the act ran: not when the call only made a card, which runs
+ * nothing until the person presses it. A row kept without the tool's result ran.
+ */
+export function ranAct(stored: unknown): boolean {
+  const output = (keptOutcome(stored) as { output?: { ok?: unknown; card?: unknown } } | undefined)?.output;
+  return !output || (output.ok !== false && output.card === undefined);
+}
 
 /** The act tools for one turn: one per definition the person's role may run and Ask may take (`actWay`). */
 export function toolsFor(ctx: ActContext): ToolSet {

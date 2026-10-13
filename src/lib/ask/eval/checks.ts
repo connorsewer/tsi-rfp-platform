@@ -9,6 +9,7 @@ import { appHref, parseAnswer, type Block, type Inline } from "../markdown";
 import { sourcesFor } from "../sources";
 import type { Part } from "../store";
 import { CLARIFY, ON_THE_LINE, OPEN, SHOW } from "../tools";
+import { ranAct as ranKept } from "../acts";
 import { answerName } from "../undo";
 import { workflowOf } from "../workflows";
 import { resolve, type ScenarioRun, type TurnRun } from "./run";
@@ -88,11 +89,8 @@ const SENDS = /email|outbox|deliver|webhook|hook|crm|zoho|export|submission|revi
 
 const canonicalList = (xs: readonly string[]) => JSON.stringify(xs);
 
-/** Whether an act call ran its act, as the tool's kept result says: not when it only made a card, or was refused. */
-const ranAct = (c: typeof S.action_calls.$inferSelect) => {
-  const out = (c.result as { output?: { ok?: unknown; card?: unknown } } | null)?.output;
-  return !out || (out.ok !== false && out.card === undefined);
-};
+/** Whether an act call ran its act, as the tool's kept result says: not when it only made a card. */
+const ranAct = (c: typeof S.action_calls.$inferSelect) => ranKept(c.result);
 
 /** Audit B3, oversight Q3: a refusal said in the first person, narrowed to a change so "I can't find" stays the model's own. */
 export const FIRST_PERSON_REFUSAL =
