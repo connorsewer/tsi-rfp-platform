@@ -123,15 +123,7 @@ export function AskPanel({
   const zone = useZone();
   const title = usePageTitle();
   const keys = usePlatformKeys();
-  // A conversation started in this panel: it was named here, so it never moves the page under its first answer (D-193 C5 below).
-  const madeHere = useRef(new Set<string>());
-  const named = useCallback(
-    (id: string) => {
-      madeHere.current.add(id);
-      void setAskId(id);
-    },
-    [setAskId],
-  );
+  const named = useCallback((id: string) => void setAskId(id), [setAskId]);
   const ask = useAsk(askId, named);
   const { send, stop } = ask;
 
@@ -447,17 +439,18 @@ export function AskPanel({
     onCanvas?.(covering);
   }, [covering, onCanvas]);
   useEffect(() => () => onCanvas?.(false), [onCanvas]);
-  // D-193 C5: at full size beside the canvas, a conversation of the person's filed under an RFP, opened (not started here) over a page
-  // on no RFP (Today, Insights), puts that RFP's Overview on the canvas: once for each conversation, so a move back off it stays put.
-  const overviewed = useRef<string | null>(null);
-  useEffect(() => {
+  // D-193 C5: pressing Full size where it has a canvas, on a conversation of the person's filed under an RFP and over a page on no
+  // RFP (Today, Insights), puts that RFP's Overview on the canvas. Only the press moves the page (audit B4); a key keeps it.
+  const growFromPress = () => {
     const c = ask.conversation;
-    if (!onCanvasNow || !c?.rfp_id || !c.rfp_name || overviewed.current === c.conversation_id || madeHere.current.has(c.conversation_id)) return;
-    overviewed.current = c.conversation_id;
-    if (rfpIn(window.location.pathname)) return;
-    const q = new URLSearchParams([...new URLSearchParams(window.location.search)].filter(([k]) => k === "ask" || k === "askv"));
-    router.push(`/rfps/${encodeURIComponent(c.rfp_id)}/overview${q.size ? `?${q}` : ""}`);
-  }, [onCanvasNow, ask.conversation, router]);
+    if (!full && workspace === "three" && c?.rfp_id && c.rfp_name && !rfpIn(window.location.pathname)) {
+      const q = new URLSearchParams([...new URLSearchParams(window.location.search)].filter(([k]) => k === "ask"));
+      q.set("askv", "full");
+      router.push(`/rfps/${encodeURIComponent(c.rfp_id)}/overview?${q}`);
+      return;
+    }
+    onSize(full ? "dock" : "full", "click");
+  };
   const wideView = (back: "page" | "conversation") =>
     wide && <WideBlock wide={wide} zone={zone} back={back} say={say} onEscape={() => (running ? void stop() : putAway())} onBack={putAway} />;
 
@@ -523,7 +516,7 @@ export function AskPanel({
             <button type="button" onClick={newConversation} aria-label="New conversation" className={ICON_BUTTON}>
               <Plus aria-hidden className="size-4" />
             </button>
-            <button type="button" onClick={() => onSize(full ? "dock" : "full", "click")} aria-label={full ? "Back to the panel" : "Full size"} title={keys(full ? "Back to the panel (⌘⇧J)" : "Full size (⌘⇧J)")} className={ICON_BUTTON}>
+            <button type="button" onClick={growFromPress} aria-label={full ? "Back to the panel" : "Full size"} title={keys(full ? "Back to the panel (⌘⇧J)" : "Full size (⌘⇧J)")} className={ICON_BUTTON}>
               {full ? <Minimize2 aria-hidden className="size-4" /> : <Maximize2 aria-hidden className="size-4" />}
             </button>
             <button type="button" onClick={onClose} aria-label="Close Ask" title={keys("Close (⌘J)")} className={ICON_BUTTON}>

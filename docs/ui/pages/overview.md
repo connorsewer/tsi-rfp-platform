@@ -48,7 +48,7 @@ Story layout: one column, `PageFrame width="wide"`, 32 px between sections. No p
 
 ## Ask
 - Empty state on this page (`overviewMoves`): "Brief me in three sentences"; "Why did we decide <decision>?" (before a decision "What would change the recommendation?", won "What won it for us?", lost "What cost us the award?"); "What could stop us submitting on time?" (closed: "What should we reuse next time?").
-- At full size beside the canvas (R9 "three"), a person's conversation filed under an RFP, opened over a page on no RFP, puts that RFP's Overview on the canvas, once per conversation. A conversation started in the panel never moves the page.
+- Pressing Full size where it has a canvas (R9 "three"), on a person's conversation filed under an RFP over a page on no RFP, puts that RFP's Overview on the canvas. Only that press moves the page (audit B4): ⌘⇧J, a link arriving at full size, and an RFP page keep the page where it is.
 
 ## Header line
 After "The RFP" in the header: "18 of 62 approved" once drafting has started; closed, the value (won) and the answers marked for reuse. The viewer's own "N need you" stays on "The RFP" drawer trigger, so the RFP has one "your move" line.
