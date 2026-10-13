@@ -1,0 +1,93 @@
+{
+ "key": "a56ed4f48c64aa6c2229d6c7579e4baa",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_02577befa8a4ff3b006acda918e74087d29b9a9f5655b6f2b3:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_02577befa8a4ff3b006acda918e74087d29b9a9f5655b6f2b3",
+     "reasoningEncryptedContent": "gAAAAABqzakY8QuQduuFe0fajSs2Vzk40dRkwsjae4ebElfAXtPT8IwGDJgI4OhFmn2xk92Bdbaq3SdFZVxvjdwMWstZzulQOaj17LQLeHBpavcclgCt8f52YFeGVyZDbrroIPpXSrtwEgwiLdhgLVlN-XfVYOwH6XGLSKRTswBDZro85YEowPg3L7ijKmZqT4Nb1Wm0P2fopubxr_6mc_DROQ55LI8RziXNeRuTgDca6Tho34Blid62YQIEbHuofVTkZOX1lL29xJsul9oN5qqnIn2BKdFpA2RyjRIrMZcXDTPdcIteH2kRJekJ-6uDwtc-Ur-CIDzPR6jrAy6DcLH5gGxevuG-wYEsPf9Gaq2Wo3ODPaLG9Zwy4Y3fOT02eWGnMsxcwmXBqyZc2x7becSNbdcCNar1hsRMLBCbmbAvc1HvrAfGV6tvKMcQRnX5dmgCAcxldQ1VyQcUNKIu8-4hVIhCr3yHA7UCZ1OdPV9CdL43X--j2QOdgYIKjES5bg13ebdhtit7QZjOPIAtxKTE54Z0Gwug-k7AIQTRc2AjFm4D9TzxMBM7OTXYRSmtLdB3lQb0Cn8XR0WtxWZFZzYO03CrELbOc-GAc1JbTX9L1RamzH9dqEKysiGK6Y-eBHuJS_NyfKAxii0spXEzPyulQ4mHEY7tuLdM3xKcwKDI-afB2GN4aNf96Z6fZXUjFRIsJOrrAoy9VIn2of5vcDSMFCEy2Qt8UbM-oFtL0vy9aKNqqtCC-iv6b8jetMDrJM6aMEn180Bz9XZRWTXY0NtofbNqqtlmC-6rhXnHy3QYPrln9wnoIOERX5SKyWHFmqGzl3X2rH5C9uhPJLHjMbjT-an9D1Q7M54DI3cX_tQj16e8QyOXSfniurEiq7HPkFxFLT0R2kH0WNIDxP5ECZT8exsHK_C1mAwdNNfYVZMHpMvq8SjRrqAzy6ffqlSVSlhEBRCsSHuxUK5W9G7x7eS7u_F9r1Ti5B8ZXPjsGHfOsjr26h9VMZX1S_k72zx8NfDlHlnFL6aLNBqnluHdajBkQDGV0LcXG4g9Jv2ItJQHWjcknYc3TZAzRh9XXpUCURA_6Ap9Ll61nZkH7FC7rKqcOUxO9CeJHRqz6ByhNKq0QfLNf_HN_RPiqkmgRTwu_j2hRIHM_rJzUhNOIMXJxnmiGzYf3NcwqA7vZfViCqemprqH1wjSXQuQfFJ2HN6p_vxsGWk9akHZ"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_02577befa8a4ff3b006acda918e74087d29b9a9f5655b6f2b3:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_02577befa8a4ff3b006acda918e74087d29b9a9f5655b6f2b3",
+     "reasoningEncryptedContent": "gAAAAABqzakZjhMJkqI8id6_cEMgsdvOC9f2VTe40UjQgWIxaJIaIPc6EOOfHCJDMbnMbFvLU7eOMtyMYToV0L6LLCCXediKHwMSzwxSIazIL2_rNu8AC8PXSAsm4P4GjTfr6Iy32XqzH11diJO_cHhAMg1H6VWWO6Zogm_CH1AVMNEJacyP0rthGk3YtSQTwvOl8ybJkJ7GMsKRW00c3s8G3TXgE7-JTJ0fZmYWK6eznWxQ8MQBiUrZbvQioWi2BMkU70djfCNUTFOQbCZV4ae_b5YHzxUl0VTedFhc_HVMEy0eF6TxIsfBMBJawCVyHv4w9vXTb3_6rPvVrV5h55zkQMEGY3Nx6iHEdpIlRFl9841fOStUPkIz-Z8xcOwvCiqC96Hv6nL28C2hKaST4tSKLFmcs_f5nqo70i8WA0LdWLqLXJZfxI5hM5-RnUMcxMrwTdQQfKuPb0LB04WpVI6tySxS34od3CTERM2GZQAO3OC6BhmIglN-O1wcN5k7Oc3Z3zJ4et8bHJXCH35ik9wPHZ0h6DFToWqXmMqqwCMyweWvHmn1CGlaNp__Iap7ltxPHx3UCpGnOQ9Cnc5WrFHbaoFGrb2-VCTGSL5liQSFnu5tesf9AqPgAepNwD96tu6HeoIc2uK_4r5vf1-V6kfC914PYsvGvbGUnKyDxURo231LSmvQdeoF3LFt04diU8qsq6dg0Z23_T916J_DWTy4adRx4hTWLqBdNclCnHXqWLx3JmgvkYIJy2YlyoMtorRQ-KXcAb8bAOX6pGooMtpZRq1WYR6yr-YaUQgktediCi-CPbH7vd88uI8QtsF6mbwgW7QXejtQuVie9D6-Mh04VC1HtmGUVHO67rkf0KE3zhckvrKoKdVfFleAPeA7zs_VSJ3VF1UbVcLWdF9MzytrB09a7Syn81C6_3yC4BGtWBUwQoXHhJYjL0YYIoRgpmrMv36nnp6EEQV0X8jcbDdJFXpZF9oSP38DtieWFmO_y-ZB6L7bScDcJRnaP0A1WrpDLh7FKIq5pCWvyFwvJymuzkA2xdQrKok_aiizdTUbtOUGW3KdQc9rVTIPvCIJnMUzNMncD95ssX0q3unipbD3WCx9rwD-RVvHPmcYtk1pz9NAtrTtCsHdebN7Wcun4rp7WQmee-rx001IOqfiGZBOjdnuErOwovaxYoUZ3r342ygcnCmxe289IBXxE_1qEeP-eWbrYEsAMbH-Vt3YjM1aQcp2JOKQwd2JBtwD19zimavCdUbxkHPjVFpVr7SkeAmdXa5w74qhVeHO4EnveRrVPI9kAVP43RU6RxTJr4a_ExAGEJM9t38meEwMPCydkXzbUwnv2hMhyw0NLvJM5h0awy5eQkAw8OO3xzw-o-P-BcXBSD8lAqr4H24zidyA77qNC5O2flvWtQDfCJCf1eHKzm2cF6VkNiX8Iynxy6vN5QmmZuEKLhDlxBkKdwGhT4nNGj8uetWzDpguBsoT_PUJhtrisjUOHKTthZTWFzyRPr-Z_5uP5WsKZhTN7UkfIBO8gBpu_K74Vto0tFbmLFsVThayUqZbsCt-C8gXVzPYtmC89L-w40fOFB-M4AsRHF5DxJ0OmYiT2ZOlU-M3xApcmwH3CGiO-e_C6-lqgLnVzuoyeLHbuUqas3yCQYeXT1XZjHukLRl68XGIcagwI9SVQ33PZkcbZzkwuK1K7RzegHP_Wj26jFqFDUL12g0PGPteAwdh0WHEW0XsJGHOzWqjxdLf1V46RO7ucNYBa7wiqB5s7woBtGVlvKhIRrawOO6CvlFebMXJRMV8N1NMHBjFb1lmaLbf73U_N2EVCrniY73WXSzL_nlpBwvyJtNqidHjvLUOfEnyNjFkyW2-RAvVacT5GShbOA=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02577befa8a4ff3b006acda919651887d28aa3c5c3f811586f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02577befa8a4ff3b006acda919651887d28aa3c5c3f811586f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02577befa8a4ff3b006acda919651887d28aa3c5c3f811586f",
+   "delta": "The item waiting on someone else is SGI’s question about MFA coverage and service-account exceptions. It is awaiting Dani Smathers’s response and is overdue; the app records that nothing was sent from it. [[/today?view=waiting]]\n\nBefore SGI’s answer 4.01 goes into an export, it needs a recheck: it was approved despite flags about the employee count and a HITRUST certification claim. [[recheck_override:⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02577befa8a4ff3b006acda919651887d28aa3c5c3f811586f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02577befa8a4ff3b006acda919651887d28aa3c5c3f811586f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7895,
+     "noCache": 3,
+     "cacheRead": 7551,
+     "cacheWrite": 341
+    },
+    "outputTokens": {
+     "total": 151,
+     "text": 116,
+     "reasoning": 35
+    },
+    "raw": {
+     "input_tokens": 7895,
+     "input_tokens_details": {
+      "cache_write_tokens": 341,
+      "cached_tokens": 7551
+     },
+     "output_tokens": 151,
+     "output_tokens_details": {
+      "reasoning_tokens": 35
+     },
+     "total_tokens": 8046
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02577befa8a4ff3b006acda918119c87d2928d89062e837cba",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

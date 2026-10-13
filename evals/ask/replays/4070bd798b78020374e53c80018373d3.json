@@ -1,0 +1,79 @@
+{
+ "key": "4070bd798b78020374e53c80018373d3",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03d0c17a62176db7006acdb25d5f2c87d28db04b391badad47",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03d0c17a62176db7006acdb25d5f2c87d28db04b391badad47",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03d0c17a62176db7006acdb25d5f2c87d28db04b391badad47",
+   "delta": "The outcome is currently recorded as **lost**, and Debrief does not offer another outcome recording for this RFP. [[/rfps/⟨id:1⟩/submission/debrief]] You can resolve the outcome mismatch on **Debrief** to record the buyer’s correction."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03d0c17a62176db7006acdb25d5f2c87d28db04b391badad47",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03d0c17a62176db7006acdb25d5f2c87d28db04b391badad47",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23553,
+     "noCache": 3,
+     "cacheRead": 23352,
+     "cacheWrite": 198
+    },
+    "outputTokens": {
+     "total": 79,
+     "text": 79,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23553,
+     "input_tokens_details": {
+      "cache_write_tokens": 198,
+      "cached_tokens": 23352
+     },
+     "output_tokens": 79,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23632
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03d0c17a62176db7006acdb25c1e3887d2a8c37dabe484055f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

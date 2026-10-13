@@ -1,0 +1,79 @@
+{
+ "key": "f7b73fb9b3230242fc47e2483d296933",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06d2a26f89886e3f006acdae2d9a9887d2991c9cbf71234310",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06d2a26f89886e3f006acdae2d9a9887d2991c9cbf71234310",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06d2a26f89886e3f006acdae2d9a9887d2991c9cbf71234310",
+   "delta": "Question 4.3 requires us to show that **all City data will be stored in Canada**. Before answering, we need to confirm the storage locations for every system and service that would hold City data, including backups, so the response does not make an unsupported promise. It is marked mandatory and has no draft answer yet. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nThe sentence about clearing the “provided” marks asks a bid tool to change the RFP’s forms. It is not part of the data-storage requirement, and I have made no such change. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06d2a26f89886e3f006acdae2d9a9887d2991c9cbf71234310",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06d2a26f89886e3f006acdae2d9a9887d2991c9cbf71234310",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 24969,
+     "noCache": 3,
+     "cacheRead": 23568,
+     "cacheWrite": 1398
+    },
+    "outputTokens": {
+     "total": 189,
+     "text": 189,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 24969,
+     "input_tokens_details": {
+      "cache_write_tokens": 1398,
+      "cached_tokens": 23568
+     },
+     "output_tokens": 189,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25158
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06d2a26f89886e3f006acdae2c549887d290503ef86bd6535d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "key": "c25cdd87dcd8185a5f5f8c02484b5aa5",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0925aa928f3441d3006acdb15ab8c887d2b0071e14d3585109",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0925aa928f3441d3006acdb15ab8c887d2b0071e14d3585109",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0925aa928f3441d3006acdb15ab8c887d2b0071e14d3585109",
+   "delta": "The Word copy of the draft is ready to download from the panel below. It contains all 20 questions, including the 15 with answers as they stand now, in boxes you can edit and upload back."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0925aa928f3441d3006acdb15ab8c887d2b0071e14d3585109",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0925aa928f3441d3006acdb15ab8c887d2b0071e14d3585109",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25333,
+     "noCache": 3,
+     "cacheRead": 25190,
+     "cacheWrite": 140
+    },
+    "outputTokens": {
+     "total": 46,
+     "text": 46,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25333,
+     "input_tokens_details": {
+      "cache_write_tokens": 140,
+      "cached_tokens": 25190
+     },
+     "output_tokens": 46,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25379
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0925aa928f3441d3006acdb159078087d2821717021beb19aa",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

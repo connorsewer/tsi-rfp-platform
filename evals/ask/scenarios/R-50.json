@@ -21,7 +21,8 @@
           "file_read",
           "page_open",
           "spend_mine",
-          "ask_clarify"
+          "ask_clarify",
+          "told_buyer"
         ]
       }
     },

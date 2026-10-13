@@ -39,7 +39,8 @@
           "file_read",
           "spend_mine",
           "ask_clarify",
-          "word_copy"
+          "word_copy",
+          "told_buyer"
         ]
       }
     },

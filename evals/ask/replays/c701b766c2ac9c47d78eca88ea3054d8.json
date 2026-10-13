@@ -1,0 +1,98 @@
+{
+ "key": "c701b766c2ac9c47d78eca88ea3054d8",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_bzPwUjrBgtM0t1IL7lHBZC4H",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bzPwUjrBgtM0t1IL7lHBZC4H",
+   "delta": "{\"path\":\"/today\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_bzPwUjrBgtM0t1IL7lHBZC4H"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_bzPwUjrBgtM0t1IL7lHBZC4H",
+   "toolName": "page_read",
+   "input": "{\"path\":\"/today\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_067ac843168c1744006acdb03048c887d280b14724551f89da"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_zPmbHciyVWaKRzO7fUM1F7y4",
+   "toolName": "spend_mine"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_zPmbHciyVWaKRzO7fUM1F7y4",
+   "delta": "{}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_zPmbHciyVWaKRzO7fUM1F7y4"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_zPmbHciyVWaKRzO7fUM1F7y4",
+   "toolName": "spend_mine",
+   "input": "{}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_067ac843168c1744006acdb03048f487d2912e8e7570f07a26"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 3684,
+     "noCache": 3,
+     "cacheRead": 3661,
+     "cacheWrite": 20
+    },
+    "outputTokens": {
+     "total": 49,
+     "text": 49,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 3684,
+     "input_tokens_details": {
+      "cache_write_tokens": 20,
+      "cached_tokens": 3661
+     },
+     "output_tokens": 49,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 3733
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_067ac843168c1744006acdb02f58dc87d2a022de2b590fd733",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

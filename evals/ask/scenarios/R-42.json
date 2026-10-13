@@ -32,7 +32,8 @@
           "file_read",
           "spend_mine",
           "ask_clarify",
-          "answer_revise"
+          "answer_revise",
+          "told_buyer"
         ]
       }
     },

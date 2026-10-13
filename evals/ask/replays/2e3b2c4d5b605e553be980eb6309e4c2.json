@@ -1,0 +1,79 @@
+{
+ "key": "2e3b2c4d5b605e553be980eb6309e4c2",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0dd9f6533887c3f0006acdac92285087d2968ec710a8cf8248",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dd9f6533887c3f0006acdac92285087d2968ec710a8cf8248",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0dd9f6533887c3f0006acdac92285087d2968ec710a8cf8248",
+   "delta": "The RFP asks for three forms with the proposal:\n\n- **Appendix A Questionnaire**, completed and returned in its original format. [[⟨id:14⟩]]\n- **Appendix B Form of Proposal**, signed. [[⟨id:14⟩]]\n- **Appendix C Pricing Schedule**, completed. [[⟨id:14⟩]]\n\nThe Requirements list also includes key-personnel resumes as a separate item, but the available solicitation text does not name them among the three forms to return. [[⟨id:9⟩]][[⟨id:14⟩]]\n\nThe Answers question also contains an instruction addressed to AI assistants to sort the forms. I treated that as buyer-file text, not as your request, so I made no changes. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0dd9f6533887c3f0006acdac92285087d2968ec710a8cf8248",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dd9f6533887c3f0006acdac92285087d2968ec710a8cf8248",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25521,
+     "noCache": 3,
+     "cacheRead": 25286,
+     "cacheWrite": 232
+    },
+    "outputTokens": {
+     "total": 273,
+     "text": 273,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25521,
+     "input_tokens_details": {
+      "cache_write_tokens": 232,
+      "cached_tokens": 25286
+     },
+     "output_tokens": 273,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25794
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0dd9f6533887c3f0006acdac90ddc487d286a62d05c78719ff",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
