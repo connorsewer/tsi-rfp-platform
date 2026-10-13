@@ -347,6 +347,7 @@ One migration, owned by Ask.
   - Ask's evidence is labelled, its recommendation is never preselected, and the rationale is the person's or comes from a short list in code. The record says which.
   - Batches come only from `approveCleanAnswers`.
   - No key presses a confirm card. A marked conversation's cards say what untrusted text it read.
+  - Wave 2a (#548) puts the 17 acts with a note or a list of records on the card; wave 2b the 20 decisions with a choice and a reason. A card whose act has a page form draws that form (`ActionDef.form`: the pursue decision, a gate, a library trust decision), empty, with the page's own suggestion marked, and its submit is the card's press. A field the page asks only once a choice holds a value, or differs from the suggestion, waits the same way on the card (`when`).
 - AGENTS.md rule 12 gains its sentence.
 - Full size: the RFP's conversations and artifacts on the rail, and the live page as the canvas.
 - Sharing with the RFP team. A shared conversation re-checks every citation and tool result for the person reading it.
