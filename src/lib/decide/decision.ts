@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { bid_decisions, pre_decision_work_authorizations, rfp_opportunities } from "@/lib/domain/schema";
 import * as E from "@/lib/domain/enums";
@@ -251,5 +251,5 @@ export function recordBidDecision(db: Db, input: RecordBidDecisionInput): Record
 
 /** Every decision for the RFP, newest first. The page shows the recommendation each one overrode. */
 export function decisionHistory(db: Db, rfp_id: string): BidDecisionRow[] {
-  return db.select().from(bid_decisions).where(eq(bid_decisions.rfp_id, rfp_id)).orderBy(desc(bid_decisions.decided_at)).all();
+  return db.select().from(bid_decisions).where(eq(bid_decisions.rfp_id, rfp_id)).orderBy(desc(bid_decisions.decided_at), sql`rowid desc`).all();
 }

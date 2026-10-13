@@ -449,7 +449,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
 
     // record_decision, assign_tier
     const pkg = db.select().from(triage_decision_packages).where(eq(triage_decision_packages.rfp_id, rfp.rfp_id)).orderBy(desc(triage_decision_packages.version)).get();
-    const decision = db.select().from(bid_decisions).where(eq(bid_decisions.rfp_id, rfp.rfp_id)).orderBy(desc(bid_decisions.decided_at)).get();
+    const decision = db.select().from(bid_decisions).where(eq(bid_decisions.rfp_id, rfp.rfp_id)).orderBy(desc(bid_decisions.decided_at), sql`rowid desc`).get();
     if (pkg && !decision) {
       drafts.push({
         ...base,

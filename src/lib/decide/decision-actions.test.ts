@@ -9,6 +9,7 @@ import { openDb, type Db } from "@/lib/domain/db";
 import type { RfpLifecycleState } from "@/lib/domain/enums";
 import * as S from "@/lib/domain/schema";
 import { DECISION_ACTIONS } from "./decision-actions";
+import { decisionHistory } from "./decision";
 import { decisionView, pursueForm } from "./decision-view";
 
 /**
@@ -168,6 +169,17 @@ describe("the pursue decision's card is drawn from the RFP alone", () => {
     );
     const early = setup("decision_package_ready");
     expect(await refused(RECORD, early.db, { rfp_id: early.rfp_id, decision_package_id: early.pkg_id })).toBe("No pursue decision is open on this RFP yet.");
+  });
+
+  it("takes the later of two decisions recorded in the same instant as the one in force", () => {
+    const { db, rfp_id } = setup();
+    const at = "2026-10-13T15:00:00.000Z";
+    for (const decision of ["needs_diligence", "pursue"] as const) {
+      db.insert(S.bid_decisions)
+        .values({ rfp_id, decision, decision_source: "standard_owner_decision", decision_owner_id: "nikki.parker", decided_at: at, rationale: "Inside our footprint.", system_recommendation: "needs_diligence", next_action: "Assign the tier" })
+        .run();
+    }
+    expect(decisionHistory(db, rfp_id).map((d) => d.decision)).toEqual(["pursue", "needs_diligence"]);
   });
 
   it("still offers the decision while one that waits leaves the RFP waiting, as the page does", async () => {
