@@ -7,7 +7,8 @@ import { useUndo } from "@/components/shell/undo";
 import { undoBulk } from "@/app/content/bulk-actions";
 import { confirmLeave } from "@/components/tsi/unsaved-guard";
 import { useKeys } from "@/components/shell/keymap";
-import { BULK_TRUST_CHOICES, BULK_TRUST_SPEC, isApproval, type BulkTrustChoice } from "@/lib/library/bulk-choices";
+import { BULK_TRUST_CHOICES, BULK_TRUST_SPEC, type BulkTrustChoice } from "@/lib/library/bulk-choices";
+import { trustNoteNeeded } from "@/lib/library/trust-decision";
 import { TrustDecisionForm, trustMissing } from "./trust-decision-form";
 
 type RecordFn = (content_item_id: string, input: { choice: string; note?: string; conditions?: string }) => Promise<{ ok: boolean; message: string; batch_id?: string }>;
@@ -26,7 +27,7 @@ export function ReviewCard({ id, title, nextHref, actorName, record, blocking = 
   const [pending, start] = useTransition();
   const { offer } = useUndo();
   const spec = choice ? BULK_TRUST_SPEC[choice] : null;
-  const noteNeeded = spec?.needs === "note" || (blocking && !!choice && isApproval(choice));
+  const noteNeeded = trustNoteNeeded(spec, choice, blocking);
 
   const missing = trustMissing(spec, { conditions, note, noteNeeded });
 

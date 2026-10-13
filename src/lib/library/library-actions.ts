@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { eq, inArray } from "drizzle-orm";
 import { z } from "zod";
-import { defineAction, type ActionPreview } from "@/lib/actions/define";
+import { defineAction, type ActionPreview, type PersonField } from "@/lib/actions/define";
 import { digest, quoted } from "@/lib/actions/preview";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import { judge } from "@/lib/ai-gateway/judge";
@@ -33,8 +33,10 @@ import { RESTRICTED_REASONS, restrictedOf, restrictedWords, setRestricted } from
 import { ENTRY_CADENCES, isEntryCadence } from "./review-cadence";
 import { isJobLive } from "@/lib/extract/jobs";
 import { reviewDateIso } from "./bulk";
+import { verdictsFor } from "./expert-verdicts";
 import { ENTRY_CHOICES, entryChoiceSpec } from "./trust-decision";
 import { recordTrustDecisionCore } from "./trust-decision-record";
+import { entryVerdict, trustLead } from "./trust-lead";
 
 /**
  * The Library's acts, defined once (WO-ask, conversion slice B): an entry's page, the Library's bulk
@@ -364,12 +366,29 @@ function replacePreviewCard(db: Db, i: { find: string; replace: string; matchCas
 
 // ------------------------------------------------------------------ previews: confirm acts
 
-function trustPreview(db: Db, i: { content_item_id: string; choice: string }): Preview {
+/** The statuses the review queue holds (`reviewQueue`): sent back to review, stale, or never reviewed. */
+const WAITING = new Set<string>(["review_needed", "stale", "imported_unreviewed"]);
+const NOT_QUEUED = "That entry isn't in this queue any more.";
+
+/**
+ * A person's trust decision on one entry (WO-ask step 3, 2b), drawn without their choice, note or conditions: the entry, its
+ * standing, and what the page's form shows above the choices (`trustLead`). The entry's page decides any entry, a retired one
+ * included; the review queue only one waiting on a decision. Only the entry's page shows an expert's verdict as a suggestion.
+ */
+function trustPreview(db: Db, i: { content_item_id: string }, on: "entry" | "review"): Preview {
   const item = entryOf(db, i.content_item_id);
   if (!item) return nope(MISSING);
-  const spec = entryChoiceSpec(i.choice as (typeof ENTRY_CHOICES)[number]);
-  if (item.trust_status === spec.to) return nope("Nothing changed: it already has that status.");
-  return { says: `${spec.act}: ${titled(item)}`, versions: { [`content_items:${item.content_item_id}`]: digest(item.trust_status, item.version) }, ...fromOf([item]) };
+  if (on === "review" && !WAITING.has(item.trust_status)) return nope(NOT_QUEUED);
+  const lead = trustLead(db, item.content_item_id, on === "entry" ? entryVerdict(item, verdictsFor(db, item.content_item_id)) : null);
+  // Only the choice the expert suggests and who said it: the card marks it, and never picks it or fills their words.
+  const suggested = lead.suggested ? { choice: lead.suggested.choice, from: lead.suggested.from } : null;
+  return {
+    says: `Record a trust decision on ${titled(item)} under your name`,
+    versions: { [`content_items:${item.content_item_id}`]: digest(item.trust_status, item.version, lead.checks, suggested) },
+    ...(suggested ? { offers: { choice: { suggested: suggested.choice } } } : {}),
+    form: { checks: lead.checks, suggested },
+    ...fromOf([item]),
+  };
 }
 
 function bulkTrustPreview(db: Db, i: { content_item_ids: string[]; choice: string }): Preview {
@@ -381,22 +400,46 @@ function bulkTrustPreview(db: Db, i: { content_item_ids: string[]; choice: strin
   return { says: `${spec.act}: ${entries(todo.length)}`, shows: { entries: sample(todo) }, versions: versionsOf(rows, (r) => [r.trust_status, r.version]), ...fromOf(todo) };
 }
 
+/** An entry retired as replaced by a newer one, from its trust sheet: why is the person's, and the sheet offers it only on an entry in use. */
 function replacePreviewEntry(db: Db, i: { content_item_id: string; replacement_id: string }): Preview {
   if (i.content_item_id === i.replacement_id) return nope("Pick a different entry: an entry can't replace itself.");
   const item = entryOf(db, i.content_item_id);
   const newer = entryOf(db, i.replacement_id);
   if (!item || !newer) return nope(MISSING);
+  if (isRetired(item.trust_status)) return nope("This entry is already retired. Open it to change its trust status.");
   if (isRetired(newer.trust_status)) return nope("That entry is retired itself. Pick one in use.");
-  return { says: `Retire ${titled(item)} as replaced by ${titled(newer)}`, versions: { [`content_items:${item.content_item_id}`]: digest(item.trust_status), [`content_items:${newer.content_item_id}`]: digest(newer.trust_status) }, ...fromOf([item, newer]) };
+  return {
+    says: `Retire ${titled(item)} as replaced by ${titled(newer)} under your name`,
+    versions: { [`content_items:${item.content_item_id}`]: digest(item.trust_status, item.title), [`content_items:${newer.content_item_id}`]: digest(newer.trust_status, newer.title) },
+    ...fromOf([item, newer]),
+  };
 }
 
-function pairPreview(db: Db, i: { a: string; b: string; act: string }): Preview {
+/**
+ * Two entries compared side by side (D-072), drawn without how the person settles them. The compare page names each way by
+ * its entries, so the card's choices do too (`offers.act`), in the page's words.
+ */
+function pairPreview(db: Db, i: { a: string; b: string }): Preview {
   const c = comparePair(db, i.a, i.b);
   if (!c) return nope("Those two entries can't be compared.");
   if (c.retired) return nope("One of these entries is already retired. Open it to change its trust status.");
-  const [a, b] = [quoted(c.a.title), quoted(c.b.title)];
-  const says = { keep_a: `Keep ${a} and retire ${b} as replaced by it`, keep_b: `Keep ${b} and retire ${a} as replaced by it`, keep_both: `Keep both ${a} and ${b}, no longer paired`, merge: `Merge ${b} into ${a} and retire ${b}` }[i.act] ?? "Settle the pair";
-  return { says, versions: { [`content_items:${c.a.id}`]: c.a.version, [`content_items:${c.b.id}`]: c.b.version } };
+  const [a, b] = [quoted(c.a.title.trim()), quoted(c.b.title.trim())];
+  const back = isApproved(c.a.trust_status) ? ", which goes back to review since the approval covered the old words," : "";
+  return {
+    says: `Settle ${a} and ${b}: keep one, keep both or merge them`,
+    versions: { [`content_items:${c.a.id}`]: digest(c.a.version, c.a.trust_status), [`content_items:${c.b.id}`]: digest(c.b.version, c.b.trust_status) },
+    offers: {
+      act: {
+        options: [
+          { value: "keep_a", label: `Keep ${a}`, hint: `Retires ${b} as replaced by it.` },
+          { value: "keep_b", label: `Keep ${b}`, hint: `Retires ${a} as replaced by it.` },
+          { value: "keep_both", label: "Keep both", hint: "Stops the cleanup pass pairing them. Nothing is deleted." },
+          { value: "merge", label: "Write a merged version", hint: `Writes version ${c.a.version + 1} of ${a}${back} and retires ${b} as replaced by it.` },
+        ],
+      },
+    },
+    ...fromOf([c.a, c.b]),
+  };
 }
 
 function linkPreview(db: Db, i: { content_item_ids: string[]; reviewer_person_id: string }): Preview {
@@ -423,6 +466,18 @@ const words = {
   base_version: z.number().int().nullish().describe("The version the words were edited from, from the entry's page, or null for its current version."),
 };
 const trustChoice = { note: z.string().nullish().describe("The note the decision needs, in the person's words, or null for none."), conditions: z.string().nullish().describe("The conditions, for an approval with conditions, or null for none.") };
+
+/**
+ * WO-ask step 3 (2b): the trust decision form's own fields, which only the person fills on Ask's always-human card, in the
+ * order the form asks for them: the decision, the conditions once an approval with conditions is picked, then why. The
+ * entry's page and the review queue offer the same six choices in its words; the run asks for the note where the choice or
+ * the checks need one, as on the page.
+ */
+const TRUST_PERSON = [
+  { name: "choice", label: "Decision", kind: "choice", required: true, options: ENTRY_CHOICES.map((c) => ({ value: c, label: entryChoiceSpec(c).label, hint: entryChoiceSpec(c).hint })) },
+  { name: "conditions", label: "Conditions", required: true, when: { field: "choice", is: ["approve_conditions"] } },
+  { name: "note", label: "Why (saved with your name)" },
+] as const satisfies readonly PersonField<"choice" | "conditions" | "note">[];
 
 export const LIBRARY_ACTIONS = {
   library_entry_set_owner: defineAction({
@@ -815,9 +870,15 @@ export const LIBRARY_ACTIONS = {
     class: "confirm",
     who: "writer",
     undo: "none",
-    input: z.object({ content_item_id, choice: z.enum(ENTRY_CHOICES).describe("The decision."), ...trustChoice }),
+    input: z.object({
+      content_item_id: z.string().min(1).describe("The library entry's id: id on its page (/content/<id>), or from the Library or app_search."),
+      choice: z.enum(ENTRY_CHOICES).describe("The decision."),
+      ...trustChoice,
+    }),
     refresh: (i) => [...entryPages(i.content_item_id), "/content/review"],
-    preview: (i, { db }) => trustPreview(db, i),
+    person: TRUST_PERSON,
+    form: "trust",
+    preview: (i, { db }) => trustPreview(db, i, "entry"),
     run: (i, { db, principal }) => {
       const r = recordTrustDecisionCore(db, { content_item_id: i.content_item_id, choice: i.choice, actor_id: principal.actor_id, note: i.note, conditions: i.conditions });
       return { ok: r.ok, message: r.message };
@@ -847,9 +908,15 @@ export const LIBRARY_ACTIONS = {
     class: "confirm",
     who: "writer",
     undo: "none",
-    input: z.object({ content_item_id, choice: z.enum(BULK_TRUST_CHOICES).describe("The decision."), ...trustChoice }),
+    input: z.object({
+      content_item_id: z.string().min(1).describe("The entry's id: open.id on To review (/content/review?id=<id>), or an id from its queue's entries."),
+      choice: z.enum(BULK_TRUST_CHOICES).describe("The decision."),
+      ...trustChoice,
+    }),
     refresh: (i) => [...entryPages(i.content_item_id), "/content/review"],
-    preview: (i, { db }) => trustPreview(db, i),
+    person: TRUST_PERSON,
+    form: "trust",
+    preview: (i, { db }) => trustPreview(db, i, "review"),
     run: (i, { db, principal }) => {
       const r = bulkTrustDecision(db, { ids: [i.content_item_id], choice: i.choice, note: i.note ?? undefined, conditions: i.conditions ?? undefined, actor_id: principal.actor_id, hold: false });
       return r.ok ? { ok: true as const, message: r.message.replace(/ 1 entry\./, "."), batch_id: r.batch_id } : { ok: false as const, message: r.message };
@@ -879,8 +946,14 @@ export const LIBRARY_ACTIONS = {
     class: "confirm",
     who: "writer",
     undo: "none",
-    input: z.object({ content_item_id, replacement_id: z.string().min(1).describe("The newer entry's id."), note: z.string().nullish().describe("Why, in the person's words, or null for none.") }),
+    input: z.object({
+      content_item_id: z.string().min(1).describe("The entry to retire: id on its page (/content/<id>), or from the Library or app_search."),
+      replacement_id: z.string().min(1).describe("The newer entry that replaces it, one in use: an entry's id from app_search or the Library's search (/content/search)."),
+      note: z.string().nullish().describe("Why, in the person's words, or null for none."),
+    }),
     refresh: (i) => [...entryPages(i.content_item_id), `/content/${i.replacement_id}`],
+    // The trust sheet's "Replaced by a newer entry": why is the person's, and optional there.
+    person: [{ name: "note", label: "Why (saved with your name)" }],
     preview: (i, { db }) => replacePreviewEntry(db, i),
     run: (i, { db, principal }) => {
       const r = replaceEntry(db, { content_item_id: i.content_item_id, replacement_id: i.replacement_id, note: i.note ?? undefined, actor_id: principal.actor_id });
@@ -896,13 +969,30 @@ export const LIBRARY_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({
-      a: z.string().min(1).describe("The entry the comparison was opened from."),
-      b: z.string().min(1).describe("The entry it was compared with."),
+      a: z.string().min(1).describe("The entry the comparison was opened from: a.id on Compare two answers (/content/<a>/compare/<b>). A merge writes its next version."),
+      b: z.string().min(1).describe("The entry it was compared with: b.id on Compare two answers."),
       act: z.enum(["keep_a", "keep_b", "keep_both", "merge"]).describe("How to settle them."),
       merged_text: z.string().nullish().describe("The merged words, for a merge, or null for the other acts."),
-      base_version: z.number().int().nullish().describe("The version of the first entry the merge was written against, or null for the other acts."),
+      // `resolvePair` hands it to the merge's edit, which refuses once the first entry is at another version; null skips that check.
+      base_version: z.number().int().nullish().describe("The version of the first entry the merge was written against, a.version on Compare two answers, or null for none: Ask sends null, and its card refuses once either entry moves."),
     }),
     refresh: (i) => ["/content", `/content/${i.a}`, `/content/${i.b}`],
+    // WO-ask step 3 (2b): the compare page's buttons, which its preview names by the entries (`offers.act`); the merged answer once merging.
+    person: [
+      {
+        name: "act",
+        label: "How to settle them",
+        kind: "choice",
+        required: true,
+        options: [
+          { value: "keep_a", label: "Keep this entry", hint: "Retires the other as replaced by it." },
+          { value: "keep_b", label: "Keep the other entry", hint: "Retires this entry as replaced by it." },
+          { value: "keep_both", label: "Keep both", hint: "Stops the cleanup pass pairing them. Nothing is deleted." },
+          { value: "merge", label: "Write a merged version", hint: "Writes this entry's next version and retires the other as replaced by it." },
+        ],
+      },
+      { name: "merged_text", label: "Merged answer", required: true, when: { field: "act", is: ["merge"] } },
+    ],
     preview: (i, { db }) => pairPreview(db, i),
     run: async (i, { db, principal }) => {
       const r = await resolvePair(db, { a: i.a, b: i.b, act: i.act, merged_text: i.merged_text ?? undefined, base_version: i.base_version ?? undefined, actor_id: principal.actor_id });

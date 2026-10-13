@@ -45,6 +45,11 @@ export const entryChoiceSpec = (c: EntryChoice): TrustChoiceSpec => (c === "arch
 export const isEntryChoice = (value: string): value is EntryChoice => (ENTRY_CHOICES as readonly string[]).includes(value);
 
 export const APPROVALS = new Set<string>(["approve_trusted", "approve_conditions"]);
+/**
+ * Whether the decision needs a note: its choice asks for one, or it approves over a blocked claim or a contradicted figure
+ * (audit A-02). The entry's sheet, the review queue and Ask's always-human card ask it alike.
+ */
+export const trustNoteNeeded = (spec: { needs: string } | null, choice: string | null, blocking: boolean): boolean => spec?.needs === "note" || (blocking && !!choice && APPROVALS.has(choice));
 /** The refusal when an approval over flags has no note; the forms show the same words. */
 export const APPROVE_OVER_FLAGS = "This entry makes a claim that is blocked or a figure the facts list disagrees with. Say why you're approving it anyway.";
 
