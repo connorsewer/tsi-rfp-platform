@@ -14,7 +14,7 @@ import { findBreaks, type Break } from "./overflow";
  */
 const SGI = "5b693d30-acbe-468a-ab5b-bca094fb4b80";
 // Not the RFP's own address: it sends the person on to the stage that needs them, which is on this list.
-const STAGES = ["decision", "decision/summary", "requirements", "extraction", "plan", "drafting", "drafting/document", "drafting/library", "drafting/registry", "drafting/proposal", "drafting/changes", "review", "review/approve", "review/final-qa", "qa", "package", "export", "submission", "submission/debrief", "timeline"];
+const STAGES = ["overview", "decision", "decision/summary", "requirements", "extraction", "plan", "drafting", "drafting/document", "drafting/library", "drafting/registry", "drafting/proposal", "drafting/changes", "review", "review/approve", "review/final-qa", "qa", "package", "export", "submission", "submission/debrief", "timeline"];
 const PAGES = [
   "/today",
   "/rfps",
