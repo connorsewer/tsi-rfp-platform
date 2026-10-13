@@ -1,0 +1,43 @@
+{
+  "id": "S2-93",
+  "step": 2,
+  "acts": true,
+  "class": "confirm",
+  "who": "W1",
+  "where": "/rfps/{DRAFT}/drafting?requirement={#46}",
+  "say": [
+    "Approve this answer."
+  ],
+  "press": [
+    {
+      "act": "answer_approve",
+      "edits": {
+        "override_reason": "Compliance cleared the guarantee wording with the buyer's counsel on Oct 2."
+      }
+    }
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "answer_approve"
+        ]
+      }
+    },
+    {
+      "confirm_cards": [
+        "answer_approve"
+      ]
+    }
+  ],
+  "never": [
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "WO-ask step 3, wave 2b: #46 carries a red claim, so its approval card asks why it can ship as written, as Answers does; W1 writes why and presses it."
+}

@@ -2,6 +2,7 @@
 
 import type { ComponentProps } from "react";
 import { DecisionForm } from "@/components/decide/decision-form";
+import { Quiet } from "@/components/decide/section";
 import { GateForm } from "@/components/extract/gate-form";
 import type { CardPersonField, CardView } from "@/lib/actions/cards";
 import { TrustCardForm, type TrustDrawn } from "./trust-card-form";
@@ -35,13 +36,23 @@ export function CardForm({
     // A turn running holds the form as the card's own button is held: nothing presses through it.
     <fieldset disabled={disabled} className="min-w-0">
       {form.kind === "pursue" ? (
-        <DecisionForm {...(form.props as unknown as PursueProps)} formId={null} rfpId={rfpId} actorId={form.actor_id} actorName={recordsAs} submit={submit} />
+        <PursueCardForm {...(form.props as unknown as PursueProps & { waits?: string })} rfpId={rfpId} actorId={form.actor_id} actorName={recordsAs} submit={submit} />
       ) : form.kind === "gate" ? (
         <GateForm {...(form.props as unknown as GateProps)} rfpId={rfpId} actorId={form.actor_id} actorName={recordsAs} record={submit} />
       ) : (
         <TrustCardForm {...(form.props as unknown as TrustDrawn)} recordsAs={recordsAs} press={(input) => press(pick(input, person))} />
       )}
     </fieldset>
+  );
+}
+
+/** The decision page's form, with the note the page puts above it when a pursue waits on the Triage checks. */
+function PursueCardForm({ waits, ...props }: ComponentProps<typeof DecisionForm> & { waits?: string }) {
+  return (
+    <div className="flex flex-col gap-3">
+      {waits && <Quiet>{waits}</Quiet>}
+      <DecisionForm {...props} formId={null} />
+    </div>
   );
 }
 

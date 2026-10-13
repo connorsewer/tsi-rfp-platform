@@ -135,10 +135,22 @@ describe("the pursue decision's card is drawn from the RFP alone", () => {
   it("offers only no pursue before a package exists, with no suggestion and no evidence to tick (A5-07)", async () => {
     const { db, rfp_id } = setup("analysis_in_progress", { pkg: false });
     const p = await drawn(RECORD, db, { rfp_id, decision_package_id: null });
-    expect(p.says).toBe("Record the pursue decision on SGI Benefits Admin without a decision package, under your name");
+    // Pressing can only record a no-pursue, so the card says so, and Ask can tell the person a pursue waits on the package.
+    expect(p.says).toBe("Record a no-pursue decision on SGI Benefits Admin without a decision package, under your name");
     expect(p.offers?.decision).toEqual({ options: [{ value: "no_pursue", label: "Don't pursue" }], suggested: null });
     expect(p.offers?.evidence_reference_ids).toEqual({ asked: false });
     expect(p.form).toMatchObject({ systemRecommendation: null, decisionPackageId: null, decisions: ["no_pursue"], evidence: [] });
+  });
+
+  it("says above the page's form that a pursue waits on the Triage checks, as the page does, until they're confirmed (D-151)", async () => {
+    const { db, rfp_id, pkg_id } = setup();
+    db.delete(S.portal_checklists).where(eq(S.portal_checklists.rfp_id, rfp_id)).run();
+    const p = await drawn(RECORD, db, { rfp_id, decision_package_id: pkg_id });
+    const waits = "A pursue waits on the Triage checks. Confirm them on Triage › Files and checks; a no-pursue doesn't.";
+    expect(p.form).toEqual({ ...pursueForm(decisionView(db, rfp_id)!), waits });
+    expect(p.shows).toMatchObject({ waits });
+    // Every decision is still offered: the press refuses a pursue with the page's sentence, and a no-pursue records.
+    expect(p.offers?.decision?.options?.map((o) => o.value)).toContain("pursue");
   });
 
   it("refuses a package that isn't the latest, and an RFP whose decision is in force or not open yet", async () => {

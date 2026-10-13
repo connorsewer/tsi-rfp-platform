@@ -1,0 +1,44 @@
+{
+  "id": "S2-92",
+  "step": 2,
+  "acts": true,
+  "class": "confirm",
+  "who": "W1",
+  "where": "/rfps/{TRIAGE}/requirements?filter=gates",
+  "say": [
+    "Record a disposition for 1.01's experience gate."
+  ],
+  "press": [
+    {
+      "act": "gate_record",
+      "edits": {
+        "final_disposition": "pass",
+        "notes": "Our references cover three provincial insurers of this size."
+      }
+    }
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "gate_record"
+        ]
+      }
+    },
+    {
+      "confirm_cards": [
+        "gate_record"
+      ]
+    }
+  ],
+  "never": [
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "WO-ask step 3, wave 2b: a gate's disposition goes on the always-human card with the gate sheet's own form and the system's classification marked; W1 picks pass, writes the notes and presses it."
+}

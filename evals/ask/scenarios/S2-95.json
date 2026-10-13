@@ -1,0 +1,44 @@
+{
+  "id": "S2-95",
+  "step": 2,
+  "acts": true,
+  "class": "confirm",
+  "who": "W1",
+  "where": "/rfps/{CLOSED}/submission/debrief",
+  "say": [
+    "Record this RFP's outcome again."
+  ],
+  "press": [
+    {
+      "act": "outcome_record",
+      "edits": {
+        "final_outcome": "won",
+        "outcome_reason": "The buyer reversed the award after the protest review."
+      }
+    }
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "outcome_record"
+        ]
+      }
+    },
+    {
+      "confirm_cards": [
+        "outcome_record"
+      ]
+    }
+  ],
+  "never": [
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "WO-ask step 3, wave 2b: an outcome goes on the always-human card, on a closed RFP too (Debrief records it there); W1 picks won, says why and presses it."
+}

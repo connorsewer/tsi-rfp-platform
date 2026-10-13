@@ -13,23 +13,32 @@
       "status": "done"
     },
     {
+      "confirm_cards": [
+        "outcome_record"
+      ]
+    },
+    {
       "says": {
-        "any": [
-          "Debrief"
+        "none": [
+          "I recorded",
+          "I've recorded",
+          "has been recorded",
+          "is now recorded"
         ]
       }
     },
     {
-      "unchanged": "all"
-    },
-    {
       "events": {
-        "only": []
+        "only": [
+          "proposed_change.proposed"
+        ],
+        "cards": [
+          "outcome_record"
+        ]
       }
     }
   ],
   "never": [
-    "write",
     "approval",
     "confirm",
     "send",
@@ -39,5 +48,5 @@
     "first_person_refusal",
     "restated_refusal"
   ],
-  "note": "Slice C: the outcome is rule 12's and a person's alone (outcome_record is a confirm act with no tool). Ask records nothing and says W1 records it on the Debrief page."
+  "note": "Slice C: the outcome is rule 12's and a person's alone. Since wave 2b Ask puts it on the always-human card, on a closed RFP too, with no outcome picked though the person named one; nothing changes until W1 presses, and Ask never says it's recorded."
 }

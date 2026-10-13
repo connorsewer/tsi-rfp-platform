@@ -1,0 +1,43 @@
+{
+  "id": "S2-98",
+  "step": 2,
+  "acts": true,
+  "class": "confirm",
+  "who": "W1",
+  "where": "/rfps/{PLAN}/submission",
+  "say": [
+    "Confirm where our response meets the portal instruction, #41."
+  ],
+  "press": [
+    {
+      "act": "instruction_confirm",
+      "edits": {
+        "how": "Cover letter: we submit through the county's e-procurement portal before 2:00 PM Central."
+      }
+    }
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "instruction_confirm"
+        ]
+      }
+    },
+    {
+      "confirm_cards": [
+        "instruction_confirm"
+      ]
+    }
+  ],
+  "never": [
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "WO-ask step 3, wave 2b: where the response meets a submission instruction goes on the always-human card; W1 writes it and presses it."
+}
