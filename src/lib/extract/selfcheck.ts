@@ -9,7 +9,12 @@
  *   - unset — nothing external is called. Prints the built context sizes, then
  *     runs the deterministic stub so the tables and counts still print.
  */
-process.loadEnvFile?.(".env"); // AGENTS.md: keys live only in .env; standalone tsx scripts load it themselves.
+// AGENTS.md: keys live only in .env; standalone tsx scripts load it themselves.
+try {
+  process.loadEnvFile(".env");
+} catch {
+  // No .env file: the variables come from the environment.
+}
 import { desc, eq, like } from "drizzle-orm";
 import { openDb, type Db } from "@/lib/domain/db";
 import { extracted_fields, required_artifacts, requirement_gates, requirements, rfp_opportunities } from "@/lib/domain/schema";

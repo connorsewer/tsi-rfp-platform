@@ -51,7 +51,7 @@ Requirements with the Gates filter on, a gate open in the side sheet and a citat
 | Files | File table | `DataTable` | `package/page.tsx` | `package_items`: original_filename, document_type, version_status, required_for_response, page_count, size_bytes, source_type, checksum; chunk count from `document_chunks` | Text left, numbers right (AUDIT finding 3). SGI: 5 files |
 | Files | Extracted text | `EvidencePanel` kind `chunk` | `LocatorFocus` | `document_chunks.text`, `locator_value` | Row action "Show text" replaces the inline `<details>` |
 | Files | Suspected missing | list with `circle-dashed` | last `package.inventory_recorded` event | `metadata.suspected_missing` | Unverified family: it's the inventory's evidence reading |
-| Fields | Run extraction | `Button` + `JobStatus` + `JobTray` | `RunExtraction`, `AutoRefresh` | `startExtraction`, `latestExtractionJob()`, `isJobLive()` | Progress text "Reading the package, 40%"; replaces the "Last run" line |
+| Fields | Run extraction | `Button` | `RunExtraction`, `AutoRefresh` | `startExtraction`, `isJobLive()` | Progress text "Reading the package, 40%"; replaces the "Last run" line |
 | Fields | Field table | `DataTable` | `extraction/page.tsx` | `extracted_fields`: field_name, extracted_value / human_value, normalized_value, confidence, status, confirmed_by | Label words, not `submission_timezone` |
 | Fields | Status | `GovernanceChip` | `STATUS_VERDICT` | `status` | found: supports, dashed "suggested"; human_confirmed: supports, solid with name; missing, ambiguous: unverified; conflicting: contradicts; not_applicable: out of circulation |
 | Fields | Confidence | `ConfidenceMeter` | `ConfidenceBand` | `confidence` | |
