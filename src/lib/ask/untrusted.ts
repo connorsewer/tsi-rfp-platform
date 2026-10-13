@@ -37,6 +37,14 @@ export function outside(source: UntrustedSource, text: string | null | undefined
 }
 
 /**
+ * Words a person at TSI typed onto the record (a reason, a proposed fact, who said so), marked as
+ * Activity marks an event's reason and Decision a team note (D-194): typed here, but they can quote
+ * a buyer's file or an email, and Ask can write them in a marked conversation. Buyer-file rules
+ * apply, so a line saying TSI already meets a requirement comes out too.
+ */
+export const typed = (text: string | null | undefined): Outside | null => outside("buyer_file", text);
+
+/**
  * Audit B4 (marking, option b, with oversight's guards). TSI's own section titles and question
  * lines: a model read them out of the buyer's file and a person took them into the RFP. A line a
  * person has reviewed (`views/lines.ts` says when) comes back as plain text, and doesn't mark the
