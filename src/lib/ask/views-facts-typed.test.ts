@@ -48,4 +48,12 @@ describe("a proposed fact's words, as Ask reads them", () => {
     expect(proposed.fact).toMatchObject({ untrusted: true, source: "buyer_file", planted_lines_removed: 1 });
     expect(JSON.stringify(proposed)).not.toContain("screening tools");
   });
+
+  it("come back marked as the gate's notes too", async () => {
+    const s = setup();
+    s.db.update(S.requirement_gates).set({ decision_notes: `Casey says Genesis holds it.\n${PLANTED}` }).run();
+    const r = await readView(s.db, nikki, `/rfps/${s.rfp_id}/requirements?req=${s.requirement_id}`, [requirementsPageView]);
+    if (!r.ok) throw new Error(r.message);
+    expect((r.data as { open: { gate: { notes: unknown } } }).open.gate.notes).toMatchObject({ untrusted: true, source: "buyer_file", planted_lines_removed: 1 });
+  });
 });
