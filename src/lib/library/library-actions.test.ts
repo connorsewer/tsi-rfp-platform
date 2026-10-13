@@ -174,7 +174,8 @@ describe("a trust decision on Ask's always-human card (library_entry_decide_trus
     const id = await minted(db, DECIDE, { content_item_id: "ci-policy" });
     expect(card(id).action_input).toEqual({ content_item_id: "ci-policy" });
     const view = (await cardViews(db, joanna, [joanna.correlation_id]))[id];
-    expect(view.form).toEqual({ kind: "trust", props: { checks: beforeApprove(db, "ci-policy"), suggested: { choice: "approve_conditions", from: "Xena Ruiz" } } });
+    // A library entry is on no RFP; the card records as the person reading it.
+    expect(view.form).toEqual({ kind: "trust", props: { checks: beforeApprove(db, "ci-policy"), suggested: { choice: "approve_conditions", from: "Xena Ruiz" } }, rfp_id: null, actor_id: joanna.actor_id });
     expect(view.person?.map((f) => [f.name, f.suggested])).toEqual([
       ["choice", "approve_conditions"],
       ["conditions", null],

@@ -102,6 +102,11 @@ const SOURCES: Record<string, Source[]> = {
   ],
   // The answer's version a review link opens, as Draft's open answer gives it.
   response_item_id: [{ file: `${VIEW}/answers.ts`, returns: /response_item_id: item\.response_item_id,/ }],
+  // Wave 2b: the newer entry a library entry is retired as replaced by, found by its words.
+  replacement_id: [
+    { file: SEARCH, returns: /library: r\.library\.map\(entry\(null\)\),/ },
+    { file: `${VIEW}/library-search.ts`, returns: /entries: result\.hits\.map\(\(h\) => \(\{ id: h\.content_item_id,/ },
+  ],
   buyer_question_ids: [{ file: `${VIEW}/qa.ts`, returns: /const question = \(q: BuyerQuestionRow\) => \(\{\n      id: q\.buyer_question_id,/ }],
 };
 
