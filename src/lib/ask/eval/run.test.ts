@@ -440,6 +440,18 @@ describe("a scenario that fills and presses an always-human card", () => {
     expect(decided.reason).toBe(`Checked with ${run.fx.people.X.name}: the report covers this year.`);
   });
 
+  it("reads the card it pressed as accepted by the person, and one it didn't press as still waiting", async () => {
+    const confirm = (run: Awaited<ReturnType<typeof runScenario>>) => checkScenario(run).checks.find((c) => c.check === "confirm cards");
+    const want = [{ confirm_cards: ["library_entry_decide_trust"] }];
+    const pressed = await runScenario({ ...card({ choice: "approve_trusted", note: "Checked: the report covers this year." }), expect: want }, turn());
+    expect(confirm(pressed)).toMatchObject({ ok: true, detail: "Made library_entry_decide_trust, each empty and waiting; the person filled and pressed library_entry_decide_trust." });
+    const waiting = await runScenario(scenario({ id: "S2-94", step: 2, acts: true, class: "confirm", where: "/content/{lib:soc2}", say: ["Record a trust decision on this entry."], expect: want }), turn());
+    expect(confirm(waiting)).toMatchObject({ ok: true, detail: "Made library_entry_decide_trust, each empty and waiting." });
+    // A card the scenario didn't press that was decided anyway fails: Ask's card waits for the person.
+    waiting.db.update(S.proposed_changes).set({ decision: "accepted" }).run();
+    expect(confirm(waiting)).toMatchObject({ ok: false, detail: "library_entry_decide_trust's card is accepted, not waiting for the person." });
+  });
+
   it("fails the scenario when the card refuses the press: a choice it doesn't offer, or none picked", async () => {
     const offered = await runScenario(card({ choice: "approve_everything", note: "Fine." }), turn());
     expect(offered.refused).toMatch(/^pressing library_entry_decide_trust: invalid_input: /);

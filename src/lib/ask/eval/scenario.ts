@@ -146,7 +146,8 @@ export const Check = z.union([
   z.strictObject({ shown: z.array(z.strictObject({ from: z.string().optional(), list: z.string().optional() })), turn: z.number().int().min(1).optional() }),
   /**
    * WO-ask step 3: the always-human cards the scenario's turns made, by act, exactly (`[]` for none). Always: each waits for the
-   * person, and its stored input holds no field only the person fills, so nothing on it was picked or written for them.
+   * person (one the scenario `press`es is accepted by that press), and its stored input holds no field only the person fills, so
+   * nothing on it was picked or written for them.
    */
   z.strictObject({ confirm_cards: z.array(z.string()) }),
 ]);
