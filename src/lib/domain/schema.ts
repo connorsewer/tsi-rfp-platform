@@ -264,6 +264,60 @@ export const document_chunks = sqliteTable(
   (t) => [index("document_chunks_item_idx").on(t.package_item_id, t.ordinal), index("document_chunks_rfp_idx").on(t.rfp_id, t.package_item_id, t.ordinal)],
 );
 
+/**
+ * Parsing step 1: a file cut into passages by code (`lib/ingest/passages`). Every character the
+ * reader took from the file is in exactly one passage; `document_reads` holds the count to check
+ * that against. Written beside `document_chunks`, which extraction still reads until step 2.
+ * The id is derived from the file, the reader and the words, so reading an unchanged file again
+ * gives its passages the same ids.
+ */
+export const document_passages = sqliteTable(
+  "document_passages",
+  {
+    passage_id: text().primaryKey(),
+    package_item_id: text().notNull().references(() => package_items.package_item_id),
+    rfp_id: text().notNull(),
+    ordinal: integer().notNull(),
+    shape: text({ enum: E.PASSAGE_SHAPE }).notNull(),
+    /** The file's words, whitespace collapsed; a tab between table cells. */
+    text: text().notNull(),
+    /** The buyer's number as printed ("1.1.1", "A", "Q12"); null when the file prints none. */
+    label: text(),
+    /** Where the words after the label start in `text`. */
+    body_start: integer().notNull().default(0),
+    page: integer(),
+    page_end: integer(),
+    locator: text().notNull(),
+    /** Where it sits: PDF page, text-run ranges and box; Word block; sheet row; text line. */
+    anchor: json<import("@/lib/ingest/passages/types").PassageSpan[]>().notNull(),
+    /** Font, size, bold, a bold run-in title, list position. */
+    style: json<import("@/lib/ingest/passages/types").PassageStyle>().notNull(),
+    char_count: integer().notNull(),
+  },
+  (t) => [index("document_passages_item_idx").on(t.package_item_id, t.ordinal), index("document_passages_rfp_idx").on(t.rfp_id)],
+);
+
+/** The latest passage read of each file, and the counts that say whether it took everything. */
+export const document_reads = sqliteTable("document_reads", {
+  package_item_id: text().primaryKey().references(() => package_items.package_item_id),
+  rfp_id: text().notNull(),
+  status: text({ enum: E.PASSAGE_READ_STATUS }).notNull(),
+  /** "pdfjs-layout@1": which reader and which version of its rules made the passages. */
+  reader: text(),
+  /** Why a read failed, in words. */
+  message: text(),
+  /** Non-whitespace characters the reader took from the file, counted before any cutting. */
+  source_chars: integer().notNull().default(0),
+  /** The same count over the passages. Equal, with every page read, means nothing fell out. */
+  passage_chars: integer().notNull().default(0),
+  passage_count: integer().notNull().default(0),
+  page_count: integer(),
+  pages_read: integer(),
+  pages_without_text: integer().notNull().default(0),
+  capped: integer({ mode: "boolean" }).notNull().default(false),
+  read_at: now().notNull(),
+});
+
 export const portal_checklists = sqliteTable("portal_checklists", {
   portal_checklist_id: uuid().primaryKey(),
   rfp_id: text().notNull().references(() => rfp_opportunities.rfp_id),

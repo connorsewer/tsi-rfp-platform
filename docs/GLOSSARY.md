@@ -43,6 +43,13 @@ Something the RFP says the response must do or include, in the RFP's own words.
 **Question**:
 One thing the RFP asks TSI to answer. It has one answer.
 
+**Passage**:
+One piece of an RFP file, cut by the app, never by a model: a heading, a list item, a paragraph, a table row, or page furniture (page numbers, running heads). It keeps the file's words, the buyer's number as printed ("1.1.1", "A", "Q12"), and where it sits. Every character of a file is in exactly one passage.
+_Avoid_: chunk (the page text extraction reads today); "passage" of a library entry (the slices retrieval matches, D-084) is a different thing
+
+**Coverage**:
+Whether a file's passages hold every character the reader took from it, with every page read. A read that falls short is not done.
+
 **Document**:
 The answers of an RFP read as one proposal, in order under the RFP's headings, on Draft › Document. Writers land there. "As it prints" shows it in the brand's face.
 _Avoid_: draft (for the page)
