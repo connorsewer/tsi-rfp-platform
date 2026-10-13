@@ -20,7 +20,8 @@ import { rfpShortName } from "@/lib/rfp/short-name";
 import { actorName } from "@/lib/shell/people";
 import { addendumAdditions } from "./addendum-requirements";
 import { checkAddendum, impactOf, type AddendumDate } from "./addendum-impact";
-import { correctPackageItem } from "./corrections";
+import { correctPackageItem, roundOf } from "./corrections";
+import { BACKGROUND_KINDS, settleRole, validRound } from "./file-roles";
 import { DOCUMENT_TYPES } from "./document-types";
 import { handleMissing, missingKey, missingState, plainMissing, reopenMissing } from "./missing";
 import { attestedOf } from "./package-page";
@@ -112,13 +113,12 @@ const fileRow = (db: Db, i: { rfp_id: string; package_item_id: string }) => {
   return row && row.rfp_id === i.rfp_id ? row : undefined;
 };
 
-type Correction = { rfp_id: string; package_item_id: string; document_type?: string | null; version_status?: string | null; required_for_response?: boolean | null; requirements_source?: boolean | null };
+type Correction = { rfp_id: string; package_item_id: string; document_type?: string | null; version_status?: string | null; required_for_response?: boolean | null; requirements_source?: boolean | null; round?: number | null };
 
 /** A partial correction over the file as it is: a field left out keeps its value, so the page's button, which sends every field, is unchanged. */
 function corrected(row: typeof package_items.$inferSelect, i: Correction) {
   return {
-    document_type: i.document_type ?? row.document_type,
-    version_status: i.version_status ?? row.version_status,
+    ...settleRole(row, i),
     required_for_response: i.required_for_response ?? row.required_for_response,
     requirements_source: i.requirements_source ?? row.requirements_source,
   };
@@ -134,11 +134,19 @@ function correctPreview(db: Db, i: Correction): Preview {
   if (next.document_type !== row.document_type && !(DOCUMENT_TYPES as readonly string[]).includes(next.document_type)) return nope(`A file's type is one of ${DOCUMENT_TYPES.join(", ")}.`);
   if (!(VERSION_STATUS as readonly string[]).includes(next.version_status)) return nope(`A file's version is one of ${VERSION_STATUS.join(", ")}.`);
   const changed = (Object.keys(FIELD_WORDS) as (keyof typeof FIELD_WORDS)[]).filter((k) => next[k] !== row[k]);
-  if (!changed.length) return refusal("act_no_change", { what: "That file" });
+  if (i.round != null && !validRound(i.round)) return nope("The year of an earlier round is four digits, like 2023.");
+  const year = roundOf(db, i.rfp_id, row.package_item_id);
+  const yearNext = next.document_type === "earlier_round" ? (i.round ?? year) : null;
+  const yearChanged = yearNext !== year;
+  if (!changed.length && !yearChanged) return refusal("act_no_change", { what: "That file" });
+  const words = [...changed.map((k) => `${FIELD_WORDS[k]} to ${valueWords(k, next[k])}`), ...(yearChanged ? [yearNext ? `year to ${yearNext}` : "no year"] : [])];
   return {
-    says: `Correct ${quoted(row.original_filename ?? row.normalized_display_name)}: ${changed.map((k) => `${FIELD_WORDS[k]} to ${valueWords(k, next[k])}`).join(", ")}`,
-    shows: { before: Object.fromEntries(changed.map((k) => [k, row[k]])), after: Object.fromEntries(changed.map((k) => [k, next[k]])) },
-    versions: { [`package_items:${row.package_item_id}`]: digest(row.document_type, row.version_status, row.required_for_response, row.requirements_source) },
+    says: `Correct ${quoted(row.original_filename ?? row.normalized_display_name)}: ${words.join(", ")}`,
+    shows: {
+      before: { ...Object.fromEntries(changed.map((k) => [k, row[k]])), ...(yearChanged ? { year } : {}) },
+      after: { ...Object.fromEntries(changed.map((k) => [k, next[k]])), ...(yearChanged ? { year: yearNext } : {}) },
+    },
+    versions: { [`package_items:${row.package_item_id}`]: digest(row.document_type, row.version_status, row.required_for_response, row.requirements_source, year) },
     from: "buyer_file",
   };
 }
@@ -409,14 +417,15 @@ export const PACKAGE_ACTIONS = {
   package_file_correct: defineAction({
     name: "package_file_correct",
     title: "Correct a file's details",
-    describe: "Corrects one file's type, version, whether it is required, or whether it is read for requirements; a field left out stays as it is.",
+    describe: "Corrects one file's type, version, whether it is required or read for requirements, or sets it as background; a field left out stays as it is.",
     class: "do",
     who: "writer",
     undo: "reversed",
     input: z.object({
       rfp_id,
       package_item_id,
-      document_type: z.string().nullish().describe(`The file's type: one of ${DOCUMENT_TYPES.join(", ")}, or null to keep it.`),
+      document_type: z.string().nullish().describe(`The file's type: one of ${DOCUMENT_TYPES.join(", ")}, or null to keep it. ${BACKGROUND_KINDS.join(", ")} make it background: never read for requirements, though Ask can read and cite it.`),
+      round: z.number().int().nullish().describe("The year of an earlier round (2023), or null to keep it."),
       version_status: z.string().nullish().describe(`The file's version: one of ${VERSION_STATUS.join(", ")}, or null to keep it.`),
       required_for_response: z.boolean().nullish().describe("Whether the response must answer or return this file, or null to keep it."),
       requirements_source: z.boolean().nullish().describe("Whether its requirements are read (Read for requirements), or null to keep it."),
@@ -429,7 +438,7 @@ export const PACKAGE_ACTIONS = {
       if ("ok" in p) return p;
       const row = fileRow(db, i)!;
       const next = corrected(row, i);
-      return correctPackageItem(db, { rfp_id: i.rfp_id, package_item_id: i.package_item_id, actor_id: principal.actor_id, ...next, requirements_source: next.requirements_source ?? undefined });
+      return correctPackageItem(db, { rfp_id: i.rfp_id, package_item_id: i.package_item_id, actor_id: principal.actor_id, ...next, requirements_source: next.requirements_source ?? undefined, round: i.round ?? undefined });
     },
   }),
 

@@ -17,8 +17,11 @@ import { useZone } from "@/components/shell/zone";
 import { FormError } from "@/components/tsi/form-error";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { ReadTheRfpAgain } from "@/components/extract/read-the-rfp-again";
+import { REQUIREMENTS_FIELD } from "@/lib/ingest/requirements-choice";
 import { pickedBytes } from "@/lib/ingest/picked-files";
 import { isTicked, RequirementsTick, requirementsHelp, type Ticks } from "./requirements-choice";
+import { isBackgroundPick, KindDisclosure, kindHelp, KindPick, kindOf, type Kinds } from "./file-kind";
+import { ROUND_FIELD, ROUND_MAX, ROUND_MIN, validRound } from "@/lib/ingest/file-roles";
 import { LINK_ALONE } from "@/components/tsi/text-link";
 import { cn } from "@/lib/utils";
 
@@ -59,12 +62,18 @@ export function AddFilesDialog({
   const [open, setOpen] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
   const [ticks, setTicks] = useState<Ticks>({});
+  const [kinds, setKinds] = useState<Kinds>({});
+  const [kindsOpen, setKindsOpen] = useState(false);
+  const [round, setRound] = useState("");
   const [result, setResult] = useState<AddFilesActionResult | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
   const bytes = pickedBytes(files);
   const tooBig = bytes > UPLOAD_LIMIT_BYTES;
-  const help = requirementsHelp(files, ticks, hasRequirements);
+  const background = files.filter((f) => isBackgroundPick(kinds, f));
+  const help = requirementsHelp(files.filter((f) => !isBackgroundPick(kinds, f)), ticks, hasRequirements);
+  const needsYear = files.some((f) => kindOf(kinds, f) === "earlier_round");
+  const yearOk = validRound(Number(round));
   const done = result?.ok === true;
 
   function onOpenChange(next: boolean) {
@@ -73,6 +82,9 @@ export function AddFilesDialog({
       setResult(null);
       setFiles([]);
       setTicks({});
+      setKinds({});
+      setKindsOpen(false);
+      setRound("");
     }
   }
 
@@ -108,7 +120,7 @@ export function AddFilesDialog({
                         ? `Same bytes as the copy added ${formatDateTime(f.replaces, zone)}. Kept as a resend.`
                         : `Replaces the copy added ${formatDateTime(f.replaces, zone)}.`
                       : "New to this package."}{" "}
-                    {TEXT_LINE[f.text]}. {f.read_for_requirements === true ? "Read for requirements." : f.read_for_requirements === false ? "Not read for requirements." : ""}
+                    {TEXT_LINE[f.text]}. {f.background ? `Background: ${f.background}. Not read for requirements.` : f.read_for_requirements === true ? "Read for requirements." : f.read_for_requirements === false ? "Not read for requirements." : ""}
                   </span>
                   {f.reason && <span className="text-pretty text-muted-foreground">{f.reason}</span>}
                 </li>
@@ -169,7 +181,17 @@ export function AddFilesDialog({
                 invalid={tooBig}
                 onFiles={setFiles}
                 row={(file, key) => (
-                  <RequirementsTick file={file} ticked={isTicked(ticks, file, hasRequirements)} onChange={(on) => setTicks((prev) => ({ ...prev, [key]: on }))} />
+                  <>
+                    <KindPick file={file} kind={kindOf(kinds, file)} open={kindsOpen} onChange={(k) => setKinds((prev) => ({ ...prev, [key]: k }))} />
+                    {isBackgroundPick(kinds, file) ? (
+                      <>
+                        <span className="shrink-0 text-meta text-muted-foreground">Not read</span>
+                        <input type="hidden" name={REQUIREMENTS_FIELD} value="0" />
+                      </>
+                    ) : (
+                      <RequirementsTick file={file} ticked={isTicked(ticks, file, hasRequirements)} onChange={(on) => setTicks((prev) => ({ ...prev, [key]: on }))} />
+                    )}
+                  </>
                 )}
               />
               {tooBig ? (
@@ -181,8 +203,29 @@ export function AddFilesDialog({
                 {`Any type, up to ${UPLOAD_LIMIT_MB} MB together. PDF, Word and Excel text is read so the inventory can see it.`}
               </p>
               )}
+              {files.length > 0 && <KindDisclosure open={kindsOpen} onToggle={() => setKindsOpen((o) => !o)} chosen={background.length} />}
               {help && <p className="text-meta text-pretty text-muted-foreground">{help}</p>}
+              {kindHelp(background.length) && <p className="text-meta text-pretty text-muted-foreground">{kindHelp(background.length)}</p>}
             </div>
+            {needsYear && (
+              <div className="grid gap-1.5">
+                <Label htmlFor="add-files-round">Year of the earlier round</Label>
+                <Input
+                  id="add-files-round"
+                  name={ROUND_FIELD}
+                  type="number"
+                  inputMode="numeric"
+                  min={ROUND_MIN}
+                  max={ROUND_MAX}
+                  required
+                  value={round}
+                  onChange={(e) => setRound(e.target.value)}
+                  className="w-28"
+                  autoComplete="off"
+                />
+                <p className="text-meta text-muted-foreground">Asked once for this batch. The Version column shows it, like Earlier round · 2023.</p>
+              </div>
+            )}
             <div className="grid gap-1.5">
               <Label htmlFor="add-files-note">Note</Label>
               <Input id="add-files-note" name="note" maxLength={ADD_FILES_NOTE_MAX} defaultValue={defaultNote?.slice(0, ADD_FILES_NOTE_MAX)} placeholder="Addendum 2" autoComplete="off" aria-describedby="add-files-note-help" />
@@ -198,7 +241,7 @@ export function AddFilesDialog({
             <DialogFooter className="items-center">
               <span className="mr-auto text-meta text-muted-foreground">Records as <Recorder fallback={actorName(actorId)} /></span>
               {/* IX-05: live while the pick is too big; a press stays here and focuses the files, whose red line says why. */}
-              <SubmitButton missing={tooBig ? "The files are over the limit." : null} hint={false} keys={null} primary={false} pending={pending}>
+              <SubmitButton missing={tooBig ? "The files are over the limit." : needsYear && !yearOk ? "Add the year of the earlier round." : null} hint={false} keys={null} primary={false} pending={pending}>
                 Add to package
               </SubmitButton>
             </DialogFooter>

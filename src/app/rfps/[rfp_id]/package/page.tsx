@@ -32,6 +32,7 @@ import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { WhoCan } from "@/components/shell/who-can";
 import { seesRfpEdits } from "@/lib/shell/who-can";
 import { Tip } from "@/components/tsi/tip";
+import { backgroundKind, kindLine } from "@/lib/ingest/file-roles";
 
 export const metadata = { title: "Files and checks · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -64,7 +65,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
 
   const page = packagePage(db, rfp_id);
   if (!page) notFound();
-  const { items, chunkStats, checklist, attestedBy, missing, changes, addenda, notInventoried, roster, corrected, unread, firstRead, reading, state, pillAgrees, filesSinceAttest, defaults, readsRequirements, fromUnread, markedSinceRead } = page;
+  const { items, chunkStats, checklist, attestedBy, missing, changes, addenda, notInventoried, roster, corrected, unread, firstRead, reading, state, pillAgrees, filesSinceAttest, defaults, readsRequirements, fromUnread, markedSinceRead, years } = page;
   const nameOf = new Map(items.map((i) => [i.package_item_id, i.original_filename ?? i.normalized_display_name] as const));
   // Another read of the files would collide with one that's running, so no row offers one meanwhile.
   const readingFiles = reading || (["reread", "extraction"] as const).some((k) => isJobLive(latestStepJob(db, rfp_id, k)));
@@ -309,6 +310,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                   const chunks = chunkStats.get(item.package_item_id);
                   const name = item.original_filename ?? item.normalized_display_name;
                   const superseded = changes.superseded_by.has(item.package_item_id);
+                  const kind = backgroundKind(item);
                   const fix = corrected.get(item.package_item_id);
                   // Hidden, not greyed, while a read of the files runs: the act refuses a second one anyway.
                   const readKind = canEdit && !readingFiles ? fileReadOf(db, rfp_id, item.package_item_id, items).kind : undefined;
@@ -319,11 +321,11 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                         {name}
                       </TableCell>
                       <Tip plain text={fix?.fields.has("document_type") ? fixNote : undefined}><TableCell hide="xl" className={cn("whitespace-nowrap", notInventoried.has(item.package_item_id) && !fix?.fields.has("document_type") && "text-tertiary")}>
-                        {notInventoried.has(item.package_item_id) && !fix?.fields.has("document_type") ? "Not inventoried yet" : label(item.document_type)}
+                        {kind ? "Background" : notInventoried.has(item.package_item_id) && !fix?.fields.has("document_type") ? "Not inventoried yet" : label(item.document_type === "reference" ? "background" : item.document_type)}
                       </TableCell></Tip>
                       {showVersion && (
                         <Tip plain text={superseded ? "A later file with the same name replaces this one. Both are kept." : fix?.fields.has("version_status") ? fixNote : undefined}><TableCell hide="xl" className="whitespace-nowrap">
-                          {superseded ? "Superseded" : item.version_status === "unknown" ? <span className="text-tertiary">Unknown</span> : label(item.version_status)}
+                          {superseded ? "Superseded" : kind ? kindLine(kind, years.get(item.package_item_id)) : item.version_status === "unknown" ? <span className="text-tertiary">Unknown</span> : label(item.version_status)}
                         </TableCell></Tip>
                       )}
                       {showRequired && (
@@ -361,6 +363,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                                   required_for_response: item.required_for_response,
                                   requirements_source: item.requirements_source,
                                   reads_requirements: readsRequirements.has(item.package_item_id),
+                                  round: years.get(item.package_item_id) ?? null,
                                 }}
                               />
                             </span>
