@@ -99,12 +99,13 @@ export default async function OrgActivityPage({ searchParams }: PageProps<"/sett
         )}
       </form>
 
-      <Table className="tabular-nums" aria-label="Events across every RFP">
+      {/* Fixed widths that turn into shares on a narrow pane, so Time, Who and Event always fit beside Ask. */}
+      <Table fixed className="tabular-nums" aria-label="Events across every RFP">
         <TableHeader>
           <TableRow>
-            <TableHead className="w-[150px]">Time</TableHead>
-            <TableHead className="w-[170px]">Who</TableHead>
-            <TableHead className="w-[260px]">Event</TableHead>
+            <TableHead className="w-[28%] @3xl:w-[150px]">Time</TableHead>
+            <TableHead className="w-[28%] @3xl:w-[170px]">Who</TableHead>
+            <TableHead className="w-auto @4xl:w-[260px]">Event</TableHead>
             <TableHead hide="2xl" className="w-[220px]">
               RFP
             </TableHead>

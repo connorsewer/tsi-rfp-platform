@@ -82,7 +82,7 @@ export function PolicyDecision({ row, acts }: { row: PolicyViewRow; acts: Policy
 
   if (editing && editor) {
     const number = (key: string, name: string) => (
-      <label key={key} className="flex items-center gap-2">
+      <label key={key} className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span className="w-28 shrink-0 text-muted-foreground">{name}</span>
         <Input
           type="number"
@@ -112,12 +112,12 @@ export function PolicyDecision({ row, acts }: { row: PolicyViewRow; acts: Policy
         }}
       >
         {editor.kind === "choice" ? (
-          <label className="flex items-center gap-2">
+          <label className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="w-28 shrink-0 text-muted-foreground">Value</span>
             <ChoiceSelect value={draft.value} onValueChange={(v) => setDraft({ value: String(v) })} options={editor.options.map((o) => ({ value: o, label: CHOICE_LABEL[o] ?? label(o) }))} />
           </label>
         ) : editor.kind === "text" ? (
-          <label className="flex items-start gap-2">
+          <label className="flex flex-wrap items-start gap-x-2 gap-y-1">
             <span className="w-28 shrink-0 pt-1 text-muted-foreground">Value</span>
             <Textarea value={draft.value ?? ""} onChange={(e) => setDraft({ value: e.target.value })} maxLength={editor.max} rows={3} className="max-w-md" autoFocus />
           </label>
@@ -126,7 +126,7 @@ export function PolicyDecision({ row, acts }: { row: PolicyViewRow; acts: Policy
         ) : (
           editor.keys.map((k) => number(k, label(k)))
         )}
-        <label className="flex items-center gap-2">
+        <label className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="w-28 shrink-0 text-muted-foreground">Why</span>
           <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Optional" maxLength={500} className="h-7 max-w-80" />
         </label>
@@ -158,7 +158,8 @@ export function PolicyDecision({ row, acts }: { row: PolicyViewRow; acts: Policy
             if (o) setNote("");
           }}
         >
-          <PopoverTrigger render={<Button size="xs" variant="outline" disabled={pending} />}>
+          {/* The label carries the value, which can be long: it wraps inside a narrow Value column rather than running out of it. */}
+          <PopoverTrigger render={<Button size="xs" variant="outline" disabled={pending} className="h-auto min-h-6 max-w-full py-0.5 text-left whitespace-normal" />}>
             {approveLabel}
           </PopoverTrigger>
           <PopoverContent align="start" className="w-80">

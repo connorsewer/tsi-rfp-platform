@@ -1,0 +1,6 @@
+/**
+ * FIXTURE_SEED_EXTRA for the browser checks: what the specs need beyond the UI fixture. The review
+ * link goes last, since it records where the seeded rows end (teardown.ts).
+ */
+import "./seed-worst-case";
+import "./seed-review-link";
