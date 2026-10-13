@@ -21,7 +21,7 @@ import { chargedToStarter } from "@/lib/domain/charge";
  * they are counted, and a person sends one back to have it brought in line.
  */
 
-export const NOTES_KIND = "drafting-notes";
+const NOTES_KIND = "drafting-notes";
 /** The notes are direction, not an essay: twice a revision note. */
 export const NOTES_CHARS = NOTE_CHARS * 2;
 

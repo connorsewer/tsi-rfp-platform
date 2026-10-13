@@ -27,7 +27,7 @@ const STOP = new Set(
 );
 
 /** A sentence shorter than this carries no checkable claim (a heading, "Yes.", a lead-in). */
-export const MIN_WORDS = 5;
+const MIN_WORDS = 5;
 
 /** Sentences read per answer. Past this the rest are marked not checked rather than paid for. */
 export const MAX_SENTENCES = 40;
@@ -80,7 +80,7 @@ export function bestPassage(sentence: string, source: string, size = PASSAGE_CHA
 }
 
 /** Below this share of words found in any source, a sentence is new text a reviewer should read. */
-export const NEW_TEXT_OVERLAP = 0.4;
+const NEW_TEXT_OVERLAP = 0.4;
 
 export const isNewText = (bestOverlap: number) => bestOverlap < NEW_TEXT_OVERLAP;
 

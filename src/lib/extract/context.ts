@@ -57,7 +57,7 @@ export interface BuildContextOptions {
   package_item_ids?: string[];
 }
 
-export const DEFAULT_MAX_CHARS = 180_000;
+const DEFAULT_MAX_CHARS = 180_000;
 
 /** Questionnaire and solicitation first; TSI's own prior responses trimmed first. */
 const PRIORITY = ["questionnaire", "solicitation", "submission_form", "pricing_form", "addendum", "terms", "attachment"];
@@ -73,7 +73,7 @@ export function isSpreadsheet(filename: string | null | undefined): boolean {
   return /\.xlsx?$/i.test(filename ?? "");
 }
 
-export function chunkPrefix(locator_value: string): string {
+function chunkPrefix(locator_value: string): string {
   return `[${locator_value}] `;
 }
 

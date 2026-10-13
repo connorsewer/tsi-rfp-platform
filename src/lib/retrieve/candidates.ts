@@ -18,11 +18,11 @@ import { rareSearch } from "./rare";
  */
 
 /** Each way of finding reads this deep. */
-export const ARM_DEPTH = 20;
+const ARM_DEPTH = 20;
 /** Jev reads at most this many (was 20 before D-080). */
 export const POOL_SIZE = 30;
 /** Places a one-client entry drops in the meaning list, the meaning search's share of the standing prior's one-client penalty. */
-export const ONE_CLIENT_DEMOTION = 5;
+const ONE_CLIENT_DEMOTION = 5;
 /** Reciprocal rank fusion constant (Cormack et al. 2009). Only orders the pool when Jev can't read. */
 const RRF_K = 60;
 
@@ -53,7 +53,7 @@ export interface PoolInput {
 }
 
 /** D-153: the rare-term search joins the pool only when asked, until the retrieval test says it helps. */
-export const rareTermsOn = () => process.env.RARE_TERMS === "on";
+const rareTermsOn = () => process.env.RARE_TERMS === "on";
 
 /** Pure pooling over already-found lists; the unit tests and the retrieval test call this directly. */
 export function poolCandidates(db: Db, input: PoolInput): PoolHit[] {

@@ -100,7 +100,7 @@ const STREAM_THRESHOLD_BYTES = 2 * 1024 * 1024;
  * exceljs-written workbooks where a worksheet entry arrives before workbook.xml and
  * `_parseWorksheet` throws "Cannot read properties of undefined (reading 'sheets')".
  */
-export async function* readResponsiveFile(file: string): AsyncGenerator<ResponsiveRecord> {
+async function* readResponsiveFile(file: string): AsyncGenerator<ResponsiveRecord> {
   const size = fs.statSync(file).size;
   if (size >= STREAM_THRESHOLD_BYTES) {
     const reader = new ExcelJS.stream.xlsx.WorkbookReader(file, { entries: "emit", sharedStrings: "cache", worksheets: "emit", styles: "ignore" });

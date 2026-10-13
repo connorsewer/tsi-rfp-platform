@@ -24,14 +24,14 @@ const DECIDABLE_STATES = ["decision_pending", "work_started_decision_pending"] a
  * A5-07. Passing on a bid needs no decision package: a no-pursue can be recorded from any state
  * before the decision, package or not. Pursuing still rests on the package (and the Triage checks).
  */
-export const PASSABLE_STATES = ["package_acquisition", "package_ready", "analysis_in_progress", "decision_package_ready", ...DECIDABLE_STATES] as const satisfies readonly E.RfpLifecycleState[];
+const PASSABLE_STATES = ["package_acquisition", "package_ready", "analysis_in_progress", "decision_package_ready", ...DECIDABLE_STATES] as const satisfies readonly E.RfpLifecycleState[];
 export const canPassWithoutPackage = (state: string) => (PASSABLE_STATES as readonly string[]).includes(state);
 
 /**
  * D-091. A super admin may revise a recorded decision until the plan starts. Later, closing and
  * reopening the RFP is the way back. A revision is a new row; the one it replaces stays.
  */
-export const REVISABLE_STATES = ["pursue_approved", "tier_assigned", "kickoff_pending", "no_pursue_closed"] as const satisfies readonly E.RfpLifecycleState[];
+const REVISABLE_STATES = ["pursue_approved", "tier_assigned", "kickoff_pending", "no_pursue_closed"] as const satisfies readonly E.RfpLifecycleState[];
 export const canRevise = (state: string) => (REVISABLE_STATES as readonly string[]).includes(state);
 
 /** Where a revision lands: a pursue keeps its tier and kickoff, a reopened no-pursue starts at pursue approved. */

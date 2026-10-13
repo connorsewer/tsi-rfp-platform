@@ -179,7 +179,7 @@ type ExtractedField = z.infer<typeof ExtractedFieldSchema>;
  * reads a calibrated number. A cited passage that contradicts the value at the accept line
  * turns the field ambiguous, which sorts it to the top of Package › Fields for a person.
  */
-export function applyFieldRead(field: ExtractedField, read: FieldRead | undefined, accept: number): ExtractedField {
+function applyFieldRead(field: ExtractedField, read: FieldRead | undefined, accept: number): ExtractedField {
   if (!read) return field;
   if (read.no_source) {
     // Nothing stored at the cited place: the value waits for a person instead of copying itself.

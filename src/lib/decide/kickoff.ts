@@ -45,7 +45,7 @@ export interface KickoffSuggestion {
 }
 
 /** What a saved event holds: by id since D-113, by position in the template's list before. */
-export function savedItems(metadata: unknown): KickoffItem[] {
+function savedItems(metadata: unknown): KickoffItem[] {
   const m = (metadata ?? {}) as { items?: unknown; answers?: unknown };
   if (Array.isArray(m.items)) {
     return m.items.flatMap((it) => {

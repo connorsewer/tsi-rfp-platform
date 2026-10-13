@@ -12,7 +12,7 @@ import { allowedIds, type SearchFilters } from "./search";
  */
 
 /** A term found in more usable entries than this says little and is dropped. */
-export const RARE_MAX_ENTRIES = 12;
+const RARE_MAX_ENTRIES = 12;
 
 const STOP = new Set([
   "What", "Which", "When", "Where", "Why", "How", "Who", "Does", "Did", "Is", "Was", "The", "In", "On", "For", "After", "Before",

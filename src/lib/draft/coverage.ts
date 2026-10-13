@@ -11,7 +11,7 @@ import type { JudgeQuestion, TokenUsage } from "@/lib/ai-gateway/contracts";
  * Advisory like the reranker: when the judge is unavailable the drafter's number stands.
  */
 
-export const COVERAGE_QUESTION = "Does the draft answer every part of the requirement?";
+const COVERAGE_QUESTION = "Does the draft answer every part of the requirement?";
 
 export const COVERAGE_JUDGE_QUESTION: JudgeQuestion = { kind: "noul", id: "coverage", question: COVERAGE_QUESTION };
 

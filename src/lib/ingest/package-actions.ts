@@ -46,7 +46,7 @@ const nope = (message: string) => refuse("invalid_input", message);
 const gatewayOf = async (g: AiGateway | undefined) => g ?? (await import("@/lib/ai-gateway/index")).gateway;
 
 /** Where a person goes once the Triage checks are on the record, and what's next in words (D-151). */
-export function afterTriage(db: Db, id: string): { href?: string; next: string } {
+function afterTriage(db: Db, id: string): { href?: string; next: string } {
   const root = `/rfps/${id}`;
   if (decisionHistory(db, id).length > 0) return { next: "" };
   if (latestPackage(db, id)) return { href: `${root}/decision`, next: "Next: the bid decision." };

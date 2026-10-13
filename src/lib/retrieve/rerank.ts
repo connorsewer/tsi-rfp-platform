@@ -34,8 +34,8 @@ export const SCORE_SCALE = {
  * Inbox) gets the same again. The judge still reads the words only (audit A-09); the bonus is added
  * to its score here, and the stored score stays the judge's.
  */
-export const TRUST_BONUS: Record<string, number> = { approved_trusted: 0.5, approved_with_conditions: 0.25 };
-export const OWN_ANSWER_BONUS = 0.5;
+const TRUST_BONUS: Record<string, number> = { approved_trusted: 0.5, approved_with_conditions: 0.25 };
+const OWN_ANSWER_BONUS = 0.5;
 
 /** Characters of each candidate answer shown to the judge. */
 export const CANDIDATE_CHARS = 1200;
@@ -64,7 +64,7 @@ export function candidateText(title: string, body: string, requirement: string, 
  */
 export type RerankMode = "scale" | "answers" | "each";
 export const RERANK_MODES: readonly RerankMode[] = ["scale", "answers", "each"];
-export const DEFAULT_RERANK_MODE: RerankMode = "scale";
+const DEFAULT_RERANK_MODE: RerankMode = "scale";
 
 export function rerankMode(): RerankMode {
   const m = process.env.RERANK_MODE as RerankMode | undefined;
@@ -72,12 +72,12 @@ export function rerankMode(): RerankMode {
 }
 
 /** Characters of each candidate shown when Jev reads it alone (`each`). */
-export const EACH_CHARS = 3000;
+const EACH_CHARS = 3000;
 /** Jev reads in flight at once in `each` mode. */
 const EACH_CONCURRENCY = 8;
 
 /** The answerability question: does the text carry the answer, wholly or in substantial part. */
-export function answersQuestion(subject: string): string {
+function answersQuestion(subject: string): string {
   return `Does ${subject} state facts that answer the requirement, wholly or in substantial part? Yes only if the answer itself is written in it. No if it only discusses the same topic.`;
 }
 

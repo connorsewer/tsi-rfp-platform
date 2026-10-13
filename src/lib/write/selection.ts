@@ -10,7 +10,7 @@ import { clip } from "@/lib/text/clip";
 export const PASSAGE_CHARS = 600;
 
 /** The fewest characters worth a bar: a word, not a stray click. */
-export const MIN_PASSAGE = 3;
+const MIN_PASSAGE = 3;
 
 /** The selected words as one line: runs of space and line breaks folded, clipped to the passage length. */
 export function passageOf(selected: string): string | null {

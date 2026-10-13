@@ -19,8 +19,8 @@ import type { SourceNote } from "./source-notes";
  */
 
 /** Top of the frozen set, each item as one fenced untrusted segment. */
-export const MAX_SOURCES = 8;
-export const MAX_CHARS_PER_SOURCE = 6_000;
+const MAX_SOURCES = 8;
+const MAX_CHARS_PER_SOURCE = 6_000;
 
 export interface FrozenSources {
   /** What the drafting task sees. `source_object_id` is the content_item_id. */

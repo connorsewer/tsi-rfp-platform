@@ -29,7 +29,7 @@ import { notPractice } from "@/lib/tour/practice-scope";
 /** States that mean the RFP went out the door. */
 const SENT: RfpLifecycleState[] = states(WENT_OUT_STATES);
 const APPROVED = new Set(["approved", "final"]);
-export const REUSED_ACTION = "reused_from_last_bid";
+const REUSED_ACTION = "reused_from_last_bid";
 
 const ORG_NOISE = new Set(["the", "of", "and", "for", "inc", "llc", "ltd", "corp", "corporation", "company", "co", "dept", "department"]);
 

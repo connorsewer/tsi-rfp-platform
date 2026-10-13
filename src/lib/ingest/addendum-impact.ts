@@ -119,7 +119,7 @@ function fileText(db: Db, package_item_id: string): string {
  * files are added (`readAddendumChanges`); the page only looks up stored reads, so opening it
  * never spends anything.
  */
-export const ADDENDUM_QUESTION: JudgeQuestion = {
+const ADDENDUM_QUESTION: JudgeQuestion = {
   kind: "noul",
   id: "changes",
   question: "Does this addendum passage change, clarify or add to what the question asks, or how it must be answered?",

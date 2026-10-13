@@ -34,7 +34,7 @@ import { questionSimilarity, questionWords, wordSimilarity } from "./last-time";
 
 export const REWORDED_KIND = "reworded_questions";
 /** With no judge's read, word overlap this high links on its own. */
-export const WORDS_ALONE = 0.75;
+const WORDS_ALONE = 0.75;
 /** A pair is worth a judge's read from this much word overlap… */
 const WORD_FLOOR = 0.34;
 /** …or this much meaning, among each question's nearest few. */
@@ -43,7 +43,7 @@ const NEIGHBOURS = 3;
 /** Judge reads per pass; the rest wait for the next one. */
 const MAX_JUDGE = 60;
 /** Two answers to one question "drift" when their words overlap less than this. */
-export const DRIFT_BELOW = 0.6;
+const DRIFT_BELOW = 0.6;
 /** A new version's history action when it copies the linked question's answer. */
 export const COPIED_ACTION = "copied_from_same_question";
 
@@ -191,7 +191,7 @@ export function sameQuestions(db: Db, rfp_id: string): Map<string, SameQuestion>
   return out;
 }
 
-export function sameAsk(): JudgeQuestion {
+function sameAsk(): JudgeQuestion {
   return {
     kind: "noul",
     id: "same_ask",

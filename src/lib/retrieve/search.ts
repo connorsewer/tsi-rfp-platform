@@ -34,7 +34,7 @@ export const OUTCOME_PRIOR_WEIGHT = 0.5;
  * one client drops half a point. Same scale as the usage prior: it reorders
  * near-ties, never a clearly better match.
  */
-export const STANDING_WEIGHT = 1;
+const STANDING_WEIGHT = 1;
 const RECENT_USE_MONTHS = 18;
 
 /** Statuses drafting never reads (D-027): a person said no, or the item was replaced or expired. */

@@ -75,9 +75,9 @@ export async function keepSeparate(db: Db, input: { content_item_id: string; act
 export const FOLD_LEXICAL = 0.85;
 export const JUDGE_BAND_MIN = 0.45;
 export const SAME_QUESTION = 0.8;
-export const DIFFERENT_ANSWER = 0.4;
+const DIFFERENT_ANSWER = 0.4;
 /** "Yes", "No", "$0": answers this short are the same words for different questions, so they fold only when the questions match too. */
-export const SHORT_ANSWER_WORDS = 15;
+const SHORT_ANSWER_WORDS = 15;
 
 const ANSWER_TYPES = ["atomic_answer", "past_response_example"] as const;
 const APPROVED = new Set(["approved_trusted", "approved_with_conditions"]);
@@ -247,7 +247,7 @@ export function interchangeableQuestion(): JudgeQuestion {
   };
 }
 
-export function contradictsQuestion(): JudgeQuestion {
+function contradictsQuestion(): JudgeQuestion {
   return {
     kind: "noul",
     id: "contradicts",
@@ -275,7 +275,7 @@ interface Item {
 }
 
 /** Figures an answer states ("20 offices", "$1.5B", "99.5%"), normalized. Years count: a changed year is a changed fact. */
-export function numbersIn(text: string): Set<string> {
+function numbersIn(text: string): Set<string> {
   return new Set((text.match(/\d[\d,]*(?:\.\d+)?/g) ?? []).map((n) => n.replace(/,/g, "").replace(/\.0+$/, "")));
 }
 

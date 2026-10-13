@@ -322,7 +322,7 @@ function symbolText(text: string, font: string): string {
 }
 /** Characters that break search without showing: ligatures read as one letter, zero-width marks, soft hyphens. */
 const LIGATURES: Record<string, string> = { "\ufb00": "ff", "\ufb01": "fi", "\ufb02": "fl", "\ufb03": "ffi", "\ufb04": "ffl" };
-export const cleanRunText = (text: string) => text.replace(/[\ufb00-\ufb04]/g, (c) => LIGATURES[c]).replace(/[\u200b\u200c\u200e\u200f\u00ad\ufeff]/g, "");
+const cleanRunText = (text: string) => text.replace(/[\ufb00-\ufb04]/g, (c) => LIGATURES[c]).replace(/[\u200b\u200c\u200e\u200f\u00ad\ufeff]/g, "");
 
 // ------------------------------------------------------- body children
 
@@ -350,7 +350,7 @@ export function cellLine(paras: string[]): string {
 }
 
 /** A cell continuing a vertical merge repeats the cell above when it is this short, else reads "(as above)". */
-export const MERGED_REPEAT_MAX = 120;
+const MERGED_REPEAT_MAX = 120;
 
 /**
  * Top-level `<w:body>` children in document order. Paragraphs nested in table
@@ -638,7 +638,7 @@ export function tableAnswerText(child: Extract<BodyChild, { kind: "tbl" }>, imag
 const PICTURE_POINTER =
   /\b(?:see (?:below|above)|see the (?:image|picture|diagram|chart|figure|screenshot)s?|(?:diagram|chart|image|picture|figure) (?:below|above)|screenshots?|shown (?:below|above|here)|as shown|the following (?:image|picture|diagram|chart|table|figure|screenshot)s?)\b/i;
 /** Below this many characters beside its pictures, an answer is mostly its pictures. */
-export const IMAGE_ANSWER_MIN_TEXT = 120;
+const IMAGE_ANSWER_MIN_TEXT = 120;
 
 /** An answer with pictures that has little text of its own, or text that points at them. */
 export function imageDependent(answer: string, imageCount: number): boolean {
@@ -648,7 +648,7 @@ export function imageDependent(answer: string, imageCount: number): boolean {
 }
 
 /** Assembles records from the body-child stream. */
-export async function* parseLibraryEntries(children: AsyncIterable<BodyChild>, lists?: ListCounter): AsyncGenerator<LibraryDocRecord> {
+async function* parseLibraryEntries(children: AsyncIterable<BodyChild>, lists?: ListCounter): AsyncGenerator<LibraryDocRecord> {
   let rec: LibraryDocRecord | null = null;
   let inAnswer = false;
   const parts: string[] = [];

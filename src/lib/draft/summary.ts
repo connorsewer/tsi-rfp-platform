@@ -32,7 +32,7 @@ export const SUMMARY_MIN_ANSWERS = 3;
 const MAX_ANSWERS = 30;
 const ANSWER_CHARS = 500;
 /** Library entries the answers cite, most-cited first, that join the summary's sources. */
-export const SUMMARY_POOL = 8;
+const SUMMARY_POOL = 8;
 
 export interface SummaryBasis {
   kind: SummaryKind;

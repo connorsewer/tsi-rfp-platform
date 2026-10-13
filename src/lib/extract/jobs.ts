@@ -9,7 +9,7 @@ import { track } from "@/lib/chain/queue";
  * process (restart, laptop sleep) and nothing closes its row, so a `running`
  * row older than this reads as failed everywhere the code asks.
  */
-export const JOB_STALE_MS = 15 * 60_000;
+const JOB_STALE_MS = 15 * 60_000;
 
 export type JobRow = typeof jobs.$inferSelect;
 

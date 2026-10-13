@@ -41,7 +41,7 @@ const RUNNABLE_STATES = ["analysis_in_progress", "decision_package_ready", "deci
 const SCALE_LABELS = ["disqualifying", "serious doubt", "mixed", "solid", "strong"];
 
 /** One score question per dimension, on the state the model just saw. */
-export function dimensionQuestions(): JudgeQuestion[] {
+function dimensionQuestions(): JudgeQuestion[] {
   const scale = { min: 1, max: 5, labels: SCALE_LABELS };
   return [
     {
@@ -66,7 +66,7 @@ export function dimensionQuestions(): JudgeQuestion[] {
 }
 
 /** The judge sees the same facts the model saw, and nothing else. */
-export function judgeState(inputs: DecisionInputs): Record<string, unknown> {
+function judgeState(inputs: DecisionInputs): Record<string, unknown> {
   return {
     rfp_name: inputs.rfp.rfp_name,
     issuer: inputs.rfp.issuer_name,
@@ -262,7 +262,7 @@ export async function generateDecisionPackage(
 }
 
 /** What the prompt is told about the decision model. Every number is unapproved. */
-export function decisionModelConfiguration(): string {
+function decisionModelConfiguration(): string {
   const w = policy.decision.dimension_weights.value;
   return [
     "Decision model: multiple dimensions, never one score (vault 03_Workflow/decision_model.yaml).",

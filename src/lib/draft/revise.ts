@@ -37,7 +37,7 @@ const QUOTE_CHARS = 1_200;
 const clip = (s: string, n = QUOTE_CHARS) => clipTo(s, n);
 
 /** The characters the buyer counts: no formatting marks, no citation markers. Same count as the compliance matrix. */
-export const shippedLength = (text: string) => textForMode(plainText(text), "s").length;
+const shippedLength = (text: string) => textForMode(plainText(text), "s").length;
 
 /**
  * What asks this answer to change, newest words first: the send-back that put it back with the

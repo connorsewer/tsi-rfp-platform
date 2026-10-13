@@ -17,8 +17,8 @@ import { clip } from "@/lib/text/clip";
 
 export const WIN_THEMES_MAX = 4;
 /** Past bids and weighted questions sent with the plan call. Enough to see a pattern, short enough to stay cheap. */
-export const WIN_THEME_BIDS_MAX = 6;
-export const WIN_THEME_WEIGHTS_MAX = 8;
+const WIN_THEME_BIDS_MAX = 6;
+const WIN_THEME_WEIGHTS_MAX = 8;
 /** The kick-off question the themes answer: "What key themes should our response include?" */
 export const WIN_THEMES_QUESTION = 8;
 
@@ -78,7 +78,7 @@ export function winThemeInputs(db: Db, rfp_id: string): WinThemeInputs {
   return { bids, weights, criteria };
 }
 
-export const hasWinThemeInputs = (i: WinThemeInputs) => i.bids.length + i.weights.length + i.criteria.length > 0;
+const hasWinThemeInputs = (i: WinThemeInputs) => i.bids.length + i.weights.length + i.criteria.length > 0;
 
 /** The weights and criteria as fenced text for the plan call. */
 export function scoringText(i: WinThemeInputs): UntrustedText[] {

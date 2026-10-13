@@ -13,7 +13,7 @@ import { REMOVED_STATUS } from "./outline";
  */
 
 /** Types the app reads for requirements on its own. Everything else (pricing form, terms) is handled elsewhere. */
-export const DECOMPOSE_TYPES = ["questionnaire", "solicitation"];
+const DECOMPOSE_TYPES = ["questionnaire", "solicitation"];
 
 type FileRow = Pick<
   typeof package_items.$inferSelect,
@@ -30,7 +30,7 @@ export interface RequirementFiles {
 }
 
 /** Whether a file nobody chose for is read on its type. */
-export function readsByType(row: Pick<FileRow, "document_type" | "original_filename" | "normalized_display_name">): boolean {
+function readsByType(row: Pick<FileRow, "document_type" | "original_filename" | "normalized_display_name">): boolean {
   return DECOMPOSE_TYPES.includes(row.document_type) || isSpreadsheet(row.original_filename ?? row.normalized_display_name);
 }
 

@@ -92,7 +92,7 @@ export function parseLabel(raw: string): TitleLabels | null {
 }
 
 /** Collapse runs of spaces and the stray " : " left where a question ran into its follow-up. */
-export function tidySpaces(s: string): string {
+function tidySpaces(s: string): string {
   return s
     .replace(/[ \t ]{2,}/g, " ")
     .replace(/\?\s+:\s+/g, "? ")

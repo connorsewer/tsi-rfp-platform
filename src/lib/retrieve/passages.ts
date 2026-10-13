@@ -105,7 +105,7 @@ export function splitPassages(plain: string, size = PASSAGE_CHARS): EntryPassage
 }
 
 /** Passage vectors per entry at most: a 400,000-character document gets its first 300 (about 360,000 characters). */
-export const MAX_PASSAGE_VECTORS = 300;
+const MAX_PASSAGE_VECTORS = 300;
 
 /** The passages of an entry that get vectors: none for an entry under PASSAGE_MIN. */
 export function entryPassages(plain: string): EntryPassage[] {

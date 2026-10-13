@@ -17,7 +17,7 @@ import { recordEvent } from "@/lib/domain/events";
  * `portal_checklist.attested` event that names the stage, the checks confirmed and any note.
  */
 
-export const CHECK_STAGES = ["triage", "draft", "review", "submit"] as const;
+const CHECK_STAGES = ["triage", "draft", "review", "submit"] as const;
 export type CheckStage = (typeof CHECK_STAGES)[number];
 
 export const STAGE_NAME: Record<CheckStage, string> = { triage: "Triage", draft: "Draft", review: "Review", submit: "Submit" };
@@ -245,7 +245,7 @@ export function confirmStageChecks(
 }
 
 /** A stage's checks as a page shows them: who confirmed each one and when, in words. */
-export function stageCheckViews(status: StageStatus, name: (actorId: string | null) => string) {
+function stageCheckViews(status: StageStatus, name: (actorId: string | null) => string) {
   return status.checks.map((c) => ({
     key: c.key,
     label: c.label,

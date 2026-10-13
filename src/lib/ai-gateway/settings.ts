@@ -83,7 +83,7 @@ export const MODEL_CATALOG: Record<AiProvider, CatalogModel[]> = {
   google: [],
 };
 
-export const DEFAULT_TIERS: Tiers = {
+const DEFAULT_TIERS: Tiers = {
   fast: { provider: "anthropic", model_id: "claude-haiku-4-5-20251001" },
   // D-128: Opus 5.5 drafts at 40% of Fable 5.1's price; Fable stays in the picker for the hardest RFPs.
   reasoning: { provider: "anthropic", model_id: "claude-opus-5-5" },

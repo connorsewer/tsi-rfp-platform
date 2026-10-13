@@ -17,7 +17,7 @@ import { recordEvent } from "@/lib/domain/events";
  */
 
 
-export const CORRECTABLE = ["document_type", "version_status", "required_for_response", "requirements_source"] as const;
+const CORRECTABLE = ["document_type", "version_status", "required_for_response", "requirements_source"] as const;
 export type CorrectableField = (typeof CORRECTABLE)[number];
 
 export interface CorrectionInput {

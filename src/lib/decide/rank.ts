@@ -24,7 +24,7 @@ export const PURSUE_MIN = 4;
 /** At or above this: pursue, with the conditions named. */
 export const CONDITIONAL_PURSUE_MIN = 3.25;
 /** At or above this: the package does not settle it; do the diligence. */
-export const NEEDS_DILIGENCE_MIN = 2.5;
+const NEEDS_DILIGENCE_MIN = 2.5;
 /**
  * Eligibility at or below this caps the recommendation at `needs_diligence`.
  * BR-004: a gate never produces a no-bid on its own. A person reads the gate.

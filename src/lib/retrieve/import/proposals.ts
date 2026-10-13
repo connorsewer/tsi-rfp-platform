@@ -38,7 +38,7 @@ const SKIP_STYLE = /^(?:TOC\d|TOCHeading|TSICover|TSIHeader|TSIFooter|TSIContact
 const CONTENTS_HEADING = /^\s*(?:table of )?contents\s*$/i;
 
 /** Pieces from a body-child stream. `byQuestion` false reads sections instead of questions. */
-export async function* proposalPieces(children: AsyncIterable<BodyChild>, byQuestion: boolean): AsyncGenerator<ProposalPiece> {
+async function* proposalPieces(children: AsyncIterable<BodyChild>, byQuestion: boolean): AsyncGenerator<ProposalPiece> {
   let section = "";
   let open: { question: string; section: string; parts: string[]; images: string[] } | null = null;
   let ordinal = 0;
@@ -81,7 +81,7 @@ export async function* proposalPieces(children: AsyncIterable<BodyChild>, byQues
 }
 
 /** Whether a document.xml uses the template's question styles at all. */
-export function hasQuestionStyles(documentXml: string): boolean {
+function hasQuestionStyles(documentXml: string): boolean {
   return /<w:pStyle w:val="TSIQuestion/.test(documentXml);
 }
 
@@ -97,7 +97,7 @@ export async function parseProposalXml(xml: string, numbering?: Numbering, links
 }
 
 /** Every piece of a shipped Word response. */
-export async function readProposalDoc(docxPath: string): Promise<ProposalPiece[]> {
+async function readProposalDoc(docxPath: string): Promise<ProposalPiece[]> {
   checkZip(docxPath, DOCX_LIMITS, "This Word file");
   const r = spawnSync("unzip", ["-p", docxPath, "word/document.xml"], { encoding: "utf8", maxBuffer: 400 * 1024 * 1024 });
   if (r.status !== 0) throw new Error(`Could not read ${docxPath}: ${(r.stderr || "").trim().slice(0, 300) || "no detail"}`);
@@ -105,7 +105,7 @@ export async function readProposalDoc(docxPath: string): Promise<ProposalPiece[]
 }
 
 /** When the file was last saved, from its own properties (YYYY-MM-DD), or null. */
-export function docxSavedOn(docxPath: string): string | null {
+function docxSavedOn(docxPath: string): string | null {
   const r = spawnSync("unzip", ["-p", docxPath, "docProps/core.xml"], { encoding: "utf8" });
   return /<dcterms:modified[^>]*>(\d{4}-\d{2}-\d{2})/.exec(r.stdout ?? "")?.[1] ?? null;
 }

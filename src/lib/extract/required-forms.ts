@@ -28,7 +28,7 @@ type Row = typeof required_artifacts.$inferSelect;
 export { isDueWithBid, isListedForm } from "./listed-forms";
 export type { RequiredFormKind, RequiredFormTiming };
 
-export const SORT_EVENT = "required_artifact.sorted";
+const SORT_EVENT = "required_artifact.sorted";
 const ACTOR = "extract.sortRequiredForms";
 
 /** Words that say how a form is handed in, not which form it is. */
@@ -236,7 +236,7 @@ export function unsortedForms(db: Db, rfp_id: string): Row[] {
 }
 
 /** The AI-TASK-033 version that reads a form apart from an exhibit (D-167). */
-export const KIND_RULE_VERSION = "1.1.0";
+const KIND_RULE_VERSION = "1.1.0";
 
 /** "1.0.0" is before "1.1.0". Pure. */
 export function versionBefore(a: string, b: string): boolean {
@@ -269,7 +269,7 @@ export function staleKindForms(db: Db, rfp_id: string): Row[] {
   });
 }
 
-export const MOVE_EVENT = "required_artifact.kind_changed";
+const MOVE_EVENT = "required_artifact.kind_changed";
 
 /**
  * D-167. A person moves one between Forms and Exhibits (or a requirement into either). The
