@@ -1,0 +1,79 @@
+{
+ "key": "fb6c1f25a294b09b767b37ad860c0ace",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b2e9cecfbcfd272006aceb2999d5087d2bb7709c365563987",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b2e9cecfbcfd272006aceb2999d5087d2bb7709c365563987",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b2e9cecfbcfd272006aceb2999d5087d2bb7709c365563987",
+   "delta": "The Fields card is ready for you to check and press. It will confirm submission through the Cedar Plains Health System supplier portal as one PDF; email and paper are not accepted. Nothing has been confirmed yet. [[⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b2e9cecfbcfd272006aceb2999d5087d2bb7709c365563987",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b2e9cecfbcfd272006aceb2999d5087d2bb7709c365563987",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27562,
+     "noCache": 3,
+     "cacheRead": 27235,
+     "cacheWrite": 324
+    },
+    "outputTokens": {
+     "total": 69,
+     "text": 69,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27562,
+     "input_tokens_details": {
+      "cache_write_tokens": 324,
+      "cached_tokens": 27235
+     },
+     "output_tokens": 69,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27631
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b2e9cecfbcfd272006aceb298045087d2b8af7aac19b77d35",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

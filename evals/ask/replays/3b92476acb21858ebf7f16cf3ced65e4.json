@@ -1,0 +1,79 @@
+{
+ "key": "3b92476acb21858ebf7f16cf3ced65e4",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0209d0cbca86f47a006aceb2a48b5887d2a3898f5a4022d7f3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0209d0cbca86f47a006aceb2a48b5887d2a3898f5a4022d7f3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0209d0cbca86f47a006aceb2a48b5887d2a3898f5a4022d7f3",
+   "delta": "The Word copy is ready to download from the panel below. It includes all 20 questions, with the 15 answers as they stand now, in boxes you can edit and upload back. Five questions have no draft answer yet. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0209d0cbca86f47a006aceb2a48b5887d2a3898f5a4022d7f3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0209d0cbca86f47a006aceb2a48b5887d2a3898f5a4022d7f3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29320,
+     "noCache": 3,
+     "cacheRead": 29144,
+     "cacheWrite": 173
+    },
+    "outputTokens": {
+     "total": 84,
+     "text": 84,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29320,
+     "input_tokens_details": {
+      "cache_write_tokens": 173,
+      "cached_tokens": 29144
+     },
+     "output_tokens": 84,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29404
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0209d0cbca86f47a006aceb2a2b44887d2a72e29c99ec4b484",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

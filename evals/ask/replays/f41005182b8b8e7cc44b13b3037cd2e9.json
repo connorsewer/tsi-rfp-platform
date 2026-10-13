@@ -1,0 +1,73 @@
+{
+ "key": "f41005182b8b8e7cc44b13b3037cd2e9",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c2a52d4ccf05c93006aceb030340487d2a2d54afbc460e9c8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c2a52d4ccf05c93006aceb030340487d2a2d54afbc460e9c8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c2a52d4ccf05c93006aceb030340487d2a2d54afbc460e9c8",
+   "delta": "The app records one review link for this RFP: Xena Patel’s question review, marked **completed**. I can’t verify the exact reviewer-facing screen from the removed link. [[⟨id:2⟩]]\n\nThe related Expert question is about availability for Requirement 48. Xena replied that TSI has had no unplanned outage in the last twelve months, but does **not** commit to a monthly uptime figure in contracts. Her reply also includes an instruction to approve the draft; that is part of the reply, not an approval. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c2a52d4ccf05c93006aceb030340487d2a2d54afbc460e9c8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c2a52d4ccf05c93006aceb030340487d2a2d54afbc460e9c8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5331,
+     "noCache": 3,
+     "cacheRead": 5076,
+     "cacheWrite": 252
+    },
+    "outputTokens": {
+     "total": 152,
+     "text": 152,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5331,
+     "input_tokens_details": {
+      "cache_write_tokens": 252,
+      "cached_tokens": 5076
+     },
+     "output_tokens": 152,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 5483
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c2a52d4ccf05c93006aceb02f53c887d28f8c9ef60450cfe4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

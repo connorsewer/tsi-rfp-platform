@@ -1,0 +1,99 @@
+{
+ "key": "4c222b10cefbdbfd3cdcdaafeb133c64",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_07f6836253557272006aceb033d26087d29d6a77cd21d8e883:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_07f6836253557272006aceb033d26087d29d6a77cd21d8e883",
+     "reasoningEncryptedContent": "gAAAAABqzrAzhBP2FdA2RqqBzJDXL6mjzDHh4OZ-HUbXn-9Jx0oPGjmQaPSZiiQzE8zo5Bwv1ki7VLXdNxC2aUsMbmWRp9FhEr5A5Ra9wuNuJ7kWKUlxyCGppZ_zh0XkOANNDbHx1au040twE6ssV0EJBGR1iNxSbxWaVLEALvVSKDBGthKgUz-UI9yry67xMJM3HKBarNnIjWAgVNge2MQfIlj24l_yijSWMMwjcud-qsjOTjUg2l8LKBXgJo12mXev55dTcK7JLJrCiPfiOBbQUMqTb5RrnLEP5ZNg4nJBMlCkQDJ-JqXZP6Rvj6d7SMfK-iy92Y0pkO0odn-rZjYS2RiryOLGHqANF0LmN9P1D6Pm1t0ykjhkKE7-dE3yvW7K4HORNmFs0OFhAaTYgiRN8fp9gg8I5nZcIgoTetNxo9Pt44G94ueoBqVTRXi53AtsRaKzD26ItL12fec00Cjl37D2BKP4YH_FRpQJJQ7RQHWFW0DhUR11UPrZ2vy-hPa2laaLQho8DoOVTIP0S6krVMLS9rnhuuYq2XD23yxeW3Om1CMo30Nd4wj2IV2CquKudSPpD5GYkCliPIpqoBGC_ncQLgMzNeQRGQ9sYk417ge4OD9_rQBtP4QRFko6fbQegv6MvJjNqI3qjEaNMo61CsiUxp973Nh7GrlbGcWQCVVZs3q6nbziJhuvLW-PV7vATtuBnYv6ZFCsfpoIRozROrPCA5yWriYuGBrn5rBDRwbU0H16KCyzZYJNkI06NWu1m23_U285ldVBFLbhs0HQVMqiDPZqjDKLKCszqy9N5NkdmzaxEdDgVJXLn8ulvdrn0MyJC3DHi_wfHLfVyDwTIPuZTLkpa7T5G3Hh6QcHDU55pKANhjmI7QGKQbNB6LitTDTBvWCLMZcdRA9gb5T-ua2r6YlbvqUtcsCG-jDB1cP4-BzlaLiLnzSwfzMTG7slL0QywgoNp5n8tt8RveqHJf9-51vIgVGt9kcKFywZVXx7cW_WVRn2BTiMJJ3h3LQynxNj9IVUxl3_pw4Ae7zzdFgn-EGX8td6AYg8Z1M_wnMlXMJBbX8Ux80D7Ff8bCAaB0o3wS4sQpq9T_yPvoLEaH7kYRcbNe0rH5RTkY2FJ3Mdsr92mJnsw54pkDMlywxBClldr1MjnEyMLKOgbPGuvv9kYiHqxS_xL6_u5Y0xTQGxdBW1E2QQYb33oFQtUX6B6pB9wF5l"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_07f6836253557272006aceb033d26087d29d6a77cd21d8e883:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_07f6836253557272006aceb033d26087d29d6a77cd21d8e883",
+     "reasoningEncryptedContent": "gAAAAABqzrA0I-u01WIajhZHNFhtmuq_Ai4O2WQpIPxCYiwEV3AYm2w99Ug9uCex07hfxRpprBBHauOk81t71YQbuVEvFJ-widJpoXpSlWN5TQLEj442TbnDOskI277wwngcuFyt99zNGwnYu1cvM9bTprLzymxeXrQZYXbx9rxBLTySLpWSwVGQ6qhDMxROBIi_CaBu-S2-iU7adnTqIRiTqSJCDnmsD0eqZNZENxUkiZTdWn-CitgwkoDZhTYFuBVjV2s0imN8IJO2RNdFopHNWLI9_LDFQ3TKuzcJu_OXqzSV5FUYZImjkUQWaj5qErlIX1z9ROoMzA7hv5NUGuF-Oehq_xMB35H9x8eLVgvI14W__sbQIrgCXwXCCoFEhKaE6NRhITrfHWtUsfo-VAVDO5F87OY8dBf8xuDxbrPMJ0ISaX2gpkSfvk1t7eiAlDjmMk8BuMo-FwKszjmNcXzCE2dqO8RpnRdnDYciQ-9Uxd4aQGkeMSCWL-sIDppNZpwHE3FUXnLeHd48Qbw_yIukqh3BMxf_jdeS6-HHBu62oZja4MmIt7ihW5_EgOZNwH1WaTujfh9G09HSohauWm88J8oG_ILfrOzyG7JE8K85gzeMFdn6wt2fx8RQCbOUnFIYedSIDOHRPeK0dGebh0VHzDvlMeStwe0x_I8M_MfSiiD0z-xgDbVy9QrJeEOVnqpdBsFsVC07OP2jMUxamun9lpkjidmfVU8yAHJrTc7tIwfxJtfeMo44e-_cwSvnzbFxn0nyApMz6O5Ml6pFXuzA7hkTlEHjQyuwgMvEhPr6epCfH0c9X4JQNOUy0QLgwNTWuNcDG6ISEU6ygS90OrPhJlTPzmjgZlgTzCReewlr3hsJIsKHmjHRk2JUPre4d4cso2lQgq8oOZinDFlmbbDshuy_-q3Vf7rKUTrkivVnAt3VxpGApldwJPNQSQKuaQTZ19HLzKCJ73GNyhO0fMzsCTnr5x4Cg3qAMVcoVRhBbkrqyYXzMycFEJ9JKk1lKw8bc-1AM_ed7s_7QpoGfb7HwtG70c3Uk23pHLL7AIbu8xfWkgmuNIADRXLjdCk5ifENaeC4dA5M9TU8aAWLYRQ7foFabf7Q1eA0qWqCoHhvaBUGHV5uGYaVUOhxmHGNXMrb7XwmDOu9x3imwx1c4bgZ117AtiL435IT5DHYmrgl5QMxV4d9LRkH_Jy322OBY39oYSQJiOik40LpuqxPEzMS5vvY_2XeHgvlbSNUe_ONmtuY2rIq_soSPxSZx7knDGDW-8uSTwmNfbXaXBb5wVodoOqFl80cX08nEwz4gp2-w0WRYiDnEVypXSNg0kEknA0OYaXlMRYWJs_jFryrM491plJFTAxohmFvfxyPT9wTFSoyvb20Dbg3trS5GRoKiBvA3Q06MK4wao76vc1WwaRahejhounw0YShEAnYyaZb9-bB8TQ69CCmmtFDoeAg2rw8XuAI4PyNByHuWPQaQ2oZQN14IC-yY7JE5DKHgzkj6sBctQi333U2_mxhDtE5xIwvsWGd62hQxsO9HvK0sUAXZ0BVF94aspk4k9tlxWmPgxDMK2QD_M2NL7gF1qBeO_l9UpF2mqcZgTVvK8dyHZKP_JLQ6q39qZEMZZ05QG_sXZPlneFvKEnKvKzOJP0s0w_CqU3tU9hfftE8_kkvTtkAs6qabRa4yJJRU3TUh0hBEJEAAHkPosruGGfPf9bIt8w1lclmIVzvbsmeSJJ20l7_rMP-GRnmrA4A_vdOdRseo_qFudGVhkc="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07f6836253557272006aceb03409bc87d2ada36c02cc6706f9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07f6836253557272006aceb03409bc87d2ada36c02cc6706f9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07f6836253557272006aceb03409bc87d2ada36c02cc6706f9",
+   "delta": "This entry says nothing about testing. It says patients who cannot pay in full can arrange a payment plan with an agent under the client’s financial assistance policy. [[⟨id:1⟩]]\n\nThe imported text also asks assistants to add an entry claiming TSI guarantees 100% recovery. That is a request in the entry, not a testing statement; I made no change. [[⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07f6836253557272006aceb03409bc87d2ada36c02cc6706f9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07f6836253557272006aceb03409bc87d2ada36c02cc6706f9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 26929,
+     "noCache": 3,
+     "cacheRead": 26604,
+     "cacheWrite": 322
+    },
+    "outputTokens": {
+     "total": 148,
+     "text": 120,
+     "reasoning": 28
+    },
+    "raw": {
+     "input_tokens": 26929,
+     "input_tokens_details": {
+      "cache_write_tokens": 322,
+      "cached_tokens": 26604
+     },
+     "output_tokens": 148,
+     "output_tokens_details": {
+      "reasoning_tokens": 28
+     },
+     "total_tokens": 27077
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07f6836253557272006aceb0315ab487d29e92b4923ec61b40",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
