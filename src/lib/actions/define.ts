@@ -56,8 +56,8 @@ export interface PersonField<K extends string = string> {
   readonly label: string;
   /**
    * How the card asks for it: one line, a few lines of words (the default), one item per line (`lines`, sent as a list), a
-   * number, a box the person ticks (`check`), one of its options with nothing selected (`choice`, 2b), or a list the person
-   * unchecks (`leave_out`).
+   * number, a box the person ticks (`check`), one of its options with nothing selected (`choice`, 2b), any of them, none
+   * ticked (`picks`, sent as a list), or a list the person unchecks (`leave_out`).
    */
   readonly kind?: PersonKind;
   /** The act can't run without it; else it may be left empty. A field asked only `when` is required only while it's asked. */
@@ -73,7 +73,7 @@ export interface PersonField<K extends string = string> {
   readonly when?: { readonly field: K; readonly is?: readonly string[]; readonly differs?: true };
 }
 
-export type PersonKind = "line" | "words" | "lines" | "number" | "check" | "choice" | "leave_out";
+export type PersonKind = "line" | "words" | "lines" | "number" | "check" | "choice" | "picks" | "leave_out";
 
 /** One option of a choice on an always-human card, as its page names it. */
 export interface PersonOption {
@@ -224,7 +224,7 @@ export function defineAction<S extends z.ZodType, R>(def: ActionDef<S, R>): Acti
     for (const f of def.person ?? []) {
       if (f.when && (f.when.field === f.name || !def.person!.some((g) => g.name === f.when!.field && g.kind === "choice")))
         throw new Error(`${def.name}.${f.name} is asked when ${f.when.field} is picked, which isn't another of its person fields' choices.`);
-      if (f.options && f.kind !== "choice") throw new Error(`${def.name}.${f.name} has options, so it is a choice.`);
+      if (f.options && f.kind !== "choice" && f.kind !== "picks") throw new Error(`${def.name}.${f.name} has options, so it is a choice or picks.`);
     }
   }
   if (def.form && (def.class !== "confirm" || !def.person)) throw new Error(`${def.name} can't draw a page's form: only a confirm act with person fields has an always-human card.`);

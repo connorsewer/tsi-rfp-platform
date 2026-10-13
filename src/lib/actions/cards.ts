@@ -133,7 +133,7 @@ export function askedNow(f: PersonField, values: Record<string, unknown>, offers
 }
 
 /** What a field the person left empty, or wasn't asked, is sent to the act as, when its input needs a value: none of their words. */
-const EMPTY: Partial<Record<PersonKind, unknown>> = { words: "", line: "", lines: [], check: false, leave_out: [] };
+const EMPTY: Partial<Record<PersonKind, unknown>> = { words: "", line: "", lines: [], check: false, picks: [], leave_out: [] };
 
 /** A link the act made, out of its result: for the card's maker alone, and never left in what the result says elsewhere. */
 function splitLink(result: unknown, labels: ReadonlyMap<string, string> = new Map()): { link: Pressed["link"] | null; links: PressedLink[]; rest: unknown } {
@@ -431,12 +431,13 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
       const value = edited[f.name];
       if (value === undefined && f.kind && Object.hasOwn(EMPTY, f.kind) && !shape[f.name]?.safeParse(undefined).success) edited[f.name] = EMPTY[f.kind];
       // A pick is one the card offered: a person, an RFP or a choice the record didn't offer can't be pressed in.
-      const options = f.kind === "choice" ? optionsOf(f, now.offers) : null;
-      if (options && typeof value === "string" && value !== "" && !options.some((o) => o.value === value)) return refusal("card_fixed");
+      const options = f.kind === "choice" || f.kind === "picks" ? optionsOf(f, now.offers) : null;
+      const picked = f.kind === "picks" ? (Array.isArray(value) ? value : []) : [value];
+      if (options && picked.some((v) => typeof v === "string" && v !== "" && !options.some((o) => o.value === v))) return refusal("card_fixed");
     }
     const missing = (def.person ?? []).find((f) => f.required && f.kind !== "leave_out" && askedNow(f, edited, now.offers) && !filled(edited[f.name]));
     if (missing)
-      return missing.kind === "choice"
+      return missing.kind === "choice" || missing.kind === "picks"
         ? refusal("card_person_unpicked", { field: missing.label })
         : missing.kind === "check"
           ? refusal("card_person_unticked", { field: missing.label })
