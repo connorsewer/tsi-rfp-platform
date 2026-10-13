@@ -212,6 +212,8 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   buyer_question_drop: { row: "the question", file: "src/components/qa/buyer-qa-view.tsx", mark: "data-row={q.buyer_question_id}" },
   // D-194: a note for the package is the RFP's, not a row's, so nothing lights; Decision shows it above the package.
   decision_note_add: null,
+  // D-194 3e: a proposed fact waits on Facts, not on a row, so nothing lights; the gate stays as it was.
+  fact_propose: null,
   // A dropped suggestion, or a dropped answer from an addendum, is the RFP's or the file's, not a row's, and leaves the list, so nothing lights.
   buyer_suggestion_drop: null,
   addendum_answer_drop: null,

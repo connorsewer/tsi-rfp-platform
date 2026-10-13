@@ -242,6 +242,14 @@ const CASES: Record<
     pages: (s) => [`/rfps/${s.rfp_id}/review`],
   },
   // A question for the buyer Ask adds comes off; one Neil drafted gets his words back, or comes back from dropped, times and all.
+  // D-194 3e: a fact proposed on an unmet certification gate; the request goes again, unanswered.
+  fact_propose: {
+    before: async (s) => {
+      s.db.insert(S.requirement_gates).values({ gate_id: "g-soc2", rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, gate_category: "certification", system_classification: "unresolved", system_rationale: "No registry fact covers SOC 2.", confidence: 0.6 }).run();
+    },
+    input: (s) => ({ rfp_id: s.rfp_id, gate_id: "g-soc2", statement: "TSI holds a current SOC 2 Type II report.", holder: "tsi", said_by: "Barb, on a call Oct 9" }),
+    pages: (s) => [`/rfps/${s.rfp_id}/requirements`, "/content/facts"],
+  },
   decision_note_add: { input: (s) => ({ rfp_id: s.rfp_id, note: "Barb says they cut the volumes last time." }), pages: (s) => [`/rfps/${s.rfp_id}/decision`, `/rfps/${s.rfp_id}/decision/summary`] },
   buyer_question_add: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, question: "May references be from 2024?" }), pages: (s) => [`/rfps/${s.rfp_id}/qa`] },
   buyer_question_edit: {

@@ -190,6 +190,7 @@ export const ACTION_GATES: Record<string, GateSet> = {
   // app/rfps/[rfp_id]/requirements/actions.ts
   "app/rfps/[rfp_id]/requirements/actions.ts addArtifactAction": ["writer"],
   "app/rfps/[rfp_id]/requirements/actions.ts addRequirementAction": ["writer"],
+  "app/rfps/[rfp_id]/requirements/actions.ts proposeFactAction": ["writer"],
   "app/rfps/[rfp_id]/requirements/actions.ts attachArtifactFile": ["writer"],
   "app/rfps/[rfp_id]/requirements/actions.ts attachKeyPersonnelAction": ["writer"],
   "app/rfps/[rfp_id]/requirements/actions.ts changeKindsAction": ["writer"],

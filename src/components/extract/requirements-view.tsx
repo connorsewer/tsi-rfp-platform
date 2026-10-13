@@ -1,5 +1,6 @@
 "use client";
 
+import { ProposeFact } from "@/components/extract/propose-fact";
 import { Search } from "lucide-react";
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
 import { useMemo, useRef, useState } from "react";
@@ -9,6 +10,7 @@ import { useKeys } from "@/components/shell/keymap";
 import { SuggestedPassesDisclosure, type GateRow } from "./suggested-passes";
 import { CitationList, Dock, RowLink } from "@/components/package/dock";
 import { formatDateTime } from "@/components/rfp/dates";
+import { monthDay } from "@/lib/format/date";
 import { label } from "@/components/rfp/labels";
 import { usePaletteActs } from "@/components/shell/palette-context";
 import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
@@ -32,7 +34,7 @@ import { ReadTheRfpAgain } from "./read-the-rfp-again";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useZone } from "@/components/shell/zone";
 import { WhoCan } from "@/components/shell/who-can";
-import { LINK_ALONE } from "@/components/tsi/text-link";
+import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 
 const VIEWS = ["all", "gates", "artifacts"] as const;
 const BOX = "size-3.5 cursor-pointer after:hidden focus-visible:opacity-100 [&_svg]:size-3";
@@ -47,6 +49,8 @@ export interface EditActs {
   kinds: Act;
   /** D-174: the row below joined into this one. */
   join: Act;
+  /** D-194 3e: a fact proposed on a gate unmet for lack of TSI evidence. */
+  propose?: Act;
   /** Read the requirements again, replacing the rows nobody has worked on. */
   reread: (rfp_id: string) => Promise<GateActionResult>;
 }
@@ -404,7 +408,7 @@ export function RequirementsView({
       )}
 
       {open && p.filter !== "artifacts" && (
-        <Detail key={open.id} row={open} below={data.rows[data.rows.findIndex((r) => r.id === open.id) + 1] ?? null} rfpId={rfpId} actorId={actorId} record={record} edit={edit} onClose={() => void setP({ req: null })} />
+        <Detail key={open.id} row={open} below={data.rows[data.rows.findIndex((r) => r.id === open.id) + 1] ?? null} rfpId={rfpId} actorId={actorId} actorName={actorName} record={record} edit={edit} onClose={() => void setP({ req: null })} />
       )}
     </div>
   );
@@ -415,6 +419,7 @@ function Detail({
   below,
   rfpId,
   actorId,
+  actorName,
   record,
   edit,
   onClose,
@@ -424,6 +429,7 @@ function Detail({
   below: RequirementView | null;
   rfpId: string;
   actorId: string;
+  actorName: string;
   record: (rfp_id: string, formData: FormData) => Promise<GateActionResult>;
   edit?: EditActs;
   onClose: () => void;
@@ -483,6 +489,15 @@ function Detail({
                 {g.notes && <span className="block text-muted-foreground">&ldquo;{g.notes}&rdquo;</span>}
               </p>
             )}
+            {g.proposed ? (
+              <p className="text-meta text-muted-foreground">
+                Proposed by {g.proposed.by}, {monthDay(g.proposed.at, zone)}: &lsquo;{g.proposed.statement}&rsquo; Waiting on a super admin on{" "}
+                <TextLink inline href="/content/facts">
+                  Facts
+                </TextLink>
+                .
+              </p>
+            ) : edit?.propose && g.proposable && <ProposeFact rfpId={rfpId} gateId={g.gate_id} actorName={actorName} propose={edit.propose} />}
             {edit ? (
               <GateForm rfpId={rfpId} gateId={g.gate_id} current={g.disposition} suggested={g.classification} actorId={actorId} record={record} keys />
             ) : (

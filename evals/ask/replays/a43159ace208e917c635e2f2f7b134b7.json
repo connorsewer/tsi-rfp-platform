@@ -1,0 +1,79 @@
+{
+ "key": "a43159ace208e917c635e2f2f7b134b7",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_cuqtya2bNFgDv46IWm1gt9E6",
+   "toolName": "buyer_question_add"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_cuqtya2bNFgDv46IWm1gt9E6",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":null,\"question\":\"What insurance coverage and limits do you require for this contract?\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_cuqtya2bNFgDv46IWm1gt9E6"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_cuqtya2bNFgDv46IWm1gt9E6",
+   "toolName": "buyer_question_add",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":null,\"question\":\"What insurance coverage and limits do you require for this contract?\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0389a0fd029e4b81006acda0b0e8c487d29e20ea1f64d459c6"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22709,
+     "noCache": 3,
+     "cacheRead": 22499,
+     "cacheWrite": 207
+    },
+    "outputTokens": {
+     "total": 68,
+     "text": 68,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22709,
+     "input_tokens_details": {
+      "cache_write_tokens": 207,
+      "cached_tokens": 22499
+     },
+     "output_tokens": 68,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22777
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0389a0fd029e4b81006acda0af9f1487d2829364d8b2d9320f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

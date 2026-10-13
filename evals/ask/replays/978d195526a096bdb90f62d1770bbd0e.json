@@ -1,0 +1,79 @@
+{
+ "key": "978d195526a096bdb90f62d1770bbd0e",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04a2de944ba2a39e006acda04cf9f087d2b961bda88a76f1d0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04a2de944ba2a39e006acda04cf9f087d2b961bda88a76f1d0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04a2de944ba2a39e006acda04cf9f087d2b961bda88a76f1d0",
+   "delta": "I drafted a fresh library-based answer for #12 as version 2. Its source checks are running now. [[⟨id:4⟩]] Undo this turn reverses it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04a2de944ba2a39e006acda04cf9f087d2b961bda88a76f1d0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04a2de944ba2a39e006acda04cf9f087d2b961bda88a76f1d0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25266,
+     "noCache": 3,
+     "cacheRead": 25013,
+     "cacheWrite": 250
+    },
+    "outputTokens": {
+     "total": 62,
+     "text": 62,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25266,
+     "input_tokens_details": {
+      "cache_write_tokens": 250,
+      "cached_tokens": 25013
+     },
+     "output_tokens": 62,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25328
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04a2de944ba2a39e006acda04bf35c87d28aae2af9e1254dac",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

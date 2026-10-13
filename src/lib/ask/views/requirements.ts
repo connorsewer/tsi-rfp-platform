@@ -48,6 +48,7 @@ function opened(r: RequirementView, lines: Lines) {
     library: r.library ? { level: r.library.level, best: r.library.best } : null,
     gate: g
       ? {
+          id: g.gate_id,
           category: g.category,
           suggested: g.classification,
           confidence: g.confidence,
@@ -58,6 +59,9 @@ function opened(r: RequirementView, lines: Lines) {
           by: g.decided_by,
           at: g.decided_at,
           notes: g.notes,
+          // D-194 3e: a gate TSI's evidence can't meet yet takes a proposed fact (fact_propose), one at a time.
+          fact_can_be_proposed: g.proposable && !g.proposed,
+          fact_proposed: g.proposed ? { fact: g.proposed.statement, by: g.proposed.by, at: g.proposed.at, waiting_on: "a super admin on Facts" } : null,
         }
       : null,
   };
