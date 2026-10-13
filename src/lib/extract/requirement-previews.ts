@@ -302,7 +302,7 @@ export function readFilePreview(db: Db, i: { rfp_id: string; package_item_id: st
   return {
     says: `Read ${quoted(name)} again for requirements: ${count(replaced, "requirement")} that came only from it and nobody worked on would be read again. Every other requirement stays`,
     shows: { file: name, read: "requirements", replaced, kept: rows.length - replaced },
-    versions: { [`package_items:${i.package_item_id}`]: digest(name, rows.sort(), [...touched].filter((id) => rows.includes(id)).sort(), jobs.map((j) => j?.job_id ?? null)) },
+    versions: { [`package_items:${i.package_item_id}`]: digest(name, [...rows].sort(), [...touched].filter((id) => rows.includes(id)).sort(), jobs.map((j) => j?.job_id ?? null)) },
     from: "buyer_file",
   };
 }

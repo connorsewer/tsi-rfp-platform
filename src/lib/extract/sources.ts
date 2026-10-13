@@ -106,8 +106,9 @@ function rowsByFile(db: Db, rfp_id: string): Array<{ id: string; file: string }>
 /** What "Read this file" does for one file, or why it can't: an addendum gets the addendum read, a file read for requirements gets the requirements read. */
 export type FileRead = { kind: "addendum" | "requirements"; refusal?: undefined } | { kind?: undefined; refusal: string };
 
-export function fileReadOf(db: Db, rfp_id: string, package_item_id: string): FileRead {
-  const rows = db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all();
+export function fileReadOf(db: Db, rfp_id: string, package_item_id: string, loaded?: Array<typeof package_items.$inferSelect>): FileRead {
+  // A page asking about every file passes the rows once.
+  const rows = loaded ?? db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all();
   const item = rows.find((r) => r.package_item_id === package_item_id);
   if (!item) return { refusal: "No such file on this RFP." };
   if (rows.some((r) => r.supersedes_package_item_id === package_item_id)) return { refusal: "A later file with the same name replaces this one, so it isn't read." };

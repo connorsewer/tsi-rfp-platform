@@ -66,7 +66,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
   if (!page) notFound();
   const { items, chunkStats, checklist, attestedBy, missing, changes, addenda, notInventoried, roster, corrected, unread, firstRead, reading, state, pillAgrees, filesSinceAttest, defaults, readsRequirements, fromUnread, markedSinceRead } = page;
   const nameOf = new Map(items.map((i) => [i.package_item_id, i.original_filename ?? i.normalized_display_name] as const));
-  // Another read of the files would collide with one that's running, so each row's button waits (the act refuses it too).
+  // Another read of the files would collide with one that's running, so no row offers one meanwhile.
   const readingFiles = reading || (["reread", "extraction"] as const).some((k) => isJobLive(latestStepJob(db, rfp_id, k)));
   const addProps = { hasRequirements: !unread, reread: rereadAction };
   // The attestation is one button; its sheet opens on its own only while a gap is being noted.
@@ -310,6 +310,8 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                   const name = item.original_filename ?? item.normalized_display_name;
                   const superseded = changes.superseded_by.has(item.package_item_id);
                   const fix = corrected.get(item.package_item_id);
+                  // Hidden, not greyed, while a read of the files runs: the act refuses a second one anyway.
+                  const readKind = canEdit && !readingFiles ? fileReadOf(db, rfp_id, item.package_item_id, items).kind : undefined;
                   const fixNote = fix ? `Corrected by ${actorName(fix.by, roster)}` : undefined;
                   return (
                     <TableRow key={item.package_item_id} className={cn(superseded && "text-muted-foreground")}>
@@ -346,24 +348,21 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                           )}
                           {canEdit && (
                             <span className="flex items-center gap-1">
-                            {(() => {
-                              const plan = fileReadOf(db, rfp_id, item.package_item_id);
-                              return plan.kind ? <ReadThisFile rfpId={rfp_id} packageItemId={item.package_item_id} name={name} kind={plan.kind} read={readFileAction} busy={readingFiles} /> : null;
-                            })()}
-                            <FileCorrection
-                              rfpId={rfp_id}
-                              save={correctFile}
-                              hasRequirements={!unread}
-                              file={{
-                                package_item_id: item.package_item_id,
-                                name,
-                                document_type: item.document_type,
-                                version_status: item.version_status,
-                                required_for_response: item.required_for_response,
-                                requirements_source: item.requirements_source,
-                                reads_requirements: readsRequirements.has(item.package_item_id),
-                              }}
-                            />
+                              {readKind && <ReadThisFile rfpId={rfp_id} packageItemId={item.package_item_id} name={name} kind={readKind} read={readFileAction} />}
+                              <FileCorrection
+                                rfpId={rfp_id}
+                                save={correctFile}
+                                hasRequirements={!unread}
+                                file={{
+                                  package_item_id: item.package_item_id,
+                                  name,
+                                  document_type: item.document_type,
+                                  version_status: item.version_status,
+                                  required_for_response: item.required_for_response,
+                                  requirements_source: item.requirements_source,
+                                  reads_requirements: readsRequirements.has(item.package_item_id),
+                                }}
+                              />
                             </span>
                           )}
                         </span>
