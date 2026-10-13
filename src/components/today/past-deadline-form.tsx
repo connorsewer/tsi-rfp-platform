@@ -5,15 +5,9 @@ import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { choiceClass, FIELD_LABEL, HELP, LEGEND, RADIO, useMoveOn } from "@/components/tsi/human-act";
 import { SubmitButton } from "@/components/tsi/submit-button";
-import { PAST_DEADLINE_CHOICES, type PastDeadlineChoice } from "@/lib/rfp/past-deadline-choices";
+import { PAST_DEADLINE_CHOICES, PAST_DEADLINE_HINTS, type PastDeadlineChoice } from "@/lib/rfp/past-deadline-choices";
 import { ActBar, DetailScroll } from "./act-parts";
 import { FormError } from "@/components/tsi/form-error";
-
-const HINT: Record<PastDeadlineChoice, string> = {
-  sent: "It waits for the outcome. Record won or lost from Debrief.",
-  withdrawn: "Closed as withdrawn. Reopen undoes it.",
-  no_bid: "Closed as not bid. Reopen undoes it.",
-};
 
 const DONE: Record<PastDeadlineChoice, string> = { sent: "Marked as sent", withdrawn: "Closed as withdrawn", no_bid: "Closed as not bid" };
 
@@ -60,7 +54,7 @@ export function PastDeadlineForm({
               {PAST_DEADLINE_CHOICES[c]}
             </label>
           ))}
-          {choice && <p className={HELP}>{HINT[choice]}</p>}
+          {choice && <p className={HELP}>{PAST_DEADLINE_HINTS[choice]}</p>}
         </fieldset>
         <div className="mt-4 grid max-w-md gap-1.5">
           <label htmlFor="past_deadline_note" className={FIELD_LABEL}>

@@ -16,13 +16,15 @@ import { isJobLive } from "@/lib/extract/jobs";
 import type { SubmissionMethod } from "@/lib/extract/submission-method";
 import { count } from "@/lib/format/count";
 import { label } from "@/lib/rfp/labels";
+import { rfpShortName } from "@/lib/rfp/short-name";
 import { addendumAdditions } from "./addendum-requirements";
 import { checkAddendum, impactOf, type AddendumDate } from "./addendum-impact";
 import { correctPackageItem } from "./corrections";
 import { DOCUMENT_TYPES } from "./document-types";
 import { handleMissing, missingKey, missingState, plainMissing, reopenMissing } from "./missing";
+import { attestedOf } from "./package-page";
 import { attestPackage } from "./portal-checklist";
-import { confirmStageChecks, setSubmissionMethod, STAGE_CHECKS, STAGE_NAME, type CheckStage } from "./stage-checks";
+import { confirmStageChecks, latestChecklist, setSubmissionMethod, STAGE_CHECKS, STAGE_NAME, triageDefaults, type CheckStage } from "./stage-checks";
 
 /**
  * Files and checks, defined once (WO-ask step 2, slice C). The page's buttons serve these through
@@ -183,6 +185,39 @@ function addendumPreview(db: Db, i: AddendumInput): Preview {
   };
 }
 
+// ------------------------------------------------------------------ the Triage attestation
+
+/**
+ * WO-ask step 3 (2b): the Triage attestation on Ask's always-human card, offered as Files and checks offers it, once the RFP
+ * has files, first or again (a new row beside the earlier ones). Every field is the person's and the card fills none in. The
+ * page states the RFP's submission method and the person may change it: the card marks it suggested. Like the page, the card
+ * asks for the portal only while the method is one; the page also prefills the portal and the last record's answers, which
+ * the card leaves to the person.
+ */
+function attestPreview(db: Db, i: { rfp_id: string }): Preview {
+  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, i.rfp_id)).get();
+  if (!rfp) return refusal("act_rfp_missing");
+  const files = db.select({ id: package_items.package_item_id }).from(package_items).where(eq(package_items.rfp_id, i.rfp_id)).all();
+  // A5-14: nothing to check until the files are in.
+  if (!files.length) return nope("Add the RFP's files first, then confirm the Triage checks on Files and checks.");
+  const defaults = triageDefaults(db, i.rfp_id);
+  const checklist = latestChecklist(db, i.rfp_id);
+  const attested = attestedOf(db, i.rfp_id, checklist);
+  return {
+    says: `Record the Triage checks on ${rfpShortName(rfp)}${attested ? " again, beside the earlier record," : ""} under your name`,
+    shows: { files: defaults.files, submitted_by: defaults.methods.map((m) => label(m)), portal: defaults.portal, attested: attested?.at ?? null },
+    versions: {
+      [`portal_checklists:${i.rfp_id}`]: digest(checklist?.portal_checklist_id ?? null, attested?.at ?? null),
+      [`submission_method:${i.rfp_id}`]: digest(rfp.submission_method),
+      [`package_items:${i.rfp_id}`]: digest(files.map((f) => f.id).sort()),
+    },
+    offers: {
+      submission_method: { suggested: defaults.methods.length === 1 ? defaults.methods[0] : null },
+      ...(defaults.portal ? {} : { portal_name: { asked: false }, portal_url: { asked: false } }),
+    },
+  };
+}
+
 /** Each check a stage has, for the schema's words. */
 const checkKeys = (["draft", "review", "submit"] as const).flatMap((s) => STAGE_CHECKS[s].map((c) => c.key));
 
@@ -203,8 +238,20 @@ export const PACKAGE_ACTIONS = {
       known_gaps: z.array(z.string()),
       access_blockers: z.array(z.string()),
       note: z.string(),
-      submission_method: z.enum(SUBMISSION_METHOD).nullable(),
+      // Left out (a card's method left unpicked) or null keeps the method the RFP has.
+      submission_method: z.enum(SUBMISSION_METHOD).nullish(),
     }),
+    // WO-ask step 3 (2b): everything the attestation says is the person's, in the order and words of the page's form.
+    person: [
+      { name: "submission_method", label: "How it is submitted", kind: "choice", options: SUBMISSION_METHOD.map((m) => ({ value: m, label: label(m) })) },
+      { name: "portal_name", label: "Portal name", kind: "line" },
+      { name: "portal_url", label: "Portal link", kind: "line" },
+      { name: "downloadable_files_checked", label: "Downloadable files reviewed", kind: "check" },
+      { name: "note", label: "What you found", kind: "line" },
+      { name: "known_gaps", label: "Known gaps, one per line", kind: "lines" },
+      { name: "access_blockers", label: "Access blockers, one per line", kind: "lines" },
+    ],
+    preview: (i, { db }) => attestPreview(db, i),
     rfp: onRfp,
     refresh: rfpAndToday,
     run: async (i, { db, principal, gateway }): Promise<Said & { nextHref?: string }> => {

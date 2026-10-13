@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { mintCard, press } from "@/lib/actions/cards";
+import { cardViews, mintCard, press } from "@/lib/actions/cards";
 import { runAction, type ActionDef } from "@/lib/actions/define";
 import type { Principal } from "@/lib/actions/principal";
 import { REGISTRY } from "@/lib/actions/registry";
@@ -81,6 +81,133 @@ describe("closing and reopening an RFP by hand (a super admin's word)", () => {
     const { db, rfp_id } = setup({ submission_deadline: "2099-01-01T00:00:00.000Z" });
     const preview = await def("rfp_settle_past_deadline").preview!({ rfp_id, choice: "sent", note: "" }, { db, principal: ADMIN });
     expect(preview).toMatchObject({ ok: false, message: "WR Berkley RFP's deadline hasn't passed." });
+  });
+});
+
+describe("a hand close and a passed deadline on Ask's always-human card (WO-ask step 3, 2b)", () => {
+  const asAsk: Principal = { ...ADMIN, via: "ask", correlation_id: "ask.nikki.t1" };
+  /** Nikki at her own card: the press route gives each press its own correlation id. */
+  const maker: Principal = { ...ADMIN, via: "button", correlation_id: "press-1" };
+  const close = def("rfp_close");
+  const settle = def("rfp_settle_past_deadline");
+  const minted = async (s: ReturnType<typeof setup>, act: ActionDef) => {
+    const r = await mintCard(s.db, act, asAsk, { rfp_id: s.rfp_id });
+    if (!r.ok) throw new Error(r.message);
+    return r.card_id;
+  };
+  /** Another RFP from the same buyer, which the header's Close form offers as the one a duplicate copies. */
+  const another = (s: ReturnType<typeof setup>, more: Partial<typeof S.rfp_opportunities.$inferInsert> = {}) =>
+    s.db.insert(S.rfp_opportunities).values({ rfp_name: "WR Berkley TPA RFP", issuer_name: "WR Berkley", lifecycle_state: "drafting", ...more }).returning().get().rfp_id;
+  /** What the act wrote as Nikki, past the card's own events. */
+  const byNikki = (s: ReturnType<typeof setup>) =>
+    s.db
+      .select()
+      .from(S.workflow_events)
+      .where(eq(S.workflow_events.actor_id, "nikki.parker"))
+      .all()
+      .filter((e) => !e.event_type.startsWith("proposed_change."));
+
+  it("draws a close from the RFP alone, offering as the copy only the RFPs the Close form offers, and refuses a closed RFP", async () => {
+    const s = setup();
+    const ctx = { db: s.db, principal: asAsk };
+    const drawn = await close.preview!({ rfp_id: s.rfp_id }, ctx);
+    expect(drawn).toMatchObject({ says: "Close WR Berkley RFP by hand", offers: { keep_rfp_id: { asked: false } } });
+    expect(Object.keys("versions" in drawn ? drawn.versions : {}).sort()).toEqual([`rfp_duplicates:${s.rfp_id}`, `rfp_state:${s.rfp_id}`]);
+    const kept = another(s, { zoho_rfp_record_id: "z-1" });
+    expect(await close.preview!({ rfp_id: s.rfp_id }, ctx)).toMatchObject({ offers: { keep_rfp_id: { options: [{ value: kept, label: "WR Berkley TPA RFP · in the CRM" }] } } });
+    expect(await close.preview!({ rfp_id: "gone" }, ctx)).toMatchObject({ ok: false, code: "invalid_input" });
+    s.db.update(S.rfp_opportunities).set({ lifecycle_state: "withdrawn_closed" }).where(eq(S.rfp_opportunities.rfp_id, s.rfp_id)).run();
+    expect(await close.preview!({ rfp_id: s.rfp_id }, ctx)).toMatchObject({ ok: false, code: "invalid_input", message: "This RFP is already closed." });
+  });
+
+  it("makes a close card with the person's fields empty, the Close form's choices and words, and refuses a reason Ask picks", async () => {
+    const s = setup();
+    const kept = another(s);
+    expect(await mintCard(s.db, close, asAsk, { rfp_id: s.rfp_id, reason: "withdrawn" })).toMatchObject({ ok: false, message: expect.stringMatching(/is the person's to fill on the card/) });
+    const id = await minted(s, close);
+    expect(s.db.select().from(S.proposed_changes).where(eq(S.proposed_changes.proposed_change_id, id)).get()?.action_input).toEqual({ rfp_id: s.rfp_id });
+    const view = (await cardViews(s.db, asAsk, [asAsk.correlation_id]))[id];
+    expect(view.person?.map((f) => [f.name, f.label, f.kind, f.required, f.when ?? null])).toEqual([
+      ["reason", "Why it's closing", "choice", true, null],
+      ["note", "Why, for the record", "line", false, null],
+      ["keep_rfp_id", "Keep this one instead", "choice", true, { field: "reason", is: ["duplicate"] }],
+    ]);
+    expect(view.person?.[0].options).toEqual([
+      { value: "withdrawn", label: "We withdrew" },
+      { value: "cancelled", label: "The issuer cancelled it" },
+      { value: "duplicate", label: "It's a duplicate", hint: "It won't count as a bid." },
+    ]);
+    expect(view.person?.[2].options).toEqual([{ value: kept, label: "WR Berkley TPA RFP" }]);
+    // With no other RFP to keep, the card doesn't ask, as the form doesn't.
+    const alone = setup();
+    const lone = await minted(alone, close);
+    expect((await cardViews(alone.db, asAsk, [asAsk.correlation_id]))[lone].person?.map((f) => f.name)).toEqual(["reason", "note"]);
+  });
+
+  it("closes as the person says, via Ask, refusing a press with no reason, a reason the form doesn't offer, or no line", async () => {
+    const s = setup();
+    const id = await minted(s, close);
+    expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { note: "Out of scope." } })).toMatchObject({ ok: false, message: 'Nothing was recorded: nothing is picked for "Why it\'s closing". Pick one and press again.' });
+    expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { reason: "lost", note: "Out of scope." } })).toMatchObject({ ok: false, message: expect.stringMatching(/the card doesn't offer that change/) });
+    // The line is the run's to ask for: a duplicate needs none.
+    expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { reason: "withdrawn" } })).toMatchObject({ ok: false, message: expect.stringContaining("Add a line on why, for the record.") });
+    expect(s.rfpOf()?.lifecycle_state).toBe("drafting");
+    expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { reason: "withdrawn", note: "Out of scope." } })).toMatchObject({ ok: true });
+    expect(s.rfpOf()?.lifecycle_state).toBe("withdrawn_closed");
+    expect(byNikki(s).length).toBeGreaterThan(0);
+    for (const e of byNikki(s)) expect(e.metadata, e.event_type).toMatchObject({ via: "ask", turn_id: asAsk.correlation_id, rationale_from: "typed" });
+  });
+
+  it("asks which RFP a duplicate copies only once the person picks duplicate, from those offered, and sends it for nothing else", async () => {
+    const s = setup();
+    const kept = another(s);
+    const id = await minted(s, close);
+    expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { reason: "duplicate" } })).toMatchObject({ ok: false, message: 'Nothing was recorded: nothing is picked for "Keep this one instead". Pick one and press again.' });
+    expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { reason: "duplicate", keep_rfp_id: s.rfp_id } })).toMatchObject({ ok: false, message: expect.stringMatching(/the card doesn't offer that change/) });
+    // Not a duplicate: the RFP picked earlier isn't asked, so it isn't sent.
+    const ran: Record<string, unknown>[] = [];
+    const watching = (name: string) => (name === "rfp_close" ? { ...close, run: (i: Record<string, unknown>, ctx: Parameters<ActionDef["run"]>[1]) => (ran.push(i), close.run(i, ctx)) } : def(name as keyof typeof REGISTRY));
+    expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { reason: "cancelled", note: "The buyer pulled it.", keep_rfp_id: kept } }, watching)).toMatchObject({ ok: true });
+    expect(ran).toEqual([expect.not.objectContaining({ keep_rfp_id: kept })]);
+    expect(s.rfpOf()?.lifecycle_state).toBe("cancelled_closed");
+  });
+
+  it("closes a duplicate as the copy of the RFP the person picks", async () => {
+    const s = setup();
+    const kept = another(s);
+    const id = await minted(s, close);
+    expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { reason: "duplicate", keep_rfp_id: kept } })).toMatchObject({ ok: true });
+    expect(s.rfpOf()?.lifecycle_state).toBe("cancelled_closed");
+    expect(s.rfpOf(kept)?.lifecycle_state).toBe("drafting");
+  });
+
+  it("draws what happened after a deadline from the RFP alone, only once the deadline has passed on an RFP still open", async () => {
+    const s = setup({ submission_deadline: "2020-01-01T00:00:00.000Z" });
+    const ctx = { db: s.db, principal: asAsk };
+    const drawn = await settle.preview!({ rfp_id: s.rfp_id }, ctx);
+    expect(drawn).toMatchObject({ says: "Record what happened to WR Berkley RFP after its deadline, under your name" });
+    expect(Object.keys("versions" in drawn ? drawn.versions : {})).toEqual([`rfp_state:${s.rfp_id}`]);
+    s.db.update(S.rfp_opportunities).set({ lifecycle_state: "awaiting_outcome" }).where(eq(S.rfp_opportunities.rfp_id, s.rfp_id)).run();
+    expect(await settle.preview!({ rfp_id: s.rfp_id }, ctx)).toMatchObject({ ok: false, message: "This RFP is already sent or closed." });
+  });
+
+  it("records what happened as the person says, via Ask, refusing a press with nothing picked or a choice Today doesn't offer", async () => {
+    const s = setup({ submission_deadline: "2020-01-01T00:00:00.000Z" });
+    expect(await mintCard(s.db, settle, asAsk, { rfp_id: s.rfp_id, choice: "sent" })).toMatchObject({ ok: false, message: expect.stringMatching(/is the person's to fill on the card/) });
+    const id = await minted(s, settle);
+    const view = (await cardViews(s.db, asAsk, [asAsk.correlation_id]))[id];
+    expect(view.person?.map((f) => [f.name, f.label, f.kind, f.required])).toEqual([
+      ["choice", "What happened", "choice", true],
+      ["note", "Note", "line", false],
+    ]);
+    expect(view.person?.[0].options.map((o) => o.label)).toEqual(["It went out", "We withdrew", "We didn't bid"]);
+    expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { note: "Sent on the 14th." } })).toMatchObject({ ok: false, message: 'Nothing was recorded: nothing is picked for "What happened". Pick one and press again.' });
+    expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { choice: "lost" } })).toMatchObject({ ok: false, message: expect.stringMatching(/the card doesn't offer that change/) });
+    expect(s.rfpOf()?.lifecycle_state).toBe("drafting");
+    expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { choice: "sent", note: "Sent through the portal on the 14th." } })).toMatchObject({ ok: true });
+    expect(s.rfpOf()?.lifecycle_state).toBe("awaiting_outcome");
+    expect(byNikki(s).length).toBeGreaterThan(0);
+    for (const e of byNikki(s)) expect(e.metadata, e.event_type).toMatchObject({ via: "ask", turn_id: asAsk.correlation_id, rationale_from: "typed" });
   });
 });
 

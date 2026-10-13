@@ -31,10 +31,7 @@ export function packagePage(db: Db, rfp_id: string) {
     else chunkStats.set(c.id, { n: 1, first: c.locator });
   }
   const checklist = latestChecklist(db, rfp_id);
-  // D-151: the Triage attestation, not a later stage's check, is who attested the package. Audit RF-04:
-  // an older or seeded attestation with no checklist row still says who attested and when.
-  const triage = lastTriageEvent(db, rfp_id);
-  const attestedBy = triage ? { by: triage.actor_id, at: triage.event_at } : checklist?.attested_by && checklist.attested_at ? { by: checklist.attested_by, at: checklist.attested_at } : null;
+  const attestedBy = attestedOf(db, rfp_id, checklist);
   const missing = missingState(db, rfp_id);
   const changes = packageChanges(db, rfp_id);
   const addenda = addendaToCheck(db, rfp_id);
@@ -63,3 +60,12 @@ export function packagePage(db: Db, rfp_id: string) {
 }
 
 export type PackagePage = NonNullable<ReturnType<typeof packagePage>>;
+
+/**
+ * Who attested the package, and when. D-151: the Triage attestation, not a later stage's check, is who attested the package.
+ * Audit RF-04: an older or seeded attestation with no checklist row still says who attested and when.
+ */
+export function attestedOf(db: Db, rfp_id: string, checklist = latestChecklist(db, rfp_id)): { by: string; at: string } | null {
+  const triage = lastTriageEvent(db, rfp_id);
+  return triage ? { by: triage.actor_id, at: triage.event_at } : checklist?.attested_by && checklist.attested_at ? { by: checklist.attested_by, at: checklist.attested_at } : null;
+}

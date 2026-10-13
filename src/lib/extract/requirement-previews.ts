@@ -4,15 +4,18 @@ import { digest, quoted } from "@/lib/actions/preview";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import { latestStepJob } from "@/lib/chain/steps";
 import type { Db } from "@/lib/domain/db";
-import { content_items, required_artifacts, requirements } from "@/lib/domain/schema";
+import { content_items, required_artifacts, requirement_gates, requirements } from "@/lib/domain/schema";
 import { isJobLive } from "@/lib/extract/jobs";
 import { count, plural } from "@/lib/format/count";
 import { docState, libraryDocuments } from "@/lib/library/artifact-match";
 import { latestCoverage } from "@/lib/library/coverage";
 import { currentFiles, personnelKind } from "@/lib/library/key-personnel";
 import { DOCUMENT_ORIGIN } from "@/lib/retrieve/import/documents";
+import { label } from "@/lib/rfp/labels";
 import { actorName } from "@/lib/shell/people";
 import { clipAtWord } from "@/lib/text/clip";
+import { encode } from "@/lib/tsi/governance-map";
+import { gateFormProps, suggestedDisposition } from "./gate-choices";
 import { checkInput, hangsOff, itemWord, KIND_WORDS, levelFor, REMOVED_STATUS, requirementDependents, type RequirementKind } from "./edit";
 import { normalize } from "./requirements";
 import { rereadRefusal, touchedRequirementIds } from "./reread";
@@ -34,6 +37,7 @@ const nope = (message: string) => refuse("invalid_input", message);
 
 const NO_ROW = "That requirement isn't on this RFP's list. Read Requirements again for its id.";
 const NO_FORM = "That form or exhibit isn't on this RFP's list. Read Requirements again, on ?filter=artifacts, for its id.";
+const NO_GATE = "That gate isn't on this RFP's list. Read Requirements again, on ?filter=gates, for its id.";
 
 /** A requirement as the page names it: its label, or its place in the list ("#40"). */
 export const named = (r: Pick<Requirement, "source_label" | "ordinal">) => r.source_label ?? `#${r.ordinal + 1}`;
@@ -183,6 +187,28 @@ export function markProvidedPreview(db: Db, i: { rfp_id: string; required_artifa
     says: `Mark ${quoted(a.name)} provided outside the library${a.content_item_id ? ", in place of its library file" : ""}`,
     shows: { form: a.name },
     versions: formVersion(a),
+    from: "buyer_file",
+  };
+}
+
+/**
+ * WO-ask step 3 (2b): a person's disposition on one gate, on Ask's always-human card, which draws the Requirements page's own
+ * gate form with the props the page gives it (`gateFormProps`). The page shows a gate while its requirement is on the list,
+ * decided or not: a new disposition goes on the record beside the one recorded now. The system's classification is the
+ * suggestion, a dashed mark the person may follow or not.
+ */
+export function gatePreview(db: Db, i: { rfp_id: string; gate_id: string }): Preview {
+  const g = db.select().from(requirement_gates).where(eq(requirement_gates.gate_id, i.gate_id)).get();
+  const r = g && g.rfp_id === i.rfp_id ? rowOf(db, i.rfp_id, g.requirement_id) : undefined;
+  if (!g || !r) return nope(NO_GATE);
+  const now = g.final_disposition !== "unresolved" ? encode("gate_disposition", g.final_disposition).label.toLowerCase() : null;
+  return {
+    says: `Record a disposition on ${named(r)}'s ${label(g.gate_category).toLowerCase()} gate${now ? `, beside the ${now} recorded now,` : ""} under your name`,
+    shows: { requirement: named(r), gate: label(g.gate_category), suggested: encode("gate_classification", g.system_classification).label, recorded: now },
+    // The gate keeps no version: a digest of what the card read of it, and of the requirement it is on.
+    versions: { [`requirement_gates:${g.gate_id}`]: digest(g.system_classification, g.final_disposition, g.decided_by, g.decided_at, g.decision_notes), ...rowVersion(r) },
+    offers: { final_disposition: { suggested: suggestedDisposition(g.system_classification) } },
+    form: gateFormProps(i.rfp_id, { gate_id: g.gate_id, disposition: g.final_disposition, classification: g.system_classification }),
     from: "buyer_file",
   };
 }

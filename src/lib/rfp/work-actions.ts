@@ -8,14 +8,14 @@ import { decideMatch, openMatchSuggestions, copyHolding } from "@/lib/crm/match"
 import type { Db } from "@/lib/domain/db";
 import { LINE_OF_BUSINESS } from "@/lib/domain/enums";
 import { people, rfp_opportunities } from "@/lib/domain/schema";
-import { CLOSE_REASONS, closeRfp, handClose, reopenRfp, type CloseReason } from "./close";
+import { CLOSE_REASONS, closeRfp, duplicateCandidates, handClose, reopenRfp, type CloseReason } from "./close";
 import { createRfpRow, newRfpProblem, sameRfp } from "./create";
 import { entityForLine } from "./entity";
 import { planRfpDetails, updateRfpDetails, wallInput, type RfpDetailsInput } from "./details";
 import { label } from "./labels";
-import { isClosed } from "./lifecycle";
+import { isClosed, isDone } from "./lifecycle";
 import { assignRfpOwners, ownersAfter } from "./owner";
-import { PAST_DEADLINE_CHOICES, type PastDeadlineChoice } from "./past-deadline-choices";
+import { PAST_DEADLINE_CHOICES, PAST_DEADLINE_HINTS, type PastDeadlineChoice } from "./past-deadline-choices";
 import { pastDeadline, settlePastDeadline } from "./past-deadline";
 
 /**
@@ -138,6 +138,35 @@ const NewRfpInput = z.object({
 });
 const newRfp = (i: z.output<typeof NewRfpInput>) => ({ ...i, entity: i.entity ?? "", submission_deadline: i.submission_deadline ?? "", submission_timezone: i.submission_timezone ?? "" });
 
+/** The header's Close form says what closing as a duplicate means under its choice. */
+const CLOSE_HINT: Partial<Record<CloseReason, string>> = { duplicate: "It won't count as a bid." };
+
+/**
+ * WO-ask step 3 (2b): a hand close on Ask's always-human card. The person picks why, writes the line, and for a duplicate picks
+ * the RFP it copies from those the header's Close form offers (the same buyer or number). With none to offer, the card doesn't
+ * ask for one, as the form doesn't.
+ */
+function closePreview(db: Db, i: { rfp_id: string }): Preview {
+  const rfp = rfpRow(db, i.rfp_id);
+  if (!rfp) return refusal("act_rfp_missing");
+  if (isClosed(rfp.lifecycle_state)) return nope("This RFP is already closed.");
+  const copies = duplicateCandidates(db, rfp.rfp_id);
+  return {
+    says: `Close ${rfp.rfp_name} by hand`,
+    versions: { [`rfp_state:${rfp.rfp_id}`]: rfp.lifecycle_state, [`rfp_duplicates:${rfp.rfp_id}`]: digest(copies.map((c) => [c.rfp_id, c.name, c.crm])) },
+    offers: { keep_rfp_id: copies.length ? { options: copies.map((c) => ({ value: c.rfp_id, label: c.crm ? `${c.name} · in the CRM` : c.name })) } : { asked: false } },
+  };
+}
+
+/** D-088 on Ask's always-human card: only an RFP still open whose deadline has passed is asked what happened. */
+function settlePreview(db: Db, i: { rfp_id: string }): Preview {
+  const rfp = rfpRow(db, i.rfp_id);
+  if (!rfp) return refusal("act_rfp_missing");
+  if (isDone(rfp.lifecycle_state)) return nope("This RFP is already sent or closed.");
+  if (!pastDeadline(rfp, new Date())) return nope(`${rfp.rfp_name}'s deadline hasn't passed.`);
+  return { says: `Record what happened to ${rfp.rfp_name} after its deadline, under your name`, versions: { [`rfp_state:${rfp.rfp_id}`]: digest(rfp.lifecycle_state, rfp.submission_deadline) } };
+}
+
 export const WORK_ACTIONS = {
   rfp_create: defineAction({
     name: "rfp_create",
@@ -224,13 +253,16 @@ export const WORK_ACTIONS = {
       note: z.string().describe("A line on why, for the record."),
       keep_rfp_id: z.string().nullish().describe("For a duplicate, the RFP it copies, or null for any other reason."),
     }),
+    // WO-ask step 3 (2b): why it closes, the line for the record and the RFP a duplicate copies are the person's, as the header's
+    // Close form asks them. A line is needed for every reason but a duplicate: `closeRfp` says so when it's missing.
+    person: [
+      { name: "reason", label: "Why it's closing", kind: "choice", required: true, options: (Object.keys(CLOSE_REASONS) as CloseReason[]).map((r) => ({ value: r, label: CLOSE_REASONS[r].label, ...(CLOSE_HINT[r] ? { hint: CLOSE_HINT[r] } : {}) })) },
+      { name: "note", label: "Why, for the record", kind: "line" },
+      { name: "keep_rfp_id", label: "Keep this one instead", kind: "choice", required: true, when: { field: "reason", is: ["duplicate"] } },
+    ],
     rfp: onRfp,
     refresh: everywhere,
-    preview: (i, { db }): Preview => {
-      const rfp = rfpRow(db, i.rfp_id);
-      if (!rfp) return refusal("act_rfp_missing");
-      return { says: `Close ${rfp.rfp_name}: ${CLOSE_REASONS[i.reason].label}`, versions: { [`rfp_state:${rfp.rfp_id}`]: rfp.lifecycle_state } };
-    },
+    preview: (i, { db }) => closePreview(db, i),
     lasting: "It leaves the live list and Today until a super admin reopens it, and a duplicate hands its CRM link to the RFP it copies.",
     run: (i, { db, principal }): Said => closeRfp(db, { rfp_id: i.rfp_id, reason: i.reason, note: i.note, actor_id: principal.actor_id, keep_rfp_id: i.keep_rfp_id || undefined }),
   }),
@@ -270,14 +302,14 @@ export const WORK_ACTIONS = {
       choice: z.enum(Object.keys(PAST_DEADLINE_CHOICES) as [PastDeadlineChoice, ...PastDeadlineChoice[]], { error: "Pick what happened." }).describe("sent, withdrawn or no_bid."),
       note: z.string().describe("A line for the record, or empty."),
     }),
+    // WO-ask step 3 (2b): what happened and the line for the record are the person's, as Today's form asks them.
+    person: [
+      { name: "choice", label: "What happened", kind: "choice", required: true, options: (Object.keys(PAST_DEADLINE_CHOICES) as PastDeadlineChoice[]).map((c) => ({ value: c, label: PAST_DEADLINE_CHOICES[c], hint: PAST_DEADLINE_HINTS[c] })) },
+      { name: "note", label: "Note", kind: "line" },
+    ],
     rfp: onRfp,
     refresh: everywhere,
-    preview: (i, { db }): Preview => {
-      const rfp = rfpRow(db, i.rfp_id);
-      if (!rfp) return refusal("act_rfp_missing");
-      if (!pastDeadline(rfp, new Date())) return nope(`${rfp.rfp_name}'s deadline hasn't passed.`);
-      return { says: `Record that ${rfp.rfp_name}: ${PAST_DEADLINE_CHOICES[i.choice].toLowerCase()}`, versions: { [`rfp_state:${rfp.rfp_id}`]: rfp.lifecycle_state } };
-    },
+    preview: (i, { db }) => settlePreview(db, i),
     lasting: "The RFP moves on for good: sent waits on its outcome, withdrawn and not bid close it.",
     run: (i, { db, principal }): Said => settlePastDeadline(db, { rfp_id: i.rfp_id, choice: i.choice, note: i.note, actor_id: principal.actor_id }),
   }),

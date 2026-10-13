@@ -29,6 +29,7 @@ import { ArtifactRow } from "./artifact-row";
 import { LibraryCoverage, LibraryMark, LibraryDetail } from "./library-coverage";
 import { COVERAGE_LEVELS, COVERAGE_WORDS } from "@/lib/library/coverage-words";
 import { GateForm } from "./gate-form";
+import { gateFormProps } from "@/lib/extract/gate-choices";
 import { AddArtifact, JoinWithNext, MarkPickedAs, RemoveRequirement, RequirementDialog } from "./requirement-edit";
 import { ReadTheRfpAgain } from "./read-the-rfp-again";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -499,7 +500,7 @@ function Detail({
               </p>
             ) : edit?.propose && g.proposable && <ProposeFact rfpId={rfpId} gateId={g.gate_id} actorName={actorName} propose={edit.propose} />}
             {edit ? (
-              <GateForm rfpId={rfpId} gateId={g.gate_id} current={g.disposition} suggested={g.classification} actorId={actorId} record={record} keys />
+              <GateForm {...gateFormProps(rfpId, g)} actorId={actorId} record={record} keys />
             ) : (
               <WhoCan action="app/rfps/[rfp_id]/requirements/actions.ts recordGateDisposition" act="decide gates" />
             )}

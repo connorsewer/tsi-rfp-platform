@@ -1,11 +1,13 @@
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cardViews, mintCard, press } from "@/lib/actions/cards";
 import { runAction, type ActionDef } from "@/lib/actions/define";
 import type { Principal } from "@/lib/actions/principal";
 import { REGISTRY } from "@/lib/actions/registry";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { actWay } from "@/lib/ask/acts";
 import { openDb } from "@/lib/domain/db";
+import { recordEvent } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
 import { CHECKS_KIND } from "@/lib/draft/check-answer";
 
@@ -49,10 +51,12 @@ function setup() {
 const versions = (s: ReturnType<typeof setup>) => s.db.select({ version: S.response_items.version, text: S.response_items.response_text, status: S.response_items.status }).from(S.response_items).all();
 
 describe("an answer's acts", () => {
-  it("sort as the note sorted them: restore runs, send back goes on a card, approve, edit and write are the person's", () => {
+  it("sort as the note sorted them: restore runs, send back goes on a card, approve on the always-human card, edit and write are the person's", () => {
     expect(actWay(act("answer_restore"))).toBe("runs");
     expect(actWay(act("answer_send_back"))).toBe("card");
-    for (const name of ["answer_approve", "answer_edit", "answer_write"] as const) expect(actWay(act(name)), name).toBeNull();
+    // WO-ask step 3 (2b): the person presses the approval themselves, on Ask's always-human card.
+    expect(actWay(act("answer_approve"))).toBe("confirm");
+    for (const name of ["answer_edit", "answer_write"] as const) expect(actWay(act(name)), name).toBeNull();
   });
 
   it("bring an earlier version's words back as the next version, checked and charged to whoever pressed", async () => {
@@ -128,5 +132,108 @@ describe("an answer's acts", () => {
     ] as const) {
       expect(await runAction(act(name), atButton, { ...gone, ...more }, { db: s.db, gateway }), name).toMatchObject({ ok: false, message: expect.stringContaining("That question isn't on this RFP.") });
     }
+  });
+});
+
+describe("approving a version on Ask's always-human card (WO-ask step 3, 2b)", () => {
+  /** Joanna at her own card: the press route gives each press its own correlation id. */
+  const maker: Principal = { ...JOANNA, via: "button", correlation_id: "press-1" };
+  const approve = act("answer_approve");
+  const at = (s: ReturnType<typeof setup>, version = 2) => ({ rfp_id: s.rfp_id, requirement_id: s.requirement_id, version });
+  const item = (s: ReturnType<typeof setup>, version: number) => s.db.select().from(S.response_items).where(eq(S.response_items.version, version)).get()!;
+  /** The checks finished on that version, as `runGovernance` records it. */
+  const checked = (s: ReturnType<typeof setup>, version = 2) =>
+    recordEvent(s.db, { correlation_id: "t", rfp_id: s.rfp_id, event_type: "response_item.governance_checked", actor_type: "system", actor_id: "governance.runGovernance", related_object_type: "response_item", related_object_id: item(s, version).response_item_id });
+  const flagged = (s: ReturnType<typeof setup>, verdict: S.GovernanceFlag["verdict"], claim_text = "Initech Re is our client.") =>
+    s.db.update(S.response_items).set({ governance_flags: [{ kind: "citation_check", verdict, claim_text, detail: "No source says so." }] }).where(eq(S.response_items.response_item_id, item(s, 2).response_item_id)).run();
+  const minted = async (s: ReturnType<typeof setup>) => {
+    const r = await mintCard(s.db, approve, asAsk, at(s));
+    if (!r.ok) throw new Error(r.message);
+    return r.card_id;
+  };
+  const approvedEvents = (s: ReturnType<typeof setup>) => s.db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "response_item.approved")).all();
+
+  it("is drawn from the version alone, and asks why it can ship only while a contradicted claim stands on its words", async () => {
+    const s = setup();
+    checked(s);
+    const drawn = await approve.preview!(at(s), { db: s.db, principal: asAsk });
+    expect(drawn).toMatchObject({ says: "Approve version 2 of 4.2 under your name", offers: { override_reason: { asked: false } } });
+    expect(Object.keys("versions" in drawn ? drawn.versions : {}).sort()).toEqual([`requirements:${s.requirement_id}`, `response_items:${item(s, 2).response_item_id}`]);
+    flagged(s, "red");
+    expect(await approve.preview!(at(s), { db: s.db, principal: asAsk })).toMatchObject({
+      says: "Approve version 2 of 4.2 over 1 flag, under your name",
+      shows: { contradicted: ["Initech Re is our client."] },
+      offers: { override_reason: { asked: true } },
+    });
+  });
+
+  it("refuses whatever Approve refuses, in the words Approve refuses with", async () => {
+    const s = setup();
+    const cases: [string, () => void, Record<string, unknown>][] = [
+      ["The checks haven't run on this version, so it can't be approved yet. Run checks, then approve.", () => {}, at(s)],
+      ["The checks are still reading this version. Approve it once they finish.", () => s.db.insert(S.jobs).values({ kind: CHECKS_KIND, rfp_id: s.rfp_id, correlation_id: "c", payload: { response_item_id: item(s, 2).response_item_id } }).run(), at(s)],
+      ["4.2 has no version 9.", () => {}, at(s, 9)],
+      ["Version 2 was saved after the one you have open (version 1). Reload to see it, then try again.", () => checked(s, 1), at(s, 1)],
+      [
+        "1 blocked claim on this answer: “We hold SOC 2”. TSI can't say this, so edit it out, then approve the new version.",
+        () => {
+          s.db.delete(S.jobs).run();
+          checked(s);
+          flagged(s, "blocked", "We hold SOC 2.");
+        },
+        at(s),
+      ],
+    ];
+    for (const [message, arrange, input] of cases) {
+      arrange();
+      expect(await approve.preview!(input, { db: s.db, principal: asAsk }), message).toMatchObject({ ok: false, code: "invalid_input", message });
+      expect(await runAction(approve, atButton, { ...input, override_reason: null }, { db: s.db }), message).toMatchObject({ ok: false, message });
+    }
+    flagged(s, "green");
+    expect(await runAction(approve, atButton, { ...at(s), override_reason: null }, { db: s.db })).toEqual({ ok: true, message: "Approved version 2." });
+    expect(await approve.preview!(at(s), { db: s.db, principal: asAsk })).toMatchObject({ ok: false, message: "This version is already approved." });
+  });
+
+  it("is made with the reason empty, and refuses a reason Ask writes", async () => {
+    const s = setup();
+    checked(s);
+    flagged(s, "red");
+    expect(await mintCard(s.db, approve, asAsk, { ...at(s), override_reason: "The client confirmed it." })).toMatchObject({ ok: false, message: expect.stringMatching(/is the person's to fill on the card/) });
+    const id = await minted(s);
+    expect(s.db.select().from(S.proposed_changes).where(eq(S.proposed_changes.proposed_change_id, id)).get()?.action_input).toEqual(at(s));
+    const view = (await cardViews(s.db, asAsk, [asAsk.turn_id!]))[id];
+    expect(view.person?.map((f) => [f.name, f.label, f.kind, f.required])).toEqual([["override_reason", "Why this can ship as written", "words", false]]);
+  });
+
+  it("records the approval over a contradicted claim as the person's, via Ask, with their reason", async () => {
+    const s = setup();
+    checked(s);
+    flagged(s, "red");
+    const id = await minted(s);
+    expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { override_reason: "Initech Re confirmed it in writing." } })).toMatchObject({ ok: true, message: "Approved version 2." });
+    expect(item(s, 2)).toMatchObject({ status: "approved", owner_approved_by: "joanna.neal" });
+    expect(approvedEvents(s)).toEqual([
+      expect.objectContaining({
+        actor_id: "joanna.neal",
+        reason: "Initech Re confirmed it in writing.",
+        metadata: expect.objectContaining({ override_reason: "Initech Re confirmed it in writing.", via: "ask", turn_id: asAsk.turn_id, rationale_from: "typed" }),
+      }),
+    ]);
+  });
+
+  it("sends no reason where none is asked, and goes stale once a new version is saved", async () => {
+    const s = setup();
+    checked(s);
+    const id = await minted(s);
+    expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { override_reason: "Not asked." } })).toMatchObject({ ok: true });
+    expect(approvedEvents(s)[0].metadata).toMatchObject({ override_reason: null, via: "ask" });
+    expect(approvedEvents(s)[0].metadata).not.toHaveProperty("rationale_from");
+
+    const later = setup();
+    checked(later);
+    const card = await minted(later);
+    later.db.insert(S.response_items).values({ rfp_id: later.rfp_id, requirement_id: later.requirement_id, version: 3, response_text: "Acme, Globex and Initech Re.", status: "drafted" }).run();
+    expect(await press(later.db, maker, { card_id: card, decision: "accepted", edits: {} })).toMatchObject({ ok: false, code: "moved_on" });
+    expect(approvedEvents(later)).toEqual([]);
   });
 });

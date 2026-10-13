@@ -17,10 +17,11 @@ import { allowanceUsedUp } from "@/lib/ask/spend";
 import { cleanLine } from "@/lib/shell/clean-text";
 import { addIntakeToRfp } from "./addenda";
 import { classifyInBackground } from "./auto-classify";
-import { classifyIntake, convertToRfp, createIntakeEvent, findDuplicateCandidates, intakeDetail, reviewIntake } from "./intake";
+import { classificationFailures, classifyIntake, convertToRfp, createIntakeEvent, findDuplicateCandidates, intakeDetail, reviewIntake } from "./intake";
+import { decisionItem, routeChoices } from "./intake-view";
 import { importedIds, resultLines, type MailboxActResult } from "./mailbox/lines";
 import { configuredMailboxSource, pullMailbox } from "./mailbox/sources";
-import { NEW_PERSON } from "./outcomes";
+import { CLOSING_HELP, INTAKE_OUTCOMES, NEW_PERSON, ROUTED_OUTCOME } from "./outcomes";
 import { shareRoute, type RouteShare } from "./route-share";
 
 /**
@@ -127,15 +128,29 @@ function newIntakeFields(i: NewIntakeInput) {
 }
 
 const CLOSES = ["deleted_untracked", "passed_before_zoho"] as const;
-const OUTCOME_SAYS: Record<string, (row: Item, to: string | null) => string> = {
-  deleted_untracked: (r) => `Close ${named(r)} as not worth tracking`,
-  passed_before_zoho: (r) => `Pass on ${named(r)}`,
-  routed: (r, to) => `Route ${named(r)} to ${to ?? "someone"} for a look`,
-  parked: (r) => `Park ${named(r)}`,
-  pending: (r) => `Leave ${named(r)} waiting`,
-};
 
 const personName = (db: Db, id: string) => db.select({ name: people.name }).from(people).where(eq(people.person_id, id)).get()?.name;
+
+/**
+ * WO-ask step 3 (2b): an intake item's outcome on Ask's always-human card, drawn from the item alone. Its outcomes are those
+ * the item's outcome form records without moving files (converting and adding to an RFP are their own acts), in the form's
+ * order and words, with the classifier's read marked suggested as the form marks it; who it goes to is one of the people the
+ * form routes to. An item already on an RFP or closed takes no decision from Ask.
+ */
+function reviewPreview(db: Db, i: { intake_event_id: string }): Preview {
+  const row = openItem(db, i.intake_event_id);
+  if (isRefusal(row)) return row;
+  const suggested = decisionItem(db, row, classificationFailures(db).has(row.intake_event_id)).suggestedOutcome;
+  const outcomes = INTAKE_OUTCOMES.map((o) => ({ value: o.value, label: o.label, ...(CLOSING_HELP[o.value] ? { hint: CLOSING_HELP[o.value] } : {}) }));
+  const to = routeChoices(db).map((p) => ({ value: p.person_id, label: p.name, ...(p.hint ? { hint: p.hint } : {}) }));
+  const offered = outcomes.some((o) => o.value === suggested) ? suggested : null;
+  return {
+    says: `${row.review_outcome ? "Change the outcome of" : "Record an outcome for"} ${named(row)} under your name`,
+    versions: { ...itemVersion(row), [`intake_offers:${row.intake_event_id}`]: digest(offered, to.map((p) => [p.value, p.label])) },
+    offers: { review_outcome: { options: outcomes, suggested: offered }, routed_to: { options: to } },
+    from: row.source_channel === "portal_notification" ? "portal_listing" : "intake_email",
+  };
+}
 
 export const INTAKE_ACTIONS = {
   /** A notice that arrived some other way: a person types or pastes it in. Files come from the page only. */
@@ -369,15 +384,15 @@ export const INTAKE_ACTIONS = {
       reason: optional("Why; closing or passing needs one"),
       routed_to: z.string().nullish().describe("The person it goes to, from People, or null when it isn't routed."),
     }),
+    // WO-ask step 3 (2b): the outcome, who it goes to and the reason are the person's, as the item's outcome form asks them.
+    // Closing needs a reason, which the run asks for (`reviewProblem`): only the outcome is needed every time.
+    person: [
+      { name: "review_outcome", label: "Outcome", kind: "choice", required: true },
+      { name: "routed_to", label: "Who it goes to", kind: "choice", required: true, when: { field: "review_outcome", is: [ROUTED_OUTCOME] } },
+      { name: "reason", label: "Reason" },
+    ],
     refresh: everywhere,
-    preview: (i, { db }): Preview => {
-      const row = openItem(db, i.intake_event_id);
-      if (isRefusal(row)) return row;
-      const bad = reviewProblem(db, i);
-      if (bad) return bad;
-      const to = i.routed_to ? (personName(db, i.routed_to) ?? null) : null;
-      return { says: OUTCOME_SAYS[i.review_outcome](row, to), versions: itemVersion(row), from: row.source_channel === "portal_notification" ? "portal_listing" : "intake_email" };
-    },
+    preview: (i, { db }) => reviewPreview(db, i),
     lasting: "Routing makes a link the person answers with no account, emailed to them when email is on.",
     run: async (i, ctx): Promise<IntakeResult> => {
       const { db, principal } = ctx;
