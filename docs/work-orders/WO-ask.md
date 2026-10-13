@@ -147,6 +147,7 @@ One migration, owned by Ask.
    - Each turn has one tier and a fixed tool set, so the cached prefix holds.
    - As built: step 1's reads need no model (views, search and a file's lines are read by code), so none goes to a sub-call. The first read that needs a model, such as summing up a long file, runs as a cheap-tier sub-call charged to the same turn.
    - A step limit ends runaway loops.
+   - As built (R4b): the page the person is on is read as them before the model runs, by `page_read`'s own read, and saved as the turn's first step. It streams first, so the work line names the page while the model starts, and it counts as a page read in the turn like any other. A page with no view, one the person can't read, or a person whose allowance is used up gets no first read. Retry and Keep going never read it again. When the conversation's last read of the page found the same, the step says so in place of the same rows. The part is marked as the app's (`lib/ask/first-read.ts`), never sent to the model, so the evals' `tools` check doesn't count it as a tool Ask chose.
    - The meter pauses the turn at $0.50, and Keep going carries it on to the next $0.50 (S2d-4).
    - AGENTS.md rule 1 gains the exception (D-181).
 3. **The manual** is compiled from code: the stages, pages, actions, keys and policy. With the RFP's notes and where the person is, it forms the instructions.

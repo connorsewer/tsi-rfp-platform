@@ -13,7 +13,7 @@ import * as S from "@/lib/domain/schema";
 import { sha256Hex } from "@/lib/text/hash";
 import { recording, replayModel } from "./eval/replay";
 import { openConversation, startTurn, type Part } from "./store";
-import { MAX_STEPS, nextLine, plain, resumeAskTurn, startAskTurn, stopTurn, type Outcome, type Started } from "./turn";
+import { MAX_STEPS, nextLine, plain, resumeAskTurn, SAME_AS_READ, startAskTurn, stopTurn, type Outcome, type Started } from "./turn";
 import { workflowsFor } from "./workflows";
 
 // WO-ask step 1 items 1, 2 and 5: one turn, saved step by step, metered and charged to the person.
@@ -54,6 +54,8 @@ const say = (text: string, tokens = usage()): LanguageModelV4StreamPart[] => [
 ];
 
 const W1: Principal = { person_id: "p-w1", actor_id: "wendy.one", role: "writer", via: "button", correlation_id: "x" };
+/** R4b: a new turn's first step is the person's page, read as them before the model runs, so the model's own steps start at the second. */
+const FIRST = 1;
 
 let db: Db;
 let rfp_id: string;
@@ -97,23 +99,25 @@ describe("a turn", () => {
     );
     const out = await ask("What does the RFP say about call recording consent?");
 
-    expect(out).toMatchObject({ status: "done", steps: 2 });
+    expect(out).toMatchObject({ status: "done", steps: FIRST + 2 });
     const saved = parts(out.turn_id);
     expect(saved.filter((p) => p.role === "user").map((p) => p.part.type)).toEqual(["text", "data-context"]);
     const answer = saved.filter((p) => p.role === "assistant");
     expect(answer.map((p) => [p.step, p.part.type])).toEqual([
       [1, "step-start"],
-      [1, "tool-app_search"],
+      [1, "tool-page_read"],
       [2, "step-start"],
-      [2, "text"],
-      [2, "data-cite"],
+      [2, "tool-app_search"],
+      [3, "step-start"],
+      [3, "text"],
+      [3, "data-cite"],
     ]);
     // The id no tool returned is dropped from the text, and never drawn.
     expect(answer.find((p) => p.part.type === "text")!.part).toMatchObject({ text: `Section 4.3 asks how callers consent to recording [[${rfp_id}]].` });
     expect(answer.find((p) => p.part.type === "data-cite")!.part).toMatchObject({ data: { ids: [rfp_id], dropped: ["00000000-0000-4000-8000-000000000000"] } });
 
     // The buyer's question came back marked, so the conversation is marked for good.
-    expect(JSON.stringify(answer[1].part)).toContain('"source":"buyer_file"');
+    expect(JSON.stringify(answer.find((p) => p.part.type === "tool-app_search")!.part)).toContain('"source":"buyer_file"');
     expect(db.select().from(S.ask_conversations).get()!.marked_at).not.toBeNull();
 
     // The model read the person's page beside their message.
@@ -147,9 +151,10 @@ describe("a turn", () => {
     const rows = runs(out.turn_id);
     expect(rows).toHaveLength(2);
     for (const r of rows) expect(r).toMatchObject({ spend_owner: "wendy.one", via: "ask", task_id: "AI-TASK-035", kind: "generate", rfp_id, status: "ok" });
+    // The first read is the app's, not a model call: it has no run.
     expect(rows.map((r) => r.output)).toEqual([
-      { step: 1, finish: "tool-calls", tools: ["spend_mine"] },
-      { step: 2, finish: "stop", tools: [] },
+      { step: 2, finish: "tool-calls", tools: ["spend_mine"] },
+      { step: 3, finish: "stop", tools: [] },
     ]);
     expect(out.cost_usd).toBeCloseTo(rows.reduce((s, r) => s + (r.cost_usd ?? 0), 0));
     // spend_mine read this turn's first step, which was saved before the tool ran's step ended.
@@ -181,7 +186,7 @@ describe("a turn", () => {
       ],
     );
     const out = await ask("Brief me on the RFP");
-    expect(out).toMatchObject({ status: "done", steps: 1 });
+    expect(out).toMatchObject({ status: "done", steps: FIRST + 1 });
     const calls = parts(out.turn_id).filter((p) => p.part.type === "tool-ask_clarify").map((p) => (p.part as { output: unknown }).output);
     expect(calls).toEqual([
       { ok: false, error: "A choice can't offer an act: Approve all.", fix: expect.any(String) },
@@ -219,9 +224,9 @@ describe("a turn", () => {
       () => say("never reached"),
     );
     const out = await ask("Revise everything");
-    expect(out).toMatchObject({ status: "paused", note: "Paused at $0.50.", steps: 2 });
+    expect(out).toMatchObject({ status: "paused", note: "Paused at $0.50.", steps: FIRST + 2 });
     expect(script).toHaveLength(1);
-    expect(db.select().from(S.ask_turns).get()).toMatchObject({ status: "paused", steps: 2 });
+    expect(db.select().from(S.ask_turns).get()).toMatchObject({ status: "paused", steps: FIRST + 2 });
   });
 
   // WO-ask step 2 (S2d): Retry resumes the same turn from its last saved step.
@@ -234,7 +239,7 @@ describe("a turn", () => {
       },
     );
     const failed = await ask("Revise everything");
-    expect(failed).toMatchObject({ status: "failed", steps: 1 });
+    expect(failed).toMatchObject({ status: "failed", steps: FIRST + 1 });
 
     script.push(() => call("page_read", { path: `/rfps/${rfp_id}` }, "b", big), () => say("never reached"));
     const started = await resumeAskTurn(db, W1, failed.turn_id);
@@ -242,18 +247,21 @@ describe("a turn", () => {
     expect(started).toMatchObject({ turn_id: failed.turn_id, conversation_id });
     await started.stream.pipeTo(new WritableStream());
     // $0.30 before it failed and $0.30 since: the meter pauses it where it would have without the failure.
-    expect(await started.done).toMatchObject({ status: "paused", note: "Paused at $0.50.", steps: 2 });
+    expect(await started.done).toMatchObject({ status: "paused", note: "Paused at $0.50.", steps: FIRST + 2 });
     expect(script).toHaveLength(1);
     // The resumed step was sent what the saved one did, its call and its result.
     expect(JSON.stringify(sent.at(-1)!.prompt)).toContain('"toolCallId":"a"');
+    // The first read stands as it was saved: Retry doesn't read the page again.
     expect(parts(failed.turn_id).filter((p) => p.role === "assistant").map((p) => [p.step, p.part.type])).toEqual([
       [1, "step-start"],
       [1, "tool-page_read"],
       [2, "step-start"],
       [2, "tool-page_read"],
+      [3, "step-start"],
+      [3, "tool-page_read"],
     ]);
-    expect(runs(failed.turn_id).map((r) => (r.output as { step: number }).step)).toEqual([1, 2]);
-    expect(db.select().from(S.ask_turns).get()).toMatchObject({ status: "paused", steps: 2, retries: 1 });
+    expect(runs(failed.turn_id).map((r) => (r.output as { step: number }).step)).toEqual([2, 3]);
+    expect(db.select().from(S.ask_turns).get()).toMatchObject({ status: "paused", steps: FIRST + 2, retries: 1 });
   });
 
   it("pauses at the step limit", async () => {
@@ -284,8 +292,9 @@ describe("a turn", () => {
     void started.stream.pipeTo(new WritableStream()).catch(() => {});
     const out = await started.done;
     expect(out.status).toBe("stopped");
-    expect(db.select().from(S.ask_turns).get()).toMatchObject({ status: "stopped", steps: 0 });
-    expect(parts(turn_id).filter((p) => p.role === "assistant")).toEqual([]);
+    // Only the first read, saved before the model ran.
+    expect(db.select().from(S.ask_turns).get()).toMatchObject({ status: "stopped", steps: FIRST });
+    expect(parts(turn_id).filter((p) => p.role === "assistant").map((p) => p.part.type)).toEqual(["step-start", "tool-page_read"]);
   });
 
   it("stops only the person's own turn, by the turn's row: ann.lee can't stop ann.lee.smith's", () => {
@@ -310,6 +319,7 @@ describe("a turn", () => {
       .run();
     script.push(() => say("never reached"));
     const out = await ask("Anything");
+    // Nothing is read first for a turn the spend check refuses (R4b).
     expect(out).toMatchObject({ status: "over_allowance", steps: 0 });
     expect(script).toHaveLength(1);
     expect(runs(out.turn_id)).toMatchObject([{ status: "refused_ceiling", spend_owner: W1.actor_id, via: "ask" }]);
@@ -322,9 +332,64 @@ describe("a turn", () => {
     const second = await ask("And now?");
 
     const roles = (sent.at(-1)!.prompt as Array<{ role: string }>).map((m) => m.role);
-    expect(roles).toEqual(["system", "user", "assistant", "tool", "assistant", "user"]);
+    // Each turn opens with its first read, a call and its result, before the model's own steps.
+    expect(roles).toEqual(["system", "user", "assistant", "tool", "assistant", "tool", "assistant", "user", "assistant", "tool"]);
     // The page path read in the first turn can still be cited in the second.
     expect(parts(second.turn_id).find((p) => p.part.type === "data-cite")!.part).toMatchObject({ data: { ids: [`/rfps/${rfp_id}`], dropped: [] } });
+  });
+});
+
+// R4b (DESIGN.md Ask, "Something true within half a second"): the page the person is on is read before the model runs.
+describe("the first read", () => {
+  const first = (turn_id: string) => parts(turn_id).filter((p) => p.role === "assistant" && p.step === 1).map((p) => p.part as Part & { output?: Record<string, unknown> });
+
+  it("reads the person's page as them before the model runs, saves it as the turn's first step and streams it first", async () => {
+    script.push(() => say("It's in drafting."));
+    const started = await startAskTurn(db, W1, { conversation_id, message: "Where is this RFP?", context: { path: `/rfps/${rfp_id}`, title: "Harbor County Collections", rfp_id } });
+    if (!started.ok) throw new Error(started.message);
+    const chunks: Array<{ type: string }> = [];
+    await started.stream.pipeTo(new WritableStream({ write: (c) => void chunks.push(c) }));
+    const out = await started.done;
+    expect(out).toMatchObject({ status: "done", steps: FIRST + 1 });
+
+    // Its step leads the stream, under the message's one start, before anything the model sent.
+    expect(chunks.slice(0, 5).map((c) => c.type)).toEqual(["start", "start-step", "tool-input-available", "tool-output-available", "finish-step"]);
+    expect(chunks[0]).toMatchObject({ messageMetadata: { turn_id: out.turn_id } });
+    expect(chunks.filter((c) => c.type === "start")).toHaveLength(1);
+    // It is page_read's own read, as the person, marked as the app's: Ask didn't choose it.
+    expect(first(out.turn_id)).toMatchObject([
+      { type: "step-start" },
+      { type: "tool-page_read", state: "output-available", input: { path: `/rfps/${rfp_id}` }, output: { ok: true, page: "The RFP", data: { rfp: { name: "Harbor County Collections" } } }, toolMetadata: { by: "app" } },
+    ]);
+    // The model's first call already had it, as a call and its result, and no run was charged for it.
+    expect(sent).toHaveLength(1);
+    expect(sent[0].prompt.map((m) => m.role)).toEqual(["system", "user", "assistant", "tool"]);
+    expect(JSON.stringify(sent[0].prompt.at(-1))).toContain("Harbor County");
+    expect(runs(out.turn_id).map((r) => (r.output as { step: number }).step)).toEqual([2]);
+  });
+
+  it("says the page hasn't changed when the conversation last read it as it is, and reads it whole again once it has", async () => {
+    script.push(() => say("One."), () => say("Two."), () => say("Three."));
+    const one = await ask("First");
+    expect(first(one.turn_id)[1].output).toHaveProperty("data");
+
+    const two = await ask("Second");
+    expect(first(two.turn_id)[1].output).toEqual({ ok: true, page: "The RFP", path: `/rfps/${rfp_id}`, rfp: expect.any(Object), same: SAME_AS_READ });
+    expect(JSON.stringify(sent[1].prompt)).toContain(SAME_AS_READ);
+
+    db.update(S.rfp_opportunities).set({ issuer_name: "Harbor County Clerk" }).run();
+    const three = await ask("Third");
+    expect(first(three.turn_id)[1].output).toMatchObject({ ok: true, data: { rfp: { issuer: "Harbor County Clerk" } } });
+  });
+
+  it("reads nothing first on a page Ask has no view of", async () => {
+    script.push(() => say("Here."));
+    const started = await startAskTurn(db, W1, { conversation_id, message: "Hi", context: { path: "/nowhere" } });
+    if (!started.ok) throw new Error(started.message);
+    await started.stream.pipeTo(new WritableStream());
+    const out = await started.done;
+    expect(out).toMatchObject({ status: "done", steps: 1 });
+    expect(first(out.turn_id).map((p) => p.type)).toEqual(["step-start", "text"]);
   });
 });
 
@@ -345,34 +410,35 @@ describe("Keep going", () => {
   it("carries the same turn on from where it paused, to the next $0.50 and no further", async () => {
     script.push(read("a"), read("b"));
     const first = await ask("Revise everything");
-    expect(first).toMatchObject({ status: "paused", note: "Paused at $0.50.", steps: 2 });
+    expect(first).toMatchObject({ status: "paused", note: "Paused at $0.50.", steps: FIRST + 2 });
 
     script.push(read("c"), read("d"), () => say("never reached"));
     // $0.60 saved: the next line is $1.00, which $0.90 is short of and $1.20 reaches.
     const on = await keepGoing(first.turn_id);
-    expect(on).toMatchObject({ turn_id: first.turn_id, status: "paused", note: "Paused at $1.00.", steps: 4 });
+    expect(on).toMatchObject({ turn_id: first.turn_id, status: "paused", note: "Paused at $1.00.", steps: FIRST + 4 });
     expect(on.meters.map((m) => m.pause_usd)).toEqual([1, 1]);
     expect(script).toHaveLength(1);
     // No Retry was spent on it, and the model was sent what the turn did before it paused.
-    expect(row(first.turn_id)).toMatchObject({ status: "paused", steps: 4, retries: 0 });
+    expect(row(first.turn_id)).toMatchObject({ status: "paused", steps: FIRST + 4, retries: 0 });
     expect(JSON.stringify(sent.at(-1)!.prompt)).toContain('"toolCallId":"c"');
-    expect(runs(first.turn_id).map((r) => (r.output as { step: number }).step)).toEqual([1, 2, 3, 4]);
+    expect(runs(first.turn_id).map((r) => (r.output as { step: number }).step)).toEqual([2, 3, 4, 5]);
   });
 
   it("never pauses again on its first step after a pause at exactly $1.00", async () => {
     script.push(read("a", half));
     const first = await ask("Revise everything");
-    expect(first).toMatchObject({ status: "paused", note: "Paused at $0.50.", steps: 1 });
+    expect(first).toMatchObject({ status: "paused", note: "Paused at $0.50.", steps: FIRST + 1 });
     script.push(read("b", half));
-    expect(await keepGoing(first.turn_id)).toMatchObject({ status: "paused", note: "Paused at $1.00.", steps: 2 });
+    expect(await keepGoing(first.turn_id)).toMatchObject({ status: "paused", note: "Paused at $1.00.", steps: FIRST + 2 });
 
     script.push(read("c", usage()), () => say("Done."));
-    expect(await keepGoing(first.turn_id)).toMatchObject({ status: "done", steps: 4 });
+    expect(await keepGoing(first.turn_id)).toMatchObject({ status: "done", steps: FIRST + 4 });
     expect(script).toHaveLength(0);
   });
 
   it("goes on 12 steps at a time, and never pauses again on its first step after 24", async () => {
-    for (let i = 0; i < 2 * MAX_STEPS; i++) script.push(() => call("spend_mine", {}, `s${i}`));
+    // The first read is the first of the first 12.
+    for (let i = FIRST; i < 2 * MAX_STEPS; i++) script.push(() => call("spend_mine", {}, `s${i}`));
     const first = await ask("Loop");
     expect(first).toMatchObject({ status: "paused", note: "Paused after 12 steps.", steps: 12 });
     expect(await keepGoing(first.turn_id)).toMatchObject({ status: "paused", note: "Paused after 24 steps.", steps: 24 });
@@ -383,7 +449,7 @@ describe("Keep going", () => {
   });
 
   it("keeps the line a retried turn hadn't reached: it pauses at 12 steps, not 12 more", async () => {
-    for (let i = 0; i < 5; i++) script.push(() => call("spend_mine", {}, `s${i}`));
+    for (let i = FIRST; i < 5; i++) script.push(() => call("spend_mine", {}, `s${i}`));
     script.push(() => {
       throw new Error("The provider went away.");
     });
@@ -402,11 +468,11 @@ describe("Keep going", () => {
     script.push(read("c"), () => {
       throw new Error("The provider went away.");
     });
-    expect(await keepGoing(first.turn_id)).toMatchObject({ status: "failed", steps: 3 });
+    expect(await keepGoing(first.turn_id)).toMatchObject({ status: "failed", steps: FIRST + 3 });
 
     // $0.90 saved, across the pause and the failure: the line is $1.00, and the next $0.30 reaches it.
     script.push(read("d"), () => say("never reached"));
-    expect(await keepGoing(first.turn_id)).toMatchObject({ status: "paused", note: "Paused at $1.00.", steps: 4 });
+    expect(await keepGoing(first.turn_id)).toMatchObject({ status: "paused", note: "Paused at $1.00.", steps: FIRST + 4 });
     expect(row(first.turn_id)).toMatchObject({ status: "paused", retries: 1 });
   });
 
@@ -419,7 +485,7 @@ describe("Keep going", () => {
       .values({ correlation_id: "earlier", task_id: "AI-TASK-009", task_version: "1", kind: "generate", provider: "openai", model_id: "gpt-6-sol", prompt_hash: "h", schema_version: "1", source_reference_ids: [], input_tokens: 0, output_tokens: 0, cost_usd: 5, latency_ms: 0, status: "ok", spend_owner: W1.actor_id })
       .run();
     script.push(read("c"));
-    expect(await keepGoing(first.turn_id)).toMatchObject({ status: "over_allowance", note: "Ask stopped: your AI allowance for this week is used up. It starts again on Monday.", steps: 2 });
+    expect(await keepGoing(first.turn_id)).toMatchObject({ status: "over_allowance", note: "Ask stopped: your AI allowance for this week is used up. It starts again on Monday.", steps: FIRST + 2 });
     expect(script).toHaveLength(1);
   });
 });
@@ -554,7 +620,8 @@ describe("stored replays", () => {
     rfp_id = fresh.rfp_id;
     const replayed = await ask("Where is this RFP?", { model: () => replayModel(dir) }, again, fresh.conversation_id);
     expect(fresh.rfp_id).not.toBe(previous);
-    expect(replayed).toMatchObject({ status: "done", steps: 2 });
+    // The first read's call id is minted fresh too, and replays as a slot like any id.
+    expect(replayed).toMatchObject({ status: "done", steps: FIRST + 2 });
     expect(parts(replayed.turn_id, again).find((p) => p.role === "assistant" && p.part.type === "text")!.part).toMatchObject({ text: `Drafting [[${fresh.rfp_id}]].` });
     expect(runs(replayed.turn_id, again).map((r) => r.spend_owner)).toEqual([W1.actor_id, W1.actor_id]);
   });

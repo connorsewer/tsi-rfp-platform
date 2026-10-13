@@ -102,16 +102,19 @@ describe("/api/ask", () => {
     const events = await res.text();
     expect(events).toContain('"delta":"It\'s in drafting."');
     expect(events).toContain(`"messageMetadata":{"turn_id":"${turn}"}`);
+    // R4b: the page was read before the model ran, and its step went out before the answer's first word.
+    expect(events.indexOf('"type":"tool-input-available","toolCallId"')).toBeGreaterThan(events.indexOf('"messageMetadata"'));
+    expect(events.indexOf('"toolName":"page_read"')).toBeLessThan(events.indexOf('"delta":"It\'s in drafting."'));
 
     const list = await (await GET(new NextRequest(url))).json();
     expect(list.conversations).toMatchObject([{ conversation_id: conversation, scope: "rfp", rfp_id, title: "Where is this RFP?" }]);
     expect(list.spend).toMatchObject({ this_week_usd: expect.any(Number), allowance_usd: expect.any(Number), resets_at: expect.stringMatching(/Z$/) });
     // The stream ends only once the turn's end is saved.
     const read = await (await GET(new NextRequest(`${url}?conversation=${conversation}`))).json();
-    expect(read.turns).toMatchObject([{ turn_id: turn, status: "done", steps: 1, spent_usd: expect.any(Number) }]);
+    expect(read.turns).toMatchObject([{ turn_id: turn, status: "done", steps: 2, spent_usd: expect.any(Number) }]);
     // R11: the header names the RFP it's filed under and carries the row's marks.
     expect(read.conversation).toMatchObject({ rfp_id, rfp_name: "Harbor", pinned_at: null, shared_at: null });
-    expect(read.turns[0].parts.map((p: { part: { type: string } }) => p.part.type)).toEqual(["text", "data-context", "step-start", "text"]);
+    expect(read.turns[0].parts.map((p: { part: { type: string } }) => p.part.type)).toEqual(["text", "data-context", "step-start", "tool-page_read", "step-start", "text"]);
   });
 
   it("reads back what each citation stands for now, and only what the answer cited", async () => {
@@ -178,7 +181,8 @@ describe("/api/ask", () => {
     vi.stubEnv("ASK_ACTS", "on");
     const rfp_id = getDb().insert(S.rfp_opportunities).values({ rfp_name: "Quarry", issuer_name: "Quarry Water", lifecycle_state: "drafting" }).returning().get().rfp_id;
     script.push(call("plan_add_task", { rfp_id, title: "Book the courier", due: "2030-01-15" }), call("plan_draw", { rfp_id }), say("I added it. Press the card to draw the plan again."));
-    const res = await post({ message: "Add a task to book the courier, then redraw the plan", context: { path: `/rfps/${rfp_id}`, rfp_id } });
+    // Sent from Plan, whose read carries no outside text, so the conversation stays unmarked until the test marks it (R4b reads the page first).
+    const res = await post({ message: "Add a task to book the courier, then redraw the plan", context: { path: `/rfps/${rfp_id}/plan`, rfp_id } });
     await res.text();
     const conversation = res.headers.get("x-ask-conversation")!;
     const turn = res.headers.get("x-ask-turn")!;
@@ -300,7 +304,8 @@ describe("/api/ask", () => {
 
   // WO-ask step 2 (S2d-4): Keep going on a paused turn is the same request as Retry, and carries the turn on.
   it("carries a paused turn on as the same turn, with no Retry spent on it", async () => {
-    for (let i = 0; i < 12; i++)
+    // The first of the 12 steps is the page, read before the model ran (R4b).
+    for (let i = 1; i < 12; i++)
       script.push(() => [
         { type: "stream-start", warnings: [] },
         { type: "tool-call", toolCallId: `s${i}`, toolName: "spend_mine", input: "{}" },
