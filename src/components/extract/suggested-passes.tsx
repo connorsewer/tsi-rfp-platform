@@ -46,7 +46,7 @@ export function SuggestedPassesDisclosure({ className, ...props }: Parameters<ty
  * Nothing is checked until the person checks it, and the one rationale they write is recorded
  * on every gate, each as its own decision under their name.
  */
-export function SuggestedPasses({
+function SuggestedPasses({
   rfpId,
   actorId,
   actorName,

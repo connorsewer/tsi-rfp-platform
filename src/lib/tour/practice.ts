@@ -13,8 +13,8 @@ import { recordEvent } from "@/lib/domain/events";
  * sources. It stays out of every shared view (lib/tour/practice-scope.ts).
  */
 
-export const PRACTICE_ACTOR = "tour.startPractice";
-export const PRACTICE_ISSUER = "City of Fairview (practice)";
+const PRACTICE_ACTOR = "tour.startPractice";
+const PRACTICE_ISSUER = "City of Fairview (practice)";
 
 interface Seed {
   text: string;

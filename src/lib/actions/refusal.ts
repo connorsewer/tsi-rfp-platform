@@ -9,7 +9,7 @@ import type { Refusal, RefusalCode } from "@/lib/shell/me";
  * - `moved_on`, `over_allowance`, `on_the_line`, `stale_card`: for cards, spend and the line (step 0b on);
  * - `blocked_claim`: the words would add a claim TSI may not make (D-086); the message names it.
  */
-export const ACTION_REFUSAL_CODES = ["not_allowed", "rfp_closed", "invalid_input", "moved_on", "over_allowance", "on_the_line", "stale_card", "blocked_claim"] as const;
+const ACTION_REFUSAL_CODES = ["not_allowed", "rfp_closed", "invalid_input", "moved_on", "over_allowance", "on_the_line", "stale_card", "blocked_claim"] as const;
 export type ActionRefusalCode = (typeof ACTION_REFUSAL_CODES)[number];
 
 /** The one refusal shape: today's `Refusal`, with the wider set of codes. Nothing a caller reads is removed. */

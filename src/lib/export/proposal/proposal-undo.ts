@@ -11,7 +11,7 @@ import { workflow_events } from "@/lib/domain/schema";
  * never worked out again from the defaults as they stand at Undo. It runs only while this save is
  * still the newest that counts, so a save someone made since stays.
  */
-export const reverseProposalSave: Reverser = (db, e, by) => {
+const reverseProposalSave: Reverser = (db, e, by) => {
   if (!e.rfp_id) return { ok: false, why: "That proposal is gone, so there is nothing to put back." };
   const saves = db
     .select()

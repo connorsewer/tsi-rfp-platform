@@ -23,7 +23,7 @@ export const LANES: readonly OpKind[] = AGENT_LANE;
 /** An op whose switch is off is neither listed nor called (D-192). */
 const live = (op: Op) => op.when?.() ?? true;
 
-export function findOp(name: string): Op | undefined {
+function findOp(name: string): Op | undefined {
   return OPS.find((o) => o.name === name && live(o));
 }
 

@@ -23,7 +23,7 @@ export interface ReplaceOptions {
 }
 
 /** Entries the preview returns at most; the rest are counted. */
-export const PREVIEW_MAX = 500;
+const PREVIEW_MAX = 500;
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const WORD = "[\\p{L}\\p{N}_]";
@@ -36,7 +36,7 @@ export function replacePattern(o: Pick<ReplaceOptions, "find" | "matchCase" | "w
 }
 
 /** Replaces every match with the literal text (no `$1` patterns). */
-export function applyTo(text: string, re: RegExp, replacement: string): { text: string; count: number } {
+function applyTo(text: string, re: RegExp, replacement: string): { text: string; count: number } {
   let count = 0;
   const out = text.replace(re, () => {
     count += 1;

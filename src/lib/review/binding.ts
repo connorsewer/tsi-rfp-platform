@@ -21,7 +21,7 @@ import { CONTENT_DOMAIN_KEYWORDS, domainDescription } from "@/lib/retrieve/domai
  * requirement alone the gap was narrower (0.48 against 0.28), so the draft is read.
  */
 
-export const BINDING_QUESTION: JudgeQuestion = {
+const BINDING_QUESTION: JudgeQuestion = {
   kind: "noul",
   id: "binding",
   question: "Does this draft commit TSI to something the buyer could hold it to, such as a price, a deadline, a service level, or a legal, insurance or security term?",
@@ -57,7 +57,7 @@ const NO_SUBJECT = "none";
  * Measured before adding it (12 pairs, live Jev): coverage and commits-TSI moved at most 0.06 with
  * the third question, and every pick was the right area.
  */
-export const REVIEW_SUBJECT_QUESTION: JudgeQuestion = {
+const REVIEW_SUBJECT_QUESTION: JudgeQuestion = {
   kind: "choice",
   id: "review",
   question: "Whose subject area is this answer? Its owner checks it before it goes out.",

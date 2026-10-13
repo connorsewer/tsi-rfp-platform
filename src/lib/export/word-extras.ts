@@ -33,7 +33,7 @@ export interface WordExtras {
 }
 
 /** The author the app's own comments carry (word.ts): they went out with the file and aren't news coming back. */
-export const APP_AUTHOR = "TSI RFX";
+const APP_AUTHOR = "TSI RFX";
 
 const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 type XNode = { nodeType: number; localName?: string | null; namespaceURI?: string | null; childNodes: ArrayLike<XNode>; getAttributeNS?(ns: string, n: string): string; getAttribute?(n: string): string | null; data?: string };

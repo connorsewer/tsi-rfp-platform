@@ -34,7 +34,7 @@ export interface ReviewQueueOptions {
 }
 
 /** Most bids first, then most won, then the latest shipped. */
-export function byEvidence(rows: LibraryRow[], evidence: Map<string, ShippedEvidence>): LibraryRow[] {
+function byEvidence(rows: LibraryRow[], evidence: Map<string, ShippedEvidence>): LibraryRow[] {
   return rows
     .filter((r) => evidence.has(r.id))
     .sort((a, b) => {

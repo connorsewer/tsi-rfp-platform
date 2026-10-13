@@ -23,7 +23,7 @@ import { contentWords } from "@/lib/draft/sentences";
  * may list or leave out (a date, context) without it counting either way.
  */
 
-export const ExtractionLabelSchema = z.object({
+const ExtractionLabelSchema = z.object({
   id: z.string().min(1),
   text: z.string().min(3),
   mandatory: z.boolean().optional(),
@@ -32,7 +32,7 @@ export const ExtractionLabelSchema = z.object({
 });
 export type ExtractionLabel = z.infer<typeof ExtractionLabelSchema>;
 
-export const ExtractionCaseSchema = z.object({
+const ExtractionCaseSchema = z.object({
   name: z.string().min(1),
   source: z.string().optional(),
   files: z.record(z.string(), z.string()).optional(),
@@ -78,16 +78,16 @@ export function coverage(label: string, text: string): number {
 }
 
 /** At or above this share of a label's words, a row counts as that requirement. */
-export const MATCH_AT = 0.6;
+const MATCH_AT = 0.6;
 /** A row carrying the label's own id (4.1, M-3) needs only this share. */
-export const MATCH_WITH_ID = 0.3;
+const MATCH_WITH_ID = 0.3;
 
 /**
  * A label no single row reaches can be reached by a run of adjacent rows under one heading that
  * together carry its words: a line the source itself breaks in two (the deadline on one line, the
  * method on the next) read as two rows. Each row in the run must carry at least this share alone.
  */
-export const JOINT_PART_AT = 0.3;
+const JOINT_PART_AT = 0.3;
 
 /** The rows precision reads and joint runs are made of: requirement rows, not artifacts, headings or boilerplate. */
 const counts = (i: ExtractedItem) => !i.artifact && i.kind !== "boilerplate" && i.kind !== "heading";

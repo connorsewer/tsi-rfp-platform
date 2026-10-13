@@ -18,7 +18,7 @@ import { Tip } from "@/components/tsi/tip";
 
 export { MINE, type TodayView };
 
-export const VIEW_LABEL: Record<TodayView, string> = { needs: "Needs me", waiting: "Waiting", done: "Done today" };
+const VIEW_LABEL: Record<TodayView, string> = { needs: "Needs me", waiting: "Waiting", done: "Done today" };
 
 /** `rfp` narrows the queue to one RFP, "library" to acts outside any RFP, or "mine" to the person's own (audit T-06). */
 export function todayHref(view: TodayView, act?: string | null, rfp?: string | null) {

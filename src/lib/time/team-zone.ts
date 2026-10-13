@@ -13,7 +13,7 @@ export interface StoredTeamZone {
   changed_at: string | null;
 }
 
-export function storedTeamZone(db: Db): StoredTeamZone {
+function storedTeamZone(db: Db): StoredTeamZone {
   const row = db.select().from(settings).where(eq(settings.key, KEY)).get();
   const v = (row?.value ?? {}) as Partial<StoredTeamZone>;
   return { zone: pickableZone(v.zone) ?? DEFAULT_TEAM_ZONE, changed_by: v.changed_by ?? null, changed_at: v.changed_at ?? null };

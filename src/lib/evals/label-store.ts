@@ -22,8 +22,8 @@ export const LABELS = ["supports", "says_nothing", "contradicts", "skip"] as con
 export type Label = (typeof LABELS)[number];
 export const SAMPLE_SIZE = 200;
 /** The target wrong-act share the policy report uses (docs/evals). */
-export const TARGET = 0.02;
-export const MEASURE_KIND = "judge_measure";
+const TARGET = 0.02;
+const MEASURE_KIND = "judge_measure";
 
 export type LabelPair = typeof judge_labels.$inferSelect;
 

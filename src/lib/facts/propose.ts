@@ -18,7 +18,7 @@ import { fact_requests, requirement_gates, requirements, rfp_opportunities, work
  * fact keeps that in its words, so a vendor's authorization is never read as TSI's.
  */
 
-export const NEW_FACT_PREFIX = "new-";
+const NEW_FACT_PREFIX = "new-";
 export const PROPOSED = "fact.new_proposed";
 export const WITHDRAWN = "fact.new_withdrawn";
 export const STATEMENT_MAX = 300;

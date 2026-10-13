@@ -4,7 +4,7 @@ import { settings } from "@/lib/domain/schema";
 import { summary, type PurgeReport } from "./summary";
 
 /** How long the keeper hears about the first purge. */
-export const NOTICE_DAYS = 3;
+const NOTICE_DAYS = 3;
 
 /**
  * G-11a. The keeper's Today line about retention, for the first three days after the nightly

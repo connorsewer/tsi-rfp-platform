@@ -15,7 +15,7 @@ import { fmt, lobText, originLabel, shortDate, topicLabel, typeLabel } from "./l
 import { Tip } from "@/components/tsi/tip";
 
 /** Past this many rows the body renders only what's on screen (components.md: virtualize past about 200). */
-export const VIRTUALIZE_AFTER = 200;
+const VIRTUALIZE_AFTER = 200;
 
 export const OPTIONAL_COLUMNS = ["owner", "lastUsed", "lastReviewed", "origin", "type", "length"] as const;
 export type OptionalColumn = (typeof OPTIONAL_COLUMNS)[number];

@@ -218,7 +218,7 @@ const ended = (s: string) => (/[.!?]$/.test(s.trim()) ? s.trim() : `${s.trim()}.
  * sentence, frozen as it was spoken on the press (`metadata.said` on the card's accepted event), so
  * no later wording rewrites what an old card says happened.
  */
-export const DECIDED = {
+const DECIDED = {
   accepted: (said: string, by: string) => `${ended(said)} Recorded by ${by}.`,
   /** Pressed, then taken back by Undo this turn. */
   undone: (said: string, by: string, undoer: string) => `${ended(said)} Recorded by ${by}, undone by ${undoer}.`,

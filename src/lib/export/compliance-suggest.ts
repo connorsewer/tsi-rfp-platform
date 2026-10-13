@@ -30,7 +30,7 @@ import { approvedAnswers } from "./response-read";
  * wrong ones (an answer on the subject that doesn't do what was asked) 0.02 to 0.09.
  */
 
-export const PLACEMENT_QUESTION: JudgeQuestion = { kind: "noul", id: "meets", question: "Does this part of TSI's response do what the instruction requires?" };
+const PLACEMENT_QUESTION: JudgeQuestion = { kind: "noul", id: "meets", question: "Does this part of TSI's response do what the instruction requires?" };
 const JUDGE_CHARS = 4000;
 const squash = (t: string) => t.toLowerCase().replace(/[\u2018\u2019\u201c\u201d"'`]/g, "").replace(/\s+/g, " ").trim();
 

@@ -122,7 +122,7 @@ export function effectiveFacts(rows: FactRow[]): FactCandidate[] {
 }
 
 /** The `source` an RFP's own value carries in place of the registry's, and a line of business's. */
-export const RFP_VALUE = "rfp_value";
+const RFP_VALUE = "rfp_value";
 const LOB_VALUE = "line_of_business:";
 
 /**
@@ -169,7 +169,7 @@ const near = (a: number, b: number) => Math.abs(a - b) <= Math.abs(b) * 0.005;
  * A floor accepts anything at or above it, up to twice the floor: "$60B+" is matched by 61e9
  * and by "$60B+", but "95,000 employees" doesn't pass on "10,000+" (adversarial M1).
  */
-export const FLOOR_STRETCH = 2;
+const FLOOR_STRETCH = 2;
 
 export function matchesFact(mention: NumberMention, fact: FactRow): boolean {
   const value = fact.value_number;
@@ -191,7 +191,7 @@ export function sourceLabel(fact: Pick<FactRow, "source" | "fact_id" | "governan
 
 // -------------------------------------------------------------- the check
 
-export const NONE_OF_THESE = "none of these";
+const NONE_OF_THESE = "none of these";
 
 /** `reject` is not implemented. Throwing keeps anyone from flipping it quietly (AGENTS.md rule 5). */
 export function assertFlagMode(mode: "flag" | "reject" = policy.governance.number_check_mode.value): void {

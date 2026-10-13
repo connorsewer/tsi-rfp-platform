@@ -209,7 +209,7 @@ export function formatPolicyValue(path: string, value: unknown): { value: string
 }
 
 /** "Nikki Parker / CRO" names two people who must both sign. */
-export const approversOf = (approver: string) =>
+const approversOf = (approver: string) =>
   approver
     .split("/")
     .map((a) => a.trim())

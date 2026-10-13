@@ -23,7 +23,7 @@ import { recordEvent } from "@/lib/domain/events";
 /** Marks a review link as a recheck, so recording it can restamp the date. */
 export const RECHECK_ASK = "Recheck:";
 /** A recheck packet never holds more than this many entries; the rest wait for next week's. */
-export const RECHECK_MAX = 25;
+const RECHECK_MAX = 25;
 /** Most entries one packet link can carry (D-048: a bulk send from the Library uses the same link). */
 export const PACKET_MAX = REVIEW_LINK_MAX;
 

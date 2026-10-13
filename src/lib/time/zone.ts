@@ -128,7 +128,7 @@ function formatter(zone: string): Intl.DateTimeFormat {
 }
 
 /** What a clock on the wall in `zone` reads at `at`. */
-export function wallParts(at: Date, zone: string): WallParts {
+function wallParts(at: Date, zone: string): WallParts {
   const p = Object.fromEntries(formatter(zone).formatToParts(at).map((x) => [x.type, x.value]));
   return { year: +p.year, month: +p.month, day: +p.day, hour: +p.hour % 24, minute: +p.minute, second: +p.second };
 }

@@ -92,7 +92,7 @@ export function routeBrief(db: Db, intake_event_id: string): RouteBrief | null {
 }
 
 /** The note's body: what it is and why it came to them. The link and sign-off are added by whoever sends it. */
-export function routeNoteBody(brief: RouteBrief, input: { to_name: string; from_name: string; reason?: string | null }): string {
+function routeNoteBody(brief: RouteBrief, input: { to_name: string; from_name: string; reason?: string | null }): string {
   const lines = [
     `Hi ${firstName(input.to_name)},`,
     "",
@@ -117,7 +117,7 @@ export function routeNote(body: string, input: { url: string; expires_at: string
   return `${body}\n\nSay pursue, pass, or that someone else should look, on any device: ${input.url}\nThe link is for you alone and works until ${monthDay(input.expires_at)}.\n\nThanks,\n${firstName(input.from_name)}`;
 }
 
-export const routeSubject = (brief: RouteBrief) => `For your review: ${brief.subject}${brief.buyer && !brief.subject.includes(brief.buyer) ? ` (${brief.buyer})` : ""}`;
+const routeSubject = (brief: RouteBrief) => `For your review: ${brief.subject}${brief.buyer && !brief.subject.includes(brief.buyer) ? ` (${brief.buyer})` : ""}`;
 
 /** The person a routed item went to, from its latest review. */
 function routedTo(db: Db, intake_event_id: string): { person_id: string; reviewed_at: string | null; reviewed_by: string | null; reason: string | null } | null {

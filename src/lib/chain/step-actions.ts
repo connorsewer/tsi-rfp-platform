@@ -24,7 +24,7 @@ const onRfp = (i: { rfp_id: string }) => i.rfp_id;
 const gatewayOf = async (g: AiGateway | undefined) => g ?? (await import("@/lib/ai-gateway/index")).gateway;
 
 /** The step stopped on the status line, as `chainStatus` reads it: the newest failure nobody dismissed and nothing ran again over. */
-export function stoppedStep(db: Db, id: string) {
+function stoppedStep(db: Db, id: string) {
   return stepJobs(db, id).find((j) => !isJobLive(j) && j.status === "failed" && !j.payload.dismissed_at) ?? null;
 }
 

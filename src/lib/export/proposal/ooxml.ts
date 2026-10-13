@@ -16,7 +16,7 @@ export interface Block {
 const OPEN = /<(\/?)(w:p|w:tbl|w:sdt|w:sectPr)\b[^>]*?(\/?)>/g;
 
 /** The body's top-level blocks in order: paragraphs, tables, controls and the closing section properties. */
-export function topLevel(bodyInner: string): Block[] {
+function topLevel(bodyInner: string): Block[] {
   const blocks: Block[] = [];
   let depth = 0;
   let start = 0;
@@ -133,7 +133,7 @@ export interface Run {
   br?: boolean;
 }
 
-export function runXml(r: Run): string {
+function runXml(r: Run): string {
   const rPr = r.bold || r.italic ? `<w:rPr>${r.bold ? "<w:b/><w:bCs/>" : ""}${r.italic ? "<w:i/><w:iCs/>" : ""}</w:rPr>` : "";
   return `<w:r>${rPr}${r.br ? "<w:br/>" : ""}${r.text ? `<w:t xml:space="preserve">${esc(r.text)}</w:t>` : ""}</w:r>`;
 }

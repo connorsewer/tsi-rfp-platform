@@ -59,7 +59,7 @@ export function docState(doc: Pick<LibraryDoc, "valid_through" | "trust_status">
 }
 
 /** The entity an RFP's files must name: TSI Canada work needs TSI Canada documents. */
-export const entityForLob = (lob: string | null | undefined): Entity => (lob === "TSI_CANADA" ? "TSI Canada" : "TSI");
+const entityForLob = (lob: string | null | undefined): Entity => (lob === "TSI_CANADA" ? "TSI Canada" : "TSI");
 
 /**
  * The newest usable file of the kind the artifact names, for the RFP's entity. Null when
@@ -75,7 +75,7 @@ export function matchArtifact(name: string, entity: Entity, docs: LibraryDoc[]):
 }
 
 /** "TSI Canada insurance certificate": the kind of file an artifact asks for, when the shelves hold that kind. */
-export function wantedFile(name: string, entity: Entity): string | null {
+function wantedFile(name: string, entity: Entity): string | null {
   const { doc_type } = classifyDocument(name);
   if (!MATCHABLE.has(doc_type)) return null;
   return `${entity} ${DOC_TYPE_LABELS[doc_type].replace(/^[A-Z](?![A-Z-])/, (c) => c.toLowerCase())}`;

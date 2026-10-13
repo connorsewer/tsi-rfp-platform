@@ -185,7 +185,7 @@ export function orgActivityExport(db: Db, filters: OrgActivityFilters, zone = te
   return { rows: rowsOf(db, events.slice(0, EXPORT_CAP)), capped: events.length > EXPORT_CAP };
 }
 
-export const EXPORT_COLUMNS = [
+const EXPORT_COLUMNS = [
   "sequence",
   "event_at",
   "event_type",

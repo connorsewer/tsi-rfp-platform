@@ -46,7 +46,7 @@ const at = (s: string | null | undefined) => {
   return Number.isFinite(t) ? t : null;
 };
 
-export function stewardshipOf(fact: Pick<FactRow, "fact_id" | "as_of">, row: typeof fact_stewardship.$inferSelect | undefined, names: Map<string, string>, now = Date.now()): Stewardship {
+function stewardshipOf(fact: Pick<FactRow, "fact_id" | "as_of">, row: typeof fact_stewardship.$inferSelect | undefined, names: Map<string, string>, now = Date.now()): Stewardship {
   const review_every_days = row?.review_every_days ?? DEFAULT_REVIEW_DAYS;
   const confirmed = at(row?.confirmed_at);
   const dated = at(fact.as_of);
@@ -145,7 +145,7 @@ export function confirmFact(db: Db, input: { fact_id: string; actor_id: string }
 }
 
 /** The number check's numeric form of a written value: "10,000+" is 10000, "$44B" is 44e9. */
-export function numericValue(value_text: string): { value: number | null; unit: string | null } {
+function numericValue(value_text: string): { value: number | null; unit: string | null } {
   const m = extractNumbers(value_text)[0];
   return m ? { value: m.value, unit: m.unit } : { value: null, unit: null };
 }

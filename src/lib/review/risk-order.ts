@@ -41,7 +41,7 @@ export function hasNewText(flags: RiskInput["flags"]): boolean {
 const RANK: Record<NonNullable<RiskReason>, number> = { blocked: 0, contradicted: 1, commits: 2, new_text: 3 };
 
 /** Negative when `a` is riskier than `b`; 0 when they tie, so the caller's own order (package order) decides. */
-export function compareRisk(a: RiskInput, b: RiskInput): number {
+function compareRisk(a: RiskInput, b: RiskInput): number {
   const ra = riskReason(a);
   const rb = riskReason(b);
   return (

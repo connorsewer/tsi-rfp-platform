@@ -28,7 +28,7 @@ import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
 
 export const CLEANUP_KIND = "library_cleanup";
 /** Entries one run tags, and its OpenAI cap. Jev calls are capped separately. */
-export const CLEANUP_CAP = { entries: 200, usd: 1, refine_jev: 500, tag_jev: 2_000, reread: 200 } as const;
+const CLEANUP_CAP = { entries: 200, usd: 1, refine_jev: 500, tag_jev: 2_000, reread: 200 } as const;
 
 
 type Row = { content_item_id: string; title: string; content_text_or_reference: string; content_hash: string; metadata: unknown };

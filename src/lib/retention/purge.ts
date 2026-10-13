@@ -22,7 +22,7 @@ export { CATEGORIES, CATEGORY_WORDS, summary, type Category, type PurgeReport } 
  * no longer waits for someone to start a turn.
  */
 
-export const RETENTION_KIND = "retention_purge";
+const RETENTION_KIND = "retention_purge";
 const STATE_KEY = "retention_last";
 /** After the backup (3 a.m.), so the night's copy still holds what goes. */
 export const RUN_AT = "04:00";

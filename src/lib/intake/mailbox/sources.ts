@@ -40,10 +40,10 @@ export interface MailboxSource {
 
 export class MailboxUnavailableError extends Error {}
 
-export const DEFAULT_MAILBOX_DIR = path.join("data", "mailbox", "inbox");
+const DEFAULT_MAILBOX_DIR = path.join("data", "mailbox", "inbox");
 
 /** At most this many messages per check, so one click stays a short request. */
-export const MAX_PER_CHECK = 100;
+const MAX_PER_CHECK = 100;
 
 /**
  * Reads `*.eml` from a folder (MAILBOX_DIR, default data/mailbox/inbox) and moves each one it
@@ -95,7 +95,7 @@ export class FolderMailboxSource implements MailboxSource {
 
 /** What the Graph source will read once it's connected. Names only. */
 export const GRAPH_ENV = ["MS_GRAPH_TENANT_ID", "MS_GRAPH_CLIENT_ID", "MS_GRAPH_CLIENT_SECRET", "MS_GRAPH_MAILBOX"] as const;
-export const GRAPH_NOT_CONNECTED = "Connects after Entra access is granted";
+const GRAPH_NOT_CONNECTED = "Connects after Entra access is granted";
 
 /**
  * The seam for the real feed. Once TSI grants an Entra app registration with Mail.Read on

@@ -81,7 +81,7 @@ export function sameQuestion(): JudgeQuestion {
 }
 
 /** The question an answer answers, in plain words: the summarizer's when it wrote one. */
-export function plainQuestion(title: string, meta: Record<string, unknown>): string {
+function plainQuestion(title: string, meta: Record<string, unknown>): string {
   const q = (meta.enrichment as { question?: string | null } | undefined)?.question;
   return q && q.trim() ? q.trim() : title;
 }

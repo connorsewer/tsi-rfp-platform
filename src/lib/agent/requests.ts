@@ -28,7 +28,7 @@ import { agentActsOn } from "./switch";
 export type AgentRequestRow = typeof agent_requests.$inferSelect;
 export type AgentRequestKind = (typeof AGENT_REQUEST_KIND)[number];
 
-export const REQUEST_KIND_LABEL: Record<AgentRequestKind, string> = {
+const REQUEST_KIND_LABEL: Record<AgentRequestKind, string> = {
   approve_answers: "Approve answers",
   pursue_decision: "Record the pursue decision",
   tier_assignment: "Set the support tier",
@@ -40,7 +40,7 @@ export const REQUEST_KIND_LABEL: Record<AgentRequestKind, string> = {
 };
 
 /** Where the person does the act. */
-export function requestHref(r: Pick<AgentRequestRow, "kind" | "rfp_id" | "object_ids">): string {
+function requestHref(r: Pick<AgentRequestRow, "kind" | "rfp_id" | "object_ids">): string {
   const rfp = r.rfp_id ? `/rfps/${r.rfp_id}` : null;
   switch (r.kind) {
     case "approve_answers":
@@ -104,7 +104,7 @@ export interface FileRequestInput {
 export type FileRequestResult = { ok: true; request: AgentRequestRow; open_in_app: string } | { ok: false; error: string };
 
 export const MAX_OPEN_REQUESTS_PER_AGENT = 20;
-export const MAX_ANSWERS_PER_REQUEST = 100;
+const MAX_ANSWERS_PER_REQUEST = 100;
 
 export function fileRequest(db: Db, input: FileRequestInput): FileRequestResult {
   const summary = input.summary.trim().slice(0, 200);
@@ -200,7 +200,7 @@ function leaveCard(db: Db, row: AgentRequestRow, actor_type: "user" | "system", 
  * ever and hold one of the agent's open slots.
  * The system's housekeeping, written only when such a request is open. Returns how many.
  */
-export function settleActRequests(db: Db, now = new Date()): number {
+function settleActRequests(db: Db, now = new Date()): number {
   const open = db.select().from(agent_requests).where(and(eq(agent_requests.kind, "act"), eq(agent_requests.status, "open"))).all();
   if (!open.length) return 0;
   const people = [...new Set(open.map((r) => r.on_behalf_of))];

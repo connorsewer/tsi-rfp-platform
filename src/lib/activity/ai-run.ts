@@ -66,7 +66,7 @@ export interface AiRunRow {
   seconds: number;
 }
 
-export function runTier(r: Pick<Run, "kind" | "tier" | "judge_adapter">): string {
+function runTier(r: Pick<Run, "kind" | "tier" | "judge_adapter">): string {
   if (r.kind === "judge") return r.judge_adapter === "llm-fallback" ? "Fast tier, standing in for Jev" : "Jev";
   if (r.kind === "embed") return "Meaning search";
   return r.tier === "reasoning" ? "Reasoning tier" : r.tier === "fast" ? "Fast tier" : "Not recorded";
@@ -111,7 +111,7 @@ interface Resolved {
  * plan, expert questions), the question its frozen sources were for, or the answer or question
  * its correlation id names (the checks after an edit, a single draft).
  */
-export function resolveRuns(db: Db, runs: Run[]): Map<string, Resolved> {
+function resolveRuns(db: Db, runs: Run[]): Map<string, Resolved> {
   const out = new Map<string, Resolved>(runs.map((r) => [r.ai_run_id, { subjects: [], objects: [] }]));
   if (!runs.length) return out;
   const ids = runs.map((r) => r.ai_run_id);

@@ -68,7 +68,7 @@ export function addendumTarget(db: Db, row: IntakeRowRef): AddendumTarget | null
 }
 
 /** Jev's read of what kind of notice the item is, from its classification, when at or above the triage line. */
-export function judgedKind(db: Db, intake_event_id: string): NoticeKind | null {
+function judgedKind(db: Db, intake_event_id: string): NoticeKind | null {
   const event = db
     .select({ metadata: workflow_events.metadata })
     .from(workflow_events)

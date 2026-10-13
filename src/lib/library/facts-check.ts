@@ -68,7 +68,7 @@ const SYNONYMS: Record<string, string[]> = {
 const LABEL_STOP = new Set(["company", "operational", "scale", "annual", "macro", "monthly", "network", "partner", "data", "sets", "cost", "time", "payment", "appeal", "debt", "reduction", "healthcare", "outstanding", "epic", "penetration", "denial", "retail", "managed"]);
 
 /** Keywords for each numeric registry fact: its label's words, its unit, and their synonyms. */
-export function factKeywords(facts: FactCandidate[]): string[] {
+function factKeywords(facts: FactCandidate[]): string[] {
   const out = new Set<string>();
   for (const f of facts) {
     if (f.fact.value_number === null) continue;
@@ -86,7 +86,7 @@ export function factKeywords(facts: FactCandidate[]): string[] {
  * library holds thousands of numbers (hours, days, percentages of one client's portfolio) that
  * no registry row covers; asking Jev about each would cost ten thousand calls to learn that.
  */
-export function factSentences(text: string, keywords: string[]): string {
+function factSentences(text: string, keywords: string[]): string {
   const re = new RegExp(`\\b(?:${keywords.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})\\b`, "i");
   return (text.match(/[^.!?\n]+(?:[.!?](?=\s|$)|$)?/g) ?? []).filter((s) => /\d/.test(s) && re.test(s)).join("\n");
 }

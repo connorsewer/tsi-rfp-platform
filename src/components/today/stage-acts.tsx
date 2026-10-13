@@ -41,7 +41,7 @@ import { TextLink } from "@/components/tsi/text-link";
  * Today renders that same form, with the same action, under the act's evidence; AfterAct
  * moves the queue to the next act once it records. Nothing here writes on its own.
  */
-export const STAGE_FORM_KINDS: ReadonlySet<ActKind> = new Set([
+const STAGE_FORM_KINDS: ReadonlySet<ActKind> = new Set([
   "record_decision",
   "assign_tier",
   "approve_plan",

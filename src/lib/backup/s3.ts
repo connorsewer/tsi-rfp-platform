@@ -44,7 +44,7 @@ const hmac = (key: Buffer | string, s: string) => createHmac("sha256", key).upda
 /** RFC 3986, as SigV4 wants it: encodeURIComponent leaves !'()* alone. */
 const rfc3986 = (s: string) => encodeURIComponent(s).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
 
-export const UNSIGNED = "UNSIGNED-PAYLOAD";
+const UNSIGNED = "UNSIGNED-PAYLOAD";
 export const EMPTY_HASH = sha256("");
 
 /**

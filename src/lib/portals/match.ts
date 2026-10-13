@@ -20,7 +20,7 @@ export interface SavedSearch {
   codes?: Array<{ scheme: string; code: string }>;
 }
 
-export const SAVED_SEARCHES: SavedSearch[] = [
+const SAVED_SEARCHES: SavedSearch[] = [
   {
     line_of_business: "ARM",
     name: "Collections",
@@ -105,7 +105,7 @@ const HOSPITAL = ["hospital", "hospitals", "vamc", "medical center", "health sys
 /** Buyer or title words that make a collections notice healthcare work (TSI's HCRCM line). */
 const HEALTH = ["hospital", "health", "healthcare", "medical", "patient", "patients", "clinic", "ems", "ambulance", "medicaid", "medicare", "physician", "physicians", "va medical center", "vamc"];
 
-export const KEEP_AT = 3;
+const KEEP_AT = 3;
 
 /** Lowercase, accents off, punctuation to spaces, padded so phrases match whole words. */
 export function norm(s: string): string {
