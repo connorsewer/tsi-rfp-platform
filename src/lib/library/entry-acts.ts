@@ -145,7 +145,7 @@ export function acceptSuggestions(db: Db, input: { content_item_id: string; acto
 }
 
 /** The conditions of the entry's latest "approve with conditions" decision. */
-export function approvalConditions(db: Db, content_item_id: string): string | null {
+function approvalConditions(db: Db, content_item_id: string): string | null {
   const row = db
     .select({ note: verification_ledger.note })
     .from(verification_ledger)

@@ -6,6 +6,7 @@ import { isLive } from "@/lib/rfp/lifecycle";
 import { toRecord } from "@/lib/rfp/zoho-import";
 import { formatDeadline } from "@/lib/rfp/dates";
 import { notPractice } from "@/lib/tour/practice-scope";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * D-088. What the app shows that other records say is out of date. Every check is a plain
@@ -20,8 +21,6 @@ export interface FreshnessItem {
   text: string;
   href: string;
 }
-
-const DAY = 86_400_000;
 
 export function freshnessChecks(db: Db): FreshnessItem[] {
   const rfps = new Map(
@@ -46,7 +45,7 @@ export function freshnessChecks(db: Db): FreshnessItem[] {
     const cells = (typeof z.row === "string" ? JSON.parse(z.row) : z.row) as Record<string, string>;
     const theirs = toRecord({ cells, line: 0 })?.submission_deadline;
     if (!theirs) continue;
-    if (Math.abs(new Date(theirs).getTime() - new Date(rfp.submission_deadline).getTime()) <= DAY) continue;
+    if (Math.abs(new Date(theirs).getTime() - new Date(rfp.submission_deadline).getTime()) <= DAY_MS) continue;
     items.push({
       id: `deadline:${rfp.rfp_id}`,
       rfp_id: rfp.rfp_id,

@@ -5,7 +5,6 @@ import {
   answer_outcome_marks,
   extracted_fields,
   package_items,
-  people,
   proposed_changes,
   requirement_gates,
   requirements,
@@ -40,6 +39,7 @@ import { actorName } from "@/lib/shell/people";
 import { clipAtWord } from "@/lib/text/clip";
 import { daysLeft, dayInZone, teamZone } from "@/lib/time/zone";
 import { compareActs, openActs, type Act, type ActGroup } from "@/lib/today/acts";
+import { peopleNames } from "@/lib/people/roster";
 
 /**
  * D-193. The RFP Overview: the record read for someone walking in cold (leadership first), in the
@@ -52,12 +52,12 @@ import { compareActs, openActs, type Act, type ActGroup } from "@/lib/today/acts
 
 const DAY = 86_400_000;
 /** At most this many findings and open acts, so the page stays calm (H6). */
-export const FINDINGS_SHOWN = 3;
-export const NEXT_SHOWN = 5;
-export const DONE_SHOWN = 6;
+const FINDINGS_SHOWN = 3;
+const NEXT_SHOWN = 5;
+const DONE_SHOWN = 6;
 
 /** The milestones Done lists, in the words Activity uses. A first draft counts once. */
-export const MILESTONE_EVENTS = [
+const MILESTONE_EVENTS = [
   "package.inventory_recorded",
   "portal_checklist.attested",
   "decision_package.generated",
@@ -80,7 +80,7 @@ export const MILESTONE_EVENTS = [
  * Where AI spend went, by the stage whose work the task is. Ask, the judge and anything newer go to
  * the stage the RFP was in when the run happened.
  */
-export const TASK_STAGE: Record<string, StageKey> = {
+const TASK_STAGE: Record<string, StageKey> = {
   "AI-TASK-002": "triage",
   "AI-TASK-003": "triage",
   "AI-TASK-004": "triage",
@@ -267,7 +267,7 @@ export function rfpOverview(db: Db, rfp_id: string, opts: OverviewOptions = {}):
   const now = opts.now ?? new Date();
   const { rfp, facts } = frame;
   const closed = CLOSED_STATES.has(rfp.lifecycle_state);
-  const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const roster = peopleNames(db);
   const who = (id: string | null | undefined) => actorName(id, roster);
   const events = db.select().from(workflow_events).where(eq(workflow_events.rfp_id, rfp_id)).orderBy(asc(workflow_events.sequence)).all();
   const pkg = latestPackage(db, rfp_id);
@@ -825,7 +825,7 @@ function noticed(db: Db, frame: RfpFrame, now: Date): Finding[] {
  * everyone on the RFP (owner, lead, writers, the questions' owners), so the person-only acts come in
  * too. "Assigned to you" is worded for a reader who isn't the assignee, with each person's count.
  */
-export function teamActs(db: Db, frame: RfpFrame, now: Date): Act[] {
+function teamActs(db: Db, frame: RfpFrame, now: Date): Act[] {
   const { rfp } = frame;
   const owners = db
     .selectDistinct({ id: requirements.proposed_domain_owner_id })

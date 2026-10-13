@@ -1,7 +1,6 @@
 import { PrintSummaryButton } from "@/components/go-no-go/summary-actions";
 import { SummaryDocument, SummaryPrintStyle } from "@/components/go-no-go/summary-document";
 import type { Db } from "@/lib/domain/db";
-import { people } from "@/lib/domain/schema";
 import { monthDayYear } from "@/lib/format/date";
 import { cleanedIn } from "@/lib/go-no-go/outside";
 import { goNoGoVersion, newerGoNoGo } from "@/lib/go-no-go/store";
@@ -11,6 +10,7 @@ import { viewerZone } from "@/lib/shell/viewer-zone";
 import { formatDateTime } from "@/components/rfp/dates";
 import type { FoundLink } from "./entry-view";
 import { Frame, Notice, firstName } from "./frame";
+import { peopleNames } from "@/lib/people/roster";
 
 /**
  * A go/no-go summary shared by link (D-018, D-176): the one frozen version the link names, drawn
@@ -43,7 +43,7 @@ export async function GoNoGoLinkView({ db, link }: { db: Db; link: FoundLink }) 
     );
   }
   const zone = await viewerZone();
-  const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const roster = peopleNames(db);
   const name = (id: string) => actorName(id, roster);
   const words = summaryWords(cleanedIn(version.summary), { at: version.made_at, by: version.made_by }, name, zone);
   const newer = newerGoNoGo(db, request.target_id, version.sequence);

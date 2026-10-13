@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { content_items, people } from "@/lib/domain/schema";
+import { content_items } from "@/lib/domain/schema";
 import { getDb } from "@/lib/domain/db";
 import { csvCell } from "@/lib/export/csv";
 import { filterRows, parseLibraryParams, sortRows } from "@/lib/library/facets";
@@ -8,6 +8,7 @@ import { librarySnippets, searchLibrary } from "@/lib/library/search";
 import { actorName } from "@/lib/shell/people";
 import { lobText, originLabel, topicLabel, trustLabel, typeLabel } from "@/components/library/labels";
 import { plainText } from "@/lib/text/rich";
+import { peopleNames } from "@/lib/people/roster";
 
 export const dynamic = "force-dynamic";
 
@@ -41,7 +42,7 @@ export function GET(request: NextRequest) {
   );
 
   // Owners are people ids (the SME map); the CSV carries their names (audit L-11).
-  const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const roster = peopleNames(db);
 
   const header = ["Title", "Answer", "Trust", "Topic", "Line of business", "Used", "Last used", "Last reviewed", "Owner", "Origin", "Origin reference", "Type", "Length", "Id", ...(q ? ["Why it matched"] : [])];
   const lines = [header.map(csvCell).join(",")];

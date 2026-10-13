@@ -9,6 +9,7 @@
  */
 
 import { RETIRED_TRUST } from "./cleanup";
+import { DAY_MS } from "@/lib/time/day";
 
 export const FACET_KEYS = ["shelf", "trust", "cleanup", "lob", "topic", "owner", "type", "origin"] as const;
 export type FacetKey = (typeof FACET_KEYS)[number];
@@ -56,10 +57,9 @@ export const SORT_LABELS: Record<LibrarySort, string> = {
   reviewed: "Least recently reviewed",
 };
 
-const DAY = 86_400_000;
 export const EXPIRING_DAYS = 30;
 
-export function facetValues(row: LibraryRow, key: FacetKey): string[] {
+function facetValues(row: LibraryRow, key: FacetKey): string[] {
   switch (key) {
     case "shelf":
       return [row.shelf];
@@ -82,10 +82,10 @@ export function facetValues(row: LibraryRow, key: FacetKey): string[] {
 }
 
 /** Due for review within 30 days of `now` (overdue counts too: it has expired). */
-export function isExpiring(row: LibraryRow, now: Date): boolean {
+function isExpiring(row: LibraryRow, now: Date): boolean {
   if (!row.nextReview) return false;
   const due = new Date(row.nextReview).getTime();
-  return !Number.isNaN(due) && due <= now.getTime() + EXPIRING_DAYS * DAY;
+  return !Number.isNaN(due) && due <= now.getTime() + EXPIRING_DAYS * DAY_MS;
 }
 
 /**
@@ -121,7 +121,7 @@ function shown(row: LibraryRow, filters: LibraryFilters, except?: FacetKey): boo
   return trustOk && foldOk;
 }
 
-export function matchesFilters(row: LibraryRow, filters: LibraryFilters, now: Date, except?: FacetKey): boolean {
+function matchesFilters(row: LibraryRow, filters: LibraryFilters, now: Date, except?: FacetKey): boolean {
   if (!shown(row, filters, except)) return false;
   if (!inQueue(row, filters.queue, now)) return false;
   for (const key of FACET_KEYS) {

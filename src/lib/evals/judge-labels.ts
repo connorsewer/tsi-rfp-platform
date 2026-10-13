@@ -16,7 +16,7 @@ import type { EvalPair, Expected } from "./judge-eval";
  * A JSON-lines file with the same keys reads the same way.
  */
 
-export const LABEL_COLUMNS = ["id", "claim", "passage", "supported", "note", "source"] as const;
+const LABEL_COLUMNS = ["id", "claim", "passage", "supported", "note", "source"] as const;
 export type LabelRow = Record<(typeof LABEL_COLUMNS)[number], string>;
 
 /** RFC 4180 CSV: quoted fields, doubled quotes, newlines inside quotes, CRLF or LF. */

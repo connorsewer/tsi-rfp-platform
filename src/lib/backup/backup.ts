@@ -10,6 +10,7 @@ import { recordEvent } from "@/lib/domain/events";
 import { settings, workflow_events } from "@/lib/domain/schema";
 import { dayInZone, teamZone, zonedWallToUtc } from "@/lib/time/zone";
 import { bucketConfig, getFile, list, putFile, remove, type BucketConfig } from "./s3";
+import { putSetting } from "@/lib/settings/put";
 
 const run = promisify(execFile);
 
@@ -95,7 +96,7 @@ export function backupOn(env: Record<string, string | undefined> = process.env):
 }
 
 /** How long the last good backup may age before the keeper is told (G-01b): two missed nights. */
-export const STALE_AFTER_MS = 48 * 3_600_000;
+const STALE_AFTER_MS = 48 * 3_600_000;
 
 /**
  * G-01b. Why backups aren't protecting the live site right now, or null while they are. Only where
@@ -121,7 +122,7 @@ export function backupState(db: Db): State {
 function saveState(db: Db, patch: State, now = new Date()) {
   const value = { ...backupState(db), ...patch };
   const at = now.toISOString();
-  db.insert(settings).values({ key: STATE_KEY, value, updated_at: at }).onConflictDoUpdate({ target: settings.key, set: { value, updated_at: at } }).run();
+  putSetting(db, STATE_KEY, value, at);
 }
 
 /** Whether tonight's run is due: past 3 a.m. on the team's clock and nothing made since. */
@@ -146,7 +147,7 @@ export function toPrune(keys: string[]): string[] {
 }
 
 /** A consistent copy of the database plus the files, as one .tar.gz in a temporary folder. */
-export async function packTo(db: Db, dir: string, dataDir = path.resolve("data")): Promise<string> {
+async function packTo(db: Db, dir: string, dataDir = path.resolve("data")): Promise<string> {
   const stage = path.join(dir, "stage");
   fs.mkdirSync(stage, { recursive: true });
   const copy = path.join(stage, "hosted.sqlite");

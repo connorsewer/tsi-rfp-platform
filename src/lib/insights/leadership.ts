@@ -105,7 +105,7 @@ export interface LeadershipInsights {
 }
 
 /** Calendar quarter label, e.g. "Q3 2026". */
-export function quarterLabel(d: Date): string {
+function quarterLabel(d: Date): string {
   return `Q${Math.floor(d.getUTCMonth() / 3) + 1} ${d.getUTCFullYear()}`;
 }
 

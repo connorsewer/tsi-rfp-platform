@@ -108,7 +108,7 @@ export function shippedEvidence(db: Db): Map<string, ShippedEvidence> {
 /** Word five-grams: long enough that two answers sharing many of them share wording, not just topic. */
 const K = 5;
 const words = (text: string) => plainText(text).toLowerCase().match(/[a-z0-9]+/g) ?? [];
-export function grams(text: string): Set<string> {
+function grams(text: string): Set<string> {
   const w = words(text);
   const out = new Set<string>();
   for (let i = 0; i + K <= w.length; i++) out.add(w.slice(i, i + K).join(" "));
@@ -116,9 +116,9 @@ export function grams(text: string): Set<string> {
 }
 
 /** Share of the piece's wording found in the entry, at which the piece just repeats the entry. */
-export const SAME_SHARE = 0.8;
+const SAME_SHARE = 0.8;
 /** Below this, the piece is not a rewording of the entry. */
-export const REWORD_SHARE = 0.3;
+const REWORD_SHARE = 0.3;
 
 export interface EntryMatch {
   content_item_id: string;
@@ -160,7 +160,7 @@ export function matchKind(share: number, shippedOn: string, entryAsOf: string): 
 // ------------------------------------------------------------- the bid
 
 /** How far a bid's date may sit from the CRM record's submission date and still be that bid. */
-export const BID_DATE_WINDOW_DAYS = 120;
+const BID_DATE_WINDOW_DAYS = 120;
 const days = (a: string, b: string) => Math.abs(Date.parse(a.slice(0, 10)) - Date.parse(b.slice(0, 10))) / 86_400_000;
 
 /** The CRM's record of a shipped bid: same buyer, the closest submission date within the window. */

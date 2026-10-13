@@ -24,12 +24,12 @@ export const ROLE_HINT: Record<Role, string> = {
   viewer: "Sees everything, changes nothing",
 };
 
-export const INVITE_DAYS = 7;
+const INVITE_DAYS = 7;
 /** G-07a. A session ends after this many days unused, */
-export const SESSION_IDLE_DAYS = 7;
+const SESSION_IDLE_DAYS = 7;
 /** and after this many days whatever happens; the cookie lasts as long. */
 export const SESSION_MAX_DAYS = 30;
-export const MIN_PASSWORD = 12;
+const MIN_PASSWORD = 12;
 /** G-07a. Wrong passwords for one account in the window that lock it, and for how long. */
 export const ACCOUNT_LOCK = { tries: 10, window_ms: 15 * 60_000, lock_ms: 15 * 60_000, known_address_days: 30 } as const;
 export const LOCKED = "Too many wrong passwords for this account. Wait 15 minutes, or ask a super admin for a new sign-in link.";

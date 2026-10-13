@@ -8,7 +8,7 @@ import type { JudgeFeature, JudgeQuestion, JudgeResult } from "@/lib/ai-gateway/
 import { ensureFts, indexContentItem, metadataTagText, rawClient, tagText } from "./fts";
 import { readNoul } from "@/lib/ai-gateway/judge-read";
 import { plainText } from "@/lib/text/rich";
-import { isRetired } from "@/lib/domain/trust-sets";
+import { APPROVED_TRUST, isRetired } from "@/lib/domain/trust-sets";
 import { recordEvent } from "@/lib/domain/events";
 
 /**
@@ -80,7 +80,7 @@ const DIFFERENT_ANSWER = 0.4;
 const SHORT_ANSWER_WORDS = 15;
 
 const ANSWER_TYPES = ["atomic_answer", "past_response_example"] as const;
-const APPROVED = new Set(["approved_trusted", "approved_with_conditions"]);
+const APPROVED = new Set<string>(APPROVED_TRUST);
 const JUDGE_CHARS = 3_000;
 const MAX_VARIANT_QUESTIONS = 25;
 

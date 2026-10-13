@@ -14,7 +14,7 @@ import type { TeamNote } from "@/lib/decide/team-notes";
  * buyer's file never reaches a reader as an instruction.
  */
 
-export const CRM_FROM = "The CRM";
+const CRM_FROM = "The CRM";
 
 type Mark<T> = (source: UntrustedSource, text: string) => T;
 

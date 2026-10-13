@@ -12,7 +12,7 @@ import { snippetText } from "@/lib/text/rich";
  * the whole result, not the top 200. The cap only guards against a runaway query; the table says
  * "top N" if it is ever reached.
  */
-export const SEARCH_LIMIT = 10_000;
+const SEARCH_LIMIT = 10_000;
 
 /** Snippets are built for the rows on screen, this many at a time; the rest arrive as the list scrolls. */
 export const SNIPPET_BATCH = 200;

@@ -24,7 +24,7 @@ const API_VERSION = "v8";
 const SKIP_FIELDS = new Set(["Tag", "Unsubscribed_Mode", "Unsubscribed_Time", "Last_Activity_Time"]);
 const MAX_FIELDS = 50;
 /** D-138. What the sync reads from each RFP's linked deal, under the column names it keeps them as. */
-export const DEAL_FIELDS = [
+const DEAL_FIELDS = [
   ["Stage", "Deal Stage"],
   ["Closed_Reason_Detail", "Deal Closed Reason"],
   ["Reason_for_Passing_on_Deal", "Deal Pass Reason"],
@@ -53,7 +53,7 @@ interface ZohoField {
 }
 
 /** Plain words for a failed call. The response body can carry ids, so only its code is kept. */
-export class CrmError extends Error {}
+class CrmError extends Error {}
 
 export function zohoAdapter(opts: { env?: Env; fetch?: Fetch; now?: () => number } = {}): CrmAdapter {
   const env = opts.env ?? process.env;

@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { settings } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/domain/events";
+import { putSetting } from "@/lib/settings/put";
 
 /**
  * Audit A5-23. CRM write-back's off switch in the app, beside the CRM_WRITE=off variable. A super
@@ -38,10 +39,7 @@ export function setCrmWriteOff(db: Db, input: { off: boolean; actor_id: string }
   if (was.off === input.off) return { ok: true, message: input.off ? "Writing to the CRM is already off." : "Writing to the CRM is already on." };
   const next: Stored = { off: input.off, changed_by: input.actor_id, changed_at: now.toISOString() };
   db.transaction((tx) => {
-    tx.insert(settings)
-      .values({ key: KEY, value: next, updated_at: now.toISOString() })
-      .onConflictDoUpdate({ target: settings.key, set: { value: next, updated_at: now.toISOString() } })
-      .run();
+    putSetting(tx, KEY, next, now.toISOString());
     recordEvent(tx, {
       correlation_id: `crm-write-${crypto.randomUUID()}`,
       actor_type: "user",

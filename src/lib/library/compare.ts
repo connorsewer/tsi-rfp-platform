@@ -52,7 +52,7 @@ export interface Comparison {
 }
 
 /** Past this, word marks would take too long to work out on each view. */
-export const DIFF_MAX_WORDS = 2_500;
+const DIFF_MAX_WORDS = 2_500;
 
 const tokens = (s: string) => s.match(/\s+|[^\s]+/g) ?? [];
 const norm = (t: string) => t.toLowerCase().replace(/[.,;:!?()"“”‘’']/g, "");

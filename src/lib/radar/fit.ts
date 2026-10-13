@@ -23,9 +23,9 @@ import { similarity } from "@/lib/outcomes/similar";
 /** A peer group is named once it holds this many decided bids; below it, the group with the most history wins. */
 export const MIN_PEER_BIDS = 3;
 /** Losses needed before the line names what they were most often on. */
-export const MIN_LOSSES_FOR_THEME = 2;
+const MIN_LOSSES_FOR_THEME = 2;
 /** Questions needed across past questionnaires before a library share is shown. */
-export const MIN_COVERAGE_QUESTIONS = 10;
+const MIN_COVERAGE_QUESTIONS = 10;
 
 /** One past bid with a counted outcome (outcomes.ts `countedBids`), as much of it as the fit read uses. */
 export type PastBid = Pick<CountedBid, "rfp_id" | "rfp_name" | "issuer_name" | "entity" | "line_of_business" | "rfx_type" | "sector" | "final_outcome" | "reason" | "what_to_change">;

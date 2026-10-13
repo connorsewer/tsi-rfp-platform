@@ -7,6 +7,7 @@ import { fanOutFactChanges } from "@/lib/library/fact-links";
 import { factEdits } from "./edits";
 import { APP_SOURCE, DEFAULT_REVIEW_DAYS } from "./terms";
 import { recordEvent } from "@/lib/domain/events";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * D-101. Every registry fact has a person who keeps it true and a date they last said it still
@@ -38,20 +39,18 @@ export interface FactActResult {
   fact_id?: string;
 }
 
-const DAY = 86_400_000;
-
 /** A date-only as_of ("2026-06-30") or an ISO time, as epoch ms. */
 const at = (s: string | null | undefined) => {
   const t = s ? Date.parse(s.length === 10 ? `${s}T00:00:00Z` : s) : NaN;
   return Number.isFinite(t) ? t : null;
 };
 
-export function stewardshipOf(fact: Pick<FactRow, "fact_id" | "as_of">, row: typeof fact_stewardship.$inferSelect | undefined, names: Map<string, string>, now = Date.now()): Stewardship {
+function stewardshipOf(fact: Pick<FactRow, "fact_id" | "as_of">, row: typeof fact_stewardship.$inferSelect | undefined, names: Map<string, string>, now = Date.now()): Stewardship {
   const review_every_days = row?.review_every_days ?? DEFAULT_REVIEW_DAYS;
   const confirmed = at(row?.confirmed_at);
   const dated = at(fact.as_of);
   const checked = confirmed ?? dated;
-  const due = checked === null ? null : checked + review_every_days * DAY;
+  const due = checked === null ? null : checked + review_every_days * DAY_MS;
   const person = (id: string | null | undefined) => (id && names.has(id) ? { person_id: id, name: names.get(id)! } : null);
   const owner = person(row?.owner_id);
   return {
@@ -145,7 +144,7 @@ export function confirmFact(db: Db, input: { fact_id: string; actor_id: string }
 }
 
 /** The number check's numeric form of a written value: "10,000+" is 10000, "$44B" is 44e9. */
-export function numericValue(value_text: string): { value: number | null; unit: string | null } {
+function numericValue(value_text: string): { value: number | null; unit: string | null } {
   const m = extractNumbers(value_text)[0];
   return m ? { value: m.value, unit: m.unit } : { value: null, unit: null };
 }

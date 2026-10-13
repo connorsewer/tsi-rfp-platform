@@ -18,13 +18,13 @@ import { SecretUnavailable } from "@/lib/shell/secrets";
  * short text the routine reads as untrusted context.
  */
 
-export const DELIVERY_TIMEOUT_MS = 10_000;
+const DELIVERY_TIMEOUT_MS = 10_000;
 /** Minutes to wait before each retry. After the last one the delivery is given up. */
-export const RETRY_MINUTES = [1, 5, 30, 120];
+const RETRY_MINUTES = [1, 5, 30, 120];
 /** Failed posts in a row before an address turns itself off. */
-export const MAX_HOOK_FAILURES = 20;
+const MAX_HOOK_FAILURES = 20;
 /** Posts per address per hour. A Claude routine takes 30 fires an hour; this stays under it. */
-export const MAX_PER_HOUR = 20;
+const MAX_PER_HOUR = 20;
 /** A wake-up older than this is stale: the agent reads the log instead. */
 const STALE_MS = 24 * 60 * 60 * 1000;
 const BATCH = 10;
@@ -132,7 +132,7 @@ export function routineText(p: WakePayload): string {
   return lines.join("\n").slice(0, 60_000);
 }
 
-export function requestFor(hook: HookRow, delivery: Pick<DeliveryRow, "delivery_id" | "payload">, now: Date): { headers: Record<string, string>; body: string } {
+function requestFor(hook: HookRow, delivery: Pick<DeliveryRow, "delivery_id" | "payload">, now: Date): { headers: Record<string, string>; body: string } {
   if (hook.format === "claude_routine") {
     return {
       headers: {

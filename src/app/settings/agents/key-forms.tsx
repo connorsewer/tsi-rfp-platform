@@ -29,6 +29,7 @@ import { Input } from "@/components/ui/input";
 import { createKeyAction, revokeKeyAction, updateKeyAction } from "./actions";
 import { FormError } from "@/components/tsi/form-error";
 import { Tip } from "@/components/tsi/tip";
+import { DAY_MS } from "@/lib/time/day";
 
 const LANE_CHOICES = [
   { lane: "propose", label: "Propose", hint: "Edit and write answers as new versions, record expert replies, set owners, confirm fields." },
@@ -134,7 +135,7 @@ export function NewKeyForm({ canGrant }: { canGrant: boolean }) {
 }
 
 /** DESIGN "Buttons": a destructive act is a secondary button that opens a confirmation naming the consequence (audit DS-16). */
-export function RevokeButton({ keyId, name }: { keyId: string; name: string }) {
+function RevokeButton({ keyId, name }: { keyId: string; name: string }) {
   const [open, setOpen] = useState(false);
   return <RevokeDialog keyId={keyId} name={name} open={open} setOpen={setOpen} trigger />;
 }
@@ -190,7 +191,6 @@ export interface KeyRowView {
   note?: string;
 }
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const dayWord = (ms: number) => monthDay(new Date(ms).toISOString());
 
 /**

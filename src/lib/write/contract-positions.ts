@@ -1,7 +1,7 @@
 import { and, eq, ne } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
-import { people, requirements, rfp_opportunities } from "@/lib/domain/schema";
+import { requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { latestOutcomes } from "@/lib/outcomes/signals";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { rfpShortName } from "@/lib/rfp/short-name";
@@ -13,6 +13,7 @@ import { advisory, readChoice } from "@/lib/ai-gateway/judge-read";
 import { withoutMarkers } from "@/lib/export/word-tags";
 import { response_items } from "@/lib/domain/schema";
 import { policy } from "@/config/policy";
+import { peopleNames } from "@/lib/people/roster";
 
 /**
  * D-036. The contract exceptions library, read from answers TSI already approved: a contract
@@ -136,7 +137,7 @@ const excerpt = (t: string) => {
 
 /** Every approved answer on a contract term in other RFPs, newest approval first, grouped by term. D-132: never a practice RFP's. */
 function positionsByClause(db: Db, rfp_id: string): Map<ClauseKey, PriorPosition[]> {
-  const names = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const names = peopleNames(db);
   const outcomes = latestOutcomes(db);
   const by = new Map<ClauseKey, PriorPosition[]>();
   for (const rfp of db.select().from(rfp_opportunities).where(and(ne(rfp_opportunities.rfp_id, rfp_id), notPractice(rfp_opportunities.rfp_id))).all()) {

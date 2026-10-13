@@ -13,7 +13,7 @@ import { review_requests, sme_questions, workflow_events } from "@/lib/domain/sc
  */
 type Moved = { previous_due_at?: unknown; due_at?: unknown; review_ids?: unknown; domain?: unknown };
 
-export const reverseDueChange: Reverser = (db, e, by) => {
+const reverseDueChange: Reverser = (db, e, by) => {
   const m = (e.metadata ?? {}) as Moved;
   const q = e.related_object_id ? db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, e.related_object_id)).get() : undefined;
   if (!q) return { ok: false, why: "The question is gone, so there is no date to put back." };

@@ -23,6 +23,3 @@ export function duplicateIds(db: Db): Set<string> {
 export function notDuplicate(column: SQLiteColumn | SQL): SQL {
   return sql`${column} not in (${sql.raw(DUPLICATE_IDS)})`;
 }
-
-/** The same, for raw SQL strings that alias a table: `notDuplicateRaw("m.rfp_id")`. */
-export const notDuplicateRaw = (column: string) => `${column} not in (${DUPLICATE_IDS})`;

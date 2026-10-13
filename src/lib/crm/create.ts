@@ -24,7 +24,7 @@ import { recordEvent } from "@/lib/domain/events";
  * five-minute sync reads it and write-back keeps its status and dates current.
  */
 
-export const CRM_CREATE_EVENT = "crm.record_created" as const;
+const CRM_CREATE_EVENT = "crm.record_created" as const;
 const STARTING_STATUS = "Determining Whether to Respond";
 
 /** Why nothing may be created right now, or null. The CRM write switch (A5-23) stops creating as it stops write-back. */

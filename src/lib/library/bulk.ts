@@ -173,7 +173,7 @@ export function bulkSetReviewDate(db: Db, input: { ids: string[]; date: string |
  * Why an entry can't be approved in bulk, else null. Each is something a check found that a
  * person should read on the entry itself before vouching for it.
  */
-export function approvalHold(item: CleanupSource): string | null {
+function approvalHold(item: CleanupSource): string | null {
   return approvalHoldFrom(cleanupFlags(item));
 }
 

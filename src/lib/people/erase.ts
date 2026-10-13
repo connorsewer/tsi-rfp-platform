@@ -28,9 +28,9 @@ import { swapColumn, type Swap } from "./words";
  */
 
 /** The placeholder a former colleague's name becomes. */
-export const FORMER = "Former colleague";
+const FORMER = "Former colleague";
 /** Actor ids of erased people start with this; actorName() shows them as FORMER. */
-export const FORMER_PREFIX = "former.";
+const FORMER_PREFIX = "former.";
 
 /**
  * Every column that can hold an actor id. Some hold person ids instead (RFP lead and owner, task
@@ -255,7 +255,7 @@ function formerId(db: Db | Tx, person_id: string): { actor: string; suffix: stri
 }
 
 /** Whether someone already erased: their row carries the placeholder and nothing else. */
-export const isErased = (p: { name: string; email: string | null }) => p.name.startsWith(`${FORMER} `) && !p.email;
+const isErased = (p: { name: string; email: string | null }) => p.name.startsWith(`${FORMER} `) && !p.email;
 
 export function erasePerson(
   db: Db,

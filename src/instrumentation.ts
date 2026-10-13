@@ -39,9 +39,7 @@ export async function register() {
   // Node-only branch, so the edge build never traces the database.
   if (process.env.PORTAL_WATCH !== "off") {
     const [{ tickPortalWatch }, { gateway }] = await Promise.all([import("@/lib/portals/watch"), import("@/lib/ai-gateway/index")]);
-    const tick = () => void tickPortalWatch(getDb(), gateway);
-    setTimeout(tick, 60_000).unref();
-    setInterval(tick, 30 * 60_000).unref();
+    every("portals", 60_000, 30 * 60_000, () => tickPortalWatch(getDb(), gateway));
   }
   // D-142: once an hour, a reminder for each emailed link now past due. Nothing runs while email is off.
   scheduleEmailReminders(getDb);
@@ -52,6 +50,16 @@ export async function register() {
   // G-11a. The nightly retention purge, queued after 4 a.m. on the team's clock. Imported here,
   // inside the Node-only branch, so the edge build never traces better-sqlite3.
   scheduleRetention(await import("@/lib/retention/purge"), getDb);
+}
+
+/**
+ * Runs `tick` once after `firstMs`, then every `everyMs`, without holding the process open. A tick
+ * that throws or rejects is logged under `area` instead of becoming an unhandled rejection.
+ */
+function every(area: string, firstMs: number, everyMs: number, tick: () => unknown) {
+  const run = () => void Promise.resolve().then(tick).catch((err) => log.error(area, "background tick failed", { err }));
+  setTimeout(run, firstMs).unref();
+  setInterval(run, everyMs).unref();
 }
 
 function scheduleBackup({ backupOn, maybeBackup }: typeof import("@/lib/backup/backup"), getDb: () => import("@/lib/domain/db").Db) {
@@ -66,8 +74,7 @@ function scheduleBackup({ backupOn, maybeBackup }: typeof import("@/lib/backup/b
       recordBackgroundRun(getDb(), "backup", false, err);
     }
   };
-  setTimeout(() => void tick(), 120_000).unref();
-  setInterval(() => void tick(), 30 * 60_000).unref();
+  every("backup", 120_000, 30 * 60_000, tick);
 }
 
 /** G-11a. Checks every half hour; the purge itself runs as a queue job once a night. */
@@ -79,8 +86,7 @@ function scheduleRetention({ maybeQueuePurge }: typeof import("@/lib/retention/p
       log.error("retention", "could not queue the purge", { err });
     }
   };
-  setTimeout(() => void tick(), 180_000).unref();
-  setInterval(() => void tick(), 30 * 60_000).unref();
+  every("retention", 180_000, 30 * 60_000, tick);
 }
 
 /** D-142. Reminds a person once when a link the app emailed them is overdue and still open. */
@@ -97,8 +103,7 @@ function scheduleEmailReminders(getDb: () => import("@/lib/domain/db").Db) {
       recordBackgroundRun(getDb(), "email_reminders", false, err);
     }
   };
-  setTimeout(tick, 60_000).unref();
-  setInterval(tick, 3_600_000).unref();
+  every("email", 60_000, 3_600_000, tick);
 }
 
 /** D-136. Reads the CRM every five minutes; each run writes only when the CRM changed something. */
@@ -111,8 +116,7 @@ async function scheduleCrmSync(getDb: () => import("@/lib/domain/db").Db) {
     // D-162. A run that didn't start (not set up, already running) says nothing either way.
     if (r) recordBackgroundRun(getDb(), "crm_sync", r.ok, r.ok ? null : r.message);
   };
-  setTimeout(tick, 30_000).unref();
-  setInterval(tick, SYNC_EVERY_MS).unref();
+  every("crm", 30_000, SYNC_EVERY_MS, tick);
 }
 
 /** D-101. The weekly library sweep: checked at boot and every six hours, run when a week has passed. */
@@ -142,8 +146,7 @@ function scheduleSweep(maybeSweep: () => Promise<import("@/lib/retrieve/sweep").
       await record(false, err).catch(() => {});
     }
   };
-  setTimeout(tick, 5_000).unref();
-  setInterval(tick, 6 * 3_600_000).unref();
+  every("sweep", 5_000, 6 * 3_600_000, tick);
 }
 
 /**

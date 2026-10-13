@@ -8,6 +8,7 @@ import type { RetrieveGateway } from "@/lib/retrieve/retrieve";
 import { outcomeSignals } from "@/lib/outcomes/signals";
 import { COVERAGE_LEVELS, type CoverageLevel } from "./coverage-words";
 import { recordEvent } from "@/lib/domain/events";
+import { APPROVED_TRUST } from "@/lib/domain/trust-sets";
 
 export { COVERAGE_LEVELS, COVERAGE_WORDS, type CoverageLevel } from "./coverage-words";
 
@@ -26,7 +27,7 @@ export { COVERAGE_LEVELS, COVERAGE_WORDS, type CoverageLevel } from "./coverage-
 
 /** Jev's score an answer needs to count as covering the question. */
 export const COVERS = 4;
-const APPROVED = new Set(["approved_trusted", "approved_with_conditions"]);
+const APPROVED = new Set<string>(APPROVED_TRUST);
 
 /** One question's level from its ranked matches; null when Jev read none of them. */
 export function coverageLevel(hits: Array<{ trust_status: string; score: number | null }>): CoverageLevel | null {

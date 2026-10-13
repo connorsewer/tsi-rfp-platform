@@ -1,7 +1,7 @@
 import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { beforeApproveMany, type BeforeApprove } from "@/lib/library/before-approve";
-import { content_items, extracted_fields, intake_events, people, requirements, response_items } from "@/lib/domain/schema";
+import { content_items, extracted_fields, intake_events, requirements, response_items } from "@/lib/domain/schema";
 import { encodeFlag, type GovEncoding } from "@/lib/tsi/governance-map";
 import { lobText, originLabel, topicLabel, typeLabel } from "@/lib/library/labels";
 import { requirementsView, type RequirementView } from "@/lib/extract/requirements-view";
@@ -18,6 +18,7 @@ import { checkingIds } from "@/lib/draft/check-answer";
 import { byWeight, scoringWeights } from "@/lib/draft/bid-context";
 import { REVIEWED, TOP100_POOL } from "./acts";
 import { CRITICAL_FIELDS, fieldLabel } from "./fields";
+import { peopleNames } from "@/lib/people/roster";
 
 /** Read-only loaders for the forms the Today detail pane renders inline (WO-UI-06). */
 
@@ -174,7 +175,7 @@ export function libraryReviewQueue(db: Db, actId: string, actorId: string): { it
         .where(and(eq(content_items.trust_status, "review_needed"), eq(content_items.owner_id, actorId)))
         .orderBy(sql`coalesce(${content_items.usage_count}, 0) desc`)
         .all();
-  const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const roster = peopleNames(db);
   const batch = rows.slice(0, LIBRARY_BATCH);
   const checks = beforeApproveMany(db, batch);
   return {

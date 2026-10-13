@@ -23,7 +23,7 @@ import { TextLink } from "@/components/tsi/text-link";
 const STATUS_WORD = { imported: "Imported", duplicate: "Already imported", failed: "Not imported" } as const;
 
 /** "2 imported, 1 skipped as a duplicate, 0 failed" */
-export function mailboxSummary(r: Pick<MailboxActionResult, "imported" | "duplicates" | "failed">): string {
+function mailboxSummary(r: Pick<MailboxActionResult, "imported" | "duplicates" | "failed">): string {
   return `${r.imported} imported, ${r.duplicates} skipped as ${r.duplicates === 1 ? "a duplicate" : "duplicates"}, ${r.failed} failed`;
 }
 

@@ -1,7 +1,7 @@
 import { asc, eq } from "drizzle-orm";
 import { latestStepJob } from "@/lib/chain/steps";
 import type { Db } from "@/lib/domain/db";
-import { document_chunks, package_items, people, requirements, rfp_opportunities } from "@/lib/domain/schema";
+import { document_chunks, package_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { isJobLive } from "@/lib/extract/jobs";
 import { filesToRead, markedSinceLastRead, requirementFilesOf, rowsFromUnreadFiles } from "@/lib/extract/sources";
 import { packageChanges } from "@/lib/ingest/add-files";
@@ -9,6 +9,7 @@ import { addendaToCheck } from "@/lib/ingest/addendum-impact";
 import { corrections } from "@/lib/ingest/corrections";
 import { missingState } from "@/lib/ingest/missing";
 import { lastTriageEvent, latestChecklist, triageDefaults } from "@/lib/ingest/stage-checks";
+import { peopleNames } from "@/lib/people/roster";
 
 /**
  * What Files and checks shows (WO-ask step 0b item 6): the page renders it, and Ask reads it
@@ -36,7 +37,7 @@ export function packagePage(db: Db, rfp_id: string) {
   const changes = packageChanges(db, rfp_id);
   const addenda = addendaToCheck(db, rfp_id);
   const notInventoried = new Set(changes.since_inventory.map((f) => f.package_item_id));
-  const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const roster = peopleNames(db);
   // AE-2: what a person corrected on a file, which the inventory leaves alone when it runs again.
   const corrected = corrections(db, rfp_id);
   // A5-05: until requirements are read, or while files wait to be typed, the act is the first read.

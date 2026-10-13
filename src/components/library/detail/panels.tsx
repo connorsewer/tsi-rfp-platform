@@ -24,6 +24,7 @@ import { Tip } from "@/components/tsi/tip";
 type Item = ContentDetail["item"];
 
 import { TrustChip } from "../trust-chip";
+import { APPROVED_TRUST } from "@/lib/domain/trust-sets";
 
 export { TrustChip };
 
@@ -33,7 +34,7 @@ function dateTime(iso: string): string {
   return d.toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: shownZone() });
 }
 
-const APPROVED = new Set(["approved_trusted", "approved_with_conditions"]);
+const APPROVED = new Set<string>(APPROVED_TRUST);
 
 /**
  * What the old "Can I use it?" cell said that the trust chip doesn't: the conditions, and
@@ -85,7 +86,7 @@ function fileSize(bytes: number): string {
  * A document on a library shelf, from the SharePoint folder or added in the app: what it is,
  * whose, good until when, and the file. `replace` is the page's Replace file act (D-097).
  */
-export function DocumentCard({ item, now = new Date(), replace }: { item: Item; now?: Date; replace?: React.ReactNode }) {
+function DocumentCard({ item, now = new Date(), replace }: { item: Item; now?: Date; replace?: React.ReactNode }) {
   const m = (item.metadata ?? {}) as DocumentMeta;
   if (!m.file) return null;
   const expired = !!m.valid_through && m.valid_through < now.toISOString().slice(0, 10);
@@ -628,7 +629,7 @@ export function EntryNotices({
 }
 
 /** Where the use count comes from, said once: the header and the side column read the same (L-14). */
-export function usageWords(item: { usage_count: number | null; origin: string }, lead = "Used "): string | null {
+function usageWords(item: { usage_count: number | null; origin: string }, lead = "Used "): string | null {
   if (!item.usage_count) return null;
   return `${lead}${countGrouped(item.usage_count, "time")}${item.origin === "responsive_export" ? " in Responsive" : ""}`;
 }

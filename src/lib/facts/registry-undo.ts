@@ -17,7 +17,7 @@ const meta = (e: WorkflowEventRow) => (e.metadata ?? {}) as Record<string, unkno
 const str = (v: unknown) => (typeof v === "string" ? v : null);
 const label = (e: WorkflowEventRow) => (typeof meta(e).label === "string" ? `“${meta(e).label as string}”` : "That fact");
 
-export const reverseFactOwner: Reverser = (db, e, by) => {
+const reverseFactOwner: Reverser = (db, e, by) => {
   const m = meta(e);
   const row = e.related_object_id ? db.select().from(fact_stewardship).where(eq(fact_stewardship.fact_id, e.related_object_id)).get() : undefined;
   if (!row) return { ok: false, why: `${label(e)} is no longer in the registry, so there is nothing to put back.` };

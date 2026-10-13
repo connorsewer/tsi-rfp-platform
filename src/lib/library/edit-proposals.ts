@@ -2,7 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { diffWords } from "diff";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { content_items, jobs, people, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
+import { content_items, jobs, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import type { DiffPart } from "@/lib/export/changes-view";
 import { citedOrder, stripMarkers } from "@/lib/export/word-tags";
 import { countGrouped } from "@/lib/format/count";
@@ -12,6 +12,7 @@ import { editContentItem } from "./edit";
 import { decidedIds, issuerNamedIn } from "./inbox";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { recordEvent } from "@/lib/domain/events";
+import { peopleNames } from "@/lib/people/roster";
 
 /**
  * AI plan 4.3: learn from edits, as proposals only. When people keep making the same change to
@@ -29,9 +30,9 @@ import { recordEvent } from "@/lib/domain/events";
  */
 
 /** A change counts once it was made in at least this many answers, across at least this many RFPs. */
-export const EDIT_GROUP_MIN = { answers: 2, rfps: 2 } as const;
+const EDIT_GROUP_MIN = { answers: 2, rfps: 2 } as const;
 /** Days a proposal stays open after the edit was last made. */
-export const EDIT_PROPOSAL_OPEN_DAYS = 60;
+const EDIT_PROPOSAL_OPEN_DAYS = 60;
 /** A change longer than this is a rewrite, not an edit that recurs. */
 const MAX_CHANGE_CHARS = 400;
 /** Words of context an added phrase is anchored to, so it can be placed in the entry. */
@@ -252,7 +253,7 @@ export function groupEdits(answers: EditedAnswer[], entries: EntryText[]): EditG
  * For every question, its machine draft (the first version a run wrote, before anyone edited it)
  * and the last version a person edited after it. Answers typed from scratch have no draft.
  */
-export function editedAnswers(db: Db): EditedAnswer[] {
+function editedAnswers(db: Db): EditedAnswer[] {
   const rows = db
     .select({ r: response_items, label: requirements.source_label, ordinal: requirements.ordinal, rfp_name: rfp_opportunities.rfp_name, issuer: rfp_opportunities.issuer_name })
     .from(response_items)
@@ -325,6 +326,7 @@ export async function runEditProposalSweep(db: Db, now: Date = new Date()): Prom
   const open = groups.filter((g) => g.expires_at > at).length;
   const message = `Compared ${countGrouped(answers.length, "edited answer")}. ${open ? `${countGrouped(open, "edit")} made again in more than one RFP.` : "No edit repeats across RFPs yet."}`;
   const record: SweepRecord = { message, compared: answers.length, groups };
+  // A finished row that holds the sweep's result, not work for the queue, so not `enqueue`.
   db.insert(jobs)
     .values({ kind: EDIT_SWEEP_KIND, rfp_id: null, correlation_id: `library-edit-sweep-${randomUUID()}`, status: "succeeded", progress: 1, progress_message: message, result: record, created_at: at, started_at: at, finished_at: at })
     .run();
@@ -359,7 +361,7 @@ export function editProposals(db: Db, now: Date = new Date()): { proposals: Edit
   const decided = decidedIds(db);
   const live = last.groups.filter((g) => g.expires_at > at && !decided.has(g.id));
   const entries = new Map(usableEntries(db, [...new Set(live.map((g) => g.content_item_id))]).map((e) => [e.content_item_id, e] as const));
-  const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const roster = peopleNames(db);
   const proposals: EditProposal[] = [];
   for (const g of live) {
     const e = entries.get(g.content_item_id);

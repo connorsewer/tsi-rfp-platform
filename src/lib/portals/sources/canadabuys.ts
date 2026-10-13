@@ -8,7 +8,7 @@ import { OPEN_LOOK_BACK_DAYS, PORTAL_FETCH_INIT, type PortalNotice, type PortalS
  * departments and Crown corporations: TSI Canada's collections and contact-centre work.
  */
 
-export const CANADABUYS_OPEN = "https://canadabuys.canada.ca/opendata/pub/openTenderNotice-ouvertAvisAppelOffres.csv";
+const CANADABUYS_OPEN = "https://canadabuys.canada.ca/opendata/pub/openTenderNotice-ouvertAvisAppelOffres.csv";
 
 const RFX: Array<[RegExp, RfxType]> = [
   [/request for proposal/i, "rfp"],

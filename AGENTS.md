@@ -29,7 +29,7 @@ Several threads build at once. These rules keep their work from colliding. Who h
   - `src/lib/domain/enums.ts`, `src/lib/domain/schema.ts`, `src/lib/domain/events.ts`, `src/lib/activity/events.ts`, `src/config/policy.ts`
   - `docs/DECISIONS.md`, `AGENTS.md`, `docs/DESIGN.md`
   - `src/instrumentation.ts`, `src/lib/time/zone.ts`, `src/lib/rfp/stages.ts`, `src/lib/today/acts.ts`, `src/lib/export/proposal/fill.ts`
-  - `src/lib/shell/me.ts`, `src/lib/shell/state.ts`, `src/lib/shell/action-gates.ts`, `src/lib/actions/registry.ts`, `src/lib/shell/action-scan.ts`, `src/lib/actions/parity-baseline.ts`
+  - `src/lib/shell/me.ts`, `src/lib/shell/state.ts`, `src/lib/shell/action-gates.ts`, `src/lib/actions/registry.ts`, `src/lib/shell/action-scan.ts`, `src/lib/actions/parity.ts`
   - `src/app/layout.tsx`, `src/app/rfps/[rfp_id]/layout.tsx`, `src/app/settings/system/page.tsx`
   - `src/components/rfp/rfp-header.tsx`, `src/components/shell/app-shell.tsx`, `src/components/shell/right-dock.tsx`, `src/components/shell/top-bar.tsx`
 - **File windows.** Before editing files another thread may be working in, ask the coordinator for a window over them, and stay inside it. Ask again to widen it.

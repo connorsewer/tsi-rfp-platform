@@ -3,6 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { settings } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/domain/events";
 import { DEFAULT_TEAM_ZONE, pickableZone, setTeamZone, teamZone } from "./zone";
+import { putSetting } from "@/lib/settings/put";
 
 /** D-164. The team's zone, kept in `settings` and read into `teamZone()` when the database opens. */
 const KEY = "team_time_zone";
@@ -13,7 +14,7 @@ export interface StoredTeamZone {
   changed_at: string | null;
 }
 
-export function storedTeamZone(db: Db): StoredTeamZone {
+function storedTeamZone(db: Db): StoredTeamZone {
   const row = db.select().from(settings).where(eq(settings.key, KEY)).get();
   const v = (row?.value ?? {}) as Partial<StoredTeamZone>;
   return { zone: pickableZone(v.zone) ?? DEFAULT_TEAM_ZONE, changed_by: v.changed_by ?? null, changed_at: v.changed_at ?? null };
@@ -30,10 +31,7 @@ export function saveTeamZone(db: Db, zone: string, actor_id: string, now = new D
   if (!picked) return { ok: false, message: "Pick a time zone from the list." };
   const from = storedTeamZone(db).zone;
   const value: StoredTeamZone = { zone: picked, changed_by: actor_id, changed_at: now.toISOString() };
-  db.insert(settings)
-    .values({ key: KEY, value, updated_at: value.changed_at! })
-    .onConflictDoUpdate({ target: settings.key, set: { value, updated_at: value.changed_at! } })
-    .run();
+  putSetting(db, KEY, value, value.changed_at!);
   setTeamZone(picked);
   // G-05: the zone decides when "today" turns over and when work is due, so a change is on the record.
   if (from !== picked)

@@ -1,11 +1,12 @@
 import { and, desc, eq, gte, inArray, like, lt, sql, type SQL } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { people, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { csvCell } from "@/lib/export/csv";
 import { actorName } from "@/lib/shell/people";
 import { dayInZone, teamZone, zonedWallToUtc } from "@/lib/time/zone";
 import { familyLabel, familyOf } from "./events";
 import { shownLabel } from "./undid";
+import { peopleNames } from "@/lib/people/roster";
 
 /**
  * G-10b. The record across every RFP, for a super admin: who did what, when, on which RFP, with
@@ -109,7 +110,7 @@ function where(f: OrgActivityFilters, zone: string): SQL | undefined {
 }
 
 function rowsOf(db: Db, events: Array<typeof workflow_events.$inferSelect>): OrgActivityRow[] {
-  const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const roster = peopleNames(db);
   const ids = [...new Set(events.map((e) => e.rfp_id).filter((x): x is string => !!x))];
   const names = new Map(ids.length ? db.select({ id: rfp_opportunities.rfp_id, name: rfp_opportunities.rfp_name }).from(rfp_opportunities).where(inArray(rfp_opportunities.rfp_id, ids)).all().map((r) => [r.id, r.name] as const) : []);
   return events.map((e) => {
@@ -147,7 +148,7 @@ export function orgActivity(db: Db, filters: OrgActivityFilters, zone = teamZone
     .limit(PAGE + 1)
     .all();
   const matching = db.select({ n: sql<number>`count(*)` }).from(workflow_events).where(w).get()?.n ?? 0;
-  const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const roster = peopleNames(db);
   const actors = db
     .selectDistinct({ id: workflow_events.actor_id, type: workflow_events.actor_type })
     .from(workflow_events)
@@ -185,7 +186,7 @@ export function orgActivityExport(db: Db, filters: OrgActivityFilters, zone = te
   return { rows: rowsOf(db, events.slice(0, EXPORT_CAP)), capped: events.length > EXPORT_CAP };
 }
 
-export const EXPORT_COLUMNS = [
+const EXPORT_COLUMNS = [
   "sequence",
   "event_at",
   "event_type",

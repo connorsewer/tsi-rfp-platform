@@ -1,8 +1,9 @@
 import { asc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { extracted_fields, package_items, people, source_references } from "@/lib/domain/schema";
+import { extracted_fields, package_items, source_references } from "@/lib/domain/schema";
 import { actorName } from "@/lib/shell/people";
 import type { CitationRef } from "./requirements-view";
+import { peopleNames } from "@/lib/people/roster";
 
 /** WO-UI-23 Package › Fields: every extracted field with its citations, shaped for the client. */
 export interface FieldView {
@@ -34,7 +35,7 @@ export function fieldsView(db: Db, rfp_id: string): FieldView[] {
       : [],
   );
   const refById = new Map(refs.map((r) => [r.source_reference_id, r] as const));
-  const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const roster = peopleNames(db);
 
   return rows
     .map((f) => ({

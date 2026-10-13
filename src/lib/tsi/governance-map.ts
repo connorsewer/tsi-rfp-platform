@@ -50,19 +50,19 @@ export const TRUST_ENCODING: Record<string, GovEncoding> = {
 };
 
 /** Number check and citation check share green/amber/red; the words differ. */
-export const NUMBER_CHECK_ENCODING: Record<string, GovEncoding> = {
+const NUMBER_CHECK_ENCODING: Record<string, GovEncoding> = {
   green: E("supports", "Matches registry", "circle-check"),
   amber: E("unverified", "Not in registry", "circle-dashed"),
   red: E("contradicts", "Contradicts registry", "circle-x"),
 };
 
-export const CITATION_ENCODING: Record<string, GovEncoding> = {
+const CITATION_ENCODING: Record<string, GovEncoding> = {
   green: E("supports", "Supported", "circle-check"),
   amber: E("unverified", "Partly supported", "circle-dashed"),
   red: E("contradicts", "Not supported", "circle-x"),
 };
 
-export const GATE_DISPOSITION_ENCODING: Record<string, GovEncoding> = {
+const GATE_DISPOSITION_ENCODING: Record<string, GovEncoding> = {
   pass: E("supports", "Pass", "circle-check"),
   exception_approved: E("supports", "Exception approved", "circle-check"),
   equivalent_control_accepted: E("supports", "Equivalent control", "circle-check"),
@@ -72,14 +72,14 @@ export const GATE_DISPOSITION_ENCODING: Record<string, GovEncoding> = {
 };
 
 /** A system classification is always a suggestion: the chip renders it dashed. */
-export const GATE_CLASSIFICATION_ENCODING: Record<string, GovEncoding> = {
+const GATE_CLASSIFICATION_ENCODING: Record<string, GovEncoding> = {
   pass_candidate: E("supports", "Likely pass", "circle-check"),
   conditional_candidate: E("unverified", "Conditional", "circle-dashed"),
   unresolved: E("unverified", "Unresolved", "circle-dashed"),
   likely_fail_candidate: E("contradicts", "Likely fail", "circle-x"),
 };
 
-export const EXTRACTED_FIELD_ENCODING: Record<string, GovEncoding> = {
+const EXTRACTED_FIELD_ENCODING: Record<string, GovEncoding> = {
   found: E("supports", "Found", "circle-check"),
   human_confirmed: E("supports", "Confirmed", "user-check"),
   missing: E("unverified", "Missing", "circle-dashed"),
@@ -88,12 +88,12 @@ export const EXTRACTED_FIELD_ENCODING: Record<string, GovEncoding> = {
   not_applicable: E("neutral", "Not applicable", "circle-minus"),
 };
 
-export const D3_ENCODING: Record<string, GovEncoding> = {
+const D3_ENCODING: Record<string, GovEncoding> = {
   blocked: E("blocked", "Blocked claim", "octagon-x"),
 };
 
 /** Governance flag verdicts on an answer (number check, D3, trust, promise, citation). */
-export const VERDICT_ENCODING: Record<string, GovEncoding> = {
+const VERDICT_ENCODING: Record<string, GovEncoding> = {
   green: E("supports", "Supports", "circle-check"),
   amber: E("unverified", "Unverified", "circle-dashed"),
   red: E("contradicts", "Contradicts", "circle-x"),

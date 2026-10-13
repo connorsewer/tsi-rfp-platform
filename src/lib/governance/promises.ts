@@ -17,7 +17,7 @@ export interface PromiseSource {
   text: string;
 }
 
-export const PROMISE_QUESTION = "Does the cited source text support this commitment as stated, without extending it?";
+const PROMISE_QUESTION = "Does the cited source text support this commitment as stated, without extending it?";
 
 /**
  * Jev audit step 8. What yes and no mean, written out. Measured on 12 commitments against one
@@ -27,7 +27,7 @@ export const PROMISE_QUESTION = "Does the cited source text support this commitm
  * 0.01 to 0.56. Splitting it into "the source states it" and "the draft goes further" separated
  * them less well, so it stays one question.
  */
-export const PROMISE_CRITERIA = {
+const PROMISE_CRITERIA = {
   true: "The source states this commitment, or something at least as strong, for the same scope, number and time",
   false:
     "The commitment promises more than the source states (a shorter time, a bigger number, a wider scope, 'every' or 'all' where the source is narrower, a past result stated as a future promise), or the source doesn't mention it",
@@ -40,12 +40,12 @@ const COMMITMENT = /\b(will|shall|guarantees?|guaranteed|guarantee|ensures?|ensu
 const OUTCOME = /\b(recover\w*|collection rate|lift|improvement|increase|result\w*|outcome\w*|liquidation|yield)\b/i;
 const QUALIFIER = /\b(not a guarantee|no guarantee|depends?|vary|varies|historical|illustrative|estimate[sd]?|subject to|typical|may|could)\b/i;
 
-export const PROMISE_NOT_CHECKED = "Not checked: the read of this commitment against its sources didn't come back. Check it by hand, or run the checks again.";
+const PROMISE_NOT_CHECKED = "Not checked: the read of this commitment against its sources didn't come back. Check it by hand, or run the checks again.";
 const GUARANTEE_DETAIL =
   "A recovery or outcome guarantee. Compliance does not allow a guaranteed rate or result without a qualifier; this cannot go out as written.";
 
 /** Sentences, keeping the terminator. Good enough for prose; a list item is one sentence. */
-export function commitmentSentences(text: string): string[] {
+function commitmentSentences(text: string): string[] {
   return text
     .split(/(?<=[.!?])\s+|\n+/)
     .map((s) => s.trim())
@@ -53,7 +53,7 @@ export function commitmentSentences(text: string): string[] {
 }
 
 /** Always red: a guarantee about recovery or outcomes with nothing qualifying it. */
-export function isOutcomeGuarantee(sentence: string): boolean {
+function isOutcomeGuarantee(sentence: string): boolean {
   return /\bguarantee/i.test(sentence) && OUTCOME.test(sentence) && !QUALIFIER.test(sentence);
 }
 

@@ -4,6 +4,7 @@ import { getDb } from "@/lib/domain/db";
 import { MODEL_TIER, type AiProvider, type ModelTier } from "@/lib/domain/enums";
 import { recordEvent } from "@/lib/domain/events";
 import { settings } from "@/lib/domain/schema";
+import { putSetting } from "@/lib/settings/put";
 
 /**
  * Settings (work order item 2). Reads/writes the `settings` table. Never stores keys —
@@ -104,10 +105,7 @@ async function readSetting<T>(db: Db, key: string): Promise<T | undefined> {
 }
 
 async function writeSetting(db: Db, key: string, value: unknown): Promise<void> {
-  await db
-    .insert(settings)
-    .values({ key, value, updated_at: new Date().toISOString() })
-    .onConflictDoUpdate({ target: settings.key, set: { value, updated_at: new Date().toISOString() } });
+  putSetting(db, key, value, new Date().toISOString());
 }
 
 /** Reads `tiers`, seeding both tiers on Anthropic (plus an OpenAI price seed) when the table is empty. */

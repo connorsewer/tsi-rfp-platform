@@ -10,7 +10,7 @@ import { BarList, BarRow, Card, Key, Quiet, Tile, Tiles } from "./parts";
  */
 
 /** Days an expert has to answer before the question reads as slow. */
-export const REPLY_TARGET_DAYS = 3;
+const REPLY_TARGET_DAYS = 3;
 
 const KIND_WORDS: Record<WorkKind, [string, string]> = {
   tasks: ["task", "tasks"],

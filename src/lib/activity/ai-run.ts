@@ -3,7 +3,6 @@ import type { Db } from "@/lib/domain/db";
 import {
   ai_runs,
   extracted_fields,
-  people,
   project_milestones,
   requirement_gates,
   requirements,
@@ -16,6 +15,7 @@ import {
 import { actorName } from "@/lib/shell/people";
 import { aiWorkKey, aiWorkName } from "./events";
 import { shownLabel } from "./undid";
+import { peopleNames } from "@/lib/people/roster";
 
 /**
  * AI plan phase 2: one AI run, read from Activity. What ran, on what (linked), on which tier,
@@ -66,7 +66,7 @@ export interface AiRunRow {
   seconds: number;
 }
 
-export function runTier(r: Pick<Run, "kind" | "tier" | "judge_adapter">): string {
+function runTier(r: Pick<Run, "kind" | "tier" | "judge_adapter">): string {
   if (r.kind === "judge") return r.judge_adapter === "llm-fallback" ? "Fast tier, standing in for Jev" : "Jev";
   if (r.kind === "embed") return "Meaning search";
   return r.tier === "reasoning" ? "Reasoning tier" : r.tier === "fast" ? "Fast tier" : "Not recorded";
@@ -111,7 +111,7 @@ interface Resolved {
  * plan, expert questions), the question its frozen sources were for, or the answer or question
  * its correlation id names (the checks after an edit, a single draft).
  */
-export function resolveRuns(db: Db, runs: Run[]): Map<string, Resolved> {
+function resolveRuns(db: Db, runs: Run[]): Map<string, Resolved> {
   const out = new Map<string, Resolved>(runs.map((r) => [r.ai_run_id, { subjects: [], objects: [] }]));
   if (!runs.length) return out;
   const ids = runs.map((r) => r.ai_run_id);
@@ -228,7 +228,7 @@ export function runDetail(db: Db, run: Run): RunDetail {
         .all()
         .filter((e) => (e.related_object_id && objects.includes(e.related_object_id)) || followers.includes(e.event_type))
     : [];
-  const roster = after.length ? new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const)) : undefined;
+  const roster = after.length ? peopleNames(db) : undefined;
   const outcome = runOutcome(run);
   return {
     name: aiWorkName(aiWorkKey(run.task_id, run.kind)),

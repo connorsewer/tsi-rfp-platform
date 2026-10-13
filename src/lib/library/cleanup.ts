@@ -29,7 +29,7 @@ export const CLEANUP_LABELS: Record<CleanupFlag, string> = {
  * them so a reviewer can retire the ones nobody needs (bulk Retire); it never holds one back.
  * Only imported answers count: an entry written here has no Responsive history to read.
  */
-export const USE_HISTORY_ORIGINS = new Set(["responsive_export", "library_doc"]);
+const USE_HISTORY_ORIGINS = new Set(["responsive_export", "library_doc"]);
 export function neverUsed(row: { origin: string; used: number | null; lastUsed: string | null }): boolean {
   return USE_HISTORY_ORIGINS.has(row.origin) && !row.used && !row.lastUsed;
 }

@@ -52,7 +52,7 @@ export function committingTsi(
   return new Set([...reads].filter(([, p]) => p >= accept).map(([id]) => id));
 }
 
-export function countFlags(flags: GovernanceFlag[]): FlagCounts {
+function countFlags(flags: GovernanceFlag[]): FlagCounts {
   const counts: FlagCounts = { blocked: 0, red: 0, amber: 0, green: 0 };
   for (const flag of flags) counts[flag.verdict] += 1;
   return counts;

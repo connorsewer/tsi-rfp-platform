@@ -39,7 +39,7 @@ import {
  */
 
 export type EvidenceKind = "item" | "chunk" | "ref" | "fact" | "run" | "event";
-export const EVIDENCE_KINDS: readonly EvidenceKind[] = ["item", "chunk", "ref", "fact", "run", "event"];
+const EVIDENCE_KINDS: readonly EvidenceKind[] = ["item", "chunk", "ref", "fact", "run", "event"];
 
 export interface EvidenceRef {
   kind: EvidenceKind;

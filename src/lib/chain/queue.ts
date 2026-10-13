@@ -51,9 +51,9 @@ export function defineJobKind(kind: string, def: JobKind): void {
 
 export const MAX_ATTEMPTS = 3;
 /** The wait before the second and third attempt. */
-export const BACKOFF_MS = [30_000, 120_000] as const;
+const BACKOFF_MS = [30_000, 120_000] as const;
 /** Runs one process works on at once. The rest wait their turn as queued rows. */
-export const CAPACITY = 6;
+const CAPACITY = 6;
 const TICK_MS = 15_000;
 /** A running row nobody has vouched for in this long lost its worker. */
 export const STALE_MS = 5 * 60_000;
@@ -101,7 +101,7 @@ export function claimNext(db: Db, kinds: readonly string[], opts: { now?: Date; 
 }
 
 /** Puts a row back in line to run again after `delay`. A row stopped or finished meanwhile stays as it is. */
-export function requeue(db: Db, job: JobRow, payload: Record<string, unknown>, delay: number, message: string): boolean {
+function requeue(db: Db, job: JobRow, payload: Record<string, unknown>, delay: number, message: string): boolean {
   const r = db
     .update(jobs)
     .set({ status: "queued", payload, run_after: iso(Date.now() + delay), error: null, finished_at: null, progress_message: message, heartbeat_at: iso() })

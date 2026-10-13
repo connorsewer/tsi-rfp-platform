@@ -1,11 +1,12 @@
 import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { intake_events, people, workflow_events } from "@/lib/domain/schema";
+import { intake_events, workflow_events } from "@/lib/domain/schema";
 import type { SourceLocator } from "@/lib/domain/source-reference";
 import { isClassifying } from "@/lib/intake/auto-classify";
 import { classificationFailures, convertedRfpName, duplicateCandidates, intakeDetail, portalDocuments, routedOwners } from "@/lib/intake/intake";
 import { decisionItem } from "@/lib/intake/intake-view";
 import { routeStatus } from "@/lib/intake/route-link";
+import { peopleNames } from "@/lib/people/roster";
 
 /**
  * What an intake item's page shows (WO-ask step 0b item 6): the page renders it, and Ask reads it
@@ -19,7 +20,7 @@ export function intakeDetailPage(db: Db, intake_event_id: string) {
   const failure = classificationFailures(db).get(intake_event_id);
   const duplicates = duplicateCandidates(db, intake_event_id); // a page read never rewrites a classification
   const convertedName = convertedRfpName(db, row.converted_rfp_id);
-  const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const roster = peopleNames(db);
   const events = db.select().from(workflow_events).where(eq(workflow_events.intake_event_id, intake_event_id)).orderBy(asc(workflow_events.sequence)).all();
   const citations = (events.findLast((e) => e.event_type === "intake_event.classified")?.metadata as { citations?: Array<SourceLocator & { verbatim?: boolean }> } | undefined)?.citations ?? [];
   const classified = row.classification !== "unclassified" && !failure;
