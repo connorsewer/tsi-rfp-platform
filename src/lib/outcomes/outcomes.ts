@@ -45,7 +45,7 @@ export const BIDDERS_MAX = 99;
 const AWARD_FIELDS = ["award_value", "award_price", "award_bidders"] as const;
 
 /** The award as stored: trimmed words, a whole bidder count, or null for each part not given. */
-export function cleanAward(a: AwardInput): Result<{ award_value: string | null; award_price: string | null; award_bidders: number | null }> {
+function cleanAward(a: AwardInput): Result<{ award_value: string | null; award_price: string | null; award_bidders: number | null }> {
   const award_value = clean(a.award_value);
   const award_price = clean(a.award_price);
   if ((award_value?.length ?? 0) > AWARD_WORDS_MAX || (award_price?.length ?? 0) > AWARD_WORDS_MAX) return { ok: false, error: `Keep the award value and the price or fee under ${AWARD_WORDS_MAX} characters each.` };
@@ -59,7 +59,7 @@ export function cleanAward(a: AwardInput): Result<{ award_value: string | null; 
  * is being recorded in at least one part. Typed details have no source. Never taken from the input,
  * so the "From" line only ever names a read that happened.
  */
-export function awardSource(db: Db, rfp_id: string, award: { award_value: string | null; award_price: string | null; award_bidders: number | null }): string | null {
+function awardSource(db: Db, rfp_id: string, award: { award_value: string | null; award_price: string | null; award_bidders: number | null }): string | null {
   if (!award.award_value && !award.award_price && award.award_bidders === null) return null;
   const e = db
     .select({ id: workflow_events.event_id, metadata: workflow_events.metadata })
@@ -81,7 +81,7 @@ export interface DebriefInput extends AwardInput {
 }
 
 /** A debrief says something: what worked, what to change, or what the buyer awarded. */
-export const DEBRIEF_EMPTY = "Write what worked, what to change, or the award.";
+const DEBRIEF_EMPTY = "Write what worked, what to change, or the award.";
 /** The award in one line, price first: "18% contingency · $1.2M over 3 years · 4 bidders". Null with none on record. */
 export function awardLine(d: { award_value: string | null; award_price: string | null; award_bidders: number | null }): string | null {
   const parts = [d.award_price, d.award_value, d.award_bidders !== null ? `${d.award_bidders} ${d.award_bidders === 1 ? "bidder" : "bidders"}` : null].filter(Boolean);

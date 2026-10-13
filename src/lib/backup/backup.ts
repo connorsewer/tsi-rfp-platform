@@ -95,7 +95,7 @@ export function backupOn(env: Record<string, string | undefined> = process.env):
 }
 
 /** How long the last good backup may age before the keeper is told (G-01b): two missed nights. */
-export const STALE_AFTER_MS = 48 * 3_600_000;
+const STALE_AFTER_MS = 48 * 3_600_000;
 
 /**
  * G-01b. Why backups aren't protecting the live site right now, or null while they are. Only where
@@ -146,7 +146,7 @@ export function toPrune(keys: string[]): string[] {
 }
 
 /** A consistent copy of the database plus the files, as one .tar.gz in a temporary folder. */
-export async function packTo(db: Db, dir: string, dataDir = path.resolve("data")): Promise<string> {
+async function packTo(db: Db, dir: string, dataDir = path.resolve("data")): Promise<string> {
   const stage = path.join(dir, "stage");
   fs.mkdirSync(stage, { recursive: true });
   const copy = path.join(stage, "hosted.sqlite");

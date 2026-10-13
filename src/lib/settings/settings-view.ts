@@ -171,7 +171,7 @@ export async function settingsView(db: Db): Promise<SettingsView> {
  * D-182. Each person's week against their allowance: everyone who can sign in, spent or not, then
  * anyone else charged this week (an agent, the demo actor with sign-in off) and system work last.
  */
-export function weekByOwner(db: Db, since: string): OwnerWeek[] {
+function weekByOwner(db: Db, since: string): OwnerWeek[] {
   const spent = new Map(spendByOwner(db, since).map((r) => [r.owner, r.usd]));
   const signIns = db
     .select({ actor_id: accounts.actor_id, role: accounts.role, name: people.name })

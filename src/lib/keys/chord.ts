@@ -50,7 +50,7 @@ export function parseKeys(text: string): Chord[] {
   return text.trim().split(/\s+/).map(parseChord);
 }
 
-export function eventKey(e: KeyLike): string {
+function eventKey(e: KeyLike): string {
   return e.key.length === 1 ? e.key.toLowerCase() : e.key.toLowerCase();
 }
 

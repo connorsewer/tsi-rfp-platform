@@ -26,7 +26,7 @@ export type DeliveryRow = typeof agent_deliveries.$inferSelect;
 type EventType = (typeof WORKFLOW_EVENT_TYPES)[number];
 
 /** The log events behind each wake-up. */
-export const WAKE_EVENT_TYPES: Record<Exclude<WakeEvent, "schedule">, EventType[]> = {
+const WAKE_EVENT_TYPES: Record<Exclude<WakeEvent, "schedule">, EventType[]> = {
   rfp_arrived: ["intake_event.created"],
   pursue_decided: ["bid_decision.recorded"],
   expert_replied: ["sme_question.answered"],
@@ -44,8 +44,8 @@ export const WAKE_EVENT_TYPES: Record<Exclude<WakeEvent, "schedule">, EventType[
 /** Events listed in one wake-up. More than this and the agent reads the rest with activity_since. */
 const EVENTS_PER_WAKE = 20;
 /** The Claude routine API trigger, the one address that format may post to. */
-export const CLAUDE_ROUTINE_URL = /^https:\/\/api\.anthropic\.com\/v1\/claude_code\/routines\/trig_[A-Za-z0-9]+\/fire$/;
-export const CLAUDE_ROUTINE_TOKEN = /^sk-ant-oat01-[A-Za-z0-9_-]{20,}$/;
+const CLAUDE_ROUTINE_URL = /^https:\/\/api\.anthropic\.com\/v1\/claude_code\/routines\/trig_[A-Za-z0-9]+\/fire$/;
+const CLAUDE_ROUTINE_TOKEN = /^sk-ant-oat01-[A-Za-z0-9_-]{20,}$/;
 export const SECRET_PREFIX = "whsec_";
 
 function event(
@@ -76,7 +76,7 @@ function localHttpAllowed(url: URL, env: Record<string, string | undefined>) {
   return url.protocol === "http:" && env.NODE_ENV !== "production" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
 }
 
-export function checkHookUrl(raw: string, format: HookRow["format"], env: Record<string, string | undefined> = process.env): string | null {
+function checkHookUrl(raw: string, format: HookRow["format"], env: Record<string, string | undefined> = process.env): string | null {
   let url: URL;
   try {
     url = new URL(raw.trim());

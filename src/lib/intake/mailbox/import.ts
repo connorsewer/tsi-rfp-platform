@@ -42,7 +42,7 @@ export type ImportEmailResult =
   | { status: "failed"; error: string };
 
 /** The body is classifier input and lives in event metadata; a long thread is cut here. */
-export const NOTES_MAX_CHARS = 20_000;
+const NOTES_MAX_CHARS = 20_000;
 
 const SOURCE_NAME: Record<MailboxChannel, string | null> = {
   shared_mailbox: "Shared RFP mailbox",

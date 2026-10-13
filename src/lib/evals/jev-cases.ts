@@ -30,7 +30,7 @@ interface CaseRule {
   signal?: "confidence";
 }
 
-export const CASE_RULES: CaseRule[] = [
+const CASE_RULES: CaseRule[] = [
   { feature: "intake_triage", answer: "fit", line: "intake.triage_accept", option: "chosen" },
   { feature: "intake_triage", answer: "lob", line: "intake.triage_accept", option: "chosen" },
   { feature: "intake_triage", answer: "kind", line: "intake.triage_accept", option: "chosen" },
@@ -70,7 +70,7 @@ const NEVER_ACTS = new Set(["none"]);
 const NEAR = 0.3;
 const FAR_SHARE = 0.1;
 export const DAILY_PER_LINE = 20;
-export const OPEN_PER_LINE = 150;
+const OPEN_PER_LINE = 150;
 const TEXT_CHARS = 1_500;
 
 const matches = (rule: CaseRule, id: string) => rule.answer === "*" || rule.answer === id || (rule.answer.endsWith("*") && id.startsWith(rule.answer.slice(0, -1)));
@@ -166,7 +166,7 @@ export function captureCases(
 }
 
 export type JevCase = typeof jev_cases.$inferSelect;
-export const CASE_LABELS = ["yes", "no", "skip"] as const;
+const CASE_LABELS = ["yes", "no", "skip"] as const;
 
 /**
  * The next case to label: from the line with the fewest labels, so every line gets measured

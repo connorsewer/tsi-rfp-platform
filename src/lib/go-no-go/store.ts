@@ -27,7 +27,7 @@ export interface GoNoGoVersion {
 }
 
 /** The hash a version is checked against: the summary's JSON with its keys in order, so a trip through the database reads the same. */
-export const summaryHash = (s: GoNoGoSummary) => sha256Hex(canonical(s));
+const summaryHash = (s: GoNoGoSummary) => sha256Hex(canonical(s));
 
 export type MakeResult = { ok: true; version: GoNoGoVersion } | { ok: false; message: string };
 

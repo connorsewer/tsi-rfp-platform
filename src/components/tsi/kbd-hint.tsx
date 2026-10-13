@@ -10,7 +10,7 @@ const isApple = () => /Mac|iPhone|iPad/.test(navigator.platform || navigator.use
  * Audit T-12. The keys as this computer names them: TSI runs Windows, so ⌘ reads Ctrl there.
  * The server renders the Mac glyphs; the browser swaps them on first paint.
  */
-export function useModKeys(): boolean {
+function useModKeys(): boolean {
   return useSyncExternalStore(noop, isApple, () => true);
 }
 

@@ -24,8 +24,8 @@ import { parseCaseLabels, type ExtractedItem, type ExtractionCase } from "./extr
  * from the case and file names, so the same files always make the same prompts.
  */
 
-export const LABELS_FILE = "labels.json";
-export const REPLAYS_DIR = "replays";
+const LABELS_FILE = "labels.json";
+const REPLAYS_DIR = "replays";
 const READABLE = /\.(pdf|docx|xlsx|txt)$/i;
 
 export interface LoadedCase {
@@ -75,7 +75,7 @@ async function readChunks(file: string): Promise<ExtractedChunk[]> {
 }
 
 /** A scratch database holding the case as an attested package, ready for extraction. */
-export async function caseDb(c: LoadedCase): Promise<{ db: Db; rfp_id: string }> {
+async function caseDb(c: LoadedCase): Promise<{ db: Db; rfp_id: string }> {
   const db = openDb(":memory:");
   const rfp_id = stableId(`eval-case:${c.slug}`);
   db.insert(rfp_opportunities)
@@ -109,7 +109,7 @@ export async function caseDb(c: LoadedCase): Promise<{ db: Db; rfp_id: string }>
 }
 
 /** What the extractor wrote for the case, as rows to score. */
-export function extractedItems(db: Db, rfp_id: string): ExtractedItem[] {
+function extractedItems(db: Db, rfp_id: string): ExtractedItem[] {
   const reqs = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).all();
   const arts = db.select().from(required_artifacts).where(eq(required_artifacts.rfp_id, rfp_id)).all();
   return [

@@ -30,7 +30,7 @@ import { seedUiFixture } from "./ui-fixture";
  * from is the same on every run, and the eval measures drafting alone.
  */
 
-export const DRAFT_EVAL_DIR = "evals/draft";
+const DRAFT_EVAL_DIR = "evals/draft";
 const CASE_FILE = "case.json";
 
 export interface DraftCase {
@@ -49,7 +49,7 @@ export function loadDraftCase(dir = DRAFT_EVAL_DIR): DraftCase {
 }
 
 /** The UI fixture with the planted source and its question added. */
-export function draftEvalDb(c: DraftCase): { db: Db; rfp_id: string } {
+function draftEvalDb(c: DraftCase): { db: Db; rfp_id: string } {
   const db = openDb(":memory:");
   const ui = seedUiFixture(db);
   const rfp = db.select().from(S.rfp_opportunities).where(eq(S.rfp_opportunities.rfp_id, ui.sgi_rfp_id)).get()!;
@@ -80,7 +80,7 @@ const NO_READ: JudgeResult = { adapter: "typesafe", calibrated: true, answers: [
  * question expansion throws and is skipped, and the judge answers nothing, so lexical order stands
  * and the checks fall back to their rules.
  */
-export function draftEvalGateway(replay: AiGateway, seen: Map<string, unknown>): AiGateway {
+function draftEvalGateway(replay: AiGateway, seen: Map<string, unknown>): AiGateway {
   return {
     async generate<TInput, TOutput>(task: AiTask<TInput, TOutput>, input: TInput, opts: GenerateOptions): Promise<AiRunResult<TOutput>> {
       if (task.id !== "AI-TASK-009") throw new Error(`The drafting eval runs only AI-TASK-009, not ${task.id}.`);

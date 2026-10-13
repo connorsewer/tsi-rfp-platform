@@ -32,8 +32,8 @@ export const PORTAL_WATCH_ACTOR = "portals.watch";
 /** At most this many new items a run, the surest first: Intake stays a queue a person can clear. */
 export const MAX_PER_RUN = 25;
 /** The first run looks back this far; later runs read from the last run, a day of overlap included. */
-export const FIRST_LOOK_BACK_DAYS = 3;
-export const MAX_LOOK_BACK_DAYS = 7;
+const FIRST_LOOK_BACK_DAYS = 3;
+const MAX_LOOK_BACK_DAYS = 7;
 /** The daily run goes at or after this time on the team's clock (D-164), before Nikki's morning. */
 export const RUN_AT = "06:00";
 

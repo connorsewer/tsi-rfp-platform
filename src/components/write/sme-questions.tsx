@@ -180,7 +180,7 @@ export function RecordAnswer({ rfpId, row, actorName: actor, record, focusRef }:
  * AE-2 (admin-editing gap 9). When the question is due, changed where the date is shown. The
  * day picked means the end of that day; an open link on the question shows the new date too.
  */
-export function DueEditor({ rfpId, row, now, setDue }: { rfpId: string; row: SmeRow; now: Date; setDue: (rfp_id: string, fd: FormData) => Promise<ActResult> }) {
+function DueEditor({ rfpId, row, now, setDue }: { rfpId: string; row: SmeRow; now: Date; setDue: (rfp_id: string, fd: FormData) => Promise<ActResult> }) {
   const today = dayInZone(now, teamZone());
   const [editing, setEditing] = useState(false);
   const [day, setDay] = useState("");

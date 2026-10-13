@@ -11,7 +11,7 @@ import type { PortalMatch, PortalNotice, PortalPackage } from "./types";
  * fit read, D-109), with no model call. Pure.
  */
 
-export const SOURCE_NAMES: Record<PortalNotice["source"], string> = { sam: "SAM.gov", canadabuys: "CanadaBuys", nyc_city_record: "NYC City Record", seao: "SEAO (Quebec)" };
+const SOURCE_NAMES: Record<PortalNotice["source"], string> = { sam: "SAM.gov", canadabuys: "CanadaBuys", nyc_city_record: "NYC City Record", seao: "SEAO (Quebec)" };
 
 /** SAM.gov set-asides a large business can't prime. */
 const SMALL_ONLY = new Set(["SBA", "SBP", "8A", "8AN", "HZC", "HZS", "WOSB", "WOSBSS", "EDWOSB", "EDWOSBSS", "ISBEE", "IEE", "BICiv", "VSBCiv"]);
@@ -19,7 +19,7 @@ const SMALL_ONLY = new Set(["SBA", "SBP", "8A", "8AN", "HZC", "HZS", "WOSB", "WO
 const VETERAN = new Set(["SDVOSBC", "SDVOSBS", "VSA", "VSS"]);
 
 const DAY = 86_400_000;
-export const SHORT_WINDOW_DAYS = 10;
+const SHORT_WINDOW_DAYS = 10;
 
 const quote = (xs: string[]) => xs.map((x) => (/^[A-Z]+ \d/.test(x) ? x : `“${x}”`));
 const list = (xs: string[]) => (xs.length <= 2 ? xs.join(" and ") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);

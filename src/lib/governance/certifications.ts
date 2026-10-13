@@ -41,7 +41,7 @@ const MISSTATEMENTS: Array<{ pattern: RegExp; fix: string; unless?: (claim: stri
  * A blocked phrase, its variants included: "HITRUST-certified", "HITRUST CSF
  * certification", "ISO/IEC 27001 certified" are all the same claim.
  */
-export function blockedPattern(phrase: string): RegExp {
+function blockedPattern(phrase: string): RegExp {
   const parts = phrase.split(/\s+/).map((word) => {
     if (/^certified$/i.test(word)) return "certif(?:ied|ication|ications)";
     if (/^ISO$/i.test(word)) return "ISO(?:/IEC)?";

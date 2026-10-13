@@ -30,7 +30,7 @@ const RESULTS = {
   no_decision: "the text says the buyer has not decided yet, or made no award",
   unknown: "the text does not say what happened",
 } as const;
-export const RESULT_QUESTION: JudgeQuestion = { kind: "choice", id: "result", question: "What result for TSI's proposal does this text state?", options: Object.keys(RESULTS), descriptions: RESULTS };
+const RESULT_QUESTION: JudgeQuestion = { kind: "choice", id: "result", question: "What result for TSI's proposal does this text state?", options: Object.keys(RESULTS), descriptions: RESULTS };
 
 /** Jev's read of the result, when at or above the line. `unknown` is a read too: the text states none. */
 async function readResult(gateway: Pick<AiGateway, "judge">, rfp_name: string, text: string, opts: { rfp_id: string; correlation_id: string }) {
@@ -121,7 +121,7 @@ export async function readOutcomeNotes(db: Db, gateway: AiGateway, input: { rfp_
 type Raw = (typeof outcomeNotesReaderTask)["outputSchema"]["_output"]["result"] & object;
 
 /** What the app keeps of a read: a winner the text names, known themes, answers on this RFP, clipped words. */
-export function keepProposal(
+function keepProposal(
   raw: NonNullable<Raw>,
   text: string,
   answerIds: ReadonlySet<string>,
@@ -157,7 +157,7 @@ export function keepProposal(
 export const hasAward = (p: Pick<NotesProposal, "award_value" | "award_price" | "award_bidders">) => !!(p.award_value || p.award_price || p.award_bidders);
 
 /** What a read was, in the words "Filled from the pasted …" and the "From" line use. */
-export const READ_KIND_WORDS: Record<NotesProposal["kind"], string> = { award_notice: "award notice", regret_notice: "regret notice", debrief_notes: "debrief notes", other: "text" };
+const READ_KIND_WORDS: Record<NotesProposal["kind"], string> = { award_notice: "award notice", regret_notice: "regret notice", debrief_notes: "debrief notes", other: "text" };
 
 /** A read the award came from, for the "From" line: what it was, when, and the event the evidence panel opens. */
 export interface AwardRead {

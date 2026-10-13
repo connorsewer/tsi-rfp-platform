@@ -126,7 +126,7 @@ export function ChainLine({
  * An act on the RFP itself stays on this page instead of leaving it: owner and lead (`?assign=1`) open the
  * header's Assign dialog, and Same RFP? (`#crm-match`) is the line under the header.
  */
-export function waitingHref(href: string, pathname: string) {
+function waitingHref(href: string, pathname: string) {
   const m = /^\/rfps\/[^/?#]+([?#].*)?$/.exec(href);
   return m ? `${pathname}${m[1] ?? "?assign=1"}` : href;
 }

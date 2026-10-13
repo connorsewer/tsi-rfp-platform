@@ -37,7 +37,7 @@ import { label } from "@/lib/rfp/labels";
  * drafting, which has its own cost estimate and a person's start.
  */
 
-export const STEP_KINDS = ["inventory", "extraction", "reread", "coverage", "decision_package", "tier_recommendation", "plan", "owner_fill"] as const;
+const STEP_KINDS = ["inventory", "extraction", "reread", "coverage", "decision_package", "tier_recommendation", "plan", "owner_fill"] as const;
 export type StepKind = (typeof STEP_KINDS)[number];
 
 /** What the status line says while a step runs. */
@@ -270,7 +270,7 @@ export function readyToStart(db: Db, rfp_id: string, kind: StepKind): boolean {
  * What each step or human act opens next. Acts: attest, pursue, tier, plan approval, files added.
  * D-151: the inventory opens extraction; `attested` still does, for a package that sat unread.
  */
-export const NEXT_STEP: Partial<Record<StepKind | "attested" | "pursued" | "tier_assigned" | "plan_approved" | "files_added", StepKind>> = {
+const NEXT_STEP: Partial<Record<StepKind | "attested" | "pursued" | "tier_assigned" | "plan_approved" | "files_added", StepKind>> = {
   inventory: "extraction",
   attested: "extraction",
   extraction: "coverage",

@@ -58,7 +58,7 @@ const RFX: Record<Rfx, string> = {
  * questions" sheet and a "successful proposer" letter the word list missed. Asked beside the
  * other labels, it moved them at most 0.05 on four notices.
  */
-export const NOTICE_KINDS = {
+const NOTICE_KINDS = {
   new_request: "a new solicitation, request for work or sources sought notice, even one that mentions questions, answers or a future amendment",
   addendum: "changes, answers or clarifications to a solicitation already issued: an addendum, amendment, Q&A sheet or bulletin",
   award_notice: "the buyer's decision on a solicitation already answered: an award, intent to award, regret or debrief notice",

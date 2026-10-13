@@ -36,7 +36,7 @@ export interface NoteTargets {
 }
 
 /** The records a note may go to, or why none may, in a sentence. Reads only. */
-export function goNoGoNoteTargets(db: Db, rfp_id: string, env: Record<string, string | undefined> = process.env): { ok: true; targets: NoteTargets } | { ok: false; message: string } {
+function goNoGoNoteTargets(db: Db, rfp_id: string, env: Record<string, string | undefined> = process.env): { ok: true; targets: NoteTargets } | { ok: false; message: string } {
   const rfp = db
     .select({ state: rfp_opportunities.lifecycle_state, record: rfp_opportunities.zoho_rfp_record_id, deal: rfp_opportunities.zoho_deal_id })
     .from(rfp_opportunities)
