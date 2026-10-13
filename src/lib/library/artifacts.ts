@@ -19,7 +19,7 @@ export interface ArtifactActResult {
 }
 
 /** How a form was provided: a library file, a person's word that it is provided some other way, or the key personnel's files. */
-export const PROVISIONS = ["library", "outside_library", "key_personnel"] as const;
+const PROVISIONS = ["library", "outside_library", "key_personnel"] as const;
 export type Provision = (typeof PROVISIONS)[number];
 
 /**

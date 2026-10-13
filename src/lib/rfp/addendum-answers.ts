@@ -34,7 +34,7 @@ export const READ_EVENT = "package_item.addendum_answers_read";
  * 0.09 to 0.39. The dedupe question used for reworded RFP questions read a reworded match 0.20,
  * so this one sees the buyer's answer too.
  */
-export const ANSWERS_LOGGED_QUESTION: JudgeQuestion = {
+const ANSWERS_LOGGED_QUESTION: JudgeQuestion = {
   kind: "noul",
   id: "answers_logged",
   question: "Does the buyer's answer in this addendum answer the question TSI asked, even if the addendum words the question differently?",

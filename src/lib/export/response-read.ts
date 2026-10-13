@@ -58,7 +58,7 @@ export function approvedAnswers(db: Db, rfp_id: string): Answer[] {
 }
 
 /** Which versions a read covered, so a later edit shows the read is out of date. */
-export function answersHash(answers: Answer[]): string {
+function answersHash(answers: Answer[]): string {
   return createHash("sha256")
     .update(answers.map((a) => `${a.requirement_id}:${a.version}`).join("|"))
     .digest("hex")

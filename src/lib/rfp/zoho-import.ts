@@ -318,7 +318,7 @@ const FORWARD_TO = WENT_OUT_STATES;
  * D-087. Zoho may move an RFP worked in the app forward to submitted, won or lost, never back.
  * A closed RFP stays as it is: a hand close, or an outcome recorded in the app, is the app's word.
  */
-export function crmMovesForward(current: string, p: Pick<CrmPlacement, "lifecycle_state">): boolean {
+function crmMovesForward(current: string, p: Pick<CrmPlacement, "lifecycle_state">): boolean {
   return FORWARD_TO.has(p.lifecycle_state) && !isClosed(current) && current !== p.lifecycle_state;
 }
 

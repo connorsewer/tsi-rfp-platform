@@ -21,7 +21,7 @@ import { bracketMarkers } from "@/lib/draft/sentences";
 /** Entries Jev reads; the same pool drafting's retrieval reads (D-080). */
 const READ = POOL_SIZE;
 /** Entries shown. */
-export const ASK_SHOWN = 5;
+const ASK_SHOWN = 5;
 
 export interface AskHit {
   content_item_id: string;

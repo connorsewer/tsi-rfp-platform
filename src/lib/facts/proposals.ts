@@ -20,8 +20,8 @@ import { recordEvent } from "@/lib/domain/events";
  */
 
 /** Answers that must state a figure before it is proposed. */
-export const MIN_ANSWERS = 3;
-export const MAX_PROPOSALS = 60;
+const MIN_ANSWERS = 3;
+const MAX_PROPOSALS = 60;
 
 /** Counted things that say nothing about TSI on their own. */
 const NOISE = new Set(
@@ -180,7 +180,7 @@ export function factProposals(db: Db): FactProposal[] {
 }
 
 /** Every figure of one proposal, for reading those answers against the fact once it is added. */
-export function proposalMentions(db: Db, key: string): ProposalMention[] {
+function proposalMentions(db: Db, key: string): ProposalMention[] {
   return scan(db).mentions.get(key) ?? [];
 }
 

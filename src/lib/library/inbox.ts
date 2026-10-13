@@ -379,7 +379,7 @@ export function libraryInbox(db: Db): Inbox {
 }
 
 /** At most this many close matches are read in one go (Jev only). */
-export const INBOX_READ_CAP = 100;
+const INBOX_READ_CAP = 100;
 
 export type InboxJudge = (state: Record<string, unknown>, questions: ReturnType<typeof interchangeableQuestion>[], opts: { rfp_id: null; correlation_id: string; cache: true; feature?: JudgeFeature }) => Promise<JudgeResult>;
 

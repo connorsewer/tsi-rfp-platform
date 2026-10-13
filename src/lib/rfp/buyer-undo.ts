@@ -44,7 +44,7 @@ const meta = (e: WorkflowEventRow) => (e.metadata ?? {}) as Record<string, unkno
 const timeBack = (q: Row, m: Record<string, unknown>) => (q.updated_at === m.updated_at && typeof m.updated_at_before === "string" ? m.updated_at_before : new Date().toISOString());
 
 /** An added question, or a kept suggestion, comes off while it is still an untouched draft. */
-export const removeAddedQuestion: Reverser = (db, e, by) => {
+const removeAddedQuestion: Reverser = (db, e, by) => {
   const q = rowOf(db, e);
   if (!q) return { ok: false, why: "The question is gone, so there is nothing to take back." };
   if (q.status !== "draft") return { ok: false, why: "It was sent to the buyer since, so it stays." };
@@ -66,7 +66,7 @@ export const removeAddedQuestion: Reverser = (db, e, by) => {
 removeAddedQuestion.takes = (e) => typeof meta(e).addendum_answer !== "string";
 
 /** Changed words come back, byte for byte, while the question still holds the words the edit left. */
-export const reverseQuestionEdit: Reverser = (db, e, by) => {
+const reverseQuestionEdit: Reverser = (db, e, by) => {
   const m = meta(e);
   const q = rowOf(db, e);
   if (!q) return { ok: false, why: "The question is gone, so there are no words to put back." };
@@ -90,7 +90,7 @@ export const reverseQuestionEdit: Reverser = (db, e, by) => {
 reverseQuestionEdit.takes = (e) => typeof meta(e).before_text === "string" && typeof meta(e).text_sha256 === "string";
 
 /** A dropped question goes back to waiting to send, or waiting on the buyer, as it was. */
-export const reverseQuestionDrop: Reverser = (db, e, by) => {
+const reverseQuestionDrop: Reverser = (db, e, by) => {
   const q = rowOf(db, e);
   if (!q) return { ok: false, why: "The question is gone, so there is nothing to put back." };
   if (q.status !== "withdrawn" || touchedSince(db, e, q.buyer_question_id)) return { ok: false, why: "Someone worked on the question since, so it stays." };
@@ -113,7 +113,7 @@ export const reverseQuestionDrop: Reverser = (db, e, by) => {
 reverseQuestionDrop.takes = (e) => (e.previous_state === "draft" || e.previous_state === "sent") && typeof meta(e).reverses !== "string";
 
 /** A dropped suggestion is open again while the list it was on is still the newest. */
-export const reverseSuggestionDrop: Reverser = (db, e, by) => {
+const reverseSuggestionDrop: Reverser = (db, e, by) => {
   if (!e.rfp_id) return { ok: false, why: "That RFP is gone." };
   const last = lastSuggested(db, e.rfp_id);
   if (!last || last.sequence > e.sequence) return { ok: false, why: "New questions were suggested since, so that one stays dropped." };
@@ -129,7 +129,7 @@ export const reverseSuggestionDrop: Reverser = (db, e, by) => {
 };
 
 /** A dropped answer from an addendum is open again while that addendum's newest read still gives it. */
-export const reverseAddendumAnswerDrop: Reverser = (db, e, by) => {
+const reverseAddendumAnswerDrop: Reverser = (db, e, by) => {
   if (!e.rfp_id || !e.related_object_id) return { ok: false, why: "That addendum is gone." };
   const read = db
     .select({ sequence: workflow_events.sequence })

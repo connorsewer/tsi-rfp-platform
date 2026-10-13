@@ -19,7 +19,7 @@ import { recordEvent } from "@/lib/domain/events";
  *   flags are replaced, so the Library's Facts filter and the approval check see the change.
  */
 
-export const CERTIFICATIONS_LABEL = "Certifications";
+const CERTIFICATIONS_LABEL = "Certifications";
 
 export interface FactLink {
   fact_id: string;

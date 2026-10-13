@@ -33,7 +33,7 @@ type Item = { id: string; title: string; trust_status: string; domains: string[]
 type Cover = (domain: string, lob: string | null, subject?: string | null) => SubjectCover;
 
 /** D-045: the SME map subject the tagging pass read for an item, when it was sure enough. */
-export function subjectOf(metadata: unknown): string | null {
+function subjectOf(metadata: unknown): string | null {
   const s = (metadata as { enrichment?: { subject_suggestion?: { value?: string; probability?: number } | null } } | null)?.enrichment?.subject_suggestion;
   return s?.value && s.value !== "none" && (s.probability ?? 0) >= policy.library.subject_accept.value ? s.value : null;
 }

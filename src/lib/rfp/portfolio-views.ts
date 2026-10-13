@@ -124,7 +124,7 @@ const csvCell = (v: unknown) => {
   return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 };
 
-export const CSV_COLUMNS: Array<[string, (r: PortfolioRow) => unknown]> = [
+const CSV_COLUMNS: Array<[string, (r: PortfolioRow) => unknown]> = [
   ["Priority", (r) => r.priority],
   ["Name", (r) => r.rfp_name],
   ["Issuer", (r) => r.issuer_name],

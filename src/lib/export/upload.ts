@@ -122,7 +122,7 @@ function controlText(content: XNode, authors: Set<string>): string {
 }
 
 /** D-177: the same answer whether lists sit after a blank line or a single one, "- " or "• ". */
-export function sameAnswer(uploaded: string, base: string): boolean {
+function sameAnswer(uploaded: string, base: string): boolean {
   const a = normalizeText(uploaded);
   if (a === base) return true;
   const shape = (t: string) => JSON.stringify(parseBlocks(t.replace(/^( *)-([ \t])/gm, "$1•$2")));

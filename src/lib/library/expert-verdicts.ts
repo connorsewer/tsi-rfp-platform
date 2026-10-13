@@ -140,7 +140,7 @@ export function verdictsToConfirm(db: Db): VerdictToConfirm[] {
  * the verdict is a strong enough signal not to paste the words into another bid, while the owner
  * still makes the call (D-071). The mark rides on the entry so retrieval reads it with the row.
  */
-export const EXPERT_HOLD = "expert_hold";
+const EXPERT_HOLD = "expert_hold";
 
 export function holdForVerdict(db: Db, input: { content_item_id: string; review_id: string; reviewer: string; reason: string | null; at: string }) {
   const item = db.select({ metadata: content_items.metadata }).from(content_items).where(eq(content_items.content_item_id, input.content_item_id)).get();

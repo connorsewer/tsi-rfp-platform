@@ -212,7 +212,7 @@ const LEVEL_TWO: Record<string, string> = { TSIBulletList1: "TSIBulletList2", "T
  * plain…]", the "[Supporting point…]" bullets (the last one's style is the list's final line when it
  * differs) and "Appendix A: [Name]". A sample a template lacks falls back to the TSI style. Pure.
  */
-export function protosOf(blocks: Block[], styles: string): Protos {
+function protosOf(blocks: Block[], styles: string): Protos {
   const paras = blocks.filter((b) => b.kind === "p");
   const find = (test: (t: string) => boolean) => paras.find((b) => test(textOf(b.xml)));
   const proto = (test: (t: string) => boolean, fallback: Proto) => {

@@ -71,7 +71,7 @@ export interface SavedChoices {
 }
 
 /** Field limits: long enough for a summary, short enough that a form can't fill the volume. */
-export const FIELD_LIMIT = (k: FieldKey) => (k === "summary" ? 20_000 : 1_000);
+const FIELD_LIMIT = (k: FieldKey) => (k === "summary" ? 20_000 : 1_000);
 
 type Rfp = typeof rfp_opportunities.$inferSelect;
 
@@ -116,7 +116,7 @@ function summaryAnswer(db: Db, rfp_id: string): string {
 }
 
 /** The fields as the app would fill them, for one template. */
-export function defaultFields(db: Db, rfp: Rfp, template: TemplateId): ProposalFields {
+function defaultFields(db: Db, rfp: Rfp, template: TemplateId): ProposalFields {
   const lead = rfp.rfp_lead_id ? db.select().from(people).where(eq(people.person_id, rfp.rfp_lead_id)).get() : undefined;
   const t = TEMPLATES[template];
   return {
@@ -263,7 +263,7 @@ export function proposalBody(db: Db, rfp_id: string, answers: AnswerSource): Bod
 }
 
 /** Exhibits TSI provides with the bid (D-150), one appendix each, in the order they were found. */
-export function proposalAppendices(db: Db, rfp_id: string): string[] {
+function proposalAppendices(db: Db, rfp_id: string): string[] {
   return db
     .select()
     .from(required_artifacts)
@@ -274,7 +274,7 @@ export function proposalAppendices(db: Db, rfp_id: string): string[] {
     .filter(Boolean);
 }
 
-export function proposalInput(db: Db, rfp_id: string, settings: ProposalSettings): ProposalInput {
+function proposalInput(db: Db, rfp_id: string, settings: ProposalSettings): ProposalInput {
   const lockup = TEMPLATES[settings.template].lockups ? settings.lockup : "tsi";
   return {
     template: settings.template,

@@ -29,9 +29,9 @@ import { recordEvent } from "@/lib/domain/events";
  */
 
 /** A change counts once it was made in at least this many answers, across at least this many RFPs. */
-export const EDIT_GROUP_MIN = { answers: 2, rfps: 2 } as const;
+const EDIT_GROUP_MIN = { answers: 2, rfps: 2 } as const;
 /** Days a proposal stays open after the edit was last made. */
-export const EDIT_PROPOSAL_OPEN_DAYS = 60;
+const EDIT_PROPOSAL_OPEN_DAYS = 60;
 /** A change longer than this is a rewrite, not an edit that recurs. */
 const MAX_CHANGE_CHARS = 400;
 /** Words of context an added phrase is anchored to, so it can be placed in the entry. */
@@ -252,7 +252,7 @@ export function groupEdits(answers: EditedAnswer[], entries: EntryText[]): EditG
  * For every question, its machine draft (the first version a run wrote, before anyone edited it)
  * and the last version a person edited after it. Answers typed from scratch have no draft.
  */
-export function editedAnswers(db: Db): EditedAnswer[] {
+function editedAnswers(db: Db): EditedAnswer[] {
   const rows = db
     .select({ r: response_items, label: requirements.source_label, ordinal: requirements.ordinal, rfp_name: rfp_opportunities.rfp_name, issuer: rfp_opportunities.issuer_name })
     .from(response_items)
