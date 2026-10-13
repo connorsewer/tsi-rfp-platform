@@ -1,10 +1,11 @@
-import { and, count, desc, eq, isNotNull, sql, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, inArray, isNotNull, sql, type SQL } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, workflow_events } from "@/lib/domain/schema";
 import { RETIRED_TRUST, cleanupFlags, neverUsed } from "./cleanup";
 import { EXPIRING_DAYS, type LibraryRow } from "./facets";
 import { libraryListFingerprint } from "./fingerprint";
 import { shelfOf } from "./shelves";
+import { APPROVED_TRUST } from "@/lib/domain/trust-sets";
 
 /** Long enough for any real question; the few paragraph-long titles are cut to keep the list payload small. */
 const TITLE_MAX = 240;
@@ -126,7 +127,7 @@ export function libraryHealth(db: Db, now = new Date()): LibraryHealth {
   const counts = db
     .select({
       total: count(),
-      approved: tally(sql`${content_items.trust_status} IN ('approved_trusted', 'approved_with_conditions')`),
+      approved: tally(inArray(content_items.trust_status, [...APPROVED_TRUST])),
       owned: tally(sql`${content_items.owner_id} IS NOT NULL`),
       stale: tally(sql`${content_items.trust_status} = 'stale'`),
       withReviewDates: tally(sql`${content_items.next_review_due_at} IS NOT NULL`),

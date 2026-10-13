@@ -6,6 +6,7 @@ import { answer_outcome_marks, content_items, response_items, rfp_opportunities 
 import { coverFor } from "@/lib/people/directory";
 import { outOfDateRead } from "./staleness";
 import { notPractice } from "@/lib/tour/practice-scope";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * D-023. The library keeps itself current: every approved answer comes round for a recheck on
@@ -23,7 +24,6 @@ import { notPractice } from "@/lib/tour/practice-scope";
 /** Statuses a writer can cite: these are the ones whose freshness matters. */
 const IN_USE = ["approved_trusted", "approved_with_conditions", "reference_only"] as const;
 
-const DAY = 86_400_000;
 const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 
 /**
@@ -81,7 +81,7 @@ export interface RecheckItem {
  * each with the person who should recheck it.
  */
 export function rechecksDue(db: Db, now: Date = new Date()): RecheckItem[] {
-  const horizon = isoDay(new Date(now.getTime() + policy.library.review_due_window_days.value * DAY));
+  const horizon = isoDay(new Date(now.getTime() + policy.library.review_due_window_days.value * DAY_MS));
   const today = isoDay(now);
   const rows = db
     .select({

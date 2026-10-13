@@ -9,6 +9,7 @@ import { invalidateIndex } from "./embeddings";
 import { reindexAll, rawClient } from "./fts";
 import { libraryHealth, type LibraryHealth } from "./health";
 import { recordEvent } from "@/lib/domain/events";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * D-101 (AI plan 4.4). The weekly library sweep. Model-free: it puts back in step what drifts
@@ -21,7 +22,6 @@ import { recordEvent } from "@/lib/domain/events";
  */
 
 const SWEEP_EVERY_DAYS = 7;
-const DAY = 86_400_000;
 
 export interface SweepReport {
   before: LibraryHealth;
@@ -102,6 +102,6 @@ export function lastSweep(db: Db): LastSweep | null {
 /** Runs the sweep when the last one is a week old (or there never was one). Cheap to call often. */
 export async function maybeSweep(db: Db, now = Date.now()): Promise<SweepReport | null> {
   const last = lastSweep(db);
-  if (last && now - Date.parse(last.at) < SWEEP_EVERY_DAYS * DAY) return null;
+  if (last && now - Date.parse(last.at) < SWEEP_EVERY_DAYS * DAY_MS) return null;
   return runLibrarySweep(db, { now: new Date(now) });
 }

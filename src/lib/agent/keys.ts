@@ -8,6 +8,7 @@ import { actorName } from "@/lib/shell/people";
 import { MAX_KEY_CAP_USD, MAX_KEY_DAYS } from "./key-limits";
 import type { AgentIdentity, OpKind } from "./ops";
 import { recordEvent } from "@/lib/domain/events";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * D-079. Keys for agents reaching /api/mcp. A key is 32 random bytes, stored only as its sha256,
@@ -24,7 +25,6 @@ export type AgentKeyRow = typeof agent_keys.$inferSelect;
 
 export const KEY_PREFIX = "rfx_";
 export { MAX_KEY_CAP_USD, MAX_KEY_DAYS };
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 const hashKey = (key: string) => createHash("sha256").update(key).digest("hex");
 

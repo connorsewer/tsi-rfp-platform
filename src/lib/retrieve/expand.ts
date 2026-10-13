@@ -1,9 +1,9 @@
-import { createHash } from "node:crypto";
 import { and, desc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { ai_runs } from "@/lib/domain/schema";
 import { queryExpanderTask, type QueryExpansionOutputT } from "@/lib/ai-gateway/tasks/query-expander";
+import { sha256Hex } from "@/lib/text/hash";
 
 /**
  * D-080. Other words for a question, from one fast-tier call, so the word search reaches entries
@@ -15,11 +15,9 @@ import { queryExpanderTask, type QueryExpansionOutputT } from "@/lib/ai-gateway/
 /** The expansion's words are at most this many characters in the search. */
 const MAX_EXPANSION_CHARS = 600;
 
-const sha256 = (text: string) => createHash("sha256").update(text, "utf8").digest("hex");
-
 function promptHash(question: string): string {
   const { system, user } = queryExpanderTask.buildPrompt({ question });
-  return sha256(`${system}\n\n${user}`);
+  return sha256Hex(`${system}\n\n${user}`);
 }
 
 function termsOf(output: unknown): string[] {
