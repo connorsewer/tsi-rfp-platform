@@ -7,6 +7,7 @@ import { MILESTONE_STATUS, SUPPORT_TIER, TASK_STATUS } from "@/lib/domain/enums"
 import { startAutopilot } from "@/lib/draft/autopilot";
 import { setFormKind, sortRequiredForms } from "@/lib/extract/required-forms";
 import { label } from "@/lib/rfp/labels";
+import { TIER_SUMMARY } from "./form-words";
 import { assignTaskOwner, recordKickoffAnswers, setTaskStatus } from "./kickoff";
 import { kickoffQuestions, setKickoffQuestions } from "./kickoff-questions";
 import { confirmTierAndPlan } from "./plan";
@@ -83,7 +84,8 @@ export const PLAN_ACTIONS = {
    * AI plan 3.5: "Confirm tier and plan", one act. The tier is recorded (an override with its
    * reason) and the plan approved together; a tier the plan wasn't drafted for is recorded and
    * the plan redrawn for it, to be confirmed when it's back. A tier override is on the always-human
-   * list (AGENTS.md rule 12), so this is a confirm act.
+   * list (AGENTS.md rule 12), so this is a confirm act: on Ask's card the tier and the reasons are the
+   * person's, asked as the page's form asks them (WO-ask step 3).
    */
   plan_confirm: defineAction({
     name: "plan_confirm",
@@ -93,6 +95,13 @@ export const PLAN_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, tier: z.enum(SUPPORT_TIER, { error: "Choose a tier." }), override_reason: z.string(), kickoff_waiver_reason: z.string() }),
+    person: [
+      { name: "tier", label: "Support tier", kind: "choice", required: true, options: SUPPORT_TIER.map((t) => ({ value: t, label: label(t), hint: TIER_SUMMARY[t] })) },
+      // A tier other than the suggestion is an override, recorded with its reason (rule 12).
+      { name: "override_reason", label: "Why this differs from the suggestion", kind: "words", required: true, when: { field: "tier", differs: true } },
+      { name: "kickoff_waiver_reason", label: "Why there was no kick-off", kind: "line" },
+    ],
+    preview: (i, { db }) => P.confirmPreview(db, i),
     rfp: onRfp,
     run: async (i, { db, principal }): Promise<Said> => {
       try {

@@ -66,6 +66,11 @@ const VERSIONED: Record<string, string> = {
   fact_stewardship: "who keeps the fact",
   fact_proposals: "the proposed figure",
   proposal: "the proposal's details",
+  // WO-ask step 3 (2b): what Decision's and Plan & assign's always-human cards stand on.
+  triage_decision_packages: "the decision package",
+  bid_decisions: "the pursue decision",
+  pre_decision_work_authorizations: "the work authorized before the decision",
+  support_tier: "the support tier",
 };
 
 /** The first record a card read that has a different version now, as the app names it. */

@@ -24,8 +24,8 @@ import { WhoCan } from "@/components/shell/who-can";
 import { cn } from "@/lib/utils";
 import { policy } from "@/config/policy";
 import { getDb } from "@/lib/domain/db";
-import { canPassWithoutPackage, canRevise, NEXT_ACTION } from "@/lib/decide/decision";
-import { decisionView, factorLines, slaConsequence } from "@/lib/decide/decision-view";
+import { canDecide as decidable, canPassWithoutPackage, canRevise } from "@/lib/decide/decision";
+import { decisionView, factorLines, pursueForm, slaConsequence } from "@/lib/decide/decision-view";
 import type { DimensionName } from "@/lib/decide/rank";
 import { TIER_DELIVERABLES } from "@/lib/decide/tier";
 import { planFor } from "@/lib/decide/plan";
@@ -92,6 +92,8 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
   const who = (id: string | null | undefined) => actorName(id, roster);
   const notes = teamNotes(db, rfp_id);
   const closed = rfp.lifecycle_state.endsWith("_closed");
+  // The pursue form's props, as the always-human card on Ask draws them too (WO-ask step 3).
+  const form = pursueForm(v);
 
   /**
    * D-194 "From the team" (design audit C1, C2, C9): above the package, the team's notes in their own
@@ -117,7 +119,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
     );
   };
 
-  const canDecide = rfp.lifecycle_state === "decision_pending" || rfp.lifecycle_state === "work_started_decision_pending";
+  const canDecide = decidable(rfp.lifecycle_state);
   const canAuthorize = rfp.lifecycle_state === "decision_pending";
   const canAssignTier = rfp.lifecycle_state === "pursue_approved" || rfp.lifecycle_state === "tier_assigned";
   const pkgRun = runs.find((r) => r.id === pkg?.ai_run_id);
@@ -165,16 +167,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
           <details className="group/pass border-t border-border pt-5">
             <summary className="w-fit cursor-pointer rounded-xs text-table font-semibold outline-none select-none focus-visible:focus-ring">Record no pursue now</summary>
             <div className="mt-3">
-              <DecisionForm
-                rfpId={rfp_id}
-                actorId={signed.actorId}
-                systemRecommendation={null}
-                decisionPackageId={null}
-                decisions={["no_pursue"]}
-                executives={v.roster.map((p) => ({ id: p.id, name: p.name, title: p.title }))}
-                nextActions={NEXT_ACTION}
-                submit={submitBidDecision}
-              />
+              <DecisionForm rfpId={rfp_id} actorId={signed.actorId} {...form} submit={submitBidDecision} />
             </div>
           </details>
         )}
@@ -222,14 +215,6 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
     </span>
   );
 
-  const evidence = [
-    { value: `package:${pkg.decision_package_id}:gates`, label: "Blockers and conditions" },
-    { value: `package:${pkg.decision_package_id}:attractiveness`, label: "Attractiveness" },
-    { value: `package:${pkg.decision_package_id}:feasibility`, label: "Feasibility" },
-    { value: `package:${pkg.decision_package_id}:risk`, label: "Risk" },
-    { value: `package:${pkg.decision_package_id}:tier`, label: "Support tier" },
-    { value: `package:${pkg.decision_package_id}:missing`, label: "Missing information" },
-  ];
   // D-091: a super admin revises the decision in force until the plan starts.
   const revisable = !!final && canRevise(rfp.lifecycle_state) && (await seesSuperAdminEdits());
 
@@ -253,16 +238,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
             {final.conditions.length > 0 && <Quiet>Conditions: {final.conditions.join("; ")}</Quiet>}
             {final.next_action && tiers.length === 0 && <Quiet>Next: {final.next_action}</Quiet>}
             {revisable && (
-              <ReviseDecision
-                rfpId={rfp_id}
-                actorId={signed.actorId}
-                systemRecommendation={pkg.recommended_decision}
-                decisionPackageId={pkg.decision_package_id}
-                executives={v.roster.map((p) => ({ id: p.id, name: p.name, title: p.title }))}
-                evidence={evidence}
-                nextActions={NEXT_ACTION}
-                revise={reviseBidDecision}
-              />
+              <ReviseDecision rfpId={rfp_id} actorId={signed.actorId} {...form} revise={reviseBidDecision} />
             )}
             {decisions.length > 1 && (
               <details className="text-table">
@@ -313,16 +289,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
             </Quiet>
           )}
           {canWrite ? (
-            <DecisionForm
-              rfpId={rfp_id}
-              actorId={signed.actorId}
-              systemRecommendation={pkg.recommended_decision}
-              decisionPackageId={pkg.decision_package_id}
-              executives={v.roster.map((p) => ({ id: p.id, name: p.name, title: p.title }))}
-              evidence={evidence}
-              nextActions={NEXT_ACTION}
-              submit={submitBidDecision}
-            />
+            <DecisionForm rfpId={rfp_id} actorId={signed.actorId} {...form} submit={submitBidDecision} />
           ) : (
             <WhoCan action="app/rfps/[rfp_id]/decision/actions.ts submitBidDecision" act="record the pursue decision" />
           )}

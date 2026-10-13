@@ -5,17 +5,10 @@ import { Optional } from "@/components/tsi/form-field";
 import { label } from "@/components/rfp/labels";
 import { Textarea } from "@/components/ui/textarea";
 import { SUPPORT_TIER } from "@/lib/domain/enums";
+import { TIER_SUMMARY } from "@/lib/decide/form-words";
 import type { DecideActionResult } from "@/app/rfps/[rfp_id]/decision/actions";
 import { ActFooter, FIELD_LABEL, HELP, LEGEND, RADIO, choiceClass, submitOnModEnter, useActSubmit } from "@/components/tsi/human-act";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
-
-/** Backlog M19: what the picked tier buys, in one line (the full list is TIER_DELIVERABLES in lib/decide/tier.ts). */
-const TIER_SUMMARY: Record<string, string> = {
-  white_glove: "A dedicated lead, a live kickoff, and custom strategy, research and design.",
-  standard: "An assigned lead, a live kickoff, and standard strategy and templates.",
-  automated: "An asynchronous kickoff, lead oversight only, and template design.",
-};
-
 
 /**
  * AI plan 3.5: "Confirm tier and plan", one act where there were two (decide.md "Assign tier"

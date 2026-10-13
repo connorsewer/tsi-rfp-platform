@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { defineAction, type ActionPreview } from "@/lib/actions/define";
+import { defineAction, type ActionPreview, type PersonField } from "@/lib/actions/define";
 import { digest } from "@/lib/actions/preview";
 import type { ActionRefusal } from "@/lib/actions/refusal";
 import { refusal } from "@/lib/actions/refusals";
@@ -10,18 +10,22 @@ import { latestStepJob, startStep, STEP_NAME } from "@/lib/chain/steps";
 import type { Db } from "@/lib/domain/db";
 import { DECISION_SOURCE, PURSUIT_DECISION } from "@/lib/domain/enums";
 import { isJobLive } from "@/lib/extract/jobs";
+import { label } from "@/lib/rfp/labels";
 import { rfpIs } from "@/lib/rfp/state-words";
 import { latestPackage } from "./context";
 import { recordBidDecision } from "./decision";
+import { decisionPreview, preDecisionPreview } from "./decision-previews";
+import { LANES } from "./form-words";
 import { authorizePreDecisionWork } from "./predecision";
 import { addTeamNote, TEAM_NOTE_MAX } from "./team-notes";
 
 /**
  * The bid decision, defined once (WO-ask step 2, slice C). The page's buttons serve these through
  * `serverAction` in `app/rfps/[rfp_id]/decision/actions.ts`. The pursue decision, its revision and
- * pre-decision work are rule 12's, so they are confirm acts with no tool: Ask names the Decision
- * page. Writing the decision package and suggesting a tier run a model in the background, so they go
- * on a card the person presses, charged to them (S2e fork 5).
+ * pre-decision work are rule 12's, so they are confirm acts: Ask offers the always-human card, with
+ * the person's own fields empty, and only the person's press fills them (WO-ask step 3). Writing the
+ * decision package and suggesting a tier run a model in the background, so they go on a card the
+ * person presses, charged to them (S2e fork 5).
  */
 type Said = { ok: boolean; message: string };
 
@@ -70,12 +74,32 @@ const decisionInput = z.object({
   rationale: z.string().trim().min(1, { error: "Say why. The rationale stays on the record with the decision." }),
   next_action: z.string().trim().min(1, { error: "Say what happens next." }),
   conditions: z.array(z.string()),
-  decision_package_id: z.string().nullable(),
+  decision_package_id: z.string().nullable().describe("The RFP's latest decision package: package.id on its Decision page, or null when it has none (a no-pursue is recorded without one)."),
   override_reason: z.string(),
   evidence_reference_ids: z.array(z.string()),
-  /** The executive who overrode, named on the form; otherwise the decider is the person acting. */
-  decision_owner_id: z.string(),
+  /**
+   * The executive who overrode, named on the form; otherwise the decider is the person acting. The card asks for one only on
+   * an executive override, so it may come without one.
+   */
+  decision_owner_id: z.string().default(""),
 });
+
+/**
+ * Rule 12: the pursue decision's fields only the person fills, in the order the Decision page's form asks for them. The card
+ * draws that form (`form: "pursue"`), which sends the rationale as the override reason when the pick differs from the package's
+ * suggestion, and the decision's usual next step when the next action is left empty.
+ */
+const decisionPerson: PersonField<keyof z.output<typeof decisionInput> & string>[] = [
+  { name: "decision", label: "Decision", kind: "choice", required: true, options: PURSUIT_DECISION.map((d) => ({ value: d, label: label(d) })) },
+  // `committee_decision` stays in the enum for older rows, but the form names the vault's three lanes.
+  { name: "decision_source", label: "Who decided", kind: "choice", required: true, options: LANES.map((l) => ({ value: l.value, label: l.label, hint: l.help })) },
+  { name: "decision_owner_id", label: "Executive who decided", kind: "choice", required: true, when: { field: "decision_source", is: ["executive_override"] } },
+  { name: "rationale", label: "Rationale", required: true },
+  { name: "override_reason", label: "Why, and why it differs from the suggestion", kind: "words", required: true, when: { field: "decision", differs: true } },
+  { name: "next_action", label: "Next action", kind: "line", required: true },
+  { name: "conditions", label: "Conditions accepted", kind: "lines" },
+  { name: "evidence_reference_ids", label: "Evidence considered", kind: "picks" },
+];
 
 function decide(revises: boolean) {
   return async (i: z.output<typeof decisionInput>, { db, principal, gateway }: { db: Db; principal: { actor_id: string; correlation_id: string }; gateway?: AiGateway }): Promise<Said> => {
@@ -175,6 +199,9 @@ export const DECISION_ACTIONS = {
     who: "writer",
     undo: "none",
     input: decisionInput,
+    person: decisionPerson,
+    form: "pursue",
+    preview: (i, { db }) => decisionPreview(db, i, false),
     rfp: onRfp,
     refresh: rfpAndToday,
     run: decide(false),
@@ -189,6 +216,9 @@ export const DECISION_ACTIONS = {
     who: "super_admin",
     undo: "none",
     input: decisionInput,
+    person: decisionPerson,
+    form: "pursue",
+    preview: (i, { db }) => decisionPreview(db, i, true),
     rfp: onRfp,
     refresh: rfpAndToday,
     run: decide(true),
@@ -205,9 +235,17 @@ export const DECISION_ACTIONS = {
     input: z.object({
       rfp_id,
       effort_cap_hours: z.number({ error: "Enter a cap in hours, above zero." }).positive({ error: "Enter a cap in hours, above zero." }),
-      escalation_owner_id: z.string(),
+      // The page's form names no one, so the run takes the RFP's opportunity owner, else the person authorizing.
+      escalation_owner_id: z.string().default(""),
       rationale: z.string().trim().min(1, { error: "Say why the work starts before the decision." }),
     }),
+    // Rule 12: the cap and the rationale are the person's, in the form's order. The page asks for no escalation owner, so the card doesn't.
+    person: [
+      { name: "effort_cap_hours", label: "Hours allowed before the decision", kind: "number", required: true },
+      { name: "escalation_owner_id", label: "Escalation owner", kind: "choice" },
+      { name: "rationale", label: "Rationale", required: true },
+    ],
+    preview: (i, { db }) => preDecisionPreview(db, i),
     rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said =>
