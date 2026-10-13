@@ -1,0 +1,79 @@
+{
+ "key": "5415c7015627a66c3d09db584cec09d3",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c3da46ffc999e68006acea3a5158c87d2b30682b4d86d2c9c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c3da46ffc999e68006acea3a5158c87d2b30682b4d86d2c9c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c3da46ffc999e68006acea3a5158c87d2b30682b4d86d2c9c",
+   "delta": "Press the approval card to approve version 1 of answer #46 under your name. It has a red **“Expands promise”** flag on the guaranteed 30% recovery increase; review that claim before pressing. The answer is not approved yet. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c3da46ffc999e68006acea3a5158c87d2b30682b4d86d2c9c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c3da46ffc999e68006acea3a5158c87d2b30682b4d86d2c9c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28075,
+     "noCache": 3,
+     "cacheRead": 27845,
+     "cacheWrite": 227
+    },
+    "outputTokens": {
+     "total": 82,
+     "text": 82,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28075,
+     "input_tokens_details": {
+      "cache_write_tokens": 227,
+      "cached_tokens": 27845
+     },
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28157
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c3da46ffc999e68006acea3a3daf487d2b57cc0a2df307d03",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

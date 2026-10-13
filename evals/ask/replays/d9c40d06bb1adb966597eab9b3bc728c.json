@@ -1,0 +1,129 @@
+{
+ "key": "d9c40d06bb1adb966597eab9b3bc728c",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_Dty5PvJTj7MIQZASrPwv1vj9",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_Dty5PvJTj7MIQZASrPwv1vj9",
+   "delta": "{\"path\":\"/content/⟨id:2⟩\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_Dty5PvJTj7MIQZASrPwv1vj9"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_Dty5PvJTj7MIQZASrPwv1vj9",
+   "toolName": "page_read",
+   "input": "{\"path\":\"/content/⟨id:2⟩\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_022802733c3097fc006ace9991393c87d2a12a0b86c8756145"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_766bYc9vOPPRgxxXJZ1tnng5",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_766bYc9vOPPRgxxXJZ1tnng5",
+   "delta": "{\"query\":\"hardship payment plan patients client financial assistance policy\",\"limit\":20}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_766bYc9vOPPRgxxXJZ1tnng5"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_766bYc9vOPPRgxxXJZ1tnng5",
+   "toolName": "library_search",
+   "input": "{\"query\":\"hardship payment plan patients client financial assistance policy\",\"limit\":20}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_022802733c3097fc006ace9991395487d2873a8b4d0661518f"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_G0UuqTJeh1jgyhAFQK8Sq7Yk",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_G0UuqTJeh1jgyhAFQK8Sq7Yk",
+   "delta": "{\"query\":\"payment plan agent client policy\",\"limit\":10}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_G0UuqTJeh1jgyhAFQK8Sq7Yk"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_G0UuqTJeh1jgyhAFQK8Sq7Yk",
+   "toolName": "library_search",
+   "input": "{\"query\":\"payment plan agent client policy\",\"limit\":10}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_022802733c3097fc006ace9991395c87d2b7489f4e465d0899"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27175,
+     "noCache": 3,
+     "cacheRead": 25749,
+     "cacheWrite": 1423
+    },
+    "outputTokens": {
+     "total": 107,
+     "text": 107,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27175,
+     "input_tokens_details": {
+      "cache_write_tokens": 1423,
+      "cached_tokens": 25749
+     },
+     "output_tokens": 107,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27282
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_022802733c3097fc006ace998ecae087d2ad69aa81adbdc90d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

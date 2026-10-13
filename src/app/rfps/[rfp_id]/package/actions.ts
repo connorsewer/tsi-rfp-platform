@@ -75,6 +75,9 @@ export const correctFile = serverAction("package_file_correct", (rfp_id: string,
   requirements_source: formData.has("requirements_source") ? formData.get("requirements_source") === "read" : null,
 }));
 
+/** Read this file: the read one file's type calls for, from its row on Files, as a background job charged to whoever starts it. */
+export const readFileAction = serverAction("rfp_read_file", (rfp_id: string, package_item_id: string) => ({ rfp_id, package_item_id }));
+
 /** AI-TASK-002 over the files already stored, as a background job (D-067), charged to whoever starts it. */
 export const inventory = serverAction("package_inventory", (rfp_id: string) => ({ rfp_id }));
 

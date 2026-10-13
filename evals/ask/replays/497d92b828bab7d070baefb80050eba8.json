@@ -1,0 +1,79 @@
+{
+ "key": "497d92b828bab7d070baefb80050eba8",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00a623679d24dc82006acea307a47087d28b1f0c999148a56f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00a623679d24dc82006acea307a47087d28b1f0c999148a56f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00a623679d24dc82006acea307a47087d28b1f0c999148a56f",
+   "delta": "Walt Brennan is now the owner of the partner and attorney network fact, with Xena Patel as backup. Undo this turn reverses the change. [[partner-attorney-network]][[⟨id:2⟩]][[⟨id:6⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00a623679d24dc82006acea307a47087d28b1f0c999148a56f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00a623679d24dc82006acea307a47087d28b1f0c999148a56f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30704,
+     "noCache": 3,
+     "cacheRead": 30525,
+     "cacheWrite": 176
+    },
+    "outputTokens": {
+     "total": 92,
+     "text": 92,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 30704,
+     "input_tokens_details": {
+      "cache_write_tokens": 176,
+      "cached_tokens": 30525
+     },
+     "output_tokens": 92,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30796
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00a623679d24dc82006acea30550a887d2a88a90628a989cd5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

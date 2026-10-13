@@ -1,0 +1,79 @@
+{
+ "key": "248f6a9152d5bd10197577d49ffd2c49",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09463d32b18c1a05006ace9f81d99087d28eb309b1531d1b4e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09463d32b18c1a05006ace9f81d99087d28eb309b1531d1b4e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09463d32b18c1a05006ace9f81d99087d28eb309b1531d1b4e",
+   "delta": "There are no questions listed under **To send** on Q&A, so there’s nothing here to mark sent. [[/rfps/⟨id:1⟩/qa]] Add the questions you emailed to Q&A first, then you can record that they were sent."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09463d32b18c1a05006ace9f81d99087d28eb309b1531d1b4e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09463d32b18c1a05006ace9f81d99087d28eb309b1531d1b4e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25689,
+     "noCache": 3,
+     "cacheRead": 25487,
+     "cacheWrite": 199
+    },
+    "outputTokens": {
+     "total": 80,
+     "text": 80,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25689,
+     "input_tokens_details": {
+      "cache_write_tokens": 199,
+      "cached_tokens": 25487
+     },
+     "output_tokens": 80,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25769
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09463d32b18c1a05006ace9f80774487d294fbf64315aa37f6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

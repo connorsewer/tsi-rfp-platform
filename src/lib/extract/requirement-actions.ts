@@ -244,6 +244,29 @@ export const REQUIREMENT_ACTIONS = {
     },
   }),
 
+  /**
+   * Read this file, on a file's row on Files: the read its type calls for, for that file alone. An addendum
+   * is read for the buyer's answers and new questions; a file read for requirements, for requirements,
+   * replacing only the untouched rows that came only from it (reread.ts). Charged to the person who starts it.
+   */
+  rfp_read_file: defineAction({
+    name: "rfp_read_file",
+    title: "Read this file again",
+    describe: "Reads one file again in a background run, as its type calls for, and replaces only the untouched requirements that came only from it.",
+    class: "do",
+    who: "writer",
+    undo: "none",
+    input: z.object({ rfp_id, package_item_id: z.string().min(1).describe("The file's id, from the RFP's Files page.") }),
+    preview: (i, { db }) => P.readFilePreview(db, i),
+    lasting: "Reading the file runs a model, charged to you, and requirements from that file nobody worked on are replaced by what the reader finds now.",
+    rfp: onRfp,
+    run: async (i, { db, principal, gateway }): Promise<Said> => {
+      if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance");
+      const r = startStep(db, await gatewayOf(gateway), i.rfp_id, "reread", { after: "person", actor_id: principal.actor_id, file: i.package_item_id });
+      return { ok: r.ok, message: r.message };
+    },
+  }),
+
   /** AE-2: a soft remove, refused while a draft, an expert question or a gate depends on it. */
   requirement_remove: defineAction({
     name: "requirement_remove",

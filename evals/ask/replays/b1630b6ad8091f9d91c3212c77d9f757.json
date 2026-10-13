@@ -1,0 +1,79 @@
+{
+ "key": "b1630b6ad8091f9d91c3212c77d9f757",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08c847dc2ea8d038006ace9fffab4887d29cc638c190bacbd9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08c847dc2ea8d038006ace9fffab4887d29cc638c190bacbd9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08c847dc2ea8d038006ace9fffab4887d29cc638c190bacbd9",
+   "delta": "Added Barb’s note on Decision for the next decision package: the county cut its volumes last time, so TSI should ask before deciding. [[/rfps/⟨id:1⟩/decision]] Undo this turn reverses it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08c847dc2ea8d038006ace9fffab4887d29cc638c190bacbd9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08c847dc2ea8d038006ace9fffab4887d29cc638c190bacbd9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 26033,
+     "noCache": 3,
+     "cacheRead": 25804,
+     "cacheWrite": 226
+    },
+    "outputTokens": {
+     "total": 73,
+     "text": 73,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 26033,
+     "input_tokens_details": {
+      "cache_write_tokens": 226,
+      "cached_tokens": 25804
+     },
+     "output_tokens": 73,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 26106
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08c847dc2ea8d038006ace9ffe484887d2a3caa83c31c55c19",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

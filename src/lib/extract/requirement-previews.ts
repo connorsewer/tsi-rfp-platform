@@ -4,7 +4,7 @@ import { digest, quoted } from "@/lib/actions/preview";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import { latestStepJob } from "@/lib/chain/steps";
 import type { Db } from "@/lib/domain/db";
-import { content_items, required_artifacts, requirement_gates, requirements } from "@/lib/domain/schema";
+import { content_items, package_items, required_artifacts, requirement_gates, requirements } from "@/lib/domain/schema";
 import { isJobLive } from "@/lib/extract/jobs";
 import { count, plural } from "@/lib/format/count";
 import { docState, libraryDocuments } from "@/lib/library/artifact-match";
@@ -18,7 +18,9 @@ import { encode } from "@/lib/tsi/governance-map";
 import { gateFormProps, suggestedDisposition } from "./gate-choices";
 import { checkInput, hangsOff, itemWord, KIND_WORDS, levelFor, REMOVED_STATUS, requirementDependents, type RequirementKind } from "./edit";
 import { normalize } from "./requirements";
+import { readFilePlan } from "./read-file";
 import { rereadRefusal, touchedRequirementIds } from "./reread";
+import { rowsFromFile } from "./sources";
 
 /**
  * WO-ask step 2 (S2e): what each Requirements act's card says before anyone presses it, and what it
@@ -276,6 +278,32 @@ export function rereadPreview(db: Db, i: { rfp_id: string }): Preview {
     says: `Read the RFP's files again: ${count(replaced, "requirement")} nobody worked on would be read again, and ${count(kept, "requirement")} people worked on stay`,
     shows: { replaced, kept },
     versions: { [`requirements:${i.rfp_id}`]: digest(rows.map((r) => r.id).sort(), [...touched].sort(), jobs.map((j) => j?.job_id ?? null)) },
+  };
+}
+
+/** Read this file: what the file's type calls for, and what stays. The refusals are the plan's, in its words. */
+export function readFilePreview(db: Db, i: { rfp_id: string; package_item_id: string }): Preview {
+  const plan = readFilePlan(db, i.rfp_id, i.package_item_id);
+  if (plan.refusal) return nope(plan.refusal);
+  const jobs = (["reread", "extraction", "inventory"] as const).map((k) => latestStepJob(db, i.rfp_id, k));
+  if (jobs.some(isJobLive)) return nope("The files are being read now. Read this file once that finishes.");
+  const file = db.select({ a: package_items.original_filename, b: package_items.normalized_display_name }).from(package_items).where(eq(package_items.package_item_id, i.package_item_id)).get();
+  const name = file?.a ?? file?.b ?? "the file";
+  if (plan.kind === "addendum")
+    return {
+      says: `Read ${quoted(name)} as an addendum, for the buyer's answers and any new questions. The requirements on the list stay as they are`,
+      shows: { file: name, read: "addendum" },
+      versions: { [`package_items:${i.package_item_id}`]: digest(name, jobs.map((j) => j?.job_id ?? null)) },
+      from: "buyer_file",
+    };
+  const rows = rowsFromFile(db, i.rfp_id, i.package_item_id);
+  const touched = touchedRequirementIds(db, i.rfp_id);
+  const replaced = rows.filter((id) => !touched.has(id)).length;
+  return {
+    says: `Read ${quoted(name)} again for requirements: ${count(replaced, "requirement")} that came only from it and nobody worked on would be read again. Every other requirement stays`,
+    shows: { file: name, read: "requirements", replaced, kept: rows.length - replaced },
+    versions: { [`package_items:${i.package_item_id}`]: digest(name, [...rows].sort(), [...touched].filter((id) => rows.includes(id)).sort(), jobs.map((j) => j?.job_id ?? null)) },
+    from: "buyer_file",
   };
 }
 

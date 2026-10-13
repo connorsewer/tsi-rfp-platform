@@ -1,0 +1,79 @@
+{
+ "key": "a10d82a7fc149ad1b82c2cd65751f5c7",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02431f9f7b928aca006ace9fd7b39487d2af5f70edba1985f9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02431f9f7b928aca006ace9fd7b39487d2af5f70edba1985f9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02431f9f7b928aca006ace9fd7b39487d2af5f70edba1985f9",
+   "delta": "The recorded outcome is **lost**, and the CRM deal also says **Lost**. [[/rfps/⟨id:1⟩/submission/debrief]]\n\nUse the card to record **won** in your own words. It will record the new outcome under your name when you press it; nothing has changed yet. You can also do this on **Debrief**. [[/rfps/⟨id:1⟩/submission/debrief]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02431f9f7b928aca006ace9fd7b39487d2af5f70edba1985f9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02431f9f7b928aca006ace9fd7b39487d2af5f70edba1985f9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27518,
+     "noCache": 3,
+     "cacheRead": 27405,
+     "cacheWrite": 110
+    },
+    "outputTokens": {
+     "total": 129,
+     "text": 129,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27518,
+     "input_tokens_details": {
+      "cache_write_tokens": 110,
+      "cached_tokens": 27405
+     },
+     "output_tokens": 129,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27647
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02431f9f7b928aca006ace9fd62e3487d2b11e2166377e89f8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

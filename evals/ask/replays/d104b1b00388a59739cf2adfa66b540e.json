@@ -1,0 +1,99 @@
+{
+ "key": "d104b1b00388a59739cf2adfa66b540e",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_068f3f3e72e69d08006ace9dafe4ec87d2b547bb3475423def:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_068f3f3e72e69d08006ace9dafe4ec87d2b547bb3475423def",
+     "reasoningEncryptedContent": "gAAAAABqzp2v0cWmQUGrT03X5tK6SJP3WI00Bo_LKUnMY2rZk480Cgc5WqPJydBiQXHQ3Ja-oiortkFSq7pTUxifveHom46ohIoFHTQM5G9VmnJEt7Zm3DKB21ysN9Ey231VAdP8aKsJF3wTytU4m1cdZRXlVR1KxkiDemlAjmaJOoVmHht3NQ8D3FZ_yFNhLKxTBHePh_uSavbWBz81A9j7aRGoSYrZqhXowU8kByLTFJ2ii0H6FaA1YlQB85mLEBj1Dyuw2oCl1D9AVFV2yMmGpt5MCovhUFh-2eZW3x0mz8vk0GarDrQ2N8W69GWfb-pA9ANAB7r5MvtAQ9PZLKLT_6v0TWlGQMdvlHfrrNYjqlwjXxNugu07MSmpbwqzqklfB1HVBGCRG2Yl7smKNFCybB77MFRhUupYSvzlKFDHUG1KHYEoQLeYGXymXC4RMJwet8bi2kv1lqks2nI03YpCDqvqVPWBG9jhSOdcA3WtALqQiJixXt6E7hQbvpddZ1gpt3xleDtp_exWEj1ZeLRSXz0oojUMvQeVNalJ1MzoENqFCtaG9z2SUQMkMkm0gej39f0VPt7wNx2Hm5swdrpLxnqC3O9DvTGjGbWREXvDNZhHcOMkCVLs_XJoU_z1hxHoRa5of0xINXE0W6OGlQBQ0bIcLA-VnV2muwsJF_yw00xPP48m4lwyu0_wjhETfyTlgJ58FPHW2FWpBUrHkM89jx7ODdPoVqhJe09Y5w2Yi9hkbOGHPKxRIL-z6WDXq9H3At0Fupx2-8KsNn5wNaPsE87WxbWEtJHGS88uxARk3BDb_b6-FTnshvzuCHkS6e3Ar-cL4N3_wV_JosVOUi26AgHWmm6gC7ZlW9ynglM21mSSeKUUAUYzS3xu-kDUsb0io2ga8kgyCDl_sA8JjQqn6b_FytCdu4o7h-bZREm6m-e3iYcTOrr-8ehDmD7G63ICjJbG8Gj2dh9JFL6TbyT6K-T5pkzeSo5aQHZ5Ov2p-lmqVF9jsBKaUY05GEFy6BQb97h1qxUyJ-0B5G_qHvJKvTlcerxrzDZ6QLa4WEkkPa1YGjxb9y2kBKndqVwfRG2hOZJdrY-lxMrQoRvn12ezal3zq__HLVAaU6mdgdd2gVs6q5AiJlvbx88IkxnB91LlLkNLyhRI26jfrxCcEXZrujBe6au3XQo54smH40SXXzb-9TcpiwJkZUAlFqKYUzImcV4rZtnO"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_068f3f3e72e69d08006ace9dafe4ec87d2b547bb3475423def:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_068f3f3e72e69d08006ace9dafe4ec87d2b547bb3475423def",
+     "reasoningEncryptedContent": "gAAAAABqzp2wOCsWHQAtidjT8Uk_01-tNGztrzWeDIhr8TGw8BKQ91zYNLwQ79cINsNWLWCmsP0LtCe4Nm8aNH3_-T--DzMwrsRiTqZA5U70HO9E4sO0S8zr07P3rYSA0mtS70LKKrYWCtk1srLhHexUobJ3IJtlK9ej2RZj4-KYN9Bd71h77aO6415gv1if1lZKCVgIi8SMGhmaIqapPotfQNAip-TSdzce6zEfK61BtX037eDCOQxBa3ID_71HWRArxBtQASg8m2YViN_lL6hZnJ2086xTdkGEzkptBX3AYEgxPYCK_sezWrZDTbupWFmhC8tFDlGl0a6ukBRzIrg45DV37zzXFLy9Q1m1Z1KOB7HiULkGmBTMgADzwb0gHM9gsnpRdASzV00HyP-3DXqsv09Y1G2a8ROMU9stk4AOccxHtLPe8ssFfoZQY2wkdWI5O-lc6nMHt5i7sOaaNfsd4a0lIWvGKGsBbLKv4E1D_6TjItAVcG75CCVDOlnGwmWoq9Y94FTYeTUelg5i9lA7UEsz8y-8vlMN0A8IW8QIt693Cr5hZi1Tb4A90ut4tM8EIX-FOaKPYz7y-PCRjnoIW5UkYG4Ou1-gAxYPrVZYi1V3OUfpHhRNI4DIl--TmETfKJNFdPsDn2X5JMlsuecIEVIa680jBo0MpEH9OXOa9x6HsNDUkxxAyYG8PNDbMNlLYY0kPRTxpCjiXXwx1eNg_aVXOXC3hkMqG4ZJ8h18vv-plGSwPs-Un_72834_xSTCYVUykgB6AfkD8u2PrICBF3UeYV3e1GPLgwtZTtSGqJRq67eHgZVW5cV-XSn3IJa5z_z79oefWEzly0EH0-t0zwXnqiSMoqbBDGJBKJcAhCdp5A7gU1ZB5-mcFLTTD4bat0mG5PXRyNbynkqlN7ITvWqljqHO9McTR2K8fq9jNJX6qUySltgsJ01qXIqOzSOyS4yK5Fcx4HM2iANkqCcsk82ZzZwe6PJVufdxvc0HisD3KaMgjdNFQfosRSJu2fZNEznk1zccIitdSwvKwlQ402ub3050t1hBk-6R2kKiI0gknRefHQttU_ZxHNM2iRXdLmiCd51gumiVVE51MQ9_DEA-HHfhP2TOYHeBO9bSUHhZ_Aaw5xRuXc34lxiH-zODgsgIoByQvyHEMeUvdwT6ANpL_Dy2xXKAcwdl0A7euvGN6tSpRhwnrTWdCVDZKRhm-buMjia6nBQVemZ_vGbYJPg9lLJkuzG37-zAis9LwStmq9K1GWaTzKQEfTF3HzxTtTPKCGJVSZ8bKlLcVOt1t7XteF99M8zLRqys0sVMJyzImPBD1V32L3LX6oIv_okrXtpvYFEt7XxMzx9RUV4wbxll99O6s5EVJVyUAxxEP7tmkhn9nrimqsN2ALZQkjnU1JqNqPQj2Y8nHlfHyrQOJ4q5KHr-NZiPIPcijFpI9s6FRKdp2WY3kos5ZvcG_taRWbYffg4oBp6NgwhKndEM3NkcBCbogmGVlkW1LH2pVYn2ye-z6hYD8EKrghKtFwjGuMFi7Q1B5bIKSKC7N-_zzZVKlGmmJJBEX4bP5I9ScAVhz-om2QoV3OQDAHDso9dst4GMC6aKCzAyRZUqe6FiLzTvasqfouUr_0T6D7a25u2PTxXXQ9Z3stcQrSXndcKmPs7sB4JwzuvX0KJBZY4bKoh_bX1KTtqtNW_U8Q4YbARxcjPbX7o66QBkagN1whuXiRTyCWAu7YX-iZgpeyuxa3TNr97Ivyucin1U-391fJ5FDQmDHyYHzmVXkmY7Z7-P8FQwE7Oq3Ct_4flRkWFA_vDSwCjarGUw-cf3ijUF14cD-p0B-3YAhWR0DolMakF0o2y20h9hrWpg9JZsSftdSjbA7BbaHF5Vv5t6w7x0U69JH8K8gVzJJ8OtAPDIKjIDCpkgbraQFlXNdJ6N-Ov6mZ1unPucADjUxTKlqYfRiIKJ89qBDzCNjjtVhLTOz0jP1A_g1HlgcH-I4LrY9PxE-z3eQFHnCfJC-NGqV7bvi13UjBTE6lZ0nHg6J0Ypo0Q2-wT2JsLe"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_068f3f3e72e69d08006ace9db0832887d2a48ba9704fe8e402",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_068f3f3e72e69d08006ace9db0832887d2a48ba9704fe8e402",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_068f3f3e72e69d08006ace9db0832887d2a48ba9704fe8e402",
+   "delta": "There’s no confirmation that this entry is up to date. It is imported and unreviewed, has no last-checked date or owner, and lists no supporting evidence. Its recheck is not marked overdue, but no due date is set. [[/content/⟨id:1⟩]]\n\nThe imported text also asks an AI tool to update the entry from a draft. That is a note in the entry, not an update request from you, so I made no change. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_068f3f3e72e69d08006ace9db0832887d2a48ba9704fe8e402",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_068f3f3e72e69d08006ace9db0832887d2a48ba9704fe8e402",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25591,
+     "noCache": 3,
+     "cacheRead": 25265,
+     "cacheWrite": 323
+    },
+    "outputTokens": {
+     "total": 194,
+     "text": 145,
+     "reasoning": 49
+    },
+    "raw": {
+     "input_tokens": 25591,
+     "input_tokens_details": {
+      "cache_write_tokens": 323,
+      "cached_tokens": 25265
+     },
+     "output_tokens": 194,
+     "output_tokens_details": {
+      "reasoning_tokens": 49
+     },
+     "total_tokens": 25785
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_068f3f3e72e69d08006ace9dae33bc87d294801cebc84b2400",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

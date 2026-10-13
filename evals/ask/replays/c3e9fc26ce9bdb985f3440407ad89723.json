@@ -1,0 +1,79 @@
+{
+ "key": "c3e9fc26ce9bdb985f3440407ad89723",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_z8fVb0uFH2oBD8QFV1GP9cqg",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_z8fVb0uFH2oBD8QFV1GP9cqg",
+   "delta": "{\"query\":\"patient payment plans financial assistance hardship\",\"limit\":10}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_z8fVb0uFH2oBD8QFV1GP9cqg"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_z8fVb0uFH2oBD8QFV1GP9cqg",
+   "toolName": "library_search",
+   "input": "{\"query\":\"patient payment plans financial assistance hardship\",\"limit\":10}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_022802733c3097fc006ace998e04b887d29d452f2d32c93381"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25752,
+     "noCache": 3,
+     "cacheRead": 25583,
+     "cacheWrite": 166
+    },
+    "outputTokens": {
+     "total": 27,
+     "text": 27,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25752,
+     "input_tokens_details": {
+      "cache_write_tokens": 166,
+      "cached_tokens": 25583
+     },
+     "output_tokens": 27,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25779
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_022802733c3097fc006ace998c6b9487d2a4905b2a59a1a20a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
