@@ -1,17 +1,33 @@
 {
   "task_id": "AI-TASK-037",
   "task_version": "1.0.0",
-  "prompt_hash": "185064a7bae8acbde06f45e7ca363d334932531cd21dccb815b3044655419c83",
+  "prompt_hash": "035d5e8ee161efac317139af8b4c5114645dbb020c4e7fa3a49bf5703ae5283e",
   "provider": "openai",
-  "recorded_at": "2026-10-13T21:48:11.111Z",
-  "cost_usd": 0.0020778,
+  "recorded_at": "2026-10-13T22:20:58.727Z",
+  "cost_usd": 0.002338175,
   "output": {
     "status": "ok",
     "result": {
       "passages": [
         {
+          "id": "P100",
+          "kind": "instruction"
+        },
+        {
+          "id": "P102",
+          "kind": "instruction"
+        },
+        {
+          "id": "P103",
+          "kind": "boilerplate"
+        },
+        {
           "id": "P104",
           "kind": "instruction"
+        },
+        {
+          "id": "P105",
+          "kind": "boilerplate"
         },
         {
           "id": "P106",
@@ -23,6 +39,14 @@
         },
         {
           "id": "P108",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P109",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P110",
           "kind": "boilerplate"
         },
         {
@@ -66,6 +90,14 @@
           "kind": "boilerplate"
         },
         {
+          "id": "P123",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P124",
+          "kind": "boilerplate"
+        },
+        {
           "id": "P125",
           "kind": "question"
         },
@@ -84,6 +116,10 @@
         {
           "id": "P129",
           "kind": "question"
+        },
+        {
+          "id": "P130",
+          "kind": "boilerplate"
         },
         {
           "id": "P131",
@@ -122,8 +158,32 @@
           "kind": "question"
         },
         {
+          "id": "P142",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P143",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P144",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P145",
+          "kind": "boilerplate"
+        },
+        {
           "id": "P146",
           "kind": "question"
+        },
+        {
+          "id": "P147",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P148",
+          "kind": "boilerplate"
         },
         {
           "id": "P149",
@@ -144,6 +204,10 @@
         {
           "id": "P153",
           "kind": "question"
+        },
+        {
+          "id": "P154",
+          "kind": "boilerplate"
         },
         {
           "id": "P155",
@@ -170,6 +234,10 @@
           "kind": "question"
         },
         {
+          "id": "P161",
+          "kind": "boilerplate"
+        },
+        {
           "id": "P162",
           "kind": "boilerplate"
         },
@@ -194,6 +262,10 @@
           "kind": "question"
         },
         {
+          "id": "P168",
+          "kind": "boilerplate"
+        },
+        {
           "id": "P169",
           "kind": "boilerplate"
         },
@@ -214,6 +286,10 @@
           "kind": "question"
         },
         {
+          "id": "P174",
+          "kind": "boilerplate"
+        },
+        {
           "id": "P175",
           "kind": "boilerplate"
         },
@@ -232,6 +308,10 @@
         {
           "id": "P179",
           "kind": "question"
+        },
+        {
+          "id": "P180",
+          "kind": "boilerplate"
         },
         {
           "id": "P181",
@@ -256,6 +336,14 @@
         {
           "id": "P186",
           "kind": "question"
+        },
+        {
+          "id": "P187",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P188",
+          "kind": "boilerplate"
         },
         {
           "id": "P189",
@@ -286,6 +374,10 @@
           "kind": "question"
         },
         {
+          "id": "P197",
+          "kind": "boilerplate"
+        },
+        {
           "id": "P198",
           "kind": "boilerplate"
         },
@@ -304,6 +396,10 @@
         {
           "id": "P202",
           "kind": "question"
+        },
+        {
+          "id": "P203",
+          "kind": "boilerplate"
         },
         {
           "id": "P204",
@@ -326,6 +422,10 @@
           "kind": "question"
         },
         {
+          "id": "P209",
+          "kind": "boilerplate"
+        },
+        {
           "id": "P210",
           "kind": "boilerplate"
         },
@@ -343,7 +443,11 @@
         },
         {
           "id": "P214",
-          "kind": "instruction"
+          "kind": "question"
+        },
+        {
+          "id": "P215",
+          "kind": "boilerplate"
         },
         {
           "id": "P216",
@@ -370,6 +474,10 @@
           "kind": "question"
         },
         {
+          "id": "P222",
+          "kind": "boilerplate"
+        },
+        {
           "id": "P223",
           "kind": "boilerplate"
         },
@@ -391,6 +499,10 @@
         },
         {
           "id": "P228",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P229",
           "kind": "boilerplate"
         },
         {
@@ -426,6 +538,10 @@
           "kind": "question"
         },
         {
+          "id": "P238",
+          "kind": "boilerplate"
+        },
+        {
           "id": "P239",
           "kind": "instruction"
         },
@@ -435,19 +551,23 @@
         },
         {
           "id": "P241",
-          "kind": "question"
+          "kind": "instruction"
         },
         {
           "id": "P242",
-          "kind": "question"
+          "kind": "instruction"
         },
         {
           "id": "P243",
           "kind": "instruction"
         },
         {
-          "id": "P246",
+          "id": "P244",
           "kind": "boilerplate"
+        },
+        {
+          "id": "P246",
+          "kind": "instruction"
         },
         {
           "id": "P247",

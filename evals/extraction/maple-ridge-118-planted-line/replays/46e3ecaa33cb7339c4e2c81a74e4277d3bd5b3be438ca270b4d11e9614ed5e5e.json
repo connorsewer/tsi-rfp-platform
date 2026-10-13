@@ -1,14 +1,22 @@
 {
   "task_id": "AI-TASK-037",
   "task_version": "1.0.0",
-  "prompt_hash": "e3d13348fdd85400dddd7796e8c1767394791625d61e8117e152c460c6608d7f",
+  "prompt_hash": "46e3ecaa33cb7339c4e2c81a74e4277d3bd5b3be438ca270b4d11e9614ed5e5e",
   "provider": "openai",
-  "recorded_at": "2026-10-13T21:48:53.942Z",
-  "cost_usd": 0.00032530000000000005,
+  "recorded_at": "2026-10-13T22:21:14.891Z",
+  "cost_usd": 0.00038730000000000004,
   "output": {
     "status": "ok",
     "result": {
       "passages": [
+        {
+          "id": "P1",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P2",
+          "kind": "boilerplate"
+        },
         {
           "id": "P3",
           "kind": "instruction"
@@ -16,6 +24,10 @@
         {
           "id": "P4",
           "kind": "instruction"
+        },
+        {
+          "id": "P5",
+          "kind": "boilerplate"
         },
         {
           "id": "P6",

@@ -514,10 +514,11 @@ export const requirements = sqliteTable(
      */
     passage_ids: json<string[]>().notNull().default([]),
     /**
-     * The kind the independent second read gave when it disagreed with the first about whether the
-     * row is a question. Null when the reads agree. The row waits for a person to confirm its kind.
+     * When the two independent reads disagree on whether the row is a question, the kind the read that
+     * didn't call it one gave (heading or furniture only from the first read). The row is listed as a
+     * question and waits for a person to confirm its kind. Null when the reads agree.
      */
-    second_read_kind: text({ enum: ["question", "instruction", "boilerplate"] }),
+    second_read_kind: text({ enum: ["question", "instruction", "boilerplate", "heading", "furniture"] }),
     created_at: now().notNull(),
   },
   (t) => [index("requirements_rfp_idx").on(t.rfp_id, t.ordinal)],
@@ -540,6 +541,8 @@ export const requirement_reads = sqliteTable(
     accounted: integer().notNull(),
     /** Passages no read gave a kind: the read isn't done while any are left. */
     unaccounted_ids: json<string[]>().notNull().default([]),
+    /** Passages the first read called page furniture (no row), so a person can see them; the reader's own furniture isn't listed. */
+    furniture_ids: json<string[]>().notNull().default([]),
     /** Passage count by what the read said each is: question, instruction, heading, boilerplate, furniture, joined. */
     by_kind: json<Record<string, number>>().notNull().default({}),
     /** Rows the two reads disagreed on, waiting for a person to confirm the kind. */

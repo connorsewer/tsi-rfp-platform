@@ -173,7 +173,7 @@ export async function decomposeRequirements(
           for (const id of ids) failed.add(id);
           continue;
         }
-        const checked = checkClasses(ids, above, out.result.passages);
+        const checked = checkClasses(ids, above, out.result.passages, new Map(part.map((p) => [shortId(p), p.label] as const)));
         refused += checked.refused;
         for (const id of ids) {
           const c = checked.accepted.get(id);
@@ -191,12 +191,11 @@ export async function decomposeRequirements(
       left = left.filter((p) => !classes.has(shortId(p)) && !failed.has(shortId(p)));
     }
 
-    // The second read, on its own: which passages the response must answer. Headings and furniture aside.
+    // The second read, on its own: which passages the response must answer. It reads every passage the
+    // reader didn't mark as page furniture, so one the first read called furniture or a heading still
+    // becomes a row when the second read calls it a question (overnight review, #576).
     const second = new Map<string, string>();
-    let toCheck = candidates.filter((p) => {
-      const k = classes.get(shortId(p))?.kind;
-      return k && k !== "heading" && k !== "furniture";
-    });
+    let toCheck = candidates.filter((p) => classes.has(shortId(p)));
     const checkFailed = new Set<string>();
     for (let attempt = 0; attempt < TRIES && toCheck.length; attempt++) {
       for (const part of parts(toCheck, { maxPassages: 200 })) {
@@ -221,7 +220,7 @@ export async function decomposeRequirements(
     const groups = new Map<string, string[]>();
     for (const id of order) {
       const s = starts.get(id);
-      if (s && classes.get(s)!.kind !== "furniture") groups.set(s, [...(groups.get(s) ?? []), id]);
+      if (s && (classes.get(s)!.kind !== "furniture" || second.get(s) === "question")) groups.set(s, [...(groups.get(s) ?? []), id]);
     }
     const rowOf = new Map<string, string>();
     // Places in the reading order are given here, in the file's order, so a kept row met again stands among the new ones.
@@ -259,7 +258,7 @@ export async function decomposeRequirements(
       const ps = ids.map((id) => byShort.get(id)!);
       const head = ps[0];
       const other = second.get(start);
-      if (other === undefined && c.kind !== "heading" && c.kind !== "furniture") readOnce++;
+      if (other === undefined) readOnce++;
       const split = disagree(c.kind, other);
       if (split) fileDisagreements++;
       // Where the reads differ, the row is a question until a person says otherwise: a question left
@@ -289,7 +288,7 @@ export async function decomposeRequirements(
           source_reference_ids: writeSourceReferences(db, ps.map((p) => citation(item.package_item_id, p)), CAPTURED_BY),
           ai_run_id: runOf.get(start) ?? null,
           passage_ids: ps.map((p) => p.passage_id),
-          second_read_kind: split ? ((c.kind === "question" ? other : c.kind) as "question" | "instruction" | "boilerplate") : null,
+          second_read_kind: split ? ((c.kind === "question" ? other : c.kind) as (typeof requirements.$inferInsert)["second_read_kind"]) : null,
         })
         .run();
       requirements_written++;
@@ -308,6 +307,14 @@ export async function decomposeRequirements(
     }
 
     // The count: every passage is furniture, a row's, or not read yet.
+    // Passages the first read called furniture and no row took, whether the second read reached them or
+    // not: kept by id so a person can see them, never hidden.
+    const furniture: string[] = [];
+    for (const id of order) {
+      if (classes.get(id)?.kind !== "furniture" || groups.has(id)) continue;
+      furniture.push(byShort.get(id)!.passage_id);
+      if (!second.has(id)) readOnce++;
+    }
     const passageKinds: Record<string, number> = {};
     const tally = (k: string) => (passageKinds[k] = (passageKinds[k] ?? 0) + 1);
     const unaccounted: string[] = [];
@@ -334,7 +341,7 @@ export async function decomposeRequirements(
     };
     accounts.push(account);
     db.insert(requirement_reads)
-      .values({ rfp_id, package_item_id: item.package_item_id, correlation_id, passage_count: all.length, accounted: account.accounted, unaccounted_ids: unaccounted, by_kind: passageKinds, disagreements: fileDisagreements, refused, message: item.coverage.message, complete })
+      .values({ rfp_id, package_item_id: item.package_item_id, correlation_id, passage_count: all.length, accounted: account.accounted, unaccounted_ids: unaccounted, furniture_ids: furniture, by_kind: passageKinds, disagreements: fileDisagreements, refused, message: item.coverage.message, complete })
       .run();
   }
 

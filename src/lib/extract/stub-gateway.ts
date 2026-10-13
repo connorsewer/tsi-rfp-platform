@@ -29,12 +29,15 @@ export interface StubGateway extends AiGateway {
 
 export function createExtractStubGateway(script: StubScript = {}): StubGateway {
   const calls: StubGateway["calls"] = [];
+  // What the latest first read said of each passage id, so the stub's second read agrees with it.
+  const firstRead = new Map<string, string>();
   return {
     calls,
     async generate<TInput, TOutput>(task: AiTask<TInput, TOutput>, input: TInput, opts: GenerateOptions): Promise<AiRunResult<TOutput>> {
       calls.push({ task_id: task.id, input, prompt: task.buildPrompt(input) });
       const scripted = script.outputs?.[task.id];
-      const output = (typeof scripted === "function" ? (scripted as (i: unknown) => unknown)(input) : (scripted ?? defaultOutput(task.id, input))) as TOutput;
+      const output = (typeof scripted === "function" ? (scripted as (i: unknown) => unknown)(input) : (scripted ?? defaultOutput(task.id, input, firstRead))) as TOutput;
+      if (task.id === "AI-TASK-036") for (const c of (output as { result?: { passages?: Array<{ id: string; kind: string }> } | null }).result?.passages ?? []) firstRead.set(c.id, c.kind);
       return stubRun(task, output, opts, { ai_run_id: `stub-${task.id}-${calls.length}`, cost_usd: script.cost_usd });
     },
     async judge(state, questions, opts): Promise<JudgeResult> {
@@ -44,13 +47,13 @@ export function createExtractStubGateway(script: StubScript = {}): StubGateway {
   };
 }
 
-function defaultOutput(task_id: AiTaskId, input: unknown): unknown {
+function defaultOutput(task_id: AiTaskId, input: unknown, firstRead: ReadonlyMap<string, string>): unknown {
   if (task_id === "AI-TASK-003") return stubMetadata(input as MetadataExtractorInput);
   if (task_id === "AI-TASK-004") return stubRequirements(input as RequirementDecomposerInput);
   if (task_id === "AI-TASK-005") return stubGates(input as GateAssessorInput);
   if (task_id === "AI-TASK-033") return stubFormsSort(input as RequiredFormsReaderInput);
   if (task_id === "AI-TASK-036") return stubClasses(input as RequirementClassifierInput);
-  if (task_id === "AI-TASK-037") return stubCheck(input as QuestionCheckerInput);
+  if (task_id === "AI-TASK-037") return stubCheck(input as QuestionCheckerInput, firstRead);
   throw new Error(`extract stub gateway: no stub for ${task_id}`);
 }
 
@@ -200,7 +203,11 @@ function stubClasses(input: RequirementClassifierInput) {
   );
 }
 
-/** The second read agrees: every passage it is shown is a question. */
-function stubCheck(input: QuestionCheckerInput) {
-  return { status: "ok" as const, failure: null, result: { passages: input.passage_ids.map((id) => ({ id, kind: "question" as const })) } };
+/** The second read agrees with the first: a heading or page furniture is boilerplate, and a passage the first read never answered is a question. */
+function stubCheck(input: QuestionCheckerInput, firstRead: ReadonlyMap<string, string>) {
+  const kindOf = (id: string) => {
+    const k = firstRead.get(id) ?? "question";
+    return (k === "heading" || k === "furniture" ? "boilerplate" : k) as "question" | "instruction" | "boilerplate";
+  };
+  return { status: "ok" as const, failure: null, result: { passages: input.passage_ids.map((id) => ({ id, kind: kindOf(id) })) } };
 }

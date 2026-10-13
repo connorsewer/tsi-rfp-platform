@@ -1,14 +1,82 @@
 {
   "task_id": "AI-TASK-037",
   "task_version": "1.0.0",
-  "prompt_hash": "9f60ae4ee2f2cade649c6f0ef020a98f1df496bf1e5fada4d244bca7b3405731",
+  "prompt_hash": "b4818b0f9c5205940df8394a9b48c5b06afe2ae2e24267e3418117b2463eecd2",
   "provider": "openai",
-  "recorded_at": "2026-10-13T21:47:46.249Z",
-  "cost_usd": 0.002086425,
+  "recorded_at": "2026-10-13T22:20:27.196Z",
+  "cost_usd": 0.00252105,
   "output": {
     "status": "ok",
     "result": {
       "passages": [
+        {
+          "id": "P1",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P2",
+          "kind": "instruction"
+        },
+        {
+          "id": "P4",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P5",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P6",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P7",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P8",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P9",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P10",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P11",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P12",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P13",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P14",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P15",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P16",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P17",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P19",
+          "kind": "boilerplate"
+        },
         {
           "id": "P20",
           "kind": "boilerplate"
@@ -22,12 +90,16 @@
           "kind": "boilerplate"
         },
         {
+          "id": "P23",
+          "kind": "boilerplate"
+        },
+        {
           "id": "P24",
           "kind": "question"
         },
         {
           "id": "P25",
-          "kind": "boilerplate"
+          "kind": "instruction"
         },
         {
           "id": "P26",
@@ -38,12 +110,16 @@
           "kind": "instruction"
         },
         {
+          "id": "P28",
+          "kind": "boilerplate"
+        },
+        {
           "id": "P29",
           "kind": "boilerplate"
         },
         {
           "id": "P30",
-          "kind": "boilerplate"
+          "kind": "instruction"
         },
         {
           "id": "P31",
@@ -54,8 +130,16 @@
           "kind": "instruction"
         },
         {
-          "id": "P36",
+          "id": "P34",
           "kind": "boilerplate"
+        },
+        {
+          "id": "P35",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P36",
+          "kind": "instruction"
         },
         {
           "id": "P37",
@@ -187,7 +271,7 @@
         },
         {
           "id": "P70",
-          "kind": "instruction"
+          "kind": "boilerplate"
         },
         {
           "id": "P71",
@@ -234,6 +318,10 @@
           "kind": "question"
         },
         {
+          "id": "P83",
+          "kind": "boilerplate"
+        },
+        {
           "id": "P84",
           "kind": "instruction"
         },
@@ -262,6 +350,14 @@
           "kind": "question"
         },
         {
+          "id": "P92",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P93",
+          "kind": "boilerplate"
+        },
+        {
           "id": "P94",
           "kind": "boilerplate"
         },
@@ -284,14 +380,6 @@
         {
           "id": "P99",
           "kind": "boilerplate"
-        },
-        {
-          "id": "P100",
-          "kind": "instruction"
-        },
-        {
-          "id": "P102",
-          "kind": "instruction"
         }
       ]
     },

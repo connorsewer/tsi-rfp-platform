@@ -6,6 +6,7 @@ CREATE TABLE `requirement_reads` (
 	`passage_count` integer NOT NULL,
 	`accounted` integer NOT NULL,
 	`unaccounted_ids` text DEFAULT '[]' NOT NULL,
+	`furniture_ids` text DEFAULT '[]' NOT NULL,
 	`by_kind` text DEFAULT '{}' NOT NULL,
 	`disagreements` integer DEFAULT 0 NOT NULL,
 	`refused` integer DEFAULT 0 NOT NULL,

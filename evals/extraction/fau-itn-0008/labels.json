@@ -114,6 +114,7 @@
     { "id": "sow-x36", "label": null, "text": "Maintain provider demographic and credential records" },
     { "id": "sow-x37", "label": null, "text": "Update provider information with payers as needed" },
     { "id": "sow-x38", "label": null, "text": "Monitor license, certification, and malpractice insurance expiration dates" },
+    { "id": "sow-x38a", "label": null, "text": "Billing data will be submitted to the billing company" },
     { "id": "sow-x39", "label": null, "text": "Protect confidential patient and provider information" },
     { "id": "sow-x40", "label": null, "text": "Maintain audit trails and documentation" },
     { "id": "sow-x41", "label": null, "text": "Report potential breaches or compliance concerns immediately" },

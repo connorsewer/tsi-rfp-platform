@@ -109,6 +109,9 @@ function common<T>(values: T[]): T | undefined {
  * package.md Requirements. The table fills the page; a row opens its detail docked under it,
  * so the evidence panel stays free for the citation. A gate row carries the disposition form.
  */
+/** What the other read called a row that stays a question, as words in "the other as …". */
+const OTHER_READ: Record<string, string> = { instruction: "an instruction", boilerplate: "boilerplate", heading: "a heading", furniture: "page furniture" };
+
 export function RequirementsView({
   rfpId,
   data,
@@ -479,7 +482,7 @@ function Detail({
           <p className="text-meta text-muted-foreground">{meta.join(" · ")}</p>
           {row.reads_differ && (
             <p className="max-w-measure border-l-2 border-gov-unverified-border pl-3 text-table text-pretty">
-              <b className="font-semibold text-gov-unverified">Confirm its kind.</b> The two reads of the RFP differ: one read this as a question to answer, the other as {row.reads_differ === "instruction" ? "an instruction" : label(row.reads_differ).toLowerCase()}. It stays a question
+              <b className="font-semibold text-gov-unverified">Confirm its kind.</b> The two reads of the RFP differ: one read this as a question to answer, the other as {OTHER_READ[row.reads_differ] ?? label(row.reads_differ).toLowerCase()}. It stays a question
               until someone {edit ? "saves it or marks its kind" : "who can edit confirms it"}.
             </p>
           )}

@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "c411269b-9ecc-4544-beb9-794bfcf90082",
+  "id": "5069af5a-1b59-4188-9a73-a8b82e86bda9",
   "prevId": "9fe0b00e-cad4-4695-8d4e-6f6f7d4d3388",
   "tables": {
     "accounts": {
@@ -5755,6 +5755,14 @@
         },
         "unaccounted_ids": {
           "name": "unaccounted_ids",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'[]'"
+        },
+        "furniture_ids": {
+          "name": "furniture_ids",
           "type": "text",
           "primaryKey": false,
           "notNull": true,

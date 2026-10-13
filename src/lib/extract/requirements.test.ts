@@ -154,9 +154,9 @@ describe("decomposeRequirements", () => {
       outputs: { "AI-TASK-036": scopeClasses, "AI-TASK-037": { status: "cannot_complete_safely", result: null, failure: { reason_code: "other", summary: "x", missing_inputs: [], required_human_action: "x" } } },
     });
     const r = await decomposeRequirements(db, gateway, rfp_id, "c1");
-    expect(r).toMatchObject({ requirements_written: 3, complete: false, files: [{ unaccounted: 0, read_once: 2 }] });
-    expect(readsOf(db, rfp_id)[0]).toMatchObject({ complete: false, by_kind: { heading: 1, question: 2, read_once: 2 } });
-    expect(readNote(r)).toBe("; 2 rows the second read didn't reach; read again to check");
+    expect(r).toMatchObject({ requirements_written: 3, complete: false, files: [{ unaccounted: 0, read_once: 3 }] });
+    expect(readsOf(db, rfp_id)[0]).toMatchObject({ complete: false, by_kind: { heading: 1, question: 2, read_once: 3 } });
+    expect(readNote(r)).toBe("; 3 rows the second read didn't reach; read again to check");
   });
 
   it("joins a clause the reader cut in two into one row, in the RFP's words", async () => {
@@ -176,7 +176,7 @@ describe("decomposeRequirements", () => {
     const gateway = createExtractStubGateway({
       outputs: {
         "AI-TASK-036": classified([passageClass("P1", { kind: "heading" }), passageClass("P2", { kind: "instruction" }), passageClass("P3")]),
-        "AI-TASK-037": { status: "ok", failure: null, result: { passages: [{ id: "P2", kind: "question" }, { id: "P3", kind: "boilerplate" }] } },
+        "AI-TASK-037": { status: "ok", failure: null, result: { passages: [{ id: "P1", kind: "boilerplate" }, { id: "P2", kind: "question" }, { id: "P3", kind: "boilerplate" }] } },
       },
     });
     const r = await decomposeRequirements(db, gateway, rfp_id, "c1");
@@ -188,8 +188,29 @@ describe("decomposeRequirements", () => {
     ]);
     // The second read is shown the passages without what the first read said.
     const check = gateway.calls.find((c) => c.task_id === "AI-TASK-037")!;
-    expect((check.input as { passage_ids: string[] }).passage_ids).toEqual(["P2", "P3"]);
-    expect((check.input as { passages: { text: string } }).passages.text).toBe("[P2; line 3; list item; no. 1] 1. Describe your approach.\n[P3; line 4; list item; no. 2] 2. Name your tooling.");
+    // It reads headings too, so a heading that is really a question still reaches a person.
+    expect((check.input as { passage_ids: string[] }).passage_ids).toEqual(["P1", "P2", "P3"]);
+    expect((check.input as { passages: { text: string } }).passages.text).toContain("[P2; line 3; list item; no. 1] 1. Describe your approach.\n[P3; line 4; list item; no. 2] 2. Name your tooling.");
+  });
+
+  it("never lets the first read hide a passage as furniture: a question the second read finds becomes a row, the rest are listed", async () => {
+    const { db, rfp_id } = setup();
+    addTextFile(db, rfp_id, "RFP.txt", SCOPE);
+    const gateway = createExtractStubGateway({
+      outputs: {
+        "AI-TASK-036": classified([passageClass("P1", { kind: "furniture" }), passageClass("P2", { kind: "furniture" }), passageClass("P3")]),
+        "AI-TASK-037": { status: "ok", failure: null, result: { passages: [{ id: "P1", kind: "boilerplate" }, { id: "P2", kind: "question" }, { id: "P3", kind: "question" }] } },
+      },
+    });
+    const r = await decomposeRequirements(db, gateway, rfp_id, "c1");
+    expect(rowsOf(db, rfp_id).map((x) => [x.kind, x.second_read_kind, x.requirement_text])).toEqual([
+      ["question", "furniture", "Describe your approach."],
+      ["question", null, "Name your tooling."],
+    ]);
+    expect(r.disagreements).toBe(1);
+    const [read] = readsOf(db, rfp_id);
+    expect(read.furniture_ids).toHaveLength(1);
+    expect(read.complete).toBe(true);
   });
 
   it("links a row read before passages existed by its words, rather than adding it again", async () => {
@@ -274,6 +295,26 @@ describe("parts and checks (pure)", () => {
     expect(accepted.get("P2")!.parent).toBe("P1");
     expect(accepted.get("P3")).toMatchObject({ parent: null, continues: null });
     expect(refused).toBe(4);
+  });
+
+  it("refuses a join that would merge what the RFP keeps apart: a numbered item, onto a heading, or across parents", () => {
+    const ids = ["P1", "P2", "P3", "P4", "P5", "P6"];
+    const { accepted, refused } = checkClasses(
+      ids,
+      new Set(),
+      [
+        // Answered out of order: the join is checked once every answer is in.
+        passageClass("P3", { parent: "P1", continues: "P2" }),
+        passageClass("P1", { kind: "heading" }),
+        passageClass("P2", { parent: "P1" }),
+        passageClass("P4", { parent: "P1", continues: "P3" }), // carries its own number "2"
+        passageClass("P5", { continues: "P1" }), // onto a heading
+        passageClass("P6", { parent: "P5", continues: "P4" }), // under a different parent
+      ],
+      new Map([["P2", "1"], ["P4", "2"]]),
+    );
+    expect(ids.map((id) => accepted.get(id)!.continues)).toEqual([null, null, "P2", null, null, null]);
+    expect(refused).toBe(3);
   });
 
   it("follows joins back to the passage a row starts at", () => {

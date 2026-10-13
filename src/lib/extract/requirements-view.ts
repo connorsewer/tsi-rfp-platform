@@ -109,6 +109,9 @@ export interface FileReadView {
   unaccounted: Array<{ where: string; text: string }>;
   /** Passages not read beyond the ones listed. */
   more_unread: number;
+  /** Passages the read called page furniture and listed no row for, where they are and how they start. */
+  furniture: Array<{ where: string; text: string }>;
+  more_furniture: number;
   /** Rows the second read didn't reach. */
   read_once: number;
   complete: boolean;
@@ -291,21 +294,26 @@ export function fileReads(db: Db, rfp_id: string): FileReadView[] {
       .all()
       .map((f) => [f.id, f.name ?? f.display] as const),
   );
-  const unreadIds = [...latest.values()].flatMap((r) => r.unaccounted_ids.slice(0, UNREAD_SHOWN));
+  const unreadIds = [...latest.values()].flatMap((r) => [...r.unaccounted_ids.slice(0, UNREAD_SHOWN), ...r.furniture_ids.slice(0, UNREAD_SHOWN)]);
   const passages = new Map(unreadIds.length ? db.select().from(document_passages).where(inArray(document_passages.passage_id, unreadIds)).all().map((p) => [p.passage_id, p] as const) : []);
   return [...latest.values()]
     .filter((r) => names.has(r.package_item_id))
     .map((r) => {
-      const shown = r.unaccounted_ids.slice(0, UNREAD_SHOWN).flatMap((id) => {
-        const p = passages.get(id);
-        return p ? [{ where: p.page ? `page ${p.page}` : readableLocator(p.locator), text: p.text.length > 140 ? `${p.text.slice(0, 139)}…` : p.text }] : [];
-      });
+      const listed = (ids: string[]) =>
+        ids.slice(0, UNREAD_SHOWN).flatMap((id) => {
+          const p = passages.get(id);
+          return p ? [{ where: p.page ? `page ${p.page}` : readableLocator(p.locator), text: p.text.length > 140 ? `${p.text.slice(0, 139)}…` : p.text }] : [];
+        });
+      const shown = listed(r.unaccounted_ids);
+      const furniture = listed(r.furniture_ids);
       return {
         name: names.get(r.package_item_id)!,
         passages: r.passage_count,
         accounted: r.accounted,
         unaccounted: shown,
         more_unread: r.unaccounted_ids.length - shown.length,
+        furniture,
+        more_furniture: r.furniture_ids.length - furniture.length,
         read_once: r.by_kind.read_once ?? 0,
         complete: r.complete,
         message: r.message,

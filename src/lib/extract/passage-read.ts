@@ -91,30 +91,37 @@ export interface Checked<T> {
 
 /**
  * The first read's answers, checked against the part: an answer for an id the part didn't hold, or a
- * second answer for one, is refused; a parent outside the part and the headings above it, or a
- * `continues` that doesn't point back at an earlier passage of the part, is cleared and counted. Pure.
+ * second answer for one, is refused; a parent outside the part and the headings above it is cleared
+ * and counted. So is a `continues` that would merge what the RFP keeps apart: one that doesn't point
+ * back at an earlier passage of the part, from a passage carrying its own buyer number, onto a
+ * heading, or onto a passage under a different parent. `labels` is each id's buyer number. Pure.
  */
-export function checkClasses(ids: string[], above: ReadonlySet<string>, answers: PassageClass[]): Checked<PassageClass> {
+export function checkClasses(ids: string[], above: ReadonlySet<string>, answers: PassageClass[], labels: ReadonlyMap<string, string | null> = new Map()): Checked<PassageClass> {
   const order = new Map(ids.map((id, i) => [id, i] as const));
   const accepted = new Map<string, PassageClass>();
   let refused = 0;
   for (const a of answers) {
-    const at = order.get(a.id);
-    if (at === undefined || accepted.has(a.id)) {
+    if (!order.has(a.id) || accepted.has(a.id)) {
       refused++;
       continue;
     }
-    let { parent, continues } = a;
+    let parent = a.parent;
     if (parent !== null && (parent === a.id || !(order.has(parent) || above.has(parent)))) {
       parent = null;
       refused++;
     }
-    if (continues !== null && !((order.get(continues) ?? Infinity) < at)) {
-      continues = null;
+    const heading_level = a.kind === "heading" ? (a.heading_level ?? 1) : null;
+    accepted.set(a.id, { ...a, parent, heading_level });
+  }
+  // Every answer is in before a join is checked, so the order the model answered in doesn't matter.
+  for (const [id, c] of accepted) {
+    if (c.continues === null) continue;
+    const target = accepted.get(c.continues);
+    const ok = target !== undefined && order.get(c.continues)! < order.get(id)! && !labels.get(id) && target.kind !== "heading" && target.parent === c.parent;
+    if (!ok) {
+      accepted.set(id, { ...c, continues: null });
       refused++;
     }
-    const heading_level = a.kind === "heading" ? (a.heading_level ?? 1) : null;
-    accepted.set(a.id, { ...a, parent, continues, heading_level });
   }
   return { accepted, refused };
 }
