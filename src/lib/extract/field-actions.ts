@@ -31,12 +31,12 @@ const fieldOn = (db: Db, i: { rfp_id: string; extracted_field_id: string }) => {
  * WO-ask step 3 (2c): confirming a field on Ask's card. The card shows Ask's wording of the value beside the words the reader
  * found it in (the field's source references, from the buyer's file), so the person checks one against the other.
  */
-function confirmPreview(db: Db, i: { rfp_id: string; extracted_field_id: string; human_value: string }): ActionPreview | ActionRefusal {
+function confirmPreview(db: Db, actor_id: string, i: { rfp_id: string; extracted_field_id: string; human_value: string }): ActionPreview | ActionRefusal {
   const row = fieldOn(db, i);
   if (!row) return refuse("invalid_input", "That extracted field is gone.");
   if (!i.human_value.trim()) return refuse("invalid_input", "Enter the value you are confirming.");
   const quotes = row.source_reference_ids
-    .map((id) => referenceOf(db, id))
+    .map((id) => referenceOf(db, id, actor_id))
     .filter((q): q is SourceQuote => !!q)
     .slice(0, PASSAGES);
   return {
@@ -87,7 +87,7 @@ export const FIELD_ACTIONS = {
     person: [],
     wording: [{ name: "human_value", label: "Value", kind: "line" }],
     ownSource: true,
-    preview: (i, { db }) => confirmPreview(db, i),
+    preview: (i, { db, principal }) => confirmPreview(db, principal.actor_id, i),
     rfp: (i) => i.rfp_id,
     run: (i, { db, principal }): Said => {
       // The closed check reads the RFP the input names, so the field has to be that RFP's.

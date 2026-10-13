@@ -159,13 +159,13 @@ const sameVersions = (a: Record<string, number | string> | null, b: Record<strin
 /**
  * WO-ask step 3 (2c, review H2a): the words an always-human card's wording came from, read from the record: the act's own
  * (its preview's `quotes`), then the record Ask named (`source`, or "message" for the person's message on the card's turn).
- * Null when Ask named one that holds no words. Read the same way when the card is made, drawn and pressed, so the words
- * beside Ask's wording can't drift between them (review addition 1).
+ * Null when Ask named one that holds no words, or one of a practice RFP the card's maker can't see. Read the same way, as the
+ * maker, when the card is made, drawn and pressed, so the words beside Ask's wording can't drift between them (review addition 1).
  */
-function quotesOf(db: Db, drawn: ActionPreview, source: string | null, turn_id: string | undefined): SourceQuote[] | null {
+function quotesOf(db: Db, drawn: ActionPreview, source: string | null, turn_id: string | undefined, maker: string): SourceQuote[] | null {
   const own = [...(drawn.quotes ?? [])];
   if (!source) return own;
-  const named = resolveSource(db, source, turn_id);
+  const named = resolveSource(db, source, turn_id, maker);
   return named ? [...own, named] : null;
 }
 
@@ -178,7 +178,7 @@ const storedWording = (preview: unknown): { quotes: SourceQuote[]; source: strin
 /** Whether the words a card's wording came from still read as the card showed them. */
 function sameWording(db: Db, card: Card, drawn: ActionPreview): boolean {
   const stored = storedWording(card.preview);
-  const now = quotesOf(db, drawn, stored.source, card.batch_id);
+  const now = quotesOf(db, drawn, stored.source, card.batch_id, card.created_by);
   return !!now && now.length === stored.quotes.length && now.every((q, i) => sameQuote(q, stored.quotes[i]));
 }
 
@@ -215,7 +215,7 @@ export async function mintCard<S extends z.ZodType>(
     if (isActionRefusal(drawn)) return drawn;
     // 2c (review H2a): words that are the record go on the card only beside the words they came from, read from the record.
     const source = def.wording ? (opts.source ?? null) : null;
-    const quotes = def.wording ? quotesOf(db, drawn, source, principal.turn_id ?? principal.correlation_id) : null;
+    const quotes = def.wording ? quotesOf(db, drawn, source, principal.turn_id ?? principal.correlation_id, principal.actor_id) : null;
     if (def.wording && !quotes?.length) return refusal("card_no_source", { own: !!def.ownSource });
     const card: Sealed = {
       proposed_change_id: randomUUID(),
@@ -542,7 +542,7 @@ async function fresh(db: Db, on: Principal, principal: Principal, card: Card, de
   if (isActionRefusal(drawn)) return refuse("moved_on", drawn.message);
   // A fresh card shows its wording beside the words of the same source, as they read now.
   const source = def.wording ? storedWording(card.preview).source : null;
-  const quotes = def.wording ? quotesOf(db, drawn, source, card.batch_id) : null;
+  const quotes = def.wording ? quotesOf(db, drawn, source, card.batch_id, card.created_by) : null;
   if (def.wording && !quotes?.length) return refusal("card_source_gone");
   const next: Sealed = {
     proposed_change_id: randomUUID(),

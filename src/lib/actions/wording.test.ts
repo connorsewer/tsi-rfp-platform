@@ -82,11 +82,26 @@ async function minted(db: ReturnType<typeof setup>["db"], input: Record<string, 
 describe("the words a card's wording came from", () => {
   it("are read from the record Ask names, or from the person's own message, never from Ask's text", () => {
     const { db, line, file } = setup();
-    expect(resolveSource(db, line, TURN)).toMatchObject({ words: "Proposals are due October 30 at 2 p.m. Central.", label: "Addendum 2.pdf", detail: "page 3", outside: "buyer_file", ref: { source_object_type: "package_item", source_object_id: file, locator_type: "page", locator_value: "3" } });
-    expect(resolveSource(db, MESSAGE, TURN)).toMatchObject({ words: "Dana says the pilot starts in March. Record it.", label: "your message" });
-    expect(resolveSource(db, MESSAGE, TURN)).not.toHaveProperty("outside");
-    expect(resolveSource(db, "no-such-record", TURN)).toBeNull();
-    expect(resolveSource(db, MESSAGE, "another-turn")).toBeNull();
+    expect(resolveSource(db, line, TURN, "joanna.neal")).toMatchObject({ words: "Proposals are due October 30 at 2 p.m. Central.", label: "Addendum 2.pdf", detail: "page 3", outside: "buyer_file", ref: { source_object_type: "package_item", source_object_id: file, locator_type: "page", locator_value: "3" } });
+    expect(resolveSource(db, MESSAGE, TURN, "joanna.neal")).toMatchObject({ words: "Dana says the pilot starts in March. Record it.", label: "your message" });
+    expect(resolveSource(db, MESSAGE, TURN, "joanna.neal")).not.toHaveProperty("outside");
+    expect(resolveSource(db, "no-such-record", TURN, "joanna.neal")).toBeNull();
+    expect(resolveSource(db, MESSAGE, "another-turn", "joanna.neal")).toBeNull();
+  });
+
+  it("are nothing on a practice RFP the person can't see, as the RFP itself is (D-132)", () => {
+    const { db, rfp_id, line } = setup();
+    const ref = db
+      .insert(S.source_references)
+      .values({ source_object_type: "package_item", source_object_id: db.select().from(S.package_items).get()!.package_item_id, locator_type: "page", locator_value: "3", evidence_text: "Proposals are due October 30.", captured_by: "extract.run" })
+      .returning()
+      .get().source_reference_id;
+    db.insert(S.practice_rfps).values({ rfp_id, actor_id: "joanna.neal" }).run();
+    expect(resolveSource(db, line, TURN, "joanna.neal")).not.toBeNull();
+    expect(resolveSource(db, ref, TURN, "joanna.neal")).not.toBeNull();
+    for (const source of [line, ref]) expect(resolveSource(db, source, TURN, "neil.ortiz"), source).toBeNull();
+    db.update(S.practice_rfps).set({ retired_at: new Date().toISOString() }).run();
+    expect(resolveSource(db, line, TURN, "joanna.neal")).toBeNull();
   });
 });
 

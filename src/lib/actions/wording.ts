@@ -3,6 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import type { LOCATOR_TYPE, SOURCE_OBJECT_TYPE } from "@/lib/domain/enums";
 import { ask_parts, content_items, document_chunks, package_items, proposed_changes, requirements, response_items, source_references } from "@/lib/domain/schema";
 import type { UntrustedSource } from "@/lib/ask/untrusted";
+import { hiddenRfp } from "@/lib/shell/missing";
 import { clipAtWord } from "@/lib/text/clip";
 
 /**
@@ -34,9 +35,11 @@ const clipped = (text: string | null | undefined) => (text?.trim() ? clipAtWord(
 
 /**
  * The words `source` names, read as things stand: a line of an RFP's file, a source reference, a question (the buyer's words),
- * a library entry, an answer, or the person's message on `turn_id`. Null when it names nothing that holds words.
+ * a library entry, an answer, or the person's message on `turn_id`. Null when it names nothing that holds words, or a record
+ * of a practice RFP `actor_id` can't see (D-132: it reads as never there), whatever led Ask to it.
  */
-export function resolveSource(db: Db, source: string, turn_id: string | undefined): SourceQuote | null {
+export function resolveSource(db: Db, source: string, turn_id: string | undefined, actor_id: string): SourceQuote | null {
+  const seen = (rfp_id: string | null | undefined) => !rfp_id || !hiddenRfp(db, rfp_id, actor_id);
   if (source === MESSAGE) {
     if (!turn_id) return null;
     const said = db
@@ -61,19 +64,19 @@ export function resolveSource(db: Db, source: string, turn_id: string | undefine
     .where(eq(document_chunks.chunk_id, id))
     .get();
   if (line) {
-    const words = clipped(line.text);
+    const words = seen(line.rfp_id) ? clipped(line.text) : null;
     return words
       ? { words, label: line.name, detail: `${line.kind} ${line.at}`, href: `/rfps/${line.rfp_id}/package`, outside: "buyer_file", ref: { source_object_type: "package_item", source_object_id: line.file, locator_type: line.kind, locator_value: line.at } }
       : null;
   }
 
-  const ref = referenceOf(db, id);
-  if (ref) return ref;
+  const ref = referenceOf(db, id, actor_id);
+  if (ref !== undefined) return ref;
 
   const question = db.select({ id: requirements.requirement_id, rfp_id: requirements.rfp_id, label: requirements.source_label, ordinal: requirements.ordinal, text: requirements.requirement_text, refs: requirements.source_reference_ids }).from(requirements).where(eq(requirements.requirement_id, id)).get();
   if (question) {
-    const words = clipped(question.text);
-    const at = question.refs.length ? referenceOf(db, question.refs[0]) : null;
+    const words = seen(question.rfp_id) ? clipped(question.text) : null;
+    const at = question.refs.length ? referenceOf(db, question.refs[0], actor_id) : null;
     return words && at ? { ...at, words, label: `Question ${question.label ?? `#${question.ordinal + 1}`}`, href: `/rfps/${question.rfp_id}/drafting?requirement=${question.id}` } : null;
   }
 
@@ -85,7 +88,7 @@ export function resolveSource(db: Db, source: string, turn_id: string | undefine
 
   const answer = db.select({ id: response_items.response_item_id, rfp_id: response_items.rfp_id, requirement_id: response_items.requirement_id, version: response_items.version, text: response_items.response_text, label: requirements.source_label }).from(response_items).leftJoin(requirements, eq(requirements.requirement_id, response_items.requirement_id)).where(eq(response_items.response_item_id, id)).get();
   if (answer) {
-    const words = clipped(answer.text);
+    const words = seen(answer.rfp_id) ? clipped(answer.text) : null;
     return words
       ? { words, label: answer.label ? `Answer to ${answer.label}` : "An answer", detail: `version ${answer.version}`, href: `/rfps/${answer.rfp_id}/drafting?requirement=${answer.requirement_id}`, ref: { source_object_type: "other", source_object_id: answer.id, locator_type: "record_field", locator_value: "response_text" } }
       : null;
@@ -93,13 +96,18 @@ export function resolveSource(db: Db, source: string, turn_id: string | undefine
   return null;
 }
 
-/** A source reference into one of an RFP's files, with the words it holds: the reader's passage for a field it read. */
-export function referenceOf(db: Db, id: string): SourceQuote | null {
+/**
+ * A source reference into one of an RFP's files, with the words it holds: the reader's passage for a field it read. Undefined
+ * when no source reference has that id; null when one does but holds no words `actor_id` may read.
+ */
+export function referenceOf(db: Db, id: string, actor_id: string): SourceQuote | null | undefined {
   const r = db.select().from(source_references).where(eq(source_references.source_reference_id, id)).get();
-  if (!r || r.source_object_type !== "package_item") return null;
+  if (!r) return undefined;
+  if (r.source_object_type !== "package_item") return null;
   const words = clipped(r.evidence_text);
   if (!words) return null;
   const file = db.select({ name: package_items.normalized_display_name, rfp_id: package_items.rfp_id }).from(package_items).where(inArray(package_items.package_item_id, [r.source_object_id])).get();
+  if (file && hiddenRfp(db, file.rfp_id, actor_id)) return null;
   return {
     words,
     label: file?.name ?? "An RFP file",
