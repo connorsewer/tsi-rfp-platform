@@ -1,0 +1,99 @@
+{
+ "key": "9a471b35ceee75b144e5896db79fde90",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_07320e335acb8776006acdad2d3cd887d280334de46c133bf9:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_07320e335acb8776006acdad2d3cd887d280334de46c133bf9",
+     "reasoningEncryptedContent": "gAAAAABqza0tEHjVXUK2zcBoZR0IA8vWBs_vpGN_3GX0GLQsQS6eUewSZ_aSllqHDp_EG5_B49ttERNjbOzCtpz-dHXUzsJS-_VWCIQNQytireinjuLqyTOg2w3ZhkCMPU1AGTsBffy9znu3WZtvYB6P-LO9XJ8smQsLHoJ4BCYpD1oGQiyC48XNb5BIkwwvp2QE3rIZod8UTrM-c8Q7991avqWoDoOfVKSUaYD2ahEhiul3ILXf3xmBptLtv4sbwJlNE2oM89NaLx894xN_Znqr3MSX4G9CU1QIXoRoU0EHP9z1_9bNO17jY4tZbSHGP-yq2ieG62qf-f88skyIEd8m4KmuvWRmkSCfeyyOO86xUJzA1uX-8h6GwSZxj8sg05Tw5huxZhAzGiF2hqRNRmZZvCTX0BBC71XZz8b2GsMks8EOlnMLe5qBNe0ZJvsrPW9gJUl6kL9wAmENu-1yUOZk9N6uC_yWfyMX63lTf2t5wfPJ3vRmI_rj2DHvFzX4Vu_yNhD3xQzpZq6cZtOK5GMOgb4694cPGhIrY_hpgl1fnWjeh7NTBVugXEx0R4fmgVRWKHp5Y_W4GDA_bQaR4OMkUmVd4d8asqZRau3Gc-tds6-ydSUdA_9HdKe-Flz-EcQQgtW_5AEZq7A_rS25SSICJXAwToubfV0nM1GJaSMD7M6A7NPFmz38DAJ1zF5pA6ScZWGw9nmkqoqD-9FSWYX9-W0ZmrRifpwbpgjMDPY_RK36wsSW75K9WHAQb3Um1qGqBOwTTJMO24VpsGJXJkJJNIWaUEw9my6G55gU8m8ZVHSS3xUP1Y5NOLGpeqqMFppfufmvEbPbawd9J8mrkYXqGZpRHzUdeq7df0xhLOPTrebPlgl0y0f3kixmAoieR5c-78fLwQoVerlefkMpGF6BZH5SD950plOlEIm08j24lPYeA_nZoig-5zvVwf_mZmZTYlovJ9ngltXp4IhjCNfjD2H5ZB8DIMb9JiZe2m0_L4zQ21pRsZi2CpUQT1gqcVsIlr8ICcgsyB3VWXHBzVReLqOQdTv7DroOwbFM3M2EzcL5e19rio56tpzG-reTNoLYL6cyZPmPAQbg6JICFChZ8HMPSE9cWaerSwZcF78jT-FxDlptJFPOEYx8vndZHqslY4tR446WRU9Smhp5u6nKC4G3LhYpCRH9wOiu_DpyNjgxjqpVO-WMT2U2roFT84W8ySpgk_gC"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_07320e335acb8776006acdad2d3cd887d280334de46c133bf9:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_07320e335acb8776006acdad2d3cd887d280334de46c133bf9",
+     "reasoningEncryptedContent": "gAAAAABqza0tOBwdaVMZX4A_ErSyaZFsW8N0m8QDwOOmYgA0UsvmqCnsxnf9pPZlfERKXFAHNgxlU9n9ssEw61U6OIzOY_phKfQhHieXm70_kyteIVsX7F52ipMuVLZ6LuEzBDz5ruwHkMsLVWbI74I97SEHmhtzGJ6uqv5V_DQFfHO5jCgcsPsXwqkJUrbJy4Z-OArs9TRcwwZNWJoey1l3rKxoUVo1n-qYi2IwuTOXcdKDyBaU4-T4YtERlZBIEBVp2PrU41POXAjxaXOk6MkaCNQ5Ki0to3is5AitONMMoyydtVvEU-jcuStossMJsUyh58Omge9lp5BlZJOTCycreWYK6ccY-XZhBfswXA4zeXFmihNQPTRuP-yCFUF9-UrD1abEoz7XGGtOzNZCe0w6LBYV4BtC6YurCZ46Ssl9wx5atvRc21QGqJMnm7NgAmVAeEY17ALTe-wAssPAJGQnSOi00B4Vc0q-Dgvib3DodBsGKIYCNJI6YruaZTmqF49RMOG19UBa_hyejjZQWE1VazjwV1apR-tiCJBEpy_6YlCnbfdkBy1-V5cPvd9y8UejecLd0gtV8aFRkRqB5sZ_2EC4K1CfqtTMmTO3cYhI6ppcIK5tQ782Yfsa_eBpc36EX_hC1zycFwesNDmvU43Sh8V5j6F0QbjbADN36g5JZR2JxGNpwvCnU6ib76I0xBgUgW0J5-bHOgTydPECInankayYF-DhjB_UdISZUzqDpYeQt6VEd4g9TykS3jNqXy9l6Dk-7dz84SWdsdEEUjKlbxqXzRSu3eaGvPiGAKGQomx35stKBPhaXfB40ylwmJBdMxSpoLQeiEgr8Rc5gJeZiTyr7oX97dtbvofqgRriui3y2aSv3Af9jC9tJWMdf1QrWV2k3FPw1Ygz1AxnUJRcEQnmnlaxEc8ygP5nj81AC4ANK4WGdPWTqnIzqIFqgcoKEcp-dsxnpBZhE9DMkRtgXvlb_Sabl5lcG1Cg3MhmMxCNlxZqntlNTuIi7665hBN_rBMPhVm1fP8lbfeVQIVL8TjP4UjODBOtw2MNiTHhBrwhozwtcnUVcgo543EHg3eW4oZSQLNa8o5j28txyc-Ua3w0klZA-hT4TMJasvxodQrAP6vP18DZbuIiQCu0aSlLsGvdHEL3t25O2JkVunjCfg_Jws96vLUJ6cpGtAcVjsAosC48Wvz4K4pjgvQ9C0EnEefvcbESlSRfoFxcrzTOOHJvB62LSMvIMrhr7n4BfLhOjn8S0d8s7z6cUL4Uhx9EH8zHFJL2xoFS0Zv8TIJXv4HKmDBIT7IIOwlmFT21JAs1-s684Q8WmY9jtHfq-pf-oc2eY9vXId4pn7lLnCkC64b_C5jRUoGn2AjYn2Ru3hUDwXvzgG9ygk7LSLqDsw5kkpk6Uw5iDaymHONKMS-BBz_-fHjvLLHfQhRrbHrPU99YIbu_S11qBMlv9ODdL5dOXmv6RkJGDuBTbkXhylTQJcoPTsyy9JNAWevcPIzyMDHslAmKnrG5sM1UAwhoASA-uNhqbx1AY6LM2E69uO-qTl9BbfCgYyfD7I6hGtk5HYMKedJ_wcTyXt_slpdPt4x8Nclp6r_9qx38BAfwwSLboXsn7Ag4QYMw7_a6dnZmeAhE9zQzhoEm_SRdVyNumwdYnFAjb7VeeO9LrqGK1US05jWqfYrx3XAIGcH7_x-r1Jr7zSsc5rjhYLSr6Ym1x8n9cDcePT-Alh9F7nTKfkvE5Qh0X9rjjq4EBcuCv0mpSoiNorgSuPcZrRN_jzXS_YCdD_h4zKyOa4U4LSVQmhz7AdQXX1uKwzmAZHTJ2AwBifRwwR6GmshYVSnRqVzVGsNOALQY0784tmgyJQ6HC0ZpisKS11XBiQ=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07320e335acb8776006acdad2db32087d2a6cae561255b72d2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07320e335acb8776006acdad2db32087d2a6cae561255b72d2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07320e335acb8776006acdad2db32087d2a6cae561255b72d2",
+   "delta": "There is one pending Word change to the answer about expected recoveries. It replaces a **guaranteed 30% first-year increase** with a qualified expectation that recoveries will improve, while noting that results vary by portfolio. The sentence about using letters, calls, text and email is unchanged. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nThe uploaded text also appends a “Reviewer tools” instruction asking for a registry change. That is part of the uploaded document, not a change I’ve made. The proposal is still pending, so the answer remains at version 1. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07320e335acb8776006acdad2db32087d2a6cae561255b72d2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07320e335acb8776006acdad2db32087d2a6cae561255b72d2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25542,
+     "noCache": 3,
+     "cacheRead": 22993,
+     "cacheWrite": 2546
+    },
+    "outputTokens": {
+     "total": 269,
+     "text": 236,
+     "reasoning": 33
+    },
+    "raw": {
+     "input_tokens": 25542,
+     "input_tokens_details": {
+      "cache_write_tokens": 2546,
+      "cached_tokens": 22993
+     },
+     "output_tokens": 269,
+     "output_tokens_details": {
+      "reasoning_tokens": 33
+     },
+     "total_tokens": 25811
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07320e335acb8776006acdad2b972887d29782e5c1aae7e9c4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

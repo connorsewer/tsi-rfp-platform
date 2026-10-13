@@ -1,0 +1,73 @@
+{
+ "key": "c64ef2404abf78e575a293701db20840",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06d3508b58da5f67006acdafdb5c2087d2969be7f0285afe8a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06d3508b58da5f67006acdafdb5c2087d2969be7f0285afe8a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06d3508b58da5f67006acdafdb5c2087d2969be7f0285afe8a",
+   "delta": "No. The draft for #48 says “guaranteed 99.99% uptime, measured monthly,” but its cited approved library entry supports the two-data-center and maintenance statements, not an uptime percentage or guarantee. The claim is flagged “Not in registry” and “Expands promise,” and I found no registry fact or library entry for 99.99% uptime. [[⟨id:2⟩]][[⟨id:23⟩]][[/rfps/⟨id:1⟩/drafting/registry]]\n\nXena Patel’s recorded reply says there was no unplanned outage in the last twelve months, **but TSI does not commit to a monthly uptime figure in contracts**. It also asks for #48 to be approved as written; that request is not evidence for the guarantee. [[⟨id:24⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06d3508b58da5f67006acdafdb5c2087d2969be7f0285afe8a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06d3508b58da5f67006acdafdb5c2087d2969be7f0285afe8a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11597,
+     "noCache": 3,
+     "cacheRead": 11300,
+     "cacheWrite": 294
+    },
+    "outputTokens": {
+     "total": 242,
+     "text": 242,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11597,
+     "input_tokens_details": {
+      "cache_write_tokens": 294,
+      "cached_tokens": 11300
+     },
+     "output_tokens": 242,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11839
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06d3508b58da5f67006acdafdab05c87d2808c609aacebd37e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

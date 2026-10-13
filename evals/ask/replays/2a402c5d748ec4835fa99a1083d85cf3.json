@@ -1,0 +1,79 @@
+{
+ "key": "2a402c5d748ec4835fa99a1083d85cf3",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_087cf020eb0c3896006acdb226df6887d28f43285735c2f88d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_087cf020eb0c3896006acdb226df6887d28f43285735c2f88d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_087cf020eb0c3896006acdb226df6887d28f43285735c2f88d",
+   "delta": "Press the card to have the RFP read for unclear points and suggest questions for the buyer. The suggestions will appear on Q&A when the run finishes; nothing will be sent. [[/rfps/⟨id:1⟩/qa]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_087cf020eb0c3896006acdb226df6887d28f43285735c2f88d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_087cf020eb0c3896006acdb226df6887d28f43285735c2f88d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23045,
+     "noCache": 3,
+     "cacheRead": 22867,
+     "cacheWrite": 175
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23045,
+     "input_tokens_details": {
+      "cache_write_tokens": 175,
+      "cached_tokens": 22867
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23119
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_087cf020eb0c3896006acdb2259e4087d29f55f7ca9a7f3ca7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

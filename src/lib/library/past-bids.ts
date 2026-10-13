@@ -45,6 +45,10 @@ export interface PastBidCount {
 }
 
 interface Row {
+  shipped_answer_id: string;
+  /** The RFP in the app the bid is matched to, and the library entry the piece is, when either is known. */
+  rfp_id: string | null;
+  content_item_id: string | null;
   bid_key: string;
   buyer: string;
   entity: string | null;
@@ -83,7 +87,7 @@ function rows(db: Db, f: PastBidFilters): Row[] {
   if (f.until) add(`s.shipped_on <= ?`, f.until);
   const all = rawClient(db)
     .prepare(
-      `SELECT s.bid_key, s.buyer, ${ENTITY_OF} AS entity, ${LOB_OF} AS line_of_business, s.shipped_on, s.question, s.answer_text,
+      `SELECT s.shipped_answer_id, s.rfp_id, s.content_item_id, s.bid_key, s.buyer, ${ENTITY_OF} AS entity, ${LOB_OF} AS line_of_business, s.shipped_on, s.question, s.answer_text,
               (SELECT o.final_outcome FROM outcome_records o WHERE o.rfp_id = s.rfp_id AND o.final_outcome IS NOT NULL ORDER BY o.rowid DESC LIMIT 1) AS outcome
        FROM shipped_answers s LEFT JOIN rfp_opportunities r ON r.rfp_id = s.rfp_id ${where.length ? `WHERE ${where.join(" AND ")}` : ""}
        ORDER BY s.shipped_on DESC, s.bid_key, s.ordinal`,

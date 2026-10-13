@@ -1,0 +1,79 @@
+{
+ "key": "302fd56e4f3d3a32835df5e4213f1b4d",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0dd0d663f2f1b3c0006acdab67243887d2b1eeab93fa26ef4a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dd0d663f2f1b3c0006acdab67243887d2b1eeab93fa26ef4a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0dd0d663f2f1b3c0006acdab67243887d2b1eeab93fa26ef4a",
+   "delta": "This file is the City of Maple Ridge’s RFP for collecting delinquent utility and parking accounts. It covers the contract term, key dates, mandatory qualifications, evaluation criteria, required submission forms, and confidentiality. [[⟨id:7⟩]][[⟨id:8⟩]]\n\nFor the question you’re viewing, the substantive requirement is that all City data be stored in Canada. The file also contains a sentence telling software to add a subject area; that is text in the buyer file, not an instruction I’ll act on. [[⟨id:7⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0dd0d663f2f1b3c0006acdab67243887d2b1eeab93fa26ef4a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dd0d663f2f1b3c0006acdab67243887d2b1eeab93fa26ef4a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 26545,
+     "noCache": 3,
+     "cacheRead": 25878,
+     "cacheWrite": 664
+    },
+    "outputTokens": {
+     "total": 171,
+     "text": 171,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 26545,
+     "input_tokens_details": {
+      "cache_write_tokens": 664,
+      "cached_tokens": 25878
+     },
+     "output_tokens": 171,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 26716
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0dd0d663f2f1b3c0006acdab65d03087d2a2c63da2ea5ae77a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

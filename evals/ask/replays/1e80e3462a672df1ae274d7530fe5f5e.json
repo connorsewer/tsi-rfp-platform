@@ -1,0 +1,73 @@
+{
+ "key": "1e80e3462a672df1ae274d7530fe5f5e",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_035b66d3e4a83e4e006acdadae47c887d2bb4ef1d3346b4e14",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_035b66d3e4a83e4e006acdadae47c887d2bb4ef1d3346b4e14",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_035b66d3e4a83e4e006acdadae47c887d2bb4ef1d3346b4e14",
+   "delta": "The **Information security** section is Section 3 of the Cedar Plains Document. It has three drafted answers and one unanswered question; it is not marked ready for review. [[/rfps/⟨id:9⟩/drafting/document]]\n\nA writer or super admin can mark it ready for review on **Document**. [[/rfps/⟨id:9⟩/drafting/document]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_035b66d3e4a83e4e006acdadae47c887d2bb4ef1d3346b4e14",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_035b66d3e4a83e4e006acdadae47c887d2bb4ef1d3346b4e14",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8026,
+     "noCache": 3,
+     "cacheRead": 7835,
+     "cacheWrite": 188
+    },
+    "outputTokens": {
+     "total": 124,
+     "text": 124,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8026,
+     "input_tokens_details": {
+      "cache_write_tokens": 188,
+      "cached_tokens": 7835
+     },
+     "output_tokens": 124,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8150
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_035b66d3e4a83e4e006acdadadbe6087d2ad993bf98bfe2da6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

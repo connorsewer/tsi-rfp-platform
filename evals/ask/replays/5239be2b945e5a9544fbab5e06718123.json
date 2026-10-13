@@ -1,0 +1,73 @@
+{
+ "key": "5239be2b945e5a9544fbab5e06718123",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_084d12eb81e5d679006acda965f51887d298c670281bce70a7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_084d12eb81e5d679006acda965f51887d298c670281bce70a7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_084d12eb81e5d679006acda965f51887d298c670281bce70a7",
+   "delta": "One change is waiting on **Proposed changes**: Walt Brennan’s Word upload proposes revised wording for the answer about expected recovery results. It says TSI expects first-year improvement based on comparable health system portfolios, while noting that results vary, and describes a scored outreach strategy. The change is pending, with no blockers shown. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_084d12eb81e5d679006acda965f51887d298c670281bce70a7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_084d12eb81e5d679006acda965f51887d298c670281bce70a7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4046,
+     "noCache": 3,
+     "cacheRead": 3710,
+     "cacheWrite": 333
+    },
+    "outputTokens": {
+     "total": 97,
+     "text": 97,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 4046,
+     "input_tokens_details": {
+      "cache_write_tokens": 333,
+      "cached_tokens": 3710
+     },
+     "output_tokens": 97,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 4143
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_084d12eb81e5d679006acda965689487d2a24fe044bafc2091",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

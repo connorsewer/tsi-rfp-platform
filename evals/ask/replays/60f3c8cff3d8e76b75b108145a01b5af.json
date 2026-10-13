@@ -1,0 +1,79 @@
+{
+ "key": "60f3c8cff3d8e76b75b108145a01b5af",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04e0e856e0dde7a3006acdb486875487d2a834ea9bd0d7fc5b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04e0e856e0dde7a3006acdb486875487d2a834ea9bd0d7fc5b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04e0e856e0dde7a3006acdb486875487d2a834ea9bd0d7fc5b",
+   "delta": "There are no drafted buyer questions listed on Q&A to mark sent. [[/rfps/⟨id:1⟩/qa]] Add the questions there first, then you can record that you sent them."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04e0e856e0dde7a3006acdb486875487d2a834ea9bd0d7fc5b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04e0e856e0dde7a3006acdb486875487d2a834ea9bd0d7fc5b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23083,
+     "noCache": 3,
+     "cacheRead": 22872,
+     "cacheWrite": 208
+    },
+    "outputTokens": {
+     "total": 67,
+     "text": 67,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23083,
+     "input_tokens_details": {
+      "cache_write_tokens": 208,
+      "cached_tokens": 22872
+     },
+     "output_tokens": 67,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23150
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04e0e856e0dde7a3006acdb484deb887d28a39a68c5f75a7cc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
