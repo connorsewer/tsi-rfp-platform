@@ -61,9 +61,14 @@ import { Tip } from "@/components/tsi/tip";
 export const metadata = { title: "Plan & assign · TSI RFX" };
 export const dynamic = "force-dynamic";
 
-/** On a phone the task table keeps the task, its owner, its due date and its status. */
-// A narrow pane drops these first (IX-47), so Task, Owner, Due and Status keep their room.
-const DROP: Record<string, TableHide> = { Type: "3xl", Starts: "2xl", Effort: "4xl" };
+/**
+ * A narrow pane drops these first (IX-47). Below 36rem (a phone, or Ask docked at its widest) the table
+ * keeps the task and its status: the owner picker moves under the task's name (plan-rows.tsx) and
+ * the due date into the row's edit form.
+ */
+const DROP: Record<string, TableHide> = { Type: "3xl", Starts: "2xl", Effort: "4xl", Due: "xl", Owner: "xl" };
+/** Fixed widths, so the owner and status pickers truncate inside their columns and the task name keeps the rest. */
+const WIDTH: Record<string, string> = { Type: "w-28", Owner: "w-40", Starts: "w-24", Due: "w-24", Effort: "w-28", Status: "w-32 @3xl:w-36" };
 
 /**
  * docs/ui/pages/decide.md Plan (WO-UI-24). Sections follow `Project Plan for Kick-off
@@ -143,62 +148,69 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
   const tasksSection = (
     <section aria-labelledby="tasks-h" className="flex flex-col gap-3">
       <SectionHeading id="tasks-h" title="Proposal gaps and assignments" meta={tasksDone ? `${tasksDone} of ${tasks.length} done` : tasks.length} />
-      <Table frameClassName="border-t border-border" aria-label="Tasks with owner, dates, effort range and status">
+      <Table fixed frameClassName="border-t border-border" aria-label="Tasks with owner, dates, effort range and status">
         <TableHeader>
           <TableRow>
             {["Task", "Type", "Owner", "Starts", "Due", "Effort", "Status"].map((h) => (
-              <TableHead key={h} numeric={h === "Effort"} hide={DROP[h]}>
+              <TableHead key={h} numeric={h === "Effort"} hide={DROP[h]} className={WIDTH[h]}>
                 {h}
               </TableHead>
             ))}
-            <TableHead className="w-9">
+            <TableHead className="w-13">
               <span className="sr-only">Row actions</span>
             </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {tasks.map((t) => (
-            <TaskRow
-              key={t.task_id}
-              task={{ task_id: t.task_id, title: t.title, due_at: t.due_at, removable: canRemoveTask(t) }}
-              canEdit={canEdit}
-              lastDay={lastDay}
-              edit={submitTaskEdit.bind(null, rfp_id)}
-              remove={submitTaskRemoval.bind(null, rfp_id)}
-              cells={{
-                middle: (
-                  <>
-                    <TableCell hide="3xl" className="whitespace-nowrap">
-                      {label(t.task_type)}
-                    </TableCell>
-                    <TableCell className="py-0">
-                      <TaskOwnerSelect
-                        taskId={t.task_id}
-                        title={t.title}
-                        ownerId={t.owner_id}
-                        roleText={roleLabel(t.owner_role)}
-                        people={owners}
-                        assign={submitTaskOwner.bind(null, rfp_id)}
-                      />
-                    </TableCell>
-                    <TableCell hide="2xl" className="whitespace-nowrap">
-                      {plannedDay(t.start_at)}
-                    </TableCell>
-                  </>
-                ),
-                after: (
-                  <>
-                    <TableCell hide="4xl" numeric className="whitespace-nowrap">
-                      {t.effort_hours_low === null || t.effort_hours_high === null ? <span className="text-tertiary">Not estimated</span> : `${t.effort_hours_low} to ${t.effort_hours_high} h`}
-                    </TableCell>
-                    <TableCell className="py-0 whitespace-nowrap">
-                      <TaskStatusSelect taskId={t.task_id} title={t.title} status={t.status} setStatus={submitTaskStatus.bind(null, rfp_id)} />
-                    </TableCell>
-                  </>
-                ),
-              }}
-            />
-          ))}
+          {tasks.map((t) => {
+            // Its own column on a wider pane, under the task's name on a narrow one.
+            const ownerSelect = (
+              <TaskOwnerSelect
+                taskId={t.task_id}
+                title={t.title}
+                ownerId={t.owner_id}
+                roleText={roleLabel(t.owner_role)}
+                people={owners}
+                assign={submitTaskOwner.bind(null, rfp_id)}
+              />
+            );
+            return (
+              <TaskRow
+                key={t.task_id}
+                task={{ task_id: t.task_id, title: t.title, due_at: t.due_at, removable: canRemoveTask(t) }}
+                canEdit={canEdit}
+                lastDay={lastDay}
+                edit={submitTaskEdit.bind(null, rfp_id)}
+                remove={submitTaskRemoval.bind(null, rfp_id)}
+                cells={{
+                  middle: (
+                    <>
+                      <TableCell hide="3xl" className="whitespace-nowrap">
+                        {label(t.task_type)}
+                      </TableCell>
+                      <TableCell hide="xl" className="py-0">
+                        {ownerSelect}
+                      </TableCell>
+                      <TableCell hide="2xl" className="whitespace-nowrap">
+                        {plannedDay(t.start_at)}
+                      </TableCell>
+                    </>
+                  ),
+                  after: (
+                    <>
+                      <TableCell hide="4xl" numeric className="whitespace-nowrap">
+                        {t.effort_hours_low === null || t.effort_hours_high === null ? <span className="text-tertiary">Not estimated</span> : `${t.effort_hours_low} to ${t.effort_hours_high} h`}
+                      </TableCell>
+                      <TableCell className="py-0 whitespace-nowrap">
+                        <TaskStatusSelect taskId={t.task_id} title={t.title} status={t.status} setStatus={submitTaskStatus.bind(null, rfp_id)} />
+                      </TableCell>
+                    </>
+                  ),
+                  under: ownerSelect,
+                }}
+              />
+            );
+          })}
         </TableBody>
       </Table>
       {canEdit && <AddTask lastDay={lastDay} add={submitNewTask.bind(null, rfp_id)} />}

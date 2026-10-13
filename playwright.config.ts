@@ -70,7 +70,7 @@ export default defineConfig({
       ASK_ACTS: "",
       SITE_PASSWORD: process.env.E2E_SITE_PASSWORD,
       ADMIN_PASSWORD: "",
-      FIXTURE_SEED_EXTRA: "tests/e2e/seed-review-link.ts",
+      FIXTURE_SEED_EXTRA: "tests/e2e/seed.ts",
       E2E_REVIEW_LINK_FILE: E2E.reviewLinkFile,
       E2E_SEEDED_FILE: E2E.seededFile,
     },
